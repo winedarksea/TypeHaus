@@ -162,8 +162,8 @@ WALLS = [
          structural_role=StructuralRole.NONBEARING),
 ]
 
-# R303.1: 8% glazing / 4% openable per habitable room. Casements from the library's
-# 16" module presets; WT-3048 is the R310 egress unit (notes/starter_basis.md, windows).
+# R303.1: 8% glazing / 4% openable per habitable room. Inward tilt-turns (plan/window_types.py);
+# every WT-2748 is an R310 escape size (notes/starter_basis.md 2).
 OPENINGS = [
     Door(uid="D101AAAAAA", tag="D-101", host="W-101", type_ref="DT-EXT-SWING36", egress=True,
          position=from_node("N-S1", inch(60.88)), hinge="east", swing="north"),
@@ -190,31 +190,31 @@ OPENINGS = [
                  width=inch(48), height=ft(6, 8), sill_height=inch(0)),
     # Living: south and west.
     Window(uid="WN10AAAAAA", tag="WIN-101", host="W-101W", type_ref="WT-2748",
-           position=from_node("N-1", inch(50.5)), sill_height=ft(2, 8)),
+           position=from_node("N-1", inch(50.25)), sill_height=ft(2, 8), hinge="east"),
     # Entry: over the washer and dryer, centre x=13'-4" (mirrors WIN-105 about D-101's 18'-0");
-    # WIN-105's size and sill; 23" off the door, so tempered.
-    Window(uid="WN1EAAAAAA", tag="WIN-110", host="W-101", type_ref="WT-2748-T",
-           position=from_node("N-S1", inch(10.5)), sill_height=ft(2, 8)),
+    # WIN-105's size and sill, fixed (the pair stands under it); 23" off the door, so tempered.
+    Window(uid="WN1EAAAAAA", tag="WIN-110", host="W-101", type_ref="WT-2748-FIX-T",
+           position=from_node("N-S1", inch(10.25)), sill_height=ft(2, 8)),
     # West gable: WIN-102/103 centred 6'-8" off each corner, under WIN-202/205; W-104S lays
     # out from the line's corner origin, W-104 from N-4, so both land on a stud line.
     Window(uid="WN11AAAAAA", tag="WIN-102", host="W-104S", type_ref="WT-2748",
-           position=from_node("N-W1", inch(62.5)), sill_height=ft(2, 8)),
-    # Flex: the north egress casement and a west one. The north elevation shares one glass
+           position=from_node("N-W1", inch(62.25)), sill_height=ft(2, 8), hinge="south"),
+    # Flex: two escape windows, north and west; the west sash turns in over the bed (FU-Flex-BED). The north elevation shares one glass
     # centre a storey: 64" here, set by the kitchen counter and splash under WIN-108; 60" upstairs.
     Window(uid="WN12AAAAAA", tag="WIN-103", host="W-104", type_ref="WT-2748",
-           position=from_node("N-4", inch(66.5)), sill_height=ft(2, 8)),
+           position=from_node("N-4", inch(66.25)), sill_height=ft(2, 8), hinge="south"),
     Window(uid="WN13AAAAAA", tag="WIN-104", host="W-103W", type_ref="WT-2748",
-           position=from_node("N-N3", inch(18.5)), sill_height=ft(3, 4)),
+           position=from_node("N-N3", inch(18.25)), sill_height=ft(3, 4), hinge="west"),
     # Dining: two south (the east wall is the garage's).
     Window(uid="NFETQYN8R1", tag="WIN-105", host="W-101E", type_ref="WT-2748",
-           position=from_node("N-S2", inch(12.5)), sill_height=ft(2, 8)),
+           position=from_node("N-S2", inch(12.25)), sill_height=ft(2, 8), hinge="east"),
     Window(uid="R906F7CEVN", tag="WIN-109", host="W-101E", type_ref="WT-2748",
-           position=from_node("N-S2", inch(108.5)), sill_height=ft(2, 8)),
+           position=from_node("N-S2", inch(108.25)), sill_height=ft(2, 8), hinge="east"),
     # Kitchen: over the prep drawers, sill 4" above the counter; 3' clear of the range hood's
     # cap at x=30'-6" (exhaust.py), so 16" west of WIN-104's mirror.
     # Bath 1 has no window: its only outside wall is the shower's.
     Window(uid="KBVSKRXVFE", tag="WIN-108", host="W-103K", type_ref="WT-2748",
-           position=from_node("N-N0", inch(50.5)), sill_height=ft(3, 4)),
+           position=from_node("N-N0", inch(50.25)), sill_height=ft(3, 4), hinge="west"),
 ]
 
 ROOMS = [
@@ -317,8 +317,8 @@ STAIRS = [
           width=inch(36), run_direction="x", run_reversed=True,
           start=pt(inch(314.375), inch(159.5)), riser_thickness=inch(0.75),
           # Finished floor to finished floor: 3/4" subfloor + 0.12" vinyl sheet below,
-          # 3/4" subfloor + 3/4" oak above (R311.7.5.1 measures the walking surfaces).
-          base_elevation=inch(0.87), top_elevation=inch(111.25),
+          # 3/4" subfloor + 1/2" hall finish above (R311.7.5.1 measures the walking surfaces).
+          base_elevation=inch(0.87), top_elevation=inch(111),
           head_nosing_material="oak",
           # Gypsum under the flight: ST-BSMT's headroom and R302.7 read it.
           underside_material="gwb",

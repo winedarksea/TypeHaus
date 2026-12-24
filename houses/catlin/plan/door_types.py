@@ -111,6 +111,19 @@ _FRENCH_HARDWARE = (
     DoorHardwareItem(role="fastener", product_ref=DOOR_SCREWS.tag, installation=_SCREWS),
 )
 
+# D-G-SERVICE (owner, 2026-12-24). Hinges, sill and seals come with the MMI unit.
+_SERVICE_HARDWARE = (
+    DoorHardwareItem(role="passage", product_ref=PASSAGE_LEVER.tag, height=inch(36),
+        installation="F10 LAT 622 Latitude passage lever, matte black. Keep within 2-1/2 inch "
+        "projection; check the swing at the 87 degree stop."),
+    DoorHardwareItem(role="deadbolt", product_ref=BE365.tag, height=inch(41.5),
+        installation=_SHIM + "BE365 keypad deadbolt, 622 matte black, 5-1/2 inches above the "
+        "lever. Confirm the delivered leaf's bore and thickness with the supplier."),
+    DoorHardwareItem(role="strike_reinforcement", product_ref=STRIKE_REINFORCEMENT.tag,
+        height=inch(41.5), installation=_SHIM + "StrikeMaster II Pro on the composite jamb; "
+        "screws into the jack and king studs."),
+)
+
 DOOR_TYPES = (
     DoorType(
         tag="DT-EXT-SWING36", width=ft(3), height=ft(6, 8), exterior=True, function="entry",
@@ -126,7 +139,7 @@ DOOR_TYPES = (
     DoorType(
         tag="DT-EXT-SWING32-G", width=inch(32), height=inch(80), exterior=True,
         function="entry", product_ref=MMI_STEEL_SIX_PANEL.tag, doorway=MMI_OUTSWING_SILL,
-        frame_material_ref="door-paint-exterior",
+        frame_material_ref="door-paint-exterior", hardware=_SERVICE_HARDWARE,
         # The continuous jamb pack backs factory hinge/strike positions without
         # horizontal bay blocking at assumed hardware heights.
         jamb_framing=JambFraming(kings=2, jacks=1),
@@ -160,7 +173,7 @@ DOOR_TYPES = (
         doorway=CLOPAY_BOTTOM, leaf_material_ref="clopay-classic-steel",
         source="Clopay Classic Steel long panel, R-12.9, Charcoal (was Modern Steel R-18.4 "
                "Black, 2026-10-29); Black on this model is an open dealer question "
-               "(\"available on select models\"). Unconditioned garage: no NFRC rating is needed or claimed."),
+               "(\"available on select models\"). Insulated garage, occasional spot heat, not a heated room: no NFRC rating is needed or claimed."),
 )
 
 # D-B-ESS (owner 2026-10-30): a cheap steel leaf, NOT a rated fire door. The Type X box

@@ -10,10 +10,10 @@ Both flights are the Cape's, unchanged in plan; only the upper landing moved wit
 
 | Flight | Rise | Risers | Riser | Treads | Going | Headroom (model) |
 |---|---|---|---|---|---|---|
-| ST-BSMT (slab to main) | 106.25" | 14 | 7.59" | 13 | 10" | 8.01' under ST-MAIN |
-| ST-MAIN (main to upper) | 110.38" (9'-1 3/4" + finish) | 15 | 7.36" (7.11" top) | 14 | 10" | 7.47' under FS-UPPER |
+| ST-BSMT (slab to main) | 106.25" | 14 | 7.59" | 13 | 10" | 7.76' under ST-MAIN |
+| ST-MAIN (main to upper) | 110.13" (9'-1 3/4" + 1/2" hall finish) | 15 | 7.34" | 14 | 10" | 7.47' under FS-UPPER |
 
-R311.7.5.1: 7 3/4" max, end risers within 3/8" of typical (0.25" here). R311.7.2: 6'-8".
+R311.7.5.1: 7 3/4" max, end risers within 3/8" of typical (0.00" here). R311.7.2: 6'-8".
 FO-UP-STAIR bears on W-140/-140M/-140E and the bearing line W-111..W-113.
 
 ## 2. Rooms, areas and windows (R303, R304, R305, R310)
@@ -22,37 +22,56 @@ FO-UP-STAIR bears on W-140/-140M/-140E and the bearing line W-111..W-113.
 
 | Room | Floor sf | Glazing sf (needs) | Openable sf (needs) |
 |---|---|---|---|
-| Main (living) | 131 | 18.0 (10.5) | 9.0 (5.2) |
-| Flex (bedroom) | 131 | 18.0 (10.5) | 9.0 (5.2) |
-| Kitchen + dining | 397 | 27.0 (31.8, Exc. 2) | 13.5 (15.9, Exc. 1) |
-| Child S / Child N | 117 | 19.0 (9.4) | 9.5 (4.7) |
-| Study | 73 | 9.0 (5.8) | 4.5 (2.9) |
-| Primary | 199 | 24.75 (15.9) | 9.0 (8.0) |
+| Main (living) | 131 | 18.3 (10.5) | 9.2 (5.2) |
+| Flex (bedroom) | 131 | 18.3 (10.5) | 9.2 (5.2) |
+| Kitchen + dining | 397 | 27.5 (31.8, Exc. 2) | 13.8 (15.9, Exc. 1) |
+| Child S / Child N | 117 | 19.2 (9.4) | 9.6 (4.7) |
+| Study | 73 | 9.2 (5.8) | 4.6 (2.9) |
+| Primary | 199 | 25.2 (15.9) | 9.2 (8.0) |
 
 **Ceilings (R305, 7'-0").** Main rooms clear 7'-11 7/8" under FS-UPPER (8'-0 1/2" where
 the deck has no soffit); upper rooms 8'-1 3/8" over the datum: plate 97 7/8" less 1/2" board.
 
 **Windows on the stud module** (`structural.window_framing_module`, 16" from the segment's
-start node): bearing walls take WT-2748 (27" RO) at 16k - 13.5; the nonbearing gables take
-WT-3048 (30" RO, R602.7.4 flat header) at 16k - 15, except the fixed 27" WIN-208
-above the primary headboard at 16k - 13.5. The south walls (W-101W/W-101/W-101E and
+start node): bearing walls take WT-2748 (27 1/2" RO, jack to jack over one broken stud) at 16k - 13.75; the nonbearing gables take
+WT-3048 (30" RO, R602.7.4 flat header) at 16k - 15, except the fixed 27 1/2" WIN-208
+above the primary headboard at 16k - 13.75. The south walls (W-101W/W-101/W-101E and
 W-201x) are `HOUSE_WALL_2X6_ISS_VINYL_S`, whose grid runs from the layout line (x=0), so D-101
 (centre 18'-0" = a bay centre) and the windows mirrored about it (WIN-101/WIN-109 at 5'-4"/30'-8",
 WIN-110/WIN-105 at 13'-4"/22'-8", and WIN-201/203/206/207 above them) all land on stud lines.
 The west gable mirrors about its centre: WIN-102/202 and WIN-103/205 stack at 6'-8" and
 19'-4". A 26' wall has no 16" grid symmetric from both ends, so W-104S/W-204S lay out from the
 line's south-corner origin (`_S`) and W-104/W-204 from N-4/N-204: both pairs land on stud lines.
-WIN-110 (WT-2748-T, WIN-105's size and 32" sill) is 23" off the door's RO, so it is tempered (R308.4.2);
+WIN-110 (WT-2748-FIX-T, WIN-105's size and 32" sill) is 23" off the door's RO, so it is tempered (R308.4.2);
 its lower foot of glass stands behind the washer and dryer, whose receptacles sit at 18" under the sill.
 
-> ⚠ **Open: escape windows against the chosen maker.** The R310 passes above rest on a generic
-> casement. The house's window is Andersen 100 Series, whose guide (9045491, p.21 table and p.88
-> formulas) gives net clear openings of **21 11/16" x 41 13/16" (6.30 sf) for WT-3048, which passes**;
-> **14.4" x 41.8" (4.2 sf) for WT-2748** (18.7" wide on the widest hinge, still under 20"); and
-> **17.4" x 29.8" (3.6 sf) for WT-3036**. R310.2.1 wants 20" x 24" and 5.7 sf, 5.0 at grade.
-> So the flex room (WIN-103, WIN-104), the primary (WIN-206, WIN-207) and the basement
-> (WIN-B-EGRESS) need a larger casement or another maker; both child rooms pass on WIN-202/205.
-> Only WT-3048's figures are authored until the owner picks.
+**Escape windows (R310.2.1: 20" x 24", 5.7 sf, 5.0 at grade).** The windows are Aluplast Ideal 4000
+double-pane tilt-turns (`plan/window_types.py`; sources in `sources_makers.md`). A maker's quote
+gives a 610 x 1220 mm unit a 458 x 1090 mm opening with the sash turned to 90 degrees, so a unit
+loses **152 mm (5.98") of width and 130 mm (5.12") of height**. The basement seller's own sheet agrees:
+36 x 42 leaves 30 x 36 3/4. On the flashed frame:
+
+| Type | Rough opening | Unit as modelled | Clear when turned |
+|---|---|---|---|
+| WT-2748 | 27 1/2 x 48 | 26.96 x 47.50 | 20.98 x 42.39 = 6.17 sf |
+| WT-3048 | 30 x 48 | 29.46 x 47.50 | 23.48 x 42.39 = 6.91 sf |
+| WT-3642-TT-T | 36 x 42 | 35.46 x 41.48 | 29.48 x 36.36 = 7.44 sf |
+
+A shop may cut the 27 1/2" unit smaller for its own gaps: 26 1/2" leaves 20.5", and **25.98" is the
+least that keeps 20"**.
+
+> ⚠ **Open, window supplier, before ordering:** (1) a written clear opening of at least 20" for every
+> escape window, on the drawing of the unit ordered; (2) its NFRC number. The model reads
+> EKO-K-7-00001-00001 and EKO-K-6-00001-00001, one shop's rows for 4 mm glass; another shop, or
+> tempered glass, needs its own; (3) NAFS and 16 CFR 1201 labels.
+
+**What the inward sash meets.** WIN-103's bottom edge passes 32 7/8" over the flex room's floor, so
+its bed is a low platform with no headboard, 32" at most. The child S desk is 42" and the study desk
+stands east, both clear of their sash. WIN-108 (hinged west) clears the 4" splash by 1 5/8", and its
+faucet is on another wall; WIN-206 (hinged east) clears the dresser. WIN-110 is fixed: the washer and
+dryer stand under it. Blinds go on the sash, not in the opening. Insect screens go outside, and at an
+escape window must release from inside without a key or tool (R310.4). Tempered:
+WIN-110 (R308.4.2), WIN-210 (R308.4.5), WIN-B-EGRESS (R308.4.7) and, by choice, WIN-208 over the bed.
 
 **The north elevation** shares one glass centre per storey. Main: 64", set by
 the 36" counter and 4" splash under WIN-108 (sill 40"), so WIN-104 sits at 40" too (R310: <= 44").
@@ -62,13 +81,13 @@ module west, so the range hood's cap clears it by 3' (section 20). WIN-210 sits 
 its sash over the towel niche. W-103K starts at N-N0 (x = 31'-2") so its studs run on W-203K's grid. Baths 1 and 2 have no
 window: their only outside wall is the shower's or tub's, and the ERV extracts from both (R303.3 Exc.).
 Every bedroom and the flex room has an
-R310 casement; the dormer's WT-2024-FIX pair lights the attic only and is no room's daylight.
+R310 tilt-turn; the dormer's WT-2024-FIX pair lights the attic only and is no room's daylight.
 
 **Shade (P1 3).** 24" eave, soffit ~17'-3" over the main deck, upper glass 11'-1 3/4"..15'-1 3/4".
 June 21 noon, altitude 90 - 45.0 + 23.4 = 68.5 deg: shadow drop 24 x tan 68.5 = 61", line at
 ~12'-2", so ~3/4 of the upper south glass is shaded and the main storey not at all. Sept 22,
 45 deg: drop 24", line at ~15'-3", above every head: no shade. The west child-room gable units
-(WIN-202, WIN-205) have only a 12" rake: afternoon sun is answered by SHGC 0.28 and blinds.
+(WIN-202, WIN-205) have only a 12" rake: afternoon sun is answered by SHGC 0.33 and blinds.
 
 **Review scenes (P1 2).**
 - *Boots and the washer.* D-101 is centred (x 18'-0") and swings in hinged east; the pair stands
@@ -85,7 +104,7 @@ June 21 noon, altitude 90 - 45.0 + 23.4 = 68.5 deg: shadow drop 24 x tan 68.5 = 
   empty in the model) and a 61" vanity on W-224E, 12" short of D-207. The 18" jog in the divider
   makes room for D-207 beside the fixed stair. D-208 opens into the 68 sf WIC. W-253 stays on
   y=14' so the two floor registers clear BM-FLUSH at y=13'. The king stands on the east wall
-  under WIN-208, a fixed 27 x 36 at a 48" sill; the south pair stays operable.
+  under WIN-208, a fixed 27 1/2 x 36 at a 48" sill; the south pair stays operable.
 - *Vanities.* Baths 1 and 2: IKEA HAVBÄCK 30 on an ORRSJÖN 31 (996.299.59), wall-hung, rim
   36", centred y = 217 between the south wall face (200 1/4) and the WC's 15" line (235). The
   ORRSJÖN 31 is drilled 8" widespread (IKEA US 706.054.40), so the faucet is an 8" widespread,
@@ -121,8 +140,17 @@ south-centre Entry keeps the pair on W-125's plumbing wall and the front door's 
 <!-- structure lane -->
 - **Trusses:** 2x4 SPF raised-heel, 8:12, clear span 26' between W-20x/W-203x, 24" o.c., 24"
   eaves, 12" rakes on outlookers; the gables are gable-end trusses over flat-topped walls.
-- **Heel 15.5":** R-49 over the plate with the R806.3 1" baffle space; R-60 (17.3" blown
-  cellulose) in the field. MN footnote j asks a 6" minimum heel.
+- **Heel 15.5":** the AccuVent baffle's 1 1/2" channel is 1.8" plumb at 8:12, which leaves 13.7"
+  of cellulose over the plate's outer face: not R-49 (14.3") but over R-38 (11.2"), uncompressed.
+  IECC R402.2.1 accepts that for R-49, and MN 1322.0402 does not amend it (rule page and a later
+  edition's model text read 2026-12-24; the 2012 book itself not opened). It does not hold for the
+  U-factor or total-UA paths. R-60 (17.3" blown) from 5 1/2" inboard. MN footnote j asks a 6"
+  minimum heel.
+- **Rims:** 2" FROTH-PAK (R-12) and an unfaced R-13 batt inboard at both floors, ZIP-R3 outside:
+  R-25+3 against R-20. The foam is the retarder, 0.8 perm (Class II). A month-by-month balance
+  (35% RH inside, the board read as OSB) does cross at the foam's cold face from December to
+  March: at most 0.02 lb/sf against a board of about 4 lb/sf, dry again by May. Without the batt
+  it is 0.008. No check grades a rim's condensation.
 - **Uplift (R802.11):** 115 mph, Exp. B, >= 5:12, 24" o.c. The engine reads the 28' row
   without interpolating: 176 lb (158 at 24', 176 at 28'). H2.5A SPF 615 lb, three-nail
   reduced row 260 lb, so the heel closes whatever the nailing. The order specifies 200 lb a
@@ -242,16 +270,17 @@ slab. `structural.floor_beam_span` is this table's check; the rows are Weyerhaeu
 ## 6. Bracing (R602.10)
 <!-- structure lane -->
 Method WSP intermittent: ZIP-R is listed for WSP only, never CS-WSP (HUB 3021). Every full
-pier between openings is a panel (`plan/braced_walls.py`); the two lone 44 1/2" corner piers
+pier between openings is a panel (`plan/braced_walls.py`); the two lone 44 1/4" corner piers
 on W-101E/W-201E are under R602.10.5's 48" and are not counted. Engine reads (it takes the
-next spacing row up: 30' for the 26' lines, 40' for the 36' lines):
+next spacing row up: 30' for the 26' lines, 40' for the 36' lines; foam-backed panels count 0.92 of
+their length, section 17):
 
 | Line | Main req / provided (ft) | Upper req / provided (ft) |
 |---|---|---|
-| S (W-101) | 9.97 / 19.04 | 5.22 / 19.04 |
-| N (W-103) | 9.97 / 29.96 | 5.22 / 30.04 |
-| E (W-102) | 12.82 / 22.81 | 6.65 / 23.50 |
-| W (W-104) | 12.82 / 21.50 | 6.65 / 21.00 |
+| S (W-101) | 9.97 / 17.42 | 5.22 / 17.42 |
+| N (W-103) | 9.97 / 27.50 | 5.22 / 27.62 |
+| E (W-102) | 12.82 / 20.99 | 6.65 / 21.62 |
+| W (W-104) | 12.82 / 19.70 | 6.65 / 19.32 |
 
 Factors: Exp B x1.00, eave-to-ridge x1.00 (10 ft row, roof plus 1 floor), 9 ft storey x0.95,
 two lines x1.00. Item 8 (unblocked joint) is not taken because the 9 ft ZIP-R's horizontal
@@ -582,7 +611,10 @@ it; the trusses and the attic are unaffected.
   so 1.38" over it (R311.3.1 interior, <= 1.5"). The exact sill section stays UNKNOWN until a
   product is ordered.
 - **Landing (D-101).** It swings in, so R311.3.1 allows 7.75" down outside. Top
-  -4.5" = **6.8" below the crest**. 5'-0" wide x 4'-0" deep (>= 36" x door width).
+  -4.5" at its edge, rising 1/8"/ft to -4.0" at the door: **6 1/4" below the crest** there.
+  5'-0" wide x 47 1/2" deep (>= 36" x door width).
+- **Joint.** All three tiers stop at y -2 1/4", about 1/2" clear of the siding: concrete
+  poured against the rim has no flashing behind it.
 - **Steps (D-101).** -27" (foot pad on grade) to -4.5" = 22.5" = **3 risers x 7.5"** (<= 7.75"),
   2 treads x 11" (>= 10"), 5'-0" wide. Fewer than 4 risers: no handrail (R311.7.8); top
   22.5" over grade < 30": no guard (R312.1.1). Three cast tiers (F3 plain concrete) on
@@ -590,7 +622,7 @@ it; the trusses and the attic are unaffected.
   D-101: x 15'-6"..20'-6", out to y -9'-0". D-108 (garage): no landing. It
   swings in, over the entry, so IRC R311.7.6 (stairs in an enclosed garage) and MN R311.3.2
   (stair < 30" high) both except it. 3 risers x 7.27" off the slab to the sill crest (+2 1/4"),
-  2 treads x 11", 42 1/4" wide, 22" into the bay (x 37'-11 3/4").
+  2 treads x 11", 42 1/4" wide, 22" into the bay (x 37'-11 15/16", 1/2" off the gypsum, no stone under them).
 - **Gutters.** 5" K-style aluminium, both 38' eaves of RF-MAIN, 1/16"/ft one way (2.4"
   over the run): both fall east. The dormer sheds onto RF-MAIN's south slope, so it needs no gutter.
 - **Leaders.** Catchment 15' x 38' = 570 sf plan per eave. A 3x4 leader (12 in2) clears
@@ -632,10 +664,15 @@ rated label is authored.
   (fill both faces), under R404.1's 4'.
 - **Bracing.** One story, N and S 22' apart, E 24' from the house's own east line
   (W-102); both read Table R602.10.3(1)'s 30' row at V 115 Exp B. N needs 14.6' WSP (two 8' panels, 16');
-  S needs 4.3' CS-PF (34" + 19 1/2" + 17" = 5.9'). S's west end tees into W-102's 166" panel,
-  its R602.10.7 return. E needs 14.6' WSP, 16' provided.
-- **West car.** D-G1's centre x=43'-5 1/2"; a 76" car's side at 40'-3 1/2" is 14" clear of the
-  steps (39'-1 3/4").
+  E needs 14.6' WSP, 16' provided. S needs 4.27' CS-G: 34" + 24 9/16" = 4.88'. Its 1/2" gypsum and
+  9' sheets are part of the method. The 12" pier between the doors is no panel. The east pier has
+  1/4" over its 24 5/16" minimum. S's west end is no corner in Figure R602.10.7, so it takes an
+  800 lb hold-down (`garage_reads.md` sections 1, 3 and 5: figure, header reading, soil).
+- **Foam-backed panels.** The house's ZIP R-sheathing counts 0.92 of its length on SPF
+  (`garage_reads.md` section 1).
+- **Doors.** Two 9x7 doors are kept for appearance; one 16x7 door would be cheaper, by roughly $200-375 in materials before installation (retail, December 2026).
+- **West car.** D-G1's centre x=43'-5 1/2"; a 76" car's side at 40'-3 1/2" is 27 1/2" clear of the
+  steps (37'-11 15/16").
 - **Separation.** W-1G-W/W-1G-WS 1/2" gypsum on W-102's garage face to the deck, meeting under
   the ridge, holed at D-108 (`resolve/lining_openings.py`); no habitable room over
   the garage, so not Type X (R302.6). D-108 solid core, self-closing (R302.5.1).
@@ -697,7 +734,8 @@ covered block well, which stays in the library as `BLOCK_WELL_STANDARD`.
   court wall and lap the W-B-W board over it.
 - **Window.** WT-3642-TT tilt-and-turn, 36 x 42, tempered (R308.4.7), hinged west, centred on the
   court at x=60 (WIN-101 above is at 64). Sill 42" over the basement floor (44" max). The seller's
-  sheet gives a clear opening of 30 x 36 3/4 = 7.7 sf (5.7 needed); confirm on the maker's drawing.
+  sheet gives a clear opening of 30 x 36 3/4 = 7.7 sf; on the flashed frame it is 29.5 x 36.4 = 7.4 sf
+  (5.7 needed, section 2). Confirm on the maker's drawing.
 - **Lintel over it.** 8 x 8 concrete with (2) #4, d = 5 3/4". Uniform 1.2D + 1.6S + 0.5L with D 650,
   L 520, S 630 plf = 2,050 plf over 3.5': M = 2,050 x 3.5² / 8 = 3,140 ft-lb against phi Mn 9,290 (a
   = 1.18", fc 3,000, fy 60). Shear at d 2,090 lb against phi Vc 3,780. The other case, instead of
@@ -838,3 +876,50 @@ faces west 249 3/8, north 305.99, east 425.99, stair wall 200 3/8.
   about 2 1/2" behind the cabinet doors; set it flush on site.
 - **Open:** the sink's cutout comes from its template; the refrigerator, under-cabinet bar and tile
   are classes, not picks; the microwave sits on the north-east counter.
+
+## 21. Building in Minneapolis (city option, not in the template)
+
+The template is not drawn to Minneapolis zoning. A Minneapolis lot needs the changes below.
+
+**Read:** Title 20, sections 550.320, 550.330, 550.340 and 550.790 with Table 550-2, in the text
+effective 2023-07-01 (https://minneapolis2040.com/media/1984/minneapolis-zoning-code-july-1-2023.pdf),
+and the city's point-system guide dated 2026-04-08
+(https://www.minneapolismn.gov/media/-www-content-assets/documents/planning-and-zoning/Guide-to-Res-Point-System-New-Const-1-3-units.pdf),
+which agrees on the 17 points and each value. **Not read:** the current code (Municode refuses
+automated reading), so confirm the window minimums, which the guide does not state.
+
+**Windows the code requires** (550.330: 15% of each floor's street wall, 5% of each rear and
+interior side wall; door glass and half stories do not count). Areas are rough openings over an
+8' band a floor:
+
+| Wall | Now, main / upper | Add |
+|---|---|---|
+| South (street), 36' | 12.7% / 12.7% | one 27 1/2 x 48 on each floor (15.9%) |
+| North (rear), 36' | 6.4% / 4.9% | one upper window, 20 x 36 or larger (6.7%) |
+| East (side), 26' | garage / 3.3% | one upper 27 1/2 x 36 (6.6%) |
+| West (side), 26' | 8.8% / 9.6% | none |
+
+So 4 windows, and the braced panels on those walls re-worked.
+
+**Ask the city about the garage.** The figures above leave its walls out. If its front counts as
+street wall, the main floor needs 72 sf against 36.7, and two 9x7 doors leave no room for it:
+one door, or a different front. If its east gable counts, it needs a window and its bracing
+re-worked.
+
+**17 points** (550.790; about 13 today). Both ways count trees 4 (3" of trunk per 1,000 sf of
+lot, each at least 2 1/2": 14 trees on this 10,500 sf placeholder, 6 on a 5,000 sf lot), height 4
+(within half a story of the neighbors within 100') and the basement 3. Both depend on the lot.
+Vinyl siding earns nothing.
+
+| Way | Adds to those 11 | Cost in work |
+|---|---|---|
+| A. Fiber-cement siding | 6 = **17** | siding only; no windows beyond the 4 above |
+| B. More glass, keep vinyl | street walls 20% (3), rear and side 10% (2), one of EV charger or stormwater credit (1) = **17** | from today about 14 windows (front 3 a floor, north 2 a floor, west 1 a floor, upper east 2), or larger units; all bracing re-worked |
+
+Way A is the simpler one. A porch adds 1 (100 sf, 6' deep, covered, open).
+
+**Also check** on a real lot: a 3' hard walk from the front door to the sidewalk (550.320; the
+template pours only the first bay); the garage no more than 5' ahead of the house and no more
+than 60% of the front's width (550.340; it is 4' behind and 40%); 200 sf of enclosed storage
+opening outside without stairs (550.790(d); the garage, read); one tree per 3,000 sf of unbuilt
+lot, one of them a canopy tree (550.790(c)).

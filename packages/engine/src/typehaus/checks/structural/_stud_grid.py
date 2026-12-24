@@ -232,8 +232,8 @@ def orphan_studs(model: Any) -> tuple[int, dict[str, int]]:
 
         below = [station(stud) for tag in lower_tags for stud in studs(walls[tag])]
         for stud in studs(upper):
-            # A header pack sets the station of its load stud independently of the grid.
-            if stud.child_key.startswith("stud-load-"):
+            # A header pack or a cast-in strap sets its stud's station, not the grid.
+            if stud.child_key.startswith(("stud-load-", "stud-strap-")):
                 continue
             total += 1
             if not any(abs(station(stud) - other) <= STACK_TOLERANCE_M for other in below):

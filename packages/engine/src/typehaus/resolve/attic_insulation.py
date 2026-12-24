@@ -3,7 +3,7 @@
 The blow is level across the field and tapers at each eave, where the roof plane comes down
 to the heel. A flat prism at the fill's settled depth ignores that and, under a standard
 heel, pokes through the top chords. Here the section is the fill's depth capped by the deck
-plane less the vent space IRC R806.3 keeps open over the baffle, swept along the ridge.
+plane less the air space the eave baffle keeps open (IRC R806.3), swept along the ridge.
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ from typehaus.resolve.roof_geometry import (
     roof_ridge_coordinate,
     roof_slope_factor,
 )
-from typehaus.resolve.roof_vent_paths import VENT_SPACE_M
+from typehaus.resolve.roof_vent_paths import baffle_gap_m
 from typehaus.resolve.sweep import leg_frame
 
 #: Below this a section point is no fill at all; keep the ring non-degenerate.
@@ -54,7 +54,7 @@ def attic_fill_sweep(model: ResolvedModel, roof_tag: str, outline: Ring, base_m:
 
     mid_t = (box[along] + box[along + 2]) / 2.0
 
-    gap_m = VENT_SPACE_M * roof_slope_factor(roof)
+    gap_m = baffle_gap_m(model.plan) * roof_slope_factor(roof)
 
     def room_for_fill(s: float) -> float:
         return roof_height_at(roof, point(s, mid_t)) - gap_m - base_m

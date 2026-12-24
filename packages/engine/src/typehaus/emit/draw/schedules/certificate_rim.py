@@ -14,6 +14,7 @@ from typehaus.emit.draw.schedules.component_words import join_words, material_na
 from typehaus.emit.draw.schedules.energy_items import RIM_JOIST
 from typehaus.emit.draw.view_titles import sentence, storey_name
 from typehaus.quantities import M_PER_IN
+from typehaus.resolve.construction_rim import RIM_BATT, RIM_FOAM
 from typehaus.resolve.model import ResolvedModel
 
 LABEL = "RIM JOIST"
@@ -26,7 +27,7 @@ class RimEdge:
     """The insulation all the way round one floor's edge."""
 
     storey: str
-    inside: float = 0.0          #: R of the foam in the rim, between the joists
+    inside: float = 0.0          #: R of the foam and batt in the rim, between the joists
     outside: float = 0.0         #: R of the wall's continuous layers run past it
     said: list[str] = field(default_factory=list)
 
@@ -84,7 +85,7 @@ def _floors(tags: list[str]) -> str:
 
 
 def rim_edges(model: ResolvedModel) -> list[RimEdge]:
-    """Each framed floor's edge: foam sprayed inside it, and the outside wall's own continuous
+    """Each framed floor's edge: what the rules put inside it, and the outside wall's own continuous
     layers where they run past it."""
     from typehaus.checks.building_science.wwr import _wall_length
     from typehaus.resolve.envelope_geometry import envelope_geometry
@@ -125,10 +126,10 @@ def rim_edges(model: ResolvedModel) -> list[RimEdge]:
 
 
 def _filled(model: ResolvedModel, storey: str) -> dict[tuple[str, float], float]:
-    """``(material, thickness) -> run`` of the foam in a storey's rim."""
+    """``(material, thickness) -> run`` of what the rules put in a storey's rim."""
     runs: dict[tuple, dict] = {}
     for ret in model.construction_returns:
-        if ret.applies_to == "wall:rim_cavity_foam" and ret.storey == storey:
+        if ret.applies_to in (RIM_FOAM, RIM_BATT) and ret.storey == storey:
             runs.setdefault((ret.material_ref, ret.thickness_m), {})[tuple(ret.outline)] = \
                 ret.length_m   # one per band
     return {key: sum(bands.values()) for key, bands in runs.items()}

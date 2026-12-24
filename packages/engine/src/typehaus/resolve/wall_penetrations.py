@@ -8,8 +8,8 @@ panel closure by kind:
 * ``lineset`` (a refrigerant run): the cover system's wall inlet;
 * ``behind_device`` (inside a derived block or strut pair): the block hides the hole; at a
   strut each nipple takes a boot;
-* ``round`` (vent, radon, conduit, bond, a hydrant's barrel): an EPDM boot sized by OD, or
-  the hydrant's own escutcheon when a fixture stands over it.
+* ``round`` (vent, radon, conduit, bond, a hydrant's barrel): an EPDM boot sized by OD (on a
+  grooved block where its base meets a batten), or the hydrant's own escutcheon.
 
 Skipped: a duct's crossing sealed by its ``serves_duct`` sleeve, or one in a rough opening of
 6" or more (trimmed four sides by ``cladding_trim/openings``). An authored framed-wall sleeve
@@ -62,6 +62,8 @@ class ResolvedWallPenetration:
     sleeve_ref: str | None = None
     opening_ref: str | None = None
     device_ref: str | None = None
+    #: The grooved block its boot stands on (``resolve/boot_blocks.py``).
+    block_ref: str | None = None
 
     def point(self, out: float = 0.0) -> tuple[float, float, float]:
         return (self.origin[0] + self.tangent[0] * self.station_m + self.normal[0] * out,
@@ -108,9 +110,10 @@ def _polylines(model: Any) -> list[tuple[str, str, tuple, tuple, str | None]]:
 
 def _crossings(model: Any, walls: list[Any]):
     """Yield ``(wall, kind, tag, system, (x, y), z)`` per run segment through a wall band."""
-    from shapely.geometry import LineString
+    from shapely.geometry import LineString, Polygon
 
     from typehaus.resolve.geometry_walls import body_top_at
+    from typehaus.resolve.panel_flats import cladding_layer
 
     bands = [(w, _band(w)) for w in walls]
     for kind, tag, path, z, system in _polylines(model):
@@ -132,6 +135,9 @@ def _crossings(model: Any, walls: list[Any]):
                 t = math.dist(a, (c.x, c.y)) / seg.length
                 zc = za + (zb - za) * t
                 if wall.z0_m - 1e-3 <= zc <= body_top_at(wall, c.x, c.y) + 1e-3:
+                    skin = Polygon(cladding_layer(model, wall).polygon)
+                    if seg.intersects(skin):  # a skewed run is closed where it meets the panel
+                        c = seg.intersection(skin).centroid
                     yield wall, kind, tag, system, (c.x, c.y), zc
 
 
@@ -146,7 +152,9 @@ def unclosed_without_standard(model: Any) -> tuple[list[str], list[str]]:
 
 
 def derive_wall_penetrations(model: Any) -> None:
+    from typehaus.resolve.boot_blocks import with_boot_block
     from typehaus.resolve.mount_blocks import derive_mount_blocks
+    from typehaus.resolve.panel_flats import layout_datums
 
     derive_mount_blocks(model)
     standard = penetration_standard(model.plan)
@@ -161,6 +169,7 @@ def derive_wall_penetrations(model: Any) -> None:
     radii = {tag: r + lagging.get(tag, 0.0) for tag, r in run_radii(model).items()}
     bonds = {b.tag: b for b in model.grounding.bonds}
     seen: dict[tuple[str, str], int] = {}
+    datums = layout_datums(model)
     for wall, kind, tag, system, xy, z in _crossings(model, walls):
         station = station_of(wall, xy)
         if _skipped(model, wall, tag, station, z):
@@ -168,8 +177,9 @@ def derive_wall_penetrations(model: Any) -> None:
         key = (tag, wall.tag)
         seen[key] = seen.get(key, 0) + 1
         suffix = "" if seen[key] == 1 else f"-{seen[key]}"
-        model.wall_penetrations.append(_record(
-            model, standard, wall, kind, tag, system, station, z, radii, bonds, suffix))
+        pen = _record(
+            model, standard, wall, kind, tag, system, station, z, radii, bonds, suffix)
+        model.wall_penetrations.append(with_boot_block(model, standard, wall, pen, datums))
     _lift_blocks_off_boots(model)
     from typehaus.resolve.wall_penetration_solids import penetration_solids
 

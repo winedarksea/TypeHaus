@@ -43,7 +43,9 @@ NE_FLOOR_TRUSS_ORDER = TrussOrder(
 
 # FS-S-WEST, TrimJoist J12 at 16" o.c.: W-S-SN3 is a bearing wall since 2026-11-22. Its ~240 plf
 # (with the attic opening trimmer) reaches the y=272 truss through the 1 1/4" LSL strip
-# (x 131"..216"); the 4x4 squash block carries the trimmer's 570 lb to x = 120".
+# (x 131"..216"); the 4x4 squash block carries the trimmer's 570 lb to x = 120". ST-M2S's two
+# free stringers hang on a block nailed to the doubled truss beside FO-S-STAIR
+# (`notes/stair_stringer_ends.md` §6).
 WEST_FLOOR_TRUSS_ORDER = TrussOrder(
     bearings=(inch(3.5), inch(215)),
     live_psf=40.0, dead_psf=15.0,
@@ -54,6 +56,10 @@ WEST_FLOOR_TRUSS_ORDER = TrussOrder(
                          source="W-S-SN3 ~240 plf x 85in through the LSL strip"),
         TrussAppliedLoad(line=inch(272), x0=inch(120), x1=inch(120), load_lb=570.0,
                          source="P-S-SN3-SQUASH, the attic opening trimmer's end load"),
+        TrussAppliedLoad(line=inch(310), plies=2, x0=inch(144.406), x1=inch(144.406),
+                         load_lb=235.0, source="ST-M2S center stringer, stair_stringer_ends.md"),
+        TrussAppliedLoad(line=inch(310), plies=2, x0=inch(162.1875), x1=inch(162.1875),
+                         load_lb=146.0, source="ST-M2S inner stringer, stair_stringer_ends.md"),
     ),
     requests=(
         "Published maximum reaction: 3,000 lb on 1-3/4\" of bearing, 3,500 lb on 3-1/2\", "
@@ -61,5 +67,8 @@ WEST_FLOOR_TRUSS_ORDER = TrussOrder(
         "Design the trusses below for their concentrated loads. The maker's span table covers "
         "uniform load only.",
         "Confirm the 15 psf dead load where tile is laid.",
+        "The stair to the second floor hangs on a 1-3/4\" x 4-7/8\" LVL block nailed to the bottom "
+        "chord of the doubled truss beside its opening, 3-16d common nails at each stringer. "
+        "Accept the block, its nailing and the two loads, and state how the pair is joined.",
     ),
 )

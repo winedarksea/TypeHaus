@@ -14,9 +14,11 @@ import pytest
 from typehaus.checks.code.mn_residential.profile import MN_2020
 from typehaus.checks.registry import CheckContext, Preferences
 from typehaus.checks.structural.braced_wall import braced_wall_panels
+from typehaus.checks.structural.braced_wall_panels import braced_wall_panel_rules
 from typehaus.checks.structural.bracing_eval import evaluate_storey
 from typehaus.findings import Result
 from typehaus.model.assembly import Layer
+from typehaus.model.braced_wall import BracedWallPanel
 from typehaus.model.enums import LayerFunction
 from typehaus.quantities import ft, inch
 from typehaus.resolve.model_sheet_layout import SheetPiece
@@ -103,6 +105,23 @@ def test_a_sheet_that_reaches_the_plate_takes_no_factor(catlin_model_ro, length)
     assert not [f for f in e1.factors if "item 8" in f.row]
     assert any("item 8" in note and sheet_label(length.inches) in note
                for note in e1.not_taken)
+
+
+def test_only_wsp_may_leave_a_horizontal_joint_unblocked(catlin_model_ro):
+    """R602.10.4.4 exception 1 is WSP's and CS-WSP's; a CS-G panel with a bare joint fails."""
+    def joints(method, length):
+        plan = catlin_model_ro.plan
+        model = copy(catlin_model_ro)
+        model.plan = plan.model_copy(update={"elements": {
+            **plan.elements, "main": tuple(
+                e.model_copy(update={"method": method}) if isinstance(e, BracedWallPanel) else e
+                for e in plan.elements["main"])}})
+        return [f for f in braced_wall_panel_rules(_ctx(_with_sheets(model, length)))
+                if f.code_ref == "IRC R602.10.4.4" and f.result is Result.FAIL]
+
+    assert any("W-M-E1" in f.message or "BWP-M-E" in f.message for f in joints("CS-G", ft(8)))
+    assert not joints("CS-WSP", ft(8))
+    assert not joints("CS-G", ft(10))
 
 
 def _walls(model):

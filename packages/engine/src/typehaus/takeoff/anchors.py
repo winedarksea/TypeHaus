@@ -86,7 +86,7 @@ def mudsill_anchor_rows(model: ResolvedModel, rules: SillPlateAnchorRules,
         if not runs or not by_storey:
             continue
         total_length_m = sum(ret.length_m for ret in runs)
-        short = one_anchor_pieces(model, runs)
+        short = len(one_anchor_pieces(model, runs))
         item = hardware_for_role(role)
         why = ("" if role == ROLE_MUDSILL_ANCHOR else
                "; the plate is wider than ESR-2555's 2x4/2x6 sills, so cast-in bolts with "

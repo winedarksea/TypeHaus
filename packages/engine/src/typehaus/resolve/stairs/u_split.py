@@ -20,6 +20,7 @@ from typehaus.resolve.stairs.common import (
     _tread_risers,
     _tread_thickness,
     head_board,
+    plumb_depth,
 )
 
 
@@ -73,7 +74,7 @@ def _u_split_landing_members(stair: Stair, minx: float, miny: float, z0: float,
         absolute cross-run coordinate ``cross``."""
         return (start + sign * s, cross) if along_x else (cross, start + sign * s)
 
-    stringer_depth = cross_section(stair.stringer_profile).depth_m
+    stringer_depth = plumb_depth(stair.stringer_profile, riser, tread)
     stringer_ply = cross_section(stair.stringer_profile).width_m
     # One stock thickness for every walking surface this flight builds — treads and both
     # landing decks. See ``_notch_z``.

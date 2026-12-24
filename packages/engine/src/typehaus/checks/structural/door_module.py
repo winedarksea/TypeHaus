@@ -27,6 +27,8 @@ hang a ``PermitItemSpec`` on and nothing for ``tests/test_permit_coverage.py`` t
 Tri-state, and the third state is what makes it usable:
 
 * a legal station exists   -> **FAIL**, naming the nearest one in inches along the wall.
+* every one would leave a braced panel beside the door under its R602.10.5 minimum, or no room
+  for the studs between two openings -> **PASS**, saying which panel holds it.
 * none does                -> **UNKNOWN**, saying so and naming the three remedies.
 
 The second case is not a technicality. Several catlin openings are in it — ``D-M-ENTRY`` (36" in a
@@ -50,10 +52,46 @@ from typehaus.checks.structural._stud_grid import (
     structure_framing,
     wall_module,
 )
+from typehaus.checks.structural.bracing_eval import evaluate_storey
 from typehaus.findings import Finding, Result
+from typehaus.resolve.braced_walls import line_openings
 
 _IN_M = 0.0254
 _CID = "structural.door_framing_module"
+
+
+def _barred(model, wall, opening, stations: list[float], pack_m: float) -> dict[float, str]:
+    """The stations a neighbour rules out, and the braced panel that does ("" for an opening)."""
+    line = next((e for e in evaluate_storey(model, wall.storey) if wall.tag in e.line.wall_tags),
+                None) if stations else None
+    if line is None:
+        return {}
+    others = line_openings(model, line.line)
+    here = next((o for o in others if o.tag == opening.tag), None)
+    if here is None:
+        return {}
+    run = [line.line.station_m(p) for p in wall.axis]
+    way = 1.0 if run[1] > run[0] else -1.0
+    out: dict[float, str] = {}
+    for station in stations:
+        shift = way * (station - opening.center_along_m)
+        lo = max((o.u1_m for o in others if o.u1_m <= here.u0_m), default=None)
+        hi = min((o.u0_m for o in others if o.u0_m >= here.u1_m), default=None)
+        left = here.u0_m + shift - (lo or 0.0)
+        right = (hi if hi is not None else line.line.length_m) - here.u1_m - shift
+        # Between two openings stand a jamb pack of each.
+        if (lo is not None and left < 2.0 * pack_m) or (hi is not None and right < 2.0 * pack_m):
+            out[station] = ""
+        for grade in line.panels:
+            if grade.minimum is None:
+                continue
+            panel, need = grade.panel, grade.minimum.value * _IN_M - 1e-6
+            before = (lo or 0.0) - 1e-6 <= panel.u0_m and panel.u1_m <= here.u0_m + 1e-6
+            after = panel.u0_m >= here.u1_m - 1e-6 and (hi is None or panel.u1_m <= hi + 1e-6)
+            if (before and left < need) or (after and right < need):
+                out[station] = (f"{' + '.join(panel.tags)} under its {grade.minimum.value:g}\" "
+                                f"minimum")
+    return out
 
 
 @check(Tier.STRUCTURAL, _CID)
@@ -94,7 +132,19 @@ def door_framing_module(ctx: CheckContext) -> list[Finding]:
             continue
         axis_len = length(sub(wall.axis[1], wall.axis[0]))
         stations = feasible_stations(opening.width_m, axis_len, spacing, stud_m, phase)
-        station = nearest_station(stations, opening.center_along_m)
+        barred = _barred(ctx.model, wall, opening, stations, 2.0 * stud_m)
+        held = sorted({why for why in barred.values() if why})
+        if held and len(barred) == len(stations):
+            out.append(_advisory(
+                _CID,
+                f"door {opening.tag} cuts {module.interrupted} stud(s) where "
+                f"{module.minimum_interrupted} would do, and stays: every position on "
+                f"{wall.tag}'s stud module leaves braced panel {' or '.join(held)} (IRC "
+                f"R602.10.5), or no room for the studs beside the next opening",
+                (opening.tag, wall.tag), Result.PASS, code="IRC R602.10.5"))
+            continue
+        station = nearest_station([s for s in stations if s not in barred] or stations,
+                                  opening.center_along_m)
         centre_in = opening.center_along_m / _IN_M
         cost = module.interrupted - module.minimum_interrupted
         if origin == "segment":

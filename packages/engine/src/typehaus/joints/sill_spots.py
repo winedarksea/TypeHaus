@@ -18,6 +18,8 @@ MOST_END_M = 12.0 * M_PER_IN
 _LEAST_APART_M = 3.0 * M_PER_IN
 #: Two run ends this close are one corner.
 _CORNER_M = 6.0 * M_PER_IN
+#: Two framed plates this close end to end lie on one sill board.
+_MEET_M = 0.002
 #: The shortest plate piece that holds two anchors.
 LEAST_TWO_ANCHOR_M = 2.0 * LEAST_END_M + _LEAST_APART_M
 
@@ -26,8 +28,8 @@ def anchor_spots(length_m: float, rules: SillPlateAnchorRules) -> list[float]:
     """Distances along one plate piece of its anchors (IRC R403.1.6; Minn. R. 1309.0403).
 
     Two or more, one near each end, none farther apart than the pitch. A piece two do not fit
-    in takes one at its middle: the section's own pattern for a short wall (one in the middle
-    third), which it writes only for walls joining offset braced panels.
+    in is joined to the plate in line with it (``resolve/sill_join``); one left alone draws the
+    one that fits, and the check fails it.
     """
     if length_m < LEAST_TWO_ANCHOR_M:
         return [length_m / 2.0]
@@ -44,6 +46,17 @@ def _overlap(line, run: float, member) -> tuple[float, float]:
     return max(0.0, a), min(run, b)
 
 
+def _touching(spans) -> list[tuple[float, float]]:
+    """``spans`` with those that meet end to end joined."""
+    out: list[tuple[float, float]] = []
+    for lo, hi in sorted(s for s in spans if s[1] > s[0]):
+        if out and lo <= out[-1][1] + _MEET_M:
+            out[-1] = (out[-1][0], max(out[-1][1], hi))
+        else:
+            out.append((lo, hi))
+    return out
+
+
 def board_span(model, ret, returns) -> tuple[float, float]:
     """``(from, to)`` along ``ret`` that its board surely covers; the run itself goes corner to
     corner. A wall's own bottom plate is as framed. Of two sills under joists that meet at
@@ -58,7 +71,7 @@ def board_span(model, ret, returns) -> tuple[float, float]:
         boards = [_overlap((start, (ux, uy)), run, m) for tag in ret.element_tags[1:]
                   if (wall := model.wall(tag)) is not None
                   for m in wall.members if m.child_key.startswith("plate-bottom")]
-        lo, hi = max(boards, key=lambda b: b[1] - b[0], default=(0.0, run))
+        lo, hi = max(_touching(boards), key=lambda b: b[1] - b[0], default=(0.0, run))
         return (lo, hi) if hi > lo else (0.0, run)
     trims = [0.0, 0.0]
     for other in returns:
@@ -72,10 +85,16 @@ def board_span(model, ret, returns) -> tuple[float, float]:
     return (trims[0], run - trims[1]) if run - sum(trims) > 0.0 else (0.0, run)
 
 
-def one_anchor_pieces(model, returns) -> int:
-    """How many plate pieces are too short for two anchors."""
-    spans = (board_span(model, ret, returns) for ret in returns)
-    return sum(hi - lo < LEAST_TWO_ANCHOR_M for lo, hi in spans)
+def one_anchor_pieces(model, returns) -> list:
+    """The plate pieces too short for two anchors."""
+    return [ret for ret in returns
+            if (span := board_span(model, ret, returns))[1] - span[0] < LEAST_TWO_ANCHOR_M]
+
+
+def joined_pieces(model, returns) -> list:
+    """The plates that run on over a short piece under a second wall (``resolve/sill_join``)."""
+    return [ret for ret in returns
+            if sum(model.wall(tag) is not None for tag in ret.element_tags[1:]) > 1]
 
 
 def pin_spots(length_m: float, rules: SillPlateAnchorRules) -> list[float]:

@@ -148,13 +148,14 @@ def _nothing_retains(ctx: CheckContext, cid: str, code: str) -> Finding:
 
 @check(Tier.CODE, "code.R403_1_6_foundation_anchorage")
 def foundation_anchorage(ctx: CheckContext) -> list[Finding]:
-    """R403.1.6 — the sill plate is held to the concrete at 6 ft o.c. or tighter.
+    """R403.1.6 — the sill plate is held to the concrete at 6 ft o.c. or tighter, by two
+    anchors or more in every piece.
 
-    Two things can be wrong and they fail differently. The *rule* can exceed the code
-    maximum, which is a schedule error a reviewer catches on the sheet; or the model can
-    resolve no sill-plate returns at all, in which case the schedule is empty and the rule
-    has nothing to grade — UNKNOWN, not a pass, because "no anchors were derived" is not
-    "no anchors are needed".
+    The *rule* can exceed the code maximum; a piece can be too short for its two anchors,
+    whatever its length (decision #194: the section's one-anchor exceptions are for walls
+    joining offset braced panels, which no house here claims); or the model can resolve no
+    sill-plate returns at all — UNKNOWN, because "no anchors were derived" is not "no anchors
+    are needed".
     """
     from typehaus.hardware.config import HardwareTakeoffConfig
     from typehaus.joints.sill_spots import one_anchor_pieces
@@ -181,15 +182,18 @@ def foundation_anchorage(ctx: CheckContext) -> list[Finding]:
                                  "is derived for the framed walls bearing on concrete",
                             (), code))
         return out
+    for ret in one_anchor_pieces(ctx.model, returns):
+        out.append(_fail(cid, f"the {ret.length_m / 0.0254:.1f}\" sill plate piece on "
+                              f"{' under '.join(ret.element_tags[:2])} is too short for two "
+                              "anchors; R403.1.6 requires two in every plate piece, so lay it "
+                              "as one board with a plate in line with it",
+                         tuple(ret.element_tags), code))
     if not out:
         length_ft = sum(r.length_m for r in returns) * 3.280839895013123
-        short = one_anchor_pieces(ctx.model, returns)
         out.append(_pass(cid, f"{len(returns)} sill-plate run(s) totalling {length_ft:.0f} LF "
                               f"are anchored at {rules.mudsill_anchor_pitch_ft:g} ft o.c. "
                               f"(min {rules.minimum_anchors_per_run} per run) with an approved "
                               "cast-in anchor — inside R403.1.6's 6 ft maximum"
-                              + (f"; {short} piece(s) too short for two take one at "
-                                 "mid-length" if short else "")
                               + (f"; {pinned} non-bearing slab partition run(s) are pinned, "
                                  "outside its scope" if pinned else ""), code))
     return out

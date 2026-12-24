@@ -43,8 +43,9 @@ def test_ifc_hardware_accessories_have_product_quantity_installation_and_geometr
         spec = ifcopenshell.util.element.get_pset(accessory, "TypeHaus_DoorHardware")
         if spec:
             hardware.append((accessory, spec))
-    # Nine entry items, eight for each French pair, four each for shop and plant doors.
-    assert len(hardware) == 41
+    # Nine entry items, eight for each French pair, four each for shop and plant doors,
+    # three for the garage service door.
+    assert len(hardware) == 44
     for accessory, spec in hardware:
         if spec["Role"] == "closer":
             assert accessory.Representation is None

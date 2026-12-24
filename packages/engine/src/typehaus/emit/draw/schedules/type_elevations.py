@@ -14,6 +14,7 @@ from typehaus.quantities import M_PER_FT
 WINDOW_SCALE = (0.75, "3/4\" = 1'-0\"")
 DOOR_SCALE = (0.25, "1/4\" = 1'-0\"")
 ELEVATIONS_IN = 14.0        #: half a 24x36 sheet, to stand beside the schedule
+ELEVATIONS_TIGHT_IN = 8.5   #: beside both schedules, where that saves a sheet
 DOOR_ELEVATIONS_IN = 9.5    #: a third of one, under the hardware
 _SCHEMATIC_FACE_M = 0.075   #: ``WindowType.frame_face_width`` unset
 _ARROW_IN = 0.07
@@ -135,5 +136,7 @@ def door_cell(spec, size: tuple[float, float], caption: Sequence[str],
 
 
 def elevation_block(title: str, cells: Sequence[DrawnCell], scale: tuple[float, str],
-                    notes: Sequence[str], measure: float | None = None) -> DrawnBlock:
-    return DrawnBlock(title, tuple(cells), *scale, notes=tuple(notes), measure=measure)
+                    notes: Sequence[str], measure: float | None = None,
+                    tight: float | None = None) -> DrawnBlock:
+    return DrawnBlock(title, tuple(cells), *scale, notes=tuple(notes), measure=measure,
+                      tight=tight)

@@ -23,7 +23,7 @@ points below are fixtures; the fourth is the root they have to reach.
 
 | point | plan (in) | how it is derived |
 |---|---|---|
-| `FX-S-SUITEBATH-WC` | (134.81, 250.625) | its own position (since 2026-10-30 its type's DRAIN port, the 12" rough-in flange at (134.81, 252.406); the gap below is the 09-07 world's). A water closet is the one common fixture with no hot connection, which is the model's only reliable signal that a fixture is floor-drained — `resolve/mep_sleeves._expected_drain_point` |
+| `FX-S-SUITEBATH-WC` | (134.81, 250.625) | its own position (since 2026-10-30 its type's DRAIN port, the 12" rough-in flange, at (134.81, 251.906) since 2026-12-24; the gap below is the 09-07 world's). A water closet is the one common fixture with no hot connection, which is the model's only reliable signal that a fixture is floor-drained — `resolve/mep_sleeves._expected_drain_point` |
 | `FX-S-SUITEBATH-LAV` | (165.5, 268.0) | the cabinet stands at (165.5, 254.13) and needs hot water, so the derivation projects it onto `wall_ref` `W-S-SN3`'s axis at y=268 — the wet wall the waste actually turns down in. Since 2026-11-28 it is on `W-S-C2C` and its DRAIN port is (212.75, 219.0); the gap below is the 09-07 world's |
 | `FX-S-SUITEBATH-TUBSH` | (197.615, 251.875) | **authored** `drain_position`. Left to the convention it landed on `W-S-C2C`'s axis at x=216, inside a bearing wall's studs. Since 2026-11-28 (option R) it is the right-drain 71370126 on `W-S-SN3`, w-and-o at (204.365, 250.0); 2026-11-08..28 it was (197.615, 251.875) against the furred `W-S-SBF`. The gap below is the 09-07 world's (y 204.625..264.625, point at 261.125, 3 1/2" in) |
 | root: `PR-M-S-SUITE-DRAIN` head | (156.0, 202.8) | the stack's top vertex, at elevation 115.5 |
@@ -75,19 +75,20 @@ the south legs; before that 9.19" east, 36.406" south, 6" east):
 
 | leg | from → to | plan length | fall | slope |
 |---|---|---|---|---|
-| flange drop | (134.81, 252.406) 120.75 → 115.4 | 0 | 5.35" | vertical |
-| north | → (134.81, 266.25) 115.1 | 266.25 − 252.406 = 13.844" | 0.30" | 0.30 × 12 / 13.844 = 0.260"/ft |
+| flange drop | (134.81, 251.906) 120.75 → 115.4 | 0 | 5.35" | vertical |
+| north | → (134.81, 266.25) 115.1 | 266.25 − 251.906 = 14.344" | 0.30" | 0.30 × 12 / 14.344 = 0.251"/ft |
 | east | → (144, 266.25) 114.85 | 144 − 134.81 = 9.19" | 0.25" | 0.326"/ft |
 | south | → (144, 246) 114.4 | 266.25 − 246 = 20.25" | 0.45" | 0.267"/ft |
 | south | → (144, 216) 112.6 | 246 − 216 = 30" | 1.8" | 0.720"/ft |
 | east | → (150, 216) 111.0 | 150 − 144 = 6" | 1.6" | 3.2"/ft |
 
-Developed plan length 79.284" = 6.607 ft (the two east legs still sum to 9.19"); total fall
+Developed plan length 79.784" = 6.649 ft (the two east legs still sum to 9.19"); total fall
 below the drop 4.4" (5.75" before 2026-11-08); **mean 0.666"/ft**, and the flattest segment is
-the north leg's 0.260"/ft against ch. 4714 (UPC) 708.0's 0.25"/ft minimum, which asks 1.652"
-of it. The surplus is in the total (4.4 − 1.652 = 2.748"), not in the first leg: that 13.844"
-holds +0.010"/ft, which is
-what `mep.drain_slope_margin` reports. (2026-09-26: the tie dropped 112.0 → 111.0 so the attic branch's street
+the north leg's 0.251"/ft against ch. 4714 (UPC) 708.0's 0.25"/ft minimum, which asks 1.662"
+of it. The surplus is in the total (4.4 − 1.662 = 2.738"), not in the first leg: that 14.344"
+holds +0.001"/ft, which is
+what `mep.drain_slope_margin` reports. (2026-12-24: the flange moved 1/2" south off the truss
+chord, from 252.406 and 0.260"/ft; 3/4" would fall under the minimum.) (2026-09-26: the tie dropped 112.0 → 111.0 so the attic branch's street
 sanitary tee can spigot into this branch's combo, 3 1/2" apart — Charlotte Pipe
 SUB-PAC-PVC-DWV, parts 501 and 403.) `mep.drain_slope` grades the flattest and reports it.
 
@@ -856,7 +857,7 @@ An arm joining the lav drain itself never meets that drain's (upstream) vent tee
 Sizing, by Table 702.1 and 908.2.2: lav 1 + tub 2 = **3 DFU, so 2"**; with the WC on the wet
 length, 1 + 2 + 3 = **6 DFU, so 3"**, the whole length (PB0225). The dry vent at the lav is
 1 1/2" (Table 703.2 holds 8 DFU at 1 1/2"; 1 1/4" carries 1). Order: the suite's WC branch
-today takes the WC at y = 252.4", upstream of the lav (y = 246) and tub (y = 228) ties — the
+today takes the WC at y = 251.9", upstream of the lav (y = 246) and tub (y = 228) ties — the
 WC discharges first and 908.2.4 refuses it. Re-ordered (tub, then lav, then WC), it passes.
 The tub's arm from the W&O at (197.615", 261.125") west to the lav's tee near x = 165.5" is
 32.1" plan, under 42". The house did not take it (2026-11-05): every lane from the lav toward

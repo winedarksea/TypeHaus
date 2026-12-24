@@ -79,15 +79,14 @@ MAIN_FIXTURES = (
     # W-M-W3's face, east of 3'-5.24" it runs into the tub deck's west face at x=4'-8.24".
     # 2'-6" sits in that 1'-7 5/8" band, 11 1/4" clear of the deck (7" before the 2026-10-21
     # deck narrowing).
-    # y=249.83375" is the bowl centre with its tank 3/4" off the wall face (SS-01809): 264.74"
-    # less 3/4" and the 14 5/32" half-depth; flange and stop unchanged (2026-11-06). The
-    # 21" front clearance clears FX-M-BATH2-SINK's south end by about 2 3/16" (1 1/4" with the
-    # old 30" bowl) — the room's tightest dimension; re-check it if that sink moves north.
+    # y=249.33375" is the bowl centre with its tank 1 1/4" off the wall face: SS-01809's 3/4" and
+    # 1/2" more (2026-12-24), so the flange centre stands 2.6" off joist 016's face. The
+    # 21" front clearance clears FX-M-BATH2-SINK's south end by about 1 11/16" — the room's tightest dimension; re-check it if that sink moves north.
     #
     # No `drain_position`: the convention (under the bowl) is correct, and PR-B-WC2-DRAIN
     # follows the bowl to its new flange rather than the reverse.
     Fixture(uid="CMQ803AAAA", tag="FX-M-BATH2-WC", type_ref="FX-TOTO-CARLYLE-II", room="RM-M-BATH2",
-            position=pt(ft(2, 6), inch(249.83375)), rotation=deg(0), wall_ref="W-M-HS1"),
+            position=pt(ft(2, 6), inch(249.33375)), rotation=deg(0), wall_ref="W-M-HS1"),
     # BATH2 has separate bathing fixtures: the 36" shower at the south end of the east
     # plumbing wall, the drop-in bath north of it. Intentionally separate instances/types
     # rather than a tub-shower combination, so the permit schedule and future owner
@@ -241,14 +240,14 @@ SECOND_FIXTURES = (
     # rotation=0) while a VERTICAL one needs rotation=90 (FX-S-BATH1-WC on W-S-W1,
     # FX-A-STUBATH-WC on W-A-STU-W). W-S-SN3 is horizontal — this WC physically backs it.
     #
-    # Tank 3/4" off that wall (SS-02072, 2026-11-06): y=249.875" holds the flange and stop
-    # where the flush tank put them. 15.3" from its centre to W-S-STE, the tub's west end.
+    # Tank 1 1/4" off that wall (SS-02072's 3/4" and 1/2" more, 2026-12-24): y=249.375" stands
+    # the flange centre 2.34" off the truss chord at 254 1/4". 15.3" from its centre to W-S-STE, the tub's west end.
     #
     # **W-S-DC2 still MUST stay a full-depth wet wall**, though not for anything in THIS
     # room: `PR-A-STUBATH-DRAIN` drops 10'-0" inside it and `PR-A-CW/HW-STUBATH` rise through
     # it into W-A-STU-W. Retyping DC2 to a 2x4 assembly would leave those nowhere to run.
     Fixture(uid="CSQ804AAAA", tag="FX-S-SUITEBATH-WC", type_ref="FX-TOTO-AQUIA-IV",
-            room="RM-S-SUITEBATH", position=pt(inch(134.81), inch(249.875)),
+            room="RM-S-SUITEBATH", position=pt(inch(134.81), inch(249.375)),
             wall_ref="W-S-SN3"),
     # Chulton 30: maker top measures 30 15/16 x 22 7/16 in. Back on W-S-C2C (2026-11-28),
     # its north side against the tub apron's end; 10.3" to W-S-SBS for the hand towel.

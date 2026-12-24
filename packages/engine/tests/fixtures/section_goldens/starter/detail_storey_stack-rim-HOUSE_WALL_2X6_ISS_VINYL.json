@@ -1186,6 +1186,119 @@
     },
     {
       "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          308.75,
+          97.87499999999999
+        ],
+        [
+          310.75,
+          97.87499999999999
+        ],
+        [
+          310.75,
+          109.75
+        ],
+        [
+          308.75,
+          109.75
+        ]
+      ],
+      "pattern": "foam",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-DETL-CMPT",
+      "uid": "CR-7MMF490QFN-FS-UPPER-rimfoam",
+      "material": "spray-foam"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          308.75,
+          97.87499999999999
+        ],
+        [
+          310.75,
+          97.87499999999999
+        ],
+        [
+          310.75,
+          109.75
+        ],
+        [
+          308.75,
+          109.75
+        ]
+      ],
+      "layer": "A-DETL-CMPT",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "CR-7MMF490QFN-FS-UPPER-rimfoam",
+      "tag": "detail-component:rim-cavity-foam"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          305.25,
+          97.87499999999999
+        ],
+        [
+          308.75,
+          97.87499999999999
+        ],
+        [
+          308.75,
+          109.75
+        ],
+        [
+          305.25,
+          109.75
+        ]
+      ],
+      "pattern": "batt",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-DETL-CMPT",
+      "uid": "CR-7MMF490QFN-FS-UPPER-rimbatt",
+      "material": "fiberglass-r13",
+      "fill": "#f3c6d0"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          305.25,
+          97.87499999999999
+        ],
+        [
+          308.75,
+          97.87499999999999
+        ],
+        [
+          308.75,
+          109.75
+        ],
+        [
+          305.25,
+          109.75
+        ]
+      ],
+      "layer": "A-DETL-CMPT",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "CR-7MMF490QFN-FS-UPPER-rimbatt",
+      "tag": "detail-component:rim-cavity-batt"
+    },
+    {
+      "space": "model",
       "node": "polyline",
       "points": [
         [

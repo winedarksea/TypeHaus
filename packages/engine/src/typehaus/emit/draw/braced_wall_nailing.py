@@ -14,7 +14,7 @@ from typehaus.checks.structural._r602_sheathing_nailing import (
     panel_nailing,
 )
 from typehaus.emit.draw.braced_wall_portals import PORTAL, portal_key
-from typehaus.emit.draw.open_items import OpenItem, cited, open_cell
+from typehaus.emit.draw.open_items import OpenItem, open_cell
 from typehaus.emit.draw.plan_labels import inches_fraction
 from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.section_keys import _words
@@ -24,7 +24,6 @@ from typehaus.resolve.model import ResolvedModel
 if TYPE_CHECKING:
     from typehaus.emit.draw.braced_wall_marks import SheetLine
 
-_SPECIES = "nailing.framing_species"
 _REPORT_EDGES = ' Keep it 3/8" or more from the panel edge, and back every edge with framing.'
 
 
@@ -112,20 +111,24 @@ def nailing_table(model: ResolvedModel, lines: Sequence[SheetLine]) -> ScheduleT
               "more into the framing." + (_REPORT_EDGES if source == REPORT else "")
               for source, bite in bites]
     if any(TABLE.split()[-1] in n.source for n in nailed):
-        notes.append("Methods WSP and CS-WSP nail exterior sheathing to IRC Table R602.3(3) "
+        notes.append("Methods WSP, CS-WSP and CS-G nail exterior sheathing to IRC Table R602.3(3) "
+                     "(IRC Table R602.10.4)." if any(m == "CS-G" for m, _n in found) else
+                     "Methods WSP and CS-WSP nail exterior sheathing to IRC Table R602.3(3) "
                      "(IRC Table R602.10.4).")
-    if any(method == "CS-WSP" for method, _n in found):
+    if any(method in ("CS-WSP", "CS-G") for method, _n in found):
         notes.append("Nail the sheathing above and below openings the same way.")
-    if other := sorted({_wood(n) for n in nailed if n.other_framing}):
-        notes.append(f"{REPORT} is for Douglas fir-larch framing; this framing is "
-                     f"{' and '.join(other)}{cited(_SPECIES)}.")
+    notes += [f"{REPORT}, is for Douglas fir-larch framing; this framing is {wood}, so "
+              f"each panel counts {factor:.2f} of its length. That is the designer's reading of "
+              "the report's Table 2, note 3. The maker has not confirmed it."
+              for wood, factor in sorted({(_wood(n), n.framing_factor) for n in nailed
+                                          if n.other_framing})]
     return ScheduleTable("PANEL SHEATHING AND NAILING", (
         "PANELS", "METHOD", "SHEATHING", "NAIL", "EDGES O.C.", "FIELD O.C.", "SOURCE"),
         tuple(rows), tuple(notes))
 
 
 def nailing_items(model: ResolvedModel, lines: Sequence[SheetLine]) -> list[OpenItem]:
-    items, species = [], {}
+    items = []
     for (method, n), _at in _rows(model, lines).items():
         if method == PORTAL:
             continue  # its nailing is the portal frame item's
@@ -134,11 +137,4 @@ def nailing_items(model: ResolvedModel, lines: Sequence[SheetLine]) -> list[Open
                 f"Braced panels of {_sheet(model, n)} (method {method}): give the nail and its "
                 f"edge and field spacing; {n.gap}.", "Designer, before framing",
                 key=_gap_key(method, n)))
-        elif n.other_framing:
-            species[_wood(n)] = None
-    if species:
-        items.append(OpenItem(
-            f"Foam-backed braced panels: {REPORT} matches them to method WSP on Douglas fir-larch "
-            f"framing, and the framing here is {' and '.join(sorted(species))}. Get the maker's "
-            "answer for this framing.", "Designer, before framing", key=_SPECIES))
     return items

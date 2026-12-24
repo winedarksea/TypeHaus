@@ -734,10 +734,6 @@ FLOOR_OPENINGS = [
                  outline=(pt(inch(112), inch(400)), pt(inch(119), inch(400)),
                           pt(inch(119), inch(416)), pt(inch(112), inch(416))),
                  penetration_for=("VR-M-STACK-vent",)),
-    FloorOpening(uid="FHM5PC8VZA", tag="FO-A-RADON-STACK", purpose=FloorOpeningPurpose.CHASE,
-                 outline=(pt(inch(105.75), inch(416)), pt(inch(119), inch(416)),
-                          pt(inch(119), inch(430.25)), pt(inch(105.75), inch(430.25))),
-                 penetration_for=("VR-M-STACK-radon",)),
     # North edge on W-A-SN's study face, 8'-9 3/4" since the 1/2" board (2026-10-23).
     FloorOpening(uid="CAF601AAAA", tag="FO-A-STAIR",
                  outline=(pt(inch(246), inch(5.25)),
@@ -830,7 +826,7 @@ FLOOR = [
                 # roof now. Its outline, its four chosen edges and the reason x=10'-0" is
                 # NOT in `joists.bearing_refs` are all in plan/storeys/stair_hall_void.py.
                 openings=("FO-A-STAIR", "FO-A-HALL", "FO-A-ERV-CHASE",
-                          "FO-A-VENT-STACK", "FO-A-RADON-STACK", "FO-A-ERV-HPFEED",
+                          "FO-A-VENT-STACK", "FO-A-ERV-HPFEED",
                           "FO-A-ERV-BATH1", "FO-A-ERV-HPFEED-E", "FO-A-HP1-SUP", "FO-A-HP1-RET",
                           "FO-A-HP1-SUITE-RET", "FO-A-HP1-BED3-RET", "FO-A-ERV-ATTIC",
                           "FO-A-ERV-STUBATH", "FO-A-ERV-STUBATH-RISER",

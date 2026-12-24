@@ -218,7 +218,7 @@ def _tidy(words: str) -> str:
     words = re.sub(r"\bslab slab\b", "slab", words)
     size = re.match(r'(\d[\d /]*")\s', words)
     if size and words.count(size.group(1)) > 1:   # the product's own name repeats its size
-        words = size.group(0) + re.sub(rf"\s*{re.escape(size.group(1))}", "",
+        words = size.group(0) + re.sub(rf"(?<![\d ])\s*{re.escape(size.group(1))}", "",
                                        words[size.end():]).strip()
     return re.sub(r"(\d) (\d+/\d)", "\\1\u00a0\\2", words[:1].upper() + words[1:])
 

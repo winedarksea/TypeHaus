@@ -114,7 +114,9 @@ def inlet_mesh(frame: Frame, s: float, z: float, width: float, height: float,
 
 
 def block_mesh(frame: Frame, lo: float, hi: float, z0: float, z1: float, depth: float,
-               top_z: tuple[float, float] | None = None, back: float = 0.0) -> GMesh:
+               top_z: tuple[float, float] | None = None, back: float = 0.0,
+               grooves: tuple[tuple[float, float], ...] = (), groove_depth: float = 0.0,
+               screws: tuple[tuple[float, float], ...] = ()) -> GMesh:
     if top_z is not None:
         e = min(_EASE_M, (hi - lo) / 4)
         ring = [(lo + e, z0), (hi - e, z0), (hi, z0 + e), (hi, top_z[1]), (lo, top_z[0]),
@@ -122,10 +124,15 @@ def block_mesh(frame: Frame, lo: float, hi: float, z0: float, z1: float, depth: 
     else:
         ring = _eased(lo, hi, z0, z1)
     face = back + depth
-    parts = [frame.slab(ring, back, face)]
+    floor = back + (groove_depth if grooves else 0.0)
+    parts = [frame.slab(ring, floor, face)]
+    if grooves:  # the lands between them, down to the pan
+        cuts = [lo, *(s for g in grooves for s in g), hi]
+        parts += [frame.slab(_rect(a, b, z0, z1), back, floor)
+                  for a, b in zip(cuts[::2], cuts[1::2], strict=True) if b > a]
     mid = (z0 + (min(top_z) if top_z else z1)) / 2
-    for sx in (lo + (hi - lo) * 0.3, lo + (hi - lo) * 0.7):
-        parts.append(frame.frustum(sx, mid, _SCREW_R_M, _SCREW_R_M * 0.8, face,
+    for sx, sz in screws or ((lo + (hi - lo) * 0.3, mid), (lo + (hi - lo) * 0.7, mid)):
+        parts.append(frame.frustum(sx, sz, _SCREW_R_M, _SCREW_R_M * 0.8, face,
                                    face + _SCREW_H_M))
     return combine_meshes(*parts)
 

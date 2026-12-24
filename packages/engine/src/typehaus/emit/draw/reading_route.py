@@ -26,6 +26,14 @@ class Stop:
     number: str
     title: str
     bubble: str = ""
+    group: str = ""   #: the cover's heading over it
+
+
+#: View family -> the group of the cover's list it belongs to.
+_GROUPS = {**dict.fromkeys(("site", "plan", "roof"), "Site and plans"),
+           **dict.fromkeys(("elevation", "section"), "Elevations and sections"),
+           **dict.fromkeys(("foundation", "framing", "roof_framing", "bracing"), "Structure"),
+           "schedule": "Openings", "general": "Energy"}
 
 
 def reading_route(model: ResolvedModel, index: ViewIndex) -> tuple[Stop, ...]:
@@ -39,7 +47,8 @@ def reading_route(model: ResolvedModel, index: ViewIndex) -> tuple[Stop, ...]:
         # A sheet of several plans or details opens on the one meant; a pair of elevations
         # opens whole.
         bubble = "" if ref.alone or view_id in _FACES else ref.bubble
-        first = Stop(ref.sheet, index.titles.get(ref.sheet, ""), bubble)
+        first = Stop(ref.sheet, index.titles.get(ref.sheet, ""), bubble,
+                     _GROUPS[view_id.partition(".")[0]])
         kept, stop = stops.get(ref.sheet, (gives, first))
         stops[ref.sheet] = (min(kept, gives), stop)
     order = list(stops)

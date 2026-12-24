@@ -151,11 +151,11 @@ def count_line() -> str:
     held, index = register(), printed_index()
     if held is None or index is None or not held.holds:
         return ""
-    total, first = len(held.holds), held.counts()[0]
+    total, first = sum(hold.permit for hold in held.holds), held.counts()[0]
     where = index.cite(VIEW)
-    return (f"{total} open item{'' if total == 1 else 's'} in all"
-            + (f", {first} due before permit" if first else "")
-            + (f". {where} lists every one." if where else "."))
+    return " · ".join(filter(None, (
+        f"{total} open item{'' if total == 1 else 's'}",
+        f"{first} due before permit" if first else "", f"See {where}" if where else "")))
 
 
 def write_register(pdf, model: ResolvedModel, number: str, name: str, *, page: int = 0) -> None:

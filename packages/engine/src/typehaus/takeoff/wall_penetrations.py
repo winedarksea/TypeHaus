@@ -18,6 +18,7 @@ from typing import Any
 _FT = 0.3048
 _SF = _FT * _FT
 _IN = 0.0254
+_BLOCK_ITEM = {"block": "block", "strap_block": "strap block", "boot_block": "boot block"}
 
 
 def wall_penetration_takeoff(model: Any) -> list[dict[str, Any]]:
@@ -74,11 +75,17 @@ def wall_penetration_takeoff(model: Any) -> list[dict[str, Any]]:
                   else (sum(mount.top_z) / 2 - mount.z0_m))
         plies = 1 if mount.kind == "block" else max(1, math.ceil(
             mount.depth_m / standard.mount_block.thickness.meters - 1e-6))
-        add("block" if mount.kind == "block" else "strap block", mount.product, tag, 1,
+        add(_BLOCK_ITEM[mount.kind], mount.product, tag, 1,
             area_m2=mount.width_m * height * plies)
         if mount.kind == "strap_block":
             row = standard.strap_block
             add("strap block screw", row.screw_ref, tag, row.screws_per_block)
+            continue
+        if mount.kind == "boot_block":  # butyl under its back, a bead round it
+            add("boot block screw", mount.screw_product, tag, len(mount.screws))
+            add("boot block pan screw", mount.pan_screw_product, tag, len(mount.pan_screws))
+            butyl += 2 * (mount.width_m + height)
+            bead += 2 * (mount.width_m + height)
             continue
         if mount.head_closure:
             add("block head closure", mount.head_closure, tag, 1, mount.width_m)

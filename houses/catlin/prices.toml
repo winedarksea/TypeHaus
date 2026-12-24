@@ -10,6 +10,11 @@ use = ["../../prices"]
 as_of = 2026-12-24
 place = "US-MN"
 
+# Read prices replace this house's older estimates.
+[pins]
+"hardware:HTT4" = "2026-12-24-permit-parts"
+"hardware:SSTB16" = "2026-12-24-permit-parts"
+
 # Material bought and not installed. It never rides on declared labour; on a merged row it
 # rides on the whole price. Sections billed on an order quantity may not have one (the loader
 # refuses), and windows, equipment and allowances leave it out on purpose.

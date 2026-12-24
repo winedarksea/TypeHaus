@@ -139,7 +139,7 @@ PORCH_TRACK_102 = FurnitureType(
 # its neighbours, and the floor in front of it is the same floor you stand on to use the
 # tub.
 BATH1_SHELF_1630 = FurnitureType(
-    tag="FT-BATH1-SHELF-1630", name='Bath 1 alcove shelf, 15 1/2" x 30"',
+    tag="FT-BATH1-SHELF-1630", name='Alcove shelf, 15 1/2" x 30"',
     footprint=(inch(15.5), inch(30)), height=inch(84),
     storage=True, work_surface=False,
     built_in_bookcase=BuiltInBookcaseSpec(

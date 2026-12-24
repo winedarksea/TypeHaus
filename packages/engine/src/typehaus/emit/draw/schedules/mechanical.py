@@ -122,6 +122,7 @@ def fitting_rows(model: ResolvedModel) -> tuple[tuple[str, ...], ...]:
 
 
 def duct_rows(model: ResolvedModel) -> tuple[tuple[str, ...], ...]:
+    from typehaus.emit.draw.trade_sheet.duct_flow import air_of
     from typehaus.emit.draw.trade_sheet.duct_place import duct_place
     from typehaus.resolve.duct_sizing import rectangular_row
     from typehaus.resolve.duct_standard import duct_standard
@@ -138,7 +139,7 @@ def duct_rows(model: ResolvedModel) -> tuple[tuple[str, ...], ...]:
             gauge = rectangular_row(model.plan.library, duct.material, duct.width_m,
                                     duct.depth_m)
         cfm = row["design_cfm"]
-        rows.append((named[duct.tag], marks.SYSTEM_WORDS.get(duct.system, duct.system),
+        rows.append((named[duct.tag], marks.SYSTEM_WORDS.get(air_of(model, duct), duct.system),
                      marks.duct_size(duct), f"{cfm:g}" if cfm is not None else _DASH,
                      f"{row['length_ft']}",
                      f"{gauge.gauge} ga" if gauge is not None and gauge.gauge else _DASH,

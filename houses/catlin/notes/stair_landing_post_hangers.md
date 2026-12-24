@@ -4,6 +4,10 @@ Hand check for `resolve/stairs/post_cuts.py`, `joints/column_hung.py` and
 `structural.landing_rim_support`. Owner-approved: a landing rim meeting an authored column
 stops at its faces and hangs there; a rim running past a column is split at the faces.
 
+> **2026-12-24:** `landing-joist-lower-000` is a 1 3/4 x 11 7/8 LVL (the lower flight hangs on it,
+> `stair_stringer_ends.md`) on a **HUCQ1.81/11-SDS**, so seven LUC26Z, not eight. §3 and §4 end with
+> its numbers.
+
 ## 1. What the columns are
 
 | Column | Size | Plan box (in) | Height |
@@ -52,6 +56,11 @@ post: opposite faces stay ~5/8" apart. On SS the north (rim) and east/west (jois
 one seat can only reach the same ~1/2" x 1/2" column by the corner. Drive the second hanger's
 screws clear of the first's. The fastener schedule is `connector_schedules.py`.
 
+**The LVL's hanger.** C-C-2026 p. 158, 1 3/4 x 11 7/8 row: HUCQ1.81/11-SDS, 14 ga, W 1 13/16",
+H 11", B 3", (10) + (4) SDS 1/4 x 1 3/4, screws provided; SPF/HF floor (100) **1,800 lb**, uplift
+1,310. P. 113: "Designed and tested for installation at the end of a beam or on a post". Its header
+screws reach 1 3/4" into SS; drive them clear of the rim hanger's on the north face.
+
 ## 4. Loads (D 12 + L 40 = 52 psf, `stair_stringers.py`'s basis)
 
 **Rim seg1 at S.** Run 37.375" (y 385.875..423.25). Joists 001/002/003 (44.75" = 3.729')
@@ -73,7 +82,12 @@ outer faces), so 52 x (11.0/12) x 5 / 2 = 119.2, 222.1, 119.2 lb. Lever to the S
 (x 169.75): 0.971, 0.494, 0.017 -> 115.7 + 109.7 + 2.1 = 227.5 lb. Total **292.6 lb** vs
 610: **0.48** (governs). `joist-upper-000` is the mirror (upper flight feet): 292.6 lb.
 
-The check prints 293 / 180 / 26 lb. Uplift: none (no net upward load on a stair landing).
+**Since 2026-12-24** the inner stringer is at x 172.5 and the free ends are longer. LVL: tributary
+15.125"/2 + 7/8" = 8.44", uniform 65.5 lb; heads 129.4 x 0.936 + 217.5 x 0.494 + 2.1 = 230.7 lb;
+total **296 lb** vs 1,800: 0.16. `joist-upper-000`: 65.1 + 122.4 x 0.971 + 228.1 x 0.494 + 2.1 =
+**299 lb** vs 610: **0.49** (governs). SS now carries 647 lb.
+
+The check prints 296 / 299 / 180 / 179 / 26 lb. Uplift: none (no net upward load on a stair landing).
 Per post, at 52 psf: SS carries 293 + 293 + 26 + 26 = 638 lb, S carries 26 + 26 + 180 + 180 =
 412 lb (`stairwell_post_pad.md` §2 takes these at 55 psf).
 

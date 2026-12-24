@@ -73,6 +73,13 @@ def address(model: ResolvedModel) -> str:
     return " ".join(str(found or "").split())
 
 
+def subtitle(model: ResolvedModel) -> str:
+    """Under the project's name: the address, and a lot that is no real parcel."""
+    placeholder = getattr(model.plan.project.site, "parcel_basis", None) == "placeholder"
+    return " · ".join(filter(None, (
+        address(model), "Placeholder lot · No survey" if placeholder else "")))
+
+
 def building_rows(model: ResolvedModel) -> list[Row]:
     """What stands on the lot, in the residential code's terms: it assigns no groups or types."""
     concrete = any(w.is_foundation for w in model.walls)

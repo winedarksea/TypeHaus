@@ -124,7 +124,7 @@ VENT_TEES = [
     # because that 2" band has no room for a 2". MN 905.3 is NOT met: no 45-degree path from
     # the bend clears three joists, so the level leg sits below the rim (DESIGN-LOG).
     PipeRun(uid="TE1ZQ3VJ98", tag="PR-M-BATH2-WC-VENT", system=PipeSystem.VENT,
-            path=(pt(inch(30), inch(252.74)), pt(inch(30.7), inch(253.44)),
+            path=(pt(inch(30), inch(252.24)), pt(inch(30.7), inch(252.94)),
                   pt(inch(37.5625), inch(268)), pt(inch(37.5625), inch(268))),
             diameter=inch(1.5), material="pvc",
             elevations=(inch(-14.5), inch(-13.5), inch(-13.45), inch(89.29)),

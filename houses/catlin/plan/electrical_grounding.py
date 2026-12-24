@@ -147,13 +147,13 @@ PV_GROUNDING = [
                          normal_gap=inch(0), rotation_offset=deg(-180)))),
     # Aluminium (never copper on the Galvalume skin) on seam clips from SP-A-PV-W9 north to
     # the rake, down the rake and the NW corner trim to 18" above grade. On the panel face
-    # (342"), over the gable top: it never crosses the wall (decision #142). Confirm the PVKIT's
+    # (342"), over the gable top: it never crosses the wall (decision #142), and over the radon strap's block. Confirm the PVKIT's
     # UL 2703 module-to-rail bonding before relying on the array as one conductor.
     BondingConductor(uid="BA06162ZG0", tag="BC-A-PV-DOWN", role="down_lead", from_ref="SP-A-PV-W9",
                      to_ref="BC-B-PV-TAIL", size="1/0", material="aluminum",
                      path=(pt(inch(168), inch(401)), pt(inch(168), inch(438)),
                            pt(inch(-6), inch(438)), pt(inch(-6), inch(438))),
-                     elevations=(inch(342), inch(342), inch(251), inch(-16))),
+                     elevations=(inch(342), inch(342), inch(252.5), inch(-16))),
     # Bimetallic transition at -16" (18" above grade), then bare Cu to GE-B-ROD-1.
     BondingConductor(uid="4W5T38PB50", tag="BC-B-PV-TAIL", role="down_lead", from_ref="BC-A-PV-DOWN",
                      to_ref="GE-B-ROD-1", size="2",

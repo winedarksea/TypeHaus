@@ -8,6 +8,7 @@ This directory **is the state**: the house is defined by the editable plan sourc
 - `plan/manifest.py` — plain-Python assembler (NOT editable); wires the modules into `PLAN`.
 - `plan/storeys/*.py` — `# haus: editable` element files (Nodes, Walls, Openings, Rooms, Floor).
 - `plan/assemblies.py`, `plan/site.py` — editable library + site.
+- `plan/window_types.py` — the windows: Aluplast Ideal 4000 types, sizes and maker's deductions (NOT editable).
 - `plan/court.py` — the sunken patio off the basement window: walls, stair, gate, walk legs.
 - `plan/landscape.py` — the two rain gardens, their planting beds, the front-door shrubs and the patio's dogwoods.
 - `brief.md` / `preferences.toml` — intent / machine-read thresholds.
@@ -117,7 +118,9 @@ at D-108 by derivation; D-108 swings in, so its three risers climb straight to t
 (`plan/earthwork.py`), and drop under the slab at each overhead door. AL-Kitchen-CO is the
 R315.2.1 alarm. Where the garage meets the house (decision 174) is derived: the siding stops
 over the garage roofing, flashing and the snow drift follow, and the 9' door headers read a
-published row (`notes/garage_reads.md`). Open: the stone under SL-G-FLOOR is deeper than
+published row (`notes/garage_reads.md`). The front is Method CS-G with no corner return at the house, so
+its house end takes an HTT4 over a cast SSTB16 (decision 197); the door wall is
+`GARAGE_DOOR_WALL_2X4_ZIP_VINYL`. Open: the stone under SL-G-FLOOR is deeper than
 R506.2.1's 24", so it waits on the building official (`BackfillZone.approval`).
 
 ## Two rain gardens take the roof
@@ -141,6 +144,15 @@ Its note f UNKNOWN (2,000 psf) closes with a soils report. Keep clear: 36" in fr
 the sash's inward sweep over `FU-B-STEPS` (loose furniture, `plan/basement_types.py`), and vents,
 duct terminals and buried lines off the patio. The gate never locks. The old covered
 block well is `BLOCK_WELL_STANDARD` in the library.
+
+## Windows are inward tilt-turns
+
+Aluplast Ideal 4000 (`plan/window_types.py`, `notes/starter_basis.md` §2). An escape window opens its unit
+less 152 mm x 130 mm: a 27 1/2" rough opening clears 20.98", so never narrow one, and 27 1/2" is the
+bearing limit (`[framing]`). Every braced panel edge beside a window sits on its rough opening
+(`plan/braced_walls.py`): move both. Nothing taller than the sill stands in a sash's inward sweep, which
+no check reads: the flex bed is 32" high at most under WIN-103. WIN-110 is fixed. Open with the
+supplier: the written 20" clear opening and the NFRC number.
 
 ## Windows are drywall-wrapped
 

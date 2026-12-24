@@ -110,25 +110,40 @@ def test_schedule_gives_rough_and_frame_sizes_and_the_openings_with_no_unit(catl
     assert frame[by_room["SAUNA"][0]] == "1'-0 11/16\" × 1'-10 13/16\""
 
 
-def test_an_escape_window_shown_too_small_points_at_its_open_item(starter_dir):
+def test_starter_escape_windows_open_far_enough_and_a_short_one_would_say_so(starter_dir):
     from typehaus.emit.draw.schedules.openings import opening_tables
     from typehaus.resolve import resolve
     from typehaus.source import load_plan
 
+    def escape_reads(model):
+        tables = {t.title: t for t in opening_tables(model, "window")}
+        units = tables["WINDOW SCHEDULE"]
+        escape, clear = units.columns.index("ESCAPE"), units.columns.index("NET CLEAR")
+        said = {(row[escape].partition(";")[0], row[clear].startswith("About "))
+                for row in units.rows if row[escape] != "—"}
+        open_items = tables.get("OPEN ITEMS ON THIS SHEET")   # none left, no table
+        items = [row[1] for row in open_items.rows] if open_items else []
+        return units, said, [text for text in items if "Escape windows too small" in text]
+
     model, _ = resolve(load_plan(starter_dir).plan)
-    tables = {t.title: t for t in opening_tables(model, "window")}
-    units = tables["WINDOW SCHEDULE"]
-    escape, clear = units.columns.index("ESCAPE"), units.columns.index("NET CLEAR")
-    # The patio window's type states no clear size, which is not "too small".
-    said = {(row[escape].partition(";")[0], row[clear].startswith("About ")) for row in units.rows
-            if row[escape] != "—"}
-    items = {row[0]: row[1] for row in tables["OPEN ITEMS ON THIS SHEET"].rows}
-    open_item, = [no for no, text in items.items() if "Escape windows too small" in text]
-    assert open_item and said == {
-        ("Too small, open item", True), ("Needed", False), ("Yes", False)}
+    units, said, items = escape_reads(model)
+    assert said == {("Yes", False)} and items == []
     # A column with nothing in it, and a dormer over a ceiling named for the room under it.
     assert not {"HEAD", "SILL"} & set(units.columns)
     assert "Attic above STUDY" in {row[units.columns.index("ROOM")] for row in units.rows}
+
+    # No product chosen and one sister window with a published size: the estimate runs short.
+    unchosen = {"product_ref": None, "net_clear_width_deduction": None,
+                "net_clear_height_deduction": None}
+    sized = {"net_clear_width": inch(21.6875), "net_clear_height": inch(41.8125)}
+    library = model.plan.library
+    library = library.model_copy(update={"window_types": tuple(
+        t.model_copy(update={**unchosen, **(sized if t.tag == "WT-3048" else {})})
+        if t.tag in ("WT-2748", "WT-3048") else t for t in library.window_types)})
+    short = replace(model, plan=model.plan.model_copy(update={"library": library}))
+    _units, said, items = escape_reads(short)
+    assert said == {("Too small, open item", True), ("Yes", False)}
+    assert len(items) == 1
 
 
 def test_every_door_gap_prints_as_a_plain_hold(catlin_model_ro):

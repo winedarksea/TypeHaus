@@ -3,7 +3,8 @@
 #
 # Each stoop is three cast tiers wedding-caked on a compacted stone base, as catlin's north
 # entry tiers are: the landing tier and two steps, one 7 1/2" riser each, grade (-2'-3" at
-# the foot) to -4 1/2". The `Stair` states the flight's code geometry and frames nothing
+# the foot) to -4 1/2". The concrete stops 1/2" clear of the siding, and the landing falls
+# 1/8"/ft south off it (-4 1/2" at its edge). The `Stair` states the flight's code geometry and frames nothing
 # (`carriage="cast"`); the concrete is the tiers. Not frost-founded (catlin's call too): a
 # monolithic stoop heaves as one piece, and the in-swing doors clear it at any heave.
 from library import SALTED_EXTERIOR_MIX
@@ -17,6 +18,7 @@ from typehaus import (
     Layer,
     LayerFunction,
     Slab,
+    SlabFall,
     Stair,
     inch,
     pt,
@@ -77,21 +79,22 @@ EXT_SWING_DOORWAY = DoorwayTreatment(
             threshold_depth=inch(6.5625), threshold_height=inch(1.25), cap_depth=inch(3),
             seat_height=inch(0.25), approach_minimum_height=inch(0.5), pan_across_ro=True)))
 
-# D-101 (centre x=18'-0"): landing 5'-0" wide x 4'-0" deep off the siding face, two 11"
+# D-101 (centre x=18'-0"): landing 5'-0" wide x 47 1/2" deep off the 1/2" joint, two 11"
 # treads south. Tier 3 is the landing, tier 1 the bottom step.
 SLABS = [
     Slab(uid="G50NBBTCVA", tag="SL-STOOP-S-1", kind="pour", assembly="STOOP_TIER_7_5_STONE4", thickness=inch(7.5),
          outline=(pt(inch(186), inch(-71.75)), pt(inch(246), inch(-71.75)),
-                  pt(inch(246), inch(-1.75)), pt(inch(186), inch(-1.75))),
+                  pt(inch(246), inch(-2.25)), pt(inch(186), inch(-2.25))),
          top_elevation=inch(-19.5)),
     Slab(uid="C0MXRYKF4B", tag="SL-STOOP-S-2", kind="pour", assembly="STOOP_TIER_7_5", thickness=inch(7.5),
          outline=(pt(inch(186), inch(-60.75)), pt(inch(246), inch(-60.75)),
-                  pt(inch(246), inch(-1.75)), pt(inch(186), inch(-1.75))),
+                  pt(inch(246), inch(-2.25)), pt(inch(186), inch(-2.25))),
          top_elevation=inch(-12)),
     Slab(uid="B0Q7KZ1D30", tag="SL-STOOP-S-3", kind="pour", assembly="STOOP_TIER_7_5", thickness=inch(7.5),
          outline=(pt(inch(186), inch(-49.75)), pt(inch(246), inch(-49.75)),
-                  pt(inch(246), inch(-1.75)), pt(inch(186), inch(-1.75))),
-         top_elevation=inch(-4.5)),
+                  pt(inch(246), inch(-2.25)), pt(inch(186), inch(-2.25))),
+         top_elevation=inch(-4.5),
+         fall=SlabFall(toward="south", rate_in_per_ft=0.125, low_edge=inch(-49.75))),
     # The foot pads, 5'-0" x 3'-0" at grade (-2'-3"): the surface the bottom riser stands on.
     Slab(uid="VPASCX8PBK", tag="SL-WALK-S", kind="pour", assembly="WALK_PAD_4", thickness=inch(4),
          outline=(pt(inch(186), inch(-107.75)), pt(inch(246), inch(-107.75)),
@@ -109,22 +112,23 @@ STAIRS = [
 # D-108's steps stand inside the garage, on its storey, straight up to the threshold with no
 # landing: D-108 swings in, over the entry, so R311.7.6's enclosed-garage exception and MN
 # R311.3.2's (< 30" high) both apply. Three 7.27" risers off the falling garage slab to the
-# sill's crest, 22" into the bay. Move the door's sill and move both tiers.
+# sill's crest, 22" into the bay, 1/2" off the gypsum, no stone under them. Move the door's
+# sill and move both tiers.
 SLABS_GARAGE = [
     Slab(uid="CBNX9VY5S4", tag="SL-STOOP-E-2", kind="pour", assembly="STOOP_TIER_7_5", thickness=inch(7.5),
-         outline=(pt(inch(433.75), inch(164)), pt(inch(455.75), inch(164)),
-                  pt(inch(455.75), inch(206.25)), pt(inch(433.75), inch(206.25))),
+         outline=(pt(inch(433.9375), inch(164)), pt(inch(455.9375), inch(164)),
+                  pt(inch(455.9375), inch(206.25)), pt(inch(433.9375), inch(206.25))),
          top_elevation=inch(-12.29)),
     Slab(uid="WM6TZ4KG32", tag="SL-STOOP-E-3", kind="pour", assembly="STOOP_TIER_7_5", thickness=inch(7.5),
-         outline=(pt(inch(433.75), inch(164)), pt(inch(444.75), inch(164)),
-                  pt(inch(444.75), inch(206.25)), pt(inch(433.75), inch(206.25))),
+         outline=(pt(inch(433.9375), inch(164)), pt(inch(444.9375), inch(164)),
+                  pt(inch(444.9375), inch(206.25)), pt(inch(433.9375), inch(206.25))),
          top_elevation=inch(-5.02)),
 ]
 
 STAIRS_GARAGE = [
     Stair(uid="M1484685HB", tag="ST-STOOP-E", from_storey="garage", to_storey="garage",
           foot_on="SL-G-FLOOR", top_elevation=inch(2.25), width=inch(42.25),
-          start=pt(inch(455.75), inch(164)), run_direction="x", run_reversed=True,
+          start=pt(inch(455.9375), inch(164)), run_direction="x", run_reversed=True,
           tread_depth=inch(11), nosing_depth=inch(0), material="concrete", carriage="cast"),
 ]
 

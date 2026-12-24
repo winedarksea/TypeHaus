@@ -5,8 +5,8 @@ from __future__ import annotations
 import pytest
 
 from typehaus.quantities import M_PER_IN
-from typehaus.resolve.attic_insulation import VENT_SPACE_M
 from typehaus.resolve.roof_geometry import roof_height_at, roof_slope_factor
+from typehaus.resolve.roof_vent_paths import VENT_SPACE_M
 from typehaus.resolve.sweep import leg_frame
 
 

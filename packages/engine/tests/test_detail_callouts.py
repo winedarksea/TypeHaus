@@ -189,4 +189,4 @@ def test_an_eave_detail_says_the_roof_plans_overhang_and_only_its_eaves(starter_
         text = next(n.text for n in scene.nodes if "overhang" in (getattr(n, "text", "") or ""))
         assert text == f"{feet_inches_8th(over[side] / M_PER_IN)} overhang"
         said += 1
-    assert said == 2
+    assert said == 3  # house, garage, and the garage door wall

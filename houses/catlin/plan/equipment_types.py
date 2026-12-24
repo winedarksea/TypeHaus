@@ -404,7 +404,7 @@ EQUIPMENT_TYPES = (
                          "on dedicated GFCI CKT-GAR-HEAT; no extension cord. "
                          "Manual minimums: bottom 94.5in AFF, ceiling 15.8in, adjacent "
                          "walls 19.7in, people/combustibles 39.4in in front. "
-                         "Local bench comfort only; garage stays unconditioned. "
+                         "Local bench comfort only: insulated garage, occasional spot heat, not a heated room. "
                          "https://drheaterusa.com/products/dr-238 ; "
                          "https://cdn.shopify.com/s/files/1/0496/6601/files/"
                          "DR-238_User_Manual_v250108.pdf",

@@ -639,7 +639,7 @@ class ConstructionRule(HausModel):
     # to invent a one-off predicate per room. Finders that ignore it are unaffected.
     scope_ref: str | None = None
     # The product a finder bills, where it fills a cavity rather than reading a layer (the
-    # rim foam). None keeps the finder's own default.
+    # rim foam or batt). None keeps the finder's own default.
     material_ref: str | None = None
 
 

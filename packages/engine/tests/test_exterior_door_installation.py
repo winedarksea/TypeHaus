@@ -146,7 +146,7 @@ def structural_door_model(reverse=False, exterior_side=1):
     installation = ExteriorDoorInstallation(interior_material_ref="wood")
     door_type = DoorType(tag="DT", width=m(.9), height=m(2.1), exterior=True)
     authored = NS(exterior_installation=installation, doorway=None)
-    plan = NS(library=NS(door_types=(door_type,), materials=[]), by_tag=lambda tag: authored,
+    plan = NS(library=NS(door_types=(door_type,), materials=[], assemblies=()), by_tag=lambda tag: authored,
               project=NS(site=NS(impervious_surfaces=())))
     opening = ResolvedOpening("door", "D", "W", "DT", .9, 2.1, 0, 2, "door", True,
                               swing_clearance=[(1.6, 0), (1.6, -exterior_side * .8)])

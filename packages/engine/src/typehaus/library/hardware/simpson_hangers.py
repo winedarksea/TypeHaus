@@ -74,15 +74,15 @@ LSCZ_STRINGER_CONNECTOR = StructuralHardware(
     # The STANDARD row: footnote 4 puts an LSC at the end of a rim over support framing
     # there, and a stringer head at a header's end over its post is that case.
     allowable=AllowableLoads(
-        download_lb=755.0,
+        download_lb=650.0,
         load_duration_factor=1.0,
-        species="DF/SP (KDAT southern pine); SPF/HF is 650 lbf on the same row",
+        species="SPF/HF stringer; DF/SP is 755 lbf on the same row",
         fasteners="(8) 0.148\" x 1-1/2\" into the rim board, (8) 0.148\" x 1-1/2\" into the "
                   "stringer wide face, (1) 0.148\" x 1-1/2\" into the stringer narrow face "
                   "(second-to-last hole)",
-        citation="Simpson Strong-Tie C-C-2024 p. 308, LSCZ/LSCSS, Standard installation, "
-                 "DF/SP Floor (100) 755 lbf, Snow (115) 755 lbf. No uplift or lateral is "
-                 "published for the part",
+        citation="Simpson Strong-Tie C-C-2026 p. 321 (the C-C-2024 p. 309 row unchanged), "
+                 "LSCZ/LSCSS, Standard installation, SPF/HF Floor (100) 650 lbf. No uplift or "
+                 "lateral is published for the part",
     ),
 )
 

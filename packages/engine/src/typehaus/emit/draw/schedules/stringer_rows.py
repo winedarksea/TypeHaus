@@ -10,6 +10,7 @@ from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.schedules.guard_schedule import stair_name
 from typehaus.emit.draw.schedules.opening_facts import NONE
 from typehaus.resolve.model import ResolvedModel, ResolvedStair
+from typehaus.resolve.stairs.stringer_ends import FOOT, LEDGER_NAILS, is_free
 
 ENDS = "stair.stringer_ends"    #: the open item of a stringer no wall and no hanger holds
 _COLUMNS = ("STAIR", "STRINGERS", "SIZE", "ALONG A WALL", "HEAD", "FOOT")
@@ -40,18 +41,47 @@ def _by_wall(stair: ResolvedStair) -> str:
                      for how, n in held.items() if how in words) or NONE
 
 
-def _hung(model: ResolvedModel) -> set[str]:
-    """The stringers a hanger holds at the head, as ``uid:key``."""
+def _hung(model: ResolvedModel) -> dict[str, str]:
+    """The stringers a hanger holds at the head, as ``uid:key``, to what it is nailed to."""
     from typehaus.hardware.config import DEFAULT_HARDWARE_TAKEOFF_CONFIG
     from typehaus.joints.hung import hung_connections
 
-    return {end.member_key for end in hung_connections(
+    return {end.member_key: end.carrier_category for end in hung_connections(
         model, DEFAULT_HARDWARE_TAKEOFF_CONFIG.hanger_detection)
         if end.member_category == "stringer"}
 
 
-def _ends(stair: ResolvedStair, hung: set[str]) -> tuple[str, str]:
+#: What a U-stair's stringer hangers are nailed to, by the board's category.
+_HEADS = {"landing_framing": "hangers on the LVL landing edge",
+          "trimmer": "hangers on the LVL beside the opening",
+          "blocking": f"hangers on an LVL block, {LEDGER_NAILS} nails at each stringer into the "
+                      "floor truss"}
+
+
+def _u_ends(stair: ResolvedStair, hung: dict[str, str]) -> tuple[str, str] | None:
+    """Each flight's ends in words where ``stairs/stringer_ends.py`` carries them all."""
+    heads, feet = [], []
+    boards = {m.connection: m for m in stair.members if m.connection}
+    for flight, members in _flights(stair).items():
+        free = [m for m in members if is_free(m)]
+        if not free or not flight.startswith("stringer-"):
+            return None
+        name = flight.removeprefix("stringer-")
+        carriers = {hung.get(f"{stair.uid}:{m.child_key}", "") for m in free}
+        if len(carriers) != 1 or not (words := _HEADS.get(carriers.pop())):
+            return None
+        heads.append(f"{name.capitalize()} flight: {words}")
+        ledger = boards.get(FOOT + name)
+        feet.append(f"{name.capitalize()} flight: " + (
+            f"{ledger.profile} ledger, {LEDGER_NAILS} nails at each stringer" if ledger
+            else "stands on the floor"))
+    return ". ".join(heads), ". ".join(feet)
+
+
+def _ends(stair: ResolvedStair, hung: dict[str, str]) -> tuple[str, str]:
     """What holds each end; ``""`` where the model does not say."""
+    if stair.layout.startswith("u_") and (words := _u_ends(stair, hung)):
+        return words
     loose = [m for ms in _flights(stair).values() for m in ms
              if _held(m) not in (_LEDGER, _CONCRETE)]
     if not loose:

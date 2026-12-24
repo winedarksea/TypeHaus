@@ -61,7 +61,7 @@ INT_2X6_PLUMBING_HALF_FURRED = Assembly(
 _HUMID_LINER = (
     Layer(name="pvc-panel", material_ref="pvc-panel", thickness=inch(0.5),
           function=LayerFunction.FINISH),
-    # 1x4 laid flat and running horizontally, like the sauna's: T&G PVC runs vertically, so
+    # 1x4 laid flat and running horizontally: T&G PVC runs vertically, so
     # its concealed screw flange lands on strapping across the studs rather than with them.
     # The gap it makes is the point of it — anything that gets behind the panel drains down
     # it to the floor tray instead of standing on the membrane.

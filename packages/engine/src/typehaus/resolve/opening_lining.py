@@ -12,13 +12,15 @@ The framing behind it has already stepped back by the stack's thickness
 from __future__ import annotations
 
 from collections.abc import Iterable
+from dataclasses import replace
 
 from shapely.geometry import LineString, Polygon
 
 from typehaus.resolve.coatings import COATING_SKIN_M
 from typehaus.resolve.floor_openings import OpeningFrame
+from typehaus.resolve.framing.footprint import member_footprint
 from typehaus.resolve.layer_bands import wall_body_band
-from typehaus.resolve.model import ResolvedSolid, ResolvedWall
+from typehaus.resolve.model import ResolvedSolid, ResolvedStair, ResolvedWall
 from typehaus.resolve.overlay import union_all
 
 _EDGES = ("south", "north", "west", "east")
@@ -65,7 +67,7 @@ def _film_boxes(frame: OpeningFrame) -> tuple[tuple[float, float, float, float],
 
 def lining_solids(frame: OpeningFrame, storey: str, z0: float, z1: float,
                   coating: str | None = None, walls: Iterable[ResolvedWall] = (),
-                  ) -> tuple[list[ResolvedSolid], float]:
+                  stairs: Iterable[ResolvedStair] = ()) -> tuple[list[ResolvedSolid], float]:
     """``(solids, well-face area m²)``: one solid per edge per layer, corners lapped.
 
     Layer ``i`` sits at offset ``o`` outboard of the outline. The south/north strips run
@@ -98,5 +100,64 @@ def lining_solids(frame: OpeningFrame, storey: str, z0: float, z1: float,
                 material=coating))
     if not opening.lining:
         return solids, 0.0
+    solids = _cut_for_stairs(solids, stairs)
     area = sum(line.length * (z1 - bases[edge]) for edge, line in _edge_lines(frame).items())
     return solids, area
+
+
+def _landing_boxes(solid: ResolvedSolid, stairs: Iterable[ResolvedStair], along: int
+                   ) -> list[tuple[float, float, float, float]]:
+    """``(lo, hi, z0, z1)`` where each flight's stringers and their ledger pass this board."""
+    from typehaus.resolve.stairs.stringer_ends import FOOT, HEAD
+
+    board = Polygon(solid.outline)
+    found: dict[tuple[str, str], list[tuple[float, float, float, float]]] = {}
+    for stair in stairs:
+        for member in stair.members:
+            job = (member.connection or "").startswith((HEAD, FOOT))
+            if not job and (member.category != "stringer" or member.connection is not None):
+                continue
+            ring, z0, z1 = member_footprint(member)
+            meet = Polygon(ring).intersection(board)
+            if meet.area < 1e-6 or z0 >= solid.z1_m or z1 <= solid.z0_m:
+                continue
+            if member.elevation_profile is not None:  # only what stands over the board
+                start, run = member.p0[1 - along], member.p1[1 - along] - member.p0[1 - along]
+                near = [abs(p[1 - along] - start) for p in meet.exterior.coords]
+                zs = [z for s, z in member.elevation_profile
+                      if min(near) - 0.05 <= s <= max(near) + 0.05]
+                if abs(run) < 1e-6 or not zs:
+                    continue
+                z0, z1 = min(zs), max(zs)
+            low, _, high, _ = meet.bounds if along == 0 else (meet.bounds[1], 0, meet.bounds[3], 0)
+            flight = member.connection.split(":")[1] if job else member.child_key.split("-")[1]
+            found.setdefault((stair.uid, flight), []).append((low, high, z0, z1))
+    return [(min(b[0] for b in boxes), max(b[1] for b in boxes),
+             max(solid.z0_m, min(b[2] for b in boxes)),
+             min(solid.z1_m, max(b[3] for b in boxes))) for boxes in found.values()]
+
+
+def _cut_for_stairs(solids: list[ResolvedSolid],
+                   stairs: Iterable[ResolvedStair]) -> list[ResolvedSolid]:
+    """The lining cut where a flight's stringers land on the framing behind it
+    (``stairs/stringer_ends.py``): one rectangle a flight. The board area is left whole."""
+    stairs = tuple(stairs)
+    out: list[ResolvedSolid] = []
+    for solid in solids:
+        xs, ys = [p[0] for p in solid.outline], [p[1] for p in solid.outline]
+        along = 0 if max(xs) - min(xs) > max(ys) - min(ys) else 1
+        pieces = [(min((xs, ys)[along]), max((xs, ys)[along]), solid.z0_m, solid.z1_m)]
+        for lo, hi, z0, z1 in _landing_boxes(solid, stairs, along):
+            pieces = [part for a, b, c, d in pieces for part in (
+                ((a, b, c, d),) if hi <= a or lo >= b or z1 <= c or z0 >= d else
+                ((a, max(a, lo), c, d), (min(b, hi), b, c, d),
+                 (max(a, lo), min(b, hi), c, max(c, z0)), (max(a, lo), min(b, hi), min(d, z1), d)))
+                      if part[1] - part[0] > 1e-3 and part[3] - part[2] > 1e-3]
+        for i, (a, b, c, d) in enumerate(pieces):
+            box = ((a, min(ys)), (b, min(ys)), (b, max(ys)), (a, max(ys))) if along == 0 else (
+                (min(xs), a), (max(xs), a), (max(xs), b), (min(xs), b))
+            out.append(solid if len(pieces) == 1 and (c, d) == (solid.z0_m, solid.z1_m)
+                       and b - a >= max((xs, ys)[along]) - min((xs, ys)[along]) - 1e-9
+                       else replace(solid, uid=solid.uid + (f"-{i}" if i else ""),
+                                    outline=list(box), z0_m=c, z1_m=d))
+    return out

@@ -41,6 +41,9 @@ def in_text(length_m: float) -> str:
 
 def stair_name(model: ResolvedModel, stair) -> str:
     """``Basement to main floor``; a few steps on one level take their own word."""
+    if any(w.cast is not None and w.cast.steps_ref == stair.tag
+           for w in getattr(model, "window_wells", ())):
+        return "Sunken patio steps"
     if stair.storey != stair.to_storey:
         return f"{storey_name(stair.storey)} to {storey_name(stair.to_storey).lower()}"
     around = Polygon(stair.outline).representative_point()

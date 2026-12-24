@@ -9762,3 +9762,21 @@ The owner kept the review and changed seven rooms. Rules updated in
 - **Full 90 degrees** needs about 24" north: a 35 ft kit, and most of the head over `D-B-SAUNA`. Not taken.
 - **NEC 440.8's shower zone stops at the shower's own room**, as 410.10(D)'s does (owner). The text
   does not say; an inspector could read it otherwise. The head is 3.9 ft away in any case.
+
+## Permit print questions closed (2026-12-24, owner plan)
+
+- **Hold-down straps (#195).** Seven studs added behind HD1, HD4 to HD7 and HD10. HD4 and HD10 moved
+  1 3/4", and HD2 with its MSTC52 1 1/2", onto their studs. The three corner straps stay.
+- **Radon (#198).** `VR-M-RADON` left the plumbing vent's bundle: the pair ended 2.8 ft from WIN-A-N1 and
+  Minnesota asks for 10 ft, with no allowance for height. The new outlet is at the northwest corner.
+- **Toilets.** `FX-M-BATH2-WC` and `FX-S-SUITEBATH-WC` moved 1/2" south with their drains and stops, so
+  the flange centers stand 2.60" and 2.34" off the joists. At 3/4" the suite drain would fall under 1/4"/ft;
+  it has 0.251"/ft now, so set it with a level. Tanks stand 1 1/4" off the wall.
+- **Main stair (#201).** The free stringer ends had nothing to hang on or stand on. The landing edges are now
+  LVLs, a block goes on the doubled truss at the top, and 2x4 ledgers take the feet.
+- **Sill plates (#194).** Three short pieces run through as one board with their neighbors.
+- **Sauna.** The liner's furring is 1/2" x 3 1/2" plywood strips; the 1x4 in the framing spec was an error.
+- **D-G-SERVICE** takes a Schlage BE365 keypad deadbolt, a Latitude F10 passage lever and a StrikeMaster
+  II Pro, in place of the F51A and B60N.
+- **Site.** The water line runs unbroken from the street. The apple espaliers draw flat; no canopy ever
+  crossed the lot line.

@@ -5,10 +5,10 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
+from typehaus.emit.draw.braced_wall_garage import garage_items
 from typehaus.emit.draw.braced_wall_nailing import nailing_items
 from typehaus.emit.draw.braced_wall_portal_bolts import bolt_items
 from typehaus.emit.draw.braced_wall_portals import portal_items
-from typehaus.emit.draw.braced_wall_strap_studs import strap_stud_items
 from typehaus.emit.draw.issue_status import BRACING
 from typehaus.emit.draw.open_items import OpenItem
 from typehaus.emit.draw.view_titles import storey_name
@@ -22,7 +22,6 @@ _NO_PANEL = "Braced wall lines with no braced wall panel shown: {}. Add the pane
 
 def braced_wall_open_items(model: ResolvedModel, storey: str,
                            lines: Sequence[SheetLine]) -> list[OpenItem]:
-    from typehaus.emit.draw.braced_wall_marks import hold_downs
     from typehaus.resolve.braced_walls import resolved_braced_wall_panels
 
     graded = [s for s in lines if s.evaluation is not None]
@@ -44,5 +43,4 @@ def braced_wall_open_items(model: ResolvedModel, storey: str,
             items.append(OpenItem(f"Braced wall panel {panel.tag} {panel.reason}.",
                                   "Designer, before framing", key=f"panel:{panel.tag}"))
     return (items + nailing_items(model, graded) + bolt_items(model, graded)
-            + portal_items(model, graded)
-            + strap_stud_items(model, hold_downs(model, storey, list(lines))))
+            + portal_items(model, graded) + garage_items(model, graded))

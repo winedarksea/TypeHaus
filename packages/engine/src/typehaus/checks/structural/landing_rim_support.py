@@ -144,7 +144,7 @@ def _hung_reaction_lb(stair: ResolvedStair, member: FramedMember, end) -> float:
              + (min(above) / 2.0 if above else _half(member)))
     uniform = psf * _PSF_TO_PA * width * length / 2.0
     point = 0.0
-    for flight in _flights(stair).values():
+    for flight in stringer_tributaries(stair).values():
         for stringer, tributary_m in flight:
             ends = ((stringer.p0, stringer.z0_m, stringer.z1_m),
                     (stringer.p1, _or(stringer.z0_end_m, stringer.z0_m),
@@ -181,8 +181,9 @@ def _lands_on(rim: FramedMember, foot) -> bool:
             and lo + _TOL < foot[axis] < hi - _TOL)
 
 
-def _flights(stair: ResolvedStair) -> dict[str, list[tuple[FramedMember, float]]]:
-    """Stringers by flight, each with its tributary width (midpoints; outer faces at ends)."""
+def stringer_tributaries(stair: ResolvedStair) -> dict[str, list[tuple[FramedMember, float]]]:
+    """Stringers by flight, each with its tributary width (midpoints; at the ends the outer
+    face, or the tread ends past it)."""
     groups: dict[str, list[FramedMember]] = {}
     for member in stair.members:
         if member.category == "stringer":
@@ -192,12 +193,15 @@ def _flights(stair: ResolvedStair) -> dict[str, list[tuple[FramedMember, float]]
         axis = 1 - _run_axis(stringers[0])
         ordered = sorted(stringers, key=lambda m: m.p0[axis])
         cross = [m.p0[axis] for m in ordered]
+        prefix = key.replace("stringer", "tread", 1) + "-"
+        treads = [p[axis] for m in stair.members if m.category == "tread"
+                  and m.child_key.startswith(prefix) for p in (m.p0, m.p1)] or cross
         rows = []
         for index, member in enumerate(ordered):
             left = ((cross[index] + cross[index - 1]) / 2.0 if index
-                    else cross[index] - _half(member))
+                    else min(cross[index] - _half(member), *treads))
             right = ((cross[index] + cross[index + 1]) / 2.0 if index + 1 < len(cross)
-                     else cross[index] + _half(member))
+                     else max(cross[index] + _half(member), *treads))
             rows.append((member, right - left))
         out[key] = rows
     return out

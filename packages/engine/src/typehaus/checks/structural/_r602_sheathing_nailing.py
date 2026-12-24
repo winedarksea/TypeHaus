@@ -4,6 +4,10 @@ IRC 2018 Table R602.10.4: exterior WSP and CS-WSP sheathing fastens per Table R6
 at the edges and 12 in. in the field. Both tables read on UpCodes (Minnesota Residential Code
 2020 = IRC 2018), 2026-12-23. A foam-backed panel is outside them: ICC-ES ESR-3373 (reissued
 June 2025, revised 2026-11-10), Table 1, for Huber ZIP System R-Sheathing, read the same day.
+
+Table 1 is WSP on Douglas fir-larch and gives nothing for another wood. Table 2, the engineered
+one, does: note 3 multiplies the shear by 1 - (0.50 - SG), never over 1 (read 2026-12-24). This
+engine's own reading carries that factor to the panel's length: 0.92 on SPF at SG 0.42.
 """
 
 from __future__ import annotations
@@ -55,8 +59,10 @@ class PanelNailing:
     field_in: float = 0.0
     source: str = ""
     gap: str = ""
-    #: The report's row is for Douglas fir-larch framing and these studs are another wood.
+    #: The report's row is for Douglas fir-larch framing: the wood these studs are instead, and
+    #: how much of a panel's length counts on it (``_specific_gravity_factor``).
     other_framing: str = ""
+    framing_factor: float = 1.0
 
 
 def panel_nailing(model, wall, method: str) -> PanelNailing | None:
@@ -125,6 +131,15 @@ def _foam_backed(model, wall, method: str, facts: dict, stud_ref: str,
     stud = model.plan.library.material(stud_ref)
     name = stud.name if stud is not None else stud_ref
     fir = any(word in f"{stud_ref} {name}".lower() for word in _FIR)
+    gravity = 0.50 if fir else getattr(stud, "specific_gravity", None)
+    if gravity is None:
+        return PanelNailing(**facts, gap=f"the specific gravity of {name} is not given")
     return PanelNailing(**facts, nail=f'Common, {row[0]} x 0.131" or longer',
                         penetration_in=_FOAM_PENETRATION_IN, edge_in=row[1], field_in=12.0,
-                        source=REPORT, other_framing="" if fir else name)
+                        source=REPORT, other_framing="" if fir else name,
+                        framing_factor=_specific_gravity_factor(gravity))
+
+
+def _specific_gravity_factor(gravity: float) -> float:
+    """ESR-3373 Table 2 note 3."""
+    return min(1.0, round(1.0 - (0.50 - gravity), 4))

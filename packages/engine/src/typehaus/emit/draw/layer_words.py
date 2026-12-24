@@ -9,6 +9,7 @@ from typehaus.emit.draw.plan_labels import inches_fraction
 from typehaus.emit.draw.view_titles import _NOMINAL
 from typehaus.model.assembly import PartitionLayout
 from typehaus.model.enums import LayerFunction
+from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.model import ResolvedModel
 
 _COATING_IN = 0.02
@@ -77,7 +78,7 @@ def _layer_words(model: ResolvedModel, layer, framing: str,
         spec = layer.framing
         if layer.function is LayerFunction.FURRING:
             lie = "horizontal " if getattr(spec, "direction", None) == "horizontal" else ""
-            return f"{spec.member} {lie}furring" + (
+            return f"{_stock_words(spec.member)} {lie}furring" + (
                 f" at {inches_fraction(spec.spacing.inches)}" if spec.spacing else "")
         words = _framing_words(spec.member or _NOMINAL.get(round(inches, 2), ""), spec.spacing,
                                framing, spec)
@@ -117,6 +118,15 @@ def _words(model: ResolvedModel, ref: str) -> str:
     if any(c.isupper() for c in first[1:]) or any(w[:1].isupper() for w in rest.split()):
         return name.strip()
     return f"{first[:1].lower()}{first[1:]} {rest}".strip()
+
+
+def _stock_words(member: str) -> str:
+    """A sheet strip as its two sizes, ``1/2" x 3 1/2"``; lumber as authored."""
+    if not member.endswith(" panel"):
+        return member
+    section = cross_section(member)
+    return (f"{inches_fraction(section.depth_m / 0.0254)} x "
+            f"{inches_fraction(section.width_m / 0.0254)}")
 
 
 def _framing_words(member: str, spacing, noun: str, spec) -> str:

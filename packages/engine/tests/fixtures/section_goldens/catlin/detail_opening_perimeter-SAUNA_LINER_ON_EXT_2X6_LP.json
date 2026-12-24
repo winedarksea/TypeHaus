@@ -1470,19 +1470,19 @@
       "node": "polyline",
       "points": [
         [
-          7.875000000000001,
+          8.0,
           -83.15403543307086
         ],
         [
-          8.625,
+          8.5,
           -83.15403543307086
         ],
         [
-          8.625,
+          8.5,
           -82.68749999999999
         ],
         [
-          7.875000000000001,
+          8.0,
           -82.68749999999999
         ]
       ],
@@ -1498,19 +1498,19 @@
       "node": "hatch",
       "boundary": [
         [
-          7.875000000000001,
+          8.0,
           -83.15403543307086
         ],
         [
-          8.625,
+          8.5,
           -83.15403543307086
         ],
         [
-          8.625,
+          8.5,
           -82.68749999999999
         ],
         [
-          7.875000000000001,
+          8.0,
           -82.68749999999999
         ]
       ],
@@ -1526,19 +1526,19 @@
       "node": "polyline",
       "points": [
         [
-          7.875000000000001,
+          8.0,
           -70.1875
         ],
         [
-          8.625,
+          8.5,
           -70.1875
         ],
         [
-          8.625,
+          8.5,
           -66.6875
         ],
         [
-          7.875000000000001,
+          8.0,
           -66.6875
         ]
       ],
@@ -1554,19 +1554,19 @@
       "node": "hatch",
       "boundary": [
         [
-          7.875000000000001,
+          8.0,
           -70.1875
         ],
         [
-          8.625,
+          8.5,
           -70.1875
         ],
         [
-          8.625,
+          8.5,
           -66.6875
         ],
         [
-          7.875000000000001,
+          8.0,
           -66.6875
         ]
       ],
@@ -1582,19 +1582,19 @@
       "node": "polyline",
       "points": [
         [
-          7.875000000000001,
+          8.0,
           -38.18749999999999
         ],
         [
-          8.625,
+          8.5,
           -38.18749999999999
         ],
         [
-          8.625,
+          8.5,
           -34.68749999999999
         ],
         [
-          7.875000000000001,
+          8.0,
           -34.68749999999999
         ]
       ],
@@ -1610,19 +1610,19 @@
       "node": "hatch",
       "boundary": [
         [
-          7.875000000000001,
+          8.0,
           -38.18749999999999
         ],
         [
-          8.625,
+          8.5,
           -38.18749999999999
         ],
         [
-          8.625,
+          8.5,
           -34.68749999999999
         ],
         [
-          7.875000000000001,
+          8.0,
           -34.68749999999999
         ]
       ],
@@ -3897,19 +3897,19 @@
   "notes": [
     "NOTES:",
     "• Sauna liner: 2\" foil-faced polyiso, taped seams, over the wall and the ceiling.",
-    "• Liner furring: 1/2\" plywood strips. Fasten to framing per IRC Table R703.15.2.",
-    "• Liner finish: 5/4 shiplap, 5-1/2\" face over 5\". Basswood, poplar or aspen.",
+    "• Liner furring: 1/2\" x 3-1/2\" plywood strips. Fasten to framing per IRC Table R703.15.2.",
+    "• Liner finish: 3/4\" shiplap, 5-1/2\" face over 5\". Basswood walls, aspen ceiling.",
     "• Wall liner runs to 90\", past the ceiling. Keep vapor control continuous.",
     "• Sauna floor: 3-1/2\" slab on R-10 XPS, 25 psi, on 10 mil poly. Edge: 1\" XPS, 1/2\" sealant.",
-    "• Base: 6\" fiber cement replaces shiplap and furring, membrane lapped up it.",
+    "• Base: 6\" fiber cement replaces shiplap and furring, foil flashed over its top.",
     "• Foundation: pour and steel per the S-100 schedules, over washed stone.",
     "• South window: the 3 1/4\" liner deepens the framed rough jamb. Line the jamb through it.",
     "• Upper lying bench at 42 inches, lower deck at 24 inches and lighting rail at 16 inches AFF.",
-    "• Drop framing: 2x4 wall on the pour, 2x4 ceiling hung from the I-joists.",
+    "• Dropped ceiling: 2x10 at 16\" o.c. below the floor joists, above the foil.",
     "• Footing drain: perforated pipe in the stone beside the footing, not under.",
     "",
     "KEYED NOTES:",
-    "K1  Furring to the pour: masonry anchors, embedment verified for the substrate.",
+    "K1  Strips over the south curb: masonry anchors into the pour.",
     "K3  Return the foil facing into the jamb and seal it. Do not stop it short."
   ],
   "frame": {

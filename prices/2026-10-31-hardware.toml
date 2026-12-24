@@ -39,7 +39,7 @@ place = "US"
 "LTP4" = { material = { low = 1.1, high = 2.2 }, date = 2026-08-08, seller = "Fasteners Plus / Connectors Only", note = "Lateral tie plate at a framed wall's bottom plate on a framed floor; not billed on a wall standing on concrete." }
 "PC6Z" = { material = { low = 14, high = 26 }, date = 2026-08-08, seller = "Fasteners Plus / Connectors Only", note = "Post cap for a beam that stops on a six-by-six instead of running past it; authored one-offs only." }
 "LSSR2.37Z" = { material = { low = 17, high = 28 }, date = 2026-11-06, seller = "DK Hardware", note = "Not used now. Galvanized ridge hanger for a hung ridge, kept for a swap-back." }
-"LSCZ" = { material = { low = 2.5, high = 5 }, date = 2026-09-24, seller = "Fasteners Plus", note = "Not used now. Galvanized clip kept for a winder landing rim." }
+"LSCZ" = { material = { low = 2.5, high = 5 }, date = 2026-09-24, seller = "Fasteners Plus", note = "Galvanized adjustable stringer connector." }
 "LSTA24" = { material = { low = 2.75, high = 5.5 }, seller = "Fasteners Plus / Home Depot", note = "Strap for diaphragm continuity ties across a wall line; a list band." }
 "LUS" = { material = { low = 2, high = 6 }, date = 2026-08-08, seller = "Fasteners Plus / Connectors Only", note = "Generic joist hanger, from a list band." }
 "IUS2.37/11.88" = { material = { low = 4, high = 9 }, date = 2026-11-01, seller = "MRO Supreme", note = "Level I-joist hanger for a 2-3/8-inch flange at 11-7/8-inch depth; an estimate, carton price at the low end." }

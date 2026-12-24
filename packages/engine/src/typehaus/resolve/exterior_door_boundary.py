@@ -3,6 +3,7 @@
 from math import hypot
 
 from typehaus.resolve.geometry import opening_center, wall_frame
+from typehaus.resolve.lining_openings import lining_face
 
 
 class ExteriorDoorBoundaryError(ValueError):
@@ -22,7 +23,8 @@ def exterior_door_boundary(model, wall, opening, installation=None):
         )
     reference = installation.exterior_opening_ref if installation else None
     if not reference:
-        return _exterior_face(wall)
+        lined = lining_face(model, wall, opening) if opening else None
+        return lined or _exterior_face(wall)
     reveal = next((o for o in model.openings if o.tag == reference), None)
     if reveal is None:
         raise ExteriorDoorBoundaryError(f"exterior opening {reference} does not resolve")

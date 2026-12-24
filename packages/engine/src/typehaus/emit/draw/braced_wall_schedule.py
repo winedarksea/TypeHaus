@@ -10,6 +10,7 @@ from collections.abc import Sequence
 from fractions import Fraction
 
 from typehaus.checks.structural.bracing_eval import LineEvaluation, PanelGrade
+from typehaus.checks.structural.bracing_joints import JOINTS_BLOCKED_METHODS
 from typehaus.checks.structural.bracing_tables import (
     END_CONDITIONS,
     GYPSUM_OMITTED_METHODS,
@@ -17,7 +18,9 @@ from typehaus.checks.structural.bracing_tables import (
     MIN_END_HOLDOWN_LB,
 )
 from typehaus.checks.structural.sill_bearing import sill_anchor_notes
+from typehaus.emit.draw.braced_wall_garage import garage_notes
 from typehaus.emit.draw.braced_wall_marks import HoldDown, SheetLine, drawn_lines
+from typehaus.emit.draw.braced_wall_minimum import is_tight, minimum_words
 from typehaus.emit.draw.braced_wall_nailing import nailing_table
 from typehaus.emit.draw.braced_wall_open_items import braced_wall_open_items
 from typehaus.emit.draw.braced_wall_portals import FIGURE, PORTAL, portal_table
@@ -42,6 +45,7 @@ from typehaus.resolve.braced_walls import (
     KIND_PLATE,
     diaphragm_roof_over,
 )
+from typehaus.resolve.framing.strap_studs import needs_double
 from typehaus.resolve.model import ResolvedModel
 
 HOLD_DOWNS = "HOLD-DOWN SCHEDULE"
@@ -66,6 +70,7 @@ _FAILS = {
     "IRC R602.10.2": "opening in a panel",
     "IRC R602.10.2.2": "panel spacing",
     "IRC R602.10.2.3": "one panel where two are needed",
+    "IRC R602.10.4.4": "unblocked sheathing joint in a panel",
     "IRC R602.10.5": "panel under its minimum length",
     "IRC R602.10.7": "end condition",
     "IRC R602.10.9": "panel support below",
@@ -228,7 +233,9 @@ def _item_notes(graded: Sequence[SheetLine]) -> list[str]:
         else:
             told = {
                 "blocked": "Item 8 does not apply: no unblocked horizontal joint in a panel",
-                "method": f"Item 8 is not for method {method}",
+                "method": f"Item 8 is not for method {method}"
+                + (": block every horizontal joint in a panel"
+                   if method in JOINTS_BLOCKED_METHODS else ""),
                 "no sheathing": "Item 8 is not evaluated: the walls list no sheathing",
             }.get(e.blocking, "Item 8 is not evaluated: the sheathing sheet length is not given")
         said.setdefault(told, []).append(s.mark)
@@ -261,7 +268,7 @@ def _panel_table(lines: Sequence[SheetLine], holds: Sequence[HoldDown]) -> Sched
             p = grade.panel
             rows.append((
                 mark, _length(s.from_start(p.u0_m, p.u1_m)), _length(p.u1_m - p.u0_m),
-                "Not listed" if grade.minimum is None else f'{grade.minimum.value:g}"',
+                "Not listed" if grade.minimum is None else minimum_words(grade.minimum.value),
                 _opening(grade), _feet(grade.contributes_in / 12.0),
                 ", ".join(at_panel.get(mark, ())) or "–"))
             if grade.minimum is None:
@@ -276,6 +283,9 @@ def _panel_table(lines: Sequence[SheetLine], holds: Sequence[HoldDown]) -> Sched
              + (", for the taller opening beside the panel." if beside else ".")]
     if any("(" in row[4] for row in rows):
         notes.append("In parentheses: the opening height of the table row used.")
+    if tight := [mark for s in lines for mark, grade in s.panels if is_tight(grade)]:
+        notes.append(f"{', '.join(tight)}: less than 1/2\" over the minimum. Lay out this panel "
+                     "first and do not let the opening move toward it.")
     if under:
         notes.append(f"{', '.join(under)}: under the minimum length, so it counts as zero. "
                      "Drawn open.")
@@ -327,10 +337,13 @@ def _hold_down_table(model: ResolvedModel, holds: Sequence[HoldDown]) -> Schedul
     if (parts := view_index(model).cite("schedule.hardware")) and any(
             hold.part in marks for hold in holds):
         notes.append(f"AN marks are the parts on {parts}.")
-    if (detail := view_index(model).where(f"detail.{STRAP_KEY}")) and any(
-            passes_floor(model, strap) for strap in model.embedded_straps
-            if strap.tag in {hold.tag for hold in holds}):
+    if any(passes_floor(model, strap) for strap in model.embedded_straps
+           if strap.tag in {hold.tag for hold in holds}) and (
+            detail := view_index(model).where(f"detail.{STRAP_KEY}")):
         notes.append(f"A strap that passes a floor: see {detail}.")
+    if any(hold.embedment_in is not None and needs_double(hold.part) for hold in holds):
+        notes.append("Each cast-in strap nails to two studs side by side, centered behind it. "
+                     "Add a stud wherever the wall's own spacing leaves one out.")
     for part, load in dict((hold.part, hold.allowable) for hold in holds).items():
         notes.append(f"{part}: fasten as its maker prints it." if load is None
                      else f"Fasten each {part} with {fastener_words(load.fasteners)}.")
@@ -394,6 +407,7 @@ def _notes(model: ResolvedModel, storey: str, lines: Sequence[SheetLine],
             notes.append(f"{PORTAL} is a continuously sheathed portal frame beside the opening: "
                          f"the header, strapped and nailed to the panels as {FIGURE} shows. See "
                          "PORTAL FRAMES.")
+        notes += garage_notes(model, lines)
         first = len(notes) + 1
         notes += [
             "Where joists run square to a panel, put a rim joist, band joist or blocking along "

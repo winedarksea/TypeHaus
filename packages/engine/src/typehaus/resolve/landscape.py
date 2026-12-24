@@ -179,14 +179,11 @@ def _resolve_specimen(model, el: Plant, storey: str, types, trellises,
     length = math.hypot(dx, dy) or 1.0
     ux, uy = dx / length, dy / length
     spread = ptype.mature_spread.meters
-    half = spread / 2.0
-    p0, p1 = (x - ux * half, y - uy * half), (x + ux * half, y + uy * half)
     height = min(ptype.mature_height.meters, trellis.post_height.meters)
-    t = _ESPALIER_THICKNESS_M / 2.0
     uid = f"{el.uid}-00"
     model.solids.append(ResolvedSolid(
         uid=uid, tag=el.tag, storey=storey, category=PLANT_CATEGORY,
-        outline=rect_between(p0, p1, -t, t), z0_m=ground, z1_m=ground + height,
+        outline=_panel((x, y), (ux, uy), spread), z0_m=ground, z1_m=ground + height,
         material=ptype.foliage_material, derived=True))
     proto = build_espalier(uid, ptype.tag, spread_m=spread, height_m=height,
                            wire_heights_m=[w.meters for w in trellis.wire_heights],
@@ -198,6 +195,19 @@ def _resolve_specimen(model, el: Plant, storey: str, types, trellises,
         height_m=height, spread_m=spread, source_ref=el.tag, training="espalier", uid=uid,
         storey=storey, model_ref=proto.ref, rotation_rad=math.atan2(uy, ux),
         material_by_role=tuple(role_materials(ptype).items())))
+
+
+def _panel(at, along, spread: float):
+    """An espalier's plan rectangle: ``spread`` along its trellis, a panel's depth across."""
+    (x, y), (ux, uy), half = at, along, spread / 2.0
+    t = _ESPALIER_THICKNESS_M / 2.0
+    return rect_between((x - ux * half, y - uy * half), (x + ux * half, y + uy * half), -t, t)
+
+
+def espalier_ring(plant: ResolvedPlant):
+    """A trained plant's plan outline: flat on its trellis, not its type's round spread."""
+    along = math.cos(plant.rotation_rad), math.sin(plant.rotation_rad)
+    return _panel(plant.position, along, plant.spread_m)
 
 
 def _basin_under(bed: PlantingBed, basins) -> RainGarden | None:

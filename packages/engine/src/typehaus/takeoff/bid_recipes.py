@@ -243,11 +243,11 @@ RECIPES: dict[str, Recipe] = {
     "spray_foam": Recipe("Spray foam", "Closed-cell spray foam by thickness and area, the rim "
                          "joist by the foot, and the formed foam blocks.",
                          ("envelope_layers", "construction_returns", "framing")),
-    "insulation": Recipe("Insulation and air sealing", "Batts, blown fill, rigid board on the "
-                         "framing and the humid-room vapour membrane, plus the air-sealing "
-                         "allowance. Spray foam is its own package.",
-                         ("envelope_layers", "construction_returns", "sheet_goods", "solids",
-                          "allowances")),
+    "insulation": Recipe("Insulation and air sealing", "Batts, blown fill, vent baffles, rigid "
+                         "board on the framing and the humid-room vapour membrane, plus "
+                         "the air-sealing allowance. Spray foam is its own package.",
+                         ("envelope_layers", "construction_returns", "roofing", "sheet_goods",
+                          "solids", "allowances")),
     "drywall": Recipe("Drywall", "Board by the sheet and the area behind it, resilient "
                       "channel, the dropped soffit boxes, and the beads by the foot.",
                       ("sheet_goods", "envelope_layers", "construction_returns", "solids",

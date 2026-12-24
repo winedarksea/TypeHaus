@@ -48,6 +48,12 @@ class CarryingElement:
     floor: str = ""
     #: A deck joist or rim: it carries stringer heads only.
     stair_head: bool = False
+    #: The uid of the stair whose own stringer heads this board carries, or ``""``.
+    stair: str = ""
+    #: A floor-opening carrier's storey; half this carrier's plan thickness; an open web.
+    storey: str = ""
+    half_m: float = 0.0
+    open_web: bool = False
 
     def band_at(self, point) -> tuple[float, float]:
         """``(soffit, top)`` at plan ``point`` along this carrier."""
@@ -108,7 +114,9 @@ def _member_carriers(model: ResolvedModel, rules: HangerDetectionRules) -> list:
     carriers.extend(
         CarryingElement(tag=f"{member.parent_uid}:{member.child_key}", p0=member.p0,
                         p1=member.p1, z0_m=member.z0_m, z1_m=member.z1_m,
-                        category=member.category, floor=floor.tag)
+                        category=member.category, floor=floor.tag, storey=floor.storey,
+                        half_m=_width_m(member) / 2.0,
+                        open_web=cross_section(member.profile).shape == "floor_truss")
         for floor in model.floors for member in floor.members
         if member.category in rules.floor_opening_carrier_categories
     )
@@ -118,6 +126,13 @@ def _member_carriers(model: ResolvedModel, rules: HangerDetectionRules) -> list:
                         category=member.category, stair_head=True)
         for floor in model.floors for member in floor.members
         if member.category in rules.stair_head_carrier_categories
+    )
+    carriers.extend(
+        CarryingElement(tag=f"{member.parent_uid}:{member.child_key}", p0=member.p0,
+                        p1=member.p1, z0_m=member.z0_m, z1_m=member.z1_m,
+                        category=member.category, stair=stair.uid, half_m=_width_m(member) / 2.0)
+        for stair in model.stairs for member in stair.members
+        if (member.connection or "").startswith(rules.stair_head_connection)
     )
     for solid in model.solids:
         if solid.category not in rules.carrier_solid_categories:
@@ -134,6 +149,10 @@ def _member_carriers(model: ResolvedModel, rules: HangerDetectionRules) -> list:
         carriers.append(CarryingElement(tag=solid.tag, p0=start, p1=end,
                                         z0_m=solid.z0_m, z1_m=solid.z1_m, treated=treated))
     return carriers
+
+
+#: A stringer's plumb cut stands on its carrier's face, not near it.
+_TOUCHING_M = M_PER_IN / 8.0
 
 
 def _member_ends(member) -> list:
@@ -160,6 +179,8 @@ def hung_connections(model: ResolvedModel, rules: HangerDetectionRules) -> list:
     opening_hangable = {id(member) for floor in model.floors for member in floor.members
                         if member.category in rules.floor_opening_hangable_categories}
     through_opening = _stairs_through_openings(model)
+    arrives = {stair.uid: stair.to_storey for stair in model.stairs
+               if stair.uid in through_opening}
     found: list = []
     for member in model.all_members():
         if (member.category not in rules.hangable_member_categories
@@ -182,6 +203,11 @@ def hung_connections(model: ResolvedModel, rules: HangerDetectionRules) -> list:
                 distance = distance_point_to_segment(point, carrier.p0, carrier.p1)
                 if distance > gap_tolerance_m:
                     continue
+                if ((carrier.stair or (carrier.floor and member.category == "stringer"))
+                        and (end_index != _head_end(member)
+                             or distance > carrier.half_m + _TOUCHING_M
+                             or not _takes_stringer(carrier, member, arrives))):
+                    continue
                 # A member running alongside a carrier is blocked or nailed to it, never hung.
                 if _parallel(member, carrier, rules.parallel_reject_deg):
                     continue
@@ -190,9 +216,9 @@ def hung_connections(model: ResolvedModel, rules: HangerDetectionRules) -> list:
                 if _past_carrier_end(point, carrier, _width_m(member)):
                     continue
                 # A floor-opening carrier takes only its own deck's joists and headers framing
-                # INTO it — a stringer head is the stair's detail, and a joist or rim running
+                # INTO it (and a stringer, above): a joist or rim running
                 # beside a trimmer pack bears on a plate.
-                if carrier.floor and (
+                if carrier.floor and member.category != "stringer" and (
                         member_floor != carrier.floor
                         or member.category not in rules.floor_opening_hung_categories
                         or _end_nailed(member, rules)):
@@ -232,6 +258,22 @@ def hung_connections(model: ResolvedModel, rules: HangerDetectionRules) -> list:
     from typehaus.joints.column_hung import column_hung_connections
 
     return found + column_hung_connections(model, rules)
+
+
+def _head_end(member) -> int:
+    """Which end of a raked member is the upper one."""
+    return int(member.z1_end_m is not None and member.z1_end_m > member.z1_m)
+
+
+def _takes_stringer(carrier: CarryingElement, member, arrives: dict[str, str]) -> bool:
+    """A free stringer hangs on its stair's own board, or on the trimmer of the opening it
+    arrives through (``stairs/stringer_ends.py``). An open-web truss takes no connector: the
+    stair nails a board to it."""
+    if member.category != "stringer" or member.connection is not None or carrier.open_web:
+        return False
+    if carrier.stair:
+        return member.parent_uid == carrier.stair
+    return arrives.get(member.parent_uid) == carrier.storey
 
 
 def _stairs_through_openings(model: ResolvedModel) -> set[str]:

@@ -639,8 +639,8 @@ constraints = [
 [visits."task/carpentry/building/doors"]
 label = "Interior doors hung, with their hardware sets"
 rows = ["openings:DT-INT-SWING30", "openings:DT-INT-SWING32-PRIV",
-        "allowances:finish-door-hardware", "allowances:finish-door-hardware-closet",
-        "allowances:finish-door-hardware-pair", "allowances:finish-door-hardware-passage",
+        "allowances:finish-door-hardware-closet", "allowances:finish-door-hardware-pair",
+        "allowances:finish-door-hardware-passage",
         "allowances:finish-door-hardware-pocket-passage",
         "allowances:finish-door-hardware-privacy"]
 depends_on = ["task/paint/building/interior"]

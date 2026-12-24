@@ -301,7 +301,7 @@ FA8-P permits.
 | Expansion tank | PA-B-WH-XTANK | check precharge yearly | — |
 | Backflow tests | PA-B-BFP-BATH, PA-B-BFP-SAUNA, PA-G-HYD-BFP | yearly (testable duals) | — |
 | Sump pump | SM-B-RADON | test each spring; replace pump at about 8-10 yr | Zoeller M53 |
-| Radon fan / manometer | VR-M-STACK | read U-tube monthly | — |
+| Radon fan / manometer | VR-M-RADON | read U-tube monthly | — |
 | Leak sensors | 16 × AL-* (SNZB-05P) | battery check each spring | CR2477 |
 | Smoke/CO | per storey | test monthly; replace at 10 yr | — |
 | GFCI / AFCI test | panels, device GFCIs | monthly test button (device), yearly (breaker) | — |

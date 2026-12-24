@@ -13,6 +13,7 @@ from typehaus.resolve.stairs.common import (
     _tread_board_profile,
     _tread_risers,
     _tread_thickness,
+    plumb_depth,
 )
 
 # A tier rim/joist is deck framing, not a stair member: DCA 6 sizes an intermediate
@@ -51,7 +52,7 @@ def _straight_stair_members(stair: Stair, minx: float, miny: float, z0: float,
     if stair.carriage == "box":
         return _box_tier_members(stair, start_x, start_y, z0, risers, riser, going,
                                  tread_depth, nosing, width, sign, along_x, offsets)
-    stringer_depth = cross_section(stair.stringer_profile).depth_m
+    stringer_depth = plumb_depth(stair.stringer_profile, riser, going)
     # Both ends are notch lines — the first tread board and the arrival subfloor sit *on*
     # them (``_notch_z``), which is what keeps the rake straight and the first and last
     # risers the same height as the rest.

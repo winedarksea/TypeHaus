@@ -20,7 +20,7 @@ from library import (
     SLAB_4_XPS2_POLY10_STONE4,
     ALL_MATERIALS,
 )
-from typehaus import Assembly, CavityFill, ConstructionRule, ControlLayer, FramingSpec, Layer, LayerFunction, inch
+from typehaus import Assembly, CavityFill, ConstructionRule, Continuity, ControlLayer, FramingSpec, Layer, LayerFunction, Transition, inch
 
 
 # The starter uses library assemblies directly (no local overrides yet). The plain-ZIP, OSB
@@ -54,8 +54,40 @@ HOUSE_WALL_2X6_ISS_VINYL_S = Assembly(
     source="HOUSE_WALL_2X6_ISS_VINYL (starter decision 167), stud grid from the layout line",
 )
 
+# The garage's door wall: DORMER_WALL_2X4_ZIP_VINYL with what Method CS-G asks of it, 1/2" gypsum
+# inside (IRC R602.10.4.3; without it the panels must be x1.40 longer) and 9' sheets, so no
+# horizontal joint falls inside a panel (R602.10.4.4).
+GARAGE_DOOR_WALL_2X4_ZIP_VINYL = Assembly(
+    tag="GARAGE_DOOR_WALL_2X4_ZIP_VINYL",
+    label="2x4 @16\", 1/2\" gypsum inside, 7/16\" ZIP in 9' sheets, vinyl lap siding (garage door wall)",
+    layers=(
+        Layer(name="stud", material_ref="spf", thickness=inch(3.5),
+              function=LayerFunction.STRUCTURE, framing=FramingSpec(member="2x4")),
+        Layer(name="zip", material_ref="zip-sheathing", thickness=inch(0.4375),
+              function=LayerFunction.SHEATHING, control={ControlLayer.AIR, ControlLayer.WATER},
+              sheet_length=inch(108)),
+        Layer(name="siding-airspace", material_ref="air-barrier", thickness=inch(0.704),
+              function=LayerFunction.AIRGAP),
+        Layer(name="cladding", material_ref="vinyl-lap-siding", thickness=inch(0.046),
+              function=LayerFunction.CLADDING),
+    ),
+    default_lining=(Layer(name="gwb-room", material_ref="gwb", thickness=inch(0.5),
+                          function=LayerFunction.FINISH),),
+    source="DORMER_WALL_2X4_ZIP_VINYL (starter decision 171) with IRC R602.10.4 Method CS-G's gypsum and sheet length",
+)
+
+# The generic catalog's unheated-wall rows, for the garage door wall.
+TRANSITIONS = [
+    Transition(uid="V290J9SB9Z", tag="TR-GARAGE-DOOR-OPENING", title="Garage door opening",
+               condition_pattern="opening_perimeter:*GARAGE_DOOR_WALL_*", overlay="window-head-jamb-sill",
+               continuity=(Continuity(control="water", from_face="wrb-ext", to_face="wrb-ext"),)),
+    Transition(uid="P08WW9T7EG", tag="TR-GARAGE-DOOR-EAVE", title="Garage door wall eave",
+               condition_pattern="wall_roof:*GARAGE_DOOR_WALL_*", overlay="overhang-eave",
+               continuity=(Continuity(control="water", from_face="wrb-ext", to_face="roof-underlayment"),)),
+]
+
 ASSEMBLIES = [HOUSE_WALL_2X6_ISS_VINYL, HOUSE_WALL_2X6_ISS_VINYL_S, HOUSE_WALL_2X6_ZIP_VINYL, HOUSE_WALL_2X6_OSB_WRAP_VINYL, HOUSE_WALL_2X4_CI_VINYL,
-              HOUSE_ROOF_TRUSS_VENTED, DORMER_ROOF_2X6_COLD, DORMER_WALL_2X4_ZIP_VINYL, INT_2X4_PARTITION, INT_2X4_BATT_HALF, INT_2X4_STAGGERED_X_HALF, INT_2X6_BRG,
+              HOUSE_ROOF_TRUSS_VENTED, DORMER_ROOF_2X6_COLD, DORMER_WALL_2X4_ZIP_VINYL, GARAGE_DOOR_WALL_2X4_ZIP_VINYL, INT_2X4_PARTITION, INT_2X4_BATT_HALF, INT_2X4_STAGGERED_X_HALF, INT_2X6_BRG,
               INT_2X6_PLUMBING, FOUNDATION_WALL_8_WP_DIMPLE_POLYISO,
               SLAB_4_XPS2_POLY10_STONE4, FOOTING_CAPILLARY_COAT, FOOTING_STRIP, POST_DFL_NO2]
 EXT_WALL = "HOUSE_WALL_2X6_ISS_VINYL"
@@ -69,4 +101,14 @@ CONSTRUCTION_RULES = [
     ConstructionRule(tag="CR-RIM-FOAM", applies_to="wall:rim_cavity_foam", kind="blocking",
                      dimension=inch(2), takeoff_category="rim-spray-foam", scope_ref="FS-MAIN",
                      material_ref="ccspf-froth-pak"),
+    ConstructionRule(tag="CR-RIM-FOAM-UPPER", applies_to="wall:rim_cavity_foam", kind="blocking",
+                     dimension=inch(2), takeoff_category="rim-spray-foam", scope_ref="FS-UPPER",
+                     material_ref="ccspf-froth-pak"),
+    # An unfaced R-13 batt inboard of the foam at both floors: R-25+3 with the ZIP-R3.
+    ConstructionRule(tag="CR-RIM-BATT-MAIN", applies_to="wall:rim_cavity_batt", kind="blocking",
+                     dimension=inch(3.5), takeoff_category="rim-batt", scope_ref="FS-MAIN",
+                     material_ref="fiberglass-r13"),
+    ConstructionRule(tag="CR-RIM-BATT-UPPER", applies_to="wall:rim_cavity_batt", kind="blocking",
+                     dimension=inch(3.5), takeoff_category="rim-batt", scope_ref="FS-UPPER",
+                     material_ref="fiberglass-r13"),
 ]

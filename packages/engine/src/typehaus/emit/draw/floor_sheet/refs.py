@@ -15,6 +15,7 @@ from typehaus.emit.draw.floor_sheet.dims import SIDES, Frame
 from typehaus.emit.draw.floor_sheet.walls import floor_z
 from typehaus.emit.draw.lineweights import CUT, CUT_HEAVY, LIGHT, PROFILE, REFERENCE
 from typehaus.emit.draw.plan_enlarged import enlarged_groups
+from typehaus.emit.draw.plan_window_wells import wells_on
 from typehaus.emit.draw.print_report import Finding
 from typehaus.emit.draw.section_cuts import building_cuts
 from typehaus.emit.draw.sheet_frame import current_paper
@@ -32,6 +33,7 @@ _TAIL_IN = 0.45      #: how far in from the building's face a section line shows
 _PAST_IN = 3.0       #: how far out from it one may run, through the strings to its bubble
 _LINE_COST = 10.0    #: what an inch of a section line costs a mark or a name over it
 _STOP_IN = 0.26      #: the tail and the turn of a cut that stops inside
+_FLAG_IN, _OFF_IN = 24.0, 6.0   #: model inches of a flag past a court stair, and its gap
 _FACING = {"S": "south", "N": "north", "W": "west", "E": "east"}
 
 
@@ -103,6 +105,9 @@ def section_cuts(model: ResolvedModel, storey: str, faces, sides: str) -> list[S
                 out.append(SectionCut(ends, plane.station_m / M_PER_IN, tuple(sorted(  # type: ignore[arg-type]
                     (crop[0][0] / M_PER_IN, crop[1][0] / M_PER_IN))), (False, False),
                     _looks(plane), ref))
+            elif (flag := _past_steps(model, storey, plane)) is not None:
+                out.append(SectionCut(ends, plane.station_m / M_PER_IN, flag, (False, False),
+                                      _looks(plane), ref))
             continue
         reach = (max(lo, min(crop[0][0], crop[1][0])), min(hi, max(crop[0][0], crop[1][0]))) \
             if crop else (lo, hi)
@@ -115,6 +120,22 @@ def section_cuts(model: ResolvedModel, storey: str, faces, sides: str) -> list[S
                               outside,  # type: ignore[arg-type]
                               _looks(plane), ref))
     return out
+
+
+def _past_steps(model: ResolvedModel, storey: str, plane) -> tuple[float, float] | None:
+    """A cut down a sunken court's steps flags just past the court, clear of the walking
+    arrow and the window's strings; model inches."""
+    along = 0 if plane.axis == "x" else 1
+    stairs = {stair.tag: stair for stair in model.stairs}
+    for well in wells_on(model, storey):
+        stair = stairs.get(well.cast.steps_ref) if well.cast is not None else None
+        if stair is None:
+            continue
+        across = [point[1 - along] for point in stair.outline]
+        if min(across) < plane.station_m < max(across):
+            start = max(p[along] for p in (*stair.outline, *well.outer_ring)) / M_PER_IN + _OFF_IN
+            return (start, start + _FLAG_IN)
+    return None
 
 
 def _looks(plane) -> tuple[float, float]:

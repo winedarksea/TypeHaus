@@ -120,7 +120,8 @@ def test_stringer_spacing_lays_out_a_winder_straight_flight():
     strings = [m for m in members if m.category == "stringer"]
     assert len(strings) == 3
     assert {m.profile for m in strings} == {"1.75x11.875 LSL"}
-    assert strings[0].z1_m - strings[0].z0_m == pytest.approx(inch(11.875).meters)
+    assert strings[0].z1_m - strings[0].z0_m == pytest.approx(  # plumb, on a 7.5:10 rake
+        inch(11.875 * 1.25).meters)
 
 
 def test_shared_trex_product_dimensions_and_catalog_registration():

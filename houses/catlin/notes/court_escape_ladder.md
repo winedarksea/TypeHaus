@@ -44,8 +44,12 @@ court floor -> `LAD-SG-ESCAPE` (9 rungs) -> over the top of W-SG-E2 (12 1/4" wid
 `PB-TER-E` ground (0'-0", x 27.53'..30.5', the bed edge 12 5/16" behind the ladder's back) —
 open ground, the yard the route ends in. Onward to the lower yard is over the terrace's
 W-RG-EAST apron (capped at 0'-0", yard -40") or north to the stair pad (-33") past the return.
-The terrace is crossed only to escape: it is still a planting bed, not a walking surface, and
-takes no guard (`params/raised_garden.py`).
+
+**No guard at the court edge (decided, #158).** `PB-TER-S/-W/-E` are planted ground, crossed only
+to escape and not a walking surface, so none is drawn over the 9'-1 1/2" drop
+(`params/raised_garden.py`). The official has not agreed: C-101 and A-101 print it as an open
+item (confirm it is planted ground nobody walks on, or add a guard, IRC R312.1).
+
 The porch's south guard (`RL-SG-PORCH`) is whole: no gate, no hatch.
 
 ## Cost (retail, before tax and labour)
@@ -55,6 +59,6 @@ Ladder $241-399 (`prices.toml [placeables]`); wall anchors unpriced. Install: a 
 ## AHJ asks (record, do not resolve here)
 1. The terrace as the "yard ... that opens to a public way" (Minn. R. 1309.0310's R310.1
    amendment), with the 40" apron and the 33" drop to the stair pad beyond it.
-2. Escape-only use of the terrace beside the court's 9' edge, with no guard (R312.1.1 governs
-   walking surfaces; this is planted ground).
+2. No guard where the planted terrace meets the court (decided above): confirm it, R312.1.1
+   governing walking surfaces, or a guard is added.
 3. The rails 12 9/16" over the wall top as the exit hand hold (no IRC length is published).

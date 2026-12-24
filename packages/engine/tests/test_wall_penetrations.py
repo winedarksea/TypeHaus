@@ -13,9 +13,9 @@ def _pens(model, wall):
     return [p for p in model.wall_penetrations if p.wall_tag == wall]
 
 
-def test_north_gable_has_the_vent_and_radon_exits_and_four_strap_blocks(catlin_model_ro):
+def test_north_gable_has_the_vent_exit_and_four_strap_blocks(catlin_model_ro):
     exits = {p.run_tag: p for p in _pens(catlin_model_ro, "W-A-N2")}
-    assert set(exits) == {"VR-M-STACK-4in-vent", "VR-M-STACK-radon"}
+    assert set(exits) == {"VR-M-STACK-4in-vent"}
     assert all(p.kind == "round" and p.closure == "boot" for p in exits.values())
     assert exits["VR-M-STACK-4in-vent"].boot_size == "#4"
     assert exits["VR-M-STACK-4in-vent"].sleeve_d_m == pytest.approx(6.625 * _IN)
@@ -38,13 +38,43 @@ def test_hp2_linesets_cross_one_per_batten_bay(catlin_model_ro):
 def test_a_boot_moved_onto_a_batten_fails(catlin_model_ro):
     from typehaus.checks.integrity.wall_penetration_closure import _FlatCache, _pen_findings
 
-    radon = next(p for p in _pens(catlin_model_ro, "W-A-N2")
-                 if p.run_tag == "VR-M-STACK-radon")
+    vent = next(p for p in _pens(catlin_model_ro, "W-A-N2"))
     flats = _FlatCache(catlin_model_ro, 0.3125 * _IN)
-    assert not _pen_findings(catlin_model_ro, radon, flats)
-    on_batten = replace(radon, station_m=12 * _IN)  # a batten's centre on BBD75
+    assert not _pen_findings(catlin_model_ro, vent, flats)
+    on_batten = replace(vent, station_m=12 * _IN)  # a batten's centre on BBD75
     found = _pen_findings(catlin_model_ro, on_batten, flats)
     assert found and "leaves its flat" in found[0].message
+
+
+def test_a_boot_that_meets_a_batten_stands_on_a_grooved_block(catlin_model_ro):
+    from types import SimpleNamespace
+
+    from typehaus.checks.integrity.wall_penetration_closure import _FlatCache, _pen_findings
+    from typehaus.resolve.boot_blocks import with_boot_block
+    from typehaus.resolve.mount_blocks import penetration_standard
+
+    model = catlin_model_ro
+    pen = next(p for p in _pens(model, "W-S-N3B") if p.run_tag == "VR-M-RADON-radon")
+    block = next(m for m in model.mount_blocks if m.tag == pen.block_ref)
+    flats = _FlatCache(model, 0.3125 * _IN)
+    assert not _pen_findings(model, pen, flats)
+    assert len(block.grooves) == 1 and block.backing.startswith("strapping-outer-girt")
+    # The same boot with no row for a block still fails: the seal rule is not relaxed.
+    standard = penetration_standard(model.plan).model_copy(update={"boot_block": None})
+    bare = with_boot_block(model, standard, model.wall("W-S-N3B"),
+                           replace(pen, block_ref=None), None)
+    assert "leaves its flat" in _pen_findings(model, bare, flats)[0].message
+
+    def graded(pen, **update):
+        stand_in = SimpleNamespace(
+            plan=model.plan, wall=model.wall, mount_blocks=[replace(block, **update)],
+            layout_lines=model.layout_lines, canvas_objects=model.canvas_objects)
+        return " ".join(f.message for f in _pen_findings(stand_in, pen, flats))
+
+    assert "bears on the batten" in graded(pen, grooves=())
+    # An inch and a half nearer the batten, the pipe's own hole would cut it.
+    assert "cuts the rib" in graded(replace(pen, station_m=pen.station_m - 1.5 * _IN))
+    assert "no girt course" in graded(pen, backing=None)
 
 
 def test_the_derived_block_stands_the_device_off(catlin_model_ro):

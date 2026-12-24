@@ -22,13 +22,13 @@ from typehaus.quantities import M_PER_IN, m, pt
 from typehaus.resolve.compass import wall_outward_normal
 from typehaus.resolve.connector_geometry.embedded_straps import EmbeddedStrap, first_stud_z_m
 from typehaus.resolve.framing.footprint import member_footprint
+from typehaus.resolve.framing.strap_studs import STRAP_WIDE_M
 from typehaus.resolve.model import ResolvedModel
 
 KEY = "strap_at_floor"           #: the detail's key: its view id is ``detail.strap_at_floor``
 TITLE = "Hold-down strap past a floor, typical"
 _TOL_IN = 1.0 / 16.0
 _PEN = LADDER[-1]                #: over the cut outline it stands against
-STRAP_WIDE_M = 3.0 * M_PER_IN         #: an STHD's width on the stud
 _MARGIN_M = 0.10                 #: paper past either end of the strap
 _IN_M, _OUT_M = 0.42, 0.30       #: the floor shown inside the wall, the ground outside
 

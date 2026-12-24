@@ -1186,6 +1186,119 @@
     },
     {
       "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          1.25,
+          97.87499999999999
+        ],
+        [
+          3.25,
+          97.87499999999999
+        ],
+        [
+          3.25,
+          109.75
+        ],
+        [
+          1.25,
+          109.75
+        ]
+      ],
+      "pattern": "foam",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-DETL-CMPT",
+      "uid": "CR-7RNPWZPFTH-FS-UPPER-rimfoam",
+      "material": "spray-foam"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          1.25,
+          97.87499999999999
+        ],
+        [
+          3.25,
+          97.87499999999999
+        ],
+        [
+          3.25,
+          109.75
+        ],
+        [
+          1.25,
+          109.75
+        ]
+      ],
+      "layer": "A-DETL-CMPT",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "CR-7RNPWZPFTH-FS-UPPER-rimfoam",
+      "tag": "detail-component:rim-cavity-foam"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          3.25,
+          97.87499999999999
+        ],
+        [
+          6.75,
+          97.87499999999999
+        ],
+        [
+          6.75,
+          109.75
+        ],
+        [
+          3.25,
+          109.75
+        ]
+      ],
+      "pattern": "batt",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-DETL-CMPT",
+      "uid": "CR-7RNPWZPFTH-FS-UPPER-rimbatt",
+      "material": "fiberglass-r13",
+      "fill": "#f3c6d0"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          3.25,
+          97.87499999999999
+        ],
+        [
+          6.75,
+          97.87499999999999
+        ],
+        [
+          6.75,
+          109.75
+        ],
+        [
+          3.25,
+          109.75
+        ]
+      ],
+      "layer": "A-DETL-CMPT",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "CR-7RNPWZPFTH-FS-UPPER-rimbatt",
+      "tag": "detail-component:rim-cavity-batt"
+    },
+    {
+      "space": "model",
       "node": "polyline",
       "points": [
         [

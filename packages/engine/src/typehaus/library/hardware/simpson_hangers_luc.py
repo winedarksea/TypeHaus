@@ -1,4 +1,5 @@
-"""Simpson LUC concealed-flange face-mount hangers, off C-C-2026 (read 2026-11-20).
+"""Simpson concealed-flange face-mount hangers for a post: LUC on sawn lumber, HUCQ on one LVL
+ply (C-C-2026, read 2026-11-20 and 2026-12-24).
 
 p. 110: "LUC — Concealed-flange hanger available for 2x6, 2x8, 2x10 and 2x12 lumber. Ideal
 for end of ledger/header or post conditions." An LUS's 1" outside flanges make it 3 9/16"
@@ -66,5 +67,29 @@ LUC210Z_CONCEALED_HANGER = StructuralHardware(
         citation=(_SPF + " p. 120, 2x10 joist size, LUC210Z row: uplift (160) 845, floor "
                   "(100) 1,020, snow (115) 1,155, roof (125) 1,250 lb. DF/SP p. 115: 985 / "
                   "1,410 / 1,605 / 1,735"),
+    ),
+)
+
+#: One 1 3/4" x 11 7/8" LVL on a post face: the landing edge a stair flight's stringers hang on.
+HUCQ181_11_CONCEALED_HANGER = StructuralHardware(
+    tag="simpson-hucq1.81-11-sds-concealed-hanger",
+    name="HUCQ1.81/11-SDS concealed-flange face-mount hanger, 1 3/4 x 11 7/8 LVL",
+    role=ROLE_CONCEALED_FLANGE_HANGER,
+    manufacturer=_SIMPSON,
+    model="HUCQ1.81/11-SDS",
+    fits_nominal=("1.75x11.875 LVL",),
+    source="Simpson Strong-Tie HUCQ1.81/11-SDS — 14 ga, W 1-13/16\", H 11\", B 3\" (C-C-2026 "
+           "p. 158, 1 3/4 x 11 7/8 row); p. 113: \"Designed and tested for installation at the "
+           "end of a beam or on a post\", its SDS screws \"provided\"",
+    allowable=AllowableLoads(
+        uplift_lb=1310.0,
+        download_lb=1800.0,
+        load_duration_factor=1.0,
+        species="SPF/HF header",
+        fasteners="(10) SDS 1/4 x 1-3/4 into the header, (4) SDS 1/4 x 1-3/4 into the joist",
+        citation=("Simpson Strong-Tie Wood Construction Connectors C-C-2026, \"Face-Mount Hangers "
+                  "- I-Joists, Glulam and SCL\" p. 158, HUCQ1.81/11-SDS row: uplift (160) 1,310, "
+                  "SPF/HF floor (100) 1,800, snow (115) 2,070, roof (125) 2,250 lb. DF/SP: "
+                  "2,500 / 2,875 / 3,125"),
     ),
 )

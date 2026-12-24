@@ -29,7 +29,7 @@ _SUPPLY_LAYER = "M-HVAC-SDFF"
 _RETURN_LAYER = "M-HVAC-RDFF"
 _EXHAUST_LAYER = "M-HVAC-EXHS"
 _SYSTEM_LAYERS = {"supply": _SUPPLY_LAYER, "return": _RETURN_LAYER, "exhaust": _EXHAUST_LAYER,
-                  "outdoor_air": "M-HVAC-OADF"}
+                  "outdoor_air": "M-HVAC-OADF", "stale_air": _EXHAUST_LAYER}
 #: Machines another trade's plan marks.
 NOT_AIR = frozenset({"battery", "inverter", "water_manifold", "water_heater"})
 

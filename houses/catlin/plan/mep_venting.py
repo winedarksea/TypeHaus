@@ -278,9 +278,8 @@ VENT_BRANCHES_ATTIC = [
     # It passes OVER DU-A-ERV-R-STUBATH's riser, which stops at REG-A-STUBATH-EXH's 3'-0"
     # grille (plan/mep_registers_attic.py) — both stand in W-A-STU-W's one 5 1/2" cavity.
     PipeRun(uid="STFQKR8Q95", tag="PR-A-STUBATH-VENT", system=PipeSystem.VENT,
-            # Ends ON the vent riser, the south lane of the pair. Since 2026-11-12 the radon
-            # takes 9'-7 1/2" on the exit, so the vent stands at 8'-5" (2026-11-19) and this run
-            # turns west 14 1/2" to its 4" head under the exit, still rising, to tie in.
+            # Ends ON the vent riser at 8'-5": it turns west 14 1/2" to the 4" head under the
+            # exit, still rising, to tie in.
             path=(pt(ft(9, 7.5), ft(20, 8)), pt(ft(9, 7.5), inch(412.9)),
                   pt(inch(101), inch(412.9))),
             diameter=inch(2),
@@ -347,62 +346,39 @@ VENT_BRANCHES_ATTIC = [
 # was: exit at 23'-8" through the gable, 1'-10.7" out, up the cladding to a derived
 # termination. NO ROOF PENETRATION ANYWHERE, which was the point.
 #
-# THE RISER IS AT x=9'-7 1/2", WEST OF WIN-A-N1 AND ON THE WET WALL. At x=13'-4" — the
-# station the stub bath's own line would suggest — the riser would land on that window's
-# trim: WT-3036 is 30" wide, its centre moved 13'-4" -> 12'-0" on 2026-09-06, so the rough
-# opening now runs x 10'-9"..13'-3" and a PAIR of 3" pipes straddling 13'-4" (about 7 3/4"
-# overall, x 13'-0 1/8"..13'-7 7/8") would lap its east jamb by 3". Before that move the
-# same station sat dead centre in the glass. Nothing fails either way, because no check
-# grades a riser against a window it runs beside, but it is unbuildable: the standoff
-# straps have no cladding to land on and the window trim has nowhere to die.
+# THE VENT STANDS ON x=8'-5" ALONE (`chase_offset` 7'-7") since the radon left it (2026-12-24).
+# Its last interior leg is 4", from the 3x4 increaser at 20'-6" in the conditioned attic
+# (UPC 904.1: one 12.57 in2 terminal for the 4" required sewer; MN 4714.0906 subp. 3 puts the
+# step inside, well under the roof). `notes/vent_aggregate_area.md`. The exit wall is W-A-N2;
+# its straps are plan/mep_vent_clamps.py.
 #
-# MN 1303.2402 subp. 5 wants the RADON exhaust 2'-0" over WIN-A-N1's 25'-0" head or 10'-0"
-# away in plan, measured at the radon pipe's own top (the rake falls 1/2" per inch west).
-#
-# ** THE EXTERIOR PAIR, SINCE 2026-11-12 ** (`code.MN_1303_2402_radon`, subp. 5 / 5.D):
-#   * RADON on x=9'-7 1/2", PR-A-STUBATH-VENT's wet-wall line: termination 27'-3", 2'-3"
-#     over the window head. W-A-BA-E's stud face is 1" clear of it. At its old 9'-1.3" it
-#     stood 23.99" over the head, on the line;
-#   * VENT 14 1/2" west on 8'-5" (`exit_bundle_spacing`, 2026-11-19), so the fan's 24" circle
-#     clears its 4" OD (12" + 2 1/4"); PR-A-STUBATH-VENT turns west under the exit to reach it;
-#   * VENT is 4" from its 3x4 increaser at 20'-6" in the conditioned attic (UPC 904.1: one
-#     12.57 in2 terminal for the 4" required sewer; MN 4714.0906 subp. 3 puts the step inside,
-#     61.8" under the roof). The radon leg stays 3". `notes/vent_aggregate_area.md`;
-#   * fan space 23'-8"..26'-8" on the radon leg. Its 24" circle reaches x 10'-7 1/2",
-#     2 3/4" short of WIN-A-N1's rough opening. The PV box, its SPD and the radon fan box sit
-#     below it on the 22'-0" girt course (plan/mep_electrical.py);
-#   * the jog is 8'-2 1/4" of 3" PVC in the FS-ATTIC band; the lanes cross at two heights.
-#
-# The exit wall is W-A-N2 (x 10'..0'), west of the north gable's x=10'-0" split; its straps
-# (girt courses and rake nailer, not studs) are plan/mep_vent_clamps.py.
+# ** THE RADON VENT GOES OUT AT THE NORTHWEST CORNER (2026-12-24, owner). ** MN 1303.2402
+# subp. 5 asks 10'-0" from any window, with no height allowance; beside the vent it ended
+# 2'-10" from WIN-A-N1.
+#   * CHASE (11.4", 34'-11.1"), straight up to 17'-9", under the attic joists: no jog, no attic
+#     floor hole. PR-B-RADON-LEG arrives at its foot.
+#   * THE EXIT RUNS 9 DEGREES WEST OF SQUARE (roll both elbows alike). It must pass W-S-N3B's
+#     stud (x 6" to 7 1/2") on the east and the siding's batten (x 11" to 13") on the west. Square,
+#     its hole would cut 1/2" of that batten.
+#   * OUTSIDE it stands on x=7 1/2", on one siding flat, so both straps take standard blocks. The
+#     boot's base still laps the batten: the engine sets it on a grooved block (BootBlockRow).
+#   * TOP 24'-7", about 2'-9" over the roof's north edge. WIN-A-N1's opening is the nearest,
+#     then WIN-S-BATH-W's; lower than about 24'-1" the second comes inside 10 ft.
+#   * FAN SPACE 17'-9" to 20'-9". ED-A-RADON-RC stays on W-A-N2, inside its 8 ft.
 VENT_RISERS = [
-    VentRun(uid="CMVR01AAAA", tag="VR-M-STACK",
-            # ** THE CHASE WAS RE-PACKED ON 2026-09-23. ** VENT first so it spreads SOUTH
-            # (y 34'-4.9"), the side the branch vents arrive from up the chase's west slot;
-            # the radon riser is north (34'-11.1"). 6.2" apart so the two STRADDLE FS-ATTIC's
-            # y=34'-8" I-joist the 19'-6" jog runs east beside — one riser in each bay —
-            # which frees the chase's south band for the ERV risers and conduits that climb
-            # past the jog, and leaves the north strip clear for DU-ERV-EA's exit.
-            systems=(PipeSystem.VENT, PipeSystem.RADON), diameter=inch(3),
-            bundle_spacing=inch(6.2),
-            # (10", 34'-8"); moved 2026-09-23 out of FO-M-ERV-OA's trimmers and into the
-            # grown FO-M-ERV-EA; exit_offset shrank to keep the exterior riser at y=37'-0.7".
-            # PR-B-RADON-LEG (mep_drainage.py) arrives at its foot out of the pit's lid.
-            chase_position=pt(inch(10), inch(416)), start_elevation=ft(-8, -10),
-            # The jog lands the pair's CENTRE at 9'-4.4": since 2026-10-08 the pair spreads in
-            # x up the gable (vent east on 9'-7 1/2", radon west on 9'-1.3"), not in y, so
-            # the two pipes no longer share a bore through W-A-N2 or stand one behind the
-            # other on the siding.
-            # ** THE EXIT IS 14 1/2" C-C AND SWAPPED ** (2026-11-19, was 14"): radon east on
-            # 9'-7 1/2", vent west on 8'-5", centre 9'-0 1/4" (hence chase_offset 8'-2 1/4").
-            # 14 1/2" is the fan's 24" circle (MN 1303.2402 subp. 5.D) plus the 4" vent's
-            # 2 1/4"; radon east keeps its exhaust 2'-3" over WIN-A-N1's head (subp. 5). The lanes
-            # cross in plan at two heights: the jog at 19'-6", the exit at 23'-8".
-            chase_offset=pt(ft(8, 2.25), ft(0)), chase_offset_elevation=ft(19, 6),
-            exit_elevation=ft(23, 8), exit_offset=pt(ft(0), inch(28.7)),
-            exit_bundle_spacing=inch(-14.5), fan_power_ref="ED-A-RADON-RC",
+    VentRun(uid="CMVR01AAAA", tag="VR-M-STACK", systems=(PipeSystem.VENT,), diameter=inch(3),
+            # The chase's west slot side, where the branch vents arrive; the jog runs in the bay
+            # south of FS-ATTIC's y=34'-8" I-joist.
+            chase_position=pt(inch(10), inch(412.9)), start_elevation=ft(-8, -10),
+            chase_offset=pt(inch(91), ft(0)), chase_offset_elevation=ft(19, 6),
+            exit_elevation=ft(23, 8), exit_offset=pt(ft(0), inch(31.8)),
             wall_ref="W-A-N2", attachment="pipe_strap",
             vent_increaser=VentIncreaser(diameter=inch(4), elevation=ft(20, 6))),
+    VentRun(uid="82RVBX1DH3", tag="VR-M-RADON", systems=(PipeSystem.RADON,), diameter=inch(3),
+            chase_position=pt(inch(11.4), inch(419.1)), start_elevation=ft(-8, -10),
+            exit_elevation=inch(213), exit_offset=pt(inch(-3.9), inch(25.6)),
+            roof_termination_elevation=inch(295), fan_power_ref="ED-A-RADON-RC",
+            wall_ref="W-S-N3B", attachment="pipe_strap"),
 ]
 
 # The basement's two plumbing vents. Both are offset vents to VR-M-STACK's shared

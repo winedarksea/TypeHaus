@@ -2130,11 +2130,11 @@
       "points": [
         [
           -0.6875,
-          221.464816241512
+          220.8638910289347
         ],
         [
-          10.8125,
-          229.13148290817867
+          11.812499999999998,
+          229.19722436226803
         ]
       ],
       "layer": "A-DETL-CMPT",
@@ -2325,8 +2325,8 @@
       "anchor": {
         "kind": "point",
         "xy": [
-          2.1875,
-          223.38148290817867
+          2.4374999999999996,
+          222.947224362268
         ],
         "name": ""
       },
@@ -2335,10 +2335,10 @@
         149.20841120598593
       ],
       "to": [
-        2.1875,
-        223.38148290817867
+        2.4374999999999996,
+        222.947224362268
       ],
-      "text": "vent baffle in each truss bay, soffit to\nattic: 1\" clear under the deck, fill\nbelow it, 25.7 sq in of airway a bay,\nproduct not chosen",
+      "text": "AccuVent ACBP11739 vent baffle, one in\neach truss bay, soffit to attic: 1 1/2\"\nclear under the deck, fill below it,\n25.7 sq in of airway a bay",
       "height": 1.6,
       "height_pt": 7.0,
       "layer": "A-ANNO-TEXT",

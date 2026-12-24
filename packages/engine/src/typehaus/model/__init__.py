@@ -186,6 +186,7 @@ from typehaus.model.paint import PaintSpec, PaintStandard
 from typehaus.model.paneling import BoardAndBatten, PanelingSpan, PanelingSubstrate, WallPaneling
 from typehaus.model.penetrations import (
     BondSleeveRow,
+    BootBlockRow,
     BootRow,
     FlatMountRow,
     LinesetInletRow,
@@ -549,7 +550,8 @@ __all__ = [
     "LinesetStandard", "RefrigerantLimits", "VentTerminalLimits",
     "VentLengthRow", "VentPiping", "VentTerminationRule",
     "PipeInsulationRow", "PipeInsulationStandard",
-    "PenetrationStandard", "PenetrationSleeveRow", "BondSleeveRow", "BootRow", "StrapBlockRow",
+    "PenetrationStandard", "PenetrationSleeveRow", "BondSleeveRow", "BootRow", "BootBlockRow",
+    "StrapBlockRow",
     "LinesetInletRow", "MountBlockRow", "FlatMountRow", "StrutRow",
     "DuctStandard", "RoundGaugeRow", "DuctElbowRow", "DuctPartRow", "DuctSupportRow", "PortKit",
     "RectElbowRow", "DuctInsulationRow",

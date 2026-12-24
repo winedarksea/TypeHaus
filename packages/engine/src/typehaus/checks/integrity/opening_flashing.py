@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Result, advisory, failed, not_applicable, passed
+from typehaus.resolve.lining_openings import lined_openings
 
 _MATERIAL = "integrity.derived_solid_material"
 _COVERAGE = "integrity.opening_flashing_coverage"
@@ -43,7 +44,8 @@ def _weather_wall(wall) -> bool:
 @check(Tier.INTEGRITY, _COVERAGE)
 def opening_flashing_coverage(ctx: CheckContext) -> list:
     walls = {wall.tag: wall for wall in ctx.model.walls}
-    exterior = [o for o in ctx.model.openings if o.kind in ("window", "door")
+    dry = lined_openings(ctx.model)  # behind a garage's board
+    exterior = [o for o in ctx.model.openings if o.kind in ("window", "door") and o.tag not in dry
                 and o.host_wall in walls and _weather_wall(walls[o.host_wall])]
     if not exterior:
         return [not_applicable(_COVERAGE, "no window or door is in a wall with a weather face")]

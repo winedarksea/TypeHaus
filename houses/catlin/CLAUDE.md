@@ -39,11 +39,12 @@
 >   face held, mud closet 29 1/2"); `haus route` found no lane into HS1 or the chase.
 >   `mep.trap_arm_length` (CODE) is the 3D trap-arm walk; `mep.vent_connection` (ADVISORY) grades each tee; BATH2-WC is the one open vent.
 > - **Radon fan (MN 1303.2402 subp. 5.D/6):** `ED-A-RADON-RC` (WR GFCI outlet) on `CKT-RC-ATTIC`, on W-A-N2's 22'
->   girt course with the PV box (its SPD hangs from the box's bottom knockout). `VR-M-STACK`'s exterior pair is swapped, 14 1/2" c-c
->   (`exit_bundle_spacing`; the vent leg is 4" above its 3x4 increaser at 20'-6", UPC 904.1,
->   `mep.vent_aggregate_area`); that spacing and the radon station hold both the fan space and the
->   exhaust's 2' over WIN-A-N1. Exit 23'-8". Gable fixings land on girt courses or the rake nailer,
->   below the rake trim's hem (a raked-top block on the nailer).
+>   girt course with the PV box (its SPD hangs from the box's bottom knockout). The radon pipe is
+>   `VR-M-RADON` since 2026-12-24 (#198), apart from the plumbing vent: it leaves through `W-S-N3B` at the
+>   northwest corner, 17'-9", stands on the north gable at x=7 1/2" and ends at 24'-7", 10'-2.9" straight from
+>   WIN-A-N1. Its strap block lands on the 20' girt course; `BC-A-PV-DOWN` clears that block at 252 1/2".
+>   `VR-M-STACK`'s vent leg is 4" above its 3x4 increaser at 20'-6" (UPC 904.1, `mep.vent_aggregate_area`),
+>   exit 23'-8". Gable fixings land on girt courses or the rake nailer, below the rake trim's hem.
 > - **ERV:** EQ-B-ERV stands by the sink since 2026-11-21 (`notes/erv_static_budget.md` §10.31):
 >   `rotation=deg(90)` (box south, door east, 13" off W-B-STR3B), case y 24'-0 5/8"..26'-1 3/8",
 >   south of D-B-CLOSET's swing, bottom 40". All four Broan ports are EXACT. The outdoor pair
@@ -320,6 +321,7 @@ not instruction: when it disagrees with this file or the model, it is the one th
   black carbon bar, 34.6x14x8in installed envelope, bottom 96in AFF. Factory cord plugs
   into `ED-G-HEATER-RC` on dedicated GFCI `CKT-GAR-HEAT`. `BK-G-W-HEATER` is one 22.5in
   SPF 2x6, 97.25..102.75in AFF, behind the four manual-dimensioned mounting holes.
+  The garage is insulated but stays unheated space: spot heat only (question for the official).
   `advisory.wall_fixing_support` grades each hole. See `notes/garage_infrared_heater.md`.
 - `plan/circuits.py` — the panel schedule (NOT editable: Circuits are schedule data, not
   geometry). Devices point at circuits via `circuit=`; `electrical.circuit_refs` reconciles.
@@ -493,7 +495,7 @@ alternatives that were rejected, and the engine bugs these rules dodge live in
   wedge at 0.922 (`structural.snow_retention_capacity`, `notes/s5_snow_retention_review.md`
   final section); rail reactions and panel attachment remain open. South setback 7-5/8 inches satisfies the 8-inch end-cantilever limit;
   north setback 2 inches. No west-side run (`notes/north_entry_structure.md` §5).
-- Four structures: house, garage (4' north gap), sunken-garden/porch/balcony concrete structure (3 1/4" south gap to the cladding), and the north-entry bridge (4' gap).
+- Four structures: house, garage (7'-2 5/8" north gap, foundation to foundation), sunken-garden/porch/balcony concrete structure (3 1/4" south gap to the cladding), and the north-entry bridge (4' gap).
 - **North entry as it stands (2026-11-14; the 2026-09-10 text is in DESIGN-LOG.md, "North entry, 2026-09-10 record").** `RF-BW-CANOPY` spans 24' between `BM-BW-RW`/`-RE`, which top out at +7'-4", the garage plate, so the two roofs are ONE plane; change either and they step apart. The canopy carries its own gravity and braces two ways, each graded at 100% of the N-S shear on purpose (owner kept the double envelope, 2026-11-14): across the joint into `RF-GARAGE` (six `LSTA24`, `CN-BW-JOINT-*`; seven `LTP4` gable clips into `W-G-S`) and, on the west line, by one `MSTA49Z` collector strap from `SB-BW-BAND` straight into `W-G-W` (G5, 2026-11-23), so the screen's chords, bases and piers carry no N-S. The garage joint is a TIE and the roofs move together; the only movement joint is at the HOUSE end. `W-BW-SCREEN` is the guard, the closure over the deck framing and a declared shear panel: WEST 7/16" taped ZIP (the garage's panel) under `corrugated-panel-24` carries the shear alone, EAST is white 3/4" MDO, finish only (`notes/entry_screen_mdo.md`). Its `alignment=face("stud-ext", offset=inch(-1.75))` keeps the west corrugated in the garage panel's plane, and both chord columns carry `within_wall` so the plates cut flush at their faces. `W-BW-SCREEN-SKIRT` carries the west sheet down over the sill and seat beams as its own element and stops 1" ABOVE the pier tops: that edge stays open, it is how the flutes drain and the bases dry. Every truss ties to its header with an `H2.5ASS` at both ends (authored). Both eaves carry the garage's fascia and a continuous trough falling north to `TR-G-LEADER-E`/`-W`; no leader at the south end, no soffit. **Six cast piers on TWO pad planes:** house side (`PD-BW-W`/`-E`/`-RE`) bottoms at -9'-11 7/16" beside the house footings, so cast them in the open basement excavation; garage side (`PD-BW-GW`/`-GE`/`-RNE`) bottoms at -7'-4", cast with the garage foundation. **The landing has ONE tier of beams**: two east-west seat beams on the piers, 2x8 joists north-south on them, `BM-BW-FE` (3-ply) in the joist plane on the RO jamb line; nothing crosses the stem into the garage. The west board ends bear on a 2-ply 2x8 nailed to the westmost joist, the rims run onto it (`params/entry_landing_edge.py`). `W-BW-SCREEN` is filed on the **garage** storey with the roof it braces. See notes/north_entry_structure.md and notes/north_entry_piers.md.
 - **All six north-entry pier bases are `Pad`s** (2026-09-14, and the second half of this line was stale until 2026-09-20). `PD-BW-W`/`-E`/`-RE` are 2'-6" x 1'-6" rectangles, graded prescriptively against IRC Table R507.3.1 — their `spread_footing/` items have left the register. **The rectangle is not a preference**: `FT-B-N1`..`-N4` sit on the same plane and a 24" square reached 2 1/8" into them, a lap that was invisible while these were Footings because `structural.concrete_interference` scopes every `Pad` and only a wall-less `Footing`. **One size for all three** — three pad sizes are three rows in S-100's FOUNDATION SCHEDULE, and that sheet is one row from its schedule governing its height. `PD-BW-GW`/`-GE`/`-RNE` are `Pad`s too and have been since the garage strip footings were retyped to consolidated crushed stone (IRC R403.5): nothing is cast monolithically with stone, so the `Footing.under` argument that kept them Footings is gone along with their `cast_with`, and `concrete_interference` drops a non-concrete footing before it picks its bodies. **`_MOMENT_PIERS` is what sets a pad's THICKNESS and bottom**, not the plane: a moment pier takes `ENTRY_MOMENT_CAGE`'s base dowels and a 12" pad to develop them (ACI 318-19 §25.4.3.1, ℓ_dh 7.115" for a #5 against thickness less 3" of cover), and only the bottom drops — every pad TOP is held, which is what keeps `column_base`'s embedment and the hydrant clearances where they were. All six are moment piers as of 2026-09-20; `PT-BW-W`/`-GW` were the last two in, and the reason nobody noticed they were missing is `BM-BW-SCSILL`. (→ notes/north_entry_piers.md §6)
 - **A post that carries only a ROOF is now reached by `structural.deck_footing_size`** (2026-09-14). `_roof_borne_posts` converts a post's roof-footprint share into R507.3.1's deck currency — `(10 + design snow) / 50`, **1.674** here — and hands it down the post chain, so `PT-BW-CW`/`-CNW`'s canopy share lands on the piers under them. **`PT-BW-RE`/`-RNE` were invisible before this, not light**: they carry `BM-BW-RE` and no deck, so no deck's post list held them. It is **not** a restatement any more (2026-09-18): the rule is `engineering/pier_basis.landed_roof_tributaries`'s and the check reads it through `checks/structural/_engineering.py`. Checks may import engineering; the copy was unnecessary, not forced, and it had drifted twice over — it knew nothing of `_rafter_fields`, and it scaled at the 50 psf **ground** snow while `BM-BW-RE` overhead was designed at the authored 73.7 psf drift.
@@ -1806,10 +1808,9 @@ alternatives that were rejected, and the engine bugs these rules dodge live in
     78 1/2" AFF, wrapped bottoms over 72".
   - **The NW chase is the only riser and is full** (re-packed 2026-09-23): `DU-ERV-RISER-SUP`
     and `DU-ERV-RISER-EXH` (6", bare — house air, IECC R403.3) at y=33'-10.8", `DU-ERV-EA`
-    (8", 1" vapour-sealed wrap) at (2'-0.6", 34'-9.5"), `VR-M-STACK`'s pair at x=10"
-    (vent 34'-4.9", radon 34'-11.1", 6.2" apart so they straddle the attic's 34'-8" joist;
-    the bundle jogs east at +19'-6" and exits the gable side by side, vent on x=9'-7 1/2",
-    radon on 9'-1.3") and three conduits. The supply manifold's missing feed is blocked by
+    (8", 1" vapour-sealed wrap) at (2'-0.6", 34'-9.5"), `VR-M-STACK` (3" vent, exits the
+    north gable at 23'-8") and `VR-M-RADON` (3", at (11.4", 34'-11.1"), leaves at the second floor
+    through `W-S-N3B`) and three conduits. The supply manifold's missing feed is blocked by
     the 2.7" gap between the EXH riser crown and EA's wrap, not by the radon. **No branch vent
     enters the chase any more** (2026-09-24): the main-floor vents rise up `W-S-SN2` into
     `PR-S-BATH1-VENT`, and every other vent ties onto the stack's attic jog or its riser.

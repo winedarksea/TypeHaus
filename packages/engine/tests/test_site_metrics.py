@@ -5,7 +5,10 @@ from __future__ import annotations
 import pytest
 
 from typehaus.emit.draw.site_metrics import (
+    OVER_LIMIT,
     ZONING_LIMITS,
+    ZoningLimits,
+    accessory_height_allowed,
     building_coverage_ft2,
     buildings,
     coverage_table,
@@ -178,3 +181,11 @@ def test_a_garages_openings_and_the_site_plan_read_its_floor_where_it_is_poured(
     assert ro_sill_m(model, door) == pytest.approx(0.0, abs=1e-6)
     garage = next(b for b in buildings(model) if b.label == "DETACHED GARAGE")
     assert floor_levels(model, garage) == [(words, elevation_feet(slab.z1_m))]
+
+
+def test_an_outbuilding_is_graded_against_its_own_height_limit(catlin_model_ro) -> None:
+    garage = next(b for b in buildings(catlin_model_ro) if b.label == "DETACHED GARAGE")
+    assert accessory_height_allowed(catlin_model_ro, ZONING_LIMITS["H1"], garage) == "18' MAX"
+    low = ZoningLimits(45.0, 35.0, accessory_max_height_ft=12.0)
+    assert accessory_height_allowed(catlin_model_ro, low, garage) == f"12' MAX{OVER_LIMIT}"
+    assert accessory_height_allowed(catlin_model_ro, ZoningLimits(45.0, 35.0), garage) is None

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -328,7 +329,13 @@ def test_each_pour_carries_its_own_hold_downs(catlin_model):
 
 
 def test_portal_frame_bolts_are_asked_for_before_the_pour(starter_model):
-    item, = [i for i in foundation_open_items(starter_model) if "Portal frame" in i.text]
+    # The starter's garage front is Method CS-G; the same panels as portal frames ask for bolts.
+    plan = starter_model.plan.with_elements("garage", tuple(
+        el.model_copy(update={"method": "CS-PF"}) if getattr(el, "method", None) == "CS-G" else el
+        for el in starter_model.plan.elements["garage"]))
+    portals = replace(starter_model, plan=plan)
+    assert not [i for i in foundation_open_items(starter_model) if "Portal frame" in i.text]
+    item, = [i for i in foundation_open_items(portals) if "Portal frame" in i.text]
     assert item.due == "Before the pour" and "two 1/2\" anchor bolts" in item.text
-    marks = foundation_marks(starter_model)
+    marks = foundation_marks(portals)
     assert {marks.wall["W-GF-S1"], marks.wall["W-GF-S3"]} == set(re.findall(r"FW\d+", item.text))

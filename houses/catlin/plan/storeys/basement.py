@@ -1155,7 +1155,7 @@ ROOMS = [
                    function=LayerFunction.FINISH),
              Layer(name="liner-furring", material_ref="struct-1-plywood", thickness=inch(0.5),
                    function=LayerFunction.FURRING,
-                   framing=FramingSpec(member="1x4", direction="horizontal")),
+                   framing=FramingSpec(member="3.5x0.5 panel", direction="horizontal", laid="edge")),
              Layer(name="foil-polyiso", material_ref="polyiso-foil-thermax", thickness=inch(2.0),
                    function=LayerFunction.INSULATION,
                    control={ControlLayer.THERMAL, ControlLayer.VAPOR, ControlLayer.AIR}),
@@ -1260,7 +1260,7 @@ SLABS = [
 # One thickened-slab pad under both stairwell posts (P-M-STRWELL-S/-SS, main.py), poured with
 # SL-B-FLOOR on its capillary stone; the XPS stops at its edge and the ABU44 bolts cast into
 # it. 16" x 24" x 8" from the slab top: projection (6 1/4" / 4 1/2"-6") within the thickness,
-# 3,380 lb on 2.67 sf = 1,267 psf against GM's 2,000 (notes/stairwell_post_pad.md).
+# 3,389 lb on 2.67 sf = 1,271 psf against GM's 2,000 (notes/stairwell_post_pad.md).
 PADS = [
     Pad(uid="NAS34P2Q9F", tag="PD-B-WELL",
         outline=(pt(inch(160), inch(366.375)), pt(inch(176), inch(366.375)),

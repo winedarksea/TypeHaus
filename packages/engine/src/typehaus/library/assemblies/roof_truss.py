@@ -4,8 +4,9 @@ Inside -> out: a Class II vapour-retarder primer on 1/2" gypsum (R806.2's 1/300 
 the bottom chords buried in blown cellulose, the vented attic, the deck, underlayment and
 shingles. The fill is a ``CavityFill``: it adds no thickness to the stack and is a parallel
 path with the chords, so ``framing_factor`` is the 2x4 chord at 24" o.c. (1.5/24). The heel
-is 15.5": R-49 over the plate with the R806.3 1" baffle space, R-60 (17.3" installed) over
-the field (notes/p0_reads.md §3).
+is 15.5": under a 1 1/2" baffle it leaves 13.7" over the plate, past the 11.2" that R-38 takes
+uncompressed, which IECC R402.2.1 accepts for R-49; R-60 (17.3" installed) over the field
+(notes/p0_reads.md §3).
 """
 
 from __future__ import annotations

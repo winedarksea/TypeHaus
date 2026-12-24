@@ -2,9 +2,9 @@
 
 The shingle and underlayment fields bill in ``envelope_layers``, and drip edge and ridge cap
 in ``edge_trim``; this adds what no layer carries: the eave ice barrier (R905.1.2), starter
-strip, ridge vent and roofing nails, and the valley lining, its ice band, step flashing
-and aprons at a dormer's junctions (``resolve/roof_flashing.py``). One row per (roof, item);
-``unit`` says SF, LF or EA.
+strip, eave vent baffles, ridge vent and roofing nails, and the valley lining, its ice band,
+step flashing and aprons at a dormer's junctions (``resolve/roof_flashing.py``). One row per
+(roof, item); ``unit`` says SF, LF or EA.
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.roof_edge_geometry import roof_edge_runs
 from typehaus.resolve.roof_flashing import roof_flashings
 from typehaus.resolve.roof_shingle_ridge import shingle_ridge_layout
-from typehaus.resolve.roof_vent_paths import roofing_standard
+from typehaus.resolve.roof_vent_paths import baffled_bays, roofing_standard
 
 _FT = 0.3048
 _SF = _FT * _FT
@@ -66,6 +66,10 @@ def roofing_rows(model: ResolvedModel) -> list[dict[str, object]]:
         if standard.starter_strip_material:
             row("starter_strip", standard.starter_strip_material, round(eave_m / _FT, 1), "LF",
                 "every eave")
+        bays = baffled_bays(model, resolved)
+        if standard.baffle_material and bays:
+            row("vent_baffle", standard.baffle_material, bays * standard.baffles_per_bay, "EA",
+                f"{bays} truss bays at the vented eaves x {standard.baffles_per_bay} (R806.3)")
         _ridge_rows(model, standard, resolved, row)
         spec = material.shingle
         area = resolved.surface_area_m2

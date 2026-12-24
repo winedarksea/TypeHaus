@@ -39,6 +39,7 @@ from typehaus.resolve.mep_slope import (
 from typehaus.resolve.vent_termination import (
     VENT_TERMINATION_CLEARANCE_M,
     derived_termination_elevation,
+    roof_beside,
 )
 
 #: The document that governs a drain's grade in Minnesota. NOT IRC P3005.3 — Minn. R.
@@ -199,6 +200,9 @@ def vent_termination_height(ctx: CheckContext) -> list[Finding]:
             if not isinstance(vent, VentRun):
                 continue
             derived = derived_termination_elevation(ctx.model, vent)
+            if derived is None and (beside := _top_beside_a_roof(ctx, vent)) is not None:
+                out.append(beside)
+                continue
             if derived is None:
                 out.append(_unknown(
                     "mep.vent_termination_height",
@@ -230,6 +234,20 @@ def vent_termination_height(ctx: CheckContext) -> list[Finding]:
                     f"{'high' if delta_in > 0 else 'low'}", (vent.tag,),
                 ))
     return out
+
+
+def _top_beside_a_roof(ctx: CheckContext, vent: VentRun) -> Finding | None:
+    """An authored top graded over the one roof edge the riser stands beside: a riser on a
+    wall under the roof's eave line derives no termination of its own."""
+    beside = roof_beside(ctx.model, vent)
+    if beside is None or vent.roof_termination_elevation is None:
+        return None
+    roof, surface = beside
+    over = vent.roof_termination_elevation.meters - surface
+    said = (f"vent {vent.tag}'s authored top stands {over / M_PER_IN:.1f}\" over {roof.tag}'s "
+            f"edge beside it, {VENT_TERMINATION_CLEARANCE_M / M_PER_IN:.0f}\" asked")
+    grade = _pass if over + 1e-6 >= VENT_TERMINATION_CLEARANCE_M else _advisory_fail
+    return grade("mep.vent_termination_height", said, (vent.tag, roof.tag))
 
 
 @check(Tier.ADVISORY, "mep.vent_reachability")

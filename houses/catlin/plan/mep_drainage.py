@@ -133,10 +133,10 @@ DRAINS = [
                         ft(7, 11.25), inch(95.1125), inch(94.6875), inch(75.6), inch(75.0),
                         inch(-19.0), inch(-19.1)),
             serves=("FX-M-KITCH-SINK",)),
-    # BATH2's WC, at its flange on the wet wall (→ SP-M-WC2): x 2'-6", y 21'-0 3/4", the
-    # Carlyle's 12" rough-in off W-M-HS1's finish, starting at the finished floor.
+    # BATH2's WC, at its flange on the wet wall (→ SP-M-WC2): x 2'-6", y 21'-0 1/4", the
+    # Carlyle's 12" rough-in and 1/2" more off W-M-HS1's finish (clear of the joist), starting at the finished floor.
     PipeRun(uid="CBPD01AAAA", tag="PR-B-WC2-DRAIN", system=PipeSystem.DRAIN,
-            path=(pt(ft(2, 6), inch(252.74)), pt(ft(2, 6), inch(252.74)),
+            path=(pt(ft(2, 6), inch(252.24)), pt(ft(2, 6), inch(252.24)),
                   pt(ft(2, 6), ft(16, 6)), pt(ft(3), ft(16, 6))),
             diameter=inch(3), material="pvc",
             # Straight south from the bowl since 2026-12-21: the 1 1/2" offset only threaded the
@@ -486,7 +486,7 @@ SECOND_BRANCH_DRAINS = [
     # (x=15'-9", 115.5") under the 118.5" box rail at x=14'-9" and PR-A-HW-STUBATH at
     # x=14'-0 3/4"; the margins left were 0.1". Each fixture has its own vent in W-S-SN3.
     #
-    # The 3" collector. Flange at (134.81", 252.406") in the 241.75..254.25 bay; east to the
+    # The 3" collector. Flange at (134.81", 251.906") in the 241.75..254.25 bay; east to the
     # 137 1/2"..150 1/2" opening, NORTH across the 256" truss under W-S-SN3, where
     # PR-S-SUITEBATH-WC-VENT rises plumb off its crown, then south at x=12'-0" across three
     # trusses (crown 117.7" at 256", 1/2" over DU-M-ERV-R-STUDY) to the stack at 9'-3". The
@@ -496,7 +496,7 @@ SECOND_BRANCH_DRAINS = [
             # TrimJoist pockets (2026-11-06): the north leg leaves the flange at its own x (D9).
             # OPEN: the south leg (x=12'-0") still lands in D10 above the 115.2" a 3.5" pipe may
             # cross at, and cannot drop (DU-M-ERV-R-STUDY's bay leg at y=20'-6" is 10" south).
-            path=(pt(inch(134.81), inch(252.406)), pt(inch(134.81), inch(252.406)),
+            path=(pt(inch(134.81), inch(251.906)), pt(inch(134.81), inch(251.906)),
                   pt(inch(134.81), inch(266.25)),
                   pt(ft(12), inch(266.25)), pt(ft(12), inch(246)), pt(ft(12), ft(18)),
                   pt(ft(12, 6), ft(18))),
@@ -682,18 +682,12 @@ TPR_DISCHARGE = [
 # footing, so that check now fails only a pit that cuts footing concrete. The pit is a round
 # hole in SL-B-FLOOR, and the W1/N4 tile runs into it. Both lines rise out of its lid, so
 # neither crosses the slab: the 3" radon leg (PR-B-RADON-LEG) to the riser's foot, and the
-# pump discharge (below) north through W-B-N4 above grade. The riser shares the plumbing
-# vent's chase up to 23'-10", then turns
-# out through the north gable siding and back up. ** IT JOGS EAST INSIDE THE ATTIC FIRST **
-# — at x=1'-0" the 6:12 roof underside is 20'-8 1/4" and the riser cannot stand up there at
-# all, so `VentRun.chase_offset` steps it 12'-4" through the FS-ATTIC joist webs to
-# x=13'-4" before it rises (mep_venting.py). Termination is derived (12" above the true
-# roof surface, resolve/vent_termination.py), not authored — an authored absolute can't
-# follow a rake.
+# pump discharge (below) north through W-B-N4 above grade. The riser (VR-M-RADON,
+# mep_venting.py) stands in the plumbing vent's chase and leaves at the northwest corner.
 RADON_SUMP = [
     Sump(uid="CMSP01AAAA", tag="SM-B-RADON", position=pt(inch(26.5), inch(405.5)),
          diameter=inch(18), depth=inch(24), host_ref="SL-B-FLOOR",
-         sealed_cover=True, radon_vent=True, vent_ref="VR-M-STACK",
+         sealed_cover=True, radon_vent=True, vent_ref="VR-M-RADON",
          # CKT-SUMP was already on the panel schedule but the pit only implied a pump;
          # declaring it here puts an IfcPump/SUMPPUMP in the export and gives the
          # discharge something to check against.
@@ -748,7 +742,7 @@ RADON_SUMP = [
     # to the pit so condensate drains there.
     PipeRun(uid="90RG08DW5Y", tag="PR-B-RADON-LEG", system=PipeSystem.RADON,
             path=(pt(inch(21), inch(410)), pt(inch(21), inch(410)), pt(inch(21), inch(419.1)),
-                  pt(inch(10), inch(419.1))),
+                  pt(inch(11.4), inch(419.1))),
             diameter=inch(3), material="pvc",
             elevations=(inch(-4), inch(3.1875), inch(3.3125), inch(3.4375))),
 ]

@@ -28,7 +28,9 @@ spanned 39 3/8" clear between its two.
 
 ## 3. By hand
 
-R = riser, T = going, run = treads × T on the free stringer.
+R = riser, T = going, run = treads × T on the free stringer. **Since 2026-12-24 a free stringer
+runs on to its carriers' faces**: 61.0 / 61.625" (ST-B2M) and 71.375 / 69.625" (ST-M2S), still
+under 72" (`stair_stringer_ends.md`, which also grades the ends).
 
 | Flight | R | T | run | profile | throat | limit |
 |---|---|---|---|---|---|---|
@@ -63,5 +65,6 @@ soffit ≈ 2) = 52 psf, equal to the row.
 
 The 2x12s already pass DCA 6. The centre stringer is for the treads: at `stringer_spacing =
 22"` each flight gets three stringers, and the clear tread span falls from 39.4" (ST-M2S) and
-38.1" (ST-B2M) to 18.9" and 18.3". Cost is four 8' 2x12s net (92 → 96 LF ordered: ST-S2A's
+38.1" (ST-B2M) to 18.9" and 18.3"
+(18.0" on ST-M2S's upper flight since its inner stringer moved, 2026-12-24). Cost is four 8' 2x12s net (92 → 96 LF ordered: ST-S2A's
 two 14' 2x12s left the row) and 42 LF of LSL.

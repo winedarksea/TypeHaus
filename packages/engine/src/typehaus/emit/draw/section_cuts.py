@@ -231,20 +231,27 @@ def _stair_lanes(model: ResolvedModel) -> list[Lane]:
         if stair.spiral is not None or stair.storey == stair.to_storey \
                 or not {stair.storey, stair.to_storey} <= here:
             continue
-        flights: dict[str, list] = defaultdict(list)
-        for member in stair.members:
-            if member.category == "tread" and member.riser_line is not None:
-                flights[member.child_key.rsplit("-", 1)[0]].append(member)
-        base = stair.base_elevation_m if stair.base_elevation_m is not None \
-            else model.plan.storey(stair.storey).elevation.meters
-        top = stair.arrival_elevation_m if stair.arrival_elevation_m is not None \
-            else model.plan.storey(stair.to_storey).elevation.meters
-        for treads in flights.values():
-            a, b = treads[0].riser_line
-            axis = "x" if abs(a[1] - b[1]) > abs(a[0] - b[0]) else "y"
-            points = [point for tread in treads for point in tread.riser_line]
-            out.append(Lane(stair, axis, _spans(points, 1 if axis == "x" else 0),
-                             _spans(points, 0 if axis == "x" else 1), (base, top)))
+        out += flight_lanes(model, stair)
+    return out
+
+
+def flight_lanes(model: ResolvedModel, stair: ResolvedStair) -> list[Lane]:
+    """``stair``'s own straight flights."""
+    flights: dict[str, list] = defaultdict(list)
+    for member in stair.members:
+        if member.category == "tread" and member.riser_line is not None:
+            flights[member.child_key.rsplit("-", 1)[0]].append(member)
+    base = stair.base_elevation_m if stair.base_elevation_m is not None \
+        else model.plan.storey(stair.storey).elevation.meters
+    top = stair.arrival_elevation_m if stair.arrival_elevation_m is not None \
+        else model.plan.storey(stair.to_storey).elevation.meters
+    out = []
+    for treads in flights.values():
+        a, b = treads[0].riser_line
+        axis = "x" if abs(a[1] - b[1]) > abs(a[0] - b[0]) else "y"
+        points = [point for tread in treads for point in tread.riser_line]
+        out.append(Lane(stair, axis, _spans(points, 1 if axis == "x" else 0),
+                        _spans(points, 0 if axis == "x" else 1), (base, top)))
     return out
 
 

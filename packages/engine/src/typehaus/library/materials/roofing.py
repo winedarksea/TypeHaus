@@ -47,6 +47,14 @@ MATERIALS: tuple[Material, ...] = (
         "GAF Cobra 4 ft plastic ridge vent instructions (7/19, #092), FL6267 s.4",
     ),
     Material(
+        tag="attic-vent-baffle",
+        name="AccuVent ACBP11739 vent baffle",
+        hatch="membrane", color="#2b2b2b",
+        source="Brentwood Industries Original AccuVent ACBP11739, for 24 in. o.c.: 1.5 x 22.5 x "
+        "41 in., 25.7 sq in. of airflow, recycled PVC, one per truss bay (READ 2026-12-24, "
+        "https://www.brentwoodindustries.com/product-categories/accuvent)",
+    ),
+    Material(
         tag="asphalt-ridge-cap",
         name="Hip and ridge shingle, OC ProEdge",
         hatch="membrane", color="#4a4b4d",  # Estate Gray, as the field

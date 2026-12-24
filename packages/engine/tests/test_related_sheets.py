@@ -100,3 +100,29 @@ def test_the_strip_links_what_it_lists_and_names_the_project_once(model):
     assert {link.target for link in links} >= {"S-101", "A-401", "A-601", "A-602", "G-001"}
     assert said.count("A house") == 1 and "ab12-3" in said
     assert "S-101" in said and "S-101" not in read, "a signpost is no reference"
+
+
+def test_a_narrow_strip_links_every_number_and_measures_what_it_draws():
+    import matplotlib.pyplot as plt
+
+    from typehaus.emit.draw.related_sheets import RelatedRow
+    from typehaus.emit.draw.title_cells import draw_related, related_height
+
+    six = ("A-301", "A-302", "A-303", "A-304", "A-330", "A-605")
+    short, long = RelatedRow(six[:2], "Sections"), RelatedRow(six, "Sections")
+    fig, ax = plt.subplots()
+    try:
+        with collect_links() as links:
+            foot = draw_related(ax, (0.0, 3.6, 10.0), "A-102", (long, short), 1.0)
+        at = {t.get_text(): t.get_position()[1] for t in ax.texts[1:7]}
+        words = [t.get_text() for t in ax.texts]
+    finally:
+        plt.close(fig)
+    assert [link.target for link in links] == [*six, *six[:2]]
+    assert all(link.rect[0] >= 0.0 and link.rect[2] <= 3.6 for link in links)
+    assert not any(word.startswith("+") for word in words)
+    # The run A-301 to A-304 holds together; the other two stand under it.
+    assert len({at[n] for n in six[:4]}) == 1 and at["A-330"] == at["A-605"] < at["A-301"]
+    assert foot == pytest.approx(10.0 - related_height((long, short), 3.6 - 0.28, 1.0))
+    one, two = (related_height((row,), 3.32, 1.0) for row in (short, long))
+    assert one < two, "one line where it fits"

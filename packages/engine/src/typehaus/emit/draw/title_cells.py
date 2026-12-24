@@ -6,12 +6,13 @@ theirs and return their top; those at the head grow down and return their foot.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Sequence
+from itertools import combinations, pairwise
 from typing import TYPE_CHECKING
 
 from typehaus.emit.draw.pdf_navigation import add_link
 from typehaus.emit.draw.sheet_style import (
-    BODY,
     BODY_HEAD,
     DIMENSION_PEN,
     HEADING,
@@ -37,6 +38,7 @@ PAD_IN = 0.14        #: lettering off a cell's rules
 FACT_ROW_IN = 0.27
 REV_ROW_IN = 0.36    #: a revision row somebody can write in
 RELATED_ROW_IN = 0.60
+_RELATED_GAP_IN = 0.16   #: between two sheet numbers on a line
 SEAL_BOX_IN = 2.0    #: height of the stamp area; a Minnesota seal is under 2" across
 _RELATED_PT = 14.0
 _TITLE_LEAST_PT = 14.0
@@ -165,15 +167,51 @@ def seal_height(cell, seal: SealBlock | None, small: float) -> float:
     return 2 * pad + lines * pt * 1.3 / 72.0 + SEAL_BOX_IN * small
 
 
-def _row_title(row: RelatedRow, measure: float, small: float) -> tuple[list[str], float]:
-    """A related sheet's title on as many lines as it needs, and the row's height."""
+def _number_lines(sheets: Sequence[str], measure: float, small: float) -> list[tuple[str, ...]]:
+    """Every number of a related row, on the fewest lines that hold them: broken between runs of
+    consecutive sheets where that can be, then as evenly as can be."""
+    wide = [text_width(number, BODY_HEAD, _RELATED_PT * small) for number in sheets]
+    gap, count = _RELATED_GAP_IN * small, len(sheets)
+
+    def width(start: int, stop: int) -> float:
+        return sum(wide[start:stop]) + gap * (stop - start - 1)
+
+    least, start = 1, 0
+    for stop in range(1, count + 1):
+        if stop - start > 1 and width(start, stop) > measure:
+            least, start = least + 1, stop - 1
+    if least == 1:
+        return [tuple(sheets)]
+    best: tuple[int, float, tuple[int, ...]] | None = None
+    for cuts in combinations(range(1, count), least - 1):
+        ends = (0, *cuts, count)
+        widest = max(width(a, b) for a, b in pairwise(ends))
+        # A lone number wider than the measure has nowhere better to go.
+        if any(b - a > 1 and width(a, b) > measure for a, b in pairwise(ends)):
+            continue
+        found = (sum(_consecutive(sheets[cut - 1], sheets[cut]) for cut in cuts), widest, ends)
+        best = found if best is None else min(best, found)
+    assert best is not None   # the greedy break above is one of them
+    return [tuple(sheets[a:b]) for a, b in pairwise(best[2])]
+
+
+def _consecutive(one: str, other: str) -> bool:
+    (head, last), (after, following) = (re.split(r"(?=\d+$)", s, maxsplit=1) for s in (one, other))
+    return head == after and int(following) == int(last) + 1
+
+
+def _related_row(row: RelatedRow, measure: float,
+                 small: float) -> tuple[list[tuple[str, ...]], list[str], float]:
+    """A related row's numbers and its title, each on the lines it needs, and its height."""
+    numbers = _number_lines(row.sheets, measure, small)
     lines = wrap_text(row.title, measure, STRIP_TEXT, STRIP_TEXT.pt * small)
-    return lines, (RELATED_ROW_IN + (len(lines) - 1) * STRIP_TEXT.pt * 1.25 / 72.0) * small
+    return numbers, lines, (RELATED_ROW_IN + ((len(numbers) - 1) * _RELATED_PT * 1.32
+                            + (len(lines) - 1) * STRIP_TEXT.pt * 1.25) / 72.0) * small
 
 
 def related_height(rows: Sequence[RelatedRow], measure: float, small: float) -> float:
     return ((HEADING.pt * 1.7 / 72.0 + PAD_IN * 1.4) * small
-            + sum(_row_title(row, measure, small)[1] for row in rows))
+            + sum(_related_row(row, measure, small)[2] for row in rows))
 
 
 def draw_related(ax, cell, sheet: str, rows: Sequence[RelatedRow], small: float) -> float:
@@ -184,21 +222,20 @@ def draw_related(ax, cell, sheet: str, rows: Sequence[RelatedRow], small: float)
     ax.text(x, y, "RELATED SHEETS", va="top", **text_kw(HEADING, fontsize=HEADING.pt * small))
     y -= HEADING.pt * 1.7 * small / 72.0
     for row in rows:
-        at = x
-        for index, number in enumerate(row.sheets):
-            wide = text_width(number, BODY_HEAD, pt)
-            more = f"+{len(row.sheets) - index}"
-            last = index == len(row.sheets) - 1
-            spare = 0.0 if last else text_width(more, BODY, pt) + 0.12 * small
-            if index and at + wide + spare > x + measure:
-                ax.text(at, y, more, va="top", gid=RELATED_GID, **text_kw(BODY, fontsize=pt))
-                break
-            ax.text(at, y, number, va="top", gid=RELATED_GID, **text_kw(BODY_HEAD, fontsize=pt))
-            add_link(sheet, (at - 0.03, y - pt * 1.25 / 72.0, at + wide + 0.03, y + 0.03), number)
-            at += wide + 0.16 * small
-        lines, high = _row_title(row, measure, small)
-        for index, line in enumerate(lines):
-            ax.text(x, y - (pt * 1.32 + index * STRIP_TEXT.pt * 1.25 * small) / 72.0, line,
+        numbers, lines, high = _related_row(row, measure, small)
+        base = y
+        for line in numbers:
+            at = x
+            for number in line:
+                wide = text_width(number, BODY_HEAD, pt)
+                ax.text(at, base, number, va="top", gid=RELATED_GID,
+                        **text_kw(BODY_HEAD, fontsize=pt))
+                add_link(sheet, (at - 0.03, base - pt * 1.25 / 72.0, at + wide + 0.03,
+                                 base + 0.03), number)
+                at += wide + _RELATED_GAP_IN * small
+            base -= pt * 1.32 / 72.0
+        for index, text in enumerate(lines):
+            ax.text(x, base - index * STRIP_TEXT.pt * 1.25 * small / 72.0, text,
                     va="top", **text_kw(STRIP_TEXT, fontsize=STRIP_TEXT.pt * small))
         y -= high
     return top - related_height(rows, measure, small)

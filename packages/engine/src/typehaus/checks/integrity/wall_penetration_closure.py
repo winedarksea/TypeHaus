@@ -6,6 +6,8 @@ Reads ``model.wall_penetrations`` / ``mount_blocks`` (``resolve/wall_penetration
 * a boot, inlet or escutcheon lies within one flat (``panel_flats``); a boot whose row
   ``conforms_to_ribs`` laps features up to ``bridgeable_rib_height``; one trimmed to a batten
   face passes only with at least its row's ``min_trimmed_seal`` left between pipe and cut;
+* a boot on a derived block has its whole base on the block's face, uncut; the block's
+  grooves clear the battens, its run clears them too (none is cut), and it is screwed to a girt;
 * a sleeve clears the girts (``STRAPPING_CATEGORY`` members);
 * a strap block sits within one flat, ``batten_clearance`` off its edges, no wider than its
   row;
@@ -82,7 +84,7 @@ class _FlatCache:
 
 
 def _pen_findings(model: Any, pen: Any, flats: _FlatCache) -> list[Finding]:
-    from typehaus.resolve.panel_flats import flat_at, flat_holding
+    from typehaus.resolve.boot_blocks import seats_on_flat
 
     tags = (pen.tag, pen.run_tag, pen.wall_tag)
     if pen.sleeve_d_m is None and pen.sleeve_ref is None:
@@ -94,15 +96,14 @@ def _pen_findings(model: Any, pen: Any, flats: _FlatCache) -> list[Finding]:
                        fix="add a BootRow (or the lineset inlet) that fits this run")]
     out = []
     half = _closure_half_width(model, pen)
-    if half is not None:
-        s = pen.station_m
-        fl = flats.get(pen.wall_tag, pen.closure == "boot" and pen.boot_conforms)
-        if fl and flat_holding(fl, s - half, s + half) is None:
-            home = flat_at(fl, s)
-            seal = _trimmed_seal(home, s, half, pen.outside_d_m / 2)
-            if not (seal is not None and pen.min_trimmed_seal_m is not None
-                    and seal >= pen.min_trimmed_seal_m - _TOL_M):
-                out.append(failed(_CID, (
+    block = next((m for m in model.mount_blocks if m.tag == pen.block_ref), None)
+    if block is not None:
+        out.extend(_boot_block_findings(model, block, pen, flats, tags))
+    elif half is not None:
+        ok, seal = seats_on_flat(
+            flats.get(pen.wall_tag, pen.closure == "boot" and pen.boot_conforms), pen, half)
+        if not ok:
+            out.append(failed(_CID, (
                     f"{pen.tag}: its {pen.closure} ({_in(2 * half)}) leaves its flat"
                     + (f"; trimmed to the batten it keeps {_in(seal)} of seal"
                        f" (min {_in(pen.min_trimmed_seal_m or 0.0)})" if seal is not None
@@ -114,6 +115,44 @@ def _pen_findings(model: Any, pen: Any, flats: _FlatCache) -> list[Finding]:
             out.append(failed(_CID, f"{pen.tag}: its {_in(pen.sleeve_d_m)} sleeve cuts girt "
                                     f"{girt}", tags=tags,
                               fix="move the crossing between girt courses"))
+    return out
+
+
+def _boot_block_findings(model: Any, block: Any, pen: Any, flats: _FlatCache,
+                         tags: tuple[str, ...]) -> list[Finding]:
+    """A boot on its grooved block: the whole base on its face, no batten cut or crushed."""
+    from typehaus.resolve.mount_blocks import penetration_standard
+
+    row = penetration_standard(model.plan).boot_block
+    tags = (*tags, block.tag)
+    s, r = pen.station_m, pen.outside_d_m / 2
+    half_w, half_h, lap = pen.boot_base_m[0] / 2, pen.boot_base_m[1] / 2, row.margin.meters
+    out = []
+
+    def fail(message: str, fix: str) -> None:
+        out.append(failed(_CID, f"{block.tag}: {message}", tags=tags, fix=fix))
+
+    if (min(s - block.station_lo_m, block.station_hi_m - s) < half_w + lap - _TOL_M
+            or min(pen.z_m - block.z0_m, block.z1_m - pen.z_m) < half_h + lap - _TOL_M):
+        fail(f"{pen.tag}'s boot base is not whole on its face", "widen the block")
+    fl = flats.get(block.wall_tag, pen.boot_conforms)
+    for a, b in ((a[1], b[0]) for a, b in zip(fl, fl[1:], strict=False)):
+        if b <= block.station_lo_m + _TOL_M or a >= block.station_hi_m - _TOL_M:
+            continue
+        if not any(g0 <= a and b <= g1 for g0, g1 in block.grooves):
+            fail(f"bears on the batten at {_in(a)}-{_in(b)}", "groove its back over the batten")
+        gap = max(a - (s + r), (s - r) - b)
+        if gap < row.hole_clearance.meters - _TOL_M:
+            fail(f"{pen.run_tag} stands {_in(gap)} off the batten at {_in(a)}-{_in(b)}, so its "
+                 f"hole cuts the rib (min {_in(row.hole_clearance.meters)})",
+                 "move the run clear of the batten")
+    cover = block.depth_m - block.groove_depth_m
+    if block.grooves and cover < row.min_cover.meters - _TOL_M:
+        fail(f"{_in(cover)} left over its groove (min {_in(row.min_cover.meters)})",
+             "thicken the block")
+    if row.screw_ref is not None and block.backing is None:
+        fail("its screws land in no girt course or stud",
+             "set the crossing's height so the block laps a girt course")
     return out
 
 
@@ -132,18 +171,6 @@ def _closure_half_width(model: Any, pen: Any) -> float | None:
             stations = [station_of(wall, p) for p in obj.footprint]
             return (max(stations) - min(stations)) / 2
     return None
-
-
-def _trimmed_seal(home: tuple[float, float] | None, s: float, half: float,
-                  r_pipe: float) -> float | None:
-    """Seal left between the pipe and a batten face the base is cut to, when the base
-    overhangs one edge of its flat only."""
-    if home is None:
-        return None
-    lo_over, hi_over = home[0] > s - half + _TOL_M, home[1] < s + half - _TOL_M
-    if lo_over == hi_over:
-        return None
-    return (s - r_pipe) - home[0] if lo_over else home[1] - (s + r_pipe)
 
 
 def _girt_hit(wall: Any, station: float, z: float, r: float) -> str | None:

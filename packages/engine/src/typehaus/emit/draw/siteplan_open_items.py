@@ -54,6 +54,8 @@ def site_open_items(model: ResolvedModel) -> list[OpenItem]:
         items.append(OpenItem(f"Zoning limit not stated: {join_words(lacking)}. The zoning office "
                               "must confirm that the plan is within it.",
                               "Owner and zoning office", key=LIMITS))
+    items += [OpenItem(f"{words.capitalize()} is over the district's limit.",
+                       "Designer and zoning office") for words in exceeded_limits(model, site)]
     if not site.erosion_controls:
         items.append(OpenItem("Erosion control: the silt fence, rock entrance and inlet "
                               "protection are not drawn.", "Designer"))
@@ -71,6 +73,12 @@ def unstated_limits(model: ResolvedModel, site: Site) -> list[str]:
     known = site.zoning_district in ZONING_LIMITS
     return [row[0].lower() for row in coverage_table(model, site)
             if row[2] == UNSTATED or not known and row[0] in LIMITED]
+
+
+def exceeded_limits(model: ResolvedModel, site: Site) -> list[str]:
+    from typehaus.emit.draw.site_metrics import OVER_LIMIT, coverage_table
+
+    return [row[0].lower() for row in coverage_table(model, site) if row[2].endswith(OVER_LIMIT)]
 
 
 def _drives(model: ResolvedModel, site: Site) -> bool:

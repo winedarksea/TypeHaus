@@ -49,7 +49,7 @@ def test_the_derived_drain_points_are_what_the_note_says(catlin_model_ro) -> Non
 
     # Since 2026-11-28 (option R): the lav's stub on W-S-C2C, the right-drain tub's w-and-o.
     current_terminals = {**_TERMINALS, "FX-S-SUITEBATH-LAV": (212.75, 219.0),
-                         "FX-S-SUITEBATH-WC": (134.81, 252.406),  # the 12" rough-in flange
+                         "FX-S-SUITEBATH-WC": (134.81, 251.906),  # the rough-in flange
                          "FX-S-SUITEBATH-TUBSH": (204.365, 250.0)}  # 8 1/4" off the end
     for tag, expected in current_terminals.items():
         point = _expected_drain_point(catlin_model_ro, tag)
@@ -88,13 +88,13 @@ def test_the_collector_profile_is_the_note_s_arithmetic(catlin_model_ro) -> None
 
     legs = [math.dist(path[i], path[i + 1]) for i in range(1, 6)]
     # north (the loop under W-S-SN3, off the flange's own x), east, south, south, east
-    assert legs == pytest.approx([13.844, 9.19, 20.25, 30.0, 6.0], abs=0.001)
+    assert legs == pytest.approx([14.344, 9.19, 20.25, 30.0, 6.0], abs=0.001)
     slopes = [(z[i] - z[i + 1]) / (leg / 12.0) for i, leg in zip(range(1, 6), legs, strict=True)]
-    assert slopes == pytest.approx([0.260, 0.326, 0.267, 0.720, 3.2], abs=0.001)
+    assert slopes == pytest.approx([0.251, 0.326, 0.267, 0.720, 3.2], abs=0.001)
 
     developed_ft = sum(legs) / 12.0
-    assert developed_ft == pytest.approx(6.607, abs=0.001)
-    assert 0.25 * developed_ft == pytest.approx(1.652, abs=0.001)
+    assert developed_ft == pytest.approx(6.649, abs=0.001)
+    assert 0.25 * developed_ft == pytest.approx(1.662, abs=0.001)
 
 
 def test_the_two_arms_arrive_above_the_collector_they_tie_into(catlin_model_ro) -> None:

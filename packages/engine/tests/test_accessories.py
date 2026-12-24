@@ -382,14 +382,19 @@ def test_catlin_vent_routes_up_out_up_to_above_roof(catlin_model) -> None:
     from typehaus.resolve.roof_geometry import roof_height_at, roof_slope_factor
     from typehaus.resolve.roof_layer_setbacks import above_structure_layers
 
-    vent = _solids(catlin_model, "vent")
+    every = _solids(catlin_model, "vent")
+    vent = [s for s in every if s.tag.startswith("VR-M-STACK-")]
+    # The radon leaves by itself: no jog, out under the attic joists to its authored top.
+    [radon_term] = [s for s in every if s.tag == "VR-M-RADON-radon-TERM"]
+    assert not any("VR-M-RADON" in s.tag and "-JOG" in s.tag for s in every)
+    assert abs(radon_term.z1_m - inch(295).meters) < 1e-6
     chases = [s for s in vent if s.tag.endswith("CHASE")]
     terms = [s for s in vent if s.tag.endswith("TERM")]
     outs = [s for s in vent if "-OUT" in s.tag]
     from typehaus.resolve.accessories import _PIPE_SWEEP_BANDS
 
-    assert len(chases) == len(terms) == 2  # radon + plumbing vent
-    assert len(outs) == 2 * _PIPE_SWEEP_BANDS  # each horizontal jog is one swept stack
+    assert len(chases) == len(terms) == 1
+    assert len(outs) == _PIPE_SWEEP_BANDS  # each horizontal jog is one swept stack
     exit_z = ft(23, 8).meters
     jog_z = ft(19, 6).meters
     # ** THE CHASE STOPS AT THE JOG, AND -CHASE2 CARRIES ON ABOVE IT. **
@@ -399,19 +404,16 @@ def test_catlin_vent_routes_up_out_up_to_above_roof(catlin_model) -> None:
     # the webs) and it stands up again further along. No roof penetration, and the chase
     # itself does not move through any storey below.
     #
-    # The jog runs to x=9'-7 1/2" — west of WIN-A-N1, and on PR-A-STUBATH-VENT's own wet-wall
-    # line, which deletes that run's last leg entirely.
     chase2 = [s for s in vent if s.tag.endswith("CHASE2")]
-    assert len(chase2) == 2
+    assert len(chase2) == 1
     for c in chases:
         assert c.z0_m < -2.0 and abs(c.z1_m - jog_z) < 0.05
     # The vent's CHASE2 stops at its 3x4 increaser (UPC 904.1, 2026-11-19); -INC goes on.
     increaser_z = ft(20, 6).meters
     for c in chase2:
-        top = increaser_z if "-vent-" in c.tag else exit_z
-        assert abs(c.z0_m - jog_z) < 0.05 and abs(c.z1_m - top) < 0.05
+        assert abs(c.z0_m - jog_z) < 0.05 and abs(c.z1_m - increaser_z) < 0.05
     jogs = [s for s in vent if "-JOG" in s.tag]
-    assert len(jogs) == 2 * _PIPE_SWEEP_BANDS
+    assert len(jogs) == _PIPE_SWEEP_BANDS
     for j in jogs:
         assert abs((j.z0_m + j.z1_m) / 2 - jog_z) < inch(2).meters
     for o in outs:
@@ -420,9 +422,7 @@ def test_catlin_vent_routes_up_out_up_to_above_roof(catlin_model) -> None:
     roof = next(r for r in catlin_model.roofs if r.tag == "RF-HOUSE")
     assembly = catlin_model.plan.library.resolve_assembly(roof.assembly)
     skin = sum(layer.thickness.meters for layer in above_structure_layers(assembly))
-    # Each pipe terminates 12" over the rake at its OWN station: the pair stands side by side
-    # across the gable (radon on 9'-7 1/2", vent 14 1/2" west since 2026-11-19), so the tops differ.
-    stations = {"radon": ft(9, 7.5).meters, "vent": ft(9, 7.5).meters - inch(14.5).meters}
+    stations = {"vent": inch(101).meters}
     # The roof skin is every above-structure layer, perpendicular to the 6:12 plane, so its
     # vertical height is the sum times the slope factor (as derived_termination_elevation does).
     # It is summed here rather than written down, so a roof rebuild moves the vent with it.
@@ -438,10 +438,6 @@ def test_catlin_vent_routes_up_out_up_to_above_roof(catlin_model) -> None:
         assert expected < roof.ridge_z_m
         assert abs(t.z0_m - exit_z) < 0.05
         assert abs(t.z1_m - expected) < 1e-6
-    # The two wall-exit legs must not share a bore: they used to coincide end to end.
-    out_x = {o.tag.split("-")[-2]: (min(p[0] for p in o.outline) + max(p[0] for p in o.outline)) / 2
-             for o in outs}
-    assert abs(out_x["vent"] - out_x["radon"]) > inch(6).meters
 
 
 def test_catlin_vent_pipes_are_round_sections(catlin_model) -> None:
@@ -484,7 +480,8 @@ def test_vent_horizontal_jog_sweeps_the_same_polygon_as_the_risers(catlin_model)
         assert abs((heights[-1] - heights[0]) - 2 * radius) < 1e-9
         section_area = 0.0
         for band in bands:
-            width = max(x for x, _ in band.outline) - min(x for x, _ in band.outline)
+            a, b, c, d = band.outline  # across the leg, whichever way it runs in plan
+            width = min(math.dist(a, b), math.dist(b, c), math.dist(c, d))
             assert width <= 2 * radius + 1e-9
             section_area += width * (band.z1_m - band.z0_m)
         # Roundness: the swept section's area tracks the circle's. Four bands were 2.6% shy

@@ -4,6 +4,7 @@ A ``role="lining"`` assembly (an attached garage's R302.6 board) is drawn as its
 its own storey, so the openings of the wall behind it are hosted elsewhere. Each through
 opening of a parallel wall the board lies against is cut out of the board and its coats, to
 the rough opening: the frame's exterior return passes through and the casing laps the edge.
+That board is then the door's outside face (``lining_face``), and no weather reaches it.
 """
 
 from __future__ import annotations
@@ -28,14 +29,39 @@ def resolve_lining_openings(plan, model) -> None:
         if wall.assembly not in linings or wall_frame(wall)[3] <= 0.0:
             continue
         layers = wall.layers
-        for s0, s1, z0, z1 in _holes(model, wall, linings):
+        for _tag, s0, s1, z0, z1 in _holes(model, wall, linings):
             layers = tuple(piece for layer in layers for piece in _cut(wall, layer, s0, s1, z0, z1))
         if layers is not wall.layers:
             model.walls[index] = replace(wall, layers=layers)
 
 
+def _lined_by(model):
+    """``opening tag -> its lining wall``."""
+    linings = {a.tag for a in model.plan.library.assemblies if a.role == "lining"}
+    return {hole[0]: wall for wall in model.walls
+            if wall.assembly in linings and wall_frame(wall)[3] > 0.0
+            for hole in _holes(model, wall, linings)}
+
+
+def lined_openings(model) -> frozenset[str]:
+    """The openings through a lining wall: indoors on both sides, or into a garage."""
+    return frozenset(_lined_by(model))
+
+
+def lining_face(model, wall, opening) -> tuple[float, float] | None:
+    """``(offset, sign)`` of the lining's room face off ``wall``'s axis at ``opening``."""
+    lining = _lined_by(model).get(opening.tag)
+    if lining is None:
+        return None
+    origin, _tangent, normal, _run = wall_frame(wall)
+    offsets = [(x - origin[0]) * normal[0] + (y - origin[1]) * normal[1]
+               for layer in lining.layers if not layer.coating for x, y in layer.polygon]
+    sign = 1.0 if sum(offsets) > 0.0 else -1.0
+    return sign * max(sign * n for n in offsets), sign
+
+
 def _holes(model, lining, linings):
-    """``(s0, s1, z0, z1)`` on the lining's stations, for each opening behind it."""
+    """``(opening, s0, s1, z0, z1)`` on the lining's stations, for each opening behind it."""
     origin, tangent, normal, run = wall_frame(lining)
     bodies = [Polygon(ly.polygon) for ly in lining.layers
               if not ly.coating and len(ly.polygon) >= 3]
@@ -68,7 +94,7 @@ def _holes(model, lining, linings):
                   for s in (s0, s1))
         if bottom >= top - _EPS:  # over the board's rake: an upper window
             continue
-        yield (s0, s1, bottom,
+        yield (opening.tag, s0, s1, bottom,
                host.base_ref_z_m + opening.sill_m + opening.height_m)
 
 

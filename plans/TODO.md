@@ -14,7 +14,7 @@ Note that many of the pinned decisions in the code base here aren't as fixed as 
 
 - **What the permit sheets show as open** (print redesign, #183). Each needs an owner choice or a source:
   - Footing drains are modelled centred on the footing edge and below bearing; the note says beside it.
-  - Attic access is 2'-2" clear. The water service stops about 12'-6" short of the front lot line.
+  - Attic access is 2'-2" clear.
   - Hangers HG2 and HG6 have no size. Beams BM1 on S-101.2 and BM4 on S-101.3 have no published load
     row; BM1 and BM2 on S-101.3 record no bearings. J1's short joists have no blocking.
   - Two vents have no material. The entry steps' washed-rock base is not modelled.
@@ -137,10 +137,6 @@ branch overlaps, ERV trunk/flex/ERV-R-BATH refusals, wall-hung port stub, WC arm
   printed edition or the AHJ. The 1/2" sleeve's R-3.1 is the spec string's figure; re-read
   Owens Corning 722579 for the 1/2"-PEX size (pipe R falls with bore).
 
-- **Radon exhaust vs WIN-A-N1: confirm with the AHJ/MDH.** Minn. R. 1303.2402 subp. 5.A reads
-  10 ft from any window, unqualified. The radon leg is ~1'-2" from WIN-A-N1 in plan;
-  `checks/code/mn_residential/radon.py:170-177` passes it on IRC AF103's 2-ft-above
-  allowance (exhaust 2'-3" over the head). No design change unless they refuse it.
 - **Radon fan power: confirm with the AHJ/MDH.** MDH's post-mitigation checklist wants an
   exterior fan hardwired with a disconnect in sight; `ED-A-RADON-RC` is a WR GFCI receptacle
   (cord-and-plug as the disconnect). No design change unless they refuse it.

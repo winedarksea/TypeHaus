@@ -1,7 +1,7 @@
 # Exterior swing door hardening — 2026-10-25
 
-Owner scope: D-M-ENTRY, D-M-PORCH, D-B-SUNKEN and D-S-BALCONY. Garage service and
-sectional doors are excluded. Product identity, quantities, heights, framing and
+Owner scope: D-M-ENTRY, D-M-PORCH, D-B-SUNKEN and D-S-BALCONY, plus the lighter set on
+the garage service door (below). The sectional door is excluded. Product identity, quantities, heights, framing and
 finish live on DT-EXT-SWING36 and DT-EXT-FRENCH60 in `plan/door_types.py`; the
 hardware sets and installation instructions print on A-601.
 
@@ -29,7 +29,19 @@ merely the composite frame. The factory security strike literature describes
 2½-inch screws; StrikeMaster also supplies 2½-inch frame screws. The 3-inch
 project selection requires the suppliers’ approval, including any warranty implications.
 
+## Garage service door (D-G-SERVICE, 2026-12-24)
+
+Schlage BE365 keypad deadbolt 622 at 41½ inches, Latitude F10 LAT 622 passage lever at
+36 inches, StrikeMaster II Pro strike reinforcement (`DT-EXT-SWING32-G`). The stock MMI
+prehung keeps its factory hinges, sill and seals: no viewer, added blocking or jamb foam.
+Ask the supplier that the delivered leaf takes the deadbolt bore; no custom door. Product
+pages read 2026-12-24: [BE365](https://www.schlage.com/en/home/products/BE365PLYFFF.html),
+[F10 LAT](https://www.schlage.com/en/home/products/F10LATFFF.html) (doors 1⅜ to 1¾ inch).
+
 ## Installation and framing
+
+This section and the entry set cover the four house doors, not D-G-SERVICE.
+
 
 - Solid composite shims directly behind the latch/deadbolt strikes and every
   multipoint keep. Low-expansion window/door foam seals the frame-to-RO gap;

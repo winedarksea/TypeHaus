@@ -8,18 +8,21 @@ meets or does not, and they are the ones a braced-wall inspection actually walks
   counted.
 * **R602.10.7** — each end of a continuously sheathed line meets one of Figure R602.10.7's
   five end conditions. A 24" return corner is measured from the perpendicular wall's own
-  sheathing, not from an authored designation; a hold-down is a real ``Connector`` of kind
-  HOLD_DOWN whose catalogued part publishes at least 800 lb. **A device with no published
-  allowable is named and refused** — an unrated part is exactly what this rule exists to
-  catch (``library/hardware/``'s CS16 comment is the long version).
+  sheathing, not from an authored designation, and only at a corner: the figure draws no line
+  that butts the face of another wall, so a tee gives no return. A hold-down is a real
+  ``Connector`` of kind HOLD_DOWN whose catalogued part publishes at least 800 lb. **A device
+  with no published allowable is named and refused** — an unrated part is exactly what this
+  rule exists to catch (``library/hardware/``'s CS16 comment is the long version).
 * **R602.10.2.2 / .2.3** — a panel begins within 10 ft of each end of the line, adjacent
   panel edges are not more than 20 ft apart, and a line over 16 ft carries at least two.
 * **R602.10.2** — a panel is a FULL-HEIGHT section of wall, so a door or window inside one
   is an authoring error, not a shorter panel.
 * **R602.10.9** — a panel is supported: something below stands under it in plan.
+* **R602.10.4.4** — every horizontal sheathing joint in a panel is blocked, unless its method
+  is WSP or CS-WSP and the line took item 8's x2.00 (``bracing_joints.py``).
 
 R602.10.8's connection rules (rim joist or blocking along the panel, the fastening
-schedule) and CS-PF's portal-frame geometry are printed as conditions of the PASS, not
+schedule), CS-PF's portal-frame geometry and CS-G's conditions are printed with the PASS, not
 graded: nothing in this model carries a nail schedule, and a rule that cannot see its own
 input does not get to pass.
 """
@@ -30,6 +33,10 @@ from dataclasses import dataclass
 
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.checks.structural.bracing_eval import braced_lines, evaluate_line
+from typehaus.checks.structural.bracing_joints import (
+    JOINTS_BLOCKED_METHODS,
+    unblocked_joints_in,
+)
 from typehaus.checks.structural.bracing_tables import (
     END_CONDITIONS,
     END_PANEL_ALONE_IN,
@@ -70,6 +77,14 @@ CONNECTION_CONDITIONS = (
 )
 
 
+def garage_conditions(methods) -> str:
+    """Table R602.10.4 notes b and c, where a panel is Method CS-G; the model grades neither."""
+    return ("" if "CS-G" not in methods else
+            ". Method CS-G (Table R602.10.4 notes b and c): only beside a garage door, under a "
+            "gable end wall or roof load alone, on one wall of the garage, with a header over "
+            "the door per Table R602.7(1) and no full-height opening beside the panel")
+
+
 @dataclass(frozen=True)
 class EndCondition:
     """One end of one line: which of Figure R602.10.7's five conditions it meets."""
@@ -85,6 +100,7 @@ class EndCondition:
 def braced_wall_panel_rules(ctx: CheckContext) -> list[Finding]:
     findings: list[Finding] = []
     graded = 0
+    methods: set[str] = set()
     for storey in [s.tag for s in ctx.model.plan.storeys]:
         lines = braced_lines(ctx.model, storey)
         if not lines:
@@ -100,6 +116,7 @@ def braced_wall_panel_rules(ctx: CheckContext) -> list[Finding]:
             if line.kind != KIND_BRACED or not mine:
                 continue
             graded += len(mine)
+            methods |= {p.method for p in mine}
             findings += line_findings(ctx.model, storey, line, lines, mine, panels)
     if not graded and not findings:
         return [not_applicable(
@@ -107,9 +124,10 @@ def braced_wall_panel_rules(ctx: CheckContext) -> list[Finding]:
                  "grade — `structural.braced_wall_panels` is where that absence is "
                  "reported", code="IRC R602.10.2")]
     if not findings:
+        words = garage_conditions(methods)
         return [passed(_ID, f"{graded} braced wall panel(s) meet R602.10.5's minimum "
                             f"length, R602.10.7's end conditions, R602.10.2.2's spacing and "
-                            f"R602.10.9's support. {CONNECTION_CONDITIONS}",
+                            f"R602.10.9's support. {CONNECTION_CONDITIONS}{words}",
                        code="IRC R602.10")]
     return findings
 
@@ -132,6 +150,16 @@ def line_findings(model, storey, line, lines, mine, panels) -> list[Finding]:
                      f"FULL-HEIGHT section of wall",
                 grade.panel.tags + grade.panel.contains_opening, code="IRC R602.10.2",
                 fix="split the panel at the opening"))
+        if grade.panel.method in JOINTS_BLOCKED_METHODS and (
+                joints := unblocked_joints_in(model, line, grade.panel)):
+            heights = ", ".join(f"{h:g}" for h in joints)
+            out.append(failed(
+                _ID, f"{storey}: {'/'.join(grade.panel.tags)} on {line.tag} has an unblocked "
+                     f"horizontal sheathing joint {heights} in above the bottom plate; "
+                     f"R602.10.4.4 lets only methods WSP and CS-WSP leave the blocking out, not "
+                     f"{grade.panel.method}",
+                grade.panel.tags, code="IRC R602.10.4.4",
+                fix="use sheets long enough to reach both plates, or block the joint"))
     out += _location_findings(storey, line, mine)
     out += _support_findings(model, storey, line, mine)
     for end in end_conditions(model, storey, line, lines, panels):
@@ -241,8 +269,7 @@ def end_conditions(model, storey, line, lines, panels) -> list[EndCondition]:
             out.append(EndCondition(line.tag, where, 3, (
                 f"end condition 3: {END_CONDITIONS[3]} ({panel.length_in:.1f} in)")))
             continue
-        return_in, return_tag = max(_corner_return(model, storey, line, lines, point),
-                                    _tee_return(model, storey, line, point))
+        return_in, return_tag = _corner_return(model, storey, line, lines, point)
         device = _hold_down(model, panel)
         if return_in >= MIN_RETURN_CORNER_IN - 1e-6:
             condition = 1 if at_end else 4
@@ -289,31 +316,6 @@ def _corner_return(model, storey, line, lines, corner) -> tuple[float, str]:
                 clear = other.length_m - nearest
             if clear > best:
                 best, tag = clear / M_PER_IN, other.tag
-    return best, tag
-
-
-def _tee_return(model, storey, line, corner) -> tuple[float, str]:
-    """A ``level`` storey's line ending square against its partner storey's braced line (a
-    garage door wall butting the house wall): the sheathed run beside the tee is its return."""
-    here = model.plan.storey(storey)
-    partners = {s.tag for s in model.plan.storeys
-                if here is not None and s.tag != storey and here.level
-                and (s.tag == here.level or s.level == here.level)}
-    best, tag = 0.0, "no partner-storey braced wall line at this end"
-    for other_storey in sorted(partners):
-        for other in braced_lines(model, other_storey):
-            if other.direction == line.direction or \
-                    abs(_across(other, corner)) > 2.0 * MIN_RETURN_CORNER_IN * M_PER_IN / 8:
-                continue
-            at = other.station_m(corner)
-            if not 0.0 < at < other.length_m:
-                continue
-            openings = line_openings(model, other)
-            ahead = min((o.u0_m for o in openings if o.u0_m >= at), default=other.length_m)
-            behind = max((o.u1_m for o in openings if o.u1_m <= at), default=0.0)
-            clear = max(ahead - at, at - behind) / M_PER_IN
-            if clear > best:
-                best, tag = clear, f"{other.tag} (a tee on {other_storey})"
     return best, tag
 
 

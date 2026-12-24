@@ -52,6 +52,8 @@ if TYPE_CHECKING:
 _NO_FEET = "0'-"
 #: Greatest control-joint spacing, in slab thicknesses.
 _JOINT_SPACING = 30.0
+#: A radon outlet this near its 10 ft limit is told to the installer (12").
+_TIGHT_EXHAUST_M = 12 * 0.0254
 
 
 def foundation_general_notes(model: ResolvedModel,
@@ -231,6 +233,38 @@ def _soil_gas_course_notes(model: ResolvedModel, marks: FoundationMarks) -> list
     return lines
 
 
+def _over_roof(model: ResolvedModel, riser: Any) -> str:
+    from typehaus.resolve.vent_termination import derived_termination_elevation, roof_beside
+
+    beside = (roof_beside(model, riser) if riser.roof_termination_elevation is not None
+              and derived_termination_elevation(model, riser) is None else None)
+    if beside is None:
+        return '12"'
+    return feet_inches(int((riser.roof_termination_elevation.meters - beside[1]) / 0.0254)
+                       * 0.0254)
+
+
+def _exhaust_distance_note(model: ResolvedModel, riser: Any) -> list[str]:
+    """The tight one to hold on site: the open end's tape to the nearest window or door."""
+    from typehaus.checks.code.mn_residential.radon import (
+        MIN_OPENING_SEPARATION,
+        nearest_opening_to_exhaust,
+    )
+    from typehaus.emit.draw.plan_marks import opening_type_marks
+
+    near = nearest_opening_to_exhaust(model, riser)
+    spare = near[1] - MIN_OPENING_SEPARATION.meters if near is not None else None
+    if spare is None or not 0.0 <= spare < _TIGHT_EXHAUST_M:
+        return []
+    opening = next(o for o in model.openings if o.tag == near[0])
+    name = f"{'door' if opening.is_door else 'window'} {opening_type_marks(model)[near[0]]}"
+    drawn = feet_inches(int(near[1] / 0.0254) * 0.0254)
+    return [f"Radon vent: keep the open end at least "
+            f"{feet_inches(MIN_OPENING_SEPARATION.meters)} from the opening of {name}, "
+            f"the nearest (not from its trim), taped straight. It is drawn at {drawn}, so adjust "
+            f"only away from {name}."]
+
+
 def _radon_riser_notes(model: ResolvedModel, risers: list[Any]) -> list[str]:
     """The vent, its future fan's space (subpart 5.D) and its power (subpart 6), read off the
     rules ``code.MN_1303_2402_radon`` grades."""
@@ -253,7 +287,9 @@ def _radon_riser_notes(model: ResolvedModel, risers: list[Any]) -> list[str]:
         top = tops.get(riser.tag)
         lines.append(f"Run a {riser.diameter_of('radon').inches:.0f}\" radon vent to "
                      + (f"EL. {elevation_text(top)}, "
-                        if top is not None else "") + "12\" above the roof.")
+                        if top is not None else "") + f"{_over_roof(model, riser)} above the "
+                     "roof.")
+        lines.extend(_exhaust_distance_note(model, riser))
         window = fan_space(model, riser)
         if window is not None:
             lines.append(f"Keep a {FAN_SPACE_DIAMETER.inches:.0f}\" diameter × "

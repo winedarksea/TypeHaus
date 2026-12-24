@@ -164,7 +164,7 @@ before a release, so after changing what one covers, name its file.
   Where the spoon cannot reach from the framing face, the strap is cast at the core face and jogged
   over the pour to the leaf; that jog is UNKNOWN (no published row; §4.2's cycle bends back plumb). `resolve/strap_holdowns.py` reads its concrete, and `resolve/rebar/strap_bars.py`
   lays the Figure 1 #4 bar. `structural.strap_hold_down_embedment` grades it; the table is
-  `hardware/esr2920.py`. `Footing.cast_with_wall` lets l_e run into the footing.
+  `hardware/esr2920.py`. `resolve/framing/strap_studs.py` stands the double stud behind it (#195). `Footing.cast_with_wall` lets l_e run into the footing.
 - **Metal-wall penetrations and mounts are derived from one `PenetrationStandard`** (decision
   #142): `resolve/wall_penetrations.py` finds every run/bond crossing a profiled-metal wall
   (sleeve at the foam plane, then a boot, the lineset inlet, a hydrant escutcheon or the block)
@@ -172,7 +172,8 @@ before a release, so after changing what one covers, name its file.
   strut pair (`ElectricalDeviceType.exterior_mount`, `resolve/mount_blocks.py`, `.mount_blocks`);
   a small device on one rigid flat over a girt sits direct on the pan (`FlatMountRow`, #155).
   A block's head takes the panel's top closure and its screws a girt or stud; on corrugated
-  it widens to crowns (`resolve/mount_block_fixing.py`, #170).
+  it widens to crowns (`resolve/mount_block_fixing.py`, #170). A boot over a batten stands on a grooved
+  PVC `boot_block` (`resolve/boot_blocks.py`, #198).
   Flats come from `resolve/panel_flats.py`. Graded by `integrity.wall_penetration_closure`,
   billed in `[wall_penetrations]`. Never author a `normal_gap` for a metal-wall device.
 - **A shower's door is `FixtureType.shower_enclosure`** (decision #152, `model/shower_enclosure.py`): `placeable_symbols/_shower_door.py` holds the one leaf-sector function (glyph, `resolve/shower_enclosures.py` record, BATH2's `door_swing_outline`); the record's `free_angle_degrees` (room face or body below the head) is graded by `code.MN_4714_0408_shower_door` against UPC 408.5's 22" opening, never IRC P2708.1 (struck in MN). A shower with no spec is UNKNOWN, a curtain N/A; the zone in front is `advisory.shower_door_swing`, since UPC 402.5 names only WCs and bidets.
@@ -226,9 +227,9 @@ before a release, so after changing what one covers, name its file.
   stack on no wall and no floor plan draws them; its ridge stays under the host's (`integrity.dormer`).
 - **An attached garage is a `level` storey of its own** (decision #171): beside its floor, not on
   it. R602.10 reads it as a one-story stack (`bracing_eval._stack_for`), a stem under only it is
-  one story (`footing_size`), and a line ending on the partner storey's braced line takes that
-  sheathed run as its return. The R302.6 board is a `role="lining"` wall, holed at the openings of the wall it
-  lines (`resolve/lining_openings.py`); `R302_5_garage_separation`
+  one story (`footing_size`). A line dying into the house wall has no corner return and takes a hold-down
+  (#197); braced joints are graded by `checks/structural/bracing_joints.py`. The R302.6 board is a `role="lining"` wall, holed at the openings of the wall it
+  lines and the garage-side face of the door through it (`resolve/lining_openings.py`); `R302_5_garage_separation`
   pairs rooms by storey band and reads gypsum on the garage face only; `R309_1_garage_floor`
   grades the pour and its fall to the door.
 - **Where a lower roof dies into a taller wall is derived** (decision #174): `resolve/wall_abutment.py`
@@ -274,6 +275,8 @@ before a release, so after changing what one covers, name its file.
   A ceiling mount over an open well with no room ceiling hangs from the stair board above it
   (`resolve/placeables.py`), past the lid of the stair it names in `serves_stair`; a recessed can
   there clears that stair's framing (`electrical.ceiling_can_framing`).
+- **A stair's free stringer ends take derived boards** (decision #201): `resolve/stairs/stringer_ends.py`
+  (landing LVL, head block, foot ledgers), graded inside `structural.stair_stringer`; no carrier is UNKNOWN.
 - **A spiral stair is a bought kit off one `SpiralSpec`** (decision #177, `Stair.layout="spiral"`):
   checks measure `ResolvedStair.spiral` (`resolve/stairs/spiral_geometry.py`), never its solids
   (`spiral_solids(stair)`, `spiral_stair_*`). Graded by `code.R311_7_10_1_spiral_stair` (headroom

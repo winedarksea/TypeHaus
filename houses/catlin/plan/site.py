@@ -604,11 +604,14 @@ SITE = Site(
                     entry=pt(ft(3), ft(36)), depth=ft(8)),
         # Enters at the FRONT, matching the street on the NORTH (SetbackSpec(edge=2,
         # label="FRONT")) and grade "at the street/north side") — a municipal water main
-        # does not run behind the house. Meets PR-G-SERVICE-CW on its x=11'-4" lane, beside
-        # the yard hydrant (which is fed from the house, plan/mep_supply.py).
+        # does not run behind the house. Drawn whole, lot line to house: from y=48'-6" it lies
+        # on PR-G-SERVICE-CW's x=11'-4" lane, past the yard hydrant (which is fed from the
+        # house, plan/mep_supply.py). It is 10'-0" from the sewer at the street and 8'-4" from
+        # it south of y=48'-6": open with the building official.
         UtilityLine(kind=UtilityKind.WATER,
-                    path=(pt(ft(11, 4), ft(72)), pt(ft(11, 4), ft(48, 6))),
-                    entry=pt(ft(11, 4), ft(48, 6)), depth=ft(6)),
+                    path=(pt(ft(11, 6), ft(84, 6)), pt(ft(11, 6), ft(49)),
+                          pt(ft(11, 4), ft(48, 6)), pt(ft(11, 4), ft(35, 6))),
+                    entry=pt(ft(11, 4), ft(35, 6)), depth=ft(6)),
         # Runs in from the WEST lot line, which sits at x=-7' on the 50'-wide parcel (it
         # was x=-32' on the retired 100' ring).
         UtilityLine(kind=UtilityKind.POWER, path=(pt(ft(-7), ft(18)), pt(ft(0), ft(18))),

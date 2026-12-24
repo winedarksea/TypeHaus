@@ -12,9 +12,12 @@
 # course, mounts direct on the pan (butyl, two 316 screws into the girt): no block (#155).
 # A block bears on the crowns: the panel's top closure fills the voids under its head, and it
 # screws to a girt (garage: a stud). On corrugated it widens to crowns, sides beaded.
+# A boot whose base meets a batten (VR-M-RADON) stands on a 1 1/2" laminated block, bedded on
+# the pan in butyl and grooved over the batten, which is never cut.
 
 from typehaus import (
     BondSleeveRow,
+    BootBlockRow,
     BootRow,
     FlatMountRow,
     LinesetInletRow,
@@ -113,6 +116,7 @@ PENETRATION_STANDARD = [
             BootRow(size="#4", min_outside=inch(3), max_outside=inch(6), base_width=inch(9.25), base_height=inch(9.25), cone_height=inch(5), product_ref="PROD-DEKTITE-4", min_trimmed_seal=inch(1.75)),
         ),
         strap_block=StrapBlockRow(depth=inch(5), max_width=inch(5), height=inch(7), batten_clearance=inch(1), rake_hem_drop=inch(0.83), rake_clearance=inch(0.25), material_ref="pvc-trim", product_ref="PROD-CELLULAR-PVC-SHEET-3-4", screw_ref="PROD-SS316-WOOD-SCREW-6", screws_per_block=2),
+        boot_block=BootBlockRow(thickness=inch(1.5), margin=inch(1), groove_fit=inch(0.0625), min_cover=inch(0.75), hole_clearance=inch(0.125), material_ref="pvc-trim", product_ref="PROD-CELLULAR-PVC-SHEET-3-4", screw_ref="PROD-SS316-WOOD-SCREW-3", pan_screw_ref="PROD-SS316-SEALING-SCREW-14X2", screws=2, screw_edge=inch(0.75)),
         lineset_inlet=LinesetInletRow(product_ref="PROD-LINESET-WALL-INLET", cover_size=inch(4), flange_width=inch(5.5), flange_height=inch(5.5), projection=inch(3), material_ref="pvc-lineset-cover"),
         mount_block=MountBlockRow(thickness=inch(0.75), margin=inch(1), material_ref="pvc-trim", product_ref="PROD-CELLULAR-PVC-SHEET-3-4", screw_ref="PROD-SS316-WOOD-SCREW-3", screws=2, screw_edge=inch(0.75)),
         flat_mount=FlatMountRow(max_width=inch(5), edge_clearance=inch(1), screw_edge=inch(0.75), screws=2, screw_ref="PROD-SS316-SEALING-SCREW-14X2"),
