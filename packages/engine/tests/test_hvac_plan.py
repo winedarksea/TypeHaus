@@ -197,3 +197,32 @@ def test_hoods_are_placed_from_the_wall_corner(catlin_model_ro):
     # The discharge hood and no indoor head: 24.6" east, off a cladding face 7" west of the axis.
     (row,) = table.rows
     assert row[2:] == ("2'-7\u00a07/8\" from its west end, north wall", "7'-0\"")
+
+
+def test_a_reducer_closes_the_gap_between_the_ducts_it_joins(catlin_model_ro):
+    """The south supply starts 18" past its trunk's end: the reducer is what is between."""
+    from typehaus.emit.draw.trade_sheet.duct_reducers import reducers
+    from typehaus.emit.draw.trade_sheet.duct_runs import shown_ducts
+
+    shown = shown_ducts(catlin_model_ro, "second")
+    found, = (one for one in reducers(catlin_model_ro, shown) if one.duct == "DU-S-HP-SUP")
+    assert math.dist(*found.ends) > 18.0
+    ends = {(p[0] / M_PER_IN, p[1] / M_PER_IN) for part in shown for run in part.runs
+            if part.duct.tag in ("DU-S-HP-SUP", "DU-S-HP-SOUTH") for p in (run[0], run[-1])}
+    assert all(any(math.dist(end, at) < 0.1 for at in ends) for end in found.ends)
+    assert reducers(catlin_model_ro, shown_ducts(catlin_model_ro, "basement")) == []
+
+
+def test_stale_air_is_named_by_where_it_goes_not_by_its_type(catlin_model_ro):
+    from typehaus.emit.draw.schedules.mechanical import duct_rows
+    from typehaus.emit.draw.trade_sheet.duct_flow import air_of
+    from typehaus.emit.draw.trade_sheet.marks import duct_marks
+
+    ducts = {d.tag: d for d in catlin_model_ro.ducts}
+    air = {tag: air_of(catlin_model_ro, duct) for tag, duct in ducts.items()}
+    assert ducts["DU-B-ERV-RET-TRUNK"].system == "return"
+    assert air["DU-B-ERV-RET-TRUNK"] == air["DU-M-ERV-R-BATH1"] == "stale_air"
+    assert air["DU-S-HP-RET"] == "return"       # to the heat pump
+    assert air["DU-ERV-EA"] == "exhaust"        # from the ERV to its hood
+    printed = {row[0]: row[1] for row in duct_rows(catlin_model_ro)}
+    assert printed[duct_marks(catlin_model_ro)["DU-M-ERV-EXH-FEED"]] == "Stale air to ERV"

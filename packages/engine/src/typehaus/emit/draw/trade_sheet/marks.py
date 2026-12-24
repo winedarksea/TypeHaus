@@ -15,7 +15,8 @@ from typehaus.resolve.model import ResolvedModel
 
 DASH = "—"
 SYSTEM_WORDS = {"supply": "Supply", "return": "Return", "exhaust": "Exhaust",
-                "outdoor_air": "Outdoor air", "transfer": "Transfer"}
+                "outdoor_air": "Outdoor air", "transfer": "Transfer",
+                "stale_air": "Stale air to ERV"}      # ``duct_flow.air_of``'s own, no system
 _SYSTEM_ORDER = ("supply", "return", "exhaust", "outdoor_air")
 _TERMINAL = {"supply": "SA", "return": "RA", "exhaust": "EA", "dryer": "EA",
              "outdoor_air": "OA", "transfer": "TA"}

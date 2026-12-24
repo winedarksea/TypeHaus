@@ -177,8 +177,8 @@ Drutex's MB-86N SI aluminium entry door (Ud 0.83 W/m²K, about U 0.15) would shi
 windows. It is the alternate, but has no NFRC row and no US price, and an aluminium leaf in
 Climate Zone 6 is a quote item.
 
-**The garage service door is a commodity steel door.** The garage is unconditioned and only
-rarely heated, so it needs an insulated core and nothing more: no NFRC row is needed or
+**The garage service door is a commodity steel door.** This is an
+insulated garage, occasional spot heat, not a heated room, so the door needs an insulated core and nothing more: no NFRC row is needed or
 claimed.
 
 ### 2.4 Per-type spec (in the model)

@@ -3,7 +3,7 @@
 # RF-GARAGE trusses 002 and 003 (y = 566 5/8" and 590 5/8" centres, 22 1/2" clear), its
 # 30 1/2" side along the chords, centred on the ridge line between the two parking bays:
 # south of the opener and the door's panel zone, clear of the workbench and the lights.
-# The garage is unheated, so R402.2.4 does not reach the lid; the kit's 12" frame and a 6"
+# An insulated garage, occasional spot heat, not a heated room: R402.2.4 does not reach the lid; the kit's 12" frame and a 6"
 # plywood collar dam the 14 1/2" of blown fiberglass.
 from typehaus import AtticAccess, Product, inch, pt
 

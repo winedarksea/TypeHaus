@@ -10,7 +10,11 @@ an allowance for the supplied brackets, to be confirmed at installation.
 `EQ-G-HEATER` keeps its factory cord and plugs directly into **ED-G-HEATER-RC**,
 90in AFF beside the bar, on dedicated **20 A GFCI CKT-GAR-HEAT**. No hardwiring or
 extension cord. The branch remains 1500 VA; the bare receptacle adds no appliance
-load. Keep the cable behind the reflector. `RM-GARAGE` stays unconditioned.
+load. Keep the cable behind the reflector.
+
+The room is an **insulated garage, occasional spot heat, not a heated room** (`RM-GARAGE`,
+`conditioned=False`). 1,500 W is over the energy code's 1.0 W per square foot line, so whether
+it counts as spot heat is a question for the building official (G-004).
 
 The envelope is **96..104in AFF**, below a **122in ceiling**. This clears the
 manual's 94.5in floor and 15.8in ceiling minimums. Leave 19.7in at adjacent walls

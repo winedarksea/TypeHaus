@@ -1,7 +1,8 @@
 """How a duct prints: each kind of air by a line pattern of its own, with color to help.
 
-Supply is open, return hatched, exhaust dark down one side, outdoor air barred like a ladder; a
-riser carries its duct's pattern. Where two cross, the higher one is whole, the lower dashed.
+Supply is open, return hatched, exhaust dark down one side, stale air to an ERV both, outdoor
+air barred like a ladder; a riser carries its duct's pattern. Where two cross, the higher one is
+whole, the lower dashed.
 """
 
 from __future__ import annotations
@@ -17,13 +18,18 @@ from typehaus.emit.draw.floor_sheet.canvas import HARD, Canvas, polygons
 from typehaus.emit.draw.hvacplan import _system_layer, _wrap_m
 from typehaus.emit.draw.lineweights import LIGHT, PROFILE, REFERENCE
 from typehaus.emit.draw.trade_sheet import glyphs
+from typehaus.emit.draw.trade_sheet.duct_reducers import Reducer
 from typehaus.emit.draw.trade_sheet.duct_runs import Riser, Shown
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.overlay import union_all
 
 Pt = tuple[float, float]
 
-_TINT = {"supply": "#e3eefa", "return": "#f6e3d8", "exhaust": "#eeeed8", "outdoor_air": "#dcefe2"}
+_TINT = {"supply": "#e3eefa", "return": "#f6e3d8", "exhaust": "#eeeed8", "outdoor_air": "#dcefe2",
+         "stale_air": "#eeeed8"}
+_DARK_SIDE = frozenset({"exhaust", "stale_air"})
+_CROSSED = frozenset({"supply", "stale_air"})
+_HATCHED = frozenset({"return", "stale_air"})
 _DARK = "#77803a"           #: the exhaust duct's dark side
 _HATCH_IN = 0.10            #: paper between a return duct's hatch lines
 _BAR_IN = 0.07              #: and between an outdoor air duct's bars
@@ -58,19 +64,27 @@ class Laid:
         return [at for _cost, at in sorted(out)][:12]
 
 
-def draw_ducts(c: Canvas, shown: Sequence[Shown], forward: dict[str, bool | None]) -> Laid:
-    """Every run, the highest first; then the arrows over them."""
+def draw_ducts(c: Canvas, shown: Sequence[Shown], forward: dict[str, bool | None],
+               airs: dict[str, str], reducers: Sequence[Reducer] = ()) -> Laid:
+    """Every run and reducer, the highest first; then the arrows over them."""
     over, laid = None, Laid()
     runs = []
     for part in shown:      # each the way its air goes, so joined ducts darken one side
         turn = -1 if forward.get(part.duct.tag) is False else 1
         runs += [(z, part.duct, i, [to_in(p) for p in run][::turn])
                  for i, (run, z) in enumerate(zip(part.runs, part.heights, strict=True))]
-    for _z, duct, i, plan in sorted(runs, key=lambda r: -r[0]):
+    between = [(one.height, None, one,
+                list(one.ends)[::-1 if forward.get(one.duct) is False else 1]) for one in reducers]
+    for _z, duct, i, plan in sorted([*runs, *between], key=lambda r: -r[0]):
+        if duct is None:
+            _body(c, airs[i.duct], plan, i.half, i.shape, over)
+            laid.bodies.setdefault(i.duct, []).append(i.shape)
+            over = i.shape if over is None else union_all([over, i.shape])
+            continue
         half = duct.width_m / M_PER_IN / 2.0
         body = _band(plan, half)
         laid.crossed |= over is not None and body.intersection(over).area > half * half
-        _body(c, duct.system, plan, half, body, over)
+        _body(c, airs[duct.tag], plan, half, body, over)
         wrap = _wrap_m(duct)
         if wrap:
             for part in polygons(_band(plan, half + wrap / M_PER_IN)):
@@ -99,7 +113,7 @@ def _body(c: Canvas, system: str, plan: Sequence[Pt], half: float, body, over) -
     layer = _system_layer(system)
     seen = body if over is None else body.difference(over)
     c.fill(seen, _TINT.get(system, "#e4e4e4"))
-    if system == "exhaust":
+    if system in _DARK_SIDE:
         side = LineString(plan).buffer(-half, cap_style=2, join_style=2, mitre_limit=2.0,
                                        single_sided=True)
         c.fill(side.intersection(seen), _DARK)
@@ -108,7 +122,7 @@ def _body(c: Canvas, system: str, plan: Sequence[Pt], half: float, body, over) -
         _strokes(c, edge if over is None else edge.difference(over), layer, PROFILE, soft=16.0)
         if over is not None:
             _strokes(c, edge.intersection(over), layer, REFERENCE, linetype="HIDDEN")
-    if system == "return":
+    if system in _HATCHED:
         _strokes(c, _hatch(seen, _HATCH_IN * c.per), layer, REFERENCE)
     elif system == "outdoor_air":
         _strokes(c, _bars(plan, half, _BAR_IN * c.per).intersection(seen), layer, LIGHT)
@@ -146,16 +160,16 @@ def _strokes(c: Canvas, shape, layer: str, weight: float, *, soft: float = 0.0,
             c.line(list(line.coords), layer, weight, linetype=linetype, soft=soft)
 
 
-def draw_risers(c: Canvas, shown: Sequence[Shown]) -> None:
+def draw_risers(c: Canvas, shown: Sequence[Shown], airs: dict[str, str]) -> None:
     """After the machines: a machine's openings stand inside its outline."""
     for part in shown:
         for riser in part.risers:
-            draw_riser(c, riser, part.duct.system)
+            draw_riser(c, riser, airs[part.duct.tag])
 
 
 def draw_riser(c: Canvas, riser: Riser, system: str) -> None:
-    """A duct seen on end: supply crossed, return one diagonal, exhaust half dark, outdoor air
-    barred, as the runs and the grilles are."""
+    """A duct seen on end: supply crossed, return one diagonal, exhaust half dark, stale air
+    both of those and crossed, outdoor air barred, as the runs and the grilles are."""
     shape = riser.shape
     at = (shape.centroid.x, shape.centroid.y)
     if not c.holds(at):
@@ -164,12 +178,12 @@ def draw_riser(c: Canvas, riser: Riser, system: str) -> None:
     ring = list(shape.exterior.coords)[:-1]
     glyphs.closed(c, ring, layer, fill=_TINT.get(system, "#e4e4e4"))
     x0, y0, x1, y1 = shape.bounds
-    if system == "exhaust":
+    if system in _DARK_SIDE:
         c.fill(Polygon([(x0, y0), (x1, y0), (x1, y1)]).intersection(shape), _DARK)
     if system == "outdoor_air":
         marks = [((x0, y0 + t * (y1 - y0)), (x1, y0 + t * (y1 - y0))) for t in (0.25, 0.5, 0.75)]
     else:
-        marks = [((x0, y0), (x1, y1)), *([((x0, y1), (x1, y0))] if system == "supply" else [])]
+        marks = [((x0, y0), (x1, y1)), *([((x0, y1), (x1, y0))] if system in _CROSSED else [])]
     for a, b in marks:
         _fixed(c, LineString([a, b]).intersection(shape), layer)
     c.line(ring, layer, PROFILE, closed=True, fixed=True)

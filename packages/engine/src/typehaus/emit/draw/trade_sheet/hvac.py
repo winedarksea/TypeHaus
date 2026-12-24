@@ -19,8 +19,9 @@ from typehaus.emit.draw.lineweights import LIGHT, REFERENCE
 from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.trade_sheet import duct_draw, glyphs, marks
 from typehaus.emit.draw.trade_sheet.closeup import clusters
-from typehaus.emit.draw.trade_sheet.duct_flow import duct_cfm, duct_flows, from_to
+from typehaus.emit.draw.trade_sheet.duct_flow import air_of, duct_cfm, duct_flows, from_to
 from typehaus.emit.draw.trade_sheet.duct_place import duct_place
+from typehaus.emit.draw.trade_sheet.duct_reducers import reducers
 from typehaus.emit.draw.trade_sheet.duct_runs import Shown, arrives, level_of, shown_ducts
 from typehaus.emit.draw.trade_sheet.outdoors import wall_openings_table
 from typehaus.emit.draw.trade_sheet.place import Labels
@@ -34,6 +35,7 @@ EQUIPMENT = "M-HVAC-EQPM"
 _SHORT_IN = 1.0         #: a run this short on paper takes UP or DOWN in its own label
 _OWN_M = 0.45           #: a riser this close to its own register is the register's
 _PASSING = "UP AND DOWN"
+_AIRS = ("supply", "return", "stale_air", "exhaust", "outdoor_air")
 _WORDS = {"erv": "ERV", "heat_pump": "OUTDOOR UNIT", "indoor_head": "WALL HEAD",
           "ducted_air_handler": "AIR HANDLER", "space_heater": "HEATER",
           "water_heater": "WATER HEATER", "water_manifold": "HOT WATER HEADER"}
@@ -73,10 +75,12 @@ def draw(plan: Plan) -> Drawn:
              or any(plan.holds(r.at) for r in part.risers)]
     flows = duct_flows(house)
     heat = _floor_heat(plan)
-    laid = duct_draw.draw_ducts(c, shown, {t: f.forward for t, f in flows.items()})
+    airs = {part.duct.tag: air_of(house, part.duct) for part in shown}
+    laid = duct_draw.draw_ducts(c, shown, {t: f.forward for t, f in flows.items()}, airs,
+                                reducers(house, shown))
     machines = [e for e in equipment_on(model, storey) if plan.holds(placed_xy(model, e))]
     rings = {e.uid: machine_outline(c, model, e) for e in machines}
-    duct_draw.draw_risers(c, shown)
+    duct_draw.draw_risers(c, shown, airs)
     ends = [e for e in model.plan.storey_elements(storey) if e.element_kind == "Register"
             and plan.holds(placed_xy(model, e))]
     for end in ends:
@@ -91,9 +95,9 @@ def draw(plan: Plan) -> Drawn:
     afar = _letter_ends(plan, labels, ends)
     afar |= _letter_machines(plan, labels, machines, rings, shown)
     _letter_ducts(plan, labels, shown, laid, {e.duct_ref: placed_xy(model, e) for e in ends})
-    out.key = _key({p.duct.system for p in shown if p.runs}, {e.kind.value for e in ends},
+    out.key = _key({airs[p.duct.tag] for p in shown if p.runs}, {e.kind.value for e in ends},
                    bool(machines), any(_wrap_m(p.duct) for p in shown if p.runs), bool(blocked),
-                   heat, laid.crossed, {p.duct.system for p in shown if p.risers})
+                   heat, laid.crossed, {airs[p.duct.tag] for p in shown if p.risers})
     out.tables = _tables(plan, shown, ends, machines)
     afar |= {_PASSING for p in shown for r in p.risers if len(r.ways) == 2 and plan.holds(r.at)}
     out.notes = _notes(plan, bool(blocked), heat, afar, any(p.runs for p in shown))
@@ -261,18 +265,23 @@ def _floor_heat(plan: Plan) -> bool:
     return found
 
 
+def _duct_words(air: str) -> str:
+    words = marks.SYSTEM_WORDS[air]
+    return words if air == "stale_air" else f"{words} duct"
+
+
 def _key(systems, kinds, machines: bool, wrapped: bool, blocked: bool, heat: bool,
          crossed: bool, risers: set[str]) -> list:
     rows: list = []
-    for system in ("supply", "return", "exhaust", "outdoor_air"):
+    for system in _AIRS:
         if system in systems:
-            rows.append((duct_draw.duct_sample(system), f"{marks.SYSTEM_WORDS[system]} duct"))
+            rows.append((duct_draw.duct_sample(system), _duct_words(system)))
     if crossed:
         rows.append((duct_draw.lower_sample, "Duct passing under another"))
-    for system in ("supply", "return", "exhaust", "outdoor_air"):
+    for system in _AIRS:
         if system in risers:
             rows.append((duct_draw.riser_sample(system),
-                         f"{marks.SYSTEM_WORDS[system]} duct, rising or dropping"))
+                         f"{_duct_words(system)}, rising or dropping"))
     if wrapped:
         rows.append((swatch(_system_layer("outdoor_air"), REFERENCE, "PHANTOM"),
                      "Outside of duct insulation"))
@@ -303,7 +312,7 @@ def _tables(plan: Plan, shown: list[Shown], ends, machines) -> list:
     if shown:
         out.append(ScheduleTable(
             "DUCTS ON THIS SHEET", ("Mark", "Air", "Size", "CFM", "From", "To", "Location"),
-            tuple((duct_mark[d.tag], marks.SYSTEM_WORDS.get(d.system, d.system),
+            tuple((duct_mark[d.tag], marks.SYSTEM_WORDS.get(air_of(house, d), d.system),
                    marks.duct_size(d), _flow(duct_cfm(house, d)), *routes[d.tag],
                    duct_place(house, d) if part.home else _home(plan, d))
                   for part in sorted(shown, key=lambda p: marks.mark_key(duct_mark[p.duct.tag]))

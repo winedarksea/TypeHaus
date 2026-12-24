@@ -238,8 +238,8 @@ def _notes(model, openings, spec_of, marks, facts, estimates, columns: set[str],
     cold = join_marks(marks.get(o.tag) for o in openings
                       if _lacks_u(spec_of[o.tag]) and _unheated(model, o))
     if cold:
-        notes.append(f"{cold}: no U-factor is given. The space inside is unheated and outside "
-                     "the insulated envelope.")
+        notes.append(f"{cold}: no U-factor is given. The space inside is not a heated "
+                     "room and is outside the house's insulated envelope.")
     if "DETAIL" in columns:
         notes.append("Detail: detail number over sheet."
                      + (" \"Full set\": drawn in the full set, not in this one."

@@ -81,3 +81,16 @@ def test_all_four_equipment_fixings_require_the_emitted_blocks(catlin_model_ro, 
         assert all("backing-" in finding.message for finding in findings)
         bearing = wall_backing_bearing(context)
         assert len(bearing) == 1 and bearing[0].result.value == "pass", bearing
+
+
+def test_the_room_is_described_one_way_and_the_foam_is_read(catlin_model_ro):
+    from typehaus.emit.draw.schedules.unheated_heat import spot_words, unheated_heat_items
+
+    words = "insulated garage, occasional spot heat, not a heated room"
+    assert spot_words(catlin_model_ro, "RM-GARAGE") == words
+    item, = unheated_heat_items(catlin_model_ro)     # still the building official's to answer
+    assert item.text.startswith(words.capitalize()) and "building official" in item.text
+    bare = [replace(w, layers=tuple(x for x in w.layers if x.name != "stud-cavity"))
+            if w.tag == "W-G-W" else w for w in catlin_model_ro.walls]
+    room = SimpleNamespace(rooms=catlin_model_ro.rooms, walls=bare, plan=catlin_model_ro.plan)
+    assert not spot_words(room, "RM-GARAGE").startswith("insulated")

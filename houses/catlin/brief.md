@@ -4,7 +4,8 @@ The real house this tool exists for: a 36'x36' family house in Minnesota (climat
 with a basement, two full storeys and a habitable cathedral attic. Three more structures
 stand apart from it, each across a gap:
 
-- **Garage**, 4' north: freestanding, wood-framed on an ICF stem.
+- **Garage**, 4' north: freestanding, wood-framed on an ICF stem. An insulated garage,
+  occasional spot heat, not a heated room.
 - **North entry**, between house and garage: a landing on piers under a canopy roof that is
   one plane with the garage roof.
 - **Court**, 5" south: a freestanding concrete structure of three levels (sunken garden,
