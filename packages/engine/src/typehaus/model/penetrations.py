@@ -71,6 +71,28 @@ class StrapBlockRow(HausModel):
     screws_per_block: int = 2
 
 
+class BootBlockRow(HausModel):
+    """The laminated block a boot stands on where its base meets a batten.
+
+    Bedded on the pan, grooved ``groove_fit`` clear of the batten (which is never cut),
+    ``margin`` larger than the base all round. ``min_cover`` is left over the groove; the run
+    clears the batten by ``hole_clearance``. ``screws`` in a line into a girt, ``pan_screw_ref``
+    through the pan along the other edge.
+    """
+
+    thickness: Length = inch(1.5)
+    margin: Length = inch(1)
+    groove_fit: Length = inch(0.0625)
+    min_cover: Length = inch(0.75)
+    hole_clearance: Length = inch(0.125)
+    material_ref: str | None = None
+    product_ref: str | None = None
+    screw_ref: str | None = None
+    pan_screw_ref: str | None = None
+    screws: int = 2
+    screw_edge: Length = inch(0.75)
+
+
 class LinesetInletRow(HausModel):
     """The lineset cover's wall inlet: a hooded flange over the bundle's hole; the cover's
     channel (``cover_size`` square) is swept along each set's outdoor leg."""
@@ -136,6 +158,8 @@ class PenetrationStandard(Element):
     bond_sleeves: tuple[BondSleeveRow, ...] = ()
     boots: tuple[BootRow, ...] = ()
     strap_block: StrapBlockRow | None = None
+    #: None: a boot that meets a batten has no closure to stand on, and fails.
+    boot_block: BootBlockRow | None = None
     lineset_inlet: LinesetInletRow | None = None
     mount_block: MountBlockRow | None = None
     #: The mounting block a device takes on hung lap siding (the siding's J-trimmed block).
@@ -179,7 +203,8 @@ class PenetrationStandard(Element):
 
 for _name, _obj in (("PenetrationSleeveRow", PenetrationSleeveRow),
                     ("BondSleeveRow", BondSleeveRow), ("BootRow", BootRow),
-                    ("StrapBlockRow", StrapBlockRow), ("LinesetInletRow", LinesetInletRow),
+                    ("StrapBlockRow", StrapBlockRow),
+                    ("BootBlockRow", BootBlockRow), ("LinesetInletRow", LinesetInletRow),
                     ("MountBlockRow", MountBlockRow), ("FlatMountRow", FlatMountRow),
                     ("StrutRow", StrutRow),
                     ("PenetrationStandard", PenetrationStandard)):

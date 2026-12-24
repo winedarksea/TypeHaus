@@ -301,7 +301,7 @@ def test_drain_slope_unknown_without_inverts():
     assert model.pipe_runs[0].z_end_m is None
 
 
-def _vent_termination_context(authored_termination):
+def _vent_termination_context(authored_termination, exit_y=1.0):
     """A one-roof, one-vent context for the termination check.
 
     Gable, ridge along y, eave 3 m, ridge 5 m over a 10x10 footprint: the riser at x=2 m
@@ -316,7 +316,7 @@ def _vent_termination_context(authored_termination):
 
     vent = VentRun(uid="V1", tag="VR-TEST", systems=(PipeSystem.VENT,), diameter=inch(3),
                    chase_position=pt(m(2), m(2)), start_elevation=m(0), exit_elevation=m(3),
-                   exit_offset=pt(m(0), m(1)),
+                   exit_offset=pt(m(0), m(exit_y)),
                    roof_termination_elevation=authored_termination)
 
     class _FakePlan:
@@ -370,6 +370,19 @@ def test_vent_termination_height_passes_when_the_elevation_is_left_derived():
 
     findings = vent_termination_height(_vent_termination_context(None))
     assert [f.result.value for f in findings] == ["pass"]
+
+
+def test_vent_termination_height_reads_the_roof_a_riser_stands_beside():
+    """6" outside the rake no roof is derivable; the authored top is graded over its edge."""
+    from typehaus.checks.mep.plumbing import vent_termination_height
+    from typehaus.quantities import inch, m
+
+    def graded(top_in, outside_in=6):
+        [found] = vent_termination_height(_vent_termination_context(
+            m(3.8 + inch(top_in).meters), exit_y=8 + inch(outside_in).meters))
+        return found.result.value
+
+    assert [graded(33), graded(6), graded(33, outside_in=20)] == ["pass", "fail", "unknown"]
 
 
 def test_catlin_vent_termination_height_passes(catlin_model):

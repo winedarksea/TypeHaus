@@ -13,6 +13,7 @@ cold-climate practice value that keeps the terminal clear of drifted snow at the
 from __future__ import annotations
 
 from shapely.geometry import Point, Polygon
+from shapely.ops import nearest_points
 
 from typehaus.model.mep import VentRun
 from typehaus.model.refs import ToRoof
@@ -22,6 +23,8 @@ from typehaus.resolve.roof_geometry import roof_height_at, roof_slope_factor
 from typehaus.resolve.roof_layer_setbacks import above_structure_layers
 
 VENT_TERMINATION_CLEARANCE_M = inch(12).meters
+#: A riser this near a roof edge in plan stands beside that roof.
+_BESIDE_M = inch(12).meters
 
 
 def chase_top_point(vent: VentRun) -> tuple[float, float]:
@@ -82,13 +85,29 @@ def derived_termination_elevation(model: ResolvedModel, vent: VentRun,
     roof = roof_cleared_by(model, vent)
     if roof is None:
         return None
+    point = at if at is not None else exterior_riser_point(vent)
+    return _roof_surface(model, roof, point) + VENT_TERMINATION_CLEARANCE_M
+
+
+def _roof_surface(model: ResolvedModel, roof: ResolvedRoof, point: tuple[float, float]) -> float:
     library = getattr(model.plan, "library", None)
     assembly = library.resolve_assembly(roof.assembly) if library is not None else None
     skin_m = (sum(layer.thickness.meters for layer in above_structure_layers(assembly))
               if assembly is not None else 0.0)
-    point = at if at is not None else exterior_riser_point(vent)
-    return (roof_height_at(roof, point) + skin_m * roof_slope_factor(roof)
-            + VENT_TERMINATION_CLEARANCE_M)
+    return roof_height_at(roof, point) + skin_m * roof_slope_factor(roof)
+
+
+def roof_beside(model: ResolvedModel, vent: VentRun) -> tuple[ResolvedRoof, float] | None:
+    """The one roof edge within 12" in plan of a riser that clears no derivable roof, and its
+    surface's height there: what an authored top is measured over."""
+    riser = Point(exterior_riser_point(vent))
+    near = [(roof, Polygon(roof.footprint)) for roof in model.roofs if len(roof.footprint) >= 3]
+    near = [(roof, ring) for roof, ring in near if ring.distance(riser) <= _BESIDE_M]
+    if len(near) != 1:
+        return None
+    roof, ring = near[0]
+    edge = nearest_points(ring, riser)[0]
+    return roof, _roof_surface(model, roof, (edge.x, edge.y))
 
 
 #: The five legs of a riser, in order, as ``(uid suffix, tag suffix, is horizontal)``. The

@@ -31,11 +31,15 @@ def penetration_solids(model: Any, standard: Any) -> None:
                                                host), material=material))
 
     lip = standard.sleeve_lip.meters
+    blocks = {m.tag: m for m in model.mount_blocks if m.kind == "boot_block"}
     for pen in model.wall_penetrations:
         frame = Frame(pen.origin, pen.tangent, pen.normal)
         wall = model.wall(pen.wall_tag)
         profile = panel_profile(model, wall) if wall is not None else None
         pan = -(profile.depth_m - profile.sheet_thickness_m) if profile is not None else 0.0
+        block = blocks.get(pen.block_ref)
+        if block is not None:  # the boot's base sits on its block's face
+            pan = block.back_n_m + block.depth_m
         if pen.sleeve_d_m and pen.sleeve_ref is None and pen.closure not in ("block",):
             add(f"{pen.uid}-sleeve", f"{pen.tag}-SLEEVE", pen.storey, "wall_sleeve",
                 sleeve_lip_mesh(frame, pen.station_m, pen.z_m, pen.sleeve_d_m,
@@ -65,7 +69,10 @@ def penetration_solids(model: Any, standard: Any) -> None:
             category = "mount_strut"
         else:
             mesh = block_mesh(frame, mount.station_lo_m, mount.station_hi_m, mount.z0_m,
-                              mount.z1_m, mount.depth_m, mount.top_z, back=mount.back_n_m)
+                              mount.z1_m, mount.depth_m, mount.top_z, back=mount.back_n_m,
+                              grooves=mount.grooves, groove_depth=mount.groove_depth_m,
+                              screws=(*mount.screws, *mount.pan_screws)
+                              if mount.kind == "boot_block" else ())
             category = "mount_block"
         add(mount.uid, mount.tag, mount.storey, category, mesh, mount.product,
             mount.wall_tag, mount.material)

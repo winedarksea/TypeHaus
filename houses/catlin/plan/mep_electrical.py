@@ -544,12 +544,12 @@ ATTIC_DEVICES = [
 
 # --- The radon fan's outlet on the north gable siding ----------------------------------
 # ** MN 1303.2402 subp. 6, 2026-11-12. ** Was ED-A-NEMA-JB, an unfed blank box at x=13'-10".
-# VR-M-STACK names it (fan_power_ref).
+# VR-M-RADON names it (fan_power_ref).
 #   * A WR GFCI receptacle under an in-use cover, not a blank box. A radon fan comes with a
 #     cord; the outlet is its GFCI (NEC 210.8(F), outdoors) and its disconnect in one, on a
 #     15 A device to match the 15 A breaker (210.21(B)(3)).
-#   * W-A-N2, centre x=8'-10", below the radon leg's 23'-8" elbow and so below the fan's
-#     24" x 3' space (graded, subp. 5.D). East along the same course: ED-A-PV-JB, with
+#   * W-A-N2, centre x=8'-10", within 8 ft of the radon leg at x=7 1/2" since the
+#     vent moved to the corner (2026-12-24; graded, subp. 6). East along the same course: ED-A-PV-JB, with
 #     ED-A-PV-SPD hung from its bottom knockout (the MNSPD mounts only by its nipple).
 #   * GABLE ENCLOSURE MOUNTING (both boxes): a 3/4" cellular-PVC block, 1" larger than the
 #     box all round, centred on the 22'-0" girt course (264"-267 1/2") and screwed through a

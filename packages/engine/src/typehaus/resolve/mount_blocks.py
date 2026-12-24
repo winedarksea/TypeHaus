@@ -35,7 +35,7 @@ class StandoffPlan:
 class ResolvedMountBlock:
     uid: str
     tag: str
-    kind: str  # "block" | "flat" | "strut" | "strap_block"
+    kind: str  # "block" | "flat" | "strut" | "strap_block" | "boot_block"
     wall_tag: str
     storey: str
     #: What stands on it: devices, or the strap connector.
@@ -66,6 +66,12 @@ class ResolvedMountBlock:
     screws: tuple[tuple[float, float], ...] = ()
     screw_product: str | None = None
     backing: str | None = None
+    #: Boot block (``resolve/boot_blocks.py``): its back's grooves over the ribs, as stations,
+    #: and its screws through the pan alone.
+    grooves: tuple[tuple[float, float], ...] = ()
+    groove_depth_m: float = 0.0
+    pan_screws: tuple[tuple[float, float], ...] = ()
+    pan_screw_product: str | None = None
 
     @property
     def width_m(self) -> float:

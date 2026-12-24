@@ -17,8 +17,8 @@ What is gradeable from the model, and what is not:
   existence and its connection, not the clearance a sibling check owns.
 * **Subpart 5, 10 ft from any opening into conditioned space** — geometry, and the one
   requirement here a plan can get wrong without anyone noticing until the fan goes in.
-  Measured from the exhaust point and read with IRC AF103's 2 ft vertical allowance; see
-  ``_separation_findings`` for why both of those matter to the answer.
+  Measured straight from the exhaust point, with no height allowance; see
+  ``_separation_findings``.
 * **Subpart 6, the fan's power source**, and **subpart 5.D, the fan's 24" x 3 ft space** —
   graded in :mod:`.radon_fan`.
 
@@ -33,6 +33,7 @@ from __future__ import annotations
 
 from typehaus.checks.code.mn_residential._common import _fail, _pass, _unknown
 from typehaus.checks.code.mn_residential.radon_fan import (
+    _ftin,
     fan_power_finding,
     fan_space_findings,
     radon_leg,
@@ -51,9 +52,6 @@ _CID = "code.MN_1303_2402_radon"
 # Subpart 5: the vent pipe terminates "at least 10 feet away from any window or other
 # opening into the conditioned spaces of the building".
 MIN_OPENING_SEPARATION = ft(10)
-# IRC AF103's qualifier on that sentence, which MN's own text drops: the 10 ft applies to an
-# opening "less than 2 feet below the exhaust point". See ``_separation_findings``.
-_EXHAUST_CLEARANCE_ABOVE_OPENING = ft(2)
 
 
 def _exterior_riser_point(vent: VentRun) -> tuple[float, float]:
@@ -171,26 +169,45 @@ def _exhaust_point(model, riser: VentRun) -> tuple[tuple[float, float], float | 
         top if top is not None else authored.meters if authored is not None else None)
 
 
-def nearest_opening_to_exhaust(model, riser: VentRun) -> tuple[str, float] | None:
-    """``(tag, metres)`` of the opening into heated space nearest the pipe's end, measured
-    straight to the edge of its unit: subpart 5's own words, before AF103's allowance."""
-    from typehaus.resolve.geometry import wall_frame
+def _opens_to_heated_space(model, opening) -> bool:
+    """A window or exterior door (never a duct's hole) between outdoors and a room that is
+    not unheated. One whose room is not modelled counts."""
     from typehaus.resolve.room_lookup import opening_rooms
+    from typehaus.resolve.room_openings import exterior_side
+
+    wall = model.wall(opening.host_wall)
+    if opening.kind not in ("window", "door") or wall is None:
+        return False
+    left, right = opening_rooms(model, opening)
+    # A dormer has its one room on both sides.
+    dormer = opening.kind == "window" and left is not None and right is not None \
+        and left.tag == right.tag
+    if None not in (left, right) and not dormer and exterior_side(model, wall) is None:
+        return False
+    rooms = [room for room in (left, right) if room is not None]
+    return not rooms or any(room.conditioned for room in rooms)
+
+
+def nearest_opening_to_exhaust(model, riser: VentRun) -> tuple[str, float] | None:
+    """``(tag, metres)`` of the counted opening nearest the pipe's end: a tape pulled straight
+    to the nearest edge of the rough opening, its outer face included, trim left out."""
+    from typehaus.resolve.geometry import wall_frame
+    from typehaus.resolve.geometry_door_products import finish_faces
 
     (x, y), z = _exhaust_point(model, riser)
-    heated = {room.tag for room in model.rooms if room.conditioned}
+    if z is None:
+        return None
     found = []
     for opening in model.openings:
+        if not _opens_to_heated_space(model, opening):
+            continue
         wall = model.wall(opening.host_wall)
-        rooms = [room for room in opening_rooms(model, opening) if room is not None]
-        if z is None or wall is None or (rooms and not any(r.tag in heated for r in rooms)) \
-                or None not in opening_rooms(model, opening):
-            continue   # between two rooms, or into a cold one
         cx, cy = opening_center(wall, opening)
-        _origin, (tx, ty), _normal, _run = wall_frame(wall)
-        along = (x - cx) * tx + (y - cy) * ty
-        aside = max(0.0, abs(along) - opening.width_m / 2.0)
-        off = (x - cx) * -ty + (y - cy) * tx
+        _origin, (tx, ty), (nx, ny), _run = wall_frame(wall)
+        low, high = finish_faces(wall) or (-wall.thickness_m / 2, wall.thickness_m / 2)
+        aside = max(0.0, abs((x - cx) * tx + (y - cy) * ty) - opening.width_m / 2.0)
+        out = (x - cx) * nx + (y - cy) * ny
+        off = max(0.0, low - out, out - high)
         foot = wall.base_ref_z_m + opening.sill_m
         up = max(0.0, foot - z, z - foot - opening.height_m)
         found.append(((aside * aside + off * off + up * up) ** 0.5, opening.tag))
@@ -198,68 +215,31 @@ def nearest_opening_to_exhaust(model, riser: VentRun) -> tuple[str, float] | Non
 
 
 def _separation_findings(ctx: CheckContext, riser: VentRun) -> list[Finding]:
-    """Subpart 5's 10 ft between the *exhaust point* and any opening into conditioned space.
+    """Subpart 5's 10 ft between the pipe's open end and any window or other opening into
+    conditioned space.
 
-    Two decisions in here, both of which change the answer for a riser that rides a gable
-    wall past the windows below it, which is how this house is built.
-
-    **What is measured.** The pipe is closed; only its terminus emits soil gas, so the
-    separation is measured from the exhaust point, not from every foot of riser standing
-    beside a wall. Measuring the riser line instead condemns the ordinary detail.
-
-    **The vertical allowance.** MN 1303.2402 subp. 5 reads "at least 10 feet away from any
-    window or other opening into the conditioned spaces" with no qualifier. Its parent —
-    IRC Appendix AF103 (AF103.5.3 in the 2018 edition, AF103.8 in the 2021) — is the same
-    sentence *plus* "that is less than 2 feet below the exhaust point", which is the clause
-    that makes the rule about re-entrainment rather than about plan geometry. This grades on
-    the IRC formulation and says so in the finding, naming the drop it relied on: an opening
-    two feet or more below the exhaust is exempt, and the nearest one that is not has to
-    keep its 10 ft.
+    Only the terminus emits soil gas, so the closed riser is not measured. The distance is
+    the straight line: Minnesota's text has no height allowance, and IRC Appendix AF103's
+    ("less than 2 feet below the exhaust point") is not adopted here.
     """
-    (rx, ry), exhaust_m = _exhaust_point(ctx.model, riser)
-    conditioned = {room.tag for room in ctx.model.rooms if room.conditioned}
-    if not conditioned:
+    if not any(room.conditioned for room in ctx.model.rooms):
         return [_unknown(_CID, f"no room resolves as conditioned, so {riser.tag}'s 10 ft "
                                "separation has nothing to be measured against",
                          (riser.tag,), _CODE)]
-    if exhaust_m is None:
+    if _exhaust_point(ctx.model, riser)[1] is None:
         return [_unknown(_CID, f"{riser.tag} clears no derivable roof and authors no "
                                "termination elevation, so the exhaust point the 10 ft is "
                                "measured from is unknown", (riser.tag,), _CODE)]
-
-    storeys = {s.tag: s for s in ctx.plan.storeys}
-    nearest_tag, nearest_m, nearest_drop = None, None, 0.0
-    exempt_tag, exempt_drop = None, None
-    for opening in ctx.model.openings:
-        wall = ctx.model.wall(opening.host_wall)
-        storey = storeys.get(wall.storey) if wall is not None else None
-        if wall is None or storey is None:
-            continue
-        point = opening_center(wall, opening)
-        if point is None:
-            continue
-        head_m = storey.elevation.meters + opening.sill_m + opening.height_m
-        drop_m = exhaust_m - head_m
-        distance = ((point[0] - rx) ** 2 + (point[1] - ry) ** 2) ** 0.5
-        if drop_m >= _EXHAUST_CLEARANCE_ABOVE_OPENING.meters:
-            if exempt_drop is None or distance < exempt_drop:
-                exempt_tag, exempt_drop = opening.tag, distance
-            continue
-        if nearest_m is None or distance < nearest_m:
-            nearest_tag, nearest_m, nearest_drop = opening.tag, distance, drop_m
-    if nearest_m is None:
-        return [_pass(_CID, f"every opening into conditioned space sits at least "
-                            f"{_EXHAUST_CLEARANCE_ABOVE_OPENING.inches / 12:.0f}' below "
-                            f"{riser.tag}'s exhaust at {exhaust_m / 0.3048:.1f}' — AF103's "
-                            "vertical allowance, nearest in plan being "
-                            f"{exempt_tag}", _CODE)]
-    if nearest_m + 1e-6 < MIN_OPENING_SEPARATION.meters:
-        return [_fail(_CID, f"{riser.tag}'s exhaust stands {nearest_m / 0.3048:.1f}' in plan "
-                            f"from {nearest_tag}, whose head is only "
-                            f"{nearest_drop / 0.3048:.1f}' below it; subpart 5 requires 10' "
-                            "from any opening into conditioned space that is less than 2' "
-                            "below the exhaust point",
-                      (riser.tag, nearest_tag or ""), _CODE)]
-    return [_pass(_CID, f"{riser.tag}'s exhaust clears the nearest opening not exempted by "
-                        f"the 2' vertical allowance ({nearest_tag}) by "
-                        f"{nearest_m / 0.3048:.1f}'", _CODE)]
+    near = nearest_opening_to_exhaust(ctx.model, riser)
+    if near is None:
+        return [_pass(_CID, f"no window or exterior door opens near {riser.tag}'s exhaust",
+                      _CODE)]
+    tag, distance = near
+    if distance + 1e-6 < MIN_OPENING_SEPARATION.meters:
+        return [_fail(_CID, f"{riser.tag}'s exhaust stands {_ftin(distance)} from {tag}, "
+                            "measured straight; subpart 5 requires 10' from any window or "
+                            "other opening into conditioned space, however far above it",
+                      (riser.tag, tag), _CODE)]
+    return [_pass(_CID, f"{riser.tag}'s exhaust stands {_ftin(distance)}, measured straight, "
+                        f"from the nearest window or exterior door ({tag}): 10' or more "
+                        "(subpart 5)", _CODE)]

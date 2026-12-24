@@ -1183,7 +1183,7 @@ CONDUIT_TRUNKS = [
     # gable wall, and up it to ED-A-PV-JB at 21'-11 3/4". 6" above the deck for the flat part,
     # which is what CD-A-DATA-NE does on the same storey and for the same reason.
     #
-    # It turns north at x=9'-0 1/2", 7" from each of VR-M-STACK's two rises, and west of
+    # It turns north at x=9'-0 1/2", 7" east of VR-M-STACK's rise, and west of
     # FS-ATTIC's deck void (x 10'-0"..18'-0"), and finishes inside the gable wall. y=35'-10" is 4" into W-A-N2/W-A-N2B's 5 1/2"
     # stud cavity (which runs y 35'-6"..35'-11 1/2"), so the run straps to gable studs for
     # its last 1'-6" and stands up between them, directly behind the box. There is no third
