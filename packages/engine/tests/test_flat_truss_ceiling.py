@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import pytest
 from test_roof_eave_blocking import PLATE_TOP_FT, _plan
 
 from typehaus.model import (
@@ -51,3 +52,11 @@ def test_the_roof_over_the_room_hangs_its_ceiling_whichever_is_listed_first():
     assert [r.tag for r in model.roofs] == ["RF-PORCH", "RF"]
     (ceiling,) = model.ceilings
     assert ceiling.room_ref == "RM-BED" and [ly.name for ly in ceiling.layers] == ["gwb"]
+
+
+def test_a_room_under_flat_trusses_has_a_clear_height_with_none_authored():
+    model, _ = resolve(_ranch())
+    (room,) = model.rooms
+    # 9'-0" plate, less the 5/8" board: the slabless box's floor is its storey datum.
+    assert room.clear_height_m == pytest.approx(ft(PLATE_TOP_FT).meters - inch(0.625).meters)
+    assert room.clear_height_m == pytest.approx(model.ceilings[0].z0_m)

@@ -51,6 +51,7 @@ from typehaus.resolve.ceiling_over import (
 from typehaus.resolve.coatings import coating_tags, layer_depth_m
 from typehaus.resolve.model import ResolvedCeiling, ResolvedModel, ResolvedSolid, Ring
 from typehaus.resolve.overlay import union_all
+from typehaus.resolve.roof_geometry import roof_is_trussed
 from typehaus.resolve.room_paint import paint_room, paint_stack_end, paint_standard
 
 #: A ceiling's layer stack, room side first — the shape ``ResolvedCeiling.layers`` carries.
@@ -301,6 +302,17 @@ def _ring(polygon: Polygon) -> Ring:
     if len(coords) > 1 and coords[0] == coords[-1]:
         coords = coords[:-1]
     return [(float(x), float(y)) for x, y in coords]
+
+
+def truss_ceiling_z_m(model: ResolvedModel, storey_tag: str, room: Any,
+                      face: Polygon) -> float | None:
+    """The underside of the flat board under the trussed roof over ``room``, else None."""
+    layers, structure_z = _no_deck_stack(model, storey_tag, room, face)
+    source = room_roof_over(model, storey_tag, room, face)
+    roof = next((r for r in model.roofs if source is not None and r.tag == source.tag), None)
+    if structure_z is None or roof is None or not roof_is_trussed(model, roof):
+        return None
+    return structure_z - sum(layer_depth_m(model.plan.library, layer) for layer in layers)
 
 
 def _no_deck_stack(model: ResolvedModel, storey_tag: str, room: Any,

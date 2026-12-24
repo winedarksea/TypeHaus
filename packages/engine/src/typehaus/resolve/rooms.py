@@ -258,11 +258,17 @@ def _clear_head(plan: PlanModel, model, storey, clear: Polygon,
     rather than lifting the deck (``resolve/room_floor.py``).
     """
     from typehaus.resolve.ceiling_over import ceiling_decks_over, ceiling_underside_m
+    from typehaus.resolve.ceilings import truss_ceiling_z_m
 
     undersides = [value for value in
                   (ceiling_underside_m(deck_storey, deck, plan.library, room_tag)
                    for deck_storey, deck in ceiling_decks_over(plan, storey.tag, clear))
                   if value is not None]
+    room = plan.by_tag(room_tag)
+    if not undersides and room is not None and room.ceiling is None:
+        # No deck: the board on the trusses' bottom chords, where the room authors no height.
+        board = truss_ceiling_z_m(model, storey.tag, room, clear)
+        undersides = [] if board is None else [board]
     soffit_m2 = 0.0
     for soffit in getattr(model, "soffits", ()):
         if soffit.storey != storey.tag or len(soffit.outline) < 3:
