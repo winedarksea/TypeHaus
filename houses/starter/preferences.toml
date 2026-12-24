@@ -3,8 +3,8 @@
 jurisdiction = "mn-2020"
 
 [envelope]
-# Decision 38: Andersen 100 Series, Low-E, U 0.28 (code limit 0.32); the manifest sets it on
-# the window types themselves, so this is only the fallback for a type with none.
+# Aluplast Ideal 4000, double pane, U 0.28 (code limit 0.32). plan/window_types.py sets each
+# type's own number; this is the fallback for a type with none.
 window_u = 0.28
 # Design blower-door target: under N1102.4.1.2's 3.0 and MN's R402.2.8 2.6 (cape_open_reads 2).
 ach50 = 2.5
@@ -18,6 +18,10 @@ interior_relative_humidity = 0.35
 exterior_relative_humidity = 0.80
 south_wwr_threshold = 0.40
 adequate_overhang_ft = 2.0
+
+[framing]
+# A bearing header stands on a jack each side: 30 1/2" over one broken stud, less 3", is 27 1/2".
+max_window_ro_bearing_in = 27.5
 
 [units]
 system = "imperial"

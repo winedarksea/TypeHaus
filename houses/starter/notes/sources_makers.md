@@ -118,7 +118,23 @@ Vented soffit (Vinyl Carpentry / CertainTeed, spec sheets c 01/21, distributor c
 
 ## Windows and doors
 
-**Andersen 100 Series.**
+**Aluplast Ideal 4000 (the house's windows since 2026-12-24).** All read 2026-12-24.
+
+- NFRC directory (search.nfrc.org), Eko-Okna S.A., 4/16Ar/4 with PLANITHERM XN: EKO-K-7-00001-00001
+  "IDEAL 4000 Inswing Casement" **U 0.28 / SHGC 0.33 / VT 0.42**; EKO-K-6-00001-00001 "IDEAL 4000
+  Fixed" **U 0.27 / SHGC 0.50 / VT 0.66**. Code limit U 0.32. Eko-Okna's own page says U 0.27,
+  simulated, 70 mm deep, 24 mm glass. https://ekookna.us/ekous/products/ideal-4000
+- Prime Portal quote WEB/25/0827539 (2025-05-24): frame 140001 (70 mm deep, 65 mm face), sash 140020
+  (77 mm). 610 x 1220 mm tilt-turn: opening 458 x 1090 mm with the sash at 90 degrees (480 at 180),
+  glass 381 x 991 mm, so 114.5 mm of frame and sash a side. CA$975.31, tempered, anthracite.
+  https://primeportal.ca/docs/samples/Aluplast%20Ideal%204000_Anthracite.pdf
+- Aluplast data sheet 07/2022: section with a 70 mm frame face, sash bottom 42 mm above the frame's on the
+  room side; the 65 mm frame is taken as 37 mm (**worked out, not read**).
+  https://www.fensterversand.at/fileadmin/pdf/at/product-data-sheet-IDEAL4000.pdf
+- **Not found:** a NAFS rating; a clear-opening table for the US market.
+
+**Andersen 100 Series (replaced 2026-12-24; kept as the fallback read).** Its 27" casement misses the
+20" escape width.
 
 - Glass sheet, c 10/26: Low-E dual-pane casement U 0.28 / SHGC 0.28. These are "sample"
   values; the configured unit's are in the order tool.

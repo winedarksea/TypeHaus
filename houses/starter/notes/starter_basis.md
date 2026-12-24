@@ -22,37 +22,56 @@ FO-UP-STAIR bears on W-140/-140M/-140E and the bearing line W-111..W-113.
 
 | Room | Floor sf | Glazing sf (needs) | Openable sf (needs) |
 |---|---|---|---|
-| Main (living) | 131 | 18.0 (10.5) | 9.0 (5.2) |
-| Flex (bedroom) | 131 | 18.0 (10.5) | 9.0 (5.2) |
-| Kitchen + dining | 397 | 27.0 (31.8, Exc. 2) | 13.5 (15.9, Exc. 1) |
-| Child S / Child N | 117 | 19.0 (9.4) | 9.5 (4.7) |
-| Study | 73 | 9.0 (5.8) | 4.5 (2.9) |
-| Primary | 199 | 24.75 (15.9) | 9.0 (8.0) |
+| Main (living) | 131 | 18.3 (10.5) | 9.2 (5.2) |
+| Flex (bedroom) | 131 | 18.3 (10.5) | 9.2 (5.2) |
+| Kitchen + dining | 397 | 27.5 (31.8, Exc. 2) | 13.8 (15.9, Exc. 1) |
+| Child S / Child N | 117 | 19.2 (9.4) | 9.6 (4.7) |
+| Study | 73 | 9.2 (5.8) | 4.6 (2.9) |
+| Primary | 199 | 25.2 (15.9) | 9.2 (8.0) |
 
 **Ceilings (R305, 7'-0").** Main rooms clear 7'-11 7/8" under FS-UPPER (8'-0 1/2" where
 the deck has no soffit); upper rooms 8'-1 3/8" over the datum: plate 97 7/8" less 1/2" board.
 
 **Windows on the stud module** (`structural.window_framing_module`, 16" from the segment's
-start node): bearing walls take WT-2748 (27" RO) at 16k - 13.5; the nonbearing gables take
-WT-3048 (30" RO, R602.7.4 flat header) at 16k - 15, except the fixed 27" WIN-208
-above the primary headboard at 16k - 13.5. The south walls (W-101W/W-101/W-101E and
+start node): bearing walls take WT-2748 (27 1/2" RO, jack to jack over one broken stud) at 16k - 13.75; the nonbearing gables take
+WT-3048 (30" RO, R602.7.4 flat header) at 16k - 15, except the fixed 27 1/2" WIN-208
+above the primary headboard at 16k - 13.75. The south walls (W-101W/W-101/W-101E and
 W-201x) are `HOUSE_WALL_2X6_ISS_VINYL_S`, whose grid runs from the layout line (x=0), so D-101
 (centre 18'-0" = a bay centre) and the windows mirrored about it (WIN-101/WIN-109 at 5'-4"/30'-8",
 WIN-110/WIN-105 at 13'-4"/22'-8", and WIN-201/203/206/207 above them) all land on stud lines.
 The west gable mirrors about its centre: WIN-102/202 and WIN-103/205 stack at 6'-8" and
 19'-4". A 26' wall has no 16" grid symmetric from both ends, so W-104S/W-204S lay out from the
 line's south-corner origin (`_S`) and W-104/W-204 from N-4/N-204: both pairs land on stud lines.
-WIN-110 (WT-2748-T, WIN-105's size and 32" sill) is 23" off the door's RO, so it is tempered (R308.4.2);
+WIN-110 (WT-2748-FIX-T, WIN-105's size and 32" sill) is 23" off the door's RO, so it is tempered (R308.4.2);
 its lower foot of glass stands behind the washer and dryer, whose receptacles sit at 18" under the sill.
 
-> ⚠ **Open: escape windows against the chosen maker.** The R310 passes above rest on a generic
-> casement. The house's window is Andersen 100 Series, whose guide (9045491, p.21 table and p.88
-> formulas) gives net clear openings of **21 11/16" x 41 13/16" (6.30 sf) for WT-3048, which passes**;
-> **14.4" x 41.8" (4.2 sf) for WT-2748** (18.7" wide on the widest hinge, still under 20"); and
-> **17.4" x 29.8" (3.6 sf) for WT-3036**. R310.2.1 wants 20" x 24" and 5.7 sf, 5.0 at grade.
-> So the flex room (WIN-103, WIN-104), the primary (WIN-206, WIN-207) and the basement
-> (WIN-B-EGRESS) need a larger casement or another maker; both child rooms pass on WIN-202/205.
-> Only WT-3048's figures are authored until the owner picks.
+**Escape windows (R310.2.1: 20" x 24", 5.7 sf, 5.0 at grade).** The windows are Aluplast Ideal 4000
+double-pane tilt-turns (`plan/window_types.py`; sources in `sources_makers.md`). A maker's quote
+gives a 610 x 1220 mm unit a 458 x 1090 mm opening with the sash turned to 90 degrees, so a unit
+loses **152 mm (5.98") of width and 130 mm (5.12") of height**. The basement seller's own sheet agrees:
+36 x 42 leaves 30 x 36 3/4. On the flashed frame:
+
+| Type | Rough opening | Unit as modelled | Clear when turned |
+|---|---|---|---|
+| WT-2748 | 27 1/2 x 48 | 26.96 x 47.50 | 20.98 x 42.39 = 6.17 sf |
+| WT-3048 | 30 x 48 | 29.46 x 47.50 | 23.48 x 42.39 = 6.91 sf |
+| WT-3642-TT-T | 36 x 42 | 35.46 x 41.48 | 29.48 x 36.36 = 7.44 sf |
+
+A shop may cut the 27 1/2" unit smaller for its own gaps: 26 1/2" leaves 20.5", and **25.98" is the
+least that keeps 20"**.
+
+> ⚠ **Open, window supplier, before ordering:** (1) a written clear opening of at least 20" for every
+> escape window, on the drawing of the unit ordered; (2) its NFRC number. The model reads
+> EKO-K-7-00001-00001 and EKO-K-6-00001-00001, one shop's rows for 4 mm glass; another shop, or
+> tempered glass, needs its own; (3) NAFS and 16 CFR 1201 labels.
+
+**What the inward sash meets.** WIN-103's bottom edge passes 32 7/8" over the flex room's floor, so
+its bed is a low platform with no headboard, 32" at most. The child S desk is 42" and the study desk
+stands east, both clear of their sash. WIN-108 (hinged west) clears the 4" splash by 1 5/8", and its
+faucet is on another wall; WIN-206 (hinged east) clears the dresser. WIN-110 is fixed: the washer and
+dryer stand under it. Blinds go on the sash, not in the opening. Insect screens go outside, and at an
+escape window must release from inside without a key or tool (R310.4). Tempered:
+WIN-110 (R308.4.2), WIN-210 (R308.4.5), WIN-B-EGRESS (R308.4.7) and, by choice, WIN-208 over the bed.
 
 **The north elevation** shares one glass centre per storey. Main: 64", set by
 the 36" counter and 4" splash under WIN-108 (sill 40"), so WIN-104 sits at 40" too (R310: <= 44").
@@ -62,13 +81,13 @@ module west, so the range hood's cap clears it by 3' (section 20). WIN-210 sits 
 its sash over the towel niche. W-103K starts at N-N0 (x = 31'-2") so its studs run on W-203K's grid. Baths 1 and 2 have no
 window: their only outside wall is the shower's or tub's, and the ERV extracts from both (R303.3 Exc.).
 Every bedroom and the flex room has an
-R310 casement; the dormer's WT-2024-FIX pair lights the attic only and is no room's daylight.
+R310 tilt-turn; the dormer's WT-2024-FIX pair lights the attic only and is no room's daylight.
 
 **Shade (P1 3).** 24" eave, soffit ~17'-3" over the main deck, upper glass 11'-1 3/4"..15'-1 3/4".
 June 21 noon, altitude 90 - 45.0 + 23.4 = 68.5 deg: shadow drop 24 x tan 68.5 = 61", line at
 ~12'-2", so ~3/4 of the upper south glass is shaded and the main storey not at all. Sept 22,
 45 deg: drop 24", line at ~15'-3", above every head: no shade. The west child-room gable units
-(WIN-202, WIN-205) have only a 12" rake: afternoon sun is answered by SHGC 0.28 and blinds.
+(WIN-202, WIN-205) have only a 12" rake: afternoon sun is answered by SHGC 0.33 and blinds.
 
 **Review scenes (P1 2).**
 - *Boots and the washer.* D-101 is centred (x 18'-0") and swings in hinged east; the pair stands
@@ -85,7 +104,7 @@ June 21 noon, altitude 90 - 45.0 + 23.4 = 68.5 deg: shadow drop 24 x tan 68.5 = 
   empty in the model) and a 61" vanity on W-224E, 12" short of D-207. The 18" jog in the divider
   makes room for D-207 beside the fixed stair. D-208 opens into the 68 sf WIC. W-253 stays on
   y=14' so the two floor registers clear BM-FLUSH at y=13'. The king stands on the east wall
-  under WIN-208, a fixed 27 x 36 at a 48" sill; the south pair stays operable.
+  under WIN-208, a fixed 27 1/2 x 36 at a 48" sill; the south pair stays operable.
 - *Vanities.* Baths 1 and 2: IKEA HAVBÄCK 30 on an ORRSJÖN 31 (996.299.59), wall-hung, rim
   36", centred y = 217 between the south wall face (200 1/4) and the WC's 15" line (235). The
   ORRSJÖN 31 is drilled 8" widespread (IKEA US 706.054.40), so the faucet is an 8" widespread,
@@ -251,16 +270,17 @@ slab. `structural.floor_beam_span` is this table's check; the rows are Weyerhaeu
 ## 6. Bracing (R602.10)
 <!-- structure lane -->
 Method WSP intermittent: ZIP-R is listed for WSP only, never CS-WSP (HUB 3021). Every full
-pier between openings is a panel (`plan/braced_walls.py`); the two lone 44 1/2" corner piers
+pier between openings is a panel (`plan/braced_walls.py`); the two lone 44 1/4" corner piers
 on W-101E/W-201E are under R602.10.5's 48" and are not counted. Engine reads (it takes the
-next spacing row up: 30' for the 26' lines, 40' for the 36' lines):
+next spacing row up: 30' for the 26' lines, 40' for the 36' lines; foam-backed panels count 0.92 of
+their length, section 17):
 
 | Line | Main req / provided (ft) | Upper req / provided (ft) |
 |---|---|---|
-| S (W-101) | 9.97 / 19.04 | 5.22 / 19.04 |
-| N (W-103) | 9.97 / 29.96 | 5.22 / 30.04 |
-| E (W-102) | 12.82 / 22.81 | 6.65 / 23.50 |
-| W (W-104) | 12.82 / 21.50 | 6.65 / 21.00 |
+| S (W-101) | 9.97 / 17.42 | 5.22 / 17.42 |
+| N (W-103) | 9.97 / 27.50 | 5.22 / 27.62 |
+| E (W-102) | 12.82 / 20.99 | 6.65 / 21.62 |
+| W (W-104) | 12.82 / 19.70 | 6.65 / 19.32 |
 
 Factors: Exp B x1.00, eave-to-ridge x1.00 (10 ft row, roof plus 1 floor), 9 ft storey x0.95,
 two lines x1.00. Item 8 (unblocked joint) is not taken because the 9 ft ZIP-R's horizontal
@@ -711,7 +731,8 @@ covered block well, which stays in the library as `BLOCK_WELL_STANDARD`.
   court wall and lap the W-B-W board over it.
 - **Window.** WT-3642-TT tilt-and-turn, 36 x 42, tempered (R308.4.7), hinged west, centred on the
   court at x=60 (WIN-101 above is at 64). Sill 42" over the basement floor (44" max). The seller's
-  sheet gives a clear opening of 30 x 36 3/4 = 7.7 sf (5.7 needed); confirm on the maker's drawing.
+  sheet gives a clear opening of 30 x 36 3/4 = 7.7 sf; on the flashed frame it is 29.5 x 36.4 = 7.4 sf
+  (5.7 needed, section 2). Confirm on the maker's drawing.
 - **Lintel over it.** 8 x 8 concrete with (2) #4, d = 5 3/4". Uniform 1.2D + 1.6S + 0.5L with D 650,
   L 520, S 630 plf = 2,050 plf over 3.5': M = 2,050 x 3.5² / 8 = 3,140 ft-lb against phi Mn 9,290 (a
   = 1.18", fc 3,000, fy 60). Shear at d 2,090 lb against phi Vc 3,780. The other case, instead of

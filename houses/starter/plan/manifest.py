@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import uuid
 
-from typehaus import Building, Library, PlanModel, Project, Storey, ft, inch, u_us
+from typehaus import Building, Library, PlanModel, Project, Storey, ft, inch
 from typehaus.library import (
     DT_EXT_OVERHEAD108,
     GARAGE_ASSEMBLIES,
@@ -36,7 +36,7 @@ from plan import (assemblies, attic_access, braced_walls, circuits, ducts, ducts
                   electrical_service, electrical_upper, exhaust, exterior, gas,
                   furnace_vent, handrail_types, kitchen, kitchen_types, lighting_types, lineset, mep, mep_equipment, mep_types, millwork, placeables, plumbing, roof,
                   siding_selection, site, supply, views)
-from plan import basement_types, court, earthwork, landscape, window_wells
+from plan import basement_types, court, earthwork, landscape, window_types, window_wells
 from plan.storeys import basement, garage, garage_foundation, main, upper
 
 format_version = 1
@@ -45,14 +45,10 @@ requires_engine = ">=0.1,<0.2"
 # Generated once by `haus new`; retained in source forever.
 PROJECT_UUID = uuid.UUID("6f6e0000-0000-4000-8000-000000000001")
 
-# The house's window is Andersen 100 Series Low-E, U-0.28 / SHGC 0.28 (notes/sources_makers.md),
-# not the library's generic U-0.25: the energy reads use the product's numbers (p0_reads §9b).
-# Its guide's casement table (9045491 p.21) prints the 2640's clear opening, the WT-3048's.
-_CLEAR = {"WT-3048": {"net_clear_width": inch(21.6875), "net_clear_height": inch(41.8125)}}
-_WINDOW_TYPES = tuple(
-    t if t.tag.endswith("-HP") else t.model_copy(
-        update={"u_factor": u_us(0.28), "shgc": 0.28, **_CLEAR.get(t.tag, {})})
-    for t in WINDOW_TYPES_16_INCH_MODULE)
+# plan/window_types.py replaces the library presets of the same tag; the rest stay generic.
+_HOUSE_WINDOWS = {t.tag for t in window_types.WINDOW_TYPES}
+_WINDOW_TYPES = (*window_types.WINDOW_TYPES,
+                 *(t for t in WINDOW_TYPES_16_INCH_MODULE if t.tag not in _HOUSE_WINDOWS))
 
 # D-108's garage face: a 1 1/4" square casing over the gypsum's edge. A 2" one would run 5/8"
 # into the bottom chord of the truss that stands against the board, 1 3/8" over the opening.
@@ -81,11 +77,11 @@ _library = Library(
                              *lighting_types.LUMINAIRE_TYPES, *lighting_types.DEVICE_TYPES, *kitchen_types.KITCHEN_DEVICE_TYPES,
                              *GROUNDING_DEVICE_TYPES),
     furniture_types=(*STARTER_FURNITURE_TYPES, *lighting_types.MIRROR_TYPES,
-                     basement_types.STEP_UNIT, CHAISE_NAMMARO,
+                     basement_types.STEP_UNIT, basement_types.PLATFORM_BED_QUEEN, CHAISE_NAMMARO,
                      *kitchen_types.KITCHEN_FURNITURE_TYPES),
     products=(*STARTER_FURNITURE_PRODUCTS, *handrail_types.HANDRAIL_PRODUCTS, NAMMARO_CHAISE_PRODUCT, TREX_ENHANCE_BASICS_PRODUCT,
               *GROUNDING_PRODUCTS, *ducts.DUCT_PRODUCTS, *lineset.LINESET_PRODUCTS,
-              *attic_access.ATTIC_HATCH_PRODUCTS, *WINDOW_WELL_PRODUCTS, basement_types.GRAB_BAR,
+              *attic_access.ATTIC_HATCH_PRODUCTS, *WINDOW_WELL_PRODUCTS, *window_types.WINDOW_PRODUCTS, basement_types.GRAB_BAR,
               *siding_selection.SIDING_PRODUCTS, *mep_types.VANITY_PRODUCTS,
               *lighting_types.LIGHTING_PRODUCTS, *kitchen_types.KITCHEN_PRODUCTS),
     fixture_types=mep_types.FIXTURE_TYPES,

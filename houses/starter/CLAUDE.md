@@ -8,6 +8,7 @@ This directory **is the state**: the house is defined by the editable plan sourc
 - `plan/manifest.py` — plain-Python assembler (NOT editable); wires the modules into `PLAN`.
 - `plan/storeys/*.py` — `# haus: editable` element files (Nodes, Walls, Openings, Rooms, Floor).
 - `plan/assemblies.py`, `plan/site.py` — editable library + site.
+- `plan/window_types.py` — the windows: Aluplast Ideal 4000 types, sizes and maker's deductions (NOT editable).
 - `plan/court.py` — the sunken patio off the basement window: walls, stair, gate, walk legs.
 - `plan/landscape.py` — the two rain gardens, their planting beds, the front-door shrubs and the patio's dogwoods.
 - `brief.md` / `preferences.toml` — intent / machine-read thresholds.
@@ -141,6 +142,15 @@ Its note f UNKNOWN (2,000 psf) closes with a soils report. Keep clear: 36" in fr
 the sash's inward sweep over `FU-B-STEPS` (loose furniture, `plan/basement_types.py`), and vents,
 duct terminals and buried lines off the patio. The gate never locks. The old covered
 block well is `BLOCK_WELL_STANDARD` in the library.
+
+## Windows are inward tilt-turns
+
+Aluplast Ideal 4000 (`plan/window_types.py`, `notes/starter_basis.md` §2). An escape window opens its unit
+less 152 mm x 130 mm: a 27 1/2" rough opening clears 20.98", so never narrow one, and 27 1/2" is the
+bearing limit (`[framing]`). Every braced panel edge beside a window sits on its rough opening
+(`plan/braced_walls.py`): move both. Nothing taller than the sill stands in a sash's inward sweep, which
+no check reads: the flex bed is 32" high at most under WIN-103. WIN-110 is fixed. Open with the
+supplier: the written 20" clear opening and the NFRC number.
 
 ## Windows are drywall-wrapped
 
