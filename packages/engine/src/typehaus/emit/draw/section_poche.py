@@ -24,6 +24,7 @@ from typehaus.emit.draw.section_breaks import along as off_the_crop
 from typehaus.emit.draw.section_ceilings import layered
 from typehaus.emit.draw.section_clip import clip_polygon
 from typehaus.emit.draw.section_ground import open_runs, stone_foot
+from typehaus.emit.draw.section_truss import STICK
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.geometry_slice import CutPlane, ring_intervals
 from typehaus.resolve.model import ResolvedModel
@@ -55,6 +56,8 @@ _PATTERNED = {"concrete": "concrete", "masonry": "masonry"}
 #: What a unit wall's material is called, where its catalog hatch is a pour's.
 _UNITS = ("block", "brick", "cmu", "masonry", "veneer")
 
+#: Insulation blown in: no batt, so no batt's mark.
+LOOSE_FILL = ("blown", "loose")
 _FOAMS = ("foam", "xps", "eps", "polyiso")
 _ELEVATION_IN = 48.0     #: a member longer than this on the cut is seen along, not cut
 _SEAM_IN = 0.3           #: gaps the cut outline closes over
@@ -99,6 +102,7 @@ def present(scene: Scene, model: ResolvedModel, plane: CutPlane, crop=None,
     runs: list[Polyline] = []
     kept: list[IRNode] = []
     framed: dict[str, list[Polygon]] = {}
+    sticks: list[Polygon] = []   # chords and webs: no heavy line, a truss is mostly air
     pours: list[Polygon] = []
     batts: list[Polygon] = []
     drains: list[Polygon] = []
@@ -145,6 +149,8 @@ def present(scene: Scene, model: ResolvedModel, plane: CutPlane, crop=None,
             pours.append(ring)
         if node.uid:
             framed.setdefault(node.uid or "", []).append(ring)
+            if (node.tag or "").endswith(STICK):
+                sticks.append(ring)
         if node.layer == "S-FRAM" and _seen_along(ring):
             along.add(node.points)
         if solid is not None and solid.category == "french_drain":
@@ -153,7 +159,9 @@ def present(scene: Scene, model: ResolvedModel, plane: CutPlane, crop=None,
     if not framed:
         return kept, None
     by_uid = {uid: union_all(rings) for uid, rings in framed.items()}
-    shell = [g for uid, g in by_uid.items() if uid in walls or uid in roofs]
+    held = {id(ring) for ring in sticks}
+    shell = [union_all([r for r in rings if id(r) not in held])
+             for uid, rings in framed.items() if uid in walls or uid in roofs]
     pours += _cast_layers(kept, dropped | along)
     concrete = union_all(pours)
     cut = Cut(union_all(list(by_uid.values())), by_uid)
@@ -248,7 +256,7 @@ def _material(node: Hatch, library) -> list[IRNode]:
     out: list[IRNode] = [node.model_copy(update={
         "fill": fill, "pattern": "masonry" if own and any(word in ref for word in _UNITS)
         else _PATTERNED.get(family or "", "SOLID")})]
-    if family == "batt" and len(node.boundary) == 4:
+    if family == "batt" and len(node.boundary) == 4 and not any(w in ref for w in LOOSE_FILL):
         out += _zigzag(node.boundary)
     return out
 
@@ -344,8 +352,8 @@ def _under_slab(model: ResolvedModel, plane: CutPlane, crop, solid_cut: BaseGeom
             continue
         for u0, u1 in ring_intervals(tuple(map(tuple, solid.outline)), plane):
             shape = _scaled(_cropped(box(u0, solid.z0_m, u1, solid.z1_m), crop))
-            family = library_hatch(model.plan.library, solid.material, None) or ""
-            stone = "stone" in (solid.material or "") or family == "gravel"
+            # What insulates is foam; the rest under a slab or a walk is its stone base.
+            stone = not getattr(model.plan.library.material(solid.material), "r_per_inch", 0.0)
             bedded += _parts(shape) if stone else []
             for part in _parts(difference(shape, solid_cut)):
                 ring = tuple(part.exterior.coords[:-1])

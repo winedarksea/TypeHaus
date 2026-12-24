@@ -25,6 +25,7 @@ from typehaus.emit.draw.trade_sheet.marks import (
     plain,
     room_words,
 )
+from typehaus.emit.draw.view_index import view_index
 from typehaus.model.nec import NEC
 from typehaus.resolve.model import ResolvedModel
 
@@ -50,7 +51,10 @@ def panel_tables(model: ResolvedModel) -> list[ScheduleTable]:
         last = tables[-1]
         cells = {row[-1] for table in tables for row in table.rows}
         sized = any(c.conductor_awg for c in model.plan.library.circuits)
-        notes = [note.format(circuit_example(circuit_marks(model).values())) for note in _NOTES
+        example = circuit_example(circuit_marks(model).values())
+        if view_index(model).series("electrical", "lighting"):
+            example += " The plans carry the same marks."
+        notes = [note.format(example) for note in _NOTES
                  if sized or not note.startswith("Wire sizes")]
         tables[-1] = ScheduleTable(last.title, last.columns, last.rows, (
             *last.notes, *notes[:-1], *([_GENERAL_NOTE] if GENERAL in cells else []), notes[-1]))
@@ -99,7 +103,7 @@ def _open_items(model: ResolvedModel, names) -> list[OpenItem]:
 
 
 _NOTES = (
-    "{} The plans carry the same marks.",
+    "{}",
     "Wire sizes are proposed; the licensed electrician confirms them before rough-in.",
     "GFCI, AFCI: at the breaker unless noted. GFCI-C is a listed Class C device for equipment.",
     f"{DASH}: under VA, not a load; under Protection, none beyond overcurrent is specified.",

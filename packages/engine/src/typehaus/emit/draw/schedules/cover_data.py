@@ -195,15 +195,22 @@ def data_blocks(model: ResolvedModel,
             ("DESIGN CRITERIA", design_rows(model, profile)))
 
 
-def truss_buildings(model: ResolvedModel) -> str:
-    """``"Garage (2 roofs)"``: the structures with trussed roofs, or ``""``."""
+def truss_scope(model: ResolvedModel) -> tuple[str, ...]:
+    """``Roof trusses: Garage (2 roofs)`` and ``Floor trusses: main floor``: what the truss
+    maker designs, as S-001 orders it."""
     from collections import Counter
 
+    from typehaus.emit.draw.schedules.truss_criteria import ordered_floor_trusses
     from typehaus.resolve.roof_geometry import roof_is_trussed
 
     names = {b.tag: b.name for b in model.plan.project.buildings}
     storeys = {s.tag: s.building for s in model.plan.storeys}
     found = Counter(names.get(storeys.get(roof.storey, ""), model.plan.project.building.name)
                     for roof in model.roofs if roof_is_trussed(model, roof))
-    return ", ".join(name if n == 1 else f"{name} ({n} roofs)"
-                     for name, n in sorted(found.items()))
+    roofs = ", ".join(name if n == 1 else f"{name} ({n} roofs)"
+                      for name, n in sorted(found.items()))
+    ordered = {floor.tag for floor in ordered_floor_trusses(model)}
+    floors = dict.fromkeys(storey_name(f.storey).lower() for f in model.floors
+                           if f.tag in ordered)
+    return tuple(line for line in (roofs and f"Roof trusses: {roofs}",
+                                   floors and f"Floor trusses: {', '.join(floors)}") if line)

@@ -26,10 +26,11 @@ from typehaus.emit.draw.elevation_inset import (
     place_insets,
 )
 from typehaus.emit.draw.elevation_tags import height_rows
+from typehaus.emit.draw.elevation_tone import GLASS_IN_SHADOW, SHADOW
 from typehaus.emit.draw.open_items import cited
 from typehaus.emit.draw.paper import ARCH_SCALES
 from typehaus.emit.draw.print_report import built_scene, report
-from typehaus.emit.draw.scene import Scene
+from typehaus.emit.draw.scene import Hatch, Scene
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
 from typehaus.emit.draw.schedule_plan_sheet import lay_out
 from typehaus.emit.draw.section_keys import block_lines
@@ -244,6 +245,9 @@ def _notes(model: ResolvedModel, drawn: Sequence[ProjectedElevation], index) -> 
         sheet = index.series("foundation.plan")
         out.append("Dashed lines below grade are foundation walls and footings"
                    + (f": see {sheet}." if sheet else "."))
+    if any(isinstance(node, Hatch) and node.fill in (SHADOW, GLASS_IN_SHADOW)
+           for item in drawn for node in item.nodes):
+        out.append("A gray band on a wall under a roof's edge is the shade of its overhang.")
     if sheet := index.cite("general.energy"):
         out.append(f"Glazing area and U-factors: see {sheet}.")
     return out

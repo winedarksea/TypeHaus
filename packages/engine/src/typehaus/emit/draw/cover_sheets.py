@@ -35,7 +35,7 @@ from typehaus.emit.draw.schedules.cover_data import (
     address,
     data_blocks,
     survey_status,
-    truss_buildings,
+    truss_scope,
 )
 from typehaus.emit.draw.schedules.cover_index import IndexPage, paginate, route_height
 from typehaus.emit.draw.schedules.paged_tables import continuation_number
@@ -67,7 +67,7 @@ class CoverPlan:
     items: OpenItems
     engineering: str                  #: the title block's engineering line
     register: str                     #: number of the engineering register sheet, or ""
-    trusses: str                      #: structures with trussed roofs
+    trusses: tuple[str, ...]          #: what the truss maker designs, a line each
     deferral_rule: str
     blocks: tuple[tuple[str, list[Row]], ...]
     facing: str                       #: project-axis key of the face drawn
@@ -110,11 +110,11 @@ def plan_cover(model: ResolvedModel, profile: JurisdictionProfile, report: Check
     index = view_index(model)
     plan = CoverPlan(
         name=model.plan.project.name, address=address(model), survey=survey_status(model),
-        items=open_items(checklist, surveyed=getattr(
+        items=open_items(checklist, model=model, surveyed=getattr(
             model.plan.project.site, "parcel_basis", None) == "survey"),
         engineering=engineering_status() or engineering_line(checklist),
         register=index.cite("schedule.engineering"),
-        trusses=truss_buildings(model), deferral_rule=profile.deferral_rule,
+        trusses=truss_scope(model), deferral_rule=profile.deferral_rule,
         blocks=data_blocks(model, profile), facing=facing,
         caption=f"{name} ELEVATION{', FACING THE STREET' if street else ''}",
         elevation_sheet=index.cite(f"elevation.{name.lower()}") if facing else "",

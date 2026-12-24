@@ -27,7 +27,9 @@ from typehaus.emit.draw.section_callouts import _detail_callouts, callout_anchor
 from typehaus.emit.draw.section_ground import ground_nodes
 from typehaus.emit.draw.section_keys import Key
 from typehaus.emit.draw.section_levels import emit_ladder, foundation_rungs, rungs, rungs_met
+from typehaus.emit.draw.section_linings import name_linings
 from typehaus.emit.draw.section_marks import cut_marks, headroom_dimensions
+from typehaus.emit.draw.section_paving import name_paving
 from typehaus.emit.draw.section_place import LEVEL_LINE, TEXTURE, ClearPaper, broken_round
 from typehaus.emit.draw.section_poche import Cut
 from typehaus.emit.draw.section_runs import named_runs
@@ -93,6 +95,8 @@ def annotate_building_section(nodes: list[IRNode], cut: Cut, model: ResolvedMode
         from typehaus.emit.draw.section_stone import ground_names
 
         ground_names(b, paper, model, plane, crop, cut)
+    name_paving(b, paper, model, cut, crop)
+    name_linings(b, paper, model, plane, cut)
     _keys(b, paper, keys)
     cut_marks(b, paper, model, plane, cut, crop)
     b.extend(list(dimensions))

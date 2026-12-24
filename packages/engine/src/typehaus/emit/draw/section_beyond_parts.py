@@ -22,6 +22,7 @@ from typehaus.emit.draw.elevation_project import (
     solid_vertices,
     view_for,
 )
+from typehaus.emit.draw.section_truss import z_at
 from typehaus.model.placeable_symbols import place_local, symbol_geometry
 from typehaus.resolve import overlay
 from typehaus.resolve.framing.profiles import cross_section
@@ -176,18 +177,43 @@ class _Looker:
 
     def add_roof_framing(self, out: dict, element: ElementGeometry, roof) -> None:
         """Trusses and rafters that run across the view, a truss as its sticks. One running
-        away from the viewer is a strip on end, which says nothing: it is left out."""
+        away from the viewer is a strip on end: a truss's joins the chords the cut shows, a
+        rafter's says nothing and is left out."""
         members = {member_uid(m): m for m in roof.members}
         for index, part in enumerate(element.parts):
             member = members.get(part.member_uid)
-            if member is None or self._runs_away(member.p0, member.p1):
-                continue
             truss = getattr(member, "truss", None)
+            if member is None:
+                continue
+            if self._runs_away(member.p0, member.p1):
+                if truss is not None and (strip := self._on_end(member)) is not None:
+                    # In front of the roof's own underside, which starts at the plane.
+                    _absorb(out, (element.uid, index), "truss_end", -_PAST_M, [strip])
+                continue
             shapes = list(self._look(part.solids))
             if truss is not None and shapes:
                 shapes = [(shapes[0][0], shape) for shape in self._truss(member)]
             for depth, shape in shapes:
                 _absorb(out, (element.uid, index), "truss" if truss else "rafter", depth, [shape])
+
+    def _on_end(self, member) -> BaseGeometry | None:
+        """What stands past the plane of a truss seen from its end, one ply wide."""
+        d0, d1 = (self.view.depth_of(*p[:2]) for p in (member.p0, member.p1))
+        if not min(d0, d1) < self.near < max(d0, d1):
+            return None
+        section = cross_section(member.profile)
+        sticks = truss_sticks(member, section)
+        run = math.dist(member.p0[:2], member.p1[:2])
+        here = run * (self.near - d0) / (d1 - d0)
+        cut = [z for stick in sticks for z in z_at(stick, here) or ()]
+        zs = [z for stick in sticks for s, z in stick
+              if 0.0 <= s <= run and self.near < d0 + (d1 - d0) * s / run <= self.far]
+        if not zs or not cut:
+            return None
+        # A roof that climbs away from the plane is over the cut one, out of sight.
+        top = min(max(zs), max(cut))
+        u, half = self.view.u_of(*member.p0[:2]), section.width_m / 2.0
+        return box(u - half, min(zs), u + half, top) if top > min(zs) else None
 
     def _runs_away(self, p0, p1) -> bool:
         view = self.view

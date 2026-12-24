@@ -15,6 +15,7 @@ from typehaus.emit.draw.issue_status import LATERAL
 from typehaus.emit.draw.roof_framing_level import roof_sheet
 from typehaus.emit.draw.roof_framing_notes import submittal_rule
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
+from typehaus.emit.draw.schedules.truss_criteria import ordered_floor_trusses
 from typehaus.emit.draw.view_index import view_index
 from typehaus.emit.draw.view_titles import roof_name
 from typehaus.resolve.model import ResolvedModel
@@ -179,7 +180,8 @@ def _notes(model: ResolvedModel, trussed: bool, factors: bool) -> list[str]:
     notes.append('"Combined" means two forces are checked together; the ratio is their sum.')
     if trussed:
         where = view_index(model).cite("notes.structural")
-        notes.append("Roof trusses are designed and sealed by the truss supplier's engineer"
+        kinds = "Roof and floor trusses" if ordered_floor_trusses(model) else "Roof trusses"
+        notes.append(f"{kinds} are designed and sealed by the truss supplier's engineer"
                      + (f", to the loads on {where}" if where else "") + ". Sending those "
                      "drawings after the permit needs the building official's approval first"
                      f"{submittal_rule()}.")

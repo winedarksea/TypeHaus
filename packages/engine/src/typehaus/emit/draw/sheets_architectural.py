@@ -55,7 +55,7 @@ from typehaus.emit.draw.section import (
     build_annotated_section,
     build_center_section,
 )
-from typehaus.emit.draw.section_cuts import CENTER, CROSS, WALLS, building_cuts
+from typehaus.emit.draw.section_cuts import CENTER, CROSS, GARAGE, WALLS, building_cuts
 from typehaus.emit.draw.section_sheet import SectionSheet
 from typehaus.emit.draw.sheet_frame import current_paper, view_scale
 from typehaus.emit.draw.sheet_sets import BOTH_SETS, FULL_ONLY
@@ -80,7 +80,7 @@ def architectural_sheets(model: ResolvedModel, level_tags: list[str],
         sheets += _floor_sheets(at[storey], storey, f"A-{number}", paper)
     sheets.append(drawing_sheet(f"A-{101 + len(drawn)}", "Roof plan", "roof.plan",
                                 roof_plan_sheet(), north_arrow=True))
-    sheets += _elevations_and_sections(model)
+    sheets += _elevations_and_sections(model, listed)
     sheets += _enlarged_plans(model, paper)
     for number, item in authored_detail_sheets(model):
         sheets.append(drawing_sheet(number, slice_title(item), detail_view_id(item),
@@ -109,7 +109,8 @@ def _floor_sheets(level: ResolvedModel, storey: str, number: str,
     return out
 
 
-def _elevations_and_sections(model: ResolvedModel) -> list[SheetSpec]:
+def _elevations_and_sections(model: ResolvedModel,
+                             listed: frozenset[str] = frozenset()) -> list[SheetSpec]:
     """A-20x named and ordered by TRUE compass (decision #153): A-201 is always the north face,
     whichever project axis it is. One scale for all four (C7-E5). Then the centre cut and the
     authored sections on A-301, and the cuts the engine adds on numbers of their own."""
@@ -119,12 +120,19 @@ def _elevations_and_sections(model: ResolvedModel) -> list[SheetSpec]:
                             scene_titles=scene_titles(model, key))
               for name, key in keys_by_display(model).items()]
     authored = added = walls = 0
+    # A house that lays out its own section sheets says where the garage's goes, or leaves it to
+    # the full set: a sheet it did not ask for is not added to its permit set.
+    own = any(view_id.startswith("section.") for view_id in listed) and GARAGE not in listed
     for cut in building_cuts(model):
+        sets = FULL_ONLY if cut.id == GARAGE and own else BOTH_SETS
         if cut.id == CENTER:
             number, scene = DEFAULT_SHEETS[CENTER], SectionSheet(build_center_section)
         elif cut.authored:
             authored += 1
             number = f"{DEFAULT_SHEETS[CENTER]}.{authored}"
+            scene = SectionSheet(build_annotated_section, view=cut.view)
+        elif cut.id == GARAGE:
+            number = DEFAULT_SHEETS[GARAGE]
             scene = SectionSheet(build_annotated_section, view=cut.view)
         elif cut.id == CROSS:
             number = DEFAULT_SHEETS[CROSS]
@@ -138,7 +146,7 @@ def _elevations_and_sections(model: ResolvedModel) -> list[SheetSpec]:
             scene = SectionSheet(build_annotated_section, view=cut.view, keyed=False)
             added += 1
         sheets.append(drawing_sheet(number, cut.title, cut.id, scene,
-                                    scene_titles=(cut.view.tag,)))
+                                    scene_titles=(cut.view.tag,), sets=sets))
     return sheets
 
 

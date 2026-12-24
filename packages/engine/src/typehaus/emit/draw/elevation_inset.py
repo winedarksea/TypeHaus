@@ -35,12 +35,14 @@ from typehaus.emit.draw.elevation_project import (
 )
 from typehaus.emit.draw.elevation_tags import emit_opening_tags, opening_marks
 from typehaus.emit.draw.elevation_tone import emit_tone
+from typehaus.emit.draw.floor_sheet.wall_types import lining_wall
 from typehaus.emit.draw.layer_words import _words
 from typehaus.emit.draw.lineweights import CUT_HEAVY, LIGHT
 from typehaus.emit.draw.plan_labels import room_name
 from typehaus.emit.draw.plan_marks import opening_type_marks
 from typehaus.emit.draw.print_report import report
 from typehaus.emit.draw.scene import Hatch, IRNode, Polyline, Pt, SceneBuilder, Text
+from typehaus.emit.draw.section_linings import board_extent, board_words
 from typehaus.emit.draw.section_place import ClearPaper
 from typehaus.emit.draw.sheet_style import ROOM_NAME
 from typehaus.emit.draw.typography import TAG_PT
@@ -234,7 +236,9 @@ def _inset(model: ResolvedModel, view: ElevationView, candidates: Sequence[Candi
     if board is None:
         return Inset(drawn, title.upper())
     room = _room_before(model, view, *group[0][-2:])
-    face = _words(model, board.candidate.material_ref or "interior board")
+    lining = next(filter(None, (lining_wall(model, wall) for wall in walls)), None)
+    face = _words(model, board.candidate.material_ref or "interior board") if lining is None \
+        else f"{board_words(model, lining)}, {board_extent(model, lining)}"
     return Inset(drawn, title.upper(), f"Inside the {room}, hidden in the elevation above. "
                                        f"{sentence(face)}")
 

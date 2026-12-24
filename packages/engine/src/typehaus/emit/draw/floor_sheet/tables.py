@@ -25,6 +25,7 @@ from typehaus.emit.draw.floor_sheet.walls import (
     cut_walls,
     floor_z,
 )
+from typehaus.emit.draw.garage_separation import separation_note
 from typehaus.emit.draw.lineweights import CUT, LIGHT
 from typehaus.emit.draw.model_memo import memo
 from typehaus.emit.draw.plan_attic_access import hatch_note
@@ -125,7 +126,7 @@ def _walls_below(house: ResolvedModel, view_id: str) -> tuple[frozenset[str], fr
 
 
 def note_block(model: ResolvedModel, part: Part, garage: bool, storey: str,
-               house: ResolvedModel) -> NoteBlock:
+               house: ResolvedModel, split: bool = False) -> NoteBlock:
     index, alarms, walls = view_index(model), part.alarms, part.walls
 
     def see(text: str, *ids: str) -> str:
@@ -154,6 +155,7 @@ def note_block(model: ResolvedModel, part: Part, garage: bool, storey: str,
         ("Smoke alarms are photoelectric." if alarms & {"smoke", "combo"}
          and _photoelectric(model) else ""),
         hatch_note(house, hatches_on(model, storey, part.canvas)),
+        separation_note(house, storey, garage or not split),
         see("Concrete walls, footings and slabs", part.foundation) if "masonry" in walls else "",
         see("Passive radon vent", "foundation.plan") if _radon(model) and not garage else "",
         see("Stairs and guards", "schedule.stairs"),

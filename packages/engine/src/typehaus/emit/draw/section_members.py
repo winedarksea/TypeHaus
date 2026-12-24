@@ -82,8 +82,8 @@ def emit_framing_cuts(b, model, hosts, plane, crop, representative_roles=(),
                 cut.add(catalog.role)
             _emit_part_profiles(b, profiles, crop, host.uid, catalog, model.plan.library)
         for role, parts in missed.items():
-            if role in cut:
-                continue  # something of this role was cut; no stand-in needed
+            if role in cut or not _crosses(model, host, plane):
+                continue  # one was cut, or the plane misses the host: no stand-in
             solids = [solid for part in parts for solid in part.solids]
             station = nearest_station(solids, plane)
             if station is None:
@@ -96,6 +96,14 @@ def emit_framing_cuts(b, model, hosts, plane, crop, representative_roles=(),
                 else:
                     _emit_part_profiles(b, slice_part(part, stand_in), crop, host.uid,
                                         part.catalog, model.plan.library)
+
+
+def _crosses(model, host, plane) -> bool:
+    """Whether the plane cuts the roof's own layers: a dormer behind it lends no rafter."""
+    from typehaus.resolve.geometry_slice import slice_part
+
+    element = model.geometry.by_uid(host.uid)
+    return element is None or any(slice_part(part, plane) for part in element.parts)
 
 
 def _trusses_by_uid(host) -> dict:

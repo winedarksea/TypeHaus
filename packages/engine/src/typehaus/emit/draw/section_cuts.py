@@ -27,7 +27,7 @@ if TYPE_CHECKING:
     from typehaus.resolve.model import ResolvedModel, ResolvedRoof, ResolvedStair
 
 CENTER, CROSS, STAIR = "section.center", "section.cross", "section.stair"
-WALLS = "section.walls"
+WALLS, GARAGE = "section.walls", "section.garage"
 
 _WALL_CLEAR_M = 2.0 * M_PER_IN     #: air between a cut and a wall beside it
 _STATION_STEP_M = 3.0 * M_PER_IN
@@ -128,15 +128,26 @@ def _building_cuts(model: ResolvedModel) -> tuple[BuildingCut, ...]:
                 for item in model.plan.elements_of_kind("Slice")
                 if item.kind is SliceKind.SECTION]
     drawn += [cut.view for cut in out]
-    return (*out, *authored, *_wall_cuts(model, drawn))
+    return (*out, *authored, *_garage_cuts(model, drawn), *_wall_cuts(model, drawn))
+
+
+def _seen(drawn: Sequence[Slice]) -> list:
+    return [(section_plane(view), tuple(corner.xy_m for corner in view.crop) if view.crop
+             else None) for view in drawn]
+
+
+def _garage_cuts(model: ResolvedModel, drawn: Sequence[Slice]) -> Iterator[BuildingCut]:
+    from typehaus.emit.draw.section_garage import garage_cut
+
+    if (cut := garage_cut(model, _seen(drawn))) is not None:
+        view = _slice(70, "GARAGE", cut.axis, cut.station, cut.crop)
+        yield BuildingCut(GARAGE, view, f"Garage section, looking {_looking(model, view)}")
 
 
 def _wall_cuts(model: ResolvedModel, drawn: Sequence[Slice]) -> Iterator[BuildingCut]:
     from typehaus.emit.draw.section_walls import wall_cuts
 
-    seen = [(section_plane(view), tuple(corner.xy_m for corner in view.crop) if view.crop
-             else None) for view in drawn]
-    for number, cut in enumerate(wall_cuts(model, seen), 80):
+    for number, cut in enumerate(wall_cuts(model, _seen(drawn)), 80):
         view = _slice(number, f"WALLS-{cut.walls[0]}", cut.axis, cut.station, cut.crop)
         yield BuildingCut(f"{WALLS}.{cut.walls[0]}", view,
                           f"Retaining wall section, looking {_looking(model, view)}",

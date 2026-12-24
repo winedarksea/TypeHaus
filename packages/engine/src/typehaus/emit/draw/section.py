@@ -222,7 +222,8 @@ def build_annotated_section(model: ResolvedModel, view: Slice, frame: Frame | No
     if not keyed:
         return bare.model_copy(update={"nodes": tuple(nodes)})
     blocks = section_blocks(model, keys, stacks=stacks, footings=any(
-        s.category == "footing" and s.uid in cut.by_uid for s in model.solids), steel=steel)
+        s.category == "footing" and s.uid in cut.by_uid for s in model.solids), steel=steel,
+        cut=cut)
     notes = bare.notes
     if collect is None:
         notes += block_lines(blocks)

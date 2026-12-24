@@ -25,8 +25,6 @@ from typehaus.emit.draw.detail_components.geometry import (
     closed_region,
     flashing_nodes,
     layer_intervals,
-    outboard_is_high,
-    outermost_with_function,
     path_from_steps,
     rect_points,
     rect_region,
@@ -53,25 +51,15 @@ def sauna_liner_base(model, wall, crop, direction, station) -> list[IRNode]:
     bottom 6" is therefore fiber cement, flashed at its head so water sheds out of the wall
     rather than behind the liner, with the floor membrane returned up its face.
     """
-    is_outboard_high = outboard_is_high(wall, direction, station)
-    if is_outboard_high is None:
+    if (bands := _liner_bands(layer_intervals(wall, direction, station))) is None:
         return []
-    u_lo, u_hi = wall_cut_bounds_m(wall, direction, station)
-    if u_lo is None:
-        return []
-    hot_face_m = u_hi if is_outboard_high else u_lo  # liner's finished (interior) face
-    slab = slab_at_junction(model, crop, direction, station, hot_face_m)
+    liner, furring = bands
+    lo, hi = min(liner[0], furring[0]), max(liner[1], furring[1])
+    in_sign = 1.0 if liner[0] < furring[0] else -1.0  # toward the wall core, away from the room
+    hot_face = lo if in_sign > 0 else hi
+    slab = slab_at_junction(model, crop, direction, station, hot_face * M_PER_IN)
     if slab is None:
         return []
-    intervals = layer_intervals(wall, direction, station)
-    bands = [iv for iv in (outermost_with_function(intervals, "finish"),
-                           outermost_with_function(intervals, "furring")) if iv is not None]
-    if not bands:
-        return []
-    lo = min(min(iv[0], iv[1]) for iv in bands)
-    hi = max(max(iv[0], iv[1]) for iv in bands)
-    hot_face = hot_face_m / M_PER_IN
-    in_sign = -1.0 if is_outboard_high else 1.0  # toward the wall core, away from the room
     slab_top = slab.z1_m / M_PER_IN
     board_top = slab_top + cfg.SAUNA_BASEBOARD_IN
 
@@ -87,6 +75,16 @@ def sauna_liner_base(model, wall, crop, direction, station) -> list[IRNode]:
                          board_top, "sauna-membrane", "air-barrier", "membrane",
                          lineweight=LIGHT)
     return nodes
+
+
+def _liner_bands(intervals: dict):
+    """The boards of the liner and the furring they are nailed to, whichever face of the wall
+    is the hot one: the gypsum on the other face is a finish too."""
+    pairs = [(max(a[0], b[0]) - min(a[1], b[1]), a, b) for a in intervals.values()
+             for b in intervals.values() if a[2] == "finish" and b[2] == "furring"
+             and a[1] - a[0] > 0.1]
+    apart, liner, furring = min(pairs, key=lambda pair: pair[0], default=(1e9, None, None))
+    return (liner, furring) if apart < 0.3 else None
 
 
 # --- room scale ---------------------------------------------------------------

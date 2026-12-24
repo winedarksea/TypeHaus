@@ -103,8 +103,8 @@ def _visible(parts: Iterable[Seen], covered: BaseGeometry, pane: Polygon):
         left = _areas(overlay.difference(shape, covered))
         thin = (_FACE_SLIVER_M if part.family in _FACES else _SLIVER_M) / 2.0
         open_ = left.buffer(-thin, join_style="mitre").buffer(thin + _EDGE_M, join_style="mitre")
-        if part.family in ("railing", "railing_infill", "spiral_stair_rail"):
-            open_ = left   # a baluster is thinner than the sliver test
+        if part.family in ("railing", "railing_infill", "spiral_stair_rail", "truss_end"):
+            open_ = left   # a baluster or one ply of truss is thinner than the sliver test
         if open_.is_empty:
             continue
         lines = _edges(part.shape, overlay.intersection(open_.buffer(_EDGE_M), pane))

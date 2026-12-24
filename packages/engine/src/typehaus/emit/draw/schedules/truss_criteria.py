@@ -51,10 +51,15 @@ def truss_criteria_tables(model: ResolvedModel, preferences: object) -> list[Sch
         ctx = _context(model, preferences)
         out.append(_load_table(ctx, model, roofs, preferences))
         out.append(_requirement_table(ctx, model, roofs, preferences))
-    for floor in sorted(model.plan.elements_of_kind("FloorSystem"), key=lambda f: f.tag):
-        if getattr(floor, "truss_order", None) is not None:
-            out.append(_floor_table(model, floor))
+    out += [_floor_table(model, floor) for floor in ordered_floor_trusses(model)]
     return out
+
+
+def ordered_floor_trusses(model: ResolvedModel) -> list:
+    """The floors framed with trusses the maker designs, by tag."""
+    return [floor for floor in sorted(model.plan.elements_of_kind("FloorSystem"),
+                                      key=lambda f: f.tag)
+            if getattr(floor, "truss_order", None) is not None]
 
 
 def _context(model: ResolvedModel, preferences: object) -> Any:

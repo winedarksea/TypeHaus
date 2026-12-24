@@ -103,6 +103,19 @@ def _letter_items(ax, column: Stack, names: tuple[str, ...], first: int | None) 
         column.put(BODY, "; ".join(said), hanging=MARK_IN if first or register() else 0.16, gap=0.2)
 
 
+def _runs(numbers: list[int]) -> str:
+    """``4 to 9, 12 and 14``."""
+    spans: list[list[int]] = []
+    for n in numbers:
+        if spans and n == spans[-1][-1] + 1:
+            spans[-1].append(n)
+        else:
+            spans.append([n])
+    said = [part for span in spans for part in
+            ([f"{span[0]} to {span[-1]}"] if len(span) > 2 else map(str, span))]
+    return " and ".join(filter(None, (", ".join(said[:-1]), said[-1])))
+
+
 def _seal_lines(plan: CoverPlan) -> list[str]:
     """The title block's engineering line, said in full where there is room for it."""
     waiting = len(plan.items.to_seal) + len(plan.items.maker)
@@ -158,7 +171,8 @@ def _maker_list(ax, box: Rect, items: OpenItems, plan: CoverPlan) -> float:
     if not (items.maker or plan.trusses):
         column.put(BODY, "None.")
         return column.y
-    column.put(BODY_HEAD, f"Roof trusses: {plan.trusses}" if plan.trusses else "Roof trusses")
+    for line in plan.trusses or ("Roof trusses",):
+        column.put(BODY_HEAD, line)
     _letter_items(ax, column, items.maker, len(items.to_seal) + 1)
     column.y -= 0.04
     column.put(BODY, maker_note(plan))
@@ -174,12 +188,11 @@ def maker_note(plan: CoverPlan) -> str:
 
 def _other_list(ax, box: Rect, items: OpenItems, _plan: CoverPlan) -> float:
     column = Stack(ax, box[0], box[3], box[2] - box[0])
-    if items.unresolved:
-        column.put(BODY_HEAD, "Code items with no passing answer", ink=WARNING)
-        _letter_items(ax, column, items.unresolved, None)
-        if items.other:
-            column.put(BODY_HEAD, "Also open")
-    _letter_items(ax, column, items.other, None)
+    if items.unresolved:   # one run of numbers: which are code items is said over it
+        numbers = sorted({n for name in items.unresolved if (n := item_number(name))})
+        column.put(BODY_HEAD, "Code items with no passing answer"
+                   + (f": {_runs(numbers)}" if numbers else ""), ink=WARNING)
+    _letter_items(ax, column, (*items.unresolved, *items.other), None)
     if not (items.unresolved or items.other):
         column.put(BODY, "None.")
     if line := count_line():

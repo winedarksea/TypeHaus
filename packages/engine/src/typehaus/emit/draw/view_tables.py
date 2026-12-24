@@ -71,8 +71,8 @@ def _splits(boxes: Sequence[Box], area: Rect, size: Size,
     """The views' cells and the paper left for tables, best first.
 
     Views in one row stand on one line with the tables under them, each hung ``drops`` below
-    the top so one level runs across them; stacked views line up on their left edge with the
-    tables beside them.
+    the top so one level runs across them, or under the shorter ones at its end; stacked views
+    line up on their left edge with the tables beside them.
     """
     keep = keep_out(size)
     x0, y0, x1, y1 = area
@@ -90,6 +90,18 @@ def _splits(boxes: Sequence[Box], area: Rect, size: Size,
             at += w + GAP_IN + spare
         if not _hits(rects, keep):
             yield rects, Area(x0, y0, x1, y1 - deep - GAP_IN, avoid)
+    if row <= x1 - x0:   # under the shorter views at the end of a row
+        spare = (x1 - x0 - row) / len(boxes)
+        rects, at = [], x0
+        for (w, h), drop in zip(boxes, drops, strict=True):
+            rects.append((at, y1 - drop - h, at + w, y1 - drop))
+            at += w + GAP_IN + spare
+        if not _hits(rects, keep):
+            for first in range(1, len(rects)):
+                room = Area(rects[first][0], y0, x1,
+                            min(r[1] for r in rects[first:]) - GAP_IN, avoid)
+                if room.y1 - y0 >= _MIN_BAND_IN and x1 - room.x0 >= _COLUMNS_IN[-1]:
+                    yield rects, room
     if stack <= y1 - y0 and x1 - x0 - wide - GAP_IN >= _COLUMNS_IN[-1]:
         spare = (y1 - y0 - stack) / len(boxes)
         rects, top = [], y1

@@ -7,6 +7,8 @@ a suggestion — the same requirement, non-gating, and without the openable-area
 
 from __future__ import annotations
 
+from dataclasses import dataclass, replace
+
 from shapely.geometry import Point, Polygon
 
 from typehaus.checks.code.mn_residential._common import (
@@ -295,6 +297,42 @@ def habitable_light_and_ventilation(ctx: CheckContext) -> list[Finding]:
             out.append(_pass(cid, f"{room.tag}: {glazed_sf:.1f} sf glazing / "
                              f"{openable_sf:.1f} sf openable on {floor_phrase}",
                              code))
+    return out
+
+
+@dataclass(frozen=True)
+class ExceptedRoom:
+    """A habitable room short of R303.1's glass that passes by an exception, square feet."""
+
+    tag: str
+    area_sf: float
+    glazed_sf: float
+    openable_sf: float
+    footcandles: float | None   #: ``None`` where it is short of openable area alone
+
+    @property
+    def needs_sf(self) -> tuple[float, float]:
+        return self.area_sf * _MIN_GLAZING_FRACTION, self.area_sf * _MIN_OPENABLE_FRACTION
+
+
+def excepted_rooms(ctx: CheckContext) -> list[ExceptedRoom]:
+    """The rooms :func:`habitable_light_and_ventilation` passes by Exception 1 or 2."""
+    out = []
+    for room in ctx.model.rooms:
+        area = _r303_floor_area(room)[0]
+        if room.occupancy not in {o.value for o in _HABITABLE} or area <= 1e-9 \
+                or room.glazed_area_m2 is None or room.operable_glazed_area_m2 is None:
+            continue
+        row = ExceptedRoom(room.tag, area, room.glazed_area_m2 * _SF_PER_M2,
+                           room.operable_glazed_area_m2 * _SF_PER_M2 / 2.0, None)
+        glazed, openable = row.needs_sf
+        if row.glazed_sf + 1e-6 < glazed:
+            if _exception_2(ctx, room, area)[0] == "pass":
+                lumens = _room_lumens(ctx, room)[0] or 0.0
+                out.append(replace(row, footcandles=lumens * COEFFICIENT_OF_UTILIZATION
+                                   * LIGHT_LOSS_FACTOR / area))
+        elif row.openable_sf + 1e-6 < openable and _exception_1(ctx, room)[0] == "pass":
+            out.append(row)
     return out
 
 

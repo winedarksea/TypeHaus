@@ -26,6 +26,7 @@ from typehaus.emit.draw.section_poche import (
     _PATT,
     _STONE,
     _WOOD,
+    LOOSE_FILL,
     _polygon,
 )
 from typehaus.resolve.overlay import difference, union_all
@@ -42,9 +43,10 @@ _UPRIGHT = ("stud", "king", "jack", "cripple", "post", "sister")
 
 
 def stone_marks(nodes: Sequence[IRNode], library, per: float) -> list[IRNode]:
-    """``nodes`` with the pebbles of its washed stone, which in gray is else the soil's tone.
+    """``nodes`` with the pebbles of its washed stone, which in gray is else the soil's tone,
+    and the curls of its blown insulation.
     Tagged so lettering stands on them, and they stop round it."""
-    marked = _marked(list(nodes), library, per, ("stone",))
+    marked = _marked(list(nodes), library, per, ("stone", "loose"))
     return [*nodes, *(n.model_copy(update={"tag": TEXTURE}) for n in marked)]
 
 
@@ -93,7 +95,7 @@ def kind_of(node: Hatch, library) -> str | None:
     if node.fill == _FOAM:
         return "spray" if "spray" in ref else "foam"
     if node.fill == _BATT:
-        return "loose" if any(word in ref for word in ("blown", "loose")) else "batt"
+        return "loose" if any(word in ref for word in LOOSE_FILL) else "batt"
     if node.fill == _WOOD:
         return "sheet" if library_hatch(library, node.material, None) == "osb" else "wood"
     return None

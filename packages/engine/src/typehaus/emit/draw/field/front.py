@@ -74,7 +74,7 @@ def cover_blocks(plan: CoverPlan) -> list[ScheduleBlock]:
                          numbered=False))
     first = len(items.to_seal) + 1
     if items.maker or plan.trusses:
-        maker = [f"Roof trusses: {plan.trusses}" if plan.trusses else "Roof trusses",
+        maker = [*(plan.trusses or ("Roof trusses",)),
                  *(f"{i}. {name}" for i, name in enumerate(items.maker, start=first)),
                  maker_note(plan)]
         out.append(NoteBlock("Truss maker's design, not yet submitted", tuple(maker),
