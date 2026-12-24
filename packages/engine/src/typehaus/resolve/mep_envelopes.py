@@ -366,6 +366,8 @@ def opening_prisms(model: ResolvedModel, *, erode_m: float = OPENING_EDGE_M
 
     from shapely.geometry import Polygon
 
+    from typehaus.resolve.opening_void import void_band
+
     walls = {wall.tag: wall for wall in model.walls}
     out = []
     for opening in model.openings:
@@ -378,14 +380,14 @@ def opening_prisms(model: ResolvedModel, *, erode_m: float = OPENING_EDGE_M
             continue
         ux, uy = (bx - ax) / length, (by - ay) / length
         nx, ny = -uy, ux
-        half, depth = opening.width_m / 2.0, wall.thickness_m / 2.0
+        half = opening.width_m / 2.0 - erode_m  # the jambs forgive; a face is a real hole
         near, far = opening.center_along_m - half, opening.center_along_m + half
-        corners = [(ax + ux * s + nx * depth * side, ay + uy * s + ny * depth * side)
-                   for s in (near, far) for side in (1, -1)]
+        # Off the layers, not the axis: a face-aligned wall stands to one side of it.
+        faces = void_band(wall, opening) or (-wall.thickness_m / 2.0, wall.thickness_m / 2.0)
+        corners = [(ax + ux * s + nx * t, ay + uy * s + ny * t)
+                   for s in (near, far) for t in reversed(faces)]
         prism = Polygon([corners[0], corners[1], corners[3], corners[2]])
-        if erode_m:
-            prism = prism.buffer(-erode_m)
-        if prism.is_empty or not prism.is_valid:
+        if half <= 0 or prism.is_empty or not prism.is_valid:
             continue
         low = wall.base_ref_z_m + opening.sill_m
         out.append((opening.tag, bool(opening.is_door), wall.tag, prism,
