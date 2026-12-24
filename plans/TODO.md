@@ -87,6 +87,10 @@ finished area drops out.
 branch overlaps, ERV trunk/flex/ERV-R-BATH refusals, wall-hung port stub, WC arm, search U-turns,
 `--lift` on a first-leg tee). Open holds:
 
+- [ ] The scorecard's reference (`tests/data/route_scorecard.json`, blessed 2026-11-14) is behind
+  Catlin, so `test_route_scorecard.py --autorouter` fails. Now refused: `run:KITCH-DRAIN`,
+  `tree:basement`, all of `tree:CW-TRUNK` and half of `tree:main`; `house:basement-duct` is longer.
+  `tree:CW-TRUNK` and `run:KITCH-DRAIN` stop at their time limits. Read each row, then bless.
 - [ ] `--tree PR-M-S-SUITE-DRAIN` refuses TUBSH and WC at every rung: real holds (trusses y=224/240
   leave only D13, held by PR-B-CW-SUITE; D14 likewise; the WC's D12 is PR-A-HW-STUBATH's).
 - [ ] `--group BATH2` refuses TUB (held to its own vent) and WC (the wye inlets at y 262/271 on
