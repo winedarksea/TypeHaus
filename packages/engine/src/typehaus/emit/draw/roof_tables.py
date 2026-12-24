@@ -19,6 +19,7 @@ from typehaus.resolve.roof_vent_paths import roofing_standard
 
 _SF_PER_M2 = 1.0 / 0.09290304
 ATTIC_VENTS = "roof.attic_vents"
+ICE_BARRIER = "roof.ice_barrier"
 _LEAST_IN = 1.0      #: a shorter overhang is a lap
 _ALIKE_IN = 1.0 / 16.0   #: overhangs this near are one length
 
@@ -79,12 +80,30 @@ def roof_plan_open_items(model: ResolvedModel) -> list[OpenItem]:
     bare = [roof_name(model, tag).lower() for tag, trim in _vented_roofs(
         SimpleNamespace(model=model, plan=model.plan))  # type: ignore[arg-type]
         if tag in by_tag and _vent_areas(model, [(by_tag[tag], trim)], [])[2]]
-    return [OpenItem(f"Attic vents, {', '.join(bare)}: the net free area of the vents is not "
-                     "stated.", "Roofer, before ordering", key=ATTIC_VENTS)] if bare else []
+    out = [OpenItem(f"Attic vents, {', '.join(bare)}: the net free area of the vents is not "
+                    "stated.", "Roofer, before ordering", key=ATTIC_VENTS)] if bare else []
+    if open_eaves := [roof_name(model, tag).lower() for tag in _no_ice_barrier(model)]:
+        out.append(OpenItem(
+            f"Ice barrier at the eaves, {', '.join(open_eaves)}: its material and how far it runs "
+            "up the slope are not stated (IRC R905.1.2).", "Roofer, before ordering",
+            key=ICE_BARRIER))
+    return out
+
+
+def _no_ice_barrier(model: ResolvedModel) -> list[str]:
+    """The shingled roofs of a house that names no ice barrier."""
+    from typehaus.checks.code.mn_residential.roofing import _shingle_roofs
+
+    standard = roofing_standard(model.plan)
+    if standard is not None and (standard.ice_barrier_material
+                                 or not standard.ice_barrier_required):
+        return []
+    ctx = SimpleNamespace(model=model, plan=model.plan)
+    return [roof.tag for roof, *_rest in _shingle_roofs(ctx)[0]]  # type: ignore[arg-type]
 
 
 def _roofs(model: ResolvedModel) -> ScheduleTable:
-    rows, ice = [], ice_barriers(model)
+    rows, ice, bare = [], ice_barriers(model), _no_ice_barrier(model)
     for roof in sorted(model.roofs, key=lambda r: -r.surface_area_m2):
         eave, ridge = finished_roof_elevations(model, roof)
         assembly = model.plan.library.resolve_assembly(roof.assembly)
@@ -102,11 +121,13 @@ def _roofs(model: ResolvedModel) -> ScheduleTable:
                      f"{roof.surface_area_m2 * _SF_PER_M2:,.0f} SF", feet_inches_signed(eave),
                      feet_inches_signed(ridge), _over(over, across), _over(over, along),
                      _vented(model, roof), named("cladding"), named("membrane"),
-                     *((roof_length(ice[roof.tag]) if roof.tag in ice else "-",) if ice else ())))
+                     *((roof_length(ice[roof.tag]) if roof.tag in ice else
+                        open_cell(ICE_BARRIER) if roof.tag in bare else "-",)
+                       if ice or bare else ())))
     return ScheduleTable(
         "ROOFS", ("Roof", "Slope", "Area", "Eave EL.", "Ridge EL.", "Eave overhang",
                   "Gable overhang", "Ventilation", "Roofing", "Underlayment",
-                  *(("Ice barrier up slope",) if ice else ())), tuple(rows),
+                  *(("Ice barrier up slope",) if ice or bare else ())), tuple(rows),
         notes=("Area is measured on the slope, roof edge to roof edge. Elevations are to the top "
                "of the roofing. Overhangs run from the face of the siding to the roof edge.",))
 
