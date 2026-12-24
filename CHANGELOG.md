@@ -4,6 +4,10 @@ All notable changes to `typehaus`. This project follows [semantic versioning](ht
 
 ## Unreleased
 
+- **Dated price sheets.** Prices live in TOML sheets with a seller, kind, date and place, shared
+  (`prices/`) or a house's own (`houses/<name>/prices/`, with a gitignored `private/`). `[book]`
+  in `prices.toml` chooses which apply. The estimate, its CSV and the Estimate page show each
+  row's source and what the total rests on. A house with only a `prices.toml` is unchanged.
 - **Two leaders can share one buried pipe.** `Downspout.discharge_ref` may name another leader:
   `drainage.rain_garden_capacity` sizes the basin on both roofs, and `drainage.outfall_connection`
   FAILs a joint that misses the pipe or arrives below its invert. The starter's back garden uses it.

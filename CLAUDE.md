@@ -31,8 +31,8 @@ before a release, so after changing what one covers, name its file.
   constrained declarative subset: no `frozenset`, no multi-line string concatenation, and
   a 1-tuple needs its trailing comma. `haus build --inspect` lints without importing.
 - **Quantities are the product; dollars are opt-in** (`plans/01-decisions.md` #28). No
-  price, wage, or productivity data ships in the engine — a house owns its own numbers in
-  `houses/<name>/prices.toml`.
+  price, wage, or productivity data ships in the engine — numbers live in dated sheets under
+  `prices/` and `houses/<name>/prices/`.
 - **Files under 500 lines**, per `AGENTS.md`. And aim to keep comments concise and token-efficient. There is no need for long essays to explain a single point that a few quick words can summarize effectively.
 
 ## Layout
@@ -456,7 +456,12 @@ an item id `<kind>/<element-tag>` that a professional seal can cover (decision #
 
 ## Costs and schedule
 
-Dollars are opt-in and live in the house: `houses/<name>/prices.toml` (unit prices, plus
+Prices live in dated **price sheets** (decision #193, `docs/prices-toml-format.md`): shared ones in
+`prices/`, a house's own in `houses/<name>/prices/`, either's `private/` gitignored. To re-price,
+add a new sheet with its kind, date, place and seller; never edit an old number or put research in a
+comment. `cli/price_sheets.py` picks one per half (house before shared, sourced before `guess`,
+nearest place, newest by `[book] as_of`); each estimate row carries its `sources`.
+Dollars are opt-in: `houses/<name>/prices.toml` holds the choices (`[book]`, `[pins]`,
 `[basis]` / `[waste]` / `[contingency]` / `[markup]` / `[tax]`), `costs.toml` (what was
 actually paid), `tasks.toml` (work-package status). The engine ships no price data, ever.
 

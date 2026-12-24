@@ -1,10 +1,81 @@
-# `prices.toml` format
+# Price sheets and `prices.toml`
 
-The section-by-section grammar for a house's optional `prices.toml`, loaded by
-`typehaus.cli.price_file.load_prices`. See that module's docstring for why the file is
-optional and how its estimate output behaves when sections are missing.
+The engine ships no prices. A house prices itself from:
 
-Every section is optional, and every value is either a single number (an exact unit
+| File | Holds |
+|---|---|
+| `houses/<name>/prices.toml` | choices and policy (`[book]`, `[pins]`, `[basis]`, waste, tax, markup), and any row that should override every sheet |
+| `houses/<name>/prices/*.toml` | this house's own dated sheets: quotes, guesses, allowances |
+| `prices/*.toml` (repo root) | sheets any house can use |
+| `private/*.toml` inside either sheet folder | the same format, gitignored |
+
+A house with only a `prices.toml`, and no `[book]`, works exactly as it did before sheets.
+
+## A price sheet
+
+```toml
+[sheet]                          # defaults; any row may override a field
+kind   = "retail"                # required: retail | list | guide | quote | paid | guess
+seller = "Home Depot"
+date   = 2026-12-24              # when the price was read
+place  = "US"                    # "US-MN", "US-MN-55112": more segments = more local
+# optional: url, valid_until, ref (a quote number), tax_included, note
+
+[hardware]                       # the sections and keys below
+"LUS210" = { material = { low = 1.6, high = 2.1 }, note = "contractor pack" }
+"SCREW"  = { material = 57.99, buys = "250 ea" }     # the price as sold; the engine divides
+[framing]
+"2x6"    = { material = 0.95, labour = { low = 1.1, high = 2 } }
+[concrete]
+"slab:PATIO" = { installed = { low = 9, high = 14 }, unit = "SF" }
+```
+
+- A row gives `material`, `labour`, both, or one `installed` price nobody can split.
+- `buys` divides `material` or `installed`. Labour is always per billed unit.
+- `labour = 0` says the labour is billed elsewhere.
+- Prices are US dollars before sales tax. A converted price says so in its `note`; a price
+  with tax already in it says `tax_included = true`.
+- A yard rate in `[concrete]` or `[wall_structure]` never includes its rebar.
+- `[allowances]` is one house's own scope, so only that house's sheets may carry it.
+- Name a sheet for its date and subject, `2026-12-24-menards-lumber.toml`. A new price goes in
+  a new sheet; the old one stays as history.
+
+## Which price wins
+
+```toml
+[book]                           # in the house's prices.toml
+use = ["../../prices"]           # any folders, relative to the house or absolute
+as_of = 2026-12-24               # sheets dated later are not used yet
+place = "US-MN"
+
+[pins]
+"hardware:LUS210" = "2026-10-29-menards"   # a sheet's file name, without .toml
+```
+
+1. A row in `prices.toml`, then a pin, then the house's sheets, then shared sheets.
+2. Within a layer: any source before a `guess`, then the nearest place, then the newest date
+   on or before `as_of`, then the last file name. Two different prices that tie down to the
+   file name are reported.
+3. A sheet for a different place (`US-CA` for a `US-MN` house) is used only when pinned.
+
+Material and labour are chosen separately, so a new shelf price keeps the old labour. A lone
+half never replaces an `installed` price until the other half exists too. The two halves must
+be in the same unit, and a narrow key with only material beside a broad key with labour
+(`2x4:kdat` and `2x4`) is an error rather than lost labour.
+
+A `use` folder or pinned sheet that is not there is a notice at the top of the estimate, and
+the rows it priced fall to the next price or to unpriced. A malformed sheet is an error.
+
+`haus takeoff` and the Estimate page print what the total rests on: shares by kind and age,
+expired quotes, ties and undated rows. `haus takeoff --csv` ends with each price's date,
+seller, kind and place.
+
+## Rows in `prices.toml` itself
+
+The section-by-section grammar, loaded by `typehaus.cli.price_file.load_prices`. The sections
+and keys are the same in a sheet.
+
+Every section is optional, and in `prices.toml` every value is either a single number (an exact unit
 price) or an inline table `{ low = ..., high = ... }` (a $-range, e.g. quotes from two
 yards):
 
