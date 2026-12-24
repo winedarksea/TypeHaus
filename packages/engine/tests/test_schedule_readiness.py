@@ -7,12 +7,14 @@ the geometry. The catlin end-to-end lives in ``test_schedule_cli_and_api.py``.
 from __future__ import annotations
 
 import uuid
+from types import SimpleNamespace
 
 import pytest
 
 from typehaus.checks.jurisdiction import InspectionSpec, JurisdictionProfile
 from typehaus.cli.prices import ZERO
 from typehaus.findings import Finding, Result, Severity
+from typehaus.resolve.model import ResolvedLayer
 from typehaus.schedule.inspection_state import (
     Attempt,
     ExtraInspection,
@@ -208,13 +210,16 @@ def test_na_is_earned_from_the_model_and_satisfies_what_it_precedes() -> None:
     # No walls modelled at all: absence of a field is not evidence of absence of stucco.
     assert lath.state == "not_ready" and lath.applicability.applies is None
 
-    class _Stuccoless(_Model):
-        walls = [type("W", (), {"tag": "W1", "layers": [
-            type("L", (), {"material": "cedar_rainscreen"})()]})()]
+    def clad(material: str):
+        layer = ResolvedLayer(name="cladding", material_ref=material, function="cladding",
+                              thickness_m=0.02, polygon=())
+        model = _Model()
+        model.walls = [SimpleNamespace(tag="W1", layers=(layer,))]
+        return make_ready(model, [_item("earth")], TasksState(), InspectionsState(), PROFILE,
+                          []).inspection("lath")
 
-    board = make_ready(_Stuccoless(), [_item("earth")], TasksState(),
-                       InspectionsState(), PROFILE, [])
-    lath = board.inspection("lath")
+    assert clad("stucco").applicability.applies is True
+    lath = clad("cedar")
     assert lath.state == "not_applicable" and lath.applicability.applies is False
     assert lath.resolved
 

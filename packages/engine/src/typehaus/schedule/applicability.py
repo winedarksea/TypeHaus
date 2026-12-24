@@ -66,7 +66,7 @@ def stucco(model: Any) -> Applicability:
     hits: list[str] = []
     for wall in walls:
         for layer in getattr(wall, "layers", ()) or ():
-            material = str(getattr(layer, "material", "") or "").lower()
+            material = str(getattr(layer, "material_ref", "") or "").lower()
             if any(token in material for token in _STUCCO_TOKENS):
                 hits.append(str(getattr(wall, "tag", "")))
                 break
