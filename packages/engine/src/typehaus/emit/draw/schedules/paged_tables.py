@@ -266,7 +266,21 @@ def paginate(blocks: Sequence[ScheduleBlock], size: tuple[float, float],
     page after the first prints besides the flow; an ``own_sheet`` table of ``blocks`` is the
     first page's. ``level=False`` stacks
     whole tables down each column rather than spreading them across the page; ``True`` does the
-    same where only that saves a sheet, and after that the gaps between tables close up."""
+    same where only that saves a sheet, after that the gaps between tables close up, and last
+    the drawings take their ``tight`` width."""
+    best = _fewest(blocks, size, beside, level, own)
+    if len(best) > max(1, len(beside)):
+        tight = [replace(block, measure=block.tight) if isinstance(block, DrawnBlock)
+                 and block.tight else block for block in blocks]
+        if tight != list(blocks):
+            tighter = _fewest(tight, size, beside, level, own)
+            best = tighter if len(tighter) < len(best) else best
+    return best
+
+
+def _fewest(blocks: Sequence[ScheduleBlock], size: tuple[float, float],
+            beside: Sequence[Area | None], level: bool,
+            own: Sequence[Sequence[ScheduleBlock]]) -> list[list[Piece]]:
     blocks = [informative(block) for block in blocks if _content(block)]
     mine = [block for block in blocks if beside and getattr(block, "own_sheet", False)]
     home = blocks.index(mine[0]) if mine else 0

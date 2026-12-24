@@ -308,6 +308,7 @@ def _escape_gap(model, units, marks, escape) -> OpenItem | None:
 def _elevations(model, kinds, spec_of):
     from typehaus.emit.draw.schedules.type_elevations import (
         ELEVATIONS_IN,
+        ELEVATIONS_TIGHT_IN,
         WINDOW_SCALE,
         elevation_block,
         window_cell,
@@ -330,7 +331,7 @@ def _elevations(model, kinds, spec_of):
     return elevation_block(
         "WINDOW TYPES, SEEN FROM OUTSIDE", cells, WINDOW_SCALE,
         ("Sizes are the frame, width × height. T: tempered glass. Lines meet at the hinged "
-         "edge: dashed opens inward, solid opens outward.",), ELEVATIONS_IN)
+         "edge: dashed opens inward, solid opens outward.",), ELEVATIONS_IN, ELEVATIONS_TIGHT_IN)
 
 
 # --- openings with no unit -------------------------------------------------------------
