@@ -16,9 +16,9 @@ BASEMENT_DEVICES = [
                      location=Location(attachment=WallAttachment(
                          wall_ref="W-B-S", face="left", distance_from_start=inch(372),
                          normal_gap=inch(0), rotation_offset=deg(180)))),
-    ElectricalDevice(uid="6E54C29681", tag="ED-Bsmt-LT1", kind=DeviceKind.LIGHT, type_ref="ED-T-LT-SHOP4", position=pt(inch(58), inch(82)),
+    ElectricalDevice(uid="6E54C29681", tag="ED-Bsmt-LT1", kind=DeviceKind.LIGHT, type_ref="ED-T-LT-SHOP4", position=pt(inch(54), inch(62)),
                      room="RM-Basement", circuit="CKT-LIGHTS", controlled_by=("ED-Bsmt-SW1", "ED-Landing-SW1"),
-                     mount=Mount(kind=MountKind.CEILING), rotation=deg(90)),
+                     mount=Mount(kind=MountKind.CEILING), rotation=deg(0)),
     ElectricalDevice(uid="Y2DXK3YAAG", tag="ED-Bsmt-LT3", kind=DeviceKind.LIGHT, type_ref="ED-T-LT-SHOP4", position=pt(inch(267), inch(71)),
                      room="RM-Basement", circuit="CKT-LIGHTS", controlled_by=("ED-Bsmt-SW1", "ED-Landing-SW1"),
                      mount=Mount(kind=MountKind.CEILING)),
@@ -371,7 +371,7 @@ MAIN_DEVICES = [
     ElectricalDevice(uid="R20BR49N6A", tag="ED-Ext-RC1", kind=DeviceKind.RECEPTACLE, type_ref="ED-T-RECEPTACLE-WR-GFCI", circuit="CKT-OUTDOOR",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(18)),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-101W", face="right", distance_from_start=inch(60),
+                         wall_ref="W-101W", face="right", distance_from_start=inch(130),
                          normal_gap=inch(0), rotation_offset=deg(0)))),
     ElectricalDevice(uid="4NMWB8FJWY", tag="ED-Ext-RC2", kind=DeviceKind.RECEPTACLE, type_ref="ED-T-RECEPTACLE-WR-GFCI", circuit="CKT-OUTDOOR",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(18)),
@@ -388,6 +388,13 @@ MAIN_DEVICES = [
                      mount=Mount(kind=MountKind.WALL, elevation=inch(72)),
                      location=Location(attachment=WallAttachment(
                          wall_ref="W-101", face="right", distance_from_start=inch(48),
+                         normal_gap=inch(0), rotation_offset=deg(0)))),
+    # Over the sunken patio, for its stair and gate (R303.8); the front door's switch lights both.
+    ElectricalDevice(uid="5RBKA8H32T", tag="ED-Ext-LT2", kind=DeviceKind.LIGHT, type_ref="ED-T-LT-SCONCE-EXT", circuit="CKT-LIGHTS",
+                     controlled_by=("ED-Entry-SW2",),
+                     mount=Mount(kind=MountKind.WALL, elevation=inch(72)),
+                     location=Location(attachment=WallAttachment(
+                         wall_ref="W-101W", face="right", distance_from_start=inch(100),
                          normal_gap=inch(0), rotation_offset=deg(0)))),
 ]
 

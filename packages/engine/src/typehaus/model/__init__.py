@@ -382,9 +382,11 @@ from typehaus.model.views import (
 from typehaus.model.wall_mount import WallMountSpec
 from typehaus.model.window_install import WindowInstallFastening
 from typehaus.model.window_well import (
+    CastWellSpec,
     WellConstructionRow,
     WellCoverRow,
     WellLadderRow,
+    WellNotch,
     WindowWell,
     WindowWellStandard,
 )
@@ -555,7 +557,8 @@ __all__ = [
     "MonthlyNormal", "SubgradeModulus", "SoilBasis", "SoilParameters", "ConcreteServiceTemperature",
     "SetbackSpec",
     "SpotElevation", "ImperviousSurface",
-    "WindowWell", "WindowWellStandard", "WellConstructionRow", "WellCoverRow", "WellLadderRow",
+    "WindowWell", "WindowWellStandard", "CastWellSpec", "WellConstructionRow", "WellCoverRow",
+    "WellLadderRow", "WellNotch",
     "UtilityLine",
     "Easement", "ErosionControl", "StreetFrontage", "Benchmark",
     "Contour", "Basemap",

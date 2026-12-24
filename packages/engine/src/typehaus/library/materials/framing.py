@@ -160,6 +160,17 @@ MATERIALS: tuple[Material, ...] = (
         color="#232426",
         source="Colour is a display black, not a maker's chip",
     ),
+    # ASTM A606-4 weathering sheet, left bare to rust: gates, edging.
+    Material(
+        tag="corten-steel",
+        name="Weathering steel sheet, A606-4, unpainted",
+        r_per_inch=0.0,
+        density=7850.0,
+        perm_rating=0.0,
+        hatch="metal",
+        color="#8a4b2d",
+        source="Colour is a display rust, not a maker's chip",
+    ),
     Material(
         tag="df-select-s4s",
         name="Douglas fir Select Structural S4S, eased corners",

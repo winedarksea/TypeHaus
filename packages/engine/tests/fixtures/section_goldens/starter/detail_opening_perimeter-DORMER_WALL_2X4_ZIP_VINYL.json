@@ -441,19 +441,19 @@
         ],
         [
           61.34251968503938,
-          -35.0
+          -38.0
         ],
         [
           56.00000000000001,
-          -35.0
+          -38.0
         ]
       ],
       "layer": "S-FNDN",
       "lineweight": 0.18,
       "linetype": "CONTINUOUS",
       "closed": true,
-      "uid": "1VKK29HBME-BF-036",
-      "tag": "EX-HOUSE-BF-37"
+      "uid": "1VKK29HBME-BF-047",
+      "tag": "EX-HOUSE-BF-48"
     },
     {
       "space": "model",
@@ -469,11 +469,11 @@
         ],
         [
           61.34251968503938,
-          -35.0
+          -38.0
         ],
         [
           56.00000000000001,
-          -35.0
+          -38.0
         ]
       ],
       "pattern": "capillary-break-stone",
@@ -498,6 +498,176 @@
         ],
         [
           48.00000000000001,
+          -38.0
+        ],
+        [
+          36.96998031496063,
+          -38.0
+        ]
+      ],
+      "layer": "S-FNDN",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "1VKK29HBME-BF-050",
+      "tag": "EX-HOUSE-BF-51"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          56.00000000000001,
+          -38.0
+        ],
+        [
+          61.34251968503938,
+          -38.0
+        ],
+        [
+          61.34251968503938,
+          -37.0
+        ],
+        [
+          56.00000000000001,
+          -37.0
+        ]
+      ],
+      "layer": "S-FNDN",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "1VKK29HBME-BF-051",
+      "tag": "EX-HOUSE-BF-52"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          56.00000000000001,
+          -38.0
+        ],
+        [
+          61.34251968503938,
+          -38.0
+        ],
+        [
+          61.34251968503938,
+          -37.0
+        ],
+        [
+          56.00000000000001,
+          -37.0
+        ]
+      ],
+      "pattern": "capillary-break-stone",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "capillary-break-stone",
+      "fill": "#8f8d88"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          36.96998031496063,
+          -38.0
+        ],
+        [
+          48.00000000000001,
+          -38.0
+        ],
+        [
+          48.00000000000001,
+          -37.0
+        ],
+        [
+          36.96998031496063,
+          -37.0
+        ]
+      ],
+      "layer": "S-FNDN",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "1VKK29HBME-BF-054",
+      "tag": "EX-HOUSE-BF-55"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          56.00000000000001,
+          -37.0
+        ],
+        [
+          61.34251968503938,
+          -37.0
+        ],
+        [
+          61.34251968503938,
+          -35.0
+        ],
+        [
+          56.00000000000001,
+          -35.0
+        ]
+      ],
+      "layer": "S-FNDN",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "1VKK29HBME-BF-055",
+      "tag": "EX-HOUSE-BF-56"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          56.00000000000001,
+          -37.0
+        ],
+        [
+          61.34251968503938,
+          -37.0
+        ],
+        [
+          61.34251968503938,
+          -35.0
+        ],
+        [
+          56.00000000000001,
+          -35.0
+        ]
+      ],
+      "pattern": "capillary-break-stone",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "capillary-break-stone",
+      "fill": "#8f8d88"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          36.96998031496063,
+          -37.0
+        ],
+        [
+          48.00000000000001,
+          -37.0
+        ],
+        [
+          48.00000000000001,
           -35.0
         ],
         [
@@ -509,8 +679,8 @@
       "lineweight": 0.18,
       "linetype": "CONTINUOUS",
       "closed": true,
-      "uid": "1VKK29HBME-BF-037",
-      "tag": "EX-HOUSE-BF-38"
+      "uid": "1VKK29HBME-BF-056",
+      "tag": "EX-HOUSE-BF-57"
     },
     {
       "space": "model",
@@ -526,19 +696,19 @@
         ],
         [
           61.34251968503938,
-          -31.75
+          -34.0
         ],
         [
           56.00000000000001,
-          -31.75
+          -34.0
         ]
       ],
       "layer": "S-FNDN",
       "lineweight": 0.18,
       "linetype": "CONTINUOUS",
       "closed": true,
-      "uid": "1VKK29HBME-BF-038",
-      "tag": "EX-HOUSE-BF-39"
+      "uid": "1VKK29HBME-BF-057",
+      "tag": "EX-HOUSE-BF-58"
     },
     {
       "space": "model",
@@ -554,11 +724,11 @@
         ],
         [
           61.34251968503938,
-          -31.75
+          -34.0
         ],
         [
           56.00000000000001,
-          -31.75
+          -34.0
         ]
       ],
       "pattern": "capillary-break-stone",
@@ -583,19 +753,19 @@
         ],
         [
           48.00000000000001,
-          -31.75
+          -34.0
         ],
         [
           36.96998031496063,
-          -31.75
+          -34.0
         ]
       ],
       "layer": "S-FNDN",
       "lineweight": 0.18,
       "linetype": "CONTINUOUS",
       "closed": true,
-      "uid": "1VKK29HBME-BF-039",
-      "tag": "EX-HOUSE-BF-40"
+      "uid": "1VKK29HBME-BF-058",
+      "tag": "EX-HOUSE-BF-59"
     },
     {
       "space": "model",
@@ -603,11 +773,181 @@
       "points": [
         [
           56.00000000000001,
-          -31.75
+          -34.0
         ],
         [
           61.34251968503938,
-          -31.75
+          -34.0
+        ],
+        [
+          61.34251968503938,
+          -33.5
+        ],
+        [
+          56.00000000000001,
+          -33.5
+        ]
+      ],
+      "layer": "S-FNDN",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "1VKK29HBME-BF-059",
+      "tag": "EX-HOUSE-BF-60"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          56.00000000000001,
+          -34.0
+        ],
+        [
+          61.34251968503938,
+          -34.0
+        ],
+        [
+          61.34251968503938,
+          -33.5
+        ],
+        [
+          56.00000000000001,
+          -33.5
+        ]
+      ],
+      "pattern": "capillary-break-stone",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "capillary-break-stone",
+      "fill": "#8f8d88"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          36.96998031496063,
+          -34.0
+        ],
+        [
+          48.00000000000001,
+          -34.0
+        ],
+        [
+          48.00000000000001,
+          -33.5
+        ],
+        [
+          36.96998031496063,
+          -33.5
+        ]
+      ],
+      "layer": "S-FNDN",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "1VKK29HBME-BF-060",
+      "tag": "EX-HOUSE-BF-61"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          56.00000000000001,
+          -33.5
+        ],
+        [
+          61.34251968503938,
+          -33.5
+        ],
+        [
+          61.34251968503938,
+          -32.06251968503937
+        ],
+        [
+          56.00000000000001,
+          -32.06251968503937
+        ]
+      ],
+      "layer": "S-FNDN",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "1VKK29HBME-BF-061",
+      "tag": "EX-HOUSE-BF-62"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          56.00000000000001,
+          -33.5
+        ],
+        [
+          61.34251968503938,
+          -33.5
+        ],
+        [
+          61.34251968503938,
+          -32.06251968503937
+        ],
+        [
+          56.00000000000001,
+          -32.06251968503937
+        ]
+      ],
+      "pattern": "capillary-break-stone",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "capillary-break-stone",
+      "fill": "#8f8d88"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          36.96998031496063,
+          -33.5
+        ],
+        [
+          48.00000000000001,
+          -33.5
+        ],
+        [
+          48.00000000000001,
+          -32.06251968503937
+        ],
+        [
+          36.96998031496063,
+          -32.06251968503937
+        ]
+      ],
+      "layer": "S-FNDN",
+      "lineweight": 0.18,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "1VKK29HBME-BF-062",
+      "tag": "EX-HOUSE-BF-63"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          56.00000000000001,
+          -32.06251968503937
+        ],
+        [
+          61.34251968503938,
+          -32.06251968503937
         ],
         [
           61.34251968503938,
@@ -622,8 +962,8 @@
       "lineweight": 0.18,
       "linetype": "CONTINUOUS",
       "closed": true,
-      "uid": "1VKK29HBME-BF-040",
-      "tag": "EX-HOUSE-BF-41"
+      "uid": "1VKK29HBME-BF-063",
+      "tag": "EX-HOUSE-BF-64"
     },
     {
       "space": "model",
@@ -631,11 +971,11 @@
       "boundary": [
         [
           56.00000000000001,
-          -31.75
+          -32.06251968503937
         ],
         [
           61.34251968503938,
-          -31.75
+          -32.06251968503937
         ],
         [
           61.34251968503938,
@@ -679,8 +1019,8 @@
       "lineweight": 0.18,
       "linetype": "CONTINUOUS",
       "closed": true,
-      "uid": "1VKK29HBME-BF-042",
-      "tag": "EX-HOUSE-BF-43"
+      "uid": "1VKK29HBME-BF-066",
+      "tag": "EX-HOUSE-BF-67"
     },
     {
       "space": "model",
@@ -725,19 +1065,19 @@
         ],
         [
           61.34251968503938,
-          -29.000000000000004
+          -29.5
         ],
         [
           56.00000000000001,
-          -29.000000000000004
+          -29.5
         ]
       ],
       "layer": "S-FNDN",
       "lineweight": 0.18,
       "linetype": "CONTINUOUS",
       "closed": true,
-      "uid": "1VKK29HBME-BF-044",
-      "tag": "EX-HOUSE-BF-45"
+      "uid": "1VKK29HBME-BF-069",
+      "tag": "EX-HOUSE-BF-70"
     },
     {
       "space": "model",
@@ -753,11 +1093,11 @@
         ],
         [
           61.34251968503938,
-          -29.000000000000004
+          -29.5
         ],
         [
           56.00000000000001,
-          -29.000000000000004
+          -29.5
         ]
       ],
       "pattern": "capillary-break-stone",

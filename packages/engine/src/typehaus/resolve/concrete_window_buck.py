@@ -96,6 +96,8 @@ def concrete_buck_solids(model: ResolvedModel, wall: ResolvedWall, opening: Reso
             storey=wall.storey, category="opening_buck", outline=_box(frame, s0, s1),
             z0_m=z0, z1_m=z1, material=BUCK_MATERIAL, product=SCREW_PRODUCT, derived=True,
             host_ref=opening.tag, trim_length_m=length))
+    if any(w.cast is not None and w.opening_tag == opening.tag for w in model.window_wells):
+        return out  # no drainage board over the head inside a cast court (#191)
     s0, s1 = lo - _BAR_LAP, hi + _BAR_LAP
     bar = [frame.point(s, d, 0.0)[:2] for s, d in ((s0, frame.clad), (s1, frame.clad),
                                                    (s1, frame.clad + _BAR_T),

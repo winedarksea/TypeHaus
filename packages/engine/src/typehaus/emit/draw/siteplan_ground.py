@@ -9,6 +9,7 @@ from shapely.geometry import Point, Polygon
 from typehaus.emit.draw._shared import to_in
 from typehaus.emit.draw.floor_sheet.canvas import NOTE, Canvas, polygons
 from typehaus.emit.draw.lineweights import CUT, LIGHT, PROFILE, REFERENCE
+from typehaus.emit.draw.plan_window_wells import well_title
 from typehaus.emit.draw.siteplan import _primary_footprint
 from typehaus.emit.draw.structural_common import feet_inches
 from typehaus.emit.draw.trade_sheet import glyphs, marks
@@ -24,6 +25,10 @@ STORM, BASIN, PLANT, EROSION = "C-STRM-DRAN", "C-STRM-BIOR", "L-PLNT", "C-EROS"
 SLOPE, SYMBOL = "C-TOPO-GRAD", "A-ANNO-SYMB"
 HOUSE_TINT, PAVED_TINT, _BASIN_TINT = "#dcdcdc", "#f0f0f0", "#e2ecdf"
 _SLOPE_BAND_M = 10.0 * 0.3048
+
+
+def _plural(word: str) -> str:
+    return word[:-1] + "IES" if word.endswith("RY") else word + "S"
 
 
 def ring_in(points) -> Polygon:
@@ -126,7 +131,7 @@ def water(c: Canvas, model: ResolvedModel, covered) -> list:
     for well in getattr(model, "window_wells", ()):
         draw_shape(c, ring_in(well.outer_ring), BUILDING, PROFILE)
         mid = ring_in(well.outer_ring).centroid
-        out.append(((mid.x, mid.y), "WINDOW WELL"))
+        out.append(((mid.x, mid.y), well_title(well)))
     return out
 
 
@@ -198,7 +203,7 @@ def plant_names(labels: Labels, model: ResolvedModel) -> None:
             groups.setdefault((word.upper(), round(plant.position[0])), []).append(plant)
     for (word, _x), plants in groups.items():
         labels.near([to_in(p.position) for p in plants],
-                    f"{len(plants)} {word}S" if len(plants) > 1 else word, clear_in=0.03,
+                    f"{len(plants)} {_plural(word)}" if len(plants) > 1 else word, clear_in=0.03,
                     style=NOTE)
     for element in model.plan.all_elements():
         if isinstance(element, Trellis):

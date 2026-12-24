@@ -56,6 +56,14 @@ def steps(stair: ResolvedStair) -> list[tuple[float, float, float, bool]]:
     return out
 
 
+def _head_closed(ctx: CheckContext, stair: ResolvedStair) -> bool:
+    """A flight out of a cast court arrives at a notch: the wall under it is the top riser."""
+    return any(w.cast is not None and w.cast.steps_ref == stair.tag
+               and w.cast.notch_sill_m is not None and stair.arrival_elevation_m is not None
+               and abs(w.cast.notch_sill_m - stair.arrival_elevation_m) < _TOL_M
+               for w in ctx.model.window_wells)
+
+
 @check(Tier.CODE, CHECK_ID)
 def open_risers(ctx: CheckContext) -> list[Finding]:
     if not ctx.model.stairs:
@@ -78,6 +86,8 @@ def open_risers(ctx: CheckContext) -> list[Finding]:
             out.append(_na(CHECK_ID, f"{stair.tag} resolves no walking surface, so it has "
                            "no riser", tags, _CODE))
             continue
+        if _head_closed(ctx, stair):
+            flight[-1] = (*flight[-1][:3], True)
         open_ = [(lo, top, above) for lo, top, above, closed in flight if not closed]
         if not open_:
             out.append(_pass(CHECK_ID, f"{stair.tag}: all {len(flight)} risers closed",

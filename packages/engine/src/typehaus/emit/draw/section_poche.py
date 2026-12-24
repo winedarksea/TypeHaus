@@ -82,6 +82,7 @@ def present(scene: Scene, model: ResolvedModel, plane: CutPlane, crop=None,
     kept: list[IRNode] = []
     framed: dict[str, list[Polygon]] = {}
     pours: list[Polygon] = []
+    beds: list[Polygon] = []
     batts: list[Polygon] = []
     dropped: set[tuple[Pt, ...]] = set()
     along: set[tuple[Pt, ...]] = set()
@@ -117,6 +118,8 @@ def present(scene: Scene, model: ResolvedModel, plane: CutPlane, crop=None,
             continue
         if solid is not None and is_pour_category(solid.category):
             pours.append(ring)
+        if solid is not None and solid.category == "window_well_stone":
+            beds.append(ring)   # a court's gravel lies on the ground
         if node.uid:
             framed.setdefault(node.uid or "", []).append(ring)
         if node.layer == "S-FRAM" and _seen_along(ring):
@@ -130,7 +133,7 @@ def present(scene: Scene, model: ResolvedModel, plane: CutPlane, crop=None,
     concrete = union_all(pours)
     under, bedded = _under_slab(model, plane, crop or _window(span))
     cut = Cut(union_all(list(by_uid.values())), by_uid)
-    earth, ground = _ground(model, plane, cut, crop, pours, span, bedded)
+    earth, ground = _ground(model, plane, cut, crop, pours, span, bedded + beds)
     cut.ground, cut.earth = ground, earth
     lines = [*_outlines(union_all(shell) if shell else Polygon(), "A-WALL", CUT),
              *_outlines(concrete, "A-WALL", CUT_HEAVY)]

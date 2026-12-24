@@ -261,7 +261,7 @@ def _outside(model, storey, wall, at, normal, across) -> int:
 
 def escape_openings(model: ResolvedModel) -> set[str]:
     """The windows the R310 check counts as a sleeping room's way out, that open, and the
-    outside doors on a floor with a fixed ladder out."""
+    outside doors on a floor with a fixed ladder out, and a window with a well."""
     from typehaus.checks.code.mn_residential.egress import egress_window_rooms
 
     fixed = {t.tag for t in model.plan.library.window_types
@@ -271,8 +271,9 @@ def escape_openings(model: ResolvedModel) -> set[str]:
     sunken = {o.storey for o in model.canvas_objects if o.type_ref in ladders and not o.room}
     outside = {w.tag for w in model.walls if w.storey in sunken
                and any(layer.function == "cladding" for layer in w.layers)}
+    wells = {well.opening_tag for well in model.window_wells}
     return {o.tag for o in model.openings
-            if (o.tag in found and o.type_ref not in fixed)
+            if ((o.tag in found or o.tag in wells) and o.type_ref not in fixed)
             or (o.is_door and o.host_wall in outside)}
 
 

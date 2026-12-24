@@ -44,7 +44,7 @@ _FOYER_WALL_SPACE_M = 3 * _FT  # (I)
 _WINDOW_TO_FLOOR_M = 6 * 0.0254  # (I): a sidelight sill this low reaches the floor
 _FOYER_WELL_LEDGE_M = 12 * 0.0254  # the receptacle_spacing ledge: no floor line past a well
 _END_BAND = 0.25  # (E)(1): the frontmost / rearmost quarter of the dwelling's depth
-_GRADE_PROBE_M = 0.3  # the ground beside a wall receptacle
+_GRADE_PROBE_M = 0.3  # the ground beside a wall receptacle; a pit past it is not its grade
 _LAUNDRY_SYMBOLS = frozenset({"washer", "dryer", "washer-dryer-stacked"})
 
 
@@ -252,7 +252,7 @@ def outdoor_front_back_receptacles(ctx: CheckContext) -> list[Finding]:
             continue
         probe = [(x - _GRADE_PROBE_M, y - _GRADE_PROBE_M), (x + _GRADE_PROBE_M, y - _GRADE_PROBE_M),
                  (x + _GRADE_PROBE_M, y + _GRADE_PROBE_M), (x - _GRADE_PROBE_M, y + _GRADE_PROBE_M)]
-        grade, _ = local_grade_elevation_m(ctx.model, probe)
+        grade, _ = local_grade_elevation_m(ctx.model, probe, reach_m=0.0)
         above = obj.z_m - grade
         (sides if above <= _OUTDOOR_MAX_M else high)[side].append(
             f"{element.tag} {above / _FT:.1f} ft above grade")

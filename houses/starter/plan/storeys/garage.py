@@ -117,12 +117,12 @@ SLABS = [
          top_elevation=inch(-21),
          fall=SlabFall(toward="south", rate_in_per_ft=0.125, low_edge=inch(48))),
     # The drive: 4" on 4" of stone from the door line to the street, 1/2" under the
-    # thresholds and falling 1/16"/ft to the street line at -1'-11 3/4".
+    # thresholds and falling 1/16"/ft to the street line at -2'-0 1/16".
     Slab(uid="90T93EY6FM", tag="SL-G-DRIVE", kind="pour", assembly="WALK_PAD_4", thickness=inch(4),
-         outline=(pt(inch(444), inch(-360)), pt(inch(708), inch(-360)), pt(inch(708), inch(48)),
+         outline=(pt(inch(444), inch(-420)), pt(inch(708), inch(-420)), pt(inch(708), inch(48)),
                   pt(inch(444), inch(48))),
-         top_elevation=inch(-23.75),
-         fall=SlabFall(toward="south", rate_in_per_ft=0.0625, low_edge=inch(-360))),
+         top_elevation=inch(-24.0625),
+         fall=SlabFall(toward="south", rate_in_per_ft=0.0625, low_edge=inch(-420))),
 ]
 
 # Standard-heel trusses @24" spanning 22' N-S, ridge E-W at RF-MAIN's 8:12 so one supplier

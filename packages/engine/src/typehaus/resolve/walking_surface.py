@@ -148,6 +148,10 @@ def _covers(model: ResolvedModel, point: tuple[float, float]):
         cover = _shrunk_polygon(outline, holes)
         if not cover.is_empty and cover.contains(probe):
             yield solid.tag, solid.storey, solid.top_at(*point)  # a falling pour's plane
+    for well in getattr(model, "window_wells", ()):
+        if well.cast is not None and _shrunk_polygon(
+                _ring_key(well.inner_ring), ()).contains(probe):
+            yield well.tag, well.storey, well.floor_top_at(point)
     for surface in getattr(model.plan.project.site, "impervious_surfaces", ()):
         verts = tuple(vertex.xy_m for vertex in surface.outline)
         if (len(verts) >= 3 and not _bbox_misses(point, verts)

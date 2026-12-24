@@ -1,5 +1,5 @@
 # haus: editable
-# A flat Minnesota lot, 100' x 100', street to the south (the house's long side faces it).
+# A flat Minnesota lot, 100' x 105', street to the south (the house's long side faces it).
 #
 # Design basis (decision 12): Pg 50 psf (Minn. R. 1303.1700, outside the 29 northern
 # counties); V_ult 115 mph statewide (Minn. R. 1309.0301), Exposure B, Risk Category II.
@@ -55,8 +55,8 @@ SITE = Site(
     # the profile's metro GM (2,000). ML keeps R404's 45 psf/ft column. A real site replaces it.
     soil_class="ML",
     parcel_basis="placeholder",
-    # Edge 0 (y=-30') is the street line.
-    parcel=(pt(ft(-22), ft(-30)), pt(ft(78), ft(-30)), pt(ft(78), ft(70)),
+    # Edge 0 (y=-35') is the street line.
+    parcel=(pt(ft(-22), ft(-35)), pt(ft(78), ft(-35)), pt(ft(78), ft(70)),
             pt(ft(-22), ft(70))),
     setbacks=(
         SetbackSpec(edge=0, distance=ft(25), label="FRONT"),
@@ -67,9 +67,14 @@ SITE = Site(
     streets=(StreetFrontage(name="TBD", edge=0, right_of_way_ft=60.0),),
     # R401.3: finished grade falls 6" in the first 10' off the foundation, two stations a
     # side (4' out at 3" down, 9' out at 6" down); the east pair off the garage's frost wall.
-    # Clear of the well, pad and services.
+    # Clear of the patio, pads and services.
     spot_elevations=(
-        SpotElevation(position=pt(ft(8), ft(-4)), elevation=ft(-2, -3)),
+        # The lawn behind the walk is filled level with it, or it would pond there: the water
+        # runs over the walk to the south. South of the gate pad it stays under the pad.
+        SpotElevation(position=pt(ft(12, 6), ft(-4)), elevation=ft(-2, -3.5)),
+        SpotElevation(position=pt(ft(21, 4), ft(-4)), elevation=ft(-2, -0.75)),
+        SpotElevation(position=pt(ft(29), ft(-4)), elevation=ft(-2, -1)),
+        SpotElevation(position=pt(ft(11, 6), ft(-9)), elevation=ft(-2, -7)),
         SpotElevation(position=pt(ft(20), ft(-9)), elevation=ft(-2, -6)),
         SpotElevation(position=pt(ft(8), ft(30)), elevation=ft(-2, -3)),
         SpotElevation(position=pt(ft(16), ft(35)), elevation=ft(-2, -6)),
@@ -80,22 +85,23 @@ SITE = Site(
     ),
     # Every service comes in from the street and ends where the house takes it, 2' and more
     # clear of RG-FRONT. Sewer: PR-B-MAIN-DRAIN's exit under FT-B-S, two 45s, then straight
-    # beside the walk. Water: PR-B-WATER-SVC, straight. Gas ends at the meter on the south wall
+    # beside the walk. Water: PR-B-WATER-SVC, straight, 5' from
+    # the sunken patio's open side. Gas ends at the meter on the south wall
     # between WIN-105 and the electric meter (plan/gas.py). Power is an underground lateral up the
     # drive's edge to the 200 A meter-main. The pipes to the rain gardens cross over the power.
     utilities=(
         UtilityLine(kind=UtilityKind.SEWER,
-                    path=(pt(ft(22, 3), ft(-30)), pt(ft(22, 3), ft(-6, -1)),
+                    path=(pt(ft(22, 3), ft(-35)), pt(ft(22, 3), ft(-6, -1)),
                           pt(ft(26, 10), ft(-1, -6)), pt(ft(26, 10), ft(0))),
                     entry=pt(ft(26, 10), ft(0)), depth=ft(8)),
-        UtilityLine(kind=UtilityKind.WATER, path=(pt(ft(10), ft(-30)), pt(ft(10), ft(0))),
-                    entry=pt(ft(10), ft(0)), depth=ft(7)),
+        UtilityLine(kind=UtilityKind.WATER, path=(pt(ft(14, 4), ft(-35)), pt(ft(14, 4), ft(0))),
+                    entry=pt(ft(14, 4), ft(0)), depth=ft(7)),
         UtilityLine(kind=UtilityKind.GAS,
-                    path=(pt(ft(21, 3), ft(-30)), pt(ft(21, 3), ft(-8)),
+                    path=(pt(ft(21, 3), ft(-35)), pt(ft(21, 3), ft(-8)),
                           pt(ft(24, 9.75), ft(-8)), pt(ft(24, 9.75), ft(0))),
                     entry=pt(ft(24, 9.75), ft(0)), depth=ft(3)),
         UtilityLine(kind=UtilityKind.POWER,
-                    path=(pt(ft(36, 7), ft(-30)), pt(ft(36, 7), ft(-6)),
+                    path=(pt(ft(36, 7), ft(-35)), pt(ft(36, 7), ft(-6)),
                           pt(ft(28, 6), ft(-6)), pt(ft(28, 6), ft(0))),
                     entry=pt(ft(28, 6), ft(0)), depth=ft(3)),
     ),

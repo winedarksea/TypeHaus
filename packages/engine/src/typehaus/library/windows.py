@@ -26,6 +26,7 @@ def _window(
     tempered: bool = False,
     u_factor=_STANDARD_U_FACTOR,
     frame_depth=_STANDARD_FRAME_DEPTH,
+    source: str = _SOURCE,
 ) -> WindowType:
     return WindowType(
         tag=tag,
@@ -37,9 +38,16 @@ def _window(
         frame_depth=frame_depth,
         shgc=0.35,
         vt=0.5,
-        source=_SOURCE,
+        source=source,
     )
 
+
+_EGRESS_TT = (
+    "Basement escape unit, inswing. Basis: Window Well Supply TTW-3642 (Aluplast 4000 uPVC), "
+    "36 x 42 in. frame, 30 x 36-3/4 in. clear when turned (7.65 sf; R310.2.1 asks 5.7), read "
+    "2026-12-23 at windowwellsupply.com. A seller's sheet: CONFIRM the clear opening and the "
+    "NFRC label on the unit ordered."
+)
 
 WINDOW_TYPES_16_INCH_MODULE = (
     _window("WT-1424", inch(14), ft(2), "awning"),
@@ -76,6 +84,9 @@ WINDOW_TYPES_16_INCH_MODULE = (
     _window("WT-2748-TT-T", inch(27), ft(4), "tilt_turn", tempered=True),
     _window("WT-3048-TT", inch(30), ft(4), "tilt_turn"),
     _window("WT-3048-TT-T", inch(30), ft(4), "tilt_turn", tempered=True),
+    _window("WT-3642-TT", ft(3), ft(3, 6), "tilt_turn", source=_EGRESS_TT),
+    # R308.4.7: over a patio whose stair foot is within 5' of the glass.
+    _window("WT-3642-TT-T", ft(3), ft(3, 6), "tilt_turn", tempered=True, source=_EGRESS_TT),
     _window("WT-2736-HP", inch(27), ft(3), "fixed", u_factor=u_us(0.14), frame_depth=inch(4)),
     _window("WT-2754-HP", inch(27), ft(4, 6), "fixed", u_factor=u_us(0.14), frame_depth=inch(4)),
     _window("WT-3048-HP", inch(30), ft(4), "fixed", u_factor=u_us(0.14), frame_depth=inch(4)),

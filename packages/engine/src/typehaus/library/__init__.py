@@ -119,7 +119,11 @@ from typehaus.library.placeables import (
     STARTER_FURNITURE_TYPES,
 )
 from typehaus.library.plants import PLANT_MATERIALS, PLANT_TYPES
-from typehaus.library.railings import ALL_RAILING_TYPES, RAILING_PRODUCTS
+from typehaus.library.railings import (
+    ALL_RAILING_TYPES,
+    RAILING_EXT_STEEL_HANDRAIL_KIT,
+    RAILING_PRODUCTS,
+)
 from typehaus.library.stair_kits import (
     MYLEN_CONDOR_60,
     MYLEN_CONDOR_60_CLEAR_WIDTH,
@@ -130,6 +134,8 @@ from typehaus.library.stair_kits import (
     mylen_condor_60,
 )
 from typehaus.library.window_wells import (
+    BLOCK_WELL_STANDARD,
+    CAST_WELL_ROW,
     WINDOW_WELL_COVER,
     WINDOW_WELL_LADDER,
     WINDOW_WELL_PRODUCTS,
@@ -235,13 +241,14 @@ __all__ = [
     "ALL_DOOR_TYPES",
     "DT_POCKET_INT_36",
     "DT_POCKET_INT_48",
-    "ALL_RAILING_TYPES",
+    "ALL_RAILING_TYPES", "RAILING_EXT_STEEL_HANDRAIL_KIT",
     "RAILING_PRODUCTS",
     "WINDOW_TYPES_16_INCH_MODULE",
     "MYLEN_CONDOR_60", "MYLEN_CONDOR_60_CLEAR_WIDTH", "MYLEN_CONDOR_60_DETAIL",
     "MYLEN_CONDOR_60_RISE", "MYLEN_CONDOR_60_TREAD_THICKNESS", "STAIR_KIT_PRODUCTS",
     "mylen_condor_60",
     "PLANT_MATERIALS", "PLANT_TYPES",
+    "BLOCK_WELL_STANDARD", "CAST_WELL_ROW",
     "WINDOW_WELL_ROWS", "WINDOW_WELL_COVER", "WINDOW_WELL_LADDER", "WINDOW_WELL_PRODUCTS",
     "ALL_ELECTRICAL_DEVICE_TYPES",
     "ALL_REGISTER_TYPES",

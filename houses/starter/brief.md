@@ -20,7 +20,9 @@ default needs it. Its hand-worked numbers are in `notes/starter_basis.md`.
     study with a door; the primary with a framed walk-in and a private 3/4 bath, each
     reached from the bedroom (the walk-in's wall sits on y=14', not over BM-FLUSH at y=13', so the
     primary's ducts can reach it); linen at the landing;
-  - basement: unfinished mechanical, with an egress window (Minn. R. 1309.0310).
+  - basement: unfinished mechanical, with a 36 x 42 egress window (Minn. R. 1309.0310) that opens
+    south onto a small sunken patio: room for a lounger and a chair, a steel stair up to a gate, no
+    engineering (decision 191).
 - **Climate:** Minnesota, zone 6/7. Pg 50 psf; V_ult 115 mph, Exposure B, Risk Category II.
 - **Envelope targets** (`preferences.toml`):
   - windows U-0.28 (Andersen 100), sized from a room schedule, not a WWR rule;
@@ -40,6 +42,8 @@ default needs it. Its hand-worked numbers are in `notes/starter_basis.md`.
   and one behind that takes sun or part shade. They should please people who do not know prairie
   plants: low care, dense enough to shade out weeds, flowers early and late, seed heads in fall and
   red stems in winter (decision 189, `notes/rain_gardens.md`).
+- **Front walk:** one straight 3' concrete walk joins the drive, the front steps and the patio gate.
+  Arctic Fire dogwoods screen the patio.
 - **Budget:** lowest first cost that still lasts. Prefer retail parts, prescriptive table rows
   and plain details over engineered or custom work. The trusses are a supplier order: their
   criteria and reactions are on the drawings, not engineered here.

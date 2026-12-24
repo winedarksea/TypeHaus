@@ -24,6 +24,43 @@ def _row(item: str, quantity: float, unit: str, product: str | None, tags: list[
             "basis": basis, "tags": sorted(tags)}
 
 
+#: The rows the concrete crew bids; the stone and the dig stay the excavator's.
+CAST_CONCRETE_ITEMS = ("court wall concrete", "court footing concrete", "court slab concrete",
+                       "court wall forms", "court vertical bar", "court horizontal bar",
+                       "window opening bar")
+
+
+def _cast_rows(w: Any, tag: list[str]) -> list[dict[str, Any]]:
+    """A cast court (#191): pours by the yard, forms by the SF of face, bar by the LF."""
+    c = w.cast
+    rows = [
+        _row("court wall concrete", c.wall_m3 * _CY, "cy", None, tag,
+             "one pour with the basement walls"),
+        _row("court footing concrete", c.footing_m3 * _CY, "cy", None, tag,
+             "one pour with the basement footings"),
+        _row("court wall forms", c.form_m2 * _SF, "SF", None, tag, "both faces"),
+        _row("court vertical bar", c.vertical_bar_m / _FT, "LF", f"#{c.vertical_bar}", tag,
+             f'{c.vertical_spacing_m / 0.0254:g}" o.c., near the soil face'),
+        _row("court horizontal bar", c.horizontal_bar_m / _FT, "LF", f"#{c.horizontal_bar}", tag,
+             f"{c.horizontal_rows} rows, with corner laps and legs into the house wall"),
+        *(_row("window opening bar", metres / _FT, "LF", f"#{bars[1]}", tag, where)
+          for bars, metres, where in (
+              (c.lintel_bars, c.lintel_bar_m, "over the window, in the basement wall"),
+              (c.jamb_bars, c.jamb_bar_m, "each side of the window, full height")) if bars),
+        _row("well bed stone", w.bed_m3 * _CY, "cy", None, tag,
+             "washed, footing top to slab, and in the slab's openings"),
+    ]
+    if w.drain_column_m3:
+        rows.append(_row("well drain-column stone", w.drain_column_m3 * _CY, "cy", None, tag,
+                         "trench beside the house footing, down to its drain tile"))
+    if c.slab_m3:
+        rows.insert(2, _row("court slab concrete", c.slab_m3 * _CY, "cy", None, tag,
+                            f'{c.slab_thickness_m / 0.0254:g}" tight to the walls'))
+    if w.over_dig_m3:
+        rows.append(_row("well over-dig", w.over_dig_m3 * _CY, "cy", None, tag, "bank"))
+    return rows
+
+
 def window_well_takeoff(model: Any) -> list[dict[str, Any]]:
     from typehaus.resolve.window_wells import window_well_standard
 
@@ -31,6 +68,9 @@ def window_well_takeoff(model: Any) -> list[dict[str, Any]]:
     standard = window_well_standard(model.plan)
     for w in sorted(getattr(model, "window_wells", ()), key=lambda r: r.uid):
         tag = [w.tag]
+        if w.cast is not None:
+            rows += _cast_rows(w, tag)
+            continue
         if w.construction == "segmental_block":
             rows.append(_row("well block", w.units, "ea", w.product_ref, tag,
                              f"{w.courses} courses"))

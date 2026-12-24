@@ -1,12 +1,22 @@
 """Escape-well construction rows, cover, ladder and buck parts (decision #172).
 
-Identity only: no prices. Dimensions are the retail listings named in each ``source``;
-confirm the unit at purchase.
+``BLOCK_WELL_STANDARD`` is a ready-made covered block well with a ladder; ``CAST_WELL_ROW`` is
+the sunken court poured with the basement (decision #191). Identity only: no prices.
+Dimensions are the retail listings named in each ``source``; confirm the unit at purchase.
 """
 
 from __future__ import annotations
 
-from typehaus.model import Product, WellConstructionRow, WellCoverRow, WellLadderRow
+from typehaus.library.assemblies.foundation import _BASEMENT_WALL_MIX, _FOOTING_MIX
+from typehaus.library.assemblies.garage import SALTED_EXTERIOR_MIX
+from typehaus.model import (
+    CastWellSpec,
+    Product,
+    WellConstructionRow,
+    WellCoverRow,
+    WellLadderRow,
+    WindowWellStandard,
+)
 from typehaus.quantities import inch
 
 _PAVESTONE = ("Pavestone RockWall Small, Home Depot listings read 2026-12-20: 4 in. H x 11.75 in. "
@@ -35,6 +45,16 @@ WINDOW_WELL_PRODUCTS = (
             name="Galvanized bolt-on well ladder",
             source="Retail egress ladder; rungs per R310.2.3.1. Model CONFIRM, and that its "
                    "install guide allows fixing the brackets to dry-stacked garden block"),
+    Product(tag="PROD-STRINGER-STEEL-4", brand="Pylex", model="13904",
+            name="Black steel stair stringer, 4 treads, 7-1/2 x 10-1/4 in.",
+            source="Pylex 13901-07 guide (2024-02-07): 37-1/2 in. ideal rise, 41 in. long, 100 psf "
+                   "allowable at 66 in. spacing or less, two 2x6 per tread. The guide lags the "
+                   "top flange to a wood rim: CONFIRM the anchors into a concrete wall"),
+    Product(tag="PROD-GATE-KIT", brand="Adjust-A-Gate", model="AG36-36",
+            name="Adjustable steel gate frame, 30-60 in. opening, 34 in. high, with latch",
+            source="Retail listing read 2026-12-23: hinges screw to a 4x4 post; no wood, no lock"),
+    Product(tag="PROD-GATE-SHEET", brand="(retail)", model="16 ga A606-4 sheet, 36 x 48 in.",
+            name="Weathering-steel gate skin", source="Metal-supply listing; size CONFIRM"),
     Product(tag="PROD-CONCRETE-SCREW", brand="(retail)", model="3/16 x 3-1/4 in. masonry screw",
             name="Masonry screw fixing a window buck to concrete",
             source="Tapcon-class screw, 1 in. min. embedment, 16 in. o.c. per buck piece"),
@@ -42,6 +62,17 @@ WINDOW_WELL_PRODUCTS = (
             name="Termination bar closing the cut dimple board over a window head",
             source="Pre-punched aluminium termination bar, sealant-capped"),
 )
+
+#: Minn. R. 1309.0404 Table R404.1.1(5): 8" walls free at the top. #4 @ 40" is its heaviest
+#: bar for a 5' wall holding 4' or 5', so any listed soil passes. A bigger bar does not fit:
+#: 2" of soil-side cover puts a #6's centre at 2 3/8", an 1/8" inside note c's 2 1/2".
+CAST_WELL_ROW = WellConstructionRow(
+    kind="cast_concrete", material_ref="concrete", wall_thickness=inch(8),
+    source="Minn. R. 1309.0404 Table R404.1.1(5), 8 in. wall, 5 ft tall, 4 ft of backfill",
+    cast=CastWellSpec(
+        concrete=_BASEMENT_WALL_MIX, footing_concrete=_FOOTING_MIX,
+        slab_concrete=SALTED_EXTERIOR_MIX, vertical_bar=4, vertical_spacing=inch(40),
+        bar_centre_from_soil=inch(2.25), lintel_bars=(2, 4), jamb_bars=(1, 6)))
 
 WINDOW_WELL_ROWS = (
     WellConstructionRow(kind="segmental_block", material_ref="retaining-block",
@@ -64,3 +95,13 @@ WINDOW_WELL_COVER = WellCoverRow(product_ref="PROD-WELL-COVER", slope=0.25,
 WINDOW_WELL_LADDER = WellLadderRow(product_ref="PROD-WELL-LADDER",
                                    source="R310.2.3.1: rungs 12 in. wide min., 18 in. o.c. max., "
                                           "3 in. off the wall min., 6 in. encroachment max.")
+
+#: The starter's first escape well, whole: set it on a plan in place of the cast court.
+BLOCK_WELL_STANDARD = WindowWellStandard(
+    tag="WINDOW-WELL-STANDARD", rows=WINDOW_WELL_ROWS, default="segmental_block",
+    rim_above_grade=inch(2), floor_below_sill=inch(4), bed_depth=inch(12),
+    side_clearance=inch(6),
+    cover=WINDOW_WELL_COVER.model_copy(update={"slope": 0.1}), ladder=WINDOW_WELL_LADDER,
+    fabric_material_ref="geotextile-separation",
+    source="IRC R310.2.3 (9 sf, 36 in.), R310.2.3.1 (ladder over 44 in.), R310.2.3.2 "
+           "(drainage), R310.4 (cover)")

@@ -183,7 +183,7 @@ SYMBOL_NAMES = (UNIFI_ACCESS_POINT_SYMBOLS
     "desk", "wall-desk", "footrest", "fixed-ladder", "fixed-ladder-flush", "floor-hatch",
     "drawer-desk", "sit-stand-desk",
     "sektion-drawer-base", "dresser", "chest", "nightstand", "media-console", "bookcase",
-    "rolling-cart",
+    "rolling-cart", "step-unit",
     "hemnes-bookcase", "corner-bookcase", "slat-partition",
     "sektion-tall-drawers", "sektion-tall-open-lower", "sektion-cover-panel",
     "sektion-seat-base", "sektion-open-high", "sektion-open-base",

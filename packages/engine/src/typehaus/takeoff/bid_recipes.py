@@ -114,7 +114,7 @@ SHAPES: dict[str, Shape] = {
     "footing_bedding": Shape("Footing bedding", _members, "cy"),
     "excavation": Shape("Excavation, backfill and drain columns", _basis,
                         unit_of=lambda row: str(row.get("unit") or "cy")),
-    "window_wells": Shape("Escape wells: block, stone, fabric, cover; window bucks", _basis,
+    "window_wells": Shape("Escape wells: walls, stone, fabric, cover; window bucks", _basis,
                           unit_of=lambda row: str(row.get("unit") or "ea")),
     "pipe_runs": Shape("Pipe, by system and size", _runs, "LF"),
     "pipe_fittings": Shape("Pipe fittings, by the piece"),

@@ -302,6 +302,8 @@ _PALETTE: dict[str, tuple[float, float, float, float]] = {
     # a clear grey; the ladder galvanized; a concrete window's buck treated wood.
     "window_well_wall": (0.66, 0.64, 0.61, 1.0),
     "window_well_cap": (0.70, 0.68, 0.65, 1.0),
+    "window_well_footing": (0.48, 0.49, 0.50, 1.0),
+    "window_well_slab": (0.62, 0.62, 0.60, 1.0),
     "window_well_stone": (0.62, 0.60, 0.55, 1.0),
     "window_well_drain_column": (0.62, 0.60, 0.55, 1.0),
     "window_well_cover": (0.80, 0.84, 0.86, 0.45),

@@ -18,6 +18,7 @@ from typehaus.library import (
     ALL_ELECTRICAL_DEVICE_TYPES,
     PLANT_MATERIALS,
     PLANT_TYPES,
+    RAILING_EXT_STEEL_HANDRAIL_KIT,
     STANDARD_DOOR_TYPES,
     STARTER_FURNITURE_PRODUCTS,
     STARTER_FURNITURE_TYPES,
@@ -30,7 +31,7 @@ from plan import (assemblies, attic_access, braced_walls, circuits, ducts, ducts
                   electrical_service, electrical_upper, exhaust, exterior, gas, grounding_types,
                   furnace_vent, kitchen, kitchen_types, lighting_types, lineset, mep, mep_equipment, mep_types, millwork, placeables, plumbing, roof,
                   siding_selection, site, supply, views)
-from plan import earthwork, landscape, window_wells
+from plan import basement_types, court, earthwork, landscape, window_wells
 from plan.storeys import basement, garage, garage_foundation, main, upper
 
 format_version = 1
@@ -61,14 +62,16 @@ _library = Library(
                   for t in STANDARD_DOOR_TYPES if t.tag == "DT-EXT-SWING36"),
                 DT_EXT_OVERHEAD108),
     window_types=_WINDOW_TYPES,
+    railing_types=(RAILING_EXT_STEEL_HANDRAIL_KIT,),
     electrical_device_types=(*ALL_ELECTRICAL_DEVICE_TYPES, *circuits.PANEL_TYPES,
                              *lighting_types.LUMINAIRE_TYPES, *lighting_types.DEVICE_TYPES, *kitchen_types.KITCHEN_DEVICE_TYPES,
                              *grounding_types.GROUNDING_DEVICE_TYPES),
     furniture_types=(*STARTER_FURNITURE_TYPES, *lighting_types.MIRROR_TYPES,
+                     basement_types.STEP_UNIT,
                      *kitchen_types.KITCHEN_FURNITURE_TYPES),
     products=(*STARTER_FURNITURE_PRODUCTS, TREX_ENHANCE_BASICS_PRODUCT,
               *grounding_types.GROUNDING_PRODUCTS, *ducts.DUCT_PRODUCTS, *lineset.LINESET_PRODUCTS,
-              *attic_access.ATTIC_HATCH_PRODUCTS, *WINDOW_WELL_PRODUCTS,
+              *attic_access.ATTIC_HATCH_PRODUCTS, *WINDOW_WELL_PRODUCTS, basement_types.GRAB_BAR,
               *siding_selection.SIDING_PRODUCTS, *mep_types.VANITY_PRODUCTS,
               *lighting_types.LIGHTING_PRODUCTS, *kitchen_types.KITCHEN_PRODUCTS),
     fixture_types=mep_types.FIXTURE_TYPES,
@@ -124,8 +127,9 @@ PLAN = (
         "basement",
         [*basement.NODES, *basement.WALLS, *basement.FOOTINGS,
          *garage_foundation.NODES, *garage_foundation.WALLS, *garage_foundation.FOOTINGS, *earthwork.EXCAVATION, *basement.BEDDINGS, *basement.SLABS,
-         *basement.OPENINGS, *basement.WELLS, *window_wells.WINDOW_WELL_STANDARD,
+         *basement.OPENINGS, *court.COURT, *window_wells.WINDOW_WELL_STANDARD,
          *basement.STAIRS, *basement.RAILINGS, *basement.ROOMS, *basement.ALARMS,
+         *placeables.BASEMENT_PLACEABLES,
          *_on(PLUMBING_ON, mep.SUMP, mep.SUMP_DISCHARGE, mep.RISER, plumbing.DRAINS_BASEMENT,
               plumbing.SLEEVES_BASEMENT, plumbing.CLEANOUTS_BASEMENT, supply.PIPE_INSULATION,
               supply.SLEEVES_SUPPLY, supply.SUPPLY_BASEMENT, supply.SUPPLY_UPPER,
@@ -142,8 +146,9 @@ PLAN = (
         [*main.NODES, *main.WALLS, *main.OPENINGS, *main.ROOMS, *main.FLOOR,
          *main.FLOOR_OPENINGS, *main.BEAMS, *main.STAIRS, *main.RAILINGS,
          *main.ALARMS, *placeables.MAIN_PLACEABLES, *kitchen.KITCHEN, *exterior.SLABS, *exterior.STAIRS,
+         *court.COURT_STAIRS, *court.COURT_RAILS, *court.COURT_WALK, *court.COURT_SECTIONS,
          *landscape.RAIN_GARDENS, *landscape.FRONT_PLANTS, *landscape.BACK_PLANTS,
-         *landscape.DOOR_SHRUBS,
+         *landscape.DOOR_SHRUBS, *landscape.COURT_SHRUBS,
          *_on(PLUMBING_ON, mep.DECK_HOLES_MAIN, plumbing.DRAINS_MAIN, plumbing.VENTS_MAIN,
               plumbing.CLEANOUTS_MAIN, mep.LAUNDRY_MAIN, mep.CLEANOUTS_LAUNDRY, mep.VENT_LAUNDRY,
               supply.HOSE_BIBS_MAIN, supply.HOSE_BIB_SEALS_MAIN, supply.HOSE_BIB_BACKING_MAIN),

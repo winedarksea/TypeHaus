@@ -383,7 +383,7 @@ def _sleeve_in(model: ResolvedModel, sleeve, marks: FoundationMarks) -> str:
 
 
 def _sleeve_schedule(model: ResolvedModel, marks: FoundationMarks) -> ScheduleTable:
-    boxes = structures(model)
+    boxes = structures(model, courts=False)
     rows: list[tuple[str, ...]] = []
     for sleeve in cast_sleeves(model):
         box = structure_box(boxes, sleeve.center)

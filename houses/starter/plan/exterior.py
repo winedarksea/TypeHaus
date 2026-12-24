@@ -36,6 +36,7 @@ STOOP_TIER = Assembly(
 # The walk pad each flight's foot lands on: 4" on 4" of stone, at grade.
 WALK_PAD = Assembly(
     tag="WALK_PAD_4",
+    role="flatwork",
     layers=(
         Layer(name="concrete", material_ref="concrete", thickness=inch(4.0),
               function=LayerFunction.STRUCTURE,

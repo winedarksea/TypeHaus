@@ -184,6 +184,21 @@ def _labels(model: ResolvedModel, marks: FoundationMarks, part: Part, scale: flo
             out.append(point_label(f"foundation:post-{post.tag}", marks.column[post.tag], (x, y),
                                    0.15, scale, within, 65))
     out += _slab_labels(model, marks, part, scale, within)
+    for well in model.window_wells:
+        shape = Polygon(well.inner_ring)
+        if well.cast is not None and part.holds(shape.centroid.y):
+            slab = f"{inches(well.cast.slab_thickness_m)} SLAB, SEE NOTE"
+            out.append(area_label(f"foundation:court-{well.tag}", f"SUNKEN PATIO\n{slab}",
+                                  "SUNKEN PATIO", shape, scale, within,
+                                  [Polygon(r) for r in well.cast.opening_rings]))
+            for n, ring in enumerate(well.cast.opening_rings):
+                spot = Polygon(ring).centroid
+                out.append(point_label(f"foundation:court-{well.tag}-open-{n}", "STONE",
+                                       (spot.x, spot.y), 0.15, scale, within, 65))
+            if well.cast.notch_ring is not None:
+                spot = Polygon(well.cast.notch_ring).centroid
+                out.append(point_label(f"foundation:court-{well.tag}-notch", "LOW WALL, SEE NOTE",
+                                       (spot.x, spot.y), 0.15, scale, within, 65))
     for index, (lower, upper, at) in enumerate(footing_steps(model)):
         if part.holds(at[1]):
             out.append(point_label(

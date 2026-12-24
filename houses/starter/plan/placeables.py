@@ -8,6 +8,12 @@ from typehaus import (Appliance, DeviceKind, DuctSystem, ElectricalDevice, Equip
 # a placed object is written with, so a first placement never needs a hand edit.
 # Rotation 0 puts an object's back at +y (project north).
 
+BASEMENT_PLACEABLES = [
+    # Loose steps up to the escape window's 42" sill; the sash opens over them, hinged west.
+    Furniture(uid="KWW63ACK1W", tag="FU-B-STEPS", type_ref="FURN-STEP-UNIT-36", room="RM-Basement",
+              position=pt(inch(60), inch(27)), rotation=deg(180)),
+]
+
 MAIN_PLACEABLES = [
     # Bath 1 (3/4): the shower at the north end, WC and lavatory on the wet wall W-131.
     Fixture(uid="TNB1GH33DQ", tag="FX-Bath1-SHOWER", type_ref="FX-SHOWER-36", room="RM-Bath1",

@@ -372,7 +372,9 @@
     "window_well_cap": 11709862,
     "window_well_cover": 13424347,
     "window_well_drain_column": 10393996,
+    "window_well_footing": 8027520,
     "window_well_ladder": 11054512,
+    "window_well_slab": 10395289,
     "window_well_stone": 10393996,
     "window_well_wall": 11051932
   },
@@ -632,7 +634,9 @@
     "window_well_cap": 11709862,
     "window_well_cover": 13424347,
     "window_well_drain_column": 10393996,
+    "window_well_footing": 8027520,
     "window_well_ladder": 11054512,
+    "window_well_slab": 10395289,
     "window_well_stone": 10393996,
     "window_well_wall": 11051932
   },
@@ -1031,7 +1035,15 @@
       "earth",
       "drainage"
     ],
+    "window_well_footing": [
+      "concrete",
+      "earth"
+    ],
     "window_well_ladder": [
+      "earth"
+    ],
+    "window_well_slab": [
+      "concrete",
       "earth"
     ],
     "window_well_stone": [
@@ -1174,7 +1186,9 @@
     "window_well_cap": "earth",
     "window_well_cover": "earth",
     "window_well_drain_column": "earth",
+    "window_well_footing": "concrete",
     "window_well_ladder": "earth",
+    "window_well_slab": "concrete",
     "window_well_stone": "earth",
     "window_well_wall": "earth"
   },

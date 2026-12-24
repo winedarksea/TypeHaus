@@ -3,12 +3,14 @@
 Two rules over one parcel: the setback distances, and whether the ring they are measured
 on came from a licensed surveyor at all.
 
-Shapely is already a dependency (checks/advisory, checks/building_science). Distance is
-measured from every wall-axis endpoint to the finite parcel-edge segment the setback
-applies to — a reasonable approximation near corners without a full offset-polygon solve.
+Distance is measured from every wall-axis endpoint and cast-court corner to the finite
+parcel-edge segment the setback applies to — a reasonable approximation near corners without a
+full offset-polygon solve.
 """
 
 from __future__ import annotations
+
+import math
 
 from typehaus.checks._authoring import advisory, failed, passed, unknown
 from typehaus.checks.registry import CheckContext, Tier, check
@@ -75,6 +77,10 @@ def site_setback(ctx: CheckContext) -> list[Finding]:
                 if dist + 1e-6 < spec.distance.meters:
                     shortfall_in = (spec.distance.meters - dist) / M_PER_IN
                     violations.append((wall.tag, shortfall_in))
+        for well in ctx.model.window_wells:  # a cast court's walls are structure (#191)
+            dist = min((Point(p).distance(edge) for p in well.outer_ring), default=math.inf)
+            if well.cast is not None and dist + 1e-6 < spec.distance.meters:
+                violations.append((well.tag, (spec.distance.meters - dist) / M_PER_IN))
         if violations:
             tag, shortfall_in = max(violations, key=lambda item: item[1])
             out.append(_fail(

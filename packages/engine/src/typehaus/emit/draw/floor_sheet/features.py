@@ -12,6 +12,7 @@ from typehaus.emit.draw.floor_sheet.canvas import HARD, NOTE, TAG, Canvas
 from typehaus.emit.draw.floor_sheet.walls import cut_walls, floor_z, wall_shape
 from typehaus.emit.draw.floorplan import _emit_railings, _emit_slabs
 from typehaus.emit.draw.lineweights import LIGHT, PROFILE, REFERENCE
+from typehaus.emit.draw.plan_window_wells import well_rings, well_title, wells_on
 from typehaus.emit.draw.scene import Polyline, SceneBuilder
 from typehaus.emit.draw.stair_symbol import PLAN_CUT_HEIGHT_M, emit_stairs
 from typehaus.model.canvas import canvas_object_types
@@ -164,8 +165,17 @@ def emit_stair_plan(c: Canvas, model: ResolvedModel, storey: str, rings) -> None
     b = SceneBuilder(name="stairs")
     emit_stairs(b, model, storey, rings)
     going = {s.uid: s for s in model.stairs}
+    # A sunken court's stair may be filed on the storey it climbs to; its foot is on this plan.
+    court = {s.uid: s.storey for s in model.stairs if s.storey != storey
+             and any(w.cast is not None and w.cast.steps_ref == s.tag
+                     for w in wells_on(model, storey))}
+    far = SceneBuilder(name="court stairs")
+    for other in sorted(set(court.values())):
+        emit_stairs(far, model, other, rings)
+    nodes = [n for n in b.build().nodes if n.uid not in court]
+    nodes += [n for n in far.build().nodes if n.uid in court]
     runs = []
-    for node in b.build().nodes:
+    for node in nodes:
         if not isinstance(node, Polyline):
             continue
         tag = node.tag or ""
@@ -173,9 +183,10 @@ def emit_stair_plan(c: Canvas, model: ResolvedModel, storey: str, rings) -> None
             runs.append((going[node.uid], list(node.points)))
         elif not tag.endswith(("-arrow", "-start")):
             c.line(node.points, STAIR, node.lineweight, closed=node.closed, soft=1.0)
-    ways = [(stair, path if stair.storey == storey else path[::-1]) for stair, path in runs]
+    ways = [(stair, path if stair.storey == storey or stair.uid in court else path[::-1])
+            for stair, path in runs]
     for index, (stair, path) in enumerate(ways):
-        up = stair.storey == storey
+        up = stair.storey == storey or stair.uid in court
         meets = any(math.dist(path[-1], other[-1]) < 0.4 * c.per
                     for i, (_s, other) in enumerate(ways) if i != index)
         _emit_run(c, _shortened(path, 0.16 * c.per) if meets else path,
@@ -216,14 +227,12 @@ def _emit_run(c: Canvas, path, label: str) -> None:
 
 
 def emit_wells(c: Canvas, model: ResolvedModel, storey: str) -> None:
-    for well in getattr(model, "window_wells", ()):
-        if well.storey != storey:
-            continue
-        for ring in (well.inner_ring, well.outer_ring):
+    for well in wells_on(model, storey):
+        for ring, _key in well_rings(well):
             c.line([to_in(p) for p in ring], "A-FLOR-PLAN", LIGHT, closed=True, soft=1.5)
         at = Polygon([to_in(p) for p in well.inner_ring]).centroid
         if c.holds((at.x, at.y)):
-            c.text((at.x, at.y), "WINDOW WELL", NOTE)
+            c.text((at.x, at.y), well_title(well), NOTE)
 
 
 def standing_on(model: ResolvedModel, shape: Polygon, storey: str) -> list:

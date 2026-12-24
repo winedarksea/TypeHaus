@@ -4,7 +4,7 @@ A ``WindowWell`` names its opening and drain; this finds the host's finish face,
 U-shaped liner on the opening, takes the rim off the highest finished grade against it (the
 ground falls away from the wall, so that is at the house) and the floor off the sill,
 and records the net clear, the casement's sweep and every quantity the takeoff bills. The
-solids are built in ``window_well_solids.py``.
+solids are built in ``window_well_solids.py``; a cast court is ``window_well_cast.py``.
 """
 
 from __future__ import annotations
@@ -129,6 +129,10 @@ def resolve_window_wells(model: ResolvedModel) -> list[Finding]:
 def _resolve(model, storey, well, standard, row, opening, wall, ground: GroundSurface):
     from typehaus.resolve.window_well_solids import well_solids
 
+    if row.kind == "cast_concrete":
+        from typehaus.resolve.window_well_cast import resolve_cast_well
+
+        return resolve_cast_well(model, storey, well, standard, row, opening, wall, ground)
     frame = WellFrame(wall)
     centre = opening.center_along_m
     ro_w = opening.width_m

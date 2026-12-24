@@ -390,8 +390,10 @@ DFU (UPC Table 702.1, each fixture counted on its own, no bath-group discount):
 
 ## 11. Water supply and the HPWH (condensate, 4714.0814)
 <!-- plumbing lane -->
-- **Service.** 1" PEX at 5' cover through W-B-S, 17' west of the sewer (UPC 609.2 keeps
-  them apart). It has a 1" full-port main shutoff 4' up. The meter and backflow device are
+- **Service.** 1" PEX at 5' cover through W-B-S at x=14'-4", under the front walk's
+  west leg and 5' east of the court's open side. The sewer is 12'-6" off at the wall, about 7'-11"
+  out to the street and about 3' lower (UPC 609.2; confirm the city's separation). Inside, it jogs
+  west along the wall to the riser at x=10'. It has a 1" full-port main shutoff 4' up. The meter and backflow device are
   the utility's.
 - **Trunks.** A 1" cold and a 3/4" hot trunk, the hot in R-3.1 sleeve (R403.4.2), run IN
   FS-MAIN's bays (cold 9 1/2" and hot 7 1/2" under the deck) through mid-web holes.
@@ -624,35 +626,77 @@ rated label is authored.
 - **Hood duct.** On the north wall since decision 181 (section 20).
 
 
-## 18. Basement escape well (decision 172, 2026-12-20)
-- **Opening.** WIN-B-EGRESS, WT-3036 casement, sill 44" off W-B-N's base (the footing top,
-  -9'-1 3/8"): -5'-5 3/8", 40" over the slab. R310.2.1 measures from the floor, so the check
-  now adds the wall base's offset to the storey datum (-4").
-- **Derivation** (plan/window_wells.py, `resolve/window_wells.py`). Floor = sill - 4" =
-  -5'-9 3/8"; 12" washed stone under it, bottom -6'-9 3/8"; 4" #57 pad under the first course.
-  The rim clears the highest ground against the well, -2'-0" at the house wall (the ground is
-  -2'-3" at the well's front). 15 x 4" courses + 2" cap from the bed bottom: rim -1'-7 3/8",
-  4 5/8" over grade (14 courses give 5/8"). Depth rim to floor 50": a ladder (R310.2.3.1).
-- **Plan.** Width RO 30" + 2 x 6" = 42", up to the half-block module (5 7/8"): 47"; projection
-  36"; 11.8 sf net clear at the bottom course (each course steps 1/2" back). The 24" sash
-  (30" frame less two 75 mm schematic frames) opens to 90° inside the 36".
-- **Ladder.** On the front well wall, centred on the window, leaning 1/2" per 4" with the courses.
-  Rungs 12", 24", 36", 48" over the floor (50" - 2" over 12" = 4); rails stop at 49", 1" under the rim.
-  By hand, at the floor (12" over the bed bottom, the top of course 3): that course's face is
-  36 + 2 x 1/2 = 37" off the house wall; less 3 1/2" to the rung centre = 33 1/2"; less half the
-  1 1/2" rail = 32 3/4" clear. Encroachment 36 - 32 3/4 = 3 1/4" (6" max). Sash 30 - 2 x 2.953 =
-  24.09", so 8.66" from its open edge to the ladder.
-- **Block count.** Course k centreline (47 + k + 6.75) + 2 x (36 + k/2 + 3.375) over 11.75":
-  12 to 14 a course, 194 units, 14 caps.
-- **Water.** No pipe into the tile (it runs to the sealed SM-RADON). A 12" stone column down
-  the wall face from the pad to FT-B-N's top reaches FB-B-N's tile (R310.2.3.2 PASS without a
-  standpipe); clear polycarbonate cover, releasable from inside (R310.4), at 1:10: its
-  high edge is under the siding, on the foundation wall; fabric on soil sides.
-- **Window.** Cast-in treated 2x buck (its inner face is the RO), self-adhered wrap onto the
-  waterproofing, sloped pan with back dam, termination bar over the head where the dimple
-  board is cut (`resolve/concrete_window_buck.py`); the flashing advisory closes.
-- **Earth.** The well stands inside EX-HOUSE's cut: its footprint and the air in it come off the
-  backfill (no separate over-dig billed).
+## 18. Sunken patio and egress window (decision 191, 2026-12-23)
+Files: `plan/court.py` (the well, stair, gate, walk), `plan/storeys/basement.py` (WIN-B-EGRESS),
+`plan/landscape.py` (dogwoods, chokeberry). Inches; main floor = 0. It replaces decision 172's
+covered block well, which stays in the library as `BLOCK_WELL_STANDARD`.
+
+- **Shape.** A `cast_concrete` window well: three 8" walls poured with W-B-S on the same 20 x 8
+  footing. Clear 104 x 78 (x 8 to 112, y 0 to -78); 56.3 sf, about 46 clear of the stair. Walls -13
+  3/8 to -109 3/8, 11" to 17" over the lawn as a curb. The west wall runs on in line with W-B-W.
+
+| Table R404.1.1(5), no top support, 8" wall, 5' x 4' row | Limit | Drawn |
+|---|---|---|
+| Wall top to slab bottom | 60" | 57 1/2" |
+| Highest grade (-24, at the house) to slab top | 48" | 42 7/8" |
+| Grade under the wall top (note e) | 6" min | 10 5/8" |
+| Vertical bars, soil group ML | #4 @ 56 | #4 @ 40, Grade 60 (8 bars) |
+| Bar centre to the **soil** face (note c) | 2 1/2" max | 2 1/4" |
+| Footing top under the slab (note g) | 16" min | 38 1/2" |
+| Longest wall, for no footing dowels (note h) | 115" (2 x 57 1/2) | 104" |
+
+- **Why there is a slab.** The table (Minn. R. 1309.0404) measures to an interior slab poured tight
+  to the wall. Without one, the fill counts down to the footing, about 7', and the walls need a
+  design. Both slab openings stay 8" off the walls for the same reason.
+- **At the notch** the wall stops at the stair's top step, so note e's 6" is not there. That stretch
+  holds back less soil than the rest; note e keeps soil off framing, and nothing is framed on it.
+- **Open: soil.** Note f assumes 2,000 psf; this template presumes 1,500 until a soils report. By
+  hand the footing puts down (800 + 167 plf) / 1.667' = 580 psf, about 910 with the soil and stone
+  over its toes. `structural.cast_well_wall` stays UNKNOWN on it.
+- **Frost.** The court footing's bottom is 50 1/2" under the court floor (42" needed).
+- **Order of work.** Outside backfill and the stone inside rise **together**, and the slab goes in
+  before the last of the outside fill: the table covers only the finished state.
+- **Floor and water.** 4" slab, top -66 1/16 at the window to -66 7/8 at the south, 1/8"/ft away
+  from the house, 2 11/16" under the sill at the window. Two gravel openings, under the window (x 40
+  to 80) and under the stair, drain to #57 stone. The tile lies lower than that stone, beside the
+  house footing, so a 12" trench of the same stone runs down to it, clear of the court's footings;
+  then SM-RADON. The stone's voids (40%) hold about 15" of rain over the court. Nothing covers it,
+  and the south eave hangs over about the first 24", so roof snow can land by the window: shovel the
+  floor, the stair and the window.
+- **House wall.** The pour cuts W-B-S's dimple board and waterproofing at two 8" strips; its foam is
+  inboard and runs through. The west strip is at the house corner: turn the membrane 6" onto the
+  court wall and lap the W-B-W board over it.
+- **Window.** WT-3642-TT tilt-and-turn, 36 x 42, tempered (R308.4.7), hinged west, centred on the
+  court at x=60 (WIN-101 above is at 64). Sill 42" over the basement floor (44" max). The seller's
+  sheet gives a clear opening of 30 x 36 3/4 = 7.7 sf (5.7 needed); confirm on the maker's drawing.
+- **Lintel over it.** 8 x 8 concrete with (2) #4, d = 5 3/4". Uniform 1.2D + 1.6S + 0.5L with D 650,
+  L 520, S 630 plf = 2,050 plf over 3.5': M = 2,050 x 3.5² / 8 = 3,140 ft-lb against phi Mn 9,290 (a
+  = 1.18", fc 3,000, fy 60). Shear at d 2,090 lb against phi Vc 3,780. The other case, instead of
+  that load and not on top of it: WIN-101's jack stack lands as a 2,200 lb point load, 1,860 ft-lb
+  and 2,030 lb. h is under 10", so no stirrups.
+- **Stair** (ST-COURT). Pylex 13904 4-step steel stringers and 2x6 treads against the south wall: 5
+  risers x 7 1/2", 4 treads x 10 1/4" + 3/4" nose, 36" wide, down west from the notch in the east
+  wall (sill -29 3/16 with the pad). The top open tread is 30" up, so no guard (R312.1.1). Handrail
+  on two posts, 1 3/4" clear of the wall. 42" clear from the window to the stair, 36" at its foot.
+  Maker's table: 100 psf at up to 66" between stringers. Its guide shows lags into wood only:
+  **confirm the anchors into concrete**.
+- **Water at the top.** The pad sits 1/8" to 1/2" under the stair's sill and falls south, past the
+  gate; it can go no lower without breaking R311.7.5.1's 3/8" riser match. The lawn between the walk
+  and the house is filled level with the walk, so water crosses it and goes on: watch for ice in a
+  thaw.
+- **Gate.** 36" high, hinged north, swings out over the pad, clear of a low chokeberry. Latch only,
+  **never a lock**: it is on the escape route (R310.1).
+- **Inside steps** (FU-B-STEPS). A loose three-step unit under the window, treads 10, 20 and 30" up,
+  then 12" to the sill; the open sash passes over it, a grab bar beside. Not required (sill under
+  44") and not fastened. Confirm with the inspector.
+- **Moved for it.** The living room's supply duct and register, to WIN-102 (x=24, y=80), out of the
+  sash's sweep; a basement light; the vents (§19), the water service (§11), the front receptacle.
+- **Setback.** The court passes the old 25' front line, so the placeholder's street line is 5'
+  further south. A real lot needs about 32' in front.
+- **Seating, by dimension only.** A 76 x 27 lounger on the west wall (78" long) and a 27" chair in
+  the north-east corner.
+- **Ask the inspector:** whether the planted yard edge, a drop of over 40" behind a low curb and
+  shrubs, needs a guard.
 
 ## 19. Furnace vent and combustion air (decision 179, 2026-12-21)
 Goodman IOG-2029A, read off the pages: p.12 (PVC/CPVC/ABS, medium- or long-radius 90s), p.13 (never
@@ -663,44 +707,57 @@ front (side views), flue 1 7/8" in from the right side, intake C = 10 1/2" to it
 - **Coil.** EQ-B-COIL (CAPTA2422B3, 17 1/2 x 21) slides back flush with the furnace rear,
   y = 36 1/8", so both stubs clear it. The condensate line, the lineset end, the gas drop
   (y = 34") and the supply trunk's head follow.
+- **West, not south.** The pair left by the south rim until the basement court took that wall;
+  the maker keeps vents off walkways. The west rim is parallel to the joists, so both cross webs.
 - **Flue** (`PR-B-FURN-FLUE` + lagged `PR-B-FURN-FLUE-OUT`), basement-relative, inches:
   | Leg | From -> to | Length |
   |---|---|---|
   | stub up | (184.875, 52.375, 34.5) -> z 60 | 25.50 |
-  | 45 offset | -> (179.875, 52.375, 65) | 7.07 |
-  | up | -> z 89.5 | 24.50 |
-  | west, +1.69 | -> (99, 52.375, 91.19) | 80.89 |
-  | up into the 96-112 bay | -> z 98.5 | 7.31 |
-  | south, +1.13 | -> (99, -1.69, 99.63) | 54.08 |
-  | through the skin, +0.06 | -> (99, -5, 99.69) | 3.31 |
-  | up outside | -> z 134 | 34.31 |
-  | out, +0.1 | -> (99, -9, 134.1) | 4.00 |
-  Developed 240.96" = **20.08 ft**. Turns: 2 x 45 (one 90) + 90s at z 89.5, x 99, z 98.5, the
-  outdoor foot and head = **6 elbows**; Table 4, 040 at 2": 6 elbows -> **50 ft**. PASS.
-  Slopes: 1.69/80.875 x 12 = **0.251"/ft**, 1.13/54.07 x 12 = 0.251 (>= 1/4). Supports (level
-  legs over 5 ft): ceil(80.9/60) + ceil(54.1/60) = **3**. Outdoors (past the skin at y = -1.69):
-  3.31 + 34.31 + 4.00 = 41.6" = **3.47 ft**, all in 1/2" foam. End 134.1 - 81.375 = 52.7" over grade.
+  | 45 offset | -> (179.875, 48, 66.64) | 9.39 |
+  | up | -> z 89.5 | 22.86 |
+  | west, +1.68 | -> (100, 48, 91.18) | 79.89 |
+  | up into the 96-112 bay | -> z 97.6 | 6.42 |
+  | west through webs 96, 80, +0.46 | -> (78, 48, 98.06) | 22.00 |
+  | 45 in the 64-80 bay, +0.21 | -> (71, 41, 98.27) | 9.90 |
+  | west through webs 64-16 and the rim, +1.53 | -> (-1.69, 41, 99.8) | 72.71 |
+  | through the skin, +0.08 | -> (-5, 41, 99.88) | 3.31 |
+  | up outside | -> z 134 | 34.12 |
+  | out, +0.1 | -> (-9, 41, 134.1) | 4.00 |
+  Developed 290.1" = **24.2 ft**. Turns: 4 x 45 (two 90) + 90s at z 89.5, x 100, z 97.6, the
+  outdoor foot and head = **7 elbows**; Table 4, 040 at 2": 7 elbows -> **45 ft**. PASS.
+  Least slope 0.46/22 x 12 = **0.251"/ft** (>= 1/4). Supports (each level leg):
+  ceil(79.9/60) + 1 + 1 + ceil(72.7/60) = **6**. Outdoors 3.31 + 34.12 + 4.00 = 41.4" =
+  **3.45 ft**, all in 1/2" foam. End 134.1 - 81.375 = 52.7" over grade.
 - **Intake** (`PR-B-FURN-INTAKE`):
   | Leg | From -> to | Length |
   |---|---|---|
   | stub up | (195.375, 51.75, 34.5) -> z 58 | 23.50 |
-  | 45 offset | -> (200.25, 48, 64.15) | 8.70 |
-  | up | -> z 89.75 | 25.60 |
-  | west, +1.9 | -> (109, 48, 91.65) | 91.27 |
-  | up | -> z 98.5 | 6.85 |
-  | south, +1.12 | -> (109, -4.75, 99.62) | 52.76 |
-  | up outside | -> z 119.5 | 19.88 |
-  | east | -> (115.25, -4.75, 119.5) | 6.25 |
+  | 45 offset | -> (200.25, 52.375, 62.92) | 6.95 |
+  | up | -> z 89.5 | 26.58 |
+  | west, +2 | -> (104.5, 52.375, 91.5) | 95.77 |
+  | up into the 96-112 bay | -> z 97.65 | 6.15 |
+  | south down the bay, +0.5 | -> (104.5, 28.75, 98.15) | 23.63 |
+  | west through webs 96-16 and the rim, +2.28 | -> (-4.75, 28.75, 100.43) | 109.27 |
+  | up outside | -> z 119.5 | 19.07 |
+  | south | -> (-4.75, 22.5, 119.5) | 6.25 |
   | down into the terminal | -> z 113.9 | 5.60 |
-  Developed 240.41" = **20.03 ft**. Turns: 2 x 45 + 6 x 90 = **7 elbows** -> **45 ft**. PASS.
-  Supports: ceil(91.3/60) + ceil(52.8/60) + ceil(6.25/60) = **4**. Outdoors 2.97 ft.
-- **Pair** (Fig. 19, flue raised): open ends (99, -9) and (115.25, -4.75) are 16.8" apart; the
-  outdoor risers at x 99 and 109 are 10 - 2.375 = 7.6" clear (3-24"); the flue's end is
+  Developed 322.8" = **26.9 ft**. Turns: 2 x 45 + 7 x 90 = **8 elbows** -> **40 ft**. PASS.
+  Supports: ceil(95.8/60) + 1 + ceil(109.25/60) + 1 = **6**. Outdoors 2.9 ft.
+- **Pair** (Fig. 19, flue raised): open ends (-9, 41) and (-4.75, 22.5) are 19.0" apart; the
+  outdoor risers at y 41 and 28.75 are 12.25 - 2.375 = 9.9" clear (3-24"); the flue's end is
   134.1 - 119.5 = **14.6"** over the intake's crown (>= 12"). The intake's U opens 32.5" over
   grade (its terminal body, 30"), the flue 52.7" (>= 12" and the 24" snow line).
-- **Clearances.** West under the ceiling board (93") the pipes run 4 3/8" apart in y, over the
-  return ducts (top 88"); they rise into FS-MAIN's 96-112 bay and
-  bore the rim band at z 99.6, inside its middle third.
+- **Outside clearances.** Flue centre to WIN-102's opening (y 66 1/2) 25.5" (>= 12"), to
+  FX-HB-WEST (y 56) 15", to WIN-101 about 6', and to the court's outside corner (0, 0) 42" in
+  plan (the intake 23"). Nothing on the west side is a walk.
+- **Inside clearances.** Under the ceiling board (93") the pipes run 4 3/8" apart in y, over the
+  return ducts (top 88"). In the joists they pass either side of the living room's return drop
+  (y 32 1/2-46 1/2): the flue 5/16" north, the intake 2 9/16" south; both are over
+  DU-B-ERV-STUDY (top 91 1/2") and under the return boot (101"). The flue's 45s sit in the 64-80
+  bay; the first bays' blocking (y=36) is missed by both.
+- **Web holes.** 2 1/2" for each pipe: six webs each, 21" and more off the south wall's
+  inside face. They stand 19 1/4" apart, then 12 1/4". The west bib's line runs at y=56, 8" off the flue: 5 3/4"
+  between hole edges, over the usual two diameters (5"). The joist maker's hole chart governs.
 
 ## 20. Kitchen (decisions 181 and 185, 2026-12-22)
 Files: `plan/kitchen.py` (placements), `plan/kitchen_types.py` (types, products). Inches; finish

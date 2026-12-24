@@ -43,7 +43,8 @@ KIND_POLICY: dict[str, Treatment] = {
                      "sump", "rain_garden_media", "rain_garden_stone", "planting_soil",
                      "planting_fill", "leader_extension", "drain_column", "site",
                      "window_well_wall", "window_well_cap", "window_well_stone",
-                     "window_well_drain_column", "window_well_cover", "window_well_ladder"), _X),
+                     "window_well_drain_column", "window_well_cover", "window_well_ladder",
+                     "window_well_footing", "window_well_slab"), _X),
     # A downspout stands off the wall on brackets nobody models: printed, it floats.
     "downspout": _X,
     # A wall's skin over a truss: flush with nothing printed behind it.

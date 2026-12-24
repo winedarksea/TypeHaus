@@ -8,7 +8,8 @@ This directory **is the state**: the house is defined by the editable plan sourc
 - `plan/manifest.py` — plain-Python assembler (NOT editable); wires the modules into `PLAN`.
 - `plan/storeys/*.py` — `# haus: editable` element files (Nodes, Walls, Openings, Rooms, Floor).
 - `plan/assemblies.py`, `plan/site.py` — editable library + site.
-- `plan/landscape.py` — the two rain gardens, their planting beds and the front-door shrubs.
+- `plan/court.py` — the sunken patio off the basement window: walls, stair, gate, walk legs.
+- `plan/landscape.py` — the two rain gardens, their planting beds, the front-door shrubs and the patio's dogwoods.
 - `brief.md` / `preferences.toml` — intent / machine-read thresholds.
 - `out/` — generated (model.json, IFC, sheets, render snapshots). **Never hand-edit.**
 
@@ -84,10 +85,11 @@ Routes: `plan/plumbing.py` (DWV), `plan/mep.py` (radon), `plan/supply.py`, `plan
   `SF-M-PRI-CHASE`, between D-108 and the fridge. The other upper rooms take wall stacks.
 - **ERV:** fresh air runs through a 6-port manifold to home-run radials for the bedrooms, study and
   flex. It extracts from the three baths, the laundry and a kitchen pickup; no bath has its own fan.
-- **Furnace vent:** both 2" PVC pipes rise off the cabinet top, run west under the ceiling and
-  out the rim at x=8'-3"/9'-1", then turn up outside (IOG-2029A Fig. 19): 20 ft and 6/7 elbows
-  against Table 4's 50/45 ft, 1/4"/ft back to the furnace, the flue's outdoor leg in 1/2" foam
-  (`notes/starter_basis.md` §19). The coil sits flush with the furnace rear to clear the stubs.
+- **Furnace vent:** both 2" PVC pipes rise off the cabinet top, run west under the ceiling, then
+  through FS-MAIN's webs and out the west rim at y=3'-5"/2'-4 3/4", and turn up outside
+  (IOG-2029A Fig. 19): 24/27 ft and 7/8 elbows against Table 4's 45/40 ft, 1/4"/ft back to the
+  furnace, the flue's outdoor leg in 1/2" foam (`notes/starter_basis.md` §19). Keep them off the
+  south wall: the court is there. The coil sits flush with the furnace rear to clear the stubs.
 - **Hoods:** the range hood vents out a main-floor wall through a `plan/exhaust.py` hood. The dryer
   is a ventless heat pump (`APPL-DRYER-HP`): no duct, cap or makeup path.
 - **Open UNKNOWNs a template keeps:** no Manual J/D per-register `design_cfm`, schematic lineset
@@ -127,7 +129,18 @@ stand at its house end. At the back, `DS-NE` joins `DS-G-NW`'s pipe (`discharge_
 leader), so only `DS-G-NW` is in `RG-BACK`'s `inlet_refs`. Neither basin can shrink at 1". Before moving one, re-read the service lines in
 `plan/site.py`: they end where the house takes them. Plant types come from `library/plants.py`; a
 bed's tag must not extend another's. Move a bed and the note's table moves with it. Open UNKNOWNs:
-the soil test for both, and the front's 4' to the street line.
+the soil test for both, and the front's 9' to the street line.
+
+## The sunken patio is a window well
+
+`WW-B-EGRESS` in `plan/court.py` is a `cast_concrete` `WindowWell` (decision 191,
+`notes/starter_basis.md` §18), poured with W-B-S. Do not author its walls as `Wall`s.
+`structural.cast_well_wall` reads it against Minn. R. 1309.0404 Table R404.1.1(5): keep the slab, its
+openings 8" off the walls, the bars at the **soil** face, and no wall longer than 2x its height.
+Its note f UNKNOWN (2,000 psf) closes with a soils report. Keep clear: 36" in front of the window,
+the sash's inward sweep over `FU-B-STEPS` (loose furniture, `plan/basement_types.py`), and vents,
+duct terminals and buried lines off the patio. The gate never locks. The old covered
+block well is `BLOCK_WELL_STANDARD` in the library.
 
 ## Windows are drywall-wrapped
 

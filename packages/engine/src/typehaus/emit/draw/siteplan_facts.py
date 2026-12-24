@@ -72,6 +72,8 @@ def floor_level(model: ResolvedModel, building) -> str | None:
 def setback_rows(model: ResolvedModel, site: Site) -> list[tuple[str, ...]]:
     parcel = [p.xy_m for p in site.parcel]
     corners = [p for wall in model.walls for p in wall.axis]
+    corners += [p for well in model.window_wells if well.cast is not None  # its walls too (#191)
+                for p in well.outer_ring]
     rows = []
     for spec in site.setbacks if len(parcel) >= 3 else ():
         a, b = parcel[spec.edge % len(parcel)], parcel[(spec.edge + 1) % len(parcel)]

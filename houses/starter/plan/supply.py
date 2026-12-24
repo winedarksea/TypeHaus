@@ -1,8 +1,9 @@
 # haus: editable
 # Water supply (P6b). MN 4714 is the 2018 UPC; 2012 IECC R403.4.2 via Minn. R. 1322.
 #
-# A 1" PEX service enters through W-B-S, 17' west of the sewer (UPC 609.2), at 5' of cover,
-# and rises to the main shutoff. The basement ceiling's underside is ductwork, so the trunks
+# A 1" PEX service enters through W-B-S at x=14'-4", 12'-6" west of the sewer there (UPC
+# 609.2), at 5' of cover and 5' from the sunken patio's open side, which is as cold as grade. It
+# jogs west along the wall to the riser and main shutoff at x=10'. The basement ceiling's underside is ductwork, so the trunks
 # run IN FS-MAIN's joist bays (cold 9 1/2", hot 7 1/2" under the deck), crossing joists
 # through mid-web holes and dipping exposed under the stair well's LVL trimmers (no bore), to two lines either side of the wet wall: 220-240 (Bath 1) and
 # 256-272 (kitchen). A riser pair in W-131's north bay feeds the same layout in FS-UPPER.
@@ -42,7 +43,7 @@ PIPE_INSULATION = [
 
 SLEEVES_SUPPLY = [
     SleevePenetration(uid="SNCJE4XYDZ", tag="SP-B-WATER-SVC", host_ref="W-B-S",
-                      position=pt(inch(120), inch(4)), pipe_diameter=inch(1),
+                      position=pt(inch(172), inch(4)), pipe_diameter=inch(1),
                       sleeve_diameter=inch(2), axis="horizontal", purpose=Service.WATER_COLD,
                       center_elevation=inch(-84)),
 ]
@@ -52,9 +53,10 @@ SLEEVES_SUPPLY = [
 # sink 123.375", DW 111.375"; upper: lav 235.125", WC 223.125", tub 245.125", shower 263.125".
 SUPPLY_BASEMENT = [
     PipeRun(uid="CC3HWXDBGY", tag="PR-B-WATER-SVC", system=PipeSystem.WATER_COLD,
-            path=(pt(inch(120), inch(-120)), pt(inch(120), inch(14)), pt(inch(120), inch(14))),
+            path=(pt(inch(172), inch(-120)), pt(inch(172), inch(14)), pt(inch(120), inch(14)),
+                  pt(inch(120), inch(14))),
             diameter=inch(1), material="pex",
-            elevations=(inch(21.375), inch(21.375), inch(95.875))),
+            elevations=(inch(21.375), inch(21.375), inch(21.375), inch(95.875))),
     PipeRun(uid="57AJ0P44HG", tag="PR-B-CW-TRUNK", system=PipeSystem.WATER_COLD,
             path=(pt(inch(120), inch(14)), pt(inch(120), inch(55)), pt(inch(168), inch(55)),
                   pt(inch(168), inch(212)), pt(inch(168), inch(212)), pt(inch(180), inch(212)),
@@ -143,12 +145,13 @@ SUPPLY_BASEMENT = [
             serves=("AP-Entry-WASHER",)),
     # --- hose bibs: frost-free sillcocks through the rim (walls parallel to the joists, so
     # the barrel runs in a bay), seats in the warm joist bay. West off the trunk's corner;
-    # east off its 168 leg, straight across the webs.
+    # east off its 168 leg, straight across the webs. The west one jogs to y=56 off the trunk,
+    # so its web holes stand two diameters off the furnace flue's (y=48).
     PipeRun(uid="QPKKAN2S9D", tag="PR-B-CW-HB-WEST", system=PipeSystem.WATER_COLD,
-            path=(pt(inch(120), inch(55)), pt(inch(9.0625), inch(55)), pt(inch(9.0625), inch(56)),
-                  pt(inch(9.0625), inch(56))),
+            path=(pt(inch(120), inch(55)), pt(inch(116), inch(55)), pt(inch(116), inch(56)),
+                  pt(inch(9.0625), inch(56)), pt(inch(9.0625), inch(56))),
             diameter=inch(0.75), material="pex", insulation=_R3,
-            elevations=(inch(95.875), inch(95.875), inch(95.875), inch(98.875)),
+            elevations=(inch(95.875), inch(95.875), inch(95.875), inch(95.875), inch(98.875)),
             serves=("FX-HB-WEST",)),
     PipeRun(uid="BNH35XS23N", tag="PR-B-CW-HB-EAST", system=PipeSystem.WATER_COLD,
             path=(pt(inch(168), inch(120)), pt(inch(422.9375), inch(120)),
@@ -241,7 +244,7 @@ SUPPLY_DEVICES_BASEMENT = [
                   model='1" full-port ball valve, lever handle', serves=("PR-B-CW-TRUNK",)),
     # The hose bibs' stops sit in their bays behind a 12x12 ceiling access panel.
     PipeAccessory(uid="F75FSY1B2F", tag="PA-B-HB-WEST-STOP", kind=PipeAccessoryKind.SHUTOFF,
-                  pipe_ref="PR-B-CW-HB-WEST", position=pt(inch(60), inch(55)),
+                  pipe_ref="PR-B-CW-HB-WEST", position=pt(inch(60), inch(56)),
                   accessible=True, room="RM-Basement",
                   model='3/4" quarter-turn ball valve, behind a ceiling access panel',
                   serves=("FX-HB-WEST",)),

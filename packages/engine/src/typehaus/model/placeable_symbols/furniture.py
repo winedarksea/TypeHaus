@@ -85,6 +85,7 @@ from typehaus.model.placeable_symbols._sektion_tall import (
 )
 from typehaus.model.placeable_symbols._sit_stand_desk import sit_stand_desk
 from typehaus.model.placeable_symbols._slat_partition import slat_partition
+from typehaus.model.placeable_symbols._step_unit import step_unit
 from typehaus.model.placeable_symbols._strandmon import strandmon
 from typehaus.model.placeable_symbols._tannforsen import tannforsen_wall
 from typehaus.model.placeable_symbols._tapestry import wall_tapestry
@@ -178,6 +179,7 @@ FURNITURE_SYMBOLS: dict[str, Builder] = {
     "dresser": case(rows=3, cols=2),
     "chest": case(rows=5, cols=1),
     "rolling-cart": rolling_cart,
+    "step-unit": step_unit,
     "nightstand": case(rows=2, cols=1),
     "media-console": case(rows=2, cols=3, pulls=False),
     "bookcase": shelving(shelves=5),
