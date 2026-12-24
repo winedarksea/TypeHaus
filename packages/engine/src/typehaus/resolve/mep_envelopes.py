@@ -81,12 +81,12 @@ class Envelope:
         return max((p.z1_m for p in self.prisms), default=0.0)
 
 
-#: ``1"``, ``1/2"``, ``1-1/2"`` at the head of an insulation spec. Deliberately narrow: a
+#: ``1"``, ``1.5"``, ``1/2"``, ``1-1/2"`` at the head of an insulation spec. Deliberately narrow: a
 #: spec that does not begin with a dimension gets no guess at all. "R-8 wrap" is about two
 #: inches in the trade and this will not say so — an R-value is a thermal claim and an
 #: envelope is a dimensional one, and inferring the second from the first is the kind of
 #: confident nonsense that is worse than an UNKNOWN.
-_THICKNESS = re.compile(r'^\s*(\d+)?\s*[-\s]?\s*(?:(\d+)\s*/\s*(\d+))?\s*(?:"|in\b)')
+_THICKNESS = re.compile(r'^\s*(\d*\.?\d+)?\s*[-\s]?\s*(?:(\d+)\s*/\s*(\d+))?\s*(?:"|in\b)')
 
 
 def insulation_thickness_m(spec: str | None) -> float | None:
