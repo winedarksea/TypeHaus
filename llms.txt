@@ -46,6 +46,7 @@ Quantities are the product; dollars are opt-in and live in each house's `prices.
 - [plans/02-architecture.md](plans/02-architecture.md): architecture
 - [docs/plan-source.md](docs/plan-source.md): ids and the editable plan dialect
 - [plans/TODO.md](plans/TODO.md): open items
+- [plans/library-cleanup.md](plans/library-cleanup.md): open work from the December 2026 library review
 - [CONTRIBUTING.md](CONTRIBUTING.md): promoting house-local items into the shared library
 
 ## Optional
