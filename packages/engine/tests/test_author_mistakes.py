@@ -93,3 +93,15 @@ def test_a_face_binds_the_layer_it_names_not_one_sharing_a_first_word():
     assert offset("gwb-b-ext") == pytest.approx(0.0286)
     assert offset("concrete-int") == pytest.approx(0.0286)  # the alias: same first word
     assert offset("gwbb-ext") == pytest.approx(0.1143)  # no such face: centred
+
+
+def test_an_opening_naming_a_missing_type_or_a_far_node_is_named(bungalow):
+    from typehaus.model import from_node
+
+    plan = _swap(bungalow, "main", "D-3", type_ref="DT-INT-SWING32-SCC")
+    plan = _swap(plan, "main", "WIN-3", position=from_node("N-SXX", inch(70)))
+    model, findings = resolve(plan)
+    _named(findings, "integrity.unknown_opening_type", "D-3", "DT-INT-SWING32-SCC",
+           "DT-INT-SWING32-SC", "main")
+    _named(findings, "integrity.opening_node", "WIN-3", "N-SXX", "N-SX", "main")
+    assert {"D-3", "WIN-3"} <= {o.tag for o in model.openings}  # both still drawn
