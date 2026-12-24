@@ -260,3 +260,26 @@ def test_beam_row_ends_override_cover() -> None:
     got = {b.role: sorted(p[0] / _IN for p in b.path) for b in sink.bars}
     assert got["top-y"] == pytest.approx([-3.0, 123.0])
     assert got["bottom-y"] == pytest.approx([40.0, 80.0])
+
+
+def test_a_beam_row_hooks_only_into_a_wall_its_end_really_meets() -> None:
+    """A wall at 45 degrees whose bounding box holds the beam's end but whose body does not."""
+    from dataclasses import replace
+
+    from typehaus.resolve.rebar.build import _beam_row_ends
+
+    beam, reach, t = _wall(), 60 * _IN, 4 * _IN
+    end = beam.axis[1][0]
+    model = SimpleNamespace(plan=SimpleNamespace(by_tag=lambda _tag: None))
+
+    def top_end(shift):
+        # A 45-degree band whose centreline crosses the beam's axis ``shift`` past its end.
+        ring = tuple((end + shift + x, y) for x, y in (
+            (-reach, -reach - t), (reach, reach - t), (reach, reach + t), (-reach, -reach + t)))
+        support = replace(beam, tag="S", axis=(ring[0], ring[1]),
+                          layers=(replace(beam.layers[0], polygon=ring),))
+        model.walls = [beam, support]
+        return _beam_row_ends(model, beam, None)["top-y"][1]
+
+    assert top_end(0.0) is not None
+    assert top_end(24 * _IN) is None
