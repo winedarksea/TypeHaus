@@ -641,10 +641,15 @@ rated label is authored.
   (fill both faces), under R404.1's 4'.
 - **Bracing.** One story, N and S 22' apart, E 24' from the house's own east line
   (W-102); both read Table R602.10.3(1)'s 30' row at V 115 Exp B. N needs 14.6' WSP (two 8' panels, 16');
-  S needs 4.3' CS-PF (34" + 19 1/2" + 17" = 5.9'). S's west end tees into W-102's 166" panel,
-  its R602.10.7 return. E needs 14.6' WSP, 16' provided.
-- **West car.** D-G1's centre x=43'-5 1/2"; a 76" car's side at 40'-3 1/2" is 14" clear of the
-  steps (39'-1 3/4").
+  E needs 14.6' WSP, 16' provided. S needs 4.27' CS-G: 34" + 24 9/16" = 4.88'. Its 1/2" gypsum and
+  9' sheets are part of the method. The 12" pier between the doors is no panel. The east pier has
+  1/4" over its 24 5/16" minimum. S's west end is no corner in Figure R602.10.7, so it takes an
+  800 lb hold-down (`garage_reads.md` sections 1, 3 and 5: figure, header reading, soil).
+- **Foam-backed panels.** The house's ZIP R-sheathing counts 0.92 of its length on SPF
+  (`garage_reads.md` section 1).
+- **Doors.** Two 9x7 doors are kept for appearance; one 16x7 door would be cheaper, by roughly $200-375 in materials before installation (retail, December 2026).
+- **West car.** D-G1's centre x=43'-5 1/2"; a 76" car's side at 40'-3 1/2" is 28" clear of the
+  steps (37'-11 3/4").
 - **Separation.** W-1G-W/W-1G-WS 1/2" gypsum on W-102's garage face to the deck, meeting under
   the ridge, holed at D-108 (`resolve/lining_openings.py`); no habitable room over
   the garage, so not Type X (R302.6). D-108 solid core, self-closing (R302.5.1).

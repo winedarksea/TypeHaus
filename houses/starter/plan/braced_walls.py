@@ -4,7 +4,7 @@
 # is a panel; a run crossing a wall butt is authored per wall and merged by the resolver.
 # The two 44 1/2" piers at W-101E/W-201E's east ends are under R602.10.5's 48" and stand alone,
 # so they are not authored. The marker is for `haus fmt`; nothing in the UI moves a panel.
-from typehaus import BracedWallPanel, inch
+from typehaus import BracedWallPanel, Connector, ConnectorKind, inch, pt
 
 MAIN_BRACED_WALLS = [
     BracedWallPanel(uid="WB506W4NTA", tag="BWP-101W-0000", wall_ref="W-101W", start=inch(0), width=inch(50.5), method="WSP"),
@@ -25,18 +25,32 @@ MAIN_BRACED_WALLS = [
     BracedWallPanel(uid="BW8XVQZFPE", tag="BWP-104S-0090", wall_ref="W-104S", start=inch(89.5), width=inch(66.5), method="WSP"),
 ]
 
-# The garage (decision 171): its N and E walls two WSP panels each, one at each end; the door
-# wall's three piers are R602.10.6.4 CS-PF portal frames (16" at 8') on its continuous ZIP.
-# The door wall's west end tees into W-102's sheathed panel BWP-102-0000: that is its
-# Figure R602.10.7 return.
+# The garage (decision 171): its N and E walls two WSP panels each, one at each end. The door
+# wall is Method CS-G (panels beside a garage door under roof load only) on its two end piers;
+# the 12" middle pier is no panel. Gypsum inside and 9' sheets are part of the method. Its west
+# end butts W-102's face, which Figure R602.10.7 does not draw as a corner return, so that panel
+# takes the figure's 800 lb hold-down (end condition 2).
 GARAGE_BRACED_WALLS = [
     BracedWallPanel(uid="WZV704TQHX", tag="BWP-1G-N-0000", wall_ref="W-1G-N", start=inch(0), width=inch(96), method="WSP"),
     BracedWallPanel(uid="8HK9YDME2X", tag="BWP-1G-N-0191", wall_ref="W-1G-N", start=inch(190.5625), width=inch(96), method="WSP"),
     BracedWallPanel(uid="8W73RC7Z3N", tag="BWP-1G-E-0000", wall_ref="W-1G-E", start=inch(0), width=inch(96), method="WSP"),
     BracedWallPanel(uid="EGDS2CAQ23", tag="BWP-1G-E-0168", wall_ref="W-1G-E", start=inch(168), width=inch(96), method="WSP"),
-    BracedWallPanel(uid="R15071CJ1W", tag="BWP-1G-S-0000", wall_ref="W-1G-S", start=inch(0), width=inch(34), method="CS-PF"),
-    BracedWallPanel(uid="N3H8T10FEY", tag="BWP-1G-S-0142", wall_ref="W-1G-S", start=inch(142), width=inch(19.5), method="CS-PF"),
-    BracedWallPanel(uid="BDQ7ZF60MG", tag="BWP-1G-S-0270", wall_ref="W-1G-S", start=inch(269.5), width=inch(17.06), method="CS-PF"),
+    BracedWallPanel(uid="R15071CJ1W", tag="BWP-1G-S-0000", wall_ref="W-1G-S", start=inch(0), width=inch(34), method="CS-G", hold_down_ref="CN-1G-BWHD-SW"),
+    BracedWallPanel(uid="BDQ7ZF60MG", tag="BWP-1G-S-0270", wall_ref="W-1G-S", start=inch(262), width=inch(24.5625), method="CS-G",
+                    note="24 5/16 in minimum: the door cannot move east"),
+]
+
+# HTT4 on the end pack's east face over a cast-in SSTB16: rod 1 5/16" off the stud, 1 3/4" off the
+# stem's outer face, 5 3/4" from the stem's end (Simpson C-C-2026 p. 63 and p. 43).
+GARAGE_BRACED_CONNECTORS = [
+    Connector(uid="7TB10FJMZX", tag="CN-1G-BWHD-SW", kind=ConnectorKind.HOLD_DOWN,
+              position=pt(inch(437.75), inch(49.75)), elevation=inch(-11.875),
+              size="HTT4", axis="x", connects=("W-1G-S", "W-GF-S1"),
+              source="HTT4, (18) 0.148 x 1-1/2 nails into the east face of W-1G-S's end pack; seat on the sill over CN-1G-BWAB-SW. Nut finger tight plus 1/3-1/2 turn by hand (C-C-2026 general note f)."),
+    Connector(uid="6WDQKNGWEZ", tag="CN-1G-BWAB-SW", kind=ConnectorKind.ANCHOR_BOLT,
+              position=pt(inch(437.75), inch(49.75)), elevation=inch(-13.375),
+              size="SSTB16", connects=("W-GF-S1", "W-1G-S"),
+              source="SSTB16 end installation, embedment line at the stem top, AnchorMate holder; #4 bar 3-5in below the top (C-C-2026 p. 43)."),
 ]
 
 

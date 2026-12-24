@@ -23,6 +23,7 @@ from typehaus.resolve.geometry_openings import (
     _WINDOW_TRIM_PROUD_DEPTH_M,
     _exterior_face,
 )
+from typehaus.resolve.lining_openings import lined_openings
 from typehaus.resolve.model import ResolvedModel, ResolvedOpening, ResolvedWall
 from typehaus.resolve.model_window_seat import WindowSeat, frame_mount, mount_seat, orderable_size
 from typehaus.resolve.opening_sill_pan import sill_pan
@@ -169,8 +170,9 @@ def resolve_opening_flashing(model: ResolvedModel, cfg: FlashingConfig = FLASHIN
     walls = {wall.tag: wall for wall in model.walls}
     cleared = {}
     metal = model.plan.project.opening_flashing_material
+    dry = lined_openings(model)  # a garage's house door sheds no weather
     for opening in model.openings:
-        if opening.kind not in ("window", "door"):
+        if opening.kind not in ("window", "door") or opening.tag in dry:
             continue
         wall = walls[opening.host_wall]
         frame = opening_flashing_frame(model, wall, opening)
