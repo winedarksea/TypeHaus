@@ -38,10 +38,10 @@ export async function openLiveHouse(template, { env = {} } = {}) {
   for (const stream of [server.stdout, server.stderr]) stream.on("data", (d) => { log.text += d; });
   for (let deadline = Date.now() + 60_000; ; await sleep(250)) {
     // A busy port makes serve exit while another process answers: trust only our own log.
-    if (/address already in use/i.test(log.text) || server.exitCode !== null) {
+    if (server.exitCode !== null) {
       throw new Error(`haus serve failed to start:\n${log.text}`);
     }
-    if (/Uvicorn running/.test(log.text)) break;
+    if (/^HAUS_READY /m.test(log.text)) break;
     if (Date.now() > deadline) throw new Error(`haus serve never came up:\n${log.text}`);
   }
   const cdpPort = await freePort();

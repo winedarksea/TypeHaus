@@ -54,7 +54,7 @@ const API_PREFIXES = [
   "/model", "/checks", "/details", "/detail", "/plan", "/preview", "/macro",
   "/build", "/undo", "/redo", "/events", "/underlay", "/underlays", "/sheets", "/notes", "/packets",
   "/renders", "/bom", "/costs", "/tasks", "/schedule", "/inspections", "/asset", "/project",
-  "/storeys", "/model.glb", "/model.ifc", "/reports", "/review",
+  "/storeys", "/restart", "/model.glb", "/model.ifc", "/reports", "/review",
 ];
 
 self.addEventListener("install", (event) => {

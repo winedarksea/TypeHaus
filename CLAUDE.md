@@ -334,7 +334,8 @@ before a release, so after changing what one covers, name its file.
 .venv/bin/haus check houses/catlin        # failures only; --only all restores every finding
 .venv/bin/haus check houses/catlin --no-suppress   # lift [checks] suppress: the open-campaign score
 .venv/bin/haus fmt houses/catlin          # mints uids, formats plan source
-.venv/bin/haus serve houses/catlin        # editor; does NOT reload engine code — restart it
+.venv/bin/haus serve houses/catlin        # the app: rebuilds ui/dist if stale, prints HAUS_READY; does NOT reload engine code
+.venv/bin/haus serve houses/catlin --dev  # the same plus Vite hot reload, for editing ui/src
 .venv/bin/haus takeoff houses/catlin      # BOM (+ costs when prices.toml exists)
 .venv/bin/haus render houses/catlin --view plan --fmt png|svg|psd   # docs/review-exports.md
 .venv/bin/haus render houses/catlin --view section --slice SL-S-FIRE  # a house-AUTHORED cut
@@ -535,6 +536,10 @@ After editing `typehaus/routing/`, run
 `pytest packages/engine/tests/test_routing_campaign_cli.py --autorouter` (opt-in, skipped otherwise).
 
 `haus serve` watches `houses/<name>/` only. After editing anything under
-`packages/engine/`, **restart the server** or the viewer shows stale geometry.
+`packages/engine/`, **restart the server** or the viewer shows stale geometry: the page's
+**Restart engine** button, or `curl -X POST <url>restart` (it refuses, and keeps the old server,
+when the engine on disk does not import). A house that does not build is served as its errors
+(`GET /model` without `storeys`), never a crash: `server/build_failure.py` catches whatever load,
+resolve, preferences or checks raise.
 
 see also AGENTS.md

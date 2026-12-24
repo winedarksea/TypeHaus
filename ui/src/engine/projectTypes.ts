@@ -6,8 +6,15 @@ export interface ProjectInfo {
   name: string;
   revision: string;
   templates: string[];
-  // Macro names plus "add_storey", "project_new", "saved_events".
+  // Macro names plus "add_storey", "project_new", "saved_events", and "restart" when
+  // `haus serve` started the server.
   capabilities: string[];
+  // About the server process; absent offline and on an older server.
+  pid?: number;
+  engine?: { imported_mtime: number; source_mtime: number; stale: boolean };
+  url?: string | null;
+  dev?: boolean;
+  ui_build_error?: string | null; // why ui/dist is older than ui/src
 }
 export interface AddStoreyRequest {
   tag: string;

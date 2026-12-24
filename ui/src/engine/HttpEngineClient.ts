@@ -281,6 +281,10 @@ export class HttpEngineClient implements EngineClient {
     return (await res.json()) as ProjectInfo;
   }
 
+  async restartEngine(): Promise<void> {
+    await this.postJson("/restart", {});
+  }
+
   addStorey(request: AddStoreyRequest): Promise<AddStoreyResult> {
     return this.postJson<AddStoreyResult>("/storeys", request);
   }

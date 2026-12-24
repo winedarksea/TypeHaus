@@ -36,11 +36,13 @@ emitter (→ 20).
 ## Develop
 
 ```bash
-npm install
-# In another terminal, run the engine on the starter house:
-#   PYTHONPATH=packages/engine/src python -m typehaus serve houses/starter --port 8000
-npm run dev            # proxies /model,/plan,/events,… to $HAUS_ENGINE (default :8000)
+npm ci                                             # once, here in ui/
+../.venv/bin/haus serve ../houses/starter --dev    # engine + Vite; open the address it prints
 ```
+
+`--dev` starts Vite with `HAUS_ENGINE` set, so `/model`, `/plan`, `/events` and the rest proxy to
+the engine it started, and stops Vite when it stops. `npm run dev` alone proxies to `:8765`.
+Without `--dev`, `haus serve` rebuilds `dist/` first when anything here is newer.
 
 `npm run build` emits `dist/`, distributed pre-built inside the wheel so
 `pip install typehaus && haus serve` works without node (→ 02). `npm run typecheck` is the CI

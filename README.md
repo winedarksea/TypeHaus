@@ -53,21 +53,20 @@ scripts/verify.sh                                     # standard gate, targets f
 scripts/verify.sh --full                              # exhaustive tests, builds, benchmark, and UI build
 ```
 
-## UI Start
-Two terminal sessions are needed:
+## Start the app
 
-Terminal 1
 ```bash
-.venv/bin/haus serve houses/starter --port 8000
+.venv/bin/haus serve houses/starter          # the app; add --open to open a browser
+.venv/bin/haus serve houses/starter --dev    # for editing ui/src: adds hot reload
 ```
 
-Terminal 2
-```bash
-cd ui && HAUS_ENGINE=http://127.0.0.1:8000 npm run dev
-```
+One command, one address. It rebuilds the editor first when `ui/` changed (this needs Node 20
+and one `npm ci` in `ui/`), takes the next free port if 8765 is busy, and prints
+`HAUS_READY url=… house=… model=ok|error` once the page answers. A house that does not build
+still opens: the page names the file and line, and recovers on the next good save.
 
-`haus serve` watches the house directory only — restart it after editing
-`packages/engine/`, or the viewer keeps serving stale geometry.
+It watches the house only. After an edit under `packages/engine/`, the page shows a
+**Restart engine** button; until you press it you are seeing the old code's geometry.
 
 
 ## Where to look

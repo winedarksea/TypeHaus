@@ -90,17 +90,31 @@ export function LoadErrorBanner() {
 // house directory. So an edit under packages/engine/ changes nothing on screen and reports
 // nothing anywhere — the classic symptom is a correct fix that "did not work". The server
 // stamps the engine tree's mtime into GET /model (server/engine_stamp.py); when it has moved
-// past the mtime the process imported, say so. Restarting the server is the only remedy,
-// so there is no button: a reload would refetch the same stale geometry.
+// past the mtime the process imported, say so. A reload would refetch the same stale geometry,
+// so the button replaces the server process (server/restart_api.py).
 export function EngineStaleBanner() {
-  const model = useStore((s) => s.model);
-  if (!model?.engine?.stale) return null;
+  const stale = useStore((s) => s.buildFailure?.engineStale ?? s.model?.engine?.stale ?? false);
+  const canRestart = useStore((s) => s.project?.capabilities.includes("restart") ?? false);
+  const restarting = useStore((s) => s.restarting);
+  const restartError = useStore((s) => s.restartError);
+  const restartEngine = useStore((s) => s.restartEngine);
+  if (!stale && !restarting && !restartError) return null;
   return (
-    <div className="banner">
+    <div className="banner banner-notice" role="status">
       <span>
-        ⚠ The engine source on disk is newer than the code this server is running. Geometry
-        and checks are being produced by the old modules — restart <code>haus serve</code>.
+        ⚠ The engine source on disk is newer than the code this server is running.{" "}
+        {canRestart
+          ? "Restarting loads it and clears the undo history."
+          : <>Geometry and checks come from the old modules: restart <code>haus serve</code>.</>}
       </span>
+      {canRestart && (
+        <button className="btn" disabled={restarting} onClick={() => void restartEngine()}>
+          {restarting ? "Restarting…" : "Restart engine"}
+        </button>
+      )}
+      {restartError && (
+        <div className="banner-output"><pre>{restartError}</pre></div>
+      )}
     </div>
   );
 }

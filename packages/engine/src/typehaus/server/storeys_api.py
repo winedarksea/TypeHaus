@@ -12,6 +12,8 @@ import shlex
 from pathlib import Path
 from typing import Any
 
+from typehaus.server.restart_api import ServeLaunch, launch_fields
+
 EXTRA_CAPABILITIES = ("add_storey", "project_new", "saved_events")
 
 
@@ -102,7 +104,8 @@ def new_project(body: dict[str, Any], root: Path | None = None) -> dict[str, Any
             "command": f"haus serve {shlex.quote(str(directory))}"}
 
 
-def register_storeys_routes(app: Any, state: Any, bus: Any) -> None:
+def register_storeys_routes(app: Any, state: Any, bus: Any,
+                            launch: ServeLaunch | None = None) -> None:
     """Register before the SPA catch-all (see ``register_documents_routes``)."""
     from fastapi.responses import JSONResponse
     from starlette.concurrency import run_in_threadpool
@@ -121,7 +124,8 @@ def register_storeys_routes(app: Any, state: Any, bus: Any) -> None:
             "name": plan.project.name if plan is not None else state.house_dir.name,
             "revision": state.revision(),
             "templates": list(TEMPLATES),
-            "capabilities": capabilities(),
+            "capabilities": sorted([*capabilities(), *(["restart"] if launch else [])]),
+            **launch_fields(launch),
         })
 
     @app.post("/project/new")

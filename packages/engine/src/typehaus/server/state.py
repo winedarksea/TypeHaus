@@ -20,10 +20,10 @@ edits in the watcher.
 
 from __future__ import annotations
 
+import contextlib
 import dataclasses
 import json
 import logging
-import os
 import queue
 import threading
 import time
@@ -33,14 +33,16 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from typehaus.checks import load_preferences
+from typehaus.checks import Preferences, load_preferences
 from typehaus.findings import Finding, Severity
 from typehaus.model.plan import PlanModel
 from typehaus.model.remap import MutationResult
 from typehaus.resolve import resolve, resolve_preview
 from typehaus.resolve.model import ResolvedModel
+from typehaus.server.build_failure import BUILD_ERRORS, failure_finding
 from typehaus.server.model_json import load_variant_catalog, model_to_dict, preview_to_dict
 from typehaus.server.model_payload import PayloadCache
+from typehaus.server.state_helpers import debug_delay, plan_dump
 from typehaus.source import load_plan
 from typehaus.source.coordinator import ProjectCoordinator
 from typehaus.source.inmemory import InMemoryApplyError, apply_ops_to_plan, can_apply_in_memory
@@ -67,14 +69,16 @@ class ProjectState:
     plan: PlanModel | None = None
     provenance: Provenance = field(default_factory=Provenance)
     findings: list[Finding] = field(default_factory=list)
-    # Load-time (loader/dialect) findings from the last source load, kept apart so the fast
-    # path — which never reloads source — can carry them forward instead of dropping them.
+    # Load-time findings from the last source load, for the fast path to carry forward.
     _load_findings: list[Finding] = field(default_factory=list)
     _resolve_findings: list[Finding] = field(default_factory=list)
     ok: bool = False
     # True between a resolve landing and its (async, Phase 3) check-tier job completing;
     # `findings`/`ok` reflect resolve-time findings only for that window.
     checks_pending: bool = False
+    _checks_crashed: bool = False
+    # As of the last rebuild or edit, so a bad save never breaks a GET /model.
+    _preferences: Preferences = field(default_factory=Preferences)
     # Per-stage rebuild timings in milliseconds (Phase 0). Surfaced via model_json()["perf"].
     timings: dict[str, float] = field(default_factory=dict)
     # Hash of the house's on-disk plan source as of the last `rebuild()` — unlike `_revision`
@@ -143,24 +147,37 @@ class ProjectState:
     def rebuild(self) -> None:
         """Reload plan source, re-resolve, and refresh findings (the shared rebuild path)."""
         with self._lock:
-            self._payload.invalidate()
-            timings: dict[str, float] = {}
-            t0 = time.perf_counter()
-            result = load_plan(self.house_dir)
-            timings["load_plan"] = (time.perf_counter() - t0) * 1000.0
-            timings.update({f"load_plan.{k}": v for k, v in result.timings.items()})
-            self.content_hash = result.content_hash
-            self.provenance = result.provenance
-            self.findings = list(result.findings)
-            self._load_findings = list(result.findings)
-            self.plan = result.plan
-            if result.plan is None:
-                self.model = None
-                self.ok = False
-                self.timings = timings
-                self._bump_revision()
-                return
-            self._resolve_and_check(result.plan, timings, list(result.findings))
+            self.timings = timings = {}
+            findings: list[Finding] = []
+            stage = "loading the plan"
+            try:
+                t0 = time.perf_counter()
+                result = load_plan(self.house_dir)
+                timings["load_plan"] = (time.perf_counter() - t0) * 1000.0
+                timings.update({f"load_plan.{k}": v for k, v in result.timings.items()})
+                self.content_hash = result.content_hash
+                self.provenance = result.provenance
+                findings = list(result.findings)
+                if result.plan is None:
+                    return self._set_broken(findings)
+                stage = "reading preferences.toml"
+                self._preferences = load_preferences(self.house_dir)
+                stage = "resolving the plan"
+                self._resolve_and_check(result.plan, timings, findings)
+            except BUILD_ERRORS as exc:
+                self._set_broken([*findings, failure_finding(self.house_dir, exc, stage)])
+
+    def _set_broken(self, findings: list[Finding]) -> None:
+        """No model: ``GET /model`` serves the findings alone until a rebuild succeeds."""
+        self.model = self.plan = None
+        self.findings = self._load_findings = findings
+        self.ok = self.checks_pending = False
+        self._bump_revision()
+
+    @property
+    def broken(self) -> bool:
+        """True while any house file might hold the fix, so the watcher listens to them all."""
+        return self.model is None or self._checks_crashed
 
     def _resolve_and_check(
         self, plan: PlanModel, timings: dict[str, float], base_findings: list[Finding]
@@ -173,10 +190,8 @@ class ProjectState:
         ``loader.uneditable_movable_element`` reaches ``GET /model`` instead of being
         overwritten here.
 
-        ``self.ok``/``self.findings`` reflect load+resolve-time findings alone until the queued
-        check job lands and merges in the check-tier findings — a brief window (a handful of
-        ms on this house; the plan's whole point is that some future check tier may not be).
-        ``self.checks_pending`` is surfaced in ``model_json()`` so the UI can show it."""
+        ``self.ok``/``self.findings`` hold load+resolve findings alone until the check job
+        lands; ``model_json()`` surfaces ``checks_pending`` meanwhile."""
         t0 = time.perf_counter()
         model, rfindings = resolve(plan)
         timings["resolve"] = (time.perf_counter() - t0) * 1000.0
@@ -190,6 +205,7 @@ class ProjectState:
         self.ok = not any(f.severity is Severity.ERROR for f in combined)
         self.timings = timings
         self.checks_pending = True
+        self._checks_crashed = False
         self._bump_revision()
         self._queue_checks(self._revision, plan, model, combined)
 
@@ -219,13 +235,19 @@ class ProjectState:
                 revision, plan, model, rfindings = self._checks_request
                 self._checks_request = None
             t0 = time.perf_counter()
-            report = run_from_model(model, rfindings, self.house_dir)
+            crashed = False
+            try:
+                report = run_from_model(model, rfindings, self.house_dir)
+                findings, ok = report.findings, report.ok
+            except BUILD_ERRORS as exc:
+                crashed, ok = True, False
+                findings = [*rfindings, failure_finding(self.house_dir, exc, "running the checks")]
             elapsed = (time.perf_counter() - t0) * 1000.0
             with self._lock:
                 stale = revision != self._revision and revision not in self._revision_aliases
                 if not stale:
-                    self.findings = report.findings
-                    self.ok = report.ok
+                    self.findings, self.ok = findings, ok
+                    self._checks_crashed = crashed
                     self.timings["run_checks"] = elapsed
                     self.checks_pending = False
                     self._payload.with_findings(revision, self.findings, self.ok, {
@@ -248,7 +270,7 @@ class ProjectState:
         event loop. Raises MacroRequestError plus everything :meth:`apply_edit` raises."""
         from typehaus.server.macros_api import MacroRequestError, build_macro_ops
 
-        _debug_delay()
+        debug_delay()
         with self._lock:
             if self.model is None:
                 raise MacroRequestError("model does not resolve")
@@ -294,6 +316,8 @@ class ProjectState:
             else:
                 pinned.append(op)
         timings: dict[str, float] = {}
+        with contextlib.suppress(Exception):  # a bad file keeps the last good preferences;
+            self._preferences = load_preferences(self.house_dir)  # the checks report it
         # The fast path doesn't reload source, so load-time findings still hold: carry the
         # prior ones forward rather than zeroing them (they'd reappear on the next rebuild).
         self._resolve_and_check(new_plan, timings, list(self._load_findings))  # bumps _revision
@@ -416,18 +440,11 @@ class ProjectState:
                 # An edit, undo or rebuild landed while the source loaded: this reload
                 # predates it and would "diverge" by reverting it. That change reconciles itself.
                 return
-            if _plan_dump(reloaded.plan) != _plan_dump(in_mem):
+            if plan_dump(reloaded.plan) != plan_dump(in_mem):
                 log.error(
                     "in-memory plan diverged from source after writeback; adopting source"
                 )
-                self.content_hash = reloaded.content_hash
-                self.provenance = reloaded.provenance
-                # The reload's loader/dialect findings are the base this resolve sits on —
-                # omitting them dropped a required argument, so the one path that exists to
-                # recover from an applicator bug raised TypeError instead of recovering.
-                self._resolve_and_check(  # bumps _revision, sets self.findings
-                    reloaded.plan, {}, list(reloaded.findings)
-                )
+                self.rebuild()  # never raises, so the writeback worker outlives it
                 if self._notify_diverged is not None:
                     self._notify_diverged()
             else:
@@ -462,7 +479,7 @@ class ProjectState:
                 content_hash=self.content_hash,
                 provenance=self.provenance,
                 findings=self.findings,
-                preferences=load_preferences(self.house_dir),
+                preferences=self._preferences,
                 # Graceful: absent or malformed variants.toml serves an empty catalog
                 # rather than failing the GET /model contract.
                 variants=load_variant_catalog(self.house_dir),
@@ -480,17 +497,3 @@ class ProjectState:
     def findings_json(self) -> list[dict[str, Any]]:
         with self._lock:
             return [f.model_dump(mode="json") for f in self.findings]
-
-
-def _plan_dump(plan: PlanModel) -> tuple[dict[str, Any], dict[str, Any]]:
-    """A comparable dump: ``PlanModel.model_dump`` serializes elements as the base
-    ``Element`` (uid and tag only), so each element is dumped with its own fields."""
-    return (plan.model_dump(exclude={"elements"}),
-            {el.tag: el.model_dump() for el in plan.all_elements()})
-
-
-def _debug_delay() -> None:
-    """``TYPEHAUS_DEBUG_DELAY_MS`` injects latency into a mutation, for the browser harness."""
-    delay_ms = os.environ.get("TYPEHAUS_DEBUG_DELAY_MS")
-    if delay_ms:
-        time.sleep(float(delay_ms) / 1000.0)

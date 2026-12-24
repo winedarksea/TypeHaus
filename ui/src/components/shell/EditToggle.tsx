@@ -1,5 +1,5 @@
 import { useStore } from "../../state/store";
-import { canEnterEdit, EDIT_NEEDS_LOCAL } from "../../state/editMode";
+import { canEnterEdit, editBlockedReason } from "../../state/editMode";
 import { Icon } from "../../icons/Icon";
 
 /** The header's explicit Edit action (E). Pressed = Edit mode; review is the default. */
@@ -8,8 +8,8 @@ export function EditToggle() {
   const setEditing = useStore((s) => s.setEditing);
   const available = useStore(canEnterEdit);
   const offline = useStore((s) => s.offline);
-  const title = !available
-    ? (offline ? EDIT_NEEDS_LOCAL : "Editing waits for the engine")
+  const blocked = useStore(editBlockedReason);
+  const title = !available ? blocked
     : editing ? "Done editing — back to review (E)" : "Edit the model (E)";
   return (
     <button

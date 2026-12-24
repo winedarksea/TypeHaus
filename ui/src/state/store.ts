@@ -14,11 +14,13 @@ import { create } from "zustand";
 import type { EngineClient, ProjectInfo } from "../engine/EngineClient";
 import { HttpEngineClient } from "../engine/HttpEngineClient";
 import type { Model, RebarSet, Severity } from "../model/types";
+import type { BuildFailure } from "../model/buildFailure";
 import {
   allVisibleTrades, defaultVisibleTrades, onlyTrades, type VisibilityKey, type VisibleTrades,
 } from "../model/tradeVisibility";
 import type { PanelId } from "./panels";
 import { createMutationActions, type MutationActions } from "./mutations";
+import { createEngineRestartSlice, type EngineRestartSlice } from "./engineRestart";
 import { createEngineSessionSlice, type EngineSessionActions } from "./engineSession";
 import { createSiteSlice, type SiteSlice } from "./site";
 import { createSiteNavSlice, type SiteNavSlice } from "./siteNav";
@@ -41,7 +43,7 @@ import {
 
 export interface StoreState
   extends MutationActions, SiteSlice, PendingSlice, PlacementSlice, ReaderViewSlice, EditModeSlice,
-  LocatorSlice, SiteNavSlice, ReviewSlice, PlanOverlaysSlice, EngineSessionActions {
+  LocatorSlice, SiteNavSlice, ReviewSlice, PlanOverlaysSlice, EngineSessionActions, EngineRestartSlice {
   client: EngineClient;
   offline: boolean; // true once running against the in-browser pyodide engine
   offlineHouse: string | null;
@@ -51,7 +53,9 @@ export interface StoreState
   loading: boolean;
   engineReady: boolean;
   model: Model | null;
-  error: string | null;
+  // The house's source does not build. `model`, when set, is then the last one that did.
+  buildFailure: BuildFailure | null;
+  error: string | null; // the engine could not be reached or answered with an error
 
   tool: Tool;
   subOperation: boolean; // true mid-draw (e.g. wall chain in progress) — drives Esc hierarchy
@@ -187,6 +191,7 @@ export const useStore = create<StoreState>((set, get, store) => ({
   ...createReviewSlice(set, get, store),
   // init / reload / the WebSocket event fold (→ state/engineSession.ts).
   ...createEngineSessionSlice(set, get, store),
+  ...createEngineRestartSlice(set, get, store),
 
   client: new HttpEngineClient(),
   offline: false,
@@ -196,6 +201,7 @@ export const useStore = create<StoreState>((set, get, store) => ({
   loading: true,
   engineReady: false,
   model: null,
+  buildFailure: null,
   error: null,
 
   tool: "select",

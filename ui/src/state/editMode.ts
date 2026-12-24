@@ -17,14 +17,24 @@ export interface EditModeSlice {
   setEditing: (editing: boolean) => void;
 }
 
-type EditInputs = Pick<StoreState, "editing" | "offline" | "engineReady">;
+type EngineInputs = Pick<StoreState, "offline" | "engineReady" | "buildFailure">;
+type EditInputs = Pick<StoreState, "editing"> & EngineInputs;
 
 /** The one wording for "you cannot edit here" (no local engine behind the page). */
 export const EDIT_NEEDS_LOCAL = "Editing needs the local install: type-haus.com/#install";
 
-/** Writes need the server: the in-browser engine journals nothing back to source. */
-export function canEnterEdit(state: Pick<StoreState, "offline" | "engineReady">): boolean {
-  return !state.offline && state.engineReady;
+/**
+ * Writes need the server (the in-browser engine journals nothing back to source) and a house
+ * that builds: a broken one shows its last good model, which no longer matches the source.
+ */
+export function canEnterEdit(state: EngineInputs): boolean {
+  return !state.offline && state.engineReady && !state.buildFailure;
+}
+
+/** Why `canEnterEdit` is false, for a disabled control's hint. */
+export function editBlockedReason(state: EngineInputs): string {
+  if (state.offline) return EDIT_NEEDS_LOCAL;
+  return state.buildFailure ? "Editing waits until the house builds" : "The engine is still starting";
 }
 
 /** The one predicate every edit affordance reads (hook form: hooks/useCanEdit.ts). */
@@ -38,8 +48,7 @@ export const createEditModeSlice: StateCreator<StoreState, [], [], EditModeSlice
     const state = get();
     if (editing) {
       if (!canEnterEdit(state)) {
-        if (state.offline) state.toast(EDIT_NEEDS_LOCAL, "info");
-        else state.toast("The engine is still starting", "error");
+        state.toast(editBlockedReason(state), state.offline ? "info" : "error");
         return;
       }
       set({ editing: true });

@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from typehaus.server.events import EventBus
-from typehaus.server.app import _is_project_source_change
+from typehaus.server.watch import is_project_source_change
 from _helpers import copy_house
 
 
@@ -57,9 +57,9 @@ def test_ok_agrees_with_the_findings_it_was_derived_from(client):
 
 def test_asset_creation_is_watched_without_observing_output_files(tmp_path: Path):
     house = tmp_path / "house"
-    assert _is_project_source_change(house, house / "assets" / "placeables.json")
-    assert _is_project_source_change(house, house / "plan" / "main.py")
-    assert not _is_project_source_change(house, house / "out" / "model.ifc")
+    assert is_project_source_change(house, house / "assets" / "placeables.json")
+    assert is_project_source_change(house, house / "plan" / "main.py")
+    assert not is_project_source_change(house, house / "out" / "model.ifc")
 
 
 def test_model_contract_carries_opening_product_and_handing(client):

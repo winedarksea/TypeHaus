@@ -1,0 +1,19 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "haus",
+      "runtimeExecutable": ".venv/bin/haus",
+      "runtimeArgs": ["serve", "houses/starter"],
+      "port": 8765,
+      "autoPort": true
+    },
+    {
+      "name": "haus-dev",
+      "runtimeExecutable": ".venv/bin/haus",
+      "runtimeArgs": ["serve", "houses/starter", "--dev"],
+      "port": 5173,
+      "autoPort": true
+    }
+  ]
+}

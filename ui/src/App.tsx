@@ -19,6 +19,7 @@ import { Panel3D, preloadPanel3D, preloadPanel3DWhenIdle } from "./components/Pa
 import { Loading3D } from "./components/Loading3D";
 import { parseViewParams } from "./state/viewUrl";
 import { Inspector } from "./components/Inspector";
+import { BuildFailurePane } from "./components/BuildFailure";
 import { BannerStack } from "./components/BannerStack";
 import { ReviewNotice } from "./components/review/ReviewNotice";
 import { ExtentsHUD } from "./components/ExtentsHUD";
@@ -93,6 +94,7 @@ export function App() {
   const offline = useStore((s) => s.offline);
   const loading = useStore((s) => s.loading);
   const error = useStore((s) => s.error);
+  const buildFailure = useStore((s) => s.buildFailure);
   const engineReady = useStore((s) => s.engineReady);
   const retryEngine = useStore((s) => s.retryEngine);
   const undo = useStore((s) => s.undo);
@@ -225,6 +227,8 @@ export function App() {
                 <div style={{ padding: 24 }} className="muted">
                   Loading model…
                 </div>
+              ) : buildFailure && !model ? (
+                <BuildFailurePane failure={buildFailure} />
               ) : error && !model ? (
                 <div role="alert" style={{ padding: 24, color: "var(--error)" }}>
                   Cannot reach engine: {error}
@@ -253,7 +257,8 @@ export function App() {
             <div className="pane">
               {/* The snapshot builds the scene; the engine's first model carries the same revision,
                   so its arrival does not rebuild it. */}
-              {model ? <Panel3D /> : error ? <div role="alert" className="muted" style={{ padding: 24 }}>
+              {model ? <Panel3D /> : buildFailure
+                ? viewMode === "3d" && <BuildFailurePane failure={buildFailure} /> : error ? <div role="alert" className="muted" style={{ padding: 24 }}>
                 Engine startup failed: {error} <button className="btn" onClick={() => void retryEngine()}>Retry engine</button>
               </div> : <Loading3D label="Loading model…" />}
             </div>

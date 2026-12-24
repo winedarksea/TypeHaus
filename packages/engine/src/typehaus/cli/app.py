@@ -27,7 +27,7 @@ from typehaus.cli.cmd_build import build, check, energy, permit_check, version  
 from typehaus.cli.cmd_assets import export, import_asset, import_project  # noqa: E402,F401
 from typehaus.cli.cmd_sheets import _write_handoff_bundle, fmt, ls, print_sheets, render  # noqa: E402,F401
 from typehaus.cli.cmd_diff import compare, diff  # noqa: E402,F401
-from typehaus.cli.cmd_serve import _find_ui_dist, serve  # noqa: E402,F401
+from typehaus.cli.cmd_serve import serve  # noqa: E402,F401
 from typehaus.cli.cmd_new import new  # noqa: E402,F401
 from typehaus.cli.cmd_doctor import doctor  # noqa: E402,F401
 from typehaus.cli.cmd_tasks import costs_import, tasks  # noqa: E402,F401

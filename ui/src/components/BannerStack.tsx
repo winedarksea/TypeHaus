@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { useStore } from "../state/store";
+import { BuildFailureBanner, UiBuildBanner } from "./BuildFailure";
 import { ConflictBanner, EngineStaleBanner, LoadErrorBanner } from "./ConflictBanner";
 
 // Mounted once over the whole stage rather than inside the plan pane: a stale engine, an
@@ -10,6 +11,8 @@ export function BannerStack({ children }: { children?: ReactNode }) {
     <div className="banner-stack">
       <ConflictBanner />
       <EngineStaleBanner />
+      <UiBuildBanner />
+      <BuildFailureBanner />
       <LoadErrorBanner />
       {children}
       <LocatorBackChip />

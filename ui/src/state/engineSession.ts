@@ -6,6 +6,7 @@ import type { EngineEvent } from "../engine/EngineClient";
 import { PyodideEngineClient } from "../engine/PyodideEngineClient";
 import { pickHouseDirectory, type OpenedHouse } from "../engine/openHouse";
 import { createBundledClient } from "../engine/bundledClient";
+import { buildFailureOf } from "../model/buildFailure";
 import { normalizeFindings, withNormalizedFindings } from "../model/findings";
 import type { StoreState } from "./store";
 import { markSavedIfDrained } from "./mutations";
@@ -80,9 +81,15 @@ export const createEngineSessionSlice: StateCreator<StoreState, [], [], EngineSe
     set({ sessionEdits: emptySessionEdits(), pendingTransforms: {}, saveState: "idle", savedRevision: null,
       viewHistory: [], ...resetReview() });
     unsubscribeEvents?.();
+    let wasUp = false;
     unsubscribeEvents = client.events(
       (e) => handleEvent(get, set, e),
-      (up) => set({ connected: up }),
+      (up) => {
+        set({ connected: up });
+        // Not the first connect, unless the fetches below already failed.
+        if (up && !get().offline && (wasUp || get().error !== null)) void get().resync();
+        wasUp ||= up;
+      },
     );
     set({ project: null });
     void client.getProject().then((project) => {
@@ -125,6 +132,7 @@ export const createEngineSessionSlice: StateCreator<StoreState, [], [], EngineSe
         engineReady: false,
         error: null,
         model: null,
+        buildFailure: null,
         // Everything that names something inside the house just closed.
         activeStorey: null,
         selection: { kind: null, uid: null },
@@ -152,8 +160,15 @@ export const createEngineSessionSlice: StateCreator<StoreState, [], [], EngineSe
       const model = await client.getModel();
       if (get().client !== client) return;
       const prev = get();
+      const buildFailure = buildFailureOf(model);
+      if (buildFailure) {
+        // Whatever model is on screen stays: the last good one beats an empty canvas.
+        set({ buildFailure, loading: false, conflict: null, pendingTransforms: {} });
+        return;
+      }
       set({
         model: withNormalizedFindings(model),
+        buildFailure: null,
         loading: false,
         engineReady: true,
         conflict: null,
@@ -170,7 +185,7 @@ export const createEngineSessionSlice: StateCreator<StoreState, [], [], EngineSe
 
   reloadIfStale: (revision) => {
     // Already showing this exact revision and nothing in flight → nothing to do.
-    const current = get().model?.revision;
+    const current = (get().buildFailure ?? get().model)?.revision;
     if (revision !== undefined && current === revision && !inflightReload) {
       return Promise.resolve();
     }

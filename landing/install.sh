@@ -109,14 +109,20 @@ if [ "$want_launch" = "y" ]; then
     haus new "$HOUSE_DIR" || err "haus new failed; you can run it yourself later."
   fi
   if [ -d "$HOUSE_DIR" ]; then
-    info "Starting the editor at http://127.0.0.1:8765 ..."
-    ( haus serve "$HOUSE_DIR" & )
-    sleep 2
-    URL="http://127.0.0.1:8765"
-    case "$(uname -s 2>/dev/null || echo unknown)" in
-      Darwin) open "$URL" >/dev/null 2>&1 || true ;;
-      Linux) xdg-open "$URL" >/dev/null 2>&1 || true ;;
-    esac
+    info "Starting the editor ..."
+    # This page deploys on every push, ahead of the package: a release without --open would
+    # refuse the flag, so ask for it only where it exists.
+    if haus serve --help 2>/dev/null | grep -q -e '--open'; then
+      ( haus serve "$HOUSE_DIR" --open & )
+    else
+      ( haus serve "$HOUSE_DIR" & )
+      sleep 2
+      URL="http://127.0.0.1:8765"
+      case "$(uname -s 2>/dev/null || echo unknown)" in
+        Darwin) open "$URL" >/dev/null 2>&1 || true ;;
+        Linux) xdg-open "$URL" >/dev/null 2>&1 || true ;;
+      esac
+    fi
   fi
 fi
 

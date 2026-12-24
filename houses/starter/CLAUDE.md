@@ -153,7 +153,7 @@ The child closets' `D-209`/`D-210` are 60" bypass pairs on the library's Johnson
 bedroom side, which the front leaf and the pulls face (south at `D-209`, north at `D-210`).
 
 ## Command crib
-`haus new <dir>` · `haus serve` (UI + PATCH/undo) · `haus build` · `haus check` ·
+`haus new <dir>` · `haus serve . --open` (the app; shows the error when the house does not build) · `haus build` · `haus check` ·
 `haus render` · `haus print` (DXF/PDF) · `haus diff <ext.ifc>` · `haus fmt` · `haus ls`.
 
 ## Skills
