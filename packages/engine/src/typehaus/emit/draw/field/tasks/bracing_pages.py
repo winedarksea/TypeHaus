@@ -7,12 +7,14 @@ import logging
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
 
+from typehaus.emit.draw.braced_wall_schedule import HOLD_DOWNS
 from typehaus.emit.draw.field.content import Content
 from typehaus.emit.draw.field.pages import FieldPage, FieldSheet
 from typehaus.emit.draw.field.tasks.crop import TaskCaption
 from typehaus.emit.draw.field.tasks.marked import FixedCrop, MarkedPlan, in_order
 from typehaus.emit.draw.field.tasks.page import Captioned, compose
 from typehaus.emit.draw.field.tiles import cuts, inside
+from typehaus.emit.draw.open_items import TITLE as OPEN_ITEMS
 from typehaus.emit.draw.paper import LEDGER
 from typehaus.emit.draw.print_report import on_sheet, report
 from typehaus.emit.draw.scene import Polyline, Text
@@ -24,6 +26,7 @@ _LOG = logging.getLogger(__name__)
 
 _PHASE = "Phase: wall sheathing, before it is covered"
 _LAYER = "S-WALL-BRCE"
+_HOLD_TABLES = (HOLD_DOWNS, OPEN_ITEMS)   #: a line too long for one page has these on a second
 _BESIDE_IN = 0.75      #: shown each side of a line, its panels' lengths among it
 _PAST_IN = 0.35        #: and past its ends
 _SHOWN_IN = 0.30       #: past a cut
@@ -45,7 +48,8 @@ class _Lines:
     plan: MarkedPlan
 
     def sheets(self) -> Iterator[FieldSheet]:
-        """Neighbouring lines together while a page holds them; a long one on two."""
+        """Neighbouring lines together while a page holds them; a long one on two, by its length
+        or by its panels and then its hold-downs."""
         pages: list[tuple[list[str], tuple[FieldPage, ...]]] = []
         for line in self._strips:
             if pages and len(pages[-1][1]) == 1 and (
@@ -53,10 +57,8 @@ class _Lines:
                 pages[-1] = [*pages[-1][0], line], (page,)
             elif (page := self._page([line])) is not None:
                 pages.append(([line], (page,)))
-            elif len(both := [page for i in range(len(self._strips[line]))
-                              if (page := self._page([line], only=i))]) == 2 == len(
-                                  self._strips[line]):
-                pages.append(([line], tuple(both)))
+            elif (both := self._two(line)) is not None:
+                pages.append(([line], both))
             else:
                 with on_sheet(self.spec.number):
                     report(_LOG, "moved", f"braced wall line {line}", "does not fit a task page",
@@ -67,6 +69,13 @@ class _Lines:
                              parents=(self.spec.number,), covers=", ".join(in_order(
                                  mark for line in lines for mark in self._panels(line))),
                              phase=_PHASE, trades=frozenset({"framing"}))
+
+    def _two(self, line: str) -> tuple[FieldPage, ...] | None:
+        """``line`` by its two lengths, else its panels on one page and its hold-downs on one."""
+        ways = [[self._page([line], holds=holds) for holds in (False, True)]]
+        if len(self._strips[line]) == 2:
+            ways.insert(0, [self._page([line], only=i) for i in (0, 1)])
+        return next((tuple(page for page in way if page) for way in ways if all(way)), None)
 
     @property
     def _name(self) -> str:
@@ -125,8 +134,10 @@ class _Lines:
         return {mark for _box, found in self._braced for mark in found
                 if mark.partition(".")[0] == line and "." in mark}
 
-    def _page(self, lines: Sequence[str], only: int | None = None) -> FieldPage | None:
-        """``lines`` on one page, or the strip ``only`` of one with the rows of its panels."""
+    def _page(self, lines: Sequence[str], only: int | None = None,
+              holds: bool | None = None) -> FieldPage | None:
+        """``lines`` on one page, or the strip ``only`` of one with the rows of its panels, or
+        what its hold-downs need (``holds``) or do not."""
         crops: list[Captioned] = []
         drawing = self.plan.drawing
         rects = [(line, i, rect, len(self._strips[line])) for line in lines
@@ -142,7 +153,8 @@ class _Lines:
                 if not mark[:1].isdigit() and len(mark) > 1 and "." not in mark}
         # How a required length was worked out is the inspector's, on the numbered sheet.
         tables = [table for table in self.plan.rows(here | held)
-                  if table.columns[0] != "LINES"]
+                  if table.columns[0] != "LINES"
+                  and holds in (None, table.title in _HOLD_TABLES)]
         notes = [self.plan.about(block, here | held) for block in self.plan.content.blocks
                  if isinstance(block, NoteBlock) and block.title != "PLAN KEY"]
         some: list[ScheduleBlock] = [NoteBlock("NOTES", (

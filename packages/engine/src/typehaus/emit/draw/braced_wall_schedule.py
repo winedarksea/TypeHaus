@@ -44,6 +44,7 @@ from typehaus.resolve.braced_walls import (
 )
 from typehaus.resolve.model import ResolvedModel
 
+HOLD_DOWNS = "HOLD-DOWN SCHEDULE"
 #: Table R602.10.3(2)'s items, as column heads. The first four are read for every line.
 _ITEMS = {1: "1:\u00a0WIND EXPOSURE", 2: "2:\u00a0RIDGE HEIGHT", 3: "3:\u00a0STORY HEIGHT",
           4: "4:\u00a0LINE COUNT", 6: "6:\u00a0GYPSUM", 8: "8:\u00a0BLOCKING"}
@@ -333,7 +334,7 @@ def _hold_down_table(model: ResolvedModel, holds: Sequence[HoldDown]) -> Schedul
     for part, load in dict((hold.part, hold.allowable) for hold in holds).items():
         notes.append(f"{part}: fasten as its maker prints it." if load is None
                      else f"Fasten each {part} with {fastener_words(load.fasteners)}.")
-    return ScheduleTable("HOLD-DOWN SCHEDULE", (
+    return ScheduleTable(HOLD_DOWNS, (
         "MARK", "PART", "LINE", "FROM END OF LINE", "ANCHORAGE", "TENSION", "FOR"),
         tuple(rows), tuple(notes))
 
