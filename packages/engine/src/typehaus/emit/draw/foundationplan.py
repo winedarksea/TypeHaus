@@ -65,6 +65,7 @@ from typehaus.emit.draw.foundation_views import (
 )
 from typehaus.emit.draw.open_items import open_items_table
 from typehaus.emit.draw.plan_details import emit_plan_details, foundation_details
+from typehaus.emit.draw.plan_series import drawn_once
 from typehaus.emit.draw.scene import Hatch, Polyline, Scene, SceneBuilder
 from typehaus.emit.draw.schedule_block import (
     BlockMetrics,
@@ -120,7 +121,10 @@ def build_foundation_plan(model: ResolvedModel,
     _emit_key(b, model, marks, part, scale)
     points = [p for n in clipped(geometry.nodes, part) if isinstance(n, Polyline)
               for p in n.points]
-    emit_block_columns(b, _schedule_blocks(model, marks, profile, part), points,
+    # No trial scale changes the schedules.
+    blocks = drawn_once(("foundation schedules", part), lambda: _schedule_blocks(
+        model, marks, profile, part))
+    emit_block_columns(b, blocks, points,
                        metrics or metrics_for(points), collect=collect)
     return b.build()
 

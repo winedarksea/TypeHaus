@@ -59,6 +59,7 @@ from typehaus.emit.draw.key_plan import (
     rooms_beside,
 )
 from typehaus.emit.draw.lineweights import REFERENCE
+from typehaus.emit.draw.model_memo import memo
 from typehaus.emit.draw.paper import ARCH_SCALES
 from typehaus.emit.draw.schedules.opening_facts import escape_words
 from typehaus.emit.draw.sheet_geometry import viewport_box
@@ -113,6 +114,10 @@ class Part:
 
 def match_height(model: ResolvedModel, storey: str) -> tuple[float, float] | None:
     """``(from, to)``: the open strip a match line may run in, between two blocks of the plan."""
+    return memo(model, ("match height", storey), lambda: _match_height(model, storey))
+
+
+def _match_height(model: ResolvedModel, storey: str) -> tuple[float, float] | None:
     shapes = [wall_shape(w).bounds for w in cut_walls(model, storey)]
     if not shapes:
         return None

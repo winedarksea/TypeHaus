@@ -17,6 +17,7 @@ from typehaus.emit.draw.foundation_marks import (
     mark_list,
     slabs_on_grade,
 )
+from typehaus.emit.draw.model_memo import memo
 from typehaus.emit.draw.open_items import OpenItem, open_cell
 from typehaus.emit.draw.view_index import view_index
 from typehaus.hardware.catalog import (
@@ -68,14 +69,17 @@ def _at_foot(portal: Portal, at, z_m: float) -> bool:
             and abs(z_m - portal.wall.base_ref_z_m) <= _NEAR_M)
 
 
+def _pours(model: ResolvedModel) -> list[tuple]:
+    return [*((wall.tag, concrete_polygon(wall), wall.z1_m) for wall in foundation_walls(model)),
+            *((slab.tag, Polygon(slab.outline), slab.z1_m) for slab in slabs_on_grade(model))]
+
+
 def _under(model: ResolvedModel, portal: Portal, panel) -> tuple[str, ...]:
     """The marks of the concrete or masonry its bottom plate stands on; none for a wood floor."""
-    pours = [(wall.tag, concrete_polygon(wall), wall.z1_m) for wall in foundation_walls(model)]
-    pours += [(slab.tag, Polygon(slab.outline), slab.z1_m) for slab in slabs_on_grade(model)]
     middle = portal.line.line.p0[1 if portal.line.line.direction == "x" else 0]
     marks = foundation_marks(model).concrete
     found = {}
-    for tag, shape, top in pours:
+    for tag, shape, top in memo(model, "pours under plates", lambda: _pours(model)):
         x0, y0, x1, y1 = shape.bounds
         lo, hi = _along(portal, ((x0, y0), (x1, y1)))
         side = (y0, y1) if portal.line.line.direction == "x" else (x0, x1)
@@ -90,8 +94,9 @@ def _under(model: ResolvedModel, portal: Portal, panel) -> tuple[str, ...]:
 def _drawn(model: ResolvedModel, portal: Portal, panel) -> Counter:
     """The plate's own anchors within the panel: derived ones, and bolts the house places."""
     config = DEFAULT_HARDWARE_TAKEOFF_CONFIG
-    spots = [(hardware_for_role(s.role).model, s.point_m) for s in mudsill_anchor_stations(
-        model, config.sill_plate_anchors, config.sill_plate_takeoff_category)
+    spots = [(hardware_for_role(s.role).model, s.point_m) for s in memo(
+        model, "sill anchor stations", lambda: mudsill_anchor_stations(
+            model, config.sill_plate_anchors, config.sill_plate_takeoff_category))
         if s.axis == portal.line.line.direction and _at_foot(portal, s.point_m, s.z_m)]
     spots += [(bolt.size, bolt.position.xy_m) for bolt in model.plan.elements_of_kind("Connector")
               if bolt.kind is ConnectorKind.ANCHOR_BOLT and bolt.size and bolt.position is not None

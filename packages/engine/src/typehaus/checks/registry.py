@@ -7,7 +7,8 @@ UNKNOWN is counted in its own column, never folded into passes.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterable, Mapping
+from collections.abc import Callable, Iterable, Iterator, Mapping
+from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass, field
 from enum import Enum
@@ -494,12 +495,24 @@ def _suppressed(finding: Finding, suppressed: frozenset[str]) -> bool:
 
 
 _T = TypeVar("_T")
-#: A scratch dict that lives for exactly one ``run_checks`` call — see :func:`shared`.
+#: A scratch dict that lives for exactly one :func:`run_scope` — see :func:`shared`.
 _RUN_SCOPE: ContextVar[dict[Any, Any] | None] = ContextVar("_RUN_SCOPE", default=None)
 
 
+@contextmanager
+def run_scope() -> Iterator[None]:
+    """One pass over a model nothing edits: a ``run_checks`` call, or a sheet asking several
+    rules at once. The calculations (``engineering.memo``) share across kinds for it too."""
+    token = _RUN_SCOPE.set({})
+    try:
+        with memo.scope():
+            yield
+    finally:
+        _RUN_SCOPE.reset(token)
+
+
 def shared(ctx: CheckContext, key: str, fn: Callable[[], _T]) -> _T:
-    """``fn()``, computed once per ``run_checks`` call for this ``ctx``; outside one, just ``fn()``.
+    """``fn()``, computed once per :func:`run_scope` for this ``ctx``; outside one, just ``fn()``.
 
     Deliberately not cached on the model or the context: tests mutate and ``copy.copy``
     those, and a stale derived value there would silently change a verdict. Within one run
@@ -510,8 +523,8 @@ def shared(ctx: CheckContext, key: str, fn: Callable[[], _T]) -> _T:
         return fn()
     slot = (id(ctx), key)
     if slot not in scope:
-        scope[slot] = fn()
-    return scope[slot]
+        scope[slot] = (ctx, fn())  # holding ctx keeps its id from being reused
+    return scope[slot][1]
 
 
 def run_checks(ctx: CheckContext, tier: Tier | None = None, *,
@@ -533,17 +546,13 @@ def run_checks(ctx: CheckContext, tier: Tier | None = None, *,
     # findings into an otherwise filtered report.
     findings: list[Finding] = [] if only is not None else list(ctx.resolve_findings)
     ran: list[str] = []
-    token = _RUN_SCOPE.set({})
-    try:
-        with memo.scope():  # the calculations share across kinds for the run too
-            for check_id, fn in checks:
-                ran.append(check_id)
-                for finding in fn(ctx):
-                    if _suppressed(finding, ctx.preferences.suppressed):
-                        continue
-                    findings.append(finding)
-    finally:
-        _RUN_SCOPE.reset(token)
+    with run_scope():
+        for check_id, fn in checks:
+            ran.append(check_id)
+            for finding in fn(ctx):
+                if _suppressed(finding, ctx.preferences.suppressed):
+                    continue
+                findings.append(finding)
     return CheckReport(findings=findings, ran=tuple(ran),
                        engineering=ctx.engineering,
                        engineering_register=ctx.engineering_register)

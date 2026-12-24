@@ -10,6 +10,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 
+from typehaus.checks.registry import run_scope
 from typehaus.checks.structural.braced_wall_panels import (
     EndCondition,
     end_conditions,
@@ -185,6 +186,11 @@ def grid_lines(model: ResolvedModel, storey: str, lines: list[SheetLine]) -> lis
 
 
 def _sheet_lines(model: ResolvedModel, storey: str) -> list[SheetLine]:
+    with run_scope():
+        return _graded_lines(model, storey)
+
+
+def _graded_lines(model: ResolvedModel, storey: str) -> list[SheetLine]:
     marks = line_marks(model)
     out = []
     for tag in model.plan.level_of(storey):
