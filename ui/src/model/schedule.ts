@@ -1,6 +1,7 @@
 // Pure functions over the /schedule payload. No React, no store, no fetch — so the board's
 // grouping and its "what is in the way" sentence are testable without a DOM.
 
+import { localIsoDate } from "./localDate";
 import type {
   Constraint,
   HandoffItem,
@@ -152,11 +153,12 @@ export interface BoardAction {
   inspection: string | null;
 }
 
-function days(from: Date, iso: string | null): number | null {
+/** Calendar days from one ISO date to another. */
+function days(from: string, iso: string | null): number | null {
   if (!iso) return null;
   const when = Date.parse(iso);
   if (Number.isNaN(when)) return null;
-  return Math.round((when - from.getTime()) / 86_400_000);
+  return Math.round((when - Date.parse(from)) / 86_400_000);
 }
 
 /**
@@ -174,7 +176,7 @@ export function actionList(
   lookaheadDays = 14,
 ): BoardAction[] {
   if (!schedule) return [];
-  const today = now.toISOString().slice(0, 10);
+  const today = localIsoDate(now);
   const out: BoardAction[] = [];
 
   for (const visit of schedule.visits) {
@@ -188,7 +190,7 @@ export function actionList(
     }
     for (const hold of visit.constraints) {
       if (hold.ticket_kind !== "locate") continue;
-      const left = days(now, hold.expires);
+      const left = days(today, hold.expires);
       if (hold.expires && left !== null && left <= 3) {
         out.push({
           id: `locate:${visit.slug}`, urgency: "now",
@@ -223,7 +225,7 @@ export function actionList(
       });
     }
     const when = visit.dates.planned ?? visit.dates.suggested_start;
-    const ahead = days(now, when);
+    const ahead = days(today, when);
     if (ahead !== null && ahead > 0 && ahead <= lookaheadDays
         && visit.readiness !== "done" && visit.readiness !== "verified") {
       out.push({
@@ -243,7 +245,7 @@ export function actionList(
           detail: `${visit.label}: ask the supplier and write it into tasks.toml`,
           slug: visit.slug, inspection: null,
         });
-      } else if (item.order_by && (days(now, item.order_by) ?? 99) <= lookaheadDays) {
+      } else if (item.order_by && (days(today, item.order_by) ?? 99) <= lookaheadDays) {
         out.push({
           id: `order:${visit.slug}:${item.id}`, urgency: "soon",
           title: `Order by ${item.order_by} — ${item.label || item.id}`,
