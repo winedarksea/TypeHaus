@@ -1050,7 +1050,7 @@ def test_the_overhang_envelope_against_the_hand_pass() -> None:
 def test_a_glulam_not_on_two_bearings_names_why(posts, fragment) -> None:
     from types import SimpleNamespace
 
-    from typehaus.engineering.glulam_beam import _bearings
+    from typehaus.engineering.glulam_beam import _bearing_stations
 
     m = 0.3048
     at = {"N0": 0.0, "N1": 10.0, **dict(posts)}
@@ -1059,13 +1059,13 @@ def test_a_glulam_not_on_two_bearings_names_why(posts, fragment) -> None:
     beam = SimpleNamespace(tag="B", start_node="N0", end_node="N1",
                            bearing_refs=tuple(tag for tag, _ in posts))
     ctx = SimpleNamespace(plan=SimpleNamespace(by_tag=elements.get))
-    why = _bearings(ctx, beam)
+    why = _bearing_stations(ctx, beam)
     assert isinstance(why, str) and fragment in why
     elements["P1"] = SimpleNamespace(position=SimpleNamespace(xy_m=(2 * m, 0.0)))
     elements["P2"] = SimpleNamespace(position=SimpleNamespace(xy_m=(8 * m, 0.0)))
     beam2 = SimpleNamespace(tag="B", start_node="N0", end_node="N1",
                             bearing_refs=("P1", "P2"))
-    assert _bearings(ctx, beam2) == pytest.approx((2.0, 6.0, 2.0))
+    assert _bearing_stations(ctx, beam2)[2] == pytest.approx((2.0, 6.0, 2.0))
 
 
 def test_wet_service_is_applied_to_the_glulam() -> None:
@@ -1522,4 +1522,5 @@ def test_the_glulam_record_reads_the_authored_seat_and_the_house_planter(catlin_
 
     bases = " ".join(b.statement for b in sheet_spec(record.kind).bases)
     assert "no snow, no drift" in bases
-    assert "OVERHANGS, accepted (owner decision 9)" in notes and "12\" o.c." in notes
+    assert "OVERHANGS: 8\" past PT-SG-BF1" in notes and "9\" past the beams" in notes
+    assert "decision" not in notes and "12\" o.c." in notes

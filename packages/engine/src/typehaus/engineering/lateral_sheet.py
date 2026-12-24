@@ -93,13 +93,12 @@ NOT_COVERED = (
                "its end is what fails, and that connection is graded",
                "the sealing engineer",
                "accepting the connection as the governing check of the collector"),
-    NotCovered("movement between the canopy and the garage",
-               "the two structures stand on separate foundations on presumed soil; the "
-               "headers are simple spans between them, so a differential rotates each as a "
-               "rigid body, within the 3/16 in the H2.5ASS ties and the LSTA24 strap line take",
+    NotCovered("movement between the two joined structures",
+               "each stands on its own foundations on presumed soil; a header spanning "
+               "between them rotates as a rigid body under a differential, which the ties and "
+               "the strap line at its ends have to take",
                "the sealing engineer",
-               "a soils report predicting more than that tolerance reopens "
-               "canopy_garage_diaphragm.md §8"),
+               "a soils report predicting more than those ties and straps tolerate"),
     NotCovered("stiffness across the joint (rigid or flexible split)",
                "both paths are graded at 100% of the shear with no stiffness judgement, so "
                "the splice slip enters no ratio",

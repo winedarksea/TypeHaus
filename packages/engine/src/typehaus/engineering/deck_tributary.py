@@ -36,7 +36,7 @@ def _extension_m(ctx: Any, deck: Any) -> tuple[float, float]:
     return ends.extension() if ends is not None else (0.0, 0.0)
 
 
-def _cantilevers_m(deck: Any) -> tuple[float, float]:
+def cantilevers_m(deck: Any) -> tuple[float, float]:
     spec = deck.joists
     base = spec.cantilever.meters if spec.cantilever is not None else 0.0
     start = spec.cantilever_start.meters if spec.cantilever_start is not None else base
@@ -55,7 +55,7 @@ def joist_span_ft(ctx: Any, deck: Any) -> float | None:
     if not joists:
         return None
     axis = 0 if (deck.joists.direction or "x") == "x" else 1
-    start_ft, end_ft = (c / _M_PER_FT for c in _cantilevers_m(deck))
+    start_ft, end_ft = (c / _M_PER_FT for c in cantilevers_m(deck))
     ext_lo, ext_hi = (e / _M_PER_FT for e in _extension_m(ctx, deck))
     ends = [sorted((m.p0[axis], m.p1[axis])) for m in joists]
     low = min(a for a, _ in ends)
@@ -94,7 +94,7 @@ def beam_tributary_ft(ctx: Any, deck: Any, beam: Any) -> float | None:
     here = line_of(beam)
     if here is None:
         return None
-    start, end = _cantilevers_m(deck)
+    start, end = cantilevers_m(deck)
     ext_lo, ext_hi = _extension_m(ctx, deck)
     low = min(min(m.p0[axis], m.p1[axis]) for m in joists) - ext_lo
     high = max(max(m.p0[axis], m.p1[axis]) for m in joists) + ext_hi

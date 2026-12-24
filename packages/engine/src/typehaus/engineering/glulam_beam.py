@@ -23,6 +23,7 @@ from typing import Any
 
 from typehaus.engineering import glulam_beam_working as W
 from typehaus.engineering.deck_tributary import beam_tributary_ft as _beam_tributary_ft
+from typehaus.engineering.deck_tributary import cantilevers_m
 from typehaus.engineering.deck_tributary import joist_span_ft as _joist_span_ft
 from typehaus.engineering.item import (
     EngineeringRecord,
@@ -327,12 +328,6 @@ def _bearing_stations(ctx: EngineeringContext, beam: Any) -> (
     return lo, hi, (lo[0] / _M_PER_FT, (hi[0] - lo[0]) / _M_PER_FT, (length - hi[0]) / _M_PER_FT)
 
 
-def _bearings(ctx: EngineeringContext, beam: Any) -> tuple[float, float, float] | str:
-    """``(overhang at start, back span, overhang at end)`` in ft, or why not."""
-    stations = _bearing_stations(ctx, beam)
-    return stations if isinstance(stations, str) else stations[2]
-
-
 def _seat(ctx: EngineeringContext, beam: Any) -> tuple[float, str] | None:
     """``(seat length in, where it is authored)``: the least ``HeadConnector.bearing_length_in``
     among the posts this beam bears on, or ``None`` where none is authored."""
@@ -351,7 +346,7 @@ def _one(ctx: EngineeringContext, tag: str, beam: Any, deck: Any) -> Engineering
     ident = item_id(KIND, tag)
     tags = (tag, deck.tag)
     section = _section(beam)
-    bearings = _bearings(ctx, beam)
+    bearings = _bearing_stations(ctx, beam)
     joist_span_ft = _joist_span_ft(ctx, deck)
     tributary_ft = _beam_tributary_ft(ctx, deck, beam)
     seat = _seat(ctx, beam)
@@ -370,7 +365,7 @@ def _one(ctx: EngineeringContext, tag: str, beam: Any, deck: Any) -> Engineering
             missing=tuple(missing), element_tags=tags)
 
     width_in, depth_in = section
-    a_ft, span_ft, b_ft = bearings
+    (_, low), (_, high), (a_ft, span_ft, b_ft) = bearings
     seat_in, seat_where = seat
     # NDS §3.10.4 wants the bearing's nearer edge at least 3\" in from the beam's end.
     end_in = min(a_ft, b_ft) * 12.0 - seat_in / 2.0
@@ -424,6 +419,8 @@ def _one(ctx: EngineeringContext, tag: str, beam: Any, deck: Any) -> Engineering
     creep_in = (CREEP_FACTOR_BOUND * 5.0 * dead_plf / 12.0 * (span_ft * 12.0) ** 4
                 / (384.0 * ei))
     quarter_in = span_ft * 12.0 / 4.0
+    past_in = max(cantilevers_m(deck)) / 0.0254
+    joists_past = f"; the joists run {past_in:.0f}\" past the beams (R507.6.1)" if past_in else ""
     neg_moment = (DECK_DEAD_LOAD_PSF + DECK_LIVE_LOAD_PSF) * tributary_ft * b_ft ** 2 / 2.0
     neg_fb = neg_moment * 12.0 / (width_in * depth_in ** 2 / 6.0)
     fb_adj = GLULAM_FB_PSI * WET_FB * LOAD_DURATION_FACTOR * volume
@@ -441,8 +438,8 @@ def _one(ctx: EngineeringContext, tag: str, beam: Any, deck: Any) -> Engineering
         f"with the planter ON (this record) and "
         f"{_ratio(bare, 'bearing, compression perpendicular'):.2f} with it OFF.",
         f"C_V {volume:.3f} (NDS §5.3.6, x = 20) and C_L are NOT cumulative — §5.3.6 takes "
-        f"the LESSER. The joist field holds the compression edge every {spacing_in:g}\" o.c. "
-        f"(not 16\"). Over the north bearing the bottom edge is in compression, unbraced "
+        f"the LESSER. The joist field holds the compression edge every {spacing_in:g}\" o.c.; "
+        f"over {high} the bottom edge is in compression, unbraced "
         f"along the {b_ft * 12.0:.0f}\" overhang: the negative moment there is "
         f"{neg_moment:,.0f} lb-ft, f_b {neg_fb:,.0f} psi against F_b' {fb_adj:,.0f} psi, so "
         f"C_L (not computed: no E_min is held) would have to fall below {neg_fb / fb_adj:.2f} "
@@ -452,7 +449,7 @@ def _one(ctx: EngineeringContext, tag: str, beam: Any, deck: Any) -> Engineering
         f"Two bearings by statics: {a_ft:.2f}' overhang, {span_ft:.2f}' back span, "
         f"{b_ft:.2f}' overhang, dead load everywhere and live load on each of the eight "
         f"patterns of the three segments (ASCE 7-16 §4.3.3); the worst of each governs. "
-        f"Reactions at the two columns (south, north): dead {dead_r[0]:,.0f} / "
+        f"Reactions at the two bearings ({low}, {high}): dead {dead_r[0]:,.0f} / "
         f"{dead_r[1]:,.0f} lb, live {live_r[0]:,.0f} / {live_r[1]:,.0f} lb, planter "
         f"{planter_r[0]:,.0f} / {planter_r[1]:,.0f} lb. The columns are loaded with THESE "
         f"(the beam statics, patterned live load), not an equal split.",
@@ -468,13 +465,10 @@ def _one(ctx: EngineeringContext, tag: str, beam: Any, deck: Any) -> Engineering
         "UPLIFT AT A BEARING: none under gravity — every pattern keeps both reactions in "
         "compression. Wind uplift of the sealed deck and its tie to the column are "
         "`column_head_joint`'s, and the end connections are its too.",
-        f"OVERHANGS, accepted (owner decision 9): {a_ft * 12.0:.0f}\" south and "
-        f"{b_ft * 12.0:.0f}\" north on a {span_ft * 12.0:.0f}\" back span, against the quarter "
-        f"span of {quarter_in:.0f}\" (IRC R507.5.1); the joists run 9\" past the beams "
-        f"(R507.6.1). Gravity cantilevers, graded here by statics.",
-        f"The member is this deep because the owner wanted planter margin, not because a "
-        f"span demanded it: {worst.name} governs at "
-        f"{worst.demand / worst.capacity:.2f} of capacity.",
+        f"OVERHANGS: {a_ft * 12.0:.0f}\" past {low} and {b_ft * 12.0:.0f}\" past {high} on a "
+        f"{span_ft * 12.0:.0f}\" back span, against the quarter span of {quarter_in:.0f}\" (IRC "
+        f"R507.5.1){joists_past}. Gravity cantilevers, graded here by statics.",
+        f"{worst.name} governs at {worst.demand / worst.capacity:.2f} of capacity.",
     )
     return EngineeringRecord(
         item_id=ident, kind=KIND, key=tag,

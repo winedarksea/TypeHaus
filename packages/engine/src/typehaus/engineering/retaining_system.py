@@ -356,12 +356,14 @@ def _one(ctx: EngineeringContext, ref: str, members: list) -> EngineeringRecord:
     low = SOIL_UNIT_WEIGHT_BAND_PCF[0]
     cross = ctx.plan.by_tag(ref)
     built = built_by_pcf[low]
-    from typehaus.engineering.retaining_system_body import footing_plane_body
+    from typehaus.engineering.retaining_system_body import footing_plane_body, spliced_walls
 
     members_low = cases.members_for(ctx, members, built, soil, low)
     body, _ = footing_plane_body(ctx, ref, members, members_low, soil_pcf=low,
                                  friction=graded_friction(ctx, members))
     braced = [w for w in ctx.plan.all_elements() if w.tag in body.spliced]
+    spliced = sorted(w.tag for w in spliced_walls(ctx, members))
+    not_covered = retaining_sheet.spliced_not_covered(spliced)
     states = list(graded.states)
     strut = rows.strut(ctx, cross, body, braced, built)
     if strut is not None:
@@ -412,7 +414,7 @@ def _one(ctx: EngineeringContext, ref: str, members: list) -> EngineeringRecord:
         f"ONE body, not {len(members)} walls: cast into a closed loop through {ref}, so the "
         f"thrusts sum as a 2-D resultant and opposed walls cancel in equilibrium. The body is "
         f"read off the resolved solids — every footing and stem in the loop, the strut, the "
-        f"walls spliced to it ({', '.join(sorted(t for t in body.spliced if t.startswith('W')))}"
+        f"walls spliced to it ({', '.join(spliced)}"
         f", concrete only, their own thrusts carried by their own braces) and the retained "
         f"soil on the retaining heels, corner squares included.",
         "EACH PUSH ACTS ON THE BODY'S PROJECTED WIDTH (" + ", ".join(
@@ -452,7 +454,8 @@ def _one(ctx: EngineeringContext, ref: str, members: list) -> EngineeringRecord:
                         + "; ".join(f"{s.name} {s.capacity:.2f}" if s.is_safety_factor
                                     else f"{s.name} d/c {s.ratio:.2f}" for s in open_rows)),
             [*missing, *(text for _, text in pending)], inputs=inputs,
-            limit_states=tuple(states), notes=notes, bases=bases)
+            limit_states=tuple(states), notes=notes, bases=bases,
+            not_covered=not_covered)
     return EngineeringRecord(
         item_id=item_id(KIND, ref), kind=KIND, key=ref,
         basis_version=BASIS_VERSION, basis=BASIS,
@@ -462,7 +465,7 @@ def _one(ctx: EngineeringContext, ref: str, members: list) -> EngineeringRecord:
                  f"{capacity / demand:.2f} against the 1.50 IRC R404.4 requires "
                  f"({governing.name} governs)"),
         inputs=inputs, limit_states=tuple(states), missing=tuple(missing), notes=notes,
-        element_tags=tags, bases=bases)
+        element_tags=tags, bases=bases, not_covered=not_covered)
 
 
 def graded_friction(ctx: EngineeringContext, members: list) -> float:
