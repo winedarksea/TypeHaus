@@ -24,7 +24,7 @@ from library import (
     ALL_REGISTER_TYPES, ALL_VENTILATION_EQUIPMENT_TYPES,
     MICROWAVE_COUNTERTOP_NN_SN686S, STANDARD_DOOR_TYPES, STARTER_APPLIANCE_TYPES,
     STARTER_CASEWORK_TYPES, STARTER_FIXTURE_TYPES, STARTER_FURNITURE_TYPES,
-    WINDOW_TYPES_16_INCH_MODULE, with_product_refs,
+    WINDOW_TYPES_16_INCH_MODULE, with_house_rows, with_product_refs,
 )
 
 from params import (breezeway, driveway, entry_band_brace, foundations, hp1_north_pad, hp3_pad,
@@ -90,21 +90,17 @@ _library = Library(
     # The 36" pocket is bought as an Eclisse steel cassette (notes/pocket_frame_eclisse.md).
     # Interior types (function, core, seals) since 2026-11-03: plan/interior_door_types.py,
     # which also carries the Eclisse 36" pocket in both functions.
-    door_types=(*(t for t in STANDARD_DOOR_TYPES
-                  if t.tag not in door_types.HOUSE_DOOR_TAGS | interior_door_types.INTERIOR_DOOR_TAGS),
-                *door_types.DOOR_TYPES, *interior_door_types.INTERIOR_DOOR_TYPES,
-                *main.LOCAL_DOOR_TYPES),
+    door_types=with_house_rows(STANDARD_DOOR_TYPES, (
+        *door_types.DOOR_TYPES, *interior_door_types.INTERIOR_DOOR_TYPES,
+        *main.LOCAL_DOOR_TYPES)),
     # The house's chosen window products replace the library preset of the same tag; the
     # presets stay as they are for other houses, and catalog-only sizes stay presets.
-    window_types=(*(t for t in WINDOW_TYPES_16_INCH_MODULE
-                    if t.tag not in window_types.HOUSE_WINDOW_TAGS),
-                  *window_types.WINDOW_TYPES),
+    window_types=with_house_rows(WINDOW_TYPES_16_INCH_MODULE, window_types.WINDOW_TYPES),
     # The shared catalogs ride beside the house's own types. Where a house type takes a
-    # library tag, the library row is filtered out; `integrity.duplicate_catalog_tag`
+    # library tag, `with_house_rows` drops the library row; `integrity.duplicate_catalog_tag`
     # proves no tag is left doubled.
-    furniture_types=(*(item for item in STARTER_FURNITURE_TYPES
-                       if item.tag != living_puzzle_table_types.PUZZLE_COFFEE_TABLE_ELM_PREVIEW.tag),
-                     living_puzzle_table_types.PUZZLE_COFFEE_TABLE_ELM_PREVIEW,
+    furniture_types=(*with_house_rows(STARTER_FURNITURE_TYPES, (
+                         living_puzzle_table_types.PUZZLE_COFFEE_TABLE_ELM_PREVIEW,)),
                      *STARTER_CASEWORK_TYPES,
                      *kitchen_front_types.KITCHEN_SEKTION_TYPES,
                      *kitchen_front_types.LIVING_DOOR_TYPES, *kitchen_front_types.WASTE_TYPES,
@@ -135,8 +131,8 @@ _library = Library(
     # been made (baths, shower, water closets, lavatories) and rides beside the
     # allowances rather than replacing them, the same split `appliance_types` uses.
     # The house's laundry tub replaces the library preset of its tag (`lav_types.LAUNDRY_TUB`).
-    fixture_types=(*(t for t in STARTER_FIXTURE_TYPES if t.tag != lav_types.LAUNDRY_TUB.tag),
-                   *fixture_types.FIXTURE_TYPES, *lav_types.LAV_TYPES),
+    fixture_types=with_house_rows(STARTER_FIXTURE_TYPES, (
+        *fixture_types.FIXTURE_TYPES, *lav_types.LAV_TYPES)),
     # The library's appliance catalog is a planning ALLOWANCE — its own header says final
     # selection is the owner's. `plan/appliance_types.py` is that selection, and rides
     # beside the allowances rather than replacing them. Tags are disjoint (APPL-LG-*

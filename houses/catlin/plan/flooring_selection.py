@@ -3,6 +3,7 @@
 from params.flooring import LVP_THICKNESS_IN
 
 from typehaus import Material, Product
+from typehaus.library import with_replacements
 
 COTTON_OAK_PRODUCT = Product(
     tag="PROD-KARNDEAN-COTTON-OAK", brand="Karndean", model="AKP-RL38",
@@ -36,5 +37,4 @@ COTTON_OAK_LVP = Material(
 
 def with_selected_flooring(materials):
     """Replace the house's LVP row without appending a duplicate material tag."""
-    return tuple(COTTON_OAK_LVP if material.tag == "lvp" else material
-                 for material in materials)
+    return with_replacements(materials, (COTTON_OAK_LVP,))

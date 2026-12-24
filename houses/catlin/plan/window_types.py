@@ -149,5 +149,3 @@ WINDOW_TYPES = (
     _maxlight("WT-2754", inch(27.5), ft(4, 6), egress=True),
     _maxlight("WT-3048", inch(30), ft(4), egress=True),
 )
-
-HOUSE_WINDOW_TAGS = frozenset(t.tag for t in WINDOW_TYPES)

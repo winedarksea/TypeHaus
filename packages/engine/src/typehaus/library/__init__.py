@@ -107,7 +107,12 @@ from typehaus.library.hvac import (
     ALL_VENTILATION_EQUIPMENT_TYPES,
 )
 from typehaus.library.materials import ALL_MATERIALS
-from typehaus.library.overrides import with_product_refs
+from typehaus.library.overrides import (
+    with_house_rows,
+    with_product_refs,
+    with_replacements,
+    with_updates,
+)
 from typehaus.library.placeables import (
     CHAISE_NAMMARO,
     ELECTRIC_HOIST_PA200,
@@ -146,7 +151,10 @@ from typehaus.library.window_wells import (
 from typehaus.library.windows import WINDOW_TYPES_16_INCH_MODULE
 
 __all__ = [
+    "with_house_rows",
     "with_product_refs",
+    "with_replacements",
+    "with_updates",
     "TREX_ENHANCE_BASICS",
     "TREX_ENHANCE_BASICS_BOARD_WIDTH",
     "TREX_ENHANCE_BASICS_DECK_LAYER",

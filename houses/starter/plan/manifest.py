@@ -26,6 +26,7 @@ from typehaus.library import (
     STARTER_FURNITURE_TYPES,
     WINDOW_TYPES_16_INCH_MODULE,
     WINDOW_WELL_PRODUCTS,
+    with_updates,
 )
 from typehaus.library.transitions import GENERIC_TRANSITIONS
 
@@ -60,8 +61,8 @@ _library = Library(
     construction_rules=tuple(assemblies.CONSTRUCTION_RULES),
     # The exterior swing door takes its sill envelope from plan/exterior.py; D-108's copy is
     # the R302.5.1 garage door: a 1 3/4" insulated steel leaf on a closer.
-    door_types=(*(t.model_copy(update={"doorway": exterior.EXT_SWING_DOORWAY})
-                  if t.tag == "DT-EXT-SWING36" else t for t in STANDARD_DOOR_TYPES),
+    door_types=(*with_updates(STANDARD_DOOR_TYPES, {
+                    "DT-EXT-SWING36": {"doorway": exterior.EXT_SWING_DOORWAY}}),
                 *(t.model_copy(update={"tag": "DT-EXT-SWING36-GAR", "doorway": exterior.EXT_SWING_DOORWAY,
                                        "core": "solid", "self_closing": True})
                   for t in STANDARD_DOOR_TYPES if t.tag == "DT-EXT-SWING36"),
