@@ -1,4 +1,4 @@
-"""A nominal size the section parser cannot read is a guessed member (→ 12 §Checks).
+"""A nominal size the section parser cannot read is a guessed member.
 
 ``resolve/framing/profiles.cross_section`` never raises. Anything it cannot read comes back
 as the ``_FALLBACK_ACTUAL_IN`` rectangle — 1 1/2" x 5 1/2", a 2x6 — and the two *nominal*

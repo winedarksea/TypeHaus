@@ -1,4 +1,4 @@
-"""Where a pocket door's cavity actually lands, wall by wall (→ 11 §Framing).
+"""Where a pocket door's cavity actually lands, wall by wall.
 
 A pocket runs roughly a leaf-width past its rough opening, so on any wall that the plan
 has segmented at a tee it routinely crosses a node. That is not a modelling error. Wall

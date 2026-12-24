@@ -1,4 +1,4 @@
-"""How one opening lands on the wall's stud module (→ 11 §Framing, plans/TODO.md).
+"""How one opening lands on the wall's stud module.
 
 The single place that answers the two questions the framing solver, the structural check and
 the plan annotation all ask about an opening: *how many stud lines does it interrupt at the

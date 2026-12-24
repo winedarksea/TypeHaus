@@ -1,4 +1,4 @@
-"""Plan loader — location-independent house import + dialect lint + provenance (→ 10, → 02).
+"""Plan loader — location-independent house import + dialect lint + provenance.
 
 A house is *any* directory containing ``plan/manifest.py`` (+ ``brief.md``,
 ``preferences.toml``); the engine never assumes it sits inside the monorepo (#17).

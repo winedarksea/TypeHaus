@@ -95,7 +95,7 @@ single leaf: `DT-EXT-OVERHEAD192`, `DT-INT-ACCESS24`, `DT-INT-BIFOLD56`,
 `DT-INT-DOUBLE60`, `DT-INT-SWING30-TRIMLESS`, `DT-POCKET-INT-48`. Several are
 genuinely different products; several are one dimension away from an existing
 type. This is the cheapest consolidation in the file and nothing currently counts
-it — `plans/12-m1-emit.md` planned a door-size variety check beside the window one
+it — a door-size variety check was planned beside the window one
 and only the window half was ever built.
 
 ---
@@ -1581,8 +1581,8 @@ download, not more searching.
   `checks/pytest_plugin.py` gives it test coverage for free. The shape to copy is
   `checks/advisory/checks.py::_note` — a fact reported, not a verdict, because a
   check nobody can drive to zero is a check nobody reads. The half-built precedent
-  is `advisory.window_size_variety`; `plans/12-m1-emit.md` planned a door-size
-  sibling that was never written.
+  is `advisory.window_size_variety`; its planned door-size
+  sibling was never written.
 - **A trade-visit count over `takeoff/tasks.py`.** Section 3 still has to be derived
   by hand. The cause is now pinned: `_tags_by_row` keys a work item on
   `(estimate section, price key)`, so per-storey rows sharing a key merge and their

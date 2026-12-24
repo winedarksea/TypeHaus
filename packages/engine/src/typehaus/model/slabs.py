@@ -1,4 +1,4 @@
-"""Slab-on-grade and concrete decks: ``Slab`` and its edge ``SlabThermalBreak`` (→ 11 §Floors).
+"""Slab-on-grade and concrete decks: ``Slab`` and its edge ``SlabThermalBreak``.
 
 Split from ``model/floors.py``, which re-exports both.
 """
@@ -52,7 +52,7 @@ class Slab(Element):
     """Slab-on-grade or structural concrete deck (instead of a FloorSystem).
 
     Like a FloorSystem it may own FloorOpenings (the catlin main deck is a 9"
-    slab with a stair hole, → 30 WP3.1)."""
+    slab with a stair hole)."""
 
     outline: tuple[Point2D, ...]
     thickness: Length

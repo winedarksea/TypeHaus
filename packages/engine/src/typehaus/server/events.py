@@ -1,4 +1,4 @@
-"""WebSocket event bus for ``WS /events`` — build done / findings / file changed (→ 20)."""
+"""WebSocket event bus for ``WS /events`` — build done / findings / file changed."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Server session state — one resolved project + its mutation coordinator (→ 20 §Server).
+"""Server session state — one resolved project + its mutation coordinator.
 
 Holds the loaded plan, the resolved model, and the :class:`ProjectCoordinator` that owns
 write safety + the undo journal.
@@ -83,7 +83,7 @@ class ProjectState:
     timings: dict[str, float] = field(default_factory=dict)
     # Hash of the house's on-disk plan source as of the last `rebuild()` — unlike `_revision`
     # (a fresh uuid per process start), this is stable across restarts as long as the source is
-    # unchanged, so it is what `npm run shots` compares against a committed baseline (→ 20).
+    # unchanged, so it is what `npm run shots` compares against a committed baseline.
     content_hash: str = ""
     # Client-facing monotonic revision token (Phase 2b): decoupled from the source content
     # hash so a fast push need not wait for the source writeback to land.

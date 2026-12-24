@@ -1,4 +1,4 @@
-"""Layer-label ladders for the section cut (→ 30 §Details, #36 true-dimension labels).
+"""Layer-label ladders for the section cut.
 
 Split out of ``section.py`` unchanged. A ladder names every band of an assembly the cut
 passes through: entries are collected per element, laid into a single text column left of

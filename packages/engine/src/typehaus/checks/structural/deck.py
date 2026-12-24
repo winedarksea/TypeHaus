@@ -1,4 +1,4 @@
-"""Exterior-deck checks — IRC R507 / AWC DCA6 (→ 12 §checks/structural).
+"""Exterior-deck checks — IRC R507 / AWC DCA6.
 
 An exterior deck is not an interior floor with the weather on it: it carries a different
 load case, its beams and posts are sized off their own tables, its footings are sized off

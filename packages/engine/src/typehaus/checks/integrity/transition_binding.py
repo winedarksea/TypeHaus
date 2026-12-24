@@ -1,4 +1,4 @@
-"""Transition binding checks: coverage, star overrides, and shadowing (→ 11b).
+"""Transition binding checks: coverage, star overrides, and shadowing.
 
 Binding is first-match (``model.patterns.first_match``, what the drawing reads), so a narrow
 pattern authored behind a wildcard binds nothing: its notes, overlay, continuity and star
@@ -25,7 +25,7 @@ def _detail_keys(ctx: CheckContext) -> set[str]:
 @check(Tier.INTEGRITY, "integrity.condition_coverage")
 def condition_coverage(ctx: CheckContext) -> list[Finding]:
     """Every derived boundary condition should be bound to a Transition or warn-flagged
-    (warn-tier during design; hard-gated only in /permit-check, → 11b risk 8)."""
+    (warn-tier during design; hard-gated only in /permit-check)."""
     out: list[Finding] = []
     transitions = ctx.plan.library.transitions
     for cond in ctx.model.conditions:
@@ -38,7 +38,7 @@ def condition_coverage(ctx: CheckContext) -> list[Finding]:
 
 @check(Tier.INTEGRITY, "integrity.condition_star_override")
 def condition_star_override(ctx: CheckContext) -> list[Finding]:
-    """Per-condition star overrides must name condition keys that still exist (→ 11b).
+    """Per-condition star overrides must name condition keys that still exist.
 
     ``Transition.starred_conditions``/``unstarred_conditions`` address conditions by their
     exact derived key, and those keys are spelled out of assembly tags — rename an assembly

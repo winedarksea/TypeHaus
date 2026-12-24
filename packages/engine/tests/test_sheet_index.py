@@ -1,4 +1,4 @@
-"""Declarative sheet composer — build_sheet_index is the one source of sheet order (→ 20)."""
+"""Declarative sheet composer — build_sheet_index is the one source of sheet order."""
 
 from __future__ import annotations
 

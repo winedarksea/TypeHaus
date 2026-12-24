@@ -6,7 +6,7 @@ import { formatFtIn, parseFtIn } from "../model/geometry";
 import { SectionCard } from "./SectionCard";
 import { Icon } from "../icons/Icon";
 
-// The assembly editor (WP2.4d/e, → 21b feature 7): clone-and-tweak over the standard
+// The assembly editor (WP2.4d/e): clone-and-tweak over the standard
 // journal. Library presets are read-only until duplicated into the project (`editable`
 // flag from the catalog, → server _catalog); duplicates and blanks land in plan/assemblies.py
 // and can have their layer stack rewritten directly via the edit_assembly_layers macro.

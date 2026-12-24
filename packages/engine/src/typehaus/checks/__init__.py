@@ -1,4 +1,4 @@
-"""Checks framework — one registry, two invokers (pytest + `haus check`) (→ 12).
+"""Checks framework — one registry, two invokers (pytest + `haus check`).
 
 Importing this package imports every tier module, registering all checks.
 """

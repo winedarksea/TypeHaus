@@ -1,7 +1,7 @@
 """Opening, room, and stair placement macros — the builders that add something *hosted*.
 
 Split out of :mod:`typehaus.source.macros` along its own ``# --- opening / room placement``
-band (→ 21b §Room macros). Everything here shares one job: authoring an element whose
+band. Everything here shares one job: authoring an element whose
 position is stated against something else (a wall's start node, an enclosed area, the deck
 of the storey above), so the station validation and the host lookups stay in one file.
 """
@@ -47,7 +47,7 @@ def place_opening(
     hint_file: str | None = None,
     tag: str | None = None,
 ) -> MutationResult:
-    """Add a window or door to a wall at ``along`` metres from the wall's start node (→ 21b).
+    """Add a window or door to a wall at ``along`` metres from the wall's start node.
 
     Position is authored as ``from_node(start, offset)`` so the opening tracks the wall's
     a-node under later stretches. The whole ``Window``/``Door`` declaration is serialized to
@@ -74,7 +74,7 @@ def place_opening(
     _validate_opening_station(plan, storey, element, wall, offset)
     op = element_add_op(element, tag=new_tag, hint_list="OPENINGS", hint_file=hint_file)
     # OpeningPosition is authored through its `from_node(...)` helper, not the bare model
-    # constructor (which the plan dialect deliberately doesn't allow, → 10 §dialect).
+    # constructor (which the plan dialect deliberately doesn't allow).
     op.fields["position"] = RawExpr(
         f'from_node("{wall.start_node}", {offset.to_source()})'
     )
@@ -207,7 +207,7 @@ def place_room(
     hint_file: str | None = None,
     tag: str | None = None,
 ) -> MutationResult:
-    """Claim a room by dropping a seed point in an enclosed area (→ 11 §Room, → 21b).
+    """Claim a room by dropping a seed point in an enclosed area.
 
     The clear-face polygon is derived server-side from the wall graph on the next resolve;
     the macro only authors the seed + occupancy. Added to the storey's ``ROOMS`` list.
@@ -263,7 +263,7 @@ def place_stair(
     hint_file: str | None = None,
     tag: str | None = None,
 ) -> MutationResult:
-    """Drop a default straight stair from ``storey`` up to the storey above (→ 11 §Stair).
+    """Drop a default straight stair from ``storey`` up to the storey above.
 
     Authors a companion :class:`FloorOpening` in the upper storey's deck (a Stair references
     one by tag and the resolver derives rise/geometry from the storey elevations), then the

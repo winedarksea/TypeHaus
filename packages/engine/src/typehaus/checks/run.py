@@ -1,4 +1,4 @@
-"""Check orchestration: load preferences, build a CheckContext, run the registry (→ 12)."""
+"""Check orchestration: load preferences, build a CheckContext, run the registry."""
 
 from __future__ import annotations
 

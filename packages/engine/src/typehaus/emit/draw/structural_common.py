@@ -1,4 +1,4 @@
-"""Shared primitives for the structural permit sheets S-100/S-101 (→ 30 §Sheets).
+"""Shared primitives for the structural permit sheets S-100/S-101.
 
 Notation (feet-and-inches, bearing elevations) and the handful of plan-geometry helpers
 both structural sheet builders need. Keeping them here rather than in ``_shared`` keeps the

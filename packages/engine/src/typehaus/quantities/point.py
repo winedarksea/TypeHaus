@@ -1,4 +1,4 @@
-"""Point2D — a project-north (x, y) coordinate pair of Lengths (→ 02 §Project north)."""
+"""Point2D — a project-north (x, y) coordinate pair of Lengths."""
 
 from __future__ import annotations
 

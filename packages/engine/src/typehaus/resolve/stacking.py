@@ -1,4 +1,4 @@
-"""Vertical stacking pass (#43): derive wall-line stacks + storey-stack conditions (→ 11)."""
+"""Vertical stacking pass (#43): derive wall-line stacks + storey-stack conditions."""
 
 from __future__ import annotations
 

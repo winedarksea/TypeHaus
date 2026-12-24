@@ -1,4 +1,4 @@
-"""Element matching: GlobalId keys, Hungarian fallback, replace detection (→ 20 §Diff)."""
+"""Element matching: GlobalId keys, Hungarian fallback, replace detection."""
 
 from __future__ import annotations
 

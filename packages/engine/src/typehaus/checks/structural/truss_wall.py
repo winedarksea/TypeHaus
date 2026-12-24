@@ -1,4 +1,4 @@
-"""Does a truss wall's outie window actually land on wood? (→ 12, → 11 §Framing)
+"""Does a truss wall's outie window actually land on wood?
 
 Its own module rather than a function in ``checks.py`` for the reason that file's siblings
 already exist: one question, one file, and ``checks.py`` is at its 500-line limit.

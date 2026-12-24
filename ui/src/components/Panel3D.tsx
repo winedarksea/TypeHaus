@@ -56,7 +56,7 @@ import { boxOfUids, useFrameRequest, type FrameOutcome } from "./panel3d/useFram
 
 export { warmProceduralTextures } from "../three/warmTextures";
 
-// The 3D panel behind an implicit ModelViewer seam (→ 21 §3D panel).
+// The 3D panel behind an implicit ModelViewer seam.
 //
 // Two scene sources cooperate. The always-available baseline rebuilds the scene directly from
 // model.json (extruded wall/solid/roof surfaces + solid instanced framing members), so the

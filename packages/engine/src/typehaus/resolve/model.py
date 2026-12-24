@@ -1,7 +1,7 @@
-"""ResolvedModel — the IR between the validated PlanModel and the emitters (→ 02).
+"""ResolvedModel — the IR between the validated PlanModel and the emitters.
 
 Whole-building, not per-storey: storeys resolve in the shared project-north frame and are
-placed at derived elevations, so sections/details cut across storeys (→ 02 §Pipeline).
+placed at derived elevations, so sections/details cut across storeys.
 All coordinates are canonical SI meters. These are plain frozen dataclasses (not Pydantic)
 — they are engine-internal IR, never authored or serialized as source.
 """
@@ -1385,7 +1385,7 @@ class ResolvedRoom:
 
 @dataclass(frozen=True)
 class BoundaryCondition:
-    """A derived boundary condition keyed for Transition matching (→ 11b §Transitions)."""
+    """A derived boundary condition keyed for Transition matching."""
 
     kind: ConditionKind
     assemblies: tuple[str, ...]

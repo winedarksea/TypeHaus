@@ -1,4 +1,4 @@
-"""WP2.2 — libcst writeback, write-safety coordinator, undo/redo, fmt (→ 20 §WP2.2)."""
+"""WP2.2 — libcst writeback, write-safety coordinator, undo/redo, fmt."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Shared Finding model — the one structured failure surface (→ 12 §Checks framework).
+"""Shared Finding model — the one structured failure surface.
 
 Used by the dialect linter, the resolver, and every checks tier so that build errors,
 `haus check`, and pytest all speak the same language and point at source.
@@ -79,7 +79,7 @@ class SourceLoc(BaseModel):
 
 
 class Finding(BaseModel):
-    """A single structured finding that points at source (→ 12)."""
+    """A single structured finding that points at source."""
 
     model_config = ConfigDict(frozen=True)
 

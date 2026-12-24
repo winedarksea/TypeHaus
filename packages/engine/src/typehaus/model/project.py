@@ -1,4 +1,4 @@
-"""Project / Site / Building / Storey containers (→ 10 §Element model)."""
+"""Project / Site / Building / Storey containers."""
 
 from __future__ import annotations
 
@@ -162,7 +162,7 @@ class Site(HausModel):
 
 @register_element
 class Storey(Element):
-    """A level *within one building*. Resolves in the shared project-north plan frame (→ 02).
+    """A level *within one building*. Resolves in the shared project-north plan frame.
 
     ``building`` names the :class:`Building` this level belongs to, and is the axis a storey
     key was overloaded to carry. A storey is a DATUM PLANE, not a container of structures —
@@ -221,7 +221,7 @@ class Building(Element):
 
 
 class Project(HausModel):
-    """The plan root. ``project_uuid`` is generated once by ``haus new`` (→ 10 §IDs)."""
+    """The plan root. ``project_uuid`` is generated once by ``haus new``."""
 
     name: str
     project_uuid: uuid.UUID

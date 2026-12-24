@@ -1,4 +1,4 @@
-"""Site-plan drawing IR derived from the shared project coordinate frame (→ 20).
+"""Site-plan drawing IR derived from the shared project coordinate frame.
 
 Real C-101: a contour basemap under the parcel ring, setback lines +
 dimensions, utility runs, spot elevations, downhill drainage arrows, and foundation

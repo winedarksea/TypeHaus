@@ -1,4 +1,4 @@
-// Authoring a detail annotation from the browser (→ 11b WP3, TODO "anchor-relative annotation
+// Authoring a detail annotation from the browser (TODO "anchor-relative annotation
 // drag → PatchOp editor").
 //
 // DetailCanvas can already drag an *authored* annotation and commit the move as a plain

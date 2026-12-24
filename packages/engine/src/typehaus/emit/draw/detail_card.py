@@ -1,4 +1,4 @@
-"""The paper a rendered detail is laid out on (→ 30 §Details).
+"""The paper a rendered detail is laid out on.
 
 ``sheet_writer.compose_sheet`` was already the right model for a permit sheet: a fixed sheet,
 a fixed viewport, a true architectural scale from ``select_scale``, a fixed notes band. The

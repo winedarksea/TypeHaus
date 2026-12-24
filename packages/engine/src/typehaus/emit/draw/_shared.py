@@ -1,4 +1,4 @@
-"""Shared plan-view helpers reused by floorplan/foundationplan/framingplan (→ 20).
+"""Shared plan-view helpers reused by floorplan/foundationplan/framingplan.
 
 Extracted from floorplan.py so the wall-emission and bbox-dimension-chain logic has one
 authoritative implementation (the plan-view builders are otherwise a family, not one file
@@ -66,7 +66,7 @@ DIMENSION_FACE_FUNCTIONS = frozenset({"structure", "sheathing"})
 # How far below a symbol's footprint its tag sits, so the label never covers the glyph.
 _LABEL_GAP_M = 0.08
 
-# AIA CAD Layer Guidelines mapping per assembly-layer function (→ 20 §DXF conventions).
+# AIA CAD Layer Guidelines mapping per assembly-layer function.
 FUNCTION_LAYER = {
     "structure": "A-WALL",
     "sheathing": "A-WALL",

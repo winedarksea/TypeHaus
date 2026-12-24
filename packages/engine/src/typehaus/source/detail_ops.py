@@ -1,4 +1,4 @@
-"""Detail-annotation write flow — materialize seed notes into authored source (WP3, → 11b).
+"""Detail-annotation write flow — materialize seed notes into authored source (WP3).
 
 A transition detail's default annotations render as read-only seed nodes (``uid=None``) until
 the user makes them editable. ``seed_detail_annotations`` is the one new macro that turns those

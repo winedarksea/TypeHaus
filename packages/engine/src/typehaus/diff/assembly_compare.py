@@ -1,4 +1,4 @@
-"""Assembly delta compare (#53, → 21b §Variant compare) — the "perfecting" surface.
+"""Assembly delta compare (#53) — the "perfecting" surface.
 
 Pick two or three assemblies (any mix of plan, ``library/`` and variant declarations) and
 see what choosing one over another actually costs: R-value, built thickness, layer count,

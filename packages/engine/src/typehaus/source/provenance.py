@@ -1,4 +1,4 @@
-"""Provenance map: {tag → (file, CST node span)} for the writeback path (→ 02 §Two paths)."""
+"""Provenance map: {tag → (file, CST node span)} for the writeback path."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Resolve stage — validated PlanModel to the ResolvedModel IR (→ 11)."""
+"""Resolve stage — validated PlanModel to the ResolvedModel IR."""
 
 from __future__ import annotations
 

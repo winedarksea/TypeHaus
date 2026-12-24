@@ -1,4 +1,4 @@
-"""A PNG and an SVG of the same detail are the same drawing (→ 30 §Details).
+"""A PNG and an SVG of the same detail are the same drawing.
 
 The check that would have shown the stale render artifacts *as* staleness. Two files
 claiming to be the same detail can differ in aspect only if one of them was produced by a

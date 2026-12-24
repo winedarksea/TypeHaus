@@ -2,8 +2,8 @@ import type { CondensationProfile, Layer } from "../model/types";
 import { formatFtIn } from "../model/geometry";
 import { CONTROL_COLOR, materialColor } from "../nordic/palette";
 
-// The assembly section card — the UI's read affordance for assemblies (→ 21 §Assembly
-// picker, → 12 §Assembly card). Renders the selected wall's layer stack to scale from
+// The assembly section card — the UI's read affordance for assemblies. Renders the selected
+// wall's layer stack to scale from
 // model.json layer thicknesses, with control-layer badges and a total-thickness rollup.
 // Model-free by design: it consumes only the layer list already resolved server-side.
 export function SectionCard({ layers, title, condensation }: {

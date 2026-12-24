@@ -1,9 +1,9 @@
-"""ezdxf writer for the 2D drawing IR (→ 20 §Drawing IR, WP2.6).
+"""ezdxf writer for the 2D drawing IR.
 
-Writer obligations (→ 20): map ``layer`` → AIA names (already AIA in the IR), emit
+Writer obligations: map ``layer`` → AIA names (already AIA in the IR), emit
 ``ArchDimension`` as real DXF ``DIMENSION`` entities with an architectural DIMSTYLE, and
 stamp uid/tag XDATA. The writer computes **no** geometry — every coordinate comes from the
-IR. Model space is inches with ``INSUNITS=1`` (→ 20 §DXF conventions).
+IR. Model space is inches with ``INSUNITS=1``.
 """
 
 from __future__ import annotations

@@ -1,4 +1,4 @@
-"""``haus fmt`` — merge-friendly canonical style + missing-uid auto-fix (→ 20 §libcst).
+"""``haus fmt`` — merge-friendly canonical style + missing-uid auto-fix.
 
 M2 scope (WP2.2): assign a fresh ``uid=`` to every element constructor call that lacks one
 or leaves it ``""``, preserving all other formatting and comments by construction. The fuller

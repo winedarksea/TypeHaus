@@ -81,7 +81,7 @@ Door(tag="D-210", host="W-240", type_ref="DT-INT-SWING30",
      position=from_node("N-2H1", inch(6)), hinge="east", swing="north")
 ```
 
-The full grammar is in [plans/10](../plans/10-m1-schema.md) under "Plan-source dialect". Stock
+The full rules are in [plan-source.md](plan-source.md). Stock
 walls, doors, windows, fixtures and hardware come from `packages/engine/src/typehaus/library/`.
 
 ## 5. Preferences

@@ -6,7 +6,7 @@ patch on one element, because a drained fixture carries a cast-in sleeve and a r
 run with it, and the code that decides what follows a move has to sit next to the move.
 
 Kind-agnostic by construction — furniture, fixtures, appliances, equipment, registers, and
-electrical devices all take the same edits (→ 21b).
+electrical devices all take the same edits.
 """
 
 from __future__ import annotations

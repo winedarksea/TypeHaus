@@ -1,4 +1,4 @@
-"""Open element registry + capability protocols (→ 10 §Schema headroom req. 1 & 3).
+"""Open element registry + capability protocols.
 
 Adding an element kind is one model class registered here plus registered emitter/check
 functions; a unit test asserts every registered kind has an emitter — completeness is

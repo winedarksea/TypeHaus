@@ -1,4 +1,4 @@
-"""S-100 foundation sheet → drawing IR (→ 20 §Drawing IR, → 30 §Sheets).
+"""S-100 foundation sheet → drawing IR.
 
 What a foundation crew forms and pours: walls, footings, pads, slabs, drain tile, cast-in
 anchors, straps and sleeves, each keyed by a mark to a schedule beside the plan. Every value is

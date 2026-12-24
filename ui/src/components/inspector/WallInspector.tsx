@@ -17,7 +17,7 @@ export function WallInspector({ model, w, onShowDetails }: {
   const applyOps = useStore((s) => s.applyOps);
   const toast = useStore((s) => s.toast);
   const setWorkbench = useStore((s) => s.setWorkbench);
-  // Which derived boundary conditions this wall participates in (→ 11b transition details).
+  // Which derived boundary conditions this wall participates in.
   // Deduped by key, because that is the granularity the engine draws at: a wall meeting the
   // same roof at two openings is one detail, not two. Each key gets its own button so the
   // viewer opens on *that* junction rather than the first one in the index.

@@ -107,7 +107,7 @@ DEFAULT_FRAMING_SPACING_IN = 16.0
 
 @dataclass(frozen=True)
 class AssemblyMetrics:
-    """The comparable facts of one assembly — the delta-compare row's data (#53, → 21b).
+    """The comparable facts of one assembly — the delta-compare row's data (#53).
 
     Model-free like the section card itself: everything here reads off the authored
     ``Assembly``, so two candidate assemblies can be weighed against each other before

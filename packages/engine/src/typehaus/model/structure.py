@@ -89,7 +89,7 @@ class EndRestraint(HausModel):
 
 @register_element
 class FoundationWall(Wall):
-    """A Wall in every structural sense, distinguished by kind (→ 11 §Foundations).
+    """A Wall in every structural sense, distinguished by kind.
 
     Carries explicit top/bottom elevations for the walkout/sunken-garden condition."""
 

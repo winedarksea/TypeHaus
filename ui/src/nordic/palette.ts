@@ -1,5 +1,5 @@
 // The Nordic presentation preset for the UI — a TS mirror of the engine's single
-// palette module (emit/draw/palette.py, #24, → 21 §Nordic preset). The light tokens mirror
+// palette module (emit/draw/palette.py, #24). The light tokens mirror
 // export colors; the dark tokens are UI-only so print/export output remains unchanged.
 
 // CSS variables keep SVG surfaces live when the theme changes without requiring every

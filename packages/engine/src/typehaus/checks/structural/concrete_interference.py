@@ -1,4 +1,4 @@
-"""An isolated pour in someone else's hole (→ 12 §checks/structural).
+"""An isolated pour in someone else's hole.
 
 The sibling of ``structural.member_interference``, and deliberately **not** part of it.
 That check excludes ``slab``/``footing``/``pad`` solids at

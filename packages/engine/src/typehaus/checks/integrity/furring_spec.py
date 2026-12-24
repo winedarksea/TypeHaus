@@ -1,4 +1,4 @@
-"""A FURRING ``FramingSpec`` field that no frame will ever read (→ 12 §Checks).
+"""A FURRING ``FramingSpec`` field that no frame will ever read.
 
 Two guards, one shape. ``FramingSpec`` is one record serving a STRUCTURE layer's studs, a
 rainscreen batten grid, the Swinburne outrigger and the catlin girt course, and most of its

@@ -33,10 +33,10 @@ export type MacroRequest =
   // face under the footprint change and returns warnings for authored references
   // (serves lists, sleeves, …) that were sized against the old type.
   | { macro: "retype_placeable"; storey: string; tag: string; type_ref: string }
-  // Library macros (no storey): the assembly-editor clone-and-tweak flow (→ 21b WP2.4d/e).
+  // Library macros (no storey): the assembly-editor clone-and-tweak flow.
   | { macro: "duplicate_assembly"; source: string; tag: string }
   | { macro: "blank_assembly"; tag: string }
   | { macro: "edit_assembly_layers"; tag: string; layers: { name: string; material: string; function: string; thickness: number | string }[] }
   | { macro: "add_material"; material: { tag: string; name: string; r_per_inch?: number; perm_rating?: number; density?: number } }
-  // Materialize a transition detail's seed annotations into authored source (→ 11b WP3).
+  // Materialize a transition detail's seed annotations into authored source.
   | { macro: "seed_detail_annotations"; condition_key: string; annotations: { kind: string; anchor_uid: string; anchor_face: string; text: string; offset?: [number, number] }[] };

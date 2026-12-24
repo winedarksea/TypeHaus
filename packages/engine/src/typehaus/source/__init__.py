@@ -1,4 +1,4 @@
-"""Plan source layer: loader, dialect linter, provenance, writeback (→ 10, → 20)."""
+"""Plan source layer: loader, dialect linter, provenance, writeback."""
 
 from __future__ import annotations
 

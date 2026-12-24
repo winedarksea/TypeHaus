@@ -1,4 +1,4 @@
-"""FastAPI server — ``haus serve`` (→ 20 §FastAPI server, WP2.1).
+"""FastAPI server — ``haus serve``.
 
 Endpoints: ``GET /model``, ``GET /model.ifc``, ``GET /checks``, ``PATCH /plan``,
 ``POST /build|/undo|/redo``, ``WS /events``. ``watchfiles`` watches plan source so edits

@@ -1,4 +1,4 @@
-"""Project the baseline (ResolvedModel) and an external IFC onto DiffElem (→ 20 §Diff).
+"""Project the baseline (ResolvedModel) and an external IFC onto DiffElem.
 
 The baseline is the deterministic model rebuilt from source; the external side is the
 architect's IFC read via ifcopenshell (the one optional edge — imported lazily so the

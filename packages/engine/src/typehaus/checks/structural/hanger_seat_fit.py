@@ -1,4 +1,4 @@
-"""A face-mount hanger's seat fits the member it carries, in width (→ 12 §checks/structural).
+"""A face-mount hanger's seat fits the member it carries, in width.
 
 Nothing validated a hanger designation against its member until 2026-10-31 (geometry review
 C3-E11): catlin's single 2x8 `BM-BW-SCSILL` sat in a double-2x8 `HU28-2Z`, 1 5/8" of slop,

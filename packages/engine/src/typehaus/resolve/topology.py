@@ -948,7 +948,7 @@ def solve_junction_polygons(resolved_walls: list[ResolvedWall],
 
 
 def detect_gaps(plan: PlanModel, storey_tag: str) -> list[Finding]:
-    """Any node with exactly one non-open_end wall edge is a gap error (→ 11)."""
+    """Any node with exactly one non-open_end wall edge is a gap error."""
     degree: dict[str, int] = {}
     for wall in _walls(plan, storey_tag):
         for nt in (wall.start_node, wall.end_node):

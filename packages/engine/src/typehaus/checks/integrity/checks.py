@@ -1,4 +1,4 @@
-"""Integrity checks — the main focus (→ 12 §Checks). Deep model-truth guarantees."""
+"""Integrity checks — the main focus. Deep model-truth guarantees."""
 
 from __future__ import annotations
 

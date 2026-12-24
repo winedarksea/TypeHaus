@@ -1,4 +1,4 @@
-"""Framing dimension tables — one module, two consumers (solver + structural checks, → 11)."""
+"""Framing dimension tables — one module, two consumers (solver + structural checks)."""
 
 from __future__ import annotations
 

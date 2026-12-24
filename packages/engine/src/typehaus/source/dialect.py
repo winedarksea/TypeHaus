@@ -1,8 +1,8 @@
-"""libcst-based dialect linter enforcing the editable-plan grammar (→ 10 §Dialect).
+"""libcst-based dialect linter enforcing the editable-plan grammar.
 
 The grammar is an exhaustive allowlist — anything not listed is a lint error pointing
 at file:line. Keeping the surface tiny is what makes the "no executable surface" trust
-claim provable by construction (→ 02 §Git topology) and bounds the writeback CST surface.
+claim provable by construction and bounds the writeback CST surface.
 """
 
 from __future__ import annotations

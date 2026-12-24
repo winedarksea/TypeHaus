@@ -1,5 +1,5 @@
 /// <reference lib="webworker" />
-// Pyodide Web Worker — the offline engine host (→ 40 WP4.2). Loads pyodide + pydantic + shapely,
+// Pyodide Web Worker — the offline engine host. Loads pyodide + pydantic + shapely,
 // unpacks the bundled engine tarball onto sys.path, runs the bootstrap, then serves RPC:
 // loadHouse / model / checks / glb / ifc. IFC export lazily unpacks the packaged extension
 // tarball (see ensureIfc); without a bundled ifcopenshell-wasm wheel it surfaces a precise

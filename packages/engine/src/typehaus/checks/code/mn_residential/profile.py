@@ -1,4 +1,4 @@
-"""MN Residential code profile (#8/#10/#32) — versioned by edition (→ 12 §checks/code).
+"""MN Residential code profile (#8/#10/#32) — versioned by edition.
 
 Profile rigor (#32): declares edition, effective date, amendment history vs. IRC base,
 and a coverage statement; every rule carries a citation; results are tri-state; output

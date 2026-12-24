@@ -1,4 +1,4 @@
-"""Electrical plan → drawing IR (→ 20 §Drawing IR, Permit-ready plan set Phase 3).
+"""Electrical plan → drawing IR.
 
 Symbols-only E-101 (decision 1): device positions + a legend. No circuit numbering —
 ``ElectricalDevice.circuit`` is a schema hook for a future panel schedule, unused here.

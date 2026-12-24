@@ -1,4 +1,4 @@
-"""PlanModel — the validated whole-building authored model (→ 02 §Pipeline)."""
+"""PlanModel — the validated whole-building authored model."""
 
 from __future__ import annotations
 
@@ -138,7 +138,7 @@ IMPLICIT_BUILDING = "building"
 
 
 class PlanModel(HausModel):
-    """The validated authored model, before resolve. Whole-building (→ 02 §Pipeline)."""
+    """The validated authored model, before resolve. Whole-building."""
 
     project: Project
     library: Library = Library()

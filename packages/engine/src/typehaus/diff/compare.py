@@ -1,4 +1,4 @@
-"""Compare two variants of the same design (→ 20 §Diff, first-class variant compare).
+"""Compare two variants of the same design.
 
 ``haus diff`` reconciles the deterministic baseline against an *external* IFC. This module
 is the internal twin: it diffs two resolved TypeHaus models against each other — two named
@@ -212,7 +212,7 @@ def _num(value: object) -> float:
 def envelope_deltas(model_a: ResolvedModel, model_b: ResolvedModel) -> list[EnvelopeDelta]:
     """Compare the R-value and built thickness of every wall assembly either variant uses.
 
-    This is the "variant B: +R7, +1½″ of wall" row of the compare view (→ 21b). Each side is
+    This is the "variant B: +R7, +1½″ of wall" row of the compare view. Each side is
     measured through its own library, so a layer-thickness override shows up as the same
     assembly tag with different numbers.
     """
