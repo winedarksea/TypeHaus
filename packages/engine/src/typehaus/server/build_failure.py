@@ -11,8 +11,7 @@ import re
 import traceback
 from pathlib import Path
 
-import typehaus
-from typehaus.findings import Finding, Severity, SourceLoc
+from typehaus.findings import Finding, Severity, SourceLoc, engine_location
 from typehaus.source.load_errors import house_location
 
 log = logging.getLogger("typehaus.server")
@@ -20,7 +19,6 @@ log = logging.getLogger("typehaus.server")
 # What a rebuild must survive. A plan or engine module may call ``sys.exit``; Ctrl-C still stops.
 BUILD_ERRORS = (Exception, SystemExit)
 
-_ENGINE_ROOT = Path(typehaus.__file__).resolve().parent
 _TOML_LINE = re.compile(r"at line (\d+)")
 
 
@@ -46,8 +44,6 @@ def _raised_in(exc: BaseException, function: str) -> bool:
 
 def _engine_hint(exc: BaseException) -> str:
     """No house file is to blame by name, so point at the engine line that raised."""
-    frames = [f for f in traceback.extract_tb(exc.__traceback__)
-              if Path(f.filename).is_relative_to(_ENGINE_ROOT)]
-    where = (f"raised at typehaus/{Path(frames[-1].filename).relative_to(_ENGINE_ROOT).as_posix()}"
-             f":{frames[-1].lineno}; " if frames else "")
+    location = engine_location(exc)
+    where = f"raised at {location}; " if location else ""
     return f"{where}the full traceback is in the terminal running haus serve"

@@ -70,6 +70,7 @@ from typehaus.emit.trades import (
     TRADE_GROUPS,
     TRADE_LABELS,
 )
+from typehaus.model.enums import LayerFunction
 from typehaus.takeoff.cost_categories import CATEGORY_LABEL
 
 
@@ -106,6 +107,8 @@ def build_vocabulary_manifest() -> dict[str, object]:
         "tradeLabels": dict(TRADE_LABELS),
         "tradeGroups": [{"id": gid, "label": label, "trades": list(trades)}
                         for gid, label, trades in TRADE_GROUPS],
+        # What the assembly editor offers for a layer, outboard first.
+        "layerFunctions": [function.value for function in LayerFunction],
         "layerFunctionTrades": dict(LAYER_FUNCTION_TRADE),
         # Member categories that are NOT layer functions — the derived eave trim (fascia,
         # soffit, corner trim), the gutter, the ridge cap, the stair builder's pieces. The

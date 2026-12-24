@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
 from typehaus.diff import (CompareReport, VariantSelection, apply_assembly_swaps,
-                           compare_models, compare_variants)
+                           check_deltas, compare_models, compare_variants)
+from typehaus.findings import Finding, Result, Severity
 from typehaus.resolve import resolve
 from typehaus.source import load_plan
 
@@ -67,3 +69,15 @@ def test_swap_leaves_unrelated_plan_untouched(starter_dir: Path):
     result = load_plan(starter_dir)
     unchanged = apply_assembly_swaps(result.plan, {"NO_SUCH_ASSEMBLY": _NEW})
     assert unchanged is result.plan
+
+
+def test_a_failure_is_not_hidden_by_a_later_pass_on_the_same_elements(monkeypatch):
+    def report(_model, findings, _house):
+        return SimpleNamespace(findings=findings)
+
+    monkeypatch.setattr("typehaus.checks.run_from_model", report)
+    fail, good = (Finding(severity=Severity.ERROR, check_id="t.rule", message=result.value,
+                          element_tags=("W-1",), result=result)
+                  for result in (Result.FAIL, Result.PASS))
+    (delta,) = check_deltas(None, [good], Path(), None, [fail, good], Path())
+    assert (delta.baseline, delta.variant) == ("pass", "fail")

@@ -6,9 +6,18 @@ Used by the dialect linter, the resolver, and every checks tier so that build er
 
 from __future__ import annotations
 
+import traceback
 from enum import Enum
+from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict
+
+
+class HouseInputError(ValueError):
+    """A house file or a flag says something the engine refuses; the message is for its author.
+
+    The CLI prints it as one line (``cli/_shared.HausGroup``) instead of a traceback.
+    """
 
 
 class Severity(Enum):
@@ -36,6 +45,11 @@ class Result(Enum):
     FAIL = "fail"
     UNKNOWN = "unknown"
     NOT_APPLICABLE = "not_applicable"
+
+
+#: Worst first, for a reader folding several findings on one key.
+RESULT_RANK = {Result.FAIL: 0, Result.UNKNOWN: 1, Result.ADVISORY: 2, Result.PASS: 3,
+               Result.NOT_APPLICABLE: 4}
 
 
 class Authority(Enum):
@@ -100,6 +114,16 @@ class Finding(BaseModel):
         hint = f"\n    hint: {self.fix_hint}" if self.fix_hint else ""
         return (f"{self.result.value.upper()}{sev} {self.check_id}{auth}: "
                 f"{self.message}{tags}{loc}{hint}")
+
+
+def engine_location(exc: BaseException) -> str | None:
+    """``typehaus/<module>.py:<line>`` of the innermost engine frame that raised ``exc``."""
+    root = Path(__file__).resolve().parent
+    for frame in reversed(traceback.extract_tb(exc.__traceback__)):
+        path = Path(frame.filename)
+        if path.is_relative_to(root):
+            return f"typehaus/{path.relative_to(root).as_posix()}:{frame.lineno}"
+    return None
 
 
 def element_error(check_id: str, message: str, tag: str) -> Finding:

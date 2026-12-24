@@ -200,4 +200,21 @@ function runActionListTests(): void {
     "the lookahead window is the owner's, not the engine's");
 
   assert(actionList(null, null, now).length === 0, "no payload, no actions");
+
+  // Dates count in the reader's own calendar: late on the 10th is still the 10th.
+  const evening = actionList(makeSchedule({
+    visits: [
+      visit({
+        slug: "site/dig", label: "Excavation", readiness: "blocked",
+        booked: { date: today, window: null, confirmed_by: null, confirmed_at: null, note: null },
+        dates: makeDates({ slug: "site/dig", planned: "2027-05-11" }),
+        constraints: [makeConstraint({ label: "locate ticket", ticket_kind: "locate",
+                                       armed: "2027-04-30", expires: today })],
+      }),
+    ],
+  }), null, new Date(2027, 4, 10, 22), 1);
+  const title = (id: string) => evening.find((a) => a.id.startsWith(id))?.title ?? "missing";
+  assert(title("locate:").includes("expires in 0 day(s)"), "a ticket holds through its last day");
+  assert(title("booked:").includes("Booked today"), "today's visit is on tonight's list");
+  assert(title("ahead:").includes("2027-05-11"), "and tomorrow's is one day ahead");
 }

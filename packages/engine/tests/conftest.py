@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import sys
 import uuid
 from pathlib import Path
@@ -33,6 +34,10 @@ __all__ = ["CATLIN", "HOUSE_IGNORE", "HOUSES", "REPO_ROOT", "STARTER", "copy_hou
 # ``typehaus.library`` and resolves like any other engine module.
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
+
+
+# A crashed check is a finding for an author and a crash for this suite.
+os.environ.setdefault("TYPEHAUS_RAISE_CHECK_CRASHES", "1")
 
 
 def pytest_addoption(parser) -> None:

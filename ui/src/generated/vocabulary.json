@@ -135,6 +135,17 @@
     "sheathing": "framing",
     "structure": "framing"
   },
+  "layerFunctions": [
+    "structure",
+    "sheathing",
+    "membrane",
+    "drainage",
+    "insulation",
+    "airgap",
+    "furring",
+    "cladding",
+    "finish"
+  ],
   "memberCategoryTrades": {
     "air_gap": "siding",
     "airgap": "siding",

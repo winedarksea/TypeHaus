@@ -28,6 +28,7 @@ against itself.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -37,6 +38,7 @@ try:  # tomllib is stdlib on 3.11+; the engine still supports 3.9
 except ModuleNotFoundError:  # pragma: no cover - exercised on <3.11 only
     import tomli as tomllib  # type: ignore[no-redef]
 
+from typehaus.findings import HouseInputError
 from typehaus.quantities import inch
 
 if TYPE_CHECKING:
@@ -44,6 +46,10 @@ if TYPE_CHECKING:
     from typehaus.model.plan import PlanModel
 
 VARIANTS_FILENAME = "variants.toml"
+#: ``[study]`` belongs to ``cli/retaining_court_costs``, which reads it itself.
+_TABLES = ("variant", "study")
+_VARIANT_KEYS = ("name", "description", "assembly_swaps", "layer_thickness", "parameters")
+_THICKNESS_KEYS = ("assembly", "layer", "thickness_in")
 
 
 @dataclass(frozen=True)
@@ -101,11 +107,18 @@ def load_variants(house_dir: Path) -> tuple[VariantSpec, ...]:
     if not path.exists():
         return ()
     data = tomllib.loads(path.read_text())
+    _known(data, _TABLES, str(path))
     specs: list[VariantSpec] = []
     for entry in data.get("variant", ()):
         name = entry.get("name")
         if not name:
-            raise ValueError(f"{path}: every [[variant]] needs a name")
+            raise HouseInputError(f"{path}: every [[variant]] needs a name")
+        _known(entry, _VARIANT_KEYS, f"{path}: variant {name!r}")
+        for item in entry.get("layer_thickness", ()):
+            where = f"{path}: variant {name!r} layer_thickness"
+            _known(item, _THICKNESS_KEYS, where)
+            if missing := [key for key in _THICKNESS_KEYS if key not in item]:
+                raise HouseInputError(f"{where}: missing {', '.join(missing)}")
         specs.append(VariantSpec(
             name=str(name),
             description=str(entry.get("description", "")),
@@ -123,14 +136,21 @@ def load_variants(house_dir: Path) -> tuple[VariantSpec, ...]:
     names = [spec.name for spec in specs]
     duplicates = {name for name in names if names.count(name) > 1}
     if duplicates:
-        raise ValueError(f"{path}: duplicate variant name(s) {sorted(duplicates)}")
+        raise HouseInputError(f"{path}: duplicate variant name(s) {sorted(duplicates)}")
     return tuple(specs)
+
+
+def _known(table: Mapping[str, object], keys: tuple[str, ...], where: str) -> None:
+    if unknown := sorted(set(table) - set(keys)):
+        raise HouseInputError(f"{where}: unknown key(s) {', '.join(unknown)}; "
+                              f"known: {', '.join(keys)}")
 
 
 def _parameter_value(value: object, path: Path, name: str) -> bool | int | float | str:
     if isinstance(value, (bool, int, float, str)):
         return value
-    raise ValueError(f"{path}: parameter {name!r} must be a scalar boolean, number, or string")
+    raise HouseInputError(
+        f"{path}: parameter {name!r} must be a scalar boolean, number, or string")
 
 
 def find_variant(specs: tuple[VariantSpec, ...], name: str) -> VariantSpec:

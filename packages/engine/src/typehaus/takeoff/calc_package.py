@@ -63,7 +63,7 @@ class PackageInputs:
     ``item_ids`` is passed in rather than enumerated here on purpose: which requirements in
     a house are outside the prescriptive path is a conclusion the *checks* reach (7 feet of
     unbalanced fill here, 3 feet next door), and a second enumeration living in the emitter
-    would be that judgement written twice, free to drift. ``cli/cmd_engineering.py::_load``
+    would be that judgement written twice, free to drift. ``cli/engineering_load.load_engineering``
     is the one place that decides it.
     """
 

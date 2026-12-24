@@ -13,6 +13,8 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any, TypeVar
 
+from typehaus.checks.crash import crash_finding
+
 # JurisdictionProfile lived here before it grew into its own module; it is still imported
 # from this one by existing call sites, so the name stays bound here deliberately.
 from typehaus.checks.jurisdiction import JurisdictionProfile, PermitItemSpec  # noqa: F401
@@ -531,17 +533,21 @@ def run_checks(ctx: CheckContext, tier: Tier | None = None, *,
     # Resolve findings are outside the registered tiers. When a caller selects registered
     # ids, keep the result scoped to those ids instead of leaking unrelated integrity
     # findings into an otherwise filtered report.
-    findings: list[Finding] = [] if only is not None else list(ctx.resolve_findings)
+    raised = [] if only is not None else ctx.resolve_findings
+    suppressed = ctx.preferences.suppressed
+    findings = [finding for finding in raised if not _suppressed(finding, suppressed)]
     ran: list[str] = []
     token = _RUN_SCOPE.set({})
     try:
         with memo.scope():  # the calculations share across kinds for the run too
             for check_id, fn in checks:
                 ran.append(check_id)
-                for finding in fn(ctx):
-                    if _suppressed(finding, ctx.preferences.suppressed):
-                        continue
-                    findings.append(finding)
+                try:
+                    found = list(fn(ctx))
+                except Exception as exc:  # noqa: BLE001 - one crash must not lose the report
+                    found = [crash_finding(check_id, exc)]
+                findings.extend(finding for finding in found
+                                if not _suppressed(finding, suppressed))
     finally:
         _RUN_SCOPE.reset(token)
     return CheckReport(findings=findings, ran=tuple(ran),

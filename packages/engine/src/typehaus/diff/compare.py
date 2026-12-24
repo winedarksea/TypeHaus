@@ -255,13 +255,16 @@ def check_deltas(model_a: ResolvedModel, findings_a: list[Finding], house_a: Pat
     the compare view answers that directly rather than making the user re-run ``haus check``
     on both. Findings are keyed by (check id, elements) — the same rule against the same
     elements — so a changed *number* inside one message is not reported as a new finding.
+    A key a check reports on several times holds its worst result.
     """
     from typehaus.checks import run_from_model
+    from typehaus.findings import RESULT_RANK
 
     def _results(model, findings, house) -> dict[tuple[str, str], str]:
         report = run_from_model(model, findings, Path(house))
+        best_first = sorted(report.findings, key=lambda f: -RESULT_RANK[f.result])
         return {(finding.check_id, ";".join(finding.element_tags)): finding.result.value
-                for finding in report.findings}
+                for finding in best_first}
 
     results_a = _results(model_a, findings_a, house_a)
     results_b = _results(model_b, findings_b, house_b)

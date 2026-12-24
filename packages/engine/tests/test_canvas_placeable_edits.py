@@ -53,12 +53,17 @@ def test_containing_room_uses_supplied_rooms_without_resolving(starter_plan, mon
     assert _containing_room(starter_plan, "main", (5.0, 1.0), rooms=rooms) is None
 
 
+def _stamped(result, storey: str):
+    from typehaus.server.macros_api import _stamp_storey
+
+    return _stamp_storey(result, storey).ops
+
+
 def _apply(plan, result, storey: str = "main"):
     """Apply as the API does: an add with no storey lands on the request's storey."""
-    from typehaus.server.macros_api import _stamp_storey
     from typehaus.source.inmemory import apply_ops_to_plan
 
-    return apply_ops_to_plan(plan, _stamp_storey(result, storey).ops)[0]
+    return apply_ops_to_plan(plan, _stamped(result, storey))[0]
 
 
 def _attached_chair(plan):
@@ -119,6 +124,31 @@ def test_duplicate_copies_no_service_network(catlin_plan):
     add = result.ops[0]
     assert add.tag != "FX-B-BATH-WC" and "uid" not in add.fields
     assert not {"drain_position", "location"} & set(add.fields)
+
+
+def test_duplicate_keeps_the_mount_the_rotation_and_the_wall(starter_plan, tmp_path):
+    """A copy re-placed off its type alone lost its rotation, and a wall-hung one crashed."""
+    from typehaus.source.coordinator import ProjectCoordinator
+
+    def by_tag(tag):
+        return next(e for e in starter_plan.all_elements() if e.tag == tag)
+
+    panel = duplicate_canvas_object(starter_plan, "basement", tag="ED-PANEL")
+    bench = duplicate_canvas_object(starter_plan, "main", tag="FU-Entry-BENCH")
+    ops = [*_stamped(panel, "basement"), *_stamped(bench, "main")]
+    ProjectCoordinator(tmp_path / "starter").apply_patch(ops, expected_revision=None)
+    plan = load_plan(tmp_path / "starter").plan
+    copies = {e.tag: e for e in plan.all_elements() if e.tag.endswith("-COPY")}
+
+    source, copy = by_tag("ED-PANEL"), copies["ED-PANEL-COPY"]
+    was, now = source.location.attachment, copy.location.attachment
+    assert (copy.kind, copy.mount, copy.room) == (source.kind, source.mount, source.room)
+    assert (now.wall_ref, now.face, now.rotation_offset) == (
+        was.wall_ref, was.face, was.rotation_offset)
+    assert abs(now.distance_from_start.meters - was.distance_from_start.meters) == (
+        pytest.approx(ft(1).meters))
+    source, copy = by_tag("FU-Entry-BENCH"), copies["FU-Entry-BENCH-COPY"]
+    assert copy.rotation == source.rotation and copy.position != source.position
 
 
 def test_slide_placeable_keeps_gap_and_rotation_offset(starter_plan):

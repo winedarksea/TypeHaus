@@ -8,6 +8,7 @@ import {
   readinessLabel,
   telHref,
 } from "../../model/inspections";
+import { localIsoDate } from "../../model/localDate";
 import { uidByTag } from "../../model/tagIndex";
 import { useStore } from "../../state/store";
 import { locateFromSite } from "../../state/siteReturn";
@@ -46,7 +47,7 @@ export function InspectionDetail({ record }: { record: Inspection }) {
   const open = callWindowOpen(now, authority?.window ?? null);
   const earliest = nextCallDate(record);
   const deadline = latestRequest(record);
-  const today = now.toISOString().slice(0, 10);
+  const today = localIsoDate(now);
   const entry = record.entry;
   // A date the owner PICKS, not a "today" stamp. The inspector came on Tuesday and this
   // gets filled in on Thursday about as often as not, and a stamped today is then a lie

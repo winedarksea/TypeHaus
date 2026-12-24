@@ -14,7 +14,13 @@ from typing import Any
 
 import typer
 
-from typehaus.cli._shared import _print_findings, _resolve_house, app, console
+from typehaus.cli._shared import (
+    _print_findings,
+    _resolve_house,
+    app,
+    console,
+    house_files,
+)
 from typehaus.findings import Severity
 
 #: The work-item column set, chosen so the common PM tools import it unmodified: ``id`` and
@@ -46,11 +52,9 @@ def _load_priced_model(
         _print_findings(findings)
         raise typer.Exit(1)
     bom = bill_of_materials(model)
-    try:
+    with house_files():
         prices = load_prices(directory)
-    except ValueError as exc:
-        console.print(f"[red]{exc}[/red]")
-        raise typer.Exit(2) from exc
+        costs = load_costs(directory)
     # ``estimate_areas``, not ``None``: a ``space_summary.*`` allowance driver needs the same
     # denominators ``haus takeoff`` passes, and ``test_work_packages`` pins the two totals
     # equal. See ``server/space_summary.estimate_areas``.
@@ -59,7 +63,7 @@ def _load_priced_model(
     estimate = (estimate_costs(bom, prices, estimate_areas(model),
                                product_labels(loaded.plan))
                 if prices is not None else None)
-    return model, bom, estimate, load_costs(directory)
+    return model, bom, estimate, costs
 
 
 @app.command()
@@ -81,11 +85,8 @@ def tasks(
 
     d = _resolve_house(house)
     model, bom, estimate, costs = _load_priced_model(d)
-    try:
+    with house_files():
         state = load_tasks(d)
-    except ValueError as exc:
-        console.print(f"[red]{exc}[/red]")
-        raise typer.Exit(2) from exc
     items = [item.as_dict() | {"status": state.status_of(item.slug)}
              for item in build_work_items(model, bom, estimate, costs)]
     if csv is not None:
