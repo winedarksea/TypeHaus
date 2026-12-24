@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from typehaus.findings import Finding, Result, Severity, element_error
+from typehaus.findings import Finding, element_error
 from typehaus.model.enums import DoorOperation, LayerFunction
 from typehaus.model.millwork import TrimStandard
 from typehaus.model.plan import PlanModel
@@ -128,17 +128,9 @@ def cased_side(door_type, side: int) -> bool:
 
 def trim_scope(plan: PlanModel, model: ResolvedModel) -> tuple[TrimScope | None, list[Finding]]:
     """The house's trim scope, or None (no standard, two standards, or a bad ref)."""
-    found = [el for el in plan.all_elements() if isinstance(el, TrimStandard)]
-    if not found:
+    standard = plan.standard(TrimStandard)
+    if standard is None:
         return None, []
-    tags = tuple(sorted(el.tag for el in found))
-    if len(found) > 1:
-        return None, [Finding(
-            severity=Severity.ERROR, check_id="integrity.trim_standard",
-            message=f"a house declares at most one TrimStandard; found {len(found)}: "
-                    f"{', '.join(tags)}",
-            element_tags=tags, result=Result.FAIL)]
-    standard = found[0]
     materials = {material.tag: material for material in plan.library.materials}
     missing = [ref for ref in standard.material_refs() if ref not in materials]
     if missing:

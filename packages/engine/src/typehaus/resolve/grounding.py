@@ -22,7 +22,8 @@ import math
 from dataclasses import dataclass, field
 from typing import Any
 
-from typehaus.findings import Finding, Result, Severity
+from typehaus.findings import Finding, element_error
+from typehaus.model.grounding import GroundingStandard
 
 _CID = "integrity.grounding_standard"
 _IN = 0.0254
@@ -111,9 +112,8 @@ def service_root(plan: Any) -> str | None:
 def resolve_grounding(model: Any) -> list[Finding]:
     plan = model.plan
     out = ResolvedGrounding()
-    findings = _standard_findings(plan)
-    standards = [el for el in plan.all_elements() if el.element_kind == "GroundingStandard"]
-    out.standard = standards[0] if len(standards) == 1 else None
+    out.standard = plan.standard(GroundingStandard)
+    findings = _standard_findings(plan, out.standard)
     out.root = service_root(plan)
     lines = _electrode_lines(model)
     out.footing_bar_m = {tag: max((qual for qual, _bar, _coat in group), default=0.0)
@@ -135,21 +135,12 @@ def resolve_grounding(model: Any) -> list[Finding]:
     return findings
 
 
-def _standard_findings(plan: Any) -> list[Finding]:
-    found = [el for el in plan.all_elements() if el.element_kind == "GroundingStandard"]
-    if len(found) > 1:
-        tags = tuple(sorted(el.tag for el in found))
-        return [Finding(severity=Severity.ERROR, check_id=_CID, result=Result.FAIL,
-                        message=f"a house declares at most one GroundingStandard; found "
-                                f"{len(found)}: {', '.join(tags)}", element_tags=tags)]
-    out = []
-    for standard in found:
-        for ref in standard.product_refs():
-            if plan.library.product(ref) is None:
-                out.append(Finding(severity=Severity.ERROR, check_id=_CID, result=Result.FAIL,
-                                   message=f"grounding standard {standard.tag} names no "
-                                           f"product {ref!r}", element_tags=(standard.tag,)))
-    return out
+def _standard_findings(plan: Any, standard: GroundingStandard | None) -> list[Finding]:
+    if standard is None:
+        return []
+    return [element_error(_CID, f"grounding standard {standard.tag} names no product {ref!r}",
+                          standard.tag)
+            for ref in standard.product_refs() if plan.library.product(ref) is None]
 
 
 def _electrode_lines(model: Any) -> dict[str, tuple[list[tuple[float, int, str]], list[str]]]:

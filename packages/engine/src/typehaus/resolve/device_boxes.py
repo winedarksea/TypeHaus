@@ -156,16 +156,13 @@ def _house(plan: Any) -> tuple[BoxStandard | None, frozenset[str]]:
     cached = _CACHE.get(id(plan))
     if cached is not None and cached[0] is plan:
         return cached[1], cached[2]
-    standards, reached = [], set()
+    standard, reached = plan.standard(BoxStandard), set()
     for element in plan.all_elements():
         kind = element.element_kind
-        if kind == "BoxStandard":
-            standards.append(element)
-        elif kind == "ConduitRun":
+        if kind == "ConduitRun":
             reached.update(ref for ref in (element.to_ref, element.from_ref) if ref)
         elif kind == "FloorHeat" and element.thermostat_ref:
             reached.add(element.thermostat_ref)
-    standard = standards[0] if len(standards) == 1 else None
     if len(_CACHE) > 8:
         _CACHE.clear()
     _CACHE[id(plan)] = (plan, standard, frozenset(reached))
@@ -173,16 +170,10 @@ def _house(plan: Any) -> tuple[BoxStandard | None, frozenset[str]]:
 
 
 def standard_findings(plan: Any) -> list[Finding]:
-    """``integrity.box_standard``: one standard, its products real, every row a volume."""
-    found = [el for el in plan.all_elements() if el.element_kind == "BoxStandard"]
-    if not found:
+    """``integrity.box_standard``: the standard's products real, every row a volume."""
+    standard = plan.standard(BoxStandard)
+    if standard is None:
         return []
-    if len(found) > 1:
-        tags = tuple(sorted(el.tag for el in found))
-        return [Finding(severity=Severity.ERROR, check_id=_CID, result=Result.FAIL,
-                        message=f"a house declares at most one BoxStandard; found "
-                                f"{len(found)}: {', '.join(tags)}", element_tags=tags)]
-    standard = found[0]
     out: list[Finding] = []
     for ref in standard.product_refs():
         if plan.library.product(ref) is None:

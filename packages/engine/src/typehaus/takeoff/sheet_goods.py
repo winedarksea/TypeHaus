@@ -222,9 +222,8 @@ def _cut_area_m2(model, lay) -> float:
 
 
 def layout_standard(plan) -> SheetLayoutStandard:
-    from typehaus.resolve.sheet_layout import sheet_layout_standard
 
-    return sheet_layout_standard(plan)[0] or SheetLayoutStandard(tag="default")
+    return plan.standard(SheetLayoutStandard) or SheetLayoutStandard(tag="default")
 
 
 def pack_layouts(layouts, standard: SheetLayoutStandard):

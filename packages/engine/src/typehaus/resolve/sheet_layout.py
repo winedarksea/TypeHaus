@@ -22,7 +22,6 @@ from typing import Any
 
 from shapely.geometry import Polygon
 
-from typehaus.findings import Finding, element_error
 from typehaus.model.sheet_layout import SheetLayoutStandard
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.geometry_walls import body_top_at
@@ -56,17 +55,6 @@ _PARALLEL = 0.99
 _TOP_STEP_M = 1.0 * M_PER_IN  # a column's top is sampled this finely (a gable apex inside it)
 
 
-def sheet_layout_standard(plan: Any) -> tuple[SheetLayoutStandard | None, list[Finding]]:
-    """The house's one ``SheetLayoutStandard`` (or None), with its integrity finding."""
-    found = [el for el in plan.all_elements() if isinstance(el, SheetLayoutStandard)]
-    if len(found) > 1:
-        tags = ", ".join(sorted(el.tag for el in found))
-        return None, [element_error("integrity.sheet_layout_standard",
-                                    f"a house declares at most one SheetLayoutStandard; "
-                                    f"found {len(found)}: {tags}", found[0].tag)]
-    return (found[0] if found else None), []
-
-
 def layout_params(standard: SheetLayoutStandard | None) -> SimpleNamespace:
     std = standard or SheetLayoutStandard(tag="default")
     return SimpleNamespace(vertical=std.orientation == "vertical",
@@ -78,8 +66,8 @@ def layout_params(standard: SheetLayoutStandard | None) -> SimpleNamespace:
                            tail=std.max_course_shortfall.meters)
 
 
-def resolve_sheet_layouts(plan: Any, model: Any) -> list[Finding]:
-    standard, findings = sheet_layout_standard(plan)
+def resolve_sheet_layouts(plan: Any, model: Any) -> None:
+    standard = plan.standard(SheetLayoutStandard)
     params = layout_params(standard)
     faces = []
     for function in ("sheathing", "cladding"):
@@ -108,7 +96,6 @@ def resolve_sheet_layouts(plan: Any, model: Any) -> list[Finding]:
     model.sheet_layouts[:] = [lay_run(model, run, params, nailers) for run in build_runs(faces)]
     with_nailers(model, nailers)
     resolve_skin_sheet_layouts(plan, model, params)
-    return findings
 
 
 def _clip_above(wall, layer, sheathing, shapes) -> float:

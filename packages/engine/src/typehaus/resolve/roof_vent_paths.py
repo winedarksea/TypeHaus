@@ -33,7 +33,7 @@ class BayVent:
 
 
 def roofing_standard(plan) -> RoofingStandard | None:
-    return next((e for e in plan.all_elements() if isinstance(e, RoofingStandard)), None)
+    return plan.standard(RoofingStandard)
 
 
 def soffit_nfa_in2_per_ft(plan, roof, trim) -> float | None:

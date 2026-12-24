@@ -57,29 +57,12 @@ from typehaus.resolve.room_walls import bounding_walls
 def resolve_millwork(plan: PlanModel, model: ResolvedModel) -> list[Finding]:
     """Populate ``model.window_stools``, ``model.shelf_banks`` and ``model.countertops``."""
     findings: list[Finding] = []
-    standard, standard_findings = _the_standard(plan)
-    findings.extend(standard_findings)
+    standard = plan.standard(MillworkStandard)
     findings.extend(_validate_board_furniture_scope(plan, model, standard))
     findings.extend(_resolve_stools(plan, model, standard))
     findings.extend(_resolve_shelf_banks(plan, model))
     findings.extend(resolve_countertops(plan, model))
     return findings
-
-
-# --- the declaration -------------------------------------------------------------------
-
-def _the_standard(plan: PlanModel) -> tuple[MillworkStandard | None, list[Finding]]:
-    """The house's single ``MillworkStandard``, or None. Two is an error, not a winner."""
-    found = [el for el in plan.all_elements() if isinstance(el, MillworkStandard)]
-    if not found:
-        return None, []
-    if len(found) > 1:
-        return None, [Finding(
-            severity=Severity.ERROR, check_id="integrity.millwork_standard",
-            message=("a house declares at most one MillworkStandard; found "
-                     f"{len(found)}: {', '.join(sorted(el.tag for el in found))}"),
-            element_tags=tuple(sorted(el.tag for el in found)), result=Result.FAIL)]
-    return found[0], []
 
 
 def _validate_board_furniture_scope(plan: PlanModel, model: ResolvedModel,

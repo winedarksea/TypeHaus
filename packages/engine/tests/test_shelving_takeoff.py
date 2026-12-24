@@ -35,6 +35,7 @@ def _model(procurement: str):
             library=SimpleNamespace(materials=(material,), furniture_types=()),
             storeys=(),
             all_elements=lambda: (),
+            standard=lambda _cls: None,
             storey_elements=lambda _storey: (),
         ),
     )
