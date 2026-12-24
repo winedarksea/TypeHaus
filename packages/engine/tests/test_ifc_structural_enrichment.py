@@ -124,6 +124,19 @@ def test_a_graded_column_carries_its_record_and_the_live_fingerprint(enriched):
     assert pset["Seal"] == "unsealed"
 
 
+def test_a_zero_capacity_writes_the_record_without_a_ratio():
+    """demand / 0 is infinite and IfcReal takes only finite values."""
+    from typehaus.emit.ifc.engineering_pset import _properties
+    from typehaus.engineering.item import EngineeringRecord, LimitState, Status
+
+    record = EngineeringRecord(
+        item_id="retaining_wall/W-1", kind="retaining_wall", key="W-1", status=Status.OVER,
+        limit_states=(LimitState("sliding", 100.0, 0.0, "plf", "IBC 1807.2.3"),))
+    properties = _properties(record, None)
+    assert properties["GoverningLimitState"] == "sliding" and properties["Status"] == "over"
+    assert "DemandCapacityRatio" not in properties
+
+
 def test_a_deferred_item_says_it_has_nothing_to_fingerprint(brick_enriched):
     """Any deferred item that lands on an emitted element — not a named one, because kinds
     leave the deferred lane as they are computed (`column_support` did on 2026-09-20). The

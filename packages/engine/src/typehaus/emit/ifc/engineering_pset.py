@@ -20,6 +20,7 @@ record knows them, because those are the fields a structural importer actually r
 
 from __future__ import annotations
 
+import math
 from typing import Any
 
 from typehaus.emit.ifc import lowlevel as ll
@@ -80,10 +81,12 @@ def _properties(record: Any, register: Any) -> dict[str, Any]:
             "GoverningLimitState": governing.name,
             "Demand": float(governing.demand),
             "Capacity": float(governing.capacity),
-            "DemandCapacityRatio": float(governing.ratio),
             "Unit": governing.unit,
             "Citation": governing.citation,
         })
+        # A zero capacity has an infinite ratio, which IfcReal refuses; Status says OVER.
+        if math.isfinite(governing.ratio):
+            properties["DemandCapacityRatio"] = float(governing.ratio)
     if record.missing:
         properties["OpenInputs"] = "; ".join(record.missing)
     if record.oracle:
