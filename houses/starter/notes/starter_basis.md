@@ -10,10 +10,10 @@ Both flights are the Cape's, unchanged in plan; only the upper landing moved wit
 
 | Flight | Rise | Risers | Riser | Treads | Going | Headroom (model) |
 |---|---|---|---|---|---|---|
-| ST-BSMT (slab to main) | 106.25" | 14 | 7.59" | 13 | 10" | 8.01' under ST-MAIN |
-| ST-MAIN (main to upper) | 110.38" (9'-1 3/4" + finish) | 15 | 7.36" (7.11" top) | 14 | 10" | 7.47' under FS-UPPER |
+| ST-BSMT (slab to main) | 106.25" | 14 | 7.59" | 13 | 10" | 7.76' under ST-MAIN |
+| ST-MAIN (main to upper) | 110.13" (9'-1 3/4" + 1/2" hall finish) | 15 | 7.34" | 14 | 10" | 7.47' under FS-UPPER |
 
-R311.7.5.1: 7 3/4" max, end risers within 3/8" of typical (0.25" here). R311.7.2: 6'-8".
+R311.7.5.1: 7 3/4" max, end risers within 3/8" of typical (0.00" here). R311.7.2: 6'-8".
 FO-UP-STAIR bears on W-140/-140M/-140E and the bearing line W-111..W-113.
 
 ## 2. Rooms, areas and windows (R303, R304, R305, R310)
@@ -611,7 +611,10 @@ it; the trusses and the attic are unaffected.
   so 1.38" over it (R311.3.1 interior, <= 1.5"). The exact sill section stays UNKNOWN until a
   product is ordered.
 - **Landing (D-101).** It swings in, so R311.3.1 allows 7.75" down outside. Top
-  -4.5" = **6.8" below the crest**. 5'-0" wide x 4'-0" deep (>= 36" x door width).
+  -4.5" at its edge, rising 1/8"/ft to -4.0" at the door: **6 1/4" below the crest** there.
+  5'-0" wide x 47 1/2" deep (>= 36" x door width).
+- **Joint.** All three tiers stop at y -2 1/4", about 1/2" clear of the siding: concrete
+  poured against the rim has no flashing behind it.
 - **Steps (D-101).** -27" (foot pad on grade) to -4.5" = 22.5" = **3 risers x 7.5"** (<= 7.75"),
   2 treads x 11" (>= 10"), 5'-0" wide. Fewer than 4 risers: no handrail (R311.7.8); top
   22.5" over grade < 30": no guard (R312.1.1). Three cast tiers (F3 plain concrete) on
@@ -619,7 +622,7 @@ it; the trusses and the attic are unaffected.
   D-101: x 15'-6"..20'-6", out to y -9'-0". D-108 (garage): no landing. It
   swings in, over the entry, so IRC R311.7.6 (stairs in an enclosed garage) and MN R311.3.2
   (stair < 30" high) both except it. 3 risers x 7.27" off the slab to the sill crest (+2 1/4"),
-  2 treads x 11", 42 1/4" wide, 22" into the bay (x 37'-11 3/4").
+  2 treads x 11", 42 1/4" wide, 22" into the bay (x 37'-11 15/16", 1/2" off the gypsum, no stone under them).
 - **Gutters.** 5" K-style aluminium, both 38' eaves of RF-MAIN, 1/16"/ft one way (2.4"
   over the run): both fall east. The dormer sheds onto RF-MAIN's south slope, so it needs no gutter.
 - **Leaders.** Catchment 15' x 38' = 570 sf plan per eave. A 3x4 leader (12 in2) clears
@@ -668,8 +671,8 @@ rated label is authored.
 - **Foam-backed panels.** The house's ZIP R-sheathing counts 0.92 of its length on SPF
   (`garage_reads.md` section 1).
 - **Doors.** Two 9x7 doors are kept for appearance; one 16x7 door would be cheaper, by roughly $200-375 in materials before installation (retail, December 2026).
-- **West car.** D-G1's centre x=43'-5 1/2"; a 76" car's side at 40'-3 1/2" is 28" clear of the
-  steps (37'-11 3/4").
+- **West car.** D-G1's centre x=43'-5 1/2"; a 76" car's side at 40'-3 1/2" is 27 1/2" clear of the
+  steps (37'-11 15/16").
 - **Separation.** W-1G-W/W-1G-WS 1/2" gypsum on W-102's garage face to the deck, meeting under
   the ridge, holed at D-108 (`resolve/lining_openings.py`); no habitable room over
   the garage, so not Type X (R302.6). D-108 solid core, self-closing (R302.5.1).
@@ -873,3 +876,50 @@ faces west 249 3/8, north 305.99, east 425.99, stair wall 200 3/8.
   about 2 1/2" behind the cabinet doors; set it flush on site.
 - **Open:** the sink's cutout comes from its template; the refrigerator, under-cabinet bar and tile
   are classes, not picks; the microwave sits on the north-east counter.
+
+## 21. Building in Minneapolis (city option, not in the template)
+
+The template is not drawn to Minneapolis zoning. A Minneapolis lot needs the changes below.
+
+**Read:** Title 20, sections 550.320, 550.330, 550.340 and 550.790 with Table 550-2, in the text
+effective 2023-07-01 (https://minneapolis2040.com/media/1984/minneapolis-zoning-code-july-1-2023.pdf),
+and the city's point-system guide dated 2026-04-08
+(https://www.minneapolismn.gov/media/-www-content-assets/documents/planning-and-zoning/Guide-to-Res-Point-System-New-Const-1-3-units.pdf),
+which agrees on the 17 points and each value. **Not read:** the current code (Municode refuses
+automated reading), so confirm the window minimums, which the guide does not state.
+
+**Windows the code requires** (550.330: 15% of each floor's street wall, 5% of each rear and
+interior side wall; door glass and half stories do not count). Areas are rough openings over an
+8' band a floor:
+
+| Wall | Now, main / upper | Add |
+|---|---|---|
+| South (street), 36' | 12.7% / 12.7% | one 27 1/2 x 48 on each floor (15.9%) |
+| North (rear), 36' | 6.4% / 4.9% | one upper window, 20 x 36 or larger (6.7%) |
+| East (side), 26' | garage / 3.3% | one upper 27 1/2 x 36 (6.6%) |
+| West (side), 26' | 8.8% / 9.6% | none |
+
+So 4 windows, and the braced panels on those walls re-worked.
+
+**Ask the city about the garage.** The figures above leave its walls out. If its front counts as
+street wall, the main floor needs 72 sf against 36.7, and two 9x7 doors leave no room for it:
+one door, or a different front. If its east gable counts, it needs a window and its bracing
+re-worked.
+
+**17 points** (550.790; about 13 today). Both ways count trees 4 (3" of trunk per 1,000 sf of
+lot, each at least 2 1/2": 14 trees on this 10,500 sf placeholder, 6 on a 5,000 sf lot), height 4
+(within half a story of the neighbors within 100') and the basement 3. Both depend on the lot.
+Vinyl siding earns nothing.
+
+| Way | Adds to those 11 | Cost in work |
+|---|---|---|
+| A. Fiber-cement siding | 6 = **17** | siding only; no windows beyond the 4 above |
+| B. More glass, keep vinyl | street walls 20% (3), rear and side 10% (2), one of EV charger or stormwater credit (1) = **17** | from today about 14 windows (front 3 a floor, north 2 a floor, west 1 a floor, upper east 2), or larger units; all bracing re-worked |
+
+Way A is the simpler one. A porch adds 1 (100 sf, 6' deep, covered, open).
+
+**Also check** on a real lot: a 3' hard walk from the front door to the sidewalk (550.320; the
+template pours only the first bay); the garage no more than 5' ahead of the house and no more
+than 60% of the front's width (550.340; it is 4' behind and 40%); 200 sf of enclosed storage
+opening outside without stairs (550.790(d); the garage, read); one tree per 3,000 sf of unbuilt
+lot, one of them a canopy tree (550.790(c)).

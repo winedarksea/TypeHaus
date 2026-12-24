@@ -7,6 +7,8 @@ from dataclasses import replace
 
 from typehaus.checks.code.mn_residential.egress import exterior_door_landing
 from typehaus.checks.run import build_context
+from typehaus.emit.draw.detail_derive import derive_detail_slices
+from typehaus.emit.draw.detail_station import door_flatwork_note
 from typehaus.findings import Result
 from typehaus.source.loader import load_plan
 
@@ -25,3 +27,11 @@ def test_garage_steps_need_no_landing_until_the_door_swings_over_them(starter_di
     ctx.model.openings[:] = [replace(o, swing_clearance=stair.outline) if o.tag == "D-108" else o
                              for o in ctx.model.openings]
     assert _verdict(ctx).result is Result.FAIL
+
+
+def test_the_front_door_detail_says_its_stoop_stands_on_stone(starter_dir):
+    model = build_context(load_plan(starter_dir).plan, starter_dir)[0].model
+    door = {d.key: d for d in derive_detail_slices(model)}[
+        "opening_perimeter:door:HOUSE_WALL_2X6_ISS_VINYL_S"]
+    assert any(line.startswith('Under all 3 concrete tiers outside: 4" of')
+               for line in door_flatwork_note(model, door))

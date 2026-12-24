@@ -81,7 +81,7 @@ WALLS = [
 
 # Piers 2'-10", 1'-0" and 2'-0 9/16", for Method CS-G (plan/braced_walls.py). The east pier has
 # 1/4" to spare over the table's 24 5/16", so D-G2 cannot move east; the middle one is eight studs,
-# full. A 76" car centred in D-G1 clears D-108's steps (x=37'-11 3/4") by 28". Thresholds on the
+# full. A 76" car centred in D-G1 clears D-108's steps (x=37'-11 15/16") by 27 1/2". Thresholds on the
 # frost wall's dropped top at the slab's low edge (-1'-9"), 7 5/8" under the wall base.
 OPENINGS = [
     Door(uid="72A4YE1XTD", tag="D-G1", host="W-1G-S", type_ref="DT-EXT-OVERHEAD108",

@@ -77,8 +77,8 @@ def _with_flatwork(model, cond, wall, blocked) -> list[tuple[float, float]]:
 
     _length, along = _axis_frame(wall)
     out = list(blocked)
-    for ring in _flatwork_beside(model, cond, [wall, *condition_walls(model, cond)]):
-        ends = [along(*point) for point in ring]
+    for solid in _flatwork_beside(model, cond, [wall, *condition_walls(model, cond)]):
+        ends = [along(*point) for point in solid.outline]
         out.append((min(ends) - _OPENING_CLEAR_M, max(ends) + _OPENING_CLEAR_M))
     return out
 
@@ -104,8 +104,8 @@ def _dormers_over(model, cond):
 
 
 def _flatwork_beside(model, cond, walls):
-    """The outline of each stoop, walk or drive poured outside against the wall: it is at one
-    place along it, and the joint there is the door's detail."""
+    """Each stoop, walk or drive poured outside against the wall: it is at one place along it,
+    and the joint there is the door's detail."""
     from shapely.geometry import LineString, Polygon
 
     from typehaus.resolve.compass import wall_outward_normal
@@ -128,11 +128,12 @@ def _flatwork_beside(model, cond, walls):
             continue
         middle = near.centroid
         if (middle.x - (x0 + x1) / 2.0) * out[0] + (middle.y - (y0 + y1) / 2.0) * out[1] > 0.0:
-            yield tuple(shape.exterior.coords)
+            yield solid
 
 
 def door_flatwork_note(model, derived) -> list[str]:
-    """Where a door's cut passes a stoop or drive the rest of its wall does not have."""
+    """Where a door's cut passes a stoop or drive: the stone bed under it, and that the rest
+    of its wall does not have it."""
     from typehaus.emit.draw.detail_components.geometry import condition_walls
     from typehaus.emit.draw.detail_derive import _condition_opening, _host_wall, detail_keys
     from typehaus.emit.draw.view_index import view_index
@@ -147,15 +148,45 @@ def door_flatwork_note(model, derived) -> list[str]:
     for cond, key, _kind in detail_keys(model):
         if cond.kind.value != "wall_foundation" or host.tag not in cond.element_tags:
             continue
-        spans = [sorted((min(ends), max(ends))) for ring in _flatwork_beside(
+        beside = [(sorted((min(ends), max(ends))), solid) for solid in _flatwork_beside(
             model, cond, [host, *condition_walls(model, cond)])
-            if (ends := [along(*point) for point in ring])]
-        here = [s for s in spans if s[0] < opening.center_along_m < s[1]]
+            if (ends := [along(*point) for point in solid.outline])]
+        here = [(s, solid) for s, solid in beside if s[0] < opening.center_along_m < s[1]]
+        if not here:
+            continue
+        notes = _bed_note(model, [solid for _s, solid in here])
         there = view_index(model).refs.get(f"detail.{key}")  # a junction may have no detail
-        if here and there and max(s[1] - s[0] for s in here) < length - 2 * _BESIDE_M:
-            return ["The concrete outside is at this door only; for the rest of the wall "
-                    f"see {there}."]
+        if there and max(s[1] - s[0] for s, _solid in here) < length - 2 * _BESIDE_M:
+            notes.append("The concrete outside is at this door only; for the rest of the wall "
+                         f"see {there}.")
+        return notes
     return []
+
+
+def _bed_note(model, pours) -> list[str]:
+    """One line where a single stone bed lies under all of the concrete at the door."""
+    from shapely.geometry import Polygon
+
+    from typehaus.emit.draw.detail_components.stack_dimensions import dim_text
+    from typehaus.emit.draw.foundation_schedule import _material_words
+    from typehaus.resolve.overlay import union_all
+
+    tags = {f"{pour.tag}:capillary-break" for pour in pours}
+    beds = [solid for solid in model.solids if solid.tag in tags]
+    if not beds:
+        return []
+    under = union_all([Polygon(bed.outline) for bed in beds]).buffer(0.001)
+    if not all(under.covers(Polygon(pour.outline)) for pour in pours):
+        return []
+    pour = next(p for p in pours if f"{p.tag}:capillary-break" == beds[0].tag)
+    assembly = model.plan.library.resolve_assembly(pour.assembly or "")
+    stone = next((la for la in getattr(assembly, "layers", ())
+                  if la.name == "capillary-break"), None)
+    if stone is None:
+        return []
+    what = f"all {len(pours)} concrete tiers" if len(pours) > 1 else "the concrete"
+    return [f"Under {what} outside: {dim_text(stone.thickness.meters / 0.0254)} of "
+            f"{_material_words(model, stone.material_ref).lower()}, compacted."]
 
 
 def stands_clear(model, cond, wall, at_xy) -> bool:
