@@ -33,6 +33,7 @@ from typehaus.emit.draw.scene import (
 from typehaus.emit.draw.section_beyond import BEYOND_LAYER, reach_of
 from typehaus.emit.draw.section_levels import Rung, emit_ladder, level_lines
 from typehaus.emit.draw.section_place import ClearPaper, broken_round
+from typehaus.emit.draw.section_poche import _polygon
 from typehaus.emit.draw.sheet_style import DIMENSION, text_width
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.overlay import union_all
@@ -79,12 +80,14 @@ def with_columns(scene: Scene, callouts: list[Callout], crop, frame: Frame,
     pad = 0.12 * per
     window = (max(z0, middle - tall / 2.0) + pad, min(z1, middle + tall / 2.0) - pad)
     beyond = [LineString([*n.points, n.points[0]] if n.closed else n.points)
-              for n in scene.nodes if getattr(n, "layer", "") == BEYOND_LAYER
-              or isinstance(n, Polyline) and (n.tag or "").startswith(UNIT)]
+              for n in scene.nodes if getattr(n, "layer", "") == BEYOND_LAYER]
+    unit = [ring for n in scene.nodes if isinstance(n, Polyline) and (n.tag or "").startswith(UNIT)
+            and (ring := _polygon(n.points)) is not None]
     strings = [box(*text_box(n, n.offset, n.text_along, frame.scale)).union(
         LineString([n.p0, n.p1])).envelope for n in scene.nodes if isinstance(n, ArchDimension)]
     near, nodes = _beside(callouts, (u0, z0, u1, z1), (left, right), window,
-                          solid, earth, union_all(beyond), strings, frame.scale)
+                          union_all([solid, *unit]), earth, union_all(beyond), strings,
+                          frame.scale)
     if not solid.is_empty:   # sides are taken from what is cut, not from the air beside it
         low, _a, high, _b = solid.bounds
         u0, u1 = max(u0, low), min(u1, high)

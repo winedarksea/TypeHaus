@@ -150,7 +150,7 @@ def detail_pages(model, listed: frozenset[str] = frozenset()) -> list[DetailPage
 
 
 #: The cells of a sheet with a row of short drawings under its others.
-_MOST_CELLS = 9
+MOST_CELLS = 9
 
 
 def _with_jambs(pages: list[DetailPage], jambs: list) -> list[DetailPage]:
@@ -158,7 +158,7 @@ def _with_jambs(pages: list[DetailPage], jambs: list) -> list[DetailPage]:
     for item in jambs:
         own = [p for p in pages if p.kind is ConditionKind.OPENING_PERIMETER]
         first = next(i for i, p in enumerate(own) if any(d.key == item.key for _c, d in p.cells))
-        host = next((p for p in own[first:] if len(p.cells) < _MOST_CELLS), None)
+        host = next((p for p in own[first:] if len(p.cells) < MOST_CELLS), None)
         if host is None:
             sheet = f"A-{int(own[-1].sheet.partition('-')[2]) + 1}"
             new = DetailPage(sheet, ConditionKind.OPENING_PERIMETER, ((f"{sheet}.1", item),))

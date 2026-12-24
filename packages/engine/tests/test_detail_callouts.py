@@ -32,7 +32,7 @@ def test_the_two_numberings_agree(catlin_model_ro, catlin_sheet_index):
     mapping is DERIVED TWICE from the same input. This is what stops the two drifting: a
     callout naming a sheet the set does not emit is worse than no callout.
     """
-    from typehaus.emit.draw.callouts import CELLS_PER_SHEET, detail_pages, detail_sheets
+    from typehaus.emit.draw.callouts import MOST_CELLS, detail_pages, detail_sheets
 
     index = [s.number for s in catlin_sheet_index(sets="full")
              if s.number.startswith(f"A-{FIRST_DETAIL_SHEET // 100}")]
@@ -40,7 +40,8 @@ def test_the_two_numberings_agree(catlin_model_ro, catlin_sheet_index):
     sheets = [number.partition(".")[0] for number, _item in detail_sheets(catlin_model_ro)]
     assert list(dict.fromkeys(sheets)) == index
     assert all(n.partition(".")[0] in index for n in detail_sheet_numbers(catlin_model_ro).values())
-    assert all(0 < len(page.cells) <= CELLS_PER_SHEET for page in detail_pages(catlin_model_ro))
+    # Six joints a sheet, and a third row for a window's level cut or a typical strap.
+    assert all(0 < len(page.cells) <= MOST_CELLS for page in detail_pages(catlin_model_ro))
 
 
 def test_details_number_by_family_with_headroom(catlin_model_ro):

@@ -131,6 +131,8 @@ def test_per_condition_overrides_curate_the_permit_sheet_set(catlin_model_ro,
     assert exterior in rows[exterior]["starred_conditions"]
 
     derived = derive_detail_slices(catlin_model_ro)
+    # A typical detail of a part (a strap) is of no transition.
+    derived = [d for d in derived if d.transition is not None]
     starred = {d.key for d in derived if d.transition.stars(d.key)}
     assert exterior in starred and interior not in starred
     # Every condition on it carries the same pattern-wide star, yet only some are in the
