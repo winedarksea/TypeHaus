@@ -116,3 +116,30 @@ def test_the_trimmed_strips_hold_r403_1_1_projection(catlin_findings, tag, said)
 def test_reinforced_and_stone_footings_are_not_graded_for_projection(catlin_findings) -> None:
     # FT-SG-* are designed in flexure (rebar sets); FT-GF-* are R403.5 crushed stone.
     assert not any(k.startswith(("FT-SG-", "FT-GF-")) for k in catlin_findings)
+
+
+def test_a_slab_drawn_over_a_stem_wall_leaves_the_wall_on_the_stem() -> None:
+    """The bungalow's pour carried to the outer face covers its stem walls. The framed walls
+    still stand on those stems, but only where a Footing carries them."""
+    from _helpers import BUNGALOW, check_context
+
+    from typehaus.model.structure import Footing
+    from typehaus.quantities import inch, pt
+    from typehaus.source import load_plan
+
+    corners = ((0, 0), (480, 0), (480, 336), (0, 336))
+
+    def results(*, footed: bool):
+        plan = load_plan(BUNGALOW).plan
+        slab = plan.by_tag("SL-1")
+        object.__setattr__(slab, "outline", tuple(pt(inch(x), inch(y)) for x, y in corners))
+        ctx = check_context(plan)
+        if not footed:
+            for el in plan.all_elements():
+                if isinstance(el, Footing):
+                    object.__setattr__(el, "under", "W-NONE")
+        return {f.result for f in bearing_wall_footing(ctx)
+                if f.element_tags[0].startswith("W-")}
+
+    assert results(footed=True) == {Result.PASS}
+    assert results(footed=False) == {Result.FAIL}
