@@ -110,8 +110,8 @@ def test_catlin_hardware_scope_takeoff_and_finish(catlin_model_ro):
     expected = {"D-M-ENTRY", "D-M-PORCH", "D-B-SUNKEN", "D-S-BALCONY"}
     rows = opening_takeoff(model)
     authored = {tag for row in rows if row["hardware_authored"] for tag in row["tags"]}
-    # D-B-SHOP's keyed and D-S-PLANT's sealed steel prehungs carry authored hardware.
-    assert authored == expected | {"D-B-SHOP", "D-S-PLANT"}
+    # D-B-SHOP, D-S-PLANT and the garage service door carry their own sets.
+    assert authored == expected | {"D-B-SHOP", "D-S-PLANT", "D-G-SERVICE"}
     assert {fill.opening_tag for fill in model.jamb_fills} == expected
     # Fiberglass only since 2026-11-24: D-B-SUNKEN's LP wall is EXT_2X6 (GARDEN_FRAMED's
     # mineral wool is brick's).

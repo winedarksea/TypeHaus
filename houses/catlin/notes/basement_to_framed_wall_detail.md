@@ -21,7 +21,7 @@ source:
 - Pour and steel per the S-100 schedule.
 - {*BASEMENT_*,*GARDEN_CURB*} 60 mil waterproofing, footing to grade (Minn. R. 1309.0406).
 - {*BASEMENT_*} CI: 4" XPS, two layers, seams staggered, outer taped; grade-6" up: 1/8" acrylic on mesh.
-- {*BASEMENT_*,*FOUNDATION_WALL*} Seat: pour top -13 7/16"; one shared 2x6 PT mudsill on 1/16" EPDM, 11 7/8" rim.
+- {*BASEMENT_*,*FOUNDATION_WALL*} Seat: one shared 2x6 PT mudsill on 1/16" EPDM, 11 7/8" rim.
 - {*BASEMENT_*,*FOUNDATION_WALL*} Slab: 3-1/2" at 4,000 psi on 2" XPS, 10 mil poly, 4" stone. Drain: 4" pipe.
 
 ### Keyed

@@ -1533,7 +1533,7 @@ ROOMS = [
     # polished band, no FinishZone. The hall, entry, closets, RM-M-BATH1 and RM-M-LAUNDRY
     # share it without thresholds; D-M-ENTRY keeps its own weather sill. Oak stays the two
     # studies' floor (RM-A-STUDY, RM-S-STUDY2). Doorway heights: notes/floor_heights.md.
-    Room(uid="CMR401AAAA", tag="RM-M-LIVING", seed=pt(ft(27), ft(12)),
+    Room(uid="CMR401AAAA", tag="RM-M-LIVING", name="Great room", seed=pt(ft(27), ft(12)),
          occupancy=Occupancy.LIVING, floor_finish="lvp"),
     Room(uid="CMR402AAAA", tag="RM-M-BED", seed=pt(ft(9), ft(6)),
          occupancy=Occupancy.BEDROOM, floor_finish="catlin-carpet-raised"),

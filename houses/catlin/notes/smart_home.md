@@ -65,7 +65,7 @@ session at setup is allowed. Instances: `plan/smart_home.py`; types and products
 | Device | Model ref | Product | Transport, HA integration (IoT class) | Setup cloud | Fallback | Open verification |
 |---|---|---|---|---|---|---|
 | Entry deadbolt | `D-M-ENTRY` hardware | Schlage Sense Pro BE889WB 622 | Matter/Thread via ZBT-2 (local push); PIN codes local | none | keypad works offline; USB-C jumpstart | Century trim is bundle-only: check the 622 escutcheon against the Latitude lever |
-| French-door locks | `DT-*` French hardware | Schlage BE365 | not connected | none | keyed keypad | none |
+| French-door and garage service locks | `DT-*` hardware | Schlage BE365 | not connected | none | keyed keypad | none |
 | Doorbell | `ED-M-DOORBELL` | Reolink D340P, PoE | core `reolink` (local push) | one Reolink app session | the chime rings locally | rated to 14 F, accepted; talk is app-only |
 | Backyard camera | `ED-M-CAM-PORCH` | Reolink Omvi 3i PoE (owner, 2026-11-02), PoE+ 20 W | RTSP stream to HA (local): not in the core `reolink` integration's tested, certified or incompatible lists, and Reolink lists RTSP/RTMP/HTTP(S) but not ONVIF (both pages read 2026-11-07) | none | records to microSD | one 802.3at switch port; try core `reolink` first, keep RTSP as the fallback |
 | Canopy camera | `ED-BW-CAM-CANOPY` | Reolink Duo 3 PoE | core `reolink` | none | records to microSD | none |
