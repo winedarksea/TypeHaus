@@ -10,7 +10,7 @@ import re
 from collections.abc import Iterable
 from dataclasses import dataclass
 
-from shapely.geometry import Point
+from shapely.geometry import Point, Polygon
 
 from typehaus.emit.draw.braced_wall_marks import hold_downs, sheet_lines
 from typehaus.emit.draw.foundation_geometry import (
@@ -27,6 +27,7 @@ from typehaus.emit.draw.structural_common import feet_inches
 from typehaus.emit.draw.structural_words import fastener_words
 from typehaus.emit.draw.view_index import view_index
 from typehaus.hardware.catalog import allowable_for_model
+from typehaus.resolve.connector_geometry.embedded_straps import EmbeddedStrap
 from typehaus.resolve.model import ResolvedModel
 
 _REACH_M = 0.1   #: a strap stands on the framing's face, this near the concrete it is cast in
@@ -43,6 +44,7 @@ class CastHold:
     depth_in: float | None
     at: tuple[float, float]
     host: str                  #: the tag of the foundation wall it is cast in
+    face: str = ""             #: the face of the studs a strap nails to
 
 
 def cast_holds(model: ResolvedModel) -> tuple[CastHold, ...]:
@@ -64,8 +66,22 @@ def _cast_holds(model: ResolvedModel) -> tuple[CastHold, ...]:
                 out[hold.tag] = CastHold(
                     hold.mark, hold.tag, hold.part if strap is not None else hold.anchor,
                     "" if strap is not None else hold.part,
-                    hold.embedment_in if strap is not None else None, at, host)
+                    hold.embedment_in if strap is not None else None, at, host,
+                    _stud_face(model, strap) if strap is not None else "")
     return tuple(out.values())
+
+
+def _stud_face(model: ResolvedModel, strap: EmbeddedStrap) -> str:
+    """``Inside`` or ``Outside``: the strap rises on the side its spoon leans away from, and the
+    sheathing is the outside."""
+    wall = model.wall(strap.framed_tag) if strap.framed_tag else None
+    layers = {ly.function: ly for ly in getattr(wall, "layers", ()) if not ly.is_cavity
+              and ly.function in ("structure", "sheathing") and len(ly.polygon) >= 3}
+    if len(layers) < 2:
+        return ""
+    stud, sheet = (Polygon(layers[k].polygon).centroid for k in ("structure", "sheathing"))
+    out = ((sheet.x - stud.x) * strap.spoon_xy[0] + (sheet.y - stud.y) * strap.spoon_xy[1])
+    return "Inside" if out > 0 else "Outside"
 
 
 def _host(model: ResolvedModel, at: tuple[float, float]) -> str:
@@ -85,12 +101,15 @@ def holds_schedules(model: ResolvedModel, marks: FoundationMarks,
         east, north = ((hold.at[0] - box[0], hold.at[1] - box[1]) if box is not None else hold.at)
         what = f"{hold.anchor} bolt for {hold.carries}" if hold.carries else f"{hold.anchor} strap"
         rows.append((hold.mark, what, marks.wall.get(hold.host, "—"), _depth(hold),
+                     hold.face or "—",
                      feet_inches(max(east, 0.0)), feet_inches(max(north, 0.0))))
     if not rows:
         return []
     corner = corner_words(model, [h.at for h in holds])
     notes = [f"East and north are to the center, from {corner} it is in. Tie each in place before "
              "the pour."]
+    if any(h.face for h in holds):
+        notes.append("Stud face: the side of the wall's studs the strap nails to.")
     notes += [f"{bolt}: {words}." for bolt in dict.fromkeys(h.anchor for h in holds if h.carries)
               if (load := allowable_for_model(bolt)) is not None
               and (words := _bolt_words(load.fasteners))]
@@ -98,7 +117,8 @@ def holds_schedules(model: ResolvedModel, marks: FoundationMarks,
         notes.append(f"What each one holds down: {where}.")
     return [ScheduleTable(
         title="HOLD-DOWNS CAST IN THE CONCRETE",
-        columns=("MARK", "SET", "IN", "DEPTH", "EAST", "NORTH"), rows=tuple(rows),
+        columns=("MARK", "SET", "IN", "DEPTH", "STUD FACE", "EAST", "NORTH"),
+        rows=tuple(rows),
         notes=tuple(notes), own_sheet=part is not WHOLE)]
 
 

@@ -479,3 +479,17 @@ def test_a_shear_panel_schedule_must_name_a_nailed_sheathing_layer(catlin_model_
     finding = shear_panel_layer(CheckContext(plan=moved, model=catlin_model_ro,
                                              preferences=Preferences(), profile=MN_2020))[0]
     assert finding.result is Result.FAIL and "not a SHEATHING layer" in finding.message
+
+
+def test_foam_backed_panels_take_their_own_nailing(starter_dir):
+    """ESR-3373 Table 1, R-3 (method WSP only): 4"/12", never Table R602.3(3)'s 6"/12"."""
+    from typehaus.checks.structural._r602_sheathing_nailing import REPORT, TABLE, panel_nailing
+    from typehaus.resolve import resolve
+    from typehaus.source import load_plan
+
+    starter_model = resolve(load_plan(starter_dir).plan)[0]
+    found = {(n.foam_in > 0, n.source, n.edge_in, n.field_in) for wall in starter_model.walls
+             if (n := panel_nailing(starter_model, wall, "WSP")) is not None and n.source}
+    assert (True, REPORT, 4.0, 12.0) in found
+    assert all(source == REPORT for foam, source, *_oc in found if foam)
+    assert all(source == TABLE for foam, source, *_oc in found if not foam)

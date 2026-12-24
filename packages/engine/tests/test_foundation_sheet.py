@@ -90,12 +90,12 @@ def test_s100_schedules_size_bearing_elevation_and_thickness(catlin_model):
     tables = {table.title: {row[0]: row for row in table.rows}
               for table in build_foundation_schedules(catlin_model)}
     strip = tables["FOOTING AND PAD SCHEDULE"][marks.footing["FT-B-S1"]]
-    assert strip[2] == '25" wide × 15" deep' and strip[3] == "-10.37'"
+    assert strip[2] == '25" wide × 15" deep' and strip[3] == "-10'-4 1/2\""
     walls = tables["FOUNDATION WALL SCHEDULE"].values()
     # The 12" court walls: a drainage board is never called a membrane, and 5/16" is not 1/4".
     for tag in ("W-SG-E1", "W-SG-E2"):
         row = tables["FOUNDATION WALL SCHEDULE"][marks.wall[tag]]
-        assert row[1] == '12"' and row[4].endswith("LF") and row[5:] == ("+0.00'", "-9.12'")
+        assert row[1] == '12"' and row[4].endswith("LF") and row[5:] == ("0'-0\"", "-9'-1 1/2\"")
         assert row[2] == 'Cast-in-place concrete, 5/16" Dimpled HDPE drainage board'
         assert row[3].startswith("5,000 psi")
     assert all(row[1].endswith('"') and row[4].endswith("LF") for row in walls)
@@ -143,13 +143,14 @@ def test_s100_schedules_the_sill_anchorage_it_already_derived(catlin_model):
     from typehaus.takeoff.anchors import mudsill_anchor_rows
 
     table = anchorage_schedule(catlin_model)
-    assert table.columns == ("CAST INTO", "ANCHOR", "MAX SPACING", "QTY")
+    assert table.columns == ("CAST INTO", "ANCHOR", "MAX SPACING", "FROM PLATE ENDS",
+                             "QTY")
     pitch = CONFIG.sill_plate_anchors.mudsill_anchor_pitch_ft
     # The printed pitch and count are the takeoff's own.
     assert all(row[2] == f"{pitch:.0f}'-0\" O.C." for row in table.rows), table.rows
     takeoff = mudsill_anchor_rows(catlin_model, CONFIG.sill_plate_anchors,
                                   CONFIG.sill_plate_takeoff_category)
-    assert sum(int(row[3]) for row in table.rows) == sum(r["count"] for r in takeoff)
+    assert sum(int(row[-1]) for row in table.rows) == sum(r["count"] for r in takeoff)
     # A mudsill over a wall and a partition plate on the slab are two details.
     assert {row[0].split()[0] for row in table.rows} == {"Top", "Slab"}
 
@@ -233,7 +234,7 @@ def test_s100_fiber_answers_for_the_steel(catlin_model, starter_model):
 def test_s100_a_stone_footing_has_no_mix_and_no_steel_to_state(catlin_model):
     mark = foundation_marks(catlin_model).footing["FT-GF-E"]
     table = next(t for t in build_foundation_schedules(catlin_model) if "FOOTING" in t.title)
-    assert next(row for row in table.rows if row[0] == mark)[4] == "None; crushed stone"
+    assert next(row for row in table.rows if row[0] == mark)[4] == "None; crushed stone, see note"
     steel = {row[1]: row[0] for row in reinforcement_schedule(catlin_model).rows}
     assert steel["None"].startswith("F2, FW6")
     assert steel["None; #4 grounding electrode bar where shown"] == "F1"

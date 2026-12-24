@@ -18,6 +18,7 @@ from typehaus.checks.structural.bracing_tables import (
 )
 from typehaus.checks.structural.sill_bearing import sill_anchor_notes
 from typehaus.emit.draw.braced_wall_marks import HoldDown, SheetLine, drawn_lines
+from typehaus.emit.draw.braced_wall_nailing import nailing_table
 from typehaus.emit.draw.braced_wall_open_items import braced_wall_open_items
 from typehaus.emit.draw.braced_wall_portals import FIGURE, PORTAL, portal_table
 from typehaus.emit.draw.foundation_holds import hold_sheets
@@ -75,7 +76,7 @@ def bracing_blocks(model: ResolvedModel, storey: str, lines: Sequence[SheetLine]
     blocks: list[ScheduleBlock | None] = [
         _line_table(lines), _end_condition_table(lines), _factor_table(lines),
         _other_table(model, lines),
-        _panel_table(lines, holds), portal_table(model, lines),
+        _panel_table(lines, holds), nailing_table(model, lines), portal_table(model, lines),
         _hold_down_table(model, holds), _key(lines, holds, grid),
         _notes(model, storey, lines, strings),
         open_items_table(model, braced_wall_open_items(model, storey, lines))]

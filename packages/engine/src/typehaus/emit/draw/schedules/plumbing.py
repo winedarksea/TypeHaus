@@ -10,8 +10,10 @@ open receptor schedules the receptor rim.
 
 from __future__ import annotations
 
+from typehaus.emit.draw.open_items import open_items_table
 from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.schedules.paged_tables import write_tables
+from typehaus.emit.draw.schedules.rough_in import NONE, gaps, rough_in_items, stub_height
 from typehaus.emit.draw.trade_sheet.marks import (
     PIPE_WORDS,
     fixture_word,
@@ -28,7 +30,7 @@ _SERVICE_TEXT = {"drain": "DRAIN", "water_cold": "CW", "water_hot": "HW"}
 
 
 def has_plumbing_schedule(model: ResolvedModel) -> bool:
-    return bool(rough_in_rows(model))
+    return bool(rough_in_rows(model)) or any(gaps(model))
 
 
 def rough_in_rows(model: ResolvedModel) -> tuple[tuple[str, ...], ...]:
@@ -112,15 +114,42 @@ def rough_in_table(model: ResolvedModel) -> ScheduleTable:
         lines[line][service] = height
         if datum != "fin. floor":
             lines[line]["from"] = "floor framing"
+    _fill_gaps(model, names, kind_of, lines, order)
     rows = [(line[1], kind_of[line[0]], line[2],
-             *(lines[line].get(s, _DASH) for s in ("DRAIN", "CW", "HW")),
+             *(lines[line].get(s, NONE) for s in ("DRAIN", "CW", "HW")),
              lines[line].get("from", "finished floor")) for line in order]
     return ScheduleTable("FIXTURE ROUGH-IN HEIGHTS",
                          ("Room", "Fixture", "Product", "Drain", "Cold", "Hot",
                           "Measured from"), rows,
                          notes=("Heights are to the center of the connection; a minus sign is "
                                 "below the floor. Confirm each against the maker's rough-in "
-                                "sheet.",))
+                                "sheet.",
+                                "A shower or tub is given at its valve. None: the fixture has "
+                                "no such connection."))
+
+
+def _fill_gaps(model: ResolvedModel, names, kind_of, lines, order) -> None:
+    """The services a product's type gives no connection for, on the fixture's first line."""
+    from typehaus.resolve.room_floor import room_finished_floor_elevation
+    from typehaus.resolve.room_lookup import room_owning
+
+    placed = {obj.tag: obj for obj in model.canvas_objects}
+    datum = {storey.tag: storey.elevation.meters for storey in model.plan.storeys}
+    for element, kind, service, z in gaps(model):
+        obj = placed.get(element.tag)
+        if obj is None:
+            continue
+        room = room_owning(model, obj.storey, obj.position)
+        line = next((entry for entry in order if entry[0] == element.tag), None)
+        if line is None:
+            line = (element.tag, room_words(model, room.tag) if room else "Exterior",
+                    names.get(element.tag, "Fixture"))
+            kind_of[element.tag] = fixture_word(kind)
+            lines[line] = {} if room else {"from": "floor framing"}
+            order.append(line)
+        floor = (room_finished_floor_elevation(model, room) if room is not None
+                 else datum.get(obj.storey, 0.0))
+        lines[line][_SERVICE_TEXT[service.value]] = stub_height(z, floor)
 
 
 _MATERIAL = {"copper_acr": "ACR copper", "copper": "Copper", "pex": "PEX", "pvc": "PVC",
@@ -152,7 +181,8 @@ def plumbing_tables(model: ResolvedModel) -> list[ScheduleTable]:
         tables.append(ScheduleTable("PIPE INSULATION", ("Pipe", "Size", "Material",
                                                         "Insulation", "Heat trace", "LF"),
                                     lagged))
-    return tables
+    gap = open_items_table(model, rough_in_items(model))
+    return [*tables, *([gap] if gap is not None else [])]
 
 
 def write_plumbing_schedule(pdf, model: ResolvedModel, number: str, name: str, *,

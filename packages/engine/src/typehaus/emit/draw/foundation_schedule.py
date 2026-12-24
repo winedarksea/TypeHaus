@@ -43,12 +43,13 @@ from typehaus.emit.draw.foundation_reinforcement import (
     is_stone_footing,
     reinforcement_schedule,
 )
+from typehaus.emit.draw.foundation_stone import stone_notes
 from typehaus.emit.draw.foundation_views import WHOLE, Part
 from typehaus.emit.draw.open_items import item_ref, open_cell
 from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.structural_common import (
     M_TO_FT,
-    elevation_feet,
+    elevation_text,
     feet_inches,
     inches,
     inches_text,
@@ -118,7 +119,7 @@ def _bearing_schedule(model: ResolvedModel, marks: FoundationMarks) -> ScheduleT
             depth = (inches_text(authored.thickness.inches) if authored is not None
                      else inches(sample.z1_m - sample.z0_m))
             size = f"{feet_inches(x1 - x0)} × {feet_inches(y1 - y0)} × {depth} deep"
-        rows.append((mark, kind, size, elevation_feet(sample.z0_m),
+        rows.append((mark, kind, size, elevation_text(sample.z0_m),
                      " / ".join(sorted({_bearing_material(model, s) for s in solids})),
                      str(len(solids)), _carries(model, marks, solids)))
     for beam in grade_beams(model):
@@ -127,19 +128,19 @@ def _bearing_schedule(model: ResolvedModel, marks: FoundationMarks) -> ScheduleT
         rows.append((marks.beam[beam.tag], "Grade beam",
                      f"{inches_text(section.width_m / M_PER_IN)} wide × "
                      f"{inches_text(section.depth_m / M_PER_IN)} deep",
-                     elevation_feet(beam.z0_m), mix_text(model, element.assembly), "1",
-                     f"Top EL. {elevation_feet(beam.z1_m)}"))
+                     elevation_text(beam.z0_m), mix_text(model, element.assembly), "1",
+                     f"Top EL. {elevation_text(beam.z1_m)}"))
     return ScheduleTable(
         title="FOOTING AND PAD SCHEDULE",
         columns=("MARK", "TYPE", "SIZE", "BOTTOM EL.", "CONCRETE", "QTY", "CARRIES"),
-        rows=tuple(rows),
+        rows=tuple(rows), notes=stone_notes(model),
     )
 
 
 def _bearing_material(model: ResolvedModel, solid: ResolvedSolid) -> str:
     """The pour's mix; a crushed-stone footing (IRC R403.5) has none to state."""
     if is_stone_footing(model, solid.tag):
-        return "None; crushed stone"
+        return "None; crushed stone, see note"
     authored = model.plan.by_tag(solid.tag)
     return mix_text(model, getattr(authored, "assembly", None) or solid.assembly)
 
@@ -253,8 +254,8 @@ def _wall_schedule(model: ResolvedModel, marks: FoundationMarks) -> ScheduleTabl
         rows.append((mark, inches(_structural_thickness_m(sample)),
                      wall_construction(model, sample.assembly),
                      mix_text(model, sample.assembly) if is_cast(model, sample) else "—",
-                     f"{run_ft:,.0f} LF", elevation_feet(sample.z1_m),
-                     elevation_feet(sample.z0_m)))
+                     f"{run_ft:,.0f} LF", elevation_text(sample.z1_m),
+                     elevation_text(sample.z0_m)))
     return ScheduleTable(
         title="FOUNDATION WALL SCHEDULE",
         columns=("MARK", "THICK", "CONSTRUCTION, INSIDE FACE FIRST", "CONCRETE", "LENGTH",
@@ -366,7 +367,7 @@ def _slab_schedule(model: ResolvedModel, marks: FoundationMarks) -> ScheduleTabl
         spec = getattr(model.plan.by_tag(slab.tag), "reinforcement", None)
         rows.append((
             marks.slab[slab.tag], slab_use(model, slab), inches(slab.z1_m - slab.z0_m),
-            f"{_poured_area_m2(slab) * SQ_M_TO_SQ_FT:,.0f} SF", elevation_feet(slab.z1_m),
+            f"{_poured_area_m2(slab) * SQ_M_TO_SQ_FT:,.0f} SF", elevation_text(slab.z1_m),
             mix_text(model, slab.assembly), "See schedule" if spec is not None else
             FIBER_ONLY if slab.tag in fiber else open_cell(SLAB_STEEL),
             under_slab_text(model, slab) or open_cell(SLAB_BASE),
@@ -401,7 +402,7 @@ def _sleeve_schedule(model: ResolvedModel, marks: FoundationMarks) -> ScheduleTa
         box = structure_box(boxes, sleeve.center)
         east, north = ((sleeve.center[0] - box[0], sleeve.center[1] - box[1])
                        if box is not None else sleeve.center)
-        level = (elevation_feet(sleeve.center_z_m)
+        level = (elevation_text(sleeve.center_z_m)
                  if sleeve.axis == "horizontal" and sleeve.center_z_m is not None else "Vertical")
         rows.append((marks.sleeve[sleeve.tag],
                      _SERVES.get(sleeve.purpose, sleeve.purpose.replace("_", " ").capitalize()),

@@ -37,6 +37,7 @@ from typehaus.emit.draw.plan_enlarged_strings import (
     room_size,
     setouts,
 )
+from typehaus.emit.draw.plan_joists import JOIST_NOTE, joist_words
 from typehaus.emit.draw.plan_setout import NOMINAL, drains, open_setouts, stud_setouts
 from typehaus.emit.draw.scene import Frame, Scene
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
@@ -304,6 +305,8 @@ def _notes(model, rooms) -> list[str]:
     if stud_setouts(model, rooms):
         out.append("Drain to studs: from the same center to the face of the studs or concrete of "
                    "the wall on that side (N, E, S or W), before its finish.")
+    if any(joist_words(model, drain) for drain in drains(model, rooms)):
+        out.append(JOIST_NOTE)
     if any(drain.nominal for drain in drains(model, rooms)):
         out.append(f"{NOMINAL} A usual place for this drain, not a measured one. Confirm it on "
                    "the fixture bought before setting the pipe.")

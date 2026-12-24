@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 
-from shapely.geometry import LineString, Polygon
+from shapely.geometry import LineString, Point, Polygon
 
 from typehaus.emit.draw._shared import to_in
 from typehaus.emit.draw.floor_sheet.canvas import Canvas
@@ -18,9 +18,11 @@ from typehaus.emit.draw.hvacplan import (
 from typehaus.emit.draw.lineweights import LIGHT, REFERENCE
 from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.trade_sheet import duct_draw, glyphs, marks
+from typehaus.emit.draw.trade_sheet.closeup import clusters
 from typehaus.emit.draw.trade_sheet.duct_flow import duct_cfm, duct_flows, from_to
 from typehaus.emit.draw.trade_sheet.duct_place import duct_place
 from typehaus.emit.draw.trade_sheet.duct_runs import Shown, arrives, level_of, shown_ducts
+from typehaus.emit.draw.trade_sheet.outdoors import wall_openings_table
 from typehaus.emit.draw.trade_sheet.place import Labels
 from typehaus.emit.draw.trade_sheet.sheet import Drawn, Plan, Trade, swatch
 from typehaus.emit.draw.view_index import view_index
@@ -216,8 +218,8 @@ def _at_register(riser, register) -> bool:
     return register is not None and math.dist(register, riser.at) < _OWN_M
 
 
-def machine_outline(c: Canvas, model: ResolvedModel, element, layer: str = EQUIPMENT,
-                    ) -> Polygon:
+def machine_ring(model: ResolvedModel, element) -> Polygon:
+    """A machine's outline on the plan, model inches."""
     placed = {obj.uid: obj for obj in model.canvas_objects}.get(element.uid)
     if placed is not None and len(placed.footprint) >= 3:
         points = [to_in(p) for p in placed.footprint]
@@ -225,8 +227,14 @@ def machine_outline(c: Canvas, model: ResolvedModel, element, layer: str = EQUIP
         x, y = to_in(placed_xy(model, element))
         w, d = (dim.meters / M_PER_IN / 2.0 for dim in element.footprint)
         points = [(x - w, y - d), (x + w, y - d), (x + w, y + d), (x - w, y + d)]
-    glyphs.closed(c, points, layer)
     return Polygon(points)
+
+
+def machine_outline(c: Canvas, model: ResolvedModel, element, layer: str = EQUIPMENT,
+                    ) -> Polygon:
+    ring = machine_ring(model, element)
+    glyphs.closed(c, list(ring.exterior.coords[:-1]), layer)
+    return ring
 
 
 def machine_spots(shape: Polygon) -> list[tuple[float, float]]:
@@ -315,6 +323,8 @@ def _tables(plan: Plan, shown: list[Shown], ends, machines) -> list:
             tuple((machine_mark[e.tag], marks.equipment_name(house, e))
                   for e in sorted(machines, key=lambda e: marks.mark_key(machine_mark[e.tag]))),
             notes=full))
+        hung = wall_openings_table(plan.model, plan.storey, machines)
+        out += [hung] if hung is not None else []
     return out
 
 
@@ -382,4 +392,18 @@ def _room_at(plan: Plan, ring) -> str:
     return f"{marks.room_words(plan.house, room.tag)}, " if room is not None else ""
 
 
-HVAC = Trade("hvac", draw, points, build_hvac_plan)
+def crowded(house: ResolvedModel, model: ResolvedModel, storey: str) -> list:
+    """The equipment to draw larger beside the plan, where no enlarged view of its room is."""
+    shown = shown_ducts(house, storey)
+    shapes = [machine_ring(model, e) for e in equipment_on(model, storey)]
+    lettered = [*shapes, *(LineString([to_in(p) for p in run]) for part in shown
+                           for run in part.runs), *(r.shape for part in shown
+                                                    for r in part.risers if r.ways)]
+    known = view_index(house).known
+    rooms = [Polygon([to_in(p) for p in r.clear_face]) for r in model.rooms
+             if f"enlarged.mechanical.{r.tag}" in known and len(r.clear_face) >= 3]
+    return [b for b in clusters(shapes, lettered) if not any(room.contains(Point(
+        (b[0] + b[2]) / 2.0, (b[1] + b[3]) / 2.0)) for room in rooms)]
+
+
+HVAC = Trade("hvac", draw, points, build_hvac_plan, crowded)

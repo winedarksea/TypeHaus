@@ -11,6 +11,7 @@ from shapely.geometry import Point, Polygon
 from typehaus.emit.draw._shared import to_in
 from typehaus.emit.draw.floor_sheet.features import built_in
 from typehaus.emit.draw.floor_sheet.walls import cut_walls, wall_shape
+from typehaus.emit.draw.plan_joists import joist_words
 from typehaus.emit.draw.plan_setout import Drain, drains, stud_setouts
 from typehaus.model.enums import DeviceKind
 from typehaus.quantities import M_PER_IN
@@ -157,7 +158,9 @@ def _rough_in(model, obj, kind, floor: float, drained: Drain | None) -> str:
     parts += [drain] if drain else []
     if supplies:
         parts.append(f"supply at {' and '.join(dict.fromkeys(supplies))}")
-    text = "; ".join(parts)
+    if joists := joist_words(model, drained):
+        parts.append(joists)
+    text = re.sub(r"(\d) (\d+/\d)", "\\1\u00a0\\2", "; ".join(parts))
     return text[:1].upper() + text[1:]
 
 

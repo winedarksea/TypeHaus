@@ -49,7 +49,7 @@ def portals(model: ResolvedModel, lines: Sequence[SheetLine]) -> list[Portal]:
     return out
 
 
-def _key(mark: str) -> str:
+def portal_key(mark: str) -> str:
     return f"portal.{mark}"
 
 
@@ -64,7 +64,7 @@ def portal_table(model: ResolvedModel, lines: Sequence[SheetLine]) -> ScheduleTa
              feet_inches(p.header.length_m),
              "Over the panels" if p.over else "At the jack studs",
              jamb_words(jamb_studs(p.wall, p.header)), bolt_cell(footed, p.panels),
-             open_cell(_key(p.line.mark)))
+             open_cell(portal_key(p.line.mark)))
             for p in portals(model, lines)]
     return ScheduleTable("PORTAL FRAMES, " + FIGURE.upper(), (
         "OPENING", "PANELS", "HEADER", "LENGTH", "HEADER ENDS", "EACH END",
@@ -83,4 +83,4 @@ def portal_items(model: ResolvedModel, lines: Sequence[SheetLine]) -> list[OpenI
         + ("" if all(p.over for p in rows) else
            " The figure runs the header over the panels; the framing drawn stops it at the jack "
            "studs. Settle which."),
-        "Designer, before framing", key=_key(mark)) for mark, rows in found.items()]
+        "Designer, before framing", key=portal_key(mark)) for mark, rows in found.items()]
