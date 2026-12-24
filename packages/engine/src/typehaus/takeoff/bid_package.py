@@ -318,7 +318,7 @@ def build_bid_packages(model: Any, bom: Mapping[str, Any], *,
                                                          estimate_order.get(s, 999), s))
         groups = []
         for section in sections:
-            shape = shape_for(section)
+            shape = shape_for(section, trade)
             # By key: the schedule's family order lives in the schedule leaf, which
             # nothing upstream may import (tests/test_package_leaves.py); the recipe's
             # section order is the ordering a package needs.
