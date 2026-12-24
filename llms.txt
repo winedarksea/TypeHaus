@@ -10,6 +10,7 @@ Quantities are the product; dollars are opt-in and live in each house's `prices.
 - [CLAUDE.md](CLAUDE.md): repo guide, commands, non-negotiables, geometry registries
 - [AGENTS.md](AGENTS.md): code principles (files under 500 lines)
 - [docs/README.md](docs/README.md): index of every doc
+- [docs/new-house.md](docs/new-house.md): start a new house, step by step
 
 ## The Catlin house
 

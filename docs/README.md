@@ -4,6 +4,8 @@ Format specs for what the `haus` commands write, plus engineering and process no
 commands as `.venv/bin/haus <cmd> houses/catlin`. House-specific material is in
 [../houses/catlin/README.md](../houses/catlin/README.md); decisions are in [../plans/01-decisions.md](../plans/01-decisions.md).
 
+**New here? [new-house.md](new-house.md) takes you from `haus new` to a house that checks clean.**
+
 ## Quantities, bids, ordering, building
 
 | Doc | What it covers |
