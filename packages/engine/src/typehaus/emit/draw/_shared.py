@@ -287,15 +287,21 @@ _FACADE_TOL_M = 0.02
 _MIN_STATION_GAP_IN = 1.0
 
 
-#: Structure materials that make a wall "masonry" for dimensioning: opening edges, not centres.
-_MASONRY_MATERIAL_WORDS = ("concrete", "brick", "block", "cmu", "stone")
+#: Structure materials that make a wall "masonry" for dimensioning (opening edges, not
+#: centres), each with the word a drawing calls it by. The first match wins.
+_MASONRY_WORDS = {"concrete": "concrete", "brick": "brick", "block": "block", "cmu": "block",
+                  "stone": "stone"}
+
+
+def masonry_word(material_ref: str) -> str:
+    """``block`` for a CMU material; ``""`` for one that is not masonry."""
+    return next((word for part, word in _MASONRY_WORDS.items() if part in material_ref), "")
 
 
 def is_masonry_host(wall: ResolvedWall) -> bool:
     """A cast-concrete or unit-masonry wall: its STRUCTURE layer is not framing."""
     return any(layer.function == "structure" and not layer.is_cavity
-               and any(word in layer.material_ref for word in _MASONRY_MATERIAL_WORDS)
-               for layer in wall.layers)
+               and masonry_word(layer.material_ref) for layer in wall.layers)
 
 
 def _facade_stations(walls: list[ResolvedWall], model: ResolvedModel,
