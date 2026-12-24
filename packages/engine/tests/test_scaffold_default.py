@@ -19,6 +19,8 @@ def test_default_scaffold_builds_and_resolves(tmp_path: Path):
     created = scaffold_house(house, "My House")
     assert (house / "brief.md") in created
     assert (house / "preferences.toml") in created
+    manifest = (house / "plan" / "manifest.py").read_text()
+    assert manifest.count('name="My House"') == 2  # the project and its building
     result = load_plan(house)
     assert result.ok, [f.message for f in result.findings if f.severity.value == "error"]
     model, _ = resolve(result.plan)

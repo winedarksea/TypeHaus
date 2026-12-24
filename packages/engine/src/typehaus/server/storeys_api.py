@@ -92,7 +92,7 @@ def new_project(body: dict[str, Any], root: Path | None = None) -> dict[str, Any
         directory = directory.resolve()
     template = str(body.get("template") or "starter")
     try:
-        written = scaffold_house(directory, str(body.get("name") or "My House"), template)
+        written = scaffold_house(directory, str(body.get("name") or ""), template)
     except ScaffoldError as exc:
         raise StoreyRequestError(str(exc)) from exc
     return {"house_dir": str(directory),
