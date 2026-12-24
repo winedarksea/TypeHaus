@@ -29,6 +29,7 @@ _LINE_PT = 12.5          #: line pitch inside one label
 _GAP_PT = 5.0            #: air between two labels
 _INSET_IN = 0.16         #: paper inches a leader runs into a band lying along the cut
 _REACH_IN = 4.0          #: and how far one may reach to even them out
+WINDOW_PAD_IN = 0.12     #: air kept above and below a column inside the drawing
 _LOPSIDED = 5            #: labels one column may have over the other
 _MOVABLE = 0.05          #: how hard a label with a whole layer to point at holds its row
 
@@ -75,12 +76,15 @@ def column_nodes(callouts: Sequence[Callout], drawing: tuple[float, float, float
         if not column:
             continue
         x = outer[0] if side < 0 else outer[1]
-        _uncross(column, x, window, per_pt)
-        need, room = sum(r.height for r in column), window[1] - window[0]
-        if need > room:
+        need = sum(r.height for r in column)
+        spare = min(max(0.0, need - window[1] + window[0]) / 2.0, WINDOW_PAD_IN * 12.0 / scale)
+        within = (window[0] - spare, window[1] + spare)   # a full column takes the margin too
+        _uncross(column, x, within, per_pt)
+        room = within[1] - within[0]
+        if need > room + 1e-6:
             report(_LOG, "overlap", f"{len(column)} labels {'left' if side < 0 else 'right'}",
                    f"need {need * scale / 12.0:.1f} in of paper, the drawing has "
-                   f"{room * scale / 12.0:.1f}", box=(x, window[0], x, window[1]))
+                   f"{room * scale / 12.0:.1f}", box=(x, within[0], x, within[1]))
         radius = PRINT_RADIUS_IN * 12.0 / scale
         for row in column:
             _aim(row, x)

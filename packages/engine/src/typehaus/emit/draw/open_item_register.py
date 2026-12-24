@@ -89,6 +89,9 @@ def numbered(found: Iterable[tuple[str, OpenItem]], permit: Container[str] | Non
         views[view] = None
         if kept.broad and not item.broad:
             items[item.same] = (item, views)
+        elif not item.broad and kept.text != item.text:
+            report(_LOG, "note", "open item", f"one key, two items: {item.text}",
+                   "open item %s says two things: %s", item.same, item.text)
 
     parts: dict[str, list[tuple[OpenItem, dict[str, None]]]] = {}
     for item, views in items.values():

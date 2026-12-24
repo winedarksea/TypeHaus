@@ -318,7 +318,7 @@ def _drift_zone(b: SceneBuilder, model: ResolvedModel, frame: RoofFrame, prefere
     if line.is_empty:
         line = zone.boundary
     spot = line.interpolate(0.8, normalized=True)
-    return [mark_label("framing:drift", "SNOW DRIFT ZONE", (spot.x, spot.y), 0.0, scale,
+    return [mark_label("framing:drift", "SNOW DRIFT", (spot.x, spot.y), 0.0, scale,
                        within, 86)]
 
 
@@ -394,7 +394,7 @@ def _key_rows(b: SceneBuilder, frame: RoofFrame, hardware: bool) -> list[KeyRow]
     if frame.on_deck:
         rows.append(KeyRow("Dormer wall on the roof deck", _line("A-ROOF", LIGHT, "DASHED")))
     if any(getattr(n, "layer", "") == _DRIFT_LAYER for n in b.build().nodes):
-        rows.append(KeyRow("Snow drift zone", _line(_DRIFT_LAYER, PROFILE, "DASHED")))
+        rows.append(KeyRow("Reach of the snow drift", _line(_DRIFT_LAYER, PROFILE, "DASHED")))
     if hardware:
         rows.append(KeyRow("Tie, strap or post cap", lambda at, pt: [
             dot((at[0] + 15.0 * pt, at[1]), _DOT_PT * pt, _KEY_LAYER)]))

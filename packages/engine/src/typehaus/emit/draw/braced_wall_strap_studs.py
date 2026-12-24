@@ -9,7 +9,6 @@ from typing import TYPE_CHECKING
 from shapely.geometry import LineString, Polygon
 
 from typehaus.emit.draw.detail_strap import STRAP_WIDE_M
-from typehaus.emit.draw.foundation_marks import mark_list
 from typehaus.emit.draw.open_items import OpenItem
 from typehaus.hardware.catalog import allowable_for_model
 from typehaus.quantities import M_PER_IN
@@ -21,6 +20,7 @@ from typehaus.resolve.overlay import union_all
 if TYPE_CHECKING:
     from typehaus.emit.draw.braced_wall_marks import HoldDown
 
+_ROW = "bracing.strap_studs"
 _UPRIGHTS = frozenset({"stud", "king", "corner", "jack"})
 _REACH_M = 1.0 * M_PER_IN       #: either way from the strap's own face, to the wood it lies on
 _TOL_M = 0.125 * M_PER_IN
@@ -28,18 +28,19 @@ _NEEDS = "double 2x"            #: the catalog's words for the member such a str
 
 
 def strap_stud_items(model: ResolvedModel, holds: Sequence[HoldDown]) -> list[OpenItem]:
+    """One item a strap, in one row: a floor's own straps never stand for another floor's."""
     straps = {strap.tag: strap for strap in model.embedded_straps}
     short = [hold.mark for hold in holds if (strap := straps.get(hold.tag)) is not None
              and _needs_double(strap.part) and (wood := backed_m(model, strap)) is not None
              and wood < STRAP_WIDE_M - _TOL_M]
-    if not short:
-        return []
-    many = len(short) > 1
+    wide = f"{STRAP_WIDE_M / M_PER_IN:.0f}\""
     return [OpenItem(
-        f"Hold-down strap{'s' if many else ''} {mark_list(short)}: the studs drawn do not back "
-        f"the full {STRAP_WIDE_M / M_PER_IN:.0f}\" width. {'Each' if many else 'It'} nails into a "
-        "double 2x. Add studs there, or move the strap, before it is cast.",
-        "Designer, before the pour", key="bracing.strap_studs")]
+        f"Hold-down strap {mark}: the studs drawn do not back the full {wide} width. It nails into "
+        "a double 2x. Add studs there, or move the strap, before it is cast.",
+        "Designer, before the pour", key=f"{_ROW}:{mark}", row=_ROW, names=(mark,),
+        whole=f"Hold-down straps {{}}: the studs drawn do not back the full {wide} width. Each "
+        "nails into a double 2x. Add studs there, or move the strap, before it is cast.")
+        for mark in short]
 
 
 def _needs_double(part: str) -> bool:

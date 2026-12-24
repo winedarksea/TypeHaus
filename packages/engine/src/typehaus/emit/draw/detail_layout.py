@@ -9,6 +9,7 @@ from shapely.geometry import LineString, Point, box
 from shapely.geometry.base import BaseGeometry
 
 from typehaus.emit.draw.detail_columns import (
+    WINDOW_PAD_IN,
     Callout,
     centre,
     column_height_in,
@@ -77,7 +78,7 @@ def with_columns(scene: Scene, callouts: list[Callout], crop, frame: Frame,
         z0, z1 = z0 - _OVER_IN * per, z1 + _OVER_IN * per
     tall = max(h * per, z1 - z0)
     middle = (z0 + z1) / 2.0
-    pad = 0.12 * per
+    pad = WINDOW_PAD_IN * per
     window = (max(z0, middle - tall / 2.0) + pad, min(z1, middle + tall / 2.0) - pad)
     beyond = [LineString([*n.points, n.points[0]] if n.closed else n.points)
               for n in scene.nodes if getattr(n, "layer", "") == BEYOND_LAYER]

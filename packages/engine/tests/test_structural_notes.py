@@ -118,7 +118,7 @@ def test_flat_roof_snow_reads_ct_per_roof(catlin_model_ro, profile):
     scene = build_roof_framing_plan(catlin_model_ro, ("RF-GARAGE", "RF-BW-CANOPY"),
                                     preferences=prefs)
     words = " ".join(getattr(n, "text", None) or getattr(n, "content", "") for n in scene.nodes)
-    assert "SNOW DRIFT ZONE" in words
+    assert "SNOW DRIFT" in words
 
 
 def test_a_silent_model_prints_not_stated_and_never_a_default(catlin_model, profile):

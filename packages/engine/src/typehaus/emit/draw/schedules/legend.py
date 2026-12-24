@@ -46,6 +46,9 @@ _SAMPLE_IN = 2.5         #: the column the samples stand in
 _LINE_IN = 0.165
 _GAP_IN = 0.45           #: between columns
 _BLOCK_IN = 0.45         #: between blocks
+_HEAD_IN = 0.30         #: a block's title
+_LEAST_ROWS = 3          #: fewer than this is no start to a block
+_MORE = ", CONTINUED"
 
 #: What the sheets abbreviate, shortest useful list, alphabetical.
 ABBREVIATIONS = (
@@ -214,13 +217,10 @@ def _write_symbols_legend(pdf, model: ResolvedModel, number: str, name: str, *,
                 continue
             tables.draw_rows(fig, laid, 0, len(laid.rows), columns[i], ends[i])
             ends[i] -= _height(laid) + _BLOCK_IN
-        marks = _materials(model)
-        i = max(range(3), key=lambda j: ends[j])
-        if ends[i] - 0.30 - sum(mark.height for mark in marks) < foot:
+        left = page_.flow(MATERIALS, _materials(model), columns, ends, foot, third)
+        if left:
             report(_LOG, "lost", MATERIALS.lower(), "no room on the sheet",
                    "%s: no room for %s", number, MATERIALS)
-        else:
-            page_.block(MATERIALS, marks, columns[i], ends[i], third)
         page_.finish()
 
 
@@ -255,7 +255,7 @@ class _Page:
 
     def block(self, title: str, marks: list[Mark], x: float, top: float, width: float) -> float:
         self._say(x, top - 0.08, title, HEADING)
-        y = top - 0.30
+        y = top - _HEAD_IN
         for mark in marks:
             y -= mark.height / 2.0
             middle = x + _SAMPLE_IN / 2.0 - 0.15
@@ -268,6 +268,23 @@ class _Page:
             self._row(mark.name, mark.meaning, x, y, width)
             y -= mark.height / 2.0 + (0.12 if mark.name else 0.0)
         return y
+
+    def flow(self, title: str, marks: list[Mark], columns: list[float], ends: list[float],
+             foot: float, width: float) -> list[Mark]:
+        """A block under the shortest column, carried on in the next one where it does not fit
+        whole. Returns the marks no column had room for."""
+        for i in sorted(range(len(columns)), key=lambda j: -ends[j]):
+            room, take = ends[i] - _HEAD_IN - foot, 0
+            while take < len(marks) and room >= marks[take].height:
+                room -= marks[take].height
+                take += 1
+            if take < min(len(marks), _LEAST_ROWS):
+                continue
+            ends[i] = self.block(title, marks[:take], columns[i], ends[i], width) - _BLOCK_IN
+            title, marks = f"{title.removesuffix(_MORE)}{_MORE}", marks[take:]
+            if not marks:
+                break
+        return marks
 
     def _caption(self, x: float, y: float) -> None:
         from typehaus.emit.draw.view_caption import Caption, draw_caption

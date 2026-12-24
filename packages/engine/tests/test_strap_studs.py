@@ -6,7 +6,9 @@ from dataclasses import replace
 
 import pytest
 
-from typehaus.emit.draw.braced_wall_strap_studs import backed_m
+from typehaus.emit.draw.braced_wall_marks import hold_downs, sheet_lines
+from typehaus.emit.draw.braced_wall_strap_studs import backed_m, strap_stud_items
+from typehaus.emit.draw.open_item_register import numbered
 from typehaus.quantities import M_PER_IN
 
 
@@ -22,3 +24,14 @@ def test_a_strap_beside_its_studs_is_not_backed(catlin_model_ro) -> None:
     x, y = full[0].leaf_xy
     aside = replace(full[0], leaf_xy=(x + off * (x1 - x0) / run, y + off * (y1 - y0) / run))
     assert backed_m(model, aside) < 1.0 * M_PER_IN
+
+
+def test_every_floors_short_straps_print_in_one_row(catlin_model_ro) -> None:
+    model = catlin_model_ro
+    found = [(storey.tag, item) for storey in model.plan.storeys
+             for item in strap_stud_items(model, hold_downs(
+                 model, storey.tag, sheet_lines(model, storey.tag)))]
+    assert len({view for view, _item in found}) > 1
+    (row,) = numbered(found).holds
+    assert set(row.item.names) == {name for _view, item in found for name in item.names}
+    assert all(name in row.item.text for name in row.item.names)
