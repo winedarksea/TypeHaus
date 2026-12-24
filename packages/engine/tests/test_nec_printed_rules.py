@@ -398,6 +398,23 @@ def test_bath_zone_reports_the_bask_outlet_and_never_fails(catlin_model_ro):
     assert any("ED-M-BATH2-TUB-RC" in f.message for f in found)
 
 
+def test_a_dishwasher_is_found_by_its_type_whatever_it_is_called():
+    from typehaus.checks.mep.electrical_gfci_appliances import _items
+    from typehaus.model.nec import NEC
+
+    def items(symbol, name):
+        placed = SimpleNamespace(kind="Appliance", tag="AP-DW", type_ref="T", storey="main",
+                                 footprint=((0, 0), (1, 0), (1, 1), (0, 1)))
+        types = [SimpleNamespace(tag="T", plan_symbol=symbol, name=name, needs=())]
+        plan = SimpleNamespace(library=SimpleNamespace(appliance_types=types), storeys=(),
+                               by_tag=lambda tag: None)
+        found = _items(SimpleNamespace(plan=plan, model=SimpleNamespace(canvas_objects=[placed])))
+        return [item.reason.split(" (")[0] for item in found]
+
+    assert items("dishwasher-bar-handle", "Bar handle model 100") == [NEC.GFCI_DISHWASHER]
+    assert items(None, "Towel dryer") == []
+
+
 def test_no_heat_pump_unit_is_in_a_bath_zone(catlin_model_ro):
     report = run_from_model(catlin_model_ro, [], tier=Tier.ADVISORY,
                             only="electrical.bath_hvac_zone")

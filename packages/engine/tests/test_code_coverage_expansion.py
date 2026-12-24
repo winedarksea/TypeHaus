@@ -732,7 +732,8 @@ def test_dryer_exhaust_passes_a_short_run_and_fails_a_long_one():
                                 type_ref="AT-DRYER")
         return SimpleNamespace(
             plan=SimpleNamespace(all_elements=lambda: [run, dryer],
-                                 library=SimpleNamespace(appliance_types=[])),
+                                 library=SimpleNamespace(appliance_types=[
+                                     SimpleNamespace(tag="AT-DRYER", plan_symbol="dryer")])),
             model=SimpleNamespace(rooms=[]),
         )
 
@@ -748,7 +749,7 @@ def test_dryer_exhaust_exempts_a_listed_condensing_dryer():
     """IMC 504.1 — the section does not reach a ventless heat-pump dryer.
 
     Without ``ApplianceType.ductless`` there is nothing to tell one from a vented dryer:
-    both are boxes named "dryer" with a 240V connection, so the check demanded a duct, and
+    both draw the dryer symbol with a 240V connection, so the check demanded a duct, and
     the only way to satisfy it would have been to author a hole in the envelope for an
     appliance whose moisture leaves down a drain.
     """
@@ -757,7 +758,8 @@ def test_dryer_exhaust_exempts_a_listed_condensing_dryer():
                                type_ref="AT-DUCTLESS")
 
     def _ctx(dryer, ductless_flag):
-        appliance_type = SimpleNamespace(tag=dryer.type_ref, ductless=ductless_flag)
+        appliance_type = SimpleNamespace(tag=dryer.type_ref, ductless=ductless_flag,
+                                         plan_symbol="dryer")
         return SimpleNamespace(
             plan=SimpleNamespace(all_elements=lambda: [dryer],
                                  library=SimpleNamespace(appliance_types=[appliance_type])),
