@@ -54,3 +54,29 @@ def test_shared_computes_once_per_run_and_forgets_after(catlin_ctx, monkeypatch)
     assert len(calls) == 1
     run_checks(catlin_ctx, Tier.CODE)
     assert len(calls) == 2
+
+
+def test_a_crashed_check_is_one_blocking_finding_not_a_lost_report(
+    catlin_ctx, monkeypatch,
+) -> None:
+    import typehaus.checks.registry as registry
+    from typehaus.checks import evaluate_permit_checklist
+    from typehaus.findings import Result, Severity, passed
+
+    def crash(ctx):
+        raise TypeError("no such thing")
+
+    monkeypatch.setitem(registry._REGISTRY, Tier.CODE, [
+        ("probe.crash", crash), ("probe.after", lambda ctx: [passed("probe.after", "ran")])])
+    with pytest.raises(TypeError):  # this suite's own setting: a crash still fails CI
+        run_checks(catlin_ctx, Tier.CODE)
+
+    monkeypatch.delenv("TYPEHAUS_RAISE_CHECK_CRASHES")
+    report = run_checks(catlin_ctx, Tier.CODE)
+    found = {f.check_id: f for f in report.findings if f.check_id.startswith("probe.")}
+    assert found["probe.after"].result is Result.PASS
+    crashed = found["probe.crash"]
+    assert (crashed.result, crashed.severity) == (Result.FAIL, Severity.ERROR)
+    assert "TypeError: no such thing" in crashed.message
+    integrity = evaluate_permit_checklist(report, catlin_ctx.profile).items[-1]
+    assert (integrity.result, integrity.detail) == (Result.FAIL, crashed.message)
