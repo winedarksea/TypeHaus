@@ -1,4 +1,4 @@
-"""Opening framing: the king/jack/header pack and the per-operation patterns (→ 11 §Framing).
+"""Opening framing: the king/jack/header pack and the per-operation patterns.
 
 Split out of ``solver.py`` when door operation started to matter: a swing door, an overhead
 sectional and a bifold share a rough opening but not a load path, and the wall solver has no

@@ -1,4 +1,4 @@
-"""``integrity.sheet_note_legibility`` — a note has to be legible on the sheet (→ 30).
+"""``integrity.sheet_note_legibility`` — a note has to be legible on the sheet.
 
 The acceptance gate for the note work. INTEGRITY tier, and the same family as
 ``integrity.reveal_concentric``: the model says something it cannot mean. A bullet of 3,040

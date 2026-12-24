@@ -1,4 +1,4 @@
-"""The lineweight hierarchy, one ladder and five names (→ 30 §Graphics).
+"""The lineweight hierarchy, one ladder and five names.
 
 A construction drawing is read by line weight before it is read by anything else. A reader
 scanning a section sees, in order: what is CUT, what is seen in PROFILE beyond the cut,

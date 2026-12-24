@@ -59,7 +59,7 @@ dependencies = [
 
 [project.optional-dependencies]
 # The FastAPI server (`haus serve`) + live-reload watcher — optional so a headless
-# build/check/render install stays lean (→ 20 §FastAPI server).
+# build/check/render install stays lean.
 # `websockets` is required for the `/events` live-reload socket — bare `uvicorn`
 # ships no WS implementation and rejects every upgrade with 403.
 server = ["fastapi>=0.110", "uvicorn>=0.29", "websockets>=12", "watchfiles>=0.21"]
@@ -104,7 +104,7 @@ typehaus_checks = "typehaus.checks.pytest_plugin"
 # would break one of them.
 packages = ["src/typehaus"]
 # The pre-built UI ships inside the wheel so `pip install typehaus && haus serve`
-# works without node (→ 02 §Repo layout). `scripts/package_ui.py` stages it there.
+# works without node. `scripts/package_ui.py` stages it there.
 artifacts = ["src/typehaus/server/static/**"]
 
 # The `haus new` starter template is staged by `hatch_build.py`, which resolves it in the

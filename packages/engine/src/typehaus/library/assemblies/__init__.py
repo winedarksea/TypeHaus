@@ -1,4 +1,4 @@
-"""Starter assemblies ported from ifcplot/assemblies.py (→ 02 migration table, WP1.3)."""
+"""Starter assemblies ported from ifcplot/assemblies.py."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""Joint resolution — per-layer terminations + treatment geometry at a transition (→ 11b).
+"""Joint resolution — per-layer terminations + treatment geometry at a transition.
 
 A junction detail is a live section cut. Where a wall's skin stops is **not** decided here —
 ``resolve/roof_edge.py`` has already built the answer as real per-layer closure members,

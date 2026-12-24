@@ -1,4 +1,4 @@
-"""Floor deck framing: FloorSystem JoistSpec -> joist FramedMembers (→ 30 WP3.4/3.7).
+"""Floor deck framing: FloorSystem JoistSpec -> joist FramedMembers.
 
 One joist line per spacing position across the deck's perpendicular extent (both ends
 included), split into spans at each bearing line.

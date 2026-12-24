@@ -1,4 +1,4 @@
-"""Framing solver (#20 signature) — pure records until emit (→ 11).
+"""Framing solver (#20 signature) — pure records until emit.
 
 The re-exports below resolve lazily (PEP 562). Importing them eagerly made *any* import of
 a leaf module in this package — ``profiles``, ``tables`` — drag in the whole solver and roof

@@ -1,4 +1,4 @@
-"""Stable identity scheme: immutable uid + mutable tag + derived IFC GlobalId (→ 10)."""
+"""Stable identity scheme: immutable uid + mutable tag + derived IFC GlobalId."""
 
 from __future__ import annotations
 

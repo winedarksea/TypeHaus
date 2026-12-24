@@ -71,7 +71,7 @@ class ControlLayer(Enum):
 
 
 class JunctionPolicy(Enum):
-    """How layers meet at a plan junction (→ 11 §Junction policy)."""
+    """How layers meet at a plan junction."""
 
     STRUCTURE_BUTTS_FINISH_WRAPS = auto()
     FINISH_BUTTS = auto()
@@ -172,7 +172,7 @@ HUMIDITY_CLASS_DESIGN_RH: dict[HumidityClass, float] = {
 
 
 class Service(Enum):
-    """Services a fixture/furniture type may require (→ 10 §Element model)."""
+    """Services a fixture/furniture type may require."""
 
     WATER_HOT = "water_hot"
     WATER_COLD = "water_cold"
@@ -674,7 +674,7 @@ class UtilityKind(Enum):
 
 
 class ConditionKind(Enum):
-    """Derived boundary-condition kinds keyed for Transition matching (→ 11b)."""
+    """Derived boundary-condition kinds keyed for Transition matching."""
 
     ASSEMBLY_CHANGE = "assembly_change"
     WALL_FOUNDATION = "wall_foundation"

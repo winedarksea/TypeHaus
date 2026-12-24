@@ -1,4 +1,4 @@
-"""The interior dimension tier of the architectural floor plan (→ 20 §Drawing IR).
+"""The interior dimension tier of the architectural floor plan.
 
 The auto-dimensioner had two tiers and both were exterior: a per-facade string at 14" and
 an overall bbox chain outside it. Between them they say where every *opening* is and how

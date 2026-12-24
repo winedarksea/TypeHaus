@@ -1,10 +1,10 @@
-"""Section/detail slice → drawing IR (M3, → 30 §Details, → 11b §Slices).
+"""Section/detail slice → drawing IR (M3).
 
 A ``Slice(kind=SECTION|DETAIL)`` cuts the resolved model with a vertical plane:
 ``cut_direction="x"`` cuts along the x axis at ``cut_origin.y`` (section coords
 u = world x), ``"y"`` cuts along y at ``cut_origin.x`` (u = world y); v is world z.
-Cut geometry only (poché) — projection beyond the plane is the elevations' job
-(→ 30 §Elevations). ``crop`` is interpreted in section coordinates: (u, z) pairs.
+Cut geometry only (poché) — projection beyond the plane is the elevations' job.
+``crop`` is interpreted in section coordinates: (u, z) pairs.
 
 Everything drawn comes from the ResolvedModel: per-layer wall polygons intersected
 with the cut line, slabs/footings/pads, sloped roof bands, joists crossing the cut,

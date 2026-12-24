@@ -1,4 +1,4 @@
-"""Checks registry — one registry, two invokers (pytest plugin + `haus check`, → 12).
+"""Checks registry — one registry, two invokers (pytest plugin + `haus check`).
 
 A check is a pure function ``(CheckContext) -> list[Finding]`` registered via decorator
 under a tier. Rule *results* are tri-state (#32): findings carry PASS/FAIL/UNKNOWN and
@@ -309,7 +309,7 @@ class ReferenceUnderlay:
 
 @dataclass
 class Preferences:
-    """`preferences.toml` values the warn-tier checks consume (→ 12)."""
+    """`preferences.toml` values the warn-tier checks consume."""
 
     # (``wall_r`` / ``roof_r`` were here and were read by NOTHING — no check, no sheet, no
     # emitter — so both houses' ``[envelope]`` entries were decorative. Deleted 2026-09-18.

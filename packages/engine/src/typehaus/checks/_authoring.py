@@ -1,4 +1,4 @@
-"""Shared Finding constructors for the checks tiers (→ 12 §Checks framework).
+"""Shared Finding constructors for the checks tiers.
 
 One place builds each of the four ``Finding(...)`` shapes below; every check module under
 ``checks/``, ``resolve/``, and ``source/`` calls in here instead of hand-rolling its own

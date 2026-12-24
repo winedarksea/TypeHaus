@@ -1,4 +1,4 @@
-"""Notes paginate; they do not truncate, and they do not move the drawing (→ 30 §Details).
+"""Notes paginate; they do not truncate, and they do not move the drawing.
 
 With the lettering fixed by definition, a note column that does not fit has exactly two
 honest outcomes: shrink the type until nobody can read it, or print another page. The

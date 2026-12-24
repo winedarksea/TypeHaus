@@ -1,4 +1,4 @@
-"""G-002 and the specification sheets (→ 30 §Notes): G-002 indexes the detail notes, never
+"""G-002 and the specification sheets: G-002 indexes the detail notes, never
 reprints them."""
 
 from __future__ import annotations

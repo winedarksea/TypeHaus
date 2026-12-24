@@ -1,4 +1,4 @@
-"""Concentrated loads standing on a cantilevered deck (→ 12 §checks/structural).
+"""Concentrated loads standing on a cantilevered deck.
 
 Every span table this model owns — the interior floor tables in
 :mod:`typehaus.checks.structural.checks`, AWC DCA6 Table 3A in

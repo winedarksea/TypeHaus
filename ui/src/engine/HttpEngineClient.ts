@@ -3,7 +3,7 @@ import { decodeModel } from "./decodeModel";
 import type { EngineeringCalculations } from "./engineeringTypes";
 // The M2 EngineClient implementation: fetch + WebSocket against `haus serve`
 // (server/app.py). Same-origin relative paths — the Vite dev proxy and the wheel-served
-// production build both route these to the engine (→ 21 §EngineClient boundary).
+// production build both route these to the engine.
 
 import type { Model, RebarPayload } from "../model/types";
 import {

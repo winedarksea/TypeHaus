@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { useStore } from "../state/store";
 
 // Stale-source detection surfaces as a canvas banner with reload as the only mutation
-// path (#30, → 21 §Conflict banner). A 409 from PATCH /plan populates store.conflict.
+// path (#30). A 409 from PATCH /plan populates store.conflict.
 export function ConflictBanner() {
   const conflict = useStore((s) => s.conflict);
   const reload = useStore((s) => s.reload);

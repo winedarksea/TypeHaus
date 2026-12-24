@@ -1,4 +1,4 @@
-"""Lettering constants and the two unit conversions every writer needs (→ 30 §Details).
+"""Lettering constants and the two unit conversions every writer needs.
 
 A drawing has two coordinate systems and the difference between them is the whole subject of
 this module. **Model space** is the building, in inches, at whatever scale the sheet chose.

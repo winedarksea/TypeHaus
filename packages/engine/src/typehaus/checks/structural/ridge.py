@@ -1,4 +1,4 @@
-"""Is the ridge beam deep enough for the rafters hung on it (→ 12 §checks/structural)?
+"""Is the ridge beam deep enough for the rafters hung on it?
 
 Nothing graded a ridge beam until this module. ``structural.rafter_span`` opts out of a
 ridge-beam roof outright, ``structural.deck_beam_span`` only fires on an R507 deck and has

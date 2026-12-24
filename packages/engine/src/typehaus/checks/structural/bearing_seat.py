@@ -1,4 +1,4 @@
-"""One flat bearing seat under a mixed concrete/wood deck (→ 12 §checks/structural).
+"""One flat bearing seat under a mixed concrete/wood deck.
 
 A deck that is cast concrete over part of its plan and joists over the rest has two stacks
 that have to agree twice: at the top, where the two finished floors meet, and at the bottom,

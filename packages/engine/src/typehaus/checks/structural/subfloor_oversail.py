@@ -1,4 +1,4 @@
-"""How far a subfloor sheet may reach past the framing it is nailed to (→ 12 §checks).
+"""How far a subfloor sheet may reach past the framing it is nailed to.
 
 ``FloorSystem.subfloor_outline`` lets an authored sheet win over the derived joist field —
 the breezeway's composite plank runs past its rim onto two door thresholds, which is what a

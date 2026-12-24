@@ -1,4 +1,4 @@
-"""V8 — first-class compare of two variants of the same design (→ 20 §Diff)."""
+"""V8 — first-class compare of two variants of the same design."""
 
 from __future__ import annotations
 

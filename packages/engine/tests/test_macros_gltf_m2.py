@@ -1,4 +1,4 @@
-"""WP2.4b/#33/#51 — room macros, mutation remap, and glTF emission (→ 20, → 21b).
+"""WP2.4b/#33/#51 — room macros, mutation remap, and glTF emission.
 
 Covers the server-dependent write flows the read/edit seam was already wired for: wall-draw
 add ops, split/heal with the reference-remap contract, the ``/macro`` endpoint riding the

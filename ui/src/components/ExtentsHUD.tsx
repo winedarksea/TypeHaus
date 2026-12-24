@@ -16,7 +16,7 @@ export function levelSlice(model: Model, activeStorey: string | null): Model {
   };
 }
 
-// Extents HUD (WP2.4, → 21b feature 1): the shown LEVEL's structural envelope vs. its open
+// Extents HUD (WP2.4): the shown LEVEL's structural envelope vs. its open
 // interior, named the way the level selector names it. Building-wide extents and the raw storey
 // count live in the Project drawer (→ BuildingExtents.tsx), which says why storeys != levels.
 export function ExtentsHUD() {

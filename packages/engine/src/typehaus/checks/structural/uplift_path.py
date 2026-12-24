@@ -1,4 +1,4 @@
-"""Is the uplift load path continuous, link by link (→ 12 §checks/structural)?
+"""Is the uplift load path continuous, link by link?
 
 Every other structural check here grades a *member*: can this joist span that far, is that
 footing wide enough. None of them asks the question a wind event asks, which is about the

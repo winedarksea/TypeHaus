@@ -1,4 +1,4 @@
-"""Semantic equivalence between two IFC models of the same building (→ 30 WP3.7).
+"""Semantic equivalence between two IFC models of the same building.
 
 Migration equivalence asks a different question than ``haus diff``: not "what did the
 architect change in my file" but "does this rebuilt model still mean what the old one meant".

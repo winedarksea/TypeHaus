@@ -1,9 +1,9 @@
 // Bundles the pure-Python engine sources into a tar that the pyodide Web Worker unpacks at
-// runtime (→ 40 WP4.2, degraded offline mode). Runs before `vite build` (see package.json).
+// runtime. Runs before `vite build` (see package.json).
 //
 // Only the source tree is shipped — no wheels, no native deps. Inside pyodide the worker stubs
 // libcst / ifcopenshell / pyproj, so the resolve → checks → model.json → glb path runs while
-// the writeback/IFC seams stay "requires local install" per the M4 gate (→ 40-m4-gate.md).
+// the writeback/IFC seams stay "requires local install" (ui/README.md).
 
 import { execFileSync } from "node:child_process";
 import { mkdirSync, existsSync, readdirSync, copyFileSync, rmSync, statSync } from "node:fs";
@@ -32,8 +32,8 @@ mkdirSync(outDir, { recursive: true });
 // from the CDN; this is the one that had to carry its own.
 //
 // Excludes keep it deterministic and lean (no __pycache__, no tests). Two roots: the engine
-// (`typehaus`) plus the shared `library` package, which house plans import (→ 02 §Git
-// topology) — both must be importable from the worker's sys.path offline.
+// (`typehaus`) plus the shared `library` package, which house plans import — both must
+// be importable from the worker's sys.path offline.
 const EXCLUDES = ["--exclude", "__pycache__", "--exclude", "*.pyc"];
 
 // The built UI itself, staged into the package by scripts/package_ui.py so the wheel can serve

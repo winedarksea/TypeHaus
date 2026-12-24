@@ -1,4 +1,4 @@
-"""``haus new`` scaffolder (→ 20 §brief.md, WP2.12).
+"""``haus new`` scaffolder.
 
 Copies a shipped house as the starting point rather than writing one out of inline string
 constants: ``houses/starter`` by default (a small, immediately-buildable two-storey house),
@@ -62,7 +62,7 @@ def _copy_template(source: Path, directory: Path, name: str) -> list[Path]:
     """Copy the template's plan source verbatim, minting a fresh project uuid + name.
 
     Element uids are kept: GlobalIds derive from (project_uuid, uid), so a fresh
-    project uuid is what makes the copy a distinct project (→ 10 §IDs).
+    project uuid is what makes the copy a distinct project.
     """
     directory.mkdir(parents=True, exist_ok=True)
     written: list[Path] = []

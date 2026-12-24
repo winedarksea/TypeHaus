@@ -1,4 +1,4 @@
-"""Which way is outdoors — per structure, and per wall (→ 11 §Topology).
+"""Which way is outdoors — per structure, and per wall.
 
 ``topology.resolve_wall_geometry`` walks an assembly interior→exterior along the wall
 axis' *left* normal (``geometry.normal``). That only points outdoors when the exterior wall

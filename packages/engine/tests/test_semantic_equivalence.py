@@ -1,4 +1,4 @@
-"""The semantic-equivalence primitives, without ifcopenshell (→ 30 WP3.7).
+"""The semantic-equivalence primitives, without ifcopenshell.
 
 ``test_catlin_equivalence_m3.py`` exercises these against the real archived IFC, which is
 slow and needs ifcopenshell. The normalization rules that make two modelling conventions

@@ -1,4 +1,4 @@
-"""2D drawing IR + primitives + assembly card + Nordic palette (→ 12, → 20).
+"""2D drawing IR + primitives + assembly card + Nordic palette.
 
 Two IRs live here: the SVG card IR (``ir.py``, M1) that powers the assembly section card,
 and the M2 drawing scenegraph (``scene.py``) that feeds the DXF/PDF/raster writers. They are

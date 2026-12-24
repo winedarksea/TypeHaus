@@ -1,4 +1,4 @@
-"""R305 ceiling height and R401.3 lot drainage (→ 12).
+"""R305 ceiling height and R401.3 lot drainage.
 
 Every rule is tri-state (#32): a rule that cannot evaluate reports UNKNOWN with the reason
 and is counted separately, never as a pass.

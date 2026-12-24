@@ -95,7 +95,7 @@ and carries three things more:
 
 `typehaus/analytical/` builds the **engineered items and their load path** — every member a
 record names, what it bears on down to the footing, what bears on it — as nodes, members,
-supports and load cases (decision #73, `plans/31-ifc-analytical.md`). Four files are written
+supports and load cases (decision #73). Four files are written
 from that one graph, so they cannot disagree with each other:
 
 | File | Opens in | What it carries |
@@ -111,6 +111,11 @@ system — no brace, no wall — so they are fixed; a post on a base connector i
 load's `source` names the engineering item and the quantity it came from. What could not
 be derived is in `gaps`, printed in every file, never defaulted. Retaining walls and slabs
 are not surface members in this version and the gaps say so by item id.
+
+What the tools read, checked before this was designed: SAP2000 and ETABS take the IFC4 structural
+view but not `IfcRelAssignsToProduct`; RISA-3D reads no IFC, only DXF; ForteWEB, WoodWorks Sizer and
+Enercalc import nothing, so the CSV is for typing from. A post's top node sits on its beam's
+centreline with the beam end released, and the exports say so.
 
 The model is verified the way every calculation here is: `tests/test_analytical_oracle.py`
 solves the exported graph in PyNite and reproduces `notes/analytical_model_basis.md`.

@@ -1,4 +1,4 @@
-"""S-001 — general structural notes (→ 30 §Sheets).
+"""S-001 — general structural notes.
 
 The sheet replaces S-002, whose gate was "any specification section exists". On catlin
 that printed one bullet; on a house with nothing authored it printed no sheet at all —

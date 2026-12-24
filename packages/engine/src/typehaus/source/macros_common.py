@@ -1,7 +1,7 @@
 """What every macro module shares: the error type, the snap/collinearity tolerances, and the
 lookup + coordinate helpers that turn authored plan source into meters and back.
 
-Split out of :mod:`typehaus.source.macros` (→ 21b §Room macros). The seam is dependency
+Split out of :mod:`typehaus.source.macros`. The seam is dependency
 direction, not topic: this module imports no sibling macro module, so wall, opening, and
 placeable macros can all lean on it without a cycle. Coordinates are emitted as
 :class:`RawExpr` ``pt(...)`` here and nowhere else, which is what keeps a mutation from

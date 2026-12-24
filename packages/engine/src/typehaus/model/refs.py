@@ -87,7 +87,7 @@ class FollowRoof(HausModel):
 
 
 class Arch(HausModel):
-    """Arched opening head — masonry/concrete walls only in M1 (#, → 10)."""
+    """Arched opening head — masonry/concrete walls only in M1 (#)."""
 
     rise: Length
 

@@ -95,7 +95,7 @@ It watches the house only. After an edit under `packages/engine/`, the page show
 `haus build` **imports the plan package** — building a downloaded house executes its Python,
 the same trust decision as `pip install`. `# haus: editable` files are a constrained
 declarative subset with no executable surface (the linter proves it); `haus build --inspect`
-previews a plan without importing `params/`. See `plans/02-architecture.md` §Git topology.
+previews a plan without importing `params/`. See [architecture](plans/02-architecture.md).
 
 ## License
 

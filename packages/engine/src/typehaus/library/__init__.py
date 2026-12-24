@@ -1,4 +1,4 @@
-"""Type:Haus shared library — the community contribution seam (→ 02 §Git topology).
+"""Type:Haus shared library — the community contribution seam.
 
 Assemblies, materials, and types here are referenced by house plans via ``from library
 import ...``. Each item is declarative wherever possible so the dialect trust claim holds.

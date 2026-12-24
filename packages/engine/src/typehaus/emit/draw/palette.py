@@ -1,5 +1,5 @@
 """The centralized Nordic presentation preset — one muted palette shared by the 3D
-viewer, the SVG editor, and 2D detail hatches (#24, → 21 §Nordic preset)."""
+viewer, the SVG editor, and 2D detail hatches (#24)."""
 
 from __future__ import annotations
 

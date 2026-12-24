@@ -2,7 +2,7 @@
 
 ``haus diff`` reconciles an architect's edit of *our own* export: same authoring tool, same
 GlobalIds, same conventions. Comparing against a foreign IFC (the archived catlin-house
-builder's export, → 30 WP3.7 migration equivalence) shares none of that. Identity is gone,
+builder's export) shares none of that. Identity is gone,
 naming is gone, and the two files model the same house with different conventions — most
 importantly the reference draws every *layer* of a wall as its own ``IfcWall`` where TypeHaus
 emits one wall carrying an ``IfcMaterialLayerSet``.

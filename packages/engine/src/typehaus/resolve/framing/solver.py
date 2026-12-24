@@ -1,7 +1,7 @@
 """Wall framing solver (#20) — pure deterministic (polygons, spec) -> [FramedMember].
 
 Members are lightweight records (no geometry kernel) until emit (risk 6). M1 handles
-level wall tops only; the raked-top/rafter arm activates with M3 roofs (→ 30 WP3.11).
+level wall tops only; the raked-top/rafter arm activates with M3 roofs.
 """
 
 from __future__ import annotations

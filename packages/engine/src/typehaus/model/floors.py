@@ -1,4 +1,4 @@
-"""Two-tier floor model + soffits + radiant heat (#21, #40, #39, → 11 §Floors); Slab: slabs.py."""
+"""Two-tier floor model + soffits + radiant heat (#21, #40, #39); Slab: slabs.py."""
 
 from __future__ import annotations
 
@@ -283,7 +283,7 @@ class FloorSystem(Element):
     """Per-storey structural deck: joists, subfloor, ceiling-below, and openings (#21).
 
     Its total depth feeds the storey elevation delta — one source of truth for
-    floor-to-floor rise (→ 11 §Floors)."""
+    floor-to-floor rise."""
 
     joists: JoistSpec
     # Absolute joist-top datum for a local deck whose finished boards must meet a

@@ -1,4 +1,4 @@
-"""IFC4 emitter over the ResolvedModel (WP1.7, → 12 §IFC emission).
+"""IFC4 emitter over the ResolvedModel (WP1.7).
 
 Core LOD = one IfcWall per wall with IfcMaterialLayerSetUsage + shared IfcWallType;
 framed LOD additionally aggregates generated members. Parent GUIDs are identical across

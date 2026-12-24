@@ -44,7 +44,7 @@ def load_variant_catalog(house_dir: Path | str | None) -> tuple[VariantSpec, ...
 
 
 def _catalog(model: ResolvedModel, provenance: Provenance | None) -> dict[str, Any]:
-    """The authoring palette the UI's placement + assembly tools draw from (→ 21b).
+    """The authoring palette the UI's placement + assembly tools draw from.
 
     Everything the editor can *add* — window/door product types, the occupancy vocabulary,
     every library + project assembly with its resolved layer stack, and the material list —
@@ -203,7 +203,7 @@ def catalog_json(
 ) -> dict[str, Any]:
     """The payload's catalog tail: the declared variants plus the authoring palette."""
     return {
-        # The declared variant catalog (variants.toml, → 21b §Variant compare): what named
+        # The declared variant catalog (variants.toml): what named
         # alternatives this house can build, so the UI's variant picker never shells out.
         # Always present — an empty list *is* the absent-catalog story.
         "variants": [spec.as_dict() for spec in (variants or ())],

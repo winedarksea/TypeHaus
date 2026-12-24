@@ -1,4 +1,4 @@
-"""Resolve pipeline: PlanModel -> ResolvedModel (→ 02 §Pipeline, → 11).
+"""Resolve pipeline: PlanModel -> ResolvedModel.
 
 Whole-building: each storey resolves in the shared project-north frame, then storeys are
 placed at derived elevations. Order: per-storey junction solve → openings → framing →
@@ -797,7 +797,7 @@ _COLLINEAR_DOT = -0.9  # directions away from the node ~opposite → the run con
 
 def _assembly_change_conditions(model: ResolvedModel) -> None:
     """Nodes where a wall *run continues* in a different assembly become assembly-change
-    conditions (#35, → 11b). Face jogs quantified downstream by the coverage check.
+    conditions (#35). Face jogs quantified downstream by the coverage check.
 
     Sharing a node is not enough — three gates keep junction noise out of the set:
 

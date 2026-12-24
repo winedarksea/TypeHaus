@@ -1,5 +1,5 @@
 """Spatial & annotation elements: Room, Stair, Roof, GridAxis, Annotation, Fixture,
-Furniture (→ 10, → 11)."""
+Furniture."""
 
 from __future__ import annotations
 
@@ -43,7 +43,7 @@ class WallLiningException(Element):
 
 @register_element
 class Room(Element):
-    """Derived from the wall graph, then claimed by a seed point (→ 11 §Room)."""
+    """Derived from the wall graph, then claimed by a seed point."""
 
     seed: Point2D
     occupancy: Occupancy
@@ -225,7 +225,7 @@ class Roof(Element):
 
 @register_element
 class GridAxis(Element):
-    """A structural grid line (drawn once, placed per Slice, → 11b)."""
+    """A structural grid line (drawn once, placed per Slice)."""
 
     position: Point2D
     direction: str  # "x" | "y"
@@ -234,7 +234,7 @@ class GridAxis(Element):
 
 @register_element
 class Annotation(Element):
-    """A shared annotation anchored once, placed per Slice (→ 11b §Slices)."""
+    """A shared annotation anchored once, placed per Slice."""
 
     position: Point2D
     text: str

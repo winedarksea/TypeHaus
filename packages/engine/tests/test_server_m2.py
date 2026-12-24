@@ -1,4 +1,4 @@
-"""WP2.1 — FastAPI server: model.json contract, revision precondition, undo/redo (→ 20)."""
+"""WP2.1 — FastAPI server: model.json contract, revision precondition, undo/redo."""
 
 from __future__ import annotations
 

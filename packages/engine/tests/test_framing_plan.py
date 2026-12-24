@@ -1,4 +1,4 @@
-"""Framing plan builder — first plan-view joist rendering, real S-101.n (→ 20)."""
+"""Framing plan builder — first plan-view joist rendering, real S-101.n."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""WP2.6/2.7 — drawing IR scene, floorplan builder, DXF/PDF/raster writers (→ 20)."""
+"""WP2.6/2.7 — drawing IR scene, floorplan builder, DXF/PDF/raster writers."""
 
 from __future__ import annotations
 

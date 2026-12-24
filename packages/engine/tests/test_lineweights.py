@@ -1,4 +1,4 @@
-"""The lineweight hierarchy (→ 30 §Graphics).
+"""The lineweight hierarchy.
 
 A drawing is read by line weight before it is read by anything else, and that only works if
 the weights form a hierarchy rather than a set. Before ``emit/draw/lineweights.py`` there

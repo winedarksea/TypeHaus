@@ -1,4 +1,4 @@
-"""Model-wide framing interference check (→ 12 §checks/structural).
+"""Model-wide framing interference check.
 
 A regression guard, not an engineering calc: two wood members that share plan area
 *and* interpenetrate vertically are almost always an elevation-arithmetic bug (a beam

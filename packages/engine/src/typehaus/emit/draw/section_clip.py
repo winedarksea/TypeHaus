@@ -1,4 +1,4 @@
-"""Crop-window clipping and band primitives for the section cut (→ 30 §Details).
+"""Crop-window clipping and band primitives for the section cut.
 
 Split out of ``section.py`` unchanged: a detail's crop is a rectangle in section
 coordinates (u, z) and every cut band has to be trimmed to it before it becomes IR. The

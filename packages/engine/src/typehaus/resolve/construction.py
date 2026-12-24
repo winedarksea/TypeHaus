@@ -1,4 +1,4 @@
-"""Pre-framing ConstructionRule application pass (#45, → 10 §Element model).
+"""Pre-framing ConstructionRule application pass (#45).
 
 ``ConstructionRule`` objects are typed, pre-resolve declarations of the physical *returns*
 the junction solver leaves for framing/take-off — the membrane / foam / liner / masonry lap

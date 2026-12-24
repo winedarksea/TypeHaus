@@ -1,4 +1,4 @@
-"""Named house variants — declared overrides on one base plan (WP2.14, → 21b §Variant compare).
+"""Named house variants — declared overrides on one base plan (WP2.14).
 
 A variant is *not* a second copy of the house. It is a name plus the short list of overrides
 that make it different, declared in the house's ``variants.toml`` next to ``preferences.toml``:
@@ -20,10 +20,9 @@ description = "3in exterior polyiso instead of 2in"
 ```
 
 Every variant resolves from the same authored source, so nothing drifts: building one is
-"load the plan, apply these overrides, resolve" (→ 11b §Fork — the honest duplicate resolve,
-not an overlay/patch scheme). An override that names an assembly or layer the plan does not
-have is an error, never a silent no-op — a mistyped variant must not quietly compare a house
-against itself.
+"load the plan, apply these overrides, resolve". An override that names an assembly or layer
+the plan does not have is an error, never a silent no-op — a mistyped variant must not quietly
+compare a house against itself.
 """
 
 from __future__ import annotations

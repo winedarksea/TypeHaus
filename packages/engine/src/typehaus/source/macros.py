@@ -1,10 +1,9 @@
-"""Room macros + wall-draw — geometry-aware builders that emit :class:`MutationResult`s
-(→ 21b §Room macros, §Mutation contract).
+"""Room macros + wall-draw — geometry-aware builders that emit :class:`MutationResult`s.
 
 These are *server-side* helpers, not new grammar: each returns ordinary ``add|update|delete``
 PatchOps that ride the standard :class:`~typehaus.source.coordinator.ProjectCoordinator`
 patch/undo path, so undo/redo and revision-hash write safety come for free. Geometry math
-lives here (the "server owns all geometry" rule, → 21b) — the client only sends screen intent
+lives here (the "server owns all geometry" rule) — the client only sends screen intent
 (draw endpoints, the wall to split, the drag delta). Node positions are read from the authored
 :class:`~typehaus.model.plan.PlanModel`; new coordinates are emitted as :class:`RawExpr`
 ``pt(...)`` so no re-encoding round-trip can lose precision.

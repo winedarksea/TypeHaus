@@ -1,4 +1,4 @@
-"""Typed low-level IfcOpenShell 0.8 adapter (ported from ifcplot/ifc_utils.py, → 12).
+"""Typed low-level IfcOpenShell 0.8 adapter (ported from ifcplot/ifc_utils.py).
 
 Risk 5 mitigation: *all* IfcOpenShell calls are confined to this ~one-file adapter, so a
 0.8→0.9 reshape touches one place and golden IFC snapshots detect drift. Length unit is

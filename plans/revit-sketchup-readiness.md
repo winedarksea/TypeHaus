@@ -31,8 +31,7 @@ touched, and what genuinely needs a licensed copy of Revit or SketchUp to settle
   extensions are used).
 
 **IFC (`emit/ifc/*`)**
-- IFC4 (Add2 TC1), not 4.3 — the schema plan-12 chose specifically for Revit/Bonsai/web-ifc
-  support (see `12-m1-emit.md`).
+- IFC4 (Add2 TC1), not 4.3 — the schema chosen for Revit, Bonsai and web-ifc support.
 - `--lod core`: one `IfcWall` per wall via `IfcMaterialLayerSetUsage` + a shared `IfcWallType`
   (the shape Revit's compound-wall import wants). `--lod framed` additionally aggregates
   generated framing members as `IfcBuildingElementPart`s.
@@ -220,8 +219,8 @@ not a regression ("silently stopped being run") — `git log --follow` on the fi
 version that was ever wired in, and it cannot be: it requires an actual Blender binary with the
 Bonsai add-on installed, which neither `scripts/verify.sh` (a `.venv`/pytest/ruff/mypy/npm
 pipeline) nor the GitHub Actions `ubuntu-latest` runners in `ci.yml` provision. It is,
-correctly, a manual milestone-verification script — `plans/02-architecture.md`'s own
-"Verification strategy" table lists the always-on CI gates explicitly (ruff, mypy, pytest,
+correctly, a manual milestone-verification script — the original architecture plan's own
+"Verification strategy" table listed the always-on CI gates explicitly (ruff, mypy, pytest,
 build-determinism, starter build smoke test, UI typecheck+build) and separately calls out the
 Bonsai import as an **M3 handoff-quality bar**, run by hand against `--handoff`
 (`model_core.ifc`), not as a CI gate. So: still exercised as intended (manually, at the

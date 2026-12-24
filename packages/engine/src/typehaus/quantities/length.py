@@ -1,4 +1,4 @@
-"""Length — canonical meters, authored unit preserved (→ 10 §Quantities)."""
+"""Length — canonical meters, authored unit preserved."""
 
 from __future__ import annotations
 

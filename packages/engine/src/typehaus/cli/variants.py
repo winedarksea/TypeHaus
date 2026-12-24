@@ -1,4 +1,4 @@
-"""``haus variants`` — declared house variants and the compare surfaces (WP2.14, → 21b).
+"""``haus variants`` — declared house variants and the compare surfaces (WP2.14).
 
 Three questions, three subcommands:
 

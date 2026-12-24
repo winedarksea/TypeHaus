@@ -1,4 +1,4 @@
-"""Detail callout and title bubbles — the two halves of a cross-reference (→ 30 §Graphics).
+"""Detail callout and title bubbles — the two halves of a cross-reference.
 
 A set with details in it and no way to reach them is a set of unrelated drawings. NCS
 closes that with a matched pair, and both halves have to exist or neither works:

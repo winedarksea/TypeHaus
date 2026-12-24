@@ -1,7 +1,7 @@
 """``haus render`` backend — headless plan/section snapshots for the agent eyes loop (#52).
 
 The loop is edit → build → check → *look* → fix. This module turns a ``ResolvedModel`` into
-PNG/SVG snapshots Claude reads natively (→ 20 §Agent eyes). Plan and section come straight
+PNG/SVG snapshots Claude reads natively. Plan and section come straight
 from the drawing IR; 3D is the offscreen glTF path (M-later) and degrades gracefully here.
 
 Two paths, and the difference is what decides the scale
@@ -248,8 +248,8 @@ def render_views(
     plans by their ``storey`` tag. This is the "*look*" half of edit → build → check → look:
     with the survey drawing behind the linework the agent can see a partition sitting a foot
     off its source, which no numeric check reports. They are reference material and belong
-    to that loop only — pass none for anything anybody else will read (→ 30 §Scaled
-    underlays), which is what ``haus render --no-underlay`` is for.
+    to that loop only — pass none for anything anybody else will read,
+    which is what ``haus render --no-underlay`` is for.
 
     ``dpi`` and ``long_edge`` are the two ways to size a raster and they are mutually
     exclusive — one names a physical resolution, the other a pixel count, and an output can

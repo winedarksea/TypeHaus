@@ -1,4 +1,4 @@
-"""What both truss-wall frames measure off (→ 11 §Framing).
+"""What both truss-wall frames measure off.
 
 There are two ways a truss wall's cladding stands off its sheathing, and the model has both:
 

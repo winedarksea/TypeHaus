@@ -1,4 +1,4 @@
-"""The **catlin truss**: one tier of flat horizontal girts on 4-1/2" blocks (→ 11 §Framing).
+"""The **catlin truss**: one tier of flat horizontal girts on 4-1/2" blocks.
 
 The owner's replacement for the Swinburne outrigger pack (``truss_frame.py``, still here and
 still one assembly swap away). Everything outboard of the sheathing is 2x stock laid flat and

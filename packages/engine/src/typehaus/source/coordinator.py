@@ -1,4 +1,4 @@
-"""Project mutation coordinator — write safety, undo/redo, external-edit sealing (→ 20 §#30).
+"""Project mutation coordinator — write safety, undo/redo, external-edit sealing.
 
 A patch is a *project* transaction, not a file write: one op set can touch a storey file,
 ``assemblies.py``, and an annotation at once. The coordinator (§Write safety):
@@ -252,7 +252,7 @@ class ProjectCoordinator:
 
 
 def _atomic_write(path: Path, content: str) -> None:
-    """Atomic temp + fsync + rename (→ 20 §Write safety step 3)."""
+    """Atomic temp + fsync + rename."""
     tmp = path.with_suffix(path.suffix + ".haus-tmp")
     fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o644)
     try:

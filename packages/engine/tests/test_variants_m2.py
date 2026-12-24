@@ -1,4 +1,4 @@
-"""WP2.14 — declared house variants, their overrides, and the compare surfaces (→ 21b).
+"""WP2.14 — declared house variants, their overrides, and the compare surfaces.
 
 ``test_variant_compare.py`` covers the compare *engine* on ad-hoc selections; this module
 covers the declared side: ``variants.toml`` parsing, the override vocabulary, the envelope /
