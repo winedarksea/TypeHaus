@@ -255,3 +255,14 @@ def test_a_bearing_node_splits_the_member_it_sits_on(analytical) -> None:
 
 
 pytestmark = pytest.mark.slow
+
+
+def test_the_guard_push_goes_across_the_beam_the_column_carries() -> None:
+    """Along the beam its far column shares the push; across it the column is on its own."""
+    from types import SimpleNamespace
+
+    from typehaus.analytical.loads import _across_beam
+
+    graph = SimpleNamespace(beam_axis_xy={"N": (0.0, 1.0), "E": (1.0, 0.0)},
+                            post_carries={"A": ("N",), "B": ("E",), "C": ("N", "E")})
+    assert [_across_beam(graph, t) for t in "ABCD"] == ["GX", "GY", "GX", "GX"]

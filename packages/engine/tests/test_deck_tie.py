@@ -176,3 +176,20 @@ def test_the_tie_takes_the_landing_piers_out_of_every_lateral_register(catlin_ct
         assert not set(keys_of(kind, ectx)) & set(_LANDING), kind
     # The interior landing (retired 2026-10-13) relieved no column and never had an item.
     assert keys_of("deck_tie", ectx) == ["FS-BW-FLOOR"]
+
+
+def test_a_tie_part_swap_that_does_not_govern_stales_the_seal(catlin_ctx, monkeypatch):
+    """The E-W tie's allowable up 100 lb: N-S wind still governs at the same ratio."""
+    import dataclasses
+
+    from typehaus.engineering import deck_tie, fingerprint
+
+    ctx = catlin_ctx.engineering.context
+    deck = ctx.plan.by_tag("FS-BW-FLOOR")
+    sealed = deck_tie._one(ctx, deck)
+    published = deck_tie.capacity
+    monkeypatch.setattr(deck_tie, "capacity", lambda joint: dataclasses.replace(
+        published(joint), across_lb=published(joint).across_lb + 100.0 * (joint.model == "DTT2Z")))
+    moved = deck_tie._one(ctx, deck)
+    assert moved.governing.ratio == sealed.governing.ratio
+    assert fingerprint(moved) != fingerprint(sealed)

@@ -243,22 +243,20 @@ def _pad_plan_ft(ctx: EngineeringContext, pad) -> tuple[float, float] | None:  #
 
 
 def _one(ctx: EngineeringContext, pier: _Pier) -> EngineeringRecord:
-    from typehaus.engineering.roof_moment import base_shear_of
-
     ident = item_id(KIND, pier.tag)
     pad = _pad_of(ctx, pier)
     tags = tuple(t for t in (pier.tag, getattr(pad, "tag", None)) if t)
     soil = presumptive(getattr(ctx, "soil_class", None),
                        basis=getattr(ctx, "soil_basis", None))
     grade_ft = _grade_ft(ctx)
-    shear = base_shear_of(pier.tag)
+    shear = pier.base_shear
     plan = _pad_plan_ft(ctx, pad) if pad is not None else None
 
     missing = [text for ok, text in (
         (soil is not None, "a declared soil class (Site/profile soil_class)"),
         (grade_ft is not None, "Site.grade — the embedment is measured from it"),
         (shear is not None,
-         "a derived base shear for this column (engineering/roof_moment)"),
+         "a derived base shear for this column (engineering/pier_basis)"),
         (plan is not None, "a resolvable plan outline on the base this column stands on"),
     ) if not ok]
     if missing:
@@ -493,18 +491,16 @@ def _pole(ctx: EngineeringContext, pier: _Pier, pad,  # type: ignore[no-untyped-
 def _pad_projected_width_ft(pier: _Pier, pad) -> tuple[float | None, str]:  # type: ignore[no-untyped-def]
     """The pad's width NORMAL to the motion — ``B`` in the effective width.
 
-    The motion is along ``base_axis_of`` (the direction the base moment varies the bearing
+    The motion is along ``_Pier.base_axis`` (the direction the base moment varies the bearing
     in). Where no axis resolves — a guard push acts "in any direction" — the LEAST plan
     dimension, the convention :func:`_pad_plan_ft` documents.
     """
-    from typehaus.engineering.roof_moment import base_axis_of
-
     outline = getattr(pad, "outline", None)
     if outline:
         xs = [p.xy_m[0] / 0.3048 for p in outline]
         ys = [p.xy_m[1] / 0.3048 for p in outline]
         east_west, north_south = max(xs) - min(xs), max(ys) - min(ys)
-        axis = base_axis_of(pier.tag)
+        axis = pier.base_axis
         if axis == "x":
             return north_south, "its N-S dimension, normal to the governing E-W motion"
         if axis == "y":
@@ -570,9 +566,7 @@ def _spread(ctx: EngineeringContext, pier: _Pier, pad, moment_lb_ft: float,
     base actually has needs both numbers in front of them, and a record that computed only
     the one it grades could never show its own choice was right.
     """
-    from typehaus.engineering.roof_moment import base_axis_of
-
-    axis = base_axis_of(pier.tag)
+    axis = pier.base_axis
     if axis is None:
         return None, "no governing moment axis resolves for this column."
     pours = pours_for(ctx, pad)

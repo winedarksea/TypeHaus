@@ -7,8 +7,10 @@ numbers come from the caller, the same ones the state is built from.
 
 from __future__ import annotations
 
+from typing import Any
+
 from typehaus.engineering.column_head_uplift import UpliftBuild
-from typehaus.engineering.item import NotCovered, StatedBasis, Step, num
+from typehaus.engineering.item import NotCovered, Quantity, StatedBasis, Step, num
 
 #: The combination labels the rows carry (decided per row in the module docstring).
 WIND_ASD = ("0.6W, ASD against the published allowable (C_D 1.6 in it)", (("W", 0.6),))
@@ -104,7 +106,27 @@ def seat(p_u: float, dead: float, live: float, width: float, length: float, k: f
                  "ACI 318-19 §22.8.3.2"))
 
 
+def connector_inputs(connector: Any) -> list[Quantity]:
+    """The head connector's published row as the states divide by it: a part swapped for one
+    whose rows do not govern has to stale the seal. 0 is a value the document does not give."""
+    return [Quantity("connector_lateral", connector.lateral_lb or 0.0, "lb", 1.0),
+            Quantity("connector_uplift", connector.uplift_lb or 0.0, "lb", 1.0),
+            Quantity("connector_c_d", connector.load_duration_factor, "", 0.01),
+            Quantity("connector_parts",
+                     1.0 if connector.set_rated else float(connector.tie_count), "", None)]
+
+
 LABELS = {
+    "column_diameter": "column diameter D",
+    "connector_lateral": "connector's published lateral allowable, C_D in it (0: none)",
+    "connector_uplift": "connector's published uplift allowable (0: none)",
+    "connector_c_d": "load duration factor C_D in the published values",
+    "connector_parts": "parts sharing the uplift in the interaction (1: the set is rated)",
+    "seat_width": "width of the seat pack",
+    "seat_length": "length of the seat pack",
+    "seat_confinement": "sqrt(A2/A1) at the seat, capped",
+    "tie_number": "tie bar size (#)",
+    "tie_spacing": "tie spacing",
     "head_lateral_wind": "wind shear at the head, service (0.6W)",
     "head_lateral_guard": "guard load at the head (IRC R301.5)",
     "net_uplift": "net uplift at the head, 0.6D + 0.6W",

@@ -17,7 +17,7 @@ passive's centroid.
 from __future__ import annotations
 
 from typehaus.engineering import retaining_system_working as W
-from typehaus.engineering.item import LimitState
+from typehaus.engineering.item import LimitState, Quantity
 from typehaus.engineering.retaining_basis import REQUIRED_FS
 from typehaus.engineering.soil import SOIL_UNIT_WEIGHT_BAND_PCF
 
@@ -52,6 +52,14 @@ def _wall(ctx, body):  # type: ignore[no-untyped-def]
     bottom = (bed.soakaway_z0_m if bed.soakaway_z0_m is not None else bed.z0_m) / 0.3048
     return (lone[0].width_ft, floor - bed.z1_m / 0.3048, floor - bottom, footing.tag,
             lone[0].direction)
+
+
+def fallback_inputs(ctx, body) -> tuple[Quantity, ...]:  # type: ignore[no-untyped-def]
+    """The drawn trench the fallback rows read their passive wedge off."""
+    wall = _wall(ctx, body)
+    return () if wall is None else (Quantity("fallback_top_depth", wall[1], "ft", 0.01),
+                                    Quantity("fallback_bottom_depth", wall[2], "ft", 0.01),
+                                    Quantity("fallback_length", wall[0], "ft", 0.01))
 
 
 def fallback_rows(ctx, body, members, cases_levels, staged_fn, lateral_psf_per_ft: float):  # type: ignore[no-untyped-def]

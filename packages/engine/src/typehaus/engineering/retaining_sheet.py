@@ -7,6 +7,8 @@ record's own inputs and the first step of a state's working, never a recomputati
 
 from __future__ import annotations
 
+from collections.abc import Iterable
+
 from typehaus.engineering.item import EngineeringRecord, Figure, NotCovered, num
 from typehaus.engineering.sketch import cantilever_wall, court_loop_plan
 
@@ -64,6 +66,14 @@ _SYSTEM_LABELS = PrefixLabels({
     "stone_unit_weight": "unit weight of the washed stone in the beds",
     "body_weight_110": "weight of the sliding body, soil at 110 pcf",
     "body_resultant_110": "resultant thrust on the body, soil at 110 pcf",
+    "ground_snow": "ground snow on the court's terrace",
+    "wind_across": "columns' wind on the court along the opposed walls' push, service (0.6W)",
+    "wind_along": "columns' wind on the court along the resultant, service (0.6W)",
+    "flood_level": "flooded court's water level (the lowest threshold)",
+    "soakaway_lip": "overflow lip of the soakaway",
+    "fallback_top_depth": "top of the fallback lean wall below the court floor",
+    "fallback_bottom_depth": "bottom of the fallback lean wall below the court floor",
+    "fallback_length": "length of the fallback lean wall",
     "cross_thickness": "strut thickness",
     "cross_height": "strut depth",
     "cross_fc": "strut concrete strength f'c",
@@ -90,15 +100,16 @@ WALL_NOT_COVERED = (
                "sections",
                _SEAL, "a geotechnical report on this parcel"),
     NotCovered("passive resistance on the toe",
-               "neglected: the toe is buried 0 in, so there is no soil to mobilise",
-               _SEAL, "none needed unless the toe is later buried"),
+               "neglected unless soil cover over the toe is derived; the toe embedment input "
+               "is what was taken",
+               _SEAL, "none needed unless soil over the toe is to be relied on"),
 )
 
 SYSTEM_NOT_COVERED = (
     NotCovered("ground snow together with perched water",
                "taken as not concurrent by the owner's stated basis; each is graded alone",
                _OWNER, "the owner re-opening the basis"),
-    NotCovered("lateral frost thrust in the top 42 in of retained fill",
+    NotCovered("lateral frost thrust in the retained fill above the frost depth",
                "not covered (owner's stated basis)", _OWNER,
                "the owner re-opening the basis"),
     NotCovered("seasonal thermal ratcheting under the sustained thrust",
@@ -114,11 +125,16 @@ SYSTEM_NOT_COVERED = (
                "visual-manual classification",
                "the owner (checks at excavation)",
                "that check; a clay or silt bottom builds the lean-wall fallback"),
-    NotCovered("the spliced walls' own thrusts",
-               "W-SG-W1 and W-SG-E1 enter the body by their concrete only; their thrusts "
-               "are carried by their own braces",
-               _SEAL, "the basement-wall check of those walls"),
 )
+
+
+def spliced_not_covered(tags: Iterable[str]) -> tuple[NotCovered, ...]:
+    """The row for the walls spliced to the body, naming them; none where nothing is spliced."""
+    names = " and ".join(sorted(tags))
+    return (NotCovered("the spliced walls' own thrusts",
+                       f"{names} enter the body by their concrete only; their thrusts are "
+                       "carried by their own braces",
+                       _SEAL, "the basement-wall check of those walls"),) if names else ()
 
 
 def _step(record: EngineeringRecord, symbol: str) -> float | None:

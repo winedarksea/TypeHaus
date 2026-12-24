@@ -139,7 +139,8 @@ def _chord_plate_rows(ctx: Any, rows: Any, element: Any, chord: Any, ends: list[
 
 
 def _chord_row(rows: Any, chord: Any, force: float, couple: float, spacing: float) -> None:
-    from typehaus.engineering.roof_beam_glulam import CM_FT, FT_PSI, glulam_section
+    from typehaus.engineering.glulam_values import DF_24F_V4, WET_FT
+    from typehaus.engineering.roof_beam_glulam import glulam_section
 
     section = glulam_section(chord)
     if section is None:
@@ -148,12 +149,12 @@ def _chord_row(rows: Any, chord: Any, force: float, couple: float, spacing: floa
         return
     area = section[0] * section[1]
     rows.states.append(LimitState(
-        f"{chord.tag} chord tension, open front", force / area, FT_PSI * CM_FT * 1.6, "psi",
+        f"{chord.tag} chord tension, open front", force / area, DF_24F_V4.ft * WET_FT * 1.6, "psi",
         f"M / W' = {couple:,.1f} / {spacing:.3f}' = {force:,.1f} lb over {area:.1f} in2 — "
-        f"AWC NDS 2018 Supplement Table 5A 24F-V4 DF Ft {FT_PSI:.0f} psi x wet C_M {CM_FT} "
+        f"AWC NDS 2018 Supplement Table 5A 24F-V4 DF Ft {DF_24F_V4.ft:.0f} psi x wet C_M {WET_FT} "
         f"x C_D 1.6", **DW.cw(DW.WIND_ASD),
         working=DW.chord_tension(couple, spacing, force, area, force / area,
-                                 FT_PSI * CM_FT * 1.6, FT_PSI, CM_FT)))
+                                 DF_24F_V4.ft * WET_FT * 1.6, DF_24F_V4.ft, WET_FT)))
 
 
 def _far_lines(ctx: Any, rows: Any, far: list, readings: dict, couple: float,

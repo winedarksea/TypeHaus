@@ -219,7 +219,7 @@ def test_a_hooked_vertical_runs_from_the_pour_below_and_records_its_anchorage() 
         assert bar.path[1][2] / _IN == pytest.approx(-8 + 0.3125)
         assert bar.embedment_m / _IN == pytest.approx(8.0)
         assert bar.development_m / _IN == pytest.approx(
-            det.hooked_development_in(5, 4000, confined_spacing=True, side_cover_ok=True))
+            det.hooked_development_in(5, 4000, psi_r_one=True, psi_o_one=True))
         assert abs(bar.path[0][2] - bar.path[1][2]) < 1e-9  # the foot is level
 
 

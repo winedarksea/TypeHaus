@@ -52,8 +52,9 @@ from typehaus.engineering.soil import (
 KIND = "spread_footing"
 
 #: Bumped whenever the arithmetic below changes — it rides in the fingerprint.
-#: "2" added the three SECTION states below to what had been a bearing-only record.
-BASIS_VERSION = "2"
+#: "2" added the three SECTION states below to what had been a bearing-only record; "3" put
+#: the f'c those states are graded at in the fingerprint.
+BASIS_VERSION = "3"
 BASIS = ("IRC R507.3.1; IBC Table 1806.2 presumptive values; "
          "ACI 318-19 §14.5 plain concrete (flexure, one-way and two-way shear)")
 
@@ -156,6 +157,7 @@ def _one(ctx: EngineeringContext, pier: _Pier) -> EngineeringRecord:
         Quantity("allowable_bearing", soil.allowable_bearing_psf, "psf", 1.0),
         Quantity("soil_presumed", 1.0 if soil_is_presumed(soil) else 0.0, "-", 0.5),
         Quantity("concrete_unit_weight", CONCRETE_UNIT_WEIGHT_PCF, "pcf", 1.0),
+        Quantity("fc", _footing_fc(ctx, pier) or PRESUMPTIVE_FC_PSI, "psi", 1.0),
         Quantity("displaced_soil", displaced, "lb", 1.0),
     )
     notes = (
@@ -207,6 +209,16 @@ def _one(ctx: EngineeringContext, pier: _Pier) -> EngineeringRecord:
         inputs=inputs, limit_states=states, notes=notes, element_tags=tags)
 
 
+def _footing_fc(ctx: EngineeringContext, pier: _Pier) -> float | None:
+    """The f'c the footing's own assembly specifies, or None."""
+    from typehaus.model.structure import Footing
+    from typehaus.resolve.concrete import concrete_spec_for, fc_psi
+
+    footing = next((f for f in ctx.plan.all_elements()
+                    if isinstance(f, Footing) and f.tag == pier.footing_tag), None)
+    return None if footing is None else fc_psi(concrete_spec_for(ctx.plan, footing))
+
+
 def _section_states(ctx: EngineeringContext,
                     pier: _Pier) -> tuple[tuple[LimitState, ...], tuple[str, ...]]:
     """Flexure, one-way shear and two-way (punching) shear on the bell itself.
@@ -238,10 +250,6 @@ def _section_states(ctx: EngineeringContext,
       thing to do, having just included it in the bearing check one screen above — would
       overstate every demand here by about a tenth.
     """
-    from typehaus.model.structure import Footing
-    from typehaus.resolve.concrete import concrete_spec_for
-    from typehaus.resolve.concrete import fc_psi as _spec_fc
-
     thickness_in = pier.footing_depth_in - PLAIN_SOIL_CAST_DEDUCTION_IN
     diameter_in = pier.footing_width_in
     if thickness_in <= 0.0 or diameter_in <= 0.0 or not pier.round_section:
@@ -250,9 +258,7 @@ def _section_states(ctx: EngineeringContext,
         # circular derivation for a rectangle is not.
         return (), ()
 
-    footing = next((f for f in ctx.plan.all_elements()
-                    if isinstance(f, Footing) and f.tag == pier.footing_tag), None)
-    spec_fc = _spec_fc(concrete_spec_for(ctx.plan, footing)) if footing is not None else None
+    spec_fc = _footing_fc(ctx, pier)
     fc = spec_fc or PRESUMPTIVE_FC_PSI
     root_fc = math.sqrt(fc)
 
