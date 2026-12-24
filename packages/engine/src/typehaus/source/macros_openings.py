@@ -237,14 +237,13 @@ def _destination_deck(plan: PlanModel, storey: str, seed: tuple[float, float]):
 
 
 def _storey_above(plan: PlanModel, storey: str) -> str | None:
-    """Tag of the next storey up by elevation, or None if this is the top storey."""
-    here = plan.storey(storey)
-    if here is None:
-        return None
-    above = [s for s in plan.storeys if s.elevation.meters > here.elevation.meters + 1e-6]
-    if not above:
-        return None
-    return min(above, key=lambda s: s.elevation.meters).tag
+    """The primary storey of the next level up, or None on the top level. By level, not by
+    elevation: an attached garage a step below the main floor is no floor above a basement."""
+    levels = plan.levels()
+    for (_, here), (primary, _) in zip(levels, levels[1:], strict=False):
+        if storey in {s.tag for s in here}:
+            return primary.tag
+    return None
 
 
 # Default footprint of a freshly-placed straight stair. The run length is sized from the

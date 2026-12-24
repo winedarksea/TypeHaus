@@ -155,3 +155,7 @@ def test_place_stair_files_both_adds_on_the_storey_above(house: Path):
     assert {op.storey for op in adds} == {"upper"}
     mem_plan, _ = apply_ops_to_plan(base, ops)
     assert {op.tag for op in adds} <= {e.tag for e in mem_plan.storey_elements("upper")}
+
+    # The garage stands between them in elevation, but on the main level.
+    below = place_stair(base, "basement", seed=(1.0, 1.0)).ops
+    assert {op.storey for op in below if op.op == "add"} == {"main"}
