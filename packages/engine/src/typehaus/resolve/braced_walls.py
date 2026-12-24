@@ -41,6 +41,7 @@ an ERV port or a hose bibb is not an opening a panel is bounded by.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 
 from shapely.geometry import Point
@@ -183,8 +184,8 @@ def braced_wall_lines(model, storey: str) -> list[BracedWallLine]:
 
 def _is_envelope(wall) -> bool:
     """Candidate line: an assembly not tagged interior. ``interior`` then catches the rest."""
-    assembly = getattr(wall, "assembly", "") or ""
-    return bool(assembly) and "INT" not in assembly and "PARTITION" not in assembly
+    tokens = set(re.split(r"[_-]", getattr(wall, "assembly", "") or ""))
+    return tokens != {""} and not tokens & {"INT", "PARTITION"}
 
 
 def _with_kind(model, line: BracedWallLine, walls) -> BracedWallLine:

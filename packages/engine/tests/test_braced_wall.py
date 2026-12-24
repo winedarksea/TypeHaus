@@ -13,6 +13,7 @@ from __future__ import annotations
 import re
 from copy import copy
 from dataclasses import replace
+from types import SimpleNamespace
 
 import pytest
 
@@ -46,6 +47,7 @@ from typehaus.resolve.braced_walls import (
     KIND_PLATE,
     METHOD_UNRATED,
     METHOD_WSP,
+    _is_envelope,
     braced_wall_lines,
     is_service_penetration,
     resolved_braced_wall_panels,
@@ -493,3 +495,12 @@ def test_foam_backed_panels_take_their_own_nailing(starter_dir):
     assert (True, REPORT, 4.0, 12.0) in found
     assert all(source == REPORT for foam, source, *_oc in found if foam)
     assert all(source == TABLE for foam, source, *_oc in found if not foam)
+
+
+def test_only_a_whole_tag_token_marks_an_assembly_interior() -> None:
+    def envelope(tag):
+        return _is_envelope(SimpleNamespace(assembly=tag))
+
+    assert envelope("EXT_2X6_PAINTED") and envelope("EXT-JOINT-2X6")
+    assert not envelope("INT_2X6_BRG") and not envelope("FOUNDATION_WALL_8_INT")
+    assert not envelope("PARTITION_2X4") and not envelope("")
