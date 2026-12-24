@@ -44,13 +44,21 @@ def detail_titles(model: ResolvedModel, details: Iterable[DerivedDetail]) -> dic
     for d in whole:
         if d.key in outer and len(faces[d.key]) < len(_COMPASS):
             titles[d.key] += f", {_walls(faces[d.key])}"
-    count = Counter(titles.values())
+    count, built = Counter(titles.values()), {}
     for d in whole:   # an inside wall is told apart by its build-up
         if count[titles[d.key]] > 1 or (d.key not in outer and titles[d.key] == heads[d.key]):
-            built = plain[(d.key, None)].partition(": ")[2]
+            said = plain[(d.key, None)].partition(": ")[2]
             if titles[d.key] != heads[d.key] and (siding := _siding(model, d)):
-                built = built.replace(f" with {siding}", "")   # said, or the same on all
-            titles[d.key] += f": {built}" if built and built not in titles[d.key] else ""
+                said = said.replace(f" with {siding}", "")   # said, or the same on all
+            built[d.key] = said
+    longer = {}
+    for key, said in built.items():
+        alike = {o.partition(" with ")[0] for k, o in built.items() if titles[k] == titles[key]}
+        own = said.partition(" with ")[2]
+        if key in outer and len(alike) == 1 and own:
+            said = own   # the walls they share tell nothing apart
+        longer[key] = f"{titles[key]}: {said}" if said and said not in titles[key] else titles[key]
+    titles |= longer
     _numbered(titles)
     titles |= {d.key: titles[d.twin_of] for d in details if d.twin_of in titles}
     return named | {(d.key, d.part): titles[d.key] + (f", enlarged {d.part}" if d.part else "")

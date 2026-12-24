@@ -411,11 +411,11 @@
         ],
         [
           312.0,
-          109.75
+          97.87499999999999
         ],
         [
           306.5,
-          109.75
+          97.87499999999999
         ]
       ],
       "pattern": "batt",
@@ -425,6 +425,34 @@
       "uid": null,
       "material": "fiberglass-r20",
       "fill": "#f3c6d0"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          306.5,
+          97.87499999999999
+        ],
+        [
+          312.0,
+          97.87499999999999
+        ],
+        [
+          312.0,
+          109.75
+        ],
+        [
+          306.5,
+          109.75
+        ]
+      ],
+      "pattern": "airgap",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": null
     },
     {
       "space": "model",

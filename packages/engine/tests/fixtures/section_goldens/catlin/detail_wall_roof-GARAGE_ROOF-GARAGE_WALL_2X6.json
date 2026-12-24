@@ -339,62 +339,6 @@
       "points": [
         [
           341.62647637795277,
-          88.0
-        ],
-        [
-          353.43751968503943,
-          88.0
-        ],
-        [
-          353.43751968503943,
-          92.92689148846051
-        ],
-        [
-          341.62647637795277,
-          96.86390592415609
-        ]
-      ],
-      "layer": "S-FNDN",
-      "lineweight": 0.18,
-      "linetype": "CONTINUOUS",
-      "closed": true,
-      "uid": "CGR401AAAA-ceiling-insulation-1-2",
-      "tag": "INSUL-CEIL-RM-GARAGE-1-2"
-    },
-    {
-      "space": "model",
-      "node": "hatch",
-      "boundary": [
-        [
-          341.62647637795277,
-          88.0
-        ],
-        [
-          353.43751968503943,
-          88.0
-        ],
-        [
-          353.43751968503943,
-          92.92689148846051
-        ],
-        [
-          341.62647637795277,
-          96.86390592415609
-        ]
-      ],
-      "pattern": "blown-fiberglass",
-      "scale": 1.0,
-      "angle": 0.0,
-      "layer": "A-WALL-PATT",
-      "uid": null,
-      "material": "blown-fiberglass"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          341.62647637795277,
           97.91799847754552
         ],
         [
@@ -1768,6 +1712,26 @@
     },
     {
       "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          359.87500000000006,
+          90.78106471680695
+        ],
+        [
+          341.62647637795277,
+          96.86390592415606
+        ]
+      ],
+      "layer": "A-DETL-CMPT",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": null,
+      "tag": "detail-line:vent-baffle"
+    },
+    {
+      "space": "model",
       "node": "leader",
       "anchor": {
         "kind": "point",
@@ -1922,6 +1886,31 @@
       "anchor": {
         "kind": "point",
         "xy": [
+          355.31286909448824,
+          92.30177501864424
+        ],
+        "name": ""
+      },
+      "at": [
+        383.5,
+        54.542734702601734
+      ],
+      "to": [
+        355.31286909448824,
+        92.30177501864424
+      ],
+      "text": "vent baffle in each truss bay, soffit to\nattic: 1\" clear under the deck, fill\nbelow it, product not chosen",
+      "height": 1.6,
+      "height_pt": 7.0,
+      "layer": "A-ANNO-TEXT",
+      "uid": null
+    },
+    {
+      "space": "model",
+      "node": "leader",
+      "anchor": {
+        "kind": "point",
+        "xy": [
           359.7812598425197,
           88.0
         ],
@@ -1946,7 +1935,7 @@
       "node": "text",
       "anchor": [
         341.62647637795277,
-        54.47244094488189
+        46.47244094488189
       ],
       "content": "TR-CATLIN-GARAGE-EAVE  ·  overhang-eave",
       "height": 3.0,
