@@ -138,6 +138,7 @@ def test_a_house_without_a_standard_says_what_is_not_billed(starter_dir: Path) -
     from typehaus.resolve import resolve
     from typehaus.source import load_plan
     from typehaus.takeoff.unmodeled import unmodeled_procurement
+    from typehaus.takeoff.wall_penetrations import wall_penetration_takeoff
 
     def missing(model) -> set:
         return {row["type"] for row in unmodeled_procurement(model)
@@ -149,6 +150,8 @@ def test_a_house_without_a_standard_says_what_is_not_billed(starter_dir: Path) -
             for storey, group in model.plan.elements.items()}
     bare = replace(model, plan=model.plan.model_copy(update={"elements": kept}))
     assert missing(bare) == {"BoxStandard", "PaintStandard", "TrimStandard"}
+    [blocks] = wall_penetration_takeoff(model)
+    assert (blocks["item"], blocks["product"], blocks["count"]) == ("block", None, 12)
 
 
 def test_cli_takeoff_still_works_without_prices(starter_dir: Path) -> None:
