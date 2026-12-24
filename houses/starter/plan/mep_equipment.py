@@ -81,20 +81,20 @@ MAIN_EQUIPMENT = [
               position=pt(inch(410), inch(342)),
               type_ref="EQ-T-GOODMAN-GLZS5BA2410A", footprint=(inch(29), inch(29)), circuit="CKT-HP",
               mount=Mount(kind=MountKind.FLOOR, elevation=inch(-4))),
-    # The furnace's pair on the front wall (plan/furnace_vent.py), out FS-MAIN's 96-112 bay
-    # and turned up outside (IOG-2029A Fig. 19): the intake snorkels to 30" over grade, its
-    # crown 12" under the flue's end; clear of WIN-101 and D-101 by the maker's 12".
+    # The furnace's pair on the west gable (plan/furnace_vent.py), out the rim at y=3'-5" and
+    # 2'-4 3/4" and turned up outside (IOG-2029A Fig. 19): the intake snorkels to 30" over
+    # grade, its crown 12" under the flue's end; 2' clear of WIN-102, 15" of FX-HB-WEST.
     Equipment(uid="AD0B9ZE0MQ", tag="EQ-M-VT-FURN-EX", kind=EquipmentKind.VENT_TERMINAL,
               type_ref="EQ-T-PVC-TERMINAL-2", footprint=(inch(3), inch(4)), vent_of_ref="EQ-B-FURNACE", vent_role="exhaust",
               mount=Mount(kind=MountKind.WALL, elevation=inch(27.25)),
               location=Location(attachment=WallAttachment(
-                  wall_ref="W-101W", face="right", distance_from_start=inch(99),
+                  wall_ref="W-104S", face="right", distance_from_start=inch(115),
                   normal_gap=inch(4.5), rotation_offset=deg(0)))),
     Equipment(uid="HPJ7J3DV8C", tag="EQ-M-VT-FURN-IN", kind=EquipmentKind.VENT_TERMINAL,
               type_ref="EQ-T-PVC-TERMINAL-2", footprint=(inch(3), inch(4)), vent_of_ref="EQ-B-FURNACE", vent_role="intake",
               mount=Mount(kind=MountKind.WALL, elevation=inch(6)),
               location=Location(attachment=WallAttachment(
-                  wall_ref="W-101W", face="right", distance_from_start=inch(115.25),
+                  wall_ref="W-104S", face="right", distance_from_start=inch(133.5),
                   normal_gap=inch(0), rotation_offset=deg(0)))),
 ]
 

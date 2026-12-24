@@ -35,6 +35,7 @@ from typehaus.resolve.site_earth import (
     site_grade_elevation_m,
     strip_grade_elevation_m,
 )
+from typehaus.resolve.site_surface import ground_surface
 from typehaus.resolve.solid_categories import SOLID_CATEGORIES
 from typehaus.resolve.wall_column import CATEGORY as COLUMN
 from typehaus.resolve.wall_column import footing_top, soil_face
@@ -69,12 +70,15 @@ def _filled(solid: ResolvedSolid) -> Polygon | None:
 def _digs(model: ResolvedModel, hosted: list, outline: Any, grade: float
           ) -> list[tuple[Any, float, float, bool]]:
     """``(core, floor, top, sloped)`` per bed: an interior bed is only its own trench."""
-    floors = open_excavation_floors(model)
+    courts = {w.tag for w in model.window_wells if w.cast is not None}
+    # A cast court is its own dig below, not the grade the whole house wall is laid back to.
+    floors = [f for f in open_excavation_floors(model) if f[0] not in courts]
     columns: dict[str, list[Polygon]] = {}
     for solid in model.solids:
         if solid.category == COLUMN and (p := _filled(solid)) is not None:
             columns.setdefault(solid.uid.rsplit("-DC-", 1)[0], []).append(p)
     digs = []
+    ground = ground_surface(model)
     for bed in sorted(hosted, key=lambda b: b.uid):
         own = polygon_of(bed.outline)
         if own is None:
@@ -84,6 +88,11 @@ def _digs(model: ResolvedModel, hosted: list, outline: Any, grade: float
                if face is not None else grade)
         digs.append((union_all([own, *columns.get(bed.uid, [])]), bed.stone_z0_m, top,
                      face is not None))
+        for well in model.window_wells:  # a cast court is dug to its own footing (#191)
+            if well.cast is not None and well.bed_tag == bed.tag:
+                digs.append((Polygon(well.cast.footing_ring),
+                             well.cast.wall_base_z_m - well.cast.footing_depth_m,
+                             min(ground.z_at(x, y) for x, y in well.outer_ring), True))
     return digs
 
 
@@ -226,9 +235,14 @@ def _resolve(model: ResolvedModel, exc: Excavation, storey: str, outline: Any) -
         if near(wall.z0_m, wall.z1_m, ring) and (body := wall_body(wall)) is not None:
             obstacles.append((body, wall.z0_m, wall.z1_m))
     for well in model.window_wells:  # the well and the air inside it displace fill (#172)
+        if well.cast is not None:
+            base = well.cast.wall_base_z_m
+            obstacles += [(q, base - well.cast.footing_depth_m, base)
+                          for ring in well.cast.footing_plan if (q := polygon_of(ring))]
         if (p := polygon_of(well.outer_ring)) is not None:
-            low = min((s.z0_m for s in model.solids if s.host_ref == well.tag
-                       and s.category != "window_well_drain_column"), default=well.bottom_z_m)
+            low = min((s.z0_m for s in model.solids if s.host_ref == well.tag and s.category
+                       not in ("window_well_drain_column", "window_well_footing")),
+                      default=well.bottom_z_m)
             obstacles.append((p, low, well.rim_z_m))
     floor = min([floor] + [z for _p, z in interiors])
     grouped: dict[tuple[float, float], list[Any]] = {}

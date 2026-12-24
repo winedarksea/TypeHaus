@@ -6,13 +6,15 @@ from __future__ import annotations
 from collections.abc import Iterable
 
 from typehaus.emit.draw.plan_marks import opening_type_marks
+from typehaus.emit.draw.plan_window_wells import well_title
 from typehaus.emit.draw.schedule_block import ScheduleBlock, ScheduleTable
 from typehaus.emit.draw.schedules.opening_facts import NONE, product_name
 from typehaus.emit.draw.typography import feet_inches_m
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.model_window_well import ResolvedWindowWell
 
-_WALLS = {"segmental_block": "Dry-stacked block", "corrugated_steel": "Corrugated steel liner"}
+_WALLS = {"segmental_block": "Dry-stacked block", "corrugated_steel": "Corrugated steel liner",
+          "cast_concrete": "Cast concrete, poured with the basement"}
 
 
 def well_size(well: ResolvedWindowWell) -> str:
@@ -26,9 +28,10 @@ def well_blocks(model: ResolvedModel, openings: Iterable[str]) -> list[ScheduleB
     for well in model.window_wells:
         if well.opening_tag in tags:
             mark = marks.get(well.opening_tag, "")
-            built.setdefault(_rows(model, well), []).append(mark)
-    return [ScheduleTable(f"WINDOW WELL AT {', '.join(dict.fromkeys(at))}",
-                          ("Part", "What to build"), rows) for rows, at in built.items()]
+            built.setdefault((well_title(well), _rows(model, well)), []).append(mark)
+    return [ScheduleTable(f"{title} AT {', '.join(dict.fromkeys(at))}",
+                          ("Part", "What to build"), rows)
+            for (title, rows), at in built.items()]
 
 
 def _rows(model: ResolvedModel, well: ResolvedWindowWell) -> tuple[tuple[str, str], ...]:
@@ -38,9 +41,17 @@ def _rows(model: ResolvedModel, well: ResolvedWindowWell) -> tuple[tuple[str, st
     rows = [("Inside, clear", f"{well_size(well)} out from the wall"),
             ("Rim to floor", feet_inches_m(well.depth_m)), ("Rim", rim),
             ("Floor", f"{feet_inches_m(well.sill_z_m - well.floor_z_m)} below the rough sill"),
-            ("Walls", _walls(model, well)), ("Ladder", _ladder(well)), ("Drain", _drain(well)),
+            ("Walls", _walls(model, well)), _way_out(model, well), ("Drain", _drain(well)),
             ("Cover", _cover(well))]
     return tuple(rows)
+
+
+def _way_out(model: ResolvedModel, well: ResolvedWindowWell) -> tuple[str, str]:
+    if well.cast is None or well.cast.steps_ref is None:
+        return "Ladder", _ladder(well)
+    stair = next((s for s in model.stairs if s.tag == well.cast.steps_ref), None)
+    return "Stair", "Not stated" if stair is None else (
+        f"{stair.riser_count} risers, see the plan")
 
 
 def _walls(model: ResolvedModel, well: ResolvedWindowWell) -> str:
@@ -58,7 +69,10 @@ def _ladder(well: ResolvedWindowWell) -> str:
 
 
 def _drain(well: ResolvedWindowWell) -> str:
-    bed = f"{feet_inches_m(well.floor_z_m - well.bottom_z_m)} of washed stone"
+    slab = well.cast.slab_thickness_m if well.cast is not None else 0.0
+    bed = f"{feet_inches_m(well.floor_z_m - slab - well.bottom_z_m)} of washed stone"
+    if slab:
+        bed += f" under a {feet_inches_m(slab)} slab"
     to = "the footing drain tile" if well.drain_tile else "the footing"
     return {"stone_to_footing_drain": f"{bed}, and a stone column down the wall to {to}",
             "standpipe": f"{bed}, and a standpipe to {to}"}.get(well.drain, bed)

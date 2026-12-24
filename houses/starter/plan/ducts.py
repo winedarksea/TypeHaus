@@ -188,10 +188,11 @@ DUCTS_BASEMENT = [
             material="galvanized",
             path=(pt(inch(190), inch(100)), pt(inch(64), inch(100))),
             elevations=(inch(82), inch(82))),
+    # West to WIN-102, clear of the basement window's inward sash and its steps.
     DuctRun(uid="ER4NPZRBKN", system=_SUP, tag="DU-B-SUP-LIV", width=inch(10), depth=inch(3.25),
             material="galvanized",
-            path=(pt(inch(72), inch(100)), pt(inch(72), inch(20)), pt(inch(72), inch(20))),
-            elevations=(inch(79.625), inch(79.625), inch(101))),
+            path=(pt(inch(72), inch(100)), pt(inch(72), inch(80)), pt(inch(24), inch(80)), pt(inch(24), inch(80))),
+            elevations=(inch(79.625), inch(79.625), inch(79.625), inch(101))),
     # Under BM-MAIN-W, then up an offset over VR-RADON's diagonal leg.
     DuctRun(uid="890AZNBG6D", system=_SUP, tag="DU-B-SUP-FLEX", width=inch(10), depth=inch(3.25),
             material="galvanized",
@@ -374,7 +375,7 @@ STACK_HOLES_UPPER = [
 _FLOOR = Mount(kind=MountKind.FLOOR)
 REGISTERS_MAIN = [
     Register(uid="P5JWVY7H8K", kind=_SUP, tag="REG-M-SUP-LIV", room="RM-Main",
-             position=pt(inch(72), inch(20)), duct_ref="DU-B-SUP-LIV", design_cfm=110.0,
+             position=pt(inch(24), inch(80)), duct_ref="DU-B-SUP-LIV", design_cfm=110.0,
              type_ref="REG-T-SUP-FLOOR-4X10", mount=_FLOOR),
     Register(uid="KQVX1XRKK6", kind=_SUP, tag="REG-M-SUP-FLEX", room="RM-Flex",
              position=pt(inch(88), inch(294)), duct_ref="DU-B-SUP-FLEX", design_cfm=80.0,

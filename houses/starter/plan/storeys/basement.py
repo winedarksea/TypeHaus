@@ -30,7 +30,6 @@ from typehaus import (
     StructuralRole,
     Wall,
     Window,
-    WindowWell,
     face,
     from_node,
     ft,
@@ -149,18 +148,12 @@ STAIRS = [
           bearing_refs=("W-B-STR-S", "W-B-STR-N")),
 ]
 
-# R310.1 reaches every basement in MN. A 30x36 casement, its sill 44" off the wall base (the
-# footing top), 40" off the slab. Its well is derived (decision 172, plan/window_wells.py):
-# block courses from 16" under the sill, rim 4 5/8" over the grade at the wall, 50" deep, so it
-# takes a ladder (R310.2.3.1). Its stone drains down the wall face to the footing tile.
+# R310.1 reaches every basement in MN. A tempered (R308.4.7) 36x42 tilt-and-turn centred under WIN-101, its sill 46"
+# off the wall base (the footing top), 42" off the slab, with 8" of wall over it. It opens onto the
+# sunken patio (plan/court.py), so the stair there is the way out.
 OPENINGS = [
-    Window(uid="98T3JVMPZ0", tag="WIN-B-EGRESS", host="W-B-N", type_ref="WT-3036",
-           position=from_node("N-B-3", inch(72)), sill_height=inch(44)),
-]
-
-WELLS = [
-    WindowWell(uid="7FKA7GA80D", tag="WW-B-EGRESS", serves_opening="WIN-B-EGRESS",
-               drain="stone_to_footing_drain"),
+    Window(uid="98T3JVMPZ0", tag="WIN-B-EGRESS", host="W-B-S", type_ref="WT-3642-TT-T",
+           position=from_node("N-B-1", inch(42)), sill_height=inch(46), hinge="west"),
 ]
 
 ROOMS = [

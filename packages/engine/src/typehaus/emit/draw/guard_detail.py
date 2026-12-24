@@ -259,7 +259,8 @@ def _guard_panel(b: SceneBuilder, model, key, railings, posts, ox: float) -> Non
     else:
         _text(b, ox - 6, post_bottom - 4, f"Post mount: {item_ref(POST_MOUNT)}")
     lines = [_titled(_name(model, key), rep.mount, f"{rep.mount} mounted"), _where(model, railings),
-             f"Guard {inch_text(round(top * 16) / 16)} above the "
+             f"{'Handrail' if rep.role == 'handrail' else 'Guard'} "
+             f"{inch_text(round(top * 16) / 16)} above the "
              + ("nosings" if rep.serves_stair else "walking surface")
              + (f"; {rep.infill}, {inch_text(rep.baluster_spacing.inches)} sphere may not pass"
                 if rep.baluster_spacing else ""),

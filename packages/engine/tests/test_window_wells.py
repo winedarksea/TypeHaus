@@ -1,5 +1,6 @@
-"""Escape wells derived off the WindowWellStandard (decision #172): the starter's well, and
-the R310.2.3 family graded off the record."""
+"""Escape wells derived off the WindowWellStandard (decision #172): a covered block well on the
+starter's north wall, and the R310.2.3 family graded off the record. The starter's own cast
+court is ``test_cast_well.py``."""
 
 from __future__ import annotations
 
@@ -21,10 +22,24 @@ IN = 0.0254
 
 @pytest.fixture(scope="module")
 def starter(starter_dir):
+    """The starter with the library's block well under a 30x36 casement in ``W-B-N``."""
+    from typehaus.library import BLOCK_WELL_STANDARD
+    from typehaus.model import Window, WindowWell, WindowWellStandard, from_node
+    from typehaus.quantities import inch
     from typehaus.resolve import resolve
     from typehaus.source import load_plan
 
     plan = load_plan(starter_dir).plan
+    old = {e.tag: e for e in plan.elements["basement"]
+           if isinstance(e, (WindowWell, WindowWellStandard)) or e.tag == "WIN-B-EGRESS"}
+    kept = tuple(e for e in plan.elements["basement"] if e.tag not in old)
+    block = (Window(uid=old["WIN-B-EGRESS"].uid, tag="WIN-B-EGRESS", host="W-B-N",
+                    type_ref="WT-3036", position=from_node("N-B-3", inch(72)),
+                    sill_height=inch(44)),
+             WindowWell(uid="7FKA7GA80D", tag="WW-B-EGRESS", serves_opening="WIN-B-EGRESS",
+                        drain="stone_to_footing_drain"),
+             BLOCK_WELL_STANDARD.model_copy(update={"uid": old["WINDOW-WELL-STANDARD"].uid}))
+    plan = plan.model_copy(update={"elements": {**plan.elements, "basement": kept + block}})
     model, _ = resolve(plan)
     return plan, model
 
@@ -112,7 +127,7 @@ def _depths(model, well, solid):
 
 
 def test_the_ladder_stands_on_the_front_wall_clear_of_the_sash(starter, well):
-    """starter_basis.md section 18: 36 + 2 x 1/2 - 3 1/2 - 3/4 = 32 3/4" clear at the floor."""
+    """Hand count: 36 + 2 x 1/2 - 3 1/2 - 3/4 = 32 3/4" clear at the floor."""
     from shapely.geometry import Polygon
 
     _plan, model = starter

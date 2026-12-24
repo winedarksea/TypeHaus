@@ -7,6 +7,7 @@ from shapely.geometry import LineString, Polygon
 from typehaus.emit.draw._shared import to_in as _in
 from typehaus.emit.draw.foundation_geometry import (
     concrete_polygon,
+    court_walls,
     merged,
     polygons,
 )
@@ -69,6 +70,7 @@ def plan_geometry(model: ResolvedModel, marks: FoundationMarks, scale: float) ->
     walls = _emit_walls(b, model, marks)
     emit_formed_openings(b, model)
     _emit_slabs(b, model, walls)
+    _emit_courts(b, model)
     _emit_drainage(b, model)
     _emit_columns(b, model)
     for wall_anchor in (s for s in model.solids if s.category == "connector_embedded"):
@@ -150,6 +152,22 @@ def _emit_slabs(b: SceneBuilder, model: ResolvedModel, walls) -> None:
                         b.add(Polyline(points=tuple(_in(p) for p in line.coords),
                                        layer="A-SLAB", lineweight=PROFILE, uid=slab.uid,
                                        tag=slab.tag))
+
+
+def _emit_courts(b: SceneBuilder, model: ResolvedModel) -> None:
+    """A cast court (#191): its walls, footing, and the holes formed in its slab."""
+    for shape in court_walls(model):
+        _outline(b, shape, "S-FNDN", CUT, fill=CONCRETE_FILL)
+    for well in model.window_wells:
+        if well.cast is None:
+            continue
+        for ring in well.cast.footing_plan:
+            _outline(b, Polygon(ring), "S-FNDN-FTNG", LIGHT, style="HIDDEN",
+                     uid=well.uid, tag=well.tag)
+        for ring in well.cast.opening_rings:
+            _outline(b, Polygon(ring), "A-SLAB", PROFILE, uid=well.uid, tag=well.tag)
+        if well.cast.notch_ring is not None:
+            _outline(b, Polygon(well.cast.notch_ring), "S-FNDN", CUT, uid=well.uid, tag=well.tag)
 
 
 def tile_lines(model: ResolvedModel) -> list[list[tuple[float, float]]]:

@@ -84,6 +84,8 @@ const SOLID_CATEGORY_LABEL: Record<string, string> = {
   backfill_stone: "Stone backfill",
   window_well_wall: "Window well wall",
   window_well_cap: "Window well cap",
+  window_well_footing: "Window well footing",
+  window_well_slab: "Window well floor slab",
   window_well_stone: "Window well stone",
   window_well_drain_column: "Window well drain column",
   window_well_cover: "Window well cover",

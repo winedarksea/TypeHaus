@@ -196,6 +196,10 @@ def fact_trade(section: str, row: Mapping[str, Any]) -> str | None:
         return floor_trade(row.get("floor_hatch"), bool(row.get("coating")))
     if section == "openings":
         return _opening_trade(row)
+    if section == "window_wells":
+        from typehaus.takeoff.window_wells import CAST_CONCRETE_ITEMS
+
+        return "concrete" if row.get("item") in CAST_CONCRETE_ITEMS else None
     if section == "wood_surfaces":
         return _wood_surface_trade(row)
     if section in ("interior_trim", "countertops") and row.get("custom_milled"):

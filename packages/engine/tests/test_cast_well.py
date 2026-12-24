@@ -1,0 +1,127 @@
+"""The starter's sunken court (decision #191) against ``notes/starter_basis.md`` section 18:
+the derived record, and the Minn. R. 1309.0404 table read off it."""
+
+from __future__ import annotations
+
+from dataclasses import replace
+from types import SimpleNamespace
+
+import pytest
+
+from typehaus.checks.code.mn_residential.window_well import _grade, well_drainage, well_ladder
+from typehaus.checks.structural._mn_r404_cantilever_table import row_for
+from typehaus.checks.structural.cast_well import cast_well_wall
+from typehaus.findings import Result
+
+IN = 0.0254
+
+
+@pytest.fixture(scope="module")
+def starter(starter_dir):
+    from typehaus.checks.code.mn_residential.profile import get_profile
+    from typehaus.resolve import resolve
+    from typehaus.source import load_plan
+
+    plan = load_plan(starter_dir).plan
+    model, _ = resolve(plan)
+    return plan, model, get_profile("mn-2020")
+
+
+@pytest.fixture(scope="module")
+def well(starter):
+    return starter[1].window_wells[0]
+
+
+def _ctx(starter, record):
+    return SimpleNamespace(plan=starter[0], profile=starter[2],
+                           model=SimpleNamespace(window_wells=[record]))
+
+
+def _walls(starter, record, **cast):
+    return cast_well_wall(_ctx(starter, replace(record, cast=replace(record.cast, **cast))))
+
+
+def test_the_court_is_poured_with_the_basement(starter, well):
+    model, cast = starter[1], well.cast
+    house = model.wall(well.wall_tag)
+    assert well.rim_z_m == pytest.approx(house.z1_m)
+    assert cast.wall_base_z_m == pytest.approx(house.z0_m)
+    assert cast.slab_top_z_m / IN == pytest.approx(-66.875)
+    assert cast.wall_height_m / IN == pytest.approx(57.5)
+    assert cast.backfill_m / IN == pytest.approx(42.9, abs=0.05)
+    slab = next(s for s in model.solids if s.category == "window_well_slab")
+    assert len(slab.voids) == 2 and slab.z1_m / IN == pytest.approx(-66.0625, abs=0.01)
+    assert _grade(well, "R310.2.3").result is Result.PASS
+
+
+def test_the_table_row(starter, well):
+    """8 in. wall, 5' x 4' row, ML: #4 @ 56 needed, #4 @ 40 drawn. Soil bearing stays open."""
+    (_t, height, fill), cells = row_for(8.0, 57.5 / 12, 42.9 / 12)
+    assert (height, fill) == (5, 4)
+    assert cells[1][:2] == (4, 56)
+    passed, bearing = cast_well_wall(_ctx(starter, well))
+    assert passed.result is Result.PASS and "#4 @ 40\"" in passed.message
+    assert bearing.result is Result.UNKNOWN and "2,000 psf" in bearing.message
+
+
+@pytest.mark.parametrize("change, expected, words", [
+    ({"slab_thickness_m": 0.0}, Result.UNKNOWN, "no floor slab"),
+    ({"wall_height_m": 120 * IN, "backfill_m": 110 * IN}, Result.FAIL, "outside the table"),
+    ({"slab_edge_m": 0.0}, Result.FAIL, "touches a wall"),
+    ({"vertical_spacing_m": 60 * IN}, Result.FAIL, "less steel"),
+    ({"bar_centre_from_soil_m": 3 * IN}, Result.FAIL, "note c"),
+    ({"bar_grade_ksi": 40}, Result.FAIL, "Grade 60"),
+])
+def test_a_condition_off_the_table_is_never_a_pass(starter, well, change, expected, words):
+    first = _walls(starter, well, **change)[0]
+    assert first.result is expected and words in first.message
+
+
+def test_the_stair_stands_clear_of_the_escape_opening(starter, well):
+    assert [f.result for f in well_ladder(_ctx(starter, well))] == [Result.PASS]
+    crowded = replace(well, cast=replace(well.cast, steps_encroachment_m=7 * IN))
+    assert [f.result for f in well_ladder(_ctx(starter, crowded))] == [Result.FAIL]
+
+
+def test_the_notch_opens_the_wall_down_to_the_stair_head(starter, well):
+    model = starter[1]
+    rim = [s for s in model.solids if s.tag.startswith(f"{well.tag}-RIM")]
+    assert len(rim) == 2 and well.cast.notch_sill_m / IN == pytest.approx(-29.1875)
+    stair = next(s for s in model.stairs if s.tag == well.cast.steps_ref)
+    assert stair.riser_count == 5
+
+
+def test_rain_reaches_the_drain_tile(starter, well):
+    trench = next(s for s in starter[1].solids if s.category == "window_well_drain_column")
+    bed = next(b for b in starter[1].footing_beddings if b.tag == well.bed_tag)
+    assert trench.z0_m == pytest.approx(bed.stone_z0_m)
+    assert trench.z1_m == pytest.approx(well.cast.wall_base_z_m)
+    sealed = replace(well, cast=replace(well.cast, opening_rings=()))
+    dry = replace(well, drain_column_m3=0.0)
+    assert [well_drainage(_ctx(starter, r))[0].result for r in (well, sealed, dry)] == [
+        Result.PASS, Result.FAIL, Result.FAIL]
+
+
+@pytest.mark.parametrize("change, resolves", [
+    ({"steps_ref": "ST-MAIN"}, True),  # a stair, but not one in the court
+    ({"sill": -90}, False),  # a notch cut below the floor
+])
+def test_a_bad_way_out_is_caught(starter, change, resolves):
+    from typehaus.model import WindowWell
+    from typehaus.quantities import inch
+    from typehaus.resolve import resolve
+
+    def edit(el):
+        if not isinstance(el, WindowWell):
+            return el
+        if "sill" in change:
+            low = el.notch.model_copy(update={"sill_elevation": inch(change["sill"])})
+            return el.model_copy(update={"notch": low})
+        return el.model_copy(update=change)
+
+    plan = starter[0]
+    model, _ = resolve(plan.model_copy(update={"elements": {
+        key: tuple(edit(el) for el in els) for key, els in plan.elements.items()}}))
+    assert bool(model.window_wells) is resolves
+    if resolves:
+        assert not model.window_wells[0].cast.steps_found

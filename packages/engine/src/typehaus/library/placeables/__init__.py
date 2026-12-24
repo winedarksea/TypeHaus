@@ -135,6 +135,7 @@ from typehaus.library.placeables.havback import (
     ORRSJON_37,
     RANNILEN,
 )
+from typehaus.library.placeables.outdoor import CHAISE_NAMMARO, NAMMARO_CHAISE_PRODUCT
 from typehaus.library.placeables.sektion import SEKTION_CASEWORK_TYPES
 
 __all__ = [
@@ -149,6 +150,7 @@ __all__ = [
     # furniture
     "STANDARD_SOFA", "LOVESEAT", "SECTIONAL", "ARMCHAIR", "COFFEE_TABLE", "END_TABLE",
     "DINING_8_OPEN_CORNERS", "SOFA_84_SEAT_BAND", "PORCH_LOUNGE_27",
+    "CHAISE_NAMMARO", "NAMMARO_CHAISE_PRODUCT",
     "PUZZLE_COFFEE_TABLE", "PUZZLE_COFFEE_TABLE_PRODUCT", "SOFA_WITH_PUZZLE_COFFEE_TABLE",
     "BOOKCASE",
     "CHESS_TABLE_315", "HAMMOCK_CHAIR_MEDIUM", "HANGING_DAYBED_TWIN",

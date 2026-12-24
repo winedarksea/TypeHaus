@@ -55,7 +55,10 @@ def dug(model: ResolvedModel, plane: CutPlane, crop, cut: Cut, nodes: Sequence[I
         cut.earth = difference(cut.earth, union_all(taken))
     kept = [*_fill(cut.earth, _EARTH),
             *(n for n in nodes if not (isinstance(n, Hatch) and n.fill == _EARTH))]
-    said = [Callout(text="Window well, open above its stone floor", at=(c.x, c.y), label=True)
+    cast = any(well.cast is not None for well in model.window_wells)   # one row a house
+    words = ("Sunken patio, open above its slab" if cast
+             else "Window well, open above its stone floor")
+    said = [Callout(text=words, at=(c.x, c.y), label=True)
             for c in (shape.centroid for shape in open_air)]
     return _bedded(_under_slab(model, plane, kept), cut), said[:1]
 

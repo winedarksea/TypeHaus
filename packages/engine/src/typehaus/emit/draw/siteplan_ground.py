@@ -8,6 +8,7 @@ from shapely.geometry import LineString, Point, Polygon
 
 from typehaus.emit.draw.floor_sheet.canvas import NOTE, Canvas, polygons
 from typehaus.emit.draw.lineweights import CUT, LIGHT, PROFILE, REFERENCE
+from typehaus.emit.draw.plan_window_wells import well_title
 from typehaus.emit.draw.siteplan import _primary_footprint
 from typehaus.emit.draw.siteplan_beds import bed_outlines, pocket_points
 from typehaus.emit.draw.siteplan_frame import ring_in, shape_in, to_in
@@ -28,6 +29,10 @@ HOUSE_TINT, PAVED_TINT, _BASIN_TINT = "#dcdcdc", "#f0f0f0", "#e2ecdf"
 _SLOPE_BAND_M = 10.0 * 0.3048
 _OVER_PLANT = 8.0      #: and of a plant's circle or a buried drain
 _OVER_ARROW = 60.0     #: what a label pays for an inch of an arrow it covers
+
+
+def _plural(word: str) -> str:
+    return word[:-1] + "IES" if word.endswith("RY") else word + "S"
 
 
 def draw_shape(c: Canvas, polygon, layer: str, weight: float, tint: str | None = None,
@@ -139,7 +144,7 @@ def water(c: Canvas, model: ResolvedModel, covered) -> list:
     for well in getattr(model, "window_wells", ()):
         draw_shape(c, ring_in(well.outer_ring), BUILDING, PROFILE)
         mid = ring_in(well.outer_ring).centroid
-        out.append(((mid.x, mid.y), "WINDOW WELL"))
+        out.append(((mid.x, mid.y), well_title(well)))
     return out
 
 
@@ -216,7 +221,7 @@ def plant_names(labels: Labels, model: ResolvedModel) -> None:
         # Off the circle, which is the plant's own spread.
         wide = max(p.spread_m for p in plants) / M_PER_IN / 2.0 / labels.c.per
         labels.near([to_in(p.position) for p in plants],
-                    f"{len(plants)} {word}S" if len(plants) > 1 else word,
+                    f"{len(plants)} {_plural(word)}" if len(plants) > 1 else word,
                     clear_in=wide + 0.03, style=NOTE)
     for element in model.plan.all_elements():
         if isinstance(element, Trellis):

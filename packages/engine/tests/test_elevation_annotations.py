@@ -102,14 +102,14 @@ def test_a_structure_spot_at_the_facade_is_not_ground_but_a_grade_spot_is(catlin
     assert min(point[1] for point in moved) < -8.0 * 12.0 + 1.0
 
 
-def test_starter_grade_profile_falls_back_to_flat_site_grade(starter_model):
-    scene = build_elevation(starter_model, "south")
-    grade = [n for n in scene.nodes if isinstance(n, Polyline) and n.layer == "L-SITE-GRAD"
-             and len(n.points) >= 2]
-    assert grade
-    poly = grade[0]
-    zs = {round(p[1], 3) for p in poly.points}
-    assert len(zs) == 1  # flat fallback — starter authors no spot_elevations
+def test_starter_grade_line_is_flat_off_one_spot_and_follows_several(starter_model):
+    """One spot stands near the north wall; three stand near the south, along the front walk."""
+    def heights(facing):
+        points = _grade_profile(build_elevation(starter_model, facing)).points
+        return {round(z, 3) for _u, z in points}
+
+    assert heights("north") == {-27.0}
+    assert heights("south") == {-27.5, -24.75, -25.0}
 
 
 def _texts(scene) -> set[str]:

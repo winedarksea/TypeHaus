@@ -8,7 +8,18 @@ from typehaus import (Appliance, DeviceKind, DuctSystem, ElectricalDevice, Equip
 # a placed object is written with, so a first placement never needs a hand edit.
 # Rotation 0 puts an object's back at +y (project north).
 
+BASEMENT_PLACEABLES = [
+    # Loose steps up to the escape window's 42" sill; the sash opens over them, hinged west.
+    Furniture(uid="KWW63ACK1W", tag="FU-B-STEPS", type_ref="FURN-STEP-UNIT-36", room="RM-Basement",
+              position=pt(inch(60), inch(27)), rotation=deg(180)),
+]
+
 MAIN_PLACEABLES = [
+    # The sunken patio's chaise, along the west wall (8"), head to the house, facing the open
+    # south sky and the stair. Its elevation is the falling slab's at mid-length (1/8"/ft
+    # over 76", so modelled level each end is 3/8" off); the floor is no room, so it is authored here.
+    Furniture(uid="3P34K7XSPD", tag="FU-Patio-CHAISE", type_ref="FT-CHAISE-NAMMARO", position=pt(inch(21.5), inch(-39)),
+              rotation=deg(0), mount=Mount(kind=MountKind.FLOOR, elevation=inch(-66.47))),
     # Bath 1 (3/4): the shower at the north end, WC and lavatory on the wet wall W-131.
     Fixture(uid="TNB1GH33DQ", tag="FX-Bath1-SHOWER", type_ref="FX-SHOWER-36", room="RM-Bath1",
             position=pt(inch(224.75), inch(288)), rotation=deg(0), wall_ref="W-131",

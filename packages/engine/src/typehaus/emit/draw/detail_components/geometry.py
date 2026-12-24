@@ -211,15 +211,12 @@ def outboard_is_high(wall, direction: str, station: float) -> bool | None:
     the last layer sits on the outboard face. Inferring the outdoor side from the crop
     instead would just reflect the crop's own asymmetry back at us.
     """
-    depth = wall.depth_layers()
-    if len(depth) < 2:
-        return None
     plane = CutPlane(axis=direction, station_m=station)
-    first = ring_intervals(depth[0].polygon, plane)
-    last = ring_intervals(depth[-1].polygon, plane)
-    if not first or not last:
+    # Only what the cut crosses: a layer cut into pieces has some elsewhere along the wall.
+    crossed = [ivs for ly in wall.depth_layers() if (ivs := ring_intervals(ly.polygon, plane))]
+    if len(crossed) < 2:
         return None
-    return sum(last[0]) > sum(first[0])
+    return sum(crossed[-1][0]) > sum(crossed[0][0])
 
 
 def layer_intervals(wall, direction: str, station: float) -> dict:

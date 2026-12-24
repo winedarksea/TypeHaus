@@ -62,6 +62,7 @@ from typehaus.resolve.model_wall_skin import skin_of, wall_skin_uid
 from typehaus.resolve.placeable_bodies import bodied, body_prism
 from typehaus.resolve.site_earth import earth_plane_void_rings, site_grade_elevation_m
 from typehaus.resolve.site_surface import earth_sheet_mesh
+from typehaus.resolve.solid_categories import is_pour_category
 from typehaus.resolve.sweep import sweep_legs
 
 # The site sheet is a presentation surface, not an excavation model: thick enough to read as
@@ -159,7 +160,11 @@ def _solid_geometry(solid: ResolvedSolid, plan) -> ElementGeometry:
             uid=solid.uid, kind=solid.category,
             trades=solid_trades(solid.category, solid_material_ref(plan, solid)),
             parts=(GPart(key="body", solids=(solid.body_mesh,),
-                         material_key=normalize(solid.category), layer_group="structure"),))
+                         material_key=normalize(solid.category), layer_group="structure",
+                         # A cut pour is hatched by its material; other meshes stay unnamed.
+                         catalog=(PartCatalogRef(material_ref=solid_material_ref(plan, solid),
+                                                 role=solid.category, name=solid.tag)
+                                  if is_pour_category(solid.category) else None)),))
     if solid.lifts:  # a falling or dished pour: one mesh on its surface
         from typehaus.resolve.slab_fall import solid_mesh
 

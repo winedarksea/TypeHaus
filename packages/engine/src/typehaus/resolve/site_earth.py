@@ -184,6 +184,8 @@ def _below_grade_floors(
             heated.append(polygon)  # the floor of a heated room, not of a hole left open
             continue
         open_floors.append((solid.tag, polygon, solid.z1_m))
+    open_floors += [(well.tag, Polygon(well.inner_ring), well.floor_z_m)  # a cast court (#191)
+                    for well in getattr(model, "window_wells", ()) if well.cast is not None]
     return open_floors, heated
 
 

@@ -117,6 +117,8 @@ def well_ladder(ctx: CheckContext) -> list[Finding]:
         if r.depth_m <= _LADDER_DEPTH_M + _TOL:
             out.append(_pass(_LADDER, f"{r.tag} is {depth:.1f}\" rim to floor: no ladder is "
                              "required at 44\" or less", code))
+        elif r.cast is not None:
+            out.append(_steps(r, depth, code))
         elif not r.ladder_rungs:
             out.append(_fail(_LADDER, f"{r.tag} is {depth:.1f}\" deep and the standard has no "
                              "ladder row", (r.tag,), code))
@@ -137,6 +139,24 @@ def well_ladder(ctx: CheckContext) -> list[Finding]:
     return out
 
 
+def _steps(r, depth: float, code: str) -> Finding:
+    """A cast court's way out: the stair it names, clear of the 36" in front of the window."""
+    cast, tags = r.cast, tuple(t for t in (r.tag, r.cast.steps_ref) if t)
+    if not cast.steps_found:
+        return _fail(_LADDER, f"{r.tag} is {depth:.1f}\" deep and "
+                     + (f"{cast.steps_ref} does not climb out of it (a resolved stair, on its "
+                        "floor, to its notch or rim)" if cast.steps_ref else
+                        "names no stair (WindowWell.steps_ref)")
+                     + "; R310.2.3.1 requires a ladder or steps", tags, code)
+    reach = cast.steps_encroachment_m
+    if reach > _MAX_ENCROACH_M + _TOL:
+        return _fail(_LADDER, f"{cast.steps_ref} stands {reach / _IN:.1f}\" inside the 36\" "
+                     f"clear square in front of {r.opening_tag} (6\" max)", tags, code)
+    return _pass(_LADDER, f"{r.tag} is {depth:.1f}\" deep and {cast.steps_ref} climbs out of it, "
+                 + (f"{reach / _IN:.1f}\" into" if reach > _TOL else "clear of")
+                 + f" the 36\" square in front of {r.opening_tag}", code)
+
+
 def _group_one(ctx: CheckContext) -> bool:
     from typehaus.checks.code.mn_residential.foundation_protection import _group_one_soils
     from typehaus.checks.soil import site_soil_class
@@ -153,7 +173,14 @@ def well_drainage(ctx: CheckContext) -> list[Finding]:
         return [_na(_DRAIN, "no window well is modelled", (), code)]
     out = []
     for r in records:
-        if r.drain in ("standpipe", "stone_to_footing_drain") and r.drain_tile:
+        if r.cast is not None and r.cast.slab_thickness_m > 0 and not r.cast.opening_rings:
+            out.append(_fail(_DRAIN, f"{r.tag}'s floor slab has no opening to the stone under it, "
+                             "so rain has no way to the drain", (r.tag,), code))
+        elif r.drain == "stone_to_footing_drain" and r.cast is not None \
+                and not r.drain_column_m3:
+            out.append(_fail(_DRAIN, f"{r.tag}'s stone does not reach {r.bed_tag}'s footing tile",
+                             (r.tag,), code))
+        elif r.drain in ("standpipe", "stone_to_footing_drain") and r.drain_tile:
             how = "a standpipe" if r.drain == "standpipe" else "a stone column down the wall"
             out.append(_pass(_DRAIN, f"{r.tag} drains by {how} to {r.bed_tag}'s footing tile",
                              code))

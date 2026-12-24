@@ -104,6 +104,7 @@ def present(scene: Scene, model: ResolvedModel, plane: CutPlane, crop=None,
     framed: dict[str, list[Polygon]] = {}
     sticks: list[Polygon] = []   # chords and webs: no heavy line, a truss is mostly air
     pours: list[Polygon] = []
+    beds: list[Polygon] = []
     batts: list[Polygon] = []
     drains: list[Polygon] = []
     dropped: set[tuple[Pt, ...]] = set()
@@ -147,6 +148,8 @@ def present(scene: Scene, model: ResolvedModel, plane: CutPlane, crop=None,
             continue
         if solid is not None and is_pour_category(solid.category):
             pours.append(ring)
+        if solid is not None and solid.category == "window_well_stone":
+            beds.append(ring)   # a court's gravel lies on the ground
         if node.uid:
             framed.setdefault(node.uid or "", []).append(ring)
             if (node.tag or "").endswith(STICK):
@@ -166,7 +169,7 @@ def present(scene: Scene, model: ResolvedModel, plane: CutPlane, crop=None,
     concrete = union_all(pours)
     cut = Cut(union_all(list(by_uid.values())), by_uid)
     under, bedded = _under_slab(model, plane, crop or _window(span), cut.solid)
-    earth, ground = _ground(model, plane, cut, crop, pours, span, bedded)
+    earth, ground = _ground(model, plane, cut, crop, pours, span, bedded + beds)
     cut.ground, cut.earth = ground, earth
     cut.drains = _parts(intersection(union_all(drains), earth)) if drains else []
     edges = crop if beyond else None

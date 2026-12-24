@@ -36,11 +36,10 @@ def emit_tone(b: SceneBuilder, model: ResolvedModel, view: ElevationView,
     walls = [p.geometry for p in pieces if p.candidate.family in ("body", "trim", "door", "sash")]
     glass = [p.geometry for p in pieces if p.candidate.family == "glaz"]
     if shade is not None and walls:
-        _fill(b, overlay.intersection(shade, overlay.union_all(walls)), SHADOW)
+        _fill(b, overlay.intersection(shade, _areas(overlay.union_all(walls))), SHADOW)
     if glass:
-        panes = shapely.MultiPolygon(
-            polygon_parts(overlay.intersection(overlay.union_all(glass), sky)))
-        dark = overlay.intersection(panes, shade) if shade is not None else Polygon()
+        panes = _areas(overlay.intersection(_areas(overlay.union_all(glass)), sky))
+        dark = _areas(overlay.intersection(panes, shade)) if shade is not None else Polygon()
         _fill(b, overlay.difference(panes, dark) if not dark.is_empty else panes, GLASS)
         _fill(b, dark, GLASS_IN_SHADOW)
 
@@ -80,7 +79,8 @@ def _shadows(casters: Sequence[tuple[float, BaseGeometry]], pieces: Sequence[Vis
     out = []
     for members in planes.values():
         depth = min(p.candidate.near_depth for p in members)
-        wall = overlay.intersection(overlay.union_all([p.geometry for p in members]), sky)
+        wall = _areas(overlay.intersection(
+            _areas(overlay.union_all([p.geometry for p in members])), sky))
         if wall.is_empty:
             continue
         for near, shape in casters:
@@ -88,7 +88,12 @@ def _shadows(casters: Sequence[tuple[float, BaseGeometry]], pieces: Sequence[Vis
             if _NEAREST_M < reach < _FARTHEST_M:
                 cast = overlay.intersection(_swept(shape, reach), wall)
                 out += polygon_parts(cast)
-    return shapely.MultiPolygon(polygon_parts(overlay.union_all(out))) if out else None
+    return _areas(overlay.union_all(out)) if out else None
+
+
+def _areas(shape: BaseGeometry) -> shapely.MultiPolygon:
+    """``shape`` without the stray lines an overlay leaves, which the next overlay refuses."""
+    return shapely.MultiPolygon(polygon_parts(shape))
 
 
 def _swept(shape: BaseGeometry, reach: float) -> BaseGeometry:

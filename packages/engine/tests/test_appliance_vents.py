@@ -131,8 +131,8 @@ def test_an_all_electric_house_is_not_applicable() -> None:
 #: starter_basis.md section 19: (developed ft, 90s, 45s, equivalent, limit ft, supports,
 #: outdoor ft).
 STARTER = {
-    "flue": (20.08, 5, 2, 6, 50, 3, 3.47),
-    "combustion_air": (20.03, 6, 2, 7, 45, 4, 2.97),
+    "flue": (24.18, 5, 4, 7, 45, 6, 3.45),
+    "combustion_air": (26.90, 7, 2, 8, 40, 6, 2.90),
 }
 
 

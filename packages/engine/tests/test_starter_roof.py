@@ -127,7 +127,7 @@ def test_rain_gardens_match_their_note(ctx) -> None:
         assert roof == pytest.approx(870.0, abs=0.5)
         assert ponding_volume_m3(garden) * 35.3147 == pytest.approx(held, abs=0.1)
     counts = Counter(p.source_ref.split("-")[1] for p in ctx.model.plants)
-    assert counts == {"RF": 97, "RB": 130, "DOOR": 2}
+    assert counts == {"RF": 97, "RB": 130, "DOOR": 2, "COURT": 7}
 
 
 def test_dormer_front_is_closed_from_siding_to_shingles(ctx) -> None:

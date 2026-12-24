@@ -109,8 +109,10 @@ from typehaus.library.hvac import (
 from typehaus.library.materials import ALL_MATERIALS
 from typehaus.library.overrides import with_product_refs
 from typehaus.library.placeables import (
+    CHAISE_NAMMARO,
     ELECTRIC_HOIST_PA200,
     MICROWAVE_COUNTERTOP_NN_SN686S,
+    NAMMARO_CHAISE_PRODUCT,
     SEKTION_CASEWORK_TYPES,
     STARTER_APPLIANCE_TYPES,
     STARTER_CASEWORK_TYPES,
@@ -119,7 +121,11 @@ from typehaus.library.placeables import (
     STARTER_FURNITURE_TYPES,
 )
 from typehaus.library.plants import PLANT_MATERIALS, PLANT_TYPES
-from typehaus.library.railings import ALL_RAILING_TYPES, RAILING_PRODUCTS
+from typehaus.library.railings import (
+    ALL_RAILING_TYPES,
+    RAILING_EXT_STEEL_HANDRAIL_KIT,
+    RAILING_PRODUCTS,
+)
 from typehaus.library.stair_kits import (
     MYLEN_CONDOR_60,
     MYLEN_CONDOR_60_CLEAR_WIDTH,
@@ -130,6 +136,8 @@ from typehaus.library.stair_kits import (
     mylen_condor_60,
 )
 from typehaus.library.window_wells import (
+    BLOCK_WELL_STANDARD,
+    CAST_WELL_ROW,
     WINDOW_WELL_COVER,
     WINDOW_WELL_LADDER,
     WINDOW_WELL_PRODUCTS,
@@ -224,6 +232,7 @@ __all__ = [
     "INT_2X6_STAGGERED_PLUMBING",
     "STARTER_FLOOR",
     "STARTER_FURNITURE_PRODUCTS", "STARTER_FURNITURE_TYPES",
+    "CHAISE_NAMMARO", "NAMMARO_CHAISE_PRODUCT",
     "STARTER_CASEWORK_TYPES",
     "SEKTION_CASEWORK_TYPES",
     "ELECTRIC_HOIST_PA200",
@@ -235,13 +244,14 @@ __all__ = [
     "ALL_DOOR_TYPES",
     "DT_POCKET_INT_36",
     "DT_POCKET_INT_48",
-    "ALL_RAILING_TYPES",
+    "ALL_RAILING_TYPES", "RAILING_EXT_STEEL_HANDRAIL_KIT",
     "RAILING_PRODUCTS",
     "WINDOW_TYPES_16_INCH_MODULE",
     "MYLEN_CONDOR_60", "MYLEN_CONDOR_60_CLEAR_WIDTH", "MYLEN_CONDOR_60_DETAIL",
     "MYLEN_CONDOR_60_RISE", "MYLEN_CONDOR_60_TREAD_THICKNESS", "STAIR_KIT_PRODUCTS",
     "mylen_condor_60",
     "PLANT_MATERIALS", "PLANT_TYPES",
+    "BLOCK_WELL_STANDARD", "CAST_WELL_ROW",
     "WINDOW_WELL_ROWS", "WINDOW_WELL_COVER", "WINDOW_WELL_LADDER", "WINDOW_WELL_PRODUCTS",
     "ALL_ELECTRICAL_DEVICE_TYPES",
     "ALL_REGISTER_TYPES",

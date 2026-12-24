@@ -251,6 +251,10 @@ before a release, so after changing what one covers, name its file.
   graded as drawn (`resolve/window_well_ladder.py`). Graded by `code.R310_2_3_window_well` / `_1_well_ladder` /
   `_2_well_drainage` / `R310_4_well_cover`, billed in `[window_wells]`. A window in bare
   concrete takes a cast-in buck, wrap and pan (`resolve/concrete_window_buck.py`).
+  A `cast_concrete` row is an open sunken court poured with the house wall (decision #191,
+  `resolve/window_well_cast.py`): walls, footing, stone, a slab with drain openings and a stair notch
+  (`steps_ref` names a `Stair`, no ladder or cover); `structural.cast_well_wall` grades it as drawn
+  against Minn. R. 1309.0404 Table R404.1.1(5)-(7).
 - **A truss attic is reached by an `AtticAccess`** (decisions #169, #173, `model/attic_access.py`):
   on any storey, each attic region (flat ceilings under its trussed roofs,
   `resolve/attic_regions.py`) over 30 sf at 30" needs a ceiling hatch; no stair counts, and a
@@ -377,7 +381,7 @@ A printed sheet is composed of **views with stable ids** (decision #183, `docs/p
 cite `view_index(model).cite("schedule.doors")`, never a sheet number, and group sheets in
 `[[print.sheets]]`. Sheets print builder's words: no model tag or check id. Views group onto sheets
 by default, plans of a series share a scale and place, and a set that loses a controlling dimension
-is not issued (decision #191); `--field` adds one-job task pages.
+is not issued (decision #192); `--field` adds one-job task pages.
 
 ## Engineering, and the two gates
 

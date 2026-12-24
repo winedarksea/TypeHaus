@@ -9,6 +9,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 from typehaus.emit.draw.elevation_annotate import grade_datum
+from typehaus.emit.draw.foundation_court_notes import court_notes
 from typehaus.emit.draw.foundation_frost_notes import frost_notes
 from typehaus.emit.draw.foundation_geometry import narrow_joints
 from typehaus.emit.draw.foundation_holds import cast_holds, holds_on
@@ -75,6 +76,7 @@ def foundation_general_notes(model: ResolvedModel,
     notes.extend(_joint_notes(model, marks))
     notes.extend(_drainage_notes(model))
     notes.extend(_waterproofing_notes(model, marks))
+    notes.extend(court_notes(model))
     if holds := cast_holds(model):
         what = " and ".join(word for word, found in (
             ("straps", any(not h.carries for h in holds)),

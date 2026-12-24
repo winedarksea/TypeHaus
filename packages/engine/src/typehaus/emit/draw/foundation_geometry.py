@@ -43,9 +43,17 @@ def merged(shapes: list[BaseGeometry]) -> list[Polygon]:
                     .buffer(-_JOIN_M, join_style="mitre").simplify(1e-3)) if shapes else []
 
 
-def structures(model: ResolvedModel) -> list[Polygon]:
-    """One polygon per connected set of foundation walls: a house, a garage, a court."""
-    return merged([concrete_polygon(wall) for wall in foundation_walls(model)])
+def court_walls(model: ResolvedModel) -> list[Polygon]:
+    """A cast court's walls (#191): one pour with the wall they start at."""
+    return [Polygon(ring) for well in model.window_wells if well.cast is not None
+            for ring in well.cast.wall_plan]
+
+
+def structures(model: ResolvedModel, courts: bool = True) -> list[Polygon]:
+    """One polygon per connected set of foundation walls: a house, a garage, a court.
+    ``courts=False`` leaves off a cast window court, whose corner is not the house's."""
+    return merged([concrete_polygon(wall) for wall in foundation_walls(model)]
+                  + (court_walls(model) if courts else []))
 
 
 @dataclass(frozen=True)

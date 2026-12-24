@@ -189,6 +189,13 @@ ROWS: tuple[C, ...] = (
     *(C(name, trade="earth", also_trades=("drainage",), ifc_class=_GEO,
         ifc_predefined="USERDEFINED", ifc_object_type=name.upper(), billed_elsewhere=True)
       for name in ("window_well_stone", "window_well_drain_column")),
+    # A cast court's strip and floor (#191). Not slab-family: its floor joins the open
+    # excavation floors by record, and no reader takes it for a Slab element.
+    *(C(name, trade="concrete", also_trades=("earth",), ifc_class="IfcBuildingElementProxy",
+        ifc_predefined="USERDEFINED", ifc_object_type=name.upper(), elevation_family=None,
+        finish_group="element", billed_elsewhere=True, collision=_HARD, supports_on_top=True,
+        is_pour=True)
+      for name in ("window_well_footing", "window_well_slab")),
     _trim("window_well_cover", "earth", elevation="body"),
     _trim("window_well_ladder", "earth", ifc=_ACC, elevation=None),
     # A slab's drawn base course: re-filed by its layer's material, as the takeoff bills it.

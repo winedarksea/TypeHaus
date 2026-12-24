@@ -262,6 +262,8 @@ def _fitting(model: ResolvedModel, piece: VisiblePiece) -> str | None:
         rail = next((r for r in model.plan.elements_of_kind("Railing") if r.uid == uid), None)
         if rail is None or rail.role == "handrail":
             return "Handrail" if rail is not None else None
+        if rail.gate:
+            return f"Gate, {feet_inches(rail.height.inches)} high"
         above = "stair nosings" if rail.serves_stair else "the deck"
         return f"Guard, {feet_inches(rail.height.inches)} above {above}"
     return None

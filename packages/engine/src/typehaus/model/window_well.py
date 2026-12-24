@@ -4,21 +4,53 @@ The house authors intent: a ``WindowWell`` names the opening it serves and its d
 construction (block courses or a corrugated liner), the stone bed, cover and ladder come
 off the one ``WindowWellStandard``; ``resolve/window_wells.py`` derives the geometry and
 ``checks/code/mn_residential/window_well.py`` grades it against R310.2.3 and R310.4.
+
+A ``cast_concrete`` row makes the well a small sunken court (decision #191): walls poured
+with the basement to the same top and footing, stone inside, and a tight slab over it
+(``resolve/window_well_cast.py``, graded by ``structural.cast_well_wall``).
 """
 
 from __future__ import annotations
 
 from typing import Literal
 
+from typehaus.model.assembly import ConcreteSpec
 from typehaus.model.base import Element, HausModel
 from typehaus.model.registry import register_constructor, register_element
-from typehaus.quantities import Length, inch
+from typehaus.quantities import Length, Point2D, inch
+
+
+class CastWellSpec(HausModel):
+    """A cast well's concrete, steel, footing and floor. Its walls run from the house wall's
+    footing to the house wall's top, so neither elevation is authored."""
+
+    concrete: ConcreteSpec
+    footing_concrete: ConcreteSpec
+    slab_concrete: ConcreteSpec
+    vertical_bar: int
+    vertical_spacing: Length
+    #: ASTM A615 grade, ksi (the table's note c asks for 60).
+    bar_grade_ksi: int = 60
+    #: Soil face to the centre of the vertical bars.
+    bar_centre_from_soil: Length
+    #: Rows of ``horizontal_bar`` up the wall.
+    horizontal_bar: int = 4
+    horizontal_rows: int = 3
+    footing_width: Length = inch(20)
+    footing_depth: Length = inch(8)
+    slab_thickness: Length = inch(4)
+    #: The floor falls this fast away from the house wall. Zero is level.
+    slab_fall_in_per_ft: float = 0.125
+    #: ``(count, bar)`` over the window in the house wall, and at each side of it.
+    lintel_bars: tuple[int, int] | None = None
+    jamb_bars: tuple[int, int] | None = None
 
 
 class WellConstructionRow(HausModel):
-    """One kind of well wall. Block fields apply to ``segmental_block``, steel to the liner."""
+    """One kind of well wall. Block fields apply to ``segmental_block``, steel to the liner,
+    ``cast`` to ``cast_concrete``."""
 
-    kind: Literal["segmental_block", "corrugated_steel"]
+    kind: Literal["segmental_block", "corrugated_steel", "cast_concrete"]
     material_ref: str
     product_ref: str | None = None
     source: str | None = None
@@ -36,6 +68,7 @@ class WellConstructionRow(HausModel):
     catalog_sizes: tuple[tuple[Length, Length, Length], ...] = ()
     flange_anchor_ref: str | None = None
     anchors_per_flange: int = 0
+    cast: CastWellSpec | None = None
 
 
 class WellCoverRow(HausModel):
@@ -92,6 +125,16 @@ class WindowWellStandard(Element):
         return next((r for r in self.rows if r.kind == want), None)
 
 
+class WellNotch(HausModel):
+    """A gap in a cast well's rim for a stair. ``side`` is the well wall it is cut in, in plan
+    words (project north); ``start``/``end`` are project x on a north or south wall, else y."""
+
+    side: Literal["north", "south", "east", "west"]
+    start: Length
+    end: Length
+    sill_elevation: Length
+
+
 @register_element
 class WindowWell(Element):
     """An areaway serving a below-grade emergency escape opening (R310.2.3).
@@ -107,9 +150,16 @@ class WindowWell(Element):
     width: Length | None = None
     drain: Literal["stone_bed", "stone_to_footing_drain", "standpipe"] = "stone_bed"
     cover: bool = True
+    # --- cast_concrete only ---
+    #: Holes formed in the floor slab and filled with its stone, as plan rings.
+    slab_openings: tuple[tuple[Point2D, ...], ...] = ()
+    notch: WellNotch | None = None
+    #: The Stair that climbs out, in place of a ladder (R310.2.3.1's "ladder or steps").
+    steps_ref: str | None = None
 
 
 for _name, _obj in (("WellConstructionRow", WellConstructionRow),
+                    ("CastWellSpec", CastWellSpec), ("WellNotch", WellNotch),
                     ("WellCoverRow", WellCoverRow), ("WellLadderRow", WellLadderRow),
                     ("WindowWellStandard", WindowWellStandard), ("WindowWell", WindowWell)):
     register_constructor(_name, _obj)

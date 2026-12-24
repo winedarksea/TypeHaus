@@ -9,7 +9,7 @@
 
 > **Test the soil before digging.** Nothing here proves the ground drains. The basin must empty
 > within 48 hours (§4). Call Gopher State One Call (811) first, and confirm the front garden's
-> 4'-0" to the street lot line with the city (§5).
+> 9'-0" to the street lot line with the city (§5).
 
 Each garden takes one house downspout and one garage downspout, and holds the first inch of
 rain. The front is in sun. The back is in the house's shade from about September to April and in
@@ -70,12 +70,12 @@ Wisconsin and Nebraska stop at 8", the University of Minnesota allows 4 to 10".
 |---|---|---|---|
 | basement wall | 10.0' | 13.8' | 10' |
 | garage stem | 16.8' | 13.9' | 10' |
-| nearest lot line | **4.0' (street)** | 20.8' | 10', advised |
+| nearest lot line | **9.0' (street)** | 20.8' | 10', advised |
 
 The street line reports UNKNOWN, not FAIL: the 10' is the Manual's advice.
 
 **Buried lines by the front garden** (`plan/site.py`; each now ends where the house takes it).
-Sewer x = 22'-3", about 8' down; gas 21'-3"; power 36'-7"; water 10'-0". The rim runs
+Sewer x = 22'-3", about 8' down; gas 21'-3"; power 36'-7"; water 14'-4". The rim runs
 24'-6" to 34'-3", so each clears the basin by 2' or more. The narrow rim bed on the walk side
 comes within 15" of the gas line and 3" of the sewer: plant it with a hand trowel.
 Minn. Stat. 216D.01 counts powered digging, gardening 12" or deeper and shrub planting 18" or

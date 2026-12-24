@@ -18,6 +18,7 @@ from pathlib import Path
 
 import pytest
 from _helpers import HOUSES
+from shapely.geometry import Polygon
 
 from typehaus.emit.draw.elevation_project import solid_vertices
 from typehaus.resolve import resolve
@@ -245,8 +246,16 @@ def test_solid_voids_survive_into_the_ir(model, geometry) -> None:
     if not with_voids:
         pytest.skip("house has no solids with voids")
     for solid in with_voids:
-        prism = geometry.by_uid(solid.uid).parts[0].solids[0]
-        assert prism.voids == tuple(solid.voids)
+        body = geometry.by_uid(solid.uid).parts[0].solids[0]
+        if solid.body_mesh is None:
+            assert body.voids == tuple(solid.voids)
+            continue
+        # A meshed pour cuts its own holes: its upward faces cover the outline less the voids.
+        up = 0.0
+        for a, b, c in ((body.positions[i] for i in tri) for tri in body.triangles):
+            up += max(0.0, (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])) / 2.0
+        net = Polygon(solid.outline, solid.voids).area
+        assert up == pytest.approx(net, rel=1e-6), solid.tag
 
 
 def test_preview_resolve_skips_the_geometry_stage(model) -> None:

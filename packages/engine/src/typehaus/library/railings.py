@@ -173,6 +173,23 @@ RAILING_EXT_ALUMINUM_ADA_HANDRAIL = RailingType(
             "delivery."),
 )
 
+# A short outdoor flight's rail, bought whole. Not in ALL_RAILING_TYPES: a house lists it.
+RAILING_EXT_STEEL_HANDRAIL_KIT = RailingType(
+    tag="RAILING-EXT-STEEL-HANDRAIL-KIT",
+    name="Exterior black steel two-post handrail kit",
+    post_material="steel-black-powder", rail_material="steel-black-powder",
+    post_width=inch(1.5), rail_diameter=inch(1.5),
+    surface_mount=SurfaceMountSpec(
+        product="kit base", bottom_clearance=inch(1), stair_bottom_clearance=inch(1),
+        base_width=inch(4), display_base_thickness=inch(0.25), display_hole_spacing=inch(2.75),
+        wood_screw_diameter=inch(0.375), wood_screw_length=inch(3),
+        concrete_anchor_diameter=inch(0.375), concrete_anchor_length=inch(3),
+        display_head_width=inch(0.56), display_head_height=inch(0.25),
+        source="Representative 4 in. floor flange, 3/8 x 3 in. wedge anchors; use the kit's own"),
+    source="Generic retail two-post outdoor handrail for 3-5 steps: 1-1/2 in. round grip, posts "
+           "on floor flanges. No product read: CONFIRM the grip (R311.7.8.5) and the reach",
+)
+
 ALL_RAILING_TYPES = (
     RAILING_EXT_ALUMINUM_FASCIA,
     RAILING_INT_STAIR_GUARD,

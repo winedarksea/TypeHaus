@@ -19,6 +19,7 @@ from typehaus.emit.draw.detail_components.geometry import (
 from typehaus.emit.draw.lineweights import CUT, PROFILE
 from typehaus.emit.draw.scene import IRNode, Polyline
 from typehaus.quantities import M_PER_IN
+from typehaus.resolve.geometry_slice import CutPlane, ring_intervals
 
 
 def grade_line(u0: float, u1: float, grade_z: float, wall_face_u: float) -> list[IRNode]:
@@ -132,6 +133,10 @@ def build_below_grade_components(model, wall, crop, direction: str,
     site = model.plan.project.site
     if site.grade is None or crop is None or not faces_soil(wall):
         return []
+    plane = CutPlane(axis=direction, station_m=station)
+    if any(w.cast is not None and w.wall_tag == wall.tag and ring_intervals(w.inner_ring, plane)
+           for w in model.window_wells):
+        return []  # an open court here, drawn from its own solids (#191)
     (cu0, cz0), (cu1, cz1) = crop
     grade_z = site.grade.meters
     if not (cz0 < grade_z < cz1):

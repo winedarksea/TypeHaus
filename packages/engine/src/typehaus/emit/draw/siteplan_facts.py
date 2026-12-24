@@ -96,9 +96,11 @@ def nearest_yard_wall(model: ResolvedModel, a, b) -> tuple[tuple[float, float], 
 
 
 def kept_m(model: ResolvedModel, a, b) -> float | None:
-    """The lot line ``a`` to ``b`` to the nearest building."""
+    """The lot line ``a`` to ``b`` to the nearest building, a cast court's walls included (#191)."""
     line = LineString([a, b])
-    return min((b.footprint.distance(line) for b in buildings(model)), default=None)
+    built = [b.footprint for b in buildings(model)]
+    built += [Polygon(well.outer_ring) for well in model.window_wells if well.cast is not None]
+    return min((shape.distance(line) for shape in built), default=None)
 
 
 def setback_rows(model: ResolvedModel, site: Site) -> list[tuple[str, ...]]:
