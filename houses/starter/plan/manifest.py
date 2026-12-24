@@ -17,6 +17,8 @@ from typehaus.library import (
     ALL_DUCT_PRODUCT_TYPES,
     ALL_ELECTRICAL_DEVICE_TYPES,
     CHAISE_NAMMARO,
+    GROUNDING_DEVICE_TYPES,
+    GROUNDING_PRODUCTS,
     NAMMARO_CHAISE_PRODUCT,
     PLANT_MATERIALS,
     PLANT_TYPES,
@@ -31,7 +33,7 @@ from typehaus.library import (
 from typehaus.library.transitions import GENERIC_TRANSITIONS
 
 from plan import (assemblies, attic_access, braced_walls, circuits, ducts, ducts_erv, electrical,
-                  electrical_service, electrical_upper, exhaust, exterior, gas, grounding_types,
+                  electrical_service, electrical_upper, exhaust, exterior, gas,
                   furnace_vent, handrail_types, kitchen, kitchen_types, lighting_types, lineset, mep, mep_equipment, mep_types, millwork, placeables, plumbing, roof,
                   siding_selection, site, supply, views)
 from plan import basement_types, court, earthwork, landscape, window_wells
@@ -71,12 +73,12 @@ _library = Library(
     railing_types=(RAILING_EXT_STEEL_HANDRAIL_KIT, *handrail_types.RAILING_TYPES),
     electrical_device_types=(*ALL_ELECTRICAL_DEVICE_TYPES, *circuits.PANEL_TYPES,
                              *lighting_types.LUMINAIRE_TYPES, *lighting_types.DEVICE_TYPES, *kitchen_types.KITCHEN_DEVICE_TYPES,
-                             *grounding_types.GROUNDING_DEVICE_TYPES),
+                             *GROUNDING_DEVICE_TYPES),
     furniture_types=(*STARTER_FURNITURE_TYPES, *lighting_types.MIRROR_TYPES,
                      basement_types.STEP_UNIT, CHAISE_NAMMARO,
                      *kitchen_types.KITCHEN_FURNITURE_TYPES),
     products=(*STARTER_FURNITURE_PRODUCTS, *handrail_types.HANDRAIL_PRODUCTS, NAMMARO_CHAISE_PRODUCT, TREX_ENHANCE_BASICS_PRODUCT,
-              *grounding_types.GROUNDING_PRODUCTS, *ducts.DUCT_PRODUCTS, *lineset.LINESET_PRODUCTS,
+              *GROUNDING_PRODUCTS, *ducts.DUCT_PRODUCTS, *lineset.LINESET_PRODUCTS,
               *attic_access.ATTIC_HATCH_PRODUCTS, *WINDOW_WELL_PRODUCTS, basement_types.GRAB_BAR,
               *siding_selection.SIDING_PRODUCTS, *mep_types.VANITY_PRODUCTS,
               *lighting_types.LIGHTING_PRODUCTS, *kitchen_types.KITCHEN_PRODUCTS),
