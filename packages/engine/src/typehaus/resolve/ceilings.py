@@ -51,6 +51,7 @@ from typehaus.resolve.ceiling_over import (
 from typehaus.resolve.coatings import coating_tags, layer_depth_m
 from typehaus.resolve.model import ResolvedCeiling, ResolvedModel, ResolvedSolid, Ring
 from typehaus.resolve.overlay import union_all
+from typehaus.resolve.roof_geometry import roof_is_trussed
 from typehaus.resolve.room_paint import paint_room, paint_stack_end, paint_standard
 
 #: A ceiling's layer stack, room side first — the shape ``ResolvedCeiling.layers`` carries.
@@ -78,7 +79,7 @@ def resolve_ceilings(plan: PlanModel, model: ResolvedModel) -> None:
             painter = paint_room(room, face, 0.0, 0.0, standard, "ceilings")
             coatings = coating_tags(plan.library)
             for uid, tag, outline, layers, structure_z, host in _pieces(
-                    plan, storey.tag, room, face, resolved_room.clear_face, model.walls):
+                    model, storey.tag, room, face, resolved_room.clear_face):
                 # The room owns its ceiling's paint (resolve/room_paint.py); no depth moves.
                 layers = tuple(paint_stack_end(list(layers), 0, [painter], plan.library,
                                                envelope=False)[0])
@@ -165,7 +166,7 @@ def _roof_cavity_insulation(plan: PlanModel, model: ResolvedModel, storey_tag: s
     """
     if host != storey_tag:
         return []
-    roof = room_roof_over(plan, storey_tag, room)
+    roof = room_roof_over(model, storey_tag, room, Polygon(outline))
     if roof is None or not roof.assembly:
         return []
     assembly = plan.library.resolve_assembly(roof.assembly)
@@ -207,9 +208,9 @@ def _roof_cavity_insulation(plan: PlanModel, model: ResolvedModel, storey_tag: s
     return solids
 
 
-def _pieces(plan: PlanModel, storey_tag: str, room: Any, face: Polygon,
+def _pieces(model: ResolvedModel, storey_tag: str, room: Any, face: Polygon,
             clear_face: Ring,
-            walls: Sequence[Any] = ()) -> Iterator[tuple[str, str, Ring, Stack, float | None, str]]:
+            ) -> Iterator[tuple[str, str, Ring, Stack, float | None, str]]:
     """``(uid, tag, outline, layers, structure_z, host)`` per ceiling this room resolves.
 
     ``host`` is the storey the ceiling hangs from: the covering deck's, or the room's own
@@ -225,9 +226,10 @@ def _pieces(plan: PlanModel, storey_tag: str, room: Any, face: Polygon,
     (`houses/catlin/CLAUDE.md`). What splits `RM-B-GYM` is the 1 9/16" the EPS band hangs
     below the joists beside it, not the fact that two decks meet in the room.
     """
-    regions = ceiling_regions(plan, storey_tag, face, walls)
+    plan = model.plan
+    regions = ceiling_regions(plan, storey_tag, face, model.walls)
     if not regions:
-        layers, structure_z = _no_deck_stack(plan, storey_tag, room)
+        layers, structure_z = _no_deck_stack(model, storey_tag, room, face)
         if not layers:
             return
         yield (f"{room.uid}-ceiling", f"CEIL-{room.tag}", clear_face, layers, structure_z,
@@ -302,16 +304,29 @@ def _ring(polygon: Polygon) -> Ring:
     return [(float(x), float(y)) for x, y in coords]
 
 
-def _no_deck_stack(plan: PlanModel, storey_tag: str, room: Any) -> tuple[Stack, float | None]:
+def truss_ceiling_z_m(model: ResolvedModel, storey_tag: str, room: Any,
+                      face: Polygon) -> float | None:
+    """The underside of the flat board under the trussed roof over ``room``, else None."""
+    layers, structure_z = _no_deck_stack(model, storey_tag, room, face)
+    source = room_roof_over(model, storey_tag, room, face)
+    roof = next((r for r in model.roofs if source is not None and r.tag == source.tag), None)
+    if structure_z is None or roof is None or not roof_is_trussed(model, roof):
+        return None
+    return structure_z - sum(layer_depth_m(model.plan.library, layer) for layer in layers)
+
+
+def _no_deck_stack(model: ResolvedModel, storey_tag: str, room: Any,
+                   face: Polygon) -> tuple[Stack, float | None]:
     """The stack for a room with nothing decked over it — its own roof's lining, or none.
 
     The elevation is None only for a room following a sloped roof; a room ceilinged flat on
     a truss bottom chord still resolves the storey's own ceiling-height convention, which is
     the plane :mod:`typehaus.resolve.envelope` hangs a `Soffit` from.
     """
-    roof = room_roof_over(plan, storey_tag, room)
+    roof = room_roof_over(model, storey_tag, room, face)
     if roof is None:
         return (), None
+    plan = model.plan
     assembly = plan.library.resolve_assembly(roof.assembly)
     default_lining = assembly.default_lining if assembly is not None else ()
     layers = tuple(room.ceiling_lining or default_lining)

@@ -191,7 +191,10 @@ def resolve_paneling(plan: PlanModel, model: ResolvedModel) -> list[Finding]:
                     if el.substrates and outline:
                         from typehaus.resolve.paneling_substrate import add_paneling_substrates
 
-                        add_paneling_substrates(model, el, model.panelings[-1])
+                        if not add_paneling_substrates(model, el, model.panelings[-1]):
+                            findings.append(_error(
+                                el, f"paneling {el.tag} has substrates, but wall {wall.tag} has "
+                                    "no finish layer to replace"))
     from typehaus.resolve.paneling_trim import resolve_paneling_trim
 
     findings.extend(resolve_paneling_trim(plan, model))

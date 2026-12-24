@@ -18,7 +18,12 @@ from typehaus.hardware.snow_retention import (
 from typehaus.model.enums import ConnectorKind
 from typehaus.model.structure import Connector
 from typehaus.resolve.model import ResolvedModel
-from typehaus.resolve.roof_geometry import roof_plane_z, roof_slope_coordinate
+from typehaus.resolve.roof_frame import roof_frame_at
+from typehaus.resolve.roof_geometry import (
+    roof_plane_z,
+    roof_ridge_coordinate,
+    roof_slope_coordinate,
+)
 
 
 @dataclass(frozen=True)
@@ -118,27 +123,14 @@ def snow_retention_layout(model: ResolvedModel, connector: Connector
             or end > along_high + GEOMETRY_TOLERANCE_M
             or not cross_low < cross < cross_high):
         return invalid("rail extent and clamp line must lie inside the roof panel footprint")
-    across = [point[cross_index] for point in roof.footprint]
-    low, high = min(across), max(across)
-    ridge = (low + high) / 2
-    if roof.form != "shed" and abs(cross - ridge) < GEOMETRY_TOLERANCE_M:
+    ridge = roof_ridge_coordinate(roof)
+    if ridge is not None and abs(cross - ridge) < GEOMETRY_TOLERANCE_M:
         return invalid("clamp line must be on a roof slope, clear of the ridge")
-    direction = 1.0 if roof.form == "shed" or cross > ridge else -1.0
-    run = high - low if roof.form == "shed" else (high - low) / 2
-    if run <= GEOMETRY_TOLERANCE_M:
-        return invalid("host roof must have a nonzero slope span")
-    slope = (roof.ridge_z_m - roof.eave_z_m) / run
-    if roof.form == "shed":
-        direction = -1.0
-    factor = math.hypot(1, slope)
     along = tuple(float(i == along_index) for i in range(3))
-    downhill = tuple(direction / factor if i == cross_index else
-                     (-slope / factor if i == 2 else 0.0) for i in range(3))
-    normal = tuple(direction * slope / factor if i == cross_index else
-                   (1 / factor if i == 2 else 0.0) for i in range(3))
+    frame = roof_frame_at(roof, position)
     # The offset roof pan remains at the authored x/y. Layer depth is normal to
     # the roof; its vertical intercept is base * factor, not base / factor.
-    z = roof_plane_z(roof, roof_slope_coordinate(roof, position)) + base * factor
+    z = roof_plane_z(roof, roof_slope_coordinate(roof, position)) + base * frame.factor
     supports = tuple(value for value in seam_stations(roof, model)
                      if start <= value <= end)
     if len(supports) < 2:
@@ -148,7 +140,7 @@ def snow_retention_layout(model: ResolvedModel, connector: Connector
     if clips is None:
         return invalid("no flat pan interval accommodates the SnoClip foot clear of splices")
     layout = SnowRetentionLayout(
-        roof.tag, (position[0], position[1], z), along, downhill, normal,
+        roof.tag, (position[0], position[1], z), along, frame.downhill, frame.normal,
         start - centre, end - centre, tuple(s - centre for s in supports),
         tuple(s - centre for s in clips),
         tuple((a - centre, b - centre) for a, b in segments), layer.material_ref,

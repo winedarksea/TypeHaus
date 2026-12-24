@@ -32,7 +32,6 @@ from typehaus.findings import Finding, Result, Severity
 from typehaus.model.electrical import BoxRow, BoxStandard
 from typehaus.model.placeable_frame import PlaceableFrame
 from typehaus.model.placeable_symbols._leviton_9880 import LEVITON_9880_SYMBOL
-from typehaus.model.refs import FollowRoof
 from typehaus.resolve.box_supports import Furring, ceiling_fit, support_fields, support_solid
 from typehaus.resolve.ceiling_over import ceiling_channel_depth_m
 from typehaus.resolve.coatings import layer_depth_m
@@ -54,6 +53,7 @@ from typehaus.resolve.roof_geometry import (
     roof_slope_factor,
     roof_underside_depth_m,
 )
+from typehaus.resolve.sloped_ceiling import follow_roof_face_at
 
 Vec3 = tuple[float, float, float]
 _DOWN: Vec3 = (0.0, 0.0, -1.0)
@@ -247,14 +247,11 @@ class _Stage:
         return best
 
     def _sloped(self, ceiling: Any, xy: tuple[float, float]) -> tuple[float, Vec3] | None:
-        room = self.model.plan.by_tag(ceiling.room_ref)
-        if room is None or not isinstance(room.ceiling, FollowRoof):
+        face = follow_roof_face_at(self.model, ceiling.room_ref, xy)
+        if face is None:
             return None
-        roof = self.roofs.get(room.ceiling.roof_ref)
-        depth = None if roof is None else roof_underside_depth_m(self.model, roof, room.tag)
-        if depth is None:
-            return None
-        return roof_height_at(roof, xy) - depth, _slope_axis(roof, xy)
+        z, roof = face
+        return z, _DOWN if roof is None else _slope_axis(roof, xy)
 
     def _roof_face(self, roof: Any, xy: tuple[float, float], room: str | None) -> _Face | None:
         assembly = self.model.plan.library.resolve_assembly(roof.assembly)

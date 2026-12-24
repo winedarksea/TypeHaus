@@ -39,6 +39,8 @@ from typehaus.resolve.room_paint import RoomPaint
 from typehaus.resolve.rooms import wall_lining_overrides
 from typehaus.resolve.sheathing_corner import butt_layers, course_band
 from typehaus.resolve.tee_interrupt import core_indices, framing_envelope
+from typehaus.resolve.wall_alignment import axis_offset_from_interior
+from typehaus.resolve.wall_refs import wall_reference_findings
 
 _EPS = 1e-4  # meters — cavity-insulation coincidence tolerance
 _DIRECTION_EPS = 1e-9
@@ -138,41 +140,6 @@ def _added_thicknesses(layers: list,
     return out
 
 
-def _axis_offset_from_interior(layers: list, added: list, alignment: object,
-                               total: float) -> float:
-    """Where the node-to-node axis sits, measured from the interior face outward.
-
-    ``FaceRef.offset`` shifts the axis off the named face, positive = further outboard.
-    That is what lets a layer be added to one side of an existing wall without moving the
-    layer that actually holds the datum — e.g. lining the sauna side of a bearing wall
-    while the concrete stays centred on the structural grid.
-    """
-    base = _face_offset_from_interior(layers, added, alignment, total)
-    shift = getattr(alignment, "offset", None) if alignment is not None else None
-    return base + (shift.meters if shift is not None else 0.0)
-
-
-def _face_offset_from_interior(layers: list, added: list, alignment: object,
-                               total: float) -> float:
-    if alignment is None:
-        return total / 2.0
-    role = getattr(alignment, "role", "center")
-    if role in ("center", ""):
-        return total / 2.0
-    # face:<name>-ext / face:<name>-int -> the outboard/inboard face of that layer.
-    target = role.replace("face:", "")
-    pos = 0.0
-    for (layer, add_t, cav) in added:
-        pos_out = pos + add_t
-        lname = getattr(layer, "name", "")
-        if add_t == 0.0 and not cav and getattr(layer, "slot", None) is None:
-            continue  # a coating: the fuzzy name match must never bind a face to it
-        if target.startswith(lname) or lname.startswith(target.split("-")[0]):
-            return pos_out if target.endswith("ext") else pos
-        pos = pos_out
-    return total / 2.0
-
-
 def site_grade_elevation_m_from_plan(plan: PlanModel) -> float:
     """Finished grade in the project frame, or the main-floor datum when unstated.
 
@@ -225,7 +192,7 @@ def resolve_wall_geometry(plan: PlanModel, wall, storey_tag: str, z0: float,
     coatings = coating_tags(plan.library)
     added = _added_thicknesses(stack, coatings)
     total = sum(a for (_l, a, _c) in added)
-    axis_from_int = _axis_offset_from_interior(stack, added, wall.alignment, total)
+    axis_from_int = axis_offset_from_interior(added, wall.alignment, total, asm.interfaces)
 
     ext0 = endpoint_extensions.get((wall.tag, "start"), 0.0)
     ext1 = endpoint_extensions.get((wall.tag, "end"), 0.0)
@@ -694,8 +661,8 @@ def classify_storey_junctions(plan: PlanModel, storey_tag: str) -> list[Resolved
     for wall in _walls(plan, storey_tag):
         start = nodes.get(wall.start_node)
         end = nodes.get(wall.end_node)
-        if start is None or end is None:
-            continue
+        if start is None or end is None or plan.library.resolve_assembly(wall.assembly) is None:
+            continue  # not built, and reported (``wall_refs``): it meets nothing
         direction = unit(sub(end, start))
         if length(direction) <= _DIRECTION_EPS:
             continue
@@ -1028,6 +995,8 @@ def resolve_storey_walls(plan: PlanModel, storey_tag: str, z0: float, z1: float,
     nodes = _storey_nodes(plan, storey_tag)
     out: list[ResolvedWall] = []
     for wall in _walls(plan, storey_tag):
+        findings.extend(wall_reference_findings(plan, wall, storey_tag, nodes,
+                                                lining_overrides.get(wall.tag)))
         rw = resolve_wall_geometry(
             plan, wall, storey_tag, z0, z1, endpoint_extensions,
             is_foundation=wall.element_kind == "FoundationWall",

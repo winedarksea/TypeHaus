@@ -36,6 +36,7 @@ from typehaus.resolve.framing.roof import frame_roofs
 from typehaus.resolve.framing.soffit import frame_soffits
 from typehaus.resolve.framing.solver import frame_model
 from typehaus.resolve.framing.truss_wall import frame_truss_walls
+from typehaus.resolve.gable_walls import ridge_crossing_findings
 from typehaus.resolve.geometry import length, pocket_centerline_offset, sub
 from typehaus.resolve.layout_lines import lines_by_wall, resolve_layout_lines
 from typehaus.resolve.mep import resolve_mep
@@ -43,6 +44,7 @@ from typehaus.resolve.millwork import resolve_millwork
 from typehaus.resolve.model import BoundaryCondition, ResolvedModel, ResolvedOpening
 from typehaus.resolve.opening_fireblock import resolve_fireblocks
 from typehaus.resolve.opening_hand import opening_hand, opening_operation
+from typehaus.resolve.opening_refs import opening_reference_findings
 from typehaus.resolve.paneling import resolve_paneling
 from typehaus.resolve.partition_top import apply_partition_tops
 from typehaus.resolve.placeables import resolve_placeables
@@ -121,6 +123,7 @@ def resolve(plan: PlanModel) -> tuple[ResolvedModel, list[Finding]]:
         apply_truss_heel_lift(model)
         apply_roof_planes(model)  # planes + dormer junctions, off the final elevations
         apply_to_roof_wall_tops(model)
+        findings.extend(ridge_crossing_findings(model))
         from typehaus.resolve.wall_abutment import apply_abutment_junctions
 
         apply_abutment_junctions(model)  # a lower roof dying into a taller wall (#174)
@@ -559,6 +562,7 @@ def _resolve_openings(plan: PlanModel, model: ResolvedModel, findings: list[Find
                     )
                 )
                 continue
+            findings.extend(opening_reference_findings(plan, el, storey.tag))
             width, height, is_door, type_ref = _opening_size(plan, el)
             kind = {"Door": "door", "Window": "window",
                     "RoughOpening": "rough_opening"}[el.element_kind]

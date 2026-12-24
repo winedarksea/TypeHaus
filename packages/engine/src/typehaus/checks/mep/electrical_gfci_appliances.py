@@ -116,7 +116,8 @@ def appliance_receptacles(ctx: CheckContext, receptacles: list[tuple[object, str
 
     by_storey: dict[str, list[tuple[object, object]]] = {}
     for device, storey in receptacles:
-        by_storey.setdefault(storey, []).append((device, Point(placed_xy(ctx.model, device))))
+        if (xy := placed_xy(ctx.model, device)) is not None:
+            by_storey.setdefault(storey, []).append((device, Point(xy)))
     reasons: dict[str, str] = {}
     findings: list[Finding] = []
     for item in _items(ctx):

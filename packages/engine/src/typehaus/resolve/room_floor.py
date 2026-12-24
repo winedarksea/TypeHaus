@@ -41,7 +41,7 @@ _RIM_SHIM_M = 0.25 * 0.0254  # a body this near a dish's rim is levelled off it
 def room_floor_elevation(model: ResolvedModel, room: ResolvedRoom) -> float:
     """The absolute elevation (m) of ``room``'s STRUCTURAL floor — subfloor or slab top.
 
-    Defaults to the base of the first wall sharing the room's storey. Where a slab under
+    Defaults to the storey's wall base (:func:`_wall_datum`). Where a slab under
     the room's footprint sits closer to that default than ``SLAB_MATCH_TOLERANCE_M``,
     prefers the slab's top instead (see module docstring).
 
@@ -50,18 +50,7 @@ def room_floor_elevation(model: ResolvedModel, room: ResolvedRoom) -> float:
     what bears on the structure — and for the storey ceiling plane, which is fixed by the
     frame above and does NOT rise when a thicker carpet goes down.
     """
-    wall_z = 0.0
-    for w in model.walls:
-        if w.storey == room.storey:
-            # ``base_ref_z_m``, not ``z0_m``: a clad wall's skin is run down over the mudsill
-            # and rim to lap the foundation (``resolve/platform.extend_walls_to_foundation``),
-            # so its ``z0_m`` is 13 7/16" under the floor it stands on. Reading that put every
-            # main-storey room's floor — and so every ceiling light hung off it — a rim band
-            # too low, and only once enough of the ring was dropped for the first matching
-            # wall to be one of the dropped ones. Whichever wall answers first, the framing
-            # datum is the floor.
-            wall_z = w.base_ref_z_m
-            break
+    wall_z = _wall_datum(model, room.storey)
     if not room.clear_face:
         return wall_z
     centroid = ring_centroid(tuple(room.clear_face))
@@ -69,6 +58,18 @@ def room_floor_elevation(model: ResolvedModel, room: ResolvedRoom) -> float:
     # A falling pour is read at the room's centroid, a dish at its rim (``floor_fall_at``
     # moves it per point), so the base, casing and backing at the walls stay put.
     return best.z1_m + _plane_lift(best, centroid) if best is not None else wall_z
+
+
+def _wall_datum(model: ResolvedModel, storey_tag: str) -> float:
+    """The storey's wall base nearest its own elevation; that elevation where it has no wall.
+
+    A storey also bases walls on a plinth, a stem or a dropped deck, so which one is listed
+    first says nothing. ``base_ref_z_m``, not ``z0_m``: a clad wall's skin is run down over the
+    mudsill and rim to lap the foundation, 13 7/16" under the floor the wall stands on.
+    """
+    elevation = next((s.elevation.meters for s in model.plan.storeys if s.tag == storey_tag), 0.0)
+    return min((w.base_ref_z_m for w in model.walls if w.storey == storey_tag),
+               key=lambda z: (abs(z - elevation), z), default=elevation)
 
 
 def _plane_lift(solid, point) -> float:
@@ -108,7 +109,7 @@ def floor_fall_at(model: ResolvedModel, room: ResolvedRoom, x: float, y: float,
     if not room.clear_face:
         return 0.0
     centroid = ring_centroid(tuple(room.clear_face))
-    wall_z = next((w.base_ref_z_m for w in model.walls if w.storey == room.storey), 0.0)
+    wall_z = _wall_datum(model, room.storey)
     best = _room_slab(model, centroid, wall_z)
     if best is None:
         return 0.0
