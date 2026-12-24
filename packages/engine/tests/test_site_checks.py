@@ -169,3 +169,37 @@ def test_a_stem_gapped_under_a_door_is_still_a_building(catlin_model):
 
     areas = sorted(round(p.area * 10.7639) for p in _foundation_enclosures(_Ctx()))
     assert areas == [576, 1296]  # the garage and the house; the sunken court is a hole
+
+
+def test_a_slab_house_with_no_foundation_wall_is_graded_around_its_walls():
+    """R401.3 falls back to the ground floor's ring, and no paving there is N/A, not silence."""
+    from _helpers import BUNGALOW
+
+    from typehaus.model.site import SpotElevation
+    from typehaus.quantities import ft, inch, pt
+    from typehaus.resolve import resolve
+    from typehaus.resolve.building_enclosures import foundation_enclosures
+    from typehaus.source import load_plan
+
+    model = resolve(load_plan(BUNGALOW).plan)[0]
+    [stem] = foundation_enclosures(model)
+    model.walls = [wall for wall in model.walls if not wall.is_foundation]
+    [ring] = foundation_enclosures(model)
+    assert ring.symmetric_difference(stem).area < 0.02 * stem.area
+
+    def verdicts(cid, grade):
+        x0, y0, x1, y1 = (v / 0.3048 for v in ring.bounds)
+        around = [(x0 - 9, (y0 + y1) / 2), (x1 + 9, (y0 + y1) / 2),
+                  ((x0 + x1) / 2, y0 - 9), ((x0 + x1) / 2, y1 + 9)]
+        spots = tuple(SpotElevation(position=pt(ft(x), ft(y)), elevation=grade)
+                      for x, y in around)
+        report = run_from_model(_model_with_site(model, spot_elevations=spots), [],
+                                tier=Tier.CODE, only=cid)
+        return [f.result.value for f in report.findings if f.check_id == cid]
+
+    datum = model.plan.project.site.grade
+    assert verdicts("code.R401_3_grading", datum - inch(7)) == ["pass"]
+    assert verdicts("code.R401_3_grading", datum) != ["pass"]
+    assert verdicts("code.R401_3_impervious", datum) == ["not_applicable"]
+    model.walls = []
+    assert verdicts("code.R401_3_impervious", datum) == ["unknown"]
