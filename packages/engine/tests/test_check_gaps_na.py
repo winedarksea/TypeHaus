@@ -165,6 +165,27 @@ def test_deep_slab_is_not_slab_on_grade(monkeypatch):
     assert mn_energy._to_finding(row).result is Result.NOT_APPLICABLE
 
 
+def test_energy_table_grades_only_placed_openings(monkeypatch):
+    """A catalog window nobody placed is no part of the envelope, whatever its U-factor."""
+    from typehaus.checks.code import mn_energy
+
+    monkeypatch.setattr(mn_energy, "envelope_geometry", lambda model: None)
+    plan = _plan()
+    plan.library.window_types = tuple(NS(tag=tag, u_factor=NS(u_us=u))
+                                      for tag, u in (("WT-GOOD", 0.25), ("WT-LEAKY", 0.90)))
+    plan.library.door_types = (NS(tag="DT-EXT", exterior=True, u_factor=NS(u_us=0.20)),)
+
+    def verdicts(*type_refs):
+        ctx = _ctx(plan, openings=[NS(type_ref=ref) for ref in type_refs])
+        ctx.profile = NS(climate=mn_energy.MN_ZONE_6)
+        return {f.element_tags: f.result for f in mn_energy.energy_prescriptive(ctx)}
+
+    assert verdicts("WT-GOOD") == {("WT-GOOD",): Result.PASS}
+    assert verdicts("WT-LEAKY", "DT-EXT") == {("WT-LEAKY",): Result.FAIL,
+                                              ("DT-EXT",): Result.PASS}
+    assert verdicts() == {(): Result.UNKNOWN}
+
+
 def test_equipment_fuel_and_library_rows():
     from pydantic import ValidationError
 
