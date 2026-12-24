@@ -32,7 +32,7 @@ from typehaus.source.macros_common import (
     _as_length,
     _copy_tag,
     _meters,
-    _next_tag,
+    _next_plan_tag,
     _nodes,
     _openings,
     _placeable,
@@ -415,7 +415,7 @@ def place_placeable(plan: PlanModel, storey: str, *, type_ref: str, position: XY
     # Project source owns a mixed editable placeables list for each storey.  Keeping all
     # product domains together lets an imported appliance/device use the same journal path.
     list_name = f"{storey.upper()}_PLACEABLES"
-    new_tag = tag or _next_tag(list(plan.storey_elements(storey)), prefix)
+    new_tag = tag or _next_plan_tag(plan, prefix)
     common = {"tag": new_tag, "type_ref": type_ref, "position": pt(x, y),
               "room": _containing_room(plan, storey, (x.meters, y.meters), rooms=rooms)}
     if rotation is not None and float(rotation) % 360.0:

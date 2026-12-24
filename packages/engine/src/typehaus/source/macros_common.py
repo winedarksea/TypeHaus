@@ -56,18 +56,6 @@ def _walls(plan: PlanModel, storey: str) -> list[Wall]:
     return [e for e in plan.storey_elements(storey) if isinstance(e, Wall)]
 
 
-def _next_tag(existing: list, prefix: str) -> str:
-    used = set()
-    for el in existing:
-        t = el.tag
-        if t.startswith(prefix) and t[len(prefix):].isdigit():
-            used.add(int(t[len(prefix):]))
-    n = 1
-    while n in used:
-        n += 1
-    return f"{prefix}{n}"
-
-
 def _plan_tags(plan: PlanModel) -> set[str]:
     return {el.tag for group in plan.elements.values() for el in group}
 

@@ -24,10 +24,9 @@ from typehaus.source.macros_common import (
     XY,
     MacroError,
     _as_length,
-    _next_tag,
+    _next_plan_tag,
     _nodes,
     _openings,
-    _rooms,
     _walls,
 )
 from typehaus.source.macros_geometry import _point_in_polygon
@@ -61,13 +60,13 @@ def place_opening(
     offset = _as_length(along)
     position = from_node(wall.start_node, offset)
     if is_door:
-        new_tag = tag or _next_tag(_openings(plan, storey), "D-")
+        new_tag = tag or _next_plan_tag(plan, "D-")
         element: object = Door(
             tag=new_tag, host=host, type_ref=type_ref, position=position,
             sill_height=_as_length(sill) if sill is not None else None,
         )
     else:
-        new_tag = tag or _next_tag(_openings(plan, storey), "WIN-")
+        new_tag = tag or _next_plan_tag(plan, "WIN-")
         element = Window(
             tag=new_tag, host=host, type_ref=type_ref, position=position,
             sill_height=_as_length(sill) if sill is not None else ft(3),
@@ -90,7 +89,7 @@ def place_rough_opening(plan: PlanModel, storey: str, *, host: str, width: float
     if wall is None:
         raise MacroError(f"no wall {host!r} on storey {storey!r}")
     offset, opening_width, opening_height = _as_length(along), _as_length(width), _as_length(height)
-    new_tag = tag or _next_tag(_openings(plan, storey), "RO-")
+    new_tag = tag or _next_plan_tag(plan, "RO-")
     element = RoughOpening(tag=new_tag, host=host, position=from_node(wall.start_node, offset),
                            width=opening_width, height=opening_height,
                            sill_height=_as_length(sill) if sill is not None else m(0))
@@ -217,21 +216,13 @@ def place_room(
         occ = Occupancy(occupancy)
     except ValueError as exc:
         raise MacroError(f"unknown occupancy {occupancy!r}") from exc
-    new_tag = tag or _next_tag(_rooms(plan, storey), "RM-")
+    new_tag = tag or _next_plan_tag(plan, "RM-")
     room = Room(
         tag=new_tag, seed=pt(_as_length(seed[0]), _as_length(seed[1])), occupancy=occ,
         floor_finish=floor_finish or None,
     )
     op = element_add_op(room, tag=new_tag, hint_list="ROOMS", hint_file=hint_file)
     return MutationResult(ops=[op])
-
-
-def _stairs(plan: PlanModel, storey: str) -> list:
-    return [e for e in plan.storey_elements(storey) if e.element_kind == "Stair"]
-
-
-def _floor_openings(plan: PlanModel, storey: str) -> list:
-    return [e for e in plan.storey_elements(storey) if e.element_kind == "FloorOpening"]
 
 
 def _destination_deck(plan: PlanModel, storey: str, seed: tuple[float, float]):
@@ -297,8 +288,8 @@ def place_stair(
     x1, y1 = x0 + run.meters, y0 + width.meters
     outline = (pt(m(x0), m(y0)), pt(m(x1), m(y0)), pt(m(x1), m(y1)), pt(m(x0), m(y1)))
 
-    fo_tag = _next_tag(_floor_openings(plan, up), "FO-")
-    stair_tag = tag or _next_tag(_stairs(plan, up), "ST-")
+    fo_tag = _next_plan_tag(plan, "FO-")
+    stair_tag = tag or _next_plan_tag(plan, "ST-")
     floor_opening = FloorOpening(tag=fo_tag, outline=outline)
     stair = Stair(
         tag=stair_tag, floor_opening=fo_tag, from_storey=storey, to_storey=up,
