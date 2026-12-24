@@ -232,6 +232,27 @@ def test_the_image_ii_gate_is_the_roofing_material_not_the_tag(catlin_model_ro,
     assert gate.image_ii_members(catlin_model_ro, house) == ()
 
 
+def test_rake_and_ridge_trim_follow_the_cladding_layers_setback_by_any_name(
+        catlin_model_ro) -> None:
+    from typehaus.resolve.metal_skin_profiles import PANEL_PROFILES
+    from typehaus.resolve.roof_panel_trim import rake_panel_trim, ridge_panel_closures
+
+    house = next(r for r in catlin_model_ro.roofs if r.form == "gable")
+    edges = [run.edge_name for run in roof_edge_runs(house)]
+    profile = PANEL_PROFILES["standing-seam"]
+
+    def pieces(name, layer=None):
+        roof = dataclasses.replace(house, layer_edge_setbacks=(
+            {"layer": layer or name, **dict.fromkeys(edges, -0.05)},))
+        cladding = SimpleNamespace(name=name)
+        return (rake_panel_trim(roof, profile, 0.1, "steel", cladding),
+                ridge_panel_closures(roof, profile, 0.1, "steel", cladding))
+
+    assert all(pieces("metal"))
+    assert pieces("metal") == pieces("roofing")
+    assert pieces("metal") != pieces("metal", layer="other")  # the setback does move them
+
+
 def test_fascia_edges_keep_the_derived_drip_on_the_garage(catlin_model_ro) -> None:
     roof = next(r for r in catlin_model_ro.roofs if r.tag == "RF-GARAGE")
     # The garage's eaves and north gable carry fascia boards; only the south gable is wrapped.
