@@ -29,6 +29,7 @@ from typehaus.emit.draw.section_keys import Key
 from typehaus.emit.draw.section_levels import emit_ladder, foundation_rungs, rungs, rungs_met
 from typehaus.emit.draw.section_linings import name_linings
 from typehaus.emit.draw.section_marks import cut_marks, headroom_dimensions
+from typehaus.emit.draw.section_own_levels import own_rungs
 from typehaus.emit.draw.section_paving import name_paving
 from typehaus.emit.draw.section_place import LEVEL_LINE, TEXTURE, ClearPaper, broken_round
 from typehaus.emit.draw.section_poche import Cut
@@ -76,7 +77,8 @@ def annotate_building_section(nodes: list[IRNode], cut: Cut, model: ResolvedMode
     edge = max(u1 + (paper.inches(_BUBBLE_GUTTER_IN) if right_bubbles else room),
                soil_right + room)
     ground_top = max((z for run in cut.ground for _u, z in run), default=z0)
-    ladder = (rungs_met if met_only else rungs)(model, plane, cut, crop)
+    apart = own_rungs(model, plane, cut, crop) if crop is not None and not met_only else []
+    ladder = apart or (rungs_met if met_only else rungs)(model, plane, cut, crop)
     if crop is not None:   # an uncropped cut says it under each footing
         ladder = sorted([*ladder, *foundation_rungs(model, cut)], key=lambda rung: rung.z_in)
     emit_ladder(b, paper, ladder, edge,

@@ -377,8 +377,8 @@ views = [{ id = "elevation.east", scale = "3/16" }, { id = "elevation.west", sca
 
 [[print.sheets]]
 number = "A-302"
-title = "Study void and stair hall sections"
-views = [{ id = "section.SL-S-STUDY", scale = "1/2" }, { id = "detail.SL-D-STAIRVOID", scale = "1/2" }]
+title = "Study void, stair hall and garage sections"
+views = [{ id = "section.SL-S-STUDY", scale = "1/2" }, { id = "detail.SL-D-STAIRVOID", scale = "1/2" }, { id = "section.garage", scale = "1/4" }]
 
 [[print.sheets]]
 number = "A-303"

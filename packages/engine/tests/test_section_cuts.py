@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import pytest
 
+from typehaus.emit.draw.elevation_annotate import feet_inches_signed
 from typehaus.emit.draw.section_cuts import _building_cuts, building_cuts, uncut_stairs
 from typehaus.model.enums import SliceKind
 from typehaus.model.views import Slice
@@ -20,6 +21,18 @@ def test_a_ridge_the_centre_cut_crosses_needs_no_cross_cut(catlin_model_ro):
     cores = {layer.material_ref for tag in cut.walls
              for layer in catlin_model_ro.wall(tag).layers if layer.function == "structure"}
     assert len(cores) == 2
+
+
+def test_a_garage_section_gives_the_garages_own_levels(catlin_model_ro):
+    from typehaus.emit.draw.section import build_annotated_section
+
+    (cut,) = [cut for cut in building_cuts(catlin_model_ro) if cut.id == "section.garage"]
+    words = [n.content for n in build_annotated_section(catlin_model_ro, cut.view).nodes
+             if n.node == "text"]
+    assert not [w for w in words if "SECOND FLOOR" in w or "MAIN FLOOR" in w]
+    (plate,) = [w for w in words if w.startswith("Top of wall plate")]
+    wall = max(w.z1_m for w in catlin_model_ro.walls if w.storey == "garage")
+    assert plate.endswith(feet_inches_signed(wall))
 
 
 @pytest.fixture(scope="module")
