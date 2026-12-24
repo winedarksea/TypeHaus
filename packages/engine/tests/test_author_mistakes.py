@@ -7,7 +7,8 @@ from __future__ import annotations
 
 from test_envelope_resolution import _envelope_plan
 
-from typehaus.model import ConstructionRule
+from typehaus.model import ConstructionRule, WallPaneling, inch
+from typehaus.model.paneling import PanelingSubstrate
 from typehaus.resolve import resolve
 
 
@@ -38,3 +39,14 @@ def test_a_construction_rule_with_an_unknown_predicate_is_named():
     _, findings = resolve(_with_library(_envelope_plan(), construction_rules=(rule,)))
     _named(findings, "integrity.construction_rule", "CR-X", rule.applies_to,
            "wall:framed_on_concrete")
+
+
+def test_substrates_on_a_wall_with_no_finish_layer_are_an_error_not_a_crash():
+    plan = _envelope_plan()
+    band = WallPaneling(uid="PANEL00009", tag="WP-X", room="RM-M", material_ref="wood",
+                        replaces_wall_finish=True, 
+                        substrates=(PanelingSubstrate(material_ref="wood", thickness=inch(0.5)),))
+    model, findings = resolve(plan.with_elements(
+        "main", (*plan.storey_elements("main"), band)))
+    assert _errors(findings, "integrity.paneling_ref")
+    assert {p.tag for p in model.panelings} == {"WP-X"}  # the band stands, its substrate does not
