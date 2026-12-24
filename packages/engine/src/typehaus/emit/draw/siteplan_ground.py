@@ -4,12 +4,11 @@ from __future__ import annotations
 
 import math
 
-from shapely.geometry import LineString, Point, Polygon
+from shapely.geometry import LineString, Polygon
 
 from typehaus.emit.draw.floor_sheet.canvas import NOTE, Canvas, polygons
 from typehaus.emit.draw.lineweights import CUT, LIGHT, PROFILE, REFERENCE
 from typehaus.emit.draw.plan_window_wells import well_title
-from typehaus.emit.draw.siteplan import _primary_footprint
 from typehaus.emit.draw.siteplan_beds import bed_outlines, pocket_points
 from typehaus.emit.draw.siteplan_frame import ring_in, shape_in, to_in
 from typehaus.emit.draw.structural_common import feet_inches
@@ -18,6 +17,8 @@ from typehaus.emit.draw.trade_sheet.place import Labels
 from typehaus.emit.draw.trade_sheet.sheet import swatch
 from typehaus.model.project import Site
 from typehaus.quantities import M_PER_IN
+from typehaus.resolve.building_enclosures import foundation_enclosures
+from typehaus.resolve.lot_falls import paving_falls, spot_falls
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.overlay import difference, union_all
 
@@ -26,7 +27,6 @@ ROOF_EDGE = "A-ANNO-SYMB"
 STORM, BASIN, PLANT, EROSION = "C-STRM-DRAN", "C-STRM-BIOR", "L-PLNT", "C-EROS"
 SLOPE, SYMBOL = "C-TOPO-GRAD", "A-ANNO-SYMB"
 HOUSE_TINT, PAVED_TINT, _BASIN_TINT = "#dcdcdc", "#f0f0f0", "#e2ecdf"
-_SLOPE_BAND_M = 10.0 * 0.3048
 _OVER_PLANT = 8.0      #: and of a plant's circle or a buried drain
 _OVER_ARROW = 60.0     #: what a label pays for an inch of an arrow it covers
 
@@ -80,31 +80,16 @@ def _arrow(c: Canvas, at, toward, length_in: float = _ARROW_IN) -> None:
 
 
 def slopes(c: Canvas, model: ResolvedModel, site: Site) -> list:
-    """Fall away from the foundation in the first ten feet, soil and paving, as arrows; the
+    """Fall away from each foundation in the first ten feet, soil and paving, as arrows; the
     figure each takes, for :func:`slope_figures` once every arrow is down."""
-    footprint = _primary_footprint(model)
-    if footprint is None:
-        return []
-    edge, found = footprint.exterior, []
-    if site.grade is not None:
-        for spot in site.spot_elevations:
-            point = Point(spot.position.xy_m)
-            away = edge.distance(point)
-            if spot.kind != "grade" or footprint.covers(point) \
-                    or not 1e-6 < away <= _SLOPE_BAND_M + 1e-9:
-                continue
-            foot = edge.interpolate(edge.project(point))
-            found.append(((foot.x, foot.y), spot.position.xy_m,
-                          (site.grade.meters - spot.elevation.meters) / away))
-    for surface in site.impervious_surfaces:
-        ring = [p.xy_m for p in surface.outline]
-        far = [edge.distance(Point(p)) for p in ring]
-        if len(ring) < 3 or min(far) > _SLOPE_BAND_M or max(far) - min(far) < 1e-3:
-            continue
-        fall = (surface.near_elevation.meters - surface.far_elevation.meters) / (
-            max(far) - min(far))
-        mid = Polygon(ring).representative_point()
-        found.append(((mid.x, mid.y), ring[far.index(max(far))], fall))
+    enclosures = foundation_enclosures(model)
+    found = [(f.foot, f.at, f.slope) for f in spot_falls(site, enclosures)
+             if f.spot.kind == "grade"]
+    for paving in paving_falls(site, enclosures):
+        ring = [p.xy_m for p in paving.surface.outline]
+        if len(ring) >= 3:
+            mid = Polygon(ring).representative_point()
+            found.append(((mid.x, mid.y), paving.far, paving.slope))
     out = []
     for tail, tip, fall in found:
         at, toward = to_in(tail), to_in(tip)
@@ -251,7 +236,7 @@ def key(site: Site, basins: bool, erosion: bool, utilities: bool, slopes: bool,
         rows.append((_spot_sample, "Proposed finished grade"))
     if slopes:
         rows.append((lambda c, at: _arrow(c, (at[0] - 0.16 * c.per, at[1]), (at[0] + 1e3, at[1])),
-                     "Fall away from the house"))
+                     "Fall away from the building"))
     if water:
         rows.append((lambda c, at: glyphs.closed(c, glyphs.square(at, 0.045 * c.per), STORM,
                                                  fill=glyphs.INK), "DS: downspout"))

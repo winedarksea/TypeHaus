@@ -86,24 +86,6 @@ def _foundation_enclosures(ctx: CheckContext) -> list:
     return foundation_enclosures(ctx.model)
 
 
-def _nearest_enclosure(enclosures: list, point) -> tuple:
-    """``(enclosure, distance to its boundary)`` for the ring ``point`` stands against.
-
-    **The foundation a station is graded against is the nearest one.** A point between two
-    buildings cannot slope away from both, and the code's own exception for drains and
-    swales exists because of it; naming the nearer foundation is what a grading plan does
-    and what the far side being the outlet means. On this site the rule only ever moves one
-    station — the garage's south-west yard point, 2'-0" from the garage and 9'-0" from the
-    house — and both readings pass there.
-    """
-    best, best_distance = None, None
-    for enclosure in enclosures:
-        distance = enclosure.exterior.distance(point)
-        if best_distance is None or distance < best_distance:
-            best, best_distance = enclosure, distance
-    return best, best_distance
-
-
 def _foundation_footprint(ctx: CheckContext):
     """Largest foundation-wall enclosure (the primary building), or None if unavailable."""
     enclosures = _foundation_enclosures(ctx)
