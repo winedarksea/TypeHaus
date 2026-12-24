@@ -11,6 +11,7 @@ from shapely.geometry import box
 from typehaus.emit.draw.floor_sheet.canvas import NAME, TAG, Canvas, pill
 from typehaus.emit.draw.floor_sheet.equipment import pipe_ring
 from typehaus.emit.draw.floor_sheet.features import CASEWORK, FURNITURE, OVERHEAD
+from typehaus.emit.draw.floor_sheet.garage_board import garage_board_note
 from typehaus.emit.draw.floor_sheet.labels import (
     ALARMS,
     PILL_H_IN,
@@ -30,6 +31,7 @@ from typehaus.emit.draw.model_memo import memo
 from typehaus.emit.draw.plan_attic_access import hatch_note
 from typehaus.emit.draw.plan_marks import opening_type_marks
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
+from typehaus.emit.draw.siteplan_beds import drop_note
 from typehaus.emit.draw.stair_symbol import PLAN_CUT_HEIGHT_M
 from typehaus.emit.draw.typography import feet_inches_8th
 from typehaus.emit.draw.view_index import view_index
@@ -47,7 +49,7 @@ _OPERATION = {"double_swing": "Pair, swing", "bypass": "Bypass sliding", "overhe
 _ROW_IN = 0.24
 
 
-def opening_blocks(model: ResolvedModel, shown: Iterable, escapes: set[str],
+def opening_blocks(model: ResolvedModel, shown: Iterable, escapes: Mapping[str, str],
                    ) -> list[ScheduleBlock]:
     """One row a mark drawn on this sheet, its rough opening as the schedules size it."""
     from typehaus.emit.draw.schedules.openings import mark_key, size_pair
@@ -70,9 +72,7 @@ def opening_blocks(model: ResolvedModel, shown: Iterable, escapes: set[str],
             kind = getattr(types.get(first.type_ref), "operation", None)
             word = str(getattr(kind, "value", kind or "")).lower()
             tags = {o.tag for o in rows[mark]}
-            note = "Exit" if tags & exits else "Escape" if tags & escapes else ""
-            if note and len(tags) > 1:
-                note += f" ({len(tags & (exits | escapes))} of {len(tags)})".replace(" ", "\u00a0")
+            note = _remarks(tags, exits, escapes)
             body.append((mark, str(len(tags)),
                          _OPERATION.get(word, word.replace("_", " ").capitalize()),
                          size_pair(*size, 16).replace(" ", "\u00a0"), note))
@@ -85,6 +85,20 @@ def opening_blocks(model: ResolvedModel, shown: Iterable, escapes: set[str],
                 title, heads, tuple(body),
                 notes=(f"Width × height. Full schedule: {ref}.",) if ref else ()))
     return blocks
+
+
+def _remarks(tags: set[str], exits: set[str], escapes: Mapping[str, str]) -> str:
+    """``Exit`` or ``Escape``, how many of the mark where not all are; one whose size is not
+    shown to pass is an escape window still open, never plainly ``Escape``."""
+    if tags & exits:
+        said = {"Exit": tags & (exits | set(escapes))}
+    else:
+        said = {}
+        for tag in sorted(tags & set(escapes)):
+            said.setdefault(escapes[tag], set()).add(tag)
+    count = "" if len(tags) == 1 else " ({} of {})".replace(" ", "\u00a0")
+    return "; ".join((word if word in ("Exit", "Escape") else f"Escape: {word.lower()}")
+                     + count.format(len(of), len(tags)) for word, of in said.items())
 
 
 def room_block(part: Part) -> list[ScheduleBlock]:
@@ -153,6 +167,9 @@ def note_block(model: ResolvedModel, part: Part, garage: bool, storey: str,
          if alarms & {"smoke", "co", "combo"} else ""),
         ("Smoke alarms are photoelectric." if alarms & {"smoke", "combo"}
          and _photoelectric(model) else ""),
+        garage_board_note(house, model, storey),
+        battery_note(model, storey),
+        drop_note(house, storey),
         hatch_note(house, hatches_on(model, storey, part.canvas)),
         see("Concrete walls, footings and slabs", part.foundation) if "masonry" in walls else "",
         see("Passive radon vent", "foundation.plan") if _radon(model) and not garage else "",
@@ -194,6 +211,25 @@ def _over_framing(house: ResolvedModel, storey: str) -> bool:
     return any(layer.function == "cladding" for primary, _here in house.plan.levels()
                if floor_z(house, primary.tag) < own - 1.0
                for wall in cut_walls(house, primary.tag) for layer in wall.layers)
+
+
+def battery_note(model: ResolvedModel, storey: str) -> str:
+    """Where a storage battery stands and that it is listed, where the model says so."""
+    from typehaus.checks.code.mn_residential._common import HABITABLE_OCCUPANCIES
+    from typehaus.emit.draw.plan_labels import room_name
+    from typehaus.model.enums import EquipmentKind
+
+    types, rooms = model.plan.library.equipment_types, {r.tag: r for r in model.rooms}
+    listed = {t.tag for t in types if getattr(t, "ul_9540_listed", False)}
+    habitable = {o.value for o in HABITABLE_OCCUPANCIES}
+    where = sorted({room_name(model, item.room).lower()
+                    for item in model.plan.elements_of_kind("Equipment")
+                    if item.kind is EquipmentKind.BATTERY and item.type_ref in listed
+                    and (room := rooms.get(item.room or "")) is not None
+                    and room.storey == storey and room.occupancy not in habitable})
+    return (f"Battery storage is in the {' and '.join(where)}, which is not a habitable room "
+            "(IRC R327.3). The unit is listed and labeled to UL 9540 (IRC R327.2)."
+            if where else "")
 
 
 def _photoelectric(model: ResolvedModel) -> bool:

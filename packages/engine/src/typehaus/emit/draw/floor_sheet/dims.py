@@ -55,6 +55,8 @@ class Frame:
     steps: list[Step] = field(default_factory=list)   #: where a wall changes size
     past: dict[str, float] = field(default_factory=dict)   #: a side's match line, inches
     inside: list = field(default_factory=list)             #: the walls inside those faces
+    #: by side, each opening's center off the building's south or west corner, metres
+    centers: dict[str, dict[str, float]] = field(default_factory=dict)
 
     def ends(self, side: str) -> tuple[float, float]:
         return self.faces[:2] if side in "SN" else self.faces[2:]
@@ -212,6 +214,8 @@ def _openings(model: ResolvedModel, walls, frame: Frame, side: str) -> list[floa
         wide = opening.is_door and opening.width_m >= _WIDE_M
         half = opening.width_m / 2 if wide or is_masonry_host(wall) else 0.0
         stations += [at[along] - half, at[along] + half] if half else [at[along]]
+        if not half and lo < at[along] < hi:
+            frame.centers.setdefault(side, {})[opening.tag] = at[along] - lo
     return snap_chain([lo, *sorted(s for s in stations if lo < s < hi), hi]) if stations else []
 
 

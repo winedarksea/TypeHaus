@@ -82,6 +82,14 @@ def shingle_slope(ctx: CheckContext) -> list[Finding]:
     return _close(_SLOPE, code, out, unread)
 
 
+def ice_barrier_reach_m(standard, roof, resolved) -> float:
+    """How far up the slope from the eave edge the barrier runs: to its reach inside the wall
+    line, or its least up the slope."""
+    overhang = roof.overhang.meters if roof.overhang is not None else 0.0
+    return max(standard.ice_barrier_up_slope.meters,
+               (overhang + standard.ice_barrier_inside_wall.meters) * roof_slope_factor(resolved))
+
+
 @check(Tier.CODE, _ICE)
 def ice_barrier(ctx: CheckContext) -> list[Finding]:
     """R905.1.2: 24" inside the exterior wall line; from 8:12, also 36" up from the eave."""
@@ -98,9 +106,7 @@ def ice_barrier(ctx: CheckContext) -> list[Finding]:
                                       code=code))
             continue
         inside = standard.ice_barrier_inside_wall.meters
-        overhang = roof.overhang.meters if roof.overhang is not None else 0.0
-        reach = max(standard.ice_barrier_up_slope.meters,
-                    (overhang + inside) * roof_slope_factor(resolved))
+        reach = ice_barrier_reach_m(standard, roof, resolved)
         rise = _rise(resolved)
         short = []
         if inside + 1e-6 < 24 * _IN:

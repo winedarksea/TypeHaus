@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from collections.abc import Mapping
 
 from shapely import prepare
 from shapely.geometry import LineString, Point, Polygon, box
@@ -175,7 +176,7 @@ def alarm_glyph(c: Canvas, at, letter: str) -> None:
     c.text(at, letter, NOTE, layer=SYMBOL, hard=False)
 
 
-def emit_opening_marks(c: Canvas, model: ResolvedModel, storey: str, escapes: set[str],
+def emit_opening_marks(c: Canvas, model: ResolvedModel, storey: str, escapes: Mapping[str, str],
                        poche: Polygon, spare: bool = False) -> list:
     """An outside opening's mark in the strip outside the wall, a room door's beside its leaf.
     ``spare``: one with no clear paper nearer to it than to another opening is left off, for
@@ -223,7 +224,8 @@ def emit_opening_marks(c: Canvas, model: ResolvedModel, storey: str, escapes: se
         assert found is not None
         _mark(c, found[0], (w, h), text, opening.is_door, (x, y), poche)
         if opening.tag in escapes:
-            _escape(c, found[0], (w, h), (tx, ty), (nx * (out or 1), ny * (out or 1)))
+            _escape(c, found[0], (w, h), (tx, ty), (nx * (out or 1), ny * (out or 1)),
+                    escapes[opening.tag].upper())
     return shown
 
 
@@ -249,16 +251,22 @@ def _mark(c: Canvas, at, size, text: str, door: bool, target, poche: Polygon) ->
         c.line(list(lead.coords), SYMBOL, REFERENCE, soft=1.0)
 
 
-def _escape(c: Canvas, at, size, along, out) -> None:
-    w, h = c.size("ESCAPE", NOTE)
-    w += 0.12 * c.per
-    spots = [((at[0] + along[0] * s * ((size[0] + w) / 2) + out[0] * o * (size[1] + h) / 2,
-               at[1] + along[1] * s * ((size[1] + h) / 2 if abs(along[1]) > 0.5 else 0)
+def _escape(c: Canvas, at, size, along, out, said: str) -> None:
+    side = abs(along[1]) > 0.5      # beside a side wall the words stack, clear of the wall
+    lines = said.split(" ", 1) if side else [said]
+    sizes = [c.size(line, NOTE) for line in lines]
+    w, h = max(size[0] for size in sizes) + 0.12 * c.per, sum(size[1] for size in sizes)
+    past = max(w - size[0], 0.0) / 2 * side    # nor runs back over it
+    spots = [((at[0] + along[0] * s * ((size[0] + w) / 2) + out[0] * (o * (size[1] + h) / 2 + past),
+               at[1] + along[1] * s * ((size[1] + h) / 2 if side else 0)
                + out[1] * o * (size[1] + h) / 2), abs(o))
              for s, o in ((1, 0), (-1, 0), (0, 1))]
     found = c.best((w, h), spots)
     if found is not None:
-        c.text(found[0], "ESCAPE", NOTE)
+        x, top = found[0][0], found[0][1] + h / 2
+        for line, (_w, high) in zip(lines, sizes, strict=True):
+            c.text((x, top - high / 2), line, NOTE)
+            top -= high
 
 
 def _outside(model, storey, wall, at, normal, across) -> int:
@@ -270,19 +278,6 @@ def _outside(model, storey, wall, at, normal, across) -> int:
     if probe[0] == probe[1]:
         return 0
     return -1 if probe[0] else 1
-
-
-def escape_openings(model: ResolvedModel) -> set[str]:
-    """The openings R310 relies on, as the schedules read them, and the outside doors on a floor
-    with a fixed ladder out."""
-    from typehaus.emit.draw.schedules.opening_facts import code_facts
-
-    ladders = {t.tag for t in model.plan.library.furniture_types if t.ladder is not None}
-    sunken = {o.storey for o in model.canvas_objects if o.type_ref in ladders and not o.room}
-    outside = {w.tag for w in model.walls if w.storey in sunken
-               and any(layer.function == "cladding" for layer in w.layers)}
-    return set(code_facts(model).escape) | {
-        o.tag for o in model.openings if o.is_door and o.host_wall in outside}
 
 
 #: Appliances whose symbol alone does not say what they are.

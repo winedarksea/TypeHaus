@@ -26,6 +26,7 @@ from typehaus.emit.draw.foundation_marks import (
     grade_beams,
     slabs_on_grade,
 )
+from typehaus.emit.draw.foundation_openings import emit_formed_openings
 from typehaus.emit.draw.foundation_reinforcement import electrode_footings
 from typehaus.emit.draw.lineweights import CUT, FAINT, LIGHT, PROFILE
 from typehaus.emit.draw.scene import Hatch, Polyline, Scene, SceneBuilder, Symbol
@@ -66,6 +67,7 @@ def plan_geometry(model: ResolvedModel, marks: FoundationMarks, scale: float) ->
     per_pt = model_in_per_pt(scale)
     _emit_footings(b, model)
     walls = _emit_walls(b, model, marks)
+    emit_formed_openings(b, model)
     _emit_slabs(b, model, walls)
     _emit_drainage(b, model)
     _emit_columns(b, model)

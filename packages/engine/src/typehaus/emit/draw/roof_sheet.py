@@ -25,6 +25,8 @@ from typehaus.emit.draw.paper import ARCH_SCALES, ENG_SCALES
 from typehaus.emit.draw.plan_series import Spot, drawn_once, landed, reach_of, spot_of
 from typehaus.emit.draw.print_report import report
 from typehaus.emit.draw.roof_dimensions import RIDGE_FORMS, footprint_box, ridge_line
+from typehaus.emit.draw.roof_ice import LINE as ICE_LINE
+from typehaus.emit.draw.roof_ice import ice_lines
 from typehaus.emit.draw.roof_solar import PV_FILL, SOLAR, solar, solar_clearances
 from typehaus.emit.draw.roof_tables import roof_blocks, roof_pitch
 from typehaus.emit.draw.scene import Frame, Scene
@@ -140,6 +142,9 @@ def _drawn(model: ResolvedModel, scale: float) -> tuple[Canvas, set[str]]:
     for roof in roofs:
         if _outline(c, roof, _hidden(roof, roofs)):
             marks.add("under")
+    if ice_lines(c, model, lambda roof: union_all(
+            [_hidden(roof, roofs), _dormers_on(model, roof)])):
+        marks.add("ice")
     for gutter in union_parts([s for s in solids if s[0] == "gutter"]):
         c.fill(gutter, GUTTER_FILL)
         c.line(list(gutter.exterior.coords), DRAIN, LIGHT, soft=2.0)
@@ -420,6 +425,8 @@ def _key(c: Canvas, at: tuple[float, float], marks: set[str]) -> tuple[float, fl
         ("", "Ridge or valley", lambda: c.line([(a, y), (b, y)], ROOF, CUT_HEAVY)),
         ("below", "Wall or roof edge below" if "under" in marks else "Wall below",
          lambda: c.line([(a, y), (b, y)], BELOW, LIGHT, linetype="DASHED")),
+        ("ice", "Upper edge of the ice barrier",
+         lambda: c.line([(a, y), (b, y)], ROOF, LIGHT, linetype=ICE_LINE)),
         ("gutter", "Gutter", lambda: swatch(GUTTER_FILL, DRAIN)),
         ("downspout", "DS: downspout", lambda: c.fill(box(
             middle - 0.06 * p, y - 0.06 * p, middle + 0.06 * p, y + 0.06 * p), "#111111")),

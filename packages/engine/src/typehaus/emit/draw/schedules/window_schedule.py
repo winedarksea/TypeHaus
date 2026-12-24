@@ -3,14 +3,18 @@ what is still open, and the wall openings that take no unit."""
 
 from __future__ import annotations
 
+import math
+
 from typehaus.checks.code.mn_residential.egress_openings import (
     ESTIMATED,
+    PUBLISHED,
     published_clear_m,
 )
 from typehaus.emit.draw.open_items import OpenItem, item_ref, open_cell, open_items_table
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
 from typehaus.emit.draw.schedules.energy_items import WINDOW_U
 from typehaus.emit.draw.schedules.opening_facts import (
+    CLEAR_SIZE,
     FULL_SET,
     IN_SECTION,
     NONE,
@@ -42,8 +46,8 @@ TYPE_COLUMNS = ("MARK", "QTY", "PRODUCT", "FRAME SIZE", "FRAME DEPTH", "U-FACTOR
                 "GLASS")
 ROUGH_COLUMNS = ("WHERE", "LEVEL", "WHAT IT IS", "OPENING", "BOTTOM ABOVE {floor}", "DEPTH")
 BY_CHOICE = "Yes, by choice"
-#: The permit checklist's own line for it.
-_CLEAR_SIZE, _PRODUCT = "Emergency escape and rescue openings", "window.product"
+_SILL = "; clear sill at most "
+_PRODUCT = "window.product"
 
 _WORDS = {WindowOperation.FIXED: "Fixed", WindowOperation.CASEMENT: "Casement",
           WindowOperation.DOUBLE_HUNG: "Double hung", WindowOperation.SLIDER: "Sliding",
@@ -83,6 +87,7 @@ def unit_rows(model, units, spec_of, marks) -> tuple[list[tuple], list[OpenItem]
 
 def _unit_tables(model, units, windows, marks) -> list[ScheduleBlock]:
     from typehaus.emit.draw.schedules.openings import level_datums, measured
+    from typehaus.emit.draw.window_well_words import well_blocks
 
     spec_of = {o.tag: windows.get(o.type_ref or "") for o in units}
     rows, items = unit_rows(model, units, spec_of, marks)
@@ -104,6 +109,7 @@ def _unit_tables(model, units, windows, marks) -> list[ScheduleBlock]:
     tables: list[ScheduleBlock] = [
         ScheduleTable("WINDOW SCHEDULE", columns, body),
         ScheduleTable("WINDOW TYPES", types, unchosen_cells(types, type_rows, _PRODUCT)),
+        *well_blocks(model, (o.tag for o in units)),
         NoteBlock("WINDOW NOTES", notes)]
     if (gaps := open_items_table(model, items)) is not None:
         tables.append(gaps)
@@ -131,6 +137,10 @@ def _notes(columns, rows, datums: str, lent: str = "") -> tuple[str, ...]:
         "Escape: an emergency escape and rescue opening (IRC R310): at least 20\" wide, 24\" "
         "high and 5.7 SF clear (5.0 SF at grade), sill no more than 44\" above the floor."
         if "ESCAPE" in columns else "No window here is counted as an escape opening (IRC R310).")
+    if any(_SILL in cell for cell in said):
+        notes.append("Clear sill: the bottom of the net clear opening, measured from the same "
+                     "floor. \"At most\" puts all the height the maker takes off the frame "
+                     "under it.")
     tempered = ("Tempered: safety glass, with the IRC R308.4 paragraph that calls for it."
                 if "TEMPERED" in columns else "No window here needs safety glass (IRC R308.4).")
     if BY_CHOICE in said:
@@ -161,23 +171,40 @@ def _unit_row(model, opening, spec, marks, facts, refs) -> tuple[str, ...]:
     way_out = facts.escape.get(opening.tag)
     clear = published_clear_m(opening, spec) or (way_out.clear if way_out else None)
     about = "About " if way_out is not None and way_out.basis == ESTIMATED else ""
-    missing = open_cell(_CLEAR_SIZE) if way_out is not None else NONE
+    missing = open_cell(CLEAR_SIZE) if way_out is not None else NONE
     return (marks.get(opening.tag, NONE), room_of(model, opening), level_name(model, opening),
             facade(model, opening), _WORDS.get(_operation(spec), NONE),
             hinge_text(model, opening),
             size_pair(opening.width_m, opening.height_m, 16), _fi(sill, 16),
             _fi(None if sill is None else sill + opening.height_m, 16),
             about + size_pair(*clear) if clear else missing, area_sf(*clear) if clear else NONE,
-            _escape_text(way_out),
+            _escape_text(way_out, _clear_sill(opening, sill, way_out)),
             tempered_text(spec, facts.glazing.get(opening.tag)),
             detail.section, detail.head, detail.sill)
 
 
-def _escape_text(way_out) -> str:
+def _clear_sill(opening, sill, way_out) -> str:
+    """The clear opening's bottom (R310.2.2) at its highest: all the maker takes off the
+    frame's height counted under it, for no type states how much is."""
+    frame = window_frame_dimensions(opening)
+    if way_out is None or None in (sill, frame, way_out.clear) or way_out.basis != PUBLISHED:
+        return ""
+    rise = getattr(opening.window_seat, "sill_rise_m", 0.0)
+    top = sill + rise + max(frame[1] - way_out.clear[1], 0.0)
+    return _inches_up(top)
+
+
+def _inches_up(height_m: float) -> str:
+    from typehaus.emit.draw.schedules.openings import _fi
+
+    return _fi(math.ceil(height_m / M_PER_IN * 16.0 - 1e-6) / 16.0 * M_PER_IN, 16)
+
+
+def _escape_text(way_out, clear_sill: str = "") -> str:
     if way_out is None or way_out.good:
-        return NONE if way_out is None else "Yes"
-    return (f"Too small, {item_ref(_CLEAR_SIZE)}" if way_out.short
-            else f"Needed; size not confirmed, {item_ref(_CLEAR_SIZE)}")
+        return NONE if way_out is None else f"Yes{_SILL}{clear_sill}" if clear_sill else "Yes"
+    return (f"Too small, {item_ref(CLEAR_SIZE)}" if way_out.short
+            else f"Needed; size not confirmed, {item_ref(CLEAR_SIZE)}")
 
 
 def tempered_text(spec, clause: str | None) -> str:
@@ -265,7 +292,7 @@ def _escape_gap(model, units, marks, escape) -> OpenItem | None:
             small.setdefault((marks.get(opening.tag), found), set()).add(room_of(model, opening))
     if not small:
         return OpenItem(f"{unsized}: escape windows; the maker's clear size is not stated.",
-                        "Window supplier, before ordering", key=_CLEAR_SIZE) if unsized else None
+                        "Window supplier, before ordering", key=CLEAR_SIZE) if unsized else None
     by_mark: dict[str, tuple] = {}
     for (mark, found), rooms in small.items():
         by_mark.setdefault(mark, (found, set()))[1].update(rooms)
@@ -275,7 +302,7 @@ def _escape_gap(model, units, marks, escape) -> OpenItem | None:
             for mark, (found, rooms) in sorted(by_mark.items())]
     more = f" {unsized}: no clear size is stated." if unsized else ""
     return OpenItem(f"Escape windows too small (IRC R310.2.1). {'. '.join(said)}.{more} Choose "
-                    "a larger window or another maker.", "Owner", key=_CLEAR_SIZE)
+                    "a larger window or another maker.", "Owner", key=CLEAR_SIZE)
 
 
 def _elevations(model, kinds, spec_of):

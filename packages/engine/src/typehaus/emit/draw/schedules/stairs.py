@@ -24,6 +24,7 @@ from typehaus.emit.draw.schedules.guard_schedule import (  # noqa: F401 — _rai
 )
 from typehaus.emit.draw.schedules.opening_facts import NONE, counted
 from typehaus.emit.draw.schedules.paged_tables import write_tables
+from typehaus.emit.draw.schedules.stringer_rows import stringer_items, stringer_tables
 from typehaus.emit.draw.typography import clear_height
 from typehaus.emit.draw.view_index import view_index
 from typehaus.emit.draw.view_titles import tag_words
@@ -204,7 +205,7 @@ def _notes(model: ResolvedModel) -> tuple[str, ...]:
 def _open_items(model: ResolvedModel) -> list[OpenItem]:
     from typehaus.emit.draw.guard_detail import guard_open_items
 
-    items = []
+    items = stringer_items(model)
     if ladder_rows(model):
         items.append(OpenItem(
             "Escape ladder: the maker's data sheet must confirm the rung width, the rung "
@@ -221,6 +222,7 @@ def _open_items(model: ResolvedModel) -> list[OpenItem]:
 def stair_schedule_tables(model: ResolvedModel) -> list[ScheduleBlock]:
     tables: list[ScheduleBlock] = [ScheduleTable("STAIR SCHEDULE", STAIR_COLUMNS,
                                                  stair_rows(model))]
+    tables += stringer_tables(model)
     if landings := landing_rows(model):
         tables.append(ScheduleTable(
             "LANDINGS", ("STAIR", "LANDING", "TOP EL.", "PIECES", "DEPTH ALONG THE STAIR",

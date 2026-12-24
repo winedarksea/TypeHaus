@@ -8,10 +8,14 @@ from typehaus.emit.draw.issue_status import SURVEY
 from typehaus.emit.draw.open_items import PROJECT_DATA, OpenItem, house_address
 from typehaus.emit.draw.schedules.component_words import join_words
 from typehaus.emit.draw.site_metrics import OPEN_ROOF, buildings, lot_area_ft2
+from typehaus.emit.draw.siteplan_beds import drop_items
 from typehaus.emit.draw.siteplan_facts import DRIVE, lot_edge, unnamed
 from typehaus.model.project import Site
 from typehaus.resolve.model import ResolvedModel
 
+LIMITS = "site.zoning_limits"
+UNSTATED = "Limit not stated"      #: ``coverage_table``'s own words
+LIMITED = ("BUILDING COVERAGE", "BUILDING HEIGHT")   #: what every district limits
 #: What takes a buried downspout drain's water into the ground or off the lot.
 _RECEIVERS = frozenset({"drywell", "french_drain", "rain_garden_media", "rain_garden_stone",
                         "drain_column", "area_drain"})
@@ -46,10 +50,27 @@ def site_open_items(model: ResolvedModel) -> list[OpenItem]:
         items.append(OpenItem(f"{join_words(kinds).capitalize()} from the street: "
                               f"{'its size is' if len(kinds) == 1 else 'their sizes are'} not "
                               "stated.", "Plumber, electrician and city public works"))
+    if lacking := unstated_limits(model, site):
+        items.append(OpenItem(f"Zoning limit not stated: {join_words(lacking)}. The zoning office "
+                              "must confirm that the plan is within it.",
+                              "Owner and zoning office", key=LIMITS))
+    if not site.erosion_controls:
+        items.append(OpenItem("Erosion control: the silt fence, rock entrance and inlet "
+                              "protection are not drawn.", "Designer"))
+    items += drop_items(model)
     if loose := _on_the_lawn(model):
         items.append(OpenItem(f"Downspout drains: {loose} {'ends' if loose == 1 else 'end'} on the "
                               "lawn. Show where the water goes from there.", "Designer"))
     return items
+
+
+def unstated_limits(model: ResolvedModel, site: Site) -> list[str]:
+    """What C-101 measures against no limit, in the table's own words."""
+    from typehaus.emit.draw.site_metrics import ZONING_LIMITS, coverage_table
+
+    known = site.zoning_district in ZONING_LIMITS
+    return [row[0].lower() for row in coverage_table(model, site)
+            if row[2] == UNSTATED or not known and row[0] in LIMITED]
 
 
 def _drives(model: ResolvedModel, site: Site) -> bool:

@@ -46,9 +46,10 @@ from typehaus.emit.draw.floor_sheet.refs import (
     section_cuts,
 )
 from typehaus.emit.draw.floor_sheet.room_names import emit_room_names, room_rows
-from typehaus.emit.draw.floor_sheet.wall_steps import emit_steps
+from typehaus.emit.draw.floor_sheet.wall_steps import emit_steps, step_point
 from typehaus.emit.draw.floor_sheet.wall_types import SheetWalls, emit_wall_marks
 from typehaus.emit.draw.floor_sheet.walls import cut_walls, emit_walls, wall_shape
+from typehaus.emit.draw.floor_sheet.wells import emit_well_lines, name_wells
 from typehaus.emit.draw.foundation_views import view_at
 from typehaus.emit.draw.key_plan import (
     KeyPart,
@@ -59,6 +60,7 @@ from typehaus.emit.draw.key_plan import (
 )
 from typehaus.emit.draw.lineweights import REFERENCE
 from typehaus.emit.draw.paper import ARCH_SCALES
+from typehaus.emit.draw.schedules.opening_facts import escape_words
 from typehaus.emit.draw.sheet_geometry import viewport_box
 from typehaus.emit.draw.typography import feet_inches_8th
 from typehaus.emit.draw.view_index import view_index
@@ -100,6 +102,7 @@ class Part:
     jambs: bool = False                       #: an opening is set out where it stands
     steps: bool = False                       #: a wall's studs step, by a figure there
     rooms: tuple = ()                         #: rows of what small rooms could not letter
+    centers: dict = field(default_factory=dict)   #: ``Frame.centers``
     foundation: str = "foundation.plan"       #: the view that draws what it stands on
 
     def size(self) -> tuple[float, float]:
@@ -211,7 +214,7 @@ def draw_part(house: ResolvedModel, storey: str, scale: float, view: StoreyView,
     decks = features.emit_decks(c, model, storey)
     features.emit_guards(c, model, storey)
     features.emit_placeables(c, model, storey, decks)
-    features.emit_wells(c, model, storey)
+    emit_well_lines(c, model, storey)
     machines = emit_equipment(c, model, storey)
     slopes = emit_ceiling_lines(c, model, storey)
     rings, chases = labels.emit_voids(c, model, storey, poche)
@@ -220,7 +223,8 @@ def draw_part(house: ResolvedModel, storey: str, scale: float, view: StoreyView,
     alarms = labels.emit_alarms(c, model, storey)
     enlarged = enlarged_refs(house, storey)
     cut = emit_room_names(c, model, storey, enlarged, small=True, building=poche)
-    shown = labels.emit_opening_marks(c, model, storey, labels.escape_openings(model), poche)
+    shown = labels.emit_opening_marks(c, model, storey, escape_words(model), poche)
+    name_wells(c, model, storey)
     labels.emit_appliance_names(c, model, storey)
     radon = emit_radon(c, model, storey)
     name_equipment(c, machines, model, storey)
@@ -248,7 +252,8 @@ def draw_part(house: ResolvedModel, storey: str, scale: float, view: StoreyView,
         _emit_whole_length(c, model, storey, frame, y, half, crossed.get("W", ()))
     # No mark stands past the match line: that ground is on the other sheet.
     emit_references(c, house, storey, frame, sides, cuts)
-    jambs = emit_jambs(c, model, storey, frame.located, poche, frame.inside)
+    jambs = emit_jambs(c, model, storey, frame.located, poche, frame.inside,
+                       [step_point(s, s.near / M_PER_IN, s.where / M_PER_IN) for s in frame.steps])
     steps = emit_steps(c, frame.steps, poche)
     if y is not None:
         emit_part_line(c, house, model, storey, view, frame, y)
@@ -257,7 +262,8 @@ def draw_part(house: ResolvedModel, storey: str, scale: float, view: StoreyView,
     under = {"foundation": view_at(house, (bounds[1] + bounds[3]) / 2.0 * M_PER_IN)} if half else {}
     return Part(c, bounds, shown, alarms, _wall_kinds(model, storey), chases, types=types,
                 decks=bool(decks), jambs=jambs, steps=steps, rooms=room_rows(cut),
-                pipes=pipes, slopes=bool(slopes), faces=faces, **under)
+                pipes=pipes, slopes=bool(slopes), faces=faces,
+                centers=frame.centers, **under)
 
 
 def _beyond_sheet(house: ResolvedModel, view: StoreyView, strip) -> str:

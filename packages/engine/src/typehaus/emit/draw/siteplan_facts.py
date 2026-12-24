@@ -149,12 +149,23 @@ def _elevations(model: ResolvedModel, site: Site) -> ScheduleTable | None:
 
 
 def site_tables(model: ResolvedModel, site: Site) -> list[ScheduleBlock]:
-    keys = {"Not stated": PROJECT_DATA, "Not surveyed": SURVEY}
+    from typehaus.emit.draw.siteplan_open_items import (
+        LIMITED,
+        LIMITS,
+        UNSTATED,
+        site_open_items,
+        unstated_limits,
+    )
+
+    keys = {"Not stated": PROJECT_DATA, "Not surveyed": SURVEY, UNSTATED: LIMITS}
+    lacking = unstated_limits(model, site)
 
     def cell(value: str) -> str:
         return open_cell(keys[value]) if value in keys else value
 
-    rows = [(_words(row[0]), cell(_words(row[1])), _words(row[2]))
+    rows = [(_words(row[0]), cell(_words(row[1])),
+             cell(UNSTATED if row[0] in LIMITED and row[0].lower() in lacking else
+                  _words(row[2])))
             for row in coverage_table(model, site)]
     limited = any(row[2] for row in rows)
     tables: list[ScheduleBlock] = [ScheduleTable(
@@ -172,8 +183,6 @@ def site_tables(model: ResolvedModel, site: Site) -> list[ScheduleBlock]:
     if site.erosion_controls:
         tables.append(ScheduleTable("EROSION CONTROL", ("Measure", "Requirement"), [
             (EROSION_WORDS.get(e.kind, e.kind), _requirement(e)) for e in site.erosion_controls]))
-    from typehaus.emit.draw.siteplan_open_items import site_open_items
-
     if (gaps := open_items_table(model, site_open_items(model))) is not None:
         tables.append(gaps)
     return tables
