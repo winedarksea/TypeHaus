@@ -62,6 +62,13 @@ def test_asset_creation_is_watched_without_observing_output_files(tmp_path: Path
     assert not is_project_source_change(house, house / "out" / "model.ifc")
 
 
+def test_an_edit_to_a_settings_file_rebuilds_a_house_that_builds(tmp_path: Path):
+    for name in ("preferences.toml", "variants.toml", "furniture/imports.json"):
+        assert is_project_source_change(tmp_path, tmp_path / name)
+        assert not is_project_source_change(tmp_path, tmp_path / "out" / name)
+    assert not is_project_source_change(tmp_path, tmp_path / "prices.toml")
+
+
 def test_model_contract_carries_opening_product_and_handing(client):
     c, _ = client
     model = c.get("/model").json()
