@@ -25,6 +25,16 @@ from typehaus.engineering import glulam_beam_working as W
 from typehaus.engineering.deck_tributary import beam_tributary_ft as _beam_tributary_ft
 from typehaus.engineering.deck_tributary import cantilevers_m
 from typehaus.engineering.deck_tributary import joist_span_ft as _joist_span_ft
+from typehaus.engineering.glulam_values import (
+    BY_MATERIAL,
+    SP_24F_V5M1,
+    WET_E,
+    WET_FB,
+    WET_FC_PERP,
+    WET_FV,
+    GlulamValues,
+    volume_factor,
+)
 from typehaus.engineering.item import (
     EngineeringRecord,
     LimitState,
@@ -54,23 +64,6 @@ from typehaus.loads import (  # noqa: E402,F401  (DECK_TOTAL_LOAD_PSF is a re-ex
     DECK_LIVE_LOAD_PSF,
     DECK_TOTAL_LOAD_PSF,
 )
-
-#: ANSI A190.1 / APA EWS combination 24F-V5M1/SP (southern pine, balanced layup), the
-#: combination Anthony Power Preserved and Boise Cascade both stock in a treated beam.
-#: Reference design values, DRY, before any adjustment.
-GLULAM_FB_PSI = 2_400.0        # bending, tension zone stressed in tension
-GLULAM_FV_PSI = 300.0          # shear parallel to grain (SP layups; DF layups are 265)
-GLULAM_FC_PERP_PSI = 740.0     # compression perpendicular to grain
-GLULAM_E_PSI = 1_800_000.0     # modulus of elasticity
-
-#: AWC NDS 2018 Table 5.3.1 wet-service factors for structural glued laminated timber —
-#: applied whenever the member stands in weather, which every deck beam here does. These
-#: are the whole reason a glulam quoted off a supplier's dry table is 25% optimistic
-#: outdoors.
-WET_FB = 0.80
-WET_FV = 0.875
-WET_FC_PERP = 0.53
-WET_E = 0.833
 
 #: AWC NDS Table 2.3.2 — the load duration factor for occupancy live load on a floor or
 #: deck. Not 1.15 (snow) and emphatically not 1.6 (wind): a deck's governing case is people.
@@ -117,21 +110,6 @@ def _section(beam: Any) -> tuple[float, float] | None:
     return (float(profile.width_m) / 0.0254, float(profile.depth_m) / 0.0254)
 
 
-def _volume_factor(width_in: float, depth_in: float, span_ft: float) -> float:
-    """AWC NDS 2018 §5.3.6 ``C_V`` for a southern pine layup (x = 20).
-
-    ``C_V = (21/L)^(1/x) (12/d)^(1/x) (5.125/b)^(1/x)``, capped at 1.0. It is the size effect
-    that makes a deep glulam weaker per square inch than a shallow one, and it is the factor
-    most often left out of a hand check of one of these. ``C_V`` and the beam stability
-    factor ``C_L`` are NOT cumulative — §5.3.6 says the LESSER applies — and on a beam whose
-    compression edge is held by a joist field every 16", ``C_L`` is 1.0, so ``C_V`` governs.
-    """
-    exponent = 1.0 / 20.0
-    factor = ((21.0 / span_ft) ** exponent * (12.0 / depth_in) ** exponent
-              * (5.125 / width_in) ** exponent)
-    return float(min(factor, 1.0))
-
-
 def bearing_adjustment(length_in: float, end_distance_in: float | None) -> float:
     """NDS 2018 §3.10.4 ``C_b``; 1.0 where the bearing is 6" or longer or nearer than 3" to
     the end, or where the end distance is not known."""
@@ -149,7 +127,8 @@ def nds_states(width_in: float, depth_in: float, span_ft: float,
                dead_psf: float = DECK_DEAD_LOAD_PSF,
                bearing_length_in: float = BEARING_LENGTH_IN,
                bearing_end_distance_in: float | None = None,
-               planter_plf: float = 0.0) -> tuple[LimitState, ...]:
+               planter_plf: float = 0.0,
+               values: GlulamValues = SP_24F_V5M1) -> tuple[LimitState, ...]:
     """The four NDS limit states for one glulam deck beam, wet service applied.
 
     ``span_ft`` is the BACK span between the two bearings and ``overhangs_ft`` what runs past
@@ -164,12 +143,12 @@ def nds_states(width_in: float, depth_in: float, span_ft: float,
     section_modulus = width_in * depth_in ** 2 / 6.0
     inertia = width_in * depth_in ** 3 / 12.0
 
-    volume = _volume_factor(width_in, depth_in, span_ft)
-    fb = GLULAM_FB_PSI * WET_FB * load_duration_factor * volume
-    fv = GLULAM_FV_PSI * WET_FV * load_duration_factor
+    volume = volume_factor(width_in, depth_in, span_ft, values.volume_x)
+    fb = values.fb * WET_FB * load_duration_factor * volume
+    fv = values.fv * WET_FV * load_duration_factor
     c_b = bearing_adjustment(bearing_length_in, bearing_end_distance_in)
-    fc_perp = GLULAM_FC_PERP_PSI * WET_FC_PERP * c_b
-    modulus = GLULAM_E_PSI * WET_E
+    fc_perp = values.fc_perp * WET_FC_PERP * c_b
+    modulus = values.e * WET_E
 
     env = envelope(a_ft, span_ft, b_ft, dead_psf * tributary_ft, live_psf * tributary_ft,
                    modulus * inertia, depth_in / 12.0 + bearing_length_in / 24.0,
@@ -192,29 +171,30 @@ def nds_states(width_in: float, depth_in: float, span_ft: float,
         dead=dead_psf, planter=planter_plf, cd=load_duration_factor, cv=volume, cb=c_b,
         seat=bearing_length_in, env=env, sm=section_modulus, ei=modulus * inertia,
         where=where, defl=deflection_in, span_in=length_in, limit_in=deflection_limit_in,
-        fb=fb, fv=fv, fcp=fc_perp)
+        fb=fb, fv=fv, fcp=fc_perp, values=values)
     combo = dict(combination=W.D_PLUS_L[0], combination_factors=W.D_PLUS_L[1])
 
     return (
         LimitState("bending", bending_psi, fb, "psi",
                    f"AWC NDS 2018 §3.3, M over the live patterns (ASCE 7-16 §4.3.3) — "
-                   f"Fb {GLULAM_FB_PSI:,.0f} psi (24F-V5M1/SP) x C_M "
+                   f"Fb {values.fb:,.0f} psi ({values.combination}) x C_M "
                    f"{WET_FB:.2f} (Table 5.3.1, wet service) x C_D "
                    f"{load_duration_factor:.2f} (Table 2.3.2) x C_V "
-                   f"{volume:.3f} (§5.3.6 volume factor, x = 20)", working=work[0], **combo),
+                   f"{volume:.3f} (§5.3.6 volume factor, x = {values.volume_x:g})",
+                   working=work[0], **combo),
         LimitState("shear parallel to grain", shear_psi, fv, "psi",
                    f"AWC NDS 2018 §3.4.3.1(a), V taken at d from the FACE of the "
                    f"{bearing_length_in:g}\" seat (d + half the seat from its centre) — Fv "
-                   f"{GLULAM_FV_PSI:,.0f} psi x C_M {WET_FV:.3f}", working=work[1], **combo),
+                   f"{values.fv:,.0f} psi x C_M {WET_FV:.3f}", working=work[1], **combo),
         LimitState("bearing, compression perpendicular", bearing_psi, fc_perp, "psi",
                    f"AWC NDS 2018 §3.10, the larger reaction by statics, over the "
-                   f"{bearing_length_in:g}\" seat — Fc-perp {GLULAM_FC_PERP_PSI:,.0f} psi x "
+                   f"{bearing_length_in:g}\" seat — Fc-perp {values.fc_perp:,.0f} psi x "
                    f"C_M {WET_FC_PERP:.2f} x C_b {c_b:.3f} (§3.10.4"
                    f"{'' if c_b != 1.0 else ', not claimed'})", working=work[2], **combo),
         LimitState("live-load deflection", deflection_in, deflection_limit_in, "in",
                    f"IRC Table R301.7 L/{LIVE_DEFLECTION_DENOMINATOR:.0f} on the "
                    f"{live_psf:.0f} psf live load alone, at {where} — E "
-                   f"{GLULAM_E_PSI:,.0f} psi x C_M {WET_E:.3f}", working=work[3],
+                   f"{values.e:,.0f} psi x C_M {WET_E:.3f}", working=work[3],
                    combination=W.L_ALONE[0], combination_factors=W.L_ALONE[1]),
     )
 
@@ -342,6 +322,7 @@ def _seat(ctx: EngineeringContext, beam: Any) -> tuple[float, str] | None:
 
 def _one(ctx: EngineeringContext, tag: str, beam: Any, deck: Any) -> EngineeringRecord:
     from typehaus.engineering.balcony_loads import beam_reactions, planter_allowance
+    from typehaus.resolve.assembly_material import assembly_structure_material
 
     ident = item_id(KIND, tag)
     tags = (tag, deck.tag)
@@ -350,12 +331,15 @@ def _one(ctx: EngineeringContext, tag: str, beam: Any, deck: Any) -> Engineering
     joist_span_ft = _joist_span_ft(ctx, deck)
     tributary_ft = _beam_tributary_ft(ctx, deck, beam)
     seat = _seat(ctx, beam)
+    material = assembly_structure_material(ctx.plan, beam.assembly) or ""
+    values = BY_MATERIAL.get(material)
     missing = [name for name, value in (
         (f"a resolvable cross-section for Beam.size {beam.size!r}", section),
         (bearings, None if isinstance(bearings, str) else bearings),
         (f"resolved joists on {deck.tag} to take the carried span from", joist_span_ft),
         (f"a placed bearing line for {tag} among {deck.tag}'s joists", tributary_ft),
         (f"a seat length: HeadConnector.bearing_length_in on a post {tag} bears on", seat),
+        (f"design values for {tag}'s layup, `{material}` (engineering/glulam_values)", values),
     ) if value is None]
     if missing:
         return EngineeringRecord(
@@ -372,11 +356,11 @@ def _one(ctx: EngineeringContext, tag: str, beam: Any, deck: Any) -> Engineering
     allowance = planter_allowance(ctx)
     planter_plf = allowance.plf if allowance else 0.0
     kwargs = dict(overhangs_ft=(a_ft, b_ft), bearing_length_in=seat_in,
-                  bearing_end_distance_in=end_in)
+                  bearing_end_distance_in=end_in, values=values)
     states = nds_states(width_in, depth_in, span_ft, tributary_ft, planter_plf=planter_plf,
                         **kwargs)
     bare = nds_states(width_in, depth_in, span_ft, tributary_ft, **kwargs)
-    volume = _volume_factor(width_in, depth_in, span_ft)
+    volume = volume_factor(width_in, depth_in, span_ft, values.volume_x)
     c_b = bearing_adjustment(seat_in, end_in)
     worst = max(states, key=lambda s: s.demand / s.capacity if s.capacity else 0.0)
     over = any(not state.ok for state in states)
@@ -397,10 +381,10 @@ def _one(ctx: EngineeringContext, tag: str, beam: Any, deck: Any) -> Engineering
         # in dry service, or at snow's C_D and the record is about a different member. The
         # lesson `retaining_wall` learned on 2026-09-18, applied at registration rather than
         # after the fact.
-        Quantity("Fb", GLULAM_FB_PSI, "psi", 1.0),
-        Quantity("Fv", GLULAM_FV_PSI, "psi", 1.0),
-        Quantity("Fc_perp", GLULAM_FC_PERP_PSI, "psi", 1.0),
-        Quantity("E", GLULAM_E_PSI, "psi", 1.0),
+        Quantity("Fb", values.fb, "psi", 1.0),
+        Quantity("Fv", values.fv, "psi", 1.0),
+        Quantity("Fc_perp", values.fc_perp, "psi", 1.0),
+        Quantity("E", values.e, "psi", 1.0),
         Quantity("C_M_bending", WET_FB, "", 0.001),
         Quantity("C_M_shear", WET_FV, "", 0.001),
         Quantity("C_M_bearing", WET_FC_PERP, "", 0.001),
@@ -411,7 +395,7 @@ def _one(ctx: EngineeringContext, tag: str, beam: Any, deck: Any) -> Engineering
         Quantity("bearing_length", seat_in, "in", 0.01),
         Quantity("planter_line_load", planter_plf, "plf", 0.1),
     )
-    ei = GLULAM_E_PSI * WET_E * width_in * depth_in ** 3 / 12.0
+    ei = values.e * WET_E * width_in * depth_in ** 3 / 12.0
     # NDS §3.5.2: long-term deflection of the dead load (deck and planter), K_cr x the
     # instantaneous figure, on the back span as a simple span's 5wL^4/384EI — a screening
     # bound, the continuity over the overhangs only reduces it.
@@ -423,7 +407,7 @@ def _one(ctx: EngineeringContext, tag: str, beam: Any, deck: Any) -> Engineering
     joists_past = f"; the joists run {past_in:.0f}\" past the beams (R507.6.1)" if past_in else ""
     neg_moment = (DECK_DEAD_LOAD_PSF + DECK_LIVE_LOAD_PSF) * tributary_ft * b_ft ** 2 / 2.0
     neg_fb = neg_moment * 12.0 / (width_in * depth_in ** 2 / 6.0)
-    fb_adj = GLULAM_FB_PSI * WET_FB * LOAD_DURATION_FACTOR * volume
+    fb_adj = values.fb * WET_FB * LOAD_DURATION_FACTOR * volume
     notes = (
         f"WET SERVICE, and it is the whole reason this is an engineered item rather than a "
         f"table read. The supplier's deck-guide row that covers this beam is published "
@@ -437,9 +421,9 @@ def _one(ctx: EngineeringContext, tag: str, beam: Any, deck: Any) -> Engineering
         f"length counts). Bearing is {_ratio(states, 'bearing, compression perpendicular'):.2f} "
         f"with the planter ON (this record) and "
         f"{_ratio(bare, 'bearing, compression perpendicular'):.2f} with it OFF.",
-        f"C_V {volume:.3f} (NDS §5.3.6, x = 20) and C_L are NOT cumulative — §5.3.6 takes "
-        f"the LESSER. The joist field holds the compression edge every {spacing_in:g}\" o.c.; "
-        f"over {high} the bottom edge is in compression, unbraced "
+        f"C_V {volume:.3f} (NDS §5.3.6, x = {values.volume_x:g}) and C_L are NOT cumulative — "
+        f"§5.3.6 takes the LESSER. The joist field holds the compression edge every "
+        f"{spacing_in:g}\" o.c.; over {high} the bottom edge is in compression, unbraced "
         f"along the {b_ft * 12.0:.0f}\" overhang: the negative moment there is "
         f"{neg_moment:,.0f} lb-ft, f_b {neg_fb:,.0f} psi against F_b' {fb_adj:,.0f} psi, so "
         f"C_L (not computed: no E_min is held) would have to fall below {neg_fb / fb_adj:.2f} "

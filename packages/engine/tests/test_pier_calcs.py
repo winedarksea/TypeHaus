@@ -1075,12 +1075,26 @@ def test_wet_service_is_applied_to_the_glulam() -> None:
     supplier's span table is quoted DRY — which is exactly why this arithmetic still runs
     beside the published row rather than being retired with the engineering item.
     """
-    from typehaus.engineering.glulam_beam import GLULAM_FB_PSI, WET_FB, nds_states
+    from typehaus.engineering.glulam_beam import nds_states
+    from typehaus.engineering.glulam_values import SP_24F_V5M1, WET_FB
 
-    dry = GLULAM_FB_PSI
+    dry = SP_24F_V5M1.fb
     wet = nds_states(3.5, 11.875, 7.0, _BALCONY_JOIST_SPAN_FT)[0].capacity
     assert wet == pytest.approx(dry * WET_FB, abs=1.0)
     assert wet < dry
+
+
+def test_a_douglas_fir_deck_glulam_is_graded_at_its_own_values() -> None:
+    """24F-V4 DF: Fv 265 x 0.875, Fc-perp 650 x 0.53, C_V at x = 10."""
+    from typehaus.engineering.glulam_beam import nds_states
+    from typehaus.engineering.glulam_values import BY_MATERIAL
+
+    df = BY_MATERIAL["glulam-treated-df"]
+    states = {s.name: s for s in nds_states(5.5, 18.0, 20.0, 8.0, values=df)}
+    assert states["shear parallel to grain"].capacity == pytest.approx(231.875)
+    assert states["bearing, compression perpendicular"].capacity == pytest.approx(344.5)
+    # (21/20)^.1 (12/18)^.1 (5.125/5.5)^.1 = 0.9581
+    assert states["bending"].capacity == pytest.approx(2400 * 0.80 * 0.9581, abs=0.5)
 
 
 def test_an_edge_glulam_carries_its_own_strip_not_the_whole_span() -> None:
@@ -1178,7 +1192,7 @@ def test_the_glulam_record_carries_its_wet_service_factors_in_the_fingerprint(
     rather than after the fact. Re-grade this beam dry, at a different layup, or at snow's
     C_D and the record is about a different member; the digest has to move with it.
     """
-    from typehaus.engineering.glulam_beam import WET_FB, WET_FV
+    from typehaus.engineering.glulam_values import WET_FB, WET_FV
 
     record = catlin_ctx.engineering["glulam_beam/BM-SG-BLW"]
     names = {q.name: q.value for q in record.inputs}

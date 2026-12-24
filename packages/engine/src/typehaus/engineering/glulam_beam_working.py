@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from typehaus.engineering.glulam_values import WET_FB, WET_FC_PERP, WET_FV, GlulamValues
 from typehaus.engineering.item import EngineeringRecord, Figure, NotCovered, Step, num
 
 #: ASD: the deck's occupancy live load at C_D 1.0; deflection on live alone.
@@ -18,17 +19,9 @@ L_ALONE = ("L alone (IRC Table R301.7 limits live-load deflection)", (("L", 1.0)
 def nds_working(*, b: float, d: float, a: float, s: float, c: float, trib: float,
                 live: float, dead: float, planter: float, cd: float, cv: float, cb: float,
                 seat: float, env: Any, sm: float, ei: float, where: str, defl: float,
-                span_in: float, limit_in: float, fb: float, fv: float, fcp: float
-                ) -> tuple[tuple[Step, ...], ...]:
-    from typehaus.engineering.glulam_beam import (
-        GLULAM_FB_PSI,
-        GLULAM_FC_PERP_PSI,
-        GLULAM_FV_PSI,
-        LIVE_DEFLECTION_DENOMINATOR,
-        WET_FB,
-        WET_FC_PERP,
-        WET_FV,
-    )
+                span_in: float, limit_in: float, fb: float, fv: float, fcp: float,
+                values: GlulamValues) -> tuple[tuple[Step, ...], ...]:
+    from typehaus.engineering.glulam_beam import LIVE_DEFLECTION_DENOMINATOR
 
     w_d, w_l = dead * trib, live * trib
     loads = (Step("w_D", "deck dead line load", w_d, "plf", "q_D t", f"{num(dead)} x {num(trib)}"),
@@ -39,7 +32,8 @@ def nds_working(*, b: float, d: float, a: float, s: float, c: float, trib: float
                 f"s {num(s)}, c {num(c)} ft")
     statics = "statics, ASCE 7-16 §4.3.3 partial loading"
     m, v, r = env.moment_lb_ft, env.shear_at_d_lb, max(env.reactions_lb)
-    table = "NDS Supplement Table 5A 24F-V5M1/SP; Table 5.3.1 wet"
+    table = f"NDS Supplement Table 5A {values.combination}; Table 5.3.1 wet"
+    power = f"{1.0 / values.volume_x:g}"
     bending = (*loads,
                Step("M", "largest bending moment over the patterns", m, "lb-ft", "max |M(x)|",
                     patterns, statics),
@@ -47,11 +41,11 @@ def nds_working(*, b: float, d: float, a: float, s: float, c: float, trib: float
                Step("f_b", "bending stress", m * 12.0 / sm, "psi", "12 M / S",
                     f"12 x {num(m)} / {num(sm)}"),
                Step("C_V", "volume factor (joists brace the top edge, so C_L = 1)", cv, "",
-                    "(21/s)^0.05 (12/d)^0.05 (5.125/b)^0.05 <= 1",
-                    f"(21/{num(s)})^0.05 x (12/{num(d)})^0.05 x (5.125/{num(b)})^0.05",
-                    "NDS §5.3.6, x = 20"),
+                    f"(21/s)^{power} (12/d)^{power} (5.125/b)^{power} <= 1",
+                    f"(21/{num(s)})^{power} x (12/{num(d)})^{power} x (5.125/{num(b)})^{power}",
+                    f"NDS §5.3.6, x = {values.volume_x:g}"),
                Step("F_b'", "allowable bending stress", fb, "psi", "F_b C_M C_D C_V",
-                    f"{num(GLULAM_FB_PSI)} x {WET_FB} x {num(cd)} x {num(cv)}", table))
+                    f"{num(values.fb)} x {WET_FB} x {num(cd)} x {num(cv)}", table))
     shear = (*loads,
              Step("V", "largest shear at d from the seat face", v, "lb",
                   "max |V(x)|, x = d + seat / 2 from the bearing centre", patterns,
@@ -59,7 +53,7 @@ def nds_working(*, b: float, d: float, a: float, s: float, c: float, trib: float
              Step("f_v", "shear stress", 1.5 * v / (b * d), "psi", "1.5 V / (b d)",
                   f"1.5 x {num(v)} / ({num(b)} x {num(d)})"),
              Step("F_v'", "allowable shear stress", fv, "psi", "F_v C_M C_D",
-                  f"{num(GLULAM_FV_PSI)} x {WET_FV} x {num(cd)}", table))
+                  f"{num(values.fv)} x {WET_FV} x {num(cd)}", table))
     bearing = (*loads,
                Step("R", "larger column reaction over the patterns", r, "lb", "max R1, R2",
                     patterns, statics),
@@ -69,7 +63,7 @@ def nds_working(*, b: float, d: float, a: float, s: float, c: float, trib: float
                     f"({num(seat)} + 0.375) / {num(seat)}" if cb != 1.0 else "not claimed",
                     "NDS §3.10.4"),
                Step("F_c,perp'", "allowable bearing stress", fcp, "psi", "F_c,perp C_M C_b",
-                    f"{num(GLULAM_FC_PERP_PSI)} x {WET_FC_PERP} x {num(cb)}", table))
+                    f"{num(values.fc_perp)} x {WET_FC_PERP} x {num(cb)}", table))
     deflection = (loads[1],
                   Step("E'I", "stiffness", ei, "lb-in^2", "E C_M b d^3 / 12", source=table),
                   Step("delta", f"largest live-load deflection, at {where}",
