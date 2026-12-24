@@ -57,6 +57,17 @@ def test_exact_tie_goes_clockwise() -> None:
     assert compass.cardinal(math.radians(22.5), points=8) == "NE"
 
 
+def test_vent_words_follow_theta() -> None:
+    from shapely.geometry import Point, box
+
+    from typehaus.emit.draw.trade_sheet.outdoors import _along
+
+    # A hood on the plan-south face, 60" from its plan-west corner.
+    house, hood = [box(0.0, 0.0, 480.0, 240.0)], Point(60.0, -2.0)
+    assert _along(house, hood, _site(0.0)).endswith("from its west end, south wall")
+    assert _along(house, hood, _site(90.0)).endswith("from its south end, east wall")
+
+
 def test_grid_plan_round_trip() -> None:
     site = _site(37, lon=-91.0)  # 2° east of the UTM 15 central meridian
     x, y = compass.grid_to_plan(*compass.plan_to_grid(12.0, -34.0, site), site)
