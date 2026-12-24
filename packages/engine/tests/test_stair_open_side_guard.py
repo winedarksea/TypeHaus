@@ -116,7 +116,7 @@ def test_a_wall_closes_a_flight_by_its_body_wherever_its_axis_runs(ctx):
     def on_face(wall):
         (x0, y0), (x1, y1) = wall.axis
         run = ((x1 - x0) ** 2 + (y1 - y0) ** 2) ** 0.5
-        dx, dy = (y0 - y1) / run * wall.thickness_m, (x1 - x0) / run * wall.thickness_m
+        dx, dy = (y1 - y0) / run * wall.thickness_m, (x0 - x1) / run * wall.thickness_m
         return replace(wall, axis=((x0 + dx, y0 + dy), (x1 + dx, y1 + dy)))
 
     model = SimpleNamespace(stairs=ctx.model.stairs, floors=ctx.model.floors,
