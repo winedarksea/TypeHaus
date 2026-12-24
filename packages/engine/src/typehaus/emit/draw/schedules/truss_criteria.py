@@ -16,6 +16,7 @@ from typehaus.emit.draw.hardware_marks import hardware_items
 from typehaus.emit.draw.issue_status import TRUSS_DESIGN
 from typehaus.emit.draw.model_memo import memo
 from typehaus.emit.draw.open_items import open_cell
+from typehaus.emit.draw.opening_level import COMPASS_WORDS
 from typehaus.emit.draw.roof_framing_level import RoofFrame, member_title, roof_frame, roof_marks
 from typehaus.emit.draw.roof_framing_notes import mark_range, uplift_key
 from typehaus.emit.draw.roof_framing_schedule import bears_on, rise_in_12
@@ -30,6 +31,7 @@ from typehaus.emit.draw.structural_common import (
 from typehaus.emit.draw.structural_words import member_words, support_words
 from typehaus.emit.draw.truss_lines import line_key, truss_line_marks
 from typehaus.emit.draw.view_titles import roof_name, sentence
+from typehaus.resolve.compass import facade_name
 from typehaus.resolve.framing.truss_sticks import GABLE_STUD_SPACING_M
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.roof_snow import flat_roof_snow_psf, roof_snow_thermal_factor
@@ -265,7 +267,7 @@ def _dormers(model: ResolvedModel, roof: Any, dead: float, mark_of: Any,
             continue
         area_sf = item.plan_area_m2 / _FT ** 2
         at = sorted(order.index(k) + 1 for k in item.members if k in order)
-        side = "west" if roof.ridge_direction == "x" else "south"
+        side = _side(model, (-1.0, 0.0) if roof.ridge_direction == "x" else (0.0, -1.0))
         which = (f"truss {at[0]}" if len(at) == 1 else f"trusses {at[0]} to {at[-1]}"
                  ) + f" from the {side} ({mark_range([mark_of(k) for k in item.members])})"
         out.append(("Dormer framed on the roof",
@@ -276,6 +278,10 @@ def _dormers(model: ResolvedModel, roof: Any, dead: float, mark_of: Any,
                     "plates through the deck into the top chords. Cut one deck vent between two "
                     "top chords."))
     return out
+
+
+def _side(model: ResolvedModel, way: tuple[float, float]) -> str:
+    return COMPASS_WORDS[facade_name(way, model.plan.project.site)]
 
 
 def _floor_table(model: ResolvedModel, floor: Any) -> ScheduleTable:
@@ -289,7 +295,9 @@ def _floor_table(model: ResolvedModel, floor: Any) -> ScheduleTable:
     across = 1 if joists.direction == "x" else 0
     lines = sorted({round(m.p0[across] / 0.0254, 2) for m in (resolved.members if resolved else ())
                     if m.category == "joist"})
-    side, near, far = ("south", "west", "east") if across else ("west", "south", "north")
+    side, near, far = (_side(model, way) for way in (
+        ((0.0, -1.0), (-1.0, 0.0), (1.0, 0.0)) if across
+        else ((-1.0, 0.0), (0.0, -1.0), (0.0, 1.0))))
     sheet, mark = element_places(model).get(floor.tag, ("", ""))
     rows: list[Any] = [
         ("Trusses", f"{len(lines)} lines of {member_words(joists.member)}"

@@ -57,15 +57,18 @@ def test_exact_tie_goes_clockwise() -> None:
     assert compass.cardinal(math.radians(22.5), points=8) == "NE"
 
 
-def test_vent_words_follow_theta() -> None:
+def test_vent_and_truss_words_follow_theta() -> None:
     from shapely.geometry import Point, box
 
+    from typehaus.emit.draw.schedules.truss_criteria import _side
     from typehaus.emit.draw.trade_sheet.outdoors import _along
 
     # A hood on the plan-south face, 60" from its plan-west corner.
     house, hood = [box(0.0, 0.0, 480.0, 240.0)], Point(60.0, -2.0)
     assert _along(house, hood, _site(0.0)).endswith("from its west end, south wall")
     assert _along(house, hood, _site(90.0)).endswith("from its south end, east wall")
+    model = SimpleNamespace(plan=SimpleNamespace(project=SimpleNamespace(site=_site(90.0))))
+    assert (_side(model, (-1.0, 0.0)), _side(model, (0.0, -1.0))) == ("south", "east")
 
 
 def test_grid_plan_round_trip() -> None:
