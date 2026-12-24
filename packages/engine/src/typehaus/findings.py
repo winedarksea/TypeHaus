@@ -47,6 +47,11 @@ class Result(Enum):
     NOT_APPLICABLE = "not_applicable"
 
 
+#: Worst first, for a reader folding several findings on one key.
+RESULT_RANK = {Result.FAIL: 0, Result.UNKNOWN: 1, Result.ADVISORY: 2, Result.PASS: 3,
+               Result.NOT_APPLICABLE: 4}
+
+
 class Authority(Enum):
     """*Where the verdict's authority comes from* — orthogonal to the verdict itself.
 
