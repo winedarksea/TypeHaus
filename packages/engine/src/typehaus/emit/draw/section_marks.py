@@ -18,7 +18,7 @@ from typehaus.emit.draw.lineweights import REFERENCE
 from typehaus.emit.draw.model_memo import memo
 from typehaus.emit.draw.print_report import report
 from typehaus.emit.draw.scene import ArchDimension, IRNode, NamedPoint, Polyline, Pt, SceneBuilder
-from typehaus.emit.draw.section_cuts import Lane, stair_lanes, uncut_stairs
+from typehaus.emit.draw.section_cuts import Lane, flight_lanes, stair_lanes, uncut_stairs
 from typehaus.emit.draw.typography import clear_height
 from typehaus.quantities import M_PER_IN
 
@@ -39,11 +39,21 @@ _TICK_IN = 0.05      #: half an end tick of a string too short for arrows, paper
 _SLIDES = 8          #: places to try each way along a string for its figure
 
 
-def cut_lanes(model: ResolvedModel, plane: CutPlane, crop) -> list[Lane]:
+def cut_lanes(model: ResolvedModel, plane: CutPlane, crop,
+              lanes: Sequence[Lane] | None = None) -> list[Lane]:
     """The flights ``plane`` runs down inside ``crop``."""
-    return [lane for lane in stair_lanes(model) if lane.cut_at(plane.axis, plane.station_m)
+    lanes = stair_lanes(model) if lanes is None else lanes
+    return [lane for lane in lanes if lane.cut_at(plane.axis, plane.station_m)
             and (crop is None or crop[0][0] <= lane.along[0] and lane.along[1] <= crop[1][0]
                  and crop[0][1] <= lane.climb[0] and lane.climb[1] <= crop[1][1])]
+
+
+def _court_lanes(model: ResolvedModel) -> list[Lane]:
+    """The flights of the steps down into a sunken court: on one level, so no stair lane."""
+    steps = {well.cast.steps_ref for well in getattr(model, "window_wells", ())
+             if well.cast is not None}
+    return [lane for stair in model.stairs if stair.tag in steps and stair.spiral is None
+            and stair.storey == stair.to_storey for lane in flight_lanes(model, stair)]
 
 
 def _stairs(lanes: Sequence[Lane]) -> list[ResolvedStair]:
@@ -96,8 +106,9 @@ def cut_marks(b: SceneBuilder, paper: ClearPaper, model: ResolvedModel, plane: C
     lanes = cut_lanes(model, plane, crop)
     if crop is None:
         _heels(b, paper, model, plane, cut)
+    court = cut_lanes(model, plane, crop, _court_lanes(model))
     marks = [*(_eave_marks(model, plane, cut) if crop is None else ()),
-             *_flight_marks(lanes, plane), *_landing_marks(lanes, plane),
+             *_flight_marks([*lanes, *court], plane), *_landing_marks(lanes, plane),
              *_rail_marks(model, lanes, plane, cut)]
     for texts, targets in marks:
         if not any(lead_key(b, paper, text, target, boxed=False, reaches=(reach,))
