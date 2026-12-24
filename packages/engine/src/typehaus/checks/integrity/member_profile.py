@@ -40,9 +40,9 @@ _CHECK_ID = "integrity.member_profile_parses"
 #: ``resolve/accessories.py`` (knee brace, wedge), ``resolve/slat_braces.py`` (slat band).
 #:
 #: The two ``post_size`` fields reach ``geometry.nominal_actual_m`` rather than
-#: ``cross_section`` (``resolve/accessories.py``, ``resolve/railings/parts.py``). That is a
-#: second parser with a second silent fallback — an unreadable string comes back as a 2x,
-#: 1 1/2" — so the same question applies and ``parses()`` is the same right answer to it.
+#: ``cross_section`` (``resolve/accessories.py``, ``resolve/railings/parts.py``). It
+#: has a silent fallback of its own (an unreadable string comes back as a 2x, 1 1/2"), so
+#: the same question applies and ``parses()`` is the same right answer to it.
 _ELEMENT_FIELDS: tuple[tuple[str, str], ...] = (
     ("Post", "size"),
     ("Beam", "size"),

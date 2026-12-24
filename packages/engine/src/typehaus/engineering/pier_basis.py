@@ -25,6 +25,7 @@ from typehaus.engineering.deck_tributary import delivered_to_posts as _delivered
 from typehaus.engineering.memo import once
 from typehaus.engineering.registry import EngineeringContext
 from typehaus.engineering.soil import CONCRETE_UNIT_WEIGHT_PCF
+from typehaus.resolve.framing.tables import section_of
 
 if TYPE_CHECKING:
     from typehaus.engineering.roof_moment import BaseCase
@@ -283,25 +284,10 @@ def _round_size(size: str | None) -> tuple[float, bool] | None:
     """``"12 round"`` -> ``(12.0, True)``; ``"6x6"`` -> ``(5.5, False)``.
 
     A nominal square post is read at its DRESSED size, because that is the section that
-    carries load — the trap ``post-size-nominal-silently-wrong`` records, where ``"16x16"``
-    resolves to a 1.5x5.5 stud.
+    carries load; a size already dressed (``"5.5x5.5"``) passes through (``section_of``).
     """
-    if not size:
-        return None
-    text = size.strip().lower()
-    if text.endswith("round"):
-        try:
-            return float(text.split()[0]), True
-        except (ValueError, IndexError):
-            return None
-    if "x" in text:
-        try:
-            first = float(text.split("x")[0])
-        except ValueError:
-            return None
-        # 6x6 -> 5.5, 4x4 -> 3.5; anything already dressed passes through.
-        return (first - 0.5 if first < 8.0 else first, False)
-    return None
+    section = section_of(size)
+    return None if section is None else (min(section[:2]), section[2])
 
 
 def post_section(size: str | None) -> tuple[float, bool] | None:

@@ -167,3 +167,23 @@ def test_lsl_is_its_own_family_and_does_not_fall_through_to_the_stud_fallback():
     two_ply = cross_section("2-1.75x11.875 LSL")
     assert two_ply.width_m == pytest.approx(inch(3.5).meters)
     assert two_ply.plies == 2
+
+
+@pytest.mark.parametrize("size, width, depth", [
+    ("2x2", 1.5, 1.5), ("4x4", 3.5, 3.5), ("6x6", 5.5, 5.5), ("4x8", 3.5, 7.25),
+    ("6x8", 5.5, 7.5), ("8x8", 7.5, 7.5), ("3.5x3.5", 3.5, 3.5), ("5.25x5.25", 5.25, 5.25),
+    ("5.5x5.5", 5.5, 5.5), ("6.25x6.25", 6.25, 6.25), ("6 round", 6.0, 6.0),
+    ("12 round", 12.0, 12.0),
+])
+def test_a_post_size_is_one_section_for_every_reader(size, width, depth) -> None:
+    """What is drawn, weighed and engineered: ``5.5x5.5`` drew 5 1/2" and graded at 5", and an
+    ``8x8`` drew as a 2x6 stud."""
+    from typehaus.engineering.pier_basis import post_section
+    from typehaus.resolve.framing.profiles import parses
+    from typehaus.resolve.geometry import nominal_actual_m
+
+    drawn = cross_section(size)
+    assert parses(size)
+    assert (drawn.width_m, drawn.depth_m) == pytest.approx((width * 0.0254, depth * 0.0254))
+    assert post_section(size) == (pytest.approx(min(width, depth)), size.endswith("round"))
+    assert nominal_actual_m(size) == pytest.approx(width * 0.0254)
