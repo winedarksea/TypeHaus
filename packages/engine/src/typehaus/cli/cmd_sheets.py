@@ -135,6 +135,27 @@ def render(
         console.print(f"wrote {p}")
 
 
+@app.command()
+def summary(house: Path | None = typer.Argument(None)) -> None:
+    """Write a US Letter house overview for reference only, outside the permit set."""
+    from typehaus.emit.draw.summary import write_house_summary
+    from typehaus.resolve import resolve
+    from typehaus.source import load_plan
+
+    d = _resolve_house(house)
+    result = load_plan(d)
+    if result.plan is None:
+        _print_findings(result.findings)
+        raise typer.Exit(1)
+    model, _ = resolve(result.plan)
+    try:
+        path = write_house_summary(model, d / "out" / "house_summary.pdf")
+    except ValueError as exc:
+        console.print(f"[red]{exc}[/red]")
+        raise typer.Exit(1) from None
+    console.print(f"wrote {path}")
+
+
 @app.command(name="print")
 def print_sheets(
     house: Path | None = typer.Argument(None),
@@ -184,6 +205,8 @@ def print_sheets(
     and not about resolution — it plots at whatever the plotter can do. Each paper writes
     its own file (``permit_set.pdf``, ``permit_set_24x36.pdf``) so a set already sent out
     is never silently replaced by one at a different scale.
+
+    For a short US Letter overview, use ``haus summary <house>``.
     """
     from datetime import date
 

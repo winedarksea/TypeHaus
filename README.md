@@ -42,6 +42,7 @@ pip install -e packages/engine           # once, into a 3.11+ venv (.venv here)
 .venv/bin/haus check houses/starter                 # integrity/code/advisory/structural findings
 .venv/bin/haus doctor                               # environment sanity check
 .venv/bin/haus permit-check houses/catlin           # declared MN permit-submittal subset
+.venv/bin/haus summary houses/catlin                # US Letter overview in out/house_summary.pdf
 .venv/bin/haus print houses/catlin --handoff        # gate + permit PDF, DXFs, architect bundle
 .venv/bin/haus import furniture chair.glb houses/maple --analyze        # what the file holds
 .venv/bin/haus import furniture chair.glb houses/maple --confirm --tag chair --name Chair

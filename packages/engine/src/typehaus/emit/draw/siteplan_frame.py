@@ -10,6 +10,7 @@ from contextvars import ContextVar
 
 from shapely import affinity
 from shapely.geometry import Polygon
+from shapely.geometry.base import BaseGeometry
 
 from typehaus.quantities import M_PER_IN
 
@@ -35,7 +36,7 @@ def ring_in(points) -> Polygon:
     return Polygon([to_in(p) for p in points]).buffer(0)
 
 
-def shape_in(shape):
+def shape_in(shape: object) -> BaseGeometry:
     """A shapely shape in plan metres, as drawn."""
     quarters, k = _TURN.get(), 1.0 / M_PER_IN
     a, b, d, e = (k, 0.0, 0.0, k) if not quarters else (0.0, -quarters * k, quarters * k, 0.0)
