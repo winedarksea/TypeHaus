@@ -22,24 +22,29 @@ RESOLVE_IDS = frozenset("""
     integrity.footing_bedding_soakaway integrity.footing_support integrity.frame_end_support
     integrity.french_drain_path integrity.gable_wall_ridge integrity.glazing_panel_base
     integrity.glazing_panel_height integrity.glazing_panel_outline integrity.glazing_panel_run
-    integrity.grounding_standard integrity.header_in_band integrity.inline_damper
+    integrity.grounding_standard integrity.header_in_band integrity.header_standard
+    integrity.inline_damper
     integrity.invalid_wall_attachment integrity.junction_fallback integrity.junction_polygon
+    integrity.label_standard integrity.led_standard integrity.lineset_standard
     integrity.light_run_host integrity.light_run_path integrity.light_run_type
     integrity.member_shorter_than_minimum integrity.millwork_board_ref
     integrity.millwork_board_stock integrity.millwork_standard integrity.opening_hand
     integrity.opening_node integrity.orphan_opening integrity.orphan_wall_attachment
     integrity.pad_outline integrity.paint_standard integrity.paneling_ref
+    integrity.penetration_standard
     integrity.pipe_accessory_attachment integrity.pipe_accessory_elevation
     integrity.pipe_accessory_host integrity.pipe_accessory_placement integrity.pipe_run_elevations
     integrity.pipe_run_path integrity.pipe_run_slope integrity.pipe_run_wall_refs
     integrity.placeable_mount integrity.placeable_recommended_clearance_conflict
     integrity.placeable_required_clearance_conflict integrity.placeable_room_mismatch
     integrity.post_within_wall_short integrity.rain_garden_geometry integrity.roof_assembly
+    integrity.roofing_standard
     integrity.roof_bearing integrity.roof_direction integrity.roof_extra_line
     integrity.roof_footprint integrity.roof_seam_clamp integrity.roof_truss_form
     integrity.room_paint_conflict integrity.room_paint_envelope integrity.room_seed_in_wall
     integrity.room_seed_shared integrity.room_unclaimed integrity.sheet_layout_standard
-    integrity.shelf_bank_procurement integrity.shelf_bank_ref integrity.slab_clip
+    integrity.shelf_bank_procurement integrity.shelf_bank_ref integrity.shower_pocket_wall
+    integrity.slab_clip
     integrity.slab_drain_dish integrity.slab_outline integrity.slat_brace integrity.slat_screen
     integrity.sleeve_host integrity.sleeve_in_opening integrity.snow_retention_layout
     integrity.soffit_channel integrity.soffit_elevation integrity.soffit_outline
@@ -54,7 +59,8 @@ RESOLVE_IDS = frozenset("""
     integrity.vent_termination_unresolved integrity.wall_alignment integrity.wall_assembly
     integrity.wall_elevation integrity.wall_lining_conflict integrity.wall_lining_unlined
     integrity.wall_loop_open integrity.wall_shorter_than_plates integrity.window_stool_ref
-    integrity.window_well resolve.clear_zone resolve.connector_markers
+    integrity.window_well integrity.window_well_standard
+    resolve.clear_zone resolve.connector_markers
     resolve.floor_opening_pocket_closure resolve.window_returns
     structural.corner_style_not_an_l_corner structural.furring_direction
     structural.junction_framing_conflict structural.ridge_support structural.truss_girt_bands

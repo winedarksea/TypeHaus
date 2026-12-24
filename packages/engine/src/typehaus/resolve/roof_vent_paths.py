@@ -37,7 +37,7 @@ class BayVent:
 
 
 def roofing_standard(plan) -> RoofingStandard | None:
-    return next((e for e in plan.all_elements() if isinstance(e, RoofingStandard)), None)
+    return plan.standard(RoofingStandard)
 
 
 def vented_soffits_by_roof(plan, model) -> dict[str | None, list[EaveSoffit]]:

@@ -111,14 +111,6 @@ class DoorFloorFinish:
         return self._faces[storey]
 
 
-def trim_standard_of(plan):
-    """The house's one ``TrimStandard``, or None (none, or ambiguous)."""
-    from typehaus.model.millwork import TrimStandard
-
-    standards = [item for item in plan.all_elements() if isinstance(item, TrimStandard)]
-    return standards[0] if len(standards) == 1 else None
-
-
 def size_door(plan, el, wall, standard, finishes: DoorFloorFinish, sill_m: float,
               center_of) -> DoorSizing | None:
     """``door_sizing`` for a typed ``Door``; None for anything else. ``center_of(width)``

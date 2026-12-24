@@ -486,9 +486,9 @@ def cabinet_ifc(catlin_ifc_path):
     "FX-M-BATH2-SINK", "FX-S-VANITY-LAV1", "FX-A-STUBATH-LAV",
 ])
 def test_configured_geometry_matches_ifc_and_glb(tag, catlin_model_ro, cabinet_ifc):
-    from typehaus.model.canvas import model_symbol_for
     from typehaus.model.placeable_symbols import model_parts
     from typehaus.model.placeable_symbols._frame import is_counter_part
+    from typehaus.model.symbol_lookup import model_symbol_for
     from typehaus.resolve.geometry_countertops import slab_hosts
 
     obj = next(item for item in catlin_model_ro.canvas_objects if item.tag == tag)

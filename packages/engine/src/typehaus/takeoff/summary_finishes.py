@@ -80,13 +80,13 @@ def wall_tile(inputs: SummaryInputs) -> SummaryTable:
 
 
 def trim_pack(inputs: SummaryInputs) -> SummaryTable:
-    from typehaus.resolve.door_floor_finish import trim_standard_of
+    from typehaus.resolve.door_product_spec import house_trim_standard
     from typehaus.takeoff.interior_trim import interior_trim_takeoff
     from typehaus.takeoff.stock_packing import boards_for
 
     model = inputs.model
     materials = {m.tag: m for m in model.plan.library.materials}
-    standard = trim_standard_of(model.plan)
+    standard = house_trim_standard(model.plan)
     totals: dict[tuple[str, str], list] = defaultdict(lambda: [0.0, 0, 0, 0, None])
     for row in interior_trim_takeoff(model):
         kind = str(row["kind"])

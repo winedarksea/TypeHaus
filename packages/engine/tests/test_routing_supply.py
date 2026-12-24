@@ -11,6 +11,7 @@ warm, at 4" cold; with no continuous insulation, or no reading, the whole bay is
 
 from __future__ import annotations
 
+import pytest
 from shapely.geometry import box
 
 from typehaus.quantities import M_PER_IN
@@ -143,3 +144,38 @@ def test_a_room_charges_the_length_inside_it_and_rooms_sum() -> None:
         priced = _finish(_space(soft=rooms), a, b, "x", rooms)
         assert priced is not None and abs(priced[1]["room_in"] - billed) < 1e-9
         assert abs(priced[0] - (24.0 + billed)) < 1e-9
+
+
+@pytest.mark.slow
+def test_the_bay_reads_cold_exactly_where_the_check_does_at_the_houses_setpoint(
+        catlin_model_ro) -> None:
+    from typehaus.checks.mep.supply_freeze import CONFIG
+    from typehaus.checks.mep.supply_freeze_walk import (
+        pipe_plane_profile,
+        vent_trimmed,
+        wall_frame,
+    )
+    from typehaus.routing.freeze_bay import freeze_bay
+    from typehaus.routing.obstacles import exterior_cavities
+
+    model, library = catlin_model_ro, catlin_model_ro.plan.library
+    outdoor = model.plan.project.site.design_temp_heating.fahrenheit
+    radius, seen = 0.3125 * M_PER_IN, {62.0: [], 70.0: []}
+    tag = exterior_cavities(model)[0][0]
+    wall = model.wall(tag)
+    outward, ring = wall_frame(wall)
+    layers = vent_trimmed(wall, library.resolve_assembly(wall.assembly))
+    z = (wall.z0_m + wall.z1_m) / 2.0
+    for indoor, colds in seen.items():
+        bay = freeze_bay(model, wall, indoor)
+        for step in range(1, 11):
+            t = bay.inner_t + step * 0.5 * M_PER_IN
+            centre = ring.centroid
+            shift = t - bay.depth_t(centre.x, centre.y)
+            point = (centre.x + outward[0] * shift, centre.y + outward[1] * shift)
+            p = pipe_plane_profile(wall, layers, library, point, z, outward, radius,
+                                   indoor, outdoor)
+            cold = p.continuous_r <= 0.0 or p.temperature_f < CONFIG.threshold_f
+            assert bay.cold(t, z, radius) is cold, (indoor, step)
+            colds.append(cold)
+    assert sum(seen[62.0]) > sum(seen[70.0])  # a cooler house has less warm bay

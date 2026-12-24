@@ -88,6 +88,9 @@ class Material(HausModel):
     # truss on a dry SPF plate under a vented attic must NOT be swept up by an
     # "exterior/interior" flag, and it is not swept up by this one.
     preservative_treated: bool = False
+    # A wood structural panel (OSB, plywood, APA Rated Siding): sheathing that supports the
+    # WSP bracing method (``resolve/braced_walls.py``). A house-local panel states it too.
+    structural_panel: bool = False
     # A *coating* rather than a covering: a sealer, stain or paint that adds no measurable
     # thickness to what it is applied over. It still bills — by coverage area, with no waste
     # allowance — but it has no plane of its own, so the renderers must not draw one for it.

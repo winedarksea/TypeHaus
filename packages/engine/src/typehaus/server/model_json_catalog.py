@@ -56,9 +56,9 @@ def _catalog(model: ResolvedModel, provenance: Provenance | None) -> dict[str, A
     from typehaus.model.enums import Occupancy
 
     lib = model.plan.library
-    from typehaus.resolve.door_floor_finish import trim_standard_of
+    from typehaus.resolve.door_product_spec import house_trim_standard
 
-    standard = trim_standard_of(model.plan)
+    standard = house_trim_standard(model.plan)
     assemblies: list[dict[str, Any]] = []
     for asm in lib.assemblies:
         resolved = lib.resolve_assembly(asm.tag)

@@ -39,7 +39,7 @@ def _ikea(tag: str, sku: str, model: str, name: str, source: str = _LIST, **extr
 
 
 # --- the bought parts no set includes ---------------------------------------------------
-_READ = "IKEA US listing, read for catlin 2026-10 (houses/catlin/plan/products_ikea.py)."
+_READ = "IKEA US listing, read 2026-10."
 LEG = _ikea("SEKTION-LEG", "905.560.71", "SEKTION leg",
             'SEKTION leg, 4 1/2" (3 1/2-5 1/8" adjustable), 2-pack', _READ, pack_quantity=2)
 TOE_KICK = _ikea("FORBATTRA-TOEKICK-84", "602.668.17", "FÖRBÄTTRA toe kick",

@@ -11,6 +11,7 @@ from dataclasses import replace
 from shapely.geometry import box
 
 from typehaus.findings import failed
+from typehaus.model.millwork import TrimStandard
 from typehaus.resolve.model import ResolvedPanelingTrim
 from typehaus.resolve.overlay import union_all
 
@@ -74,11 +75,11 @@ def _spec_error(plan, element, bands):
         return "Board-and-batten requires an explicit positive backing thickness"
     if plan.library.material(spec.material_ref) is None:
         return f"Board-and-batten names no material {spec.material_ref!r}"
-    standards = list(plan.elements_of_kind("TrimStandard"))
-    if len(standards) != 1 or not math.isclose(
-            standards[0].base_height.meters, spec.base_height.meters, abs_tol=1e-9):
+    standard = plan.standard(TrimStandard)
+    if standard is None or not math.isclose(
+            standard.base_height.meters, spec.base_height.meters, abs_tol=1e-9):
         return "Board-and-batten base height must match the existing TrimStandard"
-    if not math.isclose(standards[0].thickness.meters, spec.thickness.meters, abs_tol=1e-9):
+    if not math.isclose(standard.thickness.meters, spec.thickness.meters, abs_tol=1e-9):
         return "Board-and-batten thickness must match the retained baseboard"
     if not bands or any(not b.outline or b.z0_m is None or b.z1_m is None for b in bands):
         return "Board-and-batten requires drawable room-side backing geometry"

@@ -20,8 +20,9 @@ def test_disposal_has_exportable_geometry_at_the_sink_drain(catlin_model_ro):
     from typehaus.emit.gltf.canvas_objects import _add_canvas_parts
     from typehaus.emit.gltf.mesh import _MeshBuilder
     from typehaus.emit.ifc.placeable_parts import parts_representation
-    from typehaus.model.canvas import _symbol_geometry, model_symbol_for
+    from typehaus.model.canvas import _symbol_geometry
     from typehaus.model.placeable_symbols import model_parts, place_local
+    from typehaus.model.symbol_lookup import model_symbol_for
 
     model = catlin_model_ro
     objects = {item.tag: item for item in model.canvas_objects}

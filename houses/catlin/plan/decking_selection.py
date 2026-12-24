@@ -9,7 +9,9 @@ comprehension, which the editable dialect forbids. notes/composite_decking.md.
 from __future__ import annotations
 
 from typehaus import Material, TrimFastening
-from typehaus.library import TREX_ENHANCE_BASICS, TREX_ENHANCE_BASICS_PRODUCT
+from typehaus.library import (
+    TREX_ENHANCE_BASICS, TREX_ENHANCE_BASICS_PRODUCT, with_replacements,
+)
 
 # Mean of the centre half of Trex's own Tide Pool swatch photo
 # (images.trex.com/.../enh-001-tp-decking-swatch-TP010608E2S56, read 2026-10-22). The 3"
@@ -64,5 +66,4 @@ HOUSE_DECK_MATERIALS = (TREX_TIDE_POOL_FASCIA, XPS_40_TREAD_BED, XPS_60_TREAD_BE
 
 def with_selected_decking(materials):
     """``materials`` with the library Trex row replaced by this house's colour."""
-    return (*(TREX_TIDE_POOL if m.tag == TREX_TIDE_POOL.tag else m for m in materials),
-            *HOUSE_DECK_MATERIALS)
+    return (*with_replacements(materials, (TREX_TIDE_POOL,)), *HOUSE_DECK_MATERIALS)

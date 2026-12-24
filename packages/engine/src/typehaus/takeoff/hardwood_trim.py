@@ -51,8 +51,7 @@ def trim_rows(model: ResolvedModel, materials: Mapping[str, object],
     def milled(ref: str) -> bool:
         return bool(getattr(materials.get(ref), "requires_custom_milling", False))
 
-    standard = next((el for el in model.plan.all_elements()
-                     if isinstance(el, TrimStandard)), None)
+    standard = model.plan.standard(TrimStandard)
     def stock_in(material_ref: str) -> float | None:
         stock = standard.stock_length_for(material_ref) if standard is not None else None
         return stock.inches if stock is not None else None

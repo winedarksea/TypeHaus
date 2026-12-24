@@ -80,15 +80,9 @@ def paint_room(room: Any, face: Polygon, z0: float, z1: float,
 
 def paint_standard(plan: Any) -> tuple[PaintStandard | None, list[Finding]]:
     """The house's one ``PaintStandard`` (or None), with ``integrity.paint_standard``."""
-    found = [el for el in plan.all_elements() if isinstance(el, PaintStandard)]
-    if not found:
+    standard = plan.standard(PaintStandard)
+    if standard is None:
         return None, []
-    if len(found) > 1:
-        tags = ", ".join(sorted(el.tag for el in found))
-        return None, [element_error("integrity.paint_standard",
-                                    f"a house declares at most one PaintStandard; found "
-                                    f"{len(found)}: {tags}", found[0].tag)]
-    standard = found[0]
     coatings = coating_tags(plan.library)
     bad = [ref for ref in standard.material_refs() if ref not in coatings]
     if bad:

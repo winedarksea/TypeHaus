@@ -41,7 +41,6 @@ SITE = Site(
     lat=44.9778,
     lon=-93.2650,
     elevation=ft(830),
-    crs="EPSG:26915",
     true_north=deg(0),
     grade=ft(-2),
     design_temp_heating=degF(-15),

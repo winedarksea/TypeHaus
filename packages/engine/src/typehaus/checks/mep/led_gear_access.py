@@ -35,7 +35,7 @@ _DC_V = 24.0
 
 
 def led_standard(plan) -> LedStandard | None:
-    return next((el for el in plan.all_elements() if isinstance(el, LedStandard)), None)
+    return plan.standard(LedStandard)
 
 
 def gear_devices(plan) -> dict[str, object]:

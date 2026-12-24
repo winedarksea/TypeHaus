@@ -83,7 +83,7 @@ class ResolvedMountBlock:
 def penetration_standard(plan: Any) -> Any | None:
     from typehaus.model.penetrations import PenetrationStandard
 
-    return next((el for el in plan.all_elements() if isinstance(el, PenetrationStandard)), None)
+    return plan.standard(PenetrationStandard)
 
 
 def is_metal_face(model: Any, wall: Any, attachment: Any, band: Band) -> bool:

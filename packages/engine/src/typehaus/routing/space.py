@@ -447,7 +447,8 @@ def build_space(model: ResolvedModel, *, radius_m: float,
                                            clearance_m=clearance_m, panel_space=panel_space,
                                            z_radius_m=z_radius_m)
             if prism.footprint.intersects(window)]
-    soft = [prism for prism in soft_prisms(model)
+    cost = cost or RouteCost()
+    soft = [prism for prism in soft_prisms(model, cost.indoor_f)
             if prism.footprint.intersects(window)]
     bays = floor_corridors(model)
     # **The free lane of an occupied bay, beside its centreline.** A 12 1/2" truss bay
@@ -479,7 +480,7 @@ def build_space(model: ResolvedModel, *, radius_m: float,
 
     storeys = tuple(sorted({s.tag for s in model.plan.storeys}))
     return RoutingSpace(radius_m=radius_m, clearance_m=clearance_m,
-                        cost=cost or RouteCost(), hard=hard, soft=soft,
+                        cost=cost, hard=hard, soft=soft,
                         corridors=corridors, bbox=(minx, miny, maxx, maxy),
                         storeys=storeys, crossings=crossings, z_band=z_band,
                         rails=floor_rails(model, (minx, miny, maxx, maxy)),

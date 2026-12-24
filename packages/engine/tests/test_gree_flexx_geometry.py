@@ -8,8 +8,8 @@ from shapely.geometry import Polygon
 
 from typehaus.checks.mep.air_handler_coordination import air_handler_coordination
 from typehaus.library.hvac_equipment import GREE_FLEXX_ULTRA_24_AH
-from typehaus.model.canvas import model_symbol_for
 from typehaus.model.placeable_symbols import model_parts
+from typehaus.model.symbol_lookup import model_symbol_for
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.mep_ports import placed_ports
 

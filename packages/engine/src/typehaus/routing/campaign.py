@@ -128,7 +128,7 @@ def order_targets(model: ResolvedModel, *, trades: Sequence[str] | None = None,
     for conduit in getattr(model, "conduits", ()):
         out.append(CampaignTarget(tag=conduit.tag, trade="conduit", kind="conduit",
                                   storey=conduit.storey,
-                                  size_m=getattr(conduit, "diameter_m", 0.0) or 0.0,
+                                  size_m=conduit.trade_size_m,
                                   locked=conduit.tag in locked))
 
     scoped = [t for t in out
@@ -357,9 +357,11 @@ def run_campaign(targets: Sequence[CampaignTarget],
                         "loop rather than a search"))
 
     result.accepted = [accepted[tag] for tag in laid]
-    if result.refused:
+    if result.refused or result.skipped:
+        counts = [f"{len(rows)} {word}" for rows, word in (
+            (result.refused, "refused"), (result.skipped, "skipped")) if rows]
         result.termination = (f"{len(accepted)} of {len(targets)} targets laid; "
-                              f"{len(result.refused)} refused")
+                              + ", ".join(counts))
     elif budget < rip_up_budget:
         result.termination = (f"all {len(targets)} targets laid, after "
                               f"{rip_up_budget - budget} rip-up(s)")

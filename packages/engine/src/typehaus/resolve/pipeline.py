@@ -61,6 +61,7 @@ from typehaus.resolve.rooms import resolve_rooms
 from typehaus.resolve.soffits import resolve_soffit_contacts, resolve_soffit_finishes
 from typehaus.resolve.solar import resolve_solar
 from typehaus.resolve.stacking import resolve_stacking
+from typehaus.resolve.standards import duplicate_standard_findings
 from typehaus.resolve.suspension import resolve_suspensions
 from typehaus.resolve.topology import detect_gaps, resolve_storey_walls
 
@@ -68,7 +69,7 @@ from typehaus.resolve.topology import detect_gaps, resolve_storey_walls
 def resolve(plan: PlanModel) -> tuple[ResolvedModel, list[Finding]]:
     """Resolve a validated plan into the IR. Returns (model, resolve-time findings)."""
     model = ResolvedModel(plan=plan)
-    findings: list[Finding] = []
+    findings: list[Finding] = duplicate_standard_findings(plan)
 
     @contextmanager
     def _stage(name: str):
@@ -311,7 +312,7 @@ def resolve(plan: PlanModel) -> tuple[ResolvedModel, list[Finding]]:
         findings.extend(resolve_paneling(plan, model))
         from typehaus.resolve.shower_pockets import resolve_shower_pockets
 
-        resolve_shower_pockets(plan, model)
+        findings.extend(resolve_shower_pockets(plan, model))
     with _stage("tee_interruptions"):
         # Late, so earlier stages never meet the split pieces (resolve/tee_interrupt.py).
         from typehaus.resolve.tee_interrupt import resolve_tee_interruptions
@@ -363,7 +364,7 @@ def resolve(plan: PlanModel) -> tuple[ResolvedModel, list[Finding]]:
         # After framing and openings are final; before geometry (decision #146).
         from typehaus.resolve.sheet_layout import resolve_sheet_layouts
 
-        findings.extend(resolve_sheet_layouts(plan, model))
+        resolve_sheet_layouts(plan, model)
     with _stage("floor_heat"):
         findings.extend(resolve_floor_heat(model))
     with _stage("device_raceways"):
@@ -544,9 +545,10 @@ def resolve_preview(plan: PlanModel) -> ResolvedModel:
 
 
 def _resolve_openings(plan: PlanModel, model: ResolvedModel, findings: list[Finding]) -> None:
-    from typehaus.resolve.door_floor_finish import DoorFloorFinish, size_door, trim_standard_of
+    from typehaus.resolve.door_floor_finish import DoorFloorFinish, size_door
+    from typehaus.resolve.door_product_spec import house_trim_standard
 
-    standard = trim_standard_of(plan)
+    standard = house_trim_standard(plan)
     finishes = DoorFloorFinish(plan)
     for storey in plan.storeys:
         for el in plan.storey_elements(storey.tag):

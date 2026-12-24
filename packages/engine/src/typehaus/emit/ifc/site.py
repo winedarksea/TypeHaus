@@ -122,6 +122,8 @@ def _georef(f: Any, ifc_project: Any, model: ResolvedModel, source_context: Any)
     convergence. ``TrueNorth`` is set on the context (``lowlevel.add_context``).
     """
     site = model.plan.project.site
+    if site.crs is None:  # no grid to place the model on, which IFC allows
+        return
     crs = f.createIfcProjectedCRS(site.crs)
     origin = compass.grid_origin(site)
     easting, northing = (origin[0], origin[1]) if origin is not None else (0.0, 0.0)

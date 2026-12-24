@@ -1,0 +1,113 @@
+# Start a new house
+
+From an empty folder to a house that builds and checks clean. You need this repository, Python
+3.11 or newer and one install: `python3 -m venv .venv && .venv/bin/pip install -e packages/engine`.
+Run every command from the repository folder.
+
+## 1. Make the house
+
+```bash
+.venv/bin/haus new houses/maple --name "Maple Street"
+```
+
+This copies `houses/starter`: two storeys, a basement and a garage, fully drawn. Change it into
+your house. To draw from nothing, add `--template empty`: one floor with no walls. An empty house
+fails its checks until it has walls, rooms, a floor and smoke alarms.
+
+| In the house folder | What it is |
+|---|---|
+| `brief.md` | What you want, in words. An agent reads it before it proposes anything. |
+| `preferences.toml` | Targets and settings the checks read. |
+| `plan/` | The house itself. `plan/manifest.py` joins the files and holds the project name. |
+| `notes/` | Hand calculations and sources behind the plan. |
+| `CLAUDE.md` | The guide for a coding agent. |
+| `out/` | Everything `haus` writes. Never edit it. |
+
+## 2. Look, edit, check
+
+```bash
+.venv/bin/haus serve houses/maple --open        # draw in the browser (the first run needs Node 20)
+.venv/bin/haus build houses/maple               # plan -> out/model.json and an IFC file
+.venv/bin/haus check houses/maple               # what fails, and what cannot be judged yet
+.venv/bin/haus render houses/maple --view plan  # pictures in out/render/
+```
+
+Repeat these after each change. A FAIL is a fault to fix. An UNKNOWN names a fact the house has not
+stated. An advisory is a suggestion. `haus check` exits 0 when nothing fails.
+
+## 3. Replace the example's facts
+
+The starter stands on a made-up lot in Minneapolis. Change these before you trust a result.
+
+In `plan/site.py`:
+
+| Field | Replace with |
+|---|---|
+| `lat`, `lon`, `true_north` | where the plan's (0, 0) stands, and the clockwise angle from up on the plan to true north |
+| `parcel`, `setbacks`, `streets` | the lot corners, counter-clockwise, and the zoning distances |
+| `parcel_basis` | `"plat"` for a recorded drawing; `"survey"` with `survey_by` and `survey_date` |
+| `elevation`, `grade`, `spot_elevations` | the ground, from the survey |
+| `utilities` | where sewer, water, gas and power come in |
+| `design_temp_heating`, `design_temp_cooling`, `monthly_normals` | the local climate |
+| `ground_snow_load_psf`, `design_wind_speed_mph`, `wind_exposure` | the building department's figures |
+| `soil_class`, `soil_bearing_psf` | the soils report, or the code's lowest class if there is none |
+| `address`, `pin`, `zoning_district` | what the title block prints |
+
+In `preferences.toml`:
+
+- `[project] jurisdiction` names the code. `mn-2020` (Minnesota) is the only one so far. A house
+  elsewhere can still use the engine, but its code results are Minnesota's.
+- `[checks] suppress` hides one result: that the lot is not surveyed. Delete the line once
+  `parcel_basis` is `"survey"`.
+
+In `notes/`, delete `cape_basis.md` and `cape_open_reads.md`, which describe an older design. The
+others explain numbers in the plan: rework a section when you change what it describes, and delete
+`garage_reads.md` or `rain_gardens.md` if you remove the garage or the gardens. Then rewrite
+`brief.md`, and cut from `CLAUDE.md` what is no longer true.
+
+## 4. Edit the plan files
+
+A file whose first line is `# haus: editable` can be changed by the browser, by an agent or by hand.
+It accepts only a small part of Python:
+
+- Imports from `typehaus` and `library`, named constants, lists, and calls with keyword arguments.
+- Sizes as `ft(12, 6)` or `inch(5.5)`, never a bare number. These take plain arguments.
+- No arithmetic, loops, conditions, functions or f-strings. Put those in a `params/` module that
+  `plan/manifest.py` imports.
+- No `uid=` on anything new. `haus fmt houses/maple` writes it. Never change one that exists.
+
+```python
+Door(tag="D-210", host="W-240", type_ref="DT-INT-SWING30",
+     position=from_node("N-2H1", inch(6)), hinge="east", swing="north")
+```
+
+The full grammar is in [plans/10](../plans/10-m1-schema.md) under "Plan-source dialect". Stock
+walls, doors, windows, fixtures and hardware come from `packages/engine/src/typehaus/library/`.
+
+## 5. Preferences
+
+Leave out a key to take the default. A misspelled key is an error.
+
+| Table | What it holds |
+|---|---|
+| `[project]` | `jurisdiction` |
+| `[envelope]` | window U-factor, airtightness (`ach50`, or `cfm50` from a test), indoor temperature and humidity |
+| `[acoustics]` | `min_partition_stc`, the quietest-wall target between bedrooms and noisy rooms |
+| `[framing]`, `[structural]`, `[plumbing]`, `[mep]` | limits and allowances for those checks |
+| `[checks]` | `suppress`: a check id, or `"check.id:TAG"` for one element. Say why beside it. |
+| `[print]` | sheet grouping and stamps ([permit-prints.md](permit-prints.md)) |
+| `[[underlay]]` | a scanned drawing shown behind a floor plan |
+
+Every key and its default is in `packages/engine/src/typehaus/checks/registry.py`
+(`Preferences` and the classes above it).
+
+## 6. Files to add when you need them
+
+| File | For | Format |
+|---|---|---|
+| `prices.toml`, `costs.toml` | your own prices, then what you paid | [prices-toml-format.md](prices-toml-format.md) |
+| `tasks.toml`, `inspections.toml` | crews, visits, the calendar, inspections | [site-state-format.md](site-state-format.md) |
+| `engineering.toml` | an engineer's seals | [engineering-toml-format.md](engineering-toml-format.md) |
+| `variants.toml` | alternatives to compare with `haus variants` | copy `houses/starter/variants.toml` |
+
+When the house is ready for the building department, go to [mn-permit-guide.md](mn-permit-guide.md).

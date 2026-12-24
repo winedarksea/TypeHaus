@@ -181,5 +181,3 @@ DOOR_TYPES = (*DOOR_TYPES, ESS_STEEL_DOOR)
 # installation review (plans/door-sizing.md, decision 10). Same product, same sizes.
 DOOR_TYPES = (*DOOR_TYPES, DOOR_TYPES[2].model_copy(update={
     "tag": "DT-EXT-FRENCH60-CATALOG"}))
-
-HOUSE_DOOR_TAGS = frozenset(t.tag for t in DOOR_TYPES)

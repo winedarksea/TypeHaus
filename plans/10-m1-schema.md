@@ -75,7 +75,7 @@ the GUID, turning the change into a delete-plus-add and destroying round-trip co
 ## Element model (Pydantic v2, frozen, `mypy --strict`)
 
 ```
-Project ── Site (lat, lon, elevation, crs="EPSG:26915", true_north, parcel refs, grade,
+Project ── Site (lat, lon, elevation, crs (default: UTM zone of lon), true_north, parcel refs, grade,
                  design_temp_heating, design_temp_cooling)
   └─ Building
        ├─ Slice (plan | section | detail views over the resolved model — → 11b §Slices;

@@ -1,8 +1,10 @@
-"""Grounding parts the GroundingStandard and the IBT name (NEC 250, decision #123).
+"""Grounding parts a ``GroundingStandard`` and the IBT name (NEC 250, decision #123).
 
-NOT editable: types are never written back by a UI drag. Each product names the listing a
-part must carry, not a SKU; the electrician picks the part.
+Specification class: each product names the listing a part must carry, not a SKU. A house that
+has picked its parts lists its own rows instead of these.
 """
+
+from __future__ import annotations
 
 from typehaus import ElectricalDeviceType, Product, inch
 

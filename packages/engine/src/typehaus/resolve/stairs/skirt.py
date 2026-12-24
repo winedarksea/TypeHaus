@@ -98,9 +98,9 @@ def plan_skirts(model: ResolvedModel, stair: Stair, members: tuple[FramedMember,
 def _trim_standard(model: ResolvedModel, stair: Stair):
     from typehaus.model.millwork import TrimStandard
 
-    return next((el for el in model.plan.all_elements() if isinstance(el, TrimStandard)
-                 and el.stair_skirt is not None and stair.tag in el.stair_skirt.stair_refs),
-                None)
+    standard = model.plan.standard(TrimStandard)
+    skirt = standard.stair_skirt if standard is not None else None
+    return standard if skirt is not None and stair.tag in skirt.stair_refs else None
 
 
 def _flights(members: tuple[FramedMember, ...]) -> dict[tuple, list[FramedMember]]:

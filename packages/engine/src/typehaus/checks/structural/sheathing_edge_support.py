@@ -25,8 +25,8 @@ from __future__ import annotations
 
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, failed, not_applicable, passed, unknown
+from typehaus.model.sheet_layout import SheetLayoutStandard
 from typehaus.quantities import M_PER_IN
-from typehaus.resolve.sheet_layout import sheet_layout_standard
 from typehaus.resolve.sheet_layout_nailers import band_floor
 from typehaus.resolve.sheet_stock import wall_sheathing
 
@@ -119,7 +119,7 @@ def sheathing_edge_support(ctx: CheckContext) -> list[Finding]:
     plan = getattr(model, "plan", None)
     if plan is None:
         return []
-    standard, _ = sheet_layout_standard(plan)
+    standard = plan.standard(SheetLayoutStandard)
     source = (f" (edge bearing {standard.min_edge_bearing.inches:g} in: {standard.source})"
               if standard is not None and standard.source else "")
     out = [unknown(_ID, f"{wall.tag} {name}: the layer states no sheet_length, so no sheet "
