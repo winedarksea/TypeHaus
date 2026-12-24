@@ -80,6 +80,11 @@ class Blocker:
     y_m: float
     z_m: float
 
+    @property
+    def is_building(self) -> bool:
+        """Fixed and really there: a supply gate is this search's own rule, not an obstacle."""
+        return self.mobility is Mobility.FIXED and self.kind != "gate"
+
     def describe(self) -> str:
         """Where the blocker was met, in feet.
 
@@ -276,7 +281,7 @@ def refusal(space: RoutingSpace, graph: Graph, start: int, goals: set[int],
         # Established only where the terminal is sealed in by things that cannot move: with
         # a movable run in the way, or an unexplored lattice, "impossible" is unearned.
         established=walled and bool(space.hard) and all(
-            b.mobility is Mobility.FIXED for b in blockers(space, graph, node)),
+            b.is_building for b in blockers(space, graph, node)),
     )
 
 

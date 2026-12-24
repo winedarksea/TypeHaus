@@ -321,6 +321,17 @@ def test_every_hard_prism_kind_the_engine_builds_has_a_mobility():
     assert kinds <= set(_KIND_MOBILITY)
 
 
+def test_a_supply_gate_is_never_called_part_of_the_building():
+    """It is fixed for the search, but a refusal behind one proves nothing about the house."""
+    from typehaus.routing.diagnostics import Blocker, mobility_of
+    from typehaus.routing.space_view import CLASS_RED, _action
+
+    can, gate = (Blocker(kind, kind, mobility_of(kind), 0.0, 0.0, 0.0)
+                 for kind in ("can", "gate"))
+    assert can.is_building and not gate.is_building
+    assert "framed" not in _action(CLASS_RED, "gate", "SUPPLY-GATE")
+
+
 def test_a_refusal_distinguishes_this_search_from_impossibility():
     """The claim Phase 4 exists to make. A router that reports both the same way teaches a
     caller to distrust both."""
