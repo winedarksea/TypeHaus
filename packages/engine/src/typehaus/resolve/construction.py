@@ -52,9 +52,10 @@ from typehaus.resolve.construction_sills import (
 )
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.sill_solids import sill_solids
+from typehaus.resolve.unknown_names import unknown_name
 
 # Registry: applies_to predicate -> finder. Adding a rule/finder here is all that a new
-# declarative return needs; unknown predicates silently emit nothing.
+# declarative return needs; an unknown predicate is an ERROR.
 _FINDERS = {
     "wall:framed_on_concrete": _find_framed_on_concrete,
     "wall:foundation_foam_return": _find_foundation_foam_return,
@@ -69,18 +70,22 @@ def apply_construction_rules(model: ResolvedModel) -> list[Finding]:
     """Apply ``PlanModel.construction_rules`` to the resolved model, pre-framing.
 
     Appends each matched return's record to ``model.construction_returns``. Records only —
-    never fails a build, never mutates a resolved wall or framing member, and emits a
-    ``ResolvedSolid`` only for an otherwise undrawn sill (see the module docstring).
+    never mutates a resolved wall or framing member, and emits a ``ResolvedSolid`` only for an
+    otherwise undrawn sill (see the module docstring). A rule no finder answers is reported.
     """
     plan: PlanModel = model.plan
+    findings: list[Finding] = []
     for rule in plan.library.construction_rules:
         finder = _FINDERS.get(rule.applies_to)
         if finder is None:
+            findings.append(unknown_name(
+                "integrity.construction_rule", rule, None, "predicate (applies_to)",
+                rule.applies_to, _FINDERS, "the rule adds nothing"))
             continue
         for ret in finder(model, rule):
             model.construction_returns.append(ret)
     model.solids.extend(sill_solids(model))
-    return []
+    return findings
 
 
 __all__ = [

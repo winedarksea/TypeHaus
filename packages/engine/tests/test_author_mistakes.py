@@ -1,0 +1,40 @@
+"""An author's mistake is named: the element, the bad name, the storey and the nearest name.
+
+Each case breaks one reference in a small synthetic house and reads the resolver's ERROR.
+"""
+
+from __future__ import annotations
+
+from test_envelope_resolution import _envelope_plan
+
+from typehaus.model import ConstructionRule
+from typehaus.resolve import resolve
+
+
+def _errors(findings, check_id):
+    return [f for f in findings if f.check_id == check_id and f.severity.value == "error"]
+
+
+def _named(findings, check_id, tag, bad, nearest, storey=None):
+    """The one finding of ``check_id``, saying all four things."""
+    (finding,) = _errors(findings, check_id)
+    assert finding.element_tags == (tag,)
+    assert repr(bad) in finding.message and tag in finding.message
+    assert storey is None or f"on storey {storey}" in finding.message
+    assert repr(nearest) in finding.fix_hint
+
+
+def _swap(plan, storey, tag, **update):
+    return plan.with_elements(storey, [
+        e.model_copy(update=update) if e.tag == tag else e for e in plan.storey_elements(storey)])
+
+
+def _with_library(plan, **update):
+    return plan.model_copy(update={"library": plan.library.model_copy(update=update)})
+
+
+def test_a_construction_rule_with_an_unknown_predicate_is_named():
+    rule = ConstructionRule(tag="CR-X", applies_to="wall:framed-on-concrete", kind="blocking")
+    _, findings = resolve(_with_library(_envelope_plan(), construction_rules=(rule,)))
+    _named(findings, "integrity.construction_rule", "CR-X", rule.applies_to,
+           "wall:framed_on_concrete")
