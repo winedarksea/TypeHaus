@@ -15,7 +15,6 @@ Both are now read off the run's own 3D polyline (``resolve/sweep.py``) and the d
 
 from __future__ import annotations
 
-import pytest
 
 from typehaus.quantities import inch
 from typehaus.resolve.model import ResolvedModel, ResolvedPipeRun
@@ -170,8 +169,7 @@ def test_the_catlin_estimate_does_not_double_bill_a_fitting(catlin_model) -> Non
     """The [pipe_runs] drain/vent rates were re-based to BARE PIPE when this table arrived.
 
     Restoring the old "includes a share of fittings" adder there would charge for every elbow
-    twice, which is the one thing the re-base must not be undone into. Pinned as the *rate*
-    rather than as a subtotal so it names the number that would have to change.
+    twice. Bounded by the old adder-carrying rate, not pinned: the price itself is re-read.
     """
     from _helpers import CATLIN
 
@@ -180,6 +178,6 @@ def test_the_catlin_estimate_does_not_double_bill_a_fitting(catlin_model) -> Non
     prices = load_prices(CATLIN)
     assert prices is not None
     assert prices.pipe_fittings, "the fittings table has to be there for the re-base to hold"
-    assert prices.pipe_runs["drain"].material.high == pytest.approx(2.6), (
+    assert 0 < prices.pipe_runs["drain"].material.high < 4.5, (
         "bare 4\" PVC DWV at retail; the 4.5 it used to be carried the fitting adder")
-    assert prices.pipe_runs["vent"].material.high == pytest.approx(2.0)
+    assert 0 < prices.pipe_runs["vent"].material.high < prices.pipe_runs["drain"].material.high

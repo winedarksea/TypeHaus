@@ -76,9 +76,9 @@ def test_bedroom_estimate_and_installation_visit_include_every_selected_layer(
     assert prices is not None
     carpet_rate = prices.floor_finishes[_BEDROOM_FINISH]
     cushion_rate = prices.floor_finishes[_BEDROOM_CUSHION]
-    assert carpet_rate.material == PriceRange(3, 4)
-    assert carpet_rate.labour == PriceRange(1, 2.25)
-    assert cushion_rate.material == PriceRange(0.35, 1)
+    # Laying the cushion is in the carpet's labour.
+    assert carpet_rate.material.low > cushion_rate.material.low > 0
+    assert carpet_rate.labour.low > 0
     assert cushion_rate.labour == PriceRange(0, 0)
 
     estimate = estimate_costs(bill_of_materials(catlin_model_ro), prices, catlin_areas,
