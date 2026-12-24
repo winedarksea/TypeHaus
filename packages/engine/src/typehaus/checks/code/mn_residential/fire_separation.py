@@ -19,7 +19,7 @@ from typehaus.model.enums import SLEEPING_OCCUPANCIES, DuctSystem, Occupancy
 from typehaus.quantities import inch
 
 _MIN_GARAGE_MEMBRANE = inch(0.5)  # R302.6: 1/2" gypsum on the garage side
-_MIN_TYPE_X_MEMBRANE = inch(0.625)  # R302.6: 5/8" Type X where habitable space is above
+_MIN_TYPE_X_MEMBRANE = inch(0.625)  # R302.6: 5/8" Type X on the ceiling under a habitable room
 _MIN_DOOR_FIRE_RATING = 20  # R302.5.1: a 20-minute rated door assembly
 # How close two room faces must come before the wall between them is a separating element.
 # The resolved faces are interior finish faces, so a shared wall leaves its own thickness
@@ -27,6 +27,7 @@ _MIN_DOOR_FIRE_RATING = 20  # R302.5.1: a 20-minute rated door assembly
 # across a breezeway.
 _SEPARATION_REACH_M = inch(18).meters
 _MIN_SHARED_M = inch(36).meters  # a separating wall shares a run, not a corner
+_MIN_CEILING_COVER = 0.95  # of the part under a room: a hatch or a wall line is no gap
 _MIN_BAND_OVERLAP_M = 1.0  # storeys a garage stands beside, not above or below
 
 
@@ -46,9 +47,8 @@ def _gypsum_grade(ctx: CheckContext, layer) -> str | None:
 def _habitable_above(ctx: CheckContext, garage) -> set[str]:
     """Tags of habitable rooms whose plan footprint sits over this garage on a storey above.
 
-    R302.6 upgrades the garage membrane from 1/2" regular to 5/8" Type X exactly when this
-    is non-empty: the ceiling stops being a fire separation and starts being the floor
-    somebody is standing on.
+    R302.6 asks 5/8" Type X of the garage's CEILING exactly when this is non-empty: it is
+    then the underside of a floor somebody is standing on. The walls stay at 1/2".
     """
     from shapely.geometry import Polygon
 
@@ -198,14 +198,44 @@ def _hatch_lids(ctx: CheckContext, garage, type_x: bool, cid: str) -> list[Findi
     return out
 
 
+def _ceiling_membrane(ctx: CheckContext, garage, overhead: set[str], cid: str) -> list[Finding]:
+    """R302.6: 5/8" Type X on the garage ceiling, over the part habitable rooms stand on."""
+    from shapely.geometry import Polygon
+
+    from typehaus.resolve.overlay import union_all
+
+    rooms = ", ".join(sorted(overhead))
+    above = union_all([Polygon(r.clear_face) for r in ctx.model.rooms if r.tag in overhead])
+    under = Polygon(garage.clear_face).intersection(above)
+    boards = [(c, Polygon(c.outline)) for c in ctx.model.ceilings
+              if c.room_ref == garage.tag and len(c.outline) >= 3]
+    boards = [(c, face) for c, face in boards if face.intersection(under).area > 1e-6]
+    covered = union_all([face for _, face in boards]).intersection(under).area if boards else 0.0
+    out: list[Finding] = []
+    if covered < _MIN_CEILING_COVER * under.area:
+        out.append(_unknown(cid, f"{garage.tag} stands under {rooms} and no ceiling is modeled "
+                            "over all of that part; R302.6 requires 5/8\" Type X there",
+                            (garage.tag,), "R302.6"))
+    for ceiling, _face in boards:
+        type_x = sum(layer.thickness.meters for layer in ceiling.layers
+                     if layer.thickness is not None and _gypsum_grade(ctx, layer) == "type-x")
+        carries = f"{ceiling.tag} carries {type_x / .0254:.2f}\" of Type X gypsum under {rooms}"
+        if type_x + 1e-9 < _MIN_TYPE_X_MEMBRANE.meters:
+            out.append(_fail(cid, f"{carries}; R302.6 requires 5/8\" on {garage.tag}'s ceiling",
+                             (ceiling.tag, garage.tag), "R302.6"))
+        else:
+            out.append(_pass(cid, carries, "R302.6"))
+    return out
+
+
 @check(Tier.CODE, "code.R302_5_garage_separation")
 def garage_separation(ctx: CheckContext) -> list[Finding]:
     """R302.5.1 / R302.6 — the garage is separated from the dwelling.
 
     Four sub-rules, all measured:
 
-    * the separating wall's garage-side lining includes at least 1/2" of gypsum, upgraded
-      to 5/8" Type X wherever habitable space sits over the garage (R302.6);
+    * the separating wall's garage-side lining includes at least 1/2" of gypsum, and the
+      ceiling 5/8" Type X wherever habitable space sits over the garage (R302.6);
     * no door opens from the garage into a *sleeping room* — a flat prohibition, and the
       one part of R302.5.1 that needs no fire data at all;
     * the door that does open into the dwelling is solid core or 20-minute rated;
@@ -274,30 +304,10 @@ def garage_separation(ctx: CheckContext) -> list[Finding]:
                                  f"its garage face{lined}, separating {garage.tag} from "
                                  f"{neighbour.tag}", "R302.6"))
 
-        # 2. Type X where habitable space sits over the garage. R302.6 upgrades the
-        # membrane from 1/2" regular to 5/8" Type X once the thing above the garage is a
-        # room rather than a roof — the ceiling is then holding a floor up while it burns.
+        # 2. Type X on the ceiling where habitable space sits over the garage.
         overhead = _habitable_above(ctx, garage)
         if overhead:
-            for wall, _neighbour in shared:
-                assembly = assemblies.get(wall.assembly)
-                if assembly is None:
-                    continue
-                layers = tuple(assembly.layers) + tuple(assembly.default_lining)
-                type_x = sum(layer.thickness.meters for layer in layers
-                             if _gypsum_grade(ctx, layer) == "type-x"
-                             and layer.thickness is not None)
-                if type_x + 1e-9 < _MIN_TYPE_X_MEMBRANE.meters:
-                    out.append(_fail(cid, f"{wall.tag} separates {garage.tag} from the "
-                                     f"dwelling with habitable space above "
-                                     f"({', '.join(sorted(overhead))}) and carries "
-                                     f"{type_x / .0254:.2f}\" of Type X gypsum; R302.6 "
-                                     "requires 5/8\" Type X", (wall.tag, garage.tag),
-                                     "R302.6"))
-                else:
-                    out.append(_pass(cid, f"{wall.tag} carries {type_x / .0254:.2f}\" Type X "
-                                     f"gypsum under habitable space above {garage.tag}",
-                                     "R302.6"))
+            out.extend(_ceiling_membrane(ctx, garage, overhead, cid))
 
         # 3. the door between garage and dwelling: prohibited into a sleeping room, and
         # otherwise 1-3/8" solid core or a 20-minute rated assembly.
