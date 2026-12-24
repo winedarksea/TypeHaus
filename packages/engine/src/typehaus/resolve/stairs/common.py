@@ -6,6 +6,7 @@ import math
 from typing import TYPE_CHECKING
 
 from typehaus.quantities import inch
+from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.model import FramedMember
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
@@ -142,6 +143,12 @@ def _stringer_offsets(width: float, spacing: float | None,
     offsets[0] += thickness / 2.0
     offsets[-1] -= thickness / 2.0
     return offsets
+
+
+def plumb_depth(profile: str, rise: float, run: float) -> float:
+    """A raked stick's vertical depth: its stock depth is square to the rake, so
+    ``depth x hypot(rise, run) / run`` (a 2x12 at 7 1/2 : 10 is 14 1/8" plumb)."""
+    return cross_section(profile).depth_m * math.hypot(rise, run) / run
 
 
 Line = tuple[tuple[float, float], tuple[float, float]]

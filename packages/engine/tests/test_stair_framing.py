@@ -540,8 +540,8 @@ def test_framed_hosts_emit_ledger_boards_flush_with_the_wall_face(catlin_model,
 def test_skirted_wall_stringers_stand_on_a_spacer_below_the_skirt(catlin_model, main_stair):
     """A skirted stringer is held a flat 2x4 off the studs (notes/stair_skirt_basis.md §6): the
     spacer sits on the stud face, the stringer on the spacer, the skirt in the pocket between,
-    and the spacer's top runs a constant 0.720" under the skirt's bottom edge (0.715" on the
-    5 mm plank's riser, before #112)."""
+    and the spacer's top runs a constant 2.671" under the skirt's bottom edge (both boards at
+    their true plumb depth)."""
     walls = {wall.tag: wall for wall in catlin_model.walls}
     members = {m.child_key: m for m in main_stair.members}
     spacers = [m for m in main_stair.members if m.child_key.startswith("spacer-")]
@@ -558,8 +558,8 @@ def test_skirted_wall_stringers_stand_on_a_spacer_below_the_skirt(catlin_model, 
         assert spacer.category == "blocking" and spacer.profile == "2x4"
     lower = members["spacer-W-M-C5-stringer-lower-2"]
     # From where the stringer's bottom edge leaves the subfloor under the floating plank to
-    # its head (C1 E4: 0.366" earlier and 0.2756" lower than off the plank).
-    assert (lower.p0[1], lower.p1[1]) == pytest.approx((inch(318.278).meters,
+    # its head.
+    assert (lower.p0[1], lower.p1[1]) == pytest.approx((inch(322.040).meters,
                                                          inch(382.375).meters), abs=1e-5)
     assert lower.z0_m == pytest.approx(inch(0.75).meters)
     skirt = members["skirt-lower-right"]
@@ -568,7 +568,7 @@ def test_skirted_wall_stringers_stand_on_a_spacer_below_the_skirt(catlin_model, 
     (sa, za), (sb, zb) = sorted(bottom, key=lambda p: p[1])[:2]
     edge_at = lambda y: za + (zb - za) * (y - s0 - sa) / (sb - sa)  # noqa: E731
     for y, top in ((lower.p0[1], lower.z1_m), (lower.p1[1], lower.z1_end_m)):
-        assert edge_at(y) - top == pytest.approx(inch(0.7203).meters, abs=1e-5)
+        assert edge_at(y) - top == pytest.approx(inch(2.6714).meters, abs=1e-5)
 
 
 def test_no_stair_member_is_degenerate(catlin_model):

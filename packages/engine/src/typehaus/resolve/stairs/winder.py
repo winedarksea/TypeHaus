@@ -16,6 +16,7 @@ from typehaus.resolve.stairs.common import (
     _tread_board_profile,
     _tread_risers,
     _tread_thickness,
+    plumb_depth,
 )
 from typehaus.resolve.stairs.winder_framing import departing_rim_members, winder_box_framing
 from typehaus.resolve.stairs.winder_geometry import (
@@ -80,7 +81,7 @@ def _winder_stair_members(stair: Stair, minx: float, miny: float, z0: float,
     out = []
     spring = _notch_z(z0 + riser * (stair.winder_count + 1), thickness)
     arrival = _notch_z(z0 + riser * risers, thickness)
-    depth = cross_section(stair.stringer_profile).depth_m
+    depth = plumb_depth(stair.stringer_profile, riser, tread)
     for index, cross in enumerate(_stringer_offsets(
             width, _spacing(stair), cross_section(stair.stringer_profile).width_m)):
         a = (inside[0], inside[1] + cross)

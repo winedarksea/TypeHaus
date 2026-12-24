@@ -9,7 +9,11 @@ from typehaus.model.enums import StructuralRole
 from typehaus.model.spatial import Stair
 from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.model import FramedMember, ResolvedModel
-from typehaus.resolve.stairs.common import _MIN_SHARED_RUN_M, _TREAD_THICKNESS_M
+from typehaus.resolve.stairs.common import (
+    _MIN_SHARED_RUN_M,
+    _TREAD_THICKNESS_M,
+    plumb_depth,
+)
 from typehaus.resolve.stairs.post_cuts import _authored_post_spans, frame_landing_to_posts
 
 # The 2x board a framer lags to a framed host wall's face for a stringer/rim to bear on.
@@ -249,7 +253,10 @@ def _spacer_carriage(stair: Stair, host, member: FramedMember,
         point = list(point)
         point[cross] = centre
         moved.append((point[0], point[1]))
-    depth = cross_section(member.profile).depth_m
+    rise = abs(_top_at(member, member.p1[run_axis]) - _top_at(member, member.p0[run_axis]))
+    run = math.dist(member.p0, member.p1)
+    depth = plumb_depth(member.profile, rise, run)
+    tall = plumb_depth(_SPACER_PROFILE, rise, run)
     lo, hi = interval
 
     def underside(s: float) -> float:
@@ -272,8 +279,8 @@ def _spacer_carriage(stair: Stair, host, member: FramedMember,
     return (replace(member, p0=moved[0], p1=moved[1], connection=tag),
             FramedMember(stair.uid, f"spacer-{host.tag}-{member.child_key}", "blocking",
                          _SPACER_PROFILE, (a[0], a[1]), (b[0], b[1]), z_lo,
-                         z_lo + spacer.depth_m, math.hypot(hi - lo, z_hi - z_lo),
-                         z0_end_m=z_hi, z1_end_m=z_hi + spacer.depth_m, connection=tag))
+                         z_lo + tall, math.hypot(hi - lo, z_hi - z_lo),
+                         z0_end_m=z_hi, z1_end_m=z_hi + tall, connection=tag))
 
 
 def _bear_stair_on_walls(model: ResolvedModel, stair: Stair,
