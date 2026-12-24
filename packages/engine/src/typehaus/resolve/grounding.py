@@ -47,7 +47,8 @@ class ResolvedElectrode:
     xy: tuple[float, float]
     z_top_m: float
     z_bottom_m: float
-    length_m: float  # rod: driven length; concrete-encased: qualifying bar; ring: its path
+    # rod: driven length, None where unstated; concrete-encased: qualifying bar; ring: its path
+    length_m: float | None
     host_tag: str | None = None
     footings: tuple[str, ...] = ()  # concrete-encased: the chain its bar runs through
     bar: int | None = None
@@ -230,10 +231,10 @@ def _electrode(model: Any, el: Any, storey: str, standard: Any, lines) -> Resolv
                                  bar=bar, coating=coating, excluded=tuple(sorted(set(excluded))),
                                  earth_contact=contact, earth_reason=reason)
     length = (el.length.meters if el.length is not None
-              else standard.rod_length.meters if standard is not None else 0.0)
+              else standard.rod_length.meters if standard is not None else None)
     if el.kind == "ring":
         return ResolvedElectrode(**common, z_bottom_m=top, length_m=length)
-    return ResolvedElectrode(**common, z_bottom_m=top - length, length_m=length)
+    return ResolvedElectrode(**common, z_bottom_m=top - (length or 0.0), length_m=length)
 
 
 def _earth_contact(plan: Any, chain: tuple[str, ...]) -> tuple[str, str]:
