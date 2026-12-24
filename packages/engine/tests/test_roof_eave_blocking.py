@@ -155,6 +155,15 @@ def test_a_rafter_roof_that_states_no_spacing_fills_and_vents_16_inch_bays():
     assert bay_vent(model.plan, model.roofs[0], None).spacing_m == pytest.approx(inch(16).meters)
 
 
+def test_a_gable_wall_under_its_ridge_with_no_node_there_is_named():
+    """W-E runs eave to eave, so both its ends are at eave height and its gable is gone."""
+    _, findings = resolve(_plan(eave_blocking=None))
+    found = [f for f in findings if f.check_id == "integrity.gable_wall_ridge"]
+    assert {f.element_tags[0] for f in found} == {"W-E", "W-W"}
+    assert {f.severity.value for f in found} == {"error"}
+    assert any("pt(inch(240), inch(84))" in f.fix_hint for f in found)
+
+
 def test_a_roof_on_walls_askew_of_its_ridge_is_refused_not_boxed():
     """Turned 30 degrees, 20' x 14' of plan resolved to its 24' x 22' bounding box."""
     import math
