@@ -130,7 +130,7 @@ def ground_names(b: SceneBuilder, paper: ClearPaper, model: ResolvedModel, plane
                         *_drains(model, cut)):
         named.setdefault(words, []).append(ring)
     soil = cut.earth
-    if stone := [ring for rings in named.values() for ring in rings]:
+    if stone := [*cut.stone, *(ring for rings in named.values() for ring in rings)]:
         soil = difference(soil, union_all(stone).buffer(1.0))
     for words, rings in named.items():
         rings.sort(key=lambda ring: -ring.area)

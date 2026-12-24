@@ -81,6 +81,7 @@ class Cut:
     #: The big ducts and pipes left showing in a room, by name (``section_runs``).
     exposed: list[tuple[str, Polygon]] = field(default_factory=list)
     drains: list[Polygon] = field(default_factory=list)   #: the drain stone against its walls
+    stone: list[Polygon] = field(default_factory=list)    #: the stone under its slabs and courts
 
     @property
     def bounds(self) -> tuple[float, float, float, float]:
@@ -170,7 +171,7 @@ def present(scene: Scene, model: ResolvedModel, plane: CutPlane, crop=None,
     cut = Cut(union_all(list(by_uid.values())), by_uid)
     under, bedded = _under_slab(model, plane, crop or _window(span), cut.solid)
     earth, ground = _ground(model, plane, cut, crop, pours, span, bedded + beds)
-    cut.ground, cut.earth = ground, earth
+    cut.ground, cut.earth, cut.stone = ground, earth, bedded + beds
     cut.drains = _parts(intersection(union_all(drains), earth)) if drains else []
     edges = crop if beyond else None
     lines = [*_outlines(union_all(shell) if shell else Polygon(), "A-WALL", CUT, edges),

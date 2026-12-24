@@ -58,9 +58,7 @@ def name_paving(b: SceneBuilder, paper: ClearPaper, model: ResolvedModel, cut: C
     """Each named at the cut where there is room; :func:`paving_note` has them all."""
     span = (cut.bounds[0], cut.bounds[2]) if crop is None else tuple(
         sorted(u / M_PER_IN for u, _z in crop))
-    stone = [cut.by_uid[s.uid] for s in model.solids
-             if s.category == SUB_SLAB and s.uid in cut.by_uid]
-    plain = difference(cut.earth, union_all([*stone, *cut.drains]).buffer(1.0))
+    plain = difference(cut.earth, union_all([*cut.stone, *cut.drains]).buffer(1.0))
     for words, ring in _paving(model, cut, keys):
         # Only under its own paving: beyond the wall the words would name the floor there.
         u0, _z0, u1, top = ring.bounds
