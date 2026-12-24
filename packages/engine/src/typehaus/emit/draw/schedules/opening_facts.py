@@ -89,9 +89,10 @@ def _no_landing(ctx) -> dict[str, str]:
     for finding in exterior_door_landing(ctx):
         tag = finding.message.split()[0]
         if "needs no exterior landing" in finding.message:
-            said[tag] = "No landing outside: steps under 30\" high, MN R311.3.2"
+            said[tag] = "No landing needed outside: steps under 30\" high, MN R311.3.2"
         elif "with no top landing" in finding.message:
-            said[tag] = "No landing at the head of the inside steps, R311.7.6"
+            said[tag] = ("Swings clear of the inside steps, so no landing is needed: "
+                         "R311.7.6 exception")
     return said
 
 

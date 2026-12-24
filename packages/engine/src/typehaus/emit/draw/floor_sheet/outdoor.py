@@ -240,10 +240,12 @@ def _leader_spots(c: Canvas, at: tuple[float, float], size: tuple[float, float],
 
 def leader(c: Canvas, at: tuple[float, float], lines,
            kind: DimensionKind | None = None, room: Polygon | None = None,
-           cross: float = 1.5, also: Sequence[tuple[float, float]] = ()) -> bool:
+           cross: float = 1.5, also: Sequence[tuple[float, float]] = (),
+           must: bool = True) -> bool:
     """``lines`` in the clear paper nearest ``at``, a line back to it; else they are lost.
     Words about a thing in ``room`` stay in it where they can; ``cross`` is what running the
-    line through a mark costs, in paper inches; ``also`` are other ends for it, best first."""
+    line through a mark costs, in paper inches; ``also`` are other ends for it, best first.
+    Not ``must``: the caller has another way to say it."""
     from typehaus.emit.draw.floor_sheet.labels import _stack, _stack_size
 
     w, h = _stack_size(c, lines)
@@ -253,7 +255,8 @@ def leader(c: Canvas, at: tuple[float, float], lines,
               if found is not None]
     _cost, at, found = min(ranked, key=lambda it: it[0], default=(0.0, at, None))
     if found is None or found[1] >= HARD:
-        c.lose(" ".join(text for text, _style in lines), (*at, *at), dimension_kind=kind)
+        if must:
+            c.lose(" ".join(text for text, _style in lines), (*at, *at), dimension_kind=kind)
         return False
     x, y = found[0]
     body = box(x - w / 2, y - h / 2, x + w / 2, y + h / 2)

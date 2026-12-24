@@ -8,7 +8,7 @@ import math
 from collections.abc import Collection
 from dataclasses import dataclass, replace
 
-from shapely.geometry import LineString, Polygon, box
+from shapely.geometry import LineString, Point, Polygon, box
 
 from typehaus.emit.draw._shared import to_in
 from typehaus.emit.draw.floor_sheet.canvas import HARD, TAG, Box, Canvas, polygons
@@ -33,6 +33,7 @@ _TIGHT_IN = 0.2       #: a string shorter than this on paper takes outside arrow
 _TAIL_IN = 0.12
 _TICKS_IN = 0.08      #: a string shorter than this has no room for its two ticks
 _CLOSE_IN = 0.55      #: two strings nearer than this on paper say which door each is
+_KNOT_IN = 0.35       #: this near two others, a tight string says itself in a note instead
 _CROWDED = 0.8        #: what a figure hard against a mark or another figure costs
 _BESIDE_IN = 0.16     #: where a wall's length is lettered, off its face
 _HOLD = 2.0           #: what an inch of that place costs a name
@@ -129,9 +130,10 @@ def _nearer(opening, wall, walls, studs) -> Jamb | None:
 
 
 def emit_jambs(c: Canvas, model: ResolvedModel, storey: str, located: Collection[str],
-               walls, inside: Collection[ResolvedWall] = ()) -> bool:
+               walls, inside: Collection[ResolvedWall] = (), steps: Collection = ()) -> bool:
     """A short string beside each, clear of every mark and of the others; whether there was
-    one. ``walls`` is their cut poche, ``inside`` the walls to give a length to."""
+    one. ``walls`` is their cut poche, ``inside`` the walls to give a length to, ``steps``
+    where ``wall_steps`` puts a figure too, model inches."""
     marks = opening_type_marks(model)
     found = [j for j in jambs(model, storey, located) if c.holds(j.point(j.edge))]
     found += [j for j in lengths(model, storey, inside)
@@ -142,6 +144,7 @@ def emit_jambs(c: Canvas, model: ResolvedModel, storey: str, located: Collection
     flights = union_all([Polygon([to_in(p) for p in s.outline]).buffer(0) for s in model.stairs
                          if storey in (s.storey, s.to_storey) and len(s.outline) >= 3])
     runs = [LineString([j.point(j.face), j.point(j.edge)]) for j in found]
+    beside = [*runs, *map(Point, steps)]
     drawn = False
     for jamb, run in zip(found, runs, strict=True):
         text = _text(jamb.distance)
@@ -156,13 +159,16 @@ def emit_jambs(c: Canvas, model: ResolvedModel, storey: str, located: Collection
         alone = not any(run is not other and run.distance(other) < _TIGHT_IN * c.per
                         and not _is_tight(c, it, _TICKS_IN)
                         for it, other in zip(found, runs, strict=True))
+        knot = sum(run is not other and run.distance(other) < _KNOT_IN * c.per
+                   for other in beside) > 1
+        if mark and knot and _is_tight(c, jamb) and _noted(c, jamb, mark):
+            drawn = True
+            continue
         if _is_tight(c, jamb) and (alone or _is_tight(c, jamb, _TICKS_IN)):
             tight = replace(jamb, arrows=True)
             if (spot := _spot(c, tight, text, walls, flights if length else None)) is not None:
                 jamb = tight
-            elif mark and _is_tight(c, jamb, _TICKS_IN) and leader(c, jamb.point(jamb.edge), [
-                    (f"{mark}: RO {_text(jamb.distance)}", TAG),
-                    ("OFF THE STUDS", TAG)], "opening", cross=8.0, also=_into(c, jamb)):
+            elif mark and _is_tight(c, jamb, _TICKS_IN) and _noted(c, jamb, mark):
                 drawn = True
                 continue
         spot = spot or _spot(c, jamb, text, walls, flights if length else None)
@@ -190,12 +196,14 @@ def emit_jambs(c: Canvas, model: ResolvedModel, storey: str, located: Collection
     return drawn
 
 
-def _into(c: Canvas, jamb: Jamb) -> list[tuple[float, float]]:
-    """Ends for a leader farther into the opening, where its jamb is under other strings."""
-    assert jamb.opening is not None
-    way = math.copysign(0.1 * c.per, jamb.edge - jamb.face)
-    half = jamb.opening.width_m / M_PER_IN / 2.0
-    return [jamb.point(jamb.edge + way * n) for n in range(1, 8) if abs(way * n) <= half]
+def _noted(c: Canvas, jamb: Jamb, mark: str) -> bool:
+    """The offset in words, its leader's end on the bit of wall it measures."""
+    half = 0.4 * jamb.wall.thickness_m / M_PER_IN
+    middle = (jamb.face + jamb.edge) / 2.0
+    tips = [jamb.point(middle, off) for off in (0.0, half, -half)]
+    return leader(c, tips[0], [(f"{mark}: RO {_text(jamb.distance)}", TAG),
+                               ("OFF THE STUDS", TAG)], "opening", cross=8.0, also=tips[1:],
+                  must=False)
 
 
 def _text(distance: float) -> str:

@@ -298,3 +298,29 @@ def test_a_deep_lot_turns_whole_to_print_larger(catlin_model):
         scene = site_sheet(catlin_model)
     assert abs(scene.plan_turn) == 90.0
     assert scene.frame is not None and scene.frame.scale == 3 / 16
+
+
+def test_a_bed_over_a_drop_is_an_open_item_until_a_guard_stands_there(catlin_model_ro) -> None:
+    from types import SimpleNamespace
+
+    from typehaus.emit.draw.siteplan_beds import bed_drops, drop_items, drop_note
+    from typehaus.model.structure import Railing
+    from typehaus.quantities import ft
+
+    drops = bed_drops(catlin_model_ro)
+    assert "sunken court with no guard" in drop_note(catlin_model_ro, "basement")
+    assert drops and {d.where for d in drops} == {"the sunken court"}
+    assert len(drop_items(catlin_model_ro)) == 1
+
+    plan = catlin_model_ro.plan
+    rails = [Railing(uid=f"BEDDROP{i:03d}", tag=f"RL-T-{i}", path=b.outline + b.outline[:1],
+                     base_elevation=b.ground_elevation or plan.project.site.grade, height=ft(3),
+                     post_spacing=ft(4))
+             for i, b in enumerate(plan.elements_of_kind("PlantingBed")) if b.outline]
+    guarded = SimpleNamespace(
+        project=plan.project, elements_of_kind=plan.elements_of_kind, storeys=plan.storeys,
+        by_tag=plan.by_tag, all_elements=lambda: [*plan.all_elements(), *rails])
+    fenced = SimpleNamespace(plan=guarded, solids=catlin_model_ro.solids,
+                             walls=catlin_model_ro.walls, rooms=catlin_model_ro.rooms,
+                             roofs=catlin_model_ro.roofs)
+    assert bed_drops(fenced) == []

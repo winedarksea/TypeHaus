@@ -12,6 +12,7 @@ from typing import Any
 
 from typehaus.emit.draw.datum import model_at_level
 from typehaus.emit.draw.floor_sheet.canvas import Canvas
+from typehaus.emit.draw.floor_sheet.corner_table import corner_table
 from typehaus.emit.draw.floor_sheet.differing import differing_block
 from typehaus.emit.draw.floor_sheet.part import (
     CAPTION_IN,
@@ -34,7 +35,7 @@ from typehaus.emit.draw.floor_sheet.wall_types import wall_table
 from typehaus.emit.draw.key_plan import KeyPlan
 from typehaus.emit.draw.paper import ARCH_SCALES
 from typehaus.emit.draw.plan_series import Spot, drawn_once, landed, reach_of, spot_of
-from typehaus.emit.draw.print_report import report
+from typehaus.emit.draw.print_report import collect_issues, emit, hold_issues, report
 from typehaus.emit.draw.scene import Frame, Scene
 from typehaus.emit.draw.schedules.opening_facts import escape_words
 from typehaus.emit.draw.sheet_frame import current_paper, view_scale
@@ -66,6 +67,7 @@ def floor_sheet(model: ResolvedModel, storey: str, view: StoreyView) -> Scene | 
     def drawn(scale: float, each: StoreyView) -> Part | None:
         return drawn_once((each, storey, scale), lambda: draw_part(model, storey, scale, each))
 
+    bare = None     # the largest scale, where none leaves paper for the notes
     for scale, label in spot.rungs(ARCH_SCALES):
         if scale > LARGEST or not fits(level, storey, scale, bool(view.half), paper):
             continue
@@ -76,9 +78,18 @@ def floor_sheet(model: ResolvedModel, storey: str, view: StoreyView) -> Scene | 
                 break
             parts.append(part)
         if len(parts) == 1 + len(others):
-            return _arranged(level, storey, (scale, label), paper, parts[0], spot,
-                             storey_key(model, storey, view), garage=view.name == "GARAGE",
-                             house=model)
+            with collect_issues(), hold_issues() as held:
+                scene = _arranged(level, storey, (scale, label), paper, parts[0], spot,
+                                  storey_key(model, storey, view),
+                                  garage=view.name == "GARAGE", house=model)
+            bare = bare or (scene, held)
+            if scene.paper_schedules:
+                bare = scene, held
+                break
+    if bare is not None:
+        for issue in bare[1]:
+            emit(issue)
+        return bare[0]
     return _least(model, level, storey, view, paper) if view.half else None
 
 
@@ -142,12 +153,19 @@ def _arranged(model: ResolvedModel, storey: str, rung, paper, part: Part, spot: 
         below = (vx + 0.1, vy + CAPTION_IN + 0.1, left + w, top - h - 0.3)
         notes = note_block(model, part, garage, storey, house)
         pieces = _tables(model, notes, part, paper, rect, size, (arrow, stamp, corner), below)
+    else:
+        _no_room()
     cx, cy = model_at(vx + vw / 2.0, vy + vh / 2.0)
     frame = Frame(paper=paper, viewport=(vx, vy, vw, vh), center=(cx, cy), scale=rung[0],
                   scale_label=rung[1])
     return Scene(name=f"floor-{storey}", nodes=tuple(nodes), frame=frame,
                  paper_schedules=pieces, plan_stays=spot.origin is not None,
                  plan_reach=reach_of(part.box, frame, key_right, pieces))
+
+
+def _no_room() -> None:
+    report(_LOG, "lost", "its tables and notes", "no room beside the plan",
+           "floor sheet: no room for its tables or notes")
 
 
 def _key(model, part: Part, scale: float, at) -> tuple[Canvas, tuple[float, float]]:
@@ -159,14 +177,27 @@ def _key(model, part: Part, scale: float, at) -> tuple[Canvas, tuple[float, floa
 
 
 def _tables(model, notes, part: Part, paper, rect: Rect, key, avoid, below: Rect) -> tuple:
-    """The first of (all tables, notes alone) that prints whole in ``rect`` round the key."""
+    """The first of (all tables, notes alone) that prints whole in ``rect`` round the key. The
+    corner table says the strings again, so it is the first to go."""
+    corner = corner_table(model, part.centers)
+    for extra in (corner, []) if corner else ([],):
+        if found := _laid(model, notes, part, paper, rect, key, avoid, below, extra,
+                          whole=bool(extra)):
+            return found
+    _no_room()
+    return ()
+
+
+def _laid(model, notes, part: Part, paper, rect: Rect, key, avoid, below: Rect, extra,
+          whole: bool) -> tuple:
+    """``whole``: every table or none."""
     from typehaus.emit.draw.schedules.paged_tables import Area, paginate
 
     openings = opening_blocks(model, part.openings, escape_words(model))
     walls = wall_table(part.types) if part.types is not None else None
     last = [*([walls] if walls else []), *well_blocks(model, (o.tag for o in part.openings)),
             *differing_block(model, part.openings),
-            *room_block(part), notes]
+            *extra, *room_block(part), notes]
     arrow = avoid[0]
     keyed = (rect[0] - 0.1, rect[3] - key[1] - 0.15, rect[0] + key[0] + 0.3, rect[3] + 0.5)
     clear = tuple(r for r in (*avoid, keyed) if r is not None)
@@ -178,7 +209,8 @@ def _tables(model, notes, part: Part, paper, rect: Rect, key, avoid, below: Rect
         pages = paginate(blocks, paper, (area,))
         return pages[0] if len(pages) == 1 and pages[0] else None
 
-    for blocks in (openings, openings[:1]):  # beside the key, the notes under both
+    for blocks in (openings, *([] if whole else [openings[:1]])):
+        # Beside the key, the notes under both.
         # Clear of the north arrow, or all under it: the heads stand in one line.
         beside = (laid(blocks, keyed[2], rect[3], arrow[0] - 0.1)
                   or laid(blocks, keyed[2], arrow[1] - 0.1)) if blocks else None
@@ -192,7 +224,8 @@ def _tables(model, notes, part: Part, paper, rect: Rect, key, avoid, below: Rect
         found = laid(last, rect[0], keyed[1]) if len(pages) == 1 else None
         if found:
             return (*pages[0], *found)
-    for blocks in ([*last, *openings], [*last, *openings[:1]], last, [notes]):
+    for blocks in [[*last, *openings]] if whole else (
+            [*last, *openings], [*last, *openings[:1]], last, [notes]):
         for x0, top in ((rect[0], rect[3]), (rect[0], keyed[1]), (keyed[2], rect[3])):
             found = laid(blocks, x0, top)
             if found:
@@ -204,6 +237,4 @@ def _tables(model, notes, part: Part, paper, rect: Rect, key, avoid, below: Rect
                            "floor sheet: %d of %d opening tables left off", left_off,
                            len(openings))
                 return tuple(found)
-    report(_LOG, "lost", "its tables and notes", "no room beside the plan",
-           "floor sheet: no room for its tables or notes")
     return ()

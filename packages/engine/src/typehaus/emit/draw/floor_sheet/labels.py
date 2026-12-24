@@ -252,17 +252,21 @@ def _mark(c: Canvas, at, size, text: str, door: bool, target, poche: Polygon) ->
 
 
 def _escape(c: Canvas, at, size, along, out, said: str) -> None:
-    w, h = c.size(said, NOTE)
-    w += 0.12 * c.per
-    # Over or under a mark on a side wall, it starts at the mark's edge and runs away from it.
-    past = max(w - size[0], 0.0) / 2 * abs(along[1])
+    side = abs(along[1]) > 0.5      # beside a side wall the words stack, clear of the wall
+    lines = said.split(" ", 1) if side else [said]
+    sizes = [c.size(line, NOTE) for line in lines]
+    w, h = max(size[0] for size in sizes) + 0.12 * c.per, sum(size[1] for size in sizes)
+    past = max(w - size[0], 0.0) / 2 * side    # nor runs back over it
     spots = [((at[0] + along[0] * s * ((size[0] + w) / 2) + out[0] * (o * (size[1] + h) / 2 + past),
-               at[1] + along[1] * s * ((size[1] + h) / 2 if abs(along[1]) > 0.5 else 0)
+               at[1] + along[1] * s * ((size[1] + h) / 2 if side else 0)
                + out[1] * o * (size[1] + h) / 2), abs(o))
              for s, o in ((1, 0), (-1, 0), (0, 1))]
     found = c.best((w, h), spots)
     if found is not None:
-        c.text(found[0], said, NOTE)
+        x, top = found[0][0], found[0][1] + h / 2
+        for line, (_w, high) in zip(lines, sizes, strict=True):
+            c.text((x, top - high / 2), line, NOTE)
+            top -= high
 
 
 def _outside(model, storey, wall, at, normal, across) -> int:

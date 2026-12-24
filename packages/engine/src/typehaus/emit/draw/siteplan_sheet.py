@@ -11,7 +11,9 @@ from shapely.geometry import LineString, Point, Polygon
 
 from typehaus.emit.draw.floor_sheet.canvas import NAME, NOTE, TAG, Canvas, polygons
 from typehaus.emit.draw.lineweights import CUT, LIGHT, PROFILE, REFERENCE
+from typehaus.emit.draw.open_items import item_ref
 from typehaus.emit.draw.site_metrics import OPEN_ROOF, buildings, lot_line_dimensions
+from typehaus.emit.draw.siteplan_beds import DROP, bed_drops
 from typehaus.emit.draw.siteplan_dims import (
     ALONG,
     beside,
@@ -106,6 +108,9 @@ def draw_site(model: ResolvedModel, scale: float) -> tuple[Canvas, Drawn]:
         labels.near(_inside(shape), words, clear_in=0.02)
     for basin in basins:
         labels.near(_inside(basin[0]), basin[1], clear_in=0.03)
+    if drops := bed_drops(model):
+        labels.near([p for d in drops for p in _inside(shape_in(d.shape))],
+                    ["PLANTED BED, NO GUARD", item_ref(DROP).upper()], clear_in=0.03)
     for kind, path in buried:
         _along(c, labels, path, kind, 0.04)
     for at, words in drains:
@@ -121,7 +126,8 @@ def draw_site(model: ResolvedModel, scale: float) -> tuple[Canvas, Drawn]:
                       "C-ANNO-BMRK", fill=glyphs.INK)
         labels.near([at], ["BENCHMARK", elevation(site.benchmark.elevation.meters)],
                     clear_in=0.1)
-    out.key = key(site, bool(basins), bool(controls), bool(buried), bool(falls), bool(drains))
+    out.key = key(site, bool(basins), bool(controls), bool(buried), bool(falls), bool(drains),
+                  model)
     out.tables = site_tables(model, site)
     out.notes = site_notes(model, site)
     return c, out

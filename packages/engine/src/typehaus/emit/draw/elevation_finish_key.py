@@ -40,6 +40,7 @@ _LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ"  #: then AA, AB
 _KINDS = ("wall", "roof", "roof_edge", "downspout", "gutter")
 _BURIED = ("drainage", "membrane")
 BARE_WOOD, BARE_FOAM = "finish.fascia", "finish.foundation foam"
+_ENDS = (EquipmentKind.VENT_TERMINAL, EquipmentKind.DUCT_MANIFOLD)
 _SYSTEM = {PipeSystem.RADON: "radon", PipeSystem.VENT: "plumbing"}
 
 
@@ -203,12 +204,34 @@ def fittings_seen(model: ResolvedModel, drawn: ProjectedElevation) -> list[Showi
     found: dict[str, list[BaseGeometry]] = {}
     for piece in drawn.pieces:
         seen = split_at_grade(piece.geometry, drawn.grade_z)[0]
-        if seen.is_empty or seen.area < _MIN_FITTING_M2:
+        ends = _ends_pipe(model, piece)
+        if seen.is_empty or (seen.area < _MIN_FITTING_M2 and not ends):
             continue
         if (text := _fitting(model, piece)) is not None:
             found.setdefault(text, []).append(_inches(seen))
     return [Showing(text, region) for text, regions in found.items()
             for region in _apart(sorted(regions, key=lambda r: -r.area), drawn)]
+
+
+def _ends_pipe(model: ResolvedModel, piece: VisiblePiece) -> bool:
+    """A burner's vent end or a duct's hood on an outside wall: small, and its height is code."""
+    return piece.candidate.kind == "equipment" and getattr(
+        model.plan.by_tag(piece.candidate.tag), "kind", None) in _ENDS
+
+
+def _terminal(model: ResolvedModel, piece: VisiblePiece, name: str) -> str:
+    """``Furnace vent, exhaust: bottom 2'-2" above grade``."""
+    unit = model.plan.by_tag(piece.candidate.tag)
+    served = model.plan.by_tag(getattr(unit, "vent_of_ref", None) or "")
+    if served is not None:
+        role = {"exhaust": "exhaust", "intake": "air inlet"}.get(unit.vent_role or "", "vent")
+        name = f"{served.kind.value.replace('_', ' ').capitalize()} {role}"
+    placed = next((o for o in model.canvas_objects if o.uid == piece.candidate.uid), None)
+    if placed is None:
+        return name
+    low = placed.body_z0_m if placed.body_z0_m is not None else placed.z_m
+    high = (low - site_grade_elevation_m(model)) / M_PER_IN
+    return f"{name}: bottom {feet_inches(round(high))} above grade"
 
 
 def _apart(regions: list[BaseGeometry], drawn: ProjectedElevation) -> list[BaseGeometry]:
@@ -228,11 +251,12 @@ def _fitting(model: ResolvedModel, piece: VisiblePiece) -> str | None:
             return "Heat pump, outdoor unit"
         found = next((t for t in model.plan.library.equipment_types
                       if t.tag == getattr(unit, "type_ref", None)), None)
-        return found.name.split(",")[0] if found is not None else None
+        name = found.name.split(",")[0] if found is not None else None
+        return _terminal(model, piece, name or "Vent") if _ends_pipe(model, piece) else name
     if kind == "vent":
         run = next((r for r in model.plan.elements_of_kind("VentRun") if r.uid == uid), None)
         systems = [_SYSTEM[s] for s in getattr(run, "systems", ()) if s in _SYSTEM]
-        name = "Vent to above the roof"
+        name = f"Vent{'s' if len(systems) > 1 else ''} to above the roof"
         return f"{name}: {' and '.join(systems)}" if systems else name
     if kind == "railing":
         rail = next((r for r in model.plan.elements_of_kind("Railing") if r.uid == uid), None)

@@ -21,12 +21,15 @@ from typehaus.emit.draw.plan_labels import (
     _short_label,
     room_name,
 )
+from typehaus.model.enums import Occupancy
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.room_floor import room_finished_floor_elevation
 
 _SMALL_IN2 = 3.2       #: a room under this much paper is named before the marks in it
 _LEAST_IN2 = 100.0
 _REACH_IN = (0.2, 0.55)   #: how far off the building a leader's words may stand
+#: Finished and used like a room, but a closet to the code: R304 and R305 do not reach it.
+NOT_HABITABLE = frozenset({Occupancy.STUDY_CLOSET.value})
 _LANDINGS = 16         #: how many places its dot is tried
 _DOT_IN = 0.025
 
@@ -128,6 +131,8 @@ def _facts(model: ResolvedModel, room, enlarged: dict[str, str]) -> RoomFacts:
     if low is not None and (room.area_m2 - low) * SF_PER_M2 > LOW_HEAD_NOTE_SF:
         much = f"{low * SF_PER_M2:.0f} SF" if low * SF_PER_M2 >= 0.5 else "NONE"
         heights.append(f"{much} OVER 5'-0\"")
+    if room.occupancy in NOT_HABITABLE:
+        heights.append("NOT HABITABLE")
     return RoomFacts(room_name(model, room.tag), f"{room.area_m2 * SF_PER_M2:.0f} SF",
                      tuple(heights), enlarged.get(room.tag, ""))
 

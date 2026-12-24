@@ -31,6 +31,7 @@ from typehaus.emit.draw.model_memo import memo
 from typehaus.emit.draw.plan_attic_access import hatch_note
 from typehaus.emit.draw.plan_marks import opening_type_marks
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
+from typehaus.emit.draw.siteplan_beds import drop_note
 from typehaus.emit.draw.stair_symbol import PLAN_CUT_HEIGHT_M
 from typehaus.emit.draw.typography import feet_inches_8th
 from typehaus.emit.draw.view_index import view_index
@@ -167,6 +168,8 @@ def note_block(model: ResolvedModel, part: Part, garage: bool, storey: str,
         ("Smoke alarms are photoelectric." if alarms & {"smoke", "combo"}
          and _photoelectric(model) else ""),
         garage_board_note(house, model, storey),
+        battery_note(model, storey),
+        drop_note(house, storey),
         hatch_note(house, hatches_on(model, storey, part.canvas)),
         see("Concrete walls, footings and slabs", part.foundation) if "masonry" in walls else "",
         see("Passive radon vent", "foundation.plan") if _radon(model) and not garage else "",
@@ -208,6 +211,25 @@ def _over_framing(house: ResolvedModel, storey: str) -> bool:
     return any(layer.function == "cladding" for primary, _here in house.plan.levels()
                if floor_z(house, primary.tag) < own - 1.0
                for wall in cut_walls(house, primary.tag) for layer in wall.layers)
+
+
+def battery_note(model: ResolvedModel, storey: str) -> str:
+    """Where a storage battery stands and that it is listed, where the model says so."""
+    from typehaus.checks.code.mn_residential._common import HABITABLE_OCCUPANCIES
+    from typehaus.emit.draw.plan_labels import room_name
+    from typehaus.model.enums import EquipmentKind
+
+    types, rooms = model.plan.library.equipment_types, {r.tag: r for r in model.rooms}
+    listed = {t.tag for t in types if getattr(t, "ul_9540_listed", False)}
+    habitable = {o.value for o in HABITABLE_OCCUPANCIES}
+    where = sorted({room_name(model, item.room).lower()
+                    for item in model.plan.elements_of_kind("Equipment")
+                    if item.kind is EquipmentKind.BATTERY and item.type_ref in listed
+                    and (room := rooms.get(item.room or "")) is not None
+                    and room.storey == storey and room.occupancy not in habitable})
+    return (f"Battery storage is in the {' and '.join(where)}, which is not a habitable room "
+            "(IRC R327.3). The unit is listed and labeled to UL 9540 (IRC R327.2)."
+            if where else "")
 
 
 def _photoelectric(model: ResolvedModel) -> bool:

@@ -31,6 +31,17 @@ PRODUCTS = "finishes.products"   #: the open item of fixtures nobody has picked
 _COAT_IN = 0.03   #: a ceiling layer thinner than this is a coat, not a board
 
 
+def _not_habitable(model: ResolvedModel) -> tuple[str, ...]:
+    from typehaus.emit.draw.floor_sheet.room_names import NOT_HABITABLE
+
+    names = [sentence(room_name(model, r.tag).lower()) for r in model.rooms
+             if r.occupancy in NOT_HABITABLE]
+    if not names:
+        return ()
+    return (f"Not a habitable room, a finished closet for desk work (IRC R202): "
+            f"{', '.join(sorted(names))}.",)
+
+
 def room_finish_tables(model: ResolvedModel) -> list[ScheduleBlock]:
     from typehaus.emit.draw.schedules.specifications import interior_trim_blocks
 
@@ -55,6 +66,7 @@ def room_finish_tables(model: ResolvedModel) -> list[ScheduleBlock]:
                       ("ROOM", "LEVEL", "FLOOR", "BASE", "WALLS", "WALL PAINT", "CEILING",
                        "CEILING PAINT", "AREA SF"), tuple(rows),
                       ("Walls and ceilings list every surface in the room.",
+                       *_not_habitable(model),
                        *((f"PT marks: see {where}.",) if where else ()))),
         ScheduleTable("FIXTURES AND APPLIANCES", ("ROOM", "ITEM", "PRODUCT", "QTY", "SIZE"),
                       fixtures),

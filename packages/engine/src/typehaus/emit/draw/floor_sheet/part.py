@@ -46,7 +46,7 @@ from typehaus.emit.draw.floor_sheet.refs import (
     section_cuts,
 )
 from typehaus.emit.draw.floor_sheet.room_names import emit_room_names, room_rows
-from typehaus.emit.draw.floor_sheet.wall_steps import emit_steps
+from typehaus.emit.draw.floor_sheet.wall_steps import emit_steps, step_point
 from typehaus.emit.draw.floor_sheet.wall_types import SheetWalls, emit_wall_marks
 from typehaus.emit.draw.floor_sheet.walls import cut_walls, emit_walls, wall_shape
 from typehaus.emit.draw.floor_sheet.wells import emit_well_lines, name_wells
@@ -102,6 +102,7 @@ class Part:
     jambs: bool = False                       #: an opening is set out where it stands
     steps: bool = False                       #: a wall's studs step, by a figure there
     rooms: tuple = ()                         #: rows of what small rooms could not letter
+    centers: dict = field(default_factory=dict)   #: ``Frame.centers``
     foundation: str = "foundation.plan"       #: the view that draws what it stands on
 
     def size(self) -> tuple[float, float]:
@@ -251,7 +252,8 @@ def draw_part(house: ResolvedModel, storey: str, scale: float, view: StoreyView,
         _emit_whole_length(c, model, storey, frame, y, half, crossed.get("W", ()))
     # No mark stands past the match line: that ground is on the other sheet.
     emit_references(c, house, storey, frame, sides, cuts)
-    jambs = emit_jambs(c, model, storey, frame.located, poche, frame.inside)
+    jambs = emit_jambs(c, model, storey, frame.located, poche, frame.inside,
+                       [step_point(s, s.near / M_PER_IN, s.where / M_PER_IN) for s in frame.steps])
     steps = emit_steps(c, frame.steps, poche)
     if y is not None:
         emit_part_line(c, house, model, storey, view, frame, y)
@@ -260,7 +262,8 @@ def draw_part(house: ResolvedModel, storey: str, scale: float, view: StoreyView,
     under = {"foundation": view_at(house, (bounds[1] + bounds[3]) / 2.0 * M_PER_IN)} if half else {}
     return Part(c, bounds, shown, alarms, _wall_kinds(model, storey), chases, types=types,
                 decks=bool(decks), jambs=jambs, steps=steps, rooms=room_rows(cut),
-                pipes=pipes, slopes=bool(slopes), faces=faces, **under)
+                pipes=pipes, slopes=bool(slopes), faces=faces,
+                centers=frame.centers, **under)
 
 
 def _beyond_sheet(house: ResolvedModel, view: StoreyView, strip) -> str:
