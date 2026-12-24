@@ -2,11 +2,23 @@
 
 from __future__ import annotations
 
+import json
+from dataclasses import fields
+
 import pytest
 from _helpers import HOUSES, copy_house
 from typer.testing import CliRunner
 
+from typehaus.checks import load_preferences
+from typehaus.checks.registry import (
+    FramingPreferences,
+    MepPreferences,
+    PlumbingPreferences,
+    Preferences,
+    StructuralPreferences,
+)
 from typehaus.cli.app import app
+from typehaus.findings import HouseInputError
 
 
 @pytest.fixture
@@ -26,3 +38,52 @@ def test_the_house_names_its_own_jurisdiction(house, command) -> None:
     prefs = house / "preferences.toml"
     prefs.write_text(prefs.read_text().replace('"mn-2020"', '"wi-2024"'))
     assert "unknown jurisdiction profile 'wi-2024'" in _refusal(command, house)
+
+
+def _other_value(field, default):
+    if "str" in field.type:
+        return "other"
+    if field.type == "dict":
+        return {"key": 1.5}
+    return (default or 0.0) + 1.25
+
+
+def test_every_preference_comes_back_from_the_file(tmp_path) -> None:
+    """Seven fields used to be declared, authored and never read."""
+    tables = {"framing": FramingPreferences, "plumbing": PlumbingPreferences,
+              "mep": MepPreferences, "structural": StructuralPreferences}
+    expected = {name: {f.name: _other_value(f, getattr(cls(), f.name)) for f in fields(cls)}
+                for name, cls in tables.items()}
+    expected["envelope"] = {f.name: _other_value(f, getattr(Preferences(), f.name))
+                            for f in fields(Preferences)
+                            if f.type.startswith("float") and f.name != "min_partition_stc"}
+    lines = []
+    for name, values in expected.items():
+        lines.append(f"[{name}]")
+        lines += [f"{key} = " + ("{ key = 1.5 }" if isinstance(value, dict)
+                                 else json.dumps(value)) for key, value in values.items()]
+    (tmp_path / "preferences.toml").write_text("\n".join(lines))
+    read = load_preferences(tmp_path)
+    for name, values in expected.items():
+        held = read if name == "envelope" else getattr(read, name)
+        assert {key: getattr(held, key) for key in values} == values
+
+
+@pytest.mark.parametrize(("text", "said"), [
+    ("[envelop]\nwindow_u = 0.2", "unknown key envelop; did you mean envelope?"),
+    ("[framing]\nmodule = 24", "[framing]: unknown key module; did you mean module_in?"),
+    ("[check]\nsuppress = []", "unknown key check; did you mean checks?"),
+    ('[envelope]\nach50 = "2.5"', "[envelope] ach50: expected a number, got '2.5'"),
+    ('[checks]\nsuppress = "code.x"', "[checks] suppress: expected a list of strings"),
+    ('[[underlay]]\npath = "a.png"\nstorey = "main"',
+     "[[underlay]] entry 1: missing width_m, height_m"),
+    ("[print.review_stamp]\nwidth_in = 5", "[print.review_stamp]: missing height_in"),
+    ("framing = 3", "framing: expected a table"),
+    ("not toml", "Expected '='"),
+])
+def test_a_preference_the_engine_cannot_use_is_refused(tmp_path, text, said) -> None:
+    (tmp_path / "preferences.toml").write_text(text)
+    with pytest.raises(HouseInputError) as exc:
+        load_preferences(tmp_path)
+    assert str(exc.value).startswith("preferences.toml")
+    assert said in str(exc.value)

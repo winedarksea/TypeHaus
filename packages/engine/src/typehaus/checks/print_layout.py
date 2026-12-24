@@ -19,11 +19,13 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from typing import Any
 
+from typehaus.findings import HouseInputError
+
 _NUMBER = re.compile(r"^[A-Z]{1,2}-\d{3}(\.\d+)?$")
 _KEYS = {"number", "title", "views"}
 
 
-class PrintLayoutError(ValueError):
+class PrintLayoutError(HouseInputError):
     """``[print]`` asks for a set that cannot be drawn."""
 
 
@@ -49,6 +51,8 @@ def parse_sheet_layouts(rows: Iterable[Mapping[str, Any]]) -> tuple[SheetLayout,
             raise PrintLayoutError(f"{where}: a sheet number reads like A-201 or A-301.2")
         if any(number == other.number for other in out):
             raise PrintLayoutError(f"{where}: this number is used twice")
+        if not isinstance(row["views"], list):
+            raise PrintLayoutError(f"{where}: views is a list, got {row['views']!r}")
         views = tuple(_view(item, where) for item in row["views"])
         if not views:
             raise PrintLayoutError(f"{where}: views is empty")
