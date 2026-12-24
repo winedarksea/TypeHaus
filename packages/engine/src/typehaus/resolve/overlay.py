@@ -25,7 +25,7 @@ from __future__ import annotations
 from typing import Any
 
 import shapely
-from shapely.geometry import GeometryCollection
+from shapely.geometry import GeometryCollection, MultiPolygon
 from shapely.geometry.base import BaseGeometry
 
 #: One micron, in meters. See the module docstring for why this is safe.
@@ -43,11 +43,26 @@ def union_all(geometries: Any) -> Any:
     return shapely.union_all(items, grid_size=GRID_SIZE_M)
 
 
+def _areal(geometry: Any) -> Any:
+    """A mixed collection's polygons alone; anything else as it is.
+
+    Snap-rounding can collapse a sliver to a line and return it beside the polygons, and GEOS
+    refuses that collection as an operand of the next gridded overlay ("mixed-dimension").
+    """
+    if getattr(geometry, "geom_type", None) != "GeometryCollection":
+        return geometry
+    areas = [polygon for part in geometry.geoms if part.geom_type in ("Polygon", "MultiPolygon")
+             for polygon in getattr(part, "geoms", (part,))]
+    if not areas:
+        return geometry
+    return areas[0] if len(areas) == 1 else MultiPolygon(areas)
+
+
 def difference(geometry: Any, other: Any) -> Any:
     """``a.difference(b)`` on the same fixed-precision grid as :func:`union_all`."""
-    return shapely.difference(geometry, other, grid_size=GRID_SIZE_M)
+    return _areal(shapely.difference(_areal(geometry), _areal(other), grid_size=GRID_SIZE_M))
 
 
 def intersection(geometry: Any, other: Any) -> Any:
     """``a.intersection(b)`` on the same fixed-precision grid as :func:`union_all`."""
-    return shapely.intersection(geometry, other, grid_size=GRID_SIZE_M)
+    return _areal(shapely.intersection(_areal(geometry), _areal(other), grid_size=GRID_SIZE_M))

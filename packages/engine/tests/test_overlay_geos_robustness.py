@@ -48,6 +48,15 @@ def test_union_all_of_nothing_is_empty() -> None:
     assert overlay.union_all([]).is_empty
 
 
+def test_a_sliver_line_beside_a_polygon_is_not_an_operand() -> None:
+    """Snap-rounding returns such a collection, and GEOS then refuses it as "mixed-dimension":
+    houses/starter turned 30 degrees, and another house at 180, did not resolve."""
+    square, bite = shapely.box(0, 0, 2, 2), shapely.box(1, 0, 2, 2)
+    mixed = shapely.GeometryCollection([bite, shapely.LineString([(0, 0), (0, 1)])])
+    assert overlay.difference(square, mixed).equals(shapely.box(0, 0, 1, 2))
+    assert overlay.intersection(mixed, square).equals(bite)
+
+
 def test_nw_corner_bands_carry_no_duplicate_vertex() -> None:
     """The house is not the problem — pin that, so a future reader does not go hunting."""
     for ring in NW_CORNER_BANDS:
