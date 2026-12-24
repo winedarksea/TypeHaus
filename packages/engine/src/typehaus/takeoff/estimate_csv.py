@@ -10,9 +10,9 @@ from whatever keys happen to be present, so adding a field to the estimate paylo
 silently widen a file that somebody's import mapping is pinned to.
 
 The price's own date, seller, kind and place come last (blank for a house with no price
-sheets). Actual-vs-estimated rides in ``actual_cost`` and ``paid``, read from ``costs.toml`` through the same
-``(section, key)`` join everything else uses, qualified by trade where two trades bill one
-key — which is what lets the file round-trip: export, edit ``actual_cost`` in a spreadsheet,
+sheets). Actual-vs-estimated rides in ``actual_cost`` and ``paid``, read from ``costs.toml``
+through the same ``(section, key)`` join everything else uses, qualified by trade where two
+trades bill one key — which is what lets the file round-trip: export, edit ``actual_cost`` in a spreadsheet,
 and ``haus costs import`` reads it back.
 """
 

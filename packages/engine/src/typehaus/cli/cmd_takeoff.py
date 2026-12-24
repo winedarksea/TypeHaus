@@ -220,7 +220,8 @@ def _takeoff(house: Path | None, as_json: bool, summary: bool, csv: Path | None,
         payload["space_summary"] = space_summary
     if csv is not None:
         if prices is None:
-            console.print("[red]--csv needs prices: this house has no prices.toml or price sheets[/red]")
+            console.print("[red]--csv needs prices: this house has no prices.toml "
+                          "or price sheets[/red]")
             raise typer.Exit(2)
         from typehaus.emit.csv_writer import write_csv
         from typehaus.takeoff.costs import load_costs
