@@ -219,3 +219,9 @@ def test_an_undrawn_house_passes_no_code_rule():
         "code.R303_7_stairway_illumination", "code.R302_7_under_stair_protection",
         "code.site_setback")}
     assert stairs == {Result.UNKNOWN}
+    # Nothing drawn drains, and that is N/A, not a pass.
+    report = run(load_plan(house).plan, house)
+    drains = {f.check_id: f.result for f in report.findings if f.check_id in (
+        "drainage.downspout_ref", "drainage.discharge_consistency",
+        "drainage.inlet_reciprocity", "mep.drain_inlet_spacing")}
+    assert set(drains.values()) == {Result.NOT_APPLICABLE} and len(drains) == 4
