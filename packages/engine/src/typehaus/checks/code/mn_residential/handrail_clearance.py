@@ -11,6 +11,7 @@ import math
 from dataclasses import dataclass
 
 from typehaus.checks.code.mn_residential._common import _fail, _na, _pass, _unknown, no_rail_wanted
+from typehaus.checks.code.mn_residential.stairless import no_stairs
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.model.structure import Railing
@@ -73,7 +74,7 @@ def rail_samples(ctx: CheckContext, rail: Railing) -> list[RailSample]:
 
 def _grade(ctx: CheckContext, cid: str, code: str, *, clearance: bool) -> list[Finding]:
     if not ctx.model.stairs:
-        return [_unknown(cid, "no resolved stairs", (), code)]
+        return [no_stairs(ctx, cid, code)]
     rails = serving_handrails(ctx)
     if not rails:
         return [no_rail_wanted(ctx, cid, code)

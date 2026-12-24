@@ -26,6 +26,7 @@ from typehaus.checks.code.mn_residential.inner_decks import (
     inner_edges,
 )
 from typehaus.checks.code.mn_residential.roof_closures import well_closures
+from typehaus.checks.code.mn_residential.stairless import no_stairs
 from typehaus.checks.guard_lines import guard_lines
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
@@ -62,7 +63,8 @@ def stairwell_guard(ctx: CheckContext) -> list[Finding]:
     R311's problem, not an open side). Whatever length remains is an open side with no
     guard: a FAIL naming the edge and the uncovered interval. A railing that runs an
     edge under 36" fails on height rather than counting as coverage, and a house with
-    no stair wells reports UNKNOWN — never PASS by absence.
+    no stair wells reports UNKNOWN — never PASS by absence — unless it is proved to be on one
+    level (``stairless``), which is N/A.
     """
     from shapely.geometry import Polygon
 
@@ -79,7 +81,7 @@ def stairwell_guard(ctx: CheckContext) -> list[Finding]:
              if tag in openings_by_tag
              and openings_by_tag[tag].purpose is FloorOpeningPurpose.STAIR]
     if not wells:
-        return [_unknown(cid, "no stair floor openings in the plan", (), code)]
+        return [no_stairs(ctx, cid, code, "no stair floor openings in the plan")]
 
     all_railings = guard_lines(ctx.plan)
     out: list[Finding] = []

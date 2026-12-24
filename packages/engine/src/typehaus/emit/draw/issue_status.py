@@ -15,6 +15,7 @@ from typehaus.findings import GATE_OK, NO_FINDINGS, Authority
 
 if TYPE_CHECKING:
     from typehaus.checks.permit import PermitChecklist, PermitChecklistItem
+    from typehaus.resolve.model import ResolvedModel
 
 #: The cover: where the open items this module names are listed.
 COVER = "G-001"
@@ -93,9 +94,26 @@ class OpenItems:
     subjects: Mapping[str, str] = field(default_factory=dict, compare=False, repr=False)
 
 
-def _plain(item: PermitChecklistItem) -> str:
+def _plain(item: PermitChecklistItem, model: ResolvedModel | None = None) -> str:
+    """The line's name; with a ``model``, of the part that waits on a seal and no more."""
     name = _PLAIN.get(item.label, item.label)
+    if model is not None and name in (BRACING, LATERAL):
+        name = _under_roofs(name, item, model)
     return f"{name} (seal out of date)" if item.stale else name
+
+
+def _under_roofs(name: str, item: PermitChecklistItem, model: ResolvedModel) -> str:
+    """Bracing is engineered only where it carries the wind of a roof acting as one deck: every
+    other braced line is the code's own table and waits on nobody."""
+    from typehaus.emit.draw.view_titles import roof_name
+
+    kinds = [key.partition("/") for key in item.engineering_items]
+    roofs = {roof.tag for roof in model.roofs}
+    if not kinds or any(kind != "lateral_system" or tag not in roofs for kind, _s, tag in kinds):
+        return name
+    under = " and ".join(dict.fromkeys(roof_name(model, tag).lower() for *_k, tag in kinds))
+    return (f"Wall bracing: only the walls that brace the {under}" if name == BRACING
+            else f"{name}: {under} only")
 
 
 def _seal_note(items: list[PermitChecklistItem]) -> str:
@@ -122,7 +140,8 @@ def _by_maker(item: PermitChecklistItem) -> bool:
     return bool(kinds) and kinds <= _MAKER_KINDS
 
 
-def open_items(checklist: PermitChecklist, *, surveyed: bool = True) -> OpenItems:
+def open_items(checklist: PermitChecklist, *, surveyed: bool = True,
+               model: ResolvedModel | None = None) -> OpenItems:
     """The checklist's open lines, less optional ones no check answered.
 
     ``surveyed`` False lists the survey even where the house suppresses its check.
@@ -135,7 +154,7 @@ def open_items(checklist: PermitChecklist, *, surveyed: bool = True) -> OpenItem
         other.insert(0, _PLAIN[SURVEY_LABEL])
     to_seal = [i for i in unsealed if not _by_maker(i)]
     return OpenItems(
-        to_seal=tuple(_plain(i) for i in to_seal), seal_note=_seal_note(to_seal),
+        to_seal=tuple(_plain(i, model) for i in to_seal), seal_note=_seal_note(to_seal),
         maker=tuple(_plain(i) for i in unsealed if _by_maker(i)),
         unresolved=tuple(_plain(i) for i in checklist.items
                          if i.blocking and i.result not in GATE_OK),

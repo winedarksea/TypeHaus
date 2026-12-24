@@ -1043,7 +1043,7 @@
       "linetype": "CONTINUOUS",
       "closed": true,
       "uid": "1JXQ975X9E",
-      "tag": "joist-0-016-0"
+      "tag": "joist-0-016-0/truss"
     },
     {
       "space": "model",
@@ -1099,7 +1099,7 @@
       "linetype": "CONTINUOUS",
       "closed": true,
       "uid": "1JXQ975X9E",
-      "tag": "joist-0-016-0"
+      "tag": "joist-0-016-0/truss"
     },
     {
       "space": "model",
@@ -1155,7 +1155,7 @@
       "linetype": "CONTINUOUS",
       "closed": true,
       "uid": "1JXQ975X9E",
-      "tag": "joist-0-016-0"
+      "tag": "joist-0-016-0/truss"
     },
     {
       "space": "model",
@@ -1211,7 +1211,7 @@
       "linetype": "CONTINUOUS",
       "closed": true,
       "uid": "1JXQ975X9E",
-      "tag": "joist-0-017-0"
+      "tag": "joist-0-017-0/truss"
     },
     {
       "space": "model",
@@ -1267,7 +1267,7 @@
       "linetype": "CONTINUOUS",
       "closed": true,
       "uid": "1JXQ975X9E",
-      "tag": "joist-0-017-0"
+      "tag": "joist-0-017-0/truss"
     },
     {
       "space": "model",
@@ -1323,7 +1323,7 @@
       "linetype": "CONTINUOUS",
       "closed": true,
       "uid": "1JXQ975X9E",
-      "tag": "joist-0-017-0"
+      "tag": "joist-0-017-0/truss"
     },
     {
       "space": "model",

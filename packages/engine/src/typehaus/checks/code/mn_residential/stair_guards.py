@@ -46,6 +46,7 @@ from typehaus.checks.code.mn_residential._stair_partition import (
     partition_solids,
 )
 from typehaus.checks.code.mn_residential.fall_protection import _GUARD_TRIGGER_DROP
+from typehaus.checks.code.mn_residential.stairless import no_stairs
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.quantities import inch
@@ -127,7 +128,7 @@ def stair_open_side_guard(ctx: CheckContext) -> list[Finding]:
 
     cid, code = "code.R312_1_1_stair_open_side", "R312.1.1"
     if not ctx.model.stairs:
-        return [_unknown(cid, "no resolved stairs", (), code)]
+        return [no_stairs(ctx, cid, code)]
     decks = [(Polygon(floor.deck_outline), floor) for floor in ctx.model.floors
              if floor.deck_outline and len(floor.deck_outline) >= 3]
     guards = [(LineString([p.xy_m for p in e.path]), e)
@@ -395,7 +396,7 @@ def wall_top_landing_width(ctx: CheckContext) -> list[Finding]:
 
     cid, code = "code.R311_7_1_wall_top_landing", "R311.7.1"
     if not ctx.model.stairs:
-        return [_unknown(cid, "no resolved stairs", (), code)]
+        return [no_stairs(ctx, cid, code)]
     modelled = [(Polygon(floor.deck_outline), floor.deck_top_at)
                 for floor in ctx.model.floors
                 if floor.deck_outline and len(floor.deck_outline) >= 3]

@@ -151,7 +151,7 @@ def _arranged(model: ResolvedModel, storey: str, rung, paper, part: Part, spot: 
         nodes += key.finished()
         key_right = rect[0] + size[0]
         below = (vx + 0.1, vy + CAPTION_IN + 0.1, left + w, top - h - 0.3)
-        notes = note_block(model, part, garage, storey, house)
+        notes = note_block(model, part, garage, storey, house, split=key_plan is not None)
         pieces = _tables(model, notes, part, paper, rect, size, (arrow, stamp, corner), below)
     else:
         _no_room()

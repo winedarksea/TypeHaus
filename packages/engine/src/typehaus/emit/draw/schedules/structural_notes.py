@@ -26,7 +26,11 @@ from typehaus.emit.draw.schedules.structural_materials import (
     footing_dowel_notes,
     spacing_table,
 )
-from typehaus.emit.draw.schedules.truss_criteria import truss_criteria_tables, trussed_roofs
+from typehaus.emit.draw.schedules.truss_criteria import (
+    ordered_floor_trusses,
+    truss_criteria_tables,
+    trussed_roofs,
+)
 from typehaus.emit.draw.schedules.wood_framing import wood_table
 from typehaus.emit.draw.view_index import view_index
 from typehaus.resolve.model import ResolvedModel
@@ -91,11 +95,9 @@ def certification_notes(profile: JurisdictionProfile | None, model: ResolvedMode
 def structural_open_items(model: ResolvedModel, profile: JurisdictionProfile | None,
                           ) -> list[OpenItem]:
     items = criteria_open_items(model, profile)
-    floors = [f for f in model.plan.elements_of_kind("FloorSystem")
-              if getattr(f, "truss_order", None) is not None]
     unsupplied = [r for r in trussed_roofs(model)
                   if not getattr(model.plan.by_tag(r.tag), "published_reactions", ())]
-    if unsupplied or floors:
+    if unsupplied or ordered_floor_trusses(model):
         items.insert(0, truss_design_item())
     items += concrete_open_items(model)
     return items

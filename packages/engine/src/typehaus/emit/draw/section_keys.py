@@ -25,6 +25,7 @@ from typehaus.emit.draw.layer_words import (
 )
 from typehaus.emit.draw.scene import Pt
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
+from typehaus.emit.draw.section_linings import board_extent, board_words
 from typehaus.emit.draw.section_poche import Cut
 from typehaus.emit.draw.stud_stack_note import stud_stacks
 from typehaus.emit.draw.view_titles import (
@@ -206,8 +207,7 @@ def _against(model: ResolvedModel, wall) -> str:
     if any(f"-{CUT_NAME}-" not in la.name for la in clad) \
             or (lining := lining_wall(model, wall)) is None:
         return ""
-    words = [_layer_words(model, la, "studs") for la in _layers(model, lining.assembly)]
-    board = f"{', '.join(filter(None, words))} on the garage side"
+    board = f"{board_words(model, lining)} on the garage side, {board_extent(model, lining)}"
     return board + "; siding only where the garage does not cover it" * bool(clad)
 
 
@@ -309,9 +309,11 @@ def _on(shape: BaseGeometry, across: float, up: float) -> Pt:
 
 # --- the tables --------------------------------------------------------------------------
 def section_blocks(model: ResolvedModel, keys: list[Key], *, stacks: bool,
-                   footings: bool, steel: ScheduleTable | None = None) -> list[ScheduleBlock]:
+                   footings: bool, steel: ScheduleTable | None = None,
+                   cut: Cut | None = None) -> list[ScheduleBlock]:
     """What stands beside the drawing: assemblies, the ``steel`` it draws, stud lengths, how to
     read the levels."""
+    from typehaus.emit.draw.section_paving import paving_note
     from typehaus.emit.draw.view_index import view_index
 
     blocks: list[ScheduleBlock] = []
@@ -343,7 +345,7 @@ def section_blocks(model: ResolvedModel, keys: list[Key], *, stacks: bool,
         blocks.append(NoteBlock("Foundation", (
             f"FW, F and B are the marks of the foundation plan. Reinforcement, bearing and "
             f"drainage: see {sheet}.",), numbered=False))
-    return blocks
+    return blocks + (paving_note(model, cut, keys) if cut is not None else [])
 
 
 def block_lines(blocks: Iterable[ScheduleBlock]) -> tuple[str, ...]:

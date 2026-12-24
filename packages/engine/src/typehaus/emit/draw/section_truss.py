@@ -19,6 +19,9 @@ from typehaus.emit.draw.section_clip import clip_polygon
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.framing.truss_sticks import truss_sticks
 
+#: Ends the tag of each stick: the building section keeps its cut line off them.
+STICK = "/truss"
+
 
 def emit_truss_cut(b, member, section, plane, crop, uid, tag, pattern, material,
                    is_cut: bool, sticks=None) -> bool:
@@ -46,7 +49,7 @@ def emit_truss_cut(b, member, section, plane, crop, uid, tag, pattern, material,
         1.0, along[plane.perp_index])
     centre, width = member.p0[plane.u_index], section.width_m
     for stick in sticks:
-        band = _z_at(stick, station)
+        band = z_at(stick, station)
         if band is None:
             continue
         u0, u1 = centre - width / 2.0, centre + width / 2.0
@@ -55,7 +58,7 @@ def emit_truss_cut(b, member, section, plane, crop, uid, tag, pattern, material,
     return True
 
 
-def _z_at(polygon, s: float) -> tuple[float, float] | None:
+def z_at(polygon, s: float) -> tuple[float, float] | None:
     """The z range a convex polygon covers on the vertical line at ``s``."""
     zs = []
     for index, (s1, z1) in enumerate(polygon):
@@ -73,6 +76,6 @@ def _emit_polygon(b, polygon, crop, uid, tag, pattern, material) -> None:
         return
     points = tuple((u / M_PER_IN, z / M_PER_IN) for (u, z) in clipped)
     b.add(Polyline(points=points, layer="S-FRAM", closed=True, lineweight=PROFILE,
-                   uid=uid, tag=tag))
+                   uid=uid, tag=f"{tag}{STICK}"))
     b.add(Hatch(boundary=points, pattern=pattern, layer="A-WALL-PATT",
                 uid=uid, material=material or "spf"))

@@ -257,7 +257,8 @@ def _strings(ladder: list[Rung], chain_u: float, overall_u: float) -> list[ArchD
     out = [_dimension(chain_u, lower, upper)
            for lower, upper in zip(chained, chained[1:], strict=False)]
     grade = next((r for r in ladder if r.grade), None)
-    if grade is not None and len(chained) > 1 and chained[-1].lines[0].startswith("ROOF RIDGE"):
+    if grade is not None and len(chained) > 1 and chained[-1].lines[0].startswith(
+            "ROOF RIDGE") and not (len(out) == 1 and abs(chained[0].z_in - grade.z_in) < _MET_IN):
         out.append(_dimension(overall_u, grade, chained[-1]))
     return out
 

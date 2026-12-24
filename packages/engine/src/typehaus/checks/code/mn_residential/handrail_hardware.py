@@ -19,6 +19,7 @@ from typehaus.checks.code.mn_residential.handrail_clearance import (
     serving_handrails,
     top_rail_path,
 )
+from typehaus.checks.code.mn_residential.stairless import no_stairs
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.model.structure import Railing
@@ -77,7 +78,7 @@ def handrail_ends(ctx: CheckContext) -> list[Finding]:
     """R311.7.8.2 — handrail ends return, or terminate in newel posts or safety terminals."""
     cid, code = "code.R311_7_8_2_handrail_ends", "R311.7.8.2"
     if not ctx.model.stairs:
-        return [_unknown(cid, "no resolved stairs", (), code)]
+        return [no_stairs(ctx, cid, code)]
     rails = serving_handrails(ctx)
     if not rails:
         return [no_rail_wanted(ctx, cid, code)
@@ -142,7 +143,7 @@ def handrail_support_spacing(ctx: CheckContext) -> list[Finding]:
     """R301.5 — a bracketed handrail's supports sit no farther apart than its product allows."""
     cid, code = "code.R301_5_handrail_support_spacing", "R301.5"
     if not ctx.model.stairs:
-        return [_unknown(cid, "no resolved stairs", (), code)]
+        return [no_stairs(ctx, cid, code)]
     rails = serving_handrails(ctx)
     if not rails:
         return [no_rail_wanted(ctx, cid, code)

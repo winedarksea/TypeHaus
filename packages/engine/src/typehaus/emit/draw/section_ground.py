@@ -46,8 +46,9 @@ def ground_nodes(cut: Cut) -> Iterable[IRNode]:
     for run in cut.ground:
         yield Polyline(points=tuple(run), layer="L-SITE-GRAD", lineweight=CUT_HEAVY)
         length = run[-1][0] - run[0][0]
-        for k in range(int(length // 12.0)):
-            u = run[0][0] + 8.0 + 12.0 * k
+        # A strip between a wall and a walk has its tick too, or it is a black bar.
+        for k in range(max(1, int(length // 12.0))):
+            u = run[0][0] + min(8.0, 0.8 * length) + 12.0 * k
             z = _z_on(run, u)
             yield Polyline(points=((u, z), (u - 5.0, z - 5.0)), layer="L-SITE-GRAD",
                            lineweight=REFERENCE)

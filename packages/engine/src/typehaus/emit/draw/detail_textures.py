@@ -26,6 +26,7 @@ from typehaus.emit.draw.section_poche import (
     _PATT,
     _STONE,
     _WOOD,
+    LOOSE_FILL,
     _polygon,
 )
 from typehaus.resolve.overlay import difference, union_all
@@ -42,9 +43,10 @@ _UPRIGHT = ("stud", "king", "jack", "cripple", "post", "sister")
 
 
 def stone_marks(nodes: Sequence[IRNode], library, per: float) -> list[IRNode]:
-    """``nodes`` with the pebbles of its washed stone, which in gray is else the soil's tone.
+    """``nodes`` with the pebbles of its washed stone, which in gray is else the soil's tone,
+    and the curls of its blown insulation.
     Tagged so lettering stands on them, and they stop round it."""
-    marked = _marked(list(nodes), library, per, ("stone",))
+    marked = _marked(list(nodes), library, per, ("stone", "loose"))
     return [*nodes, *(n.model_copy(update={"tag": TEXTURE}) for n in marked)]
 
 
@@ -61,7 +63,7 @@ def _marked(nodes: list[IRNode], library, per: float, kinds: tuple[str, ...]) ->
              if isinstance(n, Polyline) and n.closed and n.layer == "S-FRAM"}
     marks: list[IRNode] = []
     for k, (_i, node, shape) in enumerate(fills):
-        kind = _kind(node, library)
+        kind = kind_of(node, library)
         if kind not in kinds:
             continue
         over = [s for _j, _n, s in fills[k + 1:] if s.intersects(shape)]
@@ -84,7 +86,7 @@ def _shape(ring: Sequence[Pt]) -> Polygon | None:
     return _polygon(ring)
 
 
-def _kind(node: Hatch, library) -> str | None:
+def kind_of(node: Hatch, library) -> str | None:
     ref = node.material or ""
     if node.fill == _EARTH or ref == "soil" or node.pattern == "soil":
         return "soil"
@@ -93,7 +95,7 @@ def _kind(node: Hatch, library) -> str | None:
     if node.fill == _FOAM:
         return "spray" if "spray" in ref else "foam"
     if node.fill == _BATT:
-        return "loose" if any(word in ref for word in ("blown", "loose")) else "batt"
+        return "loose" if any(word in ref for word in LOOSE_FILL) else "batt"
     if node.fill == _WOOD:
         return "sheet" if library_hatch(library, node.material, None) == "osb" else "wood"
     return None
@@ -238,8 +240,19 @@ def _spray(shape: BaseGeometry, per: float) -> BaseGeometry | None:
     return _marks(shape, lines)
 
 
-_DRAW = {"foam": _foam, "sheet": _sheet, "batt": _batt, "loose": _loose, "soil": _soil,
-         "stone": _stone, "spray": _spray}
+#: Every textured material: its marks, and its name in G-003's key (``schedules.material_key``),
+#: which draws its samples with these same functions. ``wood`` takes the X of ``_crossed``.
+TEXTURES = {
+    "stone": (_stone, "Crushed or washed stone"),
+    "wood": (None, "Wood framing cut across"),
+    "sheet": (_sheet, "Wood sheathing and subfloor"),
+    "batt": (_batt, "Batt insulation"),
+    "loose": (_loose, "Blown-in insulation"),
+    "foam": (_foam, "Foam board insulation"),
+    "spray": (_spray, "Spray foam insulation"),
+    "soil": (_soil, "Earth"),
+}
+_DRAW = {kind: draw for kind, (draw, _words) in TEXTURES.items() if draw is not None}
 
 
 def _crossed(node: Hatch, shape: Polygon, left: BaseGeometry, names: dict) -> BaseGeometry | None:

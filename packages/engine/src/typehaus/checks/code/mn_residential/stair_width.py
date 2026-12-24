@@ -10,6 +10,7 @@ from __future__ import annotations
 import math
 
 from typehaus.checks.code.mn_residential._common import _fail, _pass, _unknown, spiral_na
+from typehaus.checks.code.mn_residential.stairless import no_stairs
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.quantities import inch
@@ -174,7 +175,7 @@ def stair_width(ctx: CheckContext) -> list[Finding]:
     from typehaus.model.structure import Railing
 
     if not ctx.model.stairs:
-        return [_unknown(cid, "no resolved stairs", (), code)]
+        return [no_stairs(ctx, cid, code)]
     plan = getattr(ctx, "plan", None)
     railings = [e for e in plan.all_elements() if isinstance(e, Railing)] if plan else []
     handrails = [r for r in railings if r.role in ("handrail", "guard_and_handrail")]

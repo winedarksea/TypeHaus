@@ -21,6 +21,7 @@ from typehaus.checks.code.mn_residential._common import (
 from typehaus.checks.code.mn_residential.spiral_headroom import measure_headroom, walking_platform
 from typehaus.checks.code.mn_residential.spiral_platform import clear_way
 from typehaus.checks.code.mn_residential.stair_arrival import _wall_polygon
+from typehaus.checks.code.mn_residential.stairless import no_stairs
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.quantities import inch
@@ -54,7 +55,7 @@ def _in(value_m: float) -> str:
 @check(Tier.CODE, SPIRAL_CHECK)
 def spiral_stair(ctx: CheckContext) -> list[Finding]:
     if not ctx.model.stairs:
-        return [_unknown(SPIRAL_CHECK, "no resolved stairs", (), _CODE)]
+        return [no_stairs(ctx, SPIRAL_CHECK, _CODE)]
     out: list[Finding] = []
     for stair in ctx.model.stairs:
         if stair.spiral is None:

@@ -104,9 +104,9 @@ def with_columns(scene: Scene, callouts: list[Callout], crop, frame: Frame,
                              lettering(nodes, per).buffer(0.1 * per).buffer(-0.1 * per))
     edge = right + (width + 0.15) * per
     if levels:   # each mark's own line, back to what stands at that height
-        to = edge if ladder else solid.bounds[2]
-        nodes += level_lines([(r.met_u + 0.06 * per, to, r.z_in) for r in levels
-                              if r.met_u is not None], lettering(nodes, per))
+        to, cut = edge if ladder else solid.bounds[2], union_all([solid, earth])
+        nodes += level_lines([(_clear_of(cut, r.met_u, to, r.z_in) + 0.06 * per, to, r.z_in)
+                              for r in levels if r.met_u is not None], lettering(nodes, per))
     if ladder and levels:
         marks = SceneBuilder(name="levels", units="in")
         emit_ladder(marks, ClearPaper(frame.scale, ()), list(levels), edge,
@@ -117,6 +117,15 @@ def with_columns(scene: Scene, callouts: list[Callout], crop, frame: Frame,
     return scene.model_copy(update={
         "nodes": (*drawn, *nodes),
         "frame": frame.model_copy(update={"center": middle_of, "viewport": (_x, _y, w, h)})})
+
+
+def _clear_of(cut, met_u: float, to: float, z: float) -> float:
+    """Where a level's line may start: past everything cut between what it measures and its
+    mark, so it never runs through another wall or the ground."""
+    if to - met_u < 0.5:
+        return met_u
+    crossed = cut.intersection(LineString([(met_u + 0.5, z), (to, z)]))
+    return met_u if crossed.is_empty else max(met_u, crossed.bounds[2])
 
 
 def _drawn_heights(nodes, crop: tuple[float, float], per: float) -> tuple[float, float]:

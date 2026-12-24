@@ -32,7 +32,10 @@
    where the house draws no such cut itself, `section.cross` on a truss across the main roof's ridge
    (the centre cut itself where it already crosses the ridge)
    and `section.stair.<stair>` down each main stair no full cut runs down. A stair's cut goes beside
-   the stair schedule when it fits at 3/8" or larger, else on A-320. `section.walls.<wall>`
+   the stair schedule when it fits at 3/8" or larger, else on A-320. `section.garage` (A-315) goes
+   across the ridge of a garage no other section shows from footing to ridge (`section_garage.py`);
+   in a house that lists its own `section.*` views it stays in the full set until listed.
+   `section.walls.<wall>`
    (A-330) is a cut across the retaining and court walls no other section goes through
    (`section_walls.py`), marked on the foundation plan too (`foundation_cuts.py`): its stone, beds
    and fills are named by `section_stone.py`, its bars drawn by `section_bars.py`. Every section

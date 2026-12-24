@@ -45,6 +45,7 @@ def ventilation_blocks(model: ResolvedModel,
                       _local_exhaust_rows(model, prefs),
                       notes=("Required: 20 cfm running all the time, or 50 cfm on a switch, or a "
                              "window that opens.",)),
+        *_light_table(model, prefs, vent),
         *_block_load_tables(model, prefs),
     ]
     table = open_items_table(model, _open_items(model, vent, prefs, gaps))
@@ -200,6 +201,35 @@ def _whole_house_rows(model: ResolvedModel, vent) -> list[tuple[str, str, str]]:
     if vent.reason and vent.provided_cfm is not None:
         rows.append(("Note", NONE, sentence(plain(model, vent.reason))))
     return rows
+
+
+def _light_table(model: ResolvedModel, prefs: Preferences, vent) -> list[ScheduleBlock]:
+    """The rooms R303.1 passes by an exception, with the figures the check graded."""
+    from typehaus.checks.code.mn_residential.ventilation import excepted_rooms
+    from typehaus.checks.registry import CheckContext
+    from typehaus.checks.run import resolve_profile
+    from typehaus.emit.draw.plan_labels import room_name
+
+    rooms = excepted_rooms(CheckContext(plan=model.plan, model=model, preferences=prefs,
+                                        profile=resolve_profile(prefs)))
+    if not rooms:
+        return []
+    rows = []
+    for row in rooms:
+        glazed, openable = row.needs_sf
+        rows.append((room_name(model, row.tag), f"{row.area_sf:,.0f}",
+                     f"{row.glazed_sf:.1f} of {glazed:.1f}",
+                     f"{row.openable_sf:.1f} of {openable:.1f}",
+                     "1" if row.footcandles is None else
+                     f"2: {row.footcandles:.1f} footcandles of electric light"))
+    air = f", {vent.graded_cfm:.0f} cfm where {vent.total_rate_cfm:.0f} is required" \
+        if vent is not None and vent.graded_cfm is not None else ""
+    return [ScheduleTable(
+        "ROOMS LIT AND AIRED BY EXCEPTION — IRC R303.1",
+        ("ROOM", "FLOOR, SF", "GLASS, SF", "OPENS, SF", "EXCEPTION"), rows,
+        notes=(f"Exception 1: the whole-house ventilation above{air}. Exception 2 adds electric "
+               "light of 6 footcandles or more. Required: glass for 8% of the floor, "
+               "half of it to open.",))]
 
 
 _WINDOW = "Window that opens"

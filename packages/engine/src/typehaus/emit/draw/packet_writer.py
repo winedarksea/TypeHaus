@@ -153,7 +153,7 @@ def _items(model: ResolvedModel, checklist: PermitChecklist, crew: Crew):
     concerned = item_trades(("code.site_parcel_is_surveyed",)) or frozenset(crew.trades)
     surveyed = getattr(model.plan.project.site, "parcel_basis", None) == "survey"
     return open_items(crew_checklist(checklist, crew.trades),
-                      surveyed=surveyed or not concerned & set(crew.trades))
+                      surveyed=surveyed or not concerned & set(crew.trades), model=model)
 
 
 def _bind(model: ResolvedModel, front: FrontPage, sheets: Sequence[SheetSpec], drawn: Drawn,

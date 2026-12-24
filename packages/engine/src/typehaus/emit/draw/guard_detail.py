@@ -14,7 +14,15 @@ from collections import defaultdict
 
 from typehaus.emit.draw.lineweights import CUT, LIGHT, PROFILE
 from typehaus.emit.draw.open_items import OpenItem, item_ref
-from typehaus.emit.draw.scene import ArchDimension, NamedPoint, Polyline, Scene, SceneBuilder, Text
+from typehaus.emit.draw.scene import (
+    ArchDimension,
+    Hatch,
+    NamedPoint,
+    Polyline,
+    Scene,
+    SceneBuilder,
+    Text,
+)
 from typehaus.emit.draw.schedules.guard_schedule import (
     HANDRAIL,
     POST_MOUNT,
@@ -53,6 +61,9 @@ class _Row:
         dy = self._dy
         if isinstance(node, Polyline):
             node = node.model_copy(update={"points": tuple((x, y + dy) for x, y in node.points)})
+        elif isinstance(node, Hatch):
+            node = node.model_copy(
+                update={"boundary": tuple((x, y + dy) for x, y in node.boundary)})
         elif isinstance(node, Text):
             node = node.model_copy(update={"anchor": (node.anchor[0], node.anchor[1] + dy)})
         elif isinstance(node, ArchDimension):

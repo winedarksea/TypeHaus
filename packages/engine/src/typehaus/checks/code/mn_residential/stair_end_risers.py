@@ -10,6 +10,7 @@ import math
 from shapely.geometry import Polygon
 
 from typehaus.checks.code.mn_residential._common import _fail, _pass, _unknown
+from typehaus.checks.code.mn_residential.stairless import no_stairs
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, not_applicable
 from typehaus.quantities import inch
@@ -116,7 +117,7 @@ def stair_end_risers(ctx: CheckContext) -> list[Finding]:
 
     cid, code = "code.R311_7_5_1_stair_end_risers", "R311.7.5.1"
     if not ctx.model.stairs:
-        return [_unknown(cid, "no resolved stairs", (), code)]
+        return [no_stairs(ctx, cid, code)]
     out: list[Finding] = []
     for stair in ctx.model.stairs:
         walking = sorted(finished_step_elevation(stair, member) for member in stair.members

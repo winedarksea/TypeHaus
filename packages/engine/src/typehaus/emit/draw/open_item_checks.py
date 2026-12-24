@@ -61,7 +61,8 @@ def checklist_items(model: ResolvedModel, report: CheckReport,
     from typehaus.checks import evaluate_permit_checklist
 
     surveyed = getattr(model.plan.project.site, "parcel_basis", None) == "survey"
-    lists = open_items(evaluate_permit_checklist(report, profile), surveyed=surveyed)
+    lists = open_items(evaluate_permit_checklist(report, profile), surveyed=surveyed,
+                       model=model)
     for name in lists.to_seal:
         item = OpenItem(f"{name}. Needs an engineer's review and seal.", "Engineer of record",
                         key=name, row=f"{name}, to seal")   # never one with a drawing's gaps
