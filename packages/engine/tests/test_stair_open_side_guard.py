@@ -108,3 +108,18 @@ def test_a_wall_standing_on_the_partition_continues_it(ctx):
     finding = _by_stair(stair_open_side_guard(
         SimpleNamespace(plan=ctx.plan, model=model, preferences=None)))["ST-B2M"]
     assert finding.result is Result.FAIL
+
+
+def test_a_wall_closes_a_flight_by_its_body_wherever_its_axis_runs(ctx):
+    """A ``face("stud-ext")`` wall stands to one side of its axis. The same bodies with every
+    axis moved out to the wall's face close the same flights."""
+    def on_face(wall):
+        (x0, y0), (x1, y1) = wall.axis
+        run = ((x1 - x0) ** 2 + (y1 - y0) ** 2) ** 0.5
+        dx, dy = (y0 - y1) / run * wall.thickness_m, (x1 - x0) / run * wall.thickness_m
+        return replace(wall, axis=((x0 + dx, y0 + dy), (x1 + dx, y1 + dy)))
+
+    model = SimpleNamespace(stairs=ctx.model.stairs, floors=ctx.model.floors,
+                            walls=[on_face(w) for w in ctx.model.walls])
+    moved = stair_open_side_guard(SimpleNamespace(plan=ctx.plan, model=model, preferences=None))
+    assert [f.result for f in moved] == [f.result for f in stair_open_side_guard(ctx)]
