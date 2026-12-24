@@ -284,7 +284,7 @@ def _storage_labels(elements, circuits, eq_types):
                               f"{circuit.tag} is a source circuit the inverter feeds",
                               key=circuit.tag,
                               condition="the inverter keeps its grid-port terminals energized "
-                                        "with the breaker open (EG4; the 705.20(F) question)"))
+                                        "with the breaker open (the 705.20(F) question)"))
     return out
 
 
