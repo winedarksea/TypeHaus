@@ -63,6 +63,8 @@ def site_setback(ctx: CheckContext) -> list[Finding]:
     parcel = [p.xy_m for p in site.parcel]
     if len(parcel) < 3 or not site.setbacks:
         return [_unknown("code.site_setback", "site setbacks not modeled")]
+    if not ctx.model.walls:
+        return [_unknown("code.site_setback", "no wall is drawn to measure a setback to")]
 
     out: list[Finding] = []
     n = len(parcel)

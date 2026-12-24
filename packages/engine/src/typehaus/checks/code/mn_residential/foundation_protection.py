@@ -18,6 +18,7 @@ from __future__ import annotations
 
 from typehaus.checks.code.mn_residential._common import (
     _fail,
+    _na,
     _pass,
     _storey_is_below_grade,
     _unknown,
@@ -132,6 +133,19 @@ def _retaining_walls(ctx: CheckContext) -> list[FoundationWall]:
     return out
 
 
+def _nothing_retains(ctx: CheckContext, cid: str, code: str) -> Finding:
+    """The answer where :func:`_retaining_walls` is empty: N/A once walls are drawn and no
+    room stands below grade. A room down there with no wall read around it is a gap."""
+    if not ctx.model.walls:
+        return _unknown(cid, "no wall is drawn", (), code)
+    below = {s.tag for s in ctx.plan.storeys if _storey_is_below_grade(ctx, s) is True}
+    rooms = tuple(sorted(r.tag for r in ctx.model.rooms if r.storey in below))
+    if rooms:
+        return _unknown(cid, f"{', '.join(rooms)} stands below grade, and no foundation wall "
+                             "beside it states the earth it retains", rooms, code)
+    return _na(cid, "no room stands below grade, so no foundation wall encloses one", (), code)
+
+
 @check(Tier.CODE, "code.R403_1_6_foundation_anchorage")
 def foundation_anchorage(ctx: CheckContext) -> list[Finding]:
     """R403.1.6 — the sill plate is held to the concrete at 6 ft o.c. or tighter.
@@ -198,8 +212,7 @@ def foundation_drainage(ctx: CheckContext) -> list[Finding]:
                               "as retaining earth", (), code)]
     walls = _retaining_walls(ctx)
     if not walls:
-        return [_pass(cid, "no foundation wall retains earth against a below-grade space",
-                      code)]
+        return [_nothing_retains(ctx, cid, code)]
     soil = (site_soil_class(ctx.plan, ctx.profile) or "").upper()
     footings = [e for e in ctx.plan.all_elements() if isinstance(e, Footing)]
     beddings = [e for e in ctx.plan.all_elements() if isinstance(e, FootingBedding)]
@@ -303,7 +316,7 @@ def foundation_waterproofing(ctx: CheckContext) -> list[Finding]:
                               "as below grade", (), code)]
     walls = _retaining_walls(ctx)
     if not walls:
-        return [_pass(cid, "no foundation wall encloses interior space below grade", code)]
+        return [_nothing_retains(ctx, cid, code)]
     # RESOLVED, not authored: a variant's own ``layers`` is empty and its stack lives on
     # its base (#35), so a raw lookup reads it as no wall at all.
     assemblies = {a.tag: ctx.plan.library.resolve_assembly(a.tag)

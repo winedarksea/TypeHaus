@@ -53,7 +53,8 @@ def safety_glazing(ctx: CheckContext) -> list[Finding]:
     """
     cid = "code.R308_4_safety_glazing"
     out: list[Finding] = []
-    for opening, spec, reasons in _glazed_openings(ctx):
+    examined = list(_glazed_openings(ctx))
+    for opening, spec, reasons in examined:
         if reasons is None:
             out.append(_unknown(cid, f"{opening.tag} resolves no window type, host wall and "
                                 "storey, so its hazardous-location status cannot be decided",
@@ -74,6 +75,8 @@ def safety_glazing(ctx: CheckContext) -> list[Finding]:
                 out.append(_fail(cid, f"{opening.tag} ({spec.tag}) sits in a hazardous "
                                  f"location ({why}) with ordinary glazing; R308.4 requires "
                                  "tempered or laminated glass", (opening.tag,), clause))
+    if not examined:
+        return [_unknown(cid, "no glazed door or window is drawn", (), "R308.4")]
     if not out:
         return [_pass(cid, "no glazing sits in an R308.4 hazardous location", "R308.4")]
     return out

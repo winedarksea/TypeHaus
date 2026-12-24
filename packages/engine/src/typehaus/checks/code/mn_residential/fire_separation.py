@@ -385,8 +385,8 @@ def floor_assembly_protection(ctx: CheckContext) -> list[Finding]:
         if any(_storey_is_below_grade(ctx, s) is None for s in ctx.plan.storeys):
             return [_unknown(cid, "the site states no average-grade datum, so no storey can "
                              "be classified as a basement", (), code)]
-        return [_pass(cid, "no below-grade storey — R302.13 has no floor over a basement to "
-                      "protect", code)]
+        return [_na(cid, "no below-grade storey, so R302.13 has no floor over a basement to "
+                    "protect", (), code)]
     # The floor *over* a basement is the floor system of the storey above it — a
     # FloorSystem belongs to the storey it decks, and carries no storey field of its own, so
     # the storey comes from the resolved floor.

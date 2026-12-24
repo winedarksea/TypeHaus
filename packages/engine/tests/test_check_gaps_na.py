@@ -200,3 +200,22 @@ def test_equipment_fuel_and_library_rows():
     assert rows["ED-T-SPD-T2"].spd_class == "2"
     assert rows["ED-T-SPD-T2"].spd_nominal_discharge_ka >= 10
     assert rows["ED-T-METER-200"].service_amps == 200
+
+
+def test_an_undrawn_house_passes_no_code_rule():
+    """``houses/empty`` draws nothing, so the CODE tier may PASS only what the house states
+    outright (its blower-door target)."""
+    from _helpers import HOUSES
+
+    from typehaus.checks.registry import Tier
+    from typehaus.checks.run import run
+    from typehaus.source import load_plan
+
+    house = HOUSES / "empty"
+    report = run(load_plan(house).plan, house, tier=Tier.CODE)
+    passed = {f.check_id for f in report.findings if f.result is Result.PASS}
+    assert passed == {"code.N1102_4_air_leakage"}
+    stairs = {f.result for f in report.findings if f.check_id in (
+        "code.R303_7_stairway_illumination", "code.R302_7_under_stair_protection",
+        "code.site_setback")}
+    assert stairs == {Result.UNKNOWN}
