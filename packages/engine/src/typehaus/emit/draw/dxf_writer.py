@@ -26,6 +26,7 @@ from typehaus.emit.draw.scene import (
     Viewport,
 )
 from typehaus.emit.draw.typography import DIMENSION_DENOMINATOR
+from typehaus.model.enums import DuctSystem
 
 _XDATA_APPID = "TYPEHAUS"
 # Loaded by ``ezdxf.new(setup=True)``; used for symbol geometry above the plan cut plane.
@@ -35,7 +36,7 @@ _DASHED_LINETYPE = "DASHED"
 # glyphs, so the layer, not the shape, carries the kind. A smoke/CO alarm belongs here too:
 # left out, it fell through to the window-glass branch and drew as glazing.
 _DEVICE_SYMBOLS = frozenset({
-    "register-supply", "register-return", "receptacle", "gfci", "receptacle_240",
+    *(f"register-{system.value}" for system in DuctSystem), "receptacle", "gfci", "receptacle_240",
     "switch", "light", "panel", "spot-elev", "utility-entry", "level-marker", "alarm",
     "junction_box", "meter", "disconnect", "spd", "data_outlet", "led_driver",
     "led_controller",

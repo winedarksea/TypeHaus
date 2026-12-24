@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from rich.console import Console
+from rich.markup import escape
 
 from typehaus.cli._shared import console
 
@@ -11,6 +12,24 @@ def _unpriced_note(estimate: dict) -> str:
     """The headline's own caveat: a total that silently omits unpriced rows reads as a saving."""
     n = len(estimate.get("unpriced") or [])
     return f"  [yellow]— excludes {n} unpriced row group(s)[/yellow]" if n else ""
+
+
+def print_price_gaps(estimate: dict, console: Console, limit: int | None = None) -> None:
+    """What prices.toml and the takeoff do not share, by name: a mistyped key is in both lists."""
+    def names(rows: list[dict]) -> str:
+        shown = rows if limit is None else rows[:limit]
+        more = len(rows) - len(shown)
+        return escape(", ".join(f"{row['section']}:{row['key']}" for row in shown)) + (
+            f" and {more} more (haus takeoff names them all)" if more else "")
+
+    if missing := estimate["unpriced"]:
+        console.print(f"  [yellow]{len(missing)} unpriced row group(s), to add to "
+                      f"prices.toml: {names(missing)}[/yellow]")
+    # A price with no quantity does not make the total wrong, so it is dim.
+    if unused := estimate.get("unused_price_rows") or []:
+        console.print(f"  [dim]{len(unused)} price row(s) with no quantity, such as a renamed "
+                      r"key, a deleted element or a deliberate revert (declare it in "
+                      rf"\[retired]): {names(unused)}[/dim]")
 
 
 def _print_driver_overlaps(estimate: dict, console: Console) -> None:
@@ -122,18 +141,7 @@ def _print_takeoff_summary(payload: dict, console: Console) -> None:
                   f"{_unpriced_note(estimate)}")
     if estimate.get("excluded_sections"):
         console.print(f"  [bold]with furnishings: {estimate['grand_total_fmt']}[/bold]")
-    if estimate["unpriced"]:
-        console.print(f"  [yellow]{len(estimate['unpriced'])} unpriced row group(s) "
-                      "(add to prices.toml)[/yellow]")
-    # The mirror: a price with no quantity. Dim rather than yellow — an unpriced row makes
-    # the total WRONG, a dead row only makes it silent about coverage the reader thinks
-    # they have. Declared-[retired] rows are already subtracted, so what prints is the
-    # class worth looking at.
-    unused = estimate.get("unused_price_rows") or []
-    if unused:
-        console.print(f"  [dim]{len(unused)} price row(s) no BOM row visits — a renamed "
-                      r"key, a deleted element, or a deliberate revert (declare it in "
-                      r"\[retired])[/dim]")
+    print_price_gaps(estimate, console, limit=10)
 
 
 def _print_basis(estimate: dict) -> None:

@@ -11,6 +11,7 @@ from typehaus.emit.draw.door_symbols import DOOR_SYMBOL_NAMES
 from typehaus.emit.draw.lineweights import PT_PER_MM, printed_pt
 from typehaus.emit.draw.scene import Polyline, Pt
 from typehaus.emit.draw.typography import paper_in_per_model_in
+from typehaus.model.enums import DuctSystem
 
 # Drawing-IR linetype → matplotlib linestyle. Anything unlisted draws solid, which is what
 # an unrecognised CAD linetype should do rather than vanish.
@@ -162,8 +163,11 @@ _HATCH_MPL = {
 # Each colour matches the symbol's own AIA layer, so a marker never reads as a device from
 # another discipline. A smoke/CO alarm is an annotation symbol (A-ANNO-SYMB) drawn as a
 # hexagonal head — distinct from the round receptacle, and captioned SD/CO by the builder.
+# A register is an arrow: up for air coming into the house's rooms, down for air leaving them.
 _MARKER_STYLE = {
-    "register-supply": ("^", "#1f5f99"), "register-return": ("v", "#a8501f"),
+    **{f"register-{system.value}": ("^", "#1f5f99")
+       if system in (DuctSystem.SUPPLY, DuctSystem.OUTDOOR_AIR) else ("v", "#a8501f")
+       for system in DuctSystem},
     "receptacle": ("o", "#8a2a2a"), "gfci": ("D", "#8a2a2a"),
     "receptacle_240": ("s", "#8a2a2a"), "switch": ("$S$", "#c08a00"),
     "light": ("*", "#c08a00"), "panel": ("P", "#8a2a2a"),

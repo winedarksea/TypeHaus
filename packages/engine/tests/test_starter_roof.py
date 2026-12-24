@@ -21,7 +21,9 @@ from typehaus.resolve.rain_garden import ponding_volume_m3
 from typehaus.resolve.roof_catchment import roof_catchments
 from typehaus.resolve.site_surface import ground_surface
 from typehaus.source.loader import load_plan
+from typehaus.takeoff.envelope import envelope_layer_takeoff
 from typehaus.takeoff.roofing import roofing_rows
+from typehaus.takeoff.sheet_goods import sheet_goods_takeoff
 
 
 @pytest.fixture(scope="module")
@@ -62,6 +64,10 @@ def test_trusses_and_ladders_and_roofing_accessories(ctx) -> None:
                          "valley_lining", "valley_ice_band", "step_flashing", "apron_flashing"}
     assert rows["roofing_nails"]["unit"] == "EA"
     assert {r["material"] for r in rows.values()} <= {m.tag for m in ctx.plan.library.materials}
+    # The ceiling's vapour-retarder primer is a coat: billed by area, never as sheets.
+    primer = "vapor-retarder-primer"
+    assert primer not in {row["material"] for row in sheet_goods_takeoff(ctx.model)}
+    assert primer in {row["material"] for row in envelope_layer_takeoff(ctx.model)}
 
 
 def test_ice_barrier_short_of_24_inches_fails(ctx, monkeypatch) -> None:

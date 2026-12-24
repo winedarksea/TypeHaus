@@ -26,6 +26,7 @@ from typehaus.cli.takeoff_report import (
     _print_run_schedule,
     _print_takeoff_summary,
     _unpriced_note,
+    print_price_gaps,
 )
 from typehaus.findings import Severity
 from typehaus.model.nec import NEC
@@ -201,10 +202,10 @@ def _takeoff(house: Path | None, as_json: bool, summary: bool, csv: Path | None,
     # `pipe_runs`/`ducts`/`conduit` lines already in the payload. Carried in `--json` too
     # when asked for, so the before/after diff a reroute is judged on is machine-readable.
     payload["floor_areas"] = _floor_areas(model)
-    # Decision #47: what the bill knowingly leaves out (window install fasteners, #147).
-    from typehaus.takeoff.window_fasteners import window_install_gaps
+    # Decision #47: what the bill knowingly leaves out.
+    from typehaus.takeoff.unmodeled import unmodeled_procurement
 
-    payload["unmodeled_procurement"] = window_install_gaps(model)
+    payload["unmodeled_procurement"] = unmodeled_procurement(model)
     if runs:
         payload["runs"] = run_schedule(model, prices)
     if prices is not None:
@@ -242,10 +243,13 @@ def _takeoff(house: Path | None, as_json: bool, summary: bool, csv: Path | None,
         return payload
     _print_floor_areas(payload, console)
     if payload["unmodeled_procurement"]:
-        gaps = payload["unmodeled_procurement"]
-        console.print(f"[bold]Unmodelled procurement[/bold]  window install fasteners for "
-                      f"{sum(g['units'] for g in gaps)} units ({len(gaps)} types without "
-                      "install_fastening)")
+        console.print("[bold]Unmodelled procurement[/bold]  (left out of every section below)")
+        gaps: dict[tuple[str, str], int] = {}
+        for gap in payload["unmodeled_procurement"]:
+            key = (gap["item"], gap["reason"])
+            gaps[key] = gaps.get(key, 0) + gap["units"]
+        for (item, reason), units in gaps.items():
+            console.print(f"  {item}: {units} units ({reason})")
     console.print("[bold]Framing bill of materials[/bold]  (size · type: pieces / lineal ft)")
     for row in framing_bom:
         buckets = ", ".join(f"{b['count']}×{b['label']}" for b in row["stock"])
@@ -477,9 +481,6 @@ def _takeoff(house: Path | None, as_json: bool, summary: bool, csv: Path | None,
                           f"{estimate['excluded_total_fmt']}")
             console.print(f"  [bold]with furnishings: "
                           f"{estimate['grand_total_fmt']}[/bold]")
-        if estimate["unpriced"]:
-            missing = ", ".join(f"{row['section']}:{row['key']}"
-                                for row in estimate["unpriced"])
-            console.print(f"  [yellow]not priced (add to prices.toml): {missing}[/yellow]")
+        print_price_gaps(estimate, console)
         _print_driver_overlaps(estimate, console)
     return payload

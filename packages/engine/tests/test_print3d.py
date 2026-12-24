@@ -59,6 +59,13 @@ def test_two_runs_write_identical_bytes(starter_run, tmp_path):
     assert first == write_3mf(tmp_path / "b.3mf", again.pieces, "starter").read_bytes()
 
 
+def test_every_solid_category_has_a_treatment():
+    from typehaus.print3d.policy import KIND_POLICY
+    from typehaus.resolve.solid_categories import SOLID_CATEGORIES
+
+    assert SOLID_CATEGORIES.keys() - KIND_POLICY.keys() == set()
+
+
 def test_a_dropped_kind_never_prints(starter_run):
     _, run = starter_run
     assert run.dropped["framing"] > 0

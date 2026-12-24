@@ -1133,3 +1133,8 @@ def test_an_unstated_load_says_so_beside_every_total():
     items = [row[1] for row in gaps.rows]
     assert items[0] == "Load not stated: A-1 Dishwasher. The service demand leaves it out."
     assert items[1] == "Panel A: the main breaker and the feeder size are not stated."
+
+    model, _ = resolve(_plan(circuits=(circuit("C1", 1, "Range", 900),)))
+    items = [row[1] for row in panel_tables(model)[-1].rows]
+    assert items[0].startswith("Panel A: circuits are scheduled, but no panel is shown")
+    assert not any("the main breaker and the feeder size are not stated" in i for i in items)

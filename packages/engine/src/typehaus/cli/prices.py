@@ -307,6 +307,12 @@ def qualifier_fields(section: str) -> tuple[str, ...]:
     return (field,) if isinstance(field, str) else tuple(field)
 
 
+def row_key(row: Mapping[str, Any], key_field: str) -> object:
+    """The key a BOM row prices under; a part with no product prices by its ``item``."""
+    key = row.get(key_field)
+    return row.get("item") if key is None else key
+
+
 def candidate_keys(key: object, qualifiers: object = None) -> list[str]:
     """Price-table keys to try for ``key``, most specific first, bare key last.
 
@@ -678,10 +684,10 @@ def _driver_overlaps(consumed: Mapping[str, list[tuple[str, Mapping[str, Any]]]]
                 # where a section has taken the trouble to price precisely.
                 fields = qualifier_fields(name)
                 qualifiers = tuple(row.get(field) for field in fields)
-                bare = str(row.get(key_field))
-                for row_key in set(candidate_keys(bare, qualifiers)):
-                    if row_key in priced.get(bom_key, ()):
-                        hits.setdefault(name, set()).add(row_key)
+                bare = str(row_key(row, key_field))
+                for tried in set(candidate_keys(bare, qualifiers)):
+                    if tried in priced.get(bom_key, ()):
+                        hits.setdefault(name, set()).add(tried)
         if hits:
             findings.append({
                 "item": key,
@@ -812,7 +818,7 @@ def estimate_costs(bom: dict[str, Any], prices: Prices,
                                 "quantity": round(quantity, 2), "unit": section_unit}))
                         continue
             fields = qualifier_fields(name)
-            key, price = rate_for(prices, name, row.get(key_field),
+            key, price = rate_for(prices, name, row_key(row, key_field),
                                   tuple(row.get(f) for f in fields) if fields else None)
             # A row that names its own unit is read against a DIFFERENT field of the same BOM
             # row — see ``ALTERNATE_UNITS``. Resolved per row rather than per section, because

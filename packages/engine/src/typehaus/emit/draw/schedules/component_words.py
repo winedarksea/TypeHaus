@@ -7,11 +7,12 @@ from collections.abc import Iterable
 
 from typehaus.emit.draw.foundation_marks import foundation_marks, mark_list, mark_order
 from typehaus.emit.draw.foundation_schedule import _layer_thickness
+from typehaus.emit.draw.model_memo import memo
 from typehaus.emit.draw.plan_labels import inches_fraction, room_name
 from typehaus.emit.draw.schedules.opening_facts import NONE, product_name, short_name
 from typehaus.emit.draw.sheet_style import us_spelling
 from typehaus.emit.draw.view_titles import _assembly_words, roof_name, sentence, storey_name
-from typehaus.resolve.model import ResolvedModel
+from typehaus.resolve.model import ResolvedModel, ResolvedRoom
 
 _FEW_ROOMS = 2
 _QUALIFIER = re.compile(r"[,(;:]| / | - ")
@@ -93,15 +94,19 @@ def walls_where(model: ResolvedModel, ref: str) -> str:
 
 def wall_places(model: ResolvedModel, tags: set[str], few: int = _FEW_ROOMS) -> str:
     """The rooms these walls bound, up to ``few`` of them, else their levels."""
-    from typehaus.resolve.room_walls import bounding_walls
-
     levels = [s.tag for s in sorted(model.plan.storeys, key=lambda s: s.elevation.meters)
               if any(w.tag in tags and w.storey == s.tag for w in model.walls)]
-    rooms = [r.tag for r in model.rooms if r.storey in levels and len(r.clear_face) >= 3
-             and any(w.tag in tags for w, _span in bounding_walls(model, r))]
+    rooms = [r.tag for r, walls in memo(model, "walls round rooms", lambda: _room_walls(model))
+             if r.storey in levels and not walls.isdisjoint(tags)]
     if 0 < len(rooms) <= few:
         return sentence(join_words(dict.fromkeys(room_name(model, r).lower() for r in rooms)))
     return sentence(join_words(storey_name(s).lower() for s in levels)) or NONE
+
+
+def _room_walls(model: ResolvedModel) -> list[tuple[ResolvedRoom, frozenset[str]]]:
+    from typehaus.resolve.room_walls import bounding_walls
+
+    return [(r, frozenset(w.tag for w, _span in bounding_walls(model, r))) for r in model.rooms]
 
 
 def level_words(model: ResolvedModel, tags: set[str]) -> str:

@@ -40,3 +40,13 @@ def test_the_door_bubble_leaders_do_not_cross(catlin_details):
     for i, a in enumerate(leaders):
         for b in leaders[i + 1:]:
             assert not LineString((a.at, a.to)).intersects(LineString((b.at, b.to)))
+
+
+def test_a_door_note_cites_no_foundation_detail_the_set_does_not_have(
+        catlin_details, catlin_model_ro):
+    from typehaus.emit.draw.detail_station import door_flatwork_note
+    from typehaus.emit.draw.view_index import ViewIndex, set_view_index
+
+    doors = [d for d, _, _ in catlin_details.values() if d.key.startswith("opening_perimeter:door")]
+    with set_view_index(ViewIndex(refs={})):
+        assert doors and [door_flatwork_note(catlin_model_ro, d) for d in doors] == [[]] * len(doors)

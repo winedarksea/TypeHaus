@@ -51,6 +51,8 @@ def build_print(model: ResolvedModel, settings: PrintSettings) -> PrintRun:
     house = [item for item in collection.items if item.treatment is not Treatment.LOOSE]
     loose = [item for item in collection.items if item.treatment is Treatment.LOOSE]
     timings["collect"] = _lap(started)
+    if not house:
+        raise ValueError("the house has nothing to print yet: author its walls first")
     grade = site_grade_elevation_m(model)
     top = max(item.solid.bounding_box()[5] for item in house)
     scale = choose_scale(band_extents(house, cut_bands(house, grade, top, settings)), settings)

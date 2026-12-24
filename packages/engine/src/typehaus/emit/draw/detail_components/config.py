@@ -362,14 +362,10 @@ SHOWER_RECESS_IN = 4.0       # shower/recess_in
 #: duct takes its size from the resolved run in ``model.ducts``; this is the parity pin.
 SHOWER_HRV_DUCT_IN = 3.0
 
-#: Drawing conventions: enclosure height when the fixture type carries none, the clearance
-#: the drawn takeoff keeps above the enclosure, the drain grate, and how far past the
-#: shower footprint a crossing duct still counts as serving it.
+#: Drawing conventions: enclosure height when the fixture type carries none, the drain grate.
 SHOWER_ENCLOSURE_H_IN = 84.0
-SHOWER_HRV_CLEAR_IN = 2.0
 SHOWER_DRAIN_WIDTH_IN = 3.0
 SHOWER_DRAIN_DEPTH_IN = 1.0
-SHOWER_DUCT_REACH_M = 0.6
 
 #: How far (metres) beyond a shower footprint edge a wall face may sit and still count as
 #: the walled side of the enclosure (backer + tile land there; the open side gets glass).

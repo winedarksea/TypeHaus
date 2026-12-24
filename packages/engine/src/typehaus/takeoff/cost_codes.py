@@ -169,6 +169,8 @@ KEY_PATTERNS: tuple[tuple[str, str, CostCode], ...] = (
     ("allowances", "site-drain-tile-*", CostCode("2600", "33 46 00", "drainage")),
     ("allowances", "site-excavation-*", CostCode("1000", "31 20 00", "earth")),
     ("allowances", "site-survey-*", CostCode("1000", "31 20 00", "earth")),
+    # Tube in the floor on the boiler's loop; electric cable takes the section's code.
+    ("floor_heat", "hydronic", CostCode("3200", "23 83 16", "mechanical")),
     ("allowances", "site-*", CostCode("9000", "01 50 00", "general")),
     ("allowances", "foundation-*", CostCode("1200", "07 10 00", "concrete")),
     ("allowances", "concrete-*", CostCode("1300", "03 30 00", "concrete")),

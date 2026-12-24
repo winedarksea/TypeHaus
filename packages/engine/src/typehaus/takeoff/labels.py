@@ -148,6 +148,7 @@ KEY_GLOSSARY: dict[tuple[str, str], str] = {
     ("concrete", "planting_soil"): "Planting soil",
     ("concrete", "planting_fill"): "Planting bed fill",
     ("floor_heat", "electric"): "Electric radiant floor heat cable",
+    ("floor_heat", "hydronic"): "Hydronic radiant floor heat tube",
     ("data_raceways", "data"): "Data raceway", ("data_raceways", "spare"): "Spare raceway",
     ("construction_returns", "pt-sill-plate"): "Treated sill plate",
     ("construction_returns", "resilient-channel"): "Resilient channel",

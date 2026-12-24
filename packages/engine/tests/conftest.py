@@ -611,7 +611,8 @@ def catlin_sheet_index(catlin_model_ro, catlin_model_report):
 
     The registry runs once, in ``catlin_model_report``, and is handed to every variant as
     ``report=`` — that is the same answer each call would have computed for itself (same
-    model, same absent ``house_dir``), and it is what makes a composition 0.3 s, not 19 s.
+    model, same absent ``house_dir``), and it saves that run. The composition itself is tens
+    of seconds a variant, so ask for one another test already uses.
 
     A call passing ``preferences=`` or ``house_dir=`` is not this fixture: both change what
     is composed, and a ``Preferences`` memo key would be a fragile one. Call the function.

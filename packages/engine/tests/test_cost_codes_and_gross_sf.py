@@ -35,6 +35,9 @@ def test_every_code_names_a_trade_the_viewer_actually_has() -> None:
 def test_a_key_pattern_beats_the_section_default() -> None:
     assert cost_code("concrete", "slab_on_grade").nahb == "1300"
     assert cost_code("concrete", "footing_wall").nahb == "1200"
+    electric, hydronic = (cost_code("floor_heat", key) for key in ("electric", "hydronic"))
+    assert (electric.csi, electric.trade) == ("23 83 13", "electrical")
+    assert (hydronic.csi, hydronic.trade) == ("23 83 16", "mechanical")
     assert cost_code("concrete", "anything_else").nahb == SECTION_CODES["concrete"].nahb
 
 

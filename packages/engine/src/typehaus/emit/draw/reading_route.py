@@ -59,7 +59,8 @@ def _views(model: ResolvedModel, index: ViewIndex) -> Iterator[tuple[str, int]]:
 
     ground = _ground(model, index)
     yield "site.plan", _KEEP
-    yield f"plan.{ground}", _KEEP
+    if ground:
+        yield f"plan.{ground}", _KEEP
     yield from _other_plans(model, index, ground)
     yield "roof.plan", _ROOF
     faces = _known(index, _FACES)

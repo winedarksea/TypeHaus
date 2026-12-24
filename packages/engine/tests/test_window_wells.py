@@ -197,3 +197,22 @@ def test_a_cover_that_does_not_release_from_inside_fails(starter, well):
     assert [f.result for f in well_cover(_ctx(plan, well))] == [Result.PASS]
     locked = replace(well, cover_releasable=False)
     assert [f.result for f in well_cover(_ctx(plan, locked))] == [Result.FAIL]
+
+
+def test_a_cut_names_the_well_it_is_through():
+    from shapely.geometry import box
+
+    from typehaus.emit.draw.detail_ground import dug
+    from typehaus.emit.draw.section_poche import Cut
+    from typehaus.resolve.geometry_slice import CutPlane
+
+    def well(x, cast):
+        ring = ((x, 0.0), (x + 1.0, 0.0), (x + 1.0, 1.0), (x, 1.0))
+        return SimpleNamespace(inner_ring=ring, floor_z_m=-1.0, rim_z_m=0.0, cast=cast)
+
+    model = SimpleNamespace(window_wells=[well(0.0, None), well(5.0, object())],
+                            walls=[], solids=[])
+    for x, words in ((0.5, "Window well"), (5.5, "Sunken patio")):
+        plane = CutPlane("y", x, perp_index=0, u_index=1)
+        _nodes, [said] = dug(model, plane, None, Cut(solid=box(200.0, 0.0, 201.0, 1.0)), [])
+        assert said.text.startswith(words)

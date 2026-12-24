@@ -80,9 +80,14 @@ def test_write_then_load_round_trips(tmp_path: Path):
     assert (tmp_path / COSTS_FILENAME).read_text() == text
 
 
-def test_keys_with_toml_hostile_characters_survive(tmp_path: Path):
-    """BOM keys carry quotes and spaces (`5.5" x 1"` edge-trim profiles, part numbers)."""
-    state = CostsState(entries={"placeables": {'wolf "range" 36': CostEntry(paid=True)}})
+def test_toml_hostile_characters_and_every_cent_survive(tmp_path: Path):
+    """BOM keys carry quotes and spaces (`5.5" x 1"` edge-trim profiles, part numbers); a note
+    may carry an emoji; and a payment keeps its cents however large it is."""
+    state = CostsState(
+        entries={"placeables": {'wolf "range" 36': CostEntry(
+            paid=True, actual_cost=12345.67, note="delivered \U0001f44d — two boxes")}},
+        extra=(ExtraItem(id="deposit", name="Deposit",
+                         cost=PriceRange(1234567.89, 1234568.0)),))
     write_costs(tmp_path, state)
     assert load_costs(tmp_path) == state
 

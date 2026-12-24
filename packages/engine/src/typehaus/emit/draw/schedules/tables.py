@@ -10,6 +10,7 @@ from __future__ import annotations
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
+from functools import lru_cache
 
 from typehaus.emit.draw.schedule_block import (
     DrawnBlock,
@@ -132,6 +133,13 @@ def _cells(table: ScheduleTable, index: int) -> list[str]:
             if not isinstance(row, str) and index < len(row)]
 
 
+@lru_cache(maxsize=65536)
+def _cell_widths(cell: str, pt: float) -> tuple[float, float]:
+    """The width of a cell on one line, and of its widest word."""
+    return (text_width(cell, BODY, pt),
+            max((text_width(word, BODY, pt) for word in _words(cell)), default=0.0))
+
+
 def _natural(table: ScheduleTable, pt: float) -> list[tuple[float, float]]:
     """``(floor, natural)`` width of each column."""
     out = []
@@ -140,9 +148,8 @@ def _natural(table: ScheduleTable, pt: float) -> list[tuple[float, float]]:
                    default=0.0)
         floor = widest = head
         for cell in set(_cells(table, index)):
-            widest = max(widest, text_width(cell, BODY, pt))
-            for word in _words(cell):
-                floor = max(floor, min(text_width(word, BODY, pt), _MAX_WORD_IN))
+            whole, word = _cell_widths(cell, pt)
+            widest, floor = max(widest, whole), max(floor, min(word, _MAX_WORD_IN))
         out.append((floor + 0.01, max(floor, min(widest, MAX_CELL_IN)) + 0.01))
     return out
 

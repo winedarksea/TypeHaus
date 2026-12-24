@@ -151,7 +151,7 @@ def door_flatwork_note(model, derived) -> list[str]:
             model, cond, [host, *condition_walls(model, cond)])
             if (ends := [along(*point) for point in ring])]
         here = [s for s in spans if s[0] < opening.center_along_m < s[1]]
-        there = view_index(model).cite(f"detail.{key}")
+        there = view_index(model).refs.get(f"detail.{key}")  # a junction may have no detail
         if here and there and max(s[1] - s[0] for s in here) < length - 2 * _BESIDE_M:
             return ["The concrete outside is at this door only; for the rest of the wall "
                     f"see {there}."]

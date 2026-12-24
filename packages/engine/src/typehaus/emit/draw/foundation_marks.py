@@ -12,6 +12,7 @@ from dataclasses import dataclass, field
 
 from shapely.geometry import Polygon
 
+from typehaus.emit.draw.model_memo import memo
 from typehaus.emit.draw.structural_common import (
     bboxes_overlap,
     outline_bbox,
@@ -121,7 +122,12 @@ def _room_below(model: ResolvedModel, slab: ResolvedSolid,
 
 
 def foundation_marks(model: ResolvedModel) -> FoundationMarks:
-    """Assign F#/P#/FW#/S# marks — one mark per distinct scheduled type, tag-ordered."""
+    """Assign F#/P#/FW#/S# marks — one mark per distinct scheduled type, tag-ordered. Read-only:
+    every sheet shares it."""
+    return memo(model, "foundation marks", lambda: _foundation_marks(model))
+
+
+def _foundation_marks(model: ResolvedModel) -> FoundationMarks:
     marks = FoundationMarks()
     footing_keys: dict[tuple, str] = {}
     pad_keys: dict[tuple, str] = {}

@@ -30,6 +30,8 @@ from __future__ import annotations
 import dataclasses
 from typing import TYPE_CHECKING, Any, TypeVar
 
+from typehaus.emit.draw.model_memo import memo
+
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from typehaus.emit.draw.scene import Scene
     from typehaus.resolve.model import ResolvedModel
@@ -42,12 +44,15 @@ def model_at_level(model: ResolvedModel, primary: str) -> ResolvedModel:
 
     Returns the model itself when the level holds one storey, which is every storey of a
     one-building house — so a plan that never authored a second structure pays nothing and
-    cannot be perturbed by this.
+    cannot be perturbed by this. One copy a model, so what is worked out from it is shared too.
     """
     siblings = set(model.plan.level_of(primary)) - {primary}
     if not siblings:
         return model
+    return memo(model, ("at level", primary), lambda: _at_level(model, primary, siblings))
 
+
+def _at_level(model: ResolvedModel, primary: str, siblings: set[str]) -> ResolvedModel:
     def relabel(item: Any) -> Any:
         if getattr(item, "storey", None) in siblings:
             item = dataclasses.replace(item, storey=primary)

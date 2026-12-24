@@ -16,12 +16,11 @@ from math import hypot
 from shapely.geometry import Point, Polygon
 from shapely.ops import nearest_points
 
-from typehaus.checks.code.mn_residential._common import _nearest_enclosure
 from typehaus.model.landscape import RainGarden
+from typehaus.resolve.lot_falls import BAND_M, spot_falls
 from typehaus.resolve.rain_garden import floor_ring, floor_z_m
 
 FALL_M = 6.0 * 0.0254
-BAND_M = 10.0 * 0.3048
 EXCEPTION_SLOPE = 0.05
 _SAME_STRETCH_M = 15.0 * 0.3048  # two spots this close along the wall share its stretch
 _SAME_FACE = 0.7  # ...and face the same way off it
@@ -45,17 +44,8 @@ class Station:
 
 
 def stations(site, enclosures) -> list[Station]:
-    out: list[Station] = []
-    for spot in site.spot_elevations:
-        point = Point(spot.position.xy_m)
-        if any(enclosure.covers(point) for enclosure in enclosures):
-            continue
-        enclosure, distance = _nearest_enclosure(enclosures, point)
-        if distance <= 1e-6 or distance > BAND_M + 1e-9:
-            continue
-        out.append(_station(site, enclosures, enclosure, point, distance,
-                            site.grade.meters - spot.elevation.meters))
-    return out
+    return [_station(site, enclosures, f.enclosure, Point(f.at), f.distance_m, f.fall_m)
+            for f in spot_falls(site, enclosures)]
 
 
 def _station(site, enclosures, enclosure, point: Point, distance: float, fall: float,

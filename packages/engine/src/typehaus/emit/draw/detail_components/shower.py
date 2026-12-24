@@ -14,11 +14,10 @@ every other shower is derived from its footprint and the walls around it:
 * **tile over backer** — 3/4" tile on 1" cement board, on whichever footprint edge a wall
   face actually abuts (read from the resolved walls, never assumed);
 * **glass** — the 1/2" frameless panel on the open edge, floated a 1" gap above the pan
-  so the drawn enclosure ventilates the way the built one must;
-* **HRV takeoff** — drawn from ``model.ducts``: a resolved run crossing the cut over the
-  shower is the exhaust that keeps the enclosure from growing things. Its *size* comes
-  from the resolved duct; only its drawn elevation is a convention, because a
-  ``ResolvedDuct`` carries no z.
+  so the drawn enclosure ventilates the way the built one must. A shower whose type says
+  ``curtain`` has none;
+* **HRV takeoff** — every run in ``model.ducts`` the plane cuts inside the crop, at its own
+  elevation and size.
 
 Every part self-gates on its subject being in the cut, and none of it mutates construction
 geometry. Nodes are ``Polyline``/``Hatch`` only, tagged ``detail-component:<name>``.
@@ -26,6 +25,8 @@ Section coordinates: ``u`` is the in-section axis, ``z`` is world z, both in mod
 """
 
 from __future__ import annotations
+
+from itertools import pairwise
 
 from typehaus.emit.draw.detail_components import config as cfg
 from typehaus.emit.draw.detail_components.geometry import (
@@ -136,44 +137,37 @@ def shower_glass(u_lo: float, u_hi: float, floor_z: float, height: float,
     return nodes
 
 
-def _duct_crossing_u(duct, direction: str, station: float):
-    """Where (in u, metres) a duct's path crosses the cut plane, or None."""
-    # Pairwise along the run: ``path[1:]`` is one shorter on purpose.
-    for (x0, y0), (x1, y1) in zip(duct.path, duct.path[1:], strict=False):
-        cross0, cross1 = (x0, x1) if direction == "y" else (y0, y1)
-        u0, u1 = (y0, y1) if direction == "y" else (x0, x1)
-        lo, hi = min(cross0, cross1), max(cross0, cross1)
-        if not (lo <= station <= hi):
-            continue
-        if hi - lo < 1e-9:
-            return (u0 + u1) / 2.0
-        t = (station - cross0) / (cross1 - cross0)
-        return u0 + (u1 - u0) * t
-    return None
+def _duct_cuts(duct, direction: str, station: float):
+    """Where the plane cuts a duct's run: ``(u0, z0, u1, z1)`` in metres, a box per stretch."""
+    half_w, half_d = duct.width_m / 2.0, duct.depth_m / 2.0
+    across, along = (0, 1) if direction == "y" else (1, 0)
+    run = [(point[across], point[along], z)
+           for point, z in zip(duct.path, duct.z_m, strict=True)]
+    for (c0, u0, z0), (c1, u1, z1) in pairwise(run):
+        if abs(c1 - c0) < 1e-6:  # a riser, or a stretch lying in the plane
+            if abs(c0 - station) >= half_w:
+                continue
+            du, dz = (half_w, 0.0) if abs(u1 - u0) < 1e-6 else (0.0, half_d)
+            yield min(u0, u1) - du, min(z0, z1) - dz, max(u0, u1) + du, max(z0, z1) + dz
+        elif min(c0, c1) <= station <= max(c0, c1):
+            t = (station - c0) / (c1 - c0)
+            u, z = u0 + (u1 - u0) * t, z0 + (z1 - z0) * t
+            yield u - half_w, z - half_d, u + half_w, z + half_d
 
 
-def shower_hrv_duct(model, direction: str, station: float, u_lo_m: float, u_hi_m: float,
-                    top_z_in: float) -> list[IRNode]:
-    """The exhaust takeoff over the shower, drawn from the resolved duct that serves it.
-
-    A run in ``model.ducts`` whose path crosses the cut within reach of the shower
-    footprint is the HRV pull; its cross-section draws at its resolved width x depth.
-    No crossing run means no takeoff is drawn — inventing one would be a drawing that
-    lies about the ventilation the house actually has.
-    """
+def shower_hrv_duct(model, direction: str, station: float,
+                    crop: tuple[float, float, float, float]) -> list[IRNode]:
+    """Every resolved duct the plane cuts, at its own place and size, clipped to ``crop``
+    (``u0, z0, u1, z1`` in inches). None in the crop, none drawn."""
     nodes: list[IRNode] = []
     for duct in model.ducts:
-        u_m = _duct_crossing_u(duct, direction, station)
-        if u_m is None:
-            continue
-        if not (u_lo_m - cfg.SHOWER_DUCT_REACH_M <= u_m <= u_hi_m + cfg.SHOWER_DUCT_REACH_M):
-            continue
-        u = u_m / M_PER_IN
-        width = duct.width_m / M_PER_IN
-        depth = duct.depth_m / M_PER_IN
-        z0 = top_z_in + cfg.SHOWER_HRV_CLEAR_IN
-        nodes += rect_region(u - width / 2.0, z0, u + width / 2.0, z0 + depth,
-                             "shower-hrv-duct", "metal", "metal", lineweight=PROFILE)
+        for cut in _duct_cuts(duct, direction, station):
+            u0, z0, u1, z1 = (v / M_PER_IN for v in cut)
+            u0, z0, u1, z1 = (max(u0, crop[0]), max(z0, crop[1]),
+                              min(u1, crop[2]), min(z1, crop[3]))
+            if u0 < u1 and z0 < z1:
+                nodes += rect_region(u0, z0, u1, z1,
+                                     "shower-hrv-duct", "metal", "metal", lineweight=PROFILE)
     return nodes
 
 
@@ -185,6 +179,7 @@ def shower_components(model, crop, direction: str, station: float) -> list[IRNod
     crop_u_lo, crop_u_hi = min(cu0, cu1) / M_PER_IN, max(cu0, cu1) / M_PER_IN
     crop_z_lo, crop_z_hi = min(cz0, cz1) / M_PER_IN, max(cz0, cz1) / M_PER_IN
     nodes: list[IRNode] = []
+    found = False
     for obj, ftype, (u_lo_m, u_hi_m) in shower_objects_in_cut(model, direction, station):
         u_lo, u_hi = u_lo_m / M_PER_IN, u_hi_m / M_PER_IN
         if u_hi <= crop_u_lo or u_lo >= crop_u_hi:
@@ -192,21 +187,22 @@ def shower_components(model, crop, direction: str, station: float) -> list[IRNod
         floor_z = obj.z_m / M_PER_IN
         if not (crop_z_lo <= floor_z <= crop_z_hi):
             continue
+        found = True
         height = getattr(ftype, "height", None)
         height_in = height.meters / M_PER_IN if height is not None else cfg.SHOWER_ENCLOSURE_H_IN
         if getattr(ftype, "plan_symbol", None) == "tub-shower":
             # An integral insert: no recess, backer, tile or glass (I2-005).
             nodes += tub_shower_components(model, obj, ftype, direction, station)
-            nodes += shower_hrv_duct(model, direction, station, u_lo_m, u_hi_m,
-                                     floor_z + height_in)
             continue
         walled = _walled_sides(model, direction, station, u_lo_m, u_hi_m,
                                obj.z_m + 0.1, obj.z_m + 1.5)
         nodes += shower_recess(u_lo, u_hi, floor_z)
         nodes += shower_wall_lining(u_lo, u_hi, floor_z, height_in, walled)
-        nodes += shower_glass(u_lo, u_hi, floor_z, height_in, walled)
-        nodes += shower_hrv_duct(model, direction, station, u_lo_m, u_hi_m,
-                                 floor_z + height_in)
+        if getattr(ftype.shower_enclosure, "kind", None) != "curtain":
+            nodes += shower_glass(u_lo, u_hi, floor_z, height_in, walled)
+    if found:
+        nodes += shower_hrv_duct(model, direction, station,
+                                 (crop_u_lo, crop_z_lo, crop_u_hi, crop_z_hi))
     return nodes
 
 
