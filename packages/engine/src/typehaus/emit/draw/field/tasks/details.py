@@ -126,9 +126,9 @@ class DetailBook:
                                for node in drawing.scene.nodes]))
         return [NoteBlock("DETAIL LINES", said, numbered=False)] if said else []
 
-    def frames(self, ends: Mapping[str, Sequence]) -> list[str]:
-        """``ends`` is reference -> the openings here it is for: a line where a detail draws
-        another frame than theirs."""
+    def frames(self, ends: Mapping[str, Sequence]) -> list[NoteBlock]:
+        """``ends`` is reference -> the openings here it is for: their frame depths where a
+        detail draws another than theirs, and then the one it draws."""
         marks = opening_type_marks(self.model)
         said: dict[tuple, list[str]] = {}
         for ref, openings in ends.items():
@@ -139,9 +139,11 @@ class DetailBook:
             if depth and here and set(here) != {depth}:
                 said.setdefault((depth, marks.get(drawn.tag, ""), tuple(here.items())),
                                 []).append(ref)
-        return [f"{' and '.join(refs)} show{'s' if len(refs) == 1 else ''} a {depth} frame "
-                f"({mark}). Here: {'; '.join(f'{marks_} {deep}' for deep, marks_ in here)}."
-                for (depth, mark, here), refs in said.items()]
+        lines = [line for (depth, mark, here), refs in said.items() for line in (
+            " \u00b7 ".join(f"{found} {deep}" for deep, found in here),
+            f"  {' and '.join(refs)} draw{'s' if len(refs) == 1 else ''} "
+            f"{', '.join(filter(None, (mark, depth)))}.")]
+        return [NoteBlock("FRAME DEPTH HERE", tuple(lines), numbered=False)] if lines else []
 
     def cited(self, ends: Sequence[tuple[str, str]]) -> list[str]:
         """Where the details' own general notes are."""

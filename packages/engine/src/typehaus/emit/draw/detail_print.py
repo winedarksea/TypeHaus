@@ -99,7 +99,7 @@ def printed(model: ResolvedModel, view, bare: Scene, frame: Frame, *, context=()
     stone, bedded = beds(model, plane, crop, cut)
     nodes = over_earth(nodes, stone)
     if cut is not None:
-        nodes, dry = dug(model, plane, crop, cut, nodes)
+        nodes, dry = dug(model, plane, crop, cut, nodes, getattr(derived, "part", None))
         callouts += dry
     callouts += [*drains, *bedded]
     callouts += level_callouts(model, derived, plane, cut, crop) if cell and derived else \

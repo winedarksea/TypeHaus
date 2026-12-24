@@ -4,17 +4,24 @@ row says."""
 from __future__ import annotations
 
 from collections import Counter
+from types import SimpleNamespace
 
+import pytest
 from _box_house import box_house
 
+from typehaus.emit.draw.field.content import Content
 from typehaus.emit.draw.field.drawing import Drawing
 from typehaus.emit.draw.field.tasks.crop import window
+from typehaus.emit.draw.field.tasks.details import DetailBook
+from typehaus.emit.draw.field.tasks.joint_pages import joint_tasks
 from typehaus.emit.draw.field.tasks.marked import named
-from typehaus.emit.draw.field.write import index_of, plan_task_pages
+from typehaus.emit.draw.field.write import index_of, on_page, plan_task_pages
 from typehaus.emit.draw.paper import ARCH_D
 from typehaus.emit.draw.scene import Frame, Polyline, Scene, Text
-from typehaus.emit.draw.schedule_block import ScheduleTable
+from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleTable
+from typehaus.emit.draw.sheet_spec import SheetSpec, SheetView
 from typehaus.emit.draw.sheets import build_sheet_index
+from typehaus.emit.draw.view_caption import Caption
 from typehaus.emit.draw.view_index import set_view_index
 from typehaus.resolve import resolve
 from typehaus.source import load_plan
@@ -74,3 +81,64 @@ def test_a_string_cut_by_the_crop_prints_no_figure_and_no_ticks():
     assert said(5.0) == ({"10'-0\"", '2"', "5'-0\""}, 4)
     assert said(3.0) == ({"10'-0\""}, 3)      # the 2" read only beside the 5'-0"
     assert said(1.0) == (set(), 0)
+
+
+def _foundation(view: str, mark: str) -> Drawing:
+    """A 30' x 20' footing plan with one detail bubbled on it."""
+    outline = Polyline(points=((0, 0), (360, 0), (360, 240), (0, 240)), layer="S-FNDN",
+                       closed=True)
+    words = [Text(anchor=(180, 130), content="1", layer="A-ANNO-REFR"),
+             Text(anchor=(180, 115), content="A-520", layer="A-ANNO-REFR"),
+             Text(anchor=(150, 90), content=mark, layer="S-ANNO")]
+    frame = Frame(paper=(36, 24), viewport=(0, 0, 34, 22), center=(180, 120), scale=0.25,
+                  scale_label='1/4" = 1\'-0"')
+    return Drawing(view, Scene(name=view, nodes=(outline, *words)), frame,
+                   Caption("1", "Plan", frame.scale_label, frame.scale))
+
+
+def test_a_foundation_task_is_once_and_cites_its_continuation_sheet():
+    def sheet(number: str, title: str, view: str) -> SheetSpec:
+        return SheetSpec(number, title, views=(SheetView(view, title),))
+
+    def content(view: str, mark: str) -> Content:
+        return Content(drawings=(_foundation(view, mark),), blocks=(ScheduleTable(
+            "FOOTINGS", ("MARK", "SIZE"), ((mark, "16 in"),)),))
+
+    house, garage = "foundation.plan", "foundation.plan.garage"
+    sheets = [sheet("S-100", "Foundation plan", house),
+              sheet("S-100.1", "Foundation plan schedules", house),
+              sheet("S-105", "Garage foundation plan", garage)]
+    contents = {"S-100": content(house, "F1"), "S-100.1": content(house, "F1"),
+                "S-105": content(garage, "F2")}
+    detail = _foundation("detail", "X")
+    book = SimpleNamespace(sizes=lambda _ref: (detail,), keyed=lambda _ends: [],
+                           cited=lambda _ends: [])
+    with on_page(None):
+        tasks = list(joint_tasks(sheets, contents, book))
+    assert [(t.title, t.parents, t.covers) for t in tasks] == [
+        ("Foundation: plan", ("S-100", "S-100.1", "A-520"), "F1"),
+        ("Garage foundation: plan", ("S-105", "A-520"), "F2")]
+    notes = [piece.block for page in tasks[0].pages for piece in page.pieces
+             if piece.block.title == "NOTES"]
+    assert notes[0].notes[-1].endswith("are on S-100 and S-100.1.")
+
+
+@pytest.mark.parametrize("here, said", [
+    (("N3", "N7"), ('W2 2 15/16" \u00b7 W3 3 11/16"', '  5/A-570 and 6/A-570 draw W1, 2 15/16".')),
+    (("N7",), ('W3 3 11/16"', '  5/A-570 and 6/A-570 draw W1, 2 15/16".')),
+    (("N3",), ()),       # as drawn
+    (("OPEN",), ()),     # no depth stated
+])
+def test_frame_depths_unlike_the_one_drawn_lead_their_own_block(monkeypatch, here, said):
+    from typehaus.emit.draw.detail_components import opening_cover
+    from typehaus.emit.draw.field.tasks import details
+
+    depths = {"DRAWN": '2 15/16"', "N3": '2 15/16"', "N7": '3 11/16"', "OPEN": ""}
+    marks = {"DRAWN": "W1", "N3": "W2", "N7": "W3", "OPEN": "W4"}
+    for module in (details, opening_cover):
+        monkeypatch.setattr(module, "opening_type_marks", lambda _model: marks)
+        monkeypatch.setattr(module, "frame_depth_text", lambda _model, o: depths[o.tag])
+    openings = [SimpleNamespace(tag=tag) for tag in here]
+    book = SimpleNamespace(model=None, of=lambda _ref: SimpleNamespace(tag="DRAWN"))
+    found = DetailBook.frames(book, {"5/A-570": openings, "6/A-570": openings})
+    assert found == ([NoteBlock("FRAME DEPTH HERE", said, numbered=False)] if said else [])

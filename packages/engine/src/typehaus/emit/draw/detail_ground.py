@@ -47,9 +47,9 @@ def wells(model: ResolvedModel, plane: CutPlane, crop,
 
 
 def dug(model: ResolvedModel, plane: CutPlane, crop, cut: Cut, nodes: Sequence[IRNode],
-        ) -> tuple[list[IRNode], list[Callout]]:
+        part: str | None = None) -> tuple[list[IRNode], list[Callout]]:
     """``nodes`` with no soil in a well or in an opening through a foundation wall, and each
-    slab's stone up against it."""
+    slab's stone up against it. A window's head leaves naming the well to its sill."""
     open_air = wells(model, plane, crop)
     below = [box(*cut.by_uid[w.uid].bounds) for w in model.walls
              if w.is_foundation and w.uid in cut.by_uid]
@@ -61,7 +61,7 @@ def dug(model: ResolvedModel, plane: CutPlane, crop, cut: Cut, nodes: Sequence[I
                     else "Sunken patio, open above its slab",
                     at=(shape.centroid.x, shape.centroid.y), label=True)
             for shape, well in open_air]
-    return _bedded(_under_slab(model, plane, kept), cut), said[:1]
+    return _bedded(_under_slab(model, plane, kept), cut), [] if part == "head" else said[:1]
 
 
 def _under_slab(model: ResolvedModel, plane: CutPlane, nodes: list[IRNode]) -> list[IRNode]:
