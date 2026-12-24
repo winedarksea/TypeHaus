@@ -161,7 +161,8 @@ GARAGE_ROOF = Assembly(
         # (2026-10-31, decision #108). The truss carries the ridge, so no ridge beam.
         #
         # The heel was a 9.25" energy heel until the garage was accepted as what it is:
-        # UNCONDITIONED, needing moderate insulation, not full depth to the plate. Dropping
+        # an insulated garage, occasional spot heat, not a heated room. Moderate insulation is
+        # enough, not full depth to the plate. Dropping
         # it lowers this deck and the canopy's by 5.75" together, which is what let the
         # canopy's collector blocks come down from 3-1/2x16 LSL to 2-2x10 SPF (2-2x8 since the 2026-10-31 standard heel).
         #

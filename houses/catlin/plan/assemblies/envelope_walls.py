@@ -403,7 +403,7 @@ GARAGE_WALL_2X6 = Assembly(
         # exception — every exterior wall takes a WRB, continuous to the truss top chord.
         # 7/16" is the ZIP sold in 4x9 (1/2" and 5/8" are 4x8 only), so the 100" wall keeps
         # one sheet. Framer's alternate: GP ForceField 7/16" (APA PR-N136) with its own tape.
-        # Drying: unconditioned, low vapour drive; the facer keeps wetting off the OSB and
+        # Drying: not a heated room, so low vapour drive; the facer keeps wetting off the OSB and
         # it dries outward into the corrugated's vented flutes. The corrugated over an open
         # crown cavity is the drainage plane, closed by a vented base strip and a solid head
         # strip (prices.toml).

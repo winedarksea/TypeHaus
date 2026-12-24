@@ -170,7 +170,7 @@ and the second storey's south and west lines go back to 10.37'.
   ccSPF and can then dry only inward, and plywood dries faster and swells less.
 - **The garage is 7/16" ZIP System, taped, at 4x9** (2026-11-18; 5/8" CDX before): 8" spare on a 100" wall, where a
   4x10 would waste 20". 7/16" is the ZIP thickness sold in 4x9. It is OSB behind ccSPF, a deliberate exception to
-  the rule above: the garage is unconditioned, and the taped facer is its WRB (`garage_wall_detail_side.md`).
+  the rule above: the garage is not a heated room (occasional spot heat only), and the taped facer is its WRB (`garage_wall_detail_side.md`).
 
 ## 5. The panels
 

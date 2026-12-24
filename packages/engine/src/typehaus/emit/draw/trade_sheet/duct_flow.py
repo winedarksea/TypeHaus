@@ -120,6 +120,29 @@ def _implied(ends, system, kinds, at, enters) -> Iterator[tuple[End, bool]]:
                 yield end, not others[0]
 
 
+def air_of(model: ResolvedModel, duct) -> str:
+    """The air a duct prints as: its system, or ``stale_air`` where it runs to an ERV, whether
+    it is typed return or exhaust."""
+    return memo(model, "duct air", lambda: _airs(model))[duct.tag]
+
+
+def _airs(model: ResolvedModel) -> dict[str, str]:
+    flows = duct_flows(model)
+    ervs = {e.tag for e in model.plan.elements_of_kind("Equipment") if e.kind.value == "erv"}
+
+    def reaches(tag: str, seen: frozenset[str]) -> bool:
+        flow = flows[tag]
+        if flow.forward is None or tag in seen or flow.downstream.other is None:
+            return False
+        lands = flow.downstream.other
+        onward = [lands] if lands in flows else [
+            t for t, f in flows.items() if f.forward is not None and f.upstream.other == lands]
+        return lands in ervs or any(reaches(t, seen | {tag}) for t in onward)
+
+    return {d.tag: "stale_air" if d.system in ("return", "exhaust")
+            and reaches(d.tag, frozenset()) else d.system for d in model.ducts}
+
+
 def from_to(model: ResolvedModel) -> dict[str, tuple[str, str]]:
     """Duct tag -> what its air comes from and goes to, by the marks the plans carry."""
     return memo(model, "ducts from to", lambda: {

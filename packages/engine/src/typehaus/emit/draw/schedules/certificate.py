@@ -38,7 +38,7 @@ from typehaus.emit.draw.schedules.energy_items import (
 )
 from typehaus.emit.draw.schedules.opening_facts import counted
 from typehaus.emit.draw.schedules.unheated_heat import (
-    SPOT,
+    spot_words,
     unheated_heat_items,
     unheated_rooms,
 )
@@ -151,7 +151,7 @@ def _equipment_rows(model: ResolvedModel) -> list[Machine]:
                    _btuh(getattr(spec, "cooling_capacity_btuh", None)), _efficiency(spec, kind))
             place = place_of(model, element)
             if kind == "space_heater" and element.room in cold:
-                place += f", {SPOT}"
+                place = spot_words(model, element.room)
             found.setdefault(key, []).append(place)
     return sorted(Machine(name, kind, _rooms(where), *ratings)
                   for (name, kind, *ratings), where in found.items())

@@ -132,13 +132,14 @@ DEDICATED_240V_CIRCUITS = (
     # GFCI at the breaker (code.E3902_gfci_locations): ED-M-LIVING-KET1 sits 3.2' from the
     # kitchen sink, and 2026 NEC 210.8(A) covers 125-250 V receptacles, 240 V ones included
     # ((A)(7) kitchen, (A)(9) sink). A 2-pole GFCI breaker is the only place to protect a 6-20R.
-    # SEVERIN WK 3422 selected 2026-10-25: published 3,000 W nameplate.
+    # Its load is the SEVERIN WK 3422 tea maker's published 3,000 W (2026-10-25), used through a
+    # grounded UK adapter.
     # The old 3,840 was the breaker (20 A x 240 V), not a load. Run time (~5 min/day)
     # earns nothing in 120.82; only a 120 V kettle on a small-appliance circuit leaves the count.
     Circuit(uid="CKT011AAAA", tag="CKT-KETTLE", slot=14, panel_ref=_PANEL, breaker_amps=20, poles=2,
             conductor_awg="12", egc_awg="12", continuous_va=0,  # not continuous (owner)
             nema="6-20R", gfci=True, load_va=3000,
-            description="SEVERIN WK 3422 tea maker via UK adapter (6-20R half)"),
+            description="Kitchen counter receptacle, 240 V (6-20R)"),
     # The EG4 12kPV's grid port, at the opposite end of the bus from the main (120% rule
     # headroom is why the panel is a 225A bus on a 200A main). Slots 51/53 are the last row
     # of a top-fed 54-space can, nothing beyond it; at 40/42 rows 22-26 held breakers below. Both PV and battery reach the

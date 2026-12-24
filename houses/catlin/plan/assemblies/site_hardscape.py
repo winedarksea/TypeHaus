@@ -178,14 +178,14 @@ RAILING_DARK_METAL = Assembly(
 )
 
 # Garage slab-on-grade. It carries 1" of below-slab XPS — the owner wants the garage floor
-# insulated even though the structure is detached and unheated, so the choice is authored
+# insulated even though the garage is detached and not a heated room, so the choice is authored
 # here rather than inferred from "is it conditioned".
 # Still a separate assembly from the basement slab: this one keeps the 1" perimeter thermal
 # break at the slab edge, and the two are ordered and poured as different scopes.
 #
-# **1" (owner).** This is an UNHEATED, detached, unconditioned building:
+# **1" (owner).** Detached: an insulated garage, occasional spot heat, not a heated room.
 # `RM-GARAGE` is `conditioned=False`, so no code check grades this slab and every number in
-# it is an owner choice. 3" was buying R-15 under a box with no heat in it. 1" keeps what
+# it is an owner choice. 3" was buying R-15 under a room heated only now and then. 1" keeps what
 # the foam is actually here for — a capillary and thermal break so the slab is not in
 # direct contact with clay, and a floor that does not read as bare ground underfoot — and
 # leaves the option open if the garage is ever heated.

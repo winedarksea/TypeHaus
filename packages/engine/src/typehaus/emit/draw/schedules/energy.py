@@ -132,7 +132,7 @@ def _write_energy_sheet(pdf, model: ResolvedModel, number: str, name: str,
 
 _GLAZING_NOTES = (
     "Envelope wall: gross area above grade of the exterior walls around heated space, openings "
-    "included. Unheated garage walls and buried foundation are not counted.",
+    "included. Walls around rooms that are not heated, and buried foundation, are not counted.",
     "Glazing: windows and glazed doors at full unit size.")
 
 
