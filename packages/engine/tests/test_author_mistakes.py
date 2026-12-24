@@ -105,3 +105,16 @@ def test_an_opening_naming_a_missing_type_or_a_far_node_is_named(bungalow):
            "DT-INT-SWING32-SC", "main")
     _named(findings, "integrity.opening_node", "WIN-3", "N-SXX", "N-SX", "main")
     assert {"D-3", "WIN-3"} <= {o.tag for o in model.openings}  # both still drawn
+
+
+def test_a_placeable_naming_a_missing_type_or_room_is_named(bungalow):
+    storey = next(s.tag for s in bungalow.storeys
+                  if any(e.tag == "ED-RC4" for e in bungalow.storey_elements(s.tag)))
+    plan = _swap(bungalow, storey, "ED-RC4", type_ref="ED-T-RECEPTACL")
+    plan = _swap(plan, storey, "ED-RC5", room="RM-Bedroomm-1")
+    plan = _swap(plan, storey, "ED-RC6", type_ref=None)  # allowed: only a named type must exist
+    model, findings = resolve(plan)
+    _named(findings, "integrity.unknown_placeable_type", "ED-RC4", "ED-T-RECEPTACL",
+           "ED-T-RECEPTACLE", storey)
+    _named(findings, "integrity.unknown_room", "ED-RC5", "RM-Bedroomm-1", "RM-Bedroom-1", storey)
+    assert next(o for o in model.canvas_objects if o.tag == "ED-RC5").room == "RM-Bedroom-1"

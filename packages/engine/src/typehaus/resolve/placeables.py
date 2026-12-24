@@ -23,6 +23,7 @@ from typehaus.resolve.placeable_clear_floor_obstruction import (
     clear_floor_space_obstruction,
 )
 from typehaus.resolve.placeable_groups import PlacementGroupAnchorZone, assign_placement_groups
+from typehaus.resolve.placeable_refs import unknown_room_finding, unknown_type_finding
 from typehaus.resolve.room_floor import (
     floor_fall_at,
     room_finished_floor_elevation,
@@ -108,13 +109,17 @@ def resolve_placeables(plan: PlanModel, model: ResolvedModel) -> list[Finding]:
             type_ref = getattr(item, "type_ref", None)
             type_entry = types.get(type_ref)
             product_type = type_entry[0] if type_entry is not None else None
-            if (product_type is None
-                    and item.element_kind not in {"Equipment", "Register",
-                                                  "ElectricalDevice"}):
-                findings.append(_finding(
-                    "integrity.unknown_placeable_type", item.tag,
-                    f"placeable {item.tag} references missing type {type_ref!r}"))
-                continue
+            if product_type is None:
+                # These three may stand untyped; a type they do name has to exist.
+                may_be_untyped = item.element_kind in {"Equipment", "Register",
+                                                       "ElectricalDevice"}
+                if type_ref is not None or not may_be_untyped:
+                    findings.append(unknown_type_finding(
+                        plan, item, storey.tag,
+                        (name for name, kind, _ in _TYPE_COLLECTIONS
+                         if kind == item.element_kind)))
+                if not may_be_untyped:
+                    continue
             if _drops_type_wall_mount(product_type, item):
                 height = product_type.mount.elevation.inches
                 findings.append(_finding(
@@ -128,6 +133,9 @@ def resolve_placeables(plan: PlanModel, model: ResolvedModel) -> list[Finding]:
                 continue
             resolved_room = _containing_room(room_shapes, center)
             explicit_room = getattr(item, "room", None)
+            if (unknown_room := unknown_room_finding(plan, item, storey.tag)) is not None:
+                findings.append(unknown_room)
+                explicit_room = None
             # Mount heights are measured off the FINISHED floor the thing stands on —
             # subfloor plus covering, and not the storey datum (→ resolve/room_floor.py).
             # Resolved before the elevation, not after, because the elevation depends on it.

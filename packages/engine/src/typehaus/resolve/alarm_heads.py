@@ -11,12 +11,13 @@ from dataclasses import dataclass
 from math import cos, pi, sin
 from typing import Any
 
-from typehaus.findings import Finding, Result, Severity, advisory
+from typehaus.findings import Finding
 from typehaus.model.enums import AlarmKind
 from typehaus.model.refs import FollowRoof
 from typehaus.resolve.alarms import alarm_xy
 from typehaus.resolve.geometry_ir import GPart, GPrism, PartCatalogRef
 from typehaus.resolve.model import ResolvedModel
+from typehaus.resolve.placeable_refs import unknown_type_finding
 from typehaus.resolve.roof_geometry import roof_height_at, roof_underside_depth_m
 from typehaus.resolve.room_floor import room_finished_floor_elevation
 
@@ -50,10 +51,8 @@ def resolve_alarm_heads(model: ResolvedModel) -> list[Finding]:
                 continue
             product_type = types.get(alarm.type_ref) if alarm.type_ref else None
             if alarm.type_ref and product_type is None:
-                findings.append(advisory(
-                    "integrity.unknown_placeable_type",
-                    f"alarm {alarm.tag} references missing type {alarm.type_ref!r}",
-                    (alarm.tag,), Result.FAIL, severity=Severity.ERROR))
+                findings.append(unknown_type_finding(model.plan, alarm, storey.tag,
+                                                     ("electrical_device_types",)))
             heads.append(_head(model, alarm, storey.tag, product_type))
     model.alarm_heads = heads
     return findings
