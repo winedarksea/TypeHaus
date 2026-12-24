@@ -15,8 +15,8 @@ import uuid
 from pathlib import Path
 
 
-class ScaffoldError(RuntimeError):
-    """No copy of the requested template house is reachable from here."""
+class ScaffoldError(ValueError):
+    """The template is unknown or out of reach, or the directory already holds something."""
 
 
 TEMPLATES = ("starter", "empty", "catlin")
@@ -26,7 +26,9 @@ def scaffold_house(directory: Path, name: str, template: str = "starter") -> lis
     """Scaffold a new house by copying ``houses/<template>`` (#22)."""
     directory = directory.resolve()
     if template not in TEMPLATES:
-        raise ValueError(f"unknown template {template!r} ({' | '.join(TEMPLATES)})")
+        raise ScaffoldError(f"unknown template {template!r} ({' | '.join(TEMPLATES)})")
+    if directory.exists() and (not directory.is_dir() or any(directory.iterdir())):
+        raise ScaffoldError(f"{directory} exists and is not an empty directory")
     source = _find_template(directory, template)
     if source is None:
         raise ScaffoldError(

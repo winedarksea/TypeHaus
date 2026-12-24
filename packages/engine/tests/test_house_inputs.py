@@ -32,6 +32,14 @@ def _refusal(*args: object) -> str:
     return result.output
 
 
+def test_new_refuses_a_directory_that_holds_something(house) -> None:
+    before = {p: p.read_bytes() for p in house.rglob("*") if p.is_file()}
+    result = CliRunner().invoke(app, ["new", str(house), "--template", "empty"])
+    assert result.exit_code == 1
+    assert "exists and is not an empty directory" in result.output
+    assert {p: p.read_bytes() for p in house.rglob("*") if p.is_file()} == before
+
+
 @pytest.mark.parametrize("command", ["check", "permit-check"])
 def test_the_house_names_its_own_jurisdiction(house, command) -> None:
     """Both commands used to pass the engine default as though it were an explicit flag."""

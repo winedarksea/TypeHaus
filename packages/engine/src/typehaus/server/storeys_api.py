@@ -73,7 +73,7 @@ def new_project(body: dict[str, Any], root: Path | None = None) -> dict[str, Any
     creates directories and writes files, and ``haus serve --host 0.0.0.0`` puts it on the
     LAN. Without it any caller names any path the server process can write to.
     """
-    from typehaus.cli.scaffold import TEMPLATES, ScaffoldError, scaffold_house
+    from typehaus.cli.scaffold import ScaffoldError, scaffold_house
 
     raw = str(body.get("directory") or "").strip()
     if not raw:
@@ -91,10 +91,6 @@ def new_project(body: dict[str, Any], root: Path | None = None) -> dict[str, Any
     else:
         directory = directory.resolve()
     template = str(body.get("template") or "starter")
-    if template not in TEMPLATES:
-        raise StoreyRequestError(f"unknown template {template!r} ({' | '.join(TEMPLATES)})")
-    if directory.exists() and (not directory.is_dir() or any(directory.iterdir())):
-        raise StoreyRequestError(f"{directory} exists and is not an empty directory")
     try:
         written = scaffold_house(directory, str(body.get("name") or "My House"), template)
     except ScaffoldError as exc:
