@@ -27,8 +27,7 @@ Each is a question with my recommendation. "Yes" to a whole group is a useful an
 
 ### Other places and codes
 
-- **Is a house outside Minnesota a goal?** The list of code profiles is closed and every Minnesota rule runs for every house. Recommend yes in one step: move the list to `checks/jurisdiction.py` with a function to add to it. Wait for a real second place before splitting the rules. L `[trial-elsewhere-03, x-jurisdiction-03, checks-1-08, x-jurisdiction-06]`
-- **May a site state a frost depth of its own?** Recommend yes: the site's number wins, 42" is the fallback, and the sheet prints which was used. M `[trial-elsewhere-04, x-jurisdiction-02]`
+- **Which place comes second?** A house outside Minnesota is a goal (owner, 24 December 2026), and section 3 has the plan. It needs a real place to prove it. Recommend a state that uses the 2018 IRC with its own plumbing chapters, so that only the plumbing rules are new. A site's own frost depth wins over the profile's, with the source printed (section 1, item 7). `[trial-elsewhere-03, x-jurisdiction-03]`
 - **Where do St Paul's lot limits and Minnesota's figures live?** Coverage, height and paving limits, the frost index 3000 and the 115 mph wind citation print on any house. Recommend the house's site or preferences, with nothing printed when they are absent. M `[emit-6-01, emit-3-02, takeoff-1-06]`
 
 ### What a new house is held to
@@ -99,7 +98,6 @@ Each line is the question, then the answer I recommend.
 - Two checks and their limits exist only for one purchased air handler, keyed by its model symbol. → gating pan/trap on the type's air_handler_installation spec and keeping geometry by symbol. M `[checks-3-07]`
 - Severity, not tier or permit line, decides what gates a print, so many unlisted checks block under 'Resolved-model and transition integrity'. → keep blocking; relabel the line "Other model errors" and list each check. S `[second-checks-06]`
 - There is no rule that a check must report something, so 'examined and fine', 'nothing to examine' and 'skipped' all look alike. → yes for code and structural checks, in batches. L `[second-checks-07]`
-- Braced-wall grading ignores the profile's seismic design category, so a higher-seismic profile would pass on wind alone. → grade A, B and detached C on wind; the rest UNKNOWN. S `[checks-5-06]`
 - footing_size reads any slab-on-grade house with two storeys on the basement row and never uses the crawl row. → derive (below-grade storey under the wall = basement, else slab), crawl staying conservative. M `[checks-6-07]`
 - A tub or other floor fixture pushed 6 in. into an exterior wall passes every check. → advisory first, pardoned by host and recess relations. M `[trial-ranch-05]`
 - sliding_snow demands snow retention at any ground snow load, including zero, and reports PASS where the rule does not apply. → N/A at Pg = 0 and with no lower surface, no other threshold. S `[checks-6-04]`
@@ -168,7 +166,6 @@ Each line is the question, then the answer I recommend.
 #### Model, geometry and editing
 - The air-handler installation feature works for exactly one Gree cabinet, by symbol string and a hard-coded 21.25 in depth. → cabinet size and port stations on the EquipmentType; meanwhile report an ignored spec. M `[model-1-09]`
 - Material has two permeance fields whose names do not say that one is per inch and one is per sheet. → rename it, keeping the old name as an alias. M `[model-1-14]`
-- Code editions on the profile are labels: the NEC, ASCE 7 and IRC editions the engine actually applies cannot be switched. → irc_year field plus refusal of nec/asce editions the engine does not implement. S `[x-jurisdiction-07]`
 - Product-specific symbol modules (SKU drawings) make up much of the engine's model package and are wired in by hand lists in several places. → library/symbols with a registering decorator. L `[model-2-03]`
 - The engine model carries one house's plant reservoir: its geometry, water budget, three symbols and an engine test. → moving the budget to houses/catlin. M `[model-2-02]`
 - Dormant: an arched opening (Opening.arch) is used by no house and resolves even on a framed wall the model says it does not support. → an integrity advisory on a framed host. S `[x-dormant-10]`
@@ -247,6 +244,14 @@ Each is one planned piece of work, not a clean-up commit. Unless an item says ot
 - **One answer to "what ceiling is over this point".** Five rules in resolve answer it (`ceilings`, `ceiling_boxes`, `alarm_heads`, `drywall_trims`, `placeables`), which is how the starter's CO alarm came to sit on the floor. Make `ceilings.finished_ceiling_at` the only one. Expect a few heights to move by a board's thickness; each needs a look. L `[second-resolve-b-06]`
 - **Give each placeable kind its own fields.** `FurnitureType` is the base of every placeable type, so an appliance accepts a bookcase and a curtain track. Make a small base type and move the special fields down. It touches the plan format, so do it after `model-2-06` (fields nobody reads). L `[model-2-09]`
 
+#### Work that lets a house be in another place
+The starter was graded as a made-up second place: 12" frost, seismic category D1, no climate table. All 524 checks still ran, only two changed their verdict, and 188 of 1,696 findings still named Minnesota. Printed under a second profile, 14 of 39 permit pages did too. Do these in order; Minnesota's output stays identical throughout.
+1. **Make a second profile safe before adding one.** Today a profile with an empty checklist opens the permit gate, and category D1 passes the same wall bracing as A. An empty checklist must refuse to print, bracing above category C must read UNKNOWN, and a profile naming an NEC, ASCE 7 or IRC edition the engine does not apply must be refused. S `[checks-5-06, x-jurisdiction-07]`
+2. **Give jurisdictions their own package.** Move the profile types, the list and `get_profile` out of `checks/code/mn_residential/` into a data-only `jurisdictions/`, one file per place, with a register function. Let a house extend one in `houses/<name>/jurisdiction.toml` with values and checklist lines, never rules. A city such as St Paul is then a small file that extends its state. Four drawing modules fall back to Minnesota by name; pass them the house's profile. M `[trial-elsewhere-03, x-jurisdiction-04, x-layering-09]`
+3. **Tag each rule with the code book it comes from.** For example `irc-2018`, `upc-2018`, `nec-2026` or `mn`; a rule about geometry or engineering has no tag and always runs. A profile lists the books it adopts. A rule from another book does not run, and the report says so. A topic the profile adopts but no rule covers reads UNKNOWN, never PASS. Keep the check ids, because suppressions name them. Then rename `mn_residential/`: 37 of its 67 files never mention Minnesota. L `[x-jurisdiction-03, checks-1-08, checks-4-08, checks-5-07]`
+4. **Move local values and words onto the profile.** One climate table (zone, wall, roof, slab, window and air-leakage limits) replaces four copies. Frost depth, dig-safe notice times, the state energy certificate and rule citations follow. Checks and sheets ask the profile for a citation instead of spelling Minnesota's, and print nothing when it has none. L `[x-jurisdiction-05, x-jurisdiction-06, x-jurisdiction-08, checks-2-03, checks-1-07, checks-3-11, emit-5-01, emit-4-04]`
+5. **Prove it with a test place, then a real one.** Keep the made-up profile as a test: no finding or sheet may name Minnesota. The largest new content is plumbing, because Minnesota uses the UPC, which 20 check files cite, and many states use the IRC's own chapters or the IPC. A newer IRC edition needs its own tables and is separate work. L `[x-jurisdiction-03, x-jurisdiction-07]`
+
 #### Work that puts code in the right layer
 
 The stated order is quantities, model, source, resolve, checks/takeoff/emit, server/cli. Today a function-level import hides most of the breaks. Do these in this order.
@@ -281,7 +286,6 @@ Checked, agreed and needing no decision. Each fix should leave output unchanged 
 #### Checks and the permit gate
 - Importing anything under checks, even the JurisdictionProfile dataclass, loads 1,744 engine modules, 350 of them drawing code. `checks/__init__.py` M `[x-layering-03]`
 - The clearance overlap advisory builds use zones from unrotated type boxes. `checks/advisory/checks.py` S `[checks-1-10]`
-- Climate-zone values live in four places, and only the prescriptive envelope reads the profile's table. `checks/code/mn_energy.py` M `[x-jurisdiction-05]`
 - Window wells read a second, divergent list of required escape openings from the one the egress report uses. `checks/code/mn_residential/egress_storey.py` M `[checks-1-09]`
 - The stacked-wall check puts two parallel walls at +x and -x on the same plane because it takes abs() of the offset. `checks/integrity/wall_stack.py` S `[checks-3-02]`
 - Length formatting is rewritten in about twenty places, and the MEP checks' shared copy prints impossible stations such as 2'-12.0". `checks/mep/_format.py` S `[x-duplication-03]`
