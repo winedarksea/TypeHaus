@@ -27,7 +27,8 @@ default needs it. Its hand-worked numbers are in `notes/starter_basis.md`.
     engineering (decision 191).
 - **Climate:** Minnesota, zone 6/7. Pg 50 psf; V_ult 115 mph, Exposure B, Risk Category II.
 - **Envelope targets** (`preferences.toml`):
-  - windows U-0.28 (Andersen 100), sized from a room schedule, not a WWR rule;
+  - windows U-0.28: Polish double-pane tilt-turns (Aluplast Ideal 4000), 27 1/2 x 48 as the common size and
+    matched across the front, sized from a room schedule, not a WWR rule;
   - 2.5 ACH50 (code 3.0);
   - 2x6 walls with insulated structural sheathing (ZIP-R) and unfaced batts behind a smart
     Class II membrane (Minn. R. 1309.0702); R-60 blown cellulose in the attic; R-10 under

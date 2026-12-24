@@ -63,8 +63,8 @@ MAIN_PLACEABLES = [
     # Living: the sofa backs on the bearing wall, facing the south window.
     Furniture(uid="M9QPV8MWTA", tag="FU-Living-SOFA", type_ref="FURN-SOFA-84", room="RM-Main",
               position=pt(inch(70), inch(135)), rotation=deg(0)),
-    # Flex: a queen, headboard on the west wall, its egress casement in the north wall.
-    Furniture(uid="1PWXMZSAJA", tag="FU-Flex-BED", type_ref="FURN-QUEEN-BED", room="RM-Flex",
+    # Flex: a low platform queen (no headboard) on the west wall: WIN-103's sash turns over it.
+    Furniture(uid="1PWXMZSAJA", tag="FU-Flex-BED", type_ref="FURN-BED-QUEEN-PLATFORM", room="RM-Flex",
               position=pt(inch(48), inch(200)), rotation=deg(90)),
 ]
 
@@ -123,14 +123,15 @@ UPPER_PLACEABLES = [
     # The bedrooms: no headboard on a shared bedroom wall.
     Furniture(uid="WS85N7MMV6", tag="FU-Child-S-BED", type_ref="FURN-BED-TWIN", room="RM-Child-S",
               position=pt(inch(94), inch(85)), rotation=deg(-90)),
-    Furniture(uid="Z57K2SQA5Z", tag="FU-Child-S-DESK", type_ref="FURN-DESK-48", room="RM-Child-S",
-              position=pt(inch(30), inch(18)), rotation=deg(180)),
+    # The desks stand clear of the south sashes, which turn in to the east.
+    Furniture(uid="Z57K2SQA5Z", tag="FU-Child-S-DESK", type_ref="FURN-DESK-42", room="RM-Child-S",
+              position=pt(inch(27), inch(18)), rotation=deg(180)),
     Furniture(uid="3SBN2QCWCV", tag="FU-Child-N-BED", type_ref="FURN-BED-TWIN", room="RM-Child-N",
               position=pt(inch(94), inch(245)), rotation=deg(-90)),
     Furniture(uid="90D43WK72F", tag="FU-Child-N-DESK", type_ref="FURN-DESK-48", room="RM-Child-N",
               position=pt(inch(30), inch(294)), rotation=deg(0)),
     Furniture(uid="BZV13QP5JS", tag="FU-Study-DESK", type_ref="FURN-DESK-48", room="RM-Study",
-              position=pt(inch(184), inch(18)), rotation=deg(180)),
+              position=pt(inch(200), inch(18)), rotation=deg(180)),
     Furniture(uid="7QY30PA275", tag="FU-Primary-BED", type_ref="FURN-BED-KING", room="RM-Primary",
               position=pt(inch(383.75), inch(80)), rotation=deg(-90)),
     Furniture(uid="458MFPRGJ1", tag="FU-Primary-NS1", type_ref="FURN-NIGHTSTAND-24", room="RM-Primary",
