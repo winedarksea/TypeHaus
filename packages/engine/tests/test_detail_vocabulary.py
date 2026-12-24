@@ -740,7 +740,7 @@ def test_shower_vocabulary_is_gated_on_the_fixture(catlin_model):
     assert {"shower-recess", "shower-tile", "shower-backer", "shower-drain"} <= tags
     scene = build_authored_detail_scene(catlin_model, _shower_slice())
     tags = _component_tags(scene)
-    # shower-hrv-duct rides the authored DU-S-BATH1-EXH exhaust run crossing the cut.
+    # shower-hrv-duct: the ERV runs in the floor under it.
     assert {"tub-shower-insert", "tub-shower-flange", "tub-shower-valve",
             "shower-hrv-duct"} <= tags
     assert not tags & {"shower-recess", "shower-tile", "shower-backer", "shower-glass"}
@@ -799,37 +799,37 @@ def test_shower_tile_rides_on_backer_on_the_walled_side(catlin_model):
                                                                     abs=1e-6)
 
 
-def test_shower_hrv_duct_draws_from_model_ducts(catlin_model):
-    """The takeoff draws only when a resolved run actually crosses the cut over the
-    shower, at the run's own resolved size — never from an invented duct."""
+def test_shower_ducts_draw_where_the_plane_cuts_them(catlin_model):
+    """At their own elevation and size, and only inside the crop."""
     from typehaus.emit.draw.details import build_authored_detail_scene
     from typehaus.quantities import M_PER_IN
     from typehaus.resolve.model import ResolvedDuct
 
-    # Catlin now routes DU-S-BATH1-EXH over the shower (houses/catlin/plan/mep.py):
-    # the takeoff draws at that run's own resolved width, read off the model.
-    scene = build_authored_detail_scene(catlin_model, _shower_slice())
-    drawn = _component_nodes(scene, "shower-hrv-duct")
-    assert drawn, "the authored ensuite EXHAUST run crosses the cut — it must draw"
-    exhaust = next(d for d in catlin_model.ducts if d.system == "exhaust")
-    widths = [max(u for u, _z in n.points) - min(u for u, _z in n.points)
-              for n in drawn]
-    assert any(w == pytest.approx(exhaust.width_m / M_PER_IN, abs=1e-6) for w in widths)
-
-    duct = ResolvedDuct(uid="TESTDUCT01", tag="DU-S-HRV-SH", storey="second",
-                        system="hrv", path=((1.0, 10.2), (2.0, 10.2)),
-                        width_m=3.0 * M_PER_IN, depth_m=3.0 * M_PER_IN,
-                        routing="ceiling", floor_ref=None, crossings=(), conflicts=(),
-                        depth_ok=True)
-    catlin_model.ducts.append(duct)
-    try:
+    def boxes():
         scene = build_authored_detail_scene(catlin_model, _shower_slice())
-        drawn = _component_nodes(scene, "shower-hrv-duct")
-        widths = [max(u for u, _z in n.points) - min(u for u, _z in n.points)
-                  for n in drawn]
-        assert any(w == pytest.approx(3.0, abs=1e-6) for w in widths)
-    finally:
-        catlin_model.ducts.remove(duct)
+        return [(min(u for u, _z in n.points), min(z for _u, z in n.points),
+                 max(u for u, _z in n.points), max(z for _u, z in n.points))
+                for n in _component_nodes(scene, "shower-hrv-duct")]
+
+    def duct(z_m):
+        return ResolvedDuct(uid="TESTDUCT01", tag="DU-S-HRV-SH", storey="second",
+                            system="hrv", path=((1.0, 10.2), (2.0, 10.2)), z_m=(z_m, z_m),
+                            width_m=3.0 * M_PER_IN, depth_m=3.0 * M_PER_IN,
+                            routing="ceiling", floor_ref=None, crossings=(), conflicts=(),
+                            depth_ok=True)
+
+    real = boxes()
+    assert real and all(z0 >= 2.7 / M_PER_IN - 1e-6 and z1 <= 5.8 / M_PER_IN + 1e-6
+                        for _u0, z0, _u1, z1 in real)
+    for z_m, drawn in ((5.2, True), (0.5, False)):
+        added = duct(z_m)
+        catlin_model.ducts.append(added)
+        try:
+            new = [box for box in boxes() if box not in real]
+        finally:
+            catlin_model.ducts.remove(added)
+        u, z = 10.2 / M_PER_IN, z_m / M_PER_IN
+        assert new == ([pytest.approx((u - 1.5, z - 1.5, u + 1.5, z + 1.5))] if drawn else [])
 
 
 def test_sauna_slice_draws_no_shower_vocabulary(catlin_model):
