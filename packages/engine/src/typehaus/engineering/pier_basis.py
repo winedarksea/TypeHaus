@@ -590,22 +590,7 @@ def landed_roof_tributaries(ctx: EngineeringContext) -> tuple[dict[str, float], 
     it.
     """
     raw, accounted = roof_tributaries(ctx)
-    landed: dict[str, float] = {}
-
-    def land(tag: str, share: float, seen: frozenset[str]) -> None:
-        post = ctx.plan.by_tag(tag)
-        below = ()
-        if getattr(post, "supported_by", None):
-            below = tuple(t for t in _piers_below(ctx, post) if t not in seen)
-        if not below:
-            landed[tag] = landed.get(tag, 0.0) + share
-            return
-        for below_tag in below:
-            land(below_tag, share / len(below), seen | {tag})
-
-    for tag, share in raw.items():
-        land(tag, share, frozenset())
-    return landed, set(raw)
+    return _landed(ctx, raw), set(raw)
 
 
 #: How close a wall's base has to be to a beam's top for the wall to bear on it, metres.
@@ -756,22 +741,7 @@ def landed_wall_line_loads(ctx: EngineeringContext) -> dict[str, float]:
     under a column that carries none of it.
     """
     raw, _accounted = wall_line_loads(ctx)
-    landed: dict[str, float] = {}
-
-    def land(tag: str, share: float, seen: frozenset[str]) -> None:
-        post = ctx.plan.by_tag(tag)
-        below = ()
-        if getattr(post, "supported_by", None):
-            below = tuple(t for t in _piers_below(ctx, post) if t not in seen)
-        if not below:
-            landed[tag] = landed.get(tag, 0.0) + share
-            return
-        for below_tag in below:
-            land(below_tag, share / len(below), seen | {tag})
-
-    for tag, share in raw.items():
-        land(tag, share, frozenset())
-    return landed
+    return _landed(ctx, raw)
 
 
 def wall_line_basis(ctx: EngineeringContext, post_tag: str) -> str:
@@ -829,15 +799,14 @@ def _unmodelled_beams(ctx: EngineeringContext,
         for ref in beam.bearing_refs or ():
             direct.setdefault(ref, []).append(beam.tag)
 
-    # A post standing on another post hands what it carries down, exactly as the load does.
+    # A post standing on another hands what it carries down the whole chain, as the load goes.
     collected: dict[str, set[str]] = {}
     for post in ctx.plan.all_elements():
         if not isinstance(post, Post) or post.tag not in direct:
             continue
         collected.setdefault(post.tag, set()).update(direct[post.tag])
-        below = ctx.plan.by_tag(post.supported_by) if post.supported_by else None
-        if isinstance(below, Post):
-            collected.setdefault(below.tag, set()).update(direct[post.tag])
+        for below in _shares_below(ctx, post.tag):
+            collected.setdefault(below, set()).update(direct[post.tag])
     return {tag: tuple(sorted(beams)) for tag, beams in collected.items()}
 
 
@@ -1051,6 +1020,33 @@ def _base_moments(ctx: EngineeringContext) -> dict[str, BaseCase]:
     return out
 
 
+def _shares_below(ctx: EngineeringContext, tag: str,
+                  above: frozenset[str] = frozenset()) -> dict[str, float]:
+    """``post tag -> share of this post's load`` for every post beneath it, however many
+    stand on each other: a column's axial includes all it carries, not just the next one up."""
+    post = ctx.plan.by_tag(tag)
+    if not getattr(post, "supported_by", None):
+        return {}
+    below = [t for t in _piers_below(ctx, post) if t not in above]
+    out: dict[str, float] = {}
+    for under in below:
+        out[under] = out.get(under, 0.0) + 1.0 / len(below)
+        for deeper, share in _shares_below(ctx, under, above | {tag}).items():
+            out[deeper] = out.get(deeper, 0.0) + share / len(below)
+    return out
+
+
+def _landed(ctx: EngineeringContext, raw: dict[str, float]) -> dict[str, float]:
+    """``raw``, moved off each post onto the ones its chain ends on."""
+    landed: dict[str, float] = {}
+    for tag, load in raw.items():
+        shares = _shares_below(ctx, tag)
+        for end, share in ({t: s for t, s in shares.items() if not _shares_below(ctx, t)}
+                           or {tag: 1.0}).items():
+            landed[end] = landed.get(end, 0.0) + load * share
+    return landed
+
+
 def _piers_below(ctx: EngineeringContext, post) -> tuple[str, ...]:
     """The post tags this post's load lands on, one storey down.
 
@@ -1206,7 +1202,7 @@ def _cast_piers(ctx: EngineeringContext) -> list[_Pier]:
     for post in ctx.plan.all_elements():
         if not isinstance(post, Post) or not post.supported_by:
             continue
-        below = _piers_below(ctx, post)
+        below = _shares_below(ctx, post.tag)
         if not below:
             continue
         size = _round_size(post.size)
@@ -1219,14 +1215,14 @@ def _cast_piers(ctx: EngineeringContext) -> list[_Pier]:
         roof = roof_trib.get(post.tag, 0.0)
         wall = wall_lb.get(post.tag, 0.0)
         wall_basis = wall_line_basis(ctx, post.tag) if wall else ""
-        for tag in below:
-            handed_trib[tag] = handed_trib.get(tag, 0.0) + trib / len(below)
-            handed_roof[tag] = handed_roof.get(tag, 0.0) + roof / len(below)
-            handed_dead[tag] = handed_dead.get(tag, 0.0) + dead / len(below)
-            handed_wall[tag] = handed_wall.get(tag, 0.0) + wall / len(below)
+        for tag, share in below.items():
+            handed_trib[tag] = handed_trib.get(tag, 0.0) + trib * share
+            handed_roof[tag] = handed_roof.get(tag, 0.0) + roof * share
+            handed_dead[tag] = handed_dead.get(tag, 0.0) + dead * share
+            handed_wall[tag] = handed_wall.get(tag, 0.0) + wall * share
             if wall_basis:
                 arrived = (f"{wall_basis}, delivered through {post.tag}"
-                           + (f" and split {len(below)} ways" if len(below) > 1 else ""))
+                           + (f" and split {1.0 / share:g} ways" if share < 1.0 else ""))
                 handed_wall_basis[tag] = "; ".join(
                     filter(None, (handed_wall_basis.get(tag), arrived)))
 

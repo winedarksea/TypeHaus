@@ -1561,3 +1561,41 @@ def test_two_decks_on_one_column_stand_in_one_wind_and_share_one_guard_load():
         assert case.guard_lb_ft == pytest.approx(2_600.0)
         assert case.parts["wind_shaft_shear_lb"] == pytest.approx(50.0)
         assert case.parts["wind_deck_arm_ft"] == pytest.approx(7.0)
+
+
+def test_a_load_two_posts_up_reaches_the_pier_under_both(catlin_ctx, monkeypatch) -> None:
+    """A on B on C: C used to get B's share only. C carries A + B: 30 + 20 ft2, and two 6x6
+    posts of 4 ft at 35 pcf, 2 x 0.2101 ft2 x 4 x 35 = 58.8 lb; a beam nothing weighs, bearing
+    on A, is named on C as well."""
+    import dataclasses
+
+    from typehaus import Beam, Post, ft
+    from typehaus.engineering import pier_basis as pb
+
+    ctx = catlin_ctx.engineering.context
+    foot = ctx.plan.by_tag("PT-SG-BR1")
+    b = Post(tag="ZZ-B", position=foot.position, size="6x6", height=ft(4.0),
+             supported_by="PT-SG-BR1")
+    a = Post(tag="ZZ-A", position=foot.position, size="6x6", height=ft(4.0),
+             supported_by="ZZ-B")
+    beam = Beam(tag="ZZ-BM", start_node="ZZ-N1", end_node="ZZ-N2", bearing_refs=("ZZ-A",))
+    more = {e.tag: e for e in (a, b, beam)}
+
+    class Plan:
+        def all_elements(self):
+            return [*ctx.plan.all_elements(), *more.values()]
+
+        def by_tag(self, tag):
+            return more.get(tag) or ctx.plan.by_tag(tag)
+
+        def __getattr__(self, name):
+            return getattr(ctx.plan, name)
+
+    before = {p.tag: p for p in pb._cast_piers(ctx)}["PT-SG-BR1"]
+    decks = pb._deck_tributaries(ctx)
+    monkeypatch.setattr(pb, "_deck_tributaries", lambda _c: {**decks, "ZZ-A": 30.0, "ZZ-B": 20.0})
+    taller = dataclasses.replace(ctx, plan=Plan())
+    after = {p.tag: p for p in pb._cast_piers(taller)}["PT-SG-BR1"]
+    assert after.tributary_ft2 - before.tributary_ft2 == pytest.approx(50.0)
+    assert after.carried_dead_lb - before.carried_dead_lb == pytest.approx(58.8, abs=0.1)
+    assert "ZZ-BM" in after.unmodelled_load
