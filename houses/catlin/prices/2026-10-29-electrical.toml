@@ -1,0 +1,140 @@
+[sheet]
+kind = "guess"
+date = 2026-10-29
+place = "US"
+
+[conduit]
+"ENT 0.5" = { material = { low = 0.35, high = 0.7 }, labour = { low = 2, high = 5 }, note = "1/2 in. ENT flexible conduit per LF with installation labour." }
+"ENT 0.75" = { material = { low = 0.55, high = 1 }, labour = { low = 2.5, high = 6 }, note = "3/4 in. ENT flexible conduit per LF with installation labour." }
+
+[conduit_fittings]
+"bushing EMT 0.75" = { material = { low = 0.3, high = 0.8 }, note = "Nonmetallic insulating bushing for 3/4 in. EMT at a cable entry, material only." }
+"bushing ENT 0.5" = { material = { low = 0.3, high = 0.8 }, note = "Nonmetallic insulating bushing for 1/2 in. ENT, material only." }
+"connector EMT 0.5" = { material = { low = 0.6, high = 1.2 }, note = "1/2 in. EMT connector, material only; installation is in the conduit per-foot rate." }
+"connector EMT 0.75" = { material = { low = 0.9, high = 1.6 }, note = "3/4 in. EMT connector, material only; installation is in the conduit per-foot rate." }
+"connector EMT 1" = { material = { low = 1.5, high = 2.8 }, note = "1 in. EMT connector, material only; installation is in the conduit per-foot rate." }
+"connector EMT 1.25" = { material = { low = 2.8, high = 4.5 }, note = "1-1/4 in. EMT connector, material only; installation is in the conduit per-foot rate." }
+"connector EMT 1.5" = { material = { low = 4, high = 6 }, note = "1-1/2 in. EMT connector, material only; installation is in the conduit per-foot rate." }
+"connector EMT 2" = { material = { low = 5, high = 9 }, note = "2 in. EMT connector, material only; installation is in the conduit per-foot rate." }
+"connector ENT 0.5" = { material = { low = 0.8, high = 1.5 }, note = "1/2 in. ENT connector, material only; installation is in the conduit per-foot rate." }
+"connector ENT 0.75" = { material = { low = 1, high = 2 }, note = "3/4 in. ENT connector, material only; installation is in the conduit per-foot rate." }
+"coupling EMT 0.75" = { material = { low = 0.8, high = 1.5 }, note = "3/4 in. EMT coupling, material only; installation is in the conduit per-foot rate." }
+"coupling EMT 1" = { material = { low = 1.3, high = 2.5 }, note = "1 in. EMT coupling, material only; installation is in the conduit per-foot rate." }
+"coupling EMT 1.25" = { material = { low = 2.5, high = 4 }, note = "1-1/4 in. EMT coupling, material only; installation is in the conduit per-foot rate." }
+"coupling EMT 1.5" = { material = { low = 3.5, high = 5.5 }, note = "1-1/2 in. EMT coupling, material only; installation is in the conduit per-foot rate." }
+"coupling EMT 2" = { material = { low = 5, high = 8 }, note = "2 in. EMT coupling, material only; installation is in the conduit per-foot rate." }
+"elbow EMT 0.5" = { material = { low = 0, high = 0 }, note = "1/2 in. EMT bend is field bent, so no part is bought; the labour is in the conduit rate." }
+"elbow EMT 0.75" = { material = { low = 0, high = 0 }, note = "3/4 in. EMT bend is field bent, so no part is bought; the labour is in the conduit rate." }
+"elbow EMT 1" = { material = { low = 0, high = 0 }, note = "1 in. EMT bend is field bent, so no part is bought; the labour is in the conduit rate." }
+"elbow EMT 1.25" = { material = { low = 9, high = 15 }, note = "1-1/4 in. EMT factory 90 elbow, material only; installation is in the conduit per-foot rate." }
+"elbow EMT 1.5" = { material = { low = 12, high = 20 }, note = "1-1/2 in. EMT factory 90 elbow, material only; installation is in the conduit per-foot rate." }
+"elbow EMT 2" = { material = { low = 18, high = 30 }, note = "2 in. EMT factory 90 elbow, material only; installation is in the conduit per-foot rate." }
+"end_cap ENT 0.5" = { material = { low = 0.5, high = 1.5 }, note = "1/2 in. ENT end cap, material only." }
+"end_cap ENT 0.75" = { material = { low = 0.8, high = 2 }, note = "3/4 in. ENT end cap, material only." }
+"offset_connector EMT 0.75" = { material = { low = 2, high = 4 }, note = "3/4 in. EMT offset connector, material only." }
+"pull_box EMT 0.75" = { material = { low = 8, high = 15 }, note = "3/4 in. EMT pull box with cover or LB body, material only; installation is in the conduit per-foot rate." }
+"pull_box EMT 1" = { material = { low = 10, high = 18 }, note = "1 in. EMT pull box with cover or LB body, material only; installation is in the conduit per-foot rate." }
+"pull_box EMT 1.25" = { material = { low = 14, high = 25 }, note = "1-1/4 in. EMT pull box with cover or LB body, material only; installation is in the conduit per-foot rate." }
+"pull_box EMT 1.5" = { material = { low = 18, high = 30 }, note = "1-1/2 in. EMT pull box with cover or LB body, material only; installation is in the conduit per-foot rate." }
+"strap EMT 0.5" = { material = { low = 0.15, high = 0.4 }, note = "1/2 in. EMT strap, material only; installation is in the conduit per-foot rate." }
+"strap EMT 0.75" = { material = { low = 0.2, high = 0.5 }, note = "3/4 in. EMT strap, material only; installation is in the conduit per-foot rate." }
+"strap EMT 1" = { material = { low = 0.3, high = 0.7 }, note = "1 in. EMT strap, material only; installation is in the conduit per-foot rate." }
+"strap EMT 1.25" = { material = { low = 0.45, high = 0.9 }, note = "1-1/4 in. EMT strap, material only; installation is in the conduit per-foot rate." }
+"strap EMT 1.5" = { material = { low = 0.6, high = 1.2 }, note = "1-1/2 in. EMT strap, material only; installation is in the conduit per-foot rate." }
+"strap EMT 2" = { material = { low = 0.8, high = 1.6 }, note = "2 in. EMT strap, material only; installation is in the conduit per-foot rate." }
+"strap ENT 0.5" = { material = { low = 0.1, high = 0.3 }, note = "1/2 in. ENT strap, material only; installation is in the conduit per-foot rate." }
+"strap ENT 0.75" = { material = { low = 0.15, high = 0.35 }, note = "3/4 in. ENT strap, material only; installation is in the conduit per-foot rate." }
+
+[electrical_boxes]
+"PROD-RACO-232" = { material = { low = 3, high = 6 }, labour = { low = 15, high = 35 }, note = "RACO 232 steel surface box, set with Tapcons on concrete, with box labour." }
+"PROD-RACO-235" = { material = { low = 5, high = 10 }, labour = { low = 0, high = 0 }, note = "RACO 235 steel box for flush boxes a raceway reaches. Labour is in the device's own rate." }
+"PROD-RACO-601" = { material = { low = 2, high = 5 }, labour = { low = 0, high = 0 }, note = "RACO 601 steel box used on a slider bar to hold a mid-bay position. Labour is in the device's own rate." }
+"PROD-ARLINGTON-SL18" = { material = { low = 4, high = 9 }, labour = { low = 0, high = 0 }, note = "Arlington SL18 SliderBar box bracket. Labour is in the device's own rate." }
+"PROD-RACO-808C" = { material = { low = 3, high = 7 }, labour = { low = 3, high = 8 }, note = "RACO 808C box cover or ring, material and fitting labour." }
+"PROD-RACO-809C" = { material = { low = 3, high = 7 }, labour = { low = 3, high = 8 }, note = "RACO 809C box cover or ring, material and fitting labour." }
+"PROD-RACO-192" = { material = { low = 2, high = 4 }, labour = { low = 15, high = 35 }, note = "RACO 192 4 in. square 1-1/2 in. deep surface box for sconces, Tapcon set." }
+"PROD-RACO-753" = { material = { low = 1, high = 2.5 }, labour = { low = 3, high = 8 }, note = "RACO 753 flat box cover, material and labour." }
+"PROD-ARLINGTON-DVFR1W" = { material = { low = 12, high = 20 }, labour = { low = 0, high = 0 }, note = "Arlington DVFR1W recessed box behind appliances. Labour is in the device's own rate." }
+"PROD-RACO-768" = { material = { low = 1.5, high = 3.5 }, labour = { low = 0, high = 0 }, note = "RACO 768 box cover or ring. Labour is in the device's own rate." }
+"PROD-CARLON-B122A" = { material = { low = 1.2, high = 2.5 }, labour = { low = 0, high = 0 }, note = "Carlon B122A wall box. Labour is in the device's own rate." }
+"PROD-CARLON-BH235A" = { material = { low = 7, high = 11 }, labour = { low = 0, high = 0 }, note = "Carlon BH235A wall box. Labour is in the device's own rate." }
+"PROD-CARLON-B520A" = { material = { low = 3, high = 6 }, labour = { low = 0, high = 0 }, kind = "retail", date = 2026-11-08, seller = "Platt", note = "Carlon B520A box for sconces. Labour is in the device's own rate." }
+"PROD-LESSCO-AIRFOIL-1G" = { material = { low = 4, high = 10 }, labour = { low = 5, high = 15 }, note = "Lessco AirFoil single-gang air-sealed box; labour is taping it to the membrane." }
+"PROD-LESSCO-AIRFOIL-ROUND" = { material = { low = 5, high = 12 }, labour = { low = 5, high = 15 }, note = "Lessco AirFoil round air-sealed box; labour is taping it to the membrane." }
+"PROD-REGGIO-2SPB-SG" = { material = { low = 10, high = 14 }, labour = { low = 0, high = 0 }, kind = "retail", date = 2026-11-19, seller = "Reggio Register", note = "Reggio 2SPB satin gold steel wall plate. Labour is in the device's own rate." }
+"PROD-REGGIO-6SPB-SG" = { material = { low = 14, high = 22 }, labour = { low = 0, high = 0 }, date = 2026-11-19, note = "Reggio 6SPB satin gold steel wall plate. Labour is in the device's own rate." }
+"PROD-REGGIO-1SPB-SG" = { material = { low = 10, high = 14 }, labour = { low = 0, high = 0 }, kind = "retail", date = 2026-11-21, seller = "Reggio Register", note = "Reggio 1SPB satin gold steel wall plate for toggles. Labour is in the device's own rate." }
+"PROD-HUBBELL-SS1" = { material = { low = 2.5, high = 6 }, labour = { low = 0, high = 0 }, kind = "list", date = 2026-11-21, note = "Hubbell SS1 stainless wall plate for heavy-duty toggles. Labour is in the device's own rate." }
+"PROD-HUBBELL-SS2" = { material = { low = 8, high = 12 }, labour = { low = 0, high = 0 }, kind = "list", date = 2026-11-21, note = "Hubbell SS2 stainless wall plate for heavy-duty toggles. Labour is in the device's own rate." }
+"PROD-KYLE-SPSJS-T" = { material = { low = 30, high = 40 }, labour = { low = 0, high = 0 }, kind = "retail", date = 2026-11-21, note = "Kyle SPSJS-T stainless wall plate, including shipping. Labour is in the device's own rate." }
+"PROD-APPLETON-FFS561LDNBH" = { material = { low = 6, high = 12 }, labour = { low = 0, high = 0 }, date = 2026-11-20, note = "Appleton 4 in. octagon box on a bar hanger for ceiling lights and alarm heads; setting is in the fixture's labour." }
+"PROD-OCT-4-114-GENERIC" = { material = { low = 3, high = 8 }, labour = { low = 0, high = 0 }, date = 2026-11-20, note = "4 in. octagon box, 1-1/4 in. deep, on a bar hanger; setting is in the fixture's labour." }
+"PROD-BELL-5361-0" = { material = { low = 8, high = 16 }, labour = { low = 15, high = 35 }, date = 2026-11-20, note = "Bell 5361-0 die-cast round junction box for a remote-fed flood light; labour is fixing it to the joist and the whip." }
+"PROD-BELL-5374-0" = { material = { low = 3, high = 7 }, labour = { low = 0, high = 0 }, date = 2026-11-20, note = "Bell 5374-0 blank cover for the round weatherproof box." }
+"PROD-RACO-929" = { material = { low = 14, high = 25 }, labour = { low = 0, high = 0 }, date = 2026-11-20, note = "RACO 929 fan-rated brace box; setting is in the fixture's labour." }
+"PROD-ARLINGTON-FBR415F" = { material = { low = 12, high = 22 }, labour = { low = 5, high = 15 }, date = 2026-11-20, note = "Arlington FBR415F fan and fixture vapor box; labour is taping it to the membrane." }
+"PROD-BELL-PRCF57550BZ" = { material = { low = 15, high = 30 }, labour = { low = 10, high = 25 }, date = 2026-11-20, note = "Bell weatherproof fan box for a porch fan under a bare joist; labour is the bracket and hub plugs." }
+
+[grounding]
+"GND-ROD-58X8" = { material = { low = 20, high = 30 }, labour = { low = 25, high = 60 }, date = 2026-11-10, note = "5/8 in. x 8 ft copper-bonded ground rod; labour is driving it." }
+"GND-ACORN-58" = { material = { low = 3, high = 5 }, labour = { low = 5, high = 10 }, date = 2026-11-10, note = "UL 467 direct-burial acorn clamp for a ground rod, material and labour." }
+"GND-UFER-CLAMP" = { material = { low = 10, high = 20 }, labour = { low = 15, high = 30 }, date = 2026-11-10, note = "Listed clamp onto the rebar stub of a concrete-encased electrode, material and labour." }
+"GND-AL-CU-TRANS" = { material = { low = 8, high = 16 }, labour = { low = 15, high = 30 }, date = 2026-11-10, note = "Bimetallic aluminium-to-copper ground conductor transition, material and labour." }
+"GND-CLIP-S5" = { material = { low = 2, high = 4 }, labour = { low = 1, high = 3 }, date = 2026-11-10, note = "Thompson A166 aluminium down-lead holder with stainless screw, EPDM washer and butyl pad, installed." }
+
+[grounding_conductors]
+"6 copper" = { material = { low = 0.9, high = 1.3 }, labour = { low = 1.0, high = 2.5 }, date = 2026-11-10, note = "Bare 6 AWG copper grounding conductor per LF, trenched or stapled; end clamps are billed separately." }
+"4 copper" = { material = { low = 1.5, high = 2.2 }, labour = { low = 1.0, high = 2.5 }, date = 2026-11-10, note = "Bare 4 AWG copper grounding conductor per LF, trenched or stapled; end clamps are billed separately." }
+"2 copper" = { material = { low = 2.6, high = 3.8 }, labour = { low = 1.0, high = 2.5 }, date = 2026-11-10, note = "Bare 2 AWG copper grounding conductor per LF, trenched or stapled; end clamps are billed separately." }
+"1/0 aluminum" = { material = { low = 1.2, high = 1.8 }, labour = { low = 1.5, high = 3.5 }, date = 2026-11-10, note = "Bare 1/0 AWG aluminum grounding conductor per LF, trenched or stapled; end clamps are billed separately." }
+
+[conductors]
+"1" = { material = { low = 0.2, high = 0.35 }, labour = { low = 0.3, high = 0.75 }, date = 2026-08-27, note = "Wire for a 120 V branch circuit per conductor-foot, not cable-foot: NM-B 14/2 or 12/2 with rough-in labour. Conduit billed separately." }
+"2" = { material = { low = 0.45, high = 1.1 }, labour = { low = 0.35, high = 0.8 }, date = 2026-08-27, note = "Wire for a 240 V branch circuit per conductor-foot, not cable-foot: 10/3, 8/3 or 6/3 with pull and termination labour." }
+
+[solar_modules]
+"Aptos DNA-108-BF10-410W (datasheet 06/2025), 67.7 x 44.6 x 1.3 in" = { material = { low = 1.95, high = 2.6 }, labour = { low = 1.05, high = 1.4 }, kind = "guide", seller = "EnergySage / All Energy Solar", place = "US-MN", tax_included = true, note = "Per watt DC: PV modules, racking, rapid-shutdown hardware and setting labour. Inverter, battery and junction box are billed separately." }
+
+[data_raceways]
+"data" = { material = { low = 0.55, high = 1.4 }, labour = { low = 1.75, high = 4.0 }, note = "Empty ENT data raceway per LF, installed by a low-voltage installer; cable, jacks and terminations are a separate allowance." }
+"spare" = { material = { low = 1.1, high = 2.6 }, labour = { low = 1.5, high = 3.5 }, date = 2026-08-27, note = "Capped spare 2 in. raceway chase per LF, installed empty." }
+
+[light_run_materials]
+"channel" = { material = { low = 5, high = 12 }, labour = { low = 4, high = 10 }, date = 2026-09-19, note = "Anodized aluminium LED channel with frosted lens per LF, interior dry location, installed." }
+"tape" = { material = { low = 5, high = 13 }, labour = { low = 3, high = 7 }, date = 2026-09-19, note = "24 V LED tape cut from a reel, per LF, installed." }
+"end_cap" = { material = { low = 2, high = 4 }, labour = { low = 4, high = 8 }, unit = "EA", date = 2026-09-19, note = "LED channel end cap, each, installed." }
+"corner_connector" = { material = { low = 3, high = 7 }, labour = { low = 5, high = 11 }, unit = "EA", date = 2026-09-19, note = "LED channel corner connector, each, installed." }
+"lead_18awg" = { material = { low = 0.4, high = 0.7 }, labour = { low = 1, high = 2.5 }, date = 2026-11-17, note = "18 AWG low-voltage LED lead cable per LF, pulled and terminated in open framing." }
+"lead_16awg" = { material = { low = 0.35, high = 0.6 }, labour = { low = 1, high = 2.5 }, date = 2026-11-17, note = "16 AWG low-voltage LED lead cable per LF, pulled and terminated in open framing." }
+"lead_14awg" = { material = { low = 0.45, high = 0.8 }, labour = { low = 1, high = 2.5 }, date = 2026-11-17, note = "14 AWG low-voltage LED lead cable per LF, pulled and terminated in open framing." }
+"tape_connector" = { material = { low = 2, high = 5 }, labour = { low = 4, high = 8 }, unit = "EA", date = 2026-11-17, note = "Tape-to-wire LED feed connector, each, installed." }
+"channel:ED-T-LT-STRIP24-2700" = { material = { low = 6, high = 14 }, labour = { low = 4, high = 10 }, date = 2026-10-12, note = "LED aluminium channel per LF, damp location with silicone-coated tape and gasketed lens, material and labour." }
+"tape:ED-T-LT-STRIP24-2700" = { material = { low = 6, high = 15 }, labour = { low = 3, high = 7 }, date = 2026-10-12, note = "LED tape per LF, damp location with silicone-coated tape and gasketed lens, material and labour." }
+"end_cap:ED-T-LT-STRIP24-2700" = { material = { low = 2, high = 5 }, labour = { low = 4, high = 8 }, unit = "EA", date = 2026-10-12, note = "LED channel end cap, each, damp location with silicone-coated tape and gasketed lens, material and labour." }
+"corner_connector:ED-T-LT-STRIP24-2700" = { material = { low = 3, high = 7 }, labour = { low = 5, high = 11 }, unit = "EA", date = 2026-10-12, note = "LED corner connector, each, damp location with silicone-coated tape and gasketed lens, material and labour." }
+"channel:ED-T-LT-PAX-STRIP" = { material = { low = 0, high = 0 }, labour = { low = 0, high = 0 }, date = 2026-10-04, note = "Zero: the channel ships in the box with the IKEA OVERSIDAN strip." }
+"tape:ED-T-LT-PAX-STRIP" = { material = { low = 10.5, high = 12 }, labour = { low = 3, high = 8 }, kind = "retail", date = 2026-10-04, seller = "IKEA", note = "IKEA OVERSIDAN finished LED strip priced per LF as tape, with installation labour." }
+"end_cap:ED-T-LT-PAX-STRIP" = { material = { low = 0, high = 0 }, labour = { low = 0, high = 0 }, unit = "EA", date = 2026-10-04, note = "Zero: end caps ship in the box with the IKEA OVERSIDAN strip." }
+"corner_connector:ED-T-LT-PAX-STRIP" = { material = { low = 0, high = 0 }, labour = { low = 0, high = 0 }, unit = "EA", date = 2026-10-04, note = "Zero: connectors ship in the box with the IKEA OVERSIDAN strip." }
+"tape:ED-T-LT-LINEAR-EXT" = { material = { low = 4.5, high = 8 }, labour = { low = 3, high = 9 }, date = 2026-10-31, note = "Exterior IP67 RGBW COB LED tape per LF including offcut, installed from a ladder." }
+"end_cap:ED-T-LT-LINEAR-EXT" = { material = { low = 0, high = 1 }, labour = { low = 10, high = 21 }, unit = "EA", note = "Exterior linear light end cap, each; caps ship with the channel, so the cost is mostly outdoor termination labour." }
+"corner_connector:ED-T-LT-LINEAR-EXT" = { material = { low = 0, high = 2 }, labour = { low = 12, high = 26 }, unit = "EA", note = "Exterior linear light corner, each; the gable vertex is a mitre, so the cost is mostly labour." }
+"channel:ED-T-LT-STRIP24-SAUNA" = { material = { low = 5, high = 12 }, labour = { low = 6, high = 14 }, date = 2026-09-19, note = "Sauna under-bench LED channel per LF, installed with bench fascia routing." }
+"tape:ED-T-LT-STRIP24-SAUNA" = { material = { low = 7, high = 17 }, labour = { low = 5, high = 13 }, date = 2026-09-19, note = "Sauna-rated silicone IP68 LED tape per LF, installed with Class 2 terminations." }
+"end_cap:ED-T-LT-STRIP24-SAUNA" = { material = { low = 3, high = 6 }, labour = { low = 4, high = 8 }, unit = "EA", date = 2026-09-19, note = "Sauna LED channel end cap, each, installed." }
+"corner_connector:ED-T-LT-STRIP24-SAUNA" = { material = { low = 4, high = 7 }, labour = { low = 5, high = 9 }, unit = "EA", date = 2026-09-19, note = "Sauna LED corner connector, each, installed." }
+"channel:ED-T-LT-STRIP24-RGBCCT" = { material = { low = 5, high = 12 }, labour = { low = 4, high = 10 }, date = 2026-10-31, note = "LED aluminium channel per LF, RGB plus CCT COB family, material and labour." }
+"tape:ED-T-LT-STRIP24-RGBCCT" = { material = { low = 8, high = 18 }, labour = { low = 4, high = 9 }, date = 2026-10-31, note = "LED tape per LF, RGB plus CCT COB family, material and labour." }
+"end_cap:ED-T-LT-STRIP24-RGBCCT" = { material = { low = 2, high = 4 }, labour = { low = 4, high = 8 }, unit = "EA", date = 2026-10-31, note = "LED channel end cap, each, RGB plus CCT COB family, material and labour." }
+"corner_connector:ED-T-LT-STRIP24-RGBCCT" = { material = { low = 3, high = 7 }, labour = { low = 6, high = 13 }, unit = "EA", date = 2026-10-31, note = "LED corner connector, each, RGB plus CCT COB family, material and labour." }
+"channel:ED-T-LT-STRIP24-TUNABLE" = { material = { low = 5, high = 12 }, labour = { low = 4, high = 10 }, date = 2026-10-31, note = "LED aluminium channel per LF, tunable white COB family, material and labour." }
+"tape:ED-T-LT-STRIP24-TUNABLE" = { material = { low = 6, high = 14 }, labour = { low = 3, high = 8 }, date = 2026-10-31, note = "LED tape per LF, tunable white COB family, material and labour." }
+"end_cap:ED-T-LT-STRIP24-TUNABLE" = { material = { low = 2, high = 4 }, labour = { low = 4, high = 8 }, unit = "EA", date = 2026-10-31, note = "LED channel end cap, each, tunable white COB family, material and labour." }
+"corner_connector:ED-T-LT-STRIP24-TUNABLE" = { material = { low = 3, high = 7 }, labour = { low = 5, high = 11 }, unit = "EA", date = 2026-10-31, note = "LED corner connector, each, tunable white COB family, material and labour." }
+"channel:ED-T-LT-MITTLED" = { material = { low = 0, high = 0 }, labour = { low = 0, high = 0 }, date = 2026-10-31, note = "Zero: the channel is part of the IKEA MITTLED finished strip." }
+"module_12in:ED-T-LT-MITTLED" = { material = { low = 25, high = 29 }, labour = { low = 3, high = 8 }, unit = "EA", date = 2026-11-04, note = "IKEA MITTLED 12 in. fixed LED module, each, with a share of the VÅGDAL connection cords and installation labour." }
+"module_15in:ED-T-LT-MITTLED" = { material = { low = 30, high = 35 }, labour = { low = 4, high = 10 }, unit = "EA", date = 2026-11-04, note = "IKEA MITTLED 15 in. fixed LED module, each, with a share of the VÅGDAL connection cords and installation labour." }
+"module_18in:ED-T-LT-MITTLED" = { material = { low = 35, high = 41 }, labour = { low = 5, high = 12 }, unit = "EA", date = 2026-11-04, note = "IKEA MITTLED 18 in. fixed LED module, each, with a share of the VÅGDAL connection cords and installation labour." }
+"module_24in:ED-T-LT-MITTLED" = { material = { low = 45, high = 52 }, labour = { low = 6, high = 16 }, unit = "EA", date = 2026-11-04, note = "IKEA MITTLED 24 in. fixed LED module, each, with a share of the VÅGDAL connection cords and installation labour." }
+"end_cap:ED-T-LT-MITTLED" = { material = { low = 0, high = 0 }, labour = { low = 0, high = 0 }, unit = "EA", date = 2026-11-04, note = "Zero: end caps are not needed on IKEA MITTLED modules." }
+"corner_connector:ED-T-LT-MITTLED" = { material = { low = 0, high = 0 }, labour = { low = 0, high = 0 }, unit = "EA", date = 2026-11-04, note = "Zero: corner connectors are not needed on IKEA MITTLED modules." }

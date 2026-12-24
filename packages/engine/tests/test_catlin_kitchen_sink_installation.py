@@ -1,12 +1,12 @@
 """The selected sink package must connect, fit its reserved space and bill once."""
 
 import math
-import tomllib
 from pathlib import Path
 
 import pytest
 from shapely.geometry import Point, Polygon
 
+from typehaus.cli.price_file import load_prices
 from typehaus.resolve.mep_queries import wet_wall_occupancy
 from typehaus.takeoff.plumbing import fitting_takeoff
 from typehaus.takeoff.plumbing_specialties import install_parts_takeoff
@@ -148,15 +148,16 @@ def test_selected_products_and_installation_parts_bill_once(catlin_model_ro):
     assert parts[faucet]["count"] == parts[trap]["count"] == 1
     assert parts[faucet]["tags"] == ["PA-M-KITCH-STOP-CW"]
     assert parts[trap]["tags"] == ["APPL-M-DISP"]
-    prices = tomllib.loads((Path(plan.source_root) / "prices.toml").read_text())
+    prices = load_prices(Path(plan.source_root))
     for part in plan.by_tag("APPL-M-DISP").install_parts:
-        assert prices["install_parts"][part]["low"] > 0
-    assert prices["install_parts"][faucet]["low"] == 179.95
+        assert prices.install_parts[part].low > 0
+    assert prices.install_parts[faucet].low == 179.95
     # 2026-10-24 lavatory selection: 5 Genta $150-250 + 3 Indy $100-160 + B.2 $160-260.
-    assert prices["allowances"]["plumbing-faucets-and-tub-filler"] == {"low": 1210, "high": 1990}
+    faucets = prices.allowances["plumbing-faucets-and-tub-filler"]
+    assert (faucets.low, faucets.high) == (1210, 1990)
     # The kitchen's upright tee is its own order key (a tee, never a wye), bought in the kit.
     rows = {row["fitting"]: row for row in fitting_takeoff(catlin_model_ro)}
     assert rows["tee-2x1.5in"]["tags"] == ["PR-M-KITCH-LOCAL-DRAIN"]
     assert {"PR-A-STUBATH-LAV-DRAIN", "PR-B-SINK2-DRAIN"} <= set(rows["wye-2x1.5in"]["tags"])
-    assert prices["pipe_fittings"]["tee-2x1.5in"] == {"low": 0, "high": 0}
-    assert prices["pipe_fittings"]["wye-2x1.5in"]["low"] > 0
+    assert prices.pipe_fittings["tee-2x1.5in"].high == 0
+    assert prices.pipe_fittings["wye-2x1.5in"].low > 0

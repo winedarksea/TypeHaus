@@ -1,0 +1,68 @@
+[sheet]
+kind = "retail"
+place = "US"
+
+[hardware]
+"0.148x1.5 connector nail" = { material = { low = 0.04, high = 0.06 }, date = 2026-10-06, seller = "Lowe's", url = "https://www.lowes.com/pd/1002966160", note = "Connector nail for LS30 angles, per nail; material only, driving sits in framing." }
+"8d common 0.131x2.5" = { material = { low = 0.04, high = 0.06 }, date = 2026-10-06, seller = "True Value", url = "https://www.truevalue.com/product/714383/do-it-8d-x-2-1-2-in-10-1-2-ga-hot-galvanized-common-nails-505-count-5-lb-714383/", note = "Eight-penny common deck nail, per nail; material only, driving sits in framing." }
+"10d short common 0.148x2.5" = { material = { low = 0.07, high = 0.1 }, date = 2026-10-06, seller = "Home Depot", url = "https://www.homedepot.com/b/Hardware-Fasteners-Collated-Fasteners-Collated-Framing-Nails/Simpson-Strong-Tie/2-1-2-in/Smooth-Shank/N-5yc1vZc2chZ615Z1z1a7t7Z1z1abv1", note = "Ten-penny short common strap nail, per nail; material only." }
+"0.131x1.5 connector nail" = { material = { low = 0.03, high = 0.05 }, date = 2026-10-31, seller = "ToolNut / Fasteners Plus", note = "Connector nail, per piece; material only, banded between small box and carton price." }
+"10d common 0.148x3" = { material = { low = 0.08, high = 0.12 }, date = 2026-10-31, seller = "Hemlock Hardware", note = "Ten-penny common nail, per piece; material only, banded between small box and carton price." }
+"16d common 0.162x3.5" = { material = { low = 0.11, high = 0.15 }, date = 2026-10-31, seller = "ToolNut / Fasteners Plus", note = "Sixteen-penny common nail, per piece; material only, banded between small box and carton price." }
+"SSA8D" = { material = { low = 0.2, high = 0.27 }, date = 2026-10-31, seller = "ToolNut", note = "Stainless ring-shank eight-penny nail, per piece; material only, banded small box to carton." }
+"SSNA10D" = { material = { low = 0.18, high = 0.23 }, date = 2026-10-31, seller = "ToolNut", note = "Stainless ten-penny connector nail, per piece; material only, banded small box to carton." }
+"SSA10D" = { material = { low = 0.32, high = 0.4 }, date = 2026-10-31, seller = "ToolNut", note = "Stainless ring-shank ten-penny nail, per piece; material only, banded small box to carton." }
+"SD9112" = { material = { low = 0.11, high = 0.14 }, date = 2026-10-31, seller = "ToolNut", note = "Simpson SD screw, per piece; material only, banded small box to carton." }
+"S10ACN" = { material = { low = 0.18, high = 0.25 }, date = 2026-10-31, seller = "ToolNut", note = "Nail for treated framing, per piece; material only, banded small box to collated strip." }
+"S8ACN" = { material = { low = 0.15, high = 0.25 }, date = 2026-10-31, seller = "ToolNut", note = "Eight-penny nail for treated stock, per piece; material only, banded small box to bulk." }
+"RSRS-01 0.113x2.375" = { material = { low = 0.03, high = 0.05 }, date = 2026-10-31, seller = "Hemlock Hardware", note = "Full-round-head ring-shank sheathing nail, per piece; material only." }
+"10A150TQPSSN" = { material = { low = 0.2, high = 0.24 }, date = 2026-10-31, seller = "Fasteners Plus", note = "Stainless concealed screw for the board-and-batten panel, per piece; material only, from retail reads." }
+"ABU66" = { material = { low = 40, high = 70 }, date = 2026-08-08, seller = "Fasteners Plus / Connectors Only", note = "Not used now. Galvanized post base, kept priced so deleting an authored base does not drop it from the bill." }
+"ABU66SS" = { material = { low = 150, high = 230 }, date = 2026-08-08, seller = "Fasteners Plus / Connectors Only", note = "Not used now. Stainless post base, kept priced as the documented revert." }
+"CBSTQ66Z-SDS2" = { material = { low = 65, high = 85 }, date = 2026-11-06, seller = "Home Depot / Benefast", note = "Galvanized cast-in post base; uplift is measured through the concrete, so no separate anchor." }
+"SS316-BOLT-38" = { material = { low = 1.3, high = 2.8 }, date = 2026-09-25, seller = "Bolt Depot", url = "boltdepot.com/Hex_bolts_Stainless_steel_316_3_8-16", note = "Stainless three-eighths bolt pinning the aluminum rails to leg cap plates; length not yet set, so a band." }
+"APVKB45-6" = { material = { low = 22, high = 45 }, date = 2026-08-08, seller = "Fasteners Plus / Connectors Only", note = "Not used now. Outdoor-accent 45-degree knee brace, kept priced in case a decorative joint is wanted." }
+"CS16" = { material = { low = 130, high = 200 }, date = 2026-08-08, seller = "Fasteners Plus / Connectors Only", note = "Strap coil, billed by the whole coil, for uplift ties at framed corners and along the runs between them." }
+"H2.5A" = { material = { low = 0.8, high = 1.75 }, date = 2026-08-08, seller = "Fasteners Plus / Connectors Only", note = "Hurricane tie at roof bearings only; joist seats on concrete walls take a different tie." }
+"H2.5AZ" = { material = { low = 1.2, high = 2.5 }, date = 2026-09-12, note = "Galvanized hurricane tie at preservative-treated bearings; a list band, not a quote." }
+"H10ASS" = { material = { low = 16.0, high = 20.0 }, date = 2026-10-29, seller = "Fasteners Plus / ToolUp", note = "Stainless H10A-class tie from joist to glulam; a retail band." }
+"H2.5ASS" = { material = { low = 3.0, high = 6.5 }, note = "Stainless hurricane tie for truss ends and deck end joists; a list band, not a quote." }
+"HETA20Z" = { material = { low = 3.0, high = 6.0 }, date = 2026-09-21, seller = "Fasteners Plus", note = "Pair of cast-in embedded anchors per cast-column beam tie, galvanized; retail band." }
+"HL43HDG" = { material = { low = 30.0, high = 45.0 }, date = 2026-10-13, seller = "Fasteners Plus / Benefast", note = "Heavy 3-gauge hot-dip galvanized tie, one per beam face into the wall; retail band." }
+"CCQ46SDS2.5" = { material = { low = 140, high = 200 }, kind = "list", seller = "Simpson", note = "Not used now. Simpson post cap for a glulam beam on a six-by-six post, screws included; kept priced as the revert." }
+"ACE6Z" = { material = { low = 30, high = 60 }, date = 2026-09-30, note = "Galvanized end cap for glulam headers, one per assembled cap; a retail band." }
+"A35Z" = { material = { low = 1.5, high = 3.5 }, date = 2026-09-30, note = "Galvanized angle for joist-to-sill and wall-top blocking ties, plus plate ties; derived and authored mix." }
+"HUC" = { material = { low = 12, high = 70 }, date = 2026-09-12, note = "Concealed-flange hanger for a stair hanger on a foundation wall; a band across the family, small to large models." }
+"HUC212-3" = { material = { low = 55, high = 95 }, labour = { low = 60, high = 150 }, date = 2026-09-12, seller = "Connectors Only / FastoolNow", note = "Not used now. Triple-2x12 concealed-flange hanger into a cast pocket, with its concrete screws and drilling labour; kept priced." }
+"LUS26-2Z" = { material = { low = 4.5, high = 7.5 }, date = 2026-10-31, seller = "Home Depot", note = "Galvanized 2x6 hanger for the north entry's seat beams; retail read, high end for short stock." }
+"KBS1Z" = { material = { low = 3.5, high = 6.5 }, date = 2026-08-08, seller = "Fasteners Plus / Connectors Only", note = "Rated knee-brace connector at each end of the band brace's knee braces; its published values set the brace." }
+"LTP4" = { material = { low = 1.1, high = 2.2 }, date = 2026-08-08, seller = "Fasteners Plus / Connectors Only", note = "Lateral tie plate at a framed wall's bottom plate on a framed floor; not billed on a wall standing on concrete." }
+"PC6Z" = { material = { low = 14, high = 26 }, date = 2026-08-08, seller = "Fasteners Plus / Connectors Only", note = "Post cap for a beam that stops on a six-by-six instead of running past it; authored one-offs only." }
+"LSSR2.37Z" = { material = { low = 17, high = 28 }, date = 2026-11-06, seller = "DK Hardware", note = "Not used now. Galvanized ridge hanger for a hung ridge, kept for a swap-back." }
+"LSCZ" = { material = { low = 2.5, high = 5 }, date = 2026-09-24, seller = "Fasteners Plus", note = "Not used now. Galvanized clip kept for a winder landing rim." }
+"LSTA24" = { material = { low = 2.75, high = 5.5 }, seller = "Fasteners Plus / Home Depot", note = "Strap for diaphragm continuity ties across a wall line; a list band." }
+"LUS" = { material = { low = 2, high = 6 }, date = 2026-08-08, seller = "Fasteners Plus / Connectors Only", note = "Generic joist hanger, from a list band." }
+"IUS2.37/11.88" = { material = { low = 4, high = 9 }, date = 2026-11-01, seller = "MRO Supreme", note = "Level I-joist hanger for a 2-3/8-inch flange at 11-7/8-inch depth; an estimate, carton price at the low end." }
+"IUS3.56/11.88" = { material = { low = 5, high = 11 }, date = 2026-12-21, seller = "Shell Lumber / Home Depot", note = "I-joist hanger for the two ends of the nook beam, 3-9/16-inch flange at 11-7/8-inch depth; a retail band." }
+"MASAZ" = { material = { low = 1.95, high = 3 }, date = 2026-10-31, seller = "Fasteners Plus / Home Depot", note = "Heavier-galvanized sill anchor whose nails all go into a treated sill; retail read, high end a little over." }
+"MSTC52" = { material = { low = 14.5, high = 20 }, date = 2026-10-09, seller = "ToolUp / McCoy's", note = "Galvanized wrap strap at wall ends; retail band." }
+"PDPAWL-287MG" = { material = { low = 0.35, high = 0.55 }, date = 2026-10-09, note = "Powder-driven fastener for non-bearing slab partitions; retail per piece, with the powder load included." }
+"S-5!" = { material = { low = 9, high = 15 }, date = 2026-08-08, seller = "Best Buy Metals", note = "Not used now. Seam clamp for a wall that is now exposed-fastener; kept priced for a revert." }
+"ColorGard 2.0 Unpunched" = { material = { low = 39.35, high = 65 }, date = 2026-11-10, seller = "Big Rock", note = "Snow-retention crossmember in seven-foot-eight stock with its splice; online low, contingency high." }
+"VersaClip 2.0" = { material = { low = 1.95, high = 5 }, date = 2026-11-10, seller = "Big Rock", note = "Snow-retention clip; an online low with a contingency high, not a supplier quote." }
+"SnoClip 2.0 II" = { material = { low = 3.55, high = 7 }, date = 2026-11-10, seller = "Big Rock", note = "Snow-retention clip with its securing screw; an online low with a contingency high." }
+"ColorGard ColorStrip" = { material = { low = 8, high = 16 }, date = 2026-11-10, seller = "Big Rock", note = "One sheared strip for a snow-retention run; an online low with a contingency high." }
+"S-5-N:snow-retention run" = { material = { low = 7.05, high = 15 }, date = 2026-11-10, seller = "Big Rock", note = "Snow-retention run's clamp with its M8 bolt and setscrews; an online low with a contingency high." }
+"S-5-S" = { material = { low = 6, high = 10 }, kind = "list", seller = "S-5!", url = "s-5.com/products/s-5-s-clamps/", note = "Not used now. Seam clamp for snap-lock profiles, which the nail-strip roof does not have; kept priced." }
+"EKC3680" = { material = { low = 340, high = 470 }, date = 2026-10-09, seller = "Home Depot / Ferguson", note = "Steel pocket-door cassette, 36 by 80 inches; retail band from two sellers." }
+"POCKET-FRAME-ECLISSE-2X6" = { material = { low = 600, high = 750 }, date = 2026-10-09, seller = "Ferguson", note = "Not used now. Steel 2x6 pocket-door frame, kept priced for a pocket door." }
+"153068PF" = { material = { low = 125, high = 220 }, seller = "Homestead Hardware", note = "Not used now. Johnson pocket-door kit that the steel cassettes replaced; kept priced." }
+"15603068" = { material = { low = 275, high = 400 }, seller = "Door Clearance Center", note = "Not used now. Larger Johnson pocket-door kit that the steel cassettes replaced; kept priced." }
+"S-5-N Mini" = { material = { low = 6.08, high = 8 }, date = 2026-11-10, seller = "Big Rock", note = "Uplift-only one-setscrew wind clamp for the nail-strip roofs; an online low with a contingency high." }
+"T09150HWAM" = { material = { low = 0.579, high = 0.725 }, kind = "list", note = "Stainless exposed-fastener screw with bonded EPDM washer for the panel; a quoted carton price, high end for small orders." }
+"SDWH191000DB" = { material = { low = 1.05, high = 1.95 }, date = 2026-08-08, seller = "Fasteners Plus / Connectors Only", note = "Not used now. Ten-inch screw through polyiso at the roof, kept for the rate; screw length is derived from the stack." }
+"TLOK08" = { material = { low = 0.81, high = 1.1 }, kind = "list", date = 2026-09-12, note = "Eight-inch structural timber screw, one per crossing of the girt and block; two-inch thread at any length." }
+"SDPW19600" = { material = { low = 2.5, high = 3.55 }, date = 2026-09-19, seller = "Connectors Only / Fasteners Plus", note = "Six-inch partition screw at a double top plate; a carton rate, not widened." }
+"SP6" = { material = { low = 1.5, high = 2.75 }, date = 2026-08-08, seller = "Fasteners Plus / Connectors Only", note = "Stud plate tie, the larger of the two sizes." }
+"SP4Z" = { material = { low = 2.5, high = 3.25 }, date = 2026-10-31, seller = "ToolNut / Fasteners Plus", note = "Galvanized stud plate tie for the 2x4 screen panel, whose treated studs need the heavier coating; retail band." }
+"STHD14" = { material = { low = 20, high = 36 }, date = 2026-08-08, seller = "Fasteners Plus / Connectors Only", note = "Cast-in hold-down strap, 14-inch, at jamb curbs; retail band." }

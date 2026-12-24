@@ -62,7 +62,7 @@ Format: [site-state-format.md](../../docs/site-state-format.md).
 | Electrical, circuits, lighting | `plan/electrical*.py`, `plan/circuits*.py`, `plan/lighting_*.py` |
 | Plumbing, ducts, ERV | `plan/mep*.py`, `plan/ducts.py`, `plan/fixtures.py` |
 | Cabinets, countertops, furniture | `plan/kitchen_casework.py`, `plan/countertops.py`, `plan/furniture_types.py` |
-| Unit prices (house-owned, a researched estimate, not a quote) | [prices.toml](prices.toml); actually paid: [costs.toml](costs.toml) |
+| Unit prices (researched, not quoted) | this house's sheets [prices/](prices/), shared [prices/](../../prices/); choices and policy [prices.toml](prices.toml); why [price_rationale.md](notes/price_rationale.md); actually paid: [costs.toml](costs.toml) |
 | Work packages, crews, visits | [tasks.toml](tasks.toml); AHJ record: [inspections.toml](inspections.toml) |
 | Jurisdiction and design preferences | [preferences.toml](preferences.toml); variants: [variants.toml](variants.toml) |
 

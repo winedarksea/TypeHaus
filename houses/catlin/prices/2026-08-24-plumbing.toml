@@ -1,0 +1,87 @@
+[sheet]
+kind = "guess"
+place = "US"
+
+[pipe_runs]
+"sump_discharge" = { material = { low = 1.5, high = 3 }, labour = { low = 7, high = 16 }, note = "Pumped sump discharge per LF: 1-1/2 in. PVC Sch 40 pressure pipe, solvent welded, with labour. Check valve and ice guard are billed with the daylight outlet allowance." }
+"radon" = { material = { low = 1.6, high = 3 }, labour = { low = 4.25, high = 10 }, date = 2026-11-19, note = "Radon vent pipe per LF: bare 3 in. PVC DWV with installation labour." }
+
+[pipe_fittings]
+"elbow-45-1.5in" = { material = { low = 1.75, high = 4 }, date = 2026-10-24, note = "1-1/2 in. 45 degree elbow, material only." }
+"bend-60-1.5in" = { material = { low = 3.5, high = 8 }, date = 2026-10-24, note = "1-1/2 in. 60 degree bend made from two rolled 45s and a nipple, material only." }
+"tee-2x1.5in" = { material = { low = 0, high = 0 }, date = 2026-10-24, note = "2 x 1-1/2 in. tee priced at zero: the kitchen drain tee is bought in the install parts connector kit, so this avoids billing it twice." }
+"elbow-90-0.5in" = { material = { low = 0.6, high = 2 }, date = 2026-08-24, note = "1/2 in. 90 degree elbow, material only; labour is in the pipe per-foot rate." }
+"elbow-90-0.75in" = { material = { low = 0.9, high = 2.75 }, date = 2026-08-24, note = "3/4 in. 90 degree elbow, material only; labour is in the pipe per-foot rate." }
+"elbow-90-1in" = { material = { low = 1.5, high = 4 }, date = 2026-08-24, note = "1 in. 90 degree elbow, material only; labour is in the pipe per-foot rate." }
+"elbow-90-1.25in" = { material = { low = 2.5, high = 6 }, date = 2026-08-24, note = "1-1/4 in. 90 degree elbow, material only; labour is in the pipe per-foot rate." }
+"elbow-90-1.5in" = { material = { low = 1.75, high = 4 }, date = 2026-08-24, note = "1-1/2 in. 90 degree elbow, material only; labour is in the pipe per-foot rate." }
+"elbow-90-2in" = { material = { low = 2.25, high = 5 }, date = 2026-08-24, note = "2 in. 90 degree elbow, material only; labour is in the pipe per-foot rate." }
+"elbow-90-3in" = { material = { low = 4.5, high = 10 }, date = 2026-08-24, note = "3 in. 90 degree elbow, material only; labour is in the pipe per-foot rate." }
+"elbow-90-4in" = { material = { low = 8, high = 17 }, date = 2026-08-24, note = "4 in. 90 degree elbow, material only; labour is in the pipe per-foot rate." }
+"increaser-4x3in" = { material = { low = 8, high = 17 }, date = 2026-08-24, note = "4 x 3 in. increaser at the attic vent head, priced as a 4 in. fitting, material only." }
+"elbow-45-0.75in" = { material = { low = 0.9, high = 2.75 }, date = 2026-08-24, note = "3/4 in. 45 degree elbow, material only." }
+"elbow-45-2in" = { material = { low = 2.25, high = 5 }, date = 2026-08-24, note = "2 in. 45 degree elbow, material only." }
+"elbow-45-3in" = { material = { low = 4.5, high = 10 }, date = 2026-08-24, note = "3 in. 45 degree elbow, material only." }
+"elbow-22.5-0.75in" = { material = { low = 0.9, high = 2.75 }, date = 2026-08-24, note = "3/4 in. 22.5 degree elbow, material only." }
+"elbow-22.5-1in" = { material = { low = 1.5, high = 4 }, date = 2026-08-24, note = "1 in. 22.5 degree elbow, material only." }
+"bend-140-0.5in" = { material = { low = 1.2, high = 4 }, date = 2026-08-24, note = "1/2 in. 140 degree made offset: two elbows and a nipple, material only, priced by size." }
+"bend-145-0.5in" = { material = { low = 1.2, high = 4 }, date = 2026-08-24, note = "1/2 in. 145 degree made offset: two elbows and a nipple, material only, priced by size." }
+"bend-60-0.75in" = { material = { low = 1.8, high = 5.5 }, date = 2026-08-24, note = "3/4 in. 60 degree made offset: two elbows and a nipple, material only, priced by size." }
+"bend-70-0.75in" = { material = { low = 1.8, high = 5.5 }, date = 2026-08-24, note = "3/4 in. 70 degree made offset: two elbows and a nipple, material only, priced by size." }
+"bend-10-1in" = { material = { low = 3, high = 8 }, date = 2026-08-24, note = "1 in. 10 degree made offset: two elbows and a nipple, material only, priced by size." }
+"bend-55-2in" = { material = { low = 4.5, high = 10 }, date = 2026-08-24, note = "2 in. 55 degree made offset: two elbows and a nipple, material only, priced by size." }
+"bend-65-2in" = { material = { low = 4.5, high = 10 }, date = 2026-08-24, note = "2 in. 65 degree made offset: two elbows and a nipple, material only, priced by size." }
+"bend-70-2in" = { material = { low = 4.5, high = 10 }, date = 2026-08-24, note = "2 in. 70 degree made offset: two elbows and a nipple, material only, priced by size." }
+"bend-55-3in" = { material = { low = 9, high = 20 }, date = 2026-08-24, note = "3 in. 55 degree made offset: two elbows and a nipple, material only, priced by size." }
+"bend-75-3in" = { material = { low = 9, high = 20 }, date = 2026-08-24, note = "3 in. 75 degree made offset: two elbows and a nipple, material only, priced by size." }
+"tee-0.75x0.75in" = { material = { low = 2, high = 5 }, date = 2026-08-24, note = "3/4 x 3/4 in. tee, material only." }
+"wye-1.5x1.5in" = { material = { low = 3, high = 7 }, date = 2026-08-24, note = "1-1/2 x 1-1/2 in. wye, material only." }
+"wye-2x1.5in" = { material = { low = 5, high = 11 }, date = 2026-08-24, note = "2 x 1-1/2 in. wye, material only." }
+"wye-2x0.75in" = { material = { low = 4, high = 9 }, date = 2026-08-24, note = "2 x 3/4 in. wye, material only." }
+"wye-2x2in" = { material = { low = 5, high = 11 }, date = 2026-08-24, note = "2 x 2 in. wye, material only." }
+"wye-3x1.5in" = { material = { low = 7, high = 15 }, date = 2026-08-24, note = "3 x 1-1/2 in. wye, material only." }
+"tee-3x1.5in" = { material = { low = 7, high = 15 }, date = 2026-08-24, note = "3 x 1-1/2 in. tee, material only." }
+"wye-3x2in" = { material = { low = 8, high = 17 }, date = 2026-08-24, note = "3 x 2 in. wye, material only." }
+"wye-3x3in" = { material = { low = 9, high = 19 }, date = 2026-08-24, note = "3 x 3 in. wye, material only." }
+"tee-3x3in" = { material = { low = 9, high = 19 }, date = 2026-08-24, note = "3 x 3 in. tee, material only." }
+"wye-4x1.5in" = { material = { low = 10, high = 21 }, date = 2026-08-24, note = "4 x 1-1/2 in. wye, material only." }
+"wye-4x2in" = { material = { low = 11, high = 23 }, date = 2026-08-24, note = "4 x 2 in. wye, material only." }
+"tee-4x2in" = { material = { low = 11, high = 23 }, date = 2026-08-24, note = "4 x 2 in. tee, material only." }
+"wye-4x3in" = { material = { low = 14, high = 29 }, date = 2026-08-24, note = "4 x 3 in. wye, material only." }
+
+[sleeves]
+"1.5" = { material = { low = 5, high = 12 }, labour = { low = 12, high = 30 }, date = 2026-08-08, note = "1-1/2 in. sleeve each: PVC pipe of typical length with end caps and tape, plus setting labour." }
+"1.75" = { material = { low = 10, high = 22 }, labour = { low = 12, high = 30 }, date = 2026-08-08, note = "1-3/4 in. sleeve each: PVC pipe of typical length with end caps and tape, plus setting labour." }
+"2.0" = { material = { low = 7, high = 16 }, labour = { low = 12, high = 30 }, date = 2026-08-08, note = "2 in. sleeve each: PVC pipe of typical length with end caps and tape, plus setting labour." }
+"2.5" = { material = { low = 10, high = 22 }, labour = { low = 12, high = 30 }, date = 2026-08-08, note = "2-1/2 in. sleeve each: PVC pipe of typical length with end caps and tape, plus setting labour." }
+"3.0" = { material = { low = 8, high = 18 }, labour = { low = 12, high = 30 }, date = 2026-08-08, note = "3 in. sleeve each: PVC pipe of typical length with end caps and tape, plus setting labour." }
+"4.0" = { material = { low = 9, high = 20 }, labour = { low = 12, high = 30 }, date = 2026-08-08, note = "4 in. sleeve each: PVC pipe of typical length with end caps and tape, plus setting labour." }
+"6.0" = { material = { low = 20, high = 45 }, labour = { low = 12, high = 30 }, date = 2026-08-08, note = "6 in. sleeve each: PVC pipe of typical length with end caps and tape, plus setting labour." }
+
+[plumbing_specialties]
+"cleanout_one_way" = { material = { low = 6, high = 25 }, labour = { low = 25, high = 70 }, date = 2026-11-04, note = "One-way cleanout: access fitting and cap, 1-1/2 to 3 in., installed." }
+
+[install_parts]
+"Kraus Bolden KPF-1610SFS faucet, spot-free stainless" = { material = { low = 179.95, high = 214.95 }, kind = "retail", date = 2026-10-24, seller = "Home Depot", url = "https://www.homedepot.com/p/309953628", note = "Kraus Bolden KPF-1610SFS spot-free stainless faucet, material only; low is sale price, high regular. Set and connect labour is in the sink row." }
+"ratgdo32 ESPHome opener controller (Security+ 2.0)" = { material = { low = 35, high = 60 }, date = 2026-10-30, note = "ratgdo32 ESPHome garage opener controller board." }
+"NEMA 6-20P to UK BS 1363 grounded plug adapter, 250 V, 15 A min" = { material = { low = 8, high = 15 }, date = 2026-11-04, note = "Grounded NEMA 6-20P to UK BS 1363 plug adapter, 250 V, at least 15 A." }
+"Dearborn P9703WBG 1-1/2-inch tubular P-trap with PVC adapter" = { material = { low = 1.89, high = 15 }, kind = "retail", date = 2026-10-24, seller = "WebstaurantStore", url = "https://www.webstaurantstore.com/dearborn-p9703wbg-1-1-2-p-trap-with-reversible-j-bend-and-threaded-adapter/835P9703WBG.html", note = "Dearborn 1-1/2 in. tubular P-trap with PVC adapter; high allows small-order shipping or local supply." }
+"Kitchen cold PEX manifold reducer and 3/8-inch compression fixture stop" = { material = { low = 7, high = 20 }, date = 2026-10-24, note = "Kitchen cold water PEX manifold reducer and 3/8 in. compression fixture stop parts; the stop valve itself is billed as a shutoff." }
+"Kitchen hot PEX tee, dishwasher branch and 3/8-inch compression fixture stop" = { material = { low = 12, high = 30 }, date = 2026-10-24, note = "Kitchen hot water PEX tee, dishwasher branch and 3/8 in. compression stop parts; the stop valve itself is billed as a shutoff." }
+"Uponor A5110500 1/2in metal bend support" = { material = { low = 3.57, high = 6 }, kind = "retail", date = 2026-11-06, seller = "Consolidated Supply", note = "Uponor 1/2 in. metal bend support; high allows small-order supply." }
+"Frigidaire TWINSPAIRKIT twin pairing kit (anti-condensation heater, power supply, cord, clips)" = { material = { low = 90, high = 150 }, date = 2026-08-24, note = "Frigidaire twin pairing kit for the refrigerator and freezer column pair, one kit for both cabinets." }
+"18/6 CL2 control cable, 50 ft" = { material = { low = 30, high = 70 }, kind = "retail", date = 2026-08-08, note = "18/6 CL2 control cable, 50 ft, material only." }
+"24V Class-2 control transformer, 40 VA" = { material = { low = 20, high = 50 }, kind = "retail", date = 2026-08-08, note = "24 V Class 2 control transformer, 40 VA, material only." }
+"2-gang low-voltage mounting ring and plate" = { material = { low = 4, high = 12 }, kind = "retail", date = 2026-08-08, note = "2-gang low-voltage mounting ring and plate, material only." }
+"NEMA 1 enclosure, 6x6x4, hinged" = { material = { low = 25, high = 70 }, kind = "retail", date = 2026-08-08, note = "NEMA 1 hinged enclosure, 6 x 6 x 4 in., material only." }
+"closed-cell spray foam, 1/4\" annulus around the barrel" = { material = { low = 8, high = 20 }, kind = "retail", date = 2026-08-08, note = "Closed-cell spray foam for the annulus around the barrel, material only." }
+"double-pole contactor, 30 A, 24V coil" = { material = { low = 20, high = 60 }, kind = "retail", date = 2026-08-08, note = "Double-pole 30 A contactor with 24 V coil, material only." }
+"guarded illuminated toggle switch, 24V" = { material = { low = 12, high = 35 }, kind = "retail", date = 2026-08-08, note = "Guarded illuminated 24 V toggle switch, material only." }
+"momentary pushbutton, stainless, counter-top" = { material = { low = 20, high = 60 }, kind = "retail", date = 2026-08-08, note = "Stainless counter-top momentary pushbutton, material only." }
+"plastic mounting bracket, non-conductive" = { material = { low = 3, high = 10 }, kind = "retail", date = 2026-08-08, note = "Non-conductive plastic mounting bracket, material only." }
+"silicone gasket, hydrant escutcheon" = { material = { low = 3, high = 10 }, kind = "retail", date = 2026-08-08, note = "Silicone hydrant escutcheon gasket, material only." }
+
+[pipe_insulation]
+"1\" fiberglass sleeve, ASJ jacket (R-3.5)" = { material = { low = 1.5, high = 3.5 }, labour = { low = 0.9, high = 1.8 }, kind = "retail", date = 2026-08-08, note = "1 in. ASJ-jacketed fiberglass pipe sleeve, R-3.5, per LF with labour." }
+"1/2\" fiberglass sleeve, ASJ jacket (R-3.1)" = { material = { low = 1.2, high = 3.0 }, labour = { low = 0.9, high = 1.8 }, date = 2026-08-08, note = "1/2 in. ASJ-jacketed fiberglass pipe sleeve, R-3.1, for tight crossings, per LF with labour." }
+"1/2\" closed-cell elastomeric sleeve, foil-faced, over the barrel" = { material = { low = 1.5, high = 4 }, labour = { low = 0.9, high = 1.8 }, date = 2026-08-08, note = "1/2 in. foil-faced closed-cell elastomeric sleeve over the barrel, per LF with labour." }

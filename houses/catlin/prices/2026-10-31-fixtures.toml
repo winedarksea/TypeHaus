@@ -1,0 +1,51 @@
+[sheet]
+kind = "guess"
+date = 2026-10-31
+place = "US"
+
+[placeables]
+"ED-T-CAM-PANTILT" = { material = { low = 315, high = 315 }, labour = { low = 60, high = 140 }, date = 2026-11-02, note = "Omvi 3i pan-tilt camera. Planning allowance, not a retailer read; labour is set and commission." }
+"PROD-REVASHELF-5149-18DM-217" = { material = { low = 400, high = 560 }, labour = 0, kind = "retail", date = 2026-11-04, seller = "supremekitchenbath.com", note = "Rev-A-Shelf 5149-18DM-217 waste pull-out, bought outside the cabinet package. Price range; no labour." }
+"ED-T-FLOOR-RECEPTACLE-FLBR5420" = { material = { low = 90, high = 110 }, labour = { low = 60, high = 140 }, kind = "retail", date = 2026-11-04, seller = "Dale Electric", note = "Arlington FLBR5420AB floor receptacle kit at its current price. Labour is a floor-box device set." }
+"ED-T-LEV-GFCI-GUIDE" = { material = { low = 30, high = 50 }, labour = { low = 48, high = 92 }, date = 2026-11-03, note = "GFNL2-W GFCI receptacle with a dusk guide light, an estimate. Labour sets the device." }
+"ED-T-LEV-MATTER" = { material = { low = 34, high = 60 }, labour = { low = 40, high = 80 }, date = 2026-11-03, note = "D315S-1BW Matter switch, a retail estimate. Labour sets the device." }
+"ED-T-LEV-RF-COMPANION" = { material = { low = 25, high = 45 }, labour = { low = 10, high = 25 }, date = 2026-11-03, note = "DAWSC-1BW RF companion switch for the sunken court flood; listed price not yet confirmed. Labour sets the device." }
+"ED-T-LUT-DIVA-ELV" = { material = { low = 35, high = 60 }, labour = { low = 52, high = 110 }, date = 2026-11-03, note = "DVELV-300P ELV dimmer, an estimate. Labour sets the device." }
+"ED-T-LT-CAN4" = { material = { low = 22, high = 32 }, labour = { low = 52, high = 108 }, note = "Nora NSIC-401QAT can housing plus installation. Trim and lamp are separate part rows. Allowance; re-quote before ordering." }
+"ED-T-LT-CAN4-5000" = { material = { low = 22, high = 32 }, labour = { low = 52, high = 108 }, note = "Nora NSIC-401QAT can housing plus installation, for a 5000 K lamp. Trim and lamp are separate part rows." }
+"ED-T-LT-CAN4-TASK" = { material = { low = 22, high = 32 }, labour = { low = 52, high = 108 }, note = "Nora NSIC-401QAT can housing plus installation, for task lighting. Trim and a Soraa 25-degree lamp are separate part rows." }
+"ED-T-LT-CAN4-PREM" = { material = { low = 22, high = 32 }, labour = { low = 52, high = 108 }, note = "Nora NSIC-401QAT can housing plus installation, premium tier. Trim and lamp are separate part rows." }
+"ED-T-LT-CAN4-PREM-GIMBAL" = { material = { low = 22, high = 32 }, labour = { low = 60, high = 120 }, note = "Nora NSIC-401QAT housing with a gimbal trim, aimed on site. Trim and lamp are separate part rows; labour includes the aiming." }
+"ED-T-LT-CAN4-WET" = { material = { low = 22, high = 32 }, labour = { low = 68, high = 130 }, note = "Nora NSIC-401QAT housing for a wet location, plus installation. Trim and lamp are separate part rows." }
+"ED-T-LT-CAN4-WET-5000" = { material = { low = 22, high = 32 }, labour = { low = 68, high = 130 }, note = "Wet-location Nora NSIC-401QAT housing with a 5000 K lamp, plus installation. Trim and lamp are separate part rows." }
+"ED-T-LT-CAN4-WET-2700" = { material = { low = 22, high = 32 }, labour = { low = 68, high = 130 }, note = "Wet-location Nora NSIC-401QAT housing with a 2700 K lamp, plus installation. Trim and lamp are separate part rows." }
+"ED-T-LT-WAFER4" = { material = { low = 30, high = 40 }, labour = { low = 52, high = 108 }, note = "Juno wafer light, a whole fixture on its own key. Labour is the install." }
+"PROD-NORA-NS-40P" = { material = { low = 10, high = 16 }, labour = 0, note = "Nora NS-40P stepped baffle trim, a part of the can tier. Labour sits in the housing row." }
+"PROD-NORA-NS-12" = { material = { low = 15, high = 25 }, labour = 0, note = "Nora NS-12 gimbal trim, a part of the can tier. Labour sits in the housing row." }
+"PROD-NORA-NS-76W" = { material = { low = 15, high = 25 }, labour = 0, note = "Nora NS-76W wet-location shower trim, a part of the can tier. Labour sits in the housing row." }
+"PROD-BULBRITE-PAR20-90-30K" = { material = { low = 7, high = 12 }, labour = 0, note = "Bulbrite PAR20 lamp, 3000 K, a part of the can tier." }
+"PROD-BULBRITE-PAR20-90-27K" = { material = { low = 7, high = 12 }, labour = 0, note = "Bulbrite PAR20 lamp, 2700 K, a part of the can tier." }
+"PROD-BULBRITE-PAR20-90-40K" = { material = { low = 7, high = 14 }, labour = 0, note = "Bulbrite PAR20 lamp, 4000 K, a part of the can tier." }
+"PROD-PAR20-90-50K-WET" = { material = { low = 8, high = 16 }, labour = 0, note = "PAR20 5000 K wet-location lamp; no product found yet, so the range is a placeholder." }
+"PROD-SORAA-VIVID-PAR20-30K-36" = { material = { low = 20, high = 32 }, labour = 0, note = "Soraa Vivid PAR20 3000 K lamp, a part of the can tier." }
+"PROD-SORAA-VIVID-PAR20-30K-25" = { material = { low = 20, high = 32 }, labour = 0, note = "Soraa Vivid PAR20 3000 K 25-degree lamp for task cans; a part of the can tier." }
+"ED-T-LT-CTRL-5IN1" = { material = { low = 25, high = 40 }, labour = { low = 20, high = 45 }, note = "Gledopto GL-C-001P LED controller, a retail estimate. Labour is the install." }
+"ED-T-LT-SCONCE-VANITY" = { material = { low = 139, high = 219 }, labour = { low = 60, high = 135 }, kind = "retail", date = 2026-11-02, seller = "Hinkley", note = "Hinkley Soren 50910BK vanity sconce at a dealer range; its lamp is a separate row. Labour is the install." }
+"ED-T-LT-JAMB72" = { material = { low = 30, high = 80 }, labour = { low = 30, high = 70 }, note = "Jamb light: generic 90 CRI COB tape at the cove rate, plus fitting, shop-fitted to plywood. Labour is the install." }
+"PROD-DIODE-S45-CHANNEL" = { material = { low = 70, high = 90 }, labour = 0, kind = "retail", seller = "HomElectrical", note = "Not used now. Diode S45 45-degree channel with lens, kept as the revert to the generic channel." }
+"ED-T-PANEL" = { material = { low = 760, high = 1400 }, labour = { low = 1700, high = 3600 }, date = 2026-11-04, note = "Main load centre, with its QOCMF54UC surface cover in the material. Labour is the install." }
+"EQ-T-ERV-HOOD-8" = { material = { low = 60, high = 140 }, labour = { low = 140, high = 320 }, note = "Wall intake hood for the ERV, 8 in. with a 1/4 in. screen. Material brackets an or-equal class. Labour sets the plate over the opening; the wall seal bills in duct fittings." }
+"EQ-T-ERV-HOOD-8-EXH" = { material = { low = 60, high = 140 }, labour = { low = 140, high = 320 }, note = "Wall discharge hood for the ERV, 8 in., same band as the intake hood. Labour sets the plate over the opening and seals it; the wall seal bills in duct fittings." }
+"EQ-T-HW-HEADER-8" = { material = { low = 160, high = 240 }, labour = { low = 90, high = 200 }, date = 2026-11-04, note = "Hot-water header in 1 in. copper with 1/2 in. ProPEX outlets. Estimate; the range allows for a made-to-order lead. Branch joints bill in their runs." }
+"FT-MIRROR-KOHLER-30638-BLL" = { material = { low = 290, high = 360 }, labour = { low = 35, high = 85 }, kind = "retail", date = 2026-11-02, seller = "Home Depot / Superarbor", note = "Kohler 30638 matte black mirror. Labour covers hanging it." }
+"FX-SHOWER-36-NEO-COMBO" = { material = { low = 1850, high = 2520 }, labour = { low = 380, high = 820 }, date = 2026-11-05, note = "Neo-angle shower in one DreamLine kit: base, acrylic corner walls, pivot enclosure, valve and head. Labour covers setting the base, gluing panels, hanging the enclosure and trim." }
+"REG-T-ERV-VALVE-SUP" = { material = { low = 19, high = 60 }, labour = { low = 18, high = 45 }, kind = "retail", seller = "hvacdirect.com", note = "100 mm ERV disc supply valve with its collar. Labour is the ceiling cut, collar, mastic and tape. The high end allows for an EU or-equal." }
+"REG-T-ERV-VALVE-EXH" = { material = { low = 19, high = 60 }, labour = { low = 18, high = 45 }, kind = "retail", seller = "hvacdirect.com", note = "100 mm ERV disc exhaust valve with its collar. Same band and labour as the supply valve." }
+"REG-T-ERV-VALVE-EXH-WALL" = { material = { low = 19, high = 60 }, labour = { low = 28, high = 65 }, kind = "retail", seller = "hvacdirect.com", note = "100 mm ERV exhaust valve in a stud bay. Labour adds cutting and blocking the wall for the collar." }
+"REG-T-ERV-STACK-TOP-WALL" = { material = { low = 19, high = 60 }, labour = { low = 28, high = 65 }, kind = "retail", seller = "hvacdirect.com", note = "100 mm ERV valve at a wall stack top. Its shop box is unpriced and is not in this row." }
+"REG-T-ERV-STUBATH-WALL" = { material = { low = 19, high = 60 }, labour = { low = 28, high = 65 }, kind = "retail", seller = "hvacdirect.com", note = "100 mm ERV valve in a wall. Its shop box is unpriced and is not in this row." }
+"REG-T-ERV-VALVE-SUP-WALL" = { material = { low = 19, high = 60 }, labour = { low = 28, high = 65 }, kind = "retail", seller = "hvacdirect.com", note = "100 mm ERV supply valve in a stud bay. Labour adds cutting and blocking the wall for the collar." }
+"REG-T-ERV-VALVE-SUP-125-WALL" = { material = { low = 30, high = 75 }, labour = { low = 32, high = 70 }, note = "125 mm ERV supply valve on a 4 x 5 in. increaser in a stud bay. Band is an estimate; no price was read." }
+"REG-T-ERV-EXH-FLOOR" = { material = { low = 38, high = 70 }, labour = { low = 18, high = 45 }, kind = "retail", seller = "Ferguson Home", note = "Aluminium floor extract grille, 2 1/4 x 10 in., with a stamped boot. The boot's price was not read." }
+"REG-T-HP-SIDE-1206" = { material = { low = 75, high = 115 }, labour = { low = 25, high = 60 }, kind = "retail", seller = "hvacquick", note = "TRUaire aluminium 12 x 6 in. sidewall register, aimed on site. Labour is the cut, set and aim." }
+"REG-T-HP-STUDY-SIDE" = { material = { low = 65, high = 100 }, labour = { low = 25, high = 60 }, kind = "retail", seller = "hvacquick", note = "Aluminium sidewall register for the study, aimed on site." }

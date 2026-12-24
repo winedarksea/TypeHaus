@@ -1,0 +1,18 @@
+[sheet]
+kind = "list"
+seller = "Simonton (thehouseofwindows.com) / Pella"
+date = 2026-08-20
+place = "US"
+
+[openings]
+"WT-1424" = { material = { low = 520, high = 1000 }, labour = { low = 115, high = 235 }, note = "Small 14x24 window, flat first united-inch band. Catalog only." }
+"WT-1424-T" = { material = { low = 670, high = 1250 }, labour = { low = 115, high = 240 }, note = "14x24 operable tempered window. Catalog only." }
+"WT-1448" = { material = { low = 550, high = 1050 }, labour = { low = 135, high = 275 }, note = "14x48 window, first united-inch band; size availability to verify. Catalog only." }
+"WT-2736" = { material = { low = 550, high = 1050 }, labour = { low = 155, high = 320 }, note = "27x36 window, the mid production unit. Catalog only." }
+"WT-2736-T" = { material = { low = 700, high = 1300 }, labour = { low = 160, high = 330 }, note = "27x36 operable tempered window. Catalog only." }
+"WT-3036" = { material = { low = 560, high = 1080 }, labour = { low = 160, high = 330 }, note = "30x36 window." }
+"WT-3036-T" = { material = { low = 710, high = 1330 }, labour = { low = 165, high = 340 }, note = "30x36 tempered window (flat per-unit adder)." }
+"WT-3048-T" = { material = { low = 850, high = 1570 }, labour = { low = 190, high = 405 }, note = "30x48 tempered window, over the first united-inch band. Catalog only." }
+"DT-EXT-FRENCH60" = { material = { low = 1300, high = 2900 }, labour = { low = 450, high = 1050 }, kind = "retail", seller = "Door Clearance Center / doornmore.com", note = "Fiberglass full-lite French door pair, locally prehung, unit plus install with sill pan and flashing. Laminated triple glazing still needs a quote." }
+"DT-EXT-OVERHEAD192" = { material = { low = 2298, high = 2700 }, labour = { low = 550, high = 1150 }, kind = "retail", date = 2026-10-29, seller = "Home Depot", note = "Clopay Classic Steel GDU293 16x7 R-12.9 charcoal garage door, installed." }
+"DT-INT-BIFOLD56" = { material = { low = 175, high = 500 }, labour = { low = 105, high = 225 }, kind = "retail", seller = "doornmore.com", note = "56 in four-panel bifold door, installed." }

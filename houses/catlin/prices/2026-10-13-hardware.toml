@@ -1,0 +1,83 @@
+[sheet]
+kind = "guess"
+place = "US"
+
+[hardware]
+"PROD-SCHLAGE-BE889WB" = { material = { low = 300, high = 420 }, date = 2026-10-30, note = "Smart deadbolt lock; a budget allowance, not a quote." }
+"PROD-SCHLAGE-PASSAGE-LATITUDE" = { material = { low = 35, high = 65 }, note = "Passage lever set for an interior door; budget allowance." }
+"PROD-STRIKEMASTER-II-PRO" = { material = { low = 90, high = 150 }, note = "Strike reinforcement for the door latch; budget allowance." }
+"PROD-THERMATRU-SECURITY-STRIKE" = { material = { low = 0, high = 45 }, note = "Security strike for the entry door; low end is zero, budget allowance." }
+"PROD-DOORSCOPE-DS2000" = { material = { low = 70, high = 130 }, note = "Door viewer; budget allowance." }
+"PROD-DOOR-3IN-SCREWS" = { material = { low = 10, high = 25 }, note = "Three-inch screws for installing door hardware; budget allowance." }
+"PROD-THERMATRU-HINGE" = { material = { low = 0, high = 0 }, note = "Entry door hinge, included in the door hardware allowance, so zero here." }
+"PROD-ENDURA-PANOLOCK-PLUS" = { material = { low = 0, high = 0 }, note = "Multipoint lock, included in the door hardware allowance, so zero here." }
+"PROD-SCHLAGE-BE365" = { material = { low = 100, high = 160 }, note = "Lockset; budget allowance." }
+"PROD-ENDURA-FLA" = { material = { low = 0, high = 0 }, note = "Door hardware item, included in the door hardware allowance, so zero here." }
+"PROD-KWIKSET-740HFLSQT-15-SMT" = { material = { low = 56, high = 90 }, date = 2026-11-03, note = "Keyed entry lockset, priced from its listed range." }
+"PROD-HINGE-4IN-US15" = { material = { low = 0, high = 8 }, note = "Hinge finish upcharge on the prehung door; low end is zero." }
+"PROD-CLOSER-HOLD-OPEN" = { material = { low = 35, high = 90 }, note = "Hold-open door closer; an estimate, not a quote." }
+"8d common 0.131x2.5 bright" = { material = { low = 0.02, high = 0.04 }, note = "Bright eight-penny common nail for the wall sheathing and subfloor schedules, per piece; an estimate." }
+"WSV212S" = { material = { low = 0.08, high = 0.14 }, note = "Simpson screw for the sheathing and subfloor schedules, per piece; estimated from small-box retail." }
+"T15N250SFN" = { material = { low = 0.03, high = 0.06 }, note = "Stainless 15-gauge finish nail for trim fastened to wood, per piece; an estimate." }
+"T08175FS75" = { material = { low = 0.25, high = 0.45 }, note = "Stainless fascia screw for the composite box sides and head, per piece; an estimate." }
+"8243100" = { material = { low = 0.05, high = 0.12 }, date = 2026-10-31, note = "Plated pancake-head screw for the Image II nail-strip panel at twelve-inch spacing; an estimate, no published price." }
+"MSTA12Z" = { material = { low = 3, high = 7 }, date = 2026-09-14, note = "Not used now. Strap of a retired centre-pillar base tie, kept priced so a deck-borne revert cannot bill zero." }
+"L50Z" = { material = { low = 3, high = 6 }, date = 2026-09-14, note = "Not used now. Angle of the retired centre-pillar base tie, kept priced for the same revert." }
+"ABU44" = { material = { low = 22, high = 40 }, note = "Galvanized four-by-four post base for the interior stairwell posts, which stand dry." }
+"SS316-SHIM-35" = { material = { low = 9, high = 22 }, note = "Stainless shim pack under wood beams that bear on a concrete pour, stacked to level the cast top." }
+"APVB12-6" = { material = { low = 4, high = 9 }, note = "Half-inch by six-inch hex through-bolt with washer for the north-south knee braces." }
+"BOLT-12X8-HDG" = { material = { low = 4, high = 9 }, date = 2026-08-30, note = "Half-inch by eight-inch hot-dip galvanized hex bolt with nut and washers; generic band, not a verified part." }
+"H8" = { material = { low = 1.25, high = 2.75 }, note = "Hurricane tie at roof joist ends, eaves and ridge; an estimate scaled from the H2.5A band." }
+"LS30" = { material = { low = 1.25, high = 3.0 }, date = 2026-09-16, note = "Skewable angle from a gable-end stud to its rafter flange; a lateral tie, from a list band, not a quote." }
+"LS30Z" = { material = { low = 1.6, high = 3.8 }, date = 2026-10-06, note = "Galvanized skewable angle at the canopy's diaphragm block and nailer ends; scaled up from the LS30 band." }
+"MSTA49Z" = { material = { low = 8.0, high = 16.0 }, date = 2026-10-13, note = "Galvanized strap from a screen top plate into the garage wall; an estimate, no quote." }
+"ROD-12X18-HDG" = { material = { low = 5.0, high = 12.0 }, date = 2026-10-13, note = "Half-inch hot-dip galvanized rod through a garage stem wall for a hold-down pair; estimate with nuts and washers." }
+"BOLT-34X8-HDG" = { material = { low = 4.0, high = 7.0 }, date = 2026-10-13, note = "Three-quarter by eight-inch hot-dip galvanized bolt through the beam and last joist; a material band." }
+"LAG-34X5-HDG" = { material = { low = 2.5, high = 4.5 }, date = 2026-10-13, note = "Three-quarter by five-inch hot-dip galvanized lag into the garage wall stem; a material band." }
+"FILLER-4X4-KDAT" = { material = { low = 6.0, high = 14.0 }, note = "Pressure-treated four-by-four filler, cut and end-treated, at a strap line; a list band." }
+"10d x 2-1/2\" common, HDG" = { material = { low = 0.04, high = 0.12 }, note = "Not used now. Hot-dip galvanized ten-penny nail for band braces, kept priced for a revert." }
+"HSS4-SADDLE-HDG" = { material = { low = 18, high = 40 }, note = "Steel post saddle's through-bolts with washers and isolation strip, hot-dip galvanized; billed only with steel east posts." }
+"HSS4-BASEPL-HDG" = { material = { low = 40, high = 95 }, note = "Hot-dip galvanized cast-in anchors, levelling nuts and setting template for a steel post base; set by the concrete trade." }
+"HU212-3" = { material = { low = 45, high = 70 }, note = "Not used now. Face-mount hanger for a porch beam end landing on a six-by-six post; kept priced for a revert." }
+"HU28-2Z" = { material = { low = 9, high = 16 }, date = 2026-09-15, note = "Not used now. Double-2x8 face-mount hanger for the north entry's seat beams; kept priced as the revert." }
+"LUC26Z" = { material = { low = 3, high = 6 }, date = 2026-11-20, note = "Galvanized concealed hanger for landing members hung on the well posts; an estimate, no quote." }
+"SD10112" = { material = { low = 0.15, high = 0.25 }, date = 2026-11-20, note = "Simpson SD screw fastening the landing hangers across opposing faces of one post; an estimate." }
+"LTP4Z" = { material = { low = 1.4, high = 2.9 }, note = "Galvanized lateral tie plate for the canopy's collector plates into treated glulam; the LTP4 band scaled up." }
+"LSTA18" = { material = { low = 2.25, high = 4.5 }, note = "Strap tying opposing rafters over the house ridge, one per pair; an estimate off the 24-inch strap band." }
+"THA422" = { material = { low = 4, high = 9 }, note = "Top-flange hanger for a floor truss landing on a beam; an estimate, close to the I-joist hanger band." }
+"IUS" = { material = { low = 4, high = 9 }, note = "Generic I-joist hanger for derived joist ends; the size comes from the header's series and depth." }
+"HHUS410" = { material = { low = 14, high = 24 }, note = "Twelve-gauge face-mount hanger for an LVL header end into a floor-opening trimmer; an estimate." }
+"PROD-CARPET-ZBAR" = { material = { low = 8, high = 20 }, date = 2026-11-01, note = "Carpet-to-hard-floor transition bar at a doorway; retail band per piece cut to one doorway, unconfirmed." }
+"PROD-CATLIN-OAK-REDUCER" = { material = { low = 25, high = 70 }, date = 2026-11-01, note = "Oak transition piece at a doorway, saddle, reducer or nosing; the low end is owner-stock oak." }
+"PROD-SCHLUTER-SCHIENE" = { material = { low = 15, high = 35 }, date = 2026-11-01, note = "Schluter metal edge profile at a tile doorway transition; retail band per piece cut to one doorway." }
+"PROD-CATLIN-SOLID-SURFACE-REDUCER" = { material = { low = 40, high = 120 }, date = 2026-11-01, note = "Solid-surface transition reducer from a fabricator offcut; wide band because it is an offcut." }
+"PROD-RUBBER-REDUCER" = { material = { low = 10, high = 30 }, date = 2026-11-01, note = "Rubber one-eighth-inch vinyl edge reducer at a doorway, per piece; retail band." }
+"LUS28Z" = { material = { low = 2.5, high = 7.5 }, note = "Heavier-galvanized 2x8 hanger where the carrier is preservative-treated; the engine derives the rest off the joist." }
+"LUS210SS" = { material = { low = 6.0, high = 12.0 }, date = 2026-09-22, note = "Stainless face-mount hanger for a single 2x12 porch joist at a ledger, using the LUS210 rated size." }
+"LUS210-3Z" = { material = { low = 9.0, high = 18.0 }, note = "Heavier-galvanized triple-ply hanger for the court daybed's two lines; retail allowance plus the coating premium." }
+"LUSZ" = { material = { low = 2.5, high = 7.5 }, note = "Heavier-galvanized joist hanger for floor rims into a beam; a band." }
+"AB-050-10-BP" = { material = { low = 2.4, high = 4.5 }, note = "Half-inch by ten-inch cast-in anchor bolt with its plate washer, priced as a pair; set by the concrete trade." }
+"THD50600H6SS" = { material = { low = 7, high = 14 }, labour = { low = 4, high = 8 }, note = "Stainless concrete screw anchoring porch ledgers into the wall stem; material plus a drilling labour band." }
+"AB-058-10-SS" = { material = { low = 12, high = 28 }, note = "Stainless five-eighths by ten-inch cast-in bolt under post bases that bear on and anchor into concrete." }
+"S-5! CanDuit #11" = { material = { low = 10, high = 22 }, kind = "retail", date = 2026-08-08, seller = "Best Buy Metals", note = "Not used now. CanDuit ring clamp for a vent riser; the riser takes a stainless strap now." }
+"S-5! CanDuit #13" = { material = { low = 10, high = 22 }, kind = "retail", date = 2026-08-08, seller = "Best Buy Metals", note = "Not used now. CanDuit ring clamp for a roof leader; the leader takes a stainless strap now." }
+"S-5! ColorGard" = { material = { low = 88, high = 190 }, note = "Not used now. Legacy point-only snow-retention allowance; the dimensioned canopy run does not use it." }
+"S-5-PVKIT" = { material = { low = 0, high = 0 }, date = 2026-10-29, note = "Module grab for solar racking; zero here because the per-watt solar rate already covers racking and clamps." }
+"S-5-N" = { material = { low = 0, high = 0 }, date = 2026-10-29, note = "Snap-lock clamp; zero here because the per-watt solar rate covers the PV clamps, and snow scope has its own row." }
+"SL2 #14 Bi-Met 300" = { material = { low = 0.45, high = 0.9 }, date = 2026-10-27, note = "Bi-metal stitch screw for the panel sidelaps, stainless with a bonded seal washer; an estimate, no published price." }
+"SS316-STANDOFF-STRAP #11" = { material = { low = 2.5, high = 4.5 }, date = 2026-11-20, note = "Stainless two-hole strap holding a radon pipe to the wall panel; the block and screws bill elsewhere." }
+"SS316-STANDOFF-STRAP 4in" = { material = { low = 3.5, high = 6.5 }, date = 2026-11-19, note = "Stainless two-hole strap for a four-inch vent head through the wall panel; block and screws bill elsewhere." }
+"SS316-WEDGE-38x3" = { material = { low = 4, high = 7 }, date = 2026-09-02, note = "Stainless wedge anchor fixing heat-pump ground stands to their pads; priced at the top of a small-quantity band." }
+"SS316-STANDOFF-STRAP #13" = { material = { low = 3, high = 5.5 }, note = "Not used now. Stainless pipe strap for a round roof leader, kept priced for that case." }
+"HLGM10" = { material = { low = 1.0, high = 1.8 }, note = "Ten-inch flat-head structural screw for door sill-beam end seats; an estimate, no retail read yet." }
+"SDWS22300DB" = { material = { low = 0.55, high = 0.85 }, note = "Three-inch screw for eave blocking, toe-nailed into the stiffener pair." }
+"SDWS22400DB" = { material = { low = 0.6, high = 0.95 }, note = "Four-inch screw for eave blocking into the rafter plate and into the band brace plates." }
+"SDWS22600DB" = { material = { low = 0.85, high = 1.35 }, note = "Six-inch screw for stair stringer spacers and the ridge plate to wall; an estimate between two rates." }
+"SDWS22500DB" = { material = { low = 0.85, high = 1.35 }, note = "Five-inch screw as a proxy for fastening the garage foam-clad protection band; stainless masonry anchors are what would be bought." }
+"SS-GASKET-12" = { material = { low = 0.35, high = 0.9 }, note = "Generic 304 stainless number-12 screw with a bonded EPDM washer; a generic band, not a catalog part." }
+"HTT4" = { material = { low = 11, high = 18 }, date = 2026-11-20, note = "Hold-down tie on a garage panel end stud over a cast-in strap; an estimate, ships without nails." }
+"SSTB16" = { material = { low = 8, high = 15 }, date = 2026-11-20, note = "Cast-in strap under the garage panel end; an estimate, with nut and washer in the high end." }
+"STHD14RJ" = { material = { low = 24, high = 42 }, note = "Longer cast-in strap, about a fifth more steel than the 14-inch; a retail band." }
+"DTT2Z" = { material = { low = 22, high = 38 }, note = "Small screw hold-down; the band includes the SDS screws it ships with, and rod and anchorage are not billed here." }
+"G-209-1/2" = { material = { low = 8, high = 20 }, date = 2026-10-13, note = "Galvanized shackle for a court daybed rope; rigging-supply retail, an unconfirmed allowance." }
+"SADDLE-4.5-2x58-HDG" = { material = { low = 100, high = 300 }, date = 2026-10-13, note = "Shop-made hot-dip galvanized U-saddle for a three-ply daybed line; the plies bill under framing; an allowance." }

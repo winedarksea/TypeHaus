@@ -1,0 +1,20 @@
+[sheet]
+kind = "retail"
+place = "US"
+
+[furnishings]
+"FT-TAPESTRY-DRAGON-80X60" = { material = { low = 90, high = 200 }, kind = "guess", date = 2026-11-01, note = "Woven cotton dragon tapestry, 60 x 80 in., from Etsy; confirm price at order." }
+"FT-TAPESTRY-HUNT-80X60" = { material = { low = 90, high = 200 }, kind = "guess", date = 2026-11-01, note = "Hunting tapestry, 60 x 80 in.; allowance, product not selected." }
+"FT-TAPESTRY-ROD-96" = { material = { low = 40, high = 80 }, kind = "guess", note = "96 in. black adjustable tapestry rod with brackets, anchors and clip rings." }
+"FT-STUDY-CORNER-BOOKCASE" = { material = { low = 109.45, high = 149.99 }, date = 2026-10-14, seller = "Home Depot / Tribesigns", note = "Compact corner bookcase (Frailey JW0510 or Tribesigns), unit only." }
+"FT-TV-98-PANEL" = { material = { low = 2999, high = 2999 }, date = 2026-11-02, seller = "TCL", note = "TCL 98QM8L 98 in. TV panel; mount billed separately." }
+"PROD-MONOPRICE-12994" = { material = { low = 80, high = 200 }, kind = "guess", note = "Monoprice 12994 low-profile tilt TV mount." }
+"FT-SECTIONAL-U-MEDIA" = { material = { low = 2500, high = 4500 }, date = 2026-10-29, seller = "IKEA / Wayfair", note = "U-shaped media sectional, about 11 x 8 ft, mid tier, unit only." }
+"FURN-BED-JAPANESE-KING" = { material = { low = 898, high = 898 }, date = 2026-10-14, seller = "Nectar", note = "Nectar Japanese-joinery bamboo king bed frame; headboard may be extra." }
+"FURN-DESK-42" = { material = { low = 120, high = 600 }, kind = "guess", note = "42 in. desk, planning allowance, unit only." }
+"FURN-ARMCHAIR-STRANDMON" = { material = { low = 349, high = 399 }, date = 2026-10-03, seller = "IKEA", note = "IKEA STRANDMON wing chair, unit only." }
+"FT-LAMP-FLOOR-HEKTAR" = { material = { low = 98.98, high = 98.98 }, date = 2026-11-24, seller = "IKEA", note = "IKEA HEKTAR floor lamp with a 1600 lm bulb." }
+"FT-LAMP-TABLE-FADO" = { material = { low = 32.49, high = 32.49 }, date = 2026-11-24, seller = "IKEA", note = "IKEA FADO table lamp with an 800 lm bulb." }
+"FT-LAMP-DESK-TERTIAL" = { material = { low = 22.49, high = 22.49 }, date = 2026-11-24, seller = "IKEA", note = "IKEA TERTIAL desk lamp with an 800 lm bulb." }
+"FT-CATLIN-DINING-ASH" = { material = { low = 600, high = 1000 }, kind = "guess", date = 2026-10-29, note = "Dining table with owner-milled ash top, glued and oiled, on a bought metal base." }
+"FURN-HANGING-DAYBED-TWIN" = { material = { low = 900, high = 2200 }, kind = "guess", date = 2026-10-13, note = "Twin hanging daybed rated 500 lb with rope kit and outdoor cushion, allowance." }

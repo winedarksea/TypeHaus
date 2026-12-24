@@ -5,6 +5,7 @@ from collections import Counter
 import pytest
 from shapely.geometry import Polygon
 
+from typehaus.cli.price_file import load_prices
 from typehaus.model.placeable_symbols import model_parts
 from typehaus.model.plant_reservoir import RESERVOIR_GEOMETRY as G
 from typehaus.model.plant_reservoir import RESERVOIR_WATER_BUDGET as B
@@ -131,12 +132,11 @@ def test_bom_counts_two_complete_zones_and_no_legacy_install_strings(catlin_mode
 
 def test_itemized_procurement_matches_takeoff_and_every_cost(catlin_plan, catlin_model_ro):
     import csv
-    import tomllib
     from decimal import Decimal
     from pathlib import Path
 
     house = Path(__file__).resolve().parents[3] / "houses/catlin"
-    prices = tomllib.loads((house / "prices.toml").read_text())["placeables"]
+    prices = load_prices(house).placeables
     with (house / "notes/plant_reservoir_procurement.csv").open() as stream:
         ledger = list(csv.DictReader(stream))
     selected_types = [
@@ -152,15 +152,15 @@ def test_itemized_procurement_matches_takeoff_and_every_cost(catlin_plan, catlin
     ledger_quantities = {row["cost_ref"]: int(row["quantity"]) for row in ledger}
     assert len(ledger_quantities) == len(ledger)
     assert ledger_quantities == {
-        tag: count for tag, count in expected_quantities.items() if prices[tag]["high"]
+        tag: count for tag, count in expected_quantities.items() if prices[tag].high
     }
-    assert prices["APPL-PLANT-IRRIGATION-RACK"]["high"] == 0
-    assert prices["APPL-PLANT-WIRED-LEAK"]["high"] == 0
+    assert prices["APPL-PLANT-IRRIGATION-RACK"].high == 0
+    assert prices["APPL-PLANT-WIRED-LEAK"].high == 0
     takeoff = {row["type"]: row for row in placeables_takeoff(catlin_model_ro)}
     for row in ledger:
         tag = row["cost_ref"]
         assert takeoff[tag]["count"] == int(row["quantity"])
-        assert Decimal(row["unit_usd"]) == Decimal(str(prices[tag]["high"]))
+        assert float(row["unit_usd"]) == prices[tag].high
         assert row["supplier"] and row["price_date"] and row["price_basis"] and row["availability"]
         # Unresolved SKUs and estimates must never be represented as order-ready.
         assert row["purchasing_status"].startswith("HOLD:")

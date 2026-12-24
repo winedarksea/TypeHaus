@@ -1,0 +1,86 @@
+[sheet]
+kind = "guess"
+place = "US"
+
+[framing]
+"0.02x0.02 panel" = { material = { low = 0.35, high = 1 }, date = 2026-08-08, note = "Thin membrane and flashing strip per foot of ordered stock, given as one rate with no labour split." }
+"0.5x5 panel" = { material = { low = 0, high = 0 }, date = 2026-10-29, note = "Zero: the K-style gutter's own members bill in drainage as an installed gutter, so the coil is not priced here too." }
+"0.75x48.0" = { material = { low = 3.38, high = 5.25 }, labour = { low = 2.5, high = 5 }, date = 2026-09-12, note = "Not used now. Plywood wall band per foot, 48 inches tall: material from the sheet rate, labour higher than a flat sheet because each piece is cut and scribed in place." }
+"0.75x24.0" = { material = { low = 1.69, high = 2.63 }, labour = { low = 1.25, high = 2.5 }, date = 2026-09-12, note = "Not used now. Plywood knee-wall band per foot, 24 inches tall: material from the sheet rate, labour for cutting and scribing each piece in place." }
+"1.0x3.5" = { material = { low = 1.0, high = 1.8 }, labour = { low = 2.5, high = 5 }, note = "Estimate for a 5/4 by 4 SPF furred tub nailer per foot, for the chase around a hall-bath tub." }
+"0.75x3.5" = { material = { low = 1.6, high = 2.75 }, labour = { low = 3, high = 6 }, note = "Poplar hook-rail stock per foot, cut between studs and primed and painted at the poplar trim-paint rate." }
+"1.25x11.875 rim" = { material = { low = 4.5, high = 7.0 }, labour = { low = 1.1, high = 2.1 }, kind = "guide", date = 2026-08-07, seller = "buildermuse.com / buildestimatory.com", note = "1-1/4 inch LSL rim stock per foot: material plus the nailing labour for a bearing rim band." }
+"1.75x11.875 LSL" = { material = { low = 5.5, high = 8 }, labour = { low = 1.1, high = 2.1 }, date = 2026-08-29, note = "1-3/4 inch LSL rim stock per foot for an attic bearing line; roughly double the material of the 1-1/4 inch band, same nailing labour." }
+"1.25x7.25 rim" = { material = { low = 2, high = 3.25 }, labour = { low = 0.9, high = 1.7 }, kind = "guide", date = 2026-08-07, seller = "buildermuse.com / buildestimatory.com", note = "1-1/4 by 7-1/4 rim board per foot, unpainted. Balcony and porch rim bands bill under the painted key below." }
+"1.25x11.25 rim:post-paint-white" = { material = { low = 3.3, high = 5.5 }, labour = { low = 3.2, high = 6.8 }, date = 2026-09-22, note = "Painted rim band per foot: the bare rim's stock plus primer and two coats; labour is most of it, as a narrow band takes long to paint." }
+"1.5x1.5 panel" = { material = { low = 0.35, high = 0.6 }, labour = { low = 0.5, high = 1 }, date = 2026-08-26, note = "Solid 1-1/2 inch square blocking and the girt's eave return per foot, priced as 2x2 stock." }
+"1.5x6 rim" = { material = { low = 0.95, high = 1.55 }, labour = { low = 0.9, high = 1.7 }, kind = "guide", date = 2026-08-07, seller = "buildermuse.com / buildestimatory.com", note = "1-1/2 by 6 rim stock per foot, solid lumber, material and nailing labour." }
+"11.875 TJI 230" = { material = { low = 4.2, high = 6.6 }, labour = { low = 0.9, high = 1.9 }, date = 2026-08-31, note = "Roof rafter I-joist, TJI 230 series, per foot: the heavier series a roof needs at 24-inch spacing, priced apart from the floor joist." }
+"11.875 floor truss" = { material = { low = 6.0, high = 9.0 }, labour = { low = 0.8, high = 1.6 }, date = 2026-08-21, note = "Open-web floor truss at 11-7/8 inch depth per foot: material above the I-joist rate, labour below it because no web holes or blocking are cut on site." }
+"24 roof truss" = { material = { low = 6.65, high = 11.8 }, labour = { low = 1.65, high = 2.95 }, date = 2026-09-06, note = "Shop-fabricated 4:12 roof truss per foot of span, delivered and set. Billed by span length, not by the lumber inside the truss." }
+"24 gable roof truss" = { material = { low = 7.45, high = 13.2 }, labour = { low = 1.65, high = 2.95 }, date = 2026-09-06, note = "Gable-end truss per foot of span: the same span plated with stud-spaced verticals so the end sheathes like a wall, priced above the field truss." }
+"36 roof truss" = { material = { low = 7.6, high = 13.6 }, labour = { low = 1.9, high = 3.4 }, date = 2026-09-06, note = "Not used now. Shop-fabricated 36-foot roof truss per foot of span, delivered and set, priced from a per-square-foot-of-roof anchor." }
+"1.125x1.5:kdat" = { material = { low = 0.65, high = 1.2 }, labour = { low = 1.5, high = 3 }, note = "Kiln-dried-after-treatment packing strip per foot for the entry veneer, including its structural attachment." }
+"1.75x11.875 LVL" = { material = { low = 7, high = 13 }, labour = { low = 5, high = 10 }, date = 2026-09-16, note = "One ply of a band-deep LVL trimmer pack per foot for floor-opening trimmers on I-joist decks; labour per ply is a bit over half the two-ply rate." }
+"2-1.75x9.5 LVL" = { material = { low = 12, high = 22 }, labour = { low = 7, high = 16 }, date = 2026-10-16, note = "Two-ply 9-1/2 inch LVL per foot of the pair, material and labour; the depth rows near it are scaled from this one." }
+"2-1.75x7.25 LVL" = { material = { low = 9, high = 17 }, labour = { low = 6, high = 13 }, date = 2026-11-07, note = "Two-ply 7-1/4 inch LVL per foot of the pair, material and labour, scaled from the 9-1/2 inch row by depth." }
+"5.25x7 LVL" = { material = { low = 13, high = 24 }, labour = { low = 7, high = 16 }, date = 2026-11-09, note = "Estimate for a 5-1/4 by 7 LVL per foot, a special-order size with no retail price: material by board foot off the thin-ply LVL rows." }
+"2-1.75x16 LVL" = { material = { low = 18, high = 34 }, labour = { low = 9, high = 20 }, date = 2026-08-29, note = "Not used now. Two-ply 16 inch LVL per foot for a hung ridge beam, the depth a hanger needs to clear a 6:12 roof plane; kept for a swap back." }
+"5.5x3.5 LSL" = { material = { low = 7, high = 12 }, labour = { low = 2, high = 4 }, date = 2026-11-10, note = "Estimate for a shop-milled 3-1/2 by 5-1/2 LSL ridge plate per foot: stock priced by thickness, plus milling to a double bevel." }
+"1.5x14 LSL" = { material = { low = 6, high = 9 }, labour = { low = 3, high = 6 }, note = "Estimate for 1-1/2 inch LSL ridge closure per foot, notched over the plate and bevelled on top, with the two cuts in labour." }
+"1.5x11.875:spf" = { material = { low = 2.6, high = 3.8 }, labour = { low = 1.4, high = 2.6 }, date = 2026-11-07, note = "SPF blocking ripped to the open-web truss depth, per foot, priced as the 2x14 stick it comes from." }
+"2x12:kdat" = { material = { low = 2.4, high = 3.6 }, labour = { low = 1.4, high = 2.6 }, note = "Kiln-dried-after-treatment 2x12 per foot for joists, blocking and stair stringers; treated stock runs above SPF." }
+"2.125x11.25:kdat" = { material = { low = 3.0, high = 4.6 }, labour = { low = 1.8, high = 3.2 }, note = "Estimate: a ripped 2-1/8 inch treated packer per foot beside a 2x12 at a balcony sister, from the 2x12 rate plus the ripped packer." }
+"3-2x12:kdat" = { material = { low = 7.2, high = 10.8 }, labour = { low = 4.2, high = 7.8 }, note = "Three-ply 2x12 kiln-dried-after-treatment per foot of line, for built-up porch lines nailed up on site." }
+"2x2 panel" = { material = { low = 0.2, high = 0.45 }, note = "2x2 rigid-insulation strip per foot, one-sixth of a square foot of 2-inch board at the polyiso rate; one flat rate, no labour split." }
+"2x3" = { material = { low = 0.45, high = 0.7 }, labour = { low = 0.65, high = 1.2 }, date = 2026-11-01, note = "2x3 SPF stair-face furring per foot, priced at the 2x4 rate less the stock difference." }
+"25 ga. resilient channel" = { material = { low = 0.55, high = 0.75 }, labour = { low = 0.8, high = 1.5 }, date = 2026-08-30, note = "Single-leg 25-gauge resilient channel per foot in a wall, with screws and waste; the same product and rate as the ceiling channel in construction returns." }
+"3-2x4:kdat" = { material = { low = 3.1, high = 4.55 }, labour = { low = 0.5, high = 1 }, date = 2026-10-29, note = "Three-ply 2x4 kiln-dried-after-treatment blocks per foot: loose pieces stacked under each girt screw to hold the girt off the sheathing. Labour is light, with no tacking." }
+"2x6:kdat" = { material = { low = 2.0, high = 2.9 }, labour = { low = 0.8, high = 1.4 }, date = 2026-09-16, note = "Kiln-dried-after-treatment 2x6 per foot for the gutter girt and its standoffs, and a sole plate in an exposed mudroom bay." }
+"3-2x6:kdat" = { material = { low = 6.0, high = 8.7 }, labour = { low = 0.5, high = 1 }, date = 2026-09-16, note = "Three-ply 2x6 kiln-dried-after-treatment standoff per foot, under the gutter girt." }
+"4-2x6:kdat" = { material = { low = 8.0, high = 11.6 }, labour = { low = 2.0, high = 4.0 }, date = 2026-11-17, note = "Estimate: four-ply 2x6 treated end seat per foot for exterior doors, with labour for layout and the staggered screw rows." }
+"2x6:oak-8q" = { material = { low = 2.5, high = 4.5 }, labour = { low = 2.0, high = 4.0 }, note = "Owner-stock red oak milled to 1-1/2 inches per foot for bay courses; the milling is the material, and labour is fitting each piece between exposed studs." }
+"2x6:df-l-no2" = { material = { low = 1.0, high = 1.7 }, labour = { low = 0.9, high = 1.6 }, date = 2026-11-02, note = "Douglas fir-larch No. 2 2x6 per foot for the basement line's top plates, chosen where SPF came out over capacity in bearing." }
+"2x4:pt-syp" = { material = { low = 1.05, high = 1.3 }, labour = { low = 0.65, high = 1.2 }, date = 2026-11-18, note = "Treated southern pine sole plate per foot for a wall framed on a concrete pour, at 2x4, 2x6 or 2x8; labour matches SPF framing." }
+"2x8:pt-syp" = { material = { low = 2.1, high = 2.5 }, labour = { low = 1.3, high = 2.4 }, date = 2026-11-18, note = "Treated southern pine sole plate per foot for a wall framed on a concrete pour, at 2x4, 2x6 or 2x8; labour matches SPF framing." }
+"3-1.75x5.5 LVL" = { material = { low = 12, high = 22 }, labour = { low = 9, high = 18 }, kind = "guide", date = 2026-08-18, seller = "buildermuse.com / buildestimatory.com", note = "Three-ply 1-3/4 by 5-1/2 LVL per foot, a continuous shallow header priced at the thin-ply rate per ply." }
+"3-1.75x11.875 LVL" = { material = { low = 21, high = 39 }, labour = { low = 15, high = 30 }, kind = "guide", date = 2026-08-07, seller = "buildermuse.com / buildestimatory.com", note = "Not used now. Three-ply 11-7/8 inch LVL per foot, kept because the timber beam rate is derived from it; deleting it would break that conversion." }
+"3x6 rim" = { material = { low = 1.9, high = 3.1 }, labour = { low = 1.3, high = 2.4 }, kind = "guide", date = 2026-08-07, seller = "buildermuse.com / buildestimatory.com", note = "Three-by-six rim stock per foot, material and labour." }
+"4x0.5 panel" = { material = { low = 0, high = 0 }, note = "Zero: the gutter's bottom member bills in drainage as an installed gutter, so the coil is not priced here." }
+"0.750x5.848" = { material = { low = 1.1, high = 1.8 }, labour = { low = 1, high = 2 }, date = 2026-09-28, note = "Closed riser per foot: 1-by-6 kiln-dried-after-treatment board ripped to the step height and set like trim." }
+"0.750x6.160" = { material = { low = 1.1, high = 1.8 }, labour = { low = 1, high = 2 }, date = 2026-09-28, note = "Closed riser per foot: 1-by-6 kiln-dried-after-treatment board ripped to the step height and set like trim." }
+"deck 11x1" = { material = { low = 4.5, high = 7.5 }, labour = { low = 3, high = 6 }, date = 2026-11-01, note = "Carpeted stair substrate per foot: plain one-inch tread blanks set by the stair builder; the glued carpet over them is in allowances." }
+"deck 44.75x1" = { material = { low = 10, high = 16 }, labour = { low = 5, high = 10 }, date = 2026-11-01, note = "Carpeted landing substrate per foot of plain one-inch deck; the glued carpet over it is in allowances." }
+"deck 42x1.5" = { material = { low = 8, high = 16 }, labour = { low = 9.5, high = 25 }, date = 2026-11-01, note = "Carpeted landing deck per foot of 1-1/2 inch stock; the carpet itself is billed in allowances." }
+
+[sheet_goods]
+"trex-enhance-basics" = { material = { low = 130, high = 320 }, labour = { low = 173, high = 391 }, date = 2026-08-08, note = "Capped composite deck plank, per 32 SF sheet equivalent. Includes 316 stainless face screws, threshold trim, scribed cuts and anchoring the trim board." }
+"gwb:stair soffit" = { material = { low = 17, high = 26 }, labour = { low = 75, high = 130 }, date = 2026-11-16, note = "Drywall on stair undersides, by the sheet: raked boards, returns and beaded arrises, with labour about 1.5 times the flat ceiling rate." }
+"gwb-x:stair soffit" = { material = { low = 19, high = 32 }, labour = { low = 75, high = 130 }, date = 2026-11-16, note = "Type X drywall on stair undersides, by the sheet, taped and unpainted; material follows the envelope-layer Type X rate." }
+"siding-303-mdo" = { material = { low = 70, high = 120 }, labour = { low = 20, high = 40 }, note = "Not used now. 5/8 MDO-faced Rated Siding 303 panel, per sheet, kept as a revert." }
+
+[timber]
+"screen_slat:POST_KDAT" = { material = { low = 840, high = 1420 }, labour = { low = 645, high = 1290 }, note = "On-edge 2x4 KDAT screen slats, per cubic yard; same material rate as KDAT posts with higher fixing labour." }
+"beam:BEAM_LVL" = { material = { low = 1326, high = 2463 }, labour = { low = 947, high = 1895 }, date = 2026-08-23, note = "Untreated interior LVL beams, per cubic yard, built from the framing table's 3-ply LVL lineal-foot rate." }
+"beam:BEAM_GLULAM_TREATED_DF" = { material = { low = 2800, high = 3800 }, labour = { low = 1120, high = 1870 }, note = "Treated Douglas fir 24F-V4 glulam, 5-1/2 x 11-7/8, per cubic yard. Same placeholder rate as the SYP glulam until quoted." }
+"beam:BEAM_KDAT" = { material = { low = 580, high = 958 }, labour = { low = 203, high = 388 }, date = 2026-10-13, note = "Kiln-dried-after-treatment built-up beams, ledgers and sills, per cubic yard, with assembly labour." }
+"column:POST_KDAT" = { material = { low = 840, high = 1420 }, labour = { low = 323, high = 645 }, date = 2026-10-13, note = "Ground-contact KDAT 6x6 columns, per cubic yard. Standoff bases, caps and structural screws bill in hardware." }
+
+[wood_surfaces]
+"walnut-shiplap" = { material = { low = 8, high = 18 }, labour = { low = 6, high = 12 }, kind = "guide", date = 2026-08-08, seller = "homeguide.com / designtransitionstudio.com", note = "Walnut shiplap wainscot, per SF, at a bought walnut rate; owner stock would cost differently." }
+"mdf-panel-painted" = { material = { low = 1.2, high = 2.2 }, labour = { low = 3.5, high = 7 }, date = 2026-10-20, note = "Painted 1/4 in MDF panel field over existing gypsum: stock, consumables, installation, edge priming and white enamel. Rails and battens are priced by LF." }
+"oak-shiplap-painted" = { material = { low = 2.5, high = 4.5 }, labour = { low = 8, high = 16 }, date = 2026-10-07, note = "Owner-milled oak shiplap, painted: rough stock, stain-blocking primer and enamel, installed, per SF." }
+"titanium-gr2-sheet-brushed" = { material = { low = 0, high = 0 }, labour = { low = 15, high = 35 }, date = 2026-10-09, note = "Labour only to hang owner-furnished grade 2 titanium sheets with MS-polymer adhesive, with range hood and upper cut-ins." }
+"marble-look-panel" = { material = { low = 4, high = 11 }, date = 2026-09-02, note = "Not used now. Upgrade delta for a marble-look cast panel over the kit surround included in the shower fixture; unsplit and billed as material, no labour." }
+"acrylic-shower-panel" = { material = { low = 0, high = 0 }, note = "Zero: acrylic shower panels are bought inside the neo-angle shower kits." }
+"solid-surface-panel" = { material = { low = 20, high = 32 }, kind = "list", date = 2026-10-29, seller = "Swanstone", note = "Swanstone Modern Subway 36x96 panel upgrade over the shower kit's own surround, per SF, including top cap or trim. Panel labour is in the fixture row." }
+"swanstone-trim-strip" = { material = { low = 150, high = 210 }, note = "Swanstone TK-105 trim strip kit, carried as a lump over its small order area." }
+"solid-surface-fabricated" = { material = { low = 25, high = 50 }, labour = { low = 15, high = 30 }, date = 2026-10-22, note = "Corian Glacier White waterfall faces and splash, fabricated and installed, per SF. Deck top and vanity top bill elsewhere." }
+
+[member_protection]
+"butyl-tape-beam" = { material = { low = 0.85, high = 1.75 }, labour = { low = 0.4, high = 1 }, kind = "retail", date = 2026-08-27, seller = "Dunn Lumber", note = "Butyl tape for wide built-up beams per LF: wide roll or two runs of 3-1/8 in., with labour." }
+
+[steel_members]
+"L3.5x3.5x0.25" = { material = { low = 14, high = 24 }, labour = { low = 20, high = 45 }, date = 2026-09-20, note = "L3-1/2 x 3-1/2 x 1/4 galvanized A36 steel angle per LF; labour is a mason setting and levelling it." }
+"L3x3x0.25" = { material = { low = 12, high = 21 }, labour = { low = 20, high = 45 }, date = 2026-09-20, note = "L3 x 3 x 1/4 galvanized loose lintel per LF, scaled by weight from the 3-1/2 in. angle, with mason labour." }
+"HSS4x4x0.25" = { material = { low = 420, high = 750 }, labour = { low = 150, high = 300 }, unit = "ea", date = 2026-09-29, note = "HSS 4x4x1/4 steel post each, with welded saddle and base plate, galvanized and powder coated; labour is setting and bolting." }

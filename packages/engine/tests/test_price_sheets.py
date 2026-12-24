@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -9,6 +10,9 @@ import pytest
 
 from typehaus.cli.price_file import load_prices
 from typehaus.cli.prices import estimate_costs
+from typehaus.resolve import resolve
+from typehaus.source import load_plan
+from typehaus.takeoff import bill_of_materials
 from typehaus.takeoff.estimate_csv import estimate_rows
 
 _REPO = Path(__file__).resolve().parents[3]
@@ -180,3 +184,20 @@ def test_the_public_bundle_leaves_every_price_file_out(tmp_path) -> None:
                          text=True, check=True).stdout.splitlines()
     assert out[0] == "preferences.toml"
     assert out[1] == "../../prices/a.toml preferences.toml prices.toml prices/b.toml"
+
+
+def test_starter_is_priced_from_the_shared_sheets_alone(tmp_path, starter_dir) -> None:
+    """The sheets carry over: Starter ships unpriced, and three lines of policy price it."""
+    assert not (starter_dir / "prices.toml").exists()
+    model, _ = resolve(load_plan(starter_dir).plan)
+    house = tmp_path / "houses" / "h"
+    house.mkdir(parents=True)
+    shutil.copytree(_REPO / "prices", tmp_path / "prices",
+                    ignore=shutil.ignore_patterns("private"))
+    (house / "prices.toml").write_text(
+        '[book]\nuse = ["../../prices"]\nplace = "US-MN"\nas_of = 2026-12-24\n')
+    estimate = estimate_costs(bill_of_materials(model), load_prices(house))
+    assert estimate["total"]["low"] > 0
+    rows = [r for s in estimate["sections"].values() for r in s["rows"]]
+    assert all(source["file"].startswith("../../prices/")
+               for r in rows for source in r.get("sources", ()))

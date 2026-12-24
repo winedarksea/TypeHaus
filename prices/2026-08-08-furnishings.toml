@@ -1,0 +1,32 @@
+[sheet]
+kind = "retail"
+seller = "IKEA / Wayfair"
+date = 2026-08-08
+place = "US"
+
+[furnishings]
+"FURN-ARMCHAIR-35" = { material = { low = 200, high = 1200 }, note = "Armchair, 35 in., loose furniture, unit only." }
+"FURN-BAR-STOOL" = { material = { low = 60, high = 350 }, note = "Bar stool, unit only." }
+"FURN-BOOKCASE-BILLY-31" = { material = { low = 69.99, high = 89.99 }, date = 2026-10-07, seller = "IKEA", note = "IKEA BILLY bookcase 002.638.50, white, 31-1/2 x 79-1/2 in.; confirm price at order." }
+"FURN-BOOKCASE-HEMNES-35" = { material = { low = 329, high = 329 }, date = 2026-10-07, seller = "IKEA", note = "IKEA HEMNES bookcase, white stain and light brown, unit only." }
+"FURN-BED-KING" = { material = { low = 400, high = 2500 }, note = "Not used now. King bed, unit only." }
+"FURN-DESK-48" = { material = { low = 120, high = 600 }, note = "48 in. desk, unit only." }
+"FURN-DRESSER-HEMNES-63" = { material = { low = 449.99, high = 449.99 }, date = 2026-10-03, seller = "IKEA", note = "IKEA HEMNES 63 in. dresser, white stain, unit only." }
+"FURN-DESK-CHAIR" = { material = { low = 100, high = 600 }, note = "Desk chair, unit only." }
+"FURN-DINING-2-36" = { material = { low = 120, high = 600 }, note = "36 in. two-seat dining table, unit only." }
+"FURN-DINING-8" = { material = { low = 500, high = 3000 }, note = "Not used now. 8 ft dining table, unit only." }
+"FT-DINING-8-OPEN-CORNERS" = { material = { low = 500, high = 3000 }, note = "Not used now. 8 ft dining table with open corners, unit only." }
+"FURN-DINING-CHAIR" = { material = { low = 60, high = 350 }, note = "Dining chair, unit only." }
+"FURN-CANTILEVER-CHAIR" = { material = { low = 140, high = 140 }, date = 2026-10-14, seller = "IKEA", note = "IKEA LYCKAN chair, birch veneer, unit only." }
+"FURN-PLANT-18" = { material = { low = 30, high = 150 }, note = "18 in. indoor plant." }
+"FURN-DESK-MITTZON-47" = { material = { low = 450, high = 600 }, date = 2026-10-29, seller = "IKEA", note = "IKEA MITTZON 47 in. electric sit-stand desk; confirm price at order." }
+"FURN-CHESS-TABLE-315" = { material = { low = 150, high = 850 }, date = 2026-10-29, seller = "Acme / Lamps Plus", note = "31 in. chess or game table with drawer." }
+"FURN-FIDDLE-LEAF-FIG-24" = { material = { low = 94, high = 200 }, date = 2026-10-29, seller = "Home Depot", note = "Fiddle leaf fig, 5-6 ft, plus a floor planter." }
+"FURN-QUEEN-BED" = { material = { low = 250, high = 800 }, date = 2026-10-29, note = "Queen bed with a simple frame, unit only." }
+"FURN-BED-FULL" = { material = { low = 200, high = 1200 }, note = "Full bed, unit only." }
+"FURN-ROCKING-CHAIR-30" = { material = { low = 150, high = 700 }, note = "30 in. rocking chair, unit only." }
+"FURN-END-22" = { material = { low = 40, high = 200 }, note = "22 in. end table, unit only." }
+"FURN-SOFA-84" = { material = { low = 500, high = 3000 }, note = "Not used now. 84 in. sofa, unit only." }
+"FT-SOFA-84-SEAT-BAND" = { material = { low = 500, high = 3000 }, note = "Not used now. 84 in. sofa, unit only." }
+"FT-LIVING-SOFA-84-TABLE-GAP" = { material = { low = 500, high = 3000 }, note = "84 in. living room sofa, unit only." }
+"FT-LIVING-PUZZLE-COFFEE-TABLE" = { material = { low = 217.99, high = 217.99 }, date = 2026-10-05, seller = "Wayfair", note = "Wayfair lift-top puzzle coffee table, unit only, excluding tax, delivery and assembly." }

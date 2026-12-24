@@ -1,0 +1,16 @@
+[sheet]
+kind = "guide"
+seller = "homeguide.com / angi.com"
+date = 2026-08-08
+place = "US"
+
+[ducts]
+"exhaust" = { material = { low = 3, high = 8 }, labour = { low = 5, high = 12 }, note = "Exhaust duct fallback per LF, round sheet metal, material and labour." }
+"outdoor_air" = { material = { low = 6, high = 13 }, labour = { low = 8.5, high = 19 }, note = "Outdoor air duct fallback per LF, sheet metal, material and labour." }
+"return" = { material = { low = 7, high = 13 }, labour = { low = 12, high = 28 }, note = "Return duct fallback per LF, shop-fabricated sheet metal, material and labour." }
+"return:galvanized" = { material = { low = 7, high = 13 }, labour = { low = 12, high = 28 }, note = "Shop-fabricated rectangular galvanized return trunk per LF, material and labour." }
+"supply" = { material = { low = 7, high = 13 }, labour = { low = 12, high = 28 }, note = "Supply duct fallback per LF, shop-fabricated sheet metal, material and labour." }
+"supply:galvanized" = { material = { low = 7, high = 13 }, labour = { low = 12, high = 28 }, note = "Shop-fabricated rectangular galvanized supply trunk per LF, material and labour." }
+
+[duct_fittings]
+"elbow-adj-90-8in" = { material = { low = 11.01, high = 22 }, kind = "retail", date = 2026-11-04, seller = "SupplyHouse", note = "8 in. adjustable 26 ga duct elbow, material only; make-up labour is in the duct per-foot rate." }

@@ -1,0 +1,47 @@
+[sheet]
+kind = "guess"
+place = "US"
+
+[placeables]
+"FX-VANITY-30-SEKTION" = { material = { low = 304, high = 360 }, labour = { low = 220, high = 510 }, kind = "list", date = 2026-10-24, seller = "IKEA", note = "IKEA SEKTION 30 in. vanity cabinet with its ledger. The rail is itemised separately. Labour is setting it." }
+"FX-VANITY-24-SEKTION-SS" = { material = { low = 260, high = 320 }, labour = { low = 200, high = 470 }, kind = "list", date = 2026-10-24, seller = "IKEA", note = "IKEA SEKTION 24 in. vanity cabinet with its ledger. The rail is itemised separately. Labour is setting it." }
+"FX-SUNNERSTA-BAR-SINK" = { material = 0, labour = { low = 100, high = 200 }, note = "Labour only for setting the mini-kitchen's sink. The sink itself is in the kitchenette row." }
+"PROD-SS-LAV-16X13" = { material = { low = 250, high = 450 }, labour = { low = 100, high = 200 }, note = "Stainless 16 x 13 in. lavatory basin, set and connected." }
+"PROD-CORIAN-GLACIER-WHITE" = { material = 0, labour = 0, note = "Zero: the fabricated solid-surface area bills in countertops, not here." }
+"PROD-DEARBORN-707BN-1" = { material = { low = 45, high = 80 }, labour = { low = 50, high = 100 }, note = "Dearborn 707BN brushed-nickel item. Material band and fitting labour." }
+"PROD-MOEN-6702" = { material = 0, labour = 0, note = "Zero: the faucet is counted once in the faucet allowance, not here." }
+"PROD-MOEN-6702BN" = { material = 0, labour = 0, note = "Zero: the faucet is counted once in the faucet allowance, not here." }
+"PROD-KRAUS-KBF-1401-SFS" = { material = 0, labour = 0, note = "Zero: the faucet is counted once in the faucet allowance, not here." }
+"PROD-DURAVIT-B21010001U10" = { material = 0, labour = 0, note = "Zero: the faucet is counted once in the faucet allowance, not here." }
+"FX-VANITY-24-SHALLOW" = { material = 0, labour = 0, note = "Not used now. A retired shallow 24 in. vanity type kept at zero." }
+"FX-VANITY-30-SHALLOW" = { material = 0, labour = 0, note = "Not used now. A retired shallow 30 in. vanity type kept at zero." }
+"FX-VANITY-30-SINGLE" = { material = 0, labour = 0, note = "Not used now. A retired single-bowl 30 in. vanity type kept at zero." }
+"FX-VANITY-36-SHALLOW" = { material = 0, labour = 0, note = "Not used now. A retired shallow 36 in. vanity type kept at zero." }
+"FX-VANITY-36-SINGLE" = { material = 0, labour = 0, note = "Not used now. A retired single-bowl 36 in. vanity type kept at zero." }
+"FX-TOTO-AP-WH" = { material = { low = 600, high = 1100 }, labour = { low = 210, high = 500 }, kind = "retail", date = 2026-09-06, note = "TOTO AP wall-hung bowl, set and connected. Its frame, concealed tank and actuator plate bill in the carrier allowance." }
+"FX-DURAVIT-DCODE-070545" = { material = { low = 250, high = 450 }, labour = { low = 250, high = 500 }, note = "Duravit D-Code basin, bowl only. Its trap and faucet bill in their own rows; labour is set and connect." }
+"FX-TOTO-CARLYLE-II" = { material = { low = 700, high = 1250 }, labour = { low = 110, high = 260 }, kind = "retail", date = 2026-09-06, note = "TOTO Carlyle II toilet, set and connected. Bidet seats are separate purchases, not in this row." }
+"FX-TOTO-AQUIA-IV" = { material = { low = 500, high = 900 }, labour = { low = 110, high = 260 }, kind = "retail", date = 2026-09-06, note = "TOTO Aquia IV toilet, set and connected. Its Kohler seat is inside the material band." }
+"FX-TOTO-AQUIA-IV-FLOOR" = { material = { low = 500, high = 900 }, labour = { low = 110, high = 260 }, kind = "retail", date = 2026-09-06, note = "TOTO Aquia IV toilet on a floor-fed stop, set and connected. Same band as the other Aquia IV row." }
+"FX-TOTO-DRAKE" = { material = { low = 240, high = 520 }, labour = { low = 110, high = 260 }, kind = "retail", date = 2026-09-06, note = "TOTO Drake toilet, set and connected." }
+"FX-SHOWER-36-COMBO" = { material = { low = 450, high = 1200 }, labour = { low = 220, high = 510 }, note = "Not used now. A 36 in. square shower with a combo head and valve, set on a pan and surround." }
+"FX-SHOWER-36-THERMO-COMBO" = { material = { low = 1970, high = 4120 }, labour = { low = 560, high = 1300 }, date = 2026-10-12, note = "Thermostatic 36 in. shower: pan and kit surround, solid-surface base, thermostatic trim, combo head and glass. Glass is the widest part; a glazier's measure would narrow it." }
+"FX-TUBSHOWER-60-DIVERTED" = { material = { low = 900, high = 2200 }, labour = { low = 450, high = 1050 }, kind = "retail", date = 2026-10-29, note = "Tub-shower with a diverter: Sterling Ensemble insert with its trim, head and handshower. Labour is the tub set and its connection." }
+"FX-TUBSHOWER-60-DIVERTED-RH" = { material = { low = 900, high = 2200 }, labour = { low = 450, high = 1050 }, kind = "retail", date = 2026-10-29, note = "Right-drain version of the diverted tub-shower insert, with the same band and labour as the left-drain row." }
+"FX-KOHLER-UNDERSCORE-6032" = { material = { low = 2490, high = 2560 }, labour = { low = 430, high = 1050 }, kind = "retail", date = 2026-10-22, seller = "Ferguson / Ultra Design Center", note = "Kohler Underscore 60 x 32 drop-in tub with a heated surface. Material band comes from search snippets, not a supplier quote; labour is a drop-in set on a mortar bed." }
+"FX-MOEN-ALIGN-ROMAN" = { material = { low = 770.84, high = 904.28 }, labour = { low = 0, high = 0 }, kind = "retail", date = 2026-10-22, seller = "Moen", note = "Moen T393 chrome tub filler with its 4794 rough-in valve. The required limiting-device allowance is added on top, not in this band. Labour is nil; the bath set carries it." }
+"REG-T-FILTER-GRILLE-10" = { material = { low = 25, high = 60 }, labour = { low = 25, high = 60 }, date = 2026-10-12, note = "Shower-intake return grille, 10 x 10 in., with a MERV 8-11 filter. Estimate." }
+"REG-T-NOZZLE-DAMPER-4" = { material = { low = 40, high = 120 }, labour = { low = 30, high = 70 }, date = 2026-10-12, note = "Shower ceiling nozzle, 4 in. round and adjustable, with a gravity backdraft damper. Estimate." }
+"REG-T-SAUNA-VENT-SUP" = { material = { low = 85, high = 120 }, labour = { low = 20, high = 50 }, date = 2026-10-29, note = "Closeable aspen air hatch for the sauna supply, with shipping and a round-to-rectangular boot. Estimates. Labour is the boot, cutout and trim." }
+"REG-T-SAUNA-VENT-EXH" = { material = { low = 85, high = 120 }, labour = { low = 20, high = 50 }, date = 2026-10-29, note = "Closeable aspen air hatch for the sauna exhaust, with shipping and a round-to-rectangular boot. Estimates. Labour is the boot, cutout and trim." }
+"PROD-AIR-LOUVER-814" = { material = { low = 34, high = 40 }, labour = { low = 5, high = 15 }, kind = "retail", seller = "Ferguson", note = "Louvre for the air box, set in the box and keyed at commissioning. Labour covers the set and key." }
+"REG-T-HP-STAIR-SIDE" = { material = { low = 100, high = 155 }, labour = { low = 40, high = 85 }, note = "Stair register: a 12 x 6 in. aluminium sidewall and its box, included once. The straight 4 in. branch bills by the foot in duct runs." }
+"REG-T-HP-FLOOR-0612" = { material = { low = 40, high = 95 }, labour = { low = 18, high = 45 }, note = "6 x 12 in. aluminium floor register. Price not read; aluminium is expected to run well above steel." }
+"REG-T-HP-RET-FILTER" = { material = { low = 60, high = 130 }, labour = { low = 18, high = 45 }, note = "24 x 12 in. hinged filter-back return grille. Its filters are an owner consumable and are not in the build." }
+"REG-T-HP-RET-FILTER-1212" = { material = { low = 35, high = 80 }, labour = { low = 18, high = 45 }, note = "12 x 12 in. filter-back return grille with a stocked filter. Labour covers setting it." }
+"REG-T-HP-RET-FILTER-1212-WALL" = { material = { low = 35, high = 80 }, labour = { low = 18, high = 45 }, note = "12 x 12 in. filter-back return set in a wall face, with its damper locked at a fixed airflow. Labour covers setting it." }
+"REG-T-TRANSFER-MUD-1210" = { material = { low = 30, high = 55 }, labour = { low = 30, high = 70 }, note = "12 x 10 in. aluminium transfer grille set in a panel cut. The lined sleeve is not in this row." }
+"REG-T-TRANSFER-0606" = { material = { low = 30, high = 60 }, labour = { low = 30, high = 70 }, note = "6 x 6 in. transfer grille for an offset pair, with half the bay's sheet-metal liner in the material." }
+"REG-T-XFER-PLANT-1006" = { material = { low = 25, high = 55 }, labour = { low = 30, high = 70 }, note = "10 x 6 in. transfer grille with a damper, one of a pair. Estimate." }
+"REG-T-XFER-STUDY-1006" = { material = { low = 12, high = 30 }, labour = { low = 15, high = 40 }, note = "Plain 10 x 6 in. transfer grille, one of a pair. Estimate." }
+"PROD-AIR-XFER-SLEEVE-10X6" = { material = { low = 20, high = 50 }, labour = { low = 40, high = 90 }, note = "Shop sleeve for a 10 x 6 in. transfer, with membrane taping. Estimate." }

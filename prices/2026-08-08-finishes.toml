@@ -1,0 +1,25 @@
+[sheet]
+kind = "guide"
+seller = "homeguide.com / homeadvisor.com"
+date = 2026-08-08
+place = "US"
+
+[floor_heat]
+"electric" = { material = { low = 2.3, high = 3.3 }, labour = { low = 1.5, high = 3.25 }, kind = "list", date = 2026-10-29, seller = "Schluter", url = "https://www.schluter.com/schluter-us/es_US/projects/print/0a7a93c1-b415-42d1-a0e2-afd3d4f41cf51700324834181", note = "Electric floor heat cable only, per foot, blended over 120 V cable zones. Membrane is in floor finishes and thermostats in placeables." }
+
+[floor_finishes]
+"carpet" = { material = { low = 1.5, high = 4 }, labour = { low = 1, high = 2.25 }, tax_included = true, note = "Not used now. Generic carpet per SF; labour includes pad and tack strip." }
+"carpet-pad" = { material = { low = 0.35, high = 1 }, labour = { low = 0, high = 0 }, tax_included = true, note = "Rebond carpet pad material; labour is in the carpet rate." }
+"coated-concrete" = { material = { low = 1.25, high = 3 }, labour = { low = 2.75, high = 7 }, date = 2026-09-12, seller = "Signature Floor Prep", place = "US-MN", tax_included = true, note = "Not used now. Concrete cap coating: grind to CSP 2-3, moisture-mitigating primer and matte two-part urethane topcoat. Concrete billed elsewhere." }
+"lvp" = { material = { low = 4.09, high = 5.69 }, labour = { low = 1.5, high = 3.25 }, kind = "retail", date = 2026-10-29, seller = "Kennedy Tile / Hurst", tax_included = true, note = "Karndean Cotton Oak vinyl plank, 7 mm with backing, per SF; no separate underlay. Placeholder price until a local quote." }
+"polished-concrete" = { material = { low = 0.75, high = 2 }, labour = { low = 3.5, high = 7 }, date = 2026-08-21, seller = "concretenetwork.com / homeguide.com", tax_included = true, note = "Not used now. Cream polish grind with densifier and guard, per SF; concrete billed elsewhere. Small jobs tend to bill as a lump." }
+"rubber" = { material = { low = 3, high = 8 }, labour = { low = 1.5, high = 3.5 }, tax_included = true, note = "Not used now. 8 mm glue-down rubber roll flooring, per SF; substrate prep excluded." }
+"sealed-concrete" = { material = { low = 0.35, high = 1.2 }, labour = { low = 0.75, high = 2 }, tax_included = true, note = "Concrete densifier and two sealer coats, no grinding, per SF. The slab is billed in concrete." }
+"tile" = { material = { low = 3, high = 9 }, labour = { low = 7, high = 14 }, tax_included = true, note = "Generic floor tile, set, per SF." }
+
+[stair_kits]
+"PROD-MYLEN-CONDOR-60" = { material = { low = 3250, high = 4850 }, labour = { low = 900, high = 1900 }, kind = "list", date = 2026-12-21, seller = "Mylen / Home Depot", note = "Mylen Condor 60 spiral stair kit with freight and 1/8 in EPDM tread covers; labour is two people, 1 to 1.5 days. Allowance; exact kit price unread." }
+
+[railings]
+"RAILING-EXT-ALUMINUM-SURFACE" = { material = { low = 30, high = 45 }, labour = { low = 25, high = 40 }, kind = "retail", seller = "Menards", note = "Williams 42 in. aluminium guard, surface mounted, per LF with posts and base. Excludes concrete anchors, column brackets, blocking and stair panel premium." }
+"RAILING-EXT-ALUMINUM-ADA-HANDRAIL" = { material = { low = 40, high = 50 }, labour = { low = 15, high = 25 }, kind = "retail", date = 2026-10-30, seller = "Menards", note = "Williams ADA pipe handrail and return kit per LF, fixed to the guard end posts." }

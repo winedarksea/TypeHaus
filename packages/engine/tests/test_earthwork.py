@@ -11,6 +11,7 @@ import pytest
 from _helpers import CATLIN
 from shapely.geometry import Point, Polygon, box
 
+from typehaus.cli.price_file import load_prices
 from typehaus.resolve.excavation_slices import Hole, levels, slice_hole
 from typehaus.takeoff.excavation import excavation_takeoff
 
@@ -70,7 +71,7 @@ def test_takeoff_matches_the_hand_note_and_the_allowances_are_gone(catlin_model_
     rows = {row["item"]: float(row["quantity"]) for row in excavation_takeoff(catlin_model_ro)}
     for item, (hand, tolerance) in HAND.items():
         assert rows[item] == pytest.approx(hand, rel=tolerance), item
-    prices = (CATLIN / "prices.toml").read_text()
-    for retired in ("foundation-free-draining-backfill =",
-                    "site-excavation-sunken-garden-drained-backfill ="):
-        assert retired not in prices
+    allowances = load_prices(CATLIN).allowances
+    for retired in ("foundation-free-draining-backfill",
+                    "site-excavation-sunken-garden-drained-backfill"):
+        assert retired not in allowances

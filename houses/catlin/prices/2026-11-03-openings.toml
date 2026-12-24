@@ -1,0 +1,56 @@
+[sheet]
+kind = "guess"
+place = "US"
+
+[openings]
+"WT-1424-TT" = { material = { low = 520, high = 1000 }, labour = { low = 115, high = 235 }, date = 2026-10-31, note = "14x24 Aliplast Max Light tilt-turn, on the operable small-window band; fabricator quote needed." }
+"WT-1424-TT-T" = { material = { low = 670, high = 1250 }, labour = { low = 115, high = 240 }, date = 2026-10-31, note = "14x24 Max Light tilt-turn, tempered (flat per-unit adder)." }
+"WT-1424-FIX" = { material = { low = 400, high = 780 }, labour = { low = 105, high = 215 }, note = "14x24 Drutex Alucover fixed window, at 75-80% of the operable unit." }
+"WT-1424-FIX-T" = { material = { low = 550, high = 1030 }, labour = { low = 105, high = 220 }, note = "14x24 fixed window, tempered (flat per-unit adder)." }
+"WT-1436" = { material = { low = 535, high = 1025 }, labour = { low = 125, high = 255 }, note = "14x36 window, priced between the neighbouring 14 in sizes. Catalog only." }
+"WT-2464" = { material = { low = 760, high = 1430 }, labour = { low = 170, high = 370 }, note = "24x64 window, over the first united-inch band. Catalog only." }
+"WT-2764" = { material = { low = 790, high = 1490 }, labour = { low = 175, high = 380 }, note = "27x64 window, over the first united-inch band. Catalog only." }
+"WT-2754" = { material = { low = 720, high = 1360 }, labour = { low = 170, high = 365 }, date = 2026-11-13, note = "27x54 Max Light tilt-turn egress window, over the first united-inch band; scaled, no quote." }
+"WT-2736-FIX" = { material = { low = 420, high = 820 }, labour = { low = 145, high = 300 }, date = 2026-10-21, note = "27x36 fixed window, design allowance at 75-80% of operable material." }
+"WT-2736-FIX-T" = { material = { low = 570, high = 1070 }, labour = { low = 150, high = 310 }, date = 2026-10-21, note = "27x36 fixed tempered window, fixed allowance plus flat tempered adder." }
+"WT-2748" = { material = { low = 670, high = 1265 }, labour = { low = 168, high = 358 }, date = 2026-11-13, note = "27x48 Max Light tilt-turn egress window; scaled from the 27x54, no quote." }
+"WT-2748-T" = { material = { low = 820, high = 1515 }, labour = { low = 173, high = 365 }, date = 2026-11-13, note = "27x48 tempered Max Light tilt-turn egress window; scaled, no quote." }
+"WT-2748-FIX-T" = { material = { low = 660, high = 1240 }, labour = { low = 163, high = 345 }, date = 2026-08-29, note = "27x48 fixed tempered window; scaled allowance." }
+"WT-3048" = { material = { low = 700, high = 1320 }, labour = { low = 185, high = 390 }, date = 2026-11-13, note = "30x48 Max Light tilt-turn egress window, two-person set; scaled, no quote." }
+"WT-2736-TT" = { material = { low = 550, high = 1050 }, labour = { low = 155, high = 320 }, date = 2026-10-21, note = "27x36 Drutex IGLO Energy Alucover tilt-turn, on the casement band. Placeholder pending dealer quote with freight and duty." }
+"WT-2748-TT" = { material = { low = 670, high = 1265 }, labour = { low = 168, high = 358 }, date = 2026-10-21, note = "27x48 Drutex tilt-turn, on the casement band. Placeholder pending dealer quote." }
+"WT-2748-TT-T" = { material = { low = 820, high = 1515 }, labour = { low = 173, high = 365 }, date = 2026-10-21, note = "27x48 Drutex tempered tilt-turn, on the casement band. Placeholder pending dealer quote." }
+"WT-3048-TT" = { material = { low = 700, high = 1320 }, labour = { low = 185, high = 390 }, date = 2026-10-21, note = "30x48 Drutex tilt-turn, on the casement band. Placeholder pending dealer quote." }
+"WT-3048-TT-T" = { material = { low = 850, high = 1570 }, labour = { low = 190, high = 405 }, date = 2026-10-21, note = "30x48 Drutex tempered tilt-turn, on the casement band. Placeholder pending dealer quote." }
+"WT-6348-FIX" = { material = { low = 1000, high = 1900 }, labour = { low = 235, high = 470 }, date = 2026-10-16, note = "Not used now. 63x48 fixed picture window, scaled per united inch with the fixed discount; two-person set." }
+"WT-8448-FIX" = { material = { low = 1190, high = 2270 }, labour = { low = 280, high = 560 }, date = 2026-11-16, note = "Three mulled fixed lites (WT-8448), scaled by united inches from the 63x48; no mulled-unit quote." }
+"WT-2736-HP" = { material = { low = 750, high = 1500 }, labour = { low = 195, high = 390 }, note = "27x36 U-0.14 fixed window (laminated inner lite). Catalog only." }
+"WT-2754-HP" = { material = { low = 670, high = 1340 }, labour = { low = 215, high = 430 }, date = 2026-10-29, note = "27x54 U-0.14 fixed window: fixed casement material plus laminated inner lite, two-person set." }
+"WT-3048-HP" = { material = { low = 660, high = 1300 }, labour = { low = 235, high = 470 }, date = 2026-10-29, note = "30x48 U-0.14 fixed window: fixed casement material plus laminated inner lite; two-person set is mandatory." }
+"DT-EXT-FRENCH60-CATALOG" = { material = { low = 1300, high = 2900 }, labour = { low = 450, high = 1050 }, date = 2026-10-25, note = "French door pair allowance at revised rough openings; not a catalog quote." }
+"DT-EXT-SWING36" = { material = { low = 500, high = 1600 }, labour = { low = 320, high = 720 }, date = 2026-10-25, note = "Opaque Therma-Tru Smooth-Star 36 in prehung exterior door, single bore; field paint billed separately." }
+"DT-EXT-SWING32-G" = { material = { low = 1023, high = 1100 }, labour = { low = 320, high = 720 }, kind = "retail", date = 2026-10-27, seller = "HD Supply", note = "MMI Z0364688R 32x80 right-hand outswing door with 6-9/16 composite frame, delivered; hardware and paint billed separately." }
+"DT-INT-SWING24" = { material = { low = 145, high = 480 }, labour = { low = 115, high = 240 }, date = 2026-11-03, note = "24 in flush hollow-core prehung door with seals; labour is hanging. Casing and hardware bill elsewhere. Catalog only." }
+"DT-INT-SWING24-PRIV" = { material = { low = 145, high = 175 }, labour = { low = 115, high = 240 }, date = 2026-11-03, note = "24 in flush hollow-core prehung privacy door, hung. Casing and hardware bill elsewhere." }
+"DT-INT-ACCESS24" = { material = { low = 60, high = 190 }, labour = { low = 95, high = 200 }, date = 2026-08-29, note = "24x36 access door: flush hollow-core blank cut into a site-built jamb, no casing." }
+"DT-INT-CLOSET24" = { material = { low = 125, high = 410 }, labour = { low = 115, high = 240 }, date = 2026-09-05, note = "24 in by 6 ft finished closet door with casing-ready painted jamb, hung." }
+"DT-INT-CLOSET32" = { material = { low = 135, high = 430 }, labour = { low = 115, high = 240 }, date = 2026-11-09, note = "32 in prehung closet door cut down, hung." }
+"DT-INT-STEEL24-LITE" = { material = { low = 450, high = 1100 }, labour = { low = 150, high = 320 }, date = 2026-10-30, note = "24x80 hollow-metal door, knock-down steel frame, small tempered lite and spring hinges; special order, estimated." }
+"DT-INT-SWING30" = { material = { low = 150, high = 175 }, labour = { low = 115, high = 240 }, date = 2026-11-03, note = "30 in flush hollow-core prehung passage door, hung." }
+"DT-INT-SWING30-PRIV" = { material = { low = 150, high = 175 }, labour = { low = 115, high = 240 }, date = 2026-11-03, note = "30 in flush hollow-core prehung privacy door, hung." }
+"DT-INT-SWING30-PRIV-SOLID" = { material = { low = 340, high = 640 }, labour = { low = 140, high = 280 }, note = "30 in solid-core prehung privacy door with kerf seal set and door-bottom sweep." }
+"DT-INT-SWING32" = { material = { low = 155, high = 180 }, labour = { low = 115, high = 240 }, date = 2026-11-03, note = "32 in flush hollow-core prehung passage door, hung." }
+"DT-INT-SWING32-PRIV" = { material = { low = 155, high = 180 }, labour = { low = 115, high = 240 }, date = 2026-11-03, note = "32 in flush hollow-core prehung privacy door, hung." }
+"DT-INT-SWING32-PRIV-SOLID" = { material = { low = 300, high = 550 }, labour = { low = 115, high = 240 }, date = 2026-11-03, note = "32 in solid-core prehung privacy door, hung." }
+"DT-INT-SWING32-PRIV-SOLID-SEALED" = { material = { low = 345, high = 650 }, labour = { low = 140, high = 280 }, date = 2026-11-09, note = "32 in solid-core prehung privacy door with kerf seal set and sweep." }
+"DT-INT-STEEL36-KEYED" = { material = { low = 270, high = 500 }, labour = { low = 140, high = 300 }, date = 2026-11-03, note = "36 in insulated steel prehung ordered without sill, with jamb weatherstrip and door sweep. Keyed lockset is in hardware." }
+"DT-INT-SAUNA24" = { material = { low = 600, high = 1300 }, labour = { low = 150, high = 320 }, note = "Stock insulated all-wood sauna door with handle, catch and hinges, hung on the cedar jamb billed in trim." }
+"DT-INT-STEEL30-SEALED" = { material = { low = 380, high = 500 }, labour = { low = 180, high = 380 }, note = "30 in sealed insulated steel prehung door with jamb extension, Menards class." }
+"DT-INT-DOUBLE60" = { material = { low = 460, high = 1150 }, labour = { low = 255, high = 500 }, date = 2026-11-03, note = "60 in flush solid-core double door with jamb and head gaskets and astragal." }
+"DT-POCKET-INT-36" = { material = { low = 175, high = 590 }, labour = { low = 260, high = 560 }, note = "36 in pocket door slab, including frame setting before drywall and hanging. Frame kit is counted in hardware." }
+"DT-POCKET-INT-36-PRIV" = { material = { low = 175, high = 590 }, labour = { low = 260, high = 560 }, note = "Not used now. 36 in privacy pocket door slab and installation; frame kit in hardware." }
+"DT-INT-BYPASS48" = { material = { low = 220, high = 380 }, labour = { low = 100, high = 220 }, date = 2026-11-20, note = "Johnson 138F482D bypass set with two 24x80 flush hollow-core slabs, installed. Casing billed in trim." }
+"DT-INT-SWING32-TRIMLESS-PUSH" = { material = { low = 550, high = 1350 }, labour = { low = 450, high = 900 }, date = 2026-10-05, note = "Push-set 32 in solid-core door in a kerfed hardwood jamb with hinges, seals, auto door bottom and saddle. L-bead bills in drywall trims." }
+"DT-INT-SWING30-GLAZED-TRIMLESS" = { material = { low = 525, high = 1320 }, labour = { low = 400, high = 800 }, note = "Tempered-glass wood door in a kerfed jamb with butts, seals and magnetic holder; no door bottom or saddle. L-bead and lever billed elsewhere." }
+"DT-INT-BOOKCASE30" = { material = { low = 1400, high = 3500 }, labour = { low = 500, high = 1150 }, date = 2026-11-01, note = "Custom Murphy Door bookcase unit with shelves, jamb and concealed pivot, installed. Its factory casing is not installed; oak casing bills in trim." }
+"None" = { material = { low = 20, high = 55 }, labour = { low = 85, high = 210 }, date = 2026-08-20, note = "Cased opening finished as a drywall return: corner bead on three edges of two faces, mud and sand. Mostly labour." }

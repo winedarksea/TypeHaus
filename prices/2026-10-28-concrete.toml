@@ -1,0 +1,30 @@
+[sheet]
+kind = "guide"
+seller = "MnDOT"
+date = 2026-10-28
+place = "US"
+
+[concrete]
+"footing" = { material = { low = 203, high = 255 }, labour = { low = 85, high = 210 }, date = 2026-10-11, seller = "homeblue.com / concretecalculate.com", place = "US-MN", note = "Placed footing concrete per cubic yard: 5,000 psi ready-mix with macro fibre, air where exposed, and form boards, stakes and keyway consumables. Bar bills by weight in reinforcement." }
+"slab" = { material = { low = 200, high = 250 }, labour = { low = 190, high = 435 }, date = 2026-08-27, seller = "CalcShed / Concrete Network", place = "US-MN", note = "Slab-on-grade concrete per cubic yard: ready-mix with fibre reinforcement and no mesh, placed, screeded and finished. The vapour retarder and base stone bill as envelope layers, not here." }
+
+[site]
+"drain_tile" = { installed = { low = 12, high = 30 }, unit = "SF", kind = "retail", date = 2026-10-29, seller = "ADS", note = "4 in perforated footing drain pipe with sock, fittings and cleanouts, laid in an open trench, priced per SF of plan area (3 per LF). Washed stone and digging bill elsewhere." }
+"footing:FOOTING_STONE_20" = { material = { low = 55, high = 85 }, labour = { low = 60, high = 140 }, date = 2026-09-15, place = "US-MN", note = "Crushed stone footing (1/16 to 1/2 in), per cubic yard, plate-compacted in lifts up to 8 in per IRC R403.5. Assumes delivery with the #57 stone order." }
+
+[wall_structure]
+"FOUNDATION_WALL_12_INT" = { installed = { low = 470, high = 780 }, date = 2026-08-20, seller = "homeguide.com / angi.com", note = "Not used now. Placed concrete per cubic yard for a 12-inch interior foundation wall, kept for a revert to a poured wall. No steel is in the rate." }
+"RETAINING_BLOCK_12" = { material = { low = 15, high = 26 }, labour = { low = 10, high = 25 }, unit = "SF", date = 2026-08-27, seller = "homewyse.com", note = "Dry-stacked segmental block per square foot of face, with geogrid, drainage stone and compacted lifts; no concrete in it. Caps are in the face; the levelling pad bills in footing bedding." }
+
+[footing_bedding]
+"ASTM C33 #57 washed crushed stone" = { material = { low = 50, high = 75 }, date = 2026-08-20, place = "US-MN", note = "#57 washed crushed stone (ASTM C33), per CY delivered in full truckloads. Excludes spreading, levelling and compacting, which is excavator work." }
+
+[excavation]
+"cut" = { installed = { low = 11, high = 22 }, date = 2026-10-29, place = "US-MN", note = "Machine excavation per bank CY, including footing beds and interiors: excavator, operator and labourer, with benching and trimming." }
+"backfill" = { installed = { low = 10, high = 25 }, place = "US-MN", note = "Backfill per compacted CY: placing native spoil and drain column stone in lifts of 8 in. or less. The stone is bought separately." }
+"cap" = { installed = { low = 10, high = 35 }, place = "US-MN", note = "Clayey cap per CY from selected spoil, shaped to fall away from the house." }
+"drain-column-stone" = { material = { low = 50, high = 75 }, labour = { low = 0, high = 0 }, place = "US-MN", note = "#57 stone for drain columns, per CY delivered, material only; placing is billed in backfill." }
+"drain-column-geotextile" = { installed = { low = 0.35, high = 0.7 }, unit = "SF", place = "US-MN", note = "Drain column filter geotextile, per SF, on the soil face and top, lapped." }
+
+[reinforcement]
+"#5:hdg-a767" = { material = { low = 1.3, high = 2.15 }, date = 2026-10-11, seller = "wirelessestimator.com / buildermuse.com", note = "#5 hot-dip galvanized (ASTM A767) reinforcing steel per pound." }

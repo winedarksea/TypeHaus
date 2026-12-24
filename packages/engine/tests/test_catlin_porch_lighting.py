@@ -3,12 +3,12 @@
 from __future__ import annotations
 
 import math
-import tomllib
 from pathlib import Path
 
 import pytest
 from shapely.geometry import LineString, Point, Polygon
 
+from typehaus.cli.price_file import load_prices
 from typehaus.model.placeable_symbols import model_parts
 from typehaus.model.placeable_symbols._flood_light import (
     FLOOD_BEAM_DEGREES,
@@ -102,5 +102,5 @@ def test_garden_flood_is_scheduled_and_priced_once(catlin_model_ro):
     assert row["count"] == 1 and row["mark"] == "S"
     assert product.wet_rated and not product.full_cutoff
     assert (product.watts, product.lumens, product.cct_k) == (20, 1800, 3000)
-    prices = tomllib.loads((Path(catlin_model_ro.plan.source_root) / "prices.toml").read_text())
-    assert prices["placeables"][product.tag]["material"] == {"low": 80, "high": 250}
+    material = load_prices(Path(catlin_model_ro.plan.source_root)).placeables[product.tag].material
+    assert (material.low, material.high) == (80, 250)

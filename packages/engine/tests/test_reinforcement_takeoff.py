@@ -18,6 +18,7 @@ merely possible.
 
 from __future__ import annotations
 
+import shutil
 import tempfile
 from pathlib import Path
 
@@ -177,7 +178,9 @@ def test_pricing_reinforcement_against_an_inclusive_rate_is_a_hard_error() -> No
                       .replace("wall_structure = false", "wall_structure = true")
 
     with tempfile.TemporaryDirectory() as tmp:
-        house = Path(tmp)
+        house = Path(tmp) / "houses" / "catlin"
+        shutil.copytree(_CATLIN / "prices", house / "prices")
+        shutil.copytree(_CATLIN.parents[1] / "prices", Path(tmp) / "prices")
         (house / "prices.toml").write_text(inclusive)
         with pytest.raises(ValueError) as excinfo:
             load_prices(house)

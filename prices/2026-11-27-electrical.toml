@@ -1,0 +1,26 @@
+[sheet]
+kind = "retail"
+date = 2026-11-27
+place = "US"
+
+[conduit]
+"0.5" = { material = { low = 0.6, high = 1.2 }, labour = { low = 3.5, high = 7.5 }, kind = "guide", date = 2026-08-08, seller = "bhumicalculator.com / designtransitionstudio.com", note = "1/2 in. EMT conduit per LF, pipe and installation labour; fittings billed separately." }
+"0.75" = { material = { low = 0.9, high = 1.8 }, labour = { low = 4, high = 8.5 }, kind = "guide", date = 2026-08-08, seller = "bhumicalculator.com / designtransitionstudio.com", note = "3/4 in. EMT conduit per LF, pipe and installation labour; fittings billed separately." }
+"1.0" = { material = { low = 1.3, high = 2.4 }, labour = { low = 5, high = 10 }, kind = "guide", date = 2026-08-08, seller = "bhumicalculator.com / designtransitionstudio.com", note = "1 in. EMT conduit per LF, pipe and installation labour; fittings billed separately." }
+"1.25" = { material = { low = 1.9, high = 3.4 }, labour = { low = 6, high = 12 }, kind = "guide", date = 2026-08-08, seller = "bhumicalculator.com / designtransitionstudio.com", note = "1-1/4 in. EMT conduit per LF, pipe and installation labour; fittings billed separately." }
+"1.5" = { material = { low = 2.3, high = 4.2 }, labour = { low = 7, high = 14.5 }, kind = "guide", date = 2026-08-08, seller = "bhumicalculator.com / designtransitionstudio.com", note = "1-1/2 in. EMT conduit per LF, pipe and installation labour; fittings billed separately." }
+
+[conduit_fittings]
+"connector PVC 1.25" = { material = { low = 1.17, high = 2 }, seller = "Elliott Electric Supply", note = "1-1/4 in. Sch 80 PVC terminal adapter with locknut, material only." }
+"connector PVC 2" = { material = { low = 2.03, high = 3.5 }, seller = "Elliott Electric Supply", note = "2 in. Sch 80 PVC terminal adapter with locknut, material only." }
+"coupling PVC 1.25" = { material = { low = 0.76, high = 1.5 }, seller = "Elliott Electric Supply", note = "1-1/4 in. PVC socket coupling, material only." }
+"coupling PVC 2" = { material = { low = 1.38, high = 2.5 }, seller = "Elliott Electric Supply", note = "2 in. PVC socket coupling, material only." }
+"elbow PVC 1.25" = { material = { low = 10.94, high = 16 }, seller = "Elliott Electric Supply", note = "1-1/4 in. Sch 80 PVC factory 90 sweep, material only." }
+"elbow PVC 2" = { material = { low = 15.78, high = 22 }, seller = "Elliott Electric Supply", note = "2 in. Sch 80 PVC factory 90 sweep, material only." }
+"pull_box EMT 2" = { material = { low = 24.19, high = 35 }, seller = "Zoro", note = "2 in. EMT LB pull body, set-screw, with cover and gasket, material only." }
+"pull_box PVC 2" = { material = { low = 22.01, high = 30 }, seller = "Elliott Electric Supply", note = "2 in. PVC Type LB pull body with lid, gasket and screws, material only." }
+"strap PVC 1.25" = { material = { low = 3.21, high = 5 }, seller = "Standard Electric Supply", note = "Two-hole clamp for 1-1/4 in. PVC conduit, material only." }
+"strap PVC 2" = { material = { low = 4.06, high = 5.79 }, seller = "Standard Electric Supply", note = "Two-hole clamp for 2 in. PVC conduit, material only." }
+
+[light_run_materials]
+"channel:ED-T-LT-LINEAR-EXT" = { material = { low = 1, high = 2 }, labour = { low = 8.5, high = 16 }, date = 2026-10-28, note = "Exterior aluminium U-channel with clear cover per LF; labour covers ladder work at eaves and rakes and outdoor terminations." }

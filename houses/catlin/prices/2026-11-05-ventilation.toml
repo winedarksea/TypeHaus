@@ -1,0 +1,86 @@
+[sheet]
+kind = "guess"
+date = 2026-11-05
+place = "US"
+
+[ducts]
+"exhaust:semi_rigid:3.0" = { material = { low = 2.25, high = 4.5 }, labour = { low = 2.75, high = 6.5 }, date = 2026-08-30, note = "Not used now. 3 in. semi-rigid exhaust duct per LF, material and labour." }
+"exhaust:semi_rigid:6.0" = { material = { low = 4, high = 8 }, labour = { low = 3.5, high = 8 }, date = 2026-08-30, note = "Not used now. 6 in. semi-rigid exhaust duct per LF, material and labour." }
+"exhaust:galvanized:4.0" = { material = { low = 2.75, high = 5.5 }, labour = { low = 3.25, high = 7.5 }, date = 2026-09-12, note = "4 in. galvanized snap-lock exhaust radial per LF, material and labour." }
+"exhaust:galvanized:6.0" = { material = { low = 4.5, high = 9 }, labour = { low = 4, high = 9 }, date = 2026-09-12, note = "6 in. galvanized exhaust duct per LF, material and labour." }
+"exhaust:galvanized:8.0" = { material = { low = 5.75, high = 11.5 }, labour = { low = 4.5, high = 10 }, date = 2026-09-15, note = "8 in. galvanized exhaust duct per LF; material scales with the steel over 6 in., labour barely changes." }
+"exhaust:galvanized" = { material = { low = 3.5, high = 7 }, labour = { low = 3.5, high = 8 }, date = 2026-09-12, note = "Galvanized exhaust duct fallback per LF for a diameter with no row of its own." }
+"exhaust:semi_rigid" = { material = { low = 2.5, high = 5 }, labour = { low = 3, high = 7 }, date = 2026-08-27, note = "Not used now. Semi-rigid exhaust duct fallback per LF for a diameter with no row." }
+"outdoor_air:galvanized:8.0" = { material = { low = 6.25, high = 12.5 }, labour = { low = 5, high = 11 }, date = 2026-09-15, note = "8 in. galvanized outdoor air duct per LF with its vapour-sealed wrap, material and labour." }
+"outdoor_air:galvanized" = { material = { low = 5, high = 10 }, labour = { low = 4.5, high = 10 }, date = 2026-09-15, note = "Galvanized outdoor air duct fallback per LF for a diameter with no row of its own." }
+"outdoor_air:semi_rigid" = { material = { low = 3.5, high = 7 }, labour = { low = 3.5, high = 8 }, date = 2026-08-27, note = "Not used now. Semi-rigid outdoor air duct per LF, insulated, material and labour." }
+"return:galvanized:4.0" = { material = { low = 2.75, high = 5.5 }, labour = { low = 3.25, high = 7.5 }, date = 2026-09-12, note = "4 in. galvanized snap-lock return radial per LF, material and labour." }
+"return:galvanized:6.0" = { material = { low = 4.5, high = 9 }, labour = { low = 4, high = 9 }, date = 2026-09-12, note = "6 in. galvanized return duct per LF, material and labour." }
+"return:semi_rigid" = { material = { low = 2.5, high = 5 }, labour = { low = 3, high = 7 }, date = 2026-08-27, note = "Not used now. Semi-rigid return duct per LF, material and labour." }
+"supply:semi_rigid:3.0" = { material = { low = 2.25, high = 4.5 }, labour = { low = 2.75, high = 6.5 }, date = 2026-08-30, note = "Not used now. 3 in. semi-rigid supply radial per LF, material and labour." }
+"supply:semi_rigid:6.0" = { material = { low = 4, high = 8 }, labour = { low = 3.5, high = 8 }, date = 2026-08-30, note = "Not used now. 6 in. semi-rigid supply riser per LF, material and labour." }
+"supply:semi_rigid" = { material = { low = 2.75, high = 5.5 }, labour = { low = 3, high = 7 }, date = 2026-08-27, note = "Not used now. Semi-rigid supply duct fallback per LF for a diameter with no row." }
+"supply:galvanized:4.0" = { material = { low = 2.75, high = 5.5 }, labour = { low = 3.25, high = 7.5 }, date = 2026-09-12, note = "4 in. galvanized snap-lock supply radial per LF, material and labour." }
+"supply:galvanized:6.0" = { material = { low = 4.5, high = 9 }, labour = { low = 4, high = 9 }, date = 2026-09-12, note = "6 in. galvanized supply duct per LF, material and labour." }
+
+[duct_fittings]
+"elbow-90-3in" = { material = { low = 3, high = 8 }, date = 2026-08-25, note = "Not used now. 3 in. semi-rigid duct 90 bend, material only." }
+"elbow-90-4in" = { material = { low = 6, high = 14 }, note = "4 in. die-stamped 90 duct elbow, material only; make-up labour is in the duct per-foot rate." }
+"elbow-45-4in" = { material = { low = 6, high = 14 }, note = "4 in. die-stamped 45 duct elbow, material only; make-up labour is in the duct per-foot rate." }
+"elbow-90-6in" = { material = { low = 9, high = 20 }, note = "6 in. die-stamped 90 duct elbow, material only; make-up labour is in the duct per-foot rate." }
+"elbow-90-8in" = { material = { low = 14, high = 30 }, note = "8 in. die-stamped 90 duct elbow, material only; make-up labour is in the duct per-foot rate." }
+"elbow-adj-90-4in" = { material = { low = 4, high = 10 }, note = "4 in. adjustable duct elbow, material only; make-up labour is in the duct per-foot rate." }
+"elbow-adj-90-6in" = { material = { low = 9, high = 22 }, note = "6 in. adjustable duct elbow, material only; make-up labour is in the duct per-foot rate." }
+"elbow-90-12x10" = { material = { low = 30, high = 80 }, note = "12 x 10 shop-fabricated rectangular duct 90, material only." }
+"elbow-90-12x6" = { material = { low = 25, high = 70 }, note = "12 x 6 shop-fabricated rectangular duct 90, material only." }
+"wall-seal-8in" = { material = { low = 15, high = 35 }, date = 2026-10-31, note = "Outdoor or exhaust air wall seal: half a can of low-expansion window and door foam plus foil tape to the wrap end." }
+
+[duct_insulation]
+"1\" closed-cell elastomeric (AP Armaflex), R-4.2, vapour-sealed" = { material = { low = 8, high = 14 }, labour = { low = 3, high = 7 }, date = 2026-11-21, note = "One 1 in. layer of closed-cell elastomeric duct wrap, R-4.2 and self vapour-retarding, per developed LF with adhesive; labour separate." }
+
+[duct_parts]
+"PROD-DUCT-SPIN-4" = { material = { low = 8, high = 15 }, note = "4 in. spin collar with damper, material only." }
+"PROD-DUCT-SPIN-6" = { material = { low = 9, high = 18 }, note = "6 in. spin collar with damper, material only." }
+"PROD-AIR-DAMPER-4-MANUAL" = { material = { low = 10, high = 25 }, date = 2026-11-12, note = "4 in. in-line manual volume damper with locking quadrant, material only." }
+"PROD-AIR-DAMPER-6-MANUAL" = { material = { low = 12, high = 30 }, date = 2026-11-17, note = "6 in. in-line manual volume damper with locking quadrant, material only." }
+"PROD-DUCT-SADDLE-4" = { material = { low = 6, high = 12 }, note = "4 in. wye saddle onto an 8 in. trunk, material only." }
+"PROD-DUCT-INCREASER-4-5" = { material = { low = 4, high = 10 }, note = "4 to 5 in. increaser at a boot, material only." }
+"PROD-DUCT-BOOT-2X10X4" = { material = { low = 6, high = 12 }, note = "2-1/4 x 10 x 4 in. 90 degree floor boot, material only." }
+"PROD-DUCT-ENDBOOT-2X10X4" = { material = { low = 6, high = 12 }, note = "2-1/4 x 10 x 4 in. centre end boot, material only." }
+"PROD-DUCT-BOOT-12X6X6" = { material = { low = 8, high = 16 }, note = "12 x 6 x 6 in. end boot, material only." }
+"PROD-DUCT-REGBOX-12X6X6" = { material = { low = 12, high = 20 }, kind = "retail", seller = "Zoro", note = "12 x 6 to 6 in. straight register box, material only." }
+"PROD-DUCT-FLEX-R8" = { material = { low = 8, high = 20 }, note = "R-8 flex duct kit piece, about 1 ft, material only." }
+"PROD-DUCT-CONNECTOR" = { material = { low = 25, high = 60 }, note = "Duro Dyne MFN flexible duct connector, material only." }
+"PROD-DUCT-TEE-6-6" = { material = { low = 20, high = 29 }, kind = "retail", date = 2026-11-07, seller = "Zoro / Busy Beaver", url = "zoro.com/imperial-mfg-assembled-tee-galv-30ga-6in-gv0893/i/G107043242", note = "Imperial GV0893 6 x 6 x 6 full-flow tee, material only." }
+"PROD-DUCT-TEE-4-4" = { material = { low = 14, high = 18 }, kind = "retail", date = 2026-11-10, seller = "Home Depot", note = "Master Flow 4 x 4 x 4 tee, material only." }
+"PROD-DUCT-REDUCER-8-4" = { material = { low = 32, high = 35 }, kind = "retail", date = 2026-11-07, seller = "Zoro / DK Hardware", note = "8 to 4 in. reducer built from two stacked Imperial reducers (8-6 and 6-4), material only." }
+"PROD-DUCT-DRAIN-TAP-8" = { material = { low = 8, high = 20 }, date = 2026-11-12, note = "8 in. duct drain tap: 3/4 in. PVC bulkhead fitting and cap, material only." }
+"boot-12x10-12x10" = { material = { low = 40, high = 80 }, note = "Shop-made 12x10 to 12x10 filter box inlet collar, material only; make-up time is in the sheet-metal visit." }
+"boot-6x4-12x12" = { material = { low = 40, high = 90 }, note = "Shop-made 6x4 to 12x12 return box with locking damper, material only; make-up time is in the sheet-metal visit." }
+"boot-12x12-none" = { material = { low = 40, high = 90 }, note = "Shop-made 12x12 damper box on equipment face, material only; make-up time is in the sheet-metal visit." }
+"boot-12x6-12x12" = { material = { low = 40, high = 90 }, note = "Shop-made 12x6 to 12x12 return box with locking damper, material only; make-up time is in the sheet-metal visit." }
+"boot-10x6-12x6" = { material = { low = 25, high = 60 }, note = "Shop-made 10x6 to 12x6 boot, material only; make-up time is in the sheet-metal visit." }
+"boot-10x8-12x6" = { material = { low = 25, high = 60 }, note = "Shop-made 10x8 to 12x6 boot, material only; make-up time is in the sheet-metal visit." }
+"boot-18x8-12x6" = { material = { low = 30, high = 70 }, note = "Shop-made 18x8 to 12x6 boot, material only; make-up time is in the sheet-metal visit." }
+"boot-6in-8x6" = { material = { low = 25, high = 60 }, note = "Shop-made 6 in. to 8x6 boot, material only; make-up time is in the sheet-metal visit." }
+"boot-10x6-8x6" = { material = { low = 25, high = 60 }, note = "Shop-made 10x6 to 8x6 boot, material only; make-up time is in the sheet-metal visit." }
+"reducer-18x8-10x6" = { material = { low = 40, high = 90 }, note = "Shop-made 18x8 to 10x6 flat-bottomed offset reducer, material only; make-up time is in the sheet-metal visit." }
+"cap-18x8" = { material = { low = 10, high = 30 }, note = "Shop-made 18x8 end cap, material only; make-up time is in the sheet-metal visit." }
+"cap-10x6" = { material = { low = 8, high = 25 }, note = "Shop-made 10x6 end cap, material only; make-up time is in the sheet-metal visit." }
+"cap-8x4" = { material = { low = 6, high = 20 }, note = "Shop-made 8x4 end cap, material only; make-up time is in the sheet-metal visit." }
+"takeoff-18x8-10x8" = { material = { low = 30, high = 70 }, note = "Shop-made 18x8 to 10x8 takeoff, material only; make-up time is in the sheet-metal visit." }
+"takeoff-18x8-12x12" = { material = { low = 40, high = 90 }, note = "Shop-made 18x8 to 12x12 takeoff, material only; make-up time is in the sheet-metal visit." }
+
+[duct_supports]
+"PROD-DUCT-SLEEPER" = { material = { low = 0.25, high = 1.0 }, date = 2026-11-17, note = "Scrap 3/4 in. plywood block under a duct saddle, material only." }
+"PROD-DUCT-STRAP" = { material = { low = 0.5, high = 1.5 }, kind = "retail", date = 2026-11-07, seller = "Elliott Electric Supply / Walmart", note = "Duct hanger: 1 in. 22 ga galvanized strap cut to its drop, with screws; labour is in the duct rate." }
+"PROD-DUCT-STRAP-FLEX" = { material = { low = 1.0, high = 2.5 }, note = "1-1/2 in. flex duct support strap, material only." }
+
+[duct_sealing]
+"PROD-DUCT-MASTIC" = { material = { low = 30, high = 36 }, kind = "retail", date = 2026-11-07, seller = "Cold Air Central", url = "coldaircentral.com/products/carlisle-versa-grip-181-premium-grade-duct-sealant-304138", note = "Hardcast Versa-Grip 181 duct mastic per gallon pail, for transverse joints." }
+"PROD-DUCT-TAPE" = { material = { low = 25, high = 45 }, note = "Nashua 324A foil tape, 60 yd roll, for longitudinal duct seams." }
+
+[equipment_hangers]
+"PROD-BLINE-ATR-3-8" = { material = { low = 0.8, high = 1.6 }, unit = "LF", date = 2026-11-12, note = "3/8 in. all-thread rod per LF for the ventilator strut trapeze, material only." }
+"PROD-UNISTRUT-P1000-PG" = { material = { low = 4.25, high = 11.4 }, unit = "LF", kind = "retail", date = 2026-11-12, seller = "SYD / Elliott Electric Supply", note = "Unistrut P1000 pre-galvanized channel per LF for the hanger trapeze, material only." }
+"PROD-LAG-1-4X1-1-2-ZN" = { material = { low = 0.2, high = 0.6 }, date = 2026-11-12, note = "1/4 x 1-1/2 in. zinc lag screw for the trapeze bridges." }

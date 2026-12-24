@@ -1,0 +1,88 @@
+[sheet]
+kind = "guess"
+date = 2026-11-11
+place = "US"
+
+[placeables]
+"FT-COURT-LADDER-WLA6SS" = { material = { low = 241, high = 399 }, kind = "retail", date = 2026-11-27, seller = "PartsSource / Zoro", note = "Tri-Arc WLA6SS ten-step escape ladder for the sunken court, retail range. Wall anchors are not priced." }
+"APPL-PLANT-IRRIGATION-RACK" = { material = { low = 0, high = 0 }, note = "Zero on purpose: the rack's parts are priced as their own rows, so this parent adds nothing and nothing is billed twice." }
+"APPL-PLANT-WIRED-LEAK" = { material = { low = 0, high = 0 }, note = "Zero on purpose: the leak sensor's parts are priced as their own rows, so this parent adds nothing and nothing is billed twice." }
+"APPL-PLANT-RESERVOIR" = { material = { low = 30, high = 30 }, date = 2026-11-10, note = "Plant reservoir, manual fill; its hardware is priced in separate rows. Provisional, before tax, shipping and labour." }
+"PROD-RUBBERMAID-FG260900GRAY" = { material = { low = 15, high = 15 }, date = 2026-11-10, note = "Rubbermaid FG260900GRAY, one itemized plant reservoir part. Provisional, before tax and shipping." }
+"PROD-SHURFLO-8000-543-210" = { material = { low = 117.99, high = 117.99 }, date = 2026-11-10, note = "Shurflo 8000-543-210 pump, one itemized plant reservoir part. Provisional, before tax and shipping." }
+"PROD-MEANWELL-GST120A12-R7B" = { material = { low = 40, high = 40 }, date = 2026-11-10, note = "Mean Well GST120A12-R7B power supply, one itemized plant reservoir part. Provisional, before tax and shipping." }
+"PROD-HYDROFARM-TM01715D" = { material = { low = 22, high = 22 }, date = 2026-11-10, note = "Hydrofarm TM01715D, one itemized plant reservoir part. Provisional, before tax and shipping." }
+"PROD-RAINBIRD-XB05PC" = { material = { low = 1.3, high = 1.3 }, date = 2026-11-10, note = "Rain Bird XB05PC, one itemized plant reservoir part. Provisional, before tax and shipping." }
+"PROD-SHURFLO-255-323" = { material = { low = 12, high = 12 }, date = 2026-11-10, note = "Shurflo 255-323, one itemized plant reservoir part. Provisional, before tax and shipping." }
+"PROD-RAINBIRD-RBY075MPTX" = { material = { low = 19.52, high = 19.52 }, date = 2026-11-10, note = "Rain Bird RBY075MPTX, one itemized plant reservoir part. Provisional, before tax and shipping." }
+"PROD-HYDROCHECK-WATERWATCHER" = { material = { low = 89.99, high = 89.99 }, kind = "list", seller = "HydroCheck", url = "https://www.hydrocheckproducts.com/product-page/waterwatcher-leak-detector", note = "Hydrocheck WaterWatcher leak sensor, one itemized plant reservoir part. Provisional, before tax and shipping." }
+"PROD-MADISON-M8000-NO" = { material = { low = 27, high = 27 }, kind = "list", seller = "Madison Sensor", url = "https://www.madisonsensor.com/std-min-lls-pp-flt-pp-stm-normally-open", note = "Madison M8000-NO, one itemized plant reservoir part. Provisional, before tax and shipping." }
+"PROD-FUNCTIONAL-RIBU1C" = { material = { low = 25, high = 25 }, note = "Functional RIBU1C, one itemized plant reservoir part. Provisional, before tax and shipping." }
+"PROD-FUNCTIONAL-TR40VA001" = { material = { low = 22.2, high = 22.2 }, date = 2026-11-10, note = "Functional TR40VA001, one itemized plant reservoir part. Provisional, before tax and shipping." }
+"PROD-PLANT-NPSM-ADAPTER" = { material = { low = 8, high = 8 }, note = "Plant reservoir NPSM adapter. Provisional, before tax and shipping." }
+"PROD-PLANT-PUMP-OUTLET-BARB" = { material = { low = 3, high = 3 }, note = "Plant reservoir pump outlet barb fitting. Provisional, before tax and shipping." }
+"PROD-PLANT-SUCTION-HOSE" = { material = { low = 8, high = 8 }, note = "Plant reservoir suction hose. Provisional, before tax and shipping." }
+"PROD-PLANT-HOSE-CLAMP" = { material = { low = 0.75, high = 0.75 }, note = "Plant reservoir hose clamp. Provisional, before tax and shipping." }
+"PROD-PLANT-FILTER-INLET" = { material = { low = 3, high = 3 }, note = "Plant reservoir filter inlet fitting. Provisional, before tax and shipping." }
+"PROD-PLANT-FILTER-OUTLET" = { material = { low = 3, high = 3 }, note = "Plant reservoir filter outlet fitting. Provisional, before tax and shipping." }
+"PROD-PLANT-DISCHARGE-HOSE" = { material = { low = 4, high = 4 }, note = "Plant reservoir discharge hose. Provisional, before tax and shipping." }
+"PROD-PLANT-HEADER-TUBE" = { material = { low = 15, high = 15 }, note = "Plant reservoir header tubing. Provisional, before tax and shipping." }
+"PROD-PLANT-OUTLET-TUBE" = { material = { low = 12, high = 12 }, note = "Plant reservoir outlet tubing. Provisional, before tax and shipping." }
+"PROD-PLANT-OUTLET-STAKE" = { material = { low = 0.35, high = 0.35 }, note = "Plant reservoir outlet stake, one unit. Provisional, before tax and shipping." }
+"PROD-PLANT-HEADER-TEE" = { material = { low = 1.5, high = 1.5 }, note = "Plant reservoir header tee. Provisional, before tax and shipping." }
+"PROD-PLANT-HEADER-END" = { material = { low = 1, high = 1 }, note = "Plant reservoir header end cap. Provisional, before tax and shipping." }
+"PROD-PLANT-TUBE-CLIP" = { material = { low = 0.2, high = 0.2 }, note = "Plant reservoir tubing clip. Provisional, before tax and shipping." }
+"PROD-PLANT-TUBE-PLUG" = { material = { low = 3, high = 3 }, note = "Plant reservoir tubing plug. Provisional, before tax and shipping." }
+"PROD-PLANT-PRESSURE-TEST" = { material = { low = 8, high = 8 }, note = "Plant reservoir pressure test allowance. Provisional, before tax and shipping." }
+"PROD-PLANT-THREAD-SEAL" = { material = { low = 3, high = 3 }, note = "Plant reservoir thread sealant. Provisional, before tax and shipping." }
+"PROD-PLANT-POTABLE-FILL-TUBE" = { material = { low = 5, high = 5 }, note = "Plant reservoir potable fill tubing. Provisional, before tax and shipping." }
+"PROD-PLANT-FILL-TUBE-CLIP" = { material = { low = 3, high = 3 }, note = "Plant reservoir fill tubing clip. Provisional, before tax and shipping." }
+"PROD-PLANT-FLOAT-MOUNT" = { material = { low = 6, high = 6 }, note = "Plant reservoir float switch mount. Provisional, before tax and shipping." }
+"PROD-PLANT-KYCON-CONNECTOR" = { material = { low = 7, high = 7 }, note = "Plant reservoir Kycon connector. Provisional, before tax and shipping." }
+"PROD-PLANT-MOTOR-HARNESS" = { material = { low = 5, high = 5 }, note = "Plant reservoir motor harness. Provisional, before tax and shipping." }
+"PROD-PLANT-FUSE-HOLDER" = { material = { low = 3, high = 3 }, note = "Plant reservoir fuse holder. Provisional, before tax and shipping." }
+"PROD-PLANT-MOTOR-FUSE" = { material = { low = 1, high = 1 }, note = "Plant reservoir motor fuse. Provisional, before tax and shipping." }
+"PROD-PLANT-C13-CORD" = { material = { low = 5, high = 5 }, note = "Plant reservoir C13 power cord. Provisional, before tax and shipping." }
+"PROD-PLANT-RACK-CORD" = { material = { low = 9, high = 9 }, note = "Plant reservoir rack power cord. Provisional, before tax and shipping." }
+"PROD-PLANT-PERMIT-OUTLET" = { material = { low = 10, high = 10 }, note = "Plant reservoir permitted outlet. Provisional, before tax and shipping." }
+"PROD-PLANT-UNSWITCHED-OUTLET" = { material = { low = 8, high = 8 }, note = "Plant reservoir unswitched outlet. Provisional, before tax and shipping." }
+"PROD-PLANT-CONTROL-WIRE" = { material = { low = 5, high = 5 }, note = "Plant reservoir control wire, by the unit. Provisional, before tax and shipping." }
+"PROD-PLANT-TERMINALS" = { material = { low = 10, high = 10 }, note = "Plant reservoir terminals. Provisional, before tax and shipping." }
+"PROD-PLANT-CABLE-GLAND" = { material = { low = 1.5, high = 1.5 }, note = "Plant reservoir cable gland. Provisional, before tax and shipping." }
+"PROD-PLANT-DRY-ENCLOSURE" = { material = { low = 40, high = 40 }, note = "Plant reservoir dry enclosure for the controls. Provisional, before tax and shipping." }
+"PROD-PLANT-RACK-FRAME" = { material = { low = 28, high = 28 }, note = "Plant reservoir rack frame. Provisional, before tax and shipping." }
+"PROD-PLANT-RACK-SHELF" = { material = { low = 9, high = 9 }, note = "Plant reservoir rack shelf. Provisional, before tax and shipping." }
+"PROD-PLANT-MOUNT-HARDWARE" = { material = { low = 10, high = 10 }, note = "Plant reservoir mounting hardware. Provisional, before tax and shipping." }
+"PROD-PLANT-CONTROL-PROTECTION" = { material = { low = 6, high = 6 }, note = "Plant reservoir control protection part. Provisional, before tax and shipping." }
+"FT-GRAB-24-V-CH" = { material = { low = 55, high = 90 }, labour = { low = 30, high = 60 }, date = 2026-12-06, note = "Chrome 24-inch grab bar, a retail estimate, not read off a cart. Labour is a stud or backer mount with the supplied screws." }
+"PROD-STERLING-80001018N" = { material = { low = 45, high = 80 }, labour = { low = 30, high = 60 }, date = 2026-12-06, note = "Sterling grab bar, a retail estimate. It sits in the tub-shower insert's factory backer, so its labour is that mount." }
+"APPL-HAKKO-FA400-04" = { material = { low = 90, high = 140 }, labour = { low = 0, high = 0 }, date = 2026-11-15, note = "Hakko FA-400 unit at a retail-range estimate, not a quote. No install labour." }
+"ED-T-ALARM-COMBO-KIDDE" = { material = { low = 45, high = 80 }, labour = { low = 35, high = 75 }, date = 2026-11-17, note = "Kidde 30CUA10-V combination alarm, per head. Labour is placement only." }
+"ED-T-ALARM-SMOKE-KIDDE" = { material = { low = 25, high = 45 }, labour = { low = 35, high = 75 }, date = 2026-11-17, note = "Kidde 20SA10 smoke alarm, per head. Labour is placement only." }
+"ED-T-ALARM-HEAT-KIDDE" = { material = { low = 30, high = 55 }, labour = { low = 35, high = 75 }, date = 2026-11-17, note = "Kidde HD135F heat alarm, per head. Labour is placement only." }
+"FT-LIV-SLAT-ELM-FULL" = { material = { low = 665, high = 1140 }, labour = { low = 300, high = 650 }, date = 2026-11-27, note = "Elm slat partition from owner-harvested rough elm. Material is a buy-in fallback; labour covers ripping, dressing, oiling, plates, scribing and ceiling blocking." }
+"PROD-IKEA-UTRUSTA-WIRE-BASKET-24-24" = { material = 33, labour = 0, kind = "list", date = 2026-12-05, seller = "IKEA", note = "IKEA UTRUSTA wire basket, 24 by 24 inches, per unit. Article number not yet confirmed." }
+"PROD-IKEA-UTRUSTA-DOOR-CONNECTOR" = { material = 5, labour = 0, kind = "list", date = 2026-12-05, seller = "IKEA", note = "IKEA UTRUSTA door connector, per unit." }
+"ED-T-HBL-SW1" = { material = { low = 25, high = 45 }, labour = { low = 32, high = 68 }, kind = "retail", date = 2026-11-21, seller = "MROSupply", note = "HBL1221BK heavy-duty single-pole toggle, an estimate near a current supply price. Labour sets the device." }
+"ED-T-HBL-SW3" = { material = { low = 28, high = 50 }, labour = { low = 32, high = 68 }, kind = "retail", date = 2026-11-21, seller = "MROSupply", note = "HBL1223BK heavy-duty three-way toggle, an estimate near a current supply price. Labour sets the device." }
+"ED-T-LT-VALLMORA-3-NI" = { material = 89.99, labour = { low = 60, high = 135 }, kind = "list", date = 2026-11-21, seller = "IKEA", note = "IKEA VALLMORA three-light fixture at IKEA list. Fixture only; lamps are a separate row. Labour is the install." }
+"ED-T-LT-TRACK-LAUNDRY" = { material = 79.99, labour = { low = 60, high = 140 }, kind = "list", date = 2026-11-21, seller = "IKEA", note = "IKEA NYMÅNE four-spot track fixture only. Aiming the four spots is in the labour." }
+"PROD-IKEA-SOLHETTA-GU10-253-27K" = { material = 2.0, labour = 0, kind = "list", date = 2026-11-24, seller = "IKEA", note = "IKEA SOLHETTA 2700 K GU10 lamp, per unit from a three-pack price." }
+"ED-T-LT-CTRL-MATTER" = { material = { low = 25, high = 40 }, labour = { low = 20, high = 45 }, kind = "retail", date = 2026-11-07, seller = "Lectronz", url = "https://www.lectronz.com/products/gl-c-208m-rgb-cct-matter-led-controller", note = "Gledopto GL-C-208M Matter LED controller, a listing price with an estimated high end. Labour mirrors the 5-in-1 controller." }
+"PROD-NEMA4X-BOX-GENERIC" = { material = { low = 7, high = 39 }, labour = 0, kind = "retail", date = 2026-11-07, seller = "Elliott Electric / Home Depot", url = "https://static.elliottelectric.com/P/Item/TAB/E987R", note = "NEMA 4X 6 by 6 by 4-inch enclosure, Carlon E987R. The low end is a three-pack price." }
+"PROD-ENCLOSURE-VENT-GENERIC" = { material = { low = 3, high = 8 }, labour = 0, kind = "retail", date = 2026-11-07, seller = "Rapid / Zoro", url = "https://www.rapidonline.com/wiska-evsp-12-vent-plugs-m12-549410", note = "Wiska EVSP 12 enclosure vent plug; the high end is an alternate vent plug. No labour." }
+"ED-T-LT-NIGHT-STAIR" = { material = 19.99, labour = { low = 48, high = 115 }, kind = "list", date = 2026-11-24, seller = "IKEA", note = "IKEA GRÖNSPRÖT night light, fixture only; its SOLHETTA GU10 lamp is a separate row. Labour is the install." }
+"ED-T-LT-KEYLESS-COLD" = { material = { low = 14, high = 35 }, labour = { low = 40, high = 90 }, date = 2026-11-24, note = "Keyless lampholder with a cold-start 4000 K A21 LED, a range of holder plus bulb. Labour is the install." }
+"ED-T-LT-PULLCHAIN" = { material = { low = 8, high = 18 }, labour = { low = 40, high = 90 }, date = 2026-11-15, note = "Leviton 9726-C pull-chain lampholder with an A19 LED. Labour is the install." }
+"EQ-T-ERV-MIXING-BOX" = { material = { low = 160, high = 380 }, labour = { low = 200, high = 460 }, note = "Shop-fabricated sheet-metal mixing box for the ERV return, with no backdraft damper. Labour is fabrication and fitting it into a soffit that already holds an air handler." }
+"EQ-T-GARAGE-HEATER" = { material = { low = 110, high = 110 }, labour = { low = 40, high = 100 }, kind = "retail", date = 2026-11-06, seller = "Home Depot", url = "https://www.homedepot.com/p/303985873", note = "Garage heater with its brackets, factory cord and remote. Its dedicated GFCI branch and receptacle bill separately." }
+"ED-T-LT-PSU-TRADFRI-30" = { material = { low = 57, high = 75 }, labour = { low = 0, high = 20 }, kind = "list", date = 2026-11-08, seller = "IKEA", note = "Plug-in 30 W IKEA TRADFRI driver with its ANSLUTA cord and connection cords. Labour is nil to a short plug-in." }
+"FT-SPLASH-PAD-RIVER-ROCK" = { material = { low = 40, high = 120 }, labour = { low = 60, high = 160 }, date = 2026-11-24, note = "Washed river rock splash pad at a downspout, 4 in. deep on fabric. An estimate: one person and a wheelbarrow, no machine." }
+"FT-CELLULAR-SHADE-6696-CORDLESS" = { material = { low = 110, high = 260 }, labour = { low = 40, high = 90 }, kind = "retail", date = 2026-12-21, seller = "Home Depot", note = "Cordless cellular shade in the 66 1/2 x 84 in. stock size for doors. A 96 in. door is a cut size, not stock. Labour covers fitting it." }
+"APPL-HOIST-VEVOR-PA200" = { material = { low = 170, high = 300 }, labour = { low = 150, high = 350 }, date = 2026-12-21, note = "VEVOR PA200 hoist plus its welded tube-and-strap mount with bolts and web blocks. The mount is an estimate. Labour covers setting the mount and hoist." }
+"FT-PORCH-TRACK-176" = { material = { low = 165, high = 305 }, labour = { low = 105, high = 270 }, date = 2026-11-16, note = "Snap-carrier aluminium curtain track for the front porch run, in one piece with its curve, splices, caps, carriers and screws. Labour is overhead, set into the soffit." }
+"FT-PORCH-TRACK-102" = { material = { low = 80, high = 145 }, labour = { low = 55, high = 140 }, date = 2026-11-16, note = "Snap-carrier aluminium track for the side flank runs, 100 1/2 in. long, with carriers, splices, caps and screws. Labour is overhead, set into the soffit." }
+"FX-HAVBACK-36" = { material = 299, labour = { low = 240, high = 560 }, kind = "list", date = 2026-11-21, seller = "IKEA", note = "IKEA HAVBACK 36 in. vanity cabinet only. Its basin and trap bill in their own rows; labour is setting it." }
+"FX-HAVBACK-36-SS" = { material = 299, labour = { low = 240, high = 560 }, kind = "list", date = 2026-11-21, seller = "IKEA", note = "Not used now. A second HAVBACK 36 in. vanity cabinet, same material and labour as the first." }
+"FX-SHOWER-36-NEO-B-COMBO" = { material = { low = 1850, high = 2520 }, labour = { low = 380, high = 820 }, date = 2026-11-26, note = "Neo-angle shower in the same DreamLine kit, enclosure and valve as the other neo-angle row. Labour covers setting the base and hanging the enclosure." }
+"REG-T-HP-SUITE-CHEVRON" = { material = { low = 70, high = 110 }, labour = { low = 15, high = 30 }, date = 2026-11-19, note = "Made-to-order Reggio Chevron 6 x 12 in. supply register. The price is estimated from cut-size listings, not quoted." }

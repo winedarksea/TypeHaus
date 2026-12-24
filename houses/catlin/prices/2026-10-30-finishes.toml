@@ -1,0 +1,83 @@
+[sheet]
+kind = "guess"
+place = "US"
+
+[floor_finishes]
+"catlin-theater-carpet" = { material = { low = 2, high = 3.25 }, labour = { low = 1, high = 2.25 }, date = 2026-11-01, tax_included = true, note = "Commercial 30 oz cut pile theater carpet, stretched in, per SF. Material is a target, not a quote." }
+"catlin-carpet-raised" = { material = { low = 3, high = 4 }, labour = { low = 1, high = 2.25 }, date = 2026-10-23, tax_included = true, note = "Bedroom carpet, stretched in, per SF. Material is a target, not a quote." }
+"catlin-bedroom-carpet-pad" = { material = { low = 0.35, high = 1 }, labour = { low = 0, high = 0 }, date = 2026-10-23, tax_included = true, note = "8 lb, 3/8 in carpet pad for bedrooms and theater; labour is counted once in the carpet rows." }
+"oak-floor-custom" = { material = { low = 2, high = 3.5 }, labour = { low = 7.5, high = 12.5 }, date = 2026-10-29, tax_included = true, note = "Owner-milled red oak floor: material is kiln, moulder and cull waste only; labour includes nail-down, sanding and three-coat site finish." }
+"catlin-rubber-stall-mat" = { material = { low = 1.25, high = 2.5 }, labour = { low = 0.25, high = 0.75 }, kind = "retail", date = 2026-10-30, seller = "Tractor Supply / Rural King", tax_included = true, note = "3/4 in loose-laid 4x6 rubber stall mats, per SF; labour is laying and cutting only, no adhesive or underlayment." }
+"tile-uncoupling-membrane" = { material = { low = 1.5, high = 2.5 }, labour = { low = 0, high = 0.5 }, tax_included = true, note = "Uncoupling membrane under tile, per SF." }
+"catlin-tile-kaleo-brick" = { material = { low = 9, high = 12 }, labour = { low = 9, high = 16 }, kind = "retail", date = 2026-10-22, tax_included = true, note = "Kaleo brick tile with setting supplies and grout, per SF; labour includes epoxy grouting and cleanup. Freight and tax excluded." }
+"catlin-tile-jume-onyx-blue" = { material = { low = 9.5, high = 12 }, labour = { low = 10, high = 18 }, kind = "retail", date = 2026-11-06, seller = "Home Depot", tax_included = true, note = "Jume Onyx Blue tile with setting supplies and grout, per SF, large-format setting and epoxy grout. Membrane, freight and tax excluded." }
+"catlin-tile-limestone" = { material = { low = 3.5, high = 6 }, labour = { low = 8, high = 15 }, kind = "retail", date = 2026-11-10, tax_included = true, note = "Limestone-look 12x24 tile with setting supplies and Ultracolor Plus FA grout, per SF, at economy setting rates. Freight and tax excluded." }
+"catlin-ditra-xl" = { material = { low = 2.5, high = 4.5 }, labour = { low = 0, high = 0.75 }, tax_included = true, note = "Ditra XL uncoupling membrane, per SF." }
+"catlin-ditra-heat" = { material = { low = 5, high = 7 }, labour = { low = 0, high = 0.75 }, tax_included = true, note = "Ditra-Heat membrane, per SF; heat cable is priced separately." }
+"vinyl-sheet" = { material = { low = 4, high = 8 }, labour = { low = 3.5, high = 7.5 }, date = 2026-10-29, tax_included = true, note = "Not used now. Library sheet vinyl, glued down with seams and cuts, per SF; prep is separate." }
+"catlin-vinyl-gatsby" = { material = { low = 2.5, high = 3 }, labour = { low = 3.5, high = 7.5 }, date = 2026-11-03, tax_included = true, note = "First Class Windsor Gatsby 87061 sheet vinyl, glued down, per SF." }
+"catlin-plant-vinyl-raised" = { material = { low = 2.5, high = 3 }, labour = { low = 4, high = 8 }, date = 2026-10-29, tax_included = true, note = "Gatsby sheet vinyl over a raised plywood panel, with edge and doorway detail, per SF. Doorway scope provisional." }
+"catlin-plant-sureply" = { material = { low = 0.65, high = 1.5 }, labour = { low = 0.75, high = 1.5 }, tax_included = true, note = "SurePly plywood underlayment panel, per SF. Provisional; confirm with a SurePly quote." }
+
+[shelving]
+"maple-ply-prefin-34" = { material = { low = 3.0, high = 4.4 }, labour = { low = 6.0, high = 12.0 }, date = 2026-10-18, note = "Prefinished 3/4 maple plywood shelves, cut, edge-sealed, nosed and set on pins, per SF. Locust nosing stock bills in millwork." }
+
+[countertops]
+"quartz-counter" = { material = { low = 20, high = 35 }, labour = { low = 22, high = 43 }, date = 2026-10-29, note = "Group 1 quartz countertop, fabricated and installed, per finished SF with no added waste." }
+"solid-surface-fabricated" = { material = { low = 25, high = 50 }, labour = { low = 15, high = 30 }, date = 2026-10-22, note = "Corian Glacier White vanity top with bonded bowl edge and window stools, fabricated and installed, per SF. The bowl is in the vanity row." }
+"ash-counter-6q" = { material = { low = 20, high = 40 }, labour = { low = 30, high = 75 }, date = 2026-10-16, note = "Ash slab counters from owner 6/4 stock: glue-up, scribing, slotted brackets and waterborne urethane, per SF. Material still reads bought 12/4." }
+"walnut-counter" = { material = { low = 25, high = 45 }, labour = { low = 40, high = 110 }, date = 2026-10-21, note = "Bought 5/4 walnut desk top: joiner's glue-up, flattening and six-face hardwax oil, per SF." }
+
+[interior_trim]
+"pine-fj-base" = { material = { low = 1.0, high = 1.8 }, labour = { low = 3.0, high = 5.5 }, date = 2026-10-19, note = "Finger-jointed pine base, bought, installed butt-jointed, per LF. Paint bills in trim paint." }
+"poplar-skirt-paint" = { material = { low = 3.0, high = 5.0 }, labour = { low = 8.0, high = 14.0 }, date = 2026-10-19, note = "Raked poplar 1x12 stair skirts per LF: stock, scribing and fitting, priming and painting." }
+"mdf-casing:door casing" = { material = { low = 0.8, high = 1.5 }, labour = { low = 4.0, high = 8.0 }, date = 2026-10-19, note = "MDF door casing, installed, per LF. Paint bills in trim paint." }
+"pvc-trim" = { material = { low = 2.5, high = 4.5 }, labour = { low = 3.0, high = 5.5 }, date = 2026-10-19, note = "PVC base for baths, installed, per LF." }
+"pvc-trim:door casing" = { material = { low = 2.5, high = 4.5 }, labour = { low = 4.0, high = 8.0 }, date = 2026-10-19, note = "PVC door casing, installed, per LF." }
+"cherry-trim:door casing" = { material = { low = 1.6, high = 3.0 }, labour = { low = 4.0, high = 8.0 }, date = 2026-10-19, note = "Cherry door casing milled from rough stock, installed, per LF." }
+"oak-trim:door casing" = { material = { low = 0, high = 0 }, labour = { low = 4.0, high = 8.0 }, date = 2026-10-19, note = "Labour only to install owner-milled oak door casing, per LF." }
+"locust-trim" = { material = { low = 1.3, high = 2.7 }, labour = { low = 3.0, high = 5.5 }, date = 2026-10-19, note = "Locust base milled from rough stock, installed, per LF." }
+"cedar-sauna-trim:door casing" = { material = { low = 1.3, high = 2.7 }, labour = { low = 4.0, high = 8.0 }, date = 2026-10-19, note = "Cedar sauna door casing, installed, per LF." }
+"poplar-batten-painted:paneling batten" = { material = { low = 1.4, high = 2.5 }, labour = { low = 4, high = 7 }, note = "Bought S4S poplar paneling battens: stock, cutting, fastening, primer and white enamel, per LF." }
+"poplar-batten-painted:paneling top rail" = { material = { low = 1.8, high = 3.2 }, labour = { low = 4, high = 7 }, note = "Bought S4S poplar paneling top rail: stock, cutting, fastening, primer and white enamel, per LF." }
+"poplar-trim-paint" = { material = { low = 1.6, high = 2.75 }, labour = { low = 3.0, high = 5.5 }, note = "Not used now. Painted poplar base, an alternate to painted pine, per LF." }
+"poplar-trim-paint:door casing" = { material = { low = 1.6, high = 2.75 }, labour = { low = 4.0, high = 8.0 }, note = "Not used now. Painted poplar door casing, an alternate to MDF, per LF." }
+"flash-cove" = { material = { low = 1.5, high = 3 }, labour = { low = 6, high = 12 }, note = "Not used now. Sheet-flooring flash cove, per LF." }
+"resilient-base" = { material = { low = 1.5, high = 3.5 }, labour = { low = 2, high = 4 }, note = "4 in Johnsonite rubber cove base, adhered, per LF. Toe bead is priced separately." }
+"catlin-base-toe-silicone" = { material = { low = 0.2, high = 0.4 }, labour = { low = 0.4, high = 0.9 }, note = "Silicone toe bead (GE 2812565) under PVC and rubber base, tooled at base install, per LF." }
+"door-jamb-extension" = { material = { low = 0.8, high = 1.6 }, labour = { low = 3.0, high = 6.0 }, date = 2026-11-01, note = "Door jamb build-out to a deeper wall with a glued primed finger-jointed strip on legs and head, per LF." }
+"door-jamb-rip" = { material = { low = 0, high = 0 }, labour = { low = 2.0, high = 4.0 }, date = 2026-11-01, note = "Labour to rip a prehung door jamb down to a shallower wall, per LF." }
+"cedar-sauna-trim:door jamb" = { material = { low = 0, high = 4.0 }, labour = { low = 8.0, high = 15.0 }, date = 2026-11-01, note = "Full-depth 3/4 x 9-1/4 cedar flat jamb for the sauna door, owner-milled at the low end, joiner fit, per LF." }
+"trex-enhance-basics" = { material = { low = 7, high = 9 }, labour = { low = 15, high = 30 }, date = 2026-11-03, note = "Composite deck board tread over a foam bed at a door sill, per LF, fitted between the box sides on the PVC sheet." }
+"xps-40" = { material = { low = 2, high = 5 }, labour = { low = 2, high = 4 }, note = "Not used now. 40 psi XPS bed course under the sill tread, per LF." }
+"xps-60" = { material = { low = 3, high = 7 }, labour = { low = 2, high = 4 }, date = 2026-11-17, note = "60 psi XPS bed course under the sill tread, per LF." }
+"frp-bearing-plate" = { material = { low = 3, high = 8 }, labour = { low = 2, high = 4 }, date = 2026-11-17, note = "1/4 in FRP bearing plate spreading the tread board load onto foam, per LF." }
+"frp-joint-cover" = { material = { low = 12, high = 30 }, labour = { low = 8, high = 16 }, date = 2026-11-17, note = "Removable gritted FRP plank joint cover at a door, with KDAT ledge and screws, per LF. Product not selected." }
+"pvc-door-water-sheet" = { material = { low = 3, high = 6 }, labour = { low = 4, high = 8 }, note = "PVC water sheet under the door sill tread, lapped under the sill lip and onto the beam, per LF." }
+"trex-tide-pool-fascia" = { material = { low = 6, high = 9 }, labour = { low = 6, high = 12 }, note = "Trex Tide Pool fascia ripped for door box jambs and head, per LF; needs three 12 ft boards." }
+
+[trim_paint]
+"paint-enamel" = { material = { low = 0.2, high = 0.4 }, labour = { low = 1.5, high = 3.0 }, date = 2026-10-29, note = "Hand-painted enamel on painted base and casing: fill and two coats, per LF. Skirts and battens carry paint in their own rows." }
+
+[drywall_trims]
+"dw-corner-bead-vinyl" = { material = { low = 0.5, high = 0.8 }, labour = { low = 2.5, high = 4.0 }, date = 2026-10-30, note = "Vinyl corner bead at outside corners and soffit edges, set with three coats, per LF." }
+"dw-bullnose-bead-vinyl" = { material = { low = 0.8, high = 1.5 }, labour = { low = 3.0, high = 4.5 }, date = 2026-10-30, note = "3/4 in vinyl bullnose bead at window-return corners, set and finished, per LF." }
+"dw-l-bead-tearaway" = { material = { low = 0.6, high = 1.2 }, labour = { low = 2.0, high = 4.5 }, date = 2026-10-30, note = "Tear-away L-bead at trimless door jambs and window-return frame edges, per LF." }
+"dw-j-bead-metal" = { material = { low = 0.4, high = 0.9 }, labour = { low = 1.5, high = 3.0 }, date = 2026-10-30, note = "Metal J-bead where 5/8 board ends on bare concrete or framing, per LF." }
+"dw-j-bead-metal-half" = { material = { low = 0.4, high = 0.9 }, labour = { low = 1.5, high = 3.0 }, date = 2026-10-30, note = "Metal J-bead (ClarkDietrich M401-10) for 1/2 in board, per LF." }
+"dw-reveal-bead-f" = { material = { low = 0.56, high = 1.0 }, labour = { low = 3.0, high = 5.5 }, kind = "list", date = 2026-10-30, seller = "FBM", note = "F reveal tile-stop bead (Trim-Tex AS8710), set dead straight, per LF." }
+"led-shadow-gap-bead" = { material = { low = 0.6, high = 1.5 }, labour = { low = 3.0, high = 5.5 }, date = 2026-10-30, note = "Trim-Tex AS6010 Z shadow bead for LED coves, set and mudded, per LF. The LED tape is electrical." }
+
+[stair_treads]
+"trex-enhance-basics:tread" = { material = { low = 11.171875, high = 27.5 }, labour = { low = 34.5, high = 69 }, note = "Two composite deck boards per stair tread assembly, with 316 stainless screws, per tread." }
+"oak-tread:tread" = { material = { low = 0, high = 0 }, labour = { low = 40, high = 80 }, date = 2026-09-28, note = "Oak stair tread from owner-milled stock, labour only, each." }
+"oak-floor-custom:landing" = { material = { low = 0, high = 0 }, labour = { low = 76, high = 200 }, date = 2026-09-28, note = "Oak landing: 3/4 T&G field over ply with grooved 5/4 nosing, owner-milled stock, labour only, each." }
+"oak-riser:riser" = { material = { low = 0, high = 0 }, labour = { low = 20, high = 45 }, date = 2026-09-28, note = "Closed oak riser from owner-milled 4/4 stock, labour only, each." }
+"plywood-subfloor:riser" = { material = { low = 3, high = 6 }, labour = { low = 10, high = 20 }, date = 2026-09-28, note = "3/4 plywood riser ripped to fit under carpet, each. Stair carpet is in allowances." }
+
+[railings]
+"RAILING-EXT-ALUM-HANDRAIL" = { material = { low = 22, high = 34 }, labour = { low = 12, high = 25 }, date = 2026-11-15, note = "Aluminium wall handrail used outdoors per LF, with stainless screws and sealed bearing pads." }
+"RAILING-INT-ALUM-HANDRAIL" = { material = { low = 20, high = 30 }, labour = { low = 10, high = 22 }, kind = "retail", date = 2026-10-24, seller = "EZ Handrail", note = "Matte black EZ Handrail aluminium wall kit per LF with brackets and end caps, installed; blocking billed in framing." }
+"RAILING-INT-TI-HANDRAIL-42" = { material = { low = 20, high = 60 }, labour = { low = 40, high = 90 }, kind = "retail", date = 2026-11-15, seller = "Stair Warehouse", note = "Titanium wall rail per LF: stainless fittings and bonding labour only; the tube is owner-furnished." }
+"RAILING-EXT-ALUMINUM-FASCIA" = { material = { low = 57, high = 79 }, labour = { low = 35, high = 55 }, date = 2026-10-30, note = "Williams 42 in. aluminium guard, fascia mounted, per LF: panel, fascia brackets and posts, screws and labour." }
+"RAILING-INT-STAIR-GUARD" = { material = { low = 70, high = 100 }, labour = { low = 41, high = 63 }, date = 2026-10-30, note = "Interior dark metal guard per LF priced as components with posts and brackets, installed by the framer. A short run is really a minimum-charge lump." }

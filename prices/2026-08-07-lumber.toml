@@ -1,0 +1,53 @@
+[sheet]
+kind = "guide"
+place = "US"
+
+[framing]
+"1x4" = { material = { low = 0.45, high = 0.7 }, labour = { low = 0.35, high = 0.7 }, kind = "retail", note = "1x4 furring and strapping per foot: strapping and rainscreen." }
+"2-1.75x11.875 LVL" = { material = { low = 14, high = 26 }, labour = { low = 8, high = 18 }, date = 2026-08-07, seller = "buildermuse.com / buildestimatory.com", note = "Two-ply 11-7/8 inch LVL header per foot of the pair, material and labour, for a window header of that depth." }
+"2-1.75x14 LVL" = { material = { low = 16, high = 30 }, labour = { low = 9, high = 20 }, date = 2026-08-07, seller = "buildermuse.com / buildestimatory.com", note = "Two-ply 14 inch LVL per foot for an opening header and a ridge beam, bought in 12-foot pieces that splice over any bearing point." }
+"2-2x10" = { material = { low = 3, high = 4 }, labour = { low = 1, high = 2 }, date = 2026-08-07, seller = "buildermuse.com / buildestimatory.com", note = "Two-ply 2x10 per foot, for headers and collector blocking." }
+"2-2x6" = { material = { low = 1.7, high = 2.3 }, labour = { low = 0.9, high = 1.8 }, date = 2026-08-07, seller = "buildermuse.com / buildestimatory.com", note = "Two-ply 2x6 per foot of the pair, material and labour." }
+"2-2x8" = { material = { low = 2.2, high = 3.1 }, labour = { low = 1, high = 2 }, date = 2026-08-07, seller = "buildermuse.com / buildestimatory.com", note = "Two-ply 2x8 per foot of the pair, material and labour." }
+"2x10" = { material = { low = 1.5, high = 2 }, labour = { low = 1.3, high = 2.4 }, date = 2026-08-07, seller = "buildermuse.com / buildestimatory.com", note = "2x10 stock per foot, for hangers and for wet-wall backing courses." }
+"2x12" = { material = { low = 1.85, high = 2.6 }, labour = { low = 1.4, high = 2.6 }, date = 2026-08-07, seller = "buildermuse.com / buildestimatory.com", note = "2x12 SPF stock per foot, for stair stringers." }
+"2x2" = { material = { low = 0.35, high = 0.6 }, labour = { low = 0.5, high = 1 }, date = 2026-08-07, seller = "buildermuse.com / buildestimatory.com", note = "2x2 solid stock per foot, material and labour." }
+"2x4" = { material = { low = 0.55, high = 0.8 }, labour = { low = 0.65, high = 1.2 }, date = 2026-08-07, seller = "buildermuse.com / buildestimatory.com", note = "Ordinary SPF 2x4 framing per foot. Roof web stiffeners are plywood and truss members bill by span, so neither is here." }
+"2x4:kdat" = { material = { low = 1.3, high = 1.9 }, labour = { low = 0.7, high = 1.3 }, kind = "retail", date = 2026-08-26, seller = "Menards / Lowe's", note = "Kiln-dried-after-treatment southern yellow pine 2x4 per foot, laid flat as girt courses, jamb posts and head and sill courses; labour is a per-foot install rate." }
+"2x6" = { material = { low = 0.85, high = 1.15 }, labour = { low = 0.9, high = 1.6 }, date = 2026-08-07, seller = "buildermuse.com / buildestimatory.com", note = "Ordinary 2x6 SPF framing per foot for plates and headers; the main-storey stud line bills under the LSL key." }
+"2x6:lsl" = { material = { low = 1.7, high = 2.3 }, labour = { low = 0.9, high = 1.6 }, date = 2026-10-29, seller = "GBA", note = "1-1/2 by 5-1/2 LSL stud stock per foot, about two to two-and-a-half times SPF, with the 2x6 framing labour." }
+"2x6:pt-syp" = { material = { low = 1.62, high = 1.86 }, labour = { low = 0.9, high = 1.6 }, kind = "retail", date = 2026-11-18, seller = "Menards", note = "Treated southern pine sole plate per foot for a wall framed on a concrete pour, at 2x4, 2x6 or 2x8; labour matches SPF framing." }
+"2x8" = { material = { low = 1.1, high = 1.55 }, labour = { low = 1.3, high = 2.4 }, date = 2026-08-07, seller = "buildermuse.com / buildestimatory.com", note = "Ordinary 2x8 SPF per foot, for wet-wall backing courses." }
+"4x4" = { material = { low = 2.2, high = 3.6 }, labour = { low = 1.5, high = 3 }, date = 2026-08-07, seller = "buildermuse.com / buildestimatory.com", note = "4 by 4 solid stock per foot, material and labour." }
+"6x6" = { material = { low = 5, high = 8.5 }, labour = { low = 2.5, high = 5 }, date = 2026-08-07, seller = "buildermuse.com / buildestimatory.com", note = "6 by 6 solid stock per foot, material and labour." }
+"deck 11x1.5" = { material = { low = 7, high = 14.5 }, labour = { low = 11.5, high = 23 }, kind = "retail", date = 2026-08-08, seller = "Home Depot / floormechanics", note = "Treated stock for the two exterior flights' treads, per foot. Oak treads bill by the piece in stair treads, and this rate reads high for the treated flights." }
+"hanger" = { material = { low = 1.5, high = 4 }, labour = { low = 1.3, high = 2.6 }, date = 2026-08-07, seller = "buildermuse.com / buildestimatory.com", note = "Stair hanger board per foot of 2x stock, priced by the foot with its own labour rate." }
+
+[sheet_goods]
+"aluminum-deck" = { material = { low = 704, high = 1254 }, labour = { low = 273, high = 473 }, date = 2026-10-29, seller = "Homewyse / HomeAdvisor", place = "US-MN", note = "Gasketed waterproof aluminium interlocking deck plank, per 32 SF, with freight. Framing, ledger, flashing and railing are billed elsewhere. Low confidence; no published system price." }
+"gwb" = { material = { low = 17, high = 26 }, labour = { low = 48, high = 85 }, date = 2026-08-07, seller = "homeguide.com", note = "Ceiling and opening-lining drywall by the 4x8 sheet, hung and finished. Wall lining is priced by the SF in envelope layers." }
+"plywood-subfloor" = { material = { low = 42, high = 62 }, labour = { low = 18, high = 32 }, date = 2026-08-07, seller = "homeguide.com / woodworkingadvisor.com", note = "Tongue-and-groove subfloor plywood, per 4x8 sheet." }
+"plywood-underlayment-sanded" = { material = { low = 58, high = 88 }, labour = { low = 22, high = 38 }, kind = "retail", date = 2026-08-27, note = "Not used now. 23/32 sanded, plugged-face T&G underlayment for decks walked bare; labour sets fasteners below the face and checks joints." }
+"osb" = { material = { low = 24, high = 38 }, labour = { low = 30, high = 58 }, date = 2026-08-07, seller = "homeguide.com / woodworkingadvisor.com", note = "Not used now. OSB nailbase top deck over foam, per sheet; labour is a two-person lay-and-hold job with long screws." }
+"struct-1-plywood" = { material = { low = 27, high = 42 }, labour = { low = 16, high = 34 }, date = 2026-08-07, seller = "homeguide.com / woodworkingadvisor.com", note = "Structural I plywood, per sheet, for ceilings and rips. Wall and roof sheathing bills in envelope layers." }
+"zip-r" = { material = { low = 78, high = 105 }, labour = { low = 25, high = 50 }, date = 2026-08-07, seller = "latestcost.com", note = "Not used now. ZIP-R insulated sheathing, per 4x8 sheet." }
+"struct-1-plywood:buck rip" = { material = { low = 22, high = 34 }, labour = { low = 45, high = 90 }, kind = "retail", date = 2026-09-11, note = "3/8 struct-1 plywood ripped into strips on a table saw and fitted inside window and door rough openings, per sheet. Labour is about 3 times the flat rate." }
+"struct-1-plywood:bearing stiffener rip" = { material = { low = 45, high = 65 }, labour = { low = 140, high = 300 }, kind = "retail", date = 2026-09-11, note = "23/32 plywood rip for bearing stiffeners, per sheet. Labour is the piecework of bevel-cutting and nailing blocks at rafter ends, so it far exceeds other sheet rows." }
+
+[timber]
+"beam:BEAM_GLULAM_TREATED" = { material = { low = 2800, high = 3800 }, labour = { low = 1120, high = 1870 }, kind = "list", date = 2026-09-03, seller = "Anthony Power Preserved / Boise Cascade", place = "US-MN", note = "Treated SYP 24F-V5M1 structural glulam, 3-1/2 x 11-7/8, set by two, per cubic yard. Placeholder pending a lumber quote." }
+
+[wood_surfaces]
+"pet-felt-panel" = { material = { low = 4, high = 9 }, labour = { low = 2, high = 5 }, kind = "retail", date = 2026-08-29, seller = "Acoustimac / Audimute", note = "1/2 in recycled PET acoustic felt board, cut and adhered over painted gypsum with a mitred cap edge, per SF." }
+
+[member_protection]
+"butyl-tape" = { material = { low = 0.4, high = 0.75 }, labour = { low = 0.3, high = 0.75 }, kind = "retail", date = 2026-08-27, seller = "Dunn Lumber", note = "Self-adhered butyl joist tape, 1-5/8 in., per LF of member covered, with framer labour." }
+
+[construction_returns]
+"rim-spray-foam" = { material = { low = 1.2, high = 2.4 }, labour = { low = 1.8, high = 6.6 }, date = 2026-08-18, seller = "homeguide.com / retrofoamofmichigan", note = "Closed-cell spray foam in the rim cavity, about 3 in. deep, per LF of rim; the top of the range reflects a sprayer's minimum charge." }
+"pt-sill-plate" = { material = { low = 1.62, high = 1.86 }, labour = { low = 2.5, high = 4.5 }, kind = "retail", date = 2026-11-18, seller = "Menards", note = "Pressure-treated 2x6 mudsill per LF with plate layout and setting, only for sills framing does not bill. Straps and sill sealer are billed separately." }
+"resilient-channel" = { material = { low = 0.55, high = 0.75 }, labour = { low = 0.8, high = 1.5 }, kind = "retail", seller = "Menards / Herrington's", note = "Single-leg RC-1 resilient channel per LF of channel with screws and waste, installed on a ceiling. Do not swap for hat channel." }
+
+[sill_gaskets]
+"sill-seal-foam" = { material = { low = 0.15, high = 0.3 }, kind = "retail", date = 2026-08-24, seller = "Pregis / Owens Corning", note = "Closed-cell foam sill seal per LF, material only; rolling it out is in the plate labour." }
+"sill-seal-peel-stick" = { material = { low = 1.2, high = 2.1 }, kind = "retail", date = 2026-08-24, seller = "Protecto Wrap", note = "Self-adhered peel-and-stick foam sill seal per LF for envelope walls, material only; labour is in the plate row." }
