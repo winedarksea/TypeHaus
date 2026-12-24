@@ -76,6 +76,33 @@ def test_plumbing_na_only_from_positive_absence(module, name):
     assert _results(check(_ctx(_plan([fixture], [lav])))) == [Result.UNKNOWN]
 
 
+def test_led_and_soffit_checks_earn_na():
+    """No driver-fed light, no soffit run: N/A. A 24 V run with no gear or LedStandard, or a
+    soffit-routed duct naming no soffit: UNKNOWN."""
+    from typehaus.checks.mep.hvac import duct_soffit_occupancy
+    from typehaus.checks.mep.led_fit import light_run_fit
+    from typehaus.checks.mep.led_gear_access import led_gear_access, led_wiring
+    from typehaus.checks.mep.led_voltage_drop import led_voltage_drop
+    from typehaus.checks.mep.lighting import light_run_psu
+    from typehaus.checks.mep.lighting_supplies import point_luminaire_psu
+
+    def ctx(elements=(), types=(), **fields):
+        plan = _plan(elements)
+        plan.library.electrical_device_types = tuple(types)
+        return _ctx(plan, **{"ducts": [], "soffits": [], "light_runs": [], **fields})
+
+    for check in (duct_soffit_occupancy, light_run_fit, light_run_psu, led_gear_access,
+                  led_wiring, led_voltage_drop, point_luminaire_psu):
+        assert _results(check(ctx())) == [Result.NOT_APPLICABLE], check.__name__
+    tape = NS(tag="TAPE", form="strip", voltage=24)
+    run = NS(tag="LR-1", element_kind="LightRun", type_ref="TAPE", psu_ref=None,
+             controller_ref=None)
+    for check in (led_gear_access, led_voltage_drop):
+        assert _results(check(ctx([run], [tape], light_runs=[run]))) == [Result.UNKNOWN]
+    duct = NS(tag="DU-1", routing="soffit", soffit_ref=None)
+    assert _results(duct_soffit_occupancy(ctx(ducts=[duct]))) == [Result.UNKNOWN]
+
+
 def test_no_plumbing_is_silent_once_a_run_exists():
     from typehaus.checks.mep.plumbing_common import no_plumbing
 

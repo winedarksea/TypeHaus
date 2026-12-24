@@ -245,7 +245,10 @@ def duct_soffit_occupancy(ctx: CheckContext) -> list[Finding]:
                  f"{section.width_m / M_PER_IN:.2f}\" clear x "
                  f"{section.drop_m / M_PER_IN:.2f}\" drop", (soffit.tag,)))
     if not out:
-        out.append(_unknown(cid, "no duct or machine names a modeled Soffit", ()))
+        unhoused = tuple(sorted(d.tag for d in ctx.model.ducts if d.routing == "soffit"))
+        out.append(_unknown(cid, f"{', '.join(unhoused)} is routed in a soffit and names none",
+                            unhoused) if unhoused
+                   else _na(cid, "no duct or machine runs in a Soffit"))
     return out
 
 
