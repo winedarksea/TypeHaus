@@ -16,10 +16,10 @@ Nothing here duplicates the library.
 from __future__ import annotations
 
 from library.placeables import front_zone
+from library.placeables.ports import floor_drain_port
 from plan.bath2_vanity_types import BATH2_VANITY_48
 from plan.fixture_types_wc import TUBSHOWER_60_DIVERTED, WC_AND_SHOWER_TYPES
 from plan.shower_assemblies import TUB_SHOWER_ASSEMBLY_RH
-from plan.wet_ports import floor_drain_port
 from plan.kitchen_sink_types import KITCHEN_SINK_32_SINGLE
 from typehaus.model import FixtureType, Mount, MountKind, PortCertainty, ProductPart, Service, ServicePort, inch, m
 

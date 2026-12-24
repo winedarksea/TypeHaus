@@ -28,10 +28,10 @@ from library.placeables.fixtures import (
     TUB_SHOWER,
     water_closet_required_clearance,
 )
+from library.placeables.ports import floor_drain_port, floor_wc_ports
 
 from plan.shower_assemblies import (ATTIC_SHOWER, BASEMENT_NEO_SHOWER, BASEMENT_SHOWER,
                                    BATH2_SHOWER_ASSEMBLY, TUB_SHOWER_ASSEMBLY)
-from plan.wet_ports import floor_drain_port, floor_wc_ports
 from typehaus.model import (
     FixtureType,
     Footprint2D,

@@ -1,28 +1,43 @@
-"""Water-closet and floor-drain stations in each product's local frame.
+"""Service-port layouts for fixtures set out from plain dimensions, in inches.
 
-+y toward the product's back, z from its body base (``resolve/mep_sleeves.expected_port_point``).
-A floor bowl's base is the finished floor, so its flange is z=0. Shower valve stations now
-come from the shared ShowerAssemblySpec in plan/shower_assemblies.py.
+Each port is in its product's local frame: +y toward the product's back, z from its body base
+(``resolve/mep_sleeves.expected_port_point``). A floor bowl's base is the finished floor, so its
+flange is z=0. The stub heights are the house's setout, so the caller gives them.
 """
+
+from __future__ import annotations
 
 from typehaus.model import PortCertainty, Service, ServicePort, inch
 
-#: Finished wall to closet-flange centre, every TOTO floor bowl in the house.
-WC_ROUGH_IN_IN = 12.0
+
+def lav_ports(depth_in: float, *, trap_aff_in: float, supply_aff_in: float,
+              supply_half_spacing_in: float = 3.0, base_in: float = 0,
+              certainty: PortCertainty = PortCertainty.EXACT, notes: str = "",
+              ) -> tuple[ServicePort, ...]:
+    """A lavatory's trap arm and two supply stubs on the wall ``depth_in`` / 2 behind it."""
+    return tuple(ServicePort(
+        tag=f"LAV-{service.value.upper()}", service=service,
+        position=(inch(x), inch(depth_in / 2), inch(z - base_in)),
+        connection_size=inch(size), direction=(0, 1, 0), certainty=certainty, notes=notes,
+    ) for service, x, z, size in (
+        (Service.DRAIN, 0, trap_aff_in, 1.5),
+        (Service.WATER_HOT, -supply_half_spacing_in, supply_aff_in, 0.5),
+        (Service.WATER_COLD, supply_half_spacing_in, supply_aff_in, 0.5),
+    ))
 
 
-def floor_wc_ports(depth_in: float, wall_gap_in: float, *, source: str, stop_note: str = "",
+def floor_wc_ports(depth_in: float, wall_gap_in: float, *, source: str,
+                   rough_in_in: float = 12.0, stop_note: str = "",
                    wall_stop: tuple[float, float] | None = None,
                    floor_stop: tuple[float, float, float] | None = None,
                    ) -> tuple[ServicePort, ...]:
     """Flange and supply stop for a floor bowl whose tank back stands ``wall_gap_in`` off the
-    finished wall, the gap the TOTO sheet draws: the flange stays at the 12" rough-in and the
+    finished wall, the gap the maker's sheet draws: the flange stays at ``rough_in_in`` and the
     stop on the wall face, both ``wall_gap_in`` behind the china.
 
-    Exactly one stop. ``wall_stop`` = (left of centre, AFF) is EXACT as house setout, like
-    ``lav_ports``: TOTO prints a suggested station ("Supply as Req'd") and the house adopts
-    it. ``floor_stop`` = (left of centre, proud of the wall, AFF) is a floor-fed stop:
-    TOTO's station is a wall supply's, so the plumber's riser setout governs, approximate.
+    Exactly one stop. ``wall_stop`` = (left of centre, AFF) is EXACT as house setout.
+    ``floor_stop`` = (left of centre, proud of the wall, AFF) is a floor-fed stop: a maker's
+    sheet draws a wall supply, so the plumber's riser setout governs, approximate.
     """
     if (wall_stop is None) == (floor_stop is None):
         raise ValueError("give exactly one of wall_stop and floor_stop")
@@ -46,16 +61,18 @@ def floor_wc_ports(depth_in: float, wall_gap_in: float, *, source: str, stop_not
                   f"house setout ({source}).{stop_note}")
     return (
         ServicePort(tag="WC-DRAIN", service=Service.DRAIN,
-                    position=(inch(0), inch(wall_in - WC_ROUGH_IN_IN), inch(0)),
+                    position=(inch(0), inch(wall_in - rough_in_in), inch(0)),
                     connection_size=inch(3), direction=(0, 0, -1), certainty=PortCertainty.EXACT,
-                    notes='Closet flange at the finished floor, the 12" published rough-in off '
-                          f'the finished wall; the tank back stands {wall_gap_in}" off it.'),
+                    notes=f'Closet flange at the finished floor, the {rough_in_in:g}" published '
+                          'rough-in off the finished wall; the tank back stands '
+                          f'{wall_gap_in}" off it.'),
         cold,
     )
 
 
 def floor_drain_port(x_in: float, y_in: float, z_in: float = 0.0, *,
                      size_in: float = 2.0, exact: bool = False, note: str) -> ServicePort:
+    """A drain straight down through the floor under the fixture."""
     return ServicePort(tag="DRAIN", service=Service.DRAIN,
                        position=(inch(x_in), inch(y_in), inch(z_in)),
                        connection_size=inch(size_in), direction=(0, 0, -1),
