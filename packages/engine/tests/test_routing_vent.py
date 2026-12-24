@@ -178,3 +178,26 @@ def test_an_opening_made_for_a_run_is_no_obstacle_to_it(catlin_model_ro) -> None
 
     assert "AO-M-ERV-OA" in tags(frozenset())
     assert "AO-M-ERV-OA" not in tags(frozenset({"DU-ERV-OA"}))
+
+
+@pytest.mark.slow
+def test_an_avoided_run_stays_an_obstacle_even_when_touched(catlin_model_ro) -> None:
+    from typehaus.cli.route_support import unusable_avoids
+    from typehaus.resolve.can_housings import can_housings
+    from typehaus.routing.obstacles import hard_prisms
+
+    run = next(r for r in catlin_model_ro.pipe_runs if len(r.path) > 1).tag
+    can = can_housings(catlin_model_ro)[0][0]
+
+    def prisms(**kwargs):
+        return [p for p in hard_prisms(catlin_model_ro, 0.1, **kwargs) if p.tag in (run, can)]
+
+    plain = prisms()
+    avoided = prisms(avoid=frozenset({run, can}), touch=frozenset({run}))
+    assert [(p.tag, p.z0_m, p.z1_m) for p in avoided] == [(p.tag, p.z0_m, p.z1_m) for p in plain]
+    assert {p.kind for p in avoided if p.tag == run} == {"avoid"}  # never lifted
+
+    # An interior stud wall has no outline to keep off: named, not ignored.
+    wall = next(w.tag for w in catlin_model_ro.walls if w.assembly == "INT_2X4_PARTITION")
+    assert unusable_avoids(catlin_model_ro, frozenset({run, can, wall, "NO-SUCH"})) == \
+        sorted([wall, "NO-SUCH"])

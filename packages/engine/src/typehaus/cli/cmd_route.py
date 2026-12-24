@@ -15,7 +15,7 @@ from typehaus.cli.cmd_route_tree import _propose_tree
 from typehaus.cli.route_duct_search import search_for as _search_for
 from typehaus.cli.route_options import RouteOptions
 from typehaus.cli.route_propose import _LETTERS, _propose, _with_cleanouts  # noqa: F401
-from typehaus.cli.route_support import _load, _points, storey_band
+from typehaus.cli.route_support import _load, _points, storey_band, unusable_avoids
 from typehaus.model.spatial import Fixture
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
@@ -187,6 +187,11 @@ def route(
             raise typer.Exit(2)
 
     cost = _route_cost(directory)
+    if avoid and (unusable := unusable_avoids(model, frozenset(avoid))):
+        console.print(f"[red]--avoid {', '.join(unusable)}: no such element, or one with no "
+                      "outline a route can be kept off[/red]")
+        raise typer.Exit(2)
+
 
     if scorecard:
         from typehaus.cli.route_scorecard import write_scorecard
