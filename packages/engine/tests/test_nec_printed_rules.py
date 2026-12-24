@@ -398,6 +398,25 @@ def test_bath_zone_reports_the_bask_outlet_and_never_fails(catlin_model_ro):
     assert any("ED-M-BATH2-TUB-RC" in f.message for f in found)
 
 
+def test_only_a_cooking_range_takes_the_range_rule():
+    """210.19(C) is read off the appliance on the circuit, not the word in its description."""
+    from typehaus.checks.mep.electrical_circuit_sizing import _serves_a_range
+    from typehaus.library.placeables.appliances import STARTER_APPLIANCE_TYPES
+
+    outlet = SimpleNamespace(tag="ED-1", element_kind="ElectricalDevice")
+
+    def serves(type_ref):
+        unit = SimpleNamespace(tag="AP-1", element_kind="Appliance", type_ref=type_ref,
+                               plugs_into=("ED-1",))
+        plan = SimpleNamespace(all_elements=lambda: [outlet, unit], library=SimpleNamespace(
+            appliance_types=STARTER_APPLIANCE_TYPES))
+        return _serves_a_range(SimpleNamespace(plan=plan), [outlet])
+
+    assert serves("APPL-ELECTRIC-RANGE")
+    assert not serves("APPL-GAS-RANGE")          # its 120 V circuit runs the ignition
+    assert not serves("APPL-MICROWAVE-OTR")      # "Over-the-range microwave"
+
+
 def test_a_dishwasher_is_found_by_its_type_whatever_it_is_called():
     from typehaus.checks.mep.electrical_gfci_appliances import _items
     from typehaus.model.nec import NEC
