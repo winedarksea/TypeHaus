@@ -128,7 +128,8 @@ def frame_wall(plan: PlanModel, rw: ResolvedWall, openings: list[WallOpening],
                continuation_end: str | None = None,
                line: object | None = None,
                lap_start: bool = True, lap_end: bool = True,
-               load_stations: tuple[tuple[float, float], ...] = ()) \
+               load_stations: tuple[tuple[float, float], ...] = (),
+               strap_stations: tuple[float, ...] = ()) \
         -> tuple[FramedMember, ...]:
     """Generate studs, plates, and opening framing for one resolved wall.
 
@@ -175,6 +176,9 @@ def frame_wall(plan: PlanModel, rw: ResolvedWall, openings: list[WallOpening],
     ``load_stations`` are (station, reach) pairs where a jack pack, post or beam above lands
     off this wall's studs (``framing/load_studs.py``); each takes a full-depth
     ``stud-load-<i>`` at the nearest admissible station within its reach, or none.
+
+    ``strap_stations`` are exact, already-cleared stations of the studs a cast-in strap nails
+    to (``framing/strap_studs.py``); each takes a full-depth ``stud-strap-<i>``.
     """
     layer = structure_layer(plan, rw.assembly)
     if not frames_as_members(layer):
@@ -365,7 +369,8 @@ def frame_wall(plan: PlanModel, rw: ResolvedWall, openings: list[WallOpening],
         members.append(FramedMember(rw.uid, f"stud-{index:03d}", "stud", profile,
                                     point, point, stud_z0, stud_top, stud_top - stud_z0,
                                     orient=d))
-    # Under a point load from above (own keys, so the module keeps its indices).
+    # Under a point load from above, then behind a cast-in strap (own keys, so the module
+    # keeps its indices).
     load_studs = place_load_studs(
         load_stations,
         [*stud_zones, *((o.center_m, o.width_m / 2 + thickness / 2) for o in openings)],
@@ -374,13 +379,14 @@ def frame_wall(plan: PlanModel, rw: ResolvedWall, openings: list[WallOpening],
          *(stud.station_m for studs in corner_studs.values() for stud in studs),
          *(station for station, _key in tee_stations)],
         thickness)
-    for index, station in enumerate(load_studs):
+    for key, station in (*((f"stud-load-{i}", s) for i, s in enumerate(load_studs)),
+                         *((f"stud-strap-{i}", s) for i, s in enumerate(strap_stations))):
         point = add(p0, scale(d, station))
         stud_top = top_at(station)
-        members.append(FramedMember(rw.uid, f"stud-load-{index}", "stud", frame_member,
+        members.append(FramedMember(rw.uid, key, "stud", frame_member,
                                     point, point, stud_z0, stud_top, stud_top - stud_z0,
                                     orient=d))
-    stud_stations = sorted([*stud_stations, *load_studs])
+    stud_stations = sorted([*stud_stations, *load_studs, *strap_stations])
 
     # --- opening framing (king/jack/header/cripple/sill) ----------------------
     # Staggered walls frame their openings full plate depth: a king/jack pack split
@@ -958,6 +964,7 @@ def frame_model(plan: PlanModel, model: ResolvedModel) -> list[Finding]:
         post_landings,
         posts_above,
     )
+    from typehaus.resolve.framing.strap_studs import strap_points, strap_stud_stations
     from typehaus.resolve.header_loads import LoadIndex
     from typehaus.resolve.stacked_ladder import walls_over
 
@@ -967,6 +974,7 @@ def frame_model(plan: PlanModel, model: ResolvedModel) -> list[Finding]:
     framed_at: dict[int, ResolvedWall] = {}
     wall_findings: dict[int, list[Finding]] = {}
     load_index = None
+    straps = strap_points(plan, model)
     beams = [line for line in beam_lines(plan, model) if line.spans()]
     for i in order:
         rw = model.walls[i]
@@ -1042,6 +1050,7 @@ def frame_model(plan: PlanModel, model: ResolvedModel) -> list[Finding]:
         uppers = [upper for upper, _run in walls_over(plan, list(framed_at.values()), rw)]
         posts = posts_above(plan, rw.storey)
         landing = [line for line in beams if rw.tag in line.beam.bearing_refs]
+        stations: tuple[tuple[float, float], ...] = ()
         if (uppers or posts or landing) and members:
             load_index = load_index or LoadIndex.of(plan, model)
             bare = replace(rw, members=members)
@@ -1053,6 +1062,12 @@ def frame_model(plan: PlanModel, model: ResolvedModel) -> list[Finding]:
             if stations:
                 members = frame_wall(plan, rw, by_host.get(rw.tag, []),
                                      load_stations=stations, **kwargs)
+        # After the load studs: a strap's stud is fitted round whatever stands there.
+        behind = strap_stud_stations(replace(rw, members=members), straps.get(rw.tag, ()),
+                                     framing_start, framing_direction)
+        if behind:
+            members = frame_wall(plan, rw, by_host.get(rw.tag, []), load_stations=stations,
+                                 strap_stations=behind, **kwargs)
         # Before the stud stock: a wet sill's cripples keep the treated stock.
         sill_layer = structure_layer(plan, rw.assembly)
         members = stamp_exterior_door_sills(

@@ -156,8 +156,8 @@ _SAME_SILL_M = 6.0 * M_PER_IN
 
 
 def _authored_strap_frames(model: ResolvedModel) -> list:
-    """``(point, axis)`` of each authored STHD (its own axis, else its framed wall's) and
-    bolted hold-down (its framed wall's: an HTT's ``axis`` turns the part, not the wall)."""
+    """``(point, axis, bolted)`` of each authored STHD (its own axis, else its framed wall's)
+    and bolted hold-down (its framed wall's: an HTT's ``axis`` turns the part, not the wall)."""
     from typehaus.hardware.anchor_holdowns import HOLDOWNS
 
     out = []
@@ -172,13 +172,13 @@ def _authored_strap_frames(model: ResolvedModel) -> list:
             (axis_of(*w.axis[:2]) for tag in element.connects
              if (w := model.wall(tag)) is not None and not w.is_foundation), None)
         if axis:
-            out.append((element.position.xy_m, axis))
+            out.append((element.position.xy_m, axis, size in HOLDOWNS))
     return out
 
 
 def _clear_of_straps(model: ResolvedModel, rules: SillPlateAnchorRules, sill_category: str,
                      found: list) -> list:
-    """An anchor that would foul a corner STHD's leaf moves just clear of it.
+    """An anchor that would foul an STHD's leaf, or a corner's bolted seat, moves just clear.
 
     On the strap's own sill it moves past the strap, away from the nearer sill end; on the
     crossing sill its washer edge moves off the leaf.
@@ -186,8 +186,9 @@ def _clear_of_straps(model: ResolvedModel, rules: SillPlateAnchorRules, sill_cat
     _, corners = _corner_points(model, rules, sill_category)
     standdown = rules.authored_holdown_standdown_in * M_PER_IN
     straps = [(t.point_m, t.axis) for t in strap_holdown_stations(model, rules, sill_category)
-              if t.outward_xy] + [(p, axis) for p, axis in _authored_strap_frames(model)
-                                  if any(math.dist(p, c) <= standdown for c in corners)]
+              if t.outward_xy] + [(p, axis) for p, axis, bolted in _authored_strap_frames(model)
+                                  if not bolted
+                                  or any(math.dist(p, c) <= standdown for c in corners)]
     ends = [(p, axis_of(*line)) for ret in anchored_sill_returns(model, sill_category)
             for line in (centerline_endpoints(list(ret.outline)),) for p in line]
     clear = _STRAP_HALF_WIDTH_M + _ANCHOR_HALF_WIDTH_M

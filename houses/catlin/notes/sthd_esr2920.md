@@ -232,11 +232,11 @@ Options (option 3 and a bolted hold-down for the two panel ends were taken):
 | (retired) CN-G-BWHD-SW (W-GF-W) | STHD14 | 0 / 6.0 (jog 2.5625) | 6" | 526.0625 - 521.125 - 1.3125 = 3.625 | corner | UNKNOWN (jog); 4,935 if rated | 800 / **0.162** if rated |
 | (retired) CN-G-BWHD-S-DR (W-GF-S-DR) | STHD14 | 0 / 6.0 (jog 2.5625) | 6" | 161.5 - 118 - 1.3125 = 42.19 (at least 21) | midwall | UNKNOWN (jog) | 275.47 (canopy note §3f) / 0.056; not in the model |
 | CN~STHD14RJ~..~01, ~02, ~03 (house SW, NW, SE) | STHD14RJ | 2 / 6 (8" wall, leaf at stud face 6") | 6" | 7.5 - 0 - 1.3125 = 6.19 | corner | 4,935 | none stated |
-| CN-M-BWHD-NE-E (W-B-E2, 10" wall) | STHD14RJ | 4 / 6 (x 422..432, leaf 426) | 6" | 432 - 401 - 1.3125 = 29.69 | midwall | 4,935 | 800 / **0.162** |
-| CN-M-BWHD-NE-N (W-B-N1) | STHD14RJ | 2 / 6 | 6" | 29.69 | midwall | 4,935 | 800 / **0.162** |
+| CN-M-BWHD-NE-E (W-B-E2, 10" wall) | STHD14RJ | 4 / 6 (x 422..432, leaf 426) | 6" | 432 - 399.25 - 1.3125 = 31.44 | midwall | 4,935 | 800 / **0.162** |
+| CN-M-BWHD-NE-N (W-B-N1) | STHD14RJ | 2 / 6 | 6" | 31.44 | midwall | 4,935 | 800 / **0.162** |
 | CN-M-HD-ENTRY-E / -W (W-B-N3) | STHD14RJ | 2 / 6 | 6" | 115.7 / 71.3 | midwall | 4,935 | none stated |
 | CN-B-HD-PORCH-W (W-B-S3 curb) | STHD14 | 0 / 6 (curb y 0..6, leaf 6) | 6" | 94.3 | midwall | 4,935 | none stated |
-| CN-B-HD-PORCH-E (W-B-S3 curb) | STHD14 | 0 / 6 | 6" | 314 - 293.656 - 1.3125 = 19.03 (under 21) | endwall | **3,065** | none stated |
+| CN-B-HD-PORCH-E (W-B-S3 curb) | STHD14 | 0 / 6 | 6" | 314 - 292.156 - 1.3125 = 20.53 (under 21) | endwall | **3,065** | none stated |
 
 **Porch E end.** The curb ends at W-B-S4. W-B-S4 is a full-height wall with a different pour
 top, so it is not credited as continuing concrete.
@@ -248,8 +248,8 @@ shown here only for comparison.
 ### Spacing
 
 - ENTRY-E to ENTRY-W: 117 - 72.625 = 44.375, at least 42.
-- PORCH-W to PORCH-E: 75.31.
-- NE-E and NE-N are on perpendicular lines, about 35" apart. IRC R602.10.1 grades the two plan
+- PORCH-W to PORCH-E: 73.81.
+- NE-E and NE-N are on perpendicular lines, about 38" apart. IRC R602.10.1 grades the two plan
   directions separately, so they are not a simultaneous pair. Every corner strap stands
   alone at its corner.
 
@@ -261,13 +261,35 @@ mid-thickness, with the pour's cover at the ends.
 - **Garage NE.** Along x = 354.5 from y = 799.1875 - 28 = 771.1875 to the corner at
   y = 801.125 (W-GF-N2's mid-thickness), then 24" west.
   Length = 29.9375 + 24 = **53.94**. That gives 28 = 2 l_e past the strap, and the 24" leg.
-- **NE-E.** 28 south (y 373..401). North to the corner y = 428 (27), then 24 west.
-  Length = **79.0**. The north side is 27 + 24 = 51, at least 28.
+- **NE-E, NE-N.** 28 each side of 399.25, y (x) 371.25..427.25, inside the concrete's 429
+  (432 less 3" cover), so the bar is straight since 2026-12-24: **56**. At 401 it had to turn
+  the corner (79.0).
 - **Midwall straps** (S-DR, ENTRY, PORCH-W). 2 x 28 = **56** straight.
-- **PORCH-E.** 28 west of the strap, east to the curb end less 3" cover: 28 + 17.34 = **45.3**.
+- **PORCH-E.** 28 west of the strap, east to the curb end less 3" cover: 28 + 18.84 = **46.8**.
 
 These supersede the 40" bar the service-door note specified. The midwall strap needs 2 l_e
 **each side**.
+
+### The studs behind each strap (2026-12-24)
+
+Simpson nails an STHD14 into "a double 2x or larger vertical member" (the fastener words of the
+catalog row), and the strap is 3" wide on the stud. A stud is 1 1/2". Every strap needs wood over
+centre ± 1 1/2", on the side of the leaf its own wall stands; a crossing wall's stud in front of
+the leaf backs nothing. Stations are centres, inches:
+
+| strap | needs | the wall already has | added (`stud-strap-*`) |
+|---|---|---|---|
+| PORCH-W, x 218.344 | 216.84..219.84 | king 219.09 | 217.59 |
+| PORCH-E, x 292.156 (was 293.656) | 290.66..293.66 | kings 291.41, 292.91 | none |
+| NE-E, y 399.25 (was 401) | 397.75..400.75 | stud 400.0 | 398.5 |
+| NE-N, x 399.25 (was 401) | 397.75..400.75 | stud 400.0 | 398.5 |
+| house SW, x 7.5 | 6.0..9.0 | nothing (the corner pack ends at 5.0) | 6.75, 8.25 |
+| house SE, x 424.5 | 423.0..426.0 | end stud 425.25 | 423.75 |
+| house NW, x 7.5 | 6.0..9.0 | end stud 6.75 | 8.25 |
+| ENTRY-E, x 117 / ENTRY-W, x 72.625 | ± 1.5 | a jack and a king each | none |
+
+Seven studs. `resolve/framing/strap_studs.py` stands them; `structural.strap_hold_down_embedment`
+FAILs a strap with less. The SW corner keeps a 1" slot between its pack and the first added stud.
 
 ## What changed in the model
 
@@ -283,3 +305,4 @@ These supersede the 40" bar the service-door note specified. The midwall strap n
    of band.
 4. The garage straps are cast at the core face and jogged 2 9/16" (UNKNOWN since the review).
 5. One derived #4 bar per strap.
+6. 2026-12-24: seven studs behind the straps, and three straps moved onto their studs (above).
