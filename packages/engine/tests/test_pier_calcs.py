@@ -1538,3 +1538,26 @@ def test_the_glulam_record_reads_the_authored_seat_and_the_house_planter(catlin_
     assert "no snow, no drift" in bases
     assert "OVERHANGS: 8\" past PT-SG-BF1" in notes and "9\" past the beams" in notes
     assert "decision" not in notes and "12\" o.c." in notes
+
+
+def test_two_decks_on_one_column_stand_in_one_wind_and_share_one_guard_load():
+    """The later deck used to replace the earlier one. By hand, x: deck bands 300 + 200 lb at
+    (300 x 9 + 200 x 4) / 500 = 7.0 ft, plank edges 30 + 20 lb at 7.0 ft, guards 60 + 40 lb at
+    9.0 ft, and ONE shaft, 50 lb at 5 ft: 700 lb and 3,500 + 350 + 900 + 250 = 5,000 lb-ft.
+    The guard is one 200 lb load, at the higher of the two rails: 200 x 13 = 2,600."""
+    from typehaus.engineering.deck_moment import DeckShare, base_case
+
+    def share(deck, plank, guard, arm, rail):
+        lb = {"deck": (deck, arm), "plank edge": (plank, arm), "guard": (guard, arm + 2.0),
+              "columns": (50.0, 5.0)}
+        return DeckShare({"x": lb, "y": {k: (v[0] / 2.0, v[1]) for k, v in lb.items()}},
+                         rail, {"x": "x", "y": "y"})
+
+    upper, lower = share(300.0, 30.0, 60.0, 9.0, 13.0), share(200.0, 20.0, 40.0, 4.0, 8.0)
+    for order in ([upper, lower], [lower, upper]):
+        case = base_case(order, 10.0)
+        assert case.wind_lb_ft == pytest.approx(5_000.0)
+        assert case.shear == pytest.approx((700.0, 5_000.0 / 700.0))
+        assert case.guard_lb_ft == pytest.approx(2_600.0)
+        assert case.parts["wind_shaft_shear_lb"] == pytest.approx(50.0)
+        assert case.parts["wind_deck_arm_ft"] == pytest.approx(7.0)

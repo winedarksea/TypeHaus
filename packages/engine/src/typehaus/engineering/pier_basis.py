@@ -878,13 +878,11 @@ def _shaft_ft(ctx: EngineeringContext, posts: dict, tag: str) -> float:
     return posts[tag].height.inches / 12.0
 
 
-def _wind_moment(comps: dict[str, float], ctx: EngineeringContext, posts: dict, tag: str,
-                 n: int, top_ft: float, guard_h: float, walking_ft: float, fascia_ft: float,
-                 deck: Any) -> tuple[float, dict[str, float], float]:
-    """``(moment, lever by band, guard arm)`` of one column's share of ``comps``, ASD lb-ft,
-    each band at its own lever above this column's resolved base: the deck band at its
-    centroid (walking surface less half the fascia), the plank edge just above it, the shaft
-    at half its own height, the guard at its centroid."""
+def _levers(ctx: EngineeringContext, posts: dict, tag: str, top_ft: float, guard_h: float,
+            walking_ft: float, fascia_ft: float, deck: Any) -> tuple[dict[str, float], float]:
+    """``(lever by band, guard arm)`` above this column's resolved base, ft: the deck band at
+    its centroid (walking surface less half the fascia), the plank edge just above it, the
+    shaft at half its own height, the guard at its centroid."""
     column_ft = posts[tag].height.inches / 12.0
     base_m = getattr(ctx.model.by_tag(tag), "z0_m", None)
     base_ft = base_m / 0.3048 if base_m is not None else 0.0
@@ -892,10 +890,9 @@ def _wind_moment(comps: dict[str, float], ctx: EngineeringContext, posts: dict, 
     walk_rel = (walking_ft - base_ft) if base_m is not None else column_ft
     plank_half = (deck.subfloor.thickness.meters / 0.3048 / 2.0
                   if getattr(deck, "subfloor", None) else 0.0)
-    lever = {"deck": walk_rel - fascia_ft / 2.0, "plank edge": walk_rel - plank_half,
-             "columns": _shaft_ft(ctx, posts, tag) / 2.0,
-             "guard": guard_arm - guard_h / 2.0}
-    return sum(comps[k] * lever[k] for k in comps) / n, lever, guard_arm
+    return {"deck": walk_rel - fascia_ft / 2.0, "plank edge": walk_rel - plank_half,
+            "columns": _shaft_ft(ctx, posts, tag) / 2.0,
+            "guard": guard_arm - guard_h / 2.0}, guard_arm
 
 
 def _base_moments(ctx: EngineeringContext) -> dict[str, BaseCase]:
@@ -924,9 +921,9 @@ def _base_moments(ctx: EngineeringContext) -> dict[str, BaseCase]:
     conservative direction instead of left open: a column adequate at 1.80 is adequate for
     any legitimate reading of the figure.
 
-    The shear is split equally among the deck's cast columns and applied at the deck plane,
-    so the base moment is ``V_column * (deck height above the column base)``. The worse of
-    the two plan directions is taken.
+    The shear is split equally among the deck's cast columns, each band at its own lever.
+    The worse of the two plan directions is taken, over every deck the column carries
+    (``deck_moment.base_case``).
 
     **GUARD** is IRC R301.5 / Table R301.5 note f: a 200 lb concentrated load in any
     direction at the top of the guard. Its lever runs from the guard top down to the
@@ -939,8 +936,9 @@ def _base_moments(ctx: EngineeringContext) -> dict[str, BaseCase]:
     larger.
     """
     from typehaus.engineering.balcony_wind import ft as _bw_ft
+    from typehaus.engineering.deck_moment import DeckShare, base_case
     from typehaus.engineering.deck_tie_basis import deck_wind, wall_ties
-    from typehaus.engineering.roof_moment import BaseCase, roof_base_moments
+    from typehaus.engineering.roof_moment import roof_base_moments
     from typehaus.model.elements import Wall
     from typehaus.model.floors import FloorSystem
     from typehaus.model.structure import Beam, Post
@@ -948,7 +946,7 @@ def _base_moments(ctx: EngineeringContext) -> dict[str, BaseCase]:
     from typehaus.wind_tables import MAX_VERIFIED_CASE_AB
 
     posts = {e.tag: e for e in ctx.plan.all_elements() if isinstance(e, Post)}
-    out: dict[str, BaseCase] = {}
+    shares: dict[str, list[DeckShare]] = {}
     for deck in ctx.plan.all_elements():
         if not isinstance(deck, FloorSystem) or deck.service != "deck":
             continue
@@ -1013,54 +1011,31 @@ def _base_moments(ctx: EngineeringContext) -> dict[str, BaseCase]:
                 "columns": shear(column_bands(shafts)),
             }
         totals = {axis: sum(comps.values()) for axis, comps in parts.items()}
-        # The worse axis, and x on a tie: the first strict maximum, as it always was.
-        worst_axis = "x" if totals["x"] > 0.0 and totals["x"] >= totals["y"] else "y"
         n = len(columns)
 
         for tag in columns:
-            column = posts[tag]
-            if column.height is None:
+            if posts[tag].height is None:
                 continue
-            comps = parts[worst_axis]
-            worst_shear = totals[worst_axis]
-            per_column = worst_shear / n
-            geometry = (ctx, posts, tag, n, top_ft, guard_h, walking_ft, fascia_ft, deck)
-            wind_moment, lever, guard_arm_ft = _wind_moment(comps, *geometry)
-            guard_moment = 200.0 * guard_arm_ft
-            ew_moment = _wind_moment(parts["x"], *geometry)[0]
-            # The force and the arm behind that moment, for `engineering/column_base.py`.
-            # IBC 1807.3.2.1 takes a FORCE and the height it acts at, and `P x h` has
-            # infinitely many factorisations — this is the one the demand was built from.
-            # The GUARD's 200 lb rides its own arm and is carried as the worse of the two
-            # equivalent forces, because the embedment has to turn whichever arrives.
-            base_shear = ((200.0, guard_arm_ft) if guard_moment > wind_moment
-                          else (per_column, wind_moment / per_column))
-            deck_lb = comps["deck"] + comps["plank edge"]
-            bands = {
-                "wind_head_shear_lb": (deck_lb + comps["guard"]) / n,
-                "wind_guard_shear_lb": comps["guard"] / n,
-                "wind_shaft_shear_lb": comps["columns"] / n,
-                "wind_guard_arm_ft": lever["guard"],
-                "wind_ew_base_moment_lb_ft": ew_moment,
-                "wind_ew_base_shear_lb": totals["x"] / n,
-                "wind_deck_shear_lb": deck_lb / n,
-                "wind_deck_arm_ft": (comps["deck"] * lever["deck"]
-                                     + comps["plank edge"] * lever["plank edge"]) / deck_lb,
-                "wind_shaft_height_ft": _shaft_ft(ctx, posts, tag),
-            }
-            out[tag] = BaseCase(wind_moment, guard_moment, (
-                f"{'E-W' if worst_axis == 'x' else 'N-S'} wind on {deck.tag}: q_h "
+            lever, guard_arm_ft = _levers(ctx, posts, tag, top_ft, guard_h, walking_ft,
+                                          fascia_ft, deck)
+            bands = {axis: {name: (lb / n, lever[name]) for name, lb in comps.items()}
+                     for axis, comps in parts.items()}
+            basis = {axis: (
+                f"{'E-W' if axis == 'x' else 'N-S'} wind on {deck.tag}: q_h "
                 f"{q_h:.1f} psf at {top_ft - ground_ft:.1f}' above the ground beneath "
-                f"({wind.basis_text}), ASD storey shear {worst_shear:,.0f} lb at C_f "
+                f"({wind.basis_text}), ASD storey shear {totals[axis]:,.0f} lb at C_f "
                 f"{MAX_VERIFIED_CASE_AB:.2f} (the Fig. 29.3-1 Case A/B ceiling, taken "
                 f"because the figure's own cell is not a value this repository holds) = "
                 + " + ".join(f"{name} {comps[name]:,.0f}" for name in comps)
-                + f", split over {n} fixed column(s) = {per_column:,.0f} lb each, "
-                f"moment {wind_moment:,.0f} lb-ft at each band's own lever (the deck band "
+                + f", split over {n} fixed column(s) = {totals[axis] / n:,.0f} lb each, moment "
+                f"{sum(lb * arm for lb, arm in bands[axis].values()):,.0f} "
+                f"lb-ft at each band's own lever (the deck band "
                 f"at its centroid {lever['deck']:.2f}' above this column's base, each shaft at "
                 f"half its own {_shaft_ft(ctx, posts, tag):.2f}'). GUARD: IRC R301.5's 200 lb at "
                 f"the top of {guard.tag}, {guard_arm_ft:.2f}' above this column's base, taken "
-                f"wholly on one column rather than shared"), base_shear, parts=bands)
+                f"wholly on one column rather than shared") for axis, comps in parts.items()}
+            shares.setdefault(tag, []).append(DeckShare(bands, guard_arm_ft, basis))
+    out = {tag: base_case(decks, _shaft_ft(ctx, posts, tag)) for tag, decks in shares.items()}
 
     # ** THE WORSE OF THE TWO, NOT THE LAST ONE WRITTEN. ** A column can carry a deck AND
     # a roof — catlin has none, but a porch post under a shed over a deck is an ordinary
