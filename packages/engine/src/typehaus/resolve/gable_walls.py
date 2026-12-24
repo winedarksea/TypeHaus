@@ -13,7 +13,8 @@ from typehaus.resolve.roof_geometry import (
     roof_slope_coordinate,
 )
 
-_AT_RIDGE_M = 1e-3
+#: Less peak than this lost is a node a hair off the ridge, not a missing gable.
+_MIN_LOST_M = 1.0 * M_PER_IN
 
 
 def ridge_crossing_findings(model: ResolvedModel) -> list[Finding]:
@@ -35,11 +36,11 @@ def ridge_crossing_findings(model: ResolvedModel) -> list[Finding]:
         start, end = wall.axis
         before = ridge - roof_slope_coordinate(roof, start)
         after = roof_slope_coordinate(roof, end) - ridge
-        if before * after <= 0 or min(abs(before), abs(after)) <= _AT_RIDGE_M:
+        lost = roof.ridge_z_m - max(roof_height_at(roof, start), roof_height_at(roof, end))
+        if before * after <= 0 or lost < _MIN_LOST_M:
             continue
         t = before / (before + after)
         x, y = ((a + (b - a) * t) / M_PER_IN for a, b in zip(start, end, strict=True))
-        lost = roof.ridge_z_m - max(roof_height_at(roof, start), roof_height_at(roof, end))
         findings.append(failed(
             "integrity.gable_wall_ridge",
             f"wall {wall.tag} on storey {wall.storey} runs under the ridge of {roof.tag} from "
