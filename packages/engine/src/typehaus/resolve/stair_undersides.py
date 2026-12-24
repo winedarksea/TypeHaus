@@ -74,6 +74,14 @@ def _boards(plan, model, stair: ResolvedStair, authored: Stair, walls) -> list[g
     steps, grow, cut = _steps(lands, t, standing, stair.members)
     out: list[geo.Board] = []
     for flight in geo.flights(stair.members):
+        if flight.rim is not None:  # the landing's board starts behind the flight's return
+            strip = flight.frame.rect(flight.rim[0] - geo.LANDING_MEETS_M, flight.rim[1] + t,
+                                      flight.c_lo - geo.LANDING_MEETS_M,
+                                      flight.c_hi + geo.LANDING_MEETS_M)
+            for land in lands:
+                if land.polygon.intersects(strip):
+                    cut[land.name] = union_all([cut[land.name], strip]) \
+                        if land.name in cut else strip
         out.extend(_flight_boards(flight, t, walls, ceilings, railings, lands))
     for landing in lands:
         out.extend(_landing_board(landing, t, ceilings, standing, grow.get(landing.name),
@@ -175,6 +183,8 @@ def _flight_boards(flight: geo.Flight, t: float, walls, ceilings, railings,
             lo, hi, bead = z_r - depth, flight.head_top, z_r - depth
         else:
             continue
+        if flight.carried and end == "head":
+            s_e += t / 2.0
         out.extend(_plumb(f"soffit-{flight.name}-{end}", frame.at(s_e, c_lo),
                           frame.at(s_e, c_hi), lo, hi, bead, t, ceilings))
     # Face boards over an unwalled outer stringer, short of what a panel covers.

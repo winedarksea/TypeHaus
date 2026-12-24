@@ -1,5 +1,7 @@
 """Catlin's stair undersides: derived gypsum boards, drawn, exported, billed and overhead."""
 
+import math
+
 import pytest
 
 from typehaus.quantities import inch
@@ -22,11 +24,16 @@ def test_boards_sit_on_the_stringers_landings_and_steps(catlin_model_ro):
     m2s = _stair(catlin_model_ro, "ST-M2S")
     boards = _boards(m2s)
     assert {"soffit-lower", "soffit-upper", "soffit-landing-lower+upper"} <= set(boards)
-    # The flight board's top edge is the stringers' rake, dying at the floor.
-    rake = next(f for f in flights(m2s.members) if f.name == "lower").rake
-    assert (boards["soffit-lower"].z0_m, boards["soffit-lower"].z1_m) == pytest.approx(
-        (rake[0][1], rake[1][1]))
-    landing_z = min(m.z0_m for m in m2s.members if m.child_key.startswith("landing-joist-"))
+    # The flight board hangs under the stringers' rake, from the ledger at their foot to a
+    # level scribe under the LVL at their head.
+    flight = next(f for f in flights(m2s.members) if f.name == "lower")
+    (s0, z0), (s1, z1) = flight.rake
+    slope = (z1 - z0) / (s1 - s0)
+    assert boards["soffit-lower"].z0_m == pytest.approx(
+        z0 - _T * math.hypot(1.0, slope))
+    assert boards["soffit-lower"].z1_m == pytest.approx(flight.rim[2])
+    landing_z = min(m.z0_m for m in m2s.members if m.child_key.startswith("landing-joist-")
+                    and m.connection is None)
     assert boards["soffit-landing-lower+upper"].z1_m == pytest.approx(landing_z)
 
     b2m = _boards(_stair(catlin_model_ro, "ST-B2M"))

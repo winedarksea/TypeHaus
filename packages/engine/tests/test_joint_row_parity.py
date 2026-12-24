@@ -57,8 +57,6 @@ def test_every_derived_joint_is_billed_exactly_once(catlin_model_ro, role: str) 
 #: Roles catlin stopped locating when the garage's interior landing went (2026-10-13), each
 #: with the test that still locates one and checks its row. Not a waiver: a witness.
 _WITNESSED_ELSEWHERE = {
-    "stair_stringer_connector":
-        "test_hung_detection.py::test_a_deck_joist_carries_a_stringer_head_and_nothing_else",
     # The house's ridge bears since 2026-11-10; these two are the hung seat's.
     "sloped_joist_hanger":
         "test_hardware_takeoff.py::test_the_hung_swap_back_hangs_every_rafter_off_the_ridge_beam",
@@ -152,9 +150,10 @@ def test_the_joint_counts_are_the_ones_the_house_is_known_to_have(catlin_model_r
     assert joints["slab_plate_pin"] == 40
     # The rafters bear on the ridge plate since 2026-11-10. ST-G-SERVICE's two stringer heads were two more until
     # 2026-09-24, then hung on BM-BW-LAND-HDR on LSCZ, their own role, until 2026-10-13: they
-    # seat on the stem now, on authored standoffs, and hang on nothing.
+    # seat on the stem now, on authored standoffs. The main stair's eight free heads hang
+    # since 2026-12-24.
     assert joints["sloped_joist_hanger"] == 0
-    assert joints["stair_stringer_connector"] == 0
+    assert joints["stair_stringer_connector"] == 8
     assert joints["ridge_tie_strap"] == 0
     assert joints["ridge_plate_strap"] == 20  # the hoist's added line, 2026-12-21
     # 40 -> 6 on 2026-10-09: derived STHDs only at exterior foundation corners. The house's

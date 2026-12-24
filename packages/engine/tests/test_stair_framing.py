@@ -184,8 +184,12 @@ def test_stringers_are_raked_and_never_drop_below_the_subfloor(catlin_model):
         for stringer in stringers:
             assert stringer.z0_end_m is not None and stringer.z1_end_m is not None, (
                 f"{stair.tag}:{stringer.child_key} is not raked")
-            low = min(stringer.z0_m, stringer.z1_m, stringer.z0_end_m, stringer.z1_end_m)
-            assert low >= subfloor - 1e-9, f"{stair.tag}:{stringer.child_key}"
+            low = min(z for _, z in stringer.elevation_profile)
+            # A flight at the edge of a well runs on down to the ledger on its trimmer.
+            flight = stringer.child_key.split("-")[1]
+            seat = min((m.z1_m for m in stair.members if m.connection == f"stringer-foot:{flight}"
+                        and stringer.connection is None), default=subfloor)
+            assert low >= min(subfloor, seat) - 1e-6, f"{stair.tag}:{stringer.child_key}"
             # A raked stringer is never a full-height prism over its run.
             span = max(stringer.z1_m, stringer.z1_end_m) - min(stringer.z0_m,
                                                                stringer.z0_end_m)
@@ -210,9 +214,14 @@ def test_lower_flight_stringers_top_out_at_the_landing_bearing(catlin_model,
     deck = next(m for m in stair.members if m.child_key.startswith("landing-lower"))
     stock = deck.z1_m - deck.z0_m
     assert stock == pytest.approx(inch(1).meters)
+    held_run = max(math.dist(m.p0, m.p1) for m in stair.members if m.connection is not None
+                   and m.child_key.startswith("stringer-lower-"))
     for stringer in (m for m in stair.members
                      if m.child_key.startswith("stringer-lower-")):
-        assert stringer.z1_end_m == pytest.approx(
+        # A free one runs on past the riser board to the face of the board it hangs on.
+        slope = (stringer.z1_end_m - stringer.z1_m) / math.dist(stringer.p0, stringer.p1)
+        past = max(0.0, math.dist(stringer.p0, stringer.p1) - held_run)
+        assert stringer.z1_end_m - slope * past == pytest.approx(
             landing_z - stock - stair.finish_thickness_m)
 
 
@@ -286,8 +295,8 @@ def test_well_partition_runs_to_the_landing_corner_post(catlin_model, tag):
     assert abs(post[along] - end.p0[along]) == pytest.approx(post_half + stud_half,
                                                                 abs=tol)
     # The end stud's far face, and so the post's face, is the flight's last riser line.
-    riser_line = max(m.p1[along] for m in stair.members
-                     if m.child_key.startswith("stringer-lower-"))
+    riser_line = max(m.p1[along] for m in stair.members if m.connection is not None
+                     and m.child_key.startswith("stringer-lower-"))  # a free one runs a riser board on
     assert end.p0[along] + stud_half == pytest.approx(riser_line, abs=tol)
     # Both plates run under the end stud to its far face (well_wall may carry one on).
     face = end.p0[along] + math.copysign(stud_half, post[along] - end.p0[along])
@@ -330,7 +339,8 @@ def test_landing_platforms_have_unique_joists_edge_joists_deck_and_rims(basement
         # board is fastened to; the far one stays centred on its bearing.
         span_lo = min(deck.p0[1], deck.p1[1])
         offsets = [position - span_lo for position in positions]
-        assert offsets[0] == pytest.approx(inch(0.75).meters)
+        # The lower one is the 1 3/4" LVL the flight's stringers hang on.
+        assert offsets[0] == pytest.approx(inch(0.875 if name == "lower" else 0.75).meters)
         assert offsets[-1] == pytest.approx(depth)
         spacings = [b - a for a, b in zip(offsets, offsets[1:])]
         assert all(spacing <= inch(16).meters + 1e-9 for spacing in spacings)
@@ -461,7 +471,8 @@ def test_every_landing_platform_corner_is_supported(catlin_model):
                                   <= cross_section(p.profile).width_m / 2.0 + 1e-6
                                   for i in (0, 1))
                            and subfloor - inch(1.0).meters <= p.z0_m <= subfloor + 1e-6
-                           and p.z1_m >= underside - 1e-6]
+                           # A post slotted for the LVL is two pieces, one stick.
+                           and max(q.z1_m for q in posts if q.p0 == p.p0) >= underside - 1e-6]
                 assert beneath, (
                     f"{stair.tag}: {rim.child_key} corner {key} bears on nothing")
 

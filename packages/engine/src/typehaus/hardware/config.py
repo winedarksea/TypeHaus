@@ -149,6 +149,8 @@ class HangerDetectionRules:
     # beside a joist is blocking, not a hanger.
     stair_head_carrier_categories: frozenset = frozenset({"joist", "rim"})
     stair_head_hung_categories: frozenset = frozenset({"stringer"})
+    # A stair's own board its free stringers' heads hang on (``stairs/stringer_ends.py``).
+    stair_head_connection: str = "stringer-head:"
     # An authored column carries the landing framing cut back to its faces
     # (``resolve/stairs/post_cuts.py``) on face-mount hangers, and nothing else.
     carrier_column_categories: frozenset = frozenset({"column"})

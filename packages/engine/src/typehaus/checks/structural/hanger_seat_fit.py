@@ -13,7 +13,8 @@ float tolerance. Height and seat depth are not graded here.
 
 Two populations, one rule: authored hangers (the carried beam named first in ``connects``,
 measured off its resolved solid) and derived hanger joints (their own member width). A
-designation with no dimensioned catalog row is UNKNOWN, never passed.
+designation with no dimensioned catalog row is UNKNOWN, never passed. A stringer connector
+(LSC) is a flat strap with no seat width; ``structural.stair_stringer`` grades its fit.
 """
 
 from __future__ import annotations
@@ -78,11 +79,11 @@ def _derived(model) -> list[_Hanger]:
 @check(Tier.STRUCTURAL, _CHECK_ID)
 def hanger_seat_fit(ctx: CheckContext) -> list[Finding]:
     """Every face-mount hanger's seat width fits its carried member (−1/32" / +1/8")."""
-    from typehaus.resolve.connector_geometry.hangers import hanger_dimensions
+    from typehaus.resolve.connector_geometry.hangers import hanger_dimensions, has_seat
 
     if getattr(ctx.model, "plan", None) is None:
         return []
-    hangers = _authored(ctx.model) + _derived(ctx.model)
+    hangers = [h for h in _authored(ctx.model) + _derived(ctx.model) if has_seat(h[1])]
     if not hangers:
         return [not_applicable(_CHECK_ID, "no face-mount hanger is authored or derived in "
                                "this plan")]

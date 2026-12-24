@@ -83,10 +83,9 @@ def test_st_g_service_hangs_on_nothing_since_its_landing_went(catlin_model_ro) -
     heads = [c for c in hung_connections(catlin_model_ro, CONFIG.hanger_detection)
              if c.member_key.startswith(f"{stair.uid}:stringer-")]
     assert heads == []
-    # The winder landing's resolver-emitted LSCZ rims are another stair's, and stay.
-    assert not [row for row in hardware_takeoff(catlin_model_ro)
-                if row.get("part_number") == "LSCZ"
-                and not row["basis"].startswith("resolver-emitted")]
+    # The main stair's eight free heads (two a flight) are the only ones billed.
+    assert sum(row["count"] for row in hardware_takeoff(catlin_model_ro)
+               if row.get("part_number") == "LSCZ") == 8
 
 
 def test_a_stringer_head_takes_a_stair_stringer_connector_not_a_sloped_hanger() -> None:

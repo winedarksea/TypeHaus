@@ -338,7 +338,7 @@ def _resolve_floor(model: ResolvedModel, system: FloorSystem, storey, anchors=()
         centre = ((frame.minx + frame.maxx) / 2.0, (frame.miny + frame.maxy) / 2.0)
         coating = lining_coating(model.plan, storey.tag, frame.opening.lining, centre)
         solids, area = lining_solids(frame, storey.tag, z0 - ceiling_m + lo, z1 + hi,
-                                     coating, model.walls)
+                                     coating, model.walls, model.stairs)
         model.solids.extend(solids)
         linings.append((frame.opening.tag, area, coating))
 

@@ -93,6 +93,7 @@ HUCQ_DIMENSIONS = {
     "HUCQ210-3-SDS": HangerDimensions(4.625, 9.0, 3.0, 14, 1.25),
     "HUCQ410-SDS": HangerDimensions(3.5625, 9.0, 3.0, 14, 1.25),
     "HUCQ412-SDS": HangerDimensions(3.5625, 11.0, 3.0, 14, 1.25),
+    "HUCQ1.81/11-SDS": HangerDimensions(1.8125, 11.0, 3.0, 14, 0.90625),
 }
 LSSR_DIMENSIONS = {
     "LSSR1.81": HangerDimensions(1.8125, 8.9375, 4.125, 18, 1.25),
@@ -360,6 +361,11 @@ def hanger_dimensions(part: str, *, member_width_in: float | None = None,
                       member_depth_in: float | None = None) -> HangerDimensions | None:
     """The catalog row a designation resolves to (W, H, B, gauge), or ``None``."""
     return _selected(part, member_width_in, member_depth_in)[1]
+
+
+def has_seat(part: str) -> bool:
+    """False for the stringer connector: one flat strap with no side walls to fit between."""
+    return _selected(part, None, None)[0] != "lsc"
 
 
 def hanger_mesh(part: str, *, member_width_in: float | None = None,
