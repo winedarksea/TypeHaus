@@ -231,25 +231,42 @@ def station_of(wall: Any, xy: tuple[float, float]) -> float:
     return ((xy[0] - x0) * (x1 - x0) + (xy[1] - y0) * (y1 - y0)) / length
 
 
+def _exterior_candidates(model: Any):
+    """(element, its type, placed object) of every device or vent terminal with a 3D body."""
+    els = {el.tag: el for el in model.plan.all_elements()
+           if el.element_kind == "ElectricalDevice" or _is_vent_terminal(el)}
+    types = {t.tag: t for t in (*model.plan.library.electrical_device_types,
+                                *model.plan.library.equipment_types)}
+    for obj in model.canvas_objects:
+        item = els.get(obj.tag)
+        if item is not None and obj.body_z1_m is not None:
+            yield item, types.get(item.type_ref), obj
+
+
+def exterior_mounts(model: Any) -> list[tuple[Any, Any, Any]]:
+    """The candidates whose body stands on a wall's metal or lap siding."""
+    out = []
+    for item, kind, obj in _exterior_candidates(model):
+        attachment = getattr(getattr(item, "location", None), "attachment", None)
+        wall = model.wall(attachment.wall_ref) if attachment is not None else None
+        band = (obj.body_z0_m, obj.body_z1_m)
+        if wall is not None and any(on(model, wall, attachment, band)
+                                    for on in (is_metal_face, is_lap_face)):
+            out.append((item, kind, obj))
+    return out
+
+
 def derive_mount_blocks(model: Any) -> None:
     """Every exterior device's (and vent terminal's) block or strut pair, and every strap's
     block."""
     standard = penetration_standard(model.plan)
     if standard is None:
         return
-    els = {el.tag: el for el in model.plan.all_elements()
-           if el.element_kind == "ElectricalDevice" or _is_vent_terminal(el)}
-    types = {t.tag: t for t in (*model.plan.library.electrical_device_types,
-                                *model.plan.library.equipment_types)}
     blocks: list[tuple[Any, Any]] = []
     struts: dict[str, list[Any]] = {}
     flats: list[ResolvedMountBlock] = []
-    for obj in model.canvas_objects:
-        item = els.get(obj.tag)
-        if item is None or obj.body_z1_m is None:
-            continue
-        plan = plan_standoff(model, item, types.get(item.type_ref), (obj.body_z0_m,
-                                                                     obj.body_z1_m))
+    for item, kind, obj in _exterior_candidates(model):
+        plan = plan_standoff(model, item, kind, (obj.body_z0_m, obj.body_z1_m))
         if plan is None:
             continue
         wall = model.wall(item.location.attachment.wall_ref)
