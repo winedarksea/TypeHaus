@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+import re
+from dataclasses import replace
+from pathlib import Path
+
 import pytest
 
 from typehaus.checks.registry import Tier, registered, run_checks, shared
@@ -80,3 +84,31 @@ def test_a_crashed_check_is_one_blocking_finding_not_a_lost_report(
     assert "TypeError: no such thing" in crashed.message
     integrity = evaluate_permit_checklist(report, catlin_ctx.profile).items[-1]
     assert (integrity.result, integrity.detail) == (Result.FAIL, crashed.message)
+
+
+def test_every_id_the_resolver_raises_is_declared() -> None:
+    import typehaus.resolve
+    from typehaus.checks.unregistered_ids import UNREGISTERED_IDS
+
+    literal = re.compile(r'"((?:integrity|structural|electrical|mep|resolve)\.[a-z0-9_]+)"')
+    raised = {found for path in Path(typehaus.resolve.__file__).parent.rglob("*.py")
+              for found in literal.findall(path.read_text())}
+    assert raised - {cid for cid, _fn in registered()} - UNREGISTERED_IDS == set()
+
+
+def test_suppress_reaches_resolve_findings_and_a_misspelled_id_is_reported(catlin_ctx) -> None:
+    from typehaus.findings import Result, Severity, advisory
+
+    def swing(tag: str):
+        return advisory("integrity.door_swing_conflict", "meets", (tag,), Result.UNKNOWN)
+
+    ctx = replace(
+        catlin_ctx, resolve_findings=[swing("D-1"), swing("D-2")],
+        preferences=replace(catlin_ctx.preferences, suppressed=frozenset({
+            "integrity.door_swing_conflict:D-1", "code.site_setbak:SITE"})))
+    findings = run_checks(ctx, Tier.INTEGRITY).findings
+    assert [f.element_tags for f in findings
+            if f.check_id == "integrity.door_swing_conflict"] == [("D-2",)]
+    (bad,) = [f for f in findings if f.check_id == "integrity.unknown_suppression"]
+    assert (bad.result, bad.severity) == (Result.FAIL, Severity.WARN)
+    assert "code.site_setbak:SITE" in bad.message and "code.site_setback" in bad.fix_hint
