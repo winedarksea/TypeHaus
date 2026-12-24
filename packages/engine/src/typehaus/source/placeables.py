@@ -30,9 +30,14 @@ from typehaus.model.placeable_symbols import SYMBOL_NAMES
 from typehaus.model.plan import PlanModel
 
 _PATH = Path("assets/placeables.json")
-_TYPE_CLASS = {
-    "furniture": FurnitureType, "plumbing": FixtureType, "appliance": ApplianceType,
-    "mechanical": EquipmentType, "register": RegisterType, "electrical": ElectricalDeviceType,
+# Domain -> its type class, and the library collection those types merge into.
+_DOMAINS = {
+    "furniture": (FurnitureType, "furniture_types"),
+    "plumbing": (FixtureType, "fixture_types"),
+    "appliance": (ApplianceType, "appliance_types"),
+    "mechanical": (EquipmentType, "equipment_types"),
+    "register": (RegisterType, "register_types"),
+    "electrical": (ElectricalDeviceType, "electrical_device_types"),
 }
 
 
@@ -58,13 +63,13 @@ def load_project_placeables(house_dir: Path, plan: PlanModel,
         findings.append(_error(f"invalid {_PATH}: {exc}"))
         return plan
 
-    additions: dict[str, list[object]] = {name: [] for name in _TYPE_CLASS}
-    existing = {item.tag for collection in _TYPE_CLASS for item in getattr(
-        plan.library, f"{collection}_types" if collection != "plumbing" else "fixture_types", ())}
+    additions: dict[str, list[object]] = {name: [] for name in _DOMAINS}
+    existing = {item.tag for _, collection in _DOMAINS.values()
+                for item in getattr(plan.library, collection)}
     for record in records:
         try:
             domain = record["domain"]
-            cls = _TYPE_CLASS[domain]
+            cls, _ = _DOMAINS[domain]
             tag = record["tag"]
             if tag in existing:
                 raise ValueError(f"duplicate type {tag!r}")
@@ -98,10 +103,7 @@ def load_project_placeables(house_dir: Path, plan: PlanModel,
             existing.add(tag)
         except (KeyError, TypeError, ValueError) as exc:
             findings.append(_error(f"invalid placeable type: {exc}"))
-    key_map = {"furniture": "furniture_types", "plumbing": "fixture_types",
-               "appliance": "appliance_types", "mechanical": "equipment_types",
-               "register": "register_types", "electrical": "electrical_device_types"}
-    changes = {key_map[domain]: (*getattr(plan.library, key_map[domain]), *items)
+    changes = {_DOMAINS[domain][1]: (*getattr(plan.library, _DOMAINS[domain][1]), *items)
                for domain, items in additions.items() if items}
     if not changes:
         return plan

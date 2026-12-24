@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 import pytest
@@ -5,7 +6,8 @@ import pytest
 from typehaus.source.placeable_import import (ImportConfirmation, ImportLimits, analyze_placeable_asset,
                                               commit_placeable_asset)
 from typehaus.source.placeables import load_project_placeables
-from typehaus.model import Building, Library, PlanModel, Project, Site, m
+from typehaus.model import (Building, ElectricalDeviceType, EquipmentType, Library, PlanModel, Project,
+                            Site, m)
 
 
 def test_asset_analysis_rejects_active_svg_and_path_escaping_gltf(tmp_path: Path) -> None:
@@ -202,3 +204,23 @@ def test_an_unknown_plan_symbol_is_reported_rather_than_silently_drawing_nothing
     )
     assert not plan.library.furniture_types
     assert any("unknown plan_symbol" in finding.message for finding in findings)
+
+
+@pytest.mark.parametrize(("domain", "library"), [
+    ("mechanical", {"equipment_types": (EquipmentType(
+        tag="T-TAKEN", name="Taken", footprint=(m(1), m(1)), height=m(1)),)}),
+    ("electrical", {"electrical_device_types": (ElectricalDeviceType(
+        tag="T-TAKEN", name="Taken", footprint=(m(1), m(1)), height=m(1)),)}),
+])
+def test_an_imported_type_cannot_repeat_a_library_tag(tmp_path: Path, domain, library) -> None:
+    (tmp_path / "assets").mkdir()
+    (tmp_path / "assets" / "placeables.json").write_text(json.dumps({"types": [{
+        "domain": domain, "tag": "T-TAKEN", "name": "Copy", "footprint_m": [1, 1],
+        "height_m": 1}]}))
+    findings: list = []
+    before = PlanModel(
+        project=Project(name="test", project_uuid="00000000-0000-0000-0000-000000000001",
+                        building=Building(name="test"), site=Site(lat=0, lon=0, elevation=m(0))),
+        library=Library(**library))
+    assert load_project_placeables(tmp_path, before, findings).library == before.library
+    assert [finding.check_id for finding in findings] == ["placeables.catalog"]
