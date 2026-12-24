@@ -24,8 +24,10 @@ from typehaus.emit.draw.detail_flashing import (
     parts_of,
     step_of,
 )
+from typehaus.emit.draw.detail_lines import _CLAD
 from typehaus.emit.draw.lineweights import CUT_HEAVY, LIGHT, PROFILE
 from typehaus.emit.draw.scene import Hatch, IRNode, Polyline, Scene, Text
+from typehaus.emit.draw.section_poche import _SHEET
 from typehaus.quantities import M_PER_IN, m, pt
 from typehaus.resolve.geometry_ir import GBox, GMesh, GPrism, GSweep
 from typehaus.resolve.geometry_slice import CutPlane, slice_solid, sweep_mesh
@@ -228,8 +230,10 @@ class _Drawing:
             if part.catalog is None:
                 continue
             for ring in self._rings(part.solids):
-                out += self._region(ring, "A-WALL", f"{self.wall.tag}/{part.catalog.name}",
-                                    part.catalog.material_ref, self.wall.uid)
+                drawn = self._region(ring, "A-WALL", f"{self.wall.tag}/{part.catalog.name}",
+                                     part.catalog.material_ref, self.wall.uid)
+                out += [n.model_copy(update={"fill": _CLAD}) if isinstance(n, Hatch)
+                        and n.fill == _SHEET else n for n in drawn]
         gone = box(0.0, -1e3, 1e3, 1e3)
         for layer in self.wall.layers:
             if not layer.name.endswith("-cavity") or not layer.polygon:

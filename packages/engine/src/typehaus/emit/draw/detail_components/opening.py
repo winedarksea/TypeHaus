@@ -35,6 +35,7 @@ from typehaus.emit.draw.detail_components.config import (
     OPENING_DETAIL,
     SAUNA_MEMBRANE_IN,
 )
+from typehaus.emit.draw.detail_components.door_pan import installed_pan
 from typehaus.emit.draw.detail_components.geometry import (
     closed_region,
     face_of,
@@ -219,7 +220,8 @@ def window_head_jamb_sill(model, wall, opening, crop, direction, station) -> lis
     if _in_crop_z(sill_z, crop) and not is_overhead(model, opening):
         # Behind metal trim the pan turns down on the sheathing, behind the sill trim upstand.
         outlet = sheath_out if metal_trim else clad_out + throw
-        nodes += flashing_nodes(_pan_path(back, sill_z, outlet, out_sign),
+        nodes += flashing_nodes(installed_pan(model, opening, direction, station)
+                                or _pan_path(back, sill_z, outlet, out_sign),
                                 tag="opening-sill-pan")
     return nodes
 
@@ -319,7 +321,8 @@ def outie_window_truss(model, wall, opening, crop, direction, station) -> list[I
         pan = _pan_path(sheath_out, sill_z + BUCK_THICKNESS_IN, outlet, out_sign, drop)
         if drop is not None:
             pan.append((face_of(band, is_outboard_high, outer=False), pan[-1][1]))
-        nodes += flashing_nodes(pan, tag="opening-sill-pan")
+        nodes += flashing_nodes(installed_pan(model, opening, direction, station) or pan,
+                                tag="opening-sill-pan")
     return nodes
 
 

@@ -175,7 +175,7 @@ def with_cover_key(model, derived, scene: Scene) -> Scene:
     left, foot = frame.center[0] - w / 2.0 * per_in, frame.center[1] - h / 2.0 * per_in
     top = foot + _KEY_PAD_IN * per_in + len(lines) * pitch
     if top + _KEY_PAD_IN * per_in > min(c.xy_m[1] for c in crop) / M_PER_IN:
-        return scene.model_copy(update={"notes": (*scene.notes, " ".join(lines))})
+        return scene.model_copy(update={"notes": (*scene.notes, "\n".join(lines))})
     key = tuple(Text(anchor=(left + 0.05 * per_in, top - (i + 0.5) * pitch), content=line,
                      height_pt=_KEY_PT, layer="A-ANNO-TEXT")
                 for i, line in enumerate(lines))

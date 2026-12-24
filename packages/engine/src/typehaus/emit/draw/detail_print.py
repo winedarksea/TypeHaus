@@ -10,7 +10,7 @@ import re
 from collections.abc import Iterable, Sequence
 from dataclasses import replace
 
-from shapely.geometry import Polygon
+from shapely.geometry import Point, Polygon, box
 
 from typehaus.emit.draw.detail_columns import Callout
 from typehaus.emit.draw.detail_dims import settle
@@ -119,7 +119,9 @@ def printed(model: ResolvedModel, view, bare: Scene, frame: Frame, *, context=()
     over += straps
     callouts = visible(callouts, [*nodes, *over])
     if (here := opening_of(model, derived)) is not None:
-        callouts += part_labels(model, *here, [*nodes, *parts, *overlay])
+        shown = box(*(v / M_PER_IN for corner in crop for v in corner))
+        callouts += [c for c in part_labels(model, *here, [*nodes, *parts, *overlay])
+                     if shown.covers(Point(c.at))]
     short = None
     if cell:
         short, frame = fit_cell([*nodes, *over], cut, crop, frame, most,

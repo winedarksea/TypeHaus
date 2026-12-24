@@ -11,6 +11,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 
 from typehaus.emit.draw.detail_columns import Callout
+from typehaus.emit.draw.detail_components.door_pan import has_installed_pan
 from typehaus.emit.draw.detail_components.geometry import (
     is_weather_exposed,
     layer_intervals,
@@ -71,7 +72,7 @@ def flashing_steps(model: ResolvedModel, wall, opening) -> list[Step]:
     same = pan is not None and pan.material == membrane.material
     sill = [Step("pan", f"Sill pan of {material_name(model, pan.material)}: back dam "
                  f"{_in(FLASHING.back_dam_m)} high, {_in(FLASHING.end_dam_m)} up each jamb, "
-                 "sloped to drain out")] if pan is not None else []
+                 "sloped to drain out")] if pan is not None else _door_pan(model, opening)
     if same and not frame.outie:
         skin = "the same membrane"
     elif same:
@@ -97,10 +98,19 @@ def flashing_steps(model: ResolvedModel, wall, opening) -> list[Step]:
     if head is not None:
         steps += [Step("head", f"Head flashing: {material_name(model, head.material)}, its back "
                        f"leg flat on the {water}"),
-                  Step("strip", "Strip of the same membrane over that back leg: "
+                  Step("strip", f"Strip of {skin} over that back leg: "
                        f"{_in(FLASHING.head_strip_lap_m)} down the metal and "
                        f"{_in(FLASHING.head_strip_lap_m)} up the {water}")]
     return steps
+
+
+def _door_pan(model: ResolvedModel, opening) -> list[Step]:
+    """The pan that comes with a catalog sill, in the material its installation names."""
+    if not has_installed_pan(model, opening):
+        return []
+    sill = opening.doorway.exterior_placement.specification.catalog_installation
+    return [Step("pan", f"Sill pan of {_words(model, sill.pan_material_ref)}: turned up at the "
+                 "back and at each jamb, under the sill, draining out")]
 
 
 def _face(model: ResolvedModel, wall, function: str) -> str:

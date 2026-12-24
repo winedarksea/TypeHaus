@@ -176,10 +176,12 @@ TYPICAL_KEYS = frozenset({"strap_at_floor"})
 
 def _with_typical(pages: list[DetailPage], typical: list) -> list[DetailPage]:
     """``typical`` last on the first sheet of the foundation or floor line series with a cell
-    free, else on the last floor line sheet, whose short drawings leave a row under them."""
+    free, else on the last floor line sheet, whose short drawings leave a row under them. A
+    sheet the permit set prints comes first: the plans there send a reader to it."""
     for item in typical:
         near = [p for p in pages if p.kind in (ConditionKind.WALL_FOUNDATION,
                                                ConditionKind.STOREY_STACK)]
+        near = [p for p in near if any(is_starred(d) for _c, d in p.cells)] or near
         host = next((p for p in near if len(p.cells) < CELLS_PER_SHEET),
                     near[-1] if near else None)
         cell = (f"{host.sheet}.{len(host.cells) + 1}", item) if host else (

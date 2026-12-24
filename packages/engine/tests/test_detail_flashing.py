@@ -4,8 +4,9 @@ from __future__ import annotations
 
 from shapely.geometry import Point, box
 
-from typehaus.emit.draw.callouts import detail_pages
+from typehaus.emit.draw.callouts import detail_pages, detail_view_id, is_starred
 from typehaus.emit.draw.detail_columns import Callout
+from typehaus.emit.draw.detail_components.door_pan import has_installed_pan, installed_pan
 from typehaus.emit.draw.detail_flashing import flashing_steps, opening_of
 from typehaus.emit.draw.detail_jamb import PART, setting
 from typehaus.emit.draw.detail_visible import visible
@@ -40,3 +41,21 @@ def test_each_way_a_window_is_set_has_one_jamb_and_its_order_laps_low_before_hig
             assert keys.index("membrane") < keys.index("unit") < keys.index("head")
         if "pan" in keys:
             assert keys.index("pan") < keys.index("unit")
+
+
+def test_a_catalog_sill_shows_its_own_pan_and_the_order_names_it(catlin_model_ro):
+    model = catlin_model_ro
+    doors = [(item, found) for page in detail_pages(model) for _cell, item in page.cells
+             if getattr(item, "condition", None) is not None
+             and (found := opening_of(model, item)) and has_installed_pan(model, found[1])]
+    assert doors
+    for item, (wall, opening) in doors:
+        path = installed_pan(model, opening, item.direction, item.station)
+        assert path[0][1] > path[1][1] > path[-1][1]    # up the back, then out and down
+        assert "pan" in [step.key for step in flashing_steps(model, wall, opening)]
+
+
+def test_the_strap_detail_is_on_a_sheet_the_permit_set_prints(catlin_model_ro):
+    cells = [detail_view_id(item) for page in detail_pages(catlin_model_ro)
+             if any(is_starred(d) for _cell, d in page.cells) for _cell, item in page.cells]
+    assert "detail.strap_at_floor" in cells
