@@ -281,7 +281,8 @@ def emit_outlines(b: SceneBuilder, found: Sequence[Mass], pieces: Sequence[Visib
                   _OUTLINE_BEHIND if mass.dormer or mass.behind else CUT)
         # A garden wall in front is no volume, but it hides the line all the same.
         hidden = ahead + [p.silhouette.buffer(-_SAME_EDGE_M) for p in solid
-                          if p.candidate.far_depth < mass.near_depth]
+                          if p.candidate.far_depth < mass.near_depth
+                          or p.candidate.near_depth < mass.near_depth - _FACADE_BAND_M]
         for part in getattr(mass.shape, "geoms", (mass.shape,)):
             if part.area <= _MIN_OUTLINE_M2:
                 continue

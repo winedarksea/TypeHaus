@@ -22,8 +22,11 @@ Delete a line once it is settled.
   variance or another layout.
 - **Catlin radon vent** ends 2.8 ft from window W5. Minnesota asks for 10 ft; the 2 ft allowance
   the design relied on is in an appendix the state deleted. The model's own check still passes it.
-- **Starter escape windows.** The flex, primary and basement windows are too small by the maker's
-  table. The flex and basement have simple swaps. The primary needs a design choice.
+- **Starter escape windows.** The flex and primary windows are too small by the maker's table. The
+  flex has a simple swap. The primary needs a design choice. (The basement window is settled: it is
+  now 36x42 and opens on the sunken patio.)
+- **Starter sunken patio footing.** The 20" x 8" footing's table assumes 2,000 psf soil; the site
+  presumes 1,500. A soils report settles it.
 - **Starter rim insulation**: R-12+3 at the main floor, R-3 at the upper; the code asks for
   R-20 or 13+5.
 - **Catlin garage heater** (1,500 W) sits beside notes that call the garage unheated.
