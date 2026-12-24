@@ -136,3 +136,19 @@ def test_no_blocking_where_the_eave_has_no_plumb_cut():
 def test_truss_roof_takes_no_eave_blocking():
     model, _ = resolve(_plan(eave_blocking="2x6", frame="truss"))
     assert _category(model, "blocking") == []
+
+
+def test_a_rafter_roof_that_states_no_spacing_fills_and_vents_16_inch_bays():
+    """``HOUSE_ROOF`` leaves the spacing to the solver's 16" default, and has a cavity fill."""
+    from typehaus.library import HOUSE_ROOF
+    from typehaus.resolve.roof_vent_paths import bay_vent
+
+    plan = _plan(eave_blocking=None)
+    library = plan.library.model_copy(
+        update={"assemblies": (plan.library.assemblies[0], HOUSE_ROOF)})
+    elements = [e.model_copy(update={"assembly": HOUSE_ROOF.tag}) if e.element_kind == "Roof"
+                else e for e in plan.storey_elements("main")]
+    model, _ = resolve(plan.model_copy(update={"library": library}).with_elements(
+        "main", elements))
+    assert any(s.category == "insulation" for s in model.solids)
+    assert bay_vent(model.plan, model.roofs[0], None).spacing_m == pytest.approx(inch(16).meters)

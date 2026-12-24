@@ -15,6 +15,7 @@ from typehaus.model.enums import LayerFunction
 from typehaus.model.roofing import RoofingStandard
 from typehaus.quantities import inch
 from typehaus.resolve.framing.profiles import cross_section
+from typehaus.resolve.framing.tables import DEFAULT_SPACING
 
 #: IRC R806.3: at least 1" of air between the insulation and the deck at the vent.
 VENT_SPACE_M = inch(1).meters
@@ -65,7 +66,7 @@ def bay_vent(plan, roof, trim) -> BayVent | None:
         return None
     depth = layer.thickness.meters
     filled = sum((f.thickness or layer.thickness).meters for f in layer.cavity_fills)
-    spacing = layer.framing.spacing.meters
+    spacing = (layer.framing.spacing or DEFAULT_SPACING).meters
     soffit = soffit_nfa_in2_per_ft(plan, roof, trim) if trim is not None else None
     share = None if soffit is None else soffit * spacing / _M_PER_FT
     standard = roofing_standard(plan)
