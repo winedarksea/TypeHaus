@@ -5,7 +5,7 @@ on came from a licensed surveyor at all.
 
 Distance is measured from every wall-axis endpoint and cast-court corner to the finite
 parcel-edge segment the setback applies to — a reasonable approximation near corners without a
-full offset-polygon solve.
+full offset-polygon solve. That distance has no side, so a point off the parcel fails on its own.
 """
 
 from __future__ import annotations
@@ -57,7 +57,7 @@ def _placeholder(cid: str) -> Finding:
 
 @check(Tier.CODE, "code.site_setback")
 def site_setback(ctx: CheckContext) -> list[Finding]:
-    from shapely.geometry import LineString, Point
+    from shapely.geometry import LineString, Point, Polygon
 
     site = ctx.plan.project.site
     parcel = [p.xy_m for p in site.parcel]
@@ -67,6 +67,17 @@ def site_setback(ctx: CheckContext) -> list[Finding]:
         return [_unknown("code.site_setback", "no wall is drawn to measure a setback to")]
 
     out: list[Finding] = []
+    lot = Polygon(parcel)
+    if not lot.is_valid:
+        return [_unknown("code.site_setback", "the parcel ring crosses itself")]
+    lot = lot.buffer(1e-6)
+    points = [(wall.tag, p) for wall in ctx.model.walls for p in wall.axis]
+    points += [(well.tag, p) for well in ctx.model.window_wells if well.cast is not None
+               for p in well.outer_ring]
+    outside = tuple(sorted({tag for tag, p in points if not lot.covers(Point(p))}))
+    if outside:
+        out.append(_fail("code.site_setback", f"{', '.join(outside)} stands outside the "
+                         "parcel", outside))
     n = len(parcel)
     for spec in site.setbacks:
         a, b = parcel[spec.edge % n], parcel[(spec.edge + 1) % n]

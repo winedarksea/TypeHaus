@@ -35,6 +35,23 @@ def test_shrunk_parcel_fails(catlin_model):
     assert matched and any(f.result.value == "fail" for f in matched)
 
 
+def test_a_building_past_the_lot_line_fails(catlin_model):
+    """The whole house stands south of this parcel, farther from its front edge than the
+    setback asks: distance alone would pass it."""
+    from typehaus.model.site import SetbackSpec
+    from typehaus.quantities import ft, pt
+
+    model = _model_with_site(
+        catlin_model,
+        parcel=(pt(ft(-200), ft(500)), pt(ft(200), ft(500)), pt(ft(200), ft(700)),
+                pt(ft(-200), ft(700))),
+        setbacks=(SetbackSpec(edge=0, distance=ft(10), label="FRONT"),),
+    )
+    report = run_from_model(model, [], tier=Tier.CODE, only="code.site_setback")
+    failed = [f for f in report.findings if f.result.value == "fail"]
+    assert len(failed) == 1 and "outside the parcel" in failed[0].message
+
+
 def test_no_parcel_is_unknown(catlin_model):
     model = _model_with_site(catlin_model, parcel=(), setbacks=())
     report = run_from_model(model, [], tier=Tier.CODE, only="code.site_setback")
