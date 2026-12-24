@@ -832,6 +832,30 @@ def test_shower_ducts_draw_where_the_plane_cuts_them(catlin_model):
         assert new == ([pytest.approx((u - 1.5, z - 1.5, u + 1.5, z + 1.5))] if drawn else [])
 
 
+def test_a_curtain_shower_draws_no_glass():
+    from types import SimpleNamespace
+
+    from typehaus.emit.draw.detail_components.shower import shower_components
+    from typehaus.model.shower_enclosure import ShowerEnclosure
+    from typehaus.quantities import inch
+
+    def tags(kind):
+        shower = SimpleNamespace(
+            tag="SH", plan_symbol="shower", height=None,
+            shower_enclosure=kind and ShowerEnclosure(kind=kind, entry_edge="-y",
+                                                      clear_opening=inch(30)))
+        stand = SimpleNamespace(type_ref="SH", z_m=0.0,
+                                footprint=((0.0, 0.0), (0.9, 0.0), (0.9, 0.9), (0.0, 0.9)))
+        model = SimpleNamespace(
+            canvas_objects=[stand], walls=[], ducts=[],
+            plan=SimpleNamespace(library=SimpleNamespace(fixture_types=[shower])))
+        nodes = shower_components(model, ((-1.0, -1.0), (2.0, 3.0)), "x", 0.45)
+        return {getattr(node, "tag", None) for node in nodes}
+
+    glass = "detail-component:shower-glass"
+    assert glass in tags(None) and glass not in tags("curtain")
+
+
 def test_sauna_slice_draws_no_shower_vocabulary(catlin_model):
     """The basement sauna section has no shower fixture in its cut — nothing to draw."""
     scene = _authored_scene(catlin_model, "SL-D-SAUNA")

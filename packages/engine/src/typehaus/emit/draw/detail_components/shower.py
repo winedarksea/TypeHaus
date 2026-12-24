@@ -14,7 +14,8 @@ every other shower is derived from its footprint and the walls around it:
 * **tile over backer** — 3/4" tile on 1" cement board, on whichever footprint edge a wall
   face actually abuts (read from the resolved walls, never assumed);
 * **glass** — the 1/2" frameless panel on the open edge, floated a 1" gap above the pan
-  so the drawn enclosure ventilates the way the built one must;
+  so the drawn enclosure ventilates the way the built one must. A shower whose type says
+  ``curtain`` has none;
 * **HRV takeoff** — every run in ``model.ducts`` the plane cuts inside the crop, at its own
   elevation and size.
 
@@ -197,7 +198,8 @@ def shower_components(model, crop, direction: str, station: float) -> list[IRNod
                                obj.z_m + 0.1, obj.z_m + 1.5)
         nodes += shower_recess(u_lo, u_hi, floor_z)
         nodes += shower_wall_lining(u_lo, u_hi, floor_z, height_in, walled)
-        nodes += shower_glass(u_lo, u_hi, floor_z, height_in, walled)
+        if getattr(ftype.shower_enclosure, "kind", None) != "curtain":
+            nodes += shower_glass(u_lo, u_hi, floor_z, height_in, walled)
     if found:
         nodes += shower_hrv_duct(model, direction, station,
                                  (crop_u_lo, crop_z_lo, crop_u_hi, crop_z_hi))
