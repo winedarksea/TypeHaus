@@ -245,3 +245,16 @@ def test_the_stem_row_credits_only_bars_that_cross_the_footing_joint() -> None:
     dowel = BarSpec(role="dowels", bar=5, embedment=inch(12.0), projection=inch(30.0))
     crossing = joint_vertical(ReinforcementSpec(bars=(straight, dowel)))
     assert (crossing.bar, float(crossing.spacing.inches)) == (5, 38.0)
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("item", ["column_support/W-SG-E1", "thermal_break_transfer/W-SG-ARCH"])
+def test_a_different_soil_class_stales_the_records_that_bear_on_it(results, item) -> None:
+    """GM to GP moved the allowable bearing and the house's sliding under an unmoved seal."""
+    import dataclasses
+
+    from typehaus.engineering import EngineeringResults, fingerprint
+
+    gravel = EngineeringResults(dataclasses.replace(results.context, soil_class="GP"))[item]
+    assert round(gravel.governing.ratio, 2) == round(results[item].governing.ratio, 2)
+    assert fingerprint(gravel) != fingerprint(results[item])

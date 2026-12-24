@@ -42,9 +42,9 @@ FINGERPRINTS = {
     "column_head_joint/PT-SG-BR1": 'e31f842cb1cf887d',
     "column_head_joint/PT-SG-BR3": '547b1698556663fe',
     # re-derived by the structure lane (§15n)
-    "column_support/W-SG-E1": 'a32add969c8b8d0f',
+    "column_support/W-SG-E1": '40887320a622c5c4',
     # re-derived by the structure lane (§15n)
-    "column_support/W-SG-W1": '7a23d8233f213c1b',
+    "column_support/W-SG-W1": 'f49fb5980106c6bc',
     "deck_post/PT-SG-BF1": '567f844e1ed9426d',
     "deck_post/PT-SG-BF3": '5dcf0d6d47af6532',
     "deck_post/PT-SG-BR1": '9767965b372c08f1',
@@ -66,7 +66,7 @@ FINGERPRINTS = {
     "roof_beam/BM-BW-RE": '78357259cc953d72',
     "roof_beam/BM-BW-RW": 'c3148e3d5ed7bf06',
     # re-derived by the structure lane (§15n)
-    "thermal_break_transfer/W-SG-ARCH": '27fb313ee3a76025',
+    "thermal_break_transfer/W-SG-ARCH": 'feaa56d379ec95c6',
     "veneer_anchor/W-B-BRICK": None,
     "wood_roof_post/PT-BW-CNW": 'ae46fb9a6cd1311d',
     "wood_roof_post/PT-BW-CW": 'c4d9585b4f1fc6a1',

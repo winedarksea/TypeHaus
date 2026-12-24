@@ -266,6 +266,8 @@ def cantilever_row(ctx: EngineeringContext, wall_tag: str, piers: list[_Pier], f
                Quantity(f"{wall_tag}.ew_spread_ft", union_ft, "ft", 0.05),
                Quantity(f"{wall_tag}.soil_moment_per_ft", soil_per_ft, "lb-ft/ft", 1.0),
                Quantity(f"{wall_tag}.soil_prop_per_ft", prop_lb_per_ft, "lb/ft", 1.0),
+               Quantity(f"{wall_tag}.allowable_bearing", soil.allowable_bearing_psf, "psf",
+                        1.0),
                *soil_inputs(ctx, soil)]
     states = [LimitState(
         f"{wall_tag}: stem as a cantilever under {way} wind and the retained soil",

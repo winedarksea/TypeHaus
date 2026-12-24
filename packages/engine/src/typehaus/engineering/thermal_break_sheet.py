@@ -44,6 +44,9 @@ LABELS = PrefixLabels({
     "joint_slide": "sliding of the court toward the house",
     "pour_head": "head of fresh concrete above the board's bottom",
     "neutral_point": "distance from the far end to the court's neutral point",
+    "soil_friction": "base friction of the site's soil class, under the house",
+    "soil_at_rest_efp": "at-rest pressure of the site's soil, per foot of depth",
+    "soil_lateral_bearing": "lateral bearing of the site's soil, per foot of depth",
     "soil_presumed": "soil class presumed from a code table (not measured)",
 })
 

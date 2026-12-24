@@ -52,8 +52,9 @@ from typehaus.wind import ASD_WIND_FACTOR
 KIND = "column_support"
 #: 2: 2026-11-23 (review B-04/B-05/B-08): the joint is graded on the flexible base's delta, the
 #: dowel development is §25.4.2.4's general equation, and the stem below the joint, the head
-#: prop, the strut and the footing under the column point are rows, not exclusions.
-BASIS_VERSION = "2"
+#: prop, the strut and the footing under the column point are rows, not exclusions. 3: the
+#: allowable bearing that last row reads is fingerprinted.
+BASIS_VERSION = "3"
 BASIS = ("ACI 318-19 §22.8.3 (bearing), §22.9 (shear friction), §25.4.2.4 (development), "
          "§14.5.2.1 (the stem, plain concrete)")
 
