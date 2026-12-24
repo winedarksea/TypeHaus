@@ -154,7 +154,7 @@ def _resolve_floor(model: ResolvedModel, system: FloorSystem, storey, anchors=()
         position += spacing
     if positions and positions[-1] < perp1 - 1e-6:
         positions.append(perp1)
-    findings = move_lines(system, positions, perp0, perp1)
+    findings = [*opening_findings, *move_lines(system, positions, perp0, perp1)]
     # A gable end's outermost line is a stock rim board, laid flush with the framing face.
     edge_rim = set()
     for side in spec.edge_rims:

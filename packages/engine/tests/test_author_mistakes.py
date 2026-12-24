@@ -9,7 +9,7 @@ import pytest
 from _helpers import BUNGALOW
 from test_envelope_resolution import _envelope_plan
 
-from typehaus.model import ConstructionRule, WallPaneling, face, ft, inch, pt
+from typehaus.model import ConstructionRule, WallPaneling, face, ft, inch, m, pt
 from typehaus.model.paneling import PanelingSubstrate
 from typehaus.resolve import resolve
 
@@ -130,3 +130,20 @@ def test_two_rooms_seeded_in_one_space_do_not_both_claim_it():
     (finding,) = _errors(findings, "integrity.room_seed_shared")
     assert finding.element_tags == ("RM-M", "RM-K")
     assert [r.tag for r in model.rooms if r.storey == "main"] == ["RM-M"]
+
+
+def test_an_l_shaped_floor_opening_is_reported_and_the_floor_stands():
+    from _floor_opening_fixtures import _deck_plan
+
+    plan = _deck_plan()
+    hole = next(e for e in plan.all_elements() if e.element_kind == "FloorOpening")
+    storey = next(s.tag for s in plan.storeys if hole in plan.storey_elements(s.tag))
+    whole, _ = resolve(plan)
+    (x0, y0), _, (x1, y1), _ = (p.xy_m for p in hole.outline)
+    ring = [(x0, y0), (x1, y0), (x1, y1), ((x0 + x1) / 2, y1), ((x0 + x1) / 2, (y0 + y1) / 2),
+            (x0, (y0 + y1) / 2)]
+    model, findings = resolve(_swap(plan, storey, hole.tag,
+                                    outline=tuple(pt(m(x), m(y)) for x, y in ring)))
+    assert _errors(findings, "integrity.floor_opening_shape")
+    assert [f.tag for f in model.floors] == [f.tag for f in whole.floors]
+    assert any(member.category == "joist" for member in model.floors[0].members)
