@@ -31,7 +31,6 @@ un-paying one by pressing undo would be a lie about the bank account.
 
 from __future__ import annotations
 
-import json
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
@@ -51,6 +50,8 @@ from typehaus.cli.prices import (
     Prices,
     estimate_costs,
 )
+from typehaus.takeoff.atomic import atomic_write_text
+from typehaus.takeoff.toml_text import toml_string, toml_value
 
 COSTS_FILENAME = "costs.toml"
 
@@ -229,15 +230,12 @@ def load_costs(house_dir: Path) -> CostsState:
 
 # --- write --------------------------------------------------------------------------------
 
-def _toml_value(value: Any) -> str:
-    if isinstance(value, bool):
-        return "true" if value else "false"
-    if isinstance(value, (int, float)):
-        return f"{value:g}"
-    if isinstance(value, PriceRange):
-        return (f"{{ low = {value.low:g}, high = {value.high:g} }}"
-                if not value.is_exact else f"{value.low:g}")
-    return json.dumps(str(value))  # JSON string escaping is valid TOML basic-string
+def _value(value: Any) -> str:
+    if not isinstance(value, PriceRange):
+        return toml_value(value)
+    if value.is_exact:
+        return toml_value(value.low)
+    return f"{{ low = {toml_value(value.low)}, high = {toml_value(value.high)} }}"
 
 
 def write_costs(house_dir: Path, state: CostsState) -> Path:
@@ -256,7 +254,7 @@ def write_costs(house_dir: Path, state: CostsState) -> Path:
             entry = state.entries[section][key]
             if entry.is_empty:
                 continue
-            lines.append(f"[entries.{section}.{json.dumps(key)}]")
+            lines.append(f"[entries.{section}.{toml_string(key)}]")
             for name, value in (("paid", entry.paid), ("paid_date", entry.paid_date),
                                 ("product", entry.product),
                                 ("actual_cost", entry.actual_cost), ("note", entry.note)):
@@ -264,7 +262,7 @@ def write_costs(house_dir: Path, state: CostsState) -> Path:
                 # (`value is not False` matters: an actual_cost of 0.0 == False and a
                 # membership test would silently drop a recorded freebie.)
                 if value is not None and value is not False:
-                    lines.append(f"{name} = {_toml_value(value)}")
+                    lines.append(f"{name} = {_value(value)}")
             lines.append("")
     for item in state.extra:
         lines.append("[[extra]]")
@@ -272,11 +270,10 @@ def write_costs(house_dir: Path, state: CostsState) -> Path:
                             ("paid", item.paid), ("product", item.product),
                             ("category", item.category), ("note", item.note)):
             if value is not None and value is not False:
-                lines.append(f"{name} = {_toml_value(value)}")
+                lines.append(f"{name} = {_value(value)}")
         lines.append("")
-    path = Path(house_dir) / COSTS_FILENAME
-    path.write_text("\n".join(lines).rstrip("\n") + "\n")
-    return path
+    return atomic_write_text(Path(house_dir) / COSTS_FILENAME,
+                             "\n".join(lines).rstrip("\n") + "\n")
 
 
 # --- ops ----------------------------------------------------------------------------------
