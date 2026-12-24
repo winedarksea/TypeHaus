@@ -398,6 +398,25 @@ def test_bath_zone_reports_the_bask_outlet_and_never_fails(catlin_model_ro):
     assert any("ED-M-BATH2-TUB-RC" in f.message for f in found)
 
 
+def test_a_shower_is_found_by_its_type_whatever_its_tag():
+    from typehaus.checks.mep.electrical_bath_zone import bath_receptacle_zone
+
+    def verdict(symbol):
+        fixture = SimpleNamespace(tag="FX-Bath1-WET", element_kind="Fixture", type_ref="T")
+        placed = SimpleNamespace(tag=fixture.tag, storey="main", position=(0.5, 0.5),
+                                 footprint=((0, 0), (1, 0), (1, 1), (0, 1)))
+        types = [SimpleNamespace(tag="T", plan_symbol=symbol)]
+        plan = SimpleNamespace(all_elements=lambda: [fixture],
+                               library=SimpleNamespace(fixture_types=types))
+        model = SimpleNamespace(canvas_objects=[placed], rooms=[])
+        return [f.result.value for f in bath_receptacle_zone(
+            SimpleNamespace(plan=plan, model=model))]
+
+    assert verdict("shower") == ["pass"]             # no receptacle stands near it
+    assert verdict("toilet") == ["not_applicable"]
+    assert verdict(None) == ["unknown"]              # nothing says it is not a tub
+
+
 def test_only_a_cooking_range_takes_the_range_rule():
     """210.19(C) is read off the appliance on the circuit, not the word in its description."""
     from typehaus.checks.mep.electrical_circuit_sizing import _serves_a_range
