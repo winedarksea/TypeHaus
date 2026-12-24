@@ -657,12 +657,17 @@ covered block well, which stays in the library as `BLOCK_WELL_STANDARD`.
 - **Order of work.** Outside backfill and the stone inside rise **together**, and the slab goes in
   before the last of the outside fill: the table covers only the finished state.
 - **Floor and water.** 4" slab, top -66 1/16 at the window to -66 7/8 at the south, 1/8"/ft away
-  from the house, 2 11/16" under the sill at the window. Two gravel openings, under the window (x 40
-  to 80) and under the stair, drain to #57 stone. The tile lies lower than that stone, beside the
-  house footing, so a 12" trench of the same stone runs down to it, clear of the court's footings;
-  then SM-RADON. The stone's voids (40%) hold about 15" of rain over the court. Nothing covers it,
-  and the south eave hangs over about the first 24", so roof snow can land by the window: shovel the
-  floor, the stair and the window.
+  from the house, 2 11/16" under the sill at the window. Two gravel openings, 36 x 24 under the
+  window (its width) and 30 x 24 under the stair, drain to #57 stone. The tile lies lower than that
+  stone, beside the house footing, so a 12" trench of the same stone runs down to it, clear of the
+  court's footings; then SM-RADON. The stone's voids (40%) hold about 15" of rain over the court.
+- **Clogging.** The openings are 11 sf, a fifth of the floor. Rain at 3"/hr over 56.3 sf needs only
+  15"/hr through them, 31"/hr with half of it clogged; clean #57 passes far more. Keep it clean:
+  rake off leaves, and wash or replace the top 4" when it silts up. No fabric over the stone, which
+  clogs first. If both blocked, water would reach the sill about 3" up, so this is the thing to look
+  after.
+- **Snow.** Nothing covers the court, and the south eave hangs over about the first 24", so roof
+  snow can land by the window: shovel the floor, the stair and the window.
 - **House wall.** The pour cuts W-B-S's dimple board and waterproofing at two 8" strips; its foam is
   inboard and runs through. The west strip is at the house corner: turn the membrane 6" onto the
   court wall and lap the W-B-W board over it.
@@ -693,8 +698,12 @@ covered block well, which stays in the library as `BLOCK_WELL_STANDARD`.
   sash's sweep; a basement light; the vents (§19), the water service (§11), the front receptacle.
 - **Setback.** The court passes the old 25' front line, so the placeholder's street line is 5'
   further south. A real lot needs about 32' in front.
-- **Seating, by dimension only.** A 76 x 27 lounger on the west wall (78" long) and a 27" chair in
-  the north-east corner.
+- **Seating.** `FU-Patio-CHAISE`, IKEA NÄMMARÖ (495.760.29, 76 x 26 3/8 x 30 3/4), lies on the west
+  wall (78" long), head to the house: x 8 5/16 to 34 11/16, y -1 to -77, so 5/16" off the wall and
+  short of the stair landing (x 35), 7 5/16" off the window's clear square (x 42). It is modelled
+  level at the slab's mid-length height, so the 1/8"/ft fall shows as about 3/8" sunk at the head
+  legs and 3/8" clear at the foot legs; the real one just follows the slab. A 27" chair fits the
+  north-east corner, by dimension only.
 - **Ask the inspector:** whether the planted yard edge, a drop of over 40" behind a low curb and
   shrubs, needs a guard.
 

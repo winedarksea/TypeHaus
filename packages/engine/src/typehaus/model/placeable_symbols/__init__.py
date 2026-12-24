@@ -176,7 +176,7 @@ SYMBOL_NAMES = (UNIFI_ACCESS_POINT_SYMBOLS
     "ikea-hektar-floor-lamp", "ikea-tertial-work-lamp", "ikea-fado-table-lamp",
     "ikea-nymane-wall-lamp",
     "sofa", "loveseat", "sectional", "armchair", "strandmon", "dining-chair", "cantilever-chair",
-    "office-chair",
+    "chaise-lounge", "office-chair",
     "dining-table", "rounded-dining-table", "round-table", "coffee-table", "end-table",
     "chess-table", "hammock-chair", "hanging-daybed", "curtain-rod",
     "tapestry-rod-clips", "cellular-blind",

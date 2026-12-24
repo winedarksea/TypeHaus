@@ -162,16 +162,17 @@ BACK_PLANTS = [
                 grid=GridLayout(spacing=inch(30), edge_inset=inch(9))),
 ]
 
-# One each side of the stoop, 2'-6" off the wall. One a side: the gas meter takes the room for a
-# matching pair on the right.
+# Three on one line, 2'-0" off the wall. DOOR-W and DOOR-E stand evenly about the door. DOOR-W and
+# COURT-E are a pair, evenly between the patio wall and the stoop; the line keeps COURT-E clear of
+# the open gate. The gas meter takes the room for a second one on the right.
 DOOR_SHRUBS = [
-    Plant(uid="8FV17TERQW", tag="PL-DOOR-W", type_ref="PT-ARO-LOWMOUND", position=pt(inch(168), inch(-30))),
-    Plant(uid="37RJPVCV88", tag="PL-DOOR-E", type_ref="PT-ARO-LOWMOUND", position=pt(inch(264), inch(-30))),
+    Plant(uid="8FV17TERQW", tag="PL-DOOR-W", type_ref="PT-ARO-LOWMOUND", position=pt(inch(168), inch(-24))),
+    Plant(uid="37RJPVCV88", tag="PL-DOOR-E", type_ref="PT-ARO-LOWMOUND", position=pt(inch(264), inch(-24))),
 ]
 
 # Red-twig dogwood round the sunken patio (plan/court.py): three west, an unbroken three south.
-# East, by the house, a low chokeberry leaves the gate its swing. They screen the drop; they are
-# not a guard.
+# East, by the house, a low chokeberry, paired with PL-DOOR-W, leaves the gate its swing. They
+# screen the drop; they are not a guard.
 COURT_SHRUBS = [
     Plant(uid="7RQK074TCJ", tag="PL-COURT-W1", type_ref="PT-COS-ARCTIC", position=pt(inch(-24), inch(-18))),
     Plant(uid="969P9SHRAD", tag="PL-COURT-W2", type_ref="PT-COS-ARCTIC", position=pt(inch(-24), inch(-50))),
@@ -179,5 +180,5 @@ COURT_SHRUBS = [
     Plant(uid="734GYEAFRE", tag="PL-COURT-S1", type_ref="PT-COS-ARCTIC", position=pt(inch(12), inch(-110))),
     Plant(uid="JKHMZVE707", tag="PL-COURT-S2", type_ref="PT-COS-ARCTIC", position=pt(inch(54), inch(-110))),
     Plant(uid="214RSEEDCK", tag="PL-COURT-S3", type_ref="PT-COS-ARCTIC", position=pt(inch(96), inch(-110))),
-    Plant(uid="GN6C6937JG", tag="PL-COURT-E", type_ref="PT-ARO-LOWMOUND", position=pt(inch(149), inch(-19))),
+    Plant(uid="GN6C6937JG", tag="PL-COURT-E", type_ref="PT-ARO-LOWMOUND", position=pt(inch(138), inch(-24))),
 ]

@@ -109,8 +109,10 @@ from typehaus.library.hvac import (
 from typehaus.library.materials import ALL_MATERIALS
 from typehaus.library.overrides import with_product_refs
 from typehaus.library.placeables import (
+    CHAISE_NAMMARO,
     ELECTRIC_HOIST_PA200,
     MICROWAVE_COUNTERTOP_NN_SN686S,
+    NAMMARO_CHAISE_PRODUCT,
     SEKTION_CASEWORK_TYPES,
     STARTER_APPLIANCE_TYPES,
     STARTER_CASEWORK_TYPES,
@@ -230,6 +232,7 @@ __all__ = [
     "INT_2X6_STAGGERED_PLUMBING",
     "STARTER_FLOOR",
     "STARTER_FURNITURE_PRODUCTS", "STARTER_FURNITURE_TYPES",
+    "CHAISE_NAMMARO", "NAMMARO_CHAISE_PRODUCT",
     "STARTER_CASEWORK_TYPES",
     "SEKTION_CASEWORK_TYPES",
     "ELECTRIC_HOIST_PA200",

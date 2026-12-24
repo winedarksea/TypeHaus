@@ -3,13 +3,15 @@
 # window opens onto it, a steel-stringer stair climbs out east to a gate, and a walk joins the
 # gate pad to the front walk and the drive.
 #
-# Clear 104" x 78", x 8-112, y 0 to -78, centred on the window at x=60: a 76" x 27" lounger fits
-# along the west wall and a chair in the northeast corner. The west wall runs on from W-B-W.
-# Walls and footing are one pour with W-B-S, derived by the WindowWell off plan/window_wells.py.
-# The floor falls 1/8"/ft south, away from the window, to
-# -5'-6 7/8": falling toward it would put the top tread over 30" up and call for a guard. Two holes
-# in the slab, filled with the stone below, drain it: under the window, and under the stair (screed
-# the last 8" back to that one). Both stay 8" off the walls, so the slab props them.
+# Clear 104" x 78", x 8-112, y 0 to -78, centred on the window at x=60: the chaise lies along the
+# west wall (plan/placeables.py) and a chair fits the northeast corner. The west wall runs on from
+# W-B-W. Walls and footing are one pour with W-B-S, derived by the WindowWell off
+# plan/window_wells.py.
+# The floor falls 1/8"/ft south, away from the window, to -5'-6 7/8": falling toward it would put
+# the top tread over 30" up and call for a guard. Two holes in the slab, filled with the stone
+# below, drain it: under the window at its width, and under the stair (screed the last 8" back to
+# that one). They are a fifth of the floor, so they can half clog and still drain. Both stay 8"
+# off the walls, so the slab props them, and clear of the stringers' feet.
 from typehaus import (
     PublishedSpan,
     Railing,
@@ -30,10 +32,10 @@ COURT = [
     WindowWell(uid="7FKA7GA80D", tag="WW-B-EGRESS", serves_opening="WIN-B-EGRESS",
                projection=inch(78), width=inch(104), drain="stone_to_footing_drain", cover=False,
                slab_openings=(
-                   (pt(inch(40), inch(-20)), pt(inch(80), inch(-20)),
-                    pt(inch(80), inch(-8)), pt(inch(40), inch(-8))),
-                   (pt(inch(80), inch(-70)), pt(inch(104), inch(-70)),
-                    pt(inch(104), inch(-50)), pt(inch(80), inch(-50)))),
+                   (pt(inch(42), inch(-32)), pt(inch(78), inch(-32)),
+                    pt(inch(78), inch(-8)), pt(inch(42), inch(-8))),
+                   (pt(inch(74), inch(-70)), pt(inch(104), inch(-70)),
+                    pt(inch(104), inch(-46)), pt(inch(74), inch(-46)))),
                # The stair's way through the east wall, level with its top step.
                notch=WellNotch(side="east", start=inch(-78), end=inch(-42),
                                sill_elevation=inch(-29.1875)),
