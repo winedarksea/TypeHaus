@@ -40,7 +40,8 @@ pip install -e packages/engine           # once, into a 3.11+ venv (.venv here)
 .venv/bin/haus doctor                               # environment sanity check
 .venv/bin/haus permit-check houses/catlin           # declared MN permit-submittal subset
 .venv/bin/haus print houses/catlin --handoff        # gate + permit PDF, DXFs, architect bundle
-.venv/bin/haus import furniture chair.glb houses/catlin --room RM-M-LIVING --at-m 7.0,4.0
+.venv/bin/haus import furniture chair.glb houses/maple --analyze        # what the file holds
+.venv/bin/haus import furniture chair.glb houses/maple --confirm --tag chair --name Chair
 .venv/bin/haus explain HOUSE_WALL_2X6_ISS_VINYL houses/starter --card   # assembly section card SVG
 .venv/bin/haus explain transitions houses/starter   # derived boundary conditions
 ```
