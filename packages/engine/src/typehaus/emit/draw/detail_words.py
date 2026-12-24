@@ -12,9 +12,11 @@ _COLOR_CODE = re.compile(r"\b(\d{5})XX\b")
 _MARKS = re.compile(r"(\S+) \((HEAD|SILL)\)")
 
 _NOTES = (
+    (re.compile(r"^FTG SIZES AND BEARING LEVELS: SEE (.+)$"),
+     lambda m: f"Footing sizes and bearing levels: see {m[1]}."),
     (re.compile(r"^FTG (.+?)(?: · TOES (.+?))?(?: · BRG EL\. (.+))?$"),
      lambda m: f"Footing {m[1]}" + (f", toes {m[2].replace(' / ', ' and ')}" if m[2] else "")
-     + (f", bearing at elevation {m[3]}" if m[3] else "") + "."),
+     + (f", bearing level: {m[3].replace('SEE ', 'see ')}" if m[3] else "") + "."),
     (re.compile(r"^FLOOR BAND (.+?): (.+?) JOIST(?: \+ (.+?) SUBFLOOR)?$"),
      lambda m: f"Floor band {m[1]}: {m[2]} joist" + (f" and {m[3]} subfloor" if m[3] else "")
      + "."),

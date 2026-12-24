@@ -40,9 +40,16 @@ from typehaus.emit.draw.detail_derive import (
     derive_detail_slices,
     detail_index,
 )
+from typehaus.emit.draw.detail_flashing import flashing_notes
+from typehaus.emit.draw.detail_jamb import PART as JAMB
+from typehaus.emit.draw.detail_jamb import jamb_scene
+from typehaus.emit.draw.detail_station import door_flatwork_note
+from typehaus.emit.draw.detail_strap import KEY as STRAP_KEY
+from typehaus.emit.draw.detail_strap import strap_notes
 from typehaus.emit.draw.joints import build_joint_plan
 from typehaus.emit.draw.scene import Scene, Text
 from typehaus.emit.draw.section import build_section
+from typehaus.emit.draw.section_rim import rim_is_filled
 from typehaus.findings import Finding
 from typehaus.model.views import Slice
 from typehaus.quantities import M_PER_IN
@@ -84,6 +91,9 @@ def build_detail(model: ResolvedModel, derived: DerivedDetail,
     ``cell`` frames it for one cell of a shared sheet (``detail_card.card_for_crop``).
     Returns the scene and any anchor-resolution findings.
     """
+    if derived.part == JAMB:
+        frame = _detail_frame(model, derived, None, cell)
+        return jamb_scene(model, derived, frame), []
     if cell is not None and derived.view.crop is not None:
         from typehaus.emit.draw.detail_window import print_view
 
@@ -156,9 +166,12 @@ def _printed_detail(model: ResolvedModel, derived: DerivedDetail, scene: Scene, 
     keyed = keyed_callouts(model, derived)
     shown = {c.key for c in keyed} | drawn_key_set(overlay)
     walls = condition_walls(model, derived.condition) or []
-    held = continuity_note(model, derived.transition, walls)
+    held = continuity_note(model, derived.transition, walls,
+                           rim_is_filled(model, derived))
     notes = [*_notes_lines(model, derived, shown), *(n.content for n in under),
-             *([held] if held else [])]
+             *([held] if held else []), *flashing_notes(model, derived),
+             *door_flatwork_note(model, derived),
+             *(strap_notes(model, derived) if derived.key == STRAP_KEY else [])]
     return printed(model, derived.view, scene, print_frame(derived.view, frame, largest=most),
                    context=_detail_components(model, derived),
                    overlay=[n for n in overlay if n not in under],
@@ -354,7 +367,7 @@ def _dimension_nodes(model: ResolvedModel, derived: DerivedDetail) -> list:
     from typehaus.emit.draw.detail_components import dimension_strings
 
     crop = derived.view.crop
-    if crop is None:
+    if crop is None or derived.key == STRAP_KEY:   # its strings are the strap's
         return []
     return as_captions(dimension_strings(model, derived, (crop[0].xy_m, crop[1].xy_m),
                                          derived.direction, derived.station, derived.part))

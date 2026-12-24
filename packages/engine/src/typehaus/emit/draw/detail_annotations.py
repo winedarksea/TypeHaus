@@ -13,13 +13,9 @@ from typehaus.emit.draw.detail_anchors import (
     into_crop,
     resolve_anchor,
 )
-from typehaus.emit.draw.detail_derive import (
-    DerivedDetail,
-    _condition_opening,
-    _host_wall,
-    _junction_z,
-    _wall_u_extent,
-)
+from typehaus.emit.draw.detail_crop import junction_z as junction_plane_z
+from typehaus.emit.draw.detail_crop import wall_u_extent
+from typehaus.emit.draw.detail_derive import DerivedDetail, _condition_opening, _host_wall
 from typehaus.emit.draw.scene import ArchDimension, Leader, NamedPoint, Scene, Text
 from typehaus.emit.draw.sheet_notes import parse_sheet_notes
 from typehaus.emit.draw.typography import TEXT_PT
@@ -411,7 +407,7 @@ def _seed_nodes(model: ResolvedModel, derived: DerivedDetail,
     # outboard margin is reserved for what gets drawn there (overhang, grade, drainage), and
     # hanging text off its far edge strands the notes in empty space.
     if wall is not None:
-        _, wall_u_hi = _wall_u_extent(wall, derived.direction, derived.station,
+        _, wall_u_hi = wall_u_extent(wall, derived.direction, derived.station,
                                       (cu0 + cu1) / 2.0)
     else:
         wall_u_hi = (cu0 + cu1) / 2.0
@@ -423,7 +419,7 @@ def _seed_nodes(model: ResolvedModel, derived: DerivedDetail,
     # A layer anchor resolves at its wall's mid-height, which for a storey-tall wall is far
     # outside a junction crop. What the callout is about is the layer *at the junction*, so
     # pin the elevation there and only take the layer's position across the wall depth.
-    junction_z = (_junction_z(model, derived.condition, wall, derived.direction,
+    junction_z = (junction_plane_z(model, derived.condition, wall, derived.direction,
                               derived.station) / M_PER_IN if wall else None)
     if derived.part is not None:  # an enlarged part's junction is the middle of its crop
         junction_z = (cz0 + cz1) / 2.0 / M_PER_IN

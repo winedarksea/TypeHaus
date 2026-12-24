@@ -2300,11 +2300,11 @@
         ],
         [
           431.50000000000006,
-          0.0
+          -11.875
         ],
         [
           426.00000000000006,
-          0.0
+          -11.875
         ]
       ],
       "pattern": "batt",
@@ -2313,6 +2313,34 @@
       "layer": "A-WALL-PATT",
       "uid": null,
       "material": "fiberglass"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          426.00000000000006,
+          -11.875
+        ],
+        [
+          431.50000000000006,
+          -11.875
+        ],
+        [
+          431.50000000000006,
+          0.0
+        ],
+        [
+          426.00000000000006,
+          0.0
+        ]
+      ],
+      "pattern": "airgap",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": null
     },
     {
       "space": "model",
@@ -4094,174 +4122,6 @@
       "layer": "A-WALL-PATT",
       "uid": null,
       "material": "gwb"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          525.1875196850393,
-          88.0
-        ],
-        [
-          567.375,
-          88.0
-        ],
-        [
-          567.375,
-          99.73939805014032
-        ],
-        [
-          525.1875196850393,
-          99.73939805014032
-        ]
-      ],
-      "layer": "S-FNDN",
-      "lineweight": 0.18,
-      "linetype": "CONTINUOUS",
-      "closed": true,
-      "uid": "CGR401AAAA-ceiling-insulation-1",
-      "tag": "INSUL-CEIL-RM-GARAGE-1"
-    },
-    {
-      "space": "model",
-      "node": "hatch",
-      "boundary": [
-        [
-          525.1875196850393,
-          88.0
-        ],
-        [
-          567.375,
-          88.0
-        ],
-        [
-          567.375,
-          99.73939805014032
-        ],
-        [
-          525.1875196850393,
-          99.73939805014032
-        ]
-      ],
-      "pattern": "blown-fiberglass",
-      "scale": 1.0,
-      "angle": 0.0,
-      "layer": "A-WALL-PATT",
-      "uid": null,
-      "material": "blown-fiberglass"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          589.875,
-          88.0
-        ],
-        [
-          624.0,
-          88.0
-        ],
-        [
-          624.0,
-          99.73939805014032
-        ],
-        [
-          589.875,
-          99.73939805014032
-        ]
-      ],
-      "layer": "S-FNDN",
-      "lineweight": 0.18,
-      "linetype": "CONTINUOUS",
-      "closed": true,
-      "uid": "CGR401AAAA-ceiling-insulation-1-2",
-      "tag": "INSUL-CEIL-RM-GARAGE-1-2"
-    },
-    {
-      "space": "model",
-      "node": "hatch",
-      "boundary": [
-        [
-          589.875,
-          88.0
-        ],
-        [
-          624.0,
-          88.0
-        ],
-        [
-          624.0,
-          99.73939805014032
-        ],
-        [
-          589.875,
-          99.73939805014032
-        ]
-      ],
-      "pattern": "blown-fiberglass",
-      "scale": 1.0,
-      "angle": 0.0,
-      "layer": "A-WALL-PATT",
-      "uid": null,
-      "material": "blown-fiberglass"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          567.375,
-          88.0
-        ],
-        [
-          589.875,
-          88.0
-        ],
-        [
-          589.875,
-          99.73939805014032
-        ],
-        [
-          567.375,
-          99.73939805014032
-        ]
-      ],
-      "layer": "S-FNDN",
-      "lineweight": 0.18,
-      "linetype": "CONTINUOUS",
-      "closed": true,
-      "uid": "CGR401AAAA-ceiling-insulation-1-4",
-      "tag": "INSUL-CEIL-RM-GARAGE-1-4"
-    },
-    {
-      "space": "model",
-      "node": "hatch",
-      "boundary": [
-        [
-          567.375,
-          88.0
-        ],
-        [
-          589.875,
-          88.0
-        ],
-        [
-          589.875,
-          99.73939805014032
-        ],
-        [
-          567.375,
-          99.73939805014032
-        ]
-      ],
-      "pattern": "blown-fiberglass",
-      "scale": 1.0,
-      "angle": 0.0,
-      "layer": "A-WALL-PATT",
-      "uid": null,
-      "material": "blown-fiberglass"
     },
     {
       "space": "model",

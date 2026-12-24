@@ -11,13 +11,14 @@ from dataclasses import replace
 
 from shapely.geometry import Polygon
 
-from typehaus.emit.draw.detail_derive import (
-    _CROP_WINDOWS,
-    _DEFAULT_WINDOW,
-    DerivedDetail,
-    _host_wall,
-    _wall_u_extent,
+from typehaus.emit.draw.detail_crop import (
+    CROP_WINDOWS,
+    DEFAULT_WINDOW,
+    top_at,
+    wall_u_extent,
 )
+from typehaus.emit.draw.detail_derive import DerivedDetail, _host_wall
+from typehaus.emit.draw.detail_strap import KEY as STRAP_KEY
 from typehaus.emit.draw.scene import Polyline
 from typehaus.quantities import M_PER_IN, m, pt
 from typehaus.resolve.geometry_slice import CutPlane, ring_intervals
@@ -33,6 +34,8 @@ _SLAB_MORE_M = 0.20      #: a slab further through the window's edge than this i
 _SAME_IN = 0.1        #: outlines this near are the same outline
 #: An opening's marks say which units it covers, so each keeps a cell of its own.
 _ALONE = frozenset({"opening_perimeter", "roof_ridge"})
+_NEXT_WALL_M = 0.20      #: less than this of the wall over an opening's own is left out
+_ROOF_M = 0.25           #: and this much of the roof over it is shown
 
 
 def faces_high(model, derived: DerivedDetail) -> bool:
@@ -47,13 +50,13 @@ def print_view(model, derived: DerivedDetail) -> DerivedDetail:
     """``derived`` at its printed margins, the wide one outdoors."""
     wall = _host_wall(model, derived.condition)
     kind = derived.condition.kind.value
-    if derived.part is not None or wall is None:
+    if derived.part is not None or wall is None or derived.key == STRAP_KEY:
         return derived
-    below, above, inboard, outboard = _CROP_WINDOWS.get(kind, _DEFAULT_WINDOW)
+    below, above, inboard, outboard = CROP_WINDOWS.get(kind, DEFAULT_WINDOW)
     (u0, z0), (u1, z1) = (corner.xy_m for corner in derived.view.crop)
     under, over = _PRINT_HEIGHTS.get(kind, (below, above))
     z0, z1 = z0 + below - under, z1 - above + over
-    low, high = _wall_u_extent(wall, derived.direction, derived.station, (u0 + u1) / 2.0)
+    low, high = wall_u_extent(wall, derived.direction, derived.station, (u0 + u1) / 2.0)
     if kind in _PRINT_MARGINS:
         inner, outer = _PRINT_MARGINS[kind]
         west, east = (inner, outer) if faces_high(model, derived) else (outer, inner)
@@ -65,9 +68,23 @@ def print_view(model, derived: DerivedDetail) -> DerivedDetail:
     else:   # trim that reached past a margin keeps its whole reach
         west = max(outboard, low - u0) if low - u0 > inboard + 1e-6 else outboard
         east = max(inboard, u1 - high) if u1 - high > outboard + 1e-6 else inboard
+    if kind == "opening_perimeter":
+        z1 = _over_the_wall(model, derived, wall, z1)
     z0, z1 = _whole_slabs(model, derived, (low - west, high + east), (z0, z1))
     crop = (pt(m(low - west), m(z0)), pt(m(high + east), m(z1)))
     return replace(derived, view=derived.view.model_copy(update={"crop": crop}))
+
+
+def _over_the_wall(model, derived: DerivedDetail, wall, high: float) -> float:
+    """``high`` where an opening's window runs past the top of its wall: a sliver of the wall
+    above is left out, and a roof shows to one depth whichever opening is drawn."""
+    top = top_at(wall, derived.direction, derived.station)
+    if high <= top:
+        return high
+    if any(w.uid != wall.uid and abs(w.z0_m - top) < _NEXT_WALL_M
+           and w.storey != wall.storey for w in model.walls):
+        return top if high - top < _NEXT_WALL_M else high
+    return top + _ROOF_M
 
 
 def _whole_slabs(model, derived: DerivedDetail, us, zs) -> tuple[float, float]:
@@ -145,7 +162,7 @@ def _outlines(model, item: DerivedDetail) -> list[tuple[float, ...]]:
     shown = print_view(model, item)
     wall = _host_wall(model, item.condition)
     low, high = (v / M_PER_IN for v in
-                 _wall_u_extent(wall, item.direction, item.station, 0.0))
+                 wall_u_extent(wall, item.direction, item.station, 0.0))
     base = min(corner.xy_m[1] for corner in shown.view.crop) / M_PER_IN
     outward = faces_high(model, item)
     out = []

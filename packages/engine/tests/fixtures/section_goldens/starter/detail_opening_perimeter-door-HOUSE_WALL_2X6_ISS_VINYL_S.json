@@ -920,11 +920,11 @@
         ],
         [
           5.5,
-          0.0
+          -11.875
         ],
         [
           0.0,
-          0.0
+          -11.875
         ]
       ],
       "pattern": "batt",
@@ -941,11 +941,68 @@
       "boundary": [
         [
           0.0,
+          -11.875
+        ],
+        [
+          5.5,
+          -11.875
+        ],
+        [
+          5.5,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "pattern": "airgap",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": null
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          0.0,
           82.38181102362205
         ],
         [
           5.5,
           82.38181102362205
+        ],
+        [
+          5.5,
+          97.87499999999999
+        ],
+        [
+          0.0,
+          97.87499999999999
+        ]
+      ],
+      "pattern": "batt",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "fiberglass-r20",
+      "fill": "#f3c6d0"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          0.0,
+          97.87499999999999
+        ],
+        [
+          5.5,
+          97.87499999999999
         ],
         [
           5.5,
@@ -956,13 +1013,12 @@
           100.09834645669292
         ]
       ],
-      "pattern": "batt",
+      "pattern": "airgap",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
       "uid": null,
-      "material": "fiberglass-r20",
-      "fill": "#f3c6d0"
+      "material": null
     },
     {
       "space": "model",
@@ -1973,6 +2029,62 @@
       "layer": "A-WALL-PATT",
       "uid": null,
       "material": "plywood-subfloor"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          1.25,
+          -11.875
+        ],
+        [
+          3.25,
+          -11.875
+        ],
+        [
+          3.25,
+          0.0
+        ],
+        [
+          1.25,
+          0.0
+        ]
+      ],
+      "pattern": "foam",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-DETL-CMPT",
+      "uid": "CR-W101AAAAAA-FS-MAIN-rimfoam",
+      "material": "spray-foam"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          1.25,
+          -11.875
+        ],
+        [
+          3.25,
+          -11.875
+        ],
+        [
+          3.25,
+          0.0
+        ],
+        [
+          1.25,
+          0.0
+        ]
+      ],
+      "layer": "A-DETL-CMPT",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "CR-W101AAAAAA-FS-MAIN-rimfoam",
+      "tag": "detail-component:rim-cavity-foam"
     },
     {
       "space": "model",
@@ -3312,6 +3424,110 @@
       "closed": true,
       "uid": null,
       "tag": "detail-component:opening-trim"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          -0.6874999999999996,
+          87.43389435695539
+        ],
+        [
+          -0.6874999999999996,
+          84.1890484427021
+        ],
+        [
+          -3.1875000000000004,
+          84.13696510936877
+        ],
+        [
+          -3.1875000000000004,
+          83.03181102362207
+        ],
+        [
+          -3.1875000000000004,
+          83.03181102362207
+        ],
+        [
+          -3.1875000000000004,
+          82.53181102362207
+        ],
+        [
+          -3.6875000000000004,
+          82.53181102362207
+        ],
+        [
+          -3.6875000000000004,
+          84.62665693787535
+        ],
+        [
+          -1.1874999999999996,
+          84.67874027120868
+        ],
+        [
+          -1.1874999999999996,
+          87.43389435695539
+        ]
+      ],
+      "pattern": "metal",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-DETL-CMPT",
+      "uid": null,
+      "material": "flashing"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          -0.6874999999999996,
+          87.43389435695539
+        ],
+        [
+          -0.6874999999999996,
+          84.1890484427021
+        ],
+        [
+          -3.1875000000000004,
+          84.13696510936877
+        ],
+        [
+          -3.1875000000000004,
+          83.03181102362207
+        ],
+        [
+          -3.1875000000000004,
+          83.03181102362207
+        ],
+        [
+          -3.1875000000000004,
+          82.53181102362207
+        ],
+        [
+          -3.6875000000000004,
+          82.53181102362207
+        ],
+        [
+          -3.6875000000000004,
+          84.62665693787535
+        ],
+        [
+          -1.1874999999999996,
+          84.67874027120868
+        ],
+        [
+          -1.1874999999999996,
+          87.43389435695539
+        ]
+      ],
+      "layer": "A-DETL-CMPT",
+      "lineweight": 0.7,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": null,
+      "tag": "detail-component:opening-head-flashing"
     },
     {
       "space": "model",

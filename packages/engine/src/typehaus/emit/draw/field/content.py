@@ -137,7 +137,10 @@ def _details(spec: SheetSpec, model: ResolvedModel) -> Content:
     from typehaus.emit.draw.section_callouts import called_from
 
     size, calls = current_paper(), called_from(model)
-    _view, rects = _grid(size)
+    _view, cells = _grid(size)
+    # Each is framed again for its page: a detail past the grid's last cell takes a like one.
+    last = max(int(view.bubble) for view in spec.views)
+    rects = [cells[i % len(cells)] for i in range(max(last, len(cells)))]
     built = [scene for scene, _rect in _build(model, spec.views, rects, size)]
     scenes, keyed = one_numbering(built)
 

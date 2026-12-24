@@ -44,6 +44,7 @@ from typehaus.emit.draw.section_members import (
     emit_floor_deck_cuts,
     emit_framing_cuts,
 )
+from typehaus.emit.draw.section_rim import emit_rim_foam
 from typehaus.model.views import Slice
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.coatings import is_coating
@@ -114,6 +115,8 @@ def build_section(model: ResolvedModel, view: Slice, joints=None,
         if solid.derived and solid.category not in (SLAB_FINISH_CATEGORY,
                                                     SLOPED_CEILING_CATEGORY):
             continue
+        if "-ceiling-insulation-" in solid.uid:   # the roof cut draws a truss attic's fill
+            continue
         if sheet_cuts is not None and solid.category in sheet_metal.SHEET_SOLID_CATEGORIES:
             sheet_cuts += sheet_metal.solid_sheet_cuts(model, solid, plane)
             continue
@@ -126,6 +129,7 @@ def build_section(model: ResolvedModel, view: Slice, joints=None,
     emit_framing_cuts(b, model, model.stairs, plane, crop)
     # ...and the sheet those joists carry, which no pass drew until 2026-09-03.
     emit_floor_deck_cuts(b, model, plane, crop)
+    emit_rim_foam(b, model, plane, crop)
 
     # Framing members are the whole content of some details — every post, beam, rafter and
     # joist of a freestanding structure. Gating them on a JointPlan meant an *authored*

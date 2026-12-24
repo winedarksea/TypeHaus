@@ -21,6 +21,8 @@ from typehaus.emit.draw.braced_wall_marks import HoldDown, SheetLine, drawn_line
 from typehaus.emit.draw.braced_wall_nailing import nailing_table
 from typehaus.emit.draw.braced_wall_open_items import braced_wall_open_items
 from typehaus.emit.draw.braced_wall_portals import FIGURE, PORTAL, portal_table
+from typehaus.emit.draw.detail_strap import KEY as STRAP_KEY
+from typehaus.emit.draw.detail_strap import passes_floor
 from typehaus.emit.draw.foundation_holds import hold_sheets
 from typehaus.emit.draw.hardware_marks import hardware_items, part_marks
 from typehaus.emit.draw.issue_status import LATERAL
@@ -324,6 +326,10 @@ def _hold_down_table(model: ResolvedModel, holds: Sequence[HoldDown]) -> Schedul
     if (parts := view_index(model).cite("schedule.hardware")) and any(
             hold.part in marks for hold in holds):
         notes.append(f"AN marks are the parts on {parts}.")
+    if (detail := view_index(model).where(f"detail.{STRAP_KEY}")) and any(
+            passes_floor(model, strap) for strap in model.embedded_straps
+            if strap.tag in {hold.tag for hold in holds}):
+        notes.append(f"A strap that passes a floor: see {detail}.")
     for part, load in dict((hold.part, hold.allowable) for hold in holds).items():
         notes.append(f"{part}: fasten as its maker prints it." if load is None
                      else f"Fasten each {part} with {fastener_words(load.fasteners)}.")

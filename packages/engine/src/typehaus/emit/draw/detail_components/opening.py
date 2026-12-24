@@ -35,6 +35,7 @@ from typehaus.emit.draw.detail_components.config import (
     OPENING_DETAIL,
     SAUNA_MEMBRANE_IN,
 )
+from typehaus.emit.draw.detail_components.door_pan import installed_pan
 from typehaus.emit.draw.detail_components.geometry import (
     closed_region,
     face_of,
@@ -57,7 +58,11 @@ from typehaus.resolve.geometry_openings import (
     _WINDOW_TRIM_PROUD_DEPTH_M,
 )
 from typehaus.resolve.geometry_slice import CutPlane, slice_solid
-from typehaus.resolve.opening_flashing import is_overhead
+from typehaus.resolve.opening_flashing import (
+    head_flashing_section,
+    is_overhead,
+    opening_flashing_frame,
+)
 
 
 def _in(meters: float) -> float:
@@ -137,6 +142,19 @@ def _trim_nodes(profiles) -> list[IRNode]:
             for node in closed_region(points, tag, material, "metal", lineweight=PROFILE)]
 
 
+def _resolved_head(model, wall, opening, sheath_u, out_sign) -> list[IRNode]:
+    """The head flashing the model bends over this opening, at its own section."""
+    if not any(s.category == "opening_head_flashing" and s.host_ref == opening.tag
+               for s in model.solids):
+        return []
+    frame = opening_flashing_frame(model, wall, opening)
+    if frame is None:
+        return []
+    return flashing_nodes([(sheath_u + out_sign * _in(depth - frame.water), _in(z))
+                           for depth, z in head_flashing_section(wall, opening, frame).points],
+                          tag="opening-head-flashing")
+
+
 def _head_is_trimmed(profiles, sill_z: float, head_z: float) -> bool:
     """Whether trim reaches the head half of this cut. The head drip is drawn wherever it does
     not, so a cut never shows an opening with no head at all."""
@@ -188,7 +206,9 @@ def window_head_jamb_sill(model, wall, opening, crop, direction, station) -> lis
                                      (sheath_out, head_z + _in(FLASHING.perimeter_lap_m))],
                                     tag="opening-perimeter-membrane")
         casing = _in(_WINDOW_TRIM_FACE_WIDTH_M) if opening.kind == "window" else 0.0
-        if not _head_is_trimmed(profiles, sill_z, head_z):
+        resolved = _resolved_head(model, wall, opening, sheath_out, out_sign)
+        nodes += resolved
+        if not resolved and not _head_is_trimmed(profiles, sill_z, head_z):
             nodes += flashing_nodes(_head_path(sheath_out, head_z + casing,
                                                (clad_out - sheath_out) + throw,
                                                _in(FLASHING.head_rise_m)),
@@ -200,7 +220,8 @@ def window_head_jamb_sill(model, wall, opening, crop, direction, station) -> lis
     if _in_crop_z(sill_z, crop) and not is_overhead(model, opening):
         # Behind metal trim the pan turns down on the sheathing, behind the sill trim upstand.
         outlet = sheath_out if metal_trim else clad_out + throw
-        nodes += flashing_nodes(_pan_path(back, sill_z, outlet, out_sign),
+        nodes += flashing_nodes(installed_pan(model, opening, direction, station)
+                                or _pan_path(back, sill_z, outlet, out_sign),
                                 tag="opening-sill-pan")
     return nodes
 
@@ -300,7 +321,8 @@ def outie_window_truss(model, wall, opening, crop, direction, station) -> list[I
         pan = _pan_path(sheath_out, sill_z + BUCK_THICKNESS_IN, outlet, out_sign, drop)
         if drop is not None:
             pan.append((face_of(band, is_outboard_high, outer=False), pan[-1][1]))
-        nodes += flashing_nodes(pan, tag="opening-sill-pan")
+        nodes += flashing_nodes(installed_pan(model, opening, direction, station) or pan,
+                                tag="opening-sill-pan")
     return nodes
 
 

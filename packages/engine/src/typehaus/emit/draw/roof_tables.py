@@ -12,6 +12,7 @@ from typehaus.emit.draw.typography import feet_inches_8th
 from typehaus.emit.draw.view_index import view_index
 from typehaus.emit.draw.view_titles import roof_name
 from typehaus.quantities import M_PER_IN
+from typehaus.resolve.ice_barrier import ice_barrier_of
 from typehaus.resolve.model import ResolvedModel, ResolvedRoof
 from typehaus.resolve.roof_finished import finished_roof_elevations
 from typehaus.resolve.roof_geometry import roof_ceiling_area_m2
@@ -58,14 +59,8 @@ def roof_length(metres: float) -> str:
 
 def ice_barriers(model: ResolvedModel) -> dict[str, float]:
     """How far up the slope each shingled roof's ice barrier runs, metres, by roof."""
-    from typehaus.checks.code.mn_residential.roofing import _shingle_roofs, ice_barrier_reach_m
-
-    standard = roofing_standard(model.plan)
-    if standard is None or not (standard.ice_barrier_material and standard.ice_barrier_required):
-        return {}
-    ctx = SimpleNamespace(model=model, plan=model.plan)
-    return {roof.tag: ice_barrier_reach_m(standard, roof, resolved)
-            for roof, resolved, _spec, _deck in _shingle_roofs(ctx)[0]}  # type: ignore[arg-type]
+    return {roof.tag: reach for roof in model.roofs
+            if (reach := ice_barrier_of(model, roof)) is not None}
 
 
 def roof_blocks(model: ResolvedModel) -> list[ScheduleBlock]:

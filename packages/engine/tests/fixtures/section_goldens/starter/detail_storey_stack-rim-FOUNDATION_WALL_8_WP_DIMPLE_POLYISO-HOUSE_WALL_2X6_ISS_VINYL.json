@@ -714,6 +714,63 @@
         ],
         [
           312.0,
+          -11.875
+        ],
+        [
+          306.5,
+          -11.875
+        ]
+      ],
+      "pattern": "batt",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "fiberglass-r20",
+      "fill": "#f3c6d0"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          306.5,
+          -11.875
+        ],
+        [
+          312.0,
+          -11.875
+        ],
+        [
+          312.0,
+          0.0
+        ],
+        [
+          306.5,
+          0.0
+        ]
+      ],
+      "pattern": "airgap",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": null
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          306.5,
+          0.0
+        ],
+        [
+          312.0,
+          0.0
+        ],
+        [
+          312.0,
           8.278543307086617
         ],
         [
@@ -1305,6 +1362,62 @@
     },
     {
       "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          308.75,
+          -11.875
+        ],
+        [
+          310.75,
+          -11.875
+        ],
+        [
+          310.75,
+          0.0
+        ],
+        [
+          308.75,
+          0.0
+        ]
+      ],
+      "pattern": "foam",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-DETL-CMPT",
+      "uid": "CR-CA3Z12CH34-FS-MAIN-rimfoam",
+      "material": "spray-foam"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          308.75,
+          -11.875
+        ],
+        [
+          310.75,
+          -11.875
+        ],
+        [
+          310.75,
+          0.0
+        ],
+        [
+          308.75,
+          0.0
+        ]
+      ],
+      "layer": "A-DETL-CMPT",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "CR-CA3Z12CH34-FS-MAIN-rimfoam",
+      "tag": "detail-component:rim-cavity-foam"
+    },
+    {
+      "space": "model",
       "node": "polyline",
       "points": [
         [
@@ -1689,62 +1802,6 @@
       "closed": true,
       "uid": null,
       "tag": "detail-component:rim-air-barrier"
-    },
-    {
-      "space": "model",
-      "node": "hatch",
-      "boundary": [
-        [
-          308.75,
-          -11.875
-        ],
-        [
-          310.75,
-          -11.875
-        ],
-        [
-          310.75,
-          0.0
-        ],
-        [
-          308.75,
-          0.0
-        ]
-      ],
-      "pattern": "foam",
-      "scale": 1.0,
-      "angle": 0.0,
-      "layer": "A-DETL-CMPT",
-      "uid": "CR-CA3Z12CH34-FS-MAIN-rimfoam",
-      "material": "spray-foam"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
-          308.75,
-          -11.875
-        ],
-        [
-          310.75,
-          -11.875
-        ],
-        [
-          310.75,
-          0.0
-        ],
-        [
-          308.75,
-          0.0
-        ]
-      ],
-      "layer": "A-DETL-CMPT",
-      "lineweight": 0.35,
-      "linetype": "CONTINUOUS",
-      "closed": true,
-      "uid": "CR-CA3Z12CH34-FS-MAIN-rimfoam",
-      "tag": "detail-component:rim-cavity-foam"
     },
     {
       "space": "model",

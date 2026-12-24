@@ -256,7 +256,7 @@ class _Planner:
         said, tables = self.openings, self.openings.tables(zone.openings, len(zone.places) > 1)
         held = said.open_items(zone.openings)
         notes = said.notes(zone.openings)
-        keyed = self.book.keyed(details)
+        keyed = [*self.book.lines(details), *self.book.keyed(details)]
         schedules = view_index(self.model).cite(*dict.fromkeys(
             "schedule.doors" if o.is_door else "schedule.windows" for o in zone.openings))
         general = [*self.book.frames({ref: [o for o in zone.openings if any(

@@ -12,6 +12,7 @@ from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.model.enums import LayerFunction
 from typehaus.model.spatial import Roof
+from typehaus.resolve.ice_barrier import ice_barrier_reach_m
 from typehaus.resolve.roof_geometry import roof_slope_factor
 from typehaus.resolve.roof_vent_paths import roofing_standard
 
@@ -80,14 +81,6 @@ def shingle_slope(ctx: CheckContext) -> list[Finding]:
             out.append(passed(_SLOPE, f"{roof.tag} is {rise:.2f}:12 (shingles at 2:12 and up)",
                               (roof.tag,), code=code))
     return _close(_SLOPE, code, out, unread)
-
-
-def ice_barrier_reach_m(standard, roof, resolved) -> float:
-    """How far up the slope from the eave edge the barrier runs: to its reach inside the wall
-    line, or its least up the slope."""
-    overhang = roof.overhang.meters if roof.overhang is not None else 0.0
-    return max(standard.ice_barrier_up_slope.meters,
-               (overhang + standard.ice_barrier_inside_wall.meters) * roof_slope_factor(resolved))
 
 
 @check(Tier.CODE, _ICE)

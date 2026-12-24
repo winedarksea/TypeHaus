@@ -1438,11 +1438,11 @@
         ],
         [
           5.999999999999999,
-          120.0
+          -11.875
         ],
         [
           0.4999999999999996,
-          120.0
+          -11.875
         ]
       ],
       "pattern": "batt",
@@ -1451,6 +1451,90 @@
       "layer": "A-WALL-PATT",
       "uid": null,
       "material": "fiberglass"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          0.4999999999999996,
+          -11.875
+        ],
+        [
+          5.999999999999999,
+          -11.875
+        ],
+        [
+          5.999999999999999,
+          0.0
+        ],
+        [
+          0.4999999999999996,
+          0.0
+        ]
+      ],
+      "pattern": "airgap",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": null
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          0.4999999999999996,
+          0.0
+        ],
+        [
+          5.999999999999999,
+          0.0
+        ],
+        [
+          5.999999999999999,
+          108.125
+        ],
+        [
+          0.4999999999999996,
+          108.125
+        ]
+      ],
+      "pattern": "batt",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "fiberglass"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          0.4999999999999996,
+          108.125
+        ],
+        [
+          5.999999999999999,
+          108.125
+        ],
+        [
+          5.999999999999999,
+          120.0
+        ],
+        [
+          0.4999999999999996,
+          120.0
+        ]
+      ],
+      "pattern": "airgap",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": null
     },
     {
       "space": "model",
@@ -2645,11 +2729,11 @@
         ],
         [
           5.999999999999999,
-          240.0
+          228.12500000000003
         ],
         [
           0.4999999999999996,
-          240.0
+          228.12500000000003
         ]
       ],
       "pattern": "batt",
@@ -2658,6 +2742,34 @@
       "layer": "A-WALL-PATT",
       "uid": null,
       "material": "mineral-wool"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          0.4999999999999996,
+          228.12500000000003
+        ],
+        [
+          5.999999999999999,
+          228.12500000000003
+        ],
+        [
+          5.999999999999999,
+          240.0
+        ],
+        [
+          0.4999999999999996,
+          240.0
+        ]
+      ],
+      "pattern": "airgap",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": null
     },
     {
       "space": "model",
@@ -10063,6 +10175,118 @@
       "uid": "SGFS02AAAA",
       "material": "aluminum-deck",
       "fill": "#7b7e81"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          1.7499999999999996,
+          108.125
+        ],
+        [
+          4.749999999999999,
+          108.125
+        ],
+        [
+          4.749999999999999,
+          120.0
+        ],
+        [
+          1.7499999999999996,
+          120.0
+        ]
+      ],
+      "pattern": "foam",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-DETL-CMPT",
+      "uid": "CR-CSW101AAAA-FS-S-WEST-rimfoam",
+      "material": "spray-foam"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          1.7499999999999996,
+          108.125
+        ],
+        [
+          4.749999999999999,
+          108.125
+        ],
+        [
+          4.749999999999999,
+          120.0
+        ],
+        [
+          1.7499999999999996,
+          120.0
+        ]
+      ],
+      "layer": "A-DETL-CMPT",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "CR-CSW101AAAA-FS-S-WEST-rimfoam",
+      "tag": "detail-component:rim-cavity-foam"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          1.7499999999999996,
+          228.12500000000003
+        ],
+        [
+          4.749999999999999,
+          228.12500000000003
+        ],
+        [
+          4.749999999999999,
+          240.0
+        ],
+        [
+          1.7499999999999996,
+          240.0
+        ]
+      ],
+      "pattern": "foam",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-DETL-CMPT",
+      "uid": "CR-CSW101AAAA-FS-ATTIC-rimfoam",
+      "material": "spray-foam"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          1.7499999999999996,
+          228.12500000000003
+        ],
+        [
+          4.749999999999999,
+          228.12500000000003
+        ],
+        [
+          4.749999999999999,
+          240.0
+        ],
+        [
+          1.7499999999999996,
+          240.0
+        ]
+      ],
+      "layer": "A-DETL-CMPT",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "CR-CSW101AAAA-FS-ATTIC-rimfoam",
+      "tag": "detail-component:rim-cavity-foam"
     },
     {
       "space": "model",

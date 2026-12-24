@@ -9,6 +9,7 @@ from shapely.geometry import box
 
 from typehaus.emit.draw.detail_columns import Callout
 from typehaus.emit.draw.detail_components.stack_dimensions import dim_text
+from typehaus.emit.draw.detail_visible import OWN
 from typehaus.emit.draw.layer_words import (
     _framing_words,
     _layer_words,
@@ -56,29 +57,33 @@ def layer_callouts(model: ResolvedModel, nodes: Iterable[IRNode], cut: Cut | Non
                 and (ring := _polygon(node.points)) is not None):
             drawn.setdefault((node.uid, node.tag.partition("/")[2]), []).append(ring)
     found: dict[str, list] = {}
+    owns: dict[str, str] = {}
     floors = [cut.by_uid[f.uid].bounds for f in model.floors if f.uid in cut.by_uid
               and not cut.by_uid[f.uid].is_empty] if cut is not None else []
     for uid, (host, framing) in hosts.items():
-        for text, shape in _named(model, host, framing,
-                                  {name: rings for (u, name), rings in drawn.items() if u == uid},
-                                  floors):
+        for text, shape, own in _named(
+                model, host, framing,
+                {name: rings for (u, name), rings in drawn.items() if u == uid}, floors):
             found.setdefault(text, []).append(shape)
+            owns[text] = own
     for ring in (r for points in sorted(along) if (r := _polygon(points)) is not None):
         found.setdefault("Partition running along the cut", []).append(ring)
     for text, shape in _rafters(model, nodes):
         found.setdefault(text, []).append(shape)
+        owns[text] = OWN["rafters"]
     if cut is not None:
-        for text, shape in (*_floors(model, cut), *_pours(model, cut)):
+        for text, shape, own in (*_floors(model, cut, nodes), *_pours(model, cut)):
             found.setdefault(text, []).append(shape)
+            owns[text] = own
     out = []
     for text, shapes in found.items():
         shape = max(shapes, key=lambda s: s.area)
-        out.append(Callout(text=text, shape=shape))
+        out.append(Callout(text=text, shape=shape, own=owns.get(text, "")))
     return out
 
 
 def _named(model, host, framing: str, rings: dict[str, list], floors=()):
-    """``(words, shape)`` for each layer drawn; two sheets of one material read as one.
+    """``(words, shape, own pieces)`` for each layer drawn; two sheets of one material read as one.
     Studs are named clear of the ``floors``, whose rim stands in the same band."""
     merged: list[list] = []
     for name, shapes in rings.items():
@@ -116,7 +121,9 @@ def _named(model, host, framing: str, rings: dict[str, list], floors=()):
             shape = _clear_of(shape, floors)
         if words and shape.area > 0.0 and (
                 framing == "rafters" or shape.bounds[3] - shape.bounds[1] > SLIVER_IN):
-            yield _tidy(words), shape
+            own = "" if layer.framing is None else OWN[
+                framing if layer.function.value == "structure" else "furring"]
+            yield _tidy(words), shape, own
 
 
 def _clear_of(shape, floors):
@@ -165,7 +172,12 @@ def _spec(model, host, name: str):
     return max(best, key=lambda la: len(la.name)) if best else None
 
 
-def _floors(model, cut: Cut):
+def _floors(model, cut: Cut, nodes: list[IRNode]):
+    decks: dict[str, list] = {}
+    for node in nodes:
+        if isinstance(node, Polyline) and node.closed and node.tag == "deck" \
+                and (ring := _polygon(node.points)) is not None:
+            decks.setdefault(node.uid or "", []).append(ring)
     for floor in model.floors:
         shape = cut.by_uid.get(floor.uid)
         joists = getattr(model.plan.by_tag(floor.tag), "joists", None)
@@ -173,9 +185,11 @@ def _floors(model, cut: Cut):
             continue
         words = _framing_words(joists.member, joists.spacing, "joists", None)
         deck = getattr(model.plan.by_tag(floor.tag), "subfloor", None)
-        if deck is not None:
+        if deck is not None and floor.uid in decks:
             words = f"{_sheet(model, deck.material_ref, deck.thickness.inches)} on {words}"
-        yield _tidy(words), shape
+            yield _tidy(words), union_all(decks[floor.uid]), OWN["deck"]
+        else:   # its joists alone, over a window that stops under the sheet
+            yield _tidy(words), shape, OWN["joists"]
 
 
 def _pours(model, cut: Cut):
@@ -186,14 +200,17 @@ def _pours(model, cut: Cut):
         shape = cut.by_uid.get(solid.uid)
         if shape is None or shape.area < _MIN_IN2 or solid.derived:
             continue
+        own = re.escape(solid.tag)
         if solid.uid in steps:
-            yield _tidy(steps[solid.uid]), shape
+            yield _tidy(steps[solid.uid]), shape, own
         elif is_pour_slab(solid.category):
             words = _words(model, solid.material or "concrete")
-            yield _tidy(f"{dim_text((solid.z1_m - solid.z0_m) / M_PER_IN)} {words} slab"), shape
+            deep = dim_text((solid.z1_m - solid.z0_m) / M_PER_IN)
+            yield _tidy(f"{deep} {words} slab"), shape, own
         elif solid.category == "footing":
             z0, z1 = solid.z0_m, solid.z1_m
-            yield f"{dim_text((z1 - z0) / M_PER_IN)} footing, see the foundation plan", shape
+            yield (f"{dim_text((z1 - z0) / M_PER_IN)} footing, see the foundation plan", shape,
+                   own)
 
 
 def _tidy(words: str) -> str:
@@ -206,10 +223,13 @@ def _tidy(words: str) -> str:
     return re.sub(r"(\d) (\d+/\d)", "\\1\u00a0\\2", words[:1].upper() + words[1:])
 
 
-def continuity_note(model: ResolvedModel, transition, walls) -> str | None:
-    """What stays unbroken across the joint, as one general note."""
+def continuity_note(model: ResolvedModel, transition, walls, rim: bool = True) -> str | None:
+    """What stays unbroken across the joint, as one general note; ``rim`` is whether the
+    house fills that floor's rim."""
     by_place: dict[str, list[str]] = {}
     for claim in getattr(transition, "continuity", ()) or ():
+        if claim.to_face == "rim-insulation" and not rim:
+            continue
         start, end = (_face_words(model, walls, f) for f in (claim.from_face, claim.to_face))
         place = start if start == end else f"{start} to {end}"
         by_place.setdefault(place, []).append(str(getattr(claim.control, "value", claim.control)))

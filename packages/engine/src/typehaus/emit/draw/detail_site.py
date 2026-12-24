@@ -90,13 +90,12 @@ def rim_seal(model: ResolvedModel, parts: Iterable[IRNode]) -> list[Callout]:
     parts = list(parts)
     beads = [n for n in parts if isinstance(n, Polyline) and n.points
              and n.tag == "detail-component:rim-sealant-bead"]
-    if not beads:
-        return []
-    ring = max((n.points for n in beads), key=lambda ring: ring[0][1])
+    ring = max((n.points for n in beads), key=lambda ring: ring[0][1], default=None)
     returns = {r.uid: r for r in model.construction_returns}
     foam = {n.uid: n.points for n in parts if isinstance(n, Polyline) and n.points
             and n.tag == "detail-component:rim-cavity-foam" and n.uid in returns}
-    return [Callout(text="Sealant at both plate lines", label=True, at=_middle(ring)),
+    return [*([Callout(text="Sealant at both plate lines", label=True, at=_middle(ring))]
+              if ring else []),
             *(Callout(text=f"{inches_fraction(returns[uid].thickness_m / M_PER_IN)} "
                            f"{material_name(model, returns[uid].material_ref)} in the rim",
                       label=True, at=_middle(points)) for uid, points in foam.items())]

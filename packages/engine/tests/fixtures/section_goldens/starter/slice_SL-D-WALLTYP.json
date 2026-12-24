@@ -638,11 +638,11 @@
         ],
         [
           5.5,
-          109.75
+          -11.875
         ],
         [
           0.0,
-          109.75
+          -11.875
         ]
       ],
       "pattern": "batt",
@@ -652,6 +652,91 @@
       "uid": null,
       "material": "fiberglass-r20",
       "fill": "#f3c6d0"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          0.0,
+          -11.875
+        ],
+        [
+          5.5,
+          -11.875
+        ],
+        [
+          5.5,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "pattern": "airgap",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": null
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          5.5,
+          0.0
+        ],
+        [
+          5.5,
+          97.87499999999999
+        ],
+        [
+          0.0,
+          97.87499999999999
+        ]
+      ],
+      "pattern": "batt",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": "fiberglass-r20",
+      "fill": "#f3c6d0"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          0.0,
+          97.87499999999999
+        ],
+        [
+          5.5,
+          97.87499999999999
+        ],
+        [
+          5.5,
+          109.75
+        ],
+        [
+          0.0,
+          109.75
+        ]
+      ],
+      "pattern": "airgap",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": null,
+      "material": null
     },
     {
       "space": "model",
@@ -2630,63 +2715,6 @@
       "node": "polyline",
       "points": [
         [
-          6.010000000000001,
-          207.62499999999997
-        ],
-        [
-          84.0,
-          207.62499999999997
-        ],
-        [
-          84.0,
-          224.92499999999998
-        ],
-        [
-          6.010000000000001,
-          224.92499999999998
-        ]
-      ],
-      "layer": "S-FNDN",
-      "lineweight": 0.18,
-      "linetype": "CONTINUOUS",
-      "closed": true,
-      "uid": "1FA2DVNPB5-ceiling-insulation-1",
-      "tag": "INSUL-CEIL-RM-Child-S-1"
-    },
-    {
-      "space": "model",
-      "node": "hatch",
-      "boundary": [
-        [
-          6.010000000000001,
-          207.62499999999997
-        ],
-        [
-          84.0,
-          207.62499999999997
-        ],
-        [
-          84.0,
-          224.92499999999998
-        ],
-        [
-          6.010000000000001,
-          224.92499999999998
-        ]
-      ],
-      "pattern": "blown-cellulose",
-      "scale": 1.0,
-      "angle": 0.0,
-      "layer": "A-WALL-PATT",
-      "uid": null,
-      "material": "blown-cellulose",
-      "fill": "#c9b79c"
-    },
-    {
-      "space": "model",
-      "node": "polyline",
-      "points": [
-        [
           -31.0,
           -123.37500000000001
         ],
@@ -4026,6 +4054,62 @@
     },
     {
       "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          1.25,
+          -11.875
+        ],
+        [
+          3.25,
+          -11.875
+        ],
+        [
+          3.25,
+          0.0
+        ],
+        [
+          1.25,
+          0.0
+        ]
+      ],
+      "pattern": "foam",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-DETL-CMPT",
+      "uid": "CR-JJDNAQJHB7-FS-MAIN-rimfoam",
+      "material": "spray-foam"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          1.25,
+          -11.875
+        ],
+        [
+          3.25,
+          -11.875
+        ],
+        [
+          3.25,
+          0.0
+        ],
+        [
+          1.25,
+          0.0
+        ]
+      ],
+      "layer": "A-DETL-CMPT",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "CR-JJDNAQJHB7-FS-MAIN-rimfoam",
+      "tag": "detail-component:rim-cavity-foam"
+    },
+    {
+      "space": "model",
       "node": "polyline",
       "points": [
         [
@@ -4528,6 +4612,230 @@
       "uid": null,
       "material": "vinyl-lap-siding-over-foam",
       "fill": "#f6f5f2"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          0.0,
+          207.62499999999997
+        ],
+        [
+          84.0,
+          207.62499999999997
+        ],
+        [
+          84.00000000000001,
+          211.12499999999997
+        ],
+        [
+          0.0,
+          211.12499999999997
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "XBT0MMXD86",
+      "tag": "truss-005/truss"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          0.0,
+          207.62499999999997
+        ],
+        [
+          84.0,
+          207.62499999999997
+        ],
+        [
+          84.00000000000001,
+          211.12499999999997
+        ],
+        [
+          0.0,
+          211.12499999999997
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": "XBT0MMXD86",
+      "material": "spf"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          -23.999999999999996,
+          202.91852351195863
+        ],
+        [
+          67.62221473206206,
+          264.0
+        ],
+        [
+          61.31250000000007,
+          264.0
+        ],
+        [
+          -23.999999999999996,
+          207.12499999999994
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "XBT0MMXD86",
+      "tag": "truss-005/truss"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          -23.999999999999996,
+          202.91852351195863
+        ],
+        [
+          67.62221473206206,
+          264.0
+        ],
+        [
+          61.31250000000007,
+          264.0
+        ],
+        [
+          -23.999999999999996,
+          207.12499999999994
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": "XBT0MMXD86",
+      "material": "spf"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          0.0,
+          211.12499999999997
+        ],
+        [
+          1.4999999999999998,
+          211.12499999999997
+        ],
+        [
+          1.4999999999999998,
+          219.91852351195865
+        ],
+        [
+          0.0,
+          218.91852351195865
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "XBT0MMXD86",
+      "tag": "truss-005/truss"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          0.0,
+          211.12499999999997
+        ],
+        [
+          1.4999999999999998,
+          211.12499999999997
+        ],
+        [
+          1.4999999999999998,
+          219.91852351195865
+        ],
+        [
+          0.0,
+          218.91852351195865
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": "XBT0MMXD86",
+      "material": "spf"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          84.0,
+          259.0008371895434
+        ],
+        [
+          81.82621552573536,
+          264.0
+        ],
+        [
+          80.19054350586609,
+          264.0
+        ],
+        [
+          84.0,
+          255.2391989827008
+        ]
+      ],
+      "layer": "S-FRAM",
+      "lineweight": 0.35,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "XBT0MMXD86",
+      "tag": "truss-005/truss"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          84.0,
+          259.0008371895434
+        ],
+        [
+          81.82621552573536,
+          264.0
+        ],
+        [
+          80.19054350586609,
+          264.0
+        ],
+        [
+          84.0,
+          255.2391989827008
+        ]
+      ],
+      "pattern": "lumber",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-WALL-PATT",
+      "uid": "XBT0MMXD86",
+      "material": "spf"
     },
     {
       "space": "model",

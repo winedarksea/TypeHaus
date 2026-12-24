@@ -40,9 +40,6 @@ from typehaus.emit.draw.detail_components.geometry import (
 from typehaus.emit.draw.lineweights import PROFILE
 from typehaus.emit.draw.scene import IRNode
 from typehaus.quantities import M_PER_IN
-from typehaus.resolve.geometry_slice import CutPlane, ring_intervals
-
-_RIM_MOST_IN = 3.6   #: a rim cut across is no thicker; one seen along is its whole length
 
 
 def _lower_and_upper(walls):
@@ -57,13 +54,13 @@ def _lower_and_upper(walls):
 
 
 def rim_band_air_seal(model, walls, crop, direction, station) -> list[IRNode]:
-    """Air-barrier strip, plate-line sealant beads and rim cavity foam at a floor band.
+    """Air-barrier strip and plate-line sealant beads at a floor band.
 
     The rim is where a wood-framed air barrier most often fails: the sheathing stops at the
     top plate and restarts at the sole plate above, with the floor structure in between.
-    Drawn as the three things that actually close it — a membrane strip lapping the sheathing
-    across the band outboard, a bead of sealant at each plate line inboard, and the spray foam
-    the house specifies for this band, at its own depth.
+    Drawn as what actually closes it — a membrane strip lapping the sheathing across the band
+    outboard and a bead of sealant at each plate line inboard. The foam a house specifies for
+    the band is the section's (``section_rim``).
     """
     lower, upper = _lower_and_upper(walls)
     if lower is None or crop is None:
@@ -105,14 +102,6 @@ def rim_band_air_seal(model, walls, crop, direction, station) -> list[IRNode]:
     if stud is not None:
         stud_in = face_of(stud, is_outboard_high, outer=False)
         stud_out = face_of(stud, is_outboard_high, outer=True)
-        in_sign = -out_sign
-        foam = _foam_at(model, (lower, upper), band)
-        if foam is not None:
-            face = _rim_face(band[2], CutPlane(axis=direction, station_m=station),
-                             stud_out, stud_in, in_sign)
-            nodes += [n.model_copy(update={"uid": foam.uid}) for n in rect_region(
-                face, band_z0, face + in_sign * foam.thickness_m / M_PER_IN,
-                band_z1, "rim-cavity-foam", "spray-foam", "foam", lineweight=PROFILE)]
         # A bead at each plate line — the top plate of the wall below and the sole plate of
         # the wall above are two separate joints and both leak if only one is sealed.
         for bead_z in (band_z0, band_z1):
@@ -120,31 +109,6 @@ def rim_band_air_seal(model, walls, crop, direction, station) -> list[IRNode]:
                                  bead_z + cfg.sealant_bead_in,
                                  "rim-sealant-bead", "sealant", "foam", lineweight=PROFILE)
     return nodes
-
-
-def _foam_at(model, walls, band):
-    """The foam the house's rule puts in this band of either wall, or None."""
-    tags = {wall.tag for wall in walls}
-    return next((r for r in model.construction_returns
-                 if r.applies_to == "wall:rim_cavity_foam" and tags & set(r.element_tags[:1])
-                 and r.z0_m < band[1] and r.z1_m > band[0]), None)
-
-
-def _rim_face(floor, plane: CutPlane, stud_out: float, stud_in: float, in_sign: float) -> float:
-    """The inboard face of the rim board the cut crosses, else the framing's outer face."""
-    from typehaus.resolve.framing.footprint import member_footprint
-
-    face = stud_out
-    for member in floor.members:
-        if member.category != "rim":
-            continue
-        for ends in ring_intervals(member_footprint(member)[0], plane):
-            low, high = (u / M_PER_IN for u in sorted(ends))
-            inner = high if in_sign > 0 else low
-            if min(stud_out, stud_in) - 0.1 < low and high < max(stud_out, stud_in) + 0.1 \
-                    and high - low < _RIM_MOST_IN and in_sign * (inner - face) > 0.0:
-                face = inner
-    return face
 
 
 def stack_width_shelf(model, walls, crop, direction, station) -> list[IRNode]:

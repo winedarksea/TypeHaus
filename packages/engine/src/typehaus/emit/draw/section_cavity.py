@@ -23,6 +23,7 @@ from typehaus.emit.draw.palette import aia_layer, library_hatch
 from typehaus.emit.draw.scene import Hatch, Polyline
 from typehaus.emit.draw.section_clip import clip_polygon, clip_rect, quad_nodes, rect_nodes
 from typehaus.emit.draw.section_labels import DrawnBand
+from typehaus.emit.draw.section_rim import outside_floors
 from typehaus.model.enums import LayerFunction
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.geometry_slice import CutPlane, ring_intervals
@@ -77,8 +78,10 @@ def emit_wall_cavity(b, model, wall, plane: CutPlane, crop, is_detail, min_draw,
                                                   plane.station_m, rz0, rz1, skin=True):
                 if void:
                     continue
-                b.extend(rect_nodes(ru0, ru1, z0, z1, aia, pattern, wall.uid, tag,
-                                    outline=False, material=layer.material_ref))
+                for a, c, floor in outside_floors(model, plane, (u0, u1), (z0, z1)):
+                    b.extend(rect_nodes(ru0, ru1, a, c, aia, "airgap" if floor else pattern,
+                                        wall.uid, tag, outline=False,
+                                        material=None if floor else layer.material_ref))
 
 def opening_splits(wall, openings, direction, station, z0, z1, skin=False):
     """Split a wall's z-band where the cut passes through an opening.

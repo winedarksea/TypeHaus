@@ -15,6 +15,7 @@ from shapely.affinity import translate
 from shapely.geometry import LineString, Polygon, box
 from shapely.ops import linemerge
 
+from typehaus.emit.draw.detail_components.config import ICE
 from typehaus.emit.draw.detail_layers import _spec
 from typehaus.emit.draw.lineweights import CUT, FAINT, FLASHING, LIGHT, PROFILE, REFERENCE
 from typehaus.emit.draw.palette import library_hatch
@@ -39,7 +40,8 @@ _CHAMBER_IN = 0.95        #: a profile thinner than this is one outline
 #: What the notes say of each line drawn, heaviest first.
 KEY = ((WATER, "Heavy dashed line: water-resistive or waterproofing layer."),
        (AIR, "Light dashed line: air barrier or vapor retarder."),
-       (FLASHED, "Heavy solid line: flashing."))
+       (FLASHED, "Heavy solid line: flashing."),
+       (ICE, "Heavy solid line on the roof deck: ice barrier."))
 
 
 @dataclass

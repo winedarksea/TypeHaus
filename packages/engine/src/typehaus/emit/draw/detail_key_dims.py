@@ -18,6 +18,8 @@ from typehaus.emit.draw.detail_components.geometry import (
     outermost_with_function,
 )
 from typehaus.emit.draw.detail_components.stack_dimensions import dim, dim_text
+from typehaus.emit.draw.detail_strap import KEY as STRAP_KEY
+from typehaus.emit.draw.detail_strap import strap_strings
 from typehaus.emit.draw.elevation_annotate import feet_inches_signed
 from typehaus.emit.draw.roof_dimensions import footprint_box
 from typehaus.emit.draw.roof_tables import roof_length, roof_overhangs
@@ -27,7 +29,7 @@ from typehaus.emit.draw.section_poche import Cut
 from typehaus.emit.draw.sheet_style import DIMENSION, text_width
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.geometry_members import member_solid
-from typehaus.resolve.geometry_slice import CutPlane, slice_solid
+from typehaus.resolve.geometry_slice import CutPlane, ring_intervals, slice_solid
 from typehaus.resolve.model import ResolvedModel
 
 _LEAST_IN = 0.75          #: a shorter length is no use to a tape
@@ -43,8 +45,11 @@ def key_dimensions(model: ResolvedModel, derived, cut: Cut | None, crop,
     kind = derived.condition.kind.value
     if cut is None or not walls or crop is None:
         return []
+    if derived.key == STRAP_KEY:
+        return strap_strings(model, derived, crop, per)
     if kind in ("wall_foundation", "stack_width_change", "wall_slab"):
-        return _concrete(derived, walls, cut, crop, per)
+        return [*_concrete(derived, walls, cut, crop, per),
+                *strap_strings(model, derived, crop, per)]
     if kind == "storey_stack":
         return _floor_depth(model, derived, walls, cut, crop, per)
     if kind == "wall_roof":
@@ -181,10 +186,19 @@ def level_callouts(model: ResolvedModel, derived, plane, cut: Cut | None, crop,
     base = next((w for w in walls if w.is_foundation and w.uid in cut.by_uid), None)
     if base is not None:
         shape = cut.by_uid[base.uid].bounds
+        low, high = _pour_us(base, plane) or (shape[0], shape[2])
         out.append(Callout(
             text=f"Top of concrete {feet_inches_signed(shape[3] * M_PER_IN)}", label=True,
-            at=((shape[2] if side > 0 else shape[0]) - side * 1.0, shape[3]), side=side))
+            at=((high if side > 0 else low) - side * 1.0, shape[3]), side=side))
     return out
+
+
+def _pour_us(wall, plane) -> tuple[float, float] | None:
+    """Where the plane cuts the wall's structure, not the foam and board on its faces."""
+    spans = [span for layer in wall.layers if layer.function == "structure" and layer.polygon
+             for span in ring_intervals(tuple(layer.polygon), plane)]
+    return (min(a for a, _b in spans) / M_PER_IN, max(b for _a, b in spans) / M_PER_IN) \
+        if spans else None
 
 
 def _said(lines: Sequence[str]) -> str:

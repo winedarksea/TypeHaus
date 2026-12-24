@@ -1,12 +1,11 @@
-"""The overhung eave (catlin's garage): leaders only, over the real trim the cut draws.
-
-Fascia, soffit, formed drip edge and K-gutter are all derived roof members, so the section
-already cuts every one of them; this overlay only names them, anchored on what was drawn.
+"""The overhung eave (catlin's garage): leaders over the real trim the cut draws, and the two
+things no member stands for, the ice barrier and the vent baffle (``eave_attic``).
 """
 
 from __future__ import annotations
 
 from typehaus.emit.draw.detail_components.eave import eave_frame
+from typehaus.emit.draw.detail_components.eave_attic import climbs, ice_barrier, vent_baffle
 from typehaus.emit.draw.detail_components.eave_labels import (
     eave_labels,
     member_anchor,
@@ -38,4 +37,11 @@ def overhang_eave(model, wall, crop, direction, station, scale=None) -> list[IRN
          "vented soffit — the attic's intake" if vented else "soffit"),
         (member_anchor(*at, "gutter"), f"{width}hung gutter, back sheet BEHIND the drip edge"),
     ]
-    return eave_labels(entries, clad_out, junction_z, out_sign, scale)
+    nodes: list[IRNode] = []
+    if roof is not None and climbs(roof, direction):
+        for drawn, named in (ice_barrier(model, roof, direction, station, crop, out_sign),
+                             vent_baffle(model, roof, direction, station, crop, clad_out,
+                                         out_sign)):
+            nodes += drawn
+            entries += named
+    return [*nodes, *eave_labels(entries, clad_out, junction_z, out_sign, scale)]
