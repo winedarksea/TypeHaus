@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import vocabulary from "../generated/vocabulary.json";
 import { useStore } from "../state/store";
 import type { AssemblySpec, CatalogLayer, Layer } from "../model/types";
 import { formatFtIn, parseFtIn } from "../model/geometry";
@@ -9,10 +10,6 @@ import { Icon } from "../icons/Icon";
 // journal. Library presets are read-only until duplicated into the project (`editable`
 // flag from the catalog, → server _catalog); duplicates and blanks land in plan/assemblies.py
 // and can have their layer stack rewritten directly via the edit_assembly_layers macro.
-
-const LAYER_FUNCTIONS = [
-  "structure", "sheathing", "membrane", "insulation", "airgap", "furring", "cladding", "finish",
-];
 
 export function AssemblyEditor({ onClose, embedded = false }: { onClose: () => void; embedded?: boolean }) {
   const catalog = useStore((s) => s.model?.catalog);
@@ -177,7 +174,7 @@ export function AssemblyEditor({ onClose, embedded = false }: { onClose: () => v
                         {materials.map((m) => <option key={m.tag} value={m.tag}>{m.tag}</option>)}
                       </select>
                       <select value={ly.function} onChange={(e) => updateLayer(i, { function: e.target.value })}>
-                        {LAYER_FUNCTIONS.map((f) => <option key={f} value={f}>{f}</option>)}
+                        {vocabulary.layerFunctions.map((f) => <option key={f} value={f}>{f}</option>)}
                       </select>
                       <input value={formatFtIn(ly.thickness_m)} style={{ width: 70 }}
                         onChange={(e) => {
