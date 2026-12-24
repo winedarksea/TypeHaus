@@ -304,7 +304,9 @@ def _finding(assembly_tag: str, tags: tuple[str, ...], result: R806_5_Result) ->
     if result.item is None:
         return _fail(CHECK_ID, f"{assembly_tag}: unvented roof with no insulation in any "
                      "R806.5 item-5 arrangement — no air-impermeable insulation above the "
-                     "deck (5.1.2) and none against its underside (5.1.1/5.1.3)", tags, CODE)
+                     "deck (5.1.2) and none against its underside (5.1.1/5.1.3). A vented roof "
+                     "says so with Roof.eave_trim.soffit_vented, or a vented EaveSoffit along "
+                     "its eave", tags, CODE)
     if result.interior_class_i_layer is not None:
         return _fail(CHECK_ID, f"{assembly_tag}: item 2 — a Class I vapour retarder "
                      f"({result.interior_class_i_layer}) is installed on the ceiling side of "
