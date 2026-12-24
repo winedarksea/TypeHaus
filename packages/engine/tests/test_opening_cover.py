@@ -44,7 +44,8 @@ def test_every_row_finds_its_own_frame_depth_at_the_detail_it_cites(catlin_model
 def test_rows_alike_take_a_place_along_the_facade(monkeypatch):
     at = {"a": (0.0, 1.0), "b": (0.0, 9.0), "c": (0.1, 4.0), "d": (4.0, 0.0)}
     monkeypatch.setattr(opening_facts, "opening_center", lambda _wall, o: at[o.tag])
-    monkeypatch.setattr(opening_facts, "facade", lambda _model, o: "South" if o.tag == "d" else "West")
+    monkeypatch.setattr(opening_facts, "facade",
+                        lambda _model, o: "South" if o.tag == "d" else "West")
     model = NS(wall=lambda ref: ref, plan=NS(project=NS(site=None)))
     pairs = [(NS(tag=t, host_wall="w", sill_m=0.0), ("W1", "BED", hinge))
              for t, hinge in (("a", "L"), ("b", "R"), ("c", "L"), ("d", "L"))]
