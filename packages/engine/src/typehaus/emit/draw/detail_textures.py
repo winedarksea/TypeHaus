@@ -10,7 +10,6 @@ from __future__ import annotations
 import math
 from collections.abc import Iterable, Sequence
 
-import shapely
 from shapely.affinity import rotate, translate
 from shapely.geometry import LineString, MultiLineString, Polygon
 from shapely.geometry.base import BaseGeometry
@@ -129,8 +128,8 @@ def _ruled(shape: BaseGeometry, gap: float, angle: float) -> BaseGeometry:
 
 def _foam(shape: BaseGeometry, per: float) -> BaseGeometry:
     """Rigid board: a crosshatch."""
-    return shapely.unary_union([line for angle in (45.0, -45.0)
-                                for line in _lines(_ruled(shape, _FOAM_IN * per, angle))])
+    return union_all([line for angle in (45.0, -45.0)
+                      for line in _lines(_ruled(shape, _FOAM_IN * per, angle))])
 
 
 def _sheet(shape: BaseGeometry, per: float) -> BaseGeometry:

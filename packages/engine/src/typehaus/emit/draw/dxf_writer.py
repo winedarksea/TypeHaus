@@ -78,6 +78,7 @@ _LAYER_STYLE = {
     "S-FNDN": (9, 60),
     "S-FNDN-FTNG": (9, 25),
     "S-FNDN-ANCH": (7, 25),
+    "S-FNDN-RBAR": (7, 35),
     "S-FNDN-BEYD": (8, 18),
     "S-FNDN-MTCH": (7, 70),
     "A-SLAB": (9, 25),

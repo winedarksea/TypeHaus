@@ -14,19 +14,20 @@ import pytest
 
 from typehaus.emit.draw.dxf_writer import _LAYER_STYLE as DXF_LAYER_STYLE
 from typehaus.emit.draw.pdf_writer import _LAYER_STYLE as PDF_LAYER_STYLE
+from typehaus.emit.draw.sheet_writer import resolve_paper, set_paper
 from typehaus.emit.draw.sheets import build_sheet_index
 
 
 def _layers_emitted_by_the_permit_set(model) -> set[str]:
     """Layer names on every node of every IR-backed sheet in the emitted set."""
     layers: set[str] = set()
-    for spec in build_sheet_index(model):
+    paper = resolve_paper("arch-d")
+    for spec in build_sheet_index(model, paper=paper):
         if spec.scene is None:  # cover/schedule pages compose matplotlib tables directly
             continue
-        for node in spec.scene(model).nodes:
-            layer = getattr(node, "layer", None)
-            if layer:
-                layers.add(layer)
+        with set_paper(paper):   # a sheet's scale is chosen for the paper it is laid out on
+            nodes = spec.scene(model).nodes
+        layers |= {layer for node in nodes if (layer := getattr(node, "layer", None))}
     return layers
 
 

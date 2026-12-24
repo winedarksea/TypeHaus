@@ -22,7 +22,6 @@ Note that many of the pinned decisions in the code base here aren't as fixed as 
   - Not stated: termite, flood, air-freezing index, mean annual temperature, unbalanced and sliding
     snow, roof wind by zone, water-heater efficiency. No Manual J/S/D.
   - The canopy heel tie passes at three nails (1.11) only if every truss nail lands.
-  - No section through the garage is authored.
 
 ## Remaining Work
 

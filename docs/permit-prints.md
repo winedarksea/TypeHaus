@@ -40,7 +40,8 @@
    (`section_walls.py`), marked on the foundation plan too (`foundation_cuts.py`): its stone, beds
    and fills are named by `section_stone.py`, its bars drawn by `section_bars.py`. Every section
    gives a foundation wall and footing their foundation plan marks. A stair cut's headroom, risers, landings
-   and rails, and a truss roof's heel and overhang, are lettered by `section_marks.py`.
+   and rails, and a truss roof's heel and overhang, are lettered by `section_marks.py`. A cut
+   through a building beside the house prints that building's own levels (`section_own_levels.py`).
    Plans of one series print at one scale, the largest they all take, and plans at one scale put
    the same corner of the house at the same point of the paper, so sheets overlay
    (`emit/draw/plan_series.py`, the one place that decides either; a builder asks it `spot_of`).
@@ -105,7 +106,9 @@ An unknown id, a view listed twice or a number already taken stops the print and
   last, so the permit set lists 1 to N. The sheet's list, the cover, the register sheet (`general.open_items`) and the
   empty cell (`open_cell(key)`, "Open item 14") all print that number. Nothing is guessed, and
   nothing is left out silently. Items of one `row` print as one that names each subject, and the
-  register's SHEET column (`open_item_places.py`) has every sheet that prints the number.
+  register's SHEET column (`open_item_places.py`) has every sheet that prints the number. Items
+  that differ by sheet need a key each and one `row`: two texts under one key print as the first,
+  and the print report says so.
 - A column or row with nothing in it is not printed (`schedules/table_facts.py`); a dash is for
   "does not apply here". Counts and lists for buying go on full-set sheets, not permit ones.
 - `[print.review_stamp]` keeps the plan reviewer's stamp space blank on every 24x36 sheet.
