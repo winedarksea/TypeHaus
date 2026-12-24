@@ -18,6 +18,7 @@ from typehaus.checks.integrity import (  # noqa: F401 - registers checks
     edge_run_host,
     excavation,
     furniture_host,
+    gutter_edges,
     head_connector,
     header_under_plate,
     member_profile,

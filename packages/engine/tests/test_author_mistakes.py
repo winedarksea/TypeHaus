@@ -5,6 +5,8 @@ Each case breaks one reference in a small house and reads the resolver's ERROR.
 
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 import pytest
 from _helpers import BUNGALOW
 from test_envelope_resolution import _envelope_plan
@@ -53,7 +55,7 @@ def test_a_construction_rule_with_an_unknown_predicate_is_named():
 def test_substrates_on_a_wall_with_no_finish_layer_are_an_error_not_a_crash():
     plan = _envelope_plan()
     band = WallPaneling(uid="PANEL00009", tag="WP-X", room="RM-M", material_ref="wood",
-                        replaces_wall_finish=True, 
+                        replaces_wall_finish=True,
                         substrates=(PanelingSubstrate(material_ref="wood", thickness=inch(0.5)),))
     model, findings = resolve(plan.with_elements(
         "main", (*plan.storey_elements("main"), band)))
@@ -147,3 +149,25 @@ def test_an_l_shaped_floor_opening_is_reported_and_the_floor_stands():
     assert _errors(findings, "integrity.floor_opening_shape")
     assert [f.tag for f in model.floors] == [f.tag for f in whole.floors]
     assert any(member.category == "joist" for member in model.floors[0].members)
+
+
+def test_a_gutter_on_a_misspelt_or_raking_edge_is_not_dropped_in_silence(bungalow):
+    from pydantic import ValidationError
+
+    from typehaus.checks.integrity.gutter_edges import gutter_edges
+    from typehaus.model import EaveGutter, EaveTrim, Roof
+
+    def gutter(*edges):
+        return EaveGutter(material="aluminum", depth=inch(5), thickness=inch(6),
+                          top_drop=inch(1), edges=edges)
+
+    with pytest.raises(ValidationError, match="'north', 'south', 'east' or 'west'"):
+        gutter("sout")
+    roof = next(e for e in bungalow.all_elements() if isinstance(e, Roof))
+    storey = next(s.tag for s in bungalow.storeys if roof in bungalow.storey_elements(s.tag))
+    level, rake = ("south", "east") if roof.ridge_direction == "x" else ("east", "south")
+    for edges, bad in (((level,), 0), ((level, rake), 1)):
+        trim = EaveTrim(gutter=gutter(*edges))
+        plan = _swap(bungalow, storey, roof.tag, eave_trim=trim)
+        findings = gutter_edges(SimpleNamespace(plan=plan))
+        assert len(_errors(findings, "integrity.gutter_edges")) == bad
