@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 from typehaus.checks.mep.hvac import ventilation_distribution
 from typehaus.findings import Result
-from typehaus.model.enums import DuctSystem
+from typehaus.model.enums import DuctSystem, EquipmentKind
 from typehaus.model.mep import Register
 from typehaus.quantities import ft, pt
 from typehaus.resolve.model import ResolvedRoom
@@ -70,12 +70,21 @@ def test_point_in_polygon_matches_a_register_without_room():
 
 def test_bathroom_without_stale_terminal_fails_and_exhaust_satisfies_it():
     rooms = [_room("RM-X-BATH", "bathroom")]
-    findings = _run(_fake_model(rooms, []))
+    supply = _register("REG-X-SUP", DuctSystem.SUPPLY, pt(ft(1), ft(1)), room="RM-X-BATH")
+    findings = _run(_fake_model(rooms, [supply]))
     assert any(f.result == Result.FAIL and "RM-X-BATH" in f.message for f in findings)
     regs = [_register("REG-X-EXH", DuctSystem.EXHAUST, pt(ft(1), ft(1)),
                       room="RM-X-BATH")]
     findings = _run(_fake_model(rooms, regs))
     assert all(f.result == Result.PASS for f in findings)
+
+
+def test_undrawn_air_side_is_one_unknown():
+    """No register, run or air mover: the ducts are not drawn yet, not a FAIL per room."""
+    rooms = [_room("RM-X-BED", "bedroom"), _room("RM-X-BATH", "bathroom")]
+    assert [f.result for f in _run(_fake_model(rooms, []))] == [Result.UNKNOWN]
+    fan = SimpleNamespace(tag="EQ-X-FAN", element_kind="Equipment", kind=EquipmentKind.FAN)
+    assert Result.FAIL in {f.result for f in _run(_fake_model(rooms, [fan]))}
 
 
 def test_unconditioned_room_needs_no_supply():

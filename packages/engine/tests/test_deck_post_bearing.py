@@ -196,3 +196,25 @@ def test_a_site_with_no_snow_is_an_unknown_and_not_a_crash(catlin_plan) -> None:
     assert len(unknown) == 1, [f.message for f in findings]
     assert "no design snow" in unknown[0].message
     assert "PT-BW-RE" in unknown[0].element_tags
+
+
+def test_posts_under_a_roof_are_sized_in_a_house_with_no_deck(ctx_no_deck, monkeypatch) -> None:
+    from typehaus.checks.structural import deck
+
+    sized = {f.element_tags for f in deck.deck_footing_size(ctx_no_deck)
+             if f.result is Result.PASS}
+    assert sized, "the porch roof's pads"
+    # With no roof or wall on a post either, the rule has no subject.
+    monkeypatch.setattr(deck, "_roof_borne_posts", lambda ctx: ({}, set(), 0.0))
+    monkeypatch.setattr(deck, "_wall_borne_posts", lambda ctx: {})
+    assert [f.result for f in deck.deck_footing_size(ctx_no_deck)] == [Result.NOT_APPLICABLE]
+
+
+@pytest.fixture
+def ctx_no_deck(catlin_model_ro, monkeypatch):
+    from _helpers import check_context
+
+    from typehaus.checks.structural import deck
+
+    monkeypatch.setattr(deck, "_decks", lambda ctx: [])
+    return check_context(model=catlin_model_ro, resolve_findings=[])

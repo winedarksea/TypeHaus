@@ -52,6 +52,21 @@ def _bridging_walls(foundation: list, walls: list) -> list:
     return bridges
 
 
+def _ground_floor_axes(model: ResolvedModel) -> list:
+    """Each building's lowest walled storey, with whatever shares its level: the ring a house
+    on a thickened slab, with no foundation wall of its own, stands in."""
+    out = []
+    for building in model.plan.buildings():
+        storeys = sorted(model.plan.storeys_of(building.tag), key=lambda s: s.elevation.meters)
+        walled = {wall.storey for wall in model.walls}
+        lowest = next((s.tag for s in storeys if s.tag in walled), None)
+        if lowest is not None:
+            beside = {s.tag for s in storeys} & set(model.plan.level_of(lowest))
+            out += [LineString([wall.axis[0], wall.axis[1]])
+                    for wall in model.walls if wall.storey in beside]
+    return out
+
+
 def foundation_enclosures(model: ResolvedModel) -> list[Any]:
     """Every foundation-wall enclosure a **building** stands in, largest first.
 
@@ -72,16 +87,18 @@ def foundation_enclosures(model: ResolvedModel) -> list[Any]:
     (``_bridging_walls``): catlin's garage stem is an open U under its overhead door since
     2026-09-23, and read off the stem alone the garage stopped being graded at all.
 
-    Empty when no foundation walls resolve, or when they close no ring at all. The caller
-    distinguishes the two, because "no foundation" and "a foundation we could not
-    reconstruct" are different UNKNOWNs.
+    A plan with no foundation wall anywhere stands on slabs, and its ground-floor walls are
+    the ring instead (``_ground_floor_axes``). Empty when nothing closes a ring.
     """
     segments = [LineString([wall.axis[0], wall.axis[1]])
                 for wall in model.walls if wall.is_foundation]
+    if segments:
+        segments += _bridging_walls(
+            segments, [wall for wall in model.walls if not wall.is_foundation])
+    else:
+        segments = _ground_floor_axes(model)
     if not segments:
         return []
-    segments += _bridging_walls(
-        segments, [wall for wall in model.walls if not wall.is_foundation])
     faces = list(polygonize(union_all(segments)))
     if not faces:
         return []

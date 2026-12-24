@@ -277,8 +277,11 @@ def foam_plastic_thermal_barrier(ctx: CheckContext) -> list[Finding]:
         else:
             out.append(_barrier_finding(ctx, tag, material, label, thickness, inboard))
     if not out:
-        return [_pass(_CID, "no authored assembly puts foam plastic toward an interior "
-                            "face — R316.4 has nothing to protect", _CODE)]
+        if not ctx.model.walls:
+            return [_unknown(_CID, "no wall is drawn, so no assembly is in use to read for "
+                                   "foam plastic", (), _CODE)]
+        return [_na(_CID, "no assembly in use puts foam plastic toward an interior face, so "
+                          "R316.4 has nothing to protect", (), _CODE)]
     return out
 
 

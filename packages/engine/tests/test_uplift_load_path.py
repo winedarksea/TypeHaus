@@ -376,3 +376,15 @@ def test_a_missing_authored_tie_is_named_at_its_crossing(catlin_plan) -> None:
     assert fails[0].element_tags == ("FS-SG-BALCONY", "BM-SG-BLW")
     assert "no authored tie within 3\"" in fails[0].message
     assert "(9.00'," in fails[0].message
+
+
+def test_a_trussed_roof_with_no_published_row_is_told_which_field_is_missing() -> None:
+    from _helpers import BUNGALOW
+
+    from typehaus.checks.structural.uplift_path import uplift_capacity_items
+    from typehaus.source import load_plan
+
+    [finding] = uplift_capacity_items(check_context(load_plan(BUNGALOW).plan))
+    assert finding.engineering_item == "rafter/RF-MAIN" and finding.result is Result.UNKNOWN
+    assert "no Roof.published_uplift" in finding.message
+    assert "no rafter or truss member" not in finding.message

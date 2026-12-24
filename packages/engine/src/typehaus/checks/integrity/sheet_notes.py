@@ -72,9 +72,7 @@ def _bound_note_files(ctx: CheckContext) -> dict[str, Path]:
         rel = getattr(transition, "notes", None)
         if not rel or rel in out:
             continue
-        path = Path(root) / rel
-        if path.exists():
-            out[rel] = path
+        out[rel] = Path(root) / rel
     return out
 
 
@@ -90,6 +88,11 @@ def sheet_note_legibility(ctx: CheckContext) -> list[Finding]:
     findings: list[Finding] = []
     for rel, path in sorted(files.items()):
         tag = Path(rel).stem
+        if not path.is_file():
+            findings.append(failed(
+                _CHECK_ID, f"a transition names {rel}, and the house has no such file",
+                (tag,), fix="correct Transition.notes, or write the note"))
+            continue
         notes = parse_sheet_notes(path.read_text(encoding="utf-8"), source=Path(rel).name)
 
         if not notes.authored:

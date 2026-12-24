@@ -115,6 +115,7 @@ def _fireblocking_block(model: ResolvedModel) -> tuple[str, ...]:
 
 def _build_up_rows(model: ResolvedModel) -> tuple[tuple[str, str, str], ...]:
     """Each wall and roof of the heated envelope, in the sections' own words."""
+    from typehaus.checks.code.mn_energy import evaluate_envelope
     from typehaus.emit.draw.schedules.component_words import (
         assembly_name,
         roofs_where,
@@ -122,12 +123,11 @@ def _build_up_rows(model: ResolvedModel) -> tuple[tuple[str, str, str], ...]:
         wall_marks,
         walls_where,
     )
-    from typehaus.emit.draw.schedules.energy import envelope_rows
     from typehaus.emit.draw.schedules.opening_facts import code_facts
     from typehaus.emit.draw.section_keys import _build_up
 
     foam, rows = code_facts(model).exposed_foam, []
-    for row in envelope_rows(model):
+    for row in evaluate_envelope(model, model.plan):
         if row.role in ("window", "door", "slab"):
             continue
         ref, roof = row.component, row.role == "roof"

@@ -11,6 +11,7 @@ two share nothing but the ``ElectricalDevice`` element kind.
 from __future__ import annotations
 
 from typehaus.checks._authoring import advisory
+from typehaus.checks._authoring import not_applicable as _na
 from typehaus.checks._authoring import passed as _pass
 from typehaus.checks._authoring import unknown as _unknown
 from typehaus.checks.mep.low_voltage_listing import listing_rows
@@ -275,7 +276,7 @@ def light_run_psu(ctx: CheckContext) -> list[Finding]:
     cid = "electrical.light_run_psu"
     runs = ctx.model.light_runs
     if not runs:
-        return [_unknown(cid, "no light runs modeled")]
+        return [_na(cid, "no light run in this building")]
 
     types = {product.tag: product for product in ctx.plan.library.electrical_device_types}
     devices = {element.tag: element for storey in ctx.plan.storeys

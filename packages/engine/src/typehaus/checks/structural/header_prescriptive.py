@@ -20,7 +20,7 @@ from __future__ import annotations
 
 from typehaus.checks._authoring import structural_advisory as _advisory
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.findings import Finding, Result, not_applicable
+from typehaus.findings import Finding, Result, not_applicable, unknown
 
 from .header_spans import _pack, published_read, published_stations
 from .published import graded_against_published
@@ -126,7 +126,13 @@ def _line_load_read(ctx, op, index, spec, published, span_ft: float) -> Finding:
     from typehaus.resolve.header_line_load import header_line_load
 
     wall = ctx.model.wall(op.host_wall)
-    header = next(m for m in wall.members if m.category == "header" and m.opening_tag == op.tag)
+    header = next((m for m in getattr(wall, "members", ()) if m.category == "header"
+                   and m.opening_tag == op.tag), None)
+    if header is None:
+        return unknown(_CID, f"opening {op.tag} quotes a header load-table row, and its host wall "
+                       f"{op.host_wall} frames no header to read it for", (op.tag,),
+                       code="IRC R602.7",
+                       fix="host the opening in a framed wall, or drop its published_span")
     jacks, _cripples = _pack(wall, header)
     bearing_in = jacks * _STUD_FACE_IN
     lo, hi = published_stations(ctx, op)

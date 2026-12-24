@@ -135,6 +135,16 @@ def _crossings(model: Any, walls: list[Any]):
                     yield wall, kind, tag, system, (c.x, c.y), zc
 
 
+def unclosed_without_standard(model: Any) -> tuple[list[str], list[str]]:
+    """(runs through a metal wall, devices and terminals on metal or lap siding) that a
+    ``PenetrationStandard`` would close: what a house without one leaves open."""
+    from typehaus.resolve.mount_blocks import exterior_mounts
+
+    runs = {tag for wall, _kind, tag, _system, xy, z in _crossings(model, metal_walls(model))
+            if not _skipped(model, wall, tag, station_of(wall, xy), z)}
+    return sorted(runs), sorted(item.tag for item, _type, _obj in exterior_mounts(model))
+
+
 def derive_wall_penetrations(model: Any) -> None:
     from typehaus.resolve.mount_blocks import derive_mount_blocks
 

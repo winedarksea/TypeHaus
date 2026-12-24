@@ -3,8 +3,8 @@
 Split from ``electrical_code.py`` (the 210.8(A) location rule) to keep both under the file
 limit. (D) lists appliances whose outlet needs GFCI wherever it stands. The model names five
 of them: an electric range or other cooking unit (``ApplianceType.cooking`` with a 240 V
-need), a clothes dryer (the population text ``code.M1502_dryer_exhaust`` reads), a
-dishwasher and a microwave (the same, by name) and a sump pump (``Sump.pump``). An outlet is
+need), a clothes dryer, a dishwasher and a microwave (by the type's ``plan_symbol``,
+``appliance_roles``) and a sump pump (``Sump.pump``). An outlet is
 traced through the circuit the item names, else to a receptacle within reach; one that cannot
 be traced is UNKNOWN; an appliance naming its outlet (``Appliance.plugs_into``) is traced to
 that outlet only. Disposers and water heaters are not on (D)'s list, so are not graded.
@@ -21,6 +21,12 @@ from typehaus.checks.registry import CheckContext
 from typehaus.findings import Finding, Result
 from typehaus.model.enums import Service
 from typehaus.model.nec import NEC, cite
+from typehaus.model.placeable_symbols.appliance_roles import (
+    DISHWASHER_SYMBOLS,
+    DRYER_SYMBOLS,
+    MICROWAVE_SYMBOLS,
+    RANGE_SYMBOLS,
+)
 from typehaus.resolve.placeables import placed_xy
 
 _CID = "code.E3902_gfci_locations"
@@ -55,30 +61,28 @@ def _items(ctx: CheckContext) -> list[_Item]:
             continue
         product = types.get(obj.type_ref or "")
         needs = {getattr(n, "value", n) for n in getattr(product, "needs", ())}
-        words = " ".join((obj.tag, obj.type_ref or "",
-                          getattr(product, "name", "") or "")).lower()
+        symbol = getattr(product, "plan_symbol", "") or ""
         body = Polygon(obj.footprint)
         named = tuple(getattr(ctx.plan.by_tag(obj.tag), "plugs_into", ()) or ())
         if Service.POWER_240.value in needs and getattr(product, "cooking", False):
             # (8) range, (9) wall-mounted oven, (10) counter-mounted cooking unit.
-            symbol = getattr(product, "plan_symbol", "") or ""
-            item = (NEC.GFCI_RANGE if symbol in {"range", "front-control-range"}
-                    else NEC.GFCI_WALL_OVEN if "oven" in symbol or "oven" in words
-                    else NEC.GFCI_COOKTOP if "cooktop" in symbol or "cooktop" in words
+            item = (NEC.GFCI_RANGE if symbol in RANGE_SYMBOLS
+                    else NEC.GFCI_WALL_OVEN if "oven" in symbol
+                    else NEC.GFCI_COOKTOP if "cooktop" in symbol
                     else NEC.GFCI_APPLIANCES)
             out.append(_Item(obj.tag, obj.storey, body,
                              f"{item} (electric cooking appliance {obj.tag})", None, "240",
                              named))
-        elif "dryer" in words:  # (D)(11) names no voltage: a 120 V gas dryer counts too
+        elif symbol in DRYER_SYMBOLS:  # (D)(11) names no voltage: a 120 V gas dryer counts too
             volts = "240" if Service.POWER_240.value in needs else "120"
             out.append(_Item(obj.tag, obj.storey, body,
                              f"{NEC.GFCI_DRYER} (clothes dryer {obj.tag})", None, volts,
                              named))
-        if "dishwasher" in words:
+        if symbol in DISHWASHER_SYMBOLS:
             out.append(_Item(obj.tag, obj.storey, body,
                              f"{NEC.GFCI_DISHWASHER} (dishwasher {obj.tag})", None, "120",
                              named))
-        if "microwave" in words:
+        if symbol in MICROWAVE_SYMBOLS:
             out.append(_Item(obj.tag, obj.storey, body,
                              f"{NEC.GFCI_MICROWAVE} (microwave oven {obj.tag})", None, "120",
                              named))

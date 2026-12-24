@@ -18,7 +18,7 @@ from typehaus.checks.code.mn_residential._common import (
     _wall_is_exterior,
     basement_rooms_needing_escape,
 )
-from typehaus.checks.code.mn_residential.egress import _meets_r310_2_1, _window_type
+from typehaus.checks.code.mn_residential.egress import meets_escape_sizes
 from typehaus.checks.code.mn_residential.egress_route import door_well_verdict
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
@@ -42,9 +42,7 @@ def storey_escape(ctx: CheckContext, storey, rooms_by_storey) -> tuple[Any, list
         if not _wall_is_exterior(ctx, wall, rooms_by_storey):
             continue
         if not opening.is_door:
-            if _meets_r310_2_1(opening, grade_floor=True,
-                               window_type=_window_type(ctx, opening),
-                               floor_offset_m=wall.base_ref_z_m - storey.elevation.meters):
+            if meets_escape_sizes(ctx, opening):
                 return opening, []
             continue
         # An exterior door opens onto a floor, and R310.1 asks that floor to reach "a
@@ -141,9 +139,7 @@ def _required_escape_openings(ctx: CheckContext) -> list:
         # "the openings R310.1 makes this house depend on", so a window the escape rule cannot
         # credit is not one R310.2.3 should be sizing a well for either.
         for opening in _room_windows(ctx, resolved_room, Point, Polygon, exterior_only=True):
-            meets = _meets_r310_2_1(opening, grade_floor=False,
-                                    window_type=_window_type(ctx, opening))
-            if meets and opening.tag not in seen:
+            if meets_escape_sizes(ctx, opening) and opening.tag not in seen:
                 seen.add(opening.tag)
                 credited.append(opening)
                 break
@@ -159,9 +155,7 @@ def _required_escape_openings(ctx: CheckContext) -> list:
                 continue
             if not _wall_is_exterior(ctx, wall, rooms_by_storey):
                 continue
-            if opening.is_door or _meets_r310_2_1(
-                    opening, grade_floor=True, window_type=_window_type(ctx, opening),
-                    floor_offset_m=wall.base_ref_z_m - storey.elevation.meters):
+            if opening.is_door or meets_escape_sizes(ctx, opening):
                 if opening.tag not in seen:
                     seen.add(opening.tag)
                     credited.append(opening)

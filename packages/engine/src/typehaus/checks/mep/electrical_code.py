@@ -15,6 +15,12 @@ from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
 from typehaus.model.enums import Occupancy, Service
 from typehaus.model.nec import NEC, cite
+from typehaus.model.placeable_symbols.appliance_roles import LAUNDRY_SYMBOLS
+from typehaus.model.placeable_symbols.fixture_roles import (
+    BATHING_ROLES,
+    FixtureRole,
+    fixture_role,
+)
 from typehaus.resolve.placeables import placed_xy
 from typehaus.resolve.room_lookup import axis_polygon, axis_ring
 
@@ -359,12 +365,10 @@ def _fixture_reach_kind(fixture_type: Any) -> str | None:
     """
     if getattr(fixture_type, "basin", None):
         return "sink"
-    symbol = getattr(fixture_type, "plan_symbol", None) or ""
-    if "tub" in symbol or "shower" in symbol or symbol.startswith("kohler-underscore"):
+    role = fixture_role(fixture_type)
+    if role in BATHING_ROLES:
         return "bathing"
-    if any(word in symbol for word in ("sink", "lavatory", "vanity")) or not symbol:
-        return "sink"
-    return None
+    return None if role is FixtureRole.OTHER else "sink"
 
 
 def _sink_points(ctx: CheckContext) -> dict[str, list]:
@@ -406,7 +410,6 @@ _AFCI_OCCUPANCIES = frozenset({
     Occupancy.FOYER.value, Occupancy.STAIR.value, Occupancy.STUDY_CLOSET.value,
     Occupancy.STORAGE.value,
 })
-_LAUNDRY_SYMBOLS = frozenset({"washer", "dryer", "washer-dryer-stacked"})
 
 # ...and only on the circuits the section actually reaches. NEC 210.12 is written
 # for "120-volt, single-phase, 15- and 20-ampere branch circuits", which is the ordinary
@@ -451,7 +454,7 @@ def afci_branch_circuits(ctx: CheckContext) -> list[Finding]:
     appliance_types = getattr(ctx.plan.library, "appliance_types", ())
     symbols = {t.tag: getattr(t, "plan_symbol", None) for t in appliance_types}
     laundry = {obj.room for obj in ctx.model.canvas_objects if obj.kind == "Appliance"
-               and symbols.get(obj.type_ref or "") in _LAUNDRY_SYMBOLS}
+               and symbols.get(obj.type_ref or "") in LAUNDRY_SYMBOLS}
 
     # Which rooms each circuit reaches, via every consumer that names it.
     served: dict[str, set[str]] = {}

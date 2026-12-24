@@ -11,8 +11,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from shapely.geometry import Point, Polygon
+
 from typehaus.model.enums import LayerFunction
 from typehaus.model.roofing import RoofingStandard
+from typehaus.model.trim import EaveSoffit
 from typehaus.quantities import inch
 from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.framing.tables import DEFAULT_SPACING
@@ -20,6 +23,7 @@ from typehaus.resolve.framing.tables import DEFAULT_SPACING
 #: IRC R806.3: at least 1" of air between the insulation and the deck at the vent.
 VENT_SPACE_M = inch(1).meters
 VENTED_SOFFIT = "eave-trim:vented-soffit"  # the connection roof_trim stamps on vented panels
+_EDGE_REACH_M = inch(12).meters  # a soffit's path may run this far outside the footprint
 _IN2_PER_SF = 144.0
 _M_PER_IN = 0.0254
 _M_PER_FT = 0.3048
@@ -34,6 +38,29 @@ class BayVent:
 
 def roofing_standard(plan) -> RoofingStandard | None:
     return next((e for e in plan.all_elements() if isinstance(e, RoofingStandard)), None)
+
+
+def vented_soffits_by_roof(plan, model) -> dict[str | None, list[EaveSoffit]]:
+    """Every free-standing vented ``EaveSoffit``, under the tag of the roof it ventilates.
+
+    Its path runs along that roof's footprint, at the nearest eave height where two roofs
+    overlap in plan. ``host_ref`` usually names a deck or a fascia, so it decides only where the
+    path meets no roof; a soffit neither places is under ``None``.
+    """
+    found: dict[str | None, list[EaveSoffit]] = {}
+    roofs = [roof for roof in model.roofs if roof.footprint]
+    for soffit in plan.all_elements():
+        if not isinstance(soffit, EaveSoffit) or not soffit.vented:
+            continue
+        points = [Point(p.xy_m) for p in soffit.path]
+        along = [roof for roof in roofs
+                 if all(Polygon(roof.footprint).distance(p) <= _EDGE_REACH_M for p in points)]
+        z = soffit.top_elevation.meters
+        nearest = min(along, key=lambda roof: abs(roof.eave_z_m - z), default=None)
+        if nearest is None:
+            nearest = next((roof for roof in roofs if roof.tag == soffit.host_ref), None)
+        found.setdefault(nearest.tag if nearest else None, []).append(soffit)
+    return found
 
 
 def soffit_nfa_in2_per_ft(plan, roof, trim) -> float | None:

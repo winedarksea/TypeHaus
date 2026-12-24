@@ -353,6 +353,7 @@ def opening_fits_host(ctx: CheckContext) -> list[Finding]:
     alone (``framing/pockets.py``). Without this the wall body, the plan symbol and the
     framing would all happily draw a leaf sliding into a corner.
     """
+    from typehaus.checks.integrity.opening_clash import opening_clashes
     from typehaus.resolve.framing.pockets import pocket_segments
     from typehaus.resolve.geometry import length, sub
 
@@ -386,7 +387,7 @@ def opening_fits_host(ctx: CheckContext) -> list[Finding]:
                 f"{shortfall*39.37:.1f}\" short. A pocket may only continue into a wall "
                 f"that shares the node, runs parallel and has the same layer section.",
                 (op.tag,)))
-    return out
+    return out + opening_clashes(ctx.model)
 
 
 @check(Tier.INTEGRITY, "integrity.space_zero_gap")

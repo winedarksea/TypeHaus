@@ -76,6 +76,33 @@ def test_plumbing_na_only_from_positive_absence(module, name):
     assert _results(check(_ctx(_plan([fixture], [lav])))) == [Result.UNKNOWN]
 
 
+def test_led_and_soffit_checks_earn_na():
+    """No driver-fed light, no soffit run: N/A. A 24 V run with no gear or LedStandard, or a
+    soffit-routed duct naming no soffit: UNKNOWN."""
+    from typehaus.checks.mep.hvac import duct_soffit_occupancy
+    from typehaus.checks.mep.led_fit import light_run_fit
+    from typehaus.checks.mep.led_gear_access import led_gear_access, led_wiring
+    from typehaus.checks.mep.led_voltage_drop import led_voltage_drop
+    from typehaus.checks.mep.lighting import light_run_psu
+    from typehaus.checks.mep.lighting_supplies import point_luminaire_psu
+
+    def ctx(elements=(), types=(), **fields):
+        plan = _plan(elements)
+        plan.library.electrical_device_types = tuple(types)
+        return _ctx(plan, **{"ducts": [], "soffits": [], "light_runs": [], **fields})
+
+    for check in (duct_soffit_occupancy, light_run_fit, light_run_psu, led_gear_access,
+                  led_wiring, led_voltage_drop, point_luminaire_psu):
+        assert _results(check(ctx())) == [Result.NOT_APPLICABLE], check.__name__
+    tape = NS(tag="TAPE", form="strip", voltage=24)
+    run = NS(tag="LR-1", element_kind="LightRun", type_ref="TAPE", psu_ref=None,
+             controller_ref=None)
+    for check in (led_gear_access, led_voltage_drop):
+        assert _results(check(ctx([run], [tape], light_runs=[run]))) == [Result.UNKNOWN]
+    duct = NS(tag="DU-1", routing="soffit", soffit_ref=None)
+    assert _results(duct_soffit_occupancy(ctx(ducts=[duct]))) == [Result.UNKNOWN]
+
+
 def test_no_plumbing_is_silent_once_a_run_exists():
     from typehaus.checks.mep.plumbing_common import no_plumbing
 
@@ -138,6 +165,27 @@ def test_deep_slab_is_not_slab_on_grade(monkeypatch):
     assert mn_energy._to_finding(row).result is Result.NOT_APPLICABLE
 
 
+def test_energy_table_grades_only_placed_openings(monkeypatch):
+    """A catalog window nobody placed is no part of the envelope, whatever its U-factor."""
+    from typehaus.checks.code import mn_energy
+
+    monkeypatch.setattr(mn_energy, "envelope_geometry", lambda model: None)
+    plan = _plan()
+    plan.library.window_types = tuple(NS(tag=tag, u_factor=NS(u_us=u))
+                                      for tag, u in (("WT-GOOD", 0.25), ("WT-LEAKY", 0.90)))
+    plan.library.door_types = (NS(tag="DT-EXT", exterior=True, u_factor=NS(u_us=0.20)),)
+
+    def verdicts(*type_refs):
+        ctx = _ctx(plan, openings=[NS(type_ref=ref) for ref in type_refs])
+        ctx.profile = NS(climate=mn_energy.MN_ZONE_6)
+        return {f.element_tags: f.result for f in mn_energy.energy_prescriptive(ctx)}
+
+    assert verdicts("WT-GOOD") == {("WT-GOOD",): Result.PASS}
+    assert verdicts("WT-LEAKY", "DT-EXT") == {("WT-LEAKY",): Result.FAIL,
+                                              ("DT-EXT",): Result.PASS}
+    assert verdicts() == {(): Result.UNKNOWN}
+
+
 def test_equipment_fuel_and_library_rows():
     from pydantic import ValidationError
 
@@ -152,3 +200,28 @@ def test_equipment_fuel_and_library_rows():
     assert rows["ED-T-SPD-T2"].spd_class == "2"
     assert rows["ED-T-SPD-T2"].spd_nominal_discharge_ka >= 10
     assert rows["ED-T-METER-200"].service_amps == 200
+
+
+def test_an_undrawn_house_passes_no_code_rule():
+    """``houses/empty`` draws nothing, so the CODE tier may PASS only what the house states
+    outright (its blower-door target)."""
+    from _helpers import HOUSES
+
+    from typehaus.checks.registry import Tier
+    from typehaus.checks.run import run
+    from typehaus.source import load_plan
+
+    house = HOUSES / "empty"
+    report = run(load_plan(house).plan, house, tier=Tier.CODE)
+    passed = {f.check_id for f in report.findings if f.result is Result.PASS}
+    assert passed == {"code.N1102_4_air_leakage"}
+    stairs = {f.result for f in report.findings if f.check_id in (
+        "code.R303_7_stairway_illumination", "code.R302_7_under_stair_protection",
+        "code.site_setback")}
+    assert stairs == {Result.UNKNOWN}
+    # Nothing drawn drains, and that is N/A, not a pass.
+    report = run(load_plan(house).plan, house)
+    drains = {f.check_id: f.result for f in report.findings if f.check_id in (
+        "drainage.downspout_ref", "drainage.discharge_consistency",
+        "drainage.inlet_reciprocity", "mep.drain_inlet_spacing")}
+    assert set(drains.values()) == {Result.NOT_APPLICABLE} and len(drains) == 4

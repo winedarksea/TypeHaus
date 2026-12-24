@@ -8,7 +8,7 @@ UNKNOWN: the section is the generic placeholder, not the product.
 
 from __future__ import annotations
 
-from typehaus.checks._authoring import advisory, passed, unknown
+from typehaus.checks._authoring import advisory, not_applicable, passed, unknown
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
 from typehaus.resolve.led_sections import led_channels
@@ -23,7 +23,7 @@ _TOL_M = 1e-4
 def light_run_fit(ctx: CheckContext) -> list[Finding]:
     runs = ctx.model.light_runs
     if not runs:
-        return [unknown(_CID, "no light runs modeled")]
+        return [not_applicable(_CID, "no light run in this building")]
     types = {t.tag: t for t in ctx.plan.library.electrical_device_types}
     channels = led_channels(ctx.plan)
     out: list[Finding] = []

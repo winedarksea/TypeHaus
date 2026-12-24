@@ -17,6 +17,7 @@ from typehaus.findings import Finding
 from typehaus.model.enums import PipeAccessoryKind, PipeSystem, Service
 from typehaus.model.placeable_symbols._yard_hydrant_config import HYDRANT_SYMBOLS
 from typehaus.quantities import M_PER_IN
+from typehaus.resolve.finished_area import storey_below_grade
 from typehaus.resolve.slab_clip import floor_outline
 from typehaus.resolve.solid_categories import in_slab_family, is_pour_slab
 
@@ -251,11 +252,15 @@ def pipe_material_preference(ctx: CheckContext) -> list[Finding]:
     if not want_material:
         return []  # the house states no rule; nothing to hold it to
     want_finish = prefs.visible_basement_finish
+    if ctx.plan.project.site.grade is None:
+        return [_unknown(cid, "the site declares no grade datum, so which storey is the basement "
+                              "is not known")]
+    below = {s.tag for s in ctx.plan.storeys if storey_below_grade(ctx.plan, s)}
     out: list[Finding] = []
     for run in ctx.model.pipe_runs:
         if run.system not in (PipeSystem.WATER_COLD.value, PipeSystem.WATER_HOT.value):
             continue
-        if run.storey != "basement" or run.z_m is None:
+        if run.storey not in below or run.z_m is None:
             continue
         exposed: list[str] = []
         for index in range(len(run.path) - 1):

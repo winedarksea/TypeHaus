@@ -9,7 +9,13 @@ stair landing, a floor edge over a stairwell-adjacent drop) unmeasured.
 from __future__ import annotations
 
 from typehaus.checks._authoring import advisory
-from typehaus.checks.code.mn_residential._common import _fail, _na, _pass, _unknown
+from typehaus.checks.code.mn_residential._common import (
+    _fail,
+    _na,
+    _pass,
+    _unknown,
+    floor_offset_m,
+)
 from typehaus.checks.code.mn_residential.edge_coverage import (
     _GUARD_MIN_HEIGHT,
     _GUARD_TRIGGER_DROP,
@@ -361,8 +367,8 @@ def window_fall_protection(ctx: CheckContext) -> list[Finding]:
         storey = storeys.get(wall.storey) if wall else None
         if storey is None:
             continue
-        sill_above_floor = opening.sill_m
-        sill_above_grade = storey.elevation.meters + opening.sill_m - grade.meters
+        sill_above_floor = opening.sill_m + floor_offset_m(ctx, wall)
+        sill_above_grade = wall.base_ref_z_m + opening.sill_m - grade.meters
         if (sill_above_floor < _WINDOW_FALL_SILL.meters
                 and sill_above_grade > _WINDOW_FALL_DROP.meters):
             triggered.append((opening.tag, window_type.fall_protection))

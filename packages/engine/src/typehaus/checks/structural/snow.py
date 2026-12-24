@@ -211,9 +211,6 @@ def rafter_span(ctx: CheckContext) -> list[Finding]:
     if ground is None:
         return [_unknown(cid, "the site declares no ground_snow_load_psf, so no rafter span "
                               "table applies")]
-    if abs(ground - 50.0) > 1e-6:
-        return [_unknown(cid, f"the rafter span table here is published at 50 psf ground "
-                              f"snow and this site carries {ground:.0f} psf")]
 
     out: list[Finding] = []
     for roof in ctx.model.roofs:
@@ -227,6 +224,11 @@ def rafter_span(ctx: CheckContext) -> list[Finding]:
                 ctx, cid, item_id("rafter", roof.tag),
                 f"roof {roof.tag} resolves no rafters (trussed, or framed on a ridge beam)",
                 (roof.tag,), code="IRC R802.4"))
+            continue
+        if abs(ground - 50.0) > 1e-6:
+            out.append(_unknown(cid, f"roof {roof.tag}: the rafter span table here is published "
+                                     f"at 50 psf ground snow and this site carries {ground:.0f} "
+                                     "psf", (roof.tag,)))
             continue
         profile = rafters[0].profile
         spacing_in = round(_spacing_in(roof, rafters), 1)

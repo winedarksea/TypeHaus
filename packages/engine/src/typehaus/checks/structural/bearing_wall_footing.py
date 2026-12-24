@@ -63,7 +63,19 @@ def _station_in(wall, point) -> float:
     return ((point[0] - x0) * (x1 - x0) + (point[1] - y0) * (y1 - y0)) / run / _IN
 
 
-def _grade_wall(wall, on: list[str], members, ground, footing_tags) -> Finding:
+def _stems_on_footings(ctx: CheckContext, authored) -> list[tuple]:
+    """(tag, body, top) of each foundation wall that a ``Footing`` carries: a slab drawn over a
+    stem wall to the house's outline leaves the framed wall standing on that stem."""
+    from typehaus.model.structure import Footing
+    from typehaus.resolve.wall_faces import wall_body
+
+    footed = {el.under for el in authored.values() if isinstance(el, Footing)}
+    return [(w.tag, wall_body(w, w.z0_m, w.z1_m), w.z1_m) for w in ctx.model.walls
+            if w.tag in footed and isinstance(authored.get(w.tag), FoundationWall)]
+
+
+def _grade_wall(wall, on: list[str], members, ground, footing_tags, *,
+                on_stem: bool = False) -> Finding:
     from shapely.geometry import Polygon
 
     tags = (wall.tag, *on, *footing_tags)
@@ -96,6 +108,8 @@ def _grade_wall(wall, on: list[str], members, ground, footing_tags) -> Finding:
             "R403.1.1 sets for a face projection (an end margin has no code number)"
             if least < _PROJECTION_M - 1e-9 else
             f"; least footing past any point {least / _IN:.2f}\" ({where})")
+    if on_stem:
+        note = ""  # a stem's face owes no projection; its own footing's is graded below
     return passed(_CID, f"{wall.tag}: all {len(members)} bearing points stand on "
                         f"{', '.join(footing_tags) or 'a footing'}{note}", tags, code=_CODE)
 
@@ -165,8 +179,9 @@ def bearing_wall_footing(ctx: CheckContext) -> list[Finding]:
     # The floor plan, not the poured plan: a wall on a footing flush in the slab is on the floor.
     slabs = [(s, Polygon(floor_outline(ctx.model, s))) for s in slabs_on_grade(ctx.model)
              if len(s.outline) >= 3]
-    supports = [s for s in ctx.model.solids
+    supports = [(s.tag, Polygon(s.outline), s.z1_m) for s in ctx.model.solids
                 if s.category in ("footing", "pad") and len(s.outline) >= 3]
+    stems = _stems_on_footings(ctx, authored)
 
     out: list[Finding] = []
     for wall in sorted(walls, key=lambda w: w.tag):
@@ -182,11 +197,12 @@ def bearing_wall_footing(ctx: CheckContext) -> list[Finding]:
                                "resolved no studs, so its bearing points cannot be located",
                                (wall.tag, *on), code=_CODE))
             continue
-        under = [s for s in supports if abs(s.z1_m - wall.z0_m) <= _Z_TOL_M]
-        ground = union_all([Polygon(s.outline) for s in under]) if under else None
-        footing_tags = sorted(s.tag for s in under
-                              if Polygon(s.outline).intersects(axis.buffer(0.2)))
-        out.append(_grade_wall(wall, on, members, ground, footing_tags))
+        under = [(tag, body) for tag, body, top in (*supports, *stems)
+                 if abs(top - wall.z0_m) <= _Z_TOL_M]
+        ground = union_all([body for _tag, body in under]) if under else None
+        near = sorted(tag for tag, body in under if body.intersects(axis.buffer(0.2)))
+        on_stem = any(tag in near for tag, _body, _top in stems)
+        out.append(_grade_wall(wall, on, members, ground, near, on_stem=on_stem))
     projections = _projection_findings(ctx)
     if not out and not projections:
         out.append(not_applicable(

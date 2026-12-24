@@ -125,6 +125,7 @@ def stair_open_side_guard(ctx: CheckContext) -> list[Finding]:
     from typehaus.resolve.framing.footprint import member_footprint
     from typehaus.resolve.overlay import union_all
     from typehaus.resolve.stairs.walkline import flight_stations
+    from typehaus.resolve.wall_faces import wall_body
 
     cid, code = "code.R312_1_1_stair_open_side", "R312.1.1"
     if not ctx.model.stairs:
@@ -135,7 +136,8 @@ def stair_open_side_guard(ctx: CheckContext) -> list[Finding]:
               for e in ctx.plan.all_elements()
               if isinstance(e, Railing) and len(e.path) >= 2
               and e.role in ("guard", "guard_and_handrail")]
-    walls = [(LineString(w.axis), w) for w in ctx.model.walls]
+    # The body, not axis +/- thickness/2: a face-aligned wall stands to one side of its axis.
+    walls = [(wall_body(w, w.z0_m, w.z1_m), w) for w in ctx.model.walls]
     framed = [(Polygon(floor.deck_outline), floor.deck_top_range(),
                min(m.z0_m for m in floor.members))
               for floor in ctx.model.floors
@@ -185,16 +187,16 @@ def stair_open_side_guard(ctx: CheckContext) -> list[Finding]:
                     if bands:
                         # The partition and any wall stacked on it are one solid, and it
                         # closes the side only at a guard's height over the nosing.
-                        bands += [(w.z0_m, w.z1_m) for line, w in walls
-                                  if line.distance(probe)
-                                  <= w.thickness_m / 2.0 + _WALL_FACE_TOL_M]
+                        bands += [(w.z0_m, w.z1_m) for body, w in walls
+                                  if body.distance(probe) <= _WALL_FACE_TOL_M]
                         solid_top = closure_top(bands, z)
                         if solid_top is not None and (solid_top - z + 1e-9
                                                       >= _STAIR_GUARD_MIN_HEIGHT.meters):
                             continue
                         closure = max(z, solid_top or z)
-                    elif any(line.distance(probe) <= wall.thickness_m / 2.0 + _WALL_FACE_TOL_M
-                             and wall.z0_m <= z + 0.05 < wall.z1_m for line, wall in walls):
+                    elif any(body.distance(probe) <= _WALL_FACE_TOL_M
+                             and wall.z0_m <= z + 0.05 < wall.z1_m
+                             for body, wall in walls):
                         continue
                     near_guards = [(line, g) for line, g in guards
                                    if line.distance(probe) <= _RAIL_PLANE_TOL_M]

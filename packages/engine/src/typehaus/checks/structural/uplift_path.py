@@ -565,15 +565,20 @@ def uplift_capacity_items(ctx: CheckContext) -> list[Finding]:
                         and bool(_authored_uplift(ctx, roof.tag)))
         if not any(member.category == "rafter" for member in roof.members) \
                 and not trussed_read:
+            trussed = any(m.category == "roof_truss" for m in roof.members)
+            why = ("it is trussed and authors no Roof.published_uplift, so IRC Table R802.11 is "
+                   "not read for it" if trussed else
+                   "the roof resolves no rafter or truss member, so IRC Table R802.11 — which "
+                   "is indexed by a truss span and spacing — does not describe it")
+            row = ("read the tie's row into Roof.published_uplift, or " if trussed else "")
             out.append(_engineered(
                 ctx, "structural.uplift_capacity", item_id("rafter", roof.tag),
                 f"the uplift connection schedule over {roof.tag} is covered joint by joint "
-                f"(structural.uplift_path_coverage) but its CAPACITY is not evaluated: the "
-                f"roof resolves no rafter or truss member, so IRC Table R802.11 — which is "
-                f"indexed by a truss span and spacing — does not describe it, and the "
-                f"uplift REACTIONS are part of the component design its fabricator seals",
+                f"(structural.uplift_path_coverage) but its CAPACITY is not evaluated: "
+                f"{why}, and the uplift REACTIONS are part of the component design its "
+                f"fabricator seals",
                 (roof.tag,), code="IRC R802.11 / R802.10.2",
-                fix=f"quote the fabricator's sealed reaction schedule into "
+                fix=f"{row}quote the fabricator's sealed reaction schedule into "
                     f"Roof.published_reactions on {roof.tag} (graded by "
                     f"structural.truss_reactions), and record the component design against "
                     f"`rafter/{roof.tag}` in engineering.toml"))

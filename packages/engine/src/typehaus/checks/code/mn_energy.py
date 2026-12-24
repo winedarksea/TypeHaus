@@ -75,9 +75,9 @@ def _row_for_assembly(plan: PlanModel, tag: str, role: str, required_r: float) -
 
 def evaluate_envelope(model: ResolvedModel, plan: PlanModel,
                       envelope: PrescriptiveEnvelope = MN_ZONE_6) -> list[PrescriptiveRow]:
-    """Classify every roof/wall/slab assembly + window type and check it against the MN
-    zone-6 prescriptive table. Pure — no Findings, no CheckContext; the check below and
-    the EN-1 sheet both consume this directly."""
+    """Classify every roof/wall/slab assembly and every placed window and door type, and
+    check each against the MN zone-6 prescriptive table. Pure — no Findings, no
+    CheckContext; the check below and the EN-1 sheet both consume this directly."""
     rows: list[PrescriptiveRow] = []
 
     geometry = envelope_geometry(model)
@@ -116,7 +116,10 @@ def evaluate_envelope(model: ResolvedModel, plan: PlanModel,
         rows.append(PrescriptiveRow(slab.tag, row.role, row.required, row.provided,
                                     row.verdict))
 
+    placed = {opening.type_ref for opening in model.openings}
     for window_type in plan.library.window_types:
+        if window_type.tag not in placed:
+            continue
         if window_type.u_factor is None:
             rows.append(PrescriptiveRow(window_type.tag, "window",
                                         f"U-{envelope.window_u_max:.2f}", "UNKNOWN (no U-factor)",
@@ -133,7 +136,7 @@ def evaluate_envelope(model: ResolvedModel, plan: PlanModel,
     # of. An exterior OPAQUE leaf with nothing stated is left silent for R402.3.4's
     # side-hinged-door exemption; a GLAZED one is fenestration and owes a number.
     for door_type in plan.library.door_types:
-        if not door_type.exterior:
+        if not door_type.exterior or door_type.tag not in placed:
             continue
         if door_type.u_factor is None:
             if door_type.glazed:
@@ -214,7 +217,13 @@ def energy_prescriptive(ctx: CheckContext) -> list[Finding]:
                      "table, so no component requirement can be evaluated"),
             code_ref=_PRESCRIPTIVE_REF, result=Result.UNKNOWN,
         )]
-    return [_to_finding(row) for row in evaluate_envelope(ctx.model, ctx.plan, envelope)]
+    rows = evaluate_envelope(ctx.model, ctx.plan, envelope)
+    if not rows:
+        return [Finding(
+            severity=Severity.WARN, check_id="code.energy_prescriptive",
+            message="UNKNOWN — no envelope roof, wall, slab, window or door is drawn",
+            code_ref=_PRESCRIPTIVE_REF, result=Result.UNKNOWN)]
+    return [_to_finding(row) for row in rows]
 
 
 # N1102.4.1.2 (MN Rules 1322): the blower-door result must not exceed 3.0 air changes per

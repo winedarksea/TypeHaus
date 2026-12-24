@@ -33,6 +33,7 @@ from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.model.enums import Occupancy
 from typehaus.model.nec import NEC, cite
+from typehaus.model.placeable_symbols.appliance_roles import LAUNDRY_SYMBOLS
 from typehaus.resolve.placeables import placed_xy
 from typehaus.resolve.room_lookup import axis_polygon, axis_ring
 
@@ -45,7 +46,6 @@ _WINDOW_TO_FLOOR_M = 6 * 0.0254  # (I): a sidelight sill this low reaches the fl
 _FOYER_WELL_LEDGE_M = 12 * 0.0254  # the receptacle_spacing ledge: no floor line past a well
 _END_BAND = 0.25  # (E)(1): the frontmost / rearmost quarter of the dwelling's depth
 _GRADE_PROBE_M = 0.3  # the ground beside a wall receptacle; a pit past it is not its grade
-_LAUNDRY_SYMBOLS = frozenset({"washer", "dryer", "washer-dryer-stacked"})
 
 
 def _receptacles(ctx: CheckContext, *, height_limit: bool = True):
@@ -79,7 +79,7 @@ def laundry_receptacle(ctx: CheckContext) -> list[Finding]:
     areas: dict[str, list[str]] = {r.tag: [] for r in ctx.model.rooms
                                    if r.occupancy == Occupancy.LAUNDRY.value}
     for obj in ctx.model.canvas_objects:
-        if obj.kind == "Appliance" and symbols.get(obj.type_ref or "") in _LAUNDRY_SYMBOLS:
+        if obj.kind == "Appliance" and symbols.get(obj.type_ref or "") in LAUNDRY_SYMBOLS:
             if obj.room is None:
                 return [unknown(cid, f"laundry appliance {obj.tag} resolves to no room",
                                 (obj.tag,), code=code)]
