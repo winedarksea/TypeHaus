@@ -216,3 +216,7 @@ def test_a_cut_names_the_well_it_is_through():
         plane = CutPlane("y", x, perp_index=0, u_index=1)
         _nodes, [said] = dug(model, plane, None, Cut(solid=box(200.0, 0.0, 201.0, 1.0)), [])
         assert said.text.startswith(words)
+        # beside a window's head the words run into the wall's own; the sill says them
+        cut = Cut(solid=box(200.0, 0.0, 201.0, 1.0))
+        assert dug(model, plane, None, cut, [], "head")[1] == []
+        assert len(dug(model, plane, None, cut, [], "sill")[1]) == 1

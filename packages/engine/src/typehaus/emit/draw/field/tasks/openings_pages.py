@@ -252,23 +252,25 @@ class _Planner:
 
     def _choices(self, zone: Zone, details: Sequence[tuple[str, str]],
                  ) -> list[list[ScheduleBlock]]:
-        """Its tables with all the notes, then with those that must be here."""
+        """Its tables with all the notes, then with those that must be here. The frame depths
+        lead, or lead the notes where that saves a page or the details' scale."""
         said, tables = self.openings, self.openings.tables(zone.openings, len(zone.places) > 1)
         held = said.open_items(zone.openings)
         notes = said.notes(zone.openings)
         keyed = [*self.book.lines(details), *self.book.keyed(details)]
         schedules = view_index(self.model).cite(*dict.fromkeys(
             "schedule.doors" if o.is_door else "schedule.windows" for o in zone.openings))
-        general = [*self.book.frames({ref: [o for o in zone.openings if any(
-            ref == each for each, _end in said.ends(o))] for ref, _end in details}),
-            *self.book.cited(details)]
+        frames = self.book.frames({ref: [o for o in zone.openings if any(
+            ref == each for each, _end in said.ends(o))] for ref, _end in details})
+        general = self.book.cited(details)
         if hidden := [o for o in zone.openings if o.tag in self.unmarked]:
             on = view_index(self.model).cite(*dict.fromkeys(
                 f"elevation.{facade(self.model, o).lower()}" for o in hidden))
             general = [f"{join_marks(said.marks[o.tag] for o in hidden)}: above the floor plan's "
                        f"cut, so not on it.{f' See {on}.' if on else ''}", *general]
         few = [*notes[:_FEW_NOTES], f"More about the columns: {schedules}."]
-        return [[*tables, *held, NoteBlock("NOTES", (*kept, *general)), *keyed]
+        return [[*first, *tables, *held, *then, NoteBlock("NOTES", (*kept, *general)), *keyed]
+                for first, then in ((frames, ()), ((), frames))[:2 if frames else 1]
                 for kept in ((notes, few) if len(notes) > _FEW_NOTES + 1 else (notes,))]
 
     # --- its sheet ----------------------------------------------------------------------

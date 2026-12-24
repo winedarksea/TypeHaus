@@ -15,6 +15,7 @@ from typehaus.emit.draw.field.tasks.crop import TaskCaption
 from typehaus.emit.draw.field.tasks.details import DetailBook
 from typehaus.emit.draw.field.tasks.marked import FixedCrop, MarkedPlan, in_order, without_key
 from typehaus.emit.draw.field.tasks.page import compose
+from typehaus.emit.draw.field.write import folded
 from typehaus.emit.draw.print_report import on_sheet, report
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
 from typehaus.emit.draw.sheet_geometry import Rect
@@ -48,18 +49,22 @@ KINDS = (
 
 def joint_tasks(sheets: Sequence[SheetSpec], contents: Mapping[str, Content],
                 book: DetailBook) -> Iterator[FieldSheet]:
-    for spec in sheets:
+    """A task a detail of each plan, once: a continuation sheet has the plan's blocks again."""
+    groups = folded(sheets)
+    for spec, more in groups:
         for drawing in contents[spec.number].drawings if spec.number in contents else ():
             kind = next((k for k in KINDS if drawing.id.startswith(k.views)), None)
             if kind is not None:
                 own = contents[spec.number]
-                also = {other.number: _others(own, contents[other.number]) for other in sheets
+                also = {(other.number, *on): _others(own, contents[other.number])
+                        for other, on in groups
                         if kind.shared and other is not spec and other.number in contents
                         and any(v.id.startswith(kind.views) for v in other.views)}
-                also = {number: blocks for number, blocks in also.items() if blocks}
+                also = {numbers: blocks for numbers, blocks in also.items() if blocks}
                 plan = MarkedPlan(without_key(drawing), replace(
                     own, blocks=(*own.blocks, *(b for some in also.values() for b in some))))
-                yield from _Joints(spec, plan, book, kind, tuple(also)).sheets()
+                yield from _Joints(spec, plan, book, kind, (
+                    *more, *(number for numbers in also for number in numbers))).sheets()
 
 
 def _others(own: Content, other: Content) -> list[ScheduleBlock]:
@@ -75,7 +80,7 @@ class _Joints:
     plan: MarkedPlan
     book: DetailBook
     kind: Kind
-    also: tuple[str, ...] = ()     #: other sheets its rows are on
+    also: tuple[str, ...] = ()     #: its continuation sheets, and others its rows are on
 
     def sheets(self) -> Iterator[FieldSheet]:
         for ref in dict.fromkeys(ref for _box, ref in self.plan.bubbles):
@@ -184,8 +189,10 @@ class _Joints:
         own = [line for line in (str(note).strip() for note in drawn.scene.notes)
                if not (line[:1] == "K" and line[1:2].isdigit())
                and not (line.endswith(":") and line.isupper())]   # a head of its sheet's notes
+        *first, last = (self.spec.number, *self.also)
+        on = f"{', '.join(first)} and {last}" if first else last
         rest = (f"The rows are of the marks lettered on this part. The other rows and the "
-                f"general notes are on {' and '.join((self.spec.number, *self.also))}.")
+                f"general notes are on {on}.")
         said = self.plan.notes(marks)
         return [[*tables, *([NoteBlock(f"DETAIL {ref}", tuple(own), numbered=False)]
                             if own else []), NoteBlock("NOTES", (*said, rest)), *keyed],
