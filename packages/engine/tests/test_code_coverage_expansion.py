@@ -591,8 +591,36 @@ def test_safety_glazing_near_a_stair_measures_the_bottom_edge_over_the_TREAD():
                                   sill_m=ft(2, 6).meters, center_along_m=1.0)
         tread = FramedMember("S", "tread-000", "tread", "deck 11x1.5",
                              (0.0, 0.3), (0.9, 0.3), tread_z_m - 0.04, tread_z_m, 0.9)
+def test_a_window_s_sill_is_read_from_the_floor_not_the_wall_base():
+    """28" up a wall standing 8" below the floor is 20" over it: R312.2's 24" and, at 16 sf
+    with the sill under 18", R308.4.3 both read the floor."""
+    from typehaus.model.types import WindowType
+
+    def _ctx(sill_in, base_in):
+        window = WindowType(tag="WT-1", width=ft(4), height=ft(4), operation="casement",
+                            fall_protection="none")
+        opening = SimpleNamespace(tag="WIN-1", kind="window", is_door=False, type_ref="WT-1",
+                                  host_wall="W-1", width_m=1.22, height_m=1.22,
+                                  sill_m=inch(sill_in).meters, center_along_m=1.0)
+        wall = SimpleNamespace(tag="W-1", storey="main", thickness_m=0.2,
+                               axis=[(0.0, 0.0), (3.0, 0.0)], base_ref_z_m=inch(base_in).meters)
+        return SimpleNamespace(
+            plan=SimpleNamespace(
+                library=SimpleNamespace(window_types=[window], door_types=[]),
+                storeys=[SimpleNamespace(tag="main", elevation=ft(0))],
+                instances_of=lambda kind: [],
+                project=SimpleNamespace(site=SimpleNamespace(grade=ft(-10)))),
+            model=SimpleNamespace(rooms=[], openings=[opening], stairs=[],
+                                  wall=lambda tag: wall))
+
+    assert _results(window_fall_protection(_ctx(28, 0))) == [Result.PASS]
+    assert _results(window_fall_protection(_ctx(28, -8))) == [Result.FAIL]
+    assert _results(safety_glazing(_ctx(24, 0))) == [Result.PASS]
+    assert _results(safety_glazing(_ctx(24, -8))) == [Result.FAIL]
+
+
         stair = SimpleNamespace(tag="ST-1", members=(tread,))
-        wall = SimpleNamespace(tag="W-1", storey="main", thickness_m=0.14,
+        wall = SimpleNamespace(tag="W-1", storey="main", thickness_m=0.14, base_ref_z_m=0.0,
                                axis=[(0.0, 0.0), (3.0, 0.0)])
         return SimpleNamespace(
             plan=SimpleNamespace(
@@ -615,6 +643,7 @@ def test_afci_passes_a_protected_circuit_and_fails_an_unprotected_one():
     from typehaus.model.electrical import Circuit
     from typehaus.quantities import pt
 
+                instances_of=lambda kind: [],
     def _ctx(afci):
         circuit = Circuit(uid="CKTAAAAAAA", tag="CKT-BED", panel_ref="ED-PANEL",
                           breaker_amps=15, afci=afci)

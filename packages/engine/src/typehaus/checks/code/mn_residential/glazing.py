@@ -13,7 +13,7 @@ invent a hazardous location, and it will never assume ordinary glass is safety g
 
 from __future__ import annotations
 
-from typehaus.checks.code.mn_residential._common import _fail, _pass, _unknown
+from typehaus.checks.code.mn_residential._common import _fail, _pass, _unknown, floor_offset_m
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, not_applicable
 from typehaus.model.enums import Occupancy
@@ -147,7 +147,7 @@ def _hazard_reasons(ctx, opening, wall, storey, window_type, wall_doors, storey_
                     stair_lines, point_type):
     """Every R308.4 clause that makes this opening's location hazardous."""
     reasons: list[tuple[str, str]] = []
-    sill = opening.sill_m
+    sill = opening.sill_m + floor_offset_m(ctx, wall)
     head = sill + opening.height_m
     area_sf = opening.width_m * opening.height_m * _SF_PER_M2
 
@@ -184,7 +184,7 @@ def _hazard_reasons(ctx, opening, wall, storey, window_type, wall_doors, storey_
         if point is not None:
             centre = point_type(*point)
             floor_z = storey.elevation.meters
-            bottom_z = _exposed_bottom_z(wall, opening, floor_z + sill)
+            bottom_z = _exposed_bottom_z(wall, opening, wall.base_ref_z_m + opening.sill_m)
             for line, stair_tag, tread_z in stair_lines:
                 # Only a tread near this storey's floor plane is beside this window; a
                 # flight two storeys down is 60" away in plan and nowhere near in space.
