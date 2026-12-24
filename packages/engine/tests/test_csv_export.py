@@ -85,7 +85,8 @@ def test_the_same_rows_produce_the_same_bytes(tmp_path) -> None:
 def test_the_column_order_is_the_documented_intake_shape() -> None:
     assert ESTIMATE_COLUMNS[:6] == ("nahb_code", "csi_code", "trade", "section", "key",
                                     "description")
-    assert ESTIMATE_COLUMNS[-2:] == ("actual_cost", "paid")
+    assert ESTIMATE_COLUMNS[-6:-4] == ("actual_cost", "paid")
+    assert ESTIMATE_COLUMNS[-4:] == ("price_date", "price_seller", "price_kind", "price_place")
 
 
 def test_one_row_per_section_key_trade_even_when_the_estimate_has_several(estimate) -> None:

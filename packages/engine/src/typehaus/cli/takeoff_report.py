@@ -122,6 +122,7 @@ def _print_takeoff_summary(payload: dict, console: Console) -> None:
                   f"{_unpriced_note(estimate)}")
     if estimate.get("excluded_sections"):
         console.print(f"  [bold]with furnishings: {estimate['grand_total_fmt']}[/bold]")
+    _print_provenance(estimate, console)
     if estimate["unpriced"]:
         console.print(f"  [yellow]{len(estimate['unpriced'])} unpriced row group(s) "
                       "(add to prices.toml)[/yellow]")
@@ -149,6 +150,41 @@ def _print_basis(estimate: dict) -> None:
     console.print(f"  [dim]basis: material {net['fmt']['material']} · "
                   f"labour {net['fmt']['labour']} · "
                   f"merged (installed, split unknown) {net['fmt']['merged']}[/dim]")
+
+
+def _print_provenance(estimate: dict, console: Console) -> None:
+    """What the total rests on: dollars by kind and age, then the rows worth a look."""
+    from rich.markup import escape
+
+    from typehaus.takeoff.price_provenance import UNDATED
+
+    facts = estimate.get("provenance")
+    if not facts:
+        return
+    for notice in facts["notices"]:
+        console.print(f"  [bold yellow]price sheets: {escape(notice)}[/bold yellow]")
+    whole = estimate["total"]["high"] or 1.0
+
+    def shares(table: dict) -> str:
+        return " · ".join(f"{name} {slot['high'] / whole:.0%}" for name, slot in table.items())
+
+    anchor = f" at {facts['as_of']}" if facts["as_of"] else ""
+    console.print("  [bold]what these prices rest on[/bold]  "
+                  f"[dim](share of the high total; {facts['sheets']} sheets{anchor})[/dim]")
+    console.print(f"    source: {shares(facts['by_kind'])}")
+    console.print(f"    age:    {shares(facts['by_age'])}")
+    material = sum(slot["rows"] for slot in facts["material_only"].values())
+    flags = [f"{material} material-only rows" if material else "",
+             f"{len(facts['undated'])} rows {UNDATED}" if facts["undated"] else ""]
+    if any(flags):
+        console.print(f"    [dim]{' · '.join(flag for flag in flags if flag)}[/dim]")
+    for row in facts["expired"]:
+        who = f" from {row['seller']}" if row["seller"] else ""
+        console.print(f"    [yellow]expired {row['valid_until']}: "
+                      f"{escape(row['section'] + ':' + row['key'] + who)}[/yellow]")
+    for row in facts["ties"]:
+        console.print(f"    [yellow]tie on {escape(row['section'] + ':' + row['key'])}: "
+                      f"{escape(', '.join(row['files']))} (the last is used)[/yellow]")
 
 
 def _print_bid_ladder(estimate: dict) -> None:

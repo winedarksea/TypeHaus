@@ -9,7 +9,8 @@ The column set is fixed and authored here (:data:`ESTIMATE_COLUMNS`) rather than
 from whatever keys happen to be present, so adding a field to the estimate payload cannot
 silently widen a file that somebody's import mapping is pinned to.
 
-Actual-vs-estimated rides in the last two columns, read from ``costs.toml`` through the same
+The price's own date, seller, kind and place come last (blank for a house with no price
+sheets). Actual-vs-estimated rides in ``actual_cost`` and ``paid``, read from ``costs.toml`` through the same
 ``(section, key)`` join everything else uses, qualified by trade where two trades bill one
 key — which is what lets the file round-trip: export, edit ``actual_cost`` in a spreadsheet,
 and ``haus costs import`` reads it back.
@@ -28,7 +29,12 @@ ESTIMATE_COLUMNS = (
     "unit_price_low", "unit_price_high",
     "material_low", "material_high", "labour_low", "labour_high",
     "total_low", "total_high", "actual_cost", "paid",
+    "price_date", "price_seller", "price_kind", "price_place",
 )
+
+#: Column -> the field of a row's price sources it lists, material first.
+_SOURCE_COLUMNS = {"price_date": "date", "price_seller": "seller", "price_kind": "kind",
+                   "price_place": "place"}
 
 
 #: Columns summed when two estimate rows share one ``(section, key, trade)``.
@@ -87,6 +93,7 @@ def estimate_rows(estimate: dict[str, Any],
                 "paid": getattr(entry, "paid", False),
                 "category": row.get("category"),
                 "level": row.get("level"),
+                **_source_columns(row),
             }
             slot = (section, row["key"], trade)
             descriptions.setdefault(slot, [])
@@ -103,6 +110,8 @@ def estimate_rows(estimate: dict[str, Any],
                 # that covers only part of the money, so the pair goes blank instead.
                 first[column] = None if left is None or right is None else round(
                     left + right, 2)
+            for column in _SOURCE_COLUMNS:
+                first[column] = _join(first[column], built[column])
             first["unit_price_low"] = min(first["unit_price_low"], built["unit_price_low"])
             first["unit_price_high"] = max(first["unit_price_high"], built["unit_price_high"])
             # Lines on two levels under one key are, together, the whole building's.
@@ -112,6 +121,18 @@ def estimate_rows(estimate: dict[str, Any],
         names = descriptions.get(slot, [])
         row["description"] = "; ".join(names[:4]) + (" …" if len(names) > 4 else "")
     return [merged[slot] for slot in sorted(merged)]
+
+
+def _join(*values: str | None) -> str | None:
+    """Distinct values in first-seen order: a row's halves may have two sources."""
+    parts = [part for value in values if value for part in value.split("; ")]
+    return "; ".join(dict.fromkeys(parts)) or None
+
+
+def _source_columns(row: dict[str, Any]) -> dict[str, str | None]:
+    sources = row.get("sources") or []
+    return {column: _join(*(source.get(name) for source in sources))
+            for column, name in _SOURCE_COLUMNS.items()}
 
 
 def _split_columns(row: dict[str, Any]) -> dict[str, Any]:

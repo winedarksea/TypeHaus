@@ -196,6 +196,9 @@ cython_debug/
 
 # build artifacts
 houses/*/out/
+# Price sheets a house keeps to itself: same format, read when present, never committed.
+/prices/private/
+houses/*/prices/private/
 **/out/
 .venv/
 

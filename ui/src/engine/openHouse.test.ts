@@ -1,4 +1,4 @@
-import bundlerSource from "../../scripts/build-house-asset.mjs?raw";
+import bundlerSource from "../../scripts/house-files.mjs?raw";
 import { TEXT_EXT } from "./openHouse";
 
 function assert(condition: unknown, message: string): asserts condition {
@@ -6,7 +6,7 @@ function assert(condition: unknown, message: string): asserts condition {
 }
 
 // Two independent code paths load a house's plan source into the pyodide engine: the bundled
-// asset (scripts/build-house-asset.mjs, baked at build time) and the "Open house folder" picker
+// asset (scripts/house-files.mjs, baked at build time) and the "Open house folder" picker
 // (openHouse.ts, at runtime). They must agree on which files are plan source, because a plan
 // module that opens a path at *import* time — houses/catlin/plan/manifest.py reads
 // plan/basemap.geojson — turns a missing extension into "Cannot reach engine" rather than into

@@ -630,6 +630,9 @@ def _unused_price_rows(prices, priced: Mapping[str, set[str]]) -> list[dict[str,
 
     from typehaus.cli.price_file import _META_SECTIONS
 
+    # A shared sheet serves many houses, so a row this one never uses is not a dead row.
+    book = getattr(prices, "book", None)
+    shared = book.shared_only if book is not None else frozenset()
     retired = dict(getattr(prices, "retired", {}) or {})
     out: list[dict[str, Any]] = []
     for spec in dataclass_fields(prices):
@@ -645,7 +648,8 @@ def _unused_price_rows(prices, priced: Mapping[str, set[str]]) -> list[dict[str,
             continue  # a whole section declared retired
         seen = priced.get(spec.name, set())
         for key in sorted(table):
-            if key in seen or f"{spec.name}:{key}" in retired:
+            if (key in seen or f"{spec.name}:{key}" in retired
+                    or (spec.name, key) in shared):
                 continue
             out.append({"section": spec.name, "key": key})
     return out
@@ -870,6 +874,8 @@ def estimate_costs(bom: dict[str, Any], prices: Prices,
             rows.append({"key": key, "description": _describe(row, name, key, labels),
                          **({"product": specified} if specified else {}),
                          **({"driver": driver} if driver else {}),
+                         **({"sources": [s.as_dict() for s in price.sources]}
+                            if getattr(price, "sources", ()) else {}),
                          "quantity": round(quantity, 2), "unit": unit,
                          "unit_price": price.as_dict(), "cost": cost.as_dict(),
                          "cost_fmt": cost.fmt(),
@@ -935,6 +941,10 @@ def estimate_costs(bom: dict[str, Any], prices: Prices,
                "unused_price_rows": _unused_price_rows(prices, visited),
                "priced_elsewhere": priced_elsewhere,
                "unpriced": unpriced}
+    if prices.book is not None:
+        from typehaus.takeoff.price_provenance import provenance
+
+        payload["provenance"] = provenance(sections, prices.book)
     if areas:
         payload["areas"] = dict(areas)
         payload["per_sf"] = {

@@ -17,6 +17,7 @@ from typehaus.cli.takeoff_report import (
     _print_driver_overlaps,
     _print_floor_areas,
     _print_per_sf,
+    _print_provenance,
     _print_run_schedule,
     _print_takeoff_summary,
     _unpriced_note,
@@ -219,7 +220,7 @@ def _takeoff(house: Path | None, as_json: bool, summary: bool, csv: Path | None,
         payload["space_summary"] = space_summary
     if csv is not None:
         if prices is None:
-            console.print("[red]--csv needs prices: this house has no prices.toml[/red]")
+            console.print("[red]--csv needs prices: this house has no prices.toml or price sheets[/red]")
             raise typer.Exit(2)
         from typehaus.emit.csv_writer import write_csv
         from typehaus.takeoff.costs import load_costs
@@ -467,6 +468,7 @@ def _takeoff(house: Path | None, as_json: bool, summary: bool, csv: Path | None,
         console.print(f"  [bold]construction total: {estimate['total_fmt']}[/bold]"
                       f"{_unpriced_note(estimate)}")
         _print_basis(estimate)
+        _print_provenance(estimate, console)
         _print_bid_ladder(estimate)
         _print_per_sf(estimate)
         if estimate.get("excluded_sections"):

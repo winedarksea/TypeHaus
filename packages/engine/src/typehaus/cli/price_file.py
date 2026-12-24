@@ -25,9 +25,13 @@ from __future__ import annotations
 
 import re
 from collections.abc import Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
+from datetime import date as Date
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from typehaus.cli.price_sheets import PriceBook
 
 try:  # tomllib is stdlib on 3.11+; the engine still supports 3.9
     import tomllib
@@ -202,6 +206,31 @@ ALTERNATE_UNITS: dict[str, dict[str, str]] = {
 
 
 @dataclass(frozen=True)
+class PriceSource:
+    """Where one price came from: a row of a dated sheet (``cli/price_sheets.py``)."""
+
+    sheet: str
+    #: The file as the house names it, e.g. ``prices/2026-08-20-lumber.toml``.
+    file: str
+    #: ``retail | list | guide | quote | paid | guess``; ``None`` on a ``prices.toml`` row.
+    kind: str | None = None
+    seller: str | None = None
+    date: Date | None = None
+    place: str | None = None
+    url: str | None = None
+    valid_until: Date | None = None
+    ref: str | None = None
+    tax_included: bool | None = None
+    note: str | None = None
+    #: "material" / "labour" when the row's two halves came from different places.
+    part: str | None = None
+
+    def as_dict(self) -> dict[str, Any]:
+        return {name: value.isoformat() if isinstance(value, Date) else value
+                for name, value in vars(self).items() if value is not None}
+
+
+@dataclass(frozen=True)
 class UnitPrice(PriceRange):
     """A unit price that knows what it includes.
 
@@ -232,6 +261,8 @@ class UnitPrice(PriceRange):
     #: range and an allowance's cost code) and "the model cannot measure it" (no longer true).
     #: Grammar and resolution live in :func:`typehaus.cli.prices._resolve_driver`.
     driver: str | None = None
+    #: Where the number came from; empty for a house that keeps no price sheets.
+    sources: tuple[PriceSource, ...] = ()
 
     @property
     def is_split(self) -> bool:
@@ -486,6 +517,8 @@ class Prices:
     #: ``[categories]`` — the Estimate page's sub-trade group, keyed like ``codes``.
     categories: Mapping[str, str] = field(default_factory=dict)
     adjustments: Adjustments = field(default_factory=lambda: Adjustments())
+    #: The sheets behind these prices; ``None`` when ``prices.toml`` is the whole story.
+    book: PriceBook | None = None
 
     def basis_for(self, section: str, key: str) -> str:
         """The basis a specific row is on: its own override, else its section's."""
@@ -650,7 +683,8 @@ def _price(section: str, key: str, raw: object, path: Path,
 #: Tables that are *not* price sections: they describe the file rather than price a row.
 #: Split out so an unknown-section error still names real typos.
 _META_SECTIONS = ("basis", "basis_notes", "waste", "contingency", "markup", "tax",
-                  "tax_included", "codes", "categories", "rebar_inclusive", "retired")
+                  "tax_included", "codes", "categories", "rebar_inclusive", "retired",
+                  "book", "pins")
 
 #: The $/cy sections whose rate has historically CONTAINED its own reinforcing steel.
 #: Keyed to what the money is, because "your rate includes rebar" is useless without
@@ -788,15 +822,18 @@ def _load_adjustments(data: dict[str, Any], path: Path) -> Adjustments:
 
 
 def load_prices(house_dir: Path) -> Prices | None:
-    """Read ``prices.toml`` if the house supplies one; ``None`` (not an error) if absent.
+    """Read the house's ``prices.toml`` and price sheets; ``None`` (not an error) if neither.
 
     A *malformed* file raises ``ValueError`` with the offending key — a mistyped price must
     never be silently priced at zero.
     """
+    from typehaus.cli.price_sheets import apply_book, book_basis, read_book
+
     path = Path(house_dir) / PRICES_FILENAME
-    if not path.exists():
+    data = tomllib.loads(path.read_text()) if path.exists() else {}
+    read = read_book(Path(house_dir), data, path)
+    if read is None and not path.exists():
         return None
-    data = tomllib.loads(path.read_text())
     unknown = set(data) - set(_SECTIONS) - set(_META_SECTIONS)
     if unknown:
         raise ValueError(f"{path}: unknown section(s) {sorted(unknown)}; "
@@ -808,7 +845,13 @@ def load_prices(house_dir: Path) -> Prices | None:
                   for key, raw in (data.get(section) or {}).items()}
         for section in _SECTIONS
     }
-    _check_rebar_not_double_billed(data, path, sections)
+    adjustments = _load_adjustments(data, path)
+    book = None
+    if read is not None:
+        sections, book = apply_book(path, sections, read)
+        basis = book_basis(basis, data.get("basis") or {}, sections)
+        adjustments = _with_sheet_tax(adjustments, sections)
+    _check_rebar_not_double_billed(data, path, sections, sheet_only=set(_SECTIONS) - priced)
     notes = {str(k): str(v) for k, v in (data.get("basis_notes") or {}).items()}
     unknown_notes = sorted(set(notes) - set(_SECTIONS))
     if unknown_notes:
@@ -829,8 +872,19 @@ def load_prices(house_dir: Path) -> Prices | None:
     retired = {str(k): str(v) for k, v in (data.get("retired") or {}).items()}
     return Prices(path=path, basis=basis, basis_notes=notes, codes=codes,
                   categories=categories,
-                  retired=retired, basis_declared=bool(data.get("basis")),
-                  adjustments=_load_adjustments(data, path), **sections)
+                  retired=retired, basis_declared=(
+                      bool(data.get("basis")) or (book is not None and not priced)),
+                  adjustments=adjustments, book=book, **sections)
+
+
+def _with_sheet_tax(adjustments: Adjustments,
+                    sections: Mapping[str, Mapping[str, UnitPrice]]) -> Adjustments:
+    """A sheet row's own ``tax_included`` as a per-key flag; the house's own key still wins."""
+    flags = {f"{section}:{key}": source.tax_included
+             for section, table in sections.items() for key, price in table.items()
+             for source in price.sources[:1]  # material first: the half tax applies to
+             if source.tax_included is not None and source.part != LABOUR}
+    return replace(adjustments, tax_included={**flags, **adjustments.tax_included})
 
 
 #: Sections whose BOM quantity is an ORDER quantity — it already carries its waste, so a
@@ -862,7 +916,8 @@ def rebar_is_inclusive(data: Mapping[str, Any], section: str) -> bool:
 
 
 def _check_rebar_not_double_billed(data: Mapping[str, Any], path: Path,
-                                   sections: Mapping[str, Mapping[str, Any]]) -> None:
+                                   sections: Mapping[str, Mapping[str, Any]],
+                                   sheet_only: set[str]) -> None:
     """Refuse a file that prices reinforcement while a $/cy rate still contains it.
 
     ``prices.toml`` states in two places that the yard rates must be cut the same day
@@ -878,12 +933,16 @@ def _check_rebar_not_double_billed(data: Mapping[str, Any], path: Path,
     total does not move by a cent, and nothing is billed twice. That is deliberate, because
     it is what lets the tonnage ship and be reviewed BEFORE any rate is touched — the
     quantity ships before the dollar does.
+
+    A price sheet's yard rate never contains its rebar, so a section only sheets price is
+    exempt unless the house says otherwise.
     """
     if not sections.get("reinforcement"):
         return
     still_inclusive = sorted(
         name for name in REBAR_INCLUSIVE_SECTIONS
-        if sections.get(name) and rebar_is_inclusive(data, name))
+        if sections.get(name) and rebar_is_inclusive(data, name)
+        and (name not in sheet_only or name in (data.get("rebar_inclusive") or {})))
     if not still_inclusive:
         return
     named = ", ".join(f"[{name}] ({REBAR_INCLUSIVE_SECTIONS[name]})"

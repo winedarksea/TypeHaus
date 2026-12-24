@@ -17,8 +17,9 @@
 // data out of the download.
 
 import { BUNDLED_HOUSES, HOUSES_DIR, houseAssetDir } from "../src/engine/bundledHouses.mjs";
-import { readdirSync, statSync, readFileSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, resolve, relative, join, sep } from "node:path";
+import { PUBLIC_WITHHELD, houseFiles } from "./house-files.mjs";
+import { statSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, resolve, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
 
@@ -26,37 +27,11 @@ const here = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(here, "..", "..");
 const publicDir = resolve(here, "..", "public");
 
-// Text the plan loader reads at *import* time. `geojson` is load-bearing, not decoration:
-// houses/catlin/plan/manifest.py calls load_basemap_geojson(plan/basemap.geojson) while the
-// module is being imported, so omitting it makes _import_manifest raise, the model resolve to
-// None, and the PWA greet a first-time visitor with "Cannot reach engine". Any extension a plan
-// module opens by path must be listed here.
-const PLAN_TEXT_EXTENSIONS = /\.(py|toml|md|json|geojson|csv|txt|cfg|ini)$/i;
-const SKIP_DIR = new Set(["out", "__pycache__", ".git", "node_modules", ".venv", "dist", ".claude"]);
-
-// Dropped from the PUBLISHED bundle only. Every one of these is money: unit prices, what was
-// actually paid, and the work-package status that says which of it is done.
-const PUBLIC_EXCLUDE = new Set(["prices.toml", "costs.toml", "tasks.toml"]);
 const IS_PUBLIC = process.env.HAUS_PUBLIC === "1";
 
 // A plan whose manifest cannot be imported produces no model at all, so the bundle is worthless.
 // Fail the build loudly here rather than shipping an asset that only breaks in the browser.
 const REQUIRED_RELPATHS = ["plan/manifest.py", "preferences.toml"];
-
-function walk(houseDir, dir, files) {
-  for (const name of readdirSync(dir)) {
-    const abs = join(dir, name);
-    const st = statSync(abs);
-    if (st.isDirectory()) {
-      if (SKIP_DIR.has(name)) continue;
-      walk(houseDir, abs, files);
-    } else if (PLAN_TEXT_EXTENSIONS.test(name)) {
-      const rel = relative(houseDir, abs).split(sep).join("/");
-      if (IS_PUBLIC && PUBLIC_EXCLUDE.has(rel)) continue;
-      files[rel] = readFileSync(abs, "utf-8");
-    }
-  }
-}
 
 function bundle({ id, required }) {
   const houseDir = resolve(repoRoot, "houses", id);
@@ -64,13 +39,12 @@ function bundle({ id, required }) {
     console.error(`[pwa] ${id} house not found at ${houseDir}/plan`);
     process.exit(1);
   }
-  const files = {};
-  walk(houseDir, houseDir, files);
+  const files = houseFiles(houseDir, join(repoRoot, "prices"), IS_PUBLIC);
 
   const missing = [...REQUIRED_RELPATHS, ...required].filter((rel) => !(rel in files));
   if (missing.length > 0) {
     console.error(`[pwa] bundled ${id} house is missing required plan inputs: ${missing.join(", ")}`);
-    console.error(`[pwa] add the extension to PLAN_TEXT_EXTENSIONS in ${import.meta.url}`);
+    console.error(`[pwa] add the extension to PLAN_TEXT_EXTENSIONS in ui/scripts/house-files.mjs`);
     process.exit(1);
   }
 
@@ -79,7 +53,7 @@ function bundle({ id, required }) {
   mkdirSync(outDir, { recursive: true });
   writeFileSync(outFile, JSON.stringify(files));
   console.log(`[pwa] wrote ${outFile} (${Object.keys(files).length} files)`
-    + (IS_PUBLIC ? ` — public build, ${[...PUBLIC_EXCLUDE].join("/")} withheld` : ""));
+    + (IS_PUBLIC ? ` — public build, ${PUBLIC_WITHHELD.join(", ")} withheld` : ""));
 
   // Resolved from this just-written filtered asset, not the source house, and in its own
   // process: the loader leaves the house's `plan` package in sys.modules.
