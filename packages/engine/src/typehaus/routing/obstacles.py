@@ -404,7 +404,7 @@ def _going_footprint(goings: list[Any], inflate: float) -> Any:
     return grown if clipped.is_empty else clipped
 
 
-def soft_prisms(model: ResolvedModel) -> list[SoftPrism]:
+def soft_prisms(model: ResolvedModel, indoor_f: float = 70.0) -> list[SoftPrism]:
     """Every prism a route may enter for a price: finished room air, and wall cavities.
 
     The room band is the same one ``mep.run_in_finished_volume`` grades against — the
@@ -440,10 +440,10 @@ def soft_prisms(model: ResolvedModel) -> list[SoftPrism]:
         poly = _polygon(structure.polygon) if structure is not None else None
         if poly is None:
             continue
+        bay = freeze_bay(model, wall, indoor_f) if wall.tag in exterior else None
         out.append(SoftPrism(tag=wall.tag, kind="wall", footprint=poly,
-                             z0_m=wall.z0_m, z1_m=wall.z1_m,
-                             occupancy="exterior" if wall.tag in exterior else None,
-                             bay=freeze_bay(model, wall) if wall.tag in exterior else None))
+                             z0_m=wall.z0_m, z1_m=wall.z1_m, bay=bay,
+                             occupancy="exterior" if wall.tag in exterior else None))
     return out
 
 

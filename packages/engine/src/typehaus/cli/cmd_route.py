@@ -44,7 +44,8 @@ def _route_cost(directory: Path) -> RouteCost:
     from typehaus.checks import load_preferences
     from typehaus.routing.cost import cost_from_preferences
 
-    return cost_from_preferences(load_preferences(directory).mep.routing)
+    preferences = load_preferences(directory)
+    return cost_from_preferences(preferences.mep.routing, preferences.interior_setpoint_f)
 
 
 #: The trades ``--house`` lays, named here so a typo is refused with the list rather than
@@ -186,12 +187,12 @@ def route(
             console.print(f"[red]--level {level} is not a storey in this model[/red]")
             raise typer.Exit(2)
 
-    cost = _route_cost(directory)
     if avoid and (unusable := unusable_avoids(model, frozenset(avoid))):
         console.print(f"[red]--avoid {', '.join(unusable)}: no such element, or one with no "
                       "outline a route can be kept off[/red]")
         raise typer.Exit(2)
 
+    cost = _route_cost(directory)
 
     if scorecard:
         from typehaus.cli.route_scorecard import write_scorecard
