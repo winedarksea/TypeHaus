@@ -7,6 +7,7 @@ record of what the AHJ said and a server that mangled it would be worse than no 
 
 from __future__ import annotations
 
+import shutil
 from pathlib import Path
 
 import pytest
@@ -21,7 +22,10 @@ CATLIN = Path(__file__).resolve().parents[3] / "houses" / "catlin"
 
 @pytest.fixture(scope="module")
 def house(tmp_path_factory) -> Path:
-    return copy_house(CATLIN, tmp_path_factory.mktemp("site") / "catlin")
+    """The house beside the shared price sheets its ``[book] use`` names."""
+    root = tmp_path_factory.mktemp("site")
+    shutil.copytree(CATLIN.parents[1] / "prices", root / "prices")
+    return copy_house(CATLIN, root / "houses" / "catlin")
 
 
 @pytest.fixture

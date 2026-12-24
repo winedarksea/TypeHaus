@@ -61,7 +61,8 @@ def test_trusses_and_ladders_and_roofing_accessories(ctx) -> None:
     rows = {row["item"]: row for row in roofing_rows(ctx.model) if row["roof"] == "RF-MAIN"}
     assert set(rows) == {"ice_barrier", "starter_strip", "ridge_vent", "ridge_vent_sticks",
                          "ridge_cap", "ridge_cap_bundles", "ridge_cap_nails", "roofing_nails",
-                         "valley_lining", "valley_ice_band", "step_flashing", "apron_flashing"}
+                         "valley_lining", "valley_ice_band", "step_flashing", "apron_flashing",
+                         "vent_baffle"}
     assert rows["roofing_nails"]["unit"] == "EA"
     assert {r["material"] for r in rows.values()} <= {m.tag for m in ctx.plan.library.materials}
     # The ceiling's vapour-retarder primer is a coat: billed by area, never as sheets.
