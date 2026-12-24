@@ -9,6 +9,7 @@
 // component renders without deciding anything, so the decisions are testable without a DOM.
 
 import type { EngineEstimateRow, EngineEstimateSection, EnginePriceRange } from "../engine/EngineClient";
+import type { EnginePriceSource } from "../engine/priceSources";
 import { formatRange } from "./engineCosts";
 
 /** One labelled fact about a row. `note` is the muted second line, when it needs one. */
@@ -21,6 +22,8 @@ export interface DetailFact {
   basisPart?: boolean;
   /** A fact the reader should not skim past: an unusual treatment, not a routine number. */
   flag?: boolean;
+  /** Where a price was read, only when it is a web address. */
+  url?: string;
 }
 
 const BASIS_LABELS: Record<string, string> = {
@@ -114,6 +117,42 @@ function codeFact(row: EngineEstimateRow): DetailFact | null {
   return { key: "codes", label: "Cost codes", text: parts.join(" · ") };
 }
 
+const PART_LABELS = { material: "Material price", labour: "Labour price" };
+
+/** One price's origin. Flagged when it is a guess, undated, or past its valid-until date. */
+function sourceFact(source: EnginePriceSource, asOf?: string | null): DetailFact {
+  // ISO dates compare as strings.
+  const expired = !!(source.valid_until && asOf && source.valid_until < asOf);
+  const text = [
+    source.seller,
+    source.kind ?? "typed into prices.toml",
+    source.date ?? "undated",
+    source.place,
+    expired ? `expired ${source.valid_until}` : null,
+  ].filter(Boolean).join(" · ");
+  return {
+    key: source.part ? `source-${source.part}` : "source",
+    label: source.part ? PART_LABELS[source.part] : "Price source",
+    text,
+    note: source.note,
+    flag: source.kind === "guess" || !source.date || expired,
+    url: source.url && /^https?:\/\//i.test(source.url) ? source.url : undefined,
+  };
+}
+
+/** The block to open to change a row, naming its sheet files when it has them. */
+export function rowAuthoredIn(row: EngineEstimateRow, sectionName: string):
+    { text: string; note: string } {
+  const files = [...new Set((row.sources ?? []).map((source) => source.file))];
+  if (!files.length) {
+    return { text: `[${sectionName}]`, note: "the prices.toml block to open to change this row" };
+  }
+  return {
+    text: `${files.join(", ")} [${sectionName}]`,
+    note: `the block to open to change this row, in ${files.length > 1 ? "these files" : "this file"}`,
+  };
+}
+
 /**
  * Every fact about one row, in reading order.
  *
@@ -123,8 +162,10 @@ function codeFact(row: EngineEstimateRow): DetailFact | null {
 export function rowDetailFacts(
   row: EngineEstimateRow,
   section?: EngineEstimateSection,
+  asOf?: string | null,
 ): DetailFact[] {
   const facts: DetailFact[] = [...basisFacts(row, section), wasteFact(row)];
+  for (const source of row.sources ?? []) facts.push(sourceFact(source, asOf));
   if (row.tax_included) {
     facts.push({
       key: "tax",

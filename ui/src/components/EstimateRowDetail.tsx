@@ -6,14 +6,14 @@
 // accounts — were in the payload, typed in EngineClient.ts, and rendered nowhere, which made
 // `haus takeoff --csv` a strictly richer breakdown than this page. This closes that.
 //
-// Read-only, like the rest of the Estimate reader: prices.toml carries four research passes of
-// hand-written provenance in its comments, and a writeback path from a browser table is how
+// Read-only, like the rest of the Estimate reader: the house's price files carry
+// hand-written provenance, and a writeback path from a browser table is how
 // that gets quietly flattened.
 
 import type { EngineEstimateRow, EngineEstimateSection } from "../engine/EngineClient";
 import { formatRange } from "../model/engineCosts";
 import { categoryLabel, tradeLabel } from "../model/estimateGroups";
-import { rowBasisShares, rowDetailFacts, type DetailFact } from "../model/estimateRowDetail";
+import { rowAuthoredIn, rowBasisShares, rowDetailFacts, type DetailFact } from "../model/estimateRowDetail";
 
 /** The row's own material/labour/merged proportions, in the Basis block's colours. */
 function BasisBar({ row }: { row: EngineEstimateRow }) {
@@ -38,6 +38,11 @@ function Fact({ fact }: { fact: DetailFact }) {
       <dt>{fact.label}</dt>
       <dd>
         <span className={fact.basisPart ? "reader-mono" : undefined}>{fact.text}</span>
+        {fact.url && (
+          <a className="estimate-fact-note" href={fact.url} target="_blank" rel="noreferrer">
+            source page
+          </a>
+        )}
         {fact.note && <span className="muted estimate-fact-note">{fact.note}</span>}
       </dd>
     </div>
@@ -55,12 +60,14 @@ function spreadNote(row: EngineEstimateRow): string {
  * `section` is the row's block from the payload — the basis note and the waste treatment live
  * there, and the row cannot answer for either on its own.
  */
-export function EstimateRowDetail({ row, section, sectionName }: {
+export function EstimateRowDetail({ row, section, sectionName, asOf }: {
   row: EngineEstimateRow;
   section?: EngineEstimateSection;
   sectionName: string;
+  asOf?: string | null;
 }) {
-  const facts = rowDetailFacts(row, section);
+  const facts = rowDetailFacts(row, section, asOf);
+  const authored = rowAuthoredIn(row, sectionName);
   return (
     <div className="estimate-detail">
       <BasisBar row={row} />
@@ -80,10 +87,8 @@ export function EstimateRowDetail({ row, section, sectionName }: {
         <div className="estimate-fact">
           <dt>Authored in</dt>
           <dd>
-            <span className="reader-mono">[{sectionName}]</span>
-            <span className="muted estimate-fact-note">
-              the prices.toml block to open to change this row
-            </span>
+            <span className="reader-mono">{authored.text}</span>
+            <span className="muted estimate-fact-note">{authored.note}</span>
           </dd>
         </div>
       </dl>

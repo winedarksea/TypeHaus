@@ -1,13 +1,12 @@
 // The Estimate reader: what this house is estimated to cost, ranked by what moves the number.
 //
-// `prices.toml` is 1,879 hand-authored lines and 440 priced rows, and until this page the
-// only way to review it was `haus takeoff` in a terminal. Everything shown here is the
+// The house's price files hold hundreds of priced rows, and until this page the
+// only way to review them was `haus takeoff` in a terminal. Everything shown here is the
 // engine's arithmetic, served whole on `GET /costs` — this view fetches, filters, and hands
 // the ranking to model/engineEstimate.ts, which is where every ordering decision lives so it
 // is testable without a DOM (the same split as BomView / engineBom.ts).
 //
-// Read-only by design. prices.toml carries four research passes of hand-written provenance in
-// its comments; a writeback path from a browser table is how that gets quietly flattened. The
+// Read-only by design. The house's price files carry hand-written provenance; a writeback path from a browser table is how that gets quietly flattened. The
 // check-off flow against costs.toml stays where it is, in the BOM.
 
 import { useEffect, useMemo, useState } from "react";
@@ -124,6 +123,7 @@ function GroupBlock({ group, ctx }: { group: EstimateGroup; ctx: TreeContext }) 
                 row={row}
                 section={ctx.estimate.sections[row.section]}
                 sectionName={row.section}
+                asOf={ctx.estimate.provenance?.as_of}
               />
             ),
           }}

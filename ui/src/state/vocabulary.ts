@@ -87,8 +87,8 @@ export const ELECTRICAL_HIGHLIGHT_HEX = 0xff8a00;
 // designer choosing a colour temperature and a low-voltage tech pulling CAT6 are not looking
 // for the same page — and comms may not even share a raceway with the other two.
 // "estimate" is a fifth reader over the takeoff payload, beside "bom": the BOM says what
-// is in the house, the estimate ranks what it costs. Read-only — prices.toml is
-// hand-authored and stays that way.
+// is in the house, the estimate ranks what it costs. Read-only — the house's price
+// files are hand-authored and stay that way.
 // "documents" is the odd one out and deliberately so: it is not a report over the model but
 // the hub the reports now hang under, beside the permit drawings and the house's own notes.
 // It is a DetailView rather than a panel because it is the same read-and-return, full-screen

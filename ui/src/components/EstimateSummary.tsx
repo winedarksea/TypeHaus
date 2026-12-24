@@ -13,9 +13,10 @@ import {
   formatPerSf,
   ladderStages,
 } from "../model/engineEstimate";
+import { PriceSourcesBlock } from "./PriceSourcesBlock";
 import { ReaderSection } from "./ReaderShell";
 
-function Money({ value, className }: {
+export function Money({ value, className }: {
   value: Parameters<typeof formatRange>[0];
   className?: string;
 }) {
@@ -230,10 +231,14 @@ export function SummaryStrip({ estimate }: { estimate: EngineEstimate }) {
           </div>
         )}
       </div>
+      {estimate.provenance?.notices.map((notice) => (
+        <p key={notice} className="estimate-warn">{notice}</p>
+      ))}
       <details className="estimate-buildup">
         <summary>How the total builds up</summary>
         <TotalsBlock estimate={estimate} />
         <BasisBlock estimate={estimate} />
+        <PriceSourcesBlock estimate={estimate} />
         <LadderBlock estimate={estimate} />
       </details>
     </section>
@@ -246,8 +251,8 @@ export function UnpricedBlock({ estimate }: { estimate: EngineEstimate }) {
   return (
     <ReaderSection
       title="Unpriced"
-      note="Quantities the model resolved that prices.toml does not price. They are absent
-        from every total above — honestly unpriced, never priced at zero."
+      note="Quantities the model resolved that the house's price files do not price. They are
+        absent from every total above — honestly unpriced, never priced at zero."
       count={unpriced.length}
     >
       <div className="reader-table-scroll estimate-unpriced">

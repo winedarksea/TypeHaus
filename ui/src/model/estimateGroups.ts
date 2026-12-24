@@ -28,7 +28,7 @@ export interface SortSpec {
 }
 
 export const SORTS: Record<SortKey, SortSpec> = {
-  // The midpoint of low/high: prices.toml authors a range, not a point estimate.
+  // The midpoint of low/high: the house's price files author a range, not a point estimate.
   cost: {
     key: "cost", label: "Expected", descending: true,
     rowValue: (row) => row.mid,

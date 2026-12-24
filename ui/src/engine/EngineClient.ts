@@ -4,6 +4,7 @@ import type { EngineeringCalculations } from "./engineeringTypes";
 // HttpEngineClient; a PyodideEngineClient (in-browser engine in a Web Worker) can slot in
 // for the offline PWA (→ 40) without touching any editor code.
 
+import type { EnginePriceSource, EngineProvenance } from "./priceSources";
 import type { Model, RebarPayload, WireFinding } from "../model/types";
 // The site surface's payloads. They live in model/scheduleTypes.ts rather than here
 // because that file is the frozen contract the engine was built against, and it deliberately
@@ -310,6 +311,8 @@ export interface EngineEstimateRow {
   nahb_code?: string;
   csi_code?: string | null;
   trade?: string;
+  // One source, or one each for material and labour.
+  sources?: EnginePriceSource[];
   // The level under trade (takeoff/cost_categories.py) and the one level the row's elements
   // stand on, or "building" (takeoff/tasks.row_level). Labels only, never arithmetic.
   category?: string;
@@ -369,6 +372,7 @@ export interface EngineEstimate {
     material_tax_already_paid: EnginePriceRange;
     taxable_material: EnginePriceRange;
   };
+  provenance?: EngineProvenance;
   // Both present only when the caller supplied denominators (server/costs_api.py does).
   areas?: Record<string, number>;
   per_sf?: {

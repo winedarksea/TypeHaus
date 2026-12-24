@@ -5,7 +5,7 @@
 // row says the tax stage skipped it, and the basis bar divides the ROW, never the estimate.
 
 import type { EngineEstimateRow, EngineEstimateSection } from "../engine/EngineClient";
-import { rowBasisShares, rowDetailFacts } from "./estimateRowDetail";
+import { rowAuthoredIn, rowBasisShares, rowDetailFacts } from "./estimateRowDetail";
 
 function assert(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);
@@ -100,6 +100,34 @@ export function runEstimateRowDetailTests(): void {
     "A declared split divides by the row's own midpoint, never by the estimate's");
   assert(rowBasisShares({ ...MERGED_ROW, merged: { low: 0, high: 0 } }).length === 0,
     "A row with no basis figures at all yields no bar rather than a divide-by-zero");
+
+  // --- price sources -----------------------------------------------------------------------
+
+  assert(!merged.some((f) => f.label.includes("rice")),
+    "A house with no price sheets gets no source fact");
+  assert(rowAuthoredIn(MERGED_ROW, "concrete").text === "[concrete]",
+    "…and Authored in names the section alone");
+
+  const retail = {
+    sheet: "lumber", file: "prices/lumber.toml", kind: "retail", seller: "Home Depot",
+    date: "2026-12-01", place: "US", url: "https://example.com/p",
+  };
+  const one = factOf(rowDetailFacts({ ...SPLIT_ROW, sources: [retail] }), "source");
+  assert(one.text === "Home Depot · retail · 2026-12-01 · US" && !one.flag && one.url === retail.url,
+    "One source reads seller, kind, date, place, with its link");
+
+  const halves: EngineEstimateRow = { ...SPLIT_ROW, sources: [
+    { ...retail, part: "material", url: "javascript:alert(1)", valid_until: "2026-12-10" },
+    { sheet: "prices", file: "prices.toml", part: "labour" },
+  ] };
+  const facts = rowDetailFacts(halves, undefined, "2026-12-24");
+  const material = factOf(facts, "source-material");
+  assert(material.label === "Material price" && material.flag && !material.url
+    && material.text.endsWith("expired 2026-12-10"),
+    "An expired half is flagged and says so; a non-web link is dropped");
+  assert(factOf(facts, "source-labour").flag === true, "An undated half is flagged");
+  assert(rowAuthoredIn(halves, "framing").text === "prices/lumber.toml, prices.toml [framing]",
+    "Authored in names each file and the section");
 
   console.log("Estimate row detail tests passed.");
 }

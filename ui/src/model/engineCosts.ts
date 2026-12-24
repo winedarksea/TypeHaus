@@ -1,5 +1,5 @@
 // Cost decoration for the engine BOM view — pure arrangement, no DOM, no fetch (the twin
-// of engineBom.ts). The engine owns every number: the estimate comes from prices.toml via
+// of engineBom.ts). The engine owns every number: the estimate comes from the house's price files via
 // `estimate_costs`, the check-off state from costs.toml via `costs_payload`, and the
 // (section, key) join is served in the payload (`join`, authored once in ESTIMATE_PLANS) so
 // nothing here re-guesses which column identifies a row.

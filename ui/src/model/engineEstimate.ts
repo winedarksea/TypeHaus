@@ -1,6 +1,6 @@
 // The Estimate page's arrangement — pure, no DOM, no fetch (the sibling of engineBom.ts and
 // engineCosts.ts). Every number here is the engine's: `cli/prices.estimate_costs` prices the
-// BOM against the house's prices.toml and `takeoff/cost_model` runs the bid ladder, both
+// BOM against the house's price files and `takeoff/cost_model` runs the bid ladder, both
 // served whole on `GET /costs`. Nothing in this file prices anything — it flattens, ranks,
 // groups, and derives the two or three proportions a bar needs.
 //
@@ -20,7 +20,7 @@ import { formatRange } from "./engineCosts";
 
 /** One priced row, lifted out of its section and told what it is worth relative to itself. */
 export interface EstimateRow extends EngineEstimateRow {
-  /** The prices.toml block this row was authored in — the block to open to change it. */
+  /** The section of the house's price files this row is priced in. */
   section: string;
   /** False for a section reported beside the construction total (furnishings). */
   inTotal: boolean;
