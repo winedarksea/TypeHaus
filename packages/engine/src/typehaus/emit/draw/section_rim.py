@@ -57,6 +57,15 @@ def outside_floors(model: ResolvedModel, plane: CutPlane, across: Band,
         yield at, band[1], False
 
 
+def rim_is_filled(model: ResolvedModel, derived) -> bool:
+    """Whether a rule puts foam in a rim the detail shows."""
+    plane = CutPlane(derived.direction, derived.station)
+    low, high = sorted(corner.xy_m[1] for corner in derived.view.crop)
+    return any(foam.applies_to == "wall:rim_cavity_foam" and ring_intervals(foam.outline, plane)
+               and min(foam.z1_m, high) - max(foam.z0_m, low) > _DEEP_M / 2.0
+               for foam in model.construction_returns)
+
+
 def emit_rim_foam(b, model: ResolvedModel, plane: CutPlane, crop) -> None:
     """The spray foam a rule puts in a floor's rim, at its own depth on the rim board."""
     from typehaus.emit.draw.detail_components.geometry import (

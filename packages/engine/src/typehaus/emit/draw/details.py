@@ -49,6 +49,7 @@ from typehaus.emit.draw.detail_strap import strap_notes
 from typehaus.emit.draw.joints import build_joint_plan
 from typehaus.emit.draw.scene import Scene, Text
 from typehaus.emit.draw.section import build_section
+from typehaus.emit.draw.section_rim import rim_is_filled
 from typehaus.findings import Finding
 from typehaus.model.views import Slice
 from typehaus.quantities import M_PER_IN
@@ -165,7 +166,8 @@ def _printed_detail(model: ResolvedModel, derived: DerivedDetail, scene: Scene, 
     keyed = keyed_callouts(model, derived)
     shown = {c.key for c in keyed} | drawn_key_set(overlay)
     walls = condition_walls(model, derived.condition) or []
-    held = continuity_note(model, derived.transition, walls)
+    held = continuity_note(model, derived.transition, walls,
+                           rim_is_filled(model, derived))
     notes = [*_notes_lines(model, derived, shown), *(n.content for n in under),
              *([held] if held else []), *flashing_notes(model, derived),
              *door_flatwork_note(model, derived),

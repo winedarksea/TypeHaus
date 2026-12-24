@@ -223,10 +223,13 @@ def _tidy(words: str) -> str:
     return re.sub(r"(\d) (\d+/\d)", "\\1\u00a0\\2", words[:1].upper() + words[1:])
 
 
-def continuity_note(model: ResolvedModel, transition, walls) -> str | None:
-    """What stays unbroken across the joint, as one general note."""
+def continuity_note(model: ResolvedModel, transition, walls, rim: bool = True) -> str | None:
+    """What stays unbroken across the joint, as one general note; ``rim`` is whether the
+    house fills that floor's rim."""
     by_place: dict[str, list[str]] = {}
     for claim in getattr(transition, "continuity", ()) or ():
+        if claim.to_face == "rim-insulation" and not rim:
+            continue
         start, end = (_face_words(model, walls, f) for f in (claim.from_face, claim.to_face))
         place = start if start == end else f"{start} to {end}"
         by_place.setdefault(place, []).append(str(getattr(claim.control, "value", claim.control)))
