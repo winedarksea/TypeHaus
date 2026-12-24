@@ -25,6 +25,7 @@ from typehaus.emit.draw.section_poche import (
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.geometry_slice import CutPlane, ring_intervals
 from typehaus.resolve.model import ResolvedModel
+from typehaus.resolve.model_window_well import ResolvedWindowWell
 from typehaus.resolve.overlay import difference, union_all
 from typehaus.resolve.slab_layers import CATEGORY as SUB_SLAB
 
@@ -33,14 +34,15 @@ _GRADE = "detail-component:grade-line"
 _LAID_IN = 8.0      #: stone this far under a slab is the slab's own bed
 
 
-def wells(model: ResolvedModel, plane: CutPlane, crop) -> list[BaseGeometry]:
-    """The air of each window well in the cut, model inches."""
+def wells(model: ResolvedModel, plane: CutPlane, crop,
+          ) -> list[tuple[BaseGeometry, ResolvedWindowWell]]:
+    """The air of each window well in the cut, model inches, and the well it is."""
     out = []
     for well in model.window_wells:
         for u0, u1 in ring_intervals(tuple(map(tuple, well.inner_ring)), plane):
             shape = _cropped(box(u0, well.floor_z_m, u1, well.rim_z_m), crop)
             if not shape.is_empty and shape.area > 0.0:
-                out.append(box(*(v / M_PER_IN for v in shape.bounds)))
+                out.append((box(*(v / M_PER_IN for v in shape.bounds)), well))
     return out
 
 
@@ -51,15 +53,14 @@ def dug(model: ResolvedModel, plane: CutPlane, crop, cut: Cut, nodes: Sequence[I
     open_air = wells(model, plane, crop)
     below = [box(*cut.by_uid[w.uid].bounds) for w in model.walls
              if w.is_foundation and w.uid in cut.by_uid]
-    if (taken := [*open_air, *below]) and not cut.earth.is_empty:
+    if (taken := [*(shape for shape, _well in open_air), *below]) and not cut.earth.is_empty:
         cut.earth = difference(cut.earth, union_all(taken))
     kept = [*_fill(cut.earth, _EARTH),
             *(n for n in nodes if not (isinstance(n, Hatch) and n.fill == _EARTH))]
-    cast = any(well.cast is not None for well in model.window_wells)   # one row a house
-    words = ("Sunken patio, open above its slab" if cast
-             else "Window well, open above its stone floor")
-    said = [Callout(text=words, at=(c.x, c.y), label=True)
-            for c in (shape.centroid for shape in open_air)]
+    said = [Callout(text="Window well, open above its stone floor" if well.cast is None
+                    else "Sunken patio, open above its slab",
+                    at=(shape.centroid.x, shape.centroid.y), label=True)
+            for shape, well in open_air]
     return _bedded(_under_slab(model, plane, kept), cut), said[:1]
 
 
