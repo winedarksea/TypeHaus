@@ -7,6 +7,7 @@ surfaces (`haus takeoff`, `haus variants compare`) with and without the file pre
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -131,6 +132,23 @@ def test_cli_takeoff_headline_counts_unpriced_and_strict_exits_1(
     assert result.exit_code == 0, result.output
     assert "unpriced row group(s)" in result.output.split("construction total", 1)[1]
     assert _run("takeoff", str(priced_starter), "--summary", "--strict").exit_code == 1
+
+
+def test_a_house_without_a_standard_says_what_is_not_billed(starter_dir: Path) -> None:
+    from typehaus.resolve import resolve
+    from typehaus.source import load_plan
+    from typehaus.takeoff.unmodeled import unmodeled_procurement
+
+    def missing(model) -> set:
+        return {row["type"] for row in unmodeled_procurement(model)
+                if row["units"] and str(row["reason"]).startswith("no ")}
+
+    model, _ = resolve(load_plan(starter_dir).plan)
+    assert missing(model) == {"BoxStandard", "PaintStandard"}
+    kept = {storey: tuple(e for e in group if e.element_kind != "TrimStandard")
+            for storey, group in model.plan.elements.items()}
+    bare = replace(model, plan=model.plan.model_copy(update={"elements": kept}))
+    assert missing(bare) == {"BoxStandard", "PaintStandard", "TrimStandard"}
 
 
 def test_cli_takeoff_still_works_without_prices(starter_dir: Path) -> None:

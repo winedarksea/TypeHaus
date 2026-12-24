@@ -23,20 +23,32 @@ _SQFT = 0.09290304
 PAINTED_TRIM_KINDS = ("baseboard", "door casing")
 
 
-def trim_paint_rows(model: ResolvedModel) -> list[dict[str, object]]:
+def painted_trim(model: ResolvedModel) -> list[dict[str, object]]:
+    """The ``interior_trim`` rows a painter coats."""
     from typehaus.takeoff.interior_trim import interior_trim_takeoff
 
+    painted = {m.tag for m in model.plan.library.materials if m.wood_surface == "painted"}
+    return [row for row in interior_trim_takeoff(model)
+            if row["kind"] in PAINTED_TRIM_KINDS and str(row["material"]) in painted]
+
+
+def painted_doors(model: ResolvedModel) -> list:
+    """The interior door openings whose leaf and frame are painted on site."""
+    types = {item.tag: item for item in model.plan.library.door_types}
+    return [opening for opening in model.openings if opening.is_door
+            and (spec := types.get(opening.type_ref)) is not None
+            and not (spec.exterior or spec.field_finish is not None
+                     or spec.leaf_material_ref is not None or spec.bookcase_door is not None)]
+
+
+def trim_paint_rows(model: ResolvedModel) -> list[dict[str, object]]:
     standard = paint_standard(model.plan)[0]
     if standard is None or standard.trim is None:
         return []
     materials = {m.tag: m for m in model.plan.library.materials}
     length: dict[str, float] = defaultdict(float)
     tags: dict[str, set] = defaultdict(set)
-    for row in interior_trim_takeoff(model):
-        material = materials.get(str(row["material"]))
-        if row["kind"] not in PAINTED_TRIM_KINDS or material is None \
-                or material.wood_surface != "painted":
-            continue
+    for row in painted_trim(model):
         length[str(row["kind"])] += float(row["length_ft"])
         tags[str(row["kind"])].update(row["tags"])
     name = materials[standard.trim].name if standard.trim in materials else standard.trim
@@ -50,13 +62,8 @@ def door_leaf_paint_rows(model: ResolvedModel) -> list[dict[str, object]]:
     standard = paint_standard(model.plan)[0]
     if standard is None or standard.doors is None:
         return []
-    types = {item.tag: item for item in model.plan.library.door_types}
     area = 0.0
-    for opening in model.openings:
-        spec = types.get(opening.type_ref) if opening.is_door else None
-        if (spec is None or spec.exterior or spec.field_finish is not None
-                or spec.leaf_material_ref is not None or spec.bookcase_door is not None):
-            continue
+    for opening in painted_doors(model):
         area += 2.0 * door_face_area_m2(model, opening) + _jamb_face_area_m2(model, opening)
     if area <= 0.0:
         return []
