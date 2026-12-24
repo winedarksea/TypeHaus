@@ -12,6 +12,7 @@ silently. Two defenses:
 
 from __future__ import annotations
 
+import threading
 from pathlib import Path
 
 import pytest
@@ -263,8 +264,7 @@ def test_reconcile_never_adopts_a_reload_older_than_the_plan(
                        "type_ref": "FURN-SOFA-84"})
     state._flush_writes()
     state._idle.wait(5)
-    stale = load_plan(dst)
-    print("DBG stale", [e.type_ref for e in stale.plan.all_elements() if e.tag == tag], state._undo_depth)  # the sofa; the undo below puts the armchair back on disk
+    stale = load_plan(dst)  # the sofa; the undo below puts the armchair back on disk
     import typehaus.server.state as state_mod
 
     original = state_mod.load_plan
@@ -282,5 +282,28 @@ def test_reconcile_never_adopts_a_reload_older_than_the_plan(
         state._reconcile()
     finally:
         state_mod.load_plan = original
+    assert next(e for e in state.plan.all_elements() if e.tag == tag).type_ref == "FURN-ARMCHAIR-35"
+
+
+def test_undo_right_after_two_edits_does_not_deadlock(starter_dir: Path, tmp_path: Path) -> None:
+    """Undo holds the lock and waits for the queued edit; the worker, about to reconcile the
+    edit before it, must give way rather than wait for that lock."""
+    dst = tmp_path / "starter"
+    copy_house(starter_dir, dst)
+    state = ProjectState.open(dst)
+    reconciling, undoing = threading.Event(), threading.Event()
+    reconcile, flush = state._reconcile, state._flush_writes
+    state._reconcile = lambda: (reconciling.set(), undoing.wait(30), reconcile())[2]  # type: ignore[method-assign]
+    state._flush_writes = lambda: (undoing.set(), flush())[1]  # type: ignore[method-assign]
+    result, _ = state.apply_macro({"macro": "place_placeable", "storey": "main",
+                                   "type_ref": "FURN-ARMCHAIR-35", "position": [3.5, 3.0]})
+    assert reconciling.wait(30)
+    tag = result.ops[0].tag
+    state.apply_macro({"macro": "retype_placeable", "storey": "main", "tag": tag,
+                       "type_ref": "FURN-SOFA-84"})
+    undo = threading.Thread(target=state.history, args=(True,), daemon=True)
+    undo.start()
+    undo.join(30)
+    assert not undo.is_alive(), "undo and the writeback worker are waiting for each other"
     assert next(e for e in state.plan.all_elements() if e.tag == tag).type_ref == "FURN-ARMCHAIR-35"
 pytestmark = pytest.mark.slow

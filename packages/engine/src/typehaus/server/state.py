@@ -422,23 +422,21 @@ class ProjectState:
             self._write_q.join()
 
     def _reconcile(self) -> None:
-        """Compare the source-of-truth reload against the in-memory plan; on divergence adopt
-        source and notify. Divergence should never happen (equivalence gate) — it bounds the
-        blast radius of an applicator bug to a brief flicker + a loud log, not corruption."""
-        with self._lock:
-            loaded_against = self.plan
+        """Reload the source; if the plan diverged from it (an applicator bug), adopt it."""
+        loaded_against = self.plan
         try:
             reloaded = load_plan(self.house_dir)
         except Exception:  # noqa: BLE001
-            log.exception("reconcile reload failed")
-            return
-        with self._lock:
+            return log.exception("reconcile reload failed")
+        while not self._lock.acquire(timeout=0.05):
+            if not self._write_q.empty():  # its holder may be waiting for this thread
+                return
+        try:
             in_mem = self.plan
             if reloaded.plan is None or in_mem is None:
                 return
             if in_mem is not loaded_against or not self._write_q.empty():
-                # An edit, undo or rebuild landed while the source loaded: this reload
-                # predates it and would "diverge" by reverting it. That change reconciles itself.
+                # An edit, undo or rebuild landed while the source loaded; it reconciles itself.
                 return
             if plan_dump(reloaded.plan) != plan_dump(in_mem):
                 log.error(
@@ -458,6 +456,8 @@ class ProjectState:
                     previous = {self._revision, *self._revision_aliases}
                     self._revision = uuid.uuid4().hex[:16]
                     self._revision_aliases = previous
+        finally:
+            self._lock.release()
 
     # --- serialization ------------------------------------------------------
     def model_json(self) -> dict[str, Any]:
