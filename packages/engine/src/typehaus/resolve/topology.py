@@ -39,6 +39,7 @@ from typehaus.resolve.room_paint import RoomPaint
 from typehaus.resolve.rooms import wall_lining_overrides
 from typehaus.resolve.sheathing_corner import butt_layers, course_band
 from typehaus.resolve.tee_interrupt import core_indices, framing_envelope
+from typehaus.resolve.wall_refs import wall_reference_findings
 
 _EPS = 1e-4  # meters — cavity-insulation coincidence tolerance
 _DIRECTION_EPS = 1e-9
@@ -694,8 +695,8 @@ def classify_storey_junctions(plan: PlanModel, storey_tag: str) -> list[Resolved
     for wall in _walls(plan, storey_tag):
         start = nodes.get(wall.start_node)
         end = nodes.get(wall.end_node)
-        if start is None or end is None:
-            continue
+        if start is None or end is None or plan.library.resolve_assembly(wall.assembly) is None:
+            continue  # not built, and reported (``wall_refs``): it meets nothing
         direction = unit(sub(end, start))
         if length(direction) <= _DIRECTION_EPS:
             continue
@@ -1028,6 +1029,7 @@ def resolve_storey_walls(plan: PlanModel, storey_tag: str, z0: float, z1: float,
     nodes = _storey_nodes(plan, storey_tag)
     out: list[ResolvedWall] = []
     for wall in _walls(plan, storey_tag):
+        findings.extend(wall_reference_findings(plan, wall, storey_tag, nodes))
         rw = resolve_wall_geometry(
             plan, wall, storey_tag, z0, z1, endpoint_extensions,
             is_foundation=wall.element_kind == "FoundationWall",

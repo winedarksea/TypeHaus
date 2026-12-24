@@ -140,7 +140,10 @@ def _stands_on_slab(ctx: CheckContext, heater) -> bool:
     """Is there a slab directly under this heater, and no floor deck?"""
     from shapely.geometry import Point, Polygon
 
-    probe = Point(placed_xy(ctx.model, heater))
+    xy = placed_xy(ctx.model, heater)
+    if xy is None:
+        return False  # hosted on a wall that was not built
+    probe = Point(xy)
     for solid in ctx.model.solids:
         if (in_slab_family(solid.category) and len(solid.outline) >= 3
                 and Polygon(floor_outline(ctx.model, solid)).covers(probe)):

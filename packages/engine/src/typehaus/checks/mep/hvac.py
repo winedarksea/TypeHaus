@@ -87,11 +87,11 @@ def _registers_by_room(ctx: CheckContext, cid: str) -> tuple[dict, dict, list, l
             registers.append(element)
             room_tag = element.room
             if room_tag is None:
-                point = Point(placed_xy(ctx.model, element))
+                xy = placed_xy(ctx.model, element)
                 room_tag = next(
-                    (r.tag for r in rooms
-                     if r.storey == storey.tag and len(axis_ring(r)) >= 3
-                     and axis_polygon(r).contains(point)), None)
+                    (r.tag for r in rooms if xy is not None
+                     and r.storey == storey.tag and len(axis_ring(r)) >= 3
+                     and axis_polygon(r).contains(Point(xy))), None)
             if room_tag is None:
                 out.append(_unknown(
                     cid, f"register {element.tag} carries no room= and its position lands "

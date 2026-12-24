@@ -161,7 +161,8 @@ def _lights_near(ctx: CheckContext, region, storeys: set[str], *, stair=None):
                     continue
             elif (kind == "ElectricalDevice"
                   and getattr(element.kind, "value", None) == "light"):
-                if not region.covers(Point(*placed_xy(ctx.model, element))):
+                xy = placed_xy(ctx.model, element)
+                if xy is None or not region.covers(Point(*xy)):
                     continue
             else:
                 continue

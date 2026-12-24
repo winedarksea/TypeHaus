@@ -1,15 +1,24 @@
 """An author's mistake is named: the element, the bad name, the storey and the nearest name.
 
-Each case breaks one reference in a small synthetic house and reads the resolver's ERROR.
+Each case breaks one reference in a small house and reads the resolver's ERROR.
 """
 
 from __future__ import annotations
 
+import pytest
+from _helpers import BUNGALOW
 from test_envelope_resolution import _envelope_plan
 
 from typehaus.model import ConstructionRule, WallPaneling, inch
 from typehaus.model.paneling import PanelingSubstrate
 from typehaus.resolve import resolve
+
+
+@pytest.fixture(scope="module")
+def bungalow():
+    from typehaus.source import load_plan
+
+    return load_plan(BUNGALOW).plan
 
 
 def _errors(findings, check_id):
@@ -50,3 +59,19 @@ def test_substrates_on_a_wall_with_no_finish_layer_are_an_error_not_a_crash():
         "main", (*plan.storey_elements("main"), band)))
     assert _errors(findings, "integrity.paneling_ref")
     assert {p.tag for p in model.panelings} == {"WP-X"}  # the band stands, its substrate does not
+
+
+def test_a_wall_naming_a_missing_node_or_assembly_is_named(bungalow, tmp_path):
+    from typehaus.checks.run import run_from_model
+    from typehaus.emit.ifc import emit_ifc
+
+    plan = _swap(bungalow, "main", "W-N3", assembly="HOUSE_WALL_2X6_ZIP_VINLY")  # two receptacles
+    plan = _swap(plan, "main", "W-X1", start_node="N-SXX")
+    model, findings = resolve(plan)
+    _named(findings, "integrity.wall_assembly", "W-N3", "HOUSE_WALL_2X6_ZIP_VINLY",
+           "HOUSE_WALL_2X6_ZIP_VINYL", "main")
+    _named(findings, "integrity.unknown_node", "W-X1", "N-SXX", "N-SX", "main")
+    # The devices the lost wall hosts stand nowhere, and no reader falls over them.
+    assert model.wall("W-N3") is None
+    assert len(_errors(run_from_model(model, findings).findings, "integrity.wall_assembly")) == 1
+    emit_ifc(model, tmp_path / "model.ifc")

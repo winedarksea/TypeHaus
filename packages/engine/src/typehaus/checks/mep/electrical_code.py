@@ -86,7 +86,10 @@ def gfci_locations(ctx: CheckContext) -> list[Finding]:
     by_tag = {room.tag: room for room in ctx.model.rooms}
     out: list[Finding] = []
     for device, storey_tag in devices:
-        point = Point(placed_xy(ctx.model, device))
+        xy = placed_xy(ctx.model, device)
+        if xy is None:
+            continue  # hosted on a wall that was not built, which is its own ERROR
+        point = Point(xy)
         room = _room_of(ctx.model, device, point, rooms.get(storey_tag, ()), by_tag)
         reasons = [r for r in (_why_gfci_required(ctx, device, room, point,
                                                   sinks.get(storey_tag, ()), below_grade,

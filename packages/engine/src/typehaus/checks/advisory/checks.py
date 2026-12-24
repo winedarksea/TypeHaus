@@ -373,7 +373,7 @@ def clearance_overlap(ctx: CheckContext) -> list[Finding]:
                 item = furniture.get(element.type_ref)
             else:
                 continue
-            if item is None:
+            if item is None or placed_xy(ctx.model, element) is None:
                 continue
             footprint = tuple(value.meters for value in item.footprint)
             clearance = (tuple(value.meters for value in item.clearance)
