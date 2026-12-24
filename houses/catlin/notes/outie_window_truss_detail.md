@@ -397,8 +397,10 @@ are not outlets (owner, 2026-10-28). At an opening that means:
   device stands on). `VR-M-STACK`'s 4" vent leg (4.5" OD) takes a 6" sleeve and a Dektite #4
   (9 1/4" base); at x=101" the base laps the x=96" batten by 5/8" and is trimmed to the
   batten face, leaving 1 3/4" of seal (the row's `min_trimmed_seal`, graded). The radon leg
-  (3.5" OD) takes a **4"** sleeve: the old "3" sleeve" could not pass a 3.5" OD. Its #3 boot
-  (7 3/4" base) laps the x=119" batten by 3/8" and is trimmed the same way, 1 3/4" of seal.
+  (3.5" OD) takes a **4"** sleeve: the old "3" sleeve" could not pass a 3.5" OD. Since
+  2026-12-24 it leaves by itself at the northwest corner (`VR-M-RADON`, W-S-N3B), where its #3
+  boot (7 3/4" base) laps the x=12" batten too far to trim. The boot stands on a 1 1/2" laminated
+  PVC block, bedded on the pan and grooved 2 1/8" x 3/4" over the batten, which is not cut.
 
 **Closure inventory** (recorded, no geometry change): jamb buck returns, hold point; sills,
 closed; eaves and rakes, closed by the roof deck oversailing the girt face; outside corners,

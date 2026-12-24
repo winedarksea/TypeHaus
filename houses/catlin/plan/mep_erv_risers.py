@@ -200,8 +200,8 @@ DUCTS_ERV_RISERS = [
     #
     #     DU-ERV-RISER-SUP        x  6 5/8".. 12 5/8"   y 403 1/4"..409 1/4"
     #     DU-ERV-RISER-EXH        x 15 5/8".. 21 5/8"   y 403 1/4"..409 1/4"
-    #     VR-M-STACK radon   x 10 1/2".. 13 1/2"   y 410 1/8"..413 1/8"
-    #     VR-M-STACK vent    x 10 1/2".. 13 1/2"   y 414 7/8"..417 7/8"
+    #     VR-M-STACK vent    x  8 1/4".. 11 3/4"   y 411 1/8"..414 5/8"
+    #     VR-M-RADON         x  9 5/8".. 13 1/8"   y 417 3/8"..420 7/8"
     #     CD-B-ATTIC-RISER        x 17 1/8".. 18 7/8"   y 413 1/8"..414 7/8"
     #     CD-B-DATA-CHASE         x 23 1/4".. 24 3/4"   y 413 1/4"..414 3/4"
     #     CD-B-SPARE-CHASE        x 28 7/8".. 31 1/8"   y 412 7/8"..415 1/8"

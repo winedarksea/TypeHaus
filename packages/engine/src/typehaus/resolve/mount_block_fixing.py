@@ -40,14 +40,14 @@ def fix_block(model: Any, block: Any, row: Any) -> Any:
     profile = panel_profile(model, wall)
     screws, backing = ((), None)
     if row.screw_ref is not None:
-        screws, backing = _screws(block, row, _backing_members(model, wall))
+        screws, backing = block_screws(block, row, backing_members(model, wall))
     return replace(
         block, head_closure=None if profile is None else FACE_CLOSURE.get(profile.key),
         sides_bear=profile is not None and not has_flats(profile), screws=screws,
         screw_product=row.screw_ref, backing=backing)
 
 
-def _backing_members(model: Any, wall: Any) -> list[_Member]:
+def backing_members(model: Any, wall: Any) -> list[_Member]:
     """Girt courses (else framing) of every wall on the block's skin line, in its stations."""
     from typehaus.resolve.framing.furring import STRAPPING_CATEGORY
     from typehaus.resolve.geometry import nominal_actual_m
@@ -71,7 +71,7 @@ def _backing_members(model: Any, wall: Any) -> list[_Member]:
     return out
 
 
-def _screws(block: Any, row: Any, members: list[_Member]
+def block_screws(block: Any, row: Any, members: list[_Member]
             ) -> tuple[tuple[tuple[float, float], ...], str | None]:
     edge, inset = row.screw_edge.meters, row.margin.meters / 2
     lo, hi, z0, z1 = block.station_lo_m, block.station_hi_m, block.z0_m, block.z1_m

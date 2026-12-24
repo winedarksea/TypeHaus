@@ -666,8 +666,8 @@ SECOND_PLACEABLES = [
     # No suite tub panel (2026-11-28): its trap is reached from RM-M-STUDY-CLOSET's ceiling below.
     # --- mechanical-shaft access panel --------------------------
     # The NW shaft (W-S-CH-W/CH-S) is the house's basement-to-attic pipe highway, not a
-    # leftover corner: VR-M-STACK's 3" combined radon/plumbing riser stands in it at
-    # (1', 34'-6") from -8'-10" to 23'-10", four vent branches tie into it, and the second
+    # leftover corner: VR-M-STACK's 3" plumbing riser and VR-M-RADON's stand in it
+    # from -8'-10", four vent branches tie into it, and the second
     # floor's own risers are meant to run it. Until now it had no opening on this storey at
     # all — RM-M-MECH's D-M-MECH is a real swing door, but that reaches the main floor's
     # segment, not this one.
