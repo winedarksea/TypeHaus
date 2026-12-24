@@ -6,6 +6,7 @@ import pytest
 from test_roof_eave_blocking import PLATE_TOP_FT, _plan
 
 from typehaus.model import (
+    Alarm,
     Assembly,
     Layer,
     LayerFunction,
@@ -18,7 +19,7 @@ from typehaus.model import (
     inch,
     pt,
 )
-from typehaus.model.enums import Occupancy
+from typehaus.model.enums import AlarmKind, Occupancy
 from typehaus.resolve import resolve
 
 
@@ -79,3 +80,12 @@ def test_only_a_soffit_with_head_under_it_lowers_the_room(underside, head_ft, bo
     full = ft(PLATE_TOP_FT).meters - inch(0.625).meters
     assert room.clear_height_m == pytest.approx(full if head_ft is None else ft(head_ft).meters)
     assert room.soffit_area_m2 / 0.09290304 == pytest.approx(boxed_sf)
+
+
+def test_an_alarm_hangs_from_the_face_over_it_not_the_rooms_lowest():
+    alarm = Alarm(uid="AL00000001", tag="AL", kind=AlarmKind.SMOKE, room="RM-BED",
+                  position=pt(ft(5), ft(5)))
+    board = ft(PLATE_TOP_FT).meters - inch(0.625).meters
+    for corner, z in (((12, 8), board), ((4, 4), ft(7).meters)):  # beside the box, under it
+        model, _ = resolve(_ranch(_soffit(ft(7), *corner), alarm))
+        assert model.alarm_heads[0].z == pytest.approx(z)
