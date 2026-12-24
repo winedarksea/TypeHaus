@@ -74,7 +74,8 @@ def sloped_plane(model: ResolvedModel, plan: Any, ceiling: ResolvedCeiling) -> S
     room = next((e for e in plan.storey_elements(ceiling.storey)
                  if getattr(e, "tag", None) == ceiling.room_ref
                  and isinstance(getattr(e, "ceiling", None), FollowRoof)), None)
-    source = room_roof_over(plan, ceiling.storey, room) if room is not None else None
+    source = (room_roof_over(model, ceiling.storey, room, Polygon(ceiling.outline))
+              if room is not None else None)
     roof = next((r for r in model.roofs if source is not None and r.tag == source.tag), None)
     if roof is None or not roof.footprint:
         return None
