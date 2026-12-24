@@ -9790,6 +9790,54 @@
 24,
 "436681d217ad"
 ],
+"geometry/82RVBX1DH3-radon-out00/body": [
+5.3721,
+5.3772044,
+2,
+"d3a95f765d3f"
+],
+"geometry/82RVBX1DH3-radon-out01/body": [
+5.3772044,
+5.39115,
+2,
+"7e79293535dc"
+],
+"geometry/82RVBX1DH3-radon-out02/body": [
+5.39115,
+5.4102,
+2,
+"44eb09c7e908"
+],
+"geometry/82RVBX1DH3-radon-out03/body": [
+5.4102,
+5.42925,
+2,
+"15630445266c"
+],
+"geometry/82RVBX1DH3-radon-out04/body": [
+5.42925,
+5.4431956,
+2,
+"36c11eb8c7ba"
+],
+"geometry/82RVBX1DH3-radon-out05/body": [
+5.4431956,
+5.4483,
+2,
+"afe449465d86"
+],
+"geometry/82RVBX1DH3-radon-riser/body": [
+-2.6924,
+5.4102,
+2,
+"9e7c98761a62"
+],
+"geometry/82RVBX1DH3-radon-term/body": [
+5.4102,
+7.493,
+2,
+"d7e2d51de2b4"
+],
 "geometry/82WVR597PA-RETURN-0-paint-head/body": [
 1.653167,
 1.653667,
@@ -10464,9 +10512,9 @@
 ],
 "geometry/90RG08DW5Y-run/body": [
 -2.8813125,
--2.6543025,
+-2.6543032,
 72,
-"13a70c3058d3"
+"033937149e84"
 ],
 "geometry/91DJWZFH4H/body": [
 -0.106426,
@@ -10499,16 +10547,16 @@
 "7f95efe976e4"
 ],
 "geometry/97GJ68XRY2-block/body": [
-7.3152,
-7.493,
+6.096,
+6.2738,
 102,
-"ef8ecb520163"
+"9ee1f7809840"
 ],
 "geometry/97GJ68XRY2/body": [
-7.350125,
-7.369175,
+6.137275,
+6.156325,
 120,
-"60b150ae37ad"
+"7d7c472ad18e"
 ],
 "geometry/9AYPA03VAE-ENDE0/body": [
 -2.7797125,
@@ -11300,7 +11348,7 @@
 -0.4064,
 8.6915244,
 48,
-"e6f707258d49"
+"e3db0b8b15b3"
 ],
 "geometry/BBVJNKQP5R-box-support/body": [
 4.240022,
@@ -20062,18 +20110,6 @@
 200,
 "ed5ca0b15ad0"
 ],
-"geometry/CAW105AAAA-pen-VR-M-STACK-radon-boot/body": [
-7.115175,
-7.312025,
-168,
-"4b23312e073e"
-],
-"geometry/CAW105AAAA-pen-VR-M-STACK-radon-sleeve/body": [
-7.15645,
-7.27075,
-200,
-"08478e8c9c29"
-],
 "geometry/CAW105AAAA-trim-w-a-n2-rake_top-3/body": [
 6.4128403,
 8.0193903,
@@ -28720,12 +28756,6 @@
 56,
 "ba5194e2061f"
 ],
-"geometry/CM-01c9dd40360b/body": [
--2.6812875,
--2.5559436,
-48,
-"ee4f1ab421e2"
-],
 "geometry/CM-02783ba80a56/body": [
 -0.301625,
 -0.244475,
@@ -29968,6 +29998,12 @@
 56,
 "ba5194e2061f"
 ],
+"geometry/CM-57dae58e1e9e/body": [
+-2.6812875,
+-2.5559436,
+48,
+"ee4f1ab421e2"
+],
 "geometry/CM-57f2ccea476b/body": [
 8.7772875,
 8.9804875,
@@ -30495,12 +30531,6 @@
 -0.3016936,
 48,
 "1db879147abe"
-],
-"geometry/CM-795ff353d973/body": [
--2.6812875,
--2.5559436,
-48,
-"ee4f1ab421e2"
 ],
 "geometry/CM-79c314be68af/body": [
 2.1796375,
@@ -32163,6 +32193,12 @@
 -0.244475,
 16,
 "af33c5b21fa6"
+],
+"geometry/CM-e8b1652d706d/body": [
+-2.6812875,
+-2.5559436,
+48,
+"ee4f1ab421e2"
 ],
 "geometry/CM-e93788539f7b/body": [
 2.74447,
@@ -35428,96 +35464,6 @@
 120,
 "6e21e241aba9"
 ],
-"geometry/CMVR01AAAA-radon-jog00/body": [
-5.9055,
-5.9106044,
-2,
-"8bbbf6b27c78"
-],
-"geometry/CMVR01AAAA-radon-jog01/body": [
-5.9106044,
-5.92455,
-2,
-"0cb06129173c"
-],
-"geometry/CMVR01AAAA-radon-jog02/body": [
-5.92455,
-5.9436,
-2,
-"6a6ff692b2b3"
-],
-"geometry/CMVR01AAAA-radon-jog03/body": [
-5.9436,
-5.96265,
-2,
-"f103ed648686"
-],
-"geometry/CMVR01AAAA-radon-jog04/body": [
-5.96265,
-5.9765956,
-2,
-"70500c5b1c58"
-],
-"geometry/CMVR01AAAA-radon-jog05/body": [
-5.9765956,
-5.9817,
-2,
-"c794dc00143c"
-],
-"geometry/CMVR01AAAA-radon-out00/body": [
-7.1755,
-7.1806044,
-2,
-"df06c55da7bc"
-],
-"geometry/CMVR01AAAA-radon-out01/body": [
-7.1806044,
-7.19455,
-2,
-"7ec1e6a1e0ab"
-],
-"geometry/CMVR01AAAA-radon-out02/body": [
-7.19455,
-7.2136,
-2,
-"1466a1613edd"
-],
-"geometry/CMVR01AAAA-radon-out03/body": [
-7.2136,
-7.23265,
-2,
-"e029cd75baeb"
-],
-"geometry/CMVR01AAAA-radon-out04/body": [
-7.23265,
-7.2465956,
-2,
-"a33d82b404dd"
-],
-"geometry/CMVR01AAAA-radon-out05/body": [
-7.2465956,
-7.2517,
-2,
-"c4b1493c307a"
-],
-"geometry/CMVR01AAAA-radon-riser/body": [
--2.6924,
-5.9436,
-2,
-"76ce1d8e4bed"
-],
-"geometry/CMVR01AAAA-radon-riser2/body": [
-5.9436,
-7.2136,
-2,
-"b2301f071c5b"
-],
-"geometry/CMVR01AAAA-radon-term/body": [
-7.2136,
-8.3081384,
-2,
-"abbe309b048a"
-],
 "geometry/CMVR01AAAA-vent-jog00/body": [
 5.9055,
 5.9106044,
@@ -36455,6 +36401,18 @@
 "6be4faac9cfd"
 ],
 "geometry/CMW101AAAA::framing/member:stud-007": [
+0.05715,
+2.670175,
+8,
+"6be4faac9cfd"
+],
+"geometry/CMW101AAAA::framing/member:stud-strap-0": [
+0.05715,
+2.670175,
+8,
+"6be4faac9cfd"
+],
+"geometry/CMW101AAAA::framing/member:stud-strap-1": [
 0.05715,
 2.670175,
 8,
@@ -37625,6 +37583,12 @@
 "6be4faac9cfd"
 ],
 "geometry/CMW102AAAA::framing/member:stud-002": [
+0.05715,
+2.670175,
+8,
+"6be4faac9cfd"
+],
+"geometry/CMW102AAAA::framing/member:stud-strap-0": [
 0.05715,
 2.670175,
 8,
@@ -39652,6 +39616,12 @@
 8,
 "6be4faac9cfd"
 ],
+"geometry/CMW103AAAA::framing/member:stud-strap-0": [
+0.05715,
+2.670175,
+8,
+"6be4faac9cfd"
+],
 "geometry/CMW105AAAA-basestrip-1-0/body": [
 -0.3186063,
 -0.3151689,
@@ -40607,6 +40577,12 @@
 "6be4faac9cfd"
 ],
 "geometry/CMW105AAAA::framing/member:stud-005": [
+0.05715,
+2.670175,
+8,
+"6be4faac9cfd"
+],
+"geometry/CMW105AAAA::framing/member:stud-strap-0": [
 0.05715,
 2.670175,
 8,
@@ -46853,6 +46829,12 @@
 "6be4faac9cfd"
 ],
 "geometry/CMW135AAAA::framing/member:stud-004": [
+0.05715,
+2.670175,
+8,
+"6be4faac9cfd"
+],
+"geometry/CMW135AAAA::framing/member:stud-strap-0": [
 0.05715,
 2.670175,
 8,
@@ -65499,6 +65481,24 @@
 3.1631128,
 8,
 "e4e858a93bc7"
+],
+"geometry/CSW153AAAA-pen-VR-M-RADON-radon-block/body": [
+5.286375,
+5.534025,
+206,
+"52f1206d0ae7"
+],
+"geometry/CSW153AAAA-pen-VR-M-RADON-radon-boot/body": [
+5.311775,
+5.508625,
+168,
+"e0e4ce358062"
+],
+"geometry/CSW153AAAA-pen-VR-M-RADON-radon-sleeve/body": [
+5.35305,
+5.46735,
+200,
+"3d34bd995dbb"
 ],
 "geometry/CSW153AAAA/layer:cladding": [
 3.048,
@@ -84856,36 +84856,6 @@
 8,
 "cc373622f114"
 ],
-"geometry/Z4NRTGEDY5::framing/member:door-block-D-B-SUNKEN--1-0": [
--2.4050625,
--2.3669625,
-8,
-"5b48a116cbff"
-],
-"geometry/Z4NRTGEDY5::framing/member:door-block-D-B-SUNKEN--1-1": [
--1.7446625,
--1.7065625,
-8,
-"9b0c83356b09"
-],
-"geometry/Z4NRTGEDY5::framing/member:door-block-D-B-SUNKEN--1-2": [
--1.6430625,
--1.6049625,
-8,
-"58cb0fef9e68"
-],
-"geometry/Z4NRTGEDY5::framing/member:door-block-D-B-SUNKEN--1-3": [
--1.6049625,
--1.5668625,
-8,
-"c6e39f5b4c4f"
-],
-"geometry/Z4NRTGEDY5::framing/member:door-block-D-B-SUNKEN--1-4": [
--0.8810625,
--0.8429625,
-8,
-"7c6befb9f8de"
-],
 "geometry/Z4NRTGEDY5::framing/member:door-block-D-B-SUNKEN-1-0": [
 -2.4050625,
 -2.3669625,
@@ -85145,6 +85115,12 @@
 "0bc4a3174cbf"
 ],
 "geometry/Z4NRTGEDY5::framing/member:stud-001": [
+-2.5574625,
+-0.377825,
+8,
+"0bc4a3174cbf"
+],
+"geometry/Z4NRTGEDY5::framing/member:stud-strap-0": [
 -2.5574625,
 -0.377825,
 8,
@@ -85427,16 +85403,16 @@
 "142a29c1e458"
 ],
 "geometry/ZRBRXDKJVF-block/body": [
-7.7724,
-7.961545,
+6.40715,
+6.589945,
 98,
-"29a34204f714"
+"4b95061f3246"
 ],
 "geometry/ZRBRXDKJVF/body": [
-7.851775,
-7.870825,
+6.486525,
+6.505575,
 120,
-"0a3bd81b122a"
+"cca6ce2451a0"
 ],
 "geometry/ZRX43DK6G2-anchors1/body": [
 5.9944,
@@ -100085,6 +100061,18 @@
 2,
 "a57cf2e964c3"
 ],
+"member/CMW101AAAA/stud-strap-0": [
+0.05715,
+2.670175,
+2,
+"a57cf2e964c3"
+],
+"member/CMW101AAAA/stud-strap-1": [
+0.05715,
+2.670175,
+2,
+"a57cf2e964c3"
+],
 "member/CMW101AAAA/tee-N-M-S1-block-00": [
 0.66675,
 0.70485,
@@ -101106,6 +101094,12 @@
 "a57cf2e964c3"
 ],
 "member/CMW102AAAA/stud-002": [
+0.05715,
+2.670175,
+2,
+"a57cf2e964c3"
+],
+"member/CMW102AAAA/stud-strap-0": [
 0.05715,
 2.670175,
 2,
@@ -102989,6 +102983,12 @@
 2,
 "a57cf2e964c3"
 ],
+"member/CMW103AAAA/stud-strap-0": [
+0.05715,
+2.670175,
+2,
+"a57cf2e964c3"
+],
 "member/CMW105AAAA/backing-0-000-box-0": [
 0.3048,
 0.48895,
@@ -103818,6 +103818,12 @@
 "a57cf2e964c3"
 ],
 "member/CMW105AAAA/stud-005": [
+0.05715,
+2.670175,
+2,
+"a57cf2e964c3"
+],
+"member/CMW105AAAA/stud-strap-0": [
 0.05715,
 2.670175,
 2,
@@ -108996,6 +109002,12 @@
 "a57cf2e964c3"
 ],
 "member/CMW135AAAA/stud-004": [
+0.05715,
+2.670175,
+2,
+"a57cf2e964c3"
+],
+"member/CMW135AAAA/stud-strap-0": [
 0.05715,
 2.670175,
 2,
@@ -125147,36 +125159,6 @@
 2,
 "c8628fdcd4ec"
 ],
-"member/Z4NRTGEDY5/door-block-D-B-SUNKEN--1-0": [
--2.4050625,
--2.3669625,
-2,
-"0f88a1d711a9"
-],
-"member/Z4NRTGEDY5/door-block-D-B-SUNKEN--1-1": [
--1.7446625,
--1.7065625,
-2,
-"7c5f9a7023ec"
-],
-"member/Z4NRTGEDY5/door-block-D-B-SUNKEN--1-2": [
--1.6430625,
--1.6049625,
-2,
-"4bc9b2a964b2"
-],
-"member/Z4NRTGEDY5/door-block-D-B-SUNKEN--1-3": [
--1.6049625,
--1.5668625,
-2,
-"a5b08f07794a"
-],
-"member/Z4NRTGEDY5/door-block-D-B-SUNKEN--1-4": [
--0.8810625,
--0.8429625,
-2,
-"a3e9f1d9d654"
-],
 "member/Z4NRTGEDY5/door-block-D-B-SUNKEN-1-0": [
 -2.4050625,
 -2.3669625,
@@ -125441,6 +125423,12 @@
 2,
 "f948381c109e"
 ],
+"member/Z4NRTGEDY5/stud-strap-0": [
+-2.5574625,
+-0.377825,
+2,
+"f948381c109e"
+],
 "member/ZEF56D047J/backing-0-000": [
 6.930898,
 7.115048,
@@ -125537,16 +125525,16 @@
 "mount_blocks/MB-CN-A-LEADER-W2/z1_m": 3.4417,
 "mount_blocks/MB-CN-A-LEADER-W3/z0_m": 5.0927,
 "mount_blocks/MB-CN-A-LEADER-W3/z1_m": 5.2705,
-"mount_blocks/MB-CN-M-RADON-CLAMP1/z0_m": 7.3152,
-"mount_blocks/MB-CN-M-RADON-CLAMP1/z1_m": 7.493,
+"mount_blocks/MB-CN-M-RADON-CLAMP1/z0_m": 6.096,
+"mount_blocks/MB-CN-M-RADON-CLAMP1/z1_m": 6.2738,
 "mount_blocks/MB-CN-M-RADON-CLAMP2/top_z": [
-7.898045,
-7.961545,
+6.526445,
+6.589945,
 2,
-"b55bb9e37108"
+"cebb161c0cb0"
 ],
-"mount_blocks/MB-CN-M-RADON-CLAMP2/z0_m": 7.7724,
-"mount_blocks/MB-CN-M-RADON-CLAMP2/z1_m": 7.961545,
+"mount_blocks/MB-CN-M-RADON-CLAMP2/z0_m": 6.40715,
+"mount_blocks/MB-CN-M-RADON-CLAMP2/z1_m": 6.589945,
 "mount_blocks/MB-CN-M-VENT-CLAMP1/z0_m": 7.33425,
 "mount_blocks/MB-CN-M-VENT-CLAMP1/z1_m": 7.51205,
 "mount_blocks/MB-CN-M-VENT-CLAMP2/top_z": [
@@ -125573,6 +125561,8 @@
 "mount_blocks/MB-ED-M-IBT/z1_m": -0.139446,
 "mount_blocks/MB-ED-M-RSD-INIT/z0_m": 0.4572,
 "mount_blocks/MB-ED-M-RSD-INIT/z1_m": 0.688975,
+"mount_blocks/MB-VR-M-RADON-radon/z0_m": 5.286375,
+"mount_blocks/MB-VR-M-RADON-radon/z1_m": 5.534025,
 "mount_blocks/MF-ED-A-RADON-RC/z0_m": 6.6675,
 "mount_blocks/MF-ED-A-RADON-RC/z1_m": 6.837426,
 "mount_blocks/MF-ED-M-DOORBELL/z0_m": 1.1938,
@@ -128268,10 +128258,10 @@
 "solids/CN-M-N2-PACK-END-5/z1_m": -0.0381,
 "solids/CN-M-N2-PACK-END-6/z0_m": -0.1524,
 "solids/CN-M-N2-PACK-END-6/z1_m": -0.0381,
-"solids/CN-M-RADON-CLAMP1/z0_m": 7.350125,
-"solids/CN-M-RADON-CLAMP1/z1_m": 7.369175,
-"solids/CN-M-RADON-CLAMP2/z0_m": 7.851775,
-"solids/CN-M-RADON-CLAMP2/z1_m": 7.870825,
+"solids/CN-M-RADON-CLAMP1/z0_m": 6.137275,
+"solids/CN-M-RADON-CLAMP1/z1_m": 6.156325,
+"solids/CN-M-RADON-CLAMP2/z0_m": 6.486525,
+"solids/CN-M-RADON-CLAMP2/z1_m": 6.505575,
 "solids/CN-M-VENT-CLAMP1/z0_m": 7.419975,
 "solids/CN-M-VENT-CLAMP1/z1_m": 7.439025,
 "solids/CN-M-VENT-CLAMP2/z0_m": 7.673975,
@@ -132370,10 +132360,10 @@
 "solids/MB-CN-A-LEADER-W2/z1_m": 3.4417,
 "solids/MB-CN-A-LEADER-W3/z0_m": 5.0927,
 "solids/MB-CN-A-LEADER-W3/z1_m": 5.2705,
-"solids/MB-CN-M-RADON-CLAMP1/z0_m": 7.3152,
-"solids/MB-CN-M-RADON-CLAMP1/z1_m": 7.493,
-"solids/MB-CN-M-RADON-CLAMP2/z0_m": 7.7724,
-"solids/MB-CN-M-RADON-CLAMP2/z1_m": 7.961545,
+"solids/MB-CN-M-RADON-CLAMP1/z0_m": 6.096,
+"solids/MB-CN-M-RADON-CLAMP1/z1_m": 6.2738,
+"solids/MB-CN-M-RADON-CLAMP2/z0_m": 6.40715,
+"solids/MB-CN-M-RADON-CLAMP2/z1_m": 6.589945,
 "solids/MB-CN-M-VENT-CLAMP1/z0_m": 7.33425,
 "solids/MB-CN-M-VENT-CLAMP1/z1_m": 7.51205,
 "solids/MB-CN-M-VENT-CLAMP2/z0_m": 7.5946,
@@ -132394,6 +132384,8 @@
 "solids/MB-ED-M-IBT/z1_m": -0.139446,
 "solids/MB-ED-M-RSD-INIT/z0_m": 0.4572,
 "solids/MB-ED-M-RSD-INIT/z1_m": 0.688975,
+"solids/MB-VR-M-RADON-radon/z0_m": 5.286375,
+"solids/MB-VR-M-RADON-radon/z1_m": 5.534025,
 "solids/MJ-SG-CURB-1/z0_m": -2.7924125,
 "solids/MJ-SG-CURB-1/z1_m": -2.7797125,
 "solids/MJ-SG-E1-STEM-1/z0_m": -2.7797125,
@@ -133633,7 +133625,7 @@
 "solids/PR-B-MAIN-DRAIN-RUN/z0_m": -3.3443001,
 "solids/PR-B-MAIN-DRAIN-RUN/z1_m": -0.3560248,
 "solids/PR-B-RADON-LEG-RUN/z0_m": -2.8813125,
-"solids/PR-B-RADON-LEG-RUN/z1_m": -2.6543025,
+"solids/PR-B-RADON-LEG-RUN/z1_m": -2.6543032,
 "solids/PR-B-RFG-HP2-GYM-COVER-1/z0_m": -0.3113892,
 "solids/PR-B-RFG-HP2-GYM-COVER-1/z1_m": -0.0975508,
 "solids/PR-B-RFG-HP2-GYM-RUN/z0_m": -0.5794375,
@@ -135460,36 +135452,22 @@
 "solids/TRL-W-S-W3/z1_m": 0.4352927,
 "solids/TRL-W-S-W4/z0_m": 0.8861427,
 "solids/TRL-W-S-W4/z1_m": 0.8924927,
-"solids/VR-M-STACK-radon-CHASE/z0_m": -2.6924,
-"solids/VR-M-STACK-radon-CHASE/z1_m": 5.9436,
-"solids/VR-M-STACK-radon-CHASE2/z0_m": 5.9436,
-"solids/VR-M-STACK-radon-CHASE2/z1_m": 7.2136,
-"solids/VR-M-STACK-radon-JOG1/z0_m": 5.9055,
-"solids/VR-M-STACK-radon-JOG1/z1_m": 5.9106044,
-"solids/VR-M-STACK-radon-JOG2/z0_m": 5.9106044,
-"solids/VR-M-STACK-radon-JOG2/z1_m": 5.92455,
-"solids/VR-M-STACK-radon-JOG3/z0_m": 5.92455,
-"solids/VR-M-STACK-radon-JOG3/z1_m": 5.9436,
-"solids/VR-M-STACK-radon-JOG4/z0_m": 5.9436,
-"solids/VR-M-STACK-radon-JOG4/z1_m": 5.96265,
-"solids/VR-M-STACK-radon-JOG5/z0_m": 5.96265,
-"solids/VR-M-STACK-radon-JOG5/z1_m": 5.9765956,
-"solids/VR-M-STACK-radon-JOG6/z0_m": 5.9765956,
-"solids/VR-M-STACK-radon-JOG6/z1_m": 5.9817,
-"solids/VR-M-STACK-radon-OUT1/z0_m": 7.1755,
-"solids/VR-M-STACK-radon-OUT1/z1_m": 7.1806044,
-"solids/VR-M-STACK-radon-OUT2/z0_m": 7.1806044,
-"solids/VR-M-STACK-radon-OUT2/z1_m": 7.19455,
-"solids/VR-M-STACK-radon-OUT3/z0_m": 7.19455,
-"solids/VR-M-STACK-radon-OUT3/z1_m": 7.2136,
-"solids/VR-M-STACK-radon-OUT4/z0_m": 7.2136,
-"solids/VR-M-STACK-radon-OUT4/z1_m": 7.23265,
-"solids/VR-M-STACK-radon-OUT5/z0_m": 7.23265,
-"solids/VR-M-STACK-radon-OUT5/z1_m": 7.2465956,
-"solids/VR-M-STACK-radon-OUT6/z0_m": 7.2465956,
-"solids/VR-M-STACK-radon-OUT6/z1_m": 7.2517,
-"solids/VR-M-STACK-radon-TERM/z0_m": 7.2136,
-"solids/VR-M-STACK-radon-TERM/z1_m": 8.3081384,
+"solids/VR-M-RADON-radon-CHASE/z0_m": -2.6924,
+"solids/VR-M-RADON-radon-CHASE/z1_m": 5.4102,
+"solids/VR-M-RADON-radon-OUT1/z0_m": 5.3721,
+"solids/VR-M-RADON-radon-OUT1/z1_m": 5.3772044,
+"solids/VR-M-RADON-radon-OUT2/z0_m": 5.3772044,
+"solids/VR-M-RADON-radon-OUT2/z1_m": 5.39115,
+"solids/VR-M-RADON-radon-OUT3/z0_m": 5.39115,
+"solids/VR-M-RADON-radon-OUT3/z1_m": 5.4102,
+"solids/VR-M-RADON-radon-OUT4/z0_m": 5.4102,
+"solids/VR-M-RADON-radon-OUT4/z1_m": 5.42925,
+"solids/VR-M-RADON-radon-OUT5/z0_m": 5.42925,
+"solids/VR-M-RADON-radon-OUT5/z1_m": 5.4431956,
+"solids/VR-M-RADON-radon-OUT6/z0_m": 5.4431956,
+"solids/VR-M-RADON-radon-OUT6/z1_m": 5.4483,
+"solids/VR-M-RADON-radon-TERM/z0_m": 5.4102,
+"solids/VR-M-RADON-radon-TERM/z1_m": 7.493,
 "solids/VR-M-STACK-vent-CHASE/z0_m": -2.6924,
 "solids/VR-M-STACK-vent-CHASE/z1_m": 5.9436,
 "solids/VR-M-STACK-vent-CHASE2-INC/z0_m": 6.2484,
@@ -137308,14 +137286,14 @@
 "solids/WP-PR-M-RFG-HP3-STAIR-W-M-N3B-INLET/z1_m": -0.0575273,
 "solids/WP-PR-M-RFG-HP3-STAIR-W-M-N3B-SLEEVE/z0_m": -0.1718273,
 "solids/WP-PR-M-RFG-HP3-STAIR-W-M-N3B-SLEEVE/z1_m": -0.0829273,
+"solids/WP-VR-M-RADON-radon-W-S-N3B-BOOT/z0_m": 5.311775,
+"solids/WP-VR-M-RADON-radon-W-S-N3B-BOOT/z1_m": 5.508625,
+"solids/WP-VR-M-RADON-radon-W-S-N3B-SLEEVE/z0_m": 5.35305,
+"solids/WP-VR-M-RADON-radon-W-S-N3B-SLEEVE/z1_m": 5.46735,
 "solids/WP-VR-M-STACK-4in-vent-W-A-N2-BOOT/z0_m": 7.096125,
 "solids/WP-VR-M-STACK-4in-vent-W-A-N2-BOOT/z1_m": 7.331075,
 "solids/WP-VR-M-STACK-4in-vent-W-A-N2-SLEEVE/z0_m": 7.1294625,
 "solids/WP-VR-M-STACK-4in-vent-W-A-N2-SLEEVE/z1_m": 7.2977375,
-"solids/WP-VR-M-STACK-radon-W-A-N2-BOOT/z0_m": 7.115175,
-"solids/WP-VR-M-STACK-radon-W-A-N2-BOOT/z1_m": 7.312025,
-"solids/WP-VR-M-STACK-radon-W-A-N2-SLEEVE/z0_m": 7.15645,
-"solids/WP-VR-M-STACK-radon-W-A-N2-SLEEVE/z1_m": 7.27075,
 "stairs/ST-B2M/arrival_elevation_m": 0.02605,
 "stairs/ST-B2M/base_elevation_m": -2.7797125,
 "stairs/ST-BW-ENTRY/arrival_elevation_m": 0.0,
@@ -137353,8 +137331,8 @@
 "wall_penetrations/WP-PR-M-RFG-HP2-LIVING-W-M-S2/z_m": -0.1016,
 "wall_penetrations/WP-PR-M-RFG-HP3-STAIR-W-M-N3B/z_m": -0.1273773,
 "wall_penetrations/WP-PR-S-CW-BALCONY-HYD-CU-W-S-S1/z_m": 3.6786566,
+"wall_penetrations/WP-VR-M-RADON-radon-W-S-N3B/z_m": 5.4102,
 "wall_penetrations/WP-VR-M-STACK-4in-vent-W-A-N2/z_m": 7.2136,
-"wall_penetrations/WP-VR-M-STACK-radon-W-A-N2/z_m": 7.2136,
 "walls/W-A-BA-E/plate_seat_z_m": 6.11505,
 "walls/W-A-BA-E/top_z0_m": 7.629525,
 "walls/W-A-BA-E/top_z1_m": 7.629525,

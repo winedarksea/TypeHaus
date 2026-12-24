@@ -3,7 +3,7 @@
 **House:** Catlin House  
 **Trade:** Framing  
 **Engine:** 0.1.2  
-**Model hash:** c461188ec7fcd83d  
+**Model hash:** 8cfde4e457820218  
 **Lines:** 274
 
 Sticks by size with piece counts, sheet goods by the sheet, the structural hardware, the decks and their boards, and the tape on every member top. Trusses and engineered wood are called out by the profile. Set the windows and exterior doors (supplied under Windows and doors).
@@ -79,7 +79,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | 2x4 KDAT southern yellow pine No. 2 (treated exterior framing), 20' (2x4:kdat) | 22 | pc | girt strapping | 440 LF | building |
 | 2x4 Pressure-treated southern yellow pine No. 2 (sill plate), 8' (2x4:pt-syp) | 4 | pc | plate | 32 LF | building |
 | 2x4 SPF No. 2 & Btr framing lumber, 8' (2x4:spf) | 17 | pc | blocking, ceiling furring, girt strapping | 136 LF | building |
-| 2x6 SPF No. 2 & Btr framing lumber, 92 5/8" PET (2x6) | 120 | pc | corner stud, king stud, stud | 926.2 LF | building |
+| 2x6 SPF No. 2 & Btr framing lumber, 92 5/8" PET (2x6) | 121 | pc | corner stud, king stud, stud | 934 LF | building |
 | 2x6 SPF No. 2 & Btr framing lumber, 8' (2x6) | 389 | pc | blocking, corner stud, cripple stud, door blocking, header, jack stud, king stud, plate, raked top plate, sill, strongback, stud | 3112 LF | building |
 | 2x6 SPF No. 2 & Btr framing lumber, 104 5/8" PET (2x6) | 210 | pc | corner stud, king stud, stud | 1830.9 LF | building |
 | 2x6 SPF No. 2 & Btr framing lumber, 116 5/8" PET (2x6) | 6 | pc | king stud, stud | 58.3 LF | building |
@@ -95,7 +95,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | 2x6 KDAT southern yellow pine No. 2 (treated exterior framing), 10' (2x6:kdat) | 6 | pc | plate, girt strapping | 60 LF | building |
 | 2x6 KDAT southern yellow pine No. 2 (treated exterior framing), 14' (2x6:kdat) | 1 | pc | girt strapping | 14 LF | building |
 | 2x6 Laminated strand lumber, 8' (2x6:lsl) | 69 | pc | cripple stud, door blocking, jack stud | 552 LF | building |
-| 2x6 Laminated strand lumber, 104 5/8" PET (2x6:lsl) | 135 | pc | corner stud, king stud, stud | 1177 LF | building |
+| 2x6 Laminated strand lumber, 104 5/8" PET (2x6:lsl) | 141 | pc | corner stud, king stud, stud | 1229.3 LF | building |
 | 2x6 Red oak 8/4, custom-milled S4S to 1 1/2", 8' (2x6:oak-8q) | 4 | pc | blocking | 32 LF | building |
 | 2x6 Pressure-treated southern yellow pine No. 2 (sill plate), 8' (2x6:pt-syp) | 11 | pc | plate | 88 LF | building |
 | 2x6 Pressure-treated southern yellow pine No. 2 (sill plate), 10' (2x6:pt-syp) | 1 | pc | plate | 10 LF | building |
@@ -123,7 +123,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | CDX sheathing plywood, 4- or 5-ply, Exposure 1, 19/32" roof (cdx-plywood:roof) | 49 | sheets 4x8 | 49 sheets 4x8 over 1544.4 SF net | building |
 | LP SmartSide 38 Series 3/8" Brushed Smooth primed panel siding, 4x8, vertical, 3/8" cladding panel (lp-smartside-smooth-panel:cladding panel) | 5 | sheets 4x8 | 5 sheets 4x8 over 86.4 SF net | building |
 | 3/4" plywood subfloor, 3/4" fireblock (plywood-subfloor:fireblock) | 1 | sheets 4x8 | 1 sheets 4x8 over 10.6 SF net | building |
-| 3/4" plywood subfloor, 3/4" subfloor (plywood-subfloor:subfloor) | 109 | sheets 4x8 | 109 sheets 4x8 over 3487.4 SF net | building |
+| 3/4" plywood subfloor, 3/4" subfloor (plywood-subfloor:subfloor) | 110 | sheets 4x8 | 110 sheets 4x8 over 3488.7 SF net | building |
 | Structural 1 plywood, 7/8" bearing stiffener rip (struct-1-plywood:bearing stiffener rip) | 3 | sheets 4x8 | 3 sheets 4x8 over 74.7 SF net | building |
 | Structural 1 plywood, 3/8" buck rip (struct-1-plywood:buck rip) | 19 | sheets 4x8 | 19 sheets 4x8 over 463.5 SF net | building |
 | Structural 1 plywood, 1/2" interior wall (struct-1-plywood:interior wall) | 2 | sheets 4x8 | 2 sheets 4x8 over 27.4 SF net | building |
@@ -138,7 +138,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | HDG smooth-shank connector nail, 0.131in x 1.5in (0.131x1.5 connector nail:connector fasteners) | 84 | ea |  | building |
 | HDG smooth-shank connector nail, 0.148in x 1.5in (0.148x1.5 connector nail:connector fasteners) | 966 | ea |  | building |
 | HDG 10d common nail, 0.148in x 3in, ASTM A153 (10d common 0.148x3:connector fasteners) | 40 | ea |  | building |
-| HDG 10d common nail, 0.148in x 3in, ASTM A153 (10d common 0.148x3:treated framing nails (allowance)) | 899 | ea |  | building |
+| HDG 10d common nail, 0.148in x 3in, ASTM A153 (10d common 0.148x3:treated framing nails (allowance)) | 901 | ea |  | building |
 | HDG smooth-shank strap nail, 0.148in x 2.5in (10d short common 0.148x2.5:connector fasteners) | 26 | ea |  | building |
 | HDG smooth-shank strap nail, 0.148in x 2.5in (10d short common 0.148x2.5:diaphragm joint strap nails) | 72 | ea |  | building |
 | HDG 16d common nail, 0.162in x 3.5in (16d common 0.162x3.5:connector fasteners) | 260 | ea |  | building |
@@ -236,7 +236,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | SDWS Timber Screw (0.220 in shank), ridge plate to wall top plates (SDWS22600DB:ridge plate) | 38 | ea |  | building |
 | SDWS Timber Screw (0.220 in shank), stringer through spacer to stud (SDWS22600DB:stair stringer spacers) | 8 | ea |  | building |
 | SP4Z stud plate tie (2x4, ZMAX) (SP4Z:framed exterior wall) | 6 | ea |  | building |
-| SP6 stud plate tie (2x6) (SP6:framed exterior wall) | 333 | ea |  | building |
+| SP6 stud plate tie (2x6) (SP6:framed exterior wall) | 340 | ea |  | building |
 | 3/8 in Type 316 stainless through-bolt with nut and washer (SS316-BOLT-38:modeled connector) | 4 | ea |  | building |
 | 3-1/2 in square 316 stainless beam standoff shim pack, 1/2 in to 1 in (SS316-SHIM-35:modeled connector) | 13 | ea |  | building |
 | SCNR ring-shank connector nail, 0.148in x 3in, Type 316 (SSA10D:connector fasteners) | 192 | ea |  | building |
@@ -248,7 +248,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | Titen HD 1/2 in x 6 in Type 316 stainless screw anchor, deck ledger to concrete (THD50600H6SS:modeled connector) | 18 | ea |  | building |
 | TimberLOK heavy-duty wood screw (0.189 in shank) (TLOK08:eave gutter girt standoffs) | 76 | ea |  | building |
 | TimberLOK heavy-duty wood screw (0.189 in shank) (TLOK08:girt wall blocks) | 1,215 | ea |  | building |
-| Strong-Drive WSV SUBFLOOR screw, #9 x 2-1/2in (WSV212S:sheathing nails) | 4,688 | ea |  | building |
+| Strong-Drive WSV SUBFLOOR screw, #9 x 2-1/2in (WSV212S:sheathing nails) | 4,690 | ea |  | building |
 
 ## Other structural solids
 
@@ -666,4 +666,4 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 
 | allowance | quantity | unit |
 |---|---|---|
-| Framing subfloor adhesive (framing-subfloor-adhesive) | 109 | ea |
+| Framing subfloor adhesive (framing-subfloor-adhesive) | 110 | ea |

@@ -9774,15 +9774,15 @@
           -19.937500000000004
         ],
         [
-          533.5579637096774,
+          528.9007056451613,
           -19.937500000000004
         ],
         [
-          595.3842773437499,
+          590.8725585937499,
           -19.937500000000004
         ],
         [
-          600.6224798387096,
+          595.9652217741935,
           -19.937500000000004
         ],
         [
@@ -9806,15 +9806,15 @@
           -23.937500000000004
         ],
         [
-          600.6224798387096,
+          595.9652217741935,
           -23.937500000000004
         ],
         [
-          595.3842773437499,
+          590.8725585937499,
           -23.937500000000004
         ],
         [
-          533.5579637096774,
+          528.9007056451613,
           -23.937500000000004
         ],
         [
@@ -9866,15 +9866,15 @@
           -19.937500000000004
         ],
         [
-          533.5579637096774,
+          528.9007056451613,
           -19.937500000000004
         ],
         [
-          595.3842773437499,
+          590.8725585937499,
           -19.937500000000004
         ],
         [
-          600.6224798387096,
+          595.9652217741935,
           -19.937500000000004
         ],
         [
@@ -9898,15 +9898,15 @@
           -23.937500000000004
         ],
         [
-          600.6224798387096,
+          595.9652217741935,
           -23.937500000000004
         ],
         [
-          595.3842773437499,
+          590.8725585937499,
           -23.937500000000004
         ],
         [
-          533.5579637096774,
+          528.9007056451613,
           -23.937500000000004
         ],
         [
@@ -19621,6 +19621,508 @@
     },
     {
       "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          430.00000000000006,
+          97.87499999999999
+        ],
+        [
+          432.00000000000006,
+          97.87499999999999
+        ],
+        [
+          432.00000000000006,
+          109.75
+        ],
+        [
+          430.00000000000006,
+          109.75
+        ]
+      ],
+      "pattern": "SOLID",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-DETL-CMPT",
+      "uid": "CR-W202AAAAAA-FS-UPPER-rimfoam",
+      "material": "spray-foam",
+      "fill": "#dcebe4"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          430.00000000000006,
+          97.87499999999999
+        ],
+        [
+          432.00000000000006,
+          97.87499999999999
+        ],
+        [
+          432.00000000000006,
+          109.75
+        ],
+        [
+          430.00000000000006,
+          109.75
+        ]
+      ],
+      "layer": "A-DETL-CMPT",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "CR-W202AAAAAA-FS-UPPER-rimfoam",
+      "tag": "detail-component:rim-cavity-foam"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          0.0,
+          97.87499999999999
+        ],
+        [
+          2.0,
+          97.87499999999999
+        ],
+        [
+          2.0,
+          109.75
+        ],
+        [
+          0.0,
+          109.75
+        ]
+      ],
+      "pattern": "SOLID",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-DETL-CMPT",
+      "uid": "CR-SCTQD7E8P8-FS-UPPER-rimfoam",
+      "material": "spray-foam",
+      "fill": "#dcebe4"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          0.0,
+          97.87499999999999
+        ],
+        [
+          2.0,
+          97.87499999999999
+        ],
+        [
+          2.0,
+          109.75
+        ],
+        [
+          0.0,
+          109.75
+        ]
+      ],
+      "layer": "A-DETL-CMPT",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "CR-SCTQD7E8P8-FS-UPPER-rimfoam",
+      "tag": "detail-component:rim-cavity-foam"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          426.50000000000006,
+          -11.875
+        ],
+        [
+          430.00000000000006,
+          -11.875
+        ],
+        [
+          430.00000000000006,
+          0.0
+        ],
+        [
+          426.50000000000006,
+          0.0
+        ]
+      ],
+      "pattern": "SOLID",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-DETL-CMPT",
+      "uid": "CR-W102AAAAAA-FS-MAIN-rimbatt",
+      "material": "fiberglass-r13",
+      "fill": "#f4f1e6"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          429.7200000000001,
+          -11.875
+        ],
+        [
+          426.78000000000003,
+          -9.895833333333334
+        ],
+        [
+          429.7200000000001,
+          -7.916666666666667
+        ],
+        [
+          426.78000000000003,
+          -5.9375
+        ],
+        [
+          429.7200000000001,
+          -3.958333333333334
+        ],
+        [
+          426.78000000000003,
+          -1.979166666666666
+        ],
+        [
+          429.7200000000001,
+          0.0
+        ]
+      ],
+      "layer": "A-WALL-PATT",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": null,
+      "tag": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          426.50000000000006,
+          -11.875
+        ],
+        [
+          430.00000000000006,
+          -11.875
+        ],
+        [
+          430.00000000000006,
+          0.0
+        ],
+        [
+          426.50000000000006,
+          0.0
+        ]
+      ],
+      "layer": "A-DETL-CMPT",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "CR-W102AAAAAA-FS-MAIN-rimbatt",
+      "tag": "detail-component:rim-cavity-batt"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          2.0,
+          -11.875
+        ],
+        [
+          5.5,
+          -11.875
+        ],
+        [
+          5.5,
+          0.0
+        ],
+        [
+          2.0,
+          0.0
+        ]
+      ],
+      "pattern": "SOLID",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-DETL-CMPT",
+      "uid": "CR-JPQ010GK4H-FS-MAIN-rimbatt",
+      "material": "fiberglass-r13",
+      "fill": "#f4f1e6"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          5.220000000000001,
+          -11.875
+        ],
+        [
+          2.2800000000000002,
+          -9.895833333333334
+        ],
+        [
+          5.220000000000001,
+          -7.916666666666667
+        ],
+        [
+          2.2800000000000002,
+          -5.9375
+        ],
+        [
+          5.220000000000001,
+          -3.958333333333334
+        ],
+        [
+          2.2800000000000002,
+          -1.979166666666666
+        ],
+        [
+          5.220000000000001,
+          0.0
+        ]
+      ],
+      "layer": "A-WALL-PATT",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": null,
+      "tag": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          2.0,
+          -11.875
+        ],
+        [
+          5.5,
+          -11.875
+        ],
+        [
+          5.5,
+          0.0
+        ],
+        [
+          2.0,
+          0.0
+        ]
+      ],
+      "layer": "A-DETL-CMPT",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "CR-JPQ010GK4H-FS-MAIN-rimbatt",
+      "tag": "detail-component:rim-cavity-batt"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          426.50000000000006,
+          97.87499999999999
+        ],
+        [
+          430.00000000000006,
+          97.87499999999999
+        ],
+        [
+          430.00000000000006,
+          109.75
+        ],
+        [
+          426.50000000000006,
+          109.75
+        ]
+      ],
+      "pattern": "SOLID",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-DETL-CMPT",
+      "uid": "CR-W202AAAAAA-FS-UPPER-rimbatt",
+      "material": "fiberglass-r13",
+      "fill": "#f4f1e6"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          429.7200000000001,
+          97.87499999999999
+        ],
+        [
+          426.78000000000003,
+          99.85416666666666
+        ],
+        [
+          429.7200000000001,
+          101.83333333333333
+        ],
+        [
+          426.78000000000003,
+          103.8125
+        ],
+        [
+          429.7200000000001,
+          105.79166666666666
+        ],
+        [
+          426.78000000000003,
+          107.77083333333333
+        ],
+        [
+          429.7200000000001,
+          109.75
+        ]
+      ],
+      "layer": "A-WALL-PATT",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": null,
+      "tag": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          426.50000000000006,
+          97.87499999999999
+        ],
+        [
+          430.00000000000006,
+          97.87499999999999
+        ],
+        [
+          430.00000000000006,
+          109.75
+        ],
+        [
+          426.50000000000006,
+          109.75
+        ]
+      ],
+      "layer": "A-DETL-CMPT",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "CR-W202AAAAAA-FS-UPPER-rimbatt",
+      "tag": "detail-component:rim-cavity-batt"
+    },
+    {
+      "space": "model",
+      "node": "hatch",
+      "boundary": [
+        [
+          2.0,
+          97.87499999999999
+        ],
+        [
+          5.5,
+          97.87499999999999
+        ],
+        [
+          5.5,
+          109.75
+        ],
+        [
+          2.0,
+          109.75
+        ]
+      ],
+      "pattern": "SOLID",
+      "scale": 1.0,
+      "angle": 0.0,
+      "layer": "A-DETL-CMPT",
+      "uid": "CR-SCTQD7E8P8-FS-UPPER-rimbatt",
+      "material": "fiberglass-r13",
+      "fill": "#f4f1e6"
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          5.220000000000001,
+          97.87499999999999
+        ],
+        [
+          2.2800000000000002,
+          99.85416666666666
+        ],
+        [
+          5.220000000000001,
+          101.83333333333333
+        ],
+        [
+          2.2800000000000002,
+          103.8125
+        ],
+        [
+          5.220000000000001,
+          105.79166666666666
+        ],
+        [
+          2.2800000000000002,
+          107.77083333333333
+        ],
+        [
+          5.220000000000001,
+          109.75
+        ]
+      ],
+      "layer": "A-WALL-PATT",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": null,
+      "tag": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          2.0,
+          97.87499999999999
+        ],
+        [
+          5.5,
+          97.87499999999999
+        ],
+        [
+          5.5,
+          109.75
+        ],
+        [
+          2.0,
+          109.75
+        ]
+      ],
+      "layer": "A-DETL-CMPT",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": true,
+      "uid": "CR-SCTQD7E8P8-FS-UPPER-rimbatt",
+      "tag": "detail-component:rim-cavity-batt"
+    },
+    {
+      "space": "model",
       "node": "polyline",
       "points": [
         [
@@ -19747,11 +20249,11 @@
         ],
         [
           721.1875,
-          152.12289524344416
+          152.1228952434442
         ],
         [
           721.1415,
-          152.12289524344416
+          152.1228952434442
         ]
       ],
       "layer": "S-FRAM",
@@ -19775,11 +20277,11 @@
         ],
         [
           721.1875,
-          152.12289524344416
+          152.1228952434442
         ],
         [
           721.1415,
-          152.12289524344416
+          152.1228952434442
         ]
       ],
       "pattern": "SOLID",
@@ -33151,7 +33653,7 @@
       "node": "text",
       "anchor": [
         559.9687598425198,
-        34.374999998720995
+        34.37756686598703
       ],
       "content": "GARAGE",
       "height": 10.666666666666666,
@@ -34817,7 +35319,7 @@
         -14.14374,
         60.5
       ],
-      "content": "EW2",
+      "content": "EW3",
       "height": 8.444444444444445,
       "height_pt": 9.5,
       "rotation": 0.0,
@@ -34925,7 +35427,7 @@
         -14.51875,
         168.475
       ],
-      "content": "EW2",
+      "content": "EW3",
       "height": 8.444444444444445,
       "height_pt": 9.5,
       "rotation": 0.0,
@@ -35033,7 +35535,7 @@
         453.6520860852738,
         192.2883360852738
       ],
-      "content": "EW2",
+      "content": "EW3",
       "height": 8.444444444444445,
       "height_pt": 9.5,
       "rotation": 0.0,
@@ -35141,7 +35643,7 @@
         413.6629538981143,
         76.30080610188568
       ],
-      "content": "EW3",
+      "content": "EW4",
       "height": 8.444444444444445,
       "height_pt": 9.5,
       "rotation": 0.0,
@@ -35868,8 +36370,8 @@
     "RF1: Garage roof, 8:12: roof trusses at 24\", 7/16\" OSB sheathing, vapour-permeable synthetic roof underlayment, laminated asphalt shingle roofing",
     "RF3: Main roof, 8:12: 1/2\" standard-weight gypsum board, roof trusses at 24\" with 17.3\" blown cellulose, 7/16\" OSB sheathing, vapour-permeable synthetic roof underlayment, laminated asphalt shingle roofing, R-value R-60, required R-49",
     "EW1: 2x4 exterior wall: 2x4 studs at 16\", 7/16\" ZIP System sheathing, 11/16\" air space, vinyl lap siding",
-    "EW2: 2x6 exterior wall: 1/2\" standard-weight gypsum board, smart vapour retarder membrane, 2x6 studs at 16\" with fiberglass batt, 15/16\" ZIP System R-sheathing R-3 (one panel: 1/2\" foam on 7/16\" sheathing), 11/16\" air space, vinyl lap siding, R-value R-20+3, required R-20 or 13+5",
-    "EW3: 2x6 exterior wall (garage to house): 1/2\" standard-weight gypsum board, smart vapour retarder membrane, 2x6 studs at 16\" with fiberglass batt, 15/16\" ZIP System R-sheathing R-3 (one panel: 1/2\" foam on 7/16\" sheathing), 1/2\" standard-weight gypsum board on the garage side, top of foundation wall to roof deck; siding only where the garage does not cover it, R-value R-20+3, required R-20 or 13+5",
+    "EW3: 2x6 exterior wall: 1/2\" standard-weight gypsum board, smart vapour retarder membrane, 2x6 studs at 16\" with fiberglass batt, 15/16\" ZIP System R-sheathing R-3 (one panel: 1/2\" foam on 7/16\" sheathing), 11/16\" air space, vinyl lap siding, R-value R-20+3, required R-20 or 13+5",
+    "EW4: 2x6 exterior wall (garage to house): 1/2\" standard-weight gypsum board, smart vapour retarder membrane, 2x6 studs at 16\" with fiberglass batt, 15/16\" ZIP System R-sheathing R-3 (one panel: 1/2\" foam on 7/16\" sheathing), 1/2\" standard-weight gypsum board on the garage side, top of foundation wall to roof deck; siding only where the garage does not cover it, R-value R-20+3, required R-20 or 13+5",
     "CW1: 8\" concrete foundation wall: 8\" cast-in-place concrete",
     "CW2: 8\" concrete foundation wall: 2 1/2\" Rmax TSX-8500, 8\" cast-in-place concrete, below-grade waterproofing, 5/16\" Dimpled HDPE foundation membrane, R-value R-16.7, required R-15",
     "FL1: Floor: 3/4\" plywood subfloor, 11 7/8\" I-joists at 16\", 1/2\" standard-weight gypsum board ceiling",

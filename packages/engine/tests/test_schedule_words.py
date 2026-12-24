@@ -152,7 +152,9 @@ def test_the_cover_counts_what_the_register_lists(house):
         counted = int(count_line().split()[0])
     rows = [row for block in house.tables[REGISTER] for row in getattr(block, "rows", ())
             if not isinstance(row, str)]
-    assert counted == len(rows) == len(house.index.holds.holds)
+    held = house.index.holds.holds
+    assert len(rows) == len(held)   # the full set's register adds its own sheets' items last
+    assert counted == sum(hold.permit for hold in held)
 
 
 def test_a_column_or_row_that_says_nothing_is_not_printed():

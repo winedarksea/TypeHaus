@@ -2743,8 +2743,10 @@ def test_no_facade_stud_stands_off_the_module_except_at_a_corner(catlin_model, w
     # stands at a rough opening's jamb when the bay's own bounding stud is missing, which
     # on a facade means the segment's module ran on through a tee: `AO-M-ERV-OA` sits in
     # W-M-W1B's last bay and W-M-W1B has no stud at its south end, so its rough sill gets
-    # one. That is where the opening puts it, exactly as a jamb pack is.
-    by_storey = _facade_stations(catlin_model, wall_tag, "stud", child_exclude=("flank-",))
+    # one. That is where the opening puts it, exactly as a jamb pack is. ``stud-strap-`` stands
+    # where a cast-in hold-down strap is (`resolve/framing/strap_studs.py`).
+    by_storey = _facade_stations(catlin_model, wall_tag, "stud",
+                                 child_exclude=("flank-", "stud-strap-"))
     corners = (min(min(v) for v in by_storey.values()),
                max(max(v) for v in by_storey.values()))
     allowed = corners + _FRAMED_RUN_ENDS.get(wall_tag, ())

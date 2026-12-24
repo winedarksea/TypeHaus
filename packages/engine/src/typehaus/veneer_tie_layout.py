@@ -188,7 +188,8 @@ def layout(model: Any, wythe: Any, reach: WytheReach, area_sf: float) -> TieLayo
         wall = model.wall(tag)
         if _is_framed(wall):
             for m in wall.members:
-                if m.category not in _BAND_KINDS:
+                # A hold-down strap's extra stud stands beside a tied one.
+                if m.category not in _BAND_KINDS or m.child_key.startswith("stud-strap-"):
                     continue
                 s = along(m.p0)
                 if not u0 - 1e-6 <= s <= u1 + 1e-6:
