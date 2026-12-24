@@ -99,19 +99,19 @@ def test_hallway_width_is_unknown_when_no_hallway_resolves():
 # --- R310.1 basement escape --------------------------------------------------------------
 
 def _egress_ctx(*, grade_ft: float | None, opening_w: float, opening_h: float,
-                sill_m: float = 0.9, is_door: bool = False):
+                sill_m: float = 0.9, is_door: bool = False, base_ft: float = -9.0):
     storeys = [SimpleNamespace(tag="basement", elevation=ft(-9)),
                SimpleNamespace(tag="main", elevation=ft(0))]
     room = SimpleNamespace(element_kind="Room", tag="RM-B-REC",
                            occupancy=Occupancy.LIVING)
     wall = SimpleNamespace(tag="W-B-S", storey="basement", is_foundation=True,
                            thickness_m=0.3, axis=((0.0, 0.0), (6.0, 0.0)),
-                           assembly="A-FOUND", base_ref_z_m=ft(-9).meters)
+                           assembly="A-FOUND", base_ref_z_m=ft(base_ft).meters)
     opening = SimpleNamespace(tag="WIN-B-REC", host_wall="W-B-S", is_door=is_door,
                               type_ref=None if is_door else "WT",
                               width_m=opening_w, height_m=opening_h, sill_m=sill_m,
                               center_along_m=3.0)
-    site = SimpleNamespace(grade=None if grade_ft is None else ft(grade_ft))
+    site = SimpleNamespace(grade=None if grade_ft is None else ft(grade_ft), spot_elevations=())
     plan = SimpleNamespace(
         storeys=storeys,
         storey_elements=lambda tag: [room] if tag == "basement" else [],
@@ -119,8 +119,9 @@ def _egress_ctx(*, grade_ft: float | None, opening_w: float, opening_h: float,
         # One structure, so every storey is its own level — which is what `level_of` answers
         # for any house that authors no second building.
         level_of=lambda tag: (tag,),
+        instances_of=lambda kind: [],
     )
-    model = SimpleNamespace(rooms=[], openings=[opening], walls=[wall],
+    model = SimpleNamespace(rooms=[], openings=[opening], walls=[wall], solids=[], plan=plan,
                             wall=lambda tag: wall if tag == "W-B-S" else None)
     return SimpleNamespace(plan=plan, model=model)
 
@@ -138,6 +139,23 @@ def test_basement_egress_fails_when_the_opening_is_too_small():
     findings = basement_storey_egress(ctx)
     assert _results(findings) == [Result.FAIL]
     assert "RM-B-REC" in findings[0].message
+
+
+def test_escape_area_follows_the_ground_beside_the_opening():
+    """R310.2.1 (mn-irc-2018-cape-paraphrase.md): 5.0 sf at a grade-floor or below-grade
+    opening, 5.7 above. 24" x 31.8" clear is 5.3 sf; R202's grade floor is a sill within 44"."""
+    from typehaus.checks.code.mn_residential.egress import meets_escape_sizes
+
+    def meets(grade_ft, **kw):
+        ctx = _egress_ctx(grade_ft=grade_ft, opening_w=0.6096, opening_h=0.8077, **kw)
+        return meets_escape_sizes(ctx, ctx.model.openings[0])
+
+    assert meets(0.0)          # the sill, 6' below grade
+    assert meets(-9.5)         # 41" over the ground beside it
+    assert not meets(-18.0)    # a storey up
+    # A wall on its footing, 8" below the floor: 50" off its base is 42" off the floor.
+    assert meets(0.0, sill_m=inch(50).meters, base_ft=-9 - 8 / 12)
+    assert not meets(0.0, sill_m=inch(50).meters)
 
 
 def test_basement_egress_is_unknown_without_a_grade_datum():
@@ -267,7 +285,7 @@ def _light_ctx(glazed_w: float, glazed_h: float, *, operation: str = "casement",
     room = SimpleNamespace(tag="RM-BED", storey="main", occupancy=occupancy,
                            clear_face=ring, area_m2=area_m2, conditioned=True)
     wall = SimpleNamespace(tag="W-S", storey="main", axis=((0.0, 0.0), (5.0, 0.0)),
-                           thickness_m=0.3, is_foundation=False)
+                           thickness_m=0.3, is_foundation=False, base_ref_z_m=0.0)
     opening = SimpleNamespace(tag="WIN-1", host_wall="W-S", is_door=False, type_ref="WT",
                               width_m=glazed_w, height_m=glazed_h, sill_m=0.9,
                               center_along_m=2.5)
@@ -294,6 +312,7 @@ def _light_ctx(glazed_w: float, glazed_h: float, *, operation: str = "casement",
                                 electrical_device_types=device_types,
                                 equipment_types=equipment_types),
         all_elements=lambda: elements, storey_elements=lambda tag: [],
+        project=SimpleNamespace(site=SimpleNamespace(grade=None)),
         instances_of=lambda cls: tuple(e for e in elements if isinstance(e, cls)),
         storeys=[SimpleNamespace(tag="main", elevation=ft(0), default_ceiling_height=ft(9))])
     # No walls: the CFA is the room itself, and no duct means the rating is graded.
@@ -572,25 +591,6 @@ def test_safety_glazing_fails_an_untempered_glazed_door_and_passes_a_tempered_on
     assert _results(safety_glazing(_ctx(True))) == [Result.PASS]
 
 
-def test_safety_glazing_near_a_stair_measures_the_bottom_edge_over_the_TREAD():
-    """R308.4.6/.7 have two conditions, not one: within 60" of the walking surface AND the
-    bottom exposed edge less than 36" above the plane of *that* surface.
-
-    The height half was missing until 2026-09-03, and the horizontal test alone made every
-    window on a storey ABOVE an exterior flight hazardous — catlin's WIN-M-LIV-S1 failed on
-    a flight to grade whose nearest tread is 2'-1" BELOW the window's own floor. Both sides
-    are asserted here so the rule can rot into neither always-fail nor always-pass.
-    """
-    from typehaus.model.types import WindowType
-    from typehaus.resolve.model import FramedMember
-
-    def _ctx(tread_z_m):
-        window_type = WindowType(tag="WT-1", width=ft(3), height=ft(4), tempered=False)
-        opening = SimpleNamespace(tag="WIN-1", kind="window", is_door=False,
-                                  type_ref="WT-1", host_wall="W-1", width_m=0.9, height_m=1.2,
-                                  sill_m=ft(2, 6).meters, center_along_m=1.0)
-        tread = FramedMember("S", "tread-000", "tread", "deck 11x1.5",
-                             (0.0, 0.3), (0.9, 0.3), tread_z_m - 0.04, tread_z_m, 0.9)
 def test_a_window_s_sill_is_read_from_the_floor_not_the_wall_base():
     """28" up a wall standing 8" below the floor is 20" over it: R312.2's 24" and, at 16 sf
     with the sill under 18", R308.4.3 both read the floor."""
@@ -619,11 +619,31 @@ def test_a_window_s_sill_is_read_from_the_floor_not_the_wall_base():
     assert _results(safety_glazing(_ctx(24, -8))) == [Result.FAIL]
 
 
+def test_safety_glazing_near_a_stair_measures_the_bottom_edge_over_the_TREAD():
+    """R308.4.6/.7 have two conditions, not one: within 60" of the walking surface AND the
+    bottom exposed edge less than 36" above the plane of *that* surface.
+
+    The height half was missing until 2026-09-03, and the horizontal test alone made every
+    window on a storey ABOVE an exterior flight hazardous — catlin's WIN-M-LIV-S1 failed on
+    a flight to grade whose nearest tread is 2'-1" BELOW the window's own floor. Both sides
+    are asserted here so the rule can rot into neither always-fail nor always-pass.
+    """
+    from typehaus.model.types import WindowType
+    from typehaus.resolve.model import FramedMember
+
+    def _ctx(tread_z_m):
+        window_type = WindowType(tag="WT-1", width=ft(3), height=ft(4), tempered=False)
+        opening = SimpleNamespace(tag="WIN-1", kind="window", is_door=False,
+                                  type_ref="WT-1", host_wall="W-1", width_m=0.9, height_m=1.2,
+                                  sill_m=ft(2, 6).meters, center_along_m=1.0)
+        tread = FramedMember("S", "tread-000", "tread", "deck 11x1.5",
+                             (0.0, 0.3), (0.9, 0.3), tread_z_m - 0.04, tread_z_m, 0.9)
         stair = SimpleNamespace(tag="ST-1", members=(tread,))
         wall = SimpleNamespace(tag="W-1", storey="main", thickness_m=0.14, base_ref_z_m=0.0,
                                axis=[(0.0, 0.0), (3.0, 0.0)])
         return SimpleNamespace(
             plan=SimpleNamespace(
+                instances_of=lambda kind: [],
                 library=SimpleNamespace(window_types=[window_type], door_types=[]),
                 storeys=[SimpleNamespace(tag="main", elevation=ft(0))]),
             model=SimpleNamespace(rooms=[], openings=[opening], stairs=[stair],
@@ -643,7 +663,6 @@ def test_afci_passes_a_protected_circuit_and_fails_an_unprotected_one():
     from typehaus.model.electrical import Circuit
     from typehaus.quantities import pt
 
-                instances_of=lambda kind: [],
     def _ctx(afci):
         circuit = Circuit(uid="CKTAAAAAAA", tag="CKT-BED", panel_ref="ED-PANEL",
                           breaker_amps=15, afci=afci)
@@ -1133,7 +1152,8 @@ def _sleeping_room_egress_ctx(*, room_on_the_far_side: bool):
     opening = SimpleNamespace(tag="WIN-BED", host_wall="W-N", is_door=False, type_ref="WT",
                               width_m=0.914, height_m=0.762, sill_m=0.9,
                               center_along_m=2.0)
-    plan = SimpleNamespace(all_elements=lambda: [plan_room])
+    plan = SimpleNamespace(all_elements=lambda: [plan_room], storeys=(),
+                           project=SimpleNamespace(site=SimpleNamespace(grade=None)))
     model = SimpleNamespace(rooms=rooms, openings=[opening], walls=[wall],
                             wall=lambda tag: wall if tag == "W-N" else None)
     return SimpleNamespace(plan=plan, model=model)
