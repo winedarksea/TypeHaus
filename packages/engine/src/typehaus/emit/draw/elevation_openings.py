@@ -1,4 +1,4 @@
-"""Window and door elevation glyphs, driven by the product type (→ 30 §Elevations).
+"""Window and door elevation glyphs, driven by the product type.
 
 The projector already draws every opening's *geometry* — frame, glass, exterior casing, leaf,
 mullion, sliding stile — because ``resolve/geometry_openings.py`` builds all of it. What

@@ -1,4 +1,4 @@
-"""Where a wall's framing stops at an L corner, and the supplemental corner studs (→ 11).
+"""Where a wall's framing stops at an L corner, and the supplemental corner studs.
 
 Two walls meeting at an L share a square of plan the size of one structure band, and only
 one wall's framing may occupy it. The junction solver already names that wall

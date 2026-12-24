@@ -12,6 +12,7 @@ import dataclasses
 from types import SimpleNamespace
 
 import pytest
+from shapely.geometry import Polygon
 
 from typehaus.checks.code.mn_residential.attic_ventilation import attic_ventilation
 from typehaus.findings import Result
@@ -111,3 +112,31 @@ def test_the_house_roof_is_still_graded_beside_the_vented_garage(catlin_ctx):
     findings = unvented_roof_insulation(catlin_ctx)
     assert findings and all(f.result is not Result.NOT_APPLICABLE for f in findings)
     assert any("ROOF" in f.message and f.result is Result.PASS for f in findings)
+
+
+def _with_soffit(ctx, roof_tag, **fields):
+    """A second roof's vented soffit: the plan plus one EaveSoffit along ``roof_tag``'s edge."""
+    from typehaus import inch
+    from typehaus.model.trim import EaveSoffit
+    from typehaus.quantities import Point2D, m
+
+    roof = next(r for r in ctx.model.roofs if r.tag == roof_tag)
+    x0, y0, x1, _ = Polygon(roof.footprint).bounds
+    path = (Point2D(x=m(x0), y=m(y0)), Point2D(x=m(x1), y=m(y0)))
+    soffit = EaveSoffit(tag="TR-SOFFIT", path=path, vented=True, thickness=inch(12),
+                        depth=inch(1), top_elevation=m(roof.eave_z_m),
+                        net_free_area_in2_per_ft=9.0, **fields)
+    elements = [*ctx.plan.all_elements(), soffit]
+    plan = _PlanWithEaveRatings(ctx.plan, {})
+    plan.all_elements = lambda: iter(elements)
+    return SimpleNamespace(plan=plan, model=ctx.model)
+
+
+def test_a_free_standing_vented_soffit_vents_only_the_roof_it_runs_along(catlin_ctx):
+    from typehaus.checks.code.unvented_roof import _vented_roof_tags, unvented_roof_insulation
+
+    ctx = _with_soffit(catlin_ctx, "RF-GARAGE", host_ref="FS-GARAGE")
+    assert _vented_roof_tags(ctx) == {"RF-GARAGE"}
+    assert Result.NOT_APPLICABLE not in {f.result for f in unvented_roof_insulation(ctx)}
+    # Along the house's own eave it vents the house, whatever the garage's trim does.
+    assert "RF-HOUSE" in _vented_roof_tags(_with_soffit(catlin_ctx, "RF-HOUSE"))

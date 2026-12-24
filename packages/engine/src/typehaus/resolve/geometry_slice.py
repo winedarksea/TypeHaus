@@ -1,4 +1,4 @@
-"""Cut the geometry IR with a vertical plane — the section's kernel (→ 30 §Details).
+"""Cut the geometry IR with a vertical plane — the section's kernel.
 
 ``geometry_build`` is the pipeline's last stage: every resolved record becomes an
 ``ElementGeometry`` of ``GPrism``/``GBox``/``GMesh`` solids, and "this is where geometry

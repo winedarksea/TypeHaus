@@ -1,8 +1,8 @@
 """Authored SolarPanel -> tilted corner geometry on its roof plane.
 
 The one place the tilt math lives: a module's four plan corners come from its origin,
-its along-ridge width, and its down-slope length foreshortened by the pitch; the corner
-elevations ride the roof plane (``roof_height_at``) offset along the plane normal by the
+its along-ridge width, and its down-slope length foreshortened by the pitch; the corners
+ride the roof plane (``roof_height_at``) offset along its normal (``roof_frame``) by the
 standoff and thickness. IFC, glTF, and the viewer all read the resolved corners.
 """
 
@@ -11,6 +11,7 @@ from __future__ import annotations
 from typehaus.findings import Finding, Result, Severity
 from typehaus.model.structure import SolarPanel
 from typehaus.resolve.model import ResolvedModel, ResolvedSolarPanel
+from typehaus.resolve.roof_frame import roof_frame_at
 from typehaus.resolve.roof_geometry import roof_height_at
 from typehaus.resolve.roof_layer_setbacks import above_structure_layers
 
@@ -33,34 +34,15 @@ def _resolve_panel(model: ResolvedModel, panel: SolarPanel, storey_tag: str) -> 
             element_tags=(panel.tag,), result=Result.FAIL,
         )]
 
-    xs = [p[0] for p in roof.footprint]
-    ys = [p[1] for p in roof.footprint]
-    if roof.ridge_direction == "y":
-        low, high = min(xs), max(xs)
-    else:
-        low, high = min(ys), max(ys)
-    half_span = (high - low) / 2.0
-    rise = roof.ridge_z_m - roof.eave_z_m
-    slope = rise / half_span if half_span > 1e-9 else 0.0  # dz per plan metre down-slope
-    plane_factor = (1.0 + slope * slope) ** 0.5  # panel-plane length per plan length
-    ridge = (low + high) / 2.0
-
     ox, oy = panel.origin.xy_m
+    frame = roof_frame_at(roof, (ox, oy))
+    normal = frame.normal
     width = panel.width.meters
-    plan_length = panel.length.meters / plane_factor  # foreshortened down-slope run
-    cross = ox if roof.ridge_direction == "y" else oy
-    downhill = -1.0 if cross <= ridge else 1.0  # away from the ridge
-
+    fall = frame.direction * panel.length.meters / frame.factor  # foreshortened, down-slope
     if roof.ridge_direction == "y":
-        plan = [(ox, oy), (ox, oy + width),
-                (ox + downhill * plan_length, oy + width), (ox + downhill * plan_length, oy)]
-        # Surface z = f(cross-axis): gradient is along x; the outward normal leans back
-        # over the ridge by the same slope.
-        normal = (downhill * -slope / plane_factor, 0.0, 1.0 / plane_factor)
+        plan = [(ox, oy), (ox, oy + width), (ox + fall, oy + width), (ox + fall, oy)]
     else:
-        plan = [(ox, oy), (ox + width, oy),
-                (ox + width, oy + downhill * plan_length), (ox, oy + downhill * plan_length)]
-        normal = (0.0, downhill * -slope / plane_factor, 1.0 / plane_factor)
+        plan = [(ox, oy), (ox + width, oy), (ox + width, oy + fall), (ox, oy + fall)]
 
     # Emitters (the IFC closed shell in particular) require counter-clockwise plan
     # winding; the down-slope direction flips it on one side of the ridge.

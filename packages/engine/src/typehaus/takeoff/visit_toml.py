@@ -15,33 +15,12 @@ that folds a request's ops through here and through ``inspection_state``.
 
 from __future__ import annotations
 
-import json
 from collections.abc import Mapping
 from dataclasses import replace
 from datetime import UTC, datetime
 from typing import Any
 
-
-def toml_string(text: str) -> str:
-    """A TOML basic string with the non-ASCII left alone — see inspection_state.toml_string."""
-    return json.dumps(str(text), ensure_ascii=False)
-
-
-def toml_value(value: Any) -> str:
-    if isinstance(value, bool):
-        return "true" if value else "false"
-    if isinstance(value, int):
-        return str(value)
-    if isinstance(value, (list, tuple)):
-        return "[" + ", ".join(toml_string(item) for item in value) + "]"
-    return toml_string(value)
-
-
-def _inline(fields: tuple[str, ...], values: Mapping[str, Any]) -> str:
-    """``{ a = "x", b = 3 }`` — only the fields that carry something."""
-    parts = [f"{name} = {toml_value(values[name])}" for name in fields
-             if values.get(name) not in (None, "", (), [], False)]
-    return "{ " + ", ".join(parts) + " }"
+from typehaus.takeoff.toml_text import toml_inline, toml_string, toml_value
 
 
 def visit_lines(state: Any) -> list[str]:
@@ -69,7 +48,7 @@ def visit_lines(state: Any) -> list[str]:
             if getattr(entry, name) is not None:
                 lines.append(f"{name} = {toml_value(getattr(entry, name))}")
         if entry.booked is not None:
-            lines.append(f"booked = {_inline(BOOKING_FIELDS, entry.booked.as_dict())}")
+            lines.append(f"booked = {toml_inline(BOOKING_FIELDS, entry.booked.as_dict())}")
         for name in FLAG_FIELDS:
             # `blocks_successors` defaults true and `shared_rows` false, so each is written
             # only when the owner said the non-default thing.
@@ -91,7 +70,7 @@ def visit_lines(state: Any) -> list[str]:
                 continue
             lines.append(f"{name} = [")
             for row in rows:
-                lines.append(f"  {_inline(fields, row.as_dict())},")
+                lines.append(f"  {toml_inline(fields, row.as_dict())},")
             lines.append("]")
         lines.append("")
     return lines

@@ -44,5 +44,5 @@ suppress = [
 [acoustics]
 # advisory.acoustic_adjacency: a doorless wall between a bedroom and a noisy room or another
 # bedroom must cite at least this STC. 36 is the cheapest tested lift over a bare 1/2"
-# partition: a batt (INT_2X4_BATT_HALF, NGC 2012051). Catlin holds 45 on channel.
+# partition: a batt (INT_2X4_BATT_HALF, NGC 2012051).
 min_partition_stc = 36

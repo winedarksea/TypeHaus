@@ -1,4 +1,4 @@
-"""The eave detail is a contract between four things that used to disagree (→ 30 §Details).
+"""The eave detail is a contract between four things that used to disagree.
 
 ``wall_roof:EXT_2X6|ROOF`` is the junction the whole slice-the-IR migration was
 about, because it is where every re-derivation met: the section had its own roof plane, its own

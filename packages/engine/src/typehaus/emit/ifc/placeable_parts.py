@@ -11,13 +11,13 @@ BOX_TRIANGLES = ((0, 2, 1), (0, 3, 2), (4, 5, 6), (4, 6, 7),
 
 def device_parts(product_type):
     """Generated parts for devices that opt into IFC tessellation."""
-    from typehaus.model.canvas import model_symbol_for
     from typehaus.model.placeable_symbols import model_parts
     from typehaus.model.placeable_symbols._leviton_9726_c import LEVITON_9726_C_SYMBOL
     from typehaus.model.placeable_symbols._leviton_9880 import LEVITON_9880_SYMBOL
     from typehaus.model.placeable_symbols._unifi_access_point import UNIFI_ACCESS_POINT_SYMBOLS
     from typehaus.model.placeable_symbols.receptacles import RECEPTACLE_SYMBOLS
     from typehaus.model.placeable_symbols.switches import SWITCH_SYMBOLS
+    from typehaus.model.symbol_lookup import model_symbol_for
 
     symbol = model_symbol_for(product_type)
     explicit_symbol = getattr(getattr(product_type, "model_representation", None), "symbol", None)
@@ -36,9 +36,9 @@ def fixture_parts(product_type, tag: str, hosted_countertops) -> list | None:
     One reader for the emitter and ``diff/ifc_bounds.py``, so the self-diff sees the same body.
     """
     from typehaus.emit.ifc.architectural import is_parts_fixture
-    from typehaus.model.canvas import model_symbol_for
     from typehaus.model.placeable_symbols import model_parts
     from typehaus.model.placeable_symbols._frame import is_counter_part
+    from typehaus.model.symbol_lookup import model_symbol_for
 
     symbol = model_symbol_for(product_type)
     shower = getattr(product_type, "shower_assembly", None)

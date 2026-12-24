@@ -23,9 +23,9 @@ def _emitted_parts_bounds(model: ResolvedModel, item, hosted_countertops, base_z
     """Bounds of a furniture or fixture the emitter draws from generated parts, else None."""
     from typehaus.emit.ifc.architectural import is_parts_furniture
     from typehaus.emit.ifc.placeable_parts import fixture_parts
-    from typehaus.model.canvas import model_symbol_for
     from typehaus.model.placeable_symbols import model_parts
     from typehaus.model.placeable_symbols._frame import is_counter_part
+    from typehaus.model.symbol_lookup import model_symbol_for
 
     furniture = next((t for t in model.plan.library.furniture_types if t.tag == item.type_ref),
                      None)

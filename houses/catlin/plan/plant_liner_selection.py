@@ -9,6 +9,7 @@ is a comprehension, which the editable dialect forbids. notes/plant_room.md.
 from __future__ import annotations
 
 from typehaus import Product
+from typehaus.library import with_updates
 
 EXTRUTECH_P1600 = Product(
     tag="PROD-EXTRUTECH-P1600", brand="Extrutech Plastics", model="P1600",
@@ -34,13 +35,10 @@ EXTRUTECH_P1600 = Product(
 
 def with_selected_liner(materials):
     """``materials`` with the library `pvc-panel` row named as this house's product."""
-    return tuple(_selected(m) if m.tag == "pvc-panel" else m for m in materials)
-
-
-def _selected(material):
-    return material.model_copy(update={
+    library_source = next(m.source for m in materials if m.tag == "pvc-panel")
+    return with_updates(materials, {"pvc-panel": {
         "name": 'Extrutech P1600 PVC liner panel, white (1/2"), or Trusscore white equal',
         "product_ref": EXTRUTECH_P1600.tag,
-        "source": material.source + "; house selection 2026-10-22: Extrutech P1600 white "
+        "source": library_source + "; house selection 2026-10-22: Extrutech P1600 white "
                   "(Trusscore Wall&CeilingBoard white equal), plan/plant_liner_selection.py",
-    })
+    }})

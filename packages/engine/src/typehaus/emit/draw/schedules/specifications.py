@@ -116,9 +116,9 @@ def _write_specifications(pdf, model: ResolvedModel, number: str, name: str, *,
 def interior_trim_blocks(model: ResolvedModel) -> list[ScheduleBlock]:
     """The house's one ``TrimStandard``: base and casing by place, then how they are cut."""
     from typehaus.emit.draw.plan_labels import room_name
-    from typehaus.resolve.door_floor_finish import trim_standard_of
+    from typehaus.resolve.door_product_spec import house_trim_standard
 
-    std = trim_standard_of(model.plan)
+    std = house_trim_standard(model.plan)
     if std is None:
         return []
 

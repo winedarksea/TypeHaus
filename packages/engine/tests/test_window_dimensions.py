@@ -119,11 +119,13 @@ def test_an_escape_window_shown_too_small_points_at_its_open_item(starter_dir):
     tables = {t.title: t for t in opening_tables(model, "window")}
     units = tables["WINDOW SCHEDULE"]
     escape, clear = units.columns.index("ESCAPE"), units.columns.index("NET CLEAR")
+    # The patio window's type states no clear size, which is not "too small".
     said = {(row[escape].partition(";")[0], row[clear].startswith("About ")) for row in units.rows
             if row[escape] != "—"}
     items = {row[0]: row[1] for row in tables["OPEN ITEMS ON THIS SHEET"].rows}
     open_item, = [no for no, text in items.items() if "Escape windows too small" in text]
-    assert open_item and said == {("Too small, open item", True), ("Yes", False)}
+    assert open_item and said == {
+        ("Too small, open item", True), ("Needed", False), ("Yes", False)}
     # A column with nothing in it, and a dormer over a ceiling named for the room under it.
     assert not {"HEAD", "SILL"} & set(units.columns)
     assert "Attic above STUDY" in {row[units.columns.index("ROOM")] for row in units.rows}

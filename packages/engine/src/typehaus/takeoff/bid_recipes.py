@@ -169,6 +169,11 @@ SHAPES: dict[str, Shape] = {
     "furnishings": Shape("Furnishings"),
 }
 
+#: A section that is a different product in one trade's package.
+_TRADE_SHAPES: dict[tuple[str, str], Shape] = {
+    ("floor_heat", "mechanical"): Shape("Hydronic floor heat tube, by the foot"),
+}
+
 
 @dataclass(frozen=True)
 class Recipe:
@@ -297,8 +302,8 @@ RECIPES: dict[str, Recipe] = {
                           "electrician sets the boxes, raceways and drivers.",
                           ("placeables", "light_run_materials", "allowances")),
     "mechanical": Recipe("Mechanical", "Ducts by system and size in feet, fittings and "
-                         "insulation, every register and the equipment by model, and the "
-                         "radiant floor cable.",
+                         "insulation, every register and the equipment by model, and any "
+                         "hydronic floor heat tube.",
                          ("ducts", "duct_fittings", "duct_parts", "duct_supports", "duct_sealing",
                           "duct_insulation", "equipment_hangers", "placeables",
                           "floor_heat", "hardware", "solids", "pipe_runs", "allowances")),
@@ -313,12 +318,13 @@ def recipe_for(trade: str) -> Recipe:
     return RECIPES.get(trade, GENERIC_RECIPE)
 
 
-def shape_for(section: str) -> Shape:
-    return SHAPES.get(section, Shape(section.replace("_", " ").capitalize()))
+def shape_for(section: str, trade: str = "") -> Shape:
+    return _TRADE_SHAPES.get((section, trade)) or SHAPES.get(
+        section, Shape(section.replace("_", " ").capitalize()))
 
 
-#: Every recipe and shape names things that exist. Checked at import so a typo in a section
-#: name fails here rather than silently dropping a section from a package.
+#: Every recipe and shape names things that exist. tests/test_bid_packages.py checks it, so a
+#: section-name typo fails there rather than silently dropping a section from a package.
 def _validate(sections: tuple[str, ...] = ()) -> None:
     if not sections:
         from typehaus.cli.prices import ESTIMATE_PLANS

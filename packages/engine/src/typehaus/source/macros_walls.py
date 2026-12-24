@@ -45,7 +45,7 @@ def draw_wall(
     hint_file: str | None = None,
     tag: str | None = None,
 ) -> MutationResult:
-    """Draw one wall between two points — the fundamental UI add flow (→ 21b).
+    """Draw one wall between two points — the fundamental UI add flow.
 
     Endpoints snap to existing nodes within ``SNAP_M`` (automatic T-junction heal); otherwise
     a fresh ``Node`` is added. Emits at most two node adds + one wall add, all in one patch so

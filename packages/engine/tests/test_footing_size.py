@@ -1,8 +1,9 @@
 """``structural.footing_size``: IRC Table R403.1(1) read with footnotes a and b.
 
-Oracle: the 2026-11-04 geometry review's hand read (plans/geometry-review/2026-11-04/
-adjudicated/C2.md E1) — 50 psf band, 3 story plus basement, 36' house: 32x11 at 1,500 psf,
-25x8 at 2,000.
+Oracle, read by hand from the IRC 2018 table (50 psf snow, light frame, 32' house):
+1,500 psf soil: 2 story plus basement 25x7, 3 story 28x9; 2,000 psf: 19x6 and 21x6.
+Footnote b adds 2" of width and 1" of thickness per 2' of depth past 32', so a 36' house is
+29x9 and 32x11 at 1,500 psf, 23x8 and 25x8 at 2,000.
 """
 
 from __future__ import annotations

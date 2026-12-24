@@ -2,7 +2,7 @@ import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 
 // The dev server proxies engine calls to `haus serve`, which sets HAUS_ENGINE under --dev, so the
-// EngineClient can use same-origin relative paths (→ 21 §EngineClient boundary).
+// EngineClient can use same-origin relative paths.
 declare const process: { env: Record<string, string | undefined> };
 const ENGINE = process.env.HAUS_ENGINE ?? "http://127.0.0.1:8765";
 

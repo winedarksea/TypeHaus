@@ -8,7 +8,7 @@ import {
   detailAnnotationAnchor, newDetailAnnotationSpec, type DetailAnnotationAnchor,
 } from "../model/detailAnnotations";
 
-// The transition-details browser (→ 11b). A modal (AssemblyEditor pattern): a condition list
+// The transition-details browser. A modal (AssemblyEditor pattern): a condition list
 // grouped by junction kind with unbound/seed/authored badges, the DetailCanvas with pan/zoom,
 // and a notes panel.
 //

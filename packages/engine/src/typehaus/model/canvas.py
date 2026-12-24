@@ -21,6 +21,7 @@ from typehaus.model.placeable_symbols._frame import (
 )
 from typehaus.model.placeables import PlacementStrategy
 from typehaus.model.plan import PlanModel
+from typehaus.model.symbol_lookup import model_symbol_for
 from typehaus.resolve.geometry import opening_center, wall_frame
 
 _TYPE_COLLECTIONS = (
@@ -118,12 +119,6 @@ def _generated_part_appearance(part, wood, materials):
     elif part["color"] in MATERIAL_COLOR_ROLES and material is not None and material.color:
         appearance.update(color=material.color[:7], material_ref=material.tag)
     return appearance
-
-
-def model_symbol_for(item: Any) -> str | None:
-    """An explicit generated model takes precedence over the plan symbol's massing."""
-    representation = getattr(item, "model_representation", None)
-    return getattr(representation, "symbol", None) or getattr(item, "plan_symbol", None)
 
 
 def _symbol_geometry(item: Any, footprint: Any, wood: Any | None = None,

@@ -7,6 +7,7 @@ soffit, gutters, leaders, fascia wrap and drip edge match the siding.
 """
 
 from typehaus import Product, ft
+from typehaus.library import with_updates
 from typehaus.model.cladding_trim import VINYL_LINEAL_KIT
 
 _SPEC26 = "CertainTeed 2026 Siding Spec Guide"
@@ -64,5 +65,4 @@ _OVERRIDES = {
 
 def with_selected_siding(materials):
     """The library rows with the starter's siding, soffit and coil colour swapped in."""
-    return tuple(m.model_copy(update=_OVERRIDES[m.tag]) if m.tag in _OVERRIDES else m
-                 for m in materials)
+    return with_updates(materials, _OVERRIDES)

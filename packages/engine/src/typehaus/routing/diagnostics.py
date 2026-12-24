@@ -62,6 +62,8 @@ _KIND_MOBILITY = {
     "stair": Mobility.FIXED,
     # A beam or girder: a carrier is not bored for a run and does not move for one.
     "beam": Mobility.FIXED,
+    "can": Mobility.FIXED,  # a recessed light's housing: the layout does not move for a run
+    "gate": Mobility.FIXED,  # a supply tree's own floor bands (``supply_tree.gate_prisms``)
     "run": Mobility.MOVABLE,
     "avoid": Mobility.UNKNOWN,
 }
@@ -77,6 +79,11 @@ class Blocker:
     x_m: float
     y_m: float
     z_m: float
+
+    @property
+    def is_building(self) -> bool:
+        """Fixed and really there: a supply gate is this search's own rule, not an obstacle."""
+        return self.mobility is Mobility.FIXED and self.kind != "gate"
 
     def describe(self) -> str:
         """Where the blocker was met, in feet.
@@ -274,7 +281,7 @@ def refusal(space: RoutingSpace, graph: Graph, start: int, goals: set[int],
         # Established only where the terminal is sealed in by things that cannot move: with
         # a movable run in the way, or an unexplored lattice, "impossible" is unearned.
         established=walled and bool(space.hard) and all(
-            b.mobility is Mobility.FIXED for b in blockers(space, graph, node)),
+            b.is_building for b in blockers(space, graph, node)),
     )
 
 

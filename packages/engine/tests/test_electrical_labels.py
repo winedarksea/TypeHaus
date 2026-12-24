@@ -21,6 +21,8 @@ def test_each_label_follows_its_trigger(catlin_model_ro) -> None:
                         "706.15(C)", "480.7(F)", "480.7(B)", "404.8(C)", "424.47"}
     assert labels["label/480.7(F)/EQ-B-ESS-BATT"].wording.endswith("51.2 V dc")
     assert labels["label/480.7(B)/ED-M-RSD-INIT"].condition  # only if the AHJ applies (B)
+    # Engine wording is any house's: no maker's name in it.
+    assert not [label.uid for label in labels.values() if "EG4" in (label.condition or "")]
     assert labels["label/690.12(D)(2)/ED-M-RSD-INIT"].wording == \
         "RAPID SHUTDOWN SWITCH FOR SOLAR PV SYSTEM"
     assert labels["label/690.7(D)/EQ-B-ESS-INV"].wording.endswith("384 V")

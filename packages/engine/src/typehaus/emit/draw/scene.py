@@ -1,13 +1,13 @@
-"""The 2D drawing IR — one scenegraph, two writers (ezdxf + matplotlib-PDF) (→ 20 §Drawing IR).
+"""The 2D drawing IR — one scenegraph, two writers (ezdxf + matplotlib-PDF).
 
 Pure data: frozen pydantic records, no matplotlib objects, no ezdxf handles. That purity is
 what lets golden tests snapshot the IR as JSON *before* any writer runs, and guarantees the
 DXF and PDF agree — all placement math happens IR-side, once. Coordinates are model-space
-**inches** (INSUNITS=1), matching the DXF convention (→ 20 §DXF conventions).
+**inches** (INSUNITS=1), matching the DXF convention.
 
-Node vocabulary (resolved, → 20): Polyline | Hatch | Text | ArchDimension | Leader |
+Node vocabulary (resolved): Polyline | Hatch | Text | ArchDimension | Leader |
 Symbol | Viewport. ``AnchorRef`` is either an element face reference ``(uid, face_role)``
-or a free ``NamedPoint`` — the → 21b dimension scheme, reused by overlay anchors.
+or a free ``NamedPoint`` — the dimension scheme, reused by overlay anchors.
 
 Model space, paper space, and lettering
 ---------------------------------------
@@ -60,7 +60,7 @@ class _Node(_IRBase):
 
 # --- anchors -----------------------------------------------------------------
 class FaceAnchor(_IRBase):
-    """A reference to a resolved element face — survives geometry edits (→ 21b)."""
+    """A reference to a resolved element face — survives geometry edits."""
 
     kind: Literal["face"] = "face"
     uid: str
@@ -248,7 +248,7 @@ class Scene(_IRBase):
     plan_stays: bool = Field(default=False, exclude=True)
 
     def to_json(self) -> str:
-        """Deterministic JSON snapshot for golden tests (→ 20 §Drawing IR pure-data)."""
+        """Deterministic JSON snapshot for golden tests."""
         return self.model_dump_json(indent=2)
 
     def by_layer(self) -> dict[str, list[IRNode]]:

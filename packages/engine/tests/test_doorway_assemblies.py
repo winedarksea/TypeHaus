@@ -48,7 +48,7 @@ def doorway_model():
                  NS(tag="tile", finish_thickness_in=.5, coating=False),
                  NS(tag="metal", finish_thickness_in=None, coating=False)]
     plan = NS(library=NS(door_types=(product,), materials=materials),
-              by_tag=lambda tag: None, project=NS(site=NS(impervious_surfaces=())))
+              by_tag=lambda tag: None, standard=lambda _cls: None, project=NS(site=NS(impervious_surfaces=())))
     slab = ResolvedSolid("slab", "slab", "main", "slab", rectangle(0, -2, 4, 2), -.1, 0)
     return ResolvedModel(plan=plan, walls=[wall], openings=[opening], rooms=rooms, solids=[slab])
 

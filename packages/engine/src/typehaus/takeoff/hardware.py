@@ -44,7 +44,7 @@ def hardware_takeoff(model: ResolvedModel,
     """Every critical hardware line item, derived from the resolved model.
 
     Rows share one schema (see
-    :func:`~typehaus.hardware.catalog.hardware_row`): what the part is, how many,
+    :func:`~typehaus.takeoff.hardware_row.hardware_row`): what the part is, how many,
     the purchase unit, and the ``basis`` rule that produced the count.
     """
     rows = [

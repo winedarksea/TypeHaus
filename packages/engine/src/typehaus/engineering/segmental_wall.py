@@ -133,7 +133,7 @@ def reading(ctx: EngineeringContext, wall) -> tuple[Reading | None, list[str]]: 
         return None, missing
 
     # Unit weight: the product's, else the material's density — a solid-unit UPPER bound on
-    # resistance, so a FAIL on it is robust and a PASS on it is not (see the status below).
+    # resistance, so a FAIL on it is robust and a PASS on it is not.
     weight_authored = spec is not None and spec.unit_weight_pcf is not None
     unit_pcf = spec.unit_weight_pcf if weight_authored else density / _KG_M3_PER_PCF
     depth_ft = (spec.unit_depth.feet if spec is not None and spec.unit_depth is not None

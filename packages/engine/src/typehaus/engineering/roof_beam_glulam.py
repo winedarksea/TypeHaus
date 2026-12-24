@@ -23,6 +23,16 @@ import math
 from dataclasses import replace
 from typing import Any
 
+from typehaus.engineering.glulam_values import (
+    DF_24F_V4 as DF,
+)
+from typehaus.engineering.glulam_values import (
+    WET_E,
+    WET_FB,
+    WET_FC_PERP,
+    WET_FV,
+    volume_factor,
+)
 from typehaus.engineering.item import (
     EngineeringRecord,
     LimitState,
@@ -45,16 +55,7 @@ KIND = "roof_beam"
 D_PLUS_S = ("D + S, unfactored (ASD), C_D 1.15 for snow", (("D", 1.0), ("S", 1.0)))
 S_ALONE = ("S alone (IRC Table R301.7 limits live-load deflection)", (("S", 1.0),))
 
-#: 24F-V4 DF, NDS Supplement Table 5A (bending about x-x, tension zone in tension).
-FB_PSI = 2400.0
-FV_PSI = 265.0
-FC_PERP_PSI = 650.0
-E_PSI = 1_800_000.0
-FT_PSI = 1100.0
-#: NDS Table 5.3.1 wet service.
-CM_FB, CM_FV, CM_FC_PERP, CM_E, CM_FT = 0.80, 0.875, 0.53, 0.833, 0.80
 CD_SNOW = 1.15
-VOLUME_EXPONENT = 10.0
 DEFLECTION_DENOMINATOR = 240.0
 _M_PER_FT = 0.3048
 
@@ -69,12 +70,6 @@ def glulam_section(beam: Any) -> tuple[float, float] | None:
     except ValueError:
         return None
     return (width, depth) if width > 0.0 and depth > 0.0 else None
-
-
-def volume_factor(width_in: float, depth_in: float, span_ft: float) -> float:
-    exponent = 1.0 / VOLUME_EXPONENT
-    return min(1.0, (21.0 / span_ft) ** exponent * (12.0 / depth_in) ** exponent
-               * (5.125 / width_in) ** exponent)
 
 
 def _bearings(ctx: Any, beam: Any) -> tuple[float, float, float, float] | None:
@@ -119,6 +114,7 @@ def glulam(ctx: Any, roof: Any, beam: Any, tributary_ft2: float,
             summary=f"{beam.tag}: a glulam roof beam that cannot be graded",
             missing=tuple(missing), element_tags=(roof.tag, beam.tag))
     a_ft, s_ft, b_ft, post_in = bearings  # type: ignore[misc]
+    post_station_ft = a_ft      # the insets shorten the loaded run, not the beam to its post
     if beam.roof_bearing_insets is not None:
         start_inset, end_inset = (value.feet for value in beam.roof_bearing_insets)
         # An unloaded tail cannot dilute the roof line load or shift it toward a post.
@@ -136,11 +132,11 @@ def glulam(ctx: Any, roof: Any, beam: Any, tributary_ft2: float,
     per_ft = tributary_ft2 / length_ft
     section_modulus = width_in * depth_in ** 2 / 6.0
     inertia = width_in * depth_in ** 3 / 12.0
-    cv = volume_factor(width_in, depth_in, s_ft)
-    fb = FB_PSI * CM_FB * CD_SNOW * cv
-    fv = FV_PSI * CM_FV * CD_SNOW
-    fc_perp = FC_PERP_PSI * CM_FC_PERP
-    modulus = E_PSI * CM_E
+    cv = volume_factor(width_in, depth_in, s_ft, DF.volume_x)
+    fb = DF.fb * WET_FB * CD_SNOW * cv
+    fv = DF.fv * WET_FV * CD_SNOW
+    fc_perp = DF.fc_perp * WET_FC_PERP
+    modulus = DF.e * WET_E
     env = envelope(a_ft, s_ft, b_ft, dead_psf * per_ft, snow_psf * per_ft,  # type: ignore[operator]
                    modulus * inertia, depth_in / 12.0)
     limit_in = s_ft * 12.0 / DEFLECTION_DENOMINATOR
@@ -160,8 +156,8 @@ def glulam(ctx: Any, roof: Any, beam: Any, tributary_ft2: float,
     combo, factors = D_PLUS_S
     states = (
         LimitState("bending", f_b, fb, "psi",
-                   f"AWC NDS 2018 §5.3 — 24F-V4 DF Fb {FB_PSI:,.0f} psi x C_M {CM_FB} x C_D "
-                   f"{CD_SNOW} x C_V {cv:.3f} (x = {VOLUME_EXPONENT:g}); M {env.moment_lb_ft:,.0f}"
+                   f"AWC NDS 2018 §5.3 — 24F-V4 DF Fb {DF.fb:,.0f} psi x C_M {WET_FB} x C_D "
+                   f"{CD_SNOW} x C_V {cv:.3f} (x = {DF.volume_x:g}); M {env.moment_lb_ft:,.0f}"
                    f" lb-ft over {s_ft:.3f}' with {a_ft:.3f}' / {b_ft:.3f}' past the posts",
                    combination=combo, combination_factors=factors, working=(
                        *loads,
@@ -176,10 +172,10 @@ def glulam(ctx: Any, roof: Any, beam: Any, tributary_ft2: float,
                             f"(21/{num(s_ft)})^0.1 x (12/{num(depth_in)})^0.1 x "
                             f"(5.125/{num(width_in)})^0.1", "NDS §5.3.6, x = 10"),
                        Step("F_b'", "allowable bending stress", fb, "psi", "F_b C_M C_D C_V",
-                            f"{num(FB_PSI)} x {CM_FB} x {CD_SNOW} x {num(cv)}",
+                            f"{num(DF.fb)} x {WET_FB} x {CD_SNOW} x {num(cv)}",
                             "NDS Supplement Table 5A; Table 5.3.1 wet; Table 2.3.2 snow"))),
         LimitState("shear", f_v, fv, "psi",
-                   f"NDS §3.4.3.1(a), V at d — Fv {FV_PSI:.0f} psi x C_M {CM_FV} x C_D "
+                   f"NDS §3.4.3.1(a), V at d — Fv {DF.fv:.0f} psi x C_M {WET_FV} x C_D "
                    f"{CD_SNOW}", combination=combo, combination_factors=factors, working=(
                        *loads,
                        Step("V", "largest shear at d from a post face", env.shear_at_d_lb,
@@ -188,11 +184,11 @@ def glulam(ctx: Any, roof: Any, beam: Any, tributary_ft2: float,
                        Step("f_v", "shear stress", f_v, "psi", "1.5 V / (b d)",
                             f"1.5 x {num(env.shear_at_d_lb)} / ({dims})"),
                        Step("F_v'", "allowable shear stress", fv, "psi", "F_v C_M C_D",
-                            f"{num(FV_PSI)} x {CM_FV} x {CD_SNOW}",
+                            f"{num(DF.fv)} x {WET_FV} x {CD_SNOW}",
                             "NDS Supplement Table 5A; Table 5.3.1 wet"))),
         LimitState("bearing on the post", f_p, fc_perp, "psi",
-                   f"NDS §3.10 over the {post_in:.2f}\" post end — Fc-perp {FC_PERP_PSI:.0f} psi "
-                   f"x C_M {CM_FC_PERP}", combination=combo, combination_factors=factors,
+                   f"NDS §3.10 over the {post_in:.2f}\" post end — Fc-perp {DF.fc_perp:.0f} psi "
+                   f"x C_M {WET_FC_PERP}", combination=combo, combination_factors=factors,
                    working=(
                        *loads,
                        Step("R", "largest post reaction over the load patterns", r_max, "lb",
@@ -200,16 +196,16 @@ def glulam(ctx: Any, roof: Any, beam: Any, tributary_ft2: float,
                        Step("f_c,perp", "bearing stress on the post end", f_p, "psi",
                             "R / (b l_b)", f"{num(r_max)} / ({num(width_in)} x {num(post_in)})"),
                        Step("F_c,perp'", "allowable bearing stress", fc_perp, "psi",
-                            "F_c,perp C_M", f"{num(FC_PERP_PSI)} x {CM_FC_PERP}",
+                            "F_c,perp C_M", f"{num(DF.fc_perp)} x {WET_FC_PERP}",
                             "NDS Supplement Table 5A; Table 5.3.1 wet"))),
         LimitState("deflection", env.span_deflection_in, limit_in, "in",
                    f"IRC Table R301.7 L/{DEFLECTION_DENOMINATOR:.0f} on snow; E "
-                   f"{E_PSI:,.0f} x C_M {CM_E}, I {inertia:.0f} in4",
+                   f"{DF.e:,.0f} x C_M {WET_E}, I {inertia:.0f} in4",
                    combination=S_ALONE[0], combination_factors=S_ALONE[1], working=(
                        loads[1],
                        Step("E'I", "stiffness", modulus * inertia, "lb-in^2",
                             "E C_M b d^3 / 12",
-                            f"{num(E_PSI)} x {CM_E} x {num(width_in)} x {num(depth_in)}^3 / 12",
+                            f"{num(DF.e)} x {WET_E} x {num(width_in)} x {num(depth_in)}^3 / 12",
                             "NDS Supplement Table 5A; Table 5.3.1 wet"),
                        Step("delta", "largest snow-only sag between the posts",
                             env.span_deflection_in, "in", "double integration of M / E'I",
@@ -224,12 +220,12 @@ def glulam(ctx: Any, roof: Any, beam: Any, tributary_ft2: float,
                               "substitute must be at least that layup.",)
     if (chord := beam_bearing(ctx, roof, beam)) is not None and (
             seats := truss_seats(ctx, roof, beam, snow_psf, dead_psf)):  # type: ignore[arg-type]
-        truss_state, truss_inputs = truss_bearing_state(seats, *chord, FC_PERP_PSI, CM_FC_PERP,
-                                                        half_span_ft(ctx, roof))
+        truss_state, truss_inputs = truss_bearing_state(
+            seats, *chord, DF.fc_perp, WET_FC_PERP, half_span_ft(ctx, roof))
         states = (*states, truss_state)
         # The beam and its posts are graded at the UNIFORM design snow; the drift gradient puts
         # more on the south post. Model it: the post reactions with each truss at its own load.
-        placed = _placed_post_reactions(ctx, beam, seats, a_ft, s_ft)
+        placed = _placed_post_reactions(ctx, beam, seats, post_station_ft, s_ft)
         uniform_max = max(env.reactions_lb)
         if placed is not None and max(placed) > uniform_max:
             f_placed = max(placed) / (width_in * post_in)

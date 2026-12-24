@@ -7,7 +7,7 @@ linked/reference exchange, not editable RVT/SKP source conversion.
 
 ## Prepare the fixture
 
-1. From a clean Catlin checkout, generate IFC4 (`haus emit ifc houses/catlin`).
+1. From a clean Catlin checkout, generate IFC4 (`haus build houses/catlin`).
 2. In the canvas, move one toilet, rehost one door or window, and move one catalog
    furniture object. Export a second IFC4 with the same project UUID.
 3. Retain both files and the `haus diff` report. The unchanged export must have an empty

@@ -42,7 +42,7 @@ haus ls my-house --summary                  # compact plan digest
 haus fmt my-house                           # mint uids, canonicalize plan source
 haus explain HOUSE_WALL_2X6_WITH_ZIPR my-house --card
 haus render my-house --view plan            # -> out/render/plan_*.png
-haus print my-house                         # -> out/sheets/*.dxf + .pdf (AIA layers)
+haus print my-house                         # -> out/sheets/*.dxf (AIA layers) + out/permit_set.pdf
 haus takeoff my-house --csv out/estimate.csv
 haus tasks my-house --csv out/tasks.csv
 haus millwork my-house                      # hardwood cut list

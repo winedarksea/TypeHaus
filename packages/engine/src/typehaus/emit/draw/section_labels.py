@@ -1,4 +1,4 @@
-"""Layer-label ladders for the section cut (→ 30 §Details, #36 true-dimension labels).
+"""Layer-label ladders for the section cut.
 
 Split out of ``section.py`` unchanged. A ladder names every band of an assembly the cut
 passes through: entries are collected per element, laid into a single text column left of
@@ -172,7 +172,7 @@ def roof_layer_ladder(roof, bands, crop, z_at, ladder_labels,
     leader is aimed by measuring one, never by re-deriving where it ought to be. That is
     the point of taking them: the first version walked the assembly's own layer spans and
     stepped down from the roof plane by each layer's thickness, which is a *perpendicular*
-    offset being spent as a vertical one. On catlin's 4:12 the two disagree by 5.4%, so the
+    offset being spent as a vertical one. On a 4:12 the two disagree by 5.4%, so the
     stack's labels drifted a growing fraction of an inch down into their neighbours: the
     roofing pointed at the vent mat, the vent mat and the underlayment both at the deck,
     the deck at the polyiso, and the vapour barrier at the ZIP below it. Five of nine named

@@ -24,12 +24,12 @@ LUMINAIRE_TYPES = (*(luminaire_class(tag) for tag in (
     "ED-T-LT-CAN6", "ED-T-LT-CAN4-WET", "ED-T-LT-PENDANT-BAR", "ED-T-LT-SHOP4",
     "ED-T-LT-KEYLESS", "ED-T-LT-SCONCE-EXT")), KARLIE_2_CHROME[1], KARLIE_3_CHROME[1])
 
-# Leviton GFNL2-W, catlin's bath pick: the vanity GFCI is also the night light.
+# Leviton GFNL2-W: the vanity GFCI is also the night light.
 GFNL2 = Product(
     tag="PROD-LEVITON-GFNL2-W", brand="Leviton", model="GFNL2-W", sku="GFNL2-W",
     name="SmartlockPro GFCI with dusk-sensing LED guide light, 20 A TR, white",
     url="https://leviton.com/products/gfnl2-w",
-    source="Catlin's selection (houses/catlin/plan/device_types.py); body as the library GFCI.")
+    source="leviton.com product page GFNL2-W; body as the library GFCI.")
 GFCI_GUIDE = next(t for t in ALL_ELECTRICAL_DEVICE_TYPES
                   if t.tag == "ED-T-RECEPTACLE-GFCI").model_copy(update={
     "tag": "ED-T-RECEPTACLE-GFCI-GUIDE", "name": "GFCI receptacle, dusk guide light",

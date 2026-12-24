@@ -14,6 +14,11 @@ log = logging.getLogger("typehaus.server")
 _ANY_SOURCE = frozenset({".py", ".toml", ".json"})
 
 
+# Files outside plan/ that a build reads: preferences and suppressions, the declared
+# variants, and the imported furniture catalog.
+_SETTINGS = frozenset({"preferences.toml", "variants.toml", "furniture/imports.json"})
+
+
 async def watch_house(state: ProjectState, bus: EventBus) -> None:
     """Watch the house; on an external edit, seal the journal, rebuild, and notify."""
     from starlette.concurrency import run_in_threadpool  # deferred: the `serve` extra
@@ -29,7 +34,8 @@ async def watch_house(state: ProjectState, bus: EventBus) -> None:
             continue
         try:
             # The coordinator hashes plan/ and the placeables catalog, which is how our own
-            # writeback is told from an outside edit. Nothing here writes the other files.
+            # writeback is told from an outside edit. Of the other files the server writes
+            # only preferences.toml (an underlay calibration), which costs a second rebuild.
             edited = await run_in_threadpool(state.coordinator.check_external_edit)
             if not edited and not any(
                     _outside_the_hash(state.house_dir, path, state.broken) for path in paths):
@@ -44,20 +50,21 @@ async def watch_house(state: ProjectState, bus: EventBus) -> None:
 
 
 def is_project_source_change(house_dir: Path, path: Path, *, broken: bool = False) -> bool:
-    top = _top(house_dir, path)
-    return top in ("plan", "assets") or _outside_the_hash(house_dir, path, broken)
+    top = _parts(house_dir, path)[:1]
+    return top in (("plan",), ("assets",)) or _outside_the_hash(house_dir, path, broken)
 
 
 def _outside_the_hash(house_dir: Path, path: Path, broken: bool) -> bool:
-    top = _top(house_dir, path)
-    if top in (None, "plan", "assets", "out"):
+    parts = _parts(house_dir, path)
+    if not parts or parts[0] in ("plan", "assets", "out"):
         return False
-    return top == "params" or (broken and path.suffix in _ANY_SOURCE)
+    return (parts[0] == "params" or "/".join(parts) in _SETTINGS
+            or (broken and path.suffix in _ANY_SOURCE))
 
 
-def _top(house_dir: Path, path: Path) -> str | None:
+def _parts(house_dir: Path, path: Path) -> tuple[str, ...]:
+    """``path`` from the house directory down; empty outside it."""
     try:
-        parts = path.resolve().relative_to(house_dir.resolve()).parts
+        return path.resolve().relative_to(house_dir.resolve()).parts
     except ValueError:
-        return None
-    return parts[0] if parts else None
+        return ()

@@ -7,9 +7,10 @@ from _helpers import check_context
 
 from typehaus import Service, ServicePort, inch
 from typehaus.checks.mep.plenum_openings import plenum_openings
-from typehaus.model.canvas import canvas_object_types, model_symbol_for
+from typehaus.model.canvas import canvas_object_types
 from typehaus.model.placeable_symbols import model_parts
 from typehaus.model.placeable_symbols._sheet_metal_plenum import SHEET_THICKNESS_M
+from typehaus.model.symbol_lookup import model_symbol_for
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.geometry_ir import GMesh, signed_volume
 

@@ -407,7 +407,7 @@ def _deck_cut_at(model, roof, member) -> tuple:
     return (at,)
 
 
-# Kept as an import alias for the focused BBD75 tests and downstream callers.
+# Legacy alias for the pre-profile name.
 resolve_board_batten_surfaces = resolve_profiled_metal_surfaces
 
 

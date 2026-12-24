@@ -13,7 +13,7 @@ publishes no surcharge column and assumes a PROPPED head. Two rows:
 * **The stem as a cantilever under E-W wind.** All four columns push BOTH stems the same way,
   so the porch diaphragm cannot prop each stem against the other: the E-W lateral reaches the
   ground through the stems, each a cantilever from its footing carrying its columns' ``M + V H``
-  over the 45 deg spread, plus the retained soil's moment (active, 1.6 H). The wall's own
+  over the 45 deg spread, plus the retained soil's moment (at rest, propped, 1.6 H). The wall's own
   vertical bars on the earth face are the section.
 
 **Oracle.** ``houses/catlin/notes/balcony_moment_columns.md`` §22, §27.

@@ -1,4 +1,4 @@
-"""Room derivation (#, → 11 §Room): polygonize the wall axis network, claim by seed,
+"""Room derivation: polygonize the wall axis network, claim by seed,
 derive the finish tier, and assert space-boundary zero-gap closure (#41)."""
 
 from __future__ import annotations
@@ -8,7 +8,7 @@ from dataclasses import replace
 from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import polygonize
 
-from typehaus.findings import Finding, Result, Severity
+from typehaus.findings import Finding, Result, Severity, failed
 from typehaus.model.plan import PlanModel
 from typehaus.resolve.model import ResolvedFinishZone, ResolvedModel, ResolvedRoom
 from typehaus.resolve.overlay import union_all
@@ -36,8 +36,8 @@ def _storey_faces(plan: PlanModel, storey_tag: str) -> list[Polygon]:
 
 
 def claimed_room_faces(plan: PlanModel, storey_tag: str) -> list[tuple[object, Polygon]]:
-    """``(Room, axis face)`` for each storey Room whose seed claims a face; unclaimed skip
-    (``resolve_rooms`` reports those)."""
+    """``(Room, axis face)`` for each storey Room whose seed claims a face, one Room to a face;
+    the others skip (``resolve_rooms`` reports them)."""
     return room_faces(plan, storey_tag)[0]
 
 
@@ -50,7 +50,7 @@ def room_faces(plan: PlanModel, storey_tag: str,
         if room.element_kind != "Room":
             continue
         face = next((f for f in faces if f.contains(Point(room.seed.xy_m))), None)
-        if face is not None:
+        if face is not None and not any(face is claimed for _room, claimed in out):
             out.append((room, face))
     return out, [f for f in faces if not any(f is claimed for _room, claimed in out)]
 
@@ -160,6 +160,7 @@ def resolve_rooms(plan: PlanModel, model: ResolvedModel) -> list[Finding]:
     pending: list[tuple[int, object, Polygon]] = []
     for storey in plan.storeys:
         faces = _storey_faces(plan, storey.tag)
+        claimed: dict[int, str] = {}  # id of a face in ``faces`` -> the Room that has it
         mass = None
         for room in (e for e in plan.storey_elements(storey.tag)
                      if e.element_kind == "Room"):
@@ -176,6 +177,15 @@ def resolve_rooms(plan: PlanModel, model: ResolvedModel) -> list[Finding]:
                         result=Result.FAIL,
                     )
                 )
+                continue
+            owner = claimed.setdefault(id(face), room.tag)
+            if owner != room.tag:
+                findings.append(failed(
+                    "integrity.room_seed_shared",
+                    f"rooms {owner} and {room.tag} on storey {storey.tag} are seeded in one "
+                    f"enclosed space — {room.tag} claims no floor", (owner, room.tag),
+                    fix="keep one Room and give it a FinishZone for a second floor finish, or "
+                        "draw the wall between them"))
                 continue
             # Clear face: the axis cell minus every wall layer standing on the storey.
             if mass is None:
@@ -231,7 +241,7 @@ def _clear_head(plan: PlanModel, model, storey, clear: Polygon,
     invisible to every question about head height in this engine: R305 measured the deck two
     feet above the box and passed a room you cannot stand up in half of. ``ResolvedSoffit``
     has carried ``z0_m`` — the finished underside — all along, so nothing had to be derived,
-    only looked at.
+    only looked at. A box that runs to the floor is a chase, not a ceiling (``CHASE_HEAD_M``).
 
     The height returned is the LOWEST underside over any part of the room, so it is the
     number a "can you stand here" question wants at its worst point. ``soffit_area_m2`` is
@@ -247,19 +257,24 @@ def _clear_head(plan: PlanModel, model, storey, clear: Polygon,
     of the measurement stays structural on purpose — a thicker carpet eats the clear height
     rather than lifting the deck (``resolve/room_floor.py``).
     """
-    from typehaus.resolve.ceiling_over import ceiling_decks_over, ceiling_underside_m
+    from typehaus.resolve.ceiling_over import (
+        ceiling_decks_over,
+        ceiling_soffits,
+        ceiling_underside_m,
+    )
+    from typehaus.resolve.ceilings import truss_ceiling_z_m
 
     undersides = [value for value in
                   (ceiling_underside_m(deck_storey, deck, plan.library, room_tag)
                    for deck_storey, deck in ceiling_decks_over(plan, storey.tag, clear))
                   if value is not None]
+    room = plan.by_tag(room_tag)
+    if not undersides and room is not None and room.ceiling is None:
+        # No deck: the board on the trusses' bottom chords, where the room authors no height.
+        board = truss_ceiling_z_m(model, storey.tag, room, clear)
+        undersides = [] if board is None else [board]
     soffit_m2 = 0.0
-    for soffit in getattr(model, "soffits", ()):
-        if soffit.storey != storey.tag or len(soffit.outline) < 3:
-            continue
-        box = Polygon(soffit.outline)
-        if not box.is_valid:
-            continue
+    for soffit, box in ceiling_soffits(model, storey.tag, datum):
         covered = box.intersection(clear).area
         if covered <= 1e-9:
             continue

@@ -23,8 +23,6 @@ from typehaus.resolve.mep_fittings import (
     MIN_FITTING_TURN_DEG,
     family_records,
     fitting_records,
-    order_key,
-    size_text,
     takeoff_rows,
 )
 from typehaus.resolve.model import ResolvedModel
@@ -110,8 +108,6 @@ def fixture_unit_rows(model: ResolvedModel) -> dict[str, object]:
 #: Kept as this module's spelling of the shared constants, so a reader of the plumbing
 #: take-off does not have to go looking for where a turn stops being a grade change.
 _MIN_FITTING_TURN_DEG = MIN_FITTING_TURN_DEG
-_elbow_key = order_key
-_size_text = size_text
 
 
 def fitting_takeoff(model: ResolvedModel) -> list[dict[str, object]]:

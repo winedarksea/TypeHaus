@@ -18,6 +18,7 @@ from typehaus.checks.code.mn_residential._common import (
     _room_windows,
     _rooms_by_storey,
     _unknown,
+    floor_offset_m,
 )
 from typehaus.checks.code.mn_residential.egress_door import designated_egress_doors
 from typehaus.checks.registry import CheckContext, Tier, check
@@ -32,7 +33,9 @@ from typehaus.resolve.solid_categories import in_slab_family
 _MIN_EGRESS_WIDTH = inch(20)
 _MIN_EGRESS_HEIGHT = inch(24)
 _MAX_EGRESS_SILL = inch(44)
-_MIN_EGRESS_AREA_SF = 5.7  # grade-floor 5.0; upper 5.7 (R310.2.1)
+_MIN_EGRESS_AREA_SF = 5.7  # R310.2.1
+GRADE_AREA_SF = 5.0  # ...at a grade-floor or below-grade opening
+_GRADE_FLOOR_SILL = inch(44)  # R202: a grade-floor sill is this near the ground beside it
 
 
 def _window_type(ctx: CheckContext, opening):
@@ -77,11 +80,40 @@ def _meets_r310_2_1(opening, *, grade_floor: bool, window_type=None,
     # ``floor_offset_m``: the wall base above the floor (a foundation wall stands on its footing).
     sill_m = opening.sill_m + (seat.sill_rise_m if seat is not None else 0.0) + floor_offset_m
     area_sf = width_m * height_m * 10.7639
-    minimum = 5.0 if grade_floor else _MIN_EGRESS_AREA_SF
+    minimum = GRADE_AREA_SF if grade_floor else _MIN_EGRESS_AREA_SF
     return (width_m >= _MIN_EGRESS_WIDTH.meters
             and height_m >= _MIN_EGRESS_HEIGHT.meters
             and area_sf >= minimum
             and sill_m <= _MAX_EGRESS_SILL.meters)
+
+
+def is_grade_floor(ctx: CheckContext, opening) -> bool:
+    """R202: is the opening's sill at most 44" above the ground beside it, or below grade?"""
+    from typehaus.resolve.site_earth import local_grade_elevation_m
+
+    wall, grade = ctx.model.wall(opening.host_wall), ctx.plan.project.site.grade
+    if wall is None or grade is None:
+        return False
+    sill_z = wall.base_ref_z_m + opening.sill_m
+    if sill_z < grade.meters:
+        return True
+    patch = _landing_patch(ctx, wall, opening, _rooms_by_storey(ctx))
+    if patch is None:
+        return False
+    ground, _tag = local_grade_elevation_m(ctx.model, list(patch.exterior.coords)[:-1], 0.0)
+    return sill_z - ground <= _GRADE_FLOOR_SILL.meters + 1e-9
+
+
+def min_escape_area_sf(ctx: CheckContext, opening) -> float:
+    return GRADE_AREA_SF if is_grade_floor(ctx, opening) else _MIN_EGRESS_AREA_SF
+
+
+def meets_escape_sizes(ctx: CheckContext, opening) -> bool:
+    """R310.2.1 at this opening's own place: its ground, and the floor its sill is read from."""
+    wall = ctx.model.wall(opening.host_wall)
+    return _meets_r310_2_1(opening, grade_floor=is_grade_floor(ctx, opening),
+                           window_type=_window_type(ctx, opening),
+                           floor_offset_m=floor_offset_m(ctx, wall) if wall else 0.0)
 
 
 def egress_window_rooms(ctx: CheckContext) -> dict[str, str]:
@@ -93,8 +125,7 @@ def egress_window_rooms(ctx: CheckContext) -> dict[str, str]:
         if room.occupancy not in sleeping:
             continue
         for opening in _room_windows(ctx, room, Point, Polygon, exterior_only=True):
-            if _meets_r310_2_1(opening, grade_floor=False,
-                               window_type=_window_type(ctx, opening)):
+            if meets_escape_sizes(ctx, opening):
                 out.setdefault(opening.tag, room.tag)
     return out
 
@@ -120,8 +151,7 @@ def egress_windows(ctx: CheckContext) -> list[Finding]:
         # this bedroom's way out of a fire. See `_room_windows`.
         wins = _room_windows(ctx, resolved_room, Point, Polygon, exterior_only=True)
         best = next((op for op in sorted(wins, key=lambda op: not shown_to_pass(ctx, op))
-                     if _meets_r310_2_1(op, grade_floor=False,
-                                        window_type=_window_type(ctx, op))), None)
+                     if meets_escape_sizes(ctx, op)), None)
         small = too_small(ctx, [tag for tag, owner in escapes.items() if owner == room.tag])
         if small:   # no size of its own stated, and a sister window's shows it short
             out.append(_unknown("code.R310_egress", f"{room.tag}: no window's clear opening is "

@@ -14,7 +14,13 @@ from typing import Any
 
 import typer
 
-from typehaus.cli._shared import _print_findings, _resolve_house, app, console
+from typehaus.cli._shared import (
+    _print_findings,
+    _resolve_house,
+    app,
+    console,
+    house_files,
+)
 from typehaus.cli.bid_render import crew_markdown, package_markdown, readme, summary_markdown
 from typehaus.findings import Severity
 
@@ -50,7 +56,8 @@ def _load(directory: Path, priced: bool) -> tuple[Any, Any, dict[str, Any], dict
     if any(finding.severity is Severity.ERROR for finding in findings):
         _print_findings(findings)
         raise typer.Exit(1)
-    prices = load_prices(directory)
+    with house_files():
+        prices, crews = load_prices(directory), load_tasks(directory).crews
     if priced and prices is None:
         console.print("[red]--priced needs prices: this house has no prices.toml[/red]")
         raise typer.Exit(2)
@@ -62,7 +69,7 @@ def _load(directory: Path, priced: bool) -> tuple[Any, Any, dict[str, Any], dict
     views = index_of(sheets, sheets)
     packages = build_bid_packages(model, bom, estimate=estimate, priced=priced, labels=labels,
                                   views=views)
-    return loaded, model, packages, crews_for(packages, load_tasks(directory).crews), bom
+    return loaded, model, packages, crews_for(packages, crews), bom
 
 
 def _summaries(directory: Path, model: Any, bom: Any, packages: dict[str, Any],

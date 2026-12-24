@@ -1,4 +1,4 @@
-/* Type:Haus service worker — offline app-shell + pyodide runtime caching (→ 40 WP4.2).
+/* Type:Haus service worker — offline app-shell + pyodide runtime caching.
  *
  * Strategy:
  *  - navigations            → network-first, fall back to cached index.html (offline boot)

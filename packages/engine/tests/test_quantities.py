@@ -23,6 +23,14 @@ def test_parse_roundtrip() -> None:
         assert Length.parse(parsed.fmt()) == parsed
 
 
+def test_a_negative_length_prints_its_own_size() -> None:
+    """The sign leads the pair: flooring the feet printed -7/8" as -1'-11 1/8"."""
+    assert m(-0.022098).fmt() == "-0'-0 7/8\""
+    assert ft(-7, -10).fmt() == "-7'-10\""
+    assert ft(-2).fmt() == "-2'-0\""
+    assert mm(-0.2).fmt() == "0'-0\""  # rounds to zero, so no sign
+
+
 def test_pitch_to_angle() -> None:
     assert round(Pitch(rise=12, run=12).to_angle().degrees, 1) == 45.0
 

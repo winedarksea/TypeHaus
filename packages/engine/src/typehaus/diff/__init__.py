@@ -1,4 +1,4 @@
-"""Semantic diff / architect round-trip (→ 20 §Diff).
+"""Semantic diff / architect round-trip.
 
 ``haus diff <external.ifc>`` compares an architect-modified IFC against the deterministic
 baseline rebuilt from source: GlobalId match, Hungarian fallback for unkeyed elements,

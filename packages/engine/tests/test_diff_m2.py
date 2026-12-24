@@ -1,4 +1,4 @@
-"""WP2.10 — diff matcher (GlobalId + Hungarian + replace) and report (→ 20 §Diff)."""
+"""WP2.10 — diff matcher (GlobalId + Hungarian + replace) and report."""
 
 from __future__ import annotations
 

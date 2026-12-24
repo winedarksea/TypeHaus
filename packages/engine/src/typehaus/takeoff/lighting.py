@@ -9,7 +9,7 @@ The load section exists to answer a question NEC 120.82 deliberately does not. T
 calculation takes lighting as a 2 VA/ft2 area allowance and never looks at a fixture, which
 is code-correct and tells a designer nothing about whether an all-LED house is anywhere
 near that allowance. So the connected total is reported *beside* the allowance rather than
-replacing it (→ takeoff/electrical.service_load_summary, which is unchanged).
+replacing it (→ takeoff/service_load.service_load_summary, which is unchanged).
 """
 
 from __future__ import annotations
@@ -46,7 +46,7 @@ def nec_floor_area_ft2(model: ResolvedModel) -> float:
         area_m2 = sum(room.area_m2 for room in model.rooms if room.conditioned)
     return area_m2 * _M2_TO_FT2
 
-# Mirrors ``takeoff/electrical.GENERAL_LIGHTING_VA_PER_FT2``. Restated rather than imported
+# Mirrors ``takeoff/service_load.GENERAL_LIGHTING_VA_PER_FT2``. Restated rather than imported
 # so this module can be read on its own; the parity is pinned by the takeoff test.
 GENERAL_LIGHTING_VA_PER_FT2 = 2.0  # 2026 NEC 120.82(B) / 120.41
 
@@ -126,7 +126,7 @@ def line_voltage_run_va(model: ResolvedModel) -> dict[str, float]:
     branch circuit in its own right, and nothing else in the model accounts for it. A 24V
     run is deliberately absent — its load belongs to its supply, which is a device on a
     circuit like any other, and counting both would double the tape
-    (→ ``takeoff/electrical._connected_va``, which indexes this by the authored element's
+    (→ ``takeoff/service_load._connected_va``, which indexes this by the authored element's
     tag). VA is taken as watts: an LED driver at unity power factor.
     """
     types = _device_types(model)

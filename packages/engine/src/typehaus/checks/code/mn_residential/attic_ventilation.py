@@ -22,7 +22,7 @@ from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
 from typehaus.library.trim._image_ii import PROFILE_VENT_NFA_IN2_PER_FT
 from typehaus.model.spatial import Roof
-from typehaus.model.trim import EaveSoffit, EaveTrim
+from typehaus.model.trim import EaveTrim
 from typehaus.resolve.roof_edge_geometry import roof_ridge_run
 from typehaus.resolve.roof_geometry import roof_bearing_footprint, roof_ceiling_area_m2
 from typehaus.resolve.roof_shingle_ridge import shingle_ridge_layout
@@ -31,6 +31,7 @@ from typehaus.resolve.roof_vent_paths import (
     bay_vent,
     ridge_nfa_in2_per_ft,
     soffit_nfa_in2_per_ft,
+    vented_soffits_by_roof,
 )
 from typehaus.resolve.roof_vent_paths import (
     VENTED_SOFFIT as _VENTED_SOFFIT,
@@ -54,7 +55,12 @@ def attic_ventilation(ctx: CheckContext) -> list[Finding]:
     if not resolved:
         return [_unknown(cid, "no roofs resolve, so there is no attic to ventilate", (), code)]
 
-    soffits = [e for e in ctx.plan.all_elements() if isinstance(e, EaveSoffit) and e.vented]
+    by_roof = vented_soffits_by_roof(ctx.plan, ctx.model)
+    if None in by_roof:
+        tags = tuple(soffit.tag for soffit in by_roof[None])
+        return [_unknown(cid, f"vented soffit {', '.join(tags)} runs along no roof's edge, so the "
+                         "attic it ventilates is not known", tags, code)]
+    soffits = [soffit for run in by_roof.values() for soffit in run]
     vented_pairs = []
     for tag, trim in _vented_roofs(ctx):
         if tag not in resolved:
@@ -66,8 +72,8 @@ def attic_ventilation(ctx: CheckContext) -> list[Finding]:
                       "(R806.5 insulation against the deck), which R806.2 does not govern",
                       code)]
 
-    # A free-standing EaveSoffit names no roof, so it ventilates every roof's attic.
-    attic_roofs = [roof for roof, _ in vented_pairs] or list(resolved.values())
+    vented = dict.fromkeys([*(roof.tag for roof, _ in vented_pairs), *by_roof])
+    attic_roofs = [resolved[tag] for tag in vented]
     attic_m2 = 0.0
     for roof in attic_roofs:
         area = roof_ceiling_area_m2(ctx.model, roof)

@@ -6,7 +6,7 @@ description: Walk an architect's modified IFC against the baseline via haus diff
 # /import-review
 
 Bring an architect/engineer's revisions back into the plan source (the agentic-merge half of
-the round-trip, → 20 §Diff).
+the round-trip).
 
 ## Steps
 1. **Diff:** `haus diff <external.ifc> .` — writes `out/diff.json` (structured per-change

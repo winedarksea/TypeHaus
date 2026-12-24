@@ -176,7 +176,6 @@ def duct_joist_bay_occupancy(ctx: CheckContext) -> list[Finding]:
     and what nothing said before — is that they are in the same bay at all, and that the bay
     is or is not wide enough for both.
     """
-    from typehaus.checks.mep.bay_packing import bay_packings, packing_note
     from typehaus.resolve.mep_queries import bay_edge_spans, clear_bay_width_m
     from typehaus.resolve.mep_soffit import ducts_are_joined, segment_band
 

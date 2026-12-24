@@ -1,10 +1,10 @@
-"""Floorplan slice → drawing IR (→ 20 §Drawing IR, → 11b §Slices).
+"""Floorplan slice → drawing IR.
 
 Every 2D view is a ``Slice``; a floorplan is the auto-scaffolded plan slice cut 4' above a
 storey floor. This builder projects the *resolved* geometry — per-layer wall polygons, real
 framing member sections, insulation hatch, openings, room labels — into the pure-data 2D IR.
 It never redraws from scalar specs (the old failure mode) and never re-measures: all numbers
-come from the ``ResolvedModel`` (→ 20 "the UI never re-measures" rule, applied engine-side).
+come from the ``ResolvedModel``.
 """
 
 from __future__ import annotations

@@ -4,7 +4,7 @@ A glazing panel is bought as a *sheet*, its trim by the *lineal foot*, and its f
 the *piece*, so none of the three fits the existing sections: ``framing_takeoff`` bills
 sticks of lumber, ``structural_solids_takeoff`` bills concrete by the yard, and
 ``sheet_goods_takeoff`` only ever looked at SHEATHING layers — which meant the panels that
-are the entire enclosure of a breezeway were counted by nothing at all.
+make up a glazed enclosure were counted by nothing at all.
 
 Sheet economy is the point of the rows here. A 4'x8' panel that has to be cut in half is
 still a whole panel on the order, so the count is what you buy, not what you install.

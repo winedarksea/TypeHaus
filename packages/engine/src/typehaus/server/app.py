@@ -1,4 +1,4 @@
-"""FastAPI server — ``haus serve`` (→ 20 §FastAPI server, WP2.1).
+"""FastAPI server — ``haus serve``.
 
 Endpoints: ``GET /model``, ``GET /model.ifc``, ``GET /checks``, ``PATCH /plan``,
 ``POST /build|/undo|/redo``, ``WS /events``. ``watchfiles`` watches plan source so edits
@@ -507,12 +507,11 @@ def create_app(house_dir: Path, ui_dist: Path | None = None, *,
     def get_underlay(asset_path: str) -> Any:
         """Serve only configured project-reference files, never arbitrary local paths."""
         candidate = (state.house_dir / asset_path).resolve()
-        root = _reference_root(state.house_dir)
-        try:
-            candidate.relative_to(root)
-        except ValueError:
-            return JSONResponse(
-                {"error": "underlay path escapes the project reference root"}, status_code=403)
+        configured = {item.path for item in state.preferences.underlays}
+        if (asset_path not in configured
+                or _reference_root(state.house_dir) not in candidate.parents):
+            return JSONResponse({"error": "not an underlay this project configures"},
+                                status_code=403)
         if not candidate.is_file():
             return JSONResponse({"error": "underlay file not found"}, status_code=404)
         return FileResponse(candidate)

@@ -22,11 +22,11 @@ from typehaus.model.canvas import (
     MATERIAL_COLOR_ROLES,
     MATERIAL_WOOD_ROLES,
     canvas_object_types,
-    model_symbol_for,
     wood_material,
 )
 from typehaus.model.placeable_symbols import PART_COLORS, lamp_role, model_parts, place_local
 from typehaus.model.placeable_symbols._frame import is_counter_part
+from typehaus.model.symbol_lookup import model_symbol_for
 from typehaus.resolve.geometry_countertops import countertop_prisms, slab_hosts
 from typehaus.resolve.geometry_ir import GMesh
 from typehaus.resolve.model import ResolvedCanvasObject, ResolvedModel

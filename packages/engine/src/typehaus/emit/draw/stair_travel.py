@@ -50,12 +50,6 @@ _ARROW_AT = "ascending"
 _STAIR_LABEL_GAP_M = TEXT_PT * model_in_per_pt(PLAN_RESERVATION_SCALE) * M_PER_IN * 0.5
 
 
-#: Gap between the travel line and the near edge of its label, metres. The label is CENTRED
-#: on its anchor, so clearing the line means moving it half its own width plus this — a
-#: fixed offset only clears a label of one particular length, and "DN 15 R" and "UP 16 R"
-#: are not that length.
-_STAIR_LABEL_GAP_M = TEXT_PT * model_in_per_pt(PLAN_RESERVATION_SCALE) * M_PER_IN * 0.5
-
 #: How near another flight's travel line has to be before it decides which side of its own
 #: line this label steps off to. A stair shares a well with at most one other flight, and
 #: that flight is by construction inside the well; anything farther out is a different stair

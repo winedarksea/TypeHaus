@@ -28,14 +28,9 @@ def duct_standard(plan: Any) -> tuple[DuctStandard | None, list[Finding]]:
 
 
 def _read(plan: Any) -> tuple[DuctStandard | None, list[Finding]]:
-    found = [el for el in plan.all_elements() if isinstance(el, DuctStandard)]
-    if not found:
+    standard = plan.standard(DuctStandard)
+    if standard is None:
         return None, []
-    if len(found) > 1:
-        tags = tuple(sorted(el.tag for el in found))
-        return None, [_error(tags, f"a house declares at most one DuctStandard; found "
-                                   f"{len(found)}: {', '.join(tags)}")]
-    standard = found[0]
     out = [_error((standard.tag,), f"duct standard {standard.tag} names no product {ref!r}")
            for ref in standard.product_refs() if plan.library.product(ref) is None]
     for row in standard.elbows:

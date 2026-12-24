@@ -1,4 +1,4 @@
-"""Assembly section card (→ 12 §Assembly card) — the assemblies' visual feedback surface.
+"""Assembly section card — the assemblies' visual feedback surface.
 
 Deliberately model-free: renders an Assembly definition (not resolved geometry), so it
 needs nothing from the resolve pipeline and doubles as the live canvas of the M2 assembly

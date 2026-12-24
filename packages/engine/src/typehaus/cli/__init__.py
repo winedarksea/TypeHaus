@@ -1,4 +1,4 @@
-"""The `haus` CLI (Typer) (→ 02 §CLI).
+"""The `haus` CLI (Typer).
 
 ``app`` and ``main`` are resolved LAZILY, through a module ``__getattr__``, and that is not
 a style choice. A plain ``from typehaus.cli.app import app, main`` here pulls in Typer and

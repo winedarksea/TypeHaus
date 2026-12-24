@@ -5,7 +5,7 @@ roof, beam or fascia the run is fixed to. ``resolve/accessories.py`` builds ever
 them from its own ``path`` and ``top_elevation`` and never opens the field. So the tag can
 name a retired element, or an element on the other side of the building, and the run still
 draws, still bills, and still passes — the same decorative-reference failure
-``integrity.reveal_alignment`` exists for, one element family over.
+``integrity.reveal_concentric`` exists for, one element family over.
 
 **Subject — a run that names a host.** Nine of catlin's 29 edge runs name none (the four
 corner flashings, the five garage stem-zone strips) and are out of subject, not a gap: a

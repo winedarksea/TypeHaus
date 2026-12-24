@@ -373,8 +373,7 @@ def delivered_flows(ctx: CheckContext) -> dict[str, tuple[float, float] | None]:
     would read high), or a static past the curve or its ceiling. Reads only ``ctx.model``
     and ``ctx.plan``, so a code check or a sheet may hand it any such view.
     """
-    # The view rides in the value so a short-lived one cannot lend its id to another.
-    return dict(shared(ctx, "erv_static.delivered", lambda: (ctx, _delivered_flows(ctx)))[1])
+    return dict(shared(ctx, "erv_static.delivered", lambda: _delivered_flows(ctx)))
 
 
 def _delivered_flows(ctx: CheckContext) -> dict[str, tuple[float, float] | None]:

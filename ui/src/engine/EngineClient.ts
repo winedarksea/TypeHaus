@@ -1,8 +1,8 @@
 import type { EngineeringCalculations } from "./engineeringTypes";
-// The single typed boundary through which all engine access flows (→ 21 §EngineClient
-// boundary, #15). No component touches the network directly. The M2 implementation is
-// HttpEngineClient; a PyodideEngineClient (in-browser engine in a Web Worker) can slot in
-// for the offline PWA (→ 40) without touching any editor code.
+// The single typed boundary through which all engine access flows (#15). No
+// component touches the network directly. The M2 implementation is
+// HttpEngineClient; PyodideEngineClient (in-browser engine in a Web Worker) serves the
+// offline PWA.
 
 import type { Model, RebarPayload, WireFinding } from "../model/types";
 // The site surface's payloads. They live in model/scheduleTypes.ts rather than here
@@ -175,7 +175,7 @@ export interface NoteEntry {
 export type { MacroRequest } from "./macroTypes";
 import type { MacroRequest } from "./macroTypes";
 
-// A transition detail — a live-cut junction drawing (→ 11b). The index lists scaffolded
+// A transition detail — a live-cut junction drawing. The index lists scaffolded
 // details; getDetail returns the scene JSON (rendered client-side by DetailCanvas) plus its
 // annotations and notes. Keys carry '|'/':' so getDetail passes them as a query param.
 export interface DetailIndexEntry {
@@ -429,7 +429,7 @@ export interface MacroResult extends PatchResult {
 export interface EngineClient {
   getModel(): Promise<Model>;
   getEngineeringCalculations(): Promise<EngineeringCalculations>;
-  // Transition details — read-only scene JSON, rendered client-side (→ 11b).
+  // Transition details — read-only scene JSON, rendered client-side.
   getDetailIndex(): Promise<DetailIndexEntry[]>;
   getDetail(key: string): Promise<DetailPayload>;
   // The bill of materials — computed by the engine, never in the browser (see EngineBom).

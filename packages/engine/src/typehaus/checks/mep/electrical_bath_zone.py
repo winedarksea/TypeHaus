@@ -3,7 +3,7 @@ Also ``bath_hvac_zone`` (440.8) and ``bath_luminaire_zone`` (410.10(D), 422.18(B
 
 The zone is 3 ft in plan from the tub or shower stall's outside edge, up to 8 ft above its
 rim, and stops at a floor, wall, ceiling, room door, window or fixed barrier. Here a tub or
-shower is a ``Fixture`` tagged ``-SH``, ``-TUB`` or ``-TUBSH``; a receptacle in the same room
+shower is a ``Fixture`` whose type draws one (``fixture_roles``); a receptacle in the same room
 within 3 ft of its footprint is in the zone unless a fixed barrier (a glass panel counts only
 if the model says so, which it cannot) or Exceptions 1-4 apply, so it reads UNKNOWN, never
 FAIL. One in another room (by ``room_owning``) is separated by a wall or door and is skipped.
@@ -18,12 +18,36 @@ from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.model.enums import DeviceKind
 from typehaus.model.nec import NEC, cite
+from typehaus.model.placeable_symbols.fixture_roles import (
+    BATHING_ROLES,
+    FixtureRole,
+    fixture_role,
+)
 
 _CID = "electrical.bath_receptacle_zone"
 _ZONE_M = 0.9
-_WET = ("SH", "TUB", "TUBSH")
 _KINDS = frozenset({DeviceKind.RECEPTACLE, DeviceKind.RECEPTACLE_GFCI,
                     DeviceKind.RECEPTACLE_240})
+
+
+def _role(ctx: CheckContext, fixture) -> FixtureRole | None:
+    return fixture_role(next((t for t in ctx.plan.library.fixture_types
+                              if t.tag == fixture.type_ref), None))
+
+
+def _bathing_fixtures(ctx: CheckContext, objects) -> list:
+    return [e for e in ctx.plan.all_elements() if e.element_kind == "Fixture"
+            and e.tag in objects and _role(ctx, e) in BATHING_ROLES]
+
+
+def _no_bathing(ctx: CheckContext, objects, cid: str, message: str, code: str) -> Finding:
+    """N/A only where every placed fixture's type says it is no tub or shower."""
+    unclear = tuple(e.tag for e in ctx.plan.all_elements() if e.element_kind == "Fixture"
+                    and e.tag in objects and _role(ctx, e) is None)
+    if unclear:
+        return unknown(cid, f"{', '.join(unclear)}: nothing says whether it is a tub or shower",
+                       unclear, code=code, fix="give its FixtureType a plan_symbol")
+    return not_applicable(cid, message, code=code)
 
 
 @check(Tier.ADVISORY, _CID)
@@ -35,10 +59,9 @@ def bath_receptacle_zone(ctx: CheckContext) -> list[Finding]:
 
     code = cite(NEC.BATH_ZONE)
     objects = {o.tag: o for o in ctx.model.canvas_objects}
-    wet = [e for e in ctx.plan.all_elements() if e.element_kind == "Fixture"
-           and e.tag.rsplit("-", 1)[-1] in _WET and e.tag in objects]
+    wet = _bathing_fixtures(ctx, objects)
     if not wet:
-        return [not_applicable(_CID, "no tub or shower fixture is authored", code=code)]
+        return [_no_bathing(ctx, objects, _CID, "no tub or shower fixture is authored", code)]
     out: list[Finding] = []
     receptacles = [e for e in ctx.plan.all_elements()
                    if e.element_kind == "ElectricalDevice" and e.kind in _KINDS
@@ -90,13 +113,13 @@ def bath_hvac_zone(ctx: CheckContext) -> list[Finding]:
 
     code = cite(NEC.HVAC_BATH_ZONE)
     objects = {o.tag: o for o in ctx.model.canvas_objects}
-    wet = [e for e in ctx.plan.all_elements() if e.element_kind == "Fixture"
-           and e.tag.rsplit("-", 1)[-1] in _WET and e.tag in objects]
+    wet = _bathing_fixtures(ctx, objects)
     units = [e for e in ctx.plan.all_elements() if e.element_kind == "Equipment"
              and getattr(getattr(e, "kind", None), "value", "") in _AC_KINDS and e.tag in objects]
     if not wet or not units:
-        return [not_applicable(_AC_CID, "no tub or shower, or no air-conditioning equipment, "
-                                        "is authored", code=code)]
+        none = "no tub or shower, or no air-conditioning equipment, is authored"
+        return [_no_bathing(ctx, objects, _AC_CID, none, code) if units
+                else not_applicable(_AC_CID, none, code=code)]
     out: list[Finding] = []
     for fixture in sorted(wet, key=lambda e: e.tag):
         fobj = objects[fixture.tag]
@@ -141,7 +164,7 @@ def bath_luminaire_zone(ctx: CheckContext) -> list[Finding]:
     unresolved stays UNKNOWN. (D)(2): a
     luminaire inside the tub or shower outline up to 8 ft is marked damp, or wet where spray
     reaches it, which the model cannot say, so a damp-only one is UNKNOWN. The rim is the body
-    top for a ``-TUB``, the pan floor for a shower (conservative). A luminaire's reach is its
+    top for a bathtub, the pan floor for a shower (conservative). A luminaire's reach is its
     footprint; a ``LightRun`` strip is not lighting track and is not graded.
     """
     from shapely.geometry import Point, Polygon
@@ -154,18 +177,18 @@ def bath_luminaire_zone(ctx: CheckContext) -> list[Finding]:
     code = cite(NEC.BATH_LUMINAIRE_ZONE, NEC.PADDLE_FAN_BATH_ZONE)
     objects = {o.tag: o for o in ctx.model.canvas_objects}
     types = luminaire_types(ctx.plan.library)
-    wet = [e for e in ctx.plan.all_elements() if e.element_kind == "Fixture"
-           and e.tag.rsplit("-", 1)[-1] in _WET and e.tag in objects]
+    wet = _bathing_fixtures(ctx, objects)
     lights = [e for e in ctx.plan.all_elements() if e.element_kind == "ElectricalDevice"
               and e.kind is DeviceKind.LIGHT and e.tag in objects and e.type_ref in types]
     if not wet or not lights:
-        return [not_applicable(_LUM_CID, "no tub or shower, or no luminaire, is authored",
-                               code=code)]
+        none = "no tub or shower, or no luminaire, is authored"
+        return [_no_bathing(ctx, objects, _LUM_CID, none, code) if lights
+                else not_applicable(_LUM_CID, none, code=code)]
     out: list[Finding] = []
     for fixture in sorted(wet, key=lambda e: e.tag):
         fobj = objects[fixture.tag]
         body = Polygon(fobj.footprint)
-        rim = fobj.body_z1_m if fixture.tag.endswith("-TUB") else fobj.body_z0_m
+        rim = fobj.body_z1_m if _role(ctx, fixture) is FixtureRole.TUB else fobj.body_z0_m
         there = room_owning(ctx.model, fobj.storey,
                             tuple(body.representative_point().coords)[0])
         for light in sorted(lights, key=lambda e: e.tag):

@@ -1,8 +1,8 @@
 """Enlarged plans (NCS 4 series): the level plan cropped to a room group at 1/2" (C7-E8).
 
 The baths and the mechanical rooms are where the plans overprint at 3/32": fixtures,
-plenums and labels inches apart. An enlarged plan is the same drawing as the floor plan
-(``build_floorplan``), framed on a crop at ``ENLARGED_PLAN_SCALE`` the way
+plenums and labels inches apart. A mechanical room enlarges the HVAC plan and a bath is
+drawn by ``plan_enlarged_sheet``; each is framed on a crop at ``ENLARGED_PLAN_SCALE`` the way
 ``detail_enlarged`` crops an opening detail. Rooms are chosen by ``Room.occupancy`` and
 grouped per level so that each group fits the viewport at that scale.
 """

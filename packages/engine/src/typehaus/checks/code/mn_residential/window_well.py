@@ -47,15 +47,19 @@ def window_well(ctx: CheckContext) -> list[Finding]:
     authored = {w.serves_opening: w for w in ctx.plan.all_elements() if isinstance(w, WindowWell)}
     records = {r.opening_tag: r for r in _records(ctx)}
     below = []
-    for opening in _required_escape_openings(ctx):
+    required = _required_escape_openings(ctx)
+    if not required:
+        return [_unknown(_WELL, "no opening is credited as an emergency escape, so none can be "
+                         "placed against grade", (), code)]
+    for opening in required:
         wall = ctx.model.wall(opening.host_wall)
         if opening.is_door or wall is None:
             continue
         if wall.base_ref_z_m + opening.sill_m < grade.meters - _TOL:
             below.append(opening)
     if not below:
-        return [_pass(_WELL, "no emergency escape opening sits below grade, so no window well "
-                      "is required", code)]
+        return [_na(_WELL, "no emergency escape opening sits below grade, so no window well "
+                    "is required", (), code)]
     out: list[Finding] = []
     for opening in below:
         well, record = authored.get(opening.tag), records.get(opening.tag)

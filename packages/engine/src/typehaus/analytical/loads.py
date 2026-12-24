@@ -184,11 +184,11 @@ def _lateral_column_loads(ctx: Any, scope: Any, graph: Any, loads: LoadSet) -> N
         if pier.guard_base_moment_lb_ft:
             # IRC R301.5's 200 lb acts at the top of the GUARD, above the column top; the
             # extra lever rides as a node moment so the base moment matches the record.
-            # Applied in the E-W direction whatever the wind's axis: the record takes the
-            # guard WHOLLY on one column, and only E-W is a true cantilever — N-S, the beam
-            # (hinged on its cap, but axially stiff) shares a push with the column at its
-            # far end, which would give back part of the bound the record spends.
-            guard_axis = "GX"
+            # Applied ACROSS the beam whatever the wind's axis: the record takes the guard
+            # WHOLLY on one column, and only that way is a true cantilever. Along it, the beam
+            # (hinged on its cap, but axially stiff) shares a push with the column at its far
+            # end, which would give back part of the bound the record spends.
+            guard_axis = _across_beam(graph, pier.tag)
             guard_arm_ft = pier.guard_base_moment_lb_ft / 200.0
             extra_ft = max(guard_arm_ft - height_ft, 0.0)
             force_n = 200.0 * LB_TO_N
@@ -198,6 +198,13 @@ def _lateral_column_loads(ctx: Any, scope: Any, graph: Any, loads: LoadSet) -> N
                 source=(f"{item} guard_base_moment {pier.guard_base_moment_lb_ft:,.0f} "
                         f"lb-ft: 200 lb at the column top plus its {extra_ft:.2f} ft of "
                         f"guard above, as a node moment, {guard_axis}")))
+
+
+def _across_beam(graph: Any, post: str) -> str:
+    """The global axis across the beams this post carries: GY where they all run nearer X."""
+    runs = [graph.beam_axis_xy[b] for b in graph.post_carries.get(post, ())
+            if b in graph.beam_axis_xy]
+    return "GY" if runs and all(abs(dx) > abs(dy) for dx, dy in runs) else "GX"
 
 
 def _wind_on_column(pier: Any, item: str, node: str, axis: str, height_ft: float,

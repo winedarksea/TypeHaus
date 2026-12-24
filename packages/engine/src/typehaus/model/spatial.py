@@ -1,5 +1,5 @@
 """Spatial & annotation elements: Room, Stair, Roof, GridAxis, Annotation, Fixture,
-Furniture (→ 10, → 11)."""
+Furniture."""
 
 from __future__ import annotations
 
@@ -27,7 +27,7 @@ from typehaus.model.refs import (
 )
 from typehaus.model.registry import register_constructor, register_element
 from typehaus.model.stair import Stair
-from typehaus.model.trim import EaveTrim
+from typehaus.model.trim import EaveTrim, RoofEdge
 from typehaus.model.truss_order import SpecifiedReaction
 from typehaus.model.tub_enclosure import TubEnclosureSpec
 from typehaus.quantities import Length, Pitch, Point2D
@@ -43,7 +43,7 @@ class WallLiningException(Element):
 
 @register_element
 class Room(Element):
-    """Derived from the wall graph, then claimed by a seed point (→ 11 §Room)."""
+    """Derived from the wall graph, then claimed by a seed point."""
 
     seed: Point2D
     occupancy: Occupancy
@@ -161,7 +161,7 @@ class Roof(Element):
     assembly: str
     overhang: Length | None = None
     # Per-edge overrides; edge names are plan-frame (project north), not true north.
-    edge_overhangs: tuple[tuple[str, Length], ...] = ()
+    edge_overhangs: tuple[tuple[RoofEdge, Length], ...] = ()
     ridge_direction: str = "x"
     # The published table row that answers this member's span, where one does: a PRESCRIPTIVE
     # read, so authoring one takes the requirement out of the engineering register
@@ -195,7 +195,7 @@ class Roof(Element):
     # plate belongs to somebody else's building", which no geometry can tell. ``()`` is
     # therefore "neither end is mine": RF-BW-CANOPY's north end station lands on the garage's
     # W-G-S plate, and the canopy is required to share no gravity with the garage.
-    gable_ends: tuple[str, ...] | None = None
+    gable_ends: tuple[RoofEdge, ...] | None = None
     # Edge closure (fascia boards + soffit). Derived along every eave and rake from the
     # resolved roof plane, so it tracks a raised-heel lift instead of drifting from it.
     eave_trim: EaveTrim | None = None
@@ -225,7 +225,7 @@ class Roof(Element):
 
 @register_element
 class GridAxis(Element):
-    """A structural grid line (drawn once, placed per Slice, → 11b)."""
+    """A structural grid line (drawn once, placed per Slice)."""
 
     position: Point2D
     direction: str  # "x" | "y"
@@ -234,7 +234,7 @@ class GridAxis(Element):
 
 @register_element
 class Annotation(Element):
-    """A shared annotation anchored once, placed per Slice (→ 11b §Slices)."""
+    """A shared annotation anchored once, placed per Slice."""
 
     position: Point2D
     text: str

@@ -1,8 +1,7 @@
 """The plan stair symbol: cut, break line, occlusion, travel line, one line per riser.
 
 Split out of ``floorplan.py``, which was 542 lines against ``AGENTS.md``'s 500, and grown
-into the symbol ``plans/20-m2-engine.md`` §137-140 actually specified — "tread lines +
-break/direction line + ``UP N R`` label". The break half was never built.
+into the full symbol: tread lines, break and direction line, ``UP N R`` label.
 
 What a plan stair symbol IS
 ---------------------------

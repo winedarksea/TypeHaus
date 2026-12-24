@@ -1,5 +1,5 @@
 """pytest plugin — parametrizes the checks registry so `pytest` runs every check as a
-test, guaranteeing identical findings to `haus check` (→ 12 §Dual invocation).
+test, guaranteeing identical findings to `haus check`.
 
 Discovery: a house dir is taken from the ``TYPEHAUS_HOUSE`` env var (set by CI / the
 agent loop); absent, the plugin is inert so unit tests are unaffected.

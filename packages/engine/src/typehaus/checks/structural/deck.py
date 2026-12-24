@@ -1,4 +1,4 @@
-"""Exterior-deck checks — IRC R507 / AWC DCA6 (→ 12 §checks/structural).
+"""Exterior-deck checks — IRC R507 / AWC DCA6.
 
 An exterior deck is not an interior floor with the weather on it: it carries a different
 load case, its beams and posts are sized off their own tables, its footings are sized off
@@ -936,7 +936,10 @@ def deck_footing_size(ctx: CheckContext) -> list[Finding]:
     everything standing on it at once, so the shares are aggregated first and graded once.
     """
     decks = _decks(ctx)
-    if not decks:
+    # A post under a porch roof or a wall is sized here too, deck or no deck.
+    roof_borne, roof_subjects, snow_psf = _roof_borne_posts(ctx)
+    wall_borne = _wall_borne_posts(ctx)
+    if not decks and not roof_subjects and not wall_borne:
         return [not_applicable("structural.deck_footing_size", _NO_DECK, code="IRC R507.3.1")]
     soil_psf = site_soil_bearing_psf(ctx.plan, ctx.profile) if ctx.plan is not None else None
     if soil_psf is None:
@@ -964,7 +967,6 @@ def deck_footing_size(ctx: CheckContext) -> list[Finding]:
             deck_share[post.tag] = deck_share.get(post.tag, 0.0) + tributaries.get(post.tag, 0.0)
             carried.setdefault(post.tag, set()).add(deck.tag)
 
-    roof_borne, roof_subjects, snow_psf = _roof_borne_posts(ctx)
     if not snow_psf and roof_subjects:
         out.append(_unknown(
             "structural.deck_footing_size",
@@ -972,8 +974,6 @@ def deck_footing_size(ctx: CheckContext) -> list[Finding]:
             "roof_beam_snow_psf) and no Site.ground_snow_load_psf, so the roof share on "
             f"{', '.join(sorted(roof_subjects))} cannot be put into R507.3.1's currency",
             tuple(sorted(roof_subjects))))
-
-    wall_borne = _wall_borne_posts(ctx)
 
     minimum = (MIN_DECK_FOOTING_SIDE_IN / 12.0) ** 2
     for tag in sorted(set(deck_share) | set(roof_borne) | set(wall_borne) | roof_subjects):

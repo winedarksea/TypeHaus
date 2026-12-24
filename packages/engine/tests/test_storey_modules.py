@@ -60,6 +60,22 @@ def test_duplicate_storey_tag_is_a_load_error(house: Path) -> None:
                for f in result.findings)
 
 
+def test_a_storey_file_left_out_of_the_building_is_a_load_error(tmp_path: Path) -> None:
+    house = copy_house(HOUSES / "empty", tmp_path / "empty")
+    path = _write_module(house, "loft")
+    path.write_text('"""The loft."""\n' + path.read_text())
+    (finding,) = load_plan(house).findings
+    assert (finding.check_id, finding.severity) == ("loader.storey_not_editable", Severity.ERROR)
+    assert "'loft' in plan/storeys/loft.py" in finding.message
+
+    path.write_text(render_storey_module("loft", "ft(18)", "ft(8)", "STATTCAAAA").replace(
+        "NODES = []", 'NODES = [Node(uid="NDLOFTAAAA", tag="N-1", position=pt(0, 0)), "N-2"]'
+    ).replace("import Storey,", "import Node, Storey,").replace("ft, m\n", "ft, m, pt\n"))
+    assert [f.message for f in load_plan(house).findings] == [
+        "NODES in plan/storeys/loft.py is not in the building: it holds a str beside its "
+        "elements"]
+
+
 def test_render_rejects_a_bad_tag() -> None:
     with pytest.raises(ValueError):
         render_storey_module("Attic", "ft(0)", "ft(8)", "STBADAAAAA")

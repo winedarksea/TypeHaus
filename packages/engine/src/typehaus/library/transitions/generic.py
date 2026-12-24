@@ -1,4 +1,4 @@
-"""Generic transitions: one binding per junction a library-assembly house has (→ 11b).
+"""Generic transitions: one binding per junction a library-assembly house has.
 
 Opt-in. A house built from the library's ``HOUSE_WALL_*`` / ``FOUNDATION_WALL_*`` / ``INT_*``
 / roof assemblies adds ``GENERIC_TRANSITIONS`` to its ``Library.transitions`` and every

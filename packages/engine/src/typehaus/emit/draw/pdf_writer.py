@@ -1,8 +1,8 @@
-"""matplotlib writer for the 2D drawing IR — PDF sheet + headless raster (→ 20 §WP2.7).
+"""matplotlib writer for the 2D drawing IR — PDF sheet + headless raster.
 
-The same IR that feeds the DXF writer renders here, so PDF and DXF agree by construction
-(→ 20: "PDF and DXF of the same slice visibly agree"). This writer also backs ``haus render``
-(→ 20 §Agent eyes) — it draws to PNG/SVG so Claude can *look* at the plan it just edited.
+The same IR that feeds the DXF writer renders here, so PDF and DXF agree by construction.
+This writer also backs ``haus render``: it draws to PNG/SVG so Claude can *look* at the plan
+it just edited.
 Neither writer computes geometry; placement math already happened IR-side.
 """
 

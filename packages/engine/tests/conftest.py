@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import sys
 import uuid
 from pathlib import Path
@@ -33,6 +34,10 @@ __all__ = ["CATLIN", "HOUSE_IGNORE", "HOUSES", "REPO_ROOT", "STARTER", "copy_hou
 # ``typehaus.library`` and resolves like any other engine module.
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
+
+
+# A crashed check is a finding for an author and a crash for this suite.
+os.environ.setdefault("TYPEHAUS_RAISE_CHECK_CRASHES", "1")
 
 
 def pytest_addoption(parser) -> None:
@@ -606,7 +611,8 @@ def catlin_sheet_index(catlin_model_ro, catlin_model_report):
 
     The registry runs once, in ``catlin_model_report``, and is handed to every variant as
     ``report=`` — that is the same answer each call would have computed for itself (same
-    model, same absent ``house_dir``), and it is what makes a composition 0.3 s, not 19 s.
+    model, same absent ``house_dir``), and it saves that run. The composition itself is tens
+    of seconds a variant, so ask for one another test already uses.
 
     A call passing ``preferences=`` or ``house_dir=`` is not this fixture: both change what
     is composed, and a ``Preferences`` memo key would be a fragile one. Call the function.

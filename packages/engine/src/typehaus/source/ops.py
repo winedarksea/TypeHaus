@@ -1,9 +1,9 @@
-"""PATCH /plan op model + field-value → CST-source encoding (→ 20 §libcst writeback).
+"""PATCH /plan op model + field-value → CST-source encoding.
 
 An op is element-level and flat: ``{op, type, tag, fields}``. ``fields`` carry
 *authored-unit* strings (``"12'-6\\""``) and plain scalars from the UI/JSON seam; this
 module turns them into the exact source text the dialect printer emits — always a
-keyword-arg constructor call, never anything the linter would reject (→ 20 §libcst).
+keyword-arg constructor call, never anything the linter would reject.
 """
 
 from __future__ import annotations

@@ -27,7 +27,7 @@ _CHECK = "integrity.window_well"
 def window_well_standard(plan: Any) -> Any | None:
     from typehaus.model.window_well import WindowWellStandard
 
-    return next((el for el in plan.all_elements() if isinstance(el, WindowWellStandard)), None)
+    return plan.standard(WindowWellStandard)
 
 
 class WellFrame:

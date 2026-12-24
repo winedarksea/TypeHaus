@@ -95,6 +95,9 @@ def landing_post_bearing(ctx: CheckContext) -> list[Finding]:
     """
     posts = [(stair, post) for stair in ctx.model.stairs for post in _landing_posts(stair)]
     if not posts:
+        if ctx.model.stairs:
+            return [not_applicable("structural.landing_post_bearing",
+                                   "no stair here stands a landing on a post")]
         if (reason := one_level_reason(ctx)) is not None:
             return [not_applicable("structural.landing_post_bearing", reason)]
         return [Finding(severity=Severity.WARN, check_id="structural.landing_post_bearing",

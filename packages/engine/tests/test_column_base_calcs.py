@@ -128,15 +128,32 @@ def test_the_record_reproduces_the_notes_verdict(tag, catlin_cast_ctx) -> None:
 def test_h_is_measured_off_the_shaft_and_the_capacity_is_the_pole(catlin_cast_ctx) -> None:
     """§9d's trap. The arm runs from the pad TOP, so `h` takes the SHAFT's buried length off
     it; the capacity is the TOTAL. Collapse the two and `h` drops a foot on every column."""
-    from typehaus.engineering.roof_moment import base_shear_of, roof_base_moments
+    from typehaus.engineering.pier_basis import cast_piers
 
-    roof_base_moments(catlin_cast_ctx.engineering.context)
+    piers = {p.tag: p for p in cast_piers(catlin_cast_ctx.engineering.context)}
     for tag in _ORACLE:
         inputs = {q.name: q.value for q in catlin_cast_ctx.engineering[f"{KIND}/{tag}"].inputs}
-        _shear, arm = base_shear_of(tag)
+        _shear, arm = piers[tag].base_shear
         assert inputs["shear_height_above_grade"] == pytest.approx(
             arm - inputs["shaft_embedment"], abs=1e-9), tag
         assert inputs["embedment"] - inputs["shaft_embedment"] == pytest.approx(1.0), tag
+
+
+def test_a_deck_column_keeps_the_force_its_base_moment_was_built_from(
+        catlin_cast_ctx, catlin_ctx) -> None:
+    """The roof pass used to erase it, and a second house's pass replaced the first's."""
+    from typehaus.engineering.pier_basis import cast_piers
+    from typehaus.engineering.roof_moment import frame_cases_of
+
+    ctx = catlin_cast_ctx.engineering.context
+    piers = {p.tag: p for p in cast_piers(ctx)}
+    cast_piers(catlin_ctx.engineering.context)          # pinned posts: no canopy frame there
+    for tag in ("PT-SG-BF1", "PT-SG-BF3", "PT-SG-BR1", "PT-SG-BR3"):
+        shear, arm = piers[tag].base_shear
+        assert shear * arm == pytest.approx(max(piers[tag].wind_base_moment_lb_ft,
+                                                piers[tag].guard_base_moment_lb_ft))
+    assert not frame_cases_of(catlin_ctx.engineering.context, "RF-BW-CANOPY")
+    assert frame_cases_of(ctx, "RF-BW-CANOPY")
 
 
 def test_the_pad_is_reported_as_not_being_the_mechanism(catlin_cast_ctx) -> None:

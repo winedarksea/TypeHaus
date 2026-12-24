@@ -40,6 +40,21 @@ def _build_up_in(model, tag) -> float:
 
 
 # ------------------------------------------------------------------ 1. the three planes
+def test_the_wall_listed_first_does_not_move_a_storeys_floor(catlin_model):
+    """The main storey bases walls from -13 7/16" to +4'-1": a plinth, a stem, a fire head."""
+    from dataclasses import replace
+
+    walls = [w for w in catlin_model.walls if w.storey == "main"]
+    head = max(walls, key=lambda w: w.base_ref_z_m)
+    reordered = replace(catlin_model, walls=[head, *(w for w in catlin_model.walls
+                                                     if w is not head)])
+    for tag in ("RM-M-LIVING", "RM-M-BATH1"):
+        for floor in (room_floor_elevation, room_finished_floor_elevation):
+            assert floor(reordered, _room(reordered, tag)) == pytest.approx(
+                floor(catlin_model, _room(catlin_model, tag)))
+    assert head.base_ref_z_m > 1.0
+
+
 @pytest.mark.parametrize(("tag", "finish_in"), [
     ("RM-S-HALL", 0.75),    # site-milled oak
     ("RM-A-STUDY", 0.75),     # 4/4 oak

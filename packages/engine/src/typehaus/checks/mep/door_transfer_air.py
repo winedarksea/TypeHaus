@@ -76,10 +76,11 @@ class _Zones:
                     continue
                 room = element.room
                 if room is None:
-                    point = Point(placed_xy(ctx.model, element))
-                    room = next((r.tag for r in rooms if r.storey == storey.tag
+                    xy = placed_xy(ctx.model, element)
+                    room = next((r.tag for r in rooms if xy is not None
+                                 and r.storey == storey.tag
                                  and len(axis_ring(r)) >= 3
-                                 and axis_polygon(r).contains(point)), None)
+                                 and axis_polygon(r).contains(Point(xy))), None)
                 if room is None or room not in self.parent:
                     continue  # ventilation_distribution reports a register in no room
                 zone = self.find(room)

@@ -1,4 +1,4 @@
-"""Room label blocks for the architectural floor plan (→ 20 §Drawing IR).
+"""Room label blocks for the architectural floor plan.
 
 What a room label has to say is fixed by convention and it is three things: what the room
 is, how big it is, and how high its ceiling is. The plan said two of them and said the

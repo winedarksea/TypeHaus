@@ -161,5 +161,3 @@ Run-vs-run interference and stud/plate bores used to be on this list. Both are g
 (`mep.run_interference`, `mep.run_through_stud`, `mep.run_through_plate`).
 `mep.run_interference` is unsuppressed and held at zero on every pair by
 `test_catlin_erv_clearance.py`, so a route that clashes anywhere fails the build.
-`mep.riser_through_deck` is still a blanket suppression with its count and date in
-`preferences.toml`; `haus check --no-suppress` measures it.

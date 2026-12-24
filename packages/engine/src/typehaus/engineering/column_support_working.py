@@ -209,6 +209,7 @@ _SUFFIX = {
     "ew_spread_ft": "length of stem the columns' moments spread over",
     "soil_moment_per_ft": "retained-soil moment at the stem base, per foot, factored",
     "soil_prop_per_ft": "retained-soil top reaction, per foot, factored",
+    "allowable_bearing": "allowable bearing of the site's soil class",
     "prop_per_joist": "soil prop each porch joist carries, service",
     "joist_span": "porch joist span",
 }

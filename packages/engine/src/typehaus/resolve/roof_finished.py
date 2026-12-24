@@ -9,6 +9,7 @@ import math
 
 from typehaus.model.enums import LayerFunction
 from typehaus.resolve.model import ResolvedModel, ResolvedRoof
+from typehaus.resolve.roof_edge_geometry import roof_slope
 
 
 def finished_roof_elevations(model: ResolvedModel, roof: ResolvedRoof) -> tuple[float, float]:
@@ -31,18 +32,10 @@ def finished_roof_elevations(model: ResolvedModel, roof: ResolvedRoof) -> tuple[
             layer.thickness.meters for layer in assembly.layers[final_structure_index + 1:]
         )
 
-    roof_run_m = _roof_run_m(roof)
-    slope = ((roof.ridge_z_m - roof.eave_z_m) / roof_run_m
-             if roof_run_m > 1e-9 else 0.0)
+    slope = roof_slope(roof)
     plane_normal_vertical = 1 / math.sqrt(1 + slope * slope)
     finished_eave_m = roof.eave_z_m + exterior_thickness_m * plane_normal_vertical
     ridge_offset = (exterior_thickness_m / plane_normal_vertical
                     if roof.form == "gable"
                     else exterior_thickness_m * plane_normal_vertical)
     return finished_eave_m, roof.ridge_z_m + ridge_offset
-
-
-def _roof_run_m(roof: ResolvedRoof) -> float:
-    coordinates = [point[1 if roof.ridge_direction == "x" else 0] for point in roof.footprint]
-    span_m = max(coordinates) - min(coordinates)
-    return span_m / 2 if roof.form == "gable" else span_m

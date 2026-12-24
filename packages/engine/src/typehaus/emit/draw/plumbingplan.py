@@ -1,4 +1,4 @@
-"""Plumbing plan → drawing IR (→ 20 §Drawing IR, Permit-ready plan set Phase 2).
+"""Plumbing plan → drawing IR.
 
 One sheet per storey that owns plumbing content: authored ``PipeRun``/``SleevePenetration``
 elements on that storey, plus sleeves that penetrate the slab immediately above (shown

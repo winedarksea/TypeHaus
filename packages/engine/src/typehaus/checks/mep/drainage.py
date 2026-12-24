@@ -12,7 +12,7 @@ stage of the drawing set, which is a note to the author and not a permit blocker
 
 from __future__ import annotations
 
-from typehaus.checks._authoring import advisory
+from typehaus.checks._authoring import advisory, not_applicable
 from typehaus.checks._authoring import passed as _pass
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
@@ -109,6 +109,8 @@ def downspout_ref(ctx: CheckContext) -> list[Finding]:
                      f"neither an authored Gutter nor a roof with an eave gutter",
                 (leader.tag,)))
 
+    if not leaders and not any(True for _ in _gutter_runs(ctx)):
+        return [not_applicable(cid, "no gutter or downspout is authored")]
     if not out:
         out.append(_pass(cid, f"every gutter and leader resolves ({len(leaders)} leaders)"))
     return out
@@ -130,11 +132,14 @@ def discharge_consistency(ctx: CheckContext) -> list[Finding]:
         if isinstance(element, (Drywell, FrenchDrain, RainGarden)) or _is_receiver(element):
             receivers[element.tag] = element
     circuits = {circuit.tag for circuit in ctx.model.plan.library.circuits}
+    claims = 0
 
     def _check_discharge(owner_tag: str, discharge: str | None,
                          soakaway_ok: bool = False) -> None:
+        nonlocal claims
         if not discharge:
             return
+        claims += 1
         text = discharge.strip()
         if text.lower() == "daylight":
             return
@@ -157,6 +162,7 @@ def discharge_consistency(ctx: CheckContext) -> list[Finding]:
                 (owner_tag,)))
 
     for element in _elements(ctx):
+        claims += len(getattr(element, "inlet_refs", ()) or ())
         if isinstance(element, FootingBedding):
             if element.drain_tile_spec is not None:
                 _check_discharge(element.tag, element.drain_tile_spec.discharge,
@@ -191,6 +197,8 @@ def discharge_consistency(ctx: CheckContext) -> list[Finding]:
         elif isinstance(element, (Downspout, AreaDrain)):
             _check_discharge(element.tag, element.discharge_ref)
 
+    if not claims:
+        return [not_applicable(cid, "nothing in the plan names a discharge or an inlet")]
     if not out:
         out.append(_pass(cid, "every authored discharge resolves"))
     return out

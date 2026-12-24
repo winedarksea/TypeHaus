@@ -1,7 +1,7 @@
 """Wall framing solver (#20) — pure deterministic (polygons, spec) -> [FramedMember].
 
 Members are lightweight records (no geometry kernel) until emit (risk 6). M1 handles
-level wall tops only; the raked-top/rafter arm activates with M3 roofs (→ 30 WP3.11).
+level wall tops only; the raked-top/rafter arm activates with M3 roofs.
 """
 
 from __future__ import annotations
@@ -141,7 +141,7 @@ def frame_wall(plan: PlanModel, rw: ResolvedWall, openings: list[WallOpening],
     *colinear neighbour* whose cavity runs across the shared node into this wall. Wall
     segmentation at a tee is an authoring convention — the two walls are one plane, one
     assembly and one set of plates — so the leaf really does travel through here, and a
-    module stud in its path is a door that will not open. See ``_pocket_keepouts``.
+    module stud in its path is a door that will not open. See ``framing/pockets.pocket_keepouts``.
 
     ``carrier_bays`` are the (centre, half-CLEAR-width) bands of any in-wall fixture
     carrier standing in this wall. They arrive in ``stud_keepouts`` as well — the

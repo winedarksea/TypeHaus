@@ -1,4 +1,4 @@
-"""Does the mix buy the exposure class it claims? (→ 12 §checks/structural)
+"""Does the mix buy the exposure class it claims?
 
 A ``ConcreteSpec`` states an ACI 318-19 Table 19.3.1.1 exposure class *and* the mix meant to
 satisfy it, and those two can disagree. Claiming F3 is free; buying F3 — w/cm ≤ 0.40, f'c

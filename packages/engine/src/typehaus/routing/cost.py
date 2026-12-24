@@ -97,6 +97,9 @@ class RouteCost:
     pex_expansion_tool_in: float = 1.5
     #: A Z-jog whose middle leg is shorter than this is redrawn as a 45 pair.
     offset_jog_max_in: float = 18.0
+    #: The house's ``interior_setpoint_f``: not a price, but what decides which side of an
+    #: exterior bay is the cold one.
+    indoor_f: float = 70.0
     #: ``[mep.routing]`` keys this version no longer reads, with what replaced each — read
     #: so a house that pins one is TOLD, never silently ignored.
     superseded: tuple[tuple[str, str], ...] = ()
@@ -254,7 +257,7 @@ _FLOAT_KEYS = (
 )
 
 
-def cost_from_preferences(table: dict[str, Any]) -> RouteCost:
+def cost_from_preferences(table: dict[str, Any], indoor_f: float = 70.0) -> RouteCost:
     """Build a :class:`RouteCost` from ``preferences.toml``'s ``[mep.routing]`` table.
 
     Unknown keys are ignored rather than raising: a house that pins a weight this version
@@ -267,4 +270,4 @@ def cost_from_preferences(table: dict[str, Any]) -> RouteCost:
     defaults = RouteCost()
     values = {key: float(table.get(key, getattr(defaults, key))) for key in _FLOAT_KEYS}
     superseded = tuple((key, why) for key, why in _SUPERSEDED.items() if key in table)
-    return RouteCost(room_per_ft=rooms, superseded=superseded, **values)
+    return RouteCost(room_per_ft=rooms, superseded=superseded, indoor_f=indoor_f, **values)

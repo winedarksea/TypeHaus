@@ -56,8 +56,8 @@ from typehaus.engineering.lateral_lines import panel_geometry_ft
 from typehaus.engineering.lateral_sheet import LABELS, NOT_COVERED, figure
 from typehaus.engineering.owner_bases import LSTA24_DRY, SDPWS_4_2A_READ
 from typehaus.engineering.registry import EngineeringContext, calc, keys, oracled_by
-from typehaus.engineering.roof_lateral import panel_forces, wind_of
-from typehaus.engineering.roof_moment import FrameCase, frame_cases_of, roof_base_moments
+from typehaus.engineering.roof_lateral import panel_forces, roof_winds
+from typehaus.engineering.roof_moment import FrameCase, frame_cases_of
 from typehaus.engineering.torsion import Torsion, torsion_for
 
 KIND = "lateral_system"
@@ -130,9 +130,6 @@ def enumerate_lateral_systems(ctx: EngineeringContext) -> list[str]:
 
 @calc(KIND)
 def compute(ctx: EngineeringContext) -> list[EngineeringRecord]:
-    # Running the moment pass is what fills the frame cases. It is pure and it is the same
-    # call ``pier_basis`` makes, so the two cannot disagree about what was distributed.
-    roof_base_moments(ctx)
     return [_one(ctx, tag) for tag in _declared(ctx)]
 
 
@@ -140,8 +137,8 @@ def _one(ctx: EngineeringContext, tag: str) -> EngineeringRecord:
     ident = item_id(KIND, tag)
     element = ctx.plan.by_tag(tag)
     spec = element.diaphragm
-    cases = frame_cases_of(tag)
-    wind = wind_of(tag)
+    cases = frame_cases_of(ctx, tag)
+    wind = roof_winds(ctx).get(tag)
     delivery = spec.delivers_to
     if not cases and (delivery is None or wind is None):
         return EngineeringRecord(
@@ -385,15 +382,14 @@ def column_head_reactions(ctx: EngineeringContext) -> dict[str, dict[str, float]
     """``column tag -> {axis: ASD lb}`` — the diaphragm's share delivered to each column head.
 
     The prop reaction ``column_head_joint`` grades the head connector against, exported
-    rather than back-solved (the ``roof_moment.base_shear_of`` doctrine). It is the column's
+    rather than back-solved (the ``roof_moment.BaseCase.shear`` doctrine). It is the column's
     torsion-corrected share of the deck's shear (``FrameCase.column_forces_lb``), the same
     number ``roof_moment`` puts at the roof plane; netting off the column's own drag reaction
-    would reduce it, and is not done. Runs the moment pass once, as :func:`compute` does.
+    would reduce it, and is not done. 
     """
-    roof_base_moments(ctx)
     out: dict[str, dict[str, float]] = {}
     for roof_tag in _declared(ctx):
-        for case in frame_cases_of(roof_tag):
+        for case in frame_cases_of(ctx, roof_tag):
             for column, force in case.column_forces_lb.items():
                 here = out.setdefault(column, {})
                 here[case.axis] = max(here.get(case.axis, 0.0), force)

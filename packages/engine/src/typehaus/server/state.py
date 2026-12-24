@@ -1,4 +1,4 @@
-"""Server session state — one resolved project + its mutation coordinator (→ 20 §Server).
+"""Server session state — one resolved project + its mutation coordinator.
 
 Holds the loaded plan, the resolved model, and the :class:`ProjectCoordinator` that owns
 write safety + the undo journal.
@@ -78,12 +78,12 @@ class ProjectState:
     checks_pending: bool = False
     _checks_crashed: bool = False
     # As of the last rebuild or edit, so a bad save never breaks a GET /model.
-    _preferences: Preferences = field(default_factory=Preferences)
+    preferences: Preferences = field(default_factory=Preferences)
     # Per-stage rebuild timings in milliseconds (Phase 0). Surfaced via model_json()["perf"].
     timings: dict[str, float] = field(default_factory=dict)
     # Hash of the house's on-disk plan source as of the last `rebuild()` — unlike `_revision`
     # (a fresh uuid per process start), this is stable across restarts as long as the source is
-    # unchanged, so it is what `npm run shots` compares against a committed baseline (→ 20).
+    # unchanged, so it is what `npm run shots` compares against a committed baseline.
     content_hash: str = ""
     # Client-facing monotonic revision token (Phase 2b): decoupled from the source content
     # hash so a fast push need not wait for the source writeback to land.
@@ -161,7 +161,7 @@ class ProjectState:
                 if result.plan is None:
                     return self._set_broken(findings)
                 stage = "reading preferences.toml"
-                self._preferences = load_preferences(self.house_dir)
+                self.preferences = load_preferences(self.house_dir)
                 stage = "resolving the plan"
                 self._resolve_and_check(result.plan, timings, findings)
             except BUILD_ERRORS as exc:
@@ -317,7 +317,7 @@ class ProjectState:
                 pinned.append(op)
         timings: dict[str, float] = {}
         with contextlib.suppress(Exception):  # a bad file keeps the last good preferences;
-            self._preferences = load_preferences(self.house_dir)  # the checks report it
+            self.preferences = load_preferences(self.house_dir)  # the checks report it
         # The fast path doesn't reload source, so load-time findings still hold: carry the
         # prior ones forward rather than zeroing them (they'd reappear on the next rebuild).
         self._resolve_and_check(new_plan, timings, list(self._load_findings))  # bumps _revision
@@ -422,23 +422,21 @@ class ProjectState:
             self._write_q.join()
 
     def _reconcile(self) -> None:
-        """Compare the source-of-truth reload against the in-memory plan; on divergence adopt
-        source and notify. Divergence should never happen (equivalence gate) — it bounds the
-        blast radius of an applicator bug to a brief flicker + a loud log, not corruption."""
-        with self._lock:
-            loaded_against = self.plan
+        """Reload the source; if the plan diverged from it (an applicator bug), adopt it."""
+        loaded_against = self.plan
         try:
             reloaded = load_plan(self.house_dir)
         except Exception:  # noqa: BLE001
-            log.exception("reconcile reload failed")
-            return
-        with self._lock:
+            return log.exception("reconcile reload failed")
+        while not self._lock.acquire(timeout=0.05):
+            if not self._write_q.empty():  # its holder may be waiting for this thread
+                return
+        try:
             in_mem = self.plan
             if reloaded.plan is None or in_mem is None:
                 return
             if in_mem is not loaded_against or not self._write_q.empty():
-                # An edit, undo or rebuild landed while the source loaded: this reload
-                # predates it and would "diverge" by reverting it. That change reconciles itself.
+                # An edit, undo or rebuild landed while the source loaded; it reconciles itself.
                 return
             if plan_dump(reloaded.plan) != plan_dump(in_mem):
                 log.error(
@@ -458,6 +456,8 @@ class ProjectState:
                     previous = {self._revision, *self._revision_aliases}
                     self._revision = uuid.uuid4().hex[:16]
                     self._revision_aliases = previous
+        finally:
+            self._lock.release()
 
     # --- serialization ------------------------------------------------------
     def model_json(self) -> dict[str, Any]:
@@ -479,7 +479,7 @@ class ProjectState:
                 content_hash=self.content_hash,
                 provenance=self.provenance,
                 findings=self.findings,
-                preferences=self._preferences,
+                preferences=self.preferences,
                 # Graceful: absent or malformed variants.toml serves an empty catalog
                 # rather than failing the GET /model contract.
                 variants=load_variant_catalog(self.house_dir),

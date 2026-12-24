@@ -99,19 +99,19 @@ def test_hallway_width_is_unknown_when_no_hallway_resolves():
 # --- R310.1 basement escape --------------------------------------------------------------
 
 def _egress_ctx(*, grade_ft: float | None, opening_w: float, opening_h: float,
-                sill_m: float = 0.9, is_door: bool = False):
+                sill_m: float = 0.9, is_door: bool = False, base_ft: float = -9.0):
     storeys = [SimpleNamespace(tag="basement", elevation=ft(-9)),
                SimpleNamespace(tag="main", elevation=ft(0))]
     room = SimpleNamespace(element_kind="Room", tag="RM-B-REC",
                            occupancy=Occupancy.LIVING)
     wall = SimpleNamespace(tag="W-B-S", storey="basement", is_foundation=True,
                            thickness_m=0.3, axis=((0.0, 0.0), (6.0, 0.0)),
-                           assembly="A-FOUND", base_ref_z_m=ft(-9).meters)
+                           assembly="A-FOUND", base_ref_z_m=ft(base_ft).meters)
     opening = SimpleNamespace(tag="WIN-B-REC", host_wall="W-B-S", is_door=is_door,
                               type_ref=None if is_door else "WT",
                               width_m=opening_w, height_m=opening_h, sill_m=sill_m,
                               center_along_m=3.0)
-    site = SimpleNamespace(grade=None if grade_ft is None else ft(grade_ft))
+    site = SimpleNamespace(grade=None if grade_ft is None else ft(grade_ft), spot_elevations=())
     plan = SimpleNamespace(
         storeys=storeys,
         storey_elements=lambda tag: [room] if tag == "basement" else [],
@@ -119,8 +119,9 @@ def _egress_ctx(*, grade_ft: float | None, opening_w: float, opening_h: float,
         # One structure, so every storey is its own level — which is what `level_of` answers
         # for any house that authors no second building.
         level_of=lambda tag: (tag,),
+        instances_of=lambda kind: [],
     )
-    model = SimpleNamespace(rooms=[], openings=[opening], walls=[wall],
+    model = SimpleNamespace(rooms=[], openings=[opening], walls=[wall], solids=[], plan=plan,
                             wall=lambda tag: wall if tag == "W-B-S" else None)
     return SimpleNamespace(plan=plan, model=model)
 
@@ -138,6 +139,23 @@ def test_basement_egress_fails_when_the_opening_is_too_small():
     findings = basement_storey_egress(ctx)
     assert _results(findings) == [Result.FAIL]
     assert "RM-B-REC" in findings[0].message
+
+
+def test_escape_area_follows_the_ground_beside_the_opening():
+    """R310.2.1 (mn-irc-2018-cape-paraphrase.md): 5.0 sf at a grade-floor or below-grade
+    opening, 5.7 above. 24" x 31.8" clear is 5.3 sf; R202's grade floor is a sill within 44"."""
+    from typehaus.checks.code.mn_residential.egress import meets_escape_sizes
+
+    def meets(grade_ft, **kw):
+        ctx = _egress_ctx(grade_ft=grade_ft, opening_w=0.6096, opening_h=0.8077, **kw)
+        return meets_escape_sizes(ctx, ctx.model.openings[0])
+
+    assert meets(0.0)          # the sill, 6' below grade
+    assert meets(-9.5)         # 41" over the ground beside it
+    assert not meets(-18.0)    # a storey up
+    # A wall on its footing, 8" below the floor: 50" off its base is 42" off the floor.
+    assert meets(0.0, sill_m=inch(50).meters, base_ft=-9 - 8 / 12)
+    assert not meets(0.0, sill_m=inch(50).meters)
 
 
 def test_basement_egress_is_unknown_without_a_grade_datum():
@@ -267,7 +285,7 @@ def _light_ctx(glazed_w: float, glazed_h: float, *, operation: str = "casement",
     room = SimpleNamespace(tag="RM-BED", storey="main", occupancy=occupancy,
                            clear_face=ring, area_m2=area_m2, conditioned=True)
     wall = SimpleNamespace(tag="W-S", storey="main", axis=((0.0, 0.0), (5.0, 0.0)),
-                           thickness_m=0.3, is_foundation=False)
+                           thickness_m=0.3, is_foundation=False, base_ref_z_m=0.0)
     opening = SimpleNamespace(tag="WIN-1", host_wall="W-S", is_door=False, type_ref="WT",
                               width_m=glazed_w, height_m=glazed_h, sill_m=0.9,
                               center_along_m=2.5)
@@ -294,6 +312,7 @@ def _light_ctx(glazed_w: float, glazed_h: float, *, operation: str = "casement",
                                 electrical_device_types=device_types,
                                 equipment_types=equipment_types),
         all_elements=lambda: elements, storey_elements=lambda tag: [],
+        project=SimpleNamespace(site=SimpleNamespace(grade=None)),
         instances_of=lambda cls: tuple(e for e in elements if isinstance(e, cls)),
         storeys=[SimpleNamespace(tag="main", elevation=ft(0), default_ceiling_height=ft(9))])
     # No walls: the CFA is the room itself, and no duct means the rating is graded.
@@ -572,6 +591,34 @@ def test_safety_glazing_fails_an_untempered_glazed_door_and_passes_a_tempered_on
     assert _results(safety_glazing(_ctx(True))) == [Result.PASS]
 
 
+def test_a_window_s_sill_is_read_from_the_floor_not_the_wall_base():
+    """28" up a wall standing 8" below the floor is 20" over it: R312.2's 24" and, at 16 sf
+    with the sill under 18", R308.4.3 both read the floor."""
+    from typehaus.model.types import WindowType
+
+    def _ctx(sill_in, base_in):
+        window = WindowType(tag="WT-1", width=ft(4), height=ft(4), operation="casement",
+                            fall_protection="none")
+        opening = SimpleNamespace(tag="WIN-1", kind="window", is_door=False, type_ref="WT-1",
+                                  host_wall="W-1", width_m=1.22, height_m=1.22,
+                                  sill_m=inch(sill_in).meters, center_along_m=1.0)
+        wall = SimpleNamespace(tag="W-1", storey="main", thickness_m=0.2,
+                               axis=[(0.0, 0.0), (3.0, 0.0)], base_ref_z_m=inch(base_in).meters)
+        return SimpleNamespace(
+            plan=SimpleNamespace(
+                library=SimpleNamespace(window_types=[window], door_types=[]),
+                storeys=[SimpleNamespace(tag="main", elevation=ft(0))],
+                instances_of=lambda kind: [],
+                project=SimpleNamespace(site=SimpleNamespace(grade=ft(-10)))),
+            model=SimpleNamespace(rooms=[], openings=[opening], stairs=[],
+                                  wall=lambda tag: wall))
+
+    assert _results(window_fall_protection(_ctx(28, 0))) == [Result.PASS]
+    assert _results(window_fall_protection(_ctx(28, -8))) == [Result.FAIL]
+    assert _results(safety_glazing(_ctx(24, 0))) == [Result.PASS]
+    assert _results(safety_glazing(_ctx(24, -8))) == [Result.FAIL]
+
+
 def test_safety_glazing_near_a_stair_measures_the_bottom_edge_over_the_TREAD():
     """R308.4.6/.7 have two conditions, not one: within 60" of the walking surface AND the
     bottom exposed edge less than 36" above the plane of *that* surface.
@@ -592,10 +639,11 @@ def test_safety_glazing_near_a_stair_measures_the_bottom_edge_over_the_TREAD():
         tread = FramedMember("S", "tread-000", "tread", "deck 11x1.5",
                              (0.0, 0.3), (0.9, 0.3), tread_z_m - 0.04, tread_z_m, 0.9)
         stair = SimpleNamespace(tag="ST-1", members=(tread,))
-        wall = SimpleNamespace(tag="W-1", storey="main", thickness_m=0.14,
+        wall = SimpleNamespace(tag="W-1", storey="main", thickness_m=0.14, base_ref_z_m=0.0,
                                axis=[(0.0, 0.0), (3.0, 0.0)])
         return SimpleNamespace(
             plan=SimpleNamespace(
+                instances_of=lambda kind: [],
                 library=SimpleNamespace(window_types=[window_type], door_types=[]),
                 storeys=[SimpleNamespace(tag="main", elevation=ft(0))]),
             model=SimpleNamespace(rooms=[], openings=[opening], stairs=[stair],
@@ -684,7 +732,8 @@ def test_dryer_exhaust_passes_a_short_run_and_fails_a_long_one():
                                 type_ref="AT-DRYER")
         return SimpleNamespace(
             plan=SimpleNamespace(all_elements=lambda: [run, dryer],
-                                 library=SimpleNamespace(appliance_types=[])),
+                                 library=SimpleNamespace(appliance_types=[
+                                     SimpleNamespace(tag="AT-DRYER", plan_symbol="dryer")])),
             model=SimpleNamespace(rooms=[]),
         )
 
@@ -700,7 +749,7 @@ def test_dryer_exhaust_exempts_a_listed_condensing_dryer():
     """IMC 504.1 — the section does not reach a ventless heat-pump dryer.
 
     Without ``ApplianceType.ductless`` there is nothing to tell one from a vented dryer:
-    both are boxes named "dryer" with a 240V connection, so the check demanded a duct, and
+    both draw the dryer symbol with a 240V connection, so the check demanded a duct, and
     the only way to satisfy it would have been to author a hole in the envelope for an
     appliance whose moisture leaves down a drain.
     """
@@ -709,7 +758,8 @@ def test_dryer_exhaust_exempts_a_listed_condensing_dryer():
                                type_ref="AT-DUCTLESS")
 
     def _ctx(dryer, ductless_flag):
-        appliance_type = SimpleNamespace(tag=dryer.type_ref, ductless=ductless_flag)
+        appliance_type = SimpleNamespace(tag=dryer.type_ref, ductless=ductless_flag,
+                                         plan_symbol="dryer")
         return SimpleNamespace(
             plan=SimpleNamespace(all_elements=lambda: [dryer],
                                  library=SimpleNamespace(appliance_types=[appliance_type])),
@@ -755,13 +805,14 @@ def test_water_heater_relief_fails_a_discharge_that_rises():
                                  relief_discharge_ref="PR-TPR", drain_pan=False)
         run = SimpleNamespace(tag="PR-TPR", z_m=tuple(z_profile),
                               z_start_m=z_profile[0], z_end_m=z_profile[-1])
-        slab = SimpleNamespace(category="slab", tag="SL-B", voids=(),
+        slab = SimpleNamespace(category="slab", tag="SL-B", voids=(), top_at=lambda x, y: 0.0,
                                outline=((0.0, 0.0), (5.0, 0.0), (5.0, 5.0), (0.0, 5.0)))
         return SimpleNamespace(
             plan=SimpleNamespace(all_elements=lambda: [heater],
                                  storey_elements=lambda tag: [heater],
                                  storeys=[SimpleNamespace(tag="basement", elevation=ft(0))]),
-            model=SimpleNamespace(pipe_runs=[run], solids=[slab], rooms=[], canvas_objects=[]),
+            model=SimpleNamespace(pipe_runs=[run], solids=[slab], rooms=[], canvas_objects=[],
+                                  floors=[]),
         )
 
     # Drains downhill and terminates 12" above the floor.
@@ -778,6 +829,29 @@ def test_water_heater_relief_fails_a_discharge_that_rises():
         got = [f for f in water_heater_relief(_ctx([1.0, z]))
                if f.code_ref == "MN Plumbing Code (ch. 4714) 608.5"]
         assert _results(got) == [want], z
+
+
+def test_a_heater_over_a_framed_floor_is_not_on_the_slab_below():
+    from typehaus.checks.mep.water_heater import _stands_on_slab
+    from typehaus.quantities import pt
+
+    ring = ((0.0, 0.0), (5.0, 0.0), (5.0, 5.0), (0.0, 5.0))
+
+    def on_slab(base, deck=None):
+        heater = SimpleNamespace(tag="EQ-WH", uid="EQWH", position=pt(ft(1), ft(1)))
+        slab = SimpleNamespace(category="slab", tag="SL-B", voids=(), outline=ring,
+                               top_at=lambda x, y: 0.0)
+        floors = [] if deck is None else [SimpleNamespace(deck_outline=ring,
+                                                          deck_top_at=lambda x, y: deck)]
+        placed = SimpleNamespace(tag="EQ-WH", uid="EQWH", body_z0_m=base, position=(0.3, 0.3))
+        return _stands_on_slab(SimpleNamespace(
+            plan=SimpleNamespace(storeys=[]),
+            model=SimpleNamespace(canvas_objects=[placed], solids=[slab], rooms=[],
+                                  floors=floors)), heater)
+
+    assert on_slab(0.0, deck=2.7)       # the floor overhead is not under it
+    assert on_slab(0.46)                # an 18" stand on the slab
+    assert not on_slab(2.7, deck=2.7)   # a storey up
 
 
 def test_water_heater_relief_is_unknown_when_no_discharge_is_named():
@@ -1104,7 +1178,8 @@ def _sleeping_room_egress_ctx(*, room_on_the_far_side: bool):
     opening = SimpleNamespace(tag="WIN-BED", host_wall="W-N", is_door=False, type_ref="WT",
                               width_m=0.914, height_m=0.762, sill_m=0.9,
                               center_along_m=2.0)
-    plan = SimpleNamespace(all_elements=lambda: [plan_room])
+    plan = SimpleNamespace(all_elements=lambda: [plan_room], storeys=(),
+                           project=SimpleNamespace(site=SimpleNamespace(grade=None)))
     model = SimpleNamespace(rooms=rooms, openings=[opening], walls=[wall],
                             wall=lambda tag: wall if tag == "W-N" else None)
     return SimpleNamespace(plan=plan, model=model)

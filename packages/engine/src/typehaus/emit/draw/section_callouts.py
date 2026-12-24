@@ -95,7 +95,7 @@ def callout_anchors(model: ResolvedModel, plane: CutPlane, crop=None) -> list:
         if anchor is None or _too_close(anchor, placed):
             continue
         # A bubble points AT a condition, so one outside the crop points at nothing: on
-        # catlin's fireplace cut four of them stood in open sheet twenty feet west of the
+        # one fireplace cut four of them stood in open sheet twenty feet west of the
         # only thing the drawing shows.
         if crop is not None:
             (cu0, cz0), (cu1, cz1) = crop

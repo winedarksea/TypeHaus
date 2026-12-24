@@ -1,4 +1,4 @@
-"""Sheet identity under the National CAD Standard (→ 30 §Sheets).
+"""Sheet identity under the National CAD Standard.
 
 A sheet number is not a label. NCS makes it a *statement*: the letter is the discipline,
 the second digit is the drawing TYPE, and a reviewer who has seen one set can find the

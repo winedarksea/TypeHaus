@@ -44,7 +44,7 @@ from typehaus.resolve.topology import _added_thicknesses
 
 def is_parts_furniture(furniture_type: Any) -> bool:
     """Whether the emitter draws this furniture from its generated parts, not a prism."""
-    from typehaus.model.canvas import model_symbol_for
+    from typehaus.model.symbol_lookup import model_symbol_for
 
     symbol = model_symbol_for(furniture_type) or ""
     return symbol.startswith("sektion-") or symbol in {
@@ -599,7 +599,7 @@ def _emit_furniture(f: Any, body: Any, model: ResolvedModel, storeys: dict[str, 
         type_object.GlobalId = derive_child_guid(project_uuid, "furniture-types", tag)
         ll.ensure_pset(f, type_object, "TypeHaus_Identity", _type_identity(furniture_type))
         ifc_types[tag] = type_object
-    from typehaus.model.canvas import model_symbol_for
+    from typehaus.model.symbol_lookup import model_symbol_for
     from typehaus.resolve.geometry_countertops import slab_hosts
 
     hosted_countertops = slab_hosts(model)

@@ -1,10 +1,10 @@
-"""Model → dialect-source serialization (→ 20 §libcst writeback, → 21b WP2.4d).
+"""Model → dialect-source serialization.
 
 The assembly editor's *clone-and-tweak* flow (WP2.4d) copies a ``library/`` preset into
 ``plan/assemblies.py`` as an inline ``Assembly(...)`` declaration. That needs the inverse of
 parsing: turn a live model object — with nested ``Layer``/``FramingSpec`` records, quantities,
-and enums — back into the exact keyword-arg constructor call the dialect prints (→ 10
-§Plan-source dialect: no operators, no control flow, only ``Cls(k=v, ...)`` calls). The output
+and enums — back into the exact keyword-arg constructor call the dialect prints
+(``docs/plan-source.md``: no operators, no control flow, only ``Cls(k=v, ...)`` calls). The output
 is emitted as a :class:`~typehaus.source.ops.RawExpr` so the writeback drops it in verbatim.
 
 Only authored fields that differ from their model default are emitted, so a duplicated preset

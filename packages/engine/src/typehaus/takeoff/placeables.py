@@ -149,7 +149,8 @@ def _equipment_kind(model: ResolvedModel, item) -> str | None:
 
 
 def floor_heat_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
-    """One row per resolved radiant zone: the wire/element length the order is placed for.
+    """One row per resolved radiant zone: the length the order is placed for, of cable where
+    ``system`` is electric and of tube where it is hydronic.
 
     Kept in the BOM payload so every consumer (CLI, server, pricing) reads the same rows.
     """

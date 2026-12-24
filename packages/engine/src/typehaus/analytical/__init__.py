@@ -1,6 +1,6 @@
 """Analytical model — the engineered items and their load path as nodes, members, supports
 and loads, for a PE to load into their own software. See ``graph.py`` for the contract and
-``plans/31-ifc-analytical.md`` for the design. A leaf package: never imports ``checks``,
+``docs/handoff-bundle-format.md`` for who reads it. A leaf package: never imports ``checks``,
 ``takeoff`` or ``emit``."""
 
 from typehaus.analytical.graph import (

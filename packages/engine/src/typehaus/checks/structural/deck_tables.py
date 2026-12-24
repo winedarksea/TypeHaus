@@ -1,4 +1,4 @@
-"""Prescriptive exterior-deck tables — IRC R507 / AWC DCA6 (→ 12 §checks/structural).
+"""Prescriptive exterior-deck tables — IRC R507 / AWC DCA6.
 
 One table module, mirroring :mod:`typehaus.resolve.framing.tables`: the sizing rules live
 here and :mod:`typehaus.checks.structural.deck` reads them, so the numbers can be reviewed

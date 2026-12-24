@@ -1,4 +1,4 @@
-"""Shared label-layout helpers for detail/section annotations (→ 20 §Drawing IR).
+"""Shared label-layout helpers for detail/section annotations.
 
 Both the layer-label ladder (``section._emit_wall_cut``) and the continuity seed-callout
 column (``details._seed_nodes``) place stacks of leadered text beside a cut. Doing that

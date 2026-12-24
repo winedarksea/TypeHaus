@@ -158,17 +158,12 @@ def bar(cx: float, cy: float, axis: str, run_m: float, dia_m: float) -> list[Vec
 
 
 def nominal_actual_m(size: str) -> float:
-    """Actual cross-section (m) from a nominal like "2x2" (2" nominal → 1.5" actual).
+    """The width (m) of a post or stick size (``tables.section_of``), a 2x's 1 1/2" where it
+    is not one. A product fact (``RailingType.baluster_width``) is a ``Length`` and never
+    goes through here."""
+    from typehaus.resolve.framing.tables import section_of
 
-    Dressed-lumber arithmetic, and *only* that: an extruded aluminium section states its
-    true dimension, so a product fact (``RailingType.baluster_width``) is a ``Length`` and
-    never goes through here.
-    """
-    try:
-        nominal = float(size.lower().split("x")[0])
-    except (ValueError, IndexError):
-        nominal = 2.0
-    return max(nominal - 0.5, 0.75) * 0.0254
+    return (section_of(size) or (1.5,))[0] * 0.0254
 
 
 def circle_outline(center: Vec, radius: float, facets: int) -> list[Vec]:

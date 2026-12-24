@@ -2,23 +2,17 @@
 
 from __future__ import annotations
 
-import importlib.util
-from pathlib import Path
-
 import pytest
 
+from typehaus.library.joists import TJI_230_HOLES
 from typehaus.resolve.mep_bores import joist_bore
 
 _TJI = "11.875 TJI 230"
-_CHARTS = Path(__file__).resolve().parents[3] / "houses/catlin/plan/framing_charts.py"
 
 
 @pytest.fixture(scope="module")
 def chart():
-    spec = importlib.util.spec_from_file_location("catlin_framing_charts", _CHARTS)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module.TJI_230_HOLES
+    return TJI_230_HOLES
 
 
 def _bore(chart, od, centre, **kw):

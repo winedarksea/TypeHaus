@@ -313,7 +313,11 @@ def _deck_runs(*runs):
     its basement room. Catlin has no cast deck over its basement since decision #112."""
     from _mixed_deck_plan import mixed_deck_plan
 
+    from typehaus.quantities import ft
+
     plan = mixed_deck_plan()
+    site = plan.project.site.model_copy(update={"grade": ft(-1)})
+    plan = plan.model_copy(update={"project": plan.project.model_copy(update={"site": site})})
     return plan.with_elements("basement", (*plan.storey_elements("basement"), *runs))
 
 
@@ -410,3 +414,14 @@ def test_a_second_stop_with_no_tee_between_is_redundant(catlin_plan, catlin_mode
     finally:
         catlin_model.pipe_accessories[:] = saved
     assert any(set(f.element_tags) == {"PA-B-LAV-TERMINAL-CW", "PA-TWIN"} for f in flagged)
+
+
+def test_the_rule_finds_the_basement_by_its_depth_not_its_tag(catlin_prefs):
+    from dataclasses import replace
+
+    plan = _deck_runs(_trunk("TSTPM00001", "PR-B-CW-PEX", 20))
+    model = _resolved(plan)
+    object.__setattr__(next(s for s in plan.storeys if s.tag == "basement"), "tag", "cellar")
+    model.pipe_runs[:] = [replace(r, storey="cellar") for r in model.pipe_runs]
+    findings = pipe_material_preference(_context(plan, model, _copper_prefs(catlin_prefs)))
+    assert [f.element_tags[0] for f in _fails(findings)] == ["PR-B-CW-PEX"]

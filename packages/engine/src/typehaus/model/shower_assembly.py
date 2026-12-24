@@ -38,7 +38,7 @@ class ShowerValvePocket(HausModel):
     wall_ref: str
     width: Length = inch(12)
     height: Length = inch(10)
-    layer_names: tuple[str, ...] = ("liner-furring", "foil-polyiso")
+    layer_names: tuple[str, ...]  # the host wall's layers the recess cuts
 
 
 class ShowerAssemblySpec(HausModel):
@@ -53,7 +53,7 @@ class ShowerAssemblySpec(HausModel):
     standing_surface_height: Length = m(0)
     head_mount_height: Length = inch(78)
     finish: Literal["chrome", "brushed-nickel"] = "brushed-nickel"
-    valve_product_ref: str = "PROD-DELTA-R10000-UNBX"
+    valve_product_ref: str | None = None
     valve_dimensions: ShowerValveDimensions = ShowerValveDimensions()
     components: tuple[ShowerComponent, ...]
     valve_pocket: ShowerValvePocket | None = None

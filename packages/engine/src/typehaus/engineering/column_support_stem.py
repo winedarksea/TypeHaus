@@ -168,10 +168,21 @@ def joint_vertical(reinforcement):  # type: ignore[no-untyped-def]
     return None if dowel is None else dowel.model_copy(update={"spacing": vertical.spacing})
 
 
+def push_axis(ctx: EngineeringContext, wall_tag: str, piers: list[_Pier]) -> str:
+    """The plan axis of the wind that bends this wall: ``x`` or ``y``, the one across it. A
+    skew wall takes the axis its columns' moments are larger on."""
+    (ax, ay), (bx, by) = ctx.model.wall(wall_tag).axis
+    dx, dy = abs(bx - ax), abs(by - ay)
+    if min(dx, dy) > 0.05 * max(dx, dy):
+        x, y = (sum(getattr(p, f)[0] for p in piers) for f in ("wind_x_base", "wind_y_base"))
+        return "x" if x >= y else "y"
+    return "x" if dy > dx else "y"
+
+
 def cantilever_row(ctx: EngineeringContext, wall_tag: str, piers: list[_Pier], flexible,  # type: ignore[no-untyped-def]
                     wall_fc: float, thickness_in: float, extents: dict[str, tuple[float, float]],
                     inputs: list[Quantity], missing: list[str]) -> list[LimitState]:
-    """The stem as the cantilever it is under E-W wind (see ``column_stem``): its columns'
+    """The stem as the cantilever it is under the wind across it (``push_axis``): its columns'
     ``M + V H`` over the union of their spreads, plus the retained soil, against the wall's own
     bars on the earth face."""
     from typehaus.engineering import deck_post as dp
@@ -188,6 +199,8 @@ def cantilever_row(ctx: EngineeringContext, wall_tag: str, piers: list[_Pier], f
                        f"dowelled) and the site soil class, for the stem as a cantilever")
         return []
     height = piers[0].base_thickness_in
+    axis = push_axis(ctx, wall_tag, piers)
+    way, sub = ("E-W", "EW") if axis == "x" else ("N-S", "NS")
     total_moment = 0.0
     spans: list[tuple[float, float]] = []
     parts: list[str] = []
@@ -201,22 +214,23 @@ def cantilever_row(ctx: EngineeringContext, wall_tag: str, piers: list[_Pier], f
         spans.append((max(at - reach, 0.0), min(at + reach, near + far)))
         axial = 1.2 * pier.dead_unplanted_lb
         delta = max(dp._sway_magnifier(pier, axial)[1], flexible(axial) if flexible else 1.0)
-        mu = (pier.wind_ew_base_moment_lb_ft * dp.STRENGTH_FROM_ASD_WIND
+        wind_moment, wind_shear = pier.wind_x_base if axis == "x" else pier.wind_y_base
+        mu = (wind_moment * dp.STRENGTH_FROM_ASD_WIND
               + pier.guard_base_moment_lb_ft) * delta * 12.0
-        vu = pier.wind_ew_base_shear_lb * dp.STRENGTH_FROM_ASD_WIND + GUARD_LOAD_LB
+        vu = wind_shear * dp.STRENGTH_FROM_ASD_WIND + GUARD_LOAD_LB
         base = mu + vu * height
         total_moment += base
         parts.append(f"{pier.tag} M {mu / 12.0:,.0f} lb-ft + V {vu:,.0f} lb x "
                      f"{height / 12.0:.2f}' = {base / 12.0:,.0f}")
         column_steps += [
-            Step(f"M_b({pier.tag})", f"{pier.tag}: E-W wind and guard moment at its base, "
+            Step(f"M_b({pier.tag})", f"{pier.tag}: {way} wind and guard moment at its base, "
                  "magnified", mu / 12.0, "lb-ft",
-                 "delta (M_w,EW / 0.6 + M_g)",
-                 f"{num(delta)} x ({num(pier.wind_ew_base_moment_lb_ft)} / 0.6 + "
+                 f"delta (M_w,{sub} / 0.6 + M_g)",
+                 f"{num(delta)} x ({num(wind_moment)} / 0.6 + "
                  f"{num(pier.guard_base_moment_lb_ft)})",
                  "1.0W, the guard at 1.0; delta as the joint rows"),
-            Step(f"V_u({pier.tag})", f"{pier.tag}: E-W base shear", vu, "lb",
-                 "V_EW / 0.6 + 200", f"{num(pier.wind_ew_base_shear_lb)} / 0.6 + "
+            Step(f"V_u({pier.tag})", f"{pier.tag}: {way} base shear", vu, "lb",
+                 f"V_{sub} / 0.6 + 200", f"{num(wind_shear)} / 0.6 + "
                  f"{num(GUARD_LOAD_LB)}"),
             Step(f"M_tot({pier.tag})", f"{pier.tag}: its moment at the footing line, M + V H",
                  base / 12.0, "lb-ft", "M_b + V_u H",
@@ -230,7 +244,7 @@ def cantilever_row(ctx: EngineeringContext, wall_tag: str, piers: list[_Pier], f
     union_ft = union / 12.0
     h_fill = fill / 0.3048
     # The retained soil is PROPPED: it pushes INWARD on both stems (opposite ways), so the porch
-    # spanning between them takes each one's top reaction against the other; only the E-W wind,
+    # spanning between them takes each one's top reaction against the other; only the wind,
     # which pushes both the same way, has no prop. Propped (fixed base, pinned top) triangular
     # load: base moment q H^2 / 15 with q = efp H, i.e. efp H^3 / 15; top reaction efp H^2 / 10.
     # The pressure is the COURT'S own, from its single soil-basis source (read, not copied).
@@ -252,11 +266,13 @@ def cantilever_row(ctx: EngineeringContext, wall_tag: str, piers: list[_Pier], f
                Quantity(f"{wall_tag}.ew_spread_ft", union_ft, "ft", 0.05),
                Quantity(f"{wall_tag}.soil_moment_per_ft", soil_per_ft, "lb-ft/ft", 1.0),
                Quantity(f"{wall_tag}.soil_prop_per_ft", prop_lb_per_ft, "lb/ft", 1.0),
+               Quantity(f"{wall_tag}.allowable_bearing", soil.allowable_bearing_psf, "psf",
+                        1.0),
                *soil_inputs(ctx, soil)]
     states = [LimitState(
-        f"{wall_tag}: stem as a cantilever under E-W wind and the retained soil",
+        f"{wall_tag}: stem as a cantilever under {way} wind and the retained soil",
         wind_per_ft + soil_per_ft, capacity, "lb-ft/ft",
-        f"E-W wind pushes all four columns, and so both stems, the same way: the porch "
+        f"{way} wind pushes all four columns, and so both stems, the same way: the porch "
         f"diaphragm cannot prop one against the other, so each stem is a cantilever from its "
         f"footing under 1.2D + 1.0W + L_g + 1.6H, while the SOIL, which pushes inward on both "
         f"stems, is propped by the porch between them. Columns ({'; '.join(parts)}) lb-ft over "

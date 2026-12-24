@@ -67,7 +67,7 @@ export const DEFAULT_EARTH_OPACITY = 0.7;
 // one without importing three.
 export type EarthTone = "green" | "brown";
 export const EARTH_TONE_HEX: Record<EarthTone, number> = {
-  green: 0x5f7a4a, // library/materials.py kbg-sod, the SL-SG-FIELD turf
+  green: 0x5f7a4a, // library/materials kbg-sod
   brown: 0x806040,
 };
 export const DEFAULT_EARTH_TONE: EarthTone = "brown";

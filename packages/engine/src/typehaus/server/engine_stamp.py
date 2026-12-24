@@ -1,7 +1,7 @@
 """Is the running server still the code that is on disk?
 
 `haus serve` calls ``uvicorn.run(create_app(...))`` with no ``reload=``, and the internal
-watcher (``server.app._watch``) watches ``houses/<name>/`` only. Editing anything under
+watcher (``server.watch.watch_house``) watches ``houses/<name>/`` only. Editing anything under
 ``packages/engine/`` therefore changes nothing the running process can see: the viewer keeps
 rendering geometry from the modules imported at startup, the plan reloads cleanly, and
 **no error appears anywhere**. The only symptom is that a fix does not take, which reads as

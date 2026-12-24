@@ -1,9 +1,11 @@
-"""Project / Site / Building / Storey containers (→ 10 §Element model)."""
+"""Project / Site / Building / Storey containers."""
 
 from __future__ import annotations
 
 import uuid
-from typing import Literal
+from typing import Any, Literal
+
+from pydantic import model_validator
 
 from typehaus.model.base import Element, HausModel
 from typehaus.model.refs import FaceRef, face
@@ -33,7 +35,9 @@ class Site(HausModel):
     lat: float  # lat/lon is the plan origin (0, 0): survey imports and IfcMapConversion
     lon: float  # are measured from it
     elevation: Length
-    crs: str = "EPSG:26915"  # UTM 15N (Minnesota)
+    # The metre grid lat/lon is projected in: the NAD83 UTM zone of ``lon`` unless authored.
+    # None outside zones 1-23N, where a house states its own.
+    crs: str | None = None
     # θ, clockwise on the plan from project north (+y) to true north: true bearing = plan
     # bearing − θ. Read only through ``resolve/compass.py`` (decision #153).
     true_north: Angle = deg(0)
@@ -145,10 +149,20 @@ class Site(HausModel):
     streets: tuple[StreetFrontage, ...] = ()  # abutting public streets and their ROW
     benchmark: Benchmark | None = None  # the point every elevation on the set recovers from
 
+    @model_validator(mode="before")
+    @classmethod
+    def _derive_crs(cls, data: Any) -> Any:
+        """NAD83 / UTM zones 1N-23N are EPSG:26901-26923, 6 degrees each from 180 W."""
+        if isinstance(data, dict) and data.get("crs") is None and "lon" in data:
+            zone = int((float(data["lon"]) + 180.0) // 6.0) + 1
+            if 1 <= zone <= 23 and float(data.get("lat", 0.0)) > 0.0:
+                return {**data, "crs": f"EPSG:{26900 + zone}"}
+        return data
+
 
 @register_element
 class Storey(Element):
-    """A level *within one building*. Resolves in the shared project-north plan frame (→ 02).
+    """A level *within one building*. Resolves in the shared project-north plan frame.
 
     ``building`` names the :class:`Building` this level belongs to, and is the axis a storey
     key was overloaded to carry. A storey is a DATUM PLANE, not a container of structures —
@@ -207,7 +221,7 @@ class Building(Element):
 
 
 class Project(HausModel):
-    """The plan root. ``project_uuid`` is generated once by ``haus new`` (→ 10 §IDs)."""
+    """The plan root. ``project_uuid`` is generated once by ``haus new``."""
 
     name: str
     project_uuid: uuid.UUID

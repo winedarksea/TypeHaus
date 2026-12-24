@@ -1,4 +1,4 @@
-"""Opening framing: the king/jack/header pack and the per-operation patterns (→ 11 §Framing).
+"""Opening framing: the king/jack/header pack and the per-operation patterns.
 
 Split out of ``solver.py`` when door operation started to matter: a swing door, an overhead
 sectional and a bifold share a rough opening but not a load path, and the wall solver has no
@@ -249,7 +249,7 @@ def jamb_pack_stations(openings: list[WallOpening], stud_thickness_m: float,
     the next module stud on the far side. Both members floated over a rough opening they
     have no business crossing, and nothing reported it.
 
-    Computed from the same terms ``_append_opening_framing`` lays the pack from, so the two
+    Computed from the same terms ``frame_opening`` lays the pack from, so the two
     cannot drift: the pack edge, then one member every ``stud_thickness_m`` outward.
     """
     out: list[float] = []
@@ -565,7 +565,7 @@ def _append_track_jamb_legs(out: list[FramedMember], rw, direction, wall_start,
     negative sill opens the floor beneath itself. Bearing the legs on ``z0`` stood both of
     catlin's D-G-OVERHEAD legs 23 1/2" clear of the slab they are supposed to land on
     (a 22" sill drop plus the 1 1/2" plate), carrying the door on nothing. The same term
-    ``header_bottom`` is already built from at :func:`_append_opening_framing`.
+    ``header_bottom`` is already built from in :func:`frame_opening`.
     """
     leg_thickness = member_actual(OVERHEAD_TRACK_MEMBER)[0] * M_PER_IN
     leg_bottom = z0 if opening.sill_m >= -1e-9 else sill_datum + opening.sill_m

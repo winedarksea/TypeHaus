@@ -151,8 +151,9 @@ def _model_member(ctx: CheckContext, slab) -> str | None:
 
 def _inches(value: float) -> str:
     """``10.0`` -> ``10"``, ``4.375`` -> ``4 3/8"``."""
-    whole = int(value)
-    part = Fraction(value - whole).limit_denominator(16)
+    exact = Fraction(round(value * 32), 32)  # inch(6).inches is a hair under 6
+    whole = int(exact)
+    part = exact - whole
     text = f"{whole}" if whole or not part else ""
     if part:
         text = f"{text} {part}".strip()

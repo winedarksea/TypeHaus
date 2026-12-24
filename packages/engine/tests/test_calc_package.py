@@ -239,6 +239,9 @@ def test_the_four_deferred_items_name_a_designer_of_record(catlin_engineering):
         assert DEFERRALS[record.kind].designer
         assert DEFERRALS[record.kind].deliverable
         assert DEFERRALS[record.kind].unblocks
+        # The declared reason serves every house; what is measured is this item's own.
+        assert "RF-" not in DEFERRALS[record.kind].reason
+        assert f"{record.key} carries a snow drift case" in record.summary
 
 
 # --- the package (Phase 2) ---------------------------------------------------------------

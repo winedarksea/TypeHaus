@@ -30,7 +30,7 @@ def _resolve(stair):
     storey = SimpleNamespace(tag="main", elevation=ft(0))
     plan = SimpleNamespace(storey=lambda tag: storey, storeys=[storey],
                            storey_elements=lambda tag: [stair],
-                           all_elements=lambda: [stair],
+                           all_elements=lambda: [stair], standard=lambda _cls: None,
                            library=SimpleNamespace(materials=[]),
                            by_tag=lambda tag: stair if tag == stair.tag else None)
     model = ResolvedModel(plan)

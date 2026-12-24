@@ -125,7 +125,7 @@ def oracles_for(kind: str) -> tuple[Oracle, ...]:
     return _ORACLES.get(kind, ())
 
 
-def _no_calc(kind: str, key: str) -> EngineeringRecord:
+def _no_calc(kind: str, key: str, ctx: EngineeringContext | None = None) -> EngineeringRecord:
     """A NO_CALC record for one item, carrying its kind's declared deferral when it has one.
 
     Without this, every uncomputed item reads "no calculation is registered for this kind",
@@ -136,7 +136,7 @@ def _no_calc(kind: str, key: str) -> EngineeringRecord:
 
     deferral = DEFERRALS.get(kind)
     if deferral is not None:
-        return deferral.record(key)
+        return deferral.record(key, ctx)
     return no_calc(kind, key, oracle=_ORACLES.get(kind, ()))
 
 
@@ -188,7 +188,7 @@ class EngineeringResults(Mapping[str, EngineeringRecord]):
             return
         self._done.add(kind)
         for key in _KEYS.get(kind, lambda _ctx: [])(self.context):
-            self._records.setdefault(item_id(kind, key), _no_calc(kind, key))
+            self._records.setdefault(item_id(kind, key), _no_calc(kind, key, self.context))
         stamp = _ORACLES.get(kind, ())
         with memo.scope():
             for record in _CALCS.get(kind, lambda _ctx: [])(self.context):
@@ -215,7 +215,7 @@ class EngineeringResults(Mapping[str, EngineeringRecord]):
         for record in self._records.values():
             if record.kind == kind and element in record.element_tags:
                 return record
-        return _no_calc(kind, element)
+        return _no_calc(kind, element, self.context)
 
     def __contains__(self, key: object) -> bool:
         """Whether a *computed or enumerated* item exists under this id.

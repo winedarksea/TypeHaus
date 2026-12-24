@@ -1,7 +1,7 @@
-// House-directory access for the offline PWA via the File System Access API (→ 40 WP4.2).
+// House-directory access for the offline PWA via the File System Access API.
 // Reads a house folder into an in-memory { relpath: text } map that the pyodide worker writes
 // into its virtual FS. Read-only: we never write back offline (mutation is the local-serve
-// path). Location-independent by construction (→ 02 §Git topology) — any folder with a plan/.
+// path). Location-independent by construction — any folder with a plan/.
 
 import { houseAssetDir } from "./bundledHouses.mjs";
 import type { HouseFiles } from "./PyodideEngineClient";

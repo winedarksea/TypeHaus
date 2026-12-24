@@ -10,7 +10,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from _helpers import CATLIN, REPO_ROOT
+from _helpers import CATLIN, HOUSES, REPO_ROOT, copy_house
 from typer.testing import CliRunner
 
 from typehaus.cli.app import app
@@ -128,3 +128,12 @@ def test_priced_is_refused_without_prices(starter_dir: Path) -> None:
     assert result.exit_code == 2
 
 pytestmark = pytest.mark.slow
+
+
+def test_a_house_with_no_walls_yet_still_prints_its_packages(tmp_path: Path) -> None:
+    house = str(copy_house(HOUSES / "empty", tmp_path / "empty"))
+    for args in (["bids", house, "--all", "--out", str(tmp_path / "bids")], ["handoff", house]):
+        result = CliRunner().invoke(app, args)
+        assert result.exit_code == 0, result.output
+    printed = CliRunner().invoke(app, ["print3d", house])
+    assert printed.exit_code == 1 and "nothing to print yet" in printed.output

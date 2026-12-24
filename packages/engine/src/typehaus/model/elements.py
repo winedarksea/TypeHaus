@@ -1,4 +1,4 @@
-"""Core plan elements: Node, Wall, and openings (Door/Window/RoughOpening) (→ 11)."""
+"""Core plan elements: Node, Wall, and openings (Door/Window/RoughOpening)."""
 
 from __future__ import annotations
 
@@ -41,7 +41,7 @@ class Node(Element):
 
 @register_element
 class Wall(Element):
-    """An edge between exactly two nodes. Cannot exist without an assembly (→ 11)."""
+    """An edge between exactly two nodes. Cannot exist without an assembly."""
 
     start_node: str
     end_node: str
@@ -127,7 +127,7 @@ class Wall(Element):
 
 @register_element
 class Door(Element):
-    """A door opening hosted on a wall (→ 10 §Element model)."""
+    """A door opening hosted on a wall."""
 
     doorway: DoorwayTreatment | None = None
     exterior_installation: ExteriorDoorInstallation | None = None

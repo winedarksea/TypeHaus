@@ -13,6 +13,7 @@ from typehaus.emit.draw.floor_sheet.drain_glyph import at_drain
 from typehaus.emit.draw.floor_sheet.walls import cut_walls, floor_z, wall_shape
 from typehaus.emit.draw.floorplan import _emit_railings, _emit_slabs
 from typehaus.emit.draw.lineweights import LIGHT, PROFILE, REFERENCE
+from typehaus.emit.draw.model_memo import memo
 from typehaus.emit.draw.plan_setout import drains
 from typehaus.emit.draw.plan_window_wells import wells_on
 from typehaus.emit.draw.scene import Polyline, SceneBuilder
@@ -91,8 +92,9 @@ def emit_placeables(c: Canvas, model: ResolvedModel, storey: str,
                     decks: dict[str, Polygon], rooms: frozenset[str] | None = None) -> None:
     """Fixtures and fixed casework in black, loose furniture screened, wall units dashed."""
     cut = floor_z(model, storey) + PLAN_CUT_HEIGHT_M
-    symbols = {item["tag"]: item.get("plan_strokes", ())
-               for item in canvas_object_types(model.plan, parts_for=())}
+    symbols = memo(model, "plan symbols", lambda: {
+        item["tag"]: item.get("plan_strokes", ())
+        for item in canvas_object_types(model.plan, parts_for=())})
     fixed_types = {t.tag for t in model.plan.library.furniture_types if built_in(t)}
     storage = {t.tag for t in model.plan.library.furniture_types if t.storage}
     ground = [*decks.values()]

@@ -19,7 +19,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from typehaus.checks._authoring import failed, not_applicable, passed
+from typehaus.checks._authoring import failed, not_applicable, passed, unknown
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.quantities import M_PER_IN
@@ -35,11 +35,19 @@ def _in(m: float) -> str:
 @check(Tier.INTEGRITY, _CID)
 def wall_penetration_closure(ctx: CheckContext) -> list[Finding]:
     from typehaus.resolve.mount_blocks import penetration_standard
+    from typehaus.resolve.wall_penetrations import unclosed_without_standard
 
     model = ctx.model
     pens, mounts = model.wall_penetrations, model.mount_blocks
     standard = penetration_standard(ctx.plan)
-    if standard is None or not (pens or mounts):
+    if standard is None:
+        runs, bodies = unclosed_without_standard(model)
+        if runs or bodies:
+            named = ", ".join([*runs, *bodies][:6])
+            return [unknown(_CID, f"no PenetrationStandard: {len(runs)} run(s) through a metal "
+                            f"wall and {len(bodies)} exterior mount(s) have no closure to grade "
+                            f"({named})", (*runs, *bodies), fix="author a PenetrationStandard")]
+    if not (pens or mounts):
         return [not_applicable(_CID, "no metal-wall crossing or exterior mount")]
     out: list[Finding] = []
     flats = _FlatCache(model, standard.bridgeable_rib_height.meters)

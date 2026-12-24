@@ -284,26 +284,6 @@ def test_the_house_declares_exactly_one_millwork_standard(catlin_plan) -> None:
     assert standard.landing_deck.nosing_profile == "landing tread"
 
 
-def test_a_second_millwork_standard_is_an_error_not_a_winner(catlin_plan) -> None:
-    """Two declarations would need a precedence rule nobody could guess from the source."""
-    from typehaus.findings import Severity
-    from typehaus.model.millwork import MillworkStandard
-    from typehaus.quantities import inch
-    from typehaus.resolve.millwork import _the_standard
-
-    second = MillworkStandard(
-        uid="TESTUIDAAA", tag="MW-SECOND", stool_material_ref="oak-stool",
-        stool_thickness=inch(1.5), stool_overhang=inch(0.75), stool_horn=inch(1),
-        max_board_width=inch(18))
-    storey = catlin_plan.storeys[0].tag
-    plan = catlin_plan.with_elements(
-        storey, [*catlin_plan.storey_elements(storey), second])
-    standard, findings = _the_standard(plan)
-    assert standard is None
-    assert [f.check_id for f in findings] == ["integrity.millwork_standard"]
-    assert findings[0].severity is Severity.ERROR
-
-
 _M2_TO_FT2 = 10.7639104
 
 

@@ -1,4 +1,4 @@
-"""model.json — the UI contract (→ 20 §model.json). Emitted from the ResolvedModel.
+"""model.json — the UI contract. Emitted from the ResolvedModel.
 
 Carries resolved wall layer polygons, framed members, rooms, openings, and derived
 conditions in canonical SI meters; element uid/tag ride along for pick → provenance.

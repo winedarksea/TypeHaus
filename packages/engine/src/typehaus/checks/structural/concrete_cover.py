@@ -1,4 +1,4 @@
-"""Is the specified clear cover the minimum ACI requires? (→ 12 §checks/structural)
+"""Is the specified clear cover the minimum ACI requires?
 
 Cover is the whole corrosion-protection system for a reinforced pour. Everything else — the
 mix, the w/cm, the coating — buys *time* against chloride reaching the bar; cover sets the

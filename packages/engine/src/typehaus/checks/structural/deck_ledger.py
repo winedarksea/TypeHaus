@@ -1,4 +1,4 @@
-"""A deck ledger bolted to a wall face — IRC R507.9 / AWC DCA6 (→ 12 §checks/structural).
+"""A deck ledger bolted to a wall face — IRC R507.9 / AWC DCA6.
 
 ``Beam.ledger_on`` names the wall. What is graded, per ledger:
 

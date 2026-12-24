@@ -1,4 +1,4 @@
-"""JSON → macro dispatch for ``POST /macro`` (→ 20 §FastAPI server, → 21b §Room macros).
+"""JSON → macro dispatch for ``POST /macro``.
 
 Turns the UI's screen-intent payload into a :class:`~typehaus.model.remap.MutationResult` by
 calling the geometry-aware builders in :mod:`typehaus.source.macros`. The server then feeds the

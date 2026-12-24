@@ -1,4 +1,4 @@
-"""Mechanical equipment standing on an exterior deck — is it held down, and where (→ 12).
+"""Mechanical equipment standing on an exterior deck — is it held down, and where.
 
 An outdoor unit on a deck is three problems the rest of the model does not see:
 

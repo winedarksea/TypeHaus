@@ -75,10 +75,18 @@ def _open_items(model: ResolvedModel, names) -> list[OpenItem]:
 
     shown = {row["panel"] for row in panel_schedule(model)}
     circuits, machines = _unstated(model)
-    mains = [letter for tag, letter in panel_letters(model).items()
-             if tag in shown and _main_words(model, *_panel_product(model, tag)) is None]
+    boards = {letter: _panel_product(model, tag) for tag, letter in panel_letters(model).items()
+              if tag in shown}
+    absent = [letter for letter, (element, _product) in boards.items() if element is None]
+    mains = [letter for letter, found in boards.items()
+             if letter not in absent and _main_words(model, *found) is None]
     bare = [c for c in model.plan.library.circuits if not c.conductor_awg]
     items = []
+    if absent:
+        items.append(OpenItem(
+            f"Panel{'s' if len(absent) > 1 else ''} {join_words(absent)}: circuits are "
+            "scheduled, but no panel is shown on the plans. Give its place, main breaker and "
+            "feeder size.", "Electrician", key=MAIN))
     if circuits:
         said = plain("; ".join([*(c for c, heats in circuits if not heats),
                                 *(c for c, heats in circuits if heats)]), names)

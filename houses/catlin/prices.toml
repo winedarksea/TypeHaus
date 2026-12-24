@@ -16,7 +16,7 @@
 # (the twelve FX-* plumbing-fixture rows, after the tub-shower was found priced below the
 # bare tub on both halves). Each section header carries its own basis and sources.
 #
-# 2026-10-29 REVIEW PASS (plans/pricing-review-2026-10-29.md): double bills removed (wall/roof
+# 2026-10-29 REVIEW PASS: double bills removed (wall/roof
 # sheathing now bills by the SF only, S-5 racking inside solar $/W, gutter coil inside the
 # gutter rate, SAC/WAC once), rows brought to their own stated bases, and nail-strip roof labour.
 # Owner swaps: R-12.9 garage door, WAC Sprig sconces. Construction high $1.78M -> ~$1.66M.
@@ -288,7 +288,7 @@
 # THE HISTORY THIS REPLACES, because it was wrong in a way worth naming: until 2026-09-06
 # this note said "nothing matches this key today and nothing can" and "this house is
 # rafter-framed". Both were false. RF-HOUSE is rafter-framed; RF-GARAGE
-# (`plan/storeys/garage.py`, GARAGE_ROOF in `plan/assemblies.py`) has been a 24'-span
+# (`plan/storeys/garage.py`, GARAGE_ROOF in `plan/assemblies/envelope_roofs.py`) has been a 24'-span
 # raised-heel truss roof the whole time, and its chords, webs and heel blocks were merging
 # into the house-wide anonymous "2x4" row at $1.20-2.00/LF — 908 LF of shop-plated truss
 # billed as stick lumber. That is the same error the 2026-08-29 attic measurement had to
@@ -1342,7 +1342,7 @@ PROD-CLOSER-HOLD-OPEN = { low = 35, high = 90 }  # estimate
 # deleted ~572 sf of wall and nobody re-read the row.
 #
 # ** TWO KNOWN APPROXIMATIONS IN THE GARAGE'S 640, recorded rather than fixed. **
-# `takeoff/hardware_config.py::ExposedFastenerCladdingRules` is a single frozen dataclass
+# `hardware/config.py::ExposedFastenerCladdingRules` is a single frozen dataclass
 # with PBR geometry hard-coded — 12" rib pitch, 36" coverage — and corrugated is a 2-2/3"
 # pitch at 32" coverage. The screws-per-SF land about the same (a corrugated panel is not
 # screwed at every corrugation), so the FIELD count is a fair proxy; the SIDELAP count runs

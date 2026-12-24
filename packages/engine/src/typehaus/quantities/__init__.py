@@ -1,4 +1,4 @@
-"""Typed quantity value types — the tier-zero type-safety story (→ 10 §Quantities).
+"""Typed quantity value types — the tier-zero type-safety story.
 
 All canonical-SI internally; authored unit preserved for source round-trips.
 """

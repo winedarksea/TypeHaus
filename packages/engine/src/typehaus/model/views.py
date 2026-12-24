@@ -1,4 +1,4 @@
-"""Views & transitions: Slice, Transition (#36/#37, → 11b)."""
+"""Views & transitions: Slice, Transition (#36/#37)."""
 
 from __future__ import annotations
 
@@ -51,14 +51,14 @@ class Slice(Element):
     simplified_poche: bool = False  # conventional gray-box plan for jurisdictions
     title: str | None = None  # sheet name override (→ Permit-ready plan set Phase 6)
     condition_key: str | None = None  # authored DETAIL claims this condition, suppressing
-    # its auto-scaffold (→ 11b transition details)
+    # its auto-scaffold
     notes_key: str | None = None  # prints this condition's sheet notes without claiming it
     dimensions: tuple[SliceDimension, ...] = ()  # authored strings (detail sheets only)
     trades: tuple[str, ...] = ()  # trades that build an authored DETAIL
 
 
 class Continuity(HausModel):
-    """A declared control-layer continuity claim a Transition makes (→ 11b)."""
+    """A declared control-layer continuity claim a Transition makes."""
 
     control: str  # "air" | "water" | "vapor" | "thermal"
     from_face: str
@@ -66,7 +66,7 @@ class Continuity(HausModel):
 
 
 class LayerJoin(HausModel):
-    """A per-layer termination at a junction — Revit layer extension distance (→ 11b).
+    """A per-layer termination at a junction — Revit layer extension distance.
 
     ``layer`` is a name/function glob (fnmatch) over the participating assembly's layers;
     ``side`` names which participant ("from"|"to", matching :class:`Continuity`); a signed
@@ -91,7 +91,7 @@ class Transition(Element):
     notes: str | None = None
     continuity: tuple[Continuity, ...] = ()
     documents_rules: tuple[str, ...] = ()  # ConstructionRule tags
-    overlay: str | None = None  # default-annotation seed-set id (→ 11b transition details)
+    overlay: str | None = None  # default-annotation seed-set id
     joins: tuple[LayerJoin, ...] = ()  # per-layer terminations (Revit extension distances)
     # A suppressing transition is a decision on the record that a condition needs *no*
     # detail sheet: it still counts as coverage for ``integrity.condition_coverage`` (the
@@ -130,7 +130,7 @@ class Transition(Element):
 
 @register_element
 class DetailAnnotation(Element):
-    """An authored 2D annotation on a transition detail — note/leader/dimension (→ 11b).
+    """An authored 2D annotation on a transition detail — note/leader/dimension.
 
     Anchored to a resolved element face ``(anchor_uid, anchor_face)`` plus a 2D slice-frame
     ``offset`` relative to the anchor point, so it rides the anchor when geometry changes.

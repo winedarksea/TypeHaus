@@ -162,7 +162,8 @@ def test_the_prop_reaction_is_exported_not_back_solved(catlin_cast_ctx):
     from typehaus.engineering.roof_moment import frame_cases_of
 
     heads = column_head_reactions(catlin_cast_ctx.engineering.context)
-    for case in frame_cases_of("RF-BW-CANOPY"):
+    for case in frame_cases_of(
+            catlin_cast_ctx.engineering.context, "RF-BW-CANOPY"):
         for tag in ("PT-BW-RE", "PT-BW-RNE"):
             direct = case.columns_governing.shares[tag] * case.diaphragm_shear_lb
             assert heads[tag][case.axis] == pytest.approx(case.column_forces_lb[tag])
@@ -245,3 +246,32 @@ def test_a_quoted_795_is_an_error():
     findings = _integrity(HeadConnector(**{**_HGAM, "lateral_lb": 795.0}))
     assert len(findings) == 1 and "lateral_lb" in findings[0].message
     assert findings[0].severity.value == "error"
+
+
+def test_a_head_connector_swap_that_does_not_govern_stales_the_seal(catlin_cast_ctx) -> None:
+    import dataclasses
+
+    from typehaus.engineering import fingerprint
+    from typehaus.engineering.column_head_joint import _one
+    from typehaus.engineering.pier_basis import cast_piers
+
+    ctx = catlin_cast_ctx.engineering.context
+    pier = next(p for p in cast_piers(ctx) if p.tag == "PT-SG-BR1")
+    post = ctx.plan.by_tag("PT-SG-BR1")
+
+    def graded(**row):
+        swapped = post.model_copy(update={
+            "head_connector": post.head_connector.model_copy(update=row)})
+
+        class Plan:
+            def by_tag(self, tag):
+                return swapped if tag == post.tag else ctx.plan.by_tag(tag)
+
+            def __getattr__(self, name):
+                return getattr(ctx.plan, name)
+
+        return _one(dataclasses.replace(ctx, plan=Plan()), pier, None)
+
+    sealed, moved = graded(), graded(lateral_lb=post.head_connector.lateral_lb + 5.0)
+    assert round(moved.governing.ratio, 2) == round(sealed.governing.ratio, 2)
+    assert fingerprint(moved) != fingerprint(sealed)

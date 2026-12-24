@@ -1,4 +1,4 @@
-"""What a jurisdiction *is*, as data (→ 12 §checks/code).
+"""What a jurisdiction *is*, as data.
 
 The profile is the coverage authority: it names its own permit items, and every CODE-tier
 check must either appear in one or be listed in ``permit_exclusions`` with a reason.
@@ -84,7 +84,7 @@ class InspectionSpec:
 
 @dataclass(frozen=True)
 class JurisdictionProfile:
-    """A versioned code profile (→ 12 §checks/code)."""
+    """A versioned code profile."""
 
     name: str
     edition: str

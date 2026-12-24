@@ -56,7 +56,7 @@ def increased_diameter(vent, system: object, z_m: float | None) -> Length:
 class VentRun(Element):
     """A vertical vent riser bundling one or more systems up a shared mechanical chase.
 
-    Encodes the Catlin routing intent: up the chase to ``exit_elevation`` (below the roof
+    Encodes one routing: up the chase to ``exit_elevation`` (below the roof
     plane, so the jog stays inside), a 90° turn out through the wall by ``exit_offset``,
     then 90° back up the siding — clamped to the standing seam — terminating 12" above the
     roof. Optionally with one horizontal jog taken inside first (``chase_offset`` at

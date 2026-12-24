@@ -1,6 +1,6 @@
 import type { DetailIndexEntry } from "../engine/EngineClient";
 
-// Per-condition detail curation (→ 11b). A Transition binds a *pattern*, so one transition
+// Per-condition detail curation. A Transition binds a *pattern*, so one transition
 // usually owns many condition keys; `Transition.star` is its pattern-wide default and
 // `starred_conditions`/`unstarred_conditions` name the exact keys that disagree with it.
 // Toggling one row therefore means editing those two lists — never flipping `star`, which

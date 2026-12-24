@@ -1,4 +1,4 @@
-"""Duplicate catalog tags are a hard error (→ 12 §Checks).
+"""Duplicate catalog tags are a hard error.
 
 Every catalog lookup on :class:`Library` is ``next((x for x in catalog if x.tag == tag), None)``
 — first match wins, silently. So a house that shadows a library door type with its own entry

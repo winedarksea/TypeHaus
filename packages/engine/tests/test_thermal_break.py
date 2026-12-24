@@ -367,7 +367,7 @@ def test_basis_9_is_ok_with_nothing_open(records, tag) -> None:
     assert all(s.ok for s in record.limit_states), tag
     assert record.status is Status.OK
     assert record.missing == ()
-    assert record.basis_version == "11"
+    assert record.basis_version == "12"
     notes = " ".join(record.notes)
     for flag in ("RETIRED WITH THE BARS", "RETIRED WITH THE STRIP", "ESTIMATED MODULUS",
                  "FORMED AND STRIPPED", "SENSITIVITY ON E", "STRESS-CAPPED"):

@@ -1,4 +1,4 @@
-"""Structural checks — table-driven, clearly labeled "advisory, not engineering" (→ 12).
+"""Structural checks — table-driven, clearly labeled "advisory, not engineering".
 
 Shares one table module with the framing solver (header sizing); adds I-joist span lookup.
 """

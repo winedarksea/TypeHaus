@@ -1,4 +1,4 @@
-"""Door plan-symbol vocabulary: one geometry source for every writer (→ 20 §Drawing IR).
+"""Door plan-symbol vocabulary: one geometry source for every writer.
 
 A ``Symbol`` node carries only name/insert/rotation/params; deriving the leaf and arc math
 independently per writer risks drift the moment a non-swing operation is added. This module

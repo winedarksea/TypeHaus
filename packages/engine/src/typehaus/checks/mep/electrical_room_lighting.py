@@ -95,5 +95,6 @@ def _devices_in_room(ctx: CheckContext, storey_tag: str, room) -> list:
     return [
         element for element in ctx.plan.storey_elements(storey_tag)
         if element.element_kind == "ElectricalDevice"
-        and face.distance(Point(placed_xy(ctx.model, element))) <= _IN_ROOM_TOLERANCE_M
+        and (xy := placed_xy(ctx.model, element)) is not None  # hosted on a wall not built
+        and face.distance(Point(xy)) <= _IN_ROOM_TOLERANCE_M
     ]

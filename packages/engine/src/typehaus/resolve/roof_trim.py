@@ -287,7 +287,7 @@ def _edge_cladding_members(
         if profile:
             members += rake_panel_trim(roof, profile, mating.cladding_under,
                                        _edge_trim_material(element, cladding.material_ref),
-                                       skip=closed)
+                                       cladding, skip=closed)
         return members
     base = mating.foam_under * slope_factor          # where the wall cladding stops
     height = mating.cladding_under * slope_factor - base

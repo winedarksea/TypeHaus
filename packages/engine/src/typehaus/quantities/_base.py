@@ -3,7 +3,7 @@
 We deliberately do *not* use pint (it defeats ``mypy --strict`` and drags a global
 registry). Instead each quantity is a small frozen value type storing a canonical SI
 float plus the *authored* representation, so a value authored as ``ft(12, 6)`` survives
-a round-trip through source as ``ft(12, 6)`` — never ``m(3.9624)`` (→ 10 §Quantities).
+a round-trip through source as ``ft(12, 6)`` — never ``m(3.9624)``.
 """
 
 from __future__ import annotations

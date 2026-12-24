@@ -203,14 +203,13 @@ def run_schedule(model: ResolvedModel, prices: Any = None) -> list[dict[str, Any
 def conduit_schedule(model: ResolvedModel) -> list[dict[str, Any]]:
     """Every raceway as a *run*, power and comms together — the pull list.
 
-    ``takeoff/electrical.py::conduit_takeoff`` and ``takeoff/data.py::data_raceway_takeoff``
+    ``takeoff/raceways.py::conduit_takeoff`` and ``takeoff/data.py::data_raceway_takeoff``
     each group a disjoint half by trade size, which is right for ordering pipe and useless
     for the reader asking "what is in this raceway and where does it go". Neither one can
     answer it alone, and the answer is per run.
 
-    It lives here rather than in ``takeoff/electrical.py`` because that module is already
-    598 lines, over the 500-line limit ``AGENTS.md`` sets, and because a conduit is a *run*
-    — the same object this module schedules pipe and duct as.
+    It lives here because a conduit is a *run*, the same object this module schedules pipe
+    and duct as.
     """
     return [
         {"tag": run.tag, "uid": run.uid, "storey": run.storey,

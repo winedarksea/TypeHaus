@@ -45,8 +45,9 @@ def starter_model(starter_dir):
 
 def test_the_cross_cut_shows_a_truss_and_an_authored_one_replaces_it(starter_model, monkeypatch):
     model = starter_model
-    center, cross, stair = building_cuts(model)
+    center, cross, stair, *patio = building_cuts(model)
     assert (center.id, cross.id) == ("section.center", "section.cross")
+    assert not stair.authored and all(cut.authored for cut in patio)
     trusses = [m.p0[0] for roof in model.roofs for m in roof.members
                if m.category == "roof_truss" and not m.truss.gable]
     assert min(abs(x - cross.plane.station_m) for x in trusses) < 0.01
@@ -56,7 +57,8 @@ def test_the_cross_cut_shows_a_truss_and_an_authored_one_replaces_it(starter_mod
     drawn = type(model.plan).elements_of_kind
     monkeypatch.setattr(type(model.plan), "elements_of_kind", lambda plan, kind: [
         *drawn(plan, kind), *([mine] if kind == "Slice" else [])])
-    assert [cut.id for cut in _building_cuts(model)] == [center.id, stair.id, "section.SL-MINE"]
+    assert [cut.id for cut in _building_cuts(model)] == [
+        center.id, stair.id, *(cut.id for cut in patio), "section.SL-MINE"]
 
 
 def test_equal_eaves_print_one_overhang(starter_model):

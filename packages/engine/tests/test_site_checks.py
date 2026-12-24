@@ -35,6 +35,23 @@ def test_shrunk_parcel_fails(catlin_model):
     assert matched and any(f.result.value == "fail" for f in matched)
 
 
+def test_a_building_past_the_lot_line_fails(catlin_model):
+    """The whole house stands south of this parcel, farther from its front edge than the
+    setback asks: distance alone would pass it."""
+    from typehaus.model.site import SetbackSpec
+    from typehaus.quantities import ft, pt
+
+    model = _model_with_site(
+        catlin_model,
+        parcel=(pt(ft(-200), ft(500)), pt(ft(200), ft(500)), pt(ft(200), ft(700)),
+                pt(ft(-200), ft(700))),
+        setbacks=(SetbackSpec(edge=0, distance=ft(10), label="FRONT"),),
+    )
+    report = run_from_model(model, [], tier=Tier.CODE, only="code.site_setback")
+    failed = [f for f in report.findings if f.result.value == "fail"]
+    assert len(failed) == 1 and "outside the parcel" in failed[0].message
+
+
 def test_no_parcel_is_unknown(catlin_model):
     model = _model_with_site(catlin_model, parcel=(), setbacks=())
     report = run_from_model(model, [], tier=Tier.CODE, only="code.site_setback")
@@ -135,13 +152,12 @@ def test_impervious_grading_fails_when_slope_below_two_percent(catlin_model):
     assert matched and any(f.result.value == "fail" for f in matched)
 
 
-def test_impervious_grading_silent_without_surfaces(catlin_model):
-    # With no impervious surfaces modeled the rule does not apply — it emits no finding
-    # (never a spurious fail or unknown).
+def test_impervious_grading_is_na_without_surfaces(catlin_model):
+    # N/A, not silence: the erosion inspection folds this check alone, and no finding is UNKNOWN.
     model = _model_with_site(catlin_model, impervious_surfaces=())
     report = run_from_model(model, [], tier=Tier.CODE, only="code.R401_3_impervious")
     matched = [f for f in report.findings if f.check_id == "code.R401_3_impervious"]
-    assert matched == []
+    assert [f.result.value for f in matched] == ["not_applicable"]
 
 
 def test_a_stem_gapped_under_a_door_is_still_a_building(catlin_model):
@@ -153,3 +169,37 @@ def test_a_stem_gapped_under_a_door_is_still_a_building(catlin_model):
 
     areas = sorted(round(p.area * 10.7639) for p in _foundation_enclosures(_Ctx()))
     assert areas == [576, 1296]  # the garage and the house; the sunken court is a hole
+
+
+def test_a_slab_house_with_no_foundation_wall_is_graded_around_its_walls():
+    """R401.3 falls back to the ground floor's ring, and no paving there is N/A, not silence."""
+    from _helpers import BUNGALOW
+
+    from typehaus.model.site import SpotElevation
+    from typehaus.quantities import ft, inch, pt
+    from typehaus.resolve import resolve
+    from typehaus.resolve.building_enclosures import foundation_enclosures
+    from typehaus.source import load_plan
+
+    model = resolve(load_plan(BUNGALOW).plan)[0]
+    [stem] = foundation_enclosures(model)
+    model.walls = [wall for wall in model.walls if not wall.is_foundation]
+    [ring] = foundation_enclosures(model)
+    assert ring.symmetric_difference(stem).area < 0.02 * stem.area
+
+    def verdicts(cid, grade):
+        x0, y0, x1, y1 = (v / 0.3048 for v in ring.bounds)
+        around = [(x0 - 9, (y0 + y1) / 2), (x1 + 9, (y0 + y1) / 2),
+                  ((x0 + x1) / 2, y0 - 9), ((x0 + x1) / 2, y1 + 9)]
+        spots = tuple(SpotElevation(position=pt(ft(x), ft(y)), elevation=grade)
+                      for x, y in around)
+        report = run_from_model(_model_with_site(model, spot_elevations=spots), [],
+                                tier=Tier.CODE, only=cid)
+        return [f.result.value for f in report.findings if f.check_id == cid]
+
+    datum = model.plan.project.site.grade
+    assert verdicts("code.R401_3_grading", datum - inch(7)) == ["pass"]
+    assert verdicts("code.R401_3_grading", datum) != ["pass"]
+    assert verdicts("code.R401_3_impervious", datum) == ["not_applicable"]
+    model.walls = []
+    assert verdicts("code.R401_3_impervious", datum) == ["unknown"]

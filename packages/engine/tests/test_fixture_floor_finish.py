@@ -30,7 +30,7 @@ def _model(*footprints, coating=False, excludes=True, enclosure=None):
                 for index in range(len(footprints))]
     plan = SimpleNamespace(
         project=SimpleNamespace(site=SimpleNamespace()),
-        storeys=[SimpleNamespace(tag="main")],
+        storeys=[SimpleNamespace(tag="main", elevation=inch(0))],
         library=SimpleNamespace(materials=[material], fixture_types=[SimpleNamespace(
             tag="BASE", excludes_floor_finish=excludes)]),
         storey_elements=lambda _storey: fixtures,
@@ -174,7 +174,8 @@ def test_cut_naming_an_absent_run_is_still_its_fixtures_drain(hole, supported):
 ])
 def test_placement_uses_subfloor_but_preserves_explicit_aff_mount(
         project, excludes, mount_in, base_in):
-    from typehaus.model import Fixture, Library, Mount, PlanModel, Storey, ft, m, pt
+    from typehaus.model import Fixture, Library, Mount, PlanModel, Room, Storey, ft, m, pt
+    from typehaus.model.enums import Occupancy
     from typehaus.resolve.placeables import resolve_placeables
 
     model = _model(box(4, 4, 6, 6))
@@ -186,7 +187,8 @@ def test_placement_uses_subfloor_but_preserves_explicit_aff_mount(
         project=project, library=Library(materials=tuple(model.plan.library.materials),
                                          fixture_types=(kind,)),
         storeys=(Storey(tag="main", elevation=ft(0), default_ceiling_height=ft(8)),),
-    ).with_elements("main", [fixture])
+    ).with_elements("main", [fixture, Room(tag="RM", seed=pt(m(5), m(5)),
+                                           occupancy=Occupancy.BATHROOM)])
     model.canvas_objects = []
     model.floors = [ResolvedFloor(uid="DECK", tag="DECK", storey="main", direction="x",
                                   members=(), deck_outline=model.rooms[0].clear_face,

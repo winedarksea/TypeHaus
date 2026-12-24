@@ -7,8 +7,11 @@ from pathlib import Path
 
 from shapely.geometry import LineString, Point, box
 
+from typehaus.emit.draw.dxf_writer import SYMBOL_NAMES_WITH_DEDICATED_GLYPH as DXF_GLYPHS
 from typehaus.emit.draw.hvacplan import build_hvac_plan, duct_storeys, has_hvac_content
+from typehaus.emit.draw.pdf_writer import SYMBOL_NAMES_WITH_DEDICATED_GLYPH as PDF_GLYPHS
 from typehaus.emit.draw.scene import Polyline, Symbol, Text
+from typehaus.model.enums import DuctSystem
 from typehaus.quantities import M_PER_IN
 
 
@@ -31,6 +34,8 @@ def test_hvac_plan_symbol_census(catlin_model):
                    if e.element_kind == "Register")
     assert len(registers) == expected
     assert any(n.name == "register-exhaust" for n in registers)
+    names = {f"register-{system.value}" for system in DuctSystem}
+    assert names <= PDF_GLYPHS and names <= DXF_GLYPHS  # else a register draws as a window
     duct_polys = [n for n in scene.nodes if isinstance(n, Polyline)
                  and n.layer in ("M-HVAC-SDFF", "M-HVAC-RDFF", "M-HVAC-EXHS")]
     assert duct_polys

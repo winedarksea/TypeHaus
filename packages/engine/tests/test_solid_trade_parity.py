@@ -59,8 +59,8 @@ def test_the_checked_in_manifest_matches_a_fresh_build() -> None:
     fresh = build_vocabulary_manifest()
     checked_in = json.loads(VOCABULARY_JSON.read_text())
     for key in ("solidTrades", "solidTradeSets", "solidTradeFallback", "trades",
-                "tradeLabels", "tradeGroups", "layerFunctionTrades", "canvasDomainTrades",
-                "recordFamilyTrades"):
+                "tradeLabels", "tradeGroups", "layerFunctions", "layerFunctionTrades",
+                "canvasDomainTrades", "recordFamilyTrades"):
         assert fresh[key] == checked_in[key], key
     assert fresh["solidTrades"] == checked_in["solidTrades"], (
         "ui/src/generated/vocabulary.json is stale — regenerate it "

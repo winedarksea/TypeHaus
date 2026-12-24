@@ -22,12 +22,13 @@ from typehaus.checks.code.mn_residential._common import (
     basement_rooms_needing_escape,
 )
 from typehaus.checks.code.mn_residential.egress import (
-    _MIN_EGRESS_AREA_SF,
     _MIN_EGRESS_HEIGHT,
     _MIN_EGRESS_WIDTH,
-    _meets_r310_2_1,
+    GRADE_AREA_SF,
     _window_type,
     egress_window_rooms,
+    meets_escape_sizes,
+    min_escape_area_sf,
 )
 from typehaus.checks.code.mn_residential.egress_storey import storey_escape
 from typehaus.checks.registry import CheckContext, Tier, check
@@ -35,7 +36,6 @@ from typehaus.findings import Finding
 from typehaus.model.enums import WindowOperation
 from typehaus.resolve.model_window_seat import window_frame_dimensions
 
-GRADE_AREA_SF = 5.0
 _SF_PER_M2 = 10.7639
 
 PUBLISHED, ESTIMATED, NOT_STATED = "published", "estimated", "not stated"
@@ -99,9 +99,10 @@ def _likeness(ctx: CheckContext) -> dict[WindowOperation, tuple[str, float, floa
     return out
 
 
-def _read(ctx: CheckContext, likeness, opening, place: str, area_sf: float) -> EscapeOpening:
+def _read(ctx: CheckContext, likeness, opening, place: str) -> EscapeOpening:
     if opening.is_door:
         return EscapeOpening(opening.tag, place)
+    area_sf = min_escape_area_sf(ctx, opening)
     spec = _window_type(ctx, opening)
     if spec is None:   # a bare wall opening: all of it is clear
         return EscapeOpening(opening.tag, place, (opening.width_m, opening.height_m))
@@ -124,16 +125,15 @@ def escape_openings(ctx: CheckContext) -> dict[str, EscapeOpening]:
         spec = _window_type(ctx, by_tag[tag])
         if spec is not None and spec.operation is WindowOperation.FIXED:
             continue   # ``egress_window_rooms`` sizes the frame and does not ask if it opens
-        places.setdefault(room, []).append(
-            _read(ctx, likeness, by_tag[tag], room, _MIN_EGRESS_AREA_SF))
+        places.setdefault(room, []).append(_read(ctx, likeness, by_tag[tag], room))
     rooms = _rooms_by_storey(ctx)
     for storey in ctx.plan.storeys:
         if basement_rooms_needing_escape(ctx, storey) and _storey_is_below_grade(ctx, storey):
             found, _notes = storey_escape(ctx, storey, rooms)
             if found is not None:
-                places[storey.tag] = [_read(ctx, likeness, found, storey.tag, GRADE_AREA_SF)]
+                places[storey.tag] = [_read(ctx, likeness, found, storey.tag)]
     for attic in habitable_attics(ctx):
-        places[attic] = [_read(ctx, likeness, opening, attic, _MIN_EGRESS_AREA_SF)
+        places[attic] = [_read(ctx, likeness, opening, attic)
                          for opening in _attic_openings(ctx, attic)]
     out: dict[str, EscapeOpening] = {}
     for found in places.values():
@@ -143,8 +143,8 @@ def escape_openings(ctx: CheckContext) -> dict[str, EscapeOpening]:
 
 
 def shown_to_pass(ctx: CheckContext, opening) -> bool:
-    """Its own published size, or a bare opening's, meets a sleeping room's sizes."""
-    return _read(ctx, {}, opening, "", _MIN_EGRESS_AREA_SF).good
+    """Its own published size, or a bare opening's, meets R310.2.1's sizes."""
+    return _read(ctx, {}, opening, "").good
 
 
 def too_small(ctx: CheckContext, tags: Iterable[str]) -> list[EscapeOpening]:
@@ -187,7 +187,7 @@ def _attic_openings(ctx: CheckContext, attic: str) -> list:
             continue
         if opening.is_door or (
                 spec is not None and spec.operation is not WindowOperation.FIXED
-                and _meets_r310_2_1(opening, grade_floor=False, window_type=spec)):
+                and meets_escape_sizes(ctx, opening)):
             out.append(opening)
     return out
 

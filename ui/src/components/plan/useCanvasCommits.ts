@@ -3,6 +3,7 @@
 // Split from components/Canvas2D.tsx, which keeps the gesture state these are handed.
 import type { CanvasObjectType, Model, Vec2, Wall } from "../../model/types";
 import { formatFtIn, normalizeRect, wallLength } from "../../model/geometry";
+import { levelAbove } from "../../model/levels";
 import { useStore } from "../../state/store";
 import { WALL_SNAP_CONFIG } from "./editorConfig";
 import { DEFAULT_FOOTPRINT_M } from "./PlaceableGlyph";
@@ -69,16 +70,11 @@ export function useCanvasCommits(args: {
     // The stair + its FloorOpening live in the *upper* storey's lists (a stair from basement→main
     // is authored in main's file), so target that storey explicitly and pin its editable file —
     // otherwise the coordinator would route to whichever file merely has a STAIRS list.
-    const here = model.storeys.find((s) => s.tag === activeStorey);
-    const above = here
-      ? model.storeys
-          .filter((s) => s.elevation_m > here.elevation_m + 1e-6)
-          .sort((a, b) => a.elevation_m - b.elevation_m)[0]
-      : undefined;
+    const above = levelAbove(model, activeStorey);
     if (!above) { toast("No storey above this level for a stair", "error"); return; }
-    const upperFile = model.walls.find((w) => w.storey === above.tag && w.provenance?.editable)?.provenance?.file;
+    const upperFile = model.walls.find((w) => w.storey === above.key && w.provenance?.editable)?.provenance?.file;
     const res = await runMacro({
-      macro: "place_stair", storey: activeStorey, to_storey: above.tag,
+      macro: "place_stair", storey: activeStorey, to_storey: above.key,
       seed: [fmt(seed[0]), fmt(seed[1])], hint_file: upperFile ?? undefined,
     });
     if (!res) return;

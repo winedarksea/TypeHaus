@@ -1,4 +1,4 @@
-"""The starter roof assembly and floor system."""
+"""A 2x12 rafter roof (``HOUSE_ROOF``) and a floor preset."""
 
 from __future__ import annotations
 

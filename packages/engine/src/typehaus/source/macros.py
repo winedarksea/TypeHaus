@@ -1,15 +1,14 @@
-"""Room macros + wall-draw — geometry-aware builders that emit :class:`MutationResult`s
-(→ 21b §Room macros, §Mutation contract).
+"""Room macros + wall-draw — geometry-aware builders that emit :class:`MutationResult`s.
 
 These are *server-side* helpers, not new grammar: each returns ordinary ``add|update|delete``
 PatchOps that ride the standard :class:`~typehaus.source.coordinator.ProjectCoordinator`
 patch/undo path, so undo/redo and revision-hash write safety come for free. Geometry math
-lives here (the "server owns all geometry" rule, → 21b) — the client only sends screen intent
+lives here (the "server owns all geometry" rule) — the client only sends screen intent
 (draw endpoints, the wall to split, the drag delta). Node positions are read from the authored
 :class:`~typehaus.model.plan.PlanModel`; new coordinates are emitted as :class:`RawExpr`
 ``pt(...)`` so no re-encoding round-trip can lose precision.
 
-Implementations live in four sibling modules: :mod:`~typehaus.source.macros_common` (error
+Implementations live in sibling modules: :mod:`~typehaus.source.macros_common` (error
 type, tolerances, lookup and coordinate helpers), :mod:`~typehaus.source.macros_geometry`
 (pure plan-frame primitives), :mod:`~typehaus.source.macros_openings` (hosted placement —
 openings, rooms, stairs), :mod:`~typehaus.source.macros_placeables` (placeable editing +
@@ -31,7 +30,6 @@ from typehaus.source.macros_common import (
     _copy_tag,
     _find_node_near,
     _meters,
-    _next_tag,
     _nodes,
     _openings,
     _placeable,
@@ -41,6 +39,7 @@ from typehaus.source.macros_common import (
     _round_len,
     _walls,
 )
+from typehaus.source.macros_duplicate import duplicate_canvas_object
 from typehaus.source.macros_followers import (
     _convention_drain_point,
     _drain_follower_ops,
@@ -59,10 +58,8 @@ from typehaus.source.macros_openings import (
     _STAIR_MAX_RISER,
     _STAIR_TREAD,
     _destination_deck,
-    _floor_openings,
     _opening_start_offset,
     _opening_width,
-    _stairs,
     _storey_above,
     _validate_opening_station,
     move_opening,
@@ -78,7 +75,6 @@ from typehaus.source.macros_placeables import (
     attach_placeable,
     delete_placeable,
     detach_placeable,
-    duplicate_canvas_object,
     move_placeable,
     place_placeable,
     retype_placeable,
@@ -115,10 +111,9 @@ __all__ = [
     "_PLACEABLE_KINDS", "_STAIR_DEFAULT_WIDTH", "_STAIR_MAX_RISER", "_STAIR_TREAD",
     "_as_length", "_collinear", "_containing_room", "_convention_drain_point", "_copy_tag",
     "_destination_deck", "_dist", "_drain_follower_ops", "_find_node_near", "_follower_ops",
-    "_floor_openings",
-    "_meters", "_next_tag", "_nodes", "_opening_param", "_opening_start_offset",
+    "_meters", "_nodes", "_opening_param", "_opening_start_offset",
     "_opening_width", "_openings", "_pending_nodes", "_placeable", "_placeable_type",
     "_point_expr", "_point_expr_m", "_point_in_polygon", "_project_param", "_rehost_along_wall",
-    "_rooms", "_rooms_with_moved_boundaries", "_round_len", "_stairs", "_storey_above",
+    "_rooms", "_rooms_with_moved_boundaries", "_round_len", "_storey_above",
     "_validate_opening_station", "_wall_list", "_walls",
 ]

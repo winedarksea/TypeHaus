@@ -51,11 +51,12 @@ def _context(objects, ducts=(), openings=(), extra_appliance_types=()):
         appliance_types=tuple(extra_appliance_types),
         door_types=(SimpleNamespace(tag="DT-OH", operation=DoorOperation.OVERHEAD),))
     room = SimpleNamespace(tag="RM", storey="main", clear_face=(), axis_face=ROOM_RING)
+    plan = SimpleNamespace(library=types, storeys=())
     model = SimpleNamespace(
-        canvas_objects=list(objects), light_runs=[], ducts=list(ducts), pipe_runs=[], conduits=[],
+        plan=plan, canvas_objects=list(objects), light_runs=[], ducts=list(ducts), pipe_runs=[], conduits=[],
         countertops=[], openings=list(openings), rooms=[room], walls=[], ceilings=[],
         wall=lambda tag: wall if tag == "W" else None)
-    return SimpleNamespace(plan=SimpleNamespace(library=types), model=model,
+    return SimpleNamespace(plan=plan, model=model,
                            preferences=SimpleNamespace(mep=MepPreferences()))
 
 

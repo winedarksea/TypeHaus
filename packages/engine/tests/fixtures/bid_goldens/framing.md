@@ -4,7 +4,7 @@
 **Trade:** Framing  
 **Engine:** 0.1.2  
 **Model hash:** c461188ec7fcd83d  
-**Lines:** 273
+**Lines:** 274
 
 Sticks by size with piece counts, sheet goods by the sheet, the structural hardware, the decks and their boards, and the tape on every member top. Trusses and engineered wood are called out by the profile. Set the windows and exterior doors (supplied under Windows and doors).
 
@@ -126,6 +126,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | 3/4" plywood subfloor, 3/4" subfloor (plywood-subfloor:subfloor) | 109 | sheets 4x8 | 109 sheets 4x8 over 3487.4 SF net | building |
 | Structural 1 plywood, 7/8" bearing stiffener rip (struct-1-plywood:bearing stiffener rip) | 3 | sheets 4x8 | 3 sheets 4x8 over 74.7 SF net | building |
 | Structural 1 plywood, 3/8" buck rip (struct-1-plywood:buck rip) | 19 | sheets 4x8 | 19 sheets 4x8 over 463.5 SF net | building |
+| Structural 1 plywood, 1/2" interior wall (struct-1-plywood:interior wall) | 2 | sheets 4x8 | 2 sheets 4x8 over 27.4 SF net | building |
 | Structural 1 plywood, 19/32" roof (struct-1-plywood:roof) | 28 | sheets 4x8 | 28 sheets 4x8 over 882.8 SF net | building |
 | Trex Enhance Basics composite decking, Tide Pool (square edge), 15/16" subfloor (trex-enhance-basics:subfloor) | 6 | sheets 4x8 | 6 sheets 4x8 over 168.7 SF net | building |
 | ZIP System sheathing, 7/16" exterior wall (zip-sheathing:exterior wall) | 28 | sheets 4x9 | 28 sheets 4x9 over 785.8 SF net | building |
@@ -454,6 +455,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | 3/4" plywood subfloor, 3/4" subfloor (plywood-subfloor:subfloor) | — |
 | Structural 1 plywood, 7/8" bearing stiffener rip (struct-1-plywood:bearing stiffener rip) | — |
 | Structural 1 plywood, 3/8" buck rip (struct-1-plywood:buck rip) | — |
+| Structural 1 plywood, 1/2" interior wall (struct-1-plywood:interior wall) | — |
 | Structural 1 plywood, 19/32" roof (struct-1-plywood:roof) | — |
 | Trex Enhance Basics composite decking, Tide Pool (square edge), 15/16" subfloor (trex-enhance-basics:subfloor) | — |
 | ZIP System sheathing, 7/16" exterior wall (zip-sheathing:exterior wall) | — |

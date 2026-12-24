@@ -10,6 +10,7 @@ from collections import defaultdict
 from collections.abc import Callable
 
 from typehaus.emit.draw.detail_components.stack_dimensions import dim_text
+from typehaus.emit.draw.model_memo import memo
 from typehaus.emit.draw.open_items import OpenItem, open_items_table
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
 from typehaus.emit.draw.schedules.guard_schedule import (  # noqa: F401 — _rail_faces is A-606's
@@ -79,7 +80,8 @@ def least_headroom(model: ResolvedModel, stair, overhead,
             lowest = overhead.lowest_above(x, y, z)
             if lowest is not None and (worst is None or lowest.z_m - z < worst[0]):
                 worst = (lowest.z_m - z, lowest.tag, (x, y, z))
-    for tag, (clearance, (x, y)) in run_clearances(model, stair).items():
+    for tag, (clearance, (x, y)) in memo(
+            model, ("run clearances", stair.tag), lambda: run_clearances(model, stair)).items():
         if here(x, y) and (worst is None or clearance < worst[0]):
             foot = walkline_z_at(lines, (x, y), _LATERAL_M)
             worst = (clearance, tag, (x, y, foot) if foot is not None else None)

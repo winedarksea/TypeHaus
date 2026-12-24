@@ -16,11 +16,11 @@ from typehaus.emit.draw.open_items import (
 from typehaus.emit.draw.opening_level import COMPASS_WORDS, garage_floor
 from typehaus.emit.draw.schedule_block import ScheduleBlock, ScheduleTable
 from typehaus.emit.draw.site_metrics import FT_PER_M, buildings, coverage_table
-from typehaus.emit.draw.siteplan import _primary_footprint
 from typehaus.emit.draw.siteplan_annotate import _nearest_point_to_edge, _project_onto_segment
 from typehaus.emit.draw.siteplan_topo import contours_shown
 from typehaus.emit.draw.structural_common import elevation_feet, feet_inches
 from typehaus.model.project import Site
+from typehaus.resolve.building_enclosures import foundation_enclosures
 from typehaus.resolve.compass import facade_name
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.overlay import union_all
@@ -131,9 +131,9 @@ def _elevations(model: ResolvedModel, site: Site) -> ScheduleTable | None:
         whose = "" if building.label.startswith("HOUSE") else f"{building.label.capitalize()}, "
         rows += [((whose + words.lower()) if whose and not words.startswith("Garage") else
                   words, value) for words, value in floor_levels(model, building)]
-    around = _primary_footprint(model)
-    house = [w for w in model.walls if w.is_foundation and around is not None
-             and around.buffer(0.3).covers(LineString(w.axis))]
+    around = foundation_enclosures(model)[:1]   # the largest is the house
+    house = [w for w in model.walls if w.is_foundation
+             and any(a.buffer(0.3).covers(LineString(w.axis)) for a in around)]
     if house:
         top = max(w.z1_m for w in house)
         rows.append(("Top of foundation wall", _hundredths(top)))

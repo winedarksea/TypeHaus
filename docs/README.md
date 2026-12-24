@@ -4,6 +4,9 @@ Format specs for what the `haus` commands write, plus engineering and process no
 commands as `.venv/bin/haus <cmd> houses/catlin`. House-specific material is in
 [../houses/catlin/README.md](../houses/catlin/README.md); decisions are in [../plans/01-decisions.md](../plans/01-decisions.md).
 
+**New here? [new-house.md](new-house.md) takes you from `haus new` to a house that checks clean.**
+[plan-source.md](plan-source.md) has the rules for ids and editable plan files.
+
 ## Quantities, bids, ordering, building
 
 | Doc | What it covers |
@@ -22,6 +25,7 @@ commands as `.venv/bin/haus <cmd> houses/catlin`. House-specific material is in
 | [permit-prints.md](permit-prints.md) | How the drawing set is composed: views, sheet grouping, field prints, look rules |
 | [permit_needs.md](permit_needs.md) | What a standard residential permit packet contains (background) |
 | [review-exports.md](review-exports.md) | `haus render` SVG / PNG / PSD and the shared review-layer stack |
+| [review-baseline-format.md](review-baseline-format.md) | `haus review`: the last-reviewed snapshot and the changes against it |
 | [print3d.md](print3d.md) | `haus print3d`: lift-off storeys and furniture as 3MF |
 | [furniture-ifc-smoke-tests.md](furniture-ifc-smoke-tests.md) | Revit / SketchUp IFC import checklist before a handoff |
 
@@ -51,5 +55,4 @@ commands as `.venv/bin/haus <cmd> houses/catlin`. House-specific material is in
 |---|---|
 | [RENAME.md](RENAME.md) | Rebrand checklist |
 | [design_patterns.md](design_patterns.md) | Alexander's 250 patterns (design reference) |
-| [trade-audit-schema.json](trade-audit-schema.json) | JSON schema for the trade audit (`plans/trade-audit.json`) |
 | [code-notes/](code-notes/) | Public NEC / NFPA paraphrases; whole code tables stay in the gitignored `local-code-notes/` |

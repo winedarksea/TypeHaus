@@ -36,7 +36,8 @@ _M_TO_FT = 3.280839895013123
 #: Scopes ``takeoff/envelope.py`` also bills by the SF: hung sheathing (its ``wall`` / ``roof``
 #: SHEATHING rows), a sheet-laid cladding panel and a room's own ceiling liner. The estimate
 #: prices the SF side and skips these (``cli/prices.py``).
-_ALSO_IN_ENVELOPE = frozenset({"exterior wall", "roof", "ceiling lining", "cladding panel"})
+_ALSO_IN_ENVELOPE = frozenset({"exterior wall", "interior wall", "roof", "ceiling lining",
+                               "cladding panel"})
 
 
 def deck_net_area_m2(floor) -> float:
@@ -88,9 +89,8 @@ def sheet_goods_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
         openings_by_wall[opening.host_wall].append(opening)
 
     for wall in model.walls:
-        exterior = any(layer.function == "cladding" for layer in wall.layers)
-        if not exterior:
-            continue
+        scope = ("exterior wall" if any(layer.function == "cladding" for layer in wall.layers)
+                 else "interior wall")
         axis_run = length(sub(wall.axis[1], wall.axis[0]))
         height = ((wall.top_z0_m or wall.z1_m) + (wall.top_z1_m or wall.z1_m)) / 2 - wall.z0_m
         stated = dict(wall_sheathing(model.plan, wall))
@@ -105,7 +105,7 @@ def sheet_goods_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
         for ext in skin_of(model, wall):  # above the plate, over a truss (#184)
             layer = host_layer(wall, ext)
             if ext.function == "sheathing" and layer is not None:
-                lay(("exterior wall", layer.material_ref, layer.thickness_m,
+                lay((scope, layer.material_ref, layer.thickness_m,
                      stated.get(layer.source_layer_name or layer.name)),
                     skin_layouts.get((wall.tag, layer.name, ext.kind)), ext.area_m2)
         for layer in wall.layers:
@@ -119,7 +119,7 @@ def sheet_goods_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
             wall_area = gross - sum(
                 op.width_m * op.height_m for op in openings_by_wall[wall.tag]
                 if cuts_layer(wall, layer.name, op))
-            key = ("exterior wall", layer.material_ref, layer.thickness_m,
+            key = (scope, layer.material_ref, layer.thickness_m,
                    stated.get(layer.source_layer_name or layer.name))
             lay(key, layouts.get((wall.tag, layer.name)), wall_area)
 
@@ -222,9 +222,8 @@ def _cut_area_m2(model, lay) -> float:
 
 
 def layout_standard(plan) -> SheetLayoutStandard:
-    from typehaus.resolve.sheet_layout import sheet_layout_standard
 
-    return sheet_layout_standard(plan)[0] or SheetLayoutStandard(tag="default")
+    return plan.standard(SheetLayoutStandard) or SheetLayoutStandard(tag="default")
 
 
 def pack_layouts(layouts, standard: SheetLayoutStandard):

@@ -273,16 +273,10 @@ def _cut_ceiling(model: ResolvedModel, host_uid: str, path, half_width: float,
 def drywall_standard(plan: Any) -> tuple[DrywallStandard | None, list[Finding]]:
     """The house's one ``DrywallStandard``, or the generic default where it authors none.
 
-    ``None`` only beside an ``integrity.drywall_standard`` finding (two of them, a bad ref)."""
-    found = [el for el in plan.all_elements() if isinstance(el, DrywallStandard)]
-    if not found:
+    ``None`` only beside an ``integrity.drywall_standard`` finding (a bad ref)."""
+    standard = plan.standard(DrywallStandard)
+    if standard is None:
         return DEFAULT_DRYWALL_STANDARD, []
-    if len(found) > 1:
-        tags = ", ".join(sorted(el.tag for el in found))
-        return None, [element_error("integrity.drywall_standard",
-                                    f"a house declares at most one DrywallStandard; found "
-                                    f"{len(found)}: {tags}", found[0].tag)]
-    standard = found[0]
     materials = {m.tag for m in plan.library.materials}
     missing = [ref for ref in standard.material_refs() if ref not in materials]
     if missing:

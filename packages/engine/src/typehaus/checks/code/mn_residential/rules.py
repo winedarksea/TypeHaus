@@ -1,4 +1,4 @@
-"""R305 ceiling height and R401.3 lot drainage (→ 12).
+"""R305 ceiling height and R401.3 lot drainage.
 
 Every rule is tri-state (#32): a rule that cannot evaluate reports UNKNOWN with the reason
 and is counted separately, never as a pass.
@@ -20,6 +20,7 @@ from typehaus.checks.code.mn_residential._common import (
     SF_PER_M2,
     _fail,
     _foundation_enclosures,
+    _na,
     _pass,
     _room_storey,
     _storey_is_below_grade,
@@ -31,6 +32,7 @@ from typehaus.findings import Finding, Result
 from typehaus.model.enums import Occupancy
 from typehaus.model.refs import FollowRoof
 from typehaus.quantities import Length, ft, inch, m
+from typehaus.resolve.lot_falls import paving_falls
 from typehaus.resolve.roof_geometry import roof_underside_depth_m
 from typehaus.resolve.roof_headroom import headroom_region
 
@@ -353,13 +355,10 @@ def foundation_grading(ctx: CheckContext) -> list[Finding]:
     if not site.spot_elevations:
         return [_unknown("code.R401_3_grading",
                          "no spot elevations to measure grade slope", (), "R401.3")]
-    if not any(wall.is_foundation for wall in ctx.model.walls):
-        return [_unknown("code.R401_3_grading", "no foundation walls to grade around",
-                         (), "R401.3")]
     enclosures = _foundation_enclosures(ctx)
     if not enclosures:
-        return [_unknown("code.R401_3_grading",
-                         "could not reconstruct a foundation footprint", (), "R401.3")]
+        return [_unknown("code.R401_3_grading", "no closed ring of foundation walls, or of "
+                         "ground-floor walls on a slab, to grade around", (), "R401.3")]
 
     spots = lot_drainage.stations(site, enclosures)
     if not spots:
@@ -412,53 +411,28 @@ def impervious_surface_grading(ctx: CheckContext) -> list[Finding]:
     north foundation line and 28'-9" from the house's, so under the old largest-enclosure
     reading it was 10' out of reach and never graded.
     """
-    from shapely.geometry import Point
-
     site = ctx.plan.project.site
-    surfaces = getattr(site, "impervious_surfaces", ())
-    if not surfaces:
-        return []  # no impervious surfaces modeled abutting the foundation; rule does not apply
     enclosures = _foundation_enclosures(ctx)
     if not enclosures:
         return [_unknown("code.R401_3_impervious",
                          "no foundation footprint to grade impervious surfaces against",
                          (), "R401.3")]
-    band_m = _GRADING_BAND.meters
-    worst: tuple[float, str, float, float] | None = None  # (slope, label, run_m, drop_m)
-    stations = 0
-    for surface in surfaces:
-        verts = [p.xy_m for p in surface.outline]
-        if len(verts) < 2:
-            continue
-        # One enclosure per surface, chosen by the vertex that comes closest to any of
-        # them: a surface is graded against the foundation it abuts, and measuring its run
-        # off two different rings at once would compare reaches that share no origin.
-        boundary = min((enclosure.exterior for enclosure in enclosures),
-                       key=lambda ring: min(ring.distance(Point(v)) for v in verts))
-        dists = [boundary.distance(Point(v)) for v in verts]
-        near_i = min(range(len(verts)), key=dists.__getitem__)
-        far_i = max(range(len(verts)), key=dists.__getitem__)
-        if dists[near_i] > band_m + 1e-9:
-            continue  # surface lies entirely beyond 10' of the foundation
-        run_m = dists[far_i] - dists[near_i]
-        if run_m <= _SLOPE_EPS:
-            continue  # degenerate outline with no reach away from the foundation
-        stations += 1
-        drop_m = surface.near_elevation.meters - surface.far_elevation.meters
-        slope = drop_m / run_m  # positive = falls away from the foundation
-        if worst is None or slope < worst[0]:
-            worst = (slope, surface.label, run_m, drop_m)
-    if worst is None:
-        return []  # no impervious surface within 10' of the foundation to grade
-    slope, label, run_m, drop_m = worst
+    if not getattr(site, "impervious_surfaces", ()):
+        return [_na("code.R401_3_impervious", "no paving is drawn on the site", (), "R401.3")]
+    falls = paving_falls(site, enclosures)
+    if not falls:
+        return [_na("code.R401_3_impervious", "no paving runs away from the building within "
+                    "10' of it", (), "R401.3")]
+    worst = min(falls, key=lambda fall: fall.slope)
+    slope, label = worst.slope, worst.surface.label
     if slope + _SLOPE_EPS < _MIN_IMPERVIOUS_SLOPE:
-        fall_in = drop_m / 0.0254
-        run_ft = run_m / 0.3048
+        fall_in = worst.drop_m / 0.0254
+        run_ft = worst.run_m / 0.3048
         return [_fail("code.R401_3_impervious",
                       f"impervious surface '{label}' only falls {slope * 100:.1f}% away from the "
                       f"foundation ({fall_in:+.1f}\" over {run_ft:.1f}'); R401.3 requires "
                       f"{_MIN_IMPERVIOUS_SLOPE * 100:.0f}% for walks/patios/slabs", (), "R401.3")]
     return [_pass("code.R401_3_impervious",
                   f"impervious surfaces slope at least {_MIN_IMPERVIOUS_SLOPE * 100:.0f}% away "
-                  f"from the foundation at all {stations} surface(s) within 10' "
+                  f"from the foundation at all {len(falls)} surface(s) within 10' "
                   f"(shallowest {slope * 100:.1f}% at '{label}')", "R401.3")]

@@ -23,6 +23,7 @@ from typehaus.resolve.placeable_clear_floor_obstruction import (
     clear_floor_space_obstruction,
 )
 from typehaus.resolve.placeable_groups import PlacementGroupAnchorZone, assign_placement_groups
+from typehaus.resolve.placeable_refs import unknown_room_finding, unknown_type_finding
 from typehaus.resolve.room_floor import (
     floor_fall_at,
     room_finished_floor_elevation,
@@ -65,6 +66,7 @@ def resolve_placeables(plan: PlanModel, model: ResolvedModel) -> list[Finding]:
     floor_by_room: dict[str, tuple[float, float]] = {}
     fall_rooms: dict[str, object] = {}
     from typehaus.resolve.ceilings import ceiling_faces, finished_ceiling_at
+    from typehaus.resolve.sloped_ceiling import sloped_mount_face
 
     faces = ceiling_faces(model)
     stairs_by_tag = {stair.tag: stair for stair in model.stairs if stair.undersides}
@@ -108,13 +110,17 @@ def resolve_placeables(plan: PlanModel, model: ResolvedModel) -> list[Finding]:
             type_ref = getattr(item, "type_ref", None)
             type_entry = types.get(type_ref)
             product_type = type_entry[0] if type_entry is not None else None
-            if (product_type is None
-                    and item.element_kind not in {"Equipment", "Register",
-                                                  "ElectricalDevice"}):
-                findings.append(_finding(
-                    "integrity.unknown_placeable_type", item.tag,
-                    f"placeable {item.tag} references missing type {type_ref!r}"))
-                continue
+            if product_type is None:
+                # These three may stand untyped; a type they do name has to exist.
+                may_be_untyped = item.element_kind in {"Equipment", "Register",
+                                                       "ElectricalDevice"}
+                if type_ref is not None or not may_be_untyped:
+                    findings.append(unknown_type_finding(
+                        plan, item, storey.tag,
+                        (name for name, kind, _ in _TYPE_COLLECTIONS
+                         if kind == item.element_kind)))
+                if not may_be_untyped:
+                    continue
             if _drops_type_wall_mount(product_type, item):
                 height = product_type.mount.elevation.inches
                 findings.append(_finding(
@@ -128,6 +134,9 @@ def resolve_placeables(plan: PlanModel, model: ResolvedModel) -> list[Finding]:
                 continue
             resolved_room = _containing_room(room_shapes, center)
             explicit_room = getattr(item, "room", None)
+            if (unknown_room := unknown_room_finding(plan, item, storey.tag)) is not None:
+                findings.append(unknown_room)
+                explicit_room = None
             # Mount heights are measured off the FINISHED floor the thing stands on —
             # subfloor plus covering, and not the storey datum (→ resolve/room_floor.py).
             # Resolved before the elevation, not after, because the elevation depends on it.
@@ -150,6 +159,10 @@ def resolve_placeables(plan: PlanModel, model: ResolvedModel) -> list[Finding]:
                 if ceiling is None:
                     ceiling = stair_board_over(center, structural_floor,
                                                getattr(item, "serves_stair", None))
+                if ceiling is None:
+                    ceiling, unhung = sloped_mount_face(
+                        model, item, explicit_room or resolved_room, center)
+                    findings.extend(unhung)
             mount_elevation = resolved_mount_elevation(
                 storey, item, floor_m=floor, structural_floor_m=structural_floor,
                 soffit_underside_m=_soffit_underside(model, item), ceiling_m=ceiling)
@@ -407,7 +420,8 @@ def resolved_mount_elevation(storey: object, item: object,
     ceiling plane, the same fix ``resolve/ceiling_over.py`` makes for room height.
     ``resolve_placeables`` passes it whenever the item names a modeled ``Soffit`` through
     ``soffit_ref``. Otherwise it passes ``ceiling_m``, the resolved finished ceiling over the
-    item (``ceilings.finished_ceiling_at``); the storey default is the last fallback.
+    item (``ceilings.finished_ceiling_at``, or the slope of a room that follows its roof);
+    the storey default is the last fallback.
     """
     mount = getattr(item, "mount", None)
     floor = storey.elevation.meters if floor_m is None else floor_m

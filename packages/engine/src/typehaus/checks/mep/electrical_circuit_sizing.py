@@ -33,7 +33,9 @@ from typehaus.checks._authoring import failed, not_applicable, passed, unknown
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.model.ampacity import ampacity, termination_column
+from typehaus.model.enums import Service
 from typehaus.model.nec import NEC, cite
+from typehaus.model.placeable_symbols.appliance_roles import RANGE_SYMBOLS
 
 _CID = "electrical.continuous_load_circuit"
 _REC_CID = "electrical.single_receptacle_rating"
@@ -58,6 +60,15 @@ def _consumers(ctx: CheckContext) -> dict[str, list]:
         if ref:
             by.setdefault(ref, []).append(e)
     return by
+
+
+def _serves_a_range(ctx: CheckContext, consumers: list) -> bool:
+    """A 240 V range on the circuit, wired to it or plugged into one of its receptacles."""
+    ranges = {t.tag for t in ctx.plan.library.appliance_types
+              if t.cooking and t.plan_symbol in RANGE_SYMBOLS and Service.POWER_240 in t.needs}
+    on = {e.tag for e in consumers}
+    return any(e.element_kind == "Appliance" and e.type_ref in ranges
+               and (e.tag in on or on & set(e.plugs_into)) for e in ctx.plan.all_elements())
 
 
 def _storage_gallons(ctx: CheckContext, consumers: list) -> tuple[bool, float | None]:
@@ -92,7 +103,7 @@ def continuous_load_circuit(ctx: CheckContext) -> list[Finding]:
         amps = va / (240.0 if circuit.poles == 2 else 120.0)
         need = CONTINUOUS_FACTOR * amps
         tags = (circuit.tag, *(e.tag for e in on))
-        if "range" in circuit.description.lower():
+        if _serves_a_range(ctx, on):
             verb = passed if (va < RANGE_MIN_VA or circuit.breaker_amps >= RANGE_MIN_AMPS) \
                 else failed
             out.append(verb(_CID, f"{circuit.tag}: a {va / 1000:.1f} kW range on a "

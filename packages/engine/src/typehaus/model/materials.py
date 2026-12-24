@@ -23,7 +23,7 @@ class Material(HausModel):
     # r_per_inch: US R-value per inch of thickness (drives R-value rollup).
     r_per_inch: float | None = None
     # Water-vapour *permeability* — US perm-inch, i.e. perms for one inch of thickness
-    # (grain/(ft²·h·inHg·in)). The Glaser walk (→ 50) divides it by the layer thickness.
+    # (grain/(ft²·h·inHg·in)). The Glaser walk divides it by the layer thickness.
     # Author this for bulk materials whose vapour resistance scales with depth (foam,
     # mineral wool, lumber, concrete). Sheet goods use ``vapor_permeance_perms`` instead.
     perm_rating: float | None = None
@@ -57,7 +57,7 @@ class Material(HausModel):
     # cooling load then carries the roof at the plain air ΔT and says so in the sizing
     # checks' message — an omission a reader can see, rather than an assumed absorptance.
     solar_absorptance: float | None = None
-    # Presentation: hatch/color key into the Nordic palette (→ 21 §Nordic preset).
+    # Presentation: hatch/color key into the Nordic palette.
     hatch: str | None = None
     color: str | None = None
     # Presentation: the named 3D finish recipe (coursing module, mortar colour, jitter) this
@@ -88,6 +88,9 @@ class Material(HausModel):
     # truss on a dry SPF plate under a vented attic must NOT be swept up by an
     # "exterior/interior" flag, and it is not swept up by this one.
     preservative_treated: bool = False
+    # A wood structural panel (OSB, plywood, APA Rated Siding): sheathing that supports the
+    # WSP bracing method (``resolve/braced_walls.py``). A house-local panel states it too.
+    structural_panel: bool = False
     # A *coating* rather than a covering: a sealer, stain or paint that adds no measurable
     # thickness to what it is applied over. It still bills — by coverage area, with no waste
     # allowance — but it has no plane of its own, so the renderers must not draw one for it.

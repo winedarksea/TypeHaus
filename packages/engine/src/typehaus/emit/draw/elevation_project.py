@@ -1,8 +1,6 @@
-"""Orthographic projection + painter's-order occlusion for exterior elevations (→ 30 §Elevations).
+"""Orthographic projection + painter's-order occlusion for exterior elevations.
 
-``plans/30-m3-permit.md`` committed to this shape and it was never built: *"orthographic
-projection of geometry-iterator output (triangles → coplanar merge → outlines, painter's-order
-occlusion)"*. This module is that sentence.
+Triangles from the geometry IR, coplanar faces merged to outlines, drawn far to near.
 
 Why the geometry IR and not the resolved records
 ------------------------------------------------

@@ -11,7 +11,7 @@
 plan as typed, declarative Python; compile it to an IFC4 model, DXF, permit-ready PDFs, and
 a 2D/3D editing UI.
 
-The vision here is for users to be able to use conversationl coding agents and simple UIs to 'play around' with a house design until they capture most of their vision for their home, then be able to export a practical, usable home design in a format architects can easily load into the software of their choice to polish and refine, no complicated CAD skills required. This also aims to go beyond many "floor plan" apps by allowing users to get into the assemblies and building science of their home. Although it does not aim for 1:1 parity with leading architectural tools, this library does aim to export permit ready construction drawings for homes completely from the tools here.
+The vision here is for users to be able to use conversational coding agents and simple UIs to 'play around' with a house design until they capture most of their vision for their home, then be able to export a practical, usable home design in a format architects can easily load into the software of their choice to polish and refine, no complicated CAD skills required. This also aims to go beyond many "floor plan" apps by allowing users to get into the assemblies and building science of their home. Although it does not aim for 1:1 parity with leading architectural tools, this library does aim to export permit ready construction drawings for homes completely from the tools here.
 
 One design goal is also to capture the home accurately enough in detail and in 3d that this can be fed into agentic AI for a smart home, to better help with monitoring and maintenance, in what is often called a 'digital twin'.
 
@@ -27,6 +27,8 @@ every wall with real studs/plates/headers, derives rooms and takeoffs, and runs 
 code / structural checks — all from one source of truth. Two exit ramps, both first-class:
 refine in place to a permit-ready set, or hand off an IFC an architect can build on directly.
 
+**Starting your own house? Read [docs/new-house.md](docs/new-house.md) first.**
+
 ## Quickstart (source tree)
 
 `typehaus` is installed editable into `.venv` (Python 3.11), so the console script is the
@@ -34,13 +36,15 @@ entry point — no `PYTHONPATH`, no `uv`.
 
 ```bash
 pip install -e packages/engine           # once, into a 3.11+ venv (.venv here)
+.venv/bin/haus new houses/maple --name "Maple Street"   # your own house, from the starter
 .venv/bin/haus ls houses/starter --summary          # compact plan digest
 .venv/bin/haus build houses/starter                 # -> houses/starter/out/model.json (+ IFC)
 .venv/bin/haus check houses/starter                 # integrity/code/advisory/structural findings
 .venv/bin/haus doctor                               # environment sanity check
 .venv/bin/haus permit-check houses/catlin           # declared MN permit-submittal subset
 .venv/bin/haus print houses/catlin --handoff        # gate + permit PDF, DXFs, architect bundle
-.venv/bin/haus import furniture chair.glb houses/catlin --room RM-M-LIVING --at-m 7.0,4.0
+.venv/bin/haus import furniture chair.glb houses/maple --analyze        # what the file holds
+.venv/bin/haus import furniture chair.glb houses/maple --confirm --tag chair --name Chair
 .venv/bin/haus explain HOUSE_WALL_2X6_ISS_VINYL houses/starter --card   # assembly section card SVG
 .venv/bin/haus explain transitions houses/starter   # derived boundary conditions
 ```
@@ -49,7 +53,7 @@ Tests and verification:
 
 ```bash
 .venv/bin/python -m pytest packages/engine/tests -q   # exhaustive suite, parallel by default
-scripts/verify.sh                                     # standard gate, targets five minutes
+scripts/verify.sh                                     # standard gate, its tests target two minutes
 scripts/verify.sh --full                              # exhaustive tests, builds, benchmark, and UI build
 ```
 
@@ -71,6 +75,7 @@ It watches the house only. After an edit under `packages/engine/`, the page show
 
 ## Where to look
 
+- [docs/new-house.md](docs/new-house.md): start a new house, step by step.
 - [llms.txt](llms.txt): link index for LLM agents.
 - [docs/README.md](docs/README.md): index of the format specs and engineering docs.
 - [houses/catlin/README.md](houses/catlin/README.md): "ask it this" map for the reference house: assemblies, nailing schedules, notes by topic, and which command gives counts, bids, order lists, millwork, countertops, schedule, inspections and the permit print.
@@ -82,7 +87,7 @@ It watches the house only. After an edit under `packages/engine/`, the page show
   checks, CLI).
 - `packages/engine/src/typehaus/library/` — shared assemblies/materials/types, the community
   contribution seam. Plans import it as `library`; the loader aliases the name.
-- `houses/starter/` — the interim `haus new` template and cold-start delight target.
+- `houses/starter/` — the template `haus new` copies; `houses/empty/` is its blank one.
 - `plans/` — the living design documentation (00–50) and the decision log.
 
 ## Trust model
@@ -90,7 +95,7 @@ It watches the house only. After an edit under `packages/engine/`, the page show
 `haus build` **imports the plan package** — building a downloaded house executes its Python,
 the same trust decision as `pip install`. `# haus: editable` files are a constrained
 declarative subset with no executable surface (the linter proves it); `haus build --inspect`
-previews a plan without importing `params/`. See `plans/02-architecture.md` §Git topology.
+previews a plan without importing `params/`. See [architecture](plans/02-architecture.md).
 
 ## License
 

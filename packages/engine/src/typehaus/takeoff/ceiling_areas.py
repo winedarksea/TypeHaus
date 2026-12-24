@@ -90,6 +90,6 @@ def ceiling_area_m2(model: ResolvedModel, ceiling) -> float:
     room = model.plan.by_tag(ceiling.room_ref)
     if not isinstance(getattr(room, "ceiling", None), FollowRoof):
         return area
-    source = room_roof_over(model.plan, ceiling.storey, room)
+    source = room_roof_over(model, ceiling.storey, room, Polygon(ceiling.outline))
     roof = next((r for r in model.roofs if source is not None and r.tag == source.tag), None)
     return area * _slope(model, roof)

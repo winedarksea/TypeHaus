@@ -1,4 +1,4 @@
-"""``integrity.sheet_note_legibility`` — a note has to be legible on the sheet (→ 30).
+"""``integrity.sheet_note_legibility`` — a note has to be legible on the sheet.
 
 The acceptance gate for the note work. INTEGRITY tier, and the same family as
 ``integrity.reveal_concentric``: the model says something it cannot mean. A bullet of 3,040
@@ -126,3 +126,18 @@ def test_the_check_is_an_error_so_the_permit_gate_sees_it(catlin_model_ro, tmp_p
     finding = _run(catlin_model_ro)[0]
     assert finding.result is Result.FAIL
     assert finding.severity is Severity.ERROR
+
+
+def test_a_transition_naming_a_file_that_is_not_there_fails(tmp_path):
+    from types import SimpleNamespace
+
+    from typehaus.checks.integrity.sheet_notes import sheet_note_legibility
+
+    def verdict(*notes):
+        library = SimpleNamespace(transitions=[SimpleNamespace(notes=n) for n in notes])
+        plan = SimpleNamespace(source_root=str(tmp_path), library=library)
+        return [f.result for f in sheet_note_legibility(
+            SimpleNamespace(model=SimpleNamespace(plan=plan)))]
+
+    assert verdict("notes/typo.md") == [Result.FAIL]
+    assert verdict(None) == [Result.NOT_APPLICABLE]

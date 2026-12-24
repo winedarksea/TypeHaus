@@ -4,7 +4,7 @@ The oracles are ``houses/catlin/notes/sunken_garden_piers.md`` and
 ``houses/catlin/notes/breezeway_piers.md``, each worked by hand in a separate pass — the
 discipline every calc module in this package is held to.
 
-Two of these assertions are doing unusual work and are worth reading before changing:
+These assertions are doing unusual work and are worth reading before changing:
 
 * :func:`test_the_bell_is_read_as_a_circle_not_the_resolved_square` pins a place where the
   calculation deliberately **disagrees with the resolved model's geometry**, because the
@@ -1050,7 +1050,7 @@ def test_the_overhang_envelope_against_the_hand_pass() -> None:
 def test_a_glulam_not_on_two_bearings_names_why(posts, fragment) -> None:
     from types import SimpleNamespace
 
-    from typehaus.engineering.glulam_beam import _bearings
+    from typehaus.engineering.glulam_beam import _bearing_stations
 
     m = 0.3048
     at = {"N0": 0.0, "N1": 10.0, **dict(posts)}
@@ -1059,13 +1059,13 @@ def test_a_glulam_not_on_two_bearings_names_why(posts, fragment) -> None:
     beam = SimpleNamespace(tag="B", start_node="N0", end_node="N1",
                            bearing_refs=tuple(tag for tag, _ in posts))
     ctx = SimpleNamespace(plan=SimpleNamespace(by_tag=elements.get))
-    why = _bearings(ctx, beam)
+    why = _bearing_stations(ctx, beam)
     assert isinstance(why, str) and fragment in why
     elements["P1"] = SimpleNamespace(position=SimpleNamespace(xy_m=(2 * m, 0.0)))
     elements["P2"] = SimpleNamespace(position=SimpleNamespace(xy_m=(8 * m, 0.0)))
     beam2 = SimpleNamespace(tag="B", start_node="N0", end_node="N1",
                             bearing_refs=("P1", "P2"))
-    assert _bearings(ctx, beam2) == pytest.approx((2.0, 6.0, 2.0))
+    assert _bearing_stations(ctx, beam2)[2] == pytest.approx((2.0, 6.0, 2.0))
 
 
 def test_wet_service_is_applied_to_the_glulam() -> None:
@@ -1075,12 +1075,26 @@ def test_wet_service_is_applied_to_the_glulam() -> None:
     supplier's span table is quoted DRY — which is exactly why this arithmetic still runs
     beside the published row rather than being retired with the engineering item.
     """
-    from typehaus.engineering.glulam_beam import GLULAM_FB_PSI, WET_FB, nds_states
+    from typehaus.engineering.glulam_beam import nds_states
+    from typehaus.engineering.glulam_values import SP_24F_V5M1, WET_FB
 
-    dry = GLULAM_FB_PSI
+    dry = SP_24F_V5M1.fb
     wet = nds_states(3.5, 11.875, 7.0, _BALCONY_JOIST_SPAN_FT)[0].capacity
     assert wet == pytest.approx(dry * WET_FB, abs=1.0)
     assert wet < dry
+
+
+def test_a_douglas_fir_deck_glulam_is_graded_at_its_own_values() -> None:
+    """24F-V4 DF: Fv 265 x 0.875, Fc-perp 650 x 0.53, C_V at x = 10."""
+    from typehaus.engineering.glulam_beam import nds_states
+    from typehaus.engineering.glulam_values import BY_MATERIAL
+
+    df = BY_MATERIAL["glulam-treated-df"]
+    states = {s.name: s for s in nds_states(5.5, 18.0, 20.0, 8.0, values=df)}
+    assert states["shear parallel to grain"].capacity == pytest.approx(231.875)
+    assert states["bearing, compression perpendicular"].capacity == pytest.approx(344.5)
+    # (21/20)^.1 (12/18)^.1 (5.125/5.5)^.1 = 0.9581
+    assert states["bending"].capacity == pytest.approx(2400 * 0.80 * 0.9581, abs=0.5)
 
 
 def test_an_edge_glulam_carries_its_own_strip_not_the_whole_span() -> None:
@@ -1178,7 +1192,7 @@ def test_the_glulam_record_carries_its_wet_service_factors_in_the_fingerprint(
     rather than after the fact. Re-grade this beam dry, at a different layup, or at snow's
     C_D and the record is about a different member; the digest has to move with it.
     """
-    from typehaus.engineering.glulam_beam import WET_FB, WET_FV
+    from typehaus.engineering.glulam_values import WET_FB, WET_FV
 
     record = catlin_ctx.engineering["glulam_beam/BM-SG-BLW"]
     names = {q.name: q.value for q in record.inputs}
@@ -1269,10 +1283,10 @@ def test_the_shear_is_shared_with_the_garage_and_the_split_is_stated(
     Both columns take 332.81 lb at their heads after the rigid-deck and torsional
     distribution; their own propped drag contributes the rest of the base moment.
     """
-    from typehaus.engineering.roof_moment import frame_cases_of, roof_base_moments
+    from typehaus.engineering.roof_moment import frame_cases_of
 
-    roof_base_moments(catlin_cast_ctx.engineering.context)
-    north_south = next(c for c in frame_cases_of("RF-BW-CANOPY") if c.axis == "y")
+    north_south = next(c for c in frame_cases_of(catlin_cast_ctx.engineering.context,
+                                                 "RF-BW-CANOPY") if c.axis == "y")
     for tag in _CANOPY_COLUMNS:
         basis = piers[tag].moment_basis
         assert "shared by relative rigidity (IBC 2018 §1604.4)" in basis
@@ -1522,4 +1536,95 @@ def test_the_glulam_record_reads_the_authored_seat_and_the_house_planter(catlin_
 
     bases = " ".join(b.statement for b in sheet_spec(record.kind).bases)
     assert "no snow, no drift" in bases
-    assert "OVERHANGS, accepted (owner decision 9)" in notes and "12\" o.c." in notes
+    assert "OVERHANGS: 8\" past PT-SG-BF1" in notes and "9\" past the beams" in notes
+    assert "decision" not in notes and "12\" o.c." in notes
+
+
+def test_two_decks_on_one_column_stand_in_one_wind_and_share_one_guard_load():
+    """The later deck used to replace the earlier one. By hand, x: deck bands 300 + 200 lb at
+    (300 x 9 + 200 x 4) / 500 = 7.0 ft, plank edges 30 + 20 lb at 7.0 ft, guards 60 + 40 lb at
+    9.0 ft, and ONE shaft, 50 lb at 5 ft: 700 lb and 3,500 + 350 + 900 + 250 = 5,000 lb-ft.
+    The guard is one 200 lb load, at the higher of the two rails: 200 x 13 = 2,600."""
+    from typehaus.engineering.deck_moment import DeckShare, base_case
+
+    def share(deck, plank, guard, arm, rail):
+        lb = {"deck": (deck, arm), "plank edge": (plank, arm), "guard": (guard, arm + 2.0),
+              "columns": (50.0, 5.0)}
+        return DeckShare({"x": lb, "y": {k: (v[0] / 2.0, v[1]) for k, v in lb.items()}},
+                         rail, {"x": "x", "y": "y"})
+
+    upper, lower = share(300.0, 30.0, 60.0, 9.0, 13.0), share(200.0, 20.0, 40.0, 4.0, 8.0)
+    for order in ([upper, lower], [lower, upper]):
+        case = base_case(order, 10.0)
+        assert case.wind_lb_ft == pytest.approx(5_000.0)
+        assert case.shear == pytest.approx((700.0, 5_000.0 / 700.0))
+        assert case.guard_lb_ft == pytest.approx(2_600.0)
+        assert case.parts["wind_shaft_shear_lb"] == pytest.approx(50.0)
+        assert case.parts["wind_deck_arm_ft"] == pytest.approx(7.0)
+
+
+def test_a_load_two_posts_up_reaches_the_pier_under_both(catlin_ctx, monkeypatch) -> None:
+    """A on B on C: C used to get B's share only. C carries A + B: 30 + 20 ft2, and two 6x6
+    posts of 4 ft at 35 pcf, 2 x 0.2101 ft2 x 4 x 35 = 58.8 lb; a beam nothing weighs, bearing
+    on A, is named on C as well."""
+    import dataclasses
+
+    from typehaus import Beam, Post, ft
+    from typehaus.engineering import pier_basis as pb
+
+    ctx = catlin_ctx.engineering.context
+    foot = ctx.plan.by_tag("PT-SG-BR1")
+    b = Post(tag="ZZ-B", position=foot.position, size="6x6", height=ft(4.0),
+             supported_by="PT-SG-BR1")
+    a = Post(tag="ZZ-A", position=foot.position, size="6x6", height=ft(4.0),
+             supported_by="ZZ-B")
+    beam = Beam(tag="ZZ-BM", start_node="ZZ-N1", end_node="ZZ-N2", bearing_refs=("ZZ-A",))
+    more = {e.tag: e for e in (a, b, beam)}
+
+    class Plan:
+        def all_elements(self):
+            return [*ctx.plan.all_elements(), *more.values()]
+
+        def by_tag(self, tag):
+            return more.get(tag) or ctx.plan.by_tag(tag)
+
+        def __getattr__(self, name):
+            return getattr(ctx.plan, name)
+
+    before = {p.tag: p for p in pb._cast_piers(ctx)}["PT-SG-BR1"]
+    decks = pb._deck_tributaries(ctx)
+    monkeypatch.setattr(pb, "_deck_tributaries", lambda _c: {**decks, "ZZ-A": 30.0, "ZZ-B": 20.0})
+    taller = dataclasses.replace(ctx, plan=Plan())
+    after = {p.tag: p for p in pb._cast_piers(taller)}["PT-SG-BR1"]
+    assert after.tributary_ft2 - before.tributary_ft2 == pytest.approx(50.0)
+    assert after.carried_dead_lb - before.carried_dead_lb == pytest.approx(58.8, abs=0.1)
+    assert "ZZ-BM" in after.unmodelled_load
+
+
+def test_thinning_the_pad_under_a_fixed_column_stales_its_seal(piers) -> None:
+    """Bending governs, so the ratio alone never saw the pour the dowels develop in."""
+    import dataclasses
+
+    from typehaus.engineering import fingerprint
+    from typehaus.engineering.deck_post import _one
+
+    on_pad = dataclasses.replace(piers["PT-SG-BR1"], base_kind="pad", base_thickness_in=30.0,
+                                 base_cover_in=3.0, base_fc_psi=5_000.0)
+    sealed = _one(on_pad)
+    for change in ({"base_thickness_in": 28.0}, {"base_cover_in": 2.0}, {"base_fc_psi": 4_500.0}):
+        moved = _one(dataclasses.replace(on_pad, **change))
+        assert moved.governing.ratio == sealed.governing.ratio
+        assert fingerprint(moved) != fingerprint(sealed), change
+
+
+def test_a_weaker_bell_mix_stales_its_seal_while_bearing_governs(
+        catlin_retired_bells, records, monkeypatch) -> None:
+    from typehaus.engineering import fingerprint, spread_footing
+
+    ctx, piers = catlin_retired_bells
+    sealed = records["PT-SG-COL"]
+    mix = spread_footing._footing_fc(ctx, piers["PT-SG-COL"])
+    monkeypatch.setattr(spread_footing, "_footing_fc", lambda *_a: 0.7 * mix)
+    moved = spread_footing._one(ctx, piers["PT-SG-COL"])
+    assert moved.governing.ratio == sealed.governing.ratio
+    assert fingerprint(moved) != fingerprint(sealed)

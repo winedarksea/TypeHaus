@@ -124,7 +124,7 @@ def court_wind(ctx, body: Body) -> tuple[tuple[float, float], tuple[float, float
         post = ctx.plan.by_tag(pier.tag)
         where = getattr(post, "position", None)
         if where is not None and hull.contains(Point(where.x.meters / _M, where.y.meters / _M)):
-            total += pier.wind_ew_base_shear_lb
+            total += pier.wind_x_base[1]
             along += pier.wind_head_shear_lb + pier.wind_shaft_shear_lb
     opposed = [p.direction for p in body.pushes for o in body.pushes if o is not p
                and abs(p.direction[0] * o.direction[0] + p.direction[1] * o.direction[1]) > 0.99]
@@ -157,7 +157,10 @@ def waters(ctx, body: Body) -> tuple[dict[str, Water], list[str]]:  # type: igno
     top = max(p.top_ft for p in body.pushes)
     height = top - body.plane_ft
     site = getattr(getattr(ctx.plan, "project", None), "site", None)
-    snow = getattr(site, "ground_snow_load_psf", None) or 0.0
+    snow = getattr(site, "ground_snow_load_psf", None)
+    missing = [] if snow is not None else [
+        "Site.ground_snow_load_psf — the snow on the court's terrace"]
+    snow = snow or 0.0
     flood = _threshold_ft(ctx, body) or floor
     wind, wind_dir = court_wind(ctx, body)
     out = {"dry": DRY, "deep dry": DRY,
@@ -170,10 +173,10 @@ def waters(ctx, body: Body) -> tuple[dict[str, Water], list[str]]:  # type: igno
            "deep flooded": Water("deep flooded", flood, both_sides=True)}
     lip = _lip_ft(ctx, body)
     if lip is None:
-        return out, ["an overflow_invert on the court's soakaway bed — the lip the deep "
-                     "plane's soakaway-full case fills to"]
+        return out, [*missing, "an overflow_invert on the court's soakaway bed — the lip the "
+                     "deep plane's soakaway-full case fills to"]
     out["deep, soakaway full"] = Water("deep, soakaway full", lip, both_sides=True)
-    return out, []
+    return out, missing
 
 
 @dataclass(frozen=True)
@@ -259,9 +262,15 @@ def grade(ctx, ref: str, walls: list, built_by_pcf: dict, soil) -> tuple[Graded 
             notes.append(f"REPORTED, not graded — {case.label}: FS {value:.2f} at "
                          f"{pcf:.0f} pcf. {how}")
     body110 = fs["dry"][0][2]
+    wind = levels["wind"]
     inputs = (Quantity("stone_unit_weight", STONE_PCF, "pcf", 1.0),
               Quantity("body_weight_110", body110.weight(), "lb", 1.0),
-              Quantity("body_resultant_110", body110.resultant(), "lb", 1.0))
+              Quantity("body_resultant_110", body110.resultant(), "lb", 1.0),
+              Quantity("ground_snow", levels["snow"].snow_psf, "psf", 0.1),
+              Quantity("wind_across", wind.wind_lb, "lb", 1.0),
+              Quantity("wind_along", wind.wind_along_lb, "lb", 1.0),
+              Quantity("flood_level", levels["flooded court"].level_ft, "ft", 0.01),
+              Quantity("soakaway_lip", levels["deep, soakaway full"].level_ft, "ft", 0.01))
     return Graded(tuple(states), tuple(pending), tuple(notes + tables), inputs, dry,
                   mobilised, restraint, bases=tuple(bases)), []
 

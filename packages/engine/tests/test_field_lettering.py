@@ -27,7 +27,8 @@ SHEETS = ("general.symbols", "section.center", AUTHORED_DETAILS, "framing.main",
 
 #: What may differ, all of it: the title strip (read past, by its place), a drawing's caption
 #: (in the foot strip where the drawing fills its page), a scale bar's figures at another
-#: length, and the notes column's heading for drawings that share it.
+#: length, the notes column's heading for drawings that share it, and a schedule's pointer to
+#: its next sheet, for the site pages have their own.
 NOTE_HEADS = {"DETAIL", "DETAILS", "VIEW", "VIEWS", "LINES", "SCALE"}
 BAR = re.compile(r"\d+'|\d+\"|\d,?")
 
@@ -39,7 +40,8 @@ def _words(texts) -> set[str]:
 def _off_the_strip(fig) -> list[str]:
     edge = title_box(ARCH_D)[0]
     return [t.get_text() for t in fig.findobj(Text)
-            if t.get_transform().transform(t.get_position())[0] / fig.dpi < edge]
+            if t.get_transform().transform(t.get_position())[0] / fig.dpi < edge
+            and not t.get_text().startswith("Schedule continues on ")]
 
 
 @pytest.fixture(scope="module")

@@ -46,8 +46,8 @@ __all__ = ["NEO_ANGLE_CUT_FRACTION", "PLUMBING_SYMBOLS", "neo_angle_points"]
 
 SQRT_HALF = math.sqrt(0.5)
 
-# 16" off each leg of a 36" base — the DreamLine Prism / Kohler Purist class this house
-# specifies. Not universal: a deeper cut takes the P2708.1 circle under 30", so the ordered
+# 16" off each leg of a 36" base — the DreamLine Prism / Kohler Purist class.
+# Not universal: a deeper cut takes the inscribed circle under 30", so the ordered
 # base is confirmed against the type's own note before the enclosure is bought.
 NEO_ANGLE_CUT_FRACTION = 16.0 / 36.0
 

@@ -23,6 +23,7 @@ import math
 from dataclasses import dataclass
 from typing import Any
 
+from typehaus.model.electrical_labels import LabelStandard
 from typehaus.model.nec import NEC
 from typehaus.resolve.grounding import service_root
 
@@ -158,7 +159,7 @@ def _source_labels(model, elements, devices, dev_types, eq_types, circuits, root
     where = [f"{c.tag} breaker, "
              f"{_where(devices[c.panel_ref], rooms) if c.panel_ref in devices else c.panel_ref}"
              f" slot {c.slot}" for c in sources] + [f"{t} (PV rapid shutdown)" for t in rsd]
-    standard = next((e for e in elements if e.element_kind == "LabelStandard"), None)
+    standard = model.plan.standard(LabelStandard)
     contacts = getattr(standard, "source_service_contacts", None)
     phone = ("emergency phone: not authored" if contacts is None
              else "; ".join(contacts) or "no off-site entity services the sources")
@@ -284,7 +285,7 @@ def _storage_labels(elements, circuits, eq_types):
                               f"{circuit.tag} is a source circuit the inverter feeds",
                               key=circuit.tag,
                               condition="the inverter keeps its grid-port terminals energized "
-                                        "with the breaker open (EG4; the 705.20(F) question)"))
+                                        "with the breaker open (the 705.20(F) question)"))
     return out
 
 

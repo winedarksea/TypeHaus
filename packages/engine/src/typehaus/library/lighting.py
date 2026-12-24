@@ -3,7 +3,7 @@
 A house's schedule letter and its chosen product are its own business: it takes a class with
 ``luminaire_class(tag).model_copy(update={"type_mark": ..., "product_ref": ...})``. None of
 these is in any catalog tuple a house includes by default, so a house that copies one keeps
-the tag without a duplicate.
+the tag without a duplicate. ``hinkley_karlie`` is the one product row here (decision #180).
 """
 
 from __future__ import annotations

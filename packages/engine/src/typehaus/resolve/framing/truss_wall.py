@@ -1,4 +1,4 @@
-"""The intermittent truss that holds a truss wall's cladding off the sheathing (→ 11 §Framing).
+"""The intermittent truss that holds a truss wall's cladding off the sheathing.
 
 A Swinburne truss wall replaces continuous rigid insulation and its 8" structural screws with
 spray foam and a *discontinuous* wooden truss. Three pieces make one node:
@@ -96,7 +96,6 @@ from typehaus.resolve.framing.truss_girts import (  # noqa: F401 - the package's
     OUTER,
     STUDLIKE,
     GirtFrame,
-    _by_elevation,
     _standoff_layers,
     girt_block_tier,
     truss_girt_bands,

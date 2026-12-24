@@ -345,8 +345,7 @@ def _resolve_target(target: str, by_tag: dict, sumps: list,
     if text in network.nodes:
         return text
     if text in by_tag:
-        # A real element that is not a drainage node — a pipe run, a slab. Named so the
-        # caller can say WHICH kind of wrong it is.
+        # A real element that is not a drainage node — a pipe run, a slab.
         return None
     return None
 

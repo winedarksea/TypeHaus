@@ -1,4 +1,4 @@
-"""Detail cross-references: the callout and the title bubble (→ 30 §Graphics).
+"""Detail cross-references: the callout and the title bubble.
 
 A set with 76 detail sheets and no reference to any of them is a set of unrelated
 drawings, which is what this one was. The cross-reference is a matched pair and both

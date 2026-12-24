@@ -1,10 +1,10 @@
-"""Reference-remap registry + ``MutationResult`` (→ 21b §Mutation contract #33).
+"""Reference-remap registry + ``MutationResult``.
 
 Topology-changing macros (split, join, trim, heal) can invalidate references far beyond
 geometry: hosted openings, `stacks_on` tiebreakers, `bearing_refs`, room-lining wall refs.
 So every such op returns a :class:`MutationResult` — its patch ops *plus* a
 :class:`ReferenceRemap` describing how element identities changed. Each element kind that can
-hold a reference registers a :class:`RemapHandler`; a CI completeness test (→ 21b) introspects
+hold a reference registers a :class:`RemapHandler`; a CI completeness test introspects
 every kind's ref-bearing fields and asserts each is named in some handler's ``ref_fields``, so
 no reference can silently dangle after a remap.
 
@@ -67,7 +67,7 @@ class Impact:
 
 @dataclass(frozen=True)
 class MutationResult:
-    """The full outcome of a topology-changing op (→ 21b §Mutation contract).
+    """The full outcome of a topology-changing op.
 
     ``warnings`` is the older, prose-only surface: when a macro supplies none, the reasons of
     its non-``carried`` impacts stand in, so callers reading only warnings still see them."""
@@ -103,7 +103,7 @@ _HANDLERS: dict[str, _Registration] = {}
 def remap_handler(
     cls: type[Element], ref_fields: tuple[str, ...]
 ) -> Callable[[RemapHandler], RemapHandler]:
-    """Register ``handler`` as the remapper for ``cls``'s ``ref_fields`` (→ 21b)."""
+    """Register ``handler`` as the remapper for ``cls``'s ``ref_fields``."""
 
     def decorate(handler: RemapHandler) -> RemapHandler:
         _HANDLERS[cls.__name__] = _Registration(cls.__name__, tuple(ref_fields), handler)
@@ -127,7 +127,7 @@ def remap_ops_for(element: Element, remap: ReferenceRemap) -> list[PatchOp]:
 
 # --- built-in handlers -------------------------------------------------------
 # Registered here rather than beside each element class so `model/remap.py` is the single
-# audit point; the completeness test (→ 21b) still enforces field coverage.
+# audit point; the completeness test still enforces field coverage.
 
 def _register_builtins() -> None:
     from typehaus.model.elements import Door, RoughOpening, Wall, Window

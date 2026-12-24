@@ -1,9 +1,9 @@
-"""``haus fmt`` — merge-friendly canonical style + missing-uid auto-fix (→ 20 §libcst).
+"""``haus fmt`` — merge-friendly canonical style + missing-uid auto-fix.
 
 M2 scope (WP2.2): assign a fresh ``uid=`` to every element constructor call that lacks one
-(the auto-fix the dialect linter flags), preserving all other formatting and comments by
-construction. The fuller canonical normalizer (one declaration per statement, stable
-ordering) builds on this same CST pass.
+or leaves it ``""``, preserving all other formatting and comments by construction. The fuller
+canonical normalizer (one declaration per statement, stable ordering) builds on this same CST
+pass.
 """
 
 from __future__ import annotations
@@ -24,6 +24,10 @@ class FmtResult:
     uids_added: int
 
 
+def _is_blank(value: cst.BaseExpression) -> bool:
+    return isinstance(value, cst.SimpleString) and value.evaluated_value == ""
+
+
 class _UidInserter(cst.CSTTransformer):
     def __init__(self) -> None:
         self.added = 0
@@ -32,11 +36,16 @@ class _UidInserter(cst.CSTTransformer):
         if not (isinstance(original.func, cst.Name)
                 and is_registered_element(original.func.value)):
             return updated
-        has_uid = any(a.keyword is not None and a.keyword.value == "uid"
-                      for a in original.args)
-        if has_uid:
+        uid_at = next((i for i, a in enumerate(updated.args)
+                       if a.keyword is not None and a.keyword.value == "uid"), None)
+        if uid_at is not None and not _is_blank(updated.args[uid_at].value):
             return updated
         self.added += 1
+        if uid_at is not None:
+            args = list(updated.args)
+            args[uid_at] = args[uid_at].with_changes(
+                value=cst.SimpleString(f'"{new_uid()}"'))
+            return updated.with_changes(args=args)
         uid_arg = cst.Arg(
             keyword=cst.Name("uid"),
             value=cst.SimpleString(f'"{new_uid()}"'),

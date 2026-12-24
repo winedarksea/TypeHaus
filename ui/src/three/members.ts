@@ -1,4 +1,4 @@
-// Solid framing-member rendering (→ 21 §3D panel WP8). Replaces the old zero-width
+// Solid framing-member rendering. Replaces the old zero-width
 // LineSegments pass: every member gets a real box built from its serialized
 // shape/width_m/depth_m/orient (never re-parses `profile` — the engine's job,
 // → server/model_json.py._member_json). Three buckets, each ~1-3 draw calls so a

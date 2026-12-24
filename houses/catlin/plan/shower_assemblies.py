@@ -2,6 +2,9 @@
 
 from typehaus.model import ShowerAssemblySpec, ShowerComponent, inch
 
+# The rough valve in every shower here (``products_showering.py``).
+VALVE_ROUGH = "PROD-DELTA-R10000-UNBX"
+
 
 def combo(valve_face, wall_direction, *, thermo=False, standing=2):
     head_ref = "PROD-MOEN-26008" if thermo else "PROD-MOEN-26010SRN"
@@ -12,6 +15,7 @@ def combo(valve_face, wall_direction, *, thermo=False, standing=2):
     return ShowerAssemblySpec(
         valve_face=tuple(inch(value) for value in valve_face), wall_direction=wall_direction,
         standing_surface_height=inch(standing), finish="chrome" if thermo else "brushed-nickel",
+        valve_product_ref=VALVE_ROUGH,
         components=(*controls, ShowerComponent(name="head", kind="head", product_ref=head_ref),
                     ShowerComponent(name="handheld", kind="handheld", lateral_offset=inch(3.5),
                                     vertical_offset=inch(-3), relative_to_connection=True,
@@ -33,7 +37,7 @@ ATTIC_SHOWER = combo((0, 18, 48), (0, 1))
 TUB_SHOWER_ASSEMBLY = ShowerAssemblySpec(
     valve_face=(inch(-30), inch(0), inch(30)), wall_direction=(-1, 0),
     # Illustrative base thickness pending the delivered Sterling section.
-    standing_surface_height=inch(2),
+    standing_surface_height=inch(2), valve_product_ref=VALVE_ROUGH,
     components=(ShowerComponent(name="control", kind="control", product_ref="PROD-DELTA-T14459-SS"),
                 ShowerComponent(name="diverter", kind="diverter", vertical_offset=inch(12)),
                 ShowerComponent(name="head", kind="head", product_ref="PROD-DELTA-52535-SS",
