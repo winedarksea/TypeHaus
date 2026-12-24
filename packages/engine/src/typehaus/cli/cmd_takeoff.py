@@ -20,6 +20,7 @@ from typehaus.cli.takeoff_report import (
     _print_run_schedule,
     _print_takeoff_summary,
     _unpriced_note,
+    print_price_gaps,
 )
 from typehaus.findings import Severity
 from typehaus.model.nec import NEC
@@ -477,9 +478,6 @@ def _takeoff(house: Path | None, as_json: bool, summary: bool, csv: Path | None,
                           f"{estimate['excluded_total_fmt']}")
             console.print(f"  [bold]with furnishings: "
                           f"{estimate['grand_total_fmt']}[/bold]")
-        if estimate["unpriced"]:
-            missing = ", ".join(f"{row['section']}:{row['key']}"
-                                for row in estimate["unpriced"])
-            console.print(f"  [yellow]not priced (add to prices.toml): {missing}[/yellow]")
+        print_price_gaps(estimate, console)
         _print_driver_overlaps(estimate, console)
     return payload

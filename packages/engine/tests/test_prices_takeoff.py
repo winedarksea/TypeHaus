@@ -134,6 +134,16 @@ def test_cli_takeoff_headline_counts_unpriced_and_strict_exits_1(
     assert _run("takeoff", str(priced_starter), "--summary", "--strict").exit_code == 1
 
 
+def test_a_price_no_row_reads_is_named(priced_starter: Path) -> None:
+    with (priced_starter / "prices.toml").open("a") as toml:
+        toml.write('\n[wall_penetrations]\nblock = { low = 4, high = 6, unit = "SF" }\n'
+                   '[trim_paint]\n"mistyped [key]" = 1.0\n')
+    said = " ".join(_run("takeoff", str(priced_starter), "--summary").output.split())
+    assert "trim_paint:mistyped [key]" in said
+    # The starter's lap-siding blocks name no product, so they price as "block".
+    assert "wall_penetrations:block" not in said
+
+
 def test_a_house_without_a_standard_says_what_is_not_billed(starter_dir: Path) -> None:
     from typehaus.resolve import resolve
     from typehaus.source import load_plan
