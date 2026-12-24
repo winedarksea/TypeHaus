@@ -10,6 +10,7 @@ from shapely.geometry import box
 
 from typehaus.emit.draw.detail_columns import Callout
 from typehaus.emit.draw.detail_components.stack_dimensions import dim_text
+from typehaus.emit.draw.layer_words import _stock_words
 from typehaus.emit.draw.lineweights import FAINT, LIGHT
 from typehaus.emit.draw.plan_labels import inches_fraction
 from typehaus.emit.draw.scene import Hatch, IRNode, Polyline
@@ -177,7 +178,8 @@ def _ceilings(model: ResolvedModel, drawn: dict[str, list]) -> list[Callout]:
             spec = layer.framing
             if spec is not None and spec.member:
                 gap = f" at {inches_fraction(spec.spacing.inches)}" if spec.spacing else ""
-                words.append(f"{spec.member} framing{gap}")
+                kind = "strips" if spec.member.endswith(" panel") else "framing"
+                words.append(f"{_stock_words(spec.member)} {kind}{gap}")
             elif text := _layer_words(model, layer, "joists"):
                 words.append(text)
         out.append(Callout(text=f"Dropped ceiling, from the room up: {', '.join(words)}",

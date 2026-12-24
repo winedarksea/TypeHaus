@@ -4,6 +4,7 @@ from types import SimpleNamespace as NS
 import pytest
 from shapely.geometry import box
 
+from typehaus.emit.draw.detail_layers import _tidy
 from typehaus.model.assembly import FramingSpec
 from typehaus.model.enums import LayerFunction
 from typehaus.quantities import inch
@@ -32,3 +33,8 @@ def test_strip_stands_three_and_a_half_tall_in_a_half_inch_band():
 def test_ceiling_strips_lay_their_wide_face_on_the_ceiling():
     runs = _runs(box(0, 0, 2.0, 1.0), _SPEC)
     assert runs[0][0][0] == pytest.approx(inch(1.75).meters)
+
+
+def test_a_strips_width_keeps_its_half_inch_beside_a_half_inch_thickness():
+    assert _tidy('1/2" x 3 1/2" horizontal furring') == '1/2" x 3\u00a01/2" horizontal furring'
+    assert _tidy('1/2" Acme 1/2" board') == '1/2" Acme board'

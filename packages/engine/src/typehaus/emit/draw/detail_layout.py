@@ -50,6 +50,7 @@ _OVER_STRINGS_IN = 2.0   #: but where leaders to that column would cross a strin
 _OFF_WALL_IN = 3.0       #: how far past a wall's ends its labels may stand
 _ACROSS_IN = 1.0         #: what the wall's other side costs them
 _STEPS = 48
+_BUCK = "detail-component:opening-buck"   #: cast in, so not something seen past the cut
 _EDGE_IN = 0.08          #: paper kept at a cell's edge
 _FLOOR_IN = 1.1          #: a column is never squeezed under this
 
@@ -82,7 +83,8 @@ def with_columns(scene: Scene, callouts: list[Callout], crop, frame: Frame,
     window = (max(z0, middle - tall / 2.0) + pad, min(z1, middle + tall / 2.0) - pad)
     beyond = [LineString([*n.points, n.points[0]] if n.closed else n.points)
               for n in scene.nodes if getattr(n, "layer", "") == BEYOND_LAYER]
-    unit = [ring for n in scene.nodes if isinstance(n, Polyline) and (n.tag or "").startswith(UNIT)
+    unit = [ring for n in scene.nodes if isinstance(n, Polyline)
+            and (n.tag or "").startswith((UNIT, _BUCK))
             and (ring := _polygon(n.points)) is not None]
     strings = [box(*text_box(n, n.offset, n.text_along, frame.scale)).union(
         LineString([n.p0, n.p1])).envelope for n in scene.nodes if isinstance(n, ArchDimension)]
