@@ -1,11 +1,14 @@
 """Open-throat S-5-N bodies shared by roof attachments and ColorGard."""
 
-import math
-
 from typehaus.hardware import snow_retention as dimensions
 from typehaus.resolve.geometry_ir import GBox, GMesh
 from typehaus.resolve.geometry_slice_box import outward_box_mesh
-from typehaus.resolve.roof_geometry import roof_plane_z, roof_slope_coordinate
+from typehaus.resolve.roof_frame import roof_frame_at
+from typehaus.resolve.roof_geometry import (
+    roof_plane_z,
+    roof_ridge_coordinate,
+    roof_slope_coordinate,
+)
 
 
 def clamp_body_boxes(station, seam_top, length=dimensions.CLAMP_LENGTH_IN):
@@ -41,36 +44,25 @@ def roof_seam_clamp_mesh(model, connector):
         raise ValueError("S-5-N roof clamp requires one Image II standing-seam layer")
     _, base, rect, profile = layers[0]
     along_index = 0 if roof.ridge_direction == "x" else 1
-    cross_index = 1 - along_index
     position = connector.position.xy_m
     if not (rect[0] < position[0] < rect[1] and rect[2] < position[1] < rect[3]):
         raise ValueError("roof clamp must lie inside the field panel footprint")
     if not any(abs(position[along_index] - station) < dimensions.GEOMETRY_TOLERANCE_M
                for station in seam_stations(roof, model)):
         raise ValueError("roof clamp must align with a standing seam")
-    across = [point[cross_index] for point in roof.footprint]
-    low, high = min(across), max(across)
-    cross = connector.position.xy_m[cross_index]
-    run = high - low if roof.form == "shed" else (high - low) / 2
-    if run <= dimensions.GEOMETRY_TOLERANCE_M:
-        raise ValueError("roof clamp requires a nonzero roof slope span")
-    if roof.form == "gable" and abs(cross - (low + high) / 2) < dimensions.GEOMETRY_TOLERANCE_M:
+    ridge = roof_ridge_coordinate(roof)
+    if (ridge is not None and abs(roof_slope_coordinate(roof, position) - ridge)
+            < dimensions.GEOMETRY_TOLERANCE_M):
         raise ValueError("roof clamp must lie on a slope clear of the ridge")
-    slope = (roof.ridge_z_m - roof.eave_z_m) / run
-    factor = math.hypot(1, slope)
-    direction = -1 if roof.form == "shed" or cross < (low + high) / 2 else 1
-    downhill = tuple(direction / factor if i == cross_index else
-                     (-slope / factor if i == 2 else 0.0) for i in range(3))
-    normal = tuple(direction * slope / factor if i == cross_index else
-                   (1 / factor if i == 2 else 0.0) for i in range(3))
+    frame = roof_frame_at(roof, position)
     x, y = connector.position.xy_m
-    z = roof_plane_z(roof, roof_slope_coordinate(roof, (x, y))) + base * factor
+    z = roof_plane_z(roof, roof_slope_coordinate(roof, (x, y))) + base * frame.factor
     origin = (x, y, z)
     inch = dimensions.INCH_M
 
     def world(u, v, w):
         return tuple(origin[i] + inch * (u * (i == along_index)
-                     + v * downhill[i] + w * normal[i]) for i in range(3))
+                     + v * frame.downhill[i] + w * frame.normal[i]) for i in range(3))
 
     length = (dimensions.CLAMP_MINI_LENGTH_IN if connector.size == "S-5-N Mini"
               else dimensions.CLAMP_LENGTH_IN)

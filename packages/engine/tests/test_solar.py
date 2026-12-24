@@ -35,11 +35,9 @@ def test_panels_ride_the_roof_plane(catlin_model):
     **The bounds are DERIVED from the roof's own stack, not transcribed.** They were a
     literal 0.18..0.32 m band until 2026-08-31, and the day ROOF's six inches of
     outsulation were deleted the modules came down with the roof and the band failed —
-    correctly reporting a change that was not a defect. What is actually invariant is the
-    sandwich: ``roof_height_at`` is the DECK plane, the module rides the above-structure
-    stack plus a clamp above it, and the figure compared here is the VERTICAL projection of
-    a perpendicular offset, so it lands strictly between the stack's own vertical thickness
-    (the module is above the metal, not in it) and the full perpendicular stack-plus-clamp.
+    correctly reporting a change that was not a defect. ``roof_height_at`` is the DECK plane
+    and the module stands the above-structure stack plus a clamp off it, square to the plane:
+    ``(stack + clamp) / cos`` straight up over any point.
     """
     from typehaus.resolve.roof_layer_setbacks import above_structure_layers
 
@@ -53,8 +51,7 @@ def test_panels_ride_the_roof_plane(catlin_model):
         for (x, y, z) in panel.corners_bottom:
             standoff = z - roof_height_at(roof, (x, y))
             seen.add(round(standoff, 9))
-            assert skin_m * cos_slope < standoff < skin_m + clamp_m, \
-                (panel.tag, standoff, skin_m)
+            assert standoff == pytest.approx((skin_m + clamp_m) / cos_slope), panel.tag
         # Slope-edge length in 3D vs plan (corners 0->3 span the down-slope edge).
         a, b = panel.corners_bottom[0], panel.corners_bottom[3]
         edge_3d = math.dist(a, b)
@@ -70,6 +67,30 @@ def test_panels_ride_the_roof_plane(catlin_model):
     assert len(seen) == 1, sorted(seen)
 
 
+@pytest.mark.parametrize("direction", ["x", "y"])
+@pytest.mark.parametrize(("form", "station"), [
+    ("gable", 2.0), ("gable", 6.0), ("shed", 2.0), ("shed", 6.0),
+])
+def test_the_roof_frame_falls_with_the_plane_it_stands_on(direction, form, station):
+    """An 8 m span rising 2 m: 1:2 on each side of a gable, 1:4 all the way over a shed,
+    whose midpoint is no ridge."""
+    from typehaus.resolve.model import ResolvedRoof
+    from typehaus.resolve.roof_frame import roof_frame_at
+
+    roof = ResolvedRoof(uid="r", tag="RF", storey="main", form=form, eave_z_m=3, ridge_z_m=5,
+                        footprint=[(0, 0), (8, 0), (8, 8), (0, 8)], ridge_direction=direction,
+                        assembly="roof", surface_area_m2=64)
+    point = (3.0, station) if direction == "x" else (station, 3.0)
+    frame = roof_frame_at(roof, point)
+    assert frame.slope == pytest.approx(0.5 if form == "gable" else 0.25)
+    down = tuple(p + d for p, d in zip(point, frame.downhill, strict=False))
+    assert roof_height_at(roof, down) - roof_height_at(roof, point) == pytest.approx(
+        frame.downhill[2])
+    assert frame.downhill[2] < 0 < frame.normal[2]
+    assert sum(a * b for a, b in zip(frame.normal, frame.downhill, strict=True)) == pytest.approx(0)
+    assert math.hypot(*frame.normal) == math.hypot(*frame.downhill) == pytest.approx(1)
+
+
 def test_panels_stay_clear_of_ridge_and_eaves(catlin_model):
     """Every module is inside the roof footprint and its hull is 18" (R324.6.2) off the ridge,
     the standoff lean included; the 36" pathway at the north rake is graded by
@@ -83,56 +104,30 @@ def test_panels_stay_clear_of_ridge_and_eaves(catlin_model):
             assert abs(x - 18 * 0.3048) >= 18 * 0.0254 - 1e-4
 
 
-@pytest.mark.slow
-def test_x_ridge_roof_branch(catlin_model):
-    """The resolver's ridge_direction="x" arm: width runs along x, the slope runs in y, and
-    the corners ride the plane with the same standoff contract.
+@pytest.mark.parametrize("form", ["GABLE", "SHED"])
+def test_a_module_on_an_x_ridge_lies_on_its_plane_and_runs_downhill(form):
+    """Catlin's gables both run "y". 6:12 over a 14' box: a gable falls south of its middle,
+    a shed falls south from its north edge, so a module above mid-span still runs south."""
+    from test_roof_eave_blocking import _plan
 
-    ** THE PREMISE CHANGED ON 2026-09-07 AND THE COVERAGE DID NOT. ** This used to lean on
-    the garage roof being the one "x" ridge in catlin. The garage's overhead door turned
-    north, its ridge turned with it, and BOTH of this house's gables now run "y" — so the
-    "x" arm has no witness in the reference house at all. Rather than hunt for another roof
-    or let the branch go dark, the test now states its own premise: it takes RF-GARAGE and
-    turns its ridge back to "x" in a throwaway plan. That is honest about what is being
-    exercised (the resolver, not the house) and it cannot rot when the house moves again.
-    """
-    from typehaus.model import Connector, ConnectorKind, Roof, SolarPanel, ft, inch, pt
+    from typehaus.model import Roof, RoofForm, SolarPanel, ft, pt
 
-    # `model_copy`, not `dataclasses.replace`: every model element is a pydantic model here,
-    # not a dataclass, and `replace()` raises TypeError on one.
-    garage = catlin_model.plan.storey_elements("garage")
-    turned = tuple(
-        e.model_copy(update={"ridge_direction": "x"})
-        if isinstance(e, Roof) and e.tag == "RF-GARAGE" else e
-        for e in garage
-        if not (isinstance(e, Connector) and e.kind is ConnectorKind.STANDING_SEAM_CLAMP
-                and set(e.connects) & {"RF-GARAGE", "RF-BW-CANOPY"})
-    )
-    assert any(isinstance(e, Roof) and e.ridge_direction == "x" for e in turned), \
-        "the fixture this branch needs is built here, not borrowed from the house"
-    plan = catlin_model.plan.with_elements("garage", (
-        *turned,
-        SolarPanel(uid="TESTSPX001", tag="SP-G-TEST", roof_ref="RF-GARAGE",
-                   origin=pt(ft(10), ft(52)), width=inch(69.4), length=inch(44.6),
-                   thickness=inch(1.2), watts=440.0),
-    ))
-    # Turning the garage breaks the shared panel register. This PV-only variant omits
-    # both the wind clamps above and retention below; both layouts need redesign.
-    plan = plan.with_elements("entry", tuple(
-        element for element in plan.storey_elements("entry")
-        if not (isinstance(element, Connector) and element.snow_retention is not None)))
-    model, findings = resolve(plan)
-    assert not [f for f in findings if f.severity.value == "error"]
-    panel = next(p for p in model.solar_panels if p.tag == "SP-G-TEST")
-    roof = next(r for r in model.roofs if r.tag == "RF-GARAGE")
-    xs = [c[0] for c in panel.corners_bottom]
-    ys = [c[1] for c in panel.corners_bottom]
-    # Landscape edge along the x ridge; the slope edge foreshortens in plan y.
-    assert abs((max(xs) - min(xs)) - 69.4 * 0.0254) < 1e-6
-    assert (max(ys) - min(ys)) < 44.6 * 0.0254
-    for (x, y, z) in panel.corners_bottom:
-        standoff = z - roof_height_at(roof, (x, y))
-        assert 0.05 < standoff < 0.36, standoff
+    start_ft = 6.0 if form == "GABLE" else 12.0
+    plan = _plan(eave_blocking=None)
+    panel = SolarPanel(uid="TESTSPX001", tag="SP", roof_ref="RF", origin=pt(ft(8), ft(start_ft)),
+                       width=inch(69.4), length=inch(44.6), thickness=inch(1.2), watts=440.0)
+    model, _ = resolve(plan.with_elements("main", [
+        *(e.model_copy(update={"form": RoofForm[form]}) if isinstance(e, Roof) else e
+          for e in plan.storey_elements("main")), panel]))
+    roof, (module,) = model.roofs[0], model.solar_panels
+    cos_slope = 1.0 / math.hypot(1.0, 0.5)
+    xs, ys = ([c[i] for c in module.corners_bottom] for i in (0, 1))
+    lean = inch(3).meters * 0.5 * cos_slope  # the 3" standoff, square to the plane
+    assert max(xs) - min(xs) == pytest.approx(inch(69.4).meters)
+    assert max(ys) == pytest.approx(ft(start_ft).meters - lean)
+    assert max(ys) - min(ys) == pytest.approx(inch(44.6).meters * cos_slope)
+    for x, y, z in module.corners_bottom:
+        assert (z - roof_height_at(roof, (x, y))) * cos_slope == pytest.approx(inch(3).meters)
 
 
 @pytest.mark.slow
