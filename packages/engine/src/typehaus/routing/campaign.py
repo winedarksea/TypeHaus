@@ -128,7 +128,7 @@ def order_targets(model: ResolvedModel, *, trades: Sequence[str] | None = None,
     for conduit in getattr(model, "conduits", ()):
         out.append(CampaignTarget(tag=conduit.tag, trade="conduit", kind="conduit",
                                   storey=conduit.storey,
-                                  size_m=getattr(conduit, "diameter_m", 0.0) or 0.0,
+                                  size_m=conduit.trade_size_m,
                                   locked=conduit.tag in locked))
 
     scoped = [t for t in out
