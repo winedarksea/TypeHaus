@@ -20,6 +20,7 @@ from typehaus.checks.code.mn_residential._common import (
     SF_PER_M2,
     _fail,
     _foundation_enclosures,
+    _na,
     _pass,
     _room_storey,
     _storey_is_below_grade,
@@ -414,17 +415,17 @@ def impervious_surface_grading(ctx: CheckContext) -> list[Finding]:
     reading it was 10' out of reach and never graded.
     """
     site = ctx.plan.project.site
-    surfaces = getattr(site, "impervious_surfaces", ())
-    if not surfaces:
-        return []  # no impervious surfaces modeled abutting the foundation; rule does not apply
     enclosures = _foundation_enclosures(ctx)
     if not enclosures:
+    if not getattr(site, "impervious_surfaces", ()):
+        return [_na("code.R401_3_impervious", "no paving is drawn on the site", (), "R401.3")]
         return [_unknown("code.R401_3_impervious",
                          "no foundation footprint to grade impervious surfaces against",
                          (), "R401.3")]
     falls = paving_falls(site, enclosures)
     if not falls:
-        return []  # no impervious surface within 10' of the foundation to grade
+        return [_na("code.R401_3_impervious", "no paving runs away from the building within "
+                    "10' of it", (), "R401.3")]
     worst = min(falls, key=lambda fall: fall.slope)
     slope, label = worst.slope, worst.surface.label
     if slope + _SLOPE_EPS < _MIN_IMPERVIOUS_SLOPE:

@@ -152,13 +152,12 @@ def test_impervious_grading_fails_when_slope_below_two_percent(catlin_model):
     assert matched and any(f.result.value == "fail" for f in matched)
 
 
-def test_impervious_grading_silent_without_surfaces(catlin_model):
-    # With no impervious surfaces modeled the rule does not apply — it emits no finding
-    # (never a spurious fail or unknown).
+def test_impervious_grading_is_na_without_surfaces(catlin_model):
+    # N/A, not silence: the erosion inspection folds this check alone, and no finding is UNKNOWN.
     model = _model_with_site(catlin_model, impervious_surfaces=())
     report = run_from_model(model, [], tier=Tier.CODE, only="code.R401_3_impervious")
     matched = [f for f in report.findings if f.check_id == "code.R401_3_impervious"]
-    assert matched == []
+    assert [f.result.value for f in matched] == ["not_applicable"]
 
 
 def test_a_stem_gapped_under_a_door_is_still_a_building(catlin_model):
