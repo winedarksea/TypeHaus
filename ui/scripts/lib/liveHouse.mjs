@@ -26,7 +26,10 @@ export function buildUi(skipEnv) {
 
 /** Copy houses/<template>, serve it on a free port, attach a browser. */
 export async function openLiveHouse(template, { env = {} } = {}) {
-  const house = join(mkdtempSync(join(tmpdir(), "haus-edit-")), template);
+  const root = mkdtempSync(join(tmpdir(), "haus-edit-"));
+  const house = join(root, "houses", template);
+  // A house's prices.toml names the shared sheets as ../../prices.
+  cpSync(join(ROOT, "prices"), join(root, "prices"), { recursive: true });
   cpSync(join(ROOT, "houses", template), house, {
     recursive: true, filter: (src) => !/(__pycache__|[/\\]out)$/.test(src),
   });
@@ -51,7 +54,7 @@ export async function openLiveHouse(template, { env = {} } = {}) {
     session.close();
     await browser.close();
     server.kill();
-    rmSync(dirname(house), { recursive: true, force: true });
+    rmSync(root, { recursive: true, force: true });
   };
   return { house, base: `http://127.0.0.1:${port}`, session, log, close };
 }
