@@ -9,7 +9,7 @@ import pytest
 from _helpers import BUNGALOW
 from test_envelope_resolution import _envelope_plan
 
-from typehaus.model import ConstructionRule, WallPaneling, face, inch
+from typehaus.model import ConstructionRule, WallPaneling, face, ft, inch, pt
 from typehaus.model.paneling import PanelingSubstrate
 from typehaus.resolve import resolve
 
@@ -118,3 +118,15 @@ def test_a_placeable_naming_a_missing_type_or_room_is_named(bungalow):
            "ED-T-RECEPTACLE", storey)
     _named(findings, "integrity.unknown_room", "ED-RC5", "RM-Bedroomm-1", "RM-Bedroom-1", storey)
     assert next(o for o in model.canvas_objects if o.tag == "ED-RC5").room == "RM-Bedroom-1"
+
+
+def test_two_rooms_seeded_in_one_space_do_not_both_claim_it():
+    plan = _envelope_plan()
+    first = next(e for e in plan.storey_elements("main") if e.tag == "RM-M")
+    second = first.model_copy(update={"uid": "RM00000009", "tag": "RM-K",
+                                      "seed": pt(ft(15), ft(10))})
+    model, findings = resolve(plan.with_elements(
+        "main", (*plan.storey_elements("main"), second)))
+    (finding,) = _errors(findings, "integrity.room_seed_shared")
+    assert finding.element_tags == ("RM-M", "RM-K")
+    assert [r.tag for r in model.rooms if r.storey == "main"] == ["RM-M"]

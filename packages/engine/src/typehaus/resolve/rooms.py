@@ -8,7 +8,7 @@ from dataclasses import replace
 from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import polygonize
 
-from typehaus.findings import Finding, Result, Severity
+from typehaus.findings import Finding, Result, Severity, failed
 from typehaus.model.plan import PlanModel
 from typehaus.resolve.model import ResolvedFinishZone, ResolvedModel, ResolvedRoom
 from typehaus.resolve.overlay import union_all
@@ -36,8 +36,8 @@ def _storey_faces(plan: PlanModel, storey_tag: str) -> list[Polygon]:
 
 
 def claimed_room_faces(plan: PlanModel, storey_tag: str) -> list[tuple[object, Polygon]]:
-    """``(Room, axis face)`` for each storey Room whose seed claims a face; unclaimed skip
-    (``resolve_rooms`` reports those)."""
+    """``(Room, axis face)`` for each storey Room whose seed claims a face, one Room to a face;
+    the others skip (``resolve_rooms`` reports them)."""
     return room_faces(plan, storey_tag)[0]
 
 
@@ -50,7 +50,7 @@ def room_faces(plan: PlanModel, storey_tag: str,
         if room.element_kind != "Room":
             continue
         face = next((f for f in faces if f.contains(Point(room.seed.xy_m))), None)
-        if face is not None:
+        if face is not None and not any(face is claimed for _room, claimed in out):
             out.append((room, face))
     return out, [f for f in faces if not any(f is claimed for _room, claimed in out)]
 
@@ -160,6 +160,7 @@ def resolve_rooms(plan: PlanModel, model: ResolvedModel) -> list[Finding]:
     pending: list[tuple[int, object, Polygon]] = []
     for storey in plan.storeys:
         faces = _storey_faces(plan, storey.tag)
+        claimed: dict[int, str] = {}  # id of a face in ``faces`` -> the Room that has it
         mass = None
         for room in (e for e in plan.storey_elements(storey.tag)
                      if e.element_kind == "Room"):
@@ -176,6 +177,15 @@ def resolve_rooms(plan: PlanModel, model: ResolvedModel) -> list[Finding]:
                         result=Result.FAIL,
                     )
                 )
+                continue
+            owner = claimed.setdefault(id(face), room.tag)
+            if owner != room.tag:
+                findings.append(failed(
+                    "integrity.room_seed_shared",
+                    f"rooms {owner} and {room.tag} on storey {storey.tag} are seeded in one "
+                    f"enclosed space — {room.tag} claims no floor", (owner, room.tag),
+                    fix="keep one Room and give it a FinishZone for a second floor finish, or "
+                        "draw the wall between them"))
                 continue
             # Clear face: the axis cell minus every wall layer standing on the storey.
             if mass is None:
