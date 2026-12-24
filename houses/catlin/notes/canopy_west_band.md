@@ -501,7 +501,7 @@ fb = 3,857.7 x 12 / 129.26 = 358.1 psi vs 2,400 x 0.80 x 1.15 = 2,208 (C_V cappe
 ```
 
 Shear (0.161) and deflection (0.053) are the engine's own readings of the same load. The shorter run raises w a
-little; bearing on the post is 0.326.
+little; bearing on the post is 0.326 on this uniform load, and 0.333 with each truss placed (§7c), which governs.
 
 ### 7c. The trusses' chord bearing on the header
 
@@ -523,15 +523,25 @@ end (T2, T3); T1's chord is flush with the end, C_b 1.0.
 T1 177.5 / 344.5 = 0.515    T2 285.2 / 430.6 = 0.662 (governs)    T3 248.8 / 430.6 = 0.578
 ```
 
-It governs both headers at **0.662** (was 0.877), ahead of the post bearing's 0.326. The fabricator's own chord check
+It governs both headers at **0.662** (was 0.877), ahead of the post bearing's 0.333. The fabricator's own chord check
 (SPF Fc-perp 425 psi, dry, under the roof) is the supplier's and is in the criteria schedule. A chord that stopped at
 the header centreline, 2.75", would read 570.5 / 430.6 = 1.325 on T2
 (`test_a_chord_stopped_at_the_header_centreline_is_over`): that is why the heel is at the outside face of bearing and
 the bottom chord crosses the full 5 1/2". The beam's own bending and shear keep the uniform 80 sf load, which bounds the three truss lines and the
 joint bay's strip that lands on the garage gable truss. The POSTS take the larger of the uniform model and the truss
 reactions by statics (posts at y 37.5 / 42.479): with R = 1,464 / 2,353 / 2,052 at y 37.333 / 39.333 / 41.333,
-north post = (-1,464 x 0.167 + 2,353 x 1.833 + 2,052 x 3.833)/4.979 = 2,471 lb, south post 5,869 - 2,471 = 3,398 lb against
-the uniform model's 3,393: the drift's +205 lb on the south supports, now modelled (0.326 -> 0.326, bearing 112.3 psi).
+
+```
+north post = (-1,464 x 0.167 + 2,353 x 1.833 + 2,052 x 3.833) / 4.979
+           = (-244 + 4,313 + 7,865) / 4.979                            = 2,397 lb
+south post = 5,869 - 2,397                                             = 3,472 lb   (uniform model 3,393)
+  check, about the north post: (1,464 x 5.146 + 2,353 x 3.146 + 2,052 x 1.146) / 4.979 = 3,472
+bearing      3,472 / 30.25 = 114.8 psi vs 344.5                                                    0.333
+```
+
+**Amended 2026-12-24.** This line read 2,471 / 3,398 lb (0.326): the engine had put the first post at the 0.1667'
+overhang left after the 0.75" bearing inset, y 37.4375, and the note carried the same figures. The inset shortens the loaded
+run; the post stands 0.2292' from the beam's end, at y 37.5.
 
 ## 8. Backups
 

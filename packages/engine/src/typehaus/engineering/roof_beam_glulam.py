@@ -114,6 +114,7 @@ def glulam(ctx: Any, roof: Any, beam: Any, tributary_ft2: float,
             summary=f"{beam.tag}: a glulam roof beam that cannot be graded",
             missing=tuple(missing), element_tags=(roof.tag, beam.tag))
     a_ft, s_ft, b_ft, post_in = bearings  # type: ignore[misc]
+    post_station_ft = a_ft      # the insets shorten the loaded run, not the beam to its post
     if beam.roof_bearing_insets is not None:
         start_inset, end_inset = (value.feet for value in beam.roof_bearing_insets)
         # An unloaded tail cannot dilute the roof line load or shift it toward a post.
@@ -224,7 +225,7 @@ def glulam(ctx: Any, roof: Any, beam: Any, tributary_ft2: float,
         states = (*states, truss_state)
         # The beam and its posts are graded at the UNIFORM design snow; the drift gradient puts
         # more on the south post. Model it: the post reactions with each truss at its own load.
-        placed = _placed_post_reactions(ctx, beam, seats, a_ft, s_ft)
+        placed = _placed_post_reactions(ctx, beam, seats, post_station_ft, s_ft)
         uniform_max = max(env.reactions_lb)
         if placed is not None and max(placed) > uniform_max:
             f_placed = max(placed) / (width_in * post_in)

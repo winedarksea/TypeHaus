@@ -63,8 +63,8 @@ FINGERPRINTS = {
     "retaining_wall/W-SG-S": 'c3b08ccf282470f4',
     # re-derived by the structure lane (§15n)
     "retaining_wall/W-SG-W2": 'e24a67b7b2704f21',
-    "roof_beam/BM-BW-RE": '78357259cc953d72',
-    "roof_beam/BM-BW-RW": 'c3148e3d5ed7bf06',
+    "roof_beam/BM-BW-RE": '57821a5ce10b91aa',
+    "roof_beam/BM-BW-RW": '982414c673cd7a24',
     # re-derived by the structure lane (§15n)
     "thermal_break_transfer/W-SG-ARCH": 'feaa56d379ec95c6',
     "veneer_anchor/W-B-BRICK": None,
