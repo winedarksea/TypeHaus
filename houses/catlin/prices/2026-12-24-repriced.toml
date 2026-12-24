@@ -1,0 +1,69 @@
+[sheet]
+kind = "retail"
+date = 2026-12-24
+place = "US"
+
+[envelope_layers]
+"pbr-panel-24" = { material = { low = 2.3, high = 2.65 }, kind = "guide", seller = "theroofingbrief.com citing Western States Metal Roofing", url = "https://theroofingbrief.com/pbr-panel/", note = "24-gauge PVDF exposed-fastener PBR-type panel, panel only; no screws, trim, freight or tax." }
+"xps:2.0" = { material = { low = 1.72, high = 1.81 }, seller = "Woodland Building Supply; Hamshaw Lumber", url = "https://woodlandbuildingsupply.com/product/owens-corning-foamular-c-200-xps-rigid-foam-insulation-board-4x8x2/", note = "2 in x 4x8 XPS board, single-sheet store price: Foamular C-200 and a grey ST-100. 25 psi board for under a slab may cost a little more. No mastic, tax or delivery." }
+"fiberglass:5.5" = { material = { low = 1, high = 1.25 }, seller = "Home Depot (via originalpricing.com)", url = "https://originalpricing.com/fiberglass-insulation-price/", note = "R-21 kraft-faced batt for 2x6 walls (Owens Corning, Knauf), pack price per SF. Batts only; no tax or delivery." }
+"capillary-break-stone" = { material = { low = 0.81, high = 1.05 }, kind = "list", seller = "Rock Hard Landscape Supply", place = "US-MN", url = "https://www.rockhardlandscapesupply.com/sites/default/files/2026-04/2026-price-list-2.pdf", note = "4 in of 3/4 in buff limestone (low) to washed river rock (high), Twin Cities yard price per cubic yard. No delivery, tax or compaction allowance." }
+"zip-sheathing:0.438" = { material = { low = 0.76, high = 0.94 }, seller = "Schillings; McCoy's", url = "https://schillings.com/products/lumber/plywood-sheathing/sheathing/7-16%E2%80%B3-4%E2%80%B2-x-8%E2%80%B2-zip-system-combo-sheathing/", note = "ZIP System 7/16 in 4x8 sheathing panel. Sheet only; seam tape, fasteners, tax and delivery not included." }
+"roof-adhered-asphalt-ht" = { material = 0.91, seller = "R.P. Lumber", url = "https://shop.rplumber.com/c/building-materials/roofing-accessories/roofing-underlayments/p/mfm-48267-roofing-underlayment-67-ft-l-36-in-w-polymer-white-white", note = "MFM high-temperature self-adhered rubberized asphalt underlayment, 200 SF roll. No laps, tax or delivery." }
+
+[placeables]
+"ED-T-LT-CAN4" = { material = 26.1, seller = "Fixture Farm", url = "https://fixturefarm.com/products/nora-lighting-nsic-401qat", note = "Nora NSIC-401QAT 4 in. IC air-tight new-construction housing only; trim and lamp not included." }
+"ED-T-LEV-DUPLEX-20" = { material = { low = 5.5, high = 10.87 }, seller = "EMI Supply", url = "https://www.emisupply.com/lev-t5820-w-leviton-t5820-w-residential-grade-tamper-resistant-duplex-receptacle-20-amp-125-volt", note = "Leviton 20 A tamper-resistant duplex, white: residential T5820-W to commercial TBR20-W. Device only, no plate." }
+"APPL-FRIG-PRO-ALLFREEZER" = { material = 3299.99, seller = "RC Willey", url = "https://www.rcwilley.com/Appliances/Freezers/Upright/FPFU19F8WF/111888336/Frigidaire-Professional-18.9-cu-ft-Upright-Freezer---Stainless-Steel-View", note = "Frigidaire Professional FPFU19F8WF all-freezer; trim kit not included." }
+"APPL-LG-WASHTOWER" = { material = { low = 2499, high = 2599 }, kind = "list", seller = "LG", url = "https://lg.com/us/washers-dryers/lg-wkhc252hba-washtower", note = "LG WKHC252 heat-pump WashTower, white to black steel." }
+"EQ-T-BROAN-B210E75RT" = { material = 1799.99, seller = "Jackson Systems", url = "https://jacksonsystems.com/product/broan-nutone-b210e75rt-he-energy-recovery-ventilator/", note = "Broan B210E75RT ERV unit only; no ducts or controls." }
+"ED-T-METER" = { material = 1918.88, kind = "list", seller = "Elliott Electric Supply", url = "https://elliottelectric.com/P/Item/MIB/U5059X2200", note = "Milbank U5059-X-2/200: class 320 lever-bypass ringless meter-main with two 200 A mains. Hubs and utility fees not included." }
+"ED-T-LT-STRIP-T8" = { material = 27.55, seller = "1000Bulbs", url = "https://www.1000bulbs.com/product/232145/HALCO-90511.html", note = "Halco 90511 4 ft 2-lamp LED-ready T8 strip; tubes not included." }
+"ED-T-LEV-SW1" = { material = 4.21, seller = "EMI Supply", url = "https://www.emisupply.com/lev-5601-2w-leviton-5601-2w-decora-rocker-single-pole-ac-quiet-switch-15-amp-120-277-volt-white", note = "Leviton 5601-2W Decora single-pole rocker, 15 A, white. No plate." }
+"ED-T-LEV-GFCI-20" = { material = 21.72, seller = "EMI Supply", url = "https://www.emisupply.com/lev-gftr2-w-leviton-gftr2-w-self-test-gfci-receptacle-tamper-resistant-duplex-20-amp-125-volt-5-20r-nema", note = "Leviton GFTR2-W 20 A tamper-resistant self-test GFCI, white. No plate." }
+"EQ-T-EG4-12KPV" = { material = { low = 3000, high = 4049 }, seller = "Signature Solar", url = "https://signaturesolar.com/eg4-12kpv-hybrid-inverter-48v-12000w-input-8000w-output-120-240v-split-phase-rsd-all-in-one-hybrid-solar-inverter/", note = "EG4 12kPV hybrid inverter, store price to the list price on the same page. Excludes shipping, tax and installation." }
+"EQ-T-ESS-BATT" = { material = { low = 3125, high = 3499 }, seller = "Signature Solar", url = "https://signaturesolar.com/eg4-powerpro-14kwh-all-weather-lithium-solar-battery-wallmount/", note = "One EG4 14.3 kWh 48 V all-weather wall battery, store price to the higher price shown. Excludes shipping." }
+"APPL-FRIG-PRO-ALLFRIDGE" = { material = { low = 3293, high = 3699 }, seller = "ShopAppliances / All Make Appliances", url = "https://www.shopappliances.com/products/frigidaire-fpru19f8wf", note = "Frigidaire Professional FPRU19F8WF all-refrigerator, store price. Excludes extra cart discounts, delivery and trim kit." }
+"EQ-T-GREE-FLEXX-ULTRA-24-OD" = { material = 3487, seller = "ShopAppliances", url = "https://www.shopappliances.com/products/gree-fxu24hp230v1r32ao", note = "Gree FLEXX Ultra 24k outdoor unit FXU24HP230V1R32AO, store price. Outdoor unit only; the 36k unit is cheaper but a different cabinet." }
+"FX-KOHLER-UNDERSCORE-6032" = { material = { low = 2441, high = 2580 }, seller = "Studio41", url = "https://studio41.com/product/kohler-underscore-60-x-32-drop-in-bath-with-bask-heated-surface/", note = "Kohler Underscore 60 x 32 drop-in bath with Bask heated surface, white to biscuit/ice grey. Special order; tub only." }
+"EQ-T-GREE-HEAD-12" = { material = 1035, seller = "HVACDirect", url = "https://hvacdirect.com/gree-12-000-btu-sapphire-multi-zone-wall-mount-mini-split-air-handler-r32-230v.html", note = "Gree Sapphire 12k R32 230 V wall head (SAP12HP230V1R32AH), head only; no line set or accessories. Confirm multi-zone match." }
+"FURN-S-PAX-SHELF-20" = { material = 260, kind = "list", seller = "IKEA", url = "https://www.ikea.com/us/en/p/pax-wall-mounted-storage-frame-white-40588159/", note = "IKEA PAX 19 5/8 x 22 7/8 x 93 in. white wall-mounted frame with six KOMPLEMENT shelves. No rail or doors." }
+"APPL-LG-INDUCTION-RANGE" = { material = { low = 1999, high = 3299 }, seller = "Abt", url = "https://www.abt.com/LG-6.3-Cu.-Ft.-Smart-Induction-Slide-In-Range-in-PrintProof-Stainless-Steel-LSIL6336XE/p/216288.html", note = "LG LSIL6336XE induction slide-in (successor to the discontinued LSIL6336FE), current sale price to regular price. Excludes delivery." }
+"ED-T-LT-PSU-96-WE" = { material = { low = 48.3, high = 53 }, kind = "list", seller = "Bravo Electro", url = "https://www.bravoelectro.com/hlg-100h-24a.html", note = "Mean Well HLG-100H-24A driver, unit price from 10-piece break to single piece. Excludes shipping." }
+"ED-T-LT-MIRROR-HALO-2700" = { material = { low = 1329, high = 1781 }, seller = "Kitchen and Bath Authority", url = "https://www.kbauthority.com/fleurco-mhap4236-halo-plus-42-x-36-inch-wall-mounted-rectangular-bathroom-mirror.html", note = "Fleurco MHAP4236 Halo Plus 42 x 36 lighted mirror with defogger, dealer price to list price." }
+
+[allowances]
+"plumbing-bidet-seats" = { material = 1251.6, seller = "Consumers Plumbing", url = "https://www.consumersplumbing.com/product/toto-washlet-s5-elongated-bidet-seat-sw344601/", note = "Two TOTO Washlet S5 elongated seats, SW3446#01, store sale price. Seats only; no outlet or circuit. Tax and delivery not included." }
+
+[openings]
+"DT-INT-BOOKCASE30" = { material = { low = 1515, high = 2705 }, kind = "list", seller = "Murphy Door", url = "https://murphydoor.com/blogs/posts/how-much-does-a-hidden-door-cost", note = "Murphy Door 30x80 bookcase door: low paint-grade unfinished; high with real wood veneer plus factory stain or clear coat. Installation and delivery not included." }
+
+[framing]
+"11.875 TJI 230" = { material = { low = 5.35, high = 6.46 }, seller = "Hills Flat Lumber / McCoy's", url = "https://hillsflatlumber.com/p/series-tji2301178", note = "TJI 230, 2-5/16 x 11-7/8 in, per foot, store price. Out-of-region yards; delivery and hangers not included." }
+"1.75x11.875 LVL" = { material = { low = 8.12, high = 8.43 }, seller = "McCoy's", url = "https://www.mccoys.com/shop/c/103116102107000000/laminated-veneer-lumber-lvl", note = "1-3/4 x 11-7/8 in LVL, one ply, per foot (Roseburg or Trus Joist). Material only." }
+
+[sheet_goods]
+"trex-enhance-basics" = { material = 194, seller = "McCoy's", url = "https://www.mccoys.com/shop/p/0125627/trex-enhance-basics-cs010616e2g01-grooved-decking-board-16-ft-l-6-in-w-1516-in-t-composite-clam-shell", note = "Trex Enhance Basics grooved 16 ft board, per 32 SF of deck with 3/16 in gap. Boards only: no screws, clips or trim." }
+
+[timber]
+"beam:BEAM_LVL" = { material = { low = 1519, high = 1577 }, seller = "McCoy's", url = "https://www.mccoys.com/shop/c/103116102107000000/laminated-veneer-lumber-lvl", note = "Untreated 1-3/4 x 11-7/8 LVL by the cubic yard, from per-ply store price. Material only; no hangers or fasteners." }
+
+[interior_trim]
+"mdf-casing:door casing" = { material = { low = 0.88, high = 1.44 }, seller = "Door Shop AZ", url = "https://doorshopaz.com/product-category/moulding/mdf-moulding/mdf-casing/", note = "MDF casing 11/16 in thick, 3-1/4 to 3-9/16 in wide, 17 ft sticks. Material only, out-of-region store." }
+"pine-fj-base" = { material = { low = 0.85, high = 0.89 }, seller = "Discount Moulding", url = "https://discountmoulding.com/product-category/base/", note = "Primed finger-joint pine S4S board, 3-1/2 in wide, 9/16 to 11/16 in thick, 17 ft sticks. Material only, Chicago store." }
+
+[countertops]
+"solid-surface-fabricated" = { material = { low = 40, high = 55 }, labour = { low = 25, high = 45 }, kind = "guide", seller = "DG Floors", url = "https://dgfloors.com/corian-countertops-cost/", note = "Corian Group 1 (standard colours) material, plus fabrication and installation. Bowl not included." }
+
+[floor_finishes]
+"catlin-carpet-raised" = { labour = { low = 1.5, high = 2.75 }, kind = "guide", seller = "DG Floors", place = "US-MN", url = "https://dgfloors.com/flooring-installers-minneapolis/", note = "Labour only: Twin Cities carpet installation with pad. Material not re-priced." }
+"catlin-tile-limestone" = { labour = { low = 8, high = 13 }, kind = "guide", seller = "DG Floors", place = "US-MN", url = "https://dgfloors.com/flooring-installers-minneapolis/", note = "Labour only: Twin Cities porcelain tile installation, 12x24 or smaller. Material not re-priced." }
+
+[conductors]
+"1" = { material = { low = 0.29, high = 0.36 }, seller = "Runnings", url = "https://www.runnings.com/southwirer-nm-b-wire-14-2-250-white.html", note = "Southwire NM-B 14-2 (low) and 12-2 (high), 250 ft coils, per conductor-foot (2 insulated conductors)." }
+
+[drywall_trims]
+"dw-l-bead-tearaway" = { material = 0.7, seller = "Anderson Lumber", url = "https://www.andersonlumbercompany.com/shop/building-materials/wall-materials/drywall-corner-beads/corner-bead/12x10-tr-awy-l-bead?SKU=276413", note = "ClarkDietrich 1/2 in x 10 ft vinyl tear-away L-bead, case of 50. Bead only, no compound." }
+
+[site]
+"rain_garden_media" = { material = { low = 26.5, high = 28.5 }, kind = "list", seller = "SET (compost and soil supplier)", place = "US-MN", url = "https://setmn.com/services/compost-and-soil/", note = "Bulk rain garden / filter topsoil (MnDOT 3877.2F) to organic topsoil (3877.2G) per CY at the yard. Delivery and placing excluded." }

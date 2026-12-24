@@ -1,0 +1,7 @@
+[sheet]
+kind = "retail"
+date = 2026-12-24
+place = "US"
+
+[allowances]
+"plumbing-bidet-seats" = { labour = { low = 140, high = 500 }, kind = "guide", seller = "Design Transition Studio", url = "https://designtransitionstudio.com/bidet-toilet-seat-installation-cost/", note = "Labour to remove the old seat, fit a bidet seat and make the basic water hookup, two seats. No new outlet." }

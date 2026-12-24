@@ -1,0 +1,27 @@
+[sheet]
+kind = "retail"
+date = 2026-12-24
+place = "US"
+
+[envelope_layers]
+"gwb:0.5" = { material = { low = 0.44, high = 0.54 }, seller = "Home Depot (via originalpricing.com); K&K Hardware & Lumber", url = "https://originalpricing.com/drywall-price/", note = "1/2 in x 4x8 gypsum board: UltraLight at the bulk price up to a lumber-yard regular sheet. Board only; no tape, mud, tax or delivery." }
+"pvc-panel" = { material = { low = 2.75, high = 3.75 }, kind = "list", seller = "Trusscore", url = "https://trusscore.com/products", note = "Trusscore 1/2 in interlocking PVC wall and ceiling board, maker's typical retail range. Panels only; trims and screws not included." }
+"roof-adhered-butyl-ht" = { material = 2.25, seller = "Sunshine Supply", url = "https://www.sunshinesupply.com/IceAndWtrGrdBtyl36x66Roll", note = "Protecto Wrap Jiffy Seal Ice & Water Guard HT butyl, 36 in x 66 ft roll. No tax, delivery or lap waste." }
+"gwb-mr" = { material = { low = 0.56, high = 0.66 }, seller = "Schillings; R.P. Lumber", url = "https://schillings.com/products/building-materials/drywall/1-2-x-4-x-8-moisture-mold-resistant-drywall-sheet/", note = "1/2 in moisture/mold-resistant gypsum, 4x8 sheet. Board only; no tape, mud, screws, tax or delivery." }
+"silicate-wash-white" = { material = { low = 1.08, high = 1.57 }, kind = "list", seller = "BEECK Mineral Paints", url = "https://www.beeckmineralpaints.com/shop/b-24022", note = "Beeckosil Fine silicate, two coats on poured concrete, at the regular pail/gallon price. No fixative, tax or freight." }
+
+[placeables]
+"ED-T-LT-SCONCE-UD" = { material = { low = 196, high = 246.25 }, seller = "Accent Lighting", url = "https://accentlightinginc.com/roland-led-wall-sconce-ws-83212-bk", note = "WAC dweLED Roland WS-83212-BK up-and-down sconce, sale price to MSRP." }
+"EQ-T-GREE-MULTI-U30" = { material = { low = 2976, high = 3662 }, seller = "ShopAppliances / HVACDirect", url = "https://www.shopappliances.com/products/gree-mul30hp230v1r32ao", note = "Gree MUL30HP230V1R32AO 30k R-32 multi-zone outdoor unit only; no heads, lineset or pad." }
+"EQ-T-GREE-SAPPHIRE-9-OD" = { material = 1955, seller = "HVACDirect", url = "https://hvacdirect.com/9-000-btu-gree-sapphire-ultra-single-zone-mini-split-heat-pump-condenser-r32-230v-sap09hp230v1r32ao.html", note = "Gree Sapphire 9k R32 230 V outdoor unit only (SAP09HP230V1R32AO)." }
+
+[framing]
+"2x6" = { material = { low = 0.82, high = 1 }, seller = "Chelsea Lumber (Michigan)", url = "https://chelsealumber.com/dimensionallumberspf.html", note = "2x6 SPF, #2 to premium grade, 10-20 ft lengths, per foot. Material only." }
+"2x4" = { material = { low = 0.48, high = 0.62 }, seller = "Chelsea Lumber (Michigan)", url = "https://chelsealumber.com/dimensionallumberspf.html", note = "2x4 SPF, #2 to premium grade, 8-16 ft lengths, per foot. Material only." }
+
+[sheet_goods]
+"plywood-subfloor" = { material = 41.89, seller = "Chelsea Lumber (Michigan)", url = "https://chelsealumber.com/sheathinglumber.html", note = "3/4 in tongue-and-groove pine Sturd-I-Floor plywood, 4x8 sheet. Adhesive and fasteners not included." }
+
+[pipe_runs]
+"drain" = { material = { low = 1.04, high = 3.4 }, seller = "US Supply / Runnings", url = "https://www.ussupply.com/2-x-10-pvc-pipe-schedule-40-type-dwv-6742.html", note = "Bare PVC DWV pipe: low 2 in x 10 ft solid, high 4 in x 10 ft (sale). Fittings, glue and hangers excluded." }
+"vent" = { material = { low = 0.77, high = 2.05 }, seller = "US Supply", url = "https://www.ussupply.com/1-1-2-x-10-pvc-pipe-schedule-40-type-dwv-6741.html", note = "Bare PVC DWV pipe: low 1-1/2 in x 10 ft, high 3 in x 10 ft. Fittings, glue and hangers excluded." }
