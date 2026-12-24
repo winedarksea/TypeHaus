@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterator, Sequence
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from dataclasses import replace
 from io import BytesIO
 from pathlib import Path
@@ -155,7 +155,9 @@ def plan_cover(spec: SheetSpec, also: tuple[str, ...], rest: Sequence[tuple[str,
     ``listed``, and ``rest``: the sheets after them as ``(numbers, title, how many pages)``,
     ``absent`` said of one with none here."""
     plan = spec.page.keywords["plan"]   # type: ignore[union-attr]
-    data = cover_blocks(plan)
+    index = index_of(spec)   # its register numbers the items
+    with set_view_index(index) if index is not None else nullcontext():
+        data = cover_blocks(plan)
 
     def laid(before: int) -> FieldSheet:
         by_task = task_block(tasks, first + before, column) if listed else ()

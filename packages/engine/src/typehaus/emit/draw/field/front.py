@@ -5,9 +5,16 @@ from __future__ import annotations
 from collections.abc import Callable, Sequence
 from typing import TYPE_CHECKING
 
+from typehaus.emit.draw.open_item_register import count_line
 from typehaus.emit.draw.paper import LEDGER
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
-from typehaus.emit.draw.schedules.cover import _seal_lines, maker_note, seal_note
+from typehaus.emit.draw.schedules.cover import (
+    _seal_lines,
+    maker_note,
+    numbered_items,
+    seal_note,
+    unresolved_line,
+)
 from typehaus.emit.draw.schedules.cover_data import Row
 from typehaus.emit.draw.sheet_geometry import content_box
 from typehaus.emit.draw.sheet_style import BODY, PROJECT_NAME, text_width
@@ -67,21 +74,25 @@ def cover_blocks(plan: CoverPlan) -> list[ScheduleBlock]:
             (row.label, row.value) for row in rows))
         for title, rows in plan.blocks if rows]
     items = plan.items
-    seal = [f"{i}. {name}" for i, name in enumerate(items.to_seal, start=1)]
+
+    def listed(names: tuple[str, ...], first: int | None) -> list[str]:
+        return [f"{mark or '•'} {said}" for mark, said in numbered_items(names, first)]
+
+    seal = listed(items.to_seal, 1)
     if seal:
         seal.append(seal_note(plan))
     out.append(NoteBlock("Engineering not yet sealed", tuple(seal or ["None."]),
                          numbered=False))
-    first = len(items.to_seal) + 1
     if items.maker or plan.trusses:
         maker = [*(plan.trusses or ("Roof trusses",)),
-                 *(f"{i}. {name}" for i, name in enumerate(items.maker, start=first)),
-                 maker_note(plan)]
+                 *listed(items.maker, len(items.to_seal) + 1), maker_note(plan)]
         out.append(NoteBlock("Truss maker's design, not yet submitted", tuple(maker),
                              numbered=False))
-    other = [*(f"• Code item with no passing answer: {name}" for name in items.unresolved),
-             *(f"• {name}" for name in items.other)]
-    out.append(NoteBlock("Other open items", tuple(other or ["None."]), numbered=False))
+    other = [*([unresolved_line(items.unresolved)] if items.unresolved else []),
+             *listed((*items.unresolved, *items.other), None)] or ["None."]
+    if line := count_line():
+        other.append(line)
+    out.append(NoteBlock("Selected open items", tuple(other), numbered=False))
     out.append(NoteBlock("Issue status", tuple(_seal_lines(plan)), numbered=False))
     out.append(NoteBlock("Survey status", plan.survey, numbered=False))
     return out

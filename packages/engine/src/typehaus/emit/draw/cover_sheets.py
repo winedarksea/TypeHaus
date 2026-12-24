@@ -32,8 +32,8 @@ from typehaus.emit.draw.schedules.cover import (
 )
 from typehaus.emit.draw.schedules.cover_data import (
     Row,
-    address,
     data_blocks,
+    subtitle,
     survey_status,
     truss_scope,
 )
@@ -109,7 +109,7 @@ def plan_cover(model: ResolvedModel, profile: JurisdictionProfile, report: Check
     name = display_facing(model, facing).upper() if facing else ""
     index = view_index(model)
     plan = CoverPlan(
-        name=model.plan.project.name, address=address(model), survey=survey_status(model),
+        name=model.plan.project.name, address=subtitle(model), survey=survey_status(model),
         items=open_items(checklist, model=model, surveyed=getattr(
             model.plan.project.site, "parcel_basis", None) == "survey"),
         engineering=engineering_status() or engineering_line(checklist),
@@ -124,7 +124,7 @@ def plan_cover(model: ResolvedModel, profile: JurisdictionProfile, report: Check
     ix0, iy0, ix1, iy1 = layout.index
     pages = converge(rest, first_height_in=iy1 - iy0 - HEADING_IN,
                      later_height_in=y1 - y0 - HEADING_IN, width_in=ix1 - ix0)
-    route = route_height(plan.route, layout.route[2] - layout.route[0], pages[0])
+    route = route_height(plan.route, layout.route[2] - layout.route[0])
     return replace(plan, layout=layout.risen(max(pages[0].height_in, route) + HEADING_IN),
                    pages=tuple(pages))
 

@@ -19,7 +19,7 @@ from typehaus.emit.draw.open_items import item_number, register
 from typehaus.emit.draw.pdf_navigation import add_link
 from typehaus.emit.draw.reading_route import START_HERE
 from typehaus.emit.draw.schedules.cover_data import UNDER_NAME, Row
-from typehaus.emit.draw.schedules.cover_index import draw_index, draw_route
+from typehaus.emit.draw.schedules.cover_index import ROUTE_HEAD_PT, draw_index, draw_route
 from typehaus.emit.draw.sheet_furniture import draw_foot_bar
 from typehaus.emit.draw.sheet_geometry import Rect, content_box, keep_out
 from typehaus.emit.draw.sheet_style import (
@@ -90,17 +90,27 @@ def _letter_rows(ax, box: Rect, rows: list[Row], scale: float = 1.0) -> float:
     return column.y
 
 
-def _letter_items(ax, column: Stack, names: tuple[str, ...], first: int | None) -> None:
-    """The names under their numbers; those of one number run on in one entry."""
-    listed: dict[str, list[str]] = {}
+def numbered_items(names: tuple[str, ...], first: int | None) -> list[tuple[str, str]]:
+    """``(mark, names)`` under the register's numbers, else counted from ``first``; those of
+    one number run on in one entry. A name with neither has no mark."""
+    listed: dict[tuple[str, int], list[str]] = {}
     for offset, name in enumerate(sorted(names, key=lambda name: item_number(name) or 0)):
         number = item_number(name) or (first and first + offset)
-        listed.setdefault(f"{number}." if number else f"–{offset}", []).append(name)
-    for mark, said in listed.items():
+        listed.setdefault((f"{number}.", 0) if number else ("", offset), []).append(name)
+    return [(mark, "; ".join(said)) for (mark, _), said in listed.items()]
+
+
+def _letter_items(ax, column: Stack, names: tuple[str, ...], first: int | None) -> None:
+    for mark, said in numbered_items(names, first):
         if ax is not None:
-            ax.text(column.x, column.y, mark if mark[0] != "–" else "–", va="top",
-                    **text_kw(BODY))
-        column.put(BODY, "; ".join(said), hanging=MARK_IN if first or register() else 0.16, gap=0.2)
+            ax.text(column.x, column.y, mark or "–", va="top", **text_kw(BODY))
+        column.put(BODY, said, hanging=MARK_IN if first or register() else 0.16, gap=0.2)
+
+
+def unresolved_line(names: tuple[str, ...]) -> str:
+    """Over the code items with no passing answer: which of the numbers below they are."""
+    numbers = sorted({n for name in names if (n := item_number(name))})
+    return "Code items with no passing answer" + (f": {_runs(numbers)}" if numbers else "")
 
 
 def _runs(numbers: list[int]) -> str:
@@ -120,7 +130,7 @@ def _seal_lines(plan: CoverPlan) -> list[str]:
     """The title block's engineering line, said in full where there is room for it."""
     waiting = len(plan.items.to_seal) + len(plan.items.maker)
     held = register()
-    others = (len(held.holds) - waiting if held is not None
+    others = (sum(hold.permit for hold in held.holds) - waiting if held is not None
               else len(plan.items.unresolved) + len(plan.items.other))
     if not plan.engineering.startswith("ENGINEERING NOT SEALED"):
         return [plan.engineering.removesuffix("SEE G-001").rstrip(" ,-")]
@@ -189,9 +199,7 @@ def maker_note(plan: CoverPlan) -> str:
 def _other_list(ax, box: Rect, items: OpenItems, _plan: CoverPlan) -> float:
     column = Stack(ax, box[0], box[3], box[2] - box[0])
     if items.unresolved:   # one run of numbers: which are code items is said over it
-        numbers = sorted({n for name in items.unresolved if (n := item_number(name))})
-        column.put(BODY_HEAD, "Code items with no passing answer"
-                   + (f": {_runs(numbers)}" if numbers else ""), ink=WARNING)
+        column.put(BODY_HEAD, unresolved_line(items.unresolved), ink=WARNING)
     _letter_items(ax, column, (*items.unresolved, *items.other), None)
     if not (items.unresolved or items.other):
         column.put(BODY, "None.")
@@ -204,7 +212,7 @@ def _other_list(ax, box: Rect, items: OpenItems, _plan: CoverPlan) -> float:
 #: (heading, lettering)
 OPEN_LISTS = (("ENGINEERING NOT YET SEALED", _seal_list),
               ("TRUSS MAKER'S DESIGN, NOT YET SUBMITTED", _maker_list),
-              ("OTHER OPEN ITEMS", _other_list))
+              ("SELECTED OPEN ITEMS", _other_list))
 
 
 def cover_box(size: tuple[float, float]) -> Rect:
@@ -257,11 +265,11 @@ def lay_out(size: tuple[float, float], blocks, plan: CoverPlan) -> CoverLayout:
         data=data, lists=lists, status=status, survey=survey)
 
 
-def _open_block(ax, box: Rect, heading: str) -> Rect:
+def _open_block(ax, box: Rect, heading: str, pt: float = HEADING.pt) -> Rect:
     """Rule and heading; what is left of ``box``."""
     x0, y0, x1, y1 = box
     ax.plot([x0, x1], [y1, y1], color=INK, linewidth=OBJECT_PEN)
-    ax.text(x0, y1 - 0.09, heading, va="top", **text_kw(HEADING))
+    ax.text(x0, y1 - 0.09, heading, va="top", **text_kw(HEADING, fontsize=pt))
     return x0, y0, x1, y1 - HEADING_IN
 
 
@@ -292,9 +300,8 @@ def _write_cover(pdf, model: ResolvedModel, number: str, title: str, *,
         if plan.facing:
             _elevation(fig, ax, model, number, at.elevation, plan)
         if plan.route:
-            inner = _open_block(ax, at.route, START_HERE)
-            draw_route(ax, number, plan.route, plan.pages[0], x0=inner[0], x1=inner[2],
-                       top=inner[3])
+            inner = _open_block(ax, at.route, START_HERE, ROUTE_HEAD_PT)
+            draw_route(ax, number, plan.route, x0=inner[0], x1=inner[2], top=inner[3])
         inner = _open_block(ax, at.index, "SHEET INDEX")
         draw_index(ax, number, plan.pages[0], x0=inner[0], x1=inner[2], top=inner[3])
         for rect, (heading, rows) in zip(at.data, plan.blocks[UNDER_NAME:], strict=True):
