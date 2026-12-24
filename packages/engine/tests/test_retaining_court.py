@@ -618,3 +618,13 @@ def test_a_court_with_no_ground_snow_is_incomplete_not_graded_dry(catlin_plan) -
     record = _results(_with_site(catlin_plan, ground_snow_load_psf=None))[f"{KIND}/W-SG-ARCH"]
     assert record.status is Status.INCOMPLETE
     assert any("Site.ground_snow_load_psf" in gap for gap in record.missing)
+
+
+def test_a_changed_ground_snow_stales_the_courts_seal(catlin_plan) -> None:
+    """50 to 70 psf moved the snow row alone, under an unmoved fingerprint."""
+    from typehaus.engineering import fingerprint
+
+    sealed = _results(catlin_plan)[f"{KIND}/W-SG-ARCH"]
+    moved = _results(_with_site(catlin_plan, ground_snow_load_psf=70.0))[f"{KIND}/W-SG-ARCH"]
+    assert round(moved.governing.ratio, 2) == round(sealed.governing.ratio, 2)
+    assert fingerprint(moved) != fingerprint(sealed)

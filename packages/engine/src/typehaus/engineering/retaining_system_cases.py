@@ -262,9 +262,15 @@ def grade(ctx, ref: str, walls: list, built_by_pcf: dict, soil) -> tuple[Graded 
             notes.append(f"REPORTED, not graded — {case.label}: FS {value:.2f} at "
                          f"{pcf:.0f} pcf. {how}")
     body110 = fs["dry"][0][2]
+    wind = levels["wind"]
     inputs = (Quantity("stone_unit_weight", STONE_PCF, "pcf", 1.0),
               Quantity("body_weight_110", body110.weight(), "lb", 1.0),
-              Quantity("body_resultant_110", body110.resultant(), "lb", 1.0))
+              Quantity("body_resultant_110", body110.resultant(), "lb", 1.0),
+              Quantity("ground_snow", levels["snow"].snow_psf, "psf", 0.1),
+              Quantity("wind_across", wind.wind_lb, "lb", 1.0),
+              Quantity("wind_along", wind.wind_along_lb, "lb", 1.0),
+              Quantity("flood_level", levels["flooded court"].level_ft, "ft", 0.01),
+              Quantity("soakaway_lip", levels["deep, soakaway full"].level_ft, "ft", 0.01))
     return Graded(tuple(states), tuple(pending), tuple(notes + tables), inputs, dry,
                   mobilised, restraint, bases=tuple(bases)), []
 

@@ -56,7 +56,7 @@ FINGERPRINTS = {
     "rafter/RF-BW-CANOPY": None,
     "rafter/RF-GARAGE": None,
     # re-derived by the structure lane (§15n)
-    "retaining_system/W-SG-ARCH": '984583ec50c3db47',
+    "retaining_system/W-SG-ARCH": '2cf027cf6f2c6704',
     # re-derived by the structure lane (§15n)
     "retaining_wall/W-SG-E2": 'e60c4a1104818100',
     # re-derived by the structure lane (§15n)
