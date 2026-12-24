@@ -121,7 +121,8 @@ def test_starter_escape_windows_open_far_enough_and_a_short_one_would_say_so(sta
         escape, clear = units.columns.index("ESCAPE"), units.columns.index("NET CLEAR")
         said = {(row[escape].partition(";")[0], row[clear].startswith("About "))
                 for row in units.rows if row[escape] != "—"}
-        items = [row[1] for row in tables["OPEN ITEMS ON THIS SHEET"].rows]
+        open_items = tables.get("OPEN ITEMS ON THIS SHEET")   # none left, no table
+        items = [row[1] for row in open_items.rows] if open_items else []
         return units, said, [text for text in items if "Escape windows too small" in text]
 
     model, _ = resolve(load_plan(starter_dir).plan)

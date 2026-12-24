@@ -150,8 +150,9 @@ def test_the_underside_boards_the_straight_flight_and_never_the_boxes(model, sta
     ceiling = next(c.z0_m for c in model.ceilings if c.room_ref == "RM-STUDY")
     faces = [m for key, m in boards.items() if "-face-" in key]
     assert faces and max(m.z1_m for m in faces) <= ceiling + 1e-4
-    # The head cut stands above the ceiling butting it: concealed, so no return.
-    assert "soffit-flight-head" not in boards
+    # 14.84" plumb (11 7/8" at 7 1/2:10) puts the board's foot at 224.875", under the 227.5" ceiling.
+    head = boards["soffit-flight-head"]
+    assert (head.z0_m, head.z1_m) == pytest.approx((inch(224.875).meters, ceiling), abs=1e-4)
     [flight] = [u for u in stair.undersides if u.role == "flight"]
     assert len(flight.free_edges) == 2 and flight.coating == "latex-paint"
 

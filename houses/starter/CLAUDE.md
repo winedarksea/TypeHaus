@@ -118,7 +118,9 @@ at D-108 by derivation; D-108 swings in, so its three risers climb straight to t
 (`plan/earthwork.py`), and drop under the slab at each overhead door. AL-Kitchen-CO is the
 R315.2.1 alarm. Where the garage meets the house (decision 174) is derived: the siding stops
 over the garage roofing, flashing and the snow drift follow, and the 9' door headers read a
-published row (`notes/garage_reads.md`). Open: the stone under SL-G-FLOOR is deeper than
+published row (`notes/garage_reads.md`). The front is Method CS-G with no corner return at the house, so
+its house end takes an HTT4 over a cast SSTB16 (decision 197); the door wall is
+`GARAGE_DOOR_WALL_2X4_ZIP_VINYL`. Open: the stone under SL-G-FLOOR is deeper than
 R506.2.1's 24", so it waits on the building official (`BackfillZone.approval`).
 
 ## Two rain gardens take the roof

@@ -3235,19 +3235,19 @@
       "node": "polyline",
       "points": [
         [
-          170.25,
+          171.75,
           -102.40204724409449
         ],
         [
-          170.25,
-          -66.50224409448819
-        ],
-        [
           171.75,
           -66.50224409448819
         ],
         [
-          171.75,
+          173.25,
+          -66.50224409448819
+        ],
+        [
+          173.25,
           -102.40204724409449
         ]
       ],
@@ -3311,12 +3311,80 @@
       "node": "polyline",
       "points": [
         [
-          171.6712598425197,
-          -70.38807086614173
+          171.8287401574803,
+          -95.95909448818898
+        ],
+        [
+          170.25,
+          -95.95909448818898
+        ],
+        [
+          170.25,
+          -94.95909448818897
+        ],
+        [
+          171.8287401574803,
+          -94.95909448818897
+        ]
+      ],
+      "layer": "A-WALL-BEYD",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": null,
+      "tag": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          190.82874015748033,
+          -95.95909448818898
+        ],
+        [
+          173.1712598425197,
+          -95.95909448818898
+        ]
+      ],
+      "layer": "A-WALL-BEYD",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": null,
+      "tag": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          173.1712598425197,
+          -94.95909448818897
         ],
         [
           190.82874015748033,
-          -70.38807086614173
+          -94.95909448818897
+        ]
+      ],
+      "layer": "A-WALL-BEYD",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": null,
+      "tag": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          211.32874015748033,
+          -95.95909448818898
+        ],
+        [
+          192.17125984251967,
+          -95.95909448818898
         ]
       ],
       "layer": "A-WALL-BEYD",
@@ -3332,11 +3400,183 @@
       "points": [
         [
           192.17125984251967,
-          -70.38807086614173
+          -94.95909448818897
         ],
         [
           211.32874015748033,
-          -70.38807086614173
+          -94.95909448818897
+        ]
+      ],
+      "layer": "A-WALL-BEYD",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": null,
+      "tag": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          171.8287401574803,
+          -102.07330708661416
+        ],
+        [
+          170.25,
+          -102.07330708661416
+        ],
+        [
+          170.25,
+          -95.95909448818898
+        ],
+        [
+          171.8287401574803,
+          -95.95909448818898
+        ]
+      ],
+      "layer": "A-WALL-BEYD",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": null,
+      "tag": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          190.82874015748033,
+          -102.07330708661416
+        ],
+        [
+          173.1712598425197,
+          -102.07330708661416
+        ]
+      ],
+      "layer": "A-WALL-BEYD",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": null,
+      "tag": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          173.1712598425197,
+          -95.95909448818898
+        ],
+        [
+          190.82874015748033,
+          -95.95909448818898
+        ]
+      ],
+      "layer": "A-WALL-BEYD",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": null,
+      "tag": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          211.32874015748033,
+          -102.07330708661416
+        ],
+        [
+          192.17125984251967,
+          -102.07330708661416
+        ]
+      ],
+      "layer": "A-WALL-BEYD",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": null,
+      "tag": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          192.17125984251967,
+          -95.95909448818898
+        ],
+        [
+          211.32874015748033,
+          -95.95909448818898
+        ]
+      ],
+      "layer": "A-WALL-BEYD",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": null,
+      "tag": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          170.25,
+          -95.03783464566929
+        ],
+        [
+          170.25,
+          -71.08425196850393
+        ],
+        [
+          171.8287401574803,
+          -71.08425196850393
+        ]
+      ],
+      "layer": "A-WALL-BEYD",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": null,
+      "tag": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          173.1712598425197,
+          -71.08425196850393
+        ],
+        [
+          190.82874015748033,
+          -71.08425196850393
+        ]
+      ],
+      "layer": "A-WALL-BEYD",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": null,
+      "tag": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          192.17125984251967,
+          -71.08425196850393
+        ],
+        [
+          211.32874015748033,
+          -71.08425196850393
         ]
       ],
       "layer": "A-WALL-BEYD",
@@ -3455,7 +3695,31 @@
       "node": "polyline",
       "points": [
         [
-          171.6712598425197,
+          170.25,
+          -71.16299212598425
+        ],
+        [
+          170.25,
+          -66.50224409448819
+        ],
+        [
+          171.8287401574803,
+          -66.50224409448819
+        ]
+      ],
+      "layer": "A-WALL-BEYD",
+      "lineweight": 0.13,
+      "linetype": "CONTINUOUS",
+      "closed": false,
+      "uid": null,
+      "tag": null
+    },
+    {
+      "space": "model",
+      "node": "polyline",
+      "points": [
+        [
+          173.1712598425197,
           -66.50224409448819
         ],
         [
@@ -28210,7 +28474,7 @@
         339.375,
         31.025590551181104
       ],
-      "content": "LIVING",
+      "content": "GREAT ROOM",
       "height": 10.666666666666666,
       "height_pt": 12.0,
       "rotation": 0.0,
