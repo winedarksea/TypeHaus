@@ -69,6 +69,22 @@ def test_an_edit_to_a_settings_file_rebuilds_a_house_that_builds(tmp_path: Path)
     assert not is_project_source_change(tmp_path, tmp_path / "prices.toml")
 
 
+def test_only_a_configured_underlay_is_served(house: Path):
+    testclient = pytest.importorskip("fastapi.testclient")
+    from typehaus.server.app import create_app
+
+    for name in ("page one.png", "private.png"):
+        (house / name).write_bytes(b"PNG")
+    with (house / "preferences.toml").open("a") as file:
+        file.write('\n[[underlay]]\npath = "page one.png"\nstorey = "main"\n'
+                   'width_m = 10.0\nheight_m = 8.0\n')
+    with testclient.TestClient(create_app(house)) as c:
+        (underlay,) = c.get("/model").json()["underlays"]
+        assert c.get(underlay["url"]).content == b"PNG"
+        assert c.get("/underlay/private.png").status_code == 403
+        assert c.get("/underlay/preferences.toml").status_code == 403
+
+
 def test_model_contract_carries_opening_product_and_handing(client):
     c, _ = client
     model = c.get("/model").json()
