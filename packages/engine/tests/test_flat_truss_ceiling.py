@@ -1,4 +1,4 @@
-"""A single-storey room's ceiling is the board under the roof over it, not the first roof listed."""
+"""The ceiling a room, an alarm and a light read where a roof, not a deck, is overhead."""
 
 from __future__ import annotations
 
@@ -8,8 +8,12 @@ from test_roof_eave_blocking import PLATE_TOP_FT, _plan
 from typehaus.model import (
     Alarm,
     Assembly,
+    ElectricalDevice,
+    FollowRoof,
     Layer,
     LayerFunction,
+    Mount,
+    MountKind,
     Node,
     Roof,
     Room,
@@ -19,7 +23,7 @@ from typehaus.model import (
     inch,
     pt,
 )
-from typehaus.model.enums import AlarmKind, Occupancy
+from typehaus.model.enums import AlarmKind, DeviceKind, Occupancy
 from typehaus.resolve import resolve
 
 
@@ -89,3 +93,31 @@ def test_an_alarm_hangs_from_the_face_over_it_not_the_rooms_lowest():
     for corner, z in (((12, 8), board), ((4, 4), ft(7).meters)):  # beside the box, under it
         model, _ = resolve(_ranch(_soffit(ft(7), *corner), alarm))
         assert model.alarm_heads[0].z == pytest.approx(z)
+
+
+def _light(**mount):
+    return ElectricalDevice(uid="ED00000001", tag="ED-LT", kind=DeviceKind.LIGHT,
+                            room="RM-BED", position=pt(ft(10), ft(3)),
+                            mount=Mount(kind=MountKind.CEILING, **mount))
+
+
+@pytest.mark.parametrize("flat_at", [
+    None,  # 4' south of the ridge, so 2' under it at 6:12
+    ft(9.5),  # the flat caps the slope there
+])
+def test_a_ceiling_light_with_no_height_hangs_from_the_slope_over_it(flat_at):
+    from typehaus.resolve.roof_geometry import roof_underside_depth_m
+
+    follows = FollowRoof(roof_ref="RF", flat_at=flat_at)
+    model, _ = resolve(_ranch(_light(), frame="rafter", ceiling=follows))
+    light = next(o for o in model.canvas_objects if o.tag == "ED-LT")
+    roof = model.roofs[0]
+    slope = roof.ridge_z_m - ft(2).meters - roof_underside_depth_m(model, roof, "RM-BED")
+    assert light.z_m == pytest.approx(slope if flat_at is None else flat_at.meters)
+
+
+def test_a_ceiling_light_under_a_roof_with_no_underside_is_an_error():
+    plan = _ranch(_light(), frame="rafter", ceiling=FollowRoof(roof_ref="RF-GONE"))
+    _, findings = resolve(plan)
+    (finding,) = [f for f in findings if f.check_id == "integrity.ceiling_mount"]
+    assert finding.element_tags == ("ED-LT",) and "RF-GONE" in finding.message

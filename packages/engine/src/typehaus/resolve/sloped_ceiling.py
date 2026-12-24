@@ -12,6 +12,7 @@ from typing import Any
 
 from shapely.geometry import LineString, Polygon
 
+from typehaus.findings import Finding, element_error
 from typehaus.model.refs import FollowRoof
 from typehaus.resolve.ceiling_over import room_roof_over
 from typehaus.resolve.coatings import layer_depth_m
@@ -92,6 +93,25 @@ def follow_roof_face_at(model: ResolvedModel, room_tag: str | None, xy: tuple[fl
         if flat < z:
             return flat, None
     return z, roof
+
+
+def sloped_mount_face(model: ResolvedModel, item: Any, room_tag: str | None,
+                      xy: tuple[float, float]) -> tuple[float | None, list[Finding]]:
+    """The slope a ceiling mount with no stated height hangs from, or why it has none.
+
+    ``(None, [])`` for a room that follows no roof: its caller keeps the storey default.
+    """
+    room = model.plan.by_tag(room_tag) if room_tag else None
+    ceiling = getattr(room, "ceiling", None)
+    if not isinstance(ceiling, FollowRoof):
+        return None, []
+    face = follow_roof_face_at(model, room_tag, xy)
+    if face is not None:
+        return face[0], []
+    return None, [element_error(
+        "integrity.ceiling_mount", f"{item.tag} hangs from {room_tag}'s ceiling, which follows "
+        f"roof {ceiling.roof_ref}, and that roof gives no underside to hang from: author its "
+        "mount elevation, or the roof assembly's framing", item.tag)]
 
 
 def sloped_plane(model: ResolvedModel, plan: Any, ceiling: ResolvedCeiling) -> SlopedPlane | None:
