@@ -12,6 +12,10 @@ stand apart from it, each across a gap:
   porch, balcony) inside arched concrete garden walls. The balcony sits on two treated
   glulams carried by four 12" round cast corner columns, fixed at their bases.
 
+- **Lot rule (owner, 2026-12-24):** buy a St Paul lot with the street on the south and an alley
+  on the north, or a lot in a city that allows a front garage. No redesign either way. (St Paul
+  63.501(b)(2) keeps a garage from standing nearer the front lot line than the house.) The
+  parcel in `plan/site.py` is a placeholder until then.
 - **Spatial program:** walkout basement (sauna opening onto the sunken garden, gym,
   playroom/theater, workshop, bath, furnace room, battery closet); open living, dining and
   kitchen on the main floor with a main-floor bedroom suite, powder room, laundry, mudroom

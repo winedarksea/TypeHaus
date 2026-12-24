@@ -15,9 +15,11 @@ from typehaus.emit.draw.structural_common import feet_inches
 from typehaus.emit.draw.trade_sheet import glyphs, marks
 from typehaus.emit.draw.trade_sheet.place import Labels
 from typehaus.emit.draw.trade_sheet.sheet import swatch
+from typehaus.model.placeable_symbols._yard_hydrant_config import HYDRANT_SYMBOLS
 from typehaus.model.project import Site
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.building_enclosures import foundation_enclosures
+from typehaus.resolve.landscape import espalier_ring
 from typehaus.resolve.lot_falls import paving_falls, spot_falls
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.overlay import difference, union_all
@@ -106,6 +108,15 @@ def slope_figures(labels: Labels, falls: list) -> None:
         labels.near(spots_along, figure, clear_in=0.06, style=NOTE)
 
 
+def _under_hydrants(model: ResolvedModel, tag: str) -> bool:
+    """Whether a soakaway takes only hydrants' own drainage: the stone a barrel drains into."""
+    types = {t.tag: t for t in model.plan.library.fixture_types}
+    fed = [model.plan.by_tag(ref) for ref in getattr(model.plan.by_tag(tag), "inlet_refs", ())]
+    return bool(fed) and all(
+        getattr(types.get(getattr(f, "type_ref", "")), "plan_symbol", None) in HYDRANT_SYMBOLS
+        for f in fed)
+
+
 def water(c: Canvas, model: ResolvedModel, covered) -> list:
     """Downspouts, their buried pipes, drywells and area drains, outside the buildings."""
     out = []
@@ -120,8 +131,11 @@ def water(c: Canvas, model: ResolvedModel, covered) -> list:
         elif category in ("drywell", "area_drain"):
             draw_shape(c, shape, STORM, PROFILE, glyphs.WHITE,
                    "DASHED" if category == "drywell" else "CONTINUOUS", 9.0)
-            out.append(((shape.centroid.x, shape.centroid.y),
-                        "DRYWELL" if category == "drywell" else "AREA DRAIN"))
+            word = "AREA DRAIN"
+            if category == "drywell":
+                word = ("STONE BED UNDER YARD HYDRANT" if _under_hydrants(model, solid.tag)
+                        else "DRYWELL")
+            out.append(((shape.centroid.x, shape.centroid.y), word))
         elif category == "downspout":
             glyphs.closed(c, glyphs.square((shape.centroid.x, shape.centroid.y),
                                            0.045 * c.per), STORM, fill=glyphs.INK)
@@ -181,7 +195,9 @@ def planting(c: Canvas, model: ResolvedModel) -> list:
     specimens = {e.tag for e in model.plan.all_elements() if isinstance(e, Plant)}
     for plant in model.plants:
         at = to_in(plant.position)
-        if plant.source_ref in specimens:
+        if plant.training == "espalier":
+            draw_shape(c, ring_in(espalier_ring(plant)), PLANT, PROFILE, soft=_OVER_PLANT)
+        elif plant.source_ref in specimens:
             c.line(glyphs.ring(at, plant.spread_m / M_PER_IN / 2.0), PLANT, PROFILE, closed=True,
                    soft=_OVER_PLANT)
         else:
@@ -201,10 +217,12 @@ def plant_names(labels: Labels, model: ResolvedModel) -> None:
         if plant.source_ref in specimens:
             word = marks.brief(named.get(plant.type_ref, "plant").split(",")[0])
             word += " tree" if plant.type_ref in trees and "tree" not in word.lower() else ""
+            word = f"espaliered {word}" if plant.training == "espalier" else word
             groups.setdefault((word.upper(), round(plant.position[0])), []).append(plant)
     for (word, _x), plants in groups.items():
         # Off the circle, which is the plant's own spread.
-        wide = max(p.spread_m for p in plants) / M_PER_IN / 2.0 / labels.c.per
+        wide = max(0.0 if p.training == "espalier" else p.spread_m
+                   for p in plants) / M_PER_IN / 2.0 / labels.c.per
         labels.near([to_in(p.position) for p in plants],
                     f"{len(plants)} {_plural(word)}" if len(plants) > 1 else word,
                     clear_in=wide + 0.03, style=NOTE)
@@ -229,7 +247,10 @@ def key(site: Site, basins: bool, erosion: bool, utilities: bool, slopes: bool,
     if pocket_points(model):
         rows.append((_pocket_sample, "Planting pocket in the paving"))
     if list(model.plan.elements_of_kind("Trellis")):
-        rows.append((swatch(PLANT, PROFILE, "CONTINUOUS"), "Trellis, posts and wires"))
+        trained = any(p.training == "espalier" for p in model.plants)
+        rows.append((swatch(PLANT, PROFILE, "CONTINUOUS"),
+                     "Trellis; an espaliered tree is the flat bar on it" if trained
+                     else "Trellis, posts and wires"))
     if utilities:
         rows.append((swatch("C-UTIL-SEWER", PROFILE, "CENTER"), "Buried utility, to its entry"))
     if any(s.kind == "grade" for s in site.spot_elevations):

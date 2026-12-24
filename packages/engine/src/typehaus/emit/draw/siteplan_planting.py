@@ -14,7 +14,7 @@ from typehaus.emit.draw.scene import Polyline, SceneBuilder
 from typehaus.emit.draw.typography import DIM_TEXT_PT
 from typehaus.model.landscape import Plant, RainGarden, Trellis
 from typehaus.resolve.geometry import circle_outline
-from typehaus.resolve.landscape import trellis_post_stations
+from typehaus.resolve.landscape import espalier_ring, trellis_post_stations
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.rain_garden import floor_ring
 
@@ -28,9 +28,11 @@ def emit_site_planting(builder: SceneBuilder, model: ResolvedModel) -> None:
     for plant in sorted(model.plants, key=lambda p: p.tag):
         x, y = plant.position
         if plant.source_ref in specimens:
+            ring = (espalier_ring(plant) if plant.training == "espalier"
+                    else circle_outline((x, y), plant.spread_m / 2, 24))
             builder.add(Polyline(
-                points=tuple(_in(p) for p in circle_outline((x, y), plant.spread_m / 2, 24)),
-                closed=True, layer="L-PLNT", lineweight=PROFILE, tag=plant.tag))
+                points=tuple(_in(p) for p in ring), closed=True, layer="L-PLNT",
+                lineweight=PROFILE, tag=plant.tag))
             add_point_label(builder, key=f"plant-{plant.tag}", text=plant.tag,
                             target=_in((x, y)), layer="L-PLNT", height_pt=DIM_TEXT_PT,
                             priority=30)
