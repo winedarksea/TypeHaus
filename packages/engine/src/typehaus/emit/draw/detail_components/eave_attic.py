@@ -1,7 +1,7 @@
 """What an eave carries past its trim: the ice barrier under the shingles, and in a truss
 attic the vent baffle the blown fill stops against, with the air path over it.
 
-The baffle stands where IRC R806.3 holds the fill off the deck (``VENT_SPACE_M``), which is
+The baffle stands where IRC R806.3 holds the fill off the deck (``baffle_gap_m``), which is
 where ``resolve/attic_insulation.py`` tapers it.
 """
 
@@ -11,13 +11,14 @@ from typehaus.emit.draw.detail_components.config import ICE, LAYER
 from typehaus.emit.draw.detail_components.eave_labels import Anchor
 from typehaus.emit.draw.detail_components.stack_dimensions import dim
 from typehaus.emit.draw.lineweights import CUT_HEAVY, PROFILE
+from typehaus.emit.draw.plan_labels import inches_fraction
 from typehaus.emit.draw.scene import IRNode, Polyline
 from typehaus.emit.draw.typography import feet_inches_8th
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.framing.roof_gable import ROOF_TRUSS_CATEGORY
 from typehaus.resolve.ice_barrier import ice_barrier_of, ice_barrier_run
 from typehaus.resolve.roof_geometry import roof_height_at, roof_slope_factor
-from typehaus.resolve.roof_vent_paths import VENT_SPACE_M
+from typehaus.resolve.roof_vent_paths import attic_fill_depth_m, baffle_gap_m
 
 Entry = tuple[Anchor, str]
 _PAST_FILL_IN = 6.0     #: how far a baffle runs up past the fill's level top
@@ -66,13 +67,16 @@ def vent_baffle(model, roof, direction: str, station: float, crop, clad_out: flo
                 out_sign: float) -> tuple[list[IRNode], list[Entry]]:
     """The baffle from the wall's outer face up to past the fill, in a truss attic whose
     soffit is vented; nothing where the attic holds no fill."""
+    from typehaus.emit.draw.schedules.component_words import material_name
+
     trim = getattr(model.plan.by_tag(roof.tag), "eave_trim", None)
     base = min((m.z0_m for m in roof.members if m.category == ROOF_TRUSS_CATEGORY
                 and m.truss is not None), default=None)
-    fill = _fill_depth(model, roof)
+    fill = attic_fill_depth_m(model.plan, roof)
     if base is None or fill is None or trim is None or not trim.soffit_vented:
         return [], []
-    drop = VENT_SPACE_M * roof_slope_factor(roof)
+    gap = baffle_gap_m(model.plan)
+    drop = gap * roof_slope_factor(roof)
 
     def under(u: float) -> float:
         return roof_height_at(roof, _xy(direction, station, u)) - drop
@@ -83,11 +87,15 @@ def vent_baffle(model, roof, direction: str, station: float, crop, clad_out: flo
         u -= out_sign * step
     end = min(max(u - out_sign * _PAST_FILL_IN * M_PER_IN, crop[0][0]), crop[1][0])
     points = tuple((v / M_PER_IN, under(v) / M_PER_IN) for v in (start, end))
-    rating = getattr(_standard(model), "baffle_nfa_in2_per_bay", None)
-    words = (f"vent baffle in each truss bay, soffit to attic: {VENT_SPACE_M / M_PER_IN:g}\" "
+    standard = _standard(model)
+    rating = getattr(standard, "baffle_nfa_in2_per_bay", None)
+    chosen = getattr(standard, "baffle_material", "")
+    each = {1: "one"}.get(count := getattr(standard, "baffles_per_bay", 1), str(count))
+    words = ((f"{material_name(model, chosen)}, {each} in" if chosen else "vent baffle in")
+             + f" each truss bay, soffit to attic: {inches_fraction(gap / M_PER_IN)} "
              "clear under the deck, fill below it"
              + (f", {rating:g} sq in of airway a bay" if rating else "")
-             + ", product not chosen")
+             + ("" if chosen else ", product not chosen"))
     middle = start + (end - start) * 0.25
     return ([Polyline(points=points, layer=LAYER, lineweight=PROFILE, tag=BAFFLE)],
             [((middle / M_PER_IN, under(middle) / M_PER_IN), words)])
@@ -123,9 +131,3 @@ def _layers(model, roof):
 def _deck_top(model, roof) -> float:
     return sum(la.thickness.meters for la in _layers(model, roof)
                if la.function.value == "sheathing")
-
-
-def _fill_depth(model, roof) -> float | None:
-    fills = [f for la in _layers(model, roof) if la.function.value == "structure"
-             for f in la.cavity_fills]
-    return sum(f.thickness.meters for f in fills if f.thickness is not None) or None

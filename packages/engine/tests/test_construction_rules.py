@@ -14,6 +14,8 @@ phantom concrete rectangle in every building section.
 
 from __future__ import annotations
 
+import dataclasses
+
 import pytest
 from shapely.geometry import Polygon
 
@@ -64,6 +66,40 @@ def test_returns_emit_no_solids(catlin_model) -> None:
     assert return_uids  # the guard is only meaningful if returns exist at all
     assert not [s for s in catlin_model.solids if s.uid in return_uids]
     assert not [s for s in catlin_model.solids if s.category.startswith("return:")]
+
+
+def test_a_rim_shared_by_two_decks_is_foamed_once(catlin_model) -> None:
+    """The plant room's two walls each cross two bands, and two decks meet in each band."""
+    foam = [r for r in catlin_model.construction_returns if r.tag == "CR-PLANT-RIM-FOAM"]
+    assert len({(r.element_tags[0], r.z1_m) for r in foam}) == len(foam) == 4
+    (row,) = [r for r in construction_returns_takeoff(catlin_model)
+              if r["category"] == "rim-spray-foam"]
+    assert row["length_ft"] == pytest.approx(50.2, abs=0.1)
+
+
+def test_a_rim_batt_takes_a_deck_and_never_a_room(catlin_model) -> None:
+    """A wet room's rim holds foam alone; a deck's batt counts the walls standing on it, not
+    the ones under it."""
+    from typehaus.model import ConstructionRule
+    from typehaus.resolve.construction import apply_construction_rules
+    from typehaus.resolve.construction_rim import _find_rim_cavity_batt
+
+    def rule(scope):
+        return ConstructionRule(tag="T", applies_to="wall:rim_cavity_batt", kind="blocking",
+                                scope_ref=scope)
+
+    batts = list(_find_rim_cavity_batt(catlin_model, rule("FS-S-WEST")))
+    assert batts and {r.storey for r in batts} == {"second"}
+    assert not any(r.air_vapor_continuity for r in batts)
+
+    assert not list(_find_rim_cavity_batt(catlin_model, rule("RM-S-PLANT")))
+    library = catlin_model.plan.library.model_copy(
+        update={"construction_rules": (rule("RM-S-PLANT"),)})
+    plan = catlin_model.plan.model_copy(update={"library": library})
+    model = dataclasses.replace(catlin_model, plan=plan, construction_returns=[],
+                                solids=list(catlin_model.solids))
+    (finding,) = apply_construction_rules(model)
+    assert finding.check_id == "integrity.construction_rule" and not model.construction_returns
 
 
 def test_returns_contribute_takeoff_rows(catlin_model) -> None:

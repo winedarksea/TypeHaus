@@ -5,7 +5,7 @@ Two junction kinds, two recipe ids:
 * ``rim-band-air-seal`` (``storey_stack:rim:*``) — the floor band interrupts the sheathing,
   so the air-control layer has to be carried across it. Reference: the basement→framed
   notes' "prioritize air sealing at sill plate" applied at every floor line, not just the
-  first. Foam is drawn only where the house specifies it (``wall:rim_cavity_foam``).
+  first. Foam is drawn only where the house specifies it (``wall:rim_cavity_foam``, ``_batt``).
 * ``stack-width-shelf`` (``stack_width_change:*``) — a wall stepping in over a wider wall
   leaves a horizontal ledge in the weather. Reference: the basement detail's flashed step
   from the 12" foundation with 4" of CI up to the framed wall on the sheathing plane.

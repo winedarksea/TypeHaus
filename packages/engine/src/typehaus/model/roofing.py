@@ -79,6 +79,12 @@ class RoofingStandard(Element):
     # The rafter-bay vent baffle's net free area per bay (R806.3's channel is the depth the
     # assembly's cavity fills leave; this is what flows through it).
     baffle_nfa_in2_per_bay: float | None = None
+    # The baffle bought: its material (empty prints "not chosen" and bills none), the air
+    # channel it holds under the deck, square to it (None: R806.3's 1"), and how many a bay takes
+    # at each eave.
+    baffle_material: str = ""
+    baffle_air_gap: Length | None = None
+    baffles_per_bay: int = 1
     # Sidewall step flashing (R905.2.8.3) and front-wall apron legs, maker read.
     step_flashing_leg: Length = inch(4)
     apron_wall_leg: Length | None = None

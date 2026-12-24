@@ -121,8 +121,17 @@ south-centre Entry keeps the pair on W-125's plumbing wall and the front door's 
 <!-- structure lane -->
 - **Trusses:** 2x4 SPF raised-heel, 8:12, clear span 26' between W-20x/W-203x, 24" o.c., 24"
   eaves, 12" rakes on outlookers; the gables are gable-end trusses over flat-topped walls.
-- **Heel 15.5":** R-49 over the plate with the R806.3 1" baffle space; R-60 (17.3" blown
-  cellulose) in the field. MN footnote j asks a 6" minimum heel.
+- **Heel 15.5":** the AccuVent baffle's 1 1/2" channel is 1.8" plumb at 8:12, which leaves 13.7"
+  of cellulose over the plate's outer face: not R-49 (14.3") but over R-38 (11.2"), uncompressed.
+  IECC R402.2.1 accepts that for R-49, and MN 1322.0402 does not amend it (rule page and a later
+  edition's model text read 2026-12-24; the 2012 book itself not opened). It does not hold for the
+  U-factor or total-UA paths. R-60 (17.3" blown) from 5 1/2" inboard. MN footnote j asks a 6"
+  minimum heel.
+- **Rims:** 2" FROTH-PAK (R-12) and an unfaced R-13 batt inboard at both floors, ZIP-R3 outside:
+  R-25+3 against R-20. The foam is the retarder, 0.8 perm (Class II). A month-by-month balance
+  (35% RH inside, the board read as OSB) does cross at the foam's cold face from December to
+  March: at most 0.02 lb/sf against a board of about 4 lb/sf, dry again by May. Without the batt
+  it is 0.008. No check grades a rim's condensation.
 - **Uplift (R802.11):** 115 mph, Exp. B, >= 5:12, 24" o.c. The engine reads the 28' row
   without interpolating: 176 lb (158 at 24', 176 at 28'). H2.5A SPF 615 lb, three-nail
   reduced row 260 lb, so the heel closes whatever the nailing. The order specifies 200 lb a

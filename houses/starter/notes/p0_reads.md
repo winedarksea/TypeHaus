@@ -154,7 +154,9 @@ space above the insulation):
 | R-49 (code, Table R402.1.1) | 14.3" | 15.3" | **15.5"** |
 | R-60 full depth | 17.3" | 18.3" | 18.5" |
 
-At 8:12, R-60 depth is reached 3" x 18/12 = 4.5 ft inboard of the plate in the R-49 case.
+At 8:12, R-60 depth is reached 3" x 12/8 = 4.5 in inboard of the plate in the R-49 case.
+*(Corrected 2026-12-24: the baffle bought holds 1 1/2", not 1", so 13.7" is over the plate: R-38
+uncompressed, not R-49. It passes on R402.2.1's R-38 allowance; `starter_basis.md` §3.)*
 **Pick: `heel_height` = 15.5"**: it gives R-49 at the eave on the table value itself, with no
 reliance on the R-38 allowance whose MN text was not read, and R-60 over the field. If the owner
 wants R-60 at the edge, 18.5".

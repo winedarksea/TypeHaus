@@ -46,7 +46,12 @@ from typehaus.resolve.construction_corners import (
     _find_porch_masonry_return,
     _find_sauna_liner_return,
 )
-from typehaus.resolve.construction_rim import _find_rim_cavity_foam
+from typehaus.resolve.construction_rim import (
+    RIM_BATT,
+    _find_rim_cavity_batt,
+    _find_rim_cavity_foam,
+    deck_tags,
+)
 from typehaus.resolve.construction_sills import (
     _find_framed_on_concrete,
 )
@@ -63,6 +68,7 @@ _FINDERS = {
     "wall:sauna_liner_return": _find_sauna_liner_return,
     "floor:ceiling_channel": _find_ceiling_channel,
     "wall:rim_cavity_foam": _find_rim_cavity_foam,
+    RIM_BATT: _find_rim_cavity_batt,
 }
 
 
@@ -82,6 +88,11 @@ def apply_construction_rules(model: ResolvedModel) -> list[Finding]:
                 "integrity.construction_rule", rule, None, "predicate (applies_to)",
                 rule.applies_to, _FINDERS, "the rule adds nothing"))
             continue
+        if rule.applies_to == RIM_BATT and rule.scope_ref not in deck_tags(model):
+            findings.append(unknown_name(
+                "integrity.construction_rule", rule, None, "floor deck (scope_ref)",
+                rule.scope_ref, deck_tags(model), "the rule adds no batt"))
+            continue
         for ret in finder(model, rule):
             model.construction_returns.append(ret)
     model.solids.extend(sill_solids(model))
@@ -97,6 +108,7 @@ __all__ = [
     "_find_foundation_foam_return",
     "_find_framed_on_concrete",
     "_find_porch_masonry_return",
+    "_find_rim_cavity_batt",
     "_find_rim_cavity_foam",
     "_find_sauna_liner_return",
 ]
