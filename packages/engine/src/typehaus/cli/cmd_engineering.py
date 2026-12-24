@@ -24,20 +24,6 @@ import typer
 from typehaus.cli._shared import app, console
 
 
-def _load(house: Path | None):  # type: ignore[no-untyped-def]
-    """The house's engineering items, its results, and its register.
-
-    A thin adapter over ``cli/engineering_load.load_engineering``, which is shared with
-    ``haus calcs`` and ``haus handoff`` so that the three cannot disagree about what this
-    house owes an engineer. See that module for why the item list is the checks' conclusion
-    and not the suite enumerating itself.
-    """
-    from typehaus.cli.engineering_load import load_engineering
-
-    load = load_engineering(house)
-    return load.directory, list(load.item_ids), load.results, load.register
-
-
 def _seal_label(state, signoff) -> tuple[str, str]:  # type: ignore[no-untyped-def]
     from typehaus.engineering import Freshness
 
@@ -76,10 +62,15 @@ def engineering(
     """Engineered requirements: what was computed, what governs, and who sealed it."""
     from rich.table import Table
 
+    from typehaus.cli.engineering_load import load_engineering, require_item
     from typehaus.engineering import SETTLED, Status
     from typehaus.engineering import fingerprint as compute_fingerprint
 
-    _directory, item_ids, results, register = _load(house)
+    load = load_engineering(house)
+    item_ids, results, register = load.item_ids, load.results, load.register
+    for asked in (fingerprint_of, item):
+        if asked:
+            require_item(load, asked)
 
     if fingerprint_of:
         record = results[fingerprint_of]

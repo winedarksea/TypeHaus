@@ -95,3 +95,10 @@ def test_a_preference_the_engine_cannot_use_is_refused(tmp_path, text, said) -> 
         load_preferences(tmp_path)
     assert str(exc.value).startswith("preferences.toml")
     assert said in str(exc.value)
+
+
+@pytest.mark.parametrize("flag", ["--item", "--fingerprint"])
+def test_an_engineering_item_the_house_does_not_have_is_refused(house, flag) -> None:
+    result = CliRunner().invoke(app, ["engineering", str(house), flag, "rafter/NOPE"])
+    assert result.exit_code == 1
+    assert "rafter/NOPE: no such engineering item" in result.output

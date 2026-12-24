@@ -68,12 +68,15 @@ def load_engineering(house: Path | None, profile: str | None = None) -> Engineer
                            item_ids=item_ids, checklist=checklist)
 
 
-def require_item(load: EngineeringLoad, item: str) -> None:
-    """Refuse an item this house does not have, with the command that lists them."""
+def require_item(load: EngineeringLoad, item: str) -> str:
+    """The id ``item`` is filed under: its own, or its group's when it names a member.
+
+    Refuses an item this house does not have, with the command that lists them.
+    """
     if item in load.item_ids:
-        return
-    if item in load.results:
-        return
+        return item
+    if (filed := load.results[item].item_id) in load.results:
+        return filed
     console.print(f"[red]{item}: no such engineering item in this house[/red]")
     console.print("[dim]run `haus engineering` for the list[/dim]")
     raise typer.Exit(1)

@@ -64,7 +64,7 @@ def calcs(
     directory, ctx, item_ids = load.directory, load.ctx, load.item_ids
     loaded = load.loaded
     if item is not None:
-        require_item(load, item)
+        item = require_item(load, item)
 
     checklist = load.checklist
     files = calc_package(PackageInputs(
