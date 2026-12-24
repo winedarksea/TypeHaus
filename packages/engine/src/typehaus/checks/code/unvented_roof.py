@@ -245,24 +245,14 @@ def r806_5_compliance(assembly: Assembly, library: Library,
     )
 
 
-def _vented_eave_authored(ctx: CheckContext) -> bool:
-    """Does the plan vent an eave for every roof? Then R806.2, not R806.5, governs them all.
-
-    A free-standing vented ``EaveSoffit`` names no roof and so ventilates them all; a roof's
-    own vented ``EaveTrim`` (nested on the ``Roof``) governs that roof alone, see
-    :func:`_vented_roof_tags`.
-    """
-    from typehaus.model.trim import EaveSoffit
-
-    return any(isinstance(element, EaveSoffit) and element.vented
-               for element in ctx.plan.all_elements())
-
-
 def _vented_roof_tags(ctx: CheckContext) -> set[str]:
-    """The roofs whose nested eave trim is vented: R806.2's, the walk attic_ventilation uses."""
+    """The roofs R806.2 governs: their own eave trim is vented, or a vented soffit runs along
+    their edge. The same two reads attic_ventilation makes."""
     from typehaus.model.spatial import Roof
+    from typehaus.resolve.roof_vent_paths import vented_soffits_by_roof
 
-    return {element.tag for element in ctx.plan.all_elements()
+    return {tag for tag in vented_soffits_by_roof(ctx.plan, ctx.model) if tag is not None} | {
+            element.tag for element in ctx.plan.all_elements()
             if isinstance(element, Roof) and element.eave_trim is not None
             and element.eave_trim.soffit_vented}
 
@@ -270,10 +260,6 @@ def _vented_roof_tags(ctx: CheckContext) -> set[str]:
 @check(Tier.CODE, CHECK_ID)
 def unvented_roof_insulation(ctx: CheckContext) -> list[Finding]:
     """R806.5 — an unvented rafter assembly's insulation, placement and vapour retarders."""
-    if _vented_eave_authored(ctx):
-        return [_na(CHECK_ID, "the roof is vented (a vented eave is authored), so R806.2's "
-                    "net-free-area path governs and R806.5 does not apply", (), CODE)]
-
     conditioned = {storey.tag for storey in ctx.plan.storeys
                    if _storey_is_conditioned(ctx.plan, storey.tag)}
     vented = _vented_roof_tags(ctx)
