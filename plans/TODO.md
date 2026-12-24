@@ -94,6 +94,11 @@ branch overlaps, ERV trunk/flex/ERV-R-BATH refusals, wall-hung port stub, WC arm
 
 ### Performance / energy follow-ups
 
+- **Catlin's rebuild is over its time limit**, so `scripts/verify.sh --full` fails at
+  `test_resolve_perf_guard.py`. Alone on a quiet machine (2026-12-24): best rebuild 7.6 s against
+  6.5 s, `resolve` 7.1-7.3 s against 5.5 s, all details 6.9-8.3 s against 6.0 s. On 2026-11-04 the
+  rebuild was 5.0 s. The library cleanup did not cause it (the commit before it, `10a953840`, times
+  the same). Find which stage grew before touching the budgets.
 - **PV residue after the R324.6 re-lay** (18 x Aptos DNA-108-BF10-410W bifacial, portrait, one
   row per plane, 18.0" hull ridge setback, 36" north-rake pathway; `code.R324_rooftop_pv_access`
   passes). Published PVKIT grab-capacity lookup is complete (EdgeGrab 353 lbf / MidGrab 861 lbf;
