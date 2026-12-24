@@ -106,6 +106,7 @@ from typehaus.library.hvac import (
     ALL_REGISTER_TYPES,
     ALL_VENTILATION_EQUIPMENT_TYPES,
 )
+from typehaus.library.joists import JOIST_FLANGE_ALLOWANCES, JOIST_HOLE_CHARTS
 from typehaus.library.materials import ALL_MATERIALS
 from typehaus.library.overrides import (
     with_house_rows,
@@ -151,6 +152,8 @@ from typehaus.library.window_wells import (
 from typehaus.library.windows import WINDOW_TYPES_16_INCH_MODULE
 
 __all__ = [
+    "JOIST_FLANGE_ALLOWANCES",
+    "JOIST_HOLE_CHARTS",
     "with_house_rows",
     "with_product_refs",
     "with_replacements",

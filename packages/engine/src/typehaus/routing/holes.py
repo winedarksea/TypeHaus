@@ -4,7 +4,7 @@ A new crossing is graded against them the way the checks grade it, off the same
 ``resolve/mep_crossings.leg_crossings`` stations:
 
 * an I-joist hole stays "2 x the larger hole" clear of every other hole in the same joist
-  (ESR-1153 Table A fn 1, as ``plan/framing_charts.py`` transcribes it;
+  (ESR-1153 Table A fn 1, as ``library/joists.py`` transcribes it;
   ``mep.run_member_crossing``);
 * an open-web crossing lands in an opening it fits, and a D pocket takes ONE run
   (``mep.run_member_crossing``, ``mep.open_web_panel``).

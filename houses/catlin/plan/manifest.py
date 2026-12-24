@@ -20,7 +20,7 @@ from typehaus import Building, Library, PlanModel, Project, Storey, ft, load_bas
 
 from library import (
     ALL_DUCT_PRODUCT_TYPES, ALL_ELECTRICAL_DEVICE_TYPES, ALL_RAILING_TYPES, RAILING_PRODUCTS,
-    ELECTRIC_HOIST_PA200, STAIR_KIT_PRODUCTS,
+    ELECTRIC_HOIST_PA200, JOIST_FLANGE_ALLOWANCES, JOIST_HOLE_CHARTS, STAIR_KIT_PRODUCTS,
     ALL_REGISTER_TYPES, ALL_VENTILATION_EQUIPMENT_TYPES,
     MICROWAVE_COUNTERTOP_NN_SN686S, STANDARD_DOOR_TYPES, STARTER_APPLIANCE_TYPES,
     STARTER_CASEWORK_TYPES, STARTER_FIXTURE_TYPES, STARTER_FURNITURE_TYPES,
@@ -146,9 +146,9 @@ _library = Library(
                     *air_terminal_types.AIR_REGISTER_TYPES),
     duct_product_types=ALL_DUCT_PRODUCT_TYPES,
     # ESR-1153's TJI 230 hole ladder; graded on every TJI deck (decision #117).
-    joist_hole_charts=framing_charts.JOIST_HOLE_CHARTS,
+    joist_hole_charts=JOIST_HOLE_CHARTS,
     # TB-808's bottom-flange hanging load, graded by structural.equipment_hangers.
-    joist_flange_allowances=framing_charts.JOIST_FLANGE_ALLOWANCES,
+    joist_flange_allowances=JOIST_FLANGE_ALLOWANCES,
     equipment_types=(*ALL_VENTILATION_EQUIPMENT_TYPES, *mep.EQUIPMENT_TYPES,
                      *equipment_types.EQUIPMENT_TYPES, *air_terminal_types.AIR_HOOD_TYPES),
     electrical_device_types=(*ALL_ELECTRICAL_DEVICE_TYPES, *panel_types.PANEL_TYPES,

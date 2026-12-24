@@ -50,7 +50,8 @@ from plan.framing_standards import SUBFLOOR_FASTENING
 from params.sill_seat_backers import BALCONY_SEAT_BACKERS
 from params.truss_orders import WEST_FLOOR_TRUSS_ORDER
 from typehaus import (DeckLayer, FloorSystem, JoistSpec, JoistReinforcement, Layer,
-                      LayerFunction, PublishedSpan, PublishedWebOpenings, ft, inch, pt)
+                      LayerFunction, ft, inch, pt)
+from typehaus.library import joists
 
 # Both members share one depth, deliberately — see the module docstring. ``main_deck.py``
 # imports ``_DEPTH``/``_SUBFLOOR`` from here rather than restating them, so the concrete
@@ -65,54 +66,33 @@ _OC = inch(16)
 # 23/32" plywood, modelled at its 3/4" nominal on every deck (notes/floor_heights.md).
 _SUBFLOOR = inch(0.75)
 
+def _condition(row, *remarks):
+    """The library row, its maker's condition joined to how this house meets it."""
+    text = row.condition
+    for old, new in remarks:
+        assert old in text, old
+        text = text.replace(old, new)
+    return row.model_copy(update={"condition": text})
+
+
 # Every TJI floor field in the house reads this one row (main_deck.py, FS-S-EAST; FS-ATTIC
-# restates it, being editable). The 40/20 column covers tile and mortar beds; L/480 is
-# Weyerhaeuser's recommendation over the code's L/360 (21'-11").
-TJI_230_FLOOR_SPAN = PublishedSpan(
-    source="Weyerhaeuser TJ-4000 Trus Joist TJI Joist Specifier's Guide (July 2025) p.7, \"Floor Span Tables\"",
-    table="L/480 live load deflection, 40 PSF live / 20 PSF dead, 11-7/8\" TJI 230 at 16\" o.c.: 19'-10\"",
-    member=_JOIST,
-    span=ft(19, 10),
-    load_psf=40.0,
-    spacing=_OC,
-    edition="July 2025",
-    page="7",
-    condition="clear distance between supports, uniform loads, the more restrictive of simple or continuous span; single layer of 24\" o.c. span-rated GLUE-NAILED floor panels (reduce 6\" if nailed only); 1 3/4\" minimum end bearing without web stiffeners, 3 1/2\" intermediate; long-term creep under dead load not considered; point loads (the RM-M-BATH2 tub, the WashTower) are outside the row and answered by the JoistReinforcement blocking",
-)
+# restates it, being editable).
+TJI_230_FLOOR_SPAN = _condition(joists.TJI_230_FLOOR_SPAN, (
+    "point loads are outside the row",
+    "point loads (the RM-M-BATH2 tub, the WashTower) are outside the row and answered by "
+    "the JoistReinforcement blocking"))
 
 # FS-M-NE's open-web trusses at 16" o.c. (decision #112). The 17.92' tip-to-tip blank is
 # inside the 18'-0" row; the peninsula's point load is answered by a doubled truss
 # (``params/main_deck.py``), and the bounce by two strongbacks.
-TRIFORCE_OJ418S_FLOOR_SPAN = PublishedSpan(
-    source="TRIFORCE (Open Joist) U.S. Specifier Guide, \"Maximum Allowable Spans\" floor table",
-    table="L/480 live load deflection, 40 PSF live / 25 PSF dead, 11-7/8\" OJ418S (18' stock) at 16\" o.c.: 18'-0\"",
-    member=_TRUSS,
-    span=ft(18),
-    load_psf=40.0,
-    spacing=_OC,
-    edition="2023-05-11",
-    page="5",
-    condition="glue-nailed 23/32\" floor panels; 1 1/2\" minimum end bearing; uniform load only; OJ418S as the basis of design (any fabricator's 11 7/8\" truss to the same row); the 25 psf dead-load column; point loads (the peninsula) are outside the row and answered by the doubled truss; L/720 live is on the order for a stiffer floor",
-)
-
-# TRIFORCE's published web opening (p.19, read 2026-11-06): 7 1/4" round, 5 3/4" square or
-# 3 x 13 through the diagonal webs of an 11 7/8" joist. p.4 draws 2x2 diagonals "24" o.c. typ."
-# and ONE 34 1/8" OSB end panel (trimmable to 24", either end; one <= 1 1/2" hole in it, else
-# TRIFORCE Analyzer). Where the panel and the end posts land is not modelled, so the pockets'
-# stations stay assumed (``panel_pitch_assumed``): mep.open_web_panel reads UNKNOWN on them.
-TRIFORCE_OJ_WEB_OPENINGS = PublishedWebOpenings(
-    source="TRIFORCE (Open Joist) U.S. Specifier Guide, U.S. Edition 2023-05-11 "
-           "(BAR0145UA_20230511_V3), p.19 \"Mechanical Clearances\"; p.4 web layout",
-    table="Maximum Size of Pipes, Ducts and Cable Trays Through Diagonal Web Members, "
-          "11 7/8\": round D 7 1/4\"",
-    member=_TRUSS,
-    round_diameter=inch(7.25),
-    panel_pitch=inch(24), panel_pitch_assumed=True,
-    condition="the round column only (5 3/4\" square and 3\" x 13\" rectangle not modelled); "
-              "the 34 1/8\" OSB end panel (one hole <= 1 1/2\") and its end are not placed, "
-              "so a pocket within ~35\" of either end may be OSB; the 24\" o.c. diagonals are "
-              "p.4's typical spacing, the stations the shop drawing's",
-)
+TRIFORCE_OJ418S_FLOOR_SPAN = _condition(
+    joists.TRIFORCE_OJ418S_FLOOR_SPAN,
+    ("the 25 psf dead-load column",
+     "OJ418S as the basis of design (any fabricator's 11 7/8\" truss to the same row); "
+     "the 25 psf dead-load column"),
+    ("point loads are outside the row",
+     "point loads (the peninsula) are outside the row and answered by the doubled truss; "
+     "L/720 live is on the order for a stiffer floor"))
 
 # How the x=18' plate is split. ``W-M-C2`` is a 2x6: 5 1/2" of seat, both decks landing on
 # it from opposite sides. Both products ask 1 3/4" minimum, but J12's published reaction
@@ -136,47 +116,14 @@ _ZERO = ft(0)
 _rect = rect
 
 
-# ** FS-S-WEST IS TRIMJOIST J12 (11 7/8"). ** The published openings are authored as data
-# (``PublishedWebOpenings``) and ``resolve/open_web.py`` places them on every truss:
-#   * D = 5" round through a web pocket (the 2018 guide said 6").
-#   * R1 = 8 x 16 rectangle, only at the centreline of the STOCK length, inside a framed
-#     18" duct chase. R2 = 4 x 9, "s" openings for small pipe and wire.
-#   * a 12" OSB TrimEnd at each end of the stock (trimmed in place); stock 4'-24' by 2'.
-# NOT published: the panel pitch (it is on TrimJoist's shop layout). 24" Warren panels are
-# this house's working figure and ``panel_pitch_assumed`` says so; the stock remainder is
-# absorbed in the end diagonal and the trim split evenly (``OpenWebShape.assumptions``).
-# Replace the pitch with the shop layout when it arrives.
-J12_WEB_OPENINGS = PublishedWebOpenings(
-    source="TrimJoist Load & Opening Charts (trimjoist.com, 2026); DrJ report 2205-03; "
-           "Technical Guide Rev 4",
-    table="11 7/8\" J12 web openings: D round, R1 and R2 rectangles; TrimEnd and stock",
-    member=_TRUSS,
-    round_diameter=inch(5),
-    r1_width=inch(16), r1_height=inch(8), r1_at_stock_centreline=True,
-    chase_width=inch(18),
-    r2_width=inch(9), r2_height=inch(4),
-    trim_end=inch(12), stock_increment=ft(2), stock_min=ft(4), stock_max=ft(24),
-    panel_pitch=inch(24), panel_pitch_assumed=True,
-    condition="a chase moves no more than 12\" off the stock centre, even custom; chords "
-              "3 1/2\" #1 SYP, webs SYP metal-plated (ANSI/TPI 1-2022); no R2 or D opening "
-              "in the shaded panels beside R1; shaded 's' openings are for small pipe and wire",
-)
-
-# What J12 publishes for the floor: 16" o.c., 40 psf live, L/480 23'-2" (L/600 21'-6").
-J12_FLOOR_SPAN = PublishedSpan(
-    source="TrimJoist Load & Opening Charts (trimjoist.com, 2026); DrJ report 2205-03; "
-           "Technical Guide Rev 4",
-    table="11 7/8\" J12 at 16\" o.c., 40 psf live / 15 psf dead, L/480: 23'-2\" (L/600: 21'-6\")",
-    member=_TRUSS,
-    span=ft(23, 2),
-    load_psf=40.0,
-    spacing=_OC,
-    edition="Technical Guide Rev 4",
-    condition="L/480 deflection; clear span only, simple span, uniform load; 1 3/4\" minimum "
-              "bearing; no concentrated loads without consulting TrimJoist; max reaction 3,000 / 3,500 / 4,000 lb at 1 3/4 / 3 1/2 / "
-              "5 1/2\" of bearing; the 15 psf DEAD column needs TrimJoist's confirmation "
-              "wherever tile sits on this half (a tile bed runs above 15 psf)",
-)
+# ** FS-S-WEST IS TRIMJOIST J12 (11 7/8"). ** ``joists.J12_WEB_OPENINGS`` holds the published
+# openings and ``resolve/open_web.py`` places them on every truss. The panel pitch is a working
+# figure (``panel_pitch_assumed``): replace it with the shop layout when it arrives. The stock
+# remainder is absorbed in the end diagonal and the trim split evenly.
+J12_FLOOR_SPAN = _condition(joists.J12_FLOOR_SPAN, (
+    "5 1/2\" of bearing",
+    "5 1/2\" of bearing; the 15 psf DEAD column needs TrimJoist's confirmation wherever tile "
+    "sits on this half (a tile bed runs above 15 psf)"))
 
 # ** TWO TRUSS LINES MOVED OFF THE 16" MODULE. **
 # (laid station, new station) in y (owner, 2026-09-23). The fabricator's layout replaces
@@ -192,7 +139,7 @@ WEST_FLOOR = FloorSystem(
     uid="1JXQ975X9E", tag="FS-S-WEST",
     joists=JoistSpec(member=_TRUSS, spacing=_OC, direction="x",
                      bearing_refs=("W-M-W2", "W-M-C2", "BM-M-HALL"),
-                     web_openings=J12_WEB_OPENINGS,
+                     web_openings=joists.J12_WEB_OPENINGS,
                      line_overrides=_LINE_MOVES,
                      # Both gable-end edge lines are a 1 1/4" LSL rim board, as on every TJI
                      # field (owner, 2026-11-18; north added 2026-11-22: the main wall's 4x10

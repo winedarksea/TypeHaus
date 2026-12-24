@@ -962,7 +962,7 @@ alternatives that were rejected, and the engine bugs these rules dodge live in
   webs (8 7/8" clear opening, `resolve/framing/profiles.py::open_web_opening_m`) rather than
   boring/soffiting/chasing. Both fields stay 11 7/8" deliberately, so the split needs no
   movement joint or finish break.
-  - **FS-S-WEST is TrimJoist J12** (`J12_WEB_OPENINGS`, `J12_FLOOR_SPAN` in `params/second_deck.py`):
+  - **FS-S-WEST is TrimJoist J12** (`J12_WEB_OPENINGS`, `J12_FLOOR_SPAN` in the library's `joists.py`):
     stock 4'-24' in 2' steps with a 12" OSB TrimEnd each end, 1 3/4" minimum bearing, D = 5" round,
     R1 8x16 in an 18" chase at the STOCK centreline, R2 4x9. Panel pitch is NOT published: 24"
     Warren is assumed (`panel_pitch_assumed`) until TrimJoist's shop layout, and
@@ -1665,7 +1665,7 @@ alternatives that were rejected, and the engine bugs these rules dodge live in
 ### Ventilation, ducts and soffits
 
 - **Holes through floor members are graded (decision #117).** Every TJI 230 crossing reads ESR-1153
-  Table A (`plan/framing_charts.py`): drilled hole = OD + 1/4", edge to support face >= 6"/12"/18"/24"
+  Table A (`typehaus/library/joists.py`): drilled hole = OD + 1/4", edge to support face >= 6"/12"/18"/24"
   by size, 2 x the larger hole clear between holes. The attic vents are one lane set (suite x=7'-6",
   WC 8'-1.8", BATH1 on x=3'-4"; a cut end's face is its plate or beam edge, 117.25"); move one and re-grade all three (`notes/framing_bore_limits.md` §11).
 - **ERV: Broan B210E75RT, home-run distribution in STANDARD PARTS** (`plan/mep_erv_l1.py`).

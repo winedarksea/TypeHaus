@@ -53,13 +53,14 @@ from typehaus import (
     pt,
 )
 
+from typehaus.library.joists import TRIFORCE_OJ_WEB_OPENINGS
+
 from params.flooring import LVP_THICKNESS_IN
 from params.truss_orders import NE_FLOOR_TRUSS_ORDER
 from params.sill_seat_backers import ENTRY_SEAT_BACKERS
 from params.second_deck import _DEPTH as _JOIST_DEPTH
 from params.second_deck import (_JOIST, _JOIST_BEARING, _SUBFLOOR, _TRUSS, _TRUSS_BEARING,
-                                TJI_230_FLOOR_SPAN, TRIFORCE_OJ418S_FLOOR_SPAN,
-                                TRIFORCE_OJ_WEB_OPENINGS)
+                                TJI_230_FLOOR_SPAN, TRIFORCE_OJ418S_FLOOR_SPAN)
 
 _JOIST_OC = inch(16)
 

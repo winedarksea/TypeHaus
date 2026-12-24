@@ -572,7 +572,7 @@ once, and a second run through it is refused until the first is lifted.
 
 ## 11. The I-joist ladder: ESR-1153 Table A, read (2026-11-06, decision #117)
 
-`plan/framing_charts.py` transcribes the 11 7/8" TJI 230 round-hole row of ESR-1153 Fig. 2
+`typehaus/library/joists.py` transcribes the 11 7/8" TJI 230 round-hole row of ESR-1153 Fig. 2
 Table A ("minimum distance from inside face of END support to nearest EDGE of hole"), with
 TJ-4000 (July 2019 p.8, the edition read; the house cites July 2025 for spans) for the 5"
 and 7" columns, which ESR-1153 omits. The two agree on every shared column:
@@ -676,7 +676,7 @@ third of the span, each hole drawn fully inside it. Max diameter by beam depth: 
 no stacked holes, at most 3 per 4 ft. **"Valid only for beams supporting uniform load"**; for
 concentrated loads or larger holes, BC Calc or Boise EWP Engineering. Applies to all Versa-Lam
 (the guide's profiles: 1.8E 2650 and 2.1E 3100). The engine carries it as
-`VERSA_LAM_HEADER_HOLES` (`plan/framing_charts.py`), read through `FloorOpening.published_hole`
+`VERSA_LAM_HEADER_HOLES` (`typehaus/library/joists.py`), read through `FloorOpening.published_hole`
 by `mep.run_through_floor_member`.
 
 **`FO-S-ERV-CHASE`'s header** `header-FO-S-ERV-CHASE-1`: 2-1.75x11.875 LVL, x = 34.8", y
