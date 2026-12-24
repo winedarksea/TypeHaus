@@ -40,6 +40,7 @@ _LOG = logging.getLogger(__name__)
 
 COLUMN_GAP_IN = 0.35
 BLOCK_GAP_IN = 0.30
+_CLOSE_GAP_IN = 0.22       #: between tables where only that saves a sheet
 BOX_AIR_IN = 0.12          #: inside the border of a ``boxed`` table
 CONTINUES_LANE_IN = 0.25   #: at a page's foot, for "Continues on S-602.1"
 _SPANS = (1 / 5, 1 / 4, 1 / 3, 1 / 2, 2 / 3, 3 / 4, 1.0)
@@ -106,8 +107,9 @@ def table_area(size: tuple[float, float]) -> Area:
 
 class _Flow:
     def __init__(self, blocks: Sequence[ScheduleBlock], full_width: float,
-                 squeeze: float = _SQUEEZES[0], laid: dict | None = None) -> None:
-        self.blocks = blocks
+                 squeeze: float = _SQUEEZES[0], laid: dict | None = None,
+                 gap: float = BLOCK_GAP_IN) -> None:
+        self.blocks, self.gap = blocks, gap
         self._laid: dict[tuple[int, float], Laid] = {} if laid is None else laid
         self._pt = [BODY.pt if preferred_width(b) <= full_width else BODY_FLOOR.pt
                     for b in blocks]
@@ -157,7 +159,7 @@ class _Flow:
             pieces += got
             x += width + COLUMN_GAP_IN
         if pieces and at.block < end and not at.row:  # the next may be wider than what is left
-            y = min(piece.bottom for piece in pieces) - BLOCK_GAP_IN
+            y = min(piece.bottom for piece in pieces) - self.gap
             if y - area.y0 >= _MIN_BAND_IN:
                 got, at = self.fill(at, end, replace(area, y1=y), whole_in)
                 pieces += got
@@ -180,7 +182,7 @@ class _Flow:
                 pieces += got
                 if at.block < stop or not got:
                     break
-                y = min(piece.bottom for piece in got) - BLOCK_GAP_IN
+                y = min(piece.bottom for piece in got) - self.gap
                 continue
             piece, after = self._take(at, x, width, top, floor, whole_in)
             if piece is None:
@@ -189,7 +191,7 @@ class _Flow:
             at = after
             if at.row:
                 break
-            y = piece.bottom - BLOCK_GAP_IN
+            y = piece.bottom - self.gap
         return pieces, at
 
     def _narrow_run(self, at: _At, end: int, width: float) -> int:
@@ -264,7 +266,7 @@ def paginate(blocks: Sequence[ScheduleBlock], size: tuple[float, float],
     page after the first prints besides the flow; an ``own_sheet`` table of ``blocks`` is the
     first page's. ``level=False`` stacks
     whole tables down each column rather than spreading them across the page; ``True`` does the
-    same where only that saves a sheet."""
+    same where only that saves a sheet, and after that the gaps between tables close up."""
     blocks = [informative(block) for block in blocks if _content(block)]
     mine = [block for block in blocks if beside and getattr(block, "own_sheet", False)]
     home = blocks.index(mine[0]) if mine else 0
@@ -274,9 +276,11 @@ def paginate(blocks: Sequence[ScheduleBlock], size: tuple[float, float],
     tries = [(squeeze, level) for squeeze in _SQUEEZES[1:]]
     if level:
         tries += [(squeeze, False) for squeeze in _SQUEEZES]
-    for squeeze, spread in tries:
+    for gap, (squeeze, spread) in [*((BLOCK_GAP_IN, t) for t in tries),
+                                   *((_CLOSE_GAP_IN, t) for t in [(_SQUEEZES[0], level), *tries])]:
         if len(best) <= max(1, len(beside)):
             break
+        flow.gap = gap
         tighter = flow.pages(squeeze, spread)
         if len(tighter) < len(best):
             best = tighter
@@ -291,6 +295,7 @@ class _Pages:
                  own: list[list[ScheduleBlock]]) -> None:
         self.blocks, self.beside, self.home, self.own = blocks, beside, home, own
         self.full = table_area(size)
+        self.gap = BLOCK_GAP_IN
         self._laid: dict = {}
 
     def pages(self, squeeze: float, level: bool) -> list[list[Piece]]:
@@ -319,7 +324,8 @@ class _Pages:
         for place in sorted(places, key=lambda n: abs(n - home)):
             here = first + place
             order = [*blocks[:here], *due, *blocks[here:]]
-            flow = _Flow(order, self.full.x1 - self.full.x0, squeeze, self._laid)
+            flow = _Flow(order, self.full.x1 - self.full.x0, squeeze, self._laid,
+                         self.gap)
             if at.block >= len(order):
                 return [], at, order
             pieces, after = (flow.level(at, len(order), area) if level else
