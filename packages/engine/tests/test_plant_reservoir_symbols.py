@@ -106,7 +106,7 @@ def test_installed_appliances_export_generated_parts_instead_of_prisms(
     from typehaus.emit.gltf.mesh import _MeshBuilder
     from typehaus.emit.ifc.emitter import emit_ifc
     from typehaus.model import Building, Library, PlanModel, Project, Site, Storey, deg, ft, m
-    from typehaus.model.canvas import model_symbol_for
+    from typehaus.model.symbol_lookup import model_symbol_for
     from typehaus.resolve import resolve
 
     appliances = tuple(

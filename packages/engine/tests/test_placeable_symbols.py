@@ -98,8 +98,8 @@ def test_every_boxed_engine_device_type_has_a_model_symbol() -> None:
 
     from typehaus.library.electrical import ALL_ELECTRICAL_DEVICE_TYPES
     from typehaus.model import Service
-    from typehaus.model.canvas import model_symbol_for
     from typehaus.model.enums import DeviceKind
+    from typehaus.model.symbol_lookup import model_symbol_for
     from typehaus.resolve.device_boxes import takes_box
 
     def stand_in(device_type) -> SimpleNamespace:
@@ -284,7 +284,7 @@ def test_generation_is_pure_and_deterministic(symbol: str) -> None:
 
 def test_cellular_blind_has_a_pleated_raised_shade_at_the_window_head() -> None:
     from typehaus.library.placeables.allowances import CELLULAR_BLIND_2748
-    from typehaus.model.canvas import model_symbol_for
+    from typehaus.model.symbol_lookup import model_symbol_for
     from typehaus.quantities import inch
 
     product = CELLULAR_BLIND_2748
@@ -570,3 +570,10 @@ def test_curtain_track_draws_open_stacks_inside_the_closed_envelope() -> None:
     _, rail_only = curtain_track_geometry(spec.model_copy(update={"show_curtains": False}),
                                           width, depth, height)
     assert rail_only == parts[:1]
+
+
+def test_the_canvas_contract_imports_first_in_a_fresh_interpreter() -> None:
+    import subprocess
+    import sys
+
+    subprocess.run([sys.executable, "-c", "import typehaus.model.canvas"], check=True)

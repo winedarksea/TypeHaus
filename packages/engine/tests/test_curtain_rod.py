@@ -9,8 +9,9 @@ import pytest
 from typehaus.emit.gltf.canvas_objects import _add_canvas_parts
 from typehaus.emit.gltf.mesh import _MeshBuilder
 from typehaus.library.placeables.allowances import CURTAIN_ROD_48, CURTAIN_ROD_84
-from typehaus.model.canvas import _symbol_geometry, model_symbol_for
+from typehaus.model.canvas import _symbol_geometry
 from typehaus.model.placeable_symbols import model_parts
+from typehaus.model.symbol_lookup import model_symbol_for
 from typehaus.resolve.model import ResolvedCanvasObject
 
 

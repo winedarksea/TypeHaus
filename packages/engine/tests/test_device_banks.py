@@ -79,8 +79,8 @@ def test_a_plated_device_stands_off_by_the_plate():
 
 def test_every_boxed_device_draws_a_symbol(catlin_model_ro):
     """A boxed device without a symbol draws the fallback prism over its own box."""
-    from typehaus.model.canvas import model_symbol_for
     from typehaus.model.placeable_symbols import _REGISTRY
+    from typehaus.model.symbol_lookup import model_symbol_for
     from typehaus.resolve.device_boxes import boxes_by_device
 
     types = {t.tag: t for t in catlin_model_ro.plan.library.electrical_device_types}

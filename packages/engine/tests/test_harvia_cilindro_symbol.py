@@ -3,8 +3,9 @@
 import numpy as np
 import pytest
 
-from typehaus.model.canvas import _symbol_geometry, model_symbol_for
+from typehaus.model.canvas import _symbol_geometry
 from typehaus.model.placeable_symbols import model_parts
+from typehaus.model.symbol_lookup import model_symbol_for
 
 SYMBOL = "harvia-cilindro-pc110e"
 SIZE = (0.4064, 0.381, 1.143)
