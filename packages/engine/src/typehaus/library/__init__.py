@@ -102,6 +102,7 @@ from typehaus.library.doors import (
 from typehaus.library.electrical import ALL_ELECTRICAL_DEVICE_TYPES
 from typehaus.library.grounding import GROUNDING_DEVICE_TYPES, GROUNDING_PRODUCTS
 from typehaus.library.hardware import STRUCTURAL_HARDWARE
+from typehaus.library.hardware.strut import STRUT_PRODUCTS
 from typehaus.library.hvac import (
     ALL_DUCT_PRODUCT_TYPES,
     ALL_REGISTER_TYPES,
@@ -202,6 +203,7 @@ __all__ = [
     "GWB_LINING_HALF",
     "ALL_MATERIALS",
     "STRUCTURAL_HARDWARE",
+    "STRUT_PRODUCTS",
     "HOUSE_WALL_2X4_WITH_CI",
     "HOUSE_WALL_2X6_WITH_ZIPR",
     "HOUSE_WALL_2X6_ZIP_VINYL",
@@ -266,8 +268,8 @@ __all__ = [
     "BLOCK_WELL_STANDARD", "CAST_WELL_ROW",
     "WINDOW_WELL_ROWS", "WINDOW_WELL_COVER", "WINDOW_WELL_LADDER", "WINDOW_WELL_PRODUCTS",
     "ALL_ELECTRICAL_DEVICE_TYPES",
+    "GROUNDING_DEVICE_TYPES", "GROUNDING_PRODUCTS",
     "ALL_REGISTER_TYPES",
     "ALL_DUCT_PRODUCT_TYPES",
-    "GROUNDING_DEVICE_TYPES", "GROUNDING_PRODUCTS",
     "ALL_VENTILATION_EQUIPMENT_TYPES",
 ]
