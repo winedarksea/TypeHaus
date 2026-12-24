@@ -26,7 +26,7 @@ LINESET_STANDARD = [
 LINESETS_BASEMENT = [
     PipeRun(uid="62D40RMBSX", tag="PR-B-RFG-HP", system=PipeSystem.REFRIGERANT, serves=("EQ-B-COIL",),
             material="copper_acr", diameter=inch(0.75), liquid_diameter=inch(0.375),
-            path=(pt(inch(393.5), inch(334)), pt(inch(393.5), inch(318)), pt(inch(393.5), inch(318)),
+            path=(pt(inch(393.5), inch(338)), pt(inch(393.5), inch(318)), pt(inch(393.5), inch(318)),
                   pt(inch(393.5), inch(300)), pt(inch(393.5), inch(300)), pt(inch(393.5), inch(170)),
                   pt(inch(393.5), inch(170)), pt(inch(393.5), inch(140)), pt(inch(393.5), inch(140)),
                   pt(inch(393.5), inch(86)), pt(inch(205), inch(86)), pt(inch(205), inch(40.125)),

@@ -112,6 +112,29 @@ def test_an_extension_that_stops_short_of_the_basin_fails(catlin_model_ro) -> No
     assert any(f.result is Result.FAIL and "stops short" in f.message for f in findings)
 
 
+def test_a_leader_joining_anothers_pipe_counts_and_must_meet_it(catlin_model_ro) -> None:
+    plan = catlin_model_ro.plan
+    roof, trunk = plan.by_tag("TR-RF-LEADER-W"), plan.by_tag("TR-G-LEADER-W")
+    start = trunk.extension.path[0]
+    joined = roof.extension.model_copy(update={
+        "path": (roof.position, start), "outlet_invert": trunk.extension.inlet_invert})
+
+    def graded(extension):
+        ctx = _ctx(catlin_model_ro, _swap(plan, roof.tag, discharge_ref=trunk.tag,
+                                          extension=extension))
+        size = next(f.message for f in rain_garden_capacity(ctx) if "RG-W-BASIN ponds" in f.message)
+        return size, [f.message for f in outfall_connection(ctx) if roof.tag in f.element_tags]
+
+    direct = next(f.message for f in rain_garden_capacity(_ctx(catlin_model_ro, plan))
+                  if "RG-W-BASIN ponds" in f.message)
+    assert graded(joined) == (direct, [])  # the same water, through one pipe
+    low = joined.model_copy(update={
+        "outlet_invert": trunk.extension.inlet_invert - inch(1)})
+    assert "below" in graded(low)[1][0]
+    short = joined.model_copy(update={"path": (roof.position, pt(start.x + ft(3), start.y))})
+    assert "off TR-G-LEADER-W" in graded(short)[1][0]
+
+
 def test_a_trellis_over_the_power_line_fails(catlin_model_ro) -> None:
     over = Trellis(uid="TSTTR00002", tag="TRL-T-POWER",
                    path=(pt(ft(-5), ft(17)), pt(ft(-5), ft(21))), post_spacing=ft(8),

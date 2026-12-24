@@ -144,7 +144,8 @@ class Downspout(Element):
     material: str = ""
     gutter_ref: str | None = None    # the Gutter tag this leader drains
     clamp_refs: tuple[str, ...] = ()
-    # Where the leader lets go: a ``RainGarden``/``Drywell`` tag or "daylight". Unset keeps
+    # Where the leader lets go: a ``RainGarden``/``Drywell`` tag, "daylight", or another
+    # leader's tag (its extension joins that one's pipe). Unset keeps
     # the leader out of the drainage network (a splash block is not a connection).
     discharge_ref: str | None = None
     # The run from the leader's foot to that receiver, buried or on grade.

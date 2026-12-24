@@ -12,8 +12,10 @@ from shapely.geometry import Point, Polygon
 
 from typehaus.checks.code.mn_residential import attic_ventilation
 from typehaus.checks.code.mn_residential import roofing as roofing_checks
+from typehaus.checks.mep.landscape_drainage import feeding_leaders
 from typehaus.checks.registry import run_checks
 from typehaus.findings import Result
+from typehaus.model import Downspout
 from typehaus.quantities import inch
 from typehaus.resolve.rain_garden import ponding_volume_m3
 from typehaus.resolve.roof_catchment import roof_catchments
@@ -89,7 +91,7 @@ def test_every_leader_hangs_from_its_trough_and_lets_go_in_its_garden(ctx) -> No
     """The tops are authored numbers; the troughs move with the roof."""
     ground = ground_surface(ctx.model)
     leaders = [s for s in ctx.model.solids if s.category == "downspout"]
-    assert {s.tag for s in leaders} == {"DS-SE", "DS-NW", "DS-G-SW", "DS-G-NW"}
+    assert {s.tag for s in leaders} == {"DS-SE", "DS-NE", "DS-G-SW", "DS-G-NW"}
     for leader in leaders:
         x, y, top = leader.sweep.path[0]
         roof = next(r for r in ctx.model.roofs
@@ -101,10 +103,13 @@ def test_every_leader_hangs_from_its_trough_and_lets_go_in_its_garden(ctx) -> No
         foot = next(s for s in ctx.model.solids if s.tag == f"{leader.tag}-EXT")
         assert foot.sweep.path[0][:2] == pytest.approx(leader.sweep.path[-1][:2]), leader.tag
         garden = ctx.plan.by_tag("RG-FRONT" if y < 3.0 else "RG-BACK")
-        assert leader.tag in garden.inlet_refs
         bed = Polygon([p.xy_m for p in garden.outline])
-        assert bed.contains(
-            Point(foot.sweep.path[-1][:2])), leader.tag
+        if leader.tag == "DS-NE":  # joins the garage leader's pipe under its foot
+            trunk = next(s for s in ctx.model.solids if s.tag == "DS-G-NW-EXT")
+            assert foot.sweep.path[-1] == pytest.approx(trunk.sweep.path[0])
+        else:
+            assert leader.tag in garden.inlet_refs
+            assert bed.contains(Point(foot.sweep.path[-1][:2])), leader.tag
         run = [np.array(p) for p in foot.sweep.path]  # centreline, under the lawn to the rim
         for a, b in pairwise(run):
             for x, y, z in np.linspace(a, b, 20):
@@ -115,9 +120,10 @@ def test_every_leader_hangs_from_its_trough_and_lets_go_in_its_garden(ctx) -> No
 def test_rain_gardens_match_their_note(ctx) -> None:
     """Oracle: houses/starter/notes/rain_gardens.md §1-§3 and §5."""
     areas = roof_catchments(ctx.model).by_leader
+    leaders = [e for e in ctx.plan.all_elements() if isinstance(e, Downspout)]
     for tag, held in (("RG-FRONT", 87.2), ("RG-BACK", 87.75)):
         garden = ctx.plan.by_tag(tag)
-        roof = sum(areas[ref] for ref in garden.inlet_refs) * 10.7639
+        roof = sum(areas[e.tag] for e in feeding_leaders(leaders, tag)) * 10.7639
         assert roof == pytest.approx(870.0, abs=0.5)
         assert ponding_volume_m3(garden) * 35.3147 == pytest.approx(held, abs=0.1)
     counts = Counter(p.source_ref.split("-")[1] for p in ctx.model.plants)

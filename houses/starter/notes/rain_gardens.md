@@ -19,7 +19,7 @@ full sun in June and July, so its plants must take both.
 
 | roof half | working | sf | to |
 |---|---|---|---|
-| RF-MAIN south / north | 38 x 15 | 570 | DS-SE / DS-NW |
+| RF-MAIN south / north | 38 x 15 | 570 | DS-SE / DS-NE |
 | RF-GARAGE south / north | 25 x 12 | 300 | DS-G-SW / DS-G-NW |
 | **per garden** | | **870** | |
 
@@ -69,7 +69,7 @@ Wisconsin and Nebraska stop at 8", the University of Minnesota allows 4 to 10".
 | | RG-FRONT | RG-BACK | wanted |
 |---|---|---|---|
 | basement wall | 10.0' | 13.8' | 10' |
-| garage stem | 16.8' | 22.9' | 10' |
+| garage stem | 16.8' | 13.9' | 10' |
 | nearest lot line | **4.0' (street)** | 20.8' | 10', advised |
 
 The street line reports UNKNOWN, not FAIL: the 10' is the Manual's advice.
@@ -87,11 +87,14 @@ deeper as excavation. The basins are excavation; the shrub holes (about 10") are
 |---|---|---|---|---|
 | DS-SE | 13.2' | -35 1/2" to -39" | 2.2% | 4" |
 | DS-G-SW | 18.2' | -35 1/2" to -39" | 1.6% | 4" |
-| DS-NW | 18.4' | -35 1/2" to -39" | 1.6% | 3 1/2" |
-| DS-G-NW | 22.9' | -35 1/2" to -39" | 1.3% | 3 1/4" |
+| DS-NE | 2.2' | -35 1/4" to -35 3/4" | 1.9% | 7" |
+| DS-G-NW | 15.5' | -35 3/4" to -39" | 1.8% | 3 1/2" |
 
-All beat 1/8" a foot (1.04%). Total 73 LF, plus four risers. The garage's north pipe bends round
-the heat pump pad and the egress well. Both front pipes cross over the buried power line about 6'
+All beat 1/8" a foot (1.04%). Total 49 LF, plus four risers. **The back has one pipe.** DS-NE's runs
+26" east along the wall and joins DS-G-NW's at a wye under that leader; from there it goes straight
+north, 16" east of the heat pump pad. It carries 870 sf: at 8 in/hr, 870 x 8/12 / 3600 = 0.16 cfs,
+or 72 gpm, against about 130 gpm for a full 4" pipe at 1.8% (Manning, n = 0.011). The heat pump
+stands 10 1/2" off DS-NE for its air. Both front pipes cross over the buried power line about 6'
 off the house: dig there by hand.
 
 The pipes are shallow because the basin is only 9" deep: they land on its floor, so they cannot go
@@ -132,9 +135,9 @@ switchgrass, 'Husker Red', false indigo and 'Moonbeam', with 2 dogwoods.
 
 | plant | no. | feet east | feet north | where |
 |---|---|---|---|---|
-| Sprengel's sedge | 24 | 3', then every 12" to 14' | 0'-3", 1'-3" | slope by the house |
-| Blue flag iris | 8 | 2', 3' and 14', 15' | 2', 3' | at each pipe outlet |
-| Palm sedge | 20 | 4', then every 12" to 13' | 2', 3' | floor |
+| Sprengel's sedge | 12 + 12 | 2', then every 12" to 7'; 10', then every 12" to 15' | 0'-3", 1'-3" | slope by the house, each side of the pipe |
+| Blue flag iris | 8 | 7', 8', 9', 10' | 2', 3' | at the pipe outlet |
+| Palm sedge | 10 + 10 | 2', then every 12" to 6'; 11', then every 12" to 15' | 2', 3' | floor, each side of the iris |
 | Great blue lobelia | 12 | 2', 3', 4', 5' | 4', 5', 6' | floor, west |
 | Swamp milkweed and palm sedge, alternating | 9 + 9 | 6', then every 12" to 11' | 4', 5', 6' | floor, middle |
 | Turtlehead 'Hot Lips' | 9 | 12'-2", 13'-6", 14'-10" | 4'-2", 5'-6", 6'-10" | floor, east |
@@ -195,8 +198,8 @@ No fertilizer. Pile drive snow on the garage side, not in the garden.
 ## 9. Known limits
 
 - **Drainage is untested** (§4). It is the one thing that can sink the design.
-- **The sump pump** (SM-RADON) lets go on the lawn uphill of the back garden. That water is not in
-  §2.
+- **The sump pump** (SM-RADON) lets go on the lawn at x = 15', about 14' west of the back garden. If
+  the lawn carries that water to the basin, it is not in §2.
 - **Gas meter:** at x = 24'-9 3/4" it is about 3'-2" from the electric meter's edge. CenterPoint asks
   for 3' clear all round; confirm with the local utility.
 - **The dogwoods stand about 2'-4" from the pipe outlets**, so the yearly sucker pull matters.

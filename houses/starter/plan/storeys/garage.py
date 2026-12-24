@@ -163,8 +163,8 @@ ROOFS = [
 
 # Each eave falls west to a 3x4 leader by the house, on the pier west of D-G1 and 21" east of
 # the heat pump's pad line, then a buried 4" SDR 35 pipe to its rain garden: the front one
-# keeps 8" off GE-ROD-1 and over the power lateral, the back one rounds the pad and
-# WW-B-EGRESS. Tops are the trough floor (+6'-2 3/4"), read off the build.
+# keeps 8" off GE-ROD-1 and over the power lateral; the back one takes DS-NE at a wye under
+# its foot and runs straight north, 16" east of the pad. Tops are the trough floor (+6'-2 3/4"), read off the build.
 DOWNSPOUTS = [
     Downspout(uid="RQW8EN72GG", tag="DS-G-SW", position=pt(inch(440), inch(44.7)), outlet=pt(inch(440), inch(33.5)),
               top_elevation=inch(74.725), bottom_elevation=inch(-14),
@@ -180,10 +180,9 @@ DOWNSPOUTS = [
               section=(inch(4), inch(3)), material="aluminum-coil-prefinished",
               gutter_ref="RF-GARAGE", discharge_ref="RG-BACK",
               extension=DischargeExtension(
-                  path=(pt(inch(446), inch(315.3)), pt(inch(446), inch(372)),
-                        pt(inch(270), inch(501))),
+                  path=(pt(inch(446), inch(315.3)), pt(inch(446), inch(501))),
                   diameter=inch(4), material="pvc-sdr35",
-                  inlet_invert=inch(-35.5), outlet_invert=inch(-39))),
+                  inlet_invert=inch(-35.75), outlet_invert=inch(-39))),
 ]
 
 # Not asked by R314/R315 (an attached garage takes no smoke alarm); the template's standard
