@@ -119,7 +119,8 @@ class Length:
     def fmt(self, system: UnitSystem = UnitSystem.IMPERIAL) -> str:
         if system is UnitSystem.METRIC:
             return f"{self.mm:.0f} mm"
-        total_in = round(self.inches * 16) / 16  # nearest 1/16"
+        signed_in = round(self.inches * 16) / 16  # nearest 1/16"
+        sign, total_in = "-" if signed_in < 0 else "", abs(signed_in)
         feet = int(total_in // 12)
         rem = total_in - feet * 12
         whole = int(rem)
@@ -127,7 +128,7 @@ class Length:
         parts = f'{whole}'
         if frac != 0:
             parts += f" {frac.numerator}/{frac.denominator}"
-        return f'{feet}\'-{parts}"'
+        return f'{sign}{feet}\'-{parts}"'
 
     def to_source(self) -> str:
         args = self._args or _spell(self._m, self._unit)
