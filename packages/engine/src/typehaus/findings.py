@@ -11,6 +11,13 @@ from enum import Enum
 from pydantic import BaseModel, ConfigDict
 
 
+class HouseInputError(ValueError):
+    """A house file or a flag says something the engine refuses; the message is for its author.
+
+    The CLI prints it as one line (``cli/_shared.HausGroup``) instead of a traceback.
+    """
+
+
 class Severity(Enum):
     ERROR = "error"
     WARN = "warn"

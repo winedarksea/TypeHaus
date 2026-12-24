@@ -18,6 +18,8 @@ from pathlib import Path
 
 import typer
 from rich.console import Console
+from rich.markup import escape
+from typer.core import TyperGroup
 
 from typehaus._meta import (  # noqa: F401 - shared CLI export
     CLI_NAME,
@@ -25,11 +27,25 @@ from typehaus._meta import (  # noqa: F401 - shared CLI export
     engine_version,
     generation_date,
 )
-from typehaus.findings import Result, Severity
+from typehaus.findings import HouseInputError, Result, Severity
 
-app = typer.Typer(name=CLI_NAME, help=f"{PROJECT_NAME} — infrastructure as code for houses.",
-                  no_args_is_help=True, add_completion=False)
 console = Console()
+
+
+class HausGroup(TyperGroup):
+    """The root command: a refused house input is one line and exit 2, for every command."""
+
+    def invoke(self, ctx: typer.Context) -> object:
+        try:
+            return super().invoke(ctx)
+        except HouseInputError as exc:
+            console.print(f"[red]{escape(str(exc))}[/red]", soft_wrap=True)
+            raise typer.Exit(2) from None
+
+
+app = typer.Typer(name=CLI_NAME, cls=HausGroup,
+                  help=f"{PROJECT_NAME} — infrastructure as code for houses.",
+                  no_args_is_help=True, add_completion=False)
 
 
 def _version_flag(value: bool) -> None:

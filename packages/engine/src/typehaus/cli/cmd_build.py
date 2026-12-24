@@ -18,7 +18,6 @@ import typer
 from rich.table import Table
 
 from typehaus._meta import PROJECT_NAME, engine_version
-from typehaus.checks.code.mn_residential.profile import DEFAULT_PROFILE_NAME
 from typehaus.cli._shared import (
     ExitOn,
     TierName,
@@ -195,7 +194,8 @@ def build(
 @app.command()
 def check(
     house: Path | None = typer.Argument(None),
-    profile: str = typer.Option(DEFAULT_PROFILE_NAME),
+    profile: str | None = typer.Option(
+        None, help="Jurisdiction profile (default: preferences.toml)."),
     tier: TierName | None = typer.Option(None, help="Restrict to one checks tier."),
     as_json: bool = typer.Option(False, "--json"),
     json_summary: bool = typer.Option(
@@ -281,7 +281,8 @@ def check(
 @app.command(name="permit-check")
 def permit_check(
     house: Path | None = typer.Argument(None),
-    profile: str = typer.Option(DEFAULT_PROFILE_NAME),
+    profile: str | None = typer.Option(
+        None, help="Jurisdiction profile (default: preferences.toml)."),
     as_json: bool = typer.Option(False, "--json"),
     sealed: bool = typer.Option(
         False, "--sealed",
@@ -291,7 +292,8 @@ def permit_check(
     """Gate the declared M3 permit subset; unknowns and failures stop printing."""
     import json
 
-    from typehaus.checks import evaluate_permit_checklist, run
+    from typehaus.checks import evaluate_permit_checklist, load_preferences, run
+    from typehaus.checks.run import resolve_profile
     from typehaus.source import load_plan
 
     d = _resolve_house(house)
@@ -299,8 +301,9 @@ def permit_check(
     if loaded.plan is None:
         _print_findings(loaded.findings)
         raise typer.Exit(1)
-    report = run(loaded.plan, d, profile=profile)
-    checklist = evaluate_permit_checklist(report, profile)
+    jurisdiction = resolve_profile(load_preferences(d), profile)
+    report = run(loaded.plan, d, profile=jurisdiction.name)
+    checklist = evaluate_permit_checklist(report, jurisdiction)
     if as_json:
         console.print_json(json.dumps({
             "profile": checklist.profile_name,
