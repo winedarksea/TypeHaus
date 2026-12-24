@@ -35,7 +35,8 @@ KIND_POLICY: dict[str, Treatment] = {
     # Thin trim: printed only where it is already thick enough.
     **dict.fromkeys(("cladding_trim", "baseboard", "door_casing", "window_return",
                      "window_stool", "gutter", "opening_lining", "wall_end_board",
-                     "passage_return", "column_bead"), _T),
+                     "passage_return", "column_bead", "eave_soffit", "wall_corner",
+                     "ridge_cap", "screen_slat"), _T),
     # Site and landscape.
     **dict.fromkeys(("plant", "earth", "backfill_native", "backfill_cap", "backfill_stone",
                      "footing", "sub_slab",
@@ -51,7 +52,7 @@ KIND_POLICY: dict[str, Treatment] = {
     "wall_skin": _X,
     # Structure detail.
     **dict.fromkeys(("framing", "connector", "connector_embedded", "connector_hanger",
-                     "panel_strap", "beam_cap", "rebar", "sill_plate", "sill_gasket",
+                     "panel_strap", "beam_cap", "rebar", "dowel", "sill_plate", "sill_gasket",
                      "equipment_hanger"), _X),
     # MEP runs, boxes and devices.
     **dict.fromkeys(("pipe_drain", "pipe_vent", "pipe_water_cold", "pipe_water_hot",
@@ -63,6 +64,7 @@ KIND_POLICY: dict[str, Treatment] = {
                      "grounding_conductor", "electrical_box", "electrical_box_support",
                      "wall_plate", "vent",
                      "terminal_neck", "shutoff", "main_shutoff", "backflow_preventer",
+                     "prv", "trap_primer",
                      "water_hammer_arrestor", "vacuum_breaker", "ro_stub", "cleanout_fitting",
                      "cleanout_extension", "cleanout_cap", "insulation_wrap",
                      "duct_fitting", "duct_damper", "duct_connector", "duct_support",
@@ -75,14 +77,16 @@ KIND_POLICY: dict[str, Treatment] = {
                      "opening_sill_pan", "opening_buck", "opening_termination_bar", "bug_screen",
                      "seam_clamp", "snow_guard", "movement_joint", "sealant_joint", "thermal_break",
                      "insulation", "tub_batt", "tub_insulation_return", "tub_mortar_bed",
-                     "fireblock", "opening", "attic_access", "attic_access_block"), _X),
-    **dict.fromkeys(("solar_panel", "railing", "railing_infill", "spiral_stair_rail"), _X),
+                     "fireblock", "opening", "glazing", "glazing_trim", "attic_access",
+                     "attic_access_block"), _X),
+    **dict.fromkeys(("solar_panel", "railing", "railing_infill", "railing_glass",
+                     "spiral_stair_rail"), _X),
     "furniture": Treatment.LOOSE,
 }
 
 #: What ``--include KIND`` makes of a dropped kind.
 INCLUDED_AS: dict[str, Treatment] = {"site": _B, "railing": _T, "railing_infill": _T,
-                                     "spiral_stair_rail": _T,
+                                     "railing_glass": _T, "spiral_stair_rail": _T,
                                      "solar_panel": _D}
 
 
