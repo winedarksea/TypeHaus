@@ -15,7 +15,9 @@ default needs it. Its hand-worked numbers are in `notes/starter_basis.md`.
     the kitchen is a U round an open floor, stock cabinets and laminate, the money in the sink,
     drawers and hood, carousel corners, and pantry and broom cupboards beside D-108 (decisions 181, 185);
   - garage: two cars, 24' x 22' on the east gable, unconditioned, two 9' x 7' overhead
-    doors south, its floor 1'-9" below the main floor (decision 171);
+    doors south, its floor 1'-9" below the main floor (decision 171). Two 9x7 doors are kept for
+    appearance; one 16x7 door would be cheaper, by roughly $200-375 in materials before
+    installation (retail, December 2026);
   - upper: two child rooms in the west corners, closets back to back; a shared tub bath; a
     study with a door; the primary with a framed walk-in and a private 3/4 bath, each
     reached from the bedroom (the walk-in's wall sits on y=14', not over BM-FLUSH at y=13', so the

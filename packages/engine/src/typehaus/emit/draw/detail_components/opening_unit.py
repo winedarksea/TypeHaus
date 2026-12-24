@@ -115,6 +115,21 @@ def _casing_note(model, opening) -> list[str]:
             f"{dim_text(standard.reveal.meters / M_PER_IN)} REVEAL TO JAMB"]
 
 
+def _garage_casing_note(model, opening) -> list[str]:
+    """The casing on the far face of a door behind a garage's board."""
+    from typehaus.emit.draw.schedules.component_words import material_name
+    from typehaus.resolve.lining_openings import lined_openings
+
+    placement = opening.doorway.exterior_placement if opening.doorway else None
+    if placement is None or opening.tag not in lined_openings(model):
+        return []
+    spec = placement.specification
+    return [f"Garage side: {dim_text(spec.casing_thickness.inches)} x "
+            f"{dim_text(spec.casing_width.inches)} "
+            f"{material_name(model, spec.exterior_material_ref)} casing over the edge of the "
+            "gypsum board. This door needs no weather flashing."]
+
+
 def _exterior_reference(model, derived, opening) -> list[str]:
     """Where a liner recipe's exterior head and sill are drawn, numbered from the set."""
     from typehaus.emit.draw.callouts import detail_view_id
@@ -175,6 +190,7 @@ def opening_strings(model, derived, host, crop, direction: str, station: float,
         nodes.append(dim((out_u, sill), (out_u, head), 0.0, ro + _differs("height_m")))
         notes += [*cover_note(model, derived, opening),
                   *_ro_range_note(model, derived, opening), *_casing_note(model, opening),
+                  *_garage_casing_note(model, opening),
                   *_exterior_reference(model, derived, opening)]
     if frame is not None and (opening.kind == "window" or part == "head"):
         whose = {"frame": example_mark(model, derived, opening),

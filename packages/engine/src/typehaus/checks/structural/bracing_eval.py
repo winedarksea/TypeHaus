@@ -26,12 +26,18 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from typehaus.checks.registry import shared
+from typehaus.checks.structural._r602_sheathing_nailing import panel_nailing
+from typehaus.checks.structural.bracing_joints import (
+    JOINTS_BLOCKED_METHODS,
+    one_wall_height_in,
+    unstated_sheets,
+)
+from typehaus.checks.structural.bracing_joints import blocking as read_blocking
 from typehaus.checks.structural.bracing_tables import (
     GYPSUM_OMITTED_FACTOR,
     GYPSUM_OMITTED_METHODS,
     HOLD_DOWN_FACTOR,
     HOLD_DOWN_FACTOR_METHODS,
-    NO_BLOCKING_FACTOR,
     NO_BLOCKING_METHODS,
     STORY_FIRST_OF_THREE,
     STORY_FIRST_OF_TWO,
@@ -56,7 +62,6 @@ from typehaus.resolve.braced_walls import (
     braced_wall_lines,
     resolved_braced_wall_panels,
 )
-from typehaus.resolve.sheet_stock import sheet_label, wall_sheathing
 from typehaus.wind import wind_basis
 
 
@@ -191,6 +196,10 @@ def evaluate_line(model, line: BracedWallLine, lines: list[BracedWallLine],
     row, story_words = story_location(model, line.storey)
     gaps: list[str] = []
     basis = wind_basis(model.plan.project.site)
+    if unstated := sorted({name for p in mine if p.method in JOINTS_BLOCKED_METHODS
+                           for name in unstated_sheets(model, p)}):
+        gaps.append(f"the sheathing on {', '.join(unstated)} states no sheet_length, so whether "
+                    f"a panel has a horizontal joint to block (R602.10.4.4) is unknown")
     if basis is None:
         gaps.append("the site carries no design wind speed and exposure")
     if row is None:
@@ -223,7 +232,7 @@ def evaluate_line(model, line: BracedWallLine, lines: list[BracedWallLine],
             factors, blocking = _factors(model, line, mine, basis, row, eave or 0.0,
                                          wall_height_in, count, method, not_taken, gaps)
     not_taken.extend(_attic_notes(model, line.storey))
-    graded = tuple(_grade_panel(p, wall_height_in) for p in mine)
+    graded = tuple(_grade_panel(p, wall_height_in, _framing_factor(model, p)) for p in mine)
     return LineEvaluation(line=line, story_location=row or "", base=base,
                           factors=tuple(factors), not_taken=tuple(not_taken),
                           panels=graded, gaps=tuple(gaps),
@@ -268,7 +277,7 @@ def _factors(model, line, panels, basis, row, eave_ft, wall_height_in, count, me
                              "this line carries gypsum board on its inside face")
     blocking = "method"
     if method in NO_BLOCKING_METHODS:
-        blocking = _blocking(model, line, factors, not_taken, gaps)
+        blocking = read_blocking(model, line, factors, not_taken, gaps)
     if method in HOLD_DOWN_FACTOR_METHODS:
         not_taken.append(f"item 5 (x{HOLD_DOWN_FACTOR:.2f}, an additional 800-lb hold-down "
                          f"at each panel end) is NOT taken: it is a top-story credit and "
@@ -278,59 +287,6 @@ def _factors(model, line, panels, basis, row, eave_ft, wall_height_in, count, me
                          f"at each panel end) does not reach method {method}: it is "
                          f"published for the intermittent methods only")
     return factors, blocking
-
-
-def _blocking(model, line, factors: list[TableRead], not_taken: list[str],
-              gaps: list[str]) -> str:
-    """Item 8: is every horizontal sheathing joint inside a panel on blocking?
-
-    Read off the sheet layout (decision #146): a joint is unblocked where it is bare inside
-    the wall's plate-to-plate height; a joint on the plates, or in a band strip below or
-    above them, is outside the panel or already blocked.
-    """
-    unstated, jointed, whole, joints = [], [], [], set()
-    layouts = {}
-    for lay in model.sheet_layouts:
-        for tag in lay.wall_tags:
-            layouts.setdefault(tag, []).append(lay)
-    for wall in model.walls:
-        if wall.tag not in line.wall_tags:
-            continue
-        height = _one_wall_height_in(wall)
-        lo, hi = _plate_zone(wall)
-        for name, length in wall_sheathing(model.plan, wall):
-            if length is None:
-                unstated.append(f"{wall.tag} ({name})")
-                continue
-            bare = [b for lay in layouts.get(wall.tag, ()) if lay.layer_name == name
-                    or lay.layer_name.startswith(f"{name}-tee-")
-                    for b in lay.horizontal_breaks if not b.backed and lo < b.at < hi
-                    and lay.wall_at((b.lo + b.hi) / 2.0) == wall.tag]
-            joints |= {round((b.at - lo) / M_PER_IN, 1) for b in bare}
-            if bare:
-                jointed.append(f"{wall.tag} ({sheet_label(length)}, unblocked joint at "
-                               f"{bare[0].at / M_PER_IN:.1f} in)")
-            else:
-                whole.append(f"{sheet_label(length)} on {height:.1f} in")
-    if unstated:
-        gaps.append(f"Table R602.10.3(2) item 8 cannot be read: the sheathing on "
-                    f"{', '.join(unstated)} states no sheet_length, so whether a panel has "
-                    f"a horizontal joint to block is unknown")
-        return ""
-    if jointed:
-        factors.append(TableRead(NO_BLOCKING_FACTOR, (
-            f"Table R602.10.3(2) item 8, horizontal blocking omitted at the sheathing joint "
-            f"on {', '.join(jointed)} (R602.10.4.4 exception 1): x{NO_BLOCKING_FACTOR:.2f}"),
-            ("Joints not blocked",), 8, tuple(sorted(joints))))
-        return "unblocked"
-    if whole:
-        not_taken.append(f"item 8 (x{NO_BLOCKING_FACTOR:.2f}, horizontal blocking omitted) is "
-                         f"NOT taken: the sheet layout puts no unblocked horizontal joint "
-                         f"inside a panel ({', '.join(sorted(set(whole)))})")
-        return "blocked"
-    not_taken.append(f"item 8 (x{NO_BLOCKING_FACTOR:.2f}) is NOT taken: no wall on this "
-                     f"line carries a sheathing layer")
-    return "no sheathing"
 
 
 def _panels_without_gypsum(model, line, panels) -> list[str]:
@@ -349,7 +305,15 @@ def _panels_without_gypsum(model, line, panels) -> list[str]:
     return sorted(set(bare))
 
 
-def _grade_panel(panel: ResolvedPanel, wall_height_in: float) -> PanelGrade:
+def _framing_factor(model, panel: ResolvedPanel) -> float:
+    """What the nailing row leaves of a foam-backed panel's length on this wood."""
+    read = [panel_nailing(model, wall, panel.method) for wall in model.walls
+            if wall.tag in panel.wall_tags]
+    return min((n.framing_factor for n in read if n is not None), default=1.0)
+
+
+def _grade_panel(panel: ResolvedPanel, wall_height_in: float,
+                 framing_factor: float = 1.0) -> PanelGrade:
     minimum = min_panel_length_in(panel.method, wall_height_in / 12.0,
                                   panel.adjacent_opening_height_in)
     if minimum is None:
@@ -360,27 +324,18 @@ def _grade_panel(panel: ResolvedPanel, wall_height_in: float) -> PanelGrade:
         return PanelGrade(panel, minimum, 0.0,
                           f"{panel.length_in:.1f} in is under the {minimum.value:.0f} in "
                           f"minimum, so it contributes 0 ft")
+    if framing_factor < 1.0:
+        return PanelGrade(panel, minimum, panel.length_in * framing_factor,
+                          f"counts x{framing_factor:.2f} of its {panel.length_in:.1f} in, foam-"
+                          f"backed on framing lighter than Douglas fir-larch (ICC-ES ESR-3373 "
+                          f"Table 2 note 3, this engine's reading)")
     return PanelGrade(panel, minimum, panel.length_in)
 
 
 def _wall_height_in(model, line: BracedWallLine) -> float:
     """The line's wall height: top of top plate to bottom of bottom plate, tallest wall."""
-    heights = [_one_wall_height_in(w) for w in model.walls if w.tag in line.wall_tags]
+    heights = [one_wall_height_in(w) for w in model.walls if w.tag in line.wall_tags]
     return max(heights) if heights else 0.0
-
-
-def _plate_zone(wall) -> tuple[float, float]:
-    plates = [m for m in wall.members if m.category in ("plate", "raked_plate")]
-    if not plates:
-        return wall.z0_m, wall.z1_m
-    return min(m.z0_m for m in plates), max(m.z1_m for m in plates)
-
-
-def _one_wall_height_in(wall) -> float:
-    plates = [m for m in wall.members if m.category == "plate"]
-    if plates:
-        return (max(m.z1_m for m in plates) - min(m.z0_m for m in plates)) / M_PER_IN
-    return (wall.z1_m - wall.z0_m) / M_PER_IN
 
 
 def _beside(model, line: BracedWallLine) -> list[BracedWallLine]:

@@ -99,3 +99,24 @@ def test_sill_anchors_stand_in_a_plate_and_never_in_a_garage_door(ctx):
         mine = sorted(x for x in spots if lo <= x <= hi)
         assert len(mine) >= 2
         assert all(3.5 * inch <= gap <= 12 * inch for gap in (mine[0] - lo, hi - mine[-1]))
+
+
+def test_a_braced_pier_at_its_minimum_holds_the_door_off_the_stud_module(ctx):
+    """D-G2 cuts a stud more than it needs: every module station shorts a CS-G pier."""
+    from typehaus.checks.structural.door_module import door_framing_module
+
+    found = [f for f in door_framing_module(ctx) if "D-G2" in f.element_tags]
+    assert [f.result for f in found] == [Result.PASS]
+    assert "BWP-1G-S-0270" in found[0].message and "R602.10.5" in found[0].message
+
+
+def test_the_house_door_meets_the_garage_board_and_sheds_no_weather(ctx):
+    """D-108's outside face is the R302.6 board's; its casing lies on it, under the truss."""
+    door = next(o for o in ctx.model.openings if o.tag == "D-108")
+    boards = {b.name: b for b in door.doorway.exterior_placement.boards}
+    casing, inch = boards["exterior-casing-head"], 0.0254
+    assert abs(casing.normal_m) - casing.depth_m / 2 == pytest.approx(1.4375 * inch)
+    truss = min(m.z0_m for r in ctx.model.roofs if r.tag == "RF-GARAGE" for m in r.members
+                if m.category == "roof_truss")
+    assert casing.z_m + casing.height_m / 2 < truss
+    assert not [s for s in ctx.model.solids if s.host_ref == "D-108" and "flashing" in s.category]

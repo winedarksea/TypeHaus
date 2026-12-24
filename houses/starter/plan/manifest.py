@@ -54,6 +54,12 @@ _WINDOW_TYPES = tuple(
         update={"u_factor": u_us(0.28), "shgc": 0.28, **_CLEAR.get(t.tag, {})})
     for t in WINDOW_TYPES_16_INCH_MODULE)
 
+# D-108's garage face: a 1 1/4" square casing over the gypsum's edge. A 2" one would run 5/8"
+# into the bottom chord of the truss that stands against the board, 1 3/8" over the opening.
+GARAGE_SWING_DOORWAY = exterior.EXT_SWING_DOORWAY.model_copy(update={
+    "exterior_installation": exterior.EXT_SWING_DOORWAY.exterior_installation.model_copy(
+        update={"casing_width": inch(1.25)})})
+
 _library = Library(
     materials=(*siding_selection.with_selected_siding(assemblies.MATERIALS),
                *mep_types.VANITY_MATERIALS, *kitchen_types.KITCHEN_MATERIALS,
@@ -65,7 +71,7 @@ _library = Library(
     # the R302.5.1 garage door: a 1 3/4" insulated steel leaf on a closer.
     door_types=(*with_updates(STANDARD_DOOR_TYPES, {
                     "DT-EXT-SWING36": {"doorway": exterior.EXT_SWING_DOORWAY}}),
-                *(t.model_copy(update={"tag": "DT-EXT-SWING36-GAR", "doorway": exterior.EXT_SWING_DOORWAY,
+                *(t.model_copy(update={"tag": "DT-EXT-SWING36-GAR", "doorway": GARAGE_SWING_DOORWAY,
                                        "core": "solid", "self_closing": True})
                   for t in STANDARD_DOOR_TYPES if t.tag == "DT-EXT-SWING36"),
                 DT_EXT_OVERHEAD108),
@@ -91,7 +97,7 @@ _library = Library(
     plant_types=PLANT_TYPES,
     circuits=tuple(circuits.CIRCUITS),
     # Opt-in: every junction between library assemblies, starred where a permit set needs it.
-    transitions=GENERIC_TRANSITIONS,
+    transitions=(*assemblies.TRANSITIONS, *GENERIC_TRANSITIONS),
 )
 
 _project = Project(
@@ -159,7 +165,7 @@ PLAN = (
         [*garage.NODES, *garage.WALLS, *garage.OPENINGS, *garage.ROOMS, *garage.SLABS,
          *garage.ROOFS, *garage.DOWNSPOUTS, *garage.ALARMS,
          *garage.DEVICES, *exterior.SLABS_GARAGE, *exterior.STAIRS_GARAGE,
-         *braced_walls.GARAGE_BRACED_WALLS],
+         *braced_walls.GARAGE_BRACED_WALLS, *braced_walls.GARAGE_BRACED_CONNECTORS],
     )
     .with_elements(
         "upper",

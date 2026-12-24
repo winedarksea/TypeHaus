@@ -12,6 +12,7 @@ from shapely.geometry import LineString, Polygon, box
 
 from typehaus.emit.draw._shared import PLAN_RESERVATION_SCALE
 from typehaus.emit.draw._shared import to_in as _in
+from typehaus.emit.draw.braced_wall_minimum import emit_panel_minimums
 from typehaus.emit.draw.foundation_labels import Bounds, Label, add_label
 from typehaus.emit.draw.foundation_legend import (
     KeyRow,
@@ -150,6 +151,7 @@ def build_roof_framing_plan(model: ResolvedModel, roof_tag: str | Sequence[str],
     labels += [mark_label(f"framing:typical-{mark}", f"{mark} TYP", point, 0.03, scale, within, 45)
                for mark, point in samples]
     emit_plan_details(b, roof_details(model, frame), scale, [label.target for label in labels])
+    emit_panel_minimums(b, model, frame.walls, scale)
     found = set_out(model, roof_fields(model, frame), frame.walls)
     inner = emit_layouts(b, found, scale, work_box(b, scale), within)
     emit_structural_tiers(b, _roof_tiers(model, frame), scale, inner=inner)
