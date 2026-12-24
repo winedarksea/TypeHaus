@@ -3,16 +3,16 @@
 #
 # Each basin takes one house and one garage leader: 1" of rain off 870 sf of roof, 9" deep,
 # 2:1 sides, native soil loosened and 3" of compost tilled in; no stone, no underdrain. The
-# leaders' pipes let go on river rock at the foot of the house-side slope. Drifts on a 12" grid
-# (wider for big plants); in a basin a plant stands on the slope or floor under it. The rim beds
-# outside RG-FRONT are ordinary garden soil. Delete PB-RF-HUSKER or PB-RF-MOONBEAM and the rest stands.
+# leaders' pipes (one shared at the back) let go on river rock at the foot of the house-side
+# slope. Drifts on a 12" grid (wider for big plants); in a basin a plant stands on the slope or
+# floor under it. The rim beds outside RG-FRONT are ordinary garden soil. Delete PB-RF-HUSKER or PB-RF-MOONBEAM and the rest stands.
 # A bed's tag must not extend another's (a prefix match would bill it twice).
 #
 #   front, seen from the street (x east, y north)    back, seen from the house
 #     dogwood  [rock, iris]  dogwood                    switchgrass along the far side
 #     beardtongue  switchgrass   false indigo           lobelia  milkweed+sedge  turtlehead
-#     bluestem  sedge, milkweed  false indigo           iris     palm sedge      iris
-#     aster     sedge            bluestem               rock     Sprengel's      rock
+#     bluestem  sedge, milkweed  false indigo           palm sedge  iris  palm sedge
+#     aster     sedge            bluestem               Sprengel's  rock  Sprengel's
 #     aster     aster  gold rush   moonbeam
 from typehaus import AccentRule, GridLayout, Plant, PlantingBed, RainGarden, ft, inch, pt
 
@@ -24,13 +24,14 @@ RAIN_GARDENS = [
                rim_elevation=ft(-2, -6), ponding_depth=inch(9), side_slope=2.0,
                media_depth=inch(3), media="compost tilled into the loosened native soil",
                inlet_refs=("DS-SE", "DS-G-SW"), overflow_ref="daylight"),
-    # 14' north of the basement, 10' past the egress well.
+    # 14' north of the basement, 10' past the egress well, centred on the one pipe that feeds it
+    # (DS-G-NW's, with DS-NE on it).
     RainGarden(uid="NK39Y83Z5V", tag="RG-BACK",
-               outline=(pt(inch(96), inch(483)), pt(inch(300), inch(483)),
-                        pt(inch(300), inch(591)), pt(inch(96), inch(591))),
+               outline=(pt(inch(344), inch(483)), pt(inch(548), inch(483)),
+                        pt(inch(548), inch(591)), pt(inch(344), inch(591))),
                rim_elevation=ft(-2, -6), ponding_depth=inch(9), side_slope=2.0,
                media_depth=inch(3), media="compost tilled into the loosened native soil",
-               inlet_refs=("DS-NW", "DS-G-NW"), overflow_ref="daylight"),
+               inlet_refs=("DS-G-NW",), overflow_ref="daylight"),
 ]
 
 FRONT_PLANTS = [
@@ -100,60 +101,64 @@ FRONT_PLANTS = [
 ]
 
 BACK_PLANTS = [
-    # Floor: iris at each pipe, palm sedge between and behind.
-    PlantingBed(uid="FMKKNHVST8", tag="PB-RB-IRIS-W", type_ref="PT-IRI-VERS",
-                outline=(pt(inch(114), inch(501)), pt(inch(138), inch(501)),
-                         pt(inch(138), inch(525)), pt(inch(114), inch(525))),
+    # Floor: iris at the pipe, palm sedge each side and behind.
+    PlantingBed(uid="FMKKNHVST8", tag="PB-RB-IRIS", type_ref="PT-IRI-VERS",
+                outline=(pt(inch(422), inch(501)), pt(inch(470), inch(501)),
+                         pt(inch(470), inch(525)), pt(inch(422), inch(525))),
                 grid=GridLayout(spacing=inch(12))),
-    PlantingBed(uid="VMJMMZHFX1", tag="PB-RB-IRIS-E", type_ref="PT-IRI-VERS",
-                outline=(pt(inch(258), inch(501)), pt(inch(282), inch(501)),
-                         pt(inch(282), inch(525)), pt(inch(258), inch(525))),
+    PlantingBed(uid="G4V7Q00G1H", tag="PB-RB-PALM-SW", type_ref="PT-CAR-MUSK",
+                outline=(pt(inch(362), inch(501)), pt(inch(422), inch(501)),
+                         pt(inch(422), inch(525)), pt(inch(362), inch(525))),
                 grid=GridLayout(spacing=inch(12))),
-    PlantingBed(uid="G4V7Q00G1H", tag="PB-RB-PALM-S", type_ref="PT-CAR-MUSK",
-                outline=(pt(inch(138), inch(501)), pt(inch(258), inch(501)),
-                         pt(inch(258), inch(525)), pt(inch(138), inch(525))),
+    PlantingBed(uid="Q8Y1CS1TKP", tag="PB-RB-PALM-SE", type_ref="PT-CAR-MUSK",
+                outline=(pt(inch(470), inch(501)), pt(inch(530), inch(501)),
+                         pt(inch(530), inch(525)), pt(inch(470), inch(525))),
                 grid=GridLayout(spacing=inch(12))),
     PlantingBed(uid="Z4YWMCGJJG", tag="PB-RB-LOBELIA", type_ref="PT-LOB-SIPH",
-                outline=(pt(inch(114), inch(525)), pt(inch(162), inch(525)),
-                         pt(inch(162), inch(561)), pt(inch(114), inch(561))),
+                outline=(pt(inch(362), inch(525)), pt(inch(410), inch(525)),
+                         pt(inch(410), inch(561)), pt(inch(362), inch(561))),
                 grid=GridLayout(spacing=inch(12))),
     PlantingBed(uid="JV5NFT756C", tag="PB-RB-MILKWEED", type_ref="PT-CAR-MUSK",
-                outline=(pt(inch(162), inch(525)), pt(inch(234), inch(525)),
-                         pt(inch(234), inch(561)), pt(inch(162), inch(561))),
+                outline=(pt(inch(410), inch(525)), pt(inch(482), inch(525)),
+                         pt(inch(482), inch(561)), pt(inch(410), inch(561))),
                 grid=GridLayout(spacing=inch(12)),
                 accents=AccentRule(type_refs=("PT-ASC-INCA",), every=2, a=1, b=1)),
     PlantingBed(uid="10F5WQ62CT", tag="PB-RB-TURTLEHEAD", type_ref="PT-CHE-HOTLIPS",
-                outline=(pt(inch(234), inch(525)), pt(inch(282), inch(525)),
-                         pt(inch(282), inch(573)), pt(inch(234), inch(573))),
+                outline=(pt(inch(482), inch(525)), pt(inch(530), inch(525)),
+                         pt(inch(530), inch(573)), pt(inch(482), inch(573))),
                 grid=GridLayout(spacing=inch(16), edge_inset=inch(6))),
     PlantingBed(uid="394REVRN6P", tag="PB-RB-PALM-N", type_ref="PT-CAR-MUSK",
-                outline=(pt(inch(114), inch(561)), pt(inch(234), inch(561)),
-                         pt(inch(234), inch(573)), pt(inch(114), inch(573))),
+                outline=(pt(inch(362), inch(561)), pt(inch(482), inch(561)),
+                         pt(inch(482), inch(573)), pt(inch(362), inch(573))),
                 grid=GridLayout(spacing=inch(12))),
-    # Slopes: house side, ends, then the far side.
-    PlantingBed(uid="C5RSBFX54Z", tag="PB-RB-SPRENGEL-S", type_ref="PT-CAR-SPREN",
-                outline=(pt(inch(126), inch(483)), pt(inch(270), inch(483)),
-                         pt(inch(270), inch(501)), pt(inch(126), inch(501))),
+    # Slopes: house side (2' left open over the pipe), ends, then the far side.
+    PlantingBed(uid="C5RSBFX54Z", tag="PB-RB-SPRENGEL-SW", type_ref="PT-CAR-SPREN",
+                outline=(pt(inch(362), inch(483)), pt(inch(434), inch(483)),
+                         pt(inch(434), inch(501)), pt(inch(362), inch(501))),
+                grid=GridLayout(spacing=inch(12), edge_inset=inch(3))),
+    PlantingBed(uid="A1SYHJBJ38", tag="PB-RB-SPRENGEL-SE", type_ref="PT-CAR-SPREN",
+                outline=(pt(inch(458), inch(483)), pt(inch(530), inch(483)),
+                         pt(inch(530), inch(501)), pt(inch(458), inch(501))),
                 grid=GridLayout(spacing=inch(12), edge_inset=inch(3))),
     PlantingBed(uid="DZ2VB92XY1", tag="PB-RB-TONGUE-W", type_ref="PT-PEN-DIGIT",
-                outline=(pt(inch(96), inch(519)), pt(inch(114), inch(519)),
-                         pt(inch(114), inch(555)), pt(inch(96), inch(555))),
+                outline=(pt(inch(344), inch(519)), pt(inch(362), inch(519)),
+                         pt(inch(362), inch(555)), pt(inch(344), inch(555))),
                 grid=GridLayout(spacing=inch(12), edge_inset=inch(3))),
     PlantingBed(uid="4Z3KVN5BBZ", tag="PB-RB-TONGUE-E", type_ref="PT-PEN-DIGIT",
-                outline=(pt(inch(282), inch(519)), pt(inch(300), inch(519)),
-                         pt(inch(300), inch(555)), pt(inch(282), inch(555))),
+                outline=(pt(inch(530), inch(519)), pt(inch(548), inch(519)),
+                         pt(inch(548), inch(555)), pt(inch(530), inch(555))),
                 grid=GridLayout(spacing=inch(12), edge_inset=inch(3))),
     PlantingBed(uid="QSJ0WNRFMA", tag="PB-RB-SPRENGEL-W", type_ref="PT-CAR-SPREN",
-                outline=(pt(inch(96), inch(555)), pt(inch(114), inch(555)),
-                         pt(inch(114), inch(591)), pt(inch(96), inch(591))),
+                outline=(pt(inch(344), inch(555)), pt(inch(362), inch(555)),
+                         pt(inch(362), inch(591)), pt(inch(344), inch(591))),
                 grid=GridLayout(spacing=inch(12), edge_inset=inch(3))),
     PlantingBed(uid="0EJCDBKEAB", tag="PB-RB-SPRENGEL-E", type_ref="PT-CAR-SPREN",
-                outline=(pt(inch(282), inch(555)), pt(inch(300), inch(555)),
-                         pt(inch(300), inch(591)), pt(inch(282), inch(591))),
+                outline=(pt(inch(530), inch(555)), pt(inch(548), inch(555)),
+                         pt(inch(548), inch(591)), pt(inch(530), inch(591))),
                 grid=GridLayout(spacing=inch(12), edge_inset=inch(3))),
     PlantingBed(uid="HJEP70H3X2", tag="PB-RB-SWITCHGRASS", type_ref="PT-PAN-NORTHWIND",
-                outline=(pt(inch(123), inch(573)), pt(inch(273), inch(573)),
-                         pt(inch(273), inch(591)), pt(inch(123), inch(591))),
+                outline=(pt(inch(371), inch(573)), pt(inch(521), inch(573)),
+                         pt(inch(521), inch(591)), pt(inch(371), inch(591))),
                 grid=GridLayout(spacing=inch(30), edge_inset=inch(9))),
 ]
 

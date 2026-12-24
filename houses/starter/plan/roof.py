@@ -36,11 +36,11 @@ ROOFS = [
                                  depth=inch(6))),
              soffit_material="vinyl-soffit-vented", soffit_thickness=inch(0.25),
              soffit_vented=True,
-             # 5" K-style, a 3x4 leader per eave, SE and NW (notes/starter_basis.md §15).
+             # 5" K-style, a 3x4 leader per eave, SE and NE (notes/starter_basis.md §15).
              gutter=EaveGutter(material="aluminum-coil-prefinished", depth=inch(5),
                                thickness=inch(5), top_drop=inch(0.5), edges=("south", "north"),
-                               slope="1/16 in/ft, south eave east to DS-SE, north eave west to DS-NW",
-                               downspout_ref=("DS-SE", "DS-NW")),
+                               slope="1/16 in/ft, both eaves east, to DS-SE and DS-NE",
+                               downspout_ref=("DS-SE", "DS-NE")),
              drip_edge=EaveDripEdge(material="aluminum-coil-prefinished")),
          published_uplift=(
              PublishedCapacity(

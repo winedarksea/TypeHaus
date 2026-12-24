@@ -47,11 +47,40 @@ def _leaders(ctx: CheckContext) -> list[Downspout]:
     return [e for e in ctx.model.plan.all_elements() if isinstance(e, Downspout)]
 
 
+def feeding_leaders(leaders: list[Downspout], receiver: str) -> list[Downspout]:
+    """Every leader whose water reaches ``receiver``, one joining another's pipe included."""
+    out: list[Downspout] = []
+    targets = {receiver}
+    while targets:
+        found = [e for e in leaders if e.discharge_ref in targets and e not in out]
+        out.extend(found)
+        targets = {e.tag for e in found}
+    return out
+
+
+def _join_problem(leader: Downspout, trunk: Downspout) -> str | None:
+    """Why ``leader``'s pipe does not reach ``trunk``'s pipe at or above its invert there."""
+    assert leader.extension is not None
+    if trunk.extension is None:
+        return f"{trunk.tag} has no buried pipe to join"
+    pipe = LineString([p.xy_m for p in trunk.extension.path])
+    end = Point(leader.extension.path[-1].xy_m)
+    if pipe.distance(end) > trunk.extension_size_m() / 2.0:
+        return f"it ends {pipe.distance(end) / _IN:.0f}\" off {trunk.tag}'s pipe"
+    top, low = trunk.extension.inlet_invert.meters, trunk.extension.outlet_invert.meters
+    invert = top + (low - top) * pipe.project(end, normalized=True)
+    below = invert - leader.extension.outlet_invert.meters
+    if below > 1e-6:
+        return f"it arrives {below / _IN:.2g}\" below {trunk.tag}'s invert"
+    return None
+
+
 def leader_arrivals(ctx: CheckContext, network) -> tuple[int, list[Finding]]:
     """``(extensions graded, problems)`` for ``drainage.outfall_connection``.
 
     A leader's extension arrives when its outlet sits no higher than the receiver takes
-    water, and its last vertex lies inside a rain garden's rim or a drywell's shaft.
+    water, and its last vertex lies inside a rain garden's rim or a drywell's shaft. One that
+    joins another leader's pipe ends on that pipe, at or above its invert.
     """
     cid = "drainage.outfall_connection"
     by_tag = {e.tag: e for e in ctx.model.plan.all_elements()}
@@ -69,6 +98,12 @@ def leader_arrivals(ctx: CheckContext, network) -> tuple[int, list[Finding]]:
                          f"nothing carries the water there", (leader.tag,), Result.FAIL))
             continue
         count += 1
+        if isinstance(target, Downspout):
+            problem = _join_problem(leader, target)
+            if problem is not None:
+                out.append(advisory(cid, f"{leader.tag}'s extension does not join: {problem}",
+                                    (leader.tag, target.tag), Result.FAIL))
+            continue
         node = network.nodes.get(edge.target)
         if node is not None and node.in_invert_m is not None and edge.out_invert_m is not None:
             above = edge.out_invert_m - node.in_invert_m
@@ -91,7 +126,7 @@ def leader_arrivals(ctx: CheckContext, network) -> tuple[int, list[Finding]]:
 
 def _catchment_m2(ctx: CheckContext, garden: RainGarden) -> float | None:
     catchments = roof_catchments(ctx.model).by_leader
-    feeders = [e for e in _leaders(ctx) if e.discharge_ref == garden.tag]
+    feeders = feeding_leaders(_leaders(ctx), garden.tag)
     if not feeders or any(f.tag not in catchments for f in feeders):
         return None
     return sum(catchments[f.tag] for f in feeders)
@@ -141,7 +176,7 @@ def _non_roof_inflow(ctx: CheckContext, garden: RainGarden) -> list[Finding]:
     """UNKNOWN for water that reaches a feeding leader from something that is not a roof."""
     from typehaus.resolve.drainage_network import build_network
 
-    feeders = {e.tag for e in _leaders(ctx) if e.discharge_ref == garden.tag}
+    feeders = {e.tag for e in feeding_leaders(_leaders(ctx), garden.tag)}
     network = build_network(ctx.model.plan)
     extra = sorted({(e.source, e.target) for e in network.edges
                     if e.kind is EdgeKind.PRIMARY and e.target in feeders

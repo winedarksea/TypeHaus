@@ -122,8 +122,9 @@ R506.2.1's 24", so it waits on the building official (`BackfillZone.approval`).
 
 `RG-FRONT` (between the walk and the drive) and `RG-BACK` each hold 1" of rain off one house and
 one garage leader, 9" deep, in the native soil (decision 189, `notes/rain_gardens.md`: sizing,
-planting plan, swaps, care). The house's leaders are `DS-SE` and `DS-NW`; both of the garage's
-stand at its house end. Neither basin can shrink at 1". Before moving one, re-read the service lines in
+planting plan, swaps, care). The house's leaders are `DS-SE` and `DS-NE`; both of the garage's
+stand at its house end. At the back, `DS-NE` joins `DS-G-NW`'s pipe (`discharge_ref` names that
+leader), so only `DS-G-NW` is in `RG-BACK`'s `inlet_refs`. Neither basin can shrink at 1". Before moving one, re-read the service lines in
 `plan/site.py`: they end where the house takes them. Plant types come from `library/plants.py`; a
 bed's tag must not extend another's. Move a bed and the note's table moves with it. Open UNKNOWNs:
 the soil test for both, and the front's 4' to the street line.

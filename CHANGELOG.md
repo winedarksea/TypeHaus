@@ -4,6 +4,9 @@ All notable changes to `typehaus`. This project follows [semantic versioning](ht
 
 ## Unreleased
 
+- **Two leaders can share one buried pipe.** `Downspout.discharge_ref` may name another leader:
+  `drainage.rain_garden_capacity` sizes the basin on both roofs, and `drainage.outfall_connection`
+  FAILs a joint that misses the pipe or arrives below its invert. The starter's back garden uses it.
 - **`haus serve` is the one command that starts the app.** It rebuilds `ui/dist` when `ui/` is
   newer, takes the next free port, reports a house that is already served instead of starting a
   second server, and prints `HAUS_READY url=… house=… model=ok|error` once the page answers.
