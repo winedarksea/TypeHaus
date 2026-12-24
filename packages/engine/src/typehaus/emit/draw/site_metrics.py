@@ -13,6 +13,7 @@ import math
 from dataclasses import dataclass
 
 from typehaus.emit.draw.typography import feet_inches_8th
+from typehaus.model.enums import SLEEPING_OCCUPANCIES, RoofForm
 from typehaus.model.project import Site
 from typehaus.quantities import M_PER_IN, Point2D
 from typehaus.resolve import compass
@@ -26,6 +27,10 @@ FT_PER_M = 3.280839895013123
 # per parcel as ``SetbackSpec`` because front-setback averaging off the adjoining houses
 # makes them a survey result, not a district constant. Height is the district's own limit.
 #
+# Accessory heights: 63.501(d) as adopted by Ord. 23-43, for RL-RM2: a building with no
+# dwelling, 15' under a flat or shed roof and 18' under any other. Measured as 60.203 says
+# (highest point; else halfway from eave to ridge). Heritage sites are set by design review.
+#
 # Minnesota profile only: another jurisdiction's district names would collide with these,
 # so a caller outside the MN profile passes ``None`` and gets a table with no limit column
 # rather than St Paul's numbers silently applied elsewhere.
@@ -33,12 +38,16 @@ FT_PER_M = 3.280839895013123
 class ZoningLimits:
     max_lot_coverage_pct: float
     max_height_ft: float
+    accessory_max_height_ft: float | None = None        #: pitched: to mid-roof
+    accessory_max_height_flat_ft: float | None = None   #: flat or shed: to the top
 
+
+_ACCESSORY = {"accessory_max_height_ft": 18.0, "accessory_max_height_flat_ft": 15.0}
 
 ZONING_LIMITS: dict[str, ZoningLimits] = {
-    "RL": ZoningLimits(max_lot_coverage_pct=40.0, max_height_ft=35.0),
-    "H1": ZoningLimits(max_lot_coverage_pct=45.0, max_height_ft=35.0),
-    "H2": ZoningLimits(max_lot_coverage_pct=50.0, max_height_ft=39.0),
+    "RL": ZoningLimits(max_lot_coverage_pct=40.0, max_height_ft=35.0, **_ACCESSORY),
+    "H1": ZoningLimits(max_lot_coverage_pct=45.0, max_height_ft=35.0, **_ACCESSORY),
+    "H2": ZoningLimits(max_lot_coverage_pct=50.0, max_height_ft=39.0, **_ACCESSORY),
 }
 
 # Ord. 23-43: driveway and parking paving in a residential district is capped at the LESSER
@@ -56,6 +65,8 @@ _KIND_LABELS = {"walk": "WALKS", "patio": "PATIOS", "driveway": "DRIVEWAY",
 
 # Walls of adjoining structures standing this close read as one building.
 _ABUT_M = 0.3
+
+OVER_LIMIT = ", EXCEEDED"
 
 
 def _ring_area_ft2(points: tuple[Point2D, ...]) -> float:
@@ -134,19 +145,47 @@ def building_heights(model: ResolvedModel,
                      building: Building | None = None) -> tuple[float, float] | None:
     """The tallest roof (over ``building``) above finished grade, metres: to its ridge, and to
     halfway between eave and ridge, where many zoning codes measure a sloped roof."""
-    from shapely.geometry import Polygon
-
     from typehaus.resolve.roof_finished import finished_roof_elevations
 
-    roofs = model.roofs if building is None else [
-        r for r in model.roofs if len(r.footprint) >= 3
-        and (shape := Polygon(r.footprint)).intersection(building.footprint).area > shape.area / 2]
+    roofs = model.roofs if building is None else _roofs_over(model, building)
     if not roofs or model.plan.project.site.grade is None:
         return None
     grade = model.plan.project.site.grade.meters
     eave, ridge = max((finished_roof_elevations(model, roof) for roof in roofs),
                       key=lambda ends: ends[1])
     return ridge - grade, (eave + ridge) / 2.0 - grade
+
+
+def _roofs_over(model: ResolvedModel, building: Building) -> list:
+    from shapely.geometry import Polygon
+
+    return [r for r in model.roofs if len(r.footprint) >= 3
+            and (s := Polygon(r.footprint)).intersection(building.footprint).area > s.area / 2]
+
+
+def accessory_height_allowed(model: ResolvedModel, limits: ZoningLimits,
+                             building: Building) -> str | None:
+    """The ALLOWED words for an outbuilding's height, ``None`` where no limit is held: no
+    roof over it, or somebody sleeps in it (a dwelling has its own limit)."""
+    from shapely.geometry import Polygon
+
+    from typehaus.resolve.roof_finished import finished_roof_elevations
+
+    heights = building_heights(model, building)
+    sleeps = {o.value for o in SLEEPING_OCCUPANCIES}
+    if heights is None or any(
+            r.occupancy in sleeps and len(r.axis_face) >= 3
+            and building.footprint.covers(Polygon(r.axis_face).representative_point())
+            for r in model.rooms):
+        return None
+    top = max(_roofs_over(model, building),
+              key=lambda r: finished_roof_elevations(model, r)[1])
+    flat = top.form == RoofForm.SHED.value
+    limit = limits.accessory_max_height_flat_ft if flat else limits.accessory_max_height_ft
+    if limit is None:
+        return None
+    over = heights[0 if flat else 1] * FT_PER_M > limit + 1e-6
+    return f"{limit:.0f}' MAX{OVER_LIMIT if over else ''}"
 
 
 def building_coverage_ft2(model: ResolvedModel) -> float | None:
@@ -257,12 +296,14 @@ def coverage_table(model: ResolvedModel, site: Site, *,
     if heights is not None or limits:
         said = "SEE ELEVATIONS" if heights is None else _height_words(heights)
         rows.append(("BUILDING HEIGHT", said, f"{limits.max_height_ft:.0f}' MAX" if limits else ""))
-    # A district's height is its principal building's: an outbuilding's own limit is not held.
+    # The district's height is its principal building's; an outbuilding has its own.
     for item in found[1:]:
         own = building_heights(model, item) if item.label != OPEN_ROOF else None
         if own is not None:
-            rows.append((f"{item.label} HEIGHT", _height_words(own),
-                         "Limit not stated" if limits else ""))
+            allowed = ""
+            if limits:
+                allowed = accessory_height_allowed(model, limits, item) or "Limit not stated"
+            rows.append((f"{item.label} HEIGHT", _height_words(own), allowed))
     return rows
 
 

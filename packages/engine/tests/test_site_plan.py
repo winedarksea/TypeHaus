@@ -334,3 +334,21 @@ def test_a_bed_over_a_drop_is_an_open_item_until_a_guard_stands_there(catlin_mod
                              walls=catlin_model_ro.walls, rooms=catlin_model_ro.rooms,
                              roofs=catlin_model_ro.roofs)
     assert bed_drops(fenced) == []
+
+
+def test_an_espalier_draws_flat_on_its_trellis(catlin_model_ro) -> None:
+    from typehaus.resolve.landscape import espalier_ring
+
+    trained = [p for p in catlin_model_ro.plants if p.training == "espalier"]
+    assert trained
+    for plant in trained:
+        xs, ys = zip(*espalier_ring(plant), strict=True)
+        assert max(xs) - min(xs) == pytest.approx(6.0 * 0.0254)   # across the north-south frame
+        assert max(ys) - min(ys) == pytest.approx(plant.spread_m)
+
+
+def test_the_stone_under_the_yard_hydrant_is_not_called_a_drywell(catlin_model_ro) -> None:
+    from typehaus.emit.draw.siteplan_ground import _under_hydrants
+
+    assert _under_hydrants(catlin_model_ro, "DRW-G-HYDRANT")
+    assert not _under_hydrants(catlin_model_ro, "no such drywell")
