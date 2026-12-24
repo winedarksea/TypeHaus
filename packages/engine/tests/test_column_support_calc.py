@@ -140,6 +140,40 @@ def test_each_stem_is_a_cantilever_under_e_w_wind_plus_the_retained_soil(results
 
 
 @pytest.mark.slow
+def test_a_stem_turned_ninety_degrees_reads_the_wind_across_it(results, monkeypatch) -> None:
+    """The stem took plan-x wind whichever way it ran. Turn the wall and its columns' winds
+    together and the demand is the same; turn the wall alone and it is not."""
+    import dataclasses
+
+    from typehaus.engineering import column_support as cs
+    from typehaus.engineering import column_support_stem as stem
+
+    ctx, piers = results.context, cs._moment_columns(results.context)
+    turned = [dataclasses.replace(p, wind_x_base=p.wind_y_base, wind_y_base=p.wind_x_base)
+              for p in piers]
+    (x0, y0), (x1, y1) = ctx.model.wall("W-SG-E1").axis
+    assert stem.push_axis(ctx, "W-SG-E1", piers) == "x"
+    here = [p for p in turned if cs.pier_wall(ctx, p) == "W-SG-E1"]
+    alone = [p for p in piers if cs.pier_wall(ctx, p) == "W-SG-E1"]
+
+    def cantilever(which):
+        return next(s for s in cs._one(ctx, "W-SG-E1", which).limit_states
+                    if "stem as a cantilever" in s.name)
+
+    before = cantilever(alone)
+    monkeypatch.setattr(stem, "push_axis", lambda *_a: "y")
+    after = cantilever(here)
+    assert after.demand == pytest.approx(before.demand)
+    assert "under N-S wind" in after.name and "E-W" not in after.citation
+    assert cantilever(alone).demand != pytest.approx(before.demand, rel=0.02)
+    # The axis itself, off the wall: a wall along plan x is bent by the y wind.
+    monkeypatch.undo()
+    flat = type("W", (), {"axis": ((x0, y0), (x0 + abs(y1 - y0), y0))})()
+    model = type("M", (), {"wall": staticmethod(lambda _tag: flat)})()
+    assert stem.push_axis(type("C", (), {"model": model})(), "W-SG-E1", piers) == "y"
+
+
+@pytest.mark.slow
 def test_the_soil_prop_is_compression_through_the_joists_not_the_anchors(results) -> None:
     """§30: 237 lb/ft service (60 x 6.29'^2 / 10) x 1.0' o.c. on a 1.5" x 11.25" joist end
     bearing on the ledger face: 14.0 psi against Fc-perp 565 x 0.67 = 378.6 (0.04)."""

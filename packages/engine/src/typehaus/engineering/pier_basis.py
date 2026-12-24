@@ -179,11 +179,11 @@ class _Pier:
     wind_guard_shear_lb: float = 0.0
     wind_shaft_shear_lb: float = 0.0
     wind_guard_arm_ft: float = 0.0
-    #: The E-W wind on one column whatever the governing axis, ASD: base moment and total base
-    #: shear. Under E-W wind all four columns push both stems the same way, so the porch cannot
-    #: prop each stem against the other (`column_support`'s cantilever row).
-    wind_ew_base_moment_lb_ft: float = 0.0
-    wind_ew_base_shear_lb: float = 0.0
+    #: ``(base moment lb-ft, base shear lb)`` of the wind along plan x and along plan y, ASD,
+    #: whichever governs: a wall under the column is bent by the one across it
+    #: (``column_support_stem.cantilever_row``).
+    wind_x_base: tuple[float, float] = (0.0, 0.0)
+    wind_y_base: tuple[float, float] = (0.0, 0.0)
     #: The deck band's share (fascia, beams, plank edge) and its centroid's height above the
     #: column base, ft: that band acts above the column top, at the deck's centroid.
     wind_deck_shear_lb: float = 0.0

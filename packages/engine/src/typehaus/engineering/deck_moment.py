@@ -56,8 +56,8 @@ def base_case(shares: list[DeckShare], shaft_ft: float) -> BaseCase:
             "wind_guard_shear_lb": here["guard"][0],
             "wind_shaft_shear_lb": here[_SHAFT][0],
             "wind_guard_arm_ft": here["guard"][1],
-            "wind_ew_base_moment_lb_ft": moment["x"],
-            "wind_ew_base_shear_lb": shear["x"],
+            "wind_x_base": (moment["x"], shear["x"]),
+            "wind_y_base": (moment["y"], shear["y"]),
             "wind_deck_shear_lb": deck_lb,
             "wind_deck_arm_ft": sum(here[k][0] * here[k][1]
                                     for k in ("deck", "plank edge")) / deck_lb,

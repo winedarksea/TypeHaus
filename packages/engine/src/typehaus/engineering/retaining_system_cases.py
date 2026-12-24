@@ -124,7 +124,7 @@ def court_wind(ctx, body: Body) -> tuple[tuple[float, float], tuple[float, float
         post = ctx.plan.by_tag(pier.tag)
         where = getattr(post, "position", None)
         if where is not None and hull.contains(Point(where.x.meters / _M, where.y.meters / _M)):
-            total += pier.wind_ew_base_shear_lb
+            total += pier.wind_x_base[1]
             along += pier.wind_head_shear_lb + pier.wind_shaft_shear_lb
     opposed = [p.direction for p in body.pushes for o in body.pushes if o is not p
                and abs(p.direction[0] * o.direction[0] + p.direction[1] * o.direction[1]) > 0.99]
