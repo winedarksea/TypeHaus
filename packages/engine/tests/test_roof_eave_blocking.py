@@ -30,6 +30,7 @@ from typehaus.model import (
     degF,
     ft,
     inch,
+    m,
     pt,
 )
 from typehaus.quantities import Pitch
@@ -152,3 +153,21 @@ def test_a_rafter_roof_that_states_no_spacing_fills_and_vents_16_inch_bays():
         "main", elements))
     assert any(s.category == "insulation" for s in model.solids)
     assert bay_vent(model.plan, model.roofs[0], None).spacing_m == pytest.approx(inch(16).meters)
+
+
+def test_a_roof_on_walls_askew_of_its_ridge_is_refused_not_boxed():
+    """Turned 30 degrees, 20' x 14' of plan resolved to its 24' x 22' bounding box."""
+    import math
+
+    plan = _plan(eave_blocking=None)
+    cos, sin = math.cos(math.radians(30)), math.sin(math.radians(30))
+    turned = [e.model_copy(update={"position": pt(m(x * cos - y * sin), m(x * sin + y * cos))})
+              if e.element_kind == "Node" else e
+              for e in plan.storey_elements("main")
+              for x, y in [e.position.xy_m if e.element_kind == "Node" else (0, 0)]]
+    across = [e.model_copy(update={"ridge_direction": "y"}) if e.element_kind == "Roof" else e
+              for e in plan.storey_elements("main")]
+    for elements in (turned, across):
+        model, findings = resolve(plan.with_elements("main", elements))
+        assert not model.roofs
+        assert "integrity.roof_footprint" in {f.check_id for f in findings}

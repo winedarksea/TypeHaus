@@ -523,6 +523,14 @@ def _resolve_roof(
             "one roof bears on parallel walls. A roof meeting another (a dormer, its valleys) "
             "is its own Roof joined by a Dormer element (decision #160)", roof.tag,
         )]
+    # The footprint below is a box on the plan axes, so a bearing askew of the ridge would
+    # resolve to its bounding box.
+    if abs(first_y if roof.ridge_direction == "x" else first_x) > 1e-6:
+        return None, [element_error(
+            "integrity.roof_footprint", f"roof {roof.tag} bears on "
+            f"{', '.join(roof.bearing_refs)}, which do not run along its ridge "
+            f"(ridge_direction {roof.ridge_direction!r}); a roof is framed on plan axis "
+            f"{roof.ridge_direction} only", roof.tag)]
     points = [point for wall in walls for point in wall.axis]
     # The bearing walls' outermost layer, for the cladding lap below.
     #
