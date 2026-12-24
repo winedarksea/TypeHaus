@@ -18,6 +18,7 @@ from typehaus.emit.draw.detail_columns import (
     tallest,
 )
 from typehaus.emit.draw.detail_dims import settle, text_box
+from typehaus.emit.draw.detail_lines import UNIT
 from typehaus.emit.draw.detail_standing import LEVELS_IN, lettering
 from typehaus.emit.draw.keyed_notes import PRINT_RADIUS_IN
 from typehaus.emit.draw.scene import (
@@ -78,7 +79,8 @@ def with_columns(scene: Scene, callouts: list[Callout], crop, frame: Frame,
     pad = 0.12 * per
     window = (max(z0, middle - tall / 2.0) + pad, min(z1, middle + tall / 2.0) - pad)
     beyond = [LineString([*n.points, n.points[0]] if n.closed else n.points)
-              for n in scene.nodes if getattr(n, "layer", "") == BEYOND_LAYER]
+              for n in scene.nodes if getattr(n, "layer", "") == BEYOND_LAYER
+              or isinstance(n, Polyline) and (n.tag or "").startswith(UNIT)]
     strings = [box(*text_box(n, n.offset, n.text_along, frame.scale)).union(
         LineString([n.p0, n.p1])).envelope for n in scene.nodes if isinstance(n, ArchDimension)]
     near, nodes = _beside(callouts, (u0, z0, u1, z1), (left, right), window,

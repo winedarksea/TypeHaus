@@ -213,7 +213,11 @@ def _size(node: Polyline | None) -> float:
 
 def _flat_at(node: Polyline) -> tuple[float, float]:
     """The middle of a bent sheet's longest flat run."""
-    runs = zip(node.points, node.points[1:], strict=False)
+    points, half = node.points, len(node.points) // 2
+    if node.closed and len(points) == 2 * half and half > 1:   # drawn as its middle line
+        points = tuple(((a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0) for a, b in zip(
+            points[:half], reversed(points[half:]), strict=True))
+    runs = zip(points, points[1:], strict=False)
     a, b = max(runs, key=lambda r: abs(r[1][0] - r[0][0]))
     return (a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0
 
