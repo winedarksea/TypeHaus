@@ -96,6 +96,7 @@ _SECTION_TRADE_CODES: dict[tuple[str, str], CostCode] = {
     ("install_parts", "electrical"): CostCode("3300", "26 05 33", "electrical"),
     ("install_parts", "plumbing"): CostCode("3100", "22 05 00", "plumbing"),
     ("construction_returns", "insulation"): CostCode("2100", "07 21 00", "insulation"),
+    ("roofing", "insulation"): CostCode("2100", "07 21 00", "insulation"),
     ("construction_returns", "drywall"): CostCode("4300", "09 22 00", "drywall"),
     ("framing", "gutters"): CostCode("2600", "07 71 00", "gutters"),
     ("framing", "stairs"): CostCode("2700", "06 43 00", "stairs"),

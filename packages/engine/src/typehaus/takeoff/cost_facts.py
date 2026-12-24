@@ -192,6 +192,8 @@ def fact_trade(section: str, row: Mapping[str, Any]) -> str | None:
                 "attic_fill": "insulation"}.get(carrier)
     if section == "construction_returns":
         return _return_trade(row)
+    if section == "roofing" and row.get("item") == "vent_baffle":
+        return "insulation"            # set before the blow, by the crew that blows it
     if section == "floor_finishes":
         return floor_trade(row.get("floor_hatch"), bool(row.get("coating")))
     if section == "openings":

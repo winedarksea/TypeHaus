@@ -1,4 +1,4 @@
-"""Rim-cavity foam: the closed-cell fill that carries a wet room's barrier past a floor line.
+"""Rim-cavity fill: closed-cell foam, and the batt a dry house adds inboard of it.
 
 The rim is where a wood-framed control layer most often fails — the sheathing stops at the
 top plate and restarts at the sole plate above, with the floor structure in between — and it
@@ -16,6 +16,9 @@ Everything here reads the **plan**, not the resolved rooms and floors, because c
 rules run pre-framing: at that point ``model.walls`` exists but ``model.rooms`` and
 ``model.floors`` do not. ``construction_ceiling.py`` derives a room's face from plan inputs
 for exactly the same reason, and this module reuses that derivation rather than repeating it.
+
+``wall:rim_cavity_batt`` shares the foam's deck geometry. It takes a deck only, never a room:
+a room scope means a wet room, and a batt there would sit on the warm side of its barrier.
 """
 
 from __future__ import annotations
@@ -39,6 +42,11 @@ _EPS = 1e-9
 #: not *in* any assembly — it fills the cavity between two of them.
 _FOAM_MATERIAL = "closed-cell-spray-foam"
 _DEFAULT_DEPTH_M = 0.0762  # 3"
+_BATT_MATERIAL = "fiberglass-r13"
+_BATT_DEPTH_M = 0.0889  # 3 1/2"
+
+RIM_FOAM = "wall:rim_cavity_foam"
+RIM_BATT = "wall:rim_cavity_batt"
 
 
 def _weather_exposed(wall: ResolvedWall) -> bool:
@@ -95,7 +103,8 @@ def _find_rim_cavity_foam(model: ResolvedModel, rule: ConstructionRule) \
         -> Iterator[ResolvedConstructionReturn]:
     """Closed-cell foam in every floor band the scoped room's exterior walls cross.
 
-    One return per (bounding weather-exposed wall, floor band), so a room on a framed storey
+    One return per (bounding weather-exposed wall, floor band); two decks meeting on one
+    level share that band and its one rim. So a room on a framed storey
     yields two per wall — the deck under it and the deck over it. Both are needed, and for
     the same reason: joists run one way, so one wall takes their *ends* while the wall at
     right angles takes a parallel rim bay, and each is a direct path from a floor cavity into
@@ -116,7 +125,8 @@ def _find_rim_cavity_foam(model: ResolvedModel, rule: ConstructionRule) \
     bands = _plan_floor_bands(model)
     deck = [band for band in bands if band[0].tag == rule.scope_ref]
     if deck:
-        yield from _deck_rim_foam(model, rule, deck[0], material)
+        depth_m = rule.dimension.meters if rule.dimension is not None else _DEFAULT_DEPTH_M
+        yield from _deck_rim(model, rule, deck[0], material, depth_m)
         return
     storey = _room_storey(model.plan, rule.scope_ref)
     if storey is None:
@@ -133,10 +143,34 @@ def _find_rim_cavity_foam(model: ResolvedModel, rule: ConstructionRule) \
         outline = _run_outline(wall, u0, u1, depth_m)
         if not outline:
             continue
-        for system, band_z0, band_z1 in bands:
+        for system, band_z0, band_z1 in _one_per_level(bands):
             if _crosses(wall, band_z0, band_z1):
-                yield _foam_return(rule, wall, system, band_z0, band_z1, outline, depth_m,
+                yield _rim_return(rule, wall, system, band_z0, band_z1, outline, depth_m,
                                    u1 - u0, material)
+
+
+def _find_rim_cavity_batt(model: ResolvedModel, rule: ConstructionRule) \
+        -> Iterator[ResolvedConstructionReturn]:
+    """The batt inboard of the foam, over the whole rim of the deck ``scope_ref`` names."""
+    depth_m = rule.dimension.meters if rule.dimension is not None else _BATT_DEPTH_M
+    for band in _plan_floor_bands(model):
+        if band[0].tag == rule.scope_ref:
+            yield from _deck_rim(model, rule, band, rule.material_ref or _BATT_MATERIAL, depth_m)
+
+
+def deck_tags(model: ResolvedModel) -> list[str]:
+    """What a batt rule's ``scope_ref`` may name."""
+    return [system.tag for system, _z0, _z1 in _plan_floor_bands(model)]
+
+
+def _one_per_level(bands):
+    """One band per deck top, the deepest: decks side by side on a level share the rim."""
+    levels: dict[float, tuple[FloorSystem, float, float]] = {}
+    for band in bands:
+        held = levels.get(round(band[2], 3))
+        if held is None or band[1] < held[1] - _EPS:
+            levels[round(band[2], 3)] = band
+    return list(levels.values())
 
 
 def _crosses(wall: ResolvedWall, band_z0: float, band_z1: float) -> bool:
@@ -144,13 +178,13 @@ def _crosses(wall: ResolvedWall, band_z0: float, band_z1: float) -> bool:
             or abs(band_z0 - wall.z1_m) <= _BAND_REACH_M)
 
 
-def _deck_rim_foam(model: ResolvedModel, rule: ConstructionRule,
-                   band: tuple[FloorSystem, float, float],
-                   material: str) -> Iterator[ResolvedConstructionReturn]:
-    """A deck-scoped rule: the whole band of one floor system, every weather wall it meets.
+def _deck_rim(model: ResolvedModel, rule: ConstructionRule,
+              band: tuple[FloorSystem, float, float], material: str,
+              depth_m: float) -> Iterator[ResolvedConstructionReturn]:
+    """A deck-scoped rule: the whole band of one floor system, every weather wall on it.
 
-    The basement rim is a house decision about a deck, not a room: the band over a
-    foundation is cold on every side, so the run is each crossing wall's full length.
+    The band is cold on every side, so the run is each wall's full length. Only the walls
+    standing on the deck count: the ones under it end at the same band.
     A storey that joins the deck's level stands beside the deck, not on it (#171), so its
     walls never meet this band however close their heights.
     """
@@ -158,23 +192,23 @@ def _deck_rim_foam(model: ResolvedModel, rule: ConstructionRule,
     beside = {storey.tag for storey in model.plan.storeys
               if storey.level and storey.level != storey.tag
               and system not in model.plan.storey_elements(storey.tag)}
-    depth_m = rule.dimension.meters if rule.dimension is not None else _DEFAULT_DEPTH_M
     for wall in model.walls:
         if (wall.storey in beside or not _weather_exposed(wall)
-                or not _crosses(wall, band_z0, band_z1)):
+                or abs(band_z1 - wall.z0_m) > _BAND_REACH_M):
             continue
         (x0, y0), (x1, y1) = wall.axis
         run = math.hypot(x1 - x0, y1 - y0)
         outline = _run_outline(wall, 0.0, run, depth_m)
         if outline:
-            yield _foam_return(rule, wall, system, band_z0, band_z1, outline, depth_m, run,
+            yield _rim_return(rule, wall, system, band_z0, band_z1, outline, depth_m, run,
                                material)
 
 
-def _foam_return(rule, wall, system, band_z0, band_z1, outline, depth_m, run_m,
+def _rim_return(rule, wall, system, band_z0, band_z1, outline, depth_m, run_m,
                  material) -> ResolvedConstructionReturn:
+    foam = rule.applies_to == RIM_FOAM
     return ResolvedConstructionReturn(
-        uid=f"CR-{wall.uid}-{system.tag}-rimfoam",
+        uid=f"CR-{wall.uid}-{system.tag}-rim{'foam' if foam else 'batt'}",
         tag=rule.tag, storey=wall.storey, kind=rule.kind,
         applies_to=rule.applies_to, takeoff_category=rule.takeoff_category,
         material_ref=material,
@@ -183,11 +217,11 @@ def _foam_return(rule, wall, system, band_z0, band_z1, outline, depth_m, run_m,
         z0_m=band_z0, z1_m=band_z1,
         thickness_m=depth_m, length_m=run_m,
         lap_m=depth_m,
-        # It is the insulation, the air barrier and the vapour retarder at once — which is
-        # the entire reason it is specified here instead of a batt plus a strip of membrane.
+        # Foam is the insulation, the air barrier and the vapour retarder at once; a batt
+        # is insulation only.
         thermal_continuity=True,
-        air_vapor_continuity=True,
-        sealant="foam-to-sheathing bond (no seam)",
+        air_vapor_continuity=foam,
+        sealant="foam-to-sheathing bond (no seam)" if foam else None,
         returning_layer=material,
         # The rim band is already a derived storey-stack condition, so this joins the
         # Transition that documents it rather than inventing a key of its own.
@@ -211,4 +245,4 @@ class _RoomProbe:
         self.clear_face = clear_face
 
 
-__all__ = ["_find_rim_cavity_foam"]
+__all__ = ["RIM_BATT", "RIM_FOAM", "_find_rim_cavity_batt", "_find_rim_cavity_foam", "deck_tags"]

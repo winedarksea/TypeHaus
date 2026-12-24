@@ -85,15 +85,18 @@ def beds(model: ResolvedModel, plane: CutPlane, crop, cut: Cut | None,
                            shape=max(parts, key=lambda g: g.area))]
 
 
+_RIM_FILLS = ("detail-component:rim-cavity-foam", "detail-component:rim-cavity-batt")
+
+
 def rim_seal(model: ResolvedModel, parts: Iterable[IRNode]) -> list[Callout]:
-    """The sealant bands at a floor band's two plate lines, named once, and the rim's foam."""
+    """The sealant bands at a floor band's two plate lines, named once, and the rim's fills."""
     parts = list(parts)
     beads = [n for n in parts if isinstance(n, Polyline) and n.points
              and n.tag == "detail-component:rim-sealant-bead"]
     ring = max((n.points for n in beads), key=lambda ring: ring[0][1], default=None)
     returns = {r.uid: r for r in model.construction_returns}
     foam = {n.uid: n.points for n in parts if isinstance(n, Polyline) and n.points
-            and n.tag == "detail-component:rim-cavity-foam" and n.uid in returns}
+            and n.tag in _RIM_FILLS and n.uid in returns}
     return [*([Callout(text="Sealant at both plate lines", label=True, at=_middle(ring))]
               if ring else []),
             *(Callout(text=f"{inches_fraction(returns[uid].thickness_m / M_PER_IN)} "

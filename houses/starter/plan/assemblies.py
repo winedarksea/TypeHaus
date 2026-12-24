@@ -69,4 +69,14 @@ CONSTRUCTION_RULES = [
     ConstructionRule(tag="CR-RIM-FOAM", applies_to="wall:rim_cavity_foam", kind="blocking",
                      dimension=inch(2), takeoff_category="rim-spray-foam", scope_ref="FS-MAIN",
                      material_ref="ccspf-froth-pak"),
+    ConstructionRule(tag="CR-RIM-FOAM-UPPER", applies_to="wall:rim_cavity_foam", kind="blocking",
+                     dimension=inch(2), takeoff_category="rim-spray-foam", scope_ref="FS-UPPER",
+                     material_ref="ccspf-froth-pak"),
+    # An unfaced R-13 batt inboard of the foam at both floors: R-25+3 with the ZIP-R3.
+    ConstructionRule(tag="CR-RIM-BATT-MAIN", applies_to="wall:rim_cavity_batt", kind="blocking",
+                     dimension=inch(3.5), takeoff_category="rim-batt", scope_ref="FS-MAIN",
+                     material_ref="fiberglass-r13"),
+    ConstructionRule(tag="CR-RIM-BATT-UPPER", applies_to="wall:rim_cavity_batt", kind="blocking",
+                     dimension=inch(3.5), takeoff_category="rim-batt", scope_ref="FS-UPPER",
+                     material_ref="fiberglass-r13"),
 ]

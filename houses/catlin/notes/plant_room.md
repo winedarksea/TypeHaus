@@ -437,8 +437,8 @@ Every hole is a hole in the only barrier.
 
   It is also its own **`ConstructionRule`**, `CR-PLANT-RIM-FOAM`, and that is not
   bookkeeping. A `Transition` documents and cannot bill (#45), so the detail sheet alone
-  would have drawn foam that no takeoff ever ordered. The rule bills it: 54 LF (both walls'
-  shared run × both floor bands) of 3" closed-cell foam, through the new
+  would have drawn foam that no takeoff ever ordered. The rule bills it: 50.2 LF (both walls'
+  shared run × both floor bands, once a band where two decks meet) of 3" closed-cell foam, through the new
   `wall:rim_cavity_foam` finder in `resolve/construction_rim.py`. Adding it turned out to
   need `construction_returns` to become a *priced* section at all — until now every return
   in that table was a lap of material some other table already bought, and foam in a rim
