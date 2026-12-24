@@ -20,6 +20,8 @@ way the report tested it (Figure 1, §4.2). Read off the placed strap
   (midwall) or past it (corner, endwall), and a corner's return leg (§4.2, Figure 1).
 * **spacing** — straps on parallel lines 3 le apart (fn. 7); a perpendicular pair resists
   the two plan directions IRC R602.10.1 grades separately.
+* **studs** — wood behind the leaf's whole 3" width: Simpson nails it into a double 2x, and
+  the strap is cast before the wall stands (``resolve/framing/strap_studs.py``).
 * **f'c** >= 2,500 psi (§3.2.5).
 
 Capacity is the cracked Wind/SDC A&B column (fn. 6: detached dwellings through SDC C), the
@@ -130,6 +132,12 @@ def _demands(model) -> dict[str, float]:
 def _grade(model, site, bars, demand: float | None, sites) -> Finding:
     from typehaus.resolve.concrete import concrete_spec_for
     from typehaus.resolve.connector_geometry.embedded_straps import first_stud_z_m
+    from typehaus.resolve.framing.strap_studs import (
+        STRAP_WIDE_M,
+        TOL_M,
+        backed_m,
+        needs_double,
+    )
 
     strap = site.strap
     tags = (strap.tag, strap.core_tag)
@@ -186,19 +194,24 @@ def _grade(model, site, bars, demand: float | None, sites) -> Finding:
         if parallel > 0.9 and gap < esr.SPACING_LE * le - _TOL_IN and \
                 abs(other.top_z_m - site.top_z_m) < M_PER_IN:
             problems.append(f"{gap:.1f} in from {o.tag}, under 3 le = {esr.SPACING_LE * le:g} in")
+    wood = backed_m(model, strap) if needs_double(strap.part) else None
+    if wood is not None and wood < STRAP_WIDE_M - TOL_M:
+        problems.append(f"studs back {wood / M_PER_IN:.2f} in of the strap's "
+                        f"{STRAP_WIDE_M / M_PER_IN:g} in width; it nails into a double 2x")
     mix = concrete_spec_for(model.plan, model.plan.by_tag(strap.core_tag))
     if mix is not None and mix.fc_psi < esr.MIN_FC_PSI:
         problems.append(f"f'c {mix.fc_psi:,.0f} psi, under {esr.MIN_FC_PSI:,.0f}")
     span = f", {clear:.2f} in clear to the first stud" if clear is not None else ""
+    studs = f", {wood / M_PER_IN:.2f} in of stud behind it" if wood is not None else ""
     behind = round(site.behind_in, 2) + 0.0  # no "-0.00"
     where = (f"{strap.tag} ({strap.part}) in {strap.core_tag}: {behind:.2f} in "
-             f"behind / {site.ahead_in:.2f} in ahead, {provided:.2f} in embedded{span}, "
+             f"behind / {site.ahead_in:.2f} in ahead, {provided:.2f} in embedded{span}{studs}, "
              f"{location} ({end_in:.1f} in to the end)")
     if problems:
         return failed(_ID, f"{where} — " + "; ".join(problems), tags, code=_CODE,
                       fix="cast the strap plumb under its framing in a stem Table 1 covers, "
                           "set its embedment line on the pour top, size the RJ across a band, "
-                          "or lay the Figure 1 bar")
+                          "clear its double stud, or lay the Figure 1 bar")
     cap = min(esr.allowable(s, stem, location, cracked=True) for s in sizes)
     load = (f"; {demand:,.0f} lb required (IRC Figure R602.10.7), ratio {demand / cap:.3f}"
             if demand is not None else "; this model states no demand on it")

@@ -45,10 +45,10 @@
 from typehaus import BracedWallPanel, Connector, ConnectorKind, ft, inch, pt
 
 # The hold-down stations: the leaf on the stud band's inside face at the end of the panel
-# nearest the corner, the embedment line on the basement wall top (the `CN-M-HD-ENTRY-*`
+# nearest the corner (33'-5"), the embedment line on the basement wall top (the `CN-M-HD-ENTRY-*`
 # convention, plan/storeys/main.py; ESR-2920 Figure 1).
 _NE_INBOARD = ft(35, 6)             # the main walls' stud inside face
-_NE_PANEL_END = ft(33, 5)           # where both main NE panels stop
+_NE_STRAP = inch(399.25)            # the end stud's near face: half on it, half on its sister
 _MAIN_HD_Z = inch(-13.4375)         # basement wall top, project-frame absolute
 
 # ---------------------------------------------------------------------------------------
@@ -129,10 +129,10 @@ MAIN_BRACED_WALLS = [
 # 13 1/2").
 MAIN_BRACED_CONNECTORS = [
     Connector(uid="338EJC5QA2", tag="CN-M-BWHD-NE-E", kind=ConnectorKind.HOLD_DOWN,
-              position=pt(_NE_INBOARD, _NE_PANEL_END), elevation=_MAIN_HD_Z,
+              position=pt(_NE_INBOARD, _NE_STRAP), elevation=_MAIN_HD_Z,
               size="STHD14RJ", connects=("W-M-E1", "W-B-E2")),
     Connector(uid="0RQCYBMJ89", tag="CN-M-BWHD-NE-N", kind=ConnectorKind.HOLD_DOWN,
-              position=pt(_NE_PANEL_END, _NE_INBOARD), elevation=_MAIN_HD_Z,
+              position=pt(_NE_STRAP, _NE_INBOARD), elevation=_MAIN_HD_Z,
               size="STHD14RJ", connects=("W-M-N1", "W-B-N1")),
 ]
 

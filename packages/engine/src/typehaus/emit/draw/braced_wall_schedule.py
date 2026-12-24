@@ -42,6 +42,7 @@ from typehaus.resolve.braced_walls import (
     KIND_PLATE,
     diaphragm_roof_over,
 )
+from typehaus.resolve.framing.strap_studs import needs_double
 from typehaus.resolve.model import ResolvedModel
 
 HOLD_DOWNS = "HOLD-DOWN SCHEDULE"
@@ -331,6 +332,9 @@ def _hold_down_table(model: ResolvedModel, holds: Sequence[HoldDown]) -> Schedul
             passes_floor(model, strap) for strap in model.embedded_straps
             if strap.tag in {hold.tag for hold in holds}):
         notes.append(f"A strap that passes a floor: see {detail}.")
+    if any(hold.embedment_in is not None and needs_double(hold.part) for hold in holds):
+        notes.append("Each cast-in strap nails to two studs side by side, centered behind it. "
+                     "Add a stud wherever the wall's own spacing leaves one out.")
     for part, load in dict((hold.part, hold.allowable) for hold in holds).items():
         notes.append(f"{part}: fasten as its maker prints it." if load is None
                      else f"Fasten each {part} with {fastener_words(load.fasteners)}.")
