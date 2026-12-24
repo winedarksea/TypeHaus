@@ -122,6 +122,7 @@ artifacts = ["src/typehaus/server/static/**"]
 
 [tool.hatch.build.targets.sdist.force-include]
 "../../houses/starter/plan" = "houses/starter/plan"
+"../../houses/starter/notes" = "houses/starter/notes"
 "../../houses/starter/brief.md" = "houses/starter/brief.md"
 "../../houses/starter/preferences.toml" = "houses/starter/preferences.toml"
 "../../houses/starter/CLAUDE.md" = "houses/starter/CLAUDE.md"
