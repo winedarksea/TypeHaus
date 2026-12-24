@@ -183,8 +183,9 @@ def test_a_partition_standing_in_a_well_is_boarded_through_the_floor_band(catlin
     assert board_top("W-M-WELL") == pytest.approx(121.5, abs=1e-6)
     films = [s for s in catlin_model_ro.solids
              if s.category == "opening_lining" and s.material == "paint-wall"]
-    assert sum(s.tag.startswith("FO-M-STAIR") for s in films) == 4
-    assert sum(s.tag.startswith("FO-S-STAIR") for s in films) == 4
+    # A lining cut round the stair's ledger or head strip is several pieces of one edge.
+    assert len({s.tag for s in films if s.tag.startswith("FO-M-STAIR")}) == 4
+    assert len({s.tag for s in films if s.tag.startswith("FO-S-STAIR")}) == 4
     ends = {end.node for end in catlin_model_ro.wall_ends}
     assert {"N-M-WELL-S", "N-M-WELL-N", "N-S-KNEE-S", "N-S-KNEE-N"} <= ends
     beads = [t for t in catlin_model_ro.drywall_trims

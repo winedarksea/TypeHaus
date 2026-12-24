@@ -33,12 +33,13 @@ def test_catlin_passes_both_rules(catlin_model):
         f.message for f in findings if f.result is not Result.PASS]
 
 
-@pytest.mark.parametrize(("tag", "run_in", "throat_in"), [
-    ("ST-B2M", 60.0, 5.32), ("ST-M2S", 70.0, 5.23)])
-def test_hand_numbers(catlin_model, tag, run_in, throat_in):
-    """§3's table: every flight's free run and its notch throat."""
+@pytest.mark.parametrize(("tag", "runs_in", "throat_in"), [
+    ("ST-B2M", (61.0, 61.625), 5.32), ("ST-M2S", (71.375, 70.0), 5.23)])
+def test_hand_numbers(catlin_model, tag, runs_in, throat_in):
+    """§3's table: every flight's free run, carrier to carrier, and its notch throat."""
     stair = _stair(catlin_model, tag)
-    for members in _flights(stair).values():
+    for name, members in _flights(stair).items():
+        run_in = runs_in["upper" in name]
         assert max(_run_in(m) for m in members) == pytest.approx(run_in, abs=0.01)
         assert _throat_in(stair, members[0].profile) == pytest.approx(throat_in, abs=0.01)
 

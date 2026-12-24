@@ -20,6 +20,7 @@ from shapely.geometry import LineString, MultiPolygon, Polygon, box
 from typehaus.resolve.framing.footprint import member_footprint
 from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.overlay import difference, intersection, union_all
+from typehaus.resolve.stairs.stringer_ends import FOOT, HEAD
 
 # A wall this far past a flight's outer stringer face backs that side.
 WALL_REACH_M = 0.15
@@ -88,6 +89,11 @@ class Flight:
     rake: tuple[tuple[float, float], tuple[float, float]]  # (s, z) low -> high
     head_top: float | None  # top of the plumb cut above the rake's high end
     horizontal_foot: bool
+    #: The deeper board the stringers' heads hang on: its two faces (s) and its bottom. The
+    #: soffit runs on under it and returns up its back.
+    rim: tuple[float, float, float] | None = None
+    #: Its free stringers meet a carrier face at the head, so the head return stands past it.
+    carried: bool = False
 
 
 @dataclass(frozen=True)
@@ -105,23 +111,44 @@ def flights(members) -> list[Flight]:
             groups.setdefault(member.child_key.rsplit("-", 1)[0], []).append(member)
     out = []
     for key, stringers in sorted(groups.items()):
-        first = stringers[0]
+        first = next((m for m in stringers if m.connection is None), stringers[0])
         dx, dy = first.p1[0] - first.p0[0], first.p1[1] - first.p0[1]
         run = math.hypot(dx, dy)
         u = (dx / run, dy / run)
         n = (-u[1], u[0])
         cs = [m.p0[0] * n[0] + m.p0[1] * n[1] for m in stringers]
-        origin = (first.p0[0] - n[0] * cs[0], first.p0[1] - n[1] * cs[0])
+        c0 = first.p0[0] * n[0] + first.p0[1] * n[1]
+        origin = (first.p0[0] - n[0] * c0, first.p0[1] - n[1] * c0)
         width = first.plan_width_m or cross_section(first.profile).width_m
         rake = _rake(first.elevation_profile)
         if rake is None:
             continue
         name = key.removeprefix("stringer").strip("-") or "flight"
-        out.append(Flight(name, Frame(origin, u, n), tuple(first.elevation_profile),
-                          min(cs) - width / 2.0, max(cs) + width / 2.0, rake,
-                          _plumb_above(first.elevation_profile, rake[1]),
-                          _horizontal_at(first.elevation_profile, rake[0])))
+        frame = Frame(origin, u, n)
+        head_top = _plumb_above(first.elevation_profile, rake[1])
+        foot, rim = _board_span(members, FOOT + name, frame), _board_span(members, HEAD + name,
+                                                                         frame)
+        slope = (rake[1][1] - rake[0][1]) / (rake[1][0] - rake[0][0])
+        (s0, z0), (s1, z1) = rake
+        if foot is not None and z0 < foot[2] + _EPS:  # notched over it: on to the face behind
+            s0, z0 = foot[0], z0 + (foot[0] - s0) * slope
+        if rim is not None:
+            s1, z1 = rim[1], z1 + (rim[1] - s1) * slope
+        out.append(Flight(name, frame, tuple(first.elevation_profile),
+                          min(cs) - width / 2.0, max(cs) + width / 2.0, ((s0, z0), (s1, z1)),
+                          head_top, foot is None and _horizontal_at(first.elevation_profile,
+                                                                    rake[0]),
+                          rim, rim is not None or foot is not None))
     return out
+
+
+def _board_span(members, connection: str, frame: Frame) -> tuple[float, float, float] | None:
+    """``(near face, far face, bottom)`` along the run of the board doing this job."""
+    board = next((m for m in members if m.connection == connection), None)
+    if board is None:
+        return None
+    ss = [frame.s_of(p) for p in member_footprint(board)[0]]
+    return min(ss), max(ss), board.z0_m
 
 
 def _rake(ring) -> tuple[tuple[float, float], tuple[float, float]] | None:
@@ -158,8 +185,9 @@ def landings(members) -> list[Landing]:
             continue
         name = deck.child_key.removeprefix("landing-")
         framing = [m.z0_m for m in members if m.category == "landing_framing"
-                   and m.p0 != m.p1 and (m.child_key.startswith(f"landing-joist-{name}-")
-                                         or m.child_key.startswith(f"landing-rim-{name}-"))]
+                   and m.p0 != m.p1 and not (m.connection or "").startswith(HEAD)
+                   and m.child_key.startswith((f"landing-joist-{name}-",
+                                               f"landing-rim-{name}-"))]
         z = min(framing, default=deck.z0_m)
         out.append(Landing(name, Polygon(member_footprint(deck)[0]), z))
     return out
@@ -260,6 +288,8 @@ def band(flight: Flight, thickness: float) -> tuple[Polygon, float, float]:
     shape = Polygon([(sa, za - depth), (sb, zb - depth), (sb, zb), (sa, za)])
     if flight.horizontal_foot:  # it dies where the rake meets the floor
         shape = intersection(shape, box(sa - 1.0, za, sb + 1.0, zb + 1.0))
+    if flight.rim is not None:  # scribed under the deeper board
+        shape = difference(shape, box(flight.rim[0], flight.rim[2], sb + 1.0, zb + 1.0))
     return shape, depth, slope
 
 

@@ -63,7 +63,8 @@ def _trusses(model: ResolvedModel, levels: Sequence[FramedLevel]) -> list[tuple]
     marks, out = truss_line_marks(model), []
     for level in levels:
         across = 1 if level.floor.direction == "x" else 0
-        joists = [m for m in level.floor.members if m.category == "joist"]
+        joists = [m for m in level.floor.members if m.category == "joist"  # or beside a hole
+                  or (m.category == "trimmer" and "truss" in m.profile)]
         for line, mark in marks.get(level.floor.tag, {}).items():
             joist = min(joists, key=lambda m, at=line: abs(m.p0[across] / M_PER_IN - at))
             plies = max(load.plies for load in level.system.truss_order.loads

@@ -142,34 +142,35 @@ at the skirt and overhang the stringer by 1/4".
 | W-M-C5 (lower) | 213 1/4 | 213.25 − 0.75 = **212.5** | 213.25 − 2.25 = **211.0** |
 | W-M-STRW (upper) | 122 5/8 | 122.625 + 0.75 = **123.375** | 122.625 + 2.25 = **124.875** |
 
-The spacer runs the stringer's bottom edge, starting where that edge leaves the floor. The
-model draws a raked member's section plumb. On the lower flight the stringer's top line is
-z = 7.4814 + 0.753457·s (s measured from the first riser face, y 312 3/8), and its bottom
-edge is 11.25" below that line. The bottom edge clears the 0.94685" floor at
-s = (11.25 + 0.94685 − 7.4814) / 0.753457 = **6.258"**, which is y 318.633.
+The spacer runs the stringer's bottom edge, starting where that edge leaves the floor.
+Both sticks are drawn at their true plumb depth since 2026-12-24 (they had been drawn 11 1/4"
+and 3 1/2" plumb). With R = 7.52965" and sec θ = 1.251757:
 
-| Spacer | y | Plan | Along the rake (× 1.25208) |
+- stringer 11.25 × 1.251757 = **14.082"** plumb, spacer 3.5 × 1.251757 = **4.381"** plumb.
+- The lower stringer's top line is z = 7.5552 + 0.752965·s (s from the first riser face,
+  y 312 3/8). Its bottom edge clears the 3/4" subfloor sheet at
+  s = (14.082 + 0.750 − 7.555) / 0.752965 = **9.664"**, which is y 322.040.
+
+| Spacer | y | Plan | Along the rake (× 1.251757) |
 |---|---|---|---|
-| W-M-C5 | 318.633 → 382.375 | 63.742" | **79.81"** |
-| W-M-STRW | 319.5 (wall end) → 383.125 | 63.625" | **79.66"** |
+| W-M-C5 | 322.040 → 382.375 | 60.335" | **75.52"** |
+| W-M-STRW | 319.5 (wall end) → 383.125 | 63.625" | **79.64"** |
 
-The spacer is 3 1/2" tall. The stringer's top line stands R − t = 7.5346 − 1 = 6.5346" above
-the throat line, and the skirt's bottom edge is 1/2" below the throat. So the spacer's top
-runs 11.25 − 3.5 − 6.5346 − 0.5 = **0.715"** below the skirt's bottom edge along its whole
-length. A real 2x12 is 11 1/4" deep square to its edge, which is 14.09" plumb, so on site
-the gap is wider.
+The stringer's top line stands R − t = 6.5297" above the throat line, and the skirt's bottom
+edge is 1/2" below the throat. So the spacer's top runs
+14.082 − 4.381 − 6.530 − 0.5 = **2.671"** below the skirt's bottom edge along its whole length.
 
 **Fasteners.** One 6" SDWS22 (SDWS22600DB) goes into each stud the spacer crosses. The
 stringer and spacer make a 3" stack, which the plain shank spans, and all 3" of thread is in
 the stud (ER-192 Table 1).
-- W-M-C5: studs at y 320, 336, 352 and 368, so 4 screws.
+- W-M-C5: studs at y 336, 352 and 368, so 3 screws (the spacer starts past the stud at 320).
 - W-M-STRW: the corner at 320 and studs at 328, 344, 360 and 376, so 5 screws.
-- **9 screws** in all.
+- **8 screws** in all.
 
 The carriage still bears at both ends, so the screws only share the load. The worst case
-puts it all on the C5 stringer's 4 screws:
+puts it all on the C5 stringer's 3 screws:
 - Tributary width: half the 18.2" clear tread span plus the 1/4" overhang, 9.35".
-- Load: 52 psf × 9.35/12 ft × 70/12 ft = 236 lb, which is **59 lb a screw**.
+- Load: 52 psf × 9.35/12 ft × 70/12 ft = 236 lb, which is **79 lb a screw**.
 - No Z for the SDWS22's 3" side-member row is transcribed. This is not an engineered item.
 
 `structural.stair_stringer` reads the C5 stringer as carried full length: the spacer covers
@@ -178,9 +179,9 @@ it from where its foot leaves the floor to its head. The STRW spacer stops at th
 
 **Bill.**
 - Lumber: two 2x10 ledgers out (70" and 63 5/8" of plan run), two 2x4 blocking spacers in
-  (79.81" and 79.66").
+  (75.52" and 79.64").
 - Hardware: two resolver-emitted LUS out (the stair ledgers on W-M-C5 and W-M-STRW, 9 → 7),
-  9 SDWS22600DB in.
+  8 SDWS22600DB in.
 - The gypsum is still modelled continuous behind the spacer. On site it stops on the spacer,
   about 2 SF.
 

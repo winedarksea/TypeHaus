@@ -8,7 +8,8 @@ stringer table, authored on the flight as ``Stair.published_stringer_span`` and 
 drifts the row to UNKNOWN rather than passing on a stale quotation.
 
 A stringer ledgered full length to a wall (``resolve/stairs/bearing.py``) does not span;
-only a flight whose every stringer is carried that way is exempt. The hand check is
+only a flight whose every stringer is carried that way is exempt. A U-stair's free ends are
+graded beside the span (``stair_stringer_ends.py``). The hand check is
 ``houses/catlin/notes/stair_stringer_basis.md``.
 """
 
@@ -20,6 +21,7 @@ import re
 from typehaus.checks._authoring import structural_advisory as _advisory
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.checks.structural.published import graded_against_published
+from typehaus.checks.structural.stair_stringer_ends import LSC_CODE, flight_ends
 from typehaus.findings import Finding, Result
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.framing.profiles import cross_section
@@ -38,6 +40,7 @@ _DEAD_PSF = 12.0
 _DEFLECTION = "L/360"
 # The clear span most tread makers publish for a 1 1/2" board; practice, not code.
 _TREAD_CLEAR_SPAN_IN = 36.0
+_END_FIX = "carry the end on a board deep enough for a stringer connector, or on a 2x4 ledger"
 _SAWN = re.compile(r"^(?:\d+-)?2x\d+$")
 _CARRIED = ("framed-wall-ledger:", "concrete-wall-hanger:", "framed-wall-spacer:")
 
@@ -100,6 +103,12 @@ def stair_stringer(ctx: CheckContext) -> list[Finding]:
         authored = ctx.plan.by_tag(stair.tag)
         for flight, members in sorted(_flights(stair).items()):
             out.append(_grade(stair, authored, flight, members))
+            ends = flight_ends(ctx, stair, flight, members, _LIVE_PSF + _DEAD_PSF)
+            for word, end in zip(("head", "foot"), ends or (), strict=False):
+                out.append(_advisory(
+                    CHECK_ID, f"{stair.tag} {flight} {word}: {end.text}", (stair.tag,),
+                    {True: Result.PASS, False: Result.FAIL, None: Result.UNKNOWN}[end.ok],
+                    "" if end.ok else _END_FIX, code=LSC_CODE))
     if not out:
         return [_advisory(CHECK_ID, "N/A — no flight in this building has a raked stringer "
                           "carriage", (), Result.NOT_APPLICABLE)]
