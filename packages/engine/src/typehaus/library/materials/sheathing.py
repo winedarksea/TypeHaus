@@ -9,6 +9,7 @@ MATERIALS: tuple[Material, ...] = (
     Material(
         tag="osb",
         name="OSB sheathing",
+        structural_panel=True,
         r_per_inch=1.25,
         density=650.0,
         perm_rating=0.4,
@@ -20,6 +21,7 @@ MATERIALS: tuple[Material, ...] = (
     Material(
         tag="struct-1-plywood",
         name="Structural 1 plywood",
+        structural_panel=True,
         r_per_inch=1.25,
         density=600.0,
         # NDS 2018 Table 12.3.3B: Structural I plywood, all plies Group 1 species.
@@ -49,6 +51,7 @@ MATERIALS: tuple[Material, ...] = (
     Material(
         tag="zip-sheathing",
         name="ZIP System sheathing",
+        structural_panel=True,
         r_per_inch=1.25,
         density=650.0,
         vapor_permeance_perms=2.0,
@@ -83,6 +86,7 @@ MATERIALS: tuple[Material, ...] = (
         tag="cdx-plywood",
         # No thickness: the layer carries it (15/32", 19/32" and 5/8" in catlin alone).
         name="CDX sheathing plywood, 4- or 5-ply, Exposure 1",
+        structural_panel=True,
         r_per_inch=1.25,
         density=600.0,
         perm_rating=0.30,

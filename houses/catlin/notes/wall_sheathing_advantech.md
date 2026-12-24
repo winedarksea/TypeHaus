@@ -93,10 +93,9 @@ What a swap touches:
   (and its `__init__.py` list near line 124), or house-local in
   `houses/catlin/plan/assemblies/materials.py` (comment at line 211 describes the CDX).
   Plain OSB needs none: the engine `osb` row exists (0.4 perm-in, so 0.8 perm at 1/2").
-- **Engine name lists** (a new tag must join them or it is silently unrated):
-  `packages/engine/src/typehaus/resolve/braced_walls.py:54` `_WSP_MATERIALS` (already has
-  `osb`; a missing tag turns every wall "not rated" for R602.10.4) and
-  `takeoff/sheet_rips.py:73` `SHEET_RIP_MATERIALS` (already has `osb`).
+- **What a new material must state:** `Material.structural_panel=True` (the library `osb` row
+  has it; without it every wall reads "not rated" for R602.10.4), and its tag in
+  `takeoff/sheet_rips.py` `SHEET_RIP_MATERIALS` (already has `osb`).
 - **Glaser/condensation:** `building_science.condensation` reads the sheathing perm; CDX 0.6 to
   AdvanTech (authored, since unpublished) changes the walk slightly; with the foam outboard it
   was already a sealed stack, so expect small deltas, not a flip.

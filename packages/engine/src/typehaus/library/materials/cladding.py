@@ -292,6 +292,7 @@ _BASE_ROWS: tuple[Material, ...] = (
     Material(
         tag="siding-303-mdo",
         name='5/8" APA Rated Siding 303, MDO smooth face (Exterior)',
+        structural_panel=True,
         r_per_inch=1.25,
         density=600.0,
         perm_rating=0.30,
