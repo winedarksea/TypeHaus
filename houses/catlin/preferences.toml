@@ -310,7 +310,7 @@ system = "imperial"
 # The legacy floorplan pages are RETIRED as underlays. They were a calibration aid for
 # the look-at-it loop, and every drawing this house emits now shows the model and only the
 # model — a reference raster behind the linework reads as part of the output to anybody who
-# did not author it. The pages themselves stay in ../../catlin_floorplan/ as history; the
+# did not author it. Three survey drawings stay in ../../catlin_floorplan/ as sources; the
 # 36' structural module and the 16 in. grid were always the authority.
 
 # What the set says about itself. The engine's own default is "NOT FOR CONSTRUCTION",
