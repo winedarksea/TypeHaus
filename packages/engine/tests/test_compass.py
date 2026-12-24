@@ -80,6 +80,16 @@ def test_grid_plan_round_trip() -> None:
     assert compass.lonlat_to_plan(-91.0, 45.0, site) == pytest.approx((0.0, 0.0), abs=1e-6)
 
 
+@pytest.mark.parametrize("lat, lon, crs", [
+    (39.7, -105.0, "EPSG:26913"), (45.0, -93.3, "EPSG:26915"), (45.0, 7.0, None),
+    (0.0, 0.0, None)])
+def test_an_unauthored_crs_is_the_longitudes_nad83_utm_zone(lat, lon, crs) -> None:
+    from typehaus import Site, ft
+
+    assert Site(lat=lat, lon=lon, elevation=ft(0)).crs == crs
+    assert Site(lat=lat, lon=lon, elevation=ft(0), crs="EPSG:2193").crs == "EPSG:2193"
+
+
 def test_ifc_x_axis_at_ninety() -> None:
     # θ = 90: true north is plan +x, so project east points (grid) north on the meridian.
     assert compass.project_east_grid_axis(_site(90)) == pytest.approx((0.0, 1.0), abs=1e-6)
