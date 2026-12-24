@@ -157,7 +157,10 @@ def waters(ctx, body: Body) -> tuple[dict[str, Water], list[str]]:  # type: igno
     top = max(p.top_ft for p in body.pushes)
     height = top - body.plane_ft
     site = getattr(getattr(ctx.plan, "project", None), "site", None)
-    snow = getattr(site, "ground_snow_load_psf", None) or 0.0
+    snow = getattr(site, "ground_snow_load_psf", None)
+    missing = [] if snow is not None else [
+        "Site.ground_snow_load_psf — the snow on the court's terrace"]
+    snow = snow or 0.0
     flood = _threshold_ft(ctx, body) or floor
     wind, wind_dir = court_wind(ctx, body)
     out = {"dry": DRY, "deep dry": DRY,
@@ -170,10 +173,10 @@ def waters(ctx, body: Body) -> tuple[dict[str, Water], list[str]]:  # type: igno
            "deep flooded": Water("deep flooded", flood, both_sides=True)}
     lip = _lip_ft(ctx, body)
     if lip is None:
-        return out, ["an overflow_invert on the court's soakaway bed — the lip the deep "
-                     "plane's soakaway-full case fills to"]
+        return out, [*missing, "an overflow_invert on the court's soakaway bed — the lip the "
+                     "deep plane's soakaway-full case fills to"]
     out["deep, soakaway full"] = Water("deep, soakaway full", lip, both_sides=True)
-    return out, []
+    return out, missing
 
 
 @dataclass(frozen=True)

@@ -606,3 +606,15 @@ def test_the_specified_soil_is_pending_until_the_report_and_fails_below_it(
 
 
 pytestmark = pytest.mark.slow
+
+
+def _with_site(plan, **changes):
+    project = plan.project
+    return plan.model_copy(update={"project": project.model_copy(
+        update={"site": project.site.model_copy(update=changes)})})
+
+
+def test_a_court_with_no_ground_snow_is_incomplete_not_graded_dry(catlin_plan) -> None:
+    record = _results(_with_site(catlin_plan, ground_snow_load_psf=None))[f"{KIND}/W-SG-ARCH"]
+    assert record.status is Status.INCOMPLETE
+    assert any("Site.ground_snow_load_psf" in gap for gap in record.missing)
