@@ -181,6 +181,7 @@ def test_the_same_run_is_never_lifted_twice_in_one_campaign() -> None:
     assert any("a loop rather than a search" in reason for _tag, reason in result.skipped)
     laid = [p.tag for p in result.accepted]
     assert len(laid) == len(set(laid)), "a run was laid twice"
+    assert result.termination == "1 of 2 targets laid; 1 skipped"
 
 
 def test_the_budget_is_a_count_and_a_spent_budget_refuses_with_the_reason() -> None:
