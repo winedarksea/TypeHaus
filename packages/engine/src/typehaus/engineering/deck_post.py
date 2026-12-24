@@ -1078,6 +1078,7 @@ def _moment_column(pier: _Pier, area: float, ratio: float, shape: str, demand: f
             Quantity("guard_base_moment_Mu", guard_mu, "lb-ft", 1.0),
             Quantity("phi_Mn", phi_mn, "lb-ft", 1.0),
             Quantity("cover", cover_in, "in", 0.125),
+            *W.joint_inputs(pier, entry, cage.bar),
         ),
         limit_states=states, notes=notes, element_tags=(pier.tag,),
         bases=_bases() if pier.deck_dead_lb is not None else ())

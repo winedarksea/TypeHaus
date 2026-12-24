@@ -8,6 +8,9 @@ to re-engineer, except the seven in ``_REDERIVED``: re-derived on BOTH variants 
 structure change (W1/E1 stem steel, the 3'-0" backfill rule, FT-SG-S's heel), worked in
 ``notes/sunken_garden_court_free_body.md`` §15n, and pinned here at their new values.
 
+A pin also moves, on both variants alike, when a record starts to fingerprint an input it
+already graded on (2026-12): the design is the same one, and its seal now sees more of it.
+
 Slow: one full check run. ``scripts/verify.sh`` runs it; ``--fast`` skips it.
 """
 
@@ -42,10 +45,10 @@ FINGERPRINTS = {
     "column_support/W-SG-E1": 'a32add969c8b8d0f',
     # re-derived by the structure lane (§15n)
     "column_support/W-SG-W1": '7a23d8233f213c1b',
-    "deck_post/PT-SG-BF1": 'ceeb7ebb6c351b71',
-    "deck_post/PT-SG-BF3": 'be66d44cf62c74e9',
-    "deck_post/PT-SG-BR1": '37c3198868f3b275',
-    "deck_post/PT-SG-BR3": '3fbdee23626ccf92',
+    "deck_post/PT-SG-BF1": '567f844e1ed9426d',
+    "deck_post/PT-SG-BF3": '5dcf0d6d47af6532',
+    "deck_post/PT-SG-BR1": '9767965b372c08f1',
+    "deck_post/PT-SG-BR3": '6db0eece883ffa04',
     "deck_tie/FS-BW-FLOOR": '57b32bc2cdf9bcb8',
     "glulam_beam/BM-SG-BLE": '2efbf1aac75fd818',
     "glulam_beam/BM-SG-BLW": '4f944054628be019',

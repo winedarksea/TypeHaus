@@ -1599,3 +1599,19 @@ def test_a_load_two_posts_up_reaches_the_pier_under_both(catlin_ctx, monkeypatch
     assert after.tributary_ft2 - before.tributary_ft2 == pytest.approx(50.0)
     assert after.carried_dead_lb - before.carried_dead_lb == pytest.approx(58.8, abs=0.1)
     assert "ZZ-BM" in after.unmodelled_load
+
+
+def test_thinning_the_pad_under_a_fixed_column_stales_its_seal(piers) -> None:
+    """Bending governs, so the ratio alone never saw the pour the dowels develop in."""
+    import dataclasses
+
+    from typehaus.engineering import fingerprint
+    from typehaus.engineering.deck_post import _one
+
+    on_pad = dataclasses.replace(piers["PT-SG-BR1"], base_kind="pad", base_thickness_in=30.0,
+                                 base_cover_in=3.0, base_fc_psi=5_000.0)
+    sealed = _one(on_pad)
+    for change in ({"base_thickness_in": 28.0}, {"base_cover_in": 2.0}, {"base_fc_psi": 4_500.0}):
+        moved = _one(dataclasses.replace(on_pad, **change))
+        assert moved.governing.ratio == sealed.governing.ratio
+        assert fingerprint(moved) != fingerprint(sealed), change
