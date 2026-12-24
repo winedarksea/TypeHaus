@@ -7,10 +7,10 @@ from typehaus.checks._authoring import failed as _fail
 from typehaus.checks._authoring import not_applicable as _na
 from typehaus.checks._authoring import passed as _pass
 from typehaus.checks._authoring import unknown as _unknown
+from typehaus.checks.mep.air_side import air_side_drawn
 from typehaus.checks.mep.erv_interlock import blower_dependent_ducts
 from typehaus.checks.registry import CheckContext, Tier, check, shared
 from typehaus.findings import Finding, Result
-from typehaus.model.enums import DuctSystem, EquipmentKind
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.bath_scope import LAVATORY_ONLY_NOTE, lavatory_only_rooms
 from typehaus.resolve.framing.profiles import cross_section, open_web_opening_m
@@ -69,14 +69,6 @@ _STALE_KINDS = frozenset({"return", "exhaust"})
 # has already breathed. It still shows up in ``by_room`` — the register is real and a plan
 # reader should see it — it just satisfies nothing.
 
-# Equipment that moves air through ducts: one of these, a register or a run means the air
-# side has been drawn. A ductless head is none of them; it recirculates its own room.
-_AIR_MOVERS = frozenset({
-    EquipmentKind.ERV, EquipmentKind.FAN, EquipmentKind.FURNACE, EquipmentKind.AIR_HANDLER,
-    EquipmentKind.DUCTED_AIR_HANDLER, EquipmentKind.DUCT_MANIFOLD, EquipmentKind.MIXING_BOX,
-    EquipmentKind.PLENUM,
-})
-
 
 def _registers_by_room(ctx: CheckContext, cid: str) -> tuple[dict, dict, list, list[Finding]]:
     """Map every authored Register to a room tag.
@@ -113,15 +105,6 @@ def _registers_by_room(ctx: CheckContext, cid: str) -> tuple[dict, dict, list, l
     return by_room, supply_refs, registers, out
 
 
-def _air_side_drawn(plan) -> bool:
-    """Any register, air-moving machine or duct run (a dryer's vent moves no room air)."""
-    return any(
-        el.element_kind == "Register"
-        or (el.element_kind == "DuctRun" and el.system is not DuctSystem.DRYER)
-        or (el.element_kind == "Equipment" and el.kind in _AIR_MOVERS)
-        for el in plan.all_elements())
-
-
 @check(Tier.ADVISORY, "mep.ventilation_distribution")
 def ventilation_distribution(ctx: CheckContext) -> list[Finding]:
     cid = "mep.ventilation_distribution"
@@ -133,7 +116,7 @@ def ventilation_distribution(ctx: CheckContext) -> list[Finding]:
                       if r.occupancy in _SUPPLY_OCCUPANCIES and r.conditioned)
     need_stale = sum(1 for r in rooms
                      if r.occupancy in _STALE_OCCUPANCIES and r.tag not in lav_only)
-    if (need_supply or need_stale) and not _air_side_drawn(ctx.plan):
+    if (need_supply or need_stale) and not air_side_drawn(ctx.plan):
         return [_unknown(cid, "no register, duct or ventilation equipment is modeled, so "
                               "there is no distribution to grade yet")]
     by_room, supply_refs, registers, out = _registers_by_room(ctx, cid)
