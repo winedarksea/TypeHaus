@@ -160,7 +160,7 @@ def _rough_in(model, obj, kind, floor: float, drained: Drain | None) -> str:
         parts.append(f"supply at {' and '.join(dict.fromkeys(supplies))}")
     if joists := joist_words(model, drained):
         parts.append(joists)
-    text = "; ".join(parts)
+    text = re.sub(r"(\d) (\d+/\d)", "\\1\u00a0\\2", "; ".join(parts))
     return text[:1].upper() + text[1:]
 
 

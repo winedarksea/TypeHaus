@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 from pathlib import Path
 
-from shapely.geometry import LineString, Point
+from shapely.geometry import LineString, Point, box
 
 from typehaus.emit.draw.hvacplan import build_hvac_plan, duct_storeys, has_hvac_content
 from typehaus.emit.draw.scene import Polyline, Symbol, Text
@@ -170,3 +170,25 @@ def test_one_thing_past_the_match_line_is_an_inset(catlin_model_ro):
     assert lone_side(level, "main", paper, HVAC).name == "GARAGE"
     assert len(trade_views(level, "main", paper, ELECTRICAL)) == 2
     assert lone_side(level, "main", paper, ELECTRICAL) is None
+
+
+def test_only_crowded_equipment_is_drawn_again_larger():
+    from typehaus.emit.draw.trade_sheet.closeup import clusters
+
+    pair = [box(0, 0, 20, 20), box(30, 0, 50, 20)]
+    ducts = [LineString([(x, -10), (x, 30)]) for x in range(0, 50, 5)]
+    assert clusters(pair, [*pair, *ducts]) == [(-24, -24, 74, 44)]
+    assert clusters(pair, [*pair, *ducts[:2]]) == []
+    assert clusters(pair[:1], [*pair, *ducts]) == []
+
+
+def test_hoods_are_placed_from_the_wall_corner(catlin_model_ro):
+    from typehaus.emit.draw.datum import model_at_level
+    from typehaus.emit.draw.trade_sheet.hvac import equipment_on
+    from typehaus.emit.draw.trade_sheet.outdoors import wall_openings_table
+
+    level = model_at_level(catlin_model_ro, "second")
+    table = wall_openings_table(level, "second", equipment_on(level, "second"))
+    # The discharge hood and no indoor head: 24.6" east, off a cladding face 7" west of the axis.
+    (row,) = table.rows
+    assert row[2:] == ("2'-7\u00a07/8\" from its west end, north wall", "7'-0\"")

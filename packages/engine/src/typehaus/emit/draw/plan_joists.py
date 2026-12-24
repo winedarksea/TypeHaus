@@ -39,8 +39,8 @@ def joist_words(model: ResolvedModel, drain: Drain | None) -> str:
                 return "joist under the flange"
             if clear < min(sides.get(way, _REACH_IN), _REACH_IN):
                 sides[way] = clear
-    said = [f"{inches_text(math.floor(sides[way] * 8.0 + 1e-6) / 8.0)} {way}" for way in "NESW"
-            if way in sides]
+    said = [f"{inches_text(math.floor(sides[way] * 8.0 + 1e-6) / 8.0)} {way}".replace(" ", "\u00a0")
+            for way in "NESW" if way in sides]
     return f"joists {', '.join(said)}" if said else ""
 
 

@@ -21,7 +21,7 @@ from typehaus.emit.draw.trade_sheet.place import Labels
 Rect = tuple[float, float, float, float]
 Rung = tuple[float, str]
 
-_NEAR_IN = 36.0         #: machines this close are one cluster
+_NEAR_IN = 24.0         #: machines this close are one cluster
 _ROUND_IN = 24.0        #: ground shown round it
 _CROWD = 8              #: marks on that ground before it is drawn again
 _MOST = 2.0             #: how much larger, the largest tried first

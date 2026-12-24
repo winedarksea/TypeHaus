@@ -65,7 +65,8 @@ def _along(rings: list[Polygon], at: Point) -> str | None:
     from_a = line.project(at)
     near, far, distance = (a, b, from_a) if from_a <= line.length / 2.0 else (
         b, a, line.length - from_a)
-    return (f"{feet_inches(distance * M_PER_IN)} from its {_way(far, near)} end, "
+    held = feet_inches(distance * M_PER_IN).replace(" ", "\u00a0")
+    return (f"{held} from its {_way(far, near)} end, "
             f"{_face(rings, line)} wall")
 
 
