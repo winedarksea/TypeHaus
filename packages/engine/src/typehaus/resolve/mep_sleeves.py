@@ -59,7 +59,7 @@ def _sleeve_host(model: ResolvedModel, host_ref: str, at: tuple[float, float]):
     wall = model.wall(host_ref)
     if wall is not None:
         structure = next((ly for ly in wall.layers if ly.function == "structure"), None)
-        if structure is not None and structure.material_ref != "concrete":
+        if structure is not None and structure.framed:
             outline = _framed_envelope_band(wall, structure)
             if len(outline) >= 3:
                 return outline, wall.z0_m, wall.z1_m, "framed_wall", wall.tag
