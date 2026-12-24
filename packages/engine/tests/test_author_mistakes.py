@@ -9,7 +9,7 @@ import pytest
 from _helpers import BUNGALOW
 from test_envelope_resolution import _envelope_plan
 
-from typehaus.model import ConstructionRule, WallPaneling, inch
+from typehaus.model import ConstructionRule, WallPaneling, face, inch
 from typehaus.model.paneling import PanelingSubstrate
 from typehaus.resolve import resolve
 
@@ -61,17 +61,35 @@ def test_substrates_on_a_wall_with_no_finish_layer_are_an_error_not_a_crash():
     assert {p.tag for p in model.panelings} == {"WP-X"}  # the band stands, its substrate does not
 
 
-def test_a_wall_naming_a_missing_node_or_assembly_is_named(bungalow, tmp_path):
+def test_a_wall_naming_a_missing_node_assembly_or_face_is_named(bungalow, tmp_path):
     from typehaus.checks.run import run_from_model
     from typehaus.emit.ifc import emit_ifc
 
     plan = _swap(bungalow, "main", "W-N3", assembly="HOUSE_WALL_2X6_ZIP_VINLY")  # two receptacles
     plan = _swap(plan, "main", "W-X1", start_node="N-SXX")
+    plan = _swap(plan, "main", "W-E5", alignment=face("studd-ext"))
     model, findings = resolve(plan)
     _named(findings, "integrity.wall_assembly", "W-N3", "HOUSE_WALL_2X6_ZIP_VINLY",
            "HOUSE_WALL_2X6_ZIP_VINYL", "main")
     _named(findings, "integrity.unknown_node", "W-X1", "N-SXX", "N-SX", "main")
+    _named(findings, "integrity.wall_alignment", "W-E5", "studd-ext", "stud-ext", "main")
     # The devices the lost wall hosts stand nowhere, and no reader falls over them.
     assert model.wall("W-N3") is None
     assert len(_errors(run_from_model(model, findings).findings, "integrity.wall_assembly")) == 1
     emit_ifc(model, tmp_path / "model.ifc")
+
+
+def test_a_face_binds_the_layer_it_names_not_one_sharing_a_first_word():
+    from types import SimpleNamespace as Layer
+
+    from typehaus.resolve.wall_alignment import face_offset_from_interior
+
+    added = [(Layer(name=name), depth, False)
+             for name, depth in (("gwb-a", 0.0127), ("gwb-b", 0.0159), ("concrete-core", 0.2))]
+
+    def offset(role):
+        return face_offset_from_interior(added, face(role), 0.2286)
+
+    assert offset("gwb-b-ext") == pytest.approx(0.0286)
+    assert offset("concrete-int") == pytest.approx(0.0286)  # the alias: same first word
+    assert offset("gwbb-ext") == pytest.approx(0.1143)  # no such face: centred
