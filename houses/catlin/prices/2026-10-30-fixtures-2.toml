@@ -6,7 +6,7 @@ place = "US"
 "FX-VANITY-30-SEKTION" = { material = { low = 304, high = 360 }, labour = { low = 220, high = 510 }, kind = "list", date = 2026-10-24, seller = "IKEA", note = "IKEA SEKTION 30 in. vanity cabinet with its ledger. The rail is itemised separately. Labour is setting it." }
 "FX-VANITY-24-SEKTION-SS" = { material = { low = 260, high = 320 }, labour = { low = 200, high = 470 }, kind = "list", date = 2026-10-24, seller = "IKEA", note = "IKEA SEKTION 24 in. vanity cabinet with its ledger. The rail is itemised separately. Labour is setting it." }
 "FX-SUNNERSTA-BAR-SINK" = { material = 0, labour = { low = 100, high = 200 }, note = "Labour only for setting the mini-kitchen's sink. The sink itself is in the kitchenette row." }
-"PROD-SS-LAV-16X13" = { material = { low = 250, high = 450 }, labour = { low = 100, high = 200 }, note = "Stainless 16 x 13 in. lavatory basin, set and connected." }
+"PROD-SS-LAV-16X13" = { material = { low = 250, high = 450 }, labour = { low = 100, high = 200 }, note = "Solid-surface undermount lavatory bowl, 16 3/8 x 13 in., set and connected." }
 "PROD-CORIAN-GLACIER-WHITE" = { material = 0, labour = 0, note = "Zero: the fabricated solid-surface area bills in countertops, not here." }
 "PROD-DEARBORN-707BN-1" = { material = { low = 45, high = 80 }, labour = { low = 50, high = 100 }, note = "Dearborn 707BN brushed-nickel item. Material band and fitting labour." }
 "PROD-MOEN-6702" = { material = 0, labour = 0, note = "Zero: the faucet is counted once in the faucet allowance, not here." }
