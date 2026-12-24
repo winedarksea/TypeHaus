@@ -483,6 +483,9 @@ export interface EngineClient {
   calibrateUnderlay(calibration: UnderlayCalibration): Promise<void>;
   // The house this engine serves and what it can do; controls a client lacks stay hidden.
   getProject(): Promise<ProjectInfo>;
+  // Replaces the server process with the engine code on disk. Resolves once the old server
+  // agrees to go; rejects, leaving it up, when that code does not import.
+  restartEngine(): Promise<void>;
   // Writes plan/storeys/<tag>.py (seals undo); `copy_from` then copies that floor's layout
   // as one undoable edit. Rejects OfflineUnsupported without `haus serve`.
   addStorey(request: AddStoreyRequest): Promise<AddStoreyResult>;

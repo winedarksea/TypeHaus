@@ -1,13 +1,28 @@
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 
-// The dev server proxies engine calls to `haus serve` (default :8000) so the
+// The dev server proxies engine calls to `haus serve`, which sets HAUS_ENGINE under --dev, so the
 // EngineClient can use same-origin relative paths (→ 21 §EngineClient boundary).
 declare const process: { env: Record<string, string | undefined> };
-const ENGINE = process.env.HAUS_ENGINE ?? "http://127.0.0.1:8000";
+const ENGINE = process.env.HAUS_ENGINE ?? "http://127.0.0.1:8765";
+
+// Marks what kind of bundle ui/dist holds. landing/build-site.mjs builds the website's
+// in-browser app into the same folder, and `haus serve` must not serve that one
+// (packages/engine/src/typehaus/cli/ui_build.py reads this file).
+const buildInfo: Plugin = {
+  name: "haus-build-info",
+  apply: "build",
+  generateBundle() {
+    this.emitFile({
+      type: "asset",
+      fileName: "build-info.json",
+      source: `${JSON.stringify({ standalone: process.env.VITE_PWA_STANDALONE === "1" })}\n`,
+    });
+  },
+};
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), buildInfo],
   // Built assets ship inside the wheel and are served by `haus serve`, so use a
   // relative base for portability.
   base: "./",
@@ -46,6 +61,7 @@ export default defineConfig({
       // Review baseline and changes since it (server/review_api.py).
       "/review": ENGINE,
       "/project": ENGINE,
+      "/restart": ENGINE,
       "/storeys": ENGINE,
       "/asset": ENGINE,
       "/underlay": ENGINE,

@@ -70,6 +70,7 @@ try {
   const { runWallDragTests } = await server.ssrLoadModule("/src/components/plan/wallDrag.test.ts");
   const { runPlaceableDragTests, runObjectDragMathTests } = await server.ssrLoadModule("/src/components/plan/objectDrag.test.ts");
   const { runStoreEventTests } = await server.ssrLoadModule("/src/state/storeEvents.test.ts");
+  const { runBuildFailureTests } = await server.ssrLoadModule("/src/state/buildFailure.test.ts");
   const { runHandoffTests } = await server.ssrLoadModule("/src/model/handoff.test.ts");
   const { runReviewDecisionTests } = await server.ssrLoadModule("/src/model/reviewDecisions.test.ts");
   const { runAddFloorTests } = await server.ssrLoadModule("/src/model/addFloor.test.ts");
@@ -185,6 +186,7 @@ try {
   runPlaceableDragTests();
   runObjectDragMathTests();
   runStoreEventTests();
+  await runBuildFailureTests();
   await runMutationQueueTests();
   await runPendingTransformTests();
   runHandoffTests();

@@ -329,6 +329,10 @@ export class PyodideEngineClient implements EngineClient {
     return Promise.resolve({ house_dir: null, name: "", revision: "", templates: [], capabilities: [] });
   }
 
+  restartEngine(): Promise<void> {
+    return Promise.reject(new OfflineUnsupported("Restarting the engine"));
+  }
+
   addStorey(_request: AddStoreyRequest): Promise<AddStoreyResult> {
     return Promise.reject(new OfflineUnsupported("Adding a floor"));
   }

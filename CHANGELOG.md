@@ -4,6 +4,19 @@ All notable changes to `typehaus`. This project follows [semantic versioning](ht
 
 ## Unreleased
 
+- **`haus serve` is the one command that starts the app.** It rebuilds `ui/dist` when `ui/` is
+  newer, takes the next free port, reports a house that is already served instead of starting a
+  second server, and prints `HAUS_READY url=… house=… model=ok|error` once the page answers.
+  New flags: `--dev` (runs Vite too, for `ui/src` work), `--open`, `--no-build`. `--port` (or
+  `PORT`) is now used or refused, and names the page's port under `--dev`.
+- **A house that does not build still opens.** Syntax errors, a bad `preferences.toml`, a
+  raising resolver or a `sys.exit` in the plan become findings with a file and line; the app
+  shows them, keeps the last good model on screen with editing paused, and recovers on the next
+  good save. `haus build` reports a syntax error as a finding too, and import errors name the
+  file that raised. The watcher now also follows `params/`.
+- **Restart engine.** When engine code on disk is newer than the running server, the page
+  offers a button (`POST /restart`) that reloads it at the same address, after checking that it
+  imports and that every edit is on disk. It clears the undo history.
 - **A shower's door is modelled and graded.** `FixtureType.shower_enclosure` (kind, entry edge,
   leaf, hinge, swing radius) drives the plan glyph's glass and door arc (the generic `shower` no
   longer glazes its wall sides), a resolved leaf sector served to the plan overlay, and the new

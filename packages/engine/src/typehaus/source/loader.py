@@ -30,6 +30,7 @@ from typehaus.source.dialect import (
     lint_source,
     missing_uid_findings,
 )
+from typehaus.source.load_errors import import_error_finding, source_syntax_finding
 from typehaus.source.provenance import Provenance, scan_provenance
 
 
@@ -102,8 +103,7 @@ def lint_only(house_dir: Path) -> list[Finding]:
     for f in editable_files(house_dir):
         rel = f.relative_to(house_dir).as_posix()
         src = f.read_text()
-        findings.extend(lint_source(rel, src))
-        findings.extend(missing_uid_findings(rel, src))
+        findings.extend(_scan_file(rel, src)[0])
     return findings
 
 
@@ -229,7 +229,10 @@ def _scan_file(rel: str, src: str) -> tuple[list[Finding], list[tuple[str, Sourc
     import libcst as cst
 
     # Parse + wrap once; the three scans share the resolved PositionProvider (Phase 0).
-    wrapper = cst.MetadataWrapper(cst.parse_module(src))
+    try:
+        wrapper = cst.MetadataWrapper(cst.parse_module(src))
+    except cst.ParserSyntaxError as exc:
+        return [source_syntax_finding(rel, src, exc.raw_line, exc.message)], []
     findings: list[Finding] = []
     findings.extend(lint_source(rel, src, wrapper))
     findings.extend(missing_uid_findings(rel, src, wrapper))
@@ -457,49 +460,12 @@ def _import_manifest_locked(house_dir: Path, findings: list[Finding]) -> PlanMod
         from typehaus.source.storey_modules import append_storey_modules
 
         return append_storey_modules(house_dir, plan, findings)
-    except Exception as exc:  # noqa: BLE001 - surfaced as a finding
-        findings.append(
-            Finding(
-                severity=Severity.ERROR,
-                check_id="loader.import_error",
-                message=f"error importing plan: {exc}",
-                source_loc=SourceLoc(file="plan/manifest.py", line=1),
-                fix_hint=_import_error_hint(exc),
-            )
-        )
+    except (Exception, SystemExit) as exc:  # noqa: BLE001 - surfaced as a finding
+        findings.append(import_error_finding(house_dir, exc))
         return None
     finally:
         if inserted:
             sys.path.remove(added)
-
-
-def _import_error_hint(exc: BaseException) -> str | None:
-    """Name the plan-source cause behind pydantic failures whose message hides it.
-
-    The one that matters: a tuple-typed field handed a bare element instead of a 1-tuple.
-    pydantic iterates the model looking for members, so **every field of that element**
-    comes back as its own ``model_type`` error with an ``('a', 1)`` input value, and the
-    actual cause — a single missing trailing comma — appears nowhere in the N-error wall of
-    text. The editable dialect cannot catch it (it does not know field types), so the hint
-    lands here, where the exception is.
-    """
-    errors = getattr(exc, "errors", None)
-    if not callable(errors):
-        return None
-    try:
-        rows = list(errors())
-    except Exception:  # noqa: BLE001 - a hint is never worth raising over
-        return None
-    if len(rows) < 2 or any(r.get("type") != "model_type" for r in rows):
-        return None
-    locs = {r["loc"][0] for r in rows if len(r.get("loc", ())) >= 2}
-    indices = {r["loc"][1] for r in rows if len(r.get("loc", ())) >= 2}
-    if len(locs) != 1 or not all(isinstance(i, int) for i in indices):
-        return None
-    field = next(iter(locs))
-    return (f"'{field}' is a tuple-typed field given one bare element — a 1-tuple needs its "
-            f"trailing comma: {field}=(X(...),). The {len(rows)} errors above are its "
-            f"fields, not {len(rows)} separate problems.")
 
 
 def _alias_library() -> None:
@@ -547,7 +513,7 @@ def _noneditable_authored(house_dir: Path) -> set[tuple[str, str]]:
     for p in (house_dir / "plan").rglob("*.py"):
         if p.name == "manifest.py" or is_editable(src := p.read_text()):
             continue
-        for call in ast.walk(ast.parse(src)):
+        for call in ast.walk(ast.parse(src, filename=str(p))):
             if not (isinstance(call, ast.Call) and isinstance(call.func, ast.Name)):
                 continue
             tag = next((k.value for k in call.keywords if k.arg == "tag"), None)

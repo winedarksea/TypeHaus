@@ -18,16 +18,18 @@ from typehaus.server.documents_api import register_documents_routes
 from typehaus.server.engineering_api import register_engineering_routes
 from typehaus.server.events import EventBus
 from typehaus.server.model_response import ModelResponse
+from typehaus.server.restart_api import ServeLaunch, register_restart_route
 from typehaus.server.review_api import register_review_routes
 from typehaus.server.state import ProjectState
 from typehaus.server.storeys_api import register_storeys_routes
+from typehaus.server.watch import watch_house
 from typehaus.source.coordinator import ExternalEdit, RevisionMismatch
 from typehaus.source.ops import PatchOp
 from typehaus.source.writeback import WritebackError
 
 
 def create_app(house_dir: Path, ui_dist: Path | None = None, *,
-               warm_payload: bool = False) -> Any:
+               warm_payload: bool = False, launch: ServeLaunch | None = None) -> Any:
     """Build the FastAPI app.
 
     ``ui_dist`` — when given a built UI directory (``ui/dist`` holding ``index.html``) the
@@ -35,7 +37,8 @@ def create_app(house_dir: Path, ui_dist: Path | None = None, *,
     machine runs one ``haus serve`` command and opens the app in a browser (V6). The API
     routes are registered first and always win; a trailing SPA catch-all serves real static
     files and falls back to ``index.html`` for client-side routes. Omit it (the default) to
-    keep the historical API-only server used by the test-suite.
+    keep the historical API-only server used by the test-suite. ``launch`` is what ``haus
+    serve`` knows about its own process; without it there is no ``POST /restart``.
     """
     from contextlib import asynccontextmanager
 
@@ -82,7 +85,7 @@ def create_app(house_dir: Path, ui_dist: Path | None = None, *,
             loop.call_soon_threadsafe(lambda: asyncio.create_task(_broadcast()))
 
         state._notify_saved = _notify_saved
-        task = asyncio.create_task(_watch(state, bus))
+        task = asyncio.create_task(watch_house(state, bus))
         try:
             yield
         finally:
@@ -571,15 +574,33 @@ def create_app(house_dir: Path, ui_dist: Path | None = None, *,
     # sharing nothing with the editing loop, and this file is at its size limit.
     register_documents_routes(app, state)
     register_engineering_routes(app, state)
-    register_storeys_routes(app, state, bus)
+    register_storeys_routes(app, state, bus, launch)
+    register_restart_route(app, state, launch)
     register_review_routes(app, state, bus)
 
     # V6 — serve the compiled SPA (must be registered LAST so every API route above wins the
     # match; this GET catch-all only fires for paths no API route claimed).
     if ui_dist is not None:
         _mount_spa(app, ui_dist)
+    elif launch is not None and launch.ui_build_error:
+        _mount_build_error(app, launch.ui_build_error)
 
     return app
+
+
+def _mount_build_error(app: Any, output: str) -> None:
+    """No editor to serve at all: say why at the address the user was given."""
+    from html import escape
+
+    from fastapi.responses import HTMLResponse
+
+    @app.get("/")
+    def ui_build_error() -> Any:
+        return HTMLResponse(
+            "<!doctype html><meta charset=utf-8><title>Type:Haus: the editor did not build"
+            "</title><h1>The editor did not build</h1><p>The engine is running. Fix this, then "
+            f"run <code>haus serve</code> again.</p><pre>{escape(output)}</pre>",
+            status_code=503)
 
 
 def _mount_spa(app: Any, ui_dist: Path) -> None:
@@ -663,32 +684,6 @@ async def _history(state: ProjectState, bus: EventBus, undo: bool) -> Any:
                          "undo": result.undo_depth, "redo": result.redo_depth})
     return JSONResponse({"revision": result.revision,
                          "undo": result.undo_depth, "redo": result.redo_depth})
-
-
-async def _watch(state: ProjectState, bus: EventBus) -> None:
-    """Watch plan source; on an external edit, seal the journal, rebuild, and notify (< 2 s)."""
-    from watchfiles import awatch
-
-    # Watch the stable house root rather than only an already-existing assets directory.
-    # The event filter below excludes `out/` and other runtime byproducts, while allowing
-    # the very first confirmed catalog import to create assets/placeables.json after serve.
-    async for changes in awatch(state.house_dir):
-        if not any(_is_project_source_change(state.house_dir, Path(path))
-                   for _kind, path in changes):
-            continue
-        if await _offload(state.coordinator.check_external_edit):
-            await _offload(state.rebuild)
-            await bus.broadcast({"type": "file-changed",
-                                 "revision": state.revision(),
-                                 "ok": state.ok, "origin": "external"})
-
-
-def _is_project_source_change(house_dir: Path, path: Path) -> bool:
-    try:
-        relative = path.resolve().relative_to(house_dir.resolve())
-    except ValueError:
-        return False
-    return relative.parts[:1] in {("plan",), ("assets",)}
 
 
 async def _offload(fn: Any, *args: Any) -> Any:
