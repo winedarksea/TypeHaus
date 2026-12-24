@@ -1615,3 +1615,16 @@ def test_thinning_the_pad_under_a_fixed_column_stales_its_seal(piers) -> None:
         moved = _one(dataclasses.replace(on_pad, **change))
         assert moved.governing.ratio == sealed.governing.ratio
         assert fingerprint(moved) != fingerprint(sealed), change
+
+
+def test_a_weaker_bell_mix_stales_its_seal_while_bearing_governs(
+        catlin_retired_bells, records, monkeypatch) -> None:
+    from typehaus.engineering import fingerprint, spread_footing
+
+    ctx, piers = catlin_retired_bells
+    sealed = records["PT-SG-COL"]
+    mix = spread_footing._footing_fc(ctx, piers["PT-SG-COL"])
+    monkeypatch.setattr(spread_footing, "_footing_fc", lambda *_a: 0.7 * mix)
+    moved = spread_footing._one(ctx, piers["PT-SG-COL"])
+    assert moved.governing.ratio == sealed.governing.ratio
+    assert fingerprint(moved) != fingerprint(sealed)
