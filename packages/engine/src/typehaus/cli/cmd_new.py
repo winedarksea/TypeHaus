@@ -1,9 +1,8 @@
 """`haus new` — scaffold a house directory.
 
 Split out of :mod:`typehaus.cli.app` by command family. It stays its own module rather than
-joining the bundle commands because registration order is what ``haus --help`` prints, and
-``new`` is authored last; :mod:`typehaus.cli.scaffold` holds the template writing this only
-wraps.
+joining the bundle commands because registration order is what ``haus --help`` prints;
+:mod:`typehaus.cli.scaffold` holds the template writing this only wraps.
 """
 
 from __future__ import annotations

@@ -1,6 +1,6 @@
 """Resolving a ``Layer.extent`` to a wall's absolute elevations.
 
-Split out of ``topology.py`` — which is 850 lines before anything is added to it — because
+Split out of ``topology.py`` because
 this stopped being one nested helper the moment a second pass needed it. ``platform.py``
 grows a wall *after* ``resolve_storey_walls`` has frozen every band into absolute numbers,
 so it has to re-resolve them; keeping the *recipe* (``BandSpec``) beside the answer is what

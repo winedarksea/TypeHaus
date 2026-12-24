@@ -30,7 +30,7 @@ class HardPrism:
     """A plan footprint and a z band the route may not enter. Already inflated."""
 
     tag: str
-    kind: str  # opening | void | stair | member | beam | concrete | run | clear_zone | avoid
+    kind: str  # a key of diagnostics._KIND_MOBILITY, or "can"
     footprint: Any  # shapely Polygon
     z0_m: float
     z1_m: float

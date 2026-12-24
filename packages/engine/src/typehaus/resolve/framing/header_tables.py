@@ -5,7 +5,7 @@ header from it (``framing/header_choice.py``) and ``structural.header_span`` gra
 **Transcription discipline, the ``_r602_bracing_table.py`` one.** Fetched 2026-11-06 and
 parsed mechanically with a rowspan/colspan-aware parser, never read by eye:
 
-* **Primary:** UpCodes, 2018 IRC as adopted by **Minnesota** (this house's mn-2020 code).
+* **Primary:** UpCodes, 2018 IRC as adopted by **Minnesota** (the mn-2020 code).
 * UpCodes 2018 IRC as adopted by Maryland: 0 differences on both tables.
 * UpCodes 2021 IRC (Maryland, Montana, Utah): 0 differences on all 75 rows x 18 cells of
   R602.7(1) and all 22 rows x 6 cells of R602.7(2). 2018 = 2021.
@@ -14,7 +14,7 @@ parsed mechanically with a rowspan/colspan-aware parser, never read by eye:
 
 **The 2015 edition is superseded and differs.** It indexes width at 20/28/36' and its spans
 are longer: at 50 psf, 36', "roof, ceiling and one center-bearing floor", a 2-2x8 reads 4-1
-in 2015 and 3-9 in 2018. Do not read a 2015 copy for this house.
+in 2015 and 3-9 in 2018. Do not read a 2015 copy for a 2018 code.
 
 Rows are as printed: "span/NJ" per column, span in feet-inches. R602.7(1) runs ground snow
 30, 50, 70 psf, each over building width 12, 24, 36'; R602.7(2) runs width only. Notes:

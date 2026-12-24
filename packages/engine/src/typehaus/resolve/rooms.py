@@ -1,4 +1,4 @@
-"""Room derivation (#, → 11 §Room): polygonize the wall axis network, claim by seed,
+"""Room derivation (→ 11 §Room): polygonize the wall axis network, claim by seed,
 derive the finish tier, and assert space-boundary zero-gap closure (#41)."""
 
 from __future__ import annotations

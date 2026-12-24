@@ -1,6 +1,6 @@
 """What both truss-wall frames measure off (→ 11 §Framing).
 
-There are two ways catlin's cladding stands off its sheathing, and the model carries both:
+There are two ways a truss wall's cladding stands off its sheathing, and the model has both:
 
 * the **Swinburne truss** (``truss_frame.py``) — a vertical KDAT 2x4 outrigger lap-screwed
   to a plywood tab on a flat block, three chiral pieces per node, 16" o.c.;

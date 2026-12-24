@@ -8,13 +8,10 @@ mm-units gotcha documented at ifc_utils.py:395-406).
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 from typehaus.emit.ifc.lowlevel_pset import ensure_pset  # noqa: F401 - re-exported
 from typehaus.resolve.geometry_prims import arch_soffit_circle
-
-if TYPE_CHECKING:
-    pass
 
 
 def require_ifcopenshell() -> Any:

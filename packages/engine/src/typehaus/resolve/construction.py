@@ -54,7 +54,7 @@ from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.sill_solids import sill_solids
 
 # Registry: applies_to predicate -> finder. Adding a rule/finder here is all that a new
-# declarative return needs; unknown predicates simply emit nothing (and are flagged once).
+# declarative return needs; unknown predicates silently emit nothing.
 _FINDERS = {
     "wall:framed_on_concrete": _find_framed_on_concrete,
     "wall:foundation_foam_return": _find_foundation_foam_return,

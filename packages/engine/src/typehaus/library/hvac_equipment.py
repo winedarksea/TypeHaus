@@ -64,7 +64,7 @@ def _flexx_outdoor_clearances():
         "front": (-half_width, -half_depth - gaps["front"], half_width, -half_depth),
     }
     # Gree varies these by obstruction configuration. These baseline planning zones
-    # cannot establish compliance with Catlin's owner-accepted canopy installation.
+    # cannot establish compliance with any particular canopy installation.
     return tuple(ClearanceZone(
         footprint=Footprint2D(points=tuple(pt(inch(x), inch(y)) for x, y in (
             (x0, y0), (x1, y0), (x1, y1), (x0, y1)))),

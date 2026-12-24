@@ -35,7 +35,7 @@ def attic_access(ctx: CheckContext) -> list[Finding]:
     """R807.1 — an attic over 30 sf with 30" of headroom needs a 22" x 30" access.
 
     A stair into the attic satisfies it outright and is the ordinary way a habitable attic
-    complies — this house's does — so a stairway serving the attic storey is a PASS naming
+    complies, so a stairway serving the attic storey is a PASS naming
     the stair rather than a demand for a scuttle nobody would build.
     """
     cid, code = "code.R807_1_attic_access", "R807.1"

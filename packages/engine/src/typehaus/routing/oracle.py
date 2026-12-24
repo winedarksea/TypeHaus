@@ -19,7 +19,7 @@ from typehaus.engineering.item import Oracle
 #: Module name (without the package prefix) -> the notes that verify it.
 #:
 #: A module absent from this map is a module nothing independently checks, which is
-#: exactly what the lint reports. The two that are deliberately absent are named below.
+#: exactly what the lint reports. Deliberate absences are in NOT_A_CALCULATION below.
 ORACLES: dict[str, tuple[Oracle, ...]] = {
     "gravity": (Oracle(note="mep_drain_routing_basis.md", section="§2",
                        test="tests/test_routing_oracle.py"),

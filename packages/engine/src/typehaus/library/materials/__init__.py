@@ -1,4 +1,4 @@
-"""Starter materials ported/adapted from ifcplot/assemblies.py (→ 02 migration table).
+"""The shared material catalog, in part ported from ifcplot/assemblies.py (→ 02 migration table).
 
 Water-vapour ratings follow the two-field split on ``Material``: ``perm_rating`` is
 permeability in US perm-inch for bulk substances, ``vapor_permeance_perms`` is the

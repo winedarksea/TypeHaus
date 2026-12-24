@@ -28,7 +28,7 @@ from typing import Any
 SURFACE_KINDS = frozenset({"retaining_wall", "retaining_system"})
 
 #: How deep a bearing_refs chain may be walked. Four levels is past any real framing chain
-#: and is the same guard ``engineering/pier_basis._delivered_to_posts`` uses.
+#: and the same kind of guard ``engineering/deck_tributary.delivered_to_posts`` uses.
 _MAX_DEPTH = 8
 
 

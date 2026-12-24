@@ -1,9 +1,9 @@
 """`haus` CLI (Typer) — the entry point module.
 
 The command surface is split across ``cli/_shared.py`` (the app, console, and shared
-helpers) and per-topic ``cmd_*`` modules that register onto it. This module keeps the
-smaller commands, wires the sub-apps, and re-exports ``app``/``main`` — the packaging entry
-point and every existing import path (``from typehaus.cli.app import app``) are unchanged.
+helpers) and per-topic ``cmd_*`` modules that register onto it. This module wires the
+sub-apps and re-exports ``app``/``main`` — the packaging entry point and every existing
+import path (``from typehaus.cli.app import app``) are unchanged.
 
 The ``cmd_*`` imports below are the whole command list: importing a module is what registers
 its commands, so a family that nobody imports is a family that silently vanishes from

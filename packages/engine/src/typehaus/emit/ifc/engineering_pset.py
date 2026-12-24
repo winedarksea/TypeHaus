@@ -113,7 +113,7 @@ def _seal(record: Any, register: Any) -> str:
 
 
 #: Which standard property set a record's elements take, by the IFC class they were emitted
-#: as. Only the two the schema defines the Span/LoadBearing fields on.
+#: as. Only the three the schema defines the Span/LoadBearing fields on.
 _COMMON = {
     "IfcBeam": ("Pset_BeamCommon", True),
     "IfcColumn": ("Pset_ColumnCommon", True),

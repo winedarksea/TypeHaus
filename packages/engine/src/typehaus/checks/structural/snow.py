@@ -104,9 +104,8 @@ def _discharge_strip(edge: tuple[float, float, float, float], label: str, reach_
 def _lower_surfaces(ctx: CheckContext, upper) -> list[tuple[str, object, float]]:
     """Everything sliding snow off ``upper`` could land *on*: (tag, polygon, top elevation).
 
-    Roofs below this one, plus horizontal glazing panels — the breezeway canopy is the case
-    that motivated this check, and a polycarbonate sheet is precisely the surface an impact
-    load matters for.
+    Roofs below this one, plus horizontal glazing panels: a polycarbonate canopy sheet is
+    precisely the surface an impact load matters for.
     """
     from shapely.geometry import Polygon
 

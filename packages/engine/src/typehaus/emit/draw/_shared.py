@@ -198,11 +198,8 @@ def emit_fixtures(b: SceneBuilder, model: ResolvedModel, storey: str,
 def emit_floor_heat(b: SceneBuilder, model: ResolvedModel, storey: str) -> None:
     """Draw a serpentine guide from the resolved zone, not a generic fixture icon.
 
-    Lived on the architectural floor plan until it was moved here: an electric floor-heat
-    mat is *mechanical*, and a serpentine that sweeps a whole bathroom floor buries the room
-    it is drawn over. It has no home yet — ``hvacplan.build_hvac_plan`` is where it belongs
-    and should call this — so it is a reusable function rather than a deletion. Nothing in
-    the drawing set draws floor heat while that adoption is outstanding.
+    An electric floor-heat mat is mechanical, and a serpentine sweeping a bathroom floor buries
+    the architectural plan's room, so ``hvacplan`` calls this.
     """
     for zone in (item for item in model.floor_heat if item.storey == storey):
         xs, ys = [point[0] for point in zone.zone], [point[1] for point in zone.zone]

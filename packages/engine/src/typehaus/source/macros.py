@@ -9,7 +9,7 @@ lives here (the "server owns all geometry" rule, → 21b) — the client only se
 :class:`~typehaus.model.plan.PlanModel`; new coordinates are emitted as :class:`RawExpr`
 ``pt(...)`` so no re-encoding round-trip can lose precision.
 
-Implementations live in four sibling modules: :mod:`~typehaus.source.macros_common` (error
+Implementations live in sibling modules: :mod:`~typehaus.source.macros_common` (error
 type, tolerances, lookup and coordinate helpers), :mod:`~typehaus.source.macros_geometry`
 (pure plan-frame primitives), :mod:`~typehaus.source.macros_openings` (hosted placement —
 openings, rooms, stairs), :mod:`~typehaus.source.macros_placeables` (placeable editing +

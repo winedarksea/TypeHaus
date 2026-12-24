@@ -554,8 +554,6 @@ def _resolve_roof(
     default = roof.overhang.meters if roof.overhang is not None else 0.0
     west, east = overhangs.get("west", default), overhangs.get("east", default)
     south, north = overhangs.get("south", default), overhangs.get("north", default)
-    # An authored overhang already clears the cladding; only a roof with (near-)zero
-    # overhang needs the lap, so this never silently deepens a designed eave.
     # A roof authored with no overhang would otherwise stop at the wall axis, leaving the
     # cladding standing proud of its own roof edge. Lap it. An authored overhang already
     # clears the cladding, so taking the outer of the two never deepens a designed eave.

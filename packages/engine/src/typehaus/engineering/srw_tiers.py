@@ -1,6 +1,6 @@
 """Tier geometry for a segmental wall: which taller retaining wall stands within 2H of it.
 
-Split out of ``segmental_wall`` (file size). ``lower_tiers`` is what both the SRW record and
+Split out of ``segmental_wall`` (file size). ``lower_tiers`` is what both the SRW chart check and
 ``tier_surcharge`` read, so the two cannot disagree about which court wall a leg loads.
 
 **Facing.** The 2H rule is a TERRACE rule — an upper wall set back from a lower one that faces

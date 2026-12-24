@@ -8,7 +8,7 @@ a wall face. ``mep.terminal_neck_fit`` grades it.
 
 A ceiling face is the body's bottom and a floor face the body's top (``resolve/placeables``
 puts the body in the board). A wall face's BACK is found, not assumed: the resolved rotation
-does not say which side of the face the wall is on (two catlin sidewalls share a rotation
+does not say which side of the face the wall is on (two sidewalls can share a rotation
 and face opposite ways): a hosted terminal's back is the side its wall's axis is on, and a
 free one's is the side whose probe lands in a wall layer or a soffit.
 """

@@ -5,10 +5,8 @@ potential, so a supply route is the plain A* case with nothing on top of it. Tha
 the graph was proven on supply before ``gravity.py`` existed — a bug in the search and a
 bug in the profile look identical once the two are stacked.
 
-Drain adds :mod:`typehaus.routing.gravity`, and adds it *after* the plan route is found:
-z is a function of developed plan length, so the search solves the plan and the profile
-solves the elevations. That ordering is not an optimisation, it is what "monotone
-potential" means.
+Drain adds :mod:`typehaus.routing.gravity`: z is a function of developed plan length, which
+``routing/gravity_search`` carries in its labels while it searches the plan.
 """
 
 from __future__ import annotations

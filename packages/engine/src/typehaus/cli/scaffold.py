@@ -1,7 +1,7 @@
 """``haus new`` scaffolder (→ 20 §brief.md, WP2.12).
 
 Copies a shipped house as the starting point rather than writing one out of inline string
-constants: ``houses/starter`` by default (a small, immediately-buildable two-storey house)
+constants: ``houses/starter`` by default (a small, immediately-buildable two-storey house),
 ``houses/empty`` (one storey, no walls) with ``--template empty``, or ``houses/catlin``
 with ``--template catlin``.
 """

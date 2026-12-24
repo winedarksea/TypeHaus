@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
-
 from typehaus.checks._authoring import advisory
 from typehaus.checks._authoring import failed as _fail
 from typehaus.checks._authoring import not_applicable as _na
@@ -18,9 +16,6 @@ from typehaus.resolve.framing.profiles import cross_section, open_web_opening_m
 from typehaus.resolve.mep import is_parallel_to_floor
 from typehaus.resolve.placeables import placed_xy
 from typehaus.resolve.room_lookup import axis_polygon, axis_ring
-
-if TYPE_CHECKING:
-    pass
 
 
 # WARN severity + FAIL result, deliberately: the permit integrity gate only blocks on ERROR
@@ -275,7 +270,7 @@ def heating_capacity(ctx: CheckContext) -> list[Finding]:
     rule this engine invented, and it would fail correctly-sized equipment. Heating over-size
     is measured — correctly, and across the published rows rather than at one point — by
     ``mep.heat_pump_turndown``. The defensible ``<= 1.40`` applies to COMBUSTION equipment
-    (a type carrying ``afue``), and catlin has none.
+    (a type carrying ``afue``).
 
     Supplemental resistance heat inside a zone's rooms — sized radiant mats, the electric
     fireplace — is *added to* that zone's capacity rather than ignored: at the design

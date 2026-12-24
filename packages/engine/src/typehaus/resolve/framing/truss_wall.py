@@ -96,7 +96,6 @@ from typehaus.resolve.framing.truss_girts import (  # noqa: F401 - the package's
     OUTER,
     STUDLIKE,
     GirtFrame,
-    _by_elevation,
     _standoff_layers,
     girt_block_tier,
     truss_girt_bands,

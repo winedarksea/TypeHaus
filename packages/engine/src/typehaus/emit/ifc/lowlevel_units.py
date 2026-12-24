@@ -10,7 +10,7 @@ Appended to the existing ``IfcUnitAssignment`` rather than creating a second one
 allows exactly one per project (``IfcProject.UnitsInContext``), and ``unit.assign_unit``
 finds and extends the one that is already there.
 
-Kept out of ``lowlevel.py`` deliberately — that file is 562 lines and this is a distinct
+Kept out of ``lowlevel.py`` deliberately — that file is over the line limit and this is a distinct
 concern nothing but the analytical emitters ask for.
 """
 

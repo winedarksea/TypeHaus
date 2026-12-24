@@ -25,7 +25,7 @@ from typehaus.resolve.solid_categories import is_pour_slab
 
 @dataclass(frozen=True)
 class PrescriptiveEnvelope:
-    """MN 2024 Residential Code, IRC Table N1102.1.2, climate zone 6 (Minnesota)."""
+    """Minn. R. 1322 (2012 IECC) Table R402.1.1, climate zone 6 (Minnesota)."""
 
     ceiling_r: float = 49.0
     floor_r: float = 30.0

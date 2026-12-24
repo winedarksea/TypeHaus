@@ -13,7 +13,7 @@ room" (D1-001). Each kept partition contributes its two stud faces, so its thick
 own segment and the room between is the next. Faces come off ``ResolvedWall``'s resolved
 layer polygons, so a wall whose assembly changes thickness moves its own dimension.
 
-**One chain per bearing direction.** Catlin's bearing lines run north-south and the joists
+**One chain per bearing direction.** Where, say, bearing lines run north-south and the joists
 span east-west, so the E-W chain is the one that says where the load paths are and the N-S
 chain says where the rooms are cut. Both are emitted, both outside the building beside the
 exterior tiers, because a chain struck *through* the plan would cross every room's label

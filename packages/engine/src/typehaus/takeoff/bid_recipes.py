@@ -317,8 +317,8 @@ def shape_for(section: str) -> Shape:
     return SHAPES.get(section, Shape(section.replace("_", " ").capitalize()))
 
 
-#: Every recipe and shape names things that exist. Checked at import so a typo in a section
-#: name fails here rather than silently dropping a section from a package.
+#: Every recipe and shape names things that exist. tests/test_bid_packages.py checks it, so a
+#: section-name typo fails there rather than silently dropping a section from a package.
 def _validate(sections: tuple[str, ...] = ()) -> None:
     if not sections:
         from typehaus.cli.prices import ESTIMATE_PLANS

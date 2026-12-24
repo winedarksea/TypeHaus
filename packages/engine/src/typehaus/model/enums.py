@@ -205,7 +205,7 @@ class Service(Enum):
     COMBUSTION_AIR = "combustion_air"
 
 
-class DoorOperation(str, Enum):  # noqa: UP042 — StrEnum needs 3.11; the toolchain is 3.9
+class DoorOperation(str, Enum):  # noqa: UP042 — not StrEnum: str() of a member differs
     """How a door leaf moves — drives the plan symbol, framing pattern and IFC export.
 
     The ``str`` mixin is deliberate: this value crosses three untyped boundaries (the
@@ -222,7 +222,7 @@ class DoorOperation(str, Enum):  # noqa: UP042 — StrEnum needs 3.11; the toolc
     OVERHEAD = "overhead"  # sectional garage door, panels running up onto ceiling track
 
 
-class WindowOperation(str, Enum):  # noqa: UP042 — StrEnum needs 3.11; the toolchain is 3.9
+class WindowOperation(str, Enum):  # noqa: UP042 — not StrEnum: str() of a member differs
     """How a window sash moves — drives the plan symbol, the schedule and the IFC export.
 
     The ``str`` mixin is deliberate, for the same reason ``DoorOperation`` carries one: the

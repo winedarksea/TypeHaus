@@ -150,7 +150,7 @@ DETAIL_FILL: dict[str, str] = {
     "flashing": "#7a0c0c",
     "metal": "#ffffff",
     "metal-dark": "#2f2f2f",
-    # Pressure-treated lumber: the catlin truss wall's outer girts and its block-2 course are
+    # Pressure-treated lumber: a truss wall's outer girts and its block-2 course are
     # KDAT, and with no entry here (no ``_FAMILY_NEEDLES`` needle hits "kdat" either) every
     # one of them drew as a blank cream box with no hatch — the wet-cycling half of a wall
     # whose whole point is which stick is treated and which is not. Greener and greyer than
@@ -164,7 +164,7 @@ DETAIL_FILL: dict[str, str] = {
     "rubber": "#3a3a3a",
     "glass": "#bee3f8",
     "gutter": "#8b8b8b",
-    # Breezeway materials. Without these three the section falls through to the cladding
+    # Panel and deck materials. Without these three the section falls through to the cladding
     # default and paints the whole enclosure near-black — the one drawing whose job is to
     # tell the sheet, its extrusion and the decking apart.
     "polycarbonate-multiwall": "#cfe3e8",

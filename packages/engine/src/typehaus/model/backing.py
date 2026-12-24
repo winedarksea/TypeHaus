@@ -9,7 +9,7 @@ a towel bar that will move, a shower valve that gets replaced in twenty years.
 already emits a flat course between studs, but it lives on the *assembly*, so backing one
 wall means cloning its assembly — for a wet wall, re-running its Glaser gate, its energy
 table and ``truss_wall_opening_support`` against an unreviewed tag — to bill forty board
-feet. ``houses/catlin/plan/furniture_types.py`` reached that dead end and wrote it down.
+feet.
 A band is also the wrong *shape* for that field: a course is one member thick (1.5") for a
 whole wall, and what a trade needs is a 12"-tall run over a stated length.
 

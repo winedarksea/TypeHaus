@@ -2,7 +2,7 @@
 
 Shape reference: renewaire.com/wp-content/uploads/2025/09/Hoods-Dampers-.pdf.
 Only the 8in connection and 1/4in mesh are published. Plate, projection and sheet
-thickness below are visual estimates inside Catlin's retained 12in clearance box.
+thickness below are visual estimates inside a 12in clearance box.
 The mounting plate is at local +y; the existing duct supplies the through-wall neck.
 """
 

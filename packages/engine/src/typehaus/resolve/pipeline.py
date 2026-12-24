@@ -501,7 +501,7 @@ def resolve(plan: PlanModel) -> tuple[ResolvedModel, list[Finding]]:
 
 def resolve_preview(plan: PlanModel) -> ResolvedModel:
     """A reduced resolve for a live drag preview (→ responsiveness plan, Phase 4): junctions,
-    openings, envelope, and rooms only — skips framing/floors/floor_heat/stacking/conditions,
+    openings, envelope, rooms and placeables — skips framing/floors/floor_heat/stacking/conditions,
     which a ghost preview during a drag doesn't render and which are the pipeline's costlier
     stages. Runs no checks and produces no findings; callers must not treat this as the
     authoritative resolved model, only as fast-turnaround geometry for the overlay."""
