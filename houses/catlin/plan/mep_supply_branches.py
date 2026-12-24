@@ -28,7 +28,7 @@ BASEMENT_SUPPLY_BRANCHES = [
     # x=1'-0" leg, east in FS-M-MECH's bay and up through the floor clear of the base.
     PipeRun(uid="DP63F1BTDQ", tag="PR-B-BATH2-WC-CW", system=PipeSystem.WATER_COLD,
             # Tees on PR-B-CW-BATH2's x=1'-1" riser line (ESR-1153 moved it off 1'-0").
-            path=(pt(inch(13), inch(263.6)), pt(inch(24), inch(263.6)), pt(inch(24), inch(263.6)),),
+            path=(pt(inch(13), inch(263.1)), pt(inch(24), inch(263.1)), pt(inch(24), inch(263.1)),),
             elevations=(inch(100.6375), inch(100.6375), inch(118.9375),),
             diameter=inch(0.5), material="pex", serves=("FX-M-BATH2-WC",)),
     # FX-M-BATH2-SH's valve in W-M-BA2E2. Cold off the trunk's y=14'-8" lane straight south
@@ -77,7 +77,7 @@ BASEMENT_SUPPLY_BRANCHES = [
 
 MAIN_SUPPLY_BRANCHES = [
     PipeAccessory(uid="WRA95ZSZCT", tag="PA-M-BATH2-WC-STOP", kind=PipeAccessoryKind.SHUTOFF,
-                  pipe_ref="PR-B-BATH2-WC-CW", position=pt(inch(24), inch(263.6)),
+                  pipe_ref="PR-B-BATH2-WC-CW", position=pt(inch(24), inch(263.1)),
                   elevation=inch(9.5), accessible=True, room="RM-M-BATH2",
                   model='1/2 in. quarter-turn angle stop on a floor supply',
                   serves=("FX-M-BATH2-WC",)),
@@ -146,11 +146,11 @@ MAIN_SUPPLY_BRANCHES = [
     # valve and back north into the south hub.
     PipeRun(uid="N9GFY7KNY7", tag="PR-S-SUITE-WC-CW", system=PipeSystem.WATER_COLD,
             path=(pt(inch(163.2), inch(268)), pt(inch(128.935), inch(268)),
-                  pt(inch(128.935), inch(268)), pt(inch(128.935), inch(264.406)),),
+                  pt(inch(128.935), inch(268)), pt(inch(128.935), inch(263.906)),),
             elevations=(inch(129.5), inch(129.5), inch(128.5), inch(128.5),),
             diameter=inch(0.5), material="pex", serves=("FX-S-SUITEBATH-WC",)),
     PipeAccessory(uid="D8WJ6Z924S", tag="PA-S-SUITE-WC-STOP", kind=PipeAccessoryKind.SHUTOFF,
-                  pipe_ref="PR-S-SUITE-WC-CW", position=pt(inch(128.935), inch(264.406)),
+                  pipe_ref="PR-S-SUITE-WC-CW", position=pt(inch(128.935), inch(263.906)),
                   elevation=inch(128.5), accessible=True, room="RM-S-SUITEBATH",
                   model=_ANGLE_STOP, serves=("FX-S-SUITEBATH-WC",)),
     PipeRun(uid="8438ZCEGAV", tag="PR-S-SUITE-TUBSH-HW", system=PipeSystem.WATER_HOT,

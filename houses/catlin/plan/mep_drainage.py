@@ -133,10 +133,10 @@ DRAINS = [
                         ft(7, 11.25), inch(95.1125), inch(94.6875), inch(75.6), inch(75.0),
                         inch(-19.0), inch(-19.1)),
             serves=("FX-M-KITCH-SINK",)),
-    # BATH2's WC, at its flange on the wet wall (→ SP-M-WC2): x 2'-6", y 21'-0 3/4", the
-    # Carlyle's 12" rough-in off W-M-HS1's finish, starting at the finished floor.
+    # BATH2's WC, at its flange on the wet wall (→ SP-M-WC2): x 2'-6", y 21'-0 1/4", the
+    # Carlyle's 12" rough-in and 1/2" more off W-M-HS1's finish (clear of the joist), starting at the finished floor.
     PipeRun(uid="CBPD01AAAA", tag="PR-B-WC2-DRAIN", system=PipeSystem.DRAIN,
-            path=(pt(ft(2, 6), inch(252.74)), pt(ft(2, 6), inch(252.74)),
+            path=(pt(ft(2, 6), inch(252.24)), pt(ft(2, 6), inch(252.24)),
                   pt(ft(2, 6), ft(16, 6)), pt(ft(3), ft(16, 6))),
             diameter=inch(3), material="pvc",
             # Straight south from the bowl since 2026-12-21: the 1 1/2" offset only threaded the
@@ -486,7 +486,7 @@ SECOND_BRANCH_DRAINS = [
     # (x=15'-9", 115.5") under the 118.5" box rail at x=14'-9" and PR-A-HW-STUBATH at
     # x=14'-0 3/4"; the margins left were 0.1". Each fixture has its own vent in W-S-SN3.
     #
-    # The 3" collector. Flange at (134.81", 252.406") in the 241.75..254.25 bay; east to the
+    # The 3" collector. Flange at (134.81", 251.906") in the 241.75..254.25 bay; east to the
     # 137 1/2"..150 1/2" opening, NORTH across the 256" truss under W-S-SN3, where
     # PR-S-SUITEBATH-WC-VENT rises plumb off its crown, then south at x=12'-0" across three
     # trusses (crown 117.7" at 256", 1/2" over DU-M-ERV-R-STUDY) to the stack at 9'-3". The
@@ -496,7 +496,7 @@ SECOND_BRANCH_DRAINS = [
             # TrimJoist pockets (2026-11-06): the north leg leaves the flange at its own x (D9).
             # OPEN: the south leg (x=12'-0") still lands in D10 above the 115.2" a 3.5" pipe may
             # cross at, and cannot drop (DU-M-ERV-R-STUDY's bay leg at y=20'-6" is 10" south).
-            path=(pt(inch(134.81), inch(252.406)), pt(inch(134.81), inch(252.406)),
+            path=(pt(inch(134.81), inch(251.906)), pt(inch(134.81), inch(251.906)),
                   pt(inch(134.81), inch(266.25)),
                   pt(ft(12), inch(266.25)), pt(ft(12), inch(246)), pt(ft(12), ft(18)),
                   pt(ft(12, 6), ft(18))),

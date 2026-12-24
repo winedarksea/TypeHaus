@@ -32,12 +32,13 @@ def anchorage_schedule(model: ResolvedModel) -> ScheduleTable:
 
 def _least_note(model: ResolvedModel) -> str:
     from typehaus.hardware.config import DEFAULT_HARDWARE_TAKEOFF_CONFIG as config
-    from typehaus.joints.sill_spots import LEAST_TWO_ANCHOR_M, one_anchor_pieces
+    from typehaus.joints.sill_spots import LEAST_TWO_ANCHOR_M, joined_pieces
     from typehaus.joints.sills import anchored_sill_returns
 
     note = "At least 2 anchors in every plate (IRC R403.1.6)"
-    if one_anchor_pieces(model, anchored_sill_returns(model, config.sill_plate_takeoff_category)):
-        note += f"; 1 at the middle of a plate under {feet_inches(LEAST_TWO_ANCHOR_M)} long"
+    if joined_pieces(model, anchored_sill_returns(model, config.sill_plate_takeoff_category)):
+        note += (f". Do not cut a plate piece under {feet_inches(LEAST_TWO_ANCHOR_M)} long: run "
+                 "the plate beside it on over it as one board")
     return note + "."
 
 
