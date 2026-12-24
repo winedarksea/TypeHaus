@@ -10,7 +10,7 @@ import textwrap
 from collections.abc import Iterator
 from typing import TYPE_CHECKING
 
-from shapely.geometry import LineString, Polygon
+from shapely.geometry import LineString, Polygon, box
 
 from typehaus.emit.draw.key_marks import KEY_LAYER
 from typehaus.emit.draw.layer_words import _build_up
@@ -20,43 +20,52 @@ from typehaus.emit.draw.schedule_block import NoteBlock
 from typehaus.emit.draw.section_stone import _WRAPS, _in_soil, _letter, _pitch, _set
 from typehaus.emit.draw.typography import TAG_PT
 from typehaus.quantities import M_PER_IN
+from typehaus.resolve.overlay import difference, union_all
 from typehaus.resolve.slab_layers import CATEGORY as SUB_SLAB
 from typehaus.resolve.solid_categories import is_pour_slab
 
 if TYPE_CHECKING:
+    from typehaus.emit.draw.section_keys import Key
     from typehaus.emit.draw.section_place import ClearPaper
     from typehaus.emit.draw.section_poche import Cut
     from typehaus.resolve.model import ResolvedModel
 
 
-def _paving(model: ResolvedModel, cut: Cut) -> Iterator[tuple[str, Polygon]]:
-    """``(its build-up in words, its cut)``, each kind once."""
+def _paving(model: ResolvedModel, cut: Cut, keys: list[Key]) -> Iterator[tuple[str, Polygon]]:
+    """``(its build-up in words, its cut)``, each kind once; not one the table has by its mark."""
     inside = [Polygon(r.clear_face) for r in model.rooms if len(r.clear_face) >= 3]
     based = {s.tag.partition(":")[0] for s in model.solids if s.category == SUB_SLAB}
-    said: set[str] = set()
+    said = {key.build_up for key in keys}
     for solid in sorted(model.solids, key=lambda s: s.tag):
         ring = cut.by_uid.get(solid.uid) if is_pour_slab(solid.category) else None
         if ring is None or ring.is_empty or not solid.assembly or solid.tag not in based \
                 or any(Polygon(solid.outline).intersects(room) for room in inside):
             continue
-        words = _build_up(model, solid.assembly, "").replace(", ", " on ", 1)
+        words = _build_up(model, solid.assembly, "")
         if words and words not in said:
             said.add(words)
-            yield words, max(getattr(ring, "geoms", (ring,)), key=lambda part: part.area)
+            yield words.replace(", ", " on ", 1), max(getattr(ring, "geoms", (ring,)),
+                                                      key=lambda part: part.area)
 
 
-def paving_note(model: ResolvedModel, cut: Cut) -> list[NoteBlock]:
-    lines = tuple(f"Outside the wall: {words}." for words, _ring in _paving(model, cut))
+def paving_note(model: ResolvedModel, cut: Cut, keys: list[Key]) -> list[NoteBlock]:
+    lines = tuple(f"Outside the wall: {words}." for words, _ring in _paving(model, cut, keys))
     return [NoteBlock("Paving", lines, numbered=False)] if lines else []
 
 
 def name_paving(b: SceneBuilder, paper: ClearPaper, model: ResolvedModel, cut: Cut,
-                crop) -> None:
+                crop, keys: list[Key]) -> None:
     """Each named at the cut where there is room; :func:`paving_note` has them all."""
     span = (cut.bounds[0], cut.bounds[2]) if crop is None else tuple(
         sorted(u / M_PER_IN for u, _z in crop))
-    for words, ring in _paving(model, cut):
-        if not _in_soil(b, paper, words, ring, cut.earth):
+    stone = [cut.by_uid[s.uid] for s in model.solids
+             if s.category == SUB_SLAB and s.uid in cut.by_uid]
+    plain = difference(cut.earth, union_all([*stone, *cut.drains]).buffer(1.0))
+    for words, ring in _paving(model, cut, keys):
+        # Only under its own paving: beyond the wall the words would name the floor there.
+        u0, _z0, u1, top = ring.bounds
+        low = plain.bounds[1] if not plain.is_empty else top
+        if not _in_soil(b, paper, words, ring, plain.intersection(box(u0, low, u1, top))):
             _over(b, paper, words, ring, span)
 
 

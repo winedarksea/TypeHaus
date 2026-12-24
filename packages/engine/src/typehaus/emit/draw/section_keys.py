@@ -345,7 +345,7 @@ def section_blocks(model: ResolvedModel, keys: list[Key], *, stacks: bool,
         blocks.append(NoteBlock("Foundation", (
             f"FW, F and B are the marks of the foundation plan. Reinforcement, bearing and "
             f"drainage: see {sheet}.",), numbered=False))
-    return blocks + (paving_note(model, cut) if cut is not None else [])
+    return blocks + (paving_note(model, cut, keys) if cut is not None else [])
 
 
 def block_lines(blocks: Iterable[ScheduleBlock]) -> tuple[str, ...]:

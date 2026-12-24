@@ -72,7 +72,7 @@ def _splits(boxes: Sequence[Box], area: Rect, size: Size,
 
     Views in one row stand on one line with the tables under them, each hung ``drops`` below
     the top so one level runs across them, or under the shorter ones at its end; stacked views
-    line up on their left edge with the tables beside them.
+    line up on their left edge with the tables beside them; or two rows, beside the lower.
     """
     keep = keep_out(size)
     x0, y0, x1, y1 = area
@@ -114,6 +114,20 @@ def _splits(boxes: Sequence[Box], area: Rect, size: Size,
         packed = pack(boxes, (x0, y0, x1 - column - GAP_IN, y1), keep)
         if packed is not None:
             yield packed, Area(x1 - column, y0, x1, y1, avoid)
+    for first in range(len(boxes) - 1, 0, -1):   # two rows, beside the views of the lower one
+        rects, top = [], y1
+        for group in (boxes[:first], boxes[first:]):
+            at = x0
+            for w, h in group:
+                rects.append((at, top - h, at + w, top))
+                at += w + GAP_IN
+            top = min(rect[1] for rect in rects) - GAP_IN
+        room = Area(rects[-1][2] + GAP_IN, y0, x1, min(r[1] for r in rects[:first]) - GAP_IN,
+                    avoid)
+        if max(r[2] for r in rects) <= x1 and min(r[1] for r in rects) >= y0 \
+                and x1 - room.x0 >= _COLUMNS_IN[-1] and room.y1 - y0 >= _MIN_BAND_IN \
+                and not _hits(rects, keep):
+            yield rects, room
 
 
 def _hits(rects: Sequence[Rect], keep: Rect | None) -> bool:

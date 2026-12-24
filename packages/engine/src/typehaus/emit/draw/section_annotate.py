@@ -95,7 +95,7 @@ def annotate_building_section(nodes: list[IRNode], cut: Cut, model: ResolvedMode
         from typehaus.emit.draw.section_stone import ground_names
 
         ground_names(b, paper, model, plane, crop, cut)
-    name_paving(b, paper, model, cut, crop)
+    name_paving(b, paper, model, cut, crop, keys)
     name_linings(b, paper, model, plane, cut)
     _keys(b, paper, keys)
     cut_marks(b, paper, model, plane, cut, crop)

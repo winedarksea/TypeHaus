@@ -37,8 +37,9 @@ def separation_note(house: ResolvedModel, storey: str, own_sheet: bool = True) -
     apart, lot = _apart_in(house), _to_lot_line_in(house)
     if not own_sheet or apart is None or apart < _APART_IN:
         return ""
-    text = (f"Detached garage: it stands {_down(apart)} from the house and shares no wall with "
-            "it, so no garage separation is required (IRC R302.6: under 3'-0\").")
+    text = (f"Detached garage: it stands {_down(apart)} from the house, outside face to outside "
+            "face, and shares no wall with it, so no garage separation is required (IRC R302.6: "
+            "under 3'-0\").")
     if lot is not None and lot >= _LOT_IN:
         text += (f" Its nearest wall is {_down(lot)} from a lot line, so no fire rating is "
                  "required (IRC R302.1: under 5'-0\").")

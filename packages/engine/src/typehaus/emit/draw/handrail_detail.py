@@ -209,7 +209,8 @@ def _wall_behind(model: ResolvedModel, railings) -> tuple[float | None, list]:
             continue
         name = _words(model, layer.material_ref)
         stud = layer.function == "structure" and round(depth, 2) in (3.5, 5.5)
-        words = f"2x{math.ceil(depth)} studs" if stud else f"{inch_text(depth)} {name}"
+        words = f"2x{math.ceil(depth)} studs" if stud else (
+            name if name[:1].isdigit() else f"{inch_text(depth)} {name}")
         bands.append((layer.function, words, depth))
         reached = off + depth
     return gap, bands
