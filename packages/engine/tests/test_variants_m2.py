@@ -50,6 +50,20 @@ def test_a_house_without_the_file_declares_no_variants(tmp_path: Path):
     assert load_variants(tmp_path) == ()
 
 
+@pytest.mark.parametrize(("text", "said"), [
+    ('[[variants]]\nname = "a"', "unknown key(s) variants"),
+    ('[[variant]]\nname = "a"\nassembly_swap = { A = "B" }',
+     "variant 'a': unknown key(s) assembly_swap"),
+    ('[[variant]]\nname = "a"\nlayer_thickness = [{ assembly = "A", layer = "b" }]',
+     "missing thickness_in"),
+])
+def test_a_misspelled_variant_is_refused(tmp_path: Path, text, said):
+    (tmp_path / "variants.toml").write_text(text)
+    with pytest.raises(ValueError) as error:
+        load_variants(tmp_path)
+    assert said in str(error.value)
+
+
 def test_an_unknown_variant_name_names_the_ones_that_exist(starter_variants):
     with pytest.raises(ValueError) as error:
         find_variant(starter_variants, "nope")
