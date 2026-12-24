@@ -13,6 +13,8 @@ from __future__ import annotations
 
 import os
 import sys
+from collections.abc import Iterator
+from contextlib import contextmanager
 from enum import StrEnum
 from pathlib import Path
 
@@ -88,6 +90,15 @@ class ExitOn(StrEnum):
     error = "error"
     fail = "fail"
     none = "none"
+
+
+@contextmanager
+def house_files() -> Iterator[None]:
+    """Reading ``prices.toml``, ``tasks.toml`` and their like: a refused one is one line."""
+    try:
+        yield
+    except ValueError as exc:
+        raise HouseInputError(str(exc)) from exc
 
 
 def _resolve_house(house: Path | None) -> Path:

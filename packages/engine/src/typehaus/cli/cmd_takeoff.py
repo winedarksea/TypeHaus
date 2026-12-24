@@ -10,7 +10,13 @@ from pathlib import Path
 
 import typer
 
-from typehaus.cli._shared import _print_findings, _resolve_house, app, console
+from typehaus.cli._shared import (
+    _print_findings,
+    _resolve_house,
+    app,
+    console,
+    house_files,
+)
 from typehaus.cli.takeoff_report import (
     _print_basis,
     _print_bid_ladder,
@@ -88,11 +94,8 @@ def _takeoff(house: Path | None, as_json: bool, summary: bool, csv: Path | None,
     if loaded.plan is None:
         _print_findings(loaded.findings)
         raise typer.Exit(1)
-    try:
+    with house_files():
         prices = load_prices(d)
-    except ValueError as exc:
-        console.print(f"[red]{exc}[/red]")
-        raise typer.Exit(2) from exc
     model, findings = resolve(loaded.plan)
     if any(finding.severity is Severity.ERROR for finding in findings):
         _print_findings(findings)

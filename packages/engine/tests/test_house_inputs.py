@@ -102,3 +102,10 @@ def test_an_engineering_item_the_house_does_not_have_is_refused(house, flag) -> 
     result = CliRunner().invoke(app, ["engineering", str(house), flag, "rafter/NOPE"])
     assert result.exit_code == 1
     assert "rafter/NOPE: no such engineering item" in result.output
+
+
+@pytest.mark.parametrize("command", [
+    ("takeoff",), ("tasks",), ("schedule",), ("order", "--brand", "IKEA"), ("bids", "--all")])
+def test_a_malformed_price_file_reads_the_same_everywhere(house, command) -> None:
+    (house / "prices.toml").write_text("[lumbr]\nstud = 3\n")
+    assert "prices.toml: unknown section(s) ['lumbr']" in _refusal(command[0], house, *command[1:])
