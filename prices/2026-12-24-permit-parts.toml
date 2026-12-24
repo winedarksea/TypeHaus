@@ -1,0 +1,33 @@
+[sheet]
+kind = "retail"
+date = 2026-12-24
+place = "US"
+
+[construction_returns]
+"rim-batt" = { material = { low = 0.6, high = 1 }, labour = { low = 0.6, high = 1.4 }, kind = "guess", note = "Unfaced R-13 fiberglass batt cut into a rim bay, per LF of rim about 1 ft high. Scaled down from R-15 kraft batts at $0.91-1.08 per SF in Home Depot search listings." }
+
+[roofing]
+"vent_baffle" = { material = { low = 4.25, high = 4.54 }, unit = "EA", seller = "Wind-Lock", url = "https://www.wind-lock.com/building-materials-supplies/weatherproofing-products/attic-insulation-ventilation/accuvent-original-attic-vent-22-1-3-2in-x-41in-24-w--avlg", note = "AccuVent Original ACBP11739, 22-1/2 x 41 in. High is the page's price each; low is its $212.50 bundle of 50. 50 minimum, ships by truck freight from $150, not included." }
+
+[framing]
+"2-1.75x9.25 LVL" = { material = { low = 11.5, high = 21.5 }, labour = { low = 7, high = 16 }, kind = "guess", note = "Two-ply 9-1/4 inch LVL per foot of the pair, scaled by depth from the 7-1/4 and 11-7/8 inch rows. No retail price found for a 24 ft length." }
+
+[hardware]
+"HTT4" = { material = { low = 15.88, high = 23.3 }, seller = "Home Depot; National Supply Network", url = "https://nationalsupplynetwork.com/HTT4-Simpson-Strong-Tie-Galvanized-Tension-Tie", note = "Hold-down tension tie, each, without nails. High read on the page (sold in 16s); low from a Home Depot search listing." }
+"SSTB16" = { material = { low = 8.48, high = 11.79 }, seller = "Home Depot; Close Lumber", url = "https://closelumber.com/connectors-anchors/1561-sstb16-58-x-17-anchor-bolt.html", note = "5/8 x 17-5/8 in. cast-in anchor bolt, each. High read on the page; low from a Home Depot search listing." }
+"HUCQ1.81/11-SDS" = { material = { low = 29.88, high = 45.23 }, seller = "Home Depot; ToolUp", note = "Concealed-flange hanger for one 1-3/4 x 11-7/8 LVL, with its screws. Both prices from search listings; the pages were not opened." }
+
+# Aluplast Ideal 4000, white, unit only; no quote for these sizes. Scaled by united inches from one
+# dealer figure: CA$975.31, about US$700, for a 610 x 1220 mm tempered anthracite tilt-turn.
+[openings]
+"WT-2748" = { material = { low = 490, high = 790 }, labour = { low = 168, high = 358 }, kind = "guess", note = "27-1/2 x 48 tilt-turn." }
+"WT-3048" = { material = { low = 505, high = 820 }, labour = { low = 185, high = 390 }, kind = "guess", note = "30 x 48 tilt-turn." }
+"WT-2036-T" = { material = { low = 415, high = 690 }, labour = { low = 145, high = 300 }, kind = "guess", note = "20 x 36 tempered tilt-turn." }
+"WT-3642-TT-T" = { material = { low = 555, high = 920 }, labour = { low = 185, high = 390 }, kind = "guess", note = "36 x 42 tempered tilt-turn." }
+"WT-2748-FIX-T" = { material = { low = 395, high = 655 }, labour = { low = 163, high = 345 }, kind = "guess", note = "27-1/2 x 48 fixed, tempered; fixed taken as 70% of a tilt-turn." }
+"WT-2736-FIX-T" = { material = { low = 340, high = 565 }, labour = { low = 150, high = 310 }, kind = "guess", note = "27-1/2 x 36 fixed, tempered; fixed taken as 70% of a tilt-turn." }
+"WT-2024-FIX" = { material = { low = 200, high = 325 }, labour = { low = 120, high = 250 }, kind = "guess", note = "20 x 24 fixed; fixed taken as 70% of a tilt-turn." }
+
+[furnishings]
+"FURN-BED-QUEEN-PLATFORM" = { material = { low = 200, high = 1200 }, kind = "guess", note = "Queen platform bed, unit only. Low is a Zinus frame at Target." }
+"FURN-DESK-42" = { material = { low = 120, high = 600 }, kind = "guess", note = "42 in. desk, unit only." }
