@@ -323,7 +323,6 @@ def loads_on(ctx: EngineeringContext, deck: Any, wind: DeckWind
              ) -> tuple[dict[str, list[Load]], list[Load]]:
     """``({axis: wind loads}, guard loads)`` — every force the tie line must take."""
     from typehaus.engineering.roof_lateral import panel_forces
-    from typehaus.engineering.roof_moment import roof_base_moments
     from typehaus.model.spatial import Roof
     from typehaus.wind import velocity_pressure_psf, wind_basis
     from typehaus.wind_tables import asd_solid_band_psf
@@ -338,7 +337,6 @@ def loads_on(ctx: EngineeringContext, deck: Any, wind: DeckWind
     on_deck = walls_on_deck(ctx, deck)
     panels = {w.tag: (a, b) for w, a, b in on_deck if getattr(w, "shear_panel", None)}
 
-    roof_base_moments(ctx)
     for roof in ctx.plan.all_elements():
         if not isinstance(roof, Roof) or roof.diaphragm is None:
             continue

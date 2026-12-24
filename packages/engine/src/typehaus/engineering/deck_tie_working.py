@@ -11,6 +11,7 @@ from dataclasses import dataclass
 
 from typehaus.engineering.deck_tie_basis import Load, TieJoint
 from typehaus.engineering.item import EngineeringRecord, Figure, NotCovered, Step, num
+from typehaus.engineering.registry import EngineeringContext
 
 #: The combination each row carries: wind at the published value (ASD, the 0.6 in it), a
 #: guard at 1.0 against the row's own C_D 1.0 value.
@@ -58,15 +59,15 @@ def _sum(values: list[float]) -> str:
     return " + ".join(num(v) for v in values) or "0"
 
 
-def panel_share_steps(load: Load) -> tuple[Step, ...]:
+def panel_share_steps(ctx: EngineeringContext, load: Load) -> tuple[Step, ...]:
     """A roof's shear-panel share at the 100% delivered envelope, built up from the roof's
     wind: 0.6 q_h G C_f over its solid area, plus half the drag of each pinned post. Empty
     where the load is not that envelope (the frame split is on the roof sheets)."""
-    from typehaus.engineering.roof_lateral import wind_of
+    from typehaus.engineering.roof_lateral import roof_winds
     from typehaus.wind_tables import GUST_EFFECT_RIGID, MAX_VERIFIED_CASE_AB
 
     tag, _, roof = load.label.partition(" panel share of ")
-    wind = wind_of(roof) if roof else None
+    wind = roof_winds(ctx).get(roof)
     axis = "y" if load.fy else "x"
     force = load.fy or load.fx
     if wind is None or abs(wind.delivered_lb(axis) - force) > 1e-6 or not wind.top_area_sf:
@@ -95,7 +96,7 @@ def panel_share_steps(load: Load) -> tuple[Step, ...]:
              f"{num(wind.top_shear[axis])} + {num(force - wind.top_shear[axis])}"))
 
 
-def interaction_steps(g: Governing) -> tuple[Step, ...]:
+def interaction_steps(ctx: EngineeringContext, g: Governing) -> tuple[Step, ...]:
     d, i = g.dist, g.index
     s = num(g.sign)
     xs = [j.x_ft for j, k in zip(g.joints, d.k_y, strict=True) if k]
@@ -109,7 +110,7 @@ def interaction_steps(g: Governing) -> tuple[Step, ...]:
                     zip(g.joints, d.k_y, strict=True) if k]
     j = g.joints[i]
     a, b = d.k_x[i], d.k_y[i]
-    shares = tuple(step for load in g.loads for step in panel_share_steps(load))
+    shares = tuple(step for load in g.loads for step in panel_share_steps(ctx, load))
     steps = [
         *shares,
         Step("F_x", "total force on the tie line along plan x, all loads in this case",

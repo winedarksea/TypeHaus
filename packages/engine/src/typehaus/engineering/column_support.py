@@ -123,14 +123,11 @@ def _shear_asd_lb(pier: _Pier) -> tuple[float, float]:
     """``(wind, guard)`` ASD base shear, lb. The deck path builds the wind moment as
     ``V x column height`` (``pier_basis._base_moments``), so that factorisation is exact; a
     roof-borne column records its own shear and arm, which is read instead."""
-    from typehaus.engineering.roof_moment import base_shear_of
-
     guard = GUARD_LOAD_LB if pier.guard_base_moment_lb_ft > 0.0 else 0.0
     if pier.wind_head_shear_lb:       # the bands' own total: the shaft's wind is below the head
         return pier.wind_head_shear_lb + pier.wind_shaft_shear_lb, guard
-    recorded = base_shear_of(pier.tag)
-    if not guard and recorded is not None:
-        return recorded[0], 0.0
+    if not guard and pier.base_shear is not None:
+        return pier.base_shear[0], 0.0
     height_ft = pier.height_in / 12.0
     return (pier.wind_base_moment_lb_ft / height_ft if height_ft else 0.0), guard
 

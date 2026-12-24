@@ -1283,10 +1283,10 @@ def test_the_shear_is_shared_with_the_garage_and_the_split_is_stated(
     Both columns take 332.81 lb at their heads after the rigid-deck and torsional
     distribution; their own propped drag contributes the rest of the base moment.
     """
-    from typehaus.engineering.roof_moment import frame_cases_of, roof_base_moments
+    from typehaus.engineering.roof_moment import frame_cases_of
 
-    roof_base_moments(catlin_cast_ctx.engineering.context)
-    north_south = next(c for c in frame_cases_of("RF-BW-CANOPY") if c.axis == "y")
+    north_south = next(c for c in frame_cases_of(catlin_cast_ctx.engineering.context,
+                                                 "RF-BW-CANOPY") if c.axis == "y")
     for tag in _CANOPY_COLUMNS:
         basis = piers[tag].moment_basis
         assert "shared by relative rigidity (IBC 2018 §1604.4)" in basis

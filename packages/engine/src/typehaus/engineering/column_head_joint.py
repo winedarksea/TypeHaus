@@ -339,12 +339,10 @@ def _shear_state(pier: Any, fc: float, wind: float, guard: float, states: list[L
                  guard_factor: float) -> None:
     from typehaus.engineering.deck_post import cage_for
     from typehaus.engineering.retaining_basis import _BAR, REINFORCEMENT_FY_PSI
-    from typehaus.engineering.roof_moment import base_shear_of
 
-    recorded = base_shear_of(pier.tag)
     base_wind = wind
-    if recorded is not None and guard == 0.0:
-        base_wind = max(base_wind, recorded[0])
+    if pier.base_shear is not None and guard == 0.0:
+        base_wind = max(base_wind, pier.base_shear[0])
     v_u = max(base_wind * wind_factor, guard * guard_factor)
     b_w, d = _shear_section(pier)
     root = math.sqrt(fc)

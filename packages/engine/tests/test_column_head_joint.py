@@ -162,7 +162,8 @@ def test_the_prop_reaction_is_exported_not_back_solved(catlin_cast_ctx):
     from typehaus.engineering.roof_moment import frame_cases_of
 
     heads = column_head_reactions(catlin_cast_ctx.engineering.context)
-    for case in frame_cases_of("RF-BW-CANOPY"):
+    for case in frame_cases_of(
+            catlin_cast_ctx.engineering.context, "RF-BW-CANOPY"):
         for tag in ("PT-BW-RE", "PT-BW-RNE"):
             direct = case.columns_governing.shares[tag] * case.diaphragm_shear_lb
             assert heads[tag][case.axis] == pytest.approx(case.column_forces_lb[tag])

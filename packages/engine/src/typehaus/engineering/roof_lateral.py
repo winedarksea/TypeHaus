@@ -25,6 +25,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
+from typehaus.engineering.memo import once
 from typehaus.engineering.registry import EngineeringContext
 
 _M_PER_FT = 0.3048
@@ -100,32 +101,23 @@ class RoofWind:
         return moment / total
 
 
-_WINDS: dict[str, RoofWind] = {}
-
-
 def roof_winds(ctx: EngineeringContext) -> dict[str, RoofWind]:
-    """Every roof that bears on beams, and the wind on it. Rebuilt on every call."""
+    """Every roof that bears on beams, and the wind on it, once per memo scope."""
+    return once(ctx, "roof_winds", lambda: _roof_winds(ctx))
+
+
+def _roof_winds(ctx: EngineeringContext) -> dict[str, RoofWind]:
     from typehaus.model.spatial import Roof
 
-    _WINDS.clear()
+    out: dict[str, RoofWind] = {}
     for roof in sorted(ctx.model.roofs, key=lambda r: r.tag):
         element = ctx.plan.by_tag(roof.tag)
         if not isinstance(element, Roof):
             continue
         wind = roof_wind(ctx, element, roof)
         if wind is not None:
-            _WINDS[roof.tag] = wind
-    return dict(_WINDS)
-
-
-def current_winds() -> dict[str, RoofWind]:
-    """The last :func:`roof_winds` answer, every roof."""
-    return dict(_WINDS)
-
-
-def wind_of(roof_tag: str) -> RoofWind | None:
-    """The last :func:`roof_winds` answer for one roof."""
-    return _WINDS.get(roof_tag)
+            out[roof.tag] = wind
+    return out
 
 
 def bearing_beams(ctx: EngineeringContext, element: Any) -> list[Any]:
@@ -297,10 +289,10 @@ def panel_forces(ctx: EngineeringContext, roof_tag: str) -> dict[str, dict[str, 
     element = ctx.plan.by_tag(roof_tag)
     spec = getattr(element, "diaphragm", None)
     out: dict[str, dict[str, float]] = {}
-    cases = frame_cases_of(roof_tag)
+    cases = frame_cases_of(ctx, roof_tag)
     framed = {case.axis for case in cases}
     if spec is not None and spec.delivers_to is not None:
-        wind = wind_of(roof_tag)
+        wind = roof_winds(ctx).get(roof_tag)
         resolved = next((r for r in ctx.model.roofs if r.tag == roof_tag), None)
         if wind is None or resolved is None:
             return out

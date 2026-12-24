@@ -18,13 +18,16 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from typehaus.engineering.deck_tributary import deck_post_tributaries
 from typehaus.engineering.deck_tributary import delivered_to_posts as _delivered_to_posts
 from typehaus.engineering.memo import once
 from typehaus.engineering.registry import EngineeringContext
 from typehaus.engineering.soil import CONCRETE_UNIT_WEIGHT_PCF
+
+if TYPE_CHECKING:
+    from typehaus.engineering.roof_moment import BaseCase
 
 #: IRC R507.1 / Table R301.5 — the loads a deck is designed for, re-exported from
 #: ``typehaus/loads.py``. They were restated here, and in ``engineering/glulam_beam``, and in
@@ -187,6 +190,10 @@ class _Pier:
     wind_deck_arm_ft: float = 0.0
     #: The resolved shaft's height, ft: the shaft's own wind acts over it, from the base.
     wind_shaft_height_ft: float = 0.0
+    #: The ``(ASD shear lb, arm above the column base ft)`` the larger base moment was built
+    #: from, and the plan axis it acts along (``roof_moment.BaseCase``).
+    base_shear: tuple[float, float] | None = None
+    base_axis: str | None = None
 
     @property
     def deck_dead_effective_lb(self) -> float:
@@ -863,19 +870,6 @@ def knee_braced(plan: Any, tags: set[str]) -> bool:
     return False
 
 
-def record_base_shear(tag: str, shear_lb: float, arm_ft: float) -> None:
-    """Record the (force, arm) one base moment was built from, for ``column_base``.
-
-    Both moment paths call it — this module's deck case and ``roof_moment``'s roof case —
-    so ``engineering/column_base.py`` has one place to ask and cannot see a column that has
-    a moment but no force behind it. See ``roof_moment._SHEARS`` for why this is a side
-    channel rather than a wider return tuple.
-    """
-    from typehaus.engineering.roof_moment import _SHEARS
-
-    _SHEARS[tag] = (shear_lb, arm_ft)
-
-
 def _shaft_ft(ctx: EngineeringContext, posts: dict, tag: str) -> float:
     """The resolved shaft's height, which ends under the beam, not the authored Post.height."""
     solid = ctx.model.by_tag(tag)
@@ -904,8 +898,8 @@ def _wind_moment(comps: dict[str, float], ctx: EngineeringContext, posts: dict, 
     return sum(comps[k] * lever[k] for k in comps) / n, lever, guard_arm
 
 
-def _base_moments(ctx: EngineeringContext) -> dict[str, tuple]:
-    """Post tag -> ``(wind ASD base moment, guard ASD base moment, how)``, in lb-ft.
+def _base_moments(ctx: EngineeringContext) -> dict[str, BaseCase]:
+    """Post tag -> its wind and guard ASD base moments, their shear, and how.
 
     **Only for a column that IS the lateral system.** A deck with knee braces sheds its
     storey shear to the braced bays and its columns lean; a deck with a beam hung in a
@@ -946,6 +940,7 @@ def _base_moments(ctx: EngineeringContext) -> dict[str, tuple]:
     """
     from typehaus.engineering.balcony_wind import ft as _bw_ft
     from typehaus.engineering.deck_tie_basis import deck_wind, wall_ties
+    from typehaus.engineering.roof_moment import BaseCase, roof_base_moments
     from typehaus.model.elements import Wall
     from typehaus.model.floors import FloorSystem
     from typehaus.model.structure import Beam, Post
@@ -953,7 +948,7 @@ def _base_moments(ctx: EngineeringContext) -> dict[str, tuple]:
     from typehaus.wind_tables import MAX_VERIFIED_CASE_AB
 
     posts = {e.tag: e for e in ctx.plan.all_elements() if isinstance(e, Post)}
-    out: dict[str, tuple] = {}
+    out: dict[str, BaseCase] = {}
     for deck in ctx.plan.all_elements():
         if not isinstance(deck, FloorSystem) or deck.service != "deck":
             continue
@@ -1038,19 +1033,22 @@ def _base_moments(ctx: EngineeringContext) -> dict[str, tuple]:
             # infinitely many factorisations — this is the one the demand was built from.
             # The GUARD's 200 lb rides its own arm and is carried as the worse of the two
             # equivalent forces, because the embedment has to turn whichever arrives.
-            if guard_moment > wind_moment:
-                record_base_shear(tag, 200.0, guard_arm_ft)
-            else:
-                record_base_shear(tag, per_column, wind_moment / per_column)
-            head_shear = (comps["deck"] + comps["plank edge"] + comps["guard"]) / n
-            parts_per_column = (head_shear, comps["guard"] / n, comps["columns"] / n,
-                                lever["guard"], ew_moment, totals["x"] / n,
-                                (comps["deck"] + comps["plank edge"]) / n,
-                                (comps["deck"] * lever["deck"]
-                                 + comps["plank edge"] * lever["plank edge"])
-                                / (comps["deck"] + comps["plank edge"]),
-                                _shaft_ft(ctx, posts, tag))
-            out[tag] = (wind_moment, guard_moment, (
+            base_shear = ((200.0, guard_arm_ft) if guard_moment > wind_moment
+                          else (per_column, wind_moment / per_column))
+            deck_lb = comps["deck"] + comps["plank edge"]
+            bands = {
+                "wind_head_shear_lb": (deck_lb + comps["guard"]) / n,
+                "wind_guard_shear_lb": comps["guard"] / n,
+                "wind_shaft_shear_lb": comps["columns"] / n,
+                "wind_guard_arm_ft": lever["guard"],
+                "wind_ew_base_moment_lb_ft": ew_moment,
+                "wind_ew_base_shear_lb": totals["x"] / n,
+                "wind_deck_shear_lb": deck_lb / n,
+                "wind_deck_arm_ft": (comps["deck"] * lever["deck"]
+                                     + comps["plank edge"] * lever["plank edge"]) / deck_lb,
+                "wind_shaft_height_ft": _shaft_ft(ctx, posts, tag),
+            }
+            out[tag] = BaseCase(wind_moment, guard_moment, (
                 f"{'E-W' if worst_axis == 'x' else 'N-S'} wind on {deck.tag}: q_h "
                 f"{q_h:.1f} psf at {top_ft - ground_ft:.1f}' above the ground beneath "
                 f"({wind.basis_text}), ASD storey shear {worst_shear:,.0f} lb at C_f "
@@ -1062,8 +1060,7 @@ def _base_moments(ctx: EngineeringContext) -> dict[str, tuple]:
                 f"at its centroid {lever['deck']:.2f}' above this column's base, each shaft at "
                 f"half its own {_shaft_ft(ctx, posts, tag):.2f}'). GUARD: IRC R301.5's 200 lb at "
                 f"the top of {guard.tag}, {guard_arm_ft:.2f}' above this column's base, taken "
-                f"wholly on one column rather than shared"), parts_per_column)
-    from typehaus.engineering.roof_moment import roof_base_moments
+                f"wholly on one column rather than shared"), base_shear, parts=bands)
 
     # ** THE WORSE OF THE TWO, NOT THE LAST ONE WRITTEN. ** A column can carry a deck AND
     # a roof — catlin has none, but a porch post under a shed over a deck is an ordinary
@@ -1073,7 +1070,8 @@ def _base_moments(ctx: EngineeringContext) -> dict[str, tuple]:
     # double the same storey shear.
     for tag, roof_case in roof_base_moments(ctx).items():
         deck_case = out.get(tag)
-        if deck_case is None or max(roof_case[:2]) > max(deck_case[:2]):
+        if deck_case is None or roof_case.wind_lb_ft > max(deck_case.wind_lb_ft,
+                                                           deck_case.guard_lb_ft):
             out[tag] = roof_case
     return out
 
@@ -1152,22 +1150,8 @@ def _point_to_segment(point, a, b) -> float:
     return math.hypot(px - (ax + dx * t), py - (ay + dy * t))
 
 
-def _wind_parts(case: tuple | None) -> dict[str, float]:
-    """The ``_Pier`` wind-component fields from a ``_base_moments`` entry's fourth element."""
-    parts = case[3] if case is not None and len(case) > 3 else (0.0,) * 9
-    return {"wind_head_shear_lb": parts[0], "wind_guard_shear_lb": parts[1],
-            "wind_shaft_shear_lb": parts[2], "wind_guard_arm_ft": parts[3],
-            "wind_ew_base_moment_lb_ft": parts[4], "wind_ew_base_shear_lb": parts[5],
-            "wind_deck_shear_lb": parts[6], "wind_deck_arm_ft": parts[7],
-            "wind_shaft_height_ft": parts[8]}
-
-
 def cast_piers(ctx: EngineeringContext) -> list[_Pier]:
-    """:func:`_cast_piers`, once per memo scope: a dozen kinds ask for it.
-
-    Safe past ``roof_moment``'s side channels: the walk ends in ``roof_base_moments``, which
-    rebuilds them whole, so a repeat would leave them as it found them.
-    """
+    """:func:`_cast_piers`, once per memo scope: a dozen kinds ask for it."""
     return list(once(ctx, "cast_piers", lambda: _cast_piers(ctx)))
 
 
@@ -1273,7 +1257,6 @@ def _cast_piers(ctx: EngineeringContext) -> list[_Pier]:
 
     from typehaus.engineering.roof_lateral import roof_winds
 
-    # This ctx's own winds, not the module global: any other ctx's roof pass overwrites it.
     pinned_on = {p.below: p.tag for wind in roof_winds(ctx).values()
                  for p in wind.pinned if p.below}
     out: list[_Pier] = []
@@ -1315,6 +1298,7 @@ def _cast_piers(ctx: EngineeringContext) -> list[_Pier]:
             base_kind = "wall"
             stem = ctx.model.wall(post.supported_by)
             base_thickness = ((stem.z1_m - stem.z0_m) / 0.0254) if stem is not None else 0.0
+        case = moments.get(post.tag)
         out.append(_Pier(
             tag=post.tag, diameter_in=size[0], round_section=size[1],
             height_in=post.height.inches,
@@ -1331,11 +1315,13 @@ def _cast_piers(ctx: EngineeringContext) -> list[_Pier]:
                 handed_wall_basis.get(post.tag, "")))),
             footing_tag=footing.tag if footing is not None else None,
             shared_wall_footing=on_wall,
-            lateral_system=post.tag in moments,
-            wind_base_moment_lb_ft=moments.get(post.tag, (0.0, 0.0, ""))[0],
-            **_wind_parts(moments.get(post.tag)),
-            guard_base_moment_lb_ft=moments.get(post.tag, (0.0, 0.0, ""))[1],
-            moment_basis=moments.get(post.tag, (0.0, 0.0, ""))[2],
+            lateral_system=case is not None,
+            wind_base_moment_lb_ft=case.wind_lb_ft if case else 0.0,
+            guard_base_moment_lb_ft=case.guard_lb_ft if case else 0.0,
+            moment_basis=case.basis if case else "",
+            base_shear=case.shear if case else None,
+            base_axis=case.axis if case else None,
+            **(case.parts if case else {}),
             footing_width_in=footing.width.inches if footing is not None else 0.0,
             footing_depth_in=footing.depth.inches if footing is not None else 0.0,
             base_thickness_in=base_thickness,
