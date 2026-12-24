@@ -39,9 +39,12 @@ from typehaus.emit.draw.detail_components.sauna_seating import (
 )
 from typehaus.emit.draw.lineweights import LIGHT, PROFILE
 from typehaus.emit.draw.scene import IRNode, Polyline
+from typehaus.emit.draw.section_cavity import opening_splits
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.geometry_slice import CutPlane, ring_intervals
 from typehaus.resolve.solid_categories import in_slab_family
+
+_TOE_IN = 12.0   #: a flush footing's toe past the liner it stands under
 
 
 def sauna_liner_base(model, wall, crop, direction, station) -> list[IRNode]:
@@ -57,11 +60,17 @@ def sauna_liner_base(model, wall, crop, direction, station) -> list[IRNode]:
     lo, hi = min(liner[0], furring[0]), max(liner[1], furring[1])
     in_sign = 1.0 if liner[0] < furring[0] else -1.0  # toward the wall core, away from the room
     hot_face = lo if in_sign > 0 else hi
-    slab = slab_at_junction(model, crop, direction, station, hot_face * M_PER_IN)
+    # The floor slab stops at a flush footing, whose toe carries the floor on to the wall.
+    slab = next((found for toe in (0.0, _TOE_IN) if (found := slab_at_junction(
+        model, crop, direction, station, (hot_face - in_sign * toe) * M_PER_IN))), None)
     if slab is None:
         return []
     slab_top = slab.z1_m / M_PER_IN
     board_top = slab_top + cfg.SAUNA_BASEBOARD_IN
+    openings = [op for op in model.openings if op.host_wall == wall.tag]
+    if any(void for _z0, _z1, void in opening_splits(
+            wall, openings, direction, station, slab.z1_m, board_top * M_PER_IN)):
+        return []   # a doorway
 
     nodes = rect_region(lo, slab_top, hi, board_top,
                         "sauna-baseboard", "fiber-cement", "metal", lineweight=PROFILE)

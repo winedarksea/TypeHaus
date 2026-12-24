@@ -813,7 +813,7 @@
       "linetype": "CONTINUOUS",
       "closed": true,
       "uid": "CGRF01AAAA",
-      "tag": "truss-006"
+      "tag": "truss-006/truss"
     },
     {
       "space": "model",
@@ -869,7 +869,7 @@
       "linetype": "CONTINUOUS",
       "closed": true,
       "uid": "CGRF01AAAA",
-      "tag": "truss-006"
+      "tag": "truss-006/truss"
     },
     {
       "space": "model",

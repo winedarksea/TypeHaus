@@ -590,7 +590,7 @@
       "linetype": "CONTINUOUS",
       "closed": true,
       "uid": "1JXQ975X9E",
-      "tag": "joist-0-020-0"
+      "tag": "joist-0-020-0/truss"
     },
     {
       "space": "model",
@@ -646,7 +646,7 @@
       "linetype": "CONTINUOUS",
       "closed": true,
       "uid": "1JXQ975X9E",
-      "tag": "joist-0-020-0"
+      "tag": "joist-0-020-0/truss"
     },
     {
       "space": "model",
@@ -702,7 +702,7 @@
       "linetype": "CONTINUOUS",
       "closed": true,
       "uid": "1JXQ975X9E",
-      "tag": "joist-0-020-0"
+      "tag": "joist-0-020-0/truss"
     },
     {
       "space": "model",
@@ -758,7 +758,7 @@
       "linetype": "CONTINUOUS",
       "closed": true,
       "uid": "1JXQ975X9E",
-      "tag": "joist-0-020-0"
+      "tag": "joist-0-020-0/truss"
     },
     {
       "space": "model",
@@ -814,7 +814,7 @@
       "linetype": "CONTINUOUS",
       "closed": true,
       "uid": "1JXQ975X9E",
-      "tag": "trimmer-FO-S-STAIR-0-0"
+      "tag": "trimmer-FO-S-STAIR-0-0/truss"
     },
     {
       "space": "model",
@@ -870,7 +870,7 @@
       "linetype": "CONTINUOUS",
       "closed": true,
       "uid": "1JXQ975X9E",
-      "tag": "trimmer-FO-S-STAIR-0-0"
+      "tag": "trimmer-FO-S-STAIR-0-0/truss"
     },
     {
       "space": "model",
@@ -926,7 +926,7 @@
       "linetype": "CONTINUOUS",
       "closed": true,
       "uid": "1JXQ975X9E",
-      "tag": "trimmer-FO-S-STAIR-0-0"
+      "tag": "trimmer-FO-S-STAIR-0-0/truss"
     },
     {
       "space": "model",
@@ -982,7 +982,7 @@
       "linetype": "CONTINUOUS",
       "closed": true,
       "uid": "1JXQ975X9E",
-      "tag": "trimmer-FO-S-STAIR-0-1"
+      "tag": "trimmer-FO-S-STAIR-0-1/truss"
     },
     {
       "space": "model",
@@ -1038,7 +1038,7 @@
       "linetype": "CONTINUOUS",
       "closed": true,
       "uid": "1JXQ975X9E",
-      "tag": "trimmer-FO-S-STAIR-0-1"
+      "tag": "trimmer-FO-S-STAIR-0-1/truss"
     },
     {
       "space": "model",
@@ -1094,7 +1094,7 @@
       "linetype": "CONTINUOUS",
       "closed": true,
       "uid": "1JXQ975X9E",
-      "tag": "trimmer-FO-S-STAIR-0-1"
+      "tag": "trimmer-FO-S-STAIR-0-1/truss"
     },
     {
       "space": "model",
