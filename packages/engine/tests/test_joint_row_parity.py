@@ -85,10 +85,10 @@ def test_the_covered_roles_are_the_ones_actually_located(catlin_model_ro) -> Non
 
 
 def test_the_joint_counts_are_the_ones_the_house_is_known_to_have(catlin_model_ro) -> None:
-    """A regression pin on the five families drawn in 3D.
+    """A regression pin on the joint families drawn in 3D.
 
     Not a golden of the whole derivation — a number here moving is not automatically wrong,
-    a house changes — but these five were counted by hand when the markers were specified,
+    a house changes — but the first of them were counted by hand when the markers were specified,
     and a silent move in one of them is what this would catch.
     """
     joints = Counter(joint.role for joint in derived_joints(catlin_model_ro, CONFIG))

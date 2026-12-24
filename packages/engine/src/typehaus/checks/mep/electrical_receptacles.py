@@ -27,6 +27,7 @@ from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
 from typehaus.model.enums import Occupancy
 from typehaus.model.nec import NEC, cite
+from typehaus.model.placeable_symbols.fixture_roles import FixtureRole, fixture_role
 from typehaus.resolve.room_lookup import axis_polygon, axis_ring
 from typehaus.resolve.solid_categories import in_slab_family
 
@@ -36,21 +37,6 @@ _BASIN_REACH_M = 36 * 0.0254
 # 210.52 item (4): a receptacle more than 5 1/2 ft above the floor is not counted as a
 # required outlet. A mirror-height outlet over a vanity is the pattern this guards.
 _MAX_COUNTING_HEIGHT_M = 5.5 * 0.3048
-# ``FixtureType.basin`` is the authority. These two are the FALLBACK for a type that does
-# not state it — the plan symbols a lavatory basin is drawn with, and the ones that say
-# plainly that there is no basin here. A kitchen sink or a bar sink is not a lavatory and
-# 210.52(D) does not reach it; the bathroom-occupancy gate below is what actually excludes
-# them, and this is the second half of the same discrimination. A symbol in neither set, on
-# a type that states nothing, is an UNKNOWN — a drawing vocabulary cannot be extended
-# without silently moving a code rule's scope.
-_BASIN_SYMBOLS = {"lavatory", "vanity"}
-_NOT_BASIN_SYMBOLS = {"toilet", "toilet-wall-hung", "toto-ap-duofit", "bidet", "urinal",
-                      "tub", "tub-shower",
-                      "kohler-underscore-6036", "kohler-underscore-6032",
-                      "shower", "floor-drain", "kitchen-sink", "laundry-sink",
-                      "hydrant", "woodford-y34ss",
-                      "kitchen-sink-undermount-single", "kitchen-sink-drop-in-single",
-                      "sauna-heater", "water-heater"}
 
 
 @check(Tier.CODE, "code.E3901_6_bathroom_receptacle")
@@ -207,12 +193,8 @@ def _is_basin(fixture_type: Any) -> bool | None:
     stated = getattr(fixture_type, "basin", None)
     if stated is not None:
         return bool(stated)
-    symbol = getattr(fixture_type, "plan_symbol", None)
-    if symbol in _BASIN_SYMBOLS:
-        return True
-    if symbol in _NOT_BASIN_SYMBOLS:
-        return False
-    return None
+    role = fixture_role(fixture_type)
+    return None if role is None else role is FixtureRole.LAVATORY
 
 
 def _basins(ctx: CheckContext,

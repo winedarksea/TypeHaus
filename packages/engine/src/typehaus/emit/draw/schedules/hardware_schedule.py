@@ -96,6 +96,7 @@ def hardware_tables(model: ResolvedModel) -> list[ScheduleBlock]:
     every = hardware_items(model)
     items = [item for item in every if item.count]
     shown = memo(model, "hardware_shown", lambda: _shown_on(model))
+    cast, holds = _cast_on(model), _holds(model)
     names = {item.part: item.mark for item in items if item.family == FASTENER}
     out: list[ScheduleBlock] = []
     for family, title in FAMILIES:
@@ -110,7 +111,8 @@ def hardware_tables(model: ResolvedModel) -> list[ScheduleBlock]:
             continue
         out.append(ScheduleTable(title, _COLUMNS, tuple(
             (item.mark, _part(item), _description(item), _used_for(model, item),
-             fasten_words(model, item, names), _sheets(model, item, shown), _count(item))
+             fasten_words(model, item, names), _sheets(model, item, shown, cast, holds),
+             _count(item))
             for item in mine)))
     if out:
         first = out[0]
@@ -270,11 +272,12 @@ def _shown_on(model: ResolvedModel) -> dict[str, dict[str, None]]:
     return out
 
 
-def _sheets(model: ResolvedModel, item: HardwareItem, shown: dict[str, dict[str, None]]) -> str:
-    views = {**_cast_on(model).get(item.part, {}), **shown.get(item.part, {})}
+def _sheets(model: ResolvedModel, item: HardwareItem, shown: dict[str, dict[str, None]],
+            cast: dict[str, dict[str, None]], holds: dict[str, list[tuple[str, str]]]) -> str:
+    views = {**cast.get(item.part, {}), **shown.get(item.part, {})}
     marks: list[str] = []
-    for view, holds in _holds(model).items():
-        if mine := [mark for part, mark in holds if part == item.part]:
+    for view, held in holds.items():
+        if mine := [mark for part, mark in held if part == item.part]:
             views[view] = None
             marks += mine
     found = view_index(model).span(views)

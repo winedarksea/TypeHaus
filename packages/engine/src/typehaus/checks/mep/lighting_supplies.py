@@ -1,6 +1,6 @@
 """Supply-fed point luminaires: voltage, branch ownership, controls, combined demand."""
 
-from typehaus.checks._authoring import advisory, passed, unknown
+from typehaus.checks._authoring import advisory, not_applicable, passed, unknown
 from typehaus.checks.registry import Tier, check
 from typehaus.findings import Result
 from typehaus.model.electrical import luminaire_types
@@ -65,5 +65,5 @@ def point_luminaire_psu(ctx):
                  "at the 125% factor", tag)
     if not out:
         out.append(passed(cid, f"{checked} supply-fed point luminaires have compatible supplies")
-                   if checked else unknown(cid, "no supply-fed point luminaires modeled"))
+                   if checked else not_applicable(cid, "no point luminaire is fed by a supply"))
     return out

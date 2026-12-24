@@ -1,4 +1,4 @@
-"""MN Residential code profile (#8/#10/#32) — versioned by edition (→ 12 §checks/code).
+"""MN Residential code profile (#8/#10/#32) — versioned by edition.
 
 Profile rigor (#32): declares edition, effective date, amendment history vs. IRC base,
 and a coverage statement; every rule carries a citation; results are tri-state; output
@@ -18,6 +18,7 @@ from typehaus.checks.code.mn_residential.electrical_scope import (
 from typehaus.checks.code.mn_residential.inspections import MN_INSPECTIONS
 from typehaus.checks.engineered_rows import permit_items as engineered_permit_items
 from typehaus.checks.jurisdiction import JurisdictionProfile, PermitItemSpec
+from typehaus.findings import HouseInputError
 from typehaus.model.nec import NEC, cite
 
 MN_2020 = JurisdictionProfile(
@@ -903,7 +904,7 @@ PROFILES: dict[str, JurisdictionProfile] = {
 DEFAULT_PROFILE_NAME = "mn-2020"
 
 
-class UnknownProfile(KeyError):
+class UnknownProfile(HouseInputError):
     """A profile name no jurisdiction in this build defines."""
 
 

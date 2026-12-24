@@ -74,8 +74,8 @@ from typehaus.resolve.vent_termination import (
 
 
 def resolve_accessories(model: ResolvedModel) -> list[Finding]:
-    """Append accessory solids to ``model.solids``. Geometry only, so the findings it can
-    return are WARN-tier reports of geometry it could not derive — never a build failure."""
+    """Append accessory solids to ``model.solids``. Its findings report geometry it could
+    not derive (WARN) or an authored mount or termination it rejects (ERROR)."""
     findings: list[Finding] = []
     # A mount="post" rail hangs on another railing's posts: resolve it after every storey's.
     post_mounted: list[tuple[Railing, str]] = []

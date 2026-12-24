@@ -207,8 +207,8 @@ def _anchor(sink: Sink, top: float, points, outline, dirs):
         spaced = not gaps or min(gaps) >= 6 * db
         side_ok = all(_side_cover(p, d, outline) >= 6 * db
                       for p, d in zip(points, dirs, strict=True))
-        need = det.hooked_development_in(entry.bar, sink.fc_psi, confined_spacing=spaced,
-                                         side_cover_ok=side_ok) * _IN
+        need = det.hooked_development_in(entry.bar, sink.fc_psi, psi_r_one=spaced,
+                                         psi_o_one=side_ok) * _IN
         return top - (z_foot - db / 2), need
     return fn
 
@@ -284,6 +284,7 @@ def _beam_joints(model, spec, wall, cover: float):
     """Per end of a wall acting as a beam, ``(joint_s, far_limit_s, inward)`` where its bottom
     row meets a footing poured a placement first, else ``None``. The row stops at that face
     and the footing's ``dowels`` take over (``notes/sunken_garden_veneer_beam.md`` §6e)."""
+    from shapely.geometry import Point, Polygon
     if not any(e.role == "dowels" and e.count and e.embedment for e in spec.bars) or not any(
             e.role == "bottom-y" and e.count for e in spec.bars):
         return None
@@ -294,7 +295,7 @@ def _beam_joints(model, spec, wall, cover: float):
         x, y, _ = frame.world(s_end, (frame.t0 + frame.t1) / 2, z)
         footing = next((s for s in model.solids if s.category == "footing"
                         and not s.derived and s.z0_m <= z <= s.z1_m
-                        and _contains(s.outline, x, y)), None)
+                        and Polygon(s.outline).covers(Point(x, y))), None)
         if footing is None:
             out.append(None)
             continue
@@ -311,6 +312,7 @@ def _beam_row_ends(model, wall, joints) -> dict:
     """Where a wall-beam's rows stop: ``bottom-y`` at each dowelled cold joint; ``top-y`` in
     the support wall its end frames into, at that wall's far face less its cover — the ℓdh
     ``notes/sunken_garden_veneer_beam.md`` §6e credits (12" − 3" = 9.00")."""
+    from shapely.geometry import Point, Polygon
     frame, _ext = wall_frame(wall, structure_layer(wall))
     top: list[float | None] = []
     for s_end, sign in ((frame.s0, -1.0), (frame.s1, 1.0)):
@@ -321,7 +323,7 @@ def _beam_row_ends(model, wall, joints) -> dict:
             if layer is None or not (other.z0_m < frame.z1 and frame.z0 < other.z1_m):
                 continue
             ring = list(layer.polygon)
-            if not _contains(ring, x, y):
+            if not Polygon(ring).covers(Point(x, y)):
                 continue
             ss = [(p[0] - frame.origin[0]) * frame.u[0] + (p[1] - frame.origin[1]) * frame.u[1]
                   for p in ring]
@@ -393,11 +395,6 @@ def _lay_continuations(model, sink: Sink, spec, solid, cover: float) -> None:
                 a = (p[0] - d[0] * lap + side[0], p[1] - d[1] * lap + side[1], p[2])
                 b = (p[0] + d[0] * far + side[0], p[1] + d[1] * far + side[1], p[2])
                 sink.straight(entry, a, b, lap_offset=(side[0] / db, side[1] / db, 0.0))
-
-
-def _contains(outline, x: float, y: float) -> bool:
-    xs, ys = [p[0] for p in outline], [p[1] for p in outline]
-    return bool(xs) and min(xs) <= x <= max(xs) and min(ys) <= y <= max(ys)
 
 
 def _post_dowels(model, sink: Sink, spec, element, feet, *, round_: bool = False) -> None:

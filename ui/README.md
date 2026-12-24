@@ -1,16 +1,16 @@
 # Type:Haus UI (M2)
 
-React + TypeScript + Vite editor — the local web app half of M2 (→ `plans/21-m2-ui.md`,
-`21b-m2-editor.md`). An SVG 2D floorplan editor + a three.js 3D panel, both pure views over
+React + TypeScript + Vite editor — the local web app half of M2 ([architecture](../plans/02-architecture.md)).
+An SVG 2D floorplan editor + a three.js 3D panel, both pure views over
 the engine's `model.json`. **The server owns all geometry math**; the UI is a view + patch
-emitter (→ 20).
+emitter.
 
 ## Architecture
 
 - **`src/engine/EngineClient.ts`** — the single typed boundary for all engine access
   (`getModel/getChecks/patchPlan/build/undo/redo/getArtifact/events`, #15). The M2
   implementation is `HttpEngineClient` (fetch + WebSocket). `PyodideEngineClient` slots in for
-  the offline PWA (→ 40, M4) without touching editor code.
+  the offline PWA (M4) without touching editor code.
 - **`src/engine/pyodide/`** — the offline engine host (M4 WP4.2, gate outcome b). `worker.ts`
   loads pyodide + pydantic + shapely, unpacks the bundled engine tarball
   (`public/typehaus-engine.tar.gz`, built by `scripts/build-pwa-assets.mjs`), and runs
@@ -30,7 +30,7 @@ emitter (→ 20).
 - **`src/components/`** — `Canvas2D` (SVG editor: framed studs + layer hatching, tap-select,
   pinch/drag pan-zoom, open-end markers, ft-in keypad dimension edits), `Panel3D`
   (three.js scene built from `model.json` with the Nordic passes; click → 2D cross-highlight
-  + `file:line` provenance), `Sidebar` (assembly inspector + section card + findings),
+  + `file:line` provenance), `Inspector` (assembly inspector + section card + findings),
   `ExtentsHUD`, `ConflictBanner` (#30), `FtInKeypad`.
 
 ## Develop
@@ -45,7 +45,7 @@ the engine it started, and stops Vite when it stops. `npm run dev` alone proxies
 Without `--dev`, `haus serve` rebuilds `dist/` first when anything here is newer.
 
 `npm run build` emits `dist/`, distributed pre-built inside the wheel so
-`pip install typehaus && haus serve` works without node (→ 02). `npm run typecheck` is the CI
+`pip install typehaus && haus serve` works without node. `npm run typecheck` is the CI
 gate (`tsc -b --noEmit`, strict).
 
 ## Deep links
@@ -72,7 +72,7 @@ Unknown values are ignored; defaults are omitted. Code: `src/state/viewUrl.ts`.
 | `labels` | `all`, `hover`, `off` |
 | `lens` | `air`, `water`, `thermal`, `vapor` |
 | `ws` | `design`, `analyze`, `document` |
-| `reader` | `bom`, `estimate`, `documents`, `circuits`, `lighting`, `hvac`, `plumbing`, `data`, `assembly` |
+| `reader` | `bom`, `estimate`, `documents`, `circuits`, `lighting`, `hvac`, `plumbing`, `data`, `assembly`, `engineering`, `building-science`, `space` |
 | `house` | standalone PWA only: a bundled house id (`catlin`, `starter`); anything else is the default |
 
 The 3D camera and 2D pan/zoom are not in the link.
@@ -91,8 +91,16 @@ Type:Haus house directory and the pyodide worker resolves it in-browser — view
 no server. Editing routes back to `haus serve`. `scripts/build-pwa-assets.mjs` (run by
 `prebuild`) bundles the `typehaus` + `library` sources into `public/typehaus-engine.tar.gz`.
 
-The degraded-mode path is verified end-to-end against real pyodide in
-`../plans/40-m4-gate.md` (load `houses/starter` → model.json + checks + valid `.glb`).
+Three dependencies have no pyodide wheel, and each is reached by one seam, which is what makes the
+offline path possible. The worker stubs them:
+
+| Missing | Blocks |
+|---|---|
+| `libcst` | writing to plan source |
+| `ifcopenshell`, `pyproj` | IFC export |
+
+CI loads `houses/starter` in real pyodide and checks the model, the findings and the `.glb`
+(`scripts/pyodide/smoke.mjs`).
 
 ### Client-side IFC export
 

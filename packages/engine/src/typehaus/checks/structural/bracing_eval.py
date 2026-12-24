@@ -114,9 +114,9 @@ class LineEvaluation:
 
 def braced_lines(model, storey: str) -> list[BracedWallLine]:
     """``braced_wall_lines``, derived once per storey per check run: every storey count
-    asks it again. Keyed on the model, which the cached value holds on to."""
+    asks it again."""
     return list(shared(model, f"braced_lines:{storey}",
-                       lambda: (model, braced_wall_lines(model, storey)))[1])
+                       lambda: braced_wall_lines(model, storey)))
 
 
 # --- story location ---------------------------------------------------------------------

@@ -350,7 +350,7 @@ def _one(ctx: EngineeringContext, deck: Any) -> EngineeringRecord:
             f"{'; '.join(sorted({c.cite for c in good}))}, published at C_D "
             f"{good[0].duration:g}; {worst[1]}",
             combination=W.WIND_ASD[0], combination_factors=W.WIND_ASD[1],
-            working=W.interaction_steps(worst[2])))
+            working=W.interaction_steps(ctx, worst[2])))
     if guard_loads and not missing:
         worst = _worst(joints, good, [[load] for load in guard_loads], good[0].duration,
                        STRENGTH_FROM_GUARD, demands)
@@ -360,11 +360,12 @@ def _one(ctx: EngineeringContext, deck: Any) -> EngineeringRecord:
                 f"IRC R301.5's 200 lb at C_D 1.0 against the row over its C_D "
                 f"{good[0].duration:g}; {worst[1]}",
                 combination=W.GUARD_ASD[0], combination_factors=W.GUARD_ASD[1],
-                working=W.interaction_steps(worst[2])))
+                working=W.interaction_steps(ctx, worst[2])))
     if not missing:
         inputs.extend(_deliveries(joints, good, wind_cases))
     groups: list[anchor.Group] = []
     states += _concrete_states(ctx, joints, good, demands, missing, groups)
+    inputs.extend(W.capacity_inputs(joints, good, groups))
     inputs.extend(Quantity(f"anchor_fc_{state.name.split()[0]}", state.capacity, "psi", 1.0)
                   for state in states if "f'c for the tie's concrete anchors" in state.name)
 

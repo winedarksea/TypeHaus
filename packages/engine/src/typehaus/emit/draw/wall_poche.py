@@ -13,8 +13,8 @@ from typehaus.emit.draw.scene import Hatch, IRNode, Polyline, Pt, Scene
 #: ``A-WALL-INSU``, membrane and air gap on ``A-WALL-PATT``.
 _POCHE_LAYERS = frozenset({"A-WALL", "A-WALL-FINI", "A-WALL-INSU", "A-WALL-PATT"})
 
-#: The scale at or below which a wall prints as one poché instead of as its layer stack
-#: (→ 20 §143's never-built per-sheet ``simplified_poche``). **1/4" = 1'-0" and smaller.**
+#: The scale at or below which a wall prints as one poché instead of as its layer stack:
+#: **1/4" = 1'-0" and smaller.**
 #:
 #: The arithmetic first: at 1/4" a 1/2" gypsum finish layer is 0.75 printed points wide and
 #: ``A-WALL-FINI``'s own 0.6 pt stroke is drawn twice across it, so the band is narrower than
@@ -112,7 +112,7 @@ class _WallPoche:
 #: ``floorplan.build_floorplan``'s scene name (``plan-<storey>``) — the architectural floor
 #: plan, and the only drawing the poché applies to.
 #:
-#: A per-sheet toggle was the → 20 §143 sketch, and a writer has no sheet: what it is handed
+#: Not a per-sheet toggle, because a writer has no sheet: what it is handed
 #: is a :class:`Scene`, so the scene's own name is the only place the sheet's identity
 #: survives. Sniffing a name is a weak signal and this one is picked to be *narrow* rather
 #: than clever — every other scene that carries a wall sandwich is a drawing whose subject IS

@@ -60,7 +60,7 @@ class ExposedFastenerCladdingRules:
     # PBR major ribs at 12 in o.c.; the screws land in the flats between them, so the rib
     # pitch is also the horizontal screw pitch.
     rib_pitch_in: float = 12.0
-    # The support crossing — for this house the horizontal girt course, at 24" o.c.
+    # The support crossing — here the horizontal girt course, at 24" o.c.
     # **This is a rule default, not a reading of the band**, so it and the assembly's
     # ``FramingSpec.spacing`` have to be kept in step by hand. A house whose girts are not
     # at 24" and does not override this gets a field screw count for a wall it is not

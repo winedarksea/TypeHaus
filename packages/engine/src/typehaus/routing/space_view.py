@@ -82,6 +82,9 @@ class Region:
 
 
 def _action(klass: str, kind: str, tag: str) -> str:
+    if kind == "gate":
+        return (f"{tag} is this supply tree's own rule: its trunk keeps to one band of the "
+                "floor. Nothing is built there")
     if klass == CLASS_RED:
         return (f"{tag} is {kind} — framed, poured or cut. A route does not negotiate with "
                 "it; move the terminal, or sleeve it and author the penetration")

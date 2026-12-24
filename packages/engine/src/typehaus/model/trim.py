@@ -25,6 +25,9 @@ from typehaus.model.flashing import FormedFlashingSection
 from typehaus.model.registry import register_constructor, register_element
 from typehaus.quantities import Length, Point2D, inch
 
+#: A roof's footprint edge by plan side (project north). A word outside these is a load error.
+RoofEdge = Literal["north", "south", "east", "west"]
+
 
 class _EdgeRun(Element):
     """Common shape for a trim run: a plan polyline at an elevation with a cross-section."""
@@ -220,7 +223,7 @@ class EaveGutter(HausModel):
     depth: Length      # channel height
     thickness: Length  # channel width, out from the fascia's outer face
     top_drop: Length   # top of the channel below the roof plane at the eave edge
-    edges: tuple[str, ...] = ()  # footprint edges ("south"/"north"/...); empty = every eave
+    edges: tuple[RoofEdge, ...] = ()  # level eaves only; empty = every eave
     slope: str = ""    # optional drainage note, e.g. "1/16 in/ft to the east downspout"
     # The leader(s) it falls to (see Gutter.downspout_ref). A trough on both eaves of a
     # gable may name one leader per eave: each claims the roof half on its own side.
@@ -291,7 +294,7 @@ class EaveDripEdge(HausModel):
     # Face below the fascia top on a rake or an unguttered edge; ``None`` = 1.5". A guttered
     # eave's face stops at the gutter rim instead.
     face_drop: Length | None = None
-    edges: tuple[str, ...] = ()  # footprint edges ("east"/...); empty = every eave and rake
+    edges: tuple[RoofEdge, ...] = ()  # footprint edges; empty = every eave and rake
 
 
 class EaveTrim(HausModel):
@@ -303,7 +306,7 @@ class EaveTrim(HausModel):
     """
 
     fascia: tuple[FasciaBoard, ...] = ()
-    fascia_edges: tuple[str, ...] = ()  # footprint edges ("south"/"north"/...); empty = all
+    fascia_edges: tuple[RoofEdge, ...] = ()  # footprint edges; empty = all
     soffit_material: str = ""
     soffit_thickness: Length | None = None
     soffit_vented: bool = False

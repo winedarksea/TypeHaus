@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useStore } from "../state/store";
 import type { CostsOp, EngineBom, EngineCosts } from "../engine/EngineClient";
 import { formatCell, groupBom } from "../model/engineBom";
+import { localIsoDate } from "../model/localDate";
 import { HIDDEN_BOM_COLUMNS, IS_PUBLIC_SITE } from "../state/public";
 import {
   buildExtraTable,
@@ -119,8 +120,6 @@ function parseCostInput(raw: string): { low: number; high: number } | null {
   return null;
 }
 
-const today = () => new Date().toISOString().slice(0, 10);
-
 export function BomView() {
   const model = useStore((s) => s.model);
   const client = useStore((s) => s.client);
@@ -178,7 +177,7 @@ export function BomView() {
     const { section, entryKey: key } = rc;
     const previous = rc.entry;
     const optimistic = { ...(previous ?? {}), paid: next,
-      paid_date: next ? (previous?.paid_date ?? today()) : null };
+      paid_date: next ? (previous?.paid_date ?? localIsoDate()) : null };
     const blank = { paid: false, paid_date: null, product: null, actual_cost: null,
       note: null };
     setCosts((prev) => prev ? {

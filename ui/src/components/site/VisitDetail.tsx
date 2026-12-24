@@ -1,5 +1,6 @@
 import { useMemo, useRef } from "react";
 import type { Visit } from "../../model/scheduleTypes";
+import { localIsoDate } from "../../model/localDate";
 import { attention, visitSheets } from "../../model/schedule";
 import { ArrivalBrief } from "./ArrivalBrief";
 import { uidByTag } from "../../model/tagIndex";
@@ -32,7 +33,7 @@ export function VisitDetail({ visit }: { visit: Visit }) {
   useSiteRestore(root);
 
   const index = useMemo(() => (model ? uidByTag(model) : new Map<string, string>()), [model]);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localIsoDate();
 
   // Every jump out carries "Back to <visit>", restoring this visit, its scroll and the item.
   const locate = (tag: string, from: Element, item: string | null = null) => {
@@ -132,7 +133,7 @@ export function VisitDetail({ visit }: { visit: Visit }) {
                    booked: e.target.value
                      ? { date: e.target.value, window: visit.booked?.window ?? null,
                          confirmed_by: visit.booked?.confirmed_by ?? null,
-                         confirmed_at: new Date().toISOString().slice(0, 10),
+                         confirmed_at: localIsoDate(),
                          note: visit.booked?.note ?? null }
                      : null })} />
         </label>

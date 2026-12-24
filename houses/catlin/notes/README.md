@@ -31,7 +31,7 @@ each is kept because the *rule* it established usually outlives the design that 
 
 | Note | Oracles | Status |
 |---|---|---|
-| `board_batten_girt_span.md` | `checks/structural/cladding.py` + `cladding_fastener.py` — a manufacturer read since 2026-09-22, no longer an engineering item (`tests/test_cladding_read.py`); §2-§4 also oracle `engineering/girt_screw.py`'s demand | live |
+| `board_batten_girt_span.md` | `checks/structural/cladding.py` + `cladding_fastener.py` — a manufacturer read since 2026-09-22, no longer an engineering item (`tests/test_cladding_read.py`); §2-§4 also oracle `checks/structural/girt_fastening.py`'s demand | live |
 | `stair_riser_basis.md` | `checks/code/mn_residential/open_risers.py` — R311.7.5.1's 4" sphere over 30", every flight's opening, and the closed risers' stock (`tests/test_stair_risers.py`) | live |
 | `stair_stringer_basis.md` | `checks/structural/stair_stringers.py` — sawn stringers against DCA 6's 6'-0" / 5", and the clear tread span (`tests/test_stair_stringers.py`) | live |
 | `spiral_stair_basis.md` | `checks/code/mn_residential/spiral_stair.py` — R311.7.10.1 for both 60" kit layouts, headroom plumb from the nosing line; `checks/structural/spiral_column.py` — the column on a two-ply joist line (`tests/test_spiral_stair.py`) | live |
@@ -134,12 +134,14 @@ including manufacturer drawings, fittings, fixing positions and coordinated serv
 ## Detail notes — drawing content, byte-pinned
 
 **Do not edit these as documentation.** Their prose renders onto the detail sheets and
-G-002 and is pinned by `tests/test_section_goldens.py`. Eight files reach a drawing —
+G-002 and is pinned by `tests/test_section_goldens.py`. Thirteen files reach a drawing —
 grep `notes=` in `plan/transitions.py` for the list, which is the only authority:
 
 `basement_to_framed_wall_detail.md` · `court_opening_detail.md` · `garage_eave_detail.md` ·
 `garage_wall_detail_side.md` · `outie_window_truss_detail.md` · `plant_room.md` ·
-`roof_wall_eave_detail.md` · `sauna_basement_wall_detail.md`
+`roof_wall_eave_detail.md` · `sauna_basement_wall_detail.md` · `entry_screen_mdo.md` ·
+`exterior_door_opening_detail.md` · `garage_window_detail.md` · `ridge_plate_detail.md` ·
+`roof_wall_rake_detail.md`
 
 Four files this section used to name — `backup_power.md`, `balcony_irrigation.md`,
 `garage_hydrant.md`, `sauna_shower_basement_detail.md` — are referenced

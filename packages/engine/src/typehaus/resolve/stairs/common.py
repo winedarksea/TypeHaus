@@ -47,8 +47,7 @@ _WELL_PARTITION_THICKNESS_M = inch(
 def _millwork_standard(model):
     from typehaus.model.millwork import MillworkStandard
 
-    return next((el for el in model.plan.all_elements()
-                 if isinstance(el, MillworkStandard)), None)
+    return model.plan.standard(MillworkStandard)
 
 
 def _landing_deck(model, stair: Stair):

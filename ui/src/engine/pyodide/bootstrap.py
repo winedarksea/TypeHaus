@@ -1,4 +1,4 @@
-"""In-pyodide engine bootstrap for the degraded offline PWA (→ 40 WP4.2, gate outcome b).
+"""In-pyodide engine bootstrap for the degraded offline PWA.
 
 Runs once inside the Web Worker after the engine tarball is unpacked onto sys.path. Stubs the
 three wasm-hostile deps (libcst, ifcopenshell, pyproj) so importing ``typehaus.source`` (whose

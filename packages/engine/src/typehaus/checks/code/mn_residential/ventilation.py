@@ -364,10 +364,6 @@ def bathroom_exhaust(ctx: CheckContext) -> list[Finding]:
     counts, and its run's is only a fallback for a dedicated single-terminal branch — a
     trunk with seven pickups carries seven rooms' air, so reading its total as one
     bathroom's exhaust would overstate that room several times over.
-
-    The kitchen half of R303.3 is scope-passed where no kitchen-occupancy room resolves: an
-    open-plan kitchen inside a living room is a modeling choice, not a missing exhaust fan,
-    and failing it would be failing the room tagging.
     """
     cid, code = "code.R303_3_local_exhaust", "R303.3"
     baths = [room for room in ctx.model.rooms

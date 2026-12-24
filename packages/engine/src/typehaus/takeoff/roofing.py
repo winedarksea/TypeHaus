@@ -24,6 +24,17 @@ _FT = 0.3048
 _SF = _FT * _FT
 
 
+def shingled_roofs(model: ResolvedModel) -> list[tuple]:
+    """``(resolved roof, authored roof, shingle material)`` for every roof laid in shingles."""
+    found = []
+    for resolved in model.roofs:
+        roof = model.plan.by_tag(resolved.tag)
+        material = _shingle(model.plan.library, roof) if isinstance(roof, Roof) else None
+        if material is not None:
+            found.append((resolved, roof, material))
+    return found
+
+
 def _shingle(library, roof: Roof):
     layers = getattr(library.resolve_assembly(roof.assembly), "layers", ())
     for layer in layers:
@@ -37,11 +48,9 @@ def roofing_rows(model: ResolvedModel) -> list[dict[str, object]]:
     plan = model.plan
     standard = roofing_standard(plan)
     rows: list[dict[str, object]] = []
-    for resolved in model.roofs:
-        roof = plan.by_tag(resolved.tag)
-        material = _shingle(plan.library, roof) if isinstance(roof, Roof) else None
-        if material is None or standard is None:
-            continue
+    if standard is None:  # ``takeoff/unmodeled`` says so
+        return rows
+    for resolved, roof, material in shingled_roofs(model):
         eave_m = sum(math.dist(run.p0, run.p1) for run in roof_edge_runs(resolved)
                      if run.is_eave)
 

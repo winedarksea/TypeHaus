@@ -26,6 +26,7 @@ from typehaus.emit.draw.detail_enlarged import stand_off
 from typehaus.emit.draw.lineweights import PROFILE
 from typehaus.emit.draw.scene import IRNode, Text
 from typehaus.emit.draw.view_index import view_index
+from typehaus.model.millwork import TrimStandard
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.geometry_slice import CutPlane, slice_part
 
@@ -106,7 +107,7 @@ def _ro_range_note(model, derived, opening) -> list[str]:
 def _casing_note(model, opening) -> list[str]:
     """The cut casing's stock and reveal, off its derived record and the TrimStandard."""
     casing = next((c for c in model.door_casings if c.opening_uid == opening.uid), None)
-    standard = next(iter(model.plan.elements_of_kind("TrimStandard")), None)
+    standard = model.plan.standard(TrimStandard)
     if casing is None or standard is None:
         return []
     return [f"CASING {dim_text(casing.thickness_m / M_PER_IN)} x "

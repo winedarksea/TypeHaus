@@ -49,7 +49,7 @@ def resolve_corrugated_corners(model) -> None:
     """Attach one stock-split corner at each convex corrugated wall junction.
 
     Mixed-profile and stacked multi-storey corners need their own continuous run
-    consolidation; this pass only handles two single-storey corrugated faces.
+    consolidation; this pass only handles two faces sharing one kit corner.
     """
     _resolve_corners(model, _KEY, continuous_only=True)
     for key in _PER_STOREY_KEYS:

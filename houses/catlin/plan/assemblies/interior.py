@@ -141,7 +141,7 @@ ACCENT_GWB_LINING = (
 
 # --- the bearing wet wall ---------------------------------------------------------
 # W-S-BA-E, W-S-BA-E1B and W-S-BD-N1B, and nothing else. Opening the stair hall to the roof
-# (plan/storeys/stair_hall_void.py) made the x=10'-0\" line on the second storey pick up the
+# (plan/storeys/attic.py) made the x=10'-0\" line on the second storey pick up the
 # cut ends of FO-A-HALL's attic joists, so those three walls had to be declared BEARING.
 #
 # ** THE ROLE KWARG ALONE IS NOT ENOUGH — THE ASSEMBLY HAS TO CHANGE WITH IT. ** All three

@@ -83,8 +83,7 @@ def derive_led_leads(model: Any) -> None:
     from typehaus.model.led import LedStandard
     from typehaus.resolve.ceilings import ceiling_faces, finished_ceiling_at
 
-    standard = next((el for el in model.plan.all_elements()
-                     if isinstance(el, LedStandard)), None)
+    standard = model.plan.standard(LedStandard)
     if standard is None:
         return
     types = {t.tag: t for t in model.plan.library.electrical_device_types}

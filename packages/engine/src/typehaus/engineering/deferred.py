@@ -21,6 +21,7 @@ the Phase-1d oracle lint: a deferred item must still say which note reasons abou
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from typehaus.engineering.item import EngineeringRecord, Oracle, no_calc
@@ -47,10 +48,13 @@ class Deferral:
     oracle: tuple[Oracle, ...] = field(default_factory=tuple)
     #: The code sections the deferral rests on, printed as the sheet's references.
     citations: tuple[str, ...] = ()
+    #: What the model measures about one item, appended to its summary; "" for nothing to add.
+    measured: Callable[[EngineeringContext, str], str] | None = None
 
-    def record(self, key: str) -> EngineeringRecord:
-        return no_calc(self.kind, key, reason=self.reason, oracle=self.oracle,
-                       basis="; ".join(self.citations))
+    def record(self, key: str, ctx: EngineeringContext | None = None) -> EngineeringRecord:
+        facts = self.measured(ctx, key) if self.measured and ctx is not None else ""
+        return no_calc(self.kind, key, reason=f"{self.reason}. {facts}" if facts else self.reason,
+                       oracle=self.oracle, basis="; ".join(self.citations))
 
 
 DEFERRALS: dict[str, Deferral] = {}
@@ -65,14 +69,31 @@ def _declare(deferral: Deferral) -> Deferral:
     return deferral
 
 
+def _drift_case(ctx: EngineeringContext, tag: str) -> str:
+    """Whether a snow drift reaches this roof: authored, or off the step beside it."""
+    from typehaus.engineering.roof_beam import compute
+    from typehaus.engineering.snow_drift import drift_reach
+    from typehaus.resolve.step_drift import drift_on
+
+    roof = next((r for r in ctx.model.roofs if r.tag == tag), None)
+    if roof is None:
+        return ""
+    authored = getattr(getattr(ctx.preferences, "structural", None), "roof_beam_snow_psf", None)
+    reached = authored and drift_reach(
+        ctx.model, ctx.preferences, {r.item_id: r for r in compute(ctx)}, roof) is not None
+    if not reached and drift_on(ctx.model, tag) is None:
+        return ""
+    return (f"{tag} carries a snow drift case the fabricator has to be quoted against; a quote "
+            "on ground snow alone buys ordinary trusses")
+
+
 _declare(Deferral(
     kind="rafter",
     reason="the roof resolves no rafter member at all (it is trussed, or framed on a ridge "
            "beam), so no span table describes it and the component manufacturer's design "
            "governs. A roof framed in an engineered profile is not here: its maker's "
-           "published span table is read directly. RF-BW-CANOPY carries a drift case the "
-           "fabricator has to be quoted against; a quote on ground snow alone buys "
-           "ordinary trusses (notes/north_entry_piers.md §3)",
+           "published span table is read directly",
+    measured=_drift_case,
     designer="truss or I-joist manufacturer's engineer of record, for the component only. "
              "The truss fabricator's design is the component only; the chain below the heel "
              "is checked against its published reactions once they are entered",
@@ -172,16 +193,33 @@ def _rafter_keys(ctx: EngineeringContext) -> list[str]:
 # (``engineering/veneer_beam.py``), and its deliverable's prose moved into that record's
 # NOT-GRADED note. The masonry anchors it used to carry unnamed are their own item below.
 
+def _tie_reach(ctx: EngineeringContext, tag: str) -> str:
+    """The wythe's own cavity against the adopted table's longest row and the 2024 one."""
+    from typehaus import veneer_ties as VT
+
+    wythe = next((w for w in ctx.model.walls if w.tag == tag), None)
+    reach = VT.measure(ctx.model, wythe) if wythe is not None else None
+    if reach is None:
+        return f"Nothing stands behind {tag} to measure the ties to"
+    rows = VT.table_rows(ctx.irc_base)
+    adopted = (f"the {VT.irc_edition(ctx.irc_base)} table's longest row allows "
+               f"{rows[-1].max_to_backing_in:g}in" if rows else "no edition's table is adopted")
+    text = f"{tag} stands {reach.to_structure_in:g}in off its backing's structure; {adopted}"
+    if VT.covering_row(f"{VT.DETAIL_EDITION} IRC", reach.to_structure_in) is None:
+        return text + f", and no {VT.DETAIL_EDITION} row reaches it either"
+    return (text + f". The {VT.DETAIL_EDITION} row covers it, so the item is a dependency on the "
+            "code in force on the permit application date, not a design left undone")
+
+
 _declare(Deferral(
     kind="veneer_anchor",
-    reason="the anchored brick stands 6 1/2in back of its backing's studs, past the 4 1/2in the "
-           "adopted Minnesota edition's tie table (IRC Table R703.8.4(1), 2018 base) allows and "
-           "with no W2.8 row. The 2024 IRC's table carries a W2.8 adjustable-wire row to "
-           "6 5/8in, and the ties are detailed to it: every tie on a stud, none into a "
-           "concrete end, W2.8 with two pintle legs. The item is a dependency on the code in "
-           "force on the permit application date, not a design left undone",
+    reason="the anchored masonry stands further off its backing's structure than the adopted "
+           "edition's tie table (IRC Table R703.8.4(1)) covers. The 2024 IRC's table carries a "
+           "W2.8 adjustable-wire row to 6 5/8in, and the ties are detailed to it: every tie on "
+           "a stud, none into a concrete end, W2.8 with two pintle legs",
+    measured=_tie_reach,
     designer="the owner, as the permit applicant: the application date is the owner's to set",
-    deliverable="the permit application filed on or after the date Minnesota's 2024-based "
+    deliverable="the permit application filed on or after the date a 2024-based "
                 "residential code takes effect, when the profile's edition carries the row and "
                 "this item retires with no house edit; failing that, a written request to the "
                 "building official under IRC R104.11 to accept the 2024 row, made before the "

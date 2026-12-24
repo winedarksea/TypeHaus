@@ -8,14 +8,19 @@ from typehaus.resolve.geometry import wall_frame
 from typehaus.resolve.layer_pockets import subtract_layer_region
 
 
-def add_paneling_substrates(model, element, panel):
-    """Each substrate bills once; removed finish no longer exists behind the band."""
+def add_paneling_substrates(model, element, panel) -> bool:
+    """Each substrate bills once; removed finish no longer exists behind the band.
+
+    False on a wall with no finish layer: there is nothing to replace, so the band stands alone.
+    """
     wall = next(wall for wall in model.walls if wall.tag == panel.wall_tag)
     origin, tangent, normal, _ = wall_frame(wall)
     tx, ty = tangent
     nx, ny = normal
     face_shape = Polygon(panel.outline)
     candidates = [layer for layer in wall.layers if layer.function == "finish" and layer.polygon]
+    if not candidates:
+        return False
     layer = min(candidates, key=lambda layer: Polygon(layer.polygon).distance(face_shape))
     stations = [(x - origin[0]) * tx + (y - origin[1]) * ty for x, y in panel.outline]
     start, end = min(stations), max(stations)
@@ -56,3 +61,4 @@ def add_paneling_substrates(model, element, panel):
             outline=ring(panel.outline), thickness_m=thickness, replaces_wall_finish=False,
             pieces=tuple((ring(outline), bottom, top) for outline, bottom, top in panel.pieces)))
         consumed += thickness
+    return True

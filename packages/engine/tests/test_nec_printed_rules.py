@@ -398,6 +398,61 @@ def test_bath_zone_reports_the_bask_outlet_and_never_fails(catlin_model_ro):
     assert any("ED-M-BATH2-TUB-RC" in f.message for f in found)
 
 
+def test_a_shower_is_found_by_its_type_whatever_its_tag():
+    from typehaus.checks.mep.electrical_bath_zone import bath_receptacle_zone
+
+    def verdict(symbol):
+        fixture = SimpleNamespace(tag="FX-Bath1-WET", element_kind="Fixture", type_ref="T")
+        placed = SimpleNamespace(tag=fixture.tag, storey="main", position=(0.5, 0.5),
+                                 footprint=((0, 0), (1, 0), (1, 1), (0, 1)))
+        types = [SimpleNamespace(tag="T", plan_symbol=symbol)]
+        plan = SimpleNamespace(all_elements=lambda: [fixture],
+                               library=SimpleNamespace(fixture_types=types))
+        model = SimpleNamespace(canvas_objects=[placed], rooms=[])
+        return [f.result.value for f in bath_receptacle_zone(
+            SimpleNamespace(plan=plan, model=model))]
+
+    assert verdict("shower") == ["pass"]             # no receptacle stands near it
+    assert verdict("toilet") == ["not_applicable"]
+    assert verdict(None) == ["unknown"]              # nothing says it is not a tub
+
+
+def test_only_a_cooking_range_takes_the_range_rule():
+    """210.19(C) is read off the appliance on the circuit, not the word in its description."""
+    from typehaus.checks.mep.electrical_circuit_sizing import _serves_a_range
+    from typehaus.library.placeables.appliances import STARTER_APPLIANCE_TYPES
+
+    outlet = SimpleNamespace(tag="ED-1", element_kind="ElectricalDevice")
+
+    def serves(type_ref):
+        unit = SimpleNamespace(tag="AP-1", element_kind="Appliance", type_ref=type_ref,
+                               plugs_into=("ED-1",))
+        plan = SimpleNamespace(all_elements=lambda: [outlet, unit], library=SimpleNamespace(
+            appliance_types=STARTER_APPLIANCE_TYPES))
+        return _serves_a_range(SimpleNamespace(plan=plan), [outlet])
+
+    assert serves("APPL-ELECTRIC-RANGE")
+    assert not serves("APPL-GAS-RANGE")          # its 120 V circuit runs the ignition
+    assert not serves("APPL-MICROWAVE-OTR")      # "Over-the-range microwave"
+
+
+def test_a_dishwasher_is_found_by_its_type_whatever_it_is_called():
+    from typehaus.checks.mep.electrical_gfci_appliances import _items
+    from typehaus.model.nec import NEC
+
+    def items(symbol, name):
+        placed = SimpleNamespace(kind="Appliance", tag="AP-DW", type_ref="T", storey="main",
+                                 footprint=((0, 0), (1, 0), (1, 1), (0, 1)))
+        types = [SimpleNamespace(tag="T", plan_symbol=symbol, name=name, needs=())]
+        plan = SimpleNamespace(library=SimpleNamespace(appliance_types=types), storeys=(),
+                               by_tag=lambda tag: None)
+        found = _items(SimpleNamespace(plan=plan, model=SimpleNamespace(canvas_objects=[placed])))
+        return [item.reason.split(" (")[0] for item in found]
+
+    assert items("dishwasher-bar-handle", "Bar handle model 100") == [NEC.GFCI_DISHWASHER]
+    assert items(None, "Towel dryer") == []
+
+
 def test_no_heat_pump_unit_is_in_a_bath_zone(catlin_model_ro):
     report = run_from_model(catlin_model_ro, [], tier=Tier.ADVISORY,
                             only="electrical.bath_hvac_zone")

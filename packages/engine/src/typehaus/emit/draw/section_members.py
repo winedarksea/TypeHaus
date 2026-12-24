@@ -1,4 +1,4 @@
-"""Cut framing members — floors, walls, roofs — for the section (→ 30 §Details).
+"""Cut framing members — floors, walls, roofs — for the section.
 
 Split out of ``section.py`` unchanged. A member either crosses the cut plane (draw its
 section face, sized from its profile) or runs *along* it at a station (draw its elevation,

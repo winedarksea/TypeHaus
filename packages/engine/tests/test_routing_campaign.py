@@ -75,7 +75,7 @@ def test_a_run_whose_system_names_no_trade_is_reported_rather_than_placed() -> N
     ``order_targets`` gives it ``trade=""``; the CLI lists it as skipped. Dropping it
     silently would lose a run, and slotting it somewhere would decide on no evidence.
     """
-    from typehaus.resolve.model import ResolvedModel, ResolvedPipeRun
+    from typehaus.resolve.model import ResolvedConduitRun, ResolvedModel, ResolvedPipeRun
 
     class _Plan:
         storeys = ()
@@ -94,6 +94,13 @@ def test_a_run_whose_system_names_no_trade_is_reported_rather_than_placed() -> N
         diameter_m=inch(1).meters, z_start_m=0.0, z_end_m=0.0, length_m=1.0, z_m=(0.0, 0.0)))
     targets = order_targets(model)
     assert [(t.tag, t.trade) for t in targets] == [("PR-X", "")]
+
+    # A raceway's size is its trade size, so "biggest first" can tell two apart.
+    model.conduits.extend(ResolvedConduitRun(
+        uid=tag, tag=tag, storey="basement", path=((0, 0), (1, 0)), trade_size_m=size,
+        z_start_m=0.0, z_end_m=0.0, length_m=1.0) for tag, size in (("CD-A", 0.02), ("CD-B", 0.05)))
+    assert {t.tag: t.size_m for t in order_targets(model, trades=["conduit"])} == {
+        "CD-A": 0.02, "CD-B": 0.05}
 
 
 # --- the ledger --------------------------------------------------------------------------
@@ -174,6 +181,7 @@ def test_the_same_run_is_never_lifted_twice_in_one_campaign() -> None:
     assert any("a loop rather than a search" in reason for _tag, reason in result.skipped)
     laid = [p.tag for p in result.accepted]
     assert len(laid) == len(set(laid)), "a run was laid twice"
+    assert result.termination == "1 of 2 targets laid; 1 skipped"
 
 
 def test_the_budget_is_a_count_and_a_spent_budget_refuses_with_the_reason() -> None:

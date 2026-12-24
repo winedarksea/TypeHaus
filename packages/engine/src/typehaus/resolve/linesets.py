@@ -49,7 +49,7 @@ class ResolvedLineset:
 def lineset_standard(plan: Any) -> Any | None:
     from typehaus.model.linesets import LinesetStandard
 
-    return next((el for el in plan.all_elements() if isinstance(el, LinesetStandard)), None)
+    return plan.standard(LinesetStandard)
 
 
 def lineset_section(plan: Any, run: Any) -> tuple[str | None, float]:

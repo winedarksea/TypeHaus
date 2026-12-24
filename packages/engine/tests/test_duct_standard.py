@@ -30,13 +30,12 @@ def _standard(**kw) -> DuctStandard:
 def _plan(*elements, products=()):
     library = SimpleNamespace(product=lambda ref: ref if ref in products else None,
                               equipment_types=())
-    return SimpleNamespace(all_elements=lambda: list(elements), library=library)
+    return SimpleNamespace(all_elements=lambda: list(elements), library=library,
+                           standard=lambda _cls: elements[0] if elements else None)
 
 
-def test_one_standard_and_real_products():
+def test_the_standard_names_real_products():
     assert _read(_plan())[0] is None
-    _, two = _read(_plan(_standard(), _standard(tag="DS2")))
-    assert two and "at most one" in two[0].message
     named = _standard(sealant_product_ref="PROD-X")
     standard, findings = _read(_plan(named))
     assert standard is None and "names no product 'PROD-X'" in findings[0].message

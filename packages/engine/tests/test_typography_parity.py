@@ -1,4 +1,4 @@
-"""The engine and the viewer must letter a detail the same (→ 30 §Details).
+"""The engine and the viewer must letter a detail the same.
 
 ``DetailCanvas`` draws the same ``Scene`` the PDF/DXF writers do. Its sizing constants
 (``CHAR_ASPECT``, ``TEXT_PT``, and friends) used to be a second, hand-authored copy in

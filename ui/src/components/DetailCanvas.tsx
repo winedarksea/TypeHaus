@@ -1,7 +1,7 @@
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { DetailAnnotationSpec, DetailPayload } from "../engine/EngineClient";
 
-// Client-side renderer for a transition-detail scene (→ 11b). The engine ships scene JSON
+// Client-side renderer for a transition-detail scene. The engine ships scene JSON
 // (emit/draw/scene.py) — not opaque SVG — so every node is hit-testable here, the read-only
 // v1 viewer and the future permit-ready editor sharing one contract. Six drawable node kinds
 // map to SVG DOM; each carries its `data-uid` for the hit-test → PatchOp editor hook.

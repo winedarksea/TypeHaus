@@ -329,6 +329,9 @@ def _emit_registers_equipment_devices(f: Any, body: Any, model: ResolvedModel,
             product_type = type_collections.get(element.element_kind, {}).get(
                 getattr(element, "type_ref", None))
             resolved_item = resolved.get(element.uid)
+            if (element.element_kind in type_collections and resolved_item is None
+                    and element.position is None):
+                continue  # hosted on a wall that was not built: it stands nowhere
             if element.element_kind == "Register":
                 _emit_register(f, body, element, storey, storeys, project_uuid, product_type,
                                resolved_item,

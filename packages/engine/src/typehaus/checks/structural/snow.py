@@ -104,9 +104,8 @@ def _discharge_strip(edge: tuple[float, float, float, float], label: str, reach_
 def _lower_surfaces(ctx: CheckContext, upper) -> list[tuple[str, object, float]]:
     """Everything sliding snow off ``upper`` could land *on*: (tag, polygon, top elevation).
 
-    Roofs below this one, plus horizontal glazing panels — the breezeway canopy is the case
-    that motivated this check, and a polycarbonate sheet is precisely the surface an impact
-    load matters for.
+    Roofs below this one, plus horizontal glazing panels: a polycarbonate canopy sheet is
+    precisely the surface an impact load matters for.
     """
     from shapely.geometry import Polygon
 
@@ -212,9 +211,6 @@ def rafter_span(ctx: CheckContext) -> list[Finding]:
     if ground is None:
         return [_unknown(cid, "the site declares no ground_snow_load_psf, so no rafter span "
                               "table applies")]
-    if abs(ground - 50.0) > 1e-6:
-        return [_unknown(cid, f"the rafter span table here is published at 50 psf ground "
-                              f"snow and this site carries {ground:.0f} psf")]
 
     out: list[Finding] = []
     for roof in ctx.model.roofs:
@@ -228,6 +224,11 @@ def rafter_span(ctx: CheckContext) -> list[Finding]:
                 ctx, cid, item_id("rafter", roof.tag),
                 f"roof {roof.tag} resolves no rafters (trussed, or framed on a ridge beam)",
                 (roof.tag,), code="IRC R802.4"))
+            continue
+        if abs(ground - 50.0) > 1e-6:
+            out.append(_unknown(cid, f"roof {roof.tag}: the rafter span table here is published "
+                                     f"at 50 psf ground snow and this site carries {ground:.0f} "
+                                     "psf", (roof.tag,)))
             continue
         profile = rafters[0].profile
         spacing_in = round(_spacing_in(roof, rafters), 1)

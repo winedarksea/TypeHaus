@@ -682,7 +682,7 @@ def _dowel_anchorage(pier: _Pier, cage: _Cage, fc_psi: float) -> LimitState | No
     """
     from typehaus.resolve.rebar.detailing import (
         development_length_in,
-        hooked_development_length_in,
+        hooked_development_in,
     )
 
     if pier.base_thickness_in <= 0.0:
@@ -724,8 +724,7 @@ def _dowel_anchorage(pier: _Pier, cage: _Cage, fc_psi: float) -> LimitState | No
             combination=W.NO_LOAD[0],
             working=W.anchorage_wall_steps(dev, simplified, stem, authored,
                                            min(authored, stem), refused))
-    ldh = hooked_development_length_in(cage.bar, fc_psi, enclosed_by_ties=True,
-                                       confined=True)
+    ldh = hooked_development_in(cage.bar, fc_psi, psi_r_one=True, psi_o_one=True)
     # The PAD's cover, not the column's: until 2026-09-23 this read the column cage's 2" and
     # credited the hook 1" of the pad's 3" bottom cover.
     cover_in = pier.base_cover_in if pier.base_cover_in is not None else _cover_in(pier)
@@ -1078,6 +1077,7 @@ def _moment_column(pier: _Pier, area: float, ratio: float, shape: str, demand: f
             Quantity("guard_base_moment_Mu", guard_mu, "lb-ft", 1.0),
             Quantity("phi_Mn", phi_mn, "lb-ft", 1.0),
             Quantity("cover", cover_in, "in", 0.125),
+            *W.joint_inputs(pier, entry, cage.bar),
         ),
         limit_states=states, notes=notes, element_tags=(pier.tag,),
         bases=_bases() if pier.deck_dead_lb is not None else ())

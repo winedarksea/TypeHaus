@@ -329,7 +329,8 @@ def _record(ctx: EngineeringContext, pier: _Pier, base) -> EngineeringRecord:  #
             "propped stem's 4EI/H and 3EI/H that the wall-top note below describes. The soil's "
             "own prop does not restrain a wind-loaded stem.")
     notes.append(base.not_graded)
-    notes += _serviceability_notes(pier, column, graded)
+    notes += _serviceability_notes(
+        pier, column, graded, ctx.seismic_design_category)
 
     inputs = (
         Quantity("column_height", column.length_in, "in", 0.125),
@@ -371,7 +372,21 @@ def _record(ctx: EngineeringContext, pier: _Pier, base) -> EngineeringRecord:  #
                  f"{graded.label}; {worst.name} governs at {worst.ratio:.2f}"))
 
 
-def _serviceability_notes(pier: _Pier, column: _Column, graded: _Point) -> list[str]:
+def _seismic_note(pier: _Pier, category: str | None, other_lb: float) -> str:
+    """What the site's design category asks; ``other_lb`` is the larger wind or guard shear."""
+    if category != "A":
+        return (f"SEISMIC, not graded: the site's seismic design category is "
+                f"{category or 'not stated'}, and this record runs wind and guard loads only.")
+    notional = 0.01 * pier.dead_lb
+    return ("SEISMIC: the site is SDC A, where ASCE 7-16 §11.7 sends the structure to §1.4's "
+            f"minimum lateral force, 0.01 x the {pier.dead_lb:,.0f} lb dead load = "
+            f"{notional:,.0f} lb on this column, {'under' if notional <= other_lb else 'OVER'} "
+            f"the {other_lb:,.0f} lb larger of the wind and guard shears; no seismic case is "
+            "graded.")
+
+
+def _serviceability_notes(pier: _Pier, column: _Column, graded: _Point,
+                          category: str | None) -> list[str]:
     """Head drift and the seismic statement (review B-12), and which Pc is graded (B-11)."""
     length = column.length_in
 
@@ -389,13 +404,9 @@ def _serviceability_notes(pier: _Pier, column: _Column, graded: _Point) -> list[
         f"HEAD DRIFT, service loads, flexible base: {guard:.3f}\" under the 200 lb guard load "
         f"(H/{length / guard:,.0f}) and {wind:.3f}\" under the {wind_shear:,.0f} lb ASD wind "
         f"shear at the head (H/{length / wind:,.0f}), by P L^3/3EI + P L^2/k_theta on the "
-        f"authored EI and the graded spring; the movement gap to the house is in the "
-        f"N-S direction, where the base is in-plane and stiffer still. No code drift limit is "
-        f"applied: IRC R301 sets none for a deck column.",
-        "SEISMIC: the lot is SDC A (`notes/balcony_moment_columns.md` §9), where ASCE 7-16 §11.7 "
-        "sends the structure to §1.4's minimum lateral force 0.01 W — about 50 lb per column "
-        "(§9 there) — against the wind and guard shears above; wind governs and no seismic "
-        "case is graded.",
+        f"authored EI and the graded spring. No code drift limit is applied: IRC R301 "
+        f"sets none for a deck column.",
+        _seismic_note(pier, category, max(wind_shear, 200.0)),
         "WHICH Pc IS GRADED: the series form Pc = Pc_rigid / (1 + 3/R), which keeps deck_post's "
         "k 2.1 as the rigid end and so counts the real-fixity allowance twice. The exact "
         f"flagpole-on-spring root (k {graded.k_exact:.2f}) is printed beside it and is the less "

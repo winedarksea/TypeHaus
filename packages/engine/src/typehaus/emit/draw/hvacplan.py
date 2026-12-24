@@ -1,4 +1,4 @@
-"""HVAC plan → drawing IR (→ 20 §Drawing IR, Permit-ready plan set Phase 3).
+"""HVAC plan → drawing IR.
 
 One sheet per storey owning a duct, a register, an air machine or floor heat. Ducts draw as a
 double-line plan rectangle (``rect_between``, the resolver's own wall-band helper);

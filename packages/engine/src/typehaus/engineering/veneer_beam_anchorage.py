@@ -43,8 +43,8 @@ def hooked_anchorage(*, bar: int, count: int, width_in: float, cover_in: float,
     ahs = count * BARS[bar].area_in2
     tied = bar <= _MAX_TIE_CREDIT_BAR and tie_area_in2 >= _ATH_FRACTION * ahs - _TOL_IN
     psi_r_one, covered = spacing >= 6.0 * db or tied, side_cover_in >= 6.0 * db
-    ldh = hooked_development_in(bar, fc_psi, confined_spacing=psi_r_one,
-                                side_cover_ok=covered, epoxy=epoxy)
+    ldh = hooked_development_in(bar, fc_psi, psi_r_one=psi_r_one,
+                                psi_o_one=covered, epoxy=epoxy)
     return ldh, spacing, psi_r_one, covered
 
 

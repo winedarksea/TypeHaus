@@ -1,4 +1,4 @@
-"""Type:Haus shared library — the community contribution seam (→ 02 §Git topology).
+"""Type:Haus shared library — the community contribution seam.
 
 Assemblies, materials, and types here are referenced by house plans via ``from library
 import ...``. Each item is declarative wherever possible so the dialect trust claim holds.
@@ -100,14 +100,22 @@ from typehaus.library.doors import (
     STANDARD_DOOR_TYPES,
 )
 from typehaus.library.electrical import ALL_ELECTRICAL_DEVICE_TYPES
+from typehaus.library.grounding import GROUNDING_DEVICE_TYPES, GROUNDING_PRODUCTS
 from typehaus.library.hardware import STRUCTURAL_HARDWARE
+from typehaus.library.hardware.strut import STRUT_PRODUCTS
 from typehaus.library.hvac import (
     ALL_DUCT_PRODUCT_TYPES,
     ALL_REGISTER_TYPES,
     ALL_VENTILATION_EQUIPMENT_TYPES,
 )
+from typehaus.library.joists import JOIST_FLANGE_ALLOWANCES, JOIST_HOLE_CHARTS
 from typehaus.library.materials import ALL_MATERIALS
-from typehaus.library.overrides import with_product_refs
+from typehaus.library.overrides import (
+    with_house_rows,
+    with_product_refs,
+    with_replacements,
+    with_updates,
+)
 from typehaus.library.placeables import (
     CHAISE_NAMMARO,
     ELECTRIC_HOIST_PA200,
@@ -146,7 +154,12 @@ from typehaus.library.window_wells import (
 from typehaus.library.windows import WINDOW_TYPES_16_INCH_MODULE
 
 __all__ = [
+    "JOIST_FLANGE_ALLOWANCES",
+    "JOIST_HOLE_CHARTS",
+    "with_house_rows",
     "with_product_refs",
+    "with_replacements",
+    "with_updates",
     "TREX_ENHANCE_BASICS",
     "TREX_ENHANCE_BASICS_BOARD_WIDTH",
     "TREX_ENHANCE_BASICS_DECK_LAYER",
@@ -190,6 +203,7 @@ __all__ = [
     "GWB_LINING_HALF",
     "ALL_MATERIALS",
     "STRUCTURAL_HARDWARE",
+    "STRUT_PRODUCTS",
     "HOUSE_WALL_2X4_WITH_CI",
     "HOUSE_WALL_2X6_WITH_ZIPR",
     "HOUSE_WALL_2X6_ZIP_VINYL",
@@ -254,6 +268,7 @@ __all__ = [
     "BLOCK_WELL_STANDARD", "CAST_WELL_ROW",
     "WINDOW_WELL_ROWS", "WINDOW_WELL_COVER", "WINDOW_WELL_LADDER", "WINDOW_WELL_PRODUCTS",
     "ALL_ELECTRICAL_DEVICE_TYPES",
+    "GROUNDING_DEVICE_TYPES", "GROUNDING_PRODUCTS",
     "ALL_REGISTER_TYPES",
     "ALL_DUCT_PRODUCT_TYPES",
     "ALL_VENTILATION_EQUIPMENT_TYPES",

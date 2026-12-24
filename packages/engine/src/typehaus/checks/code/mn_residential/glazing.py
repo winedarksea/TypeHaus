@@ -13,7 +13,7 @@ invent a hazardous location, and it will never assume ordinary glass is safety g
 
 from __future__ import annotations
 
-from typehaus.checks.code.mn_residential._common import _fail, _pass, _unknown
+from typehaus.checks.code.mn_residential._common import _fail, _pass, _unknown, floor_offset_m
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, not_applicable
 from typehaus.model.enums import Occupancy
@@ -53,7 +53,8 @@ def safety_glazing(ctx: CheckContext) -> list[Finding]:
     """
     cid = "code.R308_4_safety_glazing"
     out: list[Finding] = []
-    for opening, spec, reasons in _glazed_openings(ctx):
+    examined = list(_glazed_openings(ctx))
+    for opening, spec, reasons in examined:
         if reasons is None:
             out.append(_unknown(cid, f"{opening.tag} resolves no window type, host wall and "
                                 "storey, so its hazardous-location status cannot be decided",
@@ -74,6 +75,8 @@ def safety_glazing(ctx: CheckContext) -> list[Finding]:
                 out.append(_fail(cid, f"{opening.tag} ({spec.tag}) sits in a hazardous "
                                  f"location ({why}) with ordinary glazing; R308.4 requires "
                                  "tempered or laminated glass", (opening.tag,), clause))
+    if not examined:
+        return [_unknown(cid, "no glazed door or window is drawn", (), "R308.4")]
     if not out:
         return [_pass(cid, "no glazing sits in an R308.4 hazardous location", "R308.4")]
     return out
@@ -144,7 +147,7 @@ def _hazard_reasons(ctx, opening, wall, storey, window_type, wall_doors, storey_
                     stair_lines, point_type):
     """Every R308.4 clause that makes this opening's location hazardous."""
     reasons: list[tuple[str, str]] = []
-    sill = opening.sill_m
+    sill = opening.sill_m + floor_offset_m(ctx, wall)
     head = sill + opening.height_m
     area_sf = opening.width_m * opening.height_m * _SF_PER_M2
 
@@ -181,7 +184,7 @@ def _hazard_reasons(ctx, opening, wall, storey, window_type, wall_doors, storey_
         if point is not None:
             centre = point_type(*point)
             floor_z = storey.elevation.meters
-            bottom_z = _exposed_bottom_z(wall, opening, floor_z + sill)
+            bottom_z = _exposed_bottom_z(wall, opening, wall.base_ref_z_m + opening.sill_m)
             for line, stair_tag, tread_z in stair_lines:
                 # Only a tread near this storey's floor plane is beside this window; a
                 # flight two storeys down is 60" away in plan and nowhere near in space.

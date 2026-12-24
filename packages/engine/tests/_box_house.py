@@ -4,7 +4,7 @@ N-1..N-4 counter-clockwise from the origin; W-101 south (west→east), W-102 eas
 W-104 west; D-101 and WIN-102 on W-101, WIN-103 centred on W-102; RM-Main seeded at
 (12', 10') with AL-Main in it; FS-MAIN bears on W-101/W-103. Lap siding over ZIP, so a
 window takes the picture-frame casing. For tests whose stations were hand-worked on that
-box, now that the starter is a full Cape (AGENTS.md: the ``starter`` marker).
+box rather than on the full starter (AGENTS.md: the ``starter`` marker).
 """
 
 from __future__ import annotations

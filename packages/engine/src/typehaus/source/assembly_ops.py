@@ -1,4 +1,4 @@
-"""Assembly-editor write flows (WP2.4d/e, → 21b feature 7).
+"""Assembly-editor write flows (WP2.4d/e).
 
 The assembly inspector's editor mode is *clone-and-tweak*: duplicate a picker entry — a
 ``library/`` preset or a project-owned assembly — into ``plan/assemblies.py`` as an inline
@@ -10,7 +10,7 @@ reorder, thickness bumps, material swaps — is a plain ``update`` op on the emi
 
 The blank-builder + inline-material affordances (WP2.4e) share this path: a new ``Material(...)``
 is one ``add`` op to the project materials list; a blank assembly is a duplicate of an empty
-stack. No schema change — the model already carries every authored field (→ 10).
+stack. No schema change — the model already carries every authored field.
 """
 
 from __future__ import annotations
@@ -27,7 +27,7 @@ from typehaus.source.macros import MacroError
 from typehaus.source.ops import PatchOp, RawExpr
 from typehaus.source.serialize import element_add_op, value_source
 
-# Project source files the editor writes to (never ``library/``, → 21b feature 7).
+# Project source files the editor writes to (never ``library/``).
 ASSEMBLIES_FILE = "plan/assemblies.py"
 ASSEMBLIES_LIST = "ASSEMBLIES"
 MATERIALS_LIST = "MATERIALS"
@@ -37,7 +37,7 @@ def duplicate_assembly(plan: PlanModel, source_tag: str, new_tag: str) -> Mutati
     """Copy assembly ``source_tag`` (library or project) into project source as ``new_tag``.
 
     Variants are flattened against their base first, so the duplicate is a self-contained
-    declaration the editor can tweak without chasing ``variant_of`` (→ 11 §Wall variation).
+    declaration the editor can tweak without chasing ``variant_of``.
     """
     if new_tag == source_tag:
         raise MacroError("duplicate needs a new tag distinct from the source")
@@ -122,7 +122,7 @@ def blank_assembly(plan: PlanModel, new_tag: str) -> MutationResult:
     """Start a new assembly from an empty stack (WP2.4e).
 
     The no-STRUCTURE-layer state is intentionally authored — it surfaces as a visible
-    integrity finding on the next resolve, never a silent invalid (→ 21b WP2.4e), so the
+    integrity finding on the next resolve, never a silent invalid, so the
     editor can guide the user to add layers rather than blocking the create.
     """
     if plan.library.assembly(new_tag) is not None:

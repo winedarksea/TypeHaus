@@ -148,7 +148,7 @@ def gate_prisms(bbox: tuple[float, float, float, float], gates: Gate | Sequence[
             shape = narrow if mine else wide
             for lane in mine:
                 shape = shape.difference(lane)
-            out.append(HardPrism(tag="SUPPLY-GATE", kind="avoid", footprint=shape,
+            out.append(HardPrism(tag="SUPPLY-GATE", kind="gate", footprint=shape,
                                  z0_m=z0, z1_m=z1))
     return out
 

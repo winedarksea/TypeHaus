@@ -1,4 +1,4 @@
-"""Foundation plan builder — real S-100 (Permit-ready plan set Phase 1, → 20)."""
+"""Foundation plan builder — real S-100 (Permit-ready plan set Phase 1)."""
 
 from __future__ import annotations
 

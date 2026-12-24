@@ -10,7 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-from typehaus.engineering.item import EngineeringRecord, Figure, NotCovered, Step, num
+from typehaus.engineering.item import EngineeringRecord, Figure, NotCovered, Quantity, Step, num
 
 #: A row that is a length or a section property: no load combination applies to it.
 NO_LOAD = ("none: a length or a section property, independent of the load combination", ())
@@ -223,7 +223,29 @@ def detailing_steps(name: str, pier_area: float, steel: float, minimum_steel: fl
                  "ACI 318-19 R22.4.2"))
 
 
+def joint_inputs(pier: Any, dowel: Any, cage_bar: int) -> tuple[Quantity, ...]:
+    """What the dowel's lap and anchorage rows read off the pour below, fingerprinted: they
+    rarely govern, so thinning the pad would otherwise leave a seal fresh. 0 is unauthored;
+    a dowel with no row of its own is the column's bar."""
+    def inches(field: str) -> float:
+        length = getattr(dowel, field, None)
+        return float(length.inches) if length is not None else 0.0
+
+    return (Quantity("base_thickness", pier.base_thickness_in, "in", 0.125),
+            Quantity("base_cover", pier.base_cover_in or 0.0, "in", 0.125),
+            Quantity("base_fc", pier.base_fc_psi or 0.0, "psi", 1.0),
+            Quantity("dowel_bar", float(getattr(dowel, "bar", cage_bar)), "bar no.", None),
+            Quantity("dowel_embedment", inches("embedment"), "in", 0.125),
+            Quantity("dowel_projection", inches("projection"), "in", 0.125))
+
+
 LABELS = {
+    "base_thickness": "depth of the pour below: the pad, the footing or the wall's stem",
+    "base_cover": "clear cover in the pour below (0: none stated)",
+    "base_fc": "concrete strength f'c of the pour below (0: none stated)",
+    "dowel_bar": "dowel bar size (#)",
+    "dowel_embedment": "dowel embedment authored below the joint (0: none)",
+    "dowel_projection": "dowel projection authored above the joint (0: none)",
     "column_diameter": "column diameter D",
     "column_height": "column height above the joint, l_u",
     "gross_area": "gross area of the section A_g",

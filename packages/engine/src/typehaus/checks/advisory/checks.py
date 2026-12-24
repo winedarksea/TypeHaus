@@ -1,4 +1,4 @@
-"""Advisory checks — design intelligence, warn-only, reasoning shown (→ 12 §checks/advisory).
+"""Advisory checks — design intelligence, warn-only, reasoning shown.
 
 Opinions with arithmetic behind them, never authority. Each finding states *why* and is
 individually suppressible in preferences.toml.
@@ -57,7 +57,7 @@ def window_size_variety(ctx: CheckContext) -> list[Finding]:
 @check(Tier.ADVISORY, "advisory.control_continuity")
 def control_layer_continuity(ctx: CheckContext) -> list[Finding]:
     """Warn where a tagged control layer dead-ends at a condition whose transition does
-    not declare continuity (walks junctions and stack edges, → 11b).
+    not declare continuity (walks junctions and stack edges).
 
     The binding is the first match, as the drawing reads it. A paint coat's vapour tag is
     not a layer that continues across a floor line, so an assembly carrying only coatings
@@ -373,7 +373,7 @@ def clearance_overlap(ctx: CheckContext) -> list[Finding]:
                 item = furniture.get(element.type_ref)
             else:
                 continue
-            if item is None:
+            if item is None or placed_xy(ctx.model, element) is None:
                 continue
             footprint = tuple(value.meters for value in item.footprint)
             clearance = (tuple(value.meters for value in item.clearance)

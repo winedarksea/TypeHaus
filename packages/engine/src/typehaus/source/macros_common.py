@@ -1,7 +1,7 @@
 """What every macro module shares: the error type, the snap/collinearity tolerances, and the
 lookup + coordinate helpers that turn authored plan source into meters and back.
 
-Split out of :mod:`typehaus.source.macros` (→ 21b §Room macros). The seam is dependency
+Split out of :mod:`typehaus.source.macros`. The seam is dependency
 direction, not topic: this module imports no sibling macro module, so wall, opening, and
 placeable macros can all lean on it without a cycle. Coordinates are emitted as
 :class:`RawExpr` ``pt(...)`` here and nowhere else, which is what keeps a mutation from
@@ -54,18 +54,6 @@ def _nodes(plan: PlanModel, storey: str) -> list[Node]:
 
 def _walls(plan: PlanModel, storey: str) -> list[Wall]:
     return [e for e in plan.storey_elements(storey) if isinstance(e, Wall)]
-
-
-def _next_tag(existing: list, prefix: str) -> str:
-    used = set()
-    for el in existing:
-        t = el.tag
-        if t.startswith(prefix) and t[len(prefix):].isdigit():
-            used.add(int(t[len(prefix):]))
-    n = 1
-    while n in used:
-        n += 1
-    return f"{prefix}{n}"
 
 
 def _plan_tags(plan: PlanModel) -> set[str]:

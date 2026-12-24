@@ -1,4 +1,4 @@
-"""Furring/strapping: the battens a FURRING layer's ``FramingSpec`` names (→ 11 §Framing).
+"""Furring/strapping: the battens a FURRING layer's ``FramingSpec`` names.
 
 A ``FramingSpec`` on a FURRING layer is an authored statement that the layer is *sticks of
 lumber on a grid* — 1x4 strapping over the sheathing of a rainscreen wall, horizontal

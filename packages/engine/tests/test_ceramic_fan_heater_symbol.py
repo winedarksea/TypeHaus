@@ -3,8 +3,9 @@
 import numpy as np
 import pytest
 
-from typehaus.model.canvas import _symbol_geometry, model_symbol_for
+from typehaus.model.canvas import _symbol_geometry
 from typehaus.model.placeable_symbols import model_parts
+from typehaus.model.symbol_lookup import model_symbol_for
 
 
 def test_plant_heater_uses_detailed_model_with_existing_planning_envelope(catlin_plan):

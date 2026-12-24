@@ -92,6 +92,17 @@ def test_nothing_penetrates_catlins_roof_and_the_evidence_says_why(catlin_model_
     assert "stop" in item[0].label
 
 
+def test_the_roofer_is_told_of_each_vent_through_the_starters_roof(starter_dir) -> None:
+    from typehaus.resolve import resolve
+    from typehaus.source import load_plan
+
+    model, _findings = resolve(load_plan(starter_dir).plan)
+    (item,) = [i for i in handoff_items(model, _visit("roofing"))
+               if i.id == "roof_penetrations"]
+    assert item.element_tags == ("VR-LAUNDRY-vent-TERM", "VR-RADON-radon-TERM",
+                                 "VR-STACK-vent-TERM")
+
+
 def test_the_braced_wall_item_carries_the_lengths_s103_prints(catlin_model_ro) -> None:
     """The framer's list and S-103 quote one number — the panels are modelled now, so the
     item states what R602.10.3 asks of each storey and what stands on it."""

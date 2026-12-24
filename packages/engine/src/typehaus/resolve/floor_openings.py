@@ -157,23 +157,28 @@ class OpeningFrame:
 def opening_frames(model: ResolvedModel, system: FloorSystem, along_x: bool,
                    boundaries: list[float], ends, depth_m: float,
                    deck: tuple[float, float] = (-1e9, 1e9), seat_z: float | None = None):
-    """``(frames, findings)`` for every opening of ``system``; ``frames`` is None on error."""
+    """``(frames, findings)`` for every opening of ``system``.
+
+    An opening that is no axis-aligned rectangle is reported and left uncut: the floor stands
+    without it. ``frames`` is None where a header has nothing to bear on."""
     member = system.joists.member
     trimmer_profile = opening_trimmer_profile(member, depth_m)
     ply_width = cross_section(trimmer_profile).width_m
     frames: list[OpeningFrame] = []
+    findings: list[Finding] = []
     for opening_tag in system.openings:
         opening = model.plan.by_tag(opening_tag)
         if not isinstance(opening, FloorOpening):
             continue
         box = _rectangular_opening_box(opening)
         if box is None:
-            return None, [Finding(
+            findings.append(Finding(
                 severity=Severity.ERROR, check_id="integrity.floor_opening_shape",
-                message=f"floor {system.tag} only frames axis-aligned rectangular "
-                        f"opening {opening.tag}",
+                message=f"floor {system.tag} frames only axis-aligned rectangular openings; "
+                        f"{opening.tag} is not one, so it is not cut",
                 element_tags=(system.tag, opening.tag), result=Result.FAIL,
-            )]
+            ))
+            continue
         minx, maxx, miny, maxy = box
         setback = sum(layer_depth_m(model.plan.library, layer) for layer in opening.lining)
         perp0, perp1 = (miny, maxy) if along_x else (minx, maxx)
@@ -191,7 +196,7 @@ def opening_frames(model: ResolvedModel, system: FloorSystem, along_x: bool,
                 profile_for_span=lambda span: opening_header_profile(span, depth_m, member),
             ) for found, edge, sign in zip(carriers, (axis0, axis1), (-1, 1), strict=True))
         except ValueError as error:
-            return None, [Finding(
+            return None, [*findings, Finding(
                 severity=Severity.ERROR, check_id="integrity.floor_opening_header_bearing",
                 message=f"floor {system.tag} opening {opening.tag}: {error}",
                 element_tags=(system.tag, opening.tag), result=Result.FAIL)]
@@ -216,7 +221,7 @@ def opening_frames(model: ResolvedModel, system: FloorSystem, along_x: bool,
             opening, minx, maxx, miny, maxy, perp0, perp1, axis0, axis1, headers, runs,
             carriers, packs, plies, trimmer_profile, band, header_runs, setback,
             cross_section(member).width_m / 2.0))
-    return [_stop_at_neighbour_bearing(frame, frames) for frame in frames], []
+    return [_stop_at_neighbour_bearing(frame, frames) for frame in frames], findings
 
 
 def _header_meets_pack(runs, band_lo: float, band_hi: float) -> bool:

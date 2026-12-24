@@ -1,4 +1,4 @@
-"""Frozen Pydantic base for all model objects (→ 10 §Element model)."""
+"""Frozen Pydantic base for all model objects."""
 
 from __future__ import annotations
 

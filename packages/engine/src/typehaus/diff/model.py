@@ -1,4 +1,4 @@
-"""DiffElem — the neutral element record both sides of a diff are projected onto (→ 20)."""
+"""DiffElem — the neutral element record both sides of a diff are projected onto."""
 
 from __future__ import annotations
 

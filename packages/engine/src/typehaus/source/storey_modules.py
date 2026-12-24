@@ -24,34 +24,41 @@ TAG_RE = re.compile(r"^[a-z][a-z0-9_]*$")
 ELEMENT_LISTS = ("NODES", "WALLS", "OPENINGS", "ROOMS", "STAIRS", "FLOOR_OPENINGS")
 
 
-def _declares_storey(source: str) -> bool:
+def _declared_tag(source: str) -> str | None:
+    """The tag of a module-level ``STOREY = Storey(...)``; "" when it is not a literal."""
     try:
         tree = ast.parse(source)
     except SyntaxError:
-        return False
+        return None
     for node in tree.body:
         if (isinstance(node, ast.Assign) and len(node.targets) == 1
                 and isinstance(node.targets[0], ast.Name) and node.targets[0].id == "STOREY"
                 and isinstance(node.value, ast.Call) and isinstance(node.value.func, ast.Name)
                 and node.value.func.id == "Storey"):
-            return True
-    return False
+            tag = next((k.value for k in node.value.keywords if k.arg == "tag"), None)
+            literal = isinstance(tag, ast.Constant) and isinstance(tag.value, str)
+            return tag.value if literal else ""
+    return None
 
 
-def discover(house_dir: Path) -> list[Path]:
-    """Editable ``plan/storeys/*.py`` files with a module-level ``STOREY = Storey(...)``."""
+def _declaring(house_dir: Path) -> list[tuple[Path, str, bool]]:
+    """``(path, storey tag, editable)`` for every ``plan/storeys/*.py`` declaring a storey."""
     root = house_dir / "plan" / "storeys"
-    if not root.is_dir():
-        return []
     found = []
-    for path in sorted(root.glob("*.py")):
+    for path in sorted(root.glob("*.py")) if root.is_dir() else ():
         try:
             source = path.read_text()
         except OSError:
             continue
-        if is_editable(source) and _declares_storey(source):
-            found.append(path)
+        tag = _declared_tag(source)
+        if tag is not None:
+            found.append((path, tag, is_editable(source)))
     return found
+
+
+def discover(house_dir: Path) -> list[Path]:
+    """Editable ``plan/storeys/*.py`` files with a module-level ``STOREY = Storey(...)``."""
+    return [path for path, _tag, editable in _declaring(house_dir) if editable]
 
 
 def append_storey_modules(house_dir: Path, plan: PlanModel,
@@ -59,8 +66,16 @@ def append_storey_modules(house_dir: Path, plan: PlanModel,
     """Import each discovered module and append its storey + elements to ``plan``.
 
     Must run inside the manifest import window (lock, ``sys.path``, authorship capture)."""
-    for path in discover(house_dir):
+    for path, tag, editable in _declaring(house_dir):
         rel = path.relative_to(house_dir).as_posix()
+        if not editable:
+            if plan.storey(tag) is None:  # else the manifest wires this module itself
+                findings.append(_left_out(
+                    "loader.storey_not_editable", rel,
+                    f"storey {(tag or path.stem)!r} in {rel} is not in the building: the file's "
+                    "first line is not `# haus: editable`",
+                    "make `# haus: editable` the file's first line, or wire it in manifest.py"))
+            continue
         module = importlib.import_module(f"plan.storeys.{path.stem}")
         storey = getattr(module, "STOREY", None)
         if not isinstance(storey, Storey):
@@ -75,13 +90,25 @@ def append_storey_modules(house_dir: Path, plan: PlanModel,
             continue
         elements: list[Element] = []
         for name, value in vars(module).items():
-            if (not name.startswith("_") and isinstance(value, (list, tuple))
-                    and all(isinstance(v, Element) and not isinstance(v, Storey)
-                            for v in value)):
+            if name.startswith("_") or not isinstance(value, (list, tuple)):
+                continue
+            strays = [v for v in value if not isinstance(v, Element) or isinstance(v, Storey)]
+            if not strays:
                 elements.extend(value)
+            elif len(strays) < len(value):
+                findings.append(_left_out(
+                    "loader.storey_mixed_list", rel,
+                    f"{name} in {rel} is not in the building: it holds a "
+                    f"{type(strays[0]).__name__} beside its elements",
+                    "keep only plan elements in a storey module's lists"))
         plan = (plan.model_copy(update={"storeys": (*plan.storeys, storey)})
                 .with_elements(storey.tag, elements))
     return plan
+
+
+def _left_out(check_id: str, rel: str, message: str, fix: str) -> Finding:
+    return Finding(severity=Severity.ERROR, check_id=check_id, message=message,
+                   source_loc=SourceLoc(file=rel, line=1), fix_hint=fix)
 
 
 def render_storey_module(tag: str, elevation: str, ceiling_height: str, uid: str) -> str:

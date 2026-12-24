@@ -59,7 +59,7 @@ def _sleeve_host(model: ResolvedModel, host_ref: str, at: tuple[float, float]):
     wall = model.wall(host_ref)
     if wall is not None:
         structure = next((ly for ly in wall.layers if ly.function == "structure"), None)
-        if structure is not None and structure.material_ref != "concrete":
+        if structure is not None and structure.framed:
             outline = _framed_envelope_band(wall, structure)
             if len(outline) >= 3:
                 return outline, wall.z0_m, wall.z1_m, "framed_wall", wall.tag
@@ -444,8 +444,9 @@ def placed_port_point(model: ResolvedModel, fixture_tag: str,
                       port: ServicePort) -> tuple[float, float, float] | None:
     """One port's placed station, with z relative to the fixture's storey datum."""
     fixture, fixture_type = _placeable_and_type(model, fixture_tag)
-    if fixture_type is None:
-        return None
+    if fixture_type is None or (fixture.position is None
+                                and hosted_placement(fixture, model) is None):
+        return None  # no type, or hosted on a wall that was not built
     x, y = rotate_into_plan(fixture, tuple(v.meters for v in port.position[:2]), model)
     placed = next((obj for obj in model.canvas_objects if obj.tag == fixture_tag), None)
     if placed is not None:

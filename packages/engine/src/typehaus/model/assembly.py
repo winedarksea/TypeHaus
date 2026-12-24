@@ -1,4 +1,4 @@
-"""Assembly, Layer, framing specs, interfaces, construction rules (→ 10, → 11)."""
+"""Assembly, Layer, framing specs, interfaces, construction rules."""
 
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ from typehaus.quantities import Length, inch
 
 
 class FramingSpec(HausModel):
-    """A plain record — never geometry — driving the framing solver (risk 6, → 11).
+    """A plain record — never geometry — driving the framing solver (risk 6).
 
     Carried by a STRUCTURE layer (always) and optionally by a FURRING layer (which
     then generates strapping/battens on its own grid, per ``direction``)."""
@@ -373,7 +373,7 @@ class CavityFill(HausModel):
 
 
 class Layer(HausModel):
-    """One layer of an assembly stack (→ 10 §Element model)."""
+    """One layer of an assembly stack."""
 
     name: str
     material_ref: str
@@ -540,7 +540,7 @@ class RainscreenBaseFlashing(HausModel):
 
 class Assembly(HausModel):
     """A layered wall/roof/floor assembly — one definition drives 3D solids, slice
-    stacks, R-value, BOM, transition anchors, and the section card (→ 10 §Element model).
+    stacks, R-value, BOM, transition anchors, and the section card.
 
     Two-tier (#34): ``layers`` is the *core* (structure + everything outboard);
     ``default_lining`` is the interior-of-structure finish stack, overridable per room."""

@@ -1,4 +1,4 @@
-"""Opening schedule marks and their bubbles (→ 20 §Drawing IR, A-601).
+"""Opening schedule marks and their bubbles.
 
 Full authoring tags are under the writers' 4 pt legibility floor at any plan scale, so the
 drawing marks *which schedule row*, not the tag, and the schedule says the rest.

@@ -80,7 +80,11 @@ def fan_power_finding(ctx: CheckContext, riser: VentRun,
         return _fail(_CID, f"{ref}'s circuit {circuit.tag} is not a load branch of a panel "
                            "(a PV/ESS source feed cannot power a fan)", (ref, riser.tag),
                      _CODE)
-    bx, by = placed_xy(ctx.model, box)
+    box_xy = placed_xy(ctx.model, box)
+    if box_xy is None:
+        return _unknown(_CID, f"{ref} is hosted on a wall that was not built, so it stands "
+                              "nowhere to measure from", (ref, riser.tag), _CODE)
+    bx, by = box_xy
     rx, ry = riser_xy
     if ((bx - rx) ** 2 + (by - ry) ** 2) ** 0.5 > _FAN_BOX_REACH.meters:
         return _fail(_CID, f"{ref} stands more than {_FAN_BOX_REACH.inches / 12:.0f}' from "

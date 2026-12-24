@@ -129,8 +129,7 @@ def compose_sheet(scene: Scene, spec: object, model: ResolvedModel,
 
     ``underlays`` are reference rasters drawn behind the linework, and they exist for the
     ``haus render`` snapshot loop only — ``write_permit_set`` never passes any, because a
-    survey drawing is reference material and must not print on a permit sheet
-    (→ 30 §Scaled underlays).
+    survey drawing is reference material and must not print on a permit sheet.
     """
     import matplotlib
 

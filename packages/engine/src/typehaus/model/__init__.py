@@ -1,4 +1,4 @@
-"""The element model — the typed heart of the product (→ 10 §Element model).
+"""The element model — the typed heart of the product.
 
 Importing this package populates the constructor registry (the dialect allowlist) with
 every element/library constructor, plus the quantity and reference constructors.

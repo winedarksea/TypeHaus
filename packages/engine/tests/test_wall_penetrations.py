@@ -118,3 +118,18 @@ def test_a_lineset_cover_is_closed_round_its_corners_and_to_the_wall(catlin_mode
     assert max(xs) == pytest.approx(run.path[4][0] + half, abs=1e-3)
     # The last leg runs on to the cladding, behind the inlet.
     assert min(ys) < pen.origin[1] + 0.5 * _IN
+
+
+def test_a_house_with_no_standard_is_told_what_is_left_open(catlin_model_ro, monkeypatch):
+    from _helpers import BUNGALOW, check_context
+
+    from typehaus.checks.integrity.wall_penetration_closure import wall_penetration_closure
+    from typehaus.resolve import mount_blocks
+    from typehaus.source import load_plan
+
+    [bare] = wall_penetration_closure(check_context(load_plan(BUNGALOW).plan))
+    assert bare.result.value == "not_applicable"      # nothing crosses metal, nothing hangs out
+    monkeypatch.setattr(mount_blocks, "penetration_standard", lambda plan: None)
+    [open_] = wall_penetration_closure(check_context(model=catlin_model_ro, resolve_findings=[]))
+    assert open_.result.value == "unknown"
+    assert {"PR-A-RFG-HP1", "ED-M-METER"} <= set(open_.element_tags)

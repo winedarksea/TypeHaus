@@ -1,4 +1,4 @@
-// Surface finishes for resolved solids (→ 21 §3D panel). Every non-wall, non-roof prism the
+// Surface finishes for resolved solids. Every non-wall, non-roof prism the
 // resolver produces — slabs, footings, pads, 6x6 posts, beams, guard rails, dowels, thermal
 // breaks, connectors, sump pits, vent risers, fascia, gutters and flashings — arrives as a
 // `Solid` with a `category` and an optional `assembly`. Until this module existed they all

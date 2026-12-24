@@ -1,4 +1,4 @@
-"""Shared plan-view helpers reused by floorplan/foundationplan/framingplan (→ 20).
+"""Shared plan-view helpers reused by floorplan/foundationplan/framingplan.
 
 Extracted from floorplan.py so the wall-emission and bbox-dimension-chain logic has one
 authoritative implementation (the plan-view builders are otherwise a family, not one file
@@ -66,7 +66,7 @@ DIMENSION_FACE_FUNCTIONS = frozenset({"structure", "sheathing"})
 # How far below a symbol's footprint its tag sits, so the label never covers the glyph.
 _LABEL_GAP_M = 0.08
 
-# AIA CAD Layer Guidelines mapping per assembly-layer function (→ 20 §DXF conventions).
+# AIA CAD Layer Guidelines mapping per assembly-layer function.
 FUNCTION_LAYER = {
     "structure": "A-WALL",
     "sheathing": "A-WALL",
@@ -198,11 +198,8 @@ def emit_fixtures(b: SceneBuilder, model: ResolvedModel, storey: str,
 def emit_floor_heat(b: SceneBuilder, model: ResolvedModel, storey: str) -> None:
     """Draw a serpentine guide from the resolved zone, not a generic fixture icon.
 
-    Lived on the architectural floor plan until it was moved here: an electric floor-heat
-    mat is *mechanical*, and a serpentine that sweeps a whole bathroom floor buries the room
-    it is drawn over. It has no home yet — ``hvacplan.build_hvac_plan`` is where it belongs
-    and should call this — so it is a reusable function rather than a deletion. Nothing in
-    the drawing set draws floor heat while that adoption is outstanding.
+    An electric floor-heat mat is mechanical, and a serpentine sweeping a bathroom floor buries
+    the architectural plan's room, so ``hvacplan`` calls this.
     """
     for zone in (item for item in model.floor_heat if item.storey == storey):
         xs, ys = [point[0] for point in zone.zone], [point[1] for point in zone.zone]
@@ -290,15 +287,21 @@ _FACADE_TOL_M = 0.02
 _MIN_STATION_GAP_IN = 1.0
 
 
-#: Structure materials that make a wall "masonry" for dimensioning: opening edges, not centres.
-_MASONRY_MATERIAL_WORDS = ("concrete", "brick", "block", "cmu", "stone")
+#: Structure materials that make a wall "masonry" for dimensioning (opening edges, not
+#: centres), each with the word a drawing calls it by. The first match wins.
+_MASONRY_WORDS = {"concrete": "concrete", "brick": "brick", "block": "block", "cmu": "block",
+                  "stone": "stone"}
+
+
+def masonry_word(material_ref: str) -> str:
+    """``block`` for a CMU material; ``""`` for one that is not masonry."""
+    return next((word for part, word in _MASONRY_WORDS.items() if part in material_ref), "")
 
 
 def is_masonry_host(wall: ResolvedWall) -> bool:
     """A cast-concrete or unit-masonry wall: its STRUCTURE layer is not framing."""
     return any(layer.function == "structure" and not layer.is_cavity
-               and any(word in layer.material_ref for word in _MASONRY_MATERIAL_WORDS)
-               for layer in wall.layers)
+               and masonry_word(layer.material_ref) for layer in wall.layers)
 
 
 def _facade_stations(walls: list[ResolvedWall], model: ResolvedModel,

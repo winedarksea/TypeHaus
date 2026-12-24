@@ -22,7 +22,7 @@ HOUSE_ROOF_MEMBRANE_THICKNESS = inch(0.030)
 GARAGE_ROOF_MEMBRANE_THICKNESS = inch(0.040)
 
 
-# --- hot roof (unvented; flash-and-batt in the bay — → 30 §WP3.11) ------------
+# --- hot roof (unvented; flash-and-batt in the bay) ------------------------------
 #
 # Four layers: the bay, one deck, one membrane, the panel. It replaced a nine-layer roof
 # (an R-19 batt loose in an 11 7/8" bay, 1/2" taped ZIP, a 0.04-perm self-adhered deck

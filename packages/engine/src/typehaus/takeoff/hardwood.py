@@ -97,8 +97,7 @@ _USE_ORDER = ("window stool", "door casing", "door jamb", "baseboard", "casework
 def hardwood_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
     """The milling schedule: one row per (use, material, finished size, profile)."""
     materials = {material.tag: material for material in model.plan.library.materials}
-    standard = next((el for el in model.plan.all_elements()
-                     if isinstance(el, MillworkStandard)), None)
+    standard = model.plan.standard(MillworkStandard)
     max_board_width_in = (standard.max_board_width.inches
                           if standard is not None else None)
 

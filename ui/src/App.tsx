@@ -145,7 +145,7 @@ export function App() {
     if (isCompact && useStore.getState().viewMode === "split") setViewMode("2d");
   }, [isCompact, setViewMode]);
 
-  // Desktop accelerators (touch keeps on-screen equivalents, → 21).
+  // Desktop accelerators (touch keeps on-screen equivalents).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;

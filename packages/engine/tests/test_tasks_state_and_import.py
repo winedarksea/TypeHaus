@@ -12,6 +12,7 @@ Two write-back paths, both deliberately built on machinery that already existed:
 from __future__ import annotations
 
 import csv
+import shutil
 
 import pytest
 
@@ -29,7 +30,10 @@ runner = CliRunner()
 
 @pytest.fixture
 def sandbox(tmp_path):
-    return copy_house(CATLIN, tmp_path / "catlin")
+    # prices.toml names the shared sheets as ../../prices, so they travel too.
+    shutil.copytree(CATLIN.parents[1] / "prices", tmp_path / "prices",
+                    ignore=shutil.ignore_patterns("private"))
+    return copy_house(CATLIN, tmp_path / "houses" / "catlin")
 
 
 # --- tasks.toml -----------------------------------------------------------------------------

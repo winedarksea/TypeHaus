@@ -99,7 +99,8 @@ def island_receptacle(ctx: CheckContext) -> list[Finding]:
             reach = run.buffer(_ISLAND_RECEPTACLE_MARGIN_M)
             face = run.buffer(_ON_CARCASS_M)  # (C)(4) bans a box on the run, not near it
             near = [d for d in devices_by_storey.get(storey, [])
-                    if reach.contains(Point(placed_xy(ctx.model, d)))]
+                    if (xy := placed_xy(ctx.model, d)) is not None
+                    and reach.contains(Point(xy))]
             counting = [d for d in near if _counts_toward_210_52(ctx, d)]
             banned = [d.tag for d in counting
                       if _below_counter_band(_top(objects, d.tag), top)

@@ -184,9 +184,6 @@ def stairhead_nosing_part(members: tuple[FramedMember, ...], material_ref: str,
 
 def set_tread_nosing_lines(members: tuple[FramedMember, ...]) -> tuple[FramedMember, ...]:
     """Publish the physical leading edge for every rectangular tread as well as winders."""
-    from shapely.geometry import Polygon
-
-    from typehaus.resolve.framing.footprint import member_footprint
     from typehaus.resolve.stairs.winder_geometry import ascent_normal, physical_nosing_line
 
     out = []

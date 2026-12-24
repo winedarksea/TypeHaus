@@ -15,14 +15,13 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from typehaus.findings import Finding, Result
+from typehaus.findings import RESULT_RANK, Finding, Result
 from typehaus.review.identity import baseline_path, engine_fingerprint, output_hash
 
 FORMAT_VERSION = 1
 # A review tracks what still needs attention: PASS and N/A rows would be thousands of lines
 # of noise and say nothing a reviewer acts on.
 _OPEN_RESULTS = (Result.FAIL, Result.UNKNOWN, Result.ADVISORY)
-_RESULT_RANK = {Result.FAIL.value: 0, Result.UNKNOWN.value: 1, Result.ADVISORY.value: 2}
 
 
 class BaselineUnreadable(ValueError):
@@ -45,7 +44,7 @@ def open_findings(findings: list[Finding]) -> list[dict[str, Any]]:
                "message": finding.message}
         held = rows.get((finding.check_id, tags))
         count = 1 if held is None else held["count"] + 1
-        if held is None or _RESULT_RANK[row["result"]] < _RESULT_RANK[held["result"]]:
+        if held is None or RESULT_RANK[finding.result] < RESULT_RANK[Result(held["result"])]:
             held = row
         rows[(finding.check_id, tags)] = held | {"count": count}
     return [rows[key] for key in sorted(rows)]

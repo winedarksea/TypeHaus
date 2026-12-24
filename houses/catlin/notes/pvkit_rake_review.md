@@ -76,3 +76,16 @@ Next calculation needs an explicit grab/frame layout, site wind pressures and
 support reactions, then the complete module → grab → N clamp → Image II panel
 → panel fastening → roof structure load path. Retain the PVKIT rake item open;
 the newly resolved item is the published grab-capacity lookup.
+
+## Module standoff off the roof plane — hand check, 2026-12-24
+
+The west plane rises 1 in 2 toward +x, z = x/2, so its upward normal is (-1/2, 0, 1) / 1.1180: it
+leans **downhill**. A module stands off the deck by the sheathing, membrane and panel plus the
+clamp, 0.59375 + 0.030 + 1.000 + 3.000 = **4.624 in square to the plane**.
+
+- Straight up over any bottom corner: 4.624 x 1.1180 = **5.170 in**.
+- The bottom face moves 4.624 x 0.4472 = 2.068 in downhill in plan, so the origin authored
+  20.67 in from the ridge puts the hull at 20.67 + 2.07 = **22.74 in** (R324.6.2 asks 18 in).
+
+The engine leaned the module toward the ridge until this date: 18.0 in to the hull and only
+4.624 x cos(2 x 26.565 deg) = 2.77 in square to the plane, inside the clamp's own height.

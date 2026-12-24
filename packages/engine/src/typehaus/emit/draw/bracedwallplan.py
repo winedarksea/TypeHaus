@@ -1,4 +1,4 @@
-"""S-103 — the braced wall plan, per floor (→ 30 §Structural).
+"""S-103 — the braced wall plan, per floor.
 
 A braced wall plan states where the braced wall lines are, where the panels on each line are,
 how long each is, and which IRC R602.10.4 method it is built to; an inspector walks it line by

@@ -1,4 +1,4 @@
-"""Declarative permit-sheet composer built on the drawing IR (→ 20).
+"""Declarative permit-sheet composer built on the drawing IR.
 
 ``build_sheet_index`` is the single source of truth for the sheet list: the cover's
 printed index and the emitted pages are both derived from it, so they cannot drift.

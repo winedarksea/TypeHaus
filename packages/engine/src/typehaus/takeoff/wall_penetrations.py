@@ -2,9 +2,10 @@
 
 Sleeves, boots and inlets each by product; blocks by the SF of 3/4" sheet they use (a strap
 block is laminated, so its face times its plies), a block's head closure by the foot and its
-screws each; strut by the foot and its spring nuts each;
-a flat-mounted device by its screws (its butyl ring joins the roll); the panel urethane by the
-tube, butyl by the roll and annulus foam by the can, converted on the standard's own figures.
+screws each; strut by the foot and its spring nuts each; a flat-mounted device by its screws
+(its butyl ring joins the roll); the panel urethane by the tube, butyl by the roll and annulus
+foam by the can, converted on the standard's own figures. A block with no product named is cut
+on site and still bills, ``product`` null and priced as ``block``.
 Priced keyed on ``product``; a strut row says ``unit = "LF"``, a block row ``unit = "SF"``.
 The lineset cover stays in [linesets]' allowance.
 """
@@ -27,11 +28,11 @@ def wall_penetration_takeoff(model: Any) -> list[dict[str, Any]]:
     mounts = list(getattr(model, "mount_blocks", ()))
     if standard is None or not (pens or mounts):
         return []
-    rows: dict[tuple[str, str], dict[str, Any]] = {}
+    rows: dict[tuple[str, str | None], dict[str, Any]] = {}
 
     def add(item: str, product: str | None, tag: str, count: int = 1, length_m: float = 0.0,
             area_m2: float = 0.0) -> None:
-        if product is None:
+        if product is None and item != "block":
             return
         row = rows.setdefault((item, product), {"item": item, "product": product, "count": 0,
                                                 "length_ft": 0.0, "area_sf": 0.0,
@@ -90,5 +91,6 @@ def wall_penetration_takeoff(model: Any) -> list[dict[str, Any]]:
     add("panel sealant", standard.panel_sealant_ref, "PENETRATION-STANDARD", tubes)
     add("butyl tape", standard.butyl_ref, "PENETRATION-STANDARD", rolls)
     add("annulus foam", standard.annulus_foam_ref, "PENETRATION-STANDARD", cans)
-    return [{**row, "tags": sorted(row["tags"])} for _, row in sorted(rows.items())
+    return [{**row, "tags": sorted(row["tags"])} for _, row in
+            sorted(rows.items(), key=lambda kv: (kv[0][0], kv[0][1] or ""))
             if row["count"]]

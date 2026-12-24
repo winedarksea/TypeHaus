@@ -6,6 +6,7 @@ from collections.abc import Sequence
 
 from typehaus.emit.draw.diaphragm_notes import diaphragm_framing_notes
 from typehaus.emit.draw.issue_status import truss_design_item
+from typehaus.emit.draw.model_memo import memo
 from typehaus.emit.draw.open_items import OpenItem
 from typehaus.emit.draw.roof_framing_level import (
     TRUSS,
@@ -225,8 +226,9 @@ def _has_uplift_connector(model: ResolvedModel, roof: ResolvedRoof) -> bool:
     from typehaus.hardware.config import DEFAULT_HARDWARE_TAKEOFF_CONFIG
     from typehaus.joints.bearing import bearing_connections
 
-    return any(connection.assembly_tag == roof.tag for connection in bearing_connections(
-        model, DEFAULT_HARDWARE_TAKEOFF_CONFIG.uplift))
+    return roof.tag in memo(model, "tied assemblies", lambda: {
+        connection.assembly_tag for connection in bearing_connections(
+            model, DEFAULT_HARDWARE_TAKEOFF_CONFIG.uplift)})
 
 
 def roof_open_items(model: ResolvedModel, frame: RoofFrame) -> list[OpenItem]:

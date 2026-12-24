@@ -3,8 +3,8 @@
 The checks themselves live in three topic modules, one band each, because one file held
 all of them and grew past the point where any of it could be read:
 
-* ``plumbing_supply`` — potable water: hydrant bury depth and freeze protection, hot-water
-  insulation, visible-pipe material preference.
+* ``plumbing_supply`` — potable water: hydrant bury depth and freeze protection,
+  visible-pipe material preference.
 * ``plumbing_dwv`` — drain/waste/vent: slope, vent termination and reachability, trap-arm
   length, fixture-unit sizing, and the wet-wall occupancy/bearing pair.
 * ``plumbing_concrete`` — the pour-day band: sleeve alignment and coverage, under-slab
@@ -18,7 +18,7 @@ Sizing tables come from ``typehaus.takeoff.plumbing_calc`` — the same function
 plumbing reader uses, so the permit finding and the public page can never disagree.
 
 This module stays importable under its original name: it is the import every call site
-already names, and importing it is what registers all sixteen checks.
+already names, and importing it is what registers the plumbing checks.
 """
 
 from __future__ import annotations

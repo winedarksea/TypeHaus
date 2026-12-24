@@ -271,10 +271,11 @@ def rod_electrodes(ctx: CheckContext) -> list[Finding]:
     polys = ground_rooms(ctx)
     for rod in rods:
         problems = []
-        soil = rod.length_m - max(0.0, rod.z_top_m - grade)
-        if rod.length_m + 1e-6 < ROD_MIN_M:
-            problems.append(f"{rod.length_m / _FT:.1f} ft long, under 8 ft")
-        elif soil + 1e-6 < ROD_MIN_M:
+        length = rod.length_m
+        soil = None if length is None else length - max(0.0, rod.z_top_m - grade)
+        if length is not None and length + 1e-6 < ROD_MIN_M:
+            problems.append(f"{length / _FT:.1f} ft long, under 8 ft")
+        elif soil is not None and soil + 1e-6 < ROD_MIN_M:
             problems.append(f"{soil / _FT:.1f} ft in the soil, under 8 ft (250.53(A)(4))")
         if rod.z_top_m > grade + 1e-3:
             problems.append(f"top {(rod.z_top_m - grade) / _IN:.0f} in above grade "
@@ -300,8 +301,12 @@ def rod_electrodes(ctx: CheckContext) -> list[Finding]:
             out.append(failed(ROD_CID, f"{rod.tag}: {'; '.join(problems)}", (rod.tag,), code,
                               fix="drive a second rod at least 6 ft away, bonded, outside "
                                   "the foundation, its top at or below grade"))
+        elif length is None:
+            out.append(unknown(ROD_CID, f"{rod.tag} states no length, so its 8 ft in the soil "
+                               "cannot be read", (rod.tag,), code,
+                               fix="author length= on the rod, or a GroundingStandard"))
         else:
-            out.append(passed(ROD_CID, f"{rod.tag}: {rod.length_m / _FT:.0f} ft rod in the soil, "
+            out.append(passed(ROD_CID, f"{rod.tag}: {length / _FT:.0f} ft rod in the soil, "
                               "top at or below grade, outside the footprint, 6 ft from every "
                               "other system's rods; (A)(2) supplement is graded "
                               f"in {LONE_ROD_CID}", (rod.tag,), code))

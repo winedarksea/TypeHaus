@@ -109,7 +109,7 @@ export const createEngineSessionSlice: StateCreator<StoreState, [], [], EngineSe
     await get().init();
   },
 
-  // Switch to the offline in-browser engine (→ 40): pick a house folder via the File System
+  // Switch to the offline in-browser engine: pick a house folder via the File System
   // Access API and run the pyodide EngineClient. No server required.
   openOfflineHouse: async () => {
     try {

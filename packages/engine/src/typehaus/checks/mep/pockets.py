@@ -1,4 +1,4 @@
-"""Nothing may occupy the cavity a pocket door's leaf slides into (→ 11 §Framing).
+"""Nothing may occupy the cavity a pocket door's leaf slides into.
 
 The wall over a pocket looks like any other partition and is not one. Between the mouth
 and the closed end there is no stud to fasten to, no bay to bore, and no depth to recess a

@@ -61,8 +61,7 @@ def outward_box_mesh(solid: GBox) -> GMesh:
     return GMesh(positions=pts, triangles=tuple((a, c, b) for a, b, c in mesh.triangles))
 
 
-#: How far off a face a crossing may sit and still count as *on* it. A hair above
-#: :data:`WELD_M`, because the hull below inherits that tolerance from the rest of the file.
+#: How far off a face a crossing may sit and still count as *on* it.
 _ON_PLANE_M = 1e-9
 
 
@@ -123,7 +122,7 @@ def _hull(points: list[Vec2UZ]) -> tuple[Vec2UZ, ...]:
 def _box_hull_profile(solid: GBox, plane: CutPlane) -> list[SectionProfile]:
     """A convex box's cut face: the hull of where ``plane`` crosses its edges.
 
-    Every other path in this file walks faces and welds the segments they yield into a ring,
+    The mesh path in ``geometry_slice`` walks faces and welds the segments they yield into a ring,
     which is the general answer and is fragile exactly where a tube needs it not to be. A cut
     that grazes a vertex leaves two sub-:data:`WELD_M` slivers, both are dropped as
     degenerate, and the ring falls open — and a 12-gon has two vertex rows *on its own axis

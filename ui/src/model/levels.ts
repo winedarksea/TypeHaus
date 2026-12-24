@@ -58,6 +58,14 @@ export function activeLevelKey(model: Model, activeStorey: string | null): strin
   return level ? level.key : activeStorey;
 }
 
+/** The next level up from `storey`: by level, so an attached garage a step below the main
+ *  floor is never the floor above a basement. */
+export function levelAbove(model: Model, storey: string): Level | undefined {
+  const levels = levelsOf(model);
+  const here = levels.findIndex((l) => l.storeys.includes(storey));
+  return here < 0 ? undefined : levels[here + 1];
+}
+
 /** The 3D-only "Roof" level: a visibility key, never a storey. Storey tags start with a letter. */
 export const ROOF_LEVEL_KEY = "@roof";
 

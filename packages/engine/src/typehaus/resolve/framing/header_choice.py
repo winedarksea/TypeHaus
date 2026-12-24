@@ -182,7 +182,7 @@ def choose_headers(plan, model, by_host: dict[str, list]) -> None:
     from typehaus.resolve.framing.solver import structure_layer
     from typehaus.resolve.header_loads import LoadIndex
 
-    standard = next((el for el in plan.all_elements() if isinstance(el, HeaderStandard)), None)
+    standard = plan.standard(HeaderStandard)
     min_bearing = standard.min_bearing_header if standard is not None else None
     ground_snow = getattr(getattr(plan.project, "site", None), "ground_snow_load_psf", None)
     index = None

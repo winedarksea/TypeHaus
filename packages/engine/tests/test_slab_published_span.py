@@ -68,3 +68,12 @@ def test_a_house_with_no_suspended_slab_earns_not_applicable():
     assert len(findings) == 1
     assert findings[0].result is Result.NOT_APPLICABLE
     assert "no slab in this building is suspended" in findings[0].message
+
+
+def test_a_layer_s_inches_print_as_the_table_prints_them():
+    """``inch(6).inches`` is 5.999…: the member string must still read 6", or no row matches."""
+    from typehaus.checks.structural.slab_span import _inches
+    from typehaus.quantities import inch
+
+    assert [_inches(inch(n).inches) for n in (3, 6, 12, 24, 4.1875, 23 / 32)] == [
+        '3"', '6"', '12"', '24"', '4 3/16"', '23/32"']

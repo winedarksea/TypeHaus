@@ -127,10 +127,10 @@ def _datum_offset_m(plan: PlanModel, wall: Any, storey: Any) -> float:
         return 0.0
     # Imported lazily: ``topology`` imports nothing from here, and this keeps it that way.
     from typehaus.resolve.coatings import coating_tags
-    from typehaus.resolve.topology import (
-        _added_thicknesses,
-        _axis_offset_from_interior,
-        _face_offset_from_interior,
+    from typehaus.resolve.topology import _added_thicknesses
+    from typehaus.resolve.wall_alignment import (
+        axis_offset_from_interior,
+        face_offset_from_interior,
     )
 
     stack = list(assembly.default_lining) + list(assembly.layers)
@@ -138,8 +138,9 @@ def _datum_offset_m(plan: PlanModel, wall: Any, storey: Any) -> float:
     total = sum(a for (_layer, a, _cavity) in added)
     if total <= 0.0:
         return 0.0
-    axis_from_int = _axis_offset_from_interior(stack, added, wall.alignment, total)
-    datum_from_int = _face_offset_from_interior(stack, added, datum, total)
+    axis_from_int = axis_offset_from_interior(added, wall.alignment, total,
+                                              assembly.interfaces)
+    datum_from_int = face_offset_from_interior(added, datum, total, assembly.interfaces)
     return float(datum_from_int - axis_from_int)
 
 

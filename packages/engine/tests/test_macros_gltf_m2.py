@@ -1,4 +1,4 @@
-"""WP2.4b/#33/#51 — room macros, mutation remap, and glTF emission (→ 20, → 21b).
+"""WP2.4b/#33/#51 — room macros, mutation remap, and glTF emission.
 
 Covers the server-dependent write flows the read/edit seam was already wired for: wall-draw
 add ops, split/heal with the reference-remap contract, the ``/macro`` endpoint riding the
@@ -11,6 +11,7 @@ import json
 import math
 import struct
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -117,6 +118,19 @@ def test_place_rough_opening_uses_the_shared_host_validation(plan):
     (op,) = macros.place_rough_opening(plan, "main", host="W-102", width="2'", height="6'",
                                        along="20'", tag="RO-NEW").ops
     assert (op.op, op.type, op.tag, op.hint_list) == ("add", "RoughOpening", "RO-NEW", "OPENINGS")
+
+
+def test_the_same_add_on_two_storeys_takes_two_tags(plan):
+    """Tags are unique plan-wide; a per-storey count wrote a second RM-1 into the source."""
+    def added(macro, storey, **args):
+        (op,) = macro(plan, storey, **args).ops
+        plan.elements[storey] = (*plan.elements[storey], SimpleNamespace(tag=op.tag))
+        return op.tag
+
+    for macro, args in ((macros.place_room, {"seed": (1.0, 1.0), "occupancy": "living"}),
+                        (macros.place_placeable, {"type_ref": "FURN-M-MUD-BENCH",
+                                                  "position": (1.0, 1.0)})):
+        assert added(macro, "main", **args) != added(macro, "upper", **args)
 
 
 # --- split + remap -----------------------------------------------------------

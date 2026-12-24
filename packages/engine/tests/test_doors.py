@@ -1,4 +1,4 @@
-"""Door operation → plan symbol + framing pattern (→ 20 §Drawing IR, 11 §Framing).
+"""Door operation → plan symbol + framing pattern.
 
 Covers the operations that are not a plain hinged leaf — overhead sectional, bifold,
 sliding and pocket — each of which used to fall through to the 90° swing glyph (and, for

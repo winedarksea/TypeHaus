@@ -34,20 +34,29 @@ from typehaus.engineering.lateral_lines import (
     panels_under,
     receiving_lines,
 )
+from typehaus.engineering.memo import once
 from typehaus.engineering.registry import EngineeringContext
 from typehaus.engineering.torsion import column_forces_lb
 
 _M_PER_FT = 0.3048
 
-#: ``column tag -> (ASD storey shear lb, its effective arm above the column base, ft)``,
-#: filled by :func:`roof_base_moments`. A side channel because the deck path shares the
-#: ``(moment, guard, basis)`` return shape and has no shear to offer.
-_SHEARS: dict[str, tuple[float, float]] = {}
 
-#: ``column tag -> the plan axis the governing base moment acts ALONG`` — the direction the
-#: bearing pressure under its base varies in, so ``column_base`` can grade a rectangular pad
-#: on the dimension that resists it rather than its least one. Filled beside ``_SHEARS``.
-_AXES: dict[str, str] = {}
+@dataclass(frozen=True)
+class BaseCase:
+    """What one fixed-base column's base has to resist, from a deck or from a roof (ASD)."""
+
+    wind_lb_ft: float
+    guard_lb_ft: float
+    basis: str
+    #: ``(shear lb, arm above the column base ft)`` the larger moment was built from. A moment
+    #: alone cannot answer IBC 1807.3.2.1, which takes a FORCE and the height it acts at, and
+    #: ``P x h`` has infinitely many factorisations: this is the demand's own.
+    shear: tuple[float, float] | None = None
+    #: The plan axis the governing moment acts ALONG, so ``column_base`` grades a rectangular
+    #: pad on the dimension that resists it; ``None`` takes its least one.
+    axis: str | None = None
+    #: A deck's wind by band, as ``pier_basis._Pier`` fields.
+    parts: dict[str, float] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -64,11 +73,8 @@ class _Case:
 class FrameCase:
     """What a roof's lateral system was asked to carry on one axis, and how it was shared.
 
-    ** A SIDE CHANNEL FOR THE SAME REASON ``_SHEARS`` IS ONE. ** ``roof_base_moments``
-    returns base moments, which is what ``pier_basis`` asks it for. The diaphragm and the
-    panels it shared the load with are a different question, asked by a different kind
-    (``engineering/lateral_system.py``), and widening the return shape would make the deck
-    path carry fields it cannot fill.
+    ``pier_basis`` asks for the base moments; the diaphragm and the panels it shared the load
+    with are ``engineering/lateral_system.py``'s question.
     """
 
     roof_tag: str
@@ -103,33 +109,32 @@ class FrameCase:
 _SHARE_PASSES = 8
 _SHARE_TOLERANCE = 0.001
 
-#: ``roof tag -> one FrameCase per axis that resolved``, filled as :func:`roof_base_moments`
-#: goes. Same contract as ``_SHEARS``: rebuilt on every call, never merged across plans.
-_FRAMES: dict[str, list[FrameCase]] = {}
+@dataclass(frozen=True)
+class RoofFrames:
+    """Everything one moment pass derives, for the one context it was run on."""
+
+    moments: dict[str, BaseCase]
+    #: ``roof tag -> one FrameCase per axis that resolved``.
+    cases: dict[str, list[FrameCase]]
 
 
-def frame_cases_of(roof_tag: str) -> list[FrameCase]:
-    """The distributions :func:`roof_base_moments` computed for one roof, or ``[]``."""
-    return list(_FRAMES.get(roof_tag, ()))
+def roof_frames(ctx: EngineeringContext) -> RoofFrames:
+    """The moment pass, once per memo scope. Callers must not mutate it."""
+    return once(ctx, "roof_frames", lambda: _roof_frames(ctx))
 
 
-def base_axis_of(tag: str) -> str | None:
-    """``"x"`` or ``"y"`` — the plan direction the governing base moment acts along."""
-    return _AXES.get(tag)
+def frame_cases_of(ctx: EngineeringContext, roof_tag: str) -> list[FrameCase]:
+    """The distributions computed for one roof, or ``[]``."""
+    return roof_frames(ctx).cases.get(roof_tag, [])
 
 
-def base_shear_of(tag: str) -> tuple[float, float] | None:
-    """``(ASD shear lb, arm above the column base ft)``, after :func:`roof_base_moments` ran.
-
-    A moment alone cannot answer IBC 1807.3.2.1: the non-constrained embedment formula takes
-    a FORCE and the height above grade it acts at, and ``P x h`` has infinitely many
-    factorisations. This is the one the demand was actually built from.
-    """
-    return _SHEARS.get(tag)
+def roof_base_moments(ctx: EngineeringContext) -> dict[str, BaseCase]:
+    """``column tag -> its base demand`` for every fixed-base column carrying a ROOF."""
+    return roof_frames(ctx).moments
 
 
-def roof_base_moments(ctx: EngineeringContext) -> dict[str, tuple[float, float, str]]:
-    """The same answer for a column carrying a ROOF instead of a deck.
+def _roof_frames(ctx: EngineeringContext) -> RoofFrames:
+    """The same answer as the deck path for a column carrying a ROOF instead of a deck.
 
     ** THE WALK IS :func:`_roof_fields`'s. ** A ``Roof`` names its bearing ``Beam``s, each
     beam its posts; the concrete ones are the frame (``notes/north_entry_structure.md`` §1a).
@@ -161,13 +166,11 @@ def roof_base_moments(ctx: EngineeringContext) -> dict[str, tuple[float, float, 
     from typehaus.model.structure import Post
     from typehaus.resolve.assembly_material import assembly_structure_material
 
-    _FRAMES.clear()
-    _SHEARS.clear()
-    _AXES.clear()
     posts = {e.tag: e for e in ctx.plan.all_elements() if isinstance(e, Post)}
     winds = roof_winds(ctx)
 
-    out: dict[str, tuple[float, float, str]] = {}
+    out: dict[str, BaseCase] = {}
+    distributions: dict[str, list[FrameCase]] = {}
     for roof in sorted(ctx.model.roofs, key=lambda r: r.tag):
         element = ctx.plan.by_tag(roof.tag)
         wind = winds.get(roof.tag)
@@ -226,7 +229,7 @@ def roof_base_moments(ctx: EngineeringContext) -> dict[str, tuple[float, float, 
         forces = column_forces_lb(ctx, roof, list(frames.values()))
         for axis, frame in frames.items():
             frames[axis] = replace(frame, column_forces_lb=forces.get(axis, {}))
-            _FRAMES.setdefault(roof.tag, []).append(frames[axis])
+            distributions.setdefault(roof.tag, []).append(frames[axis])
         per_axis = {axis: _axis_case(roof, len(columns), shafts, arms, axis, top, drag,
                                      frames.get(axis), exposed_ft, q_h,
                                      wind.height_ft, wind.basis_text)
@@ -239,12 +242,10 @@ def roof_base_moments(ctx: EngineeringContext) -> dict[str, tuple[float, float, 
             if not here:
                 continue
             case = max(here, key=lambda c: c.moment_lb_ft)
-            _AXES[tag] = case.axis
-            _SHEARS[tag] = (case.shear_lb,
-                            case.moment_lb_ft / case.shear_lb if case.shear_lb > 0.0
-                            else 0.0)
-            out[tag] = (case.moment_lb_ft, 0.0, case.basis)
-    return out
+            arm = case.moment_lb_ft / case.shear_lb if case.shear_lb > 0.0 else 0.0
+            out[tag] = BaseCase(case.moment_lb_ft, 0.0, case.basis, (case.shear_lb, arm),
+                                case.axis)
+    return RoofFrames(out, distributions)
 
 
 def pinned_pier_poles(ctx: EngineeringContext) -> dict[str, tuple[float, float, str]]:

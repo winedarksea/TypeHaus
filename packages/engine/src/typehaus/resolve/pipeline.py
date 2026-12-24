@@ -1,4 +1,4 @@
-"""Resolve pipeline: PlanModel -> ResolvedModel (→ 02 §Pipeline, → 11).
+"""Resolve pipeline: PlanModel -> ResolvedModel.
 
 Whole-building: each storey resolves in the shared project-north frame, then storeys are
 placed at derived elevations. Order: per-storey junction solve → openings → framing →
@@ -36,6 +36,7 @@ from typehaus.resolve.framing.roof import frame_roofs
 from typehaus.resolve.framing.soffit import frame_soffits
 from typehaus.resolve.framing.solver import frame_model
 from typehaus.resolve.framing.truss_wall import frame_truss_walls
+from typehaus.resolve.gable_walls import ridge_crossing_findings
 from typehaus.resolve.geometry import length, pocket_centerline_offset, sub
 from typehaus.resolve.layout_lines import lines_by_wall, resolve_layout_lines
 from typehaus.resolve.mep import resolve_mep
@@ -43,6 +44,7 @@ from typehaus.resolve.millwork import resolve_millwork
 from typehaus.resolve.model import BoundaryCondition, ResolvedModel, ResolvedOpening
 from typehaus.resolve.opening_fireblock import resolve_fireblocks
 from typehaus.resolve.opening_hand import opening_hand, opening_operation
+from typehaus.resolve.opening_refs import opening_reference_findings
 from typehaus.resolve.paneling import resolve_paneling
 from typehaus.resolve.partition_top import apply_partition_tops
 from typehaus.resolve.placeables import resolve_placeables
@@ -59,6 +61,7 @@ from typehaus.resolve.rooms import resolve_rooms
 from typehaus.resolve.soffits import resolve_soffit_contacts, resolve_soffit_finishes
 from typehaus.resolve.solar import resolve_solar
 from typehaus.resolve.stacking import resolve_stacking
+from typehaus.resolve.standards import duplicate_standard_findings
 from typehaus.resolve.suspension import resolve_suspensions
 from typehaus.resolve.topology import detect_gaps, resolve_storey_walls
 
@@ -66,7 +69,7 @@ from typehaus.resolve.topology import detect_gaps, resolve_storey_walls
 def resolve(plan: PlanModel) -> tuple[ResolvedModel, list[Finding]]:
     """Resolve a validated plan into the IR. Returns (model, resolve-time findings)."""
     model = ResolvedModel(plan=plan)
-    findings: list[Finding] = []
+    findings: list[Finding] = duplicate_standard_findings(plan)
 
     @contextmanager
     def _stage(name: str):
@@ -121,6 +124,7 @@ def resolve(plan: PlanModel) -> tuple[ResolvedModel, list[Finding]]:
         apply_truss_heel_lift(model)
         apply_roof_planes(model)  # planes + dormer junctions, off the final elevations
         apply_to_roof_wall_tops(model)
+        findings.extend(ridge_crossing_findings(model))
         from typehaus.resolve.wall_abutment import apply_abutment_junctions
 
         apply_abutment_junctions(model)  # a lower roof dying into a taller wall (#174)
@@ -308,7 +312,7 @@ def resolve(plan: PlanModel) -> tuple[ResolvedModel, list[Finding]]:
         findings.extend(resolve_paneling(plan, model))
         from typehaus.resolve.shower_pockets import resolve_shower_pockets
 
-        resolve_shower_pockets(plan, model)
+        findings.extend(resolve_shower_pockets(plan, model))
     with _stage("tee_interruptions"):
         # Late, so earlier stages never meet the split pieces (resolve/tee_interrupt.py).
         from typehaus.resolve.tee_interrupt import resolve_tee_interruptions
@@ -360,7 +364,7 @@ def resolve(plan: PlanModel) -> tuple[ResolvedModel, list[Finding]]:
         # After framing and openings are final; before geometry (decision #146).
         from typehaus.resolve.sheet_layout import resolve_sheet_layouts
 
-        findings.extend(resolve_sheet_layouts(plan, model))
+        resolve_sheet_layouts(plan, model)
     with _stage("floor_heat"):
         findings.extend(resolve_floor_heat(model))
     with _stage("device_raceways"):
@@ -501,7 +505,7 @@ def resolve(plan: PlanModel) -> tuple[ResolvedModel, list[Finding]]:
 
 def resolve_preview(plan: PlanModel) -> ResolvedModel:
     """A reduced resolve for a live drag preview (→ responsiveness plan, Phase 4): junctions,
-    openings, envelope, and rooms only — skips framing/floors/floor_heat/stacking/conditions,
+    openings, envelope, rooms and placeables — skips framing/floors/floor_heat/stacking/conditions,
     which a ghost preview during a drag doesn't render and which are the pipeline's costlier
     stages. Runs no checks and produces no findings; callers must not treat this as the
     authoritative resolved model, only as fast-turnaround geometry for the overlay."""
@@ -541,9 +545,10 @@ def resolve_preview(plan: PlanModel) -> ResolvedModel:
 
 
 def _resolve_openings(plan: PlanModel, model: ResolvedModel, findings: list[Finding]) -> None:
-    from typehaus.resolve.door_floor_finish import DoorFloorFinish, size_door, trim_standard_of
+    from typehaus.resolve.door_floor_finish import DoorFloorFinish, size_door
+    from typehaus.resolve.door_product_spec import house_trim_standard
 
-    standard = trim_standard_of(plan)
+    standard = house_trim_standard(plan)
     finishes = DoorFloorFinish(plan)
     for storey in plan.storeys:
         for el in plan.storey_elements(storey.tag):
@@ -559,6 +564,7 @@ def _resolve_openings(plan: PlanModel, model: ResolvedModel, findings: list[Find
                     )
                 )
                 continue
+            findings.extend(opening_reference_findings(plan, el, storey.tag))
             width, height, is_door, type_ref = _opening_size(plan, el)
             kind = {"Door": "door", "Window": "window",
                     "RoughOpening": "rough_opening"}[el.element_kind]
@@ -791,7 +797,7 @@ _COLLINEAR_DOT = -0.9  # directions away from the node ~opposite → the run con
 
 def _assembly_change_conditions(model: ResolvedModel) -> None:
     """Nodes where a wall *run continues* in a different assembly become assembly-change
-    conditions (#35, → 11b). Face jogs quantified downstream by the coverage check.
+    conditions (#35). Face jogs quantified downstream by the coverage check.
 
     Sharing a node is not enough — three gates keep junction noise out of the set:
 

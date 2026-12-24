@@ -567,7 +567,7 @@ def footing_states(geometry: _Geometry, case: _Case) -> tuple[LimitState, ...]:
     heel_capacity, heel_how, heel_cap_steps = _footing_flexural_capacity(
         h_in, fc_psi, heel_bars, cover_in)
 
-    # --- one-way shear on the toe, the governing of the two cantilevers -----------------
+    # --- one-way shear on the toe (the heel's one-way shear is not graded) ------------
     if toe_bars is not None:
         depth_in = h_in - cover_in - _BAR[toe_bars[0]].diameter_in / 2.0
         offset_ft = min(depth_in / 12.0, toe_ft)
@@ -742,7 +742,7 @@ def _footing_flexural_capacity(h_in: float, fc_psi: float, parsed: tuple[int, fl
 
 def _limit_states(case: _Case, geometry: _Geometry, soil: PresumptiveSoil,
                   base: PresumptiveSoil | None = None) -> tuple[LimitState, ...]:
-    """The five comparisons, all in the demand/capacity convention (> 1 is over)."""
+    """Stability, stem and footing rows, all in the demand/capacity convention (> 1 is over)."""
     base = base or soil
     flexure_demand, flexure_capacity, flexure_how, flexure_steps = _stem_section(
         geometry, case)

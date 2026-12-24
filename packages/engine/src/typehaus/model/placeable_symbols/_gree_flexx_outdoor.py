@@ -3,7 +3,7 @@
 Cabinet A/F/C, overall foot depth B and fixing pitch D/E are published.
 Fan, panel, foot-width and connection stations below are illustrative readings
 of the views, not dimensioned fabrication data. Front discharge is local -y;
-the valve/electrical compartment is +x (west at Catlin's 180 degree placement).
+the valve/electrical compartment is +x.
 """
 
 import math

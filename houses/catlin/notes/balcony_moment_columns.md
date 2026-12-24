@@ -1916,3 +1916,8 @@ moments become 1,100.7 lb-ft at BF1/BF3 and 1,120.0 lb-ft at BR1/BR3, including
 the final 1/2 inch rear rim/flashing projection in the wind footprint. This is a
 geometry update to the earlier hand-worked values; the guard point-load lever and
 column design remain unchanged. Regression oracles use these updated wind demands.
+
+### §9's seismic force on the dead load, 2026-12-24
+
+ASCE 7-16 §1.4's W is the DEAD load, so §9's 50 lb was high: 0.01 × 2,061 = 21 lb (BF) and
+0.01 × 2,208 = 22 lb (BR), under the 200 lb guard load. `base_rotation` prints these.

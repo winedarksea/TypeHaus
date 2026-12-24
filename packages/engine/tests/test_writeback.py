@@ -1,7 +1,8 @@
-"""WP2.2 — libcst writeback, write-safety coordinator, undo/redo, fmt (→ 20 §WP2.2)."""
+"""WP2.2 — libcst writeback, write-safety coordinator, undo/redo, fmt."""
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import pytest
@@ -153,6 +154,13 @@ def test_fmt_inserts_missing_uid():
     assert "uid=" in result.source
     # idempotent: a second pass adds nothing
     assert fmt_source(result.source).uids_added == 0
+
+
+def test_fmt_fills_a_blank_uid_where_it_stands():
+    """The loader sends an author of ``uid=""`` to fmt, which used to count it as present."""
+    result = fmt_source('N = Node(tag="N-1", uid="", position=pt(ft(0), ft(0)))\n')
+    assert result.uids_added == 1
+    assert re.fullmatch(r'N = Node\(tag="N-1", uid="[0-9A-Z]{10}", position=.*\n', result.source)
 
 
 def test_op_inverse_op_identity_property(coord, house):

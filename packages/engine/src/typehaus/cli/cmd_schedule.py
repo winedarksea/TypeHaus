@@ -14,7 +14,13 @@ from typing import Any
 
 import typer
 
-from typehaus.cli._shared import _print_findings, _resolve_house, app, console
+from typehaus.cli._shared import (
+    _print_findings,
+    _resolve_house,
+    app,
+    console,
+    house_files,
+)
 
 #: How a readiness state prints. Colour carries the same information as the word, for the
 #: terminal that has no colour.
@@ -55,14 +61,11 @@ def _board(directory: Path) -> tuple[Any, Any, Any]:
     model = ctx.model
     report = run_checks(ctx)
     bom = bill_of_materials(model)
-    try:
+    with house_files():
         prices = load_prices(directory)
         costs = load_costs(directory)
         tasks = load_tasks(directory)
         inspections = load_inspections(directory)
-    except ValueError as exc:
-        console.print(f"[red]{exc}[/red]")
-        raise typer.Exit(2) from exc
     estimate = (estimate_costs(bom, prices, estimate_areas(model),
                                product_labels(loaded.plan))
                 if prices is not None else None)

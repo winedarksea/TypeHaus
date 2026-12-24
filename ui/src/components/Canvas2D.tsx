@@ -40,7 +40,7 @@ import type {
   WallDraft,
 } from "./plan/canvasTypes";
 
-// The SVG floorplan editor (→ 21 §Stack: SVG editor). Renders model.json faithfully and
+// The SVG floorplan editor. Renders model.json faithfully and
 // hosts the full authoring loop: draw walls (rubber-band, node/grid snap, ortho, polyline
 // chaining), stretch nodes, drive a wall's length, place openings + claim rooms, split/heal,
 // and delete — every edit lands as a journaled macro/patch that round-trips through rebuild.

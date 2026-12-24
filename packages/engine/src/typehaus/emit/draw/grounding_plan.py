@@ -52,7 +52,7 @@ def electrode_label(el) -> str:
         return f"{base} {bar}"
     if el.use == "lps_terminal":
         return f"{base} LPS TERMINAL"
-    return f"{base} ROD {_ft_in(el.length_m)}"
+    return f"{base} ROD" + (f" {_ft_in(el.length_m)}" if el.length_m else "")
 
 
 def rod_glyph(b: SceneBuilder, xy_m, *, layer: str = LAYER, lps: bool = False,

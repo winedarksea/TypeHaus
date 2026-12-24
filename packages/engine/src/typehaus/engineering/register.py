@@ -34,7 +34,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
-try:  # tomllib is stdlib on 3.11+; the engine still supports 3.9
+try:  # tomllib is stdlib on 3.11+, the engine's floor
     import tomllib
 except ModuleNotFoundError:  # pragma: no cover - exercised on <3.11 only
     import tomli as tomllib  # type: ignore[no-redef,import-not-found]

@@ -17,7 +17,7 @@ import math
 
 from shapely.geometry import Point, Polygon
 
-from typehaus.checks._authoring import advisory, passed, unknown
+from typehaus.checks._authoring import advisory, not_applicable, passed, unknown
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
 from typehaus.model.led import COLOR_MODE_CHANNELS, LedStandard
@@ -35,13 +35,26 @@ _DC_V = 24.0
 
 
 def led_standard(plan) -> LedStandard | None:
-    return next((el for el in plan.all_elements() if isinstance(el, LedStandard)), None)
+    return plan.standard(LedStandard)
 
 
 def gear_devices(plan) -> dict[str, object]:
     return {el.tag: el for s in plan.storeys for el in plan.storey_elements(s.tag)
             if el.element_kind == "ElectricalDevice"
             and getattr(el.kind, "value", "") in _GEAR}
+
+
+def driver_fed_lights(plan) -> list:
+    """The light runs and luminaires that need a DC driver: they name a supply or a
+    controller, or their type is not line voltage. Empty proves no LED gear is wanted."""
+    from typehaus.model.electrical import luminaire_types
+
+    types = luminaire_types(plan.library)
+    lights = [el for el in plan.all_elements() if el.element_kind == "LightRun"
+              or (el.element_kind == "ElectricalDevice" and el.type_ref in types)]
+    return [el for el in lights
+            if el.psu_ref or getattr(el, "controller_ref", None)
+            or getattr(types.get(el.type_ref), "voltage", 120) != 120]
 
 
 def concealment(model, obj, faces) -> tuple[str | None, float | None]:
@@ -80,7 +93,11 @@ def led_gear_access(ctx: CheckContext) -> list[Finding]:
 
     gear = gear_devices(ctx.plan)
     if not gear:
-        return [unknown(_ACCESS, "no LED drivers or controllers modeled")]
+        fed = tuple(sorted(el.tag for el in driver_fed_lights(ctx.plan)))
+        if fed:
+            return [unknown(_ACCESS, f"{', '.join(fed)}: fed by a driver, and none is modeled",
+                            fed)]
+        return [not_applicable(_ACCESS, "no light needs an LED driver or controller")]
     objects = {o.tag: o for o in ctx.model.canvas_objects if o.tag in gear}
     faces = ceiling_faces(ctx.model)
     standard = led_standard(ctx.plan)
@@ -187,8 +204,8 @@ def led_wiring(ctx: CheckContext) -> list[Finding]:
         out.append(passed(_WIRING, f"{graded} controller-fed runs are on their own driver's "
                                    "controller, with the channels and current they need"))
     if not out:
-        out.append(unknown(_WIRING, "no controller-fed light runs modeled"))
+        out.append(not_applicable(_WIRING, "no light run names or needs a controller"))
     return out
 
 
-__all__ = ["REACH_M", "concealment", "gear_devices", "led_standard"]
+__all__ = ["REACH_M", "concealment", "driver_fed_lights", "gear_devices", "led_standard"]

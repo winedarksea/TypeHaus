@@ -42,7 +42,7 @@ def walk_bom(bom: Mapping[str, Any], *, every_section: bool = False) -> list[Bom
     each row exactly once. ``every_section=True`` is the estimate's own view, one entry per
     section, which is what the work packages have always seen.
     """
-    from typehaus.cli.prices import ESTIMATE_PLANS, candidate_keys, qualifier_fields
+    from typehaus.cli.prices import ESTIMATE_PLANS, candidate_keys, qualifier_fields, row_key
     from typehaus.takeoff.solid_sections import SOLID_SECTIONS, row_section
 
     out: list[BomRow] = []
@@ -56,7 +56,7 @@ def walk_bom(bom: Mapping[str, Any], *, every_section: bool = False) -> list[Bom
         for row in bom.get(bom_key, []) or []:
             if solid and row_section(row) != section:
                 continue
-            key = str(row.get(key_field))
+            key = str(row_key(row, key_field))
             qualifiers = tuple(row.get(f) for f in fields) if fields else None
             qualified = candidate_keys(key, qualifiers)[0] if qualifiers else key
             tags = row.get("tags")

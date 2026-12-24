@@ -1,4 +1,4 @@
-"""Lighting plan → drawing IR — the E-2xx series (→ 20 §Drawing IR).
+"""Lighting plan → drawing IR — the E-2xx series.
 
 A reflected-ceiling-style sheet, one per storey: greyed walls for context, then only the
 things a lighting plan is read for — what hangs where, what shape it is, what mark it is,

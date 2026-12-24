@@ -15,6 +15,20 @@
 
 `--field` also prints task pages, `TASK-n` (`emit/draw/field/tasks/`): the plan part, schedule rows and details for one job, each taken from the numbered sheets, which govern; a job that fits no page is listed as lost when the print ends.
 
+## US Letter house summary
+
+`haus summary houses/<name>` writes `out/house_summary.pdf` for a home printer
+in landscape orientation (11 × 8½ inches). The site page includes a floor index.
+Each heated level gets a furnished plan and a room key. The last two pages show
+all four elevations and a roof-to-foundation section with selected assemblies.
+There is no separate garage page.
+
+Room spans are the maximum inside width and depth, rounded to the nearest inch.
+For an L-shaped room those measurements can come from different parts of the room.
+Heated area follows the structural perimeter and excludes the garage.
+The summary can be generated during design, independently of permit checks.
+Use it for reference only. Do not scale it or use it for permits or construction.
+
 ## How a set is put together
 
 1. **Views.** Everything drawn has a stable id: `plan.main`, `elevation.north`, `detail.<slice>`,

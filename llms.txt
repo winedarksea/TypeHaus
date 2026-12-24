@@ -10,6 +10,7 @@ Quantities are the product; dollars are opt-in and live in each house's `prices.
 - [CLAUDE.md](CLAUDE.md): repo guide, commands, non-negotiables, geometry registries
 - [AGENTS.md](AGENTS.md): code principles (files under 500 lines)
 - [docs/README.md](docs/README.md): index of every doc
+- [docs/new-house.md](docs/new-house.md): start a new house, step by step
 
 ## The Catlin house
 
@@ -41,10 +42,11 @@ Quantities are the product; dollars are opt-in and live in each house's `prices.
 
 ## Design docs
 
-- [plans/00-overview.md](plans/00-overview.md): plan set overview
 - [plans/01-decisions.md](plans/01-decisions.md): numbered decision log
 - [plans/02-architecture.md](plans/02-architecture.md): architecture
+- [docs/plan-source.md](docs/plan-source.md): ids and the editable plan dialect
 - [plans/TODO.md](plans/TODO.md): open items
+- [plans/library-cleanup.md](plans/library-cleanup.md): open work from the December 2026 library review
 - [CONTRIBUTING.md](CONTRIBUTING.md): promoting house-local items into the shared library
 
 ## Optional

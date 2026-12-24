@@ -156,6 +156,8 @@ def receptacle_spacing(ctx: CheckContext) -> list[Finding]:
             if not _counts_toward_210_52(ctx, device):
                 continue
             xy = placed_xy(ctx.model, device)
+            if xy is None:
+                continue
             # A receptacle on the wall's other face serves the room behind it, not this one.
             owner = _room_of(ctx.model, device, Point(xy), storey_rooms.get(room.storey, ()),
                              by_tag)

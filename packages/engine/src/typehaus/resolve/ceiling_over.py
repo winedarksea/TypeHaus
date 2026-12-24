@@ -34,6 +34,7 @@ from typehaus.model.spatial import Roof
 from typehaus.resolve.coatings import layer_depth_m
 from typehaus.resolve.construction_geometry import _EPS
 from typehaus.resolve.framing.profiles import cross_section
+from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.overlay import difference, intersection, union_all
 
 _HOLE_TOLERANCE_M2 = 1e-6
@@ -200,22 +201,44 @@ def ceiling_underside_m(storey: Any, deck: Any, library: Any,
             - sum(layer_depth_m(library, layer) for layer in deck.ceiling_below))
 
 
-def room_roof_over(plan: PlanModel, storey_tag: str, room: Any) -> Roof | None:
+#: A soffit box closer to the floor than this hides a riser, floor to deck: nobody passes
+#: under it, so it stands in the room like a wall and is no part of its ceiling.
+CHASE_HEAD_M = 0.3048  # 1'-0"
+
+
+def ceiling_soffits(model: ResolvedModel, storey_tag: str,
+                    floor_m: float) -> list[tuple[Any, Polygon]]:
+    """``(soffit, plan cover)`` for each soffit box hung over the floor at ``floor_m``."""
+    covers = [(soffit, Polygon(soffit.outline)) for soffit in getattr(model, "soffits", ())
+              if soffit.storey == storey_tag and len(soffit.outline) >= 3
+              and soffit.z0_m - floor_m >= CHASE_HEAD_M]
+    return [(soffit, cover) for soffit, cover in covers if cover.is_valid]
+
+
+def room_roof_over(model: ResolvedModel, storey_tag: str, room: Any,
+                   face: Polygon) -> Roof | None:
     """The ``Roof`` directly overhead a room with no deck above it, or None.
 
     An authored ``Room.ceiling=FollowRoof(roof_ref=...)`` names it outright — the room's
     ceiling follows that roof's slope, which is the whole reason ``FollowRoof`` exists.
     Absent that, the room's own storey may carry a ``Roof`` directly (a single-storey
-    volume like the garage, ceilinged flat on the truss bottom chord): the first ``Roof``
-    authored on the room's storey is taken, since a storey with a room and no deck above it
-    has never authored more than one.
+    volume like the garage, ceilinged flat on the truss bottom chord). A porch or a wing may
+    carry another, so it is the one covering most of ``face``, the first authored on a tie.
     """
     ceiling = getattr(room, "ceiling", None)
+    roofs = {element.tag: element for element in model.plan.storey_elements(storey_tag)
+             if isinstance(element, Roof)}
     if isinstance(ceiling, FollowRoof):
-        return next((element for element in plan.storey_elements(storey_tag)
-                     if isinstance(element, Roof) and element.tag == ceiling.roof_ref), None)
-    return next((element for element in plan.storey_elements(storey_tag)
-                 if isinstance(element, Roof)), None)
+        return roofs.get(ceiling.roof_ref)
+    best, covered = None, _MIN_REGION_M2
+    for tag, element in roofs.items():
+        resolved = next((r for r in model.roofs if r.tag == tag), None)
+        if resolved is None:
+            continue
+        area = intersection(Polygon(resolved.footprint), face).area
+        if area > covered + _MIN_REGION_M2:
+            best, covered = element, area
+    return best
 
 
 #: Below this, an overlap between a room face and a deck outline is a noding sliver rather

@@ -1,4 +1,4 @@
-"""libcst writeback — apply element-level PatchOps to editable plan source (→ 20 §WP2.2).
+"""libcst writeback — apply element-level PatchOps to editable plan source.
 
 Untouched statements round-trip byte-for-byte (comments, blank lines, formatting are
 preserved by construction — libcst's guarantee). Only the one element declaration an op
@@ -226,7 +226,7 @@ def _cst_apply_ops_to_source(source: str, ops: list[PatchOp]) -> WritebackResult
             minted[op.tag] = minted_uid
     # Keep the model-import line in sync with what the file references — a canonical,
     # reversible function of content, so an add's injected import is removed when the add is
-    # undone (→ 21b WP2.4d byte-identical undo). No-op when the referenced set is unchanged.
+    # undone. No-op when the referenced set is unchanged.
     from typehaus.source.imports import sync_model_imports
 
     source_out = sync_model_imports(module.code)

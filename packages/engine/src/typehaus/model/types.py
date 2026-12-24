@@ -612,12 +612,12 @@ class FixtureType(HausModel):
     name: str
     footprint: tuple[Length, Length]
     height: Length
+    shower_assembly: ShowerAssemblySpec | None = None
+    # The door: graded by ``code.MN_4714_0408_shower_door``. None on a shower is UNKNOWN there.
+    shower_enclosure: ShowerEnclosure | None = None
     # Flood-level rim above the body's base, like ``height``: a basin's rim, a shower's
     # threshold, a bowl's rim. None reads the body's top, which no rim exceeds but a
     # surround, backsplash or tank does (UPC 905.3, ``mep.vent_connection``).
-    shower_assembly: ShowerAssemblySpec | None = None
-    # The door: graded by ``shower.door_opening``. None on a shower is UNKNOWN there.
-    shower_enclosure: ShowerEnclosure | None = None
     flood_rim_height: Length | None = None
     # A kitchen outlet (sink, pot filler): its hot line takes R-3 (2012 IECC R403.4.2 item 3).
     # Declared, not read off a name or a room: an open plan puts the sink in a living room.
@@ -629,8 +629,8 @@ class FixtureType(HausModel):
     toe_kick_depth: Length | None = None
     needs: frozenset[Service] = frozenset()
     clearance: tuple[Length, Length, Length, Length] | None = None
-    # The chosen product, by ``Product.tag`` — see ``FurnitureType.product_ref``.
     parts: tuple[ProductPart, ...] = ()
+    # The chosen product, by ``Product.tag`` — see ``FurnitureType.product_ref``.
     product_ref: str | None = None
     source: str | None = None
     import_provenance: dict[str, object] | None = None
@@ -716,7 +716,7 @@ class AirHandlingProductFacts(HausModel):
     is a *register* and the part that is opened to reach it is the same register, so the
     facts have to be sayable of both families or they have nowhere to live.
 
-    All three are documentation the schedules and the O&M sheet print. Nothing grades them,
+    The first three are documentation that no schedule reads yet. Nothing grades them,
     deliberately: a rule that decides whether a filter can be *reached* needs a swing
     envelope and a standing position, which this model does not have, and a MERV rule needs
     a design pressure drop the catalog does not state.

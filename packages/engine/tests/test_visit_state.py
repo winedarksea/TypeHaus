@@ -33,6 +33,7 @@ constraints = [
   { label = "rebar cages delivered", cleared = "2027-04-28" },
   { label = "P/E/M on site during forming" },
 ]
+materials = [{ id = "ties", lead_days = 0 }]
 '''
 
 
@@ -58,6 +59,8 @@ def test_round_trips(tmp_path) -> None:
     write_tasks(directory, first)
     second = load_tasks(directory)
     assert second == first
+    (ties,) = second.visits.entries["task/concrete/building/footings"].materials
+    assert ties.lead_days == 0  # stated: in stock
     write_tasks(directory, second)
     assert load_tasks(directory) == second
 

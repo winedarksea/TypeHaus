@@ -1,4 +1,4 @@
-"""The review stack: one vocabulary, and the SVG/PSD that read it (→ 30 §Review exports).
+"""The review stack: one vocabulary, and the SVG/PSD that read it.
 
 Three things have to hold together or the exports stop being a review tool. Every AIA layer
 the writer has a pen for must land in a *named* review group, or a trade quietly disappears

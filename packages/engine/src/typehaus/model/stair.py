@@ -1,4 +1,4 @@
-"""The ``Stair`` element (→ 10, → 11)."""
+"""The ``Stair`` element."""
 
 from __future__ import annotations
 

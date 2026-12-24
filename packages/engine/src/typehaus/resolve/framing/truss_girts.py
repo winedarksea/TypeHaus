@@ -1,4 +1,4 @@
-"""The **catlin truss**: one tier of flat horizontal girts on 4-1/2" blocks (→ 11 §Framing).
+"""The **catlin truss**: one tier of flat horizontal girts on 4-1/2" blocks.
 
 The owner's replacement for the Swinburne outrigger pack (``truss_frame.py``, still here and
 still one assembly swap away). Everything outboard of the sheathing is 2x stock laid flat and
@@ -338,9 +338,8 @@ class GirtFrame(BandFrame):
         band_in = mean_offset(outer, turned) - outer.thickness_m / 2.0
         sheathing_face = _sheathing_face(wall, turned, band_in)
         if sheathing_face is None:
-            # No resolved SHEATHING band inboard of the girt — an unsheathed girt wall is
-            # not a thing this house builds, but the fallback frames one ply of block
-            # rather than refusing outright.
+            # No resolved SHEATHING band inboard of the girt (an unsheathed girt wall):
+            # frame one ply of block rather than refusing outright.
             sheathing_face = band_in - cross_section(GIRT_MEMBER).width_m
         frame = cls(wall, start, direction, turned, first, last, inner, outer,
                     sheathing_face, assembly_structure_material(plan, wall.assembly),

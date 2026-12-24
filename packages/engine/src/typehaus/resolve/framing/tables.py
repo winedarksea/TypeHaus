@@ -1,4 +1,4 @@
-"""Framing dimension tables — one module, two consumers (solver + structural checks, → 11)."""
+"""Framing dimension tables — one module, two consumers (solver + structural checks)."""
 
 from __future__ import annotations
 
@@ -25,6 +25,12 @@ LUMBER_ACTUAL: dict[str, tuple[float, float]] = {
     "4x6": (3.5, 5.5),  # dressed dimension lumber, also used edge-on as a knee brace
     "4x4": (3.5, 3.5),  # dressed post (stair-landing corner posts)
     "6x6": (5.5, 5.5),  # dressed post (e.g. balcony pillars)
+    # NIST PS 20-10 Table 3: dimension at its dry size; a 7"+ timber face at its GREEN one
+    # (1/2" off; 3/4" off dry), the way timbers are surfaced and sold.
+    "3x3": (2.5, 2.5),
+    "4x8": (3.5, 7.25),
+    "6x8": (5.5, 7.5),
+    "8x8": (7.5, 7.5),
 }
 
 DEFAULT_SPACING = inch(16)
@@ -33,6 +39,22 @@ DEFAULT_TEE_BLOCKING_SPACING = inch(24)
 
 def member_actual(nominal: str) -> tuple[float, float]:
     return LUMBER_ACTUAL.get(nominal, (1.5, 5.5))
+
+
+_RE_ROUND_SIZE = re.compile(r"^(\d+(?:\.\d+)?)\s+round$")
+_RE_WXD_SIZE = re.compile(r"^(\d+(?:\.\d+)?)x(\d+(?:\.\d+)?)$")
+
+
+def section_of(size: str | None) -> tuple[float, float, bool] | None:
+    """A post or stick size as ``(width in, depth in, is round)``; None where it is neither
+    ``"12 round"`` nor ``"6x6"``. A :data:`LUMBER_ACTUAL` size is nominal and reads dressed;
+    any other ``WxD`` (``"5.5x5.5"``, a formed ``"16x16"``) states its true dimensions."""
+    text = (size or "").strip().lower().split(":", 1)[0]
+    if match := _RE_ROUND_SIZE.match(text):
+        return float(match[1]), float(match[1]), True
+    if match := _RE_WXD_SIZE.match(text):
+        return *LUMBER_ACTUAL.get(text, (float(match[1]), float(match[2]))), False
+    return None
 
 
 def king_jack_counts(opening_width: Length) -> tuple[int, int]:

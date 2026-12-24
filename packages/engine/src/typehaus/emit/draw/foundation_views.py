@@ -25,6 +25,7 @@ from typehaus.emit.draw.key_plan import (
     rooms_beside,
 )
 from typehaus.emit.draw.lineweights import CUT_HEAVY, LIGHT
+from typehaus.emit.draw.model_memo import memo
 from typehaus.emit.draw.scene import (
     Hatch,
     IRNode,
@@ -69,6 +70,10 @@ WHOLE = Part()
 
 def match_line(model: ResolvedModel) -> tuple[Part, Part] | None:
     """South and north parts broken where no footing is cut, or ``None``."""
+    return memo(model, "foundation match line", lambda: _match_line(model))
+
+
+def _match_line(model: ResolvedModel) -> tuple[Part, Part] | None:
     concrete = [Polygon(s.outline).bounds for s in bearing_solids(model)]
     concrete += [concrete_polygon(w).bounds for w in foundation_walls(model)]
     slabs = [Polygon(s.outline).bounds for s in slabs_on_grade(model)]

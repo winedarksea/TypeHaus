@@ -1,4 +1,4 @@
-"""Drainage plan → drawing IR (→ 20 §Drawing IR).
+"""Drainage plan → drawing IR.
 
 One sheet per storey that owns stormwater content: the resolved drainage solids on that
 storey — authored gutters/leaders, drain tile, french drains, sumps and drywells — plus the

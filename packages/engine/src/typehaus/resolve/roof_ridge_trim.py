@@ -119,7 +119,7 @@ def ridge_vent_members(model: ResolvedModel, roof: ResolvedRoof) -> tuple[Framed
             from typehaus.resolve.roof_panel_skin import seam_anchor
 
             closures = ridge_panel_closures(
-                roof, profile, base, material, anchor=seam_anchor(model, roof),
+                roof, profile, base, material, cladding, anchor=seam_anchor(model, roof),
                 offset_m=half - CLOSURE_FLANGE_M if image_ii_cover else half)
         sheet = profile.sheet_thickness_m
         if image_ii_cover:

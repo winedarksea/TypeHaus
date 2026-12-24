@@ -1,4 +1,4 @@
-// PWA runtime glue (→ 40 WP4.2): registers the service worker, tracks online/offline, and
+// PWA runtime glue: registers the service worker, tracks online/offline, and
 // captures the `beforeinstallprompt` event so the UI can offer an install button. Kept out of
 // React so it runs before first paint; components read state via the small event bus below.
 

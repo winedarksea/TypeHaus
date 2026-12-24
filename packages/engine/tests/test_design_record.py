@@ -1,4 +1,4 @@
-"""``haus record`` — the design record (→ 30 §Notes).
+"""``haus record`` — the design record.
 
 The third kind of content CSI's two-way split has no room for. Drawings carry quantity,
 specifications carry procedure, and the argument behind a decision — what was considered,

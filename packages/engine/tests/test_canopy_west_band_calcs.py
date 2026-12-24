@@ -185,7 +185,8 @@ def test_the_glulam_header_reproduces_section_7(catlin_ctx) -> None:
     assert inputs["overhang_a"] == pytest.approx(2 / 12)
     assert inputs["overhang_b"] == pytest.approx(2.75 / 12)
     states = {s.name: s for s in found.limit_states}
-    assert states["bearing on the post"].demand == pytest.approx(112.2, abs=0.3)
+    # §7c: each truss placed puts 3,472 lb on the south post, over the uniform 3,393.
+    assert states["bearing on the post"].demand == pytest.approx(3_472 / 30.25, abs=0.1)
     assert states["bearing on the post"].capacity == pytest.approx(344.5, abs=0.1)
     assert states["bending"].demand / states["bending"].capacity == pytest.approx(0.162,
                                                                                 abs=0.002)
@@ -217,3 +218,33 @@ def test_the_cbsq_piers_are_14_inches_for_the_side_cover(catlin_plan) -> None:
     """§5e: a 12" round leaves the straps 2 3/4" of cover against ESR-3050's 3"."""
     for tag in ("PT-BW-W", "PT-BW-GW", "PT-BW-PE", "PT-BW-PNE"):
         assert catlin_plan.by_tag(tag).size == "14 round", tag
+
+
+def test_a_bearing_inset_does_not_move_the_post(monkeypatch) -> None:
+    """Posts at 2 and 10 ft, the loaded run starting 1 ft in, one load P at 6 ft: each post
+    takes P / 2. Read at the inset overhang, the first post took 0.375 P."""
+    from types import SimpleNamespace as NS
+
+    from typehaus.engineering import roof_beam, roof_beam_glulam
+    from typehaus.quantities import ft
+
+    def at(y):
+        return NS(position=NS(xy_m=(0.0, y * 0.3048)), size="6x6")
+
+    plan = {"S": at(0.0), "N": at(12.0), "P1": at(2.0), "P2": at(10.0)}
+    seen = []
+    placed = roof_beam_glulam._placed_post_reactions
+    monkeypatch.setattr(roof_beam, "_design_load_psf", lambda _c: (50.0, 10.0))
+    monkeypatch.setattr(roof_beam_glulam, "beam_bearing", lambda *_a: (1.5, 5.5))
+    monkeypatch.setattr(roof_beam_glulam, "truss_seats",
+                        lambda *_a: [NS(station_ft=6.0, reaction_lb=1_000.0)])
+    monkeypatch.setattr(roof_beam_glulam, "half_span_ft", lambda *_a: 10.0)
+    monkeypatch.setattr(roof_beam_glulam, "truss_bearing_state", lambda *_a: (
+        roof_beam_glulam.LimitState("truss bearing", 0.0, 1.0, "psi", ""), ()))
+    monkeypatch.setattr(roof_beam_glulam, "_placed_post_reactions",
+                        lambda *a: seen.append(placed(*a)) or seen[-1])
+    beam = NS(tag="BM", size="5.5x11.875", start_node="S", end_node="N",
+              bearing_refs=("P1", "P2"), roof_bearing_insets=(ft(1), ft(0)))
+    record = roof_beam_glulam.glulam(NS(plan=NS(by_tag=plan.get)), NS(tag="RF"), beam, 80.0, 12.0)
+    assert seen == [pytest.approx((500.0, 500.0))]
+    assert {q.name: q.value for q in record.inputs}["overhang_a"] == pytest.approx(1.0)

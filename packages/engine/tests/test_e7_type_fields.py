@@ -11,7 +11,6 @@ from __future__ import annotations
 import pytest
 
 from typehaus.checks.mep.electrical_receptacles import (
-    _NOT_BASIN_SYMBOLS,
     _is_basin,
     bathroom_basin_receptacle,
 )
@@ -57,8 +56,18 @@ def test_the_reviewed_catalog_states_basin_on_every_plumbing_fixture():
     assert (TOILET.basin, SHOWER.basin) == (False, False)
 
 
-def test_the_two_symbol_vocabularies_do_not_overlap():
-    assert not ({"lavatory", "vanity"} & _NOT_BASIN_SYMBOLS)
+def test_every_fixture_symbol_has_one_role_and_the_catalog_agrees():
+    """``fixture_roles`` is the one table: a symbol no row names leaves four rules unsure."""
+    from typehaus.model.placeable_symbols.fixture_roles import (
+        FIXTURE_ROLES,
+        FixtureRole,
+        fixture_role,
+    )
+    from typehaus.model.placeable_symbols.plumbing import PLUMBING_SYMBOLS
+
+    assert set(PLUMBING_SYMBOLS) <= set(FIXTURE_ROLES)
+    for fixture in STARTER_FIXTURE_TYPES:
+        assert (fixture_role(fixture) is FixtureRole.LAVATORY) is fixture.basin, fixture.tag
 
 
 def test_a_derived_type_inherits_the_flag_rather_than_its_new_symbol():

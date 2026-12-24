@@ -103,9 +103,9 @@ def interior_trim_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
 
 def _jamb_rows(model: ResolvedModel, length, pieces, tags, cuts) -> None:
     """A stock jamb ripped to a shallower wall, or extended to a deeper one: legs + head."""
-    from typehaus.resolve.door_floor_finish import trim_standard_of
+    from typehaus.resolve.door_product_spec import house_trim_standard
 
-    standard = trim_standard_of(model.plan)
+    standard = house_trim_standard(model.plan)
     if standard is None:
         return
     # The painted base stock, as an exterior door's interior extension is.
@@ -138,10 +138,10 @@ def _jamb_rows(model: ResolvedModel, length, pieces, tags, cuts) -> None:
 
 def _skirt_stock(model: ResolvedModel, cuts) -> dict[tuple, dict[str, object]]:
     """The boards each skirt row's raked blanks are cut from (``TrimStandard.stocks``)."""
-    from typehaus.resolve.door_floor_finish import trim_standard_of
+    from typehaus.resolve.door_product_spec import house_trim_standard
     from typehaus.takeoff.stock_packing import boards_for
 
-    standard = trim_standard_of(model.plan)
+    standard = house_trim_standard(model.plan)
     out = {}
     for key, pieces in cuts.items():
         stock = standard.stock_length_for(key[2]) if standard is not None else None

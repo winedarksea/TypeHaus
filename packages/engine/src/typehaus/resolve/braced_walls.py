@@ -41,6 +41,7 @@ an ERV port or a hose bibb is not an opening a panel is bounded by.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 
 from shapely.geometry import Point
@@ -48,13 +49,6 @@ from shapely.geometry import Point
 from typehaus.model.braced_wall import BracedWallPanel
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.room_lookup import axis_polygon, axis_ring
-
-#: Wood structural panel sheathing, by the material refs a house uses. ``siding-303-mdo``
-#: is APA Rated Siding 303, a wood structural panel sold as a finished face.
-_WSP_MATERIALS = frozenset({
-    "struct-1-plywood", "cdx-plywood", "cdx", "osb", "zip-sheathing", "plywood",
-    "siding-303-mdo",
-})
 
 METHOD_WSP = "WSP"
 METHOD_CS_WSP = "CS-WSP"
@@ -173,7 +167,8 @@ def braced_wall_lines(model, storey: str) -> list[BracedWallLine]:
         raw.append(BracedWallLine(
             tag=f"BWL-{line.tag.removeprefix('LL-')}", storey=storey,
             direction="x" if abs(p1[0] - p0[0]) >= abs(p1[1] - p0[1]) else "y",
-            p0=p0, p1=p1, length_m=length, method=_method(members), wall_tags=tags))
+            p0=p0, p1=p1, length_m=length, method=_method(model.plan.library, members),
+            wall_tags=tags))
     lines = [_with_kind(model, line, walls) for line in raw]
     lines = _mark_gable_ends(model, storey, lines)
     lines = [_replace_delivered(line, delivering_roofs(model.plan, line.wall_tags))
@@ -183,8 +178,8 @@ def braced_wall_lines(model, storey: str) -> list[BracedWallLine]:
 
 def _is_envelope(wall) -> bool:
     """Candidate line: an assembly not tagged interior. ``interior`` then catches the rest."""
-    assembly = getattr(wall, "assembly", "") or ""
-    return bool(assembly) and "INT" not in assembly and "PARTITION" not in assembly
+    tokens = set(re.split(r"[_-]", getattr(wall, "assembly", "") or ""))
+    return tokens != {""} and not tokens & {"INT", "PARTITION"}
 
 
 def _with_kind(model, line: BracedWallLine, walls) -> BracedWallLine:
@@ -317,11 +312,12 @@ def _storeys_above(plan, storey: str) -> list[str]:
             if s.building == here.building and s.elevation.meters > here.elevation.meters]
 
 
-def _method(walls) -> str:
+def _method(library, walls) -> str:
     """The R602.10.4 panel method these walls' sheathing COULD support."""
     materials = {layer.material_ref for wall in walls for layer in wall.layers
                  if layer.function == "sheathing"}
-    if materials and materials <= _WSP_MATERIALS:
+    if materials and all(getattr(library.material(ref), "structural_panel", False)
+                         for ref in materials):
         return METHOD_WSP
     return METHOD_UNRATED
 

@@ -12,6 +12,7 @@ import pytest
 from typehaus.checks.mep.run_interference import TOUCH_TOLERANCE_M, run_interference
 from typehaus.resolve.mep_envelopes import (
     JOINT_BAND_PAD_M,
+    insulation_thickness_m,
     run_envelope,
     runs_are_joined,
 )
@@ -57,6 +58,13 @@ def test_an_insulation_spec_with_no_thickness_is_a_gap_and_not_a_guess() -> None
                           (0.05, 0.05, '1" fiberglass sleeve'))
     assert not lagged.gaps
     assert lagged.prisms[0].z1_m - 2.0 == pytest.approx(0.05 + 0.0254)
+
+
+@pytest.mark.parametrize("spec, inches", [
+    ('1.5" fiberglass', 1.5), ("0.5 in elastomeric", 0.5), ('1-1/2" fiberglass', 1.5),
+    ('1/2" elastomeric', 0.5)])
+def test_a_wrap_thickness_reads_as_a_decimal_or_a_fraction(spec, inches) -> None:
+    assert insulation_thickness_m(spec) == pytest.approx(inches * 0.0254)
 
 
 def test_a_schematic_raceway_is_disclosed_and_never_graded(catlin_ctx) -> None:

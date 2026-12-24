@@ -83,7 +83,11 @@ def test_contours_draw_only_where_they_agree_with_the_grade_spots(catlin_model):
 
 
 def test_foundation_grading_arrows_point_away_and_read_slope(catlin_model):
+    from shapely.geometry import Point
+
     from typehaus.emit.draw.scene import Polyline, Text
+    from typehaus.quantities import M_PER_IN
+    from typehaus.resolve.building_enclosures import foundation_enclosures
 
     scene = build_site_plan(catlin_model)
     arrows = [n for n in scene.nodes
@@ -92,6 +96,12 @@ def test_foundation_grading_arrows_point_away_and_read_slope(catlin_model):
               if isinstance(n, Text) and n.layer == "C-TOPO-GRAD"]
     assert arrows  # one grade-away arrow per near-foundation spot station
     assert labels and all("AWAY" in label for label in labels)
+    # Every building the check grades, not only the largest: the garage has its own arrows.
+    buildings = foundation_enclosures(catlin_model)
+    feet = [Point(arrow.points[0]) for arrow in arrows]
+    assert len(buildings) == 2
+    assert all(any(b.exterior.distance(Point(f.x * M_PER_IN, f.y * M_PER_IN)) < 1e-6
+                   for f in feet) for b in buildings)
 
 
 def test_load_basemap_geojson_parses_parcel_and_contours(tmp_path: Path):

@@ -1,4 +1,4 @@
-// Geometry & unit helpers. The UI never re-measures the design (→ 21b) — these operate
+// Geometry & unit helpers. The UI never re-measures the design — these operate
 // only on presentation concerns: mapping SI meters to screen pixels, formatting lengths
 // for display, and deriving *view-only* aggregates (the node graph for hit-testing, the
 // bounding extents for the HUD readout) from the numbers model.json already resolved.

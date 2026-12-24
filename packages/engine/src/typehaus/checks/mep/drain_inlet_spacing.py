@@ -25,6 +25,7 @@ from __future__ import annotations
 import math
 
 from typehaus.checks._authoring import failed as _fail
+from typehaus.checks._authoring import not_applicable
 from typehaus.checks._authoring import passed as _pass
 from typehaus.checks._authoring import unknown as _unknown
 from typehaus.checks.registry import CheckContext, Tier, check
@@ -39,6 +40,7 @@ from typehaus.hardware.fittings import (
     FittingSpec,
     fitting_catalog,
 )
+from typehaus.model.enums import Service
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.mep_fitting_direction import approach_kinds
 
@@ -70,8 +72,16 @@ def drain_inlet_spacing(ctx: CheckContext) -> list[Finding]:
     """
     barrels = _barrels(ctx)
     if not barrels:
-        return [_pass(_CID, "no drain run resolves a vertical barrel, so no two branches "
-                            "can land on one", ())]
+        drains = [r for r in ctx.model.pipe_runs if r.system == "drain"]
+        flat = tuple(r.tag for r in drains if not r.z_m)
+        if flat:
+            return [_unknown(_CID, f"{', '.join(flat)} state(s) no inverts, so whether any drain "
+                                   "stands vertical is not known", flat)]
+        drained = {t.tag for t in ctx.plan.library.fixture_types if Service.DRAIN in t.needs}
+        if not drains and any(o.type_ref in drained for o in ctx.model.canvas_objects):
+            return [_unknown(_CID, "fixtures drain here and no drain run is drawn")]
+        return [not_applicable(_CID, "no drain run resolves a vertical barrel, so no two "
+                                     "branches can land on one")]
 
     runs = {r.tag: r for r in ctx.model.pipe_runs}
     out: list[Finding] = []

@@ -8,8 +8,8 @@ where the tape's feed limit is unread.
 
 from __future__ import annotations
 
-from typehaus.checks._authoring import advisory, passed, unknown
-from typehaus.checks.mep.led_gear_access import led_standard
+from typehaus.checks._authoring import advisory, not_applicable, passed, unknown
+from typehaus.checks.mep.led_gear_access import driver_fed_lights, led_standard
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
 from typehaus.resolve.led_leads import lead_drop_pct
@@ -20,6 +20,8 @@ _FT = 0.3048
 
 @check(Tier.ADVISORY, _CID)
 def led_voltage_drop(ctx: CheckContext) -> list[Finding]:
+    if not any(el.element_kind == "LightRun" for el in driver_fed_lights(ctx.plan)):
+        return [not_applicable(_CID, "no light run is fed at 24 V")]
     standard = led_standard(ctx.plan)
     if standard is None:
         return [unknown(_CID, "no LedStandard: the house states no 24 V cable or drop limit")]

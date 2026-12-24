@@ -213,7 +213,7 @@ def _resolve_stair(
         return None, [_error("integrity.stair_geometry", f"stair {stair.tag} has "
                              f"{going_m / 0.0254:.1f}\" going; IRC R311.7 requires 10\"",
                              stair.tag)]
-    risers = math.ceil(rise / _MAX_RISER_M)
+    risers = math.ceil(rise / _MAX_RISER_M - 1e-9)  # an exact multiple is not one more
     treads = max(0, risers - 1)
     straight_treads = treads - stair.winder_count
     winder_layout = None

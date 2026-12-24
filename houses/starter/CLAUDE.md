@@ -16,7 +16,7 @@ This directory **is the state**: the house is defined by the editable plan sourc
 ## Editable-dialect rules (the grammar the linter enforces)
 - Only imports from `typehaus.*` / `library.*`, named constants, and **constructor calls
   with keyword args**. No loops, conditionals, math, f-strings, or comprehensions — move
-  parametric logic into a `params/` module (create one; catlin has the pattern).
+  parametric logic into a `params/` module (create one).
 - Every element carries a `uid=` (immutable identity) and a `tag=` (human name). If you add
   an element without a uid, run `haus fmt` to mint one. Never change an existing `uid`.
 - All dimensions go through quantity constructors (`ft(12, 6)`, `inch(5.5)`) — never bare
@@ -41,7 +41,7 @@ and deletes that line. Suppress nothing else. A new red is a real finding: fix t
 check, never silence it.
 
 - **Transitions.** The manifest imports `library/transitions/generic.py`'s
-  `GENERIC_TRANSITIONS`, an opt-in catalog that catlin does not use. It declares every
+  `GENERIC_TRANSITIONS`, an opt-in catalog. It declares every
   junction between the library assemblies here: the rim band, the openings, the wall to the
   foundation, the wall to the roof, and the overframed dormer's opening and eave. It stars
   the ones a permit set details. A house that changes assemblies authors its own rows.

@@ -45,7 +45,6 @@ export function ToolHint({ tool, draft, assembly, assemblies, onAssembly, onSpli
   );
 }
 
-// A draggable wall endpoint. Captures the pointer so the drag survives leaving the circle.
 /** The plan's zoom range, px/m. */
 export const PLAN_SCALE_MIN = 8;
 export const PLAN_SCALE_MAX = 2000;

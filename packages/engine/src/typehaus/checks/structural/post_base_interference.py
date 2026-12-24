@@ -1,4 +1,4 @@
-"""Framing in the space a post base occupies (→ 12 §checks/structural).
+"""Framing in the space a post base occupies.
 
 A standoff post base (an ABU) puts steel and 1" of air between a post's end grain and the
 pour: ``resolve/envelope._post_connector_insets`` already starts the wood that far up, off

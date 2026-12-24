@@ -81,27 +81,21 @@ def _wall_is_exterior(ctx: CheckContext, wall, rooms_by_storey_index=None) -> bo
     return wall_is_exterior(ctx.model, wall, rooms_by_storey_index)
 
 
+def floor_offset_m(ctx: CheckContext, wall) -> float:
+    """How far ``wall``'s sill datum stands above its storey's floor: negative for a foundation
+    wall on its footing, positive on a curb. A dormer's deck wall stands on the roof, over a
+    floor no storey datum states, so its sills are read from its own base."""
+    from typehaus.resolve.roof_intersection import deck_walls
+
+    storey = next((s for s in ctx.plan.storeys if s.tag == wall.storey), None)
+    if storey is None or wall.tag in deck_walls(ctx.plan):
+        return 0.0
+    return wall.base_ref_z_m - storey.elevation.meters
+
+
 def _foundation_enclosures(ctx: CheckContext) -> list:
     """Every foundation-wall enclosure a building stands in, largest first."""
     return foundation_enclosures(ctx.model)
-
-
-def _nearest_enclosure(enclosures: list, point) -> tuple:
-    """``(enclosure, distance to its boundary)`` for the ring ``point`` stands against.
-
-    **The foundation a station is graded against is the nearest one.** A point between two
-    buildings cannot slope away from both, and the code's own exception for drains and
-    swales exists because of it; naming the nearer foundation is what a grading plan does
-    and what the far side being the outlet means. On this site the rule only ever moves one
-    station — the garage's south-west yard point, 2'-0" from the garage and 9'-0" from the
-    house — and both readings pass there.
-    """
-    best, best_distance = None, None
-    for enclosure in enclosures:
-        distance = enclosure.exterior.distance(point)
-        if best_distance is None or distance < best_distance:
-            best, best_distance = enclosure, distance
-    return best, best_distance
 
 
 def _foundation_footprint(ctx: CheckContext):

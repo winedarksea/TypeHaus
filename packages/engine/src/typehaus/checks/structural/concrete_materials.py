@@ -1,4 +1,4 @@
-"""What the mix is made of, against the exposure class it claims (→ 12 §checks/structural).
+"""What the mix is made of, against the exposure class it claims.
 
 ``concrete_durability`` grades w/cm, f'c and air. This module grades the rest of ACI 318-19
 Table 19.3.2.1 and its satellites, one check id each: chloride ion, the SCM caps, the

@@ -1,8 +1,9 @@
-"""PlanModel — the validated whole-building authored model (→ 02 §Pipeline)."""
+"""PlanModel — the validated whole-building authored model."""
 
 from __future__ import annotations
 
 from collections.abc import Iterable, Iterator
+from typing import TypeVar
 
 from pydantic import Field
 
@@ -29,6 +30,8 @@ from typehaus.model.types import (
     WindowType,
 )
 from typehaus.model.views import Transition
+
+T = TypeVar("T", bound=Element)
 
 
 class Library(HausModel):
@@ -135,7 +138,7 @@ IMPLICIT_BUILDING = "building"
 
 
 class PlanModel(HausModel):
-    """The validated authored model, before resolve. Whole-building (→ 02 §Pipeline)."""
+    """The validated authored model, before resolve. Whole-building."""
 
     project: Project
     library: Library = Library()
@@ -285,6 +288,12 @@ class PlanModel(HausModel):
             found = cached[1][cls] = tuple(
                 e for e in self.all_elements() if isinstance(e, cls))
         return found
+
+    def standard(self, cls: type[T]) -> T | None:
+        """The house's one ``cls`` standard; None for none, or for two, which
+        ``resolve/standards.py`` reports."""
+        found = self.instances_of(cls)
+        return found[0] if len(found) == 1 else None
 
     def by_tag(self, tag: str) -> Element | None:
         return self._tag_index().get(tag)

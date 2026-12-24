@@ -12,6 +12,7 @@ from typehaus.checks._authoring import by_result
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
 from typehaus.model.enums import DuctSystem
+from typehaus.model.placeable_symbols.appliance_roles import DRYER_SYMBOLS
 from typehaus.resolve.room_lookup import axis_polygon, axis_ring
 
 # 504.8.4.1: 35 feet of developed length from the connection to the termination, less the
@@ -30,18 +31,10 @@ def dryer_exhaust(ctx: CheckContext) -> list[Finding]:
 
     cid, code = "code.M1502_dryer_exhaust", "IMC 504"
     appliance_types = {t.tag: t for t in ctx.plan.library.appliance_types}
-    # The product's *name* is part of the population text, not only its tag and type_ref.
-    # Without it catlin's dryer was invisible to this check: the element is FX-M-LAUNDRY and
-    # the type is APPL-LG-WASHTOWER, neither of which contains the word, so the house
-    # reported "no dryer is modeled" while a heat-pump dryer stood in the laundry — and the
-    # ductless exemption below, which the type was chosen for and which the type's own
-    # comment says this check reads, never ran. A substring match is a blunt population
-    # rule, but it is blunt over everything the model actually says the appliance is.
+    # By the type's symbol, not its words: a laundry tower names no dryer, a towel dryer does.
     dryers = [e for e in ctx.plan.all_elements()
               if e.element_kind == "Appliance"
-              and "dryer" in " ".join((
-                  e.tag, e.type_ref or "",
-                  getattr(appliance_types.get(e.type_ref), "name", "") or "")).lower()]
+              and getattr(appliance_types.get(e.type_ref), "plan_symbol", None) in DRYER_SYMBOLS]
     # 504.1's exception — the section does not reach a listed condensing (ductless) dryer.
     # Its moisture leaves as condensate down a drain, so there is no duct to be too long, to
     # share, or to terminate in the wrong place.

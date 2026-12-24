@@ -1,7 +1,7 @@
-"""``haus new`` scaffolder (→ 20 §brief.md, WP2.12).
+"""``haus new`` scaffolder.
 
 Copies a shipped house as the starting point rather than writing one out of inline string
-constants: ``houses/starter`` by default (a small, immediately-buildable two-storey house)
+constants: ``houses/starter`` by default (a small, immediately-buildable two-storey house),
 ``houses/empty`` (one storey, no walls) with ``--template empty``, or ``houses/catlin``
 with ``--template catlin``.
 """
@@ -15,18 +15,21 @@ import uuid
 from pathlib import Path
 
 
-class ScaffoldError(RuntimeError):
-    """No copy of the requested template house is reachable from here."""
+class ScaffoldError(ValueError):
+    """The template is unknown or out of reach, or the directory already holds something."""
 
 
 TEMPLATES = ("starter", "empty", "catlin")
+DEFAULT_NAME = "My House"
 
 
 def scaffold_house(directory: Path, name: str, template: str = "starter") -> list[Path]:
     """Scaffold a new house by copying ``houses/<template>`` (#22)."""
     directory = directory.resolve()
     if template not in TEMPLATES:
-        raise ValueError(f"unknown template {template!r} ({' | '.join(TEMPLATES)})")
+        raise ScaffoldError(f"unknown template {template!r} ({' | '.join(TEMPLATES)})")
+    if directory.exists() and (not directory.is_dir() or any(directory.iterdir())):
+        raise ScaffoldError(f"{directory} exists and is not an empty directory")
     source = _find_template(directory, template)
     if source is None:
         raise ScaffoldError(
@@ -59,7 +62,7 @@ def _copy_template(source: Path, directory: Path, name: str) -> list[Path]:
     """Copy the template's plan source verbatim, minting a fresh project uuid + name.
 
     Element uids are kept: GlobalIds derive from (project_uuid, uid), so a fresh
-    project uuid is what makes the copy a distinct project (→ 10 §IDs).
+    project uuid is what makes the copy a distinct project.
     """
     directory.mkdir(parents=True, exist_ok=True)
     written: list[Path] = []
@@ -79,16 +82,16 @@ def _copy_template(source: Path, directory: Path, name: str) -> list[Path]:
     text = manifest.read_text()
     text = re.sub(r'PROJECT_UUID = uuid\.UUID\("[0-9a-fA-F-]+"\)',
                   f'PROJECT_UUID = uuid.UUID("{uuid.uuid4()}")', text)
-    if name and name != "My House":
-        # The Project's own name, not the Building's: match the first `name=` kwarg only.
-        #
-        # Both halves of this are load-bearing now that ``POST /project/new`` reaches it from
-        # the editor rather than only an argv. ``json.dumps`` writes the name as an escaped
-        # literal, so a quote or a newline in it cannot close the string and append statements
-        # to a manifest that is *executed* the next time the house is served — and the
-        # replacement is a function, so a name holding ``\1`` or ``\g`` is written verbatim
-        # instead of being read as a backreference into the pattern.
-        literal = f"name={json.dumps(name)}"
-        text = re.sub(r'name="[^"]*"', lambda _m: literal, text, count=1)
+    # The Project's name and its Building's, never another ``Building``'s in a compound house.
+    #
+    # Both halves of this are load-bearing now that ``POST /project/new`` reaches it from
+    # the editor rather than only an argv. ``json.dumps`` writes the name as an escaped
+    # literal, so a quote or a newline in it cannot close the string and append statements
+    # to a manifest that is *executed* the next time the house is served — and the
+    # replacement is a function, so a name holding ``\1`` or ``\g`` is written verbatim
+    # instead of being read as a backreference into the pattern.
+    literal = json.dumps(name or DEFAULT_NAME)
+    text = re.sub(r'((?:_project = Project|building=Building)\(\s*name=)"[^"]*"',
+                  lambda match: match[1] + literal, text)
     manifest.write_text(text)
     return written

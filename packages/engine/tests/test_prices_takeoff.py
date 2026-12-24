@@ -7,6 +7,7 @@ surfaces (`haus takeoff`, `haus variants compare`) with and without the file pre
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -131,6 +132,36 @@ def test_cli_takeoff_headline_counts_unpriced_and_strict_exits_1(
     assert result.exit_code == 0, result.output
     assert "unpriced row group(s)" in result.output.split("construction total", 1)[1]
     assert _run("takeoff", str(priced_starter), "--summary", "--strict").exit_code == 1
+
+
+def test_a_price_no_row_reads_is_named(priced_starter: Path) -> None:
+    with (priced_starter / "prices.toml").open("a") as toml:
+        toml.write('\n[wall_penetrations]\nblock = { low = 4, high = 6, unit = "SF" }\n'
+                   '[trim_paint]\n"mistyped [key]" = 1.0\n')
+    said = " ".join(_run("takeoff", str(priced_starter), "--summary").output.split())
+    assert "trim_paint:mistyped [key]" in said
+    # The starter's lap-siding blocks name no product, so they price as "block".
+    assert "wall_penetrations:block" not in said
+
+
+def test_a_house_without_a_standard_says_what_is_not_billed(starter_dir: Path) -> None:
+    from typehaus.resolve import resolve
+    from typehaus.source import load_plan
+    from typehaus.takeoff.unmodeled import unmodeled_procurement
+    from typehaus.takeoff.wall_penetrations import wall_penetration_takeoff
+
+    def missing(model) -> set:
+        return {row["type"] for row in unmodeled_procurement(model)
+                if row["units"] and str(row["reason"]).startswith("no ")}
+
+    model, _ = resolve(load_plan(starter_dir).plan)
+    assert missing(model) == {"BoxStandard", "PaintStandard"}
+    kept = {storey: tuple(e for e in group if e.element_kind != "TrimStandard")
+            for storey, group in model.plan.elements.items()}
+    bare = replace(model, plan=model.plan.model_copy(update={"elements": kept}))
+    assert missing(bare) == {"BoxStandard", "PaintStandard", "TrimStandard"}
+    [blocks] = wall_penetration_takeoff(model)
+    assert (blocks["item"], blocks["product"], blocks["count"]) == ("block", None, 12)
 
 
 def test_cli_takeoff_still_works_without_prices(starter_dir: Path) -> None:

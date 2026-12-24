@@ -68,7 +68,8 @@ def _apply_text_scale(fig, ax, scaled_text) -> None:
         artist.set_fontsize(max(MIN_PT, size))
 
 
-def _render_nodes(ax: object, scene: Scene, tagger: ArtistTagger | None = None) -> None:
+def _render_nodes(ax: object, scene: Scene, tagger: ArtistTagger | None = None,
+                  ) -> list[tuple[object, float, float | None]]:
     from matplotlib.patches import Arc, PathPatch, Polygon
     from matplotlib.path import Path as MplPath
 

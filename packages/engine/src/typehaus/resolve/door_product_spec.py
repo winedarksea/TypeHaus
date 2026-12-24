@@ -110,9 +110,7 @@ def resolve_bypass_door(wall, opening, door_type, standard, floor_z: float):
 
 def house_trim_standard(plan) -> TrimStandard | None:
     """The plan's one ``TrimStandard`` (a second is an integrity error), else None."""
-    elements = plan.all_elements() if hasattr(plan, "all_elements") else ()
-    standards = [item for item in elements if isinstance(item, TrimStandard)]
-    return standards[0] if len(standards) == 1 else None
+    return plan.standard(TrimStandard)
 
 
 def resolve_door_products(model) -> None:

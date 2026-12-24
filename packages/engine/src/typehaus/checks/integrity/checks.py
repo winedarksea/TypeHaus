@@ -1,4 +1,4 @@
-"""Integrity checks — the main focus (→ 12 §Checks). Deep model-truth guarantees."""
+"""Integrity checks — the main focus. Deep model-truth guarantees."""
 
 from __future__ import annotations
 
@@ -43,26 +43,13 @@ def uid_unique(ctx: CheckContext) -> list[Finding]:
     ]
 
 
-@check(Tier.INTEGRITY, "integrity.wall_assembly")
-def wall_assembly_resolves(ctx: CheckContext) -> list[Finding]:
-    out: list[Finding] = []
-    for el in ctx.plan.all_elements():
-        if el.element_kind not in ("Wall", "FoundationWall"):
-            continue
-        if ctx.plan.library.resolve_assembly(el.assembly) is None:
-            out.append(_err("integrity.wall_assembly",
-                            f"wall {el.tag} references unknown assembly {el.assembly!r}",
-                            (el.tag,), "define the assembly or fix the reference"))
-    return out
-
-
 @check(Tier.INTEGRITY, "integrity.element_assembly")
 def element_assembly_resolves(ctx: CheckContext) -> list[Finding]:
     """Every OTHER element that names an assembly must name one that exists.
 
-    ``integrity.wall_assembly`` above has covered walls since the beginning, because a wall
-    with no resolvable stack has no thickness and the resolver falls over. Nothing covered a
-    Footing, a Pad, a Slab, a Post or a Beam — and those DEGRADE INSTEAD OF FAILING. A footing
+    The resolver reports a wall (``integrity.wall_assembly``, ``resolve/wall_refs.py``),
+    because it has to drop one with no resolvable stack. Nothing covered a Footing, a Pad, a
+    Slab, a Post or a Beam — and those DEGRADE INSTEAD OF FAILING. A footing
     naming an assembly that does not exist still resolves, still draws, still bills: it simply
     reverts to the bare-pour behaviour, which is what it had before anyone named an assembly
     at all, and looks exactly like success.
@@ -366,6 +353,7 @@ def opening_fits_host(ctx: CheckContext) -> list[Finding]:
     alone (``framing/pockets.py``). Without this the wall body, the plan symbol and the
     framing would all happily draw a leaf sliding into a corner.
     """
+    from typehaus.checks.integrity.opening_clash import opening_clashes
     from typehaus.resolve.framing.pockets import pocket_segments
     from typehaus.resolve.geometry import length, sub
 
@@ -399,7 +387,7 @@ def opening_fits_host(ctx: CheckContext) -> list[Finding]:
                 f"{shortfall*39.37:.1f}\" short. A pocket may only continue into a wall "
                 f"that shares the node, runs parallel and has the same layer section.",
                 (op.tag,)))
-    return out
+    return out + opening_clashes(ctx.model)
 
 
 @check(Tier.INTEGRITY, "integrity.space_zero_gap")

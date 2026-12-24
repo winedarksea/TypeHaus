@@ -27,7 +27,8 @@ def ridge_boards(model: ResolvedModel) -> list[Finding]:
     """Add each board roof's ridge board and grade its ties."""
     out: list[Finding] = []
     for index, roof in enumerate(model.roofs):
-        if getattr(model.plan.by_tag(roof.tag), "ridge_seat", None) != "board":
+        if (roof.form == "shed"  # no ridge to put one at
+                or getattr(model.plan.by_tag(roof.tag), "ridge_seat", None) != "board"):
             continue
         rafters = [m for m in roof.members if m.category == "rafter"]
         if not rafters:

@@ -325,6 +325,8 @@ def inlet_reciprocity(ctx: CheckContext) -> list[Finding]:
             out.append(advisory(
                 cid, f"{target} is discharged to by {', '.join(orphans)}, which it does not "
                      f"list in inlet_refs", (target, *orphans), Result.FAIL))
+    if not claimed:
+        return [not_applicable(cid, "nothing in the plan discharges anywhere")]
     if not out:
         out.append(_pass(cid, "every receiver names what discharges into it"))
     return out

@@ -1,7 +1,7 @@
 """Opening, room, and stair placement macros — the builders that add something *hosted*.
 
 Split out of :mod:`typehaus.source.macros` along its own ``# --- opening / room placement``
-band (→ 21b §Room macros). Everything here shares one job: authoring an element whose
+band. Everything here shares one job: authoring an element whose
 position is stated against something else (a wall's start node, an enclosed area, the deck
 of the storey above), so the station validation and the host lookups stay in one file.
 """
@@ -24,10 +24,9 @@ from typehaus.source.macros_common import (
     XY,
     MacroError,
     _as_length,
-    _next_tag,
+    _next_plan_tag,
     _nodes,
     _openings,
-    _rooms,
     _walls,
 )
 from typehaus.source.macros_geometry import _point_in_polygon
@@ -48,7 +47,7 @@ def place_opening(
     hint_file: str | None = None,
     tag: str | None = None,
 ) -> MutationResult:
-    """Add a window or door to a wall at ``along`` metres from the wall's start node (→ 21b).
+    """Add a window or door to a wall at ``along`` metres from the wall's start node.
 
     Position is authored as ``from_node(start, offset)`` so the opening tracks the wall's
     a-node under later stretches. The whole ``Window``/``Door`` declaration is serialized to
@@ -61,13 +60,13 @@ def place_opening(
     offset = _as_length(along)
     position = from_node(wall.start_node, offset)
     if is_door:
-        new_tag = tag or _next_tag(_openings(plan, storey), "D-")
+        new_tag = tag or _next_plan_tag(plan, "D-")
         element: object = Door(
             tag=new_tag, host=host, type_ref=type_ref, position=position,
             sill_height=_as_length(sill) if sill is not None else None,
         )
     else:
-        new_tag = tag or _next_tag(_openings(plan, storey), "WIN-")
+        new_tag = tag or _next_plan_tag(plan, "WIN-")
         element = Window(
             tag=new_tag, host=host, type_ref=type_ref, position=position,
             sill_height=_as_length(sill) if sill is not None else ft(3),
@@ -75,7 +74,7 @@ def place_opening(
     _validate_opening_station(plan, storey, element, wall, offset)
     op = element_add_op(element, tag=new_tag, hint_list="OPENINGS", hint_file=hint_file)
     # OpeningPosition is authored through its `from_node(...)` helper, not the bare model
-    # constructor (which the plan dialect deliberately doesn't allow, → 10 §dialect).
+    # constructor (which the plan dialect deliberately doesn't allow).
     op.fields["position"] = RawExpr(
         f'from_node("{wall.start_node}", {offset.to_source()})'
     )
@@ -90,7 +89,7 @@ def place_rough_opening(plan: PlanModel, storey: str, *, host: str, width: float
     if wall is None:
         raise MacroError(f"no wall {host!r} on storey {storey!r}")
     offset, opening_width, opening_height = _as_length(along), _as_length(width), _as_length(height)
-    new_tag = tag or _next_tag(_openings(plan, storey), "RO-")
+    new_tag = tag or _next_plan_tag(plan, "RO-")
     element = RoughOpening(tag=new_tag, host=host, position=from_node(wall.start_node, offset),
                            width=opening_width, height=opening_height,
                            sill_height=_as_length(sill) if sill is not None else m(0))
@@ -208,7 +207,7 @@ def place_room(
     hint_file: str | None = None,
     tag: str | None = None,
 ) -> MutationResult:
-    """Claim a room by dropping a seed point in an enclosed area (→ 11 §Room, → 21b).
+    """Claim a room by dropping a seed point in an enclosed area.
 
     The clear-face polygon is derived server-side from the wall graph on the next resolve;
     the macro only authors the seed + occupancy. Added to the storey's ``ROOMS`` list.
@@ -217,21 +216,13 @@ def place_room(
         occ = Occupancy(occupancy)
     except ValueError as exc:
         raise MacroError(f"unknown occupancy {occupancy!r}") from exc
-    new_tag = tag or _next_tag(_rooms(plan, storey), "RM-")
+    new_tag = tag or _next_plan_tag(plan, "RM-")
     room = Room(
         tag=new_tag, seed=pt(_as_length(seed[0]), _as_length(seed[1])), occupancy=occ,
         floor_finish=floor_finish or None,
     )
     op = element_add_op(room, tag=new_tag, hint_list="ROOMS", hint_file=hint_file)
     return MutationResult(ops=[op])
-
-
-def _stairs(plan: PlanModel, storey: str) -> list:
-    return [e for e in plan.storey_elements(storey) if e.element_kind == "Stair"]
-
-
-def _floor_openings(plan: PlanModel, storey: str) -> list:
-    return [e for e in plan.storey_elements(storey) if e.element_kind == "FloorOpening"]
 
 
 def _destination_deck(plan: PlanModel, storey: str, seed: tuple[float, float]):
@@ -246,14 +237,13 @@ def _destination_deck(plan: PlanModel, storey: str, seed: tuple[float, float]):
 
 
 def _storey_above(plan: PlanModel, storey: str) -> str | None:
-    """Tag of the next storey up by elevation, or None if this is the top storey."""
-    here = plan.storey(storey)
-    if here is None:
-        return None
-    above = [s for s in plan.storeys if s.elevation.meters > here.elevation.meters + 1e-6]
-    if not above:
-        return None
-    return min(above, key=lambda s: s.elevation.meters).tag
+    """The primary storey of the next level up, or None on the top level. By level, not by
+    elevation: an attached garage a step below the main floor is no floor above a basement."""
+    levels = plan.levels()
+    for (_, here), (primary, _) in zip(levels, levels[1:], strict=False):
+        if storey in {s.tag for s in here}:
+            return primary.tag
+    return None
 
 
 # Default footprint of a freshly-placed straight stair. The run length is sized from the
@@ -273,7 +263,7 @@ def place_stair(
     hint_file: str | None = None,
     tag: str | None = None,
 ) -> MutationResult:
-    """Drop a default straight stair from ``storey`` up to the storey above (→ 11 §Stair).
+    """Drop a default straight stair from ``storey`` up to the storey above.
 
     Authors a companion :class:`FloorOpening` in the upper storey's deck (a Stair references
     one by tag and the resolver derives rise/geometry from the storey elevations), then the
@@ -297,8 +287,8 @@ def place_stair(
     x1, y1 = x0 + run.meters, y0 + width.meters
     outline = (pt(m(x0), m(y0)), pt(m(x1), m(y0)), pt(m(x1), m(y1)), pt(m(x0), m(y1)))
 
-    fo_tag = _next_tag(_floor_openings(plan, up), "FO-")
-    stair_tag = tag or _next_tag(_stairs(plan, up), "ST-")
+    fo_tag = _next_plan_tag(plan, "FO-")
+    stair_tag = tag or _next_plan_tag(plan, "ST-")
     floor_opening = FloorOpening(tag=fo_tag, outline=outline)
     stair = Stair(
         tag=stair_tag, floor_opening=fo_tag, from_storey=storey, to_storey=up,

@@ -48,9 +48,9 @@ def insulation_rows(model: ResolvedModel, gaps: list[OpenItem]) -> list[Line]:
 
 def _part(model: ResolvedModel, label: str, role: str, none: str) -> Line:
     """The R-value over the most of one part of the envelope, its insulation and its place."""
-    from typehaus.emit.draw.schedules.energy import envelope_rows
+    from typehaus.checks.code.mn_energy import evaluate_envelope
 
-    rows = [row for row in envelope_rows(model) if row.role == role]
+    rows = [row for row in evaluate_envelope(model, model.plan) if row.role == role]
     if not rows:
         return label, none, "Designer" if none == _no_r() else _DESIGN
     areas = {row.component: _area(model, role, row.component) for row in rows}
@@ -122,9 +122,10 @@ def _ducts(model: ResolvedModel) -> str:
 
 
 def glass_rows(model: ResolvedModel, gaps: list[OpenItem]) -> list[Line]:
-    from typehaus.emit.draw.schedules.energy import envelope_rows
+    from typehaus.checks.code.mn_energy import evaluate_envelope
 
-    graded = {row.component for row in envelope_rows(model) if row.role in ("window", "door")}
+    graded = {row.component for row in evaluate_envelope(model, model.plan)
+              if row.role in ("window", "door")}
     library, rows = model.plan.library, []
     for label, name, types, own in (
             ("WINDOWS", "Windows", library.window_types, WINDOW_U),

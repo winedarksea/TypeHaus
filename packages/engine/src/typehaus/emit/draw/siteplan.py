@@ -1,4 +1,4 @@
-"""Site-plan drawing IR derived from the shared project coordinate frame (→ 20).
+"""Site-plan drawing IR derived from the shared project coordinate frame.
 
 Real C-101: a contour basemap under the parcel ring, setback lines +
 dimensions, utility runs, spot elevations, downhill drainage arrows, and foundation
@@ -32,6 +32,8 @@ from typehaus.emit.draw.siteplan_planting import emit_site_planting
 from typehaus.emit.draw.siteplan_topo import emit_contours, emit_spot_elevations
 from typehaus.emit.draw.typography import TEXT_PT
 from typehaus.resolve.assembly_material import is_flatwork
+from typehaus.resolve.building_enclosures import foundation_enclosures
+from typehaus.resolve.lot_falls import paving_falls, spot_falls
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.solid_categories import in_slab_family
 
@@ -62,105 +64,38 @@ def build_site_plan(model: ResolvedModel,
 
 
 def _emit_foundation_grading(builder: SceneBuilder, model: ResolvedModel, site) -> None:
-    """Arrow + slope callout at each grade station within 10' of the primary footprint.
-
-    Mirrors ``code.R401_3_grading``: grade must fall away from the foundation (>=5% for the
-    first 10'). Each arrow points from the foundation outward to the surveyed spot, labeled
-    with the measured slope so the sheet shows the direction and magnitude of the fall.
-    """
-    if site.grade is None or not site.spot_elevations:
-        return
-    footprint = _primary_footprint(model)
-    if footprint is None:
-        return
-    from shapely.geometry import Point
-
-    boundary = footprint.exterior
-    grade_m = site.grade.meters
-    band_m = 10.0 * 0.3048
-    for spot_index, spot in enumerate(site.spot_elevations):
-        if spot.kind != "grade":
-            continue
-        point = Point(spot.position.xy_m)
-        if footprint.covers(point):
-            continue
-        distance_m = boundary.distance(point)
-        if distance_m <= 1e-6 or distance_m > band_m + 1e-9:
-            continue
-        foot = boundary.interpolate(boundary.project(point))
-        tail, tip = (foot.x, foot.y), spot.position.xy_m
-        slope = (grade_m - spot.elevation.meters) / distance_m
-        builder.add(Polyline(points=(_in(tail), _in(tip)), layer="C-TOPO-GRAD",
-                             lineweight=PROFILE))
-        builder.add(Symbol(name="span-arrow", insert=_in(tip),
-                           rotation=math.degrees(math.atan2(tip[1] - tail[1], tip[0] - tail[0])),
-                           scale=10.0, layer="C-TOPO-GRAD"))
-        add_point_label(builder, key=f"foundation-grade-{spot_index}",
-                        text=f"{slope * 100:.0f}% AWAY", target=_in(tip),
-                        layer="C-TOPO-GRAD", height_pt=TEXT_PT, priority=55,
-                        preferred_direction=(1.0, -1.0))
+    """Arrow + slope callout at each grade spot within 10' of a building's foundation: the
+    falls ``code.R401_3_grading`` grades (``resolve/lot_falls``)."""
+    for index, fall in enumerate(spot_falls(site, foundation_enclosures(model))):
+        if fall.spot.kind == "grade":
+            _fall_arrow(builder, fall.foot, fall.at, "C-TOPO-GRAD")
+            add_point_label(builder, key=f"foundation-grade-{index}",
+                            text=f"{fall.slope * 100:.0f}% AWAY", target=_in(fall.at),
+                            layer="C-TOPO-GRAD", height_pt=TEXT_PT, priority=55,
+                            preferred_direction=(1.0, -1.0))
 
 
 def _emit_impervious_grading(builder: SceneBuilder, model: ResolvedModel, site) -> None:
-    """Hardscape outline + slope callout for each impervious surface within 10' of the footprint.
-
-    Mirrors ``code.R401_3_impervious``: walks, patios and slabs abutting the house must fall away
-    from the foundation (>=2% for the first 10'). Each surface is drawn as a dashed hardscape ring
-    with an arrow from its near edge (at the foundation) to its far edge, labeled with the measured
-    slope so the sheet shows the direction and magnitude of the fall.
-    """
-    surfaces = getattr(site, "impervious_surfaces", ())
-    if not surfaces:
-        return
-    footprint = _primary_footprint(model)
-    if footprint is None:
-        return
-    from shapely.geometry import Point
-
-    boundary = footprint.exterior
-    band_m = 10.0 * 0.3048
-    for surface in surfaces:
-        verts = [p.xy_m for p in surface.outline]
-        if len(verts) < 2:
-            continue
-        builder.add(Polyline(points=tuple(_in(v) for v in verts), closed=True,
-                             layer="C-TOPO-IMPV", lineweight=PROFILE, linetype="DASHED"))
-        dists = [boundary.distance(Point(v)) for v in verts]
-        near_i = min(range(len(verts)), key=dists.__getitem__)
-        far_i = max(range(len(verts)), key=dists.__getitem__)
-        run_m = dists[far_i] - dists[near_i]
-        if dists[near_i] > band_m + 1e-9 or run_m <= 1e-3:
-            continue
-        tail, tip = verts[near_i], verts[far_i]
-        slope = (surface.near_elevation.meters - surface.far_elevation.meters) / run_m
-        builder.add(Polyline(points=(_in(tail), _in(tip)), layer="C-TOPO-IMPV", lineweight=PROFILE))
-        builder.add(Symbol(name="span-arrow", insert=_in(tip),
-                           rotation=math.degrees(math.atan2(tip[1] - tail[1], tip[0] - tail[0])),
-                           scale=10.0, layer="C-TOPO-IMPV"))
-        mid = ((tail[0] + tip[0]) / 2, (tail[1] + tip[1]) / 2)
-        add_point_label(builder, key=f"impervious-grade-{surface.label}",
-                        text=f"{surface.label.upper()} {slope * 100:.0f}% AWAY",
+    """Each walk, patio and slab dashed, and an arrow with its slope from the edge nearest a
+    foundation to the farthest: the falls ``code.R401_3_impervious`` grades."""
+    for surface in site.impervious_surfaces:
+        if len(surface.outline) >= 2:
+            builder.add(Polyline(points=tuple(_in(p.xy_m) for p in surface.outline), closed=True,
+                                 layer="C-TOPO-IMPV", lineweight=PROFILE, linetype="DASHED"))
+    for fall in paving_falls(site, foundation_enclosures(model)):
+        _fall_arrow(builder, fall.near, fall.far, "C-TOPO-IMPV")
+        mid = ((fall.near[0] + fall.far[0]) / 2, (fall.near[1] + fall.far[1]) / 2)
+        add_point_label(builder, key=f"impervious-grade-{fall.surface.label}",
+                        text=f"{fall.surface.label.upper()} {fall.slope * 100:.0f}% AWAY",
                         target=_in(mid), layer="C-TOPO-IMPV", height_pt=TEXT_PT,
                         priority=55, preferred_direction=(1.0, -1.0))
 
 
-def _primary_footprint(model: ResolvedModel):
-    """Largest foundation-wall enclosure (the main building), or None if unavailable."""
-    from shapely.geometry import LineString
-    from shapely.ops import polygonize
-
-    from typehaus.resolve.overlay import union_all
-
-    segments = [LineString([wall.axis[0], wall.axis[1]])
-                for wall in model.walls if wall.is_foundation]
-    if not segments:
-        return None
-    faces = list(polygonize(union_all(segments)))
-    if not faces:
-        return None
-    merged = union_all(faces)
-    polys = list(merged.geoms) if merged.geom_type == "MultiPolygon" else [merged]
-    return max(polys, key=lambda poly: poly.area)
+def _fall_arrow(builder: SceneBuilder, tail, tip, layer: str) -> None:
+    builder.add(Polyline(points=(_in(tail), _in(tip)), layer=layer, lineweight=PROFILE))
+    builder.add(Symbol(name="span-arrow", insert=_in(tip),
+                       rotation=math.degrees(math.atan2(tip[1] - tail[1], tip[0] - tail[0])),
+                       scale=10.0, layer=layer))
 
 
 def _emit_roofs_or_wall_footprints(builder: SceneBuilder, model: ResolvedModel) -> None:

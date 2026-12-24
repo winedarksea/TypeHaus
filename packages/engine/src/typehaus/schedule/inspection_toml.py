@@ -10,31 +10,12 @@ the agent.
 
 from __future__ import annotations
 
-import json
 from collections.abc import Mapping
 from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
-
-def toml_string(text: str) -> str:
-    """A TOML basic string, with the non-ASCII left ALONE.
-
-    ``json.dumps`` escapes an em dash to ``\\u2014``, which is legal TOML and unreadable in a
-    file whose whole point is that a person edits it by hand — "Saint Paul DSI —
-    Inspections" is not a label anybody wants to correct a phone number next to.
-    """
-    return json.dumps(str(text), ensure_ascii=False)
-
-
-def _toml_value(value: Any) -> str:
-    if isinstance(value, bool):
-        return "true" if value else "false"
-    if isinstance(value, int):
-        return str(value)
-    if isinstance(value, (list, tuple)):
-        return "[" + ", ".join(toml_string(item) for item in value) + "]"
-    return toml_string(value)
+from typehaus.takeoff.toml_text import toml_inline, toml_string, toml_value
 
 
 def _key(name: str) -> str:
@@ -42,12 +23,6 @@ def _key(name: str) -> str:
     import re
 
     return name if re.fullmatch(r"[A-Za-z0-9_-]+", name) else toml_string(name)
-
-
-def _inline(fields: tuple[str, ...], values: Mapping[str, Any]) -> str:
-    parts = [f"{name} = {_toml_value(values[name])}" for name in fields
-             if values.get(name) not in (None, "", (), [], False)]
-    return "{ " + ", ".join(parts) + " }"
 
 
 def write_inspections(house_dir: Path, state: Any) -> Path:
@@ -69,7 +44,7 @@ def write_inspections(house_dir: Path, state: Any) -> Path:
         for name in PERMIT_FIELDS:
             value = getattr(state.permit, name)
             if value:
-                lines.append(f"{name} = {_toml_value(value)}")
+                lines.append(f"{name} = {toml_value(value)}")
         lines.append("")
     for key in sorted(state.authorities):
         authority = state.authorities[key]
@@ -77,7 +52,7 @@ def write_inspections(house_dir: Path, state: Any) -> Path:
         for name in AUTHORITY_FIELDS:
             value = getattr(authority, name)
             if value is not None:
-                lines.append(f"{name} = {_toml_value(value)}")
+                lines.append(f"{name} = {toml_value(value)}")
         lines.append("")
     for key in sorted(state.entries):
         entry = state.entries[key]
@@ -86,16 +61,16 @@ def write_inspections(house_dir: Path, state: Any) -> Path:
         lines.append(f"[entries.{_key(key)}]")
         for name in ("requested", "scheduled", "inspector", "note"):
             if getattr(entry, name):
-                lines.append(f"{name} = {_toml_value(getattr(entry, name))}")
+                lines.append(f"{name} = {toml_value(getattr(entry, name))}")
         for name in ("scope", "checked", "requires"):
             if getattr(entry, name):
-                lines.append(f"{name} = {_toml_value(getattr(entry, name))}")
+                lines.append(f"{name} = {toml_value(getattr(entry, name))}")
         if entry.waived is not None:
-            lines.append(f"waived = {_inline(WAIVER_FIELDS, entry.waived.as_dict())}")
+            lines.append(f"waived = {toml_inline(WAIVER_FIELDS, entry.waived.as_dict())}")
         if entry.attempts:
             lines.append("attempts = [")
             for attempt in entry.attempts:
-                lines.append(f"  {_inline(ATTEMPT_FIELDS, attempt.as_dict())},")
+                lines.append(f"  {toml_inline(ATTEMPT_FIELDS, attempt.as_dict())},")
             lines.append("]")
         lines.append("")
     for item in sorted(state.extra, key=lambda x: x.id):
@@ -103,7 +78,7 @@ def write_inspections(house_dir: Path, state: Any) -> Path:
         for name in _EXTRA_FIELDS:
             value = getattr(item, name)
             if value:
-                lines.append(f"{name} = {_toml_value(value)}")
+                lines.append(f"{name} = {toml_value(value)}")
         lines.append("")
     from typehaus.takeoff.atomic import atomic_write_text
 

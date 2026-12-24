@@ -1,4 +1,4 @@
-"""IFC4 emission — lowlevel 0.8 adapter + resolved-model emitter (→ 12).
+"""IFC4 emission — lowlevel 0.8 adapter + resolved-model emitter.
 
 Optional extension (U9): IFC export depends on ifcopenshell (+ pyproj), which have no standard
 pyodide wheels, so this package is **excluded from the core offline PWA bundle**

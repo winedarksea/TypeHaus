@@ -1,4 +1,4 @@
-"""Transition details — live-cut junction drawings + editable annotations (→ 11b).
+"""Transition details — live-cut junction drawings + editable annotations.
 
 A transition detail is a DETAIL ``Slice`` cutting the live ResolvedModel through
 ``build_section`` with a derived ``JointPlan`` (per-layer laps + treatment fills), overlaid

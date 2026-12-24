@@ -178,7 +178,7 @@ export function createMutationActions(
     }
   }),
 
-  // Geometry / library macros (server owns the math, → 21b). Same journaled patch path as
+  // Geometry / library macros (server owns the math). Same journaled patch path as
   // applyOps, but returns the MacroResult so callers can select minted elements and surface
   // what the edit did to its neighbours (impacts; `warnings` from an older server).
   runMacro: (request) => editQueued<MacroResult | null>(null, async () => {
@@ -225,7 +225,7 @@ export function createMutationActions(
     }
   },
 
-  // Delete the current selection (Del key or the toolbar trash button, → 21b). Resolves
+  // Delete the current selection (Del key or the toolbar trash button). Resolves
   // uid → {type, tag} from the live model since PatchOp addresses elements by tag.
   deleteSelection: async () => {
     const { model, selection, applyOps, select } = get();

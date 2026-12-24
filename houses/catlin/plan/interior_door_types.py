@@ -169,5 +169,3 @@ INTERIOR_DOOR_TYPES = (
         "core": "hollow", "leaf_thickness": inch(1.375),
         "product_ref": products.FLUSH_HC_SLAB_24.tag}),
 )
-
-INTERIOR_DOOR_TAGS = frozenset(t.tag for t in INTERIOR_DOOR_TYPES)

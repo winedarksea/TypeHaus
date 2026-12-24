@@ -12,7 +12,6 @@ from typing import Any
 
 from shapely.geometry import Point, Polygon
 
-from typehaus.model.canvas import model_symbol_for
 from typehaus.model.placeable_symbols._solid_surface_vanity import (
     CABINET_BOTTOM_IN,
     CABINET_DEPTH_IN,
@@ -21,6 +20,7 @@ from typehaus.model.placeable_symbols._solid_surface_vanity import (
     TOP_THICKNESS_IN,
     deck_height,
 )
+from typehaus.model.symbol_lookup import model_symbol_for
 from typehaus.resolve.fillet import filleted_ring
 from typehaus.resolve.geometry_ir import GPrism
 from typehaus.resolve.model import ResolvedCountertop, ResolvedModel

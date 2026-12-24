@@ -1,7 +1,6 @@
 """Layout lines: the derived wall-line chain, and the three things that hang off it.
 
-``plans/11-m1-resolve.md`` §Vertical stacking (#43) asked for a "stacking matrix" and nobody
-built one. This is it — aligned / width-change / setback / ambiguous-needs-a-tiebreaker,
+The stacking matrix (#43): aligned / width-change / setback / ambiguous-needs-a-tiebreaker,
 plus the *horizontal* case the pairwise ``stack_edges`` model never had a shape for: two
 collinear walls split at a tee are one line, and the second one's station on it is the
 first one's length.

@@ -219,7 +219,7 @@ def test_a_hooked_vertical_runs_from_the_pour_below_and_records_its_anchorage() 
         assert bar.path[1][2] / _IN == pytest.approx(-8 + 0.3125)
         assert bar.embedment_m / _IN == pytest.approx(8.0)
         assert bar.development_m / _IN == pytest.approx(
-            det.hooked_development_in(5, 4000, confined_spacing=True, side_cover_ok=True))
+            det.hooked_development_in(5, 4000, psi_r_one=True, psi_o_one=True))
         assert abs(bar.path[0][2] - bar.path[1][2]) < 1e-9  # the foot is level
 
 
@@ -260,3 +260,26 @@ def test_beam_row_ends_override_cover() -> None:
     got = {b.role: sorted(p[0] / _IN for p in b.path) for b in sink.bars}
     assert got["top-y"] == pytest.approx([-3.0, 123.0])
     assert got["bottom-y"] == pytest.approx([40.0, 80.0])
+
+
+def test_a_beam_row_hooks_only_into_a_wall_its_end_really_meets() -> None:
+    """A wall at 45 degrees whose bounding box holds the beam's end but whose body does not."""
+    from dataclasses import replace
+
+    from typehaus.resolve.rebar.build import _beam_row_ends
+
+    beam, reach, t = _wall(), 60 * _IN, 4 * _IN
+    end = beam.axis[1][0]
+    model = SimpleNamespace(plan=SimpleNamespace(by_tag=lambda _tag: None))
+
+    def top_end(shift):
+        # A 45-degree band whose centreline crosses the beam's axis ``shift`` past its end.
+        ring = tuple((end + shift + x, y) for x, y in (
+            (-reach, -reach - t), (reach, reach - t), (reach, reach + t), (-reach, -reach + t)))
+        support = replace(beam, tag="S", axis=(ring[0], ring[1]),
+                          layers=(replace(beam.layers[0], polygon=ring),))
+        model.walls = [beam, support]
+        return _beam_row_ends(model, beam, None)["top-y"][1]
+
+    assert top_end(0.0) is not None
+    assert top_end(24 * _IN) is None

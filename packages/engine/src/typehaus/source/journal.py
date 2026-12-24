@@ -1,4 +1,4 @@
-"""Server-owned undo/redo journal (→ 20 §Undo/redo — server-owned).
+"""Server-owned undo/redo journal.
 
 Because the file *is* the state, Ctrl+Z can't be a client-side pop. Each applied patch
 records its computed inverse ops; undo/redo replay through the same writeback path. An

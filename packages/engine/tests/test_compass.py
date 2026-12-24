@@ -57,6 +57,20 @@ def test_exact_tie_goes_clockwise() -> None:
     assert compass.cardinal(math.radians(22.5), points=8) == "NE"
 
 
+def test_vent_and_truss_words_follow_theta() -> None:
+    from shapely.geometry import Point, box
+
+    from typehaus.emit.draw.schedules.truss_criteria import _side
+    from typehaus.emit.draw.trade_sheet.outdoors import _along
+
+    # A hood on the plan-south face, 60" from its plan-west corner.
+    house, hood = [box(0.0, 0.0, 480.0, 240.0)], Point(60.0, -2.0)
+    assert _along(house, hood, _site(0.0)).endswith("from its west end, south wall")
+    assert _along(house, hood, _site(90.0)).endswith("from its south end, east wall")
+    model = SimpleNamespace(plan=SimpleNamespace(project=SimpleNamespace(site=_site(90.0))))
+    assert (_side(model, (-1.0, 0.0)), _side(model, (0.0, -1.0))) == ("south", "east")
+
+
 def test_grid_plan_round_trip() -> None:
     site = _site(37, lon=-91.0)  # 2° east of the UTM 15 central meridian
     x, y = compass.grid_to_plan(*compass.plan_to_grid(12.0, -34.0, site), site)
@@ -64,6 +78,16 @@ def test_grid_plan_round_trip() -> None:
     # East of the central meridian grid north lies east of true north.
     assert math.degrees(compass.grid_origin(site)[2]) < 0.0
     assert compass.lonlat_to_plan(-91.0, 45.0, site) == pytest.approx((0.0, 0.0), abs=1e-6)
+
+
+@pytest.mark.parametrize("lat, lon, crs", [
+    (39.7, -105.0, "EPSG:26913"), (45.0, -93.3, "EPSG:26915"), (45.0, 7.0, None),
+    (0.0, 0.0, None)])
+def test_an_unauthored_crs_is_the_longitudes_nad83_utm_zone(lat, lon, crs) -> None:
+    from typehaus import Site, ft
+
+    assert Site(lat=lat, lon=lon, elevation=ft(0)).crs == crs
+    assert Site(lat=lat, lon=lon, elevation=ft(0), crs="EPSG:2193").crs == "EPSG:2193"
 
 
 def test_ifc_x_axis_at_ninety() -> None:

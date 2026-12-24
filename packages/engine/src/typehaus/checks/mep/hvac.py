@@ -2,13 +2,12 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
-
 from typehaus.checks._authoring import advisory
 from typehaus.checks._authoring import failed as _fail
 from typehaus.checks._authoring import not_applicable as _na
 from typehaus.checks._authoring import passed as _pass
 from typehaus.checks._authoring import unknown as _unknown
+from typehaus.checks.mep.air_side import air_side_drawn
 from typehaus.checks.mep.erv_interlock import blower_dependent_ducts
 from typehaus.checks.registry import CheckContext, Tier, check, shared
 from typehaus.findings import Finding, Result
@@ -18,9 +17,6 @@ from typehaus.resolve.framing.profiles import cross_section, open_web_opening_m
 from typehaus.resolve.mep import is_parallel_to_floor
 from typehaus.resolve.placeables import placed_xy
 from typehaus.resolve.room_lookup import axis_polygon, axis_ring
-
-if TYPE_CHECKING:
-    pass
 
 
 # WARN severity + FAIL result, deliberately: the permit integrity gate only blocks on ERROR
@@ -92,11 +88,11 @@ def _registers_by_room(ctx: CheckContext, cid: str) -> tuple[dict, dict, list, l
             registers.append(element)
             room_tag = element.room
             if room_tag is None:
-                point = Point(placed_xy(ctx.model, element))
+                xy = placed_xy(ctx.model, element)
                 room_tag = next(
-                    (r.tag for r in rooms
-                     if r.storey == storey.tag and len(axis_ring(r)) >= 3
-                     and axis_polygon(r).contains(point)), None)
+                    (r.tag for r in rooms if xy is not None
+                     and r.storey == storey.tag and len(axis_ring(r)) >= 3
+                     and axis_polygon(r).contains(Point(xy))), None)
             if room_tag is None:
                 out.append(_unknown(
                     cid, f"register {element.tag} carries no room= and its position lands "
@@ -115,11 +111,18 @@ def ventilation_distribution(ctx: CheckContext) -> list[Finding]:
     rooms = ctx.model.rooms
     if not rooms:
         return [_unknown(cid, "no resolved rooms to distribute ventilation to")]
+    lav_only = lavatory_only_rooms(ctx.plan)
+    need_supply = sum(1 for r in rooms
+                      if r.occupancy in _SUPPLY_OCCUPANCIES and r.conditioned)
+    need_stale = sum(1 for r in rooms
+                     if r.occupancy in _STALE_OCCUPANCIES and r.tag not in lav_only)
+    if (need_supply or need_stale) and not air_side_drawn(ctx.plan):
+        return [_unknown(cid, "no register, duct or ventilation equipment is modeled, so "
+                              "there is no distribution to grade yet")]
     by_room, supply_refs, registers, out = _registers_by_room(ctx, cid)
     # Runs of an air handler an ERV feeds with no blower interlock: fresh air on them
     # arrives only while that blower happens to turn (``mep.erv_blower_interlock``).
     riding = blower_dependent_ducts(ctx)
-    lav_only = lavatory_only_rooms(ctx.plan)
 
     for room in rooms:
         kinds = by_room.get(room.tag, set())
@@ -160,10 +163,6 @@ def ventilation_distribution(ctx: CheckContext) -> list[Finding]:
     # counts are read off the model, never pinned to an authored constant.
     supply_count = sum(1 for r in registers if r.kind.value == "supply")
     stale_count = sum(1 for r in registers if r.kind.value in _STALE_KINDS)
-    need_supply = sum(1 for r in rooms
-                      if r.occupancy in _SUPPLY_OCCUPANCIES and r.conditioned)
-    need_stale = sum(1 for r in rooms
-                     if r.occupancy in _STALE_OCCUPANCIES and r.tag not in lav_only)
     if supply_count >= need_supply and stale_count >= need_stale:
         out.append(_pass(
             cid, f"{supply_count} supply / {stale_count} return+exhaust terminals cover "
@@ -229,7 +228,10 @@ def duct_soffit_occupancy(ctx: CheckContext) -> list[Finding]:
                  f"{section.width_m / M_PER_IN:.2f}\" clear x "
                  f"{section.drop_m / M_PER_IN:.2f}\" drop", (soffit.tag,)))
     if not out:
-        out.append(_unknown(cid, "no duct or machine names a modeled Soffit", ()))
+        unhoused = tuple(sorted(d.tag for d in ctx.model.ducts if d.routing == "soffit"))
+        out.append(_unknown(cid, f"{', '.join(unhoused)} is routed in a soffit and names none",
+                            unhoused) if unhoused
+                   else _na(cid, "no duct or machine runs in a Soffit"))
     return out
 
 
@@ -275,7 +277,7 @@ def heating_capacity(ctx: CheckContext) -> list[Finding]:
     rule this engine invented, and it would fail correctly-sized equipment. Heating over-size
     is measured — correctly, and across the published rows rather than at one point — by
     ``mep.heat_pump_turndown``. The defensible ``<= 1.40`` applies to COMBUSTION equipment
-    (a type carrying ``afue``), and catlin has none.
+    (a type carrying ``afue``).
 
     Supplemental resistance heat inside a zone's rooms — sized radiant mats, the electric
     fireplace — is *added to* that zone's capacity rather than ignored: at the design

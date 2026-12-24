@@ -208,6 +208,9 @@ def test_catlin_court_face_matches_the_lp_panel_oracle(catlin_model_ro):
     assert (round(lay.lo / IN, 2), round(lay.hi / IN, 2)) == (-3.75, 199.75)
     row = next(r for r in sheet_goods_takeoff(catlin_model_ro) if r["scope"] == "cladding panel")
     assert (row["sheets"], row["net_area_sqft"]) == (5, 86.4)
+    # The tub deck's shear walls carry no cladding and still order their plywood.
+    row = next(r for r in sheet_goods_takeoff(catlin_model_ro) if r["scope"] == "interior wall")
+    assert (row["material"], row["net_area_sqft"]) == ("struct-1-plywood", 27.4)
     battens = next(r for r in cladding_trim_takeoff(catlin_model_ro)
                    if r["part"] == "LP_440_BATTEN_3_5")
     # s 26 and 74 full height; the door's trim takes s 122 (head) and s 170 (casing).

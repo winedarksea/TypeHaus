@@ -1,4 +1,4 @@
-"""Framing buried in a concrete or masonry wall layer (→ 12 §checks/structural).
+"""Framing buried in a concrete or masonry wall layer.
 
 ``structural.member_interference`` walks framing against framing; a wall LAYER is not a
 member, so a joist run through a brick wythe sat at 0 FAIL (catlin's 31 porch joists, for

@@ -29,7 +29,12 @@ def panel_profile_for_layer(model, cladding):
     return PANEL_PROFILES.get(material.finish) if material else None
 
 
-def rake_panel_trim(roof, profile, base, material, *, skip=frozenset()):
+def _edge_setbacks(roof, cladding) -> dict:
+    """The cladding layer's own setback per edge, by its authored name."""
+    return next((e for e in roof.layer_edge_setbacks if e["layer"] == cladding.name), {})
+
+
+def rake_panel_trim(roof, profile, base, material, cladding, *, skip=frozenset()):
     """The drip stays underneath; a separate crown-height rake covers the turned-up pan.
 
     ``skip`` holds the run keys a catalog piece or a neighbouring roof already closes.
@@ -38,7 +43,7 @@ def rake_panel_trim(roof, profile, base, material, *, skip=frozenset()):
     factor = roof_slope_factor(roof)
     top = (base + profile.depth_m) * factor
     sheet = profile.sheet_thickness_m
-    entry = next((e for e in roof.layer_edge_setbacks if e["layer"] == "roofing"), {})
+    entry = _edge_setbacks(roof, cladding)
     for run in roof_edge_runs(roof):
         if run.is_eave or run.key in skip:
             continue
@@ -75,15 +80,15 @@ def rake_panel_trim(roof, profile, base, material, *, skip=frozenset()):
     return tuple(members)
 
 
-def ridge_panel_closures(roof, profile, base, material, *, offset_m=RIDGE_HALF_WIDTH_M,
-                         anchor=None):
+def ridge_panel_closures(roof, profile, base, material, cladding, *,
+                         offset_m=RIDGE_HALF_WIDTH_M, anchor=None):
     """Profile-cut Z web in every pan; the crown flange seats the closed cap."""
     from typehaus.resolve.geometry_roofs import layer_inset_rect
 
     if roof.form != "gable":
         return ()
     along_x = roof.ridge_direction == "x"
-    entry = next((e for e in roof.layer_edge_setbacks if e["layer"] == "roofing"), {})
+    entry = _edge_setbacks(roof, cladding)
     rect = layer_inset_rect(roof, entry, base)
     low, high = rect[:2] if along_x else rect[2:]
     across = [p[1 if along_x else 0] for p in roof.footprint]

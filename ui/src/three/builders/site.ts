@@ -419,7 +419,3 @@ export function canvasObjectFallbackGeometry(
       return new THREE.BoxGeometry(width, height, depth);
   }
 }
-
-// A ToRoof wall's raked top elevation at a plan point, interpolated along the wall axis
-// (mirrors emit/draw/section.py::_wall_top_at_cut). Falls back to the flat z1_m top for
-// ordinary rectangular walls (top_z0_m/top_z1_m both null).

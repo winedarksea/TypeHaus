@@ -1,4 +1,4 @@
-"""Diff classification → change list + diff.json + human table (→ 20 §Diff step 4)."""
+"""Diff classification → change list + diff.json + human table."""
 
 from __future__ import annotations
 

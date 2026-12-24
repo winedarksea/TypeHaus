@@ -27,7 +27,7 @@ from typehaus.model.landscape import (
     RainGarden,
     Trellis,
 )
-from typehaus.resolve.geometry import circle_outline, rect_between
+from typehaus.resolve.geometry import circle_outline, nominal_actual_m, rect_between
 from typehaus.resolve.model import ResolvedModel, ResolvedPlant, ResolvedSolid
 from typehaus.resolve.plant_models import (
     build_espalier,
@@ -282,15 +282,6 @@ def _point_at(path, spans, distance: float) -> tuple[float, float]:
     return path[-1]
 
 
-def _dressed_m(nominal: str) -> float:
-    """``"4x4"`` → 3.5" square. Lumber dresses 1/2" under nominal at these sizes."""
-    try:
-        size = float(nominal.lower().split("x")[0])
-    except ValueError:
-        size = 4.0
-    return (size - 0.5) * 0.0254
-
-
 def _trellis_ground(el: Trellis, grade: GroundSurface) -> float:
     """One level for the frame, so its wires stay level: the mean ground at its posts."""
     if el.ground_elevation is not None:
@@ -301,7 +292,7 @@ def _trellis_ground(el: Trellis, grade: GroundSurface) -> float:
 
 def _resolve_trellis(model, el: Trellis, storey: str, grade: GroundSurface) -> None:
     ground = _trellis_ground(el, grade)
-    half = _dressed_m(el.post) / 2.0
+    half = nominal_actual_m(el.post) / 2.0
     for k, (x, y) in enumerate(trellis_post_stations(el)):
         model.solids.append(ResolvedSolid(
             uid=f"{el.uid}-P{k:02d}", tag=f"{el.tag}-P{k + 1}", storey=storey,

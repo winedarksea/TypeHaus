@@ -14,7 +14,8 @@ from typehaus.checks._authoring import passed as _pass
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
 from typehaus.model.landscape import Plant, RainGarden, Trellis
-from typehaus.resolve.landscape import _dressed_m, trellis_post_stations
+from typehaus.resolve.geometry import nominal_actual_m
+from typehaus.resolve.landscape import trellis_post_stations
 
 _CITE = "Minn. Stat. ch. 216D"
 #: Locate marks are good to plus or minus two feet.
@@ -30,7 +31,7 @@ def _diggers(ctx: CheckContext):
     types = {t.tag: t for t in ctx.model.plan.library.plant_types}
     for element in ctx.model.plan.all_elements():
         if isinstance(element, Trellis):
-            half = _dressed_m(element.post) / 2.0
+            half = nominal_actual_m(element.post) / 2.0
             for k, (x, y) in enumerate(trellis_post_stations(element)):
                 yield f"{element.tag}-P{k + 1}", box(x - half, y - half, x + half, y + half)
         elif isinstance(element, Plant):

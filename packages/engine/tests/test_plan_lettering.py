@@ -7,7 +7,7 @@ TODO: "Plan lettering other than dimensions", "Openings in the basement's concre
 from __future__ import annotations
 
 from typehaus.emit.draw import build_floorplan
-from typehaus.emit.draw._shared import _facade_stations, is_masonry_host
+from typehaus.emit.draw._shared import _facade_stations, is_masonry_host, masonry_word
 from typehaus.emit.draw.callouts import callout_nodes
 from typehaus.emit.draw.datum import model_at_level
 from typehaus.emit.draw.keyed_notes import bubble_nodes
@@ -80,6 +80,8 @@ def test_a_concrete_wall_opening_is_dimensioned_to_its_edges():
     half = 18 * M_PER_IN
     concrete, framed = _wall("concrete"), _wall("spf")
     assert is_masonry_host(concrete) and not is_masonry_host(framed)
+    assert [masonry_word(ref) for ref in ("cast-concrete", "cmu", "brick-face", "field-stone",
+                                          "spf")] == ["concrete", "block", "brick", "stone", ""]
     stations = _facade_stations([concrete], _Model(concrete), 0, 1, 0.0, 0.0, 6.0)
     assert [round(s, 6) for s in stations] == [0.0, round(3.0 - half, 6),
                                                round(3.0 + half, 6), 6.0]

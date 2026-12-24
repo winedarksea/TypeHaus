@@ -56,6 +56,15 @@ def test_a_flight_with_no_opening_resolves_from_its_own_elevations(catlin_model)
     assert resolved.riser_height_m == pytest.approx(34 * 0.0254 / 5)
 
 
+def test_a_rise_of_exactly_16_maximum_risers_takes_16(catlin_model):
+    """39" to 39" + 16 x 7 3/4" divides to 16.000000000000004 in floats."""
+    storey = sorted(_storeys(catlin_model))[0]
+    stair = _garage_flight(from_storey=storey, to_storey=storey, start=pt(ft(5), ft(20)),
+                           base_elevation=inch(39), top_elevation=inch(39 + 16 * 7.75))
+    resolved, findings = _resolve_stair(catlin_model, stair, storey)
+    assert resolved.riser_count == 16, [f.message for f in findings]
+
+
 def test_the_flight_bounds_itself_when_no_opening_bounds_it(catlin_model):
     """``outline`` is read by the plan drawing and the room-area deduction alike; with no
     opening it comes from the flight's own bounds, not an opening's ring."""

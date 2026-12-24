@@ -174,6 +174,14 @@ def test_the_flexible_delta_magnifies_every_pair_and_the_worst_governs(
     assert "WHICH Pc IS GRADED" in notes
 
 
+@pytest.mark.parametrize("category", ["C", None])
+def test_only_an_sdc_a_site_earns_the_seismic_statement(category, ectx) -> None:
+    elsewhere = dataclasses.replace(ectx, seismic_design_category=category)
+    for record in compute(elsewhere):
+        notes = " ".join(record.notes)
+        assert "SEISMIC, not graded" in notes and "SDC A" not in notes
+
+
 def test_the_keys_are_column_bases_plus_the_wall_borne_columns(catlin_cast_ctx, ectx) -> None:
     from typehaus.engineering import keys_of
 

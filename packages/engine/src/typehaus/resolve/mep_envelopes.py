@@ -81,12 +81,12 @@ class Envelope:
         return max((p.z1_m for p in self.prisms), default=0.0)
 
 
-#: ``1"``, ``1/2"``, ``1-1/2"`` at the head of an insulation spec. Deliberately narrow: a
+#: ``1"``, ``1.5"``, ``1/2"``, ``1-1/2"`` at the head of an insulation spec. Deliberately narrow: a
 #: spec that does not begin with a dimension gets no guess at all. "R-8 wrap" is about two
 #: inches in the trade and this will not say so — an R-value is a thermal claim and an
 #: envelope is a dimensional one, and inferring the second from the first is the kind of
 #: confident nonsense that is worse than an UNKNOWN.
-_THICKNESS = re.compile(r'^\s*(\d+)?\s*[-\s]?\s*(?:(\d+)\s*/\s*(\d+))?\s*(?:"|in\b)')
+_THICKNESS = re.compile(r'^\s*(\d*\.?\d+)?\s*[-\s]?\s*(?:(\d+)\s*/\s*(\d+))?\s*(?:"|in\b)')
 
 
 def insulation_thickness_m(spec: str | None) -> float | None:
@@ -366,6 +366,8 @@ def opening_prisms(model: ResolvedModel, *, erode_m: float = OPENING_EDGE_M
 
     from shapely.geometry import Polygon
 
+    from typehaus.resolve.opening_void import void_band
+
     walls = {wall.tag: wall for wall in model.walls}
     out = []
     for opening in model.openings:
@@ -378,14 +380,14 @@ def opening_prisms(model: ResolvedModel, *, erode_m: float = OPENING_EDGE_M
             continue
         ux, uy = (bx - ax) / length, (by - ay) / length
         nx, ny = -uy, ux
-        half, depth = opening.width_m / 2.0, wall.thickness_m / 2.0
+        half = opening.width_m / 2.0 - erode_m  # the jambs forgive; a face is a real hole
         near, far = opening.center_along_m - half, opening.center_along_m + half
-        corners = [(ax + ux * s + nx * depth * side, ay + uy * s + ny * depth * side)
-                   for s in (near, far) for side in (1, -1)]
+        # Off the layers, not the axis: a face-aligned wall stands to one side of it.
+        faces = void_band(wall, opening) or (-wall.thickness_m / 2.0, wall.thickness_m / 2.0)
+        corners = [(ax + ux * s + nx * t, ay + uy * s + ny * t)
+                   for s in (near, far) for t in reversed(faces)]
         prism = Polygon([corners[0], corners[1], corners[3], corners[2]])
-        if erode_m:
-            prism = prism.buffer(-erode_m)
-        if prism.is_empty or not prism.is_valid:
+        if half <= 0 or prism.is_empty or not prism.is_valid:
             continue
         low = wall.base_ref_z_m + opening.sill_m
         out.append((opening.tag, bool(opening.is_door), wall.tag, prism,

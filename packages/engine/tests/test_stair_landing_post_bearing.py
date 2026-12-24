@@ -112,3 +112,10 @@ def test_no_landing_posts_reports_unknown_rather_than_passing():
     model = SimpleNamespace(stairs=[], solids=[], walls=[])
     findings = landing_post_bearing(SimpleNamespace(model=model))
     assert [finding.result for finding in findings] == [Result.UNKNOWN]
+
+
+def test_stairs_with_no_landing_posts_earn_na():
+    straight = SimpleNamespace(tag="S-1", members=())
+    model = SimpleNamespace(stairs=[straight], solids=[], walls=[])
+    findings = landing_post_bearing(SimpleNamespace(model=model))
+    assert [finding.result for finding in findings] == [Result.NOT_APPLICABLE]

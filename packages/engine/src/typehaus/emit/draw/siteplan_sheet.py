@@ -8,6 +8,7 @@ from __future__ import annotations
 import math
 
 from shapely.geometry import LineString, Point, Polygon
+from shapely.geometry.base import BaseGeometry
 
 from typehaus.emit.draw.floor_sheet.canvas import NAME, NOTE, TAG, Canvas, polygons
 from typehaus.emit.draw.lineweights import CUT, LIGHT, PROFILE, REFERENCE
@@ -200,7 +201,7 @@ def _building_names(c: Canvas, labels: Labels, model: ResolvedModel, built) -> N
             y -= 0.17 * c.per
 
 
-def _paving(c: Canvas, model: ResolvedModel, site: Site, covered) -> list[tuple[str, object]]:
+def _paving(c: Canvas, model: ResolvedModel, site: Site, covered) -> list[tuple[str, BaseGeometry]]:
     """Walks, drives, pads and steps past every building, each with what to call it."""
     from typehaus.resolve.solid_categories import is_pour_slab
 

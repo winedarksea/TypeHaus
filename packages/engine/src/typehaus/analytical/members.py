@@ -269,7 +269,7 @@ def build_members(ctx: Any, scope: Any) -> MemberGraph:
             # The post's top reaches the beam it carries — but it reaches it straight UP,
             # on its own axis. Taking the beam's plan point as well would move the column
             # sideways to a beam that stops short of it, and put its top somewhere the
-            # column is not (``_POST_AXIS_SNAP``).
+            # column is not (``_WORK_POINT``).
             seat = axis.at(min(max(axis.param_of(centre), 0.0), 1.0))
             top_point = (centre[0], centre[1], seat[2])
             _remember(assumptions, _RIGID_LINK)

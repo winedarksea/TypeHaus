@@ -4,7 +4,7 @@ import type { StateCreator } from "zustand";
 import { EngineError } from "../engine/EngineClient";
 import type { StoreState } from "./store";
 
-// Catlin takes about 15 s to load, plus an editor rebuild. Past this, it is not coming back.
+// A large house takes about 15 s to load, plus an editor rebuild. Past this, it is not coming back.
 const RESTART_PATIENCE_MS = 120_000;
 
 export interface EngineRestartSlice {

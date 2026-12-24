@@ -1,8 +1,8 @@
 # Living-room coffee-table floor receptacle
 
 `ED-M-LIVING-FLOOR-RC1` is centered under `FURN-M-PUZZLE-COFFEE-TABLE` at
-x = 327.9 inches, y = 104 inches in the house frame. It sits between the
-`FS-M-EAST` joists at y = 96 and 112 inches, outside the dining radiant-heat zone.
+x = 327.9 inches, y = 88 inches in the house frame. It sits between the
+`FS-M-EAST` joists at y = 80 and 96 inches, outside the dining radiant-heat zone.
 The modeled outer envelope clears framing; verify the actual bay and services before drilling.
 
 Preferred assembly: Arlington FLBR5420 series, a recessed 20A tamper-resistant duplex

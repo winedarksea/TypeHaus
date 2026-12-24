@@ -128,7 +128,7 @@ def _wall_sandwich():
 
 
 def test_a_floor_plan_at_plan_scale_collapses_its_walls_and_a_frameless_one_does_not():
-    """→ 20 §143's ``simplified_poche``, and the frameless escape hatch beside it.
+    """The solid poché at plan scale, and the frameless escape hatch beside it.
 
     Without a :class:`Frame` there is no chosen paper, so there is no printed width to judge
     a band against and no scale the decision could honestly be made at. That scene keeps

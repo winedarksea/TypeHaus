@@ -37,7 +37,8 @@ plan-reviewable half, and they are what these rules report.
 
 from __future__ import annotations
 
-from typehaus.checks.code.mn_residential._common import _fail, _pass, _unknown
+from typehaus.checks.code.mn_residential._common import _fail, _na, _pass, _unknown
+from typehaus.checks.code.mn_residential.stairless import no_stairs
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.model.enums import Occupancy
@@ -161,7 +162,8 @@ def _lights_near(ctx: CheckContext, region, storeys: set[str], *, stair=None):
                     continue
             elif (kind == "ElectricalDevice"
                   and getattr(element.kind, "value", None) == "light"):
-                if not region.covers(Point(*placed_xy(ctx.model, element))):
+                xy = placed_xy(ctx.model, element)
+                if xy is None or not region.covers(Point(*xy)):
                     continue
             else:
                 continue
@@ -283,7 +285,7 @@ def stairway_illumination(ctx: CheckContext) -> list[Finding]:
     """R303.7 — interior stairs are lit, and switched from both ends when 6+ risers."""
     cid, code = "code.R303_7_stairway_illumination", "R303.7"
     if not ctx.model.stairs:
-        return [_pass(cid, "the plan models no stairway", code)]
+        return [no_stairs(ctx, cid, code)]
     out: list[Finding] = []
     for stair in ctx.model.stairs:
         polygon = _stair_outline(stair)
@@ -320,7 +322,7 @@ def stairway_illumination(ctx: CheckContext) -> list[Finding]:
                                   f"{', '.join(sorted(x.tag for x in lights))} and switched "
                                   f"at {', '.join(sorted(served))}{_buried_note(buried)}",
                              code))
-    return out
+    return out or [_na(cid, "every stairway is outdoors, which is R303.8's subject", (), code)]
 
 
 @check(Tier.CODE, "code.R303_8_exterior_stairway_illumination")
@@ -339,8 +341,13 @@ def exterior_stairway_illumination(ctx: CheckContext) -> list[Finding]:
         polygon = _stair_outline(stair)
         if polygon is not None and not _stair_is_indoors(ctx, stair, polygon):
             stairs.append((stair, polygon))
+    if not ctx.model.stairs:
+        return [no_stairs(ctx, cid, code)]
     if not stairs:
-        return [_pass(cid, "the plan models no exterior stairway", code)]
+        if any(_stair_outline(stair) is None for stair in ctx.model.stairs):
+            return [_unknown(cid, "a stair resolves no outline to place indoors or out",
+                             (), code)]
+        return [_na(cid, "every stairway stands in a conditioned room", (), code)]
 
     storeys = {s.tag: s for s in ctx.plan.storeys}
     out: list[Finding] = []
@@ -392,7 +399,7 @@ def under_stair_protection(ctx: CheckContext) -> list[Finding]:
 
     cid, code = "code.R302_7_under_stair_protection", "R302.7"
     if not ctx.model.stairs:
-        return [_pass(cid, "the plan models no stairway", code)]
+        return [no_stairs(ctx, cid, code)]
     occupancy = {room.tag: room.occupancy
                  for room in ctx.plan.all_elements() if room.element_kind == "Room"}
 
@@ -415,8 +422,11 @@ def under_stair_protection(ctx: CheckContext) -> list[Finding]:
             if _bounding_openings(ctx, room, doors_only=True):
                 enclosed.append((stair, room))
     if not enclosed:
-        return [_pass(cid, "no enclosed usable space sits under a stair and opens through a "
-                           "door, so R302.7 has nothing to protect", code)]
+        if not ctx.model.rooms or any(_stair_outline(s) is None for s in ctx.model.stairs):
+            return [_unknown(cid, "no resolved room or stair outline to find the space under "
+                                  "a stair by", (), code)]
+        return [_na(cid, "no enclosed usable space sits under a stair and opens through a "
+                         "door, so R302.7 has nothing to protect", (), code)]
     from typehaus.checks.code.mn_residential.under_stair_soffit import grade_enclosed
 
     for stair, room in enclosed:

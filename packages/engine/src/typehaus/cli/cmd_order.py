@@ -11,7 +11,13 @@ from typing import Any
 
 import typer
 
-from typehaus.cli._shared import _print_findings, _resolve_house, app, console
+from typehaus.cli._shared import (
+    _print_findings,
+    _resolve_house,
+    app,
+    console,
+    house_files,
+)
 from typehaus.findings import Severity
 
 
@@ -77,7 +83,8 @@ def order(
         _print_findings(findings)
         raise typer.Exit(1)
     listing = order_list(model, brand)
-    prices = load_prices(directory)
+    with house_files():
+        prices = load_prices(directory)
     for item in listing["items"]:
         keys = item.pop("price_keys")
         item["unit_price"] = _unit_price(prices, keys) if prices is not None else ""

@@ -32,6 +32,7 @@ from typehaus.resolve.solid_categories import in_slab_family
 # Minn. R. 4714.0608 (UPC 608.5)(3): within 18" of the floor, through an air gap; (5): no
 # part trapped — it runs downhill the whole way.
 _MAX_TERMINATION = inch(18)
+_FLOOR_TOL_M = inch(1).meters  # a slab's fall across a heater's own footprint
 _RISE_TOLERANCE_M = 0.005  # 5 mm of routing noise is not a trap
 
 #: The two citations, spelled as the rest of the plumbing checks spell ch. 4714.
@@ -137,15 +138,25 @@ def _storey_of(ctx: CheckContext, tag: str) -> str | None:
 
 
 def _stands_on_slab(ctx: CheckContext, heater) -> bool:
-    """Is there a slab directly under this heater, and no floor deck?"""
+    """Is a slab the highest floor under this heater (a stand is not a floor)?"""
     from shapely.geometry import Point, Polygon
 
-    probe = Point(placed_xy(ctx.model, heater))
-    for solid in ctx.model.solids:
-        if (in_slab_family(solid.category) and len(solid.outline) >= 3
-                and Polygon(floor_outline(ctx.model, solid)).covers(probe)):
-            return True
-    return False
+    xy = placed_xy(ctx.model, heater)
+    if xy is None:
+        return False  # hosted on a wall that was not built
+    probe = Point(xy)
+    placed = next((o for o in ctx.model.canvas_objects if o.tag == heater.tag), None)
+    storey = next((s for s in ctx.plan.storeys if s.tag == _storey_of(ctx, heater.tag)), None)
+    if placed is None and storey is None:
+        return False
+    base = (placed.body_z0_m if placed is not None else storey.elevation.meters) + _FLOOR_TOL_M
+    slabs = [top for solid in ctx.model.solids
+             if in_slab_family(solid.category) and len(solid.outline) >= 3
+             and (top := solid.top_at(*xy)) <= base
+             and Polygon(floor_outline(ctx.model, solid)).covers(probe)]
+    decks = [floor.deck_top_at(*xy) for floor in ctx.model.floors
+             if len(floor.deck_outline or ()) >= 3 and Polygon(floor.deck_outline).covers(probe)]
+    return bool(slabs) and not any(max(slabs) + _FLOOR_TOL_M < z <= base for z in decks)
 
 
 # --- UPC 604.13: no PEX in the first 18" of piping on a water heater ---------------------

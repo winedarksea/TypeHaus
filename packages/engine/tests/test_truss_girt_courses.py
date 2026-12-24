@@ -1,4 +1,4 @@
-"""The girt COURSE module: one ladder, three edges, and the rake (→ 11 §Framing).
+"""The girt COURSE module: one ladder, three edges, and the rake.
 
 Sibling of `test_truss_girt_geometry.py`, which asks where a block lands and whether a
 course is carried. This one asks a different question — *where are the courses at all*:

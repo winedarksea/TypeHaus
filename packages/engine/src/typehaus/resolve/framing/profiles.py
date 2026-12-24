@@ -1,4 +1,4 @@
-"""Structured lumber/engineered-member cross-section catalog (→ 20 WP framing).
+"""Structured lumber/engineered-member cross-section catalog.
 
 ``FramedMember.profile`` strings are structural-check keys (see
 ``checks/structural/checks.py`` and ``cli/cmd_takeoff.py``'s ``haus takeoff`` counters) —

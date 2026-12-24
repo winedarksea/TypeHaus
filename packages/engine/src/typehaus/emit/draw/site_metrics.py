@@ -102,7 +102,7 @@ def buildings(model: ResolvedModel) -> list[Building]:
 
     roofs = [Polygon(roof.footprint) for roof in model.roofs if len(roof.footprint) >= 3]
     loops = []
-    for storey in {wall.storey for wall in model.walls}:
+    for storey in dict.fromkeys(wall.storey for wall in model.walls):
         lines = [LineString(wall.axis) for wall in model.walls if wall.storey == storey]
         loops += list(polygonize(union_all(lines)))
     # The gap where an attached garage's wall stands off the house's is inside the building.

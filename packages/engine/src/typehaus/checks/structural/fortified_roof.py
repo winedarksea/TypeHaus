@@ -10,7 +10,7 @@ are even modeled — and that is all three sub-checks below do:
 
 * **sealed deck (§4.4)** — is there a MEMBRANE layer with a WATER control on the roof
   assembly, on a roof steep enough for it to apply? Presence, not ASTM/tape compliance —
-  that is a documentation fact, not a modeled one, so presence tops out at UNKNOWN.
+  that is a documentation fact, not a modeled one, so a PASS claims presence only.
 * **drip edge (§4.5)** — does every footprint edge (eave *and* rake) carry a
   ``Flashing(kind=DRIP_FLASHING)`` or a derived formed drip edge (``EaveTrim.drip_edge``)?
   The standard wants both; a house that only trims its eaves is missing half the line item.
@@ -72,7 +72,7 @@ _SLOPE_TOL = 1e-9
 def _conditioned_roofs(ctx: CheckContext):
     """Resolved roofs on the conditioned envelope, in ``ctx.model.roofs`` order.
 
-    A detached, unconditioned garage roof (``RF-GARAGE`` in catlin) is excluded the same
+    A detached, unconditioned garage roof is excluded the same
     way ``condensation.py`` excludes it from the Glaser walk — the interior side is not
     conditioned, so a certification scoped to "the roof over living space" does not reach
     it either.

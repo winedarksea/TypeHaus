@@ -130,6 +130,26 @@ def test_authored_drain_position_outranks_the_routed_run():
     assert _expected_sleeve_point(model, sleeve) == near.xy_m
 
 
+def test_a_sleeve_through_a_block_foundation_wall_has_a_host() -> None:
+    """Solid is the layer's own ``framed`` flag, not the tag ``concrete``."""
+    from types import SimpleNamespace
+
+    from typehaus.resolve.mep_sleeves import _sleeve_host
+    from typehaus.resolve.model import ResolvedLayer, ResolvedWall
+
+    ring = ((0.0, 0.0), (3.0, 0.0), (3.0, 0.2), (0.0, 0.2))
+
+    def host(framed: bool):
+        layer = ResolvedLayer("core", "cmu", "structure", 0.2, ring, framed=framed)
+        wall = ResolvedWall(uid="u", tag="W", storey="s", assembly="A", layers=(layer,),
+                            axis=((0.0, 0.1), (3.0, 0.1)), z0_m=0.0, z1_m=2.4,
+                            is_foundation=True)
+        return _sleeve_host(SimpleNamespace(solids=[], wall=lambda _tag: wall), "W", (1.0, 0.1))
+
+    assert host(framed=False) == (ring, 0.0, 2.4, "wall", "W")
+    assert host(framed=True) is None  # a stud wall with no sheathing still has no band
+
+
 def test_lav_expected_drain_point_projects_onto_wet_wall(catlin_model):
     """A hot-water fixture with no authored override and no drain port drains back to its wet
     wall, so the expectation is its footprint centre *projected onto that wall's axis*.

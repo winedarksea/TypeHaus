@@ -11,17 +11,17 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+from _helpers import CATLIN, copy_house
 from typer.testing import CliRunner
 
 from typehaus.cli.app import app, main  # `main` is the packaging entry point — keep it here
-from _helpers import CATLIN, copy_house
 
 EXPECTED_COMMANDS = {
     "analysis", "bids", "build", "calcs", "check", "compare", "countertops", "diff", "doctor",
     "energy", "engineering", "explain", "export", "fmt", "handoff",
-    "import", "import-project", "ls", "millwork", "new", "order", "permit-check", "print", "print3d",
-    "inspections", "record", "render", "retaining-court-study", "route", "schedule",
-    "serve", "sunken-garden-study", "takeoff", "tasks", "trial", "version",
+    "import", "import-project", "ls", "millwork", "new", "order", "permit-check", "print",
+    "print3d", "inspections", "record", "render", "retaining-court-study", "route", "schedule",
+    "serve", "summary", "sunken-garden-study", "takeoff", "tasks", "trial", "version",
 }
 
 runner = CliRunner()

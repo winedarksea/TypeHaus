@@ -8,6 +8,7 @@ from __future__ import annotations
 import re
 from typing import TYPE_CHECKING
 
+from typehaus.emit.draw.model_memo import memo
 from typehaus.emit.draw.open_items import OpenItem, item_ref, open_cell, open_items_table
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
 from typehaus.emit.draw.schedules.certificate import certificate
@@ -34,7 +35,8 @@ def ventilation_blocks(model: ResolvedModel,
     from typehaus.checks.registry import Preferences
 
     prefs = preferences if preferences is not None else Preferences()
-    vent = whole_house_summary(model, model.plan)
+    vent = memo(model, "whole-house ventilation",
+                lambda: whole_house_summary(model, model.plan))
     posted, gaps = certificate(model, vent, air_leakage_summary(prefs))
     blocks: list[ScheduleBlock] = [
         posted,
@@ -206,12 +208,17 @@ def _whole_house_rows(model: ResolvedModel, vent) -> list[tuple[str, str, str]]:
 def _light_table(model: ResolvedModel, prefs: Preferences, vent) -> list[ScheduleBlock]:
     """The rooms R303.1 passes by an exception, with the figures the check graded."""
     from typehaus.checks.code.mn_residential.ventilation import excepted_rooms
-    from typehaus.checks.registry import CheckContext
+    from typehaus.checks.registry import CheckContext, run_scope
     from typehaus.checks.run import resolve_profile
     from typehaus.emit.draw.plan_labels import room_name
 
-    rooms = excepted_rooms(CheckContext(plan=model.plan, model=model, preferences=prefs,
-                                        profile=resolve_profile(prefs)))
+    def excepted() -> tuple:
+        with run_scope():
+            return prefs, excepted_rooms(CheckContext(
+                plan=model.plan, model=model, preferences=prefs, profile=resolve_profile(prefs)))
+
+    # ``prefs`` is kept beside the rooms so its id stays its own.
+    rooms = memo(model, ("excepted rooms", id(prefs)), excepted)[1]
     if not rooms:
         return []
     rows = []

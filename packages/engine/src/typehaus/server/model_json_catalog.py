@@ -44,7 +44,7 @@ def load_variant_catalog(house_dir: Path | str | None) -> tuple[VariantSpec, ...
 
 
 def _catalog(model: ResolvedModel, provenance: Provenance | None) -> dict[str, Any]:
-    """The authoring palette the UI's placement + assembly tools draw from (→ 21b).
+    """The authoring palette the UI's placement + assembly tools draw from.
 
     Everything the editor can *add* — window/door product types, the occupancy vocabulary,
     every library + project assembly with its resolved layer stack, and the material list —
@@ -56,9 +56,9 @@ def _catalog(model: ResolvedModel, provenance: Provenance | None) -> dict[str, A
     from typehaus.model.enums import Occupancy
 
     lib = model.plan.library
-    from typehaus.resolve.door_floor_finish import trim_standard_of
+    from typehaus.resolve.door_product_spec import house_trim_standard
 
-    standard = trim_standard_of(model.plan)
+    standard = house_trim_standard(model.plan)
     assemblies: list[dict[str, Any]] = []
     for asm in lib.assemblies:
         resolved = lib.resolve_assembly(asm.tag)
@@ -203,7 +203,7 @@ def catalog_json(
 ) -> dict[str, Any]:
     """The payload's catalog tail: the declared variants plus the authoring palette."""
     return {
-        # The declared variant catalog (variants.toml, → 21b §Variant compare): what named
+        # The declared variant catalog (variants.toml): what named
         # alternatives this house can build, so the UI's variant picker never shells out.
         # Always present — an empty list *is* the absent-catalog story.
         "variants": [spec.as_dict() for spec in (variants or ())],

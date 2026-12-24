@@ -36,6 +36,7 @@ from typehaus.resolve.ceiling_over import (
 from typehaus.resolve.coatings import coating_tags, layer_depth_m
 from typehaus.resolve.framing.footprint import member_footprint
 from typehaus.resolve.framing.profiles import cross_section
+from typehaus.resolve.framing.tables import DEFAULT_SPACING
 from typehaus.resolve.geometry_ir import GMesh
 from typehaus.resolve.model import ResolvedModel, ResolvedRoof, ResolvedSolid
 from typehaus.resolve.overlay import difference, intersection, union_all
@@ -94,7 +95,7 @@ def _bay_fill(model: ResolvedModel, roof: ResolvedRoof) -> list[ResolvedSolid]:
               for ring, z0, z1 in (member_footprint(m),) if len(ring) >= 3]
     blocks += _walls_in_bays(model, roof, soffit)
     sheets: dict[int, list] = {f[0]: [] for f in fills}
-    for bay in _bays(roof, band.framing.spacing.meters):
+    for bay in _bays(roof, (band.framing.spacing or DEFAULT_SPACING).meters):
         for piece in _pieces(bay, blocks):
             if isinstance(piece, Polygon):  # not a frame rectangle: the old plan extrusion
                 _plan_sheets(piece, fills, soffit, plumb, sheets)

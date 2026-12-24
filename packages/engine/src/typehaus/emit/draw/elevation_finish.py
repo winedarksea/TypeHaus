@@ -17,7 +17,7 @@ that still identifies the material:
   the seam itself, :data:`_SEAM_PITCH_M`. ``Material.exposed_fastener`` already states which,
   and it is the same flag ``takeoff.fasteners`` uses, so there is no second source of truth.
   A named ``finish`` outranks both flags, because coverage is a property of the profile and
-  not of how it is fixed: the garage's corrugated covers 32" and not PBR's 36", and the
+  not of how it is fixed: the garage's corrugated covers 34-2/3" and not PBR's 36", and the
   north/south board & batten's line is the batten itself at :data:`_BATTEN_PITCH_M`, which
   on the flags alone would come out at seam pitch.
 * **Masonry** — horizontal course bands at :data:`_MASONRY_BAND_M`, **not** the unit's own
@@ -205,7 +205,7 @@ def _recipe_for(material: Material | None, material_ref: str | None,
         # The *finish* is asked before either flag. Board & batten is concealed-fastened
         # (``exposed_fastener`` False) and declares ``skin_family="standing-seam"`` for the
         # roof edge's sake, so on the flags alone it falls to ``_SEAM_PITCH_M`` and draws a
-        # 16" seam rhythm on a panel whose battens stand at 20". Same failure the corrugated
+        # 16" seam rhythm on a panel whose battens stand at 12". Same failure the corrugated
         # branch below fixes for the garage, one gate earlier.
         if (lap := _LAP_EXPOSURE_M.get(material.finish or "")) is not None:
             return ("horizontal", lap)
@@ -215,7 +215,7 @@ def _recipe_for(material: Material | None, material_ref: str | None,
             # The *finish* is asked before the flag, because ``exposed_fastener`` says only
             # "screwed through its face" and every face-fastened profile covers a different
             # width. Falling straight to ``_PANEL_LAP_M`` is PBR's 36" for all of them, which
-            # draws the garage's 32" corrugated side laps in the wrong place.
+            # draws the garage's 34-2/3" corrugated side laps in the wrong place.
             if getattr(material, "finish", None) == "corrugated":
                 return ("vertical", _CORRUGATED_LAP_M)
             return ("vertical", _PANEL_LAP_M)

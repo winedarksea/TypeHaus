@@ -47,15 +47,6 @@ ENVELOPE_COLUMNS = ("COMPONENT", "WHERE", "INSULATION, INSIDE FIRST", "REQUIRED"
                     "RESULT")
 
 
-def envelope_rows(model: ResolvedModel) -> list:
-    """The graded envelope, less the catalog windows and doors nobody placed."""
-    from typehaus.checks.code.mn_energy import evaluate_envelope
-
-    placed = {opening.type_ref for opening in model.openings}
-    return [row for row in evaluate_envelope(model, model.plan)
-            if row.role not in ("window", "door") or row.component in placed]
-
-
 def _provided(row) -> str:
     return open_cell(INSULATION) if row.verdict == "unknown" else \
         row.provided[:1].upper() + row.provided[1:]
@@ -63,12 +54,13 @@ def _provided(row) -> str:
 
 def _table_rows(model: ResolvedModel) -> list[tuple[str, ...]]:
     """Solid parts one row each; windows and doors one row to a U-factor, by plan mark."""
+    from typehaus.checks.code.mn_energy import evaluate_envelope
     from typehaus.emit.draw.plan_marks import opening_type_marks
 
     marks = opening_type_marks(model)
     rows: list[tuple[str, ...]] = []
     units: dict[tuple, set] = {}
-    for row in envelope_rows(model):
+    for row in evaluate_envelope(model, model.plan):
         ref, result = row.component, _RESULTS.get(row.verdict, row.verdict)
         if row.role in ("window", "door"):
             units.setdefault((row.role, row.required, _provided(row), result), set()).update(

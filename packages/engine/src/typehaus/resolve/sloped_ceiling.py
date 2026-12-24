@@ -12,6 +12,7 @@ from typing import Any
 
 from shapely.geometry import LineString, Polygon
 
+from typehaus.findings import Finding, element_error
 from typehaus.model.refs import FollowRoof
 from typehaus.resolve.ceiling_over import room_roof_over
 from typehaus.resolve.coatings import layer_depth_m
@@ -24,6 +25,7 @@ from typehaus.resolve.roof_geometry import (
     roof_slope_coordinate,
     roof_slope_factor,
     roof_structure_depth_m,
+    roof_underside_depth_m,
 )
 
 #: ``(start xy, z at start, z at end, segment, plane at start, plane at end)``
@@ -69,12 +71,56 @@ class SlopedPlane:
         return out
 
 
+def follow_roof_face_at(model: ResolvedModel, room_tag: str | None, xy: tuple[float, float],
+                        ) -> tuple[float, ResolvedRoof | None] | None:
+    """The finished ceiling over ``xy`` in a ``FollowRoof`` room, and the roof it slopes with.
+
+    The roof is None where ``FollowRoof.flat_at`` caps the slope with a flat. None for any
+    other room, and for one whose roof does not resolve or has no framed structure.
+    """
+    room = model.plan.by_tag(room_tag) if room_tag else None
+    ceiling = getattr(room, "ceiling", None)
+    if not isinstance(ceiling, FollowRoof):
+        return None
+    roof = next((r for r in model.roofs if r.tag == ceiling.roof_ref), None)
+    depth = None if roof is None else roof_underside_depth_m(model, roof, room_tag)
+    if depth is None:
+        return None
+    z = roof_height_at(roof, xy) - depth
+    if ceiling.flat_at is not None:
+        storey = next(s for s in model.plan.storeys if s.tag == roof.storey)
+        flat = storey.elevation.meters + ceiling.flat_at.meters
+        if flat < z:
+            return flat, None
+    return z, roof
+
+
+def sloped_mount_face(model: ResolvedModel, item: Any, room_tag: str | None,
+                      xy: tuple[float, float]) -> tuple[float | None, list[Finding]]:
+    """The slope a ceiling mount with no stated height hangs from, or why it has none.
+
+    ``(None, [])`` for a room that follows no roof: its caller keeps the storey default.
+    """
+    room = model.plan.by_tag(room_tag) if room_tag else None
+    ceiling = getattr(room, "ceiling", None)
+    if not isinstance(ceiling, FollowRoof):
+        return None, []
+    face = follow_roof_face_at(model, room_tag, xy)
+    if face is not None:
+        return face[0], []
+    return None, [element_error(
+        "integrity.ceiling_mount", f"{item.tag} hangs from {room_tag}'s ceiling, which follows "
+        f"roof {ceiling.roof_ref}, and that roof gives no underside to hang from: author its "
+        "mount elevation, or the roof assembly's framing", item.tag)]
+
+
 def sloped_plane(model: ResolvedModel, plan: Any, ceiling: ResolvedCeiling) -> SlopedPlane | None:
     """The plane under a ``FollowRoof`` ceiling, or ``None`` when its roof does not resolve."""
     room = next((e for e in plan.storey_elements(ceiling.storey)
                  if getattr(e, "tag", None) == ceiling.room_ref
                  and isinstance(getattr(e, "ceiling", None), FollowRoof)), None)
-    source = room_roof_over(plan, ceiling.storey, room) if room is not None else None
+    source = (room_roof_over(model, ceiling.storey, room, Polygon(ceiling.outline))
+              if room is not None else None)
     roof = next((r for r in model.roofs if source is not None and r.tag == source.tag), None)
     if roof is None or not roof.footprint:
         return None

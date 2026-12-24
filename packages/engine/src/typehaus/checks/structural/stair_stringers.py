@@ -1,4 +1,4 @@
-"""Is a stair's raked carriage within a span somebody publishes (→ 12 §checks/structural)?
+"""Is a stair's raked carriage within a span somebody publishes?
 
 The IRC sizes no interior stringer, so the prescriptive stand-in for a SAWN cut stringer is
 AWC DCA 6 Fig. 28: 6'-0" of horizontal span and a 5" throat. Nothing sawn goes past that

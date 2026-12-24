@@ -105,6 +105,29 @@ def test_a_riser_standing_in_an_opening_is_caught(catlin_model) -> None:
     assert prisms["D-S-PLANT"].area > 0
 
 
+def test_the_prism_spans_a_face_aligned_walls_real_depth() -> None:
+    """The wall stands 0..10" off its axis, so its outer 2" of buck is at 8..10", which a
+    prism centred on the axis (+/-5") never reached."""
+    from types import SimpleNamespace
+
+    from shapely.geometry import Point
+
+    from typehaus.resolve.mep_envelopes import opening_prisms
+    from typehaus.resolve.model import ResolvedLayer, ResolvedWall
+
+    inch, length = 0.0254, 3.0
+    ring = ((0.0, 0.0), (length, 0.0), (length, 10 * inch), (0.0, 10 * inch))
+    wall = ResolvedWall(uid="u", tag="W", storey="s", assembly="A",
+                        axis=((0.0, 0.0), (length, 0.0)), z0_m=0.0, z1_m=2.4,
+                        layers=(ResolvedLayer("body", "x", "structure", 10 * inch, ring),))
+    window = SimpleNamespace(tag="WIN", host_wall="W", width_m=1.0, center_along_m=1.5,
+                             sill_m=0.9, height_m=1.0, is_door=False, penetration_for=())
+    ((*_, prism, _low, _high, _for),) = opening_prisms(
+        SimpleNamespace(walls=[wall], openings=[window]), erode_m=0.0)
+    assert prism.contains(Point(1.5, 9 * inch))
+    assert not prism.contains(Point(1.5, -2 * inch))
+
+
 def test_the_jamb_tolerance_does_not_swallow_a_real_crossing() -> None:
     """The buffer exists so a raceway strapped to a jack stud is not "through the window".
 

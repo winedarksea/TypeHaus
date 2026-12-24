@@ -21,7 +21,7 @@ from types import SimpleNamespace
 from shapely.geometry import LineString, Point, box
 
 from typehaus.checks.code.mn_energy_walls import nominal_r
-from typehaus.emit.draw._shared import is_masonry_host, to_in
+from typehaus.emit.draw._shared import is_masonry_host, masonry_word, to_in
 from typehaus.emit.draw.datum import drawn_from, model_at_level
 from typehaus.emit.draw.floor_sheet.canvas import HARD, TAG, Canvas
 from typehaus.emit.draw.floor_sheet.wall_layers import (
@@ -84,8 +84,7 @@ def _kind(model: ResolvedModel, wall: ResolvedWall, parting: frozenset[str],
     nominal = nominal_r(assembly, library)
     masonry, stud = is_masonry_host(wall), ""
     if masonry:
-        word = "concrete" if "concrete" in layers[core].material_ref else (
-            "block" if "block" in layers[core].material_ref else "brick")
+        word = masonry_word(layers[core].material_ref) or "masonry"
         build = f"{inches_text(_eighth(layers[core].thickness.inches))} {word}" + (
             " in foam forms" if in_foam_forms(wall) else "")
     else:

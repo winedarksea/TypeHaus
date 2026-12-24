@@ -59,7 +59,6 @@ class PoleBase:
     @classmethod
     def build(cls, ctx: EngineeringContext, pier: _Pier) -> PoleBase:
         from typehaus.engineering import deck_post as dp
-        from typehaus.engineering.roof_moment import base_axis_of, base_shear_of
 
         post = ctx.plan.by_tag(pier.tag)
         pad = ctx.plan.by_tag(getattr(post, "supported_by", "") or "")
@@ -90,8 +89,7 @@ class PoleBase:
                        (f"a buried shaft — Site.grade stands {-shaft:.2f}' below the pad top",),
                        ())
         b = pier.diameter_in / 12.0
-        axis = base_axis_of(pier.tag)
-        normal = {"x": extents[1], "y": extents[0]}.get(axis or "", min(extents))
+        normal = {"x": extents[1], "y": extents[0]}.get(pier.base_axis or "", min(extents))
         cage = dp.cage_for(pier)
         anchor = dp._dowel_anchorage(pier, cage, dp._fc_psi(pier)) if cage else None
         notes = []
@@ -110,7 +108,7 @@ class PoleBase:
             notes.append(
                 f"THE PAD IS NOT COUNTED IN THE POLE: deck_post does not grade the dowels "
                 f"into it as developed, so the shaft ({shaft:.2f}') stands alone.")
-        shear = base_shear_of(pier.tag)
+        shear = pier.base_shear
         return cls(tags, profile, motion, pier.height_in / 12.0 - shaft,
                    soil.lateral_bearing_psf_per_ft,
                    None if shear is None else (shear[0], shear[1] - shaft),

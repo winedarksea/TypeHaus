@@ -30,7 +30,7 @@ class HardPrism:
     """A plan footprint and a z band the route may not enter. Already inflated."""
 
     tag: str
-    kind: str  # opening | void | stair | member | beam | concrete | run | clear_zone | avoid
+    kind: str  # a key of diagnostics._KIND_MOBILITY, or "can"
     footprint: Any  # shapely Polygon
     z0_m: float
     z1_m: float
@@ -91,11 +91,10 @@ def hard_prisms(model: ResolvedModel, radius_m: float, *, avoid: frozenset[str] 
     """Forbidden prisms, inflated by radius + clearance.
 
     ``avoid`` adds hard element tags. ``touch`` exempts runs being replaced or joined so a
-    branch can reach its parent. Shared envelopes come from resolve.mep_envelopes.
-    ``panel_space`` closes each panel's NEC 110.26(E)(1) space; a raceway, which is the
-    electrical installation, passes False. ``z_radius_m`` is the mover's half-height where it
-    is not ``radius_m`` (a flat rectangular duct): it grows every prism's elevation but
-    a chord's."""
+    branch can reach its parent. ``panel_space`` closes each panel's NEC 110.26(E)(1) space;
+    a raceway, which is the electrical installation, passes False. ``z_radius_m`` is the
+    mover's half-height where it is not ``radius_m`` (a flat rectangular duct): it grows
+    every prism's elevation but a chord's."""
     from typehaus.resolve.mep_envelopes import opening_prisms
 
     inflate = radius_m + clearance_m
@@ -330,17 +329,18 @@ def hard_prisms(model: ResolvedModel, radius_m: float, *, avoid: frozenset[str] 
     from typehaus.resolve.mep_envelopes import envelopes
 
     for envelope in envelopes(model, inflate_m=inflate, inflate_z_m=zi):
-        if envelope.tag in avoid or envelope.tag in touch:
+        if envelope.tag in touch - avoid:  # an avoided run stays shut to a tie-in too
             continue
+        kind = "avoid" if envelope.tag in avoid else "run"
         for prism in envelope.prisms:
-            out.append(HardPrism(tag=envelope.tag, kind="run", footprint=prism.footprint,
+            out.append(HardPrism(tag=envelope.tag, kind=kind, footprint=prism.footprint,
                                  z0_m=prism.z0_m, z1_m=prism.z1_m))
 
     # A recessed can's housing (``electrical.ceiling_can_framing`` grades it against runs).
     from typehaus.resolve.can_housings import can_housings
 
     for tag, ring, z0, z1 in can_housings(model):
-        if (poly := _polygon(ring)) is not None and tag not in avoid:
+        if (poly := _polygon(ring)) is not None:
             out.append(HardPrism(tag=tag, kind="can", footprint=poly.buffer(inflate),
                                  z0_m=z0 - zi, z1_m=z1 + zi))
 
@@ -404,7 +404,7 @@ def _going_footprint(goings: list[Any], inflate: float) -> Any:
     return grown if clipped.is_empty else clipped
 
 
-def soft_prisms(model: ResolvedModel) -> list[SoftPrism]:
+def soft_prisms(model: ResolvedModel, indoor_f: float = 70.0) -> list[SoftPrism]:
     """Every prism a route may enter for a price: finished room air, and wall cavities.
 
     The room band is the same one ``mep.run_in_finished_volume`` grades against — the
@@ -440,10 +440,10 @@ def soft_prisms(model: ResolvedModel) -> list[SoftPrism]:
         poly = _polygon(structure.polygon) if structure is not None else None
         if poly is None:
             continue
+        bay = freeze_bay(model, wall, indoor_f) if wall.tag in exterior else None
         out.append(SoftPrism(tag=wall.tag, kind="wall", footprint=poly,
-                             z0_m=wall.z0_m, z1_m=wall.z1_m,
-                             occupancy="exterior" if wall.tag in exterior else None,
-                             bay=freeze_bay(model, wall) if wall.tag in exterior else None))
+                             z0_m=wall.z0_m, z1_m=wall.z1_m, bay=bay,
+                             occupancy="exterior" if wall.tag in exterior else None))
     return out
 
 

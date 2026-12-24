@@ -22,8 +22,7 @@ _FILM_IN = rsi(0.25).r_us
 _FILM_OUT = rsi(0.04).r_us
 #: Water's 32 F plus the check's 10 F margin (``FreezeAdvisory``).
 THRESHOLD_F = 42.0
-#: The check's default ``interior_setpoint_f``; catlin pins the same 70.
-INDOOR_F = 70.0
+
 _WETTABLE = ("structure", "sheathing", "insulation")
 _VENTED = ("airgap", "furring")
 
@@ -43,6 +42,8 @@ class FreezeBay:
     outer_t: float
     rows: tuple[tuple[float, float, int, float, bool], ...]
     outdoor_f: float
+    #: The house's ``interior_setpoint_f``, as the check reads it.
+    indoor_f: float = 70.0
 
     def depth_t(self, x: float, y: float) -> float:
         return x * self.outward[0] + y * self.outward[1]
@@ -65,11 +66,11 @@ class FreezeBay:
         depth = min(max(t + radius_m, self.inner_t), self.outer_t) - self.inner_t
         r_in += per_m * depth
         r_out += per_m * (self.outer_t - self.inner_t - depth)
-        temp = INDOOR_F - (INDOOR_F - self.outdoor_f) * r_in / (r_in + r_out)
+        temp = self.indoor_f - (self.indoor_f - self.outdoor_f) * r_in / (r_in + r_out)
         return temp < THRESHOLD_F
 
 
-def freeze_bay(model: Any, wall: Any) -> FreezeBay | None:
+def freeze_bay(model: Any, wall: Any, indoor_f: float = 70.0) -> FreezeBay | None:
     """The bay reading for one exterior wall; None without a framed bay or a design temp."""
     from shapely.geometry import Polygon
 
@@ -103,7 +104,7 @@ def freeze_bay(model: Any, wall: Any) -> FreezeBay | None:
         side = -1 if i < index else 1
         rows.append((z0, z1, side, r_per_in * layer.thickness_m / M_PER_IN,
                      side > 0 and layer.function == "insulation" and not layer.is_cavity))
-    return FreezeBay(normal, min(ts), max(ts), tuple(rows), heating.fahrenheit)
+    return FreezeBay(normal, min(ts), max(ts), tuple(rows), heating.fahrenheit, indoor_f)
 
 
 def _vent_trimmed(layers: list) -> list:

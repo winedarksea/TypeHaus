@@ -1,4 +1,4 @@
-"""Placeable editing macros: move, rotate, attach, mount, retype, duplicate, place.
+"""Placeable editing macros: move, rotate, attach, mount, retype, place.
 
 Split out of :mod:`typehaus.source.macros` along its ``# --- shared placeable editing`` and
 ``# --- coupled drain followers`` bands. The two belong together: a drag is not a scalar
@@ -6,22 +6,21 @@ patch on one element, because a drained fixture carries a cast-in sleeve and a r
 run with it, and the code that decides what follows a move has to sit next to the move.
 
 Kind-agnostic by construction — furniture, fixtures, appliances, equipment, registers, and
-electrical devices all take the same edits (→ 21b).
+electrical devices all take the same edits.
 """
 
 from __future__ import annotations
 
 import math
 
-from typehaus.model.elements import Door, RoughOpening, Wall
+from typehaus.model.elements import Wall
 from typehaus.model.enums import DeviceKind, DuctSystem, EquipmentKind, Service
 from typehaus.model.mep import ElectricalDevice, Equipment, Register
 from typehaus.model.placeables import Mount
 from typehaus.model.plan import PlanModel
-from typehaus.model.refs import from_node
 from typehaus.model.remap import Impact, MutationResult
 from typehaus.model.spatial import Appliance, Fixture, Furniture
-from typehaus.quantities import deg
+from typehaus.quantities import Length, deg
 from typehaus.quantities.length import ft, m
 from typehaus.quantities.point import pt
 from typehaus.resolve.room_lookup import axis_polygon, axis_ring
@@ -30,28 +29,18 @@ from typehaus.source.macros_common import (
     XY,
     MacroError,
     _as_length,
-    _copy_tag,
     _meters,
-    _next_tag,
-    _nodes,
-    _openings,
+    _next_plan_tag,
     _placeable,
     _point_expr,
     _point_expr_m,
     _resolved_rooms,
     _rooms,
-    _walls,
 )
 from typehaus.source.macros_followers import _follower_ops, _wall_axis
 from typehaus.source.macros_geometry import _dist
-from typehaus.source.macros_openings import (
-    _opening_start_offset,
-    _opening_width,
-    _validate_opening_station,
-    place_opening,
-)
 from typehaus.source.ops import DELETE_FIELD, PatchOp, RawExpr
-from typehaus.source.serialize import element_add_op
+from typehaus.source.serialize import element_add_op, value_source
 
 
 def move_placeable(plan: PlanModel, storey: str, *, tag: str, position: XY,
@@ -104,7 +93,7 @@ def rotate_placeable(plan: PlanModel, storey: str, *, tag: str, degrees: float,
         rotated_attachment = attachment.model_copy(update={"rotation_offset": deg(offset)})
         rotated_location = location.model_copy(update={"attachment": rotated_attachment})
         return MutationResult(ops=[PatchOp("update", item.element_kind, tag,
-                                           {"location": RawExpr(_source(rotated_location))})])
+                                           {"location": RawExpr(value_source(rotated_location))})])
     return MutationResult(ops=[PatchOp("update", item.element_kind, tag,
                                        {"rotation": RawExpr(deg(resolved_degrees).to_source())})])
 
@@ -199,24 +188,14 @@ def slide_placeable(plan: PlanModel, storey: str, *, tag: str,
         length = _dist(*axis)
         if not 0.0 <= d.meters <= length:
             d = m(round(max(0.0, min(length, d.meters)), 4))
-    parts = [f'wall_ref="{attachment.wall_ref}"', f'face="{attachment.face}"',
-             f"distance_from_start={d.to_source()}",
-             f"normal_gap={attachment.normal_gap.to_source()}"]
-    if attachment.rotation_offset is not None:
-        parts.append(f"rotation_offset={_source(attachment.rotation_offset)}")
-    fields = [f"attachment=WallAttachment({', '.join(parts)})"]
-    if location.position is not None:
-        fields.insert(0, f"position={_source(location.position)}")
-    if location.rotation is not None:
-        fields.insert(0, f"rotation={_source(location.rotation)}")
-    return MutationResult(ops=[PatchOp("update", item.element_kind, tag,
-                                       {"location": RawExpr(f"Location({', '.join(fields)})")})])
+    return MutationResult(ops=[PatchOp("update", item.element_kind, tag, {
+        "location": RawExpr(value_source(_slid(location, d)))})])
 
 
-def _source(value: object) -> str:
-    from typehaus.source.serialize import value_source
-
-    return value_source(value)
+def _slid(location, distance: Length):
+    """``location`` with its wall attachment at ``distance``, everything else kept."""
+    return location.model_copy(update={"attachment": location.attachment.model_copy(
+        update={"distance_from_start": distance})})
 
 
 def delete_placeable(plan: PlanModel, storey: str, *, tag: str) -> MutationResult:
@@ -332,64 +311,6 @@ def assign_placeable_room(plan: PlanModel, storey: str, *, tag: str,
     return MutationResult(ops=[PatchOp("update", item.element_kind, tag, {"room": room})])
 
 
-def duplicate_canvas_object(plan: PlanModel, storey: str, *, tag: str,
-                            rooms=None) -> MutationResult:
-    """Duplicate a canvas instance through the same source-backed macro path as placement.
-
-    New instances deliberately receive a fresh mutable tag/UID.  Free placeables are offset
-    by one foot so the duplicate is immediately visible; hosted openings seek the next
-    non-overlapping station on their existing wall.
-    """
-    placeable = _placeable(plan, storey, tag)
-    if placeable is not None:
-        if placeable.type_ref is None:
-            raise MacroError(f"placeable {tag!r} has no catalog type")
-        x, y = placeable.position.xy_m
-        return place_placeable(plan, storey, type_ref=placeable.type_ref,
-                               position=(x + 0.3048, y + 0.3048), tag=_copy_tag(plan, tag),
-                               kind=getattr(getattr(placeable, "kind", None), "value", None),
-                               rooms=rooms)
-    opening = next((item for item in _openings(plan, storey) if item.tag == tag), None)
-    if opening is None:
-        raise MacroError(f"no canvas object {tag!r} on storey {storey!r}")
-    wall = next((item for item in _walls(plan, storey) if item.tag == opening.host), None)
-    if wall is None:
-        raise MacroError(f"opening {tag!r} hosts on missing wall {opening.host!r}")
-    start = next((item for item in _nodes(plan, storey) if item.tag == wall.start_node), None)
-    end = next((item for item in _nodes(plan, storey) if item.tag == wall.end_node), None)
-    if start is None or end is None:
-        raise MacroError(f"wall {wall.tag!r} has unresolved endpoints")
-    length = ((start.position.x.meters - end.position.x.meters) ** 2 +
-              (start.position.y.meters - end.position.y.meters) ** 2) ** .5
-    width = _opening_width(plan, opening)
-    original = _opening_start_offset(opening, wall, length, width)
-    for station in (original + width + .1524, original - width - .1524):
-        try:
-            if isinstance(opening, RoughOpening):
-                copied = RoughOpening(tag=_copy_tag(plan, tag), host=wall.tag,
-                                      position=from_node(wall.start_node, m(station)),
-                                      width=opening.width, height=opening.height,
-                                      sill_height=opening.sill_height, arch=opening.arch)
-                _validate_opening_station(plan, storey, copied, wall, m(station))
-                op = element_add_op(copied, tag=copied.tag, hint_list="OPENINGS")
-                op.fields["position"] = RawExpr(
-                    f'from_node("{wall.start_node}", {m(station).to_source()})')
-                return MutationResult(ops=[op])
-            result = place_opening(plan, storey, host=wall.tag, type_ref=opening.type_ref,
-                                   along=station, is_door=isinstance(opening, Door),
-                                   sill=(opening.sill_height.meters
-                                         if opening.sill_height is not None else None),
-                                   tag=_copy_tag(plan, tag))
-            for field in ("hinge", "swing"):
-                if (word := getattr(opening, field, None)) is not None:
-                    result.ops[0].fields[field] = word
-            return result
-        except MacroError as exc:
-            if "does not fit" not in str(exc) and "conflicts" not in str(exc):
-                raise
-    raise MacroError(f"no non-overlapping station available to duplicate opening {tag!r}")
-
-
 def place_placeable(plan: PlanModel, storey: str, *, type_ref: str, position: XY,
                     hint_file: str | None = None, tag: str | None = None,
                     kind: str | None = None, rotation: float | None = None,
@@ -415,7 +336,7 @@ def place_placeable(plan: PlanModel, storey: str, *, type_ref: str, position: XY
     # Project source owns a mixed editable placeables list for each storey.  Keeping all
     # product domains together lets an imported appliance/device use the same journal path.
     list_name = f"{storey.upper()}_PLACEABLES"
-    new_tag = tag or _next_tag(list(plan.storey_elements(storey)), prefix)
+    new_tag = tag or _next_plan_tag(plan, prefix)
     common = {"tag": new_tag, "type_ref": type_ref, "position": pt(x, y),
               "room": _containing_room(plan, storey, (x.meters, y.meters), rooms=rooms)}
     if rotation is not None and float(rotation) % 360.0:

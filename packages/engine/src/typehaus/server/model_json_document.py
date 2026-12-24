@@ -253,6 +253,6 @@ def write_model_json(
         model, revision=revision, content_hash=content_hash, provenance=provenance,
         findings=findings, preferences=preferences, variants=variants,
     )
-    # sort_keys for byte-determinism (→ 02 §Determinism).
+    # sort_keys for byte-determinism.
     path.write_text(json.dumps(payload, indent=2, sort_keys=True))
     return path

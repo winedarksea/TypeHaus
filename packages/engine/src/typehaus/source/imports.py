@@ -1,4 +1,4 @@
-"""Import synchronization for writeback (→ 20 §libcst writeback, → 21b WP2.4d).
+"""Import synchronization for writeback.
 
 When the assembly editor writes a fresh ``Assembly(...)`` into a file that previously only
 referenced library presets by name, the new declaration uses constructor + enum names the file
