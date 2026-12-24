@@ -176,11 +176,18 @@ def test_rafter_span_unknown_without_a_ground_snow_load() -> None:
     assert [f.result for f in findings] == [Result.UNKNOWN]
 
 
-def test_rafter_span_unknown_off_the_published_snow_load() -> None:
-    """The table is a 50 psf table. At another Pg it is not conservative, it is wrong."""
-    findings = rafter_span(_context(_plan(ground_snow_psf=30.0)))
-    assert [f.result for f in findings] == [Result.UNKNOWN]
-    assert "published at 50 psf" in findings[0].message
+def test_off_the_published_snow_load_only_a_rafter_roof_is_unknown(catlin_model) -> None:
+    """The table is a 50 psf table. At another Pg it is not conservative, it is wrong; but no
+    table reaches a trussed roof, so its item stays the fabricator's at any Pg."""
+    plan = catlin_model.plan
+    site = plan.project.site.model_copy(update={"ground_snow_load_psf": 30.0})
+    plan = plan.model_copy(update={
+        "project": plan.project.model_copy(update={"site": site})})
+    findings = {f.element_tags[0]: f for f in rafter_span(CheckContext(
+        plan=plan, model=catlin_model, preferences=Preferences(), profile=None))}
+    assert findings["RF-HOUSE"].result is Result.UNKNOWN
+    assert "published at 50 psf" in findings["RF-HOUSE"].message
+    assert findings["RF-GARAGE"].engineering_item == "rafter/RF-GARAGE"
 
 
 def test_the_ijoist_roof_is_a_published_table_read_and_the_trussed_ones_are_not(
