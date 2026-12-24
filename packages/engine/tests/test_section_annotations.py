@@ -150,7 +150,7 @@ def test_only_rooms_the_cut_crosses_are_named(catlin_model_ro, section, plane):
     crossed = {room_name(catlin_model_ro, room.tag) for room in catlin_model_ro.rooms
                if ring_intervals(room.clear_face, plane)}
     assert {n.content for n in labels} <= crossed
-    assert "LIVING" in {n.content for n in labels}
+    assert "GREAT ROOM" in {n.content for n in labels}
 
 
 def test_a_room_name_sits_inside_its_own_crossed_span(catlin_model_ro, section, plane):

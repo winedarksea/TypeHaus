@@ -93,7 +93,9 @@ SENSE_PRO = Product(tag='PROD-SCHLAGE-BE889WB', brand='Schlage', model='BE889WB 
            'USB-C jumpstart, and the French doors keep keyed BE365s. Run lithium AA cells (4). Century trim '
            'is bundle-only: confirm the 622 escutcheon against the Latitude lever. notes/smart_home.md.')
 PASSAGE_LEVER = Product(tag='PROD-SCHLAGE-PASSAGE-LATITUDE', brand='Schlage', model='F10 LAT 622 CEN',
-    name='Century / Latitude passage lever, matte black', url='https://www.schlage.com', source='Passage function; no second keyed lock.')
+    name='Century / Latitude passage lever, matte black',
+    url='https://www.schlage.com/en/home/products/F10LATFFF.html',
+    source='Passage function; no second keyed lock. Schlage page, read 2026-12-24: F10 LAT 622, 1-3/8 to 1-3/4 inch door, 2-3/8 or 2-3/4 inch backset.')
 STRIKE_REINFORCEMENT = Product(tag='PROD-STRIKEMASTER-II-PRO', brand='Safe Homes International', model='StrikeMaster II Pro',
     name='StrikeMaster II Pro jamb reinforcement', url='https://www.asafehome.net', source='Door Armor alternate. Prehanger to coordinate with composite frame and factory security strike; no unapproved stacking.')
 DOORSCOPE = Product(tag='PROD-DOORSCOPE-DS2000', brand='Door Scope', model='DS2000',
@@ -105,7 +107,9 @@ DOOR_HINGE = Product(tag='PROD-THERMATRU-HINGE', brand='Therma-Tru', model='fact
 PANOLOCK = Product(tag='PROD-ENDURA-PANOLOCK-PLUS', brand='Endura', model='PanoLock+',
     name='PanoLock+ multipoint set', url='https://www.enduraproducts.com/panolock/', source='One set per French pair. Keep locations 10/40/70 inches are coordination positions pending approved shop drawings.')
 BE365 = Product(tag='PROD-SCHLAGE-BE365', brand='Schlage', model='BE365',
-    name='BE365 keypad deadbolt', url='https://www.schlage.com', source='French active leaf; Endura 2026 Schlage compatibility guide lists BE365 CAM/PLY with adapter F. Selected trim/passage adapter and assembly prep remain unconfirmed.')
+    name='BE365 keypad deadbolt, matte black', url='https://www.schlage.com/en/home/products/BE365PLYFFF.html',
+    source='Schlage page, read 2026-12-24: 622 matte black, 1-3/8 to 1-3/4 inch door, 2-3/8 or 2-3/4 inch backset. '
+           'D-G-SERVICE and each French active leaf; Endura 2026 Schlage compatibility guide lists BE365 CAM/PLY with adapter F. Selected trim/passage adapter and assembly prep remain unconfirmed.')
 FLA_ASTRAGAL = Product(tag='PROD-ENDURA-FLA', brand='Endura', model='Ultimate Flip Lever Astragal',
     name='Ultimate FLA astragal with passive flush bolts', url='https://www.enduraproducts.com', source='One full-height astragal per French pair; included in pair price.')
 SECURITY_STRIKE = Product(tag='PROD-THERMATRU-SECURITY-STRIKE', brand='Therma-Tru', model='Security Strike Plate',

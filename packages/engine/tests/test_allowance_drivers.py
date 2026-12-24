@@ -292,7 +292,9 @@ def test_an_undriven_allowance_can_never_report_an_overlap(tmp_path) -> None:
 # ``finish-door-hardware-pocket-privacy`` joined on 2026-11-25: D-B-BATH, the one pocket
 # privacy door, became a 30" swing door in the bath replan.
 # The east posts' PVC wrap is deferred (built bare, designed wrapped, 2026-12-03).
-_DRIVES_TO_ZERO: set[str] = {"finish-door-hardware-pocket-privacy",
+# ``finish-door-hardware`` joined on 2026-12-24: D-G-SERVICE, the last entry door without an
+# authored set, got one.
+_DRIVES_TO_ZERO: set[str] = {"finish-door-hardware-pocket-privacy", "finish-door-hardware",
                              "finish-canopy-east-pvc-column-wrap"}
 
 
@@ -336,5 +338,5 @@ def test_catlins_driven_rows_follow_the_model(catlin_model, catlin_areas) -> Non
     after = {row["key"]: row["cost"]["low"] for row in
              estimate_costs(fewer, prices, catlin_areas)["sections"]["allowances"]["rows"]}
     assert "finish-window-stools-and-aprons" not in after, "no windows, no stools"
-    assert after["finish-door-hardware"] == before["finish-door-hardware"]
+    assert after["finish-door-hardware-privacy"] == before["finish-door-hardware-privacy"]
     assert after["site-general-conditions"] == before["site-general-conditions"]

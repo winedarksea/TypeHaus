@@ -259,7 +259,7 @@ def test_room_blocks_say_name_area_and_ceiling_height() -> None:
                if isinstance(node, Text) and node.layer == "A-AREA-IDEN"]
     assert room_display_name("RM-M-LIVING") == "LIVING"
     # 701 since the 1/2" walls (2026-10-23; 699 before, 1/8" each side).
-    assert {"LIVING", "701 SF", 'CLG 8\'-10"'} <= set(printed)
+    assert {"GREAT ROOM", "701 SF", 'CLG 8\'-10"'} <= set(printed)
     assert not [c for c in printed if c.startswith("CLG") and " / " in c], printed
 
 

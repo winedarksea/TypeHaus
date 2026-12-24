@@ -217,7 +217,7 @@ _SAUNA_LINER = (
           function=LayerFunction.FINISH, extent=_SAUNA_CEILING),
     Layer(name="liner-furring", material_ref="struct-1-plywood", thickness=inch(0.5),
           function=LayerFunction.FURRING,
-          framing=FramingSpec(member="1x4", direction="horizontal"),
+          framing=FramingSpec(member="3.5x0.5 panel", direction="horizontal", laid="edge"),
           extent=_SAUNA_CEILING),
     Layer(name="foil-polyiso", material_ref="polyiso-foil-thermax", thickness=inch(2.0),
           function=LayerFunction.INSULATION,

@@ -52,7 +52,8 @@ def ceiling_lining_members(model: ResolvedModel) -> list[FramedMember]:
 def _runs(face, spec) -> list[tuple[tuple[float, float], tuple[float, float]]]:
     """Members across ``face``'s short dimension, at ``spec.spacing`` along its long one."""
     parts = getattr(face, "geoms", (face,))
-    face_m = cross_section(spec.member).depth_m  # laid flat: its wide face on the ceiling
+    section = cross_section(spec.member)  # its wide face on the ceiling
+    face_m = section.width_m if spec.laid == "edge" else section.depth_m
     spacing = (spec.spacing or DEFAULT_SPACING).meters
     out = []
     for part in parts:

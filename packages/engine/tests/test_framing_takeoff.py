@@ -94,7 +94,9 @@ def test_framing_takeoff_reconciles_and_groups(catlin_model) -> None:
     # And stair skirts (bought trim, `interior_trim`) and gypsum undersides (`sheet_goods`).
     skirts = [m for m in members if m.category in ("stair_skirt", "stair_soffit")]
     # Plus the framed ceiling linings, derived for the order only (→ takeoff/ceiling_framing).
-    ceiling = ceiling_lining_members(catlin_model)
+    # A plywood strip lining bills as a rip, not here.
+    ceiling = [m for m in ceiling_lining_members(catlin_model)
+               if rip_stock(m.profile, m.material) is None]
     assert ceiling, "catlin frames the sauna, plant-room and ESS ceilings; this should not be empty"
     # Plus a ceiling hatch's two end blocks (→ resolve/attic_accesses.py).
     blocks = sum(len(a.block_lengths_m) for a in catlin_model.attic_accesses)
@@ -352,7 +354,8 @@ def test_bill_of_materials_carries_every_section(catlin_model) -> None:
     kit = sum(1 for m in members if m.supplied_by)
     membrane = sum(1 for m in members if m.category == "membrane")
     skirts = sum(1 for m in members if m.category in ("stair_skirt", "stair_soffit"))
-    ceiling = len(ceiling_lining_members(catlin_model))
+    ceiling = sum(1 for m in ceiling_lining_members(catlin_model)
+                  if rip_stock(m.profile, m.material) is None)
     blocks = sum(len(a.block_lengths_m) for a in catlin_model.attic_accesses)
     assert sum(int(row["pieces"]) for row in bom["framing"]) == (
         len(members) - ripped - not_lumber - straps - hardware - kit - membrane - skirts
