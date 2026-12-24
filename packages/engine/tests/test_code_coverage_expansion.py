@@ -805,13 +805,14 @@ def test_water_heater_relief_fails_a_discharge_that_rises():
                                  relief_discharge_ref="PR-TPR", drain_pan=False)
         run = SimpleNamespace(tag="PR-TPR", z_m=tuple(z_profile),
                               z_start_m=z_profile[0], z_end_m=z_profile[-1])
-        slab = SimpleNamespace(category="slab", tag="SL-B", voids=(),
+        slab = SimpleNamespace(category="slab", tag="SL-B", voids=(), top_at=lambda x, y: 0.0,
                                outline=((0.0, 0.0), (5.0, 0.0), (5.0, 5.0), (0.0, 5.0)))
         return SimpleNamespace(
             plan=SimpleNamespace(all_elements=lambda: [heater],
                                  storey_elements=lambda tag: [heater],
                                  storeys=[SimpleNamespace(tag="basement", elevation=ft(0))]),
-            model=SimpleNamespace(pipe_runs=[run], solids=[slab], rooms=[], canvas_objects=[]),
+            model=SimpleNamespace(pipe_runs=[run], solids=[slab], rooms=[], canvas_objects=[],
+                                  floors=[]),
         )
 
     # Drains downhill and terminates 12" above the floor.
@@ -828,6 +829,29 @@ def test_water_heater_relief_fails_a_discharge_that_rises():
         got = [f for f in water_heater_relief(_ctx([1.0, z]))
                if f.code_ref == "MN Plumbing Code (ch. 4714) 608.5"]
         assert _results(got) == [want], z
+
+
+def test_a_heater_over_a_framed_floor_is_not_on_the_slab_below():
+    from typehaus.checks.mep.water_heater import _stands_on_slab
+    from typehaus.quantities import pt
+
+    ring = ((0.0, 0.0), (5.0, 0.0), (5.0, 5.0), (0.0, 5.0))
+
+    def on_slab(base, deck=None):
+        heater = SimpleNamespace(tag="EQ-WH", uid="EQWH", position=pt(ft(1), ft(1)))
+        slab = SimpleNamespace(category="slab", tag="SL-B", voids=(), outline=ring,
+                               top_at=lambda x, y: 0.0)
+        floors = [] if deck is None else [SimpleNamespace(deck_outline=ring,
+                                                          deck_top_at=lambda x, y: deck)]
+        placed = SimpleNamespace(tag="EQ-WH", uid="EQWH", body_z0_m=base, position=(0.3, 0.3))
+        return _stands_on_slab(SimpleNamespace(
+            plan=SimpleNamespace(storeys=[]),
+            model=SimpleNamespace(canvas_objects=[placed], solids=[slab], rooms=[],
+                                  floors=floors)), heater)
+
+    assert on_slab(0.0, deck=2.7)       # the floor overhead is not under it
+    assert on_slab(0.46)                # an 18" stand on the slab
+    assert not on_slab(2.7, deck=2.7)   # a storey up
 
 
 def test_water_heater_relief_is_unknown_when_no_discharge_is_named():
