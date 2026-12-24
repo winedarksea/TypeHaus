@@ -83,16 +83,22 @@ def _is_pinned_partition(model: ResolvedModel, ret, bearing: frozenset, braced: 
             and is_interior_partition(model, upper, bearing))
 
 
+def pinned_test(model: ResolvedModel) -> Callable[..., bool]:
+    """``ret -> is it a pinned partition's plate``, the plan read once."""
+    bearing = bearing_ref_tags(model.plan)
+    braced = {panel.wall_ref for panel in model.plan.all_elements()
+              if isinstance(panel, BracedWallPanel)}
+    return lambda ret: _is_pinned_partition(model, ret, bearing, braced)
+
+
 def _split_returns(model: ResolvedModel, category: str) -> tuple[list, list]:
     """``(cast-in anchored, pinned)`` sill returns."""
     if model.plan is None:
         return sill_plate_returns(model, category), []
-    bearing = bearing_ref_tags(model.plan)
-    braced = {panel.wall_ref for panel in model.plan.all_elements()
-              if isinstance(panel, BracedWallPanel)}
+    is_pinned = pinned_test(model)
     anchored, pinned = [], []
     for ret in sill_plate_returns(model, category):
-        (pinned if _is_pinned_partition(model, ret, bearing, braced) else anchored).append(ret)
+        (pinned if is_pinned(ret) else anchored).append(ret)
     return anchored, pinned
 
 

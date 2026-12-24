@@ -123,7 +123,7 @@ TOTO_CARLYLE_II = FixtureType(
     clearances=(water_closet_required_clearance(inch(28.3125)),),
     # SS-02299 v.01 p.2: tank 3/4" [18 mm] off the finished wall, flange at 12". Its one
     # placement backs the DuoFit carrier wall (W-M-HS1), whose frame fills the bay, so the
-    # stop is floor-fed: PR-B-BATH2-WC-CW rises 1.14" off the wall at TOTO's 6" / 8".
+    # stop is floor-fed: PR-B-BATH2-WC-CW rises 1.14" off the wall (1.64" as set) at TOTO's 6" / 8".
     ports=floor_wc_ports(28.3125, 0.75, source="TOTO SS-02299 v.01 p.2",
                          floor_stop=(6.0, 1.14, 8.0)),
     source='TOTO Carlyle II CST614CEFGAT40#01, owner selection 2026-09-06. 28 5/16" D x '

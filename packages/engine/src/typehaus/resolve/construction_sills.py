@@ -35,6 +35,7 @@ from typehaus.resolve.model import (
 )
 from typehaus.resolve.sill_alignment import sill_shift_m
 from typehaus.resolve.sill_door_cuts import LEAST_PLATE_M, cut_at_doors
+from typehaus.resolve.sill_join import join_short_pieces
 from typehaus.resolve.solid_categories import in_slab_family
 
 #: The compressed, in-place sill-seal thickness used when an assembly's ``FramingSpec``
@@ -269,8 +270,8 @@ def _unsplit_framed_on_concrete(model: ResolvedModel, rule: ConstructionRule) \
 
 
 def _find_framed_on_concrete(model: ResolvedModel, rule: ConstructionRule):
-    """The plates cut at their doors; anchors consume these same pieces."""
-    return cut_at_doors(model, _unsplit_framed_on_concrete(model, rule))
+    """The plates cut at their doors, short ends joined on; anchors consume these pieces."""
+    return join_short_pieces(model, cut_at_doors(model, _unsplit_framed_on_concrete(model, rule)))
 
 
 def _framed_on_slab(model: ResolvedModel, rule: ConstructionRule,

@@ -59,9 +59,9 @@ def test_mounting_positions_are_referenced_to_actual_supports(catlin_model_ro):
     objects = {obj.tag: obj for obj in catlin_model_ro.canvas_objects}
     # BATH2's Carlyle II is TOTO's published 28 5/16" deep (geometry review 2026-10-31,
     # I2-008), not the 30" envelope; the TOTO tanks stand 3/4" (Drake 13/16") off the wall
-    # since 2026-11-06, so the floor bowls' fronts come that much closer to the holders.
+    # since 2026-11-06 (this one and the suite's 1 1/4" since 2026-12-24), so the floor bowls' fronts come that much closer to the holders.
     # RM-B-BATH's holder is on the vanity's east side (2026-12-21), checked below.
-    for room, y, gap in zip(ROOMS[1:3], (300.5, 226.74), (8, 8.9375), strict=True):
+    for room, y, gap in zip(ROOMS[1:3], (300.5, 226.74), (8, 8.4375), strict=True):
         holder = next(obj for obj in _holders(catlin_model_ro) if obj.room == room)
         toilet = next(obj for obj in objects.values()
                       if obj.room == room and obj.tag.endswith("-WC"))
@@ -79,12 +79,12 @@ def test_mounting_positions_are_referenced_to_actual_supports(catlin_model_ro):
         assert Polygon(holder.footprint).bounds[sides[0]] == pytest.approx(
             Polygon(vanity.footprint).bounds[sides[1]])
     # The suite's is on W-S-STE's WC face since 2026-11-28 (the lav moved to W-S-C2C): back on
-    # the stub's 150.115" face, its centre 2.53" behind the bowl's front.
+    # the stub's 150.115" face, its centre 3.03" behind the bowl's front.
     holder = objects["FURN-S-SUITEBATH-TP"]
     assert holder.attachment_wall == "W-S-STE" and holder.host_fixture_ref is None
     assert Polygon(holder.footprint).bounds[2] / IN == pytest.approx(150.115)
     bowl = Polygon(objects["FX-S-SUITEBATH-WC"].footprint).bounds
-    assert holder.position[1] / IN - bowl[1] / IN == pytest.approx(2.5262, abs=1e-3)
+    assert holder.position[1] / IN - bowl[1] / IN == pytest.approx(3.0262, abs=1e-3)
 
 
 def test_both_posts_have_exact_support_and_blocks_fill_stud_bays(catlin_ctx):
