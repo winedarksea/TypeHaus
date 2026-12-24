@@ -307,6 +307,20 @@ def test_mobility_is_read_off_the_prism_kind_never_guessed_from_a_tag():
     assert mobility_of("something new") is Mobility.UNKNOWN
 
 
+def test_every_hard_prism_kind_the_engine_builds_has_a_mobility():
+    import re
+    from pathlib import Path
+
+    import typehaus
+    from typehaus.routing.diagnostics import _KIND_MOBILITY
+
+    root = Path(typehaus.__file__).parent
+    kinds = {kind for folder in ("routing", "cli") for path in (root / folder).rglob("*.py")
+             for kind in re.findall(r'HardPrism\([^()]*?kind="(\w+)"', path.read_text())}
+    assert {"can", "gate", "run"} <= kinds
+    assert kinds <= set(_KIND_MOBILITY)
+
+
 def test_a_refusal_distinguishes_this_search_from_impossibility():
     """The claim Phase 4 exists to make. A router that reports both the same way teaches a
     caller to distrust both."""

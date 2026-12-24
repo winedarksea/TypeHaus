@@ -62,6 +62,8 @@ _KIND_MOBILITY = {
     "stair": Mobility.FIXED,
     # A beam or girder: a carrier is not bored for a run and does not move for one.
     "beam": Mobility.FIXED,
+    "can": Mobility.FIXED,  # a recessed light's housing: the layout does not move for a run
+    "gate": Mobility.FIXED,  # a supply tree's own floor bands (``supply_tree.gate_prisms``)
     "run": Mobility.MOVABLE,
     "avoid": Mobility.UNKNOWN,
 }
