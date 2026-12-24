@@ -207,8 +207,8 @@ def _anchor(sink: Sink, top: float, points, outline, dirs):
         spaced = not gaps or min(gaps) >= 6 * db
         side_ok = all(_side_cover(p, d, outline) >= 6 * db
                       for p, d in zip(points, dirs, strict=True))
-        need = det.hooked_development_in(entry.bar, sink.fc_psi, confined_spacing=spaced,
-                                         side_cover_ok=side_ok) * _IN
+        need = det.hooked_development_in(entry.bar, sink.fc_psi, psi_r_one=spaced,
+                                         psi_o_one=side_ok) * _IN
         return top - (z_foot - db / 2), need
     return fn
 

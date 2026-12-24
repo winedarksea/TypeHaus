@@ -171,8 +171,8 @@ def _scale(v, k: float) -> tuple[float, float]:
 def _anchorage(sink: Sink, entry, base: WallBase, z_foot: float, db: float):
     """``(embedment, ldh)``: top of the pour below to the outside of the foot, against §25.4.3."""
     need = det.hooked_development_in(
-        entry.bar, sink.fc_psi, confined_spacing=entry.spacing.meters >= 6 * db,
-        side_cover_ok=True) * _IN
+        entry.bar, sink.fc_psi, psi_r_one=entry.spacing.meters >= 6 * db,
+        psi_o_one=True) * _IN
     return base.top - (z_foot - db / 2), need
 
 
