@@ -140,6 +140,7 @@ class DrawnBlock:
     scale_label: str
     notes: tuple[str, ...] = ()
     measure: float | None = None   #: the width it asks for; one row's when ``None``
+    tight: float | None = None     #: a narrower one it takes where only that saves a sheet
 
 
 #: What a schedule column may contain. Both kinds measure and draw through the same pair

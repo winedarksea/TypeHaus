@@ -377,6 +377,25 @@ def test_small_drawings_hold_their_scale_label_and_a_block_over_the_strip_is_rep
     assert issues == [[], [("overlap", "TYPES")]]
 
 
+def test_drawings_take_their_tight_width_only_where_that_saves_a_sheet():
+    from typehaus.emit.draw.schedule_block import DrawnBlock, DrawnCell, ScheduleTable
+    from typehaus.emit.draw.schedules.paged_tables import paginate
+
+    cells = tuple(DrawnCell(1.6, 3.0, (), (f"W{n}",)) for n in range(1, 8))
+    drawn = DrawnBlock("Types", cells, 0.75, "3/4\" = 1'-0\"", measure=14.0)
+    wide = ("ABOVESUBFLOOR",) * 18   # three quarters of the sheet, and boxed: it cannot give
+
+    def pages(count, tight):
+        table = ScheduleTable("Doors", wide, (("value",) * 18,) * count, boxed=True)
+        return paginate([table, replace(drawn, tight=tight)], ARCH_D)
+
+    assert [len(pages(80, tight)) for tight in (None, 6.0)] == [2, 1]
+    # One sheet either way: the drawings stay as wide as they ask.
+    def widths(tight):
+        return [piece.laid.width for piece in pages(10, tight)[0]]
+    assert widths(None) == widths(6.0)
+
+
 def test_a_boxed_table_is_never_split():
     from typehaus.emit.draw.schedule_block import ScheduleTable
     from typehaus.emit.draw.schedules.paged_tables import paginate
