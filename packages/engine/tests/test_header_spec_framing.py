@@ -327,6 +327,18 @@ def _header_finding(catlin_model, **update):
     return next(f for f in findings if "D-G-OVERHEAD" in f.element_tags)
 
 
+def test_a_load_table_row_on_a_wall_that_frames_no_header_is_unknown() -> None:
+    """An ICF or concrete host resolves no header member; the report must survive it."""
+    from typehaus.checks.structural.header_prescriptive import _line_load_read
+    from typehaus.findings import Result
+
+    op = SimpleNamespace(tag="D-G1", host_wall="W-ICF")
+    for wall in (SimpleNamespace(members=()), None):
+        ctx = SimpleNamespace(model=SimpleNamespace(wall=lambda tag, wall=wall: wall))
+        finding = _line_load_read(ctx, op, None, "2-ply LVL", None, 16.0)
+        assert finding.result is Result.UNKNOWN and "W-ICF" in finding.message
+
+
 def test_the_overhead_door_header_is_a_prescriptive_table_read(catlin_model) -> None:
     """A 16' rough opening, headed with a 2-ply 14" LVL, answered by TJ-9000's own row."""
     from typehaus.findings import Authority, Result
