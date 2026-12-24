@@ -18,7 +18,8 @@ def _plan(elements=(), fixture_types=(), buildings=()):
     library = NS(fixture_types=tuple(fixture_types), appliance_types=(), equipment_types=(),
                  resolve_assembly=lambda tag: None)
     return NS(all_elements=lambda: list(elements), storeys=[], storey_elements=lambda tag: [],
-              library=library, by_tag=lambda tag: None, buildings=lambda: tuple(buildings))
+              library=library, by_tag=lambda tag: None, standard=lambda _cls: None,
+              buildings=lambda: tuple(buildings))
 
 
 def _model(plan, **fields):

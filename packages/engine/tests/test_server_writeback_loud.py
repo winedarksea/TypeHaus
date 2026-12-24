@@ -205,7 +205,7 @@ def test_saved_callback_fires_after_queue_drains(starter_dir: Path, tmp_path: Pa
                                      {"sill_height": "3'-0\""})], None)
     assert edit.fast
     state._flush_writes()
-    state._idle.wait(5)
+    assert state._idle.wait(60)
     assert saved == [state.revision()]
     window = next(e for e in load_plan(dst).plan.all_elements() if e.tag == "WIN-101")
     assert window.sill_height.inches == pytest.approx(36)
@@ -223,7 +223,7 @@ def test_placed_element_gains_provenance_without_invalidating_pending_commits(
     tag = result.ops[0].tag
     assert state.provenance.location(tag) is None
     state._flush_writes()
-    state._idle.wait(5)
+    assert state._idle.wait(60)
     assert state.provenance.location(tag) is not None
     assert state.revision() != edit.revision
     state.apply_macro({"macro": "move_placeable", "storey": "main", "tag": tag,
@@ -263,7 +263,7 @@ def test_reconcile_never_adopts_a_reload_older_than_the_plan(
     state.apply_macro({"macro": "retype_placeable", "storey": "main", "tag": tag,
                        "type_ref": "FURN-SOFA-84"})
     state._flush_writes()
-    state._idle.wait(5)
+    assert state._idle.wait(60)
     stale = load_plan(dst)  # the sofa; the undo below puts the armchair back on disk
     import typehaus.server.state as state_mod
 
