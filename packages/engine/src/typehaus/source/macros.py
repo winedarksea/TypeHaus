@@ -40,6 +40,7 @@ from typehaus.source.macros_common import (
     _round_len,
     _walls,
 )
+from typehaus.source.macros_duplicate import duplicate_canvas_object
 from typehaus.source.macros_followers import (
     _convention_drain_point,
     _drain_follower_ops,
@@ -75,7 +76,6 @@ from typehaus.source.macros_placeables import (
     attach_placeable,
     delete_placeable,
     detach_placeable,
-    duplicate_canvas_object,
     move_placeable,
     place_placeable,
     retype_placeable,
