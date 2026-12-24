@@ -2,7 +2,8 @@
 
 Two declarative framing modes, chosen per roof assembly's STRUCTURE ``FramingSpec``:
 
-* **rafter** (default) — plain sloped members spanning eave→ridge. The eave birdsmouth is
+* **rafter** (default) — plain sloped members spanning eave→ridge (a shed's, low eave→high
+  edge: ``rafter_runs``). The eave birdsmouth is
   part of the rafter's own solid: a :class:`~typehaus.resolve.model.SeatCut` on the member,
   which ``geometry_members.member_solid`` turns into a notched ``GSweep`` every emitter
   reads. It was an annotation string, then a separate ``seat_cut`` block occupying the same
@@ -26,7 +27,7 @@ from __future__ import annotations
 import math
 from dataclasses import replace
 
-from typehaus.findings import Finding, Result, Severity
+from typehaus.findings import Finding, Result, Severity, element_error
 from typehaus.model.assembly import FramingSpec
 from typehaus.model.enums import ConditionKind, LayerFunction
 from typehaus.model.floors import FloorSystem
@@ -34,6 +35,7 @@ from typehaus.model.spatial import Roof
 from typehaus.model.structure import Beam
 from typehaus.quantities import inch
 from typehaus.resolve.framing.profiles import cross_section
+from typehaus.resolve.framing.rafter_runs import rafter_runs, runs_per_station
 from typehaus.resolve.framing.ridge_board import ridge_boards
 from typehaus.resolve.framing.roof_ceiling_joists import ceiling_joists
 from typehaus.resolve.framing.roof_eave import eave_blocking
@@ -64,6 +66,7 @@ from typehaus.resolve.roof_bearing import resolved_bearings
 from typehaus.resolve.roof_geometry import (
     ridge_beam_top_m,
     ridge_seat_plumb_m,
+    roof_ridge_coordinate,
     roof_slope_factor,
     roof_structure_framing,
     roof_structure_plumb_depth_m,
@@ -72,6 +75,7 @@ from typehaus.resolve.roof_geometry import (
 _RAFTER_CONNECTION = {"hung": "ridge:adjustable-slope-hanger;eave:birdsmouth",
                       "bearing": f"{RIDGE_PLATE_CONNECTION};eave:birdsmouth",
                       "board": "ridge:board;eave:birdsmouth"}
+_SHED_CONNECTION = "eave:birdsmouth"  # no ridge to hang from: the head bears on the high wall
 _RIDGE_DETAIL = {"hung": "lvl-ridge-hanger", "bearing": "ridge-beveled-plate"}
 # How much of a beam's run its declared bearing walls may miss and still read as
 # continuous support. A stud bay — below it the beam is bridging a gap no wider than
@@ -87,6 +91,13 @@ def frame_roofs(model: ResolvedModel) -> list[Finding]:
         spec = roof_structure_framing(model, roof)
         if spec is not None and spec.roof_frame == "truss":
             findings += extra_rafter_lines(_roof_element(model, roof), [], trussed=True)[1]
+            if roof.form == "shed":
+                findings.append(element_error(
+                    "integrity.roof_truss_form", f"roof {roof.tag} is a shed framed in trusses, "
+                    "and the only truss drawn here is a symmetric gable: no truss is laid. Frame "
+                    "it with rafters", roof.tag))
+                framed.append(roof)
+                continue
             framed.append(replace(roof, members=_frame_trusses(model, roof, spec)))
             continue
         rafters, line_findings = _roof_rafters(model, roof)
@@ -102,7 +113,8 @@ def frame_roofs(model: ResolvedModel) -> list[Finding]:
                 rafters = tuple(_trim_rafter_to_beam(r, roof, beam_width_m) for r in rafters)
             model.conditions.append(_ridge_condition(roof, beam_member, seat))
         rafters = _seat_rafters(model, roof, rafters)
-        rafters = tuple(replace(r, connection=_RAFTER_CONNECTION[seat]) for r in rafters)
+        connection = _SHED_CONNECTION if roof.form == "shed" else _RAFTER_CONNECTION[seat]
+        rafters = tuple(replace(r, connection=connection) for r in rafters)
         rafters, rakes = rafter_rakes(roof, rafters)
         blocks = eave_blocking(roof, element.eave_blocking if element else None, rafters,
                                _eave_plumb_cuts(model, roof), _bearing_plate_top(model, roof))
@@ -154,8 +166,6 @@ def _roof_rafters(model: ResolvedModel, roof: ResolvedRoof
     spacing = (structure.framing.spacing or DEFAULT_SPACING).meters
     depth = structure.thickness.meters
     profile = structure.framing.member
-    xs, ys = [point[0] for point in roof.footprint], [point[1] for point in roof.footprint]
-    minx, maxx, miny, maxy = min(xs), max(xs), min(ys), max(ys)
     # Stations repeat along the ridge over the *bearing walls'* extent, not the footprint,
     # whose rake edges lap the cladding: no rafter is centred out on the rake.
     along_low, along_high = _bearing_along_extent(model, roof)
@@ -170,50 +180,21 @@ def _roof_rafters(model: ResolvedModel, roof: ResolvedRoof
     if len(positions) >= 2 and along_high - along_low > 2.0 * half_width:
         positions[0] = along_low + half_width
         positions[-1] = along_high - half_width
-    regular = 2 * len(positions)
+    regular = runs_per_station(roof) * len(positions)
     extra, findings = extra_rafter_lines(_roof_element(model, roof), positions)
     positions = positions + extra  # last, so every regular line keeps its child key
-    if roof.ridge_direction == "x":
-        ridge = (miny + maxy) / 2
-        halves = [half for value in positions for half in (
-            ((value, miny), (value, ridge)), ((value, maxy), (value, ridge)),
-        )]
-    else:
-        ridge = (minx + maxx) / 2
-        halves = [half for value in positions for half in (
-            ((minx, value), (ridge, value)), ((maxx, value), (ridge, value)),
-        )]
-    if roof.form == "shed":
-        halves = halves[:len(positions)]
     members: list[FramedMember] = []
-    rise = roof.ridge_z_m - roof.eave_z_m
     # The IR's vertical extent is the TRUE plumb depth, so every solid has the joist's real
     # perpendicular depth and the birdsmouth notch is real (decision #109).
     plumb = depth * roof_slope_factor(roof)
-    span_ax = 1 if roof.ridge_direction == "x" else 0
-    cut_lo, cut_hi = _eave_plumb_cuts(model, roof)
-    for index, (eave, ridge_point) in enumerate(halves):
-        # Zero-overhang eave: plumb-cut the tail at the bearing wall's stud face (the
-        # reference's ``eave_x = x_stud1``) instead of running it to the footprint edge,
-        # which laps the wall foam/cladding — a tail cut square there pokes out of the
-        # side of the house. The box IR's end faces are vertical, so pulling the eave
-        # end in along the roof plane *is* the plumb cut.
-        cut = cut_lo if eave[span_ax] < ridge_point[span_ax] else cut_hi
-        run_half = abs(ridge_point[span_ax] - eave[span_ax])
-        z_eave_top = roof.eave_z_m
-        if cut is not None and run_half > 1e-9:
-            inset = abs(cut - eave[span_ax])
-            if 0.0 < inset < run_half / 2.0:
-                fraction = inset / run_half
-                eave = (cut, eave[1]) if span_ax == 0 else (eave[0], cut)
-                z_eave_top = roof.eave_z_m + rise * fraction
-        length = math.hypot(ridge_point[0] - eave[0], ridge_point[1] - eave[1],
-                            roof.ridge_z_m - z_eave_top)
+    for index, run in enumerate(rafter_runs(roof, positions, _eave_plumb_cuts(model, roof))):
+        length = math.hypot(run.head[0] - run.foot[0], run.head[1] - run.foot[1],
+                            run.head_z_m - run.foot_z_m)
         members.append(FramedMember(
             roof.uid, f"rafter-{index:03d}" if index < regular
-            else f"{EXTRA_RAFTER_KEY}{index - regular:02d}", "rafter", profile, eave, ridge_point,
-            z_eave_top - plumb, z_eave_top, length,
-            z0_end_m=roof.ridge_z_m - plumb, z1_end_m=roof.ridge_z_m,
+            else f"{EXTRA_RAFTER_KEY}{index - regular:02d}", "rafter", profile, run.foot, run.head,
+            run.foot_z_m - plumb, run.foot_z_m, length,
+            z0_end_m=run.head_z_m - plumb, z1_end_m=run.head_z_m,
         ))
     return tuple(members), findings
 
@@ -378,11 +359,12 @@ def _find_ridge_beams(
     Matches on the infinite line (constant x for a "y"-running ridge, constant y for an
     "x"-running ridge), not on endpoints: a ridge may come in segments, post to post. A beam
     a floor's joists bear on is a floor beam that merely shares the line, never the ridge.
+    A shed has no ridge line, so a beam under its middle stays an ordinary beam.
     """
-    xs = [p[0] for p in roof.footprint]
-    ys = [p[1] for p in roof.footprint]
     axis = 1 if roof.ridge_direction == "x" else 0
-    ridge_const = ((min(ys) + max(ys)) / 2 if axis == 1 else (min(xs) + max(xs)) / 2)
+    ridge_const = roof_ridge_coordinate(roof)
+    if ridge_const is None:
+        return []
     nodes = {e.tag: e.position.xy_m for e in model.plan.storey_elements(roof.storey)
              if e.element_kind == "Node"}
     floor_refs = {ref for e in model.plan.all_elements()

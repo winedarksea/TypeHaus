@@ -36,6 +36,7 @@ from typehaus.model import (
 from typehaus.quantities import Pitch
 from typehaus.resolve import resolve
 from typehaus.resolve.framing.profiles import cross_section
+from typehaus.resolve.framing.rafter_runs import rafter_runs
 
 RAFTER = "11.875 TJI 230"
 PLATE_TOP_FT = 9.0
@@ -180,3 +181,42 @@ def test_a_roof_on_walls_askew_of_its_ridge_is_refused_not_boxed():
         model, findings = resolve(plan.with_elements("main", elements))
         assert not model.roofs
         assert "integrity.roof_footprint" in {f.check_id for f in findings}
+
+
+@pytest.mark.parametrize("overhang", [ft(0), inch(12)])
+def test_a_shed_lays_one_rafter_per_station_from_low_eave_to_high_edge(overhang):
+    """W-S is the low bearing at 9'-0"; W-N is framed to 15', under a 6:12 plane 14' upslope."""
+    plan = _plan(eave_blocking="2x6", overhang=overhang)
+    plan = plan.with_elements("main", [
+        e.model_copy(update={"form": RoofForm.SHED}) if isinstance(e, Roof)
+        else e.model_copy(update={"top": ft(15)}) if e.tag == "W-N"
+        else e for e in plan.storey_elements("main")])
+    model, _ = resolve(plan)
+    roof, rafters = model.roofs[0], _category(model, "rafter")
+    low, high = (f(p[1] for p in roof.footprint) for f in (min, max))
+    stations = sorted(r.p0[0] for r in rafters)
+    assert len(stations) == len(set(stations)) == 11  # 20' at 24" on center
+    assert stations[-1] - stations[0] > ft(19.5).meters
+    for r in rafters:
+        assert r.p1[1] - r.p0[1] > 0.95 * (high - low)
+        for (_, y), z in ((r.p0, r.z1_m), (r.p1, r.z1_end_m)):
+            assert z == pytest.approx(roof.eave_z_m + (y - low) * 0.5, abs=1e-9)
+        assert r.seat is not None and r.seat.plate_top_z_m == pytest.approx(ft(9).meters)
+        assert r.connection == "eave:birdsmouth"
+    assert not _category(model, "ridge_beam")
+    # Each end is cut plumb where a cut plane stands inside the footprint.
+    (run,) = rafter_runs(roof, [1.0], (low + 0.1, high - 0.2))
+    assert (run.foot, run.head) == ((1.0, low + 0.1), (1.0, high - 0.2))
+    assert run.foot_z_m == pytest.approx(roof.eave_z_m + 0.05)
+    assert run.head_z_m == pytest.approx(roof.ridge_z_m - 0.1)
+
+
+def test_a_shed_framed_in_trusses_is_an_error_not_a_gable_truss():
+    plan = _plan(eave_blocking=None, frame="truss")
+    plan = plan.with_elements("main", [
+        e.model_copy(update={"form": RoofForm.SHED}) if isinstance(e, Roof) else e
+        for e in plan.storey_elements("main")])
+    model, findings = resolve(plan)
+    assert not _category(model, "roof_truss")
+    assert [f.element_tags for f in findings
+            if f.check_id == "integrity.roof_truss_form"] == [("RF",)]

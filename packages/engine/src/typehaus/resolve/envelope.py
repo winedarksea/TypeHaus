@@ -573,7 +573,10 @@ def _resolve_roof(
     if run <= 1e-6:
         return None, [element_error("integrity.roof_footprint",
                                     f"roof {roof.tag} has zero run", roof.tag)]
-    plate_top = max(wall.z1_m for wall in walls)
+    # A shed's plane is anchored on its low bearing: the high wall stands to the plane.
+    span_ax = 1 if roof.ridge_direction == "x" else 0
+    plate_top = (min(walls, key=lambda b: b.axis[0][span_ax]).z1_m if roof.form.value == "shed"
+                 else max(wall.z1_m for wall in walls))
     # ``eave_z_m`` is the rafter-top (deck) plane at the footprint edge. A rafter roof is
     # anchored at its heel on the plate's outer face (``rafter_seat``, decision #109); a
     # truss roof keeps eave == plate top here and ``apply_truss_heel_lift`` moves it.
