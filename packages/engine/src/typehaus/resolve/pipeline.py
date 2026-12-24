@@ -311,7 +311,7 @@ def resolve(plan: PlanModel) -> tuple[ResolvedModel, list[Finding]]:
         findings.extend(resolve_paneling(plan, model))
         from typehaus.resolve.shower_pockets import resolve_shower_pockets
 
-        resolve_shower_pockets(plan, model)
+        findings.extend(resolve_shower_pockets(plan, model))
     with _stage("tee_interruptions"):
         # Late, so earlier stages never meet the split pieces (resolve/tee_interrupt.py).
         from typehaus.resolve.tee_interrupt import resolve_tee_interruptions

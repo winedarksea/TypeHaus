@@ -39,7 +39,8 @@ RESOLVE_IDS = frozenset("""
     integrity.roof_footprint integrity.roof_seam_clamp integrity.roof_truss_form
     integrity.room_paint_conflict integrity.room_paint_envelope integrity.room_seed_in_wall
     integrity.room_seed_shared integrity.room_unclaimed integrity.sheet_layout_standard
-    integrity.shelf_bank_procurement integrity.shelf_bank_ref integrity.slab_clip
+    integrity.shelf_bank_procurement integrity.shelf_bank_ref integrity.shower_pocket_wall
+    integrity.slab_clip
     integrity.slab_drain_dish integrity.slab_outline integrity.slat_brace integrity.slat_screen
     integrity.sleeve_host integrity.sleeve_in_opening integrity.snow_retention_layout
     integrity.soffit_channel integrity.soffit_elevation integrity.soffit_outline

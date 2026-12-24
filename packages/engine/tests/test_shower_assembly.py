@@ -83,3 +83,36 @@ def test_docked_handheld_follows_configurable_head_mount():
     assert spec.component_point(handheld)[2] / .0254 == pytest.approx(77)
     moved = spec.model_copy(update={"head_mount_height": inch(75)})
     assert moved.component_point(handheld)[2] / .0254 == pytest.approx(74)
+
+
+def test_a_valve_pocket_cuts_the_strapping_of_the_layers_it_names():
+    from types import SimpleNamespace
+
+    from typehaus.model import ShowerValvePocket, pt
+    from typehaus.resolve.model import FramedMember, ResolvedLayer, ResolvedWall
+    from typehaus.resolve.shower_pockets import resolve_shower_pockets
+
+    def resolve(wall_ref):
+        ring = ((0.0, -0.05), (3.0, -0.05), (3.0, 0.05), (0.0, 0.05))
+        layer = ResolvedLayer("battens", "spf", "furring", 0.1, ring)
+        strap = FramedMember(parent_uid="u", child_key="strapping-battens-001",
+                             category="strapping", profile="1x4", p0=(0.0, 0.0), p1=(3.0, 0.0),
+                             z0_m=1.15, z1_m=1.24, length_m=3.0)
+        wall = ResolvedWall(uid="u", tag="W", storey="s", assembly="A", layers=(layer,),
+                            axis=((0.0, 0.0), (3.0, 0.0)), z0_m=0.0, z1_m=2.4, members=[strap])
+        spec = ShowerAssemblySpec(
+            valve_face=(inch(0), inch(0), inch(48)), wall_direction=(0, 1), components=(),
+            valve_pocket=ShowerValvePocket(wall_ref=wall_ref, layer_names=("battens",)))
+        fixture = SimpleNamespace(tag="FX", type_ref="T", position=(1.5, -0.05), z_m=0.0,
+                                  rotation_degrees=0.0)
+        model = SimpleNamespace(walls=[wall], canvas_objects=[fixture])
+        plan = SimpleNamespace(library=SimpleNamespace(
+            fixture_types=(SimpleNamespace(tag="T", shower_assembly=spec),)))
+        return resolve_shower_pockets(plan, model), model.walls[0].members
+
+    findings, members = resolve("W")
+    assert not findings
+    assert [round(m.length_m, 4) for m in members] == [1.3476, 1.3476]  # 12" out of 3 m
+    findings, members = resolve("W-GONE")
+    assert [f.check_id for f in findings] == ["integrity.shower_pocket_wall"]
+    assert len(members) == 1
