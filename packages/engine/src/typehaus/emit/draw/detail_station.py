@@ -131,6 +131,33 @@ def _flatwork_beside(model, cond, walls):
             yield tuple(shape.exterior.coords)
 
 
+def door_flatwork_note(model, derived) -> list[str]:
+    """Where a door's cut passes a stoop or drive the rest of its wall does not have."""
+    from typehaus.emit.draw.detail_components.geometry import condition_walls
+    from typehaus.emit.draw.detail_derive import _condition_opening, _host_wall, detail_keys
+    from typehaus.emit.draw.view_index import view_index
+
+    if derived.condition.kind.value != "opening_perimeter":
+        return []
+    opening = _condition_opening(model, derived.condition)
+    host = _host_wall(model, derived.condition)
+    if opening is None or host is None or not opening.is_door:
+        return []
+    length, along = _axis_frame(host)
+    for cond, key, _kind in detail_keys(model):
+        if cond.kind.value != "wall_foundation" or host.tag not in cond.element_tags:
+            continue
+        spans = [sorted((min(ends), max(ends))) for ring in _flatwork_beside(
+            model, cond, [host, *condition_walls(model, cond)])
+            if (ends := [along(*point) for point in ring])]
+        here = [s for s in spans if s[0] < opening.center_along_m < s[1]]
+        there = view_index(model).cite(f"detail.{key}")
+        if here and there and max(s[1] - s[0] for s in here) < length - 2 * _BESIDE_M:
+            return ["The concrete outside is at this door only; for the rest of the wall "
+                    f"see {there}."]
+    return []
+
+
 def stands_clear(model, cond, wall, at_xy) -> bool:
     """Whether a cut at ``at_xy`` along ``wall`` passes no opening, stoop or window well."""
     _length, along = _axis_frame(wall)

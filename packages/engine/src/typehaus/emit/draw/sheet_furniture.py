@@ -163,8 +163,13 @@ def _scene_note_lines(scene: Scene) -> list[str]:
 
 
 def note_paragraph(raw: str) -> list[str]:
-    """One note wrapped to the notes column, a bullet or keyed note hanging under its text."""
+    """One note wrapped to the notes column, a bullet or keyed note hanging under its text;
+    a list's own lines (``Order:\\n1. ...``) each start afresh."""
     stripped = raw.strip()
+    if "\n" in stripped:
+        head, *rows = stripped.split("\n")
+        return [*note_paragraph(head), *(line for row in rows for line in wrap_text(
+            row, NOTES_W_IN, BODY, hanging="    "))]
     hanging = "   " if stripped.startswith("• ") else "      " if re.match(r"K\d", stripped) else ""
     return wrap_text(stripped, NOTES_W_IN, BODY, hanging=hanging)
 

@@ -40,6 +40,10 @@ from typehaus.emit.draw.detail_derive import (
     derive_detail_slices,
     detail_index,
 )
+from typehaus.emit.draw.detail_flashing import flashing_notes
+from typehaus.emit.draw.detail_jamb import PART as JAMB
+from typehaus.emit.draw.detail_jamb import jamb_scene
+from typehaus.emit.draw.detail_station import door_flatwork_note
 from typehaus.emit.draw.detail_strap import KEY as STRAP_KEY
 from typehaus.emit.draw.detail_strap import strap_notes
 from typehaus.emit.draw.joints import build_joint_plan
@@ -86,6 +90,9 @@ def build_detail(model: ResolvedModel, derived: DerivedDetail,
     ``cell`` frames it for one cell of a shared sheet (``detail_card.card_for_crop``).
     Returns the scene and any anchor-resolution findings.
     """
+    if derived.part == JAMB:
+        frame = _detail_frame(model, derived, None, cell)
+        return jamb_scene(model, derived, frame), []
     if cell is not None and derived.view.crop is not None:
         from typehaus.emit.draw.detail_window import print_view
 
@@ -160,7 +167,8 @@ def _printed_detail(model: ResolvedModel, derived: DerivedDetail, scene: Scene, 
     walls = condition_walls(model, derived.condition) or []
     held = continuity_note(model, derived.transition, walls)
     notes = [*_notes_lines(model, derived, shown), *(n.content for n in under),
-             *([held] if held else []),
+             *([held] if held else []), *flashing_notes(model, derived),
+             *door_flatwork_note(model, derived),
              *(strap_notes(model, derived) if derived.key == STRAP_KEY else [])]
     return printed(model, derived.view, scene, print_frame(derived.view, frame, largest=most),
                    context=_detail_components(model, derived),

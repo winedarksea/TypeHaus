@@ -43,6 +43,7 @@ class Callout:
     shape: BaseGeometry | None = None    #: or the band it names, anywhere along it
     side: int = 0                        #: -1 left, 1 right, 0 the nearer
     label: bool = False                  #: stays a label however long it is
+    own: str = ""                        #: tags of the pieces drawn over the band that are it
 
 
 @dataclass

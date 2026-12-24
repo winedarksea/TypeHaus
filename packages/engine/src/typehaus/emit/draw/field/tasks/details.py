@@ -14,6 +14,7 @@ from typehaus.emit.draw.detail_components.opening_cover import (
 )
 from typehaus.emit.draw.detail_derive import _condition_opening
 from typehaus.emit.draw.detail_enlarged import head_and_sill
+from typehaus.emit.draw.detail_lines import line_key
 from typehaus.emit.draw.field.content import Content
 from typehaus.emit.draw.field.drawing import Drawing
 from typehaus.emit.draw.field.tasks.crop import TaskCaption
@@ -117,6 +118,12 @@ class DetailBook:
         return [NoteBlock(f"KEYED NOTES, {sheet}", tuple(
             line for line in self.contents[sheet].keyed if line.split()[0] in found),
             numbered=False) for sheet, found in marks.items() if found]
+
+    def lines(self, ends: Sequence[tuple[str, str]]) -> list[NoteBlock]:
+        """What the heavy lines of the details drawn are, as their own sheet keys them."""
+        said = tuple(line_key([node for ref, end in ends for drawing in self.sizes(ref, end)[:1]
+                               for node in drawing.scene.nodes]))
+        return [NoteBlock("DETAIL LINES", said, numbered=False)] if said else []
 
     def frames(self, ends: Mapping[str, Sequence]) -> list[str]:
         """``ends`` is reference -> the openings here it is for: a line where a detail draws

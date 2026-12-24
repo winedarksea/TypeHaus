@@ -11,7 +11,12 @@ from dataclasses import replace
 
 from shapely.geometry import Polygon
 
-from typehaus.emit.draw.detail_crop import CROP_WINDOWS, DEFAULT_WINDOW, wall_u_extent
+from typehaus.emit.draw.detail_crop import (
+    CROP_WINDOWS,
+    DEFAULT_WINDOW,
+    top_at,
+    wall_u_extent,
+)
 from typehaus.emit.draw.detail_derive import DerivedDetail, _host_wall
 from typehaus.emit.draw.detail_strap import KEY as STRAP_KEY
 from typehaus.emit.draw.scene import Polyline
@@ -29,6 +34,8 @@ _SLAB_MORE_M = 0.20      #: a slab further through the window's edge than this i
 _SAME_IN = 0.1        #: outlines this near are the same outline
 #: An opening's marks say which units it covers, so each keeps a cell of its own.
 _ALONE = frozenset({"opening_perimeter", "roof_ridge"})
+_NEXT_WALL_M = 0.20      #: less than this of the wall over an opening's own is left out
+_ROOF_M = 0.25           #: and this much of the roof over it is shown
 
 
 def faces_high(model, derived: DerivedDetail) -> bool:
@@ -61,9 +68,23 @@ def print_view(model, derived: DerivedDetail) -> DerivedDetail:
     else:   # trim that reached past a margin keeps its whole reach
         west = max(outboard, low - u0) if low - u0 > inboard + 1e-6 else outboard
         east = max(inboard, u1 - high) if u1 - high > outboard + 1e-6 else inboard
+    if kind == "opening_perimeter":
+        z1 = _over_the_wall(model, derived, wall, z1)
     z0, z1 = _whole_slabs(model, derived, (low - west, high + east), (z0, z1))
     crop = (pt(m(low - west), m(z0)), pt(m(high + east), m(z1)))
     return replace(derived, view=derived.view.model_copy(update={"crop": crop}))
+
+
+def _over_the_wall(model, derived: DerivedDetail, wall, high: float) -> float:
+    """``high`` where an opening's window runs past the top of its wall: a sliver of the wall
+    above is left out, and a roof shows to one depth whichever opening is drawn."""
+    top = top_at(wall, derived.direction, derived.station)
+    if high <= top:
+        return high
+    if any(w.uid != wall.uid and abs(w.z0_m - top) < _NEXT_WALL_M
+           and w.storey != wall.storey for w in model.walls):
+        return top if high - top < _NEXT_WALL_M else high
+    return top + _ROOF_M
 
 
 def _whole_slabs(model, derived: DerivedDetail, us, zs) -> tuple[float, float]:

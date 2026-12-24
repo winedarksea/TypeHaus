@@ -117,6 +117,7 @@ def detail_pages(model, listed: frozenset[str] = frozenset()) -> list[DetailPage
     set filter, so a detail keeps its number in every set.
     """
     from typehaus.emit.draw.detail_enlarged import enlarged_details
+    from typehaus.emit.draw.detail_jamb import jamb_details
     from typehaus.emit.draw.details import derive_detail_slices
 
     families: dict[ConditionKind, list] = {}
@@ -142,7 +143,31 @@ def detail_pages(model, listed: frozenset[str] = frozenset()) -> list[DetailPage
                 (f"{sheet}.{cell}", item) for cell, item in enumerate(chunk, start=1))))
     if families:
         raise ValueError(f"no DERIVED_SERIES row for {sorted(k.value for k in families)}")
+    pages = _with_jambs(pages, [d for d in jamb_details(
+        model, [item for page in pages for _cell, item in page.cells])
+        if detail_view_id(d) not in listed])
     return _with_typical(pages, [d for d in typical if detail_view_id(d) not in listed])
+
+
+#: The cells of a sheet with a row of short drawings under its others.
+_MOST_CELLS = 9
+
+
+def _with_jambs(pages: list[DetailPage], jambs: list) -> list[DetailPage]:
+    """Each window's level cut on its head and sill's sheet, or the next with a cell left."""
+    for item in jambs:
+        own = [p for p in pages if p.kind is ConditionKind.OPENING_PERIMETER]
+        first = next(i for i, p in enumerate(own) if any(d.key == item.key for _c, d in p.cells))
+        host = next((p for p in own[first:] if len(p.cells) < _MOST_CELLS), None)
+        if host is None:
+            sheet = f"A-{int(own[-1].sheet.partition('-')[2]) + 1}"
+            new = DetailPage(sheet, ConditionKind.OPENING_PERIMETER, ((f"{sheet}.1", item),))
+            at = pages.index(own[-1]) + 1
+            pages = [*pages[:at], new, *pages[at:]]
+            continue
+        cell = (f"{host.sheet}.{len(host.cells) + 1}", item)
+        pages = [replace(p, cells=(*p.cells, cell)) if p is host else p for p in pages]
+    return pages
 
 
 #: Details of a part, not of a joint: they take a free cell of a joint's sheet.

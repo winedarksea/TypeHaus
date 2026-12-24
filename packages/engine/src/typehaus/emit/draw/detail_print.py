@@ -14,6 +14,7 @@ from shapely.geometry import Polygon
 
 from typehaus.emit.draw.detail_columns import Callout
 from typehaus.emit.draw.detail_dims import settle
+from typehaus.emit.draw.detail_flashing import opening_of, part_labels
 from typehaus.emit.draw.detail_ground import dug, grade_line, wells, without_soil
 from typehaus.emit.draw.detail_hardware import hardware_callouts
 from typehaus.emit.draw.detail_key_dims import key_dimensions, level_callouts
@@ -24,6 +25,7 @@ from typehaus.emit.draw.detail_site import beds, over_earth, part_callouts, rim_
 from typehaus.emit.draw.detail_standing import fit_cell, named_rooms, stand
 from typehaus.emit.draw.detail_strap import heavy
 from typehaus.emit.draw.detail_textures import textured
+from typehaus.emit.draw.detail_visible import visible
 from typehaus.emit.draw.detail_words import plain, plain_dimension, plain_text, sentence
 from typehaus.emit.draw.palette import detail_fill
 from typehaus.emit.draw.paper import ARCH_SCALES, scale_for_label
@@ -115,6 +117,9 @@ def printed(model: ResolvedModel, view, bare: Scene, frame: Frame, *, context=()
     for node in drawn_parts:
         over += _quiet(node, library)
     over += straps
+    callouts = visible(callouts, [*nodes, *over])
+    if (here := opening_of(model, derived)) is not None:
+        callouts += part_labels(model, *here, [*nodes, *parts, *overlay])
     short = None
     if cell:
         short, frame = fit_cell([*nodes, *over], cut, crop, frame, most,

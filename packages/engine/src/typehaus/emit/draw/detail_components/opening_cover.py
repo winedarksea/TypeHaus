@@ -149,7 +149,7 @@ def cover_note(model, derived, opening) -> list[str]:
 def cover_lines(model, derived) -> list[str]:
     """The key in an enlarged head or sill's cell."""
     opening = condition_opening(model, derived.condition)
-    if derived.part is None or opening is None:
+    if derived.part is None or derived.part == "jamb" or opening is None:
         return []
     mark = opening_type_marks(model).get(opening.tag)
     what = "jamb" if opening.is_door else "frame"
