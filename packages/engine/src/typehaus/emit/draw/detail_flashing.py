@@ -28,6 +28,7 @@ from typehaus.resolve.model import ResolvedModel
 
 PAN, MEMBRANE = "opening_sill_pan", "opening_flashing_membrane"
 HEAD, BAR, BUCK = "opening_head_flashing", "opening_termination_bar", "opening_buck"
+ORDER_HEAD = "Flashing order:"
 _HEAD_TRIM = ("OPENING_HEAD_CAP", "OPENING_HEAD", "OPENING_HEAD_DRIP_FLASHING",
               "DOOR_HEAD_CUSTOM")
 
@@ -143,7 +144,7 @@ def opening_of(model: ResolvedModel, derived) -> tuple | None:
 
 def order_note(steps: list[Step]) -> list[str]:
     """The numbered list among a detail's notes, one note of several lines."""
-    return ["\n".join(["Flashing order:", *(
+    return ["\n".join([ORDER_HEAD, *(
         f"{i}. {step.words}." for i, step in enumerate(steps, 1))])] if len(steps) > 1 else []
 
 

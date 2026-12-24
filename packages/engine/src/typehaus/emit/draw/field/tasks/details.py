@@ -14,6 +14,7 @@ from typehaus.emit.draw.detail_components.opening_cover import (
 )
 from typehaus.emit.draw.detail_derive import _condition_opening
 from typehaus.emit.draw.detail_enlarged import head_and_sill
+from typehaus.emit.draw.detail_flashing import ORDER_HEAD
 from typehaus.emit.draw.detail_lines import line_key
 from typehaus.emit.draw.field.content import Content
 from typehaus.emit.draw.field.drawing import Drawing
@@ -146,8 +147,11 @@ class DetailBook:
         """Where the details' own general notes are."""
         sheets = dict.fromkeys(self.index.refs[view].sheet for ref, _end in ends
                                if (view := self.named(ref)))
+        steps = any(str(note).startswith(ORDER_HEAD) for ref, end in ends
+                    for drawing in self.sizes(ref, end)[:1] for note in drawing.scene.notes)
         return [f"Details: the numbered ones, drawn here smaller or in part. Their general notes "
-                f"are on {', '.join(sheets)}."] if sheets else []
+                f"{'and flashing steps ' if steps else ''}are on {', '.join(sheets)}."
+                ] if sheets else []
 
 
 def _roomy(new: Drawing) -> Drawing:
