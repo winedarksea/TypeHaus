@@ -9,6 +9,8 @@ import pytest
 from typehaus.emit.draw.braced_wall_marks import hold_downs, sheet_lines
 from typehaus.emit.draw.braced_wall_strap_studs import backed_m, strap_stud_items
 from typehaus.emit.draw.open_item_register import numbered
+from typehaus.emit.draw.open_items import open_items_table
+from typehaus.emit.draw.view_index import set_view_index, view_index
 from typehaus.quantities import M_PER_IN
 
 
@@ -35,3 +37,8 @@ def test_every_floors_short_straps_print_in_one_row(catlin_model_ro) -> None:
     (row,) = numbered(found).holds
     assert set(row.item.names) == {name for _view, item in found for name in item.names}
     assert all(name in row.item.text for name in row.item.names)
+    # And once on a sheet, numbered by the register or not.
+    items = [item for _view, item in found]
+    assert len(open_items_table(model, items).rows) == 1
+    with set_view_index(replace(view_index(model), holds=numbered(found))):
+        assert len(open_items_table(model, items).rows) == 1

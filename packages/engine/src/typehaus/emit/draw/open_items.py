@@ -155,8 +155,12 @@ def open_items_table(model: ResolvedModel, items: Iterable[OpenItem]) -> Schedul
         found.items += items
     held = register()
     if held is None:
-        return _table([(n, item) for n, item in enumerate(items, 1)])
-    rows = sorted((held.number_of(item) for item in items), key=lambda row: row[0])
+        parts: dict[str, list[OpenItem]] = {}
+        for item in items:
+            parts.setdefault(item.row or item.same, []).append(item)
+        return _table([(n, one_row(made)) for n, made in enumerate(parts.values(), 1)])
+    # Two items of one row are one line of the register, and one here.
+    rows = sorted(dict.fromkeys(held.number_of(item) for item in items), key=lambda row: row[0])
     where = view_index(model).cite("general.open_items")
     return _table(rows, (f"Numbers are those of the open item register, {where}.",)
                   if where else ())
