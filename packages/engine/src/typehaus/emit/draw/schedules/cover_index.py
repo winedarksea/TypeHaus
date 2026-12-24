@@ -17,6 +17,7 @@ from typehaus.emit.draw.sheet_style import (
     BODY_HEAD,
     CONTEXT_PEN,
     INK,
+    MUTED,
     SCREEN,
     text_kw,
     text_width,
@@ -30,7 +31,10 @@ STEPS = ((12.0, 0.265), (11.0, 0.24), (10.0, 0.21), (9.0, 0.18))
 MAX_COLUMNS = 2
 COLUMN_GAP_IN = 0.45
 NUMBER_GAP_IN = 0.18
-ORDINAL_IN = 0.28       #: a route stop's own number
+#: START HERE: larger than the index beside it.
+ROUTE_HEAD_PT, ROUTE_NUMBER_PT, ROUTE_TITLE_PT = 17.0, 14.0, 13.0
+ROUTE_PITCH_IN, ROUTE_GROUP_IN, ROUTE_GROUP_AIR_IN = 0.29, 0.29, 0.15
+ROUTE_TOP_IN = 0.08     #: under the larger START HERE heading
 #: Air over a discipline heading that does not open a column, in lines.
 GROUP_AIR = 0.7
 
@@ -131,36 +135,45 @@ def paginate(index: list[Entry], *, first_height_in: float, later_height_in: flo
     return pages
 
 
-def route_rows(stops: Sequence[Stop], width_in: float,
-               size_pt: float) -> tuple[float, tuple[tuple[Stop, tuple[str, ...]], ...]]:
-    """The sheet-number field and each stop's title in lines, lettered like the index."""
-    field = max((text_width(stop.number, BODY_HEAD, size_pt) for stop in stops),
+def _route(stops: Sequence[Stop], width_in: float):
+    """``(number field, rows, height)``; a row is ``(depth, stop, lines)``, a group's heading
+    one without a stop."""
+    field = max((text_width(stop.number, BODY_HEAD, ROUTE_NUMBER_PT) for stop in stops),
                 default=0.0) + NUMBER_GAP_IN
-    measure = width_in - ORDINAL_IN - field
-    return field, tuple((stop, tuple(wrap_text(stop.title, measure, BODY, size_pt)))
-                        for stop in stops)
+    rows: list[tuple[float, Stop | None, tuple[str, ...]]] = []
+    depth, group = ROUTE_TOP_IN, ""
+    for stop in stops:
+        if stop.group != group:
+            group = stop.group
+            depth += ROUTE_GROUP_AIR_IN if rows else 0.0
+            rows.append((depth, None, (group.upper(),)))
+            depth += ROUTE_GROUP_IN
+        lines = tuple(wrap_text(stop.title, width_in - field, BODY, ROUTE_TITLE_PT))
+        rows.append((depth, stop, lines))
+        depth += len(lines) * ROUTE_PITCH_IN
+    return field, rows, depth
 
 
-def route_height(stops: Sequence[Stop], width_in: float, page: IndexPage) -> float:
-    _field, rows = route_rows(stops, width_in, page.size_pt)
-    return sum(len(lines) for _stop, lines in rows) * page.pitch
+def route_height(stops: Sequence[Stop], width_in: float) -> float:
+    return _route(stops, width_in)[2]
 
 
-def draw_route(ax, sheet: str, stops: Sequence[Stop], page: IndexPage, *, x0: float, x1: float,
+def draw_route(ax, sheet: str, stops: Sequence[Stop], *, x0: float, x1: float,
                top: float) -> None:
-    """The route numbered in reading order beside ``page``; every row opens its drawing."""
-    field, rows = route_rows(stops, x1 - x0, page.size_pt)
-    y = top
-    for ordinal, (stop, lines) in enumerate(rows, start=1):
-        ax.text(x0, y, str(ordinal), va="top", **text_kw(BODY, fontsize=page.size_pt))
-        ax.text(x0 + ORDINAL_IN, y, stop.number, va="top",
-                **text_kw(BODY_HEAD, fontsize=page.size_pt))
+    """The route in reading order under its groups; every row opens its drawing."""
+    field, rows, _height = _route(stops, x1 - x0)
+    for depth, stop, lines in rows:
+        y = top - depth
+        if stop is None:
+            ax.text(x0, y, lines[0], va="top", **text_kw(BODY_HEAD, color=MUTED))
+            under = y - ROUTE_GROUP_IN + 0.06
+            ax.plot([x0, x1], [under, under], color=SCREEN, linewidth=CONTEXT_PEN)
+            continue
+        ax.text(x0, y, stop.number, va="top", **text_kw(BODY_HEAD, fontsize=ROUTE_NUMBER_PT))
         for k, line in enumerate(lines):
-            ax.text(x0 + ORDINAL_IN + field, y - k * page.pitch, line, va="top",
-                    **text_kw(BODY, fontsize=page.size_pt, color=INK))
-        foot = y - len(lines) * page.pitch
-        add_link(sheet, (x0, foot, x1, y), stop.number, stop.bubble)
-        y = foot
+            ax.text(x0 + field, y - k * ROUTE_PITCH_IN, line, va="top",
+                    **text_kw(BODY, fontsize=ROUTE_TITLE_PT, color=INK))
+        add_link(sheet, (x0, y - len(lines) * ROUTE_PITCH_IN, x1, y), stop.number, stop.bubble)
 
 
 def draw_index(ax, sheet: str, page: IndexPage, *, x0: float, x1: float, top: float) -> None:
