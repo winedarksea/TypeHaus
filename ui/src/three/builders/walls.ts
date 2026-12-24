@@ -488,11 +488,3 @@ export function wallLayerPieces(
   }
   return pieces;
 }
-
-// Every resolved prism that is not a wall, floor or roof: slabs, footings and pads, but also
-// 6x6 posts, beams, guard rails, dowels, thermal breaks, connectors, sump pits, vent risers,
-// fascia, gutters and flashings. Same outline-extrusion recipe as wall layers; the finish comes
-// from the solid's authored assembly when it has one, else its category (→ three/solidMaterials.ts).
-//
-// Plank decking is the one case the category palette cannot express: an aluminium deck slab
-// needs a UV-framed procedural board finish, not a flat colour, so it is resolved first.

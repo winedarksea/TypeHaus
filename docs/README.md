@@ -22,6 +22,7 @@ commands as `.venv/bin/haus <cmd> houses/catlin`. House-specific material is in
 | [permit-prints.md](permit-prints.md) | How the drawing set is composed: views, sheet grouping, field prints, look rules |
 | [permit_needs.md](permit_needs.md) | What a standard residential permit packet contains (background) |
 | [review-exports.md](review-exports.md) | `haus render` SVG / PNG / PSD and the shared review-layer stack |
+| [review-baseline-format.md](review-baseline-format.md) | `haus review`: the last-reviewed snapshot and the changes against it |
 | [print3d.md](print3d.md) | `haus print3d`: lift-off storeys and furniture as 3MF |
 | [furniture-ifc-smoke-tests.md](furniture-ifc-smoke-tests.md) | Revit / SketchUp IFC import checklist before a handoff |
 

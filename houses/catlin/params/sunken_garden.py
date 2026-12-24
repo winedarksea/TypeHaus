@@ -2,15 +2,14 @@
 
 One freestanding concrete + wood structure immediately south of the house (5" gap from
 the house cladding face). It is fully independent of the house — the two share only a
-compacted footing bed, with the footings doweled together through a fiberglass-rebar +
-40 psi XPS foam thermal break (see FOOTING_BEDDING / the dowel note below).
+compacted footing bed; nothing crosses the XPS thermal break between their footings
+(see the closure-board note below).
 
 Vertical stack (project-north frame; +X east, +Y north, +Z up):
 - Sunken garden floor at the basement storey (-9'): a U-shaped cantilever-T retaining
   wall (open to the north) on a 42" compacted-aggregate base down to frost. The wall
   footings reach frost depth by soil replacement (that drained non-frost-susceptible
-  section, ASCE 32 / IRC R403.1.4.1); the two porch columns reach it by excavation
-  instead — bell-bottom piers augered 42" below the garden floor.
+  section, ASCE 32 / IRC R403.1.4.1). The porch has no columns or piers of its own.
 - The north 8' of that U is the *porch*: two 12" side walls and, on both the north (house)
   and south (front) edges, NO concrete wall. Since 2026-09-22 the court is 17'-0" clear and
   the porch has no beams and no centre column: 2x12 KDAT southern pine joists at 12" o.c.
@@ -68,7 +67,6 @@ from typehaus import (
     JoistReinforcement,
     JoistSpec,
     Node,
-    Pad,
     Post,
     pt,
     PublishedSpan,
@@ -1340,9 +1338,8 @@ FOOTINGS = [
 # undercut).
 #
 # The footings adjacent to the house (the two porch side walls, along the north edge) are
-# additionally doweled to the house footing with fiberglass rebar across a 40 psi XPS foam
-# block that breaks the thermal bridge; ``cast_foam_in_aggregate`` records that foam in the
-# resolved geometry / IFC (the dowels themselves are annotation-only — see plans/TODO.md).
+# set against the house footing across an XPS break with nothing crossing it (the closure
+# boards below); ``cast_foam_in_aggregate`` records foam in the bed for geometry / IFC.
 #
 _HOUSE_ADJACENT = {"FT-SG-W1", "FT-SG-E1"}
 _DRAINED_WALLS = {"FT-SG-W2", "FT-SG-E2", "FT-SG-S"}

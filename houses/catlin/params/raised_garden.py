@@ -129,13 +129,13 @@ is pinned to the basement's -9' datum) and a ``Footing`` would put fictional con
 a dry-stacked landscape wall.
 
 Not modelled as geometry: the cap, the filter fabric behind the wall rock, the drain pipe
-(authored as `SegmentalWallSpec.chart`; its LF and the cap LF are not yet billed). The wall
+(authored as `SegmentalWallSpec.chart`; its LF and cap adhesive bill in [drainage]). The wall
 rock is authored on the spec but not billed.
 
 **The terrace is filled and planted (2026-09-23)**: ``TERRACE_BEDS``, three ``PlantingBed``
 strips tiling the U, each carrying 12" of planting soil over compacted fill down to the yard.
 A bed is not a walking surface, so the paragraph above stays true. The 12" wall-rock zone
-sits inside the fill prism, still unmodelled. **Grasses and perennials only, nothing woody**:
+sits inside the fill prism, still unmodelled. **Nothing woody** (tomatoes today):
 roots stay off the dimpleboard and the block, and a tree is surcharge no free body carries.
 
 The sewer that ran under the west leg at x = 3 left for the street on 2026-10-01
@@ -421,8 +421,8 @@ WALLS = [
 
 # The levelling pad under every leg. Hosted on the wall, not on a footing: there is no
 # footing, and inventing one would order concrete nobody pours. The bed's top is the wall's
-# own underside — **-4'-0" since 2026-09-10**, 8" below the authored -3'-4" yard — so the
-# excavation runs to -4'-6", which is a buried levelling pad and no longer the two-thirds
+# own underside — **-4'-4"** with the capped base, 12" below the authored -3'-4" yard — so the
+# excavation runs to -4'-10", which is a buried levelling pad and no longer the two-thirds
 # exposed one the module note used to have to confess to.
 #
 # The bands butt at the shared corner nodes rather than overlapping — ``rect_between`` is

@@ -83,7 +83,6 @@ The handoff bundle contains the permit PDF, per-plan DXFs, `model.json`, project
 decision log. Core IFC is included when the optional `ifcopenshell` dependency is installed.
 
 Furniture meshes remain house-local. For a `.glb`, `.gltf`, or `.dae` download, use
-`haus import furniture <mesh> <house> --room <room-tag> --at-m x,y`. The importer converts
-the asset to `furniture/meshes/*.glb`, records its derived footprint/height in
-`furniture/imports.json`, and can place it immediately. Review mesh licensing before moving a
-type into the shared library.
+`haus import furniture <mesh> <house> --analyze`, then `--confirm --tag <tag> --name <name>`.
+The importer adds a type to `assets/placeables.json`; it does not place an instance. Review
+mesh licensing before moving a type into the shared library.

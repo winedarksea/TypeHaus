@@ -190,17 +190,17 @@ const FINISH_BASE: Readonly<Record<string, string>> = {
   // The exposed-fastener PBR panel: the same white as the seamed skin (0xE8E8E2), which is
   // what createStandingSeamMaterial paints it. Mirrors _FINISH_BASE in emit/gltf/palette.py.
   "ribbed-panel": "#e8e8e2",
-  // The garage's 7/8" corrugated panel: the same coil white as the other panel profiles.
+  // The 7/8" corrugated panel: the same coil white as the other panel profiles.
   // Its own row rather than a shared key, because this table is matched exactly and a
   // finish with no row falls to the "metal" family's blue-grey. Mirrors _FINISH_BASE in
   // emit/gltf/palette.py.
   "corrugated": "#e8e8e2",
-  // The house's north/south board & batten panel: the same coil white as the other panel
+  // The board & batten panel: the same coil white as the other panel
   // profiles. Its own row rather than a shared key, because this table is matched exactly
   // and a finish with no row falls to the "metal" family's blue-grey. Mirrors _FINISH_BASE
   // in emit/gltf/palette.py.
   "board-and-batten": "#e8e8e2",
-  // Cellular PVC trim (the garage soffit) is factory-white, not the "siding" family's
+  // Cellular PVC trim (soffit, fascia) is factory-white, not the "siding" family's
   // blue-grey the substring guess falls to. Mirrors _FINISH_BASE in emit/gltf/palette.py.
   "pvc-cellular": "#f4f2ee",
   // A second coil colour of the same 26 ga. nail-strip panel: Western States "Classic Green"

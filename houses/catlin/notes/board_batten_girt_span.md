@@ -826,7 +826,7 @@ engine computes, set against an allowable a reviewer opens, mints nothing for a 
   `structural.cladding_fastener` advisory: withdrawal 0.182 (0.334 before D3), pull-through
   0.117. It names no
   engineering item and FAILs only at WARN severity.
-- **The girt screw stays engineered** (`girt_screw/W-A-N1`), and its demand is still §2-§4
+- **The girt screw stayed engineered** until 2026-11-22 (now `checks/structural/girt_fastening.py`); its demand is still §2-§4
   of this note, which is why the note stays in the handoff bundle.
 - **Permit line:** "Exterior wall covering — wind pressure" (IRC R703.1.2, ASCE 7-16 §30.3),
   blocking.

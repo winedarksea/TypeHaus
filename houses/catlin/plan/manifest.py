@@ -99,9 +99,9 @@ _library = Library(
     window_types=(*(t for t in WINDOW_TYPES_16_INCH_MODULE
                     if t.tag not in window_types.HOUSE_WINDOW_TAGS),
                   *window_types.WINDOW_TYPES),
-    # The shared catalogs supply every plumbing fixture, appliance, and railing this house
-    # uses; only the wall-fitted mudroom closets stay house-local. Tags are disjoint, and
-    # `integrity.duplicate_catalog_tag` now proves it rather than asserting it.
+    # The shared catalogs ride beside the house's own types. Where a house type takes a
+    # library tag, the library row is filtered out; `integrity.duplicate_catalog_tag`
+    # proves no tag is left doubled.
     furniture_types=(*(item for item in STARTER_FURNITURE_TYPES
                        if item.tag != living_puzzle_table_types.PUZZLE_COFFEE_TABLE_ELM_PREVIEW.tag),
                      living_puzzle_table_types.PUZZLE_COFFEE_TABLE_ELM_PREVIEW,
@@ -132,15 +132,14 @@ _library = Library(
                    *handrail_types.RAILING_TYPES),
     # The library's plumbing catalog is a planning ALLOWANCE (its own header says final
     # selection is the owner's). `plan/fixture_types.py` is that selection where one has
-    # been made — so far the RM-M-BATH2 drop-in bath alone — and rides beside the
+    # been made (baths, shower, water closets, lavatories) and rides beside the
     # allowances rather than replacing them, the same split `appliance_types` uses.
     # The house's laundry tub replaces the library preset of its tag (`lav_types.LAUNDRY_TUB`).
     fixture_types=(*(t for t in STARTER_FIXTURE_TYPES if t.tag != lav_types.LAUNDRY_TUB.tag),
                    *fixture_types.FIXTURE_TYPES, *lav_types.LAV_TYPES),
     # The library's appliance catalog is a planning ALLOWANCE — its own header says final
     # selection is the owner's. `plan/appliance_types.py` is that selection, and rides
-    # beside the allowances rather than replacing them: the disposer and the recirculating
-    # hood are still unchosen and still correctly generic. Tags are disjoint (APPL-LG-*
+    # beside the allowances rather than replacing them. Tags are disjoint (APPL-LG-*
     # vs APPL-*), which `integrity.duplicate_catalog_tag` proves rather than assumes.
     appliance_types=(*STARTER_APPLIANCE_TYPES, ELECTRIC_HOIST_PA200, MICROWAVE_COUNTERTOP_NN_SN686S,
                      *appliance_types.APPLIANCE_TYPES, *smart_home_types.APPLIANCE_TYPES,

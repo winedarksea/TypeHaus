@@ -4,7 +4,7 @@ The oracles are ``houses/catlin/notes/sunken_garden_piers.md`` and
 ``houses/catlin/notes/breezeway_piers.md``, each worked by hand in a separate pass — the
 discipline every calc module in this package is held to.
 
-Two of these assertions are doing unusual work and are worth reading before changing:
+These assertions are doing unusual work and are worth reading before changing:
 
 * :func:`test_the_bell_is_read_as_a_circle_not_the_resolved_square` pins a place where the
   calculation deliberately **disagrees with the resolved model's geometry**, because the

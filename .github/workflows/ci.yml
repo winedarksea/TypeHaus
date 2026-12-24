@@ -60,9 +60,7 @@ jobs:
         if: github.event_name != 'pull_request'
         run: uv run haus build houses/catlin
       # The permit checklist runs in CI so a crash or an empty checklist fails the build.
-      # It is deliberately not a pass/fail gate yet: the starter house has two real open
-      # items (an I-joist span over table and an unbound opening-perimeter transition), and
-      # strict gating lands with the jurisdiction work that makes coverage authoritative.
+      # Its pass/fail verdict is not gated here.
       - name: Permit checklist renders (starter)
         if: github.event_name != 'pull_request'
         run: |

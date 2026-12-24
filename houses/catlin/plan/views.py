@@ -220,10 +220,10 @@ DETAIL_SLICES = [
              ("{} 2nd fl. to attic", "{} to top of attic wall")) + (
              _u("W-A-BA-E:right", "W-A-C2B:left", inch(250), "{} void"),),
          crop=(pt(ft(6), ft(8)), pt(ft(22), ft(33)))),
-    # ** THE FIREPLACE BREAST, AND THE ONLY SliceKind.SECTION IN THE HOUSE. ** Every other
-    # slice here is a DETAIL and lands in the A-5xx block; a SECTION joins the A-301 series
-    # straight after the auto centre section (`emit/draw/sheets.py`), so this prints as
-    # A-301.1 with no engine change at all.
+    # ** THE FIREPLACE BREAST, a SliceKind.SECTION. ** A DETAIL
+    # slice lands in the A-5xx block; a SECTION joins the A-301 series
+    # straight after the auto centre section (`emit/draw/sheets.py`), with no engine change
+    # at all.
     #
     # W-M-FIRE is five walls chained by hand — each base_elevation is the one below plus
     # that one's top — and `integrity.wall_stack_continuous` now grades that chain. This is

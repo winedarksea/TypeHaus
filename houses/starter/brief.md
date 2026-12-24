@@ -34,7 +34,7 @@ default needs it. Its hand-worked numbers are in `notes/starter_basis.md`.
 - **Acoustics:** closets and baths as buffers, solid-core leaves on the bedroom, flex, study
   and bath doors, batts in the bed/bath partitions (`[acoustics] min_partition_stc = 36`),
   carpet and pad upstairs; bath exhaust rides the ERV.
-- **Systems:** dual fuel (96% furnace plus a 2-ton heat pump), a heat-pump water heater, an
+- **Systems:** dual fuel (96% furnace plus a 2-ton heat pump), a heat-pump water heater, a
   ducted ERV on its own fan, and local exhaust to outdoors.
   - exhaust and vent terminals go out a sidewall or gable end where feasible and the code
     allows, before a roof penetration (a preference only; the plan is not changed for it).

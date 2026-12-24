@@ -7,8 +7,8 @@ which the editable dialect forbids. The movable instances that reference these t
 
 ``library/placeables/fixtures.py`` stays what it is: a planning-allowance catalog whose own
 header says "final fixture selection by owner." This file is that selection, and it rides
-beside the allowances rather than replacing them — the lavatory, the water closets and the
-shower are all still correctly generic. Tags are disjoint (``FX-KOHLER-*`` against the
+beside the allowances rather than replacing them (water closets and showers:
+``plan/fixture_types_wc.py``; lavatories: ``plan/lav_types.py``). Tags are disjoint (``FX-KOHLER-*`` against the
 library's ``FX-TUB-*``/``FX-SHOWER-*``), which ``integrity.duplicate_catalog_tag`` proves.
 Nothing here duplicates the library.
 """

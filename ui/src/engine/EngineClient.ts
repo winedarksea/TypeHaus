@@ -1,8 +1,8 @@
 import type { EngineeringCalculations } from "./engineeringTypes";
 // The single typed boundary through which all engine access flows (→ 21 §EngineClient
 // boundary, #15). No component touches the network directly. The M2 implementation is
-// HttpEngineClient; a PyodideEngineClient (in-browser engine in a Web Worker) can slot in
-// for the offline PWA (→ 40) without touching any editor code.
+// HttpEngineClient; PyodideEngineClient (in-browser engine in a Web Worker) serves the
+// offline PWA (→ 40).
 
 import type { Model, RebarPayload, WireFinding } from "../model/types";
 // The site surface's payloads. They live in model/scheduleTypes.ts rather than here

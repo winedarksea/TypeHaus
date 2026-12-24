@@ -73,7 +73,7 @@ service (git is the collaboration layer), replacing the architect/engineer of re
 | Doc | Covers | Phase |
 |---|---|---|
 | `00-overview.md` | This file — vision, goals, contents, conventions | — |
-| `01-decisions.md` | The 47 locked decisions; naming/rename strategy; rejected & deferred items | — |
+| `01-decisions.md` | The locked decisions; naming/rename strategy; rejected & deferred items | — |
 | `02-architecture.md` | Repo layout & git topology; compiler pipeline; CLI; migration from catlin-house; risk register; verification strategy | — |
 | `10-m1-schema.md` | Typed quantities; stable IDs; element model; plan-source dialect (grammar resolved); schema headroom; building-science scalars; WP1.1–1.3, 1.6 | M1 |
 | `11-m1-resolve.md` | Wall topology & junction solver; **vertical stacking (#43)**; floors; framing solver; foundations; wall variation; WP1.4, 1.4b, 1.5 | M1 |

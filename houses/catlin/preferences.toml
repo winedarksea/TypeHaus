@@ -546,8 +546,8 @@ suppress = [
   # `structural.door_framing_module:D-M-BATH2` and `:AO-M-FIRE-NICHE` both produced no
   # finding even under `--no-suppress`. A suppression that matches nothing is not free: a
   # suppressed check id takes its PASSES out of the denominator too, and a reader who finds
-  # one assumes there is still something behind it. `D-M-BATH1` and `D-G-OVERHEAD` above
-  # both still fire and both stay.
+  # one assumes there is still something behind it. `D-G-OVERHEAD` above still fires and
+  # stays.
 
   # Owner accepts (2026-09-23): the floor cable is BATH2's sole heat, the room load estimate
   # is approximate by design, and the door opens to heated rooms.

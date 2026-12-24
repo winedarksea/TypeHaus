@@ -57,7 +57,7 @@ export function PdfPage({ blob, page, label }: {
   const { zoom, fit, minZoom, fitTo, zoomBy, actualSize } = usePdfZoom(scrollRef, canvasRef, pageSize);
 
   // One `getDocument` per blob. Re-parsing the whole set on every page turn is what made an
-  // early version take a second per sheet on a 40-page catlin print.
+  // early version take a second per sheet on a 40-page print.
   useEffect(() => {
     let live = true;
     setReady(false);

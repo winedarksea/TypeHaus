@@ -30,7 +30,7 @@ emitter (→ 20).
 - **`src/components/`** — `Canvas2D` (SVG editor: framed studs + layer hatching, tap-select,
   pinch/drag pan-zoom, open-end markers, ft-in keypad dimension edits), `Panel3D`
   (three.js scene built from `model.json` with the Nordic passes; click → 2D cross-highlight
-  + `file:line` provenance), `Sidebar` (assembly inspector + section card + findings),
+  + `file:line` provenance), `Inspector` (assembly inspector + section card + findings),
   `ExtentsHUD`, `ConflictBanner` (#30), `FtInKeypad`.
 
 ## Develop
@@ -72,7 +72,7 @@ Unknown values are ignored; defaults are omitted. Code: `src/state/viewUrl.ts`.
 | `labels` | `all`, `hover`, `off` |
 | `lens` | `air`, `water`, `thermal`, `vapor` |
 | `ws` | `design`, `analyze`, `document` |
-| `reader` | `bom`, `estimate`, `documents`, `circuits`, `lighting`, `hvac`, `plumbing`, `data`, `assembly` |
+| `reader` | `bom`, `estimate`, `documents`, `circuits`, `lighting`, `hvac`, `plumbing`, `data`, `assembly`, `engineering`, `building-science`, `space` |
 | `house` | standalone PWA only: a bundled house id (`catlin`, `starter`); anything else is the default |
 
 The 3D camera and 2D pan/zoom are not in the link.
