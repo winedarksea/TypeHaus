@@ -131,6 +131,24 @@ def test_an_open_chain_takes_its_side_from_a_rule_not_from_round_off(
     assert set(windings.outer_loop_area_by_component_key.values()) == {0.0}
 
 
+@pytest.mark.parametrize("last_x", [9.9, 10.1])
+@pytest.mark.parametrize("reverse", [False, True])
+def test_a_foundation_run_bending_both_ways_keeps_its_authored_side(
+        last_x: float, reverse: bool) -> None:
+    """Joining a Z's ends crosses it: the net area flips sign with the longer leg."""
+    corners = [(0.0, 0.0), (5.0, 0.0), (5.0, 1.0), (last_x, 1.0)]
+    nodes = [Node(uid=f"z-n{i}", tag=f"Z-N{i}", position=pt(m(x), m(y)))
+             for i, (x, y) in enumerate(corners)]
+    pairs = [(1, 0), (2, 1), (3, 2)] if reverse else [(0, 1), (1, 2), (2, 3)]
+    walls = [FoundationWall(uid=f"z-w{i}", tag=f"Z-W{i}", start_node=f"Z-N{a}",
+                            end_node=f"Z-N{b}", assembly=_ASSEMBLY_REF)
+             for i, (a, b) in enumerate(pairs)]
+
+    windings = resolve_storey_windings(_plan(*nodes, *walls), "ground")
+
+    assert windings.sign_for_wall(walls[0]) == UNRECOVERABLE_WINDING_OUTWARD_SIGN
+
+
 def test_catlin_basement_structures_resolve_independently(catlin_model) -> None:
     """Several structures share the ``basement`` key; each must answer for itself."""
     windings = resolve_storey_windings(catlin_model.plan, "basement")

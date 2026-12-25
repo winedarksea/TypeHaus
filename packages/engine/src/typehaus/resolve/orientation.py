@@ -29,6 +29,8 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+from shapely.geometry import LinearRing
+
 from typehaus.model.plan import PlanModel
 from typehaus.resolve.geometry import Vec, normal, polygon_area, sub, unit
 
@@ -188,8 +190,9 @@ def _open_foundation_sign(graph: _StoreyWallGraph, member_nodes: list[str]) -> f
 
     A garage stem open at the house, or a court open at one end, encloses ground once its two
     free ends are joined; of several free ends, the pair enclosing the most answers. A
-    straight run encloses nothing, and a framed or segmental retaining wall states its side
-    by the direction it is authored in: both keep the authored left.
+    straight run encloses nothing, a run bending both ways closes across itself, and a framed
+    or segmental retaining wall states its side by the direction it is authored in: all three
+    keep the authored left.
     """
     edges = sum(len(graph.adjacency[tag]) for tag in member_nodes) // 2
     if (graph.direction_authored_nodes.intersection(member_nodes)
@@ -203,7 +206,8 @@ def _open_foundation_sign(graph: _StoreyWallGraph, member_nodes: list[str]) -> f
             path = paths.pop()
             onward = [tag for tag in graph.adjacency[path[-1]] if tag not in path]
             paths.extend([*path, tag] for tag in onward)
-            if not onward and _walk_area_m2(graph, path) > best_area * (1.0 + 1e-9):
+            if (not onward and _walk_area_m2(graph, path) > best_area * (1.0 + 1e-9)
+                    and LinearRing([graph.node_positions[tag] for tag in path]).is_simple):
                 best, best_area = path, _walk_area_m2(graph, path)
     return _outward_sign_for_walk(graph, best) if best else UNRECOVERABLE_WINDING_OUTWARD_SIGN
 
