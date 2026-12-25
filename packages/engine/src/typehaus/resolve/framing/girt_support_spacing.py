@@ -8,7 +8,7 @@ from typehaus.resolve.model import FramedMember
 
 _SPACING_TOLERANCE_M = 1e-9
 #: Members along the wall that a block bears on wherever it lands.
-_RAILS = frozenset({"plate", "raked_plate", "header", "sill", "blocking"})
+RAILS = frozenset({"plate", "raked_plate", "header", "sill", "blocking"})
 
 
 def is_flat_header(member: FramedMember) -> bool:
@@ -26,7 +26,7 @@ def rail_reader(members: Iterable[FramedMember], station_of: Callable[[FramedMem
     posts = tuple(posts)
     rails = []
     for m in members:
-        if m.category in _RAILS and m.p0 != m.p1:
+        if m.category in RAILS and m.p0 != m.p1:
             lo = station_of(m)
             run = ((m.p1[0] - m.p0[0]) ** 2 + (m.p1[1] - m.p0[1]) ** 2) ** 0.5
             rise = 0.0 if m.z0_end_m is None else m.z0_end_m - m.z0_m

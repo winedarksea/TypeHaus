@@ -520,9 +520,6 @@ def frame_wall_girts(plan: PlanModel, wall: ResolvedWall, openings: list[Resolve
         for member in wall.members if member.category in STUDLIKE]
     members, findings = frame.blocks(field, voids, butts, tuple(verticals))
     members.extend(frame.rake_blocks(rakes, voids, tuple(verticals)))
-    heads = head_backing(frame, members, verticals)
-    members.extend(heads)
-    verticals.extend((frame.station_of(m), m.z0_m, m.z1_m) for m in heads)
     elevations = course_elevations(wall, bands[1].framing, frame.stock_face)
     # `index` runs over EVERY opening, penetrations included (see above).
     for index, opening in enumerate(openings):
@@ -534,4 +531,5 @@ def frame_wall_girts(plan: PlanModel, wall: ResolvedWall, openings: list[Resolve
         members.extend(backing)  # and the next opening's blocks may bear on it
         verticals.extend((frame.station_of(m), m.z0_m, m.z1_m) for m in backing)
         members.extend(frame.buck(opening, index))
+    members.extend(head_backing(frame, members, verticals, voids))
     return tuple(members), findings

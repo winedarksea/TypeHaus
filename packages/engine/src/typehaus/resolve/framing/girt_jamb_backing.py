@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
-from typehaus.resolve.framing.girt_support_spacing import is_flat_header
+from typehaus.resolve.framing.girt_support_spacing import RAILS, is_flat_header
 from typehaus.resolve.framing.short_members import MIN_STUD_LINE_M
 from typehaus.resolve.framing.truss_common import BLOCK_CATEGORY, BandFrame
 from typehaus.resolve.geometry import add, scale
@@ -91,26 +91,37 @@ def _underside(rail: FramedMember, run: float) -> float:
     return rail.z0_m + rise * run / rail.length_m
 
 
-def head_backing(frame: BandFrame, blocks: list[FramedMember],
-                 verticals: _Uprights) -> list[FramedMember]:
-    """One cripple behind each block that stands over a flat header on bare sheathing."""
-    rails = [m for m in frame.wall.members
-             if m.category in ("header", "plate", "raked_plate", "blocking") and m.p0 != m.p1]
-    out: dict[tuple[str, float], FramedMember] = {}
-    for block in blocks:
-        station = frame.station_of(block)
-        here = [(m, _underside(m, run)) for m in rails
-                if 0.0 < (run := station - frame.station_of(m)) < m.length_m]
-        header = next((m for m, _z in here if is_flat_header(m) and m.z1_m <= block.z0_m), None)
-        if header is None or _on_upright(frame, block, verticals):
+def head_backing(frame: BandFrame, pieces: list[FramedMember], verticals: _Uprights,
+                 voids: Sequence[tuple[float, float, float, float]]) -> list[FramedMember]:
+    """One cripple behind each block that stands over a flat header on bare sheathing.
+
+    ``pieces`` is the whole wall's: another opening's jamb post can stand over the header too.
+    Where a board or one of the ``voids`` is in the cripple's way there is none, and
+    ``structural.girt_block_backing`` reports the block."""
+    rails = [m for m in frame.wall.members if m.category in RAILS and m.p0 != m.p1]
+    uprights = list(verticals)
+    out: list[FramedMember] = []
+    for block in pieces:
+        if block.category != BLOCK_CATEGORY:
             continue
-        top = min((z for _m, z in here if z >= header.z1_m - _TOL), default=0.0)
-        if block.z1_m > top or top - header.z1_m < MIN_STUD_LINE_M:
+        station = frame.station_of(block)
+        here = [(m, z, z + m.z1_m - m.z0_m) for m in rails
+                if 0.0 < (run := station - frame.station_of(m)) < m.length_m
+                for z in (_underside(m, run),)]
+        header = next((m for m, _z0, z1 in here if is_flat_header(m) and z1 <= block.z0_m), None)
+        if (header is None or _on_upright(frame, block, uprights)
+                or any(z0 < block.z1_m - _TOL and block.z0_m < z1 - _TOL for _m, z0, z1 in here)):
+            continue
+        base, half = header.z1_m, (header.z1_m - header.z0_m) / 2.0
+        top = min((z0 for _m, z0, _z1 in here if z0 >= base - _TOL), default=0.0)
+        if (block.z1_m > top + _TOL or top - base < MIN_STUD_LINE_M
+                or any(lo < station + half - _TOL and station - half < hi - _TOL
+                       and z0 < top and base < z1 for lo, hi, z0, z1 in voids)):
             continue
         point = add(header.p0, scale(frame.direction, station - frame.station_of(header)))
-        key = header.child_key.removeprefix("header-"), round(station, 6)
-        out.setdefault(key, FramedMember(
-            frame.wall.uid, f"cripple-girt-{key[0]}-{len(out):02d}", "cripple", header.profile,
-            point, point, header.z1_m, top, top - header.z1_m, orient=frame.direction,
-            material=header.material, opening_tag=header.opening_tag))
-    return list(out.values())
+        key = f"cripple-girt-{header.child_key.removeprefix('header-')}-{len(out):02d}"
+        out.append(FramedMember(
+            frame.wall.uid, key, "cripple", header.profile, point, point, base, top, top - base,
+            orient=frame.direction, material=header.material, opening_tag=header.opening_tag))
+        uprights.append((station, base, top))
+    return out
