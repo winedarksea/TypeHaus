@@ -22,7 +22,7 @@ from typehaus.server.state import ProjectState
 from typehaus.source.loader import load_plan
 from typehaus.source.ops import PatchOp
 from typehaus.source.writeback import WritebackError
-from _helpers import CATLIN, copy_house
+from _helpers import copy_house
 
 
 def _framed_wall(state) -> str:
@@ -121,7 +121,15 @@ def test_reconcile_recovers_when_the_in_memory_plan_diverges(starter_dir, tmp_pa
     assert state.model is not None
 
 
-def test_foundation_wall_patch_applies_rather_than_422(tmp_path: Path) -> None:
+def _foundation_wall(state) -> tuple[str, str, Path]:
+    """A ``FoundationWall``'s tag, another assembly such a wall takes, and its source file."""
+    walls = [e for e in state.plan.all_elements() if e.element_kind == "FoundationWall"]
+    wall = walls[0]
+    other = next(w.assembly for w in walls if w.assembly != wall.assembly)
+    return wall.tag, other, state.house_dir / state.provenance.location(wall.tag).file
+
+
+def test_foundation_wall_patch_applies_rather_than_422(starter_copy: Path) -> None:
     """A PATCH addressed to a FoundationWall lands in source (was: WritebackError → 422).
 
     `writeback_py._call_kind` matches the constructor `Name` literally — deliberately, so a
@@ -129,42 +137,35 @@ def test_foundation_wall_patch_applies_rather_than_422(tmp_path: Path) -> None:
     real class name. model.json now emits it per wall (`server/model_json_fabric._wall_kind`)
     and the UI sends it back instead of a hardcoded "Wall".
     """
-    dst = tmp_path / "catlin"
-    copy_house(CATLIN, dst)
-    state = ProjectState.open(dst)
-    basement = dst / "plan" / "storeys" / "basement.py"
-    assert 'FoundationWall(uid="CBW101AAAA", tag="W-B-S1"' in basement.read_text()
-    before = basement.read_text().count('assembly="BASEMENT_10"')
+    state = ProjectState.open(starter_copy)
+    tag, assembly, source = _foundation_wall(state)
+    wanted = f'assembly="{assembly}"'
+    before = source.read_text().count(wanted)
 
-    state.apply_edit([PatchOp("update", "FoundationWall", "W-B-S1",
-                              {"assembly": "BASEMENT_10"})], None)
+    state.apply_edit([PatchOp("update", "FoundationWall", tag, {"assembly": assembly})], None)
     state._flush_writes()
-    assert 'tag="W-B-S1"' in basement.read_text()
-    assert basement.read_text().count('assembly="BASEMENT_10"') > before
+    assert f'tag="{tag}"' in source.read_text()
+    assert source.read_text().count(wanted) > before
 
     # The literal match is the point: the base kind is NOT a valid address for a subclass.
     with pytest.raises(WritebackError):
-        state.apply_edit([PatchOp("update", "Wall", "W-B-S1", {})], None)
+        state.apply_edit([PatchOp("update", "Wall", tag, {})], None)
 
 
-def test_model_json_kind_is_what_the_writeback_accepts(tmp_path: Path) -> None:
+def test_model_json_kind_is_what_the_writeback_accepts(starter_copy: Path) -> None:
     """The emitted `kind` and the writeback's constructor match are one contract."""
     from typehaus.resolve import resolve
     from typehaus.server.model_json import model_to_dict
 
-    dst = tmp_path / "catlin"
-    copy_house(CATLIN, dst)
-    result = load_plan(dst)
-    model, _ = resolve(result.plan)
+    state = ProjectState.open(starter_copy)
+    tag, assembly, source = _foundation_wall(state)
+    model, _ = resolve(load_plan(starter_copy).plan)
     kinds = {w["tag"]: w["kind"] for w in model_to_dict(model)["walls"]}
-    assert kinds["W-B-S1"] == "FoundationWall"
+    assert kinds[tag] == "FoundationWall"
 
-    state = ProjectState.open(dst)
-    state.apply_edit([PatchOp("update", kinds["W-B-S1"], "W-B-S1",
-                              {"assembly": "BASEMENT_10"})], None)
+    state.apply_edit([PatchOp("update", kinds[tag], tag, {"assembly": assembly})], None)
     state._flush_writes()
-    assert 'assembly="BASEMENT_10"' in (
-        dst / "plan" / "storeys" / "basement.py").read_text()
+    assert f'assembly="{assembly}"' in source.read_text()
 
 
 def test_missing_placeables_list_is_a_clear_422(starter_dir: Path, tmp_path: Path) -> None:

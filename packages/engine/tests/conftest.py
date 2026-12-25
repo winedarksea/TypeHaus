@@ -138,11 +138,11 @@ def catlin_house(tmp_path) -> Path:
 
 
 @pytest.fixture
-def uneditable_house(catlin_house) -> Path:
-    """Catlin with ``mep_hvac.py`` (it authors EQ-B-WH, a UI-movable placeable) unmarked."""
-    mep = catlin_house / "plan" / "mep_hvac.py"
+def uneditable_house(starter_copy) -> Path:
+    """Starter with ``mep_equipment.py`` (EQ-B-WH, a UI-movable placeable) unmarked."""
+    mep = starter_copy / "plan" / "mep_equipment.py"
     mep.write_text(mep.read_text().replace("# haus: editable\n", "", 1))
-    return catlin_house
+    return starter_copy
 
 
 @pytest.fixture
