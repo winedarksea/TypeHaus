@@ -160,11 +160,7 @@ def _r310_requires_opening(ctx: CheckContext, room) -> bool | None:
 
     if room.occupancy not in {o.value for o in SLEEPING_OCCUPANCIES}:
         return False
-    # Operable only: ``egress_window_rooms`` sizes the frame and does not ask if it opens.
-    escapes = [tag for tag, owner in egress_window_rooms(ctx).items() if owner == room.tag]
-    openings = {o.tag: o for o in ctx.model.openings}
-    return None if any(_openable(ctx, openings[tag]) for tag in escapes if tag in openings) \
-        else True
+    return None if room.tag in egress_window_rooms(ctx).values() else True
 
 
 def _exception_1(ctx: CheckContext, room):

@@ -14,15 +14,17 @@ from typehaus.checks.code.mn_residential._common import (
     _unknown,
     _wall_is_exterior,
     basement_rooms_needing_escape,
+    opens,
 )
-from typehaus.checks.code.mn_residential.egress import meets_escape_sizes
+from typehaus.checks.code.mn_residential.egress import is_escape_opening
 from typehaus.checks.code.mn_residential.egress_route import door_well_verdict
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 
 
 def storey_escape(ctx: CheckContext, storey, rooms_by_storey) -> tuple[Any, list]:
-    """The basement ``storey``'s first compliant escape opening, and what its doors read."""
+    """The basement ``storey``'s first compliant escape opening, and what its doors (and any
+    window of an unknown type) read."""
     # Openings anywhere on this storey's LEVEL, not just under its own tag. R310.1 asks
     # for an opening "into a public way, yard or court", and a court is by definition
     # another structure: the sunken garden's archways are the basement's way out and are
@@ -38,8 +40,11 @@ def storey_escape(ctx: CheckContext, storey, rooms_by_storey) -> tuple[Any, list
         if not _wall_is_exterior(ctx, wall, rooms_by_storey):
             continue
         if not opening.is_door:
-            if meets_escape_sizes(ctx, opening):
+            if is_escape_opening(ctx, opening):
                 return opening, []
+            if opens(ctx, opening) is None:
+                door_notes.append(("untyped", f"window {opening.tag}'s type {opening.type_ref} is "
+                                   "not in the library, so whether it opens is unread"))
             continue
         # An exterior door opens onto a floor, and R310.1 asks that floor to reach "a
         # public way, yard or court": a door into a deep walled court needs a route out.
@@ -101,7 +106,11 @@ def basement_storey_egress(ctx: CheckContext) -> list[Finding]:
                              f"{kind} {found.tag}{extra}", code))
         elif door_notes:
             joined = "; ".join(text for _result, text in door_notes)
-            if any(result == "fail" for result, _text in door_notes):
+            results = {result for result, _text in door_notes}
+            if "untyped" in results:
+                out.append(_unknown(cid, f"basement storey {storey.tag}: {joined}",
+                                    (storey.tag,), code))
+            elif "fail" in results:
                 out.append(_fail(cid, f"basement storey {storey.tag}: no exterior door reaches "
                                  f"grade: {joined}", (storey.tag, *sorted(room_tags)),
                                  "R310.3.2.1"))

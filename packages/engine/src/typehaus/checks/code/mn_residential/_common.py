@@ -13,7 +13,7 @@ from __future__ import annotations
 from typehaus.checks._authoring import failed, not_applicable, passed, unknown
 from typehaus.checks.registry import CheckContext
 from typehaus.findings import Finding
-from typehaus.model.enums import Occupancy
+from typehaus.model.enums import Occupancy, WindowOperation
 from typehaus.resolve.building_enclosures import foundation_enclosures
 from typehaus.resolve.room_openings import room_windows, rooms_by_storey, wall_is_exterior
 
@@ -71,6 +71,21 @@ def _room_windows(ctx: CheckContext, room, point_type, polygon_type, *,
     """
     del point_type, polygon_type
     return room_windows(ctx.model, room, exterior_only=exterior_only)
+
+
+def _window_type(ctx: CheckContext, opening):
+    library = getattr(ctx.plan, "library", None)
+    types = library.window_types if library is not None else ()
+    return next((t for t in types if t.tag == opening.type_ref), None)
+
+
+def opens(ctx: CheckContext, opening) -> bool | None:
+    """R310.1 wants an "operable" opening: a door or a bare hole is one, a fixed window is not.
+    None for a window whose type the library does not have."""
+    if opening.is_door or opening.type_ref is None:
+        return True
+    spec = _window_type(ctx, opening)
+    return None if spec is None else spec.operation is not WindowOperation.FIXED
 
 
 def _rooms_by_storey(ctx: CheckContext) -> dict[str, list]:

@@ -61,13 +61,20 @@ from typehaus.checks.mep.exhaust import dryer_exhaust
 from typehaus.checks.mep.water_heater import water_heater_relief
 from typehaus.checks.registry import Preferences
 from typehaus.findings import Result
-from typehaus.model.enums import AlarmKind, Occupancy
+from typehaus.model.enums import AlarmKind, Occupancy, WindowOperation
 from typehaus.model.refs import FollowRoof
 from typehaus.quantities import ft, inch
 
 
 def _results(findings) -> list[Result]:
     return [f.result for f in findings]
+
+
+def _window_library(operation: str = "casement"):
+    from typehaus.model.types import WindowType
+
+    return SimpleNamespace(window_types=[
+        WindowType(tag="WT", width=ft(3), height=ft(2, 6), operation=operation)])
 
 
 # --- R311.6 hallway width ----------------------------------------------------------------
@@ -119,7 +126,7 @@ def _egress_ctx(*, grade_ft: float | None, opening_w: float, opening_h: float,
         # One structure, so every storey is its own level — which is what `level_of` answers
         # for any house that authors no second building.
         level_of=lambda tag: (tag,),
-        instances_of=lambda kind: [],
+        instances_of=lambda kind: [], library=_window_library(),
     )
     model = SimpleNamespace(rooms=[], openings=[opening], walls=[wall], solids=[], plan=plan,
                             wall=lambda tag: wall if tag == "W-B-S" else None)
@@ -290,7 +297,7 @@ def _light_ctx(glazed_w: float, glazed_h: float, *, operation: str = "casement",
                               width_m=glazed_w, height_m=glazed_h, sill_m=0.9,
                               center_along_m=2.5)
     window_type = SimpleNamespace(tag="WT",
-                                  operation=SimpleNamespace(value=operation))
+                                  operation=WindowOperation(operation))
     elements = []
     device_types = []
     equipment_types = []
@@ -1179,6 +1186,7 @@ def _sleeping_room_egress_ctx(*, room_on_the_far_side: bool):
                               width_m=0.914, height_m=0.762, sill_m=0.9,
                               center_along_m=2.0)
     plan = SimpleNamespace(all_elements=lambda: [plan_room], storeys=(),
+                           library=_window_library(),
                            project=SimpleNamespace(site=SimpleNamespace(grade=None)))
     model = SimpleNamespace(rooms=rooms, openings=[opening], walls=[wall],
                             wall=lambda tag: wall if tag == "W-N" else None)
@@ -1189,6 +1197,19 @@ def test_sleeping_room_egress_passes_on_a_window_in_an_exterior_wall():
     findings = egress_windows(_sleeping_room_egress_ctx(room_on_the_far_side=False))
     assert _results(findings) == [Result.PASS]
     assert "WIN-BED" in findings[0].message
+
+
+def test_an_escape_window_has_to_open():
+    """R310.1 asks for an operable opening, in a bedroom and in a basement. A type the library
+    lacks says neither way."""
+    for ctx, check in ((_sleeping_room_egress_ctx(room_on_the_far_side=False), egress_windows),
+                       (_egress_ctx(grade_ft=0.0, opening_w=0.914, opening_h=0.762),
+                        basement_storey_egress)):
+        ctx.plan.library = _window_library("fixed")
+        assert _results(check(ctx)) == [Result.FAIL]
+        ctx.plan.library.window_types.clear()
+        (finding,) = check(ctx)
+        assert finding.result is Result.UNKNOWN and "not in the library" in finding.message
 
 
 def test_sleeping_room_egress_does_not_credit_a_window_in_an_interior_partition():

@@ -19,15 +19,16 @@ from typehaus.checks.code.mn_residential._common import (
     _storey_is_below_grade,
     _unknown,
     _wall_is_exterior,
+    _window_type,
     basement_rooms_needing_escape,
+    opens,
 )
 from typehaus.checks.code.mn_residential.egress import (
     _MIN_EGRESS_HEIGHT,
     _MIN_EGRESS_WIDTH,
     GRADE_AREA_SF,
-    _window_type,
     egress_window_rooms,
-    meets_escape_sizes,
+    is_escape_opening,
     min_escape_area_sf,
 )
 from typehaus.checks.code.mn_residential.egress_storey import storey_escape
@@ -122,9 +123,6 @@ def escape_openings(ctx: CheckContext) -> dict[str, EscapeOpening]:
     likeness, places = _likeness(ctx), {}
     by_tag = {opening.tag: opening for opening in ctx.model.openings}
     for tag, room in egress_window_rooms(ctx).items():
-        spec = _window_type(ctx, by_tag[tag])
-        if spec is not None and spec.operation is WindowOperation.FIXED:
-            continue   # ``egress_window_rooms`` sizes the frame and does not ask if it opens
         places.setdefault(room, []).append(_read(ctx, likeness, by_tag[tag], room))
     rooms = _rooms_by_storey(ctx)
     for storey in ctx.plan.storeys:
@@ -178,18 +176,18 @@ def habitable_attics(ctx: CheckContext) -> list[str]:
     return out
 
 
+def _outside_doors_and_windows(ctx: CheckContext, attic: str) -> list:
+    rooms = _rooms_by_storey(ctx)
+    return [opening for opening in ctx.model.openings
+            if (opening.is_door or opening.type_ref is not None)
+            and (wall := ctx.model.wall(opening.host_wall)) is not None
+            and wall.storey == attic and _wall_is_exterior(ctx, wall, rooms)]
+
+
 def _attic_openings(ctx: CheckContext, attic: str) -> list:
     """Its outside doors, and its windows that open and meet R310.2.1 at the size at hand."""
-    rooms, out = _rooms_by_storey(ctx), []
-    for opening in ctx.model.openings:
-        wall, spec = ctx.model.wall(opening.host_wall), _window_type(ctx, opening)
-        if wall is None or wall.storey != attic or not _wall_is_exterior(ctx, wall, rooms):
-            continue
-        if opening.is_door or (
-                spec is not None and spec.operation is not WindowOperation.FIXED
-                and meets_escape_sizes(ctx, opening)):
-            out.append(opening)
-    return out
+    return [opening for opening in _outside_doors_and_windows(ctx, attic)
+            if opening.is_door or is_escape_opening(ctx, opening)]
 
 
 @check(Tier.CODE, "code.R310_1_attic_egress")
@@ -209,6 +207,11 @@ def attic_egress(ctx: CheckContext) -> list[Finding]:
         elif found:
             out.append(_pass(cid, f"habitable attic {attic} escapes through {', '.join(found)}",
                              code))
+        elif untyped := sorted(opening.tag for opening in _outside_doors_and_windows(ctx, attic)
+                               if opens(ctx, opening) is None):
+            out.append(_unknown(cid, f"habitable attic {attic}: the type of "
+                                f"{', '.join(untyped)} is not in the library, so whether it opens "
+                                "is unread", (attic, *untyped), code))
         else:
             out.append(_fail(cid, f"habitable attic {attic} has no outside door, and no window "
                              "meeting R310.2.1 on an outside wall", (attic,), code))
