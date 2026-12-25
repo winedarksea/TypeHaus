@@ -84,7 +84,7 @@ def test_a_footing_and_a_column_of_a_house_mix_are_bid_as_concrete_by_the_yard()
         assert item.section == "concrete" and item.row["structure_material"] == MIX.tag
         assert cost_code(item.section, key, material=item.material).trade == "concrete"
         assert lines[key].unit == "cy" and lines[key].quantity > 0
-    assert all("is_pour" not in row for row in exported(bom["structural_solids"]))
+    assert all("is_pour" not in row for row in exported(bom)["structural_solids"])
 
 
 def _stock(tag: str) -> Material:

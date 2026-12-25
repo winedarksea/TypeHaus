@@ -21,6 +21,7 @@ from typehaus.emit.trade_rules import (
     solid_trades,
 )
 from typehaus.emit.trades import TRADES
+from typehaus.takeoff.solid_sections import STATED_TRADE
 
 _WET_SERVICES = frozenset({"water_hot", "water_cold", "drain", "gas"})
 _LINE_SERVICES = frozenset({"power_120", "power_240"})
@@ -112,9 +113,13 @@ def _hardware_trade(row: Mapping[str, Any]) -> str | None:
     return None
 
 
+def _row_material_trade(row: Mapping[str, Any]) -> str | None:
+    return material_trade(str(row.get("material") or "") or None, row.get(STATED_TRADE))
+
+
 def _return_trade(row: Mapping[str, Any]) -> str | None:
     category = str(row.get("category") or "")
-    by_material = material_trade(str(row.get("material") or "") or None)
+    by_material = _row_material_trade(row)
     if by_material == "landscaping":
         return "landscaping"           # SRW block (audit:2026-09-12#masonry-corner-return)
     if "masonry" in category:
@@ -139,7 +144,7 @@ def _edge_trade(row: Mapping[str, Any]) -> str | None:
 
 
 def _wood_surface_trade(row: Mapping[str, Any]) -> str | None:
-    by_material = material_trade(str(row.get("material") or "") or None)
+    by_material = _row_material_trade(row)
     if str(row.get("kind") or "") == "floor":
         return "flooring"              # audit:2026-09-12#wood_surfaces:oak
     if by_material == "tile":
@@ -172,17 +177,17 @@ def fact_trade(section: str, row: Mapping[str, Any]) -> str | None:
         return _placeable_trade(row)
     if section == "envelope_layers":
         trade = layer_trade(str(row.get("function") or ""), str(row.get("scope") or ""),
-                            str(row.get("material") or "") or None)
+                            str(row.get("material") or "") or None, row.get(STATED_TRADE))
         return _milled(trade, row)
     if section == "sheet_goods":
-        return _milled(material_trade(str(row.get("material") or "") or None), row)
+        return _milled(_row_material_trade(row), row)
     if section == "wall_structure":
-        return material_trade(str(row.get("material") or "") or None)
+        return _row_material_trade(row)
     if section == "framing":
         types = row.get("types") or ()
         trade = member_types_trade(types) if types else None
         if trade == "insulation":      # a formed foam block: whoever sprays that foam
-            trade = material_trade(str(row.get("material") or "") or None) or trade
+            trade = _row_material_trade(row) or trade
         return trade
     if section == "hardware":
         return _hardware_trade(row)

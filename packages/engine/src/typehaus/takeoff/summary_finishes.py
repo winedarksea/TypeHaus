@@ -65,13 +65,14 @@ def room_finish_schedule(inputs: SummaryInputs) -> SummaryTable:
 
 
 def wall_tile(inputs: SummaryInputs) -> SummaryTable:
-    from typehaus.emit.trade_rules import material_trade
+    from typehaus.emit.trade_rules import material_trade, stated_trades
 
     model = inputs.model
     materials = {m.tag: m for m in model.plan.library.materials}
+    stated = stated_trades(model.plan.library)
     areas: dict[tuple[str, str], float] = defaultdict(float)
     for paneling in model.panelings:
-        if material_trade(paneling.material_ref) == "tile":
+        if material_trade(paneling.material_ref, stated) == "tile":
             areas[(paneling.room or "—", paneling.material_ref)] += paneling.area_m2
     return SummaryTable("wall-tile", "Wall tile", ("Room", "Tile", "Net SF"),
                         tuple((room, _name(materials, ref), sqft(area))

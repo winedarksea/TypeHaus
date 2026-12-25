@@ -57,6 +57,7 @@ MATERIALS_EXTERIOR_DARKS = [
     # Styro lists Concrete Grey and White as stock; the other colours are special order.
     # Keep the legacy tag so assembly, price, task and section-golden join keys stay stable.
     Material(tag="foundation-coating-acrylic-tinted",
+        trade="paint",
              name='Styro Industries Tuff II Concrete Grey acrylic foundation coating over mesh (1/8")',
              r_per_inch=0.0, density=1400.0, vapor_permeance_perms=5.0, coating=True,
              hatch="concrete", color="#8e8f8c",

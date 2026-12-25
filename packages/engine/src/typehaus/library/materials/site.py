@@ -11,6 +11,7 @@ MATERIALS: tuple[Material, ...] = (
     # compacts better, is the wrong material for the job.
     Material(
         tag="capillary-break-stone",
+        trade="earth",
         name="Consolidated open-graded stone (capillary break, #57)",
         r_per_inch=0.0,
         density=1600.0,
@@ -33,6 +34,7 @@ MATERIALS: tuple[Material, ...] = (
     # a wall bearing on it, rather than a capillary break or a bearing prep under one.
     Material(
         tag="footing-crushed-stone",
+        trade="earth",  # the excavator's crew, hole and compactor; nothing is poured
         name="Consolidated angular crushed stone footing (IRC R403.4.1)",
         r_per_inch=0.0,
         density=1600.0,
@@ -46,6 +48,7 @@ MATERIALS: tuple[Material, ...] = (
     ),
     Material(
         tag="rootzone-sand",
+        trade="landscaping",
         name='USGA rootzone sand, 12" placed',
         density=1600.0,
         hatch="earth",
@@ -55,6 +58,7 @@ MATERIALS: tuple[Material, ...] = (
     ),
     Material(
         tag="usga-choker-sand",
+        trade="landscaping",
         name='USGA intermediate (choker) sand, 2" placed',
         density=1600.0,
         hatch="earth",
@@ -64,6 +68,7 @@ MATERIALS: tuple[Material, ...] = (
     ),
     Material(
         tag="usga-bridging-gravel",
+        trade="landscaping",
         name='USGA bridging gravel, 3/8"',
         density=1600.0,
         hatch="gravel",
@@ -92,6 +97,7 @@ MATERIALS: tuple[Material, ...] = (
     # stone, and the base a walk or drive slab is placed on.
     Material(
         tag="mndot-class-5-base",
+        trade="earth",
         name="MnDOT Class 5 aggregate base, compacted",
         r_per_inch=0.0,
         density=2100.0,

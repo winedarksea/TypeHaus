@@ -7,7 +7,7 @@ from typehaus.emit.trade_rules import layer_trade
 PAINTED_METAL_SURFACE = (0.45, 0.05)  # roughness, metallic factor; PVDF is a dielectric paint
 
 
-def add_profiled_wall_surfaces(scene, wall, closures, authored, lod):
+def add_profiled_wall_surfaces(scene, wall, closures, authored, lod, stated=None):
     items = []
     if not (lod == "framed" and wall.members):
         for layer in wall.body_layers():
@@ -16,7 +16,7 @@ def add_profiled_wall_surfaces(scene, wall, closures, authored, lod):
                     (
                         layer.surface_mesh,
                         _layer_color(layer, authored),
-                        layer_trade(layer.function, "wall", layer.material_ref),
+                        layer_trade(layer.function, "wall", layer.material_ref, stated),
                         layer.material_ref,
                     )
                 )

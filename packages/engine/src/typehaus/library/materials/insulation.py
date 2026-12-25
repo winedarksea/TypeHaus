@@ -166,6 +166,7 @@ MATERIALS: tuple[Material, ...] = (
     ),
     Material(
         tag="pet-felt-panel",
+        trade="carpentry",
         name='PET acoustic felt panel, 1/2" (9mm+ compressed)',
         r_per_inch=3.5,
         density=200.0,

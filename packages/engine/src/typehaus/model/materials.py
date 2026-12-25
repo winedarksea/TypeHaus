@@ -78,6 +78,9 @@ class Material(HausModel):
     # brick, stone). Bearing, sills, anchors and veneer read it, never the tag, so a
     # house's own mix or brick states it. A finish that only looks like one leaves it unset.
     mineral_body: Literal["concrete", "masonry"] | None = None
+    # Who installs it: a trade of ``emit/trades.py``, for a material whose name does not say
+    # (``emit/trade_rules.material_trade``). None reads the tag's generic words, then the layer.
+    trade: str | None = None
     # How far a laid wall of this unit moves unrestrained, per unit length (moisture, freezing
     # and thermal): 0.0009 for clay brick (BIA Technical Note 18). A veneer's soft joints are
     # sized off it; None is unread, so its joints are UNKNOWN.

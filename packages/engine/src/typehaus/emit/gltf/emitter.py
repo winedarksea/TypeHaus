@@ -81,9 +81,9 @@ from typehaus.emit.trade_rules import (
     MEMBER_CATEGORY_TRADE,
     RECORD_FAMILY_TRADES,
     assembly_trades,
-    solid_trades,
+    resolved_solid_trades,
+    stated_trades,
 )
-from typehaus.resolve.assembly_material import solid_trade_material
 from typehaus.resolve.geometry_build import wall_trades
 from typehaus.resolve.geometry_ir import GBox
 from typehaus.resolve.geometry_millwork import window_stool_prism
@@ -92,11 +92,6 @@ from typehaus.resolve.model_wall_skin import skin_of
 from typehaus.resolve.room_floor import finish_part_top, room_finished_floor_elevation
 from typehaus.resolve.slab_fall import solid_mesh
 from typehaus.resolve.sweep import sweep_legs
-
-
-def _solid_trades(model: ResolvedModel, solid) -> tuple[str, ...]:
-    """The solid's trade set: its category, re-filed by what it is made of."""
-    return solid_trades(solid.category, solid_trade_material(model.plan, solid))
 
 
 def emit_gltf_dict(model: ResolvedModel, lod: str = "core") -> tuple[dict, bytes]:
@@ -131,8 +126,9 @@ def emit_gltf_dict(model: ResolvedModel, lod: str = "core") -> tuple[dict, bytes
         for member in skins:
             if member.surface_mesh is None:
                 _add_member(body, member, authored)
-        add_profiled_wall_surfaces(scene, wall, skins, authored, lod)
-        scene.add_object(body, wall_trades(wall), kind="wall", uid=wall.uid)
+        add_profiled_wall_surfaces(scene, wall, skins, authored, lod,
+                                   stated_trades(model.plan.library))
+        scene.add_object(body, wall_trades(wall, model.plan), kind="wall", uid=wall.uid)
         if wall.members:
             framing = _MeshBuilder()
             for member in wall.members:
@@ -249,7 +245,8 @@ def emit_gltf_dict(model: ResolvedModel, lod: str = "core") -> tuple[dict, bytes
             elif solid.category == "cladding_trim" and solid.material not in ("rubber", "epdm"):
                 # painted coil, like the skin it trims; a rubber closure stays generic
                 surfaces = {color: PAINTED_METAL_SURFACE}
-            scene.add_object(mb, _solid_trades(model, solid), kind="solid", uid=solid.uid,
+            scene.add_object(mb, resolved_solid_trades(model.plan, solid), kind="solid",
+                             uid=solid.uid,
                              category=solid.category,
                              material_surfaces=surfaces,
                              host_ref=solid.host_ref if snow_component else None,
@@ -259,7 +256,8 @@ def emit_gltf_dict(model: ResolvedModel, lod: str = "core") -> tuple[dict, bytes
             color = _solid_color(model, solid)
             for start, end in legs:
                 mb.add_gbox(GBox(corners_bottom=start, corners_top=end), color)
-            scene.add_object(mb, _solid_trades(model, solid), kind="solid", uid=solid.uid,
+            scene.add_object(mb, resolved_solid_trades(model.plan, solid), kind="solid",
+                             uid=solid.uid,
                              category=solid.category)
         elif solid.outline:
             mb = _MeshBuilder()
@@ -267,7 +265,8 @@ def emit_gltf_dict(model: ResolvedModel, lod: str = "core") -> tuple[dict, bytes
                                                 solid.z1_m, _solid_color(model, solid))
             # Not every solid is a pour: a standalone beam or post is framing, a routed pipe
             # run is plumbing, a cast column is concrete (→ emit/trade_rules.py).
-            scene.add_object(mb, _solid_trades(model, solid), kind="solid", uid=solid.uid,
+            scene.add_object(mb, resolved_solid_trades(model.plan, solid), kind="solid",
+                             uid=solid.uid,
                              category=solid.category, host_ref=solid.host_ref,
                              material_ref=solid.material)
 

@@ -17,6 +17,7 @@ TREX_ENHANCE_BASICS_PRODUCT = Product(
 )
 TREX_ENHANCE_BASICS = Material(
     tag="trex-enhance-basics",
+        trade="framing",
     product_ref=TREX_ENHANCE_BASICS_PRODUCT.tag,
     name="Trex Enhance Basics composite decking (Tide Pool, square edge)",
     r_per_inch=1.0,

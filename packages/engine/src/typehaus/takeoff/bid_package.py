@@ -28,7 +28,7 @@ from typehaus.takeoff.cost_codes import cost_code
 from typehaus.takeoff.framing_views import framing_left_out
 from typehaus.takeoff.labels import EMPTY_LABELS, LabelIndex, describe, lumber_label
 from typehaus.takeoff.lumber_order import stock_lines
-from typehaus.takeoff.solid_sections import SOLID_SECTIONS
+from typehaus.takeoff.solid_sections import SOLID_SECTIONS, STATED_TRADE
 from typehaus.takeoff.trade_sheets import detail_trades, views_for
 
 BUILDING = "building"
@@ -78,7 +78,7 @@ def _shaped_quantity(item: BomRow, trade: str, default_unit: str) -> tuple[float
             return round(float(row.get("volume_cuft") or 0) * _BF_PER_CUFT, 1), "bf"
         return float(row.get("plan_area_sqft") or 0), "SF"
     if item.section == "wall_structure":
-        mat_trade = material_trade(material)
+        mat_trade = material_trade(material, row.get(STATED_TRADE))
         if mat_trade in ("masonry", "landscaping", "siding"):
             return float(row.get("net_area_sqft") or 0), "SF"
         if mat_trade == "framing":

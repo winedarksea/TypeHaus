@@ -77,6 +77,7 @@ MATERIALS: tuple[Material, ...] = (
     ),
     Material(
         tag="cabinet-plywood",
+        trade="carpentry",
         name='Paint-grade veneer-core hardwood plywood (nominal 5/8")',
         r_per_inch=1.25,
         density=610.0,

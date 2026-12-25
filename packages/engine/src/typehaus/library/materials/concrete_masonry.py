@@ -49,6 +49,7 @@ MATERIALS: tuple[Material, ...] = (
     ),
     Material(
         tag="retaining-block",
+        trade="landscaping",
         name="Segmental concrete retaining-wall block",
         r_per_inch=0.08,
         density=2200.0,

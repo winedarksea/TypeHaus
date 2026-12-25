@@ -29,6 +29,7 @@ _BASE_ROWS: tuple[Material, ...] = (
     # and non-compliance voids the warranty.
     Material(
         tag="pvc-panel",
+        trade="carpentry",
         name='Solid PVC T&G wall/ceiling panel (1/2")',
         r_per_inch=1.0,
         density=700.0,
@@ -282,6 +283,7 @@ _BASE_ROWS: tuple[Material, ...] = (
     ),
     Material(
         tag="aluminum-extrusion",
+        trade="mechanical",  # an equipment stand, set with the unit on it
         name="Extruded aluminium glazing bar / channel",
         r_per_inch=0.0007,
         density=2700.0,
@@ -303,6 +305,7 @@ _BASE_ROWS: tuple[Material, ...] = (
     ),
     Material(
         tag="sauna-shiplap",
+        trade="carpentry",
         name="Basswood/aspen shiplap sauna liner (5/4)",
         r_per_inch=1.3,
         permeability_perm_in=20.0,
