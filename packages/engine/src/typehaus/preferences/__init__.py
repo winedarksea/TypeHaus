@@ -13,6 +13,7 @@ from typehaus.jurisdictions import DEFAULT_PROFILE_NAME, JurisdictionProfile, ge
 from typehaus.preferences.load import load_preferences
 from typehaus.preferences.model import (
     FramingPreferences,
+    HouseStandards,
     MepPreferences,
     PlumbingPreferences,
     Preferences,
@@ -23,9 +24,9 @@ from typehaus.preferences.model import (
 from typehaus.preferences.settings_file import PreferencesError
 
 __all__ = [
-    "FramingPreferences", "MepPreferences", "PlumbingPreferences", "Preferences",
-    "PreferencesError", "PrintPreferences", "ReferenceUnderlay", "StructuralPreferences",
-    "load_preferences", "resolve_profile",
+    "FramingPreferences", "HouseStandards", "MepPreferences", "PlumbingPreferences",
+    "Preferences", "PreferencesError", "PrintPreferences", "ReferenceUnderlay",
+    "StructuralPreferences", "load_preferences", "resolve_profile",
 ]
 
 

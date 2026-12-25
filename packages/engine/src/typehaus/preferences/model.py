@@ -249,6 +249,16 @@ class StructuralPreferences:
     soil_subgrade_basis: str = ""
 
 
+@dataclass
+class HouseStandards:
+    """``[standards]``: what this owner holds the house to beyond the code. Off unless asked for."""
+
+    #: A heat alarm in each garage (``advisory.garage_heat_alarm``).
+    garage_heat_alarm: bool = False
+    #: The IBHS FORTIFIED Roof checklist (``structural.fortified_roof_*``).
+    fortified_roof: bool = False
+
+
 @dataclass(frozen=True)
 class PrintPreferences:
     """``[print]`` from ``preferences.toml`` — what the composed set says about itself.
@@ -337,6 +347,7 @@ class Preferences:
     plumbing: PlumbingPreferences = field(default_factory=PlumbingPreferences)
     mep: MepPreferences = field(default_factory=MepPreferences)
     structural: StructuralPreferences = field(default_factory=StructuralPreferences)
+    standards: HouseStandards = field(default_factory=HouseStandards)
     underlays: tuple[ReferenceUnderlay, ...] = ()
     print_options: PrintPreferences = field(default_factory=PrintPreferences)
     #: ``[checks] suppress`` from the house's ``preferences.toml``. Two forms, and the second

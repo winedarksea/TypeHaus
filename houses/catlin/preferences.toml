@@ -419,6 +419,11 @@ right_in = 5.0
 bottom_in = 1.0
 
 
+# What this house holds itself to beyond the code.
+[standards]
+garage_heat_alarm = true
+fortified_roof = true
+
 # --- decided advisories -------------------------------------------------------------------
 #
 # `suppress` takes a bare `check.id` (silence the rule everywhere) or `check.id:ELEMENT-TAG`

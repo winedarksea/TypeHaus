@@ -1,10 +1,10 @@
-"""ADVISORY — the owner's garage heat alarm, a house standard rather than a code line.
+"""ADVISORY — a heat alarm in the garage: a house standard, not a code line, graded where the
+house asks for it (``preferences.toml`` ``[standards] garage_heat_alarm``).
 
 Minnesota's residential code (Minn. R. 1309, the 2018 IRC as amended, read on UpCodes
 2026-11-14) asks for no heat alarm anywhere: R314 is smoke alarms, R315 carbon monoxide, and
 neither names a garage heat detector. Washington's amendment to R314 adds one in a new
-attached garage; this house keeps one in its detached garage by choice (owner, 2026-11-14),
-so it is graded here without a code citation, like the ESS closet's heat alarm.
+attached garage. So it is graded here without a code citation, like the ESS closet's.
 """
 
 from __future__ import annotations
@@ -22,6 +22,8 @@ _CID = "advisory.garage_heat_alarm"
 @check(Tier.ADVISORY, _CID)
 def garage_heat_alarm(ctx: CheckContext) -> list[Finding]:
     """Each garage carries a heat alarm (owner standard)."""
+    if not ctx.preferences.standards.garage_heat_alarm:
+        return [_na(_CID, "the house does not ask for one ([standards] garage_heat_alarm)")]
     garages = [room for room in ctx.model.rooms if room.occupancy == Occupancy.GARAGE.value]
     if not garages:
         return [_na(_CID, "no room is a garage")]

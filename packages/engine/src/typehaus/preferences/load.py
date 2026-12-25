@@ -14,6 +14,7 @@ from typing import Any
 from typehaus.preferences.jurisdiction_file import house_profile
 from typehaus.preferences.model import (
     FramingPreferences,
+    HouseStandards,
     MepPreferences,
     PlumbingPreferences,
     Preferences,
@@ -26,11 +27,12 @@ from typehaus.preferences.settings_file import SettingsFile
 
 _FILE = SettingsFile("preferences.toml")
 #: ``Preferences`` fields that are not ``[envelope]`` keys.
-_NOT_ENVELOPE = {"framing", "plumbing", "mep", "structural", "underlays", "print_options",
-                 "suppressed", "staged", "jurisdiction", "place", "min_partition_stc"}
+_NOT_ENVELOPE = {"framing", "plumbing", "mep", "structural", "standards", "underlays",
+                 "print_options", "suppressed", "staged", "jurisdiction", "place",
+                 "min_partition_stc"}
 #: ``[units]`` is a statement for the reader; the engine takes nothing from it.
 _TABLES = ("project", "envelope", "framing", "plumbing", "structural", "mep", "acoustics",
-           "checks", "print", "underlay", "units")
+           "standards", "checks", "print", "underlay", "units")
 _UNDERLAY_REQUIRED = ("path", "storey", "width_m", "height_m")
 _STAMP_KEYS = ("width_in", "height_in", "right_in", "bottom_in")
 
@@ -65,6 +67,7 @@ def _read(house_dir: Path) -> Preferences:
         mep=_FILE.record(MepPreferences, _FILE.table(data, "mep"), "[mep]"),
         structural=_FILE.record(StructuralPreferences, _FILE.table(data, "structural"),
                                 "[structural]"),
+        standards=_FILE.record(HouseStandards, _FILE.table(data, "standards"), "[standards]"),
         underlays=tuple(_underlay(row, f"[[underlay]] entry {n}") for n, row
                         in enumerate(_FILE.rows(data, "underlay", "[[underlay]]"), start=1)),
         print_options=_print(_FILE.table(data, "print")),

@@ -95,6 +95,7 @@ Leave out a key to take the default. A misspelled key is an error.
 | `[envelope]` | window U-factor, airtightness (`ach50`, or `cfm50` from a test), indoor temperature and humidity |
 | `[acoustics]` | `min_partition_stc`, the quietest-wall target between bedrooms and noisy rooms |
 | `[framing]`, `[structural]`, `[plumbing]`, `[mep]` | limits and allowances for those checks |
+| `[standards]` | what you want graded beyond the code, each off until you set it `true`: `garage_heat_alarm`, `fortified_roof` (the IBHS checklist) |
 | `[checks]` | `suppress`: a check id, or `"check.id:TAG"` for one element. Say why beside it. A permit line with a FAIL or UNKNOWN suppressed prints open, with the number set aside. |
 | `[checks.staged]` | `"check.id" = "why"`: takes a check off this house's permit gate until somebody else's figure is in hand (the panel's fault current, a surge arrester's label, a spa nobody has chosen). The place's profile lists which checks may be. |
 | `[print]` | sheet grouping and stamps ([permit-prints.md](permit-prints.md)) |
