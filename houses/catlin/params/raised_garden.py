@@ -324,9 +324,13 @@ _CAPPED = dict(bottom_elevation=_CAPPED_BASE)
 # if the scope is ever cut.
 # The wash is a coating (no depth), so the washed legs sit on their node lines unaligned.
 _APRON_WASHED = dict(_APRON, assembly="RETAINING_BLOCK_12_WASHED")
-_APRON_SOUTH = dict(_APRON_WASHED, **_CAPPED, srw=ab_gravity_wall("FB-SG-S"))
-_APRON_WEST = dict(_APRON_WASHED, **_CAPPED, srw=ab_gravity_wall("FB-SG-W2"))
-_APRON_EAST = dict(_APRON_WASHED, **_CAPPED, srw=ab_gravity_wall("FB-SG-E2"))
+#: What this house commits to building under and behind the chart row.
+_BUILT = dict(founding_compaction_pct=95.0,
+              drain_pipe="4 in perforated pipe in filter sock, level at the back of the "
+                         "wall-rock base")
+_APRON_SOUTH = dict(_APRON_WASHED, **_CAPPED, srw=ab_gravity_wall("FB-SG-S", **_BUILT))
+_APRON_WEST = dict(_APRON_WASHED, **_CAPPED, srw=ab_gravity_wall("FB-SG-W2", **_BUILT))
+_APRON_EAST = dict(_APRON_WASHED, **_CAPPED, srw=ab_gravity_wall("FB-SG-E2", **_BUILT))
 
 # ** THE RETURNS RETAIN TO THE NORTH YARD, NOT THE SOUTH ONE (2026-09-22). ** `_APRON`'s
 # differential is the south yard's at -3'-4"; each return's yard face looks at the north bench
@@ -334,8 +338,10 @@ _APRON_EAST = dict(_APRON_WASHED, **_CAPPED, srw=ab_gravity_wall("FB-SG-E2"))
 # old 40" overtopped the 4'-0" wall by 4"/3" (a MISMATCH the free body capped). Not taken: two
 # SpotElevations on the bench at -3'-4" (site-wide blast radius); raised_garden_srw.md §4. Both
 # returns are chart legs now (exposure 36" / 37" incl. cap, §10).
-_APRON_RETURN_W = dict(_APRON, unbalanced_fill=inch(36), **_CAPPED, srw=ab_gravity_wall("FB-SG-W2"))
-_APRON_RETURN_E = dict(_APRON, unbalanced_fill=inch(37), **_CAPPED, srw=ab_gravity_wall("FB-SG-E2"))
+_APRON_RETURN_W = dict(_APRON, unbalanced_fill=inch(36), **_CAPPED,
+                        srw=ab_gravity_wall("FB-SG-W2", **_BUILT))
+_APRON_RETURN_E = dict(_APRON, unbalanced_fill=inch(37), **_CAPPED,
+                        srw=ab_gravity_wall("FB-SG-E2", **_BUILT))
 
 WALLS = [
     # The south leg keeps W-RG-BLOCK's tag *and* its uid: the tag is what the energy and

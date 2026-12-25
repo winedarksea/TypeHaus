@@ -54,12 +54,11 @@ AB_GRAVITY_ROW_LEVEL_CLAY = PublishedSpan(
     page="10")
 
 
-def ab_gravity_wall(drain_outlet_ref: str, *, batter_deg: float = 12.0,
-                    founding_compaction_pct: float = 95.0,
-                    drain_pipe: str = "4 in perforated pipe in filter sock, level at the back "
-                                      "of the wall-rock base") -> SegmentalWallSpec:
+def ab_gravity_wall(drain_outlet_ref: str, *, founding_compaction_pct: float, drain_pipe: str,
+                    batter_deg: float = 12.0) -> SegmentalWallSpec:
     """AB Stones held to the Table 1.3 section; ``structural.srw_gravity_chart`` compares each
-    condition with what is drawn. ``drain_outlet_ref`` names where the base drain leaves."""
+    condition with what is drawn. The compaction, the drain pipe and its outlet are what this
+    builder commits to, so none has a default."""
     return AB_STONES_12.model_copy(update={
         "batter_deg": batter_deg, "cap": "AB Capstone",
         "published": AB_GRAVITY_ROW_LEVEL_CLAY,
