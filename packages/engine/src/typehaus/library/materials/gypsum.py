@@ -30,6 +30,8 @@ MATERIALS: tuple[Material, ...] = (
         tag="gwb-x",
         name="Type X gypsum board",
         r_per_inch=0.9,
+        # ASCE 7-16 Table C3.1-1a's gypsum board row, as `gwb`.
+        density=846.0,
         permeability_perm_in=18.8,
         gypsum_type="type-x",
         gypsum_facer="paper",
@@ -60,6 +62,8 @@ MATERIALS: tuple[Material, ...] = (
         tag="gwb-ar",
         name="Abuse-resistant gypsum board",
         r_per_inch=0.9,
+        # ASCE 7-16 Table C3.1-1a's gypsum board row, as `gwb`.
+        density=846.0,
         permeability_perm_in=18.8,
         gypsum_type="regular",
         gypsum_facer="paper",
@@ -76,6 +80,8 @@ MATERIALS: tuple[Material, ...] = (
         tag="gwb-mr",
         name="Mold-resistant gypsum board",
         r_per_inch=0.9,
+        # ASCE 7-16 Table C3.1-1a's gypsum board row, as `gwb`.
+        density=846.0,
         permeability_perm_in=18.8,
         gypsum_type="regular",
         gypsum_facer="paper",
@@ -92,6 +98,8 @@ MATERIALS: tuple[Material, ...] = (
         tag="gwb-glass-mat",
         name="Glass-mat gypsum tile backer",
         r_per_inch=1.12,
+        # 2.0 lb/SF at 1/2" (the guide below) = 769 kg/m3.
+        density=769.0,
         vapor_permeance_perms=1.5,
         gypsum_type="regular",
         gypsum_facer="glass-mat",

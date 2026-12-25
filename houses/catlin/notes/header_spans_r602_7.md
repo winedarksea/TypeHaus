@@ -216,6 +216,13 @@ duration, so the snow case is read conservatively as well. `main_floor_truss_bas
 3,205 with 12/15 dead and 30 psf attic live. The full D + L + S sum, 3,888, is not a load
 combination.
 
+**2026-12-25, walls above by their own layers.** The engine now weighs every wall in the stack
+(before, one with an unweighed board fell back to 10 psf, and a variant wall's studs weighed as a
+solid plank). `W-M-C1`: 5 1/2" LSL 650 kg/m3 x 0.23 = 4.28 psf over 10'; two 1/2" boards 4.40 +
+channel 0.15 psf over 9' = 42.8 + 41.0 = 84 plf, 82 net of the lining cut at the wall ends. With 65
+plf on each of the two storeys over it, **212 plf** at D-B-GYM: D 1,022, D + L **3,182 plf**, d/c
+0.88. D-B-SAUNA: 231 plf (the plant room's humid wall is 83), 3,201 plf, 0.59.
+
 | | clear | jacks, bearing | c-c | row | d/c |
 |---|---|---|---|---|---|
 | D-B-SAUNA | 26.24" | 2, 3" | 29.24" = 2.44' | 3 ft: 5,395 plf, min end bearing 2.1" | 0.60 |

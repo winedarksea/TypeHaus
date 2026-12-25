@@ -118,14 +118,13 @@ def test_the_stack_reads_a_line_load(catlin_plan, catlin_model_ro):
     index = LoadIndex.of(catlin_plan, catlin_model_ro)
     niche = _condition(index, catlin_model_ro, "AO-M-FIRE-NICHE")
     assert niche.point_loads == () and niche.strips == ()
-    # note §5b: 18' of roof and three floors, D + L governs. Walls above now 265 plf, not the
-    # note's 288: gypsum takes its ASCE 7-16 C3.1-1a weight and coatings weigh nothing
-    # (plans/starter-cape-catlin-fallout.md, W6-C).
+    # note §5b: 18' of roof and three floors, D + L governs. Walls above are 212 plf
+    # by their own layers (note's 2026-12-25 paragraph), not its first 288 at 10 psf.
     ctx = SimpleNamespace(plan=catlin_plan, model=catlin_model_ro)
     load = header_line_load(ctx, index, catlin_model_ro.wall("W-B-CS3"),
                             _condition(index, catlin_model_ro, "D-B-GYM"))
-    assert (load.dead_plf, load.live_plf, load.snow_plf) == pytest.approx((1075, 2160, 630), abs=2)
-    assert load.governing_plf == pytest.approx(3235, abs=2)
+    assert (load.dead_plf, load.live_plf, load.snow_plf) == pytest.approx((1022, 2160, 630), abs=2)
+    assert load.governing_plf == pytest.approx(3182, abs=2)
 
 
 class _Unauthored:

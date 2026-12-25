@@ -75,6 +75,8 @@ class _Layer:
 
 
 class _Wall:
+    assembly = "A"
+
     def __init__(self, tag, layers, axis, z0_m, z1_m, thickness_m=0.3) -> None:
         self.tag = tag
         self.axis = axis
@@ -116,7 +118,8 @@ def _ctx(guard_layers, *, floor_outline=None, support_wall=None, allowance=50.0)
                            assembly="A", guard=True)
     return SimpleNamespace(
         plan=SimpleNamespace(all_elements=lambda: [element],
-                             library=SimpleNamespace(materials=_MATERIALS)),
+                             library=SimpleNamespace(materials=_MATERIALS,
+                                                     resolve_assembly=lambda tag: None)),
         model=SimpleNamespace(walls=walls, floors=floors, solids=[]),
         preferences=Preferences(structural=StructuralPreferences(
             max_guard_dead_load_on_wood_plf=allowance)),
@@ -165,7 +168,8 @@ def test_nothing_under_the_guard_reports_unknown():
 def test_a_house_with_no_guard_wall_reports_not_applicable():
     ctx = SimpleNamespace(
         plan=SimpleNamespace(all_elements=lambda: [],
-                             library=SimpleNamespace(materials=_MATERIALS)),
+                             library=SimpleNamespace(materials=_MATERIALS,
+                                                     resolve_assembly=lambda tag: None)),
         model=SimpleNamespace(walls=[], floors=[], solids=[]),
         preferences=Preferences(),
     )

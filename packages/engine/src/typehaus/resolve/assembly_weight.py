@@ -36,6 +36,10 @@ KG_PER_M_TO_PLF = 2.2046226218 / 3.2808398950
 #: Wood fraction of a framed layer that states no cavity fill to read one off. The field
 #: default elsewhere in the engine for 16" o.c. studs with plates, corners and jamb packs.
 _DEFAULT_FRAMING_FACTOR = 0.23
+#: kg/m3: a framed layer at or over this is steel, not lumber.
+_STEEL_DENSITY = 7000.0
+
+
 def dead_load_plf(ctx: Any, wall: Any, height_m: float) -> float | None:
     """``Σ(layer thickness × material density) × height``, in pounds per lineal foot.
 
@@ -47,11 +51,11 @@ def dead_load_plf(ctx: Any, wall: Any, height_m: float) -> float | None:
     materials = {material.tag: material for material in ctx.plan.library.materials}
     # ``ResolvedLayer`` carries no ``framing``: the stud layout is a property of the AUTHORED
     # layer, and a cavity fill resolves as its own layer rather than as a field on its host.
-    # So the framing factor is read back off the assembly, by layer name.
-    assembly = next((a for a in getattr(ctx.plan.library, "assemblies", ())
-                     if a.tag == getattr(wall, "assembly", None)), None)
+    # So the framing factor is read back off the assembly, by layer name. A variant's layers
+    # are its base's until resolved: unresolved, its studs would weigh as a solid plank.
+    assembly = ctx.plan.library.resolve_assembly(wall.assembly)
     authored = {getattr(layer, "name", ""): layer
-                for layer in (getattr(assembly, "layers", ()) if assembly else ())}
+                for layer in (assembly.layers if assembly else ())}
     # Slot regions share a depth, but each contributes its own height and mass.
     layers = wall.body_layers() if hasattr(wall, "body_layers") else wall.depth_layers()
     for layer in layers:
@@ -82,10 +86,16 @@ def dead_load_plf(ctx: Any, wall: Any, height_m: float) -> float | None:
                            if getattr(f, "framing_factor", None) is not None),
                           _DEFAULT_FRAMING_FACTOR)
             material = materials.get(layer.material_ref or "")
+            areal = getattr(material, "areal_density_kg_m2", None)
             density = getattr(material, "density", None)
-            if density is None:
+            if areal is not None:   # a spaced metal section's published weight
+                mass_per_length += areal * layer_height
+            # The framing factor is a WOOD fraction: a steel C-stud is a bent sheet, not 23%
+            # solid, so its line stays unweighed.
+            elif density is None or density >= _STEEL_DENSITY:
                 return None
-            mass_per_length += layer.thickness_m * density * factor * layer_height
+            else:
+                mass_per_length += layer.thickness_m * density * factor * layer_height
             for fill in fills:
                 fill_material = materials.get(getattr(fill, "material_ref", "") or "")
                 fill_density = getattr(fill_material, "density", None)

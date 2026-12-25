@@ -14,6 +14,8 @@ from typehaus.library.trim.kits import (
 from typehaus.model import Material
 from typehaus.quantities import inch, mm
 
+_KG_M2_PER_PSF = 4.88243
+
 _BASE_ROWS: tuple[Material, ...] = (
     # Solid PVC tongue-and-groove wall/ceiling panel (Trusscore-class): concealed screw
     # flange, mounts direct to furring, no cellulose substrate anywhere in it, third-party
@@ -59,6 +61,8 @@ _BASE_ROWS: tuple[Material, ...] = (
         name="Standing-seam steel",
         r_per_inch=0.0,
         density=7800.0,
+        # 1.19 psf: Metal Sales Image II CTR, section properties, 24 ga x 16".
+        areal_density_kg_m2=1.19 * _KG_M2_PER_PSF,
         vapor_permeance_perms=0.0,
         hatch="metal",
         color="#6b7076",
@@ -378,7 +382,6 @@ _BASE_ROWS: tuple[Material, ...] = (
 _BY_TAG = {m.tag: m for m in _BASE_ROWS}
 _SEAM = _BY_TAG["standing-seam"]
 _CORRUGATED = _BY_TAG["corrugated-panel-26"]
-_KG_M2_PER_PSF = 4.88243
 # PBR weights: Metal Sales PBR-Panel Install Guide 4/2024, section properties.
 _PBR = {
     "finish": "ribbed-panel", "exposed_fastener": True, "module_width": inch(36),
@@ -400,8 +403,9 @@ _VARIANTS: tuple[Material, ...] = (
                   "movement); building-science values as `standing-seam`"}),
     _SEAM.model_copy(update={
         "tag": "standing-seam-nailstrip-26", "name": "Nail-strip standing-seam steel, 26 ga.",
+        "areal_density_kg_m2": 0.92 * _KG_M2_PER_PSF,
         "source": "26 ga. PVDF-coated steel, nail-strip seam; building-science values as "
-                  "`standing-seam`"}),
+                  "`standing-seam`; 0.92 psf per the Metal Sales Image II CTR, 26 ga x 16\""}),
     _SEAM.model_copy(update={
         "tag": "pbr-panel-26", "name": "PBR exposed-fastener steel panel, 26 ga.", **_PBR,
         "areal_density_kg_m2": 0.84 * _KG_M2_PER_PSF,
