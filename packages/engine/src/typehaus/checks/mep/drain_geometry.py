@@ -15,7 +15,7 @@ another sixty.
 
 from __future__ import annotations
 
-from typehaus.checks._authoring import defect
+from typehaus.checks._authoring import defect, recommendation
 from typehaus.checks._authoring import failed as _fail
 from typehaus.checks._authoring import not_applicable as _na
 from typehaus.checks._authoring import passed as _pass
@@ -336,7 +336,7 @@ def drain_slope_margin(ctx: CheckContext) -> list[Finding]:
         if margin >= floor - 1e-9:
             out.append(_pass(cid, held, (run.tag,)))
         else:
-            out.append(defect(
+            out.append(recommendation(
                 cid,
                 f"{held} — under the {floor:.4g}\"/ft this house asks a drain to keep in "
                 "hand. A rigid standoff is stepped about an inch every four feet and the "

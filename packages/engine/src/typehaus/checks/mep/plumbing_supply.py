@@ -13,7 +13,7 @@ from typehaus.checks._authoring import passed as _pass
 from typehaus.checks._authoring import unknown as _unknown
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.checks.soil import governing_frost_depth_in
-from typehaus.findings import Finding, defect
+from typehaus.findings import Finding, defect, recommendation
 from typehaus.model.enums import PipeAccessoryKind, PipeSystem, Service
 from typehaus.model.fixture_class import HYDRANTS
 from typehaus.model.placeable_symbols.symbol_classes import fixture_class
@@ -308,7 +308,7 @@ def pipe_material_preference(ctx: CheckContext) -> list[Finding]:
             have = f"{(run.finish + ' ') if run.finish else ''}{run.material or 'unstated'}"
             want = want_material if not finish_applies else (
                 f"{(want_finish + ' ') if want_finish else ''}{want_material}")
-            out.append(defect(
+            out.append(recommendation(
                 cid, f"{run.tag} runs exposed under the cast deck {host} and is {have}; "
                      f"the house's rule for supply pipe on concrete is {want} "
                      "(preferences.toml [plumbing])",

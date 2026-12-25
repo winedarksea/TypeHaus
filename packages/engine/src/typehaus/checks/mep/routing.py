@@ -62,7 +62,8 @@ void-spanner. The joist line is where "in this floor" honestly stops.
 The tier is ADVISORY, not CODE. No IRC section says "do not run conduit across a stairwell";
 it is a buildability rule, and there is no citation to hang a ``PermitItemSpec`` on. But
 ``CheckReport.counts()`` counts any ``Result.FAIL`` regardless of severity, so an ADVISORY FAIL
-still breaks a 0-FAIL gate — which is the intended weight.
+still breaks a 0-FAIL gate — which is the intended weight. Route efficiency is the exception:
+a long route is a cost, not a defect, and is reported as a recommendation.
 """
 
 from __future__ import annotations
@@ -71,7 +72,7 @@ from typing import Any
 
 from shapely.geometry import MultiLineString, Polygon
 
-from typehaus.checks._authoring import defect, passed, unknown
+from typehaus.checks._authoring import defect, passed, recommendation, unknown
 from typehaus.checks.mep.routing_geometry import M_TO_FT, run_polylines, run_radii, wall_cover
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
@@ -240,8 +241,8 @@ def run_over_void(ctx: CheckContext) -> list[Finding]:
 def run_route_efficiency(ctx: CheckContext) -> list[Finding]:
     """A run's developed length against the straight line between its own two ends.
 
-    Report-only in spirit and a FAIL in fact — the threshold is set where a house's own worst
-    honest route sits, so anything above it is genuinely a detour rather than a tight budget.
+    A recommendation: a long route works. The threshold is set where a house's own worst honest
+    route sits, so anything above it is genuinely a detour rather than a tight budget.
     Three things keep it from being noise:
 
     **The denominator is 3D.** A riser's endpoints coincide in plan; graded there, every one
@@ -292,7 +293,7 @@ def run_route_efficiency(ctx: CheckContext) -> list[Finding]:
         graded += 1
         if float(row["ratio"]) <= rules.max_run_developed_over_straight:
             continue
-        out.append(defect(
+        out.append(recommendation(
             cid,
             f"{row['kind']} run {row['tag']} develops {row['developed_ft']:.1f} ft to cover "
             f"{row['straight_ft']:.1f} ft of straight line — a ratio of {row['ratio']:.2f} "
@@ -302,7 +303,7 @@ def run_route_efficiency(ctx: CheckContext) -> list[Finding]:
             fix="`haus takeoff --runs` ranks every run this way and splits each length into "
                 "plan and rise, which is what says whether it wanders or climbs. A high ratio "
                 "can be the only legal route — check what is in the way before shortening it"))
-    if not any(finding.result is Result.FAIL for finding in out):
+    if not any(finding.result is Result.ADVISORY for finding in out):
         out.append(passed(cid, f"{graded} runs of {rules.min_graded_run_ft:.0f} ft or more are "
                                f"within {rules.max_run_developed_over_straight:.2f}x their "
                                "straight-line length", ()))

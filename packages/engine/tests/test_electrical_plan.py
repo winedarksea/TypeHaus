@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+from _helpers import recommendations
 
 from typehaus.emit.draw.electricalplan import build_electrical_plan, has_electrical_content
 from typehaus.emit.draw.scene import Symbol
@@ -408,7 +409,7 @@ def test_dark_sky_lighting_passes_on_the_catlin_house(catlin_model):
 
 def test_an_unshielded_cool_exterior_luminaire_is_reported(catlin_model):
     """Retype the garage-door light to the 4000K, unshielded shop light: both dark-sky
-    gradings fail on that one fixture — no cutoff, and over the CCT ceiling."""
+    gradings report that one fixture — no cutoff, and over the CCT ceiling."""
     from typehaus.checks.mep.lighting import dark_sky_lighting
     from typehaus.checks.registry import CheckContext, Preferences
     from typehaus.jurisdictions.minnesota import MN_2020
@@ -420,10 +421,10 @@ def test_an_unshielded_cool_exterior_luminaire_is_reported(catlin_model):
                    for element in catlin_model.plan.storey_elements("garage")])
     context = CheckContext(plan=patched, model=catlin_model, preferences=Preferences(),
                            profile=MN_2020)
-    failures = [f for f in dark_sky_lighting(context) if f.result.value == "fail"]
-    assert [f.element_tags for f in failures] == [("ED-G-EXT-LT-E",), ("ED-G-EXT-LT-E",)]
-    assert any("full-cutoff" in f.message for f in failures)
-    assert any("4000" in f.message for f in failures)
+    found = recommendations(dark_sky_lighting(context))
+    assert [f.element_tags for f in found] == [("ED-G-EXT-LT-E",), ("ED-G-EXT-LT-E",)]
+    assert any("full-cutoff" in f.message for f in found)
+    assert any("4000" in f.message for f in found)
 
 
 def test_the_wall_attached_peninsula_is_graded_as_a_peninsula(catlin_model):

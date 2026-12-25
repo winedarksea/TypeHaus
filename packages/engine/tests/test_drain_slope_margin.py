@@ -9,11 +9,11 @@ pitch. BLD-05's finding #2 is exactly that, and the model could not state it.
 from __future__ import annotations
 
 import pytest
-from _helpers import CATLIN, check_context
+from _helpers import CATLIN, check_context, recommendations
 
 from typehaus.checks.mep.drain_geometry import drain_slope_margin
 from typehaus.checks.registry import Preferences
-from typehaus.findings import Result, Severity
+from typehaus.findings import Result
 from typehaus.preferences import MepPreferences
 
 _CID = "mep.drain_slope_margin"
@@ -40,8 +40,7 @@ def test_the_engine_default_is_a_sixteenth(catlin_plan, catlin_model_ro) -> None
     """A quarter inch spread over the four feet a standoff is stepped at — and **not a code
     number**, which is the whole reason it is a preference."""
     assert MepPreferences().min_drain_slope_margin_in_per_ft == 0.0625
-    fails = [f for f in _run(catlin_plan, catlin_model_ro, 0.0625)
-             if f.result is Result.FAIL]
+    thin = recommendations(_run(catlin_plan, catlin_model_ro, 0.0625))
     # The current WC2 and second-storey WC routes add two more close-to-minimum slopes; the
     # 2026-10-01 north sewer exit put the main and both slab branches at exactly 1/4"/ft.
     # PR-B-ERV-COND left the list on 2026-10-17 and stays off it: >= 0.33"/ft to the utility sink.
@@ -58,8 +57,7 @@ def test_the_engine_default_is_a_sixteenth(catlin_plan, catlin_model_ro) -> None
     # 2026-11-25 (basement replan): PR-B-BATH-DRAIN retired and the WC's own arm now falls
     # 0.315"/ft, so two left the list; PR-B-SAUNA-DRAIN (the one 3" branch) stays at 1/4.
     # 2026-12-21 (bath mirrored): the shower (0.276) and the floor drain's 2" lead (0.300) joined.
-    assert len(fails) == 23
-    assert all(f.severity is Severity.WARN for f in fails), "ADVISORY, not a permit blocker"
+    assert len(thin) == 23
 
 
 @pytest.mark.catlin
@@ -70,7 +68,7 @@ def test_catlin_authors_zero_and_is_clean(catlin_plan, catlin_model_ro) -> None:
 
     assert load_preferences(CATLIN).mep.min_drain_slope_margin_in_per_ft == 0.0
     findings = _run(catlin_plan, catlin_model_ro)
-    assert not [f for f in findings if f.result is Result.FAIL]
+    assert not recommendations(findings)
     assert findings
 
 

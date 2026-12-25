@@ -75,10 +75,10 @@ def test_the_fallback_is_graded_once_per_body(soak):
     found = _mine(network_fallback(check_context(model=soak[1])))
     assert len(found) == 1 and found[0].result is Result.PASS, [f.message for f in found]
     assert set(found[0].element_tags) == {"FB-TEST-SOAK", "FB-TEST-PLAIN"}
-    # No overflow on any bed of the body: ONE FAIL for the body, not one per bed.
+    # No overflow on any bed of the body: ONE recommendation for the body, not one per bed.
     plan = soak_plan(soak=soak_bed(overflow_ref=None, overflow_invert=None))
     found = _mine(network_fallback(_ctx(plan, soak[1])))
-    assert len(found) == 1 and found[0].result is Result.FAIL
+    assert len(found) == 1 and found[0].result is Result.ADVISORY
 
 
 def test_an_overflow_back_into_the_same_body_is_no_fallback(soak):

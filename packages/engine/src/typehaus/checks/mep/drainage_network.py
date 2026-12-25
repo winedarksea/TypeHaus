@@ -21,12 +21,13 @@ its nineteen house perimeter rings were closed loops with no lead to anything.
 ADVISORY, like their siblings in ``drainage.py``, and for the same reason: a drainage chain
 that does not resolve may be an incomplete drawing set rather than a building that floods.
 It is still a FAIL — ``haus check`` exits 1 on one — because the alternative is a rule that
-nobody has to answer.
+nobody has to answer. The one exception is a disposal point that states no overflow at all:
+the chain is whole, and a second outfall is a recommendation.
 """
 
 from __future__ import annotations
 
-from typehaus.checks._authoring import advisory, defect, not_applicable
+from typehaus.checks._authoring import advisory, defect, not_applicable, recommendation
 from typehaus.checks._authoring import passed as _pass
 from typehaus.findings import Finding, Result
 from typehaus.model.mep import Sump
@@ -106,7 +107,8 @@ def network_fallback(ctx: CheckContext) -> list[Finding]:
     the fallback, and there is nothing to ask of it.
 
     The fallback must reach a **different** disposal point, which is the whole content of
-    the rule: a well whose overflow leads back to itself has answered nothing.
+    the rule: a well whose overflow leads back to itself has answered nothing. An overflow that
+    is stated and does not get there is a defect; none stated is a recommendation.
     """
     cid = "drainage.network_fallback"
     network = _network(ctx)
@@ -130,7 +132,8 @@ def network_fallback(ctx: CheckContext) -> list[Finding]:
                 break
         tags = tuple(sorted(body))
         if found is None:
-            out.append(defect(
+            grade = defect if heads else recommendation
+            out.append(grade(
                 cid, f"stone body {', '.join(tags)} has no fallback outfall: {problem}",
                 tags))
         else:
@@ -150,7 +153,8 @@ def network_fallback(ctx: CheckContext) -> list[Finding]:
         reached, path, problem = network.reaches_disposal(
             tag, first_hop=EdgeKind.OVERFLOW, not_being=tag)
         if not reached:
-            out.append(defect(
+            grade = defect if network.out_edges(tag, EdgeKind.OVERFLOW) else recommendation
+            out.append(grade(
                 cid, f"{tag} has no fallback outfall: {problem}. A soakaway in saturated "
                      f"soil and a pump with no power both stop taking water, and nothing "
                      f"says where it goes then",

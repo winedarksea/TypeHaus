@@ -10,7 +10,7 @@ two share nothing but the ``ElectricalDevice`` element kind.
 
 from __future__ import annotations
 
-from typehaus.checks._authoring import defect
+from typehaus.checks._authoring import defect, recommendation
 from typehaus.checks._authoring import not_applicable as _na
 from typehaus.checks._authoring import passed as _pass
 from typehaus.checks._authoring import unknown as _unknown
@@ -201,7 +201,7 @@ def dark_sky_lighting(ctx: CheckContext) -> list[Finding]:
         under_cover = (mount is not None
                        and getattr(mount.kind, "value", None) == "ceiling")
         if not under_cover and not getattr(product, "full_cutoff", False):
-            out.append(defect(
+            out.append(recommendation(
                 cid, "exterior luminaire " + element.tag + " uses " + product.tag
                      + ", which is not a full-cutoff fixture — it spills light above "
                      "the horizontal", (element.tag,)))
@@ -213,7 +213,7 @@ def dark_sky_lighting(ctx: CheckContext) -> list[Finding]:
                      + str(DARK_SKY_MAX_CCT_K) + "K ceiling cannot be checked",
                 (element.tag,)))
         elif cct > DARK_SKY_MAX_CCT_K:
-            out.append(defect(
+            out.append(recommendation(
                 cid, "exterior luminaire " + element.tag + " runs at " + str(cct)
                      + "K" + basis + ", over the " + str(DARK_SKY_MAX_CCT_K) + "K dark-sky ceiling",
                 (element.tag,)))
