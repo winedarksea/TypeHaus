@@ -9,7 +9,10 @@ import pytest
 from _helpers import HOUSES, HOUSE_IGNORE
 from fixtures.testland import TESTLAND, as_testland
 
+from typehaus.findings import HouseInputError
 from typehaus.server.watch import is_project_source_change
+from typehaus.source import PatchOp, WritebackError, fmt_house
+from typehaus.source.coordinator import ProjectCoordinator
 
 pytest.importorskip("fastapi")
 from fastapi.testclient import TestClient  # noqa: E402
@@ -50,6 +53,19 @@ def test_broken_house_is_served_and_recovers(house: Path, rel, tail, check_id) -
         (house / rel).write_text(good)
         client.post("/build")
         assert "storeys" in client.get("/model").json()
+
+
+def test_fmt_and_an_edit_refuse_a_half_typed_file_by_name_and_line(house: Path) -> None:
+    main = house / "plan/storeys/main.py"
+    line = main.read_text().count("\n") + 2
+    main.write_text(main.read_text() + "\nNODES = [\n")
+    before = {f: f.read_text() for f in house.rglob("*.py")}
+    with pytest.raises(HouseInputError, match=rf"never closed \(plan/storeys/main.py:{line}\)"):
+        fmt_house(house)
+    op = PatchOp("update", "Wall", "W-NONE", {"top": "8'"})
+    with pytest.raises(WritebackError, match=rf"never closed \(plan/storeys/main.py:{line}\)"):
+        ProjectCoordinator(house).can_route([op])
+    assert {f: f.read_text() for f in house.rglob("*.py")} == before
 
 
 def test_a_raising_resolver_is_a_finding_not_a_crash(house: Path, monkeypatch) -> None:

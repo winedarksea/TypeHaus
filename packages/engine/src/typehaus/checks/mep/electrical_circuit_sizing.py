@@ -272,6 +272,7 @@ _SMALL_CIRCUITS = (15, 20)
 def permissible_loads(ctx: CheckContext) -> list[Finding]:
     """210.23(B): cord-and-plug equipment <= 80%, fastened <= 50% on a mixed 15/20 A circuit."""
     from typehaus.takeoff.service_load import _connected_va
+    from typehaus.takeoff.unstated_loads import UNSTATED_FIX, load_unstated
 
     code = cite(NEC.BRANCH_LOAD_LIMITS)
     types = {t.tag: t for t in ctx.plan.library.equipment_types}
@@ -302,6 +303,11 @@ def permissible_loads(ctx: CheckContext) -> list[Finding]:
             out.append(unknown(_LOADS_CID, f"{circuit.tag}: {item.tag}'s type does not say "
                                            "cord-and-plug or fastened in place", tags,
                                code=code, fix="author EquipmentType.utilization_connection"))
+        elif load_unstated(ctx.model, circuit, on) and (
+                how == "cord_and_plug" or receptacles or lights):
+            out.append(unknown(_LOADS_CID, f"{circuit.tag}: no load is stated for {item.tag}, so "
+                                           "its share of the circuit cannot be read", tags,
+                               code=code, fix=UNSTATED_FIX))
         elif how == "cord_and_plug":
             verb = passed if share <= CORD_AND_PLUG_MAX + 1e-9 else failed
             out.append(verb(_LOADS_CID, f"{circuit.tag}: cord-and-plug {item.tag} is "

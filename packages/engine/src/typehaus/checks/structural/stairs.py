@@ -6,7 +6,7 @@ from shapely.geometry import Point
 
 from typehaus.checks._authoring import not_applicable
 from typehaus.checks._authoring import structural_advisory as _advisory
-from typehaus.checks.code.residential.stairless import one_level_reason
+from typehaus.checks.code.residential.stairless import one_level_reason, unproved
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result, Severity
 from typehaus.planmath import point_in_ring
@@ -84,7 +84,7 @@ def landing_post_bearing(ctx: CheckContext) -> list[Finding]:
         if (reason := one_level_reason(ctx)) is not None:
             return [not_applicable("structural.landing_post_bearing", reason)]
         return [Finding(severity=Severity.WARN, check_id="structural.landing_post_bearing",
-                        message="UNKNOWN — no stair landing posts to trace",
+                        message="UNKNOWN — " + unproved(ctx, "no stair landing posts to trace"),
                         result=Result.UNKNOWN)]
     out: list[Finding] = []
     for stair, post in posts:
@@ -141,7 +141,8 @@ def stair_riser_uniformity(ctx: CheckContext) -> list[Finding]:
         if (reason := one_level_reason(ctx)) is not None:
             return [not_applicable("structural.stair_riser_uniformity", reason)]
         return [Finding(severity=Severity.WARN, check_id="structural.stair_riser_uniformity",
-                        message="UNKNOWN — no stairs to measure", result=Result.UNKNOWN)]
+                        message="UNKNOWN — " + unproved(ctx, "no stairs to measure"),
+                        result=Result.UNKNOWN)]
     allowed_m = inch(MAX_RISER_VARIATION_IN).meters
     out: list[Finding] = []
     for stair in ctx.model.stairs:

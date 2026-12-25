@@ -31,7 +31,7 @@ from typehaus.resolve.room_floor import (
 )
 from typehaus.resolve.room_lookup import axis_polygon
 from typehaus.resolve.shower_enclosures import derive_shower_enclosures
-from typehaus.resolve.wall_hosting import resolve_location
+from typehaus.resolve.wall_hosting import resolve_location, room_on_host_storey
 
 _TYPE_COLLECTIONS = (
     ("furniture_types", "Furniture", "furniture"),
@@ -203,7 +203,15 @@ def resolve_placeables(plan: PlanModel, model: ResolvedModel) -> list[Finding]:
                                                 storey.tag, explicit_room or resolved_room, band))
             profiles_by_uid[item.uid] = profile
             obstruction_by_uid[item.uid] = clear_floor_space_obstruction(profile)
-            if (explicit_room is not None and explicit_room != resolved_room
+            elsewhere = (room_on_host_storey(model, attachment, storey.tag, center)
+                         if resolved_room is None else None)
+            if elsewhere is not None and explicit_room in (None, elsewhere.tag):
+                findings.append(_finding(
+                    "integrity.placeable_room_mismatch", item.tag,
+                    f"placeable {item.tag} is declared on storey {storey.tag}, but wall "
+                    f"{attachment} and room {elsewhere.tag} are on storey {elsewhere.storey}: "
+                    "declare it there, or that room's rules do not count it", Severity.WARN))
+            elif (explicit_room is not None and explicit_room != resolved_room
                     and not _set_into_room_wall(item, explicit_room, center, model, room_shapes)):
                 findings.append(_finding("integrity.placeable_room_mismatch", item.tag,
                     f"placeable {item.tag} is assigned to {explicit_room} but its "

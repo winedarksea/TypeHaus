@@ -33,6 +33,8 @@ from typehaus.takeoff.service_load import service_load_summary as service_load_s
 
 def panel_schedule(model: ResolvedModel) -> list[dict[str, object]]:
     """One row per authored circuit: breaker, poles, NEMA, protection, load, consumers."""
+    from typehaus.takeoff.unstated_loads import load_unstated
+
     consumers = circuit_consumers(model)
     rows = []
     for circuit in model.plan.library.circuits:
@@ -53,6 +55,7 @@ def panel_schedule(model: ResolvedModel) -> list[dict[str, object]]:
             "source": circuit.source,
             "spd": circuit.spd,
             "connected_va": round(_connected_va(model, circuit, served), 0),
+            "load_stated": not load_unstated(model, circuit, served),
             "devices": sorted(element.tag for element in served),
         })
     return rows

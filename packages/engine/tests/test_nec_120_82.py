@@ -27,18 +27,19 @@ from typehaus.model import (
 )
 from typehaus.model.nec import NEC
 from typehaus.resolve import resolve
+from typehaus.takeoff import panel_schedule
 from typehaus.takeoff.service_load import general_demand_va, hvac_selection, service_load_summary
 
 _PANEL = ElectricalDevice(tag="ED-M-PANEL", kind=DeviceKind.PANEL, position=pt(m(0), m(0)))
 
 
-def _model(circuits=(), devices=(), library=None, types=()):
+def _model(circuits=(), devices=(), library=None, types=(), panel=_PANEL):
     library = library or Library(circuits=tuple(circuits), electrical_device_types=tuple(types))
     plan = PlanModel(
         project=Project(name="t", project_uuid="00000000-0000-0000-0000-000000000082",
                         building=Building(name="t"), site=Site(lat=0, lon=0, elevation=m(0))),
         storeys=(Storey(tag="main", elevation=m(0), default_ceiling_height=m(3)),),
-        library=library, elements={"main": (_PANEL, *devices)})
+        library=library, elements={"main": (panel, *devices)})
     model, findings = resolve(plan)
     assert not [f for f in findings if f.severity.value == "error"]
     return model
@@ -202,3 +203,34 @@ def test_120_7b_pcs_setting_over_80_percent_of_the_monitored_ocpd_earns_nothing(
     assert credit(11520)["credited"]  # 80% of 60 A at 240 V
     refused = credit(11600)
     assert not refused["credited"] and "120.7(B)" in refused["refusal"]
+
+
+def test_a_circuit_nobody_gave_a_load_is_named_not_counted_as_nothing():
+    """A range on a bare receptacle was 0 VA, and the service passed without it."""
+    size = {"footprint": (m(0.1), m(0.1)), "height": m(0.1)}
+    types = (ElectricalDeviceType(tag="T-PANEL", name="panel", kind=DeviceKind.PANEL,
+                                  service_amps=100, **size),
+             ElectricalDeviceType(tag="T-RC", name="receptacle",
+                                  kind=DeviceKind.RECEPTACLE_240, **size))
+    panel = _PANEL.model_copy(update={"type_ref": "T-PANEL"})
+
+    def findings(range_va):
+        circuits = (_ckt("CKT-RANGE", range_va, "Electric range"),
+                    _ckt("CKT-KITCHEN", None, "Small-appliance circuit", poles=1),
+                    _ckt("CKT-SPARE", None, "Spare"))
+        model = _model(circuits, (
+            ElectricalDevice(tag="ED-RC", kind=DeviceKind.RECEPTACLE_240, type_ref="T-RC",
+                             circuit="CKT-RANGE", position=pt(m(1), m(0))),
+            ElectricalDevice(tag="ED-K", kind=DeviceKind.RECEPTACLE, circuit="CKT-KITCHEN",
+                             position=pt(m(2), m(0)))), types=types, panel=panel)
+        assert [r["circuit"] for r in panel_schedule(model) if not r["load_stated"]] == (
+            [] if range_va else ["CKT-RANGE"])
+        report = run_from_model(model, [], tier=Tier.ADVISORY)
+        return {f.check_id: f for f in report.findings
+                if f.check_id in ("electrical.service_load", "electrical.panel_feeder_load")}
+
+    for check_id, finding in findings(None).items():
+        assert finding.result.value == "unknown", check_id
+        assert "CKT-RANGE (Electric range)" in finding.message
+        assert "KITCHEN" not in finding.message and "SPARE" not in finding.message
+    assert {f.result.value for f in findings(8000.0).values()} == {"pass"}

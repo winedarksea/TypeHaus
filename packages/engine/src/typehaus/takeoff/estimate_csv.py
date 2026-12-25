@@ -10,10 +10,11 @@ from whatever keys happen to be present, so adding a field to the estimate paylo
 silently widen a file that somebody's import mapping is pinned to.
 
 The price's own date, seller, kind and place come last (blank for a house with no price
-sheets). Actual-vs-estimated rides in ``actual_cost`` and ``paid``, read from ``costs.toml``
-through the same ``(section, key)`` join everything else uses, qualified by trade where two
-trades bill one key — which is what lets the file round-trip: export, edit ``actual_cost``
-in a spreadsheet, and ``haus costs import`` reads it back.
+sheets). A house with no prices at all gets every row with its money blank
+(:func:`without_money`). Actual-vs-estimated rides in ``actual_cost`` and ``paid``, read from
+``costs.toml`` through the same ``(section, key)`` join everything else uses, qualified by
+trade where two trades bill one key — which is what lets the file round-trip: export, edit
+``actual_cost`` in a spreadsheet, and ``haus costs import`` reads it back.
 """
 
 from __future__ import annotations
@@ -40,6 +41,9 @@ _SOURCE_COLUMNS = {"price_date": "date", "price_seller": "seller", "price_kind":
 #: Columns summed when two estimate rows share one ``(section, key, trade)``.
 _ADDITIVE = ("quantity", "order_quantity", "total_low", "total_high",
              "material_low", "material_high", "labour_low", "labour_high")
+#: What only a price can fill.
+_MONEY = ("basis", "unit_price_low", "unit_price_high", "material_low", "material_high",
+          "labour_low", "labour_high", "total_low", "total_high")
 
 
 def estimate_rows(estimate: dict[str, Any],
@@ -53,6 +57,8 @@ def estimate_rows(estimate: dict[str, Any],
     landing's both), so an estimator's import sees each trade's quantity. ``costs.toml``
     files a split key's actuals per trade (:func:`typehaus.takeoff.costs.entry_key`).
 
+    A house with no prices can state one key in two units; those stay two rows.
+
     Sorted by ``(section, key, trade)`` rather than left in payload order: the payload's order is
     ``ESTIMATE_PLANS``' order, which is authored for reading, and a re-export after an
     unrelated plan edit should diff as the rows that changed and nothing else.
@@ -62,8 +68,8 @@ def estimate_rows(estimate: dict[str, Any],
     for section, body in estimate.get("sections", {}).items():
         for row in body.get("rows", []):
             trades_of.setdefault((section, row["key"]), set()).add(row.get("trade") or "")
-    merged: dict[tuple[str, str, str], dict[str, Any]] = {}
-    descriptions: dict[tuple[str, str, str], list[str]] = {}
+    merged: dict[tuple[str, str, str, str], dict[str, Any]] = {}
+    descriptions: dict[tuple[str, str, str, str], list[str]] = {}
     for section, body in estimate.get("sections", {}).items():
         section_entries = entries.get(section, {})
         for row in body.get("rows", []):
@@ -95,7 +101,7 @@ def estimate_rows(estimate: dict[str, Any],
                 "level": row.get("level"),
                 **_source_columns(row),
             }
-            slot = (section, row["key"], trade)
+            slot = (section, row["key"], trade, row["unit"])
             descriptions.setdefault(slot, [])
             if built["description"] and built["description"] not in descriptions[slot]:
                 descriptions[slot].append(built["description"])
@@ -121,6 +127,11 @@ def estimate_rows(estimate: dict[str, Any],
         names = descriptions.get(slot, [])
         row["description"] = "; ".join(names[:4]) + (" …" if len(names) > 4 else "")
     return [merged[slot] for slot in sorted(merged)]
+
+
+def without_money(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The rows of a house that states no prices: a blank to fill in, never a $0."""
+    return [{**row, **dict.fromkeys(_MONEY)} for row in rows]
 
 
 def _join(*values: str | None) -> str | None:

@@ -102,6 +102,8 @@ def _poe_shed(circuit, poe_watts: dict[str, float | None]) -> tuple[float, list[
 
 
 def _tier_rows(model: ResolvedModel, tier: BackupTier) -> list[dict[str, object]]:
+    from typehaus.takeoff.unstated_loads import load_unstated
+
     consumers = circuit_consumers(model)
     poe_watts = poe_watts_by_tag(model)
     rows: list[dict[str, object]] = []
@@ -118,6 +120,7 @@ def _tier_rows(model: ResolvedModel, tier: BackupTier) -> list[dict[str, object]
             "circuit": circuit.tag,
             "description": circuit.description,
             "connected_va": round(va, 0),
+            "load_stated": not load_unstated(model, circuit, consumers.get(circuit.tag, [])),
             "start_va": round(start_va, 0),
             "start_authored": circuit.start_va is not None,
             "duty_cycle": duty,
@@ -143,7 +146,7 @@ def _tier_summary(rows: list[dict[str, object]]) -> dict[str, object]:
         "daily_kwh": round(average_w * _HOURS_PER_DAY / 1000.0, 2),
         "unknown_duty_cycle": unknown,
         # The average is a floor, not a total, whenever a circuit is missing its estimate.
-        "complete": not unknown,
+        "complete": not unknown and all(r["load_stated"] for r in rows),
     }
 
 
@@ -361,7 +364,7 @@ def _verdict(complete: bool, peak: dict, autonomy: dict, cycle: dict, winter: di
              bridge: dict) -> str:
     """One sentence a plan reader can act on: keep this system, or add to it."""
     if not complete:
-        return ("UNKNOWN — the model is missing a duty cycle, a battery capacity, or an "
+        return ("UNKNOWN — the model is missing a load, a duty cycle, a battery capacity, or an "
                 "inverter rating, idle or efficiency; the numbers below are a floor, not a "
                 "total")
     if autonomy["usable_kwh"] <= 0.0:

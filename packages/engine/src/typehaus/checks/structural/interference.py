@@ -27,7 +27,7 @@ from typehaus.checks.structural._interference_geom import (
 from typehaus.checks.structural._rafter_seat import (
     grade_seat,
     record_failed_seat,
-    roof_and_wall_top,
+    roof_and_bearing,
     seat_findings,
     wall_readings,
 )
@@ -445,9 +445,9 @@ def member_interference(ctx: CheckContext) -> list[Finding]:
             # An endpoint landing on the other's axis: intended butt/T joinery.
             if _butt_joint(a, b, tol_z):
                 continue
-            # A rafter/ridge on a wall top: graded on its seat geometry, and that is the
+            # A rafter/ridge on its bearing: graded on its seat geometry, and that is the
             # whole verdict — no later clause may clear it (see _rafter_seat.py).
-            roof_pair = roof_and_wall_top(a, b, _WALL_TOP_KINDS)
+            roof_pair = roof_and_bearing(a, b, _WALL_TOP_KINDS, walls)
             if roof_pair is not None:
                 verdict = grade_seat(*roof_pair, inter, walls, tol_z)
                 record_failed_seat(seats, verdict)

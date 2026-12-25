@@ -36,8 +36,8 @@ def takeoff(
                                  help="compact per-section counts + $ rollup (#52), instead "
                                       "of the full per-row dump"),
     csv: Path | None = typer.Option(
-        None, "--csv", help="Also write the priced estimate as a CSV at this path "
-                            "(the RSMeans / Craftsman / Buildertrend intake artifact)."),
+        None, "--csv", help="Also write the estimate as a CSV at this path, prices blank if the "
+                            "house has none (RSMeans / Craftsman / Buildertrend intake)."),
     runs: bool = typer.Option(False, "--runs",
                               help="per-run routing schedule (pipe/duct/conduit): developed "
                                    "vs straight length, ratio, elbows, cost — worst first"),
@@ -124,19 +124,25 @@ def _takeoff(house: Path | None, as_json: bool, summary: bool, csv: Path | None,
                                                    level_of=level_index(model))
         payload["space_summary"] = space_summary
     if csv is not None:
-        if prices is None:
-            console.print("[red]--csv needs prices: this house has no prices.toml "
-                          "or price sheets[/red]")
-            raise typer.Exit(2)
         from typehaus.emit.csv_writer import write_csv
+        from typehaus.pricing.quantity_list import quantity_estimate
         from typehaus.takeoff.costs import load_costs
-        from typehaus.takeoff.estimate_csv import ESTIMATE_COLUMNS, estimate_rows
+        from typehaus.takeoff.estimate_csv import (
+            ESTIMATE_COLUMNS,
+            estimate_rows,
+            without_money,
+        )
 
         with house_files():
             costs = load_costs(d)
-        rows = estimate_rows(payload["cost_estimate"], costs)
+        if prices is None:
+            rows = without_money(estimate_rows(quantity_estimate(
+                bom, labels=LabelIndex.from_plan(model.plan), level_of=level_index(model)), costs))
+        else:
+            rows = estimate_rows(payload["cost_estimate"], costs)
         written = write_csv(csv, ESTIMATE_COLUMNS, rows)
-        console.print(f"wrote {written} ({len(rows)} rows)", soft_wrap=True)
+        blank = "" if prices is not None else "; the house has no prices, so they are blank"
+        console.print(f"wrote {written} ({len(rows)} rows{blank})", soft_wrap=True)
     if as_json:
         console.print_json(json.dumps(payload))
         return payload
@@ -155,6 +161,8 @@ def _takeoff(house: Path | None, as_json: bool, summary: bool, csv: Path | None,
             gaps[key] = gaps.get(key, 0) + gap["units"]
         for (item, reason), units in gaps.items():
             console.print(f"  {item}: {units} units ({reason})")
+    from typehaus.resolve.framing.tables import ENGINEERED_LVL
+
     console.print("[bold]Framing bill of materials[/bold]  (size · type: pieces / lineal ft)")
     for row in framing_bom:
         buckets = ", ".join(f"{b['count']}×{b['label']}" for b in row["stock"])
@@ -162,6 +170,8 @@ def _takeoff(house: Path | None, as_json: bool, summary: bool, csv: Path | None,
         # Two "2x6 plate" rows are two purchases when one is DF-L: say which.
         category = (f"{row['category']} {row['material']}" if row.get("material")
                     and ":" not in str(row["profile"]) else row["category"])
+        if row["profile"] == ENGINEERED_LVL:
+            category += " (no size authored)"
         console.print(f"  {row['profile']:>18} {category:<18} "
                       f"{row['pieces']:>4} pc / {row['cut_length_ft']:>7.1f} LF cut "
                       f"[{buckets}]{bf}")
@@ -298,14 +308,17 @@ def _takeoff(house: Path | None, as_json: bool, summary: bool, csv: Path | None,
         console.print(f"[bold]Panel schedule[/bold]  ({len(payload['panel_schedule'])} circuits; "
                       f"demand {load['demand_amps']}A of {load['service_amps']}A service, "
                       f"{load['panel_rating_amps']}A panel"
-                      + ("" if load["within_service"] else " — [red]OVER[/red]") + ")")
+                      + ("" if load["within_service"] else " — [red]OVER[/red]")
+                      + (f"; {len(load['unstated_circuits'])} loads not stated, so not in it"
+                         if load["unstated_circuits"] else "") + ")")
         for row in payload["panel_schedule"]:
             flags = "".join((" GFCI" if row["gfci"] else "",
                              f" {row['backup_tier'].upper()}" if row["backup_tier"]
                              else "",
                              " SOURCE" if row["source"] else ""))
+            va = f"{row['connected_va']:>7,.0f} VA" if row["load_stated"] else "not stated"
             console.print(f"  {row['circuit']:<16} {row['breaker_amps']:>3}A/{row['poles']}p "
-                          f"{row['connected_va']:>7,.0f} VA{flags} — {row['description']}")
+                          f"{va}{flags} — {row['description']}")
     if payload["conduit"]:
         console.print("[bold]Conduit (EMT trunks)[/bold]")
         for item in payload["conduit"]:

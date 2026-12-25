@@ -26,6 +26,7 @@ CID = "electrical.standby_capacity"
 @check(Tier.ADVISORY, CID, requires=NEC_BOOK)
 def standby_capacity(ctx: CheckContext) -> list[Finding]:
     from typehaus.takeoff.backup_calc import backup_runtime_summary
+    from typehaus.takeoff.unstated_loads import UNSTATED_FIX, unstated_words
 
     code = cite(NEC.STANDBY_FULL_LOAD, NEC.STANDBY_MULTIMODE)
     summary = backup_runtime_summary(ctx.model)
@@ -46,7 +47,11 @@ def standby_capacity(ctx: CheckContext) -> list[Finding]:
     head = (f"{kw:g} kW continuous against {len(rows)} backup circuits at once ({total:,.0f} VA) "
             f"and the largest, {top['circuit']} ({float(top['connected_va']):,.0f} VA)")
     out: list[Finding] = []
-    if capacity + 1e-9 >= total:
+    unstated = [str(r["circuit"]) for r in rows if not r["load_stated"]]
+    if unstated and capacity + 1e-9 >= float(top["connected_va"]):
+        out.append(unknown(CID, f"{head}, which leaves out {unstated_words(ctx.model, unstated)}: "
+                                "no load is stated", tags, code, UNSTATED_FIX))
+    elif capacity + 1e-9 >= total:
         out.append(passed(CID, head + ": covers the full connected load", tags, code))
     elif capacity + 1e-9 >= float(top["connected_va"]):
         out.append(unknown(CID, head + ": short of the full load, so only a PCS-listed "

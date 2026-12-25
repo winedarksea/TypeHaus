@@ -18,8 +18,9 @@ import pytest
 
 from typehaus.emit.csv_writer import NEWLINE, escape, format_field, render_rows, write_csv
 from typehaus.pricing.prices import estimate_costs, load_prices
+from typehaus.pricing.quantity_list import quantity_estimate
 from typehaus.takeoff.costs import CostEntry, CostsState
-from typehaus.takeoff.estimate_csv import ESTIMATE_COLUMNS, estimate_rows
+from typehaus.takeoff.estimate_csv import ESTIMATE_COLUMNS, estimate_rows, without_money
 
 _BOM = {
     "framing_by_size": [{"profile": "2x6", "order_length_ft": 100.0}],
@@ -146,3 +147,25 @@ def test_the_file_round_trips_through_a_csv_reader(tmp_path, estimate) -> None:
     parsed = list(csv.DictReader(path.open()))
     assert [row["key"] for row in parsed] == [row["key"] for row in estimate_rows(estimate)]
     assert sum(float(row["total_low"]) for row in parsed) == pytest.approx(1000.0)
+
+
+def test_a_house_with_no_prices_gets_every_quantity_with_the_money_blank() -> None:
+    bom = {**_BOM, "placeables": [{"type": "SOFA", "count": 2}],
+           "roofing": [{"item": "roofing_nails", "quantity": 900, "unit": "EA"},
+                       {"item": "starter_strip", "quantity": 76.0, "unit": "LF"}],
+           "cladding_trim": [{"part": "DRIP", "count": 0, "length_ft": 40.0, "unit": "LF"}],
+           "planting": [{"item": "ASTER", "quantity": 3, "unit": "ea"}]}
+    # One category in two sections: a poured column, and a post the plan says nothing about.
+    bom["structural_solids"] = [
+        {"category": "column", "volume_cubic_yards": 1.0, "assembly": "PIER",
+         "structure_material": "concrete"},
+        {"category": "column", "volume_cubic_yards": 0.5, "structure_material": "spf"},
+        {"category": "column", "volume_cubic_yards": 0.2},
+        {"category": "cleanout_cap", "volume_cubic_yards": 0.0, "count": 2}]
+    rows = without_money(estimate_rows(quantity_estimate(bom)))
+    listed = {(r["key"], r["unit"], r["quantity"]) for r in rows}
+    assert {("2x6", "LF", 100.0), ("SOFA", "ea", 2.0), ("roofing_nails", "EA", 900.0),
+            ("starter_strip", "LF", 76.0), ("DRIP", "LF", 40.0), ("ASTER", "ea", 3.0),
+            ("column:PIER", "cy", 1.0), ("column", "cy", 0.7),
+            ("cleanout_cap", "ea", 2.0)} == listed and len(rows) == len(listed)
+    assert all(r["total_low"] is None and r["unit_price_high"] is None for r in rows)

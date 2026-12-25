@@ -168,4 +168,5 @@ def makeup_air(ctx: CheckContext) -> list[Finding]:
     need = _provision(makeup) if column == "A" else "an opening sized by Table 501.4.2"
     return [failed(CID, f"{detail}: {need} is required and no makeup-air opening is modeled",
                    tags, code=CODE,
-                   fix="pick a smaller hood, or provide the Table 501.4.2 opening")]
+                   fix="pick a hood of fewer cfm or a recirculating one; the plan has no "
+                       "element that can state a makeup-air opening yet")]

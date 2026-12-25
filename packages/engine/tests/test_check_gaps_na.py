@@ -106,6 +106,14 @@ def test_led_and_soffit_checks_earn_na():
     assert _results(duct_soffit_occupancy(ctx(ducts=[duct]))) == [Result.UNKNOWN]
 
 
+def test_runs_that_name_no_wall_say_so_instead_of_leaving_the_permit_line_blank():
+    from typehaus.checks.mep.plumbing_dwv import wet_wall_occupancy_check
+
+    run = NS(tag="PR-1", system="drain", wall_refs=None)
+    (finding,) = wet_wall_occupancy_check(_ctx(pipe_runs=[run]))
+    assert finding.result is Result.UNKNOWN and "wall_refs" in finding.fix_hint
+
+
 def test_no_plumbing_is_silent_once_a_run_exists():
     from typehaus.checks.mep.plumbing_common import no_plumbing
 

@@ -188,6 +188,26 @@ def _lands_on(ctx: CheckContext, point: tuple[float, float, float],
     return None
 
 
+def undimensioned_ports_hint(ctx: CheckContext, point: tuple[float, float]) -> str | None:
+    """What to do about two runs meeting at ``point`` when that is a machine whose type puts
+    several air ports in one place; None anywhere else."""
+    types = {entry.tag: entry for entry in ctx.plan.library.equipment_types}
+    for obj in ctx.model.canvas_objects:
+        machine = types.get(getattr(obj, "type_ref", None) or "")
+        if machine is None or not obj.footprint:
+            continue
+        ports = [port for port in machine.ports
+                 if port.service in AIR_SERVICE_DUCT_SYSTEM and not port.is_exact()]
+        if len(ports) < 2 or len({port.position for port in ports}) == len(ports):
+            continue
+        if segment_meets_box(point, point, _case_box(obj.footprint)):
+            return (f"{machine.tag} puts its {len(ports)} air ports at one place because their "
+                    f"stations are not stated, so a duct may end anywhere on {obj.tag}'s case: "
+                    "end each at its own spot, or give the type its data sheet's stations "
+                    "(ServicePort.position with certainty=PortCertainty.EXACT)")
+    return None
+
+
 def _exact_findings(ctx: CheckContext, element: object, obj: ResolvedCanvasObject,
                     ports: list[ServicePort]) -> list[Finding]:
     """One finding per EXACT port: the connection is established, or it is not."""

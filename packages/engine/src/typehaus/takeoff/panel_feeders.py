@@ -23,6 +23,8 @@ class PanelFeeder:
     #: The upstream breaker, where the panel names its feeder circuit.
     feeder_amps: float | None
     feeder_circuit: str | None
+    #: Circuits whose load nobody states, so ``demand_amps`` leaves them out.
+    unstated: tuple[str, ...] = ()
 
     @property
     def limit_amps(self) -> float:
@@ -62,5 +64,6 @@ def panel_feeders(model: ResolvedModel) -> list[PanelFeeder]:
         rows.append(PanelFeeder(
             panel, float(summary["demand_amps"]), len(tags), float(main),  # type: ignore[arg-type]
             None if feeder is None else float(feeder.breaker_amps),
-            None if feeder is None else feeder.tag))
+            None if feeder is None else feeder.tag,
+            tuple(summary["unstated_circuits"])))  # type: ignore[arg-type]
     return rows

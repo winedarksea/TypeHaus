@@ -167,9 +167,8 @@ def _is_resistance_heat(circuit, consumers: list) -> bool:
     return "radiant floor heat" in circuit.description.lower()
 
 
-# The service size, when the model states none. 200A is the ordinary residential service and
-# the fallback when no device states ``service_amps``; the summary says which of the two it
-# used.
+# The service size where no device states ``service_amps``: the ordinary residential 200 A. The
+# summary says which it used.
 DEFAULT_SERVICE_AMPS = 200.0
 
 
@@ -388,15 +387,15 @@ def service_load_summary(
     A compressor some heat kit names in ``compressor_lockout_ref`` is left out of the
     heating selection, never the cooling one.
 
-    Only a *credited* ``LoadManagement`` is applied, and in the bucket each managed circuit
-    was counted in: an interlock over two fixed appliances saves 40% of its connected
-    excess, not 100% of it, because that is the only rate at which the excess ever reached
-    the demand. A refused group's excess stays in the demand.
+    Only a *credited* ``LoadManagement`` is applied, in the bucket each managed circuit was
+    counted in, so an interlock over two fixed appliances saves 40% of its connected excess.
 
     ``circuit_tags`` narrows the whole calculation to a subset — the per-panel feeder
     estimate. (B)(1) follows the subset's ``general`` circuits that reach a conditioned room
     (the rest count at connected VA) and (B)(2) counts only the subset's own, with no minimum.
     """
+    from typehaus.takeoff.unstated_loads import unstated_circuits
+
     floor_area_ft2 = nec_floor_area_ft2(model)
     consumers = circuit_consumers(model)
     scope = [c for c in model.plan.library.circuits
@@ -505,6 +504,7 @@ def service_load_summary(
         "hvac_selection": hvac_item,
         "ev_va": round(connected.get("ev", 0.0), 0),
         "ev_default_circuits": ev_default,
+        "unstated_circuits": unstated_circuits(model, circuit_tags),  # not in any sum here
         "unmanaged_demand_va": round(unmanaged_demand_va, 0),
         "load_management_credit_va": round(unmanaged_demand_va - demand_va, 0),
         "load_management": credits,

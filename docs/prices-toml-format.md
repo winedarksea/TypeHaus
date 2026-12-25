@@ -68,7 +68,8 @@ the rows it priced fall to the next price or to unpriced. A malformed sheet is a
 
 `haus takeoff` and the Estimate page print what the total rests on: shares by kind and age,
 expired quotes, ties and undated rows. `haus takeoff --csv` ends with each price's date,
-seller, kind and place.
+seller, kind and place. A house with no prices gets every row of its bill with the money
+columns blank, ready to send out for a quote.
 
 ## Rows in `prices.toml` itself
 

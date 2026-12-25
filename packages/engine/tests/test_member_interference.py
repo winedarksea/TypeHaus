@@ -420,3 +420,35 @@ def test_a_jamb_pack_at_a_corner_takes_it_and_shares_the_pack(catlin_ctx):
 
     studs = (CornerStud(1.0, 0.04), CornerStud(1.1, 0.04))
     assert drop_corner_studs_in_packs(studs, [(0.9, 1.02)]) == (studs[1],)
+
+
+def test_a_rafter_seats_on_the_beam_its_roof_bears_on_and_on_no_other():
+    """A 4:12 rafter over a 3" beam dips an inch across it: the same birdsmouth it takes on a
+    wall plate, held to the same quarter of its depth."""
+    from shapely.geometry import box
+
+    from typehaus.checks.structural._interference_geom import _Candidate
+    from typehaus.checks.structural._rafter_seat import (
+        WallReadings,
+        grade_seat,
+        roof_and_bearing,
+    )
+
+    width, plumb, run = inch(3).meters, inch(5.8).meters, 3.0
+    rafter = _Candidate("RF:rafter-000", box(0.0, 0.0, run, 0.04), 2.0, 2.0 + run / 3 + plumb,
+                        seg=((0.0, 0.02), (run, 0.02)), kind="rafter", parent="RF",
+                        zends=(2.0, 2.0 + plumb, 2.0 + run / 3, 2.0 + run / 3 + plumb))
+
+    def verdict(notch_in, bearings):
+        beam = _Candidate("BM-1", box(1.0, -1.0, 1.0 + width, 1.0), 1.0,
+                          2.0 + 1.0 / 3 + inch(notch_in).meters,
+                          seg=((1.0 + width / 2, -1.0), (1.0 + width / 2, 1.0)),
+                          kind="beam", parent="BM-1")
+        walls = WallReadings({}, {}, {}, bearings)
+        pair = roof_and_bearing(beam, rafter, frozenset(), walls)
+        return pair and grade_seat(*pair, rafter.poly.intersection(beam.poly), walls, 0.006)
+
+    named = frozenset({("RF", "BM-1")})
+    assert verdict(1.0, named).holds
+    assert not verdict(2.0, named).holds
+    assert verdict(1.0, frozenset()) is None

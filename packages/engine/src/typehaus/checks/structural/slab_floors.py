@@ -19,12 +19,15 @@ def slab_floors_reason(ctx: CheckContext) -> str | None:
 
     from typehaus.resolve.overlay import union_all
     from typehaus.resolve.slab_clip import floor_outline
+    from typehaus.resolve.soffits import wall_footprint
 
     rooms, authored = ctx.model.rooms, list(ctx.plan.elements_of_kind("Room"))
     if not rooms or len(rooms) < len(authored):
         return None
     pours = [(Polygon(floor_outline(ctx.model, s)), s.z1_m) for s in ctx.model.solids
              if is_pour_slab(s.category) and len(s.outline) >= 3]
+    # An unlined garage's room runs out over the frost wall its slab stops at: concrete too.
+    pours += [(wall_footprint(w), w.z1_m) for w in ctx.model.walls if w.is_foundation]
     for room in rooms:
         storey = ctx.plan.storey(room.storey)
         if storey is None or len(room.clear_face) < 3:

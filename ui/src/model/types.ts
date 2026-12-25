@@ -909,6 +909,7 @@ export interface PanelScheduleRow {
   panel: string;
   source: boolean; // a power-source interconnection, excluded from the service load
   connected_va: number;
+  load_stated?: boolean; // false: nobody states what this circuit feeds draws
   devices: string[];
 }
 
@@ -924,6 +925,7 @@ export interface ServiceLoad {
   service_amps: number;
   panel_rating_amps: number;
   within_service: boolean;
+  unstated_circuits?: string[]; // left out of every sum above
 }
 
 export interface ConduitRow {

@@ -11,7 +11,9 @@ birdsmouth", which is why catlin's attic partitions stood 11 7/8" inside their r
   NDS 4.4.3 for end notches in sawn bending members. The depth is read plumb at the deepest
   point of the shared plan region (the heel), and so is the rafter's depth, so the ratio is
   the same as one measured square to the slope. The stricter I-joist limits (a cut inside
-  the flange) are :func:`ijoist_seat`'s, graded by ``structural.ijoist_birdsmouth``.
+  the flange) are :func:`ijoist_seat`'s, graded by ``structural.ijoist_birdsmouth``. A beam
+  the roof names in ``bearing_refs`` is a seat like a wall top; a rafter in any other beam is
+  still a clash.
 * **ridge beam** — cleared only where one of its ENDS lands inside a wall it crosses (a
   pocket in a gable wall). A ridge passing through a wall, or sunk into a partition that
   runs along under it, has no seat at all.
@@ -51,11 +53,13 @@ class SeatVerdict:
     reason: str = ""
 
 
-def roof_and_wall_top(a: _Candidate, b: _Candidate, wall_top_kinds) \
+def roof_and_bearing(a: _Candidate, b: _Candidate, wall_top_kinds, walls: WallReadings) \
         -> tuple[_Candidate, _Candidate] | None:
-    """``(roof member, wall-top member)`` when this pair is one, else ``None``."""
+    """``(roof member, wall-top member or bearing beam)`` when this pair is one, else ``None``."""
     for roof, other in ((a, b), (b, a)):
         if roof.kind in ROOF_KINDS and other.kind in wall_top_kinds:
+            return roof, other
+        if roof.kind == "rafter" and (roof.parent, other.label) in walls.roof_beams:
             return roof, other
     return None
 
@@ -130,14 +134,23 @@ class WallReadings:
     axes: dict  # uid -> plan axis
     polys: dict  # uid -> plan footprint
     raked_tops: dict  # uid -> (axis, top z at start, top z at end), raked walls only
+    #: (roof uid, beam tag) for each beam a roof names in ``bearing_refs``
+    roof_beams: frozenset = frozenset()
 
 
 def wall_readings(model) -> WallReadings:
     """What the seat rule reads off every resolved wall."""
     from shapely.geometry import Polygon
 
+    from typehaus.model.spatial import Roof
+    from typehaus.model.structure import Beam
     from typehaus.resolve.overlay import union_all
 
+    plan = getattr(model, "plan", None)
+    elements = list(plan.all_elements()) if plan is not None else []
+    beams = {el.tag for el in elements if isinstance(el, Beam)}
+    roof_beams = frozenset((el.uid, ref) for el in elements if isinstance(el, Roof)
+                           for ref in el.bearing_refs if ref in beams)
     axes, polys, tops = {}, {}, {}
     for wall in getattr(model, "walls", ()) or ():
         axes[wall.uid] = wall.axis
@@ -150,7 +163,7 @@ def wall_readings(model) -> WallReadings:
         rings = [r for r in rings if r.is_valid and r.area > 0]
         if rings:
             polys[wall.uid] = union_all(rings)
-    return WallReadings(axes, polys, tops)
+    return WallReadings(axes, polys, tops, roof_beams)
 
 
 def record_failed_seat(seats: dict, verdict: SeatVerdict) -> None:
@@ -182,7 +195,7 @@ def seat_findings(ctx, seats: dict, check_id: str) -> list:
                      f"{verdict.roof.label} in {verdict.wall.label}: {verdict.reason}"),
             element_tags=(roof_tag, wall_tag, verdict.roof.label, verdict.wall.label),
             code_ref=CODE_REF,
-            fix_hint=("bring the wall top to the roof member's underside (a seat cut no "
+            fix_hint=("bring the wall or beam top to the roof member's underside (a seat cut no "
                       "deeper than 1/4 of the rafter depth), pocket the ridge, or stop the "
                       "wall below the roof"),
             result=Result.FAIL,
