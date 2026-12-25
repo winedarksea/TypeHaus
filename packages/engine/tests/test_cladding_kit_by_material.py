@@ -12,6 +12,7 @@ from typehaus.checks.integrity.cladding_trim_coverage import (
     cladding_trim_coverage,
 )
 from typehaus.library.trim.catalog import PROFILES
+from typehaus.library.trim.kits import BBD_KIT, CORRUGATED_KIT, PBR_KIT
 from typehaus.model import (
     Layer,
     LayerFunction,
@@ -22,7 +23,7 @@ from typehaus.model import (
     ft,
     inch,
 )
-from typehaus.model.cladding_trim import BBD_KIT, CORRUGATED_KIT, PBR_KIT, TrimCondition
+from typehaus.model.cladding_trim import TrimCondition
 from typehaus.resolve import resolve
 from typehaus.resolve.cladding_trim import wall_tops
 from typehaus.resolve.cladding_trim.openings import is_window_head, opening_trim

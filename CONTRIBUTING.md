@@ -28,8 +28,8 @@ name onto the packaged package, so authoring is unchanged.
    draws with that name.
    Include the original technical source in `source`; empirical ratings such as STC must
    cite a published test or manufacturer assembly and must not be estimated.
-4. Add the item to the relevant catalog tuple (`ALL_ASSEMBLIES`, materials, types, or
-   transitions) and add a focused assertion when its framing or interface contract is
+4. Add the item to the relevant catalog tuple (materials, types, or transitions; an
+   assembly is imported in `library/assemblies/__init__.py`, which lists itself) and add a focused assertion when its framing or interface contract is
    non-obvious.
 5. Run the library render and model checks:
 
