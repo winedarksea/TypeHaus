@@ -109,7 +109,7 @@ reconciles.
 - East-wall receptacles: RC13/RC3 at 22/152 (16" AFF), RC15/RC16 at 179/258⅛ (42"); **nothing on the
   fireplace brick**. Garage KGF4/KMX1 326/338¾, landing KGF3 349¼. Recheck if moved.
 - Range backsplash: two uncut 1000x1000 titanium sheets (`WP-M-KIT-BACKSPLASH`), 36"..75⅜". **Keep the
-  hood power box >= 77" AFF.**
+  hood power box >= 77" AFF** (`ED-M-LIVING-KHOOD`, on `CKT-RANGE-HOOD`, a 422.16(B)(4) individual circuit).
 
 ## Gardens
 

@@ -38,3 +38,24 @@ def test_catlins_limited_energy_runs_share_no_raceway_and_name_their_wet_gaps(ca
             "CD-M-DATA-CAM-CANOPY"} <= set(wet.element_tags)
     assert unknown == {"CD-M-DATA-ENTRY"}
     assert "CD-B-DATA-SHOP" not in unknown  # wholly indoors
+
+
+def test_a_supply_states_its_class_or_is_one_unevaluable_row(catlin_plan, catlin_model_ro):
+    from _helpers import check_context
+
+    from typehaus.checks.mep.limited_energy import limited_energy_source
+
+    def rows(cls):
+        types = [t.model_copy(update={"limited_energy_class": cls}) if t.output_voltage else t
+                 for t in catlin_plan.library.electrical_device_types]
+        library = catlin_plan.library.model_copy(update={"electrical_device_types": types})
+        plan = catlin_plan.model_copy(update={"library": library})
+        return limited_energy_source(check_context(plan, catlin_model_ro))
+
+    stated = rows("2")
+    passed = [f for f in stated if f.result is Result.PASS]
+    assert any("label: Class 2, 24 V, 4.00 A per conductor" in f.message for f in passed)
+    (tradfri,) = [f for f in stated if f.result is not Result.PASS]  # states no output
+    assert "ED-T-LT-PSU-TRADFRI-30" in tradfri.message
+    (gap,) = rows(None)
+    assert gap.result is Result.UNKNOWN and "not evaluable" in gap.message

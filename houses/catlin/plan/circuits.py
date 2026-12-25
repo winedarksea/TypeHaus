@@ -204,6 +204,12 @@ CIRCUITS = (
             conductor_awg="12", egc_awg="12",
             gfci=True, afci=True, load_va=1000,
             description="Food waste disposer (sink base)"),
+    # NEC 422.16(B)(4): a cord-connected range hood takes an individual branch circuit.
+    # 312 VA = 2.6 A at 120 V (Broan BWP1 catalog sheet 88078B, 07/20).
+    Circuit(tag="CKT-RANGE-HOOD", slot=37, panel_ref=_PANEL, breaker_amps=15, poles=1,
+            conductor_awg="14", egc_awg="14",
+            gfci=True, afci=True, load_va=312,
+            description="Range hood receptacle (individual branch)"),
     # 210.8(A)(12) puts the laundry-area receptacle on GFCI outright, no distance test.
     Circuit(uid="CKT023AAAA", tag="CKT-LAUNDRY", slot=36, panel_ref=_PANEL, breaker_amps=20, poles=1,
             conductor_awg="12", egc_awg="12",

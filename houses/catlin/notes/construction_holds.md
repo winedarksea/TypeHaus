@@ -128,7 +128,9 @@ the model goes back to `plans/TODO.md` as a design item.
 - **Unpublished datasheet facts** (the fields stay unset): `internal_clamps` on RACO 232/192
   and Carlon B122A/BH235A/B520A; `rear_projection` on the GFCI and smart-switch types;
   Schluter floor-heat lead ODs;
-  Class 2 marking on the Mean Well HLG-100H-24A and IKEA TRADFRI 30 W drivers (the Diode
+  a Listed (not only Recognized) Class 2 file for the Mean Well HLG-100H-24A (its 2026-07-24
+  sheet proves a Class 2 output and shows cURus, so `limited_energy_class` stays unset: read the
+  UL card, or swap the driver), a Class 2 marking on the IKEA TRADFRI 30 W driver (the Diode
   200 W is "Class 2: No" on its sheet), the TRADFRI's listing, an isolated-output statement
   for the Diode OMNIDRIVE X and TRADFRI (411.7(B)), any LED-driver output-cable listing
   (722.140(A)(3)); the Gree units' nameplate SCCR on delivery (440.10, none published); the
@@ -147,7 +149,7 @@ Each note has the detail.
 - **GRACE ULTRA:** written coverage for the unvented house roof (`roof_sheathing_and_membranes.md`).
 - **KDAT lumber:** which preservative, before ordering; the fasteners' coating follows it (`beam_water_protection.md`).
 - **Windows and doors:** Alucover nail fin and NAFS/DP, the garage door's rating at 16 ft, 1201 marks, a quote with sizes merged, one for security glass on the main floor (`window_and_door_procurement.md`); strike plates, DS2000 bore and warranty, factory black (`exterior_door_hardening.md`).
-- **Court ladder:** the WLA6SS data sheet's stand-off (7" assumed) and exit, before ordering (`plan/court_ladder_types.py`).
+- **Court ladder:** the WLA6SS's stand-off (7" assumed), before ordering (`plan/court_ladder_types.py`).
 - **Basement carpet:** the dealer's word on stretch-in, a slab moisture test, samples, seam layout (`basement_carpet.md`).
 - **Backup power:** the Rheem's element and ports, the Sapphire's HA support, V2H with Xcel, DSI on the 2026 NEC and ESS listing (`backup_power.md`).
 - **Smart home:** does the Schluter cable's warranty survive the Warmup thermostat; the RS-485 adapter for the inverter; the 87504 opener's button colour on arrival (`smart_home.md`).

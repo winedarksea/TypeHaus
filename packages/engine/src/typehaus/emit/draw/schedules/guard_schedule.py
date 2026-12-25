@@ -19,6 +19,7 @@ from typehaus.emit.draw.view_index import view_index
 from typehaus.emit.draw.view_titles import sentence, storey_name, tag_words
 from typehaus.quantities import M_PER_FT, M_PER_IN
 from typehaus.resolve import compass
+from typehaus.resolve.geometry_walls import wall_top_at
 from typehaus.resolve.model import ResolvedModel
 
 #: The open items of rails nobody has chosen a product for.
@@ -208,7 +209,7 @@ GUARD_COLUMNS = ("WHERE", "SIDE", "USE", "RAIL", "MOUNTED BY", "LENGTH IN PLAN",
 # --- escape ladders -------------------------------------------------------------------
 
 LADDER_COLUMNS = ("WHERE", "SERVES", "PRODUCT", "OVERALL HEIGHT", "RUNGS", "FIRST RUNG",
-                  "CLEAR WIDTH", "RUNG TO WALL", "WAY OFF", "RAIL ABOVE TOP RUNG", "RATED LOAD")
+                  "CLEAR WIDTH", "RUNG TO WALL", "WAY OFF", "HAND HOLD ABOVE EXIT", "RATED LOAD")
 _EXITS = {"top": "Over the top", "side_step": "To the side", "hatch": "Through a floor hatch"}
 
 
@@ -236,9 +237,23 @@ def ladder_rows(model: ResolvedModel) -> tuple[tuple[str, ...], ...]:
             f"{spec.rung_count} at {in_text(spec.rung_spacing.meters)}",
             in_text(spec.first_rung_height.meters), in_text(spec.rung_inside_width.meters),
             in_text(spec.rung_projection.meters), _EXITS[spec.exit],
-            in_text(kind.height.meters - spec.top_rung_height.meters),
+            in_text(_hand_hold_m(model, item, kind)),
             f"{spec.rated_load_lb:,.0f} lb"))
     return tuple(rows)
+
+
+def _hand_hold_m(model: ResolvedModel, item, kind) -> float:
+    """What stands above the exit: over the host wall's top, else (a ladder that ends below
+    it, or has no wall) over the top rung."""
+    spec = kind.ladder
+    hung = item.location.attachment if item.location is not None else None
+    wall = model.wall(hung.wall_ref) if hung is not None and spec.exit != "hatch" else None
+    body = next((o for o in model.canvas_objects if o.uid == item.uid), None)
+    if wall is not None and body is not None and body.body_z1_m is not None:
+        above = body.body_z1_m - wall_top_at(wall, *body.position)
+        if above > 0:
+            return above
+    return kind.height.meters - spec.top_rung_height.meters
 
 
 def _serves(model: ResolvedModel, storey: str) -> str:

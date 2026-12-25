@@ -459,6 +459,8 @@ class NEC:
     LIMITED_ENERGY_IN_RACEWAY: Final = "722.15(G)"  # power or the cable in a raceway/MC/NM/UF
     LIMITED_ENERGY_WET: Final = "722.2(B)"  # wet-listed and marked, or metal sheath
     LIMITED_ENERGY_MIXING: Final = "722.13"  # Table 722.13(A) types in one raceway
+    CLASS_2_SOURCES: Final = "721.30(A)"  # listed transformer, supply or marked equipment
+    CLASS_2_MARKING: Final = "721.30(C)"  # the source marks which circuits are Class 2 or 3
     CLASS_2_INSTALL: Final = "722.140(A)(2)"  # per 722.15, 722.140(B) and 723.20
     CLASS_2_RATING: Final = "722.140(A)(3)"  # Class 2: 150 V and 60 degC at least
     POE_AMPACITY: Final = "Table 722.140(B)(2)"  # 4-pair Class 2/3, 30 degC; not coded
