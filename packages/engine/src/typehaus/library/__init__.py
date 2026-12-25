@@ -134,6 +134,10 @@ from typehaus.library.overrides import (
     with_replacements,
     with_updates,
 )
+from typehaus.library.pipe_insulation import (
+    PIPE_SLEEVE_FIBERGLASS_1IN,
+    PIPE_SLEEVE_FIBERGLASS_HALF_IN,
+)
 from typehaus.library.placeables import (
     CHAISE_NAMMARO,
     ELECTRIC_HOIST_PA200,
@@ -283,6 +287,8 @@ __all__ = [
     "MICROWAVE_COUNTERTOP_NN_SN686S",
     "STARTER_APPLIANCE_TYPES",
     "STARTER_FIXTURE_TYPES",
+    "PIPE_SLEEVE_FIBERGLASS_1IN",
+    "PIPE_SLEEVE_FIBERGLASS_HALF_IN",
     "POCKET_DOOR_TYPES",
     "STANDARD_DOOR_TYPES",
     "ALL_DOOR_TYPES",
