@@ -1,7 +1,15 @@
-"""A house moved to a place that adopts the model codes alone says nothing of Minnesota."""
+"""A house moved to a place that adopts the model codes alone says nothing of Minnesota.
+
+Read: findings, checklist, permit set, calculations, handoff bundle, bill, one bid package,
+schedule and inspections. Not read: the drawing packets and field pages, the other bid
+packages and their summaries, priced estimates, the PDF, IFC and GLB of the bundle, the
+bundle's drawings, `haus route`, millwork, countertop and order lists, and the viewer's
+model payload beyond its findings.
+"""
 
 from __future__ import annotations
 
+import json
 import re
 from dataclasses import replace
 from types import SimpleNamespace
@@ -14,6 +22,8 @@ from typehaus.checks import evaluate_permit_checklist
 from typehaus.checks.code.residential.alarms import co_alarm_outside_sleeping_areas
 from typehaus.checks.registry import CheckReport, book_of, run_checks
 from typehaus.checks.run import build_context_from_model
+from typehaus.cli.bid_render import package_markdown
+from typehaus.emit.draw.view_index import ViewIndex
 from typehaus.findings import Result
 from typehaus.jurisdictions.books import MINNESOTA
 from typehaus.jurisdictions.minnesota import MN_2020
@@ -24,7 +34,10 @@ from typehaus.preferences import load_preferences, resolve_profile
 from typehaus.quantities import ft
 from typehaus.resolve import resolve
 from typehaus.schedule.locates import locate_dates
+from typehaus.server.schedule_api import build_inspections_payload, build_schedule_payload
 from typehaus.source import load_plan
+from typehaus.takeoff.bid_package import build_bid_packages
+from typehaus.takeoff.bom import bill_of_materials
 from typehaus.takeoff.visit_state import VisitConstraint
 
 #: What the starter's own plan says of the state it was drawn for.
@@ -56,7 +69,8 @@ def test_no_finding_sheet_calculation_or_checklist_line_names_another_place(
         assert was in text, name
         path.write_text(text.replace(was, now))
     with as_testland():
-        model, found = resolve(load_plan(starter_copy).plan)
+        loaded = load_plan(starter_copy)
+        model, found = resolve(loaded.plan)
         preferences = load_preferences(starter_copy)
         report = run_checks(build_context_from_model(
             model, found, starter_copy, None, preferences))
@@ -82,11 +96,25 @@ def test_no_finding_sheet_calculation_or_checklist_line_names_another_place(
         assert not _elsewhere(sheets)
         assert TESTLAND.climate.table in sheets and "R-43" in sheets
 
-        ran = CliRunner().invoke(app, ["calcs", str(starter_copy), "--out", str(tmp_path / "c")])
+        bundle = tmp_path / "bundle"
+        ran = CliRunner().invoke(app, ["handoff", str(starter_copy), "--out", str(bundle),
+                                       "--no-pdf", "--no-models", "--no-drawings"])
         assert ran.exit_code == 0, ran.output
-        sums = "\n".join(p.read_text() for p in sorted((tmp_path / "c").rglob("*.md")))
-        assert sums and not _elsewhere(sums)
-        assert report.not_run_lines()[0] in (tmp_path / "c" / "05-scope-of-review.md").read_text()
+        # The house's own notes speak of the state it was drawn for.
+        sums = "\n".join(p.read_text() for p in sorted(bundle.rglob("*"))
+                         if p.is_file() and "notes" not in p.parts)
+        assert "seismic" in sums.lower() and not _elsewhere(sums)
+        assert report.not_run_lines()[0] in (
+            bundle / "calcs" / "05-scope-of-review.md").read_text()
+
+        bom = bill_of_materials(model, preferences=preferences)
+        assert not _elsewhere(json.dumps(bom, default=str, indent=0))
+        package = build_bid_packages(model, bom, views=ViewIndex(refs={}))["framing"]
+        assert not _elsewhere(package_markdown(package, loaded, False, None))
+        for build in (build_schedule_payload, build_inspections_payload):
+            payload = build(model, starter_copy, report.findings,
+                            set_aside=report.suppressed)
+            assert not _elsewhere(json.dumps(payload, default=str, indent=0))
 
 
 @pytest.mark.parametrize(("rows", "result", "says"), [

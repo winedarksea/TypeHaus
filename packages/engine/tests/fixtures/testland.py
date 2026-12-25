@@ -25,7 +25,7 @@ from typehaus.model.nec import NEC
 #: Minnesota, its cities, its statutes and its rule chapters, however a sheet spells them.
 ELSEWHERE = re.compile(
     r"Minnesota|Minneapolis|\bMinn\b|\bMN\b|\bSt\.? ?Paul|Saint Paul|Gopher|\bch\. 4714\b"
-    r"|\b(?:13(?:00|03|05|09|22|46)|1800|4714)\.\d{4}|\b(?:216D|299F)\.")
+    r"|\b(?:13(?:00|03|05|09|22|46)|1800|4714)\.\d{4}|\b(?:216D|299F)\.", re.IGNORECASE)
 
 TESTLAND = JurisdictionProfile(
     name="testland",
