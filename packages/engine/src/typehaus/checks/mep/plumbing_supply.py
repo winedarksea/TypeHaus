@@ -15,6 +15,7 @@ from typehaus.checks._authoring import unknown as _unknown
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.checks.soil import governing_frost_depth_in
 from typehaus.findings import Finding, defect, recommendation
+from typehaus.jurisdictions.books import ANY
 from typehaus.model.enums import PipeAccessoryKind, PipeSystem, Service
 from typehaus.model.fixture_class import HYDRANTS
 from typehaus.model.placeable_symbols.symbol_classes import fixture_class
@@ -23,10 +24,10 @@ from typehaus.resolve.finished_area import storey_below_grade
 from typehaus.resolve.slab_clip import floor_outline
 from typehaus.resolve.solid_categories import in_slab_family, is_pour_slab
 
-_HYDRANT_CODE = "MN Plumbing Code (ch. 4714) ch. 6, water supply"
+_HYDRANT_CODE = "UPC 2018 ch. 6, water supply"
 
 
-@check(Tier.CODE, "mep.hydrant_freeze_depth")
+@check(Tier.CODE, "mep.hydrant_freeze_depth", requires=ANY)
 def hydrant_freeze_depth(ctx: CheckContext) -> list[Finding]:
     """A frost-free hydrant's supply must stay below frost for its whole buried length.
 

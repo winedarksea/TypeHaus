@@ -7,6 +7,7 @@ from typehaus.checks._authoring import unknown as _unknown
 from typehaus.checks.mep.electrical import _HABITABLE
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, defect
+from typehaus.jurisdictions.books import NEC as NEC_BOOK
 from typehaus.model.electrical import luminaire_types
 from typehaus.model.enums import Occupancy
 from typehaus.model.nec import NEC
@@ -14,7 +15,7 @@ from typehaus.resolve.placeables import placed_xy
 from typehaus.resolve.room_lookup import axis_polygon, axis_ring, owns
 
 
-@check(Tier.ADVISORY, "electrical.room_lighting")
+@check(Tier.ADVISORY, "electrical.room_lighting", requires=NEC_BOOK)
 def room_lighting(ctx: CheckContext) -> list[Finding]:
     """Every habitable room needs >= 1 light + >= 1 switch (symbols-only, decision 1).
 

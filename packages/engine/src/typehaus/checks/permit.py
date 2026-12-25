@@ -22,6 +22,7 @@ from typehaus.findings import (
     fold_set_aside,
 )
 from typehaus.jurisdictions import JurisdictionProfile, PermitItemSpec
+from typehaus.jurisdictions.books import TITLES
 
 
 @dataclass(frozen=True)
@@ -210,8 +211,17 @@ def _item_from_findings(label: str, check_ids: tuple[str, ...], report: CheckRep
     # question of the same registry, and two copies of it would be two definitions of what
     # a passing line is.
     fold = fold_set_aside(matched, suppressed)
-    return PermitChecklistItem(label, fold.result, fold.detail, check_ids,
-                               blocking and not fold.only_set_aside, authority, items, seal,
+    result, detail = fold.result, fold.detail
+    held = blocking and not fold.only_set_aside
+    left_out = [book for check_id, book in report.not_run if check_id in check_ids]
+    if left_out and result is not Result.FAIL:
+        # Part of the line was never looked at, whatever the rest of it found.
+        why = (f"not checked: this place does not adopt "
+               f"{' or '.join(TITLES[book] for book in dict.fromkeys(left_out))}")
+        detail = f"{detail}; {why}" if every and result is Result.UNKNOWN else why
+        result, held = Result.UNKNOWN, blocking
+    return PermitChecklistItem(label, result, detail, check_ids,
+                               held, authority, items, seal,
                                signoff, states, fold.set_aside)
 
 

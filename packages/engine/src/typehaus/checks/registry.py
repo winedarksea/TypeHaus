@@ -21,6 +21,7 @@ from typehaus.engineering.register import EngineeringRegister
 from typehaus.engineering.registry import NO_ENGINEERING
 from typehaus.findings import Authority, Finding, Result, Severity
 from typehaus.jurisdictions import JurisdictionProfile
+from typehaus.jurisdictions.books import ANY, IRC, TITLES
 from typehaus.model.plan import PlanModel
 from typehaus.preferences import Preferences
 from typehaus.resolve.model import ResolvedModel
@@ -54,14 +55,29 @@ class CheckContext:
 
 CheckFn = Callable[[CheckContext], list[Finding]]
 _REGISTRY: dict[Tier, list[tuple[str, CheckFn]]] = {t: [] for t in Tier}
+_BOOKS: dict[str, str] = {}
 
 
-def check(tier: Tier, check_id: str) -> Callable[[CheckFn], CheckFn]:
+def check(tier: Tier, check_id: str, *,
+          requires: str | None = None) -> Callable[[CheckFn], CheckFn]:
+    """Register a rule. ``requires`` is the code book it is read from
+    (``jurisdictions.books``): the IRC for a CODE check that names none, no book for the other
+    tiers. It runs only for a place that adopts the book."""
+    book = requires if requires is not None else IRC if tier is Tier.CODE else ANY
+    if book and book not in TITLES:
+        raise ValueError(f"{check_id} requires {book!r}, which is no book in jurisdictions.books")
+
     def deco(fn: CheckFn) -> CheckFn:
         _REGISTRY[tier].append((check_id, fn))
+        _BOOKS[check_id] = book
         return fn
 
     return deco
+
+
+def book_of(check_id: str) -> str:
+    """The code book a registered check is read from; ``""`` where it needs none."""
+    return _BOOKS.get(check_id, ANY)
 
 
 def registered(tier: Tier | None = None) -> list[tuple[str, CheckFn]]:
@@ -108,6 +124,19 @@ class CheckReport:
     #: What ``[checks] suppress`` took out of ``findings``. The permit gate and the inspections
     #: read it, so a line with a finding set aside never reads as passed.
     suppressed: list[Finding] = field(default_factory=list)
+    #: ``(check id, book)`` for each check left out because the place does not adopt its book.
+    not_run: tuple[tuple[str, str], ...] = ()
+
+    def not_run_by_book(self) -> dict[str, tuple[str, ...]]:
+        """What the place's books left out, one entry a book."""
+        books = dict.fromkeys(book for _check_id, book in self.not_run)
+        return {book: tuple(check_id for check_id, needs in self.not_run if needs == book)
+                for book in books}
+
+    def not_run_lines(self) -> list[str]:
+        """The same as sentences, for a printed report."""
+        return [f"not run, because this place does not adopt {TITLES[book]}: {', '.join(ids)}"
+                for book, ids in self.not_run_by_book().items()]
 
     def counts(self) -> ResultTally:
         """Rule-result counts (#32), one bucket per :class:`Result` member.
@@ -187,6 +216,9 @@ def run_checks(ctx: CheckContext, tier: Tier | None = None, *,
 
     ``only`` restricts the run to those *registered* ids (``ran`` says which ran). An id not
     registered in the tier raises: a typo would otherwise make an absence assertion pass.
+
+    A check whose book the place does not adopt is left out and named in ``not_run``. A
+    finding's ``code_ref`` is put in the place's own words (``JurisdictionProfile.cite``).
     """
     checks = registered(tier)
     if only is not None:
@@ -205,12 +237,20 @@ def run_checks(ctx: CheckContext, tier: Tier | None = None, *,
 
     def sort(found: Iterable[Finding]) -> None:
         for finding in found:
+            local = ctx.profile.cite(finding.code_ref)
+            if local != finding.code_ref:
+                finding = finding.model_copy(update={"code_ref": local})
             (set_aside if _suppressed(finding, suppressed) else findings).append(finding)
 
     sort(raised)
     ran: list[str] = []
+    not_run: list[tuple[str, str]] = []
     with run_scope():
         for check_id, fn in checks:
+            book = _BOOKS.get(check_id, ANY)
+            if book and book not in ctx.profile.books:
+                not_run.append((check_id, book))
+                continue
             ran.append(check_id)
             try:
                 found = list(fn(ctx))
@@ -220,4 +260,4 @@ def run_checks(ctx: CheckContext, tier: Tier | None = None, *,
     return CheckReport(findings=findings, ran=tuple(ran),
                        engineering=ctx.engineering,
                        engineering_register=ctx.engineering_register,
-                       suppressed=set_aside)
+                       suppressed=set_aside, not_run=tuple(not_run))

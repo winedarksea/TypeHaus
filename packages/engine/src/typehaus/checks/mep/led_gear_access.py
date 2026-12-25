@@ -20,6 +20,7 @@ from shapely.geometry import Point, Polygon
 from typehaus.checks._authoring import defect, not_applicable, passed, unknown
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
+from typehaus.jurisdictions.books import NEC as NEC_BOOK
 from typehaus.model.led import COLOR_MODE_CHANNELS, LedStandard
 from typehaus.model.nec import NEC
 from typehaus.resolve.placeables import placed_xy
@@ -87,7 +88,7 @@ def _openings(model, storey: str) -> list[tuple[str, Polygon]]:
     return found
 
 
-@check(Tier.ADVISORY, _ACCESS)
+@check(Tier.ADVISORY, _ACCESS, requires=NEC_BOOK)
 def led_gear_access(ctx: CheckContext) -> list[Finding]:
     from typehaus.resolve.ceilings import ceiling_faces
 
@@ -149,7 +150,7 @@ def _pairing(ctx, gear: dict, device, standard) -> list[Finding]:
     return []
 
 
-@check(Tier.ADVISORY, _WIRING)
+@check(Tier.ADVISORY, _WIRING, requires=NEC_BOOK)
 def led_wiring(ctx: CheckContext) -> list[Finding]:
     gear = gear_devices(ctx.plan)
     types = {t.tag: t for t in ctx.plan.library.electrical_device_types}

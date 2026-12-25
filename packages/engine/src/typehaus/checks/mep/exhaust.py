@@ -11,6 +11,7 @@ from __future__ import annotations
 from typehaus.checks._authoring import by_result
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
+from typehaus.jurisdictions.books import IMC
 from typehaus.model.enums import DuctSystem
 from typehaus.model.fixture_class import DRYERS
 from typehaus.model.placeable_symbols.symbol_classes import types_classed
@@ -25,7 +26,7 @@ _ELBOW_90_PENALTY_FT = 5.0
 _MIN_TURN_DEGREES = 20.0
 
 
-@check(Tier.CODE, "code.M1502_dryer_exhaust")
+@check(Tier.CODE, "code.M1502_dryer_exhaust", requires=IMC)
 def dryer_exhaust(ctx: CheckContext) -> list[Finding]:
     """IMC 504 — the dryer duct is independent, short enough, and vents outdoors."""
     import math

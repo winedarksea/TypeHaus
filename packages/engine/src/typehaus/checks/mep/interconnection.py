@@ -29,6 +29,7 @@ from __future__ import annotations
 from typehaus.checks.mep.power_sources import source_term
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result, by_result, not_applicable
+from typehaus.jurisdictions.books import NEC as NEC_BOOK
 from typehaus.model.nec import NEC, cite
 
 _CID = "code.NEC_705_12_interconnection"
@@ -121,7 +122,7 @@ def _feeder_and_feed_through(ctx, sources, panels, by_panel) -> list[Finding]:
     return out
 
 
-@check(Tier.CODE, _CID)
+@check(Tier.CODE, _CID, requires=NEC_BOOK)
 def interconnection_busbar(ctx: CheckContext) -> list[Finding]:
     """NEC 705.12(B) per panel carrying a ``source=True`` circuit: which paths hold."""
     code = cite(NEC.INTERCONNECTION)

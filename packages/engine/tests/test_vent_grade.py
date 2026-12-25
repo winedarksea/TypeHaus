@@ -56,7 +56,7 @@ def test_catlin_vents_all_pass_the_code_check(catlin_model_ro) -> None:
     # the washer standpipe's (PR-M-WASH-VENT)
     assert len(findings) == 32
     assert all(f.result is Result.PASS for f in findings)
-    assert all(f.code_ref == "MN Plumbing Code (ch. 4714) 905.1" for f in findings)
+    assert all(f.code_ref == "UPC 2018 905.1" for f in findings)
 
 
 def test_the_citation_is_the_upc_and_not_the_irc(catlin_model_ro) -> None:

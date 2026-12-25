@@ -26,6 +26,7 @@ from typehaus.checks.code.residential._common import (
 from typehaus.checks.code.residential.egress_door import designated_egress_doors
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
+from typehaus.jurisdictions.books import MINNESOTA
 from typehaus.model.enums import SLEEPING_OCCUPANCIES
 from typehaus.quantities import inch
 from typehaus.resolve.geometry import wall_frame
@@ -265,6 +266,7 @@ def exterior_door_landing(ctx: CheckContext) -> list[Finding]:
                                 "the landing from the rough sill", (opening.tag,), code))
             continue
         from typehaus.checks.code.residential.egress_interior_step import (
+            OTHER_DOORS_UNREAD,
             exterior_stair_exemption,
             interior_step_verdict,
         )
@@ -288,6 +290,11 @@ def exterior_door_landing(ctx: CheckContext) -> list[Finding]:
                    <= threshold + _MAX_STEP_UP_M]
         exempt = (exterior_stair_exemption(ctx, opening, patch)
                   if not covered and opening.tag not in egress_tags else None)
+        amended = ctx.profile.adopts(MINNESOTA)
+        if exempt is not None and not amended:
+            out.append(_unknown(cid, f"{opening.tag} has steps straight to its threshold and no "
+                                f"landing; {OTHER_DOORS_UNREAD}", (opening.tag,), code))
+            continue
         if exempt is not None:
             out.append(_pass(cid, f"{opening.tag} needs no exterior landing: {exempt}"
                              + (f"; inside, {inside_text}" if inside == "pass" else ""), code))
@@ -305,6 +312,13 @@ def exterior_door_landing(ctx: CheckContext) -> list[Finding]:
             continue
         name, top = max(covered, key=lambda item: item[1])
         swings = _swings_over(opening, patch)
+        if (opening.tag not in egress_tags and not amended
+                and _MAX_LANDING_STEP_DOWN.meters + 1e-6 < threshold - top
+                <= _MAX_NONREQUIRED_STEP_DOWN.meters + 1e-6):
+            out.append(_unknown(cid, f"{opening.tag} lands on {name}, "
+                                f"{(threshold - top) / .0254:.1f}\" below the threshold; "
+                                f"{OTHER_DOORS_UNREAD}", (opening.tag,), code))
+            continue
         ok, why = landing_step_verdict(threshold - top, opening.tag in egress_tags, swings)
         text = f"{opening.tag} lands on {name}, {why}" + (
             f"; inside, {inside_text}" if inside == "pass" else "")

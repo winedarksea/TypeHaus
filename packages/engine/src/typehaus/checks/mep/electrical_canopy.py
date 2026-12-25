@@ -15,6 +15,7 @@ import math
 
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, failed, not_applicable, passed, unknown
+from typehaus.jurisdictions.books import NEC as NEC_BOOK
 from typehaus.model.nec import NEC, cite
 from typehaus.quantities import M_PER_IN
 
@@ -25,7 +26,7 @@ def _in(value_m: float) -> str:
     return f'{value_m / M_PER_IN:.3g}"'
 
 
-@check(Tier.ADVISORY, _CID)
+@check(Tier.ADVISORY, _CID, requires=NEC_BOOK)
 def canopy_covers_box(ctx: CheckContext) -> list[Finding]:
     """Each wall light's canopy against the face of its derived box."""
     # A luminaire takes its own box, never a bank row, so the lead's kind is the box's.

@@ -28,6 +28,7 @@ from typehaus.checks._authoring import failed, not_applicable, passed, unknown
 from typehaus.checks.mep.electrical_spa_geometry import _separated, _walls
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
+from typehaus.jurisdictions.books import NEC as NEC_BOOK
 from typehaus.model.ampacity import ampacity, termination_column
 from typehaus.model.enums import DeviceKind
 from typehaus.model.nec import NEC, cite
@@ -38,7 +39,7 @@ _KINDS = frozenset({"heat_pump", "ducted_air_handler"})
 _DISCONNECT_MARGIN = 1.15  # 440.12(A)(1)
 
 
-@check(Tier.ADVISORY, _CID)
+@check(Tier.ADVISORY, _CID, requires=NEC_BOOK)
 def hvac_disconnect(ctx: CheckContext) -> list[Finding]:
     """Article 440 at each circuit-fed heat pump or air handler: disconnect, OCPD, rating."""
     units = [e for e in ctx.plan.all_elements()

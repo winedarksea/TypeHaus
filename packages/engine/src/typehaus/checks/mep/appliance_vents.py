@@ -20,15 +20,16 @@ from __future__ import annotations
 from typehaus.checks._authoring import failed, not_applicable, passed, unknown
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
+from typehaus.jurisdictions.books import IMC
 from typehaus.resolve.appliance_vents import VENT_SYSTEMS, equivalent_elbows, support_count
 
 _REACH = "mep.appliance_vent_reach"
 _LENGTH = "mep.appliance_vent_length"
 _SLOPE = "mep.appliance_vent_slope"
 _MATERIAL = "mep.appliance_vent_material"
-_MAKER = "IFGC 2018 (Minn. R. 1346) 503.2.3 / 503.3.3: the manufacturer's instructions"
-_PLASTIC = "IFGC 2018 (Minn. R. 1346) 503.4.1 / 503.4.1.1"
-_CONDENSATE = "IFGC 2018 (Minn. R. 1346) 503.9; the manufacturer's instructions"
+_MAKER = "IFGC 2018 503.2.3 / 503.3.3: the manufacturer's instructions"
+_PLASTIC = "IFGC 2018 503.4.1 / 503.4.1.1"
+_CONDENSATE = "IFGC 2018 503.9; the manufacturer's instructions"
 _COMBUSTION = frozenset({"natural_gas", "propane", "oil"})
 _FT, _IN = 0.3048, 0.0254
 #: An end this close to a dimensioned port, or to its terminal's body, is on it.
@@ -68,7 +69,7 @@ def _ft(value_m: float) -> str:
     return f"{value_m / _FT:.1f} ft"
 
 
-@check(Tier.CODE, _REACH)
+@check(Tier.CODE, _REACH, requires=IMC)
 def appliance_vent_reach(ctx: CheckContext) -> list[Finding]:
     none = _none_here(ctx, _REACH, _MAKER)
     if none:
@@ -140,7 +141,7 @@ def _reach_one(vent) -> list[Finding]:
     return out
 
 
-@check(Tier.CODE, _LENGTH)
+@check(Tier.CODE, _LENGTH, requires=IMC)
 def appliance_vent_length(ctx: CheckContext) -> list[Finding]:
     none = _none_here(ctx, _LENGTH, _MAKER)
     if none:
@@ -199,7 +200,7 @@ def _length_one(vent, piping) -> list[Finding]:
     return out
 
 
-@check(Tier.CODE, _SLOPE)
+@check(Tier.CODE, _SLOPE, requires=IMC)
 def appliance_vent_slope(ctx: CheckContext) -> list[Finding]:
     none = _none_here(ctx, _SLOPE, _CONDENSATE)
     if none:
@@ -236,7 +237,7 @@ def appliance_vent_slope(ctx: CheckContext) -> list[Finding]:
     return out
 
 
-@check(Tier.CODE, _MATERIAL)
+@check(Tier.CODE, _MATERIAL, requires=IMC)
 def appliance_vent_material(ctx: CheckContext) -> list[Finding]:
     none = _none_here(ctx, _MATERIAL, _PLASTIC)
     if none:

@@ -32,6 +32,7 @@ from typing import Any, NamedTuple
 
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, failed, not_applicable, passed, recommendation, unknown
+from typehaus.jurisdictions.books import NEC as NEC_BOOK
 from typehaus.model.ampacity import adjustment_factor, nm_ampacity
 from typehaus.model.circuit_neutral import device_has_neutral
 from typehaus.model.electrical import METAL_BOX_VOLUME_IN3
@@ -231,7 +232,7 @@ def _grade(box: Any, circuits: dict[str, Any], types: dict[str, Any],
                         f"{box.volume_in3:g} in³{note}", tags, code=_CODE)
 
 
-@check(Tier.ADVISORY, _CID)
+@check(Tier.ADVISORY, _CID, requires=NEC_BOOK)
 def box_fill(ctx: CheckContext) -> list[Finding]:
     """Each derived device box against its through-fed fill and its cavity depth."""
     boxes = list(ctx.model.device_boxes)
@@ -285,7 +286,7 @@ _REACH = "electrical.nm_sleeve_reach"
 _REACH_CODE = cite(NEC.NM_PROTECTION, NEC.NM_BASEMENT)
 
 
-@check(Tier.ADVISORY, _REACH)
+@check(Tier.ADVISORY, _REACH, requires=NEC_BOOK)
 def nm_sleeve_reach(ctx: CheckContext) -> list[Finding]:
     """Each derived NM sleeve against the ceiling it was meant to reach.
 
@@ -318,7 +319,7 @@ _AMPS_CODE = cite(NEC.ADJUSTMENT_FACTORS, NEC.NM_AMPACITY)
 _EXEMPT_M = 24 * M_PER_IN
 
 
-@check(Tier.ADVISORY, _AMPS)
+@check(Tier.ADVISORY, _AMPS, requires=NEC_BOOK)
 def nm_sleeve_ampacity(ctx: CheckContext) -> list[Finding]:
     """310.15(C)(1) / 334.80(A): NM in a derived sleeve, adjusted, against its breaker.
 

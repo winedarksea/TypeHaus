@@ -16,6 +16,7 @@ from typehaus.checks._authoring import unknown as _unknown
 from typehaus.checks.mep.plumbing_common import no_drainage
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
+from typehaus.jurisdictions.books import UPC
 from typehaus.model.enums import Service
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.placeables import placed_xy
@@ -23,7 +24,7 @@ from typehaus.resolve.slab_clip import floor_outline
 from typehaus.resolve.solid_categories import is_pour_slab
 
 _ALIGNMENT_TOLERANCE_M = 0.0127  # 1/2"
-SLEEVE_ALIGNMENT_CODE = "MN Plumbing Code (ch. 4714) ch. 3, general regulations"
+SLEEVE_ALIGNMENT_CODE = "UPC 2018 ch. 3, general regulations"
 
 
 def walk_drain_fixtures(ctx: CheckContext) -> tuple[list[Finding], list[str]]:
@@ -76,7 +77,7 @@ def missing_sleeve_findings(ctx: CheckContext) -> list[Finding]:
     return walk_drain_fixtures(ctx)[0]
 
 
-@check(Tier.CODE, "mep.sleeve_alignment")
+@check(Tier.CODE, "mep.sleeve_alignment", requires=UPC)
 def sleeve_alignment(ctx: CheckContext) -> list[Finding]:
     out: list[Finding] = []
     for sleeve in ctx.model.sleeves:

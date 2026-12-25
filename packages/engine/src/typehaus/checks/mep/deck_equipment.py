@@ -42,6 +42,7 @@ from typehaus.checks._authoring import not_applicable as _na
 from typehaus.checks._authoring import passed as _pass
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
+from typehaus.jurisdictions.books import IMC
 from typehaus.model.floors import FloorSystem
 from typehaus.model.mep import Equipment, PipeRun
 from typehaus.model.structure import Beam, Connector
@@ -317,7 +318,7 @@ def _grade_condensate(unit, deck_tag: str, runs) -> list[Finding]:
     return []
 
 
-@check(Tier.ADVISORY, "mep.deck_equipment_anchorage_capacity")
+@check(Tier.ADVISORY, "mep.deck_equipment_anchorage_capacity", requires=IMC)
 def deck_equipment_anchorage_capacity(ctx: CheckContext) -> list[Finding]:
     """The question ``deck_equipment_support_coverage`` names and does not answer.
 

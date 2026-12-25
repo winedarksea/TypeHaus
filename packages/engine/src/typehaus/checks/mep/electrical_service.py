@@ -14,10 +14,11 @@ from typehaus.checks._authoring import passed as _pass
 from typehaus.checks._authoring import unknown as _unknown
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
+from typehaus.jurisdictions.books import NEC as NEC_BOOK
 from typehaus.model.nec import NEC, cite, mark
 
 
-@check(Tier.ADVISORY, "electrical.service_disconnect_location")
+@check(Tier.ADVISORY, "electrical.service_disconnect_location", requires=NEC_BOOK)
 def service_disconnect_location(ctx: CheckContext) -> list[Finding]:
     """230.70(A)(1): a dwelling's service disconnect is outdoors, readily accessible.
 
@@ -42,7 +43,7 @@ def service_disconnect_location(ctx: CheckContext) -> list[Finding]:
                           "modeled", (root,), code)]
 
 
-@check(Tier.ADVISORY, "electrical.service_disconnect_rules")
+@check(Tier.ADVISORY, "electrical.service_disconnect_rules", requires=NEC_BOOK)
 def service_disconnect_rules(ctx: CheckContext) -> list[Finding]:
     """230.70(A)(3): the service disconnect is not in a bathroom; 230.79(C): 100 A at least.
 
@@ -91,7 +92,7 @@ def _basis(credit: dict) -> str:
     return f"PCS, {credit['listing'] or 'listed'}"
 
 
-@check(Tier.ADVISORY, "electrical.service_load")
+@check(Tier.ADVISORY, "electrical.service_load", requires=NEC_BOOK)
 def service_load(ctx: CheckContext) -> list[Finding]:
     """The 120.82 demand estimate vs. the authored service, with load management credited.
 
@@ -170,7 +171,7 @@ def service_load(ctx: CheckContext) -> list[Finding]:
     return out
 
 
-@check(Tier.ADVISORY, "electrical.panel_feeder_load")
+@check(Tier.ADVISORY, "electrical.panel_feeder_load", requires=NEC_BOOK)
 def panel_feeder_load(ctx: CheckContext) -> list[Finding]:
     """Each panel's own circuits vs. the main OCPD its type states — the feeder estimate.
 

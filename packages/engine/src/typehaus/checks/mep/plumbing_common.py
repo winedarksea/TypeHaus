@@ -49,7 +49,7 @@ def _unplumbed(ctx, cid: str, services: frozenset, systems: frozenset, label: st
     """
     if any(run.system in systems for run in ctx.model.pipe_runs):
         return []
-    code = code or "MN Plumbing Code (ch. 4714)"
+    code = code or "UPC 2018"
     library = ctx.plan.library
     types = {t.tag: t for t in (*library.fixture_types, *library.appliance_types,
                                 *library.equipment_types)}

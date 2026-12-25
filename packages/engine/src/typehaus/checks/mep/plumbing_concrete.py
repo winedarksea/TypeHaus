@@ -26,6 +26,7 @@ from typehaus.checks._authoring import unknown as _unknown
 from typehaus.checks.mep.plumbing_common import _M_TO_FT, no_drainage, no_plumbing
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
+from typehaus.jurisdictions.books import UPC
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.slab_clip import floor_outline
 from typehaus.resolve.slab_dish import lowest_lift_along
@@ -33,12 +34,12 @@ from typehaus.resolve.solid_categories import is_pour_slab
 
 _UNDER_SLAB_COVER_M = 0.0254  # pipe crown clears the slab underside by >= 1" bedding
 _SEWER_INVERT_TOLERANCE_M = 0.0127  # 1/2" — cast-in, like the sleeve alignment gate
-_COVERAGE_CODE = "MN Plumbing Code (ch. 4714) 314.1 (footing sleeves), ch. 3 (slab sleeves)"
-_UNDER_SLAB_CODE = "MN Plumbing Code (ch. 4714) 314.4"
-_SEWER_EXIT_CODE = "MN Plumbing Code (ch. 4714) 314.1 under a footing; ch. 7 through a slab"
+_COVERAGE_CODE = "UPC 2018 314.1 (footing sleeves), ch. 3 (slab sleeves)"
+_UNDER_SLAB_CODE = "UPC 2018 314.4"
+_SEWER_EXIT_CODE = "UPC 2018 314.1 under a footing; ch. 7 through a slab"
 
 
-@check(Tier.CODE, "mep.sleeve_coverage")
+@check(Tier.CODE, "mep.sleeve_coverage", requires=UPC)
 def sleeve_coverage(ctx: CheckContext) -> list[Finding]:
     """Every concrete crossing of a routed pipe must land in a cast-in sleeve, and every
     sleeve must have a crossing (or, pre-routing, a served fixture) to justify it.
@@ -107,7 +108,7 @@ def sleeve_coverage(ctx: CheckContext) -> list[Finding]:
     return out or no_plumbing(ctx, cid, code=_COVERAGE_CODE)
 
 
-@check(Tier.CODE, "mep.under_slab_burial")
+@check(Tier.CODE, "mep.under_slab_burial", requires=UPC)
 def under_slab_burial(ctx: CheckContext) -> list[Finding]:
     """UPC 314.4 — a drain running under a slab must actually clear its underside; a crown
     poured into the bottom inch of the slab is a void former, not a pipe with bedding."""
@@ -277,7 +278,7 @@ def _near_miss(ctx: CheckContext, footing, run, index: int, seg) -> str:
             f"{gap / M_PER_IN:.0f}\" from its bore, so it protects nothing")
 
 
-@check(Tier.CODE, "mep.footing_clearance")
+@check(Tier.CODE, "mep.footing_clearance", requires=UPC)
 def footing_clearance(ctx: CheckContext) -> list[Finding]:
     """A pipe deeper than a footing's bearing plane must stay outside its 45° influence
     line: lateral offset >= how far below the footing bottom the pipe sits. A crossing
@@ -361,7 +362,7 @@ def footing_clearance(ctx: CheckContext) -> list[Finding]:
     return out or no_plumbing(ctx, cid, code="UPC 314.1")
 
 
-@check(Tier.CODE, "mep.sewer_exit_invert")
+@check(Tier.CODE, "mep.sewer_exit_invert", requires=UPC)
 def sewer_exit_invert(ctx: CheckContext) -> list[Finding]:
     """The building drain's invert at every cast-in horizontal sleeve must match the
     centerline cast there — the one joint nobody can move after the pour.

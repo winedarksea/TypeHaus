@@ -12,13 +12,14 @@ from __future__ import annotations
 from typehaus.checks._authoring import failed, not_applicable, passed, unknown
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
+from typehaus.jurisdictions.books import NEC as NEC_BOOK
 from typehaus.model.nec import NEC, cite
 from typehaus.resolve.room_lookup import room_owning
 
 CID = "code.NEC_690_12_initiation"
 
 
-@check(Tier.CODE, CID)
+@check(Tier.CODE, CID, requires=NEC_BOOK)
 def rsd_initiation_outdoors(ctx: CheckContext) -> list[Finding]:
     """690.12(C)(1)(b) — initiation devices of a one- or two-family dwelling are outdoors.
 

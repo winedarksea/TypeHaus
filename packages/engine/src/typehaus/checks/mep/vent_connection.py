@@ -2,11 +2,11 @@
 
 Graded at each vent run's end that meets a drain in 3D (``resolve/mep_trap_arm._project``
 within the drain's bore plus ``TEE_TOL_M``); a branch vent tying into another vent is not a
-vent connection and is not graded here. Four rules, MN 4714 (UPC):
+vent connection and is not graded here. Four UPC rules:
 
 1. **905.2** — the vent connects above the drain's centreline: its end is not below it, and
    its first leg rises at 45 degrees or steeper. A level first leg is a side inlet.
-2. **MN 905.3** — it rises vertically to 6" over the flood rim before any offset flatter
+2. **905.3** — it rises vertically to 6" over the flood rim before any offset flatter
    than 45 degrees. The rim is the type's declared ``flood_rim_height``, else the served
    fixture body's top (``fixture_rim_m``), which no rim exceeds.
 3. **905.5 / 1002.4** — the vent opening is not below the trap weir: the tee stands no more
@@ -14,7 +14,7 @@ vent connection and is not graded here. Four rules, MN 4714 (UPC):
    has no trap, so the weir is ``trap_weir_m``'s: the drain point, a floor outlet's trap 3"
    under a framed floor, or the foot of its drop on a slab. Water closets are
    exempt: they trap in the bowl, and the closet bend is not an arm.
-4. **MN 1002.2** — weir to the vent's inner edge, never under twice the arm's diameter. The
+4. **1002.2** — weir to the vent's inner edge, never under twice the arm's diameter. The
    model has no trap, so this measures the drain point to the tee's centreline, no weir
    offset; an advisory sub-finding, and only where an arm is authored at all — a wall-outlet
    lavatory's stub-out IS its tee, and its arm is inside the trap kit.
@@ -30,6 +30,7 @@ import math
 from typehaus.checks._authoring import passed as _pass
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, not_applicable, recommendation
+from typehaus.jurisdictions.books import UPC
 from typehaus.model.fixture_class import FixtureClass
 from typehaus.quantities import M_PER_IN
 
@@ -43,9 +44,9 @@ def _flat(a, b) -> bool:
     return abs(b[2] - a[2]) < math.dist(a[:2], b[:2]) - 1e-9
 
 
-@check(Tier.ADVISORY, _CID)
+@check(Tier.ADVISORY, _CID, requires=UPC)
 def vent_connection(ctx: CheckContext) -> list[Finding]:
-    """Each vent's connection to its drain against UPC 905.2, MN 905.3, 905.5 and 1002.2."""
+    """Each vent's connection to its drain against UPC 905.2, 905.3, 905.5 and 1002.2."""
     from typehaus.model.enums import Service
     from typehaus.resolve.mep_sleeves import _expected_drain_point, expected_port_point
     from typehaus.resolve.mep_trap_arm import (
@@ -64,6 +65,7 @@ def vent_connection(ctx: CheckContext) -> list[Finding]:
              if r.system == "vent" and (pts := run_points(r)) is not None and len(pts) > 1]
     if not vents:
         return [not_applicable(_CID, "the house has no vent run")]
+    over_rim, short_arm = ctx.profile.cite("UPC 905.3"), ctx.profile.cite("UPC 1002.2")
     data = wet_vent_data(model)
     datum = {}
     for storey in ctx.plan.storeys:
@@ -90,7 +92,7 @@ def vent_connection(ctx: CheckContext) -> list[Finding]:
             if rims and offset is not None:
                 rim, rim_fx = max(rims)
                 if offset[2] < rim + _OVER_RIM_M - _TOL_M:
-                    bad.append(f"MN 905.3: it offsets at {offset[2] / M_PER_IN:.1f}\", "
+                    bad.append(f"{over_rim}: it offsets at {offset[2] / M_PER_IN:.1f}\", "
                                f"{(rim + _OVER_RIM_M - offset[2]) / M_PER_IN:.1f}\" under "
                                f"6\" over {rim_fx}'s rim")
             notes = []
@@ -113,7 +115,7 @@ def vent_connection(ctx: CheckContext) -> list[Finding]:
                 start = arm_leaves(serving, point, data.drains, data.radii)[0][1].tag
                 arm_m = developed_arm(start, data.drains, data.radii, [seq[0]])[0]
                 if arm_m is not None and _TOL_M < arm_m < 2.0 * arm_d - 1e-6:
-                    notes.append(f"MN 1002.2: {fx}'s arm develops {arm_m / M_PER_IN:.1f}\" "
+                    notes.append(f"{short_arm}: {fx}'s arm develops {arm_m / M_PER_IN:.1f}\" "
                                  f"drain point to tee centreline, under twice its "
                                  f"{arm_d / M_PER_IN:g}\" (a trap that may self-siphon)")
             said = f"vent {run.tag} on {drain}"

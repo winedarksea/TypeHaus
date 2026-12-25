@@ -22,6 +22,7 @@ from typehaus.checks.code.residential._common import (
 from typehaus.checks.code.residential.whole_house_ventilation import whole_house_summary
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
+from typehaus.jurisdictions.books import MINNESOTA
 from typehaus.model.enums import DuctSystem, Occupancy
 from typehaus.resolve.bath_scope import LAVATORY_ONLY_NOTE, lavatory_only_rooms
 
@@ -170,6 +171,9 @@ def _exception_1(ctx: CheckContext, room):
     if r310:
         return "fail", ("R310 requires its escape opening and it has no compliant one, so "
                         "R303.1 Exception 1 is not available")
+    if not ctx.profile.adopts(MINNESOTA):
+        return "unknown", ("R303.1 Exception 1 needs whole-house ventilation at the rate this "
+                           "place requires, and no rule here states it")
     summary = whole_house_summary(ctx.model, ctx.plan, ctx)
     if summary is None or not summary.unit_tags:
         return "fail", ("no whole-house mechanical ventilation system is installed, so "

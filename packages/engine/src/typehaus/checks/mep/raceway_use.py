@@ -22,6 +22,7 @@ from typehaus.checks._authoring import not_applicable, passed, recommendation
 from typehaus.checks.mep.conduit_burial import reaches
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
+from typehaus.jurisdictions.books import NEC as NEC_BOOK
 from typehaus.model.nec import NEC, cite
 from typehaus.resolve.conduit_reaches import build_site, samples
 
@@ -46,7 +47,7 @@ def _all_samples(model) -> dict:
     return held
 
 
-@check(Tier.ADVISORY, _CID)
+@check(Tier.ADVISORY, _CID, requires=NEC_BOOK)
 def raceway_use(ctx: CheckContext) -> list[Finding]:
     """ENT out of earth and exposed use, PVC expansion, and 225.10 on outdoor power runs."""
     by_tag = _all_samples(ctx.model)

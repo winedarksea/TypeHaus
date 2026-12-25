@@ -26,6 +26,7 @@ from typehaus.checks.code.residential._common import (
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.checks.soil import site_soil_class
 from typehaus.findings import Finding
+from typehaus.jurisdictions.books import MINNESOTA
 from typehaus.model.assembly import Layer
 from typehaus.model.enums import ControlLayer, LayerFunction
 from typehaus.model.structure import Footing, FootingBedding, FoundationWall
@@ -289,7 +290,7 @@ def _drain_column_geometry(ctx, walls, footings, beddings, cid, code) -> list[Fi
     return out
 
 
-@check(Tier.CODE, "code.MN_1309_0406_waterproofing")
+@check(Tier.CODE, "code.MN_1309_0406_waterproofing", requires=MINNESOTA)
 def foundation_waterproofing(ctx: CheckContext) -> list[Finding]:
     """Minn. R. 1309.0406 subp. 2 — WATERPROOFING, footing to finished grade.
 

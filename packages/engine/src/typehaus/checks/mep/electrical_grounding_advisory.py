@@ -23,6 +23,7 @@ from typehaus.checks.mep.electrical_grounding_bonds import (
 )
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
+from typehaus.jurisdictions.books import NEC as NEC_BOOK
 from typehaus.model.nec import NEC, cite
 from typehaus.model.nfpa780 import NFPA780
 
@@ -42,7 +43,7 @@ def _f(cid: str, result: Result, msg: str, tags=(), code=None, fix=None) -> Find
     return advisory(cid, msg, tuple(tags), result, code=code, fix=fix)
 
 
-@check(Tier.ADVISORY, SPD_CID)
+@check(Tier.ADVISORY, SPD_CID, requires=NEC_BOOK)
 def spd_coordination(ctx: CheckContext) -> list[Finding]:
     """SPDs at the service, at each box on the PV DC run, and in each fed outbuilding."""
     code = f"{cite(NEC.SERVICE_SPD)}; {NFPA780.SURGE}"
@@ -131,7 +132,7 @@ def _outbuildings(ctx: CheckContext, code: str, standard) -> list[Finding]:
     return out
 
 
-@check(Tier.ADVISORY, ENTRY_CID)
+@check(Tier.ADVISORY, ENTRY_CID, requires=NEC_BOOK)
 def single_point_entry(ctx: CheckContext) -> list[Finding]:
     """Power and data enter on one wall, each within 10 ft of the IBT."""
     code = cite(NEC.INTERSYSTEM_BONDING)

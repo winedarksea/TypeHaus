@@ -19,6 +19,7 @@ from __future__ import annotations
 from typehaus.checks._authoring import failed, not_applicable, passed, unknown
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
+from typehaus.jurisdictions.books import NEC as NEC_BOOK
 from typehaus.model.nec import NEC, cite
 from typehaus.resolve.room_lookup import room_owning
 
@@ -26,7 +27,7 @@ CID = "electrical.ess_emergency_shutdown"
 _DC_DISCONNECT_OVER_V = 60.0  # 480.7(A)
 
 
-@check(Tier.ADVISORY, CID)
+@check(Tier.ADVISORY, CID, requires=NEC_BOOK)
 def ess_emergency_shutdown(ctx: CheckContext) -> list[Finding]:
     eq_types = {t.tag: t for t in ctx.plan.library.equipment_types}
     equipment = [e for e in ctx.plan.all_elements() if e.element_kind == "Equipment"]

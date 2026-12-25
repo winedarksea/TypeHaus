@@ -15,6 +15,7 @@ from typehaus.checks.code.residential._common import (
 )
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
+from typehaus.jurisdictions.books import IECC
 from typehaus.resolve.roof_geometry import roof_is_trussed
 
 
@@ -51,7 +52,7 @@ def attic_access(ctx: CheckContext) -> list[Finding]:
     return out + rafter_attic_access(ctx, top, rafters)
 
 
-@check(Tier.CODE, "code.R402_2_4_attic_access")
+@check(Tier.CODE, "code.R402_2_4_attic_access", requires=IECC)
 def attic_access_insulation(ctx: CheckContext) -> list[Finding]:
     """IECC R402.2.4: a hatch from conditioned space into the attic is weatherstripped,
     insulated to the ceiling's level, and dammed against loose fill."""

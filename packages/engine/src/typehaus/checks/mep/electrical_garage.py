@@ -18,6 +18,7 @@ from typehaus.checks._authoring import by_result, failed
 from typehaus.checks.mep.electrical_code import _room_of
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
+from typehaus.jurisdictions.books import NEC as NEC_BOOK
 from typehaus.model.enums import Occupancy
 from typehaus.model.nec import NEC, cite
 from typehaus.resolve.placeables import placed_xy
@@ -29,7 +30,7 @@ _MAX_COUNTING_HEIGHT_M = 5.5 * 0.3048
 _DOOR_TO_ROOM_M = 0.5  # a door's centre sits in its host wall, just outside the clear face
 
 
-@check(Tier.CODE, _CID)
+@check(Tier.CODE, _CID, requires=NEC_BOOK)
 def garage_bay_receptacles(ctx: CheckContext) -> list[Finding]:
     """Each vehicle bay of each powered garage has a counting receptacle."""
     from shapely.geometry import Point
@@ -130,7 +131,7 @@ _BRANCH_CID = "electrical.garage_branch_circuit"
 _GARAGE_CIRCUIT_AMPS = 20
 
 
-@check(Tier.CODE, _BRANCH_CID)
+@check(Tier.CODE, _BRANCH_CID, requires=NEC_BOOK)
 def garage_branch_circuit(ctx: CheckContext) -> list[Finding]:
     """210.11(C)(4): a 120 V 20 A circuit for the garage receptacles, serving nothing else.
 

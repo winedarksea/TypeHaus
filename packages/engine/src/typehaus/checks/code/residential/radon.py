@@ -44,6 +44,7 @@ from typehaus.checks.code.residential.radon_fan import (
 )
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
+from typehaus.jurisdictions.books import MINNESOTA
 from typehaus.model.enums import PipeSystem
 from typehaus.model.mep import Sump, VentRun
 from typehaus.quantities import ft, inch
@@ -74,7 +75,7 @@ def _exterior_riser_point(vent: VentRun) -> tuple[float, float]:
     return exterior_riser_point(vent)
 
 
-@check(Tier.CODE, _CID)
+@check(Tier.CODE, _CID, requires=MINNESOTA)
 def radon_control_system(ctx: CheckContext) -> list[Finding]:
     """MN 1303.2402 — a passive radon system, vented clear of the openings it would re-enter.
 

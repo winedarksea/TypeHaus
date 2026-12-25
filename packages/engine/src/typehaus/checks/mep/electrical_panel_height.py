@@ -17,6 +17,7 @@ from __future__ import annotations
 
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result, by_result
+from typehaus.jurisdictions.books import NEC as NEC_BOOK
 from typehaus.model.nec import NEC, cite
 
 _CID, _CODE = "electrical.panel_handle_height", cite(NEC.OCPD_HEIGHT, NEC.SWITCH_HEIGHT)
@@ -28,7 +29,7 @@ def _in(value_m: float) -> str:
     return f'{value_m / _IN:.1f}"'
 
 
-@check(Tier.CODE, _CID)
+@check(Tier.CODE, _CID, requires=NEC_BOOK)
 def panel_handle_height(ctx: CheckContext) -> list[Finding]:
     """Each panel's highest handle (or, unstated, its body top) is at most 6'-7" AFF."""
     types = {t.tag: t for t in ctx.plan.library.electrical_device_types}

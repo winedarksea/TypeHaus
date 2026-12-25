@@ -22,6 +22,7 @@ from typing import TYPE_CHECKING
 from typehaus.checks.code.residential._common import SF_PER_M2, _fail, _pass, _unknown
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, unknown
+from typehaus.jurisdictions.books import MINNESOTA
 from typehaus.model.enums import EquipmentKind, Occupancy
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
@@ -152,7 +153,7 @@ def _area_text(summary: WholeHouseVentilation) -> str:
             f"{summary.bedrooms} bedroom(s)")
 
 
-@check(Tier.CODE, "code.N1103_6_whole_house_ventilation")
+@check(Tier.CODE, "code.N1103_6_whole_house_ventilation", requires=MINNESOTA)
 def whole_house_ventilation(ctx: CheckContext) -> list[Finding]:
     """MN Rules 1322 R403.5 — the dwelling needs a whole-house ventilation rate.
 

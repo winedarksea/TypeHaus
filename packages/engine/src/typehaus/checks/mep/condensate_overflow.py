@@ -21,12 +21,13 @@ from __future__ import annotations
 from typehaus.checks._authoring import by_result
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
+from typehaus.jurisdictions.books import IMC
 from typehaus.model.enums import DuctSystem, EquipmentKind
 from typehaus.model.placeables import MountKind
 from typehaus.resolve.solid_categories import is_pour_slab
 
 CID = "mep.condensate_overflow"
-CODE = "MN Mechanical Code (Minn. R. 1346.0050, IMC 2018) 307.2.3"
+CODE = "IMC 2018 307.2.3"
 
 #: Kinds carrying a cooling coil or a condensing burner. A wall-mount INDOOR_HEAD is left
 #: out on purpose: its pan is integral to an exposed case in the room it serves, so overflow
@@ -38,7 +39,7 @@ GRADED_KINDS = frozenset({EquipmentKind.AIR_HANDLER, EquipmentKind.DUCTED_AIR_HA
 _SEAT_TOLERANCE_M = 0.01
 
 
-@check(Tier.CODE, CID)
+@check(Tier.CODE, CID, requires=IMC)
 def condensate_overflow(ctx: CheckContext) -> list[Finding]:
     """IMC 307.2.3 — every coil whose overflow would do damage has one of the four guards."""
     units = sorted((e for e in ctx.plan.all_elements()

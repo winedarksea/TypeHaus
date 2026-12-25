@@ -24,6 +24,7 @@ import math
 from typehaus.checks._authoring import by_result, not_applicable
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
+from typehaus.jurisdictions.books import NEC as NEC_BOOK
 from typehaus.model.nec import NEC, cite
 
 _OUTPUT_FACTOR = 1.25  # 705.12(B), 705.28(B)(1), 705.30(B): 125% of the 705.28(A) current
@@ -61,7 +62,7 @@ def source_term(ctx: CheckContext, circuit) -> tuple[float, str]:
 _RAPID_SHUTDOWN_LIMIT_V = 80.0
 
 
-@check(Tier.CODE, "code.NEC_705_30_source_ocpd")
+@check(Tier.CODE, "code.NEC_705_30_source_ocpd", requires=NEC_BOOK)
 def source_ocpd(ctx: CheckContext) -> list[Finding]:
     """NEC 705.30(B) — a source circuit's OCPD is at least 125% of its 705.28(A) current.
 
@@ -140,7 +141,7 @@ def _source_ceiling(ctx: CheckContext, circuit, floor: float) -> Finding:
                      "is within both the conductor's and the inverter's limits", tags, code)
 
 
-@check(Tier.CODE, "code.NEC_690_12_rapid_shutdown")
+@check(Tier.CODE, "code.NEC_690_12_rapid_shutdown", requires=NEC_BOOK)
 def rapid_shutdown(ctx: CheckContext) -> list[Finding]:
     """NEC 690.12 — every PV module is shut down, per module or as a compliant group.
 

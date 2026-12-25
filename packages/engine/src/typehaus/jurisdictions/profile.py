@@ -9,6 +9,9 @@ statement a claim rather than a hope.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from typing import overload
+
+from typehaus.jurisdictions.books import MODEL_BOOKS
 
 
 @dataclass(frozen=True)
@@ -110,6 +113,12 @@ class JurisdictionProfile:
     effective_date: str
     irc_base: str
     coverage_statement: str
+    # The code books the place adopts (``jurisdictions.books``). A rule read from any other book
+    # does not run, and the report says so.
+    books: tuple[str, ...] = MODEL_BOOKS
+    # (a model code citation, the state's words for it). The longest entry a citation starts
+    # with is swapped, so ("UPC 2018", ...) renames the book and a fuller entry one section.
+    citations: tuple[tuple[str, str], ...] = ()
     # The editions adopted, as the rules read them (``registry.APPLIED_EDITIONS``). ``irc_base``,
     # ``nec_base`` and ``asce_edition`` are the words the cover prints for the same facts.
     irc_year: int | None = None
@@ -181,6 +190,19 @@ class JurisdictionProfile:
     seal_certification: str | None = None
     # The rule under which the building official may approve a deferred submittal.
     deferral_rule: str = ""
+
+    def adopts(self, book: str) -> bool:
+        return book in self.books
+
+    @overload
+    def cite(self, ref: str) -> str: ...
+    @overload
+    def cite(self, ref: None) -> None: ...
+    def cite(self, ref: str | None) -> str | None:
+        """A model code citation in this place's words; one it has no words for, as it is."""
+        found = max((row for row in self.citations if ref and ref.startswith(row[0])),
+                    key=lambda row: len(row[0]), default=None)
+        return ref if ref is None or found is None else found[1] + ref[len(found[0]):]
 
     def permit_check_ids(self) -> frozenset[str]:
         return frozenset(cid for item in self.permit_items for cid in item.check_ids)

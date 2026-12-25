@@ -21,6 +21,7 @@ from typehaus.checks._authoring import defect, failed, passed, unknown
 from typehaus.checks.mep.electrical_circuit_sizing import _holds_receptacle
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
+from typehaus.jurisdictions.books import NEC as NEC_BOOK
 from typehaus.model.ampacity import (
     SMALL_CONDUCTOR_MAX_OCPD,
     ampacity,
@@ -63,7 +64,7 @@ def _label(circuit) -> str:
     return f"#{circuit.conductor_awg} {_METAL[circuit.conductor_material]}"
 
 
-@check(Tier.ADVISORY, _PROTECT_CID)
+@check(Tier.ADVISORY, _PROTECT_CID, requires=NEC_BOOK)
 def conductor_protection(ctx: CheckContext) -> list[Finding]:
     """240.4 / 240.4(B) / 240.4(D): each authored conductor protects at its breaker."""
     code = cite(NEC.CONDUCTOR_PROTECTION, NEC.AMPACITY_TABLE, NEC.TERMINATION_TEMP)
@@ -111,7 +112,7 @@ def conductor_protection(ctx: CheckContext) -> list[Finding]:
     return out
 
 
-@check(Tier.ADVISORY, _EGC_CID)
+@check(Tier.ADVISORY, _EGC_CID, requires=NEC_BOOK)
 def egc_size(ctx: CheckContext) -> list[Finding]:
     """250.122 / (A) / (D): the wire EGC against the breaker and the circuit conductors."""
     code = cite(NEC.EGC_SIZE, NEC.EGC_TABLE)

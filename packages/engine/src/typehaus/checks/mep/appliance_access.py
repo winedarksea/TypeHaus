@@ -34,12 +34,13 @@ from shapely.prepared import prep
 from typehaus.checks._authoring import by_result
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
+from typehaus.jurisdictions.books import IMC
 from typehaus.model.enums import EquipmentKind, Occupancy
 from typehaus.model.refs import FollowRoof
 from typehaus.resolve.overlay import difference, intersection, union_all
 
 CID = "mep.attic_appliance_access"
-CODE = "MN Mechanical Code (Minn. R. 1346.0050, IMC 2018) 306.3"
+CODE = "IMC 2018 306.3"
 
 IN = 0.0254
 FT = 0.3048
@@ -444,7 +445,7 @@ def doors_by_tag(ctx, room) -> list:
     return room_doors(ctx.model, room) + room_passages(ctx.model, room)
 
 
-@check(Tier.CODE, CID)
+@check(Tier.CODE, CID, requires=IMC)
 def attic_appliance_access(ctx: CheckContext) -> list[Finding]:
     """IMC 306.3 - every appliance in an attic has an opening, a passage, floor and space."""
     from typehaus.resolve.geometry import opening_center

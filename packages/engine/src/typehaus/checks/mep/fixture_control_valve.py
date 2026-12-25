@@ -19,6 +19,7 @@ from __future__ import annotations
 from typehaus.checks._authoring import failed, not_applicable, passed, unknown
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
+from typehaus.jurisdictions.books import UPC
 from typehaus.model.enums import EquipmentKind, Occupancy
 from typehaus.model.fixture_class import SINKS, WASHERS, FixtureClass
 from typehaus.model.placeable_symbols.symbol_classes import fixture_class
@@ -26,7 +27,7 @@ from typehaus.resolve.room_lookup import room_owning
 from typehaus.resolve.supply_valves import connections, isolation_of, supply_tree
 
 CID = "mep.fixture_control_valve"
-_CODE = "MN Plumbing Code (ch. 4714) 606.5"
+_CODE = "UPC 2018 606.5"
 _SLIP_JOINT = {FixtureClass.LAVATORY, *SINKS}
 _APPLIANCE = {*WASHERS, FixtureClass.DISHWASHER}
 
@@ -76,7 +77,7 @@ def _usable_port(ctx, port: str, equipment, home_run: set[str]) -> str | None:
     return None
 
 
-@check(Tier.CODE, CID)
+@check(Tier.CODE, CID, requires=UPC)
 def fixture_control_valve(ctx: CheckContext) -> list[Finding]:
     tree = supply_tree(ctx.model)
     elements = {e.tag: e for e in ctx.plan.all_elements()}
@@ -111,7 +112,7 @@ def fixture_control_valve(ctx: CheckContext) -> list[Finding]:
                 continue  # a stop 606.5 does not ask for: the owner's (WC flood stops)
             if not valve.accessible:
                 out.append(failed(CID, f"{what}: {valve.tag} is not accessible (606.6)",
-                                  (target, valve.tag), code="MN Plumbing Code (ch. 4714) 606.6",
+                                  (target, valve.tag), code="UPC 2018 606.6",
                                   fix="make the valve reachable, or mark it accessible"))
             else:
                 out.append(passed(CID, f"{what}: {valve.tag} immediately ahead",

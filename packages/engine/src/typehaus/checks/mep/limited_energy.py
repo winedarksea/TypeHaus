@@ -25,6 +25,7 @@ from typehaus.checks._authoring import not_applicable, passed, recommendation, u
 from typehaus.checks.mep.conduit_burial import reaches
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
+from typehaus.jurisdictions.books import NEC as NEC_BOOK
 from typehaus.model.nec import NEC, cite
 
 _CID = "electrical.limited_energy_wiring"
@@ -33,7 +34,7 @@ _WET_KINDS = ("open", "earth")  # outdoors above grade, or buried
 _LIMITED_USE_MAX_M = 0.25 * 0.0254  # 722.131(L), read as 1/4 in.
 
 
-@check(Tier.ADVISORY, _CID)
+@check(Tier.ADVISORY, _CID, requires=NEC_BOOK)
 def limited_energy_wiring(ctx: CheckContext) -> list[Finding]:
     runs = [r for r in ctx.model.conduits if r.derived is None and r.service in _LIMITED]
     if not runs:

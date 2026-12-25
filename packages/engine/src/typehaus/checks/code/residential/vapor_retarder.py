@@ -22,6 +22,7 @@ from typehaus.checks.code.residential._common import _fail, _na, _pass, _unknown
 from typehaus.checks.code.unvented_roof import CLIMATE_ZONE, NEIGHBOURING_ZONE
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
+from typehaus.jurisdictions.books import MINNESOTA
 from typehaus.model.enums import ControlLayer, LayerFunction
 from typehaus.quantities import rsi
 from typehaus.resolve.envelope_geometry import envelope_geometry
@@ -120,7 +121,7 @@ def retarder_verdict(assembly, library, zone: str = CLIMATE_ZONE) -> tuple[str, 
     return "fail", f"no Class I or II layer inboard of the studs (paint is Class III){tail}"
 
 
-@check(Tier.CODE, _CID)
+@check(Tier.CODE, _CID, requires=MINNESOTA)
 def mn_vapor_retarder(ctx: CheckContext) -> list[Finding]:
     """Every above-grade frame envelope wall carries a specified Class I/II layer, or Class III
     with Table R702.7.1's continuous insulation."""

@@ -26,6 +26,7 @@ from typehaus.checks.structural._mn_r404_cantilever_table import (
     row_for,
 )
 from typehaus.findings import Finding, Result
+from typehaus.jurisdictions.books import MINNESOTA
 
 CHECK_ID = "structural.cast_well_wall"
 _IN, _FT = 0.0254, 0.3048
@@ -37,7 +38,7 @@ _NOTE_C_GRADE = 60
 _NOTE_I_BOTH_FT, _NOTE_I_ONE_FT = 35.0, 17.0
 
 
-@check(Tier.STRUCTURAL, CHECK_ID)
+@check(Tier.STRUCTURAL, CHECK_ID, requires=MINNESOTA)
 def cast_well_wall(ctx: CheckContext) -> list[Finding]:
     wells = [w for w in ctx.model.window_wells if w.cast is not None]
     if not wells:

@@ -13,6 +13,7 @@ from __future__ import annotations
 from typehaus.checks._authoring import defect, failed, passed, unknown
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
+from typehaus.jurisdictions.books import ANY
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.setbacks import setback_points
 
@@ -54,7 +55,7 @@ def _placeholder(cid: str) -> Finding:
                   (), code=_SETBACK_REF)
 
 
-@check(Tier.CODE, "code.site_setback")
+@check(Tier.CODE, "code.site_setback", requires=ANY)
 def site_setback(ctx: CheckContext) -> list[Finding]:
     from shapely.geometry import LineString, Point, Polygon
 
@@ -97,7 +98,7 @@ def site_setback(ctx: CheckContext) -> list[Finding]:
     return out
 
 
-@check(Tier.CODE, "code.site_parcel_is_surveyed")
+@check(Tier.CODE, "code.site_parcel_is_surveyed", requires=ANY)
 def site_parcel_is_surveyed(ctx: CheckContext) -> list[Finding]:
     """Is the parcel ring a certified survey, or a stand-in someone drew?
 

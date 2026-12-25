@@ -15,6 +15,7 @@ from typehaus.checks._authoring import advisory, defect, not_applicable
 from typehaus.checks._authoring import passed as _pass
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
+from typehaus.jurisdictions.books import MINNESOTA
 from typehaus.model.landscape import RainGarden
 from typehaus.model.structure import Drywell
 from typehaus.model.trim import Downspout
@@ -132,7 +133,7 @@ def _catchment_m2(ctx: CheckContext, garden: RainGarden) -> float | None:
     return sum(catchments[f.tag] for f in feeders)
 
 
-@check(Tier.ADVISORY, "drainage.rain_garden_capacity")
+@check(Tier.ADVISORY, "drainage.rain_garden_capacity", requires=MINNESOTA)
 def rain_garden_capacity(ctx: CheckContext) -> list[Finding]:
     """Ponding volume holds the design rain off every roof the basin is fed from."""
     cid = "drainage.rain_garden_capacity"
@@ -208,7 +209,7 @@ def _foundations(ctx: CheckContext) -> list[tuple[str, LineString, float, bool]]
     return out
 
 
-@check(Tier.ADVISORY, "drainage.infiltration_setback")
+@check(Tier.ADVISORY, "drainage.infiltration_setback", requires=MINNESOTA)
 def infiltration_setback(ctx: CheckContext) -> list[Finding]:
     """A basin infiltrates away from foundations and off the neighbour's lot."""
     cid = "drainage.infiltration_setback"

@@ -26,6 +26,7 @@ from __future__ import annotations
 from typehaus.checks.code.residential._common import SF_PER_M2
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, failed, not_applicable, passed, unknown
+from typehaus.jurisdictions.books import MINNESOTA
 from typehaus.model.enums import Service
 
 CID, CODE = "code.MN_1346_0501_makeup_air", "Minn. R. 1346.0501 Table 501.4.1"
@@ -120,7 +121,7 @@ def _no_exhaust_scope(ctx: CheckContext) -> Finding | None:
     return None
 
 
-@check(Tier.CODE, CID)
+@check(Tier.CODE, CID, requires=MINNESOTA)
 def makeup_air(ctx: CheckContext) -> list[Finding]:
     """Table 501.4.1's makeup-air demand from the hood, the dryer and the floor area."""
     from typehaus.resolve.conditioned_area import conditioned_floor_area

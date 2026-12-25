@@ -19,6 +19,7 @@ from shapely.geometry import Polygon
 from typehaus.checks._authoring import failed, not_applicable, passed, recommendation, unknown
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
+from typehaus.jurisdictions.books import MINNESOTA
 from typehaus.model.fixture_class import SHOWERS
 from typehaus.model.placeable_symbols._shower_door import degrees_for_passage, passage_at
 from typehaus.model.placeable_symbols.symbol_classes import fixture_class
@@ -45,7 +46,7 @@ def _showers(ctx: CheckContext):
             yield fixture, product
 
 
-@check(Tier.CODE, CODE_ID)
+@check(Tier.CODE, CODE_ID, requires=MINNESOTA)
 def shower_door_opening(ctx: CheckContext) -> list[Finding]:
     """UPC 408.5: the door opens to 22 in. clear before it meets anything."""
     records = {r.tag: r for r in ctx.model.shower_enclosures}

@@ -17,12 +17,13 @@ from __future__ import annotations
 from typehaus.checks._authoring import failed, not_applicable, passed, unknown
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
+from typehaus.jurisdictions.books import NEC as NEC_BOOK
 from typehaus.model.nec import NEC, cite
 
 CID = "electrical.standby_capacity"
 
 
-@check(Tier.ADVISORY, CID)
+@check(Tier.ADVISORY, CID, requires=NEC_BOOK)
 def standby_capacity(ctx: CheckContext) -> list[Finding]:
     from typehaus.takeoff.backup_calc import backup_runtime_summary
 

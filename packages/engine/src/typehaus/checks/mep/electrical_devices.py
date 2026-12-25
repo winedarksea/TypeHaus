@@ -20,6 +20,7 @@ from __future__ import annotations
 from typehaus.checks._authoring import by_result
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
+from typehaus.jurisdictions.books import NEC as NEC_BOOK
 from typehaus.model.enums import DeviceKind
 from typehaus.model.nec import NEC, cite
 
@@ -69,7 +70,7 @@ def _grade_in(cid: str, what: str, dtype, code: str, *, need_class: bool) -> Fin
                      "10 kA", (what, name), code)
 
 
-@check(Tier.CODE, _SPD_CID)
+@check(Tier.CODE, _SPD_CID, requires=NEC_BOOK)
 def spd_nominal_discharge(ctx: CheckContext) -> list[Finding]:
     """230.67(E)/215.18(E): every required SPD has an In of 10 kA or more."""
     from typehaus.checks.mep.electrical_grounding import grounding
@@ -125,7 +126,7 @@ def _outdoor_receptacles(ctx: CheckContext) -> list:
     return sorted(out, key=lambda d: d.tag)
 
 
-@check(Tier.CODE, _WR_CID)
+@check(Tier.CODE, _WR_CID, requires=NEC_BOOK)
 def outdoor_receptacle_wr(ctx: CheckContext) -> list[Finding]:
     """406.9(A)(1)(c)/(B)(1): outdoor receptacles are WR, under an in-use hood where wet."""
     code = cite(NEC.DAMP_RECEPTACLE, NEC.WET_RECEPTACLE)
@@ -162,7 +163,7 @@ def outdoor_receptacle_wr(ctx: CheckContext) -> list[Finding]:
     return out
 
 
-@check(Tier.ADVISORY, _CTRL_CID)
+@check(Tier.ADVISORY, _CTRL_CID, requires=NEC_BOOK)
 def controlled_receptacle(ctx: CheckContext) -> list[Finding]:
     """406.11(D): an automatically controlled receptacle carries the 'controlled' marking."""
     code = cite(NEC.CONTROLLED_RECEPTACLE)
@@ -199,7 +200,7 @@ def controlled_receptacle(ctx: CheckContext) -> list[Finding]:
     return out
 
 
-@check(Tier.CODE, _SCCR_CID)
+@check(Tier.CODE, _SCCR_CID, requires=NEC_BOOK)
 def panel_sccr(ctx: CheckContext) -> list[Finding]:
     """408.6: each panel's label SCCR is at least the available fault current."""
     code = cite(NEC.SWITCHBOARD_SCCR)

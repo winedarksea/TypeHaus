@@ -42,6 +42,7 @@ from typehaus.checks._authoring import defect, failed, not_applicable, passed, u
 from typehaus.checks.mep.erv_exhaust_openings import exhaust_opening_clearances
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
+from typehaus.jurisdictions.books import IMC
 from typehaus.model.enums import DuctSystem, EquipmentKind
 from typehaus.resolve.room_lookup import axis_polygon, axis_ring
 from typehaus.resolve.site_surface import ground_surface
@@ -218,7 +219,7 @@ def _intake_site_clearances(intake, hood, neighbours) -> list[Finding]:
     return out
 
 
-@check(Tier.CODE, "mep.erv_outdoor_terminals")
+@check(Tier.CODE, "mep.erv_outdoor_terminals", requires=IMC)
 def erv_outdoor_terminals(ctx: CheckContext) -> list[Finding]:
     """Intake/exhaust and contaminant separation, building clearance, snow."""
     cid = "mep.erv_outdoor_terminals"
@@ -314,7 +315,7 @@ def erv_outdoor_terminals(ctx: CheckContext) -> list[Finding]:
 
 
 
-@check(Tier.CODE, "mep.erv_terminal_lot_lines")
+@check(Tier.CODE, "mep.erv_terminal_lot_lines", requires=IMC)
 def erv_terminal_lot_lines(ctx: CheckContext) -> list[Finding]:
     """IMC 401.4 item 1 (intake 10 ft) and 501.3.1 item 3 (discharge 3 ft) to a lot line.
 

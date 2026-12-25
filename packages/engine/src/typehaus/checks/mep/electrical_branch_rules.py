@@ -26,6 +26,7 @@ from typehaus.checks.mep.electrical_receptacles import (
 )
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
+from typehaus.jurisdictions.books import NEC as NEC_BOOK
 from typehaus.model.enums import Occupancy
 from typehaus.model.nec import NEC, cite
 from typehaus.resolve.panel_space import panels
@@ -37,7 +38,7 @@ _SPD_CID = "code.NEC_215_18_spd"
 _BATH_CID = "code.NEC_210_11_C3_bathroom_circuit"
 
 
-@check(Tier.CODE, _SPD_CID)
+@check(Tier.CODE, _SPD_CID, requires=NEC_BOOK)
 def panel_surge_protection(ctx: CheckContext) -> list[Finding]:
     """215.18(B) / 230.67(B) Ex. -- every panel holding branch breakers has its own SPD."""
     code = cite(NEC.FEEDER_SPD, NEC.SERVICE_SPD)
@@ -68,7 +69,7 @@ def panel_surge_protection(ctx: CheckContext) -> list[Finding]:
     return out
 
 
-@check(Tier.CODE, _BATH_CID)
+@check(Tier.CODE, _BATH_CID, requires=NEC_BOOK)
 def bathroom_receptacle_circuit(ctx: CheckContext) -> list[Finding]:
     """210.11(C)(3) -- the required bathroom receptacle's circuit, and what else is on it."""
     code = cite(NEC.BATHROOM_BRANCH)

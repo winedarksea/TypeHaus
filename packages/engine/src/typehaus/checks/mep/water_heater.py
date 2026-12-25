@@ -23,6 +23,7 @@ from __future__ import annotations
 from typehaus.checks._authoring import by_result
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
+from typehaus.jurisdictions.books import MINNESOTA, UPC
 from typehaus.model.enums import EquipmentKind
 from typehaus.quantities import inch
 from typehaus.resolve.placeables import placed_xy
@@ -40,7 +41,7 @@ _DISCHARGE = "MN Plumbing Code (ch. 4714) 608.5"
 _PAN = "MN Plumbing Code (ch. 4714) 507.5"
 
 
-@check(Tier.CODE, "code.MN_4714_0608_water_heater_relief")
+@check(Tier.CODE, "code.MN_4714_0608_water_heater_relief", requires=MINNESOTA)
 def water_heater_relief(ctx: CheckContext) -> list[Finding]:
     """UPC 608.5 — every water heater's relief valve discharges through an unobstructed pipe."""
     cid, code = "code.MN_4714_0608_water_heater_relief", _DISCHARGE
@@ -163,7 +164,7 @@ def _stands_on_slab(ctx: CheckContext, heater) -> bool:
 
 #: Minn. R. 4714.0050 incorporates UPC 604.13 unamended; a heat-pump heater is a water
 #: heater, so it is not exempt.
-_PEX_CODE = ("MN Plumbing Code (ch. 4714) 604.13 — no PEX within the first 18 in. of piping "
+_PEX_CODE = ("UPC 2018 604.13 — no PEX within the first 18 in. of piping "
              "connected to a water heater")
 _PEX_ZONE_M = inch(18).meters
 _PEX_MATERIALS = frozenset({"pex", "pex-a", "pex-b"})
@@ -171,7 +172,7 @@ _JOINT_TOL_M = 0.0127  # 1/2": a run end is on a 3/4" stub or it is not
 _WATER = frozenset({"water_hot", "water_cold"})
 
 
-@check(Tier.CODE, "mep.pex_water_heater_clearance")
+@check(Tier.CODE, "mep.pex_water_heater_clearance", requires=UPC)
 def pex_water_heater_clearance(ctx: CheckContext) -> list[Finding]:
     """UPC 604.13 — no PEX within 18" of developed piping from a water heater's taps.
 

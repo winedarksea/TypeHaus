@@ -16,6 +16,7 @@ from typehaus.checks.mep.electrical_wall_space import (
 )
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, defect
+from typehaus.jurisdictions.books import NEC as NEC_BOOK
 from typehaus.model.nec import NEC
 from typehaus.resolve import room_perimeter
 from typehaus.resolve.placeables import placed_xy
@@ -110,7 +111,7 @@ def _stationary_intervals(ctx: CheckContext, ring: list, room) -> list[tuple[flo
     return out
 
 
-@check(Tier.ADVISORY, "electrical.receptacle_spacing")
+@check(Tier.ADVISORY, "electrical.receptacle_spacing", requires=NEC_BOOK)
 def receptacle_spacing(ctx: CheckContext) -> list[Finding]:
     """NEC 210.52(A)-style 6' rule along every habitable room's wall line (advisory).
 

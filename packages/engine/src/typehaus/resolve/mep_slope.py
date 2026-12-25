@@ -175,7 +175,7 @@ REDUCED_SLOPE_IN_PER_FT = 0.125
 #: code has nothing to approve, so the paper cannot be what it claims to be.
 REDUCED_SLOPE_MIN_DIAMETER_M = 4 * inch(1).meters
 
-_UPC_SLOPE_CODE = "MN Plumbing Code (ch. 4714) 708.0"
+_UPC_SLOPE_CODE = "UPC 2018 708.0"
 
 
 def minimum_drain_slope_in_per_ft(diameter_m: float,
@@ -215,6 +215,6 @@ def reduced_slope_approval_is_valid(diameter_m: float, approval: str | None) -> 
 CONDENSATE_FLOOR_IN_PER_FT = 0.125
 #: The house target: lay at this, go shallower only when it clearly pays off.
 CONDENSATE_PREFERRED_IN_PER_FT = 0.25
-CONDENSATE_CODE = "MN Mechanical Code (Minn. R. 1346.0050, IMC 2018) 307.2.1"
+CONDENSATE_CODE = "IMC 2018 307.2.1"
 CONDENSATE_CITATION = (f"{CONDENSATE_CODE} — horizontal slope not less than 1/8\" per foot "
                        "(1%)")

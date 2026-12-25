@@ -19,6 +19,7 @@ from typehaus.checks._authoring import passed as _pass
 from typehaus.checks._authoring import unknown as _unknown
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
+from typehaus.jurisdictions.books import NEC as NEC_BOOK
 from typehaus.model.nec import NEC, cite
 from typehaus.resolve.conduit_pulls import MAX_BEND_DEG_BETWEEN_PULLS, PullSection, pull_sections
 
@@ -44,7 +45,7 @@ def _describe(section: PullSection) -> str:
             f"{section.total_deg:.1f}° of bends ({bends})")
 
 
-@check(Tier.ADVISORY, _CID)
+@check(Tier.ADVISORY, _CID, requires=NEC_BOOK)
 def conduit_bend_total(ctx: CheckContext) -> list[Finding]:
     """No more than 360° of bends between pull points, per pull-to-pull section."""
     # A derived drop or floor-heat lead is a straight sleeve, not a trunk to pull through.

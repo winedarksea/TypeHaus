@@ -29,6 +29,7 @@ from typehaus.checks.mep.electrical import _counts_as_a_125v_receptacle
 from typehaus.checks.mep.electrical_spa_geometry import _separated, _walls
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
+from typehaus.jurisdictions.books import NEC as NEC_BOOK
 from typehaus.model.fixture_class import FixtureClass
 from typehaus.model.nec import NEC, cite
 from typehaus.model.placeable_symbols.symbol_classes import types_classed
@@ -40,7 +41,7 @@ _KINDS = frozenset({"heat_pump", "ducted_air_handler", "indoor_head"})
 _OWN_OUTLET_M = 24 * 0.0254  # the outlet behind a refrigerator is the one it plugs into
 
 
-@check(Tier.ADVISORY, _CID)
+@check(Tier.ADVISORY, _CID, requires=NEC_BOOK)
 def hvac_service_receptacle(ctx: CheckContext) -> list[Finding]:
     """Each heat pump, air handler, indoor head and refrigerator has a receptacle within 25 ft."""
     from shapely.geometry import Point, Polygon

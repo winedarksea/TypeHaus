@@ -23,6 +23,7 @@ from typehaus.checks._authoring import unknown as _unknown
 from typehaus.checks.mep.plumbing_common import no_drainage
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
+from typehaus.jurisdictions.books import UPC
 from typehaus.model.enums import Service
 from typehaus.model.fixture_class import FixtureClass
 from typehaus.model.placeable_symbols.symbol_classes import fixture_class
@@ -30,10 +31,10 @@ from typehaus.quantities import M_PER_IN
 from typehaus.resolve.mep_trap_arm import START_TOL_M, arm_leaves, developed_arm
 
 _CID = "mep.trap_arm_length"
-_CODE = "MN Plumbing Code (ch. 4714) Table 1002.2"
+_CODE = "UPC 2018 Table 1002.2"
 
 
-@check(Tier.CODE, _CID)
+@check(Tier.CODE, _CID, requires=UPC)
 def trap_arm_length(ctx: CheckContext) -> list[Finding]:
     """Developed trap arm from each fixture to its vent tee, against Table 1002.2."""
     from typehaus.resolve.mep_sleeves import _expected_drain_point

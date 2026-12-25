@@ -21,6 +21,7 @@ import math
 from typehaus.checks._authoring import failed, not_applicable, passed, unknown
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
+from typehaus.jurisdictions.books import NEC as NEC_BOOK
 from typehaus.model.nec import NEC, cite
 from typehaus.resolve.placeables import placed_xy
 from typehaus.resolve.room_lookup import axis_polygon, axis_ring
@@ -41,7 +42,7 @@ def _ends(stair) -> list[tuple[str, tuple[float, float]]]:
     return [(stair.storey, mid[0]), (stair.to_storey, mid[1])]
 
 
-@check(Tier.CODE, _CID)
+@check(Tier.CODE, _CID, requires=NEC_BOOK)
 def stair_lighting_control(ctx: CheckContext) -> list[Finding]:
     """Each interior stair of 6+ risers has its lighting switched at every floor level."""
     from shapely.geometry import Point

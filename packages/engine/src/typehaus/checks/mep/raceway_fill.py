@@ -26,6 +26,7 @@ from typehaus.checks._authoring import not_applicable, passed, recommendation, u
 from typehaus.checks.mep.electrical_boxes import GAUGE_BY_BREAKER_A
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
+from typehaus.jurisdictions.books import NEC as NEC_BOOK
 from typehaus.model.ampacity import egc_minimum
 from typehaus.model.circuit_neutral import conductors_per_circuit, neutral_by_circuit
 from typehaus.model.conductor_areas import conductor_area_in2
@@ -133,7 +134,7 @@ def _grade_named(run, circuits: dict, authored, neutral: dict[str, bool]) -> Fin
                           code=_CODE)
 
 
-@check(Tier.ADVISORY, _CID)
+@check(Tier.ADVISORY, _CID, requires=NEC_BOOK)
 def raceway_fill(ctx: CheckContext) -> list[Finding]:
     """Conduit fill per Table 1, graded where a run names its circuits."""
     runs = list(ctx.model.conduits)

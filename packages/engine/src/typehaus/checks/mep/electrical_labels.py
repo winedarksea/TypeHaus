@@ -11,12 +11,13 @@ from __future__ import annotations
 from typehaus.checks._authoring import not_applicable, passed, unknown
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
+from typehaus.jurisdictions.books import NEC as NEC_BOOK
 from typehaus.model.nec import cite
 
 _CID = "electrical.label_inputs"
 
 
-@check(Tier.ADVISORY, _CID)
+@check(Tier.ADVISORY, _CID, requires=NEC_BOOK)
 def label_inputs(ctx: CheckContext) -> list[Finding]:
     labels = list(ctx.model.electrical_labels)
     if not labels:

@@ -20,6 +20,7 @@ from typehaus.checks.mep.electrical_grounding import (
 )
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
+from typehaus.jurisdictions.books import NEC as NEC_BOOK
 from typehaus.model.grounding_tables import larger
 from typehaus.model.nec import NEC, cite
 
@@ -75,7 +76,7 @@ def spd_circuits(ctx: CheckContext, panel: str) -> list[str]:
             and getattr(types.get(c.spd_type_ref or ""), "spd_class", None) in ("1", "2")]
 
 
-@check(Tier.CODE, IBT_CID)
+@check(Tier.CODE, IBT_CID, requires=NEC_BOOK)
 def intersystem_bonding(ctx: CheckContext) -> list[Finding]:
     """250.94(A) -- an IBT at the service, and at the disconnect of every building a feeder or
     branch circuit supplies, whether or not a communications raceway is modeled: bonded into
@@ -128,7 +129,7 @@ def _ibt_at(ctx: CheckContext, g, bldg: str | None, system: frozenset[str], what
                   "GEC", (tag,), code)
 
 
-@check(Tier.CODE, WATER_CID)
+@check(Tier.CODE, WATER_CID, requires=NEC_BOOK)
 def water_pipe_bond(ctx: CheckContext) -> list[Finding]:
     """250.104(A) -- metal water piping is bonded to the service's system."""
     code = cite(NEC.WATER_PIPE_BOND)
@@ -183,7 +184,7 @@ def _spread(metal: list, reached: set[str]) -> set[str]:
     return reached
 
 
-@check(Tier.CODE, LPS_CID)
+@check(Tier.CODE, LPS_CID, requires=NEC_BOOK)
 def lightning_bond(ctx: CheckContext) -> list[Finding]:
     """250.106 -- a lightning electrode or down-lead is bonded solidly to the service's system.
 
@@ -209,7 +210,7 @@ def lightning_bond(ctx: CheckContext) -> list[Finding]:
     return out
 
 
-@check(Tier.CODE, PV_CID)
+@check(Tier.CODE, PV_CID, requires=NEC_BOOK)
 def pv_grounding(ctx: CheckContext) -> list[Finding]:
     """690.47(A) -- the array's bond reaches the service's system; a down-lead lands on an
     electrode in it. Printed text read 2026-11-14: the array EGCs join the building's
@@ -241,7 +242,7 @@ def pv_grounding(ctx: CheckContext) -> list[Finding]:
     return out
 
 
-@check(Tier.CODE, SPD_CID)
+@check(Tier.CODE, SPD_CID, requires=NEC_BOOK)
 def service_surge_protection(ctx: CheckContext) -> list[Finding]:
     """230.67 -- a Type 1 or 2 SPD integral to or immediately adjacent to the service."""
     code = cite(NEC.SERVICE_SPD)

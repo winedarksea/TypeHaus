@@ -10,6 +10,8 @@ is a new module beside this one rather than a code change across several.
 
 from __future__ import annotations
 
+from typehaus.jurisdictions.books import MINNESOTA, MODEL_BOOKS
+from typehaus.jurisdictions.minnesota.citations import CITATIONS
 from typehaus.jurisdictions.minnesota.coverage import COVERAGE
 from typehaus.jurisdictions.minnesota.inspections import MN_INSPECTIONS
 from typehaus.jurisdictions.minnesota.permit_items_building import BUILDING_ITEMS
@@ -41,6 +43,8 @@ MN_2020 = JurisdictionProfile(
     asce_edition="ASCE/SEI 7-16 (referenced by the 2018 IRC and IBC adopted in "
                  "MN Rules 1309.0010 and 1305.0011)",
     coverage_statement=COVERAGE,
+    books=(*MODEL_BOOKS, MINNESOTA),
+    citations=CITATIONS,
     frost_depth_in=42.0,
     # Minnesota is Seismic Design Category A statewide: the mapped short-period spectral
     # response is low enough across the whole state that IRC Table R301.2.2.1's first row

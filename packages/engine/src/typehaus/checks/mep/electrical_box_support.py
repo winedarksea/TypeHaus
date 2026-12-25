@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, failed, not_applicable, passed
+from typehaus.jurisdictions.books import NEC as NEC_BOOK
 from typehaus.model.nec import NEC, cite
 from typehaus.quantities import M_PER_IN
 
@@ -25,7 +26,7 @@ def _what(box) -> str:
     return f"{names}'s {box.box_product} box{where}"
 
 
-@check(Tier.STRUCTURAL, CHECK_ID)
+@check(Tier.STRUCTURAL, CHECK_ID, requires=NEC_BOOK)
 def box_support(ctx: CheckContext) -> list[Finding]:
     """Each box's derived mount reaches its framing; a block row's block fits."""
     blocked = {(row.box_product_ref, row.mounting) for el in ctx.plan.all_elements()

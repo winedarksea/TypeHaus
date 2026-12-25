@@ -18,6 +18,7 @@ from typehaus.checks.mep.framing_envelope import (
 )
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result, failed, not_applicable, passed, unknown
+from typehaus.jurisdictions.books import NEC as NEC_BOOK
 from typehaus.model.nec import NEC, cite
 from typehaus.quantities import M_PER_IN
 
@@ -199,7 +200,7 @@ def ceiling_box_framing(ctx: CheckContext) -> list[Finding]:
     return out
 
 
-@check(Tier.STRUCTURAL, SUPPORT_CID)
+@check(Tier.STRUCTURAL, SUPPORT_CID, requires=NEC_BOOK)
 def ceiling_box_support(ctx: CheckContext) -> list[Finding]:
     """A ceiling-fan luminaire's box is listed for a fan; earned N/A with no ceiling fan."""
     code = cite(NEC.FAN_BOX)

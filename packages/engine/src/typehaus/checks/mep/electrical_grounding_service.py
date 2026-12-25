@@ -22,6 +22,7 @@ from typehaus.checks.mep.electrical_grounding import (
 )
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
+from typehaus.jurisdictions.books import NEC as NEC_BOOK
 from typehaus.model.ampacity import dwelling_service_conductor
 from typehaus.model.grounding_tables import (
     GEC_CU,
@@ -103,7 +104,7 @@ def _outbuilding_basis(ctx: CheckContext, bldg: str) -> tuple[Basis | None, str]
                  f"{big.tag}'s {big.conductor_awg} {big.conductor_material} (250.32(E))"), ""
 
 
-@check(Tier.CODE, GEC_CID)
+@check(Tier.CODE, GEC_CID, requires=NEC_BOOK)
 def gec_size(ctx: CheckContext) -> list[Finding]:
     """250.66 -- Table 250.66 on the service (or 250.32(E) supply) conductor, capped by (A)/(B)."""
     code = cite(NEC.GEC_SIZE)
@@ -199,7 +200,7 @@ def _thin_gec(g, bond, need: str) -> list[str]:
     return out
 
 
-@check(Tier.CODE, NEUTRAL_CID)
+@check(Tier.CODE, NEUTRAL_CID, requires=NEC_BOOK)
 def neutral_bond(ctx: CheckContext) -> list[Finding]:
     """250.24 / 250.32(B)(1) -- the main bonding jumper is in the service disconnect, and no
     panel downstream re-bonds the grounded conductor."""
