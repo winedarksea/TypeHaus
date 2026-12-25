@@ -100,11 +100,13 @@ def numbered_items(names: tuple[str, ...], first: int | None) -> list[tuple[str,
     return [(mark, "; ".join(said)) for (mark, _), said in listed.items()]
 
 
-def _letter_items(ax, column: Stack, names: tuple[str, ...], first: int | None) -> None:
+def _letter_items(ax, column: Stack, names: tuple[str, ...], first: int | None,
+                  red: tuple[str, ...] = ()) -> None:
     for mark, said in numbered_items(names, first):
+        ink = WARNING if any(name in said for name in red) else INK
         if ax is not None:
-            ax.text(column.x, column.y, mark or "–", va="top", **text_kw(BODY))
-        column.put(BODY, said, hanging=MARK_IN if first or register() else 0.16, gap=0.2)
+            ax.text(column.x, column.y, mark or "–", va="top", **text_kw(BODY, color=ink))
+        column.put(BODY, said, hanging=MARK_IN if first or register() else 0.16, gap=0.2, ink=ink)
 
 
 def unresolved_line(names: tuple[str, ...]) -> str:
@@ -200,7 +202,7 @@ def _other_list(ax, box: Rect, items: OpenItems, _plan: CoverPlan) -> float:
     column = Stack(ax, box[0], box[3], box[2] - box[0])
     if items.unresolved:   # one run of numbers: which are code items is said over it
         column.put(BODY_HEAD, unresolved_line(items.unresolved), ink=WARNING)
-    _letter_items(ax, column, (*items.unresolved, *items.other), None)
+    _letter_items(ax, column, (*items.unresolved, *items.other), None, items.set_aside)
     if not (items.unresolved or items.other):
         column.put(BODY, "None.")
     if line := count_line():

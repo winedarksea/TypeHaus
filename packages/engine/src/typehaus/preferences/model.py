@@ -352,8 +352,11 @@ class Preferences:
     #:   building decision the check cannot see, and the right place to record it is beside
     #:   the reason, in the house's own file.
     #:
-    #: An entry of the second form never hides another element's finding, so the check goes on
-    #: grading the other twenty doors exactly as before.
+    #: An entry of the second form hides every finding of that check that NAMES the element, a
+    #: clash with a second element included; the check goes on grading the other twenty doors.
+    #:
+    #: Neither form passes a permit line: one with a FAIL or UNKNOWN suppressed prints open, with
+    #: the number set aside, and does not gate (``findings.fold_set_aside``).
     suppressed: frozenset[str] = frozenset()
     # `[project].jurisdiction` from preferences.toml: the house's own answer to "whose code
     # is this?". `None` means the house doesn't say, and the engine default applies.

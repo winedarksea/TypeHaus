@@ -55,8 +55,7 @@ _PLAIN = {
         "Headers and beams: a published span table row for each size",
     "Wall sheathing joints on framing": "Wall sheathing: backing at some panel joints",
     "Stair handrails": "Handrail: bracket spacing from the maker",
-    "Resolved-model and transition integrity":
-        "Drawing check: a part that does not fit, or a joint with no detail",
+    "Other model errors": "Design check: a part that does not fit, or a joint with no detail",
     "Fill under floor slabs": "Slab fill deeper than 24 in: building official's approval",
 }
 
@@ -92,6 +91,7 @@ class OpenItems:
     maker: tuple[str, ...] = ()         #: the component maker's own sealed design
     unresolved: tuple[str, ...] = ()    #: a gating code item with no passing answer
     other: tuple[str, ...] = ()         #: open, and not holding the set
+    set_aside: tuple[str, ...] = ()     #: those of ``other`` the house set a finding aside on
     seal_note: str = ""                 #: how the seals behind ``to_seal`` stand
     #: The subject each name belongs to (``open_item_subjects``).
     subjects: Mapping[str, str] = field(default_factory=dict, compare=False, repr=False)
@@ -102,6 +102,8 @@ def _plain(item: PermitChecklistItem, model: ResolvedModel | None = None) -> str
     name = _PLAIN.get(item.label, item.label)
     if model is not None and name in (BRACING, LATERAL):
         name = _under_roofs(name, item, model)
+    if item.set_aside and name != SURVEY:   # the survey line already says what is missing
+        name += f": {item.set_aside} result{'' if item.set_aside == 1 else 's'} set aside"
     return f"{name} (seal out of date)" if item.stale else name
 
 
@@ -151,7 +153,9 @@ def open_items(checklist: PermitChecklist, *, surveyed: bool = True,
     """
     unsealed = checklist.unsealed
     settled = [item for item in checklist.items if item.detail != NO_FINDINGS
-               and item.result not in GATE_OK and item.authority is not Authority.ENGINEERED]
+               and item.result not in GATE_OK
+               and (item.authority is not Authority.ENGINEERED
+                    or bool(item.set_aside) and item.sealed)]
     other = [_plain(i) for i in settled if not i.blocking]
     if not surveyed and _PLAIN[SURVEY_LABEL] not in other:
         other.insert(0, _PLAIN[SURVEY_LABEL])
@@ -161,7 +165,9 @@ def open_items(checklist: PermitChecklist, *, surveyed: bool = True,
         maker=tuple(_plain(i) for i in unsealed if _by_maker(i)),
         unresolved=tuple(_plain(i) for i in checklist.items
                          if i.blocking and i.result not in GATE_OK),
-        other=tuple(other), subjects={_plain(i): subject_of(i.check_ids) for i in checklist.items})
+        other=tuple(other), set_aside=tuple(
+            _plain(i) for i in settled if i.set_aside and not i.blocking),
+        subjects={_plain(i): subject_of(i.check_ids) for i in checklist.items})
 
 
 def engineering_line(checklist: PermitChecklist, *, sealed_print: bool = False) -> str:

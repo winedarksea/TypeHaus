@@ -10,7 +10,7 @@ from typehaus.emit.draw.pdf_navigation import add_link, add_navigation, collect_
 from typehaus.emit.draw.pdf_reduce import reduce_pdf
 from typehaus.emit.draw.pdf_split import split_set
 from typehaus.engineering.fingerprint import Freshness
-from typehaus.findings import Authority, Result
+from typehaus.findings import Authority, Result, failed, passed
 
 INDEX = [("G-001", "Cover sheet"), ("A-101", "Main floor plan"), ("A-601", "Doors / windows")]
 
@@ -58,6 +58,42 @@ def test_a_stale_seal_shows_beside_an_unsealed_item():
     assert items.to_seal == ("Walls (seal out of date)",)
     assert "given before the design changed" in items.seal_note
     assert "No licensed engineer" not in items.seal_note
+
+
+def _checklist(findings, suppressed=()):
+    from dataclasses import replace
+
+    from typehaus.checks import evaluate_permit_checklist
+    from typehaus.checks.registry import CheckReport
+    from typehaus.jurisdictions import DEFAULT_PROFILE_NAME, PermitItemSpec, get_profile
+
+    profile = replace(get_profile(DEFAULT_PROFILE_NAME),
+                      permit_items=(PermitItemSpec("Stairs", ("code.stair",)),))
+    return evaluate_permit_checklist(
+        CheckReport(list(findings), suppressed=list(suppressed)), profile)
+
+
+def test_a_suppressed_finding_leaves_its_line_open_and_not_gating():
+    ok, bad = passed("code.stair", "fine", ("A",)), failed("code.stair", "steep", ("B",))
+    checklist = _checklist([ok], [bad])
+    line = checklist.items[0]
+    assert (line.result, line.blocking, line.set_aside) == (Result.UNKNOWN, False, 1)
+    assert line.detail.startswith("1 finding set aside by the house") and checklist.ok
+    items = open_items(checklist)
+    assert items.other == items.set_aside == ("Stairs: 1 result set aside",)
+    # What is still open beside it gates as before, and a suppressed PASS sets nothing aside.
+    assert not _checklist([bad], [bad]).ok
+    assert _checklist([ok], [ok]).items[0].result is Result.PASS
+
+
+def test_the_catch_all_line_names_every_check_with_an_error():
+    errors = [failed("integrity.beam", "floats"), failed("electrical.standby", "short"),
+              failed("electrical.standby", "short again")]
+    line = _checklist([passed("code.stair", "fine"), *errors]).items[-1]
+    assert line.result is Result.FAIL and line.blocking
+    assert line.detail == "electrical.standby, integrity.beam: floats (and 2 more)"
+    aside = _checklist([passed("code.stair", "fine")], errors).items[-1]
+    assert (aside.result, aside.blocking, aside.set_aside) == (Result.UNKNOWN, False, 3)
 
 
 def test_the_cover_repeats_the_title_blocks_engineering_line(catlin_model_ro, monkeypatch):

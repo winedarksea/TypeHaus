@@ -83,7 +83,8 @@ def test_a_crashed_check_is_one_blocking_finding_not_a_lost_report(
     assert (crashed.result, crashed.severity) == (Result.FAIL, Severity.ERROR)
     assert "TypeError: no such thing" in crashed.message
     integrity = evaluate_permit_checklist(report, catlin_ctx.profile).items[-1]
-    assert (integrity.result, integrity.detail) == (Result.FAIL, crashed.message)
+    assert (integrity.result, integrity.detail) == (
+        Result.FAIL, f"probe.crash: {crashed.message}")
 
 
 def test_every_id_the_resolver_raises_is_declared() -> None:

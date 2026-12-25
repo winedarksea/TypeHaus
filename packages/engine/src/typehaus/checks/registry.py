@@ -105,6 +105,9 @@ class CheckReport:
     # otherwise have to rebuild the whole world to ask.
     engineering: Mapping[str, EngineeringRecord] = field(default_factory=lambda: NO_ENGINEERING)
     engineering_register: EngineeringRegister = field(default_factory=EngineeringRegister)
+    #: What ``[checks] suppress`` took out of ``findings``. The permit gate and the inspections
+    #: read it, so a line with a finding set aside never reads as passed.
+    suppressed: list[Finding] = field(default_factory=list)
 
     def counts(self) -> ResultTally:
         """Rule-result counts (#32), one bucket per :class:`Result` member.
@@ -197,7 +200,14 @@ def run_checks(ctx: CheckContext, tier: Tier | None = None, *,
     # findings into an otherwise filtered report.
     raised = [] if only is not None else ctx.resolve_findings
     suppressed = ctx.preferences.suppressed
-    findings = [finding for finding in raised if not _suppressed(finding, suppressed)]
+    findings: list[Finding] = []
+    set_aside: list[Finding] = []
+
+    def sort(found: Iterable[Finding]) -> None:
+        for finding in found:
+            (set_aside if _suppressed(finding, suppressed) else findings).append(finding)
+
+    sort(raised)
     ran: list[str] = []
     with run_scope():
         for check_id, fn in checks:
@@ -206,8 +216,8 @@ def run_checks(ctx: CheckContext, tier: Tier | None = None, *,
                 found = list(fn(ctx))
             except Exception as exc:  # noqa: BLE001 - one crash must not lose the report
                 found = [crash_finding(check_id, exc)]
-            findings.extend(finding for finding in found
-                            if not _suppressed(finding, suppressed))
+            sort(found)
     return CheckReport(findings=findings, ran=tuple(ran),
                        engineering=ctx.engineering,
-                       engineering_register=ctx.engineering_register)
+                       engineering_register=ctx.engineering_register,
+                       suppressed=set_aside)

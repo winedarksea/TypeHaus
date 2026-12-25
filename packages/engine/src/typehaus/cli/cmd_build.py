@@ -319,6 +319,7 @@ def permit_check(
                 "detail": item.detail,
                 "check_ids": list(item.check_ids),
                 "blocking": item.blocking,
+                "set_aside": item.set_aside,
                 "authority": item.authority.value,
                 "engineering_items": list(item.engineering_items),
                 "seal": item.seal.value if item.seal else None,
@@ -338,7 +339,7 @@ def permit_check(
             columns = ["Result", "Requirement", "Detail"] + (["Seal"] if seals else [])
             table = Table(*columns, title=title)
             for item in rows:
-                color = colors[item.result]
+                color = "red" if item.set_aside else colors[item.result]
                 cells = [f"[{color}]{item.result.value.upper()}[/{color}]",
                          item.label, item.detail]
                 if seals:
@@ -361,7 +362,9 @@ def permit_check(
         # real coverage statement, and burying it would repeat the drift the profile
         # mechanism exists to stop.
         review = [item for item in checklist.under_review
-                  if item.authority is not Authority.ENGINEERED]
+                  if item.authority is not Authority.ENGINEERED and not item.set_aside]
+        if held := [item for item in checklist.items if item.set_aside]:
+            _render(held, "Open — findings set aside by the house")
         if review:
             _render(review, "Under review — encoded, not gating")
         console.print(

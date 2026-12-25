@@ -209,7 +209,7 @@ def test_catlin_permit_checklist_opens_with_the_completed_canopy_attachments(cat
     open_items = [item.label for item in gating if item.result not in resolved]
     assert open_items in ([], ["Exterior wall covering — wind pressure"]), open_items
     integrity = next(item for item in gating
-                     if item.label == "Resolved-model and transition integrity")
+                     if item.label == "Other model errors")
     assert integrity.result is Result.PASS
     diaphragm = next(item for item in gating
                      if item.label == "Roof diaphragm and shear panel load path")
