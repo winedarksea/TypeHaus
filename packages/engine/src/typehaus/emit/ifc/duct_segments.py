@@ -127,6 +127,7 @@ def emit_duct_run(f: Any, body: Any, duct: Any, storeys: dict[str, Any], project
                 "diameter_in": (duct.diameter_m / M_PER_IN
                                 if duct.diameter_m is not None else 0.0),
                 "material": duct.material or "", "insulation": duct.insulation or "",
+                "lining": duct.lining or "",
             })
             ll.assign_container(f, element, storeys[duct.storey])
             segments.append(element)
