@@ -14,6 +14,8 @@ stem standing on it do not want the same figure.
 
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 import pytest
 
 from typehaus.model.assembly import ConcreteSpec
@@ -188,6 +190,24 @@ def test_a_reinforced_cast_beam_is_graded_as_a_beam() -> None:
     for spec, wanted in ((_DRY, "1.50"), (_WET, "2.00")):
         (fail,) = _findings([_Pour("Beam", "BM-CAST", (6,), 0.75)], spec=spec)
         assert fail.result is Result.FAIL and f'{wanted}" ACI' in fail.message
+
+
+def test_a_cast_beam_not_shown_clear_of_the_ground_is_unknown_under_three_inches() -> None:
+    """Row 1's 3" is for a soffit cast on the soil, and a Beam does not say how its own is."""
+    def graded(z0_m: float, cover: float) -> Result:
+        plan = SimpleNamespace(
+            library=_Plan(_WET).library, all_elements=lambda: [
+                _Pour("Beam", "BM-CAST", (5,), cover)],
+            project=SimpleNamespace(site=SimpleNamespace(grade=inch(0), spot_elevations=())))
+        beam = SimpleNamespace(tag="BM-CAST", z0_m=z0_m,
+                               outline=[(0.0, 0.0), (3.0, 0.0), (3.0, 0.3), (0.0, 0.3)])
+        (finding,) = concrete_cover_meets_minimum(SimpleNamespace(
+            plan=plan, model=SimpleNamespace(plan=plan, solids=[beam])))
+        return finding.result
+
+    assert graded(-0.5, 2.0) is Result.UNKNOWN
+    assert graded(-0.5, 3.0) is Result.PASS
+    assert graded(2.5, 2.0) is Result.PASS
 
 
 def test_an_unstated_cover_fails_rather_than_defaulting() -> None:
