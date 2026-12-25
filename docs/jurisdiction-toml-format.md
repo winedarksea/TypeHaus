@@ -53,6 +53,39 @@ Frost depth is the exception to "the lot wins". `Site.frost_depth` and `[values]
 each deepen the state's depth, and the deepest one governs: a shallower figure is read and has no
 effect. A place whose state adopts no depth uses what the site or the file states.
 
-To ship a place, add a module to `typehaus/jurisdictions/` that calls `register_profile`, and name it
-in `registry._PLACES` after the place it extends. A city's is `dataclasses.replace(STATE, name=...,
-...)`.
+## The books
+
+A check whose rule comes from a code book names that book (`@check(requires=)`), and a place lists the
+books it adopts (`JurisdictionProfile.books`). `typehaus/jurisdictions/books.py` holds the list: the
+2018 IRC, IMC and UPC, the 2026 NEC, the 2012 IECC, and Minnesota's own rules.
+
+- **One edition of each.** A place on another edition leaves the book off its list. Its rules then do
+  not run for that place.
+- **A rule that does not run is never a pass.** `haus check`, the viewer's findings and the
+  calculation package's scope page each name it once a book, and its line on the permit checklist
+  stays open.
+- **A model rule that a state only renumbers belongs to the model book.** The profile's `citations`
+  give the state's words for it. A rule the state wrote or rewrote belongs to the state's book.
+- **A local value inside a model rule** is a field of `LocalRules`: the law that asks for a CO alarm in
+  every house, a radon system, the wall-top tie. Where a place states none, nothing cites one.
+
+A `Tier.CODE` check that names no book needs the IRC. Any other check that names none runs everywhere,
+and most structural and MEP checks are like that by design: they compute, or read a maker's table, and
+cite the IRC, ACI and UPC sections behind them. A place that has not adopted one of those still sees
+the citation.
+
+## Shipping a place
+
+Add a Python module to `typehaus/jurisdictions/` beside `minnesota/`, and name it in
+`registry._PLACES` after the place it extends. The module calls `register_profile` with a
+`JurisdictionProfile`: its editions, books, climate table, citations, `LocalRules`, one-call law
+(`LocateRule`), checklist and inspections. A city's is `dataclasses.replace(STATE, name=..., ...)`.
+
+`jurisdiction.toml` cannot do this. It states the values in the table above for a place that extends
+a shipped one. Books, editions, citations, local rules, the one-call law and the inspections are read
+from Python only.
+
+`tests/test_testland.py` moves the starter to Testland, a made-up place that adopts the model books
+alone, and fails on any line that names Minnesota. It reads the findings, checklist, permit set,
+calculations, handoff bundle, bill, one bid package, schedule and inspections; its docstring lists
+what it does not read. Run it after adding a rule or a printed line that cites a code.
