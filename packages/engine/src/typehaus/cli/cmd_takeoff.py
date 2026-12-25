@@ -26,6 +26,7 @@ from typehaus.cli.takeoff_report import (
     _print_provenance,
     _print_run_schedule,
     _print_takeoff_summary,
+    _print_unshown_sections,
     _unpriced_note,
     print_price_gaps,
 )
@@ -486,4 +487,5 @@ def _takeoff(house: Path | None, as_json: bool, summary: bool, csv: Path | None,
                           f"{estimate['grand_total_fmt']}[/bold]")
         print_price_gaps(estimate, console)
         _print_driver_overlaps(estimate, console)
+    _print_unshown_sections(payload, console)
     return payload

@@ -225,3 +225,27 @@ def _print_per_sf(estimate: dict) -> None:
     for name, value in sorted(per_sf["total"].items()):
         console.print(f"  ${value['low']:,.0f}–${value['high']:,.0f} / {name} sf "
                       f"[dim]({areas[name]:,.0f} sf)[/dim]")
+
+
+#: Payload keys the text report prints itself, or that are not a bill section.
+_SHOWN_OR_NOT_A_SECTION = frozenset({
+    "framing", "framing_bom", "framing_by_size", "fabricated_members", "floor_heat",
+    "sheet_goods", "structural_solids", "steel_members", "reinforcement",
+    "construction_returns", "sill_gaskets", "glazing_panels", "glazing_trim", "hardware",
+    "placeables", "electrical_devices", "countertops", "interior_trim", "wood_surfaces",
+    "panel_schedule", "service_load", "conduit", "solar", "solar_modules", "backup_power",
+    "luminaire_schedule", "light_runs", "lighting_load", "floor_areas",
+    "unmodeled_procurement", "cost_estimate", "space_summary", "runs",
+})
+
+
+def _print_unshown_sections(payload: dict, console: Console) -> None:
+    """Name the non-empty sections this text report leaves to ``--json``."""
+    from typehaus.takeoff.labels import SECTION_LABELS
+
+    unshown = [SECTION_LABELS.get(key, key.replace("_", " ").capitalize())
+               for key, value in payload.items()
+               if value and key not in _SHOWN_OR_NOT_A_SECTION]
+    if unshown:
+        console.print(f"[bold]Not listed above[/bold] (--json carries them): "
+                      f"{', '.join(unshown)}", soft_wrap=True)
