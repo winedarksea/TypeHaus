@@ -4,18 +4,24 @@ from __future__ import annotations
 
 import re
 from dataclasses import replace
+from types import SimpleNamespace
 
 import pytest
 from fixtures.testland import ELSEWHERE, TESTLAND, testland
 from typer.testing import CliRunner
 
 from typehaus.checks import evaluate_permit_checklist
+from typehaus.checks.code.residential.alarms import co_alarm_outside_sleeping_areas
 from typehaus.checks.registry import CheckReport, book_of, run_checks
 from typehaus.checks.run import build_context_from_model
 from typehaus.findings import Result
 from typehaus.jurisdictions.books import MINNESOTA
 from typehaus.jurisdictions.minnesota import MN_2020
+from typehaus.model import ApplianceType
+from typehaus.model.enums import Occupancy, Service
+from typehaus.model.fixture_class import FixtureClass
 from typehaus.preferences import load_preferences, resolve_profile
+from typehaus.quantities import ft
 from typehaus.resolve import resolve
 from typehaus.schedule.locates import locate_dates
 from typehaus.source import load_plan
@@ -80,6 +86,26 @@ def test_no_finding_sheet_calculation_or_checklist_line_names_another_place(
         assert ran.exit_code == 0, ran.output
         sums = "\n".join(p.read_text() for p in sorted((tmp_path / "c").rglob("*.md")))
         assert sums and not _elsewhere(sums)
+
+
+@pytest.mark.parametrize(("rows", "result", "says"), [
+    ({"fuel": "electric"}, Result.NOT_APPLICABLE, "nothing placed burns fuel"),
+    ({"fuel": "propane"}, Result.FAIL, "no CO alarm"),
+    ({"needs": frozenset({Service.GAS})}, Result.FAIL, "no CO alarm"),
+    ({}, Result.UNKNOWN, "AP-1: the type states no fuel"),
+])
+@pytest.mark.parametrize("kind", [FixtureClass.RANGE, FixtureClass.CLOTHES_DRYER])
+def test_an_appliance_that_may_burn_gas_is_never_read_as_electric(kind, rows, result, says):
+    product = ApplianceType(tag="T", name="An appliance", footprint=(ft(2), ft(2)),
+                            height=ft(3), fixture_class=kind, **rows)
+    items = [SimpleNamespace(element_kind="Room", tag="RM-1", occupancy=Occupancy.BEDROOM),
+             SimpleNamespace(element_kind="Appliance", tag="AP-1", type_ref="T")]
+    ctx = SimpleNamespace(profile=TESTLAND, model=SimpleNamespace(rooms=[]), plan=SimpleNamespace(
+        storeys=[SimpleNamespace(tag="main")], storey_elements=lambda _tag: items,
+        all_elements=lambda: items,
+        library=SimpleNamespace(equipment_types=(), appliance_types=(product,))))
+    finding, = co_alarm_outside_sleeping_areas(ctx)
+    assert finding.result is result and says in finding.message
 
 
 def test_a_book_not_adopted_is_said_once_with_every_rule_it_left_out() -> None:

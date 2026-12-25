@@ -16,13 +16,22 @@ from typehaus.checks.code.residential._common import (
 )
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
-from typehaus.model.enums import SLEEPING_OCCUPANCIES, AlarmKind, Occupancy
+from typehaus.model.enums import (
+    SLEEPING_OCCUPANCIES,
+    AlarmKind,
+    EquipmentKind,
+    Occupancy,
+    Service,
+)
+from typehaus.model.fixture_class import GAS_OR_ELECTRIC
+from typehaus.model.placeable_symbols.symbol_classes import fixture_class
 from typehaus.quantities import ft
 from typehaus.resolve.garage_separation import storeys_beside
 from typehaus.resolve.model import ResolvedRoom
 
 _SMOKE_KINDS = (AlarmKind.SMOKE, AlarmKind.COMBO)
 _CO_KINDS = (AlarmKind.CO, AlarmKind.COMBO)
+_FUEL_EQUIPMENT = frozenset({EquipmentKind.FURNACE, EquipmentKind.WATER_HEATER})
 # Storeys made only of these need no smoke alarm of their own: a detached garage is not a
 # storey of the dwelling, and R314.3 counts dwelling storeys.
 _NON_DWELLING_OCCUPANCIES = frozenset({Occupancy.GARAGE, Occupancy.UNCONDITIONED})
@@ -141,13 +150,29 @@ def alarm_on_every_storey(ctx: CheckContext) -> list[Finding]:
     return out
 
 
-def _burns_fuel(ctx: CheckContext) -> bool:
+def _fuel_burning(ctx: CheckContext) -> tuple[bool, tuple[str, ...]]:
+    """Whether something placed burns fuel, and the furnaces, water heaters, ranges, ovens,
+    cooktops and dryers whose fuel nobody states: each of those is made both ways."""
     from typehaus.checks.code.residential.makeup_air import COMBUSTION
 
     library = ctx.plan.library
-    burning = {t.tag for t in (*library.equipment_types, *library.appliance_types)
-               if getattr(t, "fuel", None) in COMBUSTION}
-    return any(getattr(e, "type_ref", None) in burning for e in ctx.plan.all_elements())
+    types = {(kind, t.tag): t for kind, rows in (
+        ("Equipment", library.equipment_types), ("Appliance", library.appliance_types))
+        for t in rows}
+    burns, unstated = False, []
+    for item in ctx.plan.all_elements():
+        if item.element_kind not in ("Equipment", "Appliance"):
+            continue
+        product = types.get((item.element_kind, item.type_ref))
+        fuel = getattr(product, "fuel", None)
+        if fuel in COMBUSTION or (fuel is None and Service.GAS in getattr(product, "needs", ())):
+            burns = True
+        elif fuel is None and (
+                item.kind in _FUEL_EQUIPMENT if item.element_kind == "Equipment"
+                else product is None or getattr(product, "cooking", False)
+                or fixture_class(product) in GAS_OR_ELECTRIC):
+            unstated.append(item.tag)
+    return burns, tuple(sorted(unstated))
 
 
 def _rooms_beside_garage(ctx: CheckContext) -> list[ResolvedRoom]:
@@ -177,9 +202,14 @@ def co_alarm_outside_sleeping_areas(ctx: CheckContext) -> list[Finding]:
     """
     cid, always = "code.R315_co_every_sleeping_area", ctx.profile.rules.co_alarm
     code = f"R315.3; {always}" if always else "R315.3"
-    if not always and not _burns_fuel(ctx) and not _rooms_beside_garage(ctx):
-        return [_na(cid, "nothing placed burns fuel and no garage adjoins a room, so R315.2.1 "
-                         "asks for no CO alarm", (), code)]
+    if not always and not _rooms_beside_garage(ctx):
+        burns, unstated = _fuel_burning(ctx)
+        if not burns and unstated:
+            return [_unknown(cid, f"{', '.join(unstated)}: the type states no fuel, so whether "
+                                  "R315.2.1 asks for a CO alarm cannot be read", unstated, code)]
+        if not burns:
+            return [_na(cid, "nothing placed burns fuel and no garage adjoins a room, so "
+                             "R315.2.1 asks for no CO alarm", (), code)]
     out: list[Finding] = []
     for storey in ctx.plan.storeys:
         elements = ctx.plan.storey_elements(storey.tag)

@@ -47,3 +47,5 @@ HYDRANTS = frozenset({FixtureClass.HOSE_BIBB, FixtureClass.YARD_HYDRANT})
 DRYERS = frozenset({FixtureClass.CLOTHES_DRYER, FixtureClass.LAUNDRY_TOWER})
 WASHERS = frozenset({FixtureClass.CLOTHES_WASHER, FixtureClass.LAUNDRY_TOWER})
 LAUNDRY_MACHINES = DRYERS | WASHERS
+#: Appliances made in gas and in electric versions: the class alone does not say which.
+GAS_OR_ELECTRIC = DRYERS | {FixtureClass.RANGE, FixtureClass.WALL_OVEN, FixtureClass.COOKTOP}
