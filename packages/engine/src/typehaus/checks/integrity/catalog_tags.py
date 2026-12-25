@@ -67,7 +67,6 @@ def unknown_product_ref(ctx: CheckContext) -> list[Finding]:
     This is the narrow dangling-reference check for the one field that has no other guard.
     """
     library = ctx.plan.library
-    known = {p.tag for p in library.products}
     findings: list[Finding] = []
     for catalog in _PRODUCT_REF_CATALOGS:
         for entry in getattr(library, catalog, ()) or ():
@@ -79,7 +78,7 @@ def unknown_product_ref(ctx: CheckContext) -> list[Finding]:
             references.extend((f"neck {component.tag}", component.product_ref)
                               for component in getattr(neck, "components", ()))
             for role, ref in references:
-                if ref is None or ref in known:
+                if ref is None or library.product(ref) is not None:
                     continue
                 findings.append(Finding(
                     severity=Severity.ERROR, check_id="integrity.unknown_product_ref",
@@ -90,7 +89,7 @@ def unknown_product_ref(ctx: CheckContext) -> list[Finding]:
                 ))
     for stair in ctx.model.stairs:
         ref = stair.spiral.product_ref if stair.spiral is not None else None
-        if ref is not None and ref not in known:
+        if ref is not None and library.product(ref) is None:
             findings.append(Finding(
                 severity=Severity.ERROR, check_id="integrity.unknown_product_ref",
                 message=(f"{stair.tag}'s spiral kit names {ref!r}, which library.products "
@@ -101,7 +100,7 @@ def unknown_product_ref(ctx: CheckContext) -> list[Finding]:
     # A product's accepted equals (#113) are references too.
     for product in library.products:
         for ref in product.equals:
-            if ref in known:
+            if library.product(ref) is not None:
                 continue
             findings.append(Finding(
                 severity=Severity.ERROR, check_id="integrity.unknown_product_ref",

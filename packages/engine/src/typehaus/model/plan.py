@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib
 from collections.abc import Iterable, Iterator
 from typing import TypeVar
 
@@ -97,7 +98,13 @@ class Library(HausModel):
         return next((m for m in self.materials if m.tag == tag), None)
 
     def product(self, tag: str) -> Product | None:
-        return next((p for p in self.products if p.tag == tag), None)
+        """The house's own product, else the one a shipped material names."""
+        own = next((p for p in self.products if p.tag == tag), None)
+        if own is not None or not tag:
+            return own
+        # Late, because the library imports the model.
+        shipped = importlib.import_module("typehaus.library.materials").MATERIAL_PRODUCTS
+        return next((p for p in shipped if p.tag == tag), None)
 
     def resolve_assembly(self, tag: str) -> Assembly | None:
         """Resolve a variant against its base — unchanged layers track the base (#35)."""

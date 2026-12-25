@@ -42,6 +42,7 @@ from typehaus.hardware.config import FT_TO_M, GableEndTieRules
 from typehaus.joints.hung import point_along
 from typehaus.joints.model import axis_of
 from typehaus.planmath import point_in_ring
+from typehaus.quantities import M_PER_IN
 from typehaus.resolve.geometry_walls import wall_top_at
 from typehaus.resolve.model import ResolvedModel
 
@@ -169,8 +170,13 @@ def gable_end_ties(model: ResolvedModel, rules: GableEndTieRules) -> list[GableE
             # interpolation is the plate; the garage's are trussed and flat, and get ``z1_m``
             # unchanged. **A wall spanning a whole triangle would need the roof plane, not
             # this** — none exists here, so it is said rather than coded.
-            station_z = tuple(wall_top_at(wall, *point_along(wall.axis[0], wall.axis[1], s))
-                              for s in stations)
+            # Under a rafter or a rake ladder the plate stops below the deck; past its toe the
+            # wall's top member is the sole plate.
+            sole_top = wall.frame_base_z_m + 1.5 * M_PER_IN
+            station_z = tuple(
+                max(sole_top, wall_top_at(wall, *point_along(wall.axis[0], wall.axis[1], s))
+                    - wall.rake_plate_drop_m)
+                for s in stations)
             found.append(GableEnd(
                 wall_tag=wall.tag, roof_tag=roof.tag, storey=wall.storey,
                 stations_m=stations,

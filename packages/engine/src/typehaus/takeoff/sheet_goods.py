@@ -14,6 +14,7 @@ from typehaus.model.floors import FloorSystem
 from typehaus.model.sheet_layout import SheetLayoutStandard
 from typehaus.quantities import FT_PER_M, SF_PER_M2
 from typehaus.resolve.geometry import length, polygon_area, sub
+from typehaus.resolve.geometry_prims import arch_haunches_m2, opening_hole_m2
 from typehaus.resolve.geometry_walls import cuts_layer
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.model_wall_skin import host_layer, skin_of
@@ -115,7 +116,7 @@ def sheet_goods_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
             # A BLIND recess deducts a sheet only where it reaches the sheathing: a hydrant
             # bore from the yard does, a firebox pocket from the living room does not.
             wall_area = gross - sum(
-                op.width_m * op.height_m for op in openings_by_wall[wall.tag]
+                opening_hole_m2(op) for op in openings_by_wall[wall.tag]
                 if cuts_layer(wall, layer.name, op))
             key = (scope, layer.material_ref, layer.thickness_m,
                    stated.get(layer.source_layer_name or layer.name))
@@ -216,7 +217,9 @@ def _cut_area_m2(model, lay) -> float:
     for op in model.openings:
         if op.tag in tags:
             z0 = model.wall(op.host_wall).base_ref_z_m + op.sill_m
-            area += op.width_m * max(0.0, min(z0 + op.height_m, lay.z1) - max(z0, lay.z0))
+            low, high = max(z0, lay.z0), min(z0 + op.height_m, lay.z1)
+            if high > low:
+                area += op.width_m * (high - low) - arch_haunches_m2(op, low - z0, high - z0)
     return area
 
 

@@ -242,6 +242,13 @@ def test_a_narrow_transition_behind_a_wildcard_is_shadowed():
     assert shadowed.result is Result.FAIL and shadowed.severity is Severity.ERROR
     assert "TR-RIM comes first" in shadowed.message
     assert [f.result for f in findings(plant, wide)] == [Result.PASS]
+    # A shipped catalog's own rows in the wrong order are still caught, and its catch-all
+    # behind rows that took every joint this house has is not.
+    wide, plant = (tr.model_copy(update={"catalog": True}) for tr in (wide, plant))
+    assert [f.result for f in findings(wide, plant)] == [Result.FAIL]
+    exact = Transition(uid="TESTTR00005", tag="TR-EXT", catalog=True,
+                       condition_pattern="storey_stack:rim:EXT")
+    assert [f.result for f in findings(exact, plant, wide)] == [Result.PASS]
 
 
 def test_suppressed_bindings_derive_no_detail_sheets(catlin_brick_model_ro):

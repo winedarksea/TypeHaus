@@ -9,13 +9,11 @@ from __future__ import annotations
 
 from functools import cache
 
-import pytest
-from _box_plan import box_library, box_project, box_storey, resolved
+from _box_plan import box_library, box_plan, box_project, box_roof, box_storey, resolved
 
 import typehaus.library as catalog
 from typehaus.findings import Result
 from typehaus.library.assemblies import ALL_ASSEMBLIES
-from typehaus.library.decking import TREX_ENHANCE_BASICS_PRODUCT
 from typehaus.library.transitions import GENERIC_TRANSITIONS
 from typehaus.model import (
     Beam,
@@ -72,8 +70,6 @@ _EXPECTED_FAILS = {
     # A veneer wythe's lintel is an authored angle.
     ("structural.veneer_lintel", "BRICK_VENEER_4"): "no lintel authored",
     ("code.R807_1_attic_access", "HOUSE_ROOF_TRUSS_VENTED"): "no attic hatch authored",
-    # Its own test below: the stack passes R806 neither way.
-    ("code.R806_3_vent_space", "HOUSE_ROOF"): "xfail below",
 }
 
 
@@ -179,8 +175,7 @@ def _model():
     door = DoorType(tag="DT-36", width=ft(3), height=ft(6, 8))
     library = box_library(materials=catalog.ALL_MATERIALS, assemblies=ALL_ASSEMBLIES,
                           door_types=(door,), transitions=GENERIC_TRANSITIONS,
-                          construction_rules=catalog.GENERIC_CONSTRUCTION_RULES,
-                          products=(TREX_ENHANCE_BASICS_PRODUCT,))
+                          construction_rules=catalog.GENERIC_CONSTRUCTION_RULES)
     plan = PlanModel(project=box_project(), library=library, storeys=(box_storey(),))
     return resolved(plan.with_elements("main", _build()))
 
@@ -232,8 +227,6 @@ def test_every_assembly_is_taken_off() -> None:
     framed = {LayerFunction.STRUCTURE, LayerFunction.AIRGAP, LayerFunction.FURRING}
     for asm in ALL_ASSEMBLIES:
         slot = _slot(asm.tag)
-        if slot == "ceiling":  # its own test below
-            continue
         if slot in ("footing", "slab", "post", "beam"):
             assert asm.tag in by_solid, f"{asm.tag}: not in structural_solids"
             continue
@@ -264,15 +257,47 @@ def test_no_fail_comes_from_an_assembly() -> None:
     assert not bad, "\n".join(sorted(bad))
 
 
-@pytest.mark.xfail(strict=True, reason="takeoff/envelope reads a roof's assembly only: a flat "
-                   "ceiling's own insulation (FollowRoof.flat_assembly) is never ordered")
-def test_a_flat_ceiling_orders_its_insulation() -> None:
-    assert "blown-fiberglass" in {row["material"] for row in _bom()["envelope_layers"]}
+def _ceiling_fill(model) -> dict:
+    from typehaus.takeoff.envelope import envelope_layer_takeoff
+
+    return {(row["material"], row["thickness_in"]): row["net_area_sqft"]
+            for row in envelope_layer_takeoff(model) if row["scope"] == "roof ceiling"}
 
 
-@pytest.mark.xfail(strict=True, reason="library HOUSE_ROOF fills its bay with mineral wool and "
-                   "has no deck foam: it fails R806.3 vented and R806.5 unvented")
-def test_house_roof_passes_r806_when_vented() -> None:
-    assert not [f for f in _report().findings
-                if f.result is Result.FAIL and f.check_id == "code.R806_3_vent_space"
-                and "E-HOUSE_ROOF" in f.element_tags]
+def _capped(roof_assembly: str):
+    """The 20' x 14' box in one room, its ceiling flat at 10' under an 8:12 gable."""
+    follow = FollowRoof(roof_ref="RF", flat_at=ft(10), flat_assembly="CAPE_ATTIC_FLOOR")
+    library = box_library(materials=catalog.ALL_MATERIALS, assemblies=ALL_ASSEMBLIES)
+    return resolved(box_plan(
+        box_roof(assembly=roof_assembly, pitch=Pitch(8, 12)),
+        Room(uid="RM00000001", tag="RM-1", seed=pt(ft(10), ft(7)), occupancy=Occupancy.LIVING,
+             ceiling=follow), library=library, assembly="HOUSE_WALL_2X6_WITH_ZIPR"))
+
+
+def test_a_flat_ceiling_orders_its_insulation_once() -> None:
+    fill = _ceiling_fill(_capped("CAPE_ROOF_2X12_VENTED"))
+    # The finished slope is (11.25 + 3.75) x sqrt(1 + (8/12)^2) = 18.03" under the deck, so it
+    # clears 10' for (177.29 - 138.03) / (8/12) = 58.9" each side of the ridge, over a room
+    # 231.56" long: 189.4 sf, in the joist bays and again over them.
+    assert fill["blown-fiberglass", 5.5] == fill["blown-fiberglass", 9.5] == 189.4
+    # A truss's own fill already lies over the flat.
+    assert {material for material, _ in _ceiling_fill(_capped("HOUSE_ROOF_TRUSS_VENTED"))} \
+        == {"blown-cellulose"}
+
+
+def test_house_roof_is_vented_when_authored_as_its_docstring_says() -> None:
+    from typehaus.checks import run_from_model
+
+    trim = EaveTrim(soffit_vented=True, soffit_material="vinyl-soffit-vented",
+                    soffit_thickness=inch(0.25), ridge_vent_nfva_in2_per_ft=18.0)
+    room = Room(uid="RM00000001", tag="RM-1", seed=pt(ft(10), ft(7)), occupancy=Occupancy.LIVING,
+                ceiling=FollowRoof(roof_ref="RF"))
+    library = box_library(materials=catalog.ALL_MATERIALS, assemblies=ALL_ASSEMBLIES)
+    model = resolved(box_plan(box_roof(assembly="HOUSE_ROOF", eave_trim=trim), room,
+                              library=library, assembly="HOUSE_WALL_2X6_WITH_ZIPR"))
+    checks = ("code.R806_2_attic_ventilation", "code.R806_3_vent_space",
+              "code.R806_5_unvented_roof", "code.energy_prescriptive")
+    found = [(f.check_id, f.result, f.message) for f in
+             run_from_model(model, [], only=checks).findings if "HOUSE_WALL" not in f.message]
+    assert not [row for row in found if row[1] in (Result.FAIL, Result.UNKNOWN)], found
+    assert {cid for cid, result, _ in found if result is Result.PASS} >= set(checks[:2])

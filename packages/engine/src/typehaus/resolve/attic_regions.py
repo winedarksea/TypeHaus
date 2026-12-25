@@ -127,6 +127,30 @@ def _capped_flat(model: ResolvedModel, ceiling: Any,
     return roof_headroom_region(roof, face, depth), face + lining
 
 
+def flat_assembly_areas_m2(model: ResolvedModel) -> dict[str, float]:
+    """``FollowRoof.flat_assembly`` -> plan area its fill covers, closed over the partitions.
+
+    A truss roof whose own assembly fills its bottom chords is left out: that fill is the one
+    over the flat.
+    """
+    boards: dict[tuple[str, str], list[Any]] = {}
+    for ceiling in model.ceilings:
+        follows = getattr(model.plan.by_tag(ceiling.room_ref), "ceiling", None)
+        ref = getattr(follows, "flat_assembly", None)
+        capped = _capped_flat(model, ceiling, model.roofs) if ref else None
+        if capped is None:
+            continue
+        roof = next(r for r in model.roofs if r.tag == follows.roof_ref)
+        if roof_is_trussed(model, roof) and truss_fills(model, roof):
+            continue
+        boards.setdefault((ref, ceiling.storey), []).append(
+            intersection(Polygon(ceiling.outline), capped[0]))
+    areas: dict[str, float] = {}
+    for (ref, _storey), faces in boards.items():
+        areas[ref] = areas.get(ref, 0.0) + sum(p.area for p, _ in _connected(faces, model.roofs))
+    return areas
+
+
 def rafter_attic_area_m2(model: ResolvedModel, attic: RafterAttic, height_m: float) -> float:
     """Area with ``height_m`` from the attic's floor to the rafters' underside."""
     total, taken = 0.0, Polygon()
