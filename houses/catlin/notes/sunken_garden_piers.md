@@ -210,7 +210,7 @@ retaining walls'. Those sit on **42"** of ASTM C33 #57 washed stone, and
 μ 0.35) off `FootingBedding.non_frost_susceptible` because a 42" section *is* the bearing
 material. These two are different: `params/sunken_garden.py` augered both bells to frost
 depth on 2026-08-29 **precisely so they would bear on undisturbed soil**, and what they carry
-is a **7" levelling course** (`SPEC.pier_levelling_bedding_in`). A 7" course spreads load into
+is a **7" levelling course**. A 7" course spreads load into
 the native soil within inches of the bell.
 
 **So the site's own class 4 governs: 2,000 psf, not 3,000.** Crediting the stone's number

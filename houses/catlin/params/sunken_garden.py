@@ -163,14 +163,8 @@ class SunkenGardenSpec:
     # raised garden measures from does not move.
     south_toe_extension_in: float = 16.0
     footing_thickness_in: float = 12.0
-    # The MN profile's design frost depth (``jurisdictions/minnesota/profile.py``:
-    # ``frost_depth_in=42.0``), transcribed here because this module has to derive two
-    # different things from it and a house may not import a jurisdiction profile. Both of
-    # the numbers below ARE this number, for the same reason, and neither is a coincidence
-    # to be tidied into one field: the wall footings reach frost by *soil replacement*
-    # (42" of stone, see FOOTING_BEDDING), the two column piers reach it by *excavation*
-    # (a 42" augered shaft, see _pier_bell_bottom_ft).
-    frost_depth_in: float = 42.0
+    # The wall footings reach frost by soil replacement (see FOOTING_BEDDING): the MN
+    # profile's 42" design frost depth, transcribed because a house imports no profile.
     aggregate_bedding_depth_in: float = 42.0
     # ** THE SOAKAWAY COURSE (owner, 2026-09-22): 12" of the same #57 stone BELOW the 42"
     # drained section, under FB-SG-W2/E2/S/ARCH only, "allowed to flood" and never counted
@@ -183,11 +177,6 @@ class SunkenGardenSpec:
     soakaway_depth_in: float = 12.0
     soakaway_void_ratio: float = 0.40   # #57 washed stone
     soakaway_infiltration_in_per_hr: float = 0.06   # MPCA HSG D design rate, presumed
-    # The nominal levelling / drainage course under a footing that already bears where it
-    # is meant to bear. 7" is the house's own bearing-prep depth (``params/foundations.py``,
-    # every FT-B-* bedding) and is what the two belled piers take now that their bells
-    # bottom out on undisturbed soil at frost depth rather than on a replacement section.
-    pier_levelling_bedding_in: float = 7.0
     house_size_ft: float = 36.0
     # The live above-grade cladding stand-off, DERIVED rather than transcribed:
     # ccSPF 4" + vent 0.5" + girt 1.5" + BBD75 0.75" = 6.75". It was a frozen 5.0"
@@ -206,7 +195,6 @@ class SunkenGardenSpec:
     # an engineered design, so those three walls stay engineered — PASS with a d/c, not
     # UNKNOWN, since ``engineering/retaining.py`` started grading them.
     basement_depth_ft: float = 109.4375 / 12.0
-    slab_thickness_in: float = 3.5
     # ** THE FLOOD STEP IS BACK TO ZERO (2026-09-05), AND THE CURB IS NOW THE WHOLE DAM. **
     # The court surface is FLUSH with the basement floor plane again. Owner's call, taken on
     # a stated trade: the court reads as ONE surface with a single 7 1/4" riser at
@@ -228,9 +216,6 @@ class SunkenGardenSpec:
     # court elevation from which one riser reaches this door. Lower it and the step becomes
     # two risers with no landing, which is a hard R311.3 FAIL.
     court_step_down_in: float = 0.0
-    # The rim pour is the same 3 1/2" it always was; only its top elevation changed. Named
-    # separately from ``slab_thickness_in`` because that one still sets the frost wings'
-    # datum arithmetic and the grade beam's top, and the two must be free to differ.
     rim_thickness_in: float = 3.5
     # The open centre's build-up, a USGA putting-green profile (``GARDEN_PUTTING_GREEN``):
     # 12" rootzone / 2" intermediate choker sand / 4" bridging gravel / subgrade fabric.
@@ -537,7 +522,7 @@ _y_ax_s = _y_in_s - _half
 # ** THE COURT SURFACE. ** -109 7/16": the basement floor plane less the flood step,
 # which is now zero.
 # Everything that is walked on, or measured down from, inside this court reads this and not
-# ``basement_depth_ft`` — the rim's top, the field's top, the frost wings, the pier bells.
+# ``basement_depth_ft`` — the rim's top, the field's top, the frost wings.
 _court_top_in = -(SPEC.basement_depth_ft * 12.0) - SPEC.court_step_down_in  # -109.4375
 _court_top = inch(_court_top_in)
 # The rim pour's underside, -112 15/16". Since 2026-09-05 it no longer laps the three
@@ -549,8 +534,7 @@ _court_top = inch(_court_top_in)
 # by `test_retaining_court.py::test_the_net_rim_laps_no_footing`**, where it was a hand
 # measurement before. It matters because ``structural.concrete_interference`` grades only
 # ISOLATED pours and every FT-SG-* carries ``under=``: a lap reads as 0 FAIL and bills
-# twice. (PD-SG-COL / PD-SG-FCOL are excluded and always were: those two belled bases top
-# out 2'-6" under this slab and their shafts pass through it, so a plan lap is not a lap.)
+# twice.
 _rim_underside_in = _court_top_in - SPEC.rim_thickness_in  # -112.9375
 
 # ** THE THREE RETAINING FOOTINGS ARE THE COURT'S WALKING SURFACE (2026-09-05). **
@@ -1330,10 +1314,7 @@ FOOTINGS = [
     for w in WALLS if w.tag in _WALL_FOOTING_UID
 ]
 # The five WALL footings bear on a shared 42" compacted-aggregate section, and that section
-# is their frost design — see ``non_frost_susceptible`` below. The two column BELLS do not:
-# they are augered to frost depth and bear on undisturbed soil there, so what goes under
-# them is a levelling course, not a replacement section (see ``_PIER_BELL`` at the
-# undercut).
+# is their frost design — see ``non_frost_susceptible`` below.
 #
 # The footings adjacent to the house (the two porch side walls, along the north edge) are
 # set against the house footing across an XPS break with nothing crossing it (the closure
