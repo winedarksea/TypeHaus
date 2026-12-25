@@ -98,13 +98,12 @@ BASE_END_GAP_M = M_PER_IN / 8
 
 def jamb_strapping_m(model, wall) -> float:
     """Wide face of the girt strapping standing beside a rough opening's jamb."""
-    from typehaus.resolve.framing.truss_girts import GIRT_MEMBER, truss_girt_bands
+    from typehaus.resolve.framing.truss_girts import truss_girt_bands
 
     bands = truss_girt_bands(model.plan, wall.assembly)
     if bands is None:
         return 0.0
-    spec = bands[1].framing
-    return cross_section(spec.member if spec is not None else GIRT_MEMBER).depth_m
+    return cross_section(bands[1].framing.member).depth_m
 
 
 def base_run_spans(model, wall, run: CavityBaseRun) -> list[tuple[float, float]]:
@@ -364,13 +363,12 @@ def opening_head_spans(model: ResolvedModel, wall
     """
     if rainscreen_band(wall.layers) is None:
         return []
-    from typehaus.resolve.framing.truss_girts import GIRT_MEMBER, truss_girt_bands
+    from typehaus.resolve.framing.truss_girts import truss_girt_bands
 
     bands = truss_girt_bands(model.plan, wall.assembly)
     face = 0.0
     if bands is not None:
-        spec = bands[1].framing
-        face = cross_section(spec.member if spec is not None else GIRT_MEMBER).depth_m
+        face = cross_section(bands[1].framing.member).depth_m
     spans = []
     for opening in model.openings:
         if opening.host_wall != wall.tag or opening.kind not in ("window", "door"):

@@ -80,3 +80,24 @@ def rafter_eave_z_m(footprint, ridge_direction: str, form: str, bearings,
             insets.append(high - face_hi)
     inset = min(insets) if insets else 0.0
     return plate_top_z_m + heel_rise_m - inset * slope
+
+
+def bearing_wall_top_m(model, roof, wall) -> float | None:
+    """The flat plate top the rafters seat on, for a wall along the ridge that carries them.
+
+    The low eave's seat read backwards: its heel is the wall's downslope face, so a shed's high
+    wall takes the same notch. ``None`` for a wall that rakes, a truss, or one not a bearing.
+    """
+    from typehaus.resolve.roof_geometry import roof_bearing_walls, roof_plane_z
+    from typehaus.resolve.roof_layer_setbacks import deck_rise_m
+
+    axis = 1 if roof.ridge_direction == "x" else 0
+    if abs(wall.axis[0][axis] - wall.axis[1][axis]) > 1e-6:
+        return None
+    bearing = next((b for b in roof_bearing_walls(model, roof)
+                    if b.wall is not None and b.wall.tag == wall.tag), None)
+    rise = deck_rise_m(model.plan.library.resolve_assembly(roof.assembly),
+                       model.plan.by_tag(roof.tag).pitch)
+    if bearing is None or rise is None:
+        return None
+    return min(roof_plane_z(roof, face, clamp=True) for face in bearing.support_span(axis)) - rise

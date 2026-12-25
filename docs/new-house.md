@@ -85,6 +85,26 @@ Door(tag="D-210", host="W-240", type_ref="DT-INT-SWING30",
 The full rules are in [plan-source.md](plan-source.md). Stock
 walls, doors, windows, fixtures and hardware come from `packages/engine/src/typehaus/library/`.
 
+### A house on a slab
+
+Draw the frost walls (`FoundationWall`) and strips (`Footing`) either on `main`, with the walls' tops at
+the floor, or on a storey of their own below it. Both grade the same: a storey holding only
+foundation walls under 6'-8" (no room, slab or equipment at their foot) is not counted as a floor.
+The floor is a `Slab` with `kind="pour"` on `main`. State its `edge_insulation_r` (0 for none), which the heating load needs. With no radon sump,
+the radon `VentRun` starts in the stone under the slab and names it in `tee_under_slab`.
+
+### An L-shaped house
+
+A `FloorSystem` is one rectangle: give each arm its own, with its own `outline`. Two roofs may not run
+through each other, since only a `Dormer` derives valleys: put one roof over both arms, or stop
+the lower roof at a taller wall. The build names a floor or a pair of roofs that breaks either rule.
+
+### A garage's fire board
+
+The gypsum on the house wall an attached garage stands against is a `Wall` of its own, on the garage
+storey. Its nodes, and the garage walls that end on it, lie past the house wall's sheathing by the
+board's thickness. Draw it anywhere near and the build says how far to move it.
+
 ## 5. Preferences
 
 Leave out a key to take the default. A misspelled key is an error.

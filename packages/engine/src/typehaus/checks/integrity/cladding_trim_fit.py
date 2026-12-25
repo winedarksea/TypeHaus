@@ -12,7 +12,7 @@ from typehaus.checks.integrity.cladding_trim_runs import (
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import failed, not_applicable, passed, unknown
 from typehaus.library.trim._image_ii import IMAGE_II_RESIDENTIAL_RAKE
-from typehaus.library.trim.catalog import PROFILES
+from typehaus.library.trim.catalog import PROFILES, soffit_receiver
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.cladding_trim.openings import (
     brake_girth_and_bends,
@@ -327,7 +327,7 @@ def _soffit_panel_joint(ctx):
     """A soffit attachment crosses the modeled continuous wall panel at its head joint."""
     runs = []
     for solid in ctx.model.solids:
-        if solid.product != "CORRUGATED_SILL_TO_SOFFIT":
+        if soffit_receiver(solid.product) is None:
             continue
         wall = ctx.model.wall(solid.host_ref)
         if wall is None:

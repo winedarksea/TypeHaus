@@ -37,13 +37,13 @@ def has_concrete_layer(plan, assembly_tag: str | None) -> bool:
     return any(layer.material_ref == "concrete" for layer in stack)
 
 
-def _bbox(points) -> tuple[float, float, float, float]:
+def bbox(points) -> tuple[float, float, float, float]:
     xs = [p[0] for p in points]
     ys = [p[1] for p in points]
     return min(xs), min(ys), max(xs), max(ys)
 
 
-def _overlap(a, b) -> bool:
+def bbox_overlap(a, b) -> bool:
     return a[0] <= b[2] and b[0] <= a[2] and a[1] <= b[3] and b[1] <= a[3]
 
 
@@ -52,7 +52,7 @@ def carried_by_walls(model: ResolvedModel, storey: str, outline, z0_m: float) ->
 
     Not a foundation wall (a slab-on-grade abuts its stems), and a plate above the storey
     datum (a platform stands on the floor); both at the underside and under the outline."""
-    slab_box = _bbox(outline)
+    slab_box = bbox(outline)
     datum = next((s.elevation.meters for s in model.plan.storeys if s.tag == storey), 0.0)
     for wall in model.walls:
         if wall.storey != storey or wall.is_foundation:
@@ -60,7 +60,7 @@ def carried_by_walls(model: ResolvedModel, storey: str, outline, z0_m: float) ->
         if wall.z1_m <= datum + CARRY_TOLERANCE_M or abs(wall.z1_m - z0_m) > CARRY_TOLERANCE_M:
             continue
         points = [point for layer in wall.layers for point in layer.polygon]
-        if points and _overlap(slab_box, _bbox(points)):
+        if points and bbox_overlap(slab_box, bbox(points)):
             return True
     return False
 

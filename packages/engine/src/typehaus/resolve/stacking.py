@@ -7,6 +7,7 @@ from typehaus.model.enums import ConditionKind
 from typehaus.quantities import ft, inch
 from typehaus.resolve.assembly_equivalence import drawn_assembly
 from typehaus.resolve.layout_lines import collinear_overlap
+from typehaus.resolve.lining_openings import lining_assemblies
 from typehaus.resolve.model import BoundaryCondition, ResolvedModel, ResolvedWall, StackEdge
 from typehaus.resolve.roof_intersection import deck_walls
 
@@ -36,8 +37,9 @@ def resolve_stacking(model: ResolvedModel) -> list[Finding]:
     findings: list[Finding] = []
     walls_by_storey: dict[str, list[ResolvedWall]] = {}
     on_deck = deck_walls(plan)
+    linings = lining_assemblies(plan)  # a board on a wall's face stacks on nothing
     for rw in model.walls:
-        if rw.tag in on_deck:
+        if rw.tag in on_deck or rw.assembly in linings:
             continue
         walls_by_storey.setdefault(rw.storey, []).append(rw)
 

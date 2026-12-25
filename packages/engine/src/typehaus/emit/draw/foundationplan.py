@@ -48,7 +48,6 @@ from typehaus.emit.draw.foundation_marks import (
     cast_sleeves,
     footing_steps,
     foundation_marks,
-    slabs_on_grade,
 )
 from typehaus.emit.draw.foundation_notes import foundation_general_notes, radon_control_notes
 from typehaus.emit.draw.foundation_open_items import foundation_open_items
@@ -80,6 +79,7 @@ from typehaus.emit.draw.typography import DIM_STRING_PT, model_in_per_pt
 from typehaus.emit.draw.view_index import view_index
 from typehaus.model.mep import Sump
 from typehaus.quantities import M_PER_IN
+from typehaus.resolve.ground_slabs import slabs_on_grade
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.solid_categories import in_slab_family
 

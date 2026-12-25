@@ -5,13 +5,16 @@ R401.4.1 value. Every PLAIN concrete ``Footing`` hosted under a wall (``Footing.
 read against :mod:`footing_tables`, at:
 
 * **stories** — the building's storeys above the footing's storey, a storey sharing a
-  ``level`` counted once; a stem carrying only a ``level`` storey (a garage) is one story.
+  ``level`` counted once and one holding only foundation not at all; plus the footing's own
+  storey where that is no basement and the wall stops at its floor (frost walls filed on
+  ``main``). A stem carrying only a ``level`` storey (a garage) is one story.
   A habitable attic that is a storey in the model counts: the table's attic basis is half
   a storage attic, not a living floor, and it may not be extrapolated. More than three is
   outside the table (UNKNOWN).
-* **foundation** — a footing under storeys is read on "plus basement", the heaviest
-  foundation row, so a crawl space is graded conservatively; with none above, "slab on
-  grade" at one story.
+* **foundation** — "slab on grade" where a pour on the ground meets the wall at its top and
+  none at its foot, with no framed floor bearing on it (and, but for a garage's stem, the
+  wall is too low for a basement and its storey is none); or where nothing stands over it, at
+  one story. Else "plus basement", the heaviest row: a crawl space is graded conservatively.
 * **snow** — ``Site.ground_snow_load_psf``; **soil** — ``checks/soil.site_soil_bearing_psf``;
   **house width** — the short side of the footing storey's wall axes (footnote b).
 
@@ -40,17 +43,24 @@ _CODE = "IRC R403.1.1, Table R403.1(1)"
 _IN = 0.0254
 _FT = 0.3048
 _TOL_IN = 1e-6
+#: How far over its storey's floor datum a wall may top out and still carry that floor.
+_AT_FLOOR_M = 0.3
 
 
-def _stories_above(plan, storey_tag: str) -> int | None:
-    storeys = {s.tag: s for s in plan.storeys}
-    base = storeys.get(storey_tag)
+def _stories_over(model, plan, wall) -> int | None:
+    from typehaus.resolve.foundation_storeys import foundation_only_storeys
+    from typehaus.resolve.ground_slabs import basement_storey
+
+    base = plan.storey(wall.storey)
     if base is None:
         return None
-    above = {s.level or s.tag for s in storeys.values()
-             if s.building == base.building and s.tag != base.tag
-             and s.elevation.meters > base.elevation.meters + 1e-6}
-    return len(above)
+    buried = foundation_only_storeys(model)
+    above = {s.level or s.tag for s in plan.storeys
+             if s.building == base.building and s.tag not in buried
+             and s.elevation.meters > base.elevation.meters + 1e-6} - {base.level or base.tag}
+    carries_own = (base.tag not in buried and not basement_storey(model, base.tag)
+                   and wall.z1_m <= base.elevation.meters + _AT_FLOOR_M)
+    return len(above) + carries_own
 
 
 def _level_storey_only(model, plan, wall) -> bool:
@@ -103,6 +113,7 @@ def footing_size(ctx: CheckContext) -> list[Finding]:
     from typehaus.model.rebar import is_reinforced
     from typehaus.model.structure import Footing
     from typehaus.resolve.construction_sills import _is_concrete_ref
+    from typehaus.resolve.ground_slabs import slab_at_top, slabs_on_grade, stem_under_slab
 
     solids = {s.tag: s for s in ctx.model.solids if s.category == "footing"}
     strips = []
@@ -124,6 +135,7 @@ def footing_size(ctx: CheckContext) -> list[Finding]:
     site = ctx.plan.project.site
     snow = site.ground_snow_load_psf if site is not None else None
     soil = site_soil_bearing_psf(ctx.plan, ctx.profile)
+    pours = slabs_on_grade(ctx.model)
     girder_strips = girder_footing_tags(engineering_context(ctx))
     out: list[Finding] = []
     for footing, wall, solid in sorted(strips, key=lambda s: s[0].tag):
@@ -135,8 +147,8 @@ def footing_size(ctx: CheckContext) -> list[Finding]:
                 f"{footing.tag}: a girder bears on {wall.tag}, outside Table R403.1(1)'s "
                 "rows", tags, code=_CODE))
             continue
-        stories = (1 if _level_storey_only(ctx.model, ctx.plan, wall)
-                   else _stories_above(ctx.plan, wall.storey))
+        garage = _level_storey_only(ctx.model, ctx.plan, wall)
+        stories = 1 if garage else _stories_over(ctx.model, ctx.plan, wall)
         width_ft = _house_width_ft(ctx.model, wall.storey)
         why = ("no ground snow load is stated" if snow is None else
                "no soil class or bearing value is stated" if soil is None else
@@ -152,7 +164,9 @@ def footing_size(ctx: CheckContext) -> list[Finding]:
             out.append(unknown(_CID, f"{footing.tag}: {why}, so Table R403.1(1) cannot be "
                                "read", tags, code=_CODE))
             continue
-        row = (stories, "basement") if stories else (1, "slab")
+        slab = (not stories or (garage and slab_at_top(ctx.model, wall, pours))
+                or stem_under_slab(ctx.model, wall, pours))
+        row = (stories or 1, "slab" if slab else "basement")
         need_w, need_t = required_footing_in(*row, snow, soil, width_ft)
         have_w = footing.width.inches if footing.width is not None else None
         have_t = (solid.z1_m - solid.z0_m) / _IN

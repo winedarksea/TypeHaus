@@ -91,7 +91,6 @@ from typehaus.resolve.framing.truss_frame import (  # noqa: F401 - the package's
     TrussFrame,
 )
 from typehaus.resolve.framing.truss_girts import (  # noqa: F401 - the package's public names
-    GIRT_MEMBER,
     INNER,
     OUTER,
     STUDLIKE,
@@ -128,7 +127,6 @@ __all__ = [
     "FILLER_CATEGORY",
     "FILLER_LIMIT",
     "FLANGE_BEARING",
-    "GIRT_MEMBER",
     "GirtFrame",
     "JAMB_PREFIX",
     "LADDER_CATEGORY",
@@ -436,7 +434,7 @@ def girt_band_findings(plan: PlanModel, wall_tag: str,
                        assembly_tag: str | None) -> list[Finding]:
     """WARN for an assembly that asks for girts but does not describe a pair of them.
 
-    A catlin truss is ONE girt band (the cladding nailer, on 4-1/2" blocks, in free air) or
+    A girt wall is ONE girt band (the cladding nailer, on 4-1/2" blocks, in free air) or
     TWO (an inner tier buried in the foam with the outer one screwed to it). Three or more
     is not a wall type, and turning a band on edge or laying it vertically is the same
     mistake spelled differently — ``integrity.assembly_layers`` already refuses
@@ -451,7 +449,7 @@ def girt_band_findings(plan: PlanModel, wall_tag: str,
         check_id="structural.truss_girt_bands",
         severity=Severity.WARN, result=Result.UNKNOWN,
         message=(f"{wall_tag}: assembly {assembly_tag} carries {len(bands)} "
-                 f'standoff="block" FURRING layer(s) ({names}); a catlin truss is one or '
+                 f'standoff="block" FURRING layer(s) ({names}); a girt wall is one or '
                  "two, every one of them horizontal and laid flat — no girts were framed"),
         element_tags=(wall_tag,),
         fix_hint=('author one girt band — or an inner and an outer — each with '

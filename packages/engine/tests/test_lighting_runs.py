@@ -166,3 +166,27 @@ def test_a_shadow_gap_bead_is_graded_against_the_framing_above_its_board(catlin_
     assert set(by_run) == {"LR-M-LIVING-W", "LR-M-LIVING-E", "LR-M-DINING-W", "LR-M-DINING-E",
                            "LR-M-BATH2-TUB-CLG", "LR-S-HALL-GAP", "LR-S-HALL-GAP2"}
     assert all(f.result is Result.PASS for f in by_run.values()), by_run
+
+
+def test_a_soffit_run_open_to_the_north_follows_the_edges_as_one_open_to_the_south():
+    """A U authored 3" off the 2" its host asks for: all three legs land on it, either way up."""
+    from _box_plan import box_library, box_plan
+
+    from typehaus.model import FramingSpec, Soffit
+
+    def path(flip):
+        points = ((5.25, 6), (5.25, 9.75), (8.75, 9.75), (8.75, 6))
+        soffit = Soffit(uid="SF00000001", tag="SF-1", drop=inch(14),
+                        outline=tuple(pt(ft(x), ft(y)) for x, y in (
+                            (5, 4), (9, 4), (9, 10), (5, 10))),
+                        framing=FramingSpec(member="2x2", spacing=inch(16)))
+        run = _run("LR", "LRM00001AA", *(pt(ft(x), ft(14 - y if flip else y)) for x, y in points),
+                   soffit_ref="SF-1", soffit_edge_offset=inch(2))
+        model, _ = resolve(box_plan(
+            soffit, run, library=box_library(electrical_device_types=(STRIP,))))
+        (built,) = model.light_runs
+        return [(x / inch(1).meters, y / inch(1).meters) for x, y in built.path]
+
+    south, north = path(False), path(True)
+    assert south == [pytest.approx(p) for p in ((62, 72), (62, 118), (106, 118), (106, 72))]
+    assert north == [pytest.approx((x, 14 * 12 - y)) for x, y in south]

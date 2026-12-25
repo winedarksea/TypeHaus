@@ -112,7 +112,7 @@ def _snow_rows(model: ResolvedModel, site: Any,
 
 
 def _drift_words(model: ResolvedModel, roof: ResolvedRoof, preferences: object) -> str | None:
-    from typehaus.resolve.step_drift import drift_on
+    from typehaus.resolve.step_drift import drifts_on
 
     drift = roof_snow_drift(model, roof, preferences)
     trusses = " Snow on each truss is in the roof truss table." if truss_snow(
@@ -127,10 +127,12 @@ def _drift_words(model: ResolvedModel, roof: ResolvedRoof, preferences: object) 
         return (f"Against the taller wall beside it, ASCE 7-16 Section 7.7.{trusses} Its {size} "
                 f"and their posts: {drifted_design_snow_psf(preferences):.1f} psf, the average "
                 "over the roof. That average is not a truss load.")
-    if (step := drift_on(model, roof.tag)) is None:
+    if not (steps := drifts_on(model, roof.tag)):
         return None
-    return (f"{step.peak_psf:.1f} psf at the taller wall, falling to zero {step.width_ft:.1f} ft "
-            f"out, added to flat-roof snow (ASCE 7-16 Section 7.7.1, {step.case}).{trusses}")
+    return "; ".join(
+        f"{step.peak_psf:.1f} psf at the taller wall, falling to zero {step.width_ft:.1f} ft "
+        f"out, added to flat-roof snow (ASCE 7-16 Section 7.7.1, {step.case})"
+        for step in steps) + f".{trusses}"
 
 
 def live_load_table(model: ResolvedModel) -> ScheduleTable:

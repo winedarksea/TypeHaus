@@ -29,7 +29,6 @@ from typehaus.emit.draw.foundation_marks import (
     grade_beams,
     mark_list,
     mark_order,
-    slabs_on_grade,
 )
 from typehaus.emit.draw.foundation_reinforcement import (
     CONCRETE,
@@ -64,6 +63,7 @@ from typehaus.quantities import M_PER_IN
 from typehaus.resolve.assembly_material import assembly_structure_material
 from typehaus.resolve.concrete import concrete_spec_of
 from typehaus.resolve.framing.profiles import cross_section
+from typehaus.resolve.ground_slabs import slabs_on_grade
 from typehaus.resolve.model import ResolvedModel, ResolvedSolid, ResolvedWall
 from typehaus.resolve.overlay import difference, union_all
 
@@ -71,7 +71,7 @@ __all__ = [
     "FoundationMarks", "_anchor_bolt_rows", "_cover_text", "anchorage_schedule",
     "bearing_solids", "build_foundation_schedules", "column_reinforcement_schedule",
     "footing_steps", "foundation_marks", "foundation_walls", "reinforcement_schedule",
-    "slab_use", "slabs_on_grade",
+    "slab_use",
 ]
 
 SQ_M_TO_SQ_FT = 10.763910416709722

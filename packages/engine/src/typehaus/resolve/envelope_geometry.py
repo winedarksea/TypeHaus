@@ -410,6 +410,7 @@ def _build(model: ResolvedModel) -> EnvelopeGeometry:
     from shapely.geometry import Polygon
 
     from typehaus.resolve.envelope_past_roof import past_roof
+    from typehaus.resolve.ground_slabs import slabs_on_grade, stem_under_slab
     from typehaus.resolve.overlay import difference, union_all
     from typehaus.resolve.room_lookup import axis_polygon
 
@@ -424,23 +425,22 @@ def _build(model: ResolvedModel) -> EnvelopeGeometry:
             conditioned_faces.setdefault(room.storey, []).append(Polygon(room.clear_face))
             conditioned_cells.setdefault(room.storey, []).append(axis_polygon(room))
     bodies_by_storey: dict[str, list[object]] = {}
-    body_by_uid: dict[str, object] = {}
-    for wall in model.walls:
-        body = _wall_body(wall)
-        if body is None or body.is_empty:
-            continue
-        body_by_uid[wall.uid] = body
+    body_by_uid = {wall.uid: body for wall in model.walls
+                   if (body := _wall_body(wall)) is not None and not body.is_empty}
     bounding: set[str] = set()
     for wall in model.walls:
         body = body_by_uid.get(wall.uid)
         near = conditioned_cells.get(wall.storey, ())
         if body is None or not near:
             continue
-        # Distances per room polygon rather than over a union: min() answers the question
-        # and an overlay of every room would be a lot of GEOS work to get there.
+        # Distances per room polygon: a union of every room is GEOS work for one minimum.
         if any(body.distance(face) <= _ENVELOPE_ADJACENCY_TOLERANCE_M
                and not (wall.is_foundation and _end_only(body, face)) for face in near):
             bounding.add(wall.uid)
+    # A slab house's frost wall filed on the storey it carries has earth on both faces.
+    pours = slabs_on_grade(model)
+    bounding -= {wall.uid for wall in model.walls
+                 if wall.uid in bounding and stem_under_slab(model, wall, pours)}
 
     # The interior region's walls: a foundation wall bounding no conditioned room (a garage
     # stem ring beside the basement) would close a hole the fill below makes interior.

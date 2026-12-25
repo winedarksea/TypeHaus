@@ -53,3 +53,36 @@ def test_ijoist_seat(notch_in, plate_in, high_end, stiffened, expect):
 
 def test_sawn_rafter_is_not_graded():
     assert ijoist_seat(replace(_rafter(1.25), profile="2x12"), True) is None
+
+
+@pytest.mark.parametrize("form, tops_in", [
+    # Low plate 108". The wall's inner face is 14' - 2 3/4" - (-2 3/4") = 168" upslope of the
+    # low heel, and both heels take the same notch: 108 + 168 x 1/2 = 192".
+    ("shed", {"W-3": 192.0}),
+    ("gable", {"W-1": 108.0, "W-3": 108.0}),
+])
+def test_a_wall_carried_to_the_roof_stops_where_the_rafters_seat(form, tops_in):
+    """The high wall of a shed ran to the deck, 10" into the rafters it carries."""
+    from _box_plan import STUD_WALL, box_library, box_plan, box_roof, resolved
+
+    from typehaus.model import (
+        Assembly,
+        FramingSpec,
+        Layer,
+        LayerFunction,
+        RoofForm,
+        ToRoof,
+    )
+
+    rafters = Assembly(tag="RAFTERS", layers=(Layer(
+        name="rafter", material_ref="wood", thickness=inch(9.25), function=LayerFunction.STRUCTURE,
+        framing=FramingSpec(member="2x10", spacing=inch(16))),))
+    model = resolved(box_plan(
+        box_roof(form=RoofForm(form), assembly="RAFTERS"),
+        library=box_library(assemblies=(STUD_WALL, rafters)),
+        each={tag: {"top": ToRoof(roof_ref="RF")} for tag in tops_in}))
+    for tag, top in tops_in.items():
+        wall = model.wall(tag)
+        assert (wall.z1_m, wall.top_z0_m) == (pytest.approx(inch(top).meters), None)
+        assert max(m.z1_m for m in model.all_members() if m.parent_uid == wall.uid) \
+            == pytest.approx(inch(top).meters)

@@ -299,12 +299,13 @@ def apply_to_roof_wall_tops(model: ResolvedModel) -> None:
     ``partition_top.apply_partition_tops``, which runs straight after this and rakes them
     to the rafter *soffit* less a deflection gap — so they are handed over here rather
     than raked twice to two different planes. A wall a ridge beam bears on stops flat at
-    the beam soffit (:func:`ridge_beam_soffits`) rather than standing inside the beam.
+    the beam soffit (:func:`ridge_beam_soffits`), and one the rafters bear on at their seat.
     """
     from typehaus.resolve.framing.roof_rakes import rake_plate_drop_m
     from typehaus.resolve.layer_bands import reband
     from typehaus.resolve.layout_lines import lines_by_wall
     from typehaus.resolve.partition import bearing_ref_tags, takes_a_deflection_gap
+    from typehaus.resolve.rafter_seat import bearing_wall_top_m
     from typehaus.resolve.topology import site_grade_elevation_m_from_plan
 
     bearing_refs = bearing_ref_tags(model.plan)
@@ -322,17 +323,16 @@ def apply_to_roof_wall_tops(model: ResolvedModel) -> None:
         if takes_a_deflection_gap(model, wall, bearing_refs):
             resolved.append(wall)
             continue
-        soffit = soffits.get((top.roof_ref, wall.tag))
-        if soffit is not None:
-            # The ridge beam bears ON this wall's top plate, so the wall stops at the beam
-            # soffit — framing and body both, since gypsum cannot pass through the beam.
-            # Flat: the wall runs under the ridge, where the plane does not rake.
+        roof = roofs[top.roof_ref]
+        flat = soffits.get((top.roof_ref, wall.tag), bearing_wall_top_m(model, roof, wall))
+        if flat is not None:
+            # The ridge beam or the rafters bear ON this wall's top plate, so framing and
+            # body both stop there. Flat: it runs along the ridge, where nothing rakes.
             resolved.append(replace(
-                wall, z1_m=soffit, top_z0_m=None, top_z1_m=None, plate_top_z_m=None,
-                layers=reband(wall, wall.z0_m, soffit, grade_m, lines.get(wall.tag)),
+                wall, z1_m=flat, top_z0_m=None, top_z1_m=None, plate_top_z_m=None,
+                layers=reband(wall, wall.z0_m, flat, grade_m, lines.get(wall.tag)),
             ))
             continue
-        roof = roofs[top.roof_ref]
         start_top = roof_height_at(roof, wall.axis[0])
         end_top = roof_height_at(roof, wall.axis[1])
         # ``replace``, not a fresh ``ResolvedWall``: an explicit constructor silently

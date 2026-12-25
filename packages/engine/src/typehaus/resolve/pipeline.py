@@ -42,6 +42,7 @@ from typehaus.resolve.layout_lines import lines_by_wall, resolve_layout_lines
 from typehaus.resolve.mep import resolve_mep
 from typehaus.resolve.millwork import resolve_millwork
 from typehaus.resolve.model import BoundaryCondition, ResolvedModel, ResolvedOpening
+from typehaus.resolve.named_refs import named_ref_findings
 from typehaus.resolve.opening_fireblock import resolve_fireblocks
 from typehaus.resolve.opening_hand import opening_hand, opening_operation
 from typehaus.resolve.opening_refs import opening_reference_findings
@@ -69,7 +70,7 @@ from typehaus.resolve.topology import detect_gaps, resolve_storey_walls
 def resolve(plan: PlanModel) -> tuple[ResolvedModel, list[Finding]]:
     """Resolve a validated plan into the IR. Returns (model, resolve-time findings)."""
     model = ResolvedModel(plan=plan)
-    findings: list[Finding] = duplicate_standard_findings(plan)
+    findings: list[Finding] = [*duplicate_standard_findings(plan), *named_ref_findings(plan)]
 
     @contextmanager
     def _stage(name: str):
@@ -118,11 +119,9 @@ def resolve(plan: PlanModel) -> tuple[ResolvedModel, list[Finding]]:
         extend_walls_to_foundation(model)
     with _stage("envelope"):
         findings.extend(resolve_envelope_geometry(model))
-        # A truss roof's deck rises by its raised heel; establish that *before* anything
-        # reads the plane, or every ToRoof wall rakes to a stale roof and stops a
-        # heel-plus-chord short of it (a band of daylight at the gable).
+        # A truss roof's deck rises by its raised heel, *before* anything reads the plane.
         apply_truss_heel_lift(model)
-        apply_roof_planes(model)  # planes + dormer junctions, off the final elevations
+        findings.extend(apply_roof_planes(model))  # planes + dormer junctions, off final z
         apply_to_roof_wall_tops(model)
         findings.extend(ridge_crossing_findings(model))
         from typehaus.resolve.wall_abutment import apply_abutment_junctions
@@ -167,7 +166,7 @@ def resolve(plan: PlanModel) -> tuple[ResolvedModel, list[Finding]]:
         findings.extend(resolve_columns_and_beams(model))
         from typehaus.resolve.framing.roof_diaphragm import frame_diaphragm_attachments
 
-        frame_diaphragm_attachments(model)
+        findings.extend(frame_diaphragm_attachments(model))
     with _stage("floors"):
         findings.extend(resolve_floors(model))
     with _stage("mep"):
@@ -318,8 +317,9 @@ def resolve(plan: PlanModel) -> tuple[ResolvedModel, list[Finding]]:
         from typehaus.resolve.tee_interrupt import resolve_tee_interruptions
 
         resolve_tee_interruptions(plan, model)
-        from typehaus.resolve.lining_openings import resolve_lining_openings
+        from typehaus.resolve.lining_openings import lining_line_findings, resolve_lining_openings
 
+        findings.extend(lining_line_findings(plan, model))
         resolve_lining_openings(plan, model)  # a garage's board, holed at the house door
     with _stage("tub_enclosures"):
         from typehaus.resolve.tub_enclosures import resolve_tub_enclosures

@@ -101,6 +101,9 @@ class VentRun(Element):
     exit_bundle_spacing: Length | None = None
     # The ElectricalDevice that powers a future radon fan (MN 1303.2402 subp. 6).
     fan_power_ref: str | None = None
+    # The slab on grade whose stone holds this radon riser's tee (MN 1303.2402 subp. 3): the
+    # collection point of a house with no radon sump.
+    tee_under_slab: str | None = None
     # The VENT member's step up on the interior riser above the jog (UPC 904.1 aggregate
     # area); the roof clearance (MN 4714.0906 subp. 3) is graded at resolve.
     vent_increaser: VentIncreaser | None = None

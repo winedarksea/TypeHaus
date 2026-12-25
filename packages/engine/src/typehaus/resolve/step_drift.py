@@ -2,11 +2,13 @@
 
 Derived for a roof ``wall_abutment`` joined to a taller wall under a higher roof; an authored
 drift (``preferences.toml [structural] roof_beam_*``, ``engineering/snow_drift.py``) is a
-different subject and stays its own. Figure 7.6-1's height, leeward off the upper roof's
-length square to the wall and 0.75 of it windward off the lower roof's, the larger; capped by
-the clear height ``h_c`` over the balanced snow. Figure 7.7-2's triangle: peak at the wall.
-The lower roof's flat-roof snow is taken unreduced for slope (C_s = 1), the safe side for h_b
-in a truss order. Oracle: ``houses/starter/notes/garage_reads.md`` §4.
+different subject and stays its own. A roof in a re-entrant corner takes one drift per face
+line; where two overlap the deeper governs, they are not added. Figure 7.6-1's height,
+leeward off the upper roof's length square to the wall and 0.75 of it windward off the lower
+roof's, the larger; capped by the clear height ``h_c`` over the balanced snow. Figure 7.7-2's
+triangle: peak at the wall. The lower roof's flat-roof snow is taken unreduced for slope
+(C_s = 1), the safe side for h_b in a truss order. Oracle:
+``houses/starter/notes/garage_reads.md`` §4.
 """
 
 from __future__ import annotations
@@ -21,6 +23,7 @@ _MIN_FETCH_FT = 25.0
 _WINDWARD = 0.75
 _EXEMPT = 0.2  # h_c / h_b under this: no drift
 _REACH_M = 1.0
+_ONE_FACE_M = 0.15  # walls whose faces are this near one line cast one drift
 
 
 @dataclass(frozen=True)
@@ -55,12 +58,18 @@ class StepDrift:
         at = max(self.distance_ft(point), 0.0)
         return self.peak_psf * max(0.0, 1.0 - at / self.width_ft)
 
-    def mean_psf(self, a, b) -> float:
-        """The surcharge averaged along the segment ``a``..``b`` (plan points, m)."""
-        n = 48
-        return sum(self.surcharge_psf((a[0] + (b[0] - a[0]) * (i + 0.5) / n,
-                                       a[1] + (b[1] - a[1]) * (i + 0.5) / n))
-                   for i in range(n)) / n
+
+def surcharge_psf(drifts, point) -> float:
+    """The deepest of a roof's ``drifts`` at a plan point (m)."""
+    return max((drift.surcharge_psf(point) for drift in drifts), default=0.0)
+
+
+def mean_psf(drifts, a, b) -> float:
+    """:func:`surcharge_psf` averaged along the segment ``a``..``b`` (plan points, m)."""
+    n = 48
+    return sum(surcharge_psf(drifts, (a[0] + (b[0] - a[0]) * (i + 0.5) / n,
+                                      a[1] + (b[1] - a[1]) * (i + 0.5) / n))
+               for i in range(n)) / n
 
 
 def drift_height_ft(fetch_ft: float, ground_psf: float) -> float:
@@ -74,23 +83,39 @@ def snow_density_pcf(ground_psf: float) -> float:
     return min(0.13 * ground_psf + 14.0, 30.0)
 
 
-def step_drifts(model) -> list[StepDrift]:
-    """Every abutting lower roof's governing drift; empty with no ground snow stated."""
+def drifts_on(model, tag: str) -> tuple[StepDrift, ...]:
+    """The drift against each face line roof ``tag`` dies into, deepest first; empty with no
+    ground snow stated."""
     site = getattr(model.plan.project, "site", None)
     ground = getattr(site, "ground_snow_load_psf", None)
-    if not ground:
-        return []
-    out = []
-    for roof in sorted(model.roofs, key=lambda r: r.tag):
-        walls = sorted({j.wall for j in roof.junctions if j.dormer is None and j.wall})
-        faces = [w for w in (model.wall(tag) for tag in walls) if w is not None]
-        if faces and (found := _drift(model, roof, faces, float(ground))) is not None:
-            out.append(found)
-    return out
+    roof = next((r for r in model.roofs if r.tag == tag), None)
+    if not ground or roof is None:
+        return ()
+    found = [_drift(model, roof, *face, float(ground)) for face in _faces(model, roof)]
+    return tuple(sorted((d for d in found if d is not None), key=lambda d: -d.peak_psf))
 
 
-def drift_on(model, tag: str) -> StepDrift | None:
-    return next((d for d in step_drifts(model) if d.roof == tag), None)
+def _faces(model, roof) -> list[tuple[list, tuple[float, float], tuple[float, float]]]:
+    """``(walls, a point on the face, outward normal)`` per face line the roof dies into."""
+    faces: list[tuple[list, tuple[float, float], tuple[float, float]]] = []
+    for tag in sorted({j.wall for j in roof.junctions if j.dormer is None and j.wall}):
+        if (wall := model.wall(tag)) is None:
+            continue
+        origin = next(j.p0 for j in roof.junctions if j.dormer is None and j.wall == tag)[:2]
+        _o, _t, normal, _run = wall_frame(wall)
+        lo, hi = _span(roof.footprint, normal)
+        here = origin[0] * normal[0] + origin[1] * normal[1]
+        if hi - here < here - lo:
+            normal = (-normal[0], -normal[1])
+        for walls, point, facing in faces:
+            if normal[0] * facing[0] + normal[1] * facing[1] > 0.999 and abs(
+                    (origin[0] - point[0]) * facing[0]
+                    + (origin[1] - point[1]) * facing[1]) <= _ONE_FACE_M:
+                walls.append(wall)
+                break
+        else:
+            faces.append(([wall], tuple(origin), normal))
+    return faces
 
 
 def _span(ring, axis) -> tuple[float, float]:
@@ -98,19 +123,13 @@ def _span(ring, axis) -> tuple[float, float]:
     return min(values), max(values)
 
 
-def _drift(model, roof, walls, ground: float) -> StepDrift | None:
-    """The larger of the two wind cases against the wall ``walls`` stack or run into."""
-    line = [j for j in roof.junctions if j.dormer is None and j.wall]
-    # The face and its normal come off one wall, or the triangle is square to neither.
-    origin = next(j.p0 for j in line if j.wall == walls[0].tag)[:2]
-    _o, _t, normal, _run = wall_frame(walls[0])
-    lo, hi = _span(roof.footprint, normal)
+def _drift(model, roof, walls, origin, normal, ground: float) -> StepDrift | None:
+    """The larger of the two wind cases against the face line ``walls`` stand on."""
+    tags = {wall.tag for wall in walls}
+    hi = _span(roof.footprint, normal)[1]
     here = origin[0] * normal[0] + origin[1] * normal[1]
-    if hi - here < here - lo:
-        normal = (-normal[0], -normal[1])
-        lo, hi = -hi, -lo
-        here = -here
-    ends = [p for j in line for p in (j.p0, j.p1)]
+    ends = [p for j in roof.junctions if j.dormer is None and j.wall in tags
+            for p in (j.p0, j.p1)]
     upper = _upper(model, roof, ends, normal, here)
     if upper is None:
         return None
@@ -129,7 +148,7 @@ def _drift(model, roof, walls, ground: float) -> StepDrift | None:
     height = min(full, clear)
     width = 4.0 * full if full <= clear else min(4.0 * full * full / clear, 8.0 * clear)
     return StepDrift(roof.tag, upper.tag, tuple(w.tag for w in walls), case, fetch, ground,
-                     balanced, density, clear, height, width, tuple(origin), normal)
+                     balanced, density, clear, height, width, origin, normal)
 
 
 def _upper(model, roof, ends, normal, here: float):

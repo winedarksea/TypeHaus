@@ -13,7 +13,7 @@ from typehaus.checks.integrity.cladding_trim_runs import (
 )
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import failed, not_applicable, passed, unknown
-from typehaus.library.trim.metal_sales import PROFILES
+from typehaus.library.trim.catalog import soffit_receiver
 from typehaus.model.cladding_trim import TrimCondition
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.cladding_trim.base import _CLOSURE_GAP_M, _DOOR_REACH_M
@@ -217,8 +217,8 @@ def _wall_tops(ctx, pieces):
                 expected = (edge.z_start + (edge.z_end-edge.z_start)
                             * (station-edge.start)/(edge.end-edge.start))
                 return abs(p[2] - expected)
-            throat = PROFILES[edge.product].receiver_throat_in if (
-                edge.product == "CORRUGATED_SILL_TO_SOFFIT") else 0
+            receiver = soffit_receiver(edge.product)
+            throat = receiver.receiver_throat_in or 0 if receiver else 0
             expected_depth = edge.face.back + throat * M_PER_IN
             depth = min(abs(p[0]*edge.face.n[0] + p[1]*edge.face.n[1] - expected_depth)
                         for p in points)

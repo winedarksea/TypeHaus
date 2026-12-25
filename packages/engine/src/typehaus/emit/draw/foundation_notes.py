@@ -21,7 +21,6 @@ from typehaus.emit.draw.foundation_marks import (
     foundation_marks,
     foundation_walls,
     mark_list,
-    slabs_on_grade,
     walls_text,
 )
 from typehaus.emit.draw.foundation_open_items import (
@@ -43,6 +42,7 @@ from typehaus.emit.draw.foundation_schedule import (
 )
 from typehaus.emit.draw.open_items import open_cell
 from typehaus.emit.draw.structural_common import elevation_text, feet_inches
+from typehaus.resolve.ground_slabs import slabs_on_grade
 from typehaus.resolve.model import ResolvedModel
 
 if TYPE_CHECKING:
@@ -201,14 +201,19 @@ def radon_control_notes(model: ResolvedModel) -> list[str]:
                      + (", connected to the interior footing drain tile" if fed else "")
                      + ". The vent starts at the cover.")
     tied = any(tag in tiled for sump in sumps for tag in sump.inlet_refs)
-    if not sumps:
+    teed = sorted({marks.slab[r.tee_under_slab] for r in risers
+                   if r.tee_under_slab in marks.slab})
+    if teed:
+        notes.append(f"Start the radon vent at a tee in the gas-permeable layer under slab "
+                     f"{', '.join(teed)}, with at least 10 ft of perforated pipe (subpart 3).")
+    elif not sumps:
         notes.append("No sealed soil-gas collection point is specified.")
     notes.extend(_radon_riser_notes(model, risers))
     notes.append("Gas-permeable layer: at least 4\" of clean aggregate that passes a 2\" sieve and "
                  "stays on a 1/4\" sieve (part 1303.2401).")
     notes.append("Lay the membrane over the whole floor, with laps and patches of at least 12\" "
                  "(part 1303.2402, subpart 2).")
-    if not tied:
+    if not tied and not teed:
         notes.append("Start the vent at a tee with at least 10 ft of perforated pipe, or tie it to "
                      "interior drain tile (subpart 3).")
     notes.append("Seal the floor's joints and penetrations (subpart 4). Label the vent at each "

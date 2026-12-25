@@ -187,7 +187,7 @@ def _alarm_ctx(rooms, alarms, *, building_kind="dwelling"):
                              storey_elements=lambda tag: by_storey.get(tag, []),
                              building_of=lambda tag: building.tag,
                              building=lambda tag: building if tag == building.tag else None),
-        model=SimpleNamespace(rooms=[]),
+        model=SimpleNamespace(rooms=[], walls=[], floors=[], stairs=[]),
     )
 
 
@@ -317,7 +317,8 @@ def _light_ctx(glazed_w: float, glazed_h: float, *, operation: str = "casement",
         storeys=[SimpleNamespace(tag="main", elevation=ft(0), default_ceiling_height=ft(9))])
     # No walls: the CFA is the room itself, and no duct means the rating is graded.
     model = SimpleNamespace(rooms=[room], roofs=(), openings=[opening], walls=[], ducts=[],
-                            canvas_objects=[], wall=lambda tag: wall if tag == "W-S" else None)
+                            canvas_objects=[], solids=[],
+                            wall=lambda tag: wall if tag == "W-S" else None)
     plan.storey_elements = lambda tag: []
     model.plan = plan
     glazing = room_glazing_areas(plan, model, room)

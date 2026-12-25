@@ -97,6 +97,11 @@ class BracedWallLine:
         ux, uy = self._unit()
         return (point[0] - self.p0[0]) * ux + (point[1] - self.p0[1]) * uy
 
+    def offset_m(self, point) -> float:
+        """How far ``point`` stands off the line, either side."""
+        ux, uy = self._unit()
+        return abs((point[1] - self.p0[1]) * ux - (point[0] - self.p0[0]) * uy)
+
     def _unit(self) -> tuple[float, float]:
         dx, dy = self.p1[0] - self.p0[0], self.p1[1] - self.p0[1]
         return dx / self.length_m, dy / self.length_m
@@ -204,18 +209,16 @@ def _with_kind(model, line: BracedWallLine, walls) -> BracedWallLine:
 def _between_foundation_walls(model, line: BracedWallLine, members) -> bool:
     """A foundation wall on this line past each of its ends, reaching about its top, so the
     floor over the framing bears on the concrete too. A stem wall is what framing stands on."""
-    along = 0 if line.direction == "x" else 1
-    lo, hi = sorted((line.p0[along], line.p1[along]))
     top = max(w.z1_m for w in members)
     past = [False, False]
     for wall in model.walls:
         if (wall.storey != line.storey or not wall.is_foundation
                 or wall.z1_m < top - _FLOOR_DEPTH_M
-                or any(abs(p[1 - along] - line.p0[1 - along]) > _BESIDE_M for p in wall.axis)):
+                or any(line.offset_m(p) > _BESIDE_M for p in wall.axis)):
             continue
-        a, z = sorted(p[along] for p in wall.axis)
-        past[0] |= a < lo and abs(z - lo) <= _BESIDE_M
-        past[1] |= z > hi and abs(a - hi) <= _BESIDE_M
+        a, z = sorted(line.station_m(p) for p in wall.axis)
+        past[0] |= a < 0.0 and abs(z) <= _BESIDE_M
+        past[1] |= z > line.length_m and abs(a - line.length_m) <= _BESIDE_M
     return all(past)
 
 

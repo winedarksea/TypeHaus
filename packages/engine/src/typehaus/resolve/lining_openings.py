@@ -9,10 +9,14 @@ That board is then the door's outside face (``lining_face``), and no weather rea
 
 from __future__ import annotations
 
+import math
 from dataclasses import replace
 
 from shapely.geometry import LineString, Polygon
 
+from typehaus.findings import Finding, Result, Severity
+from typehaus.model.enums import LayerFunction
+from typehaus.quantities import inch
 from typehaus.resolve.geometry import wall_frame
 from typehaus.resolve.geometry_walls import wall_top_at
 from typehaus.resolve.layer_pockets import subtract_layer_region
@@ -20,11 +24,77 @@ from typehaus.resolve.layer_pockets import subtract_layer_region
 _EPS = 1e-6
 _TOUCH_M = 0.006  # board to the body behind it
 _CUT_NAME = "lined"
+_SIDING = (LayerFunction.CLADDING.value, LayerFunction.AIRGAP.value)
+_NEAR_M = inch(12).meters  # a board drawn this close to a wall is meant to line it
+
+
+def lining_assemblies(plan) -> frozenset[str]:
+    """Tags of the assemblies that are a board on another wall's face."""
+    return frozenset(a.tag for a in plan.library.assemblies if a.role == "lining")
+
+
+def lining_line_findings(plan, model) -> list[Finding]:
+    """A lining drawn inside, or clear of, the face it should lie on, with the move to make."""
+    linings = lining_assemblies(plan)
+    findings = []
+    for wall in model.walls:
+        if wall.assembly not in linings:
+            continue
+        side = _room_side(model, wall)
+        gaps = [(gap, host.tag) for host in model.walls if side and host.assembly not in linings
+                for gap in (_gap(wall, host, side),) if gap is not None]
+        if not gaps or any(abs(gap) <= _TOUCH_M for gap, _tag in gaps):
+            continue
+        gap, host = min(gaps, key=lambda item: (abs(item[0]), item[1]))
+        normal = wall_frame(wall)[2]
+        axis = 0 if abs(normal[0]) >= abs(normal[1]) else 1
+        shift = -gap * side * normal[axis] / inch(1).meters
+        findings.append(Finding(
+            severity=Severity.ERROR, check_id="integrity.lining_line", result=Result.FAIL,
+            message=(f"{wall.tag} lines {host} but is drawn {abs(gap) / inch(1).meters:.4g} in "
+                     + ("inside its face" if gap < 0.0 else "clear of its face")),
+            element_tags=(wall.tag, host),
+            fix_hint=f"move {wall.tag}'s nodes {shift:+.4f} in along {'xy'[axis]}, so the board's "
+                     f"back lies on {host}'s outer face"))
+    return findings
+
+
+def _room_side(model, lining) -> float:
+    """Which side of the lining its own storey's other walls stand on: +1, -1, or 0 unknown."""
+    origin, _tangent, normal, _run = wall_frame(lining)
+    offsets = [(x - origin[0]) * normal[0] + (y - origin[1]) * normal[1]
+               for wall in model.walls if wall.storey == lining.storey and wall.tag != lining.tag
+               and any(math.dist(p, q) <= _TOUCH_M for p in wall.axis for q in lining.axis)
+               for x, y in wall.axis]
+    reach = max(offsets, key=abs, default=0.0)
+    return math.copysign(1.0, reach) if abs(reach) > _NEAR_M else 0.0
+
+
+def _gap(lining, host, side) -> float | None:
+    """From ``host``'s face to the board's back, positive when clear; None if not alongside."""
+    origin, tangent, normal, run = wall_frame(lining)
+    if host.is_foundation or min(lining.z1_m, host.z1_m) <= max(lining.z0_m, host.z0_m):
+        return None
+    if abs(sum(a * b for a, b in zip(wall_frame(host)[1], normal, strict=True))) > 1e-3:
+        return None
+    stations = [sum((p[i] - origin[i]) * tangent[i] for i in (0, 1)) for p in host.axis]
+    if min(run, max(stations)) - max(0.0, min(stations)) <= _NEAR_M:
+        return None
+
+    def offsets(wall):  # the siding stops at the garage (resolve/wall_abutment.py)
+        return [side * sum((p[i] - origin[i]) * normal[i] for i in (0, 1))
+                for ly in wall.layers if not ly.coating and ly.function not in _SIDING
+                for p in ly.polygon]
+    board, body = offsets(lining), offsets(host)
+    if not board or not body:
+        return None
+    gap = min(board) - max(body)
+    return gap if min(board) >= min(body) - _TOUCH_M and gap <= _NEAR_M else None
 
 
 def resolve_lining_openings(plan, model) -> None:
     """Cut every lining wall's layers at the openings of the walls it lines."""
-    linings = {a.tag for a in plan.library.assemblies if a.role == "lining"}
+    linings = lining_assemblies(plan)
     for index, wall in enumerate(model.walls):
         if wall.assembly not in linings or wall_frame(wall)[3] <= 0.0:
             continue
@@ -37,7 +107,7 @@ def resolve_lining_openings(plan, model) -> None:
 
 def _lined_by(model):
     """``opening tag -> its lining wall``."""
-    linings = {a.tag for a in model.plan.library.assemblies if a.role == "lining"}
+    linings = lining_assemblies(model.plan)
     return {hole[0]: wall for wall in model.walls
             if wall.assembly in linings and wall_frame(wall)[3] > 0.0
             for hole in _holes(model, wall, linings)}

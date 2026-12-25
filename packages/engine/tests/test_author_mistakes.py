@@ -171,3 +171,27 @@ def test_a_gutter_on_a_misspelt_or_raking_edge_is_not_dropped_in_silence(bungalo
         plan = _swap(bungalow, storey, roof.tag, eave_trim=trim)
         findings = gutter_edges(SimpleNamespace(plan=plan))
         assert len(_errors(findings, "integrity.gutter_edges")) == bad
+
+
+def test_a_missing_floor_opening_or_roof_is_named():
+    """Each was skipped without a word: no hole, a flat ceiling, a flat wall top."""
+    from _box_plan import box_floor, box_plan, box_roof
+
+    from typehaus.model import FloorOpening, FollowRoof, Room, ToRoof
+
+    def plan(hole, roof):
+        ring = tuple(pt(ft(x), ft(y)) for x, y in ((8, 4), (12, 4), (12, 7), (8, 7)))
+        return box_plan(
+            box_floor(openings=(hole,)), box_roof(),
+            FloorOpening(uid="FO00000001", tag="FO-STAIR", purpose="chase", outline=ring),
+            Room(uid="RM00000001", tag="RM-1", name="Loft", seed=pt(ft(2), ft(2)),
+                 occupancy="bedroom", ceiling=FollowRoof(roof_ref=roof)),
+            each={"W-2": {"top": ToRoof(roof_ref=roof)}})
+
+    _, findings = resolve(plan("FO-STAR", "RF-1"))
+    _named(findings, "integrity.unknown_floor_opening", "FS-1", "FO-STAR", "FO-STAIR", "main")
+    roofless = _errors(findings, "integrity.unknown_roof")
+    assert sorted(f.element_tags for f in roofless) == [("RM-1",), ("W-2",)]
+    assert all("'RF-1'" in f.message and "'RF'" in f.fix_hint for f in roofless)
+    _, findings = resolve(plan("FO-STAIR", "RF"))
+    assert not [f for f in findings if f.check_id.startswith("integrity.unknown_")]

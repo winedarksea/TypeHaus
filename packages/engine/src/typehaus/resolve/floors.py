@@ -1,8 +1,9 @@
 """Floor deck framing: FloorSystem JoistSpec -> joist FramedMembers.
 
 One joist line per spacing position across the deck's perpendicular extent (both ends
-included), split into spans at each bearing line.
-Opening headers and trimmers: ``resolve/floor_openings.py``.
+included), split into spans at each bearing line. One floor is one rectangle
+(``resolve/floor_shape.py`` refuses another). Opening headers and trimmers:
+``resolve/floor_openings.py``.
 """
 
 from __future__ import annotations
@@ -24,6 +25,7 @@ from typehaus.resolve.floor_openings import (
     opening_members,
     within_one_bay,
 )
+from typehaus.resolve.floor_shape import shape_findings
 from typehaus.resolve.floor_strongbacks import strongback_members
 from typehaus.resolve.floor_tilt import joist_lift, twisted
 from typehaus.resolve.framing.profiles import cross_section
@@ -71,7 +73,6 @@ def _resolve_floor(model: ResolvedModel, system: FloorSystem, storey, anchors=()
     if not spec.bearing_refs:
         return None, []  # nothing to frame yet — bearing refs are the M3 opt-in
     bearing_axes = [_bearing_axis(model, tag) for tag in spec.bearing_refs]
-    # strict=True: `bearing_axes` is a comprehension over `spec.bearing_refs`.
     missing = [tag for tag, axis in zip(spec.bearing_refs, bearing_axes, strict=True)
                if axis is None]
     if missing or len(spec.bearing_refs) < 2:
@@ -88,11 +89,9 @@ def _resolve_floor(model: ResolvedModel, system: FloorSystem, storey, anchors=()
         (x0, y0), (x1, y1) = axis
         return (x0 + x1) / 2.0 if along_x else (y0 + y1) / 2.0
 
-    # Deduplicated: several refs routinely name one line (catlin's x=18' carries three
-    # basement walls, and its two west walls share x=0). Left in, each duplicate opened a
-    # zero-length span that was silently dropped later — and, worse, pushed the real span
-    # off ``span_index == 0``, so the two outermost spans stopped being recognised as
-    # outermost and neither a cantilever nor an end bearing reached them.
+    # Deduplicated: several refs routinely name one line. A duplicate would open a zero-length
+    # span and push the outermost real one off ``span_index == 0``, where the cantilevers and
+    # end bearings are read.
     boundaries: list[float] = []
     for coord in sorted(_axis_coord(a) for a in resolved_axes):
         if not boundaries or coord - boundaries[-1] > 1e-9:
@@ -154,7 +153,9 @@ def _resolve_floor(model: ResolvedModel, system: FloorSystem, storey, anchors=()
         position += spacing
     if positions and positions[-1] < perp1 - 1e-6:
         positions.append(perp1)
-    findings = [*opening_findings, *move_lines(system, positions, perp0, perp1)]
+    findings = [*opening_findings, *move_lines(system, positions, perp0, perp1),
+                *shape_findings(model, system, storey.tag, along_x,
+                                (boundaries[0], boundaries[-1]), (perp0, perp1))]
     # A gable end's outermost line is a stock rim board, laid flush with the framing face.
     edge_rim = set()
     for side in spec.edge_rims:
@@ -232,8 +233,7 @@ def _resolve_floor(model: ResolvedModel, system: FloorSystem, storey, anchors=()
     # joist field above (it needs its line positions and its cantilevered axis extent), and
     # before the opening/rim framing so a reinforced line is already in ``members`` when the
     # rim is drawn to the same tips.
-    # Every laid line, extra ones included: a block cut against the regular lines alone
-    # would run straight through an authored extra joist.
+    # Every laid line, extra ones included, or a block would run through an extra joist.
     members.extend(_reinforcement_members(
         system, spec, sorted(positions + extra + anchored), along_x, ends.tip_lo, ends.tip_hi,
         z0, z1, lift if tilt is not None else None, field_members=members))

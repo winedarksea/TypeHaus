@@ -181,22 +181,11 @@ def _resolve_light_run(model: ResolvedModel, run: LightRun, storey) -> list[Find
             return [Finding(severity=Severity.ERROR, check_id="integrity.light_run_host",
                             message=f"light run {run.tag} has an invalid perimeter offset",
                             element_tags=(run.tag,), result=Result.FAIL)]
-        # The authored path keeps its open end; each extreme x follows the nearer host edge
-        # and the north extreme the north edge, but only within EDGE_SNAP_M of it, so a leg
-        # that stops short of the host's edge (a straight leg, a leg ending mid-soffit) stays
-        # where it is authored. This avoids a second set of wall-finish coordinates in source.
-        old_minx = min(x for x, _y in path)
-        old_maxx = max(x for x, _y in path)
-        old_maxy = max(y for _x, y in path)
-        lo_x, hi_x, hi_y = minx + offset, maxx - offset, maxy - offset
-
-        def _snap_x(x: float) -> float:
-            near = [edge for edge, extreme in ((lo_x, old_minx), (hi_x, old_maxx))
-                    if x == extreme and abs(x - edge) <= EDGE_SNAP_M]
-            return min(near, key=lambda edge: abs(x - edge)) if near else x
-
-        path = [(_snap_x(x), hi_y if y == old_maxy and abs(y - hi_y) <= EDGE_SNAP_M else y)
-                for x, y in path]
+        # A leg along a host edge and within EDGE_SNAP_M of it follows that edge; one that
+        # runs mid-soffit, and a leg's free end, stay where they are authored.
+        path = list(zip(_snapped([x for x, _y in path], minx + offset, maxx - offset),
+                        _snapped([y for _x, y in path], miny + offset, maxy - offset),
+                        strict=True))
     z_m = resolved_mount_elevation(storey, run)
     z_path = [z_m + r.meters for r in run.rise] if run.rise else [z_m] * len(path)
     developed = sum(math.hypot(length(sub(path[i], path[i + 1])), z_path[i + 1] - z_path[i])
@@ -211,6 +200,18 @@ def _resolve_light_run(model: ResolvedModel, run: LightRun, storey) -> list[Find
         controller_ref=run.controller_ref, **built, **modules_for(product, developed),
     ))
     return []
+
+
+def _snapped(values: list[float], lo: float, hi: float) -> list[float]:
+    """One coordinate of a path, its outermost legs (two points running that share it) moved
+    onto the nearer of ``lo`` and ``hi``."""
+    def snap(i: int, value: float) -> float:
+        near = [edge for edge, extreme in ((lo, min(values)), (hi, max(values)))
+                if value == extreme and abs(value - edge) <= EDGE_SNAP_M]
+        leg = value in (*values[max(i - 1, 0):i], *values[i + 1:i + 2])
+        return min(near, key=lambda edge: abs(value - edge)) if leg and near else value
+
+    return [snap(i, value) for i, value in enumerate(values)]
 
 
 def _resolve_conduit_run(model: ResolvedModel, run: ConduitRun, storey_tag: str) -> list[Finding]:

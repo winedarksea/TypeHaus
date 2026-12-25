@@ -15,7 +15,6 @@ from typehaus.emit.draw.foundation_marks import (
     foundation_marks,
     foundation_walls,
     mark_list,
-    slabs_on_grade,
 )
 from typehaus.emit.draw.model_memo import memo
 from typehaus.emit.draw.open_items import OpenItem, open_cell
@@ -28,6 +27,7 @@ from typehaus.hardware.catalog import (
 from typehaus.hardware.config import DEFAULT_HARDWARE_TAKEOFF_CONFIG
 from typehaus.joints.sills import mudsill_anchor_stations
 from typehaus.model.enums import ConnectorKind
+from typehaus.resolve.ground_slabs import slabs_on_grade
 from typehaus.resolve.model import ResolvedModel
 
 if TYPE_CHECKING:

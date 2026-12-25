@@ -58,6 +58,9 @@ class Material(HausModel):
     # cooling load then carries the roof at the plain air ΔT and says so in the sizing
     # checks' message — an omission a reader can see, rather than an assumed absorptance.
     solar_absorptance: float | None = None
+    # Clean aggregate a sub-slab radon system may draw through (its gradation is the code's:
+    # ``checks/code/.../radon.py``). False = known not to be; None = not stated.
+    gas_permeable: bool | None = None
     # Presentation: hatch/color key into the Nordic palette.
     hatch: str | None = None
     color: str | None = None

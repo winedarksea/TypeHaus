@@ -110,11 +110,11 @@ def footing_dowel_notes(model: ResolvedModel, profile: JurisdictionProfile | Non
     from typehaus.emit.draw.foundation_marks import (
         foundation_marks,
         mark_list,
-        slabs_on_grade,
         walls_text,
     )
     from typehaus.model.rebar import is_reinforced
     from typehaus.model.structure import Footing, FoundationWall
+    from typehaus.resolve.ground_slabs import slabs_on_grade
     from typehaus.resolve.overlay import union_all
 
     plain: dict[str, list[str]] = {}

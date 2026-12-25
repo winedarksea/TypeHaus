@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import model_validator
+from pydantic import Field, model_validator
 
 from typehaus.model.assembly import Layer
 from typehaus.model.base import Element, HausModel
@@ -83,6 +83,10 @@ class Slab(Element):
     # Slab-on-grade only: rigid-insulation edge break against the abutting stem/foundation
     # wall. None = slab edge pours directly against the concrete it meets.
     perimeter_thermal_break: SlabThermalBreak | None = None
+    # Slab-on-grade only: R-value of the insulation at the slab's edge, run at least 24" down
+    # or in from it (ASHRAE 90.1 Table A6.3's construction); 0 = none, None = not stated. The
+    # heating load reads it, never the under-slab layers.
+    edge_insulation_r: float | None = Field(default=None, ge=0.0)
     # This slab's own top face is the finished floor wherever a room sits on it — a
     # polished or sealed cap, not a deck waiting for a covering. Where set, `resolve/rooms.py`
     # intersects this outline with each room's clear face and emits the result as a

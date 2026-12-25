@@ -146,7 +146,7 @@ def _snow_notes(model: ResolvedModel, frame: RoofFrame, preferences: object) -> 
 
 def _drift_note(model: ResolvedModel, frame: RoofFrame, roof: ResolvedRoof,
                 preferences: object) -> str | None:
-    from typehaus.resolve.step_drift import drift_on
+    from typehaus.resolve.step_drift import drifts_on
 
     drift = roof_snow_drift(model, roof, preferences)
     trussed = any(m.category == TRUSS for m in roof.members)
@@ -163,12 +163,14 @@ def _drift_note(model: ResolvedModel, frame: RoofFrame, roof: ResolvedRoof,
                 f"zone.{table} {on} and the posts under them are designed for "
                 f"{drifted_design_snow_psf(preferences):.1f} psf, the average over the roof. Do "
                 "not use that average for a truss.")
-    if (step := drift_on(model, roof.tag)) is None:
+    if not (steps := drifts_on(model, roof.tag)):
         return None
-    return (f"Snow drifts on the {roof_name(model, roof.tag).lower()} against the "
-            f"{roof_name(model, step.upper).lower() if model.plan.by_tag(step.upper) else 'wall'}"
-            f" (ASCE 7-16, Section 7.7.1, {step.case}): {step.peak_psf:.1f} psf at the wall, "
-            f"falling to zero {step.width_ft:.1f} ft out, added to the flat-roof snow.{table}")
+    return " ".join(
+        f"Snow drifts on the {roof_name(model, roof.tag).lower()} against the "
+        f"{roof_name(model, step.upper).lower() if model.plan.by_tag(step.upper) else 'wall'}"
+        f" (ASCE 7-16, Section 7.7.1, {step.case}): {step.peak_psf:.1f} psf at the wall, "
+        f"falling to zero {step.width_ft:.1f} ft out, added to the flat-roof snow."
+        for step in steps) + table
 
 
 def wind_note(model: ResolvedModel) -> str | None:

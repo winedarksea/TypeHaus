@@ -20,11 +20,11 @@ from typehaus.emit.draw.foundation_marks import (
     bearing_solids,
     cast_columns,
     foundation_walls,
-    slabs_on_grade,
 )
 from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.structural_common import feet_inches
 from typehaus.emit.draw.structural_dimensions import core_words
+from typehaus.resolve.ground_slabs import slabs_on_grade
 from typehaus.resolve.model import ResolvedModel, ResolvedSolid, ResolvedWall
 
 _FLUSH_M = 0.02   #: collinear walls, and a change of wall where two meet

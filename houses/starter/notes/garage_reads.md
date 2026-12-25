@@ -63,6 +63,9 @@ not read; none governs here.
   4 x 2.52 = **10.1'**. It adds to the balanced 42 psf.
 - The trusses run square to the house wall's slope line, so each carries its own drift ordinate;
   S-001 prints them for the supplier.
+- One face line, one drift: W-102, W-202 and W-202N stack here. A roof in a corner takes one per
+  face, each off the roof length square to it, and the larger at any point (not the sum). For a 50' x
+  44' roof over that corner: 0.43 x 3.684 x 2.783 - 1.5 = 2.91' and 0.43 x 3.530 x 2.783 - 1.5 = 2.73'.
 
 ## 5. Soil under the 12" pier
 The pier between the doors carries half of each header. Loads at the wall take 12/11 for the 1' eave.

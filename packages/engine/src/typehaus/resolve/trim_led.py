@@ -1,6 +1,6 @@
-"""Exterior LED runs hosted on the corrugated Sill to Soffit's flange (decision #143).
+"""Exterior LED runs hosted on a soffit receiver trim's flange (decision #143).
 
-A surface, aperture-down run on no soffit host whose legs lie along a Sill to Soffit edge
+A surface, aperture-down run on no soffit host whose legs lie along a soffit receiver's edge
 (``exposed_wall_top_edges``, the inventory the trim is swept from) moves onto the flange's
 underside: its inside edge on the cladding face, ``z`` on the flange at every vertex (raked
 up a rake), ends within ``EDGE_SNAP_M`` of the edge's ends clamped to them. ``host_ref``
@@ -13,7 +13,7 @@ import dataclasses
 import math
 
 from typehaus.findings import Finding, Result, Severity
-from typehaus.library.trim.metal_sales import PROFILES
+from typehaus.library.trim.catalog import soffit_receiver
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.cladding_trim.wall_tops import exposed_wall_top_edges, wall_top_tag
 from typehaus.resolve.led_sections import modules_for, section_extent
@@ -21,7 +21,6 @@ from typehaus.resolve.mep import EDGE_SNAP_M, GENERIC_WIDTH_M
 from typehaus.resolve.model import ResolvedModel
 
 _CID = "integrity.light_run_host"
-_RECEIVER = "CORRUGATED_SILL_TO_SOFFIT"
 # A leg is on an edge within this, in plan off the cladding face and in z off the flange.
 _REACH_M = 6 * M_PER_IN
 _PARALLEL = 1e-3
@@ -29,9 +28,10 @@ _MIN_OVERLAP = 0.5
 
 
 def _flange_clear_m(edge) -> float:
-    """The flange's underside from the cladding face to its outboard end (its y=0 leg)."""
-    profile = PROFILES[_RECEIVER]
-    reach = profile.receiver_throat_in - min(x for x, y in profile.section_in if y == 0)
+    """The flange's underside from the cladding face to its outboard end."""
+    profile = soffit_receiver(edge.product)
+    reach = profile.receiver_throat_in - min(
+        x for x, y in profile.section_in if y == profile.soffit_flange_y_in)
     return reach * M_PER_IN - edge.face.layer.thickness_m
 
 
@@ -44,8 +44,10 @@ def _station(edge, point) -> float:
 
 
 def _z_at(edge, station: float) -> float:
-    span = edge.end - edge.start
-    return edge.z_start + (edge.z_end - edge.z_start) * (station - edge.start) / span
+    """The flange's elevation; the edge's own is the section's zero."""
+    along = (station - edge.start) / (edge.end - edge.start)
+    flange = soffit_receiver(edge.product).soffit_flange_y_in * M_PER_IN
+    return edge.z_start + (edge.z_end - edge.z_start) * along + flange
 
 
 def _leg_edge(a, b, za, zb, edges):
@@ -87,12 +89,12 @@ def _corner(e0, c0, e1, c1, point):
 
 
 def host_trim_runs(model: ResolvedModel) -> list[Finding]:
-    """Put each exterior surface run along a Sill to Soffit edge on its flange."""
+    """Put each exterior surface run along a soffit receiver's edge on its flange."""
     runs = [i for i, r in enumerate(model.light_runs)
             if r.profile == "surface" and r.soffit_ref is None and r.aperture == "down"]
     if not runs:
         return []
-    edges = [e for e in exposed_wall_top_edges(model) if e.product == _RECEIVER]
+    edges = [e for e in exposed_wall_top_edges(model) if soffit_receiver(e.product)]
     types = {t.tag: t for t in model.plan.library.electrical_device_types}
     findings: list[Finding] = []
     for index in runs:

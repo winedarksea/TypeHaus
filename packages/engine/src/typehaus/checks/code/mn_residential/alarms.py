@@ -75,7 +75,10 @@ def alarm_on_every_storey(ctx: CheckContext) -> list[Finding]:
     the model carries for it: an alarm that names no ``circuit`` is not hardwired, and a
     battery-only alarm cannot be interconnected.
     """
+    from typehaus.resolve.foundation_storeys import foundation_only_storeys
+
     cid, code = "code.R314_alarm_every_storey", "R314.3"
+    buried = foundation_only_storeys(ctx.model)
     out: list[Finding] = []
     for storey in ctx.plan.storeys:
         elements = ctx.plan.storey_elements(storey.tag)
@@ -95,6 +98,11 @@ def alarm_on_every_storey(ctx: CheckContext) -> list[Finding]:
             out.append(_pass(cid, f"storey {storey.tag} belongs to {building.tag} "
                              f"({building.kind}), not the dwelling unit — R314.3 does not "
                              "reach it", code))
+            continue
+        if storey.tag in buried:
+            out.append(_pass(cid, f"storey {storey.tag} holds only foundation walls and "
+                             "footings: no storey of the dwelling, so R314.3 does not reach "
+                             "it", code))
             continue
         if not rooms:
             out.append(_unknown(cid, f"storey {storey.tag} resolves no rooms, so whether it "

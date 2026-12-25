@@ -87,7 +87,8 @@ class FollowRoof(HausModel):
 
 
 class Arch(HausModel):
-    """Arched opening head — masonry/concrete walls only in M1 (#)."""
+    """Arched opening head, for a masonry or concrete wall: nothing is framed to the curve
+    (``integrity.arch_host``)."""
 
     rise: Length
 

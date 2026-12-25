@@ -653,8 +653,8 @@ rated label is authored.
 ## 17. Attached garage (decision 171, 2026-12-20)
 <!-- structure lane -->
 - **Frost.** Lowest adjacent grade -2'-6" (spot at 69',14'); strips bottom at -6'-4": 46" >= 42"
-  (Minn. R. 1303.1600). 16" x 8" strips under one story: Table R403.1(1), 1 story plus basement,
-  50 psf, 1,500 psf asks 15" x 6".
+  (Minn. R. 1303.1600). 16" x 8" strips under one story: Table R403.1(1), 1 story on a slab,
+  50 psf, 1,500 psf asks 12" x 6" (the garage slab meets the stems' tops; no floor is at their feet).
 - **Stem top.** -1'-1 3/8", the house pour's top (W-B-*), so the siding starts and courses level
   across both. The slab, drive and D-108's steps are set off grade, not off the stem.
 - **Over-dig.** EX-HOUSE floor -10'-7 3/8", 24" past the drain column, 1:1: the cut face is

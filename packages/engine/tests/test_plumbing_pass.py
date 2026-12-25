@@ -149,6 +149,31 @@ def test_wet_wall_occupancy_flags_a_pipe_too_fat_for_its_wall(catlin_model):
     assert any(p["kind"] == "too_shallow" for p in problems)
 
 
+@pytest.mark.parametrize("spacing_in, noted", [(None, True), (16, True), (24, False)])
+def test_a_long_in_wall_run_is_one_stud_bay_of_that_wall(spacing_in, noted):
+    """20" of pipe crosses a stud laid 16" apart, and may lie in one bay laid 24" apart."""
+    from types import SimpleNamespace
+
+    from _box_plan import STUD_WALL, box_library, box_plan, resolved
+
+    from typehaus.model import inch
+    from typehaus.quantities import M_PER_IN
+    from typehaus.resolve.mep import wet_wall_occupancy
+
+    (stud,) = STUD_WALL.layers
+    framing = stud.framing.model_copy(
+        update={"spacing": None if spacing_in is None else inch(spacing_in)})
+    wall = STUD_WALL.model_copy(
+        update={"layers": (stud.model_copy(update={"framing": framing}),)})
+    model = resolved(box_plan(library=box_library(assemblies=(wall,))))
+    ring = model.wall("W-1").layers[0].polygon
+    y = (min(p[1] for p in ring) + max(p[1] for p in ring)) / 2
+    run = SimpleNamespace(tag="P", path=((1.0, y), (1.0 + 20 * M_PER_IN, y)), diameter_m=0.02,
+                          wall_refs=("W-1",), z_m=None)
+    kinds = [p["kind"] for p in wet_wall_occupancy(run, model)]
+    assert kinds == (["long_horizontal"] if noted else [])
+
+
 # --- concrete coverage ----------------------------------------------------------------
 
 def test_every_concrete_crossing_is_sleeved(catlin_model):
