@@ -180,8 +180,8 @@ def test_supply_lift_keeps_only_its_derived_tees_l6_l7(catlin_model):
     # tee on it; DW-HW's tee on HW-KITCH's riser holds HW-KITCH's last 3 legs.
     from types import SimpleNamespace
 
-    from typehaus.cli.route_roots import supply_records
     from typehaus.cli.route_tree_lift import _orphans, _tail_hold
+    from typehaus.routing.drive.route_roots import supply_records
 
     runs = {r.tag: r for r in catlin_model.pipe_runs}
     parents = {c: r.parent for c, r in supply_records(catlin_model)[1].items() if r.parent}

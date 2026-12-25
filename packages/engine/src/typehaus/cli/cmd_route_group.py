@@ -406,13 +406,13 @@ def _search(model: ResolvedModel, ends: Any, target: str, wet: tuple[str, ...],
     """``_propose``'s pipeline for one fixed-root falling run: space, lattice, gravity
     search, proposal, cleanouts and (for an arm) its vent."""
     from typehaus.cli.route_diagnose import refuse
-    from typehaus.cli.route_duct_search import search_for
-    from typehaus.cli.route_fixture_vent import vent_proposal
-    from typehaus.cli.route_fixture_wet import wet_terminals
-    from typehaus.cli.route_proposal import one_proposal
     from typehaus.cli.route_propose import _with_cleanouts
     from typehaus.routing.drive.lattice_nodes import _nearest, _root_nodes
+    from typehaus.routing.drive.route_duct_search import search_for
+    from typehaus.routing.drive.route_fixture_vent import vent_proposal
+    from typehaus.routing.drive.route_fixture_wet import wet_terminals
     from typehaus.routing.drive.route_ports import terminal_refusal
+    from typehaus.routing.drive.route_proposal import one_proposal
     from typehaus.routing.graph import build_graph
     from typehaus.routing.gravity_band import prepare_falling
     from typehaus.routing.space import RoutingSpaceTooLarge, build_space

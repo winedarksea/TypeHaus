@@ -62,7 +62,7 @@ def routing_cli(monkeypatch, tmp_path):
 
 
 def _blocked():
-    from typehaus.cli.route_takeoff_table import TakeoffRow
+    from typehaus.routing.drive.route_takeoff_table import TakeoffRow
 
     duct = Blocker("DUCT", "run", Mobility.MOVABLE, 1.0, 2.0, 3.0)
     return Refusal(

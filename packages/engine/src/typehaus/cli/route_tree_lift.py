@@ -36,8 +36,8 @@ def propose_tree_lifted(model: ResolvedModel, tree: str, lift: tuple[str, ...],
     the tree's rip-up ``trials``, so nobody counts lifts by parsing notices."""
     from typehaus.cli.cmd_route import _propose
     from typehaus.cli.cmd_route_tree import _propose_tree
-    from typehaus.cli.route_roots import supply_records
     from typehaus.routing.campaign import proposal_prisms
+    from typehaus.routing.drive.route_roots import supply_records
     from typehaus.routing.holes import laid_lines
     from typehaus.routing.obstacles import CLEARANCE_M
 

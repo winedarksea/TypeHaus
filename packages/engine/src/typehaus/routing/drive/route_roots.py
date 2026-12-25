@@ -9,15 +9,15 @@ from dataclasses import replace
 from functools import partial
 from typing import TYPE_CHECKING, Any
 
-from typehaus.cli.route_supply_roots import (  # supply roots, split out; re-exported
+from typehaus.hardware.plan_geometry import distance_point_to_segment
+from typehaus.routing.drive.route_miss import miss
+from typehaus.routing.drive.route_supply_roots import (  # supply roots, split out; re-exported
     _supply_children,
     _supply_refusal,
     _supply_trunk,
     reroot_supply,
     supply_records,
 )
-from typehaus.hardware.plan_geometry import distance_point_to_segment
-from typehaus.routing.drive.route_miss import miss
 
 __all__ = ["_supply_children", "_supply_refusal", "_supply_trunk", "reroot_supply",
            "supply_records"]
@@ -331,7 +331,7 @@ def search_for(model: ResolvedModel, graph: Any, ends: Any, slope: float | None)
     Drains carry developed length and legal start-elevation bands in gravity_search's labels,
     so constraints steer the lane at their crossing station (drain oracle §8). Pressurised
     runs use plain A*; vent/radon searches use rising=True and may never lose elevation."""
-    from typehaus.cli.route_fixture_vent import arm_problem
+    from typehaus.routing.drive.route_fixture_vent import arm_problem
     from typehaus.routing.fitting_room import fitting_terms
     from typehaus.routing.gravity import CONDENSATE_LADDER, graded_route, minimum_slope
     from typehaus.routing.gravity_band import (

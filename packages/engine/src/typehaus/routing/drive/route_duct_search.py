@@ -9,8 +9,8 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Any
 
-from typehaus.cli import route_roots
 from typehaus.quantities import M_PER_IN
+from typehaus.routing.drive import route_roots
 
 
 def search_for(model: Any, graph: Any, ends: Any, slope: float | None):

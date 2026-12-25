@@ -13,7 +13,7 @@ from __future__ import annotations
 import math
 from typing import Any
 
-from typehaus.cli.route_fall import plan_ft
+from typehaus.routing.drive.route_fall import plan_ft
 
 #: Candidate drains, nearest first, and the cheapest joins graded on each.
 _CANDIDATES = 4

@@ -208,7 +208,7 @@ def test_a_search_out_of_budget_refuses_and_says_which_budget():
 def test_a_flat_rectangular_mover_grows_obstacles_by_its_half_depth_in_z():
     """An 18x8 trunk sweeps 9" in plan (its turn's diagonal) but only 4" up: the run it passes
     under is grown by half the DEPTH in elevation, so 5" of air under a return is clear."""
-    from typehaus.cli.route_duct_search import z_radius_m
+    from typehaus.routing.drive.route_duct_search import z_radius_m
 
     def _in(value: float) -> float:
         return value * M_PER_IN

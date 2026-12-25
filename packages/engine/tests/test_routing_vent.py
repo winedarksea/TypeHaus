@@ -113,8 +113,8 @@ def test_a_terminal_step_is_pardoned_only_what_the_terminal_stands_in() -> None:
 
 @pytest.mark.slow
 def test_a_catlin_vent_ties_into_the_VENT_riser_and_never_the_radon(catlin_model_ro) -> None:
-    from typehaus.cli.route_roots import _vent_siblings
     from typehaus.resolve.mep_envelopes import vent_risers
+    from typehaus.routing.drive.route_roots import _vent_siblings
 
     run = next(r for r in catlin_model_ro.pipe_runs if r.tag == "PR-B-SAUNA-VENT")
     root, touch, paths = _vent_siblings(catlin_model_ro, run, [])
@@ -129,7 +129,7 @@ def test_a_catlin_vent_ties_into_the_VENT_riser_and_never_the_radon(catlin_model
 def test_a_branch_vent_teed_into_its_parent_mid_leg_finds_the_parent(catlin_model_ro) -> None:
     """PR-M-WC-VENT ends ON PR-S-BATH1-VENT's first leg, nowhere near either end of it.
     ``mep.vent_reachability`` accepts that tie; the router has to be able to find it too."""
-    from typehaus.cli.route_roots import _vent_siblings
+    from typehaus.routing.drive.route_roots import _vent_siblings
 
     run = next(r for r in catlin_model_ro.pipe_runs if r.tag == "PR-M-WC-VENT")
     problems: list[str] = []

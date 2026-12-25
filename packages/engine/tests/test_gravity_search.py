@@ -218,7 +218,7 @@ def test_a_prism_spanning_tie_to_ceiling_refuses_before_any_label() -> None:
 
 def test_the_grid_allowance_covers_section_13s_three_legs() -> None:
     """§13: 5.1 + 3.3 + 2.0 ft at 1/4"/ft is 2.600" exact, 2.6875" on the grid."""
-    from typehaus.cli.route_fall import _on_grid
+    from typehaus.routing.drive.route_fall import _on_grid
     from typehaus.routing.gravity import grid_allowance
     from typehaus.routing.search import Route
 

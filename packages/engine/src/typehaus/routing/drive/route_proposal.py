@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
-from typehaus.cli.route_fall import _fall
 from typehaus.routing.drive.endpoints import Endpoints
+from typehaus.routing.drive.route_fall import _fall
 from typehaus.routing.drive.route_ports import attach_priced
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
@@ -105,7 +105,7 @@ def one_proposal(model: ResolvedModel, ends: Endpoints, found: Any, target: str,
 
     after, wet_vent = tuple(ends.after_paste), None
     if getattr(found, "wet", None) is not None:
-        from typehaus.cli.route_fixture_wet import disclosure
+        from typehaus.routing.drive.route_fixture_wet import disclosure
 
         wet_notes, wet_after = disclosure(found.wet, ends.fixture)
         notes += wet_notes

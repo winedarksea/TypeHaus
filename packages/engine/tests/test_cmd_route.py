@@ -488,9 +488,9 @@ def test_a_trunk_leaving_an_equipment_port_roots_on_the_port(catlin_model_ro) ->
 
 def test_an_unplaceable_equipment_port_still_refuses(monkeypatch, catlin_model_ro) -> None:
     """A record naming a port `placed_ports` cannot find has no point to root on."""
-    from typehaus.cli.route_roots import _supply_trunk
     from typehaus.resolve import mep_tie_ins
     from typehaus.resolve.mep_tie_ins import SupplyTieIn
+    from typehaus.routing.drive.route_roots import _supply_trunk
 
     _ends, _problems, model = _endpoints("PR-B-HW-TRUNK", "run", catlin_model_ro)
     run = next(r for r in model.pipe_runs if r.tag == "PR-B-HW-TRUNK")

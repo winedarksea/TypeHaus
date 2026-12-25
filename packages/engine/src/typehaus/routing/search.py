@@ -86,7 +86,7 @@ class Route:
     takeoff_xy: tuple[float, float] | None = None
     #: The arm ended on a 908.2 wet vent instead (``resolve/mep_wet_tie.WetTie``), or None.
     wet: Any = None
-    #: The vent side of a fixture's pair (``cli/route_fixture_vent.VentContext``), or None.
+    #: The vent side of a fixture's pair (``drive/route_fixture_vent.VentContext``), or None.
     vent: Any = None
     #: The grade a condensate route was laid at, and why (``gravity.graded_route``), or unset.
     grade_in_per_ft: float | None = None

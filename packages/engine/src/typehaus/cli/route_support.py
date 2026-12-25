@@ -12,7 +12,11 @@ import typer
 
 from typehaus.cli._shared import _resolve_house, load_model
 from typehaus.cli.route_endpoints_duct import _conduit_endpoints, _duct_endpoints
-from typehaus.cli.route_roots import (
+from typehaus.routing.drive.endpoints import Endpoints
+from typehaus.routing.drive.model_reads import _storey_datum, _storey_of, branch_diameter_m
+from typehaus.routing.drive.route_metadata import run_metadata as _run_metadata
+from typehaus.routing.drive.route_miss import miss
+from typehaus.routing.drive.route_roots import (
     _discharge,
     _nearest_main,
     _supply_children,
@@ -21,10 +25,6 @@ from typehaus.cli.route_roots import (
     sleeve_hold,
     sump_endpoints,
 )
-from typehaus.routing.drive.endpoints import Endpoints
-from typehaus.routing.drive.model_reads import _storey_datum, _storey_of, branch_diameter_m
-from typehaus.routing.drive.route_metadata import run_metadata as _run_metadata
-from typehaus.routing.drive.route_miss import miss
 from typehaus.routing.trades import pipe as pipe_trade
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
@@ -52,7 +52,7 @@ def _points(via: list[str]) -> list[tuple[float, float]]:
 def _endpoints(model: ResolvedModel, target: str, mode: str,
                problems: list[str]) -> Endpoints | None:
     """:func:`_target_endpoints` with exact ports' and shower inlets' direction leads applied."""
-    from typehaus.cli.route_fixture_inlet import with_inlet_lead
+    from typehaus.routing.drive.route_fixture_inlet import with_inlet_lead
     from typehaus.routing.drive.route_ports import with_port_leads
 
     ends = with_port_leads(model, _target_endpoints(model, target, mode, problems))
@@ -115,8 +115,8 @@ def _target_endpoints(model: ResolvedModel, target: str, mode: str,
         # touching them let the branch through its own supply lines.
         replaced = {run.tag for run in model.pipe_runs
                     if target in run.serves and run.system == "drain"}
-        from typehaus.cli.route_fixture_wet import wet_candidates
         from typehaus.resolve.mep_trap_arm import under_floor_weir_m
+        from typehaus.routing.drive.route_fixture_wet import wet_candidates
 
         wet = wet_candidates(model, target, point, floor_m)
         return Endpoints(

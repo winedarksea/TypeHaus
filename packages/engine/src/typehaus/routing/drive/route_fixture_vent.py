@@ -46,8 +46,8 @@ def arm_problem(model: Any, ends: Any, graph: Any, space: Any, start: int, goals
                 grade: float, obstacles: Any, report: Any, constraints: Any = None
                 ) -> tuple[dict[str, Any], VentContext | None]:
     """``(GravityProblem keywords, vent context)``; empty keywords when no arm applies."""
-    from typehaus.cli.route_takeoff_table import takeoff_table
     from typehaus.resolve.plumbing_tables import trap_arm_limit_in
+    from typehaus.routing.drive.route_takeoff_table import takeoff_table
     from typehaus.routing.trades import pipe as pipe_trade
     from typehaus.routing.trap_vent import (
         arm_invert_m,
@@ -108,8 +108,8 @@ def arm_problem(model: Any, ends: Any, graph: Any, space: Any, start: int, goals
 def _wet(model: Any, ends: Any, graph: Any, reach: dict, grade: float, limit_in: float,
          report: Any) -> dict:
     """The 908.2 wet-vent goals the arm reaches, kept off any wye's inlet pitch (§10)."""
-    from typehaus.cli.route_fixture_wet import wet_goals
-    from typehaus.cli.route_roots import _spaced_goals
+    from typehaus.routing.drive.route_fixture_wet import wet_goals
+    from typehaus.routing.drive.route_roots import _spaced_goals
 
     rejected: list[str] = []
     wet = wet_goals(model, ends, graph, reach, grade, limit_in, rejected)

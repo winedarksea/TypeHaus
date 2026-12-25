@@ -41,7 +41,7 @@ def test_the_searches_refuse_an_empty_goal_set() -> None:
 @pytest.mark.slow
 def test_a_fully_spaced_out_stack_exits_1_with_a_refusal_naming_the_fixture(
         monkeypatch) -> None:
-    import typehaus.cli.route_roots as roots
+    import typehaus.routing.drive.route_roots as roots
 
     monkeypatch.setattr(roots, "_spaced_goals", lambda model, graph, goals, ends, report: set())
     result = CliRunner().invoke(app, ["route", str(CATLIN), "--fixture",

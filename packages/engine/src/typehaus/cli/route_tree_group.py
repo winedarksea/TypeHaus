@@ -8,10 +8,10 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
-from typehaus.cli.route_fall import _fall
 from typehaus.cli.route_tree_ledger import _PROPOSED, Ledger
 from typehaus.cli.route_tree_upsize import on_lattice, widen
 from typehaus.routing.drive.lattice_nodes import TIE_TOLERANCE_M, _line_nodes, _nearest
+from typehaus.routing.drive.route_fall import _fall
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from typehaus.resolve.model import ResolvedModel

@@ -8,16 +8,16 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
-from typehaus.cli.route_duct_search import search_for as _search_for
-from typehaus.cli.route_duct_search import z_radius_m
-from typehaus.cli.route_fixture_wet import wet_terminals
-from typehaus.cli.route_proposal import one_proposal as _one_proposal
-from typehaus.cli.route_roots import hold_upstream, reroot_supply
 from typehaus.cli.route_support import _endpoints
 from typehaus.routing.diagnostics import Refusal
 from typehaus.routing.drive.lattice_nodes import _line_nodes, _nearest, _root_nodes
+from typehaus.routing.drive.route_duct_search import search_for as _search_for
+from typehaus.routing.drive.route_duct_search import z_radius_m
+from typehaus.routing.drive.route_fixture_wet import wet_terminals
 from typehaus.routing.drive.route_miss import Miss, MissLog
 from typehaus.routing.drive.route_ports import terminal_refusal
+from typehaus.routing.drive.route_proposal import one_proposal as _one_proposal
+from typehaus.routing.drive.route_roots import hold_upstream, reroot_supply
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from typehaus.resolve.model import ResolvedModel
@@ -117,7 +117,7 @@ def _propose(model: ResolvedModel, targets: list[str], *, mode: str,
             continue
         problems.extend(why)
         if ends.fixture is not None and mode == "fixture":
-            from typehaus.cli.route_fixture_vent import already_vented
+            from typehaus.routing.drive.route_fixture_vent import already_vented
 
             # Its authored arm already meets a vent: the drain is still proposed, alone.
             vented = already_vented(model, ends.fixture)
@@ -279,7 +279,7 @@ def _propose(model: ResolvedModel, targets: list[str], *, mode: str,
                     made = _with_cleanouts(model, space, made)
                 pair = [made]
                 if found.vent is not None:
-                    from typehaus.cli.route_fixture_vent import vent_proposal
+                    from typehaus.routing.drive.route_fixture_vent import vent_proposal
 
                     vent = vent_proposal(found, made, ends, target, suffix)
                     pair += [vent] if vent is not None else []

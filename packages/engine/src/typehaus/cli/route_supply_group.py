@@ -272,8 +272,8 @@ def _search(model, tree, opts, net, group, members, routes, clock, loads, built,
             notices, refusals) -> list[str]:
     """Lay ``members``; the tags that found no route (their reasons are in ``problems``)."""
     from typehaus.cli.route_diagnose import refuse
-    from typehaus.cli.route_proposal import one_proposal
     from typehaus.routing.drive.lattice_nodes import _nearest
+    from typehaus.routing.drive.route_proposal import one_proposal
     from typehaus.routing.holes import drop_close_edges, laid_lines
     from typehaus.routing.obstacles import CLEARANCE_M
     from typehaus.routing.search import shortest_route

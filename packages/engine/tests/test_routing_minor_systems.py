@@ -11,9 +11,9 @@ from types import SimpleNamespace
 import pytest
 
 from typehaus.cli.route_cleanouts import place_cleanouts
-from typehaus.cli.route_roots import _landing, sleeve_hold, sump_endpoints
 from typehaus.quantities import M_PER_IN, inch
 from typehaus.routing.campaign import order_targets
+from typehaus.routing.drive.route_roots import _landing, sleeve_hold, sump_endpoints
 from typehaus.routing.gravity import (
     CONDENSATE_LADDER,
     CONDENSATE_SLOPE_FLOOR_IN_PER_FT,
@@ -163,8 +163,8 @@ def test_an_endpoint_miss_becomes_a_structured_refusal(catlin_model_ro, monkeypa
 
 
 def test_a_supply_miss_names_the_run_standing_there_as_its_element(catlin_model_ro) -> None:
-    from typehaus.cli.route_roots import _supply_trunk
     from typehaus.routing.drive.route_miss import MissLog
+    from typehaus.routing.drive.route_roots import _supply_trunk
 
     run = next(r for r in catlin_model_ro.pipe_runs if r.tag == "PR-M-CW-PLANT-STUB")
     log = MissLog()

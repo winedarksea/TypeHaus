@@ -120,6 +120,18 @@ ORACLES: dict[str, tuple[Oracle, ...]] = {
                                  test="tests/test_routing_port_lead.py"),
                           Oracle(note="mep_duct_routing_basis.md", section="§8",
                                  test="tests/test_routing_duct_fittings.py"),),
+    "drive/route_duct_search": (Oracle(note="mep_duct_routing_basis.md", section="§7, §8",
+                                       test="tests/test_routing_duct_fittings.py"),),
+    "drive/route_fall": (Oracle(note="mep_drain_routing_basis.md", section="§13",
+                                test="tests/test_gravity_search.py"),
+                         Oracle(note="mep_drain_routing_basis.md", section="§14",
+                                test="tests/test_routing_trap_vent.py"),),
+    "drive/route_fixture_vent": (Oracle(note="mep_drain_routing_basis.md", section="§9",
+                                        test="tests/test_routing_trap_vent.py"),),
+    "drive/route_roots": (Oracle(note="mep_drain_routing_basis.md", section="§10",
+                                 test="tests/test_route_empty_goals.py"),
+                          Oracle(note="mep_condensate_routing_basis.md", section="§3",
+                                 test="tests/test_routing_minor_systems.py"),),
 }
 
 #: Modules that compute nothing and so oracle nothing, named so their absence is a
@@ -160,6 +172,11 @@ NOT_A_CALCULATION = frozenset({
     # ``drive``'s readings: records, tag lookups and node sets, no arithmetic to work by hand.
     "drive/__init__", "drive/endpoints", "drive/lattice_nodes", "drive/model_reads",
     "drive/replaced", "drive/route_metadata", "drive/route_miss",
+    "drive/route_supply_roots",  # the feeder ``resolve/mep_tie_ins`` derives, as goal lines
+    "drive/route_fixture_inlet",  # ``route_ports``' stub at a shower inlet
+    "drive/route_fixture_wet",  # joins graded by ``resolve/mep_wet_tie``, the check's own walk
+    "drive/route_takeoff_table",  # a refusal's printed rows, off the search's own numbers
+    "drive/route_proposal",  # assembles a proposal from the modules above
     # -- E0 --
     # -- /E0 --
     # -- E1 --
