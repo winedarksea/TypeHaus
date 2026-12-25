@@ -73,7 +73,8 @@ def snow_gap(ctx: object) -> str | None:
            f"acts with the {DECK_LIVE_LOAD_PSF:g} psf live load in ASCE 7-16 §2.4.1 "
            f"(D + 0.75L + 0.75S) and §2.3.1 (1.2D + 1.6L + 0.5S)")
     way = ("" if apart else "why snow and the deck's live load are not concurrent "
-           "(preferences.toml [structural] deck_snow_not_concurrent), or ")
+           "(preferences.toml [structural] deck_snow_not_concurrent; enough for snow up to "
+           f"{DECK_LIVE_LOAD_PSF:g} psf), or ")
     return (f"the snow on the deck: {psf:g} psf ({where}) {why}, and {_NO_PATH}. State {way}why "
             f"the deck carries none (preferences.toml [structural] deck_snow_excluded); otherwise "
             f"it has to be designed for the snow")

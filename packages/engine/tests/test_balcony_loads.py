@@ -133,6 +133,7 @@ def test_a_deck_in_snow_is_incomplete_until_the_house_says_why() -> None:
     light = with_deck_snow(beam, _deck_ctx(ground=5.0))
     assert light.status is Status.INCOMPLETE and "D + 0.75L + 0.75S" in light.missing[0]
     assert all(f"deck_snow_{way}" in light.missing[0] for way in ("not_concurrent", "excluded"))
+    assert "enough for snow up to 40 psf" in light.missing[0]
     assert with_deck_snow(beam, _deck_ctx(ground=0.0)).status is Status.OK
     apart = with_deck_snow(beam, _deck_ctx(ground=40.0, deck_snow_not_concurrent="Shovelled."))
     assert apart.status is Status.OK and apart.bases[0].statement == "Shovelled."
