@@ -76,7 +76,7 @@ routing exit codes.
 | `--fixture TAG --sweep 8` | Try drain-point stations within eight inches along its wall |
 | `--space TAG --out DIR` | Classify routing space and save one SVG per elevation |
 | `--explain` / `--timing` | Cost weights and terms / build and search measurements |
-| `--scorecard --out DIR` | Search and grade the fixed scorecard targets; diff against `tests/data/route_scorecard.json` |
+| `--scorecard --out DIR` | Search and grade the targets in the house's `route_scorecard.toml` (refuses without one); catlin's baseline is `tests/data/route_scorecard.json` |
 
 `--summary` supports all proposal selectors, including campaigns, and rejects `--space`
 and fixture sweeps. Space views and sweeps keep their separate diagnostic output.
@@ -384,7 +384,7 @@ and a supply end on a shower-assembly inlet leaves on a straight stub along the 
 | Minor systems | `cli/route_roots` (sump and condensate ends), `routing/campaign` (trades) | `test_routing_minor_systems` |
 | Plumber's rules | `routing/members`, `holes`, `bearing_bays`, `rails`, `fitting_room`, `compaction`, `trap_vent`, `rack` | `test_routing_members`, `test_routing_hole_spacing`, `test_routing_compaction`, `test_routing_trap_vent`, `test_routing_supply` |
 | Fixture vent, cleanouts | `cli/route_fixture_vent`, `cli/route_cleanouts`, `resolve/cleanout_rules` | `test_drain_cleanouts` |
-| Scorecard | `cli/route_scorecard`, `route_scorecard_targets` (rows), `route_scorecard_modes` (how each mode is proposed) | `test_route_scorecard` (`-m autorouter`) |
+| Scorecard | `cli/route_scorecard`, `route_scorecard_targets` (reads the house's `route_scorecard.toml`), `route_scorecard_modes` (how each mode is proposed) | `test_route_scorecard` (`-m autorouter`) |
 | Campaign policy | `routing/campaign` | `test_routing_campaign`, `test_routing_campaign_cli` |
 | Candidate grading | `cli/route_eval` | `test_route_eval` |
 | Shared geometry | `resolve/mep_envelopes`, `resolve/mep_bores`, `resolve/mep_fittings` | Corresponding MEP tests |

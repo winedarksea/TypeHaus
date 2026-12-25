@@ -1,0 +1,157 @@
+# The `haus route --scorecard` rows: one fixed list, measured the same way each time
+# (docs/routing.md). mode is tree | fixture | run | group | lift | trunk | manifold | house;
+# tag is a run/fixture/room/equipment tag (a label for house). A row with no entry in
+# packages/engine/tests/data/route_scorecard.json cannot regress: bless it once it works.
+# The set: a drain tree per storey, the fixtures with no 3D vent, the kitchen drain, supply
+# runs, a duct per kind, vents, condensate, radon, sump, conduits, a manifold, a basement
+# duct campaign and the trunk, lift and group rows.
+
+[[target]]
+name = "tree:basement"
+mode = "tree"
+tag = "PR-B-BATH-DRAIN"
+
+[[target]]
+name = "tree:main"
+mode = "tree"
+tag = "PR-B-MAIN-DRAIN"
+level = "main"
+
+[[target]]
+name = "tree:second"
+mode = "tree"
+tag = "PR-M-S-SUITE-DRAIN"
+
+[[target]]
+name = "fixture:BATH2-TUB"
+mode = "fixture"
+tag = "FX-M-BATH2-TUB"
+
+[[target]]
+name = "fixture:SUITEBATH-LAV"
+mode = "fixture"
+tag = "FX-S-SUITEBATH-LAV"
+
+[[target]]
+name = "fixture:SUITEBATH-TUBSH"
+mode = "fixture"
+tag = "FX-S-SUITEBATH-TUBSH"
+
+[[target]]
+name = "run:KITCH-DRAIN"
+mode = "run"
+tag = "PR-B-KITCH-DRAIN"
+
+[[target]]
+name = "run:SUITE-LAV-CW"
+mode = "run"
+tag = "PR-S-SUITE-LAV-CW"
+
+[[target]]
+name = "run:BATH2-LAV-HW"
+mode = "run"
+tag = "PR-M-BATH2-LAV-HW"
+
+[[target]]
+name = "run:CW-SUITE"
+mode = "run"
+tag = "PR-B-CW-SUITE"
+
+[[target]]
+name = "duct:ERV-R-LIVING"
+mode = "run"
+tag = "DU-M-ERV-R-LIVING"
+
+[[target]]
+name = "duct:HP-BED2"
+mode = "run"
+tag = "DU-S-HP-BED2"
+
+[[target]]
+name = "duct:HP-SUP-TRUNK"
+mode = "run"
+tag = "DU-S-HP-SUP"
+
+[[target]]
+name = "duct:ERV-RET-TRUNK"
+mode = "run"
+tag = "DU-B-ERV-RET-TRUNK"
+
+[[target]]
+name = "vent:M-BATH2"
+mode = "run"
+tag = "PR-M-BATH2-VENT"
+
+[[target]]
+name = "vent:M-KITCH"
+mode = "run"
+tag = "PR-M-KITCH-VENT"
+
+[[target]]
+name = "condensate:HEADS"
+mode = "run"
+tag = "PR-M-COND-HEADS"
+
+[[target]]
+name = "condensate:WH"
+mode = "run"
+tag = "PR-B-WH-COND"
+
+[[target]]
+name = "radon:LEG"
+mode = "run"
+tag = "PR-B-RADON-LEG"
+
+[[target]]
+name = "sump:DISCH"
+mode = "run"
+tag = "PR-B-SUMP-DISCH"
+
+[[target]]
+name = "conduit:KITCHEN"
+mode = "run"
+tag = "CD-B-KITCHEN"
+
+[[target]]
+name = "conduit:WORKSHOP"
+mode = "run"
+tag = "CD-B-WORKSHOP"
+
+[[target]]
+name = "manifold:HW-HEADER"
+mode = "manifold"
+tag = "EQ-B-HW-HEADER"
+
+[[target]]
+name = "house:basement-duct"
+mode = "house"
+tag = "basement-duct"
+storey = "basement"
+trades = ["duct"]
+
+[[target]]
+name = "tree:main+lift"
+mode = "lift"
+tag = "PR-B-MAIN-DRAIN"
+level = "main"
+lift = ["PR-B-HW-KITCH", "PR-B-CW-WH", "PR-B-CW-BATH"]
+
+[[target]]
+name = "group:BATH2"
+mode = "group"
+tag = "RM-M-BATH2"
+
+[[target]]
+name = "group:SUITEBATH"
+mode = "group"
+tag = "RM-S-SUITEBATH"
+
+[[target]]
+name = "tree:CW-TRUNK"
+mode = "tree"
+tag = "PR-B-CW-TRUNK"
+
+[[target]]
+name = "trunk:CW"
+mode = "trunk"
+tag = "PR-B-CW-TRUNK"

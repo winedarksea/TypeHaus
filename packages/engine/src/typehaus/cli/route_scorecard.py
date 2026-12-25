@@ -1,4 +1,4 @@
-"""``haus route --scorecard``: one fixed set of catlin targets, measured the same way each time.
+"""``haus route --scorecard``: a house's fixed set of targets, measured the same way each time.
 
 The router is tuned toward how a plumber would lay it out (docs/routing.md, "Plumber's
 rules"), and a change can only be said to help when it is measured. Each target is searched
@@ -25,9 +25,9 @@ from typehaus.cli.route_check_groups import (
     segments,
 )
 from typehaus.cli.route_scorecard_modes import Found, propose_target
-from typehaus.cli.route_scorecard_targets import TARGETS, ScoreTarget
+from typehaus.cli.route_scorecard_targets import FILE_NAME, ScoreTarget, load_targets
 
-__all__ = ["TARGETS", "ScoreTarget", "run_scorecard", "write_scorecard", "regressions",
+__all__ = ["ScoreTarget", "load_targets", "run_scorecard", "write_scorecard", "regressions",
            "markdown"]
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
@@ -57,7 +57,7 @@ _WEIGHT = {"tree": 0, "trunk": 0, "lift": 0, "house": 1, "manifold": 1, "group":
 
 
 def run_scorecard(directory: Path, model: ResolvedModel, cost: RouteCost,
-                  targets: tuple[ScoreTarget, ...] = TARGETS,
+                  targets: tuple[ScoreTarget, ...] | None = None,
                   jobs: int | None = None) -> dict[str, Any]:
     """Search, measure and grade every target; ``{"targets": {...}, "totals": {...}}``.
 
@@ -69,6 +69,7 @@ def run_scorecard(directory: Path, model: ResolvedModel, cost: RouteCost,
 
     from typehaus.cli.route_eval import baseline_findings
 
+    targets = load_targets(directory) if targets is None else targets
     jobs = jobs or int(os.environ.get("HAUS_SCORECARD_JOBS", 0)) or min(
         4, max(1, (os.cpu_count() or 2) // 2))
     _CARD.update(directory=directory, model=model, cost=cost,
@@ -192,7 +193,13 @@ def write_scorecard(directory: Path, model: ResolvedModel, cost: RouteCost,
 
     from typehaus.cli._shared import console
 
-    card = run_scorecard(directory, model, cost)
+    targets = load_targets(directory)
+    if not targets:
+        console.print(f"{directory.name} declares no scorecard targets: list them as "
+                      f"[[target]] rows in {FILE_NAME} (docs/routing.md)", style="red",
+                      markup=False)
+        return 2
+    card = run_scorecard(directory, model, cost, targets)
     table = markdown(card)
     console.print(table, markup=False, highlight=False)
     if out_dir is not None:

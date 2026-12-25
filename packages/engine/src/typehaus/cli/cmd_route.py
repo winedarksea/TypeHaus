@@ -73,7 +73,7 @@ def route(
                               "is ungraded — instead of routing it."),
     scorecard: bool = typer.Option(
         False, "--scorecard", help="Search and grade the fixed scorecard targets "
-                                   "(cli/route_scorecard.py); --out writes report.json "
+                                   "(the house's route_scorecard.toml); --out writes report.json "
                                    "and scorecard.md."),
     manifold: str | None = typer.Option(
         None, "--manifold", help="Lay every supply branch leaving this manifold's outlet "
