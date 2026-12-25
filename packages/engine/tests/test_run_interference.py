@@ -393,3 +393,29 @@ def test_a_joint_pardons_its_own_LOBE_and_not_a_sliver_at_its_edge() -> None:
     # the whole three-tuple exists to make.
     elsewhere = (((2.5, 9.0), 0.9, 1.1),)
     assert segment_clearance(branch, trunk, joints=elsewhere, joint_reach_m=0.15) is not None
+
+
+def test_ducts_drawn_to_one_undimensioned_port_station_are_told_where_they_may_end() -> None:
+    """A data sheet that gives a face, not stations, puts every port at one point."""
+    from types import SimpleNamespace
+
+    from typehaus.checks.mep.port_service import undimensioned_ports_hint
+    from typehaus.model.enums import Service
+    from typehaus.model.placeables import PortCertainty, ServicePort
+    from typehaus.quantities import ft, inch
+
+    def hint(point, **stated):
+        ports = tuple(ServicePort(tag=tag, service=service,
+                                  position=(inch(0), inch(0), inch(21)), **stated)
+                      for tag, service in (("supply", Service.SUPPLY_AIR),
+                                           ("exhaust", Service.EXHAUST_AIR)))
+        erv = SimpleNamespace(tag="ERV", type_ref="ERV-T",
+                              footprint=((0.0, 0.0), (0.5, 0.0), (0.5, 0.5), (0.0, 0.5)))
+        library = SimpleNamespace(equipment_types=[SimpleNamespace(tag="ERV-T", ports=ports)])
+        return undimensioned_ports_hint(SimpleNamespace(
+            plan=SimpleNamespace(library=library),
+            model=SimpleNamespace(canvas_objects=[erv])), point)
+
+    assert "end each at its own spot" in hint((0.25, 0.25))
+    assert hint((ft(30).meters, 0.25)) is None
+    assert hint((0.25, 0.25), certainty=PortCertainty.EXACT) is None

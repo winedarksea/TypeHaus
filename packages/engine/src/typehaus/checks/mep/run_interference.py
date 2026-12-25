@@ -58,6 +58,7 @@ from typehaus.checks._authoring import failed as _fail
 from typehaus.checks._authoring import passed as _pass
 from typehaus.checks._authoring import unknown as _unknown
 from typehaus.checks.mep._format import feet_inches
+from typehaus.checks.mep.port_service import undimensioned_ports_hint
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.quantities import M_PER_IN
@@ -191,7 +192,8 @@ def run_interference(ctx: CheckContext) -> list[Finding]:
               + _why_not_a_fitting(systems, (a, b), systems_join)
               + " and no hole naming them both contains it (so it is not a sleeve)",
               (a, b),
-              fix="re-route one of the two — `haus route --run <tag> --avoid <the other>` "
+              fix=undimensioned_ports_hint(ctx, c.point) or
+                  "re-route one of the two — `haus route --run <tag> --avoid <the other>` "
                   "proposes a lane and `--evaluate` grades it — or give them a shared "
                   "penetration if what is drawn is really one hole")
         for (a, b), (_score, c, sa, sb) in sorted(worst.items())]
