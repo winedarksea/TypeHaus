@@ -59,6 +59,12 @@ _CAST_IN_ROLES = frozenset({ROLE_MUDSILL_ANCHOR, ROLE_SILL_ANCHOR_BOLT,
                             ROLE_EMBEDDED_STRAP_HOLDOWN, ROLE_HOLDOWN_ANCHOR_BOLT})
 
 
+#: The bolt's source where a sill lies on block: the catalog's speaks of a pour's.
+_BOLT_ON_BLOCK = ("IRC R403.1.6 anchor bolt (1/2 in diameter, 7 in embedment) with the 3x3 plate "
+                  "washer R602.11.1 requires (strongtie.com/bp) — grouted into a cell on block, "
+                  "set in wet concrete on a pour")
+
+
 def _pours(returns) -> list:
     """The concrete each sill run sits on: where the crew sets its cast-in parts."""
     return [ret.element_tags[0] for ret in returns if ret.element_tags]
@@ -96,14 +102,18 @@ def mudsill_anchor_rows(model: ResolvedModel, rules: SillPlateAnchorRules,
                if not block else
                f"; {len(block)} run(s) lie on block, where each bolt with its 3x3 plate washer "
                "is grouted into a cell")
+        on = "concrete" if not block else "block" if len(block) == len(runs) \
+            else "concrete and block"
         rows.append(hardware_row(
-            item, scope="sill plate on concrete", count=int(sum(by_storey.values())),
+            item, scope=f"sill plate on {on}", count=int(sum(by_storey.values())),
             by_storey=dict(sorted(by_storey.items())), length_ft=total_length_m * _M_TO_FT,
             tags=_pours(runs),
             basis=(f"{rules.mudsill_anchor_pitch_ft:g} ft o.c. (min "
                    f"{rules.minimum_anchors_per_run} per plate run) over "
                    f"{len(runs)} sill runs totalling {total_length_m * _M_TO_FT:.1f} LF"
                    + (f"; {short} run(s) too short for two take one" if short else "") + why)))
+        if block:
+            rows[-1]["source"] = _BOLT_ON_BLOCK
     return rows
 
 

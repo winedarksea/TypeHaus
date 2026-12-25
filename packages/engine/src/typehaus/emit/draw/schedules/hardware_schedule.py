@@ -46,6 +46,8 @@ _SCOPES = {
     "slat brace plate screw": "Slat screen brace plates",
     "beam on post": "Beam end to the post under it",
     "sill plate on concrete": "Sill plate to concrete",
+    "sill plate on block": "Sill plate to block, grouted into a cell",
+    "sill plate on concrete and block": "Sill plate to concrete, or grouted into a block cell",
     "post base": "Post to its base",
     "post base anchor": "Post base to concrete",
     "partition plate on slab": "Partition plate to the slab",

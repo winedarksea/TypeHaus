@@ -97,6 +97,10 @@ def test_a_block_wall_takes_the_sill_on_grouted_bolts_and_no_cast_in_strap():
     rules, sill = CONFIG.sill_plate_anchors, CONFIG.sill_plate_takeoff_category
     (row,) = mudsill_anchor_rows(model, rules, sill)
     assert "cast-in" not in row["basis"] and "grouted into a cell" in row["basis"]
+    assert row["scope"] == "sill plate on block" and "grouted into a cell" in row["source"]
+    assert "ESR" not in row["source"]
+    (passed,) = foundation_anchorage(SimpleNamespace(model=model, plan=model.plan))
+    assert "approved" not in passed.message and "grouted into its cell" in passed.message
     assert strap_holdown_rows(model, rules, sill) == []
 
 
