@@ -26,7 +26,7 @@ from typehaus.engineering.retaining_court.inputs import (
     PlantingProfile,
     default_design_input,
 )
-from typehaus.engineering.retaining_court.veneer_beam import check_veneer_beam
+from typehaus.engineering.retaining_court.veneer_beam import VeneerBeamResult, check_veneer_beam
 
 BASIS_VERSION = "retaining-court-study-1.0"
 
@@ -231,6 +231,42 @@ def _svg(layout: str, raised_in: float, width_in: float, setback_in: float) -> s
     ))
 
 
+def _veneer_screen(design: CourtDesignInput) -> VeneerBeamResult:
+    """The brick gravity beam at the model's own span (the court's width with no beam drawn)."""
+    g = design.geometry
+    return check_veneer_beam(clear_span_ft=g.veneer_clear_span_ft or g.clear_width_ft,
+                             fc_psi=g.concrete_fc_psi)
+
+
+def _span_basis(design: CourtDesignInput) -> str:
+    g = design.geometry
+    if g.veneer_clear_span_ft is not None:
+        return f"{g.walls.tie} spans {g.veneer_clear_span_ft:.2f} ft clear between its bearings."
+    return (f"The model grades no spanning veneer beam, so one is screened over the court's "
+            f"{g.clear_width_ft:.2f} ft clear width.")
+
+
+def _two_bars(beam: VeneerBeamResult) -> str:
+    area = 2 * 0.31
+    if area >= max(beam.minimum_governing_in2, beam.required_steel_in2):
+        return f"Two #5 is {area:.3f} in² and is enough."
+    return f"**Two #5 is {area:.3f} in² and clears neither.**"
+
+
+def _torsion_text(beam: VeneerBeamResult) -> str:
+    t_cr, t_th = beam.phi_cracking_torsion_ftlb, beam.phi_threshold_torsion_ftlb
+    if beam.torsion_may_be_neglected:
+        return (f"That is below the threshold (φTth {t_th:,.0f} ft-lb), so ACI §22.7.4.1 lets "
+                "torsion be neglected.")
+    cracking = (
+        f"That is **below cracking** (φTcr {t_cr:,.0f} ft-lb), so ACI §22.7.3.2 lets the twist "
+        "redistribute into the slab — and" if beam.torsion_redistributes else
+        f"That is **over cracking** (φTcr {t_cr:,.0f} ft-lb), so it cannot be redistributed, and")
+    return (f"{cracking} **above the threshold** (φTth {t_th:,.0f} ft-lb), so §9.6.4's minimum "
+            "torsional reinforcement is owed regardless: closed hoops with 135° hooks plus "
+            "longitudinal steel.")
+
+
 def write_study(output_dir: Path, design: CourtDesignInput | None = None,
                 fell_back: tuple[str, ...] = (),
                 costs: Mapping[str, tuple[CostLine, ...]] | None = None,
@@ -249,7 +285,7 @@ def write_study(output_dir: Path, design: CourtDesignInput | None = None,
     output_dir.mkdir(parents=True, exist_ok=True)
     design = design or default_design_input()
     results = compare_layouts(design, costs)
-    beam = check_veneer_beam()
+    beam = _veneer_screen(design)
     for layout in COURTYARD_LAYOUTS:
         name = ("yard-grade" if not layout.clear_width_ft else
                 f"{layout.layout}-{layout.clear_width_ft * 12:.0f}")
@@ -303,28 +339,23 @@ def write_study(output_dir: Path, design: CourtDesignInput | None = None,
         "", "Validation examples cover a cantilever wall, beam/frame response, unequal loading, "
         "removed ties, missing-input refusal, global equilibrium and 4/3/2-foot mesh response.", "",
         "## Corrected veneer beam", "",
-        f"Effective span {beam.effective_span_ft:.2f} ft; factored load "
+        f"{_span_basis(design)} Effective span {beam.effective_span_ft:.2f} ft; factored load "
         f"{beam.factored_load_plf:.0f} plf at **U = 1.4D** (ACI 318-19 Eq. 5.3.1a — the "
         "member carries dead weight and nothing else, so 1.2D + 1.6L does not govern and "
         f"1.2D alone is not a combination ACI publishes); Mu "
         f"{beam.factored_moment_ftlb / 1000:.1f} kip-ft; "
         f"Vu {beam.factored_shear_lb / 1000:.1f} kip. Required steel by demand is "
         f"{beam.required_steel_in2:.2f} in² and ACI §9.6.1.2's minimum — the **greater** of "
-        f"3√f'c·b·d/fy and 200·b·d/fy, at the real 5,000 psi mix — is "
-        f"{beam.minimum_steel_in2:.3f} in². **Two #5 is 0.620 in² and does not clear it**, "
-        "and §9.6.1.3's one-third-over exception does not rescue it either (4/3 of the "
-        f"demand steel is {beam.required_steel_in2 * 4.0 / 3.0:.3f} in²). Three #5 "
+        f"3√f'c·b·d/fy and 200·b·d/fy, at the walls' {g.concrete_fc_psi:,.0f} psi mix — is "
+        f"{beam.minimum_steel_in2:.3f} in²; §9.6.1.3's one-third-over exception asks for 4/3 of "
+        f"the demand steel, {beam.required_steel_in2 * 4.0 / 3.0:.3f} in². {_two_bars(beam)} "
+        f"Three #5 "
         f"({beam.provided_steel_in2:.2f} in²) is the study section, at d/c "
         f"{beam.flexure_ratio:.2f} flexure and {beam.shear_ratio:.2f} shear.", "",
         f"**Torsion is computed, not asserted.** The wythe's eccentric weight gives "
         f"{beam.torsion_ftlb_per_ft:.0f} ft-lb per foot, "
-        f"{beam.factored_torsion_ftlb:,.0f} ft-lb factored at the support. That is **below "
-        f"cracking** (φTcr {beam.phi_cracking_torsion_ftlb:,.0f} ft-lb), so ACI §22.7.3.2 "
-        "lets the twist redistribute into the slab — and **above the threshold** (φTth "
-        f"{beam.phi_threshold_torsion_ftlb:,.0f} ft-lb), so §9.6.4's minimum torsional "
-        "reinforcement is owed regardless: closed hoops with 135° hooks plus longitudinal "
-        "steel. The two provisions answer different questions and only one of them used to "
-        "be quoted. Pocket restraint and development remain open.", "",
+        f"{beam.factored_torsion_ftlb:,.0f} ft-lb factored at the support. "
+        f"{_torsion_text(beam)} Pocket restraint and development remain open.", "",
         "## Drainage and water envelope", "",
         "| Scenario | Model action | Required disposition |", "|---|---|---|",
         "| Normal infiltration | Wall drain to soakaway course and overflow | "

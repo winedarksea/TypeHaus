@@ -200,6 +200,8 @@ def court_geometry(ctx: EngineeringContext) -> tuple[CourtGeometry | None, list[
     separation = abs((cx - ax) * -uy + (cy - ay) * ux)
 
     end_tags = [tag for tag in sections if tag not in pair]
+    tags = court_wall_tags(ctx, walls, pair, end_tags, axes)
+    uppers = [_axis_ft(ctx, tag) for tag in (tags.left_upper, tags.right_upper)]
     return CourtGeometry(
         # Axis-to-axis less one full stem: each centreline carries half a stem into the
         # court, so the clear dimension loses one thickness, not two halves of two.
@@ -213,8 +215,43 @@ def court_geometry(ctx: EngineeringContext) -> tuple[CourtGeometry | None, list[
         toe_ft=first.toe_ft,
         end_toe_extension_ft=max(end_extensions, default=0.0),
         end_heel_extension_ft=max(heel_extensions, default=0.0),
-        walls=court_wall_tags(ctx, walls, pair, end_tags, axes),
+        walls=tags,
+        upper_leg_length_ft=_common_run_ft(uppers),
+        cross_member_depth_in=_depth_in(ctx, tags.cross),
+        tie_depth_in=_depth_in(ctx, tags.tie),
+        concrete_fc_psi=_walls_fc_psi(ctx, walls) or CourtGeometry.concrete_fc_psi,
+        veneer_clear_span_ft=_veneer_span_ft(ctx, tags.tie),
     ), []
+
+
+def _common_run_ft(axes: list) -> float | None:
+    """The one length these axes share, or ``None``: the coupled mesh has a single north line."""
+    if not all(axes):
+        return None
+    runs = [math.dist(*axis) for axis in axes]
+    return runs[0] if max(runs) - min(runs) <= _SECTION_TOLERANCE_FT else None
+
+
+def _depth_in(ctx: EngineeringContext, tag: str) -> float | None:
+    """The resolved depth of the wall or beam ``tag``, inches."""
+    member = next((m for m in (*ctx.model.walls, *ctx.model.solids) if m.tag == tag), None)
+    return None if member is None else (member.z1_m - member.z0_m) / _M_PER_FT * 12.0
+
+
+def _walls_fc_psi(ctx: EngineeringContext, walls: list) -> float | None:
+    """The weakest mix the court's walls specify."""
+    from typehaus.resolve.concrete import concrete_spec_for, fc_psi
+
+    return min((fc for w in walls if (fc := fc_psi(concrete_spec_for(ctx.plan, w)))),
+               default=None)
+
+
+def _veneer_span_ft(ctx: EngineeringContext, tag: str) -> float | None:
+    """The clear span off the tie's own ``veneer_beam`` record; a bedded one spans nothing."""
+    from typehaus.engineering.veneer_beam import compute
+
+    return next((q.value for record in compute(ctx) if record.key == tag
+                 for q in record.inputs if q.name == "clear_span"), None)
 
 
 #: How far off a leg's line an element may sit and still be read as on it, feet.
@@ -323,6 +360,8 @@ def design_input_from_model(
         fell_back.extend(f"court geometry: {gap}" for gap in gaps)
     else:
         design = replace(design, geometry=geometry)
+        if _walls_fc_psi(ctx, _court_walls(ctx)) is None:
+            fell_back.append("concrete f'c: the court's walls name no ConcreteSpec")
 
     height, basis = ordinary_retained_height_ft(ctx)
     if height is None:

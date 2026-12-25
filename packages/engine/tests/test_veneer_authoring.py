@@ -7,6 +7,7 @@ from _box_plan import STUD_WALL, WOOD, box_library, box_plan, box_project, box_r
 from _helpers import check_context
 
 from typehaus import library as lib
+from typehaus import veneer_ties
 from typehaus.checks.integrity.transition_binding import condition_coverage
 from typehaus.checks.structural.masonry_joint import masonry_movement_joint
 from typehaus.checks.structural.siding import siding_attachment
@@ -18,6 +19,7 @@ from typehaus.findings import Result
 from typehaus.library.transitions import GENERIC_TRANSITIONS
 from typehaus.model import (
     Assembly,
+    Footing,
     FoundationWall,
     FramingSpec,
     Layer,
@@ -78,6 +80,71 @@ def test_only_clay_brick_has_a_joint_coefficient(ref: str, result: Result) -> No
         check_context(box_plan(*nodes, *walls, library=_library(STUD_WALL, wythe))))
     assert [f.result for f in findings] == [result]
     assert findings[0].element_tags == ("W-V", "W-RET")
+
+
+def _ordinary_front(crawl, *, base=0.0):
+    """The box house's south wall with brick in front, its base at ``base`` ft, over ``crawl``."""
+    library = box_library(materials=lib.ALL_MATERIALS, transitions=GENERIC_TRANSITIONS,
+                          assemblies=(lib.HOUSE_WALL_2X6_ZIPR_VENEER_BACKING, lib.BRICK_VENEER_4,
+                                      lib.FOUNDATION_WALL_12_INT, lib.FOUNDATION_WALL_CMU_8,
+                                      lib.HOUSE_ROOF))
+    wythe = Wall(uid="WV00000001", tag="W-BRICK", start_node="N-V0", end_node="N-V1",
+                 assembly="BRICK_VENEER_4", alignment=face("air-gap-int"), top=ft(8),
+                 base_elevation=ft(base))
+    plan = box_plan(*_line("V", -3.8125, 19, 1), wythe, lib.VENEER_TIE_HB_213_2X,
+                    box_roof(assembly="HOUSE_ROOF"), library=library,
+                    project=box_project(design_wind_speed_mph=115.0, wind_exposure="B",
+                                        risk_category="II"),
+                    assembly="HOUSE_WALL_2X6_ZIPR_VENEER_BACKING")
+    plan = plan.model_copy(update={"storeys": (box_storey("crawl", ft(-6)), *plan.storeys)})
+    return check_context(plan.with_elements("crawl", crawl))
+
+
+def _line(key, y, *xs):
+    return [Node(uid=f"N{key}0000000{i}", tag=f"N-{key}{i}", position=pt(ft(x), inch(y)),
+                 open_end=True) for i, x in enumerate(xs)]
+
+
+def _below(assembly, top, bottom=-6.0):
+    return FoundationWall(uid="WL00000001", tag="W-LEDGE", start_node="N-L0", end_node="N-L1",
+                          assembly=assembly, top_elevation=ft(top), bottom_elevation=ft(bottom))
+
+
+@pytest.mark.parametrize(("centre_in", "x0", "shared"), [
+    (-4.0, 0, True),      # 12" of foundation from -10" to +2": under brick and studs both
+    (-9.0, 0, False),     # -15" to -3": under the brick alone, so it may move without the wall
+    (-4.0, 10, False),    # under both, but for half the wythe's length
+])
+def test_drag_is_dropped_only_where_one_support_carries_brick_and_backing(
+        centre_in: float, x0: int, shared: bool) -> None:
+    """Note sunken_garden_veneer_beam.md §6o, a plain brick front: BIA TN 3C Table 7 at k 3,000
+    lb/in gives 2.5 p At and nothing else; the drag is a support sliding under the wythe."""
+    ctx = _ordinary_front([*_line("L", centre_in, x0, 20), _below("FOUNDATION_WALL_12_INT", 0)])
+    force = veneer_cavity_width(ctx)[-1]
+    assert ("no drag is owed" in force.message) is shared, force.message
+    assert ("friction 1 is a stated UPPER BOUND" in force.message) is not shared
+    if shared:
+        assert "same W-LEDGE" in force.message and force.result is Result.PASS
+        assert "2.5 x 15.68 psf x 2.67 sf = 104.7 lb" in force.message  # §6o
+
+
+def test_brick_on_a_low_slab_its_wall_does_not_stand_on_keeps_the_drag() -> None:
+    """The ledge is under both in plan, but the studs start 3' above it on something else."""
+    ctx = _ordinary_front([*_line("L", -4.0, 0, 20), _below("FOUNDATION_WALL_12_INT", -3)],
+                          base=-3.0)
+    assert veneer_ties.shared_support(ctx.model, ctx.model.wall("W-BRICK"), ("W-1",)) == ()
+
+
+@pytest.mark.parametrize(("top", "shared"), [
+    (-1.0, ("FT-L",)),    # studs, a 12" floor, an 8" block wall, the footing the brick starts on
+    (-3.0, ()),           # 3' of nothing between the studs and the block
+])
+def test_a_stack_of_walls_carries_the_backing_down_to_the_bricks_footing(top, shared) -> None:
+    ctx = _ordinary_front([
+        *_line("L", 0.0, 0, 20), _below("FOUNDATION_WALL_CMU_8", top, bottom=-4.0),
+        Footing(uid="FL00000001", tag="FT-L", under="W-LEDGE", width=inch(30), depth=ft(1))],
+        base=-4.0)
+    assert veneer_ties.shared_support(ctx.model, ctx.model.wall("W-BRICK"), ("W-1",)) == shared
 
 
 def test_the_library_brick_front_takes_its_ties_and_its_detail() -> None:

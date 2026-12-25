@@ -91,6 +91,10 @@ class Gutter(_EdgeRun):
     # check — two Catlin gutters sloped to downspouts that had never been authored. This is
     # the same statement in a form ``checks/mep/drainage.py`` can hold to a real element.
     downspout_ref: str | None = None
+    # What a free-ended run carries and falls at: how far its water lands past the lip
+    # (``engineering/srw_chart``). Unset, it is taken to drop at the lip.
+    design_flow_gpm: float | None = None
+    fall_in_per_ft: float | None = None
     # A catalog profile (``library/trim/metal_sales.PROFILES``) the run is cut from. Set, the
     # run is billed by part number under [cladding_trim], not by the foot under [drainage].
     # One with a transcribed formed piece (``metal_sales.FORMED_GUTTERS``) sweeps it whole:

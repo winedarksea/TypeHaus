@@ -363,6 +363,7 @@ def _chart(outlet: str) -> SegmentalWallSpec:
             min_wall_rock=inch(12), founding_compaction_pct=95.0, lift=inch(8),
             drain=SrwDrain(pipe="4 in perforated pipe in filter sock, level at the back of "
                                 "the wall-rock base", outlet_ref=outlet, diameter=inch(4)),
+            toe_clearance=ft(1, 6),     # the owner's, 2026-11-24
             cap_adhesive_coverage=ft(60)))  # one 29 oz tube of masonry adhesive per 60 LF
 
 

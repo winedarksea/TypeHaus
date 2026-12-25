@@ -1,4 +1,4 @@
-"""``retaining_basis.footing_states`` against §7 of the hand-worked free-body note.
+"""``retaining_states.footing_states`` against §7 of the hand-worked free-body note.
 
 The oracle is ``houses/catlin/notes/sunken_garden_court_free_body.md`` §7, worked by hand in
 a separate pass. §4's stability and §6's stem live in ``test_retaining_court.py`` and
@@ -47,6 +47,7 @@ _ORACLE = {
     "toe flexure": (8319.0, 11865.0),         # Mu, phi*Mn  ft-lb/ft, with #5 @ 12"
     "heel flexure": (8303.0, 11865.0),
     "footing one-way shear": (4131.0, 11057.0),  # lb/ft, reinforced branch at d
+    "heel one-way shear": (5535.0, 11057.0),     # §7d.1, at the stem face
 }
 # ** THE TWO FLEXURE ROWS NOW READ THE SAME NUMBER, AND THAT IS ARITHMETIC. ** The toe and
 # the heel are both 3'-0" cantilevers since the narrowing, and at e = 0.8005' the trapezoid
@@ -106,7 +107,7 @@ def test_the_pressure_diagram_reproduces_the_note(geometry_and_case) -> None:
 @pytest.mark.parametrize("name", sorted(_ORACLE))
 def test_the_footing_states_reproduce_the_note(name, geometry_and_case) -> None:
     """§7b, §7c and §7e term by term. Two errors can cancel inside a d/c ratio."""
-    from typehaus.engineering.retaining_basis import footing_states
+    from typehaus.engineering.retaining_states import footing_states
 
     geometry, case = geometry_and_case
     demand, capacity = _ORACLE[name]
@@ -132,7 +133,8 @@ def test_a_footing_with_no_mat_is_five_times_over_as_plain_concrete(
     stem bar table, no row of this one has changed sides: the footing needs its mat at every
     height and every width this wall has stood at.
     """
-    from typehaus.engineering.retaining_basis import _Geometry, footing_states
+    from typehaus.engineering.retaining_basis import _Geometry
+    from typehaus.engineering.retaining_states import footing_states
 
     geometry, case = geometry_and_case
     bare = _Geometry(**{**geometry.__dict__, "footing_reinforcement": None})
@@ -157,11 +159,8 @@ def test_a_footing_with_no_mat_is_five_times_over_as_plain_concrete(
 
 def test_the_plain_branch_gives_up_two_inches_of_its_thickness(geometry_and_case) -> None:
     """ACI 318-19 §14.5.1.7. Capacity goes as ``h**2``, so this is a 44% error if lost."""
-    from typehaus.engineering.retaining_basis import (
-        _PLAIN_SOIL_CAST_DEDUCTION_IN,
-        _Geometry,
-        footing_states,
-    )
+    from typehaus.engineering.retaining_basis import _Geometry
+    from typehaus.engineering.retaining_states import _PLAIN_SOIL_CAST_DEDUCTION_IN, footing_states
 
     assert _PLAIN_SOIL_CAST_DEDUCTION_IN == 2.0
     geometry, case = geometry_and_case
@@ -181,10 +180,8 @@ def test_the_toe_takes_no_credit_for_the_footings_own_weight(geometry_and_case) 
     face, with no 150 psf of concrete subtracted. Keeping that relief would mean factoring a
     *relieving* dead load, which ASCE 7 takes at 0.9 and this module cannot express.
     """
-    from typehaus.engineering.retaining_basis import (
-        EARTH_PRESSURE_LOAD_FACTOR,
-        footing_states,
-    )
+    from typehaus.engineering.retaining_basis import EARTH_PRESSURE_LOAD_FACTOR
+    from typehaus.engineering.retaining_states import footing_states
 
     geometry, case = geometry_and_case
     q_face = _Q_TOE - (_Q_TOE - _Q_HEEL) / _WIDTH_FT * _TOE_FT
@@ -216,11 +213,9 @@ def test_the_heel_takes_no_credit_for_the_pressure_under_it(geometry_and_case) -
     The heel's job is to hold a column of earth down, and the bearing pressure that would
     help is exactly the pressure that vanishes when the wall starts to rotate.
     """
-    from typehaus.engineering.retaining_basis import (
-        CONCRETE_UNIT_WEIGHT_PCF,
-        EARTH_PRESSURE_LOAD_FACTOR,
-        footing_states,
-    )
+    from typehaus.engineering.retaining_basis import EARTH_PRESSURE_LOAD_FACTOR
+    from typehaus.engineering.retaining_states import footing_states
+    from typehaus.engineering.soil import CONCRETE_UNIT_WEIGHT_PCF
 
     geometry, case = geometry_and_case
     stem_height_ft = geometry.retained_height_ft - _DEPTH_FT

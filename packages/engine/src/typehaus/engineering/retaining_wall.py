@@ -25,6 +25,8 @@ row is told. `_Geometry` and `analyse` are re-exported here under their old name
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 from typehaus.engineering import retaining_sheet
 from typehaus.engineering import retaining_working as W
 from typehaus.engineering.item import (
@@ -50,11 +52,11 @@ from typehaus.engineering.retaining_basis import (
     _Case,
     _Geometry,
     _geometry,
-    _limit_states,
     analyse,
-    material_inputs,
 )
+from typehaus.engineering.retaining_columns import column_surcharges, with_tier
 from typehaus.engineering.retaining_native import native_bearing
+from typehaus.engineering.retaining_states import _limit_states, material_inputs
 from typehaus.engineering.retaining_system import KIND as SYSTEM_KIND
 from typehaus.engineering.retaining_system import _loops, system_factors
 from typehaus.engineering.retaining_system_cases import soil_inputs as court_soil_inputs
@@ -96,7 +98,17 @@ declare_sheet(KIND, **retaining_sheet.WALL_SHEET)
 #: on (at-rest; the court's specified/confirmed friction), not the free branch's.
 #: 7 -> 8 (2026-11-23, review A1-09): a ``bearing on the native under the stone`` state, the
 #: footing's pressure spread through the bed at 2:1 on the class-4 native; three new inputs.
-BASIS_VERSION = "8"
+#: 8 -> 9 (2026-12-25): a ``heel one-way shear`` state; a column's shear and strength-level
+#: moment on the stem; cohesion on clay and silt; passive where the model shows toe soil;
+#: every row reported at its own worse end of the soil-weight band.
+BASIS_VERSION = "9"
+
+
+def _grip(base) -> str:  # type: ignore[no-untyped-def]
+    if base.cohesion_psf:
+        return (f"cohesion {base.cohesion_psf:.0f} psf on the area in contact, not over half "
+                f"the dead load (IBC §1806.3.2)")
+    return f"friction {base.friction_coefficient:.2f}"
 
 
 def _drainage_note(ctx: EngineeringContext, wall) -> str:  # type: ignore[no-untyped-def]
@@ -194,98 +206,13 @@ def compute(ctx: EngineeringContext) -> list[EngineeringRecord]:
         for member in members:
             systems[member.tag] = (capacity / demand if demand else float("inf"),
                                    demand, capacity, item_id(SYSTEM_KIND, ref))
-    columns = _column_surcharges(ctx)
+    columns = column_surcharges(ctx, _retaining_walls(ctx))
     # The apron's surcharge is NET of the soil it displaces, so it differs across the band.
     tiers = {pcf: court_surcharges(ctx, pcf) for pcf in SOIL_UNIT_WEIGHT_BAND_PCF}
     return [_one(ctx, wall, systems.get(wall.tag), columns.get(wall.tag),
                  {pcf: (loads.get(wall.tag), gaps.get(wall.tag, []))
                   for pcf, (loads, gaps) in tiers.items()})
             for wall in _retaining_walls(ctx)]
-
-
-def _with_tier(column: Surcharge | None, tier: TierLoad | None) -> Surcharge | None:
-    """The column's surcharge with the apron's lateral terms laid on it, or either alone."""
-    if tier is None:
-        return column
-    if column is None:
-        return tier.surcharge
-    lateral = tier.surcharge
-    return Surcharge(axial_plf=column.axial_plf, moment_plf=column.moment_plf,
-                     arm_ft=column.arm_ft, source=f"{column.source}, {lateral.source}",
-                     lateral_plf=lateral.lateral_plf, lateral_arm_ft=lateral.lateral_arm_ft,
-                     stem_moment_plf=lateral.stem_moment_plf)
-
-
-def _column_surcharges(ctx: EngineeringContext) -> dict[str, Surcharge]:
-    """``wall tag -> Surcharge``: the cast columns standing on each wall's top.
-
-    ** THE REVIEWER'S FINDING 6, AND THE MECHANISM IS THE ONE ``_restate`` ALREADY USES. **
-    ``retaining_basis.analyse`` took dead load only — stem, footing, soil on the heel — and
-    there was no surcharge term anywhere in this package. A fixed-base column standing on a
-    wall top delivers a service axial load AND its own base moment, both computed by
-    ``deck_post`` on the column, and neither reached the concrete underneath it.
-    ``EngineeringContext`` deliberately cannot read another calc's record, so this imports
-    the other module's *function* and re-derives, the same way ``_loops`` and
-    ``system_factors`` are imported from ``retaining_system`` above. The values are published
-    as fingerprinted ``Quantity`` inputs and cited as ``via deck_post/<tag>``, so moving a
-    column stales this wall's seal.
-
-    ** ON CATLIN THIS RESOLVES TO NOTHING TODAY, AND THAT IS A REAL GAP RATHER THAN A
-    QUIET PASS. ** The four balcony corner columns stand on ``W-SG-W1`` and ``W-SG-E1``,
-    which declare ``lateral_support="top_and_bottom"`` and are therefore basement walls
-    graded prescriptively on IRC Table R404.1.2(8) — out of :func:`_retaining_walls`'
-    scope, and that table has no surcharge column at all. Their strip footings collect no
-    engineered bearing record either, because ``spread_footing`` scopes off
-    ``shared_wall_footing`` on the argument that a wall footing "already has an authority
-    — ``structural.foundation_unbalanced_fill`` against ``retaining_wall/<tag>``", and for
-    these two walls that record does not exist. The wall-top JOINT is graded by
-    ``column_support/<wall>`` (``engineering/column_support.py``); the wall's own
-    surcharge and footing bearing are not. This function is what makes the
-    machinery correct the day one of those walls comes into scope.
-    """
-    from typehaus.engineering.pier_basis import cast_piers
-    from typehaus.model.structure import FoundationWall
-
-    walls = {w.tag: w for w in _retaining_walls(ctx)}
-    runs = {tag: _wall_run_ft(ctx, wall) for tag, wall in walls.items()}
-    out: dict[str, Surcharge] = {}
-    for pier in cast_piers(ctx):
-        post = ctx.plan.by_tag(pier.tag)
-        wall = ctx.plan.by_tag(getattr(post, "supported_by", None) or "")
-        if not isinstance(wall, FoundationWall) or wall.tag not in walls:
-            continue
-        run_ft = runs.get(wall.tag) or 0.0
-        if run_ft <= 0.0:
-            continue
-        geometry, _ = _geometry(ctx, wall)
-        if geometry is None:
-            continue
-        governing = max(pier.wind_base_moment_lb_ft, pier.guard_base_moment_lb_ft)
-        previous = out.get(wall.tag)
-        # A column sits on the stem, so its axis is the stem's own axis: toe + half the
-        # stem. Two columns on one wall are summed — they are both standing on it.
-        arm_ft = geometry.toe_ft + geometry.stem_thickness_ft / 2.0
-        out[wall.tag] = Surcharge(
-            axial_plf=(previous.axial_plf if previous else 0.0) + pier.service_lb / run_ft,
-            moment_plf=(previous.moment_plf if previous else 0.0) + governing / run_ft,
-            arm_ft=arm_ft,
-            source=(f"{previous.source}, " if previous else "")
-                   + item_id("deck_post", pier.tag))
-    return out
-
-
-def _wall_run_ft(ctx: EngineeringContext, wall) -> float | None:  # type: ignore[no-untyped-def]
-    """The wall's plan length, for smearing a point load over it. ``None`` when unknown."""
-    import math
-
-    from typehaus.engineering.pier_basis import _node_positions
-
-    nodes = _node_positions(ctx)
-    start, end = nodes.get(wall.start_node), nodes.get(wall.end_node)
-    if start is None or end is None:
-        return None
-    return math.dist(start, end) / 0.3048
-
 
 
 def _restate(states: tuple, system: tuple[float, float, float, str] | None) -> tuple:
@@ -311,6 +238,22 @@ def _restate(states: tuple, system: tuple[float, float, float, str] | None) -> t
                    combination_factors=W.SERVICE[1], working=W.base_restraint(system))
         if state.name == "sliding" else state
         for state in states)
+
+
+def _each_at_its_worse_end(at_low, at_high, low: float, high: float):  # type: ignore[no-untyped-def]
+    """``(rows, note)``: every row at the end of the soil-weight band that is worse for it.
+    Light soil holds the base down less; heavy soil loads the heel more."""
+    rows, heavy = [], []
+    for light, dense in zip(at_low, at_high, strict=True):
+        if dense.ratio > light.ratio + 1e-9:
+            rows.append(replace(dense, citation=f"{dense.citation}; soil at {high:.0f} pcf"))
+            heavy.append(dense.name)
+        else:
+            rows.append(light)
+    return tuple(rows), (
+        f"Each row is printed at the soil weight that is worse for it: {high:.0f} pcf for "
+        f"{', '.join(heavy)}; {low:.0f} pcf for the rest." if heavy else
+        f"Every row is printed at {low:.0f} pcf, the worse end for all of them.")
 
 
 def _one(ctx: EngineeringContext, wall,  # type: ignore[no-untyped-def]
@@ -361,9 +304,9 @@ def _one(ctx: EngineeringContext, wall,  # type: ignore[no-untyped-def]
     low, high = SOIL_UNIT_WEIGHT_BAND_PCF
     tier_low = tiers.get(low, (None, []))[0]
     lower = analyse(geometry, soil, at_rest=restrained, soil_pcf=low, base=base,
-                    surcharge=_with_tier(surcharge, tier_low))
+                    surcharge=with_tier(surcharge, tier_low))
     upper = analyse(geometry, soil, at_rest=restrained, soil_pcf=high, base=base,
-                    surcharge=_with_tier(surcharge, tiers.get(high, (None, []))[0]))
+                    surcharge=with_tier(surcharge, tiers.get(high, (None, []))[0]))
     states_low = _restate(_limit_states(lower, geometry, soil, base), system)
     states_high = _restate(_limit_states(upper, geometry, soil, base), system)
     # Bearing on the native under the stone bed (A1-09): the worse end of the band governs.
@@ -371,6 +314,7 @@ def _one(ctx: EngineeringContext, wall,  # type: ignore[no-untyped-def]
                              if base is not soil else (None, ()))
     if native is not None:
         states_low, states_high = (*states_low, native), (*states_high, native)
+    states, ends_note = _each_at_its_worse_end(states_low, states_high, low, high)
     over_low = any(not state.ok for state in states_low)
     over_high = any(not state.ok for state in states_high)
 
@@ -383,6 +327,8 @@ def _one(ctx: EngineeringContext, wall,  # type: ignore[no-untyped-def]
         Quantity("toe", geometry.toe_ft, "ft", 0.01),
         Quantity("heel", geometry.heel_ft, "ft", 0.01),
         Quantity("toe_embedment", geometry.toe_embedment_ft, "ft", 0.01),
+        *((Quantity("toe_lateral_bearing", soil.lateral_bearing_psf_per_ft, "psf/ft", 1.0),)
+          if geometry.toe_embedment_ft else ()),
         # The EFP the rows grade at: at-rest for a base-restrained wall, active otherwise.
         Quantity("at_rest_efp" if restrained else "active_efp",
                  soil.at_rest_efp_psf_per_ft if restrained else soil.active_efp_psf_per_ft,
@@ -391,15 +337,18 @@ def _one(ctx: EngineeringContext, wall,  # type: ignore[no-untyped-def]
         # A restrained wall's sliding is the court's, on the court's soil basis (incl. the
         # specified/confirmed soil); a free one slides on its own base.
         *(court_soil_inputs(ctx, soil) if restrained else
-          (Quantity("friction_coefficient", base.friction_coefficient, "", 0.01),)),
+          (Quantity("friction_coefficient", base.friction_coefficient, "", 0.01),
+           # Clay and silt only, so a wall on sand or gravel keeps its fingerprint.
+           *((Quantity("cohesion", base.cohesion_psf, "psf", 1.0),)
+             if base.cohesion_psf else ()))),
         Quantity("allowable_bearing", base.allowable_bearing_psf, "psf", 1.0),
         Quantity("concrete_unit_weight", CONCRETE_UNIT_WEIGHT_PCF, "pcf", 1.0),
         # ** WHAT MAKES CHANGING THE CONCRETE OR THE STEEL STALE THIS WALL'S SEAL. ** f'c,
-        # the bars and the covers drive four capacities through `retaining_basis` and none
+        # the bars and the covers drive four capacities through `retaining_states` and none
         # of them was in this tuple until 2026-09-18 — so editing W-SG-E2's mix from 5,000
         # psi to 4,000 moved the capacities, left the status OK and left the hash unchanged.
         # Sliding governs there, so the ratio tripwire could not catch it either. See
-        # `retaining_basis.material_inputs`.
+        # `retaining_states.material_inputs`.
         *(Quantity(name, value, unit, tol)
           for name, value, unit, tol in material_inputs(geometry)),
         *native_inputs,
@@ -413,30 +362,38 @@ def _one(ctx: EngineeringContext, wall,  # type: ignore[no-untyped-def]
         # What makes MOVING A COLUMN stale this wall's seal. Same argument as the two
         # above: a number this record depends on that does not live on this element.
         Quantity("column_axial", surcharge.axial_plf, "plf", 1.0),
+        Quantity("column_live", surcharge.live_plf, "plf", 1.0),
+        Quantity("column_base_shear", surcharge.shear_plf, "plf", 1.0),
         Quantity("column_base_moment", surcharge.moment_plf, "lb-ft/ft", 1.0),
+        Quantity("column_stem_strength_moment", surcharge.stem_strength_plf, "lb-ft/ft", 1.0),
     ) if surcharge is not None else ()) + (tier_low.inputs if tier_low is not None else ())
     notes = (
         "SCREENING on presumptive code values, not a design: "
         f"{soil.citation}.",
         soil_provenance_note(soil),
         f"Retained soil: {soil.soil_class}. Base bears on: {base.soil_class} "
-        f"(friction {base.friction_coefficient:.2f}, allowable "
+        f"({_grip(base)}, allowable "
         f"{base.allowable_bearing_psf:,.0f} psf).",
         _drainage_note(ctx, wall),
         "No seismic increment, no reinforcement design, no global-stability or settlement "
         "check. Passive resistance on the toe is neglected unless an embedment is derived.",
         f"Soil unit weight is a band, not a value ({low:.0f}-{high:.0f} pcf): no code table "
         f"publishes one. Both ends are run; sliding moves by "
-        f"{abs(upper.fs_sliding - lower.fs_sliding):.2f} across it.",
+        f"{abs(upper.fs_sliding - lower.fs_sliding):.2f} across it. {ends_note}",
     ) + ((
-        f"COLUMN SURCHARGE: {surcharge.axial_plf:,.0f} plf of service axial and "
-        f"{surcharge.moment_plf:,.0f} lb-ft/ft of base moment stand on this wall's top, "
-        f"from {surcharge.source}. The axial helps — it presses the footing down, so it "
-        f"enters the weight, the friction and the restoring moment at the stem axis "
-        f"{surcharge.arm_ft:.2f}' from the toe. The MOMENT is taken as overturning "
-        f"whichever way it points, because wind reverses. Both are SMEARED over the "
-        f"wall's run: a point load does not really smear, so the local bearing directly "
-        f"under the column is understated and a real design puts a pilaster there.",
+        f"PASSIVE RESISTANCE is credited on {geometry.toe_embedment_ft:.2f}' of soil over the "
+        f"toe, at {soil.lateral_bearing_psf_per_ft:.0f} psf/ft (IBC Table 1806.2, added to the "
+        f"sliding resistance under §1806.3.1). That soil must be compacted backfill and must "
+        f"stay: digging it out later takes the credit away.",
+    ) if geometry.toe_embedment_ft and not restrained else ()) + ((
+        f"COLUMNS ON THE WALL TOP ({surcharge.source}): {surcharge.axial_plf:,.0f} plf dead "
+        f"and {surcharge.live_plf:,.0f} plf live, {surcharge.shear_plf:,.0f} plf of base shear "
+        f"and {surcharge.moment_plf:,.0f} lb-ft/ft of base moment (ASD). Only the dead load "
+        f"holds the wall down; the live load is added to the bearing pressure where that is "
+        f"worse. The shear pushes the wall and, with the moment, turns it over whichever way "
+        f"the wind blows. These are SMEARED over the wall's run, so the bearing directly under "
+        f"a column is understated; `column_support` reads that point. The stem takes the shear "
+        f"and moment at strength level over the columns' 45 degree spreads only.",
     ) if surcharge is not None else ()) + ((
         f"BASE RESTRAINT: this wall does not resist sliding alone. Its base is held in a "
         f"closed loop of cast concrete and the whole court is graded as one free body by "
@@ -455,15 +412,14 @@ def _one(ctx: EngineeringContext, wall,  # type: ignore[no-untyped-def]
             basis_version=BASIS_VERSION, basis=BASIS, status=Status.INCOMPLETE,
             summary=(f"{tag}: the verdict turns on the soil unit weight — it checks at "
                      f"{high:.0f} pcf and does not at {low:.0f} pcf"),
-            inputs=inputs, limit_states=states_low,
+            inputs=inputs, limit_states=states,
             missing=("a measured soil unit weight (no code table publishes one, and this "
                      "wall's answer depends on it)",),
             notes=notes, element_tags=(tag,), bases=bases,
         )
 
-    # Report the conservative end. Both ends agree on the verdict, so this is the honest
-    # margin rather than the flattering one.
-    governing = max(states_low, key=lambda state: state.ratio)
+    # Both ends agree on the verdict, and each row stands at its own worse end.
+    governing = max(states, key=lambda state: state.ratio)
     return EngineeringRecord(
         item_id=item_id(KIND, tag), kind=KIND, key=tag,
         basis_version=BASIS_VERSION, basis=BASIS,
@@ -476,6 +432,6 @@ def _one(ctx: EngineeringContext, wall,  # type: ignore[no-untyped-def]
                  f"{1.0 / governing.ratio * REQUIRED_FS:.2f}"
                  if governing.is_safety_factor else
                  f"{tag}: {governing.name} governs"),
-        inputs=inputs, limit_states=states_low, notes=notes, element_tags=(tag,),
+        inputs=inputs, limit_states=states, notes=notes, element_tags=(tag,),
         bases=bases,
     )

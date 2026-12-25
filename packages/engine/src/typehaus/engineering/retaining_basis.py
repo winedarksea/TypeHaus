@@ -20,15 +20,11 @@ Conventions, so that a reader comparing rows compares like with like:
 * moments are taken about the **toe**, per lineal foot of wall;
 * a safety factor is carried as ``required / achieved`` so that, like every strength ratio
   beside it, **> 1 is over**;
-* **passive resistance on the toe is neglected** unless the model can establish the toe's
-  embedment. It is the standard conservative treatment, and on the catlin court walls it is
-  not a conservatism at all: **the toe is buried 0"**. The footing top IS the court floor
-  (2026-09-05), and the rim slab carries an ``FO-SG-TOE-*`` void over each strip, so nothing
-  laps the toe and there is no soil to mobilise. ``toe_embedment_ft = 0.0`` is therefore the
-  correct value rather than a safe one. (This bullet read "buried 6 1/2", contributes under
-  1%" until 2026-09-10; it had been stale since the footings rose, and it is exactly the kind
-  of sentence a later reader would "correct" in the UNSAFE direction by restoring a passive
-  term that has nothing to push against.)
+* **passive resistance on the toe is neglected** unless the model shows soil over it
+  (``toe_cover.py``). A court wall whose footing's top is the court floor has none: nothing
+  laps the toe and there is no soil to push against. The pressure is the site soil's
+  (Table 1806.2 lateral bearing), never the stone bed's, and only the depth above the
+  footing's top counts.
 * **the wall stands ON its footing.** ``FoundationWall.bottom_elevation`` is the wall's own
   underside, which ``resolve/envelope.py::_resolve_footing`` makes the footing's TOP. So the
   stem is the wall's full height, and ``H`` for the free body is that height **plus** the
@@ -42,14 +38,16 @@ import re
 from dataclasses import dataclass, field
 
 from typehaus.engineering import retaining_working as W
-from typehaus.engineering.item import LimitState, Step, num
+from typehaus.engineering.item import Step
 from typehaus.engineering.registry import EngineeringContext
 from typehaus.engineering.soil import (
     CONCRETE_UNIT_WEIGHT_PCF,
     SOIL_UNIT_WEIGHT_BAND_PCF,
     PresumptiveSoil,
     aggregate_bed,
+    contact_width_ft,
 )
+from typehaus.engineering.toe_cover import toe_cover_ft
 from typehaus.model.enums import LayerFunction
 from typehaus.model.rebar import BARS
 from typehaus.resolve.concrete import (
@@ -95,17 +93,6 @@ _BAR = BARS
 #: ACI 318-19 Table 20.5.1.3.1 — cast-in-place concrete exposed to earth and weather.
 _COVER_IN = {True: 2.0, False: 1.5}   # keyed on "#6 or larger"
 
-#: ACI 318-19 Table 20.5.1.3.1(a) — concrete cast against and permanently in contact with
-#: ground. A strip footing is poured into a trench, so this is its condition and not the
-#: "exposed to earth or weather" row a formed stem takes.
-_FOOTING_COVER_IN = 3.0
-
-#: ACI 318-19 §14.5.1.7 — a PLAIN footing cast against soil is computed on its thickness
-#: less 2". Capacity goes as h squared, so this is a sixth of a 12" strip given away before
-#: any number is computed. It applies to the plain branch only: a reinforced section is
-#: graded on ``d``, which already measures from the bar to the compression face.
-_PLAIN_SOIL_CAST_DEDUCTION_IN = 2.0
-
 _M_PER_FT = 0.3048
 
 
@@ -121,8 +108,8 @@ class _Geometry:
     toe_ft: float
     heel_ft: float
     retained_height_ft: float
-    #: Depth of soil in front of the toe, where the model establishes one. Neglected (0.0)
-    #: otherwise — see the module docstring.
+    #: Depth of soil over the toe, above the footing's top, where the model shows one.
+    #: Neglected (0.0) otherwise — see the module docstring.
     toe_embedment_ft: float = 0.0
     #: ``FoundationWall.vertical_reinforcement`` verbatim, or None for a plain section.
     #: Parsed by :func:`stem_flexure`; an unparseable string is treated as no steel, which
@@ -157,6 +144,11 @@ class _Geometry:
     #: two faces do not want the same cover.
     specified_cover_in: float | None = None
 
+    @property
+    def soil_on_heel_ft(self) -> float:
+        """Height of the retained soil above the footing's top, never over the stem's."""
+        return min(self.stem_height_ft, self.retained_height_ft - self.footing_depth_ft)
+
 
 @dataclass(frozen=True)
 class _Case:
@@ -172,6 +164,10 @@ class _Case:
     overturning_moment: float
     bearing_psf: float
     eccentricity_ft: float
+    #: The load and eccentricity ``bearing_psf`` was built from: the two above, or with the
+    #: columns' live load where that presses harder.
+    bearing_load_plf: float
+    bearing_eccentricity_ft: float
     #: The column standing on this wall top, or None where nothing does — which is the
     #: ordinary case and catlin's, on every wall this module currently has in scope.
     surcharge: Surcharge | None = None
@@ -200,15 +196,13 @@ class Surcharge:
     (``deck_post``) and, before this, landed nowhere underneath it.
 
     Everything here is **per lineal foot of wall**, because that is the free body the rest
-    of this module works in. A point load on a wall top does not really smear, and saying
-    so is the honest caveat: the smeared value understates the local bearing pressure
-    directly under the column and overstates it everywhere else. It is a screening term on
-    a screening calculation, and a real design puts a pilaster or a spread base under the
-    point. ``arm_ft`` is the column's distance from the TOE, the same datum every moment in
-    this module is taken about.
+    of this module works in. The smeared value understates the bearing pressure directly
+    under the column and overstates it everywhere else. ``arm_ft`` is
+    the column's distance from the TOE, the datum of every moment in this module.
     """
 
-    #: Service axial delivered to the wall top, lb per lineal foot of wall.
+    #: DEAD axial delivered to the wall top, lb per lineal foot of wall: what holds the wall
+    #: down (IBC §1807.2.3 sets a variable load that helps to zero).
     axial_plf: float
     #: Base moment from the column, lb-ft per lineal foot. Taken as ALWAYS overturning:
     #: wind reverses, so the sign that helps in one direction hurts in the other, and a
@@ -228,6 +222,17 @@ class Surcharge:
     #: The same surcharge's service moment at the stem base, ft-lb/ft — read on the stem's
     #: own face, which is further from the load than the heel's virtual back.
     stem_moment_plf: float = 0.0
+    #: The columns' LIVE axial (floor, snow), added to the bearing pressure where that is worse.
+    live_plf: float = 0.0
+    #: The columns' ASD base shear at the wall top, in the case ``moment_plf`` is taken from.
+    shear_plf: float = 0.0
+    #: The columns' STRENGTH-level moment at the stem's base (1.0W, or 1.6L on a guard),
+    #: ``M + V h``, per foot of the stem they spread over.
+    stem_strength_plf: float = 0.0
+
+    @property
+    def has_columns(self) -> bool:
+        return any((self.axial_plf, self.live_plf, self.moment_plf, self.shear_plf))
 
 
 def analyse(geometry: _Geometry, soil: PresumptiveSoil, *, at_rest: bool = False,
@@ -237,11 +242,10 @@ def analyse(geometry: _Geometry, soil: PresumptiveSoil, *, at_rest: bool = False
     """One load case, per lineal foot, moments about the toe.
 
     ``soil`` is the **retained** material — it sets the pressure on the stem. ``base`` is
-    what the footing actually **bears on**, and it sets the friction, the passive term and
-    the allowable bearing. They are usually the same and here they are not: these footings
-    sit on 42" of replacement stone, and sliding happens at that interface, not against the
-    silty gravel behind the wall. Defaults to ``soil`` so a wall bearing on its own subgrade
-    needs no second argument.
+    what the footing actually **bears on**, and it sets the friction (or a clay's or silt's
+    cohesion) and the allowable bearing. They are usually the same; a
+    footing on a stone bed slides on the stone, not on the soil behind the wall.
+    Defaults to ``soil`` so a wall bearing on its own subgrade needs no second argument.
 
     Kept a free function taking plain numbers so the oracle test can drive it straight from
     the hand calc's own table without building a model.
@@ -254,14 +258,15 @@ def analyse(geometry: _Geometry, soil: PresumptiveSoil, *, at_rest: bool = False
     # lateral surcharge at its own arm.
     earth = 0.5 * efp * height * height
     lateral = surcharge.lateral_plf if surcharge else 0.0
-    thrust = earth + lateral
-    # A fixed-base column's own base moment is delivered INTO the wall top and is taken as
-    # overturning whichever way it points: wind reverses, so the sign that would help in
-    # one direction hurts in the other, and a screening calculation takes the one that
-    # hurts. It is not a thrust, so it does not enter the SLIDING demand.
+    shear = surcharge.shear_plf if surcharge else 0.0
+    thrust = earth + lateral + shear
+    # A fixed-base column's base moment and shear are delivered INTO the wall top and are
+    # taken as overturning whichever way they point: wind reverses. The moment is not a
+    # thrust, so only the shear enters the SLIDING demand.
     m_earth = earth * height / 3.0
     m_lateral = lateral * (surcharge.lateral_arm_ft if surcharge else 0.0)
-    m_column = abs(surcharge.moment_plf if surcharge else 0.0)
+    m_column = (abs(surcharge.moment_plf if surcharge else 0.0)
+                + shear * (geometry.stem_height_ft + geometry.footing_depth_ft))
     overturning = m_earth + m_lateral + m_column
 
     # Dead load only. IBC Table 1806.2 footnote a applies the friction coefficient to the
@@ -271,15 +276,12 @@ def analyse(geometry: _Geometry, soil: PresumptiveSoil, *, at_rest: bool = False
                * CONCRETE_UNIT_WEIGHT_PCF)
     # The column of soil standing on the heel — the term the heel exists for, and the one a
     # footing centred on its stem throws away half of.
-    on_heel = geometry.heel_ft * geometry.stem_height_ft * soil_pcf
-    # A column on the wall top is vertical load like any other: it presses the footing
-    # down, so it helps friction and it helps the restoring moment. Its own BASE MOMENT
-    # does not — that is added to the overturning side below.
+    # Only up to the soil's own top: a stem may stand above what it retains.
+    on_heel = geometry.heel_ft * geometry.soil_on_heel_ft * soil_pcf
+    # A column's dead load presses the footing down, so it helps friction and the
+    # restoring moment.
     column = surcharge.axial_plf if surcharge else 0.0
     weight = stem + footing + on_heel + column
-
-    passive = 0.5 * base.lateral_bearing_psf_per_ft * geometry.toe_embedment_ft ** 2
-    resistance = base.friction_coefficient * weight + passive
 
     r_footing = footing * geometry.footing_width_ft / 2.0
     r_stem = stem * (geometry.toe_ft + geometry.stem_thickness_ft / 2.0)
@@ -289,10 +291,24 @@ def analyse(geometry: _Geometry, soil: PresumptiveSoil, *, at_rest: bool = False
 
     # Resultant location, eccentricity from the footing's centre, and the trapezoidal
     # bearing pressure at the toe.
-    arm = (resisting - overturning) / weight if weight else 0.0
-    eccentricity = geometry.footing_width_ft / 2.0 - arm
-    bearing = (weight / geometry.footing_width_ft
-               * (1.0 + 6.0 * eccentricity / geometry.footing_width_ft))
+    def toe_pressure(live: float) -> tuple[float, float, float]:
+        load = weight + live
+        restoring = resisting + live * (surcharge.arm_ft if surcharge else 0.0)
+        e = geometry.footing_width_ft / 2.0 - (
+            (restoring - overturning) / load if load else 0.0)
+        return (load / geometry.footing_width_ft
+                * (1.0 + 6.0 * e / geometry.footing_width_ft)), load, e
+
+    bearing, bearing_load, bearing_e = toe_pressure(0.0)
+    eccentricity = bearing_e
+    if surcharge is not None and surcharge.live_plf > 0.0:
+        bearing, bearing_load, bearing_e = max(
+            (bearing, bearing_load, bearing_e), toe_pressure(surcharge.live_plf))
+
+    # IBC §1806.3.1 lets the lateral bearing add to the sliding resistance.
+    passive = 0.5 * soil.lateral_bearing_psf_per_ft * geometry.toe_embedment_ft ** 2
+    contact = contact_width_ft(geometry.footing_width_ft, eccentricity)
+    resistance = base.sliding_resistance(weight, contact) + passive
 
     return _Case(
         label=("at-rest" if at_rest else "active") + f" {efp:.0f} psf/ft, soil {soil_pcf:.0f} pcf",
@@ -300,11 +316,12 @@ def analyse(geometry: _Geometry, soil: PresumptiveSoil, *, at_rest: bool = False
         thrust_plf=thrust, weight_plf=weight, resistance_plf=resistance,
         resisting_moment=resisting, overturning_moment=overturning,
         bearing_psf=bearing, eccentricity_ft=eccentricity,
+        bearing_load_plf=bearing_load, bearing_eccentricity_ft=bearing_e,
         surcharge=surcharge,
-        terms=dict(earth=earth, lateral=lateral, stem=stem, footing=footing, heel=on_heel,
-                   column=column, passive=passive, m_earth=m_earth, m_lateral=m_lateral,
-                   m_column=m_column, r_footing=r_footing, r_stem=r_stem, r_heel=r_heel,
-                   r_column=r_column),
+        terms=dict(earth=earth, lateral=lateral, shear=shear, stem=stem, footing=footing,
+                   heel=on_heel, column=column, passive=passive, contact=contact,
+                   m_earth=m_earth, m_lateral=m_lateral, m_column=m_column,
+                   r_footing=r_footing, r_stem=r_stem, r_heel=r_heel, r_column=r_column),
     )
 
 
@@ -366,7 +383,8 @@ def _stem_section(geometry: _Geometry, case: _Case, fc_psi: float | None = None
       the number is carried only to say how far outside;
     * reinforced, ACI 318-19 §22.3 — ``Mn = As fy (d - a/2)``, ``a = As fy / (0.85 f'c b)``,
       ``phi = 0.90`` for the tension-controlled section this is (checked below);
-    * demand ``Mu = 1.6 M``, IBC 2018 §1605.2 / ASCE 7-16 §2.3.1 on H.
+    * demand ``Mu = 1.6 M``, IBC 2018 §1605.2 / ASCE 7-16 §2.3.1 on H, plus a column's own
+      moment and shear at strength level (1.0W, or 1.6L on a guard) where one stands on it.
 
     **This is the one row in the module that is factored, and that is deliberate.** IBC 2018
     §1807.2.3 is explicit that the FS 1.5 against sliding and overturning is a SERVICE-level
@@ -382,7 +400,9 @@ def _stem_section(geometry: _Geometry, case: _Case, fc_psi: float | None = None
     stem_ft = geometry.retained_height_ft - geometry.footing_depth_ft
     service = (0.5 * case.efp_psf_per_ft * stem_ft ** 2 * stem_ft / 3.0
                + (case.surcharge.stem_moment_plf if case.surcharge else 0.0))
-    demand = EARTH_PRESSURE_LOAD_FACTOR * service
+    # 1.6H on the soil with 1.0W (or the guard's 1.6L) on the columns' M + V h.
+    column = case.surcharge.stem_strength_plf if case.surcharge else 0.0
+    demand = EARTH_PRESSURE_LOAD_FACTOR * service + column
     moment_steps = W.stem_moment(case, stem_ft, service, demand, EARTH_PRESSURE_LOAD_FACTOR)
 
     b_in = 12.0
@@ -498,283 +518,6 @@ def bar_count_for_roles(spec: object, roles: tuple[str, ...]) -> tuple[int, int,
     return None
 
 
-def footing_states(geometry: _Geometry, case: _Case) -> tuple[LimitState, ...]:
-    """Toe flexure, heel flexure and one-way shear on the footing STRIP.
-
-    **These footings have a 4'-0" toe and nothing graded it.** ``_limit_states`` computed the
-    bearing pressure under the strip and never asked whether the strip could carry it — which
-    is a stability analysis of a rigid body, not a design of the concrete in it. A 4'-0"
-    cantilever under 1,275 psf is a real flexural member, and the answer as PLAIN concrete is
-    5x over: this is not a formality that passes on inspection.
-
-    Same convention as :func:`stem_flexure` and for the same reason: the safety factors above
-    are SERVICE-level per IBC §1807.2.3, and section strength is the separate question
-    §1605.2 governs, so only these rows carry ``EARTH_PRESSURE_LOAD_FACTOR``.
-
-    **Two deliberate conservatisms, each of which removes a load-factor argument rather than
-    winning one.**
-
-    * The **toe** is designed for the upward soil pressure ALONE. The footing's own weight
-      (and any soil over the toe) pushes down and relieves it, and is dropped. Keeping it
-      would mean factoring a *relieving* dead load, which ASCE 7 takes at 0.9 and this module
-      has no combination machinery for; dropping it costs about 8% of the moment and costs no
-      argument at all.
-    * The **heel** is designed for the downward soil column and concrete ALONE, with the
-      upward bearing pressure under it dropped. That is the mirror image and the standard
-      one: the heel's job is to hold a column of earth down, and the pressure that would
-      help is the pressure that vanishes exactly when the wall starts to rotate.
-
-    The critical section for flexure is the face of the stem (ACI 318-19 §13.2.7.1(a), a
-    concrete wall). For one-way shear it is ``d`` from that face for a reinforced section and
-    ``h`` from it for a plain one (§14.5.5.2(a)), which is what the two branches differ by.
-    """
-    toe_ft, heel_ft = geometry.toe_ft, geometry.heel_ft
-    width_ft, depth_ft = geometry.footing_width_ft, geometry.footing_depth_ft
-    if width_ft <= 0.0 or depth_ft <= 0.0:
-        return ()
-
-    fc_psi = geometry.specified_fc_psi or PRESUMPTIVE_FC_PSI
-    fc_note = (f"f'c {fc_psi:,.0f} psi" if geometry.specified_fc_psi
-               else f"f'c {fc_psi:,.0f} psi PRESUMPTIVE (no mix specified)")
-    h_in = depth_ft * 12.0
-    cover_in = _footing_cover_in(geometry)
-
-    # The trapezoid, toe end first. ``case.bearing_psf`` is q at the TOE; the heel end
-    # follows from the same eccentricity with the sign flipped.
-    q_toe = case.bearing_psf
-    q_heel = (case.weight_plf / width_ft
-              * (1.0 - 6.0 * case.eccentricity_ft / width_ft))
-    slope = (q_toe - q_heel) / width_ft            # psf per foot, falling toward the heel
-
-    # --- toe: cantilever about the front face of the stem, upward pressure only ----------
-    q_face = q_toe - slope * toe_ft
-    toe_service = (q_face * toe_ft * toe_ft / 2.0
-                   + 0.5 * (q_toe - q_face) * toe_ft * (2.0 * toe_ft / 3.0))
-    toe_demand = EARTH_PRESSURE_LOAD_FACTOR * toe_service
-
-    # --- heel: the soil column and the concrete over it, bearing pressure dropped --------
-    stem_height_ft = geometry.retained_height_ft - depth_ft
-    soil_on_heel = heel_ft * stem_height_ft * case.soil_pcf
-    concrete_on_heel = heel_ft * depth_ft * CONCRETE_UNIT_WEIGHT_PCF
-    heel_service = (soil_on_heel + concrete_on_heel) * heel_ft / 2.0
-    heel_demand = EARTH_PRESSURE_LOAD_FACTOR * heel_service
-
-    toe_bars = bar_for_roles(geometry.footing_reinforcement, ("bottom-x", "bottom-y"))
-    heel_bars = bar_for_roles(geometry.footing_reinforcement, ("top-x", "top-y"))
-
-    toe_capacity, toe_how, toe_cap_steps = _footing_flexural_capacity(
-        h_in, fc_psi, toe_bars, cover_in)
-    heel_capacity, heel_how, heel_cap_steps = _footing_flexural_capacity(
-        h_in, fc_psi, heel_bars, cover_in)
-
-    # --- one-way shear on the toe (the heel's one-way shear is not graded) ------------
-    if toe_bars is not None:
-        depth_in = h_in - cover_in - _BAR[toe_bars[0]].diameter_in / 2.0
-        offset_ft = min(depth_in / 12.0, toe_ft)
-        # ACI 318-19 §22.5.5.1: Vc = 2 lambda sqrt(f'c) b d, phi 0.75 (Table 21.2.1).
-        shear_capacity = 0.75 * 2.0 * fc_psi ** 0.5 * 12.0 * depth_in
-        shear_how = (f"ACI 318-19 §22.5.5.1 Vc = 2 lambda sqrt(f'c) b d, phi 0.75, at d "
-                     f"{depth_in:.2f}\" from the stem face — {fc_note}")
-        shear_cap_steps = (
-            Step("d", "effective depth of the footing", depth_in, "in",
-                 "h - cover - d_b / 2",
-                 f"{num(h_in)} - {num(cover_in)} - {num(_BAR[toe_bars[0]].diameter_in)} / 2"),
-            Step("phi Vc", "design one-way shear strength per foot", shear_capacity, "lb/ft",
-                 "0.75 x 2 sqrt(f'c) x 12 d", f"0.75 x 2 x sqrt({num(fc_psi)}) x 12 x "
-                 f"{num(depth_in)}", "ACI 318-19 §22.5.5.1, phi from Table 21.2.1"))
-    else:
-        plain_h_in = max(h_in - _PLAIN_SOIL_CAST_DEDUCTION_IN, 0.0)
-        offset_ft = min(plain_h_in / 12.0, toe_ft)
-        # ACI 318-19 §14.5.5.1(a): Vn = (4/3) lambda sqrt(f'c) b h, phi 0.60.
-        shear_capacity = 0.60 * (4.0 / 3.0) * fc_psi ** 0.5 * 12.0 * plain_h_in
-        shear_how = (f"ACI 318-19 §14.5.5.1(a) PLAIN, Vn = (4/3) lambda sqrt(f'c) b h, phi "
-                     f"0.60, at h {plain_h_in:.1f}\" from the stem face — §14.5.1.7 takes 2\" "
-                     f"off a footing cast against soil — {fc_note}")
-        shear_cap_steps = (
-            Step("phi Vn", "design one-way shear strength per foot, plain footing",
-                 shear_capacity, "lb/ft", "0.60 x (4/3) sqrt(f'c) x 12 h",
-                 f"0.60 x (4/3) x sqrt({num(fc_psi)}) x 12 x {num(plain_h_in)}",
-                 "ACI 318-19 §14.5.5.1(a); thickness less 2 in per §14.5.1.7"),)
-    cut_ft = toe_ft - offset_ft
-    q_cut = q_toe - slope * cut_ft
-    shear_demand = EARTH_PRESSURE_LOAD_FACTOR * 0.5 * (q_toe + q_cut) * cut_ft
-    pressure_steps = (
-        Step("q_toe", "soil pressure at the toe", q_toe, "psf", source="the bearing row"),
-        Step("q_heel", "soil pressure at the heel end", q_heel, "psf",
-             "W / B (1 - 6 e / B)", f"{num(case.weight_plf)} / {num(width_ft)} x (1 - 6 x "
-             f"{num(case.eccentricity_ft)} / {num(width_ft)})"),
-        Step("slope", "fall of pressure toward the heel", slope, "psf/ft",
-             "(q_toe - q_heel) / B", f"({num(q_toe)} - {num(q_heel)}) / {num(width_ft)}"))
-    toe_steps = (
-        *pressure_steps,
-        Step("q_face", "pressure at the stem face", q_face, "psf", "q_toe - slope b_toe",
-             f"{num(q_toe)} - {num(slope)} x {num(toe_ft)}"),
-        Step("M_toe", "service moment of the upward pressure on the toe", toe_service,
-             "ft-lb/ft", "q_face b^2 / 2 + (q_toe - q_face) b^2 / 3",
-             f"{num(q_face)} x {num(toe_ft)}^2 / 2 + ({num(q_toe)} - {num(q_face)}) x "
-             f"{num(toe_ft)}^2 / 3", "the footing's own weight is dropped (conservative)"),
-        Step("M_u", "factored toe moment, 1.6 on the earth side", toe_demand, "ft-lb/ft",
-             "1.6 M_toe", f"{EARTH_PRESSURE_LOAD_FACTOR:g} x {num(toe_service)}",
-             "IBC 2018 §1605.2 / ASCE 7-16 §2.3.1 on H"),
-        *toe_cap_steps)
-    heel_steps = (
-        Step("W_soil", "soil column on the heel, per foot of wall", soil_on_heel, "plf",
-             "b_heel h_s gamma", f"{num(heel_ft)} x {num(stem_height_ft)} x {num(case.soil_pcf)}"),
-        Step("W_conc", "footing concrete over the heel", concrete_on_heel, "plf",
-             "b_heel d 150", f"{num(heel_ft)} x {num(depth_ft)} x 150"),
-        Step("M_heel", "service moment of the heel's own load about the stem face",
-             heel_service, "ft-lb/ft", "(W_soil + W_conc) b_heel / 2",
-             f"({num(soil_on_heel)} + {num(concrete_on_heel)}) x {num(heel_ft)} / 2",
-             "the upward soil pressure under the heel is dropped (conservative)"),
-        Step("M_u", "factored heel moment", heel_demand, "ft-lb/ft", "1.6 M_heel",
-             f"{EARTH_PRESSURE_LOAD_FACTOR:g} x {num(heel_service)}",
-             "IBC 2018 §1605.2 / ASCE 7-16 §2.3.1 on H"),
-        *heel_cap_steps)
-    shear_steps = (
-        *pressure_steps,
-        Step("x_cut", "distance of the critical section from the stem face", offset_ft * 12.0,
-             "in", source="d (reinforced) or h less 2 in (plain), ACI 318-19 §22.5.5.1 / "
-                          "§14.5.5.2(a)"),
-        Step("q_cut", "pressure at the critical section", q_cut, "psf",
-             "q_toe - slope (b_toe - x_cut)", f"{num(q_toe)} - {num(slope)} x {num(cut_ft)}"),
-        Step("V_u", "factored shear per foot at the critical section", shear_demand, "lb/ft",
-             "1.6 (q_toe + q_cut) (b_toe - x_cut) / 2",
-             f"1.6 x ({num(q_toe)} + {num(q_cut)}) x {num(cut_ft)} / 2"),
-        *shear_cap_steps)
-
-    return (
-        LimitState("toe flexure", toe_demand, toe_capacity, "ft-lb/ft",
-                   f"ACI 318-19 §13.2.7.1 at the stem face, strength design at 1.6H over a "
-                   f"{toe_ft:.2f}' toe — {toe_how}, {fc_note}",
-                   combination=W.STRENGTH[0], combination_factors=W.STRENGTH[1],
-                   working=toe_steps),
-        LimitState("heel flexure", heel_demand, heel_capacity, "ft-lb/ft",
-                   f"ACI 318-19 §13.2.7.1 at the stem face, strength design at 1.6H on a "
-                   f"{heel_ft:.2f}' heel carrying {stem_height_ft:.2f}' of soil at "
-                   f"{case.soil_pcf:.0f} pcf — {heel_how}, {fc_note}",
-                   combination=W.STRENGTH[0], combination_factors=W.STRENGTH[1],
-                   working=heel_steps),
-        LimitState("footing one-way shear", shear_demand, shear_capacity, "lb/ft",
-                   shear_how, combination=W.STRENGTH[0], combination_factors=W.STRENGTH[1],
-                   working=shear_steps),
-    )
-
-
-def _footing_cover_in(geometry: _Geometry) -> float:
-    """Clear cover to the footing mat: its own schedule, else the mix, else ACI's 3".
-
-    **The stem's cover is deliberately not a fallback here.** It used to be — this read
-    ``geometry.specified_cover_in`` second — which was harmless only while that field was the
-    mix's figure and so shared by both. Now that it is the WALL's own per-face number, using
-    it on the footing would hand a formed stem's 2" to a mat cast against soil and quietly
-    lengthen the lever arm on the toe.
-    """
-    spec = geometry.footing_reinforcement
-    authored = getattr(spec, "cover", None) if spec is not None else None
-    if authored is not None:
-        return float(authored.inches)
-    if geometry.footing_mix_cover_in is not None:
-        return geometry.footing_mix_cover_in
-    return _FOOTING_COVER_IN
-
-
-def material_inputs(geometry: _Geometry) -> tuple[tuple[str, float, str, float | None], ...]:
-    """``(name, value, unit, tolerance)`` for every MATERIAL term the capacities consume.
-
-    ** THIS EXISTS BECAUSE THE FINGERPRINT DID NOT COVER THE DESIGN. ** ``retaining_wall``'s
-    ``inputs`` tuple was geometry and soil only, so editing ``W-SG-E2``'s mix from 5,000 psi
-    to 4,000 moved four capacities, left ``Status.OK`` standing and left the fingerprint
-    hash unchanged at ``22c251adaa8b0ba0`` — a pinned seal surviving a change to the very
-    concrete it was a statement about. The governing limit state there is *sliding*, which
-    no material term touches, so the two-decimal ratio tripwire could not move either.
-
-    A bar number, a spacing and a cover are the same class of input: each is a term in
-    :func:`reinforced_flexure`, and each can be edited in a plan file without any geometry
-    moving. ``deck_post._inputs`` is the shape copied here.
-
-    Missing is written as ``-1.0`` rather than omitted, so "no mat authored" and "a #5 mat"
-    are different fingerprints — an omitted Quantity would make them the same.
-    """
-    stem = bar_for_roles(geometry.stem_reinforcement, ("vertical",))
-    if stem is None:
-        stem = parse_reinforcement(geometry.vertical_reinforcement)
-    toe = bar_for_roles(geometry.footing_reinforcement, ("bottom-x", "bottom-y"))
-    heel = bar_for_roles(geometry.footing_reinforcement, ("top-x", "top-y"))
-
-    def pair(prefix: str, parsed: tuple[int, float] | None):
-        bar, spacing = (float(parsed[0]), parsed[1]) if parsed else (-1.0, -1.0)
-        return ((f"{prefix}_bar", bar, "bar no.", None),
-                (f"{prefix}_spacing", spacing, "in", 0.25))
-
-    return (
-        ("fc", float(geometry.specified_fc_psi or PRESUMPTIVE_FC_PSI), "psi", 1.0),
-        ("fy", REINFORCEMENT_FY_PSI, "psi", 1.0),
-        ("stem_cover", float(geometry.specified_cover_in if geometry.specified_cover_in
-                             is not None else -1.0), "in", 0.01),
-        ("footing_cover", _footing_cover_in(geometry), "in", 0.01),
-        *pair("stem", stem), *pair("toe", toe), *pair("heel", heel),
-    )
-
-
-def _footing_flexural_capacity(h_in: float, fc_psi: float, parsed: tuple[int, float] | None,
-                               cover_in: float) -> tuple[float, str, tuple[Step, ...]]:
-    """``(phi*Mn ft-lb/ft, how)`` — reinforced where a mat is authored, PLAIN where none is.
-
-    **Plain is what the model actually says, and it is not a formality.** ACI 318-19 §14.1.4
-    permits a plain concrete footing, so a mat this engine cannot read is graded as the plain
-    section it then is, and reported OVER if the plain section will not carry the moment —
-    which on a 4'-0" toe it will not, by a factor of five. That is the honest reading: an
-    INCOMPLETE here would say "the model is silent", where the truth is "the model is silent
-    AND the section that silence implies does not work".
-    """
-    if parsed is None:
-        plain_h_in = max(h_in - _PLAIN_SOIL_CAST_DEDUCTION_IN, 0.0)
-        section = 12.0 * plain_h_in ** 2 / 6.0
-        capacity = 0.60 * 5.0 * fc_psi ** 0.5 * section / 12.0
-        return capacity, (f"PLAIN — no mat authored on this Footing, so §14.5.2.1(a) "
-                          f"Mn = 5 lambda sqrt(f'c) Sm on a 12\" x {plain_h_in:.1f}\" gross "
-                          f"section (§14.5.1.7 takes 2\" off a pour cast against soil)"), \
-            W.plain_section(plain_h_in, fc_psi, capacity,
-                            "ACI 318-19 §14.5.2.1(a), thickness less 2 in per §14.5.1.7")
-    return _reinforced_section(h_in, fc_psi, parsed, cover_in,
-                               default_cover_in=_FOOTING_COVER_IN)
-
-
-def _limit_states(case: _Case, geometry: _Geometry, soil: PresumptiveSoil,
-                  base: PresumptiveSoil | None = None) -> tuple[LimitState, ...]:
-    """Stability, stem and footing rows, all in the demand/capacity convention (> 1 is over)."""
-    base = base or soil
-    flexure_demand, flexure_capacity, flexure_how, flexure_steps = _stem_section(
-        geometry, case)
-    service = dict(combination=W.SERVICE[0], combination_factors=W.SERVICE[1])
-    return (
-        LimitState("sliding", REQUIRED_FS, case.fs_sliding, "", "IRC R404.4",
-                   is_safety_factor=True, working=W.sliding(case, geometry, base), **service),
-        LimitState("overturning", REQUIRED_FS, case.fs_overturning, "", "IRC R404.4",
-                   is_safety_factor=True, working=W.overturning(case, geometry), **service),
-        LimitState("bearing", case.bearing_psf, base.allowable_bearing_psf, "psf",
-                   f"IBC Table 1806.2 class {base.ibc_class}",
-                   working=W.bearing(case, geometry, base.allowable_bearing_psf,
-                                     base.ibc_class), **service),
-        # Outside the middle third the heel lifts and the trapezoid above stops describing
-        # the real pressure distribution, so this is a validity check on the row above it as
-        # much as a limit state of its own.
-        LimitState("eccentricity", abs(case.eccentricity_ft),
-                   geometry.footing_width_ft / 6.0, "ft", "kern of the base (B/6)",
-                   working=W.eccentricity(case, geometry), **service),
-        # The SECTION, not the base. Everything above it is a stability question about a
-        # rigid body; this is the only row that asks whether the concrete can carry the
-        # moment the soil puts in it, and it is the row a base restraint does not help.
-        LimitState("stem flexure", flexure_demand, flexure_capacity, "ft-lb/ft",
-                   f"ACI 318 strength design at 1.6H — {flexure_how}",
-                   combination=W.STRENGTH[0], combination_factors=W.STRENGTH[1],
-                   working=flexure_steps),
-        # The FOOTING as a section, which is the other half of the same omission the row
-        # above closed for the stem: a 4'-0" toe under a thousand-odd psf is a cantilever,
-        # and nothing here had ever asked whether it carries.
-    ) + footing_states(geometry, case)
-
-
 def _base_interface(ctx: EngineeringContext, wall) -> PresumptiveSoil | None:  # type: ignore[no-untyped-def]
     """What the footing under this wall actually bears on.
 
@@ -886,6 +629,7 @@ def _geometry(ctx: EngineeringContext, wall) -> tuple[_Geometry | None, list[str
         footing_depth_ft=depth_ft,
         toe_ft=toe_ft,
         heel_ft=heel_ft,
+        toe_embedment_ft=toe_cover_ft(ctx, wall, toe_ft, thickness_ft),
         vertical_reinforcement=getattr(wall, "vertical_reinforcement", None),
         stem_reinforcement=getattr(wall, "reinforcement", None),
         footing_reinforcement=getattr(footing, "reinforcement", None),
@@ -902,7 +646,6 @@ def _geometry(ctx: EngineeringContext, wall) -> tuple[_Geometry | None, list[str
         # between them differs by 20%.
         retained_height_ft=wall.unbalanced_fill.meters / _M_PER_FT + depth_ft,
     ), []
-
 
 
 def _heelward_offset(ctx: EngineeringContext, wall, footing) -> tuple[float, str | None]:  # type: ignore[no-untyped-def]

@@ -22,7 +22,7 @@ from typehaus.resolve.ceiling_over import (
 )
 from typehaus.resolve.column_top import apply_column_top
 from typehaus.resolve.drain_tile import clear_of_pours, drain_tile_solids, resolved_spec
-from typehaus.resolve.framing.profiles import cross_section, post_outline
+from typehaus.resolve.framing.profiles import CrossSection, cross_section, post_outline
 from typehaus.resolve.framing.solver import band_axis
 from typehaus.resolve.geometry import polygon_area, rect_between
 from typehaus.resolve.model import (
@@ -465,10 +465,9 @@ def _resolve_footing(model: ResolvedModel, footing: Footing, storey: str) -> Res
     post = model.plan.by_tag(footing.under)
     if not isinstance(post, Post):
         return None
-    half = footing.width.meters / 2
-    x, y = post.position.xy_m
-    outline = [(x - half, y - half), (x + half, y - half),
-               (x + half, y + half), (x - half, y + half)]
+    outline = post_outline(post.position.xy_m, CrossSection(
+        "round" if footing.plan_shape == "round" else "rect",
+        footing.width.meters, footing.width.meters))
     storey_def = model.plan.storey(storey)
     assert storey_def is not None
     # An authored underside wins over the storey datum: that is the belled-pier case, where

@@ -23,19 +23,14 @@ from typehaus.engineering.srw_scope import R404_4_FILL_LIMIT_FT
 from typehaus.engineering.srw_tiers import TIER_FACTOR, Tier, _direction, _footprint
 
 _M_PER_FT = 0.3048
-#: House clearance (NOT a maker's number): concentrated gutter water must land at least this far
-#: off a wall's toe, on an erosion-protected pad (AB Table 2.1, p.16: "When moisture is present,
-#: extra precautions may be required" - the pad is that precaution), within ``TOE_ZONE_FT``.
-#: The reviewer's 3'-0" (A2-F8) was not AB's either; the owner relaxed it 2026-11-24.
-TOE_CLEAR_FT = 1.5
+#: Roof water landing this near a wall's toe is graded: on an erosion-protected pad (AB Table
+#: 2.1, p.16: "When moisture is present, extra precautions may be required") and at least the
+#: house's own ``SrwChartSection.toe_clearance`` off the toe.
 TOE_ZONE_FT = 10.0
 #: A ground-level object no more than this proud (m, 4") counts as the splash pad.
 PAD_MAX_PROUD_M = 0.1016
-#: How far a free-ended gutter's water travels past its lip before it lands. Not modelled: a
-#: stated assumption, by hand (notes/raised_garden_srw.md §10): 17 gpm design in the 4" x 3"
-#: channel at 1/4 in/ft (Manning n 0.012) runs 0.645" deep at 2.11 ft/s and falls ~28" (channel
-#: floor to the basin dish): 0.38 s, 0.80 ft out.
-THROW_FT = 0.8
+#: Manning's n of a formed metal channel (the note's §10), cfs per gpm, and ft/s2.
+_MANNING_N, _CFS_PER_GPM, _G = 0.012, 1.0 / 448.83, 32.2
 #: A trim run whose underside is within this of a wall's top is seated on it.
 _SEAT_TOL_M = 0.15
 
@@ -125,26 +120,89 @@ def _face_side(ctx: EngineeringContext, here):  # type: ignore[no-untyped-def]
     return (-uy, ux) if (sx - mid[0]) * -uy + (sy - mid[1]) * ux > 0 else (uy, -ux)
 
 
-def _toe_discharges(ctx: EngineeringContext, shape, here, face):  # type: ignore[no-untyped-def]
-    """What is wrong with where yard-side water lands, as sentences: a free-ended gutter's lip plus
-    ``THROW_FT`` along its last leg, or a leader's foot, inside ``TOE_ZONE_FT`` of the toe. It
-    must land >= TOE_CLEAR_FT off the wall AND on a flat ground-level pad."""
-    from shapely.geometry import Point, Polygon
+def channel_velocity_fps(flow_gpm: float, width_in: float, depth_in: float,
+                         fall_in_per_ft: float) -> float:
+    """Manning's velocity at normal depth in a rectangular channel (brim full at most)."""
+    if min(flow_gpm, width_in, depth_in, fall_in_per_ft) <= 0.0:
+        return 0.0
+    b = width_in / 12.0
+
+    def velocity(y: float) -> float:
+        radius = b * y / (b + 2.0 * y)
+        return 1.486 / _MANNING_N * radius ** (2.0 / 3.0) * (fall_in_per_ft / 12.0) ** 0.5
+
+    lo, hi = 0.0, depth_in / 12.0
+    for _ in range(40):
+        mid = (lo + hi) / 2.0
+        lo, hi = (mid, hi) if velocity(mid) * b * mid < flow_gpm * _CFS_PER_GPM else (lo, mid)
+    return velocity(hi)
+
+
+def throw_ft(ctx: EngineeringContext, gutter, pads) -> float | None:  # type: ignore[no-untyped-def]
+    """How far past its lip a free-ended gutter's water lands: the channel's velocity over the
+    fall to the pad or ground under the lip. ``None`` where the run states no flow or fall."""
+    from shapely.geometry import Point
+
+    from typehaus.resolve.site_surface import ground_surface
+
+    if not gutter.design_flow_gpm or not gutter.fall_in_per_ft:
+        return None
+    speed = channel_velocity_fps(gutter.design_flow_gpm, gutter.thickness.inches,
+                                 gutter.depth.inches, gutter.fall_in_per_ft)
+    lip = gutter.path[-1].xy_m
+    tops = [top for _tag, poly, top in pads if poly.contains(Point(lip))]
+    ground = max(tops) if tops else ground_surface(ctx.model).z_at(*lip)
+    drop = (gutter.top_elevation.meters - gutter.depth.meters - ground) / _M_PER_FT
+    return speed * math.sqrt(2.0 * max(drop, 0.0) / _G)
+
+
+def _pads(ctx: EngineeringContext) -> list:
+    """``(tag, footprint, top m)`` of everything flat and low enough to be a splash pad."""
+    from shapely.geometry import Polygon
+
+    return [(o.tag, Polygon(o.footprint), o.body_z1_m) for o in ctx.model.canvas_objects
+            if len(o.footprint) >= 3 and o.body_z1_m is not None and o.body_z0_m is not None
+            and o.body_z1_m - o.body_z0_m <= PAD_MAX_PROUD_M]
+
+
+def _toe_condition(ctx: EngineeringContext, shape, here, face, clear) -> Condition:  # type: ignore[no-untyped-def]
+    """Where yard-side water lands within ``TOE_ZONE_FT`` of the toe: a free-ended gutter's
+    lip plus its throw along the last leg (a lip in the zone with no throw is unanswerable), or
+    a leader's foot. On a flat ground-level pad, and
+    ``clear`` (the house's ``toe_clearance``) off the wall."""
+    from shapely.geometry import Point
 
     from typehaus.model.trim import Downspout, Gutter
 
+    name = "water landed clear of the toe"
+    row = ((f"lands >= {clear.inches:g}\" off the toe on" if clear is not None else "lands on")
+           + " an erosion-protected pad")
+    if face is None:
+        return Condition(name, row, "yard side not established", None)
     (ax, ay), _ = here.axis
-    pads = [(o.tag, Polygon(o.footprint)) for o in ctx.model.canvas_objects
-            if len(o.footprint) >= 3 and o.body_z1_m is not None and o.body_z0_m is not None
-            and o.body_z1_m - o.body_z0_m <= PAD_MAX_PROUD_M]
+    pads = _pads(ctx)
     problems: list[str] = []
+    throws: list[float] = []
+    unread: list[str] = []
+    near = False
     for el in ctx.plan.all_elements():
         if isinstance(el, Gutter) and len(el.path) >= 2:
             if el.downspout_ref is not None:    # it lets go at a leader, tested below
                 continue
             (px, py), (qx, qy) = el.path[-2].xy_m, el.path[-1].xy_m
             run = math.hypot(qx - px, qy - py) or 1.0
-            throw = THROW_FT * _M_PER_FT
+            thrown = throw_ft(ctx, el, pads)
+            if thrown is None:
+                # In front of the wall, or behind it and thrown toward its face.
+                if (shape.distance(Point(qx, qy)) / _M_PER_FT <= TOE_ZONE_FT
+                        and max((qx - ax) * face[0] + (qy - ay) * face[1],
+                                (qx - px) * face[0] + (qy - py) * face[1]) > 0.0):
+                    gaps = [n for n in ("design_flow_gpm", "fall_in_per_ft")
+                            if not getattr(el, n)]
+                    unread.append(f"{el.tag} states no {' or '.join(gaps)}")
+                continue
+            throws.append(thrown)
+            throw = thrown * _M_PER_FT
             xy = (qx + (qx - px) / run * throw, qy + (qy - py) / run * throw)
         elif isinstance(el, Downspout):
             xy = el.position.xy_m
@@ -155,11 +213,22 @@ def _toe_discharges(ctx: EngineeringContext, shape, here, face):  # type: ignore
         off = shape.distance(Point(xy)) / _M_PER_FT
         if off > TOE_ZONE_FT:
             continue
-        if off < TOE_CLEAR_FT:
+        near = True
+        if clear is not None and off < clear.feet:
             problems.append(f"{el.tag} lands {off:.1f}' off the toe")
-        elif not any(poly.contains(Point(xy)) for _tag, poly in pads):
+        elif not any(poly.contains(Point(xy)) for _tag, poly, _top in pads):
             problems.append(f"{el.tag} lands {off:.1f}' off the toe on no splash pad")
-    return problems
+    if throws:
+        far = sorted({f"{t:.1f}'" for t in throws})
+        row += f" (a gutter's water lands {' to '.join((far[0], far[-1])[:len(far)])} past its lip)"
+    if unread and not problems:
+        return Condition(name, row, "; ".join(unread) + ", so where its water lands is not known",
+                         None)
+    if near and clear is None and not problems:
+        return Condition(name, row, "water lands near the toe and the chart states no "
+                                    "toe_clearance", None)
+    return Condition(name, row, ", ".join(problems) if problems else
+                     "none lands on the yard side", not problems)
 
 
 def _surcharge(ctx: EngineeringContext, wall, here, face, height_ft: float):  # type: ignore[no-untyped-def]
@@ -249,13 +318,7 @@ def applicability(ctx: EngineeringContext, wall, tiers: list[Tier]) -> list[Cond
         "unknown retained side" if hits is None else
         (f"{', '.join(hits)} in the retained strip" if hits else "planting terrace only"),
         None if hits is None else not hits))
-    wet = _toe_discharges(ctx, shape, resolved, face) if face is not None else None
-    out.append(Condition(
-        "water landed clear of the toe", f"lands >= {TOE_CLEAR_FT * 12:g}\" off the toe on an "
-        f"erosion-protected pad (a gutter's water lands {THROW_FT:g}' past its lip)",
-        "yard side not established" if wet is None else (", ".join(wet) if wet else
-                                                          "none lands on the yard side"),
-        None if wet is None else not wet))
+    out.append(_toe_condition(ctx, shape, resolved, face, chart.toe_clearance))
     refusal = published_refusal(ctx, wall, tiers)
     out.append(Condition("tier independence (2H)", "no same-facing taller wall within 2H",
                          refusal or "answered", refusal is None))

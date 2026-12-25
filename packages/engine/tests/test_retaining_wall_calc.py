@@ -180,6 +180,14 @@ def test_catlin_grades_the_three_court_walls_through_their_base_restraint(
         # the free-cantilever branch never computed.
         for name in ("overturning", "bearing", "eccentricity", "stem flexure"):
             assert by_name[name].ok, (tag, name, by_name[name])
+        # Each row at its own worse end of the 110-130 pcf band (free body §7d.2).
+        shear, moment = (7479.0, 13089.0) if tag == "W-SG-S" else (6411.0, 9616.0)
+        assert by_name["heel one-way shear"].demand == pytest.approx(shear, abs=1.0)
+        assert by_name["heel flexure"].demand == pytest.approx(moment, abs=1.0)
+        assert by_name["heel flexure"].citation.endswith("soil at 130 pcf")
+        assert "pcf" not in by_name["overturning"].citation
+        assert any("130 pcf for" in note and "110 pcf for the rest" in note
+                   for note in record.notes)
         # 3 -> 4 on 2026-09-18: the MATERIAL inputs joined the fingerprint. The arithmetic
         # did not move — every number asserted above is unchanged — but what a seal is
         # pinned against did, which is the same class of change and takes the same bump.
@@ -187,7 +195,8 @@ def test_catlin_grades_the_three_court_walls_through_their_base_restraint(
         # 5 -> 6 on 2026-09-21: GM active EFP 45 -> 40 (IBC Table 1610.1).
         # 6 -> 7 on 2026-11-23: the restrained wall fingerprints the court's soil basis.
         # 7 -> 8 on 2026-11-23 (review A1-09): the bearing-on-native state and its inputs.
-        assert record.basis_version == "8"
+        # 8 -> 9 on 2026-12-25: the heel's one-way shear state.
+        assert record.basis_version == "9"
 
     # Every wall the register computes is one a signoff can cover, one at a time.
     assert sorted(results[f"{KIND}/{t}"].item_id for t in ("W-SG-E2",)) == [
@@ -321,14 +330,15 @@ def test_catlins_own_columns_stand_on_walls_this_module_does_not_enumerate(
     by ``column_support/<tag>`` (``engineering/column_support.py``), reported by
     ``structural.column_on_wall_support``; the wall's own surcharge is not. If this
     assertion ever flips, the surcharge becomes live on a real wall and
-    ``_column_surcharges`` is what runs.
+    ``column_surcharges`` is what runs.
     """
     from typehaus.engineering import EngineeringContext
-    from typehaus.engineering.retaining_wall import _column_surcharges
+    from typehaus.engineering.retaining_columns import column_surcharges
+    from typehaus.engineering.retaining_wall import _retaining_walls
 
     model = catlin_model_ro
     ctx = EngineeringContext(plan=catlin_plan, model=model, soil_class="GM")
-    assert _column_surcharges(ctx) == {}
+    assert column_surcharges(ctx, _retaining_walls(ctx)) == {}
 
     from typehaus.engineering.column_support import column_support_keys
     assert column_support_keys(ctx) == ["W-SG-E1", "W-SG-W1"]

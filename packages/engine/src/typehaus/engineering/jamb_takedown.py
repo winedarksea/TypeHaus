@@ -2,32 +2,39 @@
 
 Per seat, one tributary length along the wall line — half the opening's RO plus the seat —
 the same on every storey the stack climbs. On each storey over the seat: the wall's dead
-load (``WALL_DEAD_PSF`` over its framed height at the seat's outer face), the floor strip
-its top carries (live + dead over half the way to the next joist line), and at a raked top
-the roof strip of half a rafter spacing. Where the stack crosses a floor band, the solid
-sections under the pack are found: a TJI loaded from above needs squash blocks (TJ-4000
-detail CS). Stated and read numbers a reviewer redoes by hand; oracle
+load (its assembly's own weight, ``WALL_DEAD_PSF`` at least, over its framed height at the
+seat's outer face), the floor strip its top carries (live + dead over half the way to the next
+joist line), and at a raked top the roof out to half a rafter spacing. Where the stack
+crosses a floor band, the solid sections under the pack are found: a TJI loaded from above
+needs squash blocks (TJ-4000 detail CS). Numbers a reviewer redoes by hand; oracle
 ``notes/sunken_door_band_header.md`` §5.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
+from types import SimpleNamespace
 
 from shapely.geometry import Point, Polygon
 
-from typehaus.loads import FLOOR_DEAD_LOAD_PSF, FLOOR_LIVE_LOAD_PSF, ROOF_TOTAL_LOAD_PSF
+from typehaus.loads import (
+    FLOOR_DEAD_LOAD_PSF,
+    FLOOR_LIVE_LOAD_PSF,
+    ROOF_DEAD_PSF,
+    ROOF_TOTAL_LOAD_PSF,
+)
+from typehaus.resolve.assembly_weight import dead_load_plf
 from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.geometry_walls import body_top_at, is_raked
 from typehaus.resolve.model import on_joist_line
+from typehaus.resolve.roof_snow import flat_roof_snow_psf, roof_snow_thermal_factor
 from typehaus.resolve.stacked_ladder import walls_over
 
 _IN = 0.0254
 _FT = 0.3048
-#: The truss wall's dead load, carried high (note §5 adds it up to 10.0 psf).
+#: The least a wall is taken to weigh, psf; ``ROOF_TOTAL_LOAD_PSF`` is the roof's floor.
 WALL_DEAD_PSF = 15.0
-#: Half of RF-HOUSE's 24" rafter spacing: what a gable carries of the roof.
-GABLE_ROOF_STRIP_FT = 1.0
+_ROOF_LINES = ("rafter", "roof_truss")
 _SOLID = ("sister_joist", "rim", "blocking")
 #: A floor whose joists top out within this of a wall's top is the floor that wall carries.
 _LEVEL_M = 2 * _IN
@@ -50,8 +57,8 @@ class Crossing:
 
 
 def seat_takedown(plan, model, wall, point, along, seat, tributary_m):
-    """``(terms, crossings)`` for one seat: ``point`` is its outer face on ``wall``'s line,
-    ``seat`` its (lo, hi) stations along ``along``."""
+    """``(terms, crossings, missing)`` for one seat: ``point`` is its outer face on ``wall``'s
+    line, ``seat`` its (lo, hi) stations along ``along``."""
     chain = [wall]
     while True:
         ups = [u for u, run in walls_over(plan, model.walls, chain[-1])
@@ -59,12 +66,17 @@ def seat_takedown(plan, model, wall, point, along, seat, tributary_m):
         if not ups:
             break
         chain.append(ups[0])
-    terms, levels = [], []
+    terms, levels, missing = [], [], []
     trib_ft = tributary_m / _FT
     for index, storey_wall in enumerate(chain):
         height = body_top_at(storey_wall, *point) - storey_wall.frame_base_z_m
-        terms.append(Term(f"{storey_wall.tag} dead {WALL_DEAD_PSF:g} psf x "
-                          f"{height / _IN:.3f}\"", WALL_DEAD_PSF * height / _FT * trib_ft))
+        psf = wall_dead_psf(plan, storey_wall)
+        if psf is None:
+            missing.append(f"a density for every layer of {storey_wall.tag} "
+                           f"({storey_wall.assembly})")
+            continue
+        terms.append(Term(f"{storey_wall.tag} dead {psf:.3g} psf x {height / _IN:.3f}\"",
+                          psf * height / _FT * trib_ft))
         floor = _floor_on(model, storey_wall, point)
         if floor is not None:
             strip = _edge_strip(floor, storey_wall)
@@ -74,8 +86,13 @@ def seat_takedown(plan, model, wall, point, along, seat, tributary_m):
             if index + 1 < len(chain):
                 levels.append((len(terms), floor, chain[index + 1]))
         elif index + 1 == len(chain) and is_raked(storey_wall):
-            terms.append(Term(f"gable roof strip {GABLE_ROOF_STRIP_FT:g} ft",
-                              ROOF_TOTAL_LOAD_PSF * GABLE_ROOF_STRIP_FT * trib_ft))
+            roof = gable_roof(plan, model, storey_wall, point)
+            if isinstance(roof, str):
+                missing.append(roof)
+                continue
+            psf, strip_ft = roof
+            terms.append(Term(f"gable roof strip {strip_ft:.3g} ft at {psf:.3g} psf",
+                              psf * strip_ft * trib_ft))
     crossings = []
     for count, floor, upper in levels:
         # A band is crossed by a COLUMN only where the storey above stands a jamb pack on
@@ -84,7 +101,42 @@ def seat_takedown(plan, model, wall, point, along, seat, tributary_m):
             continue
         width, members = _solid_under(floor, upper, along, seat)
         crossings.append(Crossing(floor.tag, sum(t.lb for t in terms[count:]), width, members))
-    return terms, crossings
+    return terms, crossings, missing
+
+
+def wall_dead_psf(plan, wall) -> float | None:
+    """The wall's own weight per square foot of face, ``WALL_DEAD_PSF`` at least."""
+    height = wall.z1_m - wall.z0_m
+    plf = dead_load_plf(SimpleNamespace(plan=plan), wall, height) if height > 0 else None
+    return None if plf is None else max(plf / (height / _FT), WALL_DEAD_PSF)
+
+
+def gable_roof(plan, model, wall, point) -> tuple[float, float] | str:
+    """``(psf, strip ft)`` a raked wall carries: the site's flat-roof snow plus dead, over half
+    the way to the next rafter on each side. A side with no rafters past the wall but a fly
+    rafter hangs its whole rake on it. Else what is missing."""
+    over = [r for r in model.roofs if Polygon(r.footprint).buffer(_IN).contains(Point(point))
+            and r.ridge_z_m > wall.frame_base_z_m]
+    if not over:
+        return f"the roof over {wall.tag}"
+    ground = getattr(getattr(plan.project, "site", None), "ground_snow_load_psf", None)
+    if ground is None:
+        return "Site.ground_snow_load_psf"
+    loads = []
+    for roof in over:
+        axis = 0 if roof.ridge_direction == "x" else 1
+        lines = sorted({round(m.p0[axis], 4) for m in roof.members if m.category in _ROOF_LINES})
+        if len(lines) < 2:
+            return f"{roof.tag}'s rafter spacing"
+        half = max(b - a for a, b in zip(lines, lines[1:], strict=False)) / 2.0
+        ends = [p[axis] for p in roof.footprint]
+        strip = sum(
+            half if len([v for v in lines if (v - point[axis]) * side > _IN]) > 1
+            else max((end - point[axis]) * side, 0.0)
+            for side, end in ((-1.0, min(ends)), (1.0, max(ends))))
+        snow = flat_roof_snow_psf(ground, roof_snow_thermal_factor(model, roof))
+        loads.append((max(snow + ROOF_DEAD_PSF, ROOF_TOTAL_LOAD_PSF), strip / _FT))
+    return max(loads, key=lambda load: load[0] * load[1])
 
 
 def _pack_over(wall, along, seat):

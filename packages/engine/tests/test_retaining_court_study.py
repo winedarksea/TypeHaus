@@ -258,6 +258,57 @@ def test_coupled_plate_model_equilibrates_and_converges() -> None:
     }
 
 
+def test_the_coupled_model_takes_its_legs_depths_and_modulus_from_the_geometry() -> None:
+    """E is ACI 318-19 §19.2.2.1's: 57,000 x sqrt(5,000) = 4,030,509 psi = 27.79 GPa, and at
+    3,000 psi 3,122,019 psi = 21.53 GPa. A court with no tie or no upper legs says so."""
+    from dataclasses import replace
+
+    from typehaus.analytical.retaining_court_coupled import build_coupled_model
+
+    def built(**changes):
+        design = _solvable_design()
+        design = replace(design, geometry=replace(design.geometry, **changes))
+        return build_coupled_model(design, COURTYARD_LAYOUTS[0], mesh_ft=4.0)
+
+    model = built()
+    (e_pa,) = {p.e_pa for p in model.plates} | {m.e_pa for m in model.members}
+    assert e_pa == pytest.approx(27.789e9, rel=1e-4)
+    assert min(n.y_m for n in model.nodes) / 0.3048 == pytest.approx(-10.4429)
+    depths = {m.id: m.section.depth_m / 0.0254 for m in model.members}
+    assert depths == {"cross-member": pytest.approx(12.0), "veneer-tie": pytest.approx(17.75)}
+
+    other = built(concrete_fc_psi=3000.0, upper_leg_length_ft=6.0, tie_depth_in=None)
+    assert other.members[0].e_pa == pytest.approx(21.526e9, rel=1e-4)
+    assert min(n.y_m for n in other.nodes) / 0.3048 == pytest.approx(-6.0)
+    assert [m.id for m in other.members] == ["cross-member"]
+    with pytest.raises(ValueError, match="legs past the court's open end"):
+        built(upper_leg_length_ft=None)
+
+
+def test_the_report_screens_the_veneer_beam_at_the_models_span() -> None:
+    """Note §3a: 17'-0" clear gives L 17.5', Mu 28,405, As 0.466 and 4/3 As 0.621 in²; an
+    11'-0" beam in the model gives L 11.5', Mu 12,266, 4/3 As 0.268, and two #5 is enough."""
+    from dataclasses import replace
+
+    from typehaus.engineering.retaining_court.report import _span_basis, _two_bars, _veneer_screen
+
+    design = default_design_input()
+    wide = _veneer_screen(design)
+    assert wide.effective_span_ft == pytest.approx(17.5)
+    assert wide.factored_moment_ftlb == pytest.approx(28405, abs=1)
+    assert wide.minimum_governing_in2 == pytest.approx(0.6208, abs=1e-4)
+    assert "clears neither" in _two_bars(wide)
+    assert "grades no spanning veneer beam" in _span_basis(design)
+
+    drawn = replace(design, geometry=replace(design.geometry, veneer_clear_span_ft=11.0))
+    short = _veneer_screen(drawn)
+    assert short.effective_span_ft == pytest.approx(11.5)
+    assert short.factored_moment_ftlb == pytest.approx(12266, abs=1)
+    assert short.minimum_governing_in2 == pytest.approx(0.2681, abs=1e-4)
+    assert "is enough" in _two_bars(short)
+    assert "11.00 ft clear" in _span_basis(drawn)
+
+
 def test_removed_tie_and_unequal_loading_are_real_model_changes() -> None:
     design = _solvable_design()
     symmetric = analyse_coupled(design, COURTYARD_LAYOUTS[0], mesh_ft=4.0)
@@ -349,7 +400,8 @@ def test_the_literal_basis_agrees_with_the_model_it_stands_in_for(catlin_plan, c
     derived, _ = design_input_from_model(_catlin_context(catlin_plan, catlin_model_ro))
     for field in ("clear_width_ft", "retained_side_length_ft", "footing_depth_ft",
                   "stem_thickness_in", "footing_width_ft", "toe_ft",
-                  "end_toe_extension_ft", "end_heel_extension_ft"):
+                  "end_toe_extension_ft", "end_heel_extension_ft",
+                  "upper_leg_length_ft", "cross_member_depth_in", "concrete_fc_psi"):
         assert getattr(literal.geometry, field) == pytest.approx(
             getattr(derived.geometry, field), abs=1e-3), field
     assert literal.geometry.concrete_stem_height_ft == pytest.approx(

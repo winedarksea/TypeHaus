@@ -154,6 +154,21 @@ Mirror 3 #5 top for the pocket restraint at each end. **The stirrups are no long
 detailing** — see §4: the torsion is above ACI's threshold, so they must be closed hoops
 with 135° hooks, not the open #3 the superseded pass called for.
 
+### 3a. At the span the model has (2026-12-25)
+
+The court study no longer assumes 19'-0". It takes the clear span `veneer_beam` grades, or the
+court's own 17'-0" clear width where the model has no spanning beam (today's court). Same loads:
+
+```
+L     = min(17.0 + 15.06/12, 17.0 + 0.5)              =  17.5 ft
+Mu    = 742 × 17.5² / 8                               = 28,405 ft-lb
+Vu    = 742 × 17.5 / 2                                =  6,493 lb
+As    = 28,405 × 12 / (0.9 × 60,000 × 0.9 × 15.0625)  =  0.4656 in²;  4/3 As = 0.6208 in²
+```
+
+2 #5 (0.620 in²) still clears neither 0.639 nor 0.6208, now by a hair. At §6j's 11'-0":
+L 11.5 ft, Mu 12,266 ft-lb, As 0.2011, 4/3 As 0.2681 in², and 2 #5 is enough.
+
 #### Superseded: the 1.2D / f'c 4,000 pass (retired 2026-09-14)
 
 ```
@@ -1135,6 +1150,33 @@ joints and the studs, not on the sheet.  No price is entered.
 
 **The rim joint is closed** by running one rim board past the seam (`sunken_door_band_header.md`). **The tie's reading:** H&B's sheet does not call the HB-213 plate slotted; Table 6's adjustable slotted row is read onto it, and the maker's own test (over 200 lbf, tension and compression, at the 1 1/4" maximum offset) equals the row's 200 lb.
 
+### 6o. Drag is a sliding support's, not every wythe's (2026-12-25, owner decision 8)
+
+§6m's drag exists because the court slides under this wythe. A plain brick front stands on the same
+foundation as the studs behind it, so nothing slides under it perpendicular to the wall. The
+references, read 2026-12-25:
+
+- BIA TN 28 (Nov 2012), "Anchors": the ties "should resist tension and compression resulting from
+  forces perpendicular to the plane of the wall, but not resist shear. This permits in-plane
+  differential movement". Brick growing along its foundation therefore loads no tie axially.
+- BIA TN 3C (2022), Tributary Area method: the tie force comes from "the out-of-plane seismic or wind
+  loading applied to the veneer" and Table 7 (2.5 p At at 3,000 lb/in). It has no base-friction term.
+
+So `structural.veneer_cavity_width` drops the drag where one concrete or masonry body lies under the
+middle of both the wythe and its backing for the wythe's whole length, both stand on its top (the
+backing directly, or through a stack of walls no more than a floor apart), and no thermal break
+carries that body. Brick on a patio slab, its wall on a foundation of its own, keeps the drag. Anything else keeps it. This wythe stands on `W-SG-BRKBM`, which does not reach the house
+studs, so its 49.3 lb of drag and its 0.91 stay.
+
+By hand, the test's 18 ft front (115 mph, Exposure B, mean roof height 15 ft, Zone 5 at 10 sf):
+
+```
+Kh   = 2.01 × (15/1200)^(2/7)                        =  0.5747
+qh   = 0.00256 × 0.5747 × 0.85 × 115²                 =  16.54 psf
+p    = 0.6 × 16.54 × (1.4 + 0.18)                    =  15.68 psf (ASD)
+T    = 2.5 × 15.68 × 2.67                            = 104.7 lb of 200, d/c 0.52
+```
+
 ## Sources
 
 - IRC 2018 R703.8.4 — anchored masonry veneer, airspace and tie spacing.
@@ -1157,6 +1199,7 @@ joints and the studs, not on the sheet.  No price is entered.
   `sunken_door_band_header.md`'s. Heckmann Building Products catalog (2018 TMS 402-16 anchor summary p.70;
   Pos-I-Tie ThermalClip p.71; ties p.81), buildsite.com. ASTM A123 Tables 1 and 2 and AGA's "Estimating the
   Life of Hot-Dip Galvanized Coatings" (galvanizeit.org), §6l.
+- BIA Technical Notes 28 (Nov 2012), 28D (June 2018), 44B (May 2003) and 3C (2022), gobrick.com — §6m, §6o.
 - BIA Technical Note 18 — clay masonry movement; the basis for the end soft joints in §5.1.
 - BIA Technical Note 18A, *Accommodating Expansion of Brickwork* (May 2019), Eq. 1, sealant
   and backer-rod guidance — §6g.

@@ -18,6 +18,13 @@ SERVICE = ("D + H, service loads (IBC §1807.2.3: the safety factors take unfact
 STRENGTH = ("strength: 1.6H on the earth pressure and the soil column it holds (ASCE 7-16 "
             "§2.3.1, IBC 2018 §1605.2)", (("H", 1.6),))
 
+#: The same with a cast column on the wall top: its wind (or guard load) at service, and at
+#: strength on the stem.
+SERVICE_COLUMN = ("D + H + 0.6W, service loads (IBC §1807.2.3), a column's live load only where "
+                  "it presses harder", (("D", 1.0), ("H", 1.0), ("W", 0.6)))
+STRENGTH_COLUMN = ("strength: 1.6H on the soil with 1.0W (ASD / 0.6) from the columns, or 1.6L "
+                   "on a guard (ASCE 7-16 §2.3.1, IBC 2018 §1605.2)", (("H", 1.6), ("W", 1.0)))
+
 
 def _thrust(case, geom) -> tuple[Step, ...]:  # type: ignore[no-untyped-def]
     t, h = case.terms, geom.retained_height_ft
@@ -31,8 +38,15 @@ def _thrust(case, geom) -> tuple[Step, ...]:  # type: ignore[no-untyped-def]
         out.append(Step("P_sur", "lateral surcharge from the apron on the retained soil",
                         t["lateral"], "plf",
                         source="IBC 2018 §1610.1, rigid-wall strip load (assumptions)"))
-    out.append(Step("T", "total thrust per foot of wall", case.thrust_plf, "plf",
-                    "P_earth + P_sur", f"{num(t['earth'])} + {num(t['lateral'])}"))
+    if t["shear"]:
+        out.append(Step("V_col", "base shear of the columns on the wall top, per foot, ASD",
+                        t["shear"], "plf", source="the column records (assumptions)"))
+        out.append(Step("T", "total thrust per foot of wall", case.thrust_plf, "plf",
+                        "P_earth + P_sur + V_col", f"{num(t['earth'])} + "
+                        f"{num(t['lateral'])} + {num(t['shear'])}"))
+    else:
+        out.append(Step("T", "total thrust per foot of wall", case.thrust_plf, "plf",
+                        "P_earth + P_sur", f"{num(t['earth'])} + {num(t['lateral'])}"))
     return tuple(out)
 
 
@@ -45,9 +59,10 @@ def _weights(case, geom) -> tuple[Step, ...]:  # type: ignore[no-untyped-def]
         Step("W_ftg", "footing weight per foot", t["footing"], "plf", "B d 150",
              f"{num(geom.footing_width_ft)} x {num(geom.footing_depth_ft)} x 150"),
         Step("W_heel", "soil standing on the heel, per foot", t["heel"], "plf",
-             "b_heel h_s gamma", f"{num(geom.heel_ft)} x {num(stem_h)} x {num(pcf)}")]
+             "b_heel h_s gamma",
+             f"{num(geom.heel_ft)} x {num(geom.soil_on_heel_ft)} x {num(pcf)}")]
     if t["column"]:
-        out.append(Step("W_col", "service axial of the columns on the wall top, per foot",
+        out.append(Step("W_col", "dead load of the columns on the wall top, per foot",
                         t["column"], "plf", source="the column records (assumptions)"))
     out.append(Step("W", "weight resisting sliding (dead load only)", case.weight_plf, "plf",
                     "W_stem + W_ftg + W_heel + W_col",
@@ -57,16 +72,47 @@ def _weights(case, geom) -> tuple[Step, ...]:  # type: ignore[no-untyped-def]
 
 
 def sliding(case, geom, base) -> tuple[Step, ...]:  # type: ignore[no-untyped-def]
-    mu = base.friction_coefficient
-    return (*_thrust(case, geom), *_weights(case, geom),
-            Step("mu", "friction between footing and bed", mu, "",
-                 source="IBC Table 1806.2 class of the bearing material"),
-            Step("F", "sliding resistance (passive neglected)", case.resistance_plf, "plf",
-                 "mu W + passive", f"{num(mu)} x {num(case.weight_plf)} + "
-                 f"{num(case.terms['passive'])}"),
+    return (*_thrust(case, geom), *_weights(case, geom), *_base_resistance(case, geom, base),
             Step("FS_req", "safety factor required", REQUIRED_FS, "", source="IRC R404.4"),
             Step("FS", "safety factor against sliding", case.fs_sliding, "", "F / T",
                  f"{num(case.resistance_plf)} / {num(case.thrust_plf)}"))
+
+
+def _base_resistance(case, geom, base) -> tuple[Step, ...]:  # type: ignore[no-untyped-def]
+    """The soil's own grip on the base, after any passive term it is added to."""
+    passive = case.terms["passive"]
+    if passive:
+        d = geom.toe_embedment_ft
+        s1 = 2.0 * passive / d ** 2
+        return (Step("d_toe", "soil over the toe, above the footing's top", d, "ft",
+                     source="the ground the model shows in front of the wall"),
+                Step("S_1", "lateral bearing of that soil", s1, "psf/ft",
+                     source="IBC Table 1806.2, the site's class"),
+                Step("P_p", "passive resistance on the toe", passive, "plf", "S_1 d_toe^2 / 2",
+                     f"{num(s1)} x {num(d)}^2 / 2",
+                     "IBC §1806.3.1 lets it add to the sliding resistance"),
+                *_grip_steps(case, geom, base, passive, "sliding resistance"))
+    return _grip_steps(case, geom, base, 0.0, "sliding resistance (passive neglected)")
+
+
+def _grip_steps(case, geom, base, passive: float, name: str) -> tuple[Step, ...]:  # type: ignore[no-untyped-def]
+    if not base.cohesion_psf:
+        mu = base.friction_coefficient
+        return (Step("mu", "friction between footing and bed", mu, "",
+                     source="IBC Table 1806.2 class of the bearing material"),
+                Step("F", name, case.resistance_plf, "plf",
+                     "mu W + passive", f"{num(mu)} x {num(case.weight_plf)} + {num(passive)}"))
+    b, contact = geom.footing_width_ft, case.terms["contact"]
+    return (
+        Step("c", "cohesion between footing and clay or silt", base.cohesion_psf, "psf",
+             source=f"IBC Table 1806.2 class {base.ibc_class}, note b; the class has no friction"),
+        Step("B_c", "width of the footing in contact with the soil", contact, "ft",
+             "B, or 3 (B / 2 - |e|) outside the middle third",
+             f"B {num(b)}, e {num(case.eccentricity_ft)}", "the eccentricity row"),
+        Step("F", name, case.resistance_plf, "plf",
+             "min(c B_c, W / 2) + passive",
+             f"min({num(base.cohesion_psf)} x {num(contact)}, {num(case.weight_plf)} / 2) + "
+             f"{num(passive)}", "IBC §1806.3.2: not over one-half the dead load"))
 
 
 def base_restraint(system) -> tuple[Step, ...]:  # type: ignore[no-untyped-def]
@@ -88,7 +134,8 @@ def _overturning_moments(case, geom) -> tuple[Step, ...]:  # type: ignore[no-unt
         Step("M_o", "overturning moment about the toe", case.overturning_moment, "ft-lb/ft",
              "P_earth H / 3 + P_sur arm + |M_col|", f"{num(t['earth'])} x {num(h)} / 3 + "
              f"{num(t['m_lateral'])} + {num(t['m_column'])}",
-             "the surcharge and column terms at their own arms"),
+             "the surcharge and column terms at their own arms"
+             + ("; M_col = the columns' base moment + V_col (h_s + d)" if t["shear"] else "")),
         Step("M_r", "restoring moment about the toe", case.resisting_moment, "ft-lb/ft",
              "W_ftg B / 2 + W_stem (b_toe + t / 2) + W_heel (B - b_heel / 2) + W_col arm",
              f"{num(t['r_footing'])} + {num(t['r_stem'])} + {num(t['r_heel'])} + "
@@ -115,11 +162,19 @@ def _resultant(case, geom) -> tuple[Step, ...]:  # type: ignore[no-untyped-def]
 
 
 def bearing(case, geom, allowable: float, ibc_class: str) -> tuple[Step, ...]:  # type: ignore[no-untyped-def]
-    b = geom.footing_width_ft
-    return (*_resultant(case, geom),
+    b, load, e = geom.footing_width_ft, case.bearing_load_plf, case.bearing_eccentricity_ft
+    live = load - case.weight_plf
+    with_live = () if not live else (
+        Step("W_L", "the same with the columns' live load, which presses harder", load, "plf",
+             "W + L", f"{num(case.weight_plf)} + {num(live)}"),
+        Step("e_L", "its eccentricity from the footing centre", e, "ft",
+             "B / 2 - (M_r + L arm - M_o) / W_L",
+             f"{num(b)} / 2 - ({num(case.resisting_moment)} + {num(live)} x "
+             f"{num(case.surcharge.arm_ft)} - {num(case.overturning_moment)}) / {num(load)}"))
+    return (*_resultant(case, geom), *with_live,
             Step("q_toe", "soil pressure at the toe", case.bearing_psf, "psf",
-                 "W / B (1 + 6 e / B)", f"{num(case.weight_plf)} / {num(b)} x (1 + 6 x "
-                 f"{num(case.eccentricity_ft)} / {num(b)})", "linear pressure under a rigid base"),
+                 "W / B (1 + 6 e / B)", f"{num(load)} / {num(b)} x (1 + 6 x "
+                 f"{num(e)} / {num(b)})", "linear pressure under a rigid base"),
             Step("q_allow", "allowable bearing of the bed", allowable, "psf",
                  source=f"IBC Table 1806.2, class {ibc_class}"))
 
@@ -162,20 +217,32 @@ def reinforced_section(h_in: float, fc_psi: float, fy: float, bar: int, spacing:
 def stem_moment(case, stem_ft: float, service: float, demand: float, factor: float
                 ) -> tuple[Step, ...]:  # type: ignore[no-untyped-def]
     extra = case.surcharge.stem_moment_plf if case.surcharge else 0.0
+    column = case.surcharge.stem_strength_plf if case.surcharge else 0.0
+    factored = (Step("M_u", "factored moment, 1.6 on the earth", demand, "ft-lb/ft", "1.6 M",
+                     f"{num(factor)} x {num(service)}",
+                     "IBC 2018 §1605.2 / ASCE 7-16 §2.3.1 on H"),)
+    if column:
+        factored = (
+            Step("M_col", "the columns' moment at the stem base per foot, strength level",
+                 column, "ft-lb/ft", "sum of max((M_W + V_W h) / 0.6, 1.6 (M_G + V_G h)) / L_s",
+                 source="the column records, over their 45 degree spreads L_s (assumptions)"),
+            Step("M_u", "factored moment: 1.6 on the earth, 1.0W on the columns", demand,
+                 "ft-lb/ft", "1.6 M + M_col", f"{num(factor)} x {num(service)} + {num(column)}",
+                 "ASCE 7-16 §2.3.1"))
     return (Step("h_s", "soil height above the footing top", stem_ft, "ft",
                  source="retained height less the footing depth"),
             Step("M", "service moment at the stem base per foot", service, "ft-lb/ft",
                  "K h_s^3 / 6 + M_sur",
                  f"{num(case.efp_psf_per_ft)} x {num(stem_ft)}^3 / 6 + {num(extra)}",
                  "earth pressure on the stem; apron surcharge moment"),
-            Step("M_u", "factored moment, 1.6 on the earth", demand, "ft-lb/ft", "1.6 M",
-                 f"{num(factor)} x {num(service)}", "IBC 2018 §1605.2 / ASCE 7-16 §2.3.1 on H"))
+            *factored)
 
 
 def stem_reported(case, stem_ft: float, h_in: float, fc_psi: float, bar: int, as_ft: float,
                   d: float, factor: float) -> tuple[Step, ...]:  # type: ignore[no-untyped-def]
     """Stem shear and minimum steel, REPORTED with the stem flexure row and not graded."""
-    lateral = case.surcharge.lateral_plf if case.surcharge else 0.0
+    lateral = ((case.surcharge.lateral_plf + case.surcharge.shear_plf)
+               if case.surcharge else 0.0)
     shear = 0.5 * case.efp_psf_per_ft * stem_ft ** 2 + lateral
     vu = factor * shear
     phi_vc = 0.75 * 2.0 * fc_psi ** 0.5 * 12.0 * d

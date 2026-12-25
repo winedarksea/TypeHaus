@@ -67,6 +67,15 @@ class CourtGeometry:
     end_toe_extension_ft: float = 0.0
     end_heel_extension_ft: float = 0.0
     walls: CourtWallTags = field(default_factory=CourtWallTags)
+    #: The coupled model's own: the legs' run past the open end, the cross-member's and the
+    #: veneer tie's depths, and the walls' f'c (the shells' and members' stiffness).
+    #: ``None``: nothing in the model plays that part.
+    upper_leg_length_ft: float | None = None
+    cross_member_depth_in: float | None = None
+    tie_depth_in: float | None = None
+    concrete_fc_psi: float = 5000.0
+    #: The clear span ``veneer_beam`` grades the tie at; ``None`` where it grades none.
+    veneer_clear_span_ft: float | None = None
 
     @property
     def heel_ft(self) -> float:
@@ -152,6 +161,7 @@ def default_design_input(*, stem_thickness_in: float = 12.0,
             footing_width_ft=footing_width_ft, toe_ft=toe_ft,
             end_toe_extension_ft=end_toe_extension_ft,
             end_heel_extension_ft=end_heel_extension_ft,
+            upper_leg_length_ft=10.4429, cross_member_depth_in=12.0, tie_depth_in=17.75,
         ),
         soil=SoilProfile(
             ordinary_retained_height_ft=BasedValue(

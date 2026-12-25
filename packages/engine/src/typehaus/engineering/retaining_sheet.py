@@ -39,18 +39,24 @@ class PrefixLabels(dict):
 
 SOIL_LABELS = {
     "bed_friction": "design friction of concrete on the washed-stone bed",
+    "native_cohesion": "cohesion of the native clay or silt at the bed bottom",
     "restraint_friction": "upper bed friction for the rows that friction hurts",
     "native_friction": "friction of the native soil at the bed bottom, tan phi'",
     "soil_confirmed": "soil parameters confirmed by a site report",
-    "toe_embedment": "soil cover over the toe (passive, not credited)",
+    "toe_embedment": "soil over the toe, above the footing's top (passive)",
+    "toe_lateral_bearing": "lateral bearing of the soil over the toe, per foot of depth",
 }
 
 _WALL_LABELS = PrefixLabels({
     **SOIL_LABELS,
     "system_demand": "resultant thrust on the whole court body",
     "system_capacity": "base friction of the whole court body",
-    "column_axial": "service axial of the columns on the wall top, per foot",
-    "column_base_moment": "base moment of those columns, per foot",
+    "column_axial": "dead load of the columns on the wall top, per foot",
+    "column_live": "live load of those columns, per foot",
+    "column_base_shear": "base shear of those columns, per foot (ASD)",
+    "column_base_moment": "base moment of those columns, per foot (ASD)",
+    "column_stem_strength_moment": "strength-level moment of those columns at the stem base, "
+                                   "per foot of their spread",
     "bed_thickness": "thickness of the washed-stone bed under the footing",
     "stone_unit_weight": "unit weight of the washed stone in the bed",
     "native_allowable_bearing": "allowable bearing of the native soil under the bed "
@@ -166,7 +172,9 @@ def wall_figure(record: EngineeringRecord) -> Figure | None:
         weight=f"W = {num(weight)} plf",
         base=("held by the court's strut: sliding is graded on the whole court"
               if restrained else "friction on the bed"),
-        caption="Moments about the toe; passive resistance on the toe is not credited.")
+        caption=("Moments about the toe; passive resistance on the toe is "
+                 + ("credited to sliding only." if record.value("toe_embedment") and not
+                    restrained else "not credited.")))
 
 
 def system_figure(record: EngineeringRecord) -> Figure | None:

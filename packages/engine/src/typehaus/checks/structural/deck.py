@@ -780,9 +780,9 @@ def _not_a_pad(ctx: CheckContext, carried_tag: str, post: Post, bearing: object,
             ctx, "structural.deck_footing_size",
             item_id("spread_footing", post.tag),
             f"post {post.tag} bears on {bearing.tag}, a {bearing.width.inches:.0f}\" "
-            f"Footing rather than a Pad ({where}) — a belled pier, which IRC Table R507.3.1's "
-            f"flat-pad rows do not publish. Its bearing is a design against the site's own "
-            f"allowable pressure, not a lookup",
+            f"{bearing.plan_shape} Footing rather than a Pad ({where}), which this rule does "
+            f"not read from IRC Table R507.3.1. Its bearing is a design against the site's "
+            f"own allowable pressure, not a lookup",
             (carried_tag, post.tag, bearing.tag), code="IRC R507.3")
     if isinstance(bearing, Slab):
         # ** EARNED, NOT ASSUMED. ** R507.3.1 sizes a deck post's own spread footing over

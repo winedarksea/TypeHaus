@@ -53,10 +53,10 @@ def test_fastening_seat_introduction_and_jambs_are_graded_apart(catlin_ctx) -> N
     intro = by_title["seat load introduction"].message
     assert "390.9 of 560 plf" in intro and "0.9647" in intro          # §4
     jamb = by_title["jamb bearing, band to foundation"].message
-    # §5: the rim under the 1,751 lb pack governs, 0.648; the header's seat reactions add
-    # 428.8 lb below the band; the pack's 4 studs on the plate under them, 66.0 psi.
-    assert "governs rim, vertical load under the pack at d/c 0.648" in jamb
-    assert "145.3 of 360 psi" in jamb and "66.05 of 425 psi" in jamb
+    # §5: the rim under the 1,839 lb pack governs, 0.681; the header's seat reactions add
+    # 428.8 lb below the band; the pack's 4 studs on the plate under them, 68.7 psi.
+    assert "governs rim, vertical load under the pack at d/c 0.681" in jamb
+    assert "151.2 of 360 psi" in jamb and "68.72 of 425 psi" in jamb
     assert "full-height studs, west end 1 of 2" in jamb               # R602.7.5, V 115 Exp B
 
 
@@ -94,3 +94,62 @@ def test_one_rim_board_runs_past_the_seam(catlin_model_ro) -> None:
             ends[floor.tag] = sorted(p[0] / _IN for p in (rim.p0, rim.p1))
     assert ends["FS-M-WEST"][1] == pytest.approx(204.0, abs=1e-3)
     assert ends["FS-M-EAST"][0] == pytest.approx(204.0, abs=1e-3)
+
+
+def _rafter_house(spacing, ground, overhang):
+    """``(plan, model)``: the open box under a gable of 2x10 rafters, its ridge along x."""
+    from _box_plan import box_library, box_plan, box_project, box_roof, resolved
+
+    from typehaus.model import Assembly, FramingSpec, Layer, LayerFunction, ft, inch
+
+    rafters = Assembly(tag="RAFTERS", layers=(Layer(
+        name="rafter", material_ref="wood", thickness=inch(9.25),
+        function=LayerFunction.STRUCTURE,
+        framing=FramingSpec(member="2x10", spacing=inch(spacing))),))
+    base = box_library()
+    plan = box_plan(box_roof(assembly="RAFTERS", overhang=ft(overhang)),
+                    library=base.model_copy(update={"assemblies": (*base.assemblies, rafters)}),
+                    project=box_project(ground_snow_load_psf=ground))
+    return plan, resolved(plan)
+
+
+@pytest.mark.parametrize(("spacing", "ground", "overhang", "want"), [
+    # An open box, C_t 1.2: 0.7 x 1.2 x 50 + 15 = 57. The roof laps the 5 1/2" wall by 2 3/4".
+    (24, 50.0, 0.0, (57.0, 1.0 + 2.75 / 12)),
+    (16, 50.0, 0.0, (57.0, 2 / 3 + 2.75 / 12)),
+    (16, 100.0, 0.0, (99.0, 2 / 3 + 2.75 / 12)),
+    (24, 20.0, 0.0, (50.0, 1.0 + 2.75 / 12)),       # never under the 50 psf floor
+    (24, 50.0, 1.0, (57.0, 2.0)),                   # a 12" rake hangs on the gable too
+])
+def test_a_gable_carries_the_houses_own_roof(spacing, ground, overhang, want) -> None:
+    """Note §5: ``0.7 C_t p_g + 15`` over half the spacing and the rake's overhang."""
+    from typehaus.engineering.jamb_takedown import gable_roof
+
+    plan, model = _rafter_house(spacing, ground, overhang)
+    wall = model.wall("W-2")
+    assert gable_roof(plan, model, wall, wall.axis[0]) == pytest.approx(want, abs=0.01)
+
+
+def test_a_raked_wall_inside_the_house_carries_one_rafter_bay() -> None:
+    """Note §5: at mid-roof, half a 24" bay on each side: 2 ft, not the 10' to the gable."""
+    from typehaus.engineering.jamb_takedown import gable_roof
+
+    plan, model = _rafter_house(24, 50.0, 1.0)
+    assert gable_roof(plan, model, model.wall("W-2"), (120 * _IN, 84 * _IN)) == pytest.approx(
+        (57.0, 2.0), abs=0.01)
+
+
+@pytest.mark.parametrize(("density", "want"), [
+    (None, None),       # nobody stated what it weighs: missing, not 15
+    (400.0, 15.0),      # 5 1/2" at a 0.23 framing factor is 2.6 psf: the floor stands
+    (6000.0, 39.5),     # 0.1397 m x 6,000 x 0.23 = 192.8 kg/m2
+])
+def test_a_wall_weighs_what_its_layers_do(density, want) -> None:
+    from _box_plan import WOOD, box_library, box_plan, resolved
+
+    from typehaus.engineering.jamb_takedown import wall_dead_psf
+
+    plan = box_plan(library=box_library(
+        materials=(WOOD.model_copy(update={"density": density}),)))
+    assert wall_dead_psf(plan, resolved(plan).wall("W-1")) == (
+        None if want is None else pytest.approx(want, abs=0.1))

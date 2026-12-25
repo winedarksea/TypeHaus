@@ -100,7 +100,7 @@ class _Member:
     length_ft: float
     thrust_plf: float
     weight_plf: float
-    friction: float
+    base_resistance_plf: float
     #: Unit vector the retained soil pushes this wall along, in plan. The exterior face is
     #: at ``+outward_sign * normal(start->end)`` (``resolve/orientation``), so the soil
     #: pushes the other way.
@@ -117,7 +117,7 @@ class _Member:
 
     @property
     def capacity_lb(self) -> float:
-        return self.friction * self.weight_plf * self.length_ft
+        return self.base_resistance_plf * self.length_ft
 
     @property
     def unassisted_shortfall_lb(self) -> float:
@@ -193,8 +193,8 @@ def _members(ctx: EngineeringContext, walls: list, *, soil, soil_pcf: float
         nx, ny = -dy / length_m, dx / length_m
         out.append(_Member(
             tag=wall.tag, length_ft=length_m / _M_PER_FT, thrust_plf=case.thrust_plf,
-            weight_plf=case.weight_plf, friction=base.friction_coefficient,
-            push=(-sign * nx, -sign * ny),
+            weight_plf=case.weight_plf, push=(-sign * nx, -sign * ny),
+            base_resistance_plf=case.resistance_plf - case.terms["passive"],
             stem_thickness_ft=geometry.stem_thickness_ft,
             stem_height_ft=geometry.stem_height_ft))
     return out, missing

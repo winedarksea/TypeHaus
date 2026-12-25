@@ -1068,7 +1068,7 @@ whether the concrete in the strip can carry the pressure it just computed. A **3
 under 1,307 psf is a flexural cantilever every bit as real as the stem, and it was
 unreinforced.
 
-Added to `engineering/retaining_basis.py::footing_states` on 2026-09-03. Same case as §4
+Added to `engineering/retaining_states.py::footing_states` on 2026-09-03. Same case as §4
 and §6 throughout — **at-rest, 110 pcf**, because grading the footing on a different load
 case from the stem it holds up would be two designs of one wall. And the same mix: f'c
 **5,000 psi**, `EXPOSED_MIX` (§3), so `√f'c = 70.711`.
@@ -1201,6 +1201,36 @@ worth writing down which way that cuts: shear was never the binding question her
 reader who saw only the shear row change sides might conclude the mix fixed the footing. It
 did not. **Flexure is still three times over**, and that is the row that decides whether this
 footing needs steel.
+
+### 7d.1 One-way shear on the heel (2026-12-25)
+
+The heel hangs its soil and its own concrete from the stem, so the section is at the stem face,
+with §7c's load and its 1.6; the pressure under the heel is dropped.
+
+```
+V service = 3.0 x 9.1198 x 110 + 3.0 x 1.0 x 150 = 3,009.5 + 450 = 3,459.5 lb/ft
+Vu        = 1.6 x 3,459.5                                        = 5,535   lb/ft
+φVc       = 0.75 x 2√5,000 x 12 x 8.6875                         = 11,057  lb/ft
+                                                                    d/c = 0.50  ✓
+```
+
+### 7d.2 The heel's rows are printed at 130 pcf (2026-12-25)
+
+Heavy soil loads the heel more and light soil holds the base down less, so no one end of the
+110-130 pcf band is the worse for every row. The record prints each row at its own worse end and
+says which. At 130 pcf (§7c and §7d.1 above are the 110 pcf end), with §7e's mats:
+
+```
+W2, E2, heel 3.0':  W = 3.0 x 9.1198 x 130 + 450                = 4,006.7 plf
+   Vu = 1.6 x 4,006.7        = 6,411 / 11,057                      d/c 0.58
+   Mu = 1.6 x 4,006.7 x 1.5  = 9,616 / 11,865                      d/c 0.81
+S, heel 3.5' (§15n): W = 3.5 x 9.1198 x 130 + 525               = 4,674.5 plf
+   Vu = 1.6 x 4,674.5        = 7,479 / 11,057                      d/c 0.68
+   Mu = 1.6 x 4,674.5 x 1.75 = 13,089 / 15,707                     d/c 0.83
+```
+
+Stem flexure (0.865) still governs all three. S's eccentricity also reads worse at 130 pcf
+(0.126 against 0.063); its apron adds nothing there, being no heavier than the soil it displaces.
 
 ### 7e. The steel, and why it is the stem's bar
 

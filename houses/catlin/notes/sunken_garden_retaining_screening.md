@@ -190,6 +190,121 @@ they need is a base.
 
 ---
 
+## 4A. Hand cases for terms this court does not use (2026-12-25)
+
+`retaining_wall` also grades walls on other soils and with other loads. Each case below is worked
+by hand, per foot of wall, and pinned in `tests/test_retaining_hand_cases.py`. None of them is a
+Catlin wall, and none moves a number above.
+
+### 4A.1 Clay or silt under the footing: cohesion, not friction
+
+Text read on UpCodes, 2020 Minnesota Building Code (IBC 2018 chapter 18, which Minn. R. chapter
+1305 amends only at 1805 and 1809), 2026-12-25:
+
+- Table 1806.2 row 5 (CL, ML, MH, CH): no friction coefficient, cohesion 130 psf. Note b: the
+  cohesion is "multiplied by the contact area, as limited by Section 1806.3.2".
+- §1806.3.2: on those soils "the lateral sliding resistance shall not exceed one-half the dead
+  load". §1806.3.1 lets it combine with lateral bearing.
+
+So `F = min(130 B_c, W / 2) + passive`. `B_c` is the width in contact: `B` with the resultant in
+the middle third, else `3 (B/2 - |e|)`.
+
+**Case A, the cohesion governs.** ML (active 45), soil 110 pcf. An 8" stem 5'-0" tall on a 10'-0" x
+1'-0" footing, centred (toe = heel = 4.667'), holding 5'-0".
+
+```
+H = 5 + 1 = 6.0'                    T   = 45 x 6^2 / 2              =   810 plf
+W_stem = 0.6667 x 5 x 150 =   500   W_ftg = 10 x 1 x 150 = 1,500    W_heel = 4.6667 x 5 x 110 = 2,567
+W   = 4,567 plf                     M_o = 810 x 6 / 3               = 1,620 ft-lb/ft
+M_r = 1,500 x 5 + 500 x 5 + 2,567 x (10 - 2.3333)                   = 29,678 ft-lb/ft
+x   = (29,678 - 1,620) / 4,567 = 6.144'    e = 5 - 6.144 = -1.144'  (B/6 = 1.667', so B_c = B)
+F   = min(130 x 10 = 1,300,  4,567 / 2 = 2,283)                     = 1,300 plf
+FS  = 1,300 / 810                                                   = 1.60   (required 1.5)
+```
+
+**Case B, half the dead load governs.** The same 8" stem 2'-0" tall on a 4'-0" x 8" footing.
+
+```
+H = 2.6667'   T = 45 x 2.6667^2 / 2 = 160 plf
+W = 0.6667 x 2 x 150 + 4 x 0.6667 x 150 + 1.6667 x 2 x 110 = 200 + 400 + 366.7 = 966.7 plf
+F = min(130 x 4 = 520,  966.7 / 2 = 483.3) = 483.3 plf      FS = 3.02
+```
+
+**A whole body** (`retaining_system`'s deep plane on clay): 100,000 lb over 500 sf slides at
+`min(130 x 500 = 65,000, 100,000 / 2 = 50,000) = 50,000 lb`; over 300 sf, `39,000 lb`.
+
+### 4A.2 A stem that stands above its soil
+
+Only the soil stands on the heel. Case A's stem made 6'-0" tall and still holding 5'-0":
+`W_heel = 4.6667 x 5 x 110 = 2,567 plf`, not `x 6 = 3,080`. (Catlin's court walls end at their
+soil, so the two are the same there.)
+
+### 4A.3 Soil over the toe: passive resistance
+
+`F = grip on the base + S1 d^2 / 2` (§1806.3.1). `S1` is the site soil's lateral bearing in Table
+1806.2 (150 psf/ft for GM), and `d` is the soil above the footing's **top**: the footing's own
+depth is left out. `d` is read only off a surface the model shows on the low side (a slab on grade over
+the toe with nothing modelled below it, or a grade station in front of the wall within 10') and stops at whatever is dug
+near it. `Site.grade` alone is one level for both sides of the wall, so it gives nothing.
+**Catlin's court walls stay at 0**: the footing's top is the court floor.
+
+GM (active 40), soil 110 pcf. An 8" stem 6'-0" tall holding 5'-0" on a centred 4'-0" x 1'-0"
+footing (toe = heel = 1.6667'), base at -6'-0". The ground in front is at -4'-0", so `d = 2.0'`.
+
+```
+T   = 40 x 6^2 / 2                                         = 720 plf
+W   = 0.6667 x 6 x 150 + 4 x 150 + 1.6667 x 5 x 110        = 600 + 600 + 917 = 2,117 plf
+P_p = 150 x 2^2 / 2                                        = 300 plf
+F   = 0.25 x 2,117 + 300 = 529 + 300                       = 829 plf
+FS  = 829 / 720 = 1.15      (0.73 without the soil)
+```
+
+With a floor dug to -5'-0" just beyond the toe, `d = 1.0'` and `P_p = 75 plf`.
+
+### 4A.4 A long heel in shear
+
+12" stem holding 9'-0" on a 7'-0" x 1'-0" footing, toe 1'-0", heel 5'-0", no footing steel,
+soil 120 pcf, no mix stated (3,000 psi). At the stem face, the upward pressure dropped:
+
+```
+Vu  = 1.6 x (5 x 9 x 120 + 5 x 1 x 150) = 1.6 x 6,150                    = 9,840 lb/ft
+φVn = 0.60 x (4/3)√3,000 x 12 x (12 - 2)   (ACI 318-19 §14.5.5.1(a))     = 5,258 lb/ft
+                                                                   d/c = 1.87, over
+```
+
+### 4A.5 Cast columns standing on the wall's top
+
+A column hands the wall its dead and live load, its base moment `M` and its base shear `V`. Wind
+reverses, so `M` and `V` are always taken toward the low side. The shear is a thrust, and turns the
+footing through the wall's whole height `H`. Live load only adds to the bearing pressure, and only
+where that is worse: §1807.2.3 sets a variable load that helps to zero.
+
+Case A's wall, 20'-0" long, with one 12" column at mid-length: dead 6,000 lb, live 8,000 lb, wind
+`M = 10,000 ft-lb` and `V = 1,000 lb` (ASD), guard `M = 2,000 ft-lb` and `V = 200 lb`. Wind governs.
+Per foot over the run: 300 and 400 plf, 500 ft-lb/ft, 50 plf, all `4.6667 + 0.3333 = 5.0'` from the toe.
+
+```
+T   = 810 + 50                                  =    860 plf
+M_o = 1,620 + 500 + 50 x 6                      =  2,420 ft-lb/ft
+W   = 4,567 + 300 = 4,867 plf      M_r = 29,678 + 300 x 5 = 31,178 ft-lb/ft
+FS sliding = 1,300 / 860 = 1.51                 FS overturning = 31,178 / 2,420 = 12.9
+q_toe, dead only:  x = 28,758 / 4,867 = 5.909'  e = -0.909'  486.7 x (1 - 0.545) = 221 psf
+q_toe, with live:  x = 30,758 / 5,267 = 5.840'  e = -0.840'  526.7 x (1 - 0.504) = 261 psf  governs
+```
+
+The stem bends at strength level (ASCE 7-16 §2.3.1: 1.6H + 1.0W, with 1.0W = ASD / 0.6; a guard
+takes 1.6L) over the column's 45 degree spread, `1 + 2 x 5 = 11.0'`, cut at the end of the pour:
+
+```
+wind   (10,000 + 1,000 x 5) / 0.6 = 25,000     guard  1.6 x (2,000 + 200 x 5) = 4,800
+Mu  = 1.6 x 45 x 5^3 / 6 + 25,000 / 11.0 = 1,500 + 2,273                 = 3,773 ft-lb/ft
+```
+
+The footing's toe takes 1 / 0.6 = 1.67 in place of 1.6 on a wall that carries a column, because the
+column's wind is in its pressure at ASD level.
+
+---
+
 ## 5. What this note does NOT do
 
 - **No drainage or hydrostatic design.** Every number above presumes the drainage behind

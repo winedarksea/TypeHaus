@@ -281,8 +281,11 @@ def _soil_block(inputs: PackageInputs, soil_module: Any, site: Any) -> str:
          "IBC Table 1806.2"],
         ["Lateral bearing", presumptive.lateral_bearing_psf_per_ft, "psf/ft",
          "IBC Table 1806.2"],
-        ["Base friction coefficient (native)", presumptive.friction_coefficient, "",
-         "IBC Table 1806.2"],
+        (["Base cohesion (native)", presumptive.cohesion_psf, "psf",
+          "IBC Table 1806.2 class 5, on the area in contact, not over half the dead load "
+          "(§1806.3.2)"] if presumptive.cohesion_psf else
+         ["Base friction coefficient (native)", presumptive.friction_coefficient, "",
+          "IBC Table 1806.2"]),
         ["Base friction coefficient (on washed stone)", bed.friction_coefficient, "",
          f"{bed.citation} — a footing bearing on a replacement stone section slides on "
          f"stone, not on the retained soil behind the wall"],
