@@ -62,8 +62,8 @@ def _appendices(packages: list[Any]) -> list[str]:
     return blocks
 
 
-def package_markdown(package: Any, loaded: Any, priced: bool) -> str:
-    """One trade's package as a request for quote."""
+def package_markdown(package: Any, loaded: Any, priced: bool, note: str | None = None) -> str:
+    """One trade's package as a request for quote; ``note`` is the house's crew note."""
     from typehaus import engine_version
     from typehaus.emit.md_writer import callout, document, heading, kv_block
 
@@ -72,7 +72,7 @@ def package_markdown(package: Any, loaded: Any, priced: bool) -> str:
         kv_block([("House", loaded.plan.project.name), ("Trade", package.label),
                   ("Engine", engine_version()), ("Model hash", loaded.content_hash),
                   ("Lines", len(package.lines))]),
-        package.recipe.intro, callout(_RFQ),
+        package.recipe.intro, *([note] if note else []), callout(_RFQ),
         *_groups(package, priced, 2), *_appendices([package]))
 
 
@@ -83,7 +83,7 @@ def crew_markdown(crew: Any, packages: dict[str, Any], loaded: Any, priced: bool
 
     parts = [packages[t] for t in crew.trades if t in packages]
     if len(parts) == 1 and not crew.self_performed:
-        return package_markdown(parts[0], loaded, priced)
+        return package_markdown(parts[0], loaded, priced, crew.note)
     blocks = [
         heading(f"{crew.title} — {loaded.plan.project.name}"),
         kv_block([("House", loaded.plan.project.name), ("Crew", crew.title),

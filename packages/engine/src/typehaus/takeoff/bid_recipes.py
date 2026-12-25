@@ -199,40 +199,48 @@ RECIPES: dict[str, Recipe] = {
     "general": Recipe("General conditions", "Permits, insurance, testing, dumpsters and "
                       "scaffolding — the owner's own lines, listed for the record.",
                       ("allowances",), tags_appendix=False),
-    "earth": Recipe("Earthwork", "Excavation, backfill, grading and the stone placed under the "
-                    "footings, with the perimeter tile bedded in it.",
+    "earth": Recipe("Earthwork",
+        "Excavation, backfill, grading and the stone placed under the footings, with any "
+        "perimeter tile bedded in it.",
                     ("footing_bedding", "excavation", "window_wells", "envelope_layers",
                      "allowances")),
-    "drainage": Recipe("Drainage", "The stormwater run from the downspout to daylight: leader "
-                       "extensions, tile, drywells and the sump.",
+    "drainage": Recipe("Drainage",
+        "The stormwater run from the downspouts to where it discharges: leader extensions, "
+        "tile, drywells and any sump.",
                        ("drainage", "site", "allowances")),
-    "landscaping": Recipe("Landscaping", "Final grade, sod, rootzone and the segmental "
-                          "retaining block, with its drain pipe and cap adhesive.",
+    "landscaping": Recipe("Landscaping",
+        "Final grade, planting cover and any segmental retaining block, with its drain pipe and "
+        "cap adhesive.",
                           ("envelope_layers", "wall_structure", "site", "drainage")),
-    "concrete": Recipe("Concrete", "Every pour, by the yard: footings, foundation walls, slabs, "
-                       "the cast columns, the reinforcing steel, the cast-in anchors and "
-                       "sleeves, and the foam board set with the forms and under the slabs.",
+    "concrete": Recipe("Concrete",
+        "Every pour, by the yard: footings, foundation walls, slabs, any cast columns, the "
+        "reinforcing steel, the cast-in anchors and sleeves, and the foam board set with the "
+        "forms and under the slabs.",
                        ("concrete", "wall_structure", "reinforcement", "hardware",
                         "envelope_layers", "column_trim", "allowances")),
-    "masonry": Recipe("Masonry", "Brick veneer and the fireplace wythe, by the yard.",
+    "masonry": Recipe("Masonry",
+        "Veneer, wythes and other unit masonry, by the yard.",
                       ("wall_structure", "construction_returns")),
-    "framing": Recipe("Framing", "Sticks by size with piece counts, sheet goods by the sheet, "
-                      "the structural hardware, the decks and their boards, and the tape on "
-                      "every member top. Trusses and engineered wood are called out by the "
-                      "profile. Set the windows and exterior doors (supplied under Windows "
-                      "and doors).",
+    "framing": Recipe("Framing",
+        "Sticks by size with piece counts, sheet goods by the sheet, the structural hardware, "
+        "any decks and their boards, and the tape on every member top. Trusses and engineered "
+        "wood are called out by the profile. Set the windows and exterior doors (supplied under "
+        "Windows and doors).",
                       ("framing", "sheet_goods", "hardware", "solids", "timber",
                        "member_protection", "fireblock_sealant", "construction_returns",
                        "sill_gaskets", "envelope_layers", "wall_structure")),
-    "stairs": Recipe("Stairs and guards", "Stringers, treads, risers and newels, and every "
-                     "guard and handrail. Owner-milled treads are install only.",
+    "stairs": Recipe("Stairs and guards",
+        "Stringers, treads, risers and newels, and every guard and handrail. A tread marked "
+        "owner-milled is install only.",
                      ("stair_treads", "stair_kits", "framing", "railings", "solids")),
-    "roofing": Recipe("Roofing", "Standing seam, underlayment, drip and ridge, and the snow "
-                      "retention and clamps fastened into the skin.",
+    "roofing": Recipe("Roofing",
+        "The roof covering, underlayment, drip and ridge, and any snow retention and clamps "
+        "fastened into it.",
                       ("envelope_layers", "roofing", "edge_trim", "cladding_trim", "hardware",
                        "allowances")),
-    "gutters": Recipe("Gutters", "Gutters and downspouts by size in feet, and the formed trim "
-                      "bent from the same coil.", ("drainage", "framing", "solids"),
+    "gutters": Recipe("Gutters",
+        "Gutters and downspouts by size in feet, and any formed trim that goes with them.",
+                      ("drainage", "framing", "solids"),
                       tags_appendix=False),
     "siding": Recipe("Siding and trim", "Cladding, the WRB and furring behind it, corners, "
                      "fascia, the eave soffit and the closures.",
@@ -243,31 +251,33 @@ RECIPES: dict[str, Recipe] = {
     "spray_foam": Recipe("Spray foam", "Closed-cell spray foam by thickness and area, the rim "
                          "joist by the foot, and the formed foam blocks.",
                          ("envelope_layers", "construction_returns", "framing")),
-    "insulation": Recipe("Insulation and air sealing", "Batts, blown fill, vent baffles, rigid "
-                         "board on the framing and the humid-room vapour membrane, plus "
-                         "the air-sealing allowance. Spray foam is its own package.",
+    "insulation": Recipe("Insulation and air sealing",
+        "Batts, blown fill, vent baffles, rigid board on the framing and any vapour membrane, "
+        "plus the air-sealing allowance. Spray foam is its own package.",
                          ("envelope_layers", "construction_returns", "roofing", "sheet_goods",
                           "solids", "allowances")),
-    "drywall": Recipe("Drywall", "Board by the sheet and the area behind it, resilient "
-                      "channel, the dropped soffit boxes, and the beads by the foot.",
+    "drywall": Recipe("Drywall",
+        "Board by the sheet and the area behind it, any resilient channel and dropped soffit "
+        "boxes, and the beads by the foot.",
                       ("sheet_goods", "envelope_layers", "construction_returns", "solids",
                        "drywall_trims")),
-    "paint": Recipe("Paint", "Wall, ceiling and door coats by area, painted base and casing by "
-                    "the foot, the foundation coating and the residual allowance; the systems "
-                    "and accepted products are on the paint schedule.",
+    "paint": Recipe("Paint",
+        "Wall, ceiling and door coats by area, painted base and casing by the foot, any "
+        "foundation coating and the residual allowance; the systems and accepted products are "
+        "on the paint schedule.",
                     ("envelope_layers", "trim_paint", "allowances")),
     "openings": Recipe("Windows and doors", "Windows and exterior doors by type and size, with "
                        "their hardware. Supply: the framer sets them.",
                        ("openings", "hardware", "solids", "allowances")),
-    "tile": Recipe("Tile", "Floor and wall tile by area with the uncoupling membrane, and "
-                   "the tile base by the foot.",
+    "tile": Recipe("Tile",
+        "Floor and wall tile by area with any membrane under it, and the tile base by the foot.",
                    ("floor_finishes", "interior_trim", "allowances")),
-    "flooring": Recipe("Wood and LVP flooring", "Plank floors by ordered area: the "
-                       "site-milled oak and the LVP, with their underlayment.",
+    "flooring": Recipe("Wood and LVP flooring",
+        "Plank floors by ordered area, with their underlayment.",
                        ("floor_finishes", "wood_surfaces", "allowances")),
-    "resilient": Recipe("Carpet and resilient", "Carpet and pad, sheet vinyl over its "
-                        "underlayment and rubber by ordered area, and the flash cove and "
-                        "resilient base by the foot.",
+    "resilient": Recipe("Carpet and resilient",
+        "Carpet and pad, sheet and resilient flooring over its underlayment by ordered area, "
+        "and any flash cove and resilient base by the foot.",
                         ("floor_finishes", "interior_trim", "allowances")),
     "carpentry": Recipe("Finish carpentry", "Interior doors to hang with their hardware and "
                         "pocket frames, base, casing and jambs by the foot, casework and "
@@ -280,8 +290,9 @@ RECIPES: dict[str, Recipe] = {
                        "The rough board order is `haus millwork`.",
                        ("interior_trim", "countertops", "wood_surfaces", "openings",
                         "allowances")),
-    "countertops": Recipe("Countertops", "Stone, quartz and solid surface by the square foot, "
-                          "templated off the set cabinets, and the solid-surface wall panels.",
+    "countertops": Recipe("Countertops",
+        "Countertops by the square foot, templated off the set cabinets, and any solid-surface "
+        "wall panels.",
                           ("countertops", "wood_surfaces", "envelope_layers", "allowances")),
     "plumbing": Recipe("Plumbing", "Pipe by system and size in feet, fittings by the piece, "
                        "the sleeves that go in before the pour, every fixture by model, and "
@@ -289,26 +300,26 @@ RECIPES: dict[str, Recipe] = {
                        ("pipe_runs", "pipe_fittings", "sleeves", "plumbing_specialties",
                         "pipe_insulation", "install_parts", "placeables", "solids",
                         "allowances")),
-    "electrical": Recipe("Electrical", "Devices and luminaires by model, conduit and "
-                         "conductors by the foot, the PV array with its inverter and battery, "
-                         "and the appliance control kits.",
+    "electrical": Recipe("Electrical",
+        "Devices and luminaires by model, conduit and conductors by the foot, any PV and "
+        "battery equipment, and the appliance control kits.",
                          ("placeables", "conduit", "conduit_fittings", "electrical_boxes",
                           "electrical_labels", "grounding", "grounding_conductors", "conductors",
                           "data_raceways",
                           "solar_modules", "hardware",
                           "install_parts", "freeze_protection", "solids", "allowances")),
-    "low_voltage": Recipe("Low voltage", "Data outlets, PoE devices and the media enclosure, "
-                          "Class 2 controls, and the LED tape and channel by the foot. The "
-                          "electrician sets the boxes, raceways and drivers.",
+    "low_voltage": Recipe("Low voltage",
+        "Data outlets, PoE devices and the media enclosure, Class 2 controls, and any LED tape "
+        "and channel by the foot. The electrician sets the boxes, raceways and drivers.",
                           ("placeables", "light_run_materials", "allowances")),
-    "mechanical": Recipe("Mechanical", "Ducts by system and size in feet, fittings and "
-                         "insulation, every register and the equipment by model, and any "
-                         "hydronic floor heat tube.",
+    "mechanical": Recipe("Mechanical",
+        "Ducts by system and size in feet, fittings and insulation, every register and the "
+        "equipment by model, and any hydronic floor heat tube.",
                          ("ducts", "duct_fittings", "duct_parts", "duct_supports", "duct_sealing",
                           "duct_insulation", "equipment_hangers", "placeables",
                           "floor_heat", "hardware", "solids", "pipe_runs", "allowances")),
-    "furniture": Recipe("Furniture and appliances", "Loose furniture and appliances by model; "
-                        "the porch enclosure panels.", ("placeables", "furnishings",
+    "furniture": Recipe("Furniture and appliances",
+        "Loose furniture and appliances by model.", ("placeables", "furnishings",
                                                         "allowances"),
                         tags_appendix=False),
 }
