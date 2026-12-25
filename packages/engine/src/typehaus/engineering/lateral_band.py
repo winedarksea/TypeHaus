@@ -217,11 +217,12 @@ def _strapped_out(ctx, wall, notes) -> bool:
             continue
         others = [t for t in connects if t != wall.tag and isinstance(ctx.plan.by_tag(t), Wall)]
         if others and getattr(el, "axis", None) == _axis_of(ctx, wall):
+            way = "E-W" if el.axis == "x" else "N-S"
             notes.append(
                 f"{wall.tag}'s shear leaves at its top plate through {el.tag} ({el.size}) "
                 f"into {others[0]}, graded with the panel's share in deck_tie; the chords' "
-                f"overturning, base shear, pier pull-out and pad rows carry no N-S and are "
-                f"not graded here.")
+                f"overturning, base shear, pier pull-out and pad rows carry no "
+                f"{way} and are not graded here.")
             return True
     return False
 
@@ -269,7 +270,7 @@ def _end_bearing(ctx, wall, collector, shear_lb, panel_top_ft, states, missing,
         return
     fc_perp_psi, wet_cm = min(values, key=lambda v: v[0] * v[1])
     fc_perp = fc_perp_psi * wet_cm
-    # Strapped out at the top plate, the base plate and sill carry no N-S to a chord.
+    # Strapped out at the top plate, the base plate and sill carry none of it to a chord.
     rows = (("top plate", "plate-top", 0.0),) + (
         () if strapped else (("base plate and sill", "plate-bottom", sill_in2),))
     for label, prefix, extra in rows:

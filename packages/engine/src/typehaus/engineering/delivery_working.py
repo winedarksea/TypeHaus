@@ -206,18 +206,20 @@ def couple_line(couple: float, spacing: float, force: float, provided: float,
 
 
 def end_strap_couple(v: float, lever: float, couple: float, strap_line: float, pair: float,
-                     chord_ew: float, capacity: float, delivery, rated: float
-                     ) -> tuple[Step, ...]:  # type: ignore[no-untyped-def]
-    return (Step("V_y", "N-S wind shear at 100% on the screen", v, "lb", source=_V),
+                     t_along: float, capacity: float, delivery, rated: float, way: str,
+                     along_way: str) -> tuple[Step, ...]:  # type: ignore[no-untyped-def]
+    shear, moment = ("V_y", "M_ns") if way == "N-S" else ("V_x", "M_ew")
+    return (Step(shear, f"{way} wind shear at 100% on the screen", v, "lb", source=_V),
             Step("e", "distance from the screen to where the deck's shear resolves", lever,
                  "ft"),
-            Step("M_ns", "N-S couple", couple, "lb-ft", "V_y e", f"{num(v)} x {num(lever)}"),
+            Step(moment, f"{way} couple", couple, "lb-ft", f"{shear} e",
+                 f"{num(v)} x {num(lever)}"),
             Step("l_s", "length of the strap line", strap_line, "ft"),
             Step("F_p", "force on each end strap, a pair of opposite forces", pair, "lb",
-                 "M_ns / l_s", f"{num(couple)} / {num(strap_line)}"),
-            Step("T_ch", "E-W chord force added linearly", chord_ew, "lb"),
-            Step("T_sum", "demand on an end strap", pair + chord_ew, "lb", "F_p + T_ch",
-                 f"{num(pair)} + {num(chord_ew)}"),
+                 f"{moment} / l_s", f"{num(couple)} / {num(strap_line)}"),
+            Step("T_ch", f"{along_way} chord force added linearly", t_along, "lb"),
+            Step("T_sum", "demand on an end strap", pair + t_along, "lb", "F_p + T_ch",
+                 f"{num(pair)} + {num(t_along)}"),
             *strap_allow(delivery, rated, capacity))
 
 
@@ -225,6 +227,8 @@ _PART_SYMBOL = {
     "roof deck share": "F_deck", "N-S couple": "F_cpl,NS", "E-W couple": "F_cpl,EW",
     "landing ties along": "F_tie,al", "landing ties across the E-W wall, by the roof": "F_tie,ac",
     "landing ties across the N-S walls, by the roof": "F_tie,ac",
+    "landing ties across the N-S wall, by the roof": "F_tie,ac",
+    "landing ties across the E-W walls, by the roof": "F_tie,ac",
 }
 
 

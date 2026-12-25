@@ -1,4 +1,4 @@
-"""The N-S chord force and the end-strap couple of a canopy that delivers across a joint.
+"""The across-joint chord force and the end-strap couple of a canopy that delivers across a joint.
 
 The double envelope grades the screen at 100% of the across-joint shear ``V``. That is in
 equilibrium only if the joint's straps hand back a COUPLE: ``V`` acts through the deck's
@@ -67,29 +67,32 @@ def chord_rows(ctx: Any, rows: Any, element: Any, resolved_roof: Any, joints: li
     lever = abs(resultant_across_ft - screen_at)
     couple = v * lever
     pair = couple / strap_line
-    rows.inputs.append(Quantity("joint_couple_ns_lb_ft", couple, "lb-ft", 1.0))
+    rows.inputs.append(Quantity(
+        "joint_couple_ns_lb_ft", couple, "lb-ft", 1.0,
+        label=f"{way} couple: the screen at 100% against the deck's resultant"))
     capacity = rows.strap_capacity_lb
-    chord_ew = next((q.value for q in rows.inputs if q.name == "chord_force_open_front_lb"), 0.0)
+    t_along = next((q.value for q in rows.inputs if q.name == "chord_force_open_front_lb"), 0.0)
     centre = sum(stations) / len(stations)
     second = sum((x - centre) ** 2 for x in stations)
     linear = couple * max(abs(x - centre) for x in stations) / second if second else pair
     if capacity:
         ends_j = sorted(joints, key=lambda j: j.position.xy_m[along_i])
         rows.states.append(LimitState(
-            f"{joints[0].size} end straps, {way} couple + chord", pair + chord_ew, capacity, "lb",
+            f"{joints[0].size} end straps, {way} couple + chord", pair + t_along, capacity, "lb",
             f"{screens[0].tag} at 100% of the {way} {v:,.1f} lb stands {lever:.3f}' off the "
             f"deck's resultant, M = {couple:,.1f} lb-ft closed by a pair of {way} forces over "
             f"the {strap_line:.3f}' strap line, F = {pair:,.1f} lb at {ends_j[0].tag} and "
-            f"{ends_j[-1].tag}, plus the {along_way} chord force {chord_ew:,.1f} lb added LINEARLY "
+            f"{ends_j[-1].tag}, plus the {along_way} chord force {t_along:,.1f} lb added LINEARLY "
             f"(a conservative combination of the separate wind cases); reduced installed "
             f"nail schedule. A CONSERVATIVE BOUND: an elastic distribution of the couple over "
             f"all {len(stations)} straps puts {linear:,.1f} lb on an end strap "
-            f"({(linear + chord_ew) / capacity:.2f} with the chord force); the end-strap pair "
+            f"({(linear + t_along) / capacity:.2f} with the chord force); the end-strap pair "
             f"is kept because it needs no stiffness judgement across the joint. The straps are "
             f"{DRY_UNDER_ROOFING} (C_M 1.0); read at wet service (0.70) this row is "
-            f"{(pair + chord_ew) / (capacity * 0.70):.2f}", **DW.cw(DW.WIND_ASD),
-            working=DW.end_strap_couple(v, lever, couple, strap_line, pair, chord_ew, capacity,
-                                        element.diaphragm.delivers_to, rows.strap_rated_lb)))
+            f"{(pair + t_along) / (capacity * 0.70):.2f}", **DW.cw(DW.WIND_ASD),
+            working=DW.end_strap_couple(v, lever, couple, strap_line, pair, t_along, capacity,
+                                        element.diaphragm.delivers_to, rows.strap_rated_lb, way,
+                                        along_way)))
     placed = []
     for wall, line in far:
         e = [ctx.plan.by_tag(getattr(wall, n)) for n in ("start_node", "end_node")]
