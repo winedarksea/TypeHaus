@@ -7,6 +7,8 @@ and that the freeze-depth rule can actually fail.
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import pytest
 from _helpers import CATLIN, check_context
 
@@ -432,16 +434,14 @@ def test_the_yard_hydrant_and_the_wall_hydrants_are_graded_differently(catlin_mo
 
 @pytest.mark.slow
 def test_a_shallow_supply_run_fails_the_freeze_depth_rule(catlin_model):
-    """A rule that only ever passes proves nothing. Raise the run to 3' below grade and it
-    must fail. *Below grade* — the depth the rule grades is bury, and grade is 2'-6" under
-    the datum, so a bare ft(-3) here would be a 6" bury and the message would quote a
-    number this test never meant."""
+    """At 4' below grade it fails the 6' bury its type states, and passes the 42" frost depth
+    a type stating none is held to."""
     from typehaus.checks.mep.plumbing import hydrant_freeze_depth
     from typehaus.model import ft
 
     ctx = _context(catlin_model)
     run = catlin_model.plan.by_tag("PR-G-HYDRANT-CW")
-    shallow_z = catlin_model.plan.project.site.grade + ft(-3)
+    shallow_z = catlin_model.plan.project.site.grade + ft(-4)
     shallow = run.model_copy(update={"elevations": tuple(
         shallow_z if e.feet < 0 else e for e in run.elevations)})
     patched = catlin_model.plan.with_elements(
@@ -449,11 +449,21 @@ def test_a_shallow_supply_run_fails_the_freeze_depth_rule(catlin_model):
                  for e in catlin_model.plan.storey_elements("main")])
     from typehaus.resolve import resolve
     model, _ = resolve(patched)
-    failures = [f for f in hydrant_freeze_depth(
-        type(ctx)(plan=patched, model=model, preferences=ctx.preferences,
-                  profile=ctx.profile)) if f.result is Result.FAIL]
-    assert len(failures) == 1
-    assert "36\"" in failures[0].message and "72\"" in failures[0].message
+
+    def not_passed(plan, profile=ctx.profile):
+        return [f for f in hydrant_freeze_depth(replace(
+            ctx, plan=plan, model=model, profile=profile)) if f.result is not Result.PASS]
+
+    (failure,) = not_passed(patched)
+    assert "48\"" in failure.message and "72\"" in failure.message
+
+    library = patched.library
+    unstated = patched.model_copy(update={"library": library.model_copy(update={
+        "fixture_types": tuple(t.model_copy(update={"bury_depth": None})
+                               for t in library.fixture_types)})})
+    assert not not_passed(unstated)
+    (gap,) = not_passed(unstated, replace(ctx.profile, frost_depth_in=None))
+    assert gap.result is Result.UNKNOWN and "states no bury depth" in gap.message
 
 
 @pytest.mark.slow

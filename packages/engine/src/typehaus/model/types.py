@@ -632,6 +632,9 @@ class FixtureType(HausModel):
     # Where a hose screws on, opening down: (x, y, height off the base) in the type's frame.
     # A ``PipeAccessory.fixture_ref`` vacuum breaker mounts there; None takes no attachment.
     hose_outlet: tuple[Length, Length, Length] | None = None
+    # A yard hydrant's bury: grade to the valve foot, as the product is ordered. None is graded
+    # on the frost depth (``mep.hydrant_freeze_depth``).
+    bury_depth: Length | None = None
     # A floor-standing vanity on a toe kick — see ``FurnitureType.toe_kick_depth``.
     toe_kick_depth: Length | None = None
     needs: frozenset[Service] = frozenset()
@@ -657,11 +660,8 @@ class FixtureType(HausModel):
     model_representation: ModelRepresentation | None = None
     mount: Mount = Mount()
     plan_symbol: str | None = None
-    # True when the product's own hardware already satisfies P2902.3.1's hose-thread
-    # backflow protection (a wall hydrant with a built-in anti-siphon vacuum breaker), not a
-    # bare thread that needs a separate screw-on `PipeAccessory(kind=VACUUM_BREAKER)`.
-    # Checks that key on it must stop the plan from also authoring a redundant accessory,
-    # which would bill a part the fixture's own price already includes.
+    # The product's own breaker is P2902.3.1's hose-thread backflow protection, so the plan
+    # authors no `PipeAccessory(kind=VACUUM_BREAKER)`: its price is in the fixture's.
     integral_vacuum_breaker: bool = False
     # Clear framing bay a concealed in-wall carrier needs, between the flanking studs, for a
     # fixture whose ``mount.kind`` is WALL: ``resolve/framing/carriers.py`` parts the module

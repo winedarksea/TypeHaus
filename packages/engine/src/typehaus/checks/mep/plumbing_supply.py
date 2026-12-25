@@ -13,6 +13,7 @@ from typehaus.checks._authoring import passed as _pass
 from typehaus.checks._authoring import unknown as _unknown
 from typehaus.checks.mep.plumbing_common import _advisory_fail
 from typehaus.checks.registry import CheckContext, Tier, check
+from typehaus.checks.soil import governing_frost_depth_in
 from typehaus.findings import Finding
 from typehaus.model.enums import PipeAccessoryKind, PipeSystem, Service
 from typehaus.model.fixture_class import HYDRANTS
@@ -22,12 +23,6 @@ from typehaus.resolve.finished_area import storey_below_grade
 from typehaus.resolve.slab_clip import floor_outline
 from typehaus.resolve.solid_categories import in_slab_family, is_pour_slab
 
-# A frost-free hydrant's shutoff has to sit below the frost line, not merely below grade:
-# the whole point of the fixture is that the valve is deep enough never to freeze and the
-# barrel drains back to it. 72" is the bury this project specifies; MN frost design is 42",
-# so the margin is deliberate and the check holds the authored number rather than the code
-# minimum — a hydrant ordered with a 6' bury and installed at 4' is the defect.
-_HYDRANT_BURY_M = 1.8288  # 72"
 _HYDRANT_CODE = "MN Plumbing Code (ch. 4714) ch. 6, water supply"
 
 
@@ -39,8 +34,9 @@ def hydrant_freeze_depth(ctx: CheckContext) -> list[Finding]:
     rather than passing silently on the two it cannot see:
 
     1. **Bury depth at the shutoff** — geometric, and a hard FAIL. The valve is at the deep
-       end of the supply run; if that end is shallower than the specified bury, the fixture
-       is not frost-free no matter what was ordered.
+       end of the supply run; if that end is shallower than the bury the product is made for
+       (``FixtureType.bury_depth``, else the frost depth), the fixture is not frost-free: a
+       hydrant ordered with a 6' bury and installed at 4' is the defect.
     2. **No high point along the run** — also geometric, also a FAIL. This is the failure
        people actually get: a supply routed up into the building and back down freezes at
        the high point even though both ends are deep. A run whose shallowest point is above
@@ -53,7 +49,7 @@ def hydrant_freeze_depth(ctx: CheckContext) -> list[Finding]:
 
     Points 1 and 2 are about a *yard* hydrant, which is the only kind that has a bury depth.
     A wall hydrant's seat is inside the conditioned envelope, so it has none at all, and
-    holding it to 72" would be grading it against a protection strategy it does not use.
+    holding it to one would be grading it against a protection strategy it does not use.
     Those are exempted here — declared by a PENETRATION_SEAL naming the hydrant — and graded
     by ``mep.exterior_hydrant_protection`` on the things that do keep them from freezing.
     """
@@ -94,7 +90,12 @@ def hydrant_freeze_depth(ctx: CheckContext) -> list[Finding]:
                                   "records how deep its shutoff sits",
                              (hydrant.tag,), code=_HYDRANT_CODE))
             continue
-        for run in feeds:
+        bury_m, basis = _bury_depth(ctx, types[hydrant.type_ref])
+        if bury_m is None:
+            out.append(_unknown(cid, f"{hydrant.tag}'s type states no bury depth, and neither "
+                                     "the site nor the profile states a frost depth",
+                                (hydrant.tag,), code=_HYDRANT_CODE))
+        for run in feeds if bury_m is not None else ():
             if run.z_m is not None and len(run.z_m) >= 2:
                 # Walk every vertex, not just the endpoints — a routed run freezes at its
                 # shallowest point anywhere along it. The terminal standpipe (a repeated
@@ -125,16 +126,16 @@ def hydrant_freeze_depth(ctx: CheckContext) -> list[Finding]:
                 continue
             deepest = grade - min(elevations)
             shallowest = grade - max(elevations)
-            if deepest + 1e-9 < _HYDRANT_BURY_M:
+            if deepest + 1e-9 < bury_m:
                 out.append(_fail(
                     cid, f"hydrant {hydrant.tag}'s shutoff is buried "
                          f"{deepest / M_PER_IN:.0f}\" on {run.tag}, under the "
-                         f"{_HYDRANT_BURY_M / M_PER_IN:.0f}\" this fixture is specified for",
+                         f"{bury_m / M_PER_IN:.0f}\" {basis}",
                     (hydrant.tag, run.tag), code=_HYDRANT_CODE))
-            elif shallowest + 1e-9 < _HYDRANT_BURY_M:
+            elif shallowest + 1e-9 < bury_m:
                 out.append(_fail(
                     cid, f"supply run {run.tag} rises to {shallowest / M_PER_IN:.0f}\" "
-                         f"below grade — above the {_HYDRANT_BURY_M / M_PER_IN:.0f}\" bury "
+                         f"below grade — above the {bury_m / M_PER_IN:.0f}\" bury "
                          f"{hydrant.tag} needs. A supply line freezes at its high point, "
                          "not at its ends",
                     (hydrant.tag, run.tag), code=_HYDRANT_CODE))
@@ -192,6 +193,14 @@ def _indoors(ctx: CheckContext, xy, z: float) -> bool:
         if owns(room, (xy[0], xy[1])):
             best = (floor, room)
     return best is not None and best[1].conditioned
+
+
+def _bury_depth(ctx: CheckContext, fixture_type) -> tuple[float | None, str]:
+    """How deep the shutoff must sit, metres, and why: the product's bury, else frost."""
+    if fixture_type.bury_depth is not None:
+        return fixture_type.bury_depth.meters, "this fixture is specified for"
+    frost_in = governing_frost_depth_in(ctx.plan, ctx.profile)
+    return (None if frost_in is None else frost_in * M_PER_IN), "frost depth"
 
 
 def _hydrant_accessories(ctx: CheckContext, hydrant_tag: str) -> list:
