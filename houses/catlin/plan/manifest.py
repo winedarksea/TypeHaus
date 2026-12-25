@@ -40,7 +40,7 @@ from plan import (air_terminal_types, appliance_types, assemblies, attic_access,
                   bed_reading_corner_types, window_covering_types, window_coverings,
                   study_bookcase_types, lamps, lamp_types,
                   bedroom_wardrobes, braced_walls,
-                  circuits, closet, closet_types, countertops, court_daybed, court_ladder,
+                  circuits, closet, closet_types, countertops, court_daybed, court_ladder, garage_roofing, porch_stair_anchors,
                   court_ladder_types, panel_types,
                   veneer_materials, spray_foam_materials, dry_fire_lane, panel_working_space, device_boxes, led_construction, mep_linesets, pipe_insulation, penetrations, device_types, drywall, ducts, earthwork, framing_standards, electrical, electrical_attic, electrical_branches, electrical_grounding, electrical_labels, grounding_types, electrical_stair_ext, electrical_floor_types, equipment_types,
                   dining_types, door_types, interior_door_products, interior_door_types, fixture_types, fixtures, furniture_types, kitchen_casework, kitchen_deep_cabinets, kitchen_front_types,
@@ -402,7 +402,7 @@ PLAN = (
          *foundations.HOUSE_FOOTINGS, *foundations.HOUSE_FOOTING_BEDDING, *earthwork.EXCAVATION,
          *foundations.VENEER_PLINTH, *foundations.VENEER_PLINTH_BEDDING,
          *court_face.BASEMENT_ELEMENTS,
-         *mep.BASEMENT_ELEMENTS, *mep_lavatories.BASEMENT_LAV_CONNECTIONS, *mep_supply_branches.BASEMENT_SUPPLY_BRANCHES, *electrical.BASEMENT_ELEMENTS, *device_boxes.BOX_STANDARD, *ducts.DUCT_STANDARD, *drywall.DRYWALL_STANDARD, *led_construction.LED_CONSTRUCTION, *mep_linesets.LINESET_STANDARD, *pipe_insulation.PIPE_INSULATION_STANDARD, *penetrations.PENETRATION_STANDARD, *paint.PAINT_STANDARD, *framing_standards.HEADER_STANDARD,
+         *mep.BASEMENT_ELEMENTS, *mep_lavatories.BASEMENT_LAV_CONNECTIONS, *mep_supply_branches.BASEMENT_SUPPLY_BRANCHES, *electrical.BASEMENT_ELEMENTS, *device_boxes.BOX_STANDARD, *ducts.DUCT_STANDARD, *drywall.DRYWALL_STANDARD, *led_construction.LED_CONSTRUCTION, *mep_linesets.LINESET_STANDARD, *pipe_insulation.PIPE_INSULATION_STANDARD, *penetrations.PENETRATION_STANDARD, *paint.PAINT_STANDARD, *framing_standards.HEADER_STANDARD, *garage_roofing.GARAGE_ROOFING,
          *electrical_branches.BRANCH_PULL_BOXES, *electrical_branches.BRANCH_RACEWAYS,
          *electrical_branches.BRANCH_SLEEVES,
          *electrical_stair_ext.STAIR_BASEMENT,
@@ -516,7 +516,7 @@ PLAN = (
     # --- court (sunken garden / porch / balcony) --------------------------------------------
     .with_elements("court-low", [*sunken_garden.BASEMENT_ELEMENTS,
                                  *sunken_garden_drainage.BASEMENT_ELEMENTS,
-                                 *court_daybed.COURT_DAYBED, *court_ladder.COURT_LADDER])
+                                 *court_daybed.COURT_DAYBED, *porch_stair_anchors.PORCH_STAIR_ANCHORS, *court_ladder.COURT_LADDER])
     .with_elements("court-main", [*sunken_garden.MAIN_ELEMENTS, *porch_guards.MAIN_ELEMENTS])
     .with_elements("court-upper", [*sunken_garden.SECOND_ELEMENTS])
     # --- entry (north bridge) --------------------------------------------------------------

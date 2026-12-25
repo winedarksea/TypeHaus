@@ -277,6 +277,7 @@ before a release, so after changing what one covers, name its file.
   there clears that stair's framing (`electrical.ceiling_can_framing`).
 - **A stair's free stringer ends take derived boards** (decision #201): `resolve/stairs/stringer_ends.py`
   (landing LVL, head block, foot ledgers), graded inside `structural.stair_stringer`; no carrier is UNKNOWN.
+  A straight flight names its own: `Stair.head_ledger` / `foot_cleat` (#206, `straight_ends.py`).
 - **A spiral stair is a bought kit off one `SpiralSpec`** (decision #177, `Stair.layout="spiral"`):
   checks measure `ResolvedStair.spiral` (`resolve/stairs/spiral_geometry.py`), never its solids
   (`spiral_solids(stair)`, `spiral_stair_*`). Graded by `code.R311_7_10_1_spiral_stair` (headroom

@@ -52,7 +52,8 @@ Both elevations are **stated on the element**, because neither is a storey datum
 R311.7.5.2's 10" minimum with an inch to spare. No `bearing_refs`: the stringers bear on the
 `W-SG-E1` wall top at the head and on `SL-SG-STAIRPAD` at the foot, and a `bearing_refs` tag
 that names no wall on `from_storey` is an `integrity.stair_bearing` error rather than a
-permission.
+permission. Since 2026-12-24 the heads hang on a 2x8 ledger anchored to that wall and the feet are
+notched over a cleat: `outside_stair_ends.md`.
 
 **Why y -9'-0"..-5'-3" and not somewhere else in the 6'-9 1/4" of walkable wall top.** The
 south side stays pinned at `-9'-0"`, 9 1/4" off `PT-SG-BF3`. The flight was 36" until

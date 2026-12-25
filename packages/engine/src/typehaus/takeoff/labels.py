@@ -402,6 +402,8 @@ def _label(section: str, bare: str, row: Mapping[str, Any], labels: LabelIndex) 
     if section == "edge_trim":
         kind = KEY_GLOSSARY.get((section, bare), bare.replace("_", " ").capitalize())
         return f"{kind}, {g('profile') or ''} {labels.material(g('material'))}".strip(", ")
+    if section == "roofing":
+        return f"{KEY_GLOSSARY.get((section, bare), bare)} — {labels.material(g('material'))}"
     if section == "cladding_trim":
         name = g("profile") or bare
         return f"{name}, {g('stock_length_in'):g} in stock" if g("stock_length_in") else name

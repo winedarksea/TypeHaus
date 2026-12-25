@@ -1716,11 +1716,11 @@
       "points": [
         [
           359.87500000000006,
-          90.78106471680695
+          90.25401844011223
         ],
         [
           341.62647637795277,
-          96.86390592415606
+          96.33685964746134
         ]
       ],
       "layer": "A-DETL-CMPT",
@@ -1887,19 +1887,19 @@
         "kind": "point",
         "xy": [
           355.31286909448824,
-          92.30177501864424
+          91.7747287419495
         ],
         "name": ""
       },
       "at": [
         383.5,
-        54.542734702601734
+        52.9094013692684
       ],
       "to": [
         355.31286909448824,
-        92.30177501864424
+        91.7747287419495
       ],
-      "text": "vent baffle in each truss bay, soffit to\nattic: 1\" clear under the deck, fill\nbelow it, product not chosen",
+      "text": "AccuVent ACBP11739 vent baffle, one in\neach truss bay, soffit to attic: 1 1/2\"\nclear under the deck, fill below it,\n25.7 sq in of airway a bay",
       "height": 1.6,
       "height_pt": 7.0,
       "layer": "A-ANNO-TEXT",
@@ -1935,7 +1935,7 @@
       "node": "text",
       "anchor": [
         341.62647637795277,
-        46.47244094488189
+        42.47244094488189
       ],
       "content": "TR-CATLIN-GARAGE-EAVE  ·  overhang-eave",
       "height": 3.0,

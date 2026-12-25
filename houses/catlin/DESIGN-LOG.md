@@ -9780,3 +9780,12 @@ The owner kept the review and changed seven rooms. Rules updated in
   II Pro, in place of the F51A and B60N.
 - **Site.** The water line runs unbroken from the street. The apple espaliers draw flat; no canopy ever
   crossed the lot line.
+
+## Outside steps, garage baffle, Plymouth trim (2026-12-24, owner)
+
+- **Outside steps (#206).** The porch steps' heads hang on a 2x8 ledger anchored to `W-SG-E1`; both flights'
+  feet are notched over a 2x4 cleat. The starter's steel stringer was tried first: its fixed 7 1/2" steps
+  leave one riser about 4" short here. `notes/outside_stair_ends.md`.
+- **Garage eave baffle:** AccuVent ACBP11739, one a bay, 24. Its channel leaves about 2 3/8" of the blown fill
+  over the wall plate, since the truss heel is 3.94".
+- **BE365** takes Plymouth trim at all four doors. The French doors' passage adapter is still to confirm.

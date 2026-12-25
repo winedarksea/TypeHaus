@@ -9,8 +9,10 @@ from typehaus.emit.draw.open_items import OpenItem, open_cell
 from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.schedules.guard_schedule import stair_name
 from typehaus.emit.draw.schedules.opening_facts import NONE
+from typehaus.model.enums import ConnectorKind
 from typehaus.resolve.model import ResolvedModel, ResolvedStair
-from typehaus.resolve.stairs.stringer_ends import FOOT, LEDGER_NAILS, is_free
+from typehaus.resolve.stairs.straight_ends import CLEAT_SCREWS, FLIGHT, head_seats
+from typehaus.resolve.stairs.stringer_ends import FOOT, HEAD, LEDGER_NAILS, is_free
 
 ENDS = "stair.stringer_ends"    #: the open item of a stringer no wall and no hanger holds
 _COLUMNS = ("STAIR", "STRINGERS", "SIZE", "ALONG A WALL", "HEAD", "FOOT")
@@ -78,8 +80,34 @@ def _u_ends(stair: ResolvedStair, hung: dict[str, str]) -> tuple[str, str] | Non
     return ". ".join(heads), ". ".join(feet)
 
 
-def _ends(stair: ResolvedStair, hung: dict[str, str]) -> tuple[str, str]:
+def _straight_ends(model: ResolvedModel, stair: ResolvedStair,
+                   hung: dict[str, str]) -> tuple[str, str] | None:
+    """A straight flight's ends where the house names its boards."""
+    boards = {m.connection: m for m in stair.members if m.connection}
+    ledger, cleat = boards.get(HEAD + FLIGHT), boards.get(FOOT + FLIGHT)
+    if ledger is None and cleat is None:
+        return None
+    free = [m for ms in _flights(stair).values() for m in ms if is_free(m)]
+    head = ""
+    if ledger is not None and all(f"{stair.uid}:{m.child_key}" in hung for m in free):
+        bolts = Counter(e.size for e in model.plan.all_elements()
+                        if getattr(e, "kind", None) is ConnectorKind.ANCHOR_BOLT
+                        and stair.tag in getattr(e, "connects", ()))
+        parts = ", ".join(f"{n} {size}" for size, n in sorted(bolts.items()))
+        head = (f"Stringer connectors on a {ledger.profile} treated ledger"
+                + (f", {parts} anchors into the concrete wall" if bolts else ""))
+    elif ledger is None and head_seats(model.plan, stair.tag) == len(free):
+        head = "On the concrete wall, a stainless shim pack under each"
+    foot = "" if cleat is None else (
+        f"On the slab, notched over a flat {cleat.profile} treated cleat: {CLEAT_SCREWS}")
+    return head, foot
+
+
+def _ends(stair: ResolvedStair, hung: dict[str, str],
+          model: ResolvedModel) -> tuple[str, str]:
     """What holds each end; ``""`` where the model does not say."""
+    if stair.layout == "straight" and (words := _straight_ends(model, stair, hung)):
+        return words
     if stair.layout.startswith("u_") and (words := _u_ends(stair, hung)):
         return words
     loose = [m for ms in _flights(stair).values() for m in ms
@@ -106,7 +134,7 @@ def stringer_tables(model: ResolvedModel) -> list[ScheduleTable]:
         each = {len(ms) for ms in flights.values()}
         count = str(each.pop()) if len(each) == 1 else " + ".join(
             str(len(ms)) for ms in flights.values())
-        head, foot = _ends(stair, hung)
+        head, foot = _ends(stair, hung, model)
         rows.append((stair_name(model, stair),
                      count + (" each flight" if len(flights) > 1 else ""),
                      _size(model, next(iter(flights.values()))[0]), _by_wall(stair),
@@ -116,7 +144,7 @@ def stringer_tables(model: ResolvedModel) -> list[ScheduleTable]:
 
 def stringer_items(model: ResolvedModel) -> list[OpenItem]:
     hung = _hung(model)
-    if all(all(_ends(stair, hung)) for stair in _with_stringers(model)):
+    if all(all(_ends(stair, hung, model)) for stair in _with_stringers(model)):
         return []
     return [OpenItem("Stair stringers: what carries the head of each flight, and what fastens its "
                      "foot, are not stated.", "Designer", "Before framing", key=ENDS)]

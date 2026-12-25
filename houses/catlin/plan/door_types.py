@@ -102,7 +102,7 @@ _FRENCH_HARDWARE = (
     DoorHardwareItem(role="passage", product_ref=PASSAGE_LEVER.tag, height=inch(36),
         installation="One passage set on active leaf; verify PanoLock+ compatibility."),
     DoorHardwareItem(role="deadbolt", product_ref=BE365.tag, height=inch(41.5),
-        installation=_SHIM + "BE365 on active leaf; Endura 2026 Schlage compatibility list: adapter F. Confirm selected trim and passage adapter."),
+        installation=_SHIM + "BE365 PLY (Plymouth trim) on active leaf; Endura 2026 Schlage compatibility list: adapter F. Confirm the passage adapter."),
     DoorHardwareItem(role="multipoint", product_ref=PANOLOCK.tag, height=inch(40),
         installation=_SHIM + "One set per pair; keep coordination at 10/40/70 inches, "
         "confirm factory positions before blocking. " + _SCREWS),
@@ -117,7 +117,7 @@ _SERVICE_HARDWARE = (
         installation="F10 LAT 622 Latitude passage lever, matte black. Keep within 2-1/2 inch "
         "projection; check the swing at the 87 degree stop."),
     DoorHardwareItem(role="deadbolt", product_ref=BE365.tag, height=inch(41.5),
-        installation=_SHIM + "BE365 keypad deadbolt, 622 matte black, 5-1/2 inches above the "
+        installation=_SHIM + "BE365 PLY keypad deadbolt, Plymouth trim, 622 matte black, 5-1/2 inches above the "
         "lever. Confirm the delivered leaf's bore and thickness with the supplier."),
     DoorHardwareItem(role="strike_reinforcement", product_ref=STRIKE_REINFORCEMENT.tag,
         height=inch(41.5), installation=_SHIM + "StrikeMaster II Pro on the composite jamb; "

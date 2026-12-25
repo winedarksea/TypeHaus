@@ -1,4 +1,5 @@
-"""What each free stringer end of a U-stair hangs from and bears on, graded as drawn.
+"""What each free stringer end hangs from and bears on, graded as drawn: a U-stair's, and a
+straight flight's whose house names its boards (``resolve/stairs/straight_ends.py``).
 
 The half of ``structural.stair_stringer`` past the span: ``resolve/stairs/stringer_ends.py``
 draws the carriers, ``joints/hung.py`` finds the heads on them, and this reads both against
@@ -18,7 +19,8 @@ from typehaus.quantities import M_PER_IN
 from typehaus.resolve.framing.footprint import member_footprint
 from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.model import FramedMember, ResolvedStair
-from typehaus.resolve.stairs.stringer_ends import FOOT, LEDGER_NAILS, is_free
+from typehaus.resolve.stairs.straight_ends import FLIGHT, head_seats
+from typehaus.resolve.stairs.stringer_ends import FOOT, HEAD, LEDGER_NAILS, is_free
 
 # C-C-2026 p. 321, LSC figures: carrier bottom to the top of the connector, and how far the
 # connector may hang below the carrier.
@@ -50,8 +52,17 @@ def stringer_reactions_lb(stair: ResolvedStair, psf: float) -> dict[str, float]:
 
 def flight_ends(ctx: CheckContext, stair: ResolvedStair, flight: str,
                 members: list[FramedMember], psf: float) -> tuple[End, End] | None:
-    """``(head, foot)`` of a U-stair flight's free stringers, or None where it has none."""
+    """``(head, foot)`` of a flight's free stringers, or None where nothing carries them."""
     free = [m for m in members if is_free(m)]
+    if stair.layout == "straight" and free and any(m.category == "blocking" and m.connection in (
+            HEAD + FLIGHT, FOOT + FLIGHT) for m in stair.members):
+        loads = stringer_reactions_lb(stair, psf)
+        seats = head_seats(ctx.model.plan, stair.tag)
+        ledger = any(m.connection == HEAD + FLIGHT for m in stair.members)
+        head = _head(ctx, stair, FLIGHT, free, loads) if ledger else End(
+            f"{seats} of {len(free)} heads seat on the concrete wall on a stainless shim pack",
+            True if seats == len(free) else None)
+        return head, _foot(stair, FLIGHT, free, loads)
     if stair.layout not in ("u_split_landing", "u_level_landing") or not free:
         return None
     name = flight.removeprefix("stringer-")
@@ -107,7 +118,8 @@ def _head(ctx, stair, name: str, free, loads) -> End:
             f"{where} {load:.0f} lb <= {allowable.download_lb:.0f} lb, {lap:.2f}\" of carrier "
             f"behind it, {below:.2f}\" below, tab {tab:.2f}\" from the end"
             + (f"; {LEDGER_NAILS} through it into the truss at each stringer, for the truss "
-               "maker to accept" if carrier.category == "blocking" else ""), True))
+               "maker to accept" if carrier.category == "blocking" and name != FLIGHT
+               else ""), True))
     worst = _worst(ends)
     if worst.ok:  # say the one closest to its limit
         worst = max(zip(ends, free, strict=True), key=lambda e: loads[e[1].child_key])[0]
@@ -125,6 +137,8 @@ def _tab_in(member: FramedMember, carrier: FramedMember) -> float:
 
 def _foot(stair, name: str, free, loads) -> End:
     board = next((m for m in stair.members if m.connection == FOOT + name), None)
+    cleat, board = (board, None) if name == FLIGHT else (None, board)
+    held = f"; the {cleat.profile} cleat keeps it from sliding" if cleat is not None else ""
     ends = []
     for member in free:
         load = loads[member.child_key]
@@ -146,7 +160,7 @@ def _foot(stair, name: str, free, loads) -> End:
         nails = (f", {LEDGER_NAILS} through the board at each stringer" if board is not None
                  else "")
         ends.append(End(f"{where}: {bearing:.2f}\" of bearing under {load:.0f} lb "
-                        f"({'>=' if ok else '<'} 1 1/2\"){nails}", ok))
+                        f"({'>=' if ok else '<'} 1 1/2\"){nails}{held}", ok))
     return _worst(ends)
 
 

@@ -77,13 +77,14 @@ def _part_text(part: str) -> str:
 def _anchor_bolt_rows(model: ResolvedModel) -> list[tuple[str, ...]]:
     """Authored cast-in bolts by product. ``Connector`` holds no diameter or embedment.
 
-    A bolt that fastens a deck LEDGER (``Beam.ledger_on``) is not sill anchorage and is left
-    out: it is the deck's attachment, graded by ``structural.deck_ledger``. Letting one in
+    A bolt that fastens a deck LEDGER (``Beam.ledger_on``) or a stair's is not sill
+    anchorage and is left out: ``structural.deck_ledger`` / ``stair_stringer`` own it. One let in
     would also displace every derived mudsill anchor below. A hold-down's anchor (an SSTB
     under an HTT) is the hold-down's, not the plate's, and is left out for the same reason.
     """
     from typehaus.hardware.catalog import ROLE_HOLDOWN_ANCHOR_BOLT, hardware_by_model
     from typehaus.model.enums import ConnectorKind
+    from typehaus.model.spatial import Stair
     from typehaus.model.structure import is_ledger
 
     bolts = [e for e in model.plan.all_elements()
@@ -91,8 +92,8 @@ def _anchor_bolt_rows(model: ResolvedModel) -> list[tuple[str, ...]]:
              and getattr(e, "kind", None) is ConnectorKind.ANCHOR_BOLT
              and getattr(hardware_by_model(str(getattr(e, "size", "") or "")), "role",
                          None) != ROLE_HOLDOWN_ANCHOR_BOLT
-             and not any(is_ledger(model.plan.by_tag(tag))
-                         for tag in getattr(e, "connects", ()))]
+             and not any(is_ledger(host) or isinstance(host, Stair)
+                         for host in map(model.plan.by_tag, getattr(e, "connects", ())))]
     grouped: dict[str, list[Any]] = {}
     for bolt in sorted(bolts, key=lambda e: e.tag):
         grouped.setdefault(str(getattr(bolt, "size", "") or ""), []).append(bolt)

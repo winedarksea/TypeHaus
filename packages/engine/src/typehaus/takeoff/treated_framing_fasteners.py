@@ -25,6 +25,7 @@ from typehaus.quantities import M_PER_IN
 from typehaus.resolve.assembly_material import assembly_structure_material
 from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.model import ResolvedModel
+from typehaus.resolve.stairs.straight_ends import ANCHORED
 from typehaus.takeoff.hardware_row import hardware_row
 
 # A spacer screwed through to a stud (``takeoff/stair_spacers.py``) is billed there.
@@ -127,6 +128,7 @@ def treated_framing_fastener_rows(model: ResolvedModel,
         host = assembly_structure_material(model.plan, assembly) if assembly else None
         for member in element.members:
             if (member.category in rules.excluded_categories or member.supplied_by
+                    or member.connection in ANCHORED
                     or id(member) in sill_plates
                     or (member.connection or "").startswith(_STAIR_SPACER)):
                 continue

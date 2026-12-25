@@ -83,9 +83,9 @@ def test_st_g_service_hangs_on_nothing_since_its_landing_went(catlin_model_ro) -
     heads = [c for c in hung_connections(catlin_model_ro, CONFIG.hanger_detection)
              if c.member_key.startswith(f"{stair.uid}:stringer-")]
     assert heads == []
-    # The main stair's eight free heads (two a flight) are the only ones billed.
+    # The main stair's eight free heads (two a flight) and the porch steps' six.
     assert sum(row["count"] for row in hardware_takeoff(catlin_model_ro)
-               if row.get("part_number") == "LSCZ") == 8
+               if row.get("part_number") == "LSCZ") == 14
 
 
 def test_a_stringer_head_takes_a_stair_stringer_connector_not_a_sloped_hanger() -> None:

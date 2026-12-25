@@ -154,7 +154,7 @@ def test_the_joint_counts_are_the_ones_the_house_is_known_to_have(catlin_model_r
     # seat on the stem now, on authored standoffs. The main stair's eight free heads hang
     # since 2026-12-24.
     assert joints["sloped_joist_hanger"] == 0
-    assert joints["stair_stringer_connector"] == 8
+    assert joints["stair_stringer_connector"] == 14  # 8 -> 14 2026-12-24: the porch ledger
     assert joints["ridge_tie_strap"] == 0
     assert joints["ridge_plate_strap"] == 20  # the hoist's added line, 2026-12-21
     # 40 -> 6 on 2026-10-09: derived STHDs only at exterior foundation corners. The house's

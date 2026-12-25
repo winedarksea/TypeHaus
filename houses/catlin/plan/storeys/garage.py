@@ -875,6 +875,7 @@ STAIRS = [
           top_protection="butyl-tape",
           # Closed KDAT risers stay independent of the thinner composite wear boards.
           riser_thickness=inch(0.75),
+          foot_cleat="2x4",
           material="kdat"),
 ]
 

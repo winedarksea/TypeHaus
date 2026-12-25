@@ -2108,7 +2108,9 @@ PORCH_STAIR = Stair(
     top_protection="butyl-tape",
     # Closed KDAT risers stay independent of the composite wear boards.
     riser_thickness=inch(0.75),
+    head_ledger="2x8", foot_cleat="2x4",
     material="kdat")
+# Its head ledger's anchors: plan/porch_stair_anchors.py.
 
 # ** A GUARD ON EACH SIDE, AND ONE ADA HANDRAIL INSIDE THE SOUTH ONE (2026-10-30). ** The
 # total rise is 33.94", over R312.1.1's 30" trigger, so both open sides want a guard; five
