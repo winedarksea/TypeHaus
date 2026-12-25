@@ -23,20 +23,24 @@ def test_the_seat_width_bound(part, width_in, fits) -> None:
     assert seat_fits(row.clear_width_in - width_in) is fits
 
 
-@pytest.mark.parametrize(("profile", "slope_deg", "part"), [
-    ("2x12", -45.0, "LRU212Z"),        # a rafter falling from its ridge
-    ("2x6", -15.0, "LRU26Z"),          # and one falling from a ledger
-    ("2x12", 45.0, "LSSR"),            # the LRUZ does not slope up
-    ("11.875 TJI 230", 30.0, "LSSR2.37Z"),
+@pytest.mark.parametrize(("profile", "slope_deg", "carrier_in", "part"), [
+    ("2x12", -49.0, 3.5, "LRU212Z"),   # a rafter falling from its ridge, at 14:12
+    ("2x6", 45.0, 3.0, "LRU26Z"),      # and one rising from a 2-ply header
+    ("2x12", -50.0, 3.5, "LSSR"),
+    ("2x12", 46.0, 3.5, "LSSR"),
+    ("2x6", -15.0, 1.5, "LSSR"),       # a 3" nail runs through a single 2x ledger
+    ("11.875 TJI 230", 30.0, 3.5, "LSSR2.37Z"),
 ])
-def test_a_sloped_end_takes_the_row_made_for_its_member(profile, slope_deg, part) -> None:
-    """C-C-2026 p. 126: LRUZ, W 1-9/16", sloped down 0 to 49 degrees."""
+def test_a_sloped_end_takes_the_row_made_for_its_member(
+        profile, slope_deg, carrier_in, part) -> None:
+    """C-C-2026 p. 126: LRUZ, W 1-9/16", down 0 to 49 degrees or up 0 to 45, carrier 3" min."""
     from typehaus.joints.authored import hanger_part
     from typehaus.joints.hung import HungConnection
 
     picked = hanger_part(HungConnection(
         member_key="R:x", member_profile=profile, carrier_tag="BM-1", sloped=True,
-        member_category="rafter", slope_radians=math.radians(slope_deg)), {})[2]
+        member_category="rafter", slope_radians=math.radians(slope_deg),
+        carrier_width_m=carrier_in * 0.0254), {})[2]
     assert picked == part
     if part.startswith("LRU"):
         assert seat_fits(hanger_dimensions(part).clear_width_in - 1.5)

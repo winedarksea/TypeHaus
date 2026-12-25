@@ -83,8 +83,10 @@ LSSR_DIMENSIONS = {
     "LSSR210-2": HangerDimensions(3.125, 8.9375, 5.125, 16, 1.25),
     "LSSR410": HangerDimensions(3.625, 8.9375, 5.125, 16, 1.25),
 }
-# C-C-2026 p. 126: single 2x sawn rafters only, sloped down 0 to 49 degrees. Face flange scaled.
-LRU_SLOPE_DEG = (-49.0, 0.0)  # of the rafter leaving the hanger
+# C-C-2026 p. 126: single 2x sawn rafters only, sloped down 0 to 49 degrees or up 0 to 45, on a
+# carrier 3" thick (fn 2: a single 2x carrier takes other nails). Face flange scaled.
+LRU_SLOPE_DEG = (-49.0, 45.0)  # of the rafter leaving the hanger
+LRU_MIN_CARRIER_IN = 3.0
 LRU_DIMENSIONS = {
     "LRU26": HangerDimensions(1.5625, 5.25, 1.9375, 18, 1.0),
     "LRU28": HangerDimensions(1.5625, 6.9375, 1.9375, 18, 1.0),

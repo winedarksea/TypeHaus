@@ -35,7 +35,8 @@ _FLOAT_IN = 1e-6
 _FIX_AUTHORED = "set Connector.size to the hanger sized for the member's own width"
 _FIX_DERIVED = ("the engine picks this hanger by the member's profile, and no row under "
                 "library/hardware names it in StructuralHardware.fits_nominal: add the maker's row "
-                "there, or frame with a member that has one")
+                "there, or frame with a member that has one. A sloped 2x rafter takes Simpson's "
+                "LRUZ only on a carrier 3\" thick or more")
 
 _Hanger = tuple[str, str, float | None, float | None, tuple[str, ...]]
 

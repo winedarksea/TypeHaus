@@ -1,10 +1,13 @@
 """Simpson LRUZ sloped hangers for a single 2x sawn rafter on a ridge or ledger (C-C-2026
 pp. 126-127, read 2026-12-25).
 
-p. 126: "Used with solid sawn rafters"; "May be sloped down from 0 (0:12 pitch) to 49 (14:12)".
+p. 126: "Used with solid sawn rafters"; "May be sloped down from 0 (0:12 pitch) to 49 (14:12).
+For slopes greater than 45, allowable downloads are 0.85 of table loads"; "May be sloped up from
+0 to 45".
 p. 127's minimum ridge depths list each size against its own nominal rafter at every pitch.
-Loads are the SPF/HF column at 0.148 x 3 nails, for a carrier 3" thick or more; footnote 2
-takes 0.81 of them on a single 2x carrier, with 0.148 x 1 1/2 face nails.
+Loads are the SPF/HF column at 0.148 x 3 nails, for a carrier 3" thick or more. Footnote 2's
+other case, a single 2x carrier at 0.81 of the load with 0.148 x 1 1/2 face nails, is not carried:
+``joints/authored.py`` picks no LRUZ there.
 """
 
 from __future__ import annotations
@@ -28,12 +31,13 @@ def _lru(size: str, height: str, face: int, joist: int, uplift: float, floor: fl
         model=model,
         fits_nominal=(f"2x{size[1:]}",),
         source=f"Simpson Strong-Tie {model}: 18 ga, W 1-9/16\", H {height}\", B 1-15/16\" "
-               "(C-C-2026 p. 126); sloped down 0 to 49 degrees, no skew",
+               "(C-C-2026 p. 126); sloped down 0 to 49 degrees or up 0 to 45, no skew",
         allowable=AllowableLoads(
             uplift_lb=uplift,
             download_lb=floor,
             load_duration_factor=1.0,
-            species="SPF/HF, a carrier 3\" thick or more; a single 2x carrier takes 0.81 of it",
+            species="SPF/HF, a carrier 3\" thick or more; sloped down past 45 degrees, "
+                    "download is 0.85 of it",
             fasteners=f"({face}) 0.148\" x 3\" into the header, ({joist}) 0.148\" x 3\" "
                       "double-shear through the rafter into the header",
             citation=("Simpson Strong-Tie Wood Construction Connectors C-C-2026 p. 126, "
