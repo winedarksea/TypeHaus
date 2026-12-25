@@ -7,7 +7,7 @@ from collections import Counter
 from collections.abc import Mapping, Sequence
 
 from typehaus.emit.draw.callouts import TYPICAL_KEYS, DetailPage
-from typehaus.emit.draw.detail_names import place
+from typehaus.emit.draw.detail_names import place, short_siding
 from typehaus.emit.draw.typography import and_list
 from typehaus.model.enums import ConditionKind
 
@@ -28,7 +28,6 @@ _PLAIN = {"rim band": "exterior wall", "interior rim": "interior wall",
           "stack shelf": "exterior wall", "interior stack shelf": "interior wall",
           "wall on foundation": "exterior wall"}
 _OPENING_WORDS = (" opening", " window", " door")
-_METALS = ("steel", "aluminum")
 
 
 def page_titles(model, pages: Sequence[DetailPage],
@@ -91,10 +90,8 @@ def _siding(caption: str) -> str:
     """The siding of a plain framed opening's wall, short: ``steel panel``, ``LP panel``."""
     if _head(caption, True):
         return ""
-    words = caption.partition(": ")[2].partition(",")[0].partition(" with ")[2].split()
-    if len(words) > 3:
-        words = [next((w for w in words if w in _METALS), words[0]), words[-1]]
-    return " ".join(words).replace(" and ", "-and-")
+    words = caption.partition(": ")[2].partition(",")[0].partition(" with ")[2]
+    return short_siding(words).replace(" and ", "-and-")
 
 
 def _place(caption: str, opening: bool, sidings: set[str]) -> str:
