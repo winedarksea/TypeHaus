@@ -11,7 +11,7 @@ import pytest
 
 from typehaus.cli.prices import ESTIMATE_PLANS
 from typehaus.emit.trades import TRADES
-from typehaus.server.space_summary import build_space_summary, gross_area_sf
+from typehaus.takeoff.space_summary import build_space_summary, gross_area_sf
 from typehaus.takeoff.cost_codes import KEY_PATTERNS, SECTION_CODES, cost_code
 
 # Spaces that must never be billed as conditioned floor area

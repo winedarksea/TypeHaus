@@ -17,7 +17,7 @@ def build_building_height_summary(model: ResolvedModel) -> dict[str, object]:
     same "what does this building measure, from the outside" question the roof heights do —
     cladding-to-cladding, not the framer's axis-to-axis grid.
     """
-    from typehaus.server.space_summary import exterior_footprint_dimensions_m
+    from typehaus.takeoff.space_summary import exterior_footprint_dimensions_m
 
     site_grade_m = (model.plan.project.site.grade.meters
                     if model.plan.project.site.grade is not None else 0.0)

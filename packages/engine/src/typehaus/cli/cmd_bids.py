@@ -39,13 +39,13 @@ def _load(directory: Path, priced: bool) -> tuple[Any, Any, dict[str, Any], dict
     from typehaus.emit.draw.sheets import build_sheet_index
     from typehaus.preferences import load_preferences
     from typehaus.resolve import resolve
-    from typehaus.server.space_summary import estimate_areas
     from typehaus.source import load_plan
     from typehaus.takeoff.bid_package import build_bid_packages
     from typehaus.takeoff.bom import bill_of_materials
     from typehaus.takeoff.crews import crews_for
     from typehaus.takeoff.labels import LabelIndex
     from typehaus.takeoff.product_labels import product_labels
+    from typehaus.takeoff.space_summary import estimate_areas
     from typehaus.takeoff.task_state import load_tasks
 
     loaded = load_plan(directory)

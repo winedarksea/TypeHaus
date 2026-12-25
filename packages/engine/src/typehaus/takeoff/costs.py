@@ -350,7 +350,7 @@ def costs_payload(bom: dict, prices: Prices | None, state: CostsState,
     see, never silently discard.
 
     ``areas`` is the $/sf denominator pair (``conditioned`` / ``gross``, from
-    ``server/space_summary.build_space_summary``), passed straight through to
+    ``takeoff/space_summary.build_space_summary``), passed straight through to
     :func:`typehaus.cli.prices.estimate_costs`. Optional because a caller that has no
     resolved model has no honest denominator, and $/sf against a guessed area is worse
     than no $/sf at all — omitted, never zero.

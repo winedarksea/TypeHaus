@@ -29,7 +29,7 @@ from shapely.geometry import Polygon
 from shapely.ops import unary_union
 
 from typehaus.resolve import overlay
-from typehaus.server import space_summary
+from typehaus.takeoff import space_summary
 
 # The two mitred ``xps-b`` bands at the NW basement corner of ``houses/catlin``, verbatim from
 # the resolved model. Their shared 45-degree edge is what GEOS 3.12 could not node.

@@ -194,7 +194,7 @@ def test_an_unknown_filter_field_raises(tmp_path) -> None:
 
 
 def test_a_scalar_driver_without_areas_raises_rather_than_reading_zero(tmp_path) -> None:
-    """Every production caller passes areas since ``server/space_summary.estimate_areas``.
+    """Every production caller passes areas since ``takeoff/space_summary.estimate_areas``.
     A caller that does not gets told so, because the alternative is an air-sealing line
     silently priced against a 0 sf house."""
     with pytest.raises(ValueError, match="without areas"):

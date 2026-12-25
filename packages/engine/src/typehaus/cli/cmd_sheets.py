@@ -421,11 +421,11 @@ def _write_handoff_numbers(house: Path, model, handoff: Path) -> None:
 
     from typehaus.cli.prices import estimate_costs, load_prices
     from typehaus.emit.csv_writer import write_csv
-    from typehaus.server.space_summary import build_space_summary
     from typehaus.takeoff import bill_of_materials
     from typehaus.takeoff.costs import load_costs
     from typehaus.takeoff.estimate_csv import ESTIMATE_COLUMNS, estimate_rows
     from typehaus.takeoff.product_labels import product_labels
+    from typehaus.takeoff.space_summary import build_space_summary
 
     try:
         prices = load_prices(house)

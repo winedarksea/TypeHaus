@@ -213,7 +213,7 @@ def _takeoff(house: Path | None, as_json: bool, summary: bool, csv: Path | None,
         # $/sf needs a denominator, and the only honest ones are the space summary's:
         # conditioned area is what the energy code grades, gross is what a builder means
         # by "$/sf". Both come from the model, neither from a constant.
-        from typehaus.server.space_summary import build_space_summary, estimate_areas
+        from typehaus.takeoff.space_summary import build_space_summary, estimate_areas
 
         space_summary = build_space_summary(model)["overall"]
         areas = estimate_areas(model)

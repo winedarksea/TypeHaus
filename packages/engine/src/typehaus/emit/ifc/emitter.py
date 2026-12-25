@@ -407,7 +407,7 @@ def _emit_work_schedule(f: Any, ifc_project: Any, model: ResolvedModel,
         except ValueError:
             prices = None  # a malformed prices.toml must not stop the IFC export
         if prices is not None:
-            from typehaus.server.space_summary import estimate_areas
+            from typehaus.takeoff.space_summary import estimate_areas
 
             estimate = estimate_costs(bill_of_materials(model), prices,
                                       estimate_areas(model))

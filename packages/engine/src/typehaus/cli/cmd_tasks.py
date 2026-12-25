@@ -57,8 +57,8 @@ def _load_priced_model(
         costs = load_costs(directory)
     # ``estimate_areas``, not ``None``: a ``space_summary.*`` allowance driver needs the same
     # denominators ``haus takeoff`` passes, and ``test_work_packages`` pins the two totals
-    # equal. See ``server/space_summary.estimate_areas``.
-    from typehaus.server.space_summary import estimate_areas
+    # equal. See ``takeoff/space_summary.estimate_areas``.
+    from typehaus.takeoff.space_summary import estimate_areas
 
     estimate = (estimate_costs(bom, prices, estimate_areas(model),
                                product_labels(loaded.plan))

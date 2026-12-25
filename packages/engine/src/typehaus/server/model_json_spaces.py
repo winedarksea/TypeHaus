@@ -21,8 +21,8 @@ def spaces_json(model: ResolvedModel, provenance: Provenance | None) -> dict[str
     """Rooms, the two summaries over them, and the conditions/transitions/stack edges."""
     # Imported inside the call, as the monolith did: both summaries reach back into the
     # server package, and the payload must not need them at import time.
-    from typehaus.server.building_height_summary import build_building_height_summary
-    from typehaus.server.space_summary import build_space_summary
+    from typehaus.takeoff.building_height_summary import build_building_height_summary
+    from typehaus.takeoff.space_summary import build_space_summary
 
     return {
         "rooms": [_room_json(model, r, provenance) for r in model.rooms],
