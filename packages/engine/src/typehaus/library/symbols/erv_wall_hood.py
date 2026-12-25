@@ -22,8 +22,8 @@ MOUTH_HEIGHT_IN = 0.75
 HOOD_TOP_IN = 11.25
 SCREEN_PITCH_IN = 0.25
 SCREEN_WIRE_IN = 0.025
-# Match the north facade's board-batten-24 display colour without applying its rib texture.
-FINISH = "vent-hood-painted"
+# Painted sheet metal; a type names its own colour through ``material_refs``.
+FINISH = "painted-finish"
 
 
 @register_symbol("renewaire-fa8-wall-hood")

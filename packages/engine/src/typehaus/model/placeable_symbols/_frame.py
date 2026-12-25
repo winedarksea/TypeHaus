@@ -116,7 +116,7 @@ PART_COLORS: dict[str, tuple[float, float, float, float]] = {
     "fireplace-ember": (0.30, 0.075, 0.018, 1.0),
     "fireplace-log": (0.075, 0.045, 0.028, 1.0),
     "metal-black": (0.025, 0.025, 0.025, 1.0),
-    "vent-hood-painted": (107 / 255, 112 / 255, 118 / 255, 1.0),
+    "painted-finish": (107 / 255, 112 / 255, 118 / 255, 1.0),
     "glass": (0.72, 0.82, 0.86, 0.55),
     "mirror": (0.78, 0.84, 0.87, 1.0),
     # Woven-cotton tapestry face: the flat fallback (GLB, schematic); the viewer paints it.
