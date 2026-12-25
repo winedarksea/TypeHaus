@@ -8,10 +8,9 @@ from typehaus.emit.draw.braced_wall_portal_bolts import house_bolt_items
 from typehaus.emit.draw.foundation_marks import foundation_marks, foundation_walls, mark_list
 from typehaus.emit.draw.open_items import cited
 from typehaus.emit.draw.schedule_block import ScheduleTable
-from typehaus.emit.draw.structural_common import M_TO_FT
 from typehaus.emit.draw.typography import inches_16th_m, made_ft_in_m
 from typehaus.joints.sill_ends import PlateAnchors, plate_anchors
-from typehaus.quantities import M_PER_IN
+from typehaus.quantities import FT_PER_M, M_PER_IN
 from typehaus.resolve.model import ResolvedModel
 
 
@@ -134,7 +133,7 @@ def _mudsill_anchor_schedule_rows(model: ResolvedModel) -> list[tuple[str, ...]]
         part = hardware_for_role(plate.role, plan=model.plan).model
         plates.setdefault((plate.storey, place(plate.pour_tag), part), []).append(plate)
     marks = foundation_marks(model).concrete
-    pitch = f"{made_ft_in_m(rules.mudsill_anchor_pitch_ft / M_TO_FT)} O.C."
+    pitch = f"{made_ft_in_m(rules.mudsill_anchor_pitch_ft / FT_PER_M)} O.C."
     return [(f"{where} {mark_list({marks[tag] for tag in pours if tag in marks})}".strip(),
              _part_text(part), pitch, _end_text(plates.get((storey, where, part), [])),
              str(len(pours)))

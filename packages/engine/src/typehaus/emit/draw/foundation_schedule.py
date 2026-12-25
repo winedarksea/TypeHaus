@@ -47,7 +47,6 @@ from typehaus.emit.draw.foundation_views import WHOLE, Part
 from typehaus.emit.draw.open_items import item_ref, open_cell
 from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.structural_common import (
-    M_TO_FT,
     elevation_text,
     outline_area_m2,
     outline_bbox,
@@ -57,7 +56,7 @@ from typehaus.emit.draw.structural_common import (
 from typehaus.emit.draw.typography import inches_16th, inches_16th_m, made_ft_in_m
 from typehaus.model.assembly import Layer
 from typehaus.model.enums import ControlLayer, LayerFunction
-from typehaus.quantities import M_PER_IN
+from typehaus.quantities import FT_PER_M, M_PER_IN, SF_PER_M2
 from typehaus.resolve.assembly_material import structure_is_concrete
 from typehaus.resolve.concrete import concrete_spec_of
 from typehaus.resolve.framing.profiles import cross_section
@@ -72,7 +71,6 @@ __all__ = [
     "slab_use",
 ]
 
-SQ_M_TO_SQ_FT = 10.763910416709722
 
 
 def build_foundation_schedules(model: ResolvedModel, part: Part = WHOLE) -> list[ScheduleTable]:
@@ -248,7 +246,7 @@ def _wall_schedule(model: ResolvedModel, marks: FoundationMarks) -> ScheduleTabl
     rows: list[tuple[str, ...]] = []
     for mark, walls in sorted(grouped.items(), key=lambda item: mark_order(item[0])):
         sample = walls[0]
-        run_ft = sum(wall_length_m(wall) for wall in walls) * M_TO_FT
+        run_ft = sum(wall_length_m(wall) for wall in walls) * FT_PER_M
         rows.append((mark, inches_16th_m(_structural_thickness_m(sample)),
                      wall_construction(model, sample.assembly),
                      mix_text(model, sample.assembly) if is_cast(model, sample) else "—",
@@ -365,7 +363,7 @@ def _slab_schedule(model: ResolvedModel, marks: FoundationMarks) -> ScheduleTabl
         spec = getattr(model.plan.by_tag(slab.tag), "reinforcement", None)
         rows.append((
             marks.slab[slab.tag], slab_use(model, slab), inches_16th_m(slab.z1_m - slab.z0_m),
-            f"{_poured_area_m2(slab) * SQ_M_TO_SQ_FT:,.0f} SF", elevation_text(slab.z1_m),
+            f"{_poured_area_m2(slab) * SF_PER_M2:,.0f} SF", elevation_text(slab.z1_m),
             mix_text(model, slab.assembly), "See schedule" if spec is not None else
             FIBER_ONLY if slab.tag in fiber else open_cell(SLAB_STEEL),
             under_slab_text(model, slab) or open_cell(SLAB_BASE),

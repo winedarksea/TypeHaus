@@ -8,7 +8,7 @@ from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, Schedule
 from typehaus.emit.draw.typography import feet_inches_8th
 from typehaus.emit.draw.view_index import view_index
 from typehaus.emit.draw.view_titles import roof_name
-from typehaus.quantities import M_PER_IN
+from typehaus.quantities import M_PER_IN, SF_PER_M2
 from typehaus.resolve.ice_barrier import ice_barrier_of
 from typehaus.resolve.model import ResolvedModel, ResolvedRoof
 from typehaus.resolve.roof_code_facts import (
@@ -23,7 +23,6 @@ from typehaus.resolve.roof_geometry import roof_ceiling_area_m2
 from typehaus.resolve.roof_overhangs import roof_overhangs
 from typehaus.resolve.roof_vent_paths import roofing_standard
 
-_SF_PER_M2 = 1.0 / 0.09290304
 ATTIC_VENTS = "roof.attic_vents"
 ICE_BARRIER = "roof.ice_barrier"
 _LEAST_IN = 1.0      #: a shorter overhang is a lap
@@ -91,7 +90,7 @@ def _roofs(model: ResolvedModel) -> ScheduleTable:
         across = ("south", "north") if roof.ridge_direction == "x" else ("west", "east")
         along = ("west", "east") if roof.ridge_direction == "x" else ("south", "north")
         rows.append((roof_name(model, roof.tag), roof_pitch(model, roof),
-                     f"{roof.surface_area_m2 * _SF_PER_M2:,.0f} SF", feet_inches_signed(eave),
+                     f"{roof.surface_area_m2 * SF_PER_M2:,.0f} SF", feet_inches_signed(eave),
                      feet_inches_signed(ridge), _over(over, across), _over(over, along),
                      _vented(model, roof), named("cladding"), named("membrane"),
                      *((roof_length(ice[roof.tag]) if roof.tag in ice else
@@ -125,7 +124,7 @@ def _ventilation(model: ResolvedModel) -> ScheduleTable | None:
         if roof is None or area is None:
             continue
         intake, exhaust, unrated = vent_areas(model, [(roof, trim)], [])
-        floor = area * _SF_PER_M2
+        floor = area * SF_PER_M2
         known = open_cell(ATTIC_VENTS) if unrated else ""
         need, balanced = floor * 144 * VENT_RATIO, floor * 144 * BALANCED_VENT_RATIO
         rows.append((roof_name(model, tag), f"{floor:,.0f} SF", f"{need:,.0f} sq in",

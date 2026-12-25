@@ -31,12 +31,13 @@ from typehaus.emit.draw.schedule_block import (
     emit_schedule_table,
     metrics_for,
 )
-from typehaus.emit.draw.site_metrics import FT_PER_M, coverage_table, lot_line_dimensions
+from typehaus.emit.draw.site_metrics import coverage_table, lot_line_dimensions
 from typehaus.emit.draw.siteplan_labels import add_line_label, add_point_label
 from typehaus.emit.draw.siteplan_topo import topography_notes
 from typehaus.emit.draw.trade_sheet.marks import names_by_tag, plain
 from typehaus.emit.draw.typography import DIM_TEXT_PT, TEXT_PT, made_ft_in_m
 from typehaus.model.project import Site
+from typehaus.quantities import FT_PER_M
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.setbacks import setback_points
 

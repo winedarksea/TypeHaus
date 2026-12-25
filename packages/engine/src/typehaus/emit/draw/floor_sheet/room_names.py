@@ -16,12 +16,12 @@ from typehaus.emit.draw.lineweights import REFERENCE
 from typehaus.emit.draw.plan_labels import (
     LOW_HEAD_NOTE_SF,
     MIN_NOTED_CEILING_SF,
-    SF_PER_M2,
     _ceiling_planes,
     _short_label,
     room_name,
 )
 from typehaus.model.enums import Occupancy
+from typehaus.quantities import SF_PER_M2
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.room_floor import room_finished_floor_elevation
 

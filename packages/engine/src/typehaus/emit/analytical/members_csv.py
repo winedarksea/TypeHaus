@@ -28,8 +28,7 @@ from typehaus.analytical.pynite_map import (
     section_properties,
     support_label,
 )
-
-_FT_PER_M = 1.0 / 0.3048
+from typehaus.quantities import FT_PER_M
 
 BASE_COLUMNS = (
     "member_id", "tag", "category", "section", "shape", "width_in", "depth_in",
@@ -67,9 +66,9 @@ def _row(model: AnalyticalModel, member: Member, cases: list[str]) -> list[objec
         member.id, member.tag, member.category, section_name(member), member.section.shape,
         _num(member.section.width_m * M_TO_IN), _num(member.section.depth_m * M_TO_IN),
         member.material, _num(member.e_pa * PA_TO_PSI), member.e_basis,
-        _num(model.length_m(member) * _FT_PER_M),
-        n0.id, *(_num(v * _FT_PER_M) for v in n0.xyz),
-        n1.id, *(_num(v * _FT_PER_M) for v in n1.xyz),
+        _num(model.length_m(member) * FT_PER_M),
+        n0.id, *(_num(v * FT_PER_M) for v in n0.xyz),
+        n1.id, *(_num(v * FT_PER_M) for v in n1.xyz),
         member.releases.end_text("i"), member.releases.end_text("j"),
         _support(model, member.n0), _support(model, member.n1),
         _num(area), _num(iy), _num(iz),

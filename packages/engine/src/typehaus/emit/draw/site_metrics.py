@@ -15,12 +15,10 @@ from typehaus.emit.draw.typography import feet_inches_8th
 from typehaus.model.enums import SLEEPING_OCCUPANCIES, RoofForm
 from typehaus.model.project import Site
 from typehaus.model.site import ZoningLimits
-from typehaus.quantities import M_PER_IN, Point2D
+from typehaus.quantities import FT_PER_M, M_PER_IN, SF_PER_M2, Point2D
 from typehaus.resolve import compass
-from typehaus.resolve.building_outlines import OPEN_ROOF, SF_PER_M2, Building, buildings
+from typehaus.resolve.building_outlines import OPEN_ROOF, Building, buildings
 from typehaus.resolve.model import ResolvedModel
-
-FT_PER_M = 3.280839895013123
 
 # Paving that counts against the driveway/parking cap, as opposed to total impervious area.
 _PAVING_KINDS = ("driveway", "pad")

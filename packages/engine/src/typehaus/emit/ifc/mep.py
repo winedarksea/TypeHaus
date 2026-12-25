@@ -28,7 +28,7 @@ from typehaus.emit.ifc.placeable_parts import ifc_parts, parts_representation
 from typehaus.emit.trades import PIPE_ACCESSORY_CATEGORIES
 from typehaus.model.ids import derive_child_guid, derive_guid
 from typehaus.model.ifc_classes import device_ifc_class, equipment_ifc_class
-from typehaus.quantities import M_PER_IN
+from typehaus.quantities import FT_PER_M, M_PER_IN
 from typehaus.resolve.box_members import member_footprint
 from typehaus.resolve.device_boxes import boxes_by_device
 from typehaus.resolve.model import ResolvedModel
@@ -266,7 +266,7 @@ def _slope_text(run: Any) -> str:
     if run.z_start_m is None or run.z_end_m is None or run.length_m <= 1e-9:
         return "unknown"
     drop_in = (run.z_start_m - run.z_end_m) / M_PER_IN
-    slope_in_per_ft = drop_in / (run.length_m * 3.280839895)
+    slope_in_per_ft = drop_in / (run.length_m * FT_PER_M)
     return f"{slope_in_per_ft:.3f} in/ft"
 
 

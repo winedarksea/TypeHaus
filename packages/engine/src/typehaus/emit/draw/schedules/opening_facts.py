@@ -15,6 +15,7 @@ from typehaus.emit.draw.place import drawn_place, house_preferences
 from typehaus.emit.draw.plan_labels import room_name
 from typehaus.emit.draw.view_index import view_index
 from typehaus.emit.draw.view_titles import storey_name, tag_words
+from typehaus.quantities import SF_PER_M2
 from typehaus.resolve import compass
 from typehaus.resolve.geometry import opening_center, wall_frame
 
@@ -26,7 +27,6 @@ NONE = "—"
 OUTSIDE = "Outside"
 #: The open item of the escape windows not shown to pass, the permit checklist's own line.
 CLEAR_SIZE = "Emergency escape and rescue openings"
-_SF_PER_M2 = 10.7639
 _STACKED_M = 0.1   #: openings closer along the wall than this are one over another
 _TAG = re.compile(r"\b[A-Z]{1,4}(?:-[A-Z0-9]+)+\b")
 
@@ -248,7 +248,7 @@ def detail_refs(model: ResolvedModel) -> dict[str, DetailRefs]:
 
 
 def area_sf(width_m: float, height_m: float) -> str:
-    return f"{width_m * height_m * _SF_PER_M2:.1f}"
+    return f"{width_m * height_m * SF_PER_M2:.1f}"
 
 
 def join_marks(marks: Iterable[str | None]) -> str:
