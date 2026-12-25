@@ -1093,11 +1093,11 @@ class RegisterType(FurnitureType, AirHandlingProductFacts):
     face_material_ref: str | None = None
 
     needs: frozenset[Service] = frozenset({Service.SUPPLY_AIR})
-    # A ventilation terminal (the ERV's fresh-air/stale-air grilles) rather than a
-    # conditioned-air register. Same product family, different sizing basis — a ventilation
-    # terminal is sized for the whole-house rate, a supply register for a heating CFM — and
-    # the plan set/IFC handoff has to tell a reader which one it is looking at.
+    # A ventilation terminal (the ERV's grilles), sized for the whole-house rate, rather than
+    # a conditioned-air register, sized for a heating cfm. The plan set and IFC name which.
     ventilation_terminal: bool = False
+    #: A makeup-air opening: open, behind a motorized damper, or fan-driven. None: not one.
+    makeup_air: Literal["passive", "damper", "powered"] | None = None
     #: The in-cavity part behind the face (boot, valve spigot, inline damper); None when the
     #: face is all there is. See :class:`~typehaus.model.air_products.TerminalNeck`.
     neck: TerminalNeck | None = None

@@ -41,6 +41,7 @@ import math
 
 from typehaus.checks._authoring import defect, failed, not_applicable, passed, unknown
 from typehaus.checks.mep.erv_exhaust_openings import exhaust_opening_clearances
+from typehaus.checks.mep.makeup_openings import makeup_ducts
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.jurisdictions.books import IMC
@@ -225,7 +226,10 @@ def erv_outdoor_terminals(ctx: CheckContext) -> list[Finding]:
     """Intake/exhaust and contaminant separation, building clearance, snow."""
     cid = "mep.erv_outdoor_terminals"
     intakes = [d for d in ctx.model.ducts if d.system == DuctSystem.OUTDOOR_AIR.value]
-    if not intakes:
+    # A makeup-air opening's hood keeps the same clearances, and is no ventilator's intake.
+    makeup = makeup_ducts(ctx)
+    out: list[Finding] = []
+    if all(d.tag in makeup for d in intakes):
         # Two different sentences hide behind "no outdoor-air run". A house that places no
         # balanced ventilator at all has nothing for IMC 401.4 to govern — N/A, and the
         # permit line can gate on it. A house that places an ERV and then models no intake
@@ -233,14 +237,15 @@ def erv_outdoor_terminals(ctx: CheckContext) -> list[Finding]:
         ventilators = [element for element in ctx.plan.all_elements()
                        if element.element_kind == "Equipment"
                        and getattr(element, "kind", None) is EquipmentKind.ERV]
-        if not ventilators:
+        if not ventilators and not intakes:
             return [not_applicable(cid, "this house places no balanced ventilator, so "
                                         "there is no ERV intake or exhaust hood for "
                                         "IMC 401.4 to locate", (), code="IMC 401.4")]
-        return [unknown(cid, f"{ventilators[0].tag} is placed but no DuctSystem.OUTDOOR_AIR "
-                             f"run is modeled, so there is no intake hood to locate",
-                        tuple(v.tag for v in ventilators), code="IMC 401.4")]
-    out: list[Finding] = []
+        if ventilators:
+            out.append(unknown(
+                cid, f"{ventilators[0].tag} is placed but no DuctSystem.OUTDOOR_AIR "
+                     f"run is modeled, so there is no intake hood to locate",
+                tuple(v.tag for v in ventilators), code="IMC 401.4"))
     # Finished grade where the hood stands: the ground may fall from the building to it.
     ground = ground_surface(ctx.model) if ctx.plan.project.site.grade is not None else None
     discharges = [d for d in ctx.model.ducts
@@ -303,8 +308,8 @@ def erv_outdoor_terminals(ctx: CheckContext) -> list[Finding]:
             out.append(defect(
                 cid, f"{intake.tag}'s intake hood sits {above_ft * 12:.0f}\" above grade; "
                      f"{_HOOD_ABOVE_GRADE_FT * 12:.0f}\" is the cold-climate rule of thumb "
-                     "for clearing drifted snow, and a blocked intake stops the whole "
-                     "balanced system",
+                     "for clearing drifted snow, and a blocked intake stops "
+                     + ("the makeup air" if intake.tag in makeup else "the whole balanced system"),
                 (intake.tag,), code=height_rule,
                 fix="raise the hood to the storey above, or carry the run to a gable"))
         else:

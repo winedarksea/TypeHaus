@@ -27,6 +27,7 @@ from __future__ import annotations
 from typehaus.checks._authoring import defect, failed, not_applicable, passed, unknown
 from typehaus.checks.mep.appliance_vent_pairs import pair_findings
 from typehaus.checks.mep.erv_exhaust_openings import box_gap_m, operable_openings
+from typehaus.checks.mep.makeup_openings import makeup_ducts
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
 from typehaus.jurisdictions.books import IMC
@@ -66,11 +67,16 @@ def _placed(ctx: CheckContext) -> dict[str, tuple[float, float, float, float]]:
     return out
 
 
-def _erv_intakes(ctx: CheckContext) -> list[tuple[str, tuple[float, float, float] | None]]:
-    """Every outdoor-air duct's intake point; None where its elevations are unresolved."""
+def _intakes(ctx: CheckContext, forced: bool
+             ) -> list[tuple[str, tuple[float, float, float] | None]]:
+    """The fan-driven, or the gravity (unpowered makeup air), outdoor-air ducts' intake points;
+    None where a duct's elevations are unresolved."""
+    makeup = makeup_ducts(ctx)
     out = []
     for duct in ctx.model.ducts:
         if duct.system != DuctSystem.OUTDOOR_AIR.value or not duct.path:
+            continue
+        if (makeup.get(duct.tag, "powered") == "powered") is not forced:
             continue
         ok = duct.z_m and len(duct.z_m) == len(duct.path)
         out.append((duct.tag, (duct.path[0][0], duct.path[0][1], duct.z_m[0]) if ok else None))
@@ -91,7 +97,8 @@ def _above_grade(tag: str, bottom: float, grade: float, need_in: float, house_in
 
 
 def _openings(ctx, appliance_tag, terminals, placed):
-    """Operable openings, plus every other appliance's intake terminal as a point box."""
+    """Operable openings, plus other appliances' intake terminals and the gravity inlets as
+    point boxes."""
     from shapely.geometry import Point
 
     found, skipped = operable_openings(ctx)
@@ -101,6 +108,11 @@ def _openings(ctx, appliance_tag, terminals, placed):
         at = placed.get(other.uid)
         if at is not None:
             found.append((other.tag, Point(at[:2]), at[3], at[3]))
+    for tag, inlet in _intakes(ctx, forced=False):
+        if inlet is None:
+            skipped = [*skipped, tag]
+        else:
+            found.append((tag, Point(inlet[:2]), inlet[2], inlet[2]))
     return found, skipped
 
 
@@ -149,7 +161,7 @@ def _grade_exhaust(ctx, term, at, appliance, kind, limits, terminals, placed) ->
                         (term.tag,), code="IFGC 503.8")]
     within = _len_in(limits and limits.forced_inlet_within, _FORCED_WITHIN_FT * 12) * _IN
     rise = _len_in(limits and limits.forced_inlet_above, _FORCED_ABOVE_FT * 12) * _IN
-    for tag, inlet in _erv_intakes(ctx):
+    for tag, inlet in _intakes(ctx, forced=True):
         if inlet is None:
             out.append(unknown(CID, f"{term.tag} cannot be measured to forced-air inlet {tag} "
                                     "(its elevations are unresolved)", (term.tag, tag),

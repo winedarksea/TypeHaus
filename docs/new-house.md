@@ -180,6 +180,29 @@ The gypsum on the house wall an attached garage stands against is a `Wall` of it
 storey. Its nodes, and the garage walls that end on it, lie past the house wall's sheathing by the
 board's thickness. Draw it anywhere near and the build says how far to move it.
 
+### Makeup air for a kitchen hood
+
+A big ducted hood pulls in more air than the walls leak, and the code then asks for an opening
+that lets the rest in. `code.MN_1346_0501_makeup_air` says when, and what size. The opening is a
+`Register` on an outdoor-air duct drawn from its hood inward; the duct's diameter is its size:
+
+```python
+# the library's register_types
+RegisterType(tag="REG-T-MAKEUP", name="Makeup-air opening", kind=DuctSystem.OUTDOOR_AIR,
+             makeup_air="damper",                # or "passive" (open), or "powered" (a fan)
+             needs=frozenset({Service.OUTDOOR_AIR}), footprint=(inch(12), inch(12)), height=inch(2),
+             plan_symbol="register")
+# the plan
+DuctRun(tag="DU-MAKEUP", system=DuctSystem.OUTDOOR_AIR, diameter=inch(9), material="galv",
+        path=(pt(inch(40), inch(346)), pt(inch(40), inch(300))),
+        start_elevation=inch(60), end_elevation=inch(60))
+Register(tag="REG-MAKEUP", kind=DuctSystem.OUTDOOR_AIR, type_ref="REG-T-MAKEUP", room="RM-KITCHEN",
+         position=pt(inch(40), inch(300)), duct_ref="DU-MAKEUP",
+         makeup_for="AP-HOOD")                   # the exhaust its damper or fan runs with
+```
+
+A powered one also states `design_cfm`, which must match the hood's.
+
 ## 5. Preferences
 
 Leave out a key to take the default. A misspelled key is an error.

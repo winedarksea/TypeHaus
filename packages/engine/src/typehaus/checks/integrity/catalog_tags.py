@@ -218,6 +218,17 @@ def register_duct_ref(ctx: CheckContext) -> list[Finding]:
     for element in ctx.plan.all_elements():
         if element.element_kind != "Register":
             continue
+        exhaust = element.makeup_for
+        if exhaust is not None and ctx.plan.by_tag(exhaust) is None:
+            findings.append(Finding(
+                severity=Severity.ERROR,
+                check_id="integrity.register_duct_ref",
+                message=f"register {element.tag} is makeup air for {exhaust!r}, which nothing "
+                        "in this plan is tagged",
+                element_tags=(element.tag,),
+                fix_hint="name the hood's or fan's tag in Register.makeup_for",
+                result=Result.FAIL,
+            ))
         ref = getattr(element, "duct_ref", None)
         if ref is None and getattr(element, "kind", None) is DuctSystem.TRANSFER:
             continue

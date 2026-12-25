@@ -32,7 +32,8 @@ def _equipment(tag, kind, type_ref=None, **extra):
               vent_of_ref=extra.get("vent_of_ref"), vent_role=extra.get("vent_role"))
 
 
-def _vent_ctx(monkeypatch, appliance_type, kind, at_in, opening_in, intake=None):
+def _vent_ctx(monkeypatch, appliance_type, kind, at_in, opening_in, intake=None,
+              makeup=None):
     """A heater and one exhaust terminal; ``at_in`` = (x, bottom z) of the terminal and
     ``opening_in`` = (x0, x1, z0, z1) of one operable window in the y=0 wall, inches."""
     heater = _equipment("EQ-HEATER", kind, appliance_type.tag)
@@ -47,8 +48,10 @@ def _vent_ctx(monkeypatch, appliance_type, kind, at_in, opening_in, intake=None)
     ducts = [] if intake is None else [NS(
         tag="DU-OA", system="outdoor_air", path=((intake[0] * _IN, 0.0),),
         z_m=(intake[1] * _IN,))]
-    plan = NS(all_elements=lambda: [heater, term],
-              library=NS(equipment_types=(appliance_type,)),
+    grille = NS(element_kind="Register", tag="REG-OA", type_ref="REG-T-OA", duct_ref="DU-OA")
+    plan = NS(all_elements=lambda: [heater, term, grille],
+              library=NS(equipment_types=(appliance_type,),
+                         register_types=(NS(tag="REG-T-OA", makeup_air=makeup),)),
               project=NS(site=NS(grade=ft(0))))
     model = NS(canvas_objects=canvas, ducts=ducts)
     return NS(plan=plan, model=model,
@@ -85,6 +88,14 @@ def test_forced_air_inlet_within_10_ft_wants_3_ft_rise(monkeypatch) -> None:
                     (0, 36, 0, 72), intake=(260, 20))
     results, text = _by_result(vt.vent_termination_clearance(ctx))
     assert Result.FAIL in results and "forced-air inlet DU-OA" in text, text
+
+
+def test_an_unpowered_makeup_opening_is_a_gravity_inlet_not_a_forced_one(monkeypatch) -> None:
+    # 2' beside it: item 2's 4' for a gravity inlet, not item 1's rise over a forced one.
+    ctx = _vent_ctx(monkeypatch, RHEEM_XG40T06PV40UO, EquipmentKind.WATER_HEATER, (200, 30),
+                    (0, 36, 0, 72), intake=(224, 30), makeup="passive")
+    results, text = _by_result(vt.vent_termination_clearance(ctx))
+    assert Result.FAIL in results and "DU-OA" in text and "forced-air" not in text, text
 
 
 def _mua_ctx(monkeypatch, cfa_sf, hood_cfm=None, bath_cfm=80.0, atmospheric=False):
