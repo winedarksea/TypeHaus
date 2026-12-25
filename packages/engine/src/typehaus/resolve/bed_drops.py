@@ -36,6 +36,13 @@ def bed_outlines(model: ResolvedModel) -> list[tuple]:
             if bed.grid is not None and len(bed.outline) >= 3]
 
 
+def ungraded_beds(model: ResolvedModel) -> list[str]:
+    """Beds with no ground to read: none of their own on a site with no grade."""
+    if model.plan.project.site.grade is not None:
+        return []
+    return [bed.tag for bed, _shape in bed_outlines(model) if bed.ground_elevation is None]
+
+
 def bed_drops(model: ResolvedModel) -> list[BedDrop]:
     """Each bed whose edge is 30 inches or more over an outdoor floor, where no guard, and no
     wall as high as one, stands along that edge."""

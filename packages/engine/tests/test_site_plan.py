@@ -386,3 +386,23 @@ def test_a_bed_over_a_drop_is_advice_not_a_failure(catlin_model_ro) -> None:
 
     ctx = SimpleNamespace(model=catlin_model_ro, plan=catlin_model_ro.plan)
     assert {f.result for f in bed_edge_drop(ctx)} == {Result.ADVISORY}
+
+
+def test_a_bed_with_no_ground_height_is_unknown_not_passed(catlin_model_ro) -> None:
+    from types import SimpleNamespace
+
+    from typehaus.checks.advisory.bed_edge_drop import bed_edge_drop
+    from typehaus.findings import Result
+
+    model = _with_site(catlin_model_ro, grade=None)
+    bare = [b.model_copy(update={"ground_elevation": None})
+            for b in model.plan.elements_of_kind("PlantingBed")]
+    plan = model.plan
+    model.plan = SimpleNamespace(
+        project=plan.project, storeys=plan.storeys, by_tag=plan.by_tag,
+        all_elements=plan.all_elements,
+        elements_of_kind=lambda kind: bare if kind == "PlantingBed"
+        else plan.elements_of_kind(kind))
+    found = bed_edge_drop(SimpleNamespace(model=model, plan=model.plan))
+    assert [f.result for f in found] == [Result.UNKNOWN]
+    assert bare[0].tag in found[0].message
