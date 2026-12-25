@@ -98,6 +98,8 @@ def test_a_heel_up_angle_waits_on_the_house_that_accepts_it(catlin_ctx):
     record = EngineeringResults(silent)[_ITEM]
     assert record.status is Status.INCOMPLETE and record.bases == ()
     assert "vertical_heel_tie_accepted" in record.missing[0]
+    accepted = {q.name for q in catlin_ctx.engineering[_ITEM].inputs}
+    assert "vertical_heel_tie_accepted" in accepted  # a seal pins the acceptance
 
     stray = replace(prefs.stated_bases[0], applies_to=("glulam_beams",))
     with pytest.raises(HouseInputError, match="glulam_beams"):

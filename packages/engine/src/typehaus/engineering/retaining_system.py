@@ -61,6 +61,7 @@ from typehaus.engineering.retaining_system_fallback import (
     fallback_inputs,
     fallback_states,
     lean_wall,
+    stated_inputs,
 )
 from typehaus.engineering.retaining_system_loop import (
     _foundation_walls,
@@ -338,26 +339,6 @@ def _incomplete(ref: str, tags: tuple, summary: str, missing, **extra) -> Engine
         missing=tuple(dict.fromkeys(missing)), element_tags=tags, **extra)
 
 
-def _corners_note(ctx: EngineeringContext, members: list) -> str:
-    """Which footing bars carry on through a joint, as authored (``BarSpec.continues_into``)."""
-    from typehaus.engineering.retaining_system_body import _footing_of
-
-    runs = []
-    for wall in members:
-        footing = _footing_of(ctx, wall.tag)
-        spec = getattr(footing, "reinforcement", None)
-        into = sorted({tag for bar in getattr(spec, "bars", ()) or ()
-                       for tag in bar.continues_into or ()})
-        if into:
-            runs.append(f"{footing.tag} into {', '.join(into)}")
-    if not runs:
-        return ("CORNERS: the model names no footing bar that carries on through a joint "
-                "(BarSpec.continues_into). The plan bending and corner delivery rows rest on "
-                "corners that can pass their force.")
-    return ("CORNERS: footing bars lap-spliced on through the joint: " + "; ".join(runs)
-            + ". The plan bending and corner delivery rows grade that path.")
-
-
 def _staged_row(body, members, floor_ft: float, stem_ft: float, rule_ft: float,  # type: ignore[no-untyped-def]
                 pcf: float) -> LimitState:
     worst, empty, loop_only, stage = staged.staged(body, members, floor_ft, stem_ft, rule_ft)
@@ -442,7 +423,8 @@ def _one(ctx: EngineeringContext, ref: str, members: list) -> EngineeringRecord:
             Quantity(f"length_{member.tag}", member.length_ft, "ft", 0.01),
         )
     ) + cases.soil_inputs(ctx, soil) + graded.inputs + (
-        fallback_inputs(ctx, body) if lean is not None else ()) + (
+        fallback_inputs(ctx, body, lean) if lean is not None else ()
+    ) + stated_inputs(ctx, rule_ft) + (
         Quantity("cross_thickness", rows.cross_section_in(ctx, cross)[0], "in", 0.5),
         Quantity("cross_height", rows.cross_section_in(ctx, cross)[1], "in", 0.01),
         Quantity("cross_fc", rows.cross_fc(ctx, cross)[0], "psi", 1.0),
@@ -473,7 +455,7 @@ def _one(ctx: EngineeringContext, ref: str, members: list) -> EngineeringRecord:
                 "; the fallback rows pre-check the printed lean wall on the presumptions."),
             "confirmed": "Soil parameters CONFIRMED by the site report.",
             "presumptive": "No site report and no specified parameters."}[soil_state],
-        _corners_note(ctx, members),
+        retaining_sheet.corners_note(ctx, members),
         f"SEQUENCE: the loop is closed only once {ref} is cast with its footings and has cured, "
         f"so no backfill goes in before that; the staged row grades the rule the backfill is "
         f"then held to.",

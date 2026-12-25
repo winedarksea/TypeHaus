@@ -20,7 +20,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from typehaus.engineering import retaining_system_working as W
-from typehaus.engineering.house_bases import structural_input
+from typehaus.engineering.house_bases import SNOW_APART, stated_flag, structural_input
 from typehaus.engineering.item import LimitState, Quantity
 from typehaus.engineering.retaining_basis import REQUIRED_FS
 from typehaus.engineering.soil import SOIL_UNIT_WEIGHT_BAND_PCF
@@ -73,12 +73,22 @@ def _wall(ctx, body):  # type: ignore[no-untyped-def]
             lone[0].direction)
 
 
-def fallback_inputs(ctx, body) -> tuple[Quantity, ...]:  # type: ignore[no-untyped-def]
-    """The drawn trench the fallback rows read their passive wedge off."""
+def fallback_inputs(ctx, body, lean: LeanWall) -> tuple[Quantity, ...]:  # type: ignore[no-untyped-def]
+    """The wall the house states, and the drawn trench its rows read their passive wedge off."""
     wall = _wall(ctx, body)
-    return () if wall is None else (Quantity("fallback_top_depth", wall[1], "ft", 0.01),
+    return () if wall is None else (Quantity("fallback_width", lean.width_in, "in", 0.01),
+                                    Quantity("fallback_fc", lean.fc_psi, "psi", 1.0),
+                                    Quantity("fallback_top_depth", wall[1], "ft", 0.01),
                                     Quantity("fallback_bottom_depth", wall[2], "ft", 0.01),
                                     Quantity("fallback_length", wall[0], "ft", 0.01))
+
+
+def stated_inputs(ctx, rule_ft: float | None) -> tuple[Quantity, ...]:  # type: ignore[no-untyped-def]
+    """What the house states that decides which of the court's cases are graded, and at what."""
+    rule = () if rule_ft is None else (Quantity(
+        "backfill_step", rule_ft, "ft", 0.01,
+        label="most one retained side may stand above another during backfill"),)
+    return (*rule, *stated_flag(ctx, "retaining_perched_snow_excluded", SNOW_APART))
 
 
 def fallback_rows(ctx, body, lean: LeanWall, cases_levels, staged_fn,  # type: ignore[no-untyped-def]

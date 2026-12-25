@@ -111,11 +111,13 @@ def test_a_deck_in_snow_is_incomplete_until_the_house_says_why() -> None:
     """The engine excludes no snow on anyone's behalf. ASCE 7-16 §2.4.1 adds it to the live load
     (note §20: 10 + 30 + 30 = 70 psf against the 50 graded), so any ground snow is a missing
     input until the house says the two are never together, or that its decks carry none."""
+    from typehaus.engineering import fingerprint
     from typehaus.engineering.deck_snow import deck_basis_text, with_deck_snow
-    from typehaus.engineering.item import EngineeringRecord, LimitState, Status
+    from typehaus.engineering.item import EngineeringRecord, LimitState, Quantity, Status
 
     beam = EngineeringRecord(
         item_id="glulam_beam/B-1", kind="glulam_beam", key="B-1", status=Status.OK,
+        inputs=(Quantity("depth", 12.0, "in"),),
         limit_states=(LimitState("bending", 9, 10, "psi", "x"),))
     snows = {"deck_snow_psf": 35.0, "deck_balanced_snow_psf": 42.0}
 
@@ -142,6 +144,9 @@ def test_a_deck_in_snow_is_incomplete_until_the_house_says_why() -> None:
     ctx = _deck_ctx(**snows, deck_snow_excluded=reason)
     stated = with_deck_snow(beam, ctx)
     assert stated.status is Status.OK and [b.statement for b in stated.bases] == [reason]
+    # the ratio is the same and the statement is not: each is what a seal was put on
+    assert silent.ratio == apart.ratio == stated.ratio
+    assert len({fingerprint(r) for r in (beam, apart, heavy, stated)}) == 4
     text = deck_basis_text(ctx)
     for fragment in ("40 psf live + 10 psf dead", "42 psf", "35 psf", reason):
         assert fragment in text

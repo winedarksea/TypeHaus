@@ -14,11 +14,12 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-from typehaus.engineering.house_bases import structural_input
+from typehaus.engineering.house_bases import stated_flag, structural_input
 from typehaus.engineering.item import (
     BasisKind,
     EngineeringRecord,
     NotCovered,
+    Quantity,
     StatedBasis,
     Status,
 )
@@ -94,6 +95,18 @@ def snow_basis(ctx: object) -> StatedBasis | None:
                   "on 01-design-criteria.md")
 
 
+def snow_inputs(ctx: object) -> tuple[Quantity, ...]:
+    """The stated basis as fingerprinted inputs, with the snow it is compared at where that
+    decides the record."""
+    if flag := stated_flag(ctx, "deck_snow_excluded", "the house states its decks carry no snow"):
+        return flag
+    flag = stated_flag(ctx, "deck_snow_not_concurrent",
+                       "the house states snow and deck live load never act together")
+    psf, _where = deck_snow(ctx)
+    return (*flag, Quantity("deck_snow", psf, "psf", 0.1, label="snow on the deck")
+            ) if flag and psf is not None else flag
+
+
 def carries_deck(record: EngineeringRecord, ctx: object) -> bool:
     """Whether ``record`` grades a member under a deck's gravity load."""
     if record.kind in _DECK_KINDS:
@@ -123,7 +136,8 @@ def with_deck_snow(record: EngineeringRecord, ctx: object) -> EngineeringRecord:
         return record
     basis, gap = snow_basis(ctx), snow_gap(ctx)
     record = replace(
-        record, bases=(*((basis,) if basis else ()), *record.bases),
+        record, inputs=(*record.inputs, *(snow_inputs(ctx) if record.inputs else ())),
+        bases=(*((basis,) if basis else ()), *record.bases),
         not_covered=(*record.not_covered,
                      EXCLUDED if structural_input(ctx, "deck_snow_excluded") else UNGRADED))
     if gap is None:

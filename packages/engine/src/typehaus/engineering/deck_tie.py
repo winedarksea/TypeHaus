@@ -50,7 +50,7 @@ from typehaus.engineering.deck_tie_basis import (
     wall_ties,
 )
 from typehaus.engineering.deck_tie_working import Distribution, Governing
-from typehaus.engineering.house_bases import structural_input
+from typehaus.engineering.house_bases import stated_flag, structural_input
 from typehaus.engineering.item import (
     EngineeringRecord,
     LimitState,
@@ -332,6 +332,9 @@ def _one(ctx: EngineeringContext, deck: Any) -> EngineeringRecord:
                     f"{j.member}/{j.wall}, or the house's reason for reading its F1 there "
                     f"(preferences.toml [structural] vertical_heel_tie_accepted)"
                     for j in heel_up]
+    if heel_up:
+        inputs += stated_flag(ctx, "vertical_heel_tie_accepted",
+                              "the house accepts F1 read on an angle installed heel vertical")
 
     anchors = [ctx.plan.by_tag(t) for t in sorted(_bearing_posts(ctx, deck))]
     wind: DeckWind | None = deck_wind(ctx, deck, anchors) if anchors else None

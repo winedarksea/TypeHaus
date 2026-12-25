@@ -10,14 +10,23 @@ from __future__ import annotations
 from collections.abc import Collection
 from dataclasses import replace
 
-from typehaus.engineering.item import BasisKind, EngineeringRecord, StatedBasis
+from typehaus.engineering.item import BasisKind, EngineeringRecord, Quantity, StatedBasis
 from typehaus.findings import HouseInputError
+
+#: ``retaining_perched_snow_excluded`` in words, for the two records that rest on it.
+SNOW_APART = "the house states snow and perched water never act together"
 
 
 def structural_input(ctx: object, name: str) -> object | None:
     """``preferences.toml [structural] <name>``, or ``None`` where the house does not state it."""
     structural = getattr(getattr(ctx, "preferences", None), "structural", None)
     return getattr(structural, name, None)
+
+
+def stated_flag(ctx: object, name: str, words: str) -> tuple[Quantity, ...]:
+    """The input that pins a seal to a stated reason, or ``()`` where the house states none. A
+    flag, not the wording: a reworded reason is the same decision."""
+    return (Quantity(name, 1.0, "-", label=words),) if structural_input(ctx, name) else ()
 
 
 def house_bases(ctx: object, kind: str) -> tuple[StatedBasis, ...]:

@@ -482,6 +482,19 @@ def test_a_court_whose_house_states_nothing_grades_the_worse_case(catlin_plan) -
     assert not [b for b in record.bases if "snow and perched water" in b.subject]
 
 
+def test_a_stated_value_is_part_of_what_a_seal_pins(catlin_plan) -> None:
+    """2.9' is graded on the same 2" grid step as 3.0', so no ratio moves; the statement did.
+    The stated wall and the perched-snow exclusion are pinned the same way."""
+    from typehaus.engineering import fingerprint
+
+    item = f"{KIND}/W-SG-ARCH"
+    base, step, lean = (_results(catlin_plan, **over)[item] for over in (
+        {}, {"retaining_backfill_step_ft": 2.9}, {"retaining_lean_wall_fc_psi": 2600.0}))
+    assert base.ratio == step.ratio == lean.ratio
+    assert len({fingerprint(r) for r in (base, step, lean)}) == 3
+    assert "retaining_perched_snow_excluded" in {q.name for q in base.inputs}
+
+
 def test_opening_the_loop_is_incomplete_not_ok(tmp_path) -> None:
     """Delete the cross-member and the U is open again. **The headline free-pass case.**
 
