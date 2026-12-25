@@ -10,7 +10,7 @@ import re
 
 from pydantic import field_validator
 
-from typehaus.model.base import Element
+from typehaus.model.base import Element, positive
 from typehaus.model.registry import register_constructor, register_element
 from typehaus.quantities import Length, inch
 
@@ -25,8 +25,9 @@ def built_up_size(spec: str | None) -> str | None:
     return f"{match['plies']}-2x{match['depth']}" if match else None
 
 
-def _stock_size(value: str) -> str:
-    if _RE_SAWN.match(value) or _RE_ENGINEERED.match(value):
+def stock_size(value: str) -> str:
+    sides = re.findall(r"[\d.]+", value.split(":")[0])
+    if (_RE_SAWN.match(value) or _RE_ENGINEERED.match(value)) and min(map(float, sides)) > 0:
         return value
     raise ValueError(f"{value!r} is not a stock size, e.g. '2x6' or '1.5x14 LSL'")
 
@@ -82,7 +83,9 @@ class RoofFramingStandard(Element):
                      "dormer_tie_member", "ridge_closure_member")
     @classmethod
     def _stock(cls, value: str) -> str:
-        return _stock_size(value)
+        return stock_size(value)
+
+    _positive = field_validator("outlooker_spacing", "stiffener_ply", "stiffener_width")(positive)
 
 
 register_constructor("RoofFramingStandard", RoofFramingStandard)
@@ -105,7 +108,9 @@ class StairFramingStandard(Element):
     @field_validator("landing_member", "partition_stud")
     @classmethod
     def _stock(cls, value: str) -> str:
-        return _stock_size(value)
+        return stock_size(value)
+
+    _positive = field_validator("spacing", "partition_face")(positive)
 
 
 register_constructor("StairFramingStandard", StairFramingStandard)

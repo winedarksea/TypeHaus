@@ -8,9 +8,9 @@ The cabinet datum is its low front bearing edge; points are cabinet-local inches
 import math
 from typing import NamedTuple
 
-from pydantic import model_validator
+from pydantic import Field, field_validator, model_validator
 
-from typehaus.model.base import HausModel
+from typehaus.model.base import HausModel, positive
 from typehaus.quantities import Length
 
 Point = tuple[float, float, float]
@@ -64,10 +64,12 @@ class AirHandlerLimits(HausModel):
     trap_drop: Length
     seal_depth: Length
     vent_rise: Length
-    cabinet_slope_in_per_ft: float
+    cabinet_slope_in_per_ft: float = Field(ge=0)
     #: How much larger than the cabinet the pan is, overall, each way.
     pan_extra: Length
     source: str
+
+    _positive = field_validator("trap_drop", "seal_depth", "vent_rise", "pan_extra")(positive)
 
 
 class AirHandlerInstallation(HausModel):

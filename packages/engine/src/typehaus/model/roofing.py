@@ -8,7 +8,9 @@ says how it goes on: the ice barrier, underlayment, drip edge, ridge vent and fl
 
 from __future__ import annotations
 
-from typehaus.model.base import Element, HausModel
+from pydantic import field_validator
+
+from typehaus.model.base import Element, HausModel, positive
 from typehaus.model.registry import register_constructor, register_element
 from typehaus.quantities import Length, inch
 
@@ -42,6 +44,8 @@ class FormedRoofTrim(HausModel):
     edge_leg: Length = inch(4)  # down over the wall panels' heads
     ridge_half_width: Length = inch(6)
     ridge_stand: Length = inch(2)  # an open formed cap's top over the roofing at the peak
+
+    _positive = field_validator("edge_lap", "edge_leg", "ridge_half_width", "ridge_stand")(positive)
 
 
 class RoofingStandard(Element):

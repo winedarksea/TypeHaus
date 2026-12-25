@@ -8,9 +8,9 @@ procurement, never graded.
 
 from __future__ import annotations
 
-from pydantic import Field
+from pydantic import Field, field_validator
 
-from typehaus.model.base import HausModel
+from typehaus.model.base import HausModel, positive
 from typehaus.model.registry import register_constructor
 from typehaus.quantities import Length, mm
 
@@ -26,6 +26,8 @@ class WindowCasing(HausModel):
     applied: bool = True
     width: Length = mm(32)
     depth: Length = mm(19)  # proud of the cladding
+
+    _positive = field_validator("width", "depth")(positive)
 
 
 class WindowInstallFastening(HausModel):

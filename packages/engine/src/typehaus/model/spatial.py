@@ -17,6 +17,7 @@ from typehaus.model.enums import (
     RoofForm,
 )
 from typehaus.model.floors import FinishZone
+from typehaus.model.framing_standards import stock_size
 from typehaus.model.placeables import Location, Mount, require_placed_or_hosted
 from typehaus.model.refs import (
     DiaphragmSpec,
@@ -242,6 +243,11 @@ class Roof(Element):
     # so no load may be shared through it and whatever line is directly loaded takes the
     # whole. See ``model/refs.DiaphragmSpec``.
     diaphragm: DiaphragmSpec | None = None
+
+    @field_validator("eave_girt_member")
+    @classmethod
+    def _stock(cls, value: str) -> str:
+        return stock_size(value)
 
 
 @register_element

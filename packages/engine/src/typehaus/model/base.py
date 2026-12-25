@@ -6,7 +6,7 @@ import threading
 from collections.abc import Callable
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, ValidationInfo
 
 # Construction observer: when set, called with every Element as it is built. The model
 # layer knows nothing about who listens — the source loader injects a callable while it
@@ -28,6 +28,13 @@ class HausModel(BaseModel):
         arbitrary_types_allowed=True,
         extra="forbid",
     )
+
+
+def positive(value: Any, info: ValidationInfo) -> Any:
+    """A ``field_validator`` body: a stated length is more than nothing, and the field is named."""
+    if value is not None and getattr(value, "meters", value) <= 0:
+        raise ValueError(f"{info.field_name} must be positive")
+    return value
 
 
 class Element(HausModel):

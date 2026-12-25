@@ -143,3 +143,19 @@ def test_a_window_casing_is_the_types_then_the_houses() -> None:
     assert casing(WindowCasing()) == (4, pytest.approx(0.032))
     assert casing(wide) == (4, pytest.approx(inch(3.5).meters))
     assert casing(wide, WindowCasing(applied=False)) == (0, 0.0)
+
+
+@pytest.mark.parametrize("build, field", [
+    (lambda v: RoofFramingStandard(tag="S", outlooker_spacing=v), "outlooker_spacing"),
+    (lambda v: RoofFramingStandard(tag="S", stiffener_ply=v), "stiffener_ply"),
+    (lambda v: StairFramingStandard(tag="S", spacing=v), "spacing"),
+    (lambda v: StairFramingStandard(tag="S", partition_face=v), "partition_face"),
+    (lambda v: FormedRoofTrim(edge_leg=v), "edge_leg"),
+    (lambda v: WindowCasing(depth=v), "depth"),
+])
+def test_a_size_of_nothing_is_refused_by_name(build, field) -> None:
+    for value in (inch(0), inch(-16)):
+        with pytest.raises(ValueError, match=f"{field} must be positive"):
+            build(value)
+    with pytest.raises(ValueError, match="stock size"):
+        StairFramingStandard(tag="S", landing_member="2x0")
