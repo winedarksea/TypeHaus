@@ -259,7 +259,7 @@ from typehaus.model.registry import (
     element_kinds,
     register_constructor,
 )
-from typehaus.model.roofing import RoofingStandard, ShingleSpec
+from typehaus.model.roofing import FormedRoofTrim, RoofingStandard, ShingleSpec
 from typehaus.model.screens import SlatScreen
 from typehaus.model.sheathing_nailing import SheathingNailing
 from typehaus.model.sheet_layout import SheetLayoutStandard
@@ -529,7 +529,7 @@ __all__ = [
     "Countertop", "MillworkStandard", "RoomTrim", "StairLandingMillwork", "ShelfBank", "ShelfBay",
     "DoorTrim", "DoorUndercut", "StairSkirt", "TrimStandard", "TrimStock", "WindowStool",
     "DrywallStandard", "ShadowGapProfile", "TerminationBead", "PaintSpec", "PaintStandard",
-    "RoofingStandard", "ShingleSpec", "Dormer",
+    "FormedRoofTrim", "RoofingStandard", "ShingleSpec", "Dormer",
     "TileSurface", "MasonrySurface",
     "HeaderStandard", "RoofFramingStandard", "StairFramingStandard", "SheetLayoutStandard",
     "Room", "Stair", "Roof", "GridAxis", "Annotation", "Fixture", "Furniture", "Appliance",

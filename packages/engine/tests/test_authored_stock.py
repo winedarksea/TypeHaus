@@ -5,9 +5,19 @@ from __future__ import annotations
 from types import SimpleNamespace
 
 import pytest
-from _box_plan import box_plan, resolved
+from _box_plan import STUD_WALL, WOOD, box_library, box_plan, box_roof, resolved
 
-from typehaus.model import RoofFramingStandard, StairFramingStandard, inch, pt
+from typehaus.model import (
+    FormedRoofTrim,
+    Layer,
+    LayerFunction,
+    Material,
+    RoofFramingStandard,
+    RoofingStandard,
+    StairFramingStandard,
+    inch,
+    pt,
+)
 from typehaus.model.spatial import Stair
 from typehaus.resolve.framing.roof import _shallow_closure
 from typehaus.resolve.framing.roof_ridge_closure import RIDGE_CLOSURE_CONNECTION
@@ -64,3 +74,21 @@ def test_a_u_stair_is_framed_from_the_houses_stock() -> None:
     assert (joists, studs) == ({"2x10"}, {"2x6"})
     assert far == pytest.approx(2 * inch(36).meters + _well_partition_m(stock))
     assert _well_partition_m(stock) == pytest.approx(inch(6.75).meters)
+
+
+def test_a_metal_roofs_formed_trim_is_the_houses() -> None:
+    skin = Layer(name="skin", material_ref="tin", thickness=inch(0.5),
+                 function=LayerFunction.CLADDING)
+    roof = STUD_WALL.model_copy(update={"tag": "ROOF", "layers": (*STUD_WALL.layers, skin)})
+    library = box_library(materials=(WOOD, Material(tag="tin", name="Tin", r_per_inch=0)),
+                          assemblies=(STUD_WALL, roof))
+
+    def cap_width(*more):
+        plan = box_plan(box_roof(assembly="ROOF"), *more, library=library)
+        (cap,) = (m for m in resolved(plan).roofs[0].members if m.category == "ridge_cap")
+        return max(u for u, _z in cap.section_ring) - min(u for u, _z in cap.section_ring)
+
+    trim = RoofingStandard(uid="RST0000001", tag="RS",
+                           formed_trim=FormedRoofTrim(ridge_half_width=inch(9)))
+    assert cap_width() == pytest.approx(inch(12).meters)
+    assert cap_width(trim) == pytest.approx(inch(18).meters)

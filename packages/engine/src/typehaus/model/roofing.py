@@ -1,4 +1,4 @@
-"""Asphalt-shingle roofing, declared once: the ``TrimStandard`` / ``PaintStandard`` pattern.
+"""Roofing accessories, declared once: the ``TrimStandard`` / ``PaintStandard`` pattern.
 
 A ``ShingleSpec`` on the roofing ``Material`` says what the shingle IS (its standard, wind
 class, nail count and minimum slope, read off the maker). The house's one ``RoofingStandard``
@@ -31,14 +31,28 @@ class ShingleSpec(HausModel):
     source: str = ""
 
 
+class FormedRoofTrim(HausModel):
+    """Brake-formed trim on a metal roof, off the roof's own coil.
+
+    ``edge_leg`` is the barge board of a zero-overhang gable, where nothing else stands at the
+    rake: at 2" it read as no edge at all against a wall of the same metal.
+    """
+
+    edge_lap: Length = inch(1.25)  # how far the edge piece stands past the edge, over the drip lap
+    edge_leg: Length = inch(4)  # down over the wall panels' heads
+    ridge_half_width: Length = inch(6)
+    ridge_stand: Length = inch(2)  # an open formed cap's top over the roofing at the peak
+
+
 class RoofingStandard(Element):
-    """The house's shingle installation: one per plan.
+    """How the house's roofs are finished: one per plan. ``formed_trim`` is a metal roof's;
+    the rest is the shingle installation.
 
     ``ice_barrier_required`` is the Table R301.2(1) column, a switch the jurisdiction sets
     (Minnesota marks it Yes statewide). Lengths are measured as R905.1.2 measures them.
     """
 
-    ice_barrier_material: str
+    ice_barrier_material: str = ""  # empty: no barrier named
     ice_barrier_required: bool = True
     # Horizontal reach inside the exterior wall line, and slope reach up from the eave edge.
     ice_barrier_inside_wall: Length = inch(24)
@@ -99,9 +113,11 @@ class RoofingStandard(Element):
     valley_lining_thickness_in: float | None = None
     valley_lining_width: Length | None = None
     valley_ice_band_width: Length | None = None
+    formed_trim: FormedRoofTrim = FormedRoofTrim()
     source: str = ""
 
 
+register_constructor("FormedRoofTrim", FormedRoofTrim)
 register_constructor("ShingleSpec", ShingleSpec)
 register_element(RoofingStandard)
 register_constructor("RoofingStandard", RoofingStandard)

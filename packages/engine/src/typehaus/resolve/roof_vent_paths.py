@@ -15,7 +15,7 @@ from itertools import pairwise
 from shapely.geometry import Point, Polygon
 
 from typehaus.model.enums import LayerFunction
-from typehaus.model.roofing import RoofingStandard
+from typehaus.model.roofing import FormedRoofTrim, RoofingStandard
 from typehaus.model.trim import EaveSoffit
 from typehaus.quantities import inch
 from typehaus.resolve.framing.profiles import cross_section
@@ -42,6 +42,11 @@ class BayVent:
 
 def roofing_standard(plan) -> RoofingStandard | None:
     return plan.standard(RoofingStandard)
+
+
+def formed_roof_trim(plan) -> FormedRoofTrim:
+    standard = roofing_standard(plan)
+    return standard.formed_trim if standard is not None else FormedRoofTrim()
 
 
 def baffle_gap_m(plan) -> float:

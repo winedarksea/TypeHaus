@@ -193,7 +193,7 @@ def test_generic_standing_seam_keeps_generic_ridge_cover(catlin_model_ro):
         return material.model_copy(update={"roof_ridge_trim_profile": None}) if material else None
 
     model = SimpleNamespace(roofs=catlin_model_ro.roofs, plan=SimpleNamespace(
-        by_tag=catlin_model_ro.plan.by_tag,
+        by_tag=catlin_model_ro.plan.by_tag, standard=catlin_model_ro.plan.standard,
         library=SimpleNamespace(resolve_assembly=library.resolve_assembly,
                                 material=generic_material)))
     cap, = (member for member in ridge_vent_members(model, roof)
@@ -244,7 +244,7 @@ def test_every_panel_profile_closes_its_ridge_from_end_to_end(key):
 
     roof, profile = gable(), PANEL_PROFILES[key]
     cladding = SimpleNamespace(name="skin")
-    members = ridge_panel_closures(roof, profile, 0.0, "tin", cladding)
+    members = ridge_panel_closures(roof, profile, 0.0, "tin", cladding, offset_m=0.15)
     faces = [m for m in members if m.child_key.endswith("-face")]
     assert sum(m.length_m for m in faces) == pytest.approx(2 * 6.0)  # both slopes
     assert all(Polygon(m.elevation_profile).is_valid for m in members if m.elevation_profile)
