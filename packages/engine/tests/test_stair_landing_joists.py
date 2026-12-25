@@ -15,7 +15,8 @@ from typehaus.findings import Result
 from typehaus.hardware.config import DEFAULT_HARDWARE_TAKEOFF_CONFIG
 from typehaus.joints.landing_hung import landing_hung_connections
 from typehaus.quantities import M_PER_IN
-from typehaus.resolve.stairs.landing_joists import joist_offsets
+from typehaus.resolve.stairs import landing_joists as landing_joist_module
+from typehaus.resolve.stairs.landing_joists import joist_offsets, trim_landing_joists
 from typehaus.takeoff.hangers import joist_hanger_rows
 
 
@@ -63,6 +64,23 @@ def test_joist_stations_keep_the_spacing_and_leave_room_for_the_last_hanger():
     inches = [o / M_PER_IN for o in joist_offsets(
         48 * M_PER_IN, 16 * M_PER_IN, [16 * M_PER_IN, 32 * M_PER_IN])]
     assert inches == pytest.approx([0, 14, 30, 39, 48])
+
+
+def test_a_joist_end_on_an_authored_column_keeps_its_bearing(monkeypatch):
+    """A column topping out under the joist carries it with 1 1/2" or more; with less, or
+    topping out lower, the end is cut to the rim and hung."""
+    members = stair_of(stair_house(), "ST-LEVEL").members
+    joist = next(m for m in members if m.child_key == "landing-joist-lower-001")
+    x, y = max(joist.p0[0], joist.p1[0]), joist.p0[1]
+    long = replace(joist, p0=(min(joist.p0[0], joist.p1[0]), y), p1=(x + M_PER_IN, y))
+    grown = tuple(long if m is joist else m for m in members)
+    for bearing, drop, kept in ((2.0, 0.0, True), (1.25, 0.0, False), (2.0, 1.0, False)):
+        box = (x + (1.0 - bearing) * M_PER_IN, y - 0.1, x + 0.1, y + 0.1)
+        monkeypatch.setattr(landing_joist_module, "_authored_post_spans",
+                            lambda _, box=box, drop=drop: [(box, 0.0, joist.z0_m - drop * 0.0254)])
+        got = next(m for m in trim_landing_joists(stair_house(), grown)
+                   if m.child_key == joist.child_key)
+        assert got.p1[0] == pytest.approx(x + M_PER_IN if kept else x), (bearing, drop)
 
 
 @pytest.mark.parametrize("spacing", [16.0, 24.0])

@@ -327,7 +327,8 @@ def _resolve_stair(
                                    post_floor=winder_supporting_floor(model, stair, z0))
     members = frame_well_walls(model, stair, members)
     members = cut_stringer_profiles(members, unclipped_members, support_floor_m)
-    members = trim_landing_joists(carry_stringer_ends(model, stair, members, riser, going_m))
+    members = trim_landing_joists(
+        model, carry_stringer_ends(model, stair, members, riser, going_m))
     members = carry_straight_ends(stair, members, riser, going_m)
     members += skirt_members(stair, skirts, members, riser, going_m, nosing_m,
                              finish_thickness_m, z_top, (z0, support_floor_m))

@@ -14,8 +14,9 @@ from dataclasses import replace
 
 from typehaus.quantities import inch
 from typehaus.resolve.framing.profiles import cross_section
-from typehaus.resolve.model import FramedMember
+from typehaus.resolve.model import FramedMember, ResolvedModel
 from typehaus.resolve.stairs.common import _grid_positions
+from typehaus.resolve.stairs.post_cuts import _authored_post_spans
 from typehaus.resolve.stairs.stringer_ends import HEAD
 
 #: IRC R502.6: 1 1/2" of bearing on wood or metal.
@@ -125,9 +126,12 @@ def rim_faced(joist: FramedMember, end, rims: Iterable[FramedMember]) -> FramedM
                  and abs(reach - half_width(rim)) <= _LEVEL_M), None)
 
 
-def trim_landing_joists(members: tuple[FramedMember, ...]) -> tuple[FramedMember, ...]:
-    """``members`` with every landing joist end that runs into a rim cut to its near face."""
-    rims, posts = landing_rims(members), post_boxes(members)
+def trim_landing_joists(model: ResolvedModel,
+                        members: tuple[FramedMember, ...]) -> tuple[FramedMember, ...]:
+    """``members`` with every landing joist end that runs into a rim cut to its near face,
+    unless a landing post or an authored column tops out under it."""
+    columns = [("column", box, top) for box, _, top in _authored_post_spans(model)]
+    rims, posts = landing_rims(members), post_boxes(members) + columns
     joists = {m.child_key for m in landing_joists(members)}
     return tuple(_trimmed(m, rims, posts) if m.child_key in joists else m for m in members)
 
