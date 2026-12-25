@@ -53,10 +53,7 @@ two, an "under" and an "over" (§8a).
 from __future__ import annotations
 
 import heapq
-from collections.abc import Callable
 from dataclasses import dataclass, field
-
-import numpy as np
 
 from typehaus.quantities import M_PER_IN
 from typehaus.routing.fitting_room import heel_clear
@@ -64,15 +61,12 @@ from typehaus.routing.graph import Graph
 from typehaus.routing.gravity import drop_blocker, grid_allowance, head_floor_fn, tie_reach
 from typehaus.routing.gravity_band import Constraints, Obstacles, subtract
 from typehaus.routing.gravity_grid import grid_start
-from typehaus.routing.search import Route, price_route, turn_price
+from typehaus.routing.grid import GRID_M
+from typehaus.routing.search import _AXIS_ORDER, Route, _heuristic, price_route, turn_price
 from typehaus.routing.space import RoutingSpace
 
-#: Axis ordering for the tie-break, as ``search.py``: without it A* is non-deterministic.
-_AXIS_ORDER = {"x": 0, "y": 1, "z": 2}
-
 #: A sixteenth of slop on every elevation comparison: the repo's authoring grid, not noise.
-_TOL_M = 0.0015875 / 16.0
-
+_TOL_M = GRID_M / 16.0
 
 
 @dataclass(frozen=True)
@@ -200,8 +194,9 @@ def sloped_route(graph: Graph, space: RoutingSpace, start: int, goals: set[int],
     heuristic = _heuristic(graph, space, goals)
     head_floor = head_floor_fn(graph, goals, problem.required_m, problem.grade_in_per_ft)
     # Labels have stable ids, not frontier slots: pruning shifts slots.
-    # Per state: ``(cost, developed, lo, hi, nipple ok, label id)``, ``_dominates`` unrolled:
-    # it runs ~10^8 times on a refused tree branch.
+    # Per state: ``(cost, developed, lo, hi, nipple ok, label id)``. Dominance (cheaper,
+    # shorter, a band of legal starts holding the other's; none implies the others) is written
+    # out below: it runs ~10^8 times on a refused tree branch.
     frontier: dict[tuple[int, str], list[tuple[float, float, float, float, bool, int]]] = {}
     alive: dict[int, tuple[int, str, _Label]] = {}
     came: dict[int, int] = {}
@@ -221,7 +216,7 @@ def sloped_route(graph: Graph, space: RoutingSpace, start: int, goals: set[int],
         pruned = False  # one pass: a Pareto-clean frontier cannot both dominate and lose
         cost, dev, lo, hi = label.cost, label.developed_ft, label.lo_m, label.hi_m
         nip = label.since_m >= nipple_floor
-        for o_cost, o_dev, o_lo, o_hi, o_nip, lid in kept:  # == _dominates, both ways
+        for o_cost, o_dev, o_lo, o_hi, o_nip, lid in kept:  # dominance, both ways
             if (o_cost <= cost + 1e-12 and o_dev <= dev + 1e-12 and (o_nip or not nip)
                     and o_lo <= lo + _BAND_GRID_M and o_hi >= hi - _BAND_GRID_M):
                 return
@@ -345,22 +340,7 @@ def sloped_route(graph: Graph, space: RoutingSpace, start: int, goals: set[int],
 
 #: Bands compared on the 1/16" grid the profile is snapped to (``route_fall._on_grid``):
 #: two starts closer than that are one start, and 1/256" kept 1,300 labels on one state.
-_BAND_GRID_M = 0.0015875
-
-
-def _dominates(first: _Label, second: _Label, nipple_m: float = 0.0) -> bool:
-    """Is ``first`` at least as good as ``second`` in every dimension?
-
-    Cheaper, shorter, and with a band of legal starts that contains the other's. All three,
-    because none implies the others: a corridor discount buys length with money and a detour
-    round a truss buys head with length.
-    """
-    return (first.cost <= second.cost + 1e-12
-            and first.developed_ft <= second.developed_ft + 1e-12
-            # ``nipple_ok`` as a flag, never the length: at most two labels per state.
-            and (first.since_m >= nipple_m - _TOL_M or second.since_m < nipple_m - _TOL_M)
-            and first.lo_m <= second.lo_m + _BAND_GRID_M
-            and first.hi_m >= second.hi_m - _BAND_GRID_M)
+_BAND_GRID_M = GRID_M
 
 
 def _fitting_fits(graph: Graph, space: RoutingSpace, problem: GravityProblem,
@@ -451,34 +431,6 @@ def _note(report: GravityRefusal, what: str, shortfall_in: float) -> None:
         report.tightest = (what, shortfall_in)
     if report.expanding_front and (report.front is None or shortfall_in < report.front[1]):
         report.front = (what, shortfall_in)
-
-
-def _heuristic(graph: Graph, space: RoutingSpace,
-               goals: set[int]) -> Callable[[int], float]:
-    """Manhattan plan + ``|Δz| × riser_per_ft``, scaled by the cost's own cheapest inch.
-
-    Identical to ``search._heuristic`` and deliberately so: every penalty in ``cost.py`` is
-    additive and non-negative and the one discount is capped, so this never over-estimates.
-    A heuristic that also guessed at the head would stop A* being optimal without saying so.
-    """
-    floor = space.cost.heuristic_floor(rack=any(c.kind == "rack" for c in space.corridors))
-    riser = space.cost.riser_per_ft
-    # Vectorised over goals, memoised per node; bit-identical to the scalar form.
-    gx = np.array([graph.nodes[g].x for g in goals])
-    gy = np.array([graph.nodes[g].y for g in goals])
-    gz = np.array([graph.nodes[g].z for g in goals])
-    memo: dict[int, float] = {}
-
-    def estimate(index: int) -> float:
-        hit = memo.get(index)
-        if hit is None:
-            node = graph.nodes[index]
-            hit = float((((np.abs(node.x - gx) + np.abs(node.y - gy)) / 0.3048 * 12.0
-                          + np.abs(node.z - gz) / 0.3048 * 12.0 * riser) * floor).min())
-            memo[index] = hit
-        return hit
-
-    return estimate
 
 
 def _rebuild(graph: Graph, space: RoutingSpace, came: dict[int, int],

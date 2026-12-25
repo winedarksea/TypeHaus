@@ -9,8 +9,10 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Sequence
 
+from typehaus.routing.grid import GRID_M
+
 #: A terminal this close under a datum is on it (the same sixteenth ``graph`` calls one line).
-_TOL_M = 0.0015875
+_TOL_M = GRID_M
 
 
 def terminal_band(datums: Iterable[float], zs: Sequence[float]

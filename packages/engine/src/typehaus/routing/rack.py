@@ -14,8 +14,9 @@ from collections.abc import Iterable
 from typing import Any
 
 from typehaus.routing.corridors import Corridor
+from typehaus.routing.grid import GRID_M
 
-_LEVEL_M = 0.0015875  # 1/16": a leg that falls less than this is level
+_LEVEL_M = GRID_M  # 1/16": a leg that falls less than this is level
 _MIN_LANE_M = 0.6096 - 1e-6  # 2 ft: a shorter leg is a jog, not a rack
 
 

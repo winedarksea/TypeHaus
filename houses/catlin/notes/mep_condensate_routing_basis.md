@@ -115,7 +115,7 @@ vertical lands at -20.406 + 2.000 = **-18.406** (0.400" lower than authored) and
 ### 5.1 When the shallower grade wins
 
 The search is run at each grade of (1/4, 3/16, 1/8) and a route scores `cost + P x (0.25 - grade)`,
-`P = 768` in of equivalent travel per in/ft (`CONDENSATE_SHALLOW_PENALTY`): 48 in at 3/16 and 96 in
+`P = 768` in of equivalent travel per in/ft (`[mep.routing] condensate_shallow_in`): 48 in at 3/16 and 96 in
 at 1/8, the price of two and four 24" bends. Hand-worked on the drain oracle's two lanes
 (`mep_drain_routing_basis.md` §8: cheap lane L 84 in, 10 ft, under a truss web whose window floor is
 115.50"; dear lane S 96 in, 6 ft; ceiling 116.50", tie 114.00"):

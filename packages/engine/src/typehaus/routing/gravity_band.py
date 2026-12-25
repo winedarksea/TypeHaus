@@ -20,6 +20,7 @@ from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 
 from typehaus.routing.floor_bars import bar_prisms
+from typehaus.routing.grid import GRID_M
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from typehaus.resolve.model import ResolvedModel
@@ -36,7 +37,7 @@ Window = tuple[float, float, float]
 Constraints = Callable[[int, int], "list[Window]"]
 
 #: A run riding exactly on an inflated prism's boundary is at its clearance, not inside it.
-_ERODE_M = 0.0015875
+_ERODE_M = GRID_M
 
 
 def prepare_falling(space: RoutingSpace, band: tuple[float, float],

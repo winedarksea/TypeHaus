@@ -26,6 +26,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from typehaus.takeoff.toml_text import read_strings
+
 #: Mirrors ``task_state.STATUSES`` and adds the owner's own walk. ``done`` is the sub's
 #: claim that they are finished; ``verified`` is the owner having checked the handoff list
 #: afterwards. On an owner-built house nobody else is checking, so both are needed.
@@ -313,12 +315,6 @@ class VisitsState:
         return {slug: entry for slug, entry in self.entries.items() if is_standalone(slug)}
 
 
-def _strings(raw: Any, where: str, name: str) -> tuple[str, ...]:
-    if isinstance(raw, str) or not isinstance(raw, (list, tuple)):
-        raise ValueError(f"{where}: {name!r} must be an array of strings")
-    return tuple(str(item) for item in raw)
-
-
 def _tables(raw: Any, where: str, name: str) -> list[dict[str, Any]]:
     if not isinstance(raw, (list, tuple)):
         raise ValueError(f"{where}: {name!r} must be an array of tables")
@@ -372,7 +368,7 @@ def checkpoints_from(raw: Any, where: str) -> tuple[Checkpoint, ...]:
         cure = item.get("cure_days")
         out.append(Checkpoint(
             id=checkpoint_id, label=str(item.get("label") or ""), status=status,
-            after=_strings(item["after"], where, "after") if item.get("after") else (),
+            after=read_strings(item["after"], where, "after") if item.get("after") else (),
             cure_days=int(cure) if cure is not None else None,
             started=str(item["started"]) if item.get("started") else None,
             completed=str(item["completed"]) if item.get("completed") else None))
@@ -486,14 +482,14 @@ def parse_visit(slug: str, raw: Any, where: str) -> VisitEntry:
         updated=str(raw["updated"]) if raw.get("updated") else None,
         blocks_successors=bool(raw.get("blocks_successors", True)),
         shared_rows=bool(raw.get("shared_rows", False)),
-        rows=_strings(raw["rows"], where, "rows") if raw.get("rows") else (),
-        element_tags=(_strings(raw["element_tags"], where, "element_tags")
+        rows=read_strings(raw["rows"], where, "rows") if raw.get("rows") else (),
+        element_tags=(read_strings(raw["element_tags"], where, "element_tags")
                       if raw.get("element_tags") else ()),
-        depends_on=(_strings(raw["depends_on"], where, "depends_on")
+        depends_on=(read_strings(raw["depends_on"], where, "depends_on")
                     if raw.get("depends_on") else ()),
         constraints=(constraints_from(raw["constraints"], where)
                      if raw.get("constraints") else ()),
-        checked=_strings(raw["checked"], where, "checked") if raw.get("checked") else (),
+        checked=read_strings(raw["checked"], where, "checked") if raw.get("checked") else (),
         checkpoints=(checkpoints_from(raw["checkpoints"], where)
                      if raw.get("checkpoints") else ()),
         exceptions=_exceptions(raw["exceptions"], where) if raw.get("exceptions") else (),
@@ -521,7 +517,6 @@ def load_visits(raw_visits: Any, path: Path) -> VisitsState:
 from typehaus.takeoff.visit_toml import (  # noqa: E402
     apply_visit_op,
     entry_rule_errors,
-    toml_string,
     visit_lines,
 )
 
@@ -532,5 +527,5 @@ __all__ = [
     "SkippedItem", "VisitConstraint", "VisitEntry", "VisitException", "VisitsState",
     "apply_visit_op", "checkpoints_from", "constraints_from", "entry_rule_errors",
     "is_standalone", "load_visits",
-    "package_of", "parse_visit", "toml_string", "visit_lines",
+    "package_of", "parse_visit", "visit_lines",
 ]

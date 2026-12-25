@@ -17,6 +17,7 @@ from fractions import Fraction
 from typing import Any
 
 from typehaus.model.layer_functions import by_value
+from typehaus.takeoff.placeable_catalogs import PLACEABLE_CATALOGS
 from typehaus.takeoff.solid_sections import SOLID_SECTIONS
 
 #: What each estimate section is, for a heading or a bid group.
@@ -268,9 +269,7 @@ class LabelIndex:
     def from_plan(cls, plan: Any) -> LabelIndex:
         library = plan.library
         types: dict[str, str] = {}
-        for name in ("furniture_types", "fixture_types", "appliance_types", "equipment_types",
-                     "register_types", "electrical_device_types", "door_types", "window_types",
-                     "railing_types"):
+        for name in (*PLACEABLE_CATALOGS, "door_types", "window_types", "railing_types"):
             for item in getattr(library, name, ()) or ():
                 label = getattr(item, "name", None)
                 if label:

@@ -13,6 +13,8 @@ from __future__ import annotations
 import math
 from typing import Any
 
+from typehaus.cli.route_fall import plan_ft
+
 #: Candidate drains, nearest first, and the cheapest joins graded on each.
 _CANDIDATES = 4
 _PER_DRAIN = 3
@@ -96,7 +98,7 @@ def wet_goals(model: Any, ends: Any, graph: Any, reach: dict, grade: float,
                     or (not closet and z_drain < z_arm - ends.diameter_m - 1e-6)):
                 continue
             arm = [(graph.nodes[i].x, graph.nodes[i].y, 0.0) for i in reach[n].nodes]
-            arm = [(x, y, ends.weir - grade * _plan_ft(arm[:k + 1]) * 0.0254)
+            arm = [(x, y, ends.weir - grade * plan_ft(arm[:k + 1]) * 0.0254)
                    for k, (x, y, _z) in enumerate(arm)]
             if ends.origin[2] > arm[0][2] + 1e-6:  # a closet flange's drop is arm too
                 arm.insert(0, tuple(ends.origin))
@@ -120,10 +122,6 @@ def disclosure(tie: Any, fixture: str) -> tuple[list[str], list[str]]:
     after += [f"add {fixture} to {vent}.serves — the check walks only vents that name it"
               for vent in tie.name_on_vent]
     return notes, after
-
-
-def _plan_ft(points: list) -> float:
-    return sum(math.dist(a[:2], b[:2]) for a, b in zip(points, points[1:], strict=False)) / 0.3048
 
 
 def _centreline_z(pts: list, at: tuple[float, float]) -> float | None:

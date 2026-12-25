@@ -34,18 +34,6 @@ class Leg:
     rise_to_m: float | None = None
 
 
-def radius_m(trade_size_m: float) -> float:
-    """Half the trade size.
-
-    A raceway's trade size is a nominal BORE rather than an outside diameter, so this
-    under-states by up to about an eighth of an inch on 3/4" EMT — the same reading
-    ``checks/mep/routing_geometry.run_radii`` documents, and in the conservative direction
-    for a hole and the wrong one for a clearance. It is stated rather than corrected
-    because a correction would need a per-type outside diameter this catalog has not got.
-    """
-    return (trade_size_m or 0.0) / 2.0
-
-
 def legalize(points: list[tuple[float, float, float]]) -> list[Leg]:
     """Split a 3-D route into flat legs, each ending in at most one rise.
 

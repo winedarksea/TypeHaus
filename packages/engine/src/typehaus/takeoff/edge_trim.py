@@ -23,12 +23,11 @@ same material — the primary *lineal-foot* billing lives here either way.
 
 from __future__ import annotations
 
-import math
-
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.roof_shingle_ridge import SHINGLE_RIDGE_CONNECTIONS
 from typehaus.takeoff.cladding_trim import catalog_roof_edge
+from typehaus.takeoff.measures import path_length_m
 
 _M_TO_FT = 3.280839895013123
 
@@ -86,10 +85,6 @@ class _Rows:
         return out
 
 
-def _path_length_m(points) -> float:
-    return sum(math.dist(a, b) for a, b in zip(points[:-1], points[1:], strict=True))
-
-
 def _section_profile(depth_m: float, thickness_m: float) -> str:
     """The authored run's cross-section as an orderable name, face × thickness in inches."""
     return f'{depth_m / M_PER_IN:g}" x {thickness_m / M_PER_IN:g}"'
@@ -112,7 +107,7 @@ def edge_trim_runs(model: ResolvedModel) -> list[dict[str, object]]:
             # path spans only the material's thickness. Billing the path either way would
             # charge a 25'-0" corner closure as 1-1/4" of formed metal. Mirrors
             # ``takeoff/glazing.py``'s handling of ``GlazingTrim.vertical``.
-            path_m = _path_length_m([p.xy_m for p in element.path])
+            path_m = path_length_m([p.xy_m for p in element.path])
             if getattr(element, "vertical", False):
                 # ...and the two axes swap in the cross-section too: what the shop brakes
                 # is the girth the plan path traces across the corner, by the material's

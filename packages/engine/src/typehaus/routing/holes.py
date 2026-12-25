@@ -163,7 +163,7 @@ def ijoist_bores_ok(floor: Any, crossed: list[int], along: float, diameter_m: fl
     from typehaus.resolve.mep_bores import joist_bore
     from typehaus.resolve.mep_hole_chart import DRILLED_HOLE_CLEARANCE_IN
 
-    chart = getattr(floor, "chart", None)
+    chart = floor.chart
     half = DRILLED_HOLE_CLEARANCE_IN * M_PER_IN / 2.0
     for i in crossed:
         lo, hi = floor.faces[i]
@@ -175,7 +175,7 @@ def ijoist_bores_ok(floor: Any, crossed: list[int], along: float, diameter_m: fl
             clear = (abs(station - along) - diameter_m / 2.0 - other_r - 2 * half) / M_PER_IN
             if nearest is None or clear < nearest:
                 nearest, nearest_d = clear, 2 * (other_r + half) / M_PER_IN
-        verdict = joist_bore(getattr(floor, "profile", ""), diameter_m / M_PER_IN,
+        verdict = joist_bore(floor.profile, diameter_m / M_PER_IN,
                              chart=chart, edge_to_support_in=centre_in,
                              nearest_cut_in=nearest, nearest_diameter_in=nearest_d)
         if verdict.ok is not True:
@@ -197,7 +197,7 @@ def sibling_holes(lines: Iterable[Line], floor: Any) -> list[list[tuple[float, f
     """Per joist line of a built I-joist floor, ``(station, outside radius, tag)`` of ``lines``'
     holes; ``[]`` when it has no chart or none of them bores it."""
     lines = list(lines)
-    if not lines or getattr(floor, "chart", None) is None:
+    if not lines or floor.chart is None:
         return []
     index = {m.child_key: i for i, m in enumerate(floor.parts)}
     out: list[list[tuple[float, float, str]]] = [[] for _ in floor.parts]

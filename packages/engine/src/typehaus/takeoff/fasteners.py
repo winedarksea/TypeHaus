@@ -341,11 +341,10 @@ def _block_screw_choice(framing, required_in: float, clamped_in: float,
 
     Returns ``(item, length_in, part_number, thread_in)``.
 
-    An authored ``standoff_fastener_part`` is the screw ``engineering/girt_screw.py``
-    graded, so the takeoff bills exactly it — a BOM that ordered a different screw from the
-    one the record stamped would put the two in silent disagreement, which is the failure
-    this branch exists to prevent. The derived ladder stays for every wall that authors
-    nothing, and is unchanged.
+    An authored ``standoff_fastener_part`` is the screw
+    ``checks/structural/girt_fastening.py`` graded, so the takeoff bills exactly it: ordering
+    another would put the two in silent disagreement. The derived ladder stays for every
+    wall that authors nothing, and is unchanged.
 
     Both paths are held to the THREAD ENGAGEMENT rule: plain shank must span the clamped
     stack (girt + block). The sheathing is nailed to the stud and is not being drawn

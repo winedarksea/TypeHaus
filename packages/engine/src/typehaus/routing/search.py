@@ -40,6 +40,7 @@ from typing import Any, NamedTuple
 import numpy as np
 
 from typehaus.routing.graph import Graph
+from typehaus.routing.grid import GRID_M
 from typehaus.routing.space import RoutingSpace
 
 #: Axis ordering for the tie-break, lowest first. Stated as data so the note and the code
@@ -47,7 +48,7 @@ from typehaus.routing.space import RoutingSpace
 _AXIS_ORDER = {"x": 0, "y": 1, "z": 2}
 
 #: A step losing less than this is level: the 1/16" grid the repo authors on.
-_RISE_TOL_M = 0.0015875
+_RISE_TOL_M = GRID_M
 
 _INDEX = {"x": 0, "y": 1, "z": 2}
 _EPS_M = 1e-9

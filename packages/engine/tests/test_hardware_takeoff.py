@@ -210,7 +210,7 @@ def test_catlin_bills_no_through_foam_screw_on_wall_or_roof(catlin_model) -> Non
     # Wood-to-wood the whole way with continuous lateral support.
     #
     # ** THE PART IS AUTHORED, NOT DERIVED (2026-09-12). ** The girt band's FramingSpec names
-    # TLOK08, so the takeoff bills the screw `engineering/girt_screw.py` graded rather than
+    # TLOK08, so the takeoff bills the screw `checks/structural/girt_fastening.py` graded rather than
     # re-deriving one from the stack — a BOM ordering a different screw from the one the
     # record stamped would put the two in silent disagreement. The SDWS22800DB the ladder
     # used to pick threads 3 in, as every SDWS22 of 5 in and longer does (ER-192 Table 1),

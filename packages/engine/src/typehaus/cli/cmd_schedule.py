@@ -38,15 +38,14 @@ def _board(directory: Path) -> tuple[Any, Any, Any]:
     """``(model, board, work items)`` — the spine both commands share."""
     from typehaus.checks.registry import run_checks
     from typehaus.checks.run import build_context
-    from typehaus.cli.prices import estimate_costs, load_prices
+    from typehaus.cli.priced import priced_estimate
+    from typehaus.cli.prices import load_prices
     from typehaus.findings import Severity
     from typehaus.schedule.inspection_state import load_inspections
     from typehaus.schedule.readiness import make_ready
     from typehaus.source import load_plan
     from typehaus.takeoff import bill_of_materials
     from typehaus.takeoff.costs import load_costs
-    from typehaus.takeoff.product_labels import product_labels
-    from typehaus.takeoff.space_summary import estimate_areas
     from typehaus.takeoff.task_state import load_tasks
     from typehaus.takeoff.tasks import build_work_items
 
@@ -66,9 +65,7 @@ def _board(directory: Path) -> tuple[Any, Any, Any]:
         costs = load_costs(directory)
         tasks = load_tasks(directory)
         inspections = load_inspections(directory)
-    estimate = (estimate_costs(bom, prices, estimate_areas(model),
-                               product_labels(loaded.plan))
-                if prices is not None else None)
+    estimate = priced_estimate(bom, model, prices)
     items = build_work_items(model, bom, estimate, costs)
     board = make_ready(model, items, tasks, inspections, ctx.profile,
                        list(report.findings), costs, set_aside=report.suppressed)
@@ -104,7 +101,7 @@ def schedule(
             raise typer.Exit(2)
         specs = board.inspections
         proposals = propose_all(matched, tuple(
-            type("S", (), {"id": r.id, "gates": r.gates})() for r in specs))
+            type("S", (), {"id": r.id, "gates": r.gates})() for r in specs), model.plan)
         if not proposals:
             console.print(f"{propose}: one row family — nothing to split.", soft_wrap=True)
             return

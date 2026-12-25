@@ -18,7 +18,7 @@ from dataclasses import dataclass, field
 from typehaus.quantities import inch
 from typehaus.resolve.model import ResolvedModel
 from typehaus.takeoff.labels import _fraction_in
-from typehaus.takeoff.placeables import _placeable_types
+from typehaus.takeoff.placeable_catalogs import placeable_types
 
 #: A track-saw blade, spent between two pieces on one sheet.
 KERF_M = inch(0.125).meters
@@ -82,7 +82,7 @@ def _face(entry: object) -> tuple[float, float]:
 def sheet_pieces(model: ResolvedModel) -> dict[str, list[Piece]]:
     """Every piece cut from each sheet product, by product tag."""
     library = model.plan.library
-    types = _placeable_types(model)
+    types = placeable_types(model.plan.library)
 
     def is_sheet(tag: str | None) -> bool:
         product = library.product(tag) if tag else None

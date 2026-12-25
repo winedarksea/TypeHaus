@@ -388,7 +388,7 @@ def search_for(model: ResolvedModel, graph: Any, ends: Any, slope: float | None)
         found = graded_route(
             lambda p: sloped_route(a_graph, a_space, start, goals, p, constraints=constraints,
                                    refusal=report, obstacles=obstacles),
-            problem, ladder)
+            problem, ladder, a_space.cost)
         if found is not None and found.takeoff is not None:
             found.vent, found.wet = vent, wet.get(found.takeoff)
         return found

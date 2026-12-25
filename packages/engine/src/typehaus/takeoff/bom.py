@@ -157,29 +157,70 @@ def bill_of_materials(
         # section here is a hard error in ``cli/price_file.py``: that is the double-billing
         # guard, and it is enforced rather than remembered.
         "reinforcement": reinforcement_takeoff(model),
+        "floor_heat": floor_heat_takeoff(model),
+        "sheet_goods": sheet_goods_takeoff(model),
         "construction_returns": construction_returns_takeoff(model),
         # The seal under the sill plates the line above bills the boards of. Its own table
         # because ``construction_returns`` reconciles 1:1 with the resolved returns
         # (→ ``takeoff/anchors.sill_gasket_rows``).
         "sill_gaskets": sill_gasket_rows(model),
-        "sheet_goods": sheet_goods_takeoff(model),
         "glazing_panels": glazing_panel_takeoff(model),
         "glazing_trim": glazing_trim_takeoff(model),
         "hardware": hardware_takeoff(
             model, hardware_config,
             resolve_profile(preferences).rules.wall_top if preferences is not None else ""),
         "placeables": placeables_takeoff(model),
-        # Separately purchased shelf panels, by material/product.  Host-included shelves
-        # bill in placeables and custom-milled shelves are a hardwood view.
-        "shelving": shelving_takeoff(model),
-        "railings": railing_takeoff(model),
-        "floor_heat": floor_heat_takeoff(model),
+        # The electrical program (→ takeoff/electrical.py): devices by type, the panel
+        # schedule + NEC 120.82 service load, raceway LF, the PV array's installed
+        # wattage, and the backup subsystem's derived DIN component list.
+        "electrical_devices": electrical_device_takeoff(model),
+        "panel_schedule": panel_schedule(model),
+        "service_load": service_load_summary(model),
+        "conduit": conduit_takeoff(model),
+        # Raceway parts and device boxes by the piece (→ resolve/conduit_fittings.py,
+        # resolve/device_boxes.py).
+        "conduit_fittings": conduit_fitting_takeoff(model),
+        "electrical_boxes": device_box_takeoff(model),
+        # NEC field labels and plaques, each (→ resolve/electrical_labels.py).
+        "electrical_labels": electrical_label_takeoff(model),
+        # Rods, clamps, transitions and the bonds between them (#123, → takeoff/grounding.py).
+        "grounding": grounding_takeoff(model),
+        "grounding_conductors": grounding_conductor_takeoff(model),
+        "solar": solar,
+        # The priced view of the dict above. Every ``ESTIMATE_PLANS`` entry
+        # reads a LIST of rows, and ``solar`` is a dict of summaries — panel and watt
+        # totals, the per-string cold-Voc check — so it could not be joined to a price
+        # without either flattening it (and losing the string check) or teaching the join
+        # about dicts (and inviting every future summary to be priced by accident). A
+        # second top-level key costs nothing and leaves the existing ``solar`` contract,
+        # which the UI reads, exactly as it was.
+        "solar_modules": solar["by_product"],
+        # The backup microgrid (→ takeoff/electrical.py + takeoff/backup_calc.py): the
+        # placed ESS hardware and surplus-tier switching gear, plus the runtime estimate that
+        # says whether the system as sized actually carries the house.
+        "backup_power": {
+            "components": backup_component_rows(model),
+            "runtime": backup_runtime_summary(model, preferences),
+        },
+        # The lighting program (→ takeoff/lighting.py): the E-602 schedule by mark, the
+        # switch legs, the LED runs with their supplies sized against them, and the real
+        # connected load beside the 2 VA/ft2 allowance the service calculation uses.
+        "luminaire_schedule": luminaire_schedule(model),
+        "lighting_controls": lighting_controls(model),
+        "light_runs": light_run_takeoff(model),
+        # The cove/LED order sheet: channel and tape by the foot, end caps and corner
+        # connectors by the piece — where ``light_runs`` above bills one blended length.
+        "light_run_materials": light_run_materials(model),
+        "track_lighting_materials": track_lighting_materials(model),
+        "lighting_load": connected_lighting_va(model),
+        # The low-voltage program (→ takeoff/data.py): the E-603 device schedule, the data
+        # and spare raceways ``conduit`` deliberately excludes, and the PoE draw the panel
+        # schedule cannot see because a PoE device names no circuit.
+        "data_devices": data_device_schedule(model),
+        "data_raceways": data_raceway_takeoff(model),
+        "poe_budget": poe_budget(model),
         "floor_finishes": floor_finish_rows(model),
         "envelope_layers": envelope_layer_takeoff(model),
-        # Beads and LED shadow-gap beads by the LF, off the DrywallStandard (#103).
-        "drywall_trims": drywall_trim_rows(model),
-        # Painted base and casing by the LF, off the PaintStandard's trim system (#113).
-        "trim_paint": trim_paint_rows(model),
         # The other half of the wall stack: a STRUCTURE layer that does not frame — a pour,
         # an ICF core, a CMU/SRW course, a brick wythe — produces no members and is not a
         # solid, so no other section can bill it. 43 of catlin's 154 walls, ~131 cy.
@@ -191,6 +232,9 @@ def bill_of_materials(
         # carry ``also_in_envelope_layers`` / ``also_in_structural_solids`` /
         # ``also_in_floor_finishes``; the primary billing stays in those sections.
         "wood_surfaces": wood_surfaces_takeoff(model),
+        # Separately purchased shelf panels, by material/product.  Host-included shelves
+        # bill in placeables and custom-milled shelves are a hardwood view.
+        "shelving": shelving_takeoff(model),
         # The work surfaces, by the square foot a slab yard quotes. Mirrors nothing: the
         # cabinets under them bill in `placeables` as carcasses, and the counter each symbol
         # DRAWS on top of one is display geometry that never billed anything.
@@ -205,43 +249,17 @@ def bill_of_materials(
         # and are unpriced by design — the fabrication labour is a prices.toml allowance and
         # the stock is owner-milled (→ takeoff/hardwood.py, ``haus millwork``).
         "hardwood": hardwood_takeoff(model),
-        # The rainscreen's base closure, by the lineal foot — the solids sweep counts the
-        # strip, but in cubic feet, which is not how it is bought.
-        "bug_screens": bug_screen_takeoff(model),
         "openings": opening_takeoff(model),
         "stair_finish": stair_finish_takeoff(model),
         # Finish treads, winder blanks and landings by the piece (→ takeoff/stairs.py).
         "stair_treads": stair_tread_takeoff(model),
+        # A spiral stair bought whole.
+        "stair_kits": stair_kit_takeoff(model),
         "footing_bedding": footing_bedding_takeoff(model),
         # The over-dig and the wall drain columns: cut, haul, backfill, cap, stone, fabric.
         "excavation": excavation_takeoff(model),
         # Escape wells and concrete-wall window bucks (#172).
         "window_wells": window_well_takeoff(model),
-        # Stormwater by the foot and the piece — gutter and leader were billed only as
-        # cubic feet of aluminium, which is not how either is bought.
-        "drainage": drainage_takeoff(model),
-        # Illustrative planting, counted and deliberately unpriced (→ takeoff/planting.py).
-        "planting": planting_takeoff(model),
-        # The rest of the edge-run family by the foot: fascia, soffit, flashing and the
-        # roof's derived formed trim. Same gap as drainage — flashing billed as cubic feet
-        # of aluminium is not an order.
-        "edge_trim": edge_trim_takeoff(model),
-        # Shingle accessories off the RoofingStandard: ice barrier, starter, ridge vent, nails.
-        "roofing": roofing_rows(model),
-        "cladding_trim": cladding_trim_takeoff(model),
-        # Metal-wall sleeves, boots, inlets, blocks and strut (#142).
-        "wall_penetrations": wall_penetration_takeoff(model),
-        # The bead in a round column's reveal ring and its bed (Post.top).
-        "column_trim": column_trim_takeoff(model),
-        # A spiral stair bought whole.
-        "stair_kits": stair_kit_takeoff(model),
-        # Joist/beam tape by the foot of member it covers. Neither `framing` (sticks by
-        # profile, house-wide) nor `structural_solids` (beams by the yard) can address
-        # "the two garden decks' joists", so nothing could bill the membrane that keeps
-        # water out of a built-up beam's ply seams.
-        "member_protection": member_protection_takeoff(model),
-        # Firestop sealant by the foot of fireblock penetration; the sheet is in sheet_goods.
-        "fireblock_sealant": fireblock_sealant_takeoff(model),
         "pipe_runs": pipe_run_takeoff(model),
         # Fittings by the piece, counted off the runs' own 3D polylines and the drainage
         # graph — not estimated. Kept separate so [pipe_runs]'s drain/vent $/LF rates
@@ -278,57 +296,39 @@ def bill_of_materials(
         "duct_sealing": duct_sealing_takeoff(model),
         # A hung machine's trapeze (→ takeoff/equipment_hangers.py).
         "equipment_hangers": equipment_hanger_takeoff(model),
+        # Metal-wall sleeves, boots, inlets, blocks and strut (#142).
+        "wall_penetrations": wall_penetration_takeoff(model),
+        # The bead in a round column's reveal ring and its bed (Post.top).
+        "column_trim": column_trim_takeoff(model),
         "sleeves": sleeve_takeoff(model),
-        # The electrical program (→ takeoff/electrical.py): devices by type, the panel
-        # schedule + NEC 120.82 service load, raceway LF, the PV array's installed
-        # wattage, and the backup subsystem's derived DIN component list.
-        "electrical_devices": electrical_device_takeoff(model),
-        "panel_schedule": panel_schedule(model),
-        "service_load": service_load_summary(model),
-        "conduit": conduit_takeoff(model),
-        # Raceway parts and device boxes by the piece (→ resolve/conduit_fittings.py,
-        # resolve/device_boxes.py).
-        "conduit_fittings": conduit_fitting_takeoff(model),
-        "electrical_boxes": device_box_takeoff(model),
-        # NEC field labels and plaques, each (→ resolve/electrical_labels.py).
-        "electrical_labels": electrical_label_takeoff(model),
-        # Rods, clamps, transitions and the bonds between them (#123, → takeoff/grounding.py).
-        "grounding": grounding_takeoff(model),
-        "grounding_conductors": grounding_conductor_takeoff(model),
         "conductors": conductor_takeoff(model),
-        "solar": solar,
-        # The priced view of the dict above. Every ``ESTIMATE_PLANS`` entry
-        # reads a LIST of rows, and ``solar`` is a dict of summaries — panel and watt
-        # totals, the per-string cold-Voc check — so it could not be joined to a price
-        # without either flattening it (and losing the string check) or teaching the join
-        # about dicts (and inviting every future summary to be priced by accident). A
-        # second top-level key costs nothing and leaves the existing ``solar`` contract,
-        # which the UI reads, exactly as it was.
-        "solar_modules": solar["by_product"],
-        # The backup microgrid (→ takeoff/electrical.py + takeoff/backup_calc.py): the
-        # placed ESS hardware and surplus-tier switching gear, plus the runtime estimate that
-        # says whether the system as sized actually carries the house.
-        "backup_power": {
-            "components": backup_component_rows(model),
-            "runtime": backup_runtime_summary(model, preferences),
-        },
-        # The lighting program (→ takeoff/lighting.py): the E-602 schedule by mark, the
-        # switch legs, the LED runs with their supplies sized against them, and the real
-        # connected load beside the 2 VA/ft2 allowance the service calculation uses.
-        "luminaire_schedule": luminaire_schedule(model),
-        "lighting_controls": lighting_controls(model),
-        "light_runs": light_run_takeoff(model),
-        # The cove/LED order sheet: channel and tape by the foot, end caps and corner
-        # connectors by the piece — where ``light_runs`` above bills one blended length.
-        "light_run_materials": light_run_materials(model),
-        "track_lighting_materials": track_lighting_materials(model),
-        "lighting_load": connected_lighting_va(model),
-        # The low-voltage program (→ takeoff/data.py): the E-603 device schedule, the data
-        # and spare raceways ``conduit`` deliberately excludes, and the PoE draw the panel
-        # schedule cannot see because a PoE device names no circuit.
-        "data_devices": data_device_schedule(model),
-        "data_raceways": data_raceway_takeoff(model),
-        "poe_budget": poe_budget(model),
+        "railings": railing_takeoff(model),
+        # The rainscreen's base closure, by the lineal foot — the solids sweep counts the
+        # strip, but in cubic feet, which is not how it is bought.
+        "bug_screens": bug_screen_takeoff(model),
+        # Stormwater by the foot and the piece — gutter and leader were billed only as
+        # cubic feet of aluminium, which is not how either is bought.
+        "drainage": drainage_takeoff(model),
+        # Illustrative planting, counted and deliberately unpriced (→ takeoff/planting.py).
+        "planting": planting_takeoff(model),
+        # The rest of the edge-run family by the foot: fascia, soffit, flashing and the
+        # roof's derived formed trim. Same gap as drainage — flashing billed as cubic feet
+        # of aluminium is not an order.
+        "edge_trim": edge_trim_takeoff(model),
+        # Shingle accessories off the RoofingStandard: ice barrier, starter, ridge vent, nails.
+        "roofing": roofing_rows(model),
+        "cladding_trim": cladding_trim_takeoff(model),
+        # Joist/beam tape by the foot of member it covers. Neither `framing` (sticks by
+        # profile, house-wide) nor `structural_solids` (beams by the yard) can address
+        # "the two garden decks' joists", so nothing could bill the membrane that keeps
+        # water out of a built-up beam's ply seams.
+        "member_protection": member_protection_takeoff(model),
+        # Firestop sealant by the foot of fireblock penetration; the sheet is in sheet_goods.
+        "fireblock_sealant": fireblock_sealant_takeoff(model),
+        # Beads and LED shadow-gap beads by the LF, off the DrywallStandard (#103).
+        "drywall_trims": drywall_trim_rows(model),
+        # Painted base and casing by the LF, off the PaintStandard's trim system (#113).
+        "trim_paint": trim_paint_rows(model),
     })
 
 

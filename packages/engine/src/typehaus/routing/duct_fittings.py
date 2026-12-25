@@ -32,9 +32,6 @@ from typehaus.resolve.duct_standard import elbow_for_turn
 from typehaus.resolve.flex_bend import FlexBend, flex_bend
 from typehaus.resolve.mep_fittings import KIND_ELBOW, SERVICE_DUCT, fitting_for
 
-#: A shop-made elbow's price on top of a stock one's, inches of equivalent travel: a stated
-#: weight (a fabricated fitting is a last resort), not a datasheet value.
-FABRICATED_ELBOW_IN = 48.0
 #: The pair a short jog is offset with, steepest first (the shorter slide): a stamped 45,
 #: and the 30 catlin authors its FS-S-WEST tier changes with (§7.4).
 OFFSET_ANGLES: tuple[float, ...] = (45.0, 30.0)

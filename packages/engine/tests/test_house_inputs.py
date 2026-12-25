@@ -116,3 +116,11 @@ def test_an_engineering_item_the_house_does_not_have_is_refused(house, flag) -> 
 def test_a_malformed_price_file_reads_the_same_everywhere(house, command) -> None:
     (house / "prices.toml").write_text("[lumbr]\nstud = 3\n")
     assert "prices.toml: unknown section(s) ['lumbr']" in _refusal(command[0], house, *command[1:])
+
+
+def test_a_malformed_tasks_file_is_a_house_input_error_for_a_packet(tmp_path) -> None:
+    from typehaus.cli.packets import check_packet_name
+
+    (tmp_path / "tasks.toml").write_text("not toml")
+    with pytest.raises(HouseInputError):
+        check_packet_name("all", tmp_path)

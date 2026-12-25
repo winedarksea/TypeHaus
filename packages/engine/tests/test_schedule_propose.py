@@ -7,6 +7,7 @@ a split the owner has to retype is a split nobody accepts.
 from __future__ import annotations
 
 import tomllib
+from types import SimpleNamespace
 
 from typehaus.cli.prices import ZERO
 from typehaus.schedule.propose import ARRIVAL_CONSTRAINTS, propose_all, propose_visits
@@ -94,3 +95,25 @@ def test_the_parsed_proposal_is_accepted_by_the_loader(tmp_path) -> None:
 def test_propose_all_skips_packages_with_nothing_to_split() -> None:
     out = propose_all([_ITEM, _item([("framing", "stud")], ["W-M-1"], trade="framing")])
     assert set(out) == {"task/concrete/building"}
+
+
+def test_a_proposed_split_with_an_emoji_label_is_still_toml() -> None:
+    """``json.dumps`` wrote a surrogate pair, which TOML refuses."""
+    import tomllib
+
+    from typehaus.schedule.propose import _toml
+
+    text = _toml({"slug": "a/b", "label": "footing \U0001f3d7", "rows": [],
+                  "element_tags": [], "depends_on": [], "constraints": []})
+    assert tomllib.loads(text)["visits"]["a/b"]["label"] == "footing \U0001f3d7"
+
+
+def test_a_tag_the_prefix_map_does_not_name_sorts_by_its_elements_kind() -> None:
+    found = SimpleNamespace(element_kind="Wall")
+    plan = SimpleNamespace(by_tag=lambda tag: found if tag == "CMU-1" else None)
+    item = _item([("concrete", "wall"), ("concrete", "footing")], ["CMU-1-cap", "ZZ-1"])
+
+    by_slug = {p["slug"].rsplit("/", 1)[-1]: p for p in propose_visits(item, (), plan)}
+
+    assert by_slug["footing"]["element_tags"] == ["ZZ-1-*"]
+    assert by_slug["wall"]["element_tags"] == ["CMU-1-*"]

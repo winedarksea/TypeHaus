@@ -18,6 +18,7 @@ from collections.abc import Mapping
 
 from typehaus.model.millwork import TrimStandard
 from typehaus.resolve.model import ResolvedModel
+from typehaus.takeoff.interior_trim import jamb_lengths_m
 from typehaus.takeoff.stock_packing import boards_for as _boards_for
 
 _M_TO_IN = 39.37007874
@@ -88,13 +89,13 @@ def trim_rows(model: ResolvedModel, materials: Mapping[str, object],
         if ref is None or not milled(ref) or standard is None:
             continue
         # Two legs and a head, one piece each, milled to the wall's depth.
-        a = sizing.jamb_allowance_m
-        leg = (sizing.rough_h_m - sizing.floor_finish_m - a) * _M_TO_IN
+        leg_m, head_m = jamb_lengths_m(sizing)
+        leg = leg_m * _M_TO_IN
         key = ("door jamb", ref, standard.profile,
                round(standard.thickness_for(ref).inches, 3),
                round(sizing.jamb_depth_m * _M_TO_IN, 3))
         lengths, tags = groups.setdefault(key, ([], []))
-        lengths.extend((leg, leg, (sizing.rough_w_m - 2 * a) * _M_TO_IN))
+        lengths.extend((leg, leg, head_m * _M_TO_IN))
         tags.append(opening.tag)
     return [_lineal_row(use, material_ref, profile, thickness, width, lengths,
                         stock_in(material_ref), tags, materials, max_board_width_in,

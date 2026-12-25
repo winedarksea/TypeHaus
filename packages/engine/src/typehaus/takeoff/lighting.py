@@ -73,7 +73,7 @@ class _CircuitTotals(TypedDict):
     connected_va: float
 
 
-def _device_types(model: ResolvedModel) -> dict[str, ElectricalDeviceType]:
+def device_types(model: ResolvedModel) -> dict[str, ElectricalDeviceType]:
     return {product.tag: product for product in model.plan.library.electrical_device_types}
 
 
@@ -129,7 +129,7 @@ def line_voltage_run_va(model: ResolvedModel) -> dict[str, float]:
     (→ ``takeoff/service_load._connected_va``, which indexes this by the authored element's
     tag). VA is taken as watts: an LED driver at unity power factor.
     """
-    types = _device_types(model)
+    types = device_types(model)
     return {run.tag: _run_watts(run, types.get(run.type_ref))
             for run in model.light_runs if run.circuit and run.psu_ref is None}
 
@@ -203,7 +203,7 @@ def lighting_controls(model: ResolvedModel) -> list[dict[str, object]]:
     shows *that* a leg exists and this table says exactly which.
     """
     types = luminaire_types(model.plan.library)
-    device_types = _device_types(model)
+    by_tag = device_types(model)
     devices = electrical_devices(model)
     switches = {element.tag: element for storey in model.plan.storeys
                 for element in model.plan.storey_elements(storey.tag)
@@ -227,7 +227,7 @@ def lighting_controls(model: ResolvedModel) -> list[dict[str, object]]:
             if switch is None:
                 controls.append("(missing)")
                 continue
-            switch_type = device_types.get(switch.type_ref or "")
+            switch_type = by_tag.get(switch.type_ref or "")
             controls.append(getattr(switch_type, "control", None) or "toggle")
             if circuit is not None and switch.circuit not in (None, circuit):
                 crossed.append(name)
@@ -253,7 +253,7 @@ def light_run_takeoff(model: ResolvedModel) -> dict[str, object]:
     ``required_watts`` is the connected tape at the 125% continuous factor — the number the
     supply has to be bought above, not the number it draws.
     """
-    types = _device_types(model)
+    types = device_types(model)
     by_type: dict[str, _RunTypeTotals] = {}
     by_psu: dict[str, _SupplyTotals] = {}
     runs: list[dict[str, object]] = []
@@ -329,7 +329,7 @@ def light_run_materials(model: ResolvedModel) -> list[dict[str, object]]:
 
     from typehaus.resolve.led_sections import led_channels
 
-    types = _device_types(model)
+    types = device_types(model)
     channels = led_channels(model.plan)
     totals: dict[str, dict[str, float]] = {}
     counts: dict[str, int] = {}
@@ -422,7 +422,7 @@ def connected_lighting_va(model: ResolvedModel) -> dict[str, object]:
     counted here, under ``runs`` rather than in the ``fixtures`` count: a run has lineal
     feet, not a unit to count.
     """
-    types = _device_types(model)
+    types = device_types(model)
     luminaire_tags = set(luminaire_types(model.plan.library))
     psu_tags = {run.psu_ref for run in model.light_runs if run.psu_ref}
     psu_tags.update(device.psu_ref for device in _luminaires(model) if device.psu_ref)

@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from typehaus.emit.trades import TRADE_LABELS, TRADES, sequence_rank
+from typehaus.takeoff.toml_text import toml_string
 
 CREW_FIELDS = ("label", "trades", "self_performed", "note")
 
@@ -81,8 +82,6 @@ def load_crews(raw: Any, path: Path) -> dict[str, Crew]:
 
 def crew_lines(crews: Mapping[str, Crew]) -> list[str]:
     """``write_tasks``' half: sorted, one field per line, defaults dropped."""
-    from typehaus.takeoff.visit_state import toml_string
-
     lines: list[str] = []
     for key in sorted(crews):
         crew = crews[key]

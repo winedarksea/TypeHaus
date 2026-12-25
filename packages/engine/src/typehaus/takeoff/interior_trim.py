@@ -101,6 +101,12 @@ def interior_trim_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
     return rows + door_installation_rows(model)
 
 
+def jamb_lengths_m(sizing) -> tuple[float, float]:
+    """A door jamb's ``(leg, head)``: legs to the finished floor, head between them."""
+    a = sizing.jamb_allowance_m
+    return sizing.rough_h_m - sizing.floor_finish_m - a, sizing.rough_w_m - 2 * a
+
+
 def _jamb_rows(model: ResolvedModel, length, pieces, tags, cuts) -> None:
     """A stock jamb ripped to a shallower wall, or extended to a deeper one: legs + head."""
     from typehaus.resolve.door_product_spec import house_trim_standard
@@ -114,8 +120,8 @@ def _jamb_rows(model: ResolvedModel, length, pieces, tags, cuts) -> None:
         sizing = opening.sizing
         if sizing is None:
             continue
-        a = sizing.jamb_allowance_m
-        run = 2 * (sizing.rough_h_m - sizing.floor_finish_m - a) + sizing.rough_w_m - 2 * a
+        leg, head = jamb_lengths_m(sizing)
+        run = 2 * leg + head
         if sizing.jamb_material_ref is not None:
             key = ("door jamb", None, sizing.jamb_material_ref, sizing.jamb_material_ref)
             length[key] += run

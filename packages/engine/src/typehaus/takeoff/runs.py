@@ -36,6 +36,7 @@ from typing import Any
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel, SolidSweep
 from typehaus.resolve.sweep import clean_path, sweep_turns
+from typehaus.takeoff.measures import path_length_m
 from typehaus.takeoff.plumbing import _MIN_FITTING_TURN_DEG
 from typehaus.takeoff.raceways import bills_as_conduit, conduit_price_key
 
@@ -44,10 +45,6 @@ _M_TO_FT = 3.280839895013123
 #: Below this a ``straight_ft`` denominator is noise — two vertices a few inches apart make
 #: any ratio, and the run that produced them is a stub nobody is going to shorten.
 MIN_STRAIGHT_FT = 1.0
-
-
-def _plan_length_m(path: tuple[tuple[float, float], ...]) -> float:
-    return sum(math.dist(a, b) for a, b in zip(path, path[1:], strict=False))
 
 
 def _rise_m(z: tuple[float, ...]) -> float:
@@ -105,7 +102,7 @@ def conduit_vertex_z(run: Any) -> tuple[float, ...]:
 def _row(tag: str, uid: str, storey: str, system: str, kind: str, size_in: float,
          routing: str, path: tuple[tuple[float, float], ...], z: tuple[float, ...],
          developed_m: float, size_m: float, refs: str) -> dict[str, Any]:
-    plan_m = _plan_length_m(path)
+    plan_m = path_length_m(path)
     straight_m = _straight_m(path, z)
     straight_ft = straight_m * _M_TO_FT
     developed_ft = developed_m * _M_TO_FT

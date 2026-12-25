@@ -7,7 +7,7 @@ ROLE_EXTERIOR_INSULATION_SCREW = "exterior_insulation_screw"
 # off the SDWS/SDWH ladder above: that ladder is length-selected and a girt screw is chosen
 # on THREAD length, which the ladder cannot see. A shared role would let
 # ``screw_for_required_length`` hand back an 8" SDWS whose 3" thread stands in the clamped
-# stack and jacks it apart — the exact failure ``engineering/girt_screw.py`` grades.
+# stack and jacks it apart — the failure ``checks/structural/girt_fastening.py`` grades.
 ROLE_GIRT_STANDOFF_SCREW = "girt_standoff_screw"
 # The screw at an interior partition's top plate, spanning the deflection gap to the
 # structure over it. Its own role for the deciding reason, which is the exact INVERSE of

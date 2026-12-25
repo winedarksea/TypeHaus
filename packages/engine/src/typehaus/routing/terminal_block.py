@@ -81,7 +81,7 @@ def _covering(space: Any, x: float, y: float, z: float) -> list[Any]:
 
 def _blocks(space: Any, prism: Any) -> bool:
     return prism.kind == "opening" or (
-        prism.kind == "run" and prism.tag in getattr(space, "blocking_runs", frozenset()))
+        prism.kind == "run" and prism.tag in space.blocking_runs)
 
 
 def strict_block(space: Any, x: float, y: float, z: float) -> bool:

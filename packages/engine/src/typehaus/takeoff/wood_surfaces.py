@@ -26,14 +26,24 @@ from __future__ import annotations
 from collections import defaultdict
 
 from typehaus.model.enums import LayerFunction
-from typehaus.model.spatial import Room
 from typehaus.model.structure import Post
 from typehaus.resolve.geometry import length, sub
 from typehaus.resolve.model import ResolvedModel
+from typehaus.takeoff.ceiling_areas import ceiling_area_m2, unroomed_ceilings
 from typehaus.takeoff.finishes import floor_waste, order_area
 
 _M2_TO_FT2 = 10.7639104
 _M_TO_FT = 3.280839895
+
+def _ceilings(model: ResolvedModel):
+    """``(storey, room or None, layers, area)`` of each ceiling face, as ``ceiling_pieces``
+    measures it: a deck's or roof's species finish is wood too."""
+    for ceiling in model.ceilings:
+        yield (ceiling.storey, ceiling.room_ref, ceiling.layers,
+               ceiling_area_m2(model, ceiling))
+    for piece in unroomed_ceilings(model):
+        yield piece.storey, None, piece.layers, piece.area_m2
+
 
 def wood_surfaces_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
     """One row per (species, material, kind): the species-split wood order."""
@@ -75,17 +85,14 @@ def wood_surfaces_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
             liner_tags[layer.material_ref].append(wall.tag)
     ceiling_area: dict[str, float] = defaultdict(float)
     ceiling_rooms: dict[str, list[str]] = defaultdict(list)
-    for room in model.rooms:
-        plan_room = model.plan.by_tag(room.tag)
-        if not isinstance(plan_room, Room):
-            continue
-        for layer in plan_room.ceiling_lining:
+    for storey, room, layers, area in _ceilings(model):
+        for layer in layers:
             material = materials.get(layer.material_ref)
             if (layer.function != LayerFunction.FINISH or material is None
                     or material.species is None):
                 continue
-            ceiling_area[layer.material_ref] += room.area_m2
-            ceiling_rooms[layer.material_ref].append(room.tag)
+            ceiling_area[layer.material_ref] += area
+            ceiling_rooms[layer.material_ref].append(room or storey)
     for ref in sorted(liner_area.keys() | ceiling_area.keys()):
         if ref in liner_area and ref in ceiling_area:
             kind = "wall-and-ceiling-assembly-finish"

@@ -29,24 +29,17 @@ def _load_priced_model(
     directory: Path,
 ) -> tuple[Any, dict[str, Any], dict[str, Any] | None, Any]:
     """(model, bom, estimate|None, costs state) — the spine both commands share."""
-    from typehaus.cli.prices import estimate_costs, load_prices
+    from typehaus.cli.priced import priced_estimate
+    from typehaus.cli.prices import load_prices
     from typehaus.takeoff import bill_of_materials
     from typehaus.takeoff.costs import load_costs
-    from typehaus.takeoff.product_labels import product_labels
 
     _, model = load_model(directory)
     bom = bill_of_materials(model)
     with house_files():
         prices = load_prices(directory)
         costs = load_costs(directory)
-    # ``estimate_areas``, not ``None``: a ``space_summary.*`` allowance driver needs the same
-    # denominators ``haus takeoff`` passes, and ``test_work_packages`` pins the two totals
-    # equal. See ``takeoff/space_summary.estimate_areas``.
-    from typehaus.takeoff.space_summary import estimate_areas
-
-    estimate = (estimate_costs(bom, prices, estimate_areas(model),
-                               product_labels(model.plan))
-                if prices is not None else None)
+    estimate = priced_estimate(bom, model, prices)
     return model, bom, estimate, costs
 
 
@@ -144,7 +137,8 @@ def costs_import(
                       f"an estimate CSV[/red]", soft_wrap=True)
         raise typer.Exit(2)
 
-    state = load_costs(d)
+    with house_files():
+        state = load_costs(d)
     applied, stale, skipped = 0, [], 0
     for row in rows:
         slot = (row["section"], row["key"])

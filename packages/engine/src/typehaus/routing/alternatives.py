@@ -33,6 +33,7 @@ from dataclasses import replace
 from typing import TYPE_CHECKING
 
 from typehaus.routing.graph import Graph
+from typehaus.routing.search import _axis_of
 from typehaus.routing.space import RoutingSpace
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
@@ -135,7 +136,7 @@ def _penalise(graph: Graph, penalties: dict[tuple[int, int], float], route: Rout
             continue  # each undirected edge once; both directions are written below
         na, nb = graph.nodes[a], graph.nodes[b]
         mid = ((na.x + nb.x) / 2.0, (na.y + nb.y) / 2.0, (na.z + nb.z) / 2.0)
-        axis = _axis((na.x, na.y, na.z), (nb.x, nb.y, nb.z))
+        axis = _axis_of((na.x, na.y, na.z), (nb.x, nb.y, nb.z))
         if not any(_beside(mid, axis, leg, tolerance) for leg in legs):
             continue
         base = penalties.get((a, b), graph.weights[(a, b)])
@@ -148,7 +149,7 @@ def _beside(mid: tuple[float, float, float], axis: str,
             tolerance: float) -> bool:
     """Is this edge's midpoint inside the band round a leg running the same way?"""
     a, b = leg
-    if _axis(a, b) != axis:
+    if _axis_of(a, b) != axis:
         return False
     index = {"x": 0, "y": 1, "z": 2}[axis]
     if not (min(a[index], b[index]) - tolerance <= mid[index]
@@ -174,11 +175,3 @@ def _shared_fraction(graph: Graph, candidate: Route, other: Route) -> float:
         if frozenset((a, b)) in taken:
             shared += length
     return shared / total if total > 0 else 1.0
-
-
-def _axis(a: tuple[float, float, float], b: tuple[float, float, float]) -> str:
-    if abs(b[0] - a[0]) > 1e-9:
-        return "x"
-    if abs(b[1] - a[1]) > 1e-9:
-        return "y"
-    return "z"

@@ -12,7 +12,7 @@ from typing import Any
 
 import typer
 
-from typehaus.cli._shared import console
+from typehaus.cli._shared import console, house_files
 from typehaus.cli.print_summary import print_issues
 from typehaus.server.documents_api import SHEET, with_edition
 
@@ -27,7 +27,8 @@ def check_packet_name(name: str, directory: Path) -> None:
     from typehaus.emit.trades import TRADES
     from typehaus.takeoff.task_state import load_tasks
 
-    authored = load_tasks(directory).crews
+    with house_files():
+        authored = load_tasks(directory).crews
     holder = {trade: crew.key for crew in authored.values() for trade in crew.trades}
     if name == ALL or name in authored or (name in TRADES and name not in holder):
         return
@@ -69,7 +70,8 @@ def write_packet_set(name: str, directory: Path, model: Any, preferences: Any, p
                                   house_dir=directory, report=report)
         packages = build_bid_packages(model, bill_of_materials(model),
                                       views=index_of(index, index))
-        authored = load_tasks(directory).crews
+        with house_files():
+            authored = load_tasks(directory).crews
         crews = crews_for(packages, authored)
         if name != ALL and name not in crews:
             console.print(f"[red]nothing in this house is {name!r} work; one of "
