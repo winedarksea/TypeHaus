@@ -35,7 +35,8 @@ from typehaus.model.enums import Service
 from typehaus.quantities import M_PER_FT, M_PER_IN
 
 CID, CODE = "code.MN_1346_0501_makeup_air", "Minn. R. 1346.0501 Table 501.4.1"
-#: Every table value below read 2026-12-19 at https://www.revisor.mn.gov/rules/1346.0501/
+#: Every table value below read at https://www.revisor.mn.gov/rules/1346.0501/ (Table 501.4.2
+#: whole, against its rows, 2026-12-25).
 COMBUSTION = frozenset({"natural_gas", "propane", "oil", "wood"})
 _FACTOR = {"A": 0.15, "B": 0.09, "C": 0.06, "D": 0.03}
 _DRYER_CFM = 135.0
@@ -116,9 +117,9 @@ def _opening_faults(ctx: CheckContext, opening: MakeupOpening, dia: int, makeup:
     from typehaus.takeoff.runs import run_schedule
 
     duct, wrong, unsaid = opening.duct, [], []
-    size = duct.diameter_m if duct is not None else None
+    size = duct.diameter_m
     if not size:
-        unsaid.append("ends no round DuctRun, so its size is unstated")
+        unsaid.append(f"ends {duct.tag}, which is not round, so its size is unstated")
     else:
         need = dia + (1 if duct.material == "flex" else 0)
         have = size / M_PER_IN
@@ -209,7 +210,8 @@ def makeup_air(ctx: CheckContext) -> list[Finding]:
         return [unknown(CID, f"{', '.join(unrated)} exhaust(s) state no rated or design cfm",
                         tuple(unrated), code=CODE)]
     counted = exhausts[:1] if column == "A" else exhausts[:2]
-    openings = makeup_openings(ctx)
+    drawn = makeup_openings(ctx)
+    openings = [o for o in drawn if not o.fault]
     matched = _matched(openings, exhausts)
     exhaust = _DRYER_CFM + sum(_LARGEST * cfm for tag, cfm in counted if tag not in matched)
     infiltration = _FACTOR[column] * cfa
@@ -226,10 +228,13 @@ def makeup_air(ctx: CheckContext) -> list[Finding]:
     dia = _opening_in(makeup, column)
     need = _provision(dia)
     if not openings:
-        return [failed(CID, f"{detail}: {need} is required and no makeup-air opening is modeled",
-                       tags, code=CODE,
+        found = "; ".join(f"{o.tag} {o.fault}" for o in drawn) or (
+            "no makeup-air opening is modeled")
+        return [failed(CID, f"{detail}: {need} is required and {found}",
+                       (*(o.tag for o in drawn), *tags), code=CODE,
                        fix="pick a hood of fewer cfm or a recirculating one, or draw the opening: "
-                           "a Register whose type states makeup_air, on an outdoor-air DuctRun")]
+                           "a Register whose type states makeup_air, on an outdoor-air DuctRun "
+                           "drawn from its hood inward")]
     names = tuple(o.tag for o in openings)
     open_to_air = [o for o in openings if o.kind != "powered"]
     if dia is None or not open_to_air:

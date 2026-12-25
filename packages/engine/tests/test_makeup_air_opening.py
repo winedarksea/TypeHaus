@@ -35,7 +35,7 @@ def bungalow():
 
 
 def _with_opening(plan, dia=7.0, kind="passive", *, room="RM-Living", hood_cfm=260, reach=60,
-                  height=60, **register):
+                  height=60, system=DuctSystem.OUTDOOR_AIR, start=346, **register):
     opening = RegisterType(tag="REG-T-MUA", name="Makeup-air opening",
                            footprint=(inch(10), inch(10)), height=inch(2),
                            kind=DuctSystem.OUTDOOR_AIR, makeup_air=kind,
@@ -46,12 +46,12 @@ def _with_opening(plan, dia=7.0, kind="passive", *, room="RM-Living", hood_cfm=2
                             BROAN_BUEZ330SS.model_copy(update={"exhaust_cfm": hood_cfm}))})
     return _add(
         plan.model_copy(update={"library": library}),
-        DuctRun(uid="MUATESTDU1", tag="DU-MUA", system=DuctSystem.OUTDOOR_AIR, diameter=inch(dia),
-                path=(pt(inch(40), inch(346)), pt(inch(40), inch(336 - reach))),
+        DuctRun(uid="MUATESTDU1", tag="DU-MUA", system=system, diameter=inch(dia),
+                path=(pt(inch(40), inch(start)), pt(inch(40), inch(336 - reach))),
                 start_elevation=inch(height), end_elevation=inch(height), material="galv"),
-        Register(uid="MUATESTRG1", tag="REG-MUA", kind=DuctSystem.OUTDOOR_AIR, duct_ref="DU-MUA",
-                 type_ref="REG-T-MUA", room=room, position=pt(inch(40), inch(336 - reach)),
-                 **register))
+        Register(uid="MUATESTRG1", tag="REG-MUA", kind=DuctSystem.OUTDOOR_AIR, type_ref="REG-T-MUA",
+                 room=room, position=pt(inch(40), inch(336 - reach)),
+                 **{"duct_ref": "DU-MUA", **register}))
 
 
 def _verdict(plan):
@@ -86,6 +86,17 @@ def test_a_dampered_and_a_powered_opening_name_their_exhaust(bungalow) -> None:
     for cfm, result in ((450, Result.PASS), (300, Result.FAIL)):
         assert _verdict(_with_opening(bungalow, kind="powered", makeup_for="AP-HOOD",
                                       design_cfm=cfm, **big))[0] is result
+
+
+def test_only_an_outdoor_air_run_from_outdoors_counts(bungalow) -> None:
+    powered = {"kind": "powered", "makeup_for": "AP-HOOD", "design_cfm": 260}
+    for fields in ({}, powered):
+        for wrong, words in (({"system": DuctSystem.SUPPLY}, "not an outdoor-air one"),
+                             ({"start": 330}, "starts inside the house"),
+                             ({"duct_ref": None}, "ends no DuctRun")):
+            result, message = _verdict(_with_opening(bungalow, **fields, **wrong))
+            assert result is Result.FAIL and words in message, message
+    assert _verdict(_with_opening(bungalow, **powered))[0] is Result.PASS
 
 
 def test_its_hood_is_graded_as_an_intake_and_not_as_an_ervs(bungalow) -> None:

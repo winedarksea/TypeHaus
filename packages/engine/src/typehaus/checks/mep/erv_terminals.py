@@ -40,6 +40,7 @@ from __future__ import annotations
 import math
 
 from typehaus.checks._authoring import defect, failed, not_applicable, passed, unknown
+from typehaus.checks.mep.duct_connectivity import point_outdoors
 from typehaus.checks.mep.erv_exhaust_openings import exhaust_opening_clearances
 from typehaus.checks.mep.makeup_openings import makeup_ducts
 from typehaus.checks.registry import CheckContext, Tier, check
@@ -125,15 +126,7 @@ def _ends_outdoors(ctx: CheckContext, duct) -> bool:
     machine, in a room; the stale-air leg ends in the open air. The same probe
     ``code.M1502_dryer_exhaust`` uses for IMC 504.4, for the same reason.
     """
-    from shapely.geometry import Point
-
-    if not duct.path:
-        return False
-    probe = Point(duct.path[-1])
-    for room in ctx.model.rooms:
-        if len(axis_ring(room)) >= 3 and axis_polygon(room).covers(probe):
-            return False
-    return True
+    return bool(duct.path) and point_outdoors(ctx, duct.path[-1])
 
 
 def _lot_edges(ctx: CheckContext) -> list | None:
