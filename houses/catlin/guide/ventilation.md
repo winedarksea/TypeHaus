@@ -116,24 +116,22 @@ Read `notes/erv_static_budget.md` §10.31 before moving any of this.
   `typehaus/library/joists.py`). The attic vents are one lane set; move one and re-grade all three
   (`notes/framing_bore_limits.md` §11).
 
-### ERV outdoor hoods
+### ERV outdoor hoods (`plan/mep_erv_outdoor.py`, legs in `mep_erv_outdoor_legs.py`)
 
-- Stacked on the **north** face: `EQ-M-ERV-HOOD-OA` intake (3'-4", 37'-1 1/4") +5'-0" on `W-M-N3B`;
-  `EQ-S-ERV-HOOD-EA` discharge (2'-0", 37'-1 1/4") +17'-0" on `W-S-N3B`. Both hang on the cladding,
-  `room=None`.
-- **Exhaust stays the upper hood** (`mep.erv_outdoor_terminals` clears its 10' on rise alone;
-  `test_catlin_erv.py` pins the order). Neither duct may travel inside the wall: 12" OD, 5 1/2" cavity.
-- The intake's +5'-0" clears `ED-M-HP3-DISC`'s NEC 110.26 working space; its x=3'-4" is the only free
-  station between `EQ-M-HP3-OD`'s coil clearance, `D-M-ENTRY`'s RO and the pipes.
-- Holes are `RoughOpening`s `AO-M-ERV-OA` / `AO-S-ERV-EA` (9"), each naming its duct in
-  `penetration_for` (`mep.duct_penetration_fit`). They take no header.
-- The discharge is at y=34'-0" (a bay centre; 34'-8" bores a bearing stud). Only its head moved: the
-  run turns south 8" at +17'-0" inside the shaft.
-- **The intake cuts girt course 003 and that is accepted** (a girt carries wind only; screw the curb
-  to the cut ends).
-- Seals: one 1" Armaflex layer end to end; wrap stops in the stud bay; low-expansion foam in the
-  sheathing annulus, ccSPF wraps outboard (`SP-M-ERV-OA-SEAL`, `SP-S-ERV-EA-SEAL`,
-  `resolve/duct_wrap.py`; `notes/air_distribution_products.md` §9).
+- **Intake** `EQ-M-ERV-HOOD-OA` on the **west** wall of the mud closet (`W-M-W1C`, y=27'-6", centre +1'-0"),
+  because IMC 401.4 wants 10' from the garage and no north-face point has it. The duct runs inside the
+  closet and drops through `FO-M-ERV-OA-DROP` (one bay, no joist cut); the closet's exposed duct is
+  allowed. `mep.erv_terminal_lot_lines:DU-ERV-OA` is suppressed on the placeholder parcel: re-grade when
+  the survey lands.
+- **Discharge** `EQ-S-ERV-HOOD-EA` on the **north** face (`W-S-N3B`), +17'-0" at x=2'-0".
+- **Exhaust stays the upper hood** (`mep.erv_outdoor_terminals`; `test_catlin_erv.py` pins the order).
+  Neither duct may travel inside a wall: 12" OD, 5½" cavity. The attic north gable is not a route.
+- Holes are 9" `RoughOpening`s `AO-M-ERV-OA` / `AO-S-ERV-EA`, each naming its duct in `penetration_for`
+  (`mep.duct_penetration_fit`); no header. Neither cuts a girt course or a stud.
+- The discharge is at y=34'-0" in its wall (a bay centre; 34'-8" bores a bearing stud).
+- Seals: one 1" Armaflex layer; wrap stops in the stud bay; low-expansion foam in the sheathing annulus,
+  ccSPF outboard (`SP-M-ERV-OA-SEAL`, `SP-S-ERV-EA-SEAL`, `resolve/duct_wrap.py`;
+  `notes/air_distribution_products.md` §9).
 
 ### Soffits
 
