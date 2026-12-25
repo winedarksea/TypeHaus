@@ -892,8 +892,8 @@ def test_drain_tile_spec_reads_the_footing_bedding(catlin_model):
 
 
 def test_sill_gasket_prefers_the_authored_framing_spec():
-    """``FramingSpec.sill_gasket`` on the assembly's structure layer wins; absent, the
-    pinned reference (1/16" compressed) stands."""
+    """``FramingSpec.sill_gasket`` on the assembly's structure layer wins; absent, a resolved
+    sill plate gives the compressed 1/16", and with neither no gasket is drawn."""
     from types import SimpleNamespace
 
     from typehaus.emit.draw.detail_components.wall_base import sill_gasket_in

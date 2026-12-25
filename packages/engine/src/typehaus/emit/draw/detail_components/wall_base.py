@@ -346,8 +346,7 @@ def _authored_protection_band(wall: ResolvedWall) -> ResolvedLayer | None:
     runs UP TO THE WALL TOP is the panel this component draws. Catlin's garage ICF stem
     carries an interior ``gwb-stem`` band (code.R316_4) and, on its two brick-ledged east
     segments, an outboard ``brick-ledge`` band that runs from the wall base up to one course
-    above grade — neither is a protection panel, so both fall through to the derived band
-    below, grade-to-top on the outboard foam face.
+    above grade — neither is a protection panel, so neither is drawn as one.
     """
     layers = [layer for layer in wall.layers if not getattr(layer, "is_cavity", False)]
     last_foam = max((index for index, layer in enumerate(layers)
