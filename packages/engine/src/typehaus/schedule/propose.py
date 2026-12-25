@@ -118,9 +118,7 @@ FAMILY_ORDER: dict[str, tuple[str, ...]] = {
 }
 
 #: Tag prefix -> the row family that arrival belongs to. The BOM carries no join between
-#: an element tag and a BOM row, so this is the map that used to be a character-overlap
-#: guess. A prefix this does not name falls to the package's first family, which is honest:
-#: the owner edits the globs, and that is exactly why they are globs.
+#: an element tag and a BOM row. A prefix this does not name goes to :data:`KIND_FAMILY`.
 TAG_FAMILY: dict[str, str] = {
     "FT": "footing", "FB": "footing", "W": "wall", "SL": "slab", "DW": "flatwork",
     "PT": "column", "BM": "beam", "FS": "joist", "TR": "trim", "RF": "roofing",
@@ -128,6 +126,18 @@ TAG_FAMILY: dict[str, str] = {
     "DU": "ducts", "REG": "registers", "EQ": "equipment", "ED": "devices",
     "CD": "conduit", "ST": "stairs", "RL": "railings", "FURN": "placeables",
     "APPL": "appliances", "DRW": "drywell", "FD": "drain_tile", "AD": "area_drain",
+}
+
+#: Element kind -> row family, for a tag whose prefix :data:`TAG_FAMILY` does not name, so a
+#: house with other names still sorts. A ``Post`` is left out: it stays on the first family.
+KIND_FAMILY: dict[str, str] = {
+    "Footing": "footing", "Wall": "wall", "FoundationWall": "wall", "Slab": "slab",
+    "Beam": "beam", "FloorSystem": "joist", "Roof": "roofing", "Window": "window",
+    "Door": "door", "PipeRun": "pipe_runs", "Fixture": "fixtures", "DuctRun": "ducts",
+    "Register": "registers", "Equipment": "equipment", "ElectricalDevice": "devices",
+    "ConduitRun": "conduit", "Stair": "stairs", "Railing": "railings",
+    "Furniture": "placeables", "Appliance": "appliances", "Drywell": "drywell",
+    "FrenchDrain": "drain_tile", "AreaDrain": "area_drain",
 }
 
 
@@ -178,7 +188,8 @@ def _label(family: str, tags: tuple[str, ...]) -> str:
     return f"{key}{f' — {where}' if where else ''}"
 
 
-def propose_visits(item: Any, specs: tuple[Any, ...] = ()) -> list[dict[str, Any]]:
+def propose_visits(item: Any, specs: tuple[Any, ...] = (), plan: Any = None
+                   ) -> list[dict[str, Any]]:
     """Split one work package into the arrivals its own BOM rows and tags imply.
 
     Returns dicts rather than :class:`~typehaus.schedule.model.Visit` objects on purpose:
@@ -193,7 +204,7 @@ def propose_visits(item: Any, specs: tuple[Any, ...] = ()) -> list[dict[str, Any
 
     gating = tuple(sorted(f"insp/{spec.id}" for spec in specs
                           if item.trade in getattr(spec, "gates", ())))
-    tags_by_family = _tags_by_family(item, by_family)
+    tags_by_family = _tags_by_family(item, by_family, plan)
     out: list[dict[str, Any]] = []
     previous: str | None = None
     for family in sorted(by_family, key=lambda f: family_rank(item.trade, f)):
@@ -218,22 +229,33 @@ def propose_visits(item: Any, specs: tuple[Any, ...] = ()) -> list[dict[str, Any
     return out
 
 
-def _tags_by_family(item: Any, by_family: dict[str, list[tuple[str, str]]]
+def _element_kind(plan: Any, tag: str) -> str:
+    """The kind of the element with the longest leading part of ``tag`` the plan holds."""
+    parts = tag.split("-")
+    for n in range(len(parts), 0, -1):
+        element = plan.by_tag("-".join(parts[:n]))
+        if element is not None:
+            return element.element_kind
+    return ""
+
+
+def _tags_by_family(item: Any, by_family: dict[str, list[tuple[str, str]]], plan: Any
                     ) -> dict[str, tuple[str, ...]]:
     """Which of the package's element tags belong to each row family.
 
-    The BOM does not carry the join, so this is a declared map (:data:`TAG_FAMILY`) rather
-    than the character-overlap guess it used to be — that guess put footing tags on the
-    flatwork arrival about as often as not. A prefix the map does not name falls to the
-    package's first family. It is still a *proposal*; the owner edits the globs, which is
-    exactly why they are globs.
+    The BOM does not carry the join: the tag's prefix answers where :data:`TAG_FAMILY`
+    names it, else the element's kind. Anything left falls to the package's first family.
+    It is a *proposal*; the owner edits the globs, which is exactly why they are globs.
     """
     families = sorted(by_family, key=lambda f: family_rank(item.trade, f))
     out: dict[str, list[str]] = {family: [] for family in families}
     bare = {family.split(":", 1)[-1]: family for family in families}
     for tag in item.element_tags:
         prefix = str(tag).split("-", 1)[0]
-        target = bare.get(TAG_FAMILY.get(prefix, ""), families[0])
+        family = TAG_FAMILY.get(prefix)
+        if family is None and plan is not None:
+            family = KIND_FAMILY.get(_element_kind(plan, str(tag)))
+        target = bare.get(family or "", families[0])
         out[target].append(tag)
     return {family: tuple(sorted(tags)) for family, tags in out.items()}
 
@@ -263,12 +285,12 @@ def _toml(proposal: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
-def propose_all(work_items: Any, specs: tuple[Any, ...] = ()
+def propose_all(work_items: Any, specs: tuple[Any, ...] = (), plan: Any = None
                 ) -> dict[str, list[dict[str, Any]]]:
     """``package slug -> proposals``, for every package a split is worth proposing on."""
     out: dict[str, list[dict[str, Any]]] = {}
     for item in work_items:
-        proposals = propose_visits(item, specs)
+        proposals = propose_visits(item, specs, plan)
         if proposals:
             out[item.slug] = proposals
     return out

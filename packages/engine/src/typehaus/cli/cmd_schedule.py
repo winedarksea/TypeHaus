@@ -101,7 +101,7 @@ def schedule(
             raise typer.Exit(2)
         specs = board.inspections
         proposals = propose_all(matched, tuple(
-            type("S", (), {"id": r.id, "gates": r.gates})() for r in specs))
+            type("S", (), {"id": r.id, "gates": r.gates})() for r in specs), model.plan)
         if not proposals:
             console.print(f"{propose}: one row family — nothing to split.", soft_wrap=True)
             return

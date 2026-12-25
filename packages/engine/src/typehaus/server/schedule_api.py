@@ -98,7 +98,7 @@ def build_schedule_payload(model: Any, house_dir: Path, findings: list[Any],
     # Only for packages nobody has split yet: a proposal beside an accepted split is noise,
     # and re-proposing over authored work is how a tool starts arguing with its user.
     proposals = {slug: found
-                 for slug, found in propose_all(items, specs).items()
+                 for slug, found in propose_all(items, specs, model.plan).items()
                  if slug not in authored}
     return {"profile": board.profile_name, "checks_pending": bool(checks_pending),
             "revision": site_revision(house_dir),
