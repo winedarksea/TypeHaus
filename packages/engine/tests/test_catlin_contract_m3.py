@@ -925,8 +925,9 @@ def test_the_west_facade_stacks_five_two_storey_window_columns(catlin_model,
         assert second_y == pytest.approx(expected_y, abs=1e-6), second_tag
         # A column is only a column if the units match, not just their centrelines.
         assert main.width_m == pytest.approx(second.width_m, abs=1e-6), (main_tag, second_tag)
-        # TWO datums, and which one applies is a property of the WIDTH FAMILY (CLAUDE.md,
-        # Facade rules / Head lines). The 27" units head on the 6'-0" line off a 3'-0" sill.
+        # TWO datums, and which one applies is a property of the WIDTH FAMILY 
+        # (houses/catlin/guide/windows-facade.md, Columns, rows, head lines).
+        # The 27" units head on the 6'-0" line off a 3'-0" sill.
         # The 14" units do NOT: since 2026-09-12 they sit on a 3'-6" sill, head at 5'-6", and
         # hold the 4'-6" CENTRE line instead — 36"..72" is centred at 54" and 42"..66" is
         # centred at 54" too, which is the whole reason the sill dropped 6". Asserting one
@@ -1635,7 +1636,8 @@ def test_garage_service_door_opens_onto_the_breezeway_deck_not_the_slab(catlin_m
     of the lift at the garage.
 
     The breezeway deck — a bridge between two doors, not a thing standing on soil — is this
-    door's landing (code.R311_3_exterior_landing, and houses/catlin/CLAUDE.md's rule that
+    door's landing (code.R311_3_exterior_landing, and the rule in
+    houses/catlin/guide/decks-garage.md, Openings and the service door, that
     both breezeway doors open onto it at one level), so the threshold stays at 0'-0" and the
     sill is positive: +1'-0" over a garage storey at -1'-0", with the 2'-10" taken inside
     instead — by the ST-G-SERVICE flight, which rises straight to the threshold.
@@ -2735,8 +2737,8 @@ def test_upper_storey_studs_stand_over_studs(catlin_model):
     #         the hall's cased opening forced a tee at x=14'-0", and after the split
     #         W-M-CLN2 (x 13'-4"..18'-0") overlaps W-B-CW2 by 8" — under `resolve/stacking`'s
     #         2' minimum — so W-B-CW2B is its only candidate. `INT_2X4_PARTITION` is
-    #         deliberately NOT opted into `layout_origin="line"` (bearing lines first, see
-    #         houses/catlin/CLAUDE.md), so W-B-CW2B restarts its module at its own start
+    #         deliberately NOT opted into `layout_origin="line"` (bearing lines first),
+    #         so W-B-CW2B restarts its module at its own start
     #         node, 8" off N-M-E2's. Neither node position is free — one is the bathroom's
     #         east wall, the other the laundry closet's — so this is the honest price of the
     #         tee, and it goes away the day the y=18' partitions join the interior grid.

@@ -30,7 +30,8 @@ got wrong, because every failure is a *relationship* rather than a property of t
   since item 1 does not say "horizontally" but gives no credit for height either.
 
 Each is a distance the model can measure and nobody can eyeball off a plan. What the model
-cannot do is *place* them — that is a facade decision (see ``houses/catlin/CLAUDE.md``) —
+cannot do is *place* them — that is a facade decision
+(``houses/catlin/guide/ventilation.md``, ERV outdoor hoods) —
 so this grades a placement rather than proposing one.
 """
 

@@ -271,7 +271,8 @@ def test_no_field_course_lands_in_the_shadow_of_a_head_or_sill_course(catlin_mod
     courses is the answer, and a 48" unit on this 24" module is exactly that case.
 
     ** RE-SWEPT 2026-09-12, AND THE EXACT FLOOR FELL 12 -> 8. ** The west face's four 14"
-    units came off a 4'-0" sill onto 3'-6" (CLAUDE.md, Head lines: they hold the 4'-6" centre
+    units came off a 4'-0" sill onto 3'-6" (guide/windows-facade.md, Head lines:
+    they hold the 4'-6" centre
     line now, not the 6'-0" head line). A 4'-0" sill datum and a 6'-0" head both land ON
     courses; a 3'-6" sill datum (36-1/2") and a 5'-6" head land between them. So four
     openings x two edges stopped being exact hits, and nothing else in the house moved. This
@@ -284,7 +285,7 @@ def test_no_field_course_lands_in_the_shadow_of_a_head_or_sill_course(catlin_mod
     offset, but at ZERO exact hits — net 28 redundant boards against zero's 25, so it is
     worse on the metric that matters. **+4.5"** reaches 15 exact for 35 slivers, a net 20,
     which IS better than zero's 25 by about five boards. It is not taken because the phase is
-    not free: the root CLAUDE.md's NEW-OPENING RULE ("head on a 24" multiple above the sole
+    not free: guide/shell.md's NEW-OPENING RULE ("head on a 24" multiple above the sole
     plate, or sill 3-1/2" above one") is written against `course_offset=inch(0)`, every girt
     in the house moves with it, and each of the ~31 window and door stations would have to be
     re-checked against the moved courses. Flagged here rather than banked. -3.5" still shows

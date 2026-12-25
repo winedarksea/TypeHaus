@@ -32,10 +32,11 @@ def _storey_is_conditioned(plan: PlanModel, storey_tag: str) -> bool:
     answers per element instead. But *strengthening* this — say, requiring that the storey's
     rooms be conditioned where they exist — removes ``GARAGE_ICF_6`` from
     ``conditioned_envelope_assemblies``, which deletes the condensation FAIL that
-    ``houses/catlin/CLAUDE.md`` records as the reason for the coil band's 1/4" vented
-    standoff. ``checks.building_science.condensation``, ``checks.code.unvented_roof`` and
-    ``checks.code.mn_energy`` want exactly the coarse answer: *could* this level hold
-    conditioned space, i.e. is an assembly used here one whose vapour behaviour matters.
+    ``houses/catlin/guide/decks-garage.md`` (Garage base band and stem) records as the reason
+    for the coil band's 1/4" vented standoff. ``checks.building_science.condensation``,
+    ``checks.code.unvented_roof`` and ``checks.code.mn_energy`` want exactly the coarse
+    answer: *could* this level hold conditioned space, i.e. is an assembly used here one whose
+    vapour behaviour matters.
     """
     rooms = [el for el in plan.storey_elements(storey_tag) if el.element_kind == "Room"]
     if not rooms:

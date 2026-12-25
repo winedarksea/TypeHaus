@@ -230,7 +230,7 @@ def conditioned_envelope_surfaces(ctx: CheckContext) -> list[EnvelopeSurface]:
     # inline set dropped ``GARAGE_ICF_6`` off the screened envelope the moment the stem was
     # filed on the garage's own foundation level rather than the house's basement — taking
     # with it the FAIL that is the *stated reason* the coil band stands on a 1/4" vented
-    # standoff (houses/catlin/CLAUDE.md: "delete it and the FAIL returns"). A guard the house
+    # standoff (houses/catlin/guide/decks-garage.md, "Garage base band and stem"). A guard the house
     # documents as load-bearing must not evaporate because an element was re-filed.
     from typehaus.checks.building_science.energy_scope import _storey_is_conditioned
 

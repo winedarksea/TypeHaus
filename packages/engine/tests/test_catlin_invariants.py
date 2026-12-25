@@ -1,8 +1,8 @@
 """Catlin's stated house facts, turned into assertions.
 
-``houses/catlin/CLAUDE.md`` §"House facts that must stay true" is a list of invariants the
-plan is *supposed* to hold, and one of them says so out loud: "The breezeway follows the
-doors, and **nothing enforces that but this line**." That is exactly the failure mode this
+The guides indexed by ``houses/catlin/CLAUDE.md`` state invariants the plan is *supposed* to
+hold, and one of them once said so out loud: "The breezeway follows the doors, and **nothing
+enforces that but this line**." That is exactly the failure mode this
 house has already had — the mudroom conversion pushed ``D-M-ENTRY`` 4'-0" east and the
 shelter stood 3'-6" off its own door for four days, until an unrelated landing check
 happened to notice. A prose invariant that only a code check can catch by accident is not

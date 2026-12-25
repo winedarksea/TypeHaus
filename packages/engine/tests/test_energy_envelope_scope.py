@@ -220,8 +220,8 @@ def test_the_detached_garage_stem_is_not_the_houses_envelope(catlin_ctx) -> None
     The garage is detached and unconditioned, so its nine stem walls carry no UA against the
     house's interior setpoint and must be out of the block load. But ``GARAGE_ICF_6`` must
     stay IN ``conditioned_envelope_assemblies``, because the condensation FAIL on it is what
-    ``houses/catlin/CLAUDE.md`` records as the reason for the coil band's 1/4" vented
-    standoff — a real detail on a real wall.
+    ``houses/catlin/guide/decks-garage.md`` (Garage base band and stem) records as the reason
+    for the coil band's 1/4" vented standoff — a real detail on a real wall.
 
     They are held in one test because the hazard is that they look like the same question.
     Strengthening ``_storey_is_conditioned`` — the obvious way to drop the garage — deletes
