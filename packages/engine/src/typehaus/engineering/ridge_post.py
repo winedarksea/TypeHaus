@@ -5,9 +5,9 @@ A Cape's ridge beam bears on posts standing on the upper deck. The beam has a pu
 table publishes a column, so it is graded here: NDS 2018 §3.7 column stability, dry
 service, pinned at head and foot, at the species and grade its ``Post.assembly`` names.
 
-**The grade is authored, never assumed.** A post whose assembly names no material in
-:data:`TIMBER_DRY` is INCOMPLETE naming the gap: a 6x6 of unnamed stock reads anywhere from
-SPF's to DF-L's Fc, and that spread decides this check.
+**The grade is authored, never assumed.** A post whose material states no
+``Material.stress_grade`` in :data:`TIMBER_DRY` is INCOMPLETE naming the gap: a 6x6 of unnamed
+stock reads anywhere from SPF's to DF-L's Fc, and that spread decides this check.
 
 **The load is the ridge check's own**: ``ROOF_DEAD_PSF + ROOF_SNOW_PSF`` over the roof's
 half plan depth to the eave tails (:func:`ridge_tributary_ft`), times half of each beam's
@@ -29,6 +29,7 @@ from typehaus.engineering.item import (
     Status,
     item_id,
 )
+from typehaus.engineering.nds import structural_stock
 from typehaus.engineering.registry import EngineeringContext, calc, keys, oracled_by
 from typehaus.loads import DERIVED_AT_GROUND_SNOW_PSF, ROOF_DEAD_PSF, ROOF_SNOW_PSF
 
@@ -41,9 +42,9 @@ oracled_by(KIND, Oracle(note="cape_basis.md", section="§3",
                         test="tests/test_ridge_post_calcs.py"))
 
 #: NDS 2018 Supplement Table 4D, Posts and Timbers, dry service: (Fc psi, E_min psi, row).
-#: Keyed on the library material a post's assembly names for its STRUCTURE layer.
+#: Keyed on the ``Material.stress_grade`` of the post's STRUCTURE layer.
 TIMBER_DRY = {
-    "df-l-no2": (700.0, 470_000.0, "Douglas Fir-Larch No. 2, Posts and Timbers"),
+    "Douglas Fir-Larch No. 2": (700.0, 470_000.0, "Douglas Fir-Larch No. 2, Posts and Timbers"),
 }
 #: Table 4D's size class: 5" x 5" nominal and larger (4.5" dressed).
 MIN_TIMBER_IN = 4.5
@@ -73,7 +74,7 @@ def column_stability(length_in: float, least_in: float, fc_star_psi: float,
     return fce, cp
 
 
-def _ridge_beams(ctx: EngineeringContext) -> list[tuple[Any, Any]]:
+def ridge_beams(ctx: EngineeringContext) -> list[tuple[Any, Any]]:
     """(roof, beam) for every ridge beam the model resolves under a roof."""
     from typehaus.model.structure import Beam
 
@@ -86,18 +87,19 @@ def _ridge_beams(ctx: EngineeringContext) -> list[tuple[Any, Any]]:
 
 
 def _wood_posts(ctx: EngineeringContext) -> dict[str, list[tuple[Any, Any]]]:
-    """Post tag -> the (roof, beam) pairs bearing on it; steel and KDAT posts have kinds."""
-    from typehaus.engineering.wood_roof_post import _KDAT
+    """Post tag -> the (roof, beam) pairs bearing on it; steel posts and ``wood_roof_post``'s
+    have records of their own."""
+    from typehaus.engineering.wood_roof_post import enumerate_posts
     from typehaus.model.structure import Post
-    from typehaus.resolve.assembly_material import assembly_structure_material
     from typehaus.resolve.framing.profiles import cross_section
 
+    graded_wet = set(enumerate_posts(ctx))
     out: dict[str, list[tuple[Any, Any]]] = {}
-    for roof, beam in _ridge_beams(ctx):
+    for roof, beam in ridge_beams(ctx):
         for ref in beam.bearing_refs or ():
             post = ctx.plan.by_tag(ref)
             if not isinstance(post, Post) or cross_section(post.size).shape.startswith("hss") \
-                    or assembly_structure_material(ctx.plan, post.assembly) == _KDAT:
+                    or ref in graded_wet:
                 continue
             out.setdefault(ref, []).append((roof, beam))
     return out
@@ -129,14 +131,13 @@ def _span_ft(ctx: EngineeringContext, beam: Any) -> float | None:
 
 
 def _one(ctx: EngineeringContext, tag: str, pairs: list[tuple[Any, Any]]) -> EngineeringRecord:
-    from typehaus.resolve.assembly_material import assembly_structure_material
     from typehaus.resolve.framing.profiles import cross_section
 
     post = ctx.plan.by_tag(tag)
     ident = item_id(KIND, tag)
     tags = (tag, *sorted({beam.tag for _roof, beam in pairs}))
-    material_ref = assembly_structure_material(ctx.plan, post.assembly)
-    row = TIMBER_DRY.get(material_ref or "")
+    material, grade, stated = structural_stock(ctx, post.assembly)
+    row = TIMBER_DRY.get(grade or "")
     section = cross_section(post.size)
     width_in, depth_in = section.width_m / _IN, (section.depth_m or section.width_m) / _IN
     least_in = min(width_in, depth_in)
@@ -145,9 +146,9 @@ def _one(ctx: EngineeringContext, tag: str, pairs: list[tuple[Any, Any]]) -> Eng
     site = getattr(ctx.plan.project, "site", None)
     ground = getattr(site, "ground_snow_load_psf", None)
     missing = [text for ok, text in (
-        (row is not None, f"a species and grade on Post.assembly that NDS Table 4D is read "
-                          f"for here (named: {material_ref or 'nothing'}; known: "
-                          f"{', '.join(TIMBER_DRY)})"),
+        (row is not None, f"a species and grade that NDS Table 4D is read for here: "
+                          f"Material.stress_grade on what Post.assembly names (it is "
+                          f"{stated}; known: {', '.join(TIMBER_DRY)})"),
         (least_in >= MIN_TIMBER_IN, f"a Posts-and-Timbers section (5x5 and up); {post.size} "
                                     f"is dimension lumber, Table 4A"),
         (solid is not None, "a resolved column solid for the post's height"),
@@ -164,7 +165,6 @@ def _one(ctx: EngineeringContext, tag: str, pairs: list[tuple[Any, Any]]) -> Eng
     fc, emin, row_name = row
     length_in = (solid.z1_m - solid.z0_m) / _IN
     area = width_in * depth_in
-    material = ctx.plan.library.material(material_ref)
     density_pcf = (getattr(material, "density", None) or 0.0) * _KG_M3_TO_PCF
     own_lb = density_pcf * area / 144.0 * length_in / 12.0
     shares = []
@@ -195,7 +195,7 @@ def _one(ctx: EngineeringContext, tag: str, pairs: list[tuple[Any, Any]]) -> Eng
               Quantity("area_in2", area, "in2", 0.01),
               Quantity("fc_psi", fc, "psi", 1.0),
               Quantity("emin_psi", emin, "psi", 1000.0))
-    notes = (f"THE GRADE IS AUTHORED on {tag}'s assembly ({material_ref}): stock bought as "
+    notes = (f"THE GRADE IS AUTHORED on {tag}'s assembly ({material.tag}): stock bought as "
              f"{row_name}, stamped, dry interior service.",
              "The head and foot are held laterally by the beam's straps and the deck; no "
              "lateral load reaches an interior post, so it is graded for axial alone.")

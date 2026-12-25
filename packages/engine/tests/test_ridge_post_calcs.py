@@ -9,7 +9,7 @@ from typehaus.engineering.ridge_post import CD_SNOW, TIMBER_DRY, column_stabilit
 
 def test_column_stability_matches_the_note() -> None:
     """6x6 DF-L No. 2 P&T over 158.9": F_cE 463 psi, C_P 0.484, P' 11.8 k."""
-    fc, emin, _row = TIMBER_DRY["df-l-no2"]
+    fc, emin, _row = TIMBER_DRY["Douglas Fir-Larch No. 2"]
     fc_star = fc * CD_SNOW
     assert fc_star == pytest.approx(805.0)
     fce, cp = column_stability(158.9, 5.5, fc_star, emin)
