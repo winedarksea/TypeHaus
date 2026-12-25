@@ -14,7 +14,6 @@ from typehaus.model.placeable_symbols._curtain_track import curtain_track_type_g
 from typehaus.quantities import inch
 
 
-@pytest.mark.catlin
 def test_porch_tracks_have_real_channels_and_preserve_the_soffit(catlin_model_ro):
     model = catlin_model_ro
     tracks = [obj for obj in model.canvas_objects if obj.tag.startswith("FURN-M-PORCH-TRACK-")]

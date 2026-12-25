@@ -35,7 +35,6 @@ def test_increaser_sizes_only_the_vent_leg_above_its_station():
         _vent(diameter=inch(4), elevation=ft(21))   # above the exit: outside, subp. 3
 
 
-@pytest.mark.catlin
 def test_catlin_vents_total_the_required_sewer(catlin_ctx, monkeypatch):
     from typehaus.checks.mep import vent_area
 

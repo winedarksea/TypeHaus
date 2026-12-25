@@ -53,10 +53,12 @@ echo "== engine tests =="
 #
 # Plain pytest is the default tier: it leaves out `slow` and `starter`, which run only here
 # under --full and before a release (→ tests/_suite_selection.py). The `catlin` tier joins
-# when houses/catlin differs from the merge base with main, committed or not.
+# when houses/catlin differs from the merge base with main (on main: with origin/main),
+# committed or not.
 catlin_changed() {
-  local base
-  base="$(git merge-base HEAD main 2>/dev/null || git rev-parse HEAD)"
+  local base trunk=main
+  [[ "$(git rev-parse HEAD)" == "$(git rev-parse -q --verify main)" ]] && trunk=origin/main
+  base="$(git merge-base HEAD "$trunk" 2>/dev/null || git rev-parse HEAD)"
   [[ -n "$(git diff --name-only "$base" -- houses/catlin
            git ls-files --others --exclude-standard -- houses/catlin)" ]]
 }

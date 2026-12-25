@@ -15,8 +15,6 @@ from typehaus.findings import Result
 from typehaus.quantities import inch
 from typehaus.resolve.stairs.walkline import intermediate_step_elevations, stair_walk_stations
 
-pytestmark = pytest.mark.catlin
-
 
 def _stair(model, tag):
     return next(stair for stair in model.stairs if stair.tag == tag)

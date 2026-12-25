@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import pytest
 import uuid
 
 from _helpers import check_context
@@ -245,7 +244,6 @@ def test_a_feeder_panel_must_state_its_neutral_isolated():
     assert [f.result.value for f in found] == ["pass", "pass"]
 
 
-@pytest.mark.catlin
 def test_catlin_garage_is_one_feeder_to_a_traced_subpanel(catlin_model_ro):
     """One feeder (225.30): 250.32 traces its EGC through the panel's ``circuit=``, 225.10
     sees one drawn route, and the feeder estimate rolls the subpanel into ED-B-PANEL-2."""
