@@ -91,15 +91,20 @@ def test_every_field_block_over_a_door_header_laps_wood(offset_in):
                 if _lap(b, wall) <= 0 and not _on_a_horizontal(b, wall)]
 
 
-@pytest.mark.xfail(strict=True, reason="truss_girts opening frame: a small sleeve's jamb post "
-                   "blocks land on bare sheathing")
-def test_a_small_framed_sleeve_has_its_jamb_blocks_on_studs():
+@pytest.mark.parametrize("sill_in", [48, 30])
+def test_a_small_framed_sleeve_has_wood_behind_its_jamb_blocks(sill_in):
+    """7" in a clear bay. The end blocks bear on the rough sill and the head nailer; a course
+    at 48" blocks the posts between them, on an upright each side. At 30" no course does."""
     sleeve = RoughOpening(uid="SLEEVE0002", tag="RO-SMALL", host="W-4", width=inch(7),
-                          height=inch(7), sill_height=inch(48), position=_at("N-4", 9),
-                          penetration_for=("DR-X",))
+                          height=inch(7), sill_height=inch(sill_in),
+                          position=_at("N-4", 44.5 / 12), penetration_for=("DR-X",))
     model, _ = resolve(girt_shell_plan(extra=(sleeve,)))
     wall = model.wall("W-4")
     jambs = [m for m in wall.members
              if m.category == "truss_block" and m.child_key.startswith("block-2-jamb-002-")]
-    assert jambs
-    assert not [m.child_key for m in jambs if _lap(m, wall) < 0.75 * IN - 1e-6]
+    assert len(jambs) == (6 if sill_in == 48 else 4)
+    assert not [m.child_key for m in jambs
+                if _lap(m, wall) < 0.75 * IN - 1e-6 and not _on_a_horizontal(m, wall)]
+    sides = [m for m in wall.members if m.child_key.startswith("cripple-side-")]
+    assert len(sides) == (2 if sill_in == 48 else 0)
+    assert all(m.profile == "2x6" and m.length_m == pytest.approx(7 * IN) for m in sides)

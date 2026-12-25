@@ -66,6 +66,7 @@ from typehaus.resolve.framing.furring import (
     framed_around,
     opening_margin,
 )
+from typehaus.resolve.framing.girt_jamb_backing import jamb_backing
 from typehaus.resolve.framing.solver import _structure_module_signature, continuation_roles
 from typehaus.resolve.framing.truss_common import (  # noqa: F401 - the package's public names
     BLOCK_CATEGORY,
@@ -456,9 +457,6 @@ def girt_band_findings(plan: PlanModel, wall_tag: str,
                   'direction="horizontal" and the default laid="flat"'))]
 
 
-# --- the girt wall's per-wall entry point ---------------------------------------------
-
-
 def frame_wall_girts(plan: PlanModel, wall: ResolvedWall, openings: list[ResolvedOpening],
                      line: object | None,
                      continuations: tuple[str | None, str | None],
@@ -531,12 +529,12 @@ def frame_wall_girts(plan: PlanModel, wall: ResolvedWall, openings: list[Resolve
     members, findings = frame.blocks(field, voids, butts, verticals)
     members.extend(frame.rake_blocks(rakes, voids, verticals))
     elevations = course_elevations(wall, bands[1].framing, frame.stock_face)
-    # `index` still runs over EVERY opening, penetrations included, so a member's child_key
-    # keeps naming the same opening it always did — renumbering here would move every buck
-    # and jamb tag on any wall that gains a penetration.
+    # `index` runs over EVERY opening, penetrations included (see above).
     for index, opening in enumerate(openings):
         if not framed_around(opening, wall, band_name):
             continue
-        members.extend(frame.opening_frame(opening, index, elevations))
+        pieces = frame.opening_frame(opening, index, elevations)
+        members.extend(pieces)
+        members.extend(jamb_backing(frame, opening, index, pieces, verticals))
         members.extend(frame.buck(opening, index))
     return tuple(members), findings
