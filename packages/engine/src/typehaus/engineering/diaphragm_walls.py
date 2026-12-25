@@ -89,12 +89,12 @@ def wall_sum_rows(ctx: Any, rows: Any, lines: tuple, far_walls: list[Any], along
                     to_far += force * max(0.0, min(1.0, toward / (xs[-1] - xs[0])))
         to_boundary = (0.0 if on_far else sum(f for t, f in land_across.items() if t in far_tags))
         cases = {
-            "N-S wind": {"canopy deck share": receiving if on_far else 0.0,
+            "N-S wind": {"roof deck share": receiving if on_far else 0.0,
                          "N-S couple": (inputs.get("joint_couple_ns_lb_ft", 0.0) / spacing
                                         if on_far and spacing else 0.0),
                          "landing ties along": land_along.get(line.wall, 0.0),
                          "landing ties across the E-W wall, by the roof": to_far},
-            "E-W wind": {"canopy deck share": 0.0 if on_far else receiving,
+            "E-W wind": {"roof deck share": 0.0 if on_far else receiving,
                          "E-W couple": (inputs.get("joint_couple_lb_ft", 0.0) / spacing
                                         if on_far and spacing else 0.0),
                          "landing ties along": land_along.get(line.wall, 0.0),
@@ -110,8 +110,8 @@ def wall_sum_rows(ctx: Any, rows: Any, lines: tuple, far_walls: list[Any], along
             f"{line.wall} delivered shear, all deliveries summed", total / surplus,
             line.unit_shear_asd_plf, "plf",
             f"{line.source}; {text} = {total:,.1f} lb in plane on the {surplus:.3f}' of "
-            f"surplus; the worst wind direction, every delivery in it added (the garage-100% and "
-            f"screen-100% canopy cases too): a conservative bound", **DW.cw(DW.WIND_ASD),
+            f"surplus; the worst wind direction, every delivery in it added (both 100% share "
+            f"cases too): a conservative bound", **DW.cw(DW.WIND_ASD),
             working=DW.summed(parts, total, surplus, total / surplus, line.unit_shear_asd_plf,
                               line.wall, name)))
         _overturning(ctx, rows, wall, total, provided, "all deliveries summed", required=False)

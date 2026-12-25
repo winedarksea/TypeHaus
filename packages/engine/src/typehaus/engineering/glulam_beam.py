@@ -314,7 +314,11 @@ def _seat(ctx: EngineeringContext, beam: Any) -> tuple[float, str] | None:
 
 
 def _one(ctx: EngineeringContext, tag: str, beam: Any, deck: Any) -> EngineeringRecord:
-    from typehaus.engineering.balcony_loads import beam_reactions, planter_allowance
+    from typehaus.engineering.balcony_loads import (
+        beam_reactions,
+        least_reactions,
+        planter_allowance,
+    )
     from typehaus.resolve.assembly_material import assembly_structure_material
 
     ident = item_id(KIND, tag)
@@ -396,6 +400,10 @@ def _one(ctx: EngineeringContext, tag: str, beam: Any, deck: Any) -> Engineering
     creep_in = (CREEP_FACTOR_BOUND * 5.0 * dead_plf / 12.0 * (span_ft * 12.0) ** 4
                 / (384.0 * ei))
     quarter_in = span_ft * 12.0 / 4.0
+    least = min(zip(least_reactions(a_ft, span_ft, b_ft, tributary_ft), (low, high), strict=True))
+    lifts = () if least[0] >= 0.0 else (
+        f"a tie at {least[1]} for the {-least[0]:,.0f} lb of net uplift live load on the "
+        f"opposite overhang puts there, which no row grades",)
     past_in = max(cantilevers_m(deck)) / 0.0254
     joists_past = f"; the joists run {past_in:.0f}\" past the beams (R507.6.1)" if past_in else ""
     neg_moment = (DECK_DEAD_LOAD_PSF + DECK_LIVE_LOAD_PSF) * tributary_ft * b_ft ** 2 / 2.0
@@ -439,9 +447,9 @@ def _one(ctx: EngineeringContext, tag: str, beam: Any, deck: Any) -> Engineering
         f"SERVICEABILITY: dead load with creep (NDS §3.5.2 K_cr bounded at "
         f"{CREEP_FACTOR_BOUND:g}) is {creep_in:.3f}\" on the back span, "
         f"{creep_in / (span_ft * 12.0) * 100.0:.2f}% of it; live-load deflection is graded above.",
-        "UPLIFT AT A BEARING: none under gravity — every pattern keeps both reactions in "
-        "compression. Wind uplift of the sealed deck and its tie to the column are "
-        "`column_head_joint`'s, and the end connections are its too.",
+        f"UPLIFT AT A BEARING under gravity: the least reaction any live pattern leaves is "
+        f"{least[0]:,.0f} lb, at {least[1]}. Wind uplift of the sealed deck "
+        "and its tie to the column are `column_head_joint`'s, and the end connections are its too.",
         f"OVERHANGS: {a_ft * 12.0:.0f}\" past {low} and {b_ft * 12.0:.0f}\" past {high} on a "
         f"{span_ft * 12.0:.0f}\" back span, against the quarter span of {quarter_in:.0f}\" (IRC "
         f"R507.5.1){joists_past}. Gravity cantilevers, graded here by statics.",
@@ -450,7 +458,7 @@ def _one(ctx: EngineeringContext, tag: str, beam: Any, deck: Any) -> Engineering
     return EngineeringRecord(
         item_id=ident, kind=KIND, key=tag,
         basis_version=BASIS_VERSION, basis=BASIS,
-        status=Status.OVER if over else Status.OK,
+        status=Status.OVER if over else Status.INCOMPLETE if lifts else Status.OK, missing=lifts,
         summary=(f"{tag}: a {width_in:g}\" x {depth_in:g}\" glulam spanning "
                  f"{span_ft:.2f}' ({a_ft:.2f}' and {b_ft:.2f}' over) carrying "
                  f"{tributary_ft:.2f}' of a {joist_span_ft:.2f}' "

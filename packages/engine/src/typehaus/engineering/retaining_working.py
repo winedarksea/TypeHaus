@@ -28,8 +28,9 @@ def _thrust(case, geom) -> tuple[Step, ...]:  # type: ignore[no-untyped-def]
            Step("P_earth", "earth thrust per foot of wall", t["earth"], "plf",
                 "K H^2 / 2", f"{num(case.efp_psf_per_ft)} x {num(h)}^2 / 2")]
     if t["lateral"]:
-        out.append(Step("P_sur", "lateral surcharge from the raised-garden apron", t["lateral"],
-                        "plf", source="IBC 2018 §1610.1, rigid-wall strip load (assumptions)"))
+        out.append(Step("P_sur", "lateral surcharge from the apron on the retained soil",
+                        t["lateral"], "plf",
+                        source="IBC 2018 §1610.1, rigid-wall strip load (assumptions)"))
     out.append(Step("T", "total thrust per foot of wall", case.thrust_plf, "plf",
                     "P_earth + P_sur", f"{num(t['earth'])} + {num(t['lateral'])}"))
     return tuple(out)

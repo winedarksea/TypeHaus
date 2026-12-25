@@ -227,6 +227,14 @@ reopens_if = """the gradient placed on the south header posts (engineering revie
 reference = "preferences.toml [structural] roof_beam_snow_psf; north_entry_piers.md §3"
 
 [[stated_basis]]
+applies_to = ["roof_beam"]
+subject = "the drift in the canopy beams' design snow"
+statement = """The authored 73.7 psf carries the ASCE 7 §7.7 roof-step drift from the north gable; \
+  the derivation is worked by hand in north_entry_piers.md §3."""
+reopens_if = "a different authored design snow"
+reference = "north_entry_piers.md §3"
+
+[[stated_basis]]
 applies_to = ["lateral_system"]
 kind = "owner_reading"
 subject = "canopy and garage deck allowables read from SDPWS-2015"

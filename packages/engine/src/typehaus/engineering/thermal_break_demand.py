@@ -27,7 +27,7 @@ SHU_MICROSTRAIN, DRYING_DAYS, AMBIENT_RH, VOLUME_SURFACE_IN = 780.0, 270.0, 70.0
 PSI_PER_IN_OF_HEAD = CONCRETE_PCF / 1728.0
 
 NEUTRAL_POINT_FLAG = (
-    "ASSUMPTION — NEUTRAL POINT (free body §11i): the court's base friction is taken fully "
+    "ASSUMPTION — NEUTRAL POINT: the court's base friction is taken fully "
     "mobilised (the subgrade-drag idealisation of ACI 360R-92 §6.3). Mobilising it needs "
     "0.1-0.2\" of slip against the ~0.03\" at stake, and passive stiffness would move the "
     "neutral point toward the house — an estimate, not a bound.")
@@ -87,7 +87,7 @@ def neutral_point(ctx, boards: list[Board], products: dict, temps, free_bodies: 
 
 
 FORMED_AND_STRIPPED_NOTE = (
-    "FORMED AND STRIPPED (free body §11j): the court face was cast against a stripped "
+    "FORMED AND STRIPPED: the court face was cast against a stripped "
     "blockout of the board's thickness and the board set into the slot afterwards — no "
     "fresh-concrete pressure reaches it and nothing is locked in. A field sequence the model "
     "states and cannot enforce: the placement annotation carries it to site.")

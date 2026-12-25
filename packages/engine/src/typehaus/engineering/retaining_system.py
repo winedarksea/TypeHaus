@@ -324,10 +324,10 @@ def _surcharge_notes(ctx: EngineeringContext, built: list[_Member], pcf: float
     if not parts:
         return ()
     return (f"APRON SURCHARGE, in every thrust above at {pcf:.0f} pcf: " + "; ".join(parts)
-            + ". The raised-garden SRW apron stands on its pad inside the retained soil; its "
+            + ". Each apron stands on its pad inside the retained soil; its "
             "net bearing is a rigid-wall Boussinesq strip load (IBC 2018 §1610.1), worked on "
-            "each wall's retaining_wall record. Equal aprons on the two side walls still "
-            "cancel; the south wall's does not, so it reaches the resultant whole. The deep "
+            "each wall's retaining_wall record. Equal aprons on opposed walls still "
+            "cancel; one on a wall nothing opposes reaches the resultant whole. The deep "
             "plane carries it too, on the court's deep-plane rows.",)
 
 
@@ -336,6 +336,26 @@ def _incomplete(ref: str, tags: tuple, summary: str, missing, **extra) -> Engine
         item_id=item_id(KIND, ref), kind=KIND, key=ref, basis_version=BASIS_VERSION,
         basis=BASIS, status=Status.INCOMPLETE, summary=summary,
         missing=tuple(dict.fromkeys(missing)), element_tags=tags, **extra)
+
+
+def _corners_note(ctx: EngineeringContext, members: list) -> str:
+    """Which footing bars carry on through a joint, as authored (``BarSpec.continues_into``)."""
+    from typehaus.engineering.retaining_system_body import _footing_of
+
+    runs = []
+    for wall in members:
+        footing = _footing_of(ctx, wall.tag)
+        spec = getattr(footing, "reinforcement", None)
+        into = sorted({tag for bar in getattr(spec, "bars", ()) or ()
+                       for tag in bar.continues_into or ()})
+        if into:
+            runs.append(f"{footing.tag} into {', '.join(into)}")
+    if not runs:
+        return ("CORNERS: the model names no footing bar that carries on through a joint "
+                "(BarSpec.continues_into). The plan bending and corner delivery rows rest on "
+                "corners that can pass their force.")
+    return ("CORNERS: footing bars lap-spliced on through the joint: " + "; ".join(runs)
+            + ". The plan bending and corner delivery rows grade that path.")
 
 
 def _staged_row(body, members, floor_ft: float, stem_ft: float, rule_ft: float,  # type: ignore[no-untyped-def]
@@ -439,10 +459,10 @@ def _one(ctx: EngineeringContext, ref: str, members: list) -> EngineeringRecord:
         "EACH PUSH ACTS ON THE BODY'S PROJECTED WIDTH (" + ", ".join(
             f"{p.tag} {p.width_ft:.2f}'" for p in body.pushes) + "): the retained soil "
         "pushes on every soil face of the body, corner squares included, not on a wall's "
-        "axis length. Favourable soil pressure on its north-facing soil faces is not "
-        "credited.",
-        "GRADED AT AT-REST (60 psf/ft): a permanent base restraint and an active wedge are "
-        "not both available.",
+        "axis length. Favourable soil pressure on the faces that look the other way is "
+        "not credited.",
+        f"GRADED AT AT-REST ({soil.at_rest_efp_psf_per_ft:g} psf/ft): a permanent base "
+        "restraint and an active wedge are not both available.",
         f"DRY: {capacity:,.0f} lb of base friction against {demand:,.0f} lb of resultant at "
         f"{low:.0f} pcf. The 130 pcf end is adverse to the thermal break's restraint rows "
         f"(more heel soil, more friction) and that record reads it; this one reads 110.",
@@ -453,13 +473,10 @@ def _one(ctx: EngineeringContext, ref: str, members: list) -> EngineeringRecord:
                 "; the fallback rows pre-check the printed lean wall on the presumptions."),
             "confirmed": "Soil parameters CONFIRMED by the site report.",
             "presumptive": "No site report and no specified parameters."}[soil_state],
-        "CORNERS: the footings' longitudinal bars are lap-spliced through both joints of "
-        "each side footing, and the south footing runs out to out under both corners; the "
-        "side footings' plan bending and the south footing's corner delivery are the rows "
-        "that grade that path.",
-        "Sequence: the cross-member is cast with the footings (placement 1), so the loop is "
-        "closed before any backfill; the staged row grades the backfill rule the drawing "
-        "prints.",
+        _corners_note(ctx, members),
+        f"SEQUENCE: the loop is closed only once {ref} is cast with its footings and has cured, "
+        f"so no backfill goes in before that; the staged row grades the rule the backfill is "
+        f"then held to.",
     ) + graded.notes + _surcharge_notes(ctx, built, low)
 
     soil_basis = cases.soil_stated_basis(ctx, soil)

@@ -201,8 +201,8 @@ def slat_rows(ctx: Any, wall: Any, collector: Any, sb: SlatBand, states: list[Li
 #: equal width) 1,055 lb at 45°, 835 at 30°/60°; type 2 (one per end) 470 / 395 (read
 #: 2026-11-23). Fn 1: (160), no further increase; fn 2: interpolate between the angles.
 _KBS1Z_WET_DFSP = {"knee_brace_equal_width": (1055.0, 835.0), "knee_brace": (470.0, 395.0)}
-_KBS1Z_WET_CITATION = ("Simpson C-C-2026 p. 324 KBS1Z, in-service MC > 19% (wet, the canopy's "
-                       "exposure rule), DF/SP column (KDAT SP members)")
+_KBS1Z_WET_CITATION = ("Simpson C-C-2026 p. 324 KBS1Z, in-service MC > 19% (wet, open to the "
+                       "weather), DF/SP column (KDAT SP members)")
 
 
 def _with_f1(allow, f1_45: float, f1_30_60: float):  # type: ignore[no-untyped-def]
@@ -364,8 +364,8 @@ def _plate_screws(el, collector, wall, sb, states, missing) -> None:
             f"{el.plate_fasteners} {el.plate_fastener}: {lateral:.2f} lb lateral each, and the "
             f"tension bay's {sb.landings(which)} landings pull {withdrawal:.2f} lb out of each "
             f"of its {half:g}; NDS §12.4.1 at {math.degrees(alpha):.2f}° with Z' {z_prime:g}, "
-            f"W'p {w_prime:g} (C_D {CD_WIND}, C_M {WET_CM:g} wet by the canopy's exposure "
-            f"rule).{contact} {SDWS22_WOOD_CITATION}", **BW.cw(BW.WIND_ASD),
+            f"W'p {w_prime:g} (C_D {CD_WIND}, C_M {WET_CM:g} wet, open to the "
+            f"weather).{contact} {SDWS22_WOOD_CITATION}", **BW.cw(BW.WIND_ASD),
             working=BW.plate_screws(sb, label, el.plate_fasteners, el.plate_fastener, lateral,
                                     sb.landings(which), sb.vertical_per_end_lb, half,
                                     withdrawal, resultant, math.degrees(alpha), z_prime,

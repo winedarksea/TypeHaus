@@ -207,7 +207,7 @@ def _strapped_out(ctx, wall, notes) -> bool:
                 f"{wall.tag}'s shear leaves at its top plate through {el.tag} ({el.size}) "
                 f"into {others[0]}, graded with the panel's share in deck_tie; the chords' "
                 f"overturning, base shear, pier pull-out and pad rows carry no N-S and are "
-                f"not graded here (notes/north_entry_piers.md §10p).")
+                f"not graded here.")
             return True
     return False
 

@@ -91,6 +91,15 @@ def beam_reactions(a_ft: float, span_ft: float, b_ft: float, tributary_ft: float
     return (dead[0], dead[1]), (live[0], live[1]), (planter[0], planter[1])
 
 
+def least_reactions(a_ft: float, span_ft: float, b_ft: float, tributary_ft: float
+                    ) -> tuple[float, float]:
+    """The least gravity leaves on ``(lo support, hi support)``, lb: dead load, no planter, and
+    live load on the far overhang alone. Negative is a net uplift."""
+    dead, _live, _planter = beam_reactions(a_ft, span_ft, b_ft, tributary_ft, 0.0)
+    lift = DECK_LIVE_LOAD_PSF * tributary_ft / (2.0 * span_ft)
+    return dead[0] - lift * b_ft ** 2, dead[1] - lift * a_ft ** 2
+
+
 def column_statics(ctx: Any) -> dict[str, ColumnStatics]:
     """``post tag -> ColumnStatics`` for every post a graded glulam deck beam bears on.
 

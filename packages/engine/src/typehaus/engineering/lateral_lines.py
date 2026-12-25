@@ -321,5 +321,5 @@ def receiving_lines(ctx, element, resolved_roof, axis: str) -> list[Line] | None
             how=(f"SDPWS 4.3-1's shear term on the {length_ft:.3f}' of surplus braced "
                  f"length ({provided:.2f}' provided less {required:.2f}' required), "
                  f"h {height_ft:.3f}', G_a {row.apparent_stiffness_kips_per_in:.0f} "
-                 f"kips/in: the STIFF reading, which is why the garage rows keep 100%")))
+                 f"kips/in: the STIFF reading, which is why this wall's rows keep 100%")))
     return out

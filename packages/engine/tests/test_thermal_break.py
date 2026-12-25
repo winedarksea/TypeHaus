@@ -372,7 +372,7 @@ def test_basis_9_is_ok_with_nothing_open(records, tag) -> None:
     assert record.missing == ()
     assert record.basis_version == "12"
     notes = " ".join(record.notes)
-    for flag in ("RETIRED WITH THE BARS", "RETIRED WITH THE STRIP", "ESTIMATED MODULUS",
+    for flag in ("AN ISOLATION JOINT", "ESTIMATED MODULUS",
                  "FORMED AND STRIPPED", "SENSITIVITY ON E", "STRESS-CAPPED"):
         assert flag in notes, (tag, flag)
     # Nothing graded reads the neutral point, the shrinkage credit or a form face.

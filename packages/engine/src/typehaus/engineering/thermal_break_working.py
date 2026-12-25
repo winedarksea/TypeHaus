@@ -221,11 +221,7 @@ def near_line(result_load: float, moment: float, shear: float, phi_mn: float, ph
                         f"{num(bed)} lb/in per in = E x depth / thickness; each "
                         "perpendicular footing chain that reaches the far line a spring "
                         "E_c A / L; bed and springs compression only, solved by an active set "
-                        "(springs and bed that open are removed and the line re-solved). "
-                        "Checked in the court free body note: §11m.1 sets out the method and "
-                        "solves it exactly at the earlier strip size; §11p re-solves it "
-                        "independently at this geometry and reproduces M and the peak "
-                        "deflection (V is not separately re-checked there)")
+                        "(springs and bed that open are removed and the line re-solved)")
     if kind == "flexure":
         return (solve,
                 Step("M", "largest moment in the line", moment, "lb-in",
@@ -248,8 +244,7 @@ def near_line_peak(edge_e: float, peak_in: float, thick: float, peak: float, cap
                    how: str) -> tuple[Step, ...]:
     return (Step("v", "largest compression of the slab break in the solution", peak_in, "in",
                  source="the near-line finite-element solution (house near-line plan "
-                        "flexure, above): the largest nodal deflection into the bed; "
-                        "independently re-solved in the court free body note §11p"),
+                        "flexure, above): the largest nodal deflection into the bed"),
             Step("sigma", "largest stress on the break", peak, "psi", "E v / t",
                  f"{num(edge_e)} x {num(peak_in)} / {num(thick)}"),
             Step("sigma_allow", "stress the break may carry", cap, "psi", source=how))
@@ -267,8 +262,8 @@ def winter(total: float, count: int, demand: float, area: float, fy: float, capa
             Step("W_soil", "soil on those walls' heels, taken to the stem tops (not grade) at "
                  f"{num(parts['soil_pcf'])} pcf", parts["soil"], "lb",
                  source="the top of the unit-weight band; the height above grade stands in "
-                        "for the porch, balcony and veneer dead load those walls carry, so "
-                        "the weight is an upper bound"),
+                        "for the dead load those walls carry, so the weight is taken as "
+                        "an upper bound"),
             Step("W_cast", "other cast walls bedded on that side and cast with them",
                  parts["extra"], "lb", source="concrete only, 150 pcf"),
             Step("W_house", "weight on the house side of the strut, an upper bound",

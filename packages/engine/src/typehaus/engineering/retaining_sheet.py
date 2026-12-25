@@ -189,7 +189,7 @@ def system_figure(record: EngineeringRecord) -> Figure | None:
         title=f"{record.key}: the court as one body, in plan", left=leg(sides[0]),
         right=leg(sides[1]), base=leg(base), strut=record.key, summary=summary,
         caption="Thrusts per foot of wall and wall length; the two side walls push against "
-                "each other through the strut and cancel, the south wall's does not.")
+                f"each other through the strut and cancel, {base}'s does not.")
 
 
 WALL_SHEET = dict(not_covered=WALL_NOT_COVERED, labels=_WALL_LABELS, figure=wall_figure)

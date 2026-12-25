@@ -53,11 +53,11 @@ LABELS = PrefixLabels({
 NOT_COVERED = (
     NotCovered("shear, racking and differential movement across the joint",
                "no structural member crosses it: the court holds its own thrust and the "
-               "boards keep the house out of that free body; what does cross (the veneer "
+               "boards keep the house out of that free body; what does cross (a wythe's "
                "ties, the boards' compliance) is named and bounded by the joint row",
                _SEAL, "accepting the isolation joint as drawn"),
-    NotCovered("the veneer ties' travel across the joint",
-               "the ties go in with the boards and take the same closure as the joint row; "
+    NotCovered("a veneer tie's travel across the joint",
+               "ties set with the boards take the same closure as the joint row; "
                "their own capacity is the veneer tie sheet's",
                _SEAL, "the veneer tie calculation"),
     NotCovered("board flotation and fresh-concrete pressure",
@@ -67,10 +67,10 @@ NOT_COVERED = (
                "the contractor at excavation",
                "the placement annotation carried to site, and a schedule hold"),
     NotCovered("concrete temperature when the boards are fitted",
-               "the joint's closure counts from a specified floor of 50 F, a field condition "
-               "the model cannot enforce; a 35 F fit still closes 0.112 in against 0.125 in",
-               "the contractor at the pour", "the fit-temperature checkpoint on the walls "
-               "visit: concrete measured at or above 50 F before any board is set"),
+               "the joint's closure counts from the site's authored placement floor, a field "
+               "condition the model cannot enforce",
+               "the contractor at the pour", "measuring the concrete at or above that floor "
+               "before any board is set"),
     NotCovered("the house's own soil",
                "the house's lateral path and far-wall rows read IBC Table 1806.2 "
                "presumptions for a presumed soil class",

@@ -44,6 +44,16 @@ def test_a_beams_statics_do_not_split_its_load_equally() -> None:
     assert planter == pytest.approx((629.44, 629.44), abs=0.01)
 
 
+def test_live_load_on_the_far_overhang_unloads_a_bearing() -> None:
+    """By hand, live 40 x 9.75 = 390 plf: 390 x 1.6667^2 / (2 x 7.3333) = 73.9 lb off the south
+    bearing's 407.0, 390 x 0.6667^2 / 14.667 = 11.8 off the north's 535.5. A 5' overhang past a
+    6' span lifts the far bearing: 97.5 x (6 / 2 - 25 / 12) - 390 x 25 / 12 = -723.1."""
+    from typehaus.engineering.balcony_loads import least_reactions
+
+    assert least_reactions(8 / 12, 88 / 12, 20 / 12, 9.75) == pytest.approx((333.1, 523.7), abs=0.1)
+    assert least_reactions(0.0, 6.0, 5.0, 9.75)[0] == pytest.approx(-723.1, abs=0.1)
+
+
 def test_the_bearing_adjustment_is_nds_3_10_4() -> None:
     assert bearing_adjustment(3.5, 6.25) == pytest.approx(1.1071, abs=0.0001)
     assert bearing_adjustment(3.0, 6.0) == pytest.approx(1.125)

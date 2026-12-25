@@ -299,8 +299,8 @@ declare_sheet(
     not_covered=(
         NotCovered("the drift load itself",
                    "the design snow (drift included) is authored, not derived by this "
-                   "calculation; its derivation is hand-worked in the oracle note",
-                   "the sealing engineer", "review of north_entry_piers.md §3"),
+                   "calculation",
+                   "the sealing engineer", "review of the house's own drift derivation"),
         NotCovered("lateral-torsional stability",
                    "C_L is taken as 1.0 because the roof deck sheathes the compression "
                    "edge continuously", "the sealing engineer",

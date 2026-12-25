@@ -19,9 +19,9 @@ from __future__ import annotations
 #: NDS 2018 Table 11.3.3, dowel-type fasteners, in-service MC > 19%.
 WET_CM = 0.70
 
-WET_RULE = ("graded WET by the canopy's one exposure rule (exposed to weather under the "
-            "open canopy): NDS 2018 Table 11.3.3 C_M 0.70 on the dry catalog row")
+WET_RULE = ("graded WET, exposed to weather under an open roof: NDS 2018 Table "
+            "11.3.3 C_M 0.70 on the dry catalog row")
 OUTSIDE_REPORT = ("its evaluation report covers in-service MC <= 19% only, so the wet value "
                   "is a reading outside the report")
-DRY_UNDER_ROOFING = ("DRY by the canopy's exposure rule: it sits on its nailer under the "
+DRY_UNDER_ROOFING = ("DRY, seated on a nailer under the "
                      "roof sheathing and roofing, not in the weather")

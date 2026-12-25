@@ -385,10 +385,10 @@ def _one(ctx: EngineeringContext, deck: Any) -> EngineeringRecord:
     notes.append(
         f"WIND HEIGHT: q_h {wind.q_h_psf:.2f} psf is read at the top of what stands on the "
         f"deck ({wind.basis_text}), the appurtenance basis the deck's own storey shear uses; "
-        f"the canopy roof's share arrives already graded at the roof's own height.")
+        f"any roof's share arrives already graded at the roof's own height.")
     notes.append(
         "DELIVERED: the delivered_* quantities are each tie's worst force along and across "
-        "the wall it lands on; that wall's own bracing record sums them (review M9).")
+        "the wall it lands on; that wall's own bracing record sums them.")
     notes += [f"DRY SERVICE at {j.member}/{j.wall} (C_M {DRY_SERVICE_CM:g}, NDS 2018 "
               f"§11.3.3 / Table 11.3.3): a service-condition judgement the engineer of "
               f"record confirms. Basis: {j.service_basis}"

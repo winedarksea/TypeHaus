@@ -222,7 +222,7 @@ def end_strap_couple(v: float, lever: float, couple: float, strap_line: float, p
 
 
 _PART_SYMBOL = {
-    "canopy deck share": "F_deck", "N-S couple": "F_cpl,NS", "E-W couple": "F_cpl,EW",
+    "roof deck share": "F_deck", "N-S couple": "F_cpl,NS", "E-W couple": "F_cpl,EW",
     "landing ties along": "F_tie,al", "landing ties across the E-W wall, by the roof": "F_tie,ac",
     "landing ties across the N-S walls, by the roof": "F_tie,ac",
 }
