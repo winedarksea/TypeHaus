@@ -32,9 +32,11 @@ from shapely.geometry import Polygon
 from typehaus.model.enums import LayerFunction, TrimKind
 from typehaus.model.layer_functions import LAYER_FUNCTIONS
 from typehaus.quantities import FT_PER_M, SF_PER_M2
+from typehaus.resolve.attic_regions import flat_assembly_areas_m2
 from typehaus.resolve.coatings import coating_tags
 from typehaus.resolve.face_extent import face_run_m
 from typehaus.resolve.geometry import length, polygon_area, sub, wall_frame
+from typehaus.resolve.geometry_prims import arch_haunches_m2, opening_hole_m2
 from typehaus.resolve.geometry_walls import cuts_layer
 from typehaus.resolve.layer_seat import mean_bottom
 from typehaus.resolve.model import ResolvedLayer, ResolvedModel, ResolvedWall
@@ -83,7 +85,7 @@ def wall_net_areas_m2(model: ResolvedModel) -> dict[str, float]:
     for opening in model.openings:
         if opening.is_blind:
             continue
-        openings_by_wall[opening.host_wall] += opening.width_m * opening.height_m
+        openings_by_wall[opening.host_wall] += opening_hole_m2(opening)
 
     areas: dict[str, float] = {}
     for wall in model.walls:
@@ -132,6 +134,9 @@ def wall_layer_net_area_m2(model: ResolvedModel, wall: ResolvedWall,
             lower = wall.base_ref_z_m + opening.sill_m
             height = max(0.0, min(top, lower + opening.height_m) - max(bottom, lower))
             area -= width * height
+            if width > 0.0:
+                area += width / opening.width_m * arch_haunches_m2(
+                    opening, bottom - lower, top - lower)
         return max(0.0, area)
     # Every layer runs off its own polygon (a through corner panel is longer than the axis,
     # a branch's board stops at the through wall's face); ``sheet_goods_takeoff`` measures
@@ -154,7 +159,9 @@ def wall_layer_net_area_m2(model: ResolvedModel, wall: ResolvedWall,
         overlap = (min(band_z1, wall.base_ref_z_m + opening.sill_m + opening.height_m)
                    - max(band_z0, wall.base_ref_z_m + opening.sill_m))
         if overlap > 0.0:
-            area -= opening.width_m * overlap
+            sill = wall.base_ref_z_m + opening.sill_m
+            area -= opening.width_m * overlap - arch_haunches_m2(
+                opening, band_z0 - sill, band_z1 - sill)
     return max(0.0, area)
 
 
@@ -223,7 +230,7 @@ def _covered_paneling(model: ResolvedModel, wall: ResolvedWall, layer: ResolvedL
 def _blind_deduction_m2(model: ResolvedModel, wall: ResolvedWall,
                         layer: ResolvedLayer) -> float:
     """Face area the blind openings that reach ``layer`` take out of it."""
-    return sum(opening.width_m * opening.height_m for opening in model.openings
+    return sum(opening_hole_m2(opening) for opening in model.openings
                if opening.is_blind and opening.host_wall == wall.tag
                and cuts_layer(wall, layer.name, opening))
 
@@ -326,6 +333,18 @@ def envelope_layer_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
                        depth.meters)] += ceiling_m2
         # Its ``default_lining`` is a ceiling: billed between the walls, off
         # ``takeoff/ceiling_areas``, not over every wall top on this gross plane.
+
+    # The fill over a rafter roof's flat (a Cape's attic floor): its joists bill in `framing`
+    # and its lining with the ceilings, so only the insulation is new here.
+    for ref, flat_m2 in flat_assembly_areas_m2(model).items():
+        assembly = model.plan.library.resolve_assembly(ref)
+        for flat_layer in assembly.layers if assembly is not None else ():
+            if flat_layer.function in _BILLABLE:
+                areas[("roof ceiling", flat_layer.function.value, flat_layer.material_ref,
+                       flat_layer.thickness.meters)] += flat_m2
+            for fill in flat_layer.cavity_fills:
+                areas[("roof ceiling", "insulation (cavity)", fill.material_ref,
+                       flat_layer.cavity_thickness(fill).meters)] += flat_m2
 
     # A room's own ceiling liner, by the SF: the sauna's aspen and the plant room's PVC and
     # membrane are bought that way. The same walk orders its sheets (``ceiling lining`` in

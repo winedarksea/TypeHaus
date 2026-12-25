@@ -631,6 +631,12 @@ def _append_plates(members: list[FramedMember], rw: ResolvedWall, member: str, p
             # course's endpoints would put a cut segment on the wrong slope.
             start_bottom = top_at_station(seg_start) - plate_h * (i + 1)
             end_bottom = top_at_station(seg_end) - plate_h * (i + 1)
+            # Set down under a rafter, the low end may reach the sole plate: cut it there.
+            if rw.rake_plate_drop_m and abs(start_bottom - end_bottom) >= 1e-9:
+                clear = _clear_of_sole(seg_start, seg_end, start_bottom, end_bottom, z0 + plate_h)
+                if clear is None:
+                    continue
+                seg_start, seg_end, start_bottom, end_bottom = clear
             a, b = point_at(seg_start), point_at(seg_end)
             if abs(start_bottom - end_bottom) < 1e-9:
                 key = f"plate-top-{i}" if course_single else f"plate-top-{i}-{j}"
@@ -644,6 +650,17 @@ def _append_plates(members: list[FramedMember], rw: ResolvedWall, member: str, p
                     z0_end_m=end_bottom, z1_end_m=end_bottom + plate_h,
                     material=top_material,
                 ))
+
+
+def _clear_of_sole(start: float, end: float, z_start: float, z_end: float, sole_top: float,
+                   ) -> tuple[float, float, float, float] | None:
+    """The part of a raked course whose underside clears the sole plate, cut where they meet."""
+    if max(z_start, z_end) <= sole_top + 1e-9:
+        return None
+    if min(z_start, z_end) >= sole_top - 1e-9:
+        return start, end, z_start, z_end
+    toe = start + (end - start) * (sole_top - z_start) / (z_end - z_start)
+    return (toe, end, sole_top, z_end) if z_start < z_end else (start, toe, z_start, sole_top)
 
 
 def _structure_polygon(rw: ResolvedWall):
@@ -712,8 +729,8 @@ def _short_wall_finding(plan: PlanModel, rw: ResolvedWall) -> list[Finding]:
 
     `top_at` subtracts the top plate course(s) from the wall's top to find where the studs
     stop, and `_append_plates` places each top course downward from the same top. Neither
-    clamps. Under 4 1/2" — a 1 1/2" sole plate plus a 3" double top plate — the studs come
-    out with a NEGATIVE length and the top courses stack down through the sole plate.
+    clamps. Under 4 1/2" — a 1 1/2" sole plate plus a 3" double top plate — the studs
+    come out with a NEGATIVE length and the top courses stack down through the sole plate.
     Without this finding that happens silently: the geometry draws, the BOM bills, nothing
     fails. The wall that wants to be this short is a course of lumber laid flat, and there
     is a field that says so.

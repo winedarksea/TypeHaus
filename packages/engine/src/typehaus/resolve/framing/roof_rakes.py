@@ -100,19 +100,44 @@ def _drop_top(rafter: FramedMember, drop: float) -> FramedMember:
 
 
 def rake_plate_drop_m(model, roof: ResolvedRoof, wall) -> float:
-    """How far a gable wall's raked framing stops under a rafter roof's laddered rake."""
-    from typehaus.resolve.roof_geometry import roof_structure_framing
+    """How far a raked wall's framing stops under a sawn-rafter roof's deck plane.
+
+    Under an end rafter it stops at the rafter's underside. Beside one, a laddered gable's
+    framing stops under the outlookers that pass over it. A poured or laid wall has no plates.
+    """
+    from typehaus.resolve.framing.solver import frames_as_members, structure_layer
+    from typehaus.resolve.roof_geometry import (
+        roof_structure_framing,
+        roof_structure_plumb_depth_m,
+    )
 
     spec = roof_structure_framing(model, roof)
-    if (roof.form != "gable" or spec is None or spec.roof_frame == "truss"
-            or not _SAWN.match(spec.member or "")):
+    if spec is None or spec.roof_frame == "truss" or not _SAWN.match(spec.member or ""):
+        return 0.0
+    if not frames_as_members(structure_layer(model.plan, wall.assembly)):
         return 0.0
     along = 0 if roof.ridge_direction == "x" else 1
     (a, b) = wall.axis
     if abs(a[along] - b[along]) > 1e-6:
         return 0.0
+    if _under_end_rafter(model, roof, wall, along, cross_section(spec.member).width_m):
+        return roof_structure_plumb_depth_m(model, roof)
     edges = [p[along] for p in roof.footprint]
     overhang = min(abs(a[along] - min(edges)), abs(max(edges) - a[along]))
-    if not laddered_rake(overhang):
+    if roof.form != "gable" or not laddered_rake(overhang):
         return 0.0
     return cross_section(roof_framing_stock(model.plan).outlooker_member).depth_m
+
+
+def _under_end_rafter(model, roof: ResolvedRoof, wall, along: int, width_m: float) -> bool:
+    """Do the wall's studs share plan with an end rafter (inset inside the bearings' ends)?"""
+    from typehaus.resolve.roof_geometry import roof_bearing_footprint
+
+    bearing = roof_bearing_footprint(model, roof)
+    studs = [p[along] for layer in wall.layers if layer.function == "structure"
+             for p in layer.polygon]
+    if bearing is None or not studs:
+        return False
+    lo, hi = min(p[along] for p in bearing), max(p[along] for p in bearing)
+    return any(min(max(studs), end) - max(min(studs), start) > 1e-6
+               for start, end in ((lo, lo + width_m), (hi - width_m, hi)))
