@@ -11,10 +11,7 @@ published reaction rises with the seat, so the split went 3 1/2" / 2").
 
 from __future__ import annotations
 
-from pathlib import Path
-
 import pytest
-from _helpers import CATLIN, copy_house
 
 from typehaus.resolve.model import EDGE_RIM_PREFIX
 
@@ -34,6 +31,7 @@ def _inches(metres: float) -> float:
     return round(metres / M_PER_IN, 4)
 
 
+@pytest.mark.catlin
 def test_the_truss_is_the_length_it_is_fabricated_to(catlin):
     """17'-11" tip to tip: the 18'-0" grid less 1 1/4" of rim and 3/4" of plate split.
 
@@ -51,6 +49,7 @@ def test_the_truss_is_the_length_it_is_fabricated_to(catlin):
     assert _inches(west.ends.tip_hi) == 216.75
 
 
+@pytest.mark.catlin
 def test_the_two_halves_of_the_second_floor_meet_on_the_plate_they_share(catlin):
     """3 1/2" of seat to the truss, 2" to the I-joist, and the 5 1/2" plate exactly spent.
 
@@ -65,6 +64,7 @@ def test_the_two_halves_of_the_second_floor_meet_on_the_plate_they_share(catlin)
     assert _inches(west.ends.seat_hi) + _inches(east.ends.seat_lo) == 5.5
 
 
+@pytest.mark.catlin
 def test_a_shared_plate_carries_no_rim_from_either_deck(catlin):
     """Two coincident bands, billed twice and interpenetrating both decks' joists, are gone.
 
@@ -83,6 +83,7 @@ def test_a_shared_plate_carries_no_rim_from_either_deck(catlin):
     assert _inches(rim.p0[0]) == 1.125
 
 
+@pytest.mark.catlin
 def test_the_fabrication_schedule_states_span_and_bearing(catlin):
     """The truss order's four numbers, none of them restated anywhere else."""
     from typehaus.takeoff.fabrication import fabricated_member_schedule
@@ -100,22 +101,39 @@ def test_the_fabrication_schedule_states_span_and_bearing(catlin):
     assert clipped and all(row["clear_span_ft_in"] is None for row in clipped)
 
 
-def test_end_bearing_is_graded_against_what_the_member_needs(tmp_path):
-    """A truss on 1 1/2" passes the sawn 1 1/2" code floor and fails its own 1 3/4" minimum."""
-    from typehaus.checks import run
-    from typehaus.findings import Result
-    from typehaus.source import load_plan
+def _two_decks(end_bearing=()):
+    """Two I-joist decks over the invariant house's middle partition, sharing its plate."""
+    from _box_plan import box_project, box_storey
+    from _invariant_house import _shell, invariant_library
 
-    house = copy_house(CATLIN, tmp_path / "catlin")
-    deck = Path(house) / "params" / "second_deck.py"
-    deck.write_text(deck.read_text().replace("_TRUSS_BEARING = inch(3.5)",
-                                             "_TRUSS_BEARING = inch(1.5)"))
-    report = run(load_plan(Path(house)).plan, Path(house))
-    findings = [f for f in report.findings
-                if f.check_id == "integrity.floor_end_bearing"]
-    # FS-M-NE's trusses share the constant (params/main_deck.py), so both floors fail.
-    assert [f.result for f in findings] == [Result.FAIL, Result.FAIL]
-    assert all("1.5\"" in f.message for f in findings)
-    assert {tag for f in findings for tag in f.element_tags} == {"FS-S-WEST", "FS-M-NE"}
+    from typehaus.model import FloorSystem, JoistSpec, PlanModel, Wall, ft
 
-pytestmark = pytest.mark.slow
+    mid = Wall(uid="WMID000001", tag="W-MID", start_node="N-MS-main", end_node="N-MN-main",
+               assembly="INT_2X4_PARTITION_HALF", top=ft(9))
+
+    def deck(uid, tag, a, b, **fields):
+        return FloorSystem(uid=uid, tag=tag, joists=JoistSpec(
+            member="11.875 I-joist", direction="x", bearing_refs=(a, b), **fields))
+
+    plan = PlanModel(project=box_project(), library=invariant_library(),
+                     storeys=(box_storey("main"),))
+    return plan.with_elements("main", (
+        *_shell("main"), mid,
+        deck("FS00000001", "FS-W", "W-W-main", "W-MID", end_bearing=end_bearing),
+        deck("FS00000002", "FS-E", "W-MID", "W-E-main")))
+
+
+@pytest.mark.parametrize(("seat", "result"), [(None, "pass"), ("1.5", "fail")])
+def test_end_bearing_is_graded_against_what_the_member_needs(seat, result):
+    """An I-joist on 1 1/2" passes the sawn 1 1/2" code floor and fails its own 1 3/4"."""
+    from _helpers import check_context
+
+    from typehaus.checks.structural.bearing_seat import floor_end_bearing
+    from typehaus.quantities import inch
+
+    bearing = () if seat is None else (("W-MID", inch(float(seat))),)
+    findings = floor_end_bearing(check_context(_two_decks(bearing)))
+    assert [f.result.value for f in findings] == [result]
+    if result == "fail":
+        assert findings[0].element_tags == ("FS-W",)
+        assert 'takes 1.5" of bearing' in findings[0].message
