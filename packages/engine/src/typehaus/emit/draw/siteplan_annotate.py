@@ -36,6 +36,7 @@ from typehaus.emit.draw.siteplan_topo import topography_notes
 from typehaus.emit.draw.typography import DIM_TEXT_PT, TEXT_PT, made_ft_in_m
 from typehaus.model.project import Site
 from typehaus.resolve.model import ResolvedModel
+from typehaus.resolve.setbacks import setback_points
 
 # AIA civil layers for the annotation this module adds. The parcel ring, setbacks and
 # topography already have theirs in ``siteplan.py``.
@@ -80,8 +81,8 @@ def _emit_parcel_and_setbacks(builder: SceneBuilder, model: ResolvedModel, site:
 
     The label carries both numbers — ``FRONT SETBACK 30'-0" REQ / 34'-2" PROVIDED`` —
     because a setback line drawn without the provided dimension makes the reviewer measure
-    the sheet. "Provided" is the same quantity ``code.site_setback`` grades: the shortest
-    distance from any wall axis endpoint to that parcel edge *segment*.
+    the sheet. "Provided" is the quantity ``code.site_setback`` grades
+    (``resolve/setbacks``), measured to that parcel edge *segment*.
     """
     parcel = [p.xy_m for p in site.parcel]
     if len(parcel) < 3:
@@ -89,7 +90,7 @@ def _emit_parcel_and_setbacks(builder: SceneBuilder, model: ResolvedModel, site:
     builder.add(Polyline(points=tuple(_in(p) for p in parcel), closed=True, layer="C-PROP",
                          lineweight=CUT, linetype="PHANTOM"))
     n = len(parcel)
-    footprint_pts = [p for wall in model.walls for p in (wall.axis[0], wall.axis[1])]
+    footprint_pts = [p for _tag, p in setback_points(model)]
     for spec in site.setbacks:
         a, b = parcel[spec.edge % n], parcel[(spec.edge + 1) % n]
         offset_a, offset_b = _offset_edge(a, b, spec.distance.meters)
