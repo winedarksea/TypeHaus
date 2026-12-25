@@ -9,13 +9,16 @@ from __future__ import annotations
 
 from functools import cache
 
+import pytest
 from _box_plan import box_library, box_plan, box_project, box_roof, box_storey, resolved
 
 import typehaus.library as catalog
 from typehaus.findings import Result
+from typehaus.jurisdictions.minnesota import MN_2020
 from typehaus.library.assemblies import ALL_ASSEMBLIES
 from typehaus.library.transitions import GENERIC_TRANSITIONS
 from typehaus.model import (
+    Assembly,
     Beam,
     CrushedStoneSpec,
     Door,
@@ -24,6 +27,8 @@ from typehaus.model import (
     FollowRoof,
     Footing,
     FoundationWall,
+    FramingSpec,
+    Layer,
     LayerFunction,
     Node,
     Occupancy,
@@ -301,3 +306,41 @@ def test_house_roof_is_vented_when_authored_as_its_docstring_says() -> None:
              run_from_model(model, [], only=checks).findings if "HOUSE_WALL" not in f.message]
     assert not [row for row in found if row[1] in (Result.FAIL, Result.UNKNOWN)], found
     assert {cid for cid, result, _ in found if result is Result.PASS} >= set(checks[:2])
+
+
+def _cold_attic(assembly: str = "CAPE_ATTIC_FLOOR", flat_ft: float = 9.0):
+    """The box under bare 2x10 rafters at 9:12, its flat ceiling at the plates or 10' up."""
+    rafters = Assembly(tag="COLD", layers=(
+        Layer(name="rafter", material_ref="spf", thickness=inch(9.25),
+              function=LayerFunction.STRUCTURE, framing=FramingSpec(member="2x10")),
+        Layer(name="roofing", material_ref="asphalt-shingle", thickness=inch(0.25),
+              function=LayerFunction.CLADDING)))
+    follow = FollowRoof(roof_ref="RF", flat_at=ft(flat_ft), flat_assembly=assembly or None)
+    library = box_library(materials=catalog.ALL_MATERIALS, assemblies=(*ALL_ASSEMBLIES, rafters))
+    return resolved(box_plan(
+        box_roof(assembly="COLD", pitch=Pitch(9, 12)),
+        Room(uid="RM00000001", tag="RM-1", seed=pt(ft(10), ft(7)), occupancy=Occupancy.LIVING,
+             ceiling=follow), library=library, assembly="HOUSE_WALL_2X6_WITH_ZIPR"))
+
+
+@pytest.mark.parametrize(("assembly", "flat_ft", "rows"), [
+    ("CAPE_ATTIC_FLOOR", 9.0, {("CAPE_ATTIC_FLOOR", "pass")}),
+    ("CAPE_ATTIC_FLOOR", 10.0, {("CAPE_ATTIC_FLOOR", "pass"), ("COLD", "fail")}),
+    ("", 9.0, {("COLD", "fail")}),
+])
+def test_a_cold_attics_roof_is_graded_only_where_no_insulated_flat_closes_the_room(
+        assembly: str, flat_ft: float, rows: set) -> None:
+    from typehaus.checks.building_science.roof_parts import roof_parts
+    from typehaus.checks.code.mn_energy import evaluate_envelope
+
+    model = _cold_attic(assembly, flat_ft)
+    lid = {(r.component, r.verdict)
+           for r in evaluate_envelope(model, model.plan, MN_2020.climate) if r.role == "roof"}
+    assert lid == rows
+    # The heat load is charged across the same surfaces.
+    assert {part.assembly for part in roof_parts(model, model.roofs, None)} \
+        == {component for component, _ in rows}
+    if rows == {("CAPE_ATTIC_FLOOR", "pass")}:  # 231.56" x 159.56" inside, less 2.1" a side at the seats
+        (part,) = roof_parts(model, model.roofs, None)
+        assert part.area_ft2 == pytest.approx(249.8, abs=0.1)
+        assert sum(_ceiling_fill(model).values()) == pytest.approx(2 * part.area_ft2, abs=0.2)

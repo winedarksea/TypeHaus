@@ -58,6 +58,7 @@ from typehaus.checks.building_science.latent import (
     design_grains_difference,
     ventilation_latent_cfm,
 )
+from typehaus.checks.building_science.roof_parts import roof_parts
 from typehaus.checks.building_science.solar import (
     fenestration_gain,
     internal_gains,
@@ -72,7 +73,6 @@ from typehaus.resolve.geometry import polygon_area
 from typehaus.resolve.ground_slabs import floor_heat_on
 from typehaus.resolve.model import ResolvedModel, ResolvedWall
 from typehaus.resolve.opening_product_dimensions import opening_product_area_m2
-from typehaus.resolve.roof_planes import own_plan_fraction
 from typehaus.resolve.site_earth import (
     heated_floor_footprint,
     local_grade_elevation_m,
@@ -470,16 +470,13 @@ def estimate_block_load(
     slabs = [solid for solid in model.solids
              if is_pour_slab(solid.category) and solid.storey in conditioned_storeys
              and geometry.is_envelope_slab(solid)[0]]
-    # a dormer's part over its host's deck is already the host's roof
-    roof_fraction = {roof.tag: _polygon_scope_fraction(roof.footprint, roof.storey, scope)
-                     * own_plan_fraction(model, roof) for roof in roofs}
+    lid = roof_parts(model, roofs, scope)
     # The floor's authored outline: footings cast flush in it are floor too.
     slab_plan = {slab.tag: floor_outline(model, slab) for slab in slabs}
     slab_fraction = {slab.tag: _polygon_scope_fraction(slab_plan[slab.tag], slab.storey, scope)
                      for slab in slabs}
-    roofs = [roof for roof in roofs if roof_fraction[roof.tag] > 0.0]
     slabs = [slab for slab in slabs if slab_fraction[slab.tag] > 0.0]
-    has_roofs = bool(roofs)
+    has_roofs = bool(lid)
     has_slabs = bool(slabs)
     # A *zone* legitimately lacks a roof or a slab when that boundary is an interior floor
     # against another conditioned zone at the same setpoint, so the missing-geometry
@@ -492,15 +489,14 @@ def estimate_block_load(
             unknown.append("roof/slab resolved geometry")
         elif not has_roofs:
             unknown.append("roof resolved geometry")
-    for roof in roofs:
-        r_value = _assembly_r_value(model, roof.assembly, unknown)
+    for part in lid:
+        r_value = _assembly_r_value(model, part.assembly, unknown)
         if r_value is not None:
-            area = roof.surface_area_m2 * _M2_TO_FT2 * roof_fraction[roof.tag]
-            roof_area += area
-            roof_ua += area / r_value
-        under = geometry.is_envelope_roof(roof)[1]
+            roof_area += part.area_ft2
+            roof_ua += part.area_ft2 / r_value
+        under = geometry.is_envelope_roof(part.roof)[1]
         if "buffer" in under:
-            unknown.append(f"buffer temperature under {roof.tag} ({under}) — charged the "
+            unknown.append(f"buffer temperature under {part.roof.tag} ({under}) — charged the "
                            "full outdoor design ΔT")
     # A roof is solar-dominated and nearly ΔT-independent, so its cooling term is a SOL-AIR
     # excess over the air ΔT, not the air ΔT. Gated on an authored ``solar_absorptance``,
@@ -512,26 +508,26 @@ def estimate_block_load(
     roof_sol_air_cooling = 0.0
     if roof_area:
         components.append(_component("roof", roof_area, roof_ua))
-        absorptances = {roof.tag: roof_absorptance(model, roof.assembly) for roof in roofs}
+        absorptances = {part.roof.tag: roof_absorptance(model, part.roof.assembly)
+                        for part in lid}
         unstated = sorted(tag for tag, value in absorptances.items() if value is None)
         if unstated:
             cooling_caveats.append(
                 "the roof carries no sol-air term — no solar_absorptance is authored on "
                 f"the outermost layer of {', '.join(unstated)}, so it is charged the plain "
                 "air ΔT and its cooling contribution is understated several-fold")
-        for roof in roofs:
-            absorptance = absorptances.get(roof.tag)
+        for part in lid:
+            absorptance = absorptances[part.roof.tag]
             if absorptance is None:
                 continue
             irradiance = horizontal_surface_irradiance(site.lat, solar_peak_hour)
             sol_air = sol_air_temperature_f(
                 site.design_temp_cooling.fahrenheit, absorptance, irradiance)
-            area = roof.surface_area_m2 * _M2_TO_FT2 * roof_fraction[roof.tag]
-            roof_r = _assembly_r_value(model, roof.assembly, unknown)
+            roof_r = _assembly_r_value(model, part.assembly, unknown)
             if roof_r is None:
                 continue
             excess = max(0.0, (sol_air - preferences.cooling_setpoint_f) - cooling_delta)
-            roof_sol_air_cooling += (area / roof_r) * excess
+            roof_sol_air_cooling += (part.area_ft2 / roof_r) * excess
     if not slabs and has_roofs and whole_house:
         unknown.append("slab resolved geometry")
     for slab in slabs:

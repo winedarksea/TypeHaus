@@ -56,7 +56,8 @@ def assembly_variety(ctx: CheckContext) -> list[Finding]:
     refs: dict[str, int] = {}
     wall_refs: dict[str, int] = {}
     for element in ctx.plan.all_elements():
-        tag = getattr(element, "assembly", None)
+        tag = getattr(element, "assembly", None) or getattr(
+            getattr(element, "ceiling", None), "flat_assembly", None)
         if not isinstance(tag, str):
             continue
         refs[tag] = refs.get(tag, 0) + 1
