@@ -175,6 +175,7 @@ def test_a_derived_post_base_skips_authored_joints_and_squash_blocks(house) -> N
     rows = post_base_rows(house, RULES)
     named = {row["size"]: row["basis"].split(": ")[1] for row in rows}
     assert named == {"4x4": "P-BARE, P-HELD, P-WOOD"}  # every 6x6 is authored
+    assert [row["part_number"] for row in rows] == ["ABU44"]
     block = next(e for e in house.plan.all_elements() if e.tag == "P-BLOCK")
     assert is_squash_block(block, RULES)
     assert not is_squash_block(block.model_copy(update={"height": None}), RULES)

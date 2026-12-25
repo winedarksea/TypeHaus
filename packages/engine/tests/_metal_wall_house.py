@@ -2,7 +2,8 @@
 
 Its ``PenetrationStandard`` has round numbers. ``W-1`` runs west to east from x=0, so a
 station is the plan x; its battens stand at every 12". A vent and a lineset cross on flats,
-a second vent beside a batten; three devices hang on ``W-1`` and one on ``W-3``. Girt courses
+a second vent beside a batten, a small one; three devices hang on ``W-1``, one on ``W-3`` and
+one on ``W-2``, whose panel is straight on its studs. Girt courses
 are 24" apart, the second at 48".."51 1/2".
 """
 
@@ -47,9 +48,12 @@ _CORRUGATED = next(m for m in cladding.MATERIALS if m.tag == "corrugated-panel-2
 
 STANDARD = PenetrationStandard(
     uid="PENSTD0001", tag="PEN-STD",
-    sleeves=(PenetrationSleeveRow(max_outside=inch(3), sleeve_diameter=inch(3.5)),),
-    boots=(BootRow(size="#3", min_outside=inch(1), max_outside=inch(4), base_width=inch(8),
-                   base_height=inch(8), cone_height=inch(4)),),
+    # Three rows each, out of order: a run takes the smallest that fits.
+    sleeves=tuple(PenetrationSleeveRow(max_outside=inch(o), sleeve_diameter=inch(d))
+                  for o, d in ((6, 6.5), (1.5, 2), (3, 3.5))),
+    boots=tuple(BootRow(size=size, min_outside=inch(lo), max_outside=inch(hi), base_width=inch(w),
+                        base_height=inch(w), cone_height=inch(4))
+                for size, lo, hi, w in (("#6", 4, 8, 12), ("#3", 1.5, 4, 8), ("#1", 0.25, 1.5, 4))),
     boot_block=BootBlockRow(screw_ref="SCREW"),
     lineset_inlet=LinesetInletRow(),
     mount_block=MountBlockRow(screw_ref="SCREW"),
@@ -75,9 +79,9 @@ def _assembly(tag: str, panel: Material, depth_in: float):
     return base.model_copy(update={"tag": tag, "layers": layers})
 
 
-def _pipe(uid: str, tag: str, x_in: float, z_in: float) -> PipeRun:
+def _pipe(uid: str, tag: str, x_in: float, z_in: float, size_in: float = 2) -> PipeRun:
     """A level run out through ``W-1``."""
-    return PipeRun(uid=uid, tag=tag, system=PipeSystem.VENT, diameter=inch(2), material="pvc",
+    return PipeRun(uid=uid, tag=tag, system=PipeSystem.VENT, diameter=inch(size_in), material="pvc",
                    path=(pt(inch(x_in), inch(24)), pt(inch(x_in), inch(-18))),
                    elevations=(inch(z_in), inch(z_in)))
 
@@ -94,6 +98,7 @@ def _device(uid: str, tag: str, type_ref: str, wall: str, along_in: float, z_in:
 ELEMENTS = (
     _pipe("PR00000001", "PR-VENT", 30, 40),       # mid-bay, between girt courses
     _pipe("PR00000002", "PR-BESIDE", 57, 45),     # 3" short of the batten at 60"
+    _pipe("PR00000004", "PR-SMALL", 18, 66, 0.5),
     PipeRun(uid="PR00000003", tag="PR-RFG", system=PipeSystem.REFRIGERANT,  # one outdoor bend
             diameter=inch(1), liquid_diameter=inch(0.375), material="pvc",
             path=(pt(inch(66), inch(-18)), pt(inch(90), inch(-18)), pt(inch(90), inch(24))),
@@ -102,17 +107,25 @@ ELEMENTS = (
     _device("ED00000002", "ED-WIDE", "ED-T-WIDE", "W-1", 150, 42),
     _device("ED00000003", "ED-METER", "ED-T-METER", "W-1", 204, 48),
     _device("ED00000004", "ED-CORR", "ED-T-NARROW", "W-3", 120, 48),
+    _device("ED00000005", "ED-STUD", "ED-T-WIDE", "W-2", 48, 48),  # corrugated, no girts
 )
+
+
+def _bare_studs():
+    """``CORR`` with its panel straight on the studs."""
+    girted = _assembly("CORR-BARE", _CORRUGATED, 0.875)
+    return girted.model_copy(update={"layers": (girted.layers[0], girted.layers[-1])})
 
 
 def metal_wall_plan(*, elements=ELEMENTS, standard=STANDARD):
     library = box_library(
         materials=(*MATERIALS, _BATTEN, _CORRUGATED), electrical_device_types=_DEVICE_TYPES,
-        assemblies=(_assembly("BATTEN", _BATTEN, 1.25), _assembly("CORR", _CORRUGATED, 0.875)))
+        assemblies=(_assembly("BATTEN", _BATTEN, 1.25), _assembly("CORR", _CORRUGATED, 0.875),
+                    _bare_studs()))
     extra = () if standard is None else (standard,)
     return box_plan(*elements, *extra, library=library, project=box_project(),
                     assembly="BATTEN", wall_type=Wall,
-                    each={"W-3": {"assembly": "CORR"}})
+                    each={"W-2": {"assembly": "CORR-BARE"}, "W-3": {"assembly": "CORR"}})
 
 
 @cache

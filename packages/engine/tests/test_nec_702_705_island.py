@@ -36,7 +36,9 @@ def test_section_numbers_match_the_printed_code(name, section):
 
 def _ctx(inverter: dict | None = None, **types):
     """The ESS closet with its inverter type (and any other, by tag) edited."""
-    return check_context(*closet(types={INVERTER_TYPE: inverter or {}, **types}))
+    edited = {tag: f for tag, f in {INVERTER_TYPE: inverter or {}, **types}.items() if f}
+    # No edit reuses the closet's one resolve.
+    return check_context(*closet(**({"types": edited} if edited else {})))
 
 
 def _standby(**inverter):

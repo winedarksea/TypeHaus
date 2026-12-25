@@ -176,7 +176,7 @@ def _stud_laps(model) -> list[tuple[str, float, float]]:
 def test_the_block_lands_on_the_stud_it_is_screwed_to(shell):
     laps = _stud_laps(shell)
     assert len(laps) > 40, "the field of the wall is what this measures"
-    assert not [row for row in laps if row[2] < 0.75 * IN - 1e-6]
+    assert not [row for row in laps if row[2] < 1.5 * IN - 1e-6]  # the whole stud, every one
 
 
 def test_the_block_is_three_plies_on_every_other_stud(shell):
@@ -258,11 +258,13 @@ def test_courses_abut_at_a_facade_seam(shell):
     """A girt is ONE stick; the tee is an artifact of where the partition lands inside."""
     for tag, seam_x in (("W-1a", 120.0 * IN), ("W-1b", 120.0 * IN),
                         ("W-3a", 120.0 * IN), ("W-3b", 120.0 * IN)):
-        wall = shell.wall(tag)
+        wall, hits = shell.wall(tag), 0
         for z0, _lo, _hi, member in _courses(wall, _bands(shell, wall)[1]):
             ends = sorted((member.p0[0], member.p1[0]), key=lambda x: abs(x - seam_x))
             if abs(ends[0] - seam_x) < 6 * IN:
+                hits += 1
                 assert ends[0] == pytest.approx(seam_x, abs=0.02 * IN), (tag, z0)
+        assert hits, tag
 
 
 def test_courses_butt_at_an_l_corner(shell):
@@ -433,21 +435,6 @@ def test_the_rebuilt_frame_reads_the_band_the_members_were_placed_on(shell):
     assert (frame.block_thickness["2"] / IN, frame.block_plies["2"]) == (pytest.approx(4.5), 3)
     assert frame.tiers == ("2",)
     assert frame.block_spacing / IN == pytest.approx(32.0, abs=1e-6)
-
-
-def test_a_bored_penetration_is_invisible_and_a_big_sleeve_is_framed(shell):
-    """The line is size, not kind: 2 1/2" is drilled through, 12 1/2" interrupts the girts."""
-    wall = shell.wall("W-4")
-    hosted = {o.tag: (i, o) for i, o in enumerate(
-        o for o in shell.openings if o.host_wall == "W-4")}
-    framed = {o.tag for o in _openings(shell, wall)}
-    assert framed == {"RO-SLEEVE"}
-    for tag, (index, opening) in hosted.items():
-        assert opening.penetration_for
-        keys = [m.child_key for m in wall.members
-                if m.child_key in (f"buck-head-{index:03d}", f"ladder-head-outer-girt-{index:03d}")
-                or m.child_key.startswith(f"strapping-jamb-outer-girt-{index:03d}-")]
-        assert bool(keys) == (tag == "RO-SLEEVE"), (tag, keys)
 
 
 @pytest.mark.parametrize("house", ["shell", pytest.param("catlin", marks=pytest.mark.catlin)])

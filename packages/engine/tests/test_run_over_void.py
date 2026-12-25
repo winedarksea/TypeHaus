@@ -139,7 +139,6 @@ def test_a_detour_is_recommended_against_and_a_trunk_is_not_a_route() -> None:
     findings = _findings(model, "mep.run_route_efficiency")
     named = {tag for f in recommendations(findings) for tag in f.element_tags}
     assert named == {"PR-DETOUR"}
-    assert [f for f in findings if f.result is Result.PASS] or named
     assert MepPreferences().max_run_developed_over_straight == 2.5
 
 

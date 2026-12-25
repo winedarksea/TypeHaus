@@ -61,7 +61,7 @@ def _at(node: str, along_ft: float) -> OpeningPosition:
     return OpeningPosition(mode="from_node", node=node, offset=ft(along_ft))
 
 
-def _main() -> tuple:
+def _main(seated_in: float = 40, extra: tuple = ()) -> tuple:
     nodes, (south, east, north, west) = box_shell()
     mid = (Node(uid="N000000P01", tag="N-P1", position=pt(ft(10), ft(0))),
            Node(uid="N000000P02", tag="N-P2", position=pt(ft(10), ft(14))))
@@ -77,7 +77,7 @@ def _main() -> tuple:
         Window(uid="WIN0000001", tag="WIN-1", host="W-1a", type_ref="WT", sill_height=ft(3),
                position=_at("N-1", 3)),
         Door(uid="DOOR000001", tag="D-SEATED", host="W-1b", type_ref="DT",
-             position=_at("N-P1", 10 / 3)),
+             position=_at("N-P1", seated_in / 12)),
         Door(uid="DOOR000002", tag="D-RAISED", host="W-2", type_ref="DT", position=_at("N-2", 4),
              sill_height=ft(1)),
         RoughOpening(uid="BORE000001", tag="RO-BORE", host="W-4", width=inch(2.5),
@@ -89,7 +89,7 @@ def _main() -> tuple:
                      penetration_for=("DR-AIR",)),
     )
     return (*nodes, *mid, *split(south, "N-P1"), east, *split(north, "N-P2"), west,
-            partition, *openings)
+            partition, *openings, *extra)
 
 
 def _upper() -> tuple:
@@ -114,15 +114,23 @@ def _upper() -> tuple:
     return (*nodes, *ridge, *walls, floor, roof, window)
 
 
-@cache
-def girt_shell():
-    """``(plan, model)``, resolved once per worker; read only."""
+def girt_shell_plan(*, stud_origin: str = "line", **main) -> PlanModel:
+    """``main`` moves ``D-SEATED`` (inches along ``W-1b``) or adds openings."""
+    framing = GIRT.layers[0].framing.model_copy(update={"layout_origin": stud_origin})
+    girt = GIRT.model_copy(update={"layers": (
+        GIRT.layers[0].model_copy(update={"framing": framing}), *GIRT.layers[1:])})
     library = box_library(
-        materials=MATERIALS, assemblies=(GIRT, INT),
+        materials=MATERIALS, assemblies=(girt, INT),
         window_types=(WindowType(tag="WT", width=ft(3), height=ft(4)),),
         door_types=(DoorType(tag="DT", width=ft(3), height=ft(6, 8), operation="swing"),))
     project = box_project(design_wind_speed_mph=115, wind_exposure="B", risk_category="II")
     plan = PlanModel(project=project, library=library,
                      storeys=(box_storey("main"), box_storey("upper", elevation=ft(10))))
-    plan = plan.with_elements("main", _main()).with_elements("upper", _upper())
+    return plan.with_elements("main", _main(**main)).with_elements("upper", _upper())
+
+
+@cache
+def girt_shell():
+    """``(plan, model)``, resolved once per worker; read only."""
+    plan = girt_shell_plan()
     return plan, resolved(plan)

@@ -48,8 +48,11 @@ def test_each_crossing_takes_its_sleeve_and_closure_and_the_house_passes():
     plan, model = metal_wall()
     pens = {p.run_tag: (p.kind, p.closure, p.boot_size) for p in model.wall_penetrations}
     assert pens == {"PR-VENT": ("round", "boot", "#3"), "PR-BESIDE": ("round", "boot", "#3"),
-                    "PR-RFG": ("lineset", "inlet", None)}
-    assert all(p.sleeve_d_m == pytest.approx(3.5 * _IN) for p in model.wall_penetrations)
+                    "PR-RFG": ("lineset", "inlet", None),
+                    "PR-SMALL": ("round", "boot", "#1")}
+    # The smallest of three rows that fits: 0.84" OD takes 2", 2 3/8" and the bundle 3 1/2".
+    assert {p.run_tag: round(p.sleeve_d_m / _IN, 3) for p in model.wall_penetrations} == {
+        "PR-VENT": 3.5, "PR-BESIDE": 3.5, "PR-RFG": 3.5, "PR-SMALL": 2.0}
     # The sleeve passes the LAGGED bundle, not the bare tubes.
     run = next(r for r in model.pipe_runs if r.tag == "PR-RFG")
     assert _pen("PR-RFG").outside_d_m == pytest.approx(run.bundle_diameter_m)
@@ -99,7 +102,7 @@ def test_a_narrow_device_sits_on_its_flat_and_the_rest_take_a_block_or_strut():
              for t in m.holds}
     # Too wide for a flat; on corrugated, which has none; a type hung on strut.
     assert kinds == {"ED-NARROW": "flat", "ED-WIDE": "block", "ED-CORR": "block",
-                     "ED-METER": "strut"}
+                     "ED-STUD": "block", "ED-METER": "strut"}
     block = _mount("ED-WIDE")
     assert _back_m(block, "ED-WIDE") == pytest.approx(0.75 * _IN, abs=1e-4)
     # On the pan, behind the crowns: the 1 1/4" panel less its 24 ga. sheet.
@@ -124,8 +127,12 @@ def test_a_block_is_closed_at_its_head_and_screwed_to_a_girt():
     assert corrugated.width_m == pytest.approx(2 * 8 / 3 * _IN, abs=1e-4)
     assert corrugated.sides_bear and corrugated.head_closure == "corrugated-outside-closure"
     assert not batten.sides_bear and batten.head_closure == "6411499"
-    for block in (corrugated, batten):
-        assert block.backing.startswith("strapping") and len(block.screws) == 2
+    bare = _mount("ED-STUD")  # no girt courses: the screws run up a stud
+    assert bare.backing.startswith("stud") and len({x for x, _z in bare.screws}) == 1
+    assert corrugated.backing.startswith("strapping")
+    assert batten.backing.startswith("strapping")
+    for block in (corrugated, batten, bare):
+        assert len(block.screws) == 2
         assert not _mount_messages(block)
     messages = _mount_messages(replace(corrugated, backing=None, head_closure=None))
     assert any("closure" in m for m in messages)

@@ -64,6 +64,15 @@ def test_level_landing_rejects_an_uneven_or_missing_half():
         assert _geometry(house, replace(stair, members=members)) == [Result.FAIL]
 
 
+@pytest.mark.catlin
+def test_catlins_well_wall_ends_a_riser_board_behind_the_landing_edge(catlin_model_ro):
+    """An authored well wall, which the fixture does not have."""
+    lower = next(m for m in stair_of(catlin_model_ro, "ST-M2S").members
+                 if m.child_key == "landing-lower")
+    wall = catlin_model_ro.wall("W-M-WELL")
+    assert max(y for _x, y in wall.axis) == pytest.approx(lower.p0[1] - inch(0.75).meters)
+
+
 def test_the_lower_stair_clears_the_level_landing_framing():
     house = stair_house()
     below_stair, above_stair = stair_of(house, "ST-SPLIT"), stair_of(house, "ST-LEVEL")
