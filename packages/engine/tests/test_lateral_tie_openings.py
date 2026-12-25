@@ -24,7 +24,7 @@ def _model_with_opening(*, center=4.0, sill=0.0, height=2.0, host="W", kind="doo
         height_m=height, sill_m=sill, center_along_m=center, kind=kind,
         is_door=kind == "door", depth_m=depth)
     return SimpleNamespace(
-        walls=[wall], openings=[opening],
+        walls=[wall], openings=[opening], plan=None,
         stack_edges=[SimpleNamespace(lower_wall="LOWER", upper_wall="W")])
 
 

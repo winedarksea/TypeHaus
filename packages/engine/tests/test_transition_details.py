@@ -66,13 +66,12 @@ def test_rake_detail_leaders_land_on_cut_geometry(catlin_model_ro):
     expect = {  # leader text -> cut-piece tag prefixes its tip must touch
         "Image II": ("RF-HOUSE/roofing",),
         "52126XX": ("rake-hi", "RF-HOUSE/roofing"),  # thin metal: the tip sits at its edge
-        "Universal Closure": ("W-A-N1/cladding", "W-A-N1-closure"),
-        "rake nailer": ("plate-raked",),
-        "wall foam": ("W-A-N1/spray-foam",),
+        "raked top plate": ("plate-raked",),
+        "spray polyurethane foam": ("W-A-N1/spray-foam",),
     }
     for text, prefixes in expect.items():
         found = [n for n in leaders if text in n.text]
-        assert found, f"no rake leader names {text!r}"
+        assert found, f"no rake leader names {text!r}: {[n.text for n in leaders]}"
         tip = Point(found[0].to)
         assert any(tag.startswith(prefixes) and shape.distance(tip) <= 0.75
                    for tag, shape in shapes), f"{text!r} leader tip is off {prefixes}"

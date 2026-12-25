@@ -161,6 +161,7 @@ OPEN_ITEM_TRADES: dict[str, tuple[str, ...]] = {
     "mep.vent_termination_": ("mechanical", "plumbing"),
     "mep.deck_equipment_": ("mechanical", "electrical"),
     "code.MN_4714_": ("plumbing",),
+    "code.UPC_": ("plumbing",),
     "code.MN_1346_": ("mechanical",),
     "code.M1502": ("mechanical",),
     "code.N1103_6": ("mechanical",),
