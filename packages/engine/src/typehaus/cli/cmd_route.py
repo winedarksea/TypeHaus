@@ -41,7 +41,7 @@ def _route_cost(directory: Path) -> RouteCost:
     """Load [mep.routing] weights through checks' plain preference dict.
 
     The CLI converts them to RouteCost because checks may not import routing."""
-    from typehaus.checks import load_preferences
+    from typehaus.preferences import load_preferences
     from typehaus.routing.cost import cost_from_preferences
 
     preferences = load_preferences(directory)

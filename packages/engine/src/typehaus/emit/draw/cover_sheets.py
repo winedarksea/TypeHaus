@@ -46,8 +46,9 @@ from typehaus.emit.draw.view_index import view_index
 if TYPE_CHECKING:
     from pathlib import Path
 
-    from typehaus.checks.registry import CheckReport, Preferences
+    from typehaus.checks.registry import CheckReport
     from typehaus.jurisdictions import JurisdictionProfile
+    from typehaus.preferences import Preferences
     from typehaus.resolve.model import ResolvedModel
 
 COVER_TITLE = "Cover sheet"
@@ -87,8 +88,7 @@ def cover_inputs(model: ResolvedModel, profile: JurisdictionProfile | None,
     ``report`` gets one run here, which the engineering-register test shares.
     """
     from typehaus.checks import run_from_model
-    from typehaus.checks.registry import Preferences
-    from typehaus.checks.run import resolve_profile
+    from typehaus.preferences import Preferences, resolve_profile
 
     if profile is None:
         profile = resolve_profile(preferences or Preferences())

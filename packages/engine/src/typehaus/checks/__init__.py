@@ -20,15 +20,9 @@ from typehaus.checks.code import (  # noqa: F401 - register
     unvented_roof,
 )
 from typehaus.checks.permit import PermitChecklist, PermitChecklistItem, evaluate_permit_checklist
-from typehaus.checks.preferences_file import load_preferences
 from typehaus.checks.registry import (
     CheckContext,
     CheckReport,
-    FramingPreferences,
-    JurisdictionProfile,
-    PlumbingPreferences,
-    Preferences,
-    ReferenceUnderlay,
     ResultTally,
     Tier,
     check,
@@ -43,9 +37,8 @@ from typehaus.checks.run import (
 )
 
 __all__ = [
-    "run", "run_from_model", "build_context", "load_preferences", "run_checks", "registered",
+    "run", "run_from_model", "build_context", "run_checks", "registered",
     "check", "build_context_from_model",
-    "CheckContext", "CheckReport", "Preferences", "FramingPreferences", "PlumbingPreferences",
-    "ReferenceUnderlay", "JurisdictionProfile", "ResultTally", "Tier",
+    "CheckContext", "CheckReport", "ResultTally", "Tier",
     "PermitChecklist", "PermitChecklistItem", "evaluate_permit_checklist",
 ]

@@ -16,7 +16,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from typehaus.checks.registry import Preferences
+from typehaus.preferences import Preferences
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.room_lookup import axis_polygon

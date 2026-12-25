@@ -18,8 +18,8 @@ _BASELINE = pathlib.Path(__file__).resolve().parent / "data" / "route_scorecard.
 
 @pytest.mark.autorouter
 def test_no_scorecard_metric_regresses(request, catlin_model_ro) -> None:
-    from typehaus.checks import load_preferences
     from typehaus.cli.route_scorecard import markdown, regressions, run_scorecard
+    from typehaus.preferences import load_preferences
     from typehaus.routing.cost import cost_from_preferences
 
     cost = cost_from_preferences(load_preferences(CATLIN).mep.routing)

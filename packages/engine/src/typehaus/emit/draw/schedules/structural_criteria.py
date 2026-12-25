@@ -24,8 +24,8 @@ from typehaus.resolve.roof_snow import flat_roof_snow_psf, roof_snow_thermal_fac
 from typehaus.wind import wind_basis
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
-    from typehaus.checks.registry import Preferences
     from typehaus.jurisdictions import JurisdictionProfile
+    from typehaus.preferences import Preferences
 
 #: The items the cells cite.
 CRITERIA, SITE_TABLE = "structure.criteria", "structure.r301_2"

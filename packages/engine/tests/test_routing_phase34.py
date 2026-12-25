@@ -80,7 +80,7 @@ def test_the_catlin_erv_trunk_is_undersized_and_the_engine_now_says_so(catlin_mo
 
 
 def test_the_house_states_its_own_design_rate():
-    from typehaus.checks import load_preferences
+    from typehaus.preferences import load_preferences
     from typehaus.resolve.duct_sizing import friction_rate_from_preferences
 
     table = load_preferences(Path("houses/catlin")).mep.routing

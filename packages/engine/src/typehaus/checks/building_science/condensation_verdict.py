@@ -25,8 +25,8 @@ from typehaus.model.assembly import Assembly, Layer
 from typehaus.model.plan import Library
 
 if TYPE_CHECKING:
-    from typehaus.checks.registry import Preferences
     from typehaus.model.site import Site
+    from typehaus.preferences import Preferences
 
 R806_5_CHECK_ID = "code.R806_5_unvented_roof"
 

@@ -18,8 +18,8 @@ from typehaus.source import load_plan
 
 def _findings(model, check_id: str):
     import typehaus.checks.mep  # noqa: F401 - registers the mep checks
-    from typehaus.checks.registry import (CheckContext, JurisdictionProfile, Preferences,
-                                          registered)
+    from typehaus.checks.registry import CheckContext, Preferences, registered
+    from typehaus.jurisdictions import JurisdictionProfile
 
     fn = next(fn for cid, fn in registered() if cid == check_id)
     return fn(CheckContext(

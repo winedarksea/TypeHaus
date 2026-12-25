@@ -9,16 +9,16 @@ import pytest
 from _helpers import HOUSES, copy_house
 from typer.testing import CliRunner
 
-from typehaus.checks import load_preferences
-from typehaus.checks.registry import (
+from typehaus.checks.registry import Preferences
+from typehaus.cli.app import app
+from typehaus.findings import HouseInputError
+from typehaus.preferences import (
     FramingPreferences,
     MepPreferences,
     PlumbingPreferences,
-    Preferences,
     StructuralPreferences,
+    load_preferences,
 )
-from typehaus.cli.app import app
-from typehaus.findings import HouseInputError
 
 
 @pytest.fixture

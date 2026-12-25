@@ -36,8 +36,8 @@ from typehaus.emit.draw.view_index import view_index
 from typehaus.resolve.model import ResolvedModel
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
-    from typehaus.checks.registry import Preferences
     from typehaus.jurisdictions import JurisdictionProfile
+    from typehaus.preferences import Preferences
 
 
 def structural_specifications(model: ResolvedModel) -> list[tuple[str, list[str]]]:

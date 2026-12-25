@@ -31,7 +31,7 @@ def _preferences():
     reports as UNKNOWN and which would mask every arithmetic assertion below. Catlin
     authors one; the oracle is worked against the real house.
     """
-    from typehaus.checks.run import load_preferences
+    from typehaus.preferences import load_preferences
 
     return load_preferences(CATLIN)
 

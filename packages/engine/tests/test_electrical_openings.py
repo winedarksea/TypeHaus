@@ -6,8 +6,9 @@ from math import hypot
 import pytest
 
 from typehaus.checks.mep.electrical_openings import wall_device_opening
-from typehaus.checks.registry import CheckContext, JurisdictionProfile, Preferences
+from typehaus.checks.registry import CheckContext, Preferences
 from typehaus.findings import Result, Severity
+from typehaus.jurisdictions import JurisdictionProfile
 from typehaus.model import DeviceKind, ElectricalDevice, Mount, MountKind, PlanModel, m, pt
 from typehaus.resolve.device_boxes import ResolvedDeviceBox
 from typehaus.resolve.model import (

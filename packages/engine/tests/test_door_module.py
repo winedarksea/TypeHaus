@@ -153,7 +153,7 @@ def test_catlin_carries_exactly_one_decided_advisory(catlin_model):
     each finding is suppressed BY TAG with its reason written beside it, not because the
     check was silenced. The owner accepted the last seven UNKNOWNs on 2026-09-26, so none
     survive; the check still runs and still passes everything else."""
-    from typehaus.checks.run import load_preferences
+    from typehaus.preferences import load_preferences
 
     prefs = load_preferences(Path(catlin_model.plan.source_root))
     report = run_from_model(catlin_model, [], preferences=prefs, only=_CID)
@@ -222,7 +222,7 @@ BLANKET_SUPPRESSIONS: frozenset[str] = frozenset()
 def test_the_house_file_parses_the_tag_form():
     """``load_preferences`` passes the strings through untouched, so a `:`-form entry in
     ``preferences.toml`` reaches the registry as written."""
-    from typehaus.checks.run import load_preferences
+    from typehaus.preferences import load_preferences
 
     prefs = load_preferences(Path("houses/catlin"))
     assert any(":" in entry for entry in prefs.suppressed)

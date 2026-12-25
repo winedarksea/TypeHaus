@@ -12,7 +12,6 @@ from dataclasses import replace
 from difflib import get_close_matches
 from typing import TYPE_CHECKING
 
-from typehaus.checks.print_layout import PrintLayoutError, SheetLayout
 from typehaus.emit.draw.callouts import detail_view_id, sheet_sort_key
 from typehaus.emit.draw.detail_derive import derive_detail_slices
 from typehaus.emit.draw.paper import scale_for_label
@@ -20,9 +19,10 @@ from typehaus.emit.draw.pdf_navigation import DISCIPLINES
 from typehaus.emit.draw.sheet_sets import in_set, is_number_prefix, named
 from typehaus.emit.draw.sheet_spec import SheetSpec, SheetView
 from typehaus.emit.draw.view_index import ViewIndex, ViewRef
+from typehaus.preferences.print_layout import PrintLayoutError, SheetLayout
 
 if TYPE_CHECKING:
-    from typehaus.checks.registry import Preferences
+    from typehaus.preferences import Preferences
 
 _COVER = "general.cover"
 _ORDER = {letter: place for place, letter in enumerate(DISCIPLINES)}

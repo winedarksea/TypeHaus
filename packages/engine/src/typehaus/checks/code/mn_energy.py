@@ -15,11 +15,12 @@ from dataclasses import dataclass
 
 from typehaus.analysis import assembly_r_value
 from typehaus.checks.code.mn_energy_walls import insulation_r, r_text, wood_wall_verdict
-from typehaus.checks.registry import CheckContext, Preferences, Tier, check
+from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result, Severity
 from typehaus.jurisdictions import PrescriptiveEnvelope
 from typehaus.jurisdictions.minnesota import MN_ZONE_6
 from typehaus.model.plan import PlanModel
+from typehaus.preferences import Preferences
 from typehaus.resolve.envelope_geometry import envelope_geometry
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.solid_categories import is_pour_slab

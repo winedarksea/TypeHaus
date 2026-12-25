@@ -33,10 +33,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from typehaus.checks import Preferences, load_preferences
 from typehaus.findings import Finding, Severity
 from typehaus.model.plan import PlanModel
 from typehaus.model.remap import MutationResult
+from typehaus.preferences import Preferences, load_preferences
 from typehaus.resolve import resolve, resolve_preview
 from typehaus.resolve.model import ResolvedModel
 from typehaus.server.build_failure import BUILD_ERRORS, failure_finding

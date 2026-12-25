@@ -1,6 +1,6 @@
 """Every leaf package in the engine, and the one file that says so.
 
-Five packages are leaves, each for its own stated reason, and each rule used to live in its
+Several packages are leaves, each for its own stated reason, and each rule used to live in its
 own module: ``routing``/``engineering``/``analytical``, ``schedule``, ``joints``,
 ``hardware``. Four modules, four copies of the same AST walk, and — because the two
 "nothing upstream reaches for me" sweeps each re-parse ``checks``/``resolve``/``takeoff``/
@@ -63,6 +63,8 @@ _ALLOWED: dict[str, set[str]] = {
     # Places as data. ``engineering`` only to ask whether a kind has a calculation, which is
     # what makes its permit line gate.
     "jurisdictions": {"findings", "model", "engineering", "jurisdictions"},
+    # A house's settings, read by the checks and by every surface that shows a result.
+    "preferences": {"findings", "jurisdictions", "preferences"},
     # ``loads`` is a top-level leaf of published design loads, the same class of thing as
     # ``wind``/``wind_tables``: pure data both ``checks`` and ``engineering`` must read, and
     # neither may import the other to get it. Added 2026-09-18, when the deck design load

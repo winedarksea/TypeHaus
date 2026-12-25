@@ -20,7 +20,7 @@ from typehaus.model.site import MonthlyNormal
 from typehaus.quantities import rsi
 
 if TYPE_CHECKING:  # only for the annotation; the physics needs no check-registry import
-    from typehaus.checks.registry import Preferences
+    from typehaus.preferences import Preferences
 
 MONTH_NAMES = ("January", "February", "March", "April", "May", "June", "July",
                "August", "September", "October", "November", "December")

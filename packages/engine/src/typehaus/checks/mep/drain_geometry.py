@@ -288,7 +288,7 @@ def drain_slope_margin(ctx: CheckContext) -> list[Finding]:
     runs on catlin as invisible as they were before.
 
     ADVISORY, and the docstring of
-    :attr:`~typehaus.checks.registry.MepPreferences.min_drain_slope_margin_in_per_ft` says
+    :attr:`~typehaus.preferences.MepPreferences.min_drain_slope_margin_in_per_ft` says
     plainly that the threshold is not a code number. The code's number is the minimum, which
     this check never restates — it takes it from ``resolve/mep_slope.py``, the same owner
     ``mep.drain_slope`` and ``routing/gravity`` read, so the three cannot disagree about what

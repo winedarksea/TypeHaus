@@ -10,12 +10,13 @@ pytest.importorskip("matplotlib")
 
 
 def test_a_house_with_no_print_options_prints_an_ordered_set_that_cites_only_itself():
-    from typehaus.checks import load_preferences, run_from_model
+    from typehaus.checks import run_from_model
     from typehaus.emit.draw.house_layout import index_of
     from typehaus.emit.draw.paper import ARCH_D
     from typehaus.emit.draw.print_report import collect_issues
     from typehaus.emit.draw.sheet_writer import set_paper
     from typehaus.emit.draw.sheets import build_sheet_index
+    from typehaus.preferences import load_preferences
     from typehaus.resolve import resolve
     from typehaus.source import load_plan
 

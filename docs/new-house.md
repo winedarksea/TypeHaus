@@ -98,7 +98,7 @@ Leave out a key to take the default. A misspelled key is an error.
 | `[print]` | sheet grouping and stamps ([permit-prints.md](permit-prints.md)) |
 | `[[underlay]]` | a scanned drawing shown behind a floor plan |
 
-Every key and its default is in `packages/engine/src/typehaus/checks/registry.py`
+Every key and its default is in `packages/engine/src/typehaus/preferences/model.py`
 (`Preferences` and the classes above it).
 
 ## 6. Files to add when you need them

@@ -59,7 +59,7 @@ def test_the_sheet_reads_as_drawing_notes(catlin_model_ro, profile):
     """No element or assembly tag, file name, check id or engine word prints."""
     import re
 
-    from typehaus.checks.run import load_preferences
+    from typehaus.preferences import load_preferences
 
     text = "\n".join(_lines(structural_note_blocks(catlin_model_ro, profile,
                                                    load_preferences(CATLIN))))
@@ -94,12 +94,12 @@ def test_only_the_jurisdictions_own_columns_print(catlin_model_ro, profile):
 
 def test_flat_roof_snow_reads_ct_per_roof(catlin_model_ro, profile):
     """The unheated garage and open canopy are 42 psf at C_t 1.2, the house 35 at 1.0."""
-    from typehaus.checks.run import load_preferences
     from typehaus.emit.draw.roof_framing_level import roof_frame
     from typehaus.emit.draw.roof_framing_notes import roof_framing_notes
     from typehaus.emit.draw.roof_framing_schedule import truss_schedule
     from typehaus.emit.draw.roofframingplan import build_roof_framing_plan
     from typehaus.emit.draw.structural_common import roof_snow_drift
+    from typehaus.preferences import load_preferences
 
     prefs = load_preferences(CATLIN)
     rows = dict(design_criteria_table(catlin_model_ro, profile, prefs).rows)

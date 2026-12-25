@@ -128,7 +128,7 @@ def test_light_run_materials_splits_the_blended_length_into_order_lines(catlin_m
 def test_every_supply_is_sized_at_125_percent_of_what_it_drives(catlin_model):
     from _helpers import CATLIN
 
-    from typehaus.checks.run import load_preferences
+    from typehaus.preferences import load_preferences
 
     suppressed = load_preferences(CATLIN).suppressed
     supplies = light_run_takeoff(catlin_model)["supplies"]

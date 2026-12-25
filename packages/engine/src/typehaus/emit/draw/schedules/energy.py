@@ -32,7 +32,7 @@ from typehaus.emit.draw.view_index import view_index
 from typehaus.resolve.model import ResolvedModel
 
 if TYPE_CHECKING:  # pragma: no cover — annotations only
-    from typehaus.checks.registry import Preferences
+    from typehaus.preferences import Preferences
 
 _SF_PER_M2 = 10.763910416709722
 
@@ -90,7 +90,7 @@ def energy_blocks(model: ResolvedModel,
     """G-004 — compliance path, the prescriptive envelope, glazing and air leakage."""
     from typehaus.checks.building_science.wwr import wwr_summary
     from typehaus.checks.code.mn_energy import air_leakage_summary
-    from typehaus.checks.registry import Preferences
+    from typehaus.preferences import Preferences
 
     prefs = preferences if preferences is not None else Preferences()
     rows = _table_rows(model)

@@ -115,8 +115,9 @@ __all__ = [
 ]
 
 if TYPE_CHECKING:
-    from typehaus.checks.registry import CheckReport, Preferences
+    from typehaus.checks.registry import CheckReport
     from typehaus.jurisdictions import JurisdictionProfile
+    from typehaus.preferences import Preferences
 
 
 def build_sheet_index(model: ResolvedModel,
@@ -221,9 +222,9 @@ def _every(model: ResolvedModel, preferences: Preferences | None,
 def house_sheets(model: ResolvedModel) -> list[SheetSpec]:
     """``_every`` for a caller outside a print, off the house's own preferences and with no
     check run. A layout that cannot be printed reads as none: ``haus print`` reports it."""
-    from typehaus.checks.print_layout import PrintLayoutError
-    from typehaus.checks.run import load_preferences, resolve_profile
     from typehaus.engineering.registry import has_items
+    from typehaus.preferences import load_preferences, resolve_profile
+    from typehaus.preferences.print_layout import PrintLayoutError
 
     root = getattr(model.plan, "source_root", None)
     try:
@@ -332,8 +333,7 @@ def write_permit_set(model: ResolvedModel, output: Path,
     """
     from matplotlib.backends.backend_pdf import PdfPages
 
-    from typehaus.checks.registry import Preferences
-    from typehaus.checks.run import resolve_profile
+    from typehaus.preferences import Preferences, resolve_profile
 
     # The set is composed against one jurisdiction, and it has to be the same one the
     # checklist gate used — not "mn-2020" spelled out again on the cover and in the notes.

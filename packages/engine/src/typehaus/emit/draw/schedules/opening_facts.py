@@ -57,10 +57,10 @@ def _code_facts(model: ResolvedModel) -> CodeFacts:
     from typehaus.checks.code.mn_residential.fire_separation import garage_dwelling_doors
     from typehaus.checks.code.mn_residential.foam_plastic import exposed_foam_reports
     from typehaus.checks.code.mn_residential.glazing import safety_glazing_clauses
-    from typehaus.checks.print_layout import PrintLayoutError
-    from typehaus.checks.registry import CheckContext, Preferences
-    from typehaus.checks.run import load_preferences, resolve_profile
+    from typehaus.checks.registry import CheckContext
     from typehaus.model.enums import Occupancy
+    from typehaus.preferences import Preferences, load_preferences, resolve_profile
+    from typehaus.preferences.print_layout import PrintLayoutError
 
     root = model.plan.source_root
     try:

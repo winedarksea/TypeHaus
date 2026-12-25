@@ -332,12 +332,8 @@ def test_the_veneer_is_one_wythe_and_the_cavity_is_clear(catlin_brick_model_ro):
 def _assembly_findings(assembly):
     """``integrity.assembly_layers`` over a one-assembly plan built round ``assembly``."""
     import typehaus.checks.integrity  # noqa: F401 - registers the integrity checks
-    from typehaus.checks.registry import (
-        CheckContext,
-        JurisdictionProfile,
-        Preferences,
-        registered,
-    )
+    from typehaus.checks.registry import CheckContext, Preferences, registered
+    from typehaus.jurisdictions import JurisdictionProfile
 
     class _Library:
         assemblies = (assembly,)

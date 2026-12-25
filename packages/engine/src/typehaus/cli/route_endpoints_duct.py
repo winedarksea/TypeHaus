@@ -151,6 +151,6 @@ def _friction_rate(model: ResolvedModel) -> float:
     root = getattr(model.plan, "source_root", None)
     if root is None:
         return DEFAULT_FRICTION_IN_WG_PER_100FT
-    from typehaus.checks import load_preferences
+    from typehaus.preferences import load_preferences
 
     return friction_rate_from_preferences(load_preferences(Path(root)).mep.routing)

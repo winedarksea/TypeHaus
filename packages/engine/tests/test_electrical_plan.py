@@ -362,7 +362,7 @@ def test_the_three_lighting_checks_pass_on_the_catlin_house(catlin_model):
 
     from typehaus.checks import run_from_model
     from typehaus.checks.registry import Tier
-    from typehaus.checks.run import load_preferences
+    from typehaus.preferences import load_preferences
 
     # Graded unsuppressed, then only the house's own [checks] suppress keys are excused
     # (e.g. the owner-accepted MITTLED supply), so nothing else can hide behind them.

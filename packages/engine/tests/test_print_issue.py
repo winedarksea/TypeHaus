@@ -64,10 +64,10 @@ def test_the_cover_repeats_the_title_blocks_engineering_line(catlin_model_ro, mo
     import matplotlib.pyplot as plt
 
     from typehaus.checks.registry import Preferences
-    from typehaus.checks.run import resolve_profile
     from typehaus.emit.draw.cover_sheets import plan_cover
     from typehaus.emit.draw.schedules.cover import _status_block
     from typehaus.emit.draw.title_block import set_issue_status
+    from typehaus.preferences import resolve_profile
 
     sealed = PermitChecklist("p", (_item("w", "retaining_wall/W-1", Freshness.FRESH),))
     monkeypatch.setattr("typehaus.checks.evaluate_permit_checklist", lambda *_: sealed)

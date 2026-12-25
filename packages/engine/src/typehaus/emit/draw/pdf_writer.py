@@ -61,7 +61,7 @@ _MIN_FIG = (5.0, 4.0)
 class Underlay:
     """A reference raster drawn *under* a scene, placed in metres in the model frame.
 
-    The pipeline's own ``ReferenceUnderlay`` (``checks/registry.py``) is preferences data —
+    The pipeline's own ``ReferenceUnderlay`` (``preferences/model.py``) is preferences data —
     a house-relative path plus a storey tag. This is the resolved, drawable form: an
     absolute image and a rectangle. Keeping them separate is what lets the drawing layer
     stay independent of the checks package.

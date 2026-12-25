@@ -15,10 +15,10 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 from urllib.parse import quote
 
-from typehaus.checks.registry import Preferences
 from typehaus.emit.trade_rules import CANVAS_DOMAIN_TRADE
 from typehaus.findings import Finding
 from typehaus.model.canvas import canvas_object_types, resolved_canvas_objects
+from typehaus.preferences import Preferences
 from typehaus.resolve import site_earth
 from typehaus.resolve.geometry_countertops import slab_hosts
 from typehaus.resolve.model import ResolvedModel
@@ -151,8 +151,8 @@ def _building_science(
     )
     from typehaus.checks.building_science.wwr import analyze_wwr
     from typehaus.checks.registry import CheckContext
-    from typehaus.checks.run import resolve_profile
     from typehaus.energy import estimate_block_load
+    from typehaus.preferences import resolve_profile
 
     ctx = CheckContext(plan=model.plan, model=model, preferences=preferences,
                        profile=resolve_profile(preferences))

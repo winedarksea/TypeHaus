@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from typehaus.checks.registry import Preferences
+from typehaus.preferences import Preferences
 from typehaus.resolve.geometry import light_run_parts
 from typehaus.resolve.led_sections import cap_pieces, run_pieces
 from typehaus.resolve.model import ResolvedModel

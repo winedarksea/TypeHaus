@@ -66,7 +66,7 @@ def test_catlin_payload_follows_the_check(catlin_model_ro) -> None:
     """EXT_2X6 passes the gate with a cold-snap note; ROOF is deferred to R806.5."""
     from conftest import CATLIN
 
-    from typehaus.checks import load_preferences
+    from typehaus.preferences import load_preferences
     from typehaus.server.model_json_document import _building_science
 
     science = _building_science(catlin_model_ro, load_preferences(CATLIN))

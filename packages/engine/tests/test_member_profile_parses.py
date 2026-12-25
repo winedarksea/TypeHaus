@@ -20,14 +20,9 @@ from __future__ import annotations
 
 import pytest
 
-from typehaus.checks.registry import (
-    CheckContext,
-    JurisdictionProfile,
-    Preferences,
-    Tier,
-    registered,
-)
+from typehaus.checks.registry import CheckContext, Preferences, Tier, registered
 from typehaus.findings import Result
+from typehaus.jurisdictions import JurisdictionProfile
 from typehaus.quantities import inch
 from typehaus.resolve.framing import profiles
 from typehaus.resolve.framing.profiles import (

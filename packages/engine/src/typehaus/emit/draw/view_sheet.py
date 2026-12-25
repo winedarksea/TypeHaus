@@ -13,7 +13,6 @@ from dataclasses import dataclass, replace
 from types import SimpleNamespace
 from typing import TYPE_CHECKING
 
-from typehaus.checks.print_layout import PrintLayoutError
 from typehaus.emit.draw.callouts import link_callouts
 from typehaus.emit.draw.detail_clipped import report_clipped
 from typehaus.emit.draw.dimension_rows import dimension_reserve
@@ -50,6 +49,7 @@ from typehaus.emit.draw.view_caption import Caption, draw_caption
 from typehaus.emit.draw.view_notes import dedupe_notes, draw_notes
 from typehaus.emit.draw.view_pack import GAP_IN, pack
 from typehaus.emit.draw.view_tables import flow, place, shared_blocks
+from typehaus.preferences.print_layout import PrintLayoutError
 
 if TYPE_CHECKING:
     from typehaus.emit.draw.sheet_spec import SheetView

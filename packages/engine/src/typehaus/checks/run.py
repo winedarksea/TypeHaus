@@ -6,14 +6,7 @@ from collections.abc import Iterable
 from dataclasses import replace
 from pathlib import Path
 
-from typehaus.checks.preferences_file import load_preferences
-from typehaus.checks.registry import (
-    CheckContext,
-    CheckReport,
-    Preferences,
-    Tier,
-    run_checks,
-)
+from typehaus.checks.registry import CheckContext, CheckReport, Tier, run_checks
 from typehaus.checks.soil import site_soil_basis, site_soil_class
 from typehaus.engineering import (
     EngineeringContext,
@@ -22,21 +15,9 @@ from typehaus.engineering import (
     load_register,
 )
 from typehaus.findings import Finding
-from typehaus.jurisdictions import DEFAULT_PROFILE_NAME, JurisdictionProfile, get_profile
 from typehaus.model.plan import PlanModel
+from typehaus.preferences import Preferences, load_preferences, resolve_profile
 from typehaus.resolve import ResolvedModel, resolve
-
-
-def resolve_profile(preferences: Preferences,
-                    explicit: str | None = None) -> JurisdictionProfile:
-    """Pick the jurisdiction, in precedence order: explicit flag > preferences.toml > default.
-
-    This lets a house state its own jurisdiction via ``preferences.toml``'s ``jurisdiction``
-    key, which ``haus new`` already writes, without needing an explicit flag at every call
-    site.
-    """
-    name = explicit or preferences.jurisdiction or DEFAULT_PROFILE_NAME
-    return get_profile(name)
 
 
 def build_engineering(model: ResolvedModel, prefs: Preferences, house_dir: Path | None,
@@ -44,8 +25,7 @@ def build_engineering(model: ResolvedModel, prefs: Preferences, house_dir: Path 
                       soil_basis: object = None,
                       seismic_design_category: str | None = None,
                       irc_year: int | None = None,
-                      ) -> tuple[EngineeringResults,
-                                                          EngineeringRegister]:
+                      ) -> tuple[EngineeringResults, EngineeringRegister]:
     """The suite's result map and the house's seal register, for one CheckContext.
 
     One construction point, called from both context builders below, so ``haus check``,
