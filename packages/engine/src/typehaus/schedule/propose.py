@@ -18,10 +18,10 @@ model and never will be.
 
 from __future__ import annotations
 
-import json
 from typing import Any
 
 from typehaus.emit.trades import TRADES
+from typehaus.takeoff.toml_text import toml_string
 
 #: Constraint labels worth proposing per trade. Judgement, authored once, and deliberately
 #: not derived: nothing in a geometry model says a crane needs booking.
@@ -245,19 +245,19 @@ def _globs(tags: tuple[str, ...]) -> tuple[str, ...]:
 
 def _toml(proposal: dict[str, Any]) -> str:
     """Ready to paste. Sorted, quoted, and carrying nothing the owner did not ask for."""
-    lines = [f"[visits.{json.dumps(proposal['slug'])}]",
-             f"label = {json.dumps(proposal['label'])}"]
-    rows = ", ".join(json.dumps(f"{row['section']}:{row['key']}")
+    lines = [f"[visits.{toml_string(proposal['slug'])}]",
+             f"label = {toml_string(proposal['label'])}"]
+    rows = ", ".join(toml_string(f"{row['section']}:{row['key']}")
                      for row in proposal["rows"])
     lines.append(f"rows = [{rows}]")
     if proposal["element_tags"]:
-        tags = ", ".join(json.dumps(tag) for tag in proposal["element_tags"])
+        tags = ", ".join(toml_string(tag) for tag in proposal["element_tags"])
         lines.append(f"element_tags = [{tags}]")
     if proposal["depends_on"]:
-        deps = ", ".join(json.dumps(dep) for dep in proposal["depends_on"])
+        deps = ", ".join(toml_string(dep) for dep in proposal["depends_on"])
         lines.append(f"depends_on = [{deps}]")
     lines.append("constraints = [")
-    lines.extend(f"  {{ label = {json.dumps(label)} }},"
+    lines.extend(f"  {{ label = {toml_string(label)} }},"
                  for label in proposal["constraints"])
     lines.append("]")
     return "\n".join(lines)

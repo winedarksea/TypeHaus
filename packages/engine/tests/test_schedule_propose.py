@@ -94,3 +94,14 @@ def test_the_parsed_proposal_is_accepted_by_the_loader(tmp_path) -> None:
 def test_propose_all_skips_packages_with_nothing_to_split() -> None:
     out = propose_all([_ITEM, _item([("framing", "stud")], ["W-M-1"], trade="framing")])
     assert set(out) == {"task/concrete/building"}
+
+
+def test_a_proposed_split_with_an_emoji_label_is_still_toml() -> None:
+    """``json.dumps`` wrote a surrogate pair, which TOML refuses."""
+    import tomllib
+
+    from typehaus.schedule.propose import _toml
+
+    text = _toml({"slug": "a/b", "label": "footing \U0001f3d7", "rows": [],
+                  "element_tags": [], "depends_on": [], "constraints": []})
+    assert tomllib.loads(text)["visits"]["a/b"]["label"] == "footing \U0001f3d7"
