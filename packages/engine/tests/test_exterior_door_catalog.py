@@ -430,3 +430,11 @@ def test_sheltered_sunken_arch_has_no_stock_head_flashing(catlin_model_ro):
     assert not placement.specification.catalog_installation.stock_head_flashing
     assert not any(s.name.startswith("stock-head-flashing-") for s in placement.sections)
     assert not any("head flashing" in message for message in opening.doorway.unknown)
+
+
+def test_a_bed_face_coating_states_its_thickness():
+    stated = dict(support_kind="foam_bed", foam_rated_psi=40.0,
+                  bed_face_coating_material_ref="coat")
+    with pytest.raises(ValueError, match="positive thickness"):
+        _catalog(**stated)
+    assert _catalog(**stated, bed_face_coating_thickness=inch(0.125))

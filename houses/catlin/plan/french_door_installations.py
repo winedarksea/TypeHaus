@@ -52,6 +52,9 @@ _SUNKEN_TREAD = dict(
     support_width=inch(5.5), support_depth=inch(4.06), foam_rated_psi=60.0,
     # The curb's Tuff II coat over the bed's open front face (owner, 2026-12-25).
     bed_face_coating_material_ref='foundation-coating-acrylic-tinted',
+    # Styro's Tuff II instructions: a second pass "to a 1/8\" total thickness"
+    # (images.homedepot-static.com/catalog/pdfImages/b1/b122cd92-95b0-4e8c-bdec-98b0d873d6ab.pdf).
+    bed_face_coating_thickness=inch(0.125),
     bearing_plate_material_ref='frp-bearing-plate', bearing_plate_thickness=inch(0.25),
     approach_profiled_underside=True,
     approach_material_ref='trex-enhance-basics', approach_thickness=inch(0.94),

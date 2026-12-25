@@ -129,7 +129,7 @@ class ExteriorDoorCatalogInstallation(HausModel):
     foam_course_depth: Length = inch(1)
     # foam_bed: a coating over the bed course's open front face; none stated, none drawn or billed.
     bed_face_coating_material_ref: str | None = None
-    bed_face_coating_thickness: Length = inch(0.125)
+    bed_face_coating_thickness: Length | None = None  # required with a material
     # The water layer under the approach; the pan's own membrane when not stated.
     apron_material_ref: str | None = None
     # foam_bed: the sheet runs this far back under the pan, which laps over it (shingled, no
@@ -224,7 +224,8 @@ class ExteriorDoorCatalogInstallation(HausModel):
         if self.drain_slab_clearance.meters <= 0:
             raise ValueError("the slab drip clearance must be positive")
         if self.bed_face_coating_material_ref and (
-                self.support_kind != "foam_bed" or self.bed_face_coating_thickness.meters <= 0):
+                self.support_kind != "foam_bed" or self.bed_face_coating_thickness is None
+                or self.bed_face_coating_thickness.meters <= 0):
             raise ValueError("a bed face coating needs a foam bed and a positive thickness")
         if self.sheet_lap_under_pan.meters <= 0 or self.box_side_joint_width.meters <= 0:
             raise ValueError("sheet lap and box-side joint must be positive")
