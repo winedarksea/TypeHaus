@@ -888,7 +888,7 @@ def _base_moments(ctx: EngineeringContext) -> tuple[dict[str, BaseCase], dict[st
     larger.
     """
     from typehaus.engineering.balcony_wind import ft as _bw_ft
-    from typehaus.engineering.deck_edge import GUARD_REQUIRED_ABOVE_FT
+    from typehaus.engineering.deck_edge import guard_gap
     from typehaus.engineering.deck_moment import DeckShare, base_case
     from typehaus.engineering.deck_tie_basis import deck_wind, wall_ties
     from typehaus.engineering.roof_moment import roof_base_moments
@@ -927,13 +927,11 @@ def _base_moments(ctx: EngineeringContext) -> tuple[dict[str, BaseCase], dict[st
         # Fascia, guards and q_h are this deck's own (`deck_edge`): `deck_tie_basis.deck_wind`,
         # which this and the tie record both read.
         wind = deck_wind(ctx, deck)
-        if wind is None or (not wind.guards
-                            and wind.top_ft - wind.ground_ft > GUARD_REQUIRED_ABOVE_FT):
+        gap = ("a site wind basis and a resolved deck sheet" if wind is None
+               else guard_gap(deck, wind))
+        if wind is None or gap:
             gaps.update(dict.fromkeys(columns, (
-                f"the lateral case of {deck.tag}, which stands on its cast columns alone: "
-                + ("a site wind basis and a resolved deck sheet" if wind is None else
-                   f"no Railing stands on its sheet, {wind.top_ft - wind.ground_ft:.1f}' above "
-                   f"the ground, so its guard load (IRC R301.5) and wind height are not known"))))
+                f"the lateral case of {deck.tag}, which stands on its cast columns alone: {gap}")))
             continue
         guard = max(wind.guards, key=lambda g: _bw_ft(g.base_elevation) + _bw_ft(g.height),
                     default=None)

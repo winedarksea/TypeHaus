@@ -13,6 +13,8 @@ from typehaus.engineering.registry import EngineeringContext
 from typehaus.model import (
     Assembly,
     Beam,
+    Connector,
+    ConnectorKind,
     DeckLayer,
     FloorSystem,
     JoistSpec,
@@ -70,6 +72,13 @@ def cast_deck(top_ft: float = 7.0, with_guard: bool = True) -> tuple:
                                         bearing_refs=("BM-S", "BM-N")))
     rail = (guard("RL-DECK-1", top_ft + 0.125),) if with_guard else ()
     return (*nodes, *columns, *beams, deck, *rail)
+
+
+def wall_ties() -> tuple:
+    """An HL43HDG angle, heel along the wall, tying each deck beam to the box's east wall."""
+    return tuple(Connector(uid=f"CN{name:0>8}", tag=f"CN-{name}", kind=ConnectorKind.HURRICANE_TIE,
+                           position=pt(ft(40), ft(y)), size="HL43HDG", axis="y",
+                           connects=(f"BM-{name}", "W-2")) for name, y in (("S", 0), ("N", 8)))
 
 
 def context(*elements, **fields) -> EngineeringContext:

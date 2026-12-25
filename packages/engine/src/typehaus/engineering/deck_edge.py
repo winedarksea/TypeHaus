@@ -111,6 +111,16 @@ def guards_on(plan: Any, model: Any, deck: Any) -> list[Any]:
     return out
 
 
+def guard_gap(deck: Any, wind: Any) -> str | None:
+    """What is missing where a deck needs a guard and none stands on its sheet: its 200 lb load
+    and the height the wind is read at. ``wind`` is that deck's ``deck_tie_basis.DeckWind``."""
+    height = wind.top_ft - wind.ground_ft
+    if wind.guards or height <= GUARD_REQUIRED_ABOVE_FT:
+        return None
+    return (f"no guard stands on the sheet of {deck.tag}, {height:.1f}' above the ground, so its "
+            f"guard load (IRC R301.5) and wind height are not known")
+
+
 def _longest_fascia(plan: Any, sheet: Any, surface: float) -> Any | None:
     """A two-point run is a drip or a flashing edge, not the outline of a deck."""
     from typehaus.model.trim import Fascia

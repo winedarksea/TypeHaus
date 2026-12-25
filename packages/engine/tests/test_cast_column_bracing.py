@@ -4,7 +4,7 @@ not catlin (``engineering/deck_edge.py``, ``deck_post_unbraced.py``)."""
 from __future__ import annotations
 
 import pytest
-from _cast_deck_plan import cast_deck, column, context, guard
+from _cast_deck_plan import cast_deck, column, context, guard, wall_ties
 
 from typehaus.engineering.balcony_wind import guard_band
 from typehaus.engineering.deck_edge import guards_on
@@ -37,9 +37,22 @@ def test_a_high_deck_with_no_guard_names_it_and_a_low_one_needs_none() -> None:
     record = {r.key: r for r in compute(context(
         *cast_deck(with_guard=False), guard("RL-UNDER-2", 0.1)))}["PT-SW"]
     assert record.status is Status.INCOMPLETE
-    assert "no Railing stands on its sheet" in record.missing[0]
+    assert "no guard stands on the sheet of FS-DECK" in record.missing[0]
     low = _piers(context(*cast_deck(top_ft=2.0, with_guard=False)))["PT-SW"]
     assert low.lateral_system and low.guard_base_moment_lb_ft == 0.0
+
+
+def test_a_tied_deck_names_its_missing_guard_too() -> None:
+    from typehaus.engineering.deck_tie import compute
+
+    (guarded,) = compute(context(*cast_deck(), *wall_ties()))
+    assert guarded.status is Status.OK
+    assert any(s.name == "tie interaction, guard" for s in guarded.limit_states)
+    (bare,) = compute(context(*cast_deck(with_guard=False), *wall_ties()))
+    assert bare.status is Status.INCOMPLETE
+    assert "no guard stands on the sheet of FS-DECK" in bare.missing[0]
+    (low,) = compute(context(*cast_deck(top_ft=2.0, with_guard=False), *wall_ties()))
+    assert low.status is Status.OK
 
 
 def test_a_lone_column_is_incomplete_and_a_held_one_names_its_holder() -> None:

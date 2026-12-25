@@ -41,6 +41,7 @@ from typing import Any
 
 from typehaus.engineering import deck_tie_anchor as anchor
 from typehaus.engineering import deck_tie_working as W  # noqa: N812
+from typehaus.engineering.deck_edge import guard_gap
 from typehaus.engineering.deck_tie_basis import (
     DeckWind,
     Load,
@@ -340,6 +341,8 @@ def _one(ctx: EngineeringContext, deck: Any) -> EngineeringRecord:
     if wind is None:
         missing.append(f"posts under {deck.tag} and a site wind basis: the deck's own "
                        "storey shear starts there")
+    elif gap := guard_gap(deck, wind):
+        missing.append(gap)
     if missing or wind is None:
         return _record(ident, deck.tag, tags, Status.INCOMPLETE, states, inputs, missing,
                        f"{deck.tag}: the tie cannot be graded")
