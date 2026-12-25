@@ -44,7 +44,7 @@ CIRCUITS = (
             description="Small-appliance circuit 2 (NEC 210.11(C)(1))"),
     # The dishwasher off the small-appliance circuits (210.52(B)(2)); GFCI by 210.8(D).
     Circuit(tag="CKT-DW", slot=12, panel_ref=_PANEL, breaker_amps=20, poles=1,
-            afci=True, gfci=True, nema="5-20R", description="Dishwasher"),
+            afci=True, gfci=True, nema="5-20R", load_va=1200, description="Dishwasher"),
     Circuit(tag="CKT-LAUNDRY", slot=11, panel_ref=_PANEL, breaker_amps=20, poles=1,
             afci=True, gfci=True, nema="5-20R", description="Laundry (NEC 210.11(C)(2))"),
     Circuit(tag="CKT-BSMT", slot=13, panel_ref=_PANEL, breaker_amps=20, poles=1,
@@ -60,7 +60,7 @@ CIRCUITS = (
             afci=True, description="Smoke/CO alarms (R314.4 building wiring)"),
     # MN 1303.2402 subp. 6's box for a future fan, in the attic beside the riser.
     Circuit(tag="CKT-RADON", slot=4, panel_ref=_PANEL, breaker_amps=15, poles=1,
-            afci=True, description="Future radon fan, attic (MN 1303.2402 subp. 6)"),
+            afci=True, load_va=100, description="Future radon fan, attic (MN 1303.2402 subp. 6)"),
     # NEC 210.11(C)(3): a 20A circuit for the bathroom receptacles; GFCI by 210.8(A)(1).
     Circuit(tag="CKT-BATH", slot=6, panel_ref=_PANEL, breaker_amps=20, poles=1,
             afci=True, gfci=True, nema="5-20R", description="Bathroom receptacles (210.11(C)(3))"),
@@ -74,7 +74,7 @@ CIRCUITS = (
     Circuit(tag="CKT-DRYER", slot=17, panel_ref=_PANEL, breaker_amps=30, poles=2,
             afci=True, gfci=True, nema="14-30R", description="Clothes dryer"),
     Circuit(tag="CKT-RANGE", slot=14, panel_ref=_PANEL, breaker_amps=40, poles=2,
-            afci=True, gfci=True, nema="14-50R", description="Electric range"),
+            afci=True, gfci=True, nema="14-50R", load_va=12000, description="Electric range"),
     # 625.40: the EV outlet's own circuit; a 16 A charger x 125% = 20 A (625.41). GFCI by 625.54.
     Circuit(tag="CKT-EV", slot=26, panel_ref=_PANEL, breaker_amps=20, poles=2, gfci=True,
             nema="6-20R", load_va=3840, conductor_awg="12", egc_awg="12",

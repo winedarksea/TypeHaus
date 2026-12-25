@@ -514,8 +514,9 @@ circuits: two 20 A small-appliance (kitchen + dining, fridge on SA-1 by 210.52(B
   3,312 VA + furnace 10.3 A MCA x 120 V = 1,236 VA -> **4,548 VA**; larger than the A/C alone.
 - EV at 100% of nameplate (2026 NEC 120.57): **3,840 VA**.
 - Total 28,793 VA / 240 V = **120 A <= 200 A**. The engine's `electrical.service_load` reads
-  85 A: it sees only the loads the circuits and equipment state (no range or
-  dishwasher nameplate, none being chosen), so the hand figure governs.
+  107 A by the 2026 rule: 2,758 sf x 2 = 5,516 + 4,500 + appliances 24,324 (the furnace among
+  them) = 34,340 VA; 8,000 + 26,340 x 40% = 18,536, + heat pump 3,312 + EV 3,840 = 25,688 VA.
+  The range, dishwasher and radon fan circuits state the assumed loads above.
 
 **Lighting** (`plan/lighting_types.py`; `advisory.room_illuminance`, lumen method, CU 0.60 x
 LLF 0.80 = 0.48). Targets: kitchen and study 300 lx (engine default); the basement 200 lx, the
