@@ -309,7 +309,9 @@ def pipe_material_preference(ctx: CheckContext) -> list[Finding]:
             have = f"{(run.finish + ' ') if run.finish else ''}{run.material or 'unstated'}"
             want = want_material if not finish_applies else (
                 f"{(want_finish + ' ') if want_finish else ''}{want_material}")
-            out.append(recommendation(
+            # An unstated material is missing from the bill; a stated one is the house's choice.
+            grade = recommendation if run.material else defect
+            out.append(grade(
                 cid, f"{run.tag} runs exposed under the cast deck {host} and is {have}; "
                      f"the house's rule for supply pipe on concrete is {want} "
                      "(preferences.toml [plumbing])",
