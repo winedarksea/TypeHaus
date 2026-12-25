@@ -184,9 +184,11 @@ def _findings_for(tracks, sections, systems=None, floors=()):
     from typehaus.checks.mep import run_interference as module
 
     systems = systems or {}
-    model = SimpleNamespace(plan=SimpleNamespace(all_elements=lambda: ()),
-                            walls=[], openings=[], ducts=[], floors=list(floors))
-    ctx = SimpleNamespace(model=model)
+    plan = SimpleNamespace(all_elements=lambda: (),
+                           library=SimpleNamespace(equipment_types=()))
+    model = SimpleNamespace(plan=plan, walls=[], openings=[], ducts=[], floors=list(floors),
+                            canvas_objects=())
+    ctx = SimpleNamespace(plan=plan, model=model)
     envelopes = [run_envelope(systems.get(tag, ("pipe",))[0], tag, path, z, sections[tag])
                  for tag, (path, z) in tracks.items()]
     import typehaus.resolve.mep_envelopes as env
