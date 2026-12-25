@@ -36,7 +36,7 @@ def test_a_rafter_reads_the_next_heavier_column(
     plan, _model = _rafter_house(16, ground, 1.0)
     (finding,) = snow.rafter_span(check_context(plan, profile=None))
     assert finding.result is result
-    assert said in finding.message and "8.0'" in finding.message
+    assert said in finding.message and "7.2'" in finding.message
     assert "missing" not in finding.message
 
 
@@ -86,7 +86,7 @@ def test_an_unheated_roof_is_graded_only_at_50_psf(monkeypatch, ground, held) ->
 
 
 def _joist_house(monkeypatch, ground, load_psf):
-    """The box's 8 ft rafters read off a maker's row of a given span, at ``ground``."""
+    """The box's 7.2 ft rafters read off a maker's row of a given span, at ``ground``."""
     from typehaus.model import ft
     from typehaus.model.refs import PublishedSpan
 

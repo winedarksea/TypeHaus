@@ -16,9 +16,9 @@ at any ground snow but 50 psf.
 | 50 | 35 | 35 | 50 |
 | 60 | 42 | 42 | 57 |
 
-**Rafter.** 2x10 SPF No. 2 at 16 in, 7 ft from wall to ridge plus a 1 ft tail = 8.0 ft
-horizontal. Table R802.4.1's 50 psf column allows 14.1 ft.
-25 psf: 35 × 16/12 = 46.7 plf; the 50 psf column covers it, 8.0 < 14.1, passes.
+**Rafter.** 2x10 SPF No. 2 at 16 in, 7 ft from the wall's axis to the ridge, and half the 5 1/2 in
+wall outside it: 7 + 2.75/12 = 7.2 ft horizontal between supports. The 1 ft tail spans nothing. Table R802.4.1's 50 psf column allows 14.1 ft.
+25 psf: 35 × 16/12 = 46.7 plf; the 50 psf column covers it, 7.2 < 14.1, passes.
 60 psf: 57 × 16/12 = 76.0 plf; past the 50 psf column, the only one held, so UNKNOWN.
 A rafter past the limit at 25 psf is also UNKNOWN: a lighter column would allow more.
 
