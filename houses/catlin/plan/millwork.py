@@ -230,7 +230,7 @@ MAIN_SHELVES = [
     ShelfBank(uid="T0BJ1M256G", tag="SB-M-STUDY-LEAF", host="FURN-M-STUDY-DESK-LEAF",
               material_ref="walnut-shelf-5q", thickness=inch(1), profile="S4S",
               procurement=ShelfProcurement.CUSTOM_MILLED,
-              bays=(ShelfBay(width=inch(19.875), clear_height=inch(28.5), shelf_count=1),)),
+              bays=(ShelfBay(width=inch(17.875), clear_height=inch(28.5), shelf_count=1),)),
     # --- RM-M-LIVING's fireplace mantel, on FURN-M-FIRE-MANTEL --------------------------
     #
     # A custom-milled walnut shelf, 2 1/4" thick — one brick bed height, so it reads as a

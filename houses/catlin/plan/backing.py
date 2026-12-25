@@ -421,11 +421,11 @@ GARAGE_BACKING = [
                 start=inch(96.75), length=inch(22.5),
                 elevation=inch(16), height=inch(11.25), profile="2x12",
                 material_ref="spf", purpose="handrail return (RL-BW-ENTRY, foot of flight)"),
-    # DR-238's four holes at stations 173.5/174.6/185.4/186.5in, 100in AFF.
-    # Fill the stud-007..008 bay; slab is 22in below this wall's sill datum.
+    # DR-238's four holes at stations 149.5/150.6/161.4/162.5in, 100in AFF.
+    # Fill the stud-006..007 bay; slab is 22in below this wall's sill datum.
     # Fit the 2x6 flush to the inside stud face and fasten both ends to the studs.
     WallBacking(uid="KTVH44DV78", tag="BK-G-W-HEATER", wall_ref="W-G-W", face="left",
-                start=inch(168.75), length=inch(22.5),
+                start=inch(144.75), length=inch(22.5),
                 elevation=inch(75.25), height=inch(5.5), profile="2x6",
                 material_ref="spf", purpose="EQ-G-HEATER DR-238 swivel brackets, 100in AFF"),
 ]
