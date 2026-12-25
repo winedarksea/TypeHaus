@@ -73,6 +73,7 @@ def test_a_house_extends_a_place_with_values_and_checklist_lines(tmp_path) -> No
 @pytest.mark.parametrize(("was", "now", "said"), [
     ("frost_depth_in", "frost_depth", "[values]: unknown key frost_depth; did you mean"),
     ("frost_depth_in = 12", 'nec_edition = "2023"', "[values]: unknown key nec_edition"),
+    ("frost_depth_in = 12", 'edition = "2024 IRC"', "[values]: unknown key edition"),
     ('"C"', "3", "[values] seismic_design_category: expected a string"),
     ('extends = "mn-2020"', "", "missing extends"),
     ('extends = "mn-2020"', 'extends = "wi"', "extends: unknown jurisdiction profile 'wi'"),
