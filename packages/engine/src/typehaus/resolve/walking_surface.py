@@ -28,6 +28,7 @@ from functools import lru_cache
 
 from shapely.geometry import Point, Polygon
 
+from typehaus.resolve.door_floor_finish import DECK_ABOVE_M
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.room_lookup import axis_polygon, axis_ring
 from typehaus.resolve.slab_clip import floor_plan
@@ -114,8 +115,9 @@ def _bbox_misses(point: tuple[float, float], ring) -> bool:
     return not (min_x <= x <= max_x and min_y <= y <= max_y)
 
 
-def _covers(model: ResolvedModel, point: tuple[float, float]):
-    """(tag, storey, structural top) for every modelled surface standing at ``point``.
+def _covers(model: ResolvedModel, point: tuple[float, float], over_wells: bool = False):
+    """(tag, storey, structural top) for every modelled surface standing at ``point``;
+    ``over_wells`` reads each deck as if its own holes were floor.
 
     **Deliberately not filtered by storey.** A storey is a filing decision and the question
     here is physical: catlin's garage service flight is filed on ``garage`` at both ends and
@@ -134,6 +136,7 @@ def _covers(model: ResolvedModel, point: tuple[float, float]):
         if len(outline) < 3 or _bbox_misses(point, outline):
             continue
         holes = tuple(_ring_key(void) for void in floor.open_voids)  # a lid is floor
+        holes = () if over_wells else holes
         cover = _shrunk_polygon(outline, holes)
         if not cover.is_empty and cover.contains(probe):
             yield floor.tag, floor.storey, floor.deck_top_at(*point)
@@ -144,7 +147,7 @@ def _covers(model: ResolvedModel, point: tuple[float, float]):
         outline = _ring_key(floor_ring)
         if len(outline) < 3 or _bbox_misses(point, outline):
             continue
-        holes = tuple(_ring_key(void) for void in floor_voids)
+        holes = () if over_wells else tuple(_ring_key(void) for void in floor_voids)
         cover = _shrunk_polygon(outline, holes)
         if not cover.is_empty and cover.contains(probe):
             yield solid.tag, solid.storey, solid.top_at(*point)  # a falling pour's plane
@@ -159,8 +162,8 @@ def _covers(model: ResolvedModel, point: tuple[float, float]):
             yield f"'{surface.label}'", None, surface.near_elevation.meters
 
 
-def surfaces_at(model: ResolvedModel,
-                point: tuple[float, float]) -> list[FloorSurface]:
+def surfaces_at(model: ResolvedModel, point: tuple[float, float],
+                over_wells: bool = False) -> list[FloorSurface]:
     """Every plane a foot could land on at ``point``, finish resolved, unordered.
 
     More than one is the normal case, not an error: a bridge deck laps the slab under it,
@@ -168,7 +171,7 @@ def surfaces_at(model: ResolvedModel,
     question, so this reports them all and leaves that to the caller.
     """
     out: list[FloorSurface] = []
-    for tag, storey, top in _covers(model, point):
+    for tag, storey, top in _covers(model, point, over_wells):
         room_tag, finish_ref, finish_in = (
             room_finish_at(model, storey, point) if storey is not None
             else (None, None, 0.0))
@@ -183,6 +186,25 @@ def surfaces_at(model: ResolvedModel,
         out.append(FloorSurface(deck_tag=tag, deck_top_m=top, room_tag=room_tag,
                                 finish_ref=finish_ref, finish_in=finish_in))
     return out
+
+
+def underfoot(surfaces: list[FloorSurface]) -> list[FloorSurface]:
+    """``surfaces`` of one point less each one another lies on: decking hides its joists."""
+    def top(surface: FloorSurface) -> float:
+        return surface.deck_top_m + (surface.finish_in or 0.0) * 0.0254
+
+    return [s for s in surfaces if not any(
+        top(s) < top(other) and other.deck_top_m <= s.deck_top_m + DECK_ABOVE_M
+        for other in surfaces)]
+
+
+def laid_on(model: ResolvedModel, storey: str, deck_tag: str, deck_top_m: float,
+            point: tuple[float, float]) -> list[FloorSurface]:
+    """The decking of ``storey`` lying on ``deck_tag`` at ``point``, any well read as floor."""
+    filed = {getattr(element, "tag", None) for element in model.plan.storey_elements(storey)}
+    return [s for s in surfaces_at(model, point, over_wells=True)
+            if s.deck_tag in filed - {deck_tag}
+            and deck_top_m <= s.deck_top_m <= deck_top_m + DECK_ABOVE_M]
 
 
 def own_finish(model: ResolvedModel, deck_tag: str) -> str | None:

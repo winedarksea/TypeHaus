@@ -20,8 +20,9 @@ def opening_deck(model: ResolvedModel, storey: str, opening_tag: str) -> str | N
 
 
 def finished_ends(model: ResolvedModel, stair, foot_points, head_points) -> tuple[float, float]:
-    """``(base, top)``: the finished floor at the foot, and that of the well's own deck at the
-    head. An end with no floor under it keeps the storey's elevation."""
+    """``(base, top)``: the finished floor at the foot, and that of the well's own deck, or of
+    decking laid on it, at the head. An end with no floor under it keeps the storey's
+    elevation."""
     finishes = DoorFloorFinish(model.plan)
     foot = finishes.walking_surface(stair.from_storey, foot_points)
     head = finishes.walking_surface(

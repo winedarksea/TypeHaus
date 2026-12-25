@@ -26,6 +26,7 @@ from typehaus.model import (
     DeckLayer,
     FloorOpening,
     FloorOpeningPurpose,
+    JoistSpec,
     Occupancy,
     PlanModel,
     Room,
@@ -231,6 +232,41 @@ def test_a_flight_with_no_elevations_climbs_finished_floor_to_finished_floor():
     # The arrival floor's nosing is the flight's own tread stock, so the last tread is as
     # deep as the rest.
     assert [f.result for f in tread_depth(ctx)] == [Result.PASS]
+
+
+def _decked_flight(**stair) -> PlanModel:
+    """``_default_flight`` with no subfloor: 1" boards on the joists at both of its ends."""
+    plan = _default_flight(tread_material="oak", **stair)
+    cellar, main = plan.elements["cellar"], plan.elements["main"]
+    corners = tuple(e.position for e in cellar if e.element_kind == "Node")
+    boards = {"outline": corners, "thickness": inch(1), "assembly": "EXT",
+              "datum": "walking_surface"}
+    foot = box_floor(uid="FS00000002", tag="FS-2", outline=corners,
+                     joists=JoistSpec(direction="y", bearing_refs=("W-B1", "W-B3")))
+    return plan.model_copy(update={"elements": {
+        "cellar": (*(e for e in cellar if e.tag != "SL-1"), foot,
+                   Slab(uid="SL00000002", tag="SL-2", **boards)),
+        "main": (*(e.model_copy(update={"subfloor": None}) if e.tag == "FS-1" else e
+                   for e in main),
+                 Slab(uid="SL00000003", tag="SL-3", openings=("FO-1",), **boards))}})
+
+
+def test_a_flight_between_boards_laid_on_joists_climbs_board_to_board():
+    ctx = check_context(plan=_decked_flight())
+    (stair,) = ctx.model.stairs
+    assert stair.base_elevation_m / _IN == pytest.approx(-107.0)  # 1" boards, no finish
+    assert stair.arrival_elevation_m / _IN == pytest.approx(1.75)  # 1" boards, 3/4" oak
+    (finding,) = stair_end_risers(ctx)
+    assert finding.result is Result.PASS
+    assert "off SL-2" in finding.message and "onto SL-3" in finding.message
+
+
+def test_the_joists_under_the_boards_are_not_an_end_of_the_flight():
+    """Authored joist top to joist top, each end is measured to the boards, 1" and more off."""
+    (finding,) = stair_end_risers(check_context(plan=_decked_flight(
+        base_elevation=ft(-9), top_elevation=inch(0))))
+    assert finding.result is Result.FAIL
+    assert "off SL-2" in finding.message and "onto SL-3" in finding.message
 
 
 def test_an_authored_rise_still_wins():

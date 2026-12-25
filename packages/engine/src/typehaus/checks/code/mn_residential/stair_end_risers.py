@@ -47,11 +47,12 @@ def stair_end_risers(ctx: CheckContext) -> list[Finding]:
     So both end risers are measured. At a head that owns a floor opening the arrival deck is
     the one the well is cut in — authoritative, and the only answer available inside a well,
     since every point of the well is in the hole. Everywhere else the flight is stepped off
-    at several fractions of a going and every surface standing there is collected. Which one
-    the flight means is then an ELEVATION question, answered by taking the candidate nearest
-    where a riser off the end tread would put it: a stair filed on one storey may well
-    arrive on a deck filed on another, and picking by storey reported a 27" riser on the
-    garage service flight for exactly that reason.
+    at several fractions of a going and every surface standing there is collected; at
+    either end decking hides the joists it lies on (``underfoot``). Which one the flight
+    means is then an ELEVATION question, answered by taking the candidate nearest where a
+    riser off the end tread would put it: a stair filed on one storey may well arrive on a
+    deck filed on another, and picking by storey reported a 27" riser on the garage service
+    flight for exactly that reason.
 
     **Never PASS by absence.** A covering whose installed depth the catalog does not state
     reports UNKNOWN naming the finish, not the deck under it — reporting structure as the
@@ -62,10 +63,13 @@ def stair_end_risers(ctx: CheckContext) -> list[Finding]:
     """
     from typehaus.checks.code.mn_residential.stair_arrival import head_threshold
     from typehaus.resolve.walking_surface import (
+        FloorSurface,
         deck_owning_opening,
         finish_depth_in,
+        laid_on,
         own_finish,
         room_finish_at,
+        underfoot,
     )
     from typehaus.resolve.walking_surface import surfaces_at as _surfaces_at
 
@@ -120,13 +124,17 @@ def stair_end_risers(ctx: CheckContext) -> list[Finding]:
                         ctx.model, storey, probe)
                     if own is not None:
                         finish_ref, finish_in = own, finish_depth_in(ctx.model, own)
-                    candidates.append((deck_tag, deck_top, room_tag, finish_ref, finish_in))
+                    arrival = FloorSurface(deck_tag, deck_top, room_tag, finish_ref, finish_in)
+                    candidates += [
+                        (s.deck_tag, s.deck_top_m, s.room_tag, s.finish_ref, s.finish_in)
+                        for s in underfoot([arrival, *laid_on(
+                            ctx.model, storey, deck_tag, deck_top, probe)])]
                     if room_tag is not None:
                         break
             else:
                 seen = set()
                 for probe in probes:
-                    for surface in _surfaces_at(ctx.model, probe):
+                    for surface in underfoot(_surfaces_at(ctx.model, probe)):
                         key = (surface.deck_tag, round(surface.deck_top_m, 6))
                         if key in seen:
                             continue
