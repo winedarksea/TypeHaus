@@ -235,7 +235,7 @@ House facts that must stay true. Reasons and rejected options: `DESIGN-LOG.md`, 
     ui's `ribHalfWidth` is a FRACTION of the module, so it had to be re-struck with the pitch
     (0.05 -> 0.0833) to keep the drawn cap at 2".
   - **Metal trim is a derived kit, not authored runs** (2026-10-27; basis and counts in
-    `notes/metal_trim_kit.md`). A material's `trim_kit` (`model/cladding_trim.py`: `PBR_KIT`,
+    `notes/metal_trim_kit.md`). A material's `trim_kit` (`library/trim/kits.py`: `PBR_KIT`,
     `BBD_KIT`, `CORRUGATED_KIT`) names a `TrimProfile` per condition, and `resolve/cladding_trim/`
     sweeps it from the published section: base, wide/corrugated outside corners, the BBD75 band
     (one run per N/S wall segment, at +10'-5 1/2", Linen White like the panel, cut at

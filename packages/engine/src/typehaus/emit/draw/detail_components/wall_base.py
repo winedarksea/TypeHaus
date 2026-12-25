@@ -35,7 +35,8 @@ from typehaus.emit.draw.detail_components.geometry import (
 )
 from typehaus.emit.draw.lineweights import PROFILE
 from typehaus.emit.draw.scene import IRNode
-from typehaus.model.cladding_trim import BBD_KIT, CORRUGATED_KIT, PBR_KIT, TrimCondition
+from typehaus.library.trim.kits import BBD_KIT, CORRUGATED_KIT, PBR_KIT
+from typehaus.model.cladding_trim import TrimCondition
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.construction_sills import COMPRESSED_SILL_GASKET_M
 from typehaus.resolve.geometry_slice import CutPlane, slice_solid
@@ -51,7 +52,7 @@ from typehaus.resolve.room_lookup import axis_polygon, axis_ring
 # a protection panel is ordered flush with the wall it faces, not to a course line.
 _PANEL_TOP_TOL_M = 0.5 * M_PER_IN
 
-# The kit base-trim product keys, one per kit (``model/cladding_trim.py``).
+# The kit base-trim product keys, one per kit (``library/trim/kits.py``).
 _KIT_BASE_TRIM_PRODUCTS = frozenset(kit[TrimCondition.BASE]
                                     for kit in (PBR_KIT, BBD_KIT, CORRUGATED_KIT))
 

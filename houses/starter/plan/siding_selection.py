@@ -8,7 +8,7 @@ soffit, gutters, leaders, fascia wrap and drip edge match the siding.
 
 from typehaus import Product, ft
 from typehaus.library import with_updates
-from typehaus.model.cladding_trim import VINYL_LINEAL_KIT
+from typehaus.library.trim.kits import VINYL_LINEAL_KIT
 
 _SPEC26 = "CertainTeed 2026 Siding Spec Guide"
 _ESR = "ICC-ES ESR-1066 (reissued 05/2026, revised 06/2026)"
