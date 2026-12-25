@@ -639,9 +639,7 @@ class Beam(Element):
     # ``structural.deck_ledger`` grades the attachment. Author ``top_elevation`` flush with
     # the joist tops so the joists hang on it (``joints/hung.py``).
     ledger_on: str | None = None
-    # Explicit non-prescriptive design scope, not an engineer's approval or capacity.
-    # Keeps a custom bridge/cantilever on the engineering register instead of applying
-    # a simple-span table to a load path the table does not describe.
+    # What an engineer still has to design here, for a reader of the plan. No check reads it.
     engineering_note: str | None = None
     # How a steel beam is kept from rusting: what IRC R703.8.3 asks of a veneer's lintel
     # (``structural.veneer_lintel``). None: not stated.
