@@ -3,6 +3,7 @@
 from typing import Any
 
 from typehaus.checks import build_context_from_model
+from typehaus.findings import HouseInputError
 from typehaus.takeoff.calculation_report import CalculationReportCache
 
 
@@ -25,4 +26,7 @@ def register_engineering_routes(app: Any, state: Any) -> None:
             except (OSError, ValueError) as exc:
                 return JSONResponse({"error": str(exc)}, status_code=422)
         notes = frozenset(p.name for p in (state.house_dir / "notes").glob("*.md"))
-        return JSONResponse(reports.get(ctx, revision, state.house_dir.name, notes))
+        try:
+            return JSONResponse(reports.get(ctx, revision, state.house_dir.name, notes))
+        except HouseInputError as exc:   # a preference only the calculations read
+            return JSONResponse({"error": str(exc)}, status_code=422)
