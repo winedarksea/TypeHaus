@@ -35,6 +35,10 @@ _NOT_ENVELOPE = {"framing", "plumbing", "mep", "structural", "standards", "under
 _TABLES = ("project", "envelope", "framing", "plumbing", "structural", "mep", "acoustics",
            "standards", "checks", "print", "underlay", "stated_basis", "units")
 _UNDERLAY_REQUIRED = ("path", "storey", "width_m", "height_m")
+#: ``[structural]`` figures a calculation divides by or takes as the house's statement: a zero is
+#: not a way to say "none".
+_POSITIVE = ("deck_balanced_snow_psf", "retaining_backfill_step_ft",
+             "retaining_lean_wall_width_in", "retaining_lean_wall_fc_psi")
 _STAMP_KEYS = ("width_in", "height_in", "right_in", "bottom_in")
 
 
@@ -66,8 +70,7 @@ def _read(house_dir: Path) -> Preferences:
         framing=_FILE.record(FramingPreferences, _FILE.table(data, "framing"), "[framing]"),
         plumbing=_FILE.record(PlumbingPreferences, _FILE.table(data, "plumbing"), "[plumbing]"),
         mep=_FILE.record(MepPreferences, _FILE.table(data, "mep"), "[mep]"),
-        structural=_FILE.record(StructuralPreferences, _FILE.table(data, "structural"),
-                                "[structural]"),
+        structural=_structural(_FILE.table(data, "structural")),
         standards=_FILE.record(HouseStandards, _FILE.table(data, "standards"), "[standards]"),
         underlays=tuple(_underlay(row, f"[[underlay]] entry {n}") for n, row
                         in enumerate(_FILE.rows(data, "underlay", "[[underlay]]"), start=1)),
@@ -75,6 +78,16 @@ def _read(house_dir: Path) -> Preferences:
             _FILE.rows(data, "stated_basis", "[[stated_basis]]"), start=1)),
         print_options=_print(_FILE.table(data, "print")),
     )
+
+
+def _structural(table: Mapping[str, Any]) -> StructuralPreferences:
+    structural = _FILE.record(StructuralPreferences, table, "[structural]")
+    for key in _POSITIVE:
+        value = getattr(structural, key)
+        if value is not None and not 0.0 < value < float("inf"):
+            raise _FILE.error(f"[structural] {key}", "must be a finite number above 0, "
+                              f"got {value!r}; leave the key out to state none")
+    return structural
 
 
 def _suppressed(table: Mapping[str, Any]) -> frozenset[str]:
