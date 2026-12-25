@@ -60,6 +60,7 @@ from typehaus.engineering.item import item_id
 from typehaus.findings import Finding, Result, not_applicable
 from typehaus.hardware.catalog import ROLE_KNEE_BRACE, allowable_for_model
 from typehaus.model.floors import FloorSystem
+from typehaus.model.mep import Equipment
 from typehaus.model.spatial import Roof
 from typehaus.model.structure import Beam, KneeBrace, Post
 from typehaus.quantities import M_PER_FT as _FT
@@ -100,12 +101,18 @@ def _brace_axial_per_unit_shear(post_height_ft: float, leg_ft: float) -> float |
 # --- the check ----------------------------------------------------------------------------
 
 
-def _freestanding_possible(ctx: CheckContext) -> bool:
-    """A deck, or a post not standing inside a wall of the building, could be freestanding."""
-    from typehaus.model.floors import FloorSystem
+def _stand_legs(ctx: CheckContext) -> dict[str, str]:
+    """``post tag -> equipment tag`` for every post that is a leg of an equipment stand."""
+    return {e.tag: e.carries for e in ctx.plan.all_elements()
+            if isinstance(e, Post) and e.carries
+            and isinstance(ctx.plan.by_tag(e.carries), Equipment)}
 
+
+def _freestanding_possible(ctx: CheckContext) -> bool:
+    """A deck, or a post neither inside a wall nor under equipment, could be freestanding."""
+    legs = _stand_legs(ctx)
     return any((isinstance(e, FloorSystem) and e.service == "deck")
-               or (isinstance(e, Post) and not e.within_wall)
+               or (isinstance(e, Post) and not e.within_wall and e.tag not in legs)
                for e in ctx.plan.all_elements())
 
 
@@ -117,8 +124,11 @@ def lateral_racking(ctx: CheckContext) -> list[Finding]:
         moments = _grade_moment_columns(ctx)
         if moments or _freestanding_possible(ctx):
             return moments
+        legs = _stand_legs(ctx)
+        aside = (f" but the stand legs under {', '.join(sorted(set(legs.values())))}, whose "
+                 f"anchorage is the stand maker's" if legs else "")
         return [not_applicable(_CID, "no knee brace, no moment column, no deck and no post "
-                                     "outside a wall: no freestanding structure to rack")]
+                                     f"outside a wall{aside}: no freestanding structure to rack")]
 
     # Runs whether or not some OTHER structure is braced: it skips the ones the braces hold.
     moment_findings = _grade_moment_columns(ctx)
