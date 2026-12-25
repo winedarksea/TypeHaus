@@ -29,6 +29,7 @@ import math
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
+from typehaus.engineering.deck_edge import WallGuard
 from typehaus.model.structure import Post
 from typehaus.wind import ASD_WIND_FACTOR
 from typehaus.wind_tables import GUST_EFFECT_RIGID
@@ -206,6 +207,11 @@ def guard_band(plan: PlanModel, axis: str, guard: Any) -> Band | None:
     at the same C_f ceiling as every other band; the guard's centroid is the lever."""
     if guard is None or len(guard.path) < 2:
         return None
+    if isinstance(guard, WallGuard):
+        length = abs(guard.path[-1].xy_m[0 if axis == "y" else 1]
+                     - guard.path[0].xy_m[0 if axis == "y" else 1]) / _FT
+        return Band(f"{guard.tag} guard wall", ft(guard.height), length, guard.tag) \
+            if length > 1e-6 else None
     index = 0 if axis == "y" else 1     # wind along y meets a leg's E-W extent
     legs = [(a, b) for a, b in zip(guard.path, guard.path[1:], strict=False)
             if abs(b.xy_m[index] - a.xy_m[index]) > 1e-6]

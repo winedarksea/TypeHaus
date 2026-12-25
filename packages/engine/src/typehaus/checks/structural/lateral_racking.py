@@ -12,12 +12,11 @@ members from rotating about the base."
 **What it computes, exactly.**
 
 1. ``q_h`` at the top of the appurtenance, ASCE 7-16 §26.10, from the site's own basis via
-   ``typehaus.wind``. Exposure comes from ``Site.wind_exposure`` — B here — and the height
-   is measured from the **sunken garden floor**, the ground actually beneath this structure,
-   not from the site grade six feet higher. That is the conservative reading and it is the
-   physical one.
+   ``typehaus.wind``, the height measured from the lowest ground beside this structure
+   (``engineering/ground.py``), not from the site grade.
 2. ``A_s`` per plan direction, derived from the modelled fascia, deck edge and rail/beam
-   bands. Nothing authored: change the fascia depth and the demand moves.
+   bands. Nothing authored: change the fascia depth and the demand moves. A roof's wind is
+   not among them, so a structure carrying one gets no demand.
 3. ``F = q_h · G · C_f · A_s`` (§29.3, eq. 29.3-1), then ``0.6 F`` for ASD (§2.4.1), split
    to the braced bays.
 4. The brace's axial force from the post free body, and the connector's allowable from
@@ -55,13 +54,14 @@ from typehaus.checks._authoring import engineered, passed, structural_advisory
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.checks.structural.braced_structures import BracedStructure, braced_structures
 from typehaus.engineering.balcony_wind import Demand, solid_bands
-from typehaus.engineering.deck_edge import deck_surface_ft, fascia_on, guards_on
+from typehaus.engineering.deck_edge import deck_surface_ft, fascia_on, fascia_on_frame, guards_on
 from typehaus.engineering.ground import ground_below_ft, ring_about_m
 from typehaus.engineering.item import item_id
 from typehaus.findings import Finding, Result, not_applicable
 from typehaus.hardware.catalog import ROLE_KNEE_BRACE, allowable_for_model
 from typehaus.model.floors import FloorSystem
-from typehaus.model.structure import KneeBrace, Post
+from typehaus.model.spatial import Roof
+from typehaus.model.structure import Beam, KneeBrace, Post
 from typehaus.wind import ASD_WIND_FACTOR, velocity_pressure_psf, wind_basis
 from typehaus.wind_tables import (
     GUST_EFFECT_RIGID,
@@ -75,16 +75,6 @@ _FT = 0.3048
 
 def _ft(length) -> float:
     return length.meters / _FT
-
-
-# --- geometry ---------------------------------------------------------------------------
-#
-# ``Band``, ``Demand`` and the solid-area walk were hoisted into
-# ``engineering/balcony_wind.py`` on 2026-09-03, when the balcony's lateral
-# system became four fixed concrete columns and ``engineering/deck_post.py`` needed
-# the same wind demand this check computes. They are imported back rather than reimplemented
-# **so this check's numbers cannot move**: ``tests/test_lateral_racking.py`` pins the band
-# areas and the critical coefficients on the landed house.
 
 
 def _brace_axial_per_unit_shear(post_height_ft: float, leg_ft: float) -> float | None:
@@ -130,11 +120,7 @@ def lateral_racking(ctx: CheckContext) -> list[Finding]:
         return [not_applicable(_CID, "no knee brace, no moment column, no deck and no post "
                                      "outside a wall: no freestanding structure to rack")]
 
-    # ** THE MOMENT ARM RUNS WHETHER OR NOT SOME OTHER STRUCTURE IS BRACED. ** Until
-    # 2026-09-11 one brace anywhere in the plan sent this function down the braced path and
-    # the fixed-base columns lost their finding entirely — the mirror of the global bail
-    # ``pier_basis.knee_braced`` replaced on the calculation side, and the same silence.
-    # ``_grade_moment_columns`` skips the structures the braces actually belong to.
+    # Runs whether or not some OTHER structure is braced: it skips the ones the braces hold.
     moment_findings = _grade_moment_columns(ctx)
 
     basis = wind_basis(ctx.plan.project.site)
@@ -164,15 +150,22 @@ def _grade_structure(ctx: CheckContext, structure: BracedStructure, posts,
     decks = [d for t in sorted(structure.tags)
              if isinstance(d := ctx.plan.by_tag(t), FloorSystem)]
     fascia = next((f for d in decks if (f := fascia_on(ctx.plan, ctx.model, d))), None)
+    # A frame with no floor on it still wears its fascia, and ends at its beams' tops.
+    beams = [b for t in sorted(structure.tags) if isinstance(b := ctx.plan.by_tag(t), Beam)
+             and b.top_elevation is not None]
+    beam_tops = [_ft(b.top_elevation) for b in beams]
+    if not decks and beams:
+        fascia = fascia_on_frame(ctx.plan, [
+            n.position.xy_m for b in beams for t in (b.start_node, b.end_node)
+            if (n := ctx.plan.by_tag(t)) is not None], max(beam_tops))
     guards = [g for d in decks for g in guards_on(ctx.plan, ctx.model, d)]
-    # h is the height to the top of the whole appurtenance (§29.3 evaluates q at h). The
-    # guard is the top of it even though the guard itself contributes no solid area — a
-    # porous rail still sets where the structure ends, and taking the deck instead would
-    # shorten z and understate q_h.
+    # §29.3 evaluates q at h, the top of the whole appurtenance: a porous guard adds no solid
+    # area here and is still the top of it.
     surfaces = [z for d in decks if (z := deck_surface_ft(ctx.model, d)) is not None]
     top_ft = max([_ft(g.base_elevation) + _ft(g.height) for g in guards]
-                 or [*surfaces, *(_ft(b.soffit_elevation) for b in braces)])
+                 or [*surfaces, *beam_tops, *(_ft(b.soffit_elevation) for b in braces)])
     height_ft = top_ft - ground_ft
+    roofs = [t for t in sorted(structure.tags) if isinstance(ctx.plan.by_tag(t), Roof)]
     q_h = velocity_pressure_psf(basis, height_ft)
 
     out: list[Finding] = []
@@ -185,16 +178,22 @@ def _grade_structure(ctx: CheckContext, structure: BracedStructure, posts,
         demand = Demand(axis=axis, q_h_psf=q_h, height_ft=height_ft,
                         bands=solid_bands(ctx.plan, axis, member_tags, fascia),
                         members=here)
-        out.extend(_grade_direction(demand, structure.name, posts, basis))
+        out.extend(_grade_direction(demand, structure.name, posts, basis, roofs))
 
     out.extend(_grade_unbraced_posts(structure, posts))
     return out
 
 
-def _grade_direction(demand: Demand, name: str, posts, basis) -> list[Finding]:
+def _grade_direction(demand: Demand, name: str, posts, basis, roofs=()) -> list[Finding]:
     """Demand-to-capacity for every brace resisting wind along one axis."""
     axis_name = "E-W" if demand.axis == "x" else "N-S"
     tags = tuple(sorted(b.tag for b in demand.members))
+    if roofs and not all(b.engineering_spec for b in demand.members):
+        return [structural_advisory(
+            _CID, f"{name}, {axis_name} bracing: the wind on {', '.join(roofs)} is not in this "
+                  f"check's storey shear, so what its braces carry is not known",
+            tags, Result.UNKNOWN,
+            "an engineer's lateral design, cited in KneeBrace.engineering_spec")]
     if demand.area_sf <= 0:
         return [structural_advisory(
             _CID, f"{name}, {axis_name} bracing: no solid projected area could be derived from the "

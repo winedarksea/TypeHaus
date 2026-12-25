@@ -16,15 +16,17 @@ the height assertion here is what would have caught it.
 from types import SimpleNamespace
 
 import pytest
+from _box_plan import box_roof
 
 from typehaus.checks.structural.lateral_racking import (
     _brace_axial_per_unit_shear,
     lateral_racking,
 )
 from typehaus.findings import Result
+from typehaus.model.elements import Node
 from typehaus.model.enums import TrimKind
 from typehaus.model.floors import FloorSystem, JoistSpec
-from typehaus.model.structure import KneeBrace, Post
+from typehaus.model.structure import Beam, KneeBrace, Post
 from typehaus.model.trim import Fascia
 from typehaus.quantities import ft, inch, pt
 
@@ -154,6 +156,22 @@ def test_two_braced_decks_are_two_structures():
     (second,) = _of(findings, "KB-T-2")
     assert "wind on FS-T-DECK-2" in second.message
     assert "TR-T-FASCIA-2" in second.message and "by 1 brace(s)" in second.message
+
+
+def test_a_braced_frame_with_no_floor_keeps_its_fascia_and_names_its_roof():
+    """A pergola wears its fascia at its beams; a porch roof's wind is not this check's."""
+    nodes = [Node(uid=f"TSTND{i:0>5}", tag=f"N-T-{i}", position=pt(ft(x), ft(y)))
+             for i, (x, y) in enumerate(((7.5, -0.83), (7.5, -10.5), (28.5, -0.83), (28.5, -10.5)))]
+    beams = [Beam(uid=f"TSTBM{i:0>5}", tag=f"BM-T-{i}", start_node=f"N-T-{2 * i - 2}",
+                  end_node=f"N-T-{2 * i - 1}", size="2x10", top_elevation=ft(10),
+                  bearing_refs=("PT-T-1",)) for i in (1, 2)]
+    frame = [_brace(), _post(), _fascia(), *nodes, *beams]
+    (pergola,) = _of(lateral_racking(_ctx(frame)), "KB-T-1")
+    assert "TR-T-FASCIA" in pergola.message and "19.3' above the ground" in pergola.message
+    porch = box_roof(bearing_refs=("BM-T-1", "BM-T-2"))
+    (roofed,) = _of(lateral_racking(_ctx([*frame, porch])), "KB-T-1")
+    assert roofed.result is Result.UNKNOWN
+    assert "the wind on RF is not in this check's storey shear" in roofed.message
 
 
 def test_an_authored_engineering_spec_is_the_one_thing_that_passes():

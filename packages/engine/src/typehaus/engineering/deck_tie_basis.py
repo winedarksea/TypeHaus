@@ -32,7 +32,7 @@ import math
 from dataclasses import dataclass
 from typing import Any
 
-from typehaus.engineering.deck_edge import ON_DECK_PLAN_TOLERANCE_FT
+from typehaus.engineering.deck_edge import ON_DECK_PLAN_TOLERANCE_FT, WallGuard
 from typehaus.engineering.registry import EngineeringContext
 
 _FT = 0.3048
@@ -270,7 +270,7 @@ def sheet_centroid_ft(deck: Any) -> tuple[float, float]:
 
 
 def walls_on_deck(ctx: EngineeringContext, deck: Any) -> list[tuple[Any, tuple, tuple]]:
-    """``(wall, start_xy_ft, end_xy_ft)`` for each FRAMED wall standing on this deck.
+    """``(wall, start_xy_ft, end_xy_ft)`` for each framed or guard wall standing on this deck.
 
     On it means: its plan line inside the sheet grown by ``ON_DECK_PLAN_TOLERANCE_FT``, and
     its base no lower than the deck framing's soffit. The second test is what keeps the
@@ -293,7 +293,7 @@ def walls_on_deck(ctx: EngineeringContext, deck: Any) -> list[tuple[Any, tuple, 
     concrete = _concrete_walls(ctx)
     out = []
     for wall in ctx.plan.all_elements():
-        if not isinstance(wall, Wall) or wall.tag in concrete:
+        if not isinstance(wall, Wall) or (wall.tag in concrete and not wall.guard):
             continue
         resolved = ctx.model.wall(wall.tag)
         start, end = ctx.plan.by_tag(wall.start_node), ctx.plan.by_tag(wall.end_node)
@@ -342,22 +342,25 @@ def loads_on(ctx: EngineeringContext, deck: Any, wind: DeckWind
                     force if axis == "x" else 0.0, force if axis == "y" else 0.0, *at))
 
     _chord_push_loads(ctx, panels, wind_loads)
-    for wall, (x0, y0), (x1, y1) in on_deck:
-        resolved = ctx.model.wall(wall.tag)
-        height = (resolved.z1_m - resolved.z0_m) / _FT
+    faces = [(w.tag, a, b, z.z0_m / _FT, z.z1_m / _FT) for w, a, b in on_deck
+             if (z := ctx.model.wall(w.tag)) is not None]
+    # A guard wall running on past this deck: the part of it that is on this one.
+    faces += [(g.tag, _xy_ft(g.path[0]), _xy_ft(g.path[-1]), g.base_elevation.meters / _FT,
+               (g.base_elevation + g.height).meters / _FT) for g in wind.guards
+              if isinstance(g, WallGuard) and g.tag not in {f[0] for f in faces}]
+    for tag, (x0, y0), (x1, y1), z0, z1 in faces:
+        height = z1 - z0
         length = math.dist((x0, y0), (x1, y1))
         face_axis = "x" if abs(y1 - y0) > abs(x1 - x0) else "y"
         if basis is not None:
-            q = velocity_pressure_psf(basis, resolved.z1_m / _FT - wind.ground_ft)
+            q = velocity_pressure_psf(basis, z1 - wind.ground_ft)
             force = asd_solid_band_psf(q) * length * height
             wind_loads[face_axis].append(Load(
-                f"{wall.tag} face wind ({length:.3f}' x {height:.3f}', q {q:.2f} psf)",
+                f"{tag} face wind ({length:.3f}' x {height:.3f}', q {q:.2f} psf)",
                 force if face_axis == "x" else 0.0, force if face_axis == "y" else 0.0,
                 (x0 + x1) / 2, (y0 + y1) / 2))
-        if getattr(wall, "guard", False):
-            guards += _guard_loads(wall.tag, ((x0, y0), (x1, y1)))
-    for railing in wind.guards:
-        guards += _guard_loads(railing.tag, [_xy_ft(p) for p in railing.path])
+    for guard in wind.guards:
+        guards += _guard_loads(guard.tag, [_xy_ft(p) for p in guard.path])
     return wind_loads, guards
 
 
