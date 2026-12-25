@@ -98,10 +98,12 @@ def test_the_stem_rows_are_the_note_22_hand_numbers() -> None:
         == pytest.approx(5_340.0, rel=0.001)
 
 
-def _deck_ctx(**structural):
+def _deck_ctx(ground=None, **structural):
     from types import SimpleNamespace
 
-    return SimpleNamespace(plan=None, preferences=SimpleNamespace(
+    plan = SimpleNamespace(project=SimpleNamespace(
+        site=SimpleNamespace(ground_snow_load_psf=ground)))
+    return SimpleNamespace(plan=plan, preferences=SimpleNamespace(
         structural=SimpleNamespace(**structural), stated_bases=()))
 
 
@@ -120,7 +122,10 @@ def test_a_deck_past_its_live_load_in_snow_is_incomplete_until_the_house_says_wh
     assert silent.status is Status.INCOMPLETE and silent.bases == ()
     assert "42 psf" in silent.missing[0] and "deck_snow_excluded" in silent.missing[0]
     assert with_deck_snow(beam, _deck_ctx()).status is Status.INCOMPLETE      # no snow stated
-    assert with_deck_snow(beam, _deck_ctx(deck_snow_psf=35.0)).status is Status.OK
+    # the joist table's screen is not a design snow: it never stands in for the ground snow
+    screened = with_deck_snow(beam, _deck_ctx(ground=100.0, deck_snow_psf=35.0))
+    assert screened.status is Status.INCOMPLETE and "100 psf" in screened.missing[0]
+    assert with_deck_snow(beam, _deck_ctx(deck_snow_psf=35.0)).status is Status.INCOMPLETE
 
     reason = "Elevated and wind-swept."
     ctx = _deck_ctx(**snows, deck_snow_excluded=reason)

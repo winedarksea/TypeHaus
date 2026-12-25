@@ -41,13 +41,11 @@ EXCLUDED = NotCovered(
 
 
 def deck_snow(ctx: object) -> tuple[float | None, str]:
-    """``(psf, where from)``: the house's own deck snow, the larger where it states two, else
-    the ground snow."""
-    stated = [(float(value), f"preferences.toml [structural] {name}")
-              for name in ("deck_snow_psf", "deck_balanced_snow_psf")
-              if (value := structural_input(ctx, name)) is not None]
-    if stated:
-        return max(stated)
+    """``(psf, where from)``: the house's balanced deck snow, else the ground snow. Never
+    ``deck_snow_psf``: that is the joist table's screen, not a design snow."""
+    balanced = structural_input(ctx, "deck_balanced_snow_psf")
+    if balanced is not None:
+        return float(balanced), "preferences.toml [structural] deck_balanced_snow_psf"
     site = getattr(getattr(getattr(ctx, "plan", None), "project", None), "site", None)
     ground = getattr(site, "ground_snow_load_psf", None)
     return (None if ground is None else float(ground)), "Site.ground_snow_load_psf"
