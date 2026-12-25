@@ -20,6 +20,7 @@ from typehaus.resolve.mep_fittings import (
     takeoff_rows,
 )
 from typehaus.resolve.model import ResolvedModel
+from typehaus.takeoff.measures import path_length_m
 
 _M_TO_FT = 3.280839895
 
@@ -59,8 +60,6 @@ def pipe_run_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
 def vent_riser_pieces(model: ResolvedModel) -> list[tuple[str, str, float, float]]:
     """``(system, tag, nominal m, developed m)`` per one-size piece of every ``VentRun``
     riser — the chase stacks are pipe too, and bill in [pipe_runs] beside the branches."""
-    import math
-
     from typehaus.resolve.vent_termination import riser_pieces
 
     out = []
@@ -68,7 +67,7 @@ def vent_riser_pieces(model: ResolvedModel) -> list[tuple[str, str, float, float
         for tag, path, z, nominal in riser_pieces(model, element):
             pts = [(*p, h) for p, h in zip(path, z, strict=True)]
             out.append((tag.rsplit("-", 1)[-1], tag, nominal,
-                        sum(math.dist(a, b) for a, b in zip(pts, pts[1:], strict=False))))
+                        path_length_m(pts)))
     return out
 
 

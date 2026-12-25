@@ -38,13 +38,13 @@ def _fall(points: list[Point3], origin: Point3, budget: Any, grade: float,
     if split is not None:
         arm, rest = split
     weir = budget.ceiling_m
-    arm_ft = _plan_ft(arm)
-    arm = [(p[0], p[1], weir - grade * _plan_ft(arm[:i + 1]) * 0.0254)
+    arm_ft = plan_ft(arm)
+    arm = [(p[0], p[1], weir - grade * plan_ft(arm[:i + 1]) * 0.0254)
            for i, p in enumerate(arm)]
     if arm:
         from dataclasses import replace
 
-        budget = replace(budget, ceiling_m=arm[-1][2], developed_ft=_plan_ft(rest))
+        budget = replace(budget, ceiling_m=arm[-1][2], developed_ft=plan_ft(rest))
         start_m = None if start_m is None else start_m - grade * arm_ft * 0.0254
     if len(rest) < 2:  # the arm ends on its tie: a wet-vent join (§14)
         fallen, over = [(*rest[0][:2], budget.required_m)], ""
@@ -103,7 +103,7 @@ def _profile(points: list[Point3], budget: Any, grade: float, target: str,
                     "passes over, and drops into the tie at its last station")
 
 
-def _plan_ft(points: list[Point3]) -> float:
+def plan_ft(points: list[Point3]) -> float:
     return sum(math.dist(a[:2], b[:2]) for a, b in zip(points, points[1:], strict=False)) / 0.3048
 
 
