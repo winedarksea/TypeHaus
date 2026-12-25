@@ -7,7 +7,16 @@ whether a unit covers it, is the house's arithmetic, never a row's.
 
 from __future__ import annotations
 
-from typehaus import EquipmentType, HeatPumpRating, RatingBasis, Service, ServicePort, ft, inch
+from typehaus import (
+    EquipmentKind,
+    EquipmentType,
+    HeatPumpRating,
+    RatingBasis,
+    Service,
+    ServicePort,
+    ft,
+    inch,
+)
 from typehaus.library.hvac_refrigerant import (
     FXU24_LIMITS,
     MUL30_LIMITS,
@@ -75,7 +84,7 @@ def _flexx_outdoor_clearances():
 
 
 GREE_FLEXX_ULTRA_24_AH = EquipmentType(
-    tag="EQ-T-GREE-FLEXX-ULTRA-24-AH",
+    tag="EQ-T-GREE-FLEXX-ULTRA-24-AH", kind=EquipmentKind.DUCTED_AIR_HANDLER,
     name="Gree FLEXX Ultra R32 concealed ducted air handler, 24k",
     footprint=(inch(CABINET_IN[0]), inch(CABINET_IN[1])),
     height=inch(CABINET_IN[2]),
@@ -140,7 +149,7 @@ GREE_FLEXX_ULTRA_24_AH = EquipmentType(
 )
 
 GREE_FLEXX_ULTRA_24_OD = EquipmentType(
-    tag="EQ-T-GREE-FLEXX-ULTRA-24-OD",
+    tag="EQ-T-GREE-FLEXX-ULTRA-24-OD", kind=EquipmentKind.HEAT_PUMP,
     name="Gree FLEXX Ultra R32 outdoor unit, 24k (-22F, cold climate)",
     footprint=(inch(OUTDOOR_CABINET_IN[0]), inch(OUTDOOR_CABINET_IN[1])),
     height=inch(OUTDOOR_CABINET_IN[2]),
@@ -245,7 +254,7 @@ GREE_FLEXX_ULTRA_24_OD = EquipmentType(
 )
 
 GREE_MULTI_U30 = EquipmentType(
-    tag="EQ-T-GREE-MULTI-U30",
+    tag="EQ-T-GREE-MULTI-U30", kind=EquipmentKind.HEAT_PUMP,
     name="Gree Multi R32 4-port outdoor unit, 30k (-22F)",
     footprint=(inch(40.16), inch(16.81)),
     height=inch(32.52),
@@ -324,7 +333,7 @@ GREE_MULTI_U30 = EquipmentType(
 )
 
 GREE_HEAD_9 = EquipmentType(
-    tag="EQ-T-GREE-HEAD-9",
+    tag="EQ-T-GREE-HEAD-9", kind=EquipmentKind.INDOOR_HEAD,
     name="Gree Multi R32 wall-mount head, 9k",
     footprint=(inch(32.875), inch(7.875)),
     height=inch(10.828125),
@@ -337,7 +346,7 @@ GREE_HEAD_9 = EquipmentType(
 )
 
 GREE_HEAD_12 = EquipmentType(
-    tag="EQ-T-GREE-HEAD-12",
+    tag="EQ-T-GREE-HEAD-12", kind=EquipmentKind.INDOOR_HEAD,
     name="Gree Multi R32 wall-mount head, 12k",
     footprint=(inch(32.875), inch(7.875)),
     height=inch(10.828125),
@@ -350,7 +359,7 @@ GREE_HEAD_12 = EquipmentType(
 )
 
 GREE_SAPPHIRE_9 = EquipmentType(
-    tag="EQ-T-GREE-SAPPHIRE-9",
+    tag="EQ-T-GREE-SAPPHIRE-9", kind=EquipmentKind.INDOOR_HEAD,
     name="Gree Sapphire R32 wall-mount head, 9.1k (VFD soft start)",
     footprint=(inch(38.1875), inch(10.125)),
     height=inch(13.65625),
@@ -365,7 +374,7 @@ GREE_SAPPHIRE_9 = EquipmentType(
 )
 
 GREE_SAPPHIRE_9_OD = EquipmentType(
-    tag="EQ-T-GREE-SAPPHIRE-9-OD",
+    tag="EQ-T-GREE-SAPPHIRE-9-OD", kind=EquipmentKind.HEAT_PUMP,
     name="Gree Sapphire R32 outdoor unit, 9.1k (-22F)",
     footprint=(inch(34.375), inch(14.796875)),
     height=inch(21.859375),

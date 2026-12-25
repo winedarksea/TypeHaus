@@ -10,6 +10,8 @@ from __future__ import annotations
 
 from typehaus import (
     ApplianceType,
+    DuctSystem,
+    EquipmentKind,
     EquipmentType,
     HeatPumpRating,
     PortCertainty,
@@ -101,7 +103,8 @@ def _furnace(tag: str, model: str, input_btuh: int, output_btuh: int,
                            certainty=PortCertainty.EXACT, notes=stub_note)
 
     return EquipmentType(
-        tag=tag, name=f"Goodman {model} gas furnace, {input_btuh // 1000}k, 96% AFUE, 2-pipe",
+        tag=tag, kind=EquipmentKind.FURNACE,
+        name=f"Goodman {model} gas furnace, {input_btuh // 1000}k, 96% AFUE, 2-pipe",
         # SS-GM9S96 p.5: 28 3/4 in. deep over the doors (23 in. is the side panel).
         footprint=(inch(width_in), inch(28.75)), height=inch(height_in),
         min_circuit_ampacity_a=10.3, max_overcurrent_a=15,  # p.3, both sizes
@@ -147,7 +150,8 @@ GOODMAN_GM9S96_60 = _furnace(
 _GLZS5_CITE = (_GLZS5_SPEC + ", heating with AMST24BU1300A (an air handler, not a "
                "cased coil on a furnace; the CAPTA pairing's AHRI rows are UNREAD), 70 F return.")
 GOODMAN_GLZS5BA2410A = EquipmentType(
-    tag="EQ-T-GOODMAN-GLZS5BA2410A", name="Goodman GLZS5BA2410A R-32 heat pump, 2 ton",
+    tag="EQ-T-GOODMAN-GLZS5BA2410A", kind=EquipmentKind.HEAT_PUMP,
+    name="Goodman GLZS5BA2410A R-32 heat pump, 2 ton",
     footprint=(inch(29), inch(29)), height=inch(39.5), plan_symbol="heat-pump-outdoor",
     fuel="electric", seer2=15.2, min_circuit_ampacity_a=13.8, max_overcurrent_a=20,
     utilization_connection="fastened",
@@ -175,7 +179,8 @@ GOODMAN_GLZS5BA2410A = EquipmentType(
 # Upflow cased A-coil, 17 1/2 in.: for a B (17 1/2) furnace, or an A (14) one, since
 # IOG-2029A lets the coil be one size wider. The plan's CHPTA is the HORIZONTAL series.
 GOODMAN_CAPTA2422B3 = EquipmentType(
-    tag="EQ-T-GOODMAN-CAPTA2422B3", name="Goodman CAPTA2422B3 cased upflow coil, R-32, 2 ton",
+    tag="EQ-T-GOODMAN-CAPTA2422B3", kind=EquipmentKind.AIR_HANDLER,
+    name="Goodman CAPTA2422B3 cased upflow coil, R-32, 2 ton",
     footprint=(inch(17.5), inch(21)), height=inch(22),
     plan_symbol="goodman-capta-coil", weight_lb=40,
     ports=(_port("liquid", Service.REFRIGERANT_LIQUID, 11, 0.375, (-1, 0, 0)),
@@ -189,7 +194,8 @@ GOODMAN_CAPTA2422B3 = EquipmentType(
 )
 
 RHEEM_XG40T06PV40UO = EquipmentType(
-    tag="EQ-T-RHEEM-XG40T06PV40UO", name="Rheem XG40T06PV40UO 40 gal power-vent water heater",
+    tag="EQ-T-RHEEM-XG40T06PV40UO", kind=EquipmentKind.WATER_HEATER,
+    name="Rheem XG40T06PV40UO 40 gal power-vent water heater",
     footprint=(inch(19.75), inch(19.75)), height=inch(66.25), plan_symbol="water-heater",
     fuel="natural_gas", venting="power_vent", input_btuh=40000, storage_gallons=38,
     utilization_connection="cord_and_plug",
@@ -230,7 +236,8 @@ RHEEM_XG40T06PV40UO = EquipmentType(
 )
 
 BROAN_B130E65RT = EquipmentType(
-    tag="EQ-T-BROAN-B130E65RT", name="Broan B130E65RT ERV, 119 cfm at 0.4 in. w.g., 5 in. top",
+    tag="EQ-T-BROAN-B130E65RT", kind=EquipmentKind.ERV,
+    name="Broan B130E65RT ERV, 119 cfm at 0.4 in. w.g., 5 in. top",
     # Height 21 1/2 vs 21 9/16 in. is UNREAD which; the larger is taken.
     footprint=(inch(16.125), inch(21)), height=inch(21.5625), plan_symbol="erv",
     fan_curve=((0.2, 131.0), (0.4, 119.0)), sensible_recovery_effectiveness=0.56,
@@ -248,7 +255,8 @@ BROAN_B130E65RT = EquipmentType(
 )
 
 PANASONIC_FV_0511VQ1 = RegisterType(
-    tag="REG-T-PANASONIC-FV-0511VQ1", name="Panasonic FV-0511VQ1 WhisperCeiling DC bath fan",
+    tag="REG-T-PANASONIC-FV-0511VQ1", kind=DuctSystem.EXHAUST,
+    name="Panasonic FV-0511VQ1 WhisperCeiling DC bath fan",
     footprint=(inch(13), inch(13)), height=inch(7.375), plan_symbol="register",
     needs=frozenset({Service.EXHAUST_AIR, Service.POWER_120}),
     ports=(_port("exhaust", Service.EXHAUST_AIR, 7.375, 4, (0, 0, 1)),

@@ -10,6 +10,7 @@ from __future__ import annotations
 import math
 
 from typehaus.model import (
+    DeviceKind,
     ElectricalDeviceType,
     Footprint2D,
     LuminaireForm,
@@ -137,7 +138,8 @@ def aim_head_at(spec: TrackLightingSpec, head: TrackHeadSpec,
 
 
 PUREEDGE_SUPPLY = ElectricalDeviceType(
-    tag="ED-T-LT-PSU-PUREEDGE-40", name="PureEdge accessible 40W 24V supply enclosure",
+    tag="ED-T-LT-PSU-PUREEDGE-40", kind=DeviceKind.LED_DRIVER,
+    name="PureEdge accessible 40W 24V supply enclosure",
     footprint=(inch(15.65), inch(3.43)), height=inch(6.37), plan_symbol="junction-box",
     load_va=40, output_voltage=24, ports=POWER_120,
     # PureEdge TS24M spec, Uni TRIM supply page: "CLASSIFICATION CLASS 2", "Isolated output

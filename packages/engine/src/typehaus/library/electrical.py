@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typehaus import ElectricalDeviceType, Service, ServicePort
 from typehaus.library.network_devices import ACCESS_POINT_DEVICE_TYPES
-from typehaus.model import ModelRepresentation
+from typehaus.model import DeviceKind, ModelRepresentation
 from typehaus.model.nec import NEC, cite
 from typehaus.quantities import ft, inch
 
@@ -24,29 +24,32 @@ _ROUND_240 = (inch(2.5), inch(0.25))
 _ROUND_240_H = inch(2.5)
 
 
-def _device(tag: str, name: str, footprint, height, ports, **facts) -> ElectricalDeviceType:
+def _device(tag: str, kind: DeviceKind, name: str, footprint, height, ports,
+            **facts) -> ElectricalDeviceType:
     return ElectricalDeviceType(
-        tag=tag, name=name, footprint=footprint, height=height, ports=ports, source=_SOURCE, **facts
+        tag=tag, kind=kind, name=name, footprint=footprint, height=height, ports=ports,
+        source=_SOURCE, **facts
     )
 
 
 ALL_ELECTRICAL_DEVICE_TYPES = (
-    _device("ED-T-SWITCH", "Wall switch", _DECORA, _DECORA_H, _P120,
+    _device("ED-T-SWITCH", DeviceKind.SWITCH, "Wall switch", _DECORA, _DECORA_H, _P120,
             model_representation=ModelRepresentation(symbol="wall-switch-toggle")),
-    _device("ED-T-RECEPTACLE", "Receptacle", _DECORA, _DECORA_H, _P120,
+    _device("ED-T-RECEPTACLE", DeviceKind.RECEPTACLE, "Receptacle", _DECORA, _DECORA_H, _P120,
             model_representation=ModelRepresentation(symbol="receptacle-duplex")),
     _device(
-        "ED-T-JBOX",
+        "ED-T-JBOX", DeviceKind.JUNCTION_BOX,
         "NEMA 3R weatherproof junction box",
         (inch(6), inch(6)),
         inch(4),
         _P120,
         plan_symbol="junction-box",
     ),
-    _device("ED-T-RECEPTACLE-GFCI", "GFCI receptacle", _DECORA, _DECORA_H, _P120,
+    _device("ED-T-RECEPTACLE-GFCI", DeviceKind.RECEPTACLE_GFCI, "GFCI receptacle",
+            _DECORA, _DECORA_H, _P120,
             model_representation=ModelRepresentation(symbol="receptacle-gfci")),
     _device(
-        "ED-T-RECEPTACLE-WR-GFCI",
+        "ED-T-RECEPTACLE-WR-GFCI", DeviceKind.RECEPTACLE_GFCI,
         "WR GFCI receptacle, in-use cover, non-metallic gasketed box",
         _DECORA,
         _DECORA_H,
@@ -57,7 +60,7 @@ ALL_ELECTRICAL_DEVICE_TYPES = (
         model_representation=ModelRepresentation(symbol="receptacle-gfci"),
     ),
     _device(
-        "ED-T-RECEPTACLE-240",
+        "ED-T-RECEPTACLE-240", DeviceKind.RECEPTACLE_240,
         "240V appliance receptacle, NEMA 14-50",
         _ROUND_240,
         _ROUND_240_H,
@@ -66,7 +69,7 @@ ALL_ELECTRICAL_DEVICE_TYPES = (
         model_representation=ModelRepresentation(symbol="receptacle-round-50"),
     ),
     _device(
-        "ED-T-RECEPTACLE-520S",
+        "ED-T-RECEPTACLE-520S", DeviceKind.RECEPTACLE,
         "NEMA 5-20R single receptacle, 20A",
         _DECORA,
         _DECORA_H,
@@ -74,7 +77,7 @@ ALL_ELECTRICAL_DEVICE_TYPES = (
         model_representation=ModelRepresentation(symbol="receptacle-single-120"),
     ),
     _device(
-        "ED-T-RECEPTACLE-620",
+        "ED-T-RECEPTACLE-620", DeviceKind.RECEPTACLE_240,
         "NEMA 5-20R/6-20R dual-voltage receptacle",
         _DECORA_2G,
         _DECORA_H,
@@ -86,14 +89,14 @@ ALL_ELECTRICAL_DEVICE_TYPES = (
         model_representation=ModelRepresentation(symbol="receptacle-combined"),
     ),
     _device(
-        "ED-T-RECEPTACLE-QUAD-520",
+        "ED-T-RECEPTACLE-QUAD-520", DeviceKind.RECEPTACLE,
         "20A NEMA 5-20R quadruplex receptacle, surface box",
         _DECORA_2G, _DECORA_H, _P120,
         nema="5-20R",
         model_representation=ModelRepresentation(symbol="receptacle-quad"),
     ),
     _device(
-        "ED-T-METER",
+        "ED-T-METER", DeviceKind.METER,
         "Class 320 meter-main, 320A continuous, two 200A mains outdoors",
         (inch(20), inch(8)),
         inch(36),
@@ -104,7 +107,7 @@ ALL_ELECTRICAL_DEVICE_TYPES = (
         exterior_mount="strut",  # a 36" can hangs on a strut pair, never on a block (#142)
     ),
     _device(
-        "ED-T-METER-200",
+        "ED-T-METER-200", DeviceKind.METER,
         # The service disconnect (2026 NEC 230.70(A)(1) puts it outdoors): a meter-main.
         "200A meter-main, ringless socket with 200A main breaker, NEMA 3R, outdoors",
         (inch(11), inch(4)),
@@ -117,7 +120,7 @@ ALL_ELECTRICAL_DEVICE_TYPES = (
     # A specification class: the purchased SPD is marked UL 1449 Type 2, In 10 kA or more
     # (NEC 230.67), and that marking is what the check reads.
     _device(
-        "ED-T-SPD-T2",
+        "ED-T-SPD-T2", DeviceKind.SPD,
         "Type 2 SPD, 120/240V split phase, UL 1449, In 10 kA min",
         (inch(5), inch(3)),
         inch(6),
@@ -128,7 +131,7 @@ ALL_ELECTRICAL_DEVICE_TYPES = (
         spd_listing="UL 1449 Type 2",
     ),
     _device(
-        "ED-T-DISCONNECT-3R",
+        "ED-T-DISCONNECT-3R", DeviceKind.DISCONNECT,
         "NEMA 3R disconnect, 240V",
         (inch(6.5), inch(3.25)),
         inch(9.5),
@@ -136,7 +139,7 @@ ALL_ELECTRICAL_DEVICE_TYPES = (
         plan_symbol="disconnect",
     ),
     _device(
-        "ED-T-EV-620",
+        "ED-T-EV-620", DeviceKind.RECEPTACLE_240,
         "EV receptacle, NEMA 6-20R",
         _DECORA,
         _DECORA_H,
@@ -146,7 +149,7 @@ ALL_ELECTRICAL_DEVICE_TYPES = (
         model_representation=ModelRepresentation(symbol="receptacle-240"),
     ),
     _device(
-        "ED-T-EV-1450",
+        "ED-T-EV-1450", DeviceKind.RECEPTACLE_240,
         "EV receptacle, NEMA 14-50R",
         _ROUND_240,
         _ROUND_240_H,
@@ -156,7 +159,7 @@ ALL_ELECTRICAL_DEVICE_TYPES = (
         model_representation=ModelRepresentation(symbol="receptacle-round-50"),
     ),
     _device(
-        "ED-T-RECEPTACLE-1430",
+        "ED-T-RECEPTACLE-1430", DeviceKind.RECEPTACLE_240,
         "Dryer receptacle, NEMA 14-30R",
         _ROUND_240,
         _ROUND_240_H,
@@ -166,7 +169,7 @@ ALL_ELECTRICAL_DEVICE_TYPES = (
         model_representation=ModelRepresentation(symbol="receptacle-round-30"),
     ),
     _device(
-        "ED-T-PV-JB",
+        "ED-T-PV-JB", DeviceKind.JUNCTION_BOX,
         "PV junction box, NEMA 3R",
         (inch(6), inch(6)),
         inch(4),
@@ -175,11 +178,12 @@ ALL_ELECTRICAL_DEVICE_TYPES = (
         model_representation=ModelRepresentation(symbol="pv-junction-box"),
     ),
     _device(
-        "ED-T-FLOOR-STAT", "Radiant floor thermostat, 120V", (inch(4), inch(2)), inch(4), _P120,
+        "ED-T-FLOOR-STAT", DeviceKind.SWITCH, "Radiant floor thermostat, 120V",
+        (inch(4), inch(2)), inch(4), _P120,
         model_representation=ModelRepresentation(symbol="thermostat"),
     ),
     _device(
-        "ED-T-NET-ENCLOSURE",
+        "ED-T-NET-ENCLOSURE", DeviceKind.DATA_OUTLET,
         "Structured media enclosure, 28in (router + PoE switch + patch)",
         (inch(15), inch(4)),
         inch(28),
@@ -192,7 +196,7 @@ ALL_ELECTRICAL_DEVICE_TYPES = (
     ),
     *ACCESS_POINT_DEVICE_TYPES,
     _device(
-        "ED-T-DATA-JACK",
+        "ED-T-DATA-JACK", DeviceKind.DATA_OUTLET,
         "Data outlet, single-gang RJ45 (Cat 6A)",
         _DECORA,
         _DECORA_H,
@@ -203,7 +207,7 @@ ALL_ELECTRICAL_DEVICE_TYPES = (
         ifc_predefined_type="NETWORKAPPLIANCE",
     ),
     _device(
-        "ED-T-SWITCH-DIM",
+        "ED-T-SWITCH-DIM", DeviceKind.SWITCH,
         "Wall dimmer, 120V LED-rated",
         _DECORA,
         _DECORA_H,
@@ -212,7 +216,7 @@ ALL_ELECTRICAL_DEVICE_TYPES = (
         model_representation=ModelRepresentation(symbol="wall-switch-dimmer"),
     ),
     _device(
-        "ED-T-SWITCH-TIMER",
+        "ED-T-SWITCH-TIMER", DeviceKind.SWITCH,
         "Wall timer switch, smart, 120V",
         _DECORA,
         _DECORA_H,
@@ -251,7 +255,8 @@ def _panel(tag: str, name: str, width, height, *, spaces: int, main: int,
            bus: int | None = None, depth=_PANEL_DEPTH,
            source: str = _PANEL_SOURCE) -> ElectricalDeviceType:
     return ElectricalDeviceType(
-        tag=tag, name=name, footprint=(width, depth), height=height, plan_symbol="panel",
+        tag=tag, kind=DeviceKind.PANEL, name=name, footprint=(width, depth), height=height,
+        plan_symbol="panel",
         spaces=spaces, service_amps=main, bus_amps=bus, source=source,
         ports=(ServicePort(tag="service", service=Service.POWER_240,
                            position=(ft(0), ft(0), ft(0))),))

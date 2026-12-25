@@ -2,7 +2,15 @@
 
 from __future__ import annotations
 
-from typehaus import DuctProductType, EquipmentType, RegisterType, Service, ServicePort
+from typehaus import (
+    DuctProductType,
+    DuctSystem,
+    EquipmentKind,
+    EquipmentType,
+    RegisterType,
+    Service,
+    ServicePort,
+)
 from typehaus.quantities import ft, inch
 
 _SOURCE = (
@@ -28,6 +36,7 @@ def _register(tag: str, name: str, footprint, height, ports, **facts) -> Registe
     )
 
 
+# An extract grille states no ``kind``: a plan files it under EXHAUST or RETURN by its run.
 ALL_REGISTER_TYPES = (
     _register(
         "REG-T-ERV-SUP",
@@ -37,6 +46,7 @@ ALL_REGISTER_TYPES = (
         (_port("supply", Service.SUPPLY_AIR),),
         ventilation_terminal=True,
         static_loss_pa_at_cfm=((10.0, 1.0), (20.0, 4.0), (30.0, 9.0)),
+        kind=DuctSystem.SUPPLY,
     ),
     _register(
         "REG-T-ERV-EXH",
@@ -64,6 +74,7 @@ ALL_REGISTER_TYPES = (
         (_port("supply", Service.SUPPLY_AIR),),
         ventilation_terminal=True,
         static_loss_pa_at_cfm=((10.0, 1.6), (20.0, 6.5), (30.0, 14.6)),
+        kind=DuctSystem.SUPPLY,
     ),
     _register(
         "REG-T-ERV-SAUNA-EXH",
@@ -80,6 +91,7 @@ ALL_REGISTER_TYPES = (
         (inch(12), inch(6)),
         inch(1),
         (_port("supply", Service.SUPPLY_AIR),),
+        kind=DuctSystem.SUPPLY,
     ),
     _register(
         "REG-T-HP-SUP-SIDE",
@@ -87,6 +99,7 @@ ALL_REGISTER_TYPES = (
         (inch(12), inch(1)),
         inch(6),
         (_port("supply", Service.SUPPLY_AIR),),
+        kind=DuctSystem.SUPPLY,
     ),
     _register(
         "REG-T-TRANSFER-1210",
@@ -94,6 +107,7 @@ ALL_REGISTER_TYPES = (
         (inch(12), inch(1)),
         inch(10),
         (),
+        kind=DuctSystem.TRANSFER,
     ),
 )
 
@@ -194,6 +208,7 @@ def _equipment(
 ) -> EquipmentType:
     return EquipmentType(
         tag=tag,
+        kind=EquipmentKind.DUCT_MANIFOLD,
         name=name,
         footprint=footprint,
         height=height,
@@ -233,6 +248,7 @@ ALL_VENTILATION_EQUIPMENT_TYPES = (
     ),
     EquipmentType(
         tag="EQ-T-ERV-HOOD-6",
+        kind=EquipmentKind.DUCT_MANIFOLD,
         name="Exterior ventilation hood, 6in round, bird screen + backdraft damper",
         footprint=(inch(12), inch(12)),
         height=inch(12),
@@ -244,6 +260,7 @@ ALL_VENTILATION_EQUIPMENT_TYPES = (
     ),
     EquipmentType(
         tag="EQ-T-ERV-HOOD-6-EXH",
+        kind=EquipmentKind.DUCT_MANIFOLD,
         name="Exterior ventilation hood, 6in round, discharge, bird screen + backdraft damper",
         footprint=(inch(12), inch(12)),
         height=inch(12),
@@ -258,7 +275,7 @@ ALL_VENTILATION_EQUIPMENT_TYPES = (
 
 # Heat-pump air terminals a house opts in to (not in ALL_REGISTER_TYPES).
 REG_T_HP_SUP_DAMPERED = RegisterType(
-    tag="REG-T-HP-SUP-DAMPERED",
+    tag="REG-T-HP-SUP-DAMPERED", kind=DuctSystem.SUPPLY,
     name="Heat-pump supply register, 12x6, motorised isolation damper",
     footprint=(inch(12), inch(6)), height=inch(1), plan_symbol="register",
     source="12 x 6 ceiling supply register with a motorised zone damper, so a humid room's "
@@ -266,7 +283,7 @@ REG_T_HP_SUP_DAMPERED = RegisterType(
     ports=(_port("supply", Service.SUPPLY_AIR),),
 )
 REG_T_HP_RET = RegisterType(
-    tag="REG-T-HP-RET", name="Heat-pump return grille, 28x12, filter-back",
+    tag="REG-T-HP-RET", kind=DuctSystem.RETURN, name="Heat-pump return grille, 28x12, filter-back",
     footprint=(inch(28), inch(12)), height=inch(1), plan_symbol="register",
     filter_nominal_size="28x12x1", filter_merv=13, service_face="bottom",
     source="Filter-back return grille, 28 x 12 nominal (336 in2 gross), hinged face, MERV 13 "

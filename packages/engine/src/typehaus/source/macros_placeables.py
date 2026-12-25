@@ -391,9 +391,11 @@ _DEVICE_KIND_TOKENS = (
 
 
 def _infer_device_kind(plan: PlanModel, type_ref: str) -> DeviceKind:
+    """The kind the product states, else a guess from its words."""
     product = next((t for t in plan.library.electrical_device_types if t.tag == type_ref), None)
-    words = " ".join(str(part or "") for part in (
-        getattr(product, "plan_symbol", None), type_ref, getattr(product, "name", None))).lower()
+    if product is not None and product.kind is not None:
+        return product.kind
+    words = _product_words(product, type_ref)
     return next((kind for token, kind in _DEVICE_KIND_TOKENS if token in words),
                 DeviceKind.RECEPTACLE)
 
@@ -435,29 +437,30 @@ _REGISTER_KIND_TOKENS = (
 
 
 def _infer_equipment_kind(plan: PlanModel, type_ref: str) -> EquipmentKind:
-    """Guess the machine from its product, so the catalog does not place every box as a furnace.
+    """The kind the product states, else a guess from its words, FURNACE where none fits.
 
-    Nothing on ``EquipmentType`` states the kind — ``needs`` is a service list, not a family —
-    so this reads the product's own words, the way :func:`_infer_device_kind` does. It is
-    oracled against catlin's 21 authored equipment types, which it reproduces exactly
-    (``test_canvas_placeable_edits.py::test_equipment_kind_inference_matches_catlin``). A
-    caller that knows better passes ``kind``; FURNACE stays the fallback.
+    State ``EquipmentType.kind`` on a product the words would misfile; a caller that knows
+    better passes ``kind``.
     """
     product = next((t for t in plan.library.equipment_types if t.tag == type_ref), None)
+    if product is not None and product.kind is not None:
+        return product.kind
     words = _product_words(product, type_ref)
     return next((kind for token, kind in _EQUIPMENT_KIND_TOKENS if token in words),
                 EquipmentKind.FURNACE)
 
 
 def _infer_register_kind(plan: PlanModel, type_ref: str) -> DuctSystem:
-    """Which air system a grille belongs to — a guess the product genuinely cannot settle.
+    """The air system the product states, else a guess it may genuinely not settle.
 
-    One grille serves two systems: catlin files ``REG-T-ERV-EXH`` as EXHAUST six times and as
-    RETURN seven, same product both ways. So this reads the words for the clear cases and
+    One extract grille serves two systems: a plan files it as EXHAUST or as RETURN by its run,
+    so such a product states no kind. This then reads the words for the clear cases and
     falls back to the ``needs`` service, and SUPPLY last; the Inspector is where a placement
     that guessed wrong gets corrected. Never let a check treat this as authored intent.
     """
     product = next((t for t in plan.library.register_types if t.tag == type_ref), None)
+    if product is not None and product.kind is not None:
+        return product.kind
     words = _product_words(product, type_ref)
     hit = next((system for token, system in _REGISTER_KIND_TOKENS if token in words), None)
     if hit is not None:

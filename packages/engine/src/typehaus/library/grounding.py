@@ -6,7 +6,7 @@ has picked its parts lists its own rows instead of these.
 
 from __future__ import annotations
 
-from typehaus import ElectricalDeviceType, Product, inch
+from typehaus import DeviceKind, ElectricalDeviceType, Product, inch
 
 _SRC = "specification class; any part carrying the stated listing"
 
@@ -23,7 +23,8 @@ GND_IBT = Product(tag="GND-IBT", brand="TBD",
 GROUNDING_PRODUCTS = (GND_ROD, GND_ACORN, GND_UFER_CLAMP, GND_IBT)
 
 GROUNDING_DEVICE_TYPES = (
-    ElectricalDeviceType(tag="ED-T-IBT", name="Intersystem bonding termination (NEC 250.94)",
+    ElectricalDeviceType(tag="ED-T-IBT", kind=DeviceKind.JUNCTION_BOX,
+                         name="Intersystem bonding termination (NEC 250.94)",
                          product_ref=GND_IBT.tag, ibt=True, bonding_terminals=3,
                          footprint=(inch(4), inch(1.5)), height=inch(2), needs=frozenset(),
                          ports=(), source=_SRC),
