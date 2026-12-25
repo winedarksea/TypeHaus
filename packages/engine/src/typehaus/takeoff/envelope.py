@@ -160,9 +160,6 @@ def wall_layer_net_area_m2(model: ResolvedModel, wall: ResolvedWall,
     return max(0.0, area)
 
 
-finish_run_m = face_run_m  # the old name, kept for its readers
-
-
 def _band_share(wall: ResolvedWall, layer: ResolvedLayer, band) -> float:
     """Fraction of a paneling band's face that lies over this layer's cut region.
 

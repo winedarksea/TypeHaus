@@ -28,10 +28,6 @@ class BomRow:
     tags: tuple[str, ...]
     material: str | None
 
-    @property
-    def bare_key(self) -> str:
-        return self.key
-
 
 def walk_bom(bom: Mapping[str, Any], *, every_section: bool = False) -> list[BomRow]:
     """Every BOM row under its estimate section, in ``ESTIMATE_PLANS`` order.
