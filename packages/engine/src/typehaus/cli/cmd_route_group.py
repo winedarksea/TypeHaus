@@ -407,7 +407,7 @@ def _search(model: ResolvedModel, ends: Any, target: str, wet: tuple[str, ...],
     search, proposal, cleanouts and (for an arm) its vent."""
     from typehaus.cli.route_diagnose import refuse
     from typehaus.cli.route_propose import _with_cleanouts
-    from typehaus.routing.drive.lattice_nodes import _nearest, _root_nodes
+    from typehaus.routing.drive.lattice_nodes import nearest_node, root_nodes
     from typehaus.routing.drive.route_duct_search import search_for
     from typehaus.routing.drive.route_fixture_vent import vent_proposal
     from typehaus.routing.drive.route_fixture_wet import wet_terminals
@@ -434,8 +434,8 @@ def _search(model: ResolvedModel, ends: Any, target: str, wet: tuple[str, ...],
     except RoutingSpaceTooLarge as exc:
         problems.append(f"{target}: {exc}")
         return None
-    start = _nearest(graph, ends.origin)
-    goals = set() if wet else _root_nodes(graph, ends.root)
+    start = nearest_node(graph, ends.origin)
+    goals = set() if wet else root_nodes(graph, ends.root)
     if start is None or not (goals or wet):
         problems.append(f"{target}: no lattice node at the origin or the tie")
         return None

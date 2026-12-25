@@ -11,14 +11,14 @@ import typer
 
 from typehaus.cli._shared import console
 from typehaus.cli.route_decision import bore_counts, decision_view
-from typehaus.routing.drive.model_reads import _storey_datum
+from typehaus.routing.drive.model_reads import storey_datum
 from typehaus.routing.proposal import render
 
 
 def proposal_rows(model: Any, proposals: list[tuple[Any, str]]) -> list[dict]:
     """Project coordinates stay absolute; printed pipe/duct elevations use their storey."""
     return [dict(proposal.as_dict(storey_datum_m=(
-        0.0 if proposal.kind == "conduit" else _storey_datum(model, storey))), storey=storey,
+        0.0 if proposal.kind == "conduit" else storey_datum(model, storey))), storey=storey,
         bores=bore_counts(model, proposal))
         for proposal, storey in proposals]
 
@@ -120,7 +120,7 @@ def report_proposals(model: Any, directory: Path, proposals: list[tuple[Any, str
     for proposal, storey in proposals:
         groups.setdefault((storey, proposal.kind == "conduit"), []).append(proposal)
     for (storey, absolute), group in groups.items():
-        datum = 0.0 if absolute else _storey_datum(model, storey)
+        datum = 0.0 if absolute else storey_datum(model, storey)
         console.print(render(group, storey_datum_m=datum, explain=explain))
         frame = "project-frame absolute" if absolute else f"relative to the `{storey}` storey"
         console.print(f"[dim]elevations are {frame}[/dim]")

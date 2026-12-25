@@ -12,7 +12,7 @@ if TYPE_CHECKING:  # pragma: no cover - typing only
     from typehaus.routing.proposal import RouteProposal
 
 
-def _storey_for(model: ResolvedModel, proposal: RouteProposal) -> str:
+def storey_for(model: ResolvedModel, proposal: RouteProposal) -> str:
     """The storey the replaced run lives on, else the one the proposal's tag names."""
     base = proposal.tag.split("-PROPOSED")[0]
     for run in (*model.pipe_runs, *model.ducts, *model.conduits):
@@ -25,7 +25,7 @@ def _storey_for(model: ResolvedModel, proposal: RouteProposal) -> str:
     return str(model.plan.storeys[0].tag) if model.plan.storeys else "main"
 
 
-def _replaced_tags(model: ResolvedModel, proposal: RouteProposal) -> set[str]:
+def replaced_tags(model: ResolvedModel, proposal: RouteProposal) -> set[str]:
     """What this proposal stands in for: the run of its own name, and any serving its
     fixtures. Leaving the old run in place would grade the proposal against its own ghost —
     two pipes in one lane, and a ``run_interference`` FAIL that is an artefact of the

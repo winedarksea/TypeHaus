@@ -192,11 +192,11 @@ def test_catlin_cold_trunk_lays_inside_the_gate_with_no_refusal(request) -> None
 
 def test_replaces_overrides_the_serves_rule_and_never_takes_the_tied_into_run(
         monkeypatch) -> None:
-    """``replaced._replaced_tags``: a trunk serving what its lateral serves keeps the lateral."""
+    """``replaced.replaced_tags``: a trunk serving what its lateral serves keeps the lateral."""
     from types import SimpleNamespace as NS
 
     from typehaus.routing.drive import replaced
-    from typehaus.routing.drive.replaced import _replaced_tags
+    from typehaus.routing.drive.replaced import replaced_tags
     from typehaus.routing.proposal import RouteProposal
 
     def run(tag, serves, z=0.0, x=0.0):
@@ -210,11 +210,11 @@ def test_replaces_overrides_the_serves_rule_and_never_takes_the_tied_into_run(
                                                                     (1.0, 0.0, 0.0)],
                          diameter_m=0.05, serves=("A",), system="drain")
     # Both serve only A; the proposal ends on STACK, so STACK stays under the serves rule.
-    assert "STACK" not in _replaced_tags(model, tied)
+    assert "STACK" not in replaced_tags(model, tied)
     explicit = RouteProposal(tag="X-PROPOSED", kind="pipe", points=tied.points,
                              diameter_m=0.05, serves=("A",), system="drain",
                              replaces=("ARM", "GONE"))
-    assert _replaced_tags(model, explicit) == {"ARM"}
+    assert replaced_tags(model, explicit) == {"ARM"}
 
 
 def test_eval_elements_follow_the_run_that_replaces_theirs() -> None:

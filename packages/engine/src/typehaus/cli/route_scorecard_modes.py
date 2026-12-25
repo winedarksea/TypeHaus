@@ -112,14 +112,14 @@ def _tree_terminals(model: ResolvedModel, target: ScoreTarget) -> set[str]:
         net = _network(model, target.tag, [])
         return set(net.ends) if net is not None and net.ends else {target.tag}
     from typehaus.model.spatial import Fixture
-    from typehaus.routing.drive.model_reads import _storey_of
+    from typehaus.routing.drive.model_reads import storey_of
 
     main = next((r for r in model.pipe_runs if r.tag == target.tag), None)
     if main is None:
         return {target.tag}
     fixtures = {t for t in main.serves if isinstance(model.plan.by_tag(t), Fixture)}
     if target.level is not None:
-        fixtures = {t for t in fixtures if _storey_of(model, t) == target.level}
+        fixtures = {t for t in fixtures if storey_of(model, t) == target.level}
     return fixtures or {target.tag}
 
 

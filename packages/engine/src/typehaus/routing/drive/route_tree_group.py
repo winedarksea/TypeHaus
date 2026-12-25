@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
-from typehaus.routing.drive.lattice_nodes import TIE_TOLERANCE_M, _line_nodes, _nearest
+from typehaus.routing.drive.lattice_nodes import TIE_TOLERANCE_M, line_nodes, nearest_node
 from typehaus.routing.drive.route_fall import _fall
 from typehaus.routing.drive.route_tree_ledger import _PROPOSED, Ledger
 from typehaus.routing.drive.route_tree_upsize import on_lattice, widen
@@ -92,7 +92,7 @@ def _route_group(model: ResolvedModel, target: str, group: list[str], *,
 
     goals: set[int] = set()
     for path, _z in accepted:  # on the line, not near it: its vertices are lattice lines (§13)
-        goals |= _line_nodes(graph, path, TIE_TOLERANCE_M)
+        goals |= line_nodes(graph, path, TIE_TOLERANCE_M)
     if not goals:
         return [], [f"{label}: no lattice node lies on the reachable part of the main or "
                     "on any branch already accepted, so there is nowhere to tie into. "
@@ -101,7 +101,7 @@ def _route_group(model: ResolvedModel, target: str, group: list[str], *,
     terminals = []
     for tag in group:
         x, y = points[tag]
-        node = _nearest(graph, (x, y, root_z))
+        node = nearest_node(graph, (x, y, root_z))
         if node is None:
             problems.append(f"{tag}: no lattice node at its drain point")
             continue

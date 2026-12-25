@@ -545,19 +545,19 @@ def test_a_parentless_supply_run_refuses_naming_which_cause(runner, tag, fragmen
 
 
 def test_the_root_line_z_gate_keeps_a_branch_off_the_trunks_plan_shadow() -> None:
-    """**The one place this change can produce a confidently wrong route.** `_line_nodes`
+    """**The one place this change can produce a confidently wrong route.** `line_nodes`
     was plan-only with no z filter, and `falls=False` means the search is 3-D — so a branch
     could "arrive" on the trunk's plan line five feet below the trunk and be reported found.
-    `_root_nodes(..., with_z=True)` would never catch it, because `_line_nodes` returned a
+    `root_nodes(..., with_z=True)` would never catch it, because `line_nodes` returned a
     non-empty set first."""
-    from typehaus.routing.drive.lattice_nodes import _line_nodes
+    from typehaus.routing.drive.lattice_nodes import line_nodes
     from typehaus.routing.graph import Graph, Node
 
     line = ((0.0, 0.0, 2.0), (4.0, 0.0, 2.0))
     graph = Graph(nodes=[Node(index=0, x=2.0, y=0.0, z=2.0),
                          Node(index=1, x=2.0, y=0.0, z=0.5)])
-    assert _line_nodes(graph, line) == {0, 1}                     # plan-only, as before
-    assert _line_nodes(graph, line, z_tolerance=0.05) == {0}      # the gate
+    assert line_nodes(graph, line) == {0, 1}                     # plan-only, as before
+    assert line_nodes(graph, line, z_tolerance=0.05) == {0}      # the gate
 
 
 def test_manifold_selects_exactly_the_branches_on_its_outlets(runner) -> None:

@@ -203,7 +203,7 @@ def run_house_campaign(model: Any, *, directory: Path, trades: list[str] | None,
     from typehaus.cli.route_eval import as_dict, evaluate_network, render_reports
     from typehaus.cli.route_report import emit_report, proposal_rows
     from typehaus.routing.corridors import skew_wall_notice
-    from typehaus.routing.drive.replaced import _storey_for
+    from typehaus.routing.drive.replaced import storey_for
 
     def announce(targets: list, _unassigned: list[str]) -> None:
         if not targets and not as_json:
@@ -248,7 +248,7 @@ def run_house_campaign(model: Any, *, directory: Path, trades: list[str] | None,
         report = result.as_dict()
         report["house"] = str(directory)
         report["accepted"] = proposal_rows(
-            model, [(proposal, _storey_for(model, proposal)) for proposal in result.accepted])
+            model, [(proposal, storey_for(model, proposal)) for proposal in result.accepted])
         report["evaluations"] = [as_dict(item) for item in evaluations]
         diagnostics = run.diagnostics
         report["problems"] = [line for problems, _, _ in diagnostics.values()

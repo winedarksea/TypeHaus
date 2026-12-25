@@ -76,7 +76,7 @@ def wet_goals(model: Any, ends: Any, graph: Any, reach: dict, grade: float,
     from typehaus.model.placeable_symbols.symbol_classes import classes_by_tag
     from typehaus.resolve.mep_trap_arm import run_points, wet_vent_data
     from typehaus.resolve.mep_wet_tie import grade_hypothetical_tie
-    from typehaus.routing.drive.lattice_nodes import TIE_TOLERANCE_M, _line_nodes
+    from typehaus.routing.drive.lattice_nodes import TIE_TOLERANCE_M, line_nodes
     from typehaus.routing.trap_vent import arm_invert_m
 
     if not ends.wet_candidates:
@@ -89,7 +89,7 @@ def wet_goals(model: Any, ends: Any, graph: Any, reach: dict, grade: float,
         pts = run_points(runs[tag])
         if pts is None:
             continue
-        nodes = sorted(_line_nodes(graph, runs[tag].path, TIE_TOLERANCE_M) & set(reach),
+        nodes = sorted(line_nodes(graph, runs[tag].path, TIE_TOLERANCE_M) & set(reach),
                        key=lambda n: reach[n].cost)
         for n in nodes[:_PER_DRAIN]:
             node, z_arm = graph.nodes[n], arm_invert_m(reach[n], ends.weir, grade)

@@ -10,7 +10,7 @@ if TYPE_CHECKING:  # pragma: no cover - typing only
     from typehaus.resolve.model import ResolvedModel
 
 
-def _storey_datum(model: ResolvedModel, storey: str) -> float:
+def storey_datum(model: ResolvedModel, storey: str) -> float:
     return next((s.elevation.meters for s in model.plan.storeys if s.tag == storey), 0.0)
 
 
@@ -42,7 +42,7 @@ def branch_diameter_m(model: ResolvedModel, fixtures: tuple[str, ...],
     return size_in * M_PER_IN
 
 
-def _storey_of(model: ResolvedModel, tag: str) -> str:
+def storey_of(model: ResolvedModel, tag: str) -> str:
     for storey in model.plan.storeys:
         if any(getattr(e, "tag", None) == tag
                for e in model.plan.storey_elements(storey.tag)):

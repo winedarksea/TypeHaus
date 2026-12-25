@@ -9,7 +9,7 @@ import math
 from typing import TYPE_CHECKING, Any
 
 from typehaus.model.spatial import Fixture
-from typehaus.routing.drive.model_reads import _storey_datum, _storey_of, branch_diameter_m
+from typehaus.routing.drive.model_reads import branch_diameter_m, storey_datum, storey_of
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from typehaus.resolve.model import ResolvedModel
@@ -57,7 +57,7 @@ def _propose_tree(model: ResolvedModel, target: str, *, slope: float | None,
     # then routed for those fixtures alone, which is the "each storey's group on its own"
     # the refusal below asks for.
     if level is not None:
-        fixtures = [tag for tag in fixtures if _storey_of(model, tag) == level]
+        fixtures = [tag for tag in fixtures if storey_of(model, tag) == level]
         if not fixtures:
             problems.append(f"{target}: no fixture it serves sits on the {level} storey")
             return [], problems, [], []
@@ -78,8 +78,8 @@ def _propose_tree(model: ResolvedModel, target: str, *, slope: float | None,
             continue
         points[tag] = (point[0], point[1])
         diameters[tag] = size
-        storeys[tag] = _storey_of(model, tag)
-        floors[tag] = _storey_datum(model, storeys[tag])
+        storeys[tag] = storey_of(model, tag)
+        floors[tag] = storey_datum(model, storeys[tag])
         # The run's first vertex is the port (mep.fixture_port_connection), as `--fixture`
         # takes it; the profile still starts at the storey datum, the plumb drop between.
         port = expected_port_point(model, tag, Service.DRAIN)

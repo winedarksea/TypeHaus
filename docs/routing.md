@@ -194,7 +194,7 @@ against its own ghost. `RouteProposal.replaces`, when set, is the whole answer: 
 serving what its service lateral serves must not delete the lateral, and a tree stands in for
 runs no tag names. Otherwise a run the proposal ties INTO (an ancestor of what it replaces, with
 an end of the proposal on it) stays, however much of its `serves` the proposal covers
-(`drive/replaced._replaced_tags`, `_tied_into`).
+(`drive/replaced.replaced_tags`, `_tied_into`).
 
 **A target whose terminals cannot be derived** (no sump pump names its line; the receiver has
 no modelled riser; nothing downstream of a drain) is an `EndpointRefusal`: a `Refusal` with no

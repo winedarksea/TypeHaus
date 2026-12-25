@@ -162,10 +162,10 @@ def sweep(model: ResolvedModel, fixture_tag: str, ends: Any, *, reach_in: float,
             out.append(Station(offset_in, point[0], point[1], False,
                                note=f"space too large: {exc}"))
             continue
-        from typehaus.routing.drive.lattice_nodes import _nearest, _root_nodes
+        from typehaus.routing.drive.lattice_nodes import nearest_node, root_nodes
 
-        start = _nearest(graph, moved.origin)
-        goals = _root_nodes(graph, moved.root, with_z=not moved.falls)
+        start = nearest_node(graph, moved.origin)
+        goals = root_nodes(graph, moved.root, with_z=not moved.falls)
         if start is None or not goals:
             out.append(Station(offset_in, point[0], point[1], False,
                                note="no lattice node at the origin or the root"))

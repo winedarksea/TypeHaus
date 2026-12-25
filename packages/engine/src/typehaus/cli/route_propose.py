@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING, Any
 
 from typehaus.cli.route_support import _endpoints
 from typehaus.routing.diagnostics import Refusal
-from typehaus.routing.drive.lattice_nodes import _line_nodes, _nearest, _root_nodes
+from typehaus.routing.drive.lattice_nodes import line_nodes, nearest_node, root_nodes
 from typehaus.routing.drive.route_duct_search import search_for as _search_for
 from typehaus.routing.drive.route_duct_search import z_radius_m
 from typehaus.routing.drive.route_fixture_wet import wet_terminals
@@ -208,23 +208,23 @@ def _propose(model: ResolvedModel, targets: list[str], *, mode: str,
             from typehaus.routing.drive.route_ports import forbid_port_reversal
 
             forbid_port_reversal(graph, ends)  # no doubling back over a port's stub
-            start = _nearest(graph, ends.origin)
+            start = nearest_node(graph, ends.origin)
             # **A vent ties in ANYWHERE along its parent, a drain at its invert.** A branch
             # vent joining a common vent is ordinary IRC P3104 work, and with the root
             # modelled as one vertex the search structurally could not propose the merge —
             # on catlin PR-S-BATH1-VENT runs 18.5 ft to the chase while its origin sits 0.9
             # INCHES from PR-S-SUITEBATH-VENT's north leg. `--tree` already does this for
-            # drains (`lattice_nodes._line_nodes`); vents never reached that code.
+            # drains (`lattice_nodes.line_nodes`); vents never reached that code.
             goals = set()
             for path in ends.root_paths:
                 # The z gate applies exactly where the search is 3-D and the goal line has
                 # an elevation of its own — the supply case. A vent's line carries plain
-                # 2-tuples and `_line_nodes` leaves it plan-only, as it always was.
-                goals |= _line_nodes(graph, path,
-                                     z_tolerance=None if ends.falls else 0.05)
+                # 2-tuples and `line_nodes` leaves it plan-only, as it always was.
+                goals |= line_nodes(graph, path,
+                                    z_tolerance=None if ends.falls else 0.05)
             if not goals:
-                goals = _root_nodes(graph, ends.root, with_z=not ends.falls,
-                                    exact=ends.tie_is_the_goal)
+                goals = root_nodes(graph, ends.root, with_z=not ends.falls,
+                                   exact=ends.tie_is_the_goal)
             if start is None or not goals:
                 problems.append(
                     f"{target}: no lattice node at "

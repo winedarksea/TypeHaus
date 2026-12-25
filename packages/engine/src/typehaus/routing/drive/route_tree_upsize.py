@@ -25,7 +25,7 @@ def on_lattice(graph: Any, found: Any, laid: list[tuple[float, float, float]],
     laid line, in order along it: what reachability and tie owners read."""
     from dataclasses import replace
 
-    from typehaus.routing.drive.lattice_nodes import _line_nodes
+    from typehaus.routing.drive.lattice_nodes import line_nodes
 
     plan = [p[:2] for p in laid]
     starts = [0.0]
@@ -43,7 +43,7 @@ def on_lattice(graph: Any, found: Any, laid: list[tuple[float, float, float]],
             best = min(best, (abs(px - node.x) + abs(py - node.y), starts[k] + t * span))
         return best[1]
 
-    return replace(found, nodes=sorted(_line_nodes(graph, plan, tolerance), key=along))
+    return replace(found, nodes=sorted(line_nodes(graph, plan, tolerance), key=along))
 
 
 def widen(model: Any, branches: Any, points: list[tuple[float, float, float]],
@@ -53,7 +53,7 @@ def widen(model: Any, branches: Any, points: list[tuple[float, float, float]],
     lattice) or None. ``world(size, lane)`` builds (space, graph) round the lane only, so the
     branch may shift within that margin and no further; ``branches`` holds every laid line
     but this one; ``tie_tag`` is the line the tie lies on, pardoned at the tie."""
-    from typehaus.routing.drive.lattice_nodes import _nearest
+    from typehaus.routing.drive.lattice_nodes import nearest_node
     from typehaus.routing.fitting_room import fitting_terms
     from typehaus.routing.gravity import minimum_slope
     from typehaus.routing.gravity_band import band_obstacles, member_constraints, terminal_pardons
@@ -64,8 +64,8 @@ def widen(model: Any, branches: Any, points: list[tuple[float, float, float]],
     if built is None:
         return None
     space, graph = built
-    start = _nearest(graph, (points[0][0], points[0][1], root_z))
-    end = _nearest(graph, (points[-1][0], points[-1][1], root_z))
+    start = nearest_node(graph, (points[0][0], points[0][1], root_z))
+    end = nearest_node(graph, (points[-1][0], points[-1][1], root_z))
     if start is None or end is None or start == end:
         return None
     radius = pipe_trade.radius_m(size)

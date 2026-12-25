@@ -13,7 +13,7 @@ import typer
 from typehaus.cli._shared import _resolve_house, load_model
 from typehaus.cli.route_endpoints_duct import _conduit_endpoints, _duct_endpoints
 from typehaus.routing.drive.endpoints import Endpoints
-from typehaus.routing.drive.model_reads import _storey_datum, _storey_of, branch_diameter_m
+from typehaus.routing.drive.model_reads import branch_diameter_m, storey_datum, storey_of
 from typehaus.routing.drive.route_metadata import run_metadata as _run_metadata
 from typehaus.routing.drive.route_miss import miss
 from typehaus.routing.drive.route_roots import (
@@ -93,12 +93,12 @@ def _target_endpoints(model: ResolvedModel, target: str, mode: str,
             miss(problems, target, "no resolvable drain point — the same wording "
                  "mep.trap_arm_length uses, and the same cause")
             return None
-        storey = _storey_of(model, target)
+        storey = storey_of(model, target)
         from typehaus.model.enums import Service
         from typehaus.resolve.mep_sleeves import expected_port_point
 
         port = expected_port_point(model, target, Service.DRAIN)
-        datum_m = _storey_datum(model, storey)
+        datum_m = storey_datum(model, storey)
         floor_m = datum_m + (port[2] if port is not None else 0.0)
         near = _nearest_main(model, point, floor_m, problems, target, exclude=target)
         if near is None:

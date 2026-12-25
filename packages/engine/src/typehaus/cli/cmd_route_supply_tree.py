@@ -53,7 +53,7 @@ def _network(model: ResolvedModel, tree: str, problems: list[str]) -> _Net | Non
     from typehaus.cli.route_support import _endpoints
     from typehaus.resolve.mep_ports import placed_ports
     from typehaus.resolve.mep_tie_ins import supply_tie_in_records
-    from typehaus.routing.drive.model_reads import _storey_datum
+    from typehaus.routing.drive.model_reads import storey_datum
     from typehaus.routing.drive.route_roots import _supply_trunk
     from typehaus.routing.supply_tree import own_fixtures, terminal_tags
 
@@ -97,7 +97,7 @@ def _network(model: ResolvedModel, tree: str, problems: list[str]) -> _Net | Non
                own=own, root=found[0], chain=found[1])
     for tag in terminals:
         run = runs[tag]
-        if tag != tree and min(run.z_m) < _storey_datum(model, run.storey) - 24.0 * 0.0254:
+        if tag != tree and min(run.z_m) < storey_datum(model, run.storey) - 24.0 * 0.0254:
             # Two feet under its own floor: buried in the soil. Frost depth, the slab sleeve
             # and the hose bib's shutoff are not a router's call.
             net.keep.append(tag)
@@ -180,7 +180,7 @@ def _gate(model: ResolvedModel, net: _Net, radius_m: float) -> Any:
 def _lay_trunk(model, tree, opts, net, order, clock, problems, notices, refusals):
     """The trunk: root to the farthest end that routes inside the gate. ``(tag, proposal, far)``."""
     from typehaus.cli.route_diagnose import refuse
-    from typehaus.routing.drive.lattice_nodes import _nearest, _root_nodes
+    from typehaus.routing.drive.lattice_nodes import nearest_node, root_nodes
     from typehaus.routing.drive.route_proposal import one_proposal
     from typehaus.routing.search import shortest_route
     from typehaus.routing.space import RoutingSpaceTooLarge
@@ -217,8 +217,8 @@ def _lay_trunk(model, tree, opts, net, order, clock, problems, notices, refusals
         except RoutingSpaceTooLarge as exc:
             notices.append(f"{tree}: trunk to {far}: {exc}")
             continue
-        start = _nearest(graph, (fx, fy, fz))
-        goals = _root_nodes(graph, net.root, with_z=True, exact=True)
+        start = nearest_node(graph, (fx, fy, fz))
+        goals = root_nodes(graph, net.root, with_z=True, exact=True)
         if start is None or not goals:
             notices.append(f"{tree}: trunk to {far}: no lattice node at an end")
             continue

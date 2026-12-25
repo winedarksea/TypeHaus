@@ -11,7 +11,7 @@ import typer
 from rich.console import Console
 
 from typehaus.cli.route_support import _endpoints
-from typehaus.routing.drive.lattice_nodes import _nearest, _root_nodes
+from typehaus.routing.drive.lattice_nodes import nearest_node, root_nodes
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from typehaus.resolve.model import ResolvedModel
@@ -78,9 +78,9 @@ def counterfactual_lines(model: ResolvedModel, ends: Any, refused: Any, *,
     def search_one(space) -> float | None:
         levels = [ends.root[2]] if ends.falls else None
         graph = build_graph(space, terminals, levels)
-        start = _nearest(graph, ends.origin)
-        goals = _root_nodes(graph, ends.root, with_z=not ends.falls,
-                            exact=ends.tie_is_the_goal)
+        start = nearest_node(graph, ends.origin)
+        goals = root_nodes(graph, ends.root, with_z=not ends.falls,
+                           exact=ends.tie_is_the_goal)
         if start is None or not goals:
             return None
         run, _report = search_for(model, graph, replace(ends, touch=ends.touch | lifted[0]),

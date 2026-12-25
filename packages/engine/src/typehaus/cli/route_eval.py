@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from typehaus.routing.drive.replaced import _gap, _replaced_tags, _storey_for
+from typehaus.routing.drive.replaced import _gap, replaced_tags, storey_for
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from typehaus.findings import Finding
@@ -131,7 +131,7 @@ def candidate_element(model: ResolvedModel, proposal: RouteProposal) -> tuple[st
     from typehaus.routing.proposal import length_source as _len  # noqa: I001
     # `_len` is the literal the proposal prints: the graded run is the one a person pastes.
 
-    storey = _storey_for(model, proposal)
+    storey = storey_for(model, proposal)
     datum = next((s.elevation.meters for s in model.plan.storeys if s.tag == storey), 0.0)
     path = tuple(Point2D(_len(x), _len(y)) for x, y, _z in proposal.points)
 
@@ -207,7 +207,7 @@ def candidate_plan_for_all(model: ResolvedModel,
         storey, element = candidate_element(model, proposal)
         by_storey.setdefault(storey, []).append(element)
         by_storey[storey].extend(_cleanout_elements(model, storey, proposal))
-        replaced |= _replaced_tags(model, proposal)
+        replaced |= replaced_tags(model, proposal)
 
     # The replaced runs leave EVERY storey: a second-floor branch is often filed on the
     # storey below it (PR-M-S-SUITE-LAV-DRAIN), and leaving it graded the proposal against

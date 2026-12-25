@@ -104,11 +104,11 @@ def network_view(model: Any, proposals: list[Any]) -> tuple[dict, dict, frozense
     run to the building drain)."""
     from typehaus.resolve.cleanout_rules import building_drains, sanitary_drains
     from typehaus.resolve.mep_tie_ins import drain_tie_ins
-    from typehaus.routing.drive.replaced import _replaced_tags
+    from typehaus.routing.drive.replaced import replaced_tags
 
     replaced: set[str] = set()
     for p in proposals:
-        replaced |= _replaced_tags(model, p)
+        replaced |= replaced_tags(model, p)
     drains = {tag: r for tag, r in sanitary_drains(model).items() if tag not in replaced}
     drains.update({p.tag: _as_run(p) for p in proposals})
     ties = drain_tie_ins(list(drains.values()))
@@ -126,9 +126,9 @@ def place_required(model: Any, space: Any, proposal: Any, required: list[Any]
 
     pts = proposal.points
     clear_in = 18.0 if proposal.diameter_m <= 2 * M_PER_IN + 1e-9 else 24.0
-    from typehaus.routing.drive.replaced import _storey_for
+    from typehaus.routing.drive.replaced import storey_for
 
-    storey = _storey_for(model, proposal)
+    storey = storey_for(model, proposal)
     datum = next((s.elevation.meters for s in model.plan.storeys if s.tag == storey), 0.0)
     out, cost, notes = [], 0.0, []
     for k, req in enumerate(required):

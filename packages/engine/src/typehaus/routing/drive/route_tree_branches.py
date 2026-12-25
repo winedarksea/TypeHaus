@@ -113,17 +113,17 @@ class Branches:
 
     def owners(self, graph: Any) -> dict[int, int]:
         """Lattice node -> the line it lies on; the main wins where lines coincide."""
-        from typehaus.routing.drive.lattice_nodes import TIE_TOLERANCE_M, _line_nodes
+        from typehaus.routing.drive.lattice_nodes import TIE_TOLERANCE_M, line_nodes
 
         out: dict[int, int] = {}
         for index in range(len(self.lines) - 1, -1, -1):
             plan = [(x, y) for x, y, _z in self.lines[index].points]
-            for node in _line_nodes(graph, plan, TIE_TOLERANCE_M):
+            for node in line_nodes(graph, plan, TIE_TOLERANCE_M):
                 out[node] = index
         for index, branch in enumerate(self.lines[1:], start=1):
             if self.drop_top(index) is not None:
                 # Its plumb drop stands on the tie: a later branch enters the drop there.
-                for node in _line_nodes(graph, [branch.points[-1][:2]], TIE_TOLERANCE_M):
+                for node in line_nodes(graph, [branch.points[-1][:2]], TIE_TOLERANCE_M):
                     out[node] = index
         return out
 

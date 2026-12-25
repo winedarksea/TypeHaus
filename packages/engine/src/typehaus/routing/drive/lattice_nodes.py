@@ -8,7 +8,7 @@ if TYPE_CHECKING:  # pragma: no cover - typing only
     from typehaus.routing.graph import Graph
 
 
-def _nearest(graph: Graph, point: tuple[float, float, float]) -> int | None:
+def nearest_node(graph: Graph, point: tuple[float, float, float]) -> int | None:
     if not graph.nodes:
         return None
     return int(min(graph.nodes,
@@ -16,8 +16,8 @@ def _nearest(graph: Graph, point: tuple[float, float, float]) -> int | None:
                                   + abs(n.z - point[2]))).index)
 
 
-def _root_nodes(graph: Graph, root: tuple[float, float, float],
-                *, with_z: bool = False, exact: bool = False) -> set[int]:
+def root_nodes(graph: Graph, root: tuple[float, float, float],
+               *, with_z: bool = False, exact: bool = False) -> set[int]:
     """Nodes on the root's plan point; with_z also filters elevation for 3-D searches.
 
     Gravity searches one plane and derives its profile separately, so its root has no z gate.
@@ -40,8 +40,8 @@ def _root_nodes(graph: Graph, root: tuple[float, float, float],
 TIE_TOLERANCE_M = 0.0032
 
 
-def _line_nodes(graph: Graph, path: Any, tolerance: float = 0.05,
-                z_tolerance: float | None = None) -> set[int]:
+def line_nodes(graph: Graph, path: Any, tolerance: float = 0.05,
+               z_tolerance: float | None = None) -> set[int]:
     """Nodes on a goal polyline, optionally gated by its interpolated vertex elevations.
 
     A supply feeder requires per-vertex z and z_tolerance: plan-only arrival could land below
