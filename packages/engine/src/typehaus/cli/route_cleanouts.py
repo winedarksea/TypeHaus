@@ -31,18 +31,21 @@ def place_cleanouts(model: Any, space: Any, proposal: Any
     A ``sanitary=False`` run (condensate, indirect waste) is outside UPC 707.4: none."""
     if not bool(proposal.echo.get("sanitary", True)):
         return (), 0.0, []
-    from typehaus.resolve.cleanout_rules import run_requirements
+    from typehaus.model.placeable_symbols.symbol_classes import classes_by_tag
+    from typehaus.resolve.cleanout_rules import building_drain, run_requirements, sanitary_drains
+    from typehaus.resolve.mep_tie_ins import drain_tie_ins
 
     pts = proposal.points
     run = _as_run(proposal)
-    building = next((r for r in model.pipe_runs if r.system == "drain"
-                     and r.tag.endswith("MAIN-DRAIN")), None)
+    drains = sanitary_drains(model)
+    building = building_drain(drains, drain_tie_ins(list(drains.values())))
     # Only whether it ties onto the building drain matters (707.4 exception 3).
     ties = ({run.tag: building.tag} if building is not None and _ends_on(pts[-1], building)
             else {})
     lowest = min(s.elevation.meters for s in model.plan.storeys)
     return place_required(model, space, proposal,
-                          run_requirements(run, {run.tag: run}, ties, building, lowest))
+                          run_requirements(run, {run.tag: run}, ties, building, lowest,
+                                           classes_by_tag(model.plan)))
 
 
 def place_tree_cleanouts(model: Any, placed: list[tuple[Any, Any]]) -> list[Any]:
@@ -54,16 +57,18 @@ def place_tree_cleanouts(model: Any, placed: list[tuple[Any, Any]]) -> list[Any]
     main it ties into) is noted on the branch that raised it, never placed there."""
     from dataclasses import replace
 
+    from typehaus.model.placeable_symbols.symbol_classes import classes_by_tag
     from typehaus.resolve.cleanout_rules import run_requirements
 
+    classes = classes_by_tag(model.plan)
     live = {p.tag for _sp, p in placed if p.echo.get("sanitary", True)}
     drains, ties, building, lowest = network_view(
         model, [p for _sp, p in placed if p.tag in live])
     wanted: dict[str, list[Any]] = {}  # requirement -> the run it falls on
     raised: dict[Any, str] = {}  # requirement -> the proposal whose walk found it
     for _sp, p in placed:
-        for req in run_requirements(drains[p.tag], drains, ties, building,
-                                    lowest) if p.tag in live else ():
+        for req in run_requirements(drains[p.tag], drains, ties, building, lowest,
+                                    classes) if p.tag in live else ():
             if req not in raised:
                 raised[req] = p.tag
                 wanted.setdefault(req.pipe_ref, []).append(req)
@@ -98,16 +103,16 @@ def network_view(model: Any, proposals: list[Any]) -> tuple[dict, dict, Any, flo
     that ties onto another proposal is walked through it (UPC 707.4's 100 ft and 135 degrees
     run to the building drain)."""
     from typehaus.cli.route_eval import _replaced_tags
+    from typehaus.resolve.cleanout_rules import building_drain, sanitary_drains
     from typehaus.resolve.mep_tie_ins import drain_tie_ins
 
     replaced: set[str] = set()
     for p in proposals:
         replaced |= _replaced_tags(model, p)
-    drains = {r.tag: r for r in model.pipe_runs
-              if r.system == "drain" and r.sanitary and r.tag not in replaced}
+    drains = {tag: r for tag, r in sanitary_drains(model).items() if tag not in replaced}
     drains.update({p.tag: _as_run(p) for p in proposals})
-    building = next((r for r in drains.values() if r.tag.endswith("MAIN-DRAIN")), None)
-    return (drains, drain_tie_ins(list(drains.values())), building,
+    ties = drain_tie_ins(list(drains.values()))
+    return (drains, ties, building_drain(drains, ties),
             min(s.elevation.meters for s in model.plan.storeys))
 
 

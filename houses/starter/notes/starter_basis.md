@@ -413,8 +413,7 @@ DFU (UPC Table 702.1, each fixture counted on its own, no bath-group discount):
   building drain (PR-M-WASH-DRAIN).
 - **Cleanouts.**
   - CO-B-SEWER is a two-way fitting at the sewer connection. It also stands in for the
-    building drain's upper terminal (707.4 ex. 4; the run is tagged `*MAIN-DRAIN` for that
-    reason).
+    building drain's upper terminal (707.4 ex. 4).
   - CO-M-KITCHEN is in the sink base (MN keeps kitchen lines above the lowest floor).
   - CO-M-WASH is the washer arm's upper terminal, reached through the box's wall panel.
 - **Vents.**

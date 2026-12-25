@@ -6,7 +6,7 @@ import math
 
 from shapely.geometry import Point, Polygon
 
-from typehaus.checks._authoring import failed, not_applicable, passed
+from typehaus.checks._authoring import failed, not_applicable, passed, unknown
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.cleanout_rules import (  # noqa: F401 - re-exported for the tests
@@ -15,9 +15,12 @@ from typehaus.resolve.cleanout_rules import (  # noqa: F401 - re-exported for th
     _TERMINAL_TOLERANCE_M,
     CleanoutRequirement,
     _distance_to_axis,
+    building_drain,
     required_cleanout_locations,
+    sanitary_drains,
 )
 from typehaus.resolve.mep_queries import pipe_elevations_at
+from typehaus.resolve.mep_tie_ins import drain_tie_ins
 
 _CODE_LOCATION = "MN Plumbing Code (ch. 4714) 707.4"
 _CODE_CLEARANCE = "2020 MN Plumbing Code (2018 UPC) 707.9"
@@ -40,8 +43,12 @@ def drain_cleanouts(ctx: CheckContext):
         return [not_applicable("mep.drain_cleanouts", "no sanitary horizontal drains",
                                code=_CODE_LOCATION)]
     findings = []
-    building = next((r for r in ctx.model.pipe_runs if r.tag.endswith("MAIN-DRAIN")
-                     and r.system == "drain" and r.sanitary), None)
+    drains = sanitary_drains(ctx.model)
+    building = building_drain(drains, drain_tie_ins(list(drains.values())))
+    if drains and building is None:
+        findings.append(unknown("mep.drain_cleanouts", "no sanitary drain with elevations ends "
+                                "unconnected, so the building drain cannot be found",
+                                code=_CODE_LOCATION))
     for requirement in requirements:
         # The required fitting may move a few feet down a buried branch when the fixture
         # occupies the terminal's floor footprint; its cap still has to be exposed.

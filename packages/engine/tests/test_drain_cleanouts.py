@@ -13,12 +13,17 @@ from typehaus.checks.code.mn_residential.profile import get_profile
 from typehaus.checks.mep.drain_cleanouts import drain_cleanouts, required_cleanout_locations
 from typehaus.emit.draw.plumbingplan import build_plumbing_plan
 from typehaus.emit.draw.scene import Symbol, Text
+from typehaus.model.fixture_class import FixtureClass
 from typehaus.quantities import ft
 from typehaus.resolve.model import ResolvedDrainCleanout, ResolvedPipeRun
 from typehaus.takeoff.plumbing import plumbing_takeoff
 
 
-def _model(path, z, *, tag="PR-TEST-MAIN-DRAIN", serves=(), sanitary=True, cleanouts=()):
+#: The fixtures the bare models below may serve, by tag.
+_FIXTURES = {"FX-UTILITY": FixtureClass.LAUNDRY_SINK, "FX-K-BASIN": FixtureClass.KITCHEN_SINK}
+
+
+def _model(path, z, *, tag="PR-SEWER", serves=(), sanitary=True, cleanouts=()):
     run = ResolvedPipeRun(uid="TEST000001", tag=tag, storey="basement", system="drain",
                           path=tuple(path), diameter_m=ft(0, 3).meters,
                           z_start_m=z[0], z_end_m=z[-1], z_m=tuple(z),
@@ -27,14 +32,19 @@ def _model(path, z, *, tag="PR-TEST-MAIN-DRAIN", serves=(), sanitary=True, clean
                                        for i, (a, b) in enumerate(zip(path, path[1:],
                                                                        strict=False))),
                           serves=serves, sanitary=sanitary)
-    plan = SimpleNamespace(storeys=(SimpleNamespace(elevation=ft(0)),))
+    types = [SimpleNamespace(tag=kind.value, fixture_class=kind) for kind in _FIXTURES.values()]
+    placed = [SimpleNamespace(tag=tag, element_kind="Fixture", type_ref=kind.value)
+              for tag, kind in _FIXTURES.items()]
+    plan = SimpleNamespace(storeys=(SimpleNamespace(elevation=ft(0)),),
+                           all_elements=lambda: placed,
+                           library=SimpleNamespace(fixture_types=types, appliance_types=()))
     return SimpleNamespace(pipe_runs=[run], drain_cleanouts=list(cleanouts), plan=plan)
 
 
 def _cleanout(*, accessible=True, width=24, depth=24):
     return ResolvedDrainCleanout(
         uid="TESTCO0001", tag="CO-TEST", storey="basement",
-        pipe_ref="PR-TEST-MAIN-DRAIN", position=(0.0, 0.0), fitting_z_m=0.0,
+        pipe_ref="PR-SEWER", position=(0.0, 0.0), fitting_z_m=0.0,
         cap_position=(0.0, 0.0), cap_z_m=ft(1).meters,
         direction="one_way", access="floor", wall_ref=None,
         clear_width_m=ft(0, width).meters,
@@ -45,16 +55,18 @@ def _cleanout(*, accessible=True, width=24, depth=24):
 def test_short_line_vertical_and_above_floor_exceptions():
     short = _model(((0, 0), (ft(4).meters, 0)), (0, -0.01))
     assert required_cleanout_locations(short) == []
-    sink = _model(short.pipe_runs[0].path, (0, -0.01), serves=("FX-SINK",))
+    sink = _model(short.pipe_runs[0].path, (0, -0.01), serves=("FX-UTILITY",))
     assert [r.reason for r in required_cleanout_locations(sink)] == ["upper terminal"]
     vertical = _model(((0, 0), (ft(1).meters, 0)), (0, -ft(1).meters))
     assert required_cleanout_locations(vertical) == []
-    above = _model(((0, 0), (ft(10).meters, 0)), (ft(1).meters, ft(1).meters - .01),
-                   tag="PR-UPPER")
-    assert required_cleanout_locations(above) == []
-    assert required_cleanout_locations(_model(above.pipe_runs[0].path,
-                                             above.pipe_runs[0].z_m,
-                                             tag="PR-KITCH", serves=("FX-KITCH-SINK",)))
+    # Above the lowest floor only a kitchen sink's line needs one: the building drain is the
+    # lowest unconnected run and a kitchen sink is its type's class, whatever either is tagged.
+    for serves, reasons in ((("FX-UTILITY",), []), (("FX-K-BASIN",), ["upper terminal"])):
+        above = _model(((0, 0), (ft(10).meters, 0)), (ft(1).meters, ft(1).meters - .01),
+                       tag="PR-UPPER", serves=serves)
+        above.pipe_runs += _model(((9, 9), (9, 10)), (-1, -1.1)).pipe_runs
+        assert [r.reason for r in required_cleanout_locations(above)
+                if r.pipe_ref == "PR-UPPER"] == reasons
     assert required_cleanout_locations(_model(((0, 0), (ft(120).meters, 0)),
                                              (0, -0.1), sanitary=False)) == []
 
@@ -76,6 +88,18 @@ def test_100_foot_spacing_and_cumulative_turns():
                      (ft(12).meters, ft(6).meters)), (0, -0.01, -0.02, -0.03))
     assert any(r.reason == "cumulative turns >135 deg"
                for r in required_cleanout_locations(turned))
+
+
+def test_a_branch_entering_a_plumb_stack_starts_its_turns_over():
+    """90 degrees into the stack, two more past its foot: the drop between them resets the sum."""
+    ten = ft(10).meters
+    stack = _model(((ten, 0), (ten, 0), (ten, ten), (2 * ten, ten)),
+                   (3.0, 0.0, -0.05, -0.1)).pipe_runs[0]
+    model = _model(((0, 0), (ten / 2, 0), (ten / 2, 1), (ten, 0)), (2.1, 2.07, 2.05, 2.0),
+                   tag="PR-K", serves=("FX-K-BASIN",))
+    model.pipe_runs.append(stack)
+    assert [(r.pipe_ref, r.reason) for r in required_cleanout_locations(model)
+            if r.pipe_ref == stack.tag] == [(stack.tag, "upper terminal")]
 
 
 def test_missing_inaccessible_and_insufficient_clearance_fail():
