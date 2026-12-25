@@ -46,6 +46,7 @@ from typehaus.emit.draw.typography import (
     DIM_STRING_PT,
     MIN_PT,
     NOTES_PT,
+    and_list,
     model_in_per_pt,
 )
 from typehaus.quantities import M_PER_IN
@@ -142,7 +143,7 @@ def locating_words(*axes: tuple[Sequence[float], dict[str, Sequence[float]]],
         kinds = [*(["BEARING"] if bearing else []), *(
             kind for kind, stations in others.items()
             if any(all(abs(at - b) > 1e-3 for b in bearing) for at in stations))] or ["BEARING"]
-        text = " AND ".join([", ".join(kinds[:-1]), kinds[-1]] if kinds[1:] else kinds)
+        text = and_list(kinds, "AND")
         head, _, tail = text.rpartition(" ") if len(kinds) > 1 else ("", "", text)
         out.append(f"{head}\n{tail} CENTERS" if head else f"{tail}\nCENTERS")
     return out[0], out[1]

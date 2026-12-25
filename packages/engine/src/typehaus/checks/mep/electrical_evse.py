@@ -29,7 +29,7 @@ _HOLSTER_MIN_OUTDOORS_IN = 24.0
 @check(Tier.ADVISORY, _CID, requires=NEC_BOOK)
 def evse_circuit(ctx: CheckContext) -> list[Finding]:
     """Each EV circuit: individual (625.40), 125% of the charger (625.41), 625.43(C), 625.54."""
-    from typehaus.takeoff.service_load import _bucket
+    from typehaus.takeoff.service_load import circuit_bucket
 
     consumers: dict[str, list] = {}
     for element in ctx.plan.all_elements():
@@ -37,7 +37,7 @@ def evse_circuit(ctx: CheckContext) -> list[Finding]:
         if circuit:
             consumers.setdefault(circuit, []).append(element)
     ev = [c for c in ctx.plan.library.circuits
-          if not c.source and _bucket(ctx.model, c, consumers.get(c.tag, [])) == "ev"]
+          if not c.source and circuit_bucket(ctx.model, c, consumers.get(c.tag, [])) == "ev"]
     if not ev:
         return [not_applicable(_CID, "no EV circuit is authored",
                                code=cite(NEC.EVSE_CIRCUIT))]

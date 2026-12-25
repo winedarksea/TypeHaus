@@ -85,7 +85,7 @@ def _storage_gallons(ctx: CheckContext, consumers: list) -> tuple[bool, float | 
 @check(Tier.ADVISORY, _CID, requires=NEC_BOOK)
 def continuous_load_circuit(ctx: CheckContext) -> list[Finding]:
     """Each circuit's breaker against 125% of its connected load; ranges against 210.19(C)."""
-    from typehaus.takeoff.service_load import _bucket, _connected_va
+    from typehaus.takeoff.service_load import _connected_va, circuit_bucket
 
     consumers = _consumers(ctx)
     code = cite(NEC.BRANCH_OCPD_LOAD, NEC.BRANCH_CONDUCTOR_LOAD)
@@ -94,7 +94,7 @@ def continuous_load_circuit(ctx: CheckContext) -> list[Finding]:
     ungraded: list[str] = []
     for circuit in ctx.plan.library.circuits:
         on = consumers.get(circuit.tag, [])
-        if circuit.source or circuit.spd or _bucket(ctx.model, circuit, on) in _OWN_CHECK:
+        if circuit.source or circuit.spd or circuit_bucket(ctx.model, circuit, on) in _OWN_CHECK:
             continue
         if any(getattr(e.kind, "value", None) == "panel" for e in on if hasattr(e, "kind")):
             continue  # a feeder: `electrical.panel_feeder_load` grades what its panel serves

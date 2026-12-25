@@ -24,11 +24,11 @@ from typehaus.emit.draw.open_items import (
     open_cell,
 )
 from typehaus.emit.draw.site_metrics import building_heights, lot_area_ft2
-from typehaus.emit.draw.typography import feet_inches_8th
+from typehaus.emit.draw.typography import and_list, feet_inches_8th
 from typehaus.emit.draw.view_titles import sentence, storey_name
 from typehaus.jurisdictions.plain_words import SURVEY
 from typehaus.model.enums import SLEEPING_OCCUPANCIES
-from typehaus.quantities import M_PER_IN
+from typehaus.quantities import M_PER_IN, SF_PER_M2
 
 if TYPE_CHECKING:  # pragma: no cover — annotations only
     from typehaus.jurisdictions import JurisdictionProfile
@@ -110,7 +110,7 @@ def _floors(model: ResolvedModel) -> str:
         rooms = [r for r in model.rooms if r.storey == storey.tag and r.occupancy != "garage"]
         if rooms and model.plan.building_of(storey.tag) in house:
             names.append(storey_name(storey.tag).lower())
-    return sentence(" and ".join([", ".join(names[:-1]), names[-1]] if len(names) > 1 else names))
+    return sentence(and_list(names))
 
 
 def area_rows(model: ResolvedModel) -> list[Row]:
@@ -126,7 +126,7 @@ def area_rows(model: ResolvedModel) -> list[Row]:
             for s in sorted(found.storeys, key=lambda s: levels.get(s.storey, 0.0)) if s.area_ft2]
     rows.append(Row("Heated, total", f"{found.area_ft2:,.0f} sq ft, to outside of framing"))
     return rows + [Row(f"{sentence(room_name(model, r.tag).lower())}",
-                       f"{r.area_m2 * 10.7639:,.0f} sq ft inside, not in the total")
+                       f"{r.area_m2 * SF_PER_M2:,.0f} sq ft inside, not in the total")
                    for r in model.rooms if r.occupancy == "garage"]
 
 

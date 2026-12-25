@@ -18,6 +18,8 @@ if TYPE_CHECKING:
 # Ported from ifcplot/units.py — the two constants that must not drift.
 M_PER_FT = 0.3048
 M_PER_IN = 0.0254
+FT_PER_M = 1.0 / M_PER_FT
+SF_PER_M2 = 1.0 / (M_PER_FT * M_PER_FT)
 
 
 class AuthoredUnit(Enum):

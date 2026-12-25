@@ -12,7 +12,7 @@ from typehaus.checks.code.residential.stair_winders import winder_measurements, 
 from typehaus.checks.structural.stair_winders import winder_box_support, winder_support_problems
 from typehaus.emit.draw import build_floorplan
 from typehaus.emit.draw.framingplan import build_framing_plan
-from typehaus.emit.draw.scene import ArchDimension, Polyline
+from typehaus.emit.draw.scene import ArchDimension, Polyline, Text
 from typehaus.emit.draw.sheets import build_sheet_index
 from typehaus.emit.draw.winder_detail import build_winder_detail
 from typehaus.emit.gltf.members import _add_member
@@ -284,3 +284,16 @@ def test_a_turn_under_a_low_deck_fails_headroom(model):
                           preferences=None)
     [finding] = [f for f in stair_headroom(ctx) if f.message.startswith("ST-W ")]
     assert finding.result.value == "fail" and "FS-UPPER" in finding.message
+
+
+def test_winder_detail_states_the_construction_the_model_carries(stair, model):
+    def words(model):
+        return " | ".join(n.content for n in build_winder_detail(model, stair.tag).nodes
+                          if isinstance(n, Text))
+
+    drawn = words(model)
+    assert "OAK TREAD" in drawn and "REINFORCED FLOOR" in drawn and "NEWEL" not in drawn
+    bare = replace(stair, members=tuple(
+        replace(m, material=None) if m.category == "winder" else m for m in stair.members))
+    assert "OAK" not in words(replace(model, stairs=[bare]))
+    assert "MATERIAL TO BE CONFIRMED" in words(replace(model, stairs=[bare]))

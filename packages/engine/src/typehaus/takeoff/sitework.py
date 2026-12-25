@@ -11,13 +11,11 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import TypedDict
 
-from typehaus.quantities import M_PER_IN
+from typehaus.quantities import FT_PER_M, M_PER_IN, SF_PER_M2
 from typehaus.resolve.geometry import polygon_area
 from typehaus.resolve.model import ResolvedFootingBedding, ResolvedModel
 
-_M_TO_FT = 3.280839895
 _M3_TO_CY = 1.30795062
-_M2_TO_FT2 = 10.7639104
 
 
 _DrainTileKey = tuple[bool, float, str, bool, str]
@@ -74,9 +72,9 @@ def footing_bedding_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
             "beddings": int(entry["count"]),
             "volume_cubic_yards": round(float(entry["volume_m3"]) * _M3_TO_CY, 2),
             "geotextile": geotextile,
-            "geotextile_sqft": round(float(entry["fabric_m2"]) * _M2_TO_FT2, 1),
+            "geotextile_sqft": round(float(entry["fabric_m2"]) * SF_PER_M2, 1),
             "drain_tile": has_tile,
-            "drain_tile_ft": round(float(entry["tile_m"]) * _M_TO_FT, 1),
+            "drain_tile_ft": round(float(entry["tile_m"]) * FT_PER_M, 1),
             # What is actually being ordered. A row that says only "1,240 ft of drain tile"
             # cannot be priced or bought: 4" sock-wrapped HDPE to daylight and 6" bare pipe
             # to a sump are two deliveries, and grouping them together said they were one.

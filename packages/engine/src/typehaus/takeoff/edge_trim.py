@@ -23,13 +23,11 @@ same material — the primary *lineal-foot* billing lives here either way.
 
 from __future__ import annotations
 
-from typehaus.quantities import M_PER_IN
+from typehaus.quantities import FT_PER_M, M_PER_IN
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.roof_shingle_ridge import SHINGLE_RIDGE_CONNECTIONS
 from typehaus.takeoff.cladding_trim import catalog_roof_edge
 from typehaus.takeoff.measures import path_length_m
-
-_M_TO_FT = 3.280839895013123
 
 #: Derived roof-trim member categories billed here by the foot. ``gutter`` is excluded on
 #: purpose (``drainage`` bills it); everything else the roof derives along an edge is trim
@@ -75,7 +73,7 @@ class _Rows:
             out.append({
                 "category": row["category"], "profile": row["profile"],
                 "material": row["material"], "count": int(row["count"]),
-                "length_ft": round(float(row["length_m"]) * _M_TO_FT, 1),
+                "length_ft": round(float(row["length_m"]) * FT_PER_M, 1),
                 # Which other section sees the same material (→ module docstring): solids
                 # for an authored run, the framing cut list for a derived member.
                 "also_in_structural_solids": row["mirror"] == "structural_solids",

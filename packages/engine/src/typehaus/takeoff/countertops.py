@@ -26,10 +26,10 @@ from __future__ import annotations
 
 from collections import defaultdict
 
+from typehaus.quantities import SF_PER_M2
 from typehaus.resolve.model import ResolvedModel, ResolvedWindowStool
 from typehaus.resolve.model_window_returns import ResolvedWindowReturn
 
-_M2_TO_FT2 = 10.7639104
 _M_TO_IN = 39.37007874
 
 
@@ -89,7 +89,7 @@ def countertop_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
         rows.append({
             "material": ref,
             "name": material.name if material is not None else ref,
-            "net_area_sqft": round(area[ref] * _M2_TO_FT2, 2),
+            "net_area_sqft": round(area[ref] * SF_PER_M2, 2),
             "length_ft": round(length[ref] / 0.3048, 2),
             # A run of one thickness is the normal case; a set says outright that this row
             # mixes two, which is a fabrication fact and not a rounding artefact.

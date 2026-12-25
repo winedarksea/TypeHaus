@@ -13,6 +13,7 @@ import math
 
 from typehaus.model.enums import LayerFunction
 from typehaus.model.spatial import Roof
+from typehaus.quantities import M_PER_FT
 from typehaus.resolve.ice_barrier import ice_barrier_reach_m
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.roof_edge_geometry import roof_edge_runs
@@ -20,8 +21,7 @@ from typehaus.resolve.roof_flashing import roof_flashings
 from typehaus.resolve.roof_shingle_ridge import shingle_ridge_layout
 from typehaus.resolve.roof_vent_paths import baffled_bays, roofing_standard
 
-_FT = 0.3048
-_SF = _FT * _FT
+_SF = M_PER_FT * M_PER_FT
 
 
 def shingled_roofs(model: ResolvedModel) -> list[tuple]:
@@ -62,9 +62,10 @@ def roofing_rows(model: ResolvedModel) -> list[dict[str, object]]:
             reach = ice_barrier_reach_m(standard, roof, resolved)
             row("ice_barrier", standard.ice_barrier_material,
                 round(eave_m * reach / _SF, 1), "SF",
-                f"{eave_m / _FT:.1f} LF of eave x {reach / 0.0254:.0f}\" up the slope (R905.1.2)")
+                f"{eave_m / M_PER_FT:.1f} LF of eave x {reach / 0.0254:.0f}\" up the slope "
+                "(R905.1.2)")
         if standard.starter_strip_material:
-            row("starter_strip", standard.starter_strip_material, round(eave_m / _FT, 1), "LF",
+            row("starter_strip", standard.starter_strip_material, round(eave_m / M_PER_FT, 1), "LF",
                 "every eave")
         _ridge_rows(model, standard, resolved, row)
         spec = material.shingle
@@ -97,8 +98,8 @@ def _ridge_rows(model, standard, resolved, row) -> None:
     vent = layout.vent
     if vent is not None:
         length = vent[1] - vent[0]
-        row("ridge_vent", standard.ridge_vent_material, round(length / _FT, 1), "LF",
-            f"the vent's run, over {(layout.slot[1] - layout.slot[0]) / _FT:.1f} LF of slot; "
+        row("ridge_vent", standard.ridge_vent_material, round(length / M_PER_FT, 1), "LF",
+            f"the vent's run, over {(layout.slot[1] - layout.slot[0]) / M_PER_FT:.1f} LF of slot; "
             "stops short of a roof the ridge dies into")
         if standard.ridge_vent_stick_length is not None:
             sticks = math.ceil(length / standard.ridge_vent_stick_length.meters - 1e-9)
@@ -108,11 +109,11 @@ def _ridge_rows(model, standard, resolved, row) -> None:
     if not standard.ridge_cap_material:
         return
     cap_m = layout.length_m
-    row("ridge_cap", standard.ridge_cap_material, round(cap_m / _FT, 1), "LF",
+    row("ridge_cap", standard.ridge_cap_material, round(cap_m / M_PER_FT, 1), "LF",
         "the whole ridge, end to end, over the vent")
     if standard.ridge_cap_lf_per_bundle:
         row("ridge_cap_bundles", standard.ridge_cap_material,
-            math.ceil(cap_m / _FT / standard.ridge_cap_lf_per_bundle - 1e-9), "EA",
+            math.ceil(cap_m / M_PER_FT / standard.ridge_cap_lf_per_bundle - 1e-9), "EA",
             f"bundles of {standard.ridge_cap_lf_per_bundle:g} LF (maker's coverage)")
     nail = standard.ridge_nail_material if vent is not None else standard.nail_material
     if nail and standard.ridge_cap_exposure is not None and standard.ridge_cap_nails_per_piece:
@@ -126,20 +127,20 @@ def _flashing_rows(model, standard, tag, exposure, row) -> None:
     found = [f for f in roof_flashings(model, exposure) if f.roof == tag]
     valley = sum(f.length_m for f in found if f.kind == "valley")
     if valley and standard.valley_lining_material:
-        row("valley_lining", standard.valley_lining_material, round(valley / _FT, 1), "LF",
+        row("valley_lining", standard.valley_lining_material, round(valley / M_PER_FT, 1), "LF",
             "every valley, along the slope (R905.2.8.2)")
     band = standard.valley_ice_band_width
     if valley and band is not None and standard.ice_barrier_material:
         row("valley_ice_band", standard.ice_barrier_material,
             round(valley * band.meters / _SF, 1), "SF",
-            f"{valley / _FT:.1f} LF of valley x {band.meters / 0.0254:.0f}\" band")
+            f"{valley / M_PER_FT:.1f} LF of valley x {band.meters / 0.0254:.0f}\" band")
     steps = sum(f.count for f in found if f.kind == "step")
     if steps and standard.flashing_material:
         row("step_flashing", standard.flashing_material, steps, "EA",
             "one per shingle course up each sidewall (R905.2.8.3)")
     apron = sum(f.length_m for f in found if f.kind == "apron")
     if apron and standard.flashing_material:
-        row("apron_flashing", standard.flashing_material, round(apron / _FT, 1), "LF",
+        row("apron_flashing", standard.flashing_material, round(apron / M_PER_FT, 1), "LF",
             "each front wall (R905.2.8.4)")
     kickouts = sum(f.count for f in found if f.kind == "kickout")
     if kickouts and standard.flashing_material:

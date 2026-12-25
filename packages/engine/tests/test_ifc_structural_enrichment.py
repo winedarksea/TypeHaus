@@ -229,3 +229,33 @@ def test_the_bars_have_no_body_representation(enriched):
     bars = [b for b in f.by_type("IfcReinforcingBar")
             if "Pset_TH_Reinforcement" in ue.get_psets(b)]
     assert all(bar.Representation is None for bar in bars)
+
+
+@pytest.mark.parametrize("coating, grade", [("gfrp", "ASTM D7957"), ("stainless", "ASTM A955"),
+                                            ("hdg-a767", "ASTM A615 Gr. 60")])
+def test_a_bar_names_the_specification_it_is_made_to(coating, grade):
+    from types import SimpleNamespace
+    from uuid import uuid4
+
+    from typehaus.emit.ifc.reinforcement import _emit_bar
+
+    f = ifcopenshell.file(schema="IFC4")
+    host = f.create_entity("IfcFooting", GlobalId=ifcopenshell.guid.new())
+    model = SimpleNamespace(plan=SimpleNamespace(project=SimpleNamespace(project_uuid=uuid4())))
+    row = dict.fromkeys(("length_ft", "placed_length_ft", "lap_length_ft", "hook_length_ft",
+                         "pieces", "weight_lb"), 1) | {
+        "tag": "F1", "role": "ties", "bar": "#4", "scope": "footing", "coating": coating,
+        "diameter_in": 0.5, "area_in2": 0.2}
+    _emit_bar(f, model, host, row)
+    assert f.by_type("IfcReinforcingBar")[0].SteelGrade == grade
+
+
+def test_each_stair_covering_wears_its_own_material(enriched):
+    """A nosing of another stock must not export as the treads' carpet."""
+    f, _model, _ctx = enriched
+    coverings = [c for c in f.by_type("IfcCovering")
+                 if ue.get_psets(c).get("Pset_TH_Source", {}).get("category") == "stair_finish"]
+    assert len({ue.get_psets(c)["Pset_TH_Source"]["material"] for c in coverings}) > 1
+    for covering in coverings:
+        assert (ue.get_material(covering).Name
+                == ue.get_psets(covering)["Pset_TH_Source"]["material"]), covering.Name

@@ -21,6 +21,7 @@ from __future__ import annotations
 
 from typehaus.emit.draw.detail_components import config as cfg
 from typehaus.emit.draw.detail_components.geometry import (
+    cut_of,
     flashing_nodes,
     layer_intervals,
     path_from_steps,
@@ -157,8 +158,6 @@ def sauna_overlay_for_slice(model, view) -> list[IRNode]:
     """
     if view.crop is None or view.cut_origin is None:
         return []
-    direction = view.cut_direction or "x"
-    station = view.cut_origin.xy_m[1] if direction == "x" else view.cut_origin.xy_m[0]
-    crop = (view.crop[0].xy_m, view.crop[1].xy_m)
+    direction, station, crop = cut_of(view)
     walls = [w for w in sauna_walls(model) if wall_in_frame(w, direction, station, crop)]
     return sauna_components(model, walls, crop, direction, station) if walls else []

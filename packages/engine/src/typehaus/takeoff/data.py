@@ -13,11 +13,9 @@ does. The switch's own draw is on its branch circuit like any other appliance.
 
 from __future__ import annotations
 
-from typehaus.quantities import M_PER_IN
+from typehaus.quantities import FT_PER_M, M_PER_IN
 from typehaus.resolve.model import ResolvedModel
 from typehaus.takeoff.lighting import device_types
-
-_M_TO_FT = 3.280839895013123
 
 
 def _data_devices(model: ResolvedModel) -> list:
@@ -40,7 +38,7 @@ def data_device_schedule(model: ResolvedModel) -> list[dict[str, object]]:
             "type_name": getattr(product, "name", None) or "",
             "room": device.room or "",
             "mount": mount.kind.value if mount is not None else "floor",
-            "mount_elevation_ft": (mount.elevation.meters * _M_TO_FT
+            "mount_elevation_ft": (mount.elevation.meters * FT_PER_M
                                    if mount is not None and mount.elevation is not None
                                    else None),
             # None, not 0.0: a device with no stated PoE draw has an unknown one, and the
@@ -75,7 +73,7 @@ def data_raceway_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
     return [
         {"trade_size_in": row["trade_size_in"], "service": row["service"],
          "runs": int(row["runs"]),
-         "length_ft": round(float(row["length_m"]) * _M_TO_FT, 1),
+         "length_ft": round(float(row["length_m"]) * FT_PER_M, 1),
          "tags": sorted(row["tags"])}
         for row in (groups[key] for key in sorted(groups))
     ]

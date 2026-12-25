@@ -9,6 +9,7 @@ from typehaus.emit.draw.hardware_marks import hardware_items
 from typehaus.emit.draw.structural_words import support_words
 from typehaus.emit.draw.view_titles import roof_name
 from typehaus.model import Roof
+from typehaus.model.enums import RoofForm
 
 if TYPE_CHECKING:
     from typehaus.emit.draw.roof_framing_level import RoofFrame
@@ -61,7 +62,7 @@ def diaphragm_framing_notes(model: ResolvedModel, frame: RoofFrame) -> list[str]
             say(f"Collector blocks over {support_words(model, recipe.collector, marks)}, "
                 f"{_wood(model, recipe.material)}", recipe.fastening)
         if spec.panel_edge_blocking:
-            say(*_panel(model, spec.panel_edge_blocking, ""))
+            say(*_panel(model, spec.panel_edge_blocking, element.form, ""))
     for owner in model.plan.all_elements():
         if not isinstance(owner, Roof) or owner.diaphragm is None:
             continue
@@ -75,8 +76,8 @@ def diaphragm_framing_notes(model: ResolvedModel, frame: RoofFrame) -> list[str]
         # The owner's continuous first sheet course reaches the other roof's first bay.
         panel = owner.diaphragm.panel_edge_blocking
         if delivery.roof in tags and owner.tag not in tags and recipe.continuous_deck and panel:
-            say(*_panel(model, panel, f" in the bay beside the "
-                                      f"{roof_name(model, owner.tag).lower()}"))
+            say(*_panel(model, panel, owner.form, f" in the bay beside the "
+                                                  f"{roof_name(model, owner.tag).lower()}"))
     return notes
 
 
@@ -85,8 +86,11 @@ def _wood(model: ResolvedModel, ref: str) -> str:
     return material.name if material else "species and grade not stated"
 
 
-def _panel(model: ResolvedModel, panel, where: str) -> tuple[str, str]:
+def _panel(model: ResolvedModel, panel, form: RoofForm, where: str) -> tuple[str, str]:
+    # The blocks are set out from the ridge; a shed has none, so from its low side.
+    setout = ("from the low side, on the one slope" if form is RoofForm.SHED
+              else "from the ridge, on both slopes")
     return (f"Panel edge blocks{where}, {_wood(model, panel.material)}",
             f"{panel.stock} on edge, bevel top to deck; {panel.module.fmt()} apart measured "
-            "level from the ridge, on both slopes. Cut standard sheets to fit with 1/8in gaps; "
+            f"level {setout}. Cut standard sheets to fit with 1/8in gaps; "
             f"block every panel edge in every bay. {panel.fastening}")

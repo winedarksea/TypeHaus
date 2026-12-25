@@ -28,7 +28,6 @@ from typehaus.emit.draw.detail_annotations import (  # noqa: F401 — re-exporte
     _frame,
     _keyed_anchor,
     _keyed_note_nodes,
-    _load_markdown_notes,
     _notes_lines,
     _notes_path,
     _seed_nodes,
@@ -380,40 +379,21 @@ def _chrome(model: ResolvedModel, derived: DerivedDetail, scene: Scene) -> list:
     Measuring off scene bounds would import the private ``pdf_writer._scene_bounds`` and
     make the drawing's extent depend on its own annotation. Bands cut that loop — a title
     strip is 0.9 paper inches tall because the card says so.
-
-    A frameless scene keeps the old model-space placement, because it has no bands to use.
     """
     from typehaus.emit.draw.detail_components import material_legend
     from typehaus.emit.draw.detail_components.chrome import drawn_materials
 
     frame = scene.frame
-    if frame is not None:
-        out: list = []
-        title_band = frame.bands.get("title")
-        if title_band is not None:
-            out.extend(_paper_title_block(model, derived, title_band))
-        legend_band = frame.bands.get("legend")
-        if legend_band is not None:
-            out.extend(material_legend(model, derived, 0.0, 0.0, band=legend_band,
-                                       drawn=drawn_materials(scene)))
-        return out
-
-    from typehaus.emit.draw.pdf_writer import _scene_bounds
-
-    crop = derived.view.crop
-    if crop is None:
+    if frame is None:    # an uncropped view: no card, so no bands
         return []
-    bounds = _scene_bounds(scene)
-    if bounds is None:
-        (cu0, cz0), (cu1, cz1) = (crop[0].xy_m, crop[1].xy_m)
-        bounds = (cu0 / M_PER_IN, cz0 / M_PER_IN, cu1 / M_PER_IN, cz1 / M_PER_IN)
-    min_u, min_z, max_u, max_z = bounds
-    span = max(max_u - min_u, max_z - min_z)
-    margin = max(4.0, span * 0.03)
-
-    out = []
-    out.extend(_title_block(model, derived, min_u, max_z + margin))
-    out.extend(material_legend(model, derived, min_u, min_z - margin))
+    out: list = []
+    title_band = frame.bands.get("title")
+    if title_band is not None:
+        out.extend(_paper_title_block(model, derived, title_band))
+    legend_band = frame.bands.get("legend")
+    if legend_band is not None:
+        out.extend(material_legend(model, derived, 0.0, 0.0, band=legend_band,
+                                   drawn=drawn_materials(scene)))
     return out
 
 
@@ -453,25 +433,6 @@ def _paper_title_block(model: ResolvedModel, derived: DerivedDetail, band) -> li
         z -= (size_pt + 4.0) / 72.0
         out.append(Text(anchor=(x, z), content=content, height_pt=size_pt,
                         layer="A-ANNO-TEXT", space="paper"))
-    return out
-
-
-def _title_block(model: ResolvedModel, derived: DerivedDetail, u: float,
-                 z: float) -> list:
-    """Project/attribution title, stacked upward from ``z`` so it clears the drawing."""
-    title, overlay = _detail_title(model, derived)
-    # bottom → top; anchors advance upward so every line sits above the cut.
-    lines = [
-        ("Type:Haus — derived transition detail", 1.4),
-        (f"{title}  ·  {overlay}".strip().rstrip(" ·"), 2.0),
-        (model.plan.project.name, 3.2),
-    ]
-    out: list = []
-    y = z
-    for content, height in lines:
-        out.append(Text(anchor=(u, y), content=content, height=height,
-                        layer="A-ANNO-TEXT"))
-        y += height * 2.4
     return out
 
 

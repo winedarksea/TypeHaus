@@ -8,10 +8,10 @@ from __future__ import annotations
 
 import math
 
+from typehaus.quantities import SF_PER_M2
 from typehaus.resolve.attic_regions import attic_regions, truss_fills
 from typehaus.resolve.model import ResolvedModel
 
-_SF_PER_M2 = 10.7639104167
 _SF_PER_MARKER = 300.0
 PART = "attic insulation depth marker (IECC R303.1.1.1)"
 
@@ -23,7 +23,7 @@ def depth_marker_rows(model: ResolvedModel) -> list[dict[str, object]]:
             roofs = [r for r in model.roofs if r.tag in region.roofs]
             if not any(truss_fills(model, roof) for roof in roofs):
                 continue
-            count += math.ceil(region.polygon.area * _SF_PER_M2 / _SF_PER_MARKER - 1e-9)
+            count += math.ceil(region.polygon.area * SF_PER_M2 / _SF_PER_MARKER - 1e-9)
             tags.extend(region.roofs)
     if not count:
         return []

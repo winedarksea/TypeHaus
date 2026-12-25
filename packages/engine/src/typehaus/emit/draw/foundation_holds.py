@@ -13,9 +13,9 @@ from dataclasses import dataclass
 from shapely.geometry import Point, Polygon
 
 from typehaus.emit.draw.braced_wall_marks import hold_downs, sheet_lines
-from typehaus.emit.draw.foundation_geometry import concrete_polygon, structure_box, structures
+from typehaus.emit.draw.foundation_geometry import structure_box, structures
 from typehaus.emit.draw.foundation_locations import corner_words
-from typehaus.emit.draw.foundation_marks import FoundationMarks, foundation_walls, mark_list
+from typehaus.emit.draw.foundation_marks import FoundationMarks, mark_list
 from typehaus.emit.draw.foundation_views import WHOLE, Part, view_at
 from typehaus.emit.draw.model_memo import memo
 from typehaus.emit.draw.schedule_block import ScheduleTable
@@ -24,6 +24,7 @@ from typehaus.emit.draw.typography import made_ft_in_m
 from typehaus.emit.draw.view_index import view_index
 from typehaus.hardware.catalog import allowable_for_model
 from typehaus.resolve.connector_geometry.embedded_straps import EmbeddedStrap
+from typehaus.resolve.foundation_walls import concrete_polygon, foundation_walls
 from typehaus.resolve.model import ResolvedModel
 
 _REACH_M = 0.1   #: a strap stands on the framing's face, this near the concrete it is cast in

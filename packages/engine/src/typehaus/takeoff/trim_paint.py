@@ -17,7 +17,6 @@ from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.room_paint import paint_standard
 from typehaus.takeoff.door_hardening import door_face_area_m2
 
-_FT = 0.3048
 _SQFT = 0.09290304
 #: The ``interior_trim`` kinds a painter coats; skirts and paneling carry paint in their rate.
 PAINTED_TRIM_KINDS = ("baseboard", "door casing")

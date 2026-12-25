@@ -9,16 +9,12 @@ The engine still ships no prices: a sheet belongs to a house or to the repo besi
 from __future__ import annotations
 
 import re
+import tomllib
 from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
 from datetime import date as Date
 from pathlib import Path
 from typing import Any
-
-try:  # tomllib is stdlib on 3.11+; the engine still supports 3.9
-    import tomllib
-except ModuleNotFoundError:  # pragma: no cover - exercised on <3.11 only
-    import tomli as tomllib  # type: ignore[no-redef,import-not-found]
 
 from typehaus.pricing.price_file import (
     _SECTIONS,

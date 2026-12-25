@@ -6,16 +6,12 @@ a wrong type is refused at the file, by name.
 
 from __future__ import annotations
 
+import tomllib
 from collections.abc import Collection, Mapping
 from dataclasses import dataclass, fields
 from difflib import get_close_matches
 from pathlib import Path
 from typing import Any, TypeVar, get_args, get_origin, get_type_hints
-
-try:  # tomllib is stdlib on 3.11+; fall back to tomli on older interpreters
-    import tomllib
-except ModuleNotFoundError:  # pragma: no cover
-    import tomli as tomllib  # type: ignore[no-redef]
 
 from typehaus.findings import HouseInputError
 

@@ -9,9 +9,9 @@ from __future__ import annotations
 
 from collections import defaultdict
 
+from typehaus.quantities import M_PER_FT
 from typehaus.resolve.model import ResolvedModel
 
-_FT = 0.3048
 KIND_LABELS = {
     "led_profile": "LED shadow-gap bead", "outside_corner": "Outside corner bead",
     "termination": "J-bead termination", "tile_reveal": "Tile-stop reveal",
@@ -30,6 +30,6 @@ def drywall_trim_rows(model: ResolvedModel) -> list[dict[str, object]]:
         pieces[key] += trim.pieces
         tags[key].update(trim.tags)
     return [{"kind": kind, "material": material, "room": room or None,
-             "length_ft": round(length[key] / _FT, 1), "pieces": pieces[key],
+             "length_ft": round(length[key] / M_PER_FT, 1), "pieces": pieces[key],
              "tags": sorted(tags[key])}
             for key in sorted(length) for kind, material, room in (key,)]

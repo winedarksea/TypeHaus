@@ -24,8 +24,7 @@ from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.checks.structural.published import graded_against_published
 from typehaus.checks.structural.stair_stringer_ends import LSC_CODE, flight_ends
 from typehaus.findings import Finding, Result, not_applicable
-from typehaus.loads import STAIR_DEAD_LOAD_PSF as _DEAD_PSF
-from typehaus.loads import STAIR_LIVE_LOAD_PSF as _LIVE_PSF
+from typehaus.loads import STAIR_DEAD_LOAD_PSF, STAIR_LIVE_LOAD_PSF
 from typehaus.model.framing_standards import DEFAULT_STAIR_FRAMING, StairFramingStandard
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.framing.profiles import cross_section
@@ -104,7 +103,8 @@ def stair_stringer(ctx: CheckContext) -> list[Finding]:
         authored = ctx.plan.by_tag(stair.tag)
         for flight, members in sorted(_flights(stair).items()):
             out.append(_grade(stair, authored, flight, members))
-            ends = flight_ends(ctx, stair, flight, members, _LIVE_PSF + _DEAD_PSF)
+            ends = flight_ends(ctx, stair, flight, members,
+                               STAIR_LIVE_LOAD_PSF + STAIR_DEAD_LOAD_PSF)
             for word, end in zip(("head", "foot"), ends or (), strict=False):
                 out.append(_advisory(
                     CHECK_ID, f"{stair.tag} {flight} {word}: {end.text}", (stair.tag,),
@@ -164,7 +164,7 @@ def _grade(stair: ResolvedStair, authored, flight: str,
             getattr(authored, "published_stringer_span", None), profile,
             spacing_in=spacing.inches if spacing is not None else None,
             carried_span_ft=width.feet if width is not None else None,
-            demand_psf=_LIVE_PSF + _DEAD_PSF, deflection_limit=_DEFLECTION,
+            demand_psf=STAIR_LIVE_LOAD_PSF + STAIR_DEAD_LOAD_PSF, deflection_limit=_DEFLECTION,
             throat_in=throat,
             fix="author Stair.published_stringer_span from the stringer maker's table")
     faults = []

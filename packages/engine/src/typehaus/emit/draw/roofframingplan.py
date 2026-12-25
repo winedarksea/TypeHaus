@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING
 
 from shapely.geometry import LineString, Polygon, box
 
-from typehaus.emit.draw._shared import PLAN_RESERVATION_SCALE
+from typehaus.emit.draw._shared import PLAN_RESERVATION_SCALE, ring
 from typehaus.emit.draw._shared import to_in as _in
 from typehaus.emit.draw.braced_wall_minimum import emit_panel_minimums
 from typehaus.emit.draw.foundation_labels import Bounds, Label, add_label
@@ -30,7 +30,7 @@ from typehaus.emit.draw.framing_schedule import (
     hardware_schedule,
     header_schedule,
 )
-from typehaus.emit.draw.framing_walls import drawn_polygons, emit_walls, ring, wall_rows
+from typehaus.emit.draw.framing_walls import emit_walls, wall_rows
 from typehaus.emit.draw.lineweights import CUT, LIGHT, PROFILE
 from typehaus.emit.draw.open_items import open_items_table
 from typehaus.emit.draw.plan_details import emit_plan_details, roof_details
@@ -78,7 +78,7 @@ from typehaus.emit.draw.view_titles import roof_name
 from typehaus.quantities import M_PER_FT
 from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.model import ResolvedModel
-from typehaus.resolve.overlay import difference, intersection, union_all
+from typehaus.resolve.overlay import difference, intersection, polygons, union_all
 from typehaus.resolve.roof_intersection import dormers
 from typehaus.resolve.roof_planes import plan_shape
 
@@ -196,8 +196,8 @@ def _overframed(model: ResolvedModel, frame: RoofFrame) -> list[tuple]:
 
 
 def _dormer_outline(b: SceneBuilder, frame: RoofFrame) -> None:
-    for piece in drawn_polygons(union_all([Polygon(la.polygon) for w in frame.on_deck
-                                     for la in w.layers if len(la.polygon) > 2])):
+    for piece in polygons(union_all([Polygon(la.polygon) for w in frame.on_deck
+                                     for la in w.layers if len(la.polygon) > 2]), 1e-5):
         b.add(Polyline(points=ring(piece), layer="A-ROOF", closed=True, lineweight=LIGHT,
                        linetype="DASHED"))
 
@@ -303,7 +303,7 @@ def _drift_zone(b: SceneBuilder, model: ResolvedModel, frame: RoofFrame, prefere
                 scale: float, within: Bounds) -> list[Label]:
     """The plan reach of the snow drift, outlined across every roof it runs over."""
     zone = drift_shape(model, frame, preferences)
-    pieces = drawn_polygons(zone)
+    pieces = polygons(zone, 1e-5)
     for piece in pieces:
         b.add(Polyline(points=ring(piece), layer=_DRIFT_LAYER, closed=True, lineweight=PROFILE,
                        linetype="DASHED"))

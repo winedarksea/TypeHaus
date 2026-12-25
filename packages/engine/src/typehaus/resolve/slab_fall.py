@@ -13,12 +13,11 @@ from __future__ import annotations
 from typing import Any
 
 from typehaus.model.floors import Slab
-from typehaus.quantities import M_PER_IN
+from typehaus.quantities import M_PER_FT, M_PER_IN
 from typehaus.resolve.floor_tilt import DeckPlane
 from typehaus.resolve.geometry import polygon_area
 from typehaus.resolve.geometry_ir import GMesh
 
-_M_PER_FT = 0.3048
 #: The uphill direction, a unit vector: a slab falling north rises toward the south.
 _UPHILL = {"north": (0.0, -1.0), "south": (0.0, 1.0), "east": (-1.0, 0.0), "west": (1.0, 0.0)}
 _COLLINEAR_M = 1e-9
@@ -30,7 +29,7 @@ def fall_plane(slab: Any) -> DeckPlane | None:
     if fall is None:
         return None
     ux, uy = _UPHILL[fall.toward]
-    slope = fall.rate_in_per_ft * M_PER_IN / _M_PER_FT
+    slope = fall.rate_in_per_ft * M_PER_IN / M_PER_FT
     edge = fall.low_edge.meters
     origin = (0.0, edge) if fall.toward in ("north", "south") else (edge, 0.0)
     return DeckPlane(origin=origin, lift_at_origin_m=0.0, gradient=(ux * slope, uy * slope))

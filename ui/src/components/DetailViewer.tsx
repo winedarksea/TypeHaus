@@ -271,9 +271,8 @@ function AnnotationsPanel({ payload }: { payload: DetailPayload }) {
   );
 }
 
-// One parsed line of the notes markdown, for display. Mirrors the semantics of the
-// engine's _load_markdown_notes (front matter stripped, bullets kept) but keeps headings
-// as headings — the panel has room the drawing column never did.
+// One parsed line of the notes markdown, for display: front matter stripped, bullets
+// kept, and headings kept as headings (the panel has room a drawing column does not).
 interface NoteLine {
   kind: "heading" | "bullet" | "text";
   text: string;

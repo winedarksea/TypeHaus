@@ -11,7 +11,7 @@ from typehaus.emit.draw.model_memo import memo
 from typehaus.emit.draw.plan_labels import room_name
 from typehaus.emit.draw.schedules.opening_facts import NONE, product_name, short_name
 from typehaus.emit.draw.sheet_style import us_spelling
-from typehaus.emit.draw.typography import inches_fraction
+from typehaus.emit.draw.typography import and_list, inches_fraction
 from typehaus.emit.draw.view_titles import _assembly_words, roof_name, sentence, storey_name
 from typehaus.resolve.model import ResolvedModel, ResolvedRoom
 
@@ -21,8 +21,7 @@ _ASIDE = re.compile(r"^(\S+)\s*\([^)]*\)(?=\s+\w)")   #: "Blown (loose-fill) fib
 
 
 def join_words(names: Iterable[str]) -> str:
-    listed = list(dict.fromkeys(names))
-    return " and ".join([", ".join(listed[:-1]), listed[-1]] if len(listed) > 1 else listed)
+    return and_list(list(dict.fromkeys(names)))
 
 
 def material_name(model: ResolvedModel, ref: str | None) -> str:

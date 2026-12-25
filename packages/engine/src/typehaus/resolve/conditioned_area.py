@@ -27,11 +27,11 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 from typehaus.model.enums import FloorOpeningPurpose, LayerFunction
+from typehaus.quantities import SF_PER_M2
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from typehaus.resolve.model import ResolvedModel, ResolvedWall
 
-SF_PER_M2 = 10.763910416709722
 
 # The layers a structural face is measured over. Everything else is lining or outboard.
 _STRUCTURAL_FUNCTIONS = frozenset({LayerFunction.STRUCTURE.value, LayerFunction.SHEATHING.value})

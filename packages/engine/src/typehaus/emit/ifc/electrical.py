@@ -17,11 +17,10 @@ from typing import Any
 from typehaus._meta import PSET_SOURCE
 from typehaus.emit.ifc import lowlevel as ll
 from typehaus.model.ids import derive_child_guid, derive_guid
-from typehaus.quantities import M_PER_IN
+from typehaus.quantities import FT_PER_M, M_PER_IN
 from typehaus.resolve.geometry import light_run_shells, rect_between
 from typehaus.resolve.model import ResolvedModel
 
-_M_TO_FT = 3.280839895013123
 _MIN_RISE_M = 0.05  # a rise smaller than this is drawn flat
 
 
@@ -59,7 +58,7 @@ def emit_light_runs(f: Any, body: Any, model: ResolvedModel, storeys: dict[str, 
     for run in model.light_runs:
         product = types.get(run.type_ref)
         watts_per_ft = getattr(product, "watts_per_ft", None) or 0.0
-        length_ft = run.length_m * _M_TO_FT
+        length_ft = run.length_m * FT_PER_M
         element = ll.create_entity(f, "IfcLightFixture", name=run.tag)
         element.PredefinedType = "USERDEFINED"
         element.ObjectType = "LEDSTRIP"
@@ -150,7 +149,7 @@ def _emit_conduit_run(f: Any, body: Any, run: Any, storeys: dict[str, Any],
         ll.ensure_pset(f, element, "TypeHaus_Conduit", {
             "trade_size_in": run.trade_size_m / M_PER_IN,
             "from_ref": run.from_ref or "", "to_ref": run.to_ref or "",
-            "length_ft": run.length_m * 3.280839895013123,
+            "length_ft": run.length_m * FT_PER_M,
             "service": run.service or "spare",
         })
         ll.assign_container(f, element, storeys[run.storey])

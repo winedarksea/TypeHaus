@@ -16,7 +16,6 @@ from typehaus.emit.draw.foundation_marks import (
     bearing_solids,
     drain_kind,
     foundation_marks,
-    foundation_walls,
     grade_beams,
     mark_list,
     walls_text,
@@ -29,15 +28,15 @@ from typehaus.emit.draw.foundation_reinforcement import (
     SLAB_BASE,
     SLAB_STEEL,
     WALL_STEEL,
-    _cover_text,
     _reinforced_elements,
+    cover_text,
     fiber_only_slabs,
     plain_concrete_walls,
     stated_walls,
 )
 from typehaus.emit.draw.foundation_stone import stone_items
 from typehaus.emit.draw.open_items import OpenItem
-from typehaus.emit.draw.place import by_rule, drawn_place
+from typehaus.emit.draw.place import by_rule, drawn_place, house_preferences
 from typehaus.findings import GATE_OK, Finding, Result, Severity
 from typehaus.model.enums import ControlLayer, LayerFunction
 from typehaus.resolve.assembly_material import (
@@ -45,6 +44,7 @@ from typehaus.resolve.assembly_material import (
     structure_is_concrete,
 )
 from typehaus.resolve.concrete import concrete_spec_of
+from typehaus.resolve.foundation_walls import foundation_walls
 from typehaus.resolve.ground_slabs import slabs_on_grade
 from typehaus.resolve.model import ResolvedModel, ResolvedSolid
 
@@ -71,15 +71,15 @@ def waterproofing_verdict(model: ResolvedModel) -> tuple[set[str] | None, set[st
     """``(walls the rule reaches, those it does not pass)`` as
     ``code.MN_1309_0406_waterproofing`` concluded; ``None`` where the site states no grade."""
     from typehaus.checks.code.residential.foundation_protection import (
-        _retaining_walls,
         foundation_waterproofing,
+        retaining_walls,
     )
     from typehaus.checks.run import build_context_from_model
 
     if model.plan.project.site.grade is None:
         return None, set()
-    ctx = build_context_from_model(model, [])
-    return ({wall.tag for wall in _retaining_walls(ctx)},
+    ctx = build_context_from_model(model, [], preferences=house_preferences(model))
+    return ({wall.tag for wall in retaining_walls(ctx)},
             {tag for finding in foundation_waterproofing(ctx)
              if finding.result not in GATE_OK for tag in finding.element_tags})
 
@@ -172,7 +172,7 @@ def _missing_values(model: ResolvedModel, marks: FoundationMarks) -> list[OpenIt
     steel = _reinforced_elements(model)
     in_words = {marks.wall[wall.tag] for wall, _bars in stated_walls(model)}
     no_lap = in_words | {marks.concrete[e.tag] for e in steel if e.reinforcement.lap_class is None}
-    no_cover = in_words | {marks.concrete[e.tag] for e in steel if _cover_text(
+    no_cover = in_words | {marks.concrete[e.tag] for e in steel if cover_text(
         e.reinforcement, concrete_spec_of(model.plan, e.assembly)) is None}
     return [OpenItem(f"{mark_list(tags)}: the {what} is not stated.", "Engineer, before the pour",
                      key=key)

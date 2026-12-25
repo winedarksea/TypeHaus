@@ -17,6 +17,7 @@ the site.
 
 from __future__ import annotations
 
+import tomllib
 from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
 from pathlib import Path
@@ -29,11 +30,6 @@ from typehaus.takeoff.visit_state import (
     load_visits,
     visit_lines,
 )
-
-try:  # tomllib is stdlib on 3.11+; the engine still supports 3.9
-    import tomllib
-except ModuleNotFoundError:  # pragma: no cover - exercised on <3.11 only
-    import tomli as tomllib  # type: ignore[no-redef,import-not-found]
 
 TASKS_FILENAME = "tasks.toml"
 

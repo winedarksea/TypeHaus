@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from typehaus.emit.draw.detail_components.config import ICE, LAYER
 from typehaus.emit.draw.detail_components.eave_labels import Anchor
+from typehaus.emit.draw.detail_components.geometry import cut_point
 from typehaus.emit.draw.detail_components.stack_dimensions import dim
 from typehaus.emit.draw.lineweights import CUT_HEAVY, PROFILE
 from typehaus.emit.draw.scene import IRNode, Polyline
@@ -46,7 +47,7 @@ def ice_barrier(model, roof, direction: str, station: float, crop,
     deck = _deck_top(model, roof) * roof_slope_factor(roof)
 
     def on(u: float) -> Anchor:
-        z = roof_height_at(roof, _xy(direction, station, u)) + deck
+        z = roof_height_at(roof, cut_point(direction, station, u)) + deck
         return (u / M_PER_IN, z / M_PER_IN)
 
     nodes: list[IRNode] = [Polyline(points=(on(a), on(b)), layer=LAYER, lineweight=CUT_HEAVY,
@@ -78,7 +79,7 @@ def vent_baffle(model, roof, direction: str, station: float, crop, clad_out: flo
     drop = gap * roof_slope_factor(roof)
 
     def under(u: float) -> float:
-        return roof_height_at(roof, _xy(direction, station, u)) - drop
+        return roof_height_at(roof, cut_point(direction, station, u)) - drop
 
     start = clad_out * M_PER_IN - out_sign * M_PER_IN
     step, u = 0.5 * M_PER_IN, start
@@ -117,10 +118,6 @@ def _standard(model):
     from typehaus.resolve.roof_vent_paths import roofing_standard
 
     return roofing_standard(model.plan)
-
-
-def _xy(direction: str, station: float, u: float) -> tuple[float, float]:
-    return (station, u) if direction == "y" else (u, station)
 
 
 def _layers(model, roof):

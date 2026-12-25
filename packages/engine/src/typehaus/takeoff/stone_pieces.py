@@ -16,6 +16,7 @@ from dataclasses import dataclass, field
 from shapely.geometry import Point, Polygon
 from shapely.ops import nearest_points
 
+from typehaus.quantities import SF_PER_M2
 from typehaus.resolve.countertop_edges import (
     EDGE_FINISHED,
     EDGE_SEAM,
@@ -196,7 +197,7 @@ def _top_piece(model: ResolvedModel, top: ResolvedCountertop, materials
         thickness_in=top.thickness_m * _M_TO_IN, profile=top.profile,
         location=f"{top.room or top.storey}: over {', '.join(top.hosts)}",
         outline=ring, edge_kinds=kinds, radii_in=radii,
-        length_in=0.0, depth_in=0.0, area_sqft=round(top.area_m2 * 10.7639104, 2),
+        length_in=0.0, depth_in=0.0, area_sqft=round(top.area_m2 * SF_PER_M2, 2),
         cutouts=cutouts, holes=holes, support=_support_note(model, top), holds=holds,
         mixed_edges=top.mixed_edges)  # the outline is already CCW: indices hold
     return _finish(piece)
@@ -220,7 +221,7 @@ def _stool_piece(model: ResolvedModel, stool: ResolvedWindowStool, materials
         thickness_in=stool.thickness_m * _M_TO_IN, profile=stool.profile,
         location=f"{stool.storey}: window {stool.window_ref} in {stool.wall_tag}",
         outline=ring, edge_kinds=kinds, radii_in=radii, length_in=0.0, depth_in=0.0,
-        area_sqft=round(stool.length_m * stool.depth_m * 10.7639104, 2),
+        area_sqft=round(stool.length_m * stool.depth_m * SF_PER_M2, 2),
         holds=[TEMPLATE_HOLD, "Horns stop at the finished wall face; set the back edge to "
                "the delivered window's interior frame face.", *_notch_holds(model, stool),
                *(["The back tongue steps in at the sheathing face to clear the lined buck."]
@@ -260,7 +261,7 @@ def _return_pieces(model: ResolvedModel, reveal: ResolvedWindowReturn, ref: str,
             location=f"{reveal.storey}: window {reveal.window_ref} reveal in {reveal.wall_tag}",
             outline=((0.0, 0.0), (length, 0.0), (length, depth), (0.0, depth)),
             edge_kinds=(EDGE_FINISHED, EDGE_SEAM, EDGE_WALL, EDGE_SEAM), radii_in=(0.0,) * 4,
-            length_in=0.0, depth_in=0.0, area_sqft=round(area_m2 * 10.7639104, 2),
+            length_in=0.0, depth_in=0.0, area_sqft=round(area_m2 * SF_PER_M2, 2),
             holds=holds)))
     return pieces
 

@@ -29,9 +29,9 @@ def test_inventory_rejects_missing_stock_metadata():
 
 
 def test_a_rake_face_past_the_stock_leg_is_a_row_not_a_crash():
-    from typehaus.takeoff.cladding_trim import _rake, _Rows
+    from typehaus.takeoff.cladding_trim import TrimRows, _rake
 
-    rows = _Rows()
+    rows = TrimRows()
     _rake(rows, 3.0, "RF:rake-lo-0", 3.0, barge=True)
     [row] = rows.finish()
     assert row["part"].startswith("custom-rake-edge") and row["unit"] == "LF"
@@ -46,7 +46,7 @@ def test_a_metal_ridge_that_names_no_ridge_kit_bills_no_image_ii_part(monkeypatc
              material="steel", length_m=3.0)
     monkeypatch.setattr(cladding_trim, "image_ii_covering", lambda *_: False)
     monkeypatch.setattr(cladding_trim, "image_ii_ridge", lambda *_: False)
-    rows = cladding_trim._Rows()
+    rows = cladding_trim.TrimRows()
     model = NS(roofs=[NS(tag="RF", members=[cap])])
-    cladding_trim._roof_edge_rows(model, rows)
+    cladding_trim.roof_edge_rows(model, rows)
     assert [row["part"] for row in rows.finish()] == ["formed-ridge-cap-steel"]

@@ -7,7 +7,7 @@ import math
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import substring
 
-from typehaus.emit.draw._shared import to_in
+from typehaus.emit.draw._shared import room_faces, to_in
 from typehaus.emit.draw.floor_sheet.canvas import HARD, TAG, Canvas
 from typehaus.emit.draw.floor_sheet.drain_glyph import at_drain
 from typehaus.emit.draw.floor_sheet.walls import cut_walls, floor_z, wall_shape
@@ -38,8 +38,7 @@ def emit_decks(c: Canvas, model: ResolvedModel, storey: str) -> dict[str, Polygo
     """Outdoor floors, pads and landings; returns each drawn outline by tag."""
     stairs = [Polygon([to_in(p) for p in s.outline]).buffer(1.0) for s in model.stairs
               if storey in (s.storey, s.to_storey) and len(s.outline) >= 3]
-    rooms = union_all([Polygon([to_in(p) for p in r.clear_face]).buffer(0) for r in model.rooms
-                       if r.storey == storey and len(r.clear_face) >= 3])
+    rooms = union_all([face.buffer(0) for _room, face in room_faces(model, storey)])
     walls = [b for w in cut_walls(model, storey) for b in (wall_shape(w).bounds,)]
     near = box(min(b[0] for b in walls) - _YARD_IN, min(b[1] for b in walls) - _YARD_IN,
                max(b[2] for b in walls) + _YARD_IN, max(b[3] for b in walls) + _YARD_IN) \

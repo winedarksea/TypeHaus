@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 
-from shapely.geometry import Point, Polygon, box
+from shapely.geometry import Polygon, box
 
 from typehaus.emit.draw.floor_sheet.canvas import HARD, NOTE, Canvas
 from typehaus.emit.draw.lineweights import LIGHT, PROFILE
@@ -87,7 +87,3 @@ def dot(c: Canvas, at: Pt, r_in: float, layer: str, solid: bool = True) -> None:
     if c.holds(at):
         points = ring(at, r_in * c.per, 16)
         closed(c, points, layer, weight=LIGHT, fill=INK if solid else WHITE)
-
-
-def shape_at(at: Pt, r: float):
-    return Point(at).buffer(r)

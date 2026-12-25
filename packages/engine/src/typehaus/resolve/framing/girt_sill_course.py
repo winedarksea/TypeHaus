@@ -8,6 +8,7 @@ in ``connection``, which the takeoff and the approach grade read.
 
 from __future__ import annotations
 
+from typehaus.quantities import M_PER_FT
 from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.framing.truss_common import (  # noqa: F401 - sill_on_base re-exported
     BLOCK_CATEGORY,
@@ -16,7 +17,6 @@ from typehaus.resolve.framing.truss_common import (  # noqa: F401 - sill_on_base
 )
 from typehaus.resolve.model import FramedMember
 
-_FT = 0.3048
 #: ``connection`` prefix on a door sill beam's seat: ``girt-sill-screws:<n>``.
 SILL_SCREWS = "girt-sill-screws:"
 
@@ -69,7 +69,7 @@ def end_seat_sill_course(frame, tier: str, index: int, band: str,
         frame.wall.uid, f"ladder-sill-{band}-{index:03d}", LADDER_CATEGORY, spec.course_stock,
         frame.point(lo, axis), frame.point(hi, axis), top - beam.depth_m, top, hi - lo,
         material=frame.band_materials[tier],
-        section_ring=_ripped_top(frame, beam, spec.course_fall_per_ft.meters / _FT))]
+        section_ring=_ripped_top(frame, beam, spec.course_fall_per_ft.meters / M_PER_FT))]
     plies = max(1, round(frame.buck_depth / frame.stock_thickness))
     depth = frame.sheathing_face + frame.buck_depth / 2
     width = spec.seat_width.meters

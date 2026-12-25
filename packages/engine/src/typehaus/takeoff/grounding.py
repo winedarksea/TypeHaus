@@ -10,9 +10,8 @@ from __future__ import annotations
 import math
 from collections import defaultdict
 
+from typehaus.quantities import M_PER_FT
 from typehaus.resolve.model import ResolvedModel
-
-_FT = 0.3048
 
 
 def _row(model: ResolvedModel, rows: dict[str, dict[str, object]], ref: str, role: str,
@@ -77,7 +76,7 @@ def grounding_conductor_takeoff(model: ResolvedModel) -> list[dict[str, object]]
             unlocated[key] += 1
     return [{"size": size, "material": material, "conductor": f"{size} {material}",
              "name": f"#{size} {material} bonding conductor",
-             "length_ft": round(length[key] / _FT, 1), "count": len(tags[key]),
+             "length_ft": round(length[key] / M_PER_FT, 1), "count": len(tags[key]),
              "straight_line": straight[key], "unlocated": unlocated[key],
              "basis": "authored path length, else the straight 3D distance; no slack",
              "tags": sorted(tags[key])}

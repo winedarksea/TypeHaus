@@ -19,7 +19,7 @@ from typehaus.emit.draw.trade_sheet.place import Labels, along
 from typehaus.emit.draw.trade_sheet.sheet import Drawn, Plan, Trade, swatch
 from typehaus.emit.draw.view_index import view_index
 from typehaus.emit.draw.view_titles import roof_name
-from typehaus.quantities import M_PER_IN
+from typehaus.quantities import M_PER_IN, SF_PER_M2
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.overlay import polygons, union_all
 
@@ -115,7 +115,7 @@ def _size(element) -> str:
     if kind == "AreaDrain":
         return f"{_inches(element.grate_size)} grate, {_inches(element.outlet_diameter)} outlet"
     if kind == "RainGarden":
-        area = Polygon([p.xy_m for p in element.outline]).area / 0.09290304
+        area = Polygon([p.xy_m for p in element.outline]).area * SF_PER_M2
         return f"{area:.0f} sf, {_inches(element.ponding_depth)} ponding"
     if kind == "Downspout":
         if element.diameter is not None:

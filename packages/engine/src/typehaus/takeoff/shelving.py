@@ -11,9 +11,9 @@ from __future__ import annotations
 import math
 from collections import defaultdict
 
+from typehaus.quantities import SF_PER_M2
 from typehaus.resolve.model import ResolvedModel
 
-_M2_TO_FT2 = 10.7639104
 _M_TO_IN = 39.37007874
 _WASTE = 0.10
 
@@ -57,7 +57,7 @@ def shelving_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
             pieces = shelf.count
             group["pieces"] = int(group["pieces"]) + pieces
             group["net_area_sqft"] = float(group["net_area_sqft"]) + (
-                pieces * shelf.width_m * shelf.depth_m * _M2_TO_FT2)
+                pieces * shelf.width_m * shelf.depth_m * SF_PER_M2)
             tags = group["tags"]
             cut_tags = cut["tags"]
             assert isinstance(tags, set) and isinstance(cut_tags, set)

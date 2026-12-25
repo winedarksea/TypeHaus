@@ -28,11 +28,9 @@ from typehaus.model.braces import SlatBrace
 from typehaus.model.floors import FloorSystem
 from typehaus.model.spatial import Stair
 from typehaus.model.structure import Beam
-from typehaus.quantities import M_PER_IN
+from typehaus.quantities import FT_PER_M, M_PER_IN
 from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.model import ResolvedModel
-
-_M_TO_FT = 3.280839895013123
 
 #: Member categories a deck's ``top_protection`` covers. A joist, the rim closing its ends
 #: and the blocking between them all present an up-facing top the deck sheet sits on. Posts
@@ -116,7 +114,7 @@ class _Rows:
                 "scope": row["scope"],
                 "width_in": row["width_in"],
                 "count": int(row["count"]),
-                "length_ft": round(float(row["length_m"]) * _M_TO_FT, 1),
+                "length_ft": round(float(row["length_m"]) * FT_PER_M, 1),
                 "tags": sorted(tags),
             })
         return out

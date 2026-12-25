@@ -15,7 +15,6 @@ from typehaus.emit.draw.foundation_marks import (
     cast_columns,
     column_span,
     foundation_marks,
-    foundation_walls,
     grade_beams,
     mark_list,
     mark_order,
@@ -27,6 +26,7 @@ from typehaus.emit.draw.typography import inches_16th, made_ft_in_m
 from typehaus.model.rebar import is_reinforced
 from typehaus.resolve.assembly_material import structure_is_concrete
 from typehaus.resolve.concrete import concrete_spec_of
+from typehaus.resolve.foundation_walls import foundation_walls
 from typehaus.resolve.ground_slabs import slabs_on_grade
 from typehaus.resolve.model import ResolvedModel
 
@@ -59,7 +59,7 @@ def reinforcement_schedule(model: ResolvedModel,
                          if bar.role != "electrode")
                + "".join(f"\n{words}" for mark, words in electrodes.items()
                          if mark == mark_of.get(element.tag)),
-               _cover_text(spec, concrete_spec_of(model.plan,
+               cover_text(spec, concrete_spec_of(model.plan,
                                                   getattr(element, "assembly", None)))
                or open_cell(COVER),
                f"Class {spec.lap_class}" if spec.lap_class else open_cell(LAP))
@@ -203,7 +203,7 @@ def electrode_footings(model: ResolvedModel) -> list[tuple[str, Any]]:
             for bar in element.reinforcement.bars if bar.role == "electrode"]
 
 
-def _cover_text(spec: ReinforcementSpec, concrete: ConcreteSpec | None) -> str | None:
+def cover_text(spec: ReinforcementSpec, concrete: ConcreteSpec | None) -> str | None:
     """The element's own cover, else the mix's: a stem cast against earth buys cover the
     plant ticket knows nothing about."""
     if spec.cover is not None:
@@ -249,7 +249,7 @@ def column_reinforcement_schedule(model: ResolvedModel) -> ScheduleTable:
                      elevation_text(span[1]) if span else "—", mark_list(on) or "—",
                      f"{concrete.fc_psi:,.0f} psi" if concrete is not None else open_cell(CONCRETE),
                      cells["vertical"], cells["ties"], cells["dowels"],
-                     _cover_text(spec, concrete) or open_cell(COVER),
+                     cover_text(spec, concrete) or open_cell(COVER),
                      f"Class {spec.lap_class}" if spec.lap_class else open_cell(LAP),
                      str(len(posts))))
     return ScheduleTable(

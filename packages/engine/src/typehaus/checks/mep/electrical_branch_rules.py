@@ -35,7 +35,7 @@ from typehaus.model.enums import Occupancy
 from typehaus.model.nec import NEC, cite
 from typehaus.resolve.panel_space import panels
 from typehaus.resolve.placeables import placed_xy
-from typehaus.takeoff.service_load import _circuit_consumers
+from typehaus.takeoff.service_load import circuit_consumers
 
 _SPD_CID = "code.NEC_215_18_spd"
 _BATH_CID = "code.NEC_210_11_C3_bathroom_circuit"
@@ -97,7 +97,7 @@ def bathroom_receptacle_circuit(ctx: CheckContext) -> list[Finding]:
 
     in_scope, out = _required_circuits(ctx, basins, rooms, by_tag, circuit_of, code)
     circuits = {c.tag: c for c in ctx.plan.library.circuits}
-    consumers = _circuit_consumers(ctx.model)
+    consumers = circuit_consumers(ctx.model)
     for tag in sorted(in_scope):
         circuit = circuits.get(tag)
         if circuit is None:

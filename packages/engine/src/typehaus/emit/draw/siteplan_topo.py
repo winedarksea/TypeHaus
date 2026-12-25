@@ -10,8 +10,8 @@ from typehaus.emit.draw.scene import Polyline, SceneBuilder, Symbol
 from typehaus.emit.draw.siteplan_labels import add_point_label
 from typehaus.emit.draw.typography import DIM_TEXT_PT
 from typehaus.model.project import Site
+from typehaus.quantities import FT_PER_M
 
-_FT_PER_M = 3.280839895
 _DRAINAGE_RADIUS_FT = 40.0
 _STRUCTURE_MARK_IN = 6.0
 
@@ -33,9 +33,9 @@ def contours_shown(site: Site) -> bool:
             continue
         line = LineString([p.xy_m for p in contour.points])
         for spot in site.spot_elevations:
-            apart_ft = abs(spot.elevation.meters - contour.elevation.meters) * _FT_PER_M
+            apart_ft = abs(spot.elevation.meters - contour.elevation.meters) * FT_PER_M
             if (spot.kind == "grade" and apart_ft > _AGREE_FT
-                    and line.distance(Point(spot.position.xy_m)) * _FT_PER_M <= _NEAR_FT):
+                    and line.distance(Point(spot.position.xy_m)) * FT_PER_M <= _NEAR_FT):
                 return False
     return True
 
@@ -70,7 +70,7 @@ def emit_contours(builder: SceneBuilder, site: Site) -> None:
         builder.add(Polyline(points=tuple(_in(p) for p in pts), layer="C-TOPO-MINR",
                              lineweight=REFERENCE, linetype="CONTINUOUS"))
         add_point_label(builder, key=f"contour-{contour_index}",
-                        text=f"{contour.elevation.meters * _FT_PER_M:+.1f}'",
+                        text=f"{contour.elevation.meters * FT_PER_M:+.1f}'",
                         target=_in(pts[0]), layer="C-TOPO-MINR", height_pt=DIM_TEXT_PT,
                         priority=20, preferred_direction=(-1.0, 0.0), leader=False,
                         avoid_obstacles=False)
@@ -81,7 +81,7 @@ def emit_spot_elevations(builder: SceneBuilder, site: Site) -> None:
     grades = []
     for spot_index, spot in enumerate(site.spot_elevations):
         x, y = _in(spot.position.xy_m)
-        elevation_ft = spot.elevation.meters * _FT_PER_M
+        elevation_ft = spot.elevation.meters * FT_PER_M
         text = f"EL. {'+' if elevation_ft >= 0 else '-'}{abs(elevation_ft):.1f}'"
         if spot.kind == "grade":
             grades.append((spot.position.xy_m, spot.elevation.meters))
@@ -94,7 +94,7 @@ def emit_spot_elevations(builder: SceneBuilder, site: Site) -> None:
             text = f"STRUCTURE {text}"
         add_point_label(builder, key=f"spot-elevation-{spot_index}", text=text, target=(x, y),
                         layer="A-SITE-ANNO", height_pt=DIM_TEXT_PT, priority=65)
-    radius_m = _DRAINAGE_RADIUS_FT / _FT_PER_M
+    radius_m = _DRAINAGE_RADIUS_FT / FT_PER_M
     for (x, y), elevation_m in grades:
         lower = [((ox, oy), math.hypot(ox - x, oy - y)) for (ox, oy), oe in grades
                  if oe < elevation_m - 1e-6 and math.hypot(ox - x, oy - y) <= radius_m]

@@ -10,6 +10,7 @@ the agent.
 
 from __future__ import annotations
 
+import tomllib
 from collections.abc import Mapping
 from dataclasses import replace
 from pathlib import Path
@@ -266,11 +267,6 @@ def migrate_entries(path: Path) -> tuple[Any, list[str]]:
         _flatten_entries,
         _permit,
     )
-
-    try:
-        import tomllib
-    except ModuleNotFoundError:  # pragma: no cover
-        import tomli as tomllib  # type: ignore[no-redef,import-not-found]
 
     path = Path(path)
     if not path.exists():

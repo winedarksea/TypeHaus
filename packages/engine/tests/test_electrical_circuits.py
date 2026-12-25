@@ -1144,10 +1144,10 @@ def test_an_unstated_load_says_so_beside_every_total():
 def test_an_authored_load_class_wins_over_the_description():
     """A dryer described with its laundry room would drop into the laundry allowance."""
     from typehaus.model import Circuit
-    from typehaus.takeoff.service_load import _bucket, _classed_by_words
+    from typehaus.takeoff.service_load import _classed_by_words, circuit_bucket
 
     dryer = Circuit(uid="CKTDRYERXX", tag="CKT-DRYER", panel_ref="ED-PANEL", breaker_amps=30,
                     poles=2, load_va=5000, description="Electric dryer, laundry room")
-    assert _bucket(None, dryer, []) == "laundry" and _classed_by_words(dryer, [])
+    assert circuit_bucket(None, dryer, []) == "laundry" and _classed_by_words(dryer, [])
     stated = dryer.model_copy(update={"load_class": "appliance"})
-    assert _bucket(None, stated, []) == "appliance" and not _classed_by_words(stated, [])
+    assert circuit_bucket(None, stated, []) == "appliance" and not _classed_by_words(stated, [])

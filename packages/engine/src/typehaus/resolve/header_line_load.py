@@ -21,9 +21,9 @@ from typehaus.loads import (
     ROOF_DEAD_PSF,
     ROOF_SNOW_PSF,
 )
+from typehaus.quantities import M_PER_FT
 from typehaus.resolve.assembly_weight import wall_line_plf
 
-_FT = 0.3048
 _TOL_M = 0.0127
 #: A stud wall sheathed with gypsum both faces (ASCE 7-16 Table C3.1-1a: wood studs 4 psf at
 #: 2x4, 5 taken at 2x6, gypsum board 2.2 psf per 1/2" a face, rounded up).
@@ -115,7 +115,7 @@ def header_line_load(ctx, index, wall, condition, span=None) -> HeaderLineLoad |
         trib = _roof_tributary(index, tag, axis, c)
         if trib is None:
             return f"{tag} has no tributary to this wall's line"
-        feet = trib / _FT
+        feet = trib / M_PER_FT
         dead += feet * ROOF_DEAD_PSF
         psf, note = _roof_snow(index, tag, wall, span)
         snow += feet * psf
@@ -124,7 +124,7 @@ def header_line_load(ctx, index, wall, condition, span=None) -> HeaderLineLoad |
         trib = _level_tributary(index, level.split("+"), axis, c)
         if trib is None:
             return f"{level}'s joists do not span to this wall's line"
-        feet = trib / _FT
+        feet = trib / M_PER_FT
         dead += feet * FLOOR_DEAD_LOAD_PSF
         live += feet * FLOOR_LIVE_LOAD_PSF
         parts.append(f"{level} {feet:.1f}'")
@@ -133,7 +133,7 @@ def header_line_load(ctx, index, wall, condition, span=None) -> HeaderLineLoad |
         upper = index.walls[tag]
         plf, _basis = wall_line_plf(ctx, upper)
         if plf is None:
-            plf = _WALL_PSF * (upper.z1_m - upper.z0_m) / _FT
+            plf = _WALL_PSF * (upper.z1_m - upper.z0_m) / M_PER_FT
         heaviest[upper.storey] = max(heaviest.get(upper.storey, 0.0), plf)
     walls = sum(heaviest.values())
     dead += walls

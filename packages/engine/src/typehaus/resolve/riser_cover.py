@@ -20,13 +20,12 @@ from typing import Any
 from shapely.geometry import Point, Polygon
 
 from typehaus.model.enums import EXPOSED_SERVICE_OCCUPANCIES, Occupancy
-from typehaus.quantities import M_PER_IN
+from typehaus.quantities import FT_PER_M, M_PER_IN
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.overlay import difference, union_all
 
 #: The check's default ``ceiling_intrusion_in`` (3"): a riser exposed less than this is excused.
 RISER_TOL_M = 3.0 * M_PER_IN
-_M_TO_FT = 1.0 / 0.3048
 
 
 def wall_cover(model: ResolvedModel, storeys: set[str]) -> Any:
@@ -80,7 +79,7 @@ def riser_row(a: tuple[float, float], za: float, zb: float, radius: float, outli
     low, high = riser_band(za, zb, radius, floor, ceiling_z)
     if high - low <= tol:
         return []
-    return [((high - low) * _M_TO_FT, (ceiling_z - low) / M_PER_IN)]
+    return [((high - low) * FT_PER_M, (ceiling_z - low) / M_PER_IN)]
 
 
 def riser_band(za: float, zb: float, radius: float, floor: float,

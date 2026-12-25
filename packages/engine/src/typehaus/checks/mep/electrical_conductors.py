@@ -50,14 +50,14 @@ def _receptacle_count(ctx: CheckContext) -> dict[str, int]:
 
 
 def _hvac_circuits(ctx: CheckContext) -> set[str]:
-    from typehaus.takeoff.service_load import _bucket
+    from typehaus.takeoff.service_load import circuit_bucket
 
     on: dict[str, list] = {}
     for e in ctx.plan.all_elements():
         if getattr(e, "circuit", None):
             on.setdefault(e.circuit, []).append(e)
     return {c.tag for c in ctx.plan.library.circuits
-            if _bucket(ctx.model, c, on.get(c.tag, [])) == "heat_pump"}
+            if circuit_bucket(ctx.model, c, on.get(c.tag, [])) == "heat_pump"}
 
 
 def _label(circuit) -> str:

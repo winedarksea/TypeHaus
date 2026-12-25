@@ -6,7 +6,7 @@ from collections.abc import Sequence
 
 from shapely.geometry import MultiPoint, Polygon
 
-from typehaus.emit.draw._shared import to_in
+from typehaus.emit.draw._shared import room_faces, to_in
 from typehaus.emit.draw.floor_sheet import features
 from typehaus.emit.draw.floor_sheet.canvas import NAME, NOTE, TAG, Canvas
 from typehaus.emit.draw.floor_sheet.labels import _grid, _largest, _stack, _stack_size
@@ -39,8 +39,7 @@ def house_walls(model: ResolvedModel, storey: str) -> list[ResolvedWall]:
 
 
 def _rooms(model: ResolvedModel, storey: str):
-    faces = [Polygon([to_in(p) for p in r.clear_face]).buffer(_TOUCH_IN) for r in model.rooms
-             if r.storey == storey and len(r.clear_face) >= 3]
+    faces = [face.buffer(_TOUCH_IN) for _room, face in room_faces(model, storey)]
     return union_all(faces) if faces else None
 
 

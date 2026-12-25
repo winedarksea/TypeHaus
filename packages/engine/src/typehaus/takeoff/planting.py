@@ -8,11 +8,10 @@ is what an illustrative planting plan should say about itself.
 from __future__ import annotations
 
 from typehaus.model.landscape import Trellis
+from typehaus.quantities import FT_PER_M
 from typehaus.resolve.landscape import trellis_post_stations
 from typehaus.resolve.model import ResolvedModel
 from typehaus.takeoff.measures import path_length_m
-
-_M_TO_FT = 3.280839895
 
 
 def planting_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
@@ -46,7 +45,7 @@ def planting_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
         rows.append({"item": f"trellis-post:{key}", "kind": "trellis_post", "unit": "ea",
                      "count": len(tags), "quantity": len(tags), "tags": sorted(set(tags))})
     for wire, length in sorted(wire_m.items()):
-        feet = round(length * _M_TO_FT, 1)
+        feet = round(length * FT_PER_M, 1)
         rows.append({"item": f"trellis-wire:{wire}", "kind": "trellis_wire", "unit": "LF",
                      "count": len(wire_tags[wire]), "quantity": feet, "length_ft": feet,
                      "tags": sorted(wire_tags[wire])})

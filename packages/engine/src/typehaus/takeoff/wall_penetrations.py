@@ -15,8 +15,9 @@ from __future__ import annotations
 import math
 from typing import Any
 
-_FT = 0.3048
-_SF = _FT * _FT
+from typehaus.quantities import M_PER_FT
+
+_SF = M_PER_FT * M_PER_FT
 _IN = 0.0254
 _BLOCK_ITEM = {"block": "block", "strap_block": "strap block", "boot_block": "boot block"}
 
@@ -39,7 +40,7 @@ def wall_penetration_takeoff(model: Any) -> list[dict[str, Any]]:
                                                 "length_ft": 0.0, "area_sf": 0.0,
                                                 "tags": set()})
         row["count"] += count
-        row["length_ft"] = round(row["length_ft"] + length_m / _FT, 2)
+        row["length_ft"] = round(row["length_ft"] + length_m / M_PER_FT, 2)
         row["area_sf"] = round(row["area_sf"] + area_m2 / _SF, 2)
         row["tags"].add(tag)
 

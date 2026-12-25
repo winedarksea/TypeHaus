@@ -13,10 +13,9 @@ from collections import Counter, defaultdict
 from typehaus.hardware.catalog import hardware_by_model
 from typehaus.hardware.config import WallTieRules
 from typehaus.model.braces import StrapBrace
+from typehaus.quantities import FT_PER_M
 from typehaus.resolve.model import ResolvedModel
 from typehaus.takeoff.hardware_row import hardware_row
-
-_M_TO_FT = 3.280839895013123
 
 
 def strap_brace_rows(model: ResolvedModel, rules: WallTieRules) -> list:
@@ -36,7 +35,7 @@ def strap_brace_rows(model: ResolvedModel, rules: WallTieRules) -> list:
     rows = []
     for product, group in sorted(straps.items()):
         by_storey = Counter(storey for storey, _ in group)
-        total_ft = sum(lengths[el.tag] for _, el in group) * _M_TO_FT
+        total_ft = sum(lengths[el.tag] for _, el in group) * FT_PER_M
         tags = [el.tag for _, el in group]
         item = hardware_by_model(product)
         coils = (math.ceil(total_ft / rules.coil_strap_coil_length_ft)

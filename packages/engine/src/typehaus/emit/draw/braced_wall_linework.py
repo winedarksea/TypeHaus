@@ -9,12 +9,12 @@ from collections.abc import Sequence
 from shapely.geometry import LineString, Point, Polygon, box
 
 from typehaus.emit.draw._shared import _dimension_label, to_in
+from typehaus.emit.draw._shared import ring as outline_of
 from typehaus.emit.draw.annotate import text_extent
 from typehaus.emit.draw.braced_wall_marks import HoldDown, SheetLine
 from typehaus.emit.draw.dimension_rows import dimension_offsets, snap_chain
 from typehaus.emit.draw.foundation_legend import SOLID_FILL, triangle
-from typehaus.emit.draw.framing_walls import drawn_polygons, opening_hole
-from typehaus.emit.draw.framing_walls import ring as to_ring
+from typehaus.emit.draw.framing_walls import opening_hole
 from typehaus.emit.draw.lineweights import CUT, LIGHT, PROFILE, REFERENCE
 from typehaus.emit.draw.plan_labels import room_name
 from typehaus.emit.draw.scene import (
@@ -30,7 +30,7 @@ from typehaus.emit.draw.typography import ROOM_NAME_PT, TAG_PT, model_in_per_pt
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.braced_walls import KIND_ENGINEERED, is_service_penetration
 from typehaus.resolve.model import ResolvedModel
-from typehaus.resolve.overlay import difference, intersection, union_all
+from typehaus.resolve.overlay import difference, intersection, polygons, union_all
 
 BWL_LAYER = "S-WALL-BRCE"
 CONTEXT_LAYER = "S-WALL-CNTX"
@@ -77,21 +77,21 @@ class LevelDrawing:
                      and not is_service_penetration(op)
                      and (h := opening_hole(wall, op)) is not None]
             pieces = difference(shape, union_all(holes)) if holes else shape
-            cut[wall.tag in on_line] += drawn_polygons(pieces)
+            cut[wall.tag in on_line] += polygons(pieces, 1e-5)
             if wall.tag in on_line:
                 for hole in holes:
-                    for ring in drawn_polygons(intersection(shape, hole)):
-                        self.openings.append(ring)
-                        self.b.add(Polyline(points=to_ring(ring), layer=CONTEXT_LAYER, closed=True,
-                                            lineweight=REFERENCE))
-        for shape in drawn_polygons(difference(union_all(cut[False]), union_all(cut[True]))
-                                    if cut[False] else None):
+                    for gap in polygons(intersection(shape, hole), 1e-5):
+                        self.openings.append(gap)
+                        self.b.add(Polyline(points=outline_of(gap), layer=CONTEXT_LAYER,
+                                            closed=True, lineweight=REFERENCE))
+        for shape in polygons(difference(union_all(cut[False]), union_all(cut[True]))
+                              if cut[False] else None, 1e-5):
             self._outline(shape, CONTEXT_LAYER, LIGHT)
         self.solids, self.partitions = cut[True], cut[False]
         for shape in cut[True]:
-            self.b.add(Hatch(boundary=to_ring(shape), pattern="SOLID", fill=WALL_FILL,
+            self.b.add(Hatch(boundary=outline_of(shape), pattern="SOLID", fill=WALL_FILL,
                              layer="A-WALL"))
-        for shape in drawn_polygons(union_all(cut[True]) if cut[True] else None):
+        for shape in polygons(union_all(cut[True]) if cut[True] else None, 1e-5):
             self._outline(shape, "A-WALL", PROFILE)
 
     def _outline(self, shape: Polygon, layer: str, weight: float) -> None:

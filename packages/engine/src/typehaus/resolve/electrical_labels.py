@@ -25,9 +25,9 @@ from typing import Any
 
 from typehaus.model.electrical_labels import LabelStandard
 from typehaus.model.nec import NEC
+from typehaus.quantities import M_PER_FT
 from typehaus.resolve.grounding import service_root
 
-_FT = 0.3048
 _MARK_EVERY_FT = 10.0  # 690.31(D)(2)
 _WHITE_ON_RED = "white on red capitals at least 3/8 in."
 
@@ -128,7 +128,7 @@ def _pv_labels(model, devices, dev_types, eq_types, elements, root):
                           f"largest string {volts:.1f} V cold (690.7(A)(1)); PV dc lands on "
                           f"{inverter.tag}", literal=False, missing=missing))
     for run in runs:
-        feet = run.length_m / _FT
+        feet = run.length_m / M_PER_FT
         out.append(_label(NEC.PV_DC_MARKING, run.tag,
                           'PHOTOVOLTAIC POWER SOURCE (or "SOLAR PV DC CIRCUIT")',
                           f"on the exposed raceway, every section separated by a wall, "

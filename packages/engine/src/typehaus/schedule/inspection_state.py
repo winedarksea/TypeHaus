@@ -30,17 +30,13 @@ could not say so.
 
 from __future__ import annotations
 
+import tomllib
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 from typehaus.takeoff.toml_text import read_strings
-
-try:  # tomllib is stdlib on 3.11+; the engine still supports 3.9
-    import tomllib
-except ModuleNotFoundError:  # pragma: no cover - exercised on <3.11 only
-    import tomli as tomllib  # type: ignore[no-redef,import-not-found]
 
 INSPECTIONS_FILENAME = "inspections.toml"
 

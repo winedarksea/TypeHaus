@@ -452,7 +452,7 @@ def guard_opening_limit(ctx: CheckContext) -> list[Finding]:
 
 
 def _grade_guard(ctx: CheckContext, guard, cid: str, code: str) -> Finding:
-    drawn = _largest_drawn_opening_m(ctx, guard)
+    drawn = largest_drawn_opening_m(ctx, guard)
     if guard.infill is None:
         return _unknown(cid, f"{guard.tag} states no infill, so the 4\" sphere test "
                         "has nothing to measure", (guard.tag,), code)
@@ -517,7 +517,7 @@ def _largest_screen_opening_m(ctx: CheckContext, guard) -> float | None:
     return max(max(gaps), 0.0)
 
 
-def _largest_drawn_opening_m(ctx: CheckContext, guard) -> float | None:
+def largest_drawn_opening_m(ctx: CheckContext, guard) -> float | None:
     """The widest clear gap between adjacent infill solids, over every bay of the guard.
 
     Measured in two directions because the two styles open in different ones: pickets leave

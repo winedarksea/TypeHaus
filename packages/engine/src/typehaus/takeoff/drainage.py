@@ -19,12 +19,11 @@ from __future__ import annotations
 
 import math
 
-from typehaus.quantities import M_PER_IN
+from typehaus.quantities import FT_PER_M, M_PER_IN
 from typehaus.resolve.model import ResolvedModel
 from typehaus.takeoff.measures import path_length_m
 from typehaus.takeoff.srw_accessories import add_srw_accessories
 
-_M_TO_FT = 3.280839895
 _M3_TO_CY = 1.30795062
 
 
@@ -54,7 +53,7 @@ class _Rows:
         return [
             {"category": row["category"], "product": row["product"],
              "size_in": row["size_in"], "count": int(row["count"]),
-             "length_ft": round(float(row["length_m"]) * _M_TO_FT, 1),
+             "length_ft": round(float(row["length_m"]) * FT_PER_M, 1),
              "aggregate_cubic_yards": round(float(row["volume_m3"]) * _M3_TO_CY, 2),
              "tags": sorted(row["tags"])}
             for _, row in sorted(self._rows.items(), key=lambda kv: tuple(map(str, kv[0])))
