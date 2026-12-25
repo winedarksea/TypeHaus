@@ -47,7 +47,7 @@ def duct_joist_bay(ctx: CheckContext) -> list[Finding]:
             note += (f"; crosses bearing wall(s) at {points} — "
                     "provide fire blocking per R302.11")
         out.append(_pass("mep.duct_joist_bay", note, (duct.tag,)))
-    return out
+    return out or [_na("mep.duct_joist_bay", "no duct is routed in a joist bay")]
 
 
 # ERV/HRV distribution coverage (ASHRAE 62.2-shaped, advisory). Sleeping/living/office

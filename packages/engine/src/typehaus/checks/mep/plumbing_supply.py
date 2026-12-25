@@ -9,6 +9,7 @@ share lives in ``plumbing_concrete``.
 from __future__ import annotations
 
 from typehaus.checks._authoring import failed as _fail
+from typehaus.checks._authoring import not_applicable as _na
 from typehaus.checks._authoring import passed as _pass
 from typehaus.checks._authoring import unknown as _unknown
 from typehaus.checks.registry import CheckContext, Tier, check
@@ -63,7 +64,7 @@ def hydrant_freeze_depth(ctx: CheckContext) -> list[Finding]:
              and fixture_class(types[element.type_ref]) in HYDRANTS)
     ]
     if not hydrants:
-        return []
+        return [_na(cid, "no hydrant is placed", code=_HYDRANT_CODE)]
 
     site_grade = ctx.plan.project.site.grade
     if site_grade is None:

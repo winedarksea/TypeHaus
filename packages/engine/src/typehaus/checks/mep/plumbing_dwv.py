@@ -176,7 +176,7 @@ def drain_slope(ctx: CheckContext) -> list[Finding]:
                 f"pipe run {run.tag} slopes {slope_in_per_ft:.3f}\"/ft, below the "
                 f"{minimum}\"/ft minimum — {citation}", (run.tag,), code=_UPC_CODE,
             ))
-    return out
+    return out or [_unknown("mep.drain_slope", "no drain run is drawn", code=_UPC_CODE)]
 
 
 @check(Tier.ADVISORY, "mep.vent_termination_height")
