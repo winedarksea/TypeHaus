@@ -112,8 +112,9 @@ def wall_dead_psf(plan, wall) -> float | None:
 
 
 def gable_roof(plan, model, wall, point) -> tuple[float, float] | str:
-    """``(psf, strip ft)`` a gable wall carries: the site's flat-roof snow plus dead, over half
-    the way to the next rafter and whatever oversails the wall. Else what is missing."""
+    """``(psf, strip ft)`` a raked wall carries: the site's flat-roof snow plus dead, over half
+    the way to the next rafter on each side. A side with no rafters past the wall but a fly
+    rafter hangs its whole rake on it. Else what is missing."""
     over = [r for r in model.roofs if Polygon(r.footprint).buffer(_IN).contains(Point(point))
             and r.ridge_z_m > wall.frame_base_z_m]
     if not over:
@@ -129,9 +130,12 @@ def gable_roof(plan, model, wall, point) -> tuple[float, float] | str:
             return f"{roof.tag}'s rafter spacing"
         half = max(b - a for a, b in zip(lines, lines[1:], strict=False)) / 2.0
         ends = [p[axis] for p in roof.footprint]
-        oversail = max(min(point[axis] - min(ends), max(ends) - point[axis]), 0.0)
+        strip = sum(
+            half if len([v for v in lines if (v - point[axis]) * side > _IN]) > 1
+            else max((end - point[axis]) * side, 0.0)
+            for side, end in ((-1.0, min(ends)), (1.0, max(ends))))
         snow = flat_roof_snow_psf(ground, roof_snow_thermal_factor(model, roof))
-        loads.append((max(snow + ROOF_DEAD_PSF, ROOF_TOTAL_LOAD_PSF), (half + oversail) / _FT))
+        loads.append((max(snow + ROOF_DEAD_PSF, ROOF_TOTAL_LOAD_PSF), strip / _FT))
     return max(loads, key=lambda load: load[0] * load[1])
 
 

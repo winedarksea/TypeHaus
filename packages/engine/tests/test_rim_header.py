@@ -96,19 +96,10 @@ def test_one_rim_board_runs_past_the_seam(catlin_model_ro) -> None:
     assert ends["FS-M-EAST"][0] == pytest.approx(204.0, abs=1e-3)
 
 
-@pytest.mark.parametrize(("spacing", "ground", "overhang", "want"), [
-    # An open box, C_t 1.2: 0.7 x 1.2 x 50 + 15 = 57. The roof laps the 5 1/2" wall by 2 3/4".
-    (24, 50.0, 0.0, (57.0, 1.0 + 2.75 / 12)),
-    (16, 50.0, 0.0, (57.0, 2 / 3 + 2.75 / 12)),
-    (16, 100.0, 0.0, (99.0, 2 / 3 + 2.75 / 12)),
-    (24, 20.0, 0.0, (50.0, 1.0 + 2.75 / 12)),       # never under the 50 psf floor
-    (24, 50.0, 1.0, (57.0, 2.0)),                   # a 12" rake hangs on the gable too
-])
-def test_a_gable_carries_the_houses_own_roof(spacing, ground, overhang, want) -> None:
-    """Note §5: ``0.7 C_t p_g + 15`` over half the spacing and the rake's overhang."""
+def _rafter_house(spacing, ground, overhang):
+    """``(plan, model)``: the open box under a gable of 2x10 rafters, its ridge along x."""
     from _box_plan import box_library, box_plan, box_project, box_roof, resolved
 
-    from typehaus.engineering.jamb_takedown import gable_roof
     from typehaus.model import Assembly, FramingSpec, Layer, LayerFunction, ft, inch
 
     rafters = Assembly(tag="RAFTERS", layers=(Layer(
@@ -119,9 +110,33 @@ def test_a_gable_carries_the_houses_own_roof(spacing, ground, overhang, want) ->
     plan = box_plan(box_roof(assembly="RAFTERS", overhang=ft(overhang)),
                     library=base.model_copy(update={"assemblies": (*base.assemblies, rafters)}),
                     project=box_project(ground_snow_load_psf=ground))
-    model = resolved(plan)
+    return plan, resolved(plan)
+
+
+@pytest.mark.parametrize(("spacing", "ground", "overhang", "want"), [
+    # An open box, C_t 1.2: 0.7 x 1.2 x 50 + 15 = 57. The roof laps the 5 1/2" wall by 2 3/4".
+    (24, 50.0, 0.0, (57.0, 1.0 + 2.75 / 12)),
+    (16, 50.0, 0.0, (57.0, 2 / 3 + 2.75 / 12)),
+    (16, 100.0, 0.0, (99.0, 2 / 3 + 2.75 / 12)),
+    (24, 20.0, 0.0, (50.0, 1.0 + 2.75 / 12)),       # never under the 50 psf floor
+    (24, 50.0, 1.0, (57.0, 2.0)),                   # a 12" rake hangs on the gable too
+])
+def test_a_gable_carries_the_houses_own_roof(spacing, ground, overhang, want) -> None:
+    """Note §5: ``0.7 C_t p_g + 15`` over half the spacing and the rake's overhang."""
+    from typehaus.engineering.jamb_takedown import gable_roof
+
+    plan, model = _rafter_house(spacing, ground, overhang)
     wall = model.wall("W-2")
     assert gable_roof(plan, model, wall, wall.axis[0]) == pytest.approx(want, abs=0.01)
+
+
+def test_a_raked_wall_inside_the_house_carries_one_rafter_bay() -> None:
+    """Note §5: at mid-roof, half a 24" bay on each side: 2 ft, not the 10' to the gable."""
+    from typehaus.engineering.jamb_takedown import gable_roof
+
+    plan, model = _rafter_house(24, 50.0, 1.0)
+    assert gable_roof(plan, model, model.wall("W-2"), (120 * _IN, 84 * _IN)) == pytest.approx(
+        (57.0, 2.0), abs=0.01)
 
 
 @pytest.mark.parametrize(("density", "want"), [

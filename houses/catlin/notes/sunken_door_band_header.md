@@ -88,6 +88,8 @@ Since 2026-12-25 the loads are the house's own, with floors under them:
 - **Roof**: 0.7 x C_t 1.0 x 50 psf ground snow = 35, + 15 dead = 50 psf, 50 at least.
 - **Gable strip**: half the 24" rafter spacing (12") **plus the 6 3/4" the roof runs out over the cladding**
   = 18.75" = 1.5625 ft. The oversail was left out before; it adds 88.3 lb.
+  A raked wall with rafters on both sides of it (not this one) takes half a bay from each, not the
+  roof out to the gable: one 24" bay = 2.0 ft.
 
 | West seat | lb |
 |---|---|
