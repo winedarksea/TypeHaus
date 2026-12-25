@@ -44,11 +44,9 @@ unnecessary — which is the reading :mod:`typehaus.checks.building_science.cond
 defers to, because a steady-state Glaser walk cannot grade an assembly sealed on its cold
 side by an impermeable metal panel (see ``r806_5_compliance`` and its caller there).
 
-The zone is hard-coded to 6, exactly as ``checks/code/mn_energy.py`` hard-codes its
-prescriptive envelope table to zone 6: this is the MN 2024 rule set, and no ``Site`` field
-carries a climate zone. The finding states the assumption and reports the zone-7 row
-alongside it, because Minnesota holds both and the difference (R-25 vs R-30) is the whole
-AHJ conversation on a roof designed near the line.
+The zone is the place's (``PrescriptiveEnvelope.zone``). The finding states it and reports the
+harsher zone's row alongside, where the place holds both: the difference is the whole AHJ
+conversation on a roof designed near the line. A place that states no zone reads UNKNOWN.
 """
 
 from __future__ import annotations
@@ -58,9 +56,11 @@ from dataclasses import dataclass
 # Defining module, not the ``typehaus.energy`` facade: that facade imports ``checks``,
 # which imports this, so the cycle only resolves by accident of import order.
 from typehaus.checks.building_science.energy_scope import _storey_is_conditioned
+from typehaus.checks.building_science.glaser import vapor_retarder_class
 from typehaus.checks.code.residential._common import _fail, _na, _pass, _unknown
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
+from typehaus.jurisdictions import JurisdictionProfile
 from typehaus.model.assembly import Assembly, Layer
 from typehaus.model.enums import LayerFunction
 from typehaus.model.plan import Library
@@ -77,18 +77,10 @@ TABLE_R806_5: dict[str, float] = {
     "5": 20.0, "6": 25.0, "7": 30.0, "8": 35.0,
 }
 
-#: Minnesota is zones 6 and 7; the MN 2024 residential rule set this package implements is
-#: written for 6, which is where the metro sits. Same hard-coding, same reason, as
-#: ``mn_energy.MN_ZONE_6`` — and the finding always prints the zone-7 row beside it so a
-#: roof designed for a zone-6 minimum cannot quietly move north.
-CLIMATE_ZONE = "6"
-NEIGHBOURING_ZONE = "7"
 
-#: IRC R702.7.1 Class I is <= 0.1 perm; Class II is <= 1.0 perm. Item 4 asks the air-
-#: impermeable insulation to be Class II *or tighter*, and item 2 forbids a Class I layer on
-#: the ceiling side.
-CLASS_I_MAX_PERMS = 0.1
-CLASS_II_MAX_PERMS = 1.0
+def climate_zone(profile: JurisdictionProfile) -> str:
+    """The place's climate zone; ``""`` where it states none."""
+    return profile.climate.zone if profile.climate is not None else ""
 
 
 @dataclass(frozen=True)
@@ -103,9 +95,11 @@ class R806_5_Result:
     """
 
     item: str | None
-    required_r: float
+    #: The table's row; None where the place states no climate zone.
+    required_r: float | None
     deck_contact_r: float | None
-    #: Class of the tightest air-impermeable insulation ("I"/"II"), or None when unrated.
+    #: Class of the tightest air-impermeable insulation, or None when unrated. Item 4 asks for
+    #: Class II or tighter (IRC R702.7.1), and item 2 forbids Class I on the ceiling side.
     air_impermeable_class: str | None
     #: The ceiling-side Class I retarder item 2 forbids, named — or None where there is none.
     interior_class_i_layer: str | None
@@ -114,7 +108,8 @@ class R806_5_Result:
 
     @property
     def meets_table(self) -> bool:
-        return self.deck_contact_r is not None and self.deck_contact_r + 1e-6 >= self.required_r
+        return (self.deck_contact_r is not None and self.required_r is not None
+                and self.deck_contact_r + 1e-6 >= self.required_r)
 
     @property
     def complies(self) -> bool:
@@ -155,18 +150,7 @@ def _permeance(material_ref: str, thickness_in: float, library: Library,
     return permeance
 
 
-def _retarder_class(permeance: float | None) -> str | None:
-    if permeance is None or permeance < 0.0:
-        return None
-    if permeance <= CLASS_I_MAX_PERMS:
-        return "I"
-    if permeance <= CLASS_II_MAX_PERMS:
-        return "II"
-    return None
-
-
-def r806_5_compliance(assembly: Assembly, library: Library,
-                      zone: str = CLIMATE_ZONE) -> R806_5_Result:
+def r806_5_compliance(assembly: Assembly, library: Library, zone: str) -> R806_5_Result:
     """Grade one roof assembly against R806.5 — pure, and shared with the condensation gate.
 
     Interior -> exterior throughout, which is the order both ``default_lining`` and
@@ -178,7 +162,7 @@ def r806_5_compliance(assembly: Assembly, library: Library,
     both insulation and condensation margin.
     """
     missing: list[str] = []
-    required = TABLE_R806_5.get(zone, TABLE_R806_5[CLIMATE_ZONE])
+    required = TABLE_R806_5.get(zone)
     layers = list(assembly.default_lining) + list(assembly.layers)
     structure_index = _outermost_structure(layers)
 
@@ -186,8 +170,8 @@ def r806_5_compliance(assembly: Assembly, library: Library,
     # inboard of the rafter bay, which is the lining plus any interior board.
     interior_class_i: str | None = None
     for layer in layers[:structure_index if structure_index is not None else 0]:
-        if _retarder_class(_permeance(layer.material_ref, layer.thickness.inches,
-                                      library, missing)) == "I":
+        if vapor_retarder_class(_permeance(layer.material_ref, layer.thickness.inches,
+                                           library, missing)) == "I":
             interior_class_i = layer.name
             break
 
@@ -215,7 +199,7 @@ def r806_5_compliance(assembly: Assembly, library: Library,
             # condensation control, and crediting it would read a stack inside out.
             if position == len(fills) - 1 and deck_contact:
                 bay_air_impermeable_r += r_value
-                tightest_class = _retarder_class(
+                tightest_class = vapor_retarder_class(
                     _permeance(fill.material_ref, thickness_in, library, missing))
 
     # Item 5.1.2: rigid board / air-impermeable insulation ABOVE the deck. Everything outboard
@@ -283,21 +267,26 @@ def unvented_roof_insulation(ctx: CheckContext) -> list[Finding]:
             out.append(_unknown(CHECK_ID, f"roof assembly {assembly_tag!r} does not resolve",
                                 tags, CODE))
             continue
-        result = r806_5_compliance(assembly, ctx.plan.library)
-        out.append(_finding(assembly_tag, tags, result))
+        result = r806_5_compliance(assembly, ctx.plan.library, climate_zone(ctx.profile))
+        out.append(_finding(assembly_tag, tags, result, ctx.profile))
     return out
 
 
-def _zone_note(result: R806_5_Result) -> str:
-    """The zone assumption, spelled out, with the zone-7 row beside it."""
-    other = TABLE_R806_5[NEIGHBOURING_ZONE]
+def _zone_note(result: R806_5_Result, profile: JurisdictionProfile) -> str:
+    """The zone's row, with the harsher zone the place also holds beside it."""
+    assert profile.climate is not None
+    note = f"Table R806.5 zone {profile.climate.zone} = R-{result.required_r:.0f}"
+    north = profile.climate.neighbour_zone
+    if north not in TABLE_R806_5:
+        return note
+    other = TABLE_R806_5[north]
     clears = ("also clears" if result.deck_contact_r is not None
               and result.deck_contact_r + 1e-6 >= other else "does NOT clear")
-    return (f"Table R806.5 zone {CLIMATE_ZONE} = R-{result.required_r:.0f} "
-            f"({clears} the zone-{NEIGHBOURING_ZONE} row, R-{other:.0f})")
+    return f"{note} ({clears} the zone-{north} row, R-{other:.0f})"
 
 
-def _finding(assembly_tag: str, tags: tuple[str, ...], result: R806_5_Result) -> Finding:
+def _finding(assembly_tag: str, tags: tuple[str, ...], result: R806_5_Result,
+             profile: JurisdictionProfile) -> Finding:
     if result.missing:
         return _unknown(CHECK_ID, f"{assembly_tag}: missing R-value or permeance for "
                         + ", ".join(result.missing), tags, CODE)
@@ -312,19 +301,24 @@ def _finding(assembly_tag: str, tags: tuple[str, ...], result: R806_5_Result) ->
                      f"({result.interior_class_i_layer}) is installed on the ceiling side of "
                      "an unvented assembly, which seals the bay on both faces", tags, CODE)
     assert result.deck_contact_r is not None
+    if result.required_r is None:
+        return _unknown(CHECK_ID, f"{assembly_tag}: item {result.item} — R-"
+                        f"{result.deck_contact_r:.1f} of air-impermeable insulation, and this "
+                        "place states no climate zone in Table R806.5 to hold it to", tags, CODE)
     where = ("above the deck" if result.item == "5.1.2"
              else "in direct contact with the sheathing underside")
     if not result.meets_table:
         return _fail(CHECK_ID, f"{assembly_tag}: item {result.item} — R-"
                      f"{result.deck_contact_r:.1f} of air-impermeable insulation {where}, "
-                     f"below the {_zone_note(result)}", tags, CODE)
+                     f"below the {_zone_note(result, profile)}", tags, CODE)
     if result.item != "5.1.2" and result.air_impermeable_class not in {"I", "II"}:
-        return _fail(CHECK_ID, f"{assembly_tag}: item 4 — in climate zone {CLIMATE_ZONE} the "
-                     "air-impermeable insulation must itself be a Class II vapour retarder; "
-                     "this one is not rated as one", tags, CODE)
+        return _fail(CHECK_ID, f"{assembly_tag}: item 4 — in climate zone "
+                     f"{climate_zone(profile)} the air-impermeable insulation "
+                     "must itself be a Class II vapour "
+                     "retarder; this one is not rated as one", tags, CODE)
     return _pass(CHECK_ID, f"{assembly_tag}: item {result.item} — R-"
                  f"{result.deck_contact_r:.1f} of air-impermeable insulation {where}"
                  + (f", rated Class {result.air_impermeable_class}"
                     if result.air_impermeable_class else "")
-                 + f"; {_zone_note(result)}; no ceiling-side Class I retarder (item 2)",
+                 + f"; {_zone_note(result, profile)}; no ceiling-side Class I retarder (item 2)",
                  CODE)

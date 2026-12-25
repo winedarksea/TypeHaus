@@ -20,6 +20,7 @@ from typehaus.checks.mep.plumbing_common import _M_TO_FT, VERTICAL_PLAN_FT, no_p
 from typehaus.checks.mep.vent_path import evaluate_vent_path
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, defect
+from typehaus.jurisdictions.books import UPC
 from typehaus.model.enums import Service
 from typehaus.model.mep import VentRun
 from typehaus.quantities import M_PER_IN
@@ -42,16 +43,16 @@ from typehaus.resolve.vent_termination import (
 #: ``mep.drain_slope`` is ``Tier.CODE`` and emitted no ``code_ref`` at all before this,
 #: a latent ``test_permit_coverage.py`` failure waiting for a house with drains to reach
 #: the starter fixture.
-_UPC_CODE = "MN Plumbing Code (ch. 4714) 708.0"
+_UPC_CODE = "UPC 2018 708.0"
 _WALL_CODE = "IRC R602.6"
-_SIZING_CODE = "MN Plumbing Code (ch. 4714) Tables 702.1, 703.2, 610.3, 610.4"
+_SIZING_CODE = "UPC 2018 Tables 702.1, 703.2, 610.3, 610.4"
 
 # A hand-authored termination is a dimension a builder reads off the plan set, so it only
 # has to agree with the derived plane to within the 1" the elevation is drawn at.
 _TERMINATION_TOLERANCE_M = 0.0254  # 1"
 
 
-def _condensate_slope(run) -> Finding:
+def _condensate_slope(run, citation: str) -> Finding:
     """IMC 2018 307.2.1: FAIL below 1/8"/ft; PASS with an ADVISORY prefix below the 1/4 target."""
     cid, floor, target = "mep.drain_slope", CONDENSATE_FLOOR_IN_PER_FT, \
         CONDENSATE_PREFERRED_IN_PER_FT
@@ -76,17 +77,17 @@ def _condensate_slope(run) -> Finding:
                         tags, code=CONDENSATE_CODE)
     if flat < floor - 1e-9:
         return _fail(cid, f"condensate run {run.tag} {where} slopes {flat:.3f}\"/ft, below "
-                          f"the {floor}\"/ft minimum — {CONDENSATE_CITATION}", tags,
+                          f"the {floor}\"/ft minimum — {citation}", tags,
                      code=CONDENSATE_CODE)
     held = f"condensate run {run.tag} {where} slopes {flat:.3f}\"/ft, >= {floor}\"/ft"
     if flat < target - 1e-9:
         return _pass(cid, f"ADVISORY — {held} (code), under the {target}\"/ft this house "
-                          f"prefers: a preference, not a code line — {CONDENSATE_CITATION}",
+                          f"prefers: a preference, not a code line — {citation}",
                      tags, code=CONDENSATE_CODE)
-    return _pass(cid, f"{held} — {CONDENSATE_CITATION}", tags, code=CONDENSATE_CODE)
+    return _pass(cid, f"{held} — {citation}", tags, code=CONDENSATE_CODE)
 
 
-@check(Tier.CODE, "mep.drain_slope")
+@check(Tier.CODE, "mep.drain_slope", requires=UPC)
 def drain_slope(ctx: CheckContext) -> list[Finding]:
     """Per-segment where the run carries a routed 3D path; whole-run for legacy inverts.
 
@@ -108,7 +109,7 @@ def drain_slope(ctx: CheckContext) -> list[Finding]:
         if run.system != "drain":
             continue
         if not run.sanitary:
-            out.append(_condensate_slope(run))
+            out.append(_condensate_slope(run, ctx.profile.cite(CONDENSATE_CITATION)))
             continue
         approval = getattr(run, "reduced_slope_approval", None)
         if not reduced_slope_approval_is_valid(run.diameter_m, approval):
@@ -122,6 +123,7 @@ def drain_slope(ctx: CheckContext) -> list[Finding]:
                     "real, check which pipe it was actually granted for"))
             continue
         minimum, citation = minimum_drain_slope_in_per_ft(run.diameter_m, approval)
+        citation = ctx.profile.cite(citation)
         if run.z_m is not None and len(run.z_m) == len(run.path):
             worst: tuple[float, int] | None = None
             for i in range(len(run.path) - 1):
@@ -408,7 +410,7 @@ def wet_wall_bearing(ctx: CheckContext) -> list[Finding]:
     return out or no_plumbing(ctx, cid)
 
 
-@check(Tier.CODE, "mep.pipe_sizing")
+@check(Tier.CODE, "mep.pipe_sizing", requires=UPC)
 def pipe_sizing(ctx: CheckContext) -> list[Finding]:
     """Run diameter vs the fixture units it carries (MN Plumbing Code / UPC tables in
     takeoff/plumbing_calc.py — the reader shows the same numbers). Drain runs are graded

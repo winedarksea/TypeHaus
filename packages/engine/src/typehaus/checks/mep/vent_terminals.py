@@ -29,6 +29,7 @@ from typehaus.checks.mep.appliance_vent_pairs import pair_findings
 from typehaus.checks.mep.erv_exhaust_openings import box_gap_m, operable_openings
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
+from typehaus.jurisdictions.books import IMC
 from typehaus.model.enums import DuctSystem, EquipmentKind
 
 CID = "mep.vent_termination_clearance"
@@ -165,7 +166,7 @@ def _grade_exhaust(ctx, term, at, appliance, kind, limits, terminals, placed) ->
     return out
 
 
-@check(Tier.CODE, CID)
+@check(Tier.CODE, CID, requires=IMC)
 def vent_termination_clearance(ctx: CheckContext) -> list[Finding]:
     """Combustion vent terminals against grade, openings and forced-air inlets."""
     plan = ctx.plan

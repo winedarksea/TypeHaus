@@ -10,6 +10,7 @@ import re
 from dataclasses import replace
 
 from typehaus.emit.draw.open_items import OpenItem, item_ref, open_cell, open_items_table
+from typehaus.emit.draw.place import drawn_place
 from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.schedules.energy_items import MANUAL_J
 from typehaus.emit.draw.trade_sheet import marks
@@ -61,10 +62,10 @@ def spec_rows(model: ResolvedModel) -> tuple[tuple[str, str, str], ...]:
     from typehaus.resolve.duct_standard import duct_standard
 
     standard, _ = duct_standard(model.plan)
-    library = model.plan.library
+    library, place = model.plan.library, drawn_place(model)
     rect = [(f"Rectangular duct, to {_inches(r.max_side)} side", f"{r.gauge} gauge "
              f"({r.thickness.meters / M_PER_IN:.3f}\")" if r.thickness else f"{r.gauge} gauge",
-             marks.citation(r.source or ""))
+             marks.citation(place.cite(r.source or "")))
             for r in sorted((r for r in library.duct_product_types if r.section == "rectangular"),
                             key=lambda r: r.max_side.meters)]
     if standard is None:

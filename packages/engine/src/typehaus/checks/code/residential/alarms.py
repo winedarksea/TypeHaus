@@ -16,12 +16,22 @@ from typehaus.checks.code.residential._common import (
 )
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
-from typehaus.model.enums import SLEEPING_OCCUPANCIES, AlarmKind, Occupancy
+from typehaus.model.enums import (
+    SLEEPING_OCCUPANCIES,
+    AlarmKind,
+    EquipmentKind,
+    Occupancy,
+    Service,
+)
+from typehaus.model.fixture_class import GAS_OR_ELECTRIC
+from typehaus.model.placeable_symbols.symbol_classes import fixture_class
 from typehaus.quantities import ft
 from typehaus.resolve.garage_separation import storeys_beside
+from typehaus.resolve.model import ResolvedRoom
 
 _SMOKE_KINDS = (AlarmKind.SMOKE, AlarmKind.COMBO)
 _CO_KINDS = (AlarmKind.CO, AlarmKind.COMBO)
+_FUEL_EQUIPMENT = frozenset({EquipmentKind.FURNACE, EquipmentKind.WATER_HEATER})
 # Storeys made only of these need no smoke alarm of their own: a detached garage is not a
 # storey of the dwelling, and R314.3 counts dwelling storeys.
 _NON_DWELLING_OCCUPANCIES = frozenset({Occupancy.GARAGE, Occupancy.UNCONDITIONED})
@@ -140,17 +150,66 @@ def alarm_on_every_storey(ctx: CheckContext) -> list[Finding]:
     return out
 
 
+def _fuel_burning(ctx: CheckContext) -> tuple[bool, tuple[str, ...]]:
+    """Whether something placed burns fuel, and the furnaces, water heaters, ranges, ovens,
+    cooktops and dryers whose fuel nobody states: each of those is made both ways."""
+    from typehaus.checks.code.residential.makeup_air import COMBUSTION
+
+    library = ctx.plan.library
+    types = {(kind, t.tag): t for kind, rows in (
+        ("Equipment", library.equipment_types), ("Appliance", library.appliance_types))
+        for t in rows}
+    burns, unstated = False, []
+    for item in ctx.plan.all_elements():
+        if item.element_kind not in ("Equipment", "Appliance"):
+            continue
+        product = types.get((item.element_kind, item.type_ref))
+        fuel = getattr(product, "fuel", None)
+        if fuel in COMBUSTION or (fuel is None and Service.GAS in getattr(product, "needs", ())):
+            burns = True
+        elif fuel is None and (
+                item.kind in _FUEL_EQUIPMENT if item.element_kind == "Equipment"
+                else product is None or getattr(product, "cooking", False)
+                or fixture_class(product) in GAS_OR_ELECTRIC):
+            unstated.append(item.tag)
+    return burns, tuple(sorted(unstated))
+
+
+def _rooms_beside_garage(ctx: CheckContext) -> list[ResolvedRoom]:
+    """The rooms within reach of a garage. Adjacency is measured between the resolved room
+    faces, so a breezeway-connected garage counts the same as a shared-wall one, and by storey
+    band: a garage beside the main floor is not adjacent to the basement."""
+    from shapely.geometry import Polygon
+
+    garages = [r for r in ctx.model.rooms if r.occupancy == Occupancy.GARAGE.value]
+    near = [(Polygon(g.clear_face).buffer(_GARAGE_ADJACENCY.meters), g.storey)
+            for g in garages if len(g.clear_face) >= 3]
+    return [room for room in ctx.model.rooms
+            if room.occupancy != Occupancy.GARAGE.value and len(room.clear_face) >= 3
+            and any(zone.intersects(Polygon(room.clear_face))
+                    and storeys_beside(ctx.model, storey, room.storey)
+                    for zone, storey in near)]
+
+
 @check(Tier.CODE, "code.R315_co_every_sleeping_area")
 def co_alarm_outside_sleeping_areas(ctx: CheckContext) -> list[Finding]:
-    """R315.3 — a CO alarm outside each separate sleeping area, on every dwelling.
+    """R315.3 — a CO alarm outside each separate sleeping area.
 
     The IRC triggers R315.2.1 on a fuel-fired appliance or an attached garage
-    (``EquipmentType.fuel``), but Minn. Stat. 299F.51 subd. 1 requires a CO alarm within
-    ten feet of every sleeping room in every single-family dwelling, with no fuel
-    condition. So an all-electric house is graded, never N/A. Located by sleeping area —
-    the immediate vicinity of the bedrooms — not by storey.
+    (``EquipmentType.fuel``). A place may ask for one in every dwelling
+    (``LocalRules.co_alarm``), and there an all-electric house is graded, never N/A. Located by
+    sleeping area — the immediate vicinity of the bedrooms — not by storey.
     """
-    cid, code = "code.R315_co_every_sleeping_area", "R315.3; Minn. Stat. 299F.51"
+    cid, always = "code.R315_co_every_sleeping_area", ctx.profile.rules.co_alarm
+    code = f"R315.3; {always}" if always else "R315.3"
+    if not always and not _rooms_beside_garage(ctx):
+        burns, unstated = _fuel_burning(ctx)
+        if not burns and unstated:
+            return [_unknown(cid, f"{', '.join(unstated)}: the type states no fuel, so whether "
+                                  "R315.2.1 asks for a CO alarm cannot be read", unstated, code)]
+        if not burns:
+            return [_na(cid, "nothing placed burns fuel and no garage adjoins a room, so "
+                             "R315.2.1 asks for no CO alarm", (), code)]
     out: list[Finding] = []
     for storey in ctx.plan.storeys:
         elements = ctx.plan.storey_elements(storey.tag)
@@ -194,8 +253,6 @@ def garage_heat_and_co_alarms(ctx: CheckContext) -> list[Finding]:
     once demanded under "R315.2.2" (that section is alterations and repairs) is no code line:
     it is the owner's standard, ``advisory.garage_heat_alarm``.
     """
-    from shapely.geometry import Polygon
-
     cid = "code.R315_garage_alarms"
     out: list[Finding] = []
     alarms = [element for element in ctx.plan.all_elements()
@@ -204,18 +261,9 @@ def garage_heat_and_co_alarms(ctx: CheckContext) -> list[Finding]:
     if not garages:
         return [_no_garage(ctx, cid)]
 
-    # CO coverage on the dwelling side. Adjacency is measured between the resolved room
-    # faces, so a breezeway-connected garage counts the same as a shared-wall one.
+    # CO coverage on the dwelling side.
     garage_tags = {room.tag for room in garages}
-    # By storey band too: a garage beside the main floor is not adjacent to the basement.
-
-    near = [(Polygon(g.clear_face).buffer(_GARAGE_ADJACENCY.meters), g.storey)
-            for g in garages if len(g.clear_face) >= 3]
-    neighbours = [room for room in ctx.model.rooms
-                  if room.tag not in garage_tags and len(room.clear_face) >= 3
-                  and any(zone.intersects(Polygon(room.clear_face))
-                          and storeys_beside(ctx.model, storey, room.storey)
-                          for zone, storey in near)]
+    neighbours = _rooms_beside_garage(ctx)
     if not neighbours:
         out.append(_unknown(cid, "no habitable room within "
                                  f"{_GARAGE_ADJACENCY.feet:g}' of a garage — detached, so the "

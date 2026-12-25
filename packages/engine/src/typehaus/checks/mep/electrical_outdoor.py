@@ -19,6 +19,7 @@ from typehaus.checks._authoring import by_result
 from typehaus.checks.mep.electrical import _counts_toward_210_52
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
+from typehaus.jurisdictions.books import NEC as NEC_BOOK
 from typehaus.model.nec import NEC, cite
 from typehaus.resolve.placeables import placed_xy
 from typehaus.resolve.room_lookup import axis_polygon, axis_ring
@@ -38,7 +39,7 @@ def _dwelling_storeys(ctx: CheckContext) -> set[str]:
             if getattr(plan.building(plan.building_of(storey.tag)), "kind", None) == "dwelling"}
 
 
-@check(Tier.CODE, _CID)
+@check(Tier.CODE, _CID, requires=NEC_BOOK)
 def balcony_deck_porch_receptacles(ctx: CheckContext) -> list[Finding]:
     """Each balcony, deck or porch within 4 in. of the dwelling has a counting receptacle."""
     from shapely.geometry import LineString, Point, Polygon

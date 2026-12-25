@@ -73,7 +73,7 @@ class VisitConstraint:
     owner: str | None = None
     next_action: str | None = None
     follow_up: str | None = None
-    #: ``"locate"`` for a Gopher State One Call ticket, else empty.
+    #: ``"locate"`` for a one-call ticket, else empty.
     kind: str = ""
     ticket: str | None = None
     start: str | None = None

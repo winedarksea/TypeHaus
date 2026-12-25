@@ -21,6 +21,7 @@ from typehaus.checks._authoring import unknown as _unknown
 from typehaus.checks.mep.plumbing_common import _M_TO_FT, VERTICAL_PLAN_FT
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
+from typehaus.jurisdictions.books import UPC
 from typehaus.quantities import M_PER_IN
 
 #: The section that governs a vent's grade in Minnesota. **Not IRC P3104.1** — Minn. R.
@@ -29,7 +30,7 @@ from typehaus.quantities import M_PER_IN
 #: shall be free of drops and sags, and every vent shall be graded and connected so as to
 #: drip back to the drainage pipe by gravity. ``mep.drain_slope``'s ``708.0`` is the same
 #: correction made for the drainage half.
-_VENT_CODE = "MN Plumbing Code (ch. 4714) 905.1"
+_VENT_CODE = "UPC 2018 905.1"
 
 #: Inches of rise per foot of plan run this house asks a vent to hold back toward the
 #: drain, over and above UPC 905.1's *free of drops and sags*. **It is not a code number**:
@@ -70,7 +71,7 @@ def _vents(ctx: CheckContext) -> list:
     return [r for r in ctx.model.pipe_runs if r.system == "vent"]
 
 
-@check(Tier.CODE, "mep.vent_grade")
+@check(Tier.CODE, "mep.vent_grade", requires=UPC)
 def vent_grade(ctx: CheckContext) -> list[Finding]:
     """A vent may only rise on its way to the terminal — no drop, no sag.
 

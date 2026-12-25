@@ -244,11 +244,15 @@ def check(
             "not_applicable": tally.not_applicable, "advisory": tally.advisory,
             "engineered": tally.engineered,
             "findings": [x.model_dump(mode="json") for x in report.findings],
+            **({"not_run": report.not_run_by_book()} if report.not_run else {}),
         }))
     elif json_summary:
         import json
 
-        console.print_json(json.dumps(_check_json_summary(tally, report.findings)))
+        summary = _check_json_summary(tally, report.findings)
+        if report.not_run:
+            summary["not_run"] = report.not_run_by_book()
+        console.print_json(json.dumps(summary))
     else:
         shown = report.findings if keep is None else [
             x for x in report.findings if x.result in keep]
@@ -268,6 +272,8 @@ def check(
             f"code{suffix}.",
             soft_wrap=True,
         )
+        for line in report.not_run_lines():
+            console.print(line, soft_wrap=True, highlight=False)
 
     load_errors = any(x.severity is Severity.ERROR for x in result.findings)
     if exit_on is ExitOn.none:

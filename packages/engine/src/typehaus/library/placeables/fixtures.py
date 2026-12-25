@@ -54,7 +54,7 @@ REFERENCE = "Residential planning allowance; final fixture selection by owner."
 # centre-to-centre between two adjacent similar fixtures, NOT a compartment width — the 30"
 # alcove this polygon draws is the 15"+15" restated, which is the same in either code.
 #
-# Cite as UPC 402.5, as adopted by Minn. R. 4714.0050. ``code_profile`` is what gates this
+# Cite as UPC 402.5: a sheet adds the place's own words. ``code_profile`` is what gates this
 # zone: a house that sets no ``active_code_profile`` has it dropped in
 # ``resolve/placeables.py::_resolved_clearance_zones`` and is graded against nothing.
 WATER_CLOSET_SIDE_CLEARANCE = ft(1, 3)
@@ -73,7 +73,7 @@ def water_closet_required_clearance(depth) -> ClearanceZone:
             pt(m(half_width), m(half_depth)), pt(m(-half_width), m(half_depth)),
         )),
         purpose="water-closet clearance", policy=ClearancePolicy.REQUIRED,
-        source="UPC 402.5 (Minn. R. 4714.0050): 15 in from the centreline to any side "
+        source="UPC 402.5: 15 in from the centreline to any side "
                "wall or obstruction, 24 in clear in front of the water closet",
         code_profile=WATER_CLOSET_CODE_PROFILE,
     )

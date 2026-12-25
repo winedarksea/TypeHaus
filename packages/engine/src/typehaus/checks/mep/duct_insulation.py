@@ -33,6 +33,7 @@ from shapely.prepared import prep
 from typehaus.checks._authoring import by_result
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
+from typehaus.jurisdictions.books import MINNESOTA
 from typehaus.quantities import M_PER_FT
 from typehaus.resolve.room_lookup import axis_ring
 
@@ -161,7 +162,7 @@ def outside_heated_space(model: Any) -> list[tuple[Any, dict[str, float]]]:
     return out
 
 
-@check(Tier.CODE, CID)
+@check(Tier.CODE, CID, requires=MINNESOTA)
 def duct_insulation(ctx: CheckContext) -> list[Finding]:
     """Table R403.2.1 — each run's insulation spec against the rows its stretches fall in."""
     from typehaus.resolve.duct_standard import duct_standard

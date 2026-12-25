@@ -102,6 +102,7 @@ export function IssuesDrawer() {
         {grouped.length > 0 && pending && (
           <div className="muted issues-pending" role="status">Checking · more findings may arrive</div>
         )}
+        {model?.notRun?.map((line) => <div key={line} className="muted issues-pending">Checks {line}</div>)}
         {grouped.map((g) => (
           <div key={g.sev} className="issues-group">
             <div className={`issues-group-head sev-${g.sev}`}>

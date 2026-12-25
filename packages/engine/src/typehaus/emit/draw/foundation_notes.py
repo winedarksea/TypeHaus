@@ -42,6 +42,7 @@ from typehaus.emit.draw.foundation_schedule import (
     under_slab_text,
 )
 from typehaus.emit.draw.open_items import open_cell
+from typehaus.emit.draw.place import by_rule, drawn_place
 from typehaus.emit.draw.structural_common import elevation_text
 from typehaus.emit.draw.typography import made_ft_in_m
 from typehaus.resolve.ground_slabs import slabs_on_grade
@@ -160,7 +161,8 @@ def _drainage_notes(model: ResolvedModel) -> list[str]:
 
 
 def _waterproofing_notes(model: ResolvedModel, marks: FoundationMarks) -> list[str]:
-    """Minn. R. 1309.0406 (IRC R406.1 is deleted in Minnesota): each product, and its walls."""
+    """Each product, and its walls; which wall needs none is the place's own rule to say."""
+    rule = drawn_place(model).rules.waterproofing
     needs, failing = waterproofing_verdict(model)
     if needs is None:
         return []
@@ -176,26 +178,30 @@ def _waterproofing_notes(model: ResolvedModel, marks: FoundationMarks) -> list[s
                 f"{_layer_thickness(layer)} {_material_words(model, layer.material_ref).lower()}",
                 set()).add(marks.wall[wall.tag])
     return [f"Waterproof the earth face of {walls_text(walls)} from the top of footing to "
-            f"finished grade: {product} (Minn. R. 1309.0406)."
+            f"finished grade: {product}{by_rule(rule)}."
             for product, walls in sorted(by_product.items())] + (
         [f"No waterproofing is needed on {walls_text(spared)}: no earth is held back there from an "
-         "interior space below grade (Minn. R. 1309.0406)."] if spared and needs else [])
+         f"interior space below grade{by_rule(rule)}."] if rule and spared and needs else [])
 
 
 # --- radon ------------------------------------------------------------------------------
 
 
 def radon_control_notes(model: ResolvedModel) -> list[str]:
-    """MN 1303.2400 to .2402 passive soil-gas control: what the model carries, then the rules
-    it does not record, each with its part (docs/code-notes/mn-irc-2018-cape-paraphrase.md)."""
+    """Passive soil-gas control: what the model carries, then the rules it does not record, each
+    with its part (docs/code-notes/mn-irc-2018-cape-paraphrase.md). The parts are the state's
+    (``LocalRules.radon``): elsewhere only what is drawn prints, and nothing where none is."""
     from typehaus.model.enums import PipeSystem
     from typehaus.model.mep import Sump, VentRun
 
-    marks = foundation_marks(model)
-    notes = _soil_gas_course_notes(model, marks)
     sumps = [e for e in model.plan.all_elements() if isinstance(e, Sump) and e.radon_vent]
     risers = [e for e in model.plan.all_elements()
               if isinstance(e, VentRun) and PipeSystem.RADON in e.systems]
+    rule = drawn_place(model).rules.radon
+    if not rule and not sumps and not risers:
+        return []
+    marks = foundation_marks(model)
+    notes = _soil_gas_course_notes(model, marks)
     tiled = {bed.tag for bed in model.footing_beddings if bed.drain_tile}
     for sump in sorted(sumps, key=lambda s: s.tag):
         fed = any(tag in tiled for tag in sump.inlet_refs)
@@ -207,11 +213,14 @@ def radon_control_notes(model: ResolvedModel) -> list[str]:
     teed = sorted({marks.slab[r.tee_under_slab] for r in risers
                    if r.tee_under_slab in marks.slab})
     if teed:
-        notes.append(f"Start the radon vent at a tee in the gas-permeable layer under slab "
-                     f"{', '.join(teed)}, with at least 10 ft of perforated pipe (subpart 3).")
-    elif not sumps:
+        notes.append("Start the radon vent at a tee in the gas-permeable layer under slab "
+                     + ', '.join(teed)
+                     + (", with at least 10 ft of perforated pipe (subpart 3)." if rule else "."))
+    elif rule and not sumps:
         notes.append("No sealed soil-gas collection point is specified.")
-    notes.extend(_radon_riser_notes(model, risers))
+    notes.extend(_radon_riser_notes(model, risers, rule))
+    if not rule:
+        return notes
     notes.append("Gas-permeable layer: at least 4\" of clean aggregate that passes a 2\" sieve and "
                  "stays on a 1/4\" sieve (part 1303.2401).")
     notes.append("Lay the membrane over the whole floor, with laps and patches of at least 12\" "
@@ -269,7 +278,7 @@ def _exhaust_distance_note(model: ResolvedModel, riser: Any) -> list[str]:
             f"only away from {name}."]
 
 
-def _radon_riser_notes(model: ResolvedModel, risers: list[Any]) -> list[str]:
+def _radon_riser_notes(model: ResolvedModel, risers: list[Any], rule: str) -> list[str]:
     """The vent, its future fan's space (subpart 5.D) and its power (subpart 6), read off the
     rules ``code.MN_1303_2402_radon`` grades."""
     from typehaus.checks.code.residential.radon_fan import (
@@ -279,6 +288,8 @@ def _radon_riser_notes(model: ResolvedModel, risers: list[Any]) -> list[str]:
     )
     from typehaus.emit.draw.roof_sheet import vent_ends
 
+    if not risers and not rule:
+        return []
     if not risers:
         from typehaus.emit.draw.schedules.energy_items import RADON
 
@@ -293,8 +304,9 @@ def _radon_riser_notes(model: ResolvedModel, risers: list[Any]) -> list[str]:
                      + (f"EL. {elevation_text(top)}, "
                         if top is not None else "") + f"{_over_roof(model, riser)} above the "
                      "roof.")
-        lines.extend(_exhaust_distance_note(model, riser))
-        window = fan_space(model, riser)
+        if rule:
+            lines.extend(_exhaust_distance_note(model, riser))
+        window = fan_space(model, riser) if rule else None
         if window is not None:
             lines.append(f"Keep a {FAN_SPACE_DIAMETER.inches:.0f}\" diameter × "
                          f"{FAN_SPACE_LENGTH.inches / 12:.0f} ft space clear on the vent for a "
@@ -303,12 +315,14 @@ def _radon_riser_notes(model: ResolvedModel, risers: list[Any]) -> list[str]:
         box = model.plan.by_tag(riser.fan_power_ref) if riser.fan_power_ref else None
         circuit = circuits.get(getattr(box, "circuit", None) or "")
         if box is None or circuit is None:
-            lines.append("No powered box is specified for a future fan.")
+            if rule:
+                lines.append("No powered box is specified for a future fan.")
         else:
             storey = next((s.tag for s in model.plan.storeys
                            if any(e.tag == box.tag for e in model.plan.storey_elements(s.tag))),
                           "")
             slot = f", panel circuit {circuit.slot}" if getattr(circuit, "slot", None) else ""
             where = f" on the {storey.replace('-', ' ')} level" if storey else ""
-            lines.append(f"Provide a powered box{where} for the future fan{slot} (subpart 6).")
+            lines.append(f"Provide a powered box{where} for the future fan{slot}"
+                         + (" (subpart 6)." if rule else "."))
     return lines

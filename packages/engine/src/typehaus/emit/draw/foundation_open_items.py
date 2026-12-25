@@ -37,6 +37,7 @@ from typehaus.emit.draw.foundation_reinforcement import (
 )
 from typehaus.emit.draw.foundation_stone import stone_items
 from typehaus.emit.draw.open_items import OpenItem
+from typehaus.emit.draw.place import by_rule, drawn_place
 from typehaus.findings import GATE_OK, Finding, Result, Severity
 from typehaus.model.enums import ControlLayer, LayerFunction
 from typehaus.resolve.assembly_material import (
@@ -84,21 +85,23 @@ def waterproofing_verdict(model: ResolvedModel) -> tuple[set[str] | None, set[st
 
 
 def _waterproofing_items(model: ResolvedModel, marks: FoundationMarks) -> list[OpenItem]:
+    rule = drawn_place(model).rules.waterproofing
     needs, failing = waterproofing_verdict(model)
     if needs is None:
         return [OpenItem("The site's finished grade is not stated, so the walls that need "
-                         "waterproofing cannot be told (Minn. R. 1309.0406).", "Designer")
-                ] if marks.wall else []
+                         f"waterproofing cannot be told{by_rule(rule)}.", "Designer")
+                ] if marks.wall and rule else []
     bare = {tag for tag in failing if (a := model.plan.library.resolve_assembly(
         getattr(model.wall(tag), "assembly", ""))) is None or not _water_control_layers(a)}
     said = [f"w{walls_text({marks.wall[t] for t in tags})[1:]}: {what}"
             for tags, what in (
                 (bare, "they hold earth back from an interior space below grade and no "
                        "waterproofing is specified"),
-                (failing - bare, "the waterproofing specified is not on the state's list, or "
-                                 "stops short of finished grade")) if tags]
+                (failing - bare if rule else set(),
+                 "the waterproofing specified is not on the state's list, or stops short of "
+                 "finished grade")) if tags]
     text = ". W".join(part[1:] for part in said)
-    return [OpenItem(f"W{text} (Minn. R. 1309.0406).", "Designer", key=WATERPROOFING)
+    return [OpenItem(f"W{text}{by_rule(rule)}.", "Designer", key=WATERPROOFING)
             ] if said else []
 
 
@@ -259,7 +262,8 @@ def foundation_sheet_findings(model: ResolvedModel) -> list[Finding]:
         findings.append(Finding(
             severity=Severity.WARN, check_id="sheet.foundation.waterproofing",
             message="no foundation-wall assembly carries a water-control layer, so the "
-                    "foundation plan shows no waterproofing callout (Minn. R. 1309.0406)",
+                    "foundation plan shows no waterproofing callout"
+                    + by_rule(drawn_place(model).rules.waterproofing),
             element_tags=tuple(wall.tag for wall in walls)[:1], result=Result.UNKNOWN,
             fix_hint="add a MEMBRANE layer with control={WATER} outboard of the STRUCTURE "
                      "layer in the foundation wall assembly",

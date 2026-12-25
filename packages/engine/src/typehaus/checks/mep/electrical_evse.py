@@ -17,6 +17,7 @@ from __future__ import annotations
 from typehaus.checks._authoring import failed, not_applicable, passed, recommendation, unknown
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
+from typehaus.jurisdictions.books import NEC as NEC_BOOK
 from typehaus.model.nec import NEC, cite
 
 _CID = "electrical.evse_circuit"
@@ -25,7 +26,7 @@ _HOLSTER_MIN_INDOORS_IN = 18.0  # 625.50
 _HOLSTER_MIN_OUTDOORS_IN = 24.0
 
 
-@check(Tier.ADVISORY, _CID)
+@check(Tier.ADVISORY, _CID, requires=NEC_BOOK)
 def evse_circuit(ctx: CheckContext) -> list[Finding]:
     """Each EV circuit: individual (625.40), 125% of the charger (625.41), 625.43(C), 625.54."""
     from typehaus.takeoff.service_load import _bucket

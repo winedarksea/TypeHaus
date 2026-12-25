@@ -17,14 +17,14 @@ from typehaus.findings import Authority, Result, failed, passed
 INDEX = [("G-001", "Cover sheet"), ("A-101", "Main floor plan"), ("A-601", "Doors / windows")]
 
 
-def _item(label: str, item: str, seal: Freshness, result: Result = Result.PASS):
+def _item(label: str, item: str, seal: Freshness, result: Result = Result.PASS, plain: str = ""):
     return PermitChecklistItem(label, result, "", ("x",), True, Authority.ENGINEERED,
-                               (item,), seal)
+                               (item,), seal, plain=plain)
 
 
 def test_the_engineering_line_claims_a_seal_only_past_both_gates():
     wall = _item("Retaining walls outside the prescriptive path", "retaining_wall/W-1",
-                 Freshness.UNSEALED)
+                 Freshness.UNSEALED, plain="Retaining walls")
     truss = _item("Uplift connection capacity", "rafter/RF-1", Freshness.UNSEALED)
     draft = PermitChecklist("p", (wall, truss))
     assert engineering_line(draft, sealed_print=True) == (
@@ -62,13 +62,13 @@ def test_a_stale_seal_shows_beside_an_unsealed_item():
     assert "No licensed engineer" not in items.seal_note
 
 
-def _checklist(findings, suppressed=()):
+def _checklist(findings, suppressed=(), **line):
     from typehaus.checks import evaluate_permit_checklist
     from typehaus.checks.registry import CheckReport
     from typehaus.jurisdictions import DEFAULT_PROFILE_NAME, PermitItemSpec, get_profile
 
     profile = replace(get_profile(DEFAULT_PROFILE_NAME),
-                      permit_items=(PermitItemSpec("Stairs", ("code.stair",)),))
+                      permit_items=(PermitItemSpec("Stairs", ("code.stair",), **line),))
     return evaluate_permit_checklist(
         CheckReport(list(findings), suppressed=list(suppressed)), profile)
 
@@ -93,6 +93,17 @@ def test_a_suppressed_finding_leaves_its_line_open_and_not_gating():
     # What is still open beside it gates as before, and a suppressed PASS sets nothing aside.
     assert not _checklist([bad], [bad]).ok
     assert _checklist([ok], [ok]).items[0].result is Result.PASS
+
+
+def test_a_line_prints_in_the_words_and_names_the_closer_its_place_gives_it():
+    from typehaus.emit.draw.open_item_checks import _line
+
+    bad = failed("code.stair", "steep", ("B",))
+    items = open_items(_checklist([bad], plain="The stairs", closed_by="Stair maker, by May"))
+    assert items.unresolved == ("The stairs",)
+    row = _line("The stairs", items)
+    assert (row.text, row.who) == ("The stairs. Not settled yet.", "Stair maker, by May")
+    assert _line("Stairs", open_items(_checklist([bad]))).who == "Designer"
 
 
 def test_a_line_for_a_thing_the_house_lacks_is_not_listed():

@@ -34,13 +34,14 @@ from typehaus.checks._authoring import not_applicable as _na
 from typehaus.checks._authoring import passed as _pass
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
+from typehaus.jurisdictions.books import UPC
 from typehaus.quantities import M_PER_IN
 
 _CID = "mep.drain_tie_in"
 
 #: The section that governs a change in direction and the fitting that makes a junction.
 #: ch. 4714, not IRC P3005.3 — Minn. R. 1309.0010 subp. 3.D deletes IRC chapters 25-33.
-_CODE = "MN Plumbing Code (ch. 4714) 706.3"
+_CODE = "UPC 2018 706.3"
 
 #: How far below a collector's centreline an arrival may read before it is a finding rather
 #: than arithmetic. Catlin's tightest honest arrival is -0.00025", which is the interpolation
@@ -49,7 +50,7 @@ _CODE = "MN Plumbing Code (ch. 4714) 706.3"
 _ARRIVAL_EPSILON_IN = -1.0 / 32.0
 
 
-@check(Tier.CODE, _CID)
+@check(Tier.CODE, _CID, requires=UPC)
 def drain_tie_in(ctx: CheckContext) -> list[Finding]:
     """Every drain run's arrival at the pipe it discharges into.
 

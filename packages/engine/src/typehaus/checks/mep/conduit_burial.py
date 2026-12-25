@@ -24,6 +24,7 @@ from collections import defaultdict
 from typehaus.checks._authoring import not_applicable, passed, recommendation, unknown
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
+from typehaus.jurisdictions.books import NEC as NEC_BOOK
 from typehaus.model.burial import (
     UNDER_SLAB_EDGE_IN,
     UNDER_SLAB_MIN_THICKNESS_IN,
@@ -101,7 +102,7 @@ def _location(group: list[Sample]) -> tuple[BurialLocation, str]:
             f"{over}, edge {edge_in:.1f} in. clear (no vehicles assumed: not modelled)")
 
 
-@check(Tier.ADVISORY, BURIAL_CID)
+@check(Tier.ADVISORY, BURIAL_CID, requires=NEC_BOOK)
 def conduit_burial(ctx: CheckContext) -> list[Finding]:
     """Cover over every run in earth against Table 300.7(A); under a building 300.7(C)."""
     code = cite(NEC.BURIAL_COVER, NEC.UNDER_BUILDING) + f" ({NEC.BURIAL_TABLE})"
@@ -192,7 +193,7 @@ def _emerges(group: list[Sample]) -> list[Sample]:
     return found
 
 
-@check(Tier.ADVISORY, UNDERGROUND_CID)
+@check(Tier.ADVISORY, UNDERGROUND_CID, requires=NEC_BOOK)
 def underground_raceway(ctx: CheckContext) -> list[Finding]:
     """300.7(B) wet conductors, (D) emerging from grade, (G) seals, 300.8(A)(3) corrosion."""
     by_tag = reaches(ctx.model)

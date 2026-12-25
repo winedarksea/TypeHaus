@@ -5,6 +5,7 @@ A line's order here is its order on the checklist.
 
 from __future__ import annotations
 
+from typehaus.jurisdictions.plain_words import SURVEY
 from typehaus.jurisdictions.profile import PermitItemSpec
 from typehaus.model.nec import NEC, cite
 
@@ -22,7 +23,9 @@ BUILDING_ITEMS: tuple[PermitItemSpec, ...] = (
                    ("code.R310_egress", "code.R310_1_storey_egress",
                     "code.R310_1_attic_egress",
                     "code.R310_2_3_window_well", "code.R310_2_3_1_well_ladder",
-                    "code.R310_2_3_2_well_drainage", "code.R310_4_well_cover"),
+                    "code.R310_2_3_2_well_drainage", "code.R310_4_well_cover",
+                    # the well's own cast walls: one outside its table stays open here
+                    "structural.cast_well_wall"),
                    ("IRC R310", "IRC R310.3.2.1"),
                    blocking=False),
     # R311.1: which door is the egress door is a designation (``Door.egress``), and the
@@ -101,7 +104,9 @@ BUILDING_ITEMS: tuple[PermitItemSpec, ...] = (
                     "code.R311_7_8_2_handrail_ends",
                     "code.R301_5_handrail_support_spacing"),
                    ("IRC R311.7.8", "IRC R311.7.8.2", "IRC R311.7.1", "IRC R301.5"),
-                   blocking=False),
+                   blocking=False,
+                   plain="Handrail: bracket spacing from the maker",
+                   closed_by="Rail supplier, before ordering"),
     PermitItemSpec("Guard opening limit", ("code.R312_1_3_guard_opening_limit",),
                    ("IRC R312.1.3",), blocking=False),
     PermitItemSpec("Safety glazing", ("code.R308_4_safety_glazing",),
@@ -119,7 +124,9 @@ BUILDING_ITEMS: tuple[PermitItemSpec, ...] = (
                    ("IRC R309.1",)),
     # Non-blocking: past 24" the rule IS an approval the building official gives on this set.
     PermitItemSpec("Fill under floor slabs", ("code.R506_2_1_slab_fill",),
-                   ("IRC R506.2.1",), blocking=False),
+                   ("IRC R506.2.1",), blocking=False,
+                   plain="Slab fill deeper than 24 in: building official's approval",
+                   closed_by="Building official, before the pour"),
     PermitItemSpec("Floor assembly protection", ("code.R302_13_floor_protection",),
                    ("IRC R302.13",), blocking=False),
     PermitItemSpec("Fireblocking at floor chases", ("code.fireblock_chase",),
@@ -242,7 +249,9 @@ BUILDING_ITEMS: tuple[PermitItemSpec, ...] = (
     PermitItemSpec("Electrode earth contact and rod resistance",
                    ("code.NEC_250_52_ufer", "code.NEC_250_53_lone_rod_resistance"),
                    (cite(NEC.CONCRETE_ENCASED), cite(NEC.ROD_INSTALLATION)),
-                   blocking=False),
+                   blocking=False,
+                   plain="Grounding electrode: inspector to accept its contact with earth",
+                   closed_by="Electrician and inspector, before the pour"),
     PermitItemSpec("Separate building grounding", ("code.NEC_250_32_separate_buildings",),
                    (cite(NEC.SEPARATE_BUILDING),)),
     PermitItemSpec("Intersystem, water pipe and lightning bonding",
@@ -275,13 +284,16 @@ BUILDING_ITEMS: tuple[PermitItemSpec, ...] = (
     # blocking while catlin's tables hold unread rows and its port stations are schematic.
     PermitItemSpec("Refrigerant linesets", ("mep.lineset_limits", "mep.lineset_reach"),
                    ("MN Mechanical Code (Minn. R. 1346.0050, IMC 2018) 304.1",),
-                   blocking=False),
+                   blocking=False,
+                   plain="Heat pump lines: confirm lengths and ports on the units delivered",
+                   closed_by="Mechanical contractor, before rough-in"),
     # ** THE CITATION WAS IRC P2801.6 / P2804.6.1 AND MINNESOTA DELETED BOTH. ** Same
     # reason as the two below: 1309.0010 subp. 3.D strikes IRC ch. 25-33. UPC 608.5 is
     # the relief discharge and 507.5 the pan (Minn. R. 4714.0507 deletes 507.6-507.11
     # and 507.14-507.23, leaving 507.5 standing). The id spells Minn. R. 4714.0608,
     # which rewrites 608.5 (renamed from `code.P2804_...` 2026-09-23).
     PermitItemSpec("Water-heater relief and pan", ("code.MN_4714_0608_water_heater_relief",
+                                                   "code.UPC_507_5_water_heater_pan",
                                                    "mep.pex_water_heater_clearance"),
                    ("MN Plumbing Code (ch. 4714) 608.5",
                     "MN Plumbing Code (ch. 4714) 507.5",
@@ -320,7 +332,9 @@ BUILDING_ITEMS: tuple[PermitItemSpec, ...] = (
     # the sheet, while this one prints "PLACEHOLDER — NOT A SURVEY" in stamp red on
     # the cover. An honest red line beats a silent one.
     PermitItemSpec("Certified parcel survey", ("code.site_parcel_is_surveyed",),
-                   ("local zoning",), blocking=False),
+                   ("local zoning",), blocking=False,
+                   plain=SURVEY,
+                   closed_by="Land surveyor"),
     PermitItemSpec("Energy prescriptive envelope", ("code.energy_prescriptive",),
                    ("IRC N1102.1.2",)),
     PermitItemSpec("Frame-wall interior vapour retarder",
@@ -340,7 +354,8 @@ BUILDING_ITEMS: tuple[PermitItemSpec, ...] = (
     PermitItemSpec("Footings beside a deeper dig bear on undisturbed soil",
                    ("structural.footing_bearing",), ("IRC R403.1", "IRC R401.4")),
     PermitItemSpec("Strip footing width and thickness", ("structural.footing_size",),
-                   ("IRC R403.1.1", "IRC Table R403.1(1)")),
+                   ("IRC R403.1.1", "IRC Table R403.1(1)"),
+                   plain="Footings under point loads"),
     PermitItemSpec("Sill-plate anchorage", ("code.R403_1_6_foundation_anchorage",),
                    ("IRC R403.1.6",)),
     # Added 2026-11-02. Non-blocking while catlin's W-B-N2 restraint (the stair well fills
@@ -356,7 +371,9 @@ BUILDING_ITEMS: tuple[PermitItemSpec, ...] = (
                     "structural.concrete_sulfate_cement", "structural.concrete_asr",
                     "structural.concrete_mix_matches_exposure"),
                    ("ACI 318-19 Table 19.3.2.1", "ACI 318-19 §26.4.2.2"),
-                   blocking=False),
+                   blocking=False,
+                   plain="Concrete mix: supplier's aggregate and chloride records",
+                   closed_by="Ready-mix supplier, before the pour"),
     # An isolated pad or pier footing poured into another pour's volume is a combined
     # footing nobody designed. Geometry only, and catlin answers it, so it gates.
     PermitItemSpec("Isolated pours clear of other concrete",

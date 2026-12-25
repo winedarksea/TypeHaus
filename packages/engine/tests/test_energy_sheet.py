@@ -13,7 +13,7 @@ pytestmark = pytest.mark.slow
 
 
 def test_prescriptive_rows_cover_every_envelope_role(catlin_model):
-    rows = evaluate_envelope(catlin_model, catlin_model.plan)
+    rows = evaluate_envelope(catlin_model, catlin_model.plan, MN_ZONE_6)
     roles = {row.role for row in rows}
     assert {"roof", "above-grade wall", "foundation wall", "window"} <= roles
 
@@ -23,7 +23,7 @@ def test_interior_deck_and_detached_garage_slabs_are_scoped_out(catlin_model):
     (basement below, main floor above) and SL-G-FLOOR floors the detached, unheated garage,
     so neither earns a prescriptive row — reporting them would assert a requirement the
     code does not make. The slabs that *are* in the envelope must still show up."""
-    rows = evaluate_envelope(catlin_model, catlin_model.plan)
+    rows = evaluate_envelope(catlin_model, catlin_model.plan, MN_ZONE_6)
     components = {row.component for row in rows}
     assert "SL-M-DECK" not in components
     assert "SL-G-FLOOR" not in components
@@ -33,21 +33,21 @@ def test_interior_deck_and_detached_garage_slabs_are_scoped_out(catlin_model):
 def test_no_envelope_component_is_left_unknown(catlin_model):
     """The tri-state contract still forbids a silent pass — this asserts the *other* half:
     every component the table does claim to evaluate has a real number behind it."""
-    rows = evaluate_envelope(catlin_model, catlin_model.plan)
+    rows = evaluate_envelope(catlin_model, catlin_model.plan, MN_ZONE_6)
     unknown = [row for row in rows if row.verdict == "unknown"]
     assert not unknown, [(row.component, row.provided) for row in unknown]
 
 
 @pytest.mark.catlin
 def test_catlin_window_types_pass_u_factor(catlin_model):
-    rows = evaluate_envelope(catlin_model, catlin_model.plan)
+    rows = evaluate_envelope(catlin_model, catlin_model.plan, MN_ZONE_6)
     window_rows = [row for row in rows if row.role == "window"]
     assert window_rows
     assert all(row.verdict == "pass" for row in window_rows)
 
 
 def test_unconditioned_garage_excluded(catlin_model):
-    rows = evaluate_envelope(catlin_model, catlin_model.plan)
+    rows = evaluate_envelope(catlin_model, catlin_model.plan, MN_ZONE_6)
     tags = {row.component for row in rows}
     assert "GARAGE_ROOF" not in tags
     assert "GARAGE_WALL_2X6" not in tags
@@ -75,7 +75,7 @@ def test_block_load_and_wwr_appear_on_sheet(catlin_model, catlin_permit_set):
 def test_basement_slab_below_slab_xps_passes_prescriptive_r(catlin_model):
     """SL-B-FLOOR carries a real assembly (3" below-slab XPS, R-15 @ 40 psi) — the
     tri-state contract's honest-PASS side, not just the always-UNKNOWN deck."""
-    rows = evaluate_envelope(catlin_model, catlin_model.plan)
+    rows = evaluate_envelope(catlin_model, catlin_model.plan, MN_ZONE_6)
     slab_rows = [row for row in rows if row.component == "SL-B-FLOOR"]
     assert slab_rows
     assert all(row.verdict == "pass" for row in slab_rows)
@@ -308,13 +308,13 @@ def _sheet_text(blocks, model, number: str, name: str, tmp_path) -> str:
 def _air_leakage(prefs):
     from typehaus.checks.code.mn_energy import air_leakage_summary
 
-    return air_leakage_summary(prefs)
+    return air_leakage_summary(prefs, MN_ZONE_6)
 
 
 def test_a_rim_joist_is_held_to_the_walls_own_row():
     from typehaus.emit.draw.schedules.certificate_rim import RimEdge
 
-    assert all(RimEdge("s", inside, outside).enough
+    assert all(RimEdge("s", inside, outside).enough(MN_ZONE_6)
                for inside, outside in ((20, 0), (13, 5), (0, 26)))
-    assert not any(RimEdge("s", inside, outside).enough
+    assert not any(RimEdge("s", inside, outside).enough(MN_ZONE_6)
                    for inside, outside in ((12.2, 3), (0, 3), (0, 0)))

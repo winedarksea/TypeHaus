@@ -17,6 +17,7 @@ from typehaus.checks._authoring import unknown as _unknown
 from typehaus.checks.mep.low_voltage_listing import listing_rows
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
+from typehaus.jurisdictions.books import NEC as NEC_BOOK
 from typehaus.model.electrical import luminaire_types
 from typehaus.model.enums import Occupancy
 from typehaus.model.nec import NEC
@@ -43,7 +44,7 @@ def _lit_elements(ctx: CheckContext) -> list[tuple[object, str]]:
     return out
 
 
-@check(Tier.ADVISORY, "electrical.lighting_controls")
+@check(Tier.ADVISORY, "electrical.lighting_controls", requires=NEC_BOOK)
 def lighting_controls(ctx: CheckContext) -> list[Finding]:
     """Every luminaire names a switch that exists, or carries one on the fixture.
 
@@ -107,7 +108,7 @@ def lighting_controls(ctx: CheckContext) -> list[Finding]:
     return out
 
 
-@check(Tier.ADVISORY, "electrical.wet_location")
+@check(Tier.ADVISORY, "electrical.wet_location", requires=NEC_BOOK)
 def wet_location(ctx: CheckContext) -> list[Finding]:
     """A luminaire in a bathroom or outdoors has to be listed for the wet it will meet.
 

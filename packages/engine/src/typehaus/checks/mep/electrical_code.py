@@ -13,6 +13,7 @@ from typing import Any
 from typehaus.checks._authoring import by_result
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
+from typehaus.jurisdictions.books import NEC as NEC_BOOK
 from typehaus.model.enums import Occupancy, Service
 from typehaus.model.fixture_class import BATHING, LAUNDRY_MACHINES, SINKS, FixtureClass
 from typehaus.model.nec import NEC, cite
@@ -32,13 +33,12 @@ _GFCI_OCCUPANCIES = {
 _SINK_REACH_M = 6 * 0.3048  # 210.8(A): within 6' of the top inside edge of a sink bowl
 # How much of the receptacle-to-sink segment may lie inside a wall before the path counts as
 # PIERCING that wall. Not zero: a receptacle's plan point sits on (and sometimes a fraction
-# of an inch inside) the wall face it is mounted to, and a fixture pushed hard against its
-# own wall does the same, so a same-room pair routinely shares a hair of wall footprint.
-# A real wall crossing is the wall's whole thickness — 4 3/4" is the thinnest in this house.
+# of an inch inside) the wall face it is mounted to, and so does a fixture pushed against its
+# own wall. A real wall crossing is the wall's whole thickness.
 _PIERCE_TOL_M = 1 * 0.0254
 
 
-@check(Tier.CODE, "code.E3902_gfci_locations")
+@check(Tier.CODE, "code.E3902_gfci_locations", requires=NEC_BOOK)
 def gfci_locations(ctx: CheckContext) -> list[Finding]:
     """NEC 210.8 — every receptacle in a wet, outdoor or basement location is GFCI-protected.
 
@@ -421,7 +421,7 @@ def _afci_applies(circuit) -> bool:
             and getattr(circuit, "breaker_amps", 0) <= _AFCI_MAX_AMPS)
 
 
-@check(Tier.CODE, "code.E3902_16_afci")
+@check(Tier.CODE, "code.E3902_16_afci", requires=NEC_BOOK)
 def afci_branch_circuits(ctx: CheckContext) -> list[Finding]:
     """NEC 210.12 — branch circuits serving habitable rooms are AFCI-protected.
 

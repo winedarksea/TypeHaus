@@ -6,6 +6,7 @@ from typehaus.checks._authoring import by_result
 from typehaus.checks.mep.framing_envelope import member_footprint
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
+from typehaus.jurisdictions.books import NEC as NEC_BOOK
 from typehaus.model.nec import NEC, cite
 
 
@@ -18,7 +19,7 @@ def _floor_receptacles(ctx: CheckContext) -> list:
             and element.mount is not None and element.mount.kind.value == "floor"]
 
 
-@check(Tier.CODE, "code.E3905_7_floor_boxes")
+@check(Tier.CODE, "code.E3905_7_floor_boxes", requires=NEC_BOOK)
 def listed_floor_boxes(ctx: CheckContext) -> list[Finding]:
     """A receptacle's listing does not substitute for a box listed for floor use."""
     cid, code = "code.E3905_7_floor_boxes", cite(NEC.FLOOR_BOX)

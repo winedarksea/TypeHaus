@@ -16,7 +16,6 @@ from shapely.geometry import Polygon
 from typehaus.checks.building_science.condensation_verdict import (
     EnvelopeVerdict,
     assess_layers,
-    r806_5_deferral_message,
 )
 from typehaus.checks.building_science.glaser import (  # re-exported: card/CLI/server import here
     CondensationAnalysis,
@@ -28,6 +27,7 @@ from typehaus.checks.building_science.glaser import (  # re-exported: card/CLI/s
     analyze_layers_monthly,
     glaser_layers,
 )
+from typehaus.checks.code.unvented_roof import climate_zone
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result, Severity, not_applicable
 from typehaus.model.assembly import Assembly, Layer
@@ -388,19 +388,6 @@ def _screen_finding(analysis: CondensationAnalysis, boundary: str) -> Finding:
     )
 
 
-def _r806_5_deferral(ctx: CheckContext, surface: EnvelopeSurface) -> Finding | None:
-    """The gate finding for a roof R806.5 hands to a code criterion instead — or None.
-
-    The rule is :func:`.condensation_verdict.r806_5_deferral_message`'s; this wraps it.
-    """
-    message = r806_5_deferral_message(
-        surface.layers, ctx.plan.library.resolve_assembly(surface.assembly_tag),
-        ctx.plan.library, is_roof=surface.is_roof)
-    if message is None:
-        return None
-    return not_applicable(CHECK_ID, message, (surface.assembly_tag,), code="R806.5")
-
-
 @check(Tier.BUILDING_SCIENCE, CHECK_ID)
 def condensation_risk(ctx: CheckContext) -> list[Finding]:
     """Per envelope surface: the monthly gate (pass/fail) plus the cold-snap screen.
@@ -445,4 +432,5 @@ def assess_surface(ctx: CheckContext, surface: EnvelopeSurface) -> EnvelopeVerdi
         ctx.plan.library.resolve_assembly(surface.assembly_tag), ctx.plan.library,
         site=ctx.plan.project.site, preferences=ctx.preferences, is_roof=surface.is_roof,
         interior_relative_humidity=surface.interior_relative_humidity,
+        zone=climate_zone(ctx.profile),
     )

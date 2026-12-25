@@ -24,6 +24,7 @@ from typehaus.checks._authoring import not_applicable, passed, recommendation, u
 from typehaus.checks.mep.conduit_burial import reaches
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
+from typehaus.jurisdictions.books import NEC as NEC_BOOK
 from typehaus.model.nec import NEC, cite
 from typehaus.resolve.pipe_sections import raceway_outside_diameter_m
 
@@ -34,7 +35,7 @@ ROOF_DECK_CLEAR_IN = 1.5
 _NEAR_ROOF_IN = 60.0  # only runs within 5 ft of a roof plane are worth a line
 
 
-@check(Tier.ADVISORY, DAMAGE_CID)
+@check(Tier.ADVISORY, DAMAGE_CID, requires=NEC_BOOK)
 def raceway_physical_damage(ctx: CheckContext) -> list[Finding]:
     """300.6(A)/(D)/(F) by material, and 300.6(E) against every roof plane."""
     runs = ctx.model.conduits
@@ -95,7 +96,7 @@ def _is_power(run) -> bool:
     return run.service is None or str(run.service).startswith("power")
 
 
-@check(Tier.ADVISORY, CONDENSATION_CID)
+@check(Tier.ADVISORY, CONDENSATION_CID, requires=NEC_BOOK)
 def raceway_condensation(ctx: CheckContext) -> list[Finding]:
     """A power raceway from a building's interior to its exterior, or to another building."""
     code = cite(NEC.RACEWAY_CONDENSATION)

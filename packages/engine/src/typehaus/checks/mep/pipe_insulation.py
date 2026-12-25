@@ -32,10 +32,11 @@ from typehaus.checks.mep.pipe_insulation_items import (
 )
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
+from typehaus.jurisdictions.books import IECC
 from typehaus.quantities import M_PER_FT, M_PER_IN
 
 CID = "mep.pipe_insulation"
-CODE = "MN Rules 1322.0010 (2012 IECC) R403.4.2"
+CODE = "IECC 2012 R403.4.2"
 R_MIN = 3.0
 #: Table R403.4.2: (nominal diameter in, max run ft); over 3/4" is 5 ft.
 RUN_FT = ((0.375, 30.0), (0.5, 20.0), (0.75, 10.0))
@@ -76,7 +77,7 @@ def _triggers(run: Any, cells: _Cells, kitchen: frozenset[str],
     return out
 
 
-@check(Tier.CODE, CID)
+@check(Tier.CODE, CID, requires=IECC)
 def pipe_insulation(ctx: CheckContext) -> list[Finding]:
     """R403.4.2 — each hot-water run's insulation spec against R-3 where the code asks."""
     from typehaus.model.pipe_insulation import PipeInsulationStandard

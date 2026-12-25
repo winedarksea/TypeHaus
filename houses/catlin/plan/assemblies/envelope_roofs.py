@@ -48,7 +48,7 @@ GARAGE_ROOF_MEMBRANE_THICKNESS = inch(0.040)
 #      UNFILLED as a drying path; this one fills the bay, and the honest answer is that the
 #      criterion changed: R806.5 item 5.1.3 makes the foam's own outer face the condensing
 #      surface and holds it warm, and outward drying is not required.
-#      `checks/building_science/condensation.py::_r806_5_deferral` says so in the report.
+#      `checks/building_science/condensation_verdict.py::r806_5_deferral_message` says so in the report.
 #   3. **The air barrier moved from tape to foam.** The taped ZIP was the air/water control
 #      plane; the ccSPF is now the air and vapour plane (bonded, seamless, ~0.32 perm at 5"
 #      = Class II) and the adhered membrane is the water plane. That is a more reliable

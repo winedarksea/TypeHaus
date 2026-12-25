@@ -1,7 +1,7 @@
 """UPC 707.4 sanitary cleanout locations — shared by ``mep.drain_cleanouts`` and the router.
 
 Where a drain needs a cleanout: its upper terminal, every 100 ft, and past 135 degrees of
-cumulative horizontal change, after Minnesota's four exceptions. ``mep.drain_cleanouts``
+cumulative horizontal change, after 707.4's four exceptions. ``mep.drain_cleanouts``
 grades what is authored against these; ``cli/route_cleanouts`` places them on a proposal
 (``resolve/cleanouts`` resolves an authored one).
 """
@@ -219,7 +219,11 @@ def sanitary_drains(model) -> dict:
 
 
 def required_cleanout_locations(model) -> list[CleanoutRequirement]:
-    """Requirements on connected fixture waste, after Minnesota's four exceptions.
+    """Requirements on connected fixture waste, after UPC 707.4's four exceptions.
+
+    Exception 3 as Minn. R. 4714.0707 prints it (read), which keeps a cleanout on every kitchen
+    sink line. That is Minnesota's adopted text, not checked against the model code: Washington's
+    707.4 names no kitchen sink there, and the 2018 UPC's own was not read.
 
     Runs above the lowest floor are exempt except the building drain, its direct
     horizontal branches, and kitchen sink lines. Unconnected indirect waste and relief

@@ -690,10 +690,7 @@ class ApplianceType(FurnitureType, EvseElectricalFacts):
     # False is the safe default: an unstated dryer is vented and owes the code a duct.
     ductless: bool = False
     # A solenoid or other fast-acting supply valve — the thing UPC 609.10 requires a
-    # water-hammer arrestor for. A washer and a dishwasher both have one; a refrigerator's
-    # ice-maker line usually does too. Declared rather than inferred for the same reason
-    # ``ductless`` is: "washer" in a product name is a naming convention, and a check that
-    # keyed on one would silently stop applying the day a product was renamed.
+    # water-hammer arrestor for (a washer, a dishwasher). Declared, never read off a name.
     quick_closing: bool = False
     # A permanently installed cooking appliance (range, cooktop, wall oven): IRC R314.3.3
     # keeps a smoke alarm 6-20 ft off it. Declared, like the two above, not read off a name.
@@ -705,6 +702,9 @@ class ApplianceType(FurnitureType, EvseElectricalFacts):
     door_hinge: Literal["left", "right"] | None = None
     #: Where the house's trap arm meets a drawn trap. None draws the trap made up shortest.
     drain_trap: DrainTrapSetout | None = None
+    #: As ``EquipmentType.fuel``: what a range, oven, cooktop or dryer burns, or "electric". None:
+    #: unstated, which a combustion rule reads as UNKNOWN.
+    fuel: Literal["natural_gas", "propane", "oil", "wood", "electric"] | None = None
     #: A ducted exhaust appliance's maximum rated airflow, cfm (a range hood): what MN 1346
     #: Table 501.4.1 takes 80% of. None on a recirculating hood or where unstated.
     exhaust_cfm: float | None = None

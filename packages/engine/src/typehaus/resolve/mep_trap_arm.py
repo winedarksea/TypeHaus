@@ -33,6 +33,7 @@ from typehaus.resolve.plumbing_tables import (
     WET_VENT_VERTICAL_MAX_FIXTURES,
     WET_VENT_VERTICAL_MAX_IN,
     WET_VENT_VERTICAL_UPPER_DFU_MAX,
+    WHOLE_LENGTH_READING,
     required_drain_diameter_in,
 )
 
@@ -120,7 +121,7 @@ def grade_wet_vent(child: str, parent: str, join: Order, drains: dict[str, list]
             bad.append(f"{arm_fx} does not discharge into it")
         if min(d_child, d_parent) < need - 1e-6:
             bad.append(f"Ø{min(d_child, d_parent):g}\" under the {need:g}\" it needs for "
-                       f"{dfu:g} DFU, whole length (PB0225)")
+                       f"{dfu:g} DFU, {WHOLE_LENGTH_READING}")
         upstream = [t for t in members if t not in via_child and via_parent[t] < join]
         at = {**dict.fromkeys(via_child, join), **via_parent}
         bad += _group_rules(members, {t: o for t, o in at.items() if t in members},
@@ -169,8 +170,8 @@ def grade_wet_run(host: str, tee: Order, entry: Order, drains: dict[str, list],
     if legs and all(_is_vertical(pts[k:k + 2]) for k in legs):
         bad.append(f"{arm_fx} joins a vertical section; 908.2.1 connects it horizontally")
     if size < need - 1e-6:
-        bad.append(f"Ø{size:g}\" under the {need:g}\" it needs for {dfu:g} DFU, whole "
-                   "length (PB0225)")
+        bad.append(f"Ø{size:g}\" under the {need:g}\" it needs for {dfu:g} DFU, "
+                   f"{WHOLE_LENGTH_READING}")
     stretch = [*pts[tee[0] + 1:entry[0] + 1]]
     if _is_vertical([_at(pts, tee), *stretch, _at(pts, entry)]):
         bad.append("its run from the dry vent to the arm rises more than it runs, a 908.1 "

@@ -55,6 +55,7 @@ from typehaus.emit.draw.foundation_views import (
     match_line,
 )
 from typehaus.emit.draw.open_items import open_items_table
+from typehaus.emit.draw.place import by_rule, drawn_place
 from typehaus.emit.draw.plan_details import emit_plan_details, foundation_details
 from typehaus.emit.draw.plan_series import drawn_once
 from typehaus.emit.draw.scene import Hatch, Polyline, Scene, SceneBuilder
@@ -350,8 +351,8 @@ def _schedule_blocks(model: ResolvedModel, marks: FoundationMarks,
         NoteBlock(title="FOUNDATION NOTES", notes=tuple(foundation_general_notes(model, profile))),
         *([table] if (table := open_items_table(
             model, foundation_open_items(model, profile))) else []),
-        NoteBlock(title="RADON CONTROL (MINN. R. 1303.2400 TO .2402)",
-                  notes=tuple(radon_control_notes(model)))]
+        *([NoteBlock(title=f"RADON CONTROL{by_rule(drawn_place(model).rules.radon).upper()}",
+                     notes=tuple(radon))] if (radon := radon_control_notes(model)) else [])]
     return sorted(blocks, key=lambda block: next(
         (i for i, name in enumerate(_BLOCK_ORDER) if name in block.title), 0))
 

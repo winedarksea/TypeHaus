@@ -30,14 +30,14 @@ REFRIGERATOR = ApplianceType(
 )
 GAS_RANGE = ApplianceType(
     tag="APPL-GAS-RANGE", name="Gas range", footprint=(ft(2, 6), ft(2, 6)), height=ft(3),
-    plan_symbol="range", source=REFERENCE, cooking=True,
+    plan_symbol="range", source=REFERENCE, cooking=True, fuel="natural_gas",
     needs=frozenset({Service.GAS, Service.POWER_120}),
     ports=(ServicePort(tag="gas", service=Service.GAS, position=(ft(0), ft(0), ft(0))),
            ServicePort(tag="power", service=Service.POWER_120, position=(ft(0), ft(0), ft(0)))),
 )
 ELECTRIC_RANGE = ApplianceType(
     tag="APPL-ELECTRIC-RANGE", name="Electric range", footprint=(ft(2, 6), ft(2, 6)), height=ft(3),
-    plan_symbol="range", source=REFERENCE, cooking=True,
+    plan_symbol="range", source=REFERENCE, cooking=True, fuel="electric",
     needs=frozenset({Service.POWER_240}),
     ports=(ServicePort(tag="power", service=Service.POWER_240, position=(ft(0), ft(0), ft(0))),),
 )
@@ -54,7 +54,7 @@ DISHWASHER = ApplianceType(
 DRYER = ApplianceType(
     tag="APPL-DRYER", name="Clothes dryer", footprint=(ft(2, 3), ft(2, 6)), height=ft(3, 2),
     # The dryer's exhaust duct has no ``Service`` member yet, so only its circuit is declared.
-    plan_symbol="dryer", source=REFERENCE,
+    plan_symbol="dryer", source=REFERENCE, fuel="electric",
     needs=frozenset({Service.POWER_240}),
     ports=(ServicePort(tag="power", service=Service.POWER_240, position=(ft(0), ft(0), ft(0))),),
 )
@@ -128,7 +128,7 @@ WASHER_DRYER_STACKED = ApplianceType(
     # could only be silent about the exhaust, and silence is indistinguishable from an
     # oversight — code.M1502_dryer_exhaust read this product as a vented dryer missing its
     # duct. ``ductless=True`` is M1502.1's exemption stated outright.
-    ductless=True,
+    ductless=True, fuel="electric",
     quick_closing=True,  # the washer half's solenoid fill valves — P2903.5
     needs=frozenset({Service.WATER_HOT, Service.WATER_COLD, Service.DRAIN,
                      Service.POWER_120, Service.POWER_240}),

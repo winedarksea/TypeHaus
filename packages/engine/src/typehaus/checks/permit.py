@@ -8,7 +8,7 @@ on no line of it — and a second jurisdiction would have meant an `if profile =
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from typehaus.checks.registry import CheckReport
 from typehaus.engineering.fingerprint import SETTLED, Freshness
@@ -22,6 +22,7 @@ from typehaus.findings import (
     fold_set_aside,
 )
 from typehaus.jurisdictions import JurisdictionProfile, PermitItemSpec
+from typehaus.jurisdictions.books import TITLES
 
 
 @dataclass(frozen=True)
@@ -57,6 +58,14 @@ class PermitChecklistItem:
     # Failing or unknown findings the house suppresses on this line. Where nothing else is open
     # the line reads UNKNOWN and is not ``blocking``: it prints open, and never as passed.
     set_aside: int = 0
+    # Mirror PermitItemSpec.plain and .closed_by.
+    plain: str = ""
+    closed_by: str = ""
+
+    @property
+    def name(self) -> str:
+        """The line as a sheet prints it."""
+        return self.plain or self.label
 
     @property
     def stale(self) -> bool:
@@ -177,14 +186,18 @@ def evaluate_permit_checklist(report: CheckReport,
         from typehaus.jurisdictions import get_profile
 
         profile = get_profile(profile)
-    items = [_item_from_findings(spec.label, spec.check_ids, report, blocking=spec.blocking)
+    items = [replace(_item_from_findings(spec.label, spec.check_ids, report,
+                                         blocking=spec.blocking),
+                     plain=spec.plain, closed_by=spec.closed_by)
              for spec in profile.permit_items if not _nothing_to_grade(spec, report)]
     if not any(spec.blocking for spec in profile.permit_items):
         # With no requirement of its own to meet, the gate would open on a house nobody reviewed.
         items.append(PermitChecklistItem(
             "Permit checklist", Result.UNKNOWN,
             f"profile {profile.name} lists no permit requirement that must pass", ()))
-    items.append(_other_errors_item(report, profile.permit_check_ids()))
+    items.append(replace(_other_errors_item(report, profile.permit_check_ids()),
+                         plain="Design check: a part that does not fit, or a joint with no "
+                               "detail"))
     return PermitChecklist(profile_name=profile.name, items=tuple(items))
 
 
@@ -210,8 +223,17 @@ def _item_from_findings(label: str, check_ids: tuple[str, ...], report: CheckRep
     # question of the same registry, and two copies of it would be two definitions of what
     # a passing line is.
     fold = fold_set_aside(matched, suppressed)
-    return PermitChecklistItem(label, fold.result, fold.detail, check_ids,
-                               blocking and not fold.only_set_aside, authority, items, seal,
+    result, detail = fold.result, fold.detail
+    held = blocking and not fold.only_set_aside
+    left_out = [book for check_id, book in report.not_run if check_id in check_ids]
+    if left_out and result is not Result.FAIL:
+        # Part of the line was never looked at, whatever the rest of it found.
+        why = (f"not checked: this place does not adopt "
+               f"{' or '.join(TITLES[book] for book in dict.fromkeys(left_out))}")
+        detail = f"{detail}; {why}" if every and result is Result.UNKNOWN else why
+        result, held = Result.UNKNOWN, blocking
+    return PermitChecklistItem(label, result, detail, check_ids,
+                               held, authority, items, seal,
                                signoff, states, fold.set_aside)
 
 

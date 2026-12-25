@@ -61,6 +61,7 @@ from typehaus.checks.mep.exhaust import dryer_exhaust
 from typehaus.checks.mep.water_heater import water_heater_relief
 from typehaus.checks.registry import Preferences
 from typehaus.findings import Result
+from typehaus.jurisdictions import get_profile
 from typehaus.model.enums import AlarmKind, Occupancy, WindowOperation
 from typehaus.model.refs import FollowRoof
 from typehaus.quantities import ft, inch
@@ -196,6 +197,7 @@ def _alarm_ctx(rooms, alarms, *, building_kind="dwelling"):
                              building=lambda tag: building if tag == building.tag else None),
         model=SimpleNamespace(rooms=[], walls=[], floors=[], stairs=[], canvas_objects=[],
                               solids=[]),
+        profile=get_profile("mn-2020"),
     )
 
 
@@ -332,7 +334,7 @@ def _light_ctx(glazed_w: float, glazed_h: float, *, operation: str = "casement",
     glazing = room_glazing_areas(plan, model, room)
     room.glazed_area_m2 = glazing[0] if glazing else None
     room.operable_glazed_area_m2 = glazing[1] if glazing else None
-    return SimpleNamespace(plan=plan, model=model)
+    return SimpleNamespace(plan=plan, model=model, profile=get_profile("mn-2020"))
 
 
 def test_habitable_light_passes_with_eight_percent_glazing():
@@ -434,7 +436,7 @@ def test_habitable_light_is_unknown_when_a_window_type_does_not_resolve():
 # --- N1102.4.1.2 air leakage --------------------------------------------------------------
 
 def _leakage_ctx(**prefs):
-    return SimpleNamespace(preferences=Preferences(**prefs))
+    return SimpleNamespace(preferences=Preferences(**prefs), profile=get_profile("mn-2020"))
 
 
 def test_air_leakage_passes_at_three_ach50_and_fails_above_it():

@@ -11,12 +11,13 @@ from typing import Any
 
 from typehaus.emit.draw.braced_wall_marks import shear_wall_words
 from typehaus.emit.draw.element_places import element_places, where_words
-from typehaus.emit.draw.issue_status import LATERAL, deferral_words
+from typehaus.emit.draw.issue_status import deferral_words
 from typehaus.emit.draw.roof_framing_level import roof_sheet
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
 from typehaus.emit.draw.schedules.truss_criteria import ordered_floor_trusses
 from typehaus.emit.draw.view_index import view_index
 from typehaus.emit.draw.view_titles import roof_name
+from typehaus.jurisdictions.plain_words import LATERAL
 from typehaus.resolve.model import ResolvedModel
 
 SUPPLIER_KIND = "rafter"

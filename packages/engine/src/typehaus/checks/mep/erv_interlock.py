@@ -26,6 +26,7 @@ from dataclasses import dataclass
 from typehaus.checks._authoring import failed, not_applicable, passed, unknown
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
+from typehaus.jurisdictions.books import MINNESOTA
 from typehaus.model.enums import EquipmentKind
 
 CID = "mep.erv_blower_interlock"
@@ -145,7 +146,7 @@ def blower_dependent_ducts(ctx: CheckContext) -> dict[str, str]:
     return out
 
 
-@check(Tier.CODE, CID)
+@check(Tier.CODE, CID, requires=MINNESOTA)
 def erv_blower_interlock(ctx: CheckContext) -> list[Finding]:
     """A ventilator ducted into an air handler's distribution names that blower's interlock."""
     units = _equipment(ctx)

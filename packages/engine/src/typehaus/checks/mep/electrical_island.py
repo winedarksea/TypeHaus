@@ -11,6 +11,7 @@ from typehaus.checks._authoring import unknown as _unknown
 from typehaus.checks.mep.electrical import _counts_toward_210_52
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, defect
+from typehaus.jurisdictions.books import NEC as NEC_BOOK
 from typehaus.model.nec import NEC, mark
 from typehaus.resolve import room_perimeter
 from typehaus.resolve.placeables import placed_xy
@@ -34,7 +35,7 @@ _ON_CARCASS_M = 2 * _IN  # a box on an end panel projects about this far
 _PROVISION_KINDS = frozenset({"junction_box"})
 
 
-@check(Tier.ADVISORY, "electrical.island_receptacle")
+@check(Tier.ADVISORY, "electrical.island_receptacle", requires=NEC_BOOK)
 def island_receptacle(ctx: CheckContext) -> list[Finding]:
     """Every island and peninsula has a countertop receptacle, or provisions for one.
 

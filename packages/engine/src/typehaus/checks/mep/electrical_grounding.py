@@ -15,6 +15,7 @@ from typing import Any
 from typehaus.checks._authoring import failed, not_applicable, passed, unknown
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
+from typehaus.jurisdictions.books import NEC as NEC_BOOK
 from typehaus.model.nec import NEC, cite
 from typehaus.resolve.grounding import ResolvedGrounding
 
@@ -137,7 +138,7 @@ def supplied_buildings(ctx: CheckContext) -> dict[str, dict[str, set[str]]]:
 
 # -- 250.52(A)(3) ---------------------------------------------------------------------------
 
-@check(Tier.CODE, UFER_CID)
+@check(Tier.CODE, UFER_CID, requires=NEC_BOOK)
 def concrete_encased_electrode(ctx: CheckContext) -> list[Finding]:
     """250.52(A)(3) -- 20 ft of #4 or larger conductive bar, in concrete in contact with earth."""
     code = cite(NEC.CONCRETE_ENCASED)
@@ -176,7 +177,7 @@ def concrete_encased_electrode(ctx: CheckContext) -> list[Finding]:
 
 # -- 250.50 ---------------------------------------------------------------------------------
 
-@check(Tier.CODE, SYSTEM_CID)
+@check(Tier.CODE, SYSTEM_CID, requires=NEC_BOOK)
 def electrode_system(ctx: CheckContext) -> list[Finding]:
     """250.50 -- every electrode present at the building is bonded into one system."""
     code = cite(NEC.ELECTRODE_SYSTEM, NEC.CONCRETE_ENCASED)
@@ -252,7 +253,7 @@ def _water_service(ctx: CheckContext, root_sys: frozenset[str], code: str) -> Fi
 
 # -- 250.53 ---------------------------------------------------------------------------------
 
-@check(Tier.CODE, ROD_CID)
+@check(Tier.CODE, ROD_CID, requires=NEC_BOOK)
 def rod_electrodes(ctx: CheckContext) -> list[Finding]:
     """250.53 -- 8 ft rods in the soil, top at or below grade (A)(4), 6 ft apart within a
     system (A)(3) and from another system's rods (B), supplemented (A)(2), outside the
@@ -313,7 +314,7 @@ def rod_electrodes(ctx: CheckContext) -> list[Finding]:
     return out
 
 
-@check(Tier.CODE, LONE_ROD_CID)
+@check(Tier.CODE, LONE_ROD_CID, requires=NEC_BOOK)
 def lone_rod_resistance(ctx: CheckContext) -> list[Finding]:
     """250.53(A)(2) -- a rod alone in its system needs a supplemental electrode, or a measured
     25 ohm or less (Exception). Staged in the permit: the test comes after the rod is driven."""
@@ -371,7 +372,7 @@ def _water_supplement(ctx: CheckContext, g: ResolvedGrounding, code: str) -> Fin
 
 # -- 250.32 ---------------------------------------------------------------------------------
 
-@check(Tier.CODE, SEPARATE_CID)
+@check(Tier.CODE, SEPARATE_CID, requires=NEC_BOOK)
 def separate_buildings(ctx: CheckContext) -> list[Finding]:
     """250.32 -- a building fed by a feeder or several circuits has its own electrode system,
     and every supply circuit carries an EGC ((A) Ex., (B)(1))."""

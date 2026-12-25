@@ -18,6 +18,7 @@ from _helpers import CATLIN, work_item
 
 
 from typehaus.jurisdictions import InspectionSpec, JurisdictionProfile
+from typehaus.jurisdictions.minnesota.citations import LOCATE
 from typehaus.schedule.graph import find_cycles
 from typehaus.schedule.inspection_state import (
     Attempt,
@@ -63,6 +64,7 @@ class _Model:
 
 PROFILE = JurisdictionProfile(
     name="test", edition="", effective_date="", irc_base="", coverage_statement="",
+    locate=LOCATE,
     inspections=(
         InspectionSpec(id="erosion", label="Erosion", authority="building",
                        gates=("earth",), milestone="foundation"),
@@ -376,28 +378,28 @@ def test_the_house_calendar_is_what_a_working_day_means() -> None:
 
 def test_a_locate_ticket_arms_after_48_working_hours_and_lapses_at_14_days() -> None:
     hold = VisitConstraint(label="locate", kind="locate", start="2027-05-06")  # a Thursday
-    armed, expires, sentence = locate_dates(hold)
+    armed, expires, sentence = locate_dates(hold, LOCATE)
     # Two working days from Thursday is Monday: the weekend does not count.
     assert armed == "2027-05-10"
     assert expires == "2027-05-20"
     assert "216D.04" in sentence
-    assert locate_state(hold, today=date(2027, 5, 7)) == "pending"
-    assert locate_state(hold, today=date(2027, 5, 12)) == "armed"
-    assert locate_state(hold, today=date(2027, 5, 18)) == "expiring"
-    assert locate_state(hold, today=date(2027, 5, 25)) == "expired"
+    assert locate_state(hold, LOCATE, today=date(2027, 5, 7)) == "pending"
+    assert locate_state(hold, LOCATE, today=date(2027, 5, 12)) == "armed"
+    assert locate_state(hold, LOCATE, today=date(2027, 5, 18)) == "expiring"
+    assert locate_state(hold, LOCATE, today=date(2027, 5, 25)) == "expired"
     # A holiday on the Monday pushes arming to Tuesday.
     monday = date(2027, 5, 10)
-    assert locate_state(hold, today=monday, holidays=frozenset({monday})) == "pending"
+    assert locate_state(hold, LOCATE, today=monday, holidays=frozenset({monday})) == "pending"
 
 
 def test_a_refresh_agreement_buys_six_months_and_a_missing_start_derives_nothing() -> None:
     refreshed = VisitConstraint(label="locate", kind="locate", start="2027-05-06",
                                 refresh_agreement=True)
-    _armed, expires, _why = locate_dates(refreshed)
+    _armed, expires, _why = locate_dates(refreshed, LOCATE)
     assert expires == "2027-11-05"
     bare = VisitConstraint(label="locate", kind="locate")
-    assert locate_dates(bare)[:2] == (None, None)
-    assert locate_state(bare) == "needs_confirmation"
+    assert locate_dates(bare, LOCATE)[:2] == (None, None)
+    assert locate_state(bare, LOCATE) == "needs_confirmation"
     assert add_working_days(date(2027, 5, 6), 2) == date(2027, 5, 10)
 
 

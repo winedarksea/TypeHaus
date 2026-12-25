@@ -1,7 +1,8 @@
 """What digs near a buried utility: trellis posts, tree holes and bioretention basins.
 
 The first check of its kind — ``params/raised_garden.py`` notes none existed. Horizontal
-only: a locate mark is good to ±2 ft (Minn. Stat. ch. 216D), and inside that band the
+only: a locate mark is good to the tolerance the place's one-call law states
+(``JurisdictionProfile.locate``), and inside that band the
 excavation is hand-dug whatever the depth, so depth does not excuse a conflict.
 """
 
@@ -17,12 +18,8 @@ from typehaus.model.landscape import Plant, RainGarden, Trellis
 from typehaus.resolve.geometry import nominal_actual_m
 from typehaus.resolve.landscape import trellis_post_stations
 
-_CITE = "Minn. Stat. ch. 216D"
-#: Locate marks are good to plus or minus two feet.
-TOLERANCE_ZONE_M = 24 * 0.0254
 #: An assumed 36-in planting hole for a tree (1.5x a 24-in dwarf root ball). A shrub is not a
-#: digger: a container hole is ~10 in deep, and Minn. Stat. 216D.01 subd. 5(4) leaves planting
-#: shrubs under 18 in out of "excavation".
+#: digger: a container hole is ~10 in deep.
 PLANTING_HOLE_RADIUS_M = 18 * 0.0254
 
 
@@ -49,19 +46,23 @@ def utility_clearance(ctx: CheckContext) -> list[Finding]:
     diggers = list(_diggers(ctx))
     if not diggers:
         return [not_applicable(cid, "nothing on the site digs: no trellis, tree or basin")]
-    if not lines:
-        return [advisory(cid, "UNKNOWN — the site authors no utility lines to clear",
-                         (), Result.UNKNOWN, code=_CITE)]
+    rule = ctx.profile.locate
+    if not lines or rule is None:
+        what = ("the site authors no utility lines to clear" if not lines else
+                "this place states no tolerance zone for a locate mark")
+        return [advisory(cid, f"UNKNOWN — {what}", (), Result.UNKNOWN,
+                         code=rule.law if rule is not None else None)]
+    zone_in = rule.tolerance_ft * 12.0
     out: list[Finding] = []
     for tag, shape in diggers:
         gap, kind = min((LineString([p.xy_m for p in u.path]).distance(shape), u.kind.value)
                         for u in lines)
-        if gap < TOLERANCE_ZONE_M:
+        if gap < zone_in * 0.0254:
             out.append(defect(
                 cid, f"{tag} digs {gap / 0.0254:.0f}\" from the {kind} line, inside the "
-                     f"24\" locate tolerance zone — move it or hand-dig after a locate",
-                (tag,), code=_CITE))
+                     f"{zone_in:.0f}\" locate tolerance zone — move it or hand-dig after a locate",
+                (tag,), code=rule.law))
     if not out:
         out.append(_pass(cid, f"{len(diggers)} excavations clear every utility line by the "
-                              f"24\" tolerance zone", code=_CITE))
+                              f"{zone_in:.0f}\" tolerance zone", code=rule.law))
     return out

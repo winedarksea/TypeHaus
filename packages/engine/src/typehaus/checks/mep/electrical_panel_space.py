@@ -22,6 +22,7 @@ from typehaus.checks.integrity.clear_zones import obstruction_prisms, potential_
 from typehaus.checks.mep.electrical_panel_doors import access_findings, door_findings
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result, by_result
+from typehaus.jurisdictions.books import NEC as NEC_BOOK
 from typehaus.model.nec import NEC, cite
 from typehaus.resolve.mep_envelopes import Prism, envelopes
 from typehaus.resolve.overlay import union_all
@@ -74,7 +75,7 @@ def _windows(body):
                        for u, v in corners]).buffer(-_SHRINK_M, join_style=2)
 
 
-@check(Tier.CODE, _WORK)
+@check(Tier.CODE, _WORK, requires=NEC_BOOK)
 def panel_working_space(ctx: CheckContext) -> list[Finding]:
     """NEC 110.26(A): a clear 36"-deep, 30"-wide, 6'-6"-high space in front of each panel."""
     code = cite(NEC.WORKING_SPACE)
@@ -136,7 +137,7 @@ def panel_working_space(ctx: CheckContext) -> list[Finding]:
             + access_findings(panels, bodies, types, clear_windows, floors))
 
 
-@check(Tier.CODE, _DEDICATED)
+@check(Tier.CODE, _DEDICATED, requires=NEC_BOOK)
 def panel_dedicated_space(ctx: CheckContext) -> list[Finding]:
     """NEC 110.26(E)(1): no pipe or duct over a panel's footprint, up to 6 ft above it."""
     code = cite(NEC.DEDICATED_SPACE)

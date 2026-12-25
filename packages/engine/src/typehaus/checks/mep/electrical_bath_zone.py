@@ -16,6 +16,7 @@ from __future__ import annotations
 from typehaus.checks._authoring import defect, not_applicable, passed, unknown
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
+from typehaus.jurisdictions.books import NEC as NEC_BOOK
 from typehaus.model.enums import DeviceKind
 from typehaus.model.fixture_class import BATHING, FixtureClass
 from typehaus.model.nec import NEC, cite
@@ -44,7 +45,7 @@ def _no_bathing(ctx: CheckContext, objects, cid: str, message: str, code: str) -
     return not_applicable(cid, message, code=code)
 
 
-@check(Tier.ADVISORY, _CID)
+@check(Tier.ADVISORY, _CID, requires=NEC_BOOK)
 def bath_receptacle_zone(ctx: CheckContext) -> list[Finding]:
     """Each receptacle within 3 ft of a tub or shower in its own room is reported."""
     from shapely.geometry import Point, Polygon
@@ -91,7 +92,7 @@ _AC_KINDS = frozenset({"indoor_head", "ducted_air_handler", "heat_pump"})
 _VERTICAL_M = 2.5
 
 
-@check(Tier.ADVISORY, _AC_CID)
+@check(Tier.ADVISORY, _AC_CID, requires=NEC_BOOK)
 def bath_hvac_zone(ctx: CheckContext) -> list[Finding]:
     """440.8: no air-conditioning equipment within 3 ft (plan) and 8 ft (above the rim) of a tub
     or shower. The zone is the tub's own room, as 410.10(D)'s is in ``bath_luminaire_zone``: a
@@ -145,7 +146,7 @@ _ZONE_FORMS = {"track": "lighting track", "pendant": "a pendant",
                "ceiling_fan_light": "a ceiling-suspended (paddle) fan"}
 
 
-@check(Tier.ADVISORY, _LUM_CID)
+@check(Tier.ADVISORY, _LUM_CID, requires=NEC_BOOK)
 def bath_luminaire_zone(ctx: CheckContext) -> list[Finding]:
     """410.10(D) and 422.18(B): luminaires and paddle fans in and over a tub or shower.
 

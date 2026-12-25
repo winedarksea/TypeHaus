@@ -13,7 +13,6 @@ from collections.abc import Mapping
 from typing import Any
 
 from typehaus.emit.draw.hardware_marks import hardware_items
-from typehaus.emit.draw.issue_status import TRUSS_DESIGN
 from typehaus.emit.draw.model_memo import memo
 from typehaus.emit.draw.open_items import open_cell
 from typehaus.emit.draw.opening_level import COMPASS_WORDS
@@ -28,6 +27,7 @@ from typehaus.emit.draw.structural_words import member_words, support_words
 from typehaus.emit.draw.truss_lines import line_key, truss_line_marks
 from typehaus.emit.draw.typography import made_ft_in_m
 from typehaus.emit.draw.view_titles import roof_name, sentence
+from typehaus.jurisdictions.plain_words import TRUSS_DESIGN
 from typehaus.resolve.compass import facade_name
 from typehaus.resolve.framing.truss_sticks import GABLE_STUD_SPACING_M
 from typehaus.resolve.model import ResolvedModel

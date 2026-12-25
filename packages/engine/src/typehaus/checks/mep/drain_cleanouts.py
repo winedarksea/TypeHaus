@@ -1,4 +1,4 @@
-"""Minnesota UPC 707.4 sanitary cleanout locations and 707.9 access."""
+"""UPC 707.4 (→ ``resolve/cleanout_rules``) sanitary cleanout locations and 707.9 access."""
 
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ from shapely.geometry import Point, Polygon
 
 from typehaus.checks._authoring import failed, not_applicable, passed, unknown
 from typehaus.checks.registry import CheckContext, Tier, check
+from typehaus.jurisdictions.books import UPC
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.cleanout_rules import (  # noqa: F401 - re-exported for the tests
     _INSIDE_WALL_REACH_M,
@@ -23,8 +24,8 @@ from typehaus.resolve.cleanout_rules import (  # noqa: F401 - re-exported for th
 from typehaus.resolve.mep_queries import pipe_elevations_at
 from typehaus.resolve.mep_tie_ins import drain_tie_ins
 
-_CODE_LOCATION = "MN Plumbing Code (ch. 4714) 707.4"
-_CODE_CLEARANCE = "2020 MN Plumbing Code (2018 UPC) 707.9"
+_CODE_LOCATION = "UPC 2018 707.4"
+_CODE_CLEARANCE = "UPC 2018 707.9"
 
 
 def _at_sewer_connection(cleanout, building) -> bool:
@@ -36,7 +37,7 @@ def _at_sewer_connection(cleanout, building) -> bool:
     return cleanout.access in {"floor", "wall"} and distance <= _INSIDE_WALL_REACH_M + 1e-6
 
 
-@check(Tier.CODE, "mep.drain_cleanouts")
+@check(Tier.CODE, "mep.drain_cleanouts", requires=UPC)
 def drain_cleanouts(ctx: CheckContext):
     requirements = required_cleanout_locations(ctx.model)
     cleanouts = ctx.model.drain_cleanouts

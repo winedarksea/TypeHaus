@@ -192,7 +192,9 @@ def _attic_openings(ctx: CheckContext, attic: str) -> list:
 
 @check(Tier.CODE, "code.R310_1_attic_egress")
 def attic_egress(ctx: CheckContext) -> list[Finding]:
-    """R310.1 (Minn. R. 1309.0310): a habitable attic needs an escape opening of its own."""
+    """R310.1: a habitable attic needs an escape opening of its own.
+
+    The 2018 IRC names habitable attics, and Minn. R. 1309.0310 keeps them (both read)."""
     cid, code = "code.R310_1_attic_egress", "R310.1"
     attics = habitable_attics(ctx)
     if not attics:

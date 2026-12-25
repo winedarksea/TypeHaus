@@ -45,7 +45,7 @@ hemmed round the eave lip, downspout. Rakes are stock Residential Rake 52126XX.
   butyl membrane, standing seam (`notes/roof_flash_and_batt.md`).
   - Unvented under R806.5 item 5.1.3 (`code.R806_5_unvented_roof`): **no interior Class I vapour retarder,
     ever** (no ceiling poly or vapour-barrier primer).
-  - Condensation is N/A by design (`_r806_5_deferral` defers only where R806_5 passes). **Do not restore a
+  - Condensation is N/A by design (`r806_5_deferral_message` defers only where R806_5 passes). **Do not restore a
     permeable underlayment or vent mat.** The butyl self-seals the seam screws, the roof's real water risk.
   - 24" is a table read (`notes/roof_rafter_span_read.md`). H8s on SPF at eave and ridge (H2.5A barred
     above 3:12).

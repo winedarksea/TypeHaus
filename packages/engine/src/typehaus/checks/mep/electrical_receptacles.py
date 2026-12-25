@@ -26,6 +26,7 @@ from typehaus.checks.mep.electrical_code import (
 )
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
+from typehaus.jurisdictions.books import NEC as NEC_BOOK
 from typehaus.model.enums import Occupancy
 from typehaus.model.fixture_class import FixtureClass
 from typehaus.model.nec import NEC, cite
@@ -41,7 +42,7 @@ _BASIN_REACH_M = 36 * 0.0254
 _MAX_COUNTING_HEIGHT_M = 5.5 * 0.3048
 
 
-@check(Tier.CODE, "code.E3901_6_bathroom_receptacle")
+@check(Tier.CODE, "code.E3901_6_bathroom_receptacle", requires=NEC_BOOK)
 def bathroom_basin_receptacle(ctx: CheckContext) -> list[Finding]:
     """NEC 210.52(D) — each lavatory basin has a countable receptacle within 36" of its edge.
 

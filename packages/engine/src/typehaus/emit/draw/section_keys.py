@@ -23,6 +23,7 @@ from typehaus.emit.draw.layer_words import (
     _studs,
     _words,
 )
+from typehaus.emit.draw.place import drawn_place
 from typehaus.emit.draw.scene import Pt
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
 from typehaus.emit.draw.section_linings import board_extent, board_words
@@ -117,7 +118,7 @@ def _graded(model: ResolvedModel) -> dict[str, tuple[str, str]]:
     from typehaus.checks.code.mn_energy import evaluate_envelope
 
     out = {}
-    for row in evaluate_envelope(model, model.plan):
+    for row in evaluate_envelope(model, model.plan, drawn_place(model).climate):
         if row.role in ("window", "door"):
             continue
         if row.verdict == "n/a":

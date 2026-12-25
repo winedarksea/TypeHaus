@@ -26,6 +26,7 @@ class ItemRow:
     absent: str  # the earned N/A
     label: str  # the permit line
     code_refs: tuple[str, ...]  # the permit line's citations
+    plain: str = ""  # the permit line in a homeowner's words
 
     @property
     def check_id(self) -> str:
@@ -39,7 +40,8 @@ ROWS: tuple[ItemRow, ...] = (
             "ACI 318-19 §6.6.4; IBC 2018 §1806.3.4",
             "no cast column in this plan is fixed at its base",
             "Fixed column base rotation (stiffness and sway)",
-            ("ACI 318-19 §6.6.4", "ACI 318-19 §6.2.5.3", "IBC 2018 §1806.3.4")),
+            ("ACI 318-19 §6.6.4", "ACI 318-19 §6.2.5.3", "IBC 2018 §1806.3.4"),
+            plain="Fixed column bases, stiffness and sway"),
     ItemRow("deck_tie", "deck_tie",
             "A deck braced by a tie to a concrete wall, and whether the tie carries it.",
             "the tie bracing this deck to a concrete wall — every load on the deck, "
@@ -47,7 +49,8 @@ ROWS: tuple[ItemRow, ...] = (
             "the tie part's evaluation report; ASCE 7-16 §29.3; IRC R301.5",
             "no deck in this plan is tied to a concrete wall",
             "Deck lateral tie to a concrete wall",
-            ("IRC R301.5", "ASCE 7-16 §29.3", "the tie part's evaluation report")),
+            ("IRC R301.5", "ASCE 7-16 §29.3", "the tie part's evaluation report"),
+            plain="Deck ties to the concrete wall"),
     ItemRow("column_head_joint", "column_head_joint",
             "The joint at a lateral-system column's head: connector, shear, torsion, seat.",
             "the column head joint — connector capacity, column shear and torsion, "
@@ -55,7 +58,8 @@ ROWS: tuple[ItemRow, ...] = (
             "ACI 318-19 §22.5, §22.7, §22.8",
             "no cast column in this plan is a lateral system",
             "Cast column head joint (connector, shear, torsion)",
-            ("ACI 318-19 §22.5", "ACI 318-19 §22.7", "ACI 318-19 §22.8")),
+            ("ACI 318-19 §22.5", "ACI 318-19 §22.7", "ACI 318-19 §22.8"),
+            plain="Connections at concrete column heads"),
     ItemRow("steel_post", "steel_post",
             "A steel HSS post pinned under a roof header: section, saddle and base anchors.",
             "the steel post — flexural buckling, wall slenderness, the saddle's bolts in "
@@ -70,7 +74,8 @@ ROWS: tuple[ItemRow, ...] = (
             "AWC NDS 2018 §3.7, §3.9; ICC-ES ESR-2604; ACI 318-19 Ch. 17",
             "no free-standing wood post in this plan carries a roof header",
             "Exposed wood roof post (column, cap, base, anchor)",
-            ("AWC NDS 2018 §3.7", "ICC-ES ESR-2604", "ACI 318-19 Ch. 17")),
+            ("AWC NDS 2018 §3.7", "ICC-ES ESR-2604", "ACI 318-19 Ch. 17"),
+            plain="Treated wood roof posts, caps and bases"),
     ItemRow("ridge_post", "ridge_post",
             "A sawn wood post under a ridge beam: dry-service column stability at its grade.",
             "the ridge post's axial capacity at its authored species and grade",
@@ -105,7 +110,8 @@ ROWS: tuple[ItemRow, ...] = (
             "ACI 347R-14; ACI 318-19 §22.3; ASTM C578",
             "no isolation board in this plan separates two pours",
             "Isolation joint between separately founded pours",
-            ("ACI 347R-14", "ACI 318-19 §22.3", "ASTM C578")),
+            ("ACI 347R-14", "ACI 318-19 §22.3", "ASTM C578"),
+            plain="Isolation joint between separate foundations"),
 )
 
 
@@ -116,4 +122,4 @@ def is_blocking(kind: str) -> bool:
 
 def permit_items() -> tuple[PermitItemSpec, ...]:
     return tuple(PermitItemSpec(r.label, (r.check_id,), r.code_refs,
-                                blocking=is_blocking(r.kind)) for r in ROWS)
+                                blocking=is_blocking(r.kind), plain=r.plain) for r in ROWS)

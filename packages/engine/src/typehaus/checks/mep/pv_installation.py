@@ -14,6 +14,7 @@ from typehaus.checks._authoring import failed, not_applicable, passed, unknown
 from typehaus.checks.mep.electrical_grounding import device_types, grounding
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
+from typehaus.jurisdictions.books import NEC as NEC_BOOK
 from typehaus.model.ampacity import egc_minimum, next_standard_rating, size_at_least
 from typehaus.model.nec import NEC, cite
 from typehaus.resolve.room_lookup import room_owning
@@ -41,7 +42,7 @@ def _strings(ctx: CheckContext) -> dict[str, list]:
     return out
 
 
-@check(Tier.CODE, BATH_CID)
+@check(Tier.CODE, BATH_CID, requires=NEC_BOOK)
 def pv_not_in_bathroom(ctx: CheckContext) -> list[Finding]:
     """690.4(D) — no PV equipment or disconnect in a bathroom.
 
@@ -81,7 +82,7 @@ def pv_not_in_bathroom(ctx: CheckContext) -> list[Finding]:
     return out
 
 
-@check(Tier.CODE, VOLT_CID)
+@check(Tier.CODE, VOLT_CID, requires=NEC_BOOK)
 def pv_max_voltage(ctx: CheckContext) -> list[Finding]:
     """690.7 — a source circuit's cold maximum voltage, at most 600 V on a dwelling.
 
@@ -120,7 +121,7 @@ def _inside_building(ctx: CheckContext, run) -> bool:
     return any(room_owning(ctx.model, storey, xy) is not None for storey, xy in spots)
 
 
-@check(Tier.CODE, WIRING_CID)
+@check(Tier.CODE, WIRING_CID, requires=NEC_BOOK)
 def pv_dc_in_metal(ctx: CheckContext) -> list[Finding]:
     """690.31(D)(1) — PV dc over 30 V or 8 A inside a building is in metal raceway.
 
@@ -157,7 +158,7 @@ def pv_dc_in_metal(ctx: CheckContext) -> list[Finding]:
                                   tuple(r.tag for r in runs), code)]
 
 
-@check(Tier.CODE, EGC_CID)
+@check(Tier.CODE, EGC_CID, requires=NEC_BOOK)
 def pv_egc_size(ctx: CheckContext) -> list[Finding]:
     """690.45 — the array's bonding conductors are no smaller than Table 250.122.
 

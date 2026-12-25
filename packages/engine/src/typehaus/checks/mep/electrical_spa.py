@@ -21,6 +21,7 @@ from typehaus.checks._authoring import by_result
 from typehaus.checks.mep.electrical_spa_geometry import spa_geometry
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
+from typehaus.jurisdictions.books import NEC as NEC_BOOK
 from typehaus.model.ampacity import egc_minimum, size_at_least
 from typehaus.model.enums import DeviceKind, EquipmentKind
 from typehaus.model.nec import NEC, cite
@@ -92,7 +93,7 @@ def _egc(circuit) -> Finding:
     return by_result(_CID, Result.PASS, what, tags, code)
 
 
-@check(Tier.CODE, _CID)
+@check(Tier.CODE, _CID, requires=NEC_BOOK)
 def spa_and_hot_tub(ctx: CheckContext) -> list[Finding]:
     """680.44 / 680.5 GFCI on a spa circuit; 680.41(A); the tub's distances where it is modeled."""
     spas = [e for e in ctx.plan.all_elements()

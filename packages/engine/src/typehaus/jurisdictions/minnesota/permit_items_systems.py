@@ -6,6 +6,7 @@ A line's order here is its order on the checklist.
 from __future__ import annotations
 
 from typehaus.jurisdictions.engineered_items import permit_items as engineered_permit_items
+from typehaus.jurisdictions.plain_words import BRACING, HEADERS, LATERAL, SHEATHING, TRUSS_DESIGN
 from typehaus.jurisdictions.profile import PermitItemSpec
 
 SYSTEMS_ITEMS: tuple[PermitItemSpec, ...] = (
@@ -152,7 +153,8 @@ SYSTEMS_ITEMS: tuple[PermitItemSpec, ...] = (
     # honest reading of a screening on presumptive values with no geotechnical report.
     PermitItemSpec("Retaining walls outside the prescriptive path",
                    ("structural.foundation_unbalanced_fill",),
-                   ("IRC R404.1.1", "IRC R404.4")),
+                   ("IRC R404.1.1", "IRC R404.4"),
+                   plain="Retaining walls"),
     # BLOCKING since 2026-09-11. The item was non-blocking on the standing rule that a
     # kind with no registered calculation reports UNKNOWN and cannot gate. It no longer
     # has that excuse: a wide opening's header is answered by the beam supplier's own
@@ -174,7 +176,8 @@ SYSTEMS_ITEMS: tuple[PermitItemSpec, ...] = (
                     "structural.floor_beam_span"),
                    ("IRC R602.7", "IRC R602.7.4", "IRC Table R602.7(1)",
                     "IRC Table R602.7(2)", "IRC R602.3.2", "IRC R602.3.3"),
-                   blocking=False),
+                   blocking=False,
+                   plain=HEADERS),
     # A deck hung off a wall: the ledger, its anchors and the wall face. On concrete the
     # anchor spacing is the anchor maker's, so the verdict there is UNKNOWN until read.
     PermitItemSpec("Deck ledgers and their attachment",
@@ -182,7 +185,8 @@ SYSTEMS_ITEMS: tuple[PermitItemSpec, ...] = (
                    ("IRC R507.9", "AWC DCA6 ledger attachment")),
     PermitItemSpec("Deck and porch posts and their footings",
                    ("structural.deck_post_size", "structural.deck_footing_size"),
-                   ("IRC R507.3", "IRC R507.4"), blocking=False),
+                   ("IRC R507.3", "IRC R507.4"), blocking=False,
+                   plain="Deck and porch posts, with their footings"),
     # A post standing on FRAMING rather than on the ground. R507 sizes the section and
     # the footing under it; what neither table publishes is the cross-grain bearing where
     # a 6x6 lands on the flat of a joist, which is the limit state that actually governs
@@ -210,7 +214,8 @@ SYSTEMS_ITEMS: tuple[PermitItemSpec, ...] = (
     PermitItemSpec("Deck beams outside the beam span table",
                    ("structural.deck_beam_span",),
                    ("IRC R507.5", "supplier's published deck beam span table",
-                    "AWC NDS 2018 Ch. 3 and 5 (wet service)")),
+                    "AWC NDS 2018 Ch. 3 and 5 (wet service)"),
+                   plain="Deck beams outside the code span table"),
     # ** WALL BRACING IS A PERMIT LINE, AND IT IS ENGINEERED WHERE THE HOUSE SAYS SO. **
     # R602.10 is prescriptive and Minnesota adopts it unamended (decision #79), so the
     # three checks below are ordinary table reads — except on a line whose walls carry a
@@ -222,13 +227,15 @@ SYSTEMS_ITEMS: tuple[PermitItemSpec, ...] = (
                    ("structural.braced_wall_line_spacing",
                     "structural.braced_wall_panels",
                     "structural.braced_wall_panel_rules"),
-                   ("IRC R602.10", "IRC Table R602.10.3(1)", "IRC Table R602.10.5")),
+                   ("IRC R602.10", "IRC Table R602.10.3(1)", "IRC Table R602.10.5"),
+                   plain=BRACING),
     # NON-BLOCKING until the house triages its UNKNOWNs (decision #146): every vertical
     # sheathing joint read off the sheet layout. Two floor bands with no rim modelled
     # behind the joint and the walls that state no `sheet_length` stay UNKNOWN.
     PermitItemSpec("Wall sheathing joints on framing",
                    ("structural.sheathing_edge_support",),
-                   ("IRC R602.10.4.4", "IRC R602.3"), blocking=False),
+                   ("IRC R602.10.4.4", "IRC R602.3"), blocking=False,
+                   plain=SHEATHING),
     # Every cast-in STHD against the ESR-2920 Table 1 row it is installed at: stem,
     # embedment, end distance, clear span, the No. 4 bar, spacing (added 2026-11-20).
     PermitItemSpec("Cast-in strap hold-downs (ESR-2920)",
@@ -250,7 +257,8 @@ SYSTEMS_ITEMS: tuple[PermitItemSpec, ...] = (
     # told is an engineer's.
     PermitItemSpec("Freestanding deck lateral resistance",
                    ("structural.lateral_racking",),
-                   ("IRC R301.1.3", "IRC R507.9"), blocking=False),
+                   ("IRC R301.1.3", "IRC R507.9"), blocking=False,
+                   plain="Sway resistance of the freestanding deck"),
     # ** AND WHAT MAKES A FIXED BASE FIXED IS THE GROUND, WHICH IS A SECOND QUESTION AND
     # A BLOCKING ONE. ** The line above is about the column's SECTION carrying the base
     # moment — `deck_post`'s arithmetic, advisory because a leaning column in a braced
@@ -282,7 +290,8 @@ SYSTEMS_ITEMS: tuple[PermitItemSpec, ...] = (
     # lateral system at all while every drawing says it has one.
     PermitItemSpec("Roof diaphragm and shear panel load path",
                    ("structural.roof_diaphragm",),
-                   ("IBC 2018 §1604.4", "AWC SDPWS-2015 §4.2", "AWC SDPWS-2015 §4.3")),
+                   ("IBC 2018 §1604.4", "AWC SDPWS-2015 §4.2", "AWC SDPWS-2015 §4.3"),
+                   plain=LATERAL),
     # Added 2026-09-11 with the column reactions. A cast column fixed at its base
     # delivers an axial load AND a base moment into whatever it stands on, and where
     # that is a foundation WALL TOP the receiving concrete is graded by nobody here:
@@ -292,7 +301,8 @@ SYSTEMS_ITEMS: tuple[PermitItemSpec, ...] = (
     PermitItemSpec("Column reactions on a foundation wall top",
                    ("structural.column_on_wall_support",),
                    ("IRC R404.1.2", "ACI 318-19 §22.8.3", "ACI 318-19 §22.9",
-                    "ACI 318-19 §25.4.2")),
+                    "ACI 318-19 §25.4.2"),
+                   plain="Columns bearing on foundation walls"),
     # One line per `jurisdictions/engineered_items.ROWS` entry: blocking iff the kind has a
     # registered, non-deferred calculation, so no edit here when one lands.
     *engineered_permit_items(),
@@ -309,7 +319,8 @@ SYSTEMS_ITEMS: tuple[PermitItemSpec, ...] = (
                    ("IRC R404.4", "Allan Block Commercial Installation Manual Table 1.3")),
     PermitItemSpec("Roof framing outside the rafter span table",
                    ("structural.rafter_span",),
-                   ("IRC R802.4",), blocking=False),
+                   ("IRC R802.4",), blocking=False,
+                   plain=TRUSS_DESIGN),
     # The uplift and anchorage CAPACITY questions, hoisted out of coverage-only UNKNOWNs
     # (decision #64's refinement). The coverage rules — `structural.uplift_path_coverage`,
     # `mep.deck_equipment_support_coverage` — now PASS honestly under names that say what
@@ -319,7 +330,9 @@ SYSTEMS_ITEMS: tuple[PermitItemSpec, ...] = (
     # roof's heel, graded against the fabricator's published reactions.
     PermitItemSpec("Uplift connection capacity",
                    ("structural.uplift_capacity", "structural.truss_reactions"),
-                   ("IRC R802.11", "ASCE 7-16 §26-30"), blocking=False),
+                   ("IRC R802.11", "ASCE 7-16 §26-30"), blocking=False,
+                   plain="Truss uplift reactions and hold-down connections",
+                   closed_by="Truss supplier and engineer"),
     PermitItemSpec("Deck equipment anchorage capacity",
                    ("mep.deck_equipment_anchorage_capacity",),
                    ("IMC 301.15", "IMC 304.1", "ASCE 7-16 §29"), blocking=False),

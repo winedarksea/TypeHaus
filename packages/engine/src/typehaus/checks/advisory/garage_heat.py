@@ -14,6 +14,7 @@ from typehaus.checks._authoring import not_applicable as _na
 from typehaus.checks._authoring import passed as _pass
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
+from typehaus.jurisdictions.books import MINNESOTA
 from typehaus.model.enums import AlarmKind, Occupancy
 
 _CID = "advisory.garage_heat_alarm"
@@ -29,13 +30,15 @@ def garage_heat_alarm(ctx: CheckContext) -> list[Finding]:
         return [_na(_CID, "no room is a garage")]
     heat = {element.room: element.tag for element in ctx.plan.all_elements()
             if element.element_kind == "Alarm" and element.kind is AlarmKind.HEAT}
+    # Only Minnesota's text was read for this; another place's may ask for one.
+    read = " (beyond Minn. R. 1309 R314/R315)" if ctx.profile.adopts(MINNESOTA) else ""
     out: list[Finding] = []
     for garage in garages:
         if garage.tag in heat:
             out.append(_pass(_CID, f"{garage.tag} has heat detector {heat[garage.tag]} (owner "
-                                   "standard; no MN code line asks for one)", (garage.tag,)))
+                                   f"standard{read and '; no MN code line asks for one'})",
+                             (garage.tag,)))
         else:
             out.append(defect(_CID, f"garage {garage.tag} has no heat detector; the "
-                                    "owner's standard keeps one (beyond Minn. R. 1309 "
-                                    "R314/R315)", (garage.tag,)))
+                                    f"owner's standard keeps one{read}", (garage.tag,)))
     return out

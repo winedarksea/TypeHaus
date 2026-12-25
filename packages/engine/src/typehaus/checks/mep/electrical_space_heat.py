@@ -20,13 +20,14 @@ from typehaus.checks._authoring import failed, not_applicable, passed, unknown
 from typehaus.checks.mep.electrical_spa_geometry import _separated, _walls
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
+from typehaus.jurisdictions.books import NEC as NEC_BOOK
 from typehaus.model.enums import DeviceKind
 from typehaus.model.nec import NEC, cite
 
 _CID = "electrical.space_heat_circuit"
 
 
-@check(Tier.ADVISORY, _CID)
+@check(Tier.ADVISORY, _CID, requires=NEC_BOOK)
 def space_heat_circuit(ctx: CheckContext) -> list[Finding]:
     """Each fixed electric space-heating circuit: 125% (424.5), 30 A (424.4(B)), GFCI."""
     circuits = {c.tag: c for c in ctx.plan.library.circuits}

@@ -43,7 +43,7 @@ CONDENSATE_LADDER = (CONDENSATE_PREFERRED_IN_PER_FT, 0.1875, CONDENSATE_FLOOR_IN
 CONDENSATE_SHALLOW_PENALTY = 768.0
 CONDENSATE_SLOPE_BASIS = (
     f'condensate is laid at {CONDENSATE_SLOPE_IN_PER_FT:g}"/ft and goes as shallow as '
-    f'{CONDENSATE_SLOPE_FLOOR_IN_PER_FT:g}"/ft (IMC 2018 307.2.1, Minn. R. 1346.0050) only '
+    f'{CONDENSATE_SLOPE_FLOOR_IN_PER_FT:g}"/ft (IMC 2018 307.2.1) only '
     "where that clearly shortens the route (mep_condensate_routing_basis.md §4, §5)")
 
 

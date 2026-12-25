@@ -6,12 +6,12 @@ from __future__ import annotations
 import re
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
-from pathlib import Path
 from typing import TYPE_CHECKING
 
 from typehaus.emit.draw.elevation import FACE_NAMES
 from typehaus.emit.draw.model_memo import memo
 from typehaus.emit.draw.open_items import item_ref, open_cell
+from typehaus.emit.draw.place import drawn_place, house_preferences
 from typehaus.emit.draw.plan_labels import room_name
 from typehaus.emit.draw.view_index import view_index
 from typehaus.emit.draw.view_titles import storey_name, tag_words
@@ -48,7 +48,7 @@ class CodeFacts:
 
 
 def code_facts(model: ResolvedModel) -> CodeFacts:
-    return memo(model, "code facts", lambda: _code_facts(model))
+    return memo(model, ("code facts", drawn_place(model).name), lambda: _code_facts(model))
 
 
 def _code_facts(model: ResolvedModel) -> CodeFacts:
@@ -59,15 +59,8 @@ def _code_facts(model: ResolvedModel) -> CodeFacts:
     from typehaus.checks.code.residential.glazing import safety_glazing_clauses
     from typehaus.checks.registry import CheckContext
     from typehaus.model.enums import Occupancy
-    from typehaus.preferences import Preferences, load_preferences, resolve_profile
-    from typehaus.preferences.print_layout import PrintLayoutError
 
-    root = model.plan.source_root
-    try:
-        preferences = load_preferences(Path(root)) if root else Preferences()
-    except PrintLayoutError:
-        preferences = Preferences()
-    ctx = CheckContext(model.plan, model, preferences, resolve_profile(preferences))
+    ctx = CheckContext(model.plan, model, house_preferences(model), drawn_place(model))
     return CodeFacts(escape_openings(ctx), safety_glazing_clauses(ctx), garage_dwelling_doors(ctx),
                      frozenset(door.tag for door in designated_egress_doors(ctx)),
                      any(r.occupancy == Occupancy.GARAGE.value for r in model.rooms),

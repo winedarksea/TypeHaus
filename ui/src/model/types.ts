@@ -2302,4 +2302,5 @@ export interface Model {
   // Server-only diagnostics (→ state.py `model_json`) — absent from a CLI-written model.json.
   perf?: Record<string, number>;
   checksPending?: boolean;
+  notRun?: string[]; // one line per code book the place does not adopt; its checks did not run
 }

@@ -9,10 +9,12 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from typehaus.emit.draw.open_items import OpenItem, item_ref
+from typehaus.emit.draw.place import drawn_place
 from typehaus.emit.draw.schedules.component_words import join_words, material_name
 from typehaus.emit.draw.schedules.energy_items import RIM_JOIST
 from typehaus.emit.draw.typography import inches_fraction
 from typehaus.emit.draw.view_titles import sentence, storey_name
+from typehaus.jurisdictions import PrescriptiveEnvelope
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.construction_rim import RIM_BATT, RIM_FOAM
 from typehaus.resolve.model import ResolvedModel
@@ -38,19 +40,18 @@ class RimEdge:
         return pair_text(self.inside, self.outside) if self.inside else \
             f"R-{self.outside:.0f}" if self.said else "no insulation stated"
 
-    @property
-    def enough(self) -> bool:
+    def enough(self, envelope: PrescriptiveEnvelope) -> bool:
         """By the table's R, or by its U on the outside layers alone: the layers between
         joists are not credited with a U nobody worked out."""
-        from typehaus.checks.code.mn_energy_walls import CZ6_WOOD_WALL_U_MAX, meets_wood_wall_r
+        from typehaus.checks.code.mn_energy_walls import meets_wood_wall_r
 
-        return meets_wood_wall_r(self.inside, self.outside) \
-            or self.outside * CZ6_WOOD_WALL_U_MAX >= 1.0
+        return meets_wood_wall_r(envelope, self.inside, self.outside) \
+            or self.outside * (envelope.wall_u_max or 0.0) >= 1.0
 
 
 def rim_row(model: ResolvedModel, gaps: list[OpenItem], none: str) -> tuple[str, str, str]:
     """``none``: what the line prints with nothing stated at any edge."""
-    from typehaus.checks.code.mn_energy_walls import REQUIRED_R, REQUIRED_U
+    from typehaus.checks.code.mn_energy_walls import required_r, required_u
 
     edges = rim_edges(model)
     if not edges:
@@ -67,15 +68,16 @@ def rim_row(model: ResolvedModel, gaps: list[OpenItem], none: str) -> tuple[str,
         + (f"{', ' if len(alike) > 1 else ': '}{said}" if said else "")
         for (r, said), tags in alike.items())
     short: dict[str, list[str]] = {}
-    for edge in edges:
-        if not edge.enough:
+    envelope = drawn_place(model).climate
+    for edge in edges if envelope is not None else ():
+        if not edge.enough(envelope):
             short.setdefault(edge.r, []).append(edge.storey)
-    if not short:
+    if not short or envelope is None:
         return LABEL, value, "Design"
     found = join_words(f"{r} at the {_floors(tags)}" for r, tags in short.items())
     gaps.append(OpenItem(
         f"Rim joist: {found}. A floor's edge counts as wall (MN 1322 R202), which needs "
-        f"{REQUIRED_R}, or {REQUIRED_U}. Add insulation, or show the U-factor.",
+        f"{required_r(envelope)}, or {required_u(envelope)}. Add insulation, or show the U-factor.",
         "Designer", key=RIM_JOIST))
     return LABEL, f"{value}. Not shown to be enough, {item_ref(RIM_JOIST)}", "Designer"
 

@@ -16,7 +16,6 @@ from typehaus.checks.soil import (
     site_soil_bearing_psf,
     site_soil_class,
 )
-from typehaus.emit.draw.issue_status import SURVEY
 from typehaus.emit.draw.open_items import (
     PROJECT_DATA,
     house_address,
@@ -27,6 +26,7 @@ from typehaus.emit.draw.open_items import (
 from typehaus.emit.draw.site_metrics import building_heights, lot_area_ft2
 from typehaus.emit.draw.typography import feet_inches_8th
 from typehaus.emit.draw.view_titles import sentence, storey_name
+from typehaus.jurisdictions.plain_words import SURVEY
 from typehaus.model.enums import SLEEPING_OCCUPANCIES
 from typehaus.quantities import M_PER_IN
 

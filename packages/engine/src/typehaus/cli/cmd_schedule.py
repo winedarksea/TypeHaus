@@ -208,15 +208,15 @@ def inspections(
                  ("number", "issued", "expires", "code_edition", "nec_edition")
                  if getattr(permit, name)]
         console.print(f"[dim]permit: {'; '.join(parts)}[/dim]", soft_wrap=True)
-    # What the authority has NOT told you yet. Minn. R. 1300.0210 subp. 4 obliges them to
-    # state these at issuance, so an empty field is an open item and not a default.
+    # What the authority has NOT told you yet: an open item, not a default.
     unknown = sorted(
         f"{key}: {', '.join(n for n in ('window', 'lead_days') if getattr(one, n) is None)}"
         for key, one in authorities.items()
         if one.phone and (one.window is None or one.lead_days is None))
     if unknown:
-        console.print("[yellow]not published — ask at permit issuance "
-                      "(MN Rules 1300.0210 subp. 4):[/yellow]", soft_wrap=True)
+        rule = board.profile.rules.notice_times
+        console.print("[yellow]not published — ask at permit issuance"
+                      f"{rule and f' ({rule})'}:[/yellow]", soft_wrap=True)
         for line in unknown:
             console.print(f"  {line}", soft_wrap=True, markup=False)
     for record in board.inspections:

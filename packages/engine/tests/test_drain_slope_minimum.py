@@ -43,7 +43,7 @@ def test_the_minimum_is_a_quarter_inch_at_every_size() -> None:
     for nominal in _SIZES_IN:
         grade, citation = minimum_drain_slope_in_per_ft(inch(nominal).meters)
         assert grade == MIN_DRAIN_SLOPE_IN_PER_FT == 0.25, nominal
-        assert "4714" in citation and "708.0" in citation
+        assert "UPC" in citation and "708.0" in citation
         assert "P3005" not in citation
 
 
@@ -96,7 +96,7 @@ def test_drain_slope_emits_a_code_ref(catlin_plan) -> None:
     assert findings
     for finding in findings:
         assert finding.code_ref, finding.message
-        assert "4714" in finding.code_ref or "1346.0050" in finding.code_ref  # condensate: IMC
+        assert finding.code_ref.startswith(("UPC", "IMC")), finding.code_ref  # condensate: IMC
 
 
 def _resolved(plan):

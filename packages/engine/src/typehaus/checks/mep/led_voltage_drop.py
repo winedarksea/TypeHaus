@@ -12,13 +12,14 @@ from typehaus.checks._authoring import defect, not_applicable, passed, unknown
 from typehaus.checks.mep.led_gear_access import driver_fed_lights, led_standard
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
+from typehaus.jurisdictions.books import NEC as NEC_BOOK
 from typehaus.resolve.led_leads import lead_drop_pct
 
 _CID = "electrical.led_voltage_drop"
 _FT = 0.3048
 
 
-@check(Tier.ADVISORY, _CID)
+@check(Tier.ADVISORY, _CID, requires=NEC_BOOK)
 def led_voltage_drop(ctx: CheckContext) -> list[Finding]:
     if not any(el.element_kind == "LightRun" for el in driver_fed_lights(ctx.plan)):
         return [not_applicable(_CID, "no light run is fed at 24 V")]

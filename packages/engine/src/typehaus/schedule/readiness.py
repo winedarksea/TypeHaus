@@ -273,7 +273,7 @@ def make_ready(model: Any, work_items: Any, tasks_state: Any, inspections_state:
             build_visits(work_items, visits_state, specs, costs_state,
                          {slug: entry.status for slug, entry
                           in getattr(tasks_state, "entries", {}).items()},
-                         holidays=Calendar.of(tasks_state).holidays)),
+                         holidays=Calendar.of(tasks_state).holidays, locate=profile.locate)),
         model)
     inspections = inspection_readiness(specs, inspections_state, visits, findings, model,
                                        frozenset(item.id for item in extras), set_aside)

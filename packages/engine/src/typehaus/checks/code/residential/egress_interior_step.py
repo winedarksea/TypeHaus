@@ -8,10 +8,14 @@ The floor is read off the doorway assembly's ``adjacent_floors``, never assumed.
 
 from __future__ import annotations
 
+from typehaus.jurisdictions.books import MINNESOTA
 from typehaus.quantities import inch
 
 EGRESS_INTERIOR_STEP = inch(1.5)
 OTHER_INTERIOR_STEP = inch(7.75)
+#: Said where the place has not adopted Minnesota's R311.3.2, the only text of it read here.
+OTHER_DOORS_UNREAD = ("R311.3.2, for a door that is not the egress door, is read here only as "
+                      "a state amendment this place does not adopt")
 
 
 def interior_step_verdict(ctx, opening, threshold_m: float, egress: bool):
@@ -30,6 +34,11 @@ def interior_step_verdict(ctx, opening, threshold_m: float, egress: bool):
                             "(R311.7.6 exception, code.R311_7_6_door_at_stair_head)")
         return "unknown", "interior finished floor is missing"
     step = threshold_m - interior.surface_m
+    if not egress and not ctx.profile.adopts(MINNESOTA):
+        said = f'threshold {step / .0254:.2f}" over the interior floor'
+        if step <= EGRESS_INTERIOR_STEP.meters + 1e-6:
+            return "pass", f"{said} (within the egress door's 1.50\", R311.3.1)"
+        return "unknown", f"{said}; {OTHER_DOORS_UNREAD}"
     limit = (EGRESS_INTERIOR_STEP if egress else OTHER_INTERIOR_STEP).meters
     rule = "R311.3.1, egress" if egress else "MN R311.3.2"
     text = (f'threshold {step / .0254:.2f}" over the interior floor '

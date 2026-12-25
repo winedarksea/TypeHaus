@@ -5,6 +5,8 @@ from __future__ import annotations
 from importlib import import_module
 
 from typehaus.findings import HouseInputError
+from typehaus.jurisdictions.books import IRC, TITLES
+from typehaus.jurisdictions.books import NEC as NEC_BOOK
 from typehaus.jurisdictions.profile import JurisdictionProfile
 from typehaus.model.nec import NEC
 
@@ -46,6 +48,11 @@ def refuse_other_editions(profile: JurisdictionProfile) -> None:
     wrong = [f"{name} = {getattr(profile, name)!r} (this engine applies {applied!r})"
              for name, applied in APPLIED_EDITIONS.items()
              if getattr(profile, name) not in (None, "", applied)]
+    wrong += [f"books = {book!r} (this engine has {', '.join(TITLES)})"
+              for book in profile.books if book not in TITLES]
+    wrong += [f"{name} is stated and books does not list {book!r}"
+              for name, book in (("irc_year", IRC), ("nec_edition", NEC_BOOK))
+              if getattr(profile, name) and book not in profile.books]
     if wrong:
         raise UnsupportedEdition(
             f"jurisdiction profile {profile.name!r} adopts a code edition this engine does "

@@ -26,11 +26,12 @@ from __future__ import annotations
 from typehaus.checks.code.residential._common import SF_PER_M2
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, failed, not_applicable, passed, unknown
+from typehaus.jurisdictions.books import MINNESOTA
 from typehaus.model.enums import Service
 
 CID, CODE = "code.MN_1346_0501_makeup_air", "Minn. R. 1346.0501 Table 501.4.1"
 #: Every table value below read 2026-12-19 at https://www.revisor.mn.gov/rules/1346.0501/
-_COMBUSTION = frozenset({"natural_gas", "propane", "oil", "wood"})
+COMBUSTION = frozenset({"natural_gas", "propane", "oil", "wood"})
 _FACTOR = {"A": 0.15, "B": 0.09, "C": 0.06, "D": 0.03}
 _DRYER_CFM = 135.0
 _LARGEST = 0.80
@@ -120,7 +121,7 @@ def _no_exhaust_scope(ctx: CheckContext) -> Finding | None:
     return None
 
 
-@check(Tier.CODE, CID)
+@check(Tier.CODE, CID, requires=MINNESOTA)
 def makeup_air(ctx: CheckContext) -> list[Finding]:
     """Table 501.4.1's makeup-air demand from the hood, the dryer and the floor area."""
     from typehaus.resolve.conditioned_area import conditioned_floor_area
@@ -134,7 +135,7 @@ def makeup_air(ctx: CheckContext) -> list[Finding]:
     types = {t.tag: t for t in plan.library.equipment_types}
     burners = [types[e.type_ref] for e in plan.all_elements()
                if e.element_kind == "Equipment" and e.type_ref in types
-               and types[e.type_ref].fuel in _COMBUSTION]
+               and types[e.type_ref].fuel in COMBUSTION]
     column = _column(burners)
     if column is None:
         return [unknown(CID, "a fuel-burning appliance's type states no venting category, so "

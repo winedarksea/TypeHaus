@@ -15,6 +15,7 @@ from collections import defaultdict
 
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result, advisory, not_applicable, passed, unknown
+from typehaus.jurisdictions.books import IMC
 from typehaus.quantities import M_PER_IN
 
 _ENDS = "mep.duct_terminations"
@@ -34,7 +35,7 @@ def _missing(cid: str) -> list[Finding]:
                     fix="declare one DuctStandard (decision #114)")]
 
 
-@check(Tier.ADVISORY, _ENDS)
+@check(Tier.ADVISORY, _ENDS, requires=IMC)
 def duct_terminations(ctx: CheckContext) -> list[Finding]:
     from typehaus.resolve.duct_terminations import end_landings
 
@@ -61,7 +62,7 @@ def duct_terminations(ctx: CheckContext) -> list[Finding]:
     return out
 
 
-@check(Tier.ADVISORY, _SUPPORTS)
+@check(Tier.ADVISORY, _SUPPORTS, requires=IMC)
 def duct_supports(ctx: CheckContext) -> list[Finding]:
     if not ctx.model.ducts:
         return [not_applicable(_SUPPORTS, "no duct runs")]
@@ -105,7 +106,7 @@ def duct_supports(ctx: CheckContext) -> list[Finding]:
     return out
 
 
-@check(Tier.ADVISORY, _GAUGE)
+@check(Tier.ADVISORY, _GAUGE, requires=IMC)
 def duct_gauge(ctx: CheckContext) -> list[Finding]:
     round_runs = [d for d in ctx.model.ducts if d.diameter_m is not None
                   and d.material != "flex"]

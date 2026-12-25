@@ -23,6 +23,7 @@ from typehaus.checks._authoring import unknown as _unknown
 from typehaus.checks.mep.plumbing_common import _M_TO_FT, VERTICAL_PLAN_FT, no_drainage
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
+from typehaus.jurisdictions.books import UPC
 from typehaus.quantities import M_PER_IN
 
 #: The section that governs a drain's changes in direction, and a companion to the grade
@@ -32,10 +33,10 @@ from typehaus.quantities import M_PER_IN
 #: **ch. 4714, not IRC P3005.3.** Minn. R. 1309.0010 subp. 3.D deletes IRC chapters 25-33
 #: and P3005 is in chapter 30; what governs a drain's offsets in Minnesota is the UPC as
 #: adopted. ``resolve/mep_slope.py`` carries the same correction for the grade half.
-_OFFSET_CODE = "MN Plumbing Code (ch. 4714) 706.3"
+_OFFSET_CODE = "UPC 2018 706.3"
 
 
-@check(Tier.CODE, "mep.drain_offset_geometry")
+@check(Tier.CODE, "mep.drain_offset_geometry", requires=UPC)
 def drain_offset_geometry(ctx: CheckContext) -> list[Finding]:
     """A sloped drain segment must be a fitting somebody can buy, not a drop drawn slanted.
 

@@ -16,11 +16,12 @@ from __future__ import annotations
 from typehaus.checks._authoring import failed, not_applicable, passed, unknown
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
+from typehaus.jurisdictions.books import IMC
 from typehaus.resolve.linesets import lineset_standard
 
 _LIMITS = "mep.lineset_limits"
 _REACH = "mep.lineset_reach"
-_CODE = "MN Mechanical Code (Minn. R. 1346.0050, IMC 2018) 304.1 (manufacturer's instructions)"
+_CODE = "IMC 2018 304.1 (manufacturer's instructions)"
 _FT = 0.3048
 
 
@@ -35,7 +36,7 @@ def _limits_of(ctx: CheckContext, outdoor_tag: str | None):
     return getattr(product, "refrigerant_limits", None)
 
 
-@check(Tier.CODE, _LIMITS)
+@check(Tier.CODE, _LIMITS, requires=IMC)
 def lineset_limits(ctx: CheckContext) -> list[Finding]:
     linesets = getattr(ctx.model, "linesets", [])
     if not linesets:
@@ -97,7 +98,7 @@ def lineset_limits(ctx: CheckContext) -> list[Finding]:
     return out
 
 
-@check(Tier.CODE, _REACH)
+@check(Tier.CODE, _REACH, requires=IMC)
 def lineset_reach(ctx: CheckContext) -> list[Finding]:
     heads = [el for el in ctx.plan.all_elements()
              if el.element_kind == "Equipment" and getattr(el, "outdoor_ref", None)]

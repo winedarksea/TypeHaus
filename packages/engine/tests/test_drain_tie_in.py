@@ -163,10 +163,10 @@ def test_no_drains_is_not_applicable(catlin_plan, catlin_model_ro) -> None:
     assert findings[0].result is Result.NOT_APPLICABLE
 
 
-def test_it_cites_chapter_4714_not_the_irc(catlin_plan, catlin_model_ro) -> None:
+def test_it_cites_the_upc_not_the_irc(catlin_plan, catlin_model_ro) -> None:
     findings = drain_tie_in(check_context(plan=catlin_plan, model=catlin_model_ro))
     for finding in findings:
-        assert finding.code_ref == "MN Plumbing Code (ch. 4714) 706.3"
+        assert finding.code_ref == "UPC 2018 706.3"
 
 
 def test_it_joins_the_existing_permit_item_rather_than_adding_one() -> None:

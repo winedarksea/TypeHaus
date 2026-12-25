@@ -25,14 +25,15 @@ from typehaus.checks._authoring import passed as _pass
 from typehaus.checks.mep.plumbing_common import no_water
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
+from typehaus.jurisdictions.books import UPC
 from typehaus.model.enums import PipeAccessoryKind, PipeSystem, Service
 from typehaus.model.fixture_class import HYDRANTS
 from typehaus.model.placeable_symbols.symbol_classes import fixture_class
 
 _SUPPLY_SYSTEMS = (PipeSystem.WATER_COLD.value, PipeSystem.WATER_HOT.value)
-_SHUTOFF_CODE = "MN Plumbing Code (ch. 4714) 606.2, 606.6"
-_BACKFLOW_CODE = "MN Plumbing Code (ch. 4714) 603.0, 603.5.7"
-_ARRESTOR_CODE = "MN Plumbing Code (ch. 4714) 609.10"
+_SHUTOFF_CODE = "UPC 2018 606.2, 606.6"
+_BACKFLOW_CODE = "UPC 2018 603.0, 603.5.7"
+_ARRESTOR_CODE = "UPC 2018 609.10"
 
 
 def _has_supply(ctx: CheckContext) -> bool:
@@ -54,7 +55,7 @@ def _named(device) -> str:
     return f"{device.tag} ({device.model})" if device.model else device.tag
 
 
-@check(Tier.CODE, "mep.main_shutoff")
+@check(Tier.CODE, "mep.main_shutoff", requires=UPC)
 def main_shutoff(ctx: CheckContext) -> list[Finding]:
     """UPC 606.2 / 606.6 — one fullway valve on the supply, and it has to be accessible.
 
@@ -90,7 +91,7 @@ def main_shutoff(ctx: CheckContext) -> list[Finding]:
                        "declared accessible", (main.tag,), code=_SHUTOFF_CODE)]
 
 
-@check(Tier.CODE, "mep.backflow_prevention")
+@check(Tier.CODE, "mep.backflow_prevention", requires=UPC)
 def backflow_prevention(ctx: CheckContext) -> list[Finding]:
     """UPC 603.0 — cross-connection control, graded per connection rather than per device.
 
@@ -185,7 +186,7 @@ def backflow_prevention(ctx: CheckContext) -> list[Finding]:
     return out
 
 
-@check(Tier.CODE, "mep.water_hammer_arrestor")
+@check(Tier.CODE, "mep.water_hammer_arrestor", requires=UPC)
 def water_hammer_arrestor(ctx: CheckContext) -> list[Finding]:
     """UPC 609.10 — an arrestor on each supply feeding a quick-closing valve.
 

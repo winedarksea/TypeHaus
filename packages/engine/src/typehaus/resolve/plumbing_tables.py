@@ -14,7 +14,9 @@ from typehaus.quantities import M_PER_IN
 
 _C = FixtureClass
 
-# MN Plumbing Code Table 702.1 (private). A tub-shower is one fixture, valued as a tub, and a
+# UPC 2018 Table 702.1 (private), as Minn. R. 4714.0702 reprints it (read). The model table was
+# not read: every row but the floor drain, and note 2 below, match a UPC excerpt King County,
+# Washington, publishes with no edition named. A tub-shower is one fixture, valued as a tub, and a
 # wall-hung closet or lavatory as any other: the table values the fixture, not its mounting.
 DFU_BY_CLASS: dict[FixtureClass, float] = {
     _C.WATER_CLOSET: 3.0,  # 1.6 gpf gravity tank
@@ -34,7 +36,7 @@ DFU_BY_CLASS: dict[FixtureClass, float] = {
 
 # Minimum drain size by fixture, applied over Table 703.2's capacity row. 710.1: no water
 # closet discharges to a drain under 3" (the table alone would put a 3 DFU closet on 2").
-# Table 702.1 note 2 (MN 4714.0702): a laundry tub/utility sink, kitchen sink or dishwasher
+# Table 702.1 note 2: a laundry tub/utility sink, kitchen sink or dishwasher
 # takes a 2" minimum drain. Only fixtures a rule names appear; no row means no floor.
 MINIMUM_DRAIN_IN_BY_CLASS: dict[FixtureClass, float] = {
     _C.WATER_CLOSET: 3.0,
@@ -56,7 +58,8 @@ DRAIN_BRANCH_CAPACITY_DFU: tuple[tuple[float, float], ...] = (
     (4.0, 216.0),
 )
 
-# MN Plumbing Code Table 1002.2: max trap-arm length (inches) by trap-arm size (inches).
+# UPC 2018 Table 1002.2: max trap-arm length (inches) by trap-arm size (inches). Read in
+# Nevada's 2018 UPC on UpCodes; Minn. R. 4714.1002 amends 1002.2's words, not the table.
 TRAP_ARM_MAX_IN: dict[float, float] = {
     1.25: 30.0,
     1.5: 42.0,
@@ -68,9 +71,10 @@ TRAP_ARM_MAX_IN: dict[float, float] = {
 
 # MN Plumbing Code 908 (2018 UPC, Minn. R. 4714.0050) wet venting. Sources: 908.2.x text per
 # IAPMO TIA UPC-001-12 (908.2.1 where permitted, .1 vent connection, .2 size, .3 trap arm,
-# .4 water closet last, .5 additional fixtures); 908.2.2 as quoted and applied to the ENTIRE
-# wet vent by MN Plumbing Board PB0225 (2026-02-24); 908.1 as summarized on MN DLI's
-# "Vertical Wet Venting" sheet (1/22). Horizontal: ≥2" for ≤4 DFU, ≥3" for ≥5 DFU.
+# .4 water closet last, .5 additional fixtures); 908.2.2's sizes as quoted by MN Plumbing Board
+# PB0225 (2026-02-24). That the size holds for the ENTIRE wet vent is the Board's own reading,
+# which says the model text admits another (``LocalRules.wet_vent``); 908.1 as summarized on
+# MN DLI's "Vertical Wet Venting" sheet (1/22). Horizontal: ≥2" for ≤4 DFU, ≥3" for ≥5 DFU.
 # Vertical: upper fixtures 1-2 DFU, ≤4 fixtures, one storey, ≤6 ft developed, each section
 # one size over the larger of the upper fixture's waste and the Table 703.2 size for its
 # sum, never under 2". 908.1.1's per-section split is graded on the whole section.
@@ -79,6 +83,8 @@ WET_VENT_VERTICAL_MAX_IN = 72.0
 WET_VENT_VERTICAL_MAX_FIXTURES = 4
 WET_VENT_VERTICAL_UPPER_DFU_MAX = 2.0
 WET_VENT_MIN_IN = 2.0
+#: How a refusal resting on the Board's whole-length reading ends.
+WHOLE_LENGTH_READING = "whole length (PB0225)"
 #: A bathroom group (UPC 204.0): water closet, lavatories, bath/shower, bidet, floor drain.
 #: Horizontal wet venting admits no other fixture (908.2.1).
 BATHROOM_GROUP: frozenset[FixtureClass] = BATHING | {_C.WATER_CLOSET, _C.LAVATORY, _C.BIDET,

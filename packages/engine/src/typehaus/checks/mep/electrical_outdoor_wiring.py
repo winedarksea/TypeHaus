@@ -17,6 +17,7 @@ from typehaus.checks._authoring import not_applicable, passed, unknown
 from typehaus.checks.mep.electrical_grounding import building_of_tag, storey_of
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
+from typehaus.jurisdictions.books import NEC as NEC_BOOK
 from typehaus.model.nec import NEC, cite
 
 _CID = "electrical.outdoor_branch_wiring"
@@ -43,7 +44,7 @@ def _material(run) -> str:
     return getattr(run.material, "value", run.material)
 
 
-@check(Tier.ADVISORY, _CID)
+@check(Tier.ADVISORY, _CID, requires=NEC_BOOK)
 def outdoor_branch_wiring(ctx: CheckContext) -> list[Finding]:
     """Each circuit leaving its building: a drawn 225.10 method, or UNKNOWN."""
     storeys = storey_of(ctx)

@@ -55,9 +55,10 @@ export function runStoreEventTests(): void {
   // Checks for the revision on screen patch findings in place; a newer one reloads.
   const findings = [{ severity: "error", message: "R311 riser" }];
   const same = harness({ model: { revision: "r7", findings: [], ok: true, checksPending: true } });
-  same.fire({ type: "checks", revision: "r7", ok: false, findings } as EngineEvent);
-  const patched = same.state.model as { findings: unknown[]; ok: boolean; checksPending: boolean };
-  assert(patched.findings.length === 1 && patched.ok === false && patched.checksPending === false,
+  same.fire({ type: "checks", revision: "r7", ok: false, findings, notRun: ["no book"] } as EngineEvent);
+  const patched = same.state.model as { findings: unknown[]; ok: boolean; checksPending: boolean; notRun: string[] };
+  assert(patched.findings.length === 1 && patched.ok === false && patched.checksPending === false
+    && patched.notRun[0] === "no book",
     "checks for the shown revision patch findings without a reload");
   assert(same.reloaded.length === 0, "no GET /model for a same-revision checks event");
   const behind = harness({ model: { revision: "r7", findings: [] } });

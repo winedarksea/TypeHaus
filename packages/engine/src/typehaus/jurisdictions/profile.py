@@ -9,6 +9,10 @@ statement a claim rather than a hope.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from typing import overload
+
+from typehaus.jurisdictions.books import MODEL_BOOKS
+from typehaus.jurisdictions.local_rules import LocalRules, LocateRule
 
 
 @dataclass(frozen=True)
@@ -36,6 +40,10 @@ class PermitItemSpec:
     # The line is for a thing few houses have (a spa): where its checks ran and found none of it,
     # it is not listed. Any other line nothing answered reads UNKNOWN.
     when_found: bool = False
+    # The line in the words a homeowner or inspector uses, where the label is not in them.
+    plain: str = ""
+    # Who settles the line, and when, where it is not the designer before the permit.
+    closed_by: str = ""
 
 
 @dataclass(frozen=True)
@@ -96,6 +104,18 @@ class PrescriptiveEnvelope:
     # exemption for ONE side-hinged opaque door of 24 sf or less, which is why an opaque
     # exterior leaf that states nothing is not reported as a gap.
     door_u_max: float
+    # The climate zone, and the harsher one the place also holds. A rule scoped to a zone reads
+    # UNKNOWN where neither this nor the table names one.
+    zone: str = ""
+    neighbour_zone: str = ""
+    # The wood-frame wall row: (cavity R, continuous R) pairs, any one passing, or the wall's U.
+    wall_options: tuple[tuple[float, float], ...] = ()
+    wall_u_max: float | None = None
+    # The most a blower door may read, in air changes an hour at 50 Pa.
+    ach50_max: float | None = None
+    # The energy code by name, and its table as a sheet names it.
+    code: str = ""
+    table: str = "the energy code's prescriptive table (IRC N1102.1.2)"
 
 
 @dataclass(frozen=True)
@@ -110,6 +130,12 @@ class JurisdictionProfile:
     effective_date: str
     irc_base: str
     coverage_statement: str
+    # The code books the place adopts (``jurisdictions.books``). A rule read from any other book
+    # does not run, and the report says so.
+    books: tuple[str, ...] = MODEL_BOOKS
+    # (a model code citation, the state's words for it). The longest entry a citation starts
+    # with is swapped, so ("UPC 2018", ...) renames the book and a fuller entry one section.
+    citations: tuple[tuple[str, str], ...] = ()
     # The editions adopted, as the rules read them (``registry.APPLIED_EDITIONS``). ``irc_base``,
     # ``nec_base`` and ``asce_edition`` are the words the cover prints for the same facts.
     irc_year: int | None = None
@@ -181,6 +207,24 @@ class JurisdictionProfile:
     seal_certification: str | None = None
     # The rule under which the building official may approve a deferred submittal.
     deferral_rule: str = ""
+    # What the place's own book adds, by subject, and its one-call law. ``None`` dates no ticket.
+    rules: LocalRules = LocalRules()
+    locate: LocateRule | None = None
+    # The view ids of the forms the place itself asks for. Any other place's set leaves them out.
+    forms: tuple[str, ...] = ()
+
+    def adopts(self, book: str) -> bool:
+        return book in self.books
+
+    @overload
+    def cite(self, ref: str) -> str: ...
+    @overload
+    def cite(self, ref: None) -> None: ...
+    def cite(self, ref: str | None) -> str | None:
+        """A model code citation in this place's words; one it has no words for, as it is."""
+        found = max((row for row in self.citations if ref and ref.startswith(row[0])),
+                    key=lambda row: len(row[0]), default=None)
+        return ref if ref is None or found is None else found[1] + ref[len(found[0]):]
 
     def permit_check_ids(self) -> frozenset[str]:
         return frozenset(cid for item in self.permit_items for cid in item.check_ids)

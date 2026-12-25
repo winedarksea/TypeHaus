@@ -31,6 +31,7 @@ from typehaus.checks.mep.electrical import _counts_toward_210_52
 from typehaus.checks.mep.electrical_code import _room_of
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
+from typehaus.jurisdictions.books import NEC as NEC_BOOK
 from typehaus.model.enums import Occupancy
 from typehaus.model.fixture_class import LAUNDRY_MACHINES
 from typehaus.model.nec import NEC, cite
@@ -72,7 +73,7 @@ def _receptacles(ctx: CheckContext, *, height_limit: bool = True):
     return out
 
 
-@check(Tier.CODE, "electrical.laundry_receptacle")
+@check(Tier.CODE, "electrical.laundry_receptacle", requires=NEC_BOOK)
 def laundry_receptacle(ctx: CheckContext) -> list[Finding]:
     """210.52(F): each laundry area has a receptacle."""
     cid, code = "electrical.laundry_receptacle", cite(NEC.LAUNDRY_RECEPTACLE)
@@ -111,7 +112,7 @@ def _centreline_m(polygon) -> float:
     return quarter + math.sqrt(max(quarter * quarter - polygon.area, 0.0))
 
 
-@check(Tier.CODE, "electrical.hallway_receptacle")
+@check(Tier.CODE, "electrical.hallway_receptacle", requires=NEC_BOOK)
 def hallway_receptacle(ctx: CheckContext) -> list[Finding]:
     """210.52(H): a hallway 10 ft or longer has a receptacle."""
     cid, code = "electrical.hallway_receptacle", cite(NEC.HALLWAY_RECEPTACLE)
@@ -165,7 +166,7 @@ def _foyer_breaks(ctx: CheckContext, ring: list, room) -> list[tuple[float, floa
     return room_perimeter.merged_intervals(out, room_perimeter.perimeter_length(ring))
 
 
-@check(Tier.CODE, "electrical.foyer_receptacle")
+@check(Tier.CODE, "electrical.foyer_receptacle", requires=NEC_BOOK)
 def foyer_receptacle(ctx: CheckContext) -> list[Finding]:
     """210.52(I): a foyer over 60 sq ft has a receptacle on each wall space of 3 ft or more."""
     from typehaus.checks.mep.electrical_wall_space import floor_line_ring
@@ -220,7 +221,7 @@ def foyer_receptacle(ctx: CheckContext) -> list[Finding]:
     return out
 
 
-@check(Tier.CODE, "electrical.outdoor_front_back_receptacles")
+@check(Tier.CODE, "electrical.outdoor_front_back_receptacles", requires=NEC_BOOK)
 def outdoor_front_back_receptacles(ctx: CheckContext) -> list[Finding]:
     """210.52(E)(1): a receptacle at the front and back, at most 6 1/2 ft above grade."""
     from typehaus.checks.mep.electrical_outdoor import _dwelling_storeys

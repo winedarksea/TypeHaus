@@ -30,6 +30,7 @@ from typehaus.checks.structural._mn_r404_1_table import SOIL_GROUP_PCF, top_of_w
 from typehaus.checks.structural.foundation import _unbalanced_fill_ft, _wall_height_ft
 from typehaus.findings import Finding
 from typehaus.joints.wall_top import STATION_REACH_M, in_span
+from typehaus.jurisdictions.books import MINNESOTA
 
 _CID = "code.MN_1309_0404_wall_top"
 _CODE = "Minn. R. 1309.0404"
@@ -231,7 +232,7 @@ def _parallel(ctx, run, reaction_plf, blocking_in, connectors, anchors) -> tuple
     return ok, short
 
 
-@check(Tier.CODE, _CID)
+@check(Tier.CODE, _CID, requires=MINNESOTA)
 def foundation_wall_top(ctx: CheckContext) -> list[Finding]:
     """Each backfilled foundation wall carrying a floor, against Table R404.1(1)."""
     from typehaus.hardware.config import DEFAULT_HARDWARE_TAKEOFF_CONFIG as config

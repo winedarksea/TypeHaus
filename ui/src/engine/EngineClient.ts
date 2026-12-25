@@ -112,7 +112,7 @@ export type EngineEvent =
   // The source writeback queue drained: every accepted edit is on disk.
   | { type: "saved"; revision: string }
   // The background check tier landed for `revision`.
-  | { type: "checks"; revision: string; ok: boolean; findings: WireFinding[] }
+  | { type: "checks"; revision: string; ok: boolean; findings: WireFinding[]; notRun?: string[] }
   | { type: "review-baseline"; baseline_id: string | null }; // marked or cleared
 
 export type EngineArtifact = "ifc" | "glb" | "permit_pdf";

@@ -32,6 +32,7 @@ import re
 from typehaus.checks._authoring import failed, not_applicable, passed, unknown
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
+from typehaus.jurisdictions.books import NEC as NEC_BOOK
 from typehaus.model.ampacity import ampacity, termination_column
 from typehaus.model.enums import Service
 from typehaus.model.fixture_class import FixtureClass
@@ -82,7 +83,7 @@ def _storage_gallons(ctx: CheckContext, consumers: list) -> tuple[bool, float | 
     return False, None
 
 
-@check(Tier.ADVISORY, _CID)
+@check(Tier.ADVISORY, _CID, requires=NEC_BOOK)
 def continuous_load_circuit(ctx: CheckContext) -> list[Finding]:
     """Each circuit's breaker against 125% of its connected load; ranges against 210.19(C)."""
     from typehaus.takeoff.service_load import _bucket, _connected_va
@@ -167,7 +168,7 @@ def _receptacle_amps(nema: str | None) -> int | None:
     return int(match.group(1)) if match else None
 
 
-@check(Tier.ADVISORY, _REC_CID)
+@check(Tier.ADVISORY, _REC_CID, requires=NEC_BOOK)
 def single_receptacle_rating(ctx: CheckContext) -> list[Finding]:
     """210.21(B)(1): a lone receptacle on an individual circuit is rated >= the breaker."""
     code = cite(NEC.SINGLE_RECEPTACLE)
@@ -217,7 +218,7 @@ def _allowed(breaker: int) -> tuple[int, ...] | None:
     return _TABLE_210_21_B_3.get(breaker, ())
 
 
-@check(Tier.ADVISORY, _MULTI_CID)
+@check(Tier.ADVISORY, _MULTI_CID, requires=NEC_BOOK)
 def multi_receptacle_rating(ctx: CheckContext) -> list[Finding]:
     """210.21(B)(3) / 210.22: each receptacle on a multi-receptacle circuit fits the table."""
     code = cite(NEC.MULTI_RECEPTACLE, NEC.INDIVIDUAL_CIRCUIT)
@@ -268,7 +269,7 @@ FASTENED_MIXED_MAX = 0.50  # 210.23(B)(2)
 _SMALL_CIRCUITS = (15, 20)
 
 
-@check(Tier.ADVISORY, _LOADS_CID)
+@check(Tier.ADVISORY, _LOADS_CID, requires=NEC_BOOK)
 def permissible_loads(ctx: CheckContext) -> list[Finding]:
     """210.23(B): cord-and-plug equipment <= 80%, fastened <= 50% on a mixed 15/20 A circuit."""
     from typehaus.takeoff.service_load import _connected_va

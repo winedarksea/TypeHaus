@@ -25,6 +25,7 @@ from typehaus.checks._authoring import defect, not_applicable, passed, unknown
 from typehaus.checks.mep.electrical_working_space import AUTOMATIC_ONLY_CONTROLS
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
+from typehaus.jurisdictions.books import NEC as NEC_BOOK
 from typehaus.model.enums import DeviceKind, Occupancy
 from typehaus.model.nec import NEC, cite
 
@@ -66,7 +67,7 @@ def _closet_door(door, room: str, doors_of: dict[str, set[str]]) -> bool:
     return bool(beyond) and all(doors_of[tag] == {door.tag} for tag in beyond)
 
 
-@check(Tier.ADVISORY, _CID)
+@check(Tier.ADVISORY, _CID, requires=NEC_BOOK)
 def equipment_space_lighting(ctx: CheckContext) -> list[Finding]:
     """Each room with serviced equipment has a switched light, a control per door, a light near."""
     from shapely.geometry import Point, Polygon

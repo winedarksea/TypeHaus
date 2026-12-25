@@ -22,6 +22,7 @@ from typehaus.checks._authoring import by_result
 from typehaus.checks.mep.electrical_panel_space import _hits, _wall_prisms, _windows
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
+from typehaus.jurisdictions.books import NEC as NEC_BOOK
 from typehaus.model.enums import DeviceKind
 from typehaus.model.nec import NEC, cite
 
@@ -41,7 +42,7 @@ def _room_tag(ctx: CheckContext, obj) -> str | None:
     return None if room is None else room.tag
 
 
-@check(Tier.CODE, _LIGHT_CID)
+@check(Tier.CODE, _LIGHT_CID, requires=NEC_BOOK)
 def working_space_lighting(ctx: CheckContext) -> list[Finding]:
     """110.26(D): an indoor panel's working space is lit, not by automatic control alone."""
     code = cite(NEC.WORKING_ILLUMINATION)
@@ -92,7 +93,7 @@ def working_space_lighting(ctx: CheckContext) -> list[Finding]:
     return out
 
 
-@check(Tier.CODE, _OUT_CID)
+@check(Tier.CODE, _OUT_CID, requires=NEC_BOOK)
 def outdoor_working_space(ctx: CheckContext) -> list[Finding]:
     """110.26(E)(2): outdoor service equipment's dedicated space and (A) zone are clear."""
     from typehaus.checks.integrity.clear_zones import obstruction_prisms

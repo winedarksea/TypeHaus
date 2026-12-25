@@ -129,7 +129,7 @@ def _with_soffit(ctx, roof_tag, **fields):
     elements = [*ctx.plan.all_elements(), soffit]
     plan = _PlanWithEaveRatings(ctx.plan, {})
     plan.all_elements = lambda: iter(elements)
-    return SimpleNamespace(plan=plan, model=ctx.model)
+    return SimpleNamespace(plan=plan, model=ctx.model, profile=ctx.profile)
 
 
 def test_a_free_standing_vented_soffit_vents_only_the_roof_it_runs_along(catlin_ctx):

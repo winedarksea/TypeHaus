@@ -9,9 +9,9 @@ from typehaus.emit.draw.braced_wall_garage import garage_items
 from typehaus.emit.draw.braced_wall_nailing import nailing_items
 from typehaus.emit.draw.braced_wall_portal_bolts import bolt_items
 from typehaus.emit.draw.braced_wall_portals import portal_items
-from typehaus.emit.draw.issue_status import BRACING
 from typehaus.emit.draw.open_items import OpenItem
 from typehaus.emit.draw.view_titles import storey_name
+from typehaus.jurisdictions.plain_words import BRACING
 from typehaus.resolve.model import ResolvedModel
 
 if TYPE_CHECKING:

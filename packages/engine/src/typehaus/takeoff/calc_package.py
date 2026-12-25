@@ -79,6 +79,8 @@ class PackageInputs:
     #: The permit gate as it stands, when the caller ran it. ``None`` is honest — the cover
     #: then says the gate was not evaluated rather than implying it opened.
     checklist: object = None
+    #: One line per code book the place does not adopt, naming the checks that did not run.
+    not_run: tuple[str, ...] = ()
     notes_dir: str = "notes/"
     #: File names in the house's ``notes/``; a cited note outside it is named as an engine
     #: verification. ``None``: not looked, so every citation prints as a note.

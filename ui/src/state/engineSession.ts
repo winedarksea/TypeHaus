@@ -242,7 +242,7 @@ export function handleEvent(
       // the model is behind and a fetch brings findings with it.
       const model = get().model;
       if (model && model.revision === e.revision) {
-        set({ model: { ...model, findings: normalizeFindings(e.findings, model), ok: e.ok, checksPending: false } });
+        set({ model: { ...model, findings: normalizeFindings(e.findings, model), ok: e.ok, notRun: e.notRun, checksPending: false } });
       } else {
         void get().reloadIfStale(e.revision);
       }

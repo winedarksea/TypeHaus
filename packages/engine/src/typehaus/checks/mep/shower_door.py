@@ -1,10 +1,10 @@
 """UPC 408.5 shower door opening, and the advisories around a door's swing (decision #152).
 
-Minn. R. 1309.0010 subp. 3.D strikes IRC ch. 25-33 (so P2708.1 does not apply) and 4714.0050
-adopts the 2018 UPC; 4714.0408 amends only 408.7, so 408.5 stands: shower doors open to leave
-at least 22 in. unobstructed. No outward-swing sentence was found in the UPC (the IRC's),
-and no clear space in front of a shower: UPC 402.5 names water closets and bidets only. So
-the opening is graded (FAIL) and the front zone is a recommendation. Notes:
+The 2018 UPC's own 408.5, which Minn. R. 4714.0050 adopts (4714.0408 amends only 408.7, and
+1309.0010 subp. 3.D strikes IRC ch. 25-33, so P2708.1 does not apply there): shower doors
+open to leave at least 22 in. unobstructed. No outward-swing sentence was found in the UPC
+(the IRC's), and no clear space in front of a shower: UPC 402.5 names water closets and bidets
+only. So the opening is graded (FAIL) and the front zone is a recommendation. Notes:
 ``docs/local-code-notes/mn-upc-shower-door-paraphrase.md``.
 
 The opening a leaf gives at ``a`` degrees is ``leaf_width * (1 - cos a)``: its lateral gap to
@@ -19,6 +19,7 @@ from shapely.geometry import Polygon
 from typehaus.checks._authoring import failed, not_applicable, passed, recommendation, unknown
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
+from typehaus.jurisdictions.books import UPC
 from typehaus.model.fixture_class import SHOWERS
 from typehaus.model.placeable_symbols._shower_door import degrees_for_passage, passage_at
 from typehaus.model.placeable_symbols.symbol_classes import fixture_class
@@ -27,7 +28,7 @@ from typehaus.resolve.mep_door_swing import door_sweep
 
 CODE_ID = "code.MN_4714_0408_shower_door"
 ADVISORY_ID = "advisory.shower_door_swing"
-CODE_REF = "MN Plumbing Code (ch. 4714) 408.5"
+CODE_REF = "UPC 2018 408.5"
 MIN_OPENING = inch(22)  # UPC 408.5
 # Scan and bisection resolution; an angle within this of the need counts as reaching it.
 _ANGLE_TOLERANCE_DEGREES = 0.1
@@ -45,7 +46,7 @@ def _showers(ctx: CheckContext):
             yield fixture, product
 
 
-@check(Tier.CODE, CODE_ID)
+@check(Tier.CODE, CODE_ID, requires=UPC)
 def shower_door_opening(ctx: CheckContext) -> list[Finding]:
     """UPC 408.5: the door opens to 22 in. clear before it meets anything."""
     records = {r.tag: r for r in ctx.model.shower_enclosures}
