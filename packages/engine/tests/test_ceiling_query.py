@@ -64,3 +64,13 @@ def test_a_slope_is_read_at_the_point(room, kind):
     bare = roof.ridge_z_m - ft(2).meters - roof_underside_depth_m(model, roof)
     assert (over.kind, over.host.tag) == (kind, "RF")
     assert over.z_m == pytest.approx(bare - _BOARD_M * (1.25 ** 0.5))
+
+
+def test_corner_bead_stops_at_the_face_over_the_corner():
+    from typehaus.resolve.drywall_trims import TrimContext, top_at
+
+    boxed, _ = resolve(_ranch(_soffit(ft(7), 4, 4)))
+    (room,) = boxed.rooms
+    for corner_ft, z in (((5, 4), ft(7).meters), ((10, 10), ft(9).meters - _BOARD_M)):
+        at = top_at(TrimContext(boxed, None), room, tuple(ft(v).meters for v in corner_ft), ())
+        assert at == pytest.approx(z)

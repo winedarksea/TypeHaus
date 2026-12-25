@@ -27,6 +27,7 @@ from shapely.geometry.polygon import orient
 from typehaus.findings import Finding
 from typehaus.model.drywall import DrywallStandard
 from typehaus.quantities import ft
+from typehaus.resolve.ceilings import CeilingIndex, finished_ceiling_at
 from typehaus.resolve.drywall_led import drywall_standard, host_shadow_gap_runs
 from typehaus.resolve.interior_trim_scope import (
     face_function,
@@ -78,6 +79,7 @@ class TrimContext:
             and products[m.product_ref].stock_length is not None}
         self.records: list[ResolvedDrywallTrim] = []
         self._bodies: dict[str, object] = {}
+        self.ceilings = CeilingIndex(model)
 
     def body(self, wall):
         from typehaus.resolve.wall_faces import wall_body
@@ -132,15 +134,12 @@ def _stair_underside_beads(ctx: TrimContext) -> None:
                         ctx.standard.outside_corner_ref, math.dist(a, b), (stair.tag,))
 
 
-def ceiling_z(model: ResolvedModel, room: ResolvedRoom, xy, fallback: float | None) -> float:
-    """The room's ceiling face nearest ``xy``, else ``fallback`` (a sloped or open ceiling)."""
+def _nearest_board(model: ResolvedModel, room: ResolvedRoom, xy) -> float | None:
     point = Point(xy)
     best = min(((Polygon(c.outline).distance(point), c.z0_m) for c in model.ceilings
                 if c.room_ref == room.tag and c.z0_m is not None and len(c.outline) >= 3),
                default=None)
-    if best is not None:
-        return best[1]
-    return fallback if fallback is not None else room_floor(model, room) + 2.4
+    return None if best is None else best[1]
 
 
 def room_floor(model: ResolvedModel, room: ResolvedRoom) -> float:
@@ -157,12 +156,20 @@ def _clean_face(clear_face) -> Polygon:
     return clean if clean.geom_type == "Polygon" and not clean.is_empty else raw
 
 
-def top_at(model: ResolvedModel, room: ResolvedRoom, xy, walls) -> float:
-    """The ceiling face at ``xy``, else the walls' body top there (a raked attic wall)."""
+def top_at(ctx: TrimContext, room: ResolvedRoom, xy, walls) -> float:
+    """The room's finished ceiling over ``xy``. Inside a wall or at an open well there is none:
+    then the room's nearest flat board, else the walls' body top there (a raked attic wall), cut
+    short by a stair or roof underside that comes lower."""
     from typehaus.resolve.geometry_walls import body_top_at
 
-    tops = [body_top_at(wall, xy[0], xy[1]) for wall in walls if wall is not None]
-    return ceiling_z(model, room, xy, min(tops) if tops else None)
+    over = finished_ceiling_at(ctx.ceilings, room.storey, room.tag, xy)
+    if over.kind in ("board", "sloped", "soffit"):
+        return over.z_m
+    top = _nearest_board(ctx.model, room, xy)
+    if top is None:
+        top = min((body_top_at(wall, xy[0], xy[1]) for wall in walls if wall is not None),
+                  default=room_floor(ctx.model, room) + 2.4)
+    return top if over.z_m is None else min(top, over.z_m)
 
 
 def _room_edges(ctx: TrimContext, room: ResolvedRoom) -> None:
@@ -194,7 +201,7 @@ def _room_edges(ctx: TrimContext, room: ResolvedRoom) -> None:
             continue
         vertex = ring[ring_vertices(ring).index(s)]
         walls = [w for w in (wall_at(before), wall_at(after)) if w is not None]
-        top = top_at(model, room, vertex, walls)
+        top = top_at(ctx, room, vertex, walls)
         height = top - floor_z - _tile_cover(model, room, vertex, floor_z, top)
         ctx.add("outside_corner", room.tag, room.storey, standard.outside_corner_ref, height,
                 (room.tag,))
@@ -238,7 +245,7 @@ def _jbead_height(ctx: TrimContext, room: ResolvedRoom, ring, perimeter: float, 
     (g_s, g_wall), (b_s, b_wall) = gypsum, bare
     g_xy, g_in = point_and_outward(ring, g_s % perimeter)
     b_xy, b_in = point_and_outward(ring, b_s % perimeter)
-    top = top_at(ctx.model, room, g_xy, (g_wall,))
+    top = top_at(ctx, room, g_xy, (g_wall,))
     # Faces change only at a layer band's edge, so one probe per interval between them.
     breaks = sorted({floor_z, top, *(z for wall in (g_wall, b_wall) for layer in wall.layers
                                      for z in layer.band(wall) if floor_z < z < top)})
@@ -289,7 +296,7 @@ def _banded_edges(ctx: TrimContext, room: ResolvedRoom, wall, ring, span, floor_
     """Horizontal J-bead along a banded gypsum board whose edge stops over a bare face."""
     a, b = span
     point, outward = point_and_outward(ring, (a + b) / 2.0)
-    top = top_at(ctx.model, room, point, (wall,))
+    top = top_at(ctx, room, point, (wall,))
     probe = Point(point[0] + outward[0] * 0.002, point[1] + outward[1] * 0.002)
     for layer in wall.layers:
         if (layer.is_cavity or layer.z0_m is None and layer.z1_m is None
@@ -323,4 +330,4 @@ def _tile_cover(model: ResolvedModel, room: ResolvedRoom, xy, floor_z: float,
     return covered
 
 
-__all__ = ["TrimContext", "ceiling_z", "resolve_drywall_trims", "room_floor", "top_at"]
+__all__ = ["TrimContext", "resolve_drywall_trims", "room_floor", "top_at"]

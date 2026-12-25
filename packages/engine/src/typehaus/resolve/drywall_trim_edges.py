@@ -105,7 +105,7 @@ def tile_reveals(ctx: TrimContext) -> None:
             continue
         outline = Polygon(band.outline)
         centroid = (outline.centroid.x, outline.centroid.y)
-        top = top_at(model, room, centroid, (wall,))
+        top = top_at(ctx, room, centroid, (wall,))
         tags = (band.room, band.tag)
         face = _GypsumBeside(ctx, wall, band, centroid)
         if (band.z1_m < top - _TOP_GAP_M and not _capped(bands, band)
