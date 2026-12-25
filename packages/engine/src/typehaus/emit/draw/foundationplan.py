@@ -196,8 +196,9 @@ def _labels(model: ResolvedModel, marks: FoundationMarks, part: Part, scale: flo
         shape = Polygon(well.inner_ring)
         if well.cast is not None and part.holds(shape.centroid.y):
             slab = f"{inches_16th_m(well.cast.slab_thickness_m)} SLAB, SEE NOTE"
-            out.append(area_label(f"foundation:court-{well.tag}", f"SUNKEN PATIO\n{slab}",
-                                  "SUNKEN PATIO", shape, scale, within,
+            name = well.name.upper()
+            out.append(area_label(f"foundation:court-{well.tag}", f"{name}\n{slab}",
+                                  name, shape, scale, within,
                                   [Polygon(r) for r in well.cast.opening_rings]))
             for n, ring in enumerate(well.cast.opening_rings):
                 spot = Polygon(ring).centroid

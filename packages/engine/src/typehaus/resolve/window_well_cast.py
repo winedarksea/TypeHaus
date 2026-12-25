@@ -24,7 +24,7 @@ _IN = 0.0254
 _FT = 0.3048
 _EPS = 1e-6
 _CLEAR_M = 36 * _IN  # R310.2.3's projection and width
-_LAP_M = 24 * _IN  # a lintel bar past each jamb; a #4 round a corner or into the house wall
+_LAP_M = 24 * _IN  # the takeoff's lap where the row states none
 _TRENCH_CLEAR_M = 6 * _IN  # it is dug a little under the court's own footings
 _RISER_M = 7.75 * _IN
 _CUT_NAME = "court"
@@ -264,6 +264,7 @@ def resolve_cast_well(model: ResolvedModel, storey: str, well: Any, standard: An
         (s.z1_m - s.z0_m) * Polygon(s.outline).area for s in solids if "-opening" in s.uid)
     bars = math.ceil(centre_run / spec.vertical_spacing.meters - _EPS) + 1
     found, encroachment = _steps(model, court, well.steps_ref, slab_z, notch_sill)
+    lap = spec.bar_lap.meters if spec.bar_lap else _LAP_M
     cast = ResolvedCastWell(
         thickness_m=t, wall_height_m=rim_z - (slab_z - slab_t), backfill_m=grade - slab_z,
         wall_base_z_m=base_z, slab_top_z_m=slab_z, slab_thickness_m=slab_t,
@@ -288,15 +289,18 @@ def resolve_cast_well(model: ResolvedModel, storey: str, well: Any, standard: An
         form_m2=(inner_run + outer_run) * height,
         vertical_bar_m=bars * height,
         # A lap round each front corner and a leg into the house wall at each end.
-        horizontal_bar_m=spec.horizontal_rows * (centre_run + 4 * _LAP_M),
+        horizontal_bar_m=spec.horizontal_rows * (centre_run + 4 * lap),
         lintel_bars=spec.lintel_bars, jamb_bars=spec.jamb_bars,
-        lintel_bar_m=(spec.lintel_bars[0] * (opening.width_m + 2 * _LAP_M)
+        bar_lap_m=spec.bar_lap.meters if spec.bar_lap else None,
+        lintel_cover_m=spec.lintel_cover.meters if spec.lintel_cover else None,
+        lintel_bar_m=(spec.lintel_bars[0] * (opening.width_m + 2 * lap)
                       if spec.lintel_bars else 0.0),
         jamb_bar_m=2 * spec.jamb_bars[0] * height if spec.jamb_bars else 0.0,
         steps_ref=well.steps_ref, steps_found=found, steps_encroachment_m=encroachment)
     displaced = court.outer.area * (min(rim_z, grade) - base_z)
     record = ResolvedWindowWell(
         uid=well.uid, tag=well.tag, storey=storey, opening_tag=opening.tag, wall_tag=wall.tag,
+        name=well.printed_name or "Sunken court",
         construction=row.kind, drain=well.drain, inner_ring=court.ring(court.inner),
         outer_ring=outer_ring, width_m=width, projection_m=projection,
         area_m2=width * projection, grade_m=grade, rim_z_m=rim_z, floor_z_m=slab_z,

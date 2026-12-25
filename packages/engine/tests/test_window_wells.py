@@ -208,7 +208,8 @@ def test_a_cut_names_the_well_it_is_through():
 
     def well(x, cast):
         ring = ((x, 0.0), (x + 1.0, 0.0), (x + 1.0, 1.0), (x, 1.0))
-        return SimpleNamespace(inner_ring=ring, floor_z_m=-1.0, rim_z_m=0.0, cast=cast)
+        return SimpleNamespace(inner_ring=ring, floor_z_m=-1.0, rim_z_m=0.0, cast=cast,
+                               name="Window well" if cast is None else "Sunken patio")
 
     model = SimpleNamespace(window_wells=[well(0.0, None), well(5.0, object())],
                             walls=[], solids=[])

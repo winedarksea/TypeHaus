@@ -30,6 +30,7 @@ from typehaus.model import SurfacePostMount, WellNotch
 
 COURT = [
     WindowWell(uid="7FKA7GA80D", tag="WW-B-EGRESS", serves_opening="WIN-B-EGRESS",
+               printed_name="Sunken patio",
                projection=inch(78), width=inch(104), drain="stone_to_footing_drain", cover=False,
                slab_openings=(
                    (pt(inch(42), inch(-32)), pt(inch(78), inch(-32)),

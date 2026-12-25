@@ -12,7 +12,7 @@ from typehaus.quantities import M_PER_IN
 
 _STAIR = NS(uid="s", tag="ST-COURT", storey="main", to_storey="main",
             outline=[(1.0, -2.0), (2.0, -2.0), (2.0, -1.0), (1.0, -1.0)])
-_WELL = NS(uid="w", storey="basement", cast=NS(steps_ref="ST-COURT"),
+_WELL = NS(uid="w", storey="basement", name="Sunken patio", cast=NS(steps_ref="ST-COURT"),
            outer_ring=[(0.0, -2.2), (3.0, -2.2), (3.0, 0.0), (0.0, 0.0)])
 _MODEL = NS(stairs=[_STAIR], window_wells=[_WELL])
 

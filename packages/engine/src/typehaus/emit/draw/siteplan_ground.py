@@ -8,7 +8,6 @@ from shapely.geometry import LineString, Polygon
 
 from typehaus.emit.draw.floor_sheet.canvas import NOTE, Canvas, polygons
 from typehaus.emit.draw.lineweights import CUT, LIGHT, PROFILE, REFERENCE
-from typehaus.emit.draw.plan_window_wells import well_title
 from typehaus.emit.draw.siteplan_beds import bed_outlines, pocket_points
 from typehaus.emit.draw.siteplan_frame import ring_in, shape_in, to_in
 from typehaus.emit.draw.trade_sheet import glyphs, marks
@@ -142,7 +141,7 @@ def water(c: Canvas, model: ResolvedModel, covered) -> list:
     for well in getattr(model, "window_wells", ()):
         draw_shape(c, ring_in(well.outer_ring), BUILDING, PROFILE)
         mid = ring_in(well.outer_ring).centroid
-        out.append(((mid.x, mid.y), well_title(well)))
+        out.append(((mid.x, mid.y), well.name.upper()))
     return out
 
 
