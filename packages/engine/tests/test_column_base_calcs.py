@@ -138,6 +138,29 @@ def test_h_is_measured_off_the_shaft_and_the_capacity_is_the_pole(catlin_cast_ct
         assert inputs["embedment"] - inputs["shaft_embedment"] == pytest.approx(1.0), tag
 
 
+@pytest.mark.parametrize(("lb", "h", "need"), [(900.0, 0.0, 6.490), (900.0, 0.5, 6.747),
+                                               (900.0, 4.0, 8.057)])
+def test_the_embedment_settles_where_the_force_acts_at_the_ground(lb, h, need) -> None:
+    """§11: d3 = 7.02 P / (S b) x (d + 1.09 h). Iterating alone answered 1.0' at h = 0."""
+    assert required_embedment_ft(lb, h, 1.0, 150.0) == pytest.approx(need, abs=0.001)
+    assert need ** 3 == pytest.approx(7.02 * lb / 150.0 * (need + 1.09 * h), rel=1e-3)
+
+
+def test_the_wind_needing_the_deepest_shaft_is_the_one_graded(catlin_cast_ctx) -> None:
+    """A second wind with a smaller moment and a larger force: 1,000 lb at 6'."""
+    from dataclasses import replace
+
+    from typehaus.engineering.column_base import _one
+    from typehaus.engineering.pier_basis import cast_piers
+
+    ctx = catlin_cast_ctx.engineering.context
+    pier = next(p for p in cast_piers(ctx) if p.tag == "PT-BW-RE")
+    alone = {q.name: q.value for q in _one(ctx, pier).inputs}
+    both = _one(ctx, replace(pier, wind_shears=(*pier.wind_shears, (1_000.0, 6.0))))
+    assert alone["lateral_shear_asd"] == pytest.approx(pier.base_shear[0])
+    assert {q.name: q.value for q in both.inputs}["lateral_shear_asd"] == 1_000.0
+
+
 def test_a_deck_column_keeps_the_force_its_base_moment_was_built_from(
         catlin_cast_ctx, catlin_ctx) -> None:
     """The roof pass used to erase it, and a second house's pass replaced the first's."""

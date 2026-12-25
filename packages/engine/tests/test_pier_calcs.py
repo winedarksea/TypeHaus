@@ -1512,22 +1512,19 @@ def test_a_column_under_a_deck_and_a_roof_keeps_the_worse_of_each_axis():
     assert case.parts == {"wind_x_base": (5_000.0, 450.0), "wind_y_base": (3_000.0, 350.0)}
 
 
-def test_a_roof_governed_column_under_a_deck_embeds_for_the_larger_shear_and_moment():
-    """Roof 400 lb at 12' = 4,800 lb-ft; deck 900 lb at 4' = 3,600. The bound is 900 lb and
-    4,800 lb-ft, h = 5.333'. By hand, b = 1', S = 150 psf/ft, IBC Eq. 18-1 at d = 8.43':
-    S1 = 421.5, A = 2.34 x 900 / 421.5 = 4.996, d = A/2 (1 + sqrt(1 + 4.36 x 5.333 / A))
-    = 2.498 x 3.378 = 8.44'. The roof's own pair asks only 7.25', the deck's 8.06'."""
+def test_a_column_under_a_deck_and_a_roof_keeps_both_winds_for_its_embedment():
+    """entry_column_base_fixity.md §11: with 5' buried the deck's smaller moment needs more."""
     from typehaus.engineering.deck_moment import worse_of
     from typehaus.engineering.pole_embedment import required_embedment_ft
     from typehaus.engineering.roof_moment import BaseCase
 
-    deck = BaseCase(3_600.0, 2_000.0, "deck", shear=(900.0, 4.0))
-    roof = BaseCase(4_800.0, 0.0, "roof", shear=(400.0, 12.0))
-    lb, arm = worse_of(deck, roof).shear
-    assert (lb, lb * arm) == pytest.approx((900.0, 4_800.0))
-    assert required_embedment_ft(lb, arm, 1.0, 150.0) == pytest.approx(8.43, abs=0.01)
-    assert required_embedment_ft(400.0, 12.0, 1.0, 150.0) == pytest.approx(7.25, abs=0.01)
-    assert required_embedment_ft(900.0, 4.0, 1.0, 150.0) == pytest.approx(8.06, abs=0.01)
+    deck = BaseCase(3_600.0, 2_000.0, "deck", (900.0, 4.0), ((900.0, 4.0),))
+    roof = BaseCase(4_800.0, 0.0, "roof", (400.0, 12.0), ((400.0, 12.0),))
+    case = worse_of(deck, roof)
+    assert case.shear == (400.0, 12.0) and case.wind_shears == ((900.0, 4.0), (400.0, 12.0))
+    needs = [required_embedment_ft(lb, max(arm - 5.0, 0.0), 1.0, 150.0)
+             for lb, arm in case.wind_shears]
+    assert needs == pytest.approx([6.49, 6.40], abs=0.01)
 
 
 def test_a_load_two_posts_up_reaches_the_pier_under_both(catlin_ctx, monkeypatch) -> None:

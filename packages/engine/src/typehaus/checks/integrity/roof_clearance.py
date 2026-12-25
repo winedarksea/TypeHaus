@@ -37,7 +37,9 @@ from typehaus.quantities import M_PER_IN
 from typehaus.resolve.roof_geometry import roof_underside_at
 
 _CHECK_ID = "integrity.element_above_roof"
-_NEEDS_RUNS = frozenset({"Stair", "Fixture", "Appliance", "Equipment"})
+#: What calls for a rail or a run, or is one: drawn with no solid, it is a gap and not an absence.
+_NEEDS_RUNS = frozenset({"Stair", "Fixture", "Appliance", "Equipment", "Railing", "DuctRun",
+                         "PipeRun", "ConduitRun"})
 
 #: Solid categories in the rule's subject. Prefixes cover the duct/pipe/conduit families,
 #: whose category carries the system (``pipe_water_hot``, ``duct_return``) and would
@@ -228,7 +230,6 @@ def element_above_roof(ctx: CheckContext) -> list[Finding]:
                 worst[tag] = (over, top, underside, roof.tag)
 
     if not graded:
-        # A stair or a placed machine calls for a rail or a run that is not drawn yet.
         calls = any(e.element_kind in _NEEDS_RUNS for e in ctx.plan.all_elements())
         return [none_found(
             _CHECK_ID, not calls and ctx.model.walls,

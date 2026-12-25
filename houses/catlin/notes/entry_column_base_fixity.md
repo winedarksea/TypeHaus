@@ -958,6 +958,21 @@ PT-BW-RNE  shaft 10.1667 - 3.3333 = 6.833', h 7.663';  at d 6.40: S1 320.0, A 2.
            0.5 x 2.773 x (1 + sqrt(1 + 4.36 x 7.663 / 2.773)) = 6.39' vs 7.833'   0.82   (0.81 with the pad)
 ```
 
+## 11. 2026-12-25: a force at or below the ground
+
+§9b's form, with `C = 7.02 P / (s b)`, is `d3 = C (d + 1.09 h)`. At `h = 0` that is `d = sqrt(C)`.
+§3's iteration then steps `d -> C / d` and never settles: from 1' it returned 1', and at a small `h`
+it stopped short. The engine now bisects what has not settled in 60 passes. The columns above settle.
+
+By hand, `b` 1', `s` 150 psf/ft, 5' of shaft buried, two winds on one column:
+
+| Wind | P, lb | Arm above base | Moment, lb-ft | h | C | d |
+|---|---:|---:|---:|---:|---:|---:|
+| Deck | 900 | 4' | 3,600 | 0 (acts below grade) | 42.12 | sqrt(42.12) = 6.49' |
+| Roof | 400 | 12' | 4,800 | 7' | 18.72 | 6.40': 262.1 against 18.72 x 14.03 = 262.6 |
+
+The deck's smaller moment needs the deeper shaft, so each wind is graded and the deepest governs.
+
 ## Sources
 
 - IBC 2018 §1807.3.2.1, §1807.3.2.2 (Eq. 18-3, S3 at the FULL depth), §1806.2 Table,

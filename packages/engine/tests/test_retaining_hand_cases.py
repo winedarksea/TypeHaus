@@ -160,7 +160,7 @@ def _column(monkeypatch, *at_ft: float):
     monkeypatch.setattr(pier_basis, "cast_piers", lambda _ctx: [SimpleNamespace(
         tag=p.tag, diameter_in=12.0, height_in=108.0, dead_unplanted_lb=6000.0,
         service_lb=14_000.0, wind_base_moment_lb_ft=10_000.0, guard_base_moment_lb_ft=2000.0,
-        wind_head_shear_lb=1000.0, wind_shaft_shear_lb=0.0, base_shear=None,
+        wind_head_shear_lb=1000.0, wind_shaft_shear_lb=0.0, base_shear=None, wind_shears=(),
         deck_live_effective_lb=0.0) for p in posts])
     return ctx
 

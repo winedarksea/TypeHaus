@@ -64,6 +64,7 @@ def base_case(shares: list[DeckShare], shaft_ft: float) -> BaseCase:
         # The force and the arm behind the larger moment, for ``column_base``.
         shear=((GUARD_LOAD_LB, guard_arm) if guard > moment_lb_ft
                else (shear_lb, moment_lb_ft / shear_lb)),
+        wind_shears=((shear_lb, moment_lb_ft / shear_lb),) if shear_lb > 0.0 else (),
         wind_axis=axis,
         parts={
             "wind_head_shear_lb": deck_lb + here["guard"][0],
@@ -87,21 +88,11 @@ def _worse_band(x: tuple[float, float], y: tuple[float, float]) -> tuple[float, 
 
 def worse_of(deck: BaseCase, roof: BaseCase) -> BaseCase:
     """The deck's case or the roof's on one column, whichever governs, with each plan axis's
-    own worse kept: the element that governs one axis may not govern the other.
-
-    ``shear`` takes the larger force and the larger moment of the two, a bound on both:
-    IBC 1807.3.2.1's embedment rises with either, and the larger moment may come on the
-    smaller force."""
+    own worse kept: the element that governs one axis may not govern the other. Both winds'
+    force and arm are kept, for ``column_base`` to grade each."""
     case = roof if roof.wind_lb_ft > max(deck.wind_lb_ft, deck.guard_lb_ft) else deck
-    both = [c.shear for c in (deck, roof) if c.shear is not None]
-    shear = case.shear
-    if len(both) == 2:
-        lb = max(force for force, _ in both)
-        moment = max(force * arm for force, arm in both)
-        if lb > 0.0 and (lb, moment) != (shear[0], shear[0] * shear[1]):
-            shear = (lb, moment / lb)
     none = (0.0, 0.0)
-    return replace(case, shear=shear, parts=case.parts | {
+    return replace(case, wind_shears=deck.wind_shears + roof.wind_shears, parts=case.parts | {
         axis: tuple(map(max, deck.parts.get(axis, none), roof.parts.get(axis, none)))
         for axis in ("wind_x_base", "wind_y_base")})
 
