@@ -30,9 +30,9 @@ _MIN_KICKOUT_IN = 2.5  # Minn. R. 1309.0903, R903.2.1
 
 
 def _exposure_m(ctx: CheckContext) -> float | None:
-    from typehaus.checks.code.mn_residential.roofing import _shingle_roofs
+    from typehaus.resolve.roof_code_facts import shingle_roofs
 
-    roofs, _unread = _shingle_roofs(ctx)
+    roofs, _unread = shingle_roofs(ctx.model)
     return next((spec.exposure.meters for *_r, spec, _d in roofs if spec.exposure), None)
 
 

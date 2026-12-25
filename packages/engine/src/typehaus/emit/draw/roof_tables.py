@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from types import SimpleNamespace
-
 from typehaus.emit.draw.elevation_annotate import feet_inches_signed
 from typehaus.emit.draw.open_items import OpenItem, open_cell, open_items_table
 from typehaus.emit.draw.roof_dimensions import footprint_box
@@ -14,6 +12,13 @@ from typehaus.emit.draw.view_titles import roof_name
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.ice_barrier import ice_barrier_of
 from typehaus.resolve.model import ResolvedModel, ResolvedRoof
+from typehaus.resolve.roof_code_facts import (
+    BALANCED_VENT_RATIO,
+    VENT_RATIO,
+    shingle_roofs,
+    vent_areas,
+    vented_roofs,
+)
 from typehaus.resolve.roof_finished import finished_roof_elevations
 from typehaus.resolve.roof_geometry import roof_ceiling_area_m2
 from typehaus.resolve.roof_vent_paths import roofing_standard
@@ -69,12 +74,9 @@ def roof_blocks(model: ResolvedModel) -> list[ScheduleBlock]:
 
 
 def roof_plan_open_items(model: ResolvedModel) -> list[OpenItem]:
-    from typehaus.checks.code.mn_residential.attic_ventilation import _vent_areas, _vented_roofs
-
     by_tag = {roof.tag: roof for roof in model.roofs}
-    bare = [roof_name(model, tag).lower() for tag, trim in _vented_roofs(
-        SimpleNamespace(model=model, plan=model.plan))  # type: ignore[arg-type]
-        if tag in by_tag and _vent_areas(model, [(by_tag[tag], trim)], [])[2]]
+    bare = [roof_name(model, tag).lower() for tag, trim in vented_roofs(model.plan)
+        if tag in by_tag and vent_areas(model, [(by_tag[tag], trim)], [])[2]]
     out = [OpenItem(f"Attic vents, {', '.join(bare)}: the net free area of the vents is not "
                     "stated.", "Roofer, before ordering", key=ATTIC_VENTS)] if bare else []
     if open_eaves := [roof_name(model, tag).lower() for tag in _no_ice_barrier(model)]:
@@ -87,14 +89,11 @@ def roof_plan_open_items(model: ResolvedModel) -> list[OpenItem]:
 
 def _no_ice_barrier(model: ResolvedModel) -> list[str]:
     """The shingled roofs of a house that names no ice barrier."""
-    from typehaus.checks.code.mn_residential.roofing import _shingle_roofs
-
     standard = roofing_standard(model.plan)
     if standard is not None and (standard.ice_barrier_material
                                  or not standard.ice_barrier_required):
         return []
-    ctx = SimpleNamespace(model=model, plan=model.plan)
-    return [roof.tag for roof, *_rest in _shingle_roofs(ctx)[0]]  # type: ignore[arg-type]
+    return [roof.tag for roof, *_rest in shingle_roofs(model)[0]]
 
 
 def _roofs(model: ResolvedModel) -> ScheduleTable:
@@ -139,21 +138,19 @@ def _over(over: dict[str, float], sides: tuple[str, str]) -> str:
 
 def _ventilation(model: ResolvedModel) -> ScheduleTable | None:
     """R806.2's arithmetic, a row a vented roof, off the check's own areas."""
-    from typehaus.checks.code.mn_residential.attic_ventilation import _vent_areas, _vented_roofs
-
-    ctx = SimpleNamespace(model=model, plan=model.plan)
     by_tag = {roof.tag: roof for roof in model.roofs}
     rows = []
-    for tag, trim in _vented_roofs(ctx):  # type: ignore[arg-type]
+    for tag, trim in vented_roofs(model.plan):
         roof = by_tag.get(tag)
         area = roof_ceiling_area_m2(model, roof) if roof is not None else None
         if roof is None or area is None:
             continue
-        intake, exhaust, unrated = _vent_areas(model, [(roof, trim)], [])
+        intake, exhaust, unrated = vent_areas(model, [(roof, trim)], [])
         floor = area * _SF_PER_M2
         known = open_cell(ATTIC_VENTS) if unrated else ""
-        rows.append((roof_name(model, tag), f"{floor:,.0f} SF", f"{floor * 144 / 150:,.0f} sq in",
-                     f"{floor * 144 / 300:,.0f} sq in", known or f"{intake:,.0f} sq in",
+        need, balanced = floor * 144 * VENT_RATIO, floor * 144 * BALANCED_VENT_RATIO
+        rows.append((roof_name(model, tag), f"{floor:,.0f} SF", f"{need:,.0f} sq in",
+                     f"{balanced:,.0f} sq in", known or f"{intake:,.0f} sq in",
                      known or f"{exhaust:,.0f} sq in"))
     if not rows:
         return None
@@ -206,11 +203,9 @@ _UNVENTED = "Unvented, insulated"
 
 
 def _vented(model: ResolvedModel, roof: ResolvedRoof) -> str:
-    from typehaus.checks.code.mn_residential.attic_ventilation import _vent_areas
-
     trim = getattr(model.plan.by_tag(roof.tag), "eave_trim", None)
     if trim is not None and trim.soffit_vented:
-        _intake, ridge, unrated = _vent_areas(model, [(roof, trim)], [])
+        _intake, ridge, unrated = vent_areas(model, [(roof, trim)], [])
         return "Vented" if unrated else "Vented, soffit and ridge" if ridge else "Vented, soffit"
     assembly = model.plan.library.resolve_assembly(roof.assembly)
     layers = assembly.layers if assembly is not None else ()
