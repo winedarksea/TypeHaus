@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typehaus.library.materials._common import _UAF
 from typehaus.model import Material
+from typehaus.quantities import inch
 
 MATERIALS: tuple[Material, ...] = (
     Material(
@@ -11,7 +12,7 @@ MATERIALS: tuple[Material, ...] = (
         name="Cast-in-place concrete",
         r_per_inch=0.08,
         density=2400.0,
-        perm_rating=3.2,
+        permeability_perm_in=3.2,
         hatch="concrete",
         color="#a9a9a9",
         finish="cast-concrete",
@@ -30,10 +31,11 @@ MATERIALS: tuple[Material, ...] = (
         name='Grouted CMU (8")',
         r_per_inch=0.11,
         density=2000.0,
-        perm_rating=2.5,
+        permeability_perm_in=2.5,
         hatch="concrete",
         color="#b8b3ab",
         finish="cmu",
+        module_width=inch(8),
         mineral_body="masonry",
         source="grouted 8 in. concrete masonry unit wythe; concrete masonry ~2-3 perm-in",
     ),
@@ -42,20 +44,22 @@ MATERIALS: tuple[Material, ...] = (
         name="Masonry grout",
         r_per_inch=0.08,
         density=2240.0,
-        perm_rating=2.5,
+        permeability_perm_in=2.5,
         hatch="concrete",
         color="#9a958c",
         source="fills CMU cores; cementitious grout ~2-3 perm-in",
     ),
     Material(
         tag="retaining-block",
+        trade="landscaping",
         name="Segmental concrete retaining-wall block",
         r_per_inch=0.08,
         density=2200.0,
-        perm_rating=2.5,
+        permeability_perm_in=2.5,
         hatch="concrete",
         color="#a8a49c",
         finish="cmu",
+        module_width=inch(8),
         mineral_body="masonry",
         source="dry-stacked segmental retaining-wall (SRW) unit, no mortar",
     ),

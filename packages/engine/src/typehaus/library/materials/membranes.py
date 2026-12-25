@@ -177,6 +177,7 @@ MATERIALS: tuple[Material, ...] = (
     ),
     Material(
         tag="humid-room-membrane",
+        trade="insulation",
         name="Self-adhered air/vapour barrier membrane (Class I)",
         r_per_inch=0.0,
         density=1000.0,
@@ -211,7 +212,7 @@ MATERIALS: tuple[Material, ...] = (
         tag="roof-vent-mat",
         name="Ventilated underlayment mat (nylon matrix)",
         r_per_inch=0.0,
-        perm_rating=120.0,
+        permeability_perm_in=120.0,
         hatch="membrane",
         color="#8a8f94",
         source=(
@@ -253,6 +254,7 @@ MATERIALS: tuple[Material, ...] = (
     ),
     Material(
         tag="foundation-coating-acrylic",
+        trade="paint",
         name='Trowel-applied acrylic foundation coating over mesh (1/8")',
         r_per_inch=0.0,
         density=1400.0,

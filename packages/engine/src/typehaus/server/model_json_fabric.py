@@ -16,11 +16,11 @@ from typehaus.emit.trade_rules import (
     RECORD_FAMILY_TRADES,
     assembly_trades,
     layer_trade,
-    solid_trades,
+    resolved_solid_trades,
+    stated_trades,
 )
 from typehaus.model.floors import FloorOpening, FloorSystem
 from typehaus.model.spatial import Stair
-from typehaus.resolve.assembly_material import solid_trade_material
 from typehaus.resolve.doorway import doorway_json
 from typehaus.resolve.geometry_build import wall_trades
 from typehaus.resolve.geometry_countertops import countertop_prisms
@@ -93,6 +93,7 @@ def wall_graph_json(
     walls_by_tag = {wall.tag: wall for wall in model.walls}
     openings_by_tag = {opening.tag: opening for opening in model.openings}
     on_deck = deck_walls(model.plan)
+    stated = stated_trades(model.plan.library)
     stools = []
     for stool in model.window_stools:
         opening = openings_by_tag.get(stool.window_ref)
@@ -141,11 +142,10 @@ def wall_graph_json(
                                "reach_out_m": c.reach_out, "deck_u_m": c.deck_u,
                                "deck_z_m": c.deck_z, "deck_clear_m": c.deck_clear}
                               for c in w.head_caps],
-                "layers": [_layer_json(ly, _wall_scope(w), w) for ly in w.layers],
+                "layers": [_layer_json(ly, stated, _wall_scope(w), w) for ly in w.layers],
                 "members": [_member_json(m) for m in w.members],
                 "skin": [_member_json(skin.member) for skin in skin_of(model, w)],
-                # Every trade the body layers belong to (→ resolve/geometry_build).
-                "trades": list(wall_trades(w)),
+                "trades": list(wall_trades(w, model.plan)),
             }
             for w in sorted(model.walls, key=lambda x: x.uid)
         ],
@@ -249,8 +249,7 @@ def shell_json(model: ResolvedModel, provenance: Provenance | None) -> dict[str,
                   "z0_m": panel.prism.z0_m, "z1_m": panel.prism.z1_m}
                  for panel in soffits_by_uid[solid.uid].finish_panels]
                  if solid.uid in soffits_by_uid else None),
-             "trades": list(solid_trades(solid.category,
-                                         solid_trade_material(model.plan, solid))),
+             "trades": list(resolved_solid_trades(model.plan, solid)),
              # Manufacturer part number where the solid IS a purchased part (connectors);
              # null on everything cut from stock. A falling pour serves its plane's mesh.
              "product": solid.product,
@@ -363,7 +362,8 @@ def shell_json(model: ResolvedModel, provenance: Provenance | None) -> dict[str,
 def _roof_layer_trades(plan, assembly_tag: str | None) -> list[str]:
     """One trade per catalog layer of a roof assembly, at roof scope."""
     assembly = plan.library.resolve_assembly(assembly_tag) if assembly_tag else None
-    return [layer_trade(_enum_value(layer.function), "roof", layer.material_ref)
+    return [layer_trade(_enum_value(layer.function), "roof", layer.material_ref,
+                        stated_trades(plan.library))
             for layer in (getattr(assembly, "layers", ()) or ())]
 
 
@@ -416,13 +416,13 @@ def framing_json(model: ResolvedModel, provenance: Provenance | None) -> dict[st
                             if floor.deck_plane is not None else None),
              "deck_outline": [list(point) for point in floor.deck_outline],
              "deck_voids": [[list(point) for point in ring] for ring in floor.deck_voids],
-             # The bid trade. The viewer files a deck plank under flooring from its material.
-             "subfloor": ({"material": authored.subfloor.material_ref,
-                           "trades": [layer_trade("sheathing", "floor",
-                                                  authored.subfloor.material_ref)],
-                            "thickness_m": authored.subfloor.thickness.meters}
-                           if isinstance((authored := model.plan.by_tag(floor.tag)), FloorSystem)
-                           and authored.subfloor is not None else None),
+             "subfloor": (
+                 {"material": authored.subfloor.material_ref,
+                  "trades": [layer_trade("sheathing", "floor", authored.subfloor.material_ref,
+                                         stated_trades(model.plan.library))],
+                  "thickness_m": authored.subfloor.thickness.meters}
+                 if isinstance((authored := model.plan.by_tag(floor.tag)), FloorSystem)
+                 and authored.subfloor is not None else None),
              "openings": [[list(point.xy_m) for point in opening.outline]
                           for opening in model.plan.storey_elements(floor.storey)
                           if isinstance(opening, FloorOpening)

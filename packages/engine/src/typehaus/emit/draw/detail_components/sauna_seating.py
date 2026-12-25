@@ -19,6 +19,7 @@ from typehaus.emit.draw.typography import TEXT_PT
 from typehaus.model.placeable_symbols import place_local, symbol_geometry
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.geometry_slice import CutPlane, ring_intervals
+from typehaus.resolve.sauna_rooms import sauna_rooms
 
 SECTION_TOLERANCE_M = 1e-9
 SEATING_SYMBOLS = frozenset(
@@ -66,6 +67,7 @@ def _cut_part(part, obj, direction, station):
 def sauna_benches(model, direction: str, station: float) -> list[IRNode]:
     """Actual bench, step, reclining back and bent mattress parts crossing the cut."""
     types = {t.tag: t for t in model.plan.library.furniture_types}
+    saunas = {room.tag for room in sauna_rooms(model)}
     plane = CutPlane(axis=direction, station_m=station)
     nodes: list[IRNode] = []
     for obj in model.canvas_objects:
@@ -73,7 +75,7 @@ def sauna_benches(model, direction: str, station: float) -> list[IRNode]:
         if (
             furniture_type is None
             or furniture_type.plan_symbol not in SEATING_SYMBOLS
-            or "sauna" not in (obj.room or "").lower()
+            or obj.room not in saunas
             or not ring_intervals(obj.footprint, plane)
         ):
             continue
@@ -137,9 +139,10 @@ def sauna_heaters_in_cut(model, direction: str, station: float) -> list[IRNode]:
 def sauna_finished_ceilings_in_cut(model, direction: str, station: float) -> list[IRNode]:
     """Room-authored finished planes, including the full actual insulation/service stack."""
     plane = CutPlane(axis=direction, station_m=station)
+    saunas = {room.tag for room in sauna_rooms(model)}
     nodes = []
     for ceiling in model.ceilings:
-        if "sauna" not in ceiling.room_ref.lower() or ceiling.z0_m is None:
+        if ceiling.room_ref not in saunas or ceiling.z0_m is None:
             continue
         for lo, hi in ring_intervals(ceiling.outline, plane):
             z = ceiling.z0_m

@@ -13,6 +13,8 @@ from __future__ import annotations
 
 import math
 
+from shapely.geometry import Polygon
+
 from typehaus.resolve.framing.profiles import cross_section
 
 #: How far a plan point may sit from every flight centreline before it is judged *off* the
@@ -21,6 +23,56 @@ from typehaus.resolve.framing.profiles import cross_section
 #: beside the derivation it qualifies, because both the resolver that rakes a rail and the
 #: check that measures one have to mean the same thing by "beside this flight".
 RAIL_LATERAL_REACH_M = 2.0
+
+#: Categories whose top face is a surface a foot lands on, ascending order aside.
+WALKING_CATEGORIES = frozenset({"tread", "winder", "landing"})
+
+#: How far off the flight to step, as fractions of a going. One probe is not enough in
+#: either direction: a short step lands on a narrow threshold and a long one clears it. The
+#: outermost reach is bounded by the code rather than by taste — R311.7.6 puts a landing at
+#: least 36" deep in the direction of travel at both ends of a flight, so anything found
+#: within that of the nosing IS this flight's landing and not some other floor. Two goings
+#: is 20"-22" here, comfortably inside it, and the elevation band below is what actually
+#: keeps a surface at the wrong level out.
+#:
+#: ST-SG-PORCH is why the long reaches exist: it heads onto 12" of W-SG-E1's wall top,
+#: decked flush with the porch plank beside it and deliberately NOT MODELLED (3 sf of trim
+#: over concrete with nothing to frame — params/sunken_garden.py). Probing only one going
+#: out lands in that gap and reports UNKNOWN about a surface that is continuous underfoot.
+_PROBE_FRACTIONS = (0.35, 0.6, 1.0, 1.5, 2.0)
+
+
+def ascent_probes(members, going_m: float, at_top: bool) -> list[tuple[float, float]]:
+    """Plan points stepping off the flight at the foot or the head.
+
+    The floor a flight springs from and the floor it arrives at are both beyond the
+    flight's own footprint, and neither can be found by probing a tread. The head is inside
+    the flight's own well, a hole in the very deck being looked for; the foot of an upper
+    flight in a stacked well (catlin's ST-M2S) stands over the well of the flight below it.
+    """
+    walking = sorted((member for member in members if member.category in WALKING_CATEGORIES),
+                     key=lambda member: member.z1_m)
+    if len(walking) < 2:
+        return []
+
+    def centre(member):
+        if member.plan_outline:
+            middle = Polygon(member.plan_outline).centroid
+            return middle.x, middle.y
+        return ((member.p0[0] + member.p1[0]) / 2.0, (member.p0[1] + member.p1[1]) / 2.0)
+
+    near, inboard = (walking[-1], walking[-2]) if at_top else (walking[0], walking[1])
+    x0, y0 = centre(near)
+    x1, y1 = centre(inboard)
+    # ``inboard`` is the neighbour INSIDE the run at either end, so ``near - inboard``
+    # always points off the flight — up-and-out at the head, down-and-out at the foot.
+    dx, dy = x0 - x1, y0 - y1
+    span = math.hypot(dx, dy)
+    if span < 1e-9:
+        return []
+    step = max(span, going_m)
+    return [(x0 + dx / span * step * f, y0 + dy / span * step * f)
+            for f in _PROBE_FRACTIONS]
 
 
 def finished_step_elevation(stair, member) -> float:

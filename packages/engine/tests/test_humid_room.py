@@ -39,7 +39,7 @@ CLASS_I = Material(tag="membrane", name="Class I membrane", r_per_inch=0.0,
                    vapor_permeance_perms=0.05)
 CLASS_III = Material(tag="paint", name="Latex paint", r_per_inch=0.0,
                      vapor_permeance_perms=5.0)
-GWB = Material(tag="gwb", name='5/8" gypsum board', r_per_inch=0.9, perm_rating=18.8,
+GWB = Material(tag="gwb", name='5/8" gypsum board', r_per_inch=0.9, permeability_perm_in=18.8,
                gypsum_type="regular")
 MR = Material(tag="gwb-mr", name="Mold-resistant gypsum", r_per_inch=0.9,
               gypsum_type="regular", gypsum_facer="paper",
@@ -47,7 +47,7 @@ MR = Material(tag="gwb-mr", name="Mold-resistant gypsum", r_per_inch=0.9,
 GLASS_MAT = Material(tag="glass-mat", name="Glass-mat gypsum", r_per_inch=0.9,
                      gypsum_type="regular", gypsum_facer="glass-mat")
 PVC = Material(tag="pvc-panel", name="PVC panel", r_per_inch=1.0)
-SPF = Material(tag="spf", name="SPF", r_per_inch=1.24, perm_rating=2.9)
+SPF = Material(tag="spf", name="SPF", r_per_inch=1.24, permeability_perm_in=2.9)
 
 
 def _layer(name, material, function, control=frozenset(), thickness=inch(0.5)):

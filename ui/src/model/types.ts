@@ -1674,20 +1674,20 @@ export interface MaterialSpec {
   r_per_inch: number | null;
   // Water-vapour *permeability* — US perm-inch, so it scales with layer depth. For bulk
   // materials (foam, mineral wool, lumber, concrete).
-  perm_rating: number | null;
+  permeability_perm_in: number | null;
   // Water-vapour *permeance* of the finished product — US perms, thickness-independent, from
   // its ASTM E96 rating (housewrap, metal cladding, foil facers, composite sheathing). Takes
-  // precedence over `perm_rating`; `0` is a real vapour barrier, distinct from `null`
+  // precedence over `permeability_perm_in`; `0` is a real vapour barrier, distinct from `null`
   // ("not authored" → report UNKNOWN, never substitute). Resolve the two through
   // `vaporPermeanceAt` (model/vapor.ts), which mirrors Material.vapor_permeance_at.
   vapor_permeance_perms?: number | null;
   density: number | null;
   // Freeform provenance for the numbers above — a URL, a standard, or "generic assumption".
   source?: string | null;
-  // Authored appearance (server/model_json.py). `color` is the material's own hex; `finish`
-  // names its 3D recipe ("brick" | "white-brick" | "cmu" | ...). Both are optional: a material
-  // that authors neither falls back to the family inferred from its tag (nordic/palette.ts).
+  // Authored appearance, read as nordic/palette.ts says: `paint_color` (a coil, where `color`
+  // is only its drawing tone), `color`, then the family its tag implies. `finish`: 3D recipe.
   color?: string | null;
+  paint_color?: string | null;
   finish?: string | null;
   species?: string | null;
   wood_surface?: "natural-clear" | "unfinished" | "painted" | null;

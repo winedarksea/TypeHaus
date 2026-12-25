@@ -11,30 +11,26 @@ layer function, a domain, a member category — never a display name.
 from __future__ import annotations
 
 import fnmatch
-from collections.abc import Iterable
-from typing import cast
+from collections.abc import Iterable, Mapping
+from typing import Any, cast
 
 from typehaus.emit.trades import FALLBACK_TRADE, TRADES, sequence_rank, solid_trade
 from typehaus.model.assembly import Layer
 from typehaus.model.layer_functions import by_value
 from typehaus.model.plan import PlanModel
+from typehaus.resolve.assembly_material import solid_trade_material
 from typehaus.resolve.model import ResolvedLayer
 from typehaus.resolve.solid_categories import SOLID_CATEGORIES, categories_where
 
 # --- materials --------------------------------------------------------------------------
 
-#: Material-ref glob -> trade, first match wins. Only refs whose trade is on their face; a
-#: ref that says nothing (``air-barrier``, ``aluminum``) falls to the layer/section rule.
+#: Material-ref glob -> trade, first match wins, for a material that states no ``trade``. Only
+#: generic words whose trade is on their face: a product's or a house's own name belongs on its
+#: ``Material.trade``. A ref that says nothing (``air-barrier``) falls to the layer/section rule.
 MATERIAL_TRADE_PATTERNS: tuple[tuple[str, str], ...] = (
     ("gwb*", "drywall"),
     ("resilient-channel*", "drywall"),
     ("*paint*", "paint"),
-    ("foundation-coating*", "paint"),
-    # The court's mineral silicate wash, both substrate variants. A coating is the painter's
-    # arrival, not the mason's and not the millworker's — without this it fell through every
-    # pattern below to the section fallback. Mirrors `foundation-coating*` above; note the
-    # glob has to precede `*brick*` and `retaining-block*`, since the wash goes on both.
-    ("silicate-wash*", "paint"),
     ("*spray-foam*", "spray_foam"),
     ("*fiberglass*", "insulation"),
     ("blown-*", "insulation"),
@@ -43,20 +39,8 @@ MATERIAL_TRADE_PATTERNS: tuple[tuple[str, str], ...] = (
     ("xps*", "insulation"),
     ("eps*", "insulation"),
     ("icf-eps*", "insulation"),
-    ("humid-room-membrane", "insulation"),   # interior vapour control, hung with the batts
     ("*sod", "landscaping"),
-    ("rootzone*", "landscaping"),
-    ("usga-*", "landscaping"),
     ("geotextile*", "landscaping"),
-    ("retaining-block*", "landscaping"),     # segmental retaining wall units
-    ("capillary-break-stone", "earth"),
-    ("mndot-class-5-base", "earth"),         # the sidewalk's base course
-    # A crushed-stone FOOTING is structure, but it is not a pour and no concrete sub places
-    # it: it is the same crew, the same hole and the same plate compactor as the beddings
-    # above and the capillary break beside it, and it is inspected at the same hold. Sending
-    # it to the concrete trade would schedule a footing into the pour sequence that has
-    # nothing to pour, and put it in a package the excavator has already left.
-    ("footing-crushed-stone", "earth"),
     ("*brick*", "masonry"),
     ("cmu*", "masonry"),
     ("standing-seam*", "roofing"),
@@ -71,31 +55,43 @@ MATERIAL_TRADE_PATTERNS: tuple[tuple[str, str], ...] = (
     # A deck plank is laid by the crew that framed the deck, not a floor installer
     # (decision #115): it went to flooring while flooring was one bid.
     ("composite-deck*", "framing"),
-    ("trex-enhance-basics", "framing"),
     ("aluminum-deck*", "framing"),
     ("plywood-subfloor*", "framing"),
-    ("cabinet-plywood", "carpentry"),       # audit:2026-09-12#envelope_layers:cabinet-plywood
     ("*plywood*", "framing"),
-    # An equipment stand's extrusion is set by the HVAC installer with the unit on it
-    # (audit:2026-09-12#concrete:column:EQUIP_STAND_ALUM).
-    ("aluminum-extrusion", "mechanical"),
     ("spf", "framing"), ("kdat", "framing"), ("pt-syp", "framing"),
     ("lvl", "framing"), ("glulam*", "framing"),
     ("*-timber", "framing"), ("douglas*", "framing"),
-    ("sauna-shiplap", "carpentry"),
-    ("pvc-panel", "carpentry"),
     ("*-tg", "carpentry"),
-    ("pet-felt*", "carpentry"),
-    ("solid-surface*", "countertops"),      # templated and set by the fabricator
-    ("marble-look*", "tile"),               # audit:2026-09-12#wood_surfaces:marble-look-panel
 )
 
+#: Material tag (lower case) -> the trade its ``Material.trade`` states.
+StatedTrades = Mapping[str, str]
+_STATED: dict[int, tuple[Any, StatedTrades]] = {}
 
-def material_trade(material_ref: str | None) -> str | None:
-    """The trade a material ref names on its face, or ``None`` when it does not."""
+
+def stated_trades(library: Any) -> StatedTrades:
+    """The library's own ``Material.trade`` answers, cached per library instance."""
+    hit = _STATED.get(id(library))
+    if hit is not None and hit[0] is library:
+        return hit[1]
+    stated = {m.tag.lower(): m.trade for m in library.materials if m.trade is not None}
+    if unknown := {tag: trade for tag, trade in stated.items() if trade not in TRADES}:
+        raise ValueError(f"Material.trade names trades that do not exist: {unknown}; "
+                         f"one of {sorted(TRADES)}")
+    if len(_STATED) > 16:
+        _STATED.clear()
+    _STATED[id(library)] = (library, stated)
+    return stated
+
+
+def material_trade(material_ref: str | None, stated: StatedTrades | None = None) -> str | None:
+    """The trade a material states (``Material.trade``), else the one its ref names on its
+    face, or ``None`` when neither does."""
     if not material_ref:
         return None
     ref = material_ref.strip().lower().split(":", 1)[0]
+    if stated and ref in stated:
+        return stated[ref]
     for pattern, trade in MATERIAL_TRADE_PATTERNS:
         if fnmatch.fnmatchcase(ref, pattern):
             return trade
@@ -129,9 +125,9 @@ _POUR_SCOPES = (*sorted(categories_where(is_pour=True)), "foundation wall")
 
 
 def layer_trade(function: str | None, scope: str | None = None,
-                material: str | None = None) -> str:
+                material: str | None = None, stated: StatedTrades | None = None) -> str:
     """The trade an assembly layer belongs to. Material first, then function × scope."""
-    from_material = material_trade(material)
+    from_material = material_trade(material, stated)
     if from_material == "insulation" and (scope or "").strip().lower() in _POUR_SCOPES:
         return "concrete"            # under-slab and foundation board: set with the forms
     if from_material is not None:
@@ -158,7 +154,7 @@ def layer_trade(function: str | None, scope: str | None = None,
 
 
 def layer_trades(layers: Iterable[Layer | ResolvedLayer],
-                 scope: str = "wall") -> tuple[str, ...]:
+                 scope: str = "wall", stated: StatedTrades | None = None) -> tuple[str, ...]:
     """The trade SET of a layer stack, in sequence order, deduplicated. ``layers`` are
     resolved layers (``function``/``material_ref``) or catalog layers (``function`` is an
     enum)."""
@@ -167,7 +163,7 @@ def layer_trades(layers: Iterable[Layer | ResolvedLayer],
         function = getattr(layer, "function", None)
         if function is not None and hasattr(function, "value"):
             function = function.value
-        found.add(layer_trade(function, scope, getattr(layer, "material_ref", None)))
+        found.add(layer_trade(function, scope, getattr(layer, "material_ref", None), stated))
     # Sequence order, framing last: the sticks are their own node, so a body's primary
     # trade should be the skin a reader sees (siding, drywall, roofing), not the studs.
     return tuple(sorted(found, key=lambda t: (t == "framing", sequence_rank(t))))
@@ -179,7 +175,7 @@ def assembly_trades(plan: PlanModel, assembly_tag: str | None,
     carries no layers)."""
     assembly = plan.library.resolve_assembly(assembly_tag) if assembly_tag else None
     layers = getattr(assembly, "layers", ()) or ()
-    return layer_trades(layers, scope) or (FALLBACK_TRADE,)
+    return layer_trades(layers, scope, stated_trades(plan.library)) or (FALLBACK_TRADE,)
 
 
 # --- solids -----------------------------------------------------------------------------
@@ -203,29 +199,36 @@ _LAYER_BY_MATERIAL = categories_where(material_refile="layer")
 _FINISH_BY_MATERIAL = categories_where(material_refile="finish")
 
 
-def solid_trades(category: str | None, material: str | None = None) -> tuple[str, ...]:
+def solid_trades(category: str | None, material: str | None = None,
+                 stated: StatedTrades | None = None) -> tuple[str, ...]:
     """The trade set of a resolved solid: its category, overridden by a material that
     positively says otherwise. A row with no material has said nothing. A pour's ``material``
     is ``"concrete"`` whatever its tag (``resolve/assembly_material.trade_material``)."""
     key = (category or "").strip().lower()
     trade = solid_trade(key)
     mat = (material or "").strip().lower()
-    if key == "insulation" and material_trade(mat) == "spray_foam":
+    if key == "insulation" and material_trade(mat, stated) == "spray_foam":
         return ("spray_foam",)
     if key in _CAST_BY_MATERIAL and mat == "concrete":
         return ("concrete",)
     if key in _LAYER_BY_MATERIAL:  # the layer's own trade, as takeoff/envelope.py bills it
-        return (material_trade(mat) or "concrete",)
-    finish = material_trade(mat) if key in _FINISH_BY_MATERIAL else None
+        return (material_trade(mat, stated) or "concrete",)
+    finish = material_trade(mat, stated) if key in _FINISH_BY_MATERIAL else None
     if finish:
         return (finish,)
     if key in _LAID_BY_MATERIAL and mat and mat != "concrete":
-        laid = material_trade(mat) or "framing"
+        laid = material_trade(mat, stated) or "framing"
         # FPSF wing foam is laid on the bearing soil in the foundation sequence, by the
         # foundation contractor (adjudicated audit:2026-09-12#concrete:slab:SG_FROST_WING).
         return ("concrete",) if laid == "insulation" else (laid,)
     also = SOLID_CATEGORIES[key].also_trades if key in SOLID_CATEGORIES else ()
     return (trade, *also)
+
+
+def resolved_solid_trades(plan: PlanModel, solid: Any) -> tuple[str, ...]:
+    """A ``ResolvedSolid``'s trade set: its category, re-filed by what it is made of."""
+    return solid_trades(solid.category, solid_trade_material(plan, solid),
+                        stated_trades(plan.library))
 
 
 # --- placeables and members -----------------------------------------------------------

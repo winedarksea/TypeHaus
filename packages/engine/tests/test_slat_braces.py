@@ -46,7 +46,7 @@ def _frame(band):
     )
     from typehaus.resolve import resolve
 
-    materials = (Material(tag="spf", name="SPF framing", r_per_inch=1.25, perm_rating=2.9),)
+    materials = (Material(tag="spf", name="SPF", r_per_inch=1.25, permeability_perm_in=2.9),)
     assemblies = (Assembly(tag="WOOD", layers=(
         Layer(name="w", material_ref="spf", thickness=inch(1.5),
               function=LayerFunction.STRUCTURE),)),)

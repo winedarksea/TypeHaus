@@ -53,9 +53,8 @@ def test_the_green_coil_is_kept_and_stays_revert_ready(catlin_model) -> None:
     # "seam" in the tag is what earns it the seam normal map in both renderers
     # (ui/src/three/materials.ts isStandingSeam is a substring test).
     assert "seam" in green.tag
-    # And it DECLARES a finish, which is the only way its paint survives the coil-white
-    # default that every metal skin otherwise gets.
-    assert green.finish == "classic-green-seam"
+    # And it states its paint, which is what the 3D view reads before the coil-white default.
+    assert green.paint_color == "#2f5233"
 
 
 @pytest.mark.slow

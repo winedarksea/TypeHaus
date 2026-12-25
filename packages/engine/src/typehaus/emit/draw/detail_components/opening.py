@@ -396,12 +396,22 @@ def sauna_liner_opening_return(model, wall, opening, crop, direction,
     return nodes
 
 
-# The plant-room liner's three layer *names* (plan/assemblies.py::_HUMID_LINER). Named rather
-# than found by function, unlike the sauna's return above: this liner's control layer is a
-# MEMBRANE and its host wall carries another one outboard (the WRB), so
-# ``outermost_with_function`` would pick the wrong one and draw a return spanning the whole
-# wall depth.
-_HUMID_LINER_LAYERS = ("pvc-panel", "liner-furring", "humid-membrane")
+def _humid_liner(wall) -> set[str]:
+    """The names of the liner's layers: a vapour membrane and all that hangs on its room side.
+
+    A wall can carry another membrane outboard (its WRB), so the one wanted is on the room's
+    side of the studs, under a face finish and no cladding.
+    """
+    layers = [layer for layer in wall.layers if not layer.is_cavity]
+    for stack in (layers, layers[::-1]):
+        liner = []
+        for layer in stack:
+            if layer.function in ("structure", "cladding") or stack[0].function != "finish":
+                break
+            liner.append(layer.source_layer_name or layer.name)
+            if layer.function == "membrane" and "vapor" in layer.control:
+                return set(liner)
+    return set()
 
 
 def humid_liner_opening_return(model, wall, opening, crop, direction,
@@ -419,7 +429,7 @@ def humid_liner_opening_return(model, wall, opening, crop, direction,
     reducer at its doorway and no floor drain.
     """
     intervals = layer_intervals(wall, direction, station)
-    bands = [intervals[name] for name in _HUMID_LINER_LAYERS if name in intervals]
+    bands = [intervals[name] for name in _humid_liner(wall) if name in intervals]
     if not bands:
         return []
     lo = min(min(iv[0], iv[1]) for iv in bands)

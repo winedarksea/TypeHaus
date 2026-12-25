@@ -333,6 +333,30 @@ def test_the_board_and_batten_wall_draws_battens_and_not_seam_pitch(catlin_model
     assert pitch_in != pytest.approx(_SEAM_PITCH_M / M_PER_IN, abs=0.01)
 
 
+def test_a_material_states_its_own_module_and_silence_takes_the_usual_one():
+    from typehaus.emit.draw.elevation_finish import _roof_module, _wall_module
+    from typehaus.model import Material, inch
+
+    def inches(module):
+        return module.direction, round(module.pitch / M_PER_IN, 3)
+
+    def cladding(**fields):
+        return Material(tag="skin", name="skin", r_per_inch=0.0, **fields)
+
+    seam = {"finish": "standing-seam", "skin_family": "standing-seam"}
+    assert inches(_wall_module(cladding(**seam), "skin", None)) == ("vertical", 16.0)
+    for width in (12, 26):
+        stated = cladding(**seam, module_width=inch(width))
+        assert inches(_wall_module(stated, "skin", None)) == ("vertical", width)
+        assert inches(_roof_module(stated, "skin", 0.9)) == ("vertical", width)
+    # A product no recipe knows still draws the module it states, and nothing without one.
+    assert _wall_module(cladding(), "skin", None) is None
+    assert inches(_wall_module(cladding(module_width=inch(7)), "house-siding", None)) == (
+        "horizontal", 7.0)
+    with pytest.raises(ValueError, match="greater than zero"):
+        cladding(module_width=inch(0))
+
+
 def test_cladding_texture_stays_inside_the_visible_facade(catlin_model):
     scene = build_elevation(catlin_model, "south")
     walls = _polylines(scene, "A-WALL")

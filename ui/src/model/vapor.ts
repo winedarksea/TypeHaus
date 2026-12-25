@@ -3,7 +3,7 @@
 //
 // Mirrors `Material.vapor_permeance_at` (packages/engine/src/typehaus/model/materials.py) —
 // keep the two in step. The rule is not a formatting detail: `vapor_permeance_perms` is the
-// finished product's ASTM E96 permeance and wins outright, while `perm_rating` is perm-*inch*
+// finished product's ASTM E96 permeance and wins outright, while `permeability_perm_in` is perm-*inch*
 // and must be divided by the layer's own thickness. Applying the second rule to the first
 // invents a number nobody measured, which is exactly what the engine refuses to do.
 //
@@ -16,12 +16,12 @@ export const INCHES_PER_METER = 1 / 0.0254;
 
 /** Permeance in US perms for `thicknessInches` of `material`, or null when unauthored. */
 export function vaporPermeanceAt(
-  material: Pick<MaterialSpec, "perm_rating" | "vapor_permeance_perms"> | undefined,
+  material: Pick<MaterialSpec, "permeability_perm_in" | "vapor_permeance_perms"> | undefined,
   thicknessInches: number,
 ): number | null {
   if (!material) return null;
   if (material.vapor_permeance_perms != null) return material.vapor_permeance_perms;
-  const permeability = material.perm_rating;
+  const permeability = material.permeability_perm_in;
   if (permeability == null || permeability <= 0 || thicknessInches <= 0) return null;
   return permeability / thicknessInches;
 }

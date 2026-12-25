@@ -340,6 +340,10 @@ def test_a_placeable_files_by_its_domain_and_services(row, trade) -> None:
     ({"scope": "slab", "function": "finish", "material": "kbg-sod"}, "landscaping"),
 ])
 def test_an_envelope_layer_files_by_function_scope_and_material(row, trade) -> None:
+    from typehaus.library.materials import ALL_MATERIALS
+    from typehaus.takeoff.solid_sections import STATED_TRADE
+
+    row = {**row, STATED_TRADE: {m.tag: m.trade for m in ALL_MATERIALS if m.trade}}
     assert cost_code("envelope_layers", str(row["material"]), row=row).trade == trade
 
 

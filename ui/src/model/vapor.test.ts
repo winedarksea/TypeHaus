@@ -8,21 +8,21 @@ function assert(condition: unknown, message: string): asserts condition {
 }
 
 function material(overrides: Partial<MaterialSpec>): MaterialSpec {
-  return { tag: "m", name: "M", r_per_inch: null, perm_rating: null, density: null, ...overrides };
+  return { tag: "m", name: "M", r_per_inch: null, permeability_perm_in: null, density: null, ...overrides };
 }
 
 export function runVaporTests() {
   // Mirrors Material.vapor_permeance_at. Whole-sheet perms win outright: dividing a published
   // ASTM E96 sheet rating by a nominal thickness would invent a number nobody measured.
-  assert(vaporPermeanceAt(material({ vapor_permeance_perms: 12, perm_rating: 50 }), 0.5) === 12,
+  assert(vaporPermeanceAt(material({ vapor_permeance_perms: 12, permeability_perm_in: 50 }), 0.5) === 12,
     "An authored whole-sheet permeance takes precedence over perm-inch");
-  assert(vaporPermeanceAt(material({ perm_rating: 5 }), 2) === 2.5,
+  assert(vaporPermeanceAt(material({ permeability_perm_in: 5 }), 2) === 2.5,
     "Perm-inch is divided by the layer's own thickness");
   assert(vaporPermeanceAt(material({ vapor_permeance_perms: 0 }), 4) === 0,
     "0 perms is a sourced vapour barrier, not missing data");
   assert(vaporPermeanceAt(material({}), 2) === null,
     "A material authoring neither field is UNKNOWN, never a substituted default");
-  assert(vaporPermeanceAt(material({ perm_rating: 5 }), 0) === null,
+  assert(vaporPermeanceAt(material({ permeability_perm_in: 5 }), 0) === null,
     "A zero thickness cannot resolve a permeability");
   assert(vaporPermeanceAt(undefined, 1) === null, "A layer naming no catalog material is UNKNOWN");
 
@@ -47,7 +47,7 @@ export function runVaporTests() {
     [
       material({ tag: "housewrap", vapor_permeance_perms: 58, source: "ASTM E96 datasheet" }),
       material({ tag: "polyethylene", vapor_permeance_perms: 0.03 }),
-      material({ tag: "plywood", perm_rating: 1 }),
+      material({ tag: "plywood", permeability_perm_in: 1 }),
     ],
   );
   assert(readings.length === 4, "Readings are deduped per distinct material × layer");

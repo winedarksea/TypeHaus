@@ -29,8 +29,13 @@ from typehaus.emit.finishes import (
     member_material_key,
     normalize,
 )
-from typehaus.emit.trade_rules import assembly_trades, layer_trades, solid_trades
-from typehaus.resolve.assembly_material import solid_material_ref, solid_trade_material
+from typehaus.emit.trade_rules import (
+    assembly_trades,
+    layer_trades,
+    resolved_solid_trades,
+    stated_trades,
+)
+from typehaus.resolve.assembly_material import solid_material_ref
 from typehaus.resolve.cladding_trim.corner_closures import clear_of_closures, corner_closures
 from typehaus.resolve.geometry_ir import (
     ElementGeometry,
@@ -97,7 +102,7 @@ def _member_parts(members: tuple[FramedMember, ...] | list[FramedMember]) -> tup
     return tuple(parts)
 
 
-def _wall_geometry(wall: ResolvedWall, openings, closures=None) -> ElementGeometry:
+def _wall_geometry(wall: ResolvedWall, openings, plan, closures=None) -> ElementGeometry:
     """A wall's body: one part per depth-bearing layer, jamb-split around its openings.
 
     Every layer with a body of its own gets a part — which is ``body_layers()``, not
@@ -130,14 +135,15 @@ def _wall_geometry(wall: ResolvedWall, openings, closures=None) -> ElementGeomet
                                    name=layer.source_layer_name or layer.name,
                                    thickness_m=layer.thickness_m),
         ))
-    return ElementGeometry(uid=wall.uid, kind="wall", trades=wall_trades(wall),
+    return ElementGeometry(uid=wall.uid, kind="wall", trades=wall_trades(wall, plan),
                            parts=tuple(parts))
 
 
-def wall_trades(wall: ResolvedWall) -> tuple[str, ...]:
+def wall_trades(wall: ResolvedWall, plan) -> tuple[str, ...]:
     """Every trade a wall's body layers belong to, in sequence order."""
     scope = "foundation wall" if wall.is_foundation else "wall"
-    return layer_trades(wall.body_layers(), scope) or ("framing",)
+    return layer_trades(wall.body_layers(), scope,
+                        stated_trades(plan.library)) or ("framing",)
 
 
 def _solid_geometry(solid: ResolvedSolid, plan) -> ElementGeometry:
@@ -158,7 +164,7 @@ def _solid_geometry(solid: ResolvedSolid, plan) -> ElementGeometry:
     if solid.body_mesh is not None:
         return ElementGeometry(
             uid=solid.uid, kind=solid.category,
-            trades=solid_trades(solid.category, solid_trade_material(plan, solid)),
+            trades=resolved_solid_trades(plan, solid),
             parts=(GPart(key="body", solids=(solid.body_mesh,),
                          material_key=normalize(solid.category), layer_group="structure",
                          # A cut pour is hatched by its material; other meshes stay unnamed.
@@ -170,7 +176,7 @@ def _solid_geometry(solid: ResolvedSolid, plan) -> ElementGeometry:
 
         return ElementGeometry(
             uid=solid.uid, kind=solid.category,
-            trades=solid_trades(solid.category, solid_trade_material(plan, solid)),
+            trades=resolved_solid_trades(plan, solid),
             parts=(GPart(key="body", solids=(solid_mesh(solid),),
                          material_key=normalize(solid.category), layer_group="structure",
                          catalog=PartCatalogRef(material_ref=solid_material_ref(plan, solid),
@@ -181,7 +187,7 @@ def _solid_geometry(solid: ResolvedSolid, plan) -> ElementGeometry:
         if boxes:
             return ElementGeometry(
                 uid=solid.uid, kind=solid.category,
-                trades=solid_trades(solid.category, solid_trade_material(plan, solid)),
+                trades=resolved_solid_trades(plan, solid),
                 parts=(GPart(key="body", solids=boxes,
                              material_key=normalize(solid.category),
                              layer_group="structure",
@@ -193,7 +199,7 @@ def _solid_geometry(solid: ResolvedSolid, plan) -> ElementGeometry:
                    voids=tuple(solid.voids))
     return ElementGeometry(
         uid=solid.uid, kind=solid.category,
-        trades=solid_trades(solid.category, solid_trade_material(plan, solid)),
+        trades=resolved_solid_trades(plan, solid),
         parts=(GPart(key="body", solids=(prism,),
                      material_key=(layer_material_key(solid.material, "insulation")
                                    if solid.category in {"tub_batt", "tub_insulation_return"}
@@ -364,11 +370,12 @@ def build_geometry(model: ResolvedModel) -> GeometryModel:
     for closure in corner_closures(model):
         closures.setdefault(closure.wall_uid, {}).setdefault(closure.layer_name, []).append(closure)
     for wall in model.walls:
-        elements.append(_wall_geometry(wall, openings_by_wall.get(wall.tag, ()),
+        elements.append(_wall_geometry(wall, openings_by_wall.get(wall.tag, ()), model.plan,
                                        closures.get(wall.uid)))
         if skins := skin_of(model, wall):
             elements.append(ElementGeometry(
-                uid=wall_skin_uid(wall), kind="wall_skin", trades=layer_trades(skins),
+                uid=wall_skin_uid(wall), kind="wall_skin",
+                trades=layer_trades(skins, stated=stated_trades(model.plan.library)),
                 parts=_member_parts([skin.member for skin in skins])))
 
     door_types = {dt.tag: dt for dt in model.plan.library.door_types}

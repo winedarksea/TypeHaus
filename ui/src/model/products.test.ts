@@ -11,7 +11,7 @@ const WASHTOWER: ProductSpec = {
 };
 
 function material(overrides: Partial<MaterialSpec>): MaterialSpec {
-  return { tag: "m", name: "M", r_per_inch: null, perm_rating: null, density: null,
+  return { tag: "m", name: "M", r_per_inch: null, permeability_perm_in: null, density: null,
     ...overrides };
 }
 

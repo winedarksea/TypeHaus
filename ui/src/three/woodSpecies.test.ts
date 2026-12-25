@@ -43,7 +43,7 @@ export function runWoodSpeciesTests() {
   buildWallSkinMembers({ framing } as Parameters<typeof buildWallSkinMembers>[0], body,
     "mudroom", [stud, { ...stud, key: "plain", material: null }], [0, 0], "nordic",
     RESOLVED_NORDIC_PALETTE.light, [{ tag: "df-select-s4s", name: "Douglas fir", r_per_inch: 1,
-      perm_rating: 2.9, density: 530, color: "#d9b077",
+      permeability_perm_in: 2.9, density: 530, color: "#d9b077",
       species: "douglas-fir", finish: "clear-satin-hardwax-oil", wood_surface: "natural-clear" }]);
   const firMesh = framing.children.find(c => c instanceof THREE.Mesh && c.geometry.getAttribute("woodEnd")) as THREE.Mesh;
   assert(firMesh && body.children.length === 0 && framing.children.length === 2,

@@ -3,7 +3,7 @@
 import pytest
 
 from typehaus import Material
-from typehaus.library import with_house_rows, with_product_refs, with_replacements
+from typehaus.library import with_house_rows, with_product_refs, with_replacements, with_updates
 from typehaus.takeoff.product_labels import product_labels
 
 
@@ -22,6 +22,14 @@ def test_with_product_refs_copies_matching_rows():
 def test_with_product_refs_raises_on_unmatched_tag():
     with pytest.raises(ValueError, match="nope"):
         with_product_refs([_mat("a")], {"nope": "PROD-X"})
+
+
+@pytest.mark.parametrize(("key", "field"), [
+    ("prodct_ref", "product_ref"), ("perm_rating", "permeability_perm_in")])
+def test_with_updates_refuses_a_key_that_is_no_field(key, field):
+    """``perm_rating`` is an old name a source file may still use; a copy would drop it."""
+    with pytest.raises(ValueError, match=f"{key}.*{field}"):
+        with_updates([_mat("a")], {"a": {key: None}})
 
 
 def test_a_house_row_stands_in_for_the_library_row_of_its_tag():

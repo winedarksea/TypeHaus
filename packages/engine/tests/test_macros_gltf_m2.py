@@ -635,66 +635,43 @@ def test_material_finish_colour_mirrors_viewer_families():
     assert _material_finish_color(None, "structure") == _color("structure")
 
 
-def test_a_metal_wall_skin_exports_the_coil_white_not_its_hatch_tone():
-    """Every one of the house's metal wall skins reaches the .glb as the same white the
-    viewer paints it (`createStandingSeamMaterial`, 0xE8E8E2) — including the exposed-fastener
-    PBR panel, which declares ``finish="ribbed-panel"`` and deliberately keeps "seam" out of
-    its tag so the substring guess cannot see it.
+def test_a_metal_panel_exports_the_paint_it_states_never_its_hatch_tone():
+    """``Material.color`` on a metal panel is the tone it is hatched in; ``paint_color`` is the
+    coil. A panel that states no paint is the neutral white on any layer function, as the
+    viewer draws it (``panelPaint``), and only the substring GUESS is scoped to cladding."""
+    from typehaus.emit.gltf.palette import _SEAM_BASE, _hex_rgba, _material_finish_color
+    from typehaus.library.materials import ALL_MATERIALS
+    from typehaus.model.materials import Material
 
-    All five author ``color="#6b7076"``: that is the *drawing* hatch tone, paired with
-    hatch="metal" for the section, and reading it here painted the whole house's cladding
-    blue-grey in the export while the live viewer showed it white. That is exactly the
-    disagreement `glb-emitter-parity` exists to catch.
-    """
-    from typehaus.emit.gltf.emitter import _SEAM_BASE, _hex_rgba, _material_finish_color
+    def panel(tag, **fields):
+        return Material(tag=tag, name=tag, r_per_inch=0.0, hatch="metal", color="#6b7076",
+                        **fields)
 
-    class _Authored:
-        def __init__(self, hatch: str, color: str, finish: str | None = None) -> None:
-            self.hatch, self.color, self.finish = hatch, color, finish
+    authored = {m.tag: m for m in (
+        panel("dark", finish="standing-seam", paint_color="#222222"),
+        panel("green-seam", paint_color="#2f5233"),
+        panel("silent", finish="ribbed-panel"),
+        panel("silent-seam"),
+        # Two CMU specs share a finish and author different greys: a finish is not a colour.
+        Material(tag="cmu-8", name="8", r_per_inch=0.0, color="#b8b3ab", finish="cmu"),
+        Material(tag="cmu-12", name="12", r_per_inch=0.0, color="#a8a49c", finish="cmu"),
+    )}
 
-    hatch_tone = "#6b7076"
-    authored = {
-        "standing-seam-snaplock": _Authored("metal", hatch_tone),
-        "standing-seam-nailstrip-26": _Authored("metal", hatch_tone),
-        # The three that cannot be guessed: no "seam" in the tag, so only the declaration
-        # finds them. `board-batten-24` is the north/south wall panel — it DOES
-        # declare skin_family="standing-seam" for the roof edge's sake, and this path never
-        # reads that field, so its own `_FINISH_BASE` row is the only thing between it and
-        # the "metal" family's blue-grey.
-        "pbr-panel-24": _Authored("metal", hatch_tone, "ribbed-panel"),
-        "corrugated-panel-24": _Authored("metal", hatch_tone, "corrugated"),
-        "board-batten-24": _Authored("metal", hatch_tone, "board-and-batten"),
-        # Two CMU specs that author DIFFERENT greys on purpose. A finish-wins rule would
-        # collapse both onto _CMU_BASE; the authored colour has to keep winning for them.
-        "cmu-8": _Authored("concrete", "#b8b3ab", "cmu"),
-        "cmu-12": _Authored("concrete", "#a8a49c", "cmu"),
-    }
-    for skin in ("standing-seam-snaplock", "standing-seam-nailstrip-26", "pbr-panel-24",
-                 "corrugated-panel-24", "board-batten-24"):
-        assert _material_finish_color(skin, "cladding", authored) == _hex_rgba(_SEAM_BASE), skin
+    def colour(tag, function, catalog=authored):
+        return _material_finish_color(tag, function, catalog)
 
-    # **A DECLARED metal skin is the coil white on ANY layer function (2026-09-11).** These two
-    # lines asserted the hatch tone on a structure layer while no assembly in either house put
-    # a metal skin there; `ENTRY_SCREEN_SKIRT` now does — one corrugated sheet whose single
-    # layer IS the element, which is the shape `integrity.assembly_layers` forces on a
-    # self-supporting skin (`BASEMENT_BRICK_VENEER`, `RETAINING_BLOCK_12`). Under the old
-    # scoping it exported slate grey beside the corrugated wall it continues, which is this
-    # test's own docstring describing the defect `glb-emitter-parity` exists to catch, one
-    # layer function over.
-    assert _material_finish_color("pbr-panel-24", "structure", authored) == _hex_rgba(_SEAM_BASE)
-    assert (_material_finish_color("board-batten-24", "structure", authored)
-            == _hex_rgba(_SEAM_BASE))
-    # The SCOPING that mattered is untouched, and it was never about the layer function: a
-    # finish is a SPEC, not a colourway, so an authored colour still wins wherever the finish
-    # is not one of the metal skins. `cmu` is not, and these two greys stay apart.
-    assert _material_finish_color("cmu-8", "structure", authored) == _hex_rgba("#b8b3ab")
-    assert _material_finish_color("cmu-12", "structure", authored) == _hex_rgba("#a8a49c")
-    assert _material_finish_color("cmu-8", "cladding", authored) == _hex_rgba("#b8b3ab")
+    for function in ("cladding", "structure", "ridge_cap"):
+        assert colour("dark", function) == _hex_rgba("#222222")
+        assert colour("green-seam", function) == _hex_rgba("#2f5233")
+        assert colour("silent", function) == _hex_rgba(_SEAM_BASE)
+        assert colour("cmu-8", function) == _hex_rgba("#b8b3ab")
+        assert colour("cmu-12", function) == _hex_rgba("#a8a49c")
+    assert colour("silent-seam", "cladding") == _hex_rgba(_SEAM_BASE)
+    assert colour("silent-seam", "structure") == _hex_rgba("#6b7076")
 
-    # The substring GUESS keeps its cladding gate — it cannot tell a rib from a fold, so a ref
-    # that merely contains "seam" and declares nothing must not repaint a structural layer.
-    assert (_material_finish_color("standing-seam-snaplock", "structure", authored)
-            == _hex_rgba(hatch_tone)), "an undeclared 'seam' ref stays scoped to cladding"
+    library = {m.tag: m for m in ALL_MATERIALS}
+    for tag in ("standing-seam-snaplock", "pbr-panel-24", "corrugated-panel-24"):
+        assert colour(tag, "structure", library) == _hex_rgba("#e8e8e2"), tag
 
 
 def test_raked_wall_body_follows_the_rake():

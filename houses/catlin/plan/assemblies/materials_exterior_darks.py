@@ -16,13 +16,13 @@ MATERIALS_EXTERIOR_DARKS = [
     # garage fascia and the roof edge chain. Not named "*seam*": renderers key the ribbed
     # standing-seam finish off that substring and this is flat brake-formed stock.
     Material(tag="metal-dark-exterior", name=f"{_M}, formed",
-             r_per_inch=0.0, density=7850.0, perm_rating=0.0, hatch="metal",
+             r_per_inch=0.0, density=7850.0, permeability_perm_in=0.0, hatch="metal",
              color=METAL.hex, product_ref="PROD-STOCK-DARK-TRIM-COIL",
              source=f"RF-HOUSE rake/eave/ridge trim coil, opening casings, exterior guards; {_M}, {METAL.solar}"),
     # The same colour on seamless K-style stock: a different PRODUCT, and prices.toml
     # qualifies [drainage] on the tag (roll-formed on site, not shop-brake-formed).
     Material(tag="metal-dark-kstyle", name=f"Prefinished K-style gutter coil, matched to {_M}",
-             r_per_inch=0.0, density=2700.0, perm_rating=0.0, hatch="metal",
+             r_per_inch=0.0, density=2700.0, permeability_perm_in=0.0, hatch="metal",
              color=METAL.hex, product_ref="PROD-STOCK-DARK-KSTYLE-COIL",
              source=f"garage south eave + balcony gutter/leaders; Metal Sales publishes no K-style gutter line, so seamless aluminium coil colour-matched to {_M}"),
     # The rainscreen base Z and the balcony base flashings. Metal Sales PVDF Galvalume flat
@@ -50,13 +50,14 @@ MATERIALS_EXTERIOR_DARKS = [
     # galvanized after fabrication (A123) then powder-coated, a "duplex" system. Coaters work
     # to RAL, so it takes METAL's nearest RAL.
     Material(tag="steel-hss-duplex", name="HSS, hot-dip galvanized + powder-coated (duplex)",
-             r_per_inch=0.0, density=7850.0, perm_rating=0.0, hatch="metal",
+             r_per_inch=0.0, density=7850.0, permeability_perm_in=0.0, hatch="metal",
              color=POWDER_RAL.hex,
              source=f"PT-BW-RE/-RNE steel variant — ASTM A500 Gr C, ASTM A123 then powder coat RAL {POWDER_RAL.colour}, the RAL nearest {_M} (notes/canopy_garage_diaphragm.md §5; notes/exterior_darks.md)"),
     # Owner (2026-11-12): darkest stock foundation-coating colour, independent of METAL.
     # Styro lists Concrete Grey and White as stock; the other colours are special order.
     # Keep the legacy tag so assembly, price, task and section-golden join keys stay stable.
     Material(tag="foundation-coating-acrylic-tinted",
+        trade="paint",
              name='Styro Industries Tuff II Concrete Grey acrylic foundation coating over mesh (1/8")',
              r_per_inch=0.0, density=1400.0, vapor_permeance_perms=5.0, coating=True,
              hatch="concrete", color="#8e8f8c",

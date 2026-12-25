@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from typehaus.emit.trade_rules import stated_trades
 from typehaus.hardware.config import (
     DEFAULT_HARDWARE_TAKEOFF_CONFIG,
     HardwareTakeoffConfig,
@@ -94,6 +95,7 @@ from typehaus.takeoff.reinforcement import reinforcement_takeoff
 from typehaus.takeoff.roofing import roofing_rows
 from typehaus.takeoff.shelving import shelving_takeoff
 from typehaus.takeoff.sitework import footing_bedding_takeoff
+from typehaus.takeoff.solid_sections import STATED_TRADE
 from typehaus.takeoff.stair_kits import stair_kit_takeoff
 from typehaus.takeoff.stairs import stair_finish_takeoff, stair_tread_takeoff
 from typehaus.takeoff.steel import steel_members_takeoff
@@ -333,11 +335,24 @@ _MILLED_SECTIONS = ("interior_trim", "countertops", "wood_surfaces", "envelope_l
                     "sheet_goods")
 
 
+#: Sections whose rows ``cost_facts``, ``solid_sections`` and the bids file by material.
+_MATERIAL_TRADE_SECTIONS = ("structural_solids", "envelope_layers", "sheet_goods",
+                            "framing_by_size", "wall_structure", "construction_returns",
+                            "wood_surfaces")
+
+
 def _with_trade_facts(model: ResolvedModel, bom: dict[str, Any]) -> dict[str, Any]:
     """Stamp the material facts ``cost_facts`` files a row by, which the row builders do not
     carry: ``custom_milled`` (the stock is milled to order, so the mill supplies it) and a
-    floor finish's ``floor_hatch`` — its own, or for a layer under it, its floor's."""
+    floor finish's ``floor_hatch`` — its own, or for a layer under it, its floor's. A stated
+    ``Material.trade`` rides beside them, unexported (``STATED_TRADE``)."""
     materials = {item.tag: item for item in model.plan.library.materials}
+    stated = stated_trades(model.plan.library)
+    for section in _MATERIAL_TRADE_SECTIONS if stated else ():
+        for row in bom.get(section) or ():
+            ref = str(row.get("material") or row.get("structure_material") or "").lower()
+            if ref in stated:
+                row[STATED_TRADE] = {ref: stated[ref]}
     for section in _MILLED_SECTIONS:
         for row in bom.get(section) or ():
             material = materials.get(str(row.get("material") or row.get("key") or ""))

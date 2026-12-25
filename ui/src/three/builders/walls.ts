@@ -11,7 +11,7 @@ import { createSurfaceMeshGeometry } from "../surfaceMesh";
 import { layerTrades, layerVisibilityKeys, primaryTrade, wallTrades } from "../../model/tradeVisibility";
 import type { Layer, MaterialSpec, Opening, Wall } from "../../model/types";
 import {
-  authoredAppearance, finishBaseColor, materialColor, type ResolvedNordicPalette,
+  authoredAppearance, materialColor, panelPaint, type ResolvedNordicPalette,
 } from "../../nordic/palette";
 import {
   applyMasonryWallUv, applyMineralWashUv, applyStandingSeamWallUv, createMasonryMaterial,
@@ -130,24 +130,16 @@ export function buildWall(
     // (resolve/topology.py `_board_run`), so the boards land the way they are fastened.
     const plankStyle = !seam && !wash && !masonryStyle
       ? plankStyleOrNull(ly.material, appearance) : null;
-    // The coil white is the DEFAULT, not the only option. A metal panel that
-    // declares a finish naming its own paint gets that paint; everything else keeps
-    // 0xE8E8E2, which is what all five of the house's white skins author (their catalog
-    // `color` is the drawing hatch tone, not the paint, so it must not be read here).
-    // Mirrors the declared-finish branch in emit/gltf/palette.py::_material_finish_color.
     const foam = isSprayFoamFinish(appearance?.finish);
-    const seamPaint = finishBaseColor(appearance?.finish);
     const lapMat = !seam && ly.function === "cladding" && isLapSidingFinish(appearance?.finish)
       ? createLapSidingMaterial(mode, materialColor(ly.material, palette, materials)) : null;
     const mat = lapMat ?? (seam
       ? ly.surface_mesh
-        ? createProfiledMetalSkinMaterial(mode,
-          seamPaint ? new THREE.Color(seamPaint).getHex() : 0xE8E8E2)
+        ? createProfiledMetalSkinMaterial(mode, panelPaint(appearance))
         : createStandingSeamMaterial(mode, [
         Math.hypot(w.axis[1][0] - w.axis[0][0], w.axis[1][1] - w.axis[0][1]),
         Math.max(0.1, w.z1_m - w.z0_m),
-      ], seamPaint ? new THREE.Color(seamPaint).getHex() : 0xE8E8E2, true,
-      seamProfile ?? SEAM_PROFILE)
+      ], panelPaint(appearance), true, seamProfile ?? SEAM_PROFILE)
       : wash
         ? createMineralWashMaterial(mode, materialColor(ly.material, palette, materials))
         : masonryStyle

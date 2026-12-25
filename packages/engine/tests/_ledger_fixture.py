@@ -37,10 +37,10 @@ LEDGER = "2x12:kdat"
 LEDGER_W_IN = 1.5
 DECK_TOP_FT = 0.0
 
-_CONCRETE = Material(tag="concrete", name="Concrete", r_per_inch=0.08, perm_rating=3.2)
-_KDAT = Material(tag="kdat", name="KDAT SYP", r_per_inch=1.25, perm_rating=2.9,
+_CONCRETE = Material(tag="concrete", name="Concrete", r_per_inch=0.08, permeability_perm_in=3.2)
+_KDAT = Material(tag="kdat", name="KDAT SYP", r_per_inch=1.25, permeability_perm_in=2.9,
                  preservative_treated=True)
-_SPF = Material(tag="spf", name="SPF", r_per_inch=1.25, perm_rating=2.9)
+_SPF = Material(tag="spf", name="SPF", r_per_inch=1.25, permeability_perm_in=2.9)
 _WALL = Assembly(tag="CONC12", layers=(
     Layer(name="concrete", material_ref="concrete", thickness=inch(WALL_IN),
           function=LayerFunction.STRUCTURE),))

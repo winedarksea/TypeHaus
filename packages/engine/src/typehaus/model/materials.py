@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import Literal
 
+from pydantic import AliasChoices, Field, field_validator
+
 from typehaus.model.base import HausModel
 from typehaus.model.cladding_trim import TrimCondition
 from typehaus.model.paint import PaintSpec
@@ -27,12 +29,14 @@ class Material(HausModel):
     # (grain/(ft²·h·inHg·in)). The Glaser walk divides it by the layer thickness.
     # Author this for bulk materials whose vapour resistance scales with depth (foam,
     # mineral wool, lumber, concrete). Sheet goods use ``vapor_permeance_perms`` instead.
-    perm_rating: float | None = None
+    # ``perm_rating`` is its old name, still read.
+    permeability_perm_in: float | None = Field(
+        default=None, validation_alias=AliasChoices("permeability_perm_in", "perm_rating"))
     # Water-vapour *permeance* of the product as installed — US perms, thickness-independent.
     # Author this where the published ASTM E96 rating belongs to the finished sheet rather
     # than to a depth of substance (housewrap, metal cladding, foil facers, composite
     # sheathing panels): dividing such a rating by a nominal thickness would invent a number
-    # the test never measured. Takes precedence over ``perm_rating`` when both are present.
+    # the test never measured. Takes precedence over ``permeability_perm_in`` when both are present.
     # ``0.0`` is meaningful and distinct from ``None``: a true vapour barrier, not missing data.
     vapor_permeance_perms: float | None = None
     density: float | None = None  # kg/m³ (thermal mass / dead load headroom)
@@ -64,6 +68,10 @@ class Material(HausModel):
     # Presentation: hatch/color key into the Nordic palette.
     hatch: str | None = None
     color: str | None = None
+    # The colour of the finished face, ``#rrggbb``, where ``color`` is only the drawing's tone
+    # (a painted coil hatched as metal). The 3D emitters and the viewer read it first; None
+    # leaves them ``color``, or the neutral coil white on a metal panel ``finish``.
+    paint_color: str | None = None
     # Presentation: the named 3D finish recipe (coursing module, mortar colour, jitter) this
     # material renders with — "brick", "white-brick", "cmu", "standing-seam". Authoring it is
     # how a material *declares* its appearance; without it the renderers fall back to guessing
@@ -74,10 +82,16 @@ class Material(HausModel):
     # brick, stone). Bearing, sills, anchors and veneer read it, never the tag, so a
     # house's own mix or brick states it. A finish that only looks like one leaves it unset.
     mineral_body: Literal["concrete", "masonry"] | None = None
+    # Who installs it: a trade of ``emit/trades.py``, for a material whose name does not say
+    # (``emit/trade_rules.material_trade``). None reads the tag's generic words, then the layer.
+    trade: str | None = None
     # How far a laid wall of this unit moves unrestrained, per unit length (moisture, freezing
     # and thermal): 0.0009 for clay brick (BIA Technical Note 18). A veneer's soft joints are
     # sized off it; None is unread, so its joints are UNKNOWN.
     masonry_movement: float | None = None
+    # Spacing of the lines the laid product shows on an elevation: seam, batten, side lap or
+    # course. None draws ``emit/draw/elevation_finish``'s usual spacing for its finish.
+    module_width: Length | None = None
     # The pattern's own parameters, where the look is a product's (``model/surface.py``).
     surface: TileSurface | MasonrySurface | None = None
     # A perforated sheet's published holes: their diameter and the open fraction of the face
@@ -347,6 +361,13 @@ class Material(HausModel):
     # Optional freeform provenance (URL, standard, or "generic assumption") (#46).
     source: str | None = None
 
+    @field_validator("module_width")
+    @classmethod
+    def _module_is_positive(cls, value: Length | None) -> Length | None:
+        if value is not None and value.meters <= 0.0:
+            raise ValueError("module_width must be greater than zero")
+        return value
+
     def vapor_permeance_at(self, thickness_inches: float) -> float | None:
         """Permeance in US perms for ``thickness_inches`` of this material, or None.
 
@@ -356,9 +377,10 @@ class Material(HausModel):
         """
         if self.vapor_permeance_perms is not None:
             return self.vapor_permeance_perms
-        if self.perm_rating is None or self.perm_rating <= 0.0 or thickness_inches <= 0.0:
+        permeability = self.permeability_perm_in
+        if permeability is None or permeability <= 0.0 or thickness_inches <= 0.0:
             return None
-        return self.perm_rating / thickness_inches
+        return permeability / thickness_inches
 
 
 register_constructor("Material", Material)

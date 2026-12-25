@@ -14,6 +14,7 @@ import subprocess
 import sys
 
 import pytest
+from _box_plan import box_library, box_plan, resolved
 from _helpers import CATLIN
 
 from typehaus.emit import trade_rules
@@ -24,6 +25,7 @@ from typehaus.emit.trades import (
     TRADE_LABELS,
     TRADES,
 )
+from typehaus.model import Assembly, Layer, Material, inch
 from typehaus.model.enums import LayerFunction
 
 
@@ -72,6 +74,37 @@ def test_schedule_consumers_key_on_real_trades() -> None:
     assert set(MILESTONE_OF_TRADE) == TRADES
     assert set(LICENSED_TRADES) <= TRADES
     assert {t for spec in MN_INSPECTIONS for t in spec.gates} <= TRADES
+
+
+def _lined_box(trade: str | None):
+    """The box house in one wall with a house-named lining, whose material states ``trade``."""
+    lining = Material(tag="kalwall-7", name="House lining", r_per_inch=1.0, trade=trade)
+    wall = Assembly(tag="EXT", layers=(
+        Layer(name="lining", material_ref="kalwall-7", thickness=inch(1),
+              function=LayerFunction.FINISH),))
+    return resolved(box_plan(library=box_library(materials=(lining,), assemblies=(wall,))))
+
+
+def test_a_material_states_its_trade_and_the_model_and_the_bill_both_read_it() -> None:
+    from typehaus.takeoff.bom import bill_of_materials
+    from typehaus.takeoff.cost_codes import cost_code
+    from typehaus.takeoff.solid_sections import exported
+
+    def trades(stated):
+        model = _lined_box(stated)
+        bom = bill_of_materials(model)
+        row, = bom["envelope_layers"]
+        body = {model.geometry.by_uid(wall.uid).trades[0] for wall in model.walls}
+        assert not any("stated_trade" in r for r in exported(bom)["envelope_layers"])
+        return body, cost_code("envelope_layers", "kalwall-7", row=row).trade
+
+    assert trades("millwork") == ({"millwork"}, "millwork")
+    assert "millwork" not in {*trades(None)[0], trades(None)[1]}
+
+
+def test_an_unknown_stated_trade_is_an_error() -> None:
+    with pytest.raises(ValueError, match="kalwall-7.*panelist"):
+        trade_rules.stated_trades(_lined_box("panelist").plan.library)
 
 
 @pytest.mark.catlin

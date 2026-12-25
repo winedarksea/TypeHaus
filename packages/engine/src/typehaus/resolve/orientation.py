@@ -29,14 +29,21 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+from shapely.geometry import LinearRing
+
 from typehaus.model.plan import PlanModel
 from typehaus.resolve.geometry import Vec, normal, polygon_area, sub, unit
 from typehaus.resolve.opening_hand import _MIN_COMPONENT, _VECTOR
 
 # Leave the authored geometry alone when the winding cannot be recovered: a component with
 # no closed loop (a freestanding garden wall, a partially authored storey) has no inside to
-# point away from, so flipping its layer stack would be a guess rather than a correction.
+# point away from, so its last layer stays on the authored left. An open foundation chain is
+# the exception (:func:`_open_foundation_sign`).
 UNRECOVERABLE_WINDING_OUTWARD_SIGN = 1.0
+
+# A walk out and back along an open chain encloses nothing but float noise (about 1e-15 m2),
+# and the sign of noise is not a side.
+_MINIMUM_LOOP_AREA_M2 = 1e-6
 
 # A closed walk needs at least a triangle before its signed area means anything.
 _MINIMUM_LOOP_NODE_COUNT = 3
@@ -69,6 +76,8 @@ class _StoreyWallGraph:
     node_positions: dict[str, tuple[float, float]]
     adjacency: dict[str, list[str]]
     authored_directions: set[tuple[str, str]]
+    #: Nodes of a framed or segmental retaining wall, whose authored direction is its side.
+    direction_authored_nodes: set[str]
 
 
 def _storey_wall_graph(plan: PlanModel, storey_tag: str) -> _StoreyWallGraph:
@@ -79,6 +88,7 @@ def _storey_wall_graph(plan: PlanModel, storey_tag: str) -> _StoreyWallGraph:
     }
     adjacency: dict[str, list[str]] = {}
     authored_directions: set[tuple[str, str]] = set()
+    direction_authored: set[str] = set()
     for wall in _walls(plan, storey_tag):
         a, b = wall.start_node, wall.end_node
         if a not in node_positions or b not in node_positions or a == b:
@@ -86,6 +96,8 @@ def _storey_wall_graph(plan: PlanModel, storey_tag: str) -> _StoreyWallGraph:
         adjacency.setdefault(a, []).append(b)
         adjacency.setdefault(b, []).append(a)
         authored_directions.add((a, b))
+        if wall.element_kind != "FoundationWall" or wall.srw is not None:
+            direction_authored |= {a, b}
     # A cast beam between two wall nodes closes the loop it is poured into (the sunken
     # garden's grade beam W-SG-ARCH), so it is an edge of the trace. It has no layer faces,
     # so its authored direction casts no vote.
@@ -94,7 +106,8 @@ def _storey_wall_graph(plan: PlanModel, storey_tag: str) -> _StoreyWallGraph:
         if a in adjacency and b in adjacency and a != b:
             adjacency[a].append(b)
             adjacency[b].append(a)
-    return _StoreyWallGraph(node_positions, adjacency, authored_directions)
+    return _StoreyWallGraph(node_positions, adjacency, authored_directions,
+                            direction_authored)
 
 
 def _component_key_by_node(adjacency: dict[str, list[str]]) -> dict[str, str]:
@@ -169,18 +182,48 @@ def _outward_sign_for_walk(graph: _StoreyWallGraph, walk: list[str]) -> float:
     return -1.0 if authored_counter_clockwise else 1.0
 
 
+def _walk_area_m2(graph: _StoreyWallGraph, walk: list[str]) -> float:
+    return abs(polygon_area([graph.node_positions[tag] for tag in walk]))
+
+
+def _open_foundation_sign(graph: _StoreyWallGraph, member_nodes: list[str]) -> float:
+    """The outward sign of an open run of foundation walls: outside of what it bends round.
+
+    A garage stem open at the house, or a court open at one end, encloses ground once its two
+    free ends are joined; of several free ends, the pair enclosing the most answers. A
+    straight run encloses nothing, a run bending both ways closes across itself, and a framed
+    or segmental retaining wall states its side by the direction it is authored in: all three
+    keep the authored left.
+    """
+    edges = sum(len(graph.adjacency[tag]) for tag in member_nodes) // 2
+    if (graph.direction_authored_nodes.intersection(member_nodes)
+            or edges != len(member_nodes) - 1):
+        return UNRECOVERABLE_WINDING_OUTWARD_SIGN
+    best: list[str] = []
+    best_area = _MINIMUM_LOOP_AREA_M2
+    for end in (tag for tag in member_nodes if len(graph.adjacency[tag]) == 1):
+        paths = [[end]]
+        while paths:
+            path = paths.pop()
+            onward = [tag for tag in graph.adjacency[path[-1]] if tag not in path]
+            paths.extend([*path, tag] for tag in onward)
+            if (not onward and _walk_area_m2(graph, path) > best_area * (1.0 + 1e-9)
+                    and LinearRing([graph.node_positions[tag] for tag in path]).is_simple):
+                best, best_area = path, _walk_area_m2(graph, path)
+    return _outward_sign_for_walk(graph, best) if best else UNRECOVERABLE_WINDING_OUTWARD_SIGN
+
+
 def _component_winding(graph: _StoreyWallGraph,
                        member_nodes: list[str]) -> tuple[float, float]:
-    """``(outward_sign, outer_loop_area)`` for one connected structure."""
-    walks = _closed_walks(graph, member_nodes)
+    """``(outward_sign, outer_loop_area)`` for one connected structure; 0 area is no loop."""
+    walks = [walk for walk in _closed_walks(graph, member_nodes)
+             if _walk_area_m2(graph, walk) > _MINIMUM_LOOP_AREA_M2]
     if not walks:
-        return UNRECOVERABLE_WINDING_OUTWARD_SIGN, 0.0
+        return _open_foundation_sign(graph, member_nodes), 0.0
     # The largest closed loop is the structure's outer boundary; smaller walks are its
     # interior faces, which enclose rooms rather than the outdoors.
-    outer = max(walks, key=lambda walk: abs(
-        polygon_area([graph.node_positions[tag] for tag in walk])))
-    outer_area = abs(polygon_area([graph.node_positions[tag] for tag in outer]))
-    return _outward_sign_for_walk(graph, outer), outer_area
+    outer = max(walks, key=lambda walk: _walk_area_m2(graph, walk))
+    return _outward_sign_for_walk(graph, outer), _walk_area_m2(graph, outer)
 
 
 @dataclass(frozen=True)
@@ -239,8 +282,8 @@ def storey_outward_sign(plan: PlanModel, storey_tag: str,
     :func:`resolve_storey_windings`); omit it on a storey holding a single structure and the
     largest one answers, which is the only structure there is.
 
-    Returns ``UNRECOVERABLE_WINDING_OUTWARD_SIGN`` when the component has no closed loop, so
-    freestanding or partial structures degrade predictably.
+    Without a closed loop an open foundation chain answers from the ground it bends round, and
+    anything else keeps ``UNRECOVERABLE_WINDING_OUTWARD_SIGN``.
     """
     return resolve_storey_windings(plan, storey_tag).sign_for_component(component_key)
 

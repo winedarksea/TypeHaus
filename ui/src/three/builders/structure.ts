@@ -17,7 +17,7 @@ import type {
 } from "../../model/types";
 import { layerTrades, memberTrades, type VisibilityKey } from "../../model/tradeVisibility";
 import {
-  authoredAppearance, finishBaseColor, floorSurface, materialColor, type MaterialAppearance,
+  authoredAppearance, floorSurface, materialColor, panelPaint, type MaterialAppearance,
   type ResolvedNordicPalette,
 } from "../../nordic/palette";
 import {
@@ -487,8 +487,7 @@ export function buildRoof(parent: THREE.Group, roof: Roof, center: PlanCenter,
     const top = base + layer.thickness_m;
     const surface = roof.layer_surface_meshes?.find(item => item.layer === layer.name);
     if (surface) {
-      const paint = new THREE.Color(finishBaseColor(
-        authoredAppearance(layer.material, catalog?.materials)?.finish) ?? 0xE8E8E2).getHex();
+      const paint = panelPaint(authoredAppearance(layer.material, catalog?.materials));
       const mesh = makeSurfaceMesh(createSurfaceMeshGeometry(surface.surface_mesh, center),
         createProfiledMetalSkinMaterial(mode, paint));
       const stamped = roofLayerTrade.get(layer);
@@ -533,13 +532,11 @@ export function buildRoof(parent: THREE.Group, roof: Roof, center: PlanCenter,
     const seam = seamProfile !== null;
     const foam = isSprayFoamFinish(roofAppearance?.finish);
     const shingle = layer.function === "cladding" && isLaminatedShingleFinish(roofAppearance?.finish);
-    const roofPaint = finishBaseColor(roofAppearance?.finish);
     // World-scaled UVs, applied to the geometry below: a roof plane carries none of its own
     // (`createProjectedSurfaceGeometry` sets position and normal only), which is why the
     // seam had nothing to sample and every roof read as flat paint.
     const mat = seam
-      ? createStandingSeamMaterial(mode, [1, 1],
-        roofPaint ? new THREE.Color(roofPaint).getHex() : 0xE8E8E2, true, seamProfile)
+      ? createStandingSeamMaterial(mode, [1, 1], panelPaint(roofAppearance), true, seamProfile)
       : foam ? createSprayFoamMaterial(mode, materialColor(layer.material, palette, catalog?.materials))
       : shingle ? createShingleMaterial(mode, materialColor(layer.material, palette, catalog?.materials))
       : standardMaterial(new THREE.Color(materialColor(layer.material, palette, catalog?.materials)), mode, {

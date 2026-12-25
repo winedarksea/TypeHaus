@@ -39,6 +39,7 @@ from typehaus.emit.draw.detail_components.stack import (
 )
 from typehaus.emit.draw.detail_components.wall_base import basement_framed_wall
 from typehaus.emit.draw.scene import IRNode
+from typehaus.resolve.sauna_rooms import sauna_walls
 
 
 def _recipe_zero_overhang_eave(model, context) -> list[IRNode]:
@@ -212,7 +213,7 @@ def build_overlay_components(model, derived, scale=None) -> list[IRNode]:
 
     Sauna components are not keyed on an overlay id: the liner rides on whichever junction
     its wall happens to appear in (a foundation detail, a stack detail, an assembly change),
-    so it is selected by the *assembly* in the cut rather than by the recipe. It self-gates on
+    so it is selected by the sauna's *walls* in the cut rather than by the recipe. It self-gates on
     the sauna floor slab being in frame, so a wall-top crop gets nothing. Shower components
     gate the same way off the shower *fixture* being in the cut — a shower has no assembly
     of its own to key on.
@@ -239,9 +240,8 @@ def build_overlay_components(model, derived, scale=None) -> list[IRNode]:
     if recipe is not None:
         nodes += recipe(model, context)
 
-    sauna_walls = [w for w in walls if "SAUNA" in (w.assembly or "")]
-    if sauna_walls:
-        nodes += sauna_components(model, sauna_walls, crop, derived.direction,
-                                  derived.station)
+    lined = {w.uid for w in sauna_walls(model)}
+    if hot := [w for w in walls if w.uid in lined]:
+        nodes += sauna_components(model, hot, crop, derived.direction, derived.station)
     nodes += shower_components(model, crop, derived.direction, derived.station)
     return nodes

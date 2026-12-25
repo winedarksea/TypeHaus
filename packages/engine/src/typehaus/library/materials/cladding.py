@@ -12,6 +12,7 @@ from typehaus.model.cladding_trim import (
     PBR_KIT,
     VINYL_SIDING_KIT,
 )
+from typehaus.quantities import inch, mm
 
 _BASE_ROWS: tuple[Material, ...] = (
     # Solid PVC tongue-and-groove wall/ceiling panel (Trusscore-class): concealed screw
@@ -29,6 +30,7 @@ _BASE_ROWS: tuple[Material, ...] = (
     # and non-compliance voids the warranty.
     Material(
         tag="pvc-panel",
+        trade="carpentry",
         name='Solid PVC T&G wall/ceiling panel (1/2")',
         r_per_inch=1.0,
         density=700.0,
@@ -60,6 +62,8 @@ _BASE_ROWS: tuple[Material, ...] = (
         vapor_permeance_perms=0.0,
         hatch="metal",
         color="#6b7076",
+        paint_color="#e8e8e2",
+        module_width=inch(16),
         skin_family="standing-seam",
         source=f'{_UAF}: metal foil at 0.001" reads 0 perm; continuous sheet steel is '
         "vapour-impermeable. Normally installed over a vented rainscreen, which "
@@ -98,6 +102,8 @@ _BASE_ROWS: tuple[Material, ...] = (
         # is made of, and a dead load taken off it reads a sheet of solid steel.
         areal_density_kg_m2=3.9,
         color="#6b7076",
+        paint_color="#e8e8e2",
+        module_width=mm(880.5),  # 34-2/3" net wall coverage: the side lap
         finish="corrugated",
         skin_family="standing-seam",
         exposed_fastener=True,
@@ -138,7 +144,7 @@ _BASE_ROWS: tuple[Material, ...] = (
         name="Corrugated rainscreen vent/insect strip",
         r_per_inch=0.0,
         density=910.0,
-        perm_rating=120.0,
+        permeability_perm_in=120.0,
         hatch="rigid",
         color="#3c4045",
         source=f"{_UAF}: 'Air, still' 120 perm-in — the vapour path through a "
@@ -155,7 +161,7 @@ _BASE_ROWS: tuple[Material, ...] = (
         name='Perforated aluminium rainscreen insect screen (holes <= 1/8")',
         r_per_inch=0.0,
         density=1820.0,
-        perm_rating=120.0,
+        permeability_perm_in=120.0,
         hatch="metal",
         color="#b6bac0",
         finish="perforated",
@@ -170,7 +176,7 @@ _BASE_ROWS: tuple[Material, ...] = (
         tag="cedar-tg",
         name="Cedar T&G paneling",
         r_per_inch=1.0,
-        perm_rating=2.9,
+        permeability_perm_in=2.9,
         hatch="lumber",
         color="#c98d5f",
         finish="tg-board",
@@ -182,7 +188,7 @@ _BASE_ROWS: tuple[Material, ...] = (
         name="Portland-cement stucco",
         r_per_inch=0.20,
         density=1900.0,
-        perm_rating=10.0,
+        permeability_perm_in=10.0,
         hatch="concrete",
         color="#d9d2c4",
         source="Portland-cement stucco / parge coat over mesh, a standard exterior masonry finish",
@@ -192,7 +198,7 @@ _BASE_ROWS: tuple[Material, ...] = (
         name="Composite decking (capped PVC/wood)",
         r_per_inch=1.0,
         density=1000.0,
-        perm_rating=0.5,
+        permeability_perm_in=0.5,
         hatch="lumber",
         color="#8a7f70",
         source="capped composite decking walking surface; PVC-capped composite ~0.5 perm-in (low)",
@@ -202,7 +208,7 @@ _BASE_ROWS: tuple[Material, ...] = (
         name="Aluminum deck board (Wahoo AridDek, Granite)",
         r_per_inch=0.0,
         density=2700.0,
-        perm_rating=0.05,
+        permeability_perm_in=0.05,
         hatch="metal",
         color="#7b7e81",
         finish="aluminum-deck-board",
@@ -233,7 +239,7 @@ _BASE_ROWS: tuple[Material, ...] = (
     # are *product* figures for a 16mm five-wall section and say nothing about solid stock.
     # `r_per_inch` from k ~= 0.2 W/(m.K): 1"/0.2 => 0.72 h.ft2.F/Btu per inch, so 1/4" is
     # R-0.18 — a windbreak, and the energy model must not read it as glazing insulation.
-    # `perm_rating` is a PROXY: solid PC datasheets publish WVTR around 0.3 perms at 1/8",
+    # `permeability_perm_in` is a PROXY: solid PC datasheets publish WVTR around 0.3 perms at 1/8",
     # which is ~0.04 perm-in. Class I either way, and there is no conditioned assembly in
     # this house that depends on the figure.
     # Colour is authored for the same reason the multiwall's is (the family inference would
@@ -244,7 +250,7 @@ _BASE_ROWS: tuple[Material, ...] = (
         name="Solid polycarbonate glazing (clear sheet)",
         r_per_inch=0.72,
         density=1200.0,
-        perm_rating=0.04,
+        permeability_perm_in=0.04,
         hatch="glass",
         color="#dceff488",
         finish="polycarbonate",
@@ -282,10 +288,11 @@ _BASE_ROWS: tuple[Material, ...] = (
     ),
     Material(
         tag="aluminum-extrusion",
+        trade="mechanical",  # an equipment stand, set with the unit on it
         name="Extruded aluminium glazing bar / channel",
         r_per_inch=0.0007,
         density=2700.0,
-        perm_rating=0.0,
+        permeability_perm_in=0.0,
         hatch="metal",
         color="#b6bac0",
         source="mill-finish 6063-T5 extruded aluminium glazing trim",
@@ -296,16 +303,17 @@ _BASE_ROWS: tuple[Material, ...] = (
         structural_panel=True,
         r_per_inch=1.25,
         density=600.0,
-        perm_rating=0.30,
+        permeability_perm_in=0.30,
         hatch="osb",
         color="#b9a583",
         source="APA Rated Siding 303 exterior MDO product data; SDPWS Table 4.3B.",
     ),
     Material(
         tag="sauna-shiplap",
+        trade="carpentry",
         name="Basswood/aspen shiplap sauna liner (5/4)",
         r_per_inch=1.3,
-        perm_rating=20.0,
+        permeability_perm_in=20.0,
         hatch="lumber",
         color="#e5dcc4",
         finish="shiplap",
@@ -325,6 +333,7 @@ _BASE_ROWS: tuple[Material, ...] = (
         hatch="siding",
         color="#f2f2ee",  # CertainTeed "Snow" white vinyl chip
         finish="vinyl-lap-d4",
+        module_width=inch(4),
         trim_kit=VINYL_SIDING_KIT,
         panel_fastener="corrosion-resistant siding nail, 0.120 in. shank, 0.313 in. head",
         panel_fastener_diameter_in=0.120,
@@ -355,7 +364,7 @@ _BASE_ROWS: tuple[Material, ...] = (
         name="Face brick",
         r_per_inch=0.20,
         density=1920.0,
-        perm_rating=1.0,
+        permeability_perm_in=1.0,
         hatch="concrete",
         color="#9c5a4a",
         finish="brick",
@@ -369,7 +378,7 @@ _BY_TAG = {m.tag: m for m in _BASE_ROWS}
 _SEAM = _BY_TAG["standing-seam"]
 _CORRUGATED = _BY_TAG["corrugated-panel-26"]
 _PBR = {
-    "finish": "ribbed-panel", "exposed_fastener": True,
+    "finish": "ribbed-panel", "exposed_fastener": True, "module_width": inch(36),
 }
 
 # Profile and gauge variants of the two sheet-steel skins. Every building-science number is

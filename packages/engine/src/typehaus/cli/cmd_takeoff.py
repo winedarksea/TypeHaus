@@ -99,7 +99,7 @@ def _takeoff(house: Path | None, as_json: bool, summary: bool, csv: Path | None,
     payload = {"framing": dict(sorted(framing.items())),
                "framing_bom": framing_bom, "framing_by_size": framing_by_size,
                "fabricated_members": bom["fabricated_members"],
-               "structural_solids": exported(bom["structural_solids"]),
+               "structural_solids": bom["structural_solids"],
                "steel_members": bom["steel_members"],
                "reinforcement": bom["reinforcement"],
                "floor_heat": radiant, "sheet_goods": bom["sheet_goods"],
@@ -187,6 +187,7 @@ def _takeoff(house: Path | None, as_json: bool, summary: bool, csv: Path | None,
                "fireblock_sealant": bom["fireblock_sealant"],
                "drywall_trims": bom["drywall_trims"],
                "trim_paint": bom["trim_paint"]}
+    payload = exported(payload)
     # Opt-in because it is a per-RUN view, not a bill: 111 rows that group into the dozen
     # `pipe_runs`/`ducts`/`conduit` lines already in the payload. Carried in `--json` too
     # when asked for, so the before/after diff a reroute is judged on is machine-readable.

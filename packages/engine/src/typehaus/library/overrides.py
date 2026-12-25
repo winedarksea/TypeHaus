@@ -8,13 +8,14 @@ to nothing), and a house appending a duplicate tag is shadowed for geometry yet 
 - ``with_replacements``: swap in a whole row of the house's own.
 - ``with_house_rows``: the library's rows, then the house's, which win any shared tag.
 
-The first three keep the catalog's order and raise on a tag that matches nothing: a silent
-miss is the override not applying.
+The first three keep the catalog's order and raise on a tag that matches nothing, as the first
+two do on a field no such row has: a silent miss is the override not applying.
 """
 
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
+from difflib import get_close_matches
 from typing import Any, TypeVar
 
 T = TypeVar("T", bound=Any)
@@ -35,8 +36,23 @@ def with_updates(items: Iterable[T], updates: Mapping[str, Mapping[str, Any]]) -
     unmatched = set(updates) - {item.tag for item in base}
     if unmatched:
         raise ValueError(f"library override: no item with tag {sorted(unmatched)}")
+    for item in base:
+        _refuse_unknown_fields(item, updates.get(item.tag, {}))
     return tuple(item.model_copy(update=dict(updates[item.tag])) if item.tag in updates
                  else item for item in base)
+
+
+def _refuse_unknown_fields(item: Any, update: Mapping[str, Any]) -> None:
+    """``model_copy`` takes any key without a word; an old name still read from source is one."""
+    fields = type(item).model_fields
+    for key in update:
+        if key in fields:
+            continue
+        renamed = [name for name, field in fields.items()
+                   if key in getattr(field.validation_alias, "choices", ())]
+        near = (renamed or get_close_matches(key, fields, n=1, cutoff=0.0))[0]
+        raise ValueError(f"library override: {type(item).__name__} {item.tag!r} has no field "
+                         f"{key!r}; the nearest is {near!r}")
 
 
 def with_product_refs(items: Iterable[T], refs: Mapping[str, str]) -> tuple[T, ...]:

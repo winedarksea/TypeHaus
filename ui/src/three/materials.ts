@@ -457,7 +457,6 @@ const BROWN_BRICK_STYLE: MasonryStyle = {
 // has it, since a wide jitter at a 4' wainscot's scale reads as mixed pallets, not clay.
 // `unitsPerTile: 1` because the Maximus unit is itself 24" long, unlike modular's 3-per-tile
 // 8" unit.
-// Kept in step with emit/gltf/palette.py _FINISH_BASE by hand.
 const ROMAN_MAXIMUS_BRICK_STYLE: MasonryStyle = {
   key: "roman-maximus-brick", unitM: ROMAN_MAXIMUS_UNIT_M, unitsPerTile: 1, coursesPerTile: 8,
   jointFraction: 0.016, halfLap: 0.5, mortar: "#b9b2a2", base: "#e4ddc9",

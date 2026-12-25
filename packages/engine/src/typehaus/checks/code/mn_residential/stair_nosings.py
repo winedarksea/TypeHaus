@@ -23,6 +23,7 @@ from typehaus.resolve.framing.footprint import member_footprint
 from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.model import ResolvedStair
 from typehaus.resolve.stairs.common import _ascent
+from typehaus.resolve.stairs.finish import HEAD_NOSING_KEY
 
 CHECK_ID = "code.R311_7_5_2_tread_depth"
 _CODE = "R311.7.5.2"
@@ -127,6 +128,10 @@ def tread_depth(ctx: CheckContext) -> list[Finding]:
             problems.append("treads under 11\" need a 3/4\"-1 1/4\" nosing projection "
                             f"(R311.7.5.3); built {min(noses) / .0254:.3f}\"-"
                             f"{max(noses) / .0254:.3f}\"")
+        if problems and stair.nosing_depth_m > 0 and not any(
+                part.key == HEAD_NOSING_KEY for part in stair.finish_parts):
+            problems.append("no nosing is built at the floor the flight arrives on: author "
+                            "Stair.head_nosing_material (or tread_material)")
         if problems:
             out.append(_fail(CHECK_ID, f"{stair.tag}: " + "; ".join(problems), tags, _CODE))
         else:

@@ -25,7 +25,7 @@ from typing import Any
 from typehaus.emit.trade_rules import solid_trades
 from typehaus.emit.trades import TRADES
 from typehaus.takeoff.cost_facts import fact_trade
-from typehaus.takeoff.solid_sections import SOLID_SECTIONS
+from typehaus.takeoff.solid_sections import SOLID_SECTIONS, STATED_TRADE
 
 
 @dataclass(frozen=True)
@@ -334,11 +334,12 @@ _SOLID_TRADE_CODES: dict[str, CostCode] = {
 }
 
 
-def _solid_code(key: str, material: str | None) -> CostCode | None:
+def _solid_code(key: str, material: str | None,
+                stated: Mapping[str, str] | None = None) -> CostCode | None:
     """The code for one ``structural_solids`` row, or ``None`` for "it really is concrete"
     so the caller falls through to the footing/flatwork refinements."""
     category = key.split(":", 1)[0]
-    trade = solid_trades(category, material)[0]
+    trade = solid_trades(category, material, stated)[0]
     if trade == "concrete":
         return None
     return _SOLID_TRADE_CODES.get(trade) or TRADE_CODES[trade]
@@ -384,7 +385,7 @@ def cost_code(section: str, key: str, overrides: dict[str, str] | None = None,
     """
     base = _fact_code(section, row) if row is not None else None
     if base is None and section in SOLID_SECTIONS:
-        base = _solid_code(key, material)
+        base = _solid_code(key, material, row.get(STATED_TRADE) if row else None)
     if base is None:
         for plan_section, pattern, code in KEY_PATTERNS:
             if plan_section == section and fnmatch.fnmatchcase(key.lower(), pattern):

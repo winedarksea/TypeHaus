@@ -17,9 +17,12 @@ def _same_riser(face, lip) -> bool:
 
 
 def _head_nosing_material(model: ResolvedModel, stair: Stair) -> str | None:
-    """The authored stairhead nosing, else the house tread stock for a flight it scopes."""
+    """The authored stairhead nosing, else the flight's own tread stock, else the house tread
+    stock for a flight it scopes. A covered tread's stock is a substrate, not a nosing."""
     if stair.head_nosing_material is not None:
         return stair.head_nosing_material
+    if stair.tread_material is not None and stair.finish_material is None:
+        return stair.tread_material
     standard = _millwork_standard(model)
     if standard is not None and stair.tag in standard.tread_stairs:
         return standard.tread_material_ref

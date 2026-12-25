@@ -12,7 +12,7 @@ import math
 
 from typehaus.emit.gltf.geometry import _to_gltf
 from typehaus.emit.gltf.palette import _hex_rgba
-from typehaus.emit.trade_rules import solid_trades
+from typehaus.emit.trade_rules import solid_trades, stated_trades
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.plant_models import role_colors
 
@@ -62,4 +62,5 @@ def add_plants(scene, model: ResolvedModel) -> None:
         # is glTF (sx, sz, sy).
         rotation = (0.0, math.sin(half), 0.0, math.cos(half))
         scene.add_instance(proto.ref, _to_gltf(x, y, plant.ground_z_m), rotation, (sx, sz, sy),
-                           solid_trades("plant", ptype.foliage_material), _KIND, plant.uid)
+                           solid_trades("plant", ptype.foliage_material,
+                                        stated_trades(model.plan.library)), _KIND, plant.uid)

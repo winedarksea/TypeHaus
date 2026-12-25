@@ -10,7 +10,8 @@ deck states for itself, else an authored finish zone, else the room's field fini
 ``walking_surface.surfaces_at`` reads the resolved model. The room is found by its seed in
 the wall-axis face, as ``resolve_rooms`` claims it. An unstated covering depth counts as
 zero (``advisory.floor_finish_depth`` reports it); ``integrity.door_floor_finish`` grades
-this read against the resolved walking surface.
+this read against the resolved walking surface. A flight that authors no elevations takes its
+two ends from the same read (:meth:`DoorFloorFinish.walking_surface`, ``resolve/stairs/ends``).
 """
 from __future__ import annotations
 
@@ -22,7 +23,7 @@ _IN = 0.0254
 # A deck counts as the door's floor when its top stands this close to the opening's base:
 # a sheet on the joists (3/4"), a cap flush with a covering, not a tub platform or a pad.
 _DECK_BELOW_M = 0.01
-_DECK_ABOVE_M = 0.10
+DECK_ABOVE_M = 0.10
 
 
 class DoorFloorFinish:
@@ -31,7 +32,7 @@ class DoorFloorFinish:
     def __init__(self, plan):
         self._plan = plan
         self._faces: dict[str, list[tuple[Polygon, object | None]]] = {}
-        self._decks: dict[str, list[tuple[Polygon | None, float, str | None]]] = {}
+        self._decks: dict[str, list[tuple[str, Polygon | None, float, str | None]]] = {}
         self._depths = {material.tag: material for material in plan.library.materials}
 
     def at_opening(self, wall, center_along_m: float, sill_m: float) -> float:
@@ -50,15 +51,51 @@ class DoorFloorFinish:
 
     def _build_up(self, storey: str, point: tuple[float, float], base: float) -> float:
         probe = Point(point)
-        covering = self._covering_at(storey, probe)
-        surfaces = [top + (self._depth(own) if own else covering)
-                    for outline, top, own in self._storey_decks(storey)
-                    if (outline is None or outline.covers(probe))
-                    and base - _DECK_BELOW_M <= top <= base + _DECK_ABOVE_M]
-        return max(surfaces) - base if surfaces else covering
+        surfaces = [self._finished(storey, probe, row) for row in self._storey_decks(storey)
+                    if self._covers(row, probe) and self._stands_at(row, base)]
+        return max(surfaces) - base if surfaces else self._covering_at(storey, probe)
+
+    def walking_surface(self, storey: str, points, deck: str | None = None) -> float | None:
+        """The finished plane at the first of ``points`` a floor of ``storey`` stands under: the
+        highest of the decks near the storey's elevation, as at a door (decking laid on joists),
+        else the nearest deck. ``deck`` names the deck instead (a flight's head is in that deck's
+        own hole): the points find its covering, and any decking laid on it."""
+        decks = self._storey_decks(storey)
+        probes = [Point(point) for point in points]
+        own = next((row for row in decks if deck and row[0] == deck), None)
+        if own is not None:
+            probe = next((p for p in probes if self._room_at(storey, p) is not None),
+                         probes[0] if probes else None)
+            if probe is None:
+                return own[2] + self._depth(own[3])
+            return max(self._finished(storey, probe, row) for row in decks if row is own
+                       or (self._covers(row, probe) and self._stands_at(row, own[2])))
+        datum = self._plan.storey(storey).elevation.meters
+        for probe in probes:
+            under = [row for row in decks if self._covers(row, probe)]
+            if under:
+                near = ([row for row in under if self._stands_at(row, datum)]
+                        or [min(under, key=lambda row: abs(row[2] - datum))])
+                return max(self._finished(storey, probe, row) for row in near)
+        return None
+
+    @staticmethod
+    def _covers(row, probe: Point) -> bool:
+        return row[1] is None or row[1].covers(probe)
+
+    @staticmethod
+    def _stands_at(row, base: float) -> bool:
+        return base - _DECK_BELOW_M <= row[2] <= base + DECK_ABOVE_M
+
+    def _finished(self, storey: str, probe: Point, row) -> float:
+        _tag, _outline, top, own = row
+        return top + (self._depth(own) if own else self._covering_at(storey, probe))
+
+    def _room_at(self, storey: str, probe: Point):
+        return next((room for face, room in self._storey(storey) if face.covers(probe)), None)
 
     def _covering_at(self, storey: str, probe: Point) -> float:
-        room = next((room for face, room in self._storey(storey) if face.covers(probe)), None)
+        room = self._room_at(storey, probe)
         if room is None:
             return 0.0
         for zone in room.finish_zones:
@@ -74,7 +111,7 @@ class DoorFloorFinish:
         return material.finish_thickness_in * _IN
 
     def _storey_decks(self, storey_tag: str):
-        """``(outline or None for the whole storey, top, own floor_finish)`` per deck."""
+        """``(tag, outline or None for the whole storey, top, own floor_finish)`` per deck."""
         if storey_tag not in self._decks:
             from typehaus.resolve.envelope import _slab_elevations
 
@@ -94,7 +131,8 @@ class DoorFloorFinish:
                 outline = Polygon([p.xy_m for p in ring]) if len(ring) >= 3 else None
                 if outline is not None and not outline.is_valid:
                     outline = outline.buffer(0)
-                decks.append((outline, top, getattr(element, "floor_finish", None)))
+                decks.append((element.tag, outline, top,
+                              getattr(element, "floor_finish", None)))
             self._decks[storey_tag] = decks
         return self._decks[storey_tag]
 

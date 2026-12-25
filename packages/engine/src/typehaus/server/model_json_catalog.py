@@ -152,7 +152,7 @@ def _catalog(model: ResolvedModel, provenance: Provenance | None) -> dict[str, A
         # cut-pattern key and already disagrees with the 3D family (face brick hatches as
         # "concrete"), so feeding it to the viewer would mis-classify masonry.
         # Both vapour fields cross the boundary, and they are not interchangeable:
-        # ``perm_rating`` is perm-*inch* (permeability, scales with depth) while
+        # ``permeability_perm_in`` is perm-*inch* (permeability, scales with depth) while
         # ``vapor_permeance_perms`` is the finished product's ASTM E96 permeance and takes
         # precedence. A consumer that saw only the first would divide a whole-sheet rating by a
         # thickness and invent a number nobody measured — so the resolution rule travels with
@@ -160,10 +160,11 @@ def _catalog(model: ResolvedModel, provenance: Provenance | None) -> dict[str, A
         # along because an unsourced permeance and a sourced one are not equally actionable.
         "materials": [
             {"tag": mat.tag, "name": mat.name, "r_per_inch": mat.r_per_inch,
-             "perm_rating": mat.perm_rating,
+             "permeability_perm_in": mat.permeability_perm_in,
              "vapor_permeance_perms": mat.vapor_permeance_perms,
              "density": mat.density, "source": mat.source,
-             "color": mat.color, "finish": mat.finish, "coating": mat.coating,
+             "color": mat.color, "paint_color": mat.paint_color, "finish": mat.finish,
+             "coating": mat.coating,
              "species": mat.species, "wood_surface": mat.wood_surface,
              "milling_profile": mat.milling_profile,
              "surface": mat.surface.model_dump(mode="json") if mat.surface else None,

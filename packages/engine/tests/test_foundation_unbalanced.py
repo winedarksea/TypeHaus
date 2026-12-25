@@ -31,7 +31,7 @@ from typehaus.jurisdictions import JurisdictionProfile
 from typehaus.model import Assembly, FoundationWall, Layer, LayerFunction, Material, face, ft, inch
 from typehaus.resolve import resolve
 
-_CONCRETE = Material(tag="concrete", name="Concrete", r_per_inch=0.08, perm_rating=3.2)
+_CONCRETE = Material(tag="concrete", name="Concrete", r_per_inch=0.08, permeability_perm_in=3.2)
 
 
 def _profile(soil_class: str | None = "GM") -> JurisdictionProfile:

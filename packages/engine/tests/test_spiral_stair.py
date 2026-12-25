@@ -117,7 +117,7 @@ def test_headroom_reads_the_stairs_own_platform():
 
     fail = lows(12)
     assert fail.result is Result.FAIL
-    assert '72.77" over the treads under its own platform' in fail.message
+    assert '73.29" over the treads under its own platform' in fail.message
     assert "R311.7.2's method" in fail.message
     # 79" passes, and with no roof over the platform the rest is unmeasured, not passed.
     assert lows(11).result is Result.UNKNOWN

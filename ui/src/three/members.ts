@@ -20,7 +20,7 @@ import type { Member } from "../model/types";
 import { buildFloorTrusses } from "./floorTruss";
 import { buildRoofTrusses } from "./roofTruss";
 import {
-  authoredAppearance, familyOf, finishBaseColor, materialColor, type MaterialAppearance,
+  authoredAppearance, familyOf, materialColor, panelPaint, type MaterialAppearance,
   type ResolvedNordicPalette, statesOwnColor,
 } from "../nordic/palette";
 import {
@@ -247,20 +247,13 @@ function seamGroupsFor(members: Member[], materials?: readonly MaterialAppearanc
   for (const m of members) {
     const profile = metalPanelProfileFor(m, materials);
     if (!profile) continue;
-    // The coil white default, exactly as builders/walls.ts resolves it: a paint named by the
-    // member's own authored finish wins, everything else keeps the standard 0xE8E8E2 coil.
-    const paint = metalPanelPaintColor(m, materials);
+    const paint = panelPaint(authoredAppearance(m.material, materials));
     const key = `${profile.key}|${paint}`;
     const g = groups.get(key) ?? { profile, paint, members: [] };
     g.members.push(m);
     groups.set(key, g);
   }
   return groups;
-}
-
-function metalPanelPaintColor(member: Member, materials?: readonly MaterialAppearance[]): number {
-  return new THREE.Color(finishBaseColor(authoredAppearance(member.material, materials)?.finish)
-    ?? 0xE8E8E2).getHex();
 }
 
 // Standing-seam / ribbed-panel skin bands (gable closure cladding, roof-edge cladding) merged
@@ -455,7 +448,7 @@ export function buildMembers(group: THREE.Group, members: Member[], center: Plan
     const geometry = createSurfaceMeshGeometry(member.surface_mesh!, center);
     // The physical closure continues the painted sheet, just like the procedural bands.
     // Its catalog color is the drawing hatch tone, not the exposed coil finish.
-    const color = metalPanelPaintColor(member, materials);
+    const color = panelPaint(authoredAppearance(member.material, materials));
     const material = createProfiledMetalSkinMaterial(mode, color,
       metalDepthTier(member.category, member.under_skin) ?? undefined);
     const mesh = makeSurfaceMesh(geometry, material);

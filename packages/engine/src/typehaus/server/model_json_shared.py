@@ -115,7 +115,7 @@ def _member_json(m: FramedMember) -> dict[str, Any]:
     }
 
 
-def _layer_json(layer, scope: str = "wall", wall=None) -> dict[str, Any]:
+def _layer_json(layer, stated, scope: str = "wall", wall=None) -> dict[str, Any]:
     """One resolved layer, including its band when it has one.
 
     ``z0_m``/``z1_m`` are ``Layer.extent`` resolved to absolute elevations — null on the
@@ -150,7 +150,7 @@ def _layer_json(layer, scope: str = "wall", wall=None) -> dict[str, Any]:
             # skips the furring and stud bands it draws as members.
             "framed": layer.framed,
             # The trade this band belongs to; the viewer derives visibility from it.
-            "trades": [layer_trade(layer.function, scope, layer.material_ref)]}
+            "trades": [layer_trade(layer.function, scope, layer.material_ref, stated)]}
 
 
 def _findings_json(findings: list[Finding] | None) -> list[dict[str, Any]]:

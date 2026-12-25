@@ -13,7 +13,7 @@ MATERIALS: tuple[Material, ...] = (
         name='1/2" resilient channel',
         r_per_inch=0.0,
         density=7850.0,
-        perm_rating=120.0,
+        permeability_perm_in=120.0,
         hatch="metal",
         color="#91979d",
         source=f"{_UAF}: 'Air, still' 120 perm-in — the vapour path through a spaced "
@@ -118,6 +118,7 @@ MATERIALS: tuple[Material, ...] = (
     # have to.
     Material(
         tag="silicate-wash-white",
+        trade="paint",
         name="Mineral silicate wash, untinted white (2 coats)",
         r_per_inch=0.0,
         vapor_permeance_perms=80.0,
@@ -178,6 +179,7 @@ MATERIALS: tuple[Material, ...] = (
     # one rate over both substrates; see prices.toml [envelope_layers].
     Material(
         tag="silicate-wash-white-block",
+        trade="paint",
         name="Mineral silicate wash, untinted white (2 coats) on SRW block",
         r_per_inch=0.0,
         vapor_permeance_perms=80.0,
@@ -249,6 +251,7 @@ MATERIALS: tuple[Material, ...] = (
     # "brick" in the tag makes `family_of` MASONRY, which opens the coursing path.
     Material(
         tag="silicate-wash-white-brick",
+        trade="paint",
         name="Mineral silicate wash, untinted white (2 coats) on face brick",
         r_per_inch=0.0,
         vapor_permeance_perms=80.0,

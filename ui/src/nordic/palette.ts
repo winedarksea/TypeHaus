@@ -176,42 +176,22 @@ export function familyOf(materialRef: string | null | undefined): string | null 
   return null;
 }
 
-// Material refs whose colour is fixed by their finish rather than inferred from their family.
-// Mirrors _FINISH_BASE in packages/engine/src/typehaus/emit/gltf/palette.py — the .glb and the
-// viewer must agree, and the family guess is wrong for finish variants (a charcoal trim coil
-// is "metal" by family, which would paint it the palette's blue-grey). Keyed by FINISH
-// vocabulary only: a house material's colourway is its authored `color`, which
-// `materialColor` reads from the catalog (decision #57 — no house tag here).
-// KNOWN GAP: NOTHING TESTS THAT THIS TABLE AND ITS PYTHON MIRROR AGREE. The two are kept in
-// step by this comment convention alone. A row added here and forgotten there is a .glb that
-// disagrees with the viewer, silently.
+// Colours for a tag that is itself a finish name. A colourway is the material's own
+// (`paint_color`, else `color`; decision #57 — no house tag here). Mirrors _FINISH_BASE in
+// packages/engine/src/typehaus/emit/gltf/palette.py by hand: the .glb and the viewer must agree.
 const FINISH_BASE: Readonly<Record<string, string>> = {
-  // The exposed-fastener PBR panel: the same white as the seamed skin (0xE8E8E2), which is
-  // what createStandingSeamMaterial paints it. Mirrors _FINISH_BASE in emit/gltf/palette.py.
-  "ribbed-panel": "#e8e8e2",
-  // The 7/8" corrugated panel: the same coil white as the other panel profiles.
-  // Its own row rather than a shared key, because this table is matched exactly and a
-  // finish with no row falls to the "metal" family's blue-grey. Mirrors _FINISH_BASE in
-  // emit/gltf/palette.py.
-  "corrugated": "#e8e8e2",
-  // The board & batten panel: the same coil white as the other panel
-  // profiles. Its own row rather than a shared key, because this table is matched exactly
-  // and a finish with no row falls to the "metal" family's blue-grey. Mirrors _FINISH_BASE
-  // in emit/gltf/palette.py.
-  "board-and-batten": "#e8e8e2",
   // Cellular PVC trim (soffit, fascia) is factory-white, not the "siding" family's
-  // blue-grey the substring guess falls to. Mirrors _FINISH_BASE in emit/gltf/palette.py.
+  // blue-grey the substring guess falls to.
   "pvc-cellular": "#f4f2ee",
-  // A second coil colour of the same 26 ga. nail-strip panel: Western States "Classic Green"
-  // on the garage's east (overhead-door) wall only. It keeps "seam" in its tag so it still
-  // gets the seam normal map, and declares this finish so the coil-white default in
-  // builders/walls.ts does not paint over it. Mirrors _FINISH_BASE in emit/gltf/palette.py.
-  "classic-green-seam": "#2f5233",
 };
 
-/** The paint a named finish states, for a caller that has the finish and not the ref. */
-export function finishBaseColor(finish: string | null | undefined): string | undefined {
-  return finish ? FINISH_BASE[finish.toLowerCase()] : undefined;
+/** A metal panel that states no paint: neutral, never its `color`, which is its hatch tone.
+ * Mirrors _SEAM_BASE in emit/gltf/palette.py. */
+export const COIL_WHITE = "#e8e8e2";
+
+/** The coil a metal panel is painted: what its material states, else the neutral white. */
+export function panelPaint(appearance: MaterialAppearance | null | undefined): number {
+  return Number.parseInt((appearance?.paint_color ?? COIL_WHITE).slice(1, 7), 16);
 }
 
 // The authored-appearance slice of a catalog material (ui/src/model/types.ts MaterialSpec).
@@ -219,6 +199,7 @@ export function finishBaseColor(finish: string | null | undefined): string | und
 export interface MaterialAppearance {
   readonly tag: string;
   readonly color?: string | null;
+  readonly paint_color?: string | null;
   readonly finish?: string | null;
   species?: string | null;
   wood_surface?: "natural-clear" | "unfinished" | "painted" | null;
@@ -233,7 +214,7 @@ export interface MaterialAppearance {
 
 /**
  * Does this ref state its own colour — a named finish, or a catalog material with an authored
- * `color` — rather than leaving `materialColor` to guess a family from substrings?
+ * paint or `color` — rather than leaving `materialColor` to guess a family from substrings?
  *
  * The distinction matters wherever a material ref is an *override* on something that already
  * has a colour of its own (a solid's category palette): a stated colour should win, a guessed
@@ -245,7 +226,8 @@ export function statesOwnColor(
 ): boolean {
   if (!materialRef) return false;
   if (FINISH_BASE[materialRef.toLowerCase()]) return true;
-  return Boolean(authoredAppearance(materialRef, materials)?.color);
+  const authored = authoredAppearance(materialRef, materials);
+  return Boolean(authored?.paint_color || authored?.color);
 }
 
 /** The catalog entry for a material tag, when the model shipped one. */
@@ -268,11 +250,13 @@ export function materialColor(
   palette?: ResolvedNordicPalette,
   materials?: readonly MaterialAppearance[],
 ): string {
-  // A material whose *finish* is named in FINISH_BASE resolves there first, then the
-  // catalog's authored colour. Mirrors _FINISH_BASE in emit/gltf/palette.py.
+  // The paint a material states, then a tag that is a finish name, then the catalog's authored
+  // colour. The precedence of _material_finish_color in emit/gltf/palette.py.
+  const appearance = authoredAppearance(materialRef, materials);
+  if (appearance?.paint_color) return appearance.paint_color;
   const named = materialRef ? FINISH_BASE[materialRef.toLowerCase()] : undefined;
   if (named) return named;
-  const authored = authoredAppearance(materialRef, materials)?.color;
+  const authored = appearance?.color;
   // An authored colour may carry an alpha byte (`#RRGGBBAA`) to declare that the material is
   // see-through. THREE.Color cannot parse eight digits, so the alpha is stripped here and
   // read separately by `materialOpacity` — the two stay in step because both parse the same
