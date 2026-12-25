@@ -28,6 +28,8 @@ from typehaus.checks._authoring import failed, passed, unknown
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.model.enums import AlarmKind, DuctSystem, LuminaireForm
+from typehaus.model.fixture_class import BATHING
+from typehaus.model.placeable_symbols.symbol_classes import types_classed
 from typehaus.resolve.alarms import alarm_xy
 from typehaus.resolve.geometry import opening_center
 from typehaus.resolve.overlay import union_all
@@ -37,8 +39,6 @@ _CID = "code.R314_alarm_offsets"
 _FT = 0.3048
 _THREE_FT, _PHOTO_FT, _ION_FT = 3.0, 6.0, 20.0
 _SMOKE = (AlarmKind.SMOKE, AlarmKind.COMBO)
-_BATHING_SYMBOLS = {"tub", "tub-shower", "shower", "shower-neo-angle",
-                    "kohler-underscore-6032", "kohler-underscore-6036"}
 _EXCEPTION = ("Move the head, or record that this is the only spot R314.3 leaves for it — "
               "each limit yields where it would prevent required placement.")
 
@@ -76,13 +76,13 @@ def _reach(head: Point, geom, walls, through_walls: bool) -> float | None:
 def _three_ft_hazards(ctx: CheckContext, storey: str) -> list[tuple[str, str, object, bool]]:
     """``(tag, what, plan geometry, measured through walls)`` for every 3 ft hazard."""
     model, plan = ctx.model, ctx.plan
-    fixture_types = {t.tag: t for t in plan.library.fixture_types}
+    bathing = types_classed(plan.library, BATHING)
     device_types = {t.tag: t for t in plan.library.electrical_device_types}
     bodies = {o.tag: o for o in model.canvas_objects}
     elements = plan.storey_elements(storey)
     out: list[tuple[str, str, object, bool]] = []
     wet = {e.room for e in elements if e.element_kind == "Fixture" and e.room
-           and getattr(fixture_types.get(e.type_ref), "plan_symbol", None) in _BATHING_SYMBOLS}
+           and e.type_ref in bathing}
     for room in model.rooms:
         if room.tag in wet and room.storey == storey:
             for door in room_doors(model, room):

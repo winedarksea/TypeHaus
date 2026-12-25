@@ -456,8 +456,8 @@ def pipe_sizing(ctx: CheckContext) -> list[Finding]:
                 code=_SIZING_CODE))
             continue
         diameter_in = run.diameter_m / M_PER_IN
-        symbols = [units_by_tag[t].symbol for t in serves if t in units_by_tag]
-        required = (required_drain_diameter_in(load, symbols) if run.system == "drain"
+        classes = [units_by_tag[t].fixture_class for t in serves if t in units_by_tag]
+        required = (required_drain_diameter_in(load, classes) if run.system == "drain"
                     else required_supply_size_in(load))
         unit_name = "DFU" if run.system == "drain" else "WSFU"
         if required is None:

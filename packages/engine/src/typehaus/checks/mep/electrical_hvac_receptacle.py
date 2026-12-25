@@ -29,13 +29,14 @@ from typehaus.checks.mep.electrical import _counts_as_a_125v_receptacle
 from typehaus.checks.mep.electrical_spa_geometry import _separated, _walls
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
+from typehaus.model.fixture_class import FixtureClass
 from typehaus.model.nec import NEC, cite
+from typehaus.model.placeable_symbols.symbol_classes import types_classed
 from typehaus.resolve.room_lookup import axis_polygon, axis_ring
 
 _CID = "electrical.hvac_service_receptacle"
 HVAC_RECEPTACLE_REACH_M = 25 * 0.3048
 _KINDS = frozenset({"heat_pump", "ducted_air_handler", "indoor_head"})
-_REFRIGERATION_SYMBOLS = frozenset({"refrigerator", "top-freezer-refrigerator"})
 _OWN_OUTLET_M = 24 * 0.0254  # the outlet behind a refrigerator is the one it plugs into
 
 
@@ -45,8 +46,7 @@ def hvac_service_receptacle(ctx: CheckContext) -> list[Finding]:
     from shapely.geometry import Point, Polygon
 
     code = cite(NEC.HVAC_RECEPTACLE)
-    fridges = {t.tag for t in ctx.plan.library.appliance_types
-               if getattr(t, "plan_symbol", None) in _REFRIGERATION_SYMBOLS}
+    fridges = types_classed(ctx.plan.library, {FixtureClass.REFRIGERATOR})
     units = [e for e in ctx.plan.all_elements() if (e.element_kind == "Equipment"
              and getattr(getattr(e, "kind", None), "value", None) in _KINDS)
              or (e.element_kind == "Appliance" and e.type_ref in fridges)]

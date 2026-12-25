@@ -407,7 +407,7 @@ def test_a_shower_is_found_by_its_type_whatever_its_tag():
                                  footprint=((0, 0), (1, 0), (1, 1), (0, 1)))
         types = [SimpleNamespace(tag="T", plan_symbol=symbol)]
         plan = SimpleNamespace(all_elements=lambda: [fixture],
-                               library=SimpleNamespace(fixture_types=types))
+                               library=SimpleNamespace(fixture_types=types, appliance_types=()))
         model = SimpleNamespace(canvas_objects=[placed], rooms=[])
         return [f.result.value for f in bath_receptacle_zone(
             SimpleNamespace(plan=plan, model=model))]

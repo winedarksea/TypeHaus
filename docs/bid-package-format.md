@@ -71,7 +71,7 @@ the detail behind it. Every number is a takeoff the model already makes, regroup
 | siding | cladding SF and squares per material and elevation (plan north); the package's trim lines |
 | drywall | board SF and sheets by storey, surface, type and thickness; ceiling-height bands; `DrywallStandard.finish_level` or "not stated" |
 | flooring, resilient, tile | room finish schedule (net SF, the model's waste, underlayment, base); tile adds wall tile |
-| plumbing | fixtures by class (`plumbing_tables.FIXTURE_CLASS_BY_SYMBOL`) and equipment; every fixture with room, product, spec URL |
+| plumbing | fixtures by class (`FixtureType.fixture_class`) and equipment; every fixture with room, product, spec URL |
 | electrical | devices by kind and storey; luminaires by form; dedicated and 240 V circuits; panels |
 
 Safety glazing and egress come from the checks' own derivation

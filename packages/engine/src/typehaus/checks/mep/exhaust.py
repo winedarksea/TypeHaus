@@ -12,7 +12,8 @@ from typehaus.checks._authoring import by_result
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
 from typehaus.model.enums import DuctSystem
-from typehaus.model.placeable_symbols.appliance_roles import DRYER_SYMBOLS
+from typehaus.model.fixture_class import DRYERS
+from typehaus.model.placeable_symbols.symbol_classes import types_classed
 from typehaus.resolve.room_lookup import axis_polygon, axis_ring
 
 # 504.8.4.1: 35 feet of developed length from the connection to the termination, less the
@@ -31,10 +32,10 @@ def dryer_exhaust(ctx: CheckContext) -> list[Finding]:
 
     cid, code = "code.M1502_dryer_exhaust", "IMC 504"
     appliance_types = {t.tag: t for t in ctx.plan.library.appliance_types}
-    # By the type's symbol, not its words: a laundry tower names no dryer, a towel dryer does.
+    # By the type's class, not its words: a laundry tower names no dryer, a towel dryer does.
+    dryer_types = types_classed(ctx.plan.library, DRYERS)
     dryers = [e for e in ctx.plan.all_elements()
-              if e.element_kind == "Appliance"
-              and getattr(appliance_types.get(e.type_ref), "plan_symbol", None) in DRYER_SYMBOLS]
+              if e.element_kind == "Appliance" and e.type_ref in dryer_types]
     # 504.1's exception — the section does not reach a listed condensing (ductless) dryer.
     # Its moisture leaves as condensate down a drain, so there is no duct to be too long, to
     # share, or to terminate in the wrong place.

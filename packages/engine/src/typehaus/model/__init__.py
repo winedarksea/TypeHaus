@@ -106,6 +106,7 @@ from typehaus.model.exterior_door import (
     ExteriorDoorInstallation,
     ExteriorDoorSillDesign,
 )
+from typehaus.model.fixture_class import FixtureClass
 from typehaus.model.flashing import FormedFlashingSection
 from typehaus.model.floors import (
     DeckLayer,
@@ -563,8 +564,7 @@ __all__ = [
     "WellLadderRow", "WellNotch",
     "UtilityLine",
     "Easement", "ErosionControl", "StreetFrontage", "Benchmark",
-    "Contour", "Basemap",
-    "load_basemap_geojson",
+    "Contour", "Basemap", "load_basemap_geojson",
     "LayerFunction", "LayerDatum", "ControlLayer", "JunctionPolicy", "Occupancy",
     "HumidityClass",
     "Service", "AlarmKind",
@@ -573,8 +573,8 @@ __all__ = [
     "PipeSystem", "PipeAccessoryKind", "DuctSystem", "DuctRouting", "EquipmentKind",
     "BackupTier", "DeviceKind", "LuminaireForm", "RatingBasis", "UtilityKind",
     "ConnectorKind", "RailingKind", "TrimKind", "ShelfProcurement",
-    "AtticAccess", "ClearZone", "PlacementStrategy", "MountKind", "ClearancePolicy",
-    "Footprint2D", "CountertopHole", "ClearanceZone",
+    "AtticAccess", "ClearZone", "FixtureClass", "PlacementStrategy", "MountKind",
+    "ClearancePolicy", "Footprint2D", "CountertopHole", "ClearanceZone",
     "ServicePort", "PortCertainty", "ShowerAssemblySpec", "ShowerComponent",
     "ShowerValveDimensions", "ShowerValvePocket", "ShowerEnclosure",
     "PlanRepresentation", "ModelRepresentation", "Location", "WallAttachment",

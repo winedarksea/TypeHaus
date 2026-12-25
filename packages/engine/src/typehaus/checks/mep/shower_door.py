@@ -19,7 +19,9 @@ from shapely.geometry import Polygon
 from typehaus.checks._authoring import advisory, failed, not_applicable, passed, unknown
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
+from typehaus.model.fixture_class import SHOWERS
 from typehaus.model.placeable_symbols._shower_door import degrees_for_passage, passage_at
+from typehaus.model.placeable_symbols.symbol_classes import fixture_class
 from typehaus.quantities import inch
 from typehaus.resolve.mep_door_swing import door_sweep
 
@@ -30,7 +32,6 @@ MIN_OPENING = inch(22)  # UPC 408.5
 # Scan and bisection resolution; an angle within this of the need counts as reaching it.
 _ANGLE_TOLERANCE_DEGREES = 0.1
 _OVERLAP_M2 = 1e-6
-_SHOWER_SYMBOLS = {"shower", "shower-neo-angle", "tub-shower", "swanstone-flex-3636"}
 
 
 def _showers(ctx: CheckContext):
@@ -40,7 +41,7 @@ def _showers(ctx: CheckContext):
         product = types.get(fixture.type_ref)
         if product is not None and (product.shower_assembly is not None
                                     or product.shower_enclosure is not None
-                                    or product.plan_symbol in _SHOWER_SYMBOLS):
+                                    or fixture_class(product) in SHOWERS):
             yield fixture, product
 
 

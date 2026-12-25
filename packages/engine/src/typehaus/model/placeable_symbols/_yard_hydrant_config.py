@@ -12,7 +12,6 @@ from dataclasses import dataclass
 
 YARD_HYDRANT_SYMBOL = "woodford-y34ss"
 VACUUM_BREAKER_PRODUCT = "Woodford-34HD-BR"
-HYDRANT_SYMBOLS = frozenset({"hydrant", YARD_HYDRANT_SYMBOL})
 
 
 @dataclass(frozen=True)

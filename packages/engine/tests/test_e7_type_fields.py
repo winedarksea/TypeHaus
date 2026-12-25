@@ -1,7 +1,7 @@
 """``FixtureType.basin`` and ``DoorType.function`` — two declared facts a name used to guess.
 
 ``basin`` decides who E3901.6 / NEC 210.52(D) is about; the plan symbol is only the fallback
-for a type that states nothing, and a symbol in neither vocabulary is an UNKNOWN naming the
+for a type that states nothing, and a symbol no class covers is an UNKNOWN naming the
 type rather than a silent exclusion. ``function`` is what a door's hardware is bought as —
 stated where the product decides it, left None where only a house can.
 """
@@ -56,18 +56,12 @@ def test_the_reviewed_catalog_states_basin_on_every_plumbing_fixture():
     assert (TOILET.basin, SHOWER.basin) == (False, False)
 
 
-def test_every_fixture_symbol_has_one_role_and_the_catalog_agrees():
-    """``fixture_roles`` is the one table: a symbol no row names leaves four rules unsure."""
-    from typehaus.model.placeable_symbols.fixture_roles import (
-        FIXTURE_ROLES,
-        FixtureRole,
-        fixture_role,
-    )
-    from typehaus.model.placeable_symbols.plumbing import PLUMBING_SYMBOLS
+def test_the_catalogs_basins_agree_with_their_class():
+    from typehaus.model.fixture_class import FixtureClass
+    from typehaus.model.placeable_symbols.symbol_classes import fixture_class
 
-    assert set(PLUMBING_SYMBOLS) <= set(FIXTURE_ROLES)
     for fixture in STARTER_FIXTURE_TYPES:
-        assert (fixture_role(fixture) is FixtureRole.LAVATORY) is fixture.basin, fixture.tag
+        assert (fixture_class(fixture) is FixtureClass.LAVATORY) is fixture.basin, fixture.tag
 
 
 def test_a_derived_type_inherits_the_flag_rather_than_its_new_symbol():
@@ -82,7 +76,7 @@ def test_catlin_grades_every_basin_and_leaves_nothing_unclassified(catlin_ctx):
     assert all(f.result is Result.PASS for f in findings), [
         f.message for f in findings if f.result is not Result.PASS]
     # The UNKNOWN branch fires on a type that states nothing; catlin states them all.
-    assert not [f for f in findings if "is in neither vocabulary" in f.message]
+    assert not [f for f in findings if "states no `basin`" in f.message]
 
 
 @pytest.mark.parametrize(("tag", "function"), [

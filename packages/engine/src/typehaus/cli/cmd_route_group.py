@@ -21,6 +21,8 @@ import typer
 from typehaus.cli._shared import console
 from typehaus.cli.group_ties import tie_stations
 from typehaus.cli.route_options import RouteOptions
+from typehaus.model.fixture_class import FixtureClass
+from typehaus.model.placeable_symbols.symbol_classes import classes_by_tag
 from typehaus.quantities import M_PER_IN
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
@@ -279,7 +281,7 @@ def _group_plan(model: ResolvedModel, room: str, problems: list[str]) -> tuple |
     for tag, point in sorted(points.items()):
         port = expected_port_point(model, tag, Service.DRAIN)
         members.append(Member(
-            tag=tag, symbol=units[tag].symbol, dfu=units[tag].dfu,
+            tag=tag, fixture_class=units[tag].fixture_class, dfu=units[tag].dfu,
             floor_level=under_floor_weir_m(model, tag, datum, port) is not None,
             flow_m=abs(point[0] - ties[0][0]) + abs(point[1] - ties[0][1])))
     return members, str(storey.tag), tie_run, band, near
@@ -392,9 +394,7 @@ def _closet_weir(model: ResolvedModel, fixture: str, ends: Any) -> float | None:
     """Where a water closet's arm starts its grade: under the subfloor, its flange drop
     plumb above (the closet traps in its bowl, ``route_fall`` prepends the drop). Without
     it the arm is held at the flange, over the deck, and reaches no wet vent at all."""
-    types = {t.tag: t.plan_symbol for t in model.plan.library.fixture_types}
-    if not (types.get(getattr(model.plan.by_tag(fixture), "type_ref", None))
-            or "").startswith("toilet"):
+    if classes_by_tag(model.plan).get(fixture) is not FixtureClass.WATER_CLOSET:
         return ends.weir_m
     datum = next(s.elevation.meters for s in model.plan.storeys if s.tag == ends.storey)
     return min(ends.origin[2], datum - _SUBFLOOR_M - (ends.cavity_radius_m or ends.radius_m))

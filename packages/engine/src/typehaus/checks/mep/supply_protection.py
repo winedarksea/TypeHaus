@@ -26,7 +26,8 @@ from typehaus.checks.mep.plumbing_common import no_water
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.model.enums import PipeAccessoryKind, PipeSystem, Service
-from typehaus.model.placeable_symbols._yard_hydrant_config import HYDRANT_SYMBOLS
+from typehaus.model.fixture_class import HYDRANTS
+from typehaus.model.placeable_symbols.symbol_classes import fixture_class
 
 _SUPPLY_SYSTEMS = (PipeSystem.WATER_COLD.value, PipeSystem.WATER_HOT.value)
 _SHUTOFF_CODE = "MN Plumbing Code (ch. 4714) 606.2, 606.6"
@@ -133,7 +134,7 @@ def backflow_prevention(ctx: CheckContext) -> list[Finding]:
         for element in ctx.plan.storey_elements(storey.tag)
         if element.element_kind == "Fixture"
         and types.get(element.type_ref) is not None
-        and types[element.type_ref].plan_symbol in HYDRANT_SYMBOLS
+        and fixture_class(types[element.type_ref]) in HYDRANTS
         and Service.WATER_COLD in types[element.type_ref].needs
     ]
     guards = [a for a in ctx.model.pipe_accessories if a.kind in _GUARD_KINDS]

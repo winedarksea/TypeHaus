@@ -11,9 +11,8 @@ Tables are the Minnesota Plumbing Code (chapter 4714, a UPC adoption):
 - Table 703.2 — horizontal drainage branch capacity in DFU by pipe size
 - Table 1002.2 — maximum trap-arm (trap to vent) length by trap-arm size
 
-Values are keyed by the fixture type's ``plan_symbol`` — the one stable vocabulary the
-placeable library already carries. A symbol with no row returns None, and every consumer
-reports UNKNOWN rather than guessing (never a silent zero).
+Values are keyed by the fixture type's ``fixture_class``. A class with no row returns None,
+and every consumer reports UNKNOWN rather than guessing (never a silent zero).
 """
 
 from __future__ import annotations
@@ -23,17 +22,16 @@ from typehaus.quantities import M_PER_IN  # noqa: F401 - cli/route_support impor
 # The code tables and fixture-unit rows live in resolve (the router reads them too);
 # re-exported here, where the take-off, the checks and the tests have always imported them.
 from typehaus.resolve.fixture_units import (  # noqa: F401
-    HOST_COUNTED_SYMBOLS,
-    WSFU_BY_SYMBOL,
+    WSFU_BY_CLASS,
     FixtureUnits,
     _placeable_types,
     fixture_units,
 )
 from typehaus.resolve.plumbing_tables import (  # noqa: F401
-    BATHROOM_GROUP_SYMBOLS,
-    DFU_BY_SYMBOL,
+    BATHROOM_GROUP,
+    DFU_BY_CLASS,
     DRAIN_BRANCH_CAPACITY_DFU,
-    MINIMUM_DRAIN_IN_BY_SYMBOL,
+    MINIMUM_DRAIN_IN_BY_CLASS,
     TRAP_ARM_MAX_IN,
     WET_VENT_HORIZONTAL_MIN_IN,
     WET_VENT_MIN_IN,

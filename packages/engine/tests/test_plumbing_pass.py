@@ -407,6 +407,7 @@ def test_bearing_walls_stay_continuous_2x6(code_report):
 # --- fixture units + takeoff ----------------------------------------------------------
 
 def test_dfu_table_sizing():
+    from typehaus.model.fixture_class import FixtureClass
     from typehaus.takeoff.plumbing_calc import (
         required_drain_diameter_in,
         required_supply_size_in,
@@ -415,7 +416,7 @@ def test_dfu_table_sizing():
 
     assert required_drain_diameter_in(1) == 1.25
     assert required_drain_diameter_in(3) == 2.0
-    assert required_drain_diameter_in(1, ("kitchen-sink",)) == 2.0  # Table 702.1 note 2
+    assert required_drain_diameter_in(1, (FixtureClass.KITCHEN_SINK,)) == 2.0  # Table 702.1 note 2
     assert required_drain_diameter_in(18) == 3.0
     assert required_drain_diameter_in(500) is None
     assert required_supply_size_in(8) == 0.75

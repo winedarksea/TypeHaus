@@ -9,83 +9,38 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 
+from typehaus.model.fixture_class import BATHING, FixtureClass
 from typehaus.quantities import M_PER_IN
 
-# MN Plumbing Code Table 702.1 (private). A tub-shower is one fixture, valued as a tub.
-DFU_BY_SYMBOL: dict[str, float] = {
-    "toilet": 3.0,          # water closet, 1.6 gpf gravity tank
-    # A wall-hung WC is the same 3 DFU: Table 702.1 values the fixture, not its mounting.
-    "toilet-wall-hung": 3.0,
-    "toto-ap-duofit": 3.0,  # concealed-tank wall-hung WC
-    "lavatory": 1.0,
-    "lavatory-wall-hung": 1.0,
-    "drawer-vanity": 1.0,
-    "drawer-vanity-indy": 1.0,
-    "havback-vanity": 1.0,
-    "havback-vanity-indy": 1.0,
-    "sektion-vanity-indy": 1.0,
-    "sunnersta-sink": 1.0,
-    "door-drawer-vanity": 1.0,
-    "sektion-vanity": 1.0,
-    "vanity": 1.0,          # a lavatory in a cabinet
-    "solid-surface-vanity": 1.0,  # an integral-bowl top: a lavatory
-    "tub": 2.0,
-    "kohler-underscore-6036": 2.0,  # same bath load; product geometry is independent
-    "kohler-underscore-6032": 2.0,
-    "tub-shower": 2.0,
-    "shower": 2.0,
-    # A neo-angle pan is a shower: the cut corner is a plan outline, not a drainage fact.
-    "shower-neo-angle": 2.0,
-    "kitchen-sink": 2.0,    # incl. food-waste grinder / dishwasher branch
-    "kitchen-sink-undermount-single": 2.0,
-    "kitchen-sink-drop-in-single": 2.0,
-    "washer": 3.0,          # clothes washer, 2" standpipe
-    # A stacked pair is one washer for fixture-unit purposes: the heat-pump dryer above it
-    # discharges condensate to an indirect waste, which is not a drainage fixture.
-    "washer-dryer-stacked": 3.0,
-    "dishwasher": 2.0,
-    "dishwasher-bar-handle": 2.0,
-    "laundry-sink": 2.0,
-    "floor-drain": 2.0,
-}
+_C = FixtureClass
 
-#: What a plumber counts a fixture as when pricing per setting: one class per symbol in
-#: ``DFU_BY_SYMBOL`` / ``WSFU_BY_SYMBOL`` (a test holds the three in step).
-FIXTURE_CLASS_BY_SYMBOL: dict[str, str] = {
-    "toilet": "water closet", "toilet-wall-hung": "water closet (wall-hung, carrier)",
-    "toto-ap-duofit": "water closet (wall-hung, carrier)",
-    **dict.fromkeys(("lavatory", "lavatory-wall-hung", "drawer-vanity", "drawer-vanity-indy",
-                     "sektion-vanity-indy", "door-drawer-vanity", "sektion-vanity", "vanity",
-                     "solid-surface-vanity", "havback-vanity", "havback-vanity-indy"),
-                    "lavatory"),
-    "sunnersta-sink": "bar sink",
-    **dict.fromkeys(("tub", "kohler-underscore-6036", "kohler-underscore-6032"), "bathtub"),
-    "tub-shower": "tub/shower",
-    "shower": "shower", "shower-neo-angle": "shower",
-    "kitchen-sink": "kitchen sink", "kitchen-sink-undermount-single": "kitchen sink",
-    "kitchen-sink-drop-in-single": "kitchen sink",
-    "washer": "clothes washer", "washer-dryer-stacked": "clothes washer",
-    "dishwasher": "dishwasher", "dishwasher-bar-handle": "dishwasher",
-    "laundry-sink": "laundry sink",
-    "floor-drain": "floor drain", "hydrant": "hose bibb / wall hydrant",
-    "woodford-y34ss": "yard hydrant",
-    "roman-tub-filler": "tub filler (trim on its bath)",
+# MN Plumbing Code Table 702.1 (private). A tub-shower is one fixture, valued as a tub, and a
+# wall-hung closet or lavatory as any other: the table values the fixture, not its mounting.
+DFU_BY_CLASS: dict[FixtureClass, float] = {
+    _C.WATER_CLOSET: 3.0,  # 1.6 gpf gravity tank
+    _C.LAVATORY: 1.0,
+    _C.BATHTUB: 2.0,
+    _C.TUB_SHOWER: 2.0,
+    _C.SHOWER: 2.0,
+    _C.KITCHEN_SINK: 2.0,  # incl. food-waste grinder / dishwasher branch
+    _C.BAR_SINK: 1.0,
+    _C.LAUNDRY_SINK: 2.0,
+    _C.CLOTHES_WASHER: 3.0,  # 2" standpipe
+    # One washer: the heat-pump dryer over it drains condensate to an indirect waste.
+    _C.LAUNDRY_TOWER: 3.0,
+    _C.DISHWASHER: 2.0,
+    _C.FLOOR_DRAIN: 2.0,
 }
 
 # Minimum drain size by fixture, applied over Table 703.2's capacity row. 710.1: no water
 # closet discharges to a drain under 3" (the table alone would put a 3 DFU closet on 2").
 # Table 702.1 note 2 (MN 4714.0702): a laundry tub/utility sink, kitchen sink or dishwasher
 # takes a 2" minimum drain. Only fixtures a rule names appear; no row means no floor.
-MINIMUM_DRAIN_IN_BY_SYMBOL: dict[str, float] = {
-    "toilet": 3.0,
-    "toilet-wall-hung": 3.0,
-    "toto-ap-duofit": 3.0,  # concealed-tank wall-hung WC
-    "kitchen-sink": 2.0,
-    "kitchen-sink-undermount-single": 2.0,
-    "kitchen-sink-drop-in-single": 2.0,
-    "dishwasher": 2.0,
-    "dishwasher-bar-handle": 2.0,
-    "laundry-sink": 2.0,
+MINIMUM_DRAIN_IN_BY_CLASS: dict[FixtureClass, float] = {
+    _C.WATER_CLOSET: 3.0,
+    _C.KITCHEN_SINK: 2.0,
+    _C.DISHWASHER: 2.0,
+    _C.LAUNDRY_SINK: 2.0,
 }
 
 # UPC 2018 Table 703.2 (MN 4714, unamended): max DFU on a horizontal drainage branch, by
@@ -126,15 +81,15 @@ WET_VENT_VERTICAL_UPPER_DFU_MAX = 2.0
 WET_VENT_MIN_IN = 2.0
 #: A bathroom group (UPC 204.0): water closet, lavatories, bath/shower, bidet, floor drain.
 #: Horizontal wet venting admits no other fixture (908.2.1).
-BATHROOM_GROUP_SYMBOLS: frozenset[str] = frozenset(
-    k for k in DFU_BY_SYMBOL
-    if not k.startswith(("kitchen-sink", "washer", "dishwasher")) and k != "laundry-sink")
+BATHROOM_GROUP: frozenset[FixtureClass] = BATHING | {_C.WATER_CLOSET, _C.LAVATORY, _C.BIDET,
+                                                     _C.FLOOR_DRAIN}
 
 
-def required_drain_diameter_in(dfu: float, symbols: Iterable[str] = ()) -> float | None:
+def required_drain_diameter_in(dfu: float,
+                               classes: Iterable[FixtureClass | None] = ()) -> float | None:
     """Smallest horizontal-branch size carrying ``dfu`` (Table 703.2), raised to the largest
-    ``MINIMUM_DRAIN_IN_BY_SYMBOL`` floor among ``symbols``; None = beyond the table."""
-    floor_in = max((MINIMUM_DRAIN_IN_BY_SYMBOL.get(s, 0.0) for s in symbols), default=0.0)
+    ``MINIMUM_DRAIN_IN_BY_CLASS`` floor among ``classes``; None = beyond the table."""
+    floor_in = max((MINIMUM_DRAIN_IN_BY_CLASS.get(c, 0.0) for c in classes), default=0.0)
     for size_in, capacity in DRAIN_BRANCH_CAPACITY_DFU:
         if dfu <= capacity + 1e-9:
             return max(size_in, floor_in)

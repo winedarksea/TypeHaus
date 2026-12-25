@@ -21,17 +21,16 @@ _PER_DRAIN = 3
 def wet_candidates(model: Any, fixture: str, point: tuple, floor_m: float) -> tuple[str, ...]:
     """Drains on the fixture's floor (``_nearest_main``'s gate) serving only bathroom-group
     fixtures, and not this one, nearest first."""
-    from typehaus.resolve.plumbing_tables import BATHROOM_GROUP_SYMBOLS
+    from typehaus.model.placeable_symbols.symbol_classes import classes_by_tag
+    from typehaus.resolve.plumbing_tables import BATHROOM_GROUP
 
-    types = {t.tag: t.plan_symbol for t in model.plan.library.fixture_types}
-    symbol = {f.tag: types.get(f.type_ref) for f in model.plan.all_elements()
-              if f.element_kind == "Fixture"}
-    if symbol.get(fixture) not in BATHROOM_GROUP_SYMBOLS:
+    classes = classes_by_tag(model.plan)
+    if classes.get(fixture) not in BATHROOM_GROUP:
         return ()
     ranked = []
     for run in model.pipe_runs:
         if (run.system != "drain" or not run.z_m or fixture in run.serves or not run.serves
-                or any(symbol.get(t) not in BATHROOM_GROUP_SYMBOLS for t in run.serves)):
+                or any(classes.get(t) not in BATHROOM_GROUP for t in run.serves)):
             continue
         near = [math.hypot(x - point[0], y - point[1])
                 for (x, y), z in zip(run.path, run.z_m, strict=False)
@@ -72,6 +71,8 @@ def wet_goals(model: Any, ends: Any, graph: Any, reach: dict, grade: float,
     A water closet traps in its bowl, so it may drop to the drain (908.2.1.3 "except for
     water closets"; ``mep_group_wet_vent_basis.md`` §4.3 adds the drop to its arm)."""
     from typehaus.cli.cmd_route_tree import TIE_TOLERANCE_M, _line_nodes
+    from typehaus.model.fixture_class import FixtureClass
+    from typehaus.model.placeable_symbols.symbol_classes import classes_by_tag
     from typehaus.resolve.mep_trap_arm import run_points, wet_vent_data
     from typehaus.resolve.mep_wet_tie import grade_hypothetical_tie
     from typehaus.routing.trap_vent import arm_invert_m
@@ -80,9 +81,7 @@ def wet_goals(model: Any, ends: Any, graph: Any, reach: dict, grade: float,
         return {}
     data = wet_vent_data(model)
     runs = {r.tag: r for r in model.pipe_runs}
-    types = {t.tag: t.plan_symbol for t in model.plan.library.fixture_types}
-    closet = (types.get(getattr(model.plan.by_tag(ends.fixture), "type_ref", None))
-              or "").startswith("toilet")
+    closet = classes_by_tag(model.plan).get(ends.fixture) is FixtureClass.WATER_CLOSET
     out: dict[int, Any] = {}
     for tag in ends.wet_candidates:
         pts = run_points(runs[tag])

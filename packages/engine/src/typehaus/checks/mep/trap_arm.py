@@ -24,6 +24,8 @@ from typehaus.checks.mep.plumbing_common import no_drainage
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.model.enums import Service
+from typehaus.model.fixture_class import FixtureClass
+from typehaus.model.placeable_symbols.symbol_classes import fixture_class
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.mep_trap_arm import START_TOL_M, arm_leaves, developed_arm
 
@@ -111,7 +113,7 @@ def _fall_before_vent(model, fixture: str, fixture_type, storey, arm_run, arm_m:
     from typehaus.resolve.mep_sleeves import expected_port_point
     from typehaus.resolve.mep_trap_arm import trap_weir_m, walk_to
 
-    if (fixture_type.plan_symbol or "").startswith("toilet"):
+    if fixture_class(fixture_type) is FixtureClass.WATER_CLOSET:
         return None
     weir = trap_weir_m(model, fixture, storey.elevation.meters,
                        expected_port_point(model, fixture, Service.DRAIN), drains[arm_run.tag])

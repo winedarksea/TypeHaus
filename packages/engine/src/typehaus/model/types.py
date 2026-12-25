@@ -35,6 +35,7 @@ from typehaus.model.enums import (
 )
 from typehaus.model.exterior_door import DoorCatalogDimensions
 from typehaus.model.fascia_mount import FasciaMountSpec
+from typehaus.model.fixture_class import FixtureClass
 from typehaus.model.furniture_cut import FurnitureCut
 from typehaus.model.hatch import HatchSpec
 from typehaus.model.ladder import LadderSpec
@@ -610,6 +611,8 @@ class FixtureType(HausModel):
 
     tag: str
     name: str
+    # What it is to the code tables and the bill. None takes the class of the symbol it draws.
+    fixture_class: FixtureClass | None = None
     footprint: tuple[Length, Length]
     height: Length
     shower_assembly: ShowerAssemblySpec | None = None
@@ -651,13 +654,10 @@ class FixtureType(HausModel):
     mount: Mount = Mount()
     plan_symbol: str | None = None
     # True when the product's own hardware already satisfies P2902.3.1's hose-thread
-    # backflow protection (a wall hydrant with a built-in anti-siphon vacuum breaker, e.g.
-    # a Woodford Model 19) — as opposed to a hydrant whose thread is bare and needs a
-    # separate screw-on `PipeAccessory(kind=VACUUM_BREAKER)` (a Y-pattern yard hydrant).
-    # Declared rather than inferred, same reason as `ApplianceType.quick_closing`: nothing
-    # in a hydrant's geometry says which kind it is. Checks that key on it must stop the
-    # plan from also authoring a redundant accessory for the same device, which would bill
-    # a part the fixture's own price already includes.
+    # backflow protection (a wall hydrant with a built-in anti-siphon vacuum breaker), not a
+    # bare thread that needs a separate screw-on `PipeAccessory(kind=VACUUM_BREAKER)`.
+    # Checks that key on it must stop the plan from also authoring a redundant accessory,
+    # which would bill a part the fixture's own price already includes.
     integral_vacuum_breaker: bool = False
     # Clear framing bay a concealed in-wall carrier needs, between the flanking studs, for a
     # fixture whose ``mount.kind`` is WALL. ``None`` — the default, and true of every
@@ -670,10 +670,8 @@ class FixtureType(HausModel):
     # Does this fixture present a LAVATORY BASIN — the thing NEC 210.52(D)
     # measures its 36" from, and the thing 210.52(C) deliberately does not reach. True on a
     # lavatory or a vanity that holds one, False on a water closet, a tub or a shower.
-    # Declared rather than inferred, same reason as ``integral_vacuum_breaker``: the check
-    # used to read ``plan_symbol``, a DRAWING vocabulary, so a product drawn with a symbol
-    # nobody had listed silently left the rule's scope. None means not stated: the check
-    # falls back to the symbol and reports UNKNOWN where the symbol answers neither way.
+    # None means not stated: the check falls back to ``fixture_class`` and reports UNKNOWN
+    # where that is unknown too.
     basin: bool | None = None
 
 
@@ -681,6 +679,8 @@ class ApplianceType(FurnitureType, EvseElectricalFacts):
     """A product requiring services but not a plumbing fixture (for example a washer)."""
 
     needs: frozenset[Service] = frozenset()
+    # As ``FixtureType.fixture_class``: a washer, a dishwasher, a range.
+    fixture_class: FixtureClass | None = None
     # A listed condensing (ductless) appliance — the heat-pump dryer that throws its moisture
     # down a condensate line instead of out a wall. M1502.1 exempts exactly these from the
     # whole of M1502, and there is no other way to tell one from a vented dryer: both are

@@ -83,8 +83,8 @@ def vent_aggregate_area(ctx: CheckContext) -> list[Finding]:
             return [_unknown(_CID, f"building drain {tag} serves {', '.join(unresolved)}, "
                                    "which carry no DFU row; its required sewer size "
                                    f"({_REF}) cannot be found", (tag,), _CODE)]
-        symbols = [units[t].symbol for t in serves if t in units]
-        required = required_drain_diameter_in(load, symbols)
+        classes = [units[t].fixture_class for t in serves if t in units]
+        required = required_drain_diameter_in(load, classes)
         if required is None:
             return [_unknown(_CID, f"building drain {tag} carries {load:g} DFU, beyond "
                                    f"Table 703.2; the {_REF} sewer size needs engineering",

@@ -11,6 +11,8 @@ from typing import Any
 from shapely.geometry import Polygon
 
 from typehaus.checks.registry import CheckContext
+from typehaus.model.fixture_class import FixtureClass
+from typehaus.model.placeable_symbols.symbol_classes import fixture_class
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.backing_datum import band_datum_offset_m
 from typehaus.resolve.framing.backing_panels import BackingBand
@@ -72,7 +74,7 @@ def rail_support(ctx: CheckContext, body: Any, wall: ResolvedWall,
 
 def cabinet_over(ctx: CheckContext, body: Any, body_type: object) -> str | None:
     """The wall cabinet an under-cabinet hood screws up into: storage right on its top."""
-    if getattr(body_type, "plan_symbol", None) not in {"hood", "under-cabinet-hood"}:
+    if fixture_class(body_type) is not FixtureClass.RANGE_HOOD:
         return None
     storage = {t.tag for t in ctx.plan.library.furniture_types if t.storage}
     placed = next((obj for obj in ctx.model.canvas_objects if obj.uid == body.uid), None)

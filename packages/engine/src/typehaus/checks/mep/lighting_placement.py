@@ -17,7 +17,7 @@ curtain tracks and blinds are neither, so no tag or name list is needed; plumbin
 never bodies (a can over a shower or vanity is the point). An appliance standing on another
 body (a kettle on a counter) is judged by what it stands on.
 
-Recognising an opener: its type's placeable symbol is in ``GARAGE_OPENER_SYMBOLS``. The rail
+Recognising an opener: its type's ``fixture_class``. The rail
 runs from the opener's resolved position to the door's header at its centre.
 
 Ceiling runs (``LightRun``) are those in a gypsum reveal or within 6" of the finished ceiling;
@@ -40,7 +40,8 @@ from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
 from typehaus.model.electrical import luminaire_types
 from typehaus.model.enums import DoorOperation, LuminaireForm
-from typehaus.model.placeable_symbols.appliances import GARAGE_OPENER_SYMBOLS
+from typehaus.model.fixture_class import FixtureClass
+from typehaus.model.placeable_symbols.symbol_classes import types_classed
 from typehaus.resolve.ceilings import ceiling_faces, finished_ceiling_at
 from typehaus.resolve.geometry import wall_frame
 from typehaus.resolve.geometry_door_products import finish_faces
@@ -339,8 +340,7 @@ def _door_zones(ctx: CheckContext) -> list[_DoorZone]:
 def _opener_rails(ctx: CheckContext,
                   zones: list[_DoorZone]) -> list[tuple[str, str, LineString]]:
     """``(opener, door, rail line)``: opener position to the header of the door it faces."""
-    openers = {t.tag for t in ctx.plan.library.appliance_types
-               if getattr(t.model_representation, "symbol", None) in GARAGE_OPENER_SYMBOLS}
+    openers = types_classed(ctx.plan.library, {FixtureClass.GARAGE_DOOR_OPENER})
     out = []
     for obj in ctx.model.canvas_objects:
         if obj.type_ref not in openers:

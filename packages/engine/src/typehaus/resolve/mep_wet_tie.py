@@ -89,7 +89,7 @@ def _unlaid_row(model, fixture: str) -> tuple | None:
     storey = next((s.tag for s in model.plan.storeys
                    if any(getattr(e, "tag", None) == fixture
                           for e in model.plan.storey_elements(s.tag))), None)
-    return None if row is None or storey is None else ("", row.dfu, row.symbol, storey)
+    return None if row is None or storey is None else ("", row.dfu, row.fixture_class, storey)
 
 
 def _vents_leaned_on(model, fixture: str, what: str, parent: str,

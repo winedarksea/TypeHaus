@@ -10,12 +10,28 @@ from __future__ import annotations
 
 from collections import Counter, defaultdict
 
+from typehaus.model.fixture_class import FixtureClass
 from typehaus.takeoff.bid_summaries import SummaryInputs, SummaryTable
+
+#: Where a plumber's word for the setting is not the class's own.
+_SETTINGS = {FixtureClass.TUB_SHOWER: "tub/shower",
+             FixtureClass.LAUNDRY_TOWER: "clothes washer",
+             FixtureClass.CLOTHES_DRYER: "dryer",  # a heat-pump dryer's condensate
+             FixtureClass.HOSE_BIBB: "hose bibb / wall hydrant",
+             FixtureClass.TUB_FILLER: "tub filler (trim on its bath)"}
+
+
+def _setting(kind: FixtureClass | None, spec: object) -> str | None:
+    """What a plumber prices this fixture's setting as."""
+    if kind is None:
+        return None
+    if kind is FixtureClass.WATER_CLOSET and getattr(spec, "carrier_bay_width", None) is not None:
+        return "water closet (wall-hung, carrier)"
+    return _SETTINGS.get(kind) or kind.value.replace("_", " ")
 
 
 def plumbing_summary(inputs: SummaryInputs) -> list[SummaryTable]:
     from typehaus.resolve.fixture_units import _placeable_types, fixture_units
-    from typehaus.resolve.plumbing_tables import FIXTURE_CLASS_BY_SYMBOL
     from typehaus.takeoff.cost_codes import cost_code
     from typehaus.takeoff.placeables import placeables_takeoff
     from typehaus.takeoff.product_labels import product_label
@@ -29,11 +45,11 @@ def plumbing_summary(inputs: SummaryInputs) -> list[SummaryTable]:
     rows = []
     for unit in fixture_units(model.plan):
         element = elements.get(unit.tag)
-        kind = FIXTURE_CLASS_BY_SYMBOL.get(unit.symbol or "") or unit.symbol or (
+        spec = types.get(getattr(element, "type_ref", None) or "")
+        kind = _setting(unit.fixture_class, spec) or unit.symbol or (
             "appliance connection" if getattr(element, "element_kind", "") == "Appliance"
             else "other")
         counts[kind] += 1
-        spec = types.get(getattr(element, "type_ref", None) or "")
         product = library.product(getattr(spec, "product_ref", None) or "")
         rows.append((unit.tag, unit.room or "—", kind,
                      getattr(spec, "name", None) or getattr(spec, "tag", "—"),

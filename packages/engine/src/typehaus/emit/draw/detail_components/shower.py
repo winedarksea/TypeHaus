@@ -5,7 +5,7 @@ Reference: ``sauna_shower_basement_detail_ifc.png``; dimensions from
 
 There is no shower *assembly* — a shower is a fixture standing in a room — so the
 recognition gate is the fixture itself: a resolved canvas object whose ``FixtureType``
-publishes ``plan_symbol="shower"``, ``"shower-neo-angle"`` or ``"tub-shower"``, cut by the
+is classed a shower or a tub-shower (``fixture_class``), cut by the
 section plane. A ``tub-shower`` is an integral insert and draws as one (``tub_shower``);
 every other shower is derived from its footprint and the walls around it:
 
@@ -36,6 +36,8 @@ from typehaus.emit.draw.detail_components.geometry import (
 from typehaus.emit.draw.detail_components.tub_shower import tub_shower_components
 from typehaus.emit.draw.lineweights import PROFILE
 from typehaus.emit.draw.scene import IRNode
+from typehaus.model.fixture_class import SHOWERS, FixtureClass
+from typehaus.model.placeable_symbols.symbol_classes import fixture_class
 from typehaus.quantities import M_PER_IN
 
 
@@ -48,8 +50,7 @@ def shower_objects_in_cut(model, direction: str, station: float):
     out = []
     for obj in model.canvas_objects:
         ftype = _fixture_type(model, obj.type_ref)
-        if ftype is None or getattr(ftype, "plan_symbol", None) not in (
-                "shower", "shower-neo-angle", "tub-shower"):
+        if fixture_class(ftype) not in SHOWERS:
             continue
         if not obj.footprint:
             continue
@@ -190,7 +191,7 @@ def shower_components(model, crop, direction: str, station: float) -> list[IRNod
         found = True
         height = getattr(ftype, "height", None)
         height_in = height.meters / M_PER_IN if height is not None else cfg.SHOWER_ENCLOSURE_H_IN
-        if getattr(ftype, "plan_symbol", None) == "tub-shower":
+        if fixture_class(ftype) is FixtureClass.TUB_SHOWER:
             # An integral insert: no recess, backer, tile or glass (I2-005).
             nodes += tub_shower_components(model, obj, ftype, direction, station)
             continue

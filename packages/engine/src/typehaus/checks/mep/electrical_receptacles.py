@@ -26,8 +26,9 @@ from typehaus.checks.mep.electrical_code import (
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
 from typehaus.model.enums import Occupancy
+from typehaus.model.fixture_class import FixtureClass
 from typehaus.model.nec import NEC, cite
-from typehaus.model.placeable_symbols.fixture_roles import FixtureRole, fixture_role
+from typehaus.model.placeable_symbols.symbol_classes import fixture_class
 from typehaus.resolve.room_lookup import axis_polygon, axis_ring
 from typehaus.resolve.solid_categories import in_slab_family
 
@@ -50,8 +51,8 @@ def bathroom_basin_receptacle(ctx: CheckContext) -> list[Finding]:
     real distance, and the finding says so.
 
     **Which fixtures are basins is declared, not drawn.** ``FixtureType.basin`` decides it;
-    the plan symbol is only the fallback for a type that states nothing, and a symbol in
-    neither vocabulary reports UNKNOWN against that type.
+    ``fixture_class`` is the fallback for a type that states none, and a type with neither
+    reports UNKNOWN.
 
     Five things disqualify a receptacle that is otherwise close enough, each citable:
 
@@ -78,11 +79,10 @@ def bathroom_basin_receptacle(ctx: CheckContext) -> list[Finding]:
     unstated = [by_result(
         cid, Result.UNKNOWN,
         f"{obj.tag} stands in a bathroom and nothing says whether it is a lavatory basin — "
-        f"{type_ref} states no `basin` and its plan symbol ({symbol or 'none'}) is in "
-        "neither vocabulary",
+        f"{type_ref} states no `basin` and no `fixture_class`, and its symbol implies none",
         (obj.tag, type_ref), code,
         f"set `basin=True/False` on {type_ref}")
-        for obj, type_ref, symbol in unclassified]
+        for obj, type_ref in unclassified]
     if not basins:
         if unstated:
             return unstated
@@ -185,36 +185,34 @@ def _fail_message(label: str, rejected: list[tuple[float, str, str]]) -> str:
 
 
 def _is_basin(fixture_type: Any) -> bool | None:
-    """Does this type present a lavatory basin? None = neither the field nor the symbol says.
+    """Does this type present a lavatory basin? None = neither the field nor the class says.
 
-    ``FixtureType.basin`` outranks the symbol in both directions — a type that states False
+    ``FixtureType.basin`` outranks the class in both directions — a type that states False
     is out of 210.52(D)'s scope however it is drawn, and one that states True is in it.
     """
     stated = getattr(fixture_type, "basin", None)
     if stated is not None:
         return bool(stated)
-    role = fixture_role(fixture_type)
-    return None if role is None else role is FixtureRole.LAVATORY
+    kind = fixture_class(fixture_type)
+    return None if kind is None else kind is FixtureClass.LAVATORY
 
 
 def _basins(ctx: CheckContext,
             bathrooms: dict[str, Any],
-            ) -> tuple[list[tuple[Any, Any]], list[tuple[Any, str, str]]]:
+            ) -> tuple[list[tuple[Any, Any]], list[tuple[Any, str]]]:
     """Every resolved basin fixture standing in a bathroom, and the ones nothing classifies.
 
     The occupancy gate is what keeps a wet bar's ``vanity``-symbol cabinet out: 210.52(D)
     is a bathroom rule, and a bar sink is served by 210.52(C) instead.
 
     The second list is the honest gap: a fixture in a bathroom whose type states no
-    ``basin`` and whose plan symbol is in neither vocabulary. It is reported as UNKNOWN
+    ``basin`` and which nothing classes. It is reported as UNKNOWN
     rather than assumed basinless, because assuming it away is how a real lavatory leaves
     the rule's scope without anyone seeing it.
     """
     verdicts = {t.tag: _is_basin(t) for t in ctx.plan.library.fixture_types}
-    symbols = {t.tag: getattr(t, "plan_symbol", None) or ""
-               for t in ctx.plan.library.fixture_types}
     out: list[tuple[Any, Any]] = []
-    unclassified: list[tuple[Any, str, str]] = []
+    unclassified: list[tuple[Any, str]] = []
     for obj in ctx.model.canvas_objects:
         if obj.kind != "Fixture" or len(obj.footprint) < 3:
             continue
@@ -226,7 +224,7 @@ def _basins(ctx: CheckContext,
         if verdict is True:
             out.append((obj, room))
         elif verdict is None:
-            unclassified.append((obj, type_ref or "(no type)", symbols.get(type_ref, "")))
+            unclassified.append((obj, type_ref or "(no type)"))
     return out, unclassified
 
 

@@ -5,8 +5,6 @@ from __future__ import annotations
 
 import pytest
 
-from typehaus.resolve.fixture_units import HOST_COUNTED_SYMBOLS, WSFU_BY_SYMBOL
-from typehaus.resolve.plumbing_tables import DFU_BY_SYMBOL, FIXTURE_CLASS_BY_SYMBOL
 from typehaus.takeoff.bid_summaries import SummaryInputs, build_summaries
 from typehaus.takeoff.electrical import electrical_device_takeoff
 from typehaus.takeoff.envelope import envelope_layer_takeoff
@@ -25,11 +23,6 @@ def _table(summaries, trade: str, slug: str):
 def _total(table, column: str) -> float:
     index = table.columns.index(column)
     return sum(float(row[index]) for row in table.rows if row[0] != "Total")
-
-
-def test_every_fixture_symbol_has_a_class() -> None:
-    assert set(DFU_BY_SYMBOL) | set(WSFU_BY_SYMBOL) | HOST_COUNTED_SYMBOLS <= set(
-        FIXTURE_CLASS_BY_SYMBOL)
 
 
 def test_every_typed_opening_is_on_one_schedule(catlin_model, summaries) -> None:
