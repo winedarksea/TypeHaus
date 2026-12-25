@@ -55,7 +55,8 @@ RESOLVE_IDS = frozenset("""
     integrity.sleeve_host integrity.sleeve_in_opening integrity.snow_retention_layout
     integrity.soffit_channel integrity.soffit_elevation integrity.soffit_outline
     integrity.soffit_width integrity.solar_roof_ref integrity.stack_ambiguous
-    integrity.stair_bearing integrity.stair_finish integrity.stair_geometry integrity.stair_layout
+    integrity.stair_bearing integrity.stair_finish integrity.stair_framing_standard
+    integrity.stair_geometry integrity.stair_layout
     integrity.stair_nosing integrity.stair_opening integrity.stair_rise integrity.stair_skirt
     integrity.stair_spiral integrity.stair_storey integrity.stair_turn integrity.stair_width
     integrity.stair_winder_framing integrity.stair_winders integrity.strap_brace_unresolved

@@ -3,7 +3,7 @@
 ``u_split`` frames the partition between the flights, up to the landing's corner post. An
 authored wall on that line with no framing of its own (``STAIRWELL_PARTITION_4H``) may run
 on past it, into the landing zone. This pass frames that remainder once: plates where the
-base and top lines are free, studs at each free bay's ends and on 16" between, each cut
+base and top lines are free, studs at each free bay's ends and on the stud spacing between, each cut
 around whatever crosses the line there (posts, landing rims, decks, risers) so it bears on
 a plate, a rim or a post. A bay narrower than a stud takes none; a plate that meets the
 stair's own plate end to end extends it.
@@ -18,7 +18,7 @@ from typehaus.resolve.framing.footprint import member_footprint
 from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.framing.solver import frames_as_members, structure_layer
 from typehaus.resolve.model import FramedMember, ResolvedModel
-from typehaus.resolve.stairs.common import _FRAMING_SPACING_M
+from typehaus.resolve.stairs.common import _framing
 from typehaus.resolve.stairs.post_cuts import _authored_post_spans
 
 _ON_LINE_M = 0.003  # a wall axis this close to the partition centreline is on it
@@ -57,7 +57,8 @@ def frame_well_walls(model: ResolvedModel, stair: Stair,
     bottom, top = plates["well-partition-plate-bottom"], plates["well-partition-plate-top"]
     along = 1 if stair.run_direction == "y" else 0
     cross = bottom.p0[1 - along]
-    stud = cross_section("2x4")
+    stock = _framing(model.plan)
+    stud, spacing = cross_section(stock.partition_stud), stock.spacing.meters
     half, depth_half, plate = stud.width_m / 2.0, stud.depth_m / 2.0, stud.width_m
     base_z, top_z = bottom.z0_m, top.z1_m
     partition = [m for m in members if m.category == "partition"]
@@ -145,15 +146,15 @@ def frame_well_walls(model: ResolvedModel, stair: Stair,
                                             length_m=abs(far - near))
                     continue
                 new.append(FramedMember(stair.uid, f"well-partition-ext-plate-{key}-"
-                                        f"{len(new):03d}", "partition", "2x4", at(r_lo),
-                                        at(r_hi), z_lo, z_lo + plate, r_hi - r_lo))
-        # Studs: each free bay's two ends, and 16" between.
+                                        f"{len(new):03d}", "partition", stock.partition_stud,
+                                        at(r_lo), at(r_hi), z_lo, z_lo + plate, r_hi - r_lo))
+        # Studs: each free bay's two ends, and on centre between.
         for b_lo, b_hi in bays(lo, hi):
             if b_hi - b_lo < stud.width_m - _TOL:
                 continue
             positions = [b_lo + half]
-            while positions[-1] + _FRAMING_SPACING_M < b_hi - half - stud.width_m:
-                positions.append(positions[-1] + _FRAMING_SPACING_M)
+            while positions[-1] + spacing < b_hi - half - stud.width_m:
+                positions.append(positions[-1] + spacing)
             if b_hi - half - positions[-1] >= stud.width_m - _TOL:
                 positions.append(b_hi - half)
             for s in positions:
@@ -168,8 +169,8 @@ def frame_well_walls(model: ResolvedModel, stair: Stair,
                     if h_hi - h_lo < _MIN_STUD_M:
                         continue
                     new.append(FramedMember(stair.uid, f"well-partition-ext-stud-"
-                                            f"{len(new):03d}", "partition", "2x4", at(s),
-                                            at(s), h_lo, h_hi, h_hi - h_lo, orient=orient))
+                                            f"{len(new):03d}", "partition", stock.partition_stud,
+                                            at(s), at(s), h_lo, h_hi, h_hi - h_lo, orient=orient))
     out = [extended.get(m.child_key.rsplit("-", 1)[-1], m)
            if m.child_key in plates else m for m in out]
     return tuple(out) + tuple(new)

@@ -16,6 +16,7 @@ from shapely.geometry import Polygon
 from typehaus.findings import Finding
 from typehaus.findings import element_error as _error
 from typehaus.model.floors import FloorOpening, FloorSystem, Slab
+from typehaus.model.framing_standards import StairFramingStandard
 from typehaus.model.spatial import Stair
 from typehaus.quantities import inch
 from typehaus.resolve.framing.profiles import cross_section
@@ -29,9 +30,10 @@ from typehaus.resolve.stairs.common import (
     _MIN_LANDING_DEPTH_M,
     _MIN_NOSING_DEPTH_M,
     _MIN_TREAD_M,
-    _WELL_PARTITION_THICKNESS_M,
+    _framing,
     _landing_deck,
     _tread_thickness,
+    _well_partition_m,
 )
 from typehaus.resolve.stairs.ends import finished_ends
 from typehaus.resolve.stairs.finish import (
@@ -234,12 +236,13 @@ def _resolve_stair(
     # ``_MIN_LANDING_DEPTH_M``), which is 36" and *not* the stair width.
     landing_depth_m = (max(stair.landing_depth.meters, _MIN_LANDING_DEPTH_M)
                        if stair.landing_depth is not None else stair.width.meters)
+    stock = _framing(model.plan)
     if not explicit:
         # Laid out once between the storey elevations, only to find the floor at each end.
         count = _riser_count(rise)
         try:
             draft = _stair_members(stair, origin_x, origin_y, z0, count, rise / count, going_m,
-                                   physical_tread_m, nosing_m, landing_depth_m)
+                                   physical_tread_m, nosing_m, landing_depth_m, stock=stock)
         except ValueError:  # the winder checks below say what is wrong
             draft = ()
         z0, z_top = finished_ends(model, stair, ascent_probes(draft, going_m, False),
@@ -282,7 +285,8 @@ def _resolve_stair(
                              f"going (needs {going_m / 0.0254:.1f}\")", stair.tag)]
     riser = rise / risers
     if opening is not None and not _stair_fits_opening(
-            stair, min(xs), max(xs), min(ys), max(ys), going_m, risers, landing_depth_m):
+            stair, min(xs), max(xs), min(ys), max(ys), going_m, risers, landing_depth_m,
+            stock):
         return None, [_error("integrity.stair_opening", f"stair {stair.tag} extends outside "
                              f"floor opening {opening.tag!r}", stair.tag)]
     support_floor_m = winder_supporting_floor(model, stair, z0) if winder_layout else z0
@@ -290,7 +294,8 @@ def _resolve_stair(
         members = _stair_members(stair, origin_x, origin_y, z0, risers, riser,
                                  going_m, physical_tread_m, nosing_m, landing_depth_m,
                                  _deck_underside(model, stair, opening), finish_thickness_m,
-                                 support_floor_m, bool(opening and opening.lining))
+                                 support_floor_m, bool(opening and opening.lining),
+                                 stock=stock)
     except ValueError as exc:
         if stair.layout != "right_angle_winder":
             raise
@@ -420,22 +425,25 @@ def _stair_members(stair: Stair, minx: float, miny: float, z0: float, risers: in
                    head_z: float | None = None,
                    finish_m: float = 0.0,
                    support_floor_m: float | None = None,
-                   lined_head: bool = False) -> tuple[FramedMember, ...]:
+                   lined_head: bool = False, *,
+                   stock: StairFramingStandard) -> tuple[FramedMember, ...]:
     if stair.layout == "right_angle_winder":
         return _winder_stair_members(stair, minx, miny, z0, risers, riser, going,
                                      tread_depth, nosing, support_floor_m)
     if stair.layout in {"u_split_landing", "u_level_landing"}:
         return _u_split_landing_members(stair, minx, miny, z0, risers, riser, going,
                                         tread_depth, nosing,
-                                        landing_depth_m, head_z, finish_m, lined_head)
+                                        landing_depth_m, head_z, finish_m, lined_head,
+                                        stock)
     if stair.layout != "straight":
         raise ValueError(f"no member generator for stair layout {stair.layout!r}")
     return _straight_stair_members(stair, minx, miny, z0, risers, riser, going,
-                                  tread_depth, nosing)
+                                  tread_depth, nosing, stock)
 
 
 def _stair_fits_opening(stair: Stair, minx: float, maxx: float, miny: float, maxy: float,
-                        tread: float, risers: int, landing_depth_m: float) -> bool:
+                        tread: float, risers: int, landing_depth_m: float,
+                        stock: StairFramingStandard) -> bool:
     """Keep the generated flight entirely within its destination deck opening.
 
     The opening is the structural headroom contract shared by both storeys.  Resolving a
@@ -450,7 +458,7 @@ def _stair_fits_opening(stair: Stair, minx: float, maxx: float, miny: float, max
         flight_treads = max(0, risers - (2 if stair.layout == "u_level_landing" else 3))
         lower_treads = (flight_treads + 1) // 2
         required_run = landing_depth_m + tread * lower_treads
-        required_cross = 2 * stair.width.meters + _WELL_PARTITION_THICKNESS_M
+        required_cross = 2 * stair.width.meters + _well_partition_m(stock)
         if stair.run_direction == "x":
             return (required_cross <= maxy - miny + 1e-9
                     and required_run <= maxx - minx + 1e-9)

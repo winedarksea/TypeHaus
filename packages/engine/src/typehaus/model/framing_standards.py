@@ -25,6 +25,12 @@ def built_up_size(spec: str | None) -> str | None:
     return f"{match['plies']}-2x{match['depth']}" if match else None
 
 
+def _stock_size(value: str) -> str:
+    if _RE_SAWN.match(value) or _RE_ENGINEERED.match(value):
+        return value
+    raise ValueError(f"{value!r} is not a stock size, e.g. '2x6' or '1.5x14 LSL'")
+
+
 @register_element
 class HeaderStandard(Element):
     """How the house sizes wall headers past the code minimum.
@@ -76,10 +82,31 @@ class RoofFramingStandard(Element):
                      "dormer_tie_member", "ridge_closure_member")
     @classmethod
     def _stock(cls, value: str) -> str:
-        if _RE_SAWN.match(value) or _RE_ENGINEERED.match(value):
-            return value
-        raise ValueError(f"{value!r} is not a stock size, e.g. '2x6' or '1.5x14 LSL'")
+        return _stock_size(value)
 
 
 register_constructor("RoofFramingStandard", RoofFramingStandard)
 DEFAULT_ROOF_FRAMING = RoofFramingStandard(tag="ROOF-FRAMING-STANDARD")
+
+
+@register_element
+class StairFramingStandard(Element):
+    """The stock under a stair's landings and in a U-stair's well partition.
+
+    A house that authors none takes these defaults. The partition stands between the two
+    flights, so its stud and boards are part of the width the well must have.
+    """
+
+    landing_member: str = "2x8"  # joists and rims of a landing and of a box tier
+    spacing: Length = inch(16)  # landing joists and partition studs
+    partition_stud: str = "2x4"
+    partition_face: Length = inch(0.5)  # the board on each side
+
+    @field_validator("landing_member", "partition_stud")
+    @classmethod
+    def _stock(cls, value: str) -> str:
+        return _stock_size(value)
+
+
+register_constructor("StairFramingStandard", StairFramingStandard)
+DEFAULT_STAIR_FRAMING = StairFramingStandard(tag="STAIR-FRAMING-STANDARD")

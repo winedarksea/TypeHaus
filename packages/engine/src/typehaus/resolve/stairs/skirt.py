@@ -23,7 +23,7 @@ from typehaus.resolve.framing.footprint import member_footprint
 from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.model import FramedMember, ResolvedModel
 from typehaus.resolve.overlay import difference, intersection
-from typehaus.resolve.stairs.common import _WELL_PARTITION_THICKNESS_M, _ascent
+from typehaus.resolve.stairs.common import _ascent, _framing, _well_partition_m
 
 # A wall finish face this close to a lane edge backs it (catlin's lower lane sits 1/4" off
 # W-M-C5's paint); the board's back then goes on that face.
@@ -122,6 +122,7 @@ def skirted_edges(model: ResolvedModel, stair: Stair,
                   members: tuple[FramedMember, ...]) -> list[SkirtedEdge]:
     """Each flight lane edge a from-storey wall face or the well partition backs."""
     out = []
+    partition_m = _well_partition_m(_framing(model.plan))
     for (cross_axis, sign, lo, hi), treads in sorted(_flights(members).items()):
         run_axis = 1 - cross_axis
         first = min(t.riser_line[0][run_axis] * sign for t in treads)
@@ -131,7 +132,7 @@ def skirted_edges(model: ResolvedModel, stair: Stair,
         for edge, outward in ((lo, -1), (hi, 1)):
             probe = SkirtedEdge((), cross_axis, (lo, hi), edge, outward, sign, (0, 0), ())
             walls = _wall_intervals(model, stair.from_storey, probe)
-            partition = _partition_intervals(members, probe)
+            partition = _partition_intervals(members, probe, partition_m)
             run = functools.partial(_shared, (first, head))
             best = max(_merge([iv[:2] for iv in walls + partition]), key=run, default=None)
             if best is None or run(best) < _MIN_BACKED_FRACTION * (head - first):
@@ -182,10 +183,11 @@ def _wall_intervals(model: ResolvedModel, storey: str, edge: SkirtedEdge):
     return out
 
 
-def _partition_intervals(members: tuple[FramedMember, ...], edge: SkirtedEdge):
+def _partition_intervals(members: tuple[FramedMember, ...], edge: SkirtedEdge,
+                         partition_m: float):
     """The generated U-stair well partition, when its finished face is ``edge``."""
     parts = [m for m in members if m.child_key.startswith("well-partition-")]
-    half = edge.outward * _WELL_PARTITION_THICKNESS_M / 2.0
+    half = edge.outward * partition_m / 2.0
     face = [m for m in parts if abs(m.p0[edge.cross_axis] - half - edge.edge) <= _FACE_ON_EDGE_M]
     if not face:
         return []

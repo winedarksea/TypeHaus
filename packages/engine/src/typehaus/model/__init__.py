@@ -128,7 +128,11 @@ from typehaus.model.floors import (
     SoffitOpening,
     Strongback,
 )
-from typehaus.model.framing_standards import HeaderStandard, RoofFramingStandard
+from typehaus.model.framing_standards import (
+    HeaderStandard,
+    RoofFramingStandard,
+    StairFramingStandard,
+)
 from typehaus.model.furniture_cut import FurnitureCut
 from typehaus.model.grounding import (
     BondingConductor,
@@ -527,7 +531,7 @@ __all__ = [
     "DrywallStandard", "ShadowGapProfile", "TerminationBead", "PaintSpec", "PaintStandard",
     "RoofingStandard", "ShingleSpec", "Dormer",
     "TileSurface", "MasonrySurface",
-    "HeaderStandard", "RoofFramingStandard", "SheetLayoutStandard",
+    "HeaderStandard", "RoofFramingStandard", "StairFramingStandard", "SheetLayoutStandard",
     "Room", "Stair", "Roof", "GridAxis", "Annotation", "Fixture", "Furniture", "Appliance",
     "Alarm",
     "WallLiningException",
