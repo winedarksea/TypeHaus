@@ -99,7 +99,7 @@ def hanger_specs(model: ResolvedModel) -> dict[tuple[str, str], str]:
     return specs
 
 
-def hanger_part(connection, specs: dict[tuple[str, str], str]):
+def hanger_part(connection, specs: dict[tuple[str, str], str], plan=None):
     """``(role, catalog item, part number)`` for one hung end.
 
     An authored spec for its (carrier, floor) wins and bills under its own catalog role.
@@ -136,7 +136,7 @@ def hanger_part(connection, specs: dict[tuple[str, str], str]):
         item, part = _sized_in_role(ROLE_CONCEALED_FLANGE_HANGER, connection.member_profile)
         return ROLE_CONCEALED_FLANGE_HANGER, item, part
     if connection.member_category == "stringer":
-        item = hardware_for_role(ROLE_STAIR_STRINGER_CONNECTOR)
+        item = hardware_for_role(ROLE_STAIR_STRINGER_CONNECTOR, plan=plan)
         return ROLE_STAIR_STRINGER_CONNECTOR, item, item.model
     if connection.sloped:
         item, part = _sized_in_role(ROLE_SLOPED_JOIST_HANGER, connection.member_profile, "LSSR")
@@ -156,9 +156,9 @@ def hanger_part(connection, specs: dict[tuple[str, str], str]):
         item, part = _sized_in_role(ROLE_IJOIST_FACE_MOUNT_HANGER, connection.member_profile)
         return ROLE_IJOIST_FACE_MOUNT_HANGER, item, part
     if shape == "floor_truss":
-        item = hardware_for_role(ROLE_FLOOR_TRUSS_HANGER)
+        item = hardware_for_role(ROLE_FLOOR_TRUSS_HANGER, plan=plan)
         return ROLE_FLOOR_TRUSS_HANGER, item, item.model
-    item = hardware_for_role(ROLE_FACE_MOUNT_JOIST_HANGER, exposure=exposure)
+    item = hardware_for_role(ROLE_FACE_MOUNT_JOIST_HANGER, exposure=exposure, plan=plan)
     return (ROLE_FACE_MOUNT_JOIST_HANGER, item,
             sized_hanger_model(item, connection.member_profile))
 

@@ -185,7 +185,7 @@ def exterior_insulation_screw_rows(model: ResolvedModel,
             return
         required_in = fastening.required_screw_length_in(rules)
         item, length_in, part_number = screw_for_required_length(
-            ROLE_EXTERIOR_INSULATION_SCREW, required_in)
+            ROLE_EXTERIOR_INSULATION_SCREW, required_in, plan=model.plan)
         key = (scope, part_number)
         group: Group = groups.setdefault(key, {
             "item": item, "length_in": length_in, "part_number": part_number,
@@ -313,7 +313,7 @@ def truss_wall_block_screw_rows(model: ResolvedModel,
                         else None)
             clamped_in = (GIRT_STOCK_M + block_m) / M_PER_IN
             item, length_in, part_number, thread_in = _block_screw_choice(
-                authored, required_in, clamped_in)
+                authored, required_in, clamped_in, model.plan)
             group = groups.setdefault((scope, part_number, round(required_in, 3)), {
                 "item": item, "length_in": length_in, "part_number": part_number,
                 "count": 0, "by_storey": Counter(), "required_in": required_in,
@@ -335,7 +335,8 @@ def truss_wall_block_screw_rows(model: ResolvedModel,
     ) for _key, group in sorted(groups.items())]
 
 
-def _block_screw_choice(framing, required_in: float, clamped_in: float) -> tuple:
+def _block_screw_choice(framing, required_in: float, clamped_in: float,
+                        plan=None) -> tuple:
     """The screw this row bills: the one the house AUTHORED, else the derived ladder.
 
     Returns ``(item, length_in, part_number, thread_in)``.
@@ -353,11 +354,10 @@ def _block_screw_choice(framing, required_in: float, clamped_in: float) -> tuple
     apart, and a row billing such a screw is worse than no row.
     """
     from typehaus.hardware.catalog import screw_by_part_number
-
     part = getattr(framing, "standoff_fastener_part", None) if framing is not None else None
     if part is None:
         item, length_in, part_number = screw_for_required_length(
-            ROLE_EXTERIOR_INSULATION_SCREW, required_in)
+            ROLE_EXTERIOR_INSULATION_SCREW, required_in, plan=plan)
         thread_in = item.thread_length_in_by_length_in.get(length_in)
     else:
         item, length_in, thread_in = screw_by_part_number(part)
@@ -454,8 +454,8 @@ def exposed_fastener_cladding_screw_rows(model: ResolvedModel,
 
     required_in = rules.panel_thickness_in + rules.support_embedment_in
     item, length_in, part_number = screw_for_required_length(
-        ROLE_EXPOSED_FASTENER_PANEL_SCREW, required_in)
-    stitch = hardware_for_role(ROLE_SIDELAP_STITCH_SCREW)
+        ROLE_EXPOSED_FASTENER_PANEL_SCREW, required_in, plan=model.plan)
+    stitch = hardware_for_role(ROLE_SIDELAP_STITCH_SCREW, plan=model.plan)
 
     field_by_storey: Counter = Counter()
     sidelap_by_storey: Counter = Counter()

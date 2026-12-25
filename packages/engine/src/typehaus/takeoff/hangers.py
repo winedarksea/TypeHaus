@@ -39,7 +39,7 @@ def ridge_tie_strap_rows(model: ResolvedModel, rules: HangerDetectionRules) -> l
     """
     rows = []
     for straps in ridge_strap_pairs(model, rules):
-        item = hardware_for_role(straps.role)
+        item = hardware_for_role(straps.role, plan=model.plan)
         carrier_name = straps.carrier_tag.split(":")[-1]
         pairs = len(straps.stations_m)
         note = (f" ({straps.unpaired} unpaired rafter end(s) take none)"
@@ -73,7 +73,7 @@ def _explicit_hanger_rows(model: ResolvedModel) -> list:
     for role in sorted(hosts_by_role):
         hosts = hosts_by_role[role]
         # A resolver-emitted hanger is a stair member on an interior wall: dry.
-        item = hardware_for_role(role, exposure=EXPOSURE_DRY)
+        item = hardware_for_role(role, exposure=EXPOSURE_DRY, plan=model.plan)
         rows.append(hardware_row(
             item, scope="hung framing", count=int(sum(hosts.values())),
             basis=("resolver-emitted hanger members on " + ", ".join(
@@ -111,7 +111,7 @@ def joist_hanger_rows(model: ResolvedModel, rules: HangerDetectionRules) -> list
     groups: Counter = Counter()
     parts: dict = {}
     for connection in hung_connections(model, rules):
-        role, item, part = hanger_part(connection, specs)
+        role, item, part = hanger_part(connection, specs, model.plan)
         key = (role, connection.carrier_tag, connection.member_profile, part)
         groups[key] += 1
         authored = (not connection.sloped

@@ -986,3 +986,22 @@ def test_panel_screws_follow_the_walls_girt_course_not_its_studs():
     stud = layer(LayerFunction.STRUCTURE, 16)
     assert pitch(stud, layer(LayerFunction.FURRING, 16, "horizontal")) == 16.0
     assert pitch(layer(LayerFunction.FURRING, 12), stud) == 24.0  # liner furring, inboard
+
+
+def test_a_house_picks_the_part_that_serves_a_role():
+    from types import SimpleNamespace
+
+    from typehaus.hardware.catalog import hardware_for_role
+    from typehaus.hardware.roles import ROLE_HURRICANE_TIE
+
+    dry = hardware_for_role(ROLE_HURRICANE_TIE, exposure="dry")
+    treated = hardware_for_role(ROLE_HURRICANE_TIE, exposure="treated")
+    def house(*tags):
+        return SimpleNamespace(library=SimpleNamespace(hardware_roles={ROLE_HURRICANE_TIE: tags}))
+
+    picks = house(treated.tag)
+    assert dry.tag != treated.tag
+    assert hardware_for_role(ROLE_HURRICANE_TIE, exposure="treated", plan=picks) == treated
+    assert hardware_for_role(ROLE_HURRICANE_TIE, plan=picks) == treated
+    with pytest.raises(LookupError, match="names no library item"):
+        hardware_for_role(ROLE_HURRICANE_TIE, plan=house("X"))

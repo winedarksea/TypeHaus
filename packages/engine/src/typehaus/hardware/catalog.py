@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field
+from typing import Any
 
 # The ROLE_* keys live in ``roles``; every caller still imports them from here.
 from typehaus.hardware.roles import *  # noqa: F403
@@ -231,7 +232,22 @@ EXPOSURE_DRY = "dry"
 EXPOSURE_TREATED = "treated"
 
 
-def hardware_for_role(role: str, *, exposure: str | None = None) -> StructuralHardware:
+def _role_items(role: str, plan: Any) -> list[StructuralHardware]:
+    """The items serving ``role``, narrowed to the house's ``Library.hardware_roles`` pick."""
+    items = [item for item in structural_hardware_catalog() if item.role == role]
+    library = getattr(plan, "library", None)
+    chosen = (getattr(library, "hardware_roles", None) or {}).get(role)
+    if not chosen:
+        return items
+    items = [item for item in items if item.tag in chosen]
+    if not items:
+        raise LookupError(f"hardware_roles[{role!r}] names no library item of that role: "
+                          f"{list(chosen)}")
+    return items
+
+
+def hardware_for_role(role: str, *, exposure: str | None = None,
+                      plan: Any = None) -> StructuralHardware:
     """The single catalog item serving ``role``, or raise — a BOM line without a part is
     not a bill of materials, so an unserved role is a catalog bug, not a silent blank.
 
@@ -242,7 +258,7 @@ def hardware_for_role(role: str, *, exposure: str | None = None) -> StructuralHa
     argument changes nothing (that product answers for every exposure); where it holds more
     than one, omitting it is a LookupError rather than a silent pick of the cheaper part.
     """
-    items = [item for item in structural_hardware_catalog() if item.role == role]
+    items = _role_items(role, plan)
     if len(items) > 1 and exposure is not None:
         items = [item for item in items if item.exposure == exposure]
     if len(items) != 1:
@@ -350,14 +366,15 @@ def allowable_for_model(model: str, *, role: str | None = None) -> AllowableLoad
     return records[0].allowable if records else None
 
 
-def screw_for_required_length(role: str, required_length_in: float) -> tuple:
+def screw_for_required_length(role: str, required_length_in: float,
+                              plan: Any = None) -> tuple:
     """Shortest catalogued screw in ``role`` that still reaches ``required_length_in``.
 
     Returns ``(item, length_in, part_number)``. Raises when no catalogued length is long
     enough — an under-length structural screw is a real failure, not a rounding decision.
     """
     candidates = [(length_in, item)
-                  for item in structural_hardware_catalog() if item.role == role
+                  for item in _role_items(role, plan)
                   for length_in in item.available_lengths_in
                   if length_in + 1e-9 >= required_length_in]
     if not candidates:

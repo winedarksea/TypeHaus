@@ -105,7 +105,7 @@ def diaphragm_attachment_rows(model):
             recipe = spec.delivers_to.joint_nailing
             nails["strap"] += len(spec.delivers_to.joint_refs) * 2 * recipe.strap_nails_each_end
     rows = [hardware_row(
-        hardware_for_role(ROLE_DIAPHRAGM_BLOCKING_END_TIE),
+        hardware_for_role(ROLE_DIAPHRAGM_BLOCKING_END_TIE, plan=model.plan),
         scope="diaphragm blocking end angles", count=count,
         part_number=part, by_storey={storey: count},
         basis="one angle per collector-block or longitudinal nailer end, direct to "

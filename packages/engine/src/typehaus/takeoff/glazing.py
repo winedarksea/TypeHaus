@@ -145,7 +145,7 @@ def glazing_fastener_rows(model: ResolvedModel) -> list:
     spacing_ft = GLAZING_FASTENER_SPACING_IN / 12.0
     count = sum(math.ceil(_panel_perimeter_m(panel) * _M_TO_FT / spacing_ft - 1e-9)
                 for panel in panels)
-    item = hardware_for_role(ROLE_GLAZING_PANEL_FASTENER)
+    item = hardware_for_role(ROLE_GLAZING_PANEL_FASTENER, plan=model.plan)
     return [hardware_row(
         item, scope="glazing panel fixing", count=count,
         basis=(f"one every {GLAZING_FASTENER_SPACING_IN:.0f}\" around the perimeter of "

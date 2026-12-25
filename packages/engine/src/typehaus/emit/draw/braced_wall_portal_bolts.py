@@ -94,7 +94,7 @@ def _under(model: ResolvedModel, portal: Portal, panel) -> tuple[str, ...]:
 def _drawn(model: ResolvedModel, portal: Portal, panel) -> Counter:
     """The plate's own anchors within the panel: derived ones, and bolts the house places."""
     config = DEFAULT_HARDWARE_TAKEOFF_CONFIG
-    spots = [(hardware_for_role(s.role).model, s.point_m) for s in memo(
+    spots = [(hardware_for_role(s.role, plan=model.plan).model, s.point_m) for s in memo(
         model, "sill anchor stations", lambda: mudsill_anchor_stations(
             model, config.sill_plate_anchors, config.sill_plate_takeoff_category))
         if s.axis == portal.line.line.direction and _at_foot(portal, s.point_m, s.z_m)]

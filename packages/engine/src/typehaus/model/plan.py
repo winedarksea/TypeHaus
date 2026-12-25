@@ -61,6 +61,9 @@ class Library(HausModel):
     electrical_device_types: tuple[LuminaireType | ElectricalDeviceType, ...] = ()
     circuits: tuple[Circuit, ...] = ()
     load_managements: tuple[LoadManagement, ...] = ()
+    #: The house's pick where the engine derives a part by role: role -> library hardware
+    #: tags, read before the library default.
+    hardware_roles: dict[str, tuple[str, ...]] = {}
     transitions: tuple[Transition, ...] = ()
     construction_rules: tuple[ConstructionRule, ...] = ()
     # Illustrative planting (``model/landscape.py``); counted, never priced.

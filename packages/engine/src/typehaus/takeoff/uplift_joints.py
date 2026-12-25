@@ -96,7 +96,7 @@ def post_base_anchor_rows(model: ResolvedModel, rules: UpliftTieRules) -> list:
         tags.append(post.tag)
     if not tags:
         return []
-    item = hardware_for_role(ROLE_POST_BASE_ANCHOR)
+    item = hardware_for_role(ROLE_POST_BASE_ANCHOR, plan=model.plan)
     return [hardware_row(
         item, scope="post base anchor", count=len(tags), tags=tags,
         by_storey=dict(sorted(by_storey.items())),
@@ -122,7 +122,7 @@ def post_beam_strap_rows(model: ResolvedModel, rules: UpliftTieRules) -> list:
         joints.append(f"{beam.tag}->{post.tag}")
     if not joints:
         return []
-    item = hardware_for_role(ROLE_BEAM_HOLD_DOWN)
+    item = hardware_for_role(ROLE_BEAM_HOLD_DOWN, plan=model.plan)
     return [hardware_row(
         item, scope="beam on post", count=int(sum(by_storey.values())),
         by_storey=dict(sorted(by_storey.items())),
