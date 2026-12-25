@@ -385,6 +385,9 @@ def test_a_locate_ticket_arms_after_48_working_hours_and_lapses_at_14_days() -> 
     assert locate_state(hold, today=date(2027, 5, 12)) == "armed"
     assert locate_state(hold, today=date(2027, 5, 18)) == "expiring"
     assert locate_state(hold, today=date(2027, 5, 25)) == "expired"
+    # A holiday on the Monday pushes arming to Tuesday.
+    monday = date(2027, 5, 10)
+    assert locate_state(hold, today=monday, holidays=frozenset({monday})) == "pending"
 
 
 def test_a_refresh_agreement_buys_six_months_and_a_missing_start_derives_nothing() -> None:

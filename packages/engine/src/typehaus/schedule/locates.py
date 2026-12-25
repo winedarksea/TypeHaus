@@ -78,13 +78,14 @@ def locate_dates(hold: Any, holidays: frozenset[date] = frozenset()
             f"excluding {counted}, expires on {basis}")
 
 
-def locate_state(hold: Any, today: date | None = None) -> str:
+def locate_state(hold: Any, today: date | None = None,
+                 holidays: frozenset[date] = frozenset()) -> str:
     """``""`` | ``"pending"`` | ``"armed"`` | ``"expiring"`` | ``"expired"``.
 
     A locate blocks its visit before it arms *and* after it expires, which is the one hold
     on this board that can close again on its own.
     """
-    armed, expires, _ = locate_dates(hold)
+    armed, expires, _ = locate_dates(hold, holidays)
     if armed is None:
         return "needs_confirmation" if str(getattr(hold, "kind", "")) == "locate" else ""
     now = today or date.today()
