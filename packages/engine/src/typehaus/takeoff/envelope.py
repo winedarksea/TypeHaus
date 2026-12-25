@@ -32,6 +32,7 @@ from shapely.geometry import Polygon
 from typehaus.model.enums import LayerFunction, TrimKind
 from typehaus.model.layer_functions import LAYER_FUNCTIONS
 from typehaus.quantities import FT_PER_M, SF_PER_M2
+from typehaus.resolve.attic_regions import flat_assembly_areas_m2
 from typehaus.resolve.coatings import coating_tags
 from typehaus.resolve.face_extent import face_run_m
 from typehaus.resolve.geometry import length, polygon_area, sub, wall_frame
@@ -326,6 +327,18 @@ def envelope_layer_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
                        depth.meters)] += ceiling_m2
         # Its ``default_lining`` is a ceiling: billed between the walls, off
         # ``takeoff/ceiling_areas``, not over every wall top on this gross plane.
+
+    # The fill over a rafter roof's flat (a Cape's attic floor): its joists bill in `framing`
+    # and its lining with the ceilings, so only the insulation is new here.
+    for ref, flat_m2 in flat_assembly_areas_m2(model).items():
+        assembly = model.plan.library.resolve_assembly(ref)
+        for flat_layer in assembly.layers if assembly is not None else ():
+            if flat_layer.function in _BILLABLE:
+                areas[("roof ceiling", flat_layer.function.value, flat_layer.material_ref,
+                       flat_layer.thickness.meters)] += flat_m2
+            for fill in flat_layer.cavity_fills:
+                areas[("roof ceiling", "insulation (cavity)", fill.material_ref,
+                       flat_layer.cavity_thickness(fill).meters)] += flat_m2
 
     # A room's own ceiling liner, by the SF: the sauna's aspen and the plant room's PVC and
     # membrane are bought that way. The same walk orders its sheets (``ceiling lining`` in

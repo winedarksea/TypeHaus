@@ -10,7 +10,7 @@ from __future__ import annotations
 from functools import cache
 
 import pytest
-from _box_plan import box_library, box_project, box_storey, resolved
+from _box_plan import box_library, box_plan, box_project, box_roof, box_storey, resolved
 
 import typehaus.library as catalog
 from typehaus.findings import Result
@@ -232,8 +232,6 @@ def test_every_assembly_is_taken_off() -> None:
     framed = {LayerFunction.STRUCTURE, LayerFunction.AIRGAP, LayerFunction.FURRING}
     for asm in ALL_ASSEMBLIES:
         slot = _slot(asm.tag)
-        if slot == "ceiling":  # its own test below
-            continue
         if slot in ("footing", "slab", "post", "beam"):
             assert asm.tag in by_solid, f"{asm.tag}: not in structural_solids"
             continue
@@ -264,10 +262,33 @@ def test_no_fail_comes_from_an_assembly() -> None:
     assert not bad, "\n".join(sorted(bad))
 
 
-@pytest.mark.xfail(strict=True, reason="takeoff/envelope reads a roof's assembly only: a flat "
-                   "ceiling's own insulation (FollowRoof.flat_assembly) is never ordered")
-def test_a_flat_ceiling_orders_its_insulation() -> None:
-    assert "blown-fiberglass" in {row["material"] for row in _bom()["envelope_layers"]}
+def _ceiling_fill(model) -> dict:
+    from typehaus.takeoff.envelope import envelope_layer_takeoff
+
+    return {(row["material"], row["thickness_in"]): row["net_area_sqft"]
+            for row in envelope_layer_takeoff(model) if row["scope"] == "roof ceiling"}
+
+
+def _capped(roof_assembly: str):
+    """The 20' x 14' box in one room, its ceiling flat at 10' under an 8:12 gable."""
+    follow = FollowRoof(roof_ref="RF", flat_at=ft(10), flat_assembly="CAPE_ATTIC_FLOOR")
+    library = box_library(materials=catalog.ALL_MATERIALS, assemblies=ALL_ASSEMBLIES,
+                          products=(TREX_ENHANCE_BASICS_PRODUCT,))
+    return resolved(box_plan(
+        box_roof(assembly=roof_assembly, pitch=Pitch(8, 12)),
+        Room(uid="RM00000001", tag="RM-1", seed=pt(ft(10), ft(7)), occupancy=Occupancy.LIVING,
+             ceiling=follow), library=library, assembly="HOUSE_WALL_2X6_WITH_ZIPR"))
+
+
+def test_a_flat_ceiling_orders_its_insulation_once() -> None:
+    fill = _ceiling_fill(_capped("CAPE_ROOF_2X12_VENTED"))
+    # The finished slope is (11.25 + 3.75) x sqrt(1 + (8/12)^2) = 18.03" under the deck, so it
+    # clears 10' for (177.29 - 138.03) / (8/12) = 58.9" each side of the ridge, over a room
+    # 231.56" long: 189.4 sf, in the joist bays and again over them.
+    assert fill["blown-fiberglass", 5.5] == fill["blown-fiberglass", 9.5] == 189.4
+    # A truss's own fill already lies over the flat.
+    assert {material for material, _ in _ceiling_fill(_capped("HOUSE_ROOF_TRUSS_VENTED"))} \
+        == {"blown-cellulose"}
 
 
 @pytest.mark.xfail(strict=True, reason="library HOUSE_ROOF fills its bay with mineral wool and "
