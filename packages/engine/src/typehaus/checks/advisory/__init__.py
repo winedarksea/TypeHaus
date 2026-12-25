@@ -15,6 +15,7 @@ from typehaus.checks.advisory import (  # noqa: F401 - registers checks
     door_undercut,
     energy_storage,
     energy_storage_anticipated,
+    equipment_type_fields,
     floor_finish,
     garage_heat,
     guards,
