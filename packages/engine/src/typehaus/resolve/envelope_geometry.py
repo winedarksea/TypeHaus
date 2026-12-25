@@ -410,6 +410,7 @@ def _build(model: ResolvedModel) -> EnvelopeGeometry:
     from shapely.geometry import Polygon
 
     from typehaus.resolve.envelope_past_roof import past_roof
+    from typehaus.resolve.ground_slabs import slabs_on_grade, stem_under_slab
     from typehaus.resolve.overlay import difference, union_all
     from typehaus.resolve.room_lookup import axis_polygon
 
@@ -441,6 +442,10 @@ def _build(model: ResolvedModel) -> EnvelopeGeometry:
         if any(body.distance(face) <= _ENVELOPE_ADJACENCY_TOLERANCE_M
                and not (wall.is_foundation and _end_only(body, face)) for face in near):
             bounding.add(wall.uid)
+    # A slab house's frost wall filed on the storey it carries has earth on both faces.
+    pours = slabs_on_grade(model)
+    bounding -= {wall.uid for wall in model.walls
+                 if wall.uid in bounding and stem_under_slab(model, wall, pours)}
 
     # The interior region's walls: a foundation wall bounding no conditioned room (a garage
     # stem ring beside the basement) would close a hole the fill below makes interior.

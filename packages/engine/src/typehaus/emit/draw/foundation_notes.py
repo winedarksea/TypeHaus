@@ -21,7 +21,6 @@ from typehaus.emit.draw.foundation_marks import (
     foundation_marks,
     foundation_walls,
     mark_list,
-    slabs_on_grade,
     walls_text,
 )
 from typehaus.emit.draw.foundation_open_items import (
@@ -43,6 +42,7 @@ from typehaus.emit.draw.foundation_schedule import (
 )
 from typehaus.emit.draw.open_items import open_cell
 from typehaus.emit.draw.structural_common import elevation_text, feet_inches
+from typehaus.resolve.ground_slabs import slabs_on_grade
 from typehaus.resolve.model import ResolvedModel
 
 if TYPE_CHECKING:

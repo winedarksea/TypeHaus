@@ -1,0 +1,89 @@
+"""A house on a slab with frost walls: where the walls are filed must not change a verdict."""
+
+from __future__ import annotations
+
+import pytest
+from _box_plan import WOOD, box_library, box_project, box_shell, box_storey
+from _helpers import check_context
+
+from typehaus.checks.code.mn_residential.alarms import alarm_on_every_storey
+from typehaus.checks.structural.footing_size import footing_size
+from typehaus.checks.structural.uplift_path import _stack_and_sill_links
+from typehaus.findings import Result
+from typehaus.library.assemblies import FOOTING_STRIP, SLAB_4_XPS2_POLY10_STONE4
+from typehaus.library.assemblies.garage import GARAGE_FROST_WALL_8
+from typehaus.library.materials import ALL_MATERIALS
+from typehaus.model import (
+    Footing,
+    FoundationWall,
+    Occupancy,
+    PlanModel,
+    Room,
+    Slab,
+    ft,
+    inch,
+    pt,
+)
+from typehaus.resolve.foundation_storeys import foundation_only_storeys
+
+_SITE = {"grade": inch(-8), "ground_snow_load_psf": 50.0, "soil_class": "ML"}
+
+
+def slab_house(*extra, own_storey: bool = True, floors: int = 1, wall_ft: float = 4.0,
+               slab: dict | None = None, site: dict | None = None) -> PlanModel:
+    """A 20' x 14' box on frost walls and strips, the strips' storey its own or ``main``."""
+    library = box_library(
+        materials=(WOOD, *ALL_MATERIALS), assemblies=(
+            *box_library().assemblies, FOOTING_STRIP, GARAGE_FROST_WALL_8,
+            SLAB_4_XPS2_POLY10_STONE4))
+    storeys = [box_storey(elevation=ft(10) * i, tag=tag)
+               for i, tag in enumerate(("main", "upper")[:floors])]
+    low = "footing" if own_storey else "main"
+    if own_storey:
+        storeys.insert(0, box_storey("footing", elevation=-ft(wall_ft)))
+    plan = PlanModel(project=box_project(**_SITE, **(site or {})), library=library,
+                     storeys=tuple(storeys))
+    nodes, walls = box_shell(key="F", prefix="F", wall_type=FoundationWall,
+                             assembly="GARAGE_FROST_WALL_8", top_elevation=ft(0),
+                             bottom_elevation=-ft(wall_ft), unbalanced_fill=inch(8))
+    strips = [Footing(uid=f"FT0000000{i}", tag=f"FT-{i}", under=wall.tag, width=inch(16),
+                      depth=inch(8), center_on="wall", assembly="FOOTING_STRIP")
+              for i, wall in enumerate(walls, 1)]
+    outline = (pt(ft(0), ft(0)), pt(ft(20), ft(0)), pt(ft(20), ft(14)), pt(ft(0), ft(14)))
+    floor = Slab(**{"uid": "SL00000001", "tag": "SL-1", "kind": "pour", "outline": outline,
+                    "thickness": inch(4), "top_elevation": ft(0),
+                    "assembly": "SLAB_4_XPS2_POLY10_STONE4", **(slab or {})})
+    on: dict[str, list] = {storey.tag: [] for storey in storeys}
+    on["main"] += [floor, *extra]
+    on[low] += [*nodes, *walls, *strips]
+    for key, storey in enumerate(("main", "upper")[:floors]):
+        shell_nodes, shell_walls = box_shell(key=str(key), prefix=f"{storey}-")
+        on[storey] += [
+            *shell_nodes, *shell_walls,
+            Room(uid=f"RM0000000{key}", tag=f"RM-{storey}", name=storey, seed=pt(ft(5), ft(5)),
+                 occupancy=Occupancy.LIVING)]
+    for storey, elements in on.items():
+        plan = plan.with_elements(storey, tuple(elements))
+    return plan
+
+
+@pytest.mark.parametrize("own_storey", [True, False])
+def test_frost_walls_read_the_same_on_their_own_storey(own_storey):
+    """One and two storeys over a slab read the slab rows, whichever storey holds the walls."""
+    for floors, read in ((1, "1 story, slab"), (2, "2 story, slab")):
+        ctx = check_context(slab_house(own_storey=own_storey, floors=floors))
+        strips = footing_size(ctx)
+        assert len(strips) == 4
+        assert all(read in f.message for f in strips), strips[0].message
+        bands = [link for link in _stack_and_sill_links(ctx) if "floor bands" in link.name]
+        assert len(bands) == floors - 1  # the sill on the frost wall is not one
+    if own_storey:
+        assert foundation_only_storeys(ctx.model) == {"footing"}
+        assert [f.result for f in alarm_on_every_storey(ctx)][0] is Result.PASS
+
+
+def test_a_wall_tall_enough_for_a_basement_is_read_as_one():
+    """Nothing is drawn behind it, but an 8' wall may be a basement nobody finished drawing."""
+    ctx = check_context(slab_house(wall_ft=8.0))
+    assert not foundation_only_storeys(ctx.model)
+    assert all("plus basement" in f.message for f in footing_size(ctx))

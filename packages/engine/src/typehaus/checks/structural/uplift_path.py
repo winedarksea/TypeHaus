@@ -80,10 +80,7 @@ from typehaus.wind_tables import (
 #: (see ``uplift_capacity_items`` below).
 _CHECK_ID = "structural.uplift_path_coverage"
 
-# ** THERE IS NO ``_CAPACITY_KIND`` ANY MORE (2026-09-14). ** It held "lateral_uplift", the
-# kind this module minted one item of per roof, and the kind is retired — see
-# ``uplift_capacity_items`` below for where the two halves of that question went, and the
-# dated NOTE in ``engineering/deferred.py`` for why neither half needed a seal.
+# No capacity kind here: ``uplift_capacity_items`` below says where that question went.
 #: Feet per metre, for the plan extents R802.11's span is read off.
 _M_PER_FT = 0.3048
 _CONFIG = DEFAULT_HARDWARE_TAKEOFF_CONFIG
@@ -294,7 +291,10 @@ def _seated_links(ctx: CheckContext) -> list:
 def _stack_and_sill_links(ctx: CheckContext) -> list:
     """The two wall-to-what-is-under-it joints, read off the rules ``anchors.py`` bills."""
     links: list = []
-    stacked = sorted({edge.upper_wall for edge in ctx.model.stack_edges})
+    # A wall on a foundation wall crosses no floor band: its sill link below covers it.
+    foundations = {wall.tag for wall in ctx.model.walls if wall.is_foundation}
+    stacked = sorted({edge.upper_wall for edge in ctx.model.stack_edges
+                      if edge.lower_wall not in foundations})
     if stacked:
         straps = coil_strap_rows(ctx.model, _CONFIG.wall_ties)
         links.append(Link(

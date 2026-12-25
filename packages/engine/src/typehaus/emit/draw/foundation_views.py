@@ -14,7 +14,6 @@ from typehaus.emit.draw.foundation_geometry import concrete_polygon, structures
 from typehaus.emit.draw.foundation_marks import (
     bearing_solids,
     foundation_walls,
-    slabs_on_grade,
 )
 from typehaus.emit.draw.key_plan import (
     KeyPart,
@@ -37,6 +36,7 @@ from typehaus.emit.draw.scene import (
 from typehaus.emit.draw.sheet_geometry import viewport_box
 from typehaus.emit.draw.view_index import view_index
 from typehaus.quantities import M_PER_IN
+from typehaus.resolve.ground_slabs import slabs_on_grade
 from typehaus.resolve.model import ResolvedModel
 
 BEYOND = "S-FNDN-BEYD"

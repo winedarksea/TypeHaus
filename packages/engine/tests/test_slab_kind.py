@@ -5,9 +5,9 @@ from __future__ import annotations
 from types import SimpleNamespace
 
 from typehaus.checks.integrity.slab_kind import slab_kind_matches_assembly
-from typehaus.emit.draw.foundation_schedule import slabs_on_grade
 from typehaus.findings import Result
 from typehaus.model.floors import Slab
+from typehaus.resolve.ground_slabs import slabs_on_grade
 from typehaus.resolve.slab_kind import derive_slab_kind
 
 

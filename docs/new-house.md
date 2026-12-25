@@ -85,6 +85,13 @@ Door(tag="D-210", host="W-240", type_ref="DT-INT-SWING30",
 The full rules are in [plan-source.md](plan-source.md). Stock
 walls, doors, windows, fixtures and hardware come from `packages/engine/src/typehaus/library/`.
 
+### A house on a slab
+
+Draw the frost walls (`FoundationWall`) and strips (`Footing`) either on `main`, with the walls' tops at
+the floor, or on a storey of their own below it. Both grade the same: a storey holding only
+foundation walls under 6'-8" is not counted as a floor. The floor is a `Slab` with `kind="pour"` on
+`main`.
+
 ## 5. Preferences
 
 Leave out a key to take the default. A misspelled key is an error.

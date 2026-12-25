@@ -18,7 +18,6 @@ from typehaus.emit.draw.foundation_marks import (
     foundation_walls,
     grade_beams,
     mark_list,
-    slabs_on_grade,
     walls_text,
 )
 from typehaus.emit.draw.foundation_reinforcement import (
@@ -41,6 +40,7 @@ from typehaus.findings import GATE_OK, Finding, Result, Severity
 from typehaus.model.enums import ControlLayer, LayerFunction
 from typehaus.resolve.assembly_material import assembly_structure_material
 from typehaus.resolve.concrete import concrete_spec_of
+from typehaus.resolve.ground_slabs import slabs_on_grade
 from typehaus.resolve.model import ResolvedModel, ResolvedSolid
 
 if TYPE_CHECKING:

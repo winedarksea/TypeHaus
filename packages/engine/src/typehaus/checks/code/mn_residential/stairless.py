@@ -18,8 +18,15 @@ _ONE_RISER_M = inch(7.75).meters + 1e-6
 
 def one_level_reason(ctx: CheckContext) -> str | None:
     """Why this building has no stair, or None where the model does not prove it."""
+    from typehaus.resolve.foundation_storeys import foundation_only_storeys
+
     storeys = getattr(getattr(ctx, "plan", None), "storeys", ())
     if ctx.model.stairs or not storeys or ctx.plan.project.site.grade is None:
+        return None
+    # A slab house's frost walls may stand on a storey of their own: nobody climbs to it.
+    buried = foundation_only_storeys(ctx.model)
+    storeys = [s for s in storeys if s.tag not in buried]
+    if not storeys:
         return None
     if any(e.element_kind in ("Stair", "Railing") or
            (e.element_kind == "FloorOpening" and e.purpose is not FloorOpeningPurpose.PLANTING)

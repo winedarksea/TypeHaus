@@ -168,7 +168,7 @@ def bearing_wall_footing(ctx: CheckContext) -> list[Finding]:
     from shapely.geometry import LineString, Polygon
 
     # The foundation sheet's own reading of "bears on grade"; one definition, two readers.
-    from typehaus.emit.draw.foundation_schedule import slabs_on_grade
+    from typehaus.resolve.ground_slabs import slabs_on_grade
     from typehaus.resolve.overlay import union_all
     from typehaus.resolve.slab_clip import floor_outline
 

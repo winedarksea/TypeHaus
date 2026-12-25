@@ -8,7 +8,7 @@ from dataclasses import replace
 import pytest
 
 from typehaus.emit.draw.foundation_anchorage import anchorage_schedule
-from typehaus.emit.draw.foundation_marks import footing_steps, foundation_marks, slabs_on_grade
+from typehaus.emit.draw.foundation_marks import footing_steps, foundation_marks
 from typehaus.emit.draw.foundation_notes import foundation_general_notes, radon_control_notes
 from typehaus.emit.draw.foundation_open_items import (
     foundation_open_items,
@@ -19,6 +19,7 @@ from typehaus.emit.draw.foundation_schedule import build_foundation_schedules
 from typehaus.emit.draw.foundationplan import build_foundation_plan
 from typehaus.emit.draw.scene import Leader, Polyline, Text
 from typehaus.jurisdictions.minnesota import MN_2020
+from typehaus.resolve.ground_slabs import slabs_on_grade
 
 pytestmark = pytest.mark.slow
 

@@ -13,28 +13,19 @@ from dataclasses import dataclass, field
 from shapely.geometry import Polygon
 
 from typehaus.emit.draw.model_memo import memo
-from typehaus.emit.draw.structural_common import (
-    bboxes_overlap,
-    outline_bbox,
-    outline_center,
-    point_in_bbox,
-)
+from typehaus.emit.draw.structural_common import outline_bbox
 from typehaus.model.mep import Sump
 from typehaus.model.rebar import is_reinforced
-from typehaus.resolve.assembly_material import is_cast_beam, is_flatwork
+from typehaus.resolve.assembly_material import is_cast_beam
 from typehaus.resolve.concrete import concrete_spec_of
+from typehaus.resolve.ground_slabs import slabs_on_grade
 from typehaus.resolve.model import (
     ResolvedFootingBedding,
     ResolvedModel,
     ResolvedSolid,
     ResolvedWall,
 )
-from typehaus.resolve.room_lookup import axis_ring
-from typehaus.resolve.solid_categories import is_pour_slab
 
-# A deck's top and the slab riding on it are the same plane to within a subfloor sheet;
-# anything further apart is a different level, not decking.
-DECK_COINCIDENCE_TOLERANCE_M = 0.3
 # Two footing runs whose plan outlines come this close are one continuous foundation, so a
 # difference in bearing elevation between them is a step rather than two separate structures.
 STEP_ADJACENCY_GAP_M = 0.1
@@ -73,52 +64,6 @@ def bearing_solids(model: ResolvedModel) -> list[ResolvedSolid]:
     ``basement``; both belong on S-100)."""
     return sorted((solid for solid in model.solids if solid.category in ("footing", "pad")),
                   key=lambda s: s.tag)
-
-
-def slabs_on_grade(model: ResolvedModel) -> list[ResolvedSolid]:
-    """Pours that bear on grade, so they belong on the foundation sheet.
-
-    Only a ``pour`` kind qualifies (``resolve/slab_kind.py``): a deck, framed platform
-    (RM-M-BATH2's tub-deck cap) or band is drawn elsewhere. A pour is still excluded when a
-    joisted deck carries it at the same plane or a lower-storey room sits inside its
-    footprint (the main deck over the basement). Elevation alone will not separate them.
-    """
-    storey_elevation = {storey.tag: storey.elevation.meters for storey in model.plan.storeys}
-    out: list[ResolvedSolid] = []
-    for solid in model.solids:
-        if (not is_pour_slab(solid.category) or is_flatwork(model.plan, solid)
-                or solid.dish is not None):  # a drain dish is inside its slab's row (#148)
-            continue
-        if (_carried_by_deck(model, solid)
-                or _room_below(model, solid, storey_elevation)):
-            continue
-        out.append(solid)
-    return sorted(out, key=lambda s: s.tag)
-
-
-def _carried_by_deck(model: ResolvedModel, slab: ResolvedSolid) -> bool:
-    slab_box = outline_bbox(slab.outline)
-    for floor in model.floors:
-        if not floor.members:
-            continue
-        points = [point for member in floor.members for point in (member.p0, member.p1)]
-        deck_top = max(member.z1_m for member in floor.members)
-        if abs(deck_top - slab.z0_m) > DECK_COINCIDENCE_TOLERANCE_M:
-            continue
-        if bboxes_overlap(slab_box, outline_bbox(points)):
-            return True
-    return False
-
-
-def _room_below(model: ResolvedModel, slab: ResolvedSolid,
-                storey_elevation: dict[str, float]) -> bool:
-    slab_box = outline_bbox(slab.outline)
-    for room in model.rooms:
-        if storey_elevation.get(room.storey, 0.0) >= slab.z0_m:
-            continue
-        if len(axis_ring(room)) >= 3 and point_in_bbox(outline_center(axis_ring(room)), slab_box):
-            return True
-    return False
 
 
 def foundation_marks(model: ResolvedModel) -> FoundationMarks:

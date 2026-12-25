@@ -19,7 +19,6 @@ from typehaus.emit.draw.foundation_marks import (
     grade_beams,
     mark_list,
     mark_order,
-    slabs_on_grade,
 )
 from typehaus.emit.draw.open_items import open_cell
 from typehaus.emit.draw.schedule_block import ScheduleTable
@@ -27,6 +26,7 @@ from typehaus.emit.draw.structural_common import elevation_text, feet_inches, in
 from typehaus.model.rebar import is_reinforced
 from typehaus.resolve.assembly_material import assembly_structure_material
 from typehaus.resolve.concrete import concrete_spec_of
+from typehaus.resolve.ground_slabs import slabs_on_grade
 from typehaus.resolve.model import ResolvedModel
 
 if TYPE_CHECKING:
