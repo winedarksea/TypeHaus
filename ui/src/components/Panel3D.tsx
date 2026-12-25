@@ -23,7 +23,7 @@ import { buildPieceHighlight } from "../three/pieceHighlight";
 import { installPickProbe } from "../three/pickProbe";
 import { buildPlantHighlight, resolvePlantPickUid } from "../three/builders/plants";
 import {
-  clampDollyRadius, frameRadiusForBounds, normalizedWheelDeltaPx, pinchDollyRadius,
+  clampDollyRadius, dollyStep, frameRadiusForBounds, normalizedWheelDeltaPx,
   VIEW_FIT_POLAR_ANGLE, VIEW_PAN_STEP_FRACTION, WHEEL_DOLLY_SENSITIVITY, type PanDirection,
 } from "../three/cameraFraming";
 import { WHOLE_HOUSE_GLB_PRIMARY } from "../three/wholeHouseGlb";
@@ -77,8 +77,7 @@ export { warmProceduralTextures } from "../three/warmTextures";
 const _right = new THREE.Vector3();
 const _up = new THREE.Vector3();
 const _ndc = new THREE.Vector2();
-const _hit = new THREE.Vector3();
-const PLANE_UP = new THREE.Vector3(0, 1, 0);
+const _forward = new THREE.Vector3();
 
 // `compact` is the 300x220 floating preview (→ Preview3D). The pan/zoom cluster is 206px wide
 // there, which leaves the preview previewing its own chrome, so that surface goes without: it is
@@ -385,9 +384,6 @@ function createScene(
   let radius = 12;
   let target = new THREE.Vector3(0, 1, 0);
   let trueNorthDegrees = 0;
-  // (right, down) pan-button clicks applied on top of the whole-building fit — see setModel's
-  // `m.project?.default_view_pan`.
-  let defaultViewPan: [number, number] = [0, 0];
   // Set once the operator orbits/dollies/pans. A resize re-frames only while this is false, so
   // dragging the split divider never yanks a view someone has just composed.
   let viewAdjustedByUser = false;
@@ -398,7 +394,7 @@ function createScene(
   // first one over the orbit. Same bookkeeping as the plan canvas (→ plan/usePanZoom.ts): the
   // two views should not speak different dialects of the same gesture.
   const pointers = new Map<number, [number, number]>();
-  let pinch: { span: number; radius: number } | null = null;
+  let pinch: { span: number } | null = null; // the span at the last move
   let tapCandidate = false; // a lone pointer that has not yet become a drag or a pinch
 
   const updateCompass = () => {
@@ -499,19 +495,27 @@ function createScene(
 
   const el = renderer.domElement;
   const raycaster = new THREE.Raycaster();
-  const groundPlane = new THREE.Plane();
   let downAt = [0, 0];
   el.style.touchAction = "none";
 
-  // Where the pointer ray meets the horizontal plane through the current target — the anchor
-  // for cursor-centric zoom and the reference depth for screen-space panning.
-  const pointerGroundPoint = (clientX: number, clientY: number): THREE.Vector3 | null => {
+  const pointerRay = (clientX: number, clientY: number): THREE.Vector3 => {
     const r = el.getBoundingClientRect();
     _ndc.set(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
+    // Several wheel events can land between frames; the ray must come from the latest view.
     place();
+    camera.updateMatrixWorld();
     raycaster.setFromCamera(_ndc, camera);
-    groundPlane.set(PLANE_UP, -target.y);
-    return raycaster.ray.intersectPlane(groundPlane, _hit) ? _hit : null;
+    return raycaster.ray.direction;
+  };
+  // One zoom step along `ray` (default: straight ahead) → where the orbit ends up. The orbit
+  // angles never change, so the target is whatever lies `radius` ahead of the moved camera.
+  const dolly = (factor: number, ray?: THREE.Vector3) => {
+    const step = dollyStep(radius, factor);
+    place();
+    camera.getWorldDirection(_forward);
+    const to = target.clone().addScaledVector(ray ?? _forward, step.travel)
+      .addScaledVector(_forward, step.radius - radius);
+    return { travel: step.travel, radius: step.radius, target: to };
   };
 
   el.addEventListener("contextmenu", (e) => e.preventDefault()); // right-drag pans, no menu
@@ -526,7 +530,7 @@ function createScene(
     if (pointers.size === 2) {
       // Second finger down: the gesture is a pinch from here on. Ending the drag also withdraws
       // the tap, so spreading two fingers never selects whatever the first one landed on.
-      pinch = { span: pinchSpan(), radius };
+      pinch = { span: pinchSpan() };
       dragging = false;
       tapCandidate = false;
       return;
@@ -545,7 +549,11 @@ function createScene(
     pointers.set(e.pointerId, [e.clientX, e.clientY]);
     if (pinch || dragging) setDragQuality(true);
     if (pinch && pointers.size === 2) {
-      radius = pinchDollyRadius(pinch.radius, pinch.span, pinchSpan());
+      const span = pinchSpan();
+      const next = dolly(Math.max(1, pinch.span) / Math.max(1, span));
+      pinch.span = span;
+      radius = next.radius;
+      target.copy(next.target);
       viewAdjustedByUser = true;
       requestRender();
       return;
@@ -577,9 +585,9 @@ function createScene(
     pointers.delete(e.pointerId);
     if (pointers.size < 2) pinch = null;
     // Still pinching, but possibly between a different pair of fingers now. Re-anchor on the
-    // survivors at the current distance, or the span would appear to jump and take the zoom
-    // with it the moment a third finger leaves.
-    else if (pinch) pinch = { span: pinchSpan(), radius };
+    // survivors, or the span would appear to jump and take the zoom with it the moment a third
+    // finger leaves.
+    else if (pinch) pinch = { span: pinchSpan() };
     if (pointers.size === 0) {
       dragging = false;
       setDragQuality(false);
@@ -626,16 +634,14 @@ function createScene(
     e.preventDefault();
     stopTween();
     // Exponent-based dolly over a *normalized, clamped* delta: a line-mode mouse notch and a
-    // pixel-mode trackpad flick otherwise differ by more than an order of magnitude. Zoom
-    // homes on the point under the cursor, so zooming in tracks whatever you were inspecting.
-    const anchor = pointerGroundPoint(e.clientX, e.clientY);
+    // pixel-mode trackpad flick otherwise differ by more than an order of magnitude. Zooming
+    // in goes along the cursor's ray, so what is under the cursor stays there; zooming out backs
+    // straight away.
     const step = normalizedWheelDeltaPx(e.deltaY, e.deltaMode);
-    const nextRadius = clampDollyRadius(radius * Math.exp(step * WHEEL_DOLLY_SENSITIVITY));
-    if (anchor) {
-      const zoomInFraction = THREE.MathUtils.clamp(1 - nextRadius / radius, 0, 0.6);
-      target.lerp(anchor, zoomInFraction);
-    }
-    radius = nextRadius;
+    const next = dolly(Math.exp(step * WHEEL_DOLLY_SENSITIVITY),
+      step < 0 ? pointerRay(e.clientX, e.clientY) : undefined);
+    radius = next.radius;
+    target.copy(next.target);
     viewAdjustedByUser = true;
     requestRender();
   }, { passive: false }); // preventDefault above is the only thing stopping browser page zoom
@@ -694,28 +700,14 @@ function createScene(
     return box;
   };
 
-  // The screen-space basis pan() derives from camera.quaternion (line ~583 below), rederived
-  // for an arbitrary orbit state rather than the live camera — lets defaultViewPan reproduce
-  // N pan-button clicks against a framing that hasn't been applied to the camera yet.
-  const screenBasisFor = (orbitTheta: number, orbitPhi: number, orbitRadius: number, orbitTarget: THREE.Vector3) => {
-    const eye = new THREE.Vector3(
-      orbitTarget.x + orbitRadius * Math.sin(orbitPhi) * Math.cos(orbitTheta),
-      orbitTarget.y + orbitRadius * Math.cos(orbitPhi),
-      orbitTarget.z + orbitRadius * Math.sin(orbitPhi) * Math.sin(orbitTheta),
-    );
-    const m = new THREE.Matrix4().lookAt(eye, orbitTarget, camera.up);
-    const q = new THREE.Quaternion().setFromRotationMatrix(m);
-    return {
-      screenRight: new THREE.Vector3(1, 0, 0).applyQuaternion(q),
-      screenUp: new THREE.Vector3(0, 1, 0).applyQuaternion(q),
-    };
-  };
+  // The shell's box, taken once per build, so the opening view, a reset and a resize all agree.
+  let framingBox = new THREE.Box3();
 
   // Compute the framing that shows the whole building from a three-quarter viewpoint, at the
   // pane's *current* aspect. Reset recomputes rather than replaying a snapshot, so a view fitted
   // in the narrow split pane still frames correctly once the panel goes full width.
   const buildingFraming = (): { theta: number; phi: number; radius: number; target: THREE.Vector3 } | null => {
-    const box = buildingBox();
+    const box = framingBox;
     if (box.isEmpty()) return null;
     const fitTheta = geographicSoutheastSceneAzimuthRadians(trueNorthDegrees);
     const fitTarget = box.getCenter(new THREE.Vector3());
@@ -723,14 +715,6 @@ function createScene(
       box, fitTarget, fitTheta, VIEW_FIT_POLAR_ANGLE,
       THREE.MathUtils.degToRad(camera.fov), camera.aspect,
     );
-    const [rightClicks, downClicks] = defaultViewPan;
-    if (rightClicks || downClicks) {
-      const { screenRight, screenUp } = screenBasisFor(fitTheta, VIEW_FIT_POLAR_ANGLE, fitRadius, fitTarget);
-      const panStep = fitRadius * VIEW_PAN_STEP_FRACTION;
-      // Matches pan()'s own signs: right adds screenRight, down subtracts screenUp.
-      fitTarget.addScaledVector(screenRight, panStep * rightClicks)
-        .addScaledVector(screenUp, -panStep * downClicks);
-    }
     return { theta: fitTheta, phi: VIEW_FIT_POLAR_ANGLE, radius: fitRadius, target: fitTarget };
   };
 
@@ -784,16 +768,14 @@ function createScene(
   };
 
   // Button zoom. The wheel homes on the cursor, but a button press has no cursor to home on, so
-  // this dollies straight down the current sightline and leaves the composed angle and centre
-  // exactly where they were. Eased like resetView rather than snapped — a jump cut here reads
-  // as the model moving rather than the camera.
+  // this dollies straight down the current sightline and leaves the composed angle alone. Eased
+  // like resetView rather than snapped — a jump cut here reads as the model moving rather than
+  // the camera.
   const zoomBy = (factor: number) => {
-    const next = clampDollyRadius(radius * factor);
-    if (next === radius) return; // already at a clamp: nothing to animate
+    const next = dolly(factor);
+    if (next.travel === 0) return; // already at the far clamp: nothing to animate
     viewAdjustedByUser = true;
-    // target.clone(): animateTo lerps `target` toward the vector it is handed, so handing it
-    // the live target would have it interpolating toward itself as it mutates.
-    animateTo(theta, phi, next, target.clone());
+    animateTo(theta, phi, next.radius, next.target);
   };
 
   const setModel =(m: Model, mode: "nordic" | "schematic", palette: ResolvedNordicPalette, preserveView: boolean) => {
@@ -801,7 +783,6 @@ function createScene(
     activePalette = palette;
     applyBackground(palette);
     trueNorthDegrees = m.site?.true_north_deg ?? 0;
-    defaultViewPan = m.project?.default_view_pan ?? [0, 0];
     if (!preserveView) target = new THREE.Vector3(0, 1.2, 0);
 
     const center = planCenterOf(m);
@@ -832,7 +813,8 @@ function createScene(
       onSlice: (before) => applyVisibilitySince(tradeGroups, before, visibleTrades, hiddenStoreys),
       // The building box is the shell: fit the sun and the camera to it, then draw it.
       onShell: async () => {
-        fitSunToBox(key, buildingBox()); // earth excluded, or the site sheet dominates
+        framingBox = buildingBox();
+        fitSunToBox(key, framingBox); // earth excluded, or the site sheet dominates
         if (!preserveView) applyFraming(false);
         // Compile the shell's programs off the frame where the driver can (→ completion).
         await renderer.compileAsync(scene, camera).catch(() => undefined);
