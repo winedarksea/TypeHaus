@@ -59,7 +59,7 @@ from typehaus.engineering.item import (
 from typehaus.engineering.lateral_anchorage import anchorage
 from typehaus.engineering.lateral_collectors import collector_rows, torsion_rows
 from typehaus.engineering.lateral_lines import panel_geometry_ft
-from typehaus.engineering.lateral_sheet import LABELS, NOT_COVERED, figure
+from typehaus.engineering.lateral_sheet import LABELS, figure, not_covered
 from typehaus.engineering.registry import calc, keys, oracled_by
 from typehaus.engineering.roof_lateral import roof_winds
 from typehaus.engineering.roof_moment import frame_cases_of
@@ -110,7 +110,7 @@ oracled_by(
 )
 
 
-declare_sheet(KIND, not_covered=NOT_COVERED, labels=LABELS, figure=figure)
+declare_sheet(KIND, labels=LABELS, figure=figure)
 
 
 @keys(KIND)
@@ -139,7 +139,7 @@ def _one(ctx: EngineeringContext, tag: str) -> EngineeringRecord:
                      "for this roof and it declares no `delivers_to`, so either no wind "
                      "basis resolves, no cast column carries it, or every resisting line "
                      "stands on one station",),
-            element_tags=(tag,))
+            element_tags=(tag,), not_covered=not_covered())
 
     states: list[LimitState] = []
     notes: list[str] = []
@@ -281,7 +281,8 @@ def _one(ctx: EngineeringContext, tag: str) -> EngineeringRecord:
             basis_version=BASIS_VERSION, basis=BASIS, status=Status.INCOMPLETE,
             summary=f"{tag}: the declared diaphragm could not be graded to the end",
             inputs=tuple(inputs), limit_states=tuple(states), missing=tuple(missing),
-            notes=tuple(notes), element_tags=_tags(tag, cases, forces, extra))
+            notes=tuple(notes), element_tags=_tags(tag, cases, forces, extra),
+            not_covered=not_covered(way))
 
     over = any(not state.ok for state in states)
     # The same rule as ``EngineeringRecord.governing``: a detailing row never "governs".
@@ -296,7 +297,7 @@ def _one(ctx: EngineeringContext, tag: str) -> EngineeringRecord:
                  + f", graded — {worst.name} governs at "
                  f"{worst.demand / worst.capacity:.2f}"),
         inputs=tuple(inputs), limit_states=tuple(states), notes=tuple(notes),
-        element_tags=_tags(tag, cases, forces, extra))
+        element_tags=_tags(tag, cases, forces, extra), not_covered=not_covered(way))
 
 
 def _panel(ctx: EngineeringContext, roof_tag: str, wall_tag: str,

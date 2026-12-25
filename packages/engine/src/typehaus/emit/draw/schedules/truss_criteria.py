@@ -222,13 +222,13 @@ def _uplift(model: ResolvedModel, roof_tag: str, specified: tuple) -> list[tuple
 
 
 def _chord_force(ctx: Any, tag: str) -> float | None:
-    """``chord_force_y`` off the roof's lateral record, computed once per model."""
+    """The chord force, whichever way it runs, off the roof's lateral record; once per model."""
     from typehaus.engineering import lateral_system
 
     records = memo(ctx.model, ("lateral", id(ctx.preferences)),
                    lambda: {r.key: r for r in lateral_system.compute(ctx)})
     return next((q.value for q in getattr(records.get(tag), "inputs", ())
-                 if q.name == "chord_force_y"), None)
+                 if q.name in ("chord_force_x", "chord_force_y")), None)
 
 
 def _chord_bearing(ctx: Any, model: ResolvedModel, roof: Any, element: Any, frame: RoofFrame,

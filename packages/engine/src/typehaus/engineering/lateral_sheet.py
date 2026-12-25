@@ -85,12 +85,19 @@ def figure(record: EngineeringRecord) -> Figure | None:
                 "decks' unit-shear allowables are the SDPWS table reads under Stated bases.")
 
 
-NOT_COVERED = (
-    NotCovered("the deck's chords in tension, with their splice",
-               "a truss top chord with a splice in it is the component designer's chart, "
-               "because the chord force has to be combined with the roof gravity case at "
-               "that section; the N-S chord force is printed, not graded",
-               "the truss fabricator", "the sealed truss design and reaction schedule"),
+def not_covered(way: str = "") -> tuple[NotCovered, ...]:
+    """What the record leaves out; ``way`` is the direction of the chord force it prints."""
+    return (
+        NotCovered("the deck's chords in tension, with their splice",
+                   "a truss top chord with a splice in it is the component designer's chart, "
+                   "because the chord force has to be combined with the roof gravity case at "
+                   f"that section; the {f'{way} ' if way else ''}chord force is printed, not "
+                   "graded",
+                   "the truss fabricator", "the sealed truss design and reaction schedule"),
+        *_ALWAYS_LEFT_OUT)
+
+
+_ALWAYS_LEFT_OUT = (
     NotCovered("the collector beams' own capacity",
                "a header dragging a few hundred pounds is a tiny axial stress; the joint at "
                "its end is what fails, and that connection is graded",
