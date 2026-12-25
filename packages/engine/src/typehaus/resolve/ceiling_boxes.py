@@ -34,7 +34,7 @@ from typehaus.model.electrical import BoxRow, BoxStandard
 from typehaus.model.placeable_frame import PlaceableFrame
 from typehaus.resolve.box_supports import Furring, ceiling_fit, support_fields, support_solid
 from typehaus.resolve.ceiling_over import ceiling_channel_depth_m
-from typehaus.resolve.ceilings import CeilingIndex, finished_ceiling_at, roof_lining
+from typehaus.resolve.ceilings import CeilingIndex, finished_ceiling_at, lined_roof_z, roof_lining
 from typehaus.resolve.coatings import layer_depth_m
 from typehaus.resolve.device_box_mesh import box_mesh
 from typehaus.resolve.device_boxes import (
@@ -204,15 +204,23 @@ class _Stage:
     def _face(self, xy: tuple[float, float], base_z: float, storey: str,
               room: str | None) -> _Face | None:
         """The finished face over ``xy`` above ``base_z`` with a lining to box into. A soffit
-        is lined like the room's ceiling; a stair's underside takes no box."""
-        over = finished_ceiling_at(self.ceilings, storey, room, xy, above_m=base_z - _FACE_TOL_M)
-        if over.kind in ("none", "stair"):
+        is lined like the room's ceiling; a stair's underside takes no box, nor does a face
+        with framing under it."""
+        above = base_z - _FACE_TOL_M
+        over = finished_ceiling_at(self.ceilings, storey, room, xy, above_m=above)
+        if over.kind == "stair":
             return None
-        if over.kind == "roof":
-            return _Face(over.z_m, _slope_axis(over.host, xy), roof_lining(self.model, over.host),
-                         room)
+        if over.board is None:  # an open well shows the board of the storey over it
+            boards = [face for s in self.model.plan.storeys if (face := finished_ceiling_at(
+                self.ceilings, s.tag, None, xy, above_m=above)).board is not None]
+            over = min(boards, key=lambda face: face.z_m, default=over)
+        limit = self.structure.lowest_above(xy[0], xy[1], base_z)
+        if over.z_m is None or (limit is not None and over.z_m > limit.z_m + _FACE_TOL_M):
+            return None
         if over.board is None:
-            return None
+            z = None if over.host is None else lined_roof_z(self.model, over.host, xy)
+            return None if z is None else _Face(z, _slope_axis(over.host, xy),
+                                                roof_lining(self.model, over.host), room)
         axis = (_slope_axis(over.host, xy) if over.kind == "sloped" and over.host is not None
                 else _DOWN)
         soffit = (over.host.tag, over.host.z1_m) if over.kind == "soffit" else None

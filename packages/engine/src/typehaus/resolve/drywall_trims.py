@@ -163,8 +163,8 @@ def top_at(ctx: TrimContext, room: ResolvedRoom, xy, walls) -> float:
     from typehaus.resolve.geometry_walls import body_top_at
 
     over = finished_ceiling_at(ctx.ceilings, room.storey, room.tag, xy)
-    if over.kind in ("board", "sloped", "soffit"):
-        return over.z_m
+    if over.own_z_m is not None:
+        return over.own_z_m
     top = _nearest_board(ctx.model, room, xy)
     if top is None:
         top = min((body_top_at(wall, xy[0], xy[1]) for wall in walls if wall is not None),

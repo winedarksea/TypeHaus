@@ -66,7 +66,7 @@ def resolve_placeables(plan: PlanModel, model: ResolvedModel) -> list[Finding]:
     floor_by_room: dict[str, tuple[float, float]] = {}
     fall_rooms: dict[str, object] = {}
     from typehaus.resolve.ceilings import CeilingIndex, finished_ceiling_at
-    from typehaus.resolve.sloped_ceiling import unhung_mount_findings
+    from typehaus.resolve.sloped_ceiling import follow_roof_face_at, unhung_mount_findings
 
     ceilings = CeilingIndex(model)
 
@@ -81,7 +81,8 @@ def resolve_placeables(plan: PlanModel, model: ResolvedModel) -> list[Finding]:
         if found.kind == "stair" and found.host.tag == served:
             walk = _stair_walk_top(found.host, xy, found.z_m)
             if walk is None:
-                return None
+                slope = follow_roof_face_at(model, room_tag, xy)
+                return None if slope is None else slope[0]
             found = finished_ceiling_at(ceilings, storey_tag, room_tag, xy, above_m=walk)
         return found.z_m
 

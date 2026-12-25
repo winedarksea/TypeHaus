@@ -149,6 +149,11 @@ class CeilingOver(NamedTuple):
     #: What carries the face when it is no board: the soffit, the roof it slopes with, the stair.
     host: Any = None
 
+    @property
+    def own_z_m(self) -> float | None:
+        """The room's own ceiling: None under a bare roof or stair, or at an open well."""
+        return self.z_m if self.kind in ("board", "sloped", "soffit") else None
+
 
 class CeilingIndex:
     """The covers :func:`finished_ceiling_at` reads, built once for many point queries."""
@@ -188,11 +193,11 @@ def finished_ceiling_at(index: CeilingIndex, storey_tag: str, room_tag: str | No
                         xy: tuple[float, float], *, above_m: float | None = None) -> CeilingOver:
     """What ceiling is over ``xy`` in ``room_tag`` (any room when None): the lowest finished face.
 
-    The room's board, flat or sloped, as resolved here, channel and all (a room that follows its
-    roof has the slope, lined or not); a soffit hung under it; with neither, a lined roof's or a
-    stair's gypsum underside. ``none`` over an open well
-    or under bare framing, where the caller keeps its own rule. Only faces above ``above_m``
-    count, when it is given.
+    In order: the lower of the room's board (flat, or the slope of a room that follows its roof,
+    lined or not) and a soffit hung under it. A flat board is the answer; under a slope, a soffit
+    or nothing, a stair's gypsum underside is, where it is lower. With none of these, a lined
+    roof's underside. ``none`` over an open well or under bare framing, where the caller keeps
+    its own rule. Only faces above ``above_m`` count, when it is given.
     """
     model, point = index.model, Point(xy)
     floor = index.floor_m(storey_tag, room_tag)
@@ -220,16 +225,18 @@ def finished_ceiling_at(index: CeilingIndex, storey_tag: str, room_tag: str | No
     for soffit, cover in index.soffits(storey_tag, floor):
         if cover.covers(point):
             lower(CeilingOver(soffit.z0_m, "soffit", best.board or board, soffit))
-    if best.kind != "none":
+    if best.kind == "board":
         return best
     hit = index.overhead.lowest_above(*xy, floor if above_m is None else above_m)
     if hit is None:
         return best
     stair = next((s for s in model.stairs if s.tag == hit.tag and s.undersides), None)
     if stair is not None:
-        return CeilingOver(hit.z_m, "stair", None, stair)
+        lower(CeilingOver(hit.z_m, "stair", None, stair))
+    if best.kind != "none":
+        return best
     roof = next((r for r in model.roofs if r.tag == hit.tag), None)
-    z = None if roof is None else _lined_roof_z(model, roof, xy)
+    z = None if roof is None else lined_roof_z(model, roof, xy)
     return best if z is None else CeilingOver(z, "roof", None, roof)
 
 
@@ -238,7 +245,7 @@ def roof_lining(model: ResolvedModel, roof: Any) -> Stack:
     return tuple(getattr(assembly, "default_lining", ()) or ())
 
 
-def _lined_roof_z(model: ResolvedModel, roof: Any, xy: tuple[float, float]) -> float | None:
+def lined_roof_z(model: ResolvedModel, roof: Any, xy: tuple[float, float]) -> float | None:
     """The room face of the board a roof's assembly hangs under its slope, else None."""
     lining, depth = roof_lining(model, roof), roof_underside_depth_m(model, roof)
     if not lining or depth is None:

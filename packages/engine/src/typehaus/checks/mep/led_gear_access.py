@@ -72,7 +72,7 @@ def concealment(ceilings, obj) -> str | None:
         if soffit.storey == obj.storey and Polygon(soffit.outline).covers(point) \
                 and soffit.z0_m - _TOL_M <= obj.body_z0_m <= soffit.z1_m:
             return f"soffit {soffit.tag}"
-    plane = finished_ceiling_at(ceilings, obj.storey, None, obj.position).z_m
+    plane = finished_ceiling_at(ceilings, obj.storey, None, obj.position).own_z_m
     return ("the finished ceiling" if plane is not None and obj.body_z0_m >= plane - _TOL_M
             else None)
 

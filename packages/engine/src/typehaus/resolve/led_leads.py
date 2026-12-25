@@ -99,7 +99,7 @@ def derive_led_leads(model: Any) -> None:
         return (o.position[0], o.position[1], top), o
 
     def cavity(a, b, obj) -> float:
-        plane = finished_ceiling_at(ceilings, obj.storey, None, obj.position).z_m
+        plane = finished_ceiling_at(ceilings, obj.storey, None, obj.position).own_z_m
         return max(plane if plane is not None else max(a[2], b[2]), a[2], b[2]) + _CAVITY_M
 
     # Pass 1: each fed run's source, feed end and route; its controller's load.

@@ -49,7 +49,7 @@ Use these before writing another: `vec.py` (3D vectors), `resolve/geometry.py` (
 
 Ask `resolve/ceilings.finished_ceiling_at(CeilingIndex(model), storey, room, xy)`: the height and its kind,
 `board`, `sloped`, `soffit`, `roof`, `stair` or `none`. Build the index once. A caller writes only what it does
-with `none`.
+with `none`. Its `own_z_m` leaves out a bare roof or stair overhead, for work that ends at the room's ceiling.
 
 ## Where the shared words live
 

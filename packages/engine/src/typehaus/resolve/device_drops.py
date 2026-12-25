@@ -69,7 +69,7 @@ def _ceiling_plane(model: ResolvedModel, box: Any, xy: tuple[float, float],
     storey = next((s for s in model.plan.storeys if s.tag == box.storey), None)
     if room is None or storey is None:
         return None
-    plane = finished_ceiling_at(ceilings, box.storey, box.room, xy).z_m
+    plane = finished_ceiling_at(ceilings, box.storey, box.room, xy).own_z_m
     if plane is None:
         plane = room_floor_elevation(model, room) + storey.default_ceiling_height.meters
     return plane if plane > box.z1_m else None
