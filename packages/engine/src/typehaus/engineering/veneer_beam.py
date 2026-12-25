@@ -52,6 +52,7 @@ from typehaus.engineering.retaining_court.veneer_beam import (
     deflection_after_attachment,
     torsion_design,
 )
+from typehaus.engineering.segmental_wall import footingless_walls
 from typehaus.engineering.soil import CONCRETE_UNIT_WEIGHT_PCF
 from typehaus.engineering.veneer_beam_anchorage import anchor_rows
 from typehaus.engineering.veneer_beam_joint import joint_states
@@ -64,14 +65,6 @@ _COMBO = "ACI 318-19 Eq. (5.3.1a) U = 1.4D"
 _M_PER_IN = 0.0254
 _TOL_M = 1e-4
 _Vec = tuple[float, float]
-
-
-def _footingless_walls(ctx: EngineeringContext) -> list[Any]:
-    from typehaus.model.structure import Footing, FoundationWall
-
-    hosted = {f.under for f in ctx.plan.all_elements() if isinstance(f, Footing)}
-    return [w for w in ctx.plan.all_elements()
-            if isinstance(w, FoundationWall) and w.tag not in hosted]
 
 
 def _resolved(ctx: EngineeringContext, tag: str) -> Any:
@@ -109,7 +102,7 @@ def veneer_beams(ctx: EngineeringContext, *,
     """
     from typehaus.model.structure import FootingBedding
     on_stone = {b.host_ref for b in ctx.plan.all_elements() if isinstance(b, FootingBedding)}
-    walls = _footingless_walls(ctx)
+    walls = footingless_walls(ctx)
     boxes = {w.tag: _extent(ctx, w.tag) for w in walls}
     out = []
     for beam in sorted(walls, key=lambda w: w.tag):
