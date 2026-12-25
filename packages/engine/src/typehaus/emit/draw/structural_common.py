@@ -167,7 +167,7 @@ def truss_snow(model: ResolvedModel, roof: ResolvedRoof,
     from typehaus.engineering.registry import EngineeringContext
     from typehaus.engineering.truss_on_beam import drift_triangle
     from typehaus.resolve.roof_snow import flat_roof_snow_psf, roof_snow_thermal_factor
-    from typehaus.resolve.step_drift import drift_on
+    from typehaus.resolve.step_drift import drifts_on, surcharge_psf
 
     trusses = [m for m in roof.members if m.category == "roof_truss"]
     ground = getattr(getattr(model.plan.project, "site", None), "ground_snow_load_psf", None)
@@ -188,6 +188,6 @@ def truss_snow(model: ResolvedModel, roof: ResolvedRoof,
                 added[m.child_key] = triangle.surcharge_psf(m.p0[along])
             elif reach.whole or m.child_key.strip().lower() in reach.trusses:
                 added[m.child_key] = average
-    elif (step := drift_on(model, roof.tag)) is not None:
-        added = {m.child_key: step.surcharge_psf(m.p0) for m in trusses}
+    elif steps := drifts_on(model, roof.tag):
+        added = {m.child_key: surcharge_psf(steps, m.p0) for m in trusses}
     return [TrussSnow(m.child_key, flat, added[m.child_key]) for m in trusses]

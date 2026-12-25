@@ -332,7 +332,7 @@ def _drift_zone(b: SceneBuilder, model: ResolvedModel, frame: RoofFrame, prefere
 def drift_shape(model: ResolvedModel, frame: RoofFrame, preferences: object) -> Polygon | None:
     from typehaus.engineering.registry import EngineeringContext
     from typehaus.engineering.truss_on_beam import drift_triangle
-    from typehaus.resolve.step_drift import drift_on
+    from typehaus.resolve.step_drift import drifts_on
 
     far, found = 1e3, []
     ctx = EngineeringContext(plan=model.plan, model=model, preferences=preferences)
@@ -349,7 +349,8 @@ def drift_shape(model: ResolvedModel, frame: RoofFrame, preferences: object) -> 
             lo, hi = sorted((end, end - triangle.sign * far))
             band = (box(lo, -far, hi, far) if triangle.along == 0 else box(-far, lo, far, hi))
             found.append(intersection(over, band))
-        elif roof in frame.roofs and (step := drift_on(model, roof.tag)) is not None:
+            continue
+        for step in drifts_on(model, roof.tag) if roof in frame.roofs else ():
             (ox, oy), (nx, ny) = step.origin, step.normal
             line = LineString([(ox - ny * far, oy + nx * far), (ox + ny * far, oy - nx * far)])
             band = line.buffer(step.width_ft * M_PER_FT, cap_style=2)

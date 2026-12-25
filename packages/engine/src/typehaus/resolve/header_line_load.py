@@ -89,17 +89,17 @@ def _level_tributary(index, tags: list[str], axis: int, c: float) -> float | Non
 def _roof_snow(index, tag: str, wall, span) -> tuple[float, str]:
     """``(psf, what it is)``: a roof under a taller one's step drift takes its own balanced
     snow plus the drift averaged over the header's ``span`` (stations, m)."""
-    from typehaus.resolve.step_drift import drift_on
+    from typehaus.resolve.step_drift import drifts_on, mean_psf
 
-    drift = drift_on(index.model, tag) if span is not None else None
-    if drift is None:
+    drifts = drifts_on(index.model, tag) if span is not None else ()
+    if not drifts:
         return ROOF_SNOW_PSF, ""
     (x0, y0), (x1, y1) = wall.axis
     run = ((x1 - x0) ** 2 + (y1 - y0) ** 2) ** 0.5
     ends = [(x0 + (x1 - x0) * s / run, y0 + (y1 - y0) * s / run) for s in span]
-    mean = drift.mean_psf(*ends)
-    return (max(ROOF_SNOW_PSF, drift.balanced_psf) + mean,
-            f" at {drift.balanced_psf:.0f} psf balanced snow + {mean:.0f} psf step drift")
+    mean, balanced = mean_psf(drifts, *ends), drifts[0].balanced_psf
+    return (max(ROOF_SNOW_PSF, balanced) + mean,
+            f" at {balanced:.0f} psf balanced snow + {mean:.0f} psf step drift")
 
 
 def header_line_load(ctx, index, wall, condition, span=None) -> HeaderLineLoad | str:

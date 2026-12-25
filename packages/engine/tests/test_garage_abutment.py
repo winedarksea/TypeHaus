@@ -13,7 +13,7 @@ from typehaus.checks.structural.footing_bearing import footing_bearing
 from typehaus.findings import Result
 from typehaus.resolve.excavation import zone_plans
 from typehaus.resolve.roof_flashing import roof_flashings
-from typehaus.resolve.step_drift import drift_on
+from typehaus.resolve.step_drift import drifts_on, mean_psf, surcharge_psf
 from typehaus.source.loader import load_plan
 
 
@@ -41,12 +41,53 @@ def test_garage_walls_take_no_house_rim_foam(ctx):
 
 
 def test_step_drift_matches_the_hand_note(ctx):
-    drift = drift_on(ctx.model, "RF-GARAGE")
+    (drift,) = drifts_on(ctx.model, "RF-GARAGE")  # three walls stacked on one face line
     assert drift.case == "leeward" and drift.upper == "RF-MAIN"
     assert drift.height_ft == pytest.approx(2.52, abs=0.01)
     assert drift.peak_psf == pytest.approx(51.7, abs=0.1)
     assert drift.width_ft == pytest.approx(10.1, abs=0.05)
-    assert drift_on(ctx.model, "RF-MAIN") is None
+    assert drifts_on(ctx.model, "RF-MAIN") == ()
+
+
+def test_a_roof_in_a_corner_takes_a_drift_off_each_wall(monkeypatch):
+    """A lean-to under two walls at 90 degrees read one, square to the first by name.
+
+    50 psf ground, 20.5 pcf (garage_reads.md §4's formula). Leeward off 50' of roof square to
+    the west wall: 0.43 x 3.684 x 2.783 - 1.5 = 2.91'; off 44' square to the north one: 2.73'.
+    """
+    from types import SimpleNamespace as NS
+
+    from typehaus.resolve import step_drift
+    from typehaus.resolve.roof_planes import RoofJunction, RoofPlane
+
+    monkeypatch.setattr(step_drift, "roof_snow_thermal_factor", lambda *_a: 1.0)
+
+    def ring(x0, y0, x1, y1):
+        return [(x * 0.3048, y * 0.3048) for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))]
+
+    def edge(wall, *ends):
+        return RoofJunction("sidewall", *((x * 0.3048, y * 0.3048, 3.0) for x, y in ends),
+                            None, wall=wall)
+
+    low = NS(tag="LOW", footprint=ring(0, 0, 20, 14), host_roof=None, planes=(), ridge_z_m=3.0,
+             junctions=(edge("W-W", (0, 0), (0, 14)), edge("W-A-N", (0, 14), (20, 14))))
+    high = NS(tag="HIGH", footprint=ring(-30, 0, 20, 44), host_roof=None, ridge_z_m=9.0,
+              planes=(RoofPlane("p", tuple(ring(-30, 0, 20, 44)), (0.0, 0.0, 9.0)),),
+              junctions=())
+    walls = {"W-W": NS(tag="W-W", axis=((0.0, 0.0), (0.0, 4.2))),
+             "W-A-N": NS(tag="W-A-N", axis=((0.0, 4.2672), (6.0, 4.2672)))}
+    model = NS(roofs=[low, high], wall=walls.get,
+               plan=NS(project=NS(site=NS(ground_snow_load_psf=50.0))))
+    west, north = drifts = drifts_on(model, "LOW")
+    assert (west.walls, north.walls) == (("W-W",), ("W-A-N",))
+    assert west.normal == pytest.approx((1, 0)) and north.normal == pytest.approx((0, -1))
+    assert west.height_ft == pytest.approx(2.91, abs=0.01)
+    assert north.height_ft == pytest.approx(2.73, abs=0.01)
+    # At the wall the header under it carries that wall's peak, however far from the other.
+    far_east = (19 * 0.3048, 14 * 0.3048)
+    assert surcharge_psf(drifts, far_east) == pytest.approx(north.peak_psf)
+    assert mean_psf(drifts, far_east, (20 * 0.3048, 14 * 0.3048)) == pytest.approx(north.peak_psf)
+    assert surcharge_psf(drifts, (0.0, 4.2672)) == pytest.approx(west.peak_psf)  # not the sum
 
 
 def test_a_footing_over_the_cut_face_fails(ctx):

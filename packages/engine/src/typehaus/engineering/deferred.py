@@ -73,7 +73,7 @@ def _drift_case(ctx: EngineeringContext, tag: str) -> str:
     """Whether a snow drift reaches this roof: authored, or off the step beside it."""
     from typehaus.engineering.roof_beam import compute
     from typehaus.engineering.snow_drift import drift_reach
-    from typehaus.resolve.step_drift import drift_on
+    from typehaus.resolve.step_drift import drifts_on
 
     roof = next((r for r in ctx.model.roofs if r.tag == tag), None)
     if roof is None:
@@ -81,7 +81,7 @@ def _drift_case(ctx: EngineeringContext, tag: str) -> str:
     authored = getattr(getattr(ctx.preferences, "structural", None), "roof_beam_snow_psf", None)
     reached = authored and drift_reach(
         ctx.model, ctx.preferences, {r.item_id: r for r in compute(ctx)}, roof) is not None
-    if not reached and drift_on(ctx.model, tag) is None:
+    if not reached and not drifts_on(ctx.model, tag):
         return ""
     return (f"{tag} carries a snow drift case the fabricator has to be quoted against; a quote "
             "on ground snow alone buys ordinary trusses")
