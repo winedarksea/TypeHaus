@@ -182,6 +182,17 @@ def test_an_unframed_end_wall_has_no_plates_to_set_down(assembly) -> None:
     assert any("above the top of W-20" in line for line in _fails(framed, "integrity.opening_fits"))
 
 
+def test_a_gable_tie_stands_on_the_plate_it_ties() -> None:
+    from typehaus.hardware.config import DEFAULT_HARDWARE_TAKEOFF_CONFIG
+    from typehaus.joints.gable import gable_end_ties
+
+    model = resolved(_split_gable())
+    ends = gable_end_ties(model, DEFAULT_HARDWARE_TAKEOFF_CONFIG.gable_end_ties)
+    assert {end.wall_tag for end in ends} == {"W-20", "W-21", "W-40", "W-41"}
+    for end in ends:  # the apex plate is at 149.70", the deck at 162.28"
+        assert max(end.station_z_m) == pytest.approx(inch(149.703).meters, abs=1e-4)
+
+
 def test_a_shed_is_tied_down_at_both_bearing_walls() -> None:
     assert _fails(_shed(), "structural.uplift_path_coverage") == []
     rows = bill_of_materials(_shed())["hardware"]
