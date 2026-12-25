@@ -368,7 +368,7 @@ def _one(ctx: EngineeringContext, wall,  # type: ignore[no-untyped-def]
         "SCREENING on presumptive code values, not a design: "
         f"{soil.citation}.",
         soil_provenance_note(soil),
-        f"Retained soil: {soil.retained_class}. Base bears on: {base.soil_class} "
+        f"Retained soil: {soil.retained_words}. Base bears on: {base.soil_class} "
         f"({_grip(base)}, allowable "
         f"{base.allowable_bearing_psf:,.0f} psf).",
         _drainage_note(ctx, wall),

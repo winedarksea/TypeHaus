@@ -151,7 +151,7 @@ class PresumptiveSoil:
     def citation(self) -> str:
         tables = "Table 1806.2" if math.isnan(self.active_efp_psf_per_ft) else (
             "Table 1610.1 and Table 1806.2")
-        fill = f", {self.backfill_class} backfill" if self.backfill_class else ""
+        fill = f", {self.retained_words}" if self.backfill_class else ""
         return (f"IBC {tables} class {self.ibc_class} (presumptive, {self.soil_class}{fill})"
                 f"{expansive_words(self.soil_class, self.expansive)}")
 
@@ -160,10 +160,21 @@ class PresumptiveSoil:
         """The group that pushes on a wall."""
         return self.backfill_class or self.soil_class
 
+    @property
+    def retained_words(self) -> str:
+        """:attr:`retained_class` as a page prints it."""
+        return retained_words(self.soil_class, self.backfill_class)
+
     def sliding_resistance(self, dead_load: float, contact_area: float) -> float:
         """Friction, or cohesion on the area in contact up to half the dead load."""
         return sliding_resistance(self.friction_coefficient, self.cohesion_psf, dead_load,
                                   contact_area)
+
+
+def retained_words(soil_class: str | None, backfill: str | None) -> str:
+    """The soil that pushes on a wall, for a page: a backfill the plan states says so, so it is
+    never read as the site's own soil."""
+    return f"{backfill} stated backfill" if backfill else soil_class or ""
 
 
 def sliding_resistance(friction: float, cohesion_psf: float, dead_load: float,
@@ -242,7 +253,7 @@ def owner_soil_inputs(soil: PresumptiveSoil) -> tuple[Quantity, ...]:
     """The owner's statements about the ground, for a record's fingerprint: the backfill's
     group and the report's word on expansion. Nothing where neither is stated."""
     return (*((Quantity(f"backfill_{soil.backfill_class}", 1.0, "-", 0.5,
-                        label=f"backfill stated as {soil.backfill_class}"),)
+                        label=soil.retained_words),)
               if soil.backfill_class else ()),
             *((Quantity("soil_expansive", float(soil.expansive), "-", 0.5,
                         label="soils report finds the soil expansive"),)

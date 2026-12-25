@@ -17,6 +17,7 @@ from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.checks.soil import (
     governing_frost_depth_in,
     retained_soil_class,
+    retained_soil_words,
     site_soil_bearing_psf,
 )
 from typehaus.checks.structural._mn_r404_cantilever_table import (
@@ -76,7 +77,7 @@ def _grade(ctx: CheckContext, well) -> list[Finding]:
     faults = _faults(ctx, well, thickness, cell)
     steel = (f"#{cast.vertical_bar} @ {cast.vertical_spacing_m / _IN:g}\"")
     needs = "no steel" if cell is None else f"#{cell[0]} @ {cell[1]}\""
-    where = f"the {row_h}' x {row_f}' row, {soil}"
+    where = f"the {row_h}' x {row_f}' row, {retained_soil_words(ctx.plan, ctx.profile)}"
     if faults:
         return [finding(f"{size} ({where}): " + "; ".join(faults), Result.FAIL)]
     out = [finding(f"{size}, {steel} against {needs} ({where})", Result.PASS)]

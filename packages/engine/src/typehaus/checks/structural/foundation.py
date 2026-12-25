@@ -30,7 +30,7 @@ from typehaus.checks._authoring import engineered as _engineered
 from typehaus.checks._authoring import structural_advisory as _advisory
 from typehaus.checks._authoring import unknown as _unknown
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.checks.soil import retained_soil_class
+from typehaus.checks.soil import retained_soil_class, retained_soil_words
 from typehaus.checks.structural._r404_table import (
     BACKFILL_HEIGHTS_FT,
     DESIGN_REQUIRED,
@@ -123,7 +123,8 @@ def foundation_unbalanced_fill(ctx: CheckContext) -> list[Finding]:
         return [_unknown(cid, "neither the site nor the jurisdiction profile declares a "
                               "soil_class, so no equivalent-fluid pressure column of IRC "
                               "Table R404.1.2(8) applies")]
-    lateral = SOIL_LATERAL_PSF_PER_FT.get(soil_class.upper())
+    lateral, soil_words = (SOIL_LATERAL_PSF_PER_FT.get(soil_class.upper()),
+                           retained_soil_words(ctx.plan, profile))
     if lateral is None:
         return [_unknown(cid, f"soil class {soil_class!r} is not one of the IRC Table R405.1 "
                               "groups this table is indexed on, and footnote o prohibits "
@@ -168,7 +169,7 @@ def foundation_unbalanced_fill(ctx: CheckContext) -> list[Finding]:
         # many walls share it; an engineered handoff is per-*element*, because that is what
         # gets sealed, so it needs the same sentence in the singular.
         condition = (f"{assembly} wall at {thickness:.0f}\" concrete retaining "
-                     f"{fill_ft:.1f}' of unbalanced fill ({soil_class}, {lateral} psf/ft)")
+                     f"{fill_ft:.1f}' of unbalanced fill ({soil_words}, {lateral} psf/ft)")
         where = f"{len(tags)} {condition.replace(' wall at ', ' wall(s) at ', 1)}"
         out.extend(_grade_one(ctx, cid, where, tuple(tags), thickness, lateral, fill_ft,
                               height_ft, support, rebar, spec, condition=condition))

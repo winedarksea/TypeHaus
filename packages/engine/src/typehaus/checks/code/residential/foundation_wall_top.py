@@ -25,7 +25,7 @@ import math
 from typehaus.checks.code.residential._common import _fail, _na, _pass, _unknown
 from typehaus.checks.code.residential.wall_top_edge_pack import edge_pack_lines
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.checks.soil import retained_soil_class
+from typehaus.checks.soil import retained_soil_class, retained_soil_words
 from typehaus.checks.structural._mn_r404_1_table import SOIL_GROUP_PCF, top_of_wall_row
 from typehaus.checks.structural.foundation import _unbalanced_fill_ft, _wall_height_ft
 from typehaus.findings import Finding
@@ -262,6 +262,7 @@ def foundation_wall_top(ctx: CheckContext) -> list[Finding]:
     if not carrying:
         return [_na(_CID, "no backfilled foundation wall carries a floor", (), _CODE)]
     soil = retained_soil_class(ctx.plan, ctx.profile)
+    soil_words = retained_soil_words(ctx.plan, ctx.profile)
     pcf = SOIL_GROUP_PCF.get((soil or "").upper())
     if grade is None or pcf is None:
         return [_unknown(_CID, "no site grade or no soil class Table R404.1(1) lists, so no "
@@ -298,7 +299,7 @@ def foundation_wall_top(ctx: CheckContext) -> list[Finding]:
                 more_ok, more_short = _parallel(ctx, run, reaction, blocking, connectors,
                                                 on_wall)
             ok, short = ok + more_ok, short + more_short
-        head = (f"{tag} ({height:.1f}' wall, {fill:.1f}' fill, {soil}): Table R404.1(1) row "
+        head = (f"{tag} ({height:.1f}' wall, {fill:.1f}' fill, {soil_words}): Table R404.1(1) row "
                 f"{row_h:g}'/{row_b:g}' gives {reaction} plf at the top")
         tags = (tag, *sorted({c.assembly_tag for c in seats.get(tag, ())}
                              | {r.floor_tag for r in runs.get(tag, ())}))

@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, Any
 
 from typehaus.checks.soil import (
     governing_frost_depth_in,
+    retained_soil_words,
     site_soil_basis,
     site_soil_bearing_psf,
     site_soil_class,
@@ -82,8 +83,8 @@ def design_criteria_table(model: ResolvedModel, profile: JurisdictionProfile | N
             ("Soil bearing", open_cell(CRITERIA) if bearing is None else
              f"{bearing:,.0f} psf, {soil_bearing_basis(model.plan, profile)}"),
             ("Soil class", _soil_class(model, profile)),
-            *([("Backfill", f"{fill}, stated for this site")]
-              if (fill := getattr(site, "backfill_class", None)) else []),
+            *([("Retained soil", retained_soil_words(model.plan, profile))]
+              if getattr(site, "backfill_class", None) else []),
             ("Outdoor design temperature",
              f"Winter {_value(_temp_f(getattr(site, 'design_temp_heating', None)), '{:g} °F')}; "
              f"summer {_value(_temp_f(getattr(site, 'design_temp_cooling', None)), '{:g} °F')}")]

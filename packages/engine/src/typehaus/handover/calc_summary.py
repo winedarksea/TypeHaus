@@ -206,8 +206,8 @@ def _criteria_rows(inputs: PackageInputs) -> list[list[str]]:
                                   "(from the soils report): ")
                                + ("not a backfill, " if math.isnan(active) else
                                   f"active EFP {active:g} psf/ft"
-                                  + (f" ({fill} backfill), " if (fill := presumptive.backfill_class)
-                                     else ", ")) +
+                                  + (f" ({presumptive.retained_words}), "
+                                     if presumptive.backfill_class else ", ")) +
                                f"bearing {presumptive.allowable_bearing_psf:g} psf"
                                + soil_module.expansive_words(presumptive.soil_class,
                                                              presumptive.expansive)])

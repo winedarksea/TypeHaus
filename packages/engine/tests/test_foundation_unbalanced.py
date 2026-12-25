@@ -79,7 +79,7 @@ def test_a_clay_site_reads_the_table_at_its_stated_backfill() -> None:
     (unread,) = foundation_unbalanced_fill(_context(**held))
     assert unread.result is Result.UNKNOWN and "Site.backfill_class" in unread.message
     (read,) = foundation_unbalanced_fill(_context(**held, backfill_class="SW"))
-    assert read.result is Result.PASS and "(SW, 30 psf/ft)" in read.message
+    assert read.result is Result.PASS and "(SW stated backfill, 30 psf/ft)" in read.message
 
 
 def test_the_nine_by_nine_cell_that_the_old_invented_table_got_wrong() -> None:
