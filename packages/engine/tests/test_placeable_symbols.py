@@ -246,7 +246,7 @@ def test_electric_hoist_is_true_to_size_and_its_steel_stays_off_the_flanges() ->
     from collections import Counter
 
     from typehaus.library import ELECTRIC_HOIST_PA200
-    from typehaus.model.placeable_symbols import _electric_hoist as hoist
+    from typehaus.library.symbols import electric_hoist as hoist
 
     product, m = ELECTRIC_HOIST_PA200, hoist.MOUNT
     size = [v.meters for v in (*product.footprint, product.height)]
@@ -525,7 +525,7 @@ def test_wall_tv_panel_reaches_its_mount_elevation_without_a_pedestal():
 
 
 def test_roman_tub_filler_matches_the_align_envelope_and_outlet():
-    from typehaus.model.placeable_symbols import _roman_tub_filler as dimensions
+    from typehaus.library.symbols import roman_tub_filler as dimensions
 
     inch_m = 0.0254
     width, depth, height = (value * inch_m for value in
