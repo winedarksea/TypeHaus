@@ -87,9 +87,7 @@ from typehaus.library import (
     TREX_ENHANCE_BASICS_STAIR_SUPPORT_SPACING,
 )
 from typehaus.library.railings import RAILING_EXT_ALUMINUM_FASCIA, RAILING_EXT_ALUMINUM_SURFACE
-from typehaus.resolve.framing.profiles import cross_section
-from typehaus.resolve.railings.fascia_layout import fascia_stations
-from typehaus.resolve.railings.guard_line import offset_path
+from typehaus.authoring import cross_section, fascia_stations, offset_path
 from typehaus.quantities import m
 from typehaus.model.structure import CompliantLayer
 from params.column_heads import HETA20Z_PAIR_HEAD_1_PLY, STANDOFF_PACK_IN

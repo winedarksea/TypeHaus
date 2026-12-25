@@ -22,7 +22,7 @@ from typehaus import (
 )
 
 from typehaus.library import TREX_ENHANCE_BASICS_DECK_LAYER
-from typehaus.resolve.connector_geometry.hangers import LUS_DIMENSIONS, SHEET_THICKNESS_IN
+from typehaus.authoring import LUS_DIMENSIONS, SHEET_THICKNESS_IN
 from params.column_heads import STANDOFF_PACK_IN
 from params.foundations import SITE_GRADE
 from params.garage_roof_wind_clamps import EAST_CLAMP_X_IN

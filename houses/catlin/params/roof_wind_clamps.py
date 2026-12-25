@@ -10,9 +10,8 @@ to these. The eave x-stations are derived from the cladding face and the eave st
 from params.cladding import HOUSE_EW_OUTBOARD_IN
 from params.roof_trim import EAVE_STACK
 from typehaus import Connector, ConnectorKind, inch, pt
+from typehaus.authoring import LAP_GAP_M, seam_clamp_half_length_m
 from typehaus.quantities import M_PER_IN
-from typehaus.resolve.accessories import seam_clamp_half_length_m
-from typehaus.resolve.roof_image_ii_eave import LAP_GAP_M
 
 ROOF_TAG = "RF-HOUSE"
 _SIZE = "S-5-N Mini"

@@ -34,9 +34,9 @@ from params.sunken_garden import (
 )
 from params.sunken_garden_options import OPTION
 from typehaus import Railing, RailingKind, ft, inch, pt
+from typehaus.authoring import cross_section, post_outline
 from typehaus.library.railings import RAILING_EXT_ALUMINUM_SURFACE
 from typehaus.model.surface_mount import SurfacePostMount
-from typehaus.resolve.framing.profiles import cross_section, post_outline
 
 _FT = 0.3048
 _SPACING_FT = 5.0

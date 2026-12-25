@@ -6,7 +6,7 @@ from plan.assemblies.envelope_roofs import ROOF as HOUSE_ROOF
 from plan.assemblies.board_batten import EXT_2X6_BOARD_BATTEN
 from typehaus import inch
 from typehaus.quantities import M_PER_IN
-from typehaus.resolve.rafter_seat import eave_deck_z_m
+from typehaus.authoring import eave_deck_z_m
 
 PITCH = 6 / 12
 PANEL_PITCH_IN = 16.0
