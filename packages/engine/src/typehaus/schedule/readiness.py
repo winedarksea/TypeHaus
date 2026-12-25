@@ -289,7 +289,7 @@ def make_ready(model: Any, work_items: Any, tasks_state: Any, inspections_state:
         + [f"{_INSPECTION_PREFIX}{key}"
            for key in (inspections_state.entries if inspections_state is not None else ())
            if key not in known])
-    return Board(profile_name=profile.name, visits=visits, readiness=readiness,
+    return Board(profile=profile, profile_name=profile.name, visits=visits, readiness=readiness,
                  inspections=inspections, milestones=milestones, stale=tuple(stale),
                  errors=tuple(errors), dropped_gates=dropped,
                  package_rows={item.slug: tuple(item.rows) for item in work_items},

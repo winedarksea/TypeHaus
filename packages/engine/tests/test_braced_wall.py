@@ -523,8 +523,8 @@ def test_a_house_local_structural_panel_rates_its_wall() -> None:
     assert method("not-in-library") == METHOD_UNRATED
 
 
-@pytest.mark.parametrize("category", ["D1", None])
-def test_wind_alone_passes_no_bracing_above_seismic_category_c(catlin_model_ro, category):
+@pytest.mark.parametrize("category", ["C", "D1", None])
+def test_wind_alone_passes_no_bracing_above_seismic_category_b(catlin_model_ro, category):
     ctx = _ctx(catlin_model_ro)
     stated = {rule: rule(ctx) for rule in (
         braced_wall_line_spacing, braced_wall_panels, braced_wall_panel_rules)}
@@ -535,6 +535,46 @@ def test_wind_alone_passes_no_bracing_above_seismic_category_c(catlin_model_ro, 
         assert Result.PASS not in {f.result for f in after}
         assert any(f.result is Result.UNKNOWN and "on wind alone" in f.message for f in after)
         assert len(after) == len(before)
-    ctx.profile = replace(MN_2020, seismic_design_category="C")
+    unread = "category C from the seismic tables" if category == "C" else "R602.10.3(3) and (4)"
+    assert any(unread in f.message for f in braced_wall_panels(ctx))
+    ctx.profile = replace(MN_2020, seismic_design_category="B")
     assert [f.message for f in braced_wall_panels(ctx)] == [
         f.message for f in stated[braced_wall_panels]]
+
+
+def test_a_line_short_for_wind_fails_in_every_seismic_category(catlin_model_ro):
+    """The check, S-103, the framer's handoff and the surplus reader say one thing."""
+    from typehaus.checks.structural.bracing_surplus import surplus_reader
+    from typehaus.schedule.handoff import braced_walls
+
+    model, line = copy(catlin_model_ro), "BWL-W-A-E1"
+    _keep, *cut = [p for p in resolved_braced_wall_panels(model, "main")[0] if p.line_tag == line]
+    others = {t for p in cut for t in p.tags}
+    model.plan = model.plan.with_elements(
+        "main", [e for e in model.plan.storey_elements("main") if e.tag not in others])
+    in_d1 = replace(MN_2020, seismic_design_category="D1")
+    ctx = _ctx(model)
+    ctx.profile = in_d1
+    main = {f.element_tags[0]: f for f in braced_wall_panels(ctx) if "main:" in f.message}
+    assert main[line].result is Result.FAIL and "for wind alone" in main[line].message
+    assert {f.result for tag, f in main.items() if tag != line} == {Result.UNKNOWN}
+
+    blocks = []
+    build_braced_wall_plan(model, "main", collect=blocks, profile=in_d1)
+    rows = next(b.rows for b in blocks if b.title == "BRACED WALL LINE SCHEDULE")
+    assert sum("FAILS: length" in row[7] for row in rows) == 1
+    assert sum(row[5] == "Open" for row in rows) == len(rows) - 1
+    told = str(blocks)
+    assert "the required length shown is for wind alone" in told
+    assert "the required length is not determined" in told
+
+    label = next(i.label for i in braced_walls(model, in_d1) if i.id == "braced_walls:main")
+    assert "required length not determined" in label and "short for wind alone" in label
+    assert "provided against" not in next(
+        i.label for i in braced_walls(catlin_model_ro, in_d1) if i.id == "braced_walls:main")
+
+    read = surplus_reader(model, "D1")
+    walls = {ln.tag: ln.wall_tags[0] for ln in braced_wall_lines(model, "main")}
+    _tag, provided, required = read(walls[line])
+    assert provided < required
+    assert read(walls["BWL-W-A-N1"]) is None

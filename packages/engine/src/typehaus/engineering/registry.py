@@ -18,6 +18,7 @@ from dataclasses import replace as _replace
 
 from typehaus.engineering import memo
 from typehaus.engineering.item import EngineeringRecord, Oracle, Status, item_id, no_calc
+from typehaus.engineering.seismic import with_seismic_case
 from typehaus.model.plan import PlanModel
 from typehaus.resolve.model import ResolvedModel
 
@@ -56,6 +57,7 @@ class EngineeringContext:
     #: The seismic design category the site is built to (IRC R301.2.2), or ``None``. A site
     #: fact like the soil class; what a calc may do with it is EARN a NOT-APPLICABLE on a
     #: provision that is seismic-only (SDPWS 4.2.5.2's drift limit), never branch arithmetic.
+    #: ``seismic.with_seismic_case`` reads it to hold a wind-only lateral record open.
     seismic_design_category: str | None = None
     #: The adopted IRC edition (the profile's ``irc_year``), or ``None``. A site fact like the
     #: soil class: what it may do is KEY a deferral off the prescriptive table it adopts
@@ -194,7 +196,8 @@ class EngineeringResults(Mapping[str, EngineeringRecord]):
             for record in _CALCS.get(kind, lambda _ctx: [])(self.context):
                 if stamp and not record.oracle:
                     record = _replace(record, oracle=stamp)
-                self._records[record.item_id] = record
+                self._records[record.item_id] = with_seismic_case(
+                    record, self.context.seismic_design_category)
 
     def _resolve_all(self) -> None:
         for kind in registered_kinds():

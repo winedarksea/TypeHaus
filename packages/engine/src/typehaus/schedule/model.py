@@ -385,6 +385,8 @@ class Board:
     #: which rows and tags a hand-written split forgot.
     package_rows: dict[str, tuple[tuple[str, str], ...]] = field(default_factory=dict)
     package_tags: dict[str, tuple[str, ...]] = field(default_factory=dict)
+    #: The jurisdiction the board was made for, for ``handoff_items``.
+    profile: Any = None
 
     def visit(self, slug: str) -> Visit | None:
         for visit in self.visits:

@@ -21,7 +21,7 @@ from typehaus.preferences.settings_file import SettingsFile
 _FILE = SettingsFile("jurisdiction.toml")
 _KEYS = ("extends", "name", "values", "climate", "permit_items")
 #: What a place may state for itself. The code editions are not here: they are the rules'.
-_VALUES = ("edition", "effective_date", "frost_depth_in", "soil_bearing_psf", "soil_class",
+_VALUES = ("effective_date", "frost_depth_in", "soil_bearing_psf", "soil_class",
            "seismic_design_category", "weathering", "ice_barrier", "seal_certification",
            "deferral_rule")
 

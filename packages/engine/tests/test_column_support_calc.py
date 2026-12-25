@@ -34,7 +34,8 @@ def _results(plan):
     from typehaus.resolve import resolve
 
     model, _ = resolve(plan)
-    return EngineeringResults(EngineeringContext(plan=plan, model=model, soil_class="GM"))
+    return EngineeringResults(EngineeringContext(
+        plan=plan, model=model, soil_class="GM", seismic_design_category="A"))
 
 
 @pytest.fixture(scope="module")
