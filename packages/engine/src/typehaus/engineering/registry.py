@@ -17,6 +17,7 @@ from dataclasses import dataclass, field
 from dataclasses import replace as _replace
 
 from typehaus.engineering import memo
+from typehaus.engineering.balcony_loads import planter_allowance
 from typehaus.engineering.deck_snow import with_deck_snow
 from typehaus.engineering.house_bases import refuse_unknown_kinds, with_house_bases
 from typehaus.engineering.item import EngineeringRecord, Oracle, Status, item_id, no_calc
@@ -192,6 +193,7 @@ class EngineeringResults(Mapping[str, EngineeringRecord]):
             return
         if not self._done:
             refuse_unknown_kinds(self.context, registered_kinds())
+            planter_allowance(self.context)   # refuses a misspelled key before anything grades
         self._done.add(kind)
         for key in _KEYS.get(kind, lambda _ctx: [])(self.context):
             self._records.setdefault(item_id(kind, key), _no_calc(kind, key, self.context))
