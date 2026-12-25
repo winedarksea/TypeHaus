@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 import pytest
 from _box_plan import box_library, box_plan, resolved
 
+from typehaus.checks.integrity.retained_side import retained_side
 from typehaus.engineering import EngineeringContext
 from typehaus.engineering.retaining_basis import _geometry
 from typehaus.engineering.retaining_system import _members
@@ -79,3 +82,14 @@ def test_a_side_the_wall_runs_along_is_not_guessed_on_a_centred_footing() -> Non
     assert "retained_side" in missing[0]
     face, basis = _face(ctx, wall, ctx.model.wall("W-RW"))
     assert face is None and "retained_side" in basis
+
+
+@pytest.mark.parametrize(("side", "count"), [(None, 0), ("north", 0), ("east", 0), ("south", 1)])
+def test_a_side_opposite_the_exterior_face_is_reported(side, count) -> None:
+    """The wall runs east, so its exterior face, and the bars authored on it, are north."""
+    ctx, _ = _yard_context(retained_side=side)
+    findings = retained_side(SimpleNamespace(plan=ctx.plan, model=ctx.model))
+    assert len(findings) == count
+    for finding in findings:
+        assert all(word in finding.message for word in ("W-RW", "south", "north"))
+        assert "reverse" in finding.fix_hint
