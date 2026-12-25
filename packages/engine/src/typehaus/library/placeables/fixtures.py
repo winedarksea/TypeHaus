@@ -10,6 +10,7 @@ the deck plane lands where the counter is, and the faucet occupies the band abov
 from __future__ import annotations
 
 from typehaus.library.placeables._zones import front_zone
+from typehaus.library.symbols.yard_hydrant_config import Y34SS
 from typehaus.model import (
     ClearancePolicy,
     ClearanceZone,
@@ -26,7 +27,6 @@ from typehaus.model import (
     pt,
 )
 from typehaus.model.placeable_symbols._wall_hydrant_config import MODEL_19
-from typehaus.model.placeable_symbols._yard_hydrant_config import Y34SS
 
 REFERENCE = "Residential planning allowance; final fixture selection by owner."
 

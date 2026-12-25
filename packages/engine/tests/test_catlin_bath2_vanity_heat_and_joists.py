@@ -103,7 +103,7 @@ def test_the_counter_lands_at_thirty_six_inches():
     """The Genta envelope leaves the fabricated counter at exactly 36 inches."""
     import pytest
 
-    from typehaus.model.placeable_symbols._solid_surface_vanity import deck_height
+    from typehaus.library.symbols.solid_surface_vanity import deck_height
 
     vanity = {t.tag: t for t in _plan().library.fixture_types}["FX-VANITY-48-SEKTION"]
     assert deck_height(vanity.height.meters) / M_PER_IN == pytest.approx(36)

@@ -3,6 +3,12 @@
 from __future__ import annotations
 
 from typehaus.library.placeables._zones import front_zone
+from typehaus.library.symbols.electric_hoist import (
+    ENVELOPE_IN,
+)
+from typehaus.library.symbols.electric_hoist import (
+    SYMBOL as HOIST_SYMBOL,
+)
 from typehaus.model import (
     ApplianceType,
     Mount,
@@ -11,12 +17,6 @@ from typehaus.model import (
     ServicePort,
     ft,
     inch,
-)
-from typehaus.model.placeable_symbols._electric_hoist import (
-    ENVELOPE_IN,
-)
-from typehaus.model.placeable_symbols._electric_hoist import (
-    SYMBOL as HOIST_SYMBOL,
 )
 
 REFERENCE = "Residential planning allowance; final appliance selection by owner."
@@ -204,7 +204,7 @@ BAR_REFRIGERATOR_CUBE_19 = ApplianceType(
 
 # A small rope hoist clamped to a level tube below an I-joist. Opt-in: not in the starter set.
 # The box is the room-side assembly; its blocks, bolts and straps run on into the ceiling. Place
-# it by the constants in ``model/placeable_symbols/_electric_hoist.py``: rotation 0 puts the
+# it by the constants in ``library/symbols/electric_hoist.py``: rotation 0 puts the
 # ceiling's fall toward +x and the motor toward -y.
 ELECTRIC_HOIST_PA200 = ApplianceType(
     tag="APPL-HOIST-VEVOR-PA200",

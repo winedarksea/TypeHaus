@@ -7,8 +7,8 @@ from shapely.geometry import Polygon
 
 from _helpers import catlin_params
 from typehaus.cli.price_file import load_prices
+from typehaus.library.symbols.plant_reservoir import RIM_HEIGHT_IN
 from typehaus.model.placeable_symbols import model_parts
-from typehaus.model.placeable_symbols._plant_reservoir import RIM_HEIGHT_IN
 from typehaus.quantities import M_PER_IN
 from typehaus.takeoff.placeables import placeables_takeoff
 

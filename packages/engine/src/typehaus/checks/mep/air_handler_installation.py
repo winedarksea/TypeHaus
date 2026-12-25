@@ -6,9 +6,9 @@ from shapely.geometry import Polygon
 
 from typehaus.checks._authoring import failed, not_applicable, passed, unknown
 from typehaus.checks.registry import Tier, check
+from typehaus.library.symbols.flexx_installation import TRAP_ROLES, primary_port_in
+from typehaus.library.symbols.gree_flexx import CABINET_IN
 from typehaus.model.placeable_symbols import model_parts, place_local
-from typehaus.model.placeable_symbols._flexx_installation import TRAP_ROLES, primary_port_in
-from typehaus.model.placeable_symbols._gree_flexx import CABINET_IN
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.mep_ports import placed_ports
 from typehaus.resolve.mep_slope import CONDENSATE_FLOOR_IN_PER_FT

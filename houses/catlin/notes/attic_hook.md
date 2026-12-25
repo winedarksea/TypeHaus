@@ -117,5 +117,5 @@ model.
 - AWC NDS 2018 §12.3 (bolt yield modes, F_e⊥ = 6,100 G^1.45/√D), §11.3.2 (impact limited to 1.6
   for connections)
 - VEVOR PA200 product page, SKU YKGSS440-110VNJ3CV1, and its manual, read 2026-12-21
-- `model/placeable_symbols/_electric_hoist.py` for the drum, rope and clamp positions (scaled from
+- `library/symbols/electric_hoist.py` for the drum, rope and clamp positions (scaled from
   the maker's picture, ±1/4")

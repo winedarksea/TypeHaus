@@ -42,7 +42,7 @@ def test_kohler_is_an_open_oval_shell_with_a_center_drain():
 
 
 def test_kohler_rect_has_an_end_drain_and_a_sloped_lumbar_end():
-    from typehaus.model.placeable_symbols._kohler_underscore_rect import shell_section
+    from typehaus.library.symbols.kohler_underscore_rect import shell_section
     width, depth, height = (inch(v).meters for v in (60, 32, 21))
     shell, drain, overflow = model_parts("kohler-underscore-6032", width, depth, height)
     assert shell["size"] == pytest.approx((width, depth, height))

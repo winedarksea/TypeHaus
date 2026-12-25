@@ -43,7 +43,7 @@ def test_selected_vanities_keep_a_useful_bowl_and_separate_faucet_material(symbo
 
 
 def test_two_bowls_have_independent_full_size_mouths():
-    from typehaus.model.placeable_symbols._solid_surface_vanity import solid_surface_vanity
+    from typehaus.library.symbols.solid_surface_vanity import solid_surface_vanity
 
     _, parts = solid_surface_vanity(60 * .0254, 18 * .0254, 44.4375 * .0254,
                                     fronts=(.5, .5), bowl_count=2)

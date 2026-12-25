@@ -433,9 +433,11 @@ def _import_manifest_locked(house_dir: Path, findings: list[Finding]) -> PlanMod
         # `from library import ...`), and a cached copy meant an edit to a shared catalog
         # was invisible until the process restarted — the same stale-edit hazard the
         # plan/params purge exists to prevent.
+        # ``library.symbols`` stays: drawing code that registers itself once, not catalog data.
         for mod in [m for m in sys.modules
-                    if m in ("plan", "params", "library", "typehaus.library")
-                    or m.startswith(("plan.", "params.", "library.", "typehaus.library."))]:
+                    if (m in ("plan", "params", "library", "typehaus.library")
+                        or m.startswith(("plan.", "params.", "library.", "typehaus.library.")))
+                    and not m.startswith("typehaus.library.symbols")]:
             del sys.modules[mod]
         _alias_library()
         from typehaus.source.fresh_import import FreshSourceLoader

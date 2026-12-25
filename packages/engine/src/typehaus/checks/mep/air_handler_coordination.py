@@ -8,7 +8,7 @@ from shapely.geometry import Polygon
 
 from typehaus.checks._authoring import failed, not_applicable, passed, unknown
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.model.placeable_symbols._gree_flexx import SERVICE_CLEARANCE_IN
+from typehaus.library.symbols.gree_flexx import SERVICE_CLEARANCE_IN
 
 CHECK_ID = "mep.air_handler_coordination"
 MODEL_SYMBOL = "gree-flexx-ultra-24-horizontal"

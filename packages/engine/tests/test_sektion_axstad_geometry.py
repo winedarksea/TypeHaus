@@ -5,12 +5,12 @@ import math
 import pytest
 
 from typehaus.library.placeables.sektion_parts import kitchen_layout, shelves_for
-from typehaus.model.placeable_symbols import model_parts
-from typehaus.model.placeable_symbols._sektion_fronts import (
+from typehaus.library.symbols.sektion_fronts import (
     axstad_front,
     bagganas_knob,
     bagganas_pull,
 )
+from typehaus.model.placeable_symbols import model_parts
 
 INCH = 0.0254
 PREFIX = "sektion-axstad-kitchen-"

@@ -7,6 +7,7 @@ a house's own type overrides it and needs no row here.
 
 from __future__ import annotations
 
+import importlib
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
@@ -15,6 +16,7 @@ from typehaus.model.fixture_class import FixtureClass
 
 if TYPE_CHECKING:
     from typehaus.model.placeable_symbols._families import Builder
+    from typehaus.model.placeable_symbols._frame import Part, Stroke
 
 
 Ring = tuple[tuple[float, float], ...]
@@ -46,6 +48,12 @@ class SymbolRow:
     cabinet: Callable[[float, float], tuple[float, float, float]] | None = None
     #: A drop-in bath's shell. None has the enclosure clear the whole footprint.
     bath_shell: BathShell | None = None
+    #: (width, depth, height, ports) -> the parts, where the ports cut the drawn body.
+    ported_parts: Callable[..., tuple[Part, ...]] | None = None
+    #: (air handler installation, width, depth) -> strokes added to the plan glyph.
+    installed_strokes: Callable[..., tuple[Stroke, ...]] | None = None
+    #: (air handler installation, width, depth, height) -> the parts as installed.
+    installed_parts: Callable[..., tuple[Part, ...]] | None = None
 
 
 _ROWS: dict[str, SymbolRow] = {}
@@ -67,10 +75,17 @@ def register_symbol(name: str, **flags: Any) -> Callable[[Builder], Builder]:
     return add
 
 
+def _load_products() -> None:
+    """Register the library's product drawings. Late, because the library imports the model."""
+    importlib.import_module("typehaus.library.symbols")
+
+
 def symbol_row(name: str | None) -> SymbolRow | None:
+    _load_products()
     return _ROWS.get(name or "")
 
 
 def symbol_names() -> frozenset[str]:
     """Every name a type may draw with."""
+    _load_products()
     return frozenset(_ROWS)

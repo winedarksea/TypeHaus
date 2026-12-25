@@ -24,13 +24,13 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Literal
 
-from typehaus.model import ProductPart, inch
-from typehaus.model.placeable_symbols._sektion_kitchen import KITCHEN_SEKTION_CONFIGURATIONS
-from typehaus.model.placeable_symbols._sektion_layout import (
+from typehaus.library.symbols.sektion_kitchen import KITCHEN_SEKTION_CONFIGURATIONS
+from typehaus.library.symbols.sektion_layout import (
     FrontLayout,
     FrontRow,
     front_layout,
 )
+from typehaus.model import ProductPart, inch
 
 TWO_HINGE_MAX_DOOR_IN = 40.0
 THREE_HINGE_MAX_DOOR_IN = 60.0

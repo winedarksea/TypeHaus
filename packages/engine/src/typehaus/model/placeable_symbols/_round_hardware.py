@@ -3,8 +3,10 @@
 import math
 
 from typehaus.model.placeable_symbols._frame import Part
+from typehaus.model.placeable_symbols._mesh import mesh_part
 
 ROUND_SEGMENTS = 32
+BAR_SEGMENTS = 16
 
 
 def round_cylinder(center: tuple[float, float, float], radius: float, length: float,
@@ -43,3 +45,49 @@ def round_cylinder(center: tuple[float, float, float], radius: float, length: fl
     return {"center": center, "size": size, "color": color, "points": (), "shape": "mesh",
             "mesh": {"positions": tuple(positions), "normals": tuple(normals),
                      "triangles": tuple(triangles)}}
+
+
+def round_bar(start: tuple, end: tuple, radius: float, color: str = "metal-black") -> Part:
+    """Closed round stock along either a horizontal pull or a projecting stem."""
+    direction = tuple(end[i] - start[i] for i in range(3))
+    length = sum(value * value for value in direction) ** 0.5
+    axis = tuple(value / length for value in direction)
+    reference = (0, 0, 1) if abs(axis[2]) < 0.9 else (1, 0, 0)
+    first = (
+        axis[1] * reference[2] - axis[2] * reference[1],
+        axis[2] * reference[0] - axis[0] * reference[2],
+        axis[0] * reference[1] - axis[1] * reference[0],
+    )
+    norm = sum(value * value for value in first) ** 0.5
+    first = tuple(value / norm for value in first)
+    second = (
+        axis[1] * first[2] - axis[2] * first[1],
+        axis[2] * first[0] - axis[0] * first[2],
+        axis[0] * first[1] - axis[1] * first[0],
+    )
+    vertices = [
+        tuple(
+            center[i]
+            + radius
+            * (
+                first[i] * math.cos(2 * math.pi * n / BAR_SEGMENTS)
+                + second[i] * math.sin(2 * math.pi * n / BAR_SEGMENTS)
+            )
+            for i in range(3)
+        )
+        for center in (start, end)
+        for n in range(BAR_SEGMENTS)
+    ]
+    vertices.extend((start, end))
+    triangles = []
+    for n in range(BAR_SEGMENTS):
+        following = (n + 1) % BAR_SEGMENTS
+        triangles.extend(
+            (
+                (n, following, following + BAR_SEGMENTS),
+                (n, following + BAR_SEGMENTS, n + BAR_SEGMENTS),
+                (2 * BAR_SEGMENTS, following, n),
+                (2 * BAR_SEGMENTS + 1, n + BAR_SEGMENTS, following + BAR_SEGMENTS),
+            )
+        )
+    return mesh_part(vertices, triangles, color)

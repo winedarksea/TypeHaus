@@ -29,9 +29,9 @@ from shapely.geometry import MultiPoint, Point, Polygon
 from shapely.geometry.polygon import orient
 
 from typehaus.findings import Finding, Result, Severity
+from typehaus.library.symbols.leviton_9880 import LEVITON_9880_SYMBOL
 from typehaus.model.electrical import BoxRow, BoxStandard
 from typehaus.model.placeable_frame import PlaceableFrame
-from typehaus.model.placeable_symbols._leviton_9880 import LEVITON_9880_SYMBOL
 from typehaus.resolve.box_supports import Furring, ceiling_fit, support_fields, support_solid
 from typehaus.resolve.ceiling_over import ceiling_channel_depth_m
 from typehaus.resolve.coatings import layer_depth_m

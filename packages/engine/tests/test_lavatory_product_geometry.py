@@ -7,10 +7,10 @@ import pytest
 
 from typehaus.emit.gltf.canvas_objects import _add_canvas_parts
 from typehaus.emit.ifc.placeable_parts import draws_ifc_parts, parts_representation
+from typehaus.library.symbols.lav_faucets import lav_faucet
 from typehaus.model import FixtureType, Material, ModelRepresentation, inch
 from typehaus.model.canvas import _symbol_geometry
 from typehaus.model.placeable_symbols import model_parts
-from typehaus.model.placeable_symbols._lav_faucets import lav_faucet
 from typehaus.model.placeable_symbols.registry import symbol_row
 
 IN = .0254

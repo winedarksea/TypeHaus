@@ -21,16 +21,8 @@ from typehaus.model.placeable_symbols._frame import (
     prism,
     rect,
 )
-from typehaus.model.placeable_symbols._harvia_cilindro import harvia_cilindro_pc110e
 from typehaus.model.placeable_symbols._laundry_tower import laundry_tower
-from typehaus.model.placeable_symbols._liftmaster_87504 import liftmaster_87504
 from typehaus.model.placeable_symbols._mini_split_head import mini_split_head
-from typehaus.model.placeable_symbols._plant_reservoir import (
-    plant_irrigation_rack,
-    plant_leak_sensors,
-    plant_reservoir,
-)
-from typehaus.model.placeable_symbols._rheem_proterra import rheem_proterra_plugin_80
 from typehaus.model.placeable_symbols._tea_kettle import tea_kettle
 from typehaus.model.placeable_symbols.registry import register_symbols
 
@@ -349,9 +341,7 @@ register_symbols({
     # inventing a glyph that differs only in the label beside it.
     "erv": air_handler(),
     "water-heater": tank(),
-    "rheem-proterra-plugin-80": rheem_proterra_plugin_80,
     "sauna-heater": sauna_heater(),
-    "harvia-cilindro-pc110e": harvia_cilindro_pc110e,
     "panel": panel_board(),
     "meter": meter_socket(),
     "disconnect": safety_switch(),
@@ -376,10 +366,3 @@ register_symbols({"hood": canopy_hood()}, fixture_class=FixtureClass.RANGE_HOOD)
 register_symbols({"microwave": appliance_case(doors=1, body="appliance-steel"),
                   "countertop-microwave": countertop_microwave},
                  fixture_class=FixtureClass.MICROWAVE)
-register_symbols({"liftmaster-87504-267-7ft": liftmaster_87504},
-                 fixture_class=FixtureClass.GARAGE_DOOR_OPENER, ifc_parts=True)
-register_symbols({
-    "plant-reservoir": plant_reservoir,
-    "plant-irrigation-rack": plant_irrigation_rack,
-    "plant-leak-sensors": plant_leak_sensors,
-}, ifc_parts=True)

@@ -12,10 +12,10 @@ from typehaus.emit.ifc.mep import _emit_pipe_accessories
 from typehaus.emit.ifc.placeable_parts import parts_representation
 from typehaus.emit.ifc.structural import _solid_body
 from typehaus.library.placeables.fixtures import WALL_HYDRANT, WALL_HYDRANT_SELF_DRAINING
+from typehaus.library.symbols.yard_hydrant_config import BREAKER_34HD, Y34SS
 from typehaus.model import PipeAccessory, PipeAccessoryKind, inch, pt
 from typehaus.model.canvas import _symbol_geometry
 from typehaus.model.placeable_symbols import model_parts, place_local
-from typehaus.model.placeable_symbols._yard_hydrant_config import BREAKER_34HD, Y34SS
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.fixture_accessories import resolve_fixture_accessory
 from typehaus.resolve.geometry_ir import signed_volume

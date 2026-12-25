@@ -1,10 +1,10 @@
 """Attach purchased hose devices after their host fixtures have physical placements."""
 
 from typehaus.findings import Finding, element_error
+from typehaus.library.symbols.yard_hydrant import vacuum_breaker_parts
 from typehaus.model.enums import PipeAccessoryKind
 from typehaus.model.mep import PipeAccessory
 from typehaus.model.placeable_symbols import place_local
-from typehaus.model.placeable_symbols._yard_hydrant import vacuum_breaker_parts
 from typehaus.resolve.geometry_ir import GMesh
 from typehaus.resolve.model import ResolvedModel, ResolvedPipeAccessory, ResolvedSolid
 

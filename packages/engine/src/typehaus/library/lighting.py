@@ -9,17 +9,17 @@ the tag without a duplicate. ``hinkley_karlie`` is the one product row here (dec
 from __future__ import annotations
 
 from typehaus import LuminaireForm, Service, ServicePort, ft, inch
+from typehaus.library.symbols.leviton_9880 import (
+    ASSEMBLY_DIAMETER_IN,
+    LEVITON_9880_SYMBOL,
+    MOUNTING_BAND_IN,
+)
 from typehaus.library.track_lighting import (
     magnetic_track_spec,
     standard_track_spec,
     track_luminaire,
 )
 from typehaus.model import LuminaireType, ModelRepresentation, Product
-from typehaus.model.placeable_symbols._leviton_9880 import (
-    ASSEMBLY_DIAMETER_IN,
-    LEVITON_9880_SYMBOL,
-    MOUNTING_BAND_IN,
-)
 
 _POWER_120 = (ServicePort(tag="power", service=Service.POWER_120,
                           position=(ft(0), ft(0), ft(0))),)

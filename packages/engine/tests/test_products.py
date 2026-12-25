@@ -289,7 +289,7 @@ def test_a_touching_run_buys_whole_sticks():
 
 def test_ikea_order_list_covers_every_sektion_frame(catlin_model_ro):
     from typehaus.library.placeables.sektion_parts import hinges_per_door, kitchen_layout
-    from typehaus.model.placeable_symbols._sektion_kitchen import KITCHEN_SEKTION_CONFIGURATIONS
+    from typehaus.library.symbols.sektion_kitchen import KITCHEN_SEKTION_CONFIGURATIONS
     from typehaus.takeoff.order_list import order_list
 
     library = catlin_model_ro.plan.library

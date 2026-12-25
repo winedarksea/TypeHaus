@@ -31,26 +31,15 @@ if TYPE_CHECKING:
     from typehaus.model.shower_assembly import ShowerAssemblySpec
     from typehaus.model.shower_enclosure import ShowerEnclosure
 
-from typehaus.model.fixture_class import FixtureClass
 from typehaus.model.placeable_symbols import (  # noqa: F401 - each registers its symbols
     _kitchen_appliances,
-    _sektion_kitchen,
-    _sektion_vallstena,
     appliances,
     furniture,
     lighting,
     receptacles,
     switches,
 )
-from typehaus.model.placeable_symbols._badger_disposal import (
-    badger_disposal,
-    badger_disposal_with_dearborn_trap,
-)
-from typehaus.model.placeable_symbols._broan_hood import broan_recirculating_hood
 from typehaus.model.placeable_symbols._ceramic_fan_heater import ceramic_fan_heater
-from typehaus.model.placeable_symbols._eg4_storage import eg4_12kpv, eg4_wallmount_indoor
-from typehaus.model.placeable_symbols._electric_hoist import electric_hoist
-from typehaus.model.placeable_symbols._erv_wall_hood import erv_wall_hood
 from typehaus.model.placeable_symbols._fireplace_insert import fireplace_insert
 from typehaus.model.placeable_symbols._fixed_ladder import fixed_ladder, fixed_ladder_flush
 from typehaus.model.placeable_symbols._floor_hatch import floor_hatch
@@ -67,36 +56,9 @@ from typehaus.model.placeable_symbols._gfci_in_use_cover import (
     gfci_in_use_cover,
     gfci_in_use_cover_15a,
 )
-from typehaus.model.placeable_symbols._goodman_furnace import (
-    goodman_capta_coil,
-    goodman_gm9s96,
-)
-from typehaus.model.placeable_symbols._gree_flexx import gree_flexx_horizontal
-from typehaus.model.placeable_symbols._gree_flexx_outdoor import gree_flexx_outdoor
-from typehaus.model.placeable_symbols._ibtb_bar import ibtb_bar
-from typehaus.model.placeable_symbols._imo_rsd_initiator import imo_ess_rsd01
 from typehaus.model.placeable_symbols._infrared_heater import infrared_heater
-from typehaus.model.placeable_symbols._led_controller import (
-    gledopto_gl_c_001p,
-    ikea_tradfri_driver,
-    nema_4x_box,
-)
-from typehaus.model.placeable_symbols._led_driver_jbox import diode_odx_j
-from typehaus.model.placeable_symbols._led_driver_potted import meanwell_hlg_100h
-from typehaus.model.placeable_symbols._meter_main import meter_main_class320
-from typehaus.model.placeable_symbols._midnite_mnspd import midnite_mnspd
-from typehaus.model.placeable_symbols._nema_3r_boxes import comms_entrance_box, pv_junction_box
-from typehaus.model.placeable_symbols._pan_tilt_camera import reolink_omvi_3i_ceiling
-from typehaus.model.placeable_symbols._reolink_doorbell import reolink_doorbell_d340p
 from typehaus.model.placeable_symbols._sheet_metal_plenum import plenum_parts, sheet_metal_plenum
-from typehaus.model.placeable_symbols._siemens_fs140 import siemens_fs140
-from typehaus.model.placeable_symbols._sunnersta import sunnersta_frame
-from typehaus.model.placeable_symbols._swanstone_flex import swanstone_flex
 from typehaus.model.placeable_symbols._thermostat import thermostat
-from typehaus.model.placeable_symbols._unifi_access_point import (
-    unifi_u6_pro_ceiling,
-    unifi_u6_pro_wall,
-)
 from typehaus.model.placeable_symbols.plumbing import NEO_ANGLE_CUT_FRACTION, shower
 from typehaus.model.placeable_symbols.registry import (
     register_symbols,
@@ -113,48 +75,17 @@ _GENERIC_SHOWERS = {"shower": None, "shower-neo-angle": NEO_ANGLE_CUT_FRACTION}
 register_symbols({
     "receptacle-gfci-in-use-cover": gfci_in_use_cover,
     "receptacle-gfci-in-use-cover-15a": gfci_in_use_cover_15a,
-    "eg4-12kpv": eg4_12kpv,
-    "eg4-wallmount-indoor-280ah": eg4_wallmount_indoor,
-    "renewaire-fa8-wall-hood": erv_wall_hood,
     "infrared-heater": infrared_heater,
     "ceramic-fan-heater": ceramic_fan_heater,
     "thermostat": thermostat,
-    "reolink-omvi-3i-ceiling": reolink_omvi_3i_ceiling,
-    "insinkerator-badger-5": badger_disposal,
-    "badger-5-with-dearborn-p9703wbg": badger_disposal_with_dearborn_trap,
     "fireplace-insert": fireplace_insert,
-    "goodman-gm9s96-upflow": goodman_gm9s96,
-    "goodman-capta-coil": goodman_capta_coil,
-    "gree-flexx-ultra-24-horizontal": gree_flexx_horizontal,
-    "gree-flexx-ultra-24-outdoor": gree_flexx_outdoor,
-    "sheet-metal-plenum": sheet_metal_plenum,
-    "meanwell-hlg-100h": meanwell_hlg_100h,
-    "diode-odx-j": diode_odx_j,
-    "gledopto-gl-c-001p": gledopto_gl_c_001p,
-    "ikea-tradfri-driver": ikea_tradfri_driver,
-    "nema-4x-box": nema_4x_box,
-    "imo-ess-rsd01": imo_ess_rsd01,
-    "siemens-fs140": siemens_fs140,
-    "midnite-mnspd": midnite_mnspd,
-    "meter-main-class320": meter_main_class320,
-    "nvent-erico-ibtb": ibtb_bar,
-    "comms-entrance-box": comms_entrance_box,
-    "pv-junction-box": pv_junction_box,
-    "reolink-d340p-doorbell": reolink_doorbell_d340p,
 })
 register_symbols({
-    "electric-hoist": electric_hoist,
-    "unifi-u6-pro-ceiling": unifi_u6_pro_ceiling,
-    "unifi-u6-pro-wall": unifi_u6_pro_wall,
     "fixed-ladder": fixed_ladder,
     "fixed-ladder-flush": fixed_ladder_flush,
     "floor-hatch": floor_hatch,
-    "sunnersta-frame": sunnersta_frame,
 }, ifc_parts=True)
-register_symbols({"broan-bwp1304ss-recirculating": broan_recirculating_hood},
-                 fixture_class=FixtureClass.RANGE_HOOD)
-register_symbols({"swanstone-flex-3636": swanstone_flex},
-                 fixture_class=FixtureClass.SHOWER, ifc_parts=True)
+register_symbols({"sheet-metal-plenum": sheet_metal_plenum}, ported_parts=plenum_parts)
 
 # Strokes are height-independent by contract; this is what the plan entry point passes so a
 # single builder can still compute its parts.
@@ -182,10 +113,9 @@ def plan_symbol_strokes(symbol: str | None, width_m: float,
     """The drawn plan glyph for ``symbol`` at a W×D footprint, in the local frame."""
     strokes = symbol_geometry(symbol, width_m, depth_m, _NOMINAL_HEIGHT,
                               shower_enclosure=shower_enclosure)[0]
-    if air_handler_installation is not None and symbol == "gree-flexx-ultra-24-horizontal":
-        from typehaus.model.placeable_symbols._flexx_installation import installation_strokes
-
-        strokes += installation_strokes(air_handler_installation, width_m, depth_m)
+    row = symbol_row(symbol)
+    if air_handler_installation is not None and row is not None and row.installed_strokes:
+        strokes += row.installed_strokes(air_handler_installation, width_m, depth_m)
     return strokes
 
 
@@ -197,16 +127,13 @@ def model_parts(symbol: str | None, width_m: float, depth_m: float,
                 air_handler_installation: AirHandlerInstallation | None = None,
                 ) -> tuple[Part, ...]:
     """The generated 3D parts for ``symbol`` at a W×D×H size, in the local frame."""
-    parts = (plenum_parts(width_m, depth_m, height_m, ports)
-             if symbol == "sheet-metal-plenum"
+    row = symbol_row(symbol)
+    parts = (row.ported_parts(width_m, depth_m, height_m, ports)
+             if row is not None and row.ported_parts
              else symbol_geometry(symbol, width_m, depth_m, height_m,
                                   shower_enclosure=shower_enclosure)[1])
-    if air_handler_installation is not None and symbol == "gree-flexx-ultra-24-horizontal":
-        from typehaus.model.placeable_symbols._flexx_installation import installed_flexx_parts
-        from typehaus.model.placeable_symbols._gree_flexx import CABINET_IN
-
-        parts = installed_flexx_parts(gree_flexx_horizontal(*CABINET_IN)[1],
-                                      air_handler_installation, width_m, depth_m, height_m)
+    if air_handler_installation is not None and row is not None and row.installed_parts:
+        parts = row.installed_parts(air_handler_installation, width_m, depth_m, height_m)
     if shower_assembly is not None:
         from typehaus.model.placeable_symbols._shower_hardware import shower_hardware_parts
 

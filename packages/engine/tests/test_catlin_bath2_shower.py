@@ -9,14 +9,14 @@ from typehaus.emit.gltf.canvas_objects import _add_canvas_parts
 from typehaus.emit.gltf.mesh import _MeshBuilder
 from typehaus.emit.gltf.scene import _SceneBuilder
 from typehaus.findings import Result
-from typehaus.model import Service
-from typehaus.model.canvas import canvas_object_types
-from typehaus.model.placeable_symbols import model_parts, place_local
-from typehaus.model.placeable_symbols._swanstone_flex import (
+from typehaus.library.symbols.swanstone_flex import (
     door_swing_outline,
     front_opening_limits,
 )
-from typehaus.model.placeable_symbols._swanstone_flex_config import BATH2_SHOWER
+from typehaus.library.symbols.swanstone_flex_config import BATH2_SHOWER
+from typehaus.model import Service
+from typehaus.model.canvas import canvas_object_types
+from typehaus.model.placeable_symbols import model_parts, place_local
 from typehaus.resolve.framing.footprint import member_footprint
 from typehaus.resolve.mep_sleeves import expected_port_point
 from typehaus.resolve.paneling import _FLUSH_REVEAL_M

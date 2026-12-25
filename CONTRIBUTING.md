@@ -23,7 +23,9 @@ name onto the packaged package, so authoring is unchanged.
    `assemblies/{foundation,exterior,partitions,floors_roofs,structural}.py` with shared layer
    helpers in `assemblies/_layers.py`, `hardware/*.py`); the catalog tuples keep their order,
    because `PlanModel.material()` returns the first match. A variant of an existing item is a
-   `model_copy`, not a hand-kept copy of its physics.
+   `model_copy`, not a hand-kept copy of its physics. A purchased product's drawing is a
+   module in `symbols/`, whose builder names itself with `@register_symbol`; a type then
+   draws with that name.
    Include the original technical source in `source`; empirical ratings such as STC must
    cite a published test or manufacturer assembly and must not be estimated.
 4. Add the item to the relevant catalog tuple (`ALL_ASSEMBLIES`, materials, types, or

@@ -505,7 +505,7 @@ class FurnitureType(HausModel):
     # Mounting-post centres: local (width offset, height above body base), on the back
     # plane (+depth/2). Final screw drilling follows the manufacturer's template.
     wall_fixing_points: tuple[tuple[Length, Length], ...] = ()
-    # Names a generated glyph + massing from ``model/placeable_symbols`` (see ``registry.py``).
+    # Names a generated glyph + massing (``placeable_symbols/registry.py``).
     # An imported ``plan_representation``/``model_representation`` still wins over it.
     plan_symbol: str | None = None
     # ``None`` is ordinary catalog furniture.  A value makes this a fitted, generated

@@ -9,15 +9,15 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import Polygon, Rectangle
 
-from typehaus.model.placeable_symbols import model_parts, place_local, plan_symbol_strokes
-from typehaus.model.placeable_symbols._kohler_underscore_rect import (
+from typehaus.library.symbols.kohler_underscore_rect import (
     BASIN_TOP_DEPTH_IN,
     BASIN_TOP_WIDTH_IN,
 )
-from typehaus.model.placeable_symbols._roman_tub_filler import (
+from typehaus.library.symbols.roman_tub_filler import (
     HANDLE_CENTRES_IN,
     SPOUT_BASE_DIAMETER_IN,
 )
+from typehaus.model.placeable_symbols import model_parts, place_local, plan_symbol_strokes
 from typehaus.quantities import M_PER_IN as IN
 from typehaus.resolve import resolve
 from typehaus.resolve.room_floor import room_finished_floor_elevation

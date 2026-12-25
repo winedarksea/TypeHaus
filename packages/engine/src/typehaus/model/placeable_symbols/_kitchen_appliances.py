@@ -23,7 +23,7 @@ from typehaus.model.placeable_symbols._frame import (
     rect,
 )
 from typehaus.model.placeable_symbols._mesh import mesh_part, outward
-from typehaus.model.placeable_symbols._sektion_fronts import round_bar
+from typehaus.model.placeable_symbols._round_hardware import round_bar
 from typehaus.model.placeable_symbols.registry import register_symbols
 
 STEEL, BLACK, DARK = "appliance-steel", "metal-black", "luminaire-housing"

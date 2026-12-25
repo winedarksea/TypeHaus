@@ -6,8 +6,8 @@ import numpy as np
 import pytest
 
 from typehaus.emit.ifc.placeable_parts import parts_representation
+from typehaus.library.symbols.plant_reservoir import RIM_HEIGHT_IN, TANK_IN
 from typehaus.model.placeable_symbols import PART_COLORS, model_parts
-from typehaus.model.placeable_symbols._plant_reservoir import RIM_HEIGHT_IN, TANK_IN
 from typehaus.quantities import M_PER_IN
 
 

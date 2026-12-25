@@ -191,7 +191,7 @@ def test_parts_stay_inside_the_declared_box_and_name_a_real_colour(
         projection = depth * (16.8125 - 14.5625) / 2 / 14.5625
     if symbol == "toto-ap-duofit":
         # W/D/H describe the china, not its concealed carrier or the S5 seat above it.
-        from typehaus.model.placeable_symbols._toto_ap import (
+        from typehaus.library.symbols.toto_ap import (
             BOWL_BASE_AFF_IN,
             BOWL_DEPTH_IN,
             BOWL_HEIGHT_IN,
