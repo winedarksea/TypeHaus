@@ -45,7 +45,8 @@ def _weights(case, geom) -> tuple[Step, ...]:  # type: ignore[no-untyped-def]
         Step("W_ftg", "footing weight per foot", t["footing"], "plf", "B d 150",
              f"{num(geom.footing_width_ft)} x {num(geom.footing_depth_ft)} x 150"),
         Step("W_heel", "soil standing on the heel, per foot", t["heel"], "plf",
-             "b_heel h_s gamma", f"{num(geom.heel_ft)} x {num(stem_h)} x {num(pcf)}")]
+             "b_heel h_s gamma",
+             f"{num(geom.heel_ft)} x {num(geom.soil_on_heel_ft)} x {num(pcf)}")]
     if t["column"]:
         out.append(Step("W_col", "service axial of the columns on the wall top, per foot",
                         t["column"], "plf", source="the column records (assumptions)"))

@@ -233,6 +233,12 @@ F = min(130 x 4 = 520,  966.7 / 2 = 483.3) = 483.3 plf      FS = 3.02
 **A whole body** (`retaining_system`'s deep plane on clay): 100,000 lb over 500 sf slides at
 `min(130 x 500 = 65,000, 100,000 / 2 = 50,000) = 50,000 lb`; over 300 sf, `39,000 lb`.
 
+### 4A.2 A stem that stands above its soil
+
+Only the soil stands on the heel. Case A's stem made 6'-0" tall and still holding 5'-0":
+`W_heel = 4.6667 x 5 x 110 = 2,567 plf`, not `x 6 = 3,080`. (Catlin's court walls end at their
+soil, so the two are the same there.)
+
 ---
 
 ## 5. What this note does NOT do

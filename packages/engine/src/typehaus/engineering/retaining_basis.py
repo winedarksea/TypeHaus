@@ -147,6 +147,11 @@ class _Geometry:
     #: two faces do not want the same cover.
     specified_cover_in: float | None = None
 
+    @property
+    def soil_on_heel_ft(self) -> float:
+        """Height of the retained soil above the footing's top, never over the stem's."""
+        return min(self.stem_height_ft, self.retained_height_ft - self.footing_depth_ft)
+
 
 @dataclass(frozen=True)
 class _Case:
@@ -260,7 +265,8 @@ def analyse(geometry: _Geometry, soil: PresumptiveSoil, *, at_rest: bool = False
                * CONCRETE_UNIT_WEIGHT_PCF)
     # The column of soil standing on the heel — the term the heel exists for, and the one a
     # footing centred on its stem throws away half of.
-    on_heel = geometry.heel_ft * geometry.stem_height_ft * soil_pcf
+    # Only up to the soil's own top: a stem may stand above what it retains.
+    on_heel = geometry.heel_ft * geometry.soil_on_heel_ft * soil_pcf
     # A column on the wall top is vertical load like any other: it presses the footing
     # down, so it helps friction and it helps the restoring moment. Its own BASE MOMENT
     # does not — that is added to the overturning side below.

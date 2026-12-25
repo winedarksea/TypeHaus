@@ -69,3 +69,10 @@ def test_a_yard_wall_on_silt_can_pass_sliding() -> None:
     assert record.value("cohesion") == 130.0
     sand = _record(soil_class="GM", width=ft(10), bottom_elevation=ft(-5), footing=MAT)
     assert "cohesion" not in {q.name for q in sand.inputs}
+
+
+def test_only_the_retained_soil_stands_on_the_heel() -> None:
+    """§4A.2: a stem 1' taller than its soil adds concrete, not soil."""
+    case = analyse(_wall(6.0, 10.0, 1.0, retained_height_ft=6.0), presumptive("ML"),
+                   soil_pcf=110.0)
+    assert case.terms["heel"] == pytest.approx(2566.7, abs=0.1)
