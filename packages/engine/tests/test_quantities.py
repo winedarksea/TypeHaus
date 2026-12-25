@@ -23,6 +23,12 @@ def test_parse_roundtrip() -> None:
         assert Length.parse(parsed.fmt()) == parsed
 
 
+def test_a_leading_minus_negates_the_whole_parsed_length() -> None:
+    for q in (ft(-7, -10), ft(-3), inch(-6), ft(0, -0.5)):
+        assert Length.parse(q.fmt()) == q, q.fmt()
+    assert Length.parse("-6\"") == inch(-6)
+
+
 def test_a_negative_length_prints_its_own_size() -> None:
     """The sign leads the pair: flooring the feet printed -7/8" as -1'-11 1/8"."""
     assert m(-0.022098).fmt() == "-0'-0 7/8\""
