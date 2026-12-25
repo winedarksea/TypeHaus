@@ -125,7 +125,7 @@ def _takeoff(house: Path | None, as_json: bool, summary: bool, csv: Path | None,
         payload["space_summary"] = space_summary
     if csv is not None:
         from typehaus.emit.csv_writer import write_csv
-        from typehaus.pricing.priced import quantity_estimate
+        from typehaus.pricing.quantity_list import quantity_estimate
         from typehaus.takeoff.costs import load_costs
         from typehaus.takeoff.estimate_csv import (
             ESTIMATE_COLUMNS,

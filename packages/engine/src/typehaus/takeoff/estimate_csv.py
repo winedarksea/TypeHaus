@@ -57,6 +57,8 @@ def estimate_rows(estimate: dict[str, Any],
     landing's both), so an estimator's import sees each trade's quantity. ``costs.toml``
     files a split key's actuals per trade (:func:`typehaus.takeoff.costs.entry_key`).
 
+    A house with no prices can state one key in two units; those stay two rows.
+
     Sorted by ``(section, key, trade)`` rather than left in payload order: the payload's order is
     ``ESTIMATE_PLANS``' order, which is authored for reading, and a re-export after an
     unrelated plan edit should diff as the rows that changed and nothing else.
@@ -66,8 +68,8 @@ def estimate_rows(estimate: dict[str, Any],
     for section, body in estimate.get("sections", {}).items():
         for row in body.get("rows", []):
             trades_of.setdefault((section, row["key"]), set()).add(row.get("trade") or "")
-    merged: dict[tuple[str, str, str], dict[str, Any]] = {}
-    descriptions: dict[tuple[str, str, str], list[str]] = {}
+    merged: dict[tuple[str, str, str, str], dict[str, Any]] = {}
+    descriptions: dict[tuple[str, str, str, str], list[str]] = {}
     for section, body in estimate.get("sections", {}).items():
         section_entries = entries.get(section, {})
         for row in body.get("rows", []):
@@ -99,7 +101,7 @@ def estimate_rows(estimate: dict[str, Any],
                 "level": row.get("level"),
                 **_source_columns(row),
             }
-            slot = (section, row["key"], trade)
+            slot = (section, row["key"], trade, row["unit"])
             descriptions.setdefault(slot, [])
             if built["description"] and built["description"] not in descriptions[slot]:
                 descriptions[slot].append(built["description"])
