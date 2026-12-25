@@ -262,7 +262,7 @@ MAIN_PLACEABLES = [
     # Both mudroom closets are framed rooms, not furniture (RM-M-MECH, RM-M-MUD-CLOSET,
     # storeys/main.py). Bench: back to the west wall, 3/4"
     # north of WIN-M-MUD's centre (y=31'-4"); its south end (29'-10 3/4") clears D-M-MUDC's
-    # casing by 5/16" and covers 7" of that closet's opening, accepted by the owner
+    # casing by 5/16" and covers 7 1/2" of that closet's opening, accepted by the owner
     # (2026-12-22, advisory.closet_door_access).
     Furniture(uid="CMF803AAAA", tag="FURN-M-MUD-BENCH", type_ref="FURN-M-MUD-BENCH",
               room="RM-M-MUDROOM", position=pt(ft(1, 3.5), ft(31, 4.75)),
