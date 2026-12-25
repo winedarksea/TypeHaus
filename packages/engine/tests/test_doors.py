@@ -542,6 +542,23 @@ def test_overhead_header_carries_a_real_engineered_depth():
     assert header.z1_m - header.z0_m == pytest.approx(inch(11.875).meters)
 
 
+def test_an_unsized_wide_header_is_called_a_stand_in_where_the_bill_counts_one():
+    from types import SimpleNamespace
+
+    from typehaus.checks.structural.header_prescriptive import _stand_in
+
+    header = next(m for m in _overhead_members() if m.category == "header")
+    op = SimpleNamespace(tag="D", host_wall="W")
+
+    def said(profile):
+        member = replace(header, profile=profile, opening_tag="D")
+        wall = SimpleNamespace(members=[member])
+        return _stand_in(SimpleNamespace(model=SimpleNamespace(wall=lambda _tag: wall)), op)
+
+    assert '11.875" deep engineered-LVL' in said(ENGINEERED_LVL)
+    assert said("2-2x12") == ""
+
+
 def test_header_depth_follows_the_named_size():
     assert header_depth("2-2x8", ft(4)).inches == pytest.approx(7.25)
     assert header_depth("2-2x12", ft(8)).inches == pytest.approx(11.25)

@@ -21,6 +21,7 @@ from __future__ import annotations
 from typehaus.checks._authoring import structural_advisory as _advisory
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result, not_applicable, unknown
+from typehaus.resolve.framing.tables import ENGINEERED_LVL
 
 from .header_spans import _pack, published_read, published_stations
 from .published import graded_against_published
@@ -56,7 +57,8 @@ def header_within_prescriptive(ctx: CheckContext) -> list[Finding]:
             if spec is None:
                 out.append(_advisory(
                     _CID, f"opening {op.tag} is {op.width_m * 3.281:.1f}' wide, past IRC "
-                    f"R602.7's table, and no header is authored for it", (op.tag,),
+                    f"R602.7's table, and no header size is authored for it{_stand_in(ctx, op)}",
+                    (op.tag,),
                     Result.UNKNOWN, code="IRC R602.7",
                     fix_hint="author Door.header_spec (or DoorType.header_spec) with the "
                              "beam, and Door.published_span with the table row that sizes it"))
@@ -100,12 +102,26 @@ def header_within_prescriptive(ctx: CheckContext) -> list[Finding]:
     return out
 
 
+def _framed_header(ctx, op):
+    return next((m for m in getattr(ctx.model.wall(op.host_wall), "members", ())
+                 if m.category == "header" and m.opening_tag == op.tag), None)
+
+
+def _stand_in(ctx, op) -> str:
+    """What the framing and the take-off carry where no one has chosen the header."""
+    header = _framed_header(ctx, op)
+    if header is None or header.profile != ENGINEERED_LVL:
+        return ""
+    depth_in = (header.z1_m - header.z0_m) / 0.0254
+    return (f"; the framing and the take-off carry a {depth_in:g}\" deep {ENGINEERED_LVL} in "
+            "its place, drawn at span/20 and sized by nobody")
+
+
 def _jack_bearing_in(ctx, op) -> float | None:
     """The framed jacks' bearing under ``op``'s header (the row's trimmer count), inches."""
-    wall = ctx.model.wall(op.host_wall)
-    header = next((m for m in getattr(wall, "members", ()) if m.category == "header"
-                   and m.opening_tag == op.tag), None)
-    return None if header is None else _pack(wall, header)[0] * _STUD_FACE_IN
+    header = _framed_header(ctx, op)
+    return (None if header is None
+            else _pack(ctx.model.wall(op.host_wall), header)[0] * _STUD_FACE_IN)
 
 
 def _structure_width_ft(ctx, op, index, published) -> float | None:
@@ -126,8 +142,7 @@ def _line_load_read(ctx, op, index, spec, published, span_ft: float) -> Finding:
     from typehaus.resolve.header_line_load import header_line_load
 
     wall = ctx.model.wall(op.host_wall)
-    header = next((m for m in getattr(wall, "members", ()) if m.category == "header"
-                   and m.opening_tag == op.tag), None)
+    header = _framed_header(ctx, op)
     if header is None:
         return unknown(_CID, f"opening {op.tag} quotes a header load-table row, and its host wall "
                        f"{op.host_wall} frames no header to read it for", (op.tag,),

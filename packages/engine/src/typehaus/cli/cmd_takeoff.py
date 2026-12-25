@@ -155,6 +155,8 @@ def _takeoff(house: Path | None, as_json: bool, summary: bool, csv: Path | None,
             gaps[key] = gaps.get(key, 0) + gap["units"]
         for (item, reason), units in gaps.items():
             console.print(f"  {item}: {units} units ({reason})")
+    from typehaus.resolve.framing.tables import ENGINEERED_LVL
+
     console.print("[bold]Framing bill of materials[/bold]  (size · type: pieces / lineal ft)")
     for row in framing_bom:
         buckets = ", ".join(f"{b['count']}×{b['label']}" for b in row["stock"])
@@ -162,6 +164,8 @@ def _takeoff(house: Path | None, as_json: bool, summary: bool, csv: Path | None,
         # Two "2x6 plate" rows are two purchases when one is DF-L: say which.
         category = (f"{row['category']} {row['material']}" if row.get("material")
                     and ":" not in str(row["profile"]) else row["category"])
+        if row["profile"] == ENGINEERED_LVL:
+            category += " (no size authored)"
         console.print(f"  {row['profile']:>18} {category:<18} "
                       f"{row['pieces']:>4} pc / {row['cut_length_ft']:>7.1f} LF cut "
                       f"[{buckets}]{bf}")
