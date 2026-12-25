@@ -7,6 +7,8 @@ never print. TR-CATLIN-PLANT-RIM behind TR-CATLIN-RIM-BAND was exactly this (C5-
 
 from __future__ import annotations
 
+import re
+
 from typehaus.checks._authoring import defect, failed, passed
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
@@ -32,8 +34,17 @@ def condition_coverage(ctx: CheckContext) -> list[Finding]:
         if first_match(transitions, cond.key) is None:
             out.append(defect("integrity.condition_coverage",
                               f"boundary condition {cond.key} has no Transition binding",
-                              cond.element_tags))
+                              cond.element_tags, fix=_binding_fix(transitions, cond.key)))
     return out
+
+
+def _binding_fix(transitions, key: str) -> str:
+    """The two ways to bind a joint: a name a stock row matches, or a row of the house's own."""
+    families = sorted({family for tr in transitions if tr.catalog
+                       for family in re.findall(r"[A-Z][A-Z0-9_]+_\*", tr.condition_pattern)})
+    stock = (f"start the assembly's tag as a stock row's pattern does ({', '.join(families)})"
+             if families else "add the library's GENERIC_TRANSITIONS to Library.transitions")
+    return f"{stock}, or author a Transition whose condition_pattern matches {key!r}"
 
 
 @check(Tier.INTEGRITY, "integrity.condition_star_override")

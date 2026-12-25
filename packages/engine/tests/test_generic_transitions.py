@@ -49,6 +49,15 @@ def test_library_walls_need_no_transition_of_the_house(wall, stem):
     assert details and all(build_detail(ctx.model, detail)[0].nodes for detail in details)
 
 
+def test_an_unbound_joint_says_how_a_house_assembly_gets_its_rows():
+    """A house's own wall is bound by the start of its tag; the finding names the choices."""
+    own = lib.HOUSE_WALL_2X6_WITH_ZIPR.model_copy(update={"tag": "WALL_OF_MY_OWN"})
+    (found, *_rest) = condition_coverage(_context(own, lib.FOUNDATION_WALL_CMU_8))
+    assert "HOUSE_WALL_*" in found.fix_hint and "condition_pattern" in found.fix_hint
+    renamed = own.model_copy(update={"tag": "HOUSE_WALL_OF_MY_OWN"})
+    assert condition_coverage(_context(renamed, lib.FOUNDATION_WALL_CMU_8)) == []
+
+
 def test_a_house_row_ahead_of_the_catalog_is_no_mistake():
     own = Transition(uid="TESTTR00001", tag="TR-OWN", star=True, overlay="window-head-jamb-sill",
                      condition_pattern="opening_perimeter:HOUSE_WALL_2X6_WITH_ZIPR")

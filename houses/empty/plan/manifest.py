@@ -45,8 +45,9 @@ PROJECT_UUID = uuid.UUID("6f6e0000-0000-4000-8000-000000000002")
 
 # The library's stock types, for the editor's Place, Door and Window tools. A panelboard is the
 # house's own choice: add the one it installs from ``typehaus.library.electrical.PANEL_TYPES``.
-# ``GENERIC_TRANSITIONS`` are the joint details between library assemblies; an assembly of the
-# house's own needs its own rows ahead of them.
+# ``GENERIC_TRANSITIONS`` are the joint details between library assemblies. They match by the
+# start of a tag, so an exterior wall of the house's own is bound when it is named
+# ``HOUSE_WALL_...``; any other name needs rows of its own ahead of them.
 _library = Library(
     materials=(*assemblies.MATERIALS, *PLANT_MATERIALS),
     assemblies=tuple(assemblies.ASSEMBLIES),
