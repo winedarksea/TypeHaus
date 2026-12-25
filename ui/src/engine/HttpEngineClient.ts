@@ -58,6 +58,12 @@ async function readError(res: Response): Promise<string> {
   }
 }
 
+interface RequestOptions {
+  method: "POST" | "PUT" | "PATCH" | "DELETE";
+  body?: unknown;
+  revisionChecked?: boolean;
+}
+
 export class HttpEngineClient implements EngineClient {
   constructor(private readonly base = "") {}
 
@@ -67,262 +73,178 @@ export class HttpEngineClient implements EngineClient {
 
   async getModel(): Promise<Model> {
     const t0 = performance.now();
-    const res = await fetch(this.url("/model"));
-    if (!res.ok) throw new EngineError(await readError(res), res.status);
-    const bytes = await res.arrayBuffer();
+    const bytes = await (await this.send("/model")).arrayBuffer();
     bootMark("modelFetch", performance.now() - t0);
     return decodeModel(bytes);
   }
 
-  async getEngineeringCalculations(): Promise<EngineeringCalculations> {
-    const res = await fetch(this.url("/reports/engineering"));
-    if (!res.ok) throw new EngineError(await readError(res), res.status);
-    return (await res.json()) as EngineeringCalculations;
+  getEngineeringCalculations(): Promise<EngineeringCalculations> {
+    return this.json("/reports/engineering");
   }
 
   async getDetailIndex(): Promise<DetailIndexEntry[]> {
-    const res = await fetch(this.url("/details"));
-    if (!res.ok) throw new EngineError(await readError(res), res.status);
-    const body = (await res.json()) as { details: DetailIndexEntry[] };
-    return body.details;
+    return (await this.json<{ details: DetailIndexEntry[] }>("/details")).details;
   }
 
-  async getDetail(key: string): Promise<DetailPayload> {
-    const res = await fetch(this.url(`/detail?key=${encodeURIComponent(key)}`));
-    if (!res.ok) throw new EngineError(await readError(res), res.status);
-    return (await res.json()) as DetailPayload;
+  getDetail(key: string): Promise<DetailPayload> {
+    return this.json(`/detail?key=${encodeURIComponent(key)}`);
   }
 
-  async getBom(): Promise<EngineBom> {
-    const res = await fetch(this.url("/bom"));
-    if (!res.ok) throw new EngineError(await readError(res), res.status);
-    return (await res.json()) as EngineBom;
+  getBom(): Promise<EngineBom> {
+    return this.json("/bom");
   }
 
-  async getRebar(): Promise<RebarPayload> {
-    const res = await fetch(this.url("/model/rebar"));
-    if (!res.ok) throw new EngineError(await readError(res), res.status);
-    return (await res.json()) as RebarPayload;
+  getRebar(): Promise<RebarPayload> {
+    return this.json("/model/rebar");
   }
 
-  async getCosts(): Promise<EngineCosts> {
-    const res = await fetch(this.url("/costs"));
-    if (!res.ok) throw new EngineError(await readError(res), res.status);
-    return (await res.json()) as EngineCosts;
+  getCosts(): Promise<EngineCosts> {
+    return this.json("/costs");
   }
 
-  async patchCosts(ops: CostsOp[]): Promise<EngineCosts> {
-    const res = await fetch(this.url("/costs"), {
-      method: "PUT",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ ops }),
-    });
-    if (!res.ok) throw new EngineError(await readError(res), res.status);
-    return (await res.json()) as EngineCosts;
+  patchCosts(ops: CostsOp[]): Promise<EngineCosts> {
+    return this.json("/costs", { method: "PUT", body: { ops } });
   }
 
-  async getSchedule(): Promise<SchedulePayload> {
-    const res = await fetch(this.url("/schedule"));
-    if (!res.ok) throw new EngineError(await readError(res), res.status);
-    return (await res.json()) as SchedulePayload;
+  getSchedule(): Promise<SchedulePayload> {
+    return this.json("/schedule");
   }
 
-  async getInspections(): Promise<InspectionsPayload> {
-    const res = await fetch(this.url("/inspections"));
-    if (!res.ok) throw new EngineError(await readError(res), res.status);
-    return (await res.json()) as InspectionsPayload;
+  getInspections(): Promise<InspectionsPayload> {
+    return this.json("/inspections");
   }
 
-  async patchVisits(ops: VisitOp[], ifRevision?: string): Promise<SchedulePayload> {
+  patchVisits(ops: VisitOp[], ifRevision?: string): Promise<SchedulePayload> {
     // Every visit op rides PUT /schedule, which folds them through the engine's one write
     // path (`schedule/site_ops.py`) — the same one the CLI and a future in-UI agent use.
-    const res = await fetch(this.url("/schedule"), {
-      method: "PUT",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(ifRevision ? { ops, if_revision: ifRevision } : { ops }),
-    });
-    if (!res.ok) throw new EngineError(await readError(res), res.status);
-    return (await res.json()) as SchedulePayload;
+    return this.json("/schedule", {
+      method: "PUT", body: ifRevision ? { ops, if_revision: ifRevision } : { ops } });
   }
 
-  async patchInspections(ops: InspectionOp[], ifRevision?: string)
-  : Promise<InspectionsPayload> {
-    const res = await fetch(this.url("/inspections"), {
-      method: "PUT",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(ifRevision ? { ops, if_revision: ifRevision } : { ops }),
-    });
-    if (!res.ok) throw new EngineError(await readError(res), res.status);
-    return (await res.json()) as InspectionsPayload;
+  patchInspections(ops: InspectionOp[], ifRevision?: string): Promise<InspectionsPayload> {
+    return this.json("/inspections", {
+      method: "PUT", body: ifRevision ? { ops, if_revision: ifRevision } : { ops } });
   }
 
   async appendDetailNote(key: string, text: string): Promise<string> {
-    const res = await fetch(this.url("/detail/notes"), {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ key, text }),
-    });
-    if (!res.ok) throw new EngineError(await readError(res), res.status);
-    const body = (await res.json()) as { notes_markdown: string };
-    return body.notes_markdown;
+    return (await this.json<{ notes_markdown: string }>(
+      "/detail/notes", { method: "POST", body: { key, text } })).notes_markdown;
   }
 
-  async patchPlan(ops: PatchOp[], revision: string): Promise<PatchResult> {
-    const res = await fetch(this.url("/plan"), {
-      method: "PATCH",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ ops, revision }),
-    });
-    if (res.status === 409) throw new RevisionConflict(await readError(res));
-    if (!res.ok) throw new EngineError(await readError(res), res.status);
-    return (await res.json()) as PatchResult;
+  patchPlan(ops: PatchOp[], revision: string): Promise<PatchResult> {
+    return this.json("/plan", {
+      method: "PATCH", body: { ops, revision }, revisionChecked: true });
   }
 
-  async runMacro(request: MacroRequest, revision: string): Promise<MacroResult> {
-    const res = await fetch(this.url("/macro"), {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ ...request, revision }),
-    });
-    if (res.status === 409) throw new RevisionConflict(await readError(res));
-    if (!res.ok) throw new EngineError(await readError(res), res.status);
-    return (await res.json()) as MacroResult;
+  runMacro(request: MacroRequest, revision: string): Promise<MacroResult> {
+    return this.json("/macro", {
+      method: "POST", body: { ...request, revision }, revisionChecked: true });
   }
 
-  async previewMacro(request: MacroRequest, rehearse = false): Promise<PreviewGeometry> {
-    const res = await fetch(this.url("/macro/preview"), {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(rehearse ? { ...request, rehearse: true } : request),
-    });
-    if (!res.ok) throw new EngineError(await readError(res), res.status);
-    return (await res.json()) as PreviewGeometry;
+  previewMacro(request: MacroRequest, rehearse = false): Promise<PreviewGeometry> {
+    return this.json("/macro/preview", {
+      method: "POST", body: rehearse ? { ...request, rehearse: true } : request });
   }
 
-  async build(): Promise<BuildResult> {
-    const res = await fetch(this.url("/build"), { method: "POST" });
-    if (!res.ok) throw new EngineError(await readError(res), res.status);
-    return (await res.json()) as BuildResult;
+  build(): Promise<BuildResult> {
+    return this.json("/build", { method: "POST" });
   }
 
-  async undo(): Promise<HistoryResult> {
-    return this.history("/undo");
+  undo(): Promise<HistoryResult> {
+    return this.json("/undo", { method: "POST" });
   }
 
-  async redo(): Promise<HistoryResult> {
-    return this.history("/redo");
-  }
-
-  private async history(path: string): Promise<HistoryResult> {
-    const res = await fetch(this.url(path), { method: "POST" });
-    if (!res.ok) throw new EngineError(await readError(res), res.status);
-    return (await res.json()) as HistoryResult;
+  redo(): Promise<HistoryResult> {
+    return this.json("/redo", { method: "POST" });
   }
 
   async getArtifact(kind: EngineArtifact): Promise<Blob> {
     const path = ARTIFACT_PATHS[kind];
     if (!path) throw new EngineError(`unknown artifact ${kind}`, 400);
-    const res = await fetch(this.url(path));
-    if (!res.ok) throw new EngineError(await readError(res), res.status);
-    return await res.blob();
+    return await (await this.send(path)).blob();
   }
 
-  async getSheets(): Promise<SheetManifest> {
-    const res = await fetch(this.url("/sheets"));
-    if (!res.ok) throw new EngineError(await readError(res), res.status);
-    return (await res.json()) as SheetManifest;
+  getSheets(): Promise<SheetManifest> {
+    return this.json("/sheets");
   }
 
   async getRenders(): Promise<RenderImage[]> {
-    const res = await fetch(this.url("/renders"));
-    if (!res.ok) throw new EngineError(await readError(res), res.status);
-    const body = (await res.json()) as { renders: RenderImage[] };
+    const body = await this.json<{ renders: RenderImage[] }>("/renders");
     return body.renders.map((r) => ({ ...r, files: r.files.map((f) => (
       { ...f, href: this.url(`/renders/${encodeURIComponent(f.name)}`) })) }));
   }
 
   async getPackets(): Promise<TradePacket[]> {
-    const res = await fetch(this.url("/packets"));
-    if (!res.ok) throw new EngineError(await readError(res), res.status);
-    const body = (await res.json()) as { packets: TradePacket[] };
+    const body = await this.json<{ packets: TradePacket[] }>("/packets");
     return body.packets.map((p) => (
       { ...p, href: this.url(`/packets/${encodeURIComponent(p.pdf)}`) }));
   }
 
   async getNotes(): Promise<NoteEntry[]> {
-    const res = await fetch(this.url("/notes"));
-    if (!res.ok) throw new EngineError(await readError(res), res.status);
-    const body = (await res.json()) as { notes: NoteEntry[] };
-    return body.notes;
+    return (await this.json<{ notes: NoteEntry[] }>("/notes")).notes;
   }
 
   async getNote(path: string): Promise<string> {
     // The path is a route segment, not a query param: `/notes/notes/foo.md`. Each segment
     // is encoded, so a name with a space or a '#' survives; the '/' separators do not.
     const encoded = path.split("/").map(encodeURIComponent).join("/");
-    const res = await fetch(this.url(`/notes/${encoded}`));
-    if (!res.ok) throw new EngineError(await readError(res), res.status);
-    const body = (await res.json()) as { markdown: string };
-    return body.markdown;
+    return (await this.json<{ markdown: string }>(`/notes/${encoded}`)).markdown;
   }
 
   async calibrateUnderlay(calibration: UnderlayCalibration): Promise<void> {
-    const res = await fetch(this.url("/underlays/calibrate"), {
-      method: "PUT",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(calibration),
-    });
-    if (!res.ok) throw new EngineError(await readError(res), res.status);
+    await this.send("/underlays/calibrate", { method: "PUT", body: calibration });
   }
 
-  async getProject(): Promise<ProjectInfo> {
-    const res = await fetch(this.url("/project"));
-    if (!res.ok) throw new EngineError(await readError(res), res.status);
-    return (await res.json()) as ProjectInfo;
+  getProject(): Promise<ProjectInfo> {
+    return this.json("/project");
   }
 
   async restartEngine(): Promise<void> {
-    await this.postJson("/restart", {});
+    await this.json("/restart", { method: "POST", body: {} });
   }
 
   addStorey(request: AddStoreyRequest): Promise<AddStoreyResult> {
-    return this.postJson<AddStoreyResult>("/storeys", request);
+    return this.json("/storeys", { method: "POST", body: request });
   }
 
   newProject(request: NewProjectRequest): Promise<NewProjectResult> {
-    return this.postJson<NewProjectResult>("/project/new", request);
+    return this.json("/project/new", { method: "POST", body: request });
   }
 
   async getReviewBaseline(): Promise<ReviewIdentity | null> {
-    const res = await fetch(this.url("/review/baseline"));
-    if (!res.ok) throw new EngineError(await readError(res), res.status);
-    return ((await res.json()) as { baseline: ReviewIdentity | null }).baseline;
+    return (await this.json<{ baseline: ReviewIdentity | null }>("/review/baseline")).baseline;
   }
 
   // Slow by design: the server waits for in-flight checks so the baseline's findings are whole.
   async markReviewed(request: { label?: string; note?: string }): Promise<ReviewIdentity> {
-    return (await this.postJson<{ baseline: ReviewIdentity }>("/review/baseline", request)).baseline;
+    return (await this.json<{ baseline: ReviewIdentity }>(
+      "/review/baseline", { method: "POST", body: request })).baseline;
   }
 
   async clearReviewBaseline(): Promise<void> {
-    const res = await fetch(this.url("/review/baseline"), { method: "DELETE" });
-    if (!res.ok) throw new EngineError(await readError(res), res.status);
+    await this.send("/review/baseline", { method: "DELETE" });
   }
 
-  async getReviewChanges(): Promise<ReviewChangesPayload> {
-    const res = await fetch(this.url("/review/changes"));
-    if (!res.ok) throw new EngineError(await readError(res), res.status);
-    return (await res.json()) as ReviewChangesPayload;
+  getReviewChanges(): Promise<ReviewChangesPayload> {
+    return this.json("/review/changes");
   }
 
-  private async postJson<T>(path: string, body: unknown): Promise<T> {
-    const res = await fetch(this.url(path), {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify(body),
+  /** One request: a non-2xx answer throws, a 409 as RevisionConflict when `revisionChecked`. */
+  private async send(path: string, init?: RequestOptions): Promise<Response> {
+    const res = await fetch(this.url(path), init && {
+      method: init.method,
+      ...(init.body === undefined ? {} : {
+        headers: { "content-type": "application/json" }, body: JSON.stringify(init.body) }),
     });
+    if (init?.revisionChecked && res.status === 409) {
+      throw new RevisionConflict(await readError(res));
+    }
     if (!res.ok) throw new EngineError(await readError(res), res.status);
-    return (await res.json()) as T;
+    return res;
+  }
+
+  private async json<T>(path: string, init?: RequestOptions): Promise<T> {
+    return (await (await this.send(path, init)).json()) as T;
   }
 
   events(onEvent: (e: EngineEvent) => void, onStatus?: (up: boolean) => void): () => void {
