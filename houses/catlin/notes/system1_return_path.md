@@ -185,7 +185,8 @@ limit here, so the 12x6 is not enlarged and `FO-A-HP1-BED3-RET` stands. Static, 
     Dh = 4 x 40 / 28 = 5.71"; VP = (288/4005)^2 = 0.0052"
     f = 0.052 (Colebrook, e = 0.01 ft: an assumed rough bound, the sheet publishes none)
     friction 0.052 x (3.2 ft / 0.476 ft) x 0.0052 = 0.002"; fittings at an assumed sum C = 5: 0.026"
-    12x12x1 filter, clean, 0.32 x 80/300 = 0.085";  path total about 0.11"
+    12x12x1 filter, clean, 0.32 x 80/300 = 0.085"; grille face 0.02", as the hall's
+    path total about 0.13"
 
 The hall path it parallels is 0.32" (face 0.02, filter 0.24, duct 0.06;
 `air_distribution_products.md` §5), so the boot damper still takes up about 0.2" and System 1's
