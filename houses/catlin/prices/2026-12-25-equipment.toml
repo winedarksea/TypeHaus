@@ -1,0 +1,8 @@
+# Equipment rows added after a type was renamed. Format: docs/prices-toml-format.md.
+[sheet]
+kind = "guess"
+place = "US"
+
+[placeables]
+# The attic handler is EQ-T-GREE-FLEXX-ULTRA-24-AH as installed; its row and date carried over.
+"EQ-T-HP1-AH-INSTALLED" = { material = { low = 1750, high = 2500 }, labour = { low = 1150, high = 2400 }, date = 2026-08-31, note = "Gree FLEXX Ultra 24k indoor cabinet, a cold-climate unit on threaded rod with isolators. Labour reflects a two-person lift. Its emergency pan and drain bill separately." }
