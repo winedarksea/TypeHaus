@@ -6,9 +6,10 @@ outsulation and the cladding, which enclose no floor. The owner's reading (2026-
 the one this derives:
 
 * **To the outer face of the structure** — studs plus sheathing, or the concrete of a
-  foundation wall. Layers outboard of it (ccSPF, XPS/EPS, vent gap, girts, cladding) are not
-  floor area. A rafter plate with no skin of its own reaches the sheathing of the wall it
-  bears on, so a hot-roofed attic runs to the same line as the storey below.
+  foundation wall. Layers outboard of it (ccSPF, XPS/EPS, vent gap, girts, cladding, a brick
+  veneer drawn as its own wall) are not floor area. A rafter plate with no skin of its own
+  reaches the sheathing of the wall it bears on, so a hot-roofed attic runs to the same line
+  as the storey below.
 * **A volume counts once, at its lowest floor.** A ``STAIR`` floor opening (a stair well, a
   hall open to the roof) is deducted on the storey it is cut in, less any deck laid back in it.
   A ``CHASE`` is boxed and decked over or carries a fixture, and a ``HATCH`` has a lid: both
@@ -93,6 +94,7 @@ def _storey_region(model: ResolvedModel, envelope, storey: str, below):
     """The storey's conditioned footprint to its structural face, before deductions."""
     from shapely.geometry import Polygon
 
+    from typehaus.resolve.construction_assemblies import is_brick_facing
     from typehaus.resolve.envelope_geometry import _fill_holes, _wall_body, carries_a_weather_skin
     from typehaus.resolve.overlay import difference, intersection, union_all
 
@@ -107,6 +109,8 @@ def _storey_region(model: ResolvedModel, envelope, storey: str, below):
     for wall in model.walls:
         if wall.storey != storey or not envelope.bounds_conditioned_space(wall):
             continue
+        if is_brick_facing(model.plan, model.plan.library.resolve_assembly(wall.assembly)):
+            continue  # a cladding that is a wall of its own
         if carries_a_weather_skin(wall) or wall.is_foundation:
             part = _structural_part(wall)
             if part is not None:

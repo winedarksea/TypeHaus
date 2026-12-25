@@ -10,6 +10,7 @@ from _box_plan import (
     box_plan,
     box_project,
     box_roof,
+    box_shell,
     box_storey,
     resolved,
 )
@@ -36,6 +37,8 @@ from typehaus.model import (
     LayerFunction,
     Material,
     Node,
+    Occupancy,
+    Room,
     RoughOpening,
     Wall,
     face,
@@ -44,6 +47,7 @@ from typehaus.model import (
     inch,
     pt,
 )
+from typehaus.resolve.conditioned_area import conditioned_floor_area
 from typehaus.resolve.floor_shape import storey_points
 
 STONE = Material(tag="split-face-stone", name="Split-face stone", mineral_body="masonry")
@@ -229,6 +233,31 @@ def test_brick_past_the_corners_does_not_widen_the_floor() -> None:
     lines = {p[0] for m in model.floors[0].members if m.category == "joist" for p in (m.p0, m.p1)}
     assert (min(lines), max(lines)) == pytest.approx((0.0, ft(20).meters))
     assert min(p[1] for p in storey_points(model.plan, model.walls, "main")) == 0.0
+
+
+def test_brick_on_a_ledge_adds_no_floor_area() -> None:
+    """The wythe stands on the basement wall's own width, which is floor area; the brick is not."""
+    library = box_library(materials=lib.ALL_MATERIALS,
+                          assemblies=(lib.HOUSE_WALL_2X6_ZIPR_VENEER_BACKING, lib.BRICK_VENEER_4,
+                                      lib.FOUNDATION_WALL_12_INT))
+    wythe = Wall(uid="WV00000001", tag="W-BRICK", start_node="N-V0", end_node="N-V1",
+                 assembly="BRICK_VENEER_4", alignment=face("air-gap-int"), top=ft(8))
+
+    def area(*brick):
+        def room(key, storey):
+            return Room(uid=f"RM0000000{key}", tag=f"RM-{storey}", seed=pt(ft(10), ft(7)),
+                        occupancy=Occupancy.LIVING)
+        plan = box_plan(*brick, room(1, "main"), library=library, alignment=face("stud-ext"),
+                        assembly="HOUSE_WALL_2X6_ZIPR_VENEER_BACKING")
+        plan = plan.model_copy(update={"storeys": (box_storey("cellar", ft(-8)), *plan.storeys)})
+        nodes, walls = box_shell(wall_type=FoundationWall, key="F", prefix="F",
+                                 assembly="FOUNDATION_WALL_12_INT", top_elevation=ft(0),
+                                 bottom_elevation=ft(-8))
+        plan = plan.with_elements("cellar", (*nodes, *walls, room(2, "cellar")))
+        return [s.area_ft2 for s in conditioned_floor_area(resolved(plan)).storeys]
+    bare = area()
+    assert bare[1] == pytest.approx((240 + 3) * (168 + 3) / 144)  # to the ZIP-R, 1 1/2" out
+    assert area(*_line("V", -1.5, 19, 1), wythe) == pytest.approx(bare)
 
 
 def test_a_wythe_drawn_end_for_end_is_told_to_turn_round() -> None:
