@@ -53,7 +53,7 @@ OPEN_W, OPEN_H = 20 * IN, 30 * IN
 FLUSH_M = 0.5 * IN
 _PASSIVE = frozenset({EquipmentKind.DUCT_MANIFOLD, EquipmentKind.PLENUM,
                       EquipmentKind.MIXING_BOX, EquipmentKind.VENT_TERMINAL})
-_HABITABLE = frozenset({
+HABITABLE = frozenset({
     Occupancy.BEDROOM, Occupancy.BATHROOM, Occupancy.KITCHEN, Occupancy.LIVING,
     Occupancy.DINING, Occupancy.MEDIA, Occupancy.OFFICE, Occupancy.HOBBY,
     Occupancy.STUDY_CLOSET, Occupancy.LAUNDRY, Occupancy.HALLWAY, Occupancy.FOYER,
@@ -74,7 +74,7 @@ def attic_rooms(ctx: CheckContext) -> dict[str, object]:
     """Plan rooms whose ceiling follows the roof and that nobody lives in."""
     return {r.tag: r for r in ctx.plan.all_elements()
             if r.element_kind == "Room" and isinstance(r.ceiling, FollowRoof)
-            and r.occupancy not in _HABITABLE}
+            and r.occupancy not in HABITABLE}
 
 
 def _units(ctx: CheckContext, rooms: dict) -> list[tuple[object, object]]:

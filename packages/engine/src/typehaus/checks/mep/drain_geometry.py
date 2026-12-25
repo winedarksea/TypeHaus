@@ -20,6 +20,7 @@ from typehaus.checks._authoring import failed as _fail
 from typehaus.checks._authoring import not_applicable as _na
 from typehaus.checks._authoring import passed as _pass
 from typehaus.checks._authoring import unknown as _unknown
+from typehaus.checks.mep._runs import vertex_zs
 from typehaus.checks.mep.plumbing_common import _M_TO_FT, VERTICAL_PLAN_FT, no_drainage
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
@@ -233,7 +234,7 @@ def fixture_drain_reach(ctx: CheckContext) -> list[Finding]:
             for run in runs:
                 if len(run.path) < 2:
                     continue
-                z = run.z_m if run.z_m and len(run.z_m) == len(run.path) else None
+                z = vertex_zs(run)
                 for index in range(len(run.path) - 1):
                     a, b = run.path[index], run.path[index + 1]
                     distance, t = _closest_on_segment(a, b, drain_point)

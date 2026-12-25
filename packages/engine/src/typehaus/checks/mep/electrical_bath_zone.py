@@ -14,6 +14,7 @@ concern the tub or shower space itself and are not graded.
 from __future__ import annotations
 
 from typehaus.checks._authoring import defect, not_applicable, passed, unknown
+from typehaus.checks.mep.electrical import RECEPTACLE_KINDS
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.jurisdictions.books import NEC as NEC_BOOK
@@ -24,8 +25,6 @@ from typehaus.model.placeable_symbols.symbol_classes import classes_by_tag
 
 _CID = "electrical.bath_receptacle_zone"
 _ZONE_M = 0.9
-_KINDS = frozenset({DeviceKind.RECEPTACLE, DeviceKind.RECEPTACLE_GFCI,
-                    DeviceKind.RECEPTACLE_240})
 
 
 def _bathing_fixtures(ctx: CheckContext, objects) -> list:
@@ -59,7 +58,7 @@ def bath_receptacle_zone(ctx: CheckContext) -> list[Finding]:
         return [_no_bathing(ctx, objects, _CID, "no tub or shower fixture is authored", code)]
     out: list[Finding] = []
     receptacles = [e for e in ctx.plan.all_elements()
-                   if e.element_kind == "ElectricalDevice" and e.kind in _KINDS
+                   if e.element_kind == "ElectricalDevice" and e.kind in RECEPTACLE_KINDS
                    and e.tag in objects]
     for fixture in sorted(wet, key=lambda e: e.tag):
         fobj = objects[fixture.tag]

@@ -979,7 +979,7 @@ def test_a_combination_receptacle_counts_by_its_125v_half():
     Pinned on the predicate: since 2026 210.52(A)(2)(1) the counter run it serves is no
     longer wall space, so no room verdict hangs on it.
     """
-    from typehaus.checks.mep.electrical import _counts_as_a_125v_receptacle
+    from typehaus.checks.mep.electrical import counts_as_a_125v_receptacle
     from typehaus.checks.registry import CheckContext, Preferences
     from typehaus.jurisdictions.minnesota import MN_2020
 
@@ -990,7 +990,7 @@ def test_a_combination_receptacle_counts_by_its_125v_half():
 
     def counts(p, device) -> bool:
         ctx = CheckContext(plan=p, model=None, preferences=Preferences(), profile=MN_2020)
-        return _counts_as_a_125v_receptacle(ctx, device)
+        return counts_as_a_125v_receptacle(ctx, device)
 
     assert counts(plan, kettle) and counts(plan, plain)
     library = plan.library

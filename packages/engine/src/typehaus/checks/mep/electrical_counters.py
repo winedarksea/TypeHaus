@@ -198,7 +198,7 @@ def counter_findings(ctx: CheckContext, cid: str) -> list[Finding]:
     """NEC 210.52(C)(1), (C)(3) and (C)(4) over every kitchen-area countertop."""
     from shapely.geometry import Point, Polygon
 
-    from typehaus.checks.mep.electrical import _counts_toward_210_52
+    from typehaus.checks.mep.electrical import counts_toward_210_52
     from typehaus.resolve.geometry_countertops import countertop_top_z
     from typehaus.resolve.overlay import union_all
 
@@ -267,7 +267,7 @@ def counter_findings(ctx: CheckContext, cid: str) -> list[Finding]:
         stations: list[float] = []
         reasons: list[tuple[float, str]] = []
         for element, obj, s, top, _ in nearby:
-            if not _counts_toward_210_52(ctx, element):
+            if not counts_toward_210_52(ctx, element):
                 continue
             if obj.z_m < top - 1e-3:
                 reasons.append((s, f"{obj.tag} is below the counter"))

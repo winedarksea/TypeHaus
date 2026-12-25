@@ -8,7 +8,7 @@ import warnings
 from typehaus.checks._authoring import not_applicable as _na
 from typehaus.checks._authoring import passed as _pass
 from typehaus.checks._authoring import unknown as _unknown
-from typehaus.checks.mep.electrical import _counts_toward_210_52
+from typehaus.checks.mep.electrical import counts_toward_210_52
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, defect
 from typehaus.jurisdictions.books import NEC as NEC_BOOK
@@ -102,7 +102,7 @@ def island_receptacle(ctx: CheckContext) -> list[Finding]:
             near = [d for d in devices_by_storey.get(storey, [])
                     if (xy := placed_xy(ctx.model, d)) is not None
                     and reach.contains(Point(xy))]
-            counting = [d for d in near if _counts_toward_210_52(ctx, d)]
+            counting = [d for d in near if counts_toward_210_52(ctx, d)]
             banned = [d.tag for d in counting
                       if _below_counter_band(_top(objects, d.tag), top)
                       and face.contains(Point(placed_xy(ctx.model, d)))]

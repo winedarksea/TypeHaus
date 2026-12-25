@@ -30,14 +30,15 @@ _DEPTH_M, _HEIGHT_M, _ACCESS_M = 36 * _IN, 78 * _IN, 24 * _IN
 _TOL_M = 1e-4
 
 
-def _frame(body):
+def body_frame(body) -> tuple[tuple[float, float], tuple[float, float]]:
+    """Along-face and outward (local ``-y``) unit vectors of a placed body."""
     a = math.radians(body.rotation_degrees)
     return (math.cos(a), math.sin(a)), (math.sin(a), -math.cos(a))
 
 
 def _span(body) -> tuple[float, float, float]:
     """(lo, hi) along the face and the face's outward offset, in the body's frame."""
-    along, out = _frame(body)
+    along, out = body_frame(body)
     s = [x * along[0] + y * along[1] for x, y in body.footprint]
     f = max(x * out[0] + y * out[1] for x, y in body.footprint)
     return min(s), max(s), f
@@ -51,7 +52,7 @@ def leaf_width_m(body) -> float:
 def _leaf(body, hinge: str) -> LineString:
     """The open leaf: from the hinge edge on the face, square out by the leaf width.
     Facing the enclosure, its right hand is +along, so "right" hinges at the high end."""
-    along, out = _frame(body)
+    along, out = body_frame(body)
     lo, hi, f = _span(body)
     s = hi if hinge == "right" else lo
     w = hi - lo
@@ -61,7 +62,7 @@ def _leaf(body, hinge: str) -> LineString:
 
 def _has_stretch(window, frame_body, leaves) -> bool:
     """Whether the window holds a 24 in. stretch along the face no leaf crosses."""
-    along, _ = _frame(frame_body)
+    along, _ = body_frame(frame_body)
     coords = list(window.exterior.coords)
     s_lo = min(x * along[0] + y * along[1] for x, y in coords)
     s_hi = max(x * along[0] + y * along[1] for x, y in coords)

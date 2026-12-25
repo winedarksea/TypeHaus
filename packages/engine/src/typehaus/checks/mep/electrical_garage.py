@@ -15,7 +15,7 @@ from __future__ import annotations
 import math
 
 from typehaus.checks._authoring import by_result, failed
-from typehaus.checks.mep.electrical_code import _room_of
+from typehaus.checks.mep.electrical import MAX_COUNTING_HEIGHT_M, room_of
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
 from typehaus.jurisdictions.books import NEC as NEC_BOOK
@@ -26,7 +26,6 @@ from typehaus.resolve.room_lookup import axis_polygon, axis_ring
 
 _CID, _CODE = "code.NEC_210_52_G_garage_receptacles", cite(NEC.GARAGE_RECEPTACLE)
 _SINGLE_BAY_DOOR_M = 8 * 0.3048
-_MAX_COUNTING_HEIGHT_M = 5.5 * 0.3048
 _DOOR_TO_ROOM_M = 0.5  # a door's centre sits in its host wall, just outside the clear face
 
 
@@ -35,7 +34,7 @@ def garage_bay_receptacles(ctx: CheckContext) -> list[Finding]:
     """Each vehicle bay of each powered garage has a counting receptacle."""
     from shapely.geometry import Point
 
-    from typehaus.checks.mep.electrical import _counts_toward_210_52
+    from typehaus.checks.mep.electrical import counts_toward_210_52
 
     garages = [room for room in ctx.model.rooms
                if room.occupancy == Occupancy.GARAGE.value and len(axis_ring(room)) >= 3]
@@ -63,12 +62,12 @@ def garage_bay_receptacles(ctx: CheckContext) -> list[Finding]:
         unset: dict[int, list[str]] = {}
         for element in ctx.plan.storey_elements(garage.storey):
             if (element.element_kind != "ElectricalDevice"
-                    or not _counts_toward_210_52(ctx, element)):
+                    or not counts_toward_210_52(ctx, element)):
                 continue
             xy = placed_xy(ctx.model, element)
             if xy is None:
                 continue
-            room = _room_of(ctx.model, element, Point(xy),
+            room = room_of(ctx.model, element, Point(xy),
                             storey_rooms.get(garage.storey, ()), by_tag)
             mount = element.mount
             kind = getattr(mount.kind, "value", mount.kind)
@@ -76,7 +75,7 @@ def garage_bay_receptacles(ctx: CheckContext) -> list[Finding]:
             height = (mount.elevation.meters if mount.elevation is not None
                       else 0.0 if kind == "floor" else None)
             if (room is None or room.tag != garage.tag or kind == "ceiling"
-                    or (height is not None and height > _MAX_COUNTING_HEIGHT_M)):
+                    or (height is not None and height > MAX_COUNTING_HEIGHT_M)):
                 continue
             s = xy[0] * u[0] + xy[1] * u[1]
             bay = min(bays - 1, max(0, int((s - lo) / (hi - lo) * bays)))
@@ -141,7 +140,7 @@ def garage_branch_circuit(ctx: CheckContext) -> list[Finding]:
     """
     from shapely.geometry import Point
 
-    from typehaus.checks.mep.electrical import _counts_as_a_125v_receptacle, _counts_toward_210_52
+    from typehaus.checks.mep.electrical import counts_as_a_125v_receptacle, counts_toward_210_52
 
     code = cite(NEC.GARAGE_BRANCH)
     garages = [room for room in ctx.model.rooms
@@ -163,7 +162,7 @@ def garage_branch_circuit(ctx: CheckContext) -> list[Finding]:
                 continue
             consumers.setdefault(circuit, []).append(element)
             xy = placed_xy(ctx.model, element) if element.element_kind != "LightRun" else None
-            where[element.tag] = (None if xy is None else _room_of(
+            where[element.tag] = (None if xy is None else room_of(
                 ctx.model, element, Point(xy), storey_rooms.get(storey.tag, ()), by_tag))
     circuits = {c.tag: c for c in ctx.plan.library.circuits}
     door_types = {t.tag: t for t in ctx.plan.library.door_types}
@@ -172,7 +171,7 @@ def garage_branch_circuit(ctx: CheckContext) -> list[Finding]:
     for garage in garages:
         def receptacle(e) -> bool:
             return (e.element_kind == "ElectricalDevice"
-                    and _counts_as_a_125v_receptacle(ctx, e))
+                    and counts_as_a_125v_receptacle(ctx, e))
 
         feeding = sorted({e.circuit for es in consumers.values() for e in es
                           if receptacle(e) and getattr(where.get(e.tag), "tag", None)
@@ -194,7 +193,7 @@ def garage_branch_circuit(ctx: CheckContext) -> list[Finding]:
                 == garage.tag))]
             required = [e.tag for e in consumers[tag] if receptacle(e)
                         and getattr(where.get(e.tag), "tag", None) == garage.tag
-                        and _counts_toward_210_52(ctx, e)]
+                        and counts_toward_210_52(ctx, e)]
             if not required:
                 verdicts.append((tag, "feeds no receptacle that counts toward "
                                       f"{NEC.GARAGE_RECEPTACLE}"))

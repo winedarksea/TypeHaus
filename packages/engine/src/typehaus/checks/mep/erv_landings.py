@@ -9,6 +9,7 @@ from __future__ import annotations
 import math
 from collections import deque
 
+from typehaus.checks.mep._runs import vertex_z
 from typehaus.checks.mep.erv_network import connected_distribution, rectangular_chain
 from typehaus.checks.mep.erv_static_terms import type_for
 from typehaus.checks.registry import CheckContext
@@ -70,7 +71,7 @@ def manifolds(ctx: CheckContext) -> dict[str, object]:
 def _end_host(ctx: CheckContext, duct, index: int) -> tuple[str | None, tuple]:
     from typehaus.checks.mep.duct_connectivity import equipment_at_end
 
-    z = duct.z_m[index] if duct.z_m and len(duct.z_m) == len(duct.path) else None
+    z = vertex_z(duct, index)
     return equipment_at_end(ctx, z, duct.path[index]), (duct.path[index], z)
 
 
@@ -213,7 +214,7 @@ def _on_run(point, z, duct, tolerance: float) -> bool:
 
 
 def _end_point(duct, index: int) -> tuple[tuple[float, float], float | None]:
-    z = duct.z_m[index] if duct.z_m and len(duct.z_m) == len(duct.path) else None
+    z = vertex_z(duct, index)
     return duct.path[index], z
 
 

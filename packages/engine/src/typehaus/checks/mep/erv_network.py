@@ -4,12 +4,13 @@ from __future__ import annotations
 
 import math
 
+from typehaus.checks.mep._runs import vertex_zs
 from typehaus.resolve.mep_envelopes import runs_are_joined, systems_join
 from typehaus.resolve.model import ResolvedDuct
 
 
 def _ends(duct: ResolvedDuct) -> list[tuple[tuple[float, float], float | None]]:
-    z = duct.z_m if duct.z_m and len(duct.z_m) == len(duct.path) else None
+    z = vertex_zs(duct)
     return [(duct.path[i], None if z is None else z[i]) for i in (0, -1)]
 
 

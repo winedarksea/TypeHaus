@@ -13,7 +13,7 @@
   one. The centreline is the long side of the rectangle with the room's area and perimeter,
   which is exact for a straight hall and close for an L.
 
-Each counts a 210.52 receptacle (``_counts_toward_210_52``: unswitched, 125 V, at most
+Each counts a 210.52 receptacle (``counts_toward_210_52``: unswitched, 125 V, at most
 5 1/2 ft for (F)/(H)/(I); (E) keeps its own 6 1/2 ft).
 
 * (I) ``electrical.foyer_receptacle``: a FOYER room over 60 sq ft (its clear-face area) has
@@ -27,8 +27,7 @@ from __future__ import annotations
 import math
 
 from typehaus.checks._authoring import failed, not_applicable, passed, unknown
-from typehaus.checks.mep.electrical import _counts_toward_210_52
-from typehaus.checks.mep.electrical_code import _room_of
+from typehaus.checks.mep.electrical import counts_toward_210_52, room_of
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.jurisdictions.books import NEC as NEC_BOOK
@@ -63,12 +62,12 @@ def _receptacles(ctx: CheckContext, *, height_limit: bool = True):
     for storey in ctx.plan.storeys:
         for element in ctx.plan.storey_elements(storey.tag):
             if (element.element_kind != "ElectricalDevice"
-                    or not _counts_toward_210_52(ctx, element, height_limit=height_limit)):
+                    or not counts_toward_210_52(ctx, element, height_limit=height_limit)):
                 continue
             xy = placed_xy(ctx.model, element)
             if xy is None:
                 continue
-            room = _room_of(ctx.model, element, Point(xy), rooms.get(storey.tag, ()), by_tag)
+            room = room_of(ctx.model, element, Point(xy), rooms.get(storey.tag, ()), by_tag)
             out.append((element, storey.tag, xy, room))
     return out
 

@@ -19,10 +19,11 @@ from typing import Any
 
 from typehaus.checks._authoring import by_result
 from typehaus.checks.mep._format import inches
-from typehaus.checks.mep.electrical_code import (
-    _pierces_a_wall,
-    _room_of,
-    _wall_barrier,
+from typehaus.checks.mep.electrical import (
+    MAX_COUNTING_HEIGHT_M,
+    pierces_a_wall,
+    room_of,
+    wall_barrier,
 )
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
@@ -39,7 +40,6 @@ _FREE_STANDING = "free-standing, clear of every wall and of the cabinet"
 _BASIN_REACH_M = 36 * 0.0254
 # 210.52 item (4): a receptacle more than 5 1/2 ft above the floor is not counted as a
 # required outlet. A mirror-height outlet over a vanity is the pattern this guards.
-_MAX_COUNTING_HEIGHT_M = 5.5 * 0.3048
 
 
 @check(Tier.CODE, "code.E3901_6_bathroom_receptacle", requires=NEC_BOOK)
@@ -59,7 +59,7 @@ def bathroom_basin_receptacle(ctx: CheckContext) -> list[Finding]:
     Five things disqualify a receptacle that is otherwise close enough, each citable:
 
     * it is in a different room — a cord does not reach through a wall (210.52(D) says
-      "adjacent to", and ``_pierces_a_wall`` is the second, geometric half of that);
+      "adjacent to", and ``pierces_a_wall`` is the second, geometric half of that);
     * it is enclosed under a horizontal solid — a tub deck, a countertop overhang, a bench
       — which is 210.52 item (3), "within cabinets or cupboards";
     * it is mounted more than 5 1/2 ft above the floor — 210.52 item (4);
@@ -98,7 +98,7 @@ def bathroom_basin_receptacle(ctx: CheckContext) -> list[Finding]:
         if len(axis_ring(room)) >= 3:
             rooms.setdefault(room.storey, []).append((room, axis_polygon(room)))
     by_tag = {room.tag: room for room in ctx.model.rooms}
-    barriers = _wall_barrier(ctx)
+    barriers = wall_barrier(ctx)
     devices = _receptacles(ctx, rooms, by_tag)
     enclosures = _enclosures(ctx)
     wall_bands = _wall_bands(ctx)
@@ -230,14 +230,14 @@ def _receptacles(ctx: CheckContext, rooms: dict[str, list],
                  by_tag: dict[str, Any]) -> list[tuple[Any, Any]]:
     """(resolved object, resolved room) for every 125V receptacle in the plan.
 
-    The AUTHORED element is what ``_counts_as_a_125v_receptacle`` and ``_room_of`` read —
+    The AUTHORED element is what ``counts_as_a_125v_receptacle`` and ``room_of`` read —
     the first for the device kind and its type's rating, the second for an authored
     ``room=`` — while every distance here is measured against the RESOLVED body. Both are
     needed, and only the resolved one is carried out.
     """
     from shapely.geometry import Point
 
-    from typehaus.checks.mep.electrical import _counts_toward_210_52
+    from typehaus.checks.mep.electrical import counts_toward_210_52
 
     resolved = {obj.tag: obj for obj in ctx.model.canvas_objects
                 if obj.kind == "ElectricalDevice"}
@@ -246,12 +246,12 @@ def _receptacles(ctx: CheckContext, rooms: dict[str, list],
         for element in ctx.plan.storey_elements(storey.tag):
             if element.element_kind != "ElectricalDevice":
                 continue
-            if not _counts_toward_210_52(ctx, element):
+            if not counts_toward_210_52(ctx, element):
                 continue
             obj = resolved.get(element.tag)
             if obj is None:
                 continue
-            room = _room_of(ctx.model, element, Point(obj.position), rooms.get(obj.storey, ()),
+            room = room_of(ctx.model, element, Point(obj.position), rooms.get(obj.storey, ()),
                             by_tag)
             out.append((obj, room))
     return out
@@ -308,18 +308,18 @@ def _disqualified(obj: Any, room: Any, basin_room: Any, carcass: Any,
     for poly, z0 in enclosures.get(obj.storey, ()):
         if z0 <= obj.z_m:
             continue
-        if z0 - floors.get(obj.storey, 0.0) > _MAX_COUNTING_HEIGHT_M:
+        if z0 - floors.get(obj.storey, 0.0) > MAX_COUNTING_HEIGHT_M:
             continue  # a ceiling or a high soffit is not a cupboard
         if poly.covers(point):
             return f"(enclosed under a solid — {NEC.RECEPTACLE_OUTLETS} item 3)"
     elevation = getattr(obj.mount, "elevation", None) if obj.mount else None
     height = elevation.meters if elevation is not None else (
         obj.z_m - floors.get(obj.storey, 0.0))
-    if height > _MAX_COUNTING_HEIGHT_M:
+    if height > MAX_COUNTING_HEIGHT_M:
         return f"(more than 5 1/2 ft above the floor — {NEC.RECEPTACLE_OUTLETS} item 4)"
     if obj.mount is not None and getattr(obj.mount.kind, "value", obj.mount.kind) == "floor":
         return f"(a floor outlet — not one of {NEC.BATHROOM_RECEPTACLE}'s three locations)"
-    if _pierces_a_wall(point, carcass, barrier):
+    if pierces_a_wall(point, carcass, barrier):
         return "(a cord would have to pierce a wall)"
     return None
 

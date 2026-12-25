@@ -30,6 +30,7 @@ from __future__ import annotations
 
 from typing import Any, NamedTuple
 
+from typehaus.checks.mep.electrical import RECEPTACLE_KIND_VALUES
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, failed, not_applicable, passed, recommendation, unknown
 from typehaus.jurisdictions.books import NEC as NEC_BOOK
@@ -46,7 +47,6 @@ _CODE = cite(NEC.BOX_FILL)
 #: Copper branch-circuit gauge by breaker rating (NEC 240.4(D), 310.16 at 60 °C; checked
 #: against the printed 2026 Table 310.16, whose 14-8 AWG values are 15/20/30/40 A).
 GAUGE_BY_BREAKER_A = {15: 14, 20: 12, 30: 10, 40: 8, 50: 6}
-_RECEPTACLES = frozenset({"receptacle", "gfci", "receptacle_240"})
 _NO_YOKE = frozenset({"light", "alarm"})
 _ALARM_CONDUCTORS = 3  # hot, neutral and the interconnect per 14/3 cable
 #: Table 314.16(B)(4), in³ per conductor by AWG (printed 2026-11-14; 18 and 16 AWG omitted).
@@ -142,7 +142,7 @@ def _loads(box: Any, circuits: dict[str, Any], types: dict[str, Any],
         gangs = box.gangs if len(members) == 1 else gang_count(product_type)
         if member.kind in _NO_YOKE:  # a luminaire or alarm hangs on the box, not a strap
             gangs = 0
-        end_fed = member.kind in _RECEPTACLES and loads.get(circuit.tag, 0) <= 1
+        end_fed = member.kind in RECEPTACLE_KIND_VALUES and loads.get(circuit.tag, 0) <= 1
         out.append(_Load(member.tag, circuit, GAUGE_BY_BREAKER_A.get(circuit.breaker_amps),
                          product_type, gangs, 1 if end_fed else 2,
                          _ALARM_CONDUCTORS if member.kind == "alarm" else None))
@@ -349,7 +349,7 @@ def nm_sleeve_ampacity(ctx: CheckContext) -> list[Finding]:
             out.append(unknown(_AMPS, f"{run.tag}: no circuit or no copper gauge for its "
                                       "breaker", tags, code=_AMPS_CODE))
             continue
-        cables = sum(1 if m.kind in _RECEPTACLES and loads.get(c.tag, 0) <= 1 else 2
+        cables = sum(1 if m.kind in RECEPTACLE_KIND_VALUES and loads.get(c.tag, 0) <= 1 else 2
                      for m, c in found)
         ccc = 2 * cables
         gauges = [GAUGE_BY_BREAKER_A[c.breaker_amps] for _m, c in found]

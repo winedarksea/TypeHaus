@@ -4,8 +4,7 @@ from __future__ import annotations
 
 from typehaus.checks._authoring import passed as _pass
 from typehaus.checks._authoring import unknown as _unknown
-from typehaus.checks.mep.electrical import _HABITABLE, _counts_toward_210_52
-from typehaus.checks.mep.electrical_code import _room_of
+from typehaus.checks.mep.electrical import HABITABLE, counts_toward_210_52, room_of
 from typehaus.checks.mep.electrical_counters import counter_findings
 from typehaus.checks.mep.electrical_wall_space import (
     definite_coverage_gaps,
@@ -136,7 +135,7 @@ def receptacle_spacing(ctx: CheckContext) -> list[Finding]:
     if not any(devices_by_storey.values()):
         return [_unknown(cid, "electrical not modeled")]
 
-    habitable = {occupancy.value for occupancy in _HABITABLE}
+    habitable = {occupancy.value for occupancy in HABITABLE}
     storey_rooms: dict[str, list] = {}
     for other in ctx.model.rooms:
         if len(axis_ring(other)) >= 3:
@@ -154,13 +153,13 @@ def receptacle_spacing(ctx: CheckContext) -> list[Finding]:
         perimeter = room_perimeter.perimeter_length(ring)
         positions = []
         for device in devices_by_storey.get(room.storey, []):
-            if not _counts_toward_210_52(ctx, device):
+            if not counts_toward_210_52(ctx, device):
                 continue
             xy = placed_xy(ctx.model, device)
             if xy is None:
                 continue
             # A receptacle on the wall's other face serves the room behind it, not this one.
-            owner = _room_of(ctx.model, device, Point(xy), storey_rooms.get(room.storey, ()),
+            owner = room_of(ctx.model, device, Point(xy), storey_rooms.get(room.storey, ()),
                              by_tag)
             if owner is None or owner.tag != room.tag:
                 continue

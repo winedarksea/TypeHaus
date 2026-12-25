@@ -16,7 +16,7 @@ a porch or deck (the engine's reading; the code gives no size).
 from __future__ import annotations
 
 from typehaus.checks._authoring import by_result
-from typehaus.checks.mep.electrical import _counts_toward_210_52
+from typehaus.checks.mep.electrical import counts_toward_210_52
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
 from typehaus.jurisdictions.books import NEC as NEC_BOOK
@@ -84,7 +84,7 @@ def balcony_deck_porch_receptacles(ctx: CheckContext) -> list[Finding]:
         serving = []
         for element in ctx.plan.all_elements():
             if (element.element_kind != "ElectricalDevice"
-                    or not _counts_toward_210_52(ctx, element, height_limit=False)):
+                    or not counts_toward_210_52(ctx, element, height_limit=False)):
                 continue
             xy, obj = placed_xy(model, element), objects.get(element.tag)
             if xy is None or obj is None or obj.z_m is None:

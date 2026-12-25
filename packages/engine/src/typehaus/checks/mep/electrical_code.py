@@ -1,8 +1,8 @@
 """CODE-tier electrical rules — NEC 210.8 GFCI and 210.12 AFCI protection.
 
-Kept apart from ``electrical.py``, which is five hundred lines of ADVISORY rules about
-layout quality (receptacle spacing, lighting controls, panel spaces, service load). What is
-here is different in kind: a missing GFCI is not a suggestion, it is the single most common
+Kept apart from the ADVISORY rules about layout quality (receptacle spacing, lighting
+controls, panel spaces, service load). What is here is different in kind: a missing GFCI is
+not a suggestion, it is the single most common
 electrical correction written on a residential rough-in, and it fails the inspection.
 """
 
@@ -11,6 +11,13 @@ from __future__ import annotations
 from typing import Any
 
 from typehaus.checks._authoring import by_result
+from typehaus.checks.mep.electrical import (
+    counts_as_a_125v_receptacle,
+    host_of,
+    pierces_a_wall,
+    room_of,
+    wall_barrier,
+)
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
 from typehaus.jurisdictions.books import NEC as NEC_BOOK
@@ -35,7 +42,6 @@ _SINK_REACH_M = 6 * 0.3048  # 210.8(A): within 6' of the top inside edge of a si
 # PIERCING that wall. Not zero: a receptacle's plan point sits on (and sometimes a fraction
 # of an inch inside) the wall face it is mounted to, and so does a fixture pushed against its
 # own wall. A real wall crossing is the wall's whole thickness.
-_PIERCE_TOL_M = 1 * 0.0254
 
 
 @check(Tier.CODE, "code.E3902_gfci_locations", requires=NEC_BOOK)
@@ -50,11 +56,11 @@ def gfci_locations(ctx: CheckContext) -> list[Finding]:
     """
     from shapely.geometry import Point
 
-    from typehaus.checks.code.residential._common import _storey_is_below_grade
     from typehaus.checks.mep.electrical_gfci_appliances import (
         appliance_receptacles,
         outdoor_outlets,
     )
+    from typehaus.resolve.finished_area import storey_below_grade
 
     cid, code = "code.E3902_gfci_locations", cite(NEC.GFCI_DWELLING)
     # Everything here is per storey. A plan-frame point test across the whole building puts
@@ -79,10 +85,10 @@ def gfci_locations(ctx: CheckContext) -> list[Finding]:
     for room in ctx.model.rooms:
         if len(axis_ring(room)) >= 3:
             rooms.setdefault(room.storey, []).append((room, axis_polygon(room)))
-    below_grade = {storey.tag: _storey_is_below_grade(ctx, storey)
+    below_grade = {storey.tag: storey_below_grade(ctx.plan, storey)
                    for storey in ctx.plan.storeys}
     sinks = _sink_points(ctx)
-    barriers = _wall_barrier(ctx)
+    barriers = wall_barrier(ctx)
     appliance, appliance_gaps = appliance_receptacles(ctx, devices)
 
     by_tag = {room.tag: room for room in ctx.model.rooms}
@@ -92,7 +98,7 @@ def gfci_locations(ctx: CheckContext) -> list[Finding]:
         if xy is None:
             continue  # hosted on a wall that was not built, which is its own ERROR
         point = Point(xy)
-        room = _room_of(ctx.model, device, point, rooms.get(storey_tag, ()), by_tag)
+        room = room_of(ctx.model, device, point, rooms.get(storey_tag, ()), by_tag)
         reasons = [r for r in (_why_gfci_required(ctx, device, room, point,
                                                   sinks.get(storey_tag, ()), below_grade,
                                                   barriers.get(storey_tag)),
@@ -160,9 +166,7 @@ def _is_a_gfci_receptacle(ctx: CheckContext, device) -> bool:
 
     A 240 V kind is a receptacle unless its type states a NEMA spec with no receptacle in it.
     """
-    from typehaus.checks.mep.electrical import _counts_as_a_125v_receptacle
-
-    if _counts_as_a_125v_receptacle(ctx, device):
+    if counts_as_a_125v_receptacle(ctx, device):
         return True
     if device.kind.value != "receptacle_240":
         return False
@@ -208,52 +212,6 @@ def _outdoor_consumers(ctx: CheckContext, barriers) -> dict[str, tuple[str, str]
 _WALL_HUNG_M = 2 * 0.0254  # a wall-hung unit's point may stand just off the wall face
 
 
-# How far outside a room's axis cell an UNHOSTED element may sit and still be in that room.
-# A wall-hosted one never reads this: its own face says which side it is on.
-_IN_ROOM_TOL_M = 0.5
-# How far past its host face a wall-mounted device is probed for the room it faces.
-_FACE_PROBE_M = 0.15
-
-
-def _room_of(model, device, point, storey_rooms, by_tag):
-    """The room this element is in: authored if it says, else the room its host face looks
-    into, else the axis cell covering (or nearest within tolerance of) its point.
-
-    A tolerance alone is wrong on a thick exterior wall: a receptacle on its outer face sits
-    inches off the room's axis cell and was counted indoors. ``getattr`` because the AFCI
-    rule walks every circuit consumer, and they share no base promising ``room``.
-    """
-    authored = getattr(device, "room", None)
-    if authored and authored in by_tag:
-        return by_tag[authored]
-    hosted = _host_of(model, device)
-    if hosted is not None:
-        wall, attachment = hosted
-        from shapely.geometry import Point
-
-        from typehaus.resolve.wall_hosting import face_frame
-
-        (x, y), _, (nx, ny) = face_frame(wall, attachment, None)
-        probe = Point(x + nx * _FACE_PROBE_M, y + ny * _FACE_PROBE_M)
-        return next((room for room, poly in storey_rooms if poly.covers(probe)), None)
-    covering = [room for room, poly in storey_rooms if poly.covers(point)]
-    if covering:
-        return covering[0]
-    near = [(poly.distance(point), room) for room, poly in storey_rooms]
-    if near:
-        distance, room = min(near, key=lambda pair: pair[0])
-        if distance <= _IN_ROOM_TOL_M:
-            return room
-    return None
-
-
-def _host_of(model, element):
-    """(wall, attachment) when ``element`` is wall-hosted on a resolved wall, else None."""
-    attachment = getattr(getattr(element, "location", None), "attachment", None)
-    wall = model.wall(attachment.wall_ref) if attachment is not None else None
-    return None if wall is None else (wall, attachment)
-
-
 def _why_gfci_required(ctx, device, room, point, sinks, below_grade, barrier) -> str | None:
     """The 210.8(A) item that puts this receptacle in scope, or None."""
     if room is None:
@@ -267,91 +225,11 @@ def _why_gfci_required(ctx, device, room, point, sinks, below_grade, barrier) ->
     for kind, item, what in (("sink", NEC.GFCI_SINK, "a sink"),
                              ("bathing", NEC.GFCI_TUB_SHOWER, "a bathtub or shower")):
         reach = [poly for poly, k in sinks if k == kind
-                 and not _pierces_a_wall(point, poly, barrier)]
+                 and not pierces_a_wall(point, poly, barrier)]
         near = min((point.distance(poly) for poly in reach), default=None)
         if near is not None and near <= _SINK_REACH_M:
             return f"{item} (within 6' of {what} — {near / .3048:.1f}')"
     return None
-
-
-def _pierces_a_wall(point: Any, sink: Any, barrier: Any) -> bool:
-    """True when a cord run straight from receptacle to sink would go THROUGH a wall.
-
-    ** 210.8(A)'s 6 ft is a CORD PATH, not a plan-frame straight line. ** NEC 210.8 is
-    explicit: the distance "shall be measured as the shortest path the supply cord of an appliance
-    connected to the receptacle would follow WITHOUT PIERCING a floor, wall, ceiling, or
-    fixed barrier." A receptacle in a bedroom 5'-4" from a vanity on the far side of the
-    bathroom wall was being written up for a sink it cannot reach with a cord at all.
-
-    Doors, doorways and windows are deliberately NOT barriers: the printed 2026 list is floor,
-    wall, ceiling and fixed barrier only (the opening clause left the code before 2026), so
-    ``_wall_barrier`` punches every through opening out of its wall; a blind niche stays wall.
-
-    The honest limit: when the straight line IS blocked, the real cord path is some longer
-    way round, and this returns True rather than computing it. So the check can under-report
-    a receptacle whose path around a doorway still comes in under 6 ft. Straight-line
-    distance is only ever a LOWER bound on that path, so nothing here reports a distance it
-    has not actually measured, which is the failure mode worth avoiding.
-    """
-    from shapely.geometry import LineString
-    from shapely.ops import nearest_points
-
-    if barrier is None or barrier.is_empty:
-        return False
-    # ``sink`` is a polygon, so the segment to test is the one to its NEAREST point — the
-    # same point ``point.distance(sink)`` reports against.
-    segment = LineString(nearest_points(point, sink))
-    if not segment.intersects(barrier):
-        return False
-    inside = segment.intersection(barrier)
-    return getattr(inside, "length", 0.0) > _PIERCE_TOL_M
-
-
-def _wall_barrier(ctx: CheckContext) -> dict[str, Any]:
-    """Per storey, the wall footprints a cord may not pass through, openings punched out."""
-    from shapely.geometry import LineString
-    from shapely.ops import substring
-
-    from typehaus.resolve.overlay import union_all
-
-    axes: dict[str, tuple[Any, float, str]] = {}
-    solids: dict[str, list[Any]] = {}
-    for wall in ctx.model.walls:
-        if len(wall.axis) < 2:
-            continue
-        axis = LineString(wall.axis)
-        if axis.length <= 0:
-            continue
-        axes[wall.tag] = (axis, wall.thickness_m, wall.storey)
-        solids.setdefault(wall.storey, []).append(
-            axis.buffer(wall.thickness_m / 2.0, cap_style=2))
-    holes: dict[str, list[Any]] = {}
-    for opening in ctx.model.openings:
-        host = getattr(opening, "host_wall", None)
-        entry = axes.get(host) if isinstance(host, str) else None
-        if entry is None:
-            continue
-        axis, thickness, storey = entry
-        centre = getattr(opening, "center_along_m", None)
-        width = getattr(opening, "width_m", None)
-        if centre is None or not width or getattr(opening, "depth_m", None) is not None:
-            continue
-        lo = max(0.0, centre - width / 2.0)
-        hi = min(axis.length, centre + width / 2.0)
-        if hi - lo <= 0:
-            continue
-        # Buffered by the full thickness, not half: the hole has to reach past both faces
-        # or a sliver of wall is left standing in the doorway.
-        holes.setdefault(storey, []).append(
-            substring(axis, lo, hi).buffer(thickness, cap_style=2))
-    out: dict[str, Any] = {}
-    for storey, parts in solids.items():
-        solid = union_all(parts)
-        cut = holes.get(storey)
-        if cut:
-            solid = solid.difference(union_all(cut))
-        out[storey] = solid
-    return out
 
 
 def _fixture_reach_kind(fixture_type: Any) -> str | None:
@@ -462,10 +340,10 @@ def afci_branch_circuits(ctx: CheckContext) -> list[Finding]:
             xy = placed_xy(ctx.model, element)
             if xy is None:
                 continue
-            room = _room_of(ctx.model, element, Point(xy), rooms.get(storey.tag, ()), by_tag)
+            room = room_of(ctx.model, element, Point(xy), rooms.get(storey.tag, ()), by_tag)
             if room is None:
                 # A hosted face that looks into no room is outdoors: out of 210.12's scope.
-                if _host_of(ctx.model, element) is None:
+                if host_of(ctx.model, element) is None:
                     unplaced.setdefault(circuit_tag, set()).add(element.tag)
             else:
                 served.setdefault(circuit_tag, set()).add(

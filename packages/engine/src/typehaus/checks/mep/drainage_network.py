@@ -53,11 +53,6 @@ from typehaus.checks.registry import CheckContext, Tier, check  # isort: skip
 _NON_SPATIAL_TARGETS = frozenset({DAYLIGHT})
 
 
-def _elements(ctx: CheckContext):
-    for storey in ctx.model.plan.storeys:
-        yield from ctx.model.plan.storey_elements(storey.tag)
-
-
 def _network(ctx: CheckContext):
     return build_network(ctx.model.plan)
 
@@ -190,7 +185,7 @@ def outfall_connection(ctx: CheckContext) -> list[Finding]:
     """
     cid = "drainage.outfall_connection"
     network = _network(ctx)
-    runs = {e.tag: e for e in _elements(ctx) if isinstance(e, FrenchDrain)}
+    runs = {e.tag: e for e in ctx.model.plan.all_elements() if isinstance(e, FrenchDrain)}
     leader_count, leader_findings = leader_arrivals(ctx, network)
     drain_count, drain_findings = area_drain_arrivals(ctx, network)
     if not runs and not leader_count and not drain_count:
@@ -198,7 +193,7 @@ def outfall_connection(ctx: CheckContext) -> list[Finding]:
 
     # A drywell's diameter is its shaft and a sump's is its pit; both are the footprint a
     # run has to land inside, so one branch serves both.
-    receivers = {e.tag: (e.position, e.diameter.meters / 2.0) for e in _elements(ctx)
+    receivers = {e.tag: (e.position, e.diameter.meters / 2.0) for e in ctx.model.plan.all_elements()
                  if isinstance(e, (Drywell, Sump))}
 
     out: list[Finding] = []
@@ -269,7 +264,7 @@ def trench_fall(ctx: CheckContext) -> list[Finding]:
     the water runs uphill, which is the mistake the field can neither see nor build.
     """
     cid = "drainage.trench_fall"
-    runs = [e for e in _elements(ctx) if isinstance(e, FrenchDrain)]
+    runs = [e for e in ctx.model.plan.all_elements() if isinstance(e, FrenchDrain)]
     if not runs:
         return [not_applicable(cid, "this plan authors no french drain")]
 
@@ -371,7 +366,7 @@ def tile_lead(ctx: CheckContext) -> list[Finding]:
 
     bodies = stone_bodies(ctx.model)
     footprints = receiver_footprints(ctx)
-    runs = [e for e in _elements(ctx) if isinstance(e, FrenchDrain)]
+    runs = [e for e in ctx.model.plan.all_elements() if isinstance(e, FrenchDrain)]
     network = _network(ctx)
 
     out: list[Finding] = []
