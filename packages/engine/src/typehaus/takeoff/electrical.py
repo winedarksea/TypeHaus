@@ -219,6 +219,12 @@ def backup_component_rows(model: ResolvedModel) -> list[dict[str, object]]:
 
     standard = model.plan.standard(BackupStandard)
     relay = standard.relay if standard else None
+    if standard is None and (surplus or placed["batteries"] or placed["inverters"]):
+        rows.append({
+            "component": "backup switching gear: not stated", "count": 0,
+            "basis": "no BackupStandard: the relay, contactor, power supply and UPS are "
+                     "neither counted nor priced",
+        })
     if surplus and relay:
         relay_circuits = [c for c in surplus
                           if c.breaker_amps <= relay.channel_amps and c.poles == 1]
