@@ -104,10 +104,12 @@ def test_the_only_nested_placements_are_openings_onto_an_identity_host(ifc_file)
     assert not off_origin, off_origin[:20]
 
 
-def test_each_storey_placement_is_its_own_elevation(ifc_file):
+def test_each_storey_placement_is_its_own_elevation(ifc_file, catlin_model_ro):
     """``diff/semantic.py`` reads storey placements — the one real consumer of a datum."""
     storeys = ifc_file.by_type(_ELEVATED)
-    assert storeys, "the catlin house has storeys"
+    authored = {s.tag: s.elevation.meters for s in catlin_model_ro.plan.storeys}
+    assert any(authored.values()), "a storey off the datum, or all zeros would pass"
+    assert {s.Name: s.Elevation for s in storeys} == pytest.approx(authored, abs=1e-9)
     for storey in storeys:
         matrix = placement_util.get_local_placement(storey.ObjectPlacement)
         assert matrix[0][3] == pytest.approx(0.0, abs=1e-9)
