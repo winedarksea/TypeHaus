@@ -72,7 +72,8 @@ CAST_WELL_ROW = WellConstructionRow(
     cast=CastWellSpec(
         concrete=_BASEMENT_WALL_MIX, footing_concrete=_FOOTING_MIX,
         slab_concrete=SALTED_EXTERIOR_MIX, vertical_bar=4, vertical_spacing=inch(40),
-        bar_centre_from_soil=inch(2.25), lintel_bars=(2, 4), jamb_bars=(1, 6)))
+        bar_centre_from_soil=inch(2.25), lintel_bars=(2, 4), jamb_bars=(1, 6),
+        bar_lap=inch(24), lintel_cover=inch(2)))
 
 WINDOW_WELL_ROWS = (
     WellConstructionRow(kind="segmental_block", material_ref="retaining-block",

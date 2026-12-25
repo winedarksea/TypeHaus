@@ -42,26 +42,13 @@ from typehaus.resolve.model import ResolvedModel, ResolvedWall
 #: the scale it chose (``dimension_rows``), because at 3/32" they overprinted.
 PLAN_RESERVATION_SCALE = 0.1875
 
-#: Wall layer functions that make up the face a builder pulls a tape to. Cladding, furring
-#: and finish stand outboard of it and move whenever the rainscreen does (catlin's face has
-#: moved three times in a month); the sheathing plane is the one the house is dimensioned
-#: from (houses/catlin/CLAUDE.md, "36'x36' at sheathing").
-#:
-#: **This is deliberately NOT face-of-stud, which is the general residential convention.**
-#: The permit-output work asked for that move and it is the wrong one *here*, for a reason
-#: specific to this model rather than to drafting practice: catlin's whole coordinate system
-#: is struck from the sheathing plane. Exterior walls carry ``alignment=face("sheathing-ext")``
-#: (decision #43), ``resolve/layout_lines.py`` phases every stud grid off it, every window
-#: station and every facade rule in the house guide is measured from it, and the headline
-#: dimension the owner and the drawings both use is 36'-0" AT SHEATHING. Dimensioning to
-#: face-of-stud would print 35'-11" on the sheet against 36'-0" everywhere else — a drawing
-#: that disagrees with its own model, which is worse than one that disagrees with a
-#: convention. The strings are already consistently one side (the outside), which is the
-#: other half of what the convention is actually protecting against.
-#:
-#: A house authored to a stud-face datum should set this to ``{"structure"}``; it is a
-#: per-model choice and the machinery already takes either.
-DIMENSION_FACE_FUNCTIONS = frozenset({"structure", "sheathing"})
+def dimension_face_functions(wall: ResolvedWall) -> frozenset[str]:
+    """Wall layers that make up the face a builder pulls a tape to.
+
+    The sheathing plane, unless the storey's ``vertical_datum`` (decision #43) is a stud face.
+    Cladding, furring and finish stand outboard and never count.
+    """
+    return frozenset({"structure"} if wall.stud_datum else {"structure", "sheathing"})
 
 # How far below a symbol's footprint its tag sits, so the label never covers the glyph.
 _LABEL_GAP_M = 0.08
@@ -228,7 +215,7 @@ def wall_face_bounds(walls: list[ResolvedWall]) -> tuple[float, float, float, fl
     ys: list[float] = []
     for wall in walls:
         for layer in wall.layers:
-            if layer.function not in DIMENSION_FACE_FUNCTIONS or len(layer.polygon) < 3:
+            if layer.function not in dimension_face_functions(wall) or len(layer.polygon) < 3:
                 continue
             xs.extend(point[0] for point in layer.polygon)
             ys.extend(point[1] for point in layer.polygon)

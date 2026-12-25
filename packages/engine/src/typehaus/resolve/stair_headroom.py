@@ -14,6 +14,8 @@ a stringer than through the headroom above it.
 
 from __future__ import annotations
 
+import math
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
@@ -185,3 +187,45 @@ def run_clearances(model: ResolvedModel, stair: Any, *, whole_landings: bool = F
                 if prism.tag not in out or clearance < out[prism.tag][0]:
                     out[prism.tag] = (clearance, high[1])
     return out
+
+
+_SAMPLE_STEP_M = 0.05
+_LATERAL_FRACTIONS = (0.0, 0.5, 1.0)
+
+
+def walk_samples(stations):
+    """Points ``(x, y, z)`` densely covering the sloped walking line between stations."""
+    for (a0, b0, z0), (a1, b1, z1) in zip(stations, stations[1:], strict=False):
+        span = max(math.hypot(a1[0] - a0[0], a1[1] - a0[1]),
+                   math.hypot(b1[0] - b0[0], b1[1] - b0[1]))
+        steps = max(1, math.ceil(span / _SAMPLE_STEP_M))
+        for step in range(steps + 1):
+            t = step / steps
+            ax, ay = a0[0] + (a1[0] - a0[0]) * t, a0[1] + (a1[1] - a0[1]) * t
+            bx, by = b0[0] + (b1[0] - b0[0]) * t, b0[1] + (b1[1] - b0[1]) * t
+            z = z0 + (z1 - z0) * t
+            for u in _LATERAL_FRACTIONS:
+                yield (ax + (bx - ax) * u, ay + (by - ay) * u, z)
+
+
+def worst_headroom(stair: Any, overhead: Any, runs: dict,
+                   here: Callable[[float, float], bool] = lambda _x, _y: True) -> tuple:
+    """``(worst, covered)`` for a flighted stair, at the points ``here``: ``worst`` is
+    ``(plumb clearance, what sets it, (x, y), walking z of a sample or None for a run)``;
+    ``covered`` is whether anything stands over the walk in plan. ``runs`` are the stair's
+    :func:`run_clearances`."""
+    from typehaus.resolve.stairs.walkline import headroom_stations
+
+    worst, covered = None, False
+    for stations in headroom_stations(stair).values():
+        for x, y, z in walk_samples(stations):
+            if not here(x, y):
+                continue
+            covered = covered or overhead.covers(x, y)
+            lowest = overhead.lowest_above(x, y, z)
+            if lowest is not None and (worst is None or lowest.z_m - z < worst[0]):
+                worst = (lowest.z_m - z, lowest.tag, (x, y), z)
+    for tag, (clearance, (x, y)) in runs.items():
+        if here(x, y) and (worst is None or clearance < worst[0]):
+            worst = (clearance, tag, (x, y), None)
+    return worst, covered

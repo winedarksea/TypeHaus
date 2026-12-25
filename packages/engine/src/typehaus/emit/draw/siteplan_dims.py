@@ -17,7 +17,7 @@ from typehaus.emit.draw.siteplan_annotate import (
 from typehaus.emit.draw.siteplan_facts import nearest_yard_wall
 from typehaus.emit.draw.siteplan_frame import shape_in, to_in
 from typehaus.emit.draw.siteplan_ground import BUILDING, SETBACK
-from typehaus.emit.draw.structural_common import feet_inches
+from typehaus.emit.draw.typography import made_ft_in_m
 from typehaus.model.project import Site
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
@@ -62,18 +62,18 @@ def setback_dims(c: Canvas, model: ResolvedModel, site: Site) -> None:
         c.line([to_in(p) for p in line], SETBACK, PROFILE, linetype="DASHED", soft=4.0)
         # Lettered near one end, inside the required yard or clear of a narrow one.
         inboard = 0.11 if need / M_PER_IN / c.per < 0.4 else -0.11
-        beside(c, *line, f"{(spec.label or 'YARD').upper()} SETBACK {feet_inches(need)} MIN.",
+        beside(c, *line, f"{(spec.label or 'YARD').upper()} SETBACK {made_ft_in_m(need)} MIN.",
                inboard, NOTE, SETBACK, spots=ALONG)
     for spec in site.setbacks:
         a, b = parcel[spec.edge % len(parcel)], parcel[(spec.edge + 1) % len(parcel)]
         if (wall := nearest_yard_wall(model, a, b)) is not None:
             foot = _project_onto_segment(wall[0], a, b)
-            dimension(c, to_in(foot), to_in(wall[0]), feet_inches(wall[1]))
+            dimension(c, to_in(foot), to_in(wall[0]), made_ft_in_m(wall[1]))
         edge = LineString([to_in(a), to_in(b)])
         if built:
             nearest = min(built, key=edge.distance)
             ends = _facing(c, edge, nearest)
-            dimension(c, *ends, feet_inches(math.dist(*ends) * M_PER_IN))
+            dimension(c, *ends, made_ft_in_m(math.dist(*ends) * M_PER_IN))
 
 
 def dimension(c: Canvas, p0, p1, text: str) -> None:
@@ -108,13 +108,13 @@ def footprint_dims(c: Canvas, built) -> None:
             inside = 0.12 if part.exterior.is_ccw else -0.12
             for a, b in zip(ring, ring[1:], strict=False):
                 if math.dist(a, b) >= _LEAST_EDGE_IN:
-                    beside_in(c, a, b, feet_inches(math.dist(a, b) * M_PER_IN), inside, TAG,
+                    beside_in(c, a, b, made_ft_in_m(math.dist(a, b) * M_PER_IN), inside, TAG,
                                BUILDING, (0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8))
     for i, one in enumerate(walled):
         for other in walled[i + 1:]:
             if 1.0 < one.distance(other) <= _WIDEST_GAP_IN:
                 ends = _facing(c, one, other)
-                dimension(c, *ends, feet_inches(math.dist(*ends) * M_PER_IN))
+                dimension(c, *ends, made_ft_in_m(math.dist(*ends) * M_PER_IN))
 
 
 def _facing(c: Canvas, one, other) -> tuple:
@@ -149,6 +149,6 @@ def drive_dim(c: Canvas, site: Site, shape) -> bool:
         parts = [p for p in getattr(across, "geoms", (across,)) if p.length > 60.0]
         if parts:
             ends = list(max(parts, key=lambda p: p.length).coords)
-            dimension(c, ends[0], ends[-1], feet_inches(math.dist(ends[0], ends[-1]) * M_PER_IN))
+            dimension(c, ends[0], ends[-1], made_ft_in_m(math.dist(ends[0], ends[-1]) * M_PER_IN))
             return True
     return False

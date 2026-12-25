@@ -22,7 +22,8 @@ from typehaus.emit.draw.foundation_marks import (
 )
 from typehaus.emit.draw.open_items import open_cell
 from typehaus.emit.draw.schedule_block import ScheduleTable
-from typehaus.emit.draw.structural_common import elevation_text, feet_inches, inches_text
+from typehaus.emit.draw.structural_common import elevation_text
+from typehaus.emit.draw.typography import inches_16th, made_ft_in_m
 from typehaus.model.rebar import is_reinforced
 from typehaus.resolve.assembly_material import structure_is_concrete
 from typehaus.resolve.concrete import concrete_spec_of
@@ -110,7 +111,7 @@ def _bar_text(bar: Any, kind: str) -> str:
     flat = kind in ("Pad", "Slab")
     name = _ROLE_WORDS.get(bar.role, (bar.role.capitalize(),) * 2)[flat]
     if bar.spacing is not None:
-        text = f"#{bar.bar} @ {inches_text(bar.spacing.inches)}"
+        text = f"#{bar.bar} @ {inches_16th(bar.spacing.inches)}"
     elif bar.count is not None and kind == "FoundationWall" and bar.role == "horizontal":
         text = f"{bar.count} rows of #{bar.bar}"
     elif bar.count is not None and kind in ("Footing", "Pad", "Slab"):
@@ -206,9 +207,9 @@ def _cover_text(spec: ReinforcementSpec, concrete: ConcreteSpec | None) -> str |
     """The element's own cover, else the mix's: a stem cast against earth buys cover the
     plant ticket knows nothing about."""
     if spec.cover is not None:
-        return inches_text(spec.cover.inches)
+        return inches_16th(spec.cover.inches)
     if concrete is not None and concrete.cover is not None:
-        return inches_text(concrete.cover.inches)
+        return inches_16th(concrete.cover.inches)
     return None
 
 
@@ -234,17 +235,17 @@ def column_reinforcement_schedule(model: ResolvedModel) -> ScheduleTable:
             counts = {resolved.get(post.tag, Counter())[bar.role] for post in posts}
             count = bar.count if bar.count is not None else (
                 counts.pop() if len(counts) == 1 and 0 not in counts else None)
-            text = (f"#{bar.bar} @ {inches_text(bar.spacing.inches)}"
+            text = (f"#{bar.bar} @ {inches_16th(bar.spacing.inches)}"
                     if bar.spacing is not None
                     else f"({count}) #{bar.bar}" if count is not None else f"#{bar.bar}")
             if bar.embedment is not None:
-                text += f", {inches_text(bar.embedment.inches)} into the pour below"
+                text += f", {inches_16th(bar.embedment.inches)} into the pour below"
             cells[bar.role] = text
         on = {marks.concrete[p.supported_by] for p in posts if p.supported_by in marks.concrete}
         concrete = concrete_spec_of(model.plan, posts[0].assembly)
         span = column_span(model, posts[0])
         rows.append((mark, column_size_text(posts[0]),
-                     feet_inches(span[1] - span[0]) if span else "—",
+                     made_ft_in_m(span[1] - span[0]) if span else "—",
                      elevation_text(span[1]) if span else "—", mark_list(on) or "—",
                      f"{concrete.fc_psi:,.0f} psi" if concrete is not None else open_cell(CONCRETE),
                      cells["vertical"], cells["ties"], cells["dowels"],

@@ -322,6 +322,18 @@ def _frame_to_plan(frame: str, site: Any, to_length):
     return to_xy
 
 
+class ZoningLimits(HausModel):
+    """What the lot's district allows, as the house states it. None: not stated."""
+
+    max_lot_coverage_pct: float | None = None
+    max_height_ft: float | None = None
+    accessory_max_height_ft: float | None = None        #: pitched: to mid-roof
+    accessory_max_height_flat_ft: float | None = None   #: flat or shed: to the top
+    #: Driveway and parking paving: the lesser of the share of the lot and the area.
+    max_paving_pct: float | None = None
+    max_paving_ft2: float | None = None
+
+
 def _ring_to_points(ring: list, to_xy) -> tuple[Point2D, ...]:
     pts = [to_xy(c[0], c[1]) for c in ring]
     # GeoJSON polygons repeat the first vertex to close the ring; the plan frame does not.
@@ -332,6 +344,7 @@ def _ring_to_points(ring: list, to_xy) -> tuple[Point2D, ...]:
 
 for _name, _obj in (
     ("MonthlyNormal", MonthlyNormal),
+    ("ZoningLimits", ZoningLimits),
     ("SubgradeModulus", SubgradeModulus),
     ("SoilBasis", SoilBasis),
     ("SoilParameters", SoilParameters),

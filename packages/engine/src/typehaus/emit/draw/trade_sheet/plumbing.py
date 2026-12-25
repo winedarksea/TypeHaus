@@ -10,7 +10,6 @@ from typehaus.emit.draw.lineweights import CUT, LIGHT, PROFILE
 from typehaus.emit.draw.plan_enlarged import enlarged_groups, room_group
 from typehaus.emit.draw.plumbingplan import (
     _governing_grade,
-    _nominal,
     _sleeves_for,
     build_plumbing_plan,
     run_storeys,
@@ -20,6 +19,7 @@ from typehaus.emit.draw.trade_sheet import glyphs, marks
 from typehaus.emit.draw.trade_sheet.hvac import equipment_word, machine_outline, machine_spots
 from typehaus.emit.draw.trade_sheet.place import Labels, along
 from typehaus.emit.draw.trade_sheet.sheet import Drawn, Plan, Trade, swatch
+from typehaus.emit.draw.typography import inches_16th
 from typehaus.emit.draw.view_index import view_index
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
@@ -270,7 +270,7 @@ def _connections(plan: Plan) -> list[tuple[str, ...]]:
             own = [r.diameter_m for r in house.pipe_runs
                    if r.system == system and fixture.tag in r.serves]
             if own:
-                size[system] = _nominal(min(own) / M_PER_IN)
+                size[system] = inches_16th(min(own) / M_PER_IN)
         if size:
             product = types.get(fixture.type_ref or "")
             rows.append((marks.fixture_word(product) if product else "Fixture",

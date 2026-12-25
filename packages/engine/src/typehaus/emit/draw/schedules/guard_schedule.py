@@ -11,10 +11,10 @@ from types import SimpleNamespace
 from shapely.geometry import LineString, Polygon
 
 from typehaus.emit.draw.elevation import FACE_NAMES
-from typehaus.emit.draw.plan_labels import inches_fraction, room_name
+from typehaus.emit.draw.plan_labels import room_name
 from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.schedules.opening_facts import NONE, product_name, short_name
-from typehaus.emit.draw.typography import feet_inches_8th
+from typehaus.emit.draw.typography import feet_inches_8th, inches_fraction
 from typehaus.emit.draw.view_index import view_index
 from typehaus.emit.draw.view_titles import sentence, storey_name, tag_words
 from typehaus.quantities import M_PER_FT, M_PER_IN
@@ -41,9 +41,10 @@ def in_text(length_m: float) -> str:
 
 def stair_name(model: ResolvedModel, stair) -> str:
     """``Basement to main floor``; a few steps on one level take their own word."""
-    if any(w.cast is not None and w.cast.steps_ref == stair.tag
-           for w in getattr(model, "window_wells", ())):
-        return "Sunken patio steps"
+    court = next((w for w in getattr(model, "window_wells", ())
+                  if w.cast is not None and w.cast.steps_ref == stair.tag), None)
+    if court is not None:
+        return f"{court.name} steps"
     if stair.storey != stair.to_storey:
         return f"{storey_name(stair.storey)} to {storey_name(stair.to_storey).lower()}"
     around = Polygon(stair.outline).representative_point()
@@ -157,7 +158,7 @@ def _largest_opening(model: ResolvedModel, railing, guards) -> float | None:
 
 
 def guard_rows(model: ResolvedModel) -> tuple[tuple[str, ...], ...]:
-    from typehaus.checks.guard_lines import guard_lines
+    from typehaus.resolve.guard_lines import guard_lines
     from typehaus.resolve.railings import guard_post_stations
 
     guards = {g.tag: g for g in guard_lines(model.plan)}

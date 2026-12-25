@@ -39,11 +39,11 @@ def portal_table(model: ResolvedModel, lines: Sequence[SheetLine]) -> ScheduleTa
     from typehaus.emit.draw.braced_wall_portal_bolts import bolt_cell, footed_panels
     from typehaus.emit.draw.framing_levels import jamb_studs
     from typehaus.emit.draw.framing_schedule import header_size, jamb_words, opening_words
-    from typehaus.emit.draw.structural_common import feet_inches
+    from typehaus.emit.draw.typography import made_ft_in_m
 
     footed = footed_panels(model, lines)
     rows = [(opening_words(model, [p.frame.opening]), " and ".join(p.panels),
-             header_size(p.frame.header), feet_inches(p.frame.header.length_m),
+             header_size(p.frame.header), made_ft_in_m(p.frame.header.length_m),
              "Over the panels" if p.frame.over else "At the jack studs",
              jamb_words(jamb_studs(p.frame.wall, p.frame.header)), bolt_cell(footed, p.panels),
              open_cell(portal_key(p.line.mark)))

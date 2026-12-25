@@ -25,6 +25,7 @@ from typehaus.model.site import (
     StreetFrontage,
     SubgradeModulus,
     UtilityLine,
+    ZoningLimits,
 )
 from typehaus.quantities import Angle, Length, Point2D, Temperature, deg
 
@@ -54,6 +55,8 @@ class Site(HausModel):
     # Frost depth stated for this lot. The deeper of this and the place's governs, so it can
     # raise the adopted depth and never lower it (``checks/soil.governing_frost_depth_in``).
     frost_depth: Length | None = None
+    # Design air-freezing index for IRC R403.3, in degree-days F. None: not stated.
+    air_freezing_index_f_days: float | None = None
     # Design wind, the same kind of fact as the snow load above: a jurisdictional figure and
     # two site observations, not anything the model can derive.
     #
@@ -129,6 +132,7 @@ class Site(HausModel):
     pin: str | None = None  # county parcel identification number
     legal_description: str | None = None
     zoning_district: str | None = None  # St Paul post-Ord. 23-43: "RL" | "H1" | "H2"
+    zoning_limits: ZoningLimits | None = None   # None: no limit is printed
     # Where the parcel ring came from. ``None`` means nobody has said, which is a different
     # and worse answer than an honest "placeholder": the drawing then cannot mark itself.
     # ``"survey"`` is the only value a permit set may print without a caveat, and it earns

@@ -14,7 +14,6 @@ import re
 
 from typehaus.emit.draw.opening_level import basis_words, opening_level
 from typehaus.emit.draw.schedule_block import ScheduleBlock
-from typehaus.emit.draw.schedules.paged_tables import write_tables
 from typehaus.emit.draw.typography import feet_inches_8th, level_feet_inches
 from typehaus.model.enums import DoorOperation
 from typehaus.quantities import M_PER_IN
@@ -81,12 +80,6 @@ def measured(model: ResolvedModel, openings, columns: tuple[str, ...]) -> tuple[
     return tuple(name.replace(" {floor}", f"\u00a0{floor}") for name in columns)
 
 
-def _write_opening_schedule(pdf, model: ResolvedModel, number: str, name: str,
-                            kinds: str = "all", *, page: int = 0) -> None:
-    """One page of A-601 / A-602; ``number`` is this page's own (``A-601.1``)."""
-    write_tables(pdf, model, number, name, opening_tables(model, kinds), page)
-
-
 def mark_key(mark: str | None) -> tuple:
     """``D2`` < ``D10`` < ``D13a``; unmarked openings last."""
     if not mark:
@@ -114,11 +107,11 @@ def undercut_text(sizing, spec) -> str:
     """``3/4" cut 3/8"``: the hung undercut and the site cut; ``—`` for an unhung leaf."""
     if sizing is None or sizing.undercut_m <= 0 or getattr(spec, "exterior", False):
         return "—"
-    from typehaus.emit.draw.structural_common import inches
+    from typehaus.emit.draw.typography import inches_16th_m
 
-    text = inches(sizing.undercut_m)
+    text = inches_16th_m(sizing.undercut_m)
     if sizing.leaf_cut_m > 1e-4:
-        text += f" cut {inches(sizing.leaf_cut_m)}"
+        text += f" cut {inches_16th_m(sizing.leaf_cut_m)}"
     return text + (" sealed" if getattr(spec, "bottom_seal", False) else "")
 
 

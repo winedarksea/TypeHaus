@@ -16,9 +16,9 @@ from typehaus.checks.structural._r602_sheathing_nailing import (
 from typehaus.checks.structural.portal_frames import PORTAL
 from typehaus.emit.draw.braced_wall_portals import portal_key
 from typehaus.emit.draw.open_items import OpenItem, open_cell
-from typehaus.emit.draw.plan_labels import inches_fraction
 from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.section_keys import _words
+from typehaus.emit.draw.typography import inches_fraction
 from typehaus.hardware.catalog import hardware_by_model
 from typehaus.resolve.model import ResolvedModel
 

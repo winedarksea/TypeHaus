@@ -15,7 +15,6 @@ from typing import TYPE_CHECKING
 from typehaus.emit.draw.open_items import DUE, STAGES, OpenItem, one_row, register
 from typehaus.emit.draw.print_report import report
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
-from typehaus.emit.draw.schedules.paged_tables import write_tables
 from typehaus.emit.draw.view_index import ViewIndex, printed_index, sheet_runs, view_index
 
 if TYPE_CHECKING:
@@ -158,9 +157,5 @@ def count_line() -> str:
         f"{first} due before permit" if first else "", f"See {where}" if where else "")))
 
 
-def write_register(pdf, model: ResolvedModel, number: str, name: str, *, page: int = 0) -> None:
-    write_tables(pdf, model, number, name, register_blocks(model), page)
-
-
 __all__: Sequence[str] = ("Hold", "Register", "TITLE", "VIEW", "count_line", "numbered",
-                          "register_blocks", "write_register")
+                          "register_blocks")

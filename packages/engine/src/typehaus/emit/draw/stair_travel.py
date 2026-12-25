@@ -57,6 +57,18 @@ _STAIR_LABEL_GAP_M = TEXT_PT * model_in_per_pt(PLAN_RESERVATION_SCALE) * M_PER_I
 _LABEL_NEIGHBOUR_REACH_M = 0.5
 
 
+#: The tag suffixes of one flight's travel line and the two marks on its ends.
+_TRAVEL, _ARROW, _START = "-travel", "-arrow", "-start"
+
+
+def split_travel(nodes) -> tuple[list[Polyline], list[Polyline]]:
+    """``(linework, travel lines)`` of a stair drawing's polylines, the arrow and start mark
+    dropped: for a drawing that letters its own."""
+    lines = [n for n in nodes if isinstance(n, Polyline)]
+    return ([n for n in lines if not (n.tag or "").endswith((_TRAVEL, _ARROW, _START))],
+            [n for n in lines if (n.tag or "").endswith(_TRAVEL)])
+
+
 def _interpolate_mid(lo, hi, z: float) -> Pt:
     """Plan midpoint where the walk route crosses elevation ``z``."""
     (a0, b0, z0), (a1, b1, z1) = lo, hi
@@ -107,7 +119,7 @@ def emit_travel(b: SceneBuilder, stair, storey: str, path: list[Pt], route,
     dropped at the well's representative point lands squarely on.
     """
     b.add(Polyline(points=tuple(_in(point) for point in path), layer="A-STAIR",
-                   lineweight=CUT, uid=stair.uid, tag=f"{stair.tag}-travel"))
+                   lineweight=CUT, uid=stair.uid, tag=stair.tag + _TRAVEL))
     head, tail = (path[-1], path[-2]) if _ARROW_AT == "ascending" else (path[0], path[1])
     _emit_arrowhead(b, stair, head, tail)
     start, next_point = (path[0], path[1]) if _ARROW_AT == "ascending" \
@@ -141,7 +153,7 @@ def _emit_arrowhead(b: SceneBuilder, stair, head: Pt, tail: Pt) -> None:
         bx, by = ux * cos - uy * sin, ux * sin + uy * cos
         barbs.append((head[0] - bx * size, head[1] - by * size))
     b.add(Polyline(points=(_in(barbs[0]), _in(head), _in(barbs[1])), layer="A-STAIR",
-                   lineweight=CUT, uid=stair.uid, tag=f"{stair.tag}-arrow"))
+                   lineweight=CUT, uid=stair.uid, tag=stair.tag + _ARROW))
 
 
 def _emit_start_tick(b: SceneBuilder, stair, start: Pt, toward: Pt, width: float) -> None:
@@ -153,7 +165,7 @@ def _emit_start_tick(b: SceneBuilder, stair, start: Pt, toward: Pt, width: float
     px, py = -dy / run * half, dx / run * half
     b.add(Polyline(points=(_in((start[0] - px, start[1] - py)),
                            _in((start[0] + px, start[1] + py))), layer="A-STAIR",
-                   lineweight=CUT, uid=stair.uid, tag=f"{stair.tag}-start"))
+                   lineweight=CUT, uid=stair.uid, tag=stair.tag + _START))
 
 
 def _straight_runs(path: list[Pt]) -> list[tuple[Pt, Pt]]:

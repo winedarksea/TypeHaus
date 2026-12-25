@@ -10,9 +10,8 @@ from __future__ import annotations
 from typehaus.checks._authoring import failed, not_applicable, passed, unknown
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
-from typehaus.model.enums import LayerFunction
-from typehaus.model.spatial import Roof
 from typehaus.resolve.ice_barrier import ice_barrier_reach_m
+from typehaus.resolve.roof_code_facts import shingle_roofs
 from typehaus.resolve.roof_geometry import roof_slope_factor
 from typehaus.resolve.roof_vent_paths import roofing_standard
 
@@ -23,30 +22,6 @@ _IN = 0.0254
 # IRC 2018 Table R905.2.4.1: (V_ult ceiling, D7158 classes, D3161 classes).
 _WIND_ROWS = ((116, "DGH", "ADF"), (129, "GH", "ADF"), (142, "GH", "F"), (155, "GH", "F"),
               (194, "H", "F"))
-
-
-def _shingle_roofs(ctx: CheckContext):
-    """``([(plan roof, resolved roof, shingle spec, deck m), ...], [unresolved roof tag])``."""
-    library = ctx.plan.library
-    resolved = {r.tag: r for r in ctx.model.roofs}
-    out, unread = [], []
-    for roof in ctx.plan.all_elements():
-        if not isinstance(roof, Roof) or roof.tag not in resolved:
-            continue
-        assembly = library.resolve_assembly(roof.assembly) if roof.assembly else None
-        if assembly is None:
-            unread.append(roof.tag)
-            continue
-        layers = assembly.layers
-        spec = next((getattr(library.material(lay.material_ref), "shingle", None)
-                     for lay in layers
-                     if getattr(library.material(lay.material_ref), "shingle", None)), None)
-        if spec is None:
-            continue
-        deck = next((lay.thickness.meters for lay in layers
-                     if lay.function is LayerFunction.SHEATHING), None)
-        out.append((roof, resolved[roof.tag], spec, deck))
-    return out, unread
 
 
 def _close(cid: str, code: str, out: list[Finding], unread: list[str]) -> list[Finding]:
@@ -64,7 +39,7 @@ def _rise(resolved) -> float:
 def shingle_slope(ctx: CheckContext) -> list[Finding]:
     """R905.2.2: 2:12 minimum; under 4:12 takes two underlayment plies."""
     code, standard = "IRC R905.2.2", roofing_standard(ctx.plan)
-    out, (roofs, unread) = [], _shingle_roofs(ctx)
+    out, (roofs, unread) = [], shingle_roofs(ctx.model)
     for roof, resolved, _spec, _deck in roofs:
         rise = _rise(resolved)
         if rise < 2.0 - 1e-6:
@@ -87,7 +62,7 @@ def shingle_slope(ctx: CheckContext) -> list[Finding]:
 def ice_barrier(ctx: CheckContext) -> list[Finding]:
     """R905.1.2: 24" inside the exterior wall line; from 8:12, also 36" up from the eave."""
     code, standard = "IRC R905.1.2", roofing_standard(ctx.plan)
-    out, (roofs, unread) = [], _shingle_roofs(ctx)
+    out, (roofs, unread) = [], shingle_roofs(ctx.model)
     for roof, resolved, _spec, _deck in roofs:
         tags = (roof.tag,)
         if standard is None or not standard.ice_barrier_material:
@@ -123,7 +98,7 @@ def shingle_wind_class(ctx: CheckContext) -> list[Finding]:
     code = "IRC R905.2.4.1"
     site = getattr(ctx.plan.project, "site", None)
     speed = getattr(site, "design_wind_speed_mph", None)
-    out, (roofs, unread) = [], _shingle_roofs(ctx)
+    out, (roofs, unread) = [], shingle_roofs(ctx.model)
     for roof, _resolved, spec, _deck in roofs:
         tags = (roof.tag,)
         row = None if speed is None else next((r for r in _WIND_ROWS if speed <= r[0]), None)
@@ -148,7 +123,7 @@ def shingle_wind_class(ctx: CheckContext) -> list[Finding]:
 def shingle_fasteners(ctx: CheckContext) -> list[Finding]:
     """R905.2.5/.6: 12 ga shank, 3/8" head, 3/4" into or through the deck, 4+ per shingle."""
     code = "IRC R905.2.5, R905.2.6"
-    out, (roofs, unread) = [], _shingle_roofs(ctx)
+    out, (roofs, unread) = [], shingle_roofs(ctx.model)
     for roof, _resolved, spec, deck in roofs:
         tags = (roof.tag,)
         values = (spec.nails_per_shingle, spec.nail_shank_in, spec.nail_head_in,

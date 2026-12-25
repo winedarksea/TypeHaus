@@ -362,7 +362,8 @@ def test_e601_tables_stay_inside_the_frame(catlin_model_ro, paper):
     """The backup component table once sat over the title block."""
     import matplotlib.pyplot as plt
 
-    from typehaus.emit.draw.schedules.electrical import _write_panel_schedule
+    from typehaus.emit.draw.schedules.paged_tables import write_tables
+    from typehaus.emit.draw.schedules.panels import panel_tables
     from typehaus.emit.draw.sheet_geometry import content_box
     from typehaus.emit.draw.sheet_writer import set_paper
 
@@ -382,7 +383,8 @@ def test_e601_tables_stay_inside_the_frame(catlin_model_ro, paper):
                 drawn.append(seal.contains(box.x0, box.y0) and seal.contains(box.x1, box.y1))
 
     with set_paper(paper):
-        _write_panel_schedule(_Pdf(), catlin_model_ro, "E-601", "Panel schedule")
+        write_tables(_Pdf(), catlin_model_ro, "E-601", "Panel schedule",
+                     panel_tables(catlin_model_ro))
     plt.close("all")
     assert drawn and all(drawn)
 

@@ -16,7 +16,6 @@ import re
 from collections import Counter
 from collections.abc import Iterable
 from dataclasses import dataclass, replace
-from types import SimpleNamespace
 
 from shapely.geometry import LineString, Point, box
 
@@ -38,6 +37,7 @@ from typehaus.emit.draw.model_memo import memo
 from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.view_index import view_index
 from typehaus.quantities import M_PER_IN
+from typehaus.resolve.garage_separation import lining_walls, separating_walls
 from typehaus.resolve.model import ResolvedModel, ResolvedWall
 from typehaus.takeoff.stone_pieces import inches_text
 
@@ -156,13 +156,7 @@ def _board(library, layers) -> str:
 
 def lining_wall(model: ResolvedModel, wall: ResolvedWall) -> ResolvedWall | None:
     """The lining wall that stands against ``wall``."""
-    line, reach = LineString(wall.axis), wall.thickness_m + 0.05
-    for other in model.walls:
-        assembly = model.plan.library.resolve_assembly(other.assembly) if other.assembly else None
-        if getattr(assembly, "role", None) == "lining" and LineString(other.axis).intersection(
-                line.buffer(reach, cap_style=2)).length > 0.5:
-            return other
-    return None
+    return next(iter(lining_walls(model, wall)), None)
 
 
 def _lining(model: ResolvedModel, wall: ResolvedWall) -> str:
@@ -172,16 +166,10 @@ def _lining(model: ResolvedModel, wall: ResolvedWall) -> str:
 
 def parting_walls(model: ResolvedModel) -> frozenset[str]:
     """Walls with a garage on one side and the dwelling on the other (IRC R302.6)."""
-    from typehaus.checks.code.mn_residential.fire_separation import (
-        _dwelling_rooms,
-        _separating_walls,
-    )
-
-    ctx, found = SimpleNamespace(model=model, plan=model.plan), set()
+    found = set()
     for room in model.rooms:
         if str(room.occupancy) == "garage" and len(room.clear_face) >= 3:
-            found |= {w.tag for w, _room in _separating_walls(ctx, room,
-                                                              _dwelling_rooms(ctx, room))}
+            found |= {w.tag for w, _room in separating_walls(model, room)}
     return frozenset(found)
 
 

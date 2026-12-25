@@ -54,6 +54,8 @@ class Slab(Element):
     Like a FloorSystem it may own FloorOpenings (the catlin main deck is a 9"
     slab with a stair hole)."""
 
+    #: What plans call this surface; None derives a word from its use.
+    printed_name: str | None = None
     outline: tuple[Point2D, ...]
     thickness: Length
     assembly: str | None = None

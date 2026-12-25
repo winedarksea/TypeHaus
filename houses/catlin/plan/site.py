@@ -71,6 +71,7 @@ from typehaus import (
     SubgradeModulus,
     UtilityKind,
     UtilityLine,
+    ZoningLimits,
     deg,
     degF,
     ft,
@@ -207,6 +208,8 @@ SITE = Site(
     # Flat-roof Pf = 0.7 x 50 = 35 psf at the fully-exposed heated defaults; the roof
     # framing sheet prints that load case from this number.
     ground_snow_load_psf=50.0,
+    # Air-freezing index, IRC Figure R403.3(2): the frost-protection tables are read at it.
+    air_freezing_index_f_days=3000.0,
     # Design wind. **MN Rules 1309.0301**, the state's amendment to IRC Table R301.2(1),
     # read 2026-08-30 at revisor.mn.gov: "ULTIMATE DESIGN WIND SPEED (mph) — 115",
     # "TOPOGRAPHIC EFFECTS — YES (in accordance with Section R301.2.1.5)", and "Wind exposure
@@ -244,6 +247,11 @@ SITE = Site(
     # empty row on the cover is a gap a reviewer can see, a made-up parcel number is not.
     address="LOT TBD - Saint Paul, Ramsey County, MN",
     zoning_district="H1",
+    # Saint Paul Ord. 23-43: H1 coverage and height; accessory heights 63.501(d); driveway and
+    # parking paving the lesser of 15% of the lot and 1,000 sf.
+    zoning_limits=ZoningLimits(max_lot_coverage_pct=45.0, max_height_ft=35.0,
+                               accessory_max_height_ft=18.0, accessory_max_height_flat_ft=15.0,
+                               max_paving_pct=15.0, max_paving_ft2=1000.0),
     # The one field that makes every dimension on C-101 honest. "plat" says the owner has
     # STATED the lot's dimensions (50' x 133') off a record, and that nobody has certified
     # them: `code.site_parcel_is_surveyed` reports UNKNOWN, not PASS. It becomes "survey"

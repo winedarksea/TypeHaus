@@ -480,7 +480,7 @@ def test_a_slat_screen_can_be_the_guard_and_is_graded_on_its_own_gap():
     derivations can close an edge with it) and it must carry its ``clear_gap`` through as the
     sphere dimension (so it is graded on a number it already states, not on the claim).
     """
-    from typehaus.checks.guard_lines import guard_lines
+    from typehaus.resolve.guard_lines import guard_lines
     from typehaus.model.screens import SlatScreen
     from typehaus.quantities import ft, inch, pt
 

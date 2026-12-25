@@ -16,7 +16,6 @@ from __future__ import annotations
 from typehaus.emit.draw import section_sheet_metal as sheet_metal
 from typehaus.emit.draw.lineweights import REFERENCE
 from typehaus.emit.draw.palette import aia_layer, library_hatch
-from typehaus.emit.draw.plan_labels import inches_fraction
 from typehaus.emit.draw.scene import Frame, Hatch, Polyline, Scene, SceneBuilder, Text
 from typehaus.emit.draw.section_cavity import (
     emit_roof_cavity,
@@ -45,6 +44,7 @@ from typehaus.emit.draw.section_members import (
     emit_framing_cuts,
 )
 from typehaus.emit.draw.section_rim import emit_rim_foam
+from typehaus.emit.draw.typography import inches_fraction
 from typehaus.model.views import Slice
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.coatings import is_coating
@@ -191,12 +191,7 @@ def build_annotated_section(model: ResolvedModel, view: Slice, frame: Frame | No
     )
     from typehaus.emit.draw.section_keys import block_lines, section_blocks, section_keys
     from typehaus.emit.draw.section_poche import present
-    from typehaus.emit.draw.section_stone import (
-        bed_depths,
-        course_lines,
-        drain_stone,
-        to_the_stone,
-    )
+    from typehaus.emit.draw.section_stone import bed_depths, course_lines, drain_stone, to_the_stone
 
     view = to_the_stone(model, view)
     plane = section_plane(view)
@@ -372,10 +367,6 @@ def _emit_solid_cut(b, model, solid, plane: CutPlane, crop) -> None:
     straight through it), and the material is the resolver's ``catalog.material_ref``
     instead of a blanket "concrete". Sheet metal in a cut through an Image II eave skips this
     for ``section_sheet_metal``'s filled, lap-ordered pass.
-
-    ** OPEN, 2026-09-15: THE PATTERN HERE IS THE RAW MATERIAL REF. ** ``ir._hatch_defs``
-    publishes seven names, so any other tag draws UNHATCHED. ``palette.detail_hatch`` fixes it
-    (two lines) but moves 212 golden fields (spf -> lumber, ...): a drawing change of its own.
     """
     element = model.geometry.by_uid(solid.uid)
     # A return's paint skin is a viewer's film, never a cut solid (resolve/coatings.py).
@@ -392,8 +383,9 @@ def _emit_solid_cut(b, model, solid, plane: CutPlane, crop) -> None:
     for part in element.parts:
         material = (part.catalog.material_ref if part.catalog is not None and not backfill
                     else None)
-        pattern = (library_hatch(model.plan.library, material, "insulation")
-                   if tub_insulation else material)
+        # An unresolved tag stays the pattern, so its fill still prints.
+        pattern = library_hatch(model.plan.library, material,
+                                "insulation" if tub_insulation else None) or material
         for profile in slice_part(part, plane):
             band = profile_band(profile)
             if band is None:

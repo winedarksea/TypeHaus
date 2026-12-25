@@ -8,9 +8,10 @@ from collections.abc import Iterable
 from typehaus.emit.draw.foundation_marks import foundation_marks, mark_list, mark_order
 from typehaus.emit.draw.foundation_schedule import _layer_thickness
 from typehaus.emit.draw.model_memo import memo
-from typehaus.emit.draw.plan_labels import inches_fraction, room_name
+from typehaus.emit.draw.plan_labels import room_name
 from typehaus.emit.draw.schedules.opening_facts import NONE, product_name, short_name
 from typehaus.emit.draw.sheet_style import us_spelling
+from typehaus.emit.draw.typography import inches_fraction
 from typehaus.emit.draw.view_titles import _assembly_words, roof_name, sentence, storey_name
 from typehaus.resolve.model import ResolvedModel, ResolvedRoom
 

@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 
 from typehaus.emit.draw.detail_components.stack_dimensions import dim_text
-from typehaus.emit.draw.plan_labels import inches_fraction
+from typehaus.emit.draw.typography import inches_fraction
 from typehaus.emit.draw.view_titles import _NOMINAL
 from typehaus.model.assembly import PartitionLayout
 from typehaus.model.enums import LayerFunction

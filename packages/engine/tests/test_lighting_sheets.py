@@ -132,17 +132,17 @@ def test_psu_leader_connects_a_run_to_its_shared_supply(catlin_model):
     psu_labels = [node for node in scene.nodes if isinstance(node, Text) and node.content == "PSU"]
     supplies = {r.psu_ref for r in catlin_model.light_runs if r.storey == "main"}
     assert len(supplies) == 8
-    # A driver feeding a derived 24 V lead (decision #137) is tagged "DRV <tag>", or counted
-    # in its bank's one label ("DRV x4 / CTRL x4"), not "PSU": one per supply either way.
+    # A driver feeding a derived 24 V lead (decision #137) is labelled with its mark ("DR8"), or
+    # counted in its bank's one label ("DRV x4 / CTRL x4"), not "PSU": one per supply either way.
     import re
 
-    def counted(kind):
+    def counted(kind, mark):
         return sum(int(m.group(1)) if (m := re.search(kind + r" x(\d+)", n.content)) else
-                   n.content.startswith(kind + " ")
+                   bool(re.fullmatch(mark + r"\d+", n.content))
                    for n in scene.nodes if isinstance(n, Text))
     # 9 since 2026-11-21: the laundry bar is line voltage, its PureEdge supply gone.
-    assert len(psu_labels) + counted("DRV") == 9, "incl. the pantry jambs"
-    assert counted("CTRL") == 4
+    assert len(psu_labels) + counted("DRV", "DR") == 9, "incl. the pantry jambs"
+    assert counted("CTRL", "LC") == 4
 
 
 def test_switch_legs_are_dashed_and_only_drawn_where_both_ends_are_on_the_sheet(catlin_model):

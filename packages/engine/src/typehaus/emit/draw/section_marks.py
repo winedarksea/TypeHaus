@@ -133,7 +133,9 @@ Mark = tuple[tuple[str, ...], list[Pt]]   #: wordings, longest first, and places
 
 # --- the eave -----------------------------------------------------------------------------
 def _eave_marks(model: ResolvedModel, plane: CutPlane, cut: Cut) -> Iterator[Mark]:
-    from typehaus.emit.draw.roof_tables import footprint_box, roof_length, roof_overhangs
+    from typehaus.emit.draw.roof_dimensions import footprint_box
+    from typehaus.emit.draw.roof_tables import roof_length
+    from typehaus.resolve.roof_overhangs import roof_overhangs
 
     sides = ("west", "east") if plane.axis == "x" else ("south", "north")
     for roof in model.roofs:

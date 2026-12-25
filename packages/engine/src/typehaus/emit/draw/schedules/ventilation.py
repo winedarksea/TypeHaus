@@ -20,7 +20,6 @@ from typehaus.emit.draw.schedules.energy_items import (
     VENTILATION,
 )
 from typehaus.emit.draw.schedules.opening_facts import NONE, plain
-from typehaus.emit.draw.schedules.paged_tables import write_tables
 from typehaus.emit.draw.view_titles import sentence, storey_name
 from typehaus.resolve.model import ResolvedModel
 
@@ -52,11 +51,6 @@ def ventilation_blocks(model: ResolvedModel,
     ]
     table = open_items_table(model, _open_items(model, vent, prefs, gaps))
     return [*blocks, table] if table is not None else blocks
-
-
-def _write_ventilation_sheet(pdf, model: ResolvedModel, number: str, name: str,
-                             preferences: Preferences | None = None, *, page: int = 0) -> None:
-    write_tables(pdf, model, number, name, ventilation_blocks(model, preferences), page)
 
 
 def _open_items(model: ResolvedModel, vent, prefs: Preferences,

@@ -12,7 +12,6 @@ from dataclasses import replace
 from typehaus.emit.draw.open_items import OpenItem, item_ref, open_cell, open_items_table
 from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.schedules.energy_items import MANUAL_J
-from typehaus.emit.draw.schedules.paged_tables import write_tables
 from typehaus.emit.draw.trade_sheet import marks
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
@@ -262,11 +261,6 @@ def duct_part_tables(model: ResolvedModel) -> list[ScheduleTable]:
     return [_sized(t) for t in tables if t.rows]
 
 
-def write_duct_parts(pdf, model: ResolvedModel, number: str, name: str, *,
-                     page: int = 0) -> None:
-    write_tables(pdf, model, number, name, duct_part_tables(model), page)
-
-
 def mechanical_tables(model: ResolvedModel) -> list[ScheduleTable]:
     ducts = duct_rows(model)
     tables = [
@@ -289,8 +283,3 @@ def mechanical_tables(model: ResolvedModel) -> list[ScheduleTable]:
     ]
     gaps = open_items_table(model, _open_items(model))
     return [*(_sized(t) for t in tables if t.rows), *([gaps] if gaps is not None else [])]
-
-
-def write_mechanical_schedule(pdf, model: ResolvedModel, number: str, name: str, *,
-                              page: int = 0) -> None:
-    write_tables(pdf, model, number, name, mechanical_tables(model), page)

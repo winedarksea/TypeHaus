@@ -19,13 +19,7 @@ import math
 
 from typehaus.emit.draw._shared import to_in as _in
 from typehaus.emit.draw.lineweights import CUT, LIGHT, PROFILE
-from typehaus.emit.draw.scene import (
-    ArchDimension,
-    NamedPoint,
-    Polyline,
-    SceneBuilder,
-    Text,
-)
+from typehaus.emit.draw.scene import ArchDimension, NamedPoint, Polyline, SceneBuilder, Text
 from typehaus.emit.draw.schedule_block import (
     CHARACTER_WIDTH_RATIO,
     SCHEDULE_TEXT_HEIGHT_IN,
@@ -36,17 +30,14 @@ from typehaus.emit.draw.schedule_block import (
     block_origin_right_of,
     metrics_for,
 )
-from typehaus.emit.draw.site_metrics import (
-    FT_PER_M,
-    coverage_table,
-    lot_line_dimensions,
-)
+from typehaus.emit.draw.site_metrics import FT_PER_M, coverage_table, lot_line_dimensions
 from typehaus.emit.draw.siteplan_labels import add_line_label, add_point_label
 from typehaus.emit.draw.siteplan_topo import topography_notes
-from typehaus.emit.draw.structural_common import feet_inches
-from typehaus.emit.draw.typography import DIM_TEXT_PT, TEXT_PT
+from typehaus.emit.draw.trade_sheet.marks import names_by_tag, plain
+from typehaus.emit.draw.typography import DIM_TEXT_PT, TEXT_PT, made_ft_in_m
 from typehaus.model.project import Site
 from typehaus.resolve.model import ResolvedModel
+from typehaus.resolve.setbacks import setback_points
 
 # AIA civil layers for the annotation this module adds. The parcel ring, setbacks and
 # topography already have theirs in ``siteplan.py``.
@@ -65,12 +56,13 @@ def emit_site_annotations(builder: SceneBuilder, model: ResolvedModel, site: Sit
     With ``collect`` the zoning table and notes are handed over, not drawn.
     """
     metrics = metrics_for([_in(p.xy_m) for p in site.parcel])
+    names = names_by_tag(model)
     _emit_parcel_and_setbacks(builder, model, site, metrics)
     _emit_lot_line_dimensions(builder, site, metrics)
     _emit_streets(builder, site, metrics)
-    _emit_easements(builder, site, metrics)
-    _emit_erosion_controls(builder, site, metrics)
-    _emit_benchmark(builder, site, metrics)
+    _emit_easements(builder, site, metrics, names)
+    _emit_erosion_controls(builder, site, metrics, names)
+    _emit_benchmark(builder, site, metrics, names)
     _emit_coverage_table(builder, model, site, metrics, collect)
 
 
@@ -91,8 +83,8 @@ def _emit_parcel_and_setbacks(builder: SceneBuilder, model: ResolvedModel, site:
 
     The label carries both numbers — ``FRONT SETBACK 30'-0" REQ / 34'-2" PROVIDED`` —
     because a setback line drawn without the provided dimension makes the reviewer measure
-    the sheet. "Provided" is the same quantity ``code.site_setback`` grades: the shortest
-    distance from any wall axis endpoint to that parcel edge *segment*.
+    the sheet. "Provided" is the quantity ``code.site_setback`` grades
+    (``resolve/setbacks``), measured to that parcel edge *segment*.
     """
     parcel = [p.xy_m for p in site.parcel]
     if len(parcel) < 3:
@@ -100,7 +92,7 @@ def _emit_parcel_and_setbacks(builder: SceneBuilder, model: ResolvedModel, site:
     builder.add(Polyline(points=tuple(_in(p) for p in parcel), closed=True, layer="C-PROP",
                          lineweight=CUT, linetype="PHANTOM"))
     n = len(parcel)
-    footprint_pts = [p for wall in model.walls for p in (wall.axis[0], wall.axis[1])]
+    footprint_pts = [p for _tag, p in setback_points(model)]
     for spec in site.setbacks:
         a, b = parcel[spec.edge % n], parcel[(spec.edge + 1) % n]
         offset_a, offset_b = _offset_edge(a, b, spec.distance.meters)
@@ -108,10 +100,10 @@ def _emit_parcel_and_setbacks(builder: SceneBuilder, model: ResolvedModel, site:
                              lineweight=PROFILE, linetype="DASHED"))
         nearest = _nearest_point_to_edge(footprint_pts, a, b)
         name = spec.label or f"EDGE {spec.edge}"
-        label = f"{name} SETBACK {feet_inches(spec.distance.meters)} REQ"
+        label = f"{name} SETBACK {made_ft_in_m(spec.distance.meters)} REQ"
         if nearest is not None:
             provided_m = math.dist(nearest, _project_onto_segment(nearest, a, b))
-            label += f" / {feet_inches(provided_m)} PROVIDED"
+            label += f" / {made_ft_in_m(provided_m)} PROVIDED"
         add_line_label(builder, key=f"setback-{spec.edge}", text=label,
                        start=_in(offset_a), end=_in(offset_b), layer="C-PROP-SETB",
                        height_pt=TEXT_PT, priority=90, preferred_side=1)
@@ -165,7 +157,8 @@ def _emit_streets(builder: SceneBuilder, site: Site, metrics: BlockMetrics) -> N
                        priority=80, preferred_side=-1)
 
 
-def _emit_easements(builder: SceneBuilder, site: Site, metrics: BlockMetrics) -> None:
+def _emit_easements(builder: SceneBuilder, site: Site, metrics: BlockMetrics,
+                    names) -> None:
     """Hatch-free dashed ring per recorded easement, labelled with its instrument.
 
     An easement is the one area on a site plan nothing may be built over, so it is drawn
@@ -180,9 +173,9 @@ def _emit_easements(builder: SceneBuilder, site: Site, metrics: BlockMetrics) ->
                              layer=EASEMENT_LAYER, lineweight=PROFILE, linetype="DASHED"))
         label = f"{easement.kind.upper()} EASEMENT"
         if easement.width is not None:
-            label = f"{feet_inches(easement.width.meters)} {label}"
-        if easement.description:
-            label += f" ({easement.description})"
+            label = f"{made_ft_in_m(easement.width.meters)} {label}"
+        if said := plain(easement.description or "", names):
+            label += f" ({said})"
         cx = sum(p[0] for p in ring) / len(ring)
         cy = sum(p[1] for p in ring) / len(ring)
         add_point_label(builder, key=f"easement-{easement_index}",
@@ -200,15 +193,16 @@ _EROSION_LABELS = {
 }
 
 
-def _emit_erosion_controls(builder: SceneBuilder, site: Site, metrics: BlockMetrics) -> None:
+def _emit_erosion_controls(builder: SceneBuilder, site: Site, metrics: BlockMetrics,
+                           names) -> None:
     """Silt fence, rock entrance and inlet protection, each drawn as what it is."""
     for control_index, control in enumerate(site.erosion_controls):
         path = [p.xy_m for p in control.path]
         if not path:
             continue
         label = _EROSION_LABELS.get(control.kind, control.kind.upper().replace("_", " "))
-        if control.description:
-            label += f" — {control.description.upper()}"
+        if said := plain(control.description or "", names):
+            label += f" — {said.upper()}"
         if len(path) >= 2:
             builder.add(Polyline(points=tuple(_in(p) for p in path), layer=EROSION_LAYER,
                                  lineweight=PROFILE, linetype="DASHED"))
@@ -233,7 +227,8 @@ def _emit_erosion_controls(builder: SceneBuilder, site: Site, metrics: BlockMetr
                         height_pt=TEXT_PT, priority=60)
 
 
-def _emit_benchmark(builder: SceneBuilder, site: Site, metrics: BlockMetrics) -> None:
+def _emit_benchmark(builder: SceneBuilder, site: Site, metrics: BlockMetrics,
+                    names) -> None:
     """The physical point every elevation on the set is recovered from."""
     benchmark = site.benchmark
     if benchmark is None:
@@ -244,8 +239,8 @@ def _emit_benchmark(builder: SceneBuilder, site: Site, metrics: BlockMetrics) ->
                          layer=BENCHMARK_LAYER, lineweight=PROFILE))
     elevation_ft = benchmark.elevation.meters * FT_PER_M
     label = f"BENCHMARK EL. {elevation_ft:+.2f}'"
-    if benchmark.description:
-        label += f" — {benchmark.description.upper()}"
+    if said := plain(benchmark.description or "", names):
+        label += f" — {said.upper()}"
     add_point_label(builder, key="benchmark", text=label, target=(x, y),
                     layer=BENCHMARK_LAYER, height_pt=TEXT_PT, priority=85)
 

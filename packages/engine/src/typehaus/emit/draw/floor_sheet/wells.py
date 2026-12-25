@@ -8,7 +8,7 @@ from typehaus.emit.draw._shared import to_in
 from typehaus.emit.draw.floor_sheet.canvas import HARD, NOTE, Canvas
 from typehaus.emit.draw.floor_sheet.labels import _grid, _stack, _stack_size
 from typehaus.emit.draw.lineweights import LIGHT, REFERENCE
-from typehaus.emit.draw.plan_window_wells import well_rings, well_title, wells_on
+from typehaus.emit.draw.plan_window_wells import well_rings, wells_on
 from typehaus.emit.draw.typography import feet_inches_m
 from typehaus.emit.draw.window_well_words import well_size
 from typehaus.resolve.model import ResolvedModel
@@ -27,7 +27,7 @@ def name_wells(c: Canvas, model: ResolvedModel, storey: str) -> None:
         shape = Polygon([to_in(p) for p in well.inner_ring]).buffer(0)
         if not c.holds(shape.centroid.coords[0]):
             continue
-        name = (well_title(well),)
+        name = (well.name.upper(),)
         facts = (well_size(well), f"{feet_inches_m(well.depth_m)} DEEP")
         for words in ((*name, *facts), name):
             block = [(t, NOTE) for t in words]
@@ -37,4 +37,4 @@ def name_wells(c: Canvas, model: ResolvedModel, storey: str) -> None:
                 _stack(c, found[0], block)
                 break
         else:
-            c.lose(well_title(well), shape.bounds)
+            c.lose(well.name.upper(), shape.bounds)

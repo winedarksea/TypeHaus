@@ -43,7 +43,7 @@ _MIN_GYPSUM = inch(0.5)
 #: ``plywood-subfloor`` all are, and nothing on ``Material`` says so — so a sheathing layer
 #: inboard of foam produces an UNKNOWN naming it rather than a pass or a failure. Adding the
 #: datum is a smaller change than guessing at it, and guessing is how a fire rule quietly
-#: stops applying (see ``fire_separation._gypsum_grade`` on the same temptation).
+#: stops applying (see ``garage_separation.gypsum_grade`` on the same temptation).
 _MIN_WOOD_PANEL = inch(23.0 / 32.0)
 #: Concrete and masonry pass R316.4 through its NFPA 275 clause without argument — the test
 #: is a 250°F rise over the barrier in 15 minutes plus integrity, and an inch of concrete is

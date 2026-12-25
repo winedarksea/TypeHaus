@@ -184,6 +184,7 @@ def _resolve(model, storey, well, standard, row, opening, wall, ground: GroundSu
     sash_room = projection if ladder_clear is None else min(projection, ladder_clear)
     record = ResolvedWindowWell(
         uid=well.uid, tag=well.tag, storey=storey, opening_tag=opening.tag, wall_tag=wall.tag,
+        name=well.printed_name or "Window well",
         construction=row.kind, drain=well.drain, inner_ring=inner, outer_ring=built.outer_ring,
         width_m=width, projection_m=projection, area_m2=width * projection, grade_m=grade,
         rim_z_m=rim_z, floor_z_m=floor_z, bottom_z_m=bottom_z, sill_z_m=sill_z,

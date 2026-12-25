@@ -20,13 +20,9 @@ from typehaus.emit.draw.schedule_plan_sheet import schedule_plan_sheet
 from typehaus.emit.draw.schedules.hardware_schedule import (
     fastener_takeoff,
     hardware_tables,
-    write_fastener_takeoff,
 )
 from typehaus.emit.draw.schedules.paged_tables import continuation_number
 from typehaus.emit.draw.schedules.structural import (
-    _write_engineering_register,
-    _write_framing_bom,
-    _write_hardware_schedule,
     engineering_register_blocks,
     framing_bom_tables,
 )
@@ -118,7 +114,6 @@ def structural_sheets(model: ResolvedModel, level_tags: list[str],
         # S-602 stays in the permit set (the framing inspection is run against it) and so
         # does S-603 (it says which items rest on a seal).
         sheets.append(table_sheet("schedule.framing", "Framing schedule / bill of materials",
-                                  _write_framing_bom,
                                   framing_bom_tables,
                                   sets=FULL_ONLY))
 
@@ -126,7 +121,6 @@ def structural_sheets(model: ResolvedModel, level_tags: list[str],
     # that outgrows its sheet continues on S-602.1, S-602.2 … (``sheet_bind.paged``).
     if hardware_takeoff(model):
         sheets.append(table_sheet("schedule.hardware", "Connection hardware schedule",
-                                  _write_hardware_schedule,
                                   hardware_tables))
 
     # S-603 only where the house actually has engineering in it. A set answered entirely by
@@ -134,15 +128,13 @@ def structural_sheets(model: ResolvedModel, level_tags: list[str],
     # and the cover already states the checklist verdict for that case.
     if engineered:
         sheets.append(table_sheet("schedule.engineering", "Engineering register",
-                                  partial(_write_engineering_register, house_dir=house_dir,
-                                          report=report, profile=profile),
                                   partial(engineering_register_blocks, house_dir=house_dir,
                                           report=report, profile=profile),
                                   sized=partial(_register_sized, preferences=preferences)))
 
     if fastener_takeoff(model):
         sheets.append(table_sheet("schedule.fasteners", "Fastener take-off",
-                                  write_fastener_takeoff, fastener_takeoff, sets=FULL_ONLY))
+                                  fastener_takeoff, sets=FULL_ONLY))
 
     return sheets
 

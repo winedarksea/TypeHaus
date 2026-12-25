@@ -15,11 +15,6 @@ from typehaus.resolve.model import ResolvedModel
 _LAYER = "A-WALL-BELW"
 
 
-def well_title(well: object) -> str:
-    """What the sheets call it: a cast court is a patio, not a well."""
-    return "SUNKEN PATIO" if getattr(well, "cast", None) is not None else "WINDOW WELL"
-
-
 def well_rings(well: object) -> list[tuple]:
     """``(ring, key)`` for every outline a plan draws of it."""
     rings = [(well.inner_ring, "inner"), (well.outer_ring, "outer"),
@@ -46,7 +41,7 @@ def emit_window_wells(b: SceneBuilder, model: ResolvedModel, storey: str) -> Non
                            tag=well.tag))
         cx = sum(p[0] for p in well.inner_ring) / len(well.inner_ring)
         cy = sum(p[1] for p in well.inner_ring) / len(well.inner_ring)
-        b.add(Text(anchor=_in((cx, cy)), content=f"{well_title(well)} ({well.tag})",
+        b.add(Text(anchor=_in((cx, cy)), content=well.name.upper(),
                    height_pt=TEXT_PT, layer=_LAYER, align="center"))
 
 

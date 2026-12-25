@@ -14,7 +14,6 @@ from typehaus.emit.draw.foundation_marks import foundation_walls
 from typehaus.emit.draw.foundation_views import Part
 from typehaus.emit.draw.lineweights import CUT, LIGHT
 from typehaus.emit.draw.plan_marks import opening_type_marks
-from typehaus.emit.draw.plan_window_wells import well_title
 from typehaus.emit.draw.scene import Hatch, Polyline, SceneBuilder
 from typehaus.emit.draw.structural_common import elevation_text
 from typehaus.emit.draw.typography import feet_inches_m
@@ -65,7 +64,7 @@ def opening_labels(model: ResolvedModel, part: Part, scale: float, within) -> li
                  f"BOTTOM EL. {elevation_text(wall.base_ref_z_m + opening.sill_m)}"]
         if well := wells.get(opening.tag):
             where = view_index(model).cite(f"plan.{well.storey}")
-            lines.append(well_title(well) + (f": {where}" if where else ""))
+            lines.append(well.name.upper() + (f": {where}" if where else ""))
         out.append(point_label(f"foundation:opening-{opening.tag}", "\n".join(lines), at, 0.1,
                                scale, within, 60))
     return out

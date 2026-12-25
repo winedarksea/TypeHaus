@@ -19,7 +19,7 @@ from typehaus.emit.draw.framing_levels import FramedLevel
 from typehaus.emit.draw.framing_marks import framing_marks
 from typehaus.emit.draw.model_memo import memo
 from typehaus.emit.draw.schedule_block import ScheduleTable
-from typehaus.emit.draw.structural_common import feet_inches
+from typehaus.emit.draw.typography import made_ft_in_m
 from typehaus.emit.draw.view_index import view_index
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
@@ -91,7 +91,7 @@ def with_truss_lines(table: ScheduleTable, model: ResolvedModel, levels: Sequenc
         layout = next((la for la in found if la.axis == across and base in la.marks), None)
         at = lettered.setdefault(mark, (base, plies, []))[2]
         if layout is not None:
-            at.append(feet_inches(abs(joist.p0[across] - layout.face)))
+            at.append(made_ft_in_m(abs(joist.p0[across] - layout.face)))
     if not lettered:
         return table
     rows: list = []

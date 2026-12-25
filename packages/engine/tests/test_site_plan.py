@@ -164,7 +164,13 @@ def _fully_annotated(catlin_model):
     exercised here against a site that carries one of everything rather than waiting on
     ``houses/catlin`` to grow a driveway.
     """
-    from typehaus.model.site import Benchmark, Easement, ErosionControl, StreetFrontage
+    from typehaus.model.site import (
+        Benchmark,
+        Easement,
+        ErosionControl,
+        StreetFrontage,
+        ZoningLimits,
+    )
     from typehaus.quantities import ft, pt
 
     easement = Easement(kind="utility", width=ft(6),
@@ -177,6 +183,7 @@ def _fully_annotated(catlin_model):
     return _with_site(
         catlin_model,
         zoning_district="RL",
+        zoning_limits=ZoningLimits(max_lot_coverage_pct=40.0, max_height_ft=35.0),
         parcel_basis="placeholder",
         easements=(easement,),
         erosion_controls=(fence, entrance),
@@ -226,7 +233,7 @@ def test_the_zoning_table_prints_the_district_maximum(catlin_model):
     rows = [line for line in _texts(build_site_plan(_fully_annotated(catlin_model)),
                                     "C-ANNO-TABL")
             if line.startswith(("BUILDING COVERAGE", "BUILDING HEIGHT"))]
-    assert any("40% MAX" in row for row in rows)  # RL, St Paul Ord. 23-43
+    assert any("40% MAX" in row for row in rows)  # the authored limit
     assert any("35' MAX" in row for row in rows)
 
 
@@ -248,6 +255,22 @@ def test_erosion_control_street_easement_and_benchmark_read(catlin_model):
     assert any("6'-0\" UTILITY EASEMENT" in t for t in _texts(scene, "C-PROP-EASE"))
     assert any("TBD AVENUE — 60' R.O.W." in t for t in _texts(scene, "C-PROP"))
     assert any("BENCHMARK EL." in t for t in _texts(scene, "C-ANNO-BMRK"))
+
+
+def test_a_site_description_keeps_its_private_remark_off_the_sheet(catlin_model):
+    model = _fully_annotated(catlin_model)
+    site = model.plan.project.site
+    model = _with_site(model, **{
+        "easements": tuple(e.model_copy(update={"description": "DOC 1 ((call them))"})
+                           for e in site.easements),
+        "erosion_controls": tuple(c.model_copy(update={"description": "staked ((call them))"})
+                                  for c in site.erosion_controls),
+        "benchmark": site.benchmark.model_copy(update={"description": "nut ((call them))"}),
+    })
+    scene = build_site_plan(model)
+    said = [t for layer in ("C-EROS", "C-PROP-EASE", "C-ANNO-BMRK") for t in _texts(scene, layer)]
+    assert any("DOC 1" in t for t in said) and any("STAKED" in t for t in said)
+    assert not any("CALL THEM" in t.upper() for t in said)
 
 
 def test_the_table_sits_clear_of_the_lot_it_describes(catlin_model):
@@ -313,13 +336,14 @@ def test_a_deep_lot_turns_whole_to_print_larger(catlin_model):
 def test_a_bed_over_a_drop_is_an_open_item_until_a_guard_stands_there(catlin_model_ro) -> None:
     from types import SimpleNamespace
 
-    from typehaus.emit.draw.siteplan_beds import bed_drops, drop_items, drop_note
+    from typehaus.emit.draw.siteplan_beds import drop_items, drop_note
     from typehaus.model.structure import Railing
     from typehaus.quantities import ft
+    from typehaus.resolve.bed_drops import bed_drops
 
     drops = bed_drops(catlin_model_ro)
     assert "sunken court with no guard" in drop_note(catlin_model_ro, "basement")
-    assert drops and {d.where for d in drops} == {"the sunken court"}
+    assert drops and all(d.sunken for d in drops)
     assert len(drop_items(catlin_model_ro)) == 1
 
     plan = catlin_model_ro.plan
@@ -352,3 +376,33 @@ def test_the_stone_under_the_yard_hydrant_is_not_called_a_drywell(catlin_model_r
 
     assert _under_hydrants(catlin_model_ro, "DRW-G-HYDRANT")
     assert not _under_hydrants(catlin_model_ro, "no such drywell")
+
+
+def test_a_bed_over_a_drop_is_advice_not_a_failure(catlin_model_ro) -> None:
+    from types import SimpleNamespace
+
+    from typehaus.checks.advisory.bed_edge_drop import bed_edge_drop
+    from typehaus.findings import Result
+
+    ctx = SimpleNamespace(model=catlin_model_ro, plan=catlin_model_ro.plan)
+    assert {f.result for f in bed_edge_drop(ctx)} == {Result.ADVISORY}
+
+
+def test_a_bed_with_no_ground_height_is_unknown_not_passed(catlin_model_ro) -> None:
+    from types import SimpleNamespace
+
+    from typehaus.checks.advisory.bed_edge_drop import bed_edge_drop
+    from typehaus.findings import Result
+
+    model = _with_site(catlin_model_ro, grade=None)
+    bare = [b.model_copy(update={"ground_elevation": None})
+            for b in model.plan.elements_of_kind("PlantingBed")]
+    plan = model.plan
+    model.plan = SimpleNamespace(
+        project=plan.project, storeys=plan.storeys, by_tag=plan.by_tag,
+        all_elements=plan.all_elements,
+        elements_of_kind=lambda kind: bare if kind == "PlantingBed"
+        else plan.elements_of_kind(kind))
+    found = bed_edge_drop(SimpleNamespace(model=model, plan=model.plan))
+    assert [f.result for f in found] == [Result.UNKNOWN]
+    assert bare[0].tag in found[0].message

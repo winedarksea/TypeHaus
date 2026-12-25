@@ -86,7 +86,7 @@ def test_s101_member_schedule_counts_match_the_resolved_deck(catlin_model):
     joists = [m for level in levels for m in level.floor.members if m.category == "joist"]
     rows = [row for row in table.rows if row[1] == "Floor joist"]
     assert sum(int(row[4]) for row in rows) == len(joists)
-    assert '11-7/8" TJI 230' in {row[2] for row in rows}
+    assert '11 7/8" TJI 230' in {row[2] for row in rows}
 
 
 def test_s101_says_where_the_braced_wall_lines_are(catlin_model):

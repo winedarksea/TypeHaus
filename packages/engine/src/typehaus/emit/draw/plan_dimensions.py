@@ -34,8 +34,8 @@ from __future__ import annotations
 from collections.abc import Collection
 
 from typehaus.emit.draw._shared import (
-    DIMENSION_FACE_FUNCTIONS,
     PLAN_RESERVATION_SCALE,
+    dimension_face_functions,
     to_in,
     wall_face_bounds,
 )
@@ -90,7 +90,7 @@ def _face_stations(walls: list[ResolvedWall], axis: int,
     A wall running *along* the measuring axis has no face to measure to on it — its two
     faces are perpendicular to the chain and its ends are already stations on the facade
     string — so only the crossing walls contribute. Faces are the structure (stud) layer,
-    or the sheathing where a wall has one (``DIMENSION_FACE_FUNCTIONS``).
+    or the sheathing where a wall has one (``dimension_face_functions``).
     """
     pairs: list[Faces] = []
     for wall in walls:
@@ -101,7 +101,7 @@ def _face_stations(walls: list[ResolvedWall], axis: int,
         if delta[axis] > delta[1 - axis] * (1.0 + _PARALLEL_TOLERANCE):
             continue  # runs along the chain, not across it
         coordinates = [point[axis] for layer in wall.layers
-                       if layer.function in DIMENSION_FACE_FUNCTIONS
+                       if layer.function in dimension_face_functions(wall)
                        and len(layer.polygon) >= 3
                        for point in layer.polygon]
         if coordinates:

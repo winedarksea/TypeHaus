@@ -17,7 +17,7 @@ from typehaus.emit.draw._shared import to_in as _in
 from typehaus.emit.draw.annotation_requests import add_line_label, add_point_label
 from typehaus.emit.draw.lineweights import LIGHT, PROFILE
 from typehaus.emit.draw.scene import Polyline, Scene, SceneBuilder, Symbol
-from typehaus.emit.draw.typography import MIN_PT
+from typehaus.emit.draw.typography import MIN_PT, inches_16th
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.ceiling_over import ceiling_decks_over
 from typehaus.resolve.mep_envelopes import insulation_thickness_m
@@ -92,18 +92,6 @@ def has_plumbing_content(model: ResolvedModel, storey_tag: str) -> bool:
                 or any(c.storey == storey_tag for c in model.drain_cleanouts))
 
 
-def _nominal(inches: float) -> str:
-    """Nominal pipe size as a fraction: 0.75 -> 3/4", 1.25 -> 1-1/4"."""
-    eighths = round(inches * 8)
-    whole, rem = divmod(eighths, 8)
-    if rem == 0:
-        return f'{whole}"'
-    num, den = rem, 8
-    while num % 2 == 0:
-        num, den = num // 2, den // 2
-    return f'{whole}-{num}/{den}"' if whole else f'{num}/{den}"'
-
-
 def _governing_grade(run) -> float | None:
     """Flattest grade (in/ft) over the horizontal segments (> 1 ft plan run); vertical legs
     are not slope. None when the run has no horizontal segment or no per-vertex inverts."""
@@ -161,14 +149,14 @@ def run_label(run) -> str:
     run's ``insulation`` spec states (``mep_envelopes``), its full text on the P-601 table.
     """
     system = _SYSTEM_TEXT.get(run.system, run.system.replace("_", " ").upper())
-    text = " ".join(part for part in (_nominal(run.diameter_m / M_PER_IN), system,
+    text = " ".join(part for part in (inches_16th(run.diameter_m / M_PER_IN), system,
                                       (run.material or "").upper()) if part)
     grade = _governing_grade(run) if run.system in _DRAIN_VENT else None
     if grade is not None:
         text += f' @ {grade:.2f}"/FT'
     if run.insulation:
         thickness = insulation_thickness_m(run.insulation)
-        text += f", {_nominal(thickness / M_PER_IN)} INSUL." if thickness else ", INSUL."
+        text += f", {inches_16th(thickness / M_PER_IN)} INSUL." if thickness else ", INSUL."
     return text
 
 

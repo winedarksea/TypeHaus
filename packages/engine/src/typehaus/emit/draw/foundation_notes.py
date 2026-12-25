@@ -42,7 +42,8 @@ from typehaus.emit.draw.foundation_schedule import (
     under_slab_text,
 )
 from typehaus.emit.draw.open_items import open_cell
-from typehaus.emit.draw.structural_common import elevation_text, feet_inches
+from typehaus.emit.draw.structural_common import elevation_text
+from typehaus.emit.draw.typography import made_ft_in_m
 from typehaus.resolve.ground_slabs import slabs_on_grade
 from typehaus.resolve.model import ResolvedModel
 
@@ -103,7 +104,7 @@ def _datum_note(model: ResolvedModel) -> str:
 def _narrow_joint_notes(model: ResolvedModel, marks: FoundationMarks) -> list[str]:
     """A gap between two foundations too narrow for the dimension strings."""
     return [f"Stop {walls_text({marks.wall[tag] for tag in joint.walls})} "
-            f"{feet_inches(joint.gap).removeprefix(_NO_FEET)} clear of the concrete face of "
+            f"{made_ft_in_m(joint.gap).removeprefix(_NO_FEET)} clear of the concrete face of "
             f"{walls_text({marks.wall[tag] for tag in joint.against})}."
             for joint in narrow_joints(model)]
 
@@ -133,7 +134,7 @@ def _joint_notes(model: ResolvedModel, marks: FoundationMarks) -> list[str]:
         return []
     most = min(slab.z1_m - slab.z0_m for slab in slabs) * _JOINT_SPACING
     notes = [f"Control joints in slabs {mark_list(marks.slab[s.tag] for s in slabs)}: contractor's "
-             f"layout. Space them no more than {feet_inches(most)} apart in near-square panels, "
+             f"layout. Space them no more than {made_ft_in_m(most)} apart in near-square panels, "
              "and start one at each inside corner. Cut one quarter of the slab's depth."]
     strut = strut_slab(EngineeringContext(plan=model.plan, model=model, preferences=None))
     if strut in marks.slab:
@@ -243,7 +244,7 @@ def _over_roof(model: ResolvedModel, riser: Any) -> str:
               and derived_termination_elevation(model, riser) is None else None)
     if beside is None:
         return '12"'
-    return feet_inches(int((riser.roof_termination_elevation.meters - beside[1]) / 0.0254)
+    return made_ft_in_m(int((riser.roof_termination_elevation.meters - beside[1]) / 0.0254)
                        * 0.0254)
 
 
@@ -261,9 +262,9 @@ def _exhaust_distance_note(model: ResolvedModel, riser: Any) -> list[str]:
         return []
     opening = next(o for o in model.openings if o.tag == near[0])
     name = f"{'door' if opening.is_door else 'window'} {opening_type_marks(model)[near[0]]}"
-    drawn = feet_inches(int(near[1] / 0.0254) * 0.0254)
+    drawn = made_ft_in_m(int(near[1] / 0.0254) * 0.0254)
     return [f"Radon vent: keep the open end at least "
-            f"{feet_inches(MIN_OPENING_SEPARATION.meters)} from the opening of {name}, "
+            f"{made_ft_in_m(MIN_OPENING_SEPARATION.meters)} from the opening of {name}, "
             f"the nearest (not from its trim), taped straight. It is drawn at {drawn}, so adjust "
             f"only away from {name}."]
 

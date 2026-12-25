@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from shapely.geometry import Polygon
+from shapely.geometry import LineString, Polygon
 
 from typehaus.emit.draw.structural_common import elevation_text
 from typehaus.quantities import M_PER_IN
@@ -49,13 +49,40 @@ def _notch(model: ResolvedModel, well: Any) -> str:
             f"wide, {where}, top of concrete {elevation_text(c.notch_sill_m)}.")
 
 
-def _stair(model: ResolvedModel, ref: str | None) -> str | None:
+_GATE_REACH_M = 1.0   #: a gate this near the stair stands at its head
+
+
+def _gated(model: ResolvedModel, stair: Any) -> bool:
+    built = next((s for s in model.stairs if s.tag == stair.tag), None)
+    if built is None or len(built.outline) < 3:
+        return False
+    flight = Polygon(built.outline)
+    return any(rail.gate and LineString([p.xy_m for p in rail.path]).distance(flight)
+               <= _GATE_REACH_M for rail in model.plan.elements_of_kind("Railing"))
+
+
+def _stair(model: ResolvedModel, ref: str | None, name: str) -> str | None:
     stair = next((s for s in model.plan.elements_of_kind("Stair") if s.tag == ref), None)
     span = getattr(stair, "published_stringer_span", None)
     if span is None:
         return None
-    return (f"Sunken patio stair: {span.table} ({span.source}). {span.condition}. The gate at its "
-            "head has a latch and never a lock: this is the way out of the basement (R310).")
+    gate = (" The gate at its head has a latch and never a lock: this is the way out of the "
+            "basement (R310)." if _gated(model, stair) else "")
+    return f"{name} stair: {span.table} ({span.source}). {span.condition}.{gate}"
+
+
+def _steel(c: Any) -> str:
+    lap = (f", lapped {_size(c.bar_lap_m)} round the corners and run {_size(c.bar_lap_m)} into "
+           "the basement wall" if c.bar_lap_m else "")
+    return f"{c.horizontal_rows} rows of #{c.horizontal_bar} horizontal{lap}."
+
+
+def _over_window(c: Any) -> str:
+    up = f", {_size(c.lintel_cover_m)} up from the opening" if c.lintel_cover_m else ""
+    past = f"{' and' if up else ','} {_size(c.bar_lap_m)} past each side" if c.bar_lap_m else ""
+    return (f"({c.lintel_bars[0]}) #{c.lintel_bars[1]} across the head{up}{past}; "
+            f"({c.jamb_bars[0]}) #{c.jamb_bars[1]} full height at each side. The wall bars the "
+            "opening cuts are not replaced otherwise.")
 
 
 def court_notes(model: ResolvedModel) -> list[str]:
@@ -64,25 +91,21 @@ def court_notes(model: ResolvedModel) -> list[str]:
         c = well.cast
         if c is None:
             continue
+        name, lower = well.name, well.name.lower()
         out.append(
-            f"Sunken patio: pour its {_size(c.thickness_m)} walls and "
+            f"{name}: pour its {_size(c.thickness_m)} walls and "
             f"{_size(c.footing_width_m)} x {_size(c.footing_depth_m)} footing "
             f"with the basement's, to the same top and bottom. Walls: "
             f"#{c.vertical_bar} @ {_size(c.vertical_spacing_m)} vertical, Grade "
             f"{c.bar_grade_ksi}, bar centers "
             f"{_size(c.bar_centre_from_soil_m)} from the SOIL face, not the open face; "
-            f"{c.horizontal_rows} rows of #{c.horizontal_bar} horizontal, lapped 24\" round the "
-            "corners and run 24\" into the basement wall."
+            f"{_steel(c)}"
             + (f" {_notch(model, well)}" if c.notch_ring is not None else ""))
         if c.lintel_bars and c.jamb_bars:
-            out.append(
-                f"Window into the sunken patio: ({c.lintel_bars[0]}) #{c.lintel_bars[1]} across "
-                f"the head, 2\" up from the opening and 24\" past each side; "
-                f"({c.jamb_bars[0]}) #{c.jamb_bars[1]} full height at each side. The wall bars the "
-                "opening cuts are not replaced otherwise.")
+            out.append(f"Window into the {lower}: {_over_window(c)}")
         holes = "; ".join(_place(model, ring, well.inner_ring) for ring in c.opening_rings)
         out.append(
-            "Sunken patio: raise the soil outside and the stone inside TOGETHER, in compacted "
+            f"{name}: raise the soil outside and the stone inside TOGETHER, in compacted "
             "lifts. Pour the slab tight to all four walls, and let it cure, before the last of "
             f"the outside fill. Slab {_size(c.slab_thickness_m)}, low edge "
             f"{elevation_text(well.floor_z_m)}, falling "
@@ -90,10 +113,10 @@ def court_notes(model: ResolvedModel) -> list[str]:
             + (f" Form its openings and fill them with the same stone: {holes}." if holes else ""))
         if well.drain_column_m3:
             out.append(
-                "Sunken patio drain: beside the house footing, dig a trench inside the patio down "
+                f"{name} drain: beside the house footing, dig a trench inside it down "
                 "to the footing drain tile and fill it with the same washed stone, open to the "
                 "stone above. No soil between.")
-        if (stair := _stair(model, c.steps_ref)) is not None:
+        if (stair := _stair(model, c.steps_ref, name)) is not None:
             out.append(stair)
     return out
 

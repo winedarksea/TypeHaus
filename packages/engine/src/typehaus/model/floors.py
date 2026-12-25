@@ -285,6 +285,8 @@ class FloorSystem(Element):
     Its total depth feeds the storey elevation delta — one source of truth for
     floor-to-floor rise."""
 
+    #: What plans call this surface; None derives a word from its use.
+    printed_name: str | None = None
     joists: JoistSpec
     # Absolute joist-top datum for a local deck whose finished boards must meet a
     # threshold independently of the containing storey's structural floor datum.

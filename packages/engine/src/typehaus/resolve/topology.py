@@ -354,8 +354,13 @@ def resolve_wall_geometry(plan: PlanModel, wall, storey_tag: str, z0: float,
     return ResolvedWall(
         uid=wall.uid, tag=wall.tag, storey=storey_tag, assembly=wall.assembly,
         axis=(p0, p1), layers=tuple(layers), z0_m=z0, z1_m=z1,
-        is_foundation=is_foundation,
+        is_foundation=is_foundation, stud_datum=_stud_datum(plan, storey_tag),
     )
+
+
+def _stud_datum(plan: PlanModel, storey_tag: str) -> bool:
+    datum = next((s.vertical_datum for s in plan.storeys if s.tag == storey_tag), None)
+    return datum is not None and datum.role.startswith(("stud", "structure"))
 
 
 def _wall_total_thickness(plan: PlanModel, wall) -> float:

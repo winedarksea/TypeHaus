@@ -15,9 +15,13 @@ from typehaus.emit.draw.detail_components.geometry import (
     wall_cut_bounds_m,
 )
 from typehaus.emit.draw.foundation_marks import foundation_marks
-from typehaus.emit.draw.plan_labels import feet_inches
 from typehaus.emit.draw.scene import ArchDimension, IRNode, NamedPoint, Text
-from typehaus.emit.draw.typography import DIM_STRING_PT, level_feet_inches, model_in_per_pt
+from typehaus.emit.draw.typography import (
+    DIM_STRING_PT,
+    feet_inches_8th,
+    level_feet_inches,
+    model_in_per_pt,
+)
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.geometry_slice import CutPlane, ring_intervals
 from typehaus.resolve.solid_categories import is_pour_category
@@ -29,7 +33,7 @@ _DIM_CHAR = 0.58    #: printed character width per point of size
 def dim_text(inches: float) -> str:
     """A detail string at 1/16" (I3-104: 84 1/16" headroom printed 7'-0 1/8"):
     ``6 5/8"`` under a foot, ``2'-10 1/16"`` over."""
-    text = feet_inches(abs(inches), denominator=16)
+    text = feet_inches_8th(abs(inches), denominator=16)
     if text.startswith("0'-"):
         text = text[3:]
     return text[2:] if text.startswith("0 ") else text

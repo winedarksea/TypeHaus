@@ -6,7 +6,6 @@ from __future__ import annotations
 from collections.abc import Iterable
 
 from typehaus.emit.draw.plan_marks import opening_type_marks
-from typehaus.emit.draw.plan_window_wells import well_title
 from typehaus.emit.draw.schedule_block import ScheduleBlock, ScheduleTable
 from typehaus.emit.draw.schedules.opening_facts import NONE, product_name
 from typehaus.emit.draw.typography import feet_inches_m
@@ -28,7 +27,7 @@ def well_blocks(model: ResolvedModel, openings: Iterable[str]) -> list[ScheduleB
     for well in model.window_wells:
         if well.opening_tag in tags:
             mark = marks.get(well.opening_tag, "")
-            built.setdefault((well_title(well), _rows(model, well)), []).append(mark)
+            built.setdefault((well.name.upper(), _rows(model, well)), []).append(mark)
     return [ScheduleTable(f"{title} AT {', '.join(dict.fromkeys(at))}",
                           ("Part", "What to build"), rows)
             for (title, rows), at in built.items()]

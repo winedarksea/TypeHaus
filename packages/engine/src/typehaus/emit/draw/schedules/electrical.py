@@ -8,8 +8,6 @@ from __future__ import annotations
 
 from typehaus.emit.draw.open_items import OpenItem, item_ref, open_cell, open_items_table
 from typehaus.emit.draw.schedule_block import ScheduleBlock, ScheduleTable
-from typehaus.emit.draw.schedules.paged_tables import write_tables
-from typehaus.emit.draw.schedules.panels import panel_tables
 from typehaus.emit.draw.schedules.tables import _number
 from typehaus.emit.draw.trade_sheet.marks import (
     DASH,
@@ -29,11 +27,6 @@ from typehaus.resolve.model import ResolvedModel
 
 #: The open items of LED drivers, luminaires and network devices with a fact missing.
 DRIVER, LUMINAIRE, POE = "led.driver_rating", "luminaire.product", "data.poe_draw"
-
-
-def _write_panel_schedule(pdf, model: ResolvedModel, number: str, name: str, *,
-                          page: int = 0) -> None:
-    write_tables(pdf, model, number, name, panel_tables(model), page)
 
 
 def lighting_tables(model: ResolvedModel) -> list[ScheduleTable]:
@@ -113,11 +106,6 @@ def _lighting_open_items(model: ResolvedModel, supplies) -> list[OpenItem]:
 
 def _room(model: ResolvedModel, tag: str) -> str:
     return room_words(model, tag) if tag in {r.tag for r in model.rooms} else "Exterior"
-
-
-def _write_luminaire_schedule(pdf, model: ResolvedModel, number: str, name: str, *,
-                              page: int = 0) -> None:
-    write_tables(pdf, model, number, name, lighting_tables(model), page, level=False)
 
 
 def control_tables(model: ResolvedModel, shown: frozenset[str] | None = None,
@@ -259,8 +247,3 @@ def data_tables(model: ResolvedModel) -> list[ScheduleBlock]:
                    "permitted.")),
         *([gaps] if gaps is not None else []),
     ]
-
-
-def _write_data_schedule(pdf, model: ResolvedModel, number: str, name: str, *,
-                         page: int = 0) -> None:
-    write_tables(pdf, model, number, name, data_tables(model), page)

@@ -22,6 +22,7 @@ from typehaus.emit.draw.key_plan import (
     outline,
     part_names,
     rooms_beside,
+    split_at,
 )
 from typehaus.emit.draw.lineweights import CUT_HEAVY, LIGHT
 from typehaus.emit.draw.model_memo import memo
@@ -46,7 +47,6 @@ _SPLIT_AT = 0.25   #: a plan is broken to reach 1/4", never to pass it
 _STRINGS_IN = 2.0  #: paper its dimension strings and title take at the least
 _FAR = 1e6
 _FLOOR_M2 = 14.0   #: a smaller slab is a step or a pad, left off the key plan
-_MIN_SHARE = 0.2   #: neither part is less than this much of the length
 _TIE_M = 0.45      #: how far past the nearest wall beyond the line the light work runs
 
 
@@ -84,18 +84,12 @@ def _match_line(model: ResolvedModel) -> tuple[Part, Part] | None:
     if y1 - y0 <= max(b[2] for b in every) - min(b[0] for b in every):
         return None
     edges = sorted({round(v, 4) for b in every for v in (b[1], b[3])})
-    best = None
-    for lo, hi in zip(edges, edges[1:], strict=False):
-        at = (lo + hi) / 2.0
-        if min(at - y0, y1 - at) < _MIN_SHARE * (y1 - y0) or any(b[1] < at < b[3]
-                                                                for b in concrete):
-            continue
-        rank = (sum(b[1] < at < b[3] for b in slabs), lo - hi)
-        if best is None or rank < best[0]:
-            best = (rank, at)
-    if best is None:
+    #: mid-gap to its width: the fewest slabs crossed, then the widest gap
+    gaps = {(lo + hi) / 2.0: hi - lo for lo, hi in zip(edges, edges[1:], strict=False)}
+    at = split_at(every, gaps, lambda at, _lo, _hi: (
+        sum(b[1] < at < b[3] for b in slabs), -gaps[at]), concrete)
+    if at is None:
         return None
-    at = best[1]
     south = max((s for s in structures(model) if s.bounds[3] < at),
                 key=lambda s: s.bounds[3], default=None)
     if south is None:

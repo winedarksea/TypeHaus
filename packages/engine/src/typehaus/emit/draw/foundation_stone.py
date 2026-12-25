@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 from typehaus.emit.draw.foundation_marks import bearing_solids, foundation_marks, mark_list
 from typehaus.emit.draw.foundation_reinforcement import is_stone_footing
 from typehaus.emit.draw.open_items import OpenItem, open_cell
-from typehaus.emit.draw.structural_common import inches_text
+from typehaus.emit.draw.typography import inches_16th
 from typehaus.resolve.model import ResolvedModel
 
 if TYPE_CHECKING:
@@ -36,11 +36,11 @@ def stone_notes(model: ResolvedModel) -> tuple[str, ...]:
         if stone is None:
             notes.append(f"{who}. Stone and compaction: {open_cell(_NO_STONE)}.")
             continue
-        sizes = f"{inches_text(stone.min_size.inches)} to {inches_text(stone.max_size.inches)}"
+        sizes = f"{inches_16th(stone.min_size.inches)} to {inches_16th(stone.max_size.inches)}"
         clean = ", free of organic soil, clay and silt" if stone.free_of_fines else ""
         notes.append(f"{who}. {'Angular ' if stone.angular else ''}{stone.gradation} stone, "
                      f"{sizes}{clean}. Compact with a {stone.consolidation} in lifts of "
-                     f"{inches_text(stone.lift_thickness.inches)} or less (2024 IRC R403.4.1, "
+                     f"{inches_16th(stone.lift_thickness.inches)} or less (2024 IRC R403.4.1, "
                      "R403.5).")
     return tuple(notes)
 

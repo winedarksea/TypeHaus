@@ -68,11 +68,10 @@ def site_open_items(model: ResolvedModel) -> list[OpenItem]:
 
 def unstated_limits(model: ResolvedModel, site: Site) -> list[str]:
     """What C-101 measures against no limit, in the table's own words."""
-    from typehaus.emit.draw.site_metrics import ZONING_LIMITS, coverage_table
+    from typehaus.emit.draw.site_metrics import coverage_table
 
-    known = site.zoning_district in ZONING_LIMITS
     return [row[0].lower() for row in coverage_table(model, site)
-            if row[2] == UNSTATED or not known and row[0] in LIMITED]
+            if row[2] == UNSTATED or not row[2] and row[0] in LIMITED]
 
 
 def exceeded_limits(model: ResolvedModel, site: Site) -> list[str]:

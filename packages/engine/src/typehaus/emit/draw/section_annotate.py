@@ -18,7 +18,7 @@ from shapely.geometry.base import BaseGeometry
 from typehaus.emit.draw.detail_components.stack_dimensions import dim_text
 from typehaus.emit.draw.foundation_marks import foundation_marks
 from typehaus.emit.draw.key_marks import lead_key, pitch_marks, slope_words
-from typehaus.emit.draw.plan_labels import _ceiling_planes, feet_inches, room_name
+from typehaus.emit.draw.plan_labels import _ceiling_planes, room_name
 from typehaus.emit.draw.print_report import report
 from typehaus.emit.draw.scene import ArchDimension, IRNode, Polyline, Pt, SceneBuilder, Text
 from typehaus.emit.draw.section_beyond import BEYOND_LAYER
@@ -34,7 +34,13 @@ from typehaus.emit.draw.section_paving import name_paving
 from typehaus.emit.draw.section_place import LEVEL_LINE, TEXTURE, ClearPaper, broken_round
 from typehaus.emit.draw.section_poche import Cut
 from typehaus.emit.draw.section_runs import named_runs
-from typehaus.emit.draw.typography import DIM_STRING_PT, ROOM_NAME_PT, TAG_PT, clear_height
+from typehaus.emit.draw.typography import (
+    DIM_STRING_PT,
+    ROOM_NAME_PT,
+    TAG_PT,
+    clear_height,
+    feet_inches_8th,
+)
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.geometry_slice import CutPlane, ring_intervals
 from typehaus.resolve.model import ResolvedModel, ResolvedRoom
@@ -309,7 +315,7 @@ def _footings(b: SceneBuilder, paper: ClearPaper, model: ResolvedModel, cut: Cut
             along = u1 - u0 > 1.2 * sides[0] / M_PER_IN   # its run, not its width
             mark = marks.get(solid.tag, "")
             lines = (f"{dim_text(z1 - z0)} deep footing {mark}" if along else
-                     f"{feet_inches(u1 - u0)} x {dim_text(z1 - z0)} footing {mark}",
+                     f"{feet_inches_8th(u1 - u0)} x {dim_text(z1 - z0)} footing {mark}",
                      f"bottom {_signed(z0)}")
             z = soil - 1.1 * pt * paper.per_pt
             pitch = 1.35 * pt * paper.per_pt

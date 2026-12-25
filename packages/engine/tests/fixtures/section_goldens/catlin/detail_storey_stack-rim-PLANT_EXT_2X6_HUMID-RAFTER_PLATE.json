@@ -756,7 +756,7 @@
           228.12500000000003
         ]
       ],
-      "pattern": "pvc-panel",
+      "pattern": "rigid",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",

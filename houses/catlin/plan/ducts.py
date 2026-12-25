@@ -53,11 +53,11 @@ _MM400 = "M&M Mfg. 400 round reducer submittal (mmmfg.com/wp-content/themes/spee
 _INC68 = "Imperial GV0772 (28 ga, PP1142 Aug 2026 SKU and gauge only; no length in Imperial's catalog or the retailer listings reached; Zoro and Home Depot refused automated reads; searched 2026-11-12). Stand-in: M&M Mfg. 400 round reducer submittal (mmmfg.com/wp-content/themes/speedwagon/pdf/400_Model_(1).pdf, read 2026-11-12): 'Hemmed Collars' 1.75 + '2.50 to 3.50' + 1.75 = 6.0-7.0 in. overall, no per-size table; the 7.0 in. maximum is drawn, no collar engagement credited"
 _STAMPED = "li-hvac.com/product/sw-elbows (read 2026-11-05): die stamped, 3-12 in., 1.0 or 1.5 radius"
 _STRAP = "DiversiTech TDS DOC134521 (cdn.shopify.com/s/files/1/0253/0852/8730/files/Specifications__710-004.pdf, a reseller-hosted copy of the maker's sheet), read 2026-11-07: 710-005 (DS-221) 1 in. x 100 ft, 22 ga; 710-001 is 26 ga, not this"
-_SADDLE = "House practice (owner, 2026-11-07): 1 in. x 22 ga strap band over the duct, screwed to the deck it bears on each side. SMACNA HVAC DCS 1995 has no figure for a duct supported from below; S4.1: supports 'installed as required to maintain alignment', attachments 'not limited to the specific methods shown'"
-_BRACKET = "SMACNA HVAC DCS 1995 Fig. 4-8 supports from wall: 'locate ducts against wall or maximum of 2 in. away'; 1 in. x 22 ga band to a wall anchor (owner, 2026-11-07)"
+_SADDLE = "House practice ((owner, 2026-11-07)): 1 in. x 22 ga strap band over the duct, screwed to the deck it bears on each side. SMACNA HVAC DCS 1995 has no figure for a duct supported from below; S4.1: supports 'installed as required to maintain alignment', attachments 'not limited to the specific methods shown'"
+_BRACKET = "SMACNA HVAC DCS 1995 Fig. 4-8 supports from wall: 'locate ducts against wall or maximum of 2 in. away'; 1 in. x 22 ga band to a wall anchor ((owner, 2026-11-07))"
 _ROUND = "SMACNA HVAC DCS 1995 Table 4-2, round to 10 in."
 _RECT = "SMACNA HVAC DCS 1995 Table 4-1, half-perimeter to 30 in."
-_FLEX = "JP Lamborn Installation Guidelines Rev. 11-16 (sylvane.com/cdn/shop/files/installation-guide-jpl-mhp25-25-ft-insulated-flex-duct.pdf, read 2026-11-07): 'supported at 4 ft maximum intervals by means of min 1.5 in. wide straps'; IMC 603.10 sends flex to the manufacturer"
+_FLEX = "JP Lamborn Installation Guidelines Rev. 11-16 ((sylvane.com/cdn/shop/files/installation-guide-jpl-mhp25-25-ft-insulated-flex-duct.pdf, read 2026-11-07)): 'supported at 4 ft maximum intervals by means of min 1.5 in. wide straps'; IMC 603.10 sends flex to the manufacturer"
 # Insulation specs: a run's `insulation` names one of these, and its row says what it is.
 INSULATION_ERV_WRAP = '1" closed-cell elastomeric (AP Armaflex), R-4.2, vapour-sealed'
 _RECT_ELBOW = "SMACNA HVAC DCS 1995 rectangular radius elbow, shop-fabricated, r/W 1.0, no vanes; Co 0.25 at r/W 1.0, H/W 0.5 (ASHRAE 'Fitting Loss Coefficients', online supplement to Principles of HVAC 9th ed., 2021, Fitting 3-5 p. 12, after Idelchik Diagram 6-1; read 2026-11-08, notes/erv_static_budget.md)"
@@ -173,7 +173,7 @@ DUCT_STANDARD = [
                    "SMACNA HVAC DCS 1995"),
         round_gauges=(
             RoundGaugeRow(max_diameter=inch(14), gauge=30, thickness=inch(0.013),
-                          source="IMC 2018 Table 603.4 (Minn. R. 1346.0050), round < 12 and 12-14 in., 1/2 in. w.g. galv: 0.013 in.; proofread against UpCodes, Minnesota Mechanical Code 2020 (IMC 2018 with amendments), 2026-11-12 (codes.iccsafe.org refused automated access)"),
+                          source="IMC 2018 Table 603.4 (Minn. R. 1346.0050), round < 12 and 12-14 in., 1/2 in. w.g. galv: 0.013 in. ((proofread against UpCodes, Minnesota Mechanical Code 2020 (IMC 2018 with amendments), 2026-11-12 (codes.iccsafe.org refused automated access)))"),
         ),
         elbows=(
             DuctElbowRow(diameter=inch(4), product_ref="PROD-DUCT-ELBOW-S-4", kind="stamped",

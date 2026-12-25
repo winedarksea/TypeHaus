@@ -259,7 +259,7 @@
           9.312500000000004
         ]
       ],
-      "pattern": "steel-black-powder",
+      "pattern": "metal",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
@@ -316,7 +316,7 @@
           -26.687499999999996
         ]
       ],
-      "pattern": "steel-black-powder",
+      "pattern": "metal",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
@@ -373,7 +373,7 @@
           7.812500000000002
         ]
       ],
-      "pattern": "corten-steel",
+      "pattern": "metal",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
@@ -710,7 +710,7 @@
           -70.87499999999999
         ]
       ],
-      "pattern": "capillary-break-stone",
+      "pattern": "gravel",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
@@ -767,7 +767,7 @@
           -66.79166666666666
         ]
       ],
-      "pattern": "capillary-break-stone",
+      "pattern": "gravel",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",

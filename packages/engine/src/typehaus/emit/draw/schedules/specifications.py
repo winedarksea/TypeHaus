@@ -13,7 +13,6 @@ from typehaus.emit.draw.schedules.component_words import (
     material_name,
     us_spelling,
 )
-from typehaus.emit.draw.schedules.paged_tables import write_tables
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
 
@@ -106,11 +105,6 @@ def specification_blocks(model: ResolvedModel) -> list[ScheduleBlock]:
     return [block for _number, block in blocks] or [
         NoteBlock("SPECIFICATIONS", ("The drawings and schedules carry the requirements.",),
                   numbered=False)]
-
-
-def _write_specifications(pdf, model: ResolvedModel, number: str, name: str, *,
-                          page: int = 0) -> None:
-    write_tables(pdf, model, number, name, specification_blocks(model), page)
 
 
 def interior_trim_blocks(model: ResolvedModel) -> list[ScheduleBlock]:

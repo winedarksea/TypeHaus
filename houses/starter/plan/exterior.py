@@ -82,15 +82,15 @@ EXT_SWING_DOORWAY = DoorwayTreatment(
 # D-101 (centre x=18'-0"): landing 5'-0" wide x 47 1/2" deep off the 1/2" joint, two 11"
 # treads south. Tier 3 is the landing, tier 1 the bottom step.
 SLABS = [
-    Slab(uid="G50NBBTCVA", tag="SL-STOOP-S-1", kind="pour", assembly="STOOP_TIER_7_5_STONE4", thickness=inch(7.5),
+    Slab(uid="G50NBBTCVA", tag="SL-STOOP-S-1", printed_name="Stoop", kind="pour", assembly="STOOP_TIER_7_5_STONE4", thickness=inch(7.5),
          outline=(pt(inch(186), inch(-71.75)), pt(inch(246), inch(-71.75)),
                   pt(inch(246), inch(-2.25)), pt(inch(186), inch(-2.25))),
          top_elevation=inch(-19.5)),
-    Slab(uid="C0MXRYKF4B", tag="SL-STOOP-S-2", kind="pour", assembly="STOOP_TIER_7_5", thickness=inch(7.5),
+    Slab(uid="C0MXRYKF4B", tag="SL-STOOP-S-2", printed_name="Stoop", kind="pour", assembly="STOOP_TIER_7_5", thickness=inch(7.5),
          outline=(pt(inch(186), inch(-60.75)), pt(inch(246), inch(-60.75)),
                   pt(inch(246), inch(-2.25)), pt(inch(186), inch(-2.25))),
          top_elevation=inch(-12)),
-    Slab(uid="B0Q7KZ1D30", tag="SL-STOOP-S-3", kind="pour", assembly="STOOP_TIER_7_5", thickness=inch(7.5),
+    Slab(uid="B0Q7KZ1D30", tag="SL-STOOP-S-3", printed_name="Stoop", kind="pour", assembly="STOOP_TIER_7_5", thickness=inch(7.5),
          outline=(pt(inch(186), inch(-49.75)), pt(inch(246), inch(-49.75)),
                   pt(inch(246), inch(-2.25)), pt(inch(186), inch(-2.25))),
          top_elevation=inch(-4.5),

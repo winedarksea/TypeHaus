@@ -353,3 +353,12 @@ def test_roof_plan_locating_chains_sum_to_the_overall_roof_extent(catlin_model, 
     assert len(tiers) > 2  # separate roofs are located, not just the overall
     # The garage and canopy edges sit 7/8" apart on y; both keep their station.
     assert any(abs(abs(d.p1[1] - d.p0[1]) - 0.875) < 1e-6 for d in tiers if d.p0[0] == d.p1[0])
+
+
+def test_a_stud_datum_storey_dimensions_to_the_studs_not_the_sheathing(catlin_model_ro):
+    from dataclasses import replace
+
+    walls = [w for w in catlin_model_ro.walls if w.storey == "main"]
+    sheathed = wall_face_bounds(walls)
+    studs = wall_face_bounds([replace(w, stud_datum=True) for w in walls])
+    assert studs[0] > sheathed[0] and studs[1] < sheathed[1]

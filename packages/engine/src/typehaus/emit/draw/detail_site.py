@@ -12,13 +12,13 @@ from typehaus.emit.draw.detail_columns import Callout
 from typehaus.emit.draw.detail_components.stack_dimensions import dim_text
 from typehaus.emit.draw.layer_words import _stock_words
 from typehaus.emit.draw.lineweights import FAINT, LIGHT
-from typehaus.emit.draw.plan_labels import inches_fraction
 from typehaus.emit.draw.scene import Hatch, IRNode, Polyline
 from typehaus.emit.draw.schedules.component_words import material_name
 from typehaus.emit.draw.section_ceilings import dropped_ceilings
 from typehaus.emit.draw.section_keys import _layer_words, _words
 from typehaus.emit.draw.section_poche import _EARTH, _PATT, _STONE, Cut, _cropped, _polygon
 from typehaus.emit.draw.structural_words import member_words, structure_words
+from typehaus.emit.draw.typography import inches_fraction
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.geometry_slice import CutPlane, ring_intervals
 from typehaus.resolve.model import ResolvedModel

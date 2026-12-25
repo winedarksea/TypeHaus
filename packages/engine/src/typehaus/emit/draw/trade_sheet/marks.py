@@ -10,6 +10,7 @@ from collections.abc import Callable, Iterable, Mapping
 
 from typehaus.emit.draw.datum import model_at_level
 from typehaus.emit.draw.plan_labels import room_name
+from typehaus.emit.draw.typography import inches_16th
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
 
@@ -32,9 +33,7 @@ GEAR = ("junction_box", "disconnect", "meter", "spd")
 
 
 def pipe_size(metres: float) -> str:
-    from typehaus.emit.draw.plumbingplan import _nominal
-
-    return _nominal(metres / M_PER_IN)
+    return inches_16th(metres / M_PER_IN)
 
 
 def storey_order(model: ResolvedModel) -> dict[str, int]:
@@ -285,13 +284,15 @@ _NOTE_FILE = re.compile(r"[,;:]?\s*\bnotes/[\w./-]+\.md\b(?:\s+(?:s\.|section|li
 _SHOP_PART = re.compile(r"\b(?:Project fabrication )?TH-[A-Z0-9-]+\s*")
 _SPELT = (("centre", "center"), ("centred", "centered"), ("vapour", "vapor"), ("colour", "color"),
           ("aluminium", "aluminum"))
-_ASIDE = re.compile(r"\s*\((?:[^()]*\b(?:owner|read|refused|proofread)\b[^()]*)\)")
+#: ``((...))`` in authored text is the author's private note; it never prints. A single
+#: parenthetical always does, whatever it says.
+_PRIVATE = re.compile(r"\s*\(\(.*?\)\)(?!\))", re.S)
 
 
 def plain(text: str, names: Mapping[str, str]) -> str:
-    """``text`` with every model tag as its printed name; web addresses, files and the
-    author's asides dropped."""
-    text = _URL.sub("", _NOTE_FILE.sub("", _ASIDE.sub("", text)))
+    """``text`` with every model tag as its printed name; web addresses, files and
+    ``((private notes))`` dropped."""
+    text = _URL.sub("", _NOTE_FILE.sub("", _PRIVATE.sub("", text)))
 
     def named(match: re.Match) -> str:
         return names.get(match.group(0), match.group(0))
@@ -310,14 +311,9 @@ def brief(text: str) -> str:
     return re.sub(r"\s+—\s+", ": ", head)
 
 
-#: How a source was checked, which is the author's record and no reader's.
-_CHECKED = re.compile(r"[;,]?\s*proofread against.*$", re.S)
-
-
 def citation(text: str) -> str:
-    """A catalog note's source whole, less how it was checked; a dash where the note
-    names no document, table or practice."""
-    cleaned = plain(_CHECKED.sub("", text), {}).replace(" :", ":")
+    """A catalog note's source; a dash where it names no document, table or practice."""
+    cleaned = plain(text, {}).replace(" :", ":")
     return cleaned if re.search(r"\d", cleaned) else DASH
 
 

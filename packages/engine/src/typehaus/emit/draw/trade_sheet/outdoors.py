@@ -10,8 +10,8 @@ from typehaus.emit.draw._shared import to_in
 from typehaus.emit.draw.floor_sheet.walls import cut_walls, wall_shape
 from typehaus.emit.draw.opening_level import COMPASS_WORDS
 from typehaus.emit.draw.schedule_block import ScheduleTable
-from typehaus.emit.draw.structural_common import feet_inches
 from typehaus.emit.draw.trade_sheet import marks
+from typehaus.emit.draw.typography import made_ft_in_m
 from typehaus.emit.draw.view_titles import storey_name
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.compass import facade_name
@@ -43,7 +43,7 @@ def wall_openings_table(model: ResolvedModel, storey: str, machines) -> Schedule
         low, high = obj.body_z0_m, obj.body_z1_m
         middle = obj.z_m if low is None or high is None else (low + high) / 2.0
         rows.append((mark[machine.tag], marks.equipment_name(model, machine), along,
-                     feet_inches(middle - floor)))
+                     made_ft_in_m(middle - floor)))
     if not rows:
         return None
     return ScheduleTable(
@@ -67,7 +67,7 @@ def _along(rings: list[Polygon], at: Point, site) -> str | None:
     from_a = line.project(at)
     near, far, distance = (a, b, from_a) if from_a <= line.length / 2.0 else (
         b, a, line.length - from_a)
-    held = feet_inches(distance * M_PER_IN).replace(" ", "\u00a0")
+    held = made_ft_in_m(distance * M_PER_IN).replace(" ", "\u00a0")
     return (f"{held} from its {_way(far, near, site)} end, "
             f"{_face(rings, line, site)} wall")
 

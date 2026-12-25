@@ -10,12 +10,11 @@ full offset-polygon solve. That distance has no side, so a point off the parcel 
 
 from __future__ import annotations
 
-import math
-
 from typehaus.checks._authoring import defect, failed, passed, unknown
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.quantities import M_PER_IN
+from typehaus.resolve.setbacks import setback_points
 
 # Setbacks are a *local zoning* requirement, not an IRC one — there is no section number to
 # cite, and citing one would be a fabrication. "local zoning" is the honest citation, and
@@ -71,9 +70,7 @@ def site_setback(ctx: CheckContext) -> list[Finding]:
     if not lot.is_valid:
         return [_unknown("code.site_setback", "the parcel ring crosses itself")]
     lot = lot.buffer(1e-6)
-    points = [(wall.tag, p) for wall in ctx.model.walls for p in wall.axis]
-    points += [(well.tag, p) for well in ctx.model.window_wells if well.cast is not None
-               for p in well.outer_ring]
+    points = setback_points(ctx.model)
     outside = tuple(sorted({tag for tag, p in points if not lot.covers(Point(p))}))
     if outside:
         out.append(_fail("code.site_setback", f"{', '.join(outside)} stands outside the "
@@ -83,17 +80,8 @@ def site_setback(ctx: CheckContext) -> list[Finding]:
         a, b = parcel[spec.edge % n], parcel[(spec.edge + 1) % n]
         edge = LineString([a, b])
         label = spec.label or f"edge {spec.edge}"
-        violations: list[tuple[str, float]] = []
-        for wall in ctx.model.walls:
-            for point in (wall.axis[0], wall.axis[1]):
-                dist = Point(point).distance(edge)
-                if dist + 1e-6 < spec.distance.meters:
-                    shortfall_in = (spec.distance.meters - dist) / M_PER_IN
-                    violations.append((wall.tag, shortfall_in))
-        for well in ctx.model.window_wells:  # a cast court's walls are structure (#191)
-            dist = min((Point(p).distance(edge) for p in well.outer_ring), default=math.inf)
-            if well.cast is not None and dist + 1e-6 < spec.distance.meters:
-                violations.append((well.tag, (spec.distance.meters - dist) / M_PER_IN))
+        violations = [(tag, (spec.distance.meters - dist) / M_PER_IN) for tag, p in points
+                      if (dist := Point(p).distance(edge)) + 1e-6 < spec.distance.meters]
         if violations:
             tag, shortfall_in = max(violations, key=lambda item: item[1])
             out.append(_fail(

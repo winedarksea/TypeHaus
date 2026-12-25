@@ -8,17 +8,17 @@ from shapely.geometry import LineString, Polygon
 
 from typehaus.emit.draw.floor_sheet.canvas import NOTE, Canvas, polygons
 from typehaus.emit.draw.lineweights import CUT, LIGHT, PROFILE, REFERENCE
-from typehaus.emit.draw.plan_window_wells import well_title
-from typehaus.emit.draw.siteplan_beds import bed_outlines, pocket_points
+from typehaus.emit.draw.siteplan_beds import pocket_points
 from typehaus.emit.draw.siteplan_frame import ring_in, shape_in, to_in
-from typehaus.emit.draw.structural_common import feet_inches
 from typehaus.emit.draw.trade_sheet import glyphs, marks
 from typehaus.emit.draw.trade_sheet.place import Labels
 from typehaus.emit.draw.trade_sheet.sheet import swatch
+from typehaus.emit.draw.typography import made_ft_in_m
 from typehaus.model.fixture_class import HYDRANTS
 from typehaus.model.placeable_symbols.symbol_classes import classes_by_tag
 from typehaus.model.project import Site
 from typehaus.quantities import M_PER_IN
+from typehaus.resolve.bed_drops import bed_outlines
 from typehaus.resolve.building_enclosures import foundation_enclosures
 from typehaus.resolve.landscape import espalier_ring
 from typehaus.resolve.lot_falls import paving_falls, spot_falls
@@ -142,7 +142,7 @@ def water(c: Canvas, model: ResolvedModel, covered) -> list:
     for well in getattr(model, "window_wells", ()):
         draw_shape(c, ring_in(well.outer_ring), BUILDING, PROFILE)
         mid = ring_in(well.outer_ring).centroid
-        out.append(((mid.x, mid.y), well_title(well)))
+        out.append(((mid.x, mid.y), well.name.upper()))
     return out
 
 
@@ -154,7 +154,7 @@ def utilities(c: Canvas, site: Site) -> list:
             continue
         c.line(path, f"C-UTIL-{line.kind.value.upper()}", PROFILE, linetype="CENTER", soft=5.0)
         glyphs.dot(c, to_in(line.entry.xy_m), 0.045, f"C-UTIL-{line.kind.value.upper()}")
-        depth = f", {feet_inches(line.depth.meters)} DEEP" if line.depth is not None else ""
+        depth = f", {made_ft_in_m(line.depth.meters)} DEEP" if line.depth is not None else ""
         out.append((f"{line.kind.value.upper()}{depth}", path))
     return out
 

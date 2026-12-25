@@ -1988,7 +1988,7 @@
           158.5
         ]
       ],
-      "pattern": "oak-tread",
+      "pattern": "lumber",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
@@ -2045,7 +2045,7 @@
           240.0
         ]
       ],
-      "pattern": "lvl",
+      "pattern": "lumber",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
@@ -2102,7 +2102,7 @@
           120.0
         ]
       ],
-      "pattern": "gwb",
+      "pattern": "gypsum",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
@@ -2158,7 +2158,7 @@
           120.0
         ]
       ],
-      "pattern": "gwb",
+      "pattern": "gypsum",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
@@ -3168,7 +3168,7 @@
           157.5
         ]
       ],
-      "pattern": "metal-dark-exterior",
+      "pattern": "metal",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
@@ -3225,7 +3225,7 @@
           126.00000000000001
         ]
       ],
-      "pattern": "metal-dark-exterior",
+      "pattern": "metal",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
@@ -3282,7 +3282,7 @@
           156.0
         ]
       ],
-      "pattern": "metal-dark-exterior",
+      "pattern": "metal",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
@@ -3371,7 +3371,7 @@
           123.79861381172006
         ]
       ],
-      "pattern": "metal-dark-exterior",
+      "pattern": "metal",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
@@ -3428,7 +3428,7 @@
           107.625
         ]
       ],
-      "pattern": "gwb",
+      "pattern": "gypsum",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
@@ -3484,7 +3484,7 @@
           108.125
         ]
       ],
-      "pattern": "gwb",
+      "pattern": "gypsum",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
@@ -3540,7 +3540,7 @@
           228.12500000000003
         ]
       ],
-      "pattern": "gwb-mr",
+      "pattern": "gypsum",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
@@ -3597,7 +3597,7 @@
           228.12500000000003
         ]
       ],
-      "pattern": "gwb",
+      "pattern": "gypsum",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
@@ -3653,7 +3653,7 @@
           228.12500000000003
         ]
       ],
-      "pattern": "gwb",
+      "pattern": "gypsum",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
@@ -3709,7 +3709,7 @@
           228.12500000000003
         ]
       ],
-      "pattern": "gwb",
+      "pattern": "gypsum",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",

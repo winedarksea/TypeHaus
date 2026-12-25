@@ -44,6 +44,10 @@ class CastWellSpec(HausModel):
     #: ``(count, bar)`` over the window in the house wall, and at each side of it.
     lintel_bars: tuple[int, int] | None = None
     jamb_bars: tuple[int, int] | None = None
+    #: A lintel bar past each jamb, and a horizontal bar round a corner or into the house wall.
+    bar_lap: Length | None = None
+    #: The lintel bars' height over the rough opening.
+    lintel_cover: Length | None = None
 
 
 class WellConstructionRow(HausModel):
@@ -144,6 +148,8 @@ class WindowWell(Element):
     """
 
     serves_opening: str
+    #: What the sheets call it; None takes a word from its construction.
+    printed_name: str | None = None
     construction: str | None = None  # a row kind; None takes the standard's default
     projection: Length = inch(36)  # net clear, off the wall's finish face
     #: Net clear width; None derives RO + 2 x clearance, at least 36", up to the module.

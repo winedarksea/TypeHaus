@@ -54,6 +54,8 @@ class ResolvedCastWell:
     #: ``(count, bar)`` in the house wall, over the window and at each side of it.
     lintel_bars: tuple[int, int] | None = None
     jamb_bars: tuple[int, int] | None = None
+    bar_lap_m: float | None = None       #: None: the row states none, so none is lettered
+    lintel_cover_m: float | None = None
     lintel_bar_m: float = 0.0
     jamb_bar_m: float = 0.0
     steps_ref: str | None = None
@@ -93,6 +95,7 @@ class ResolvedWindowWell:
     swing_ring: Ring | None = None
     swing_clear: bool | None = None
     sash_m: float = 0.0
+    name: str = ""           #: what the sheets call it, sentence case
     product_ref: str | None = None
     courses: int = 0
     units: int = 0

@@ -31,8 +31,7 @@ from typehaus.emit.draw.scene import (
 )
 from typehaus.emit.draw.section_cuts import section_plane
 from typehaus.emit.draw.section_poche import _PATT, _STONE, Cut
-from typehaus.emit.draw.structural_common import inches
-from typehaus.emit.draw.typography import TAG_PT
+from typehaus.emit.draw.typography import TAG_PT, inches_16th_m
 from typehaus.quantities import M_PER_IN, m, pt
 from typehaus.resolve.geometry_slice import CutPlane, ring_intervals
 from typehaus.resolve.overlay import difference, union_all
@@ -168,7 +167,7 @@ def _bed_names(model: ResolvedModel, plane: CutPlane, crop) -> Iterator[tuple[st
     for bed, u0, u1 in _beds(model, plane, crop):
         z1, z0, foot = (z / M_PER_IN for z in (bed.z1_m, bed.z0_m, bed.stone_z0_m))
         course, *also = bed_extras(bed)
-        text = f"{marks[bed.tag]}: {inches(bed.z1_m - bed.z0_m)} {bed.aggregate}"
+        text = f"{marks[bed.tag]}: {inches_16th_m(bed.z1_m - bed.z0_m)} {bed.aggregate}"
         yield ", ".join(filter(None, (text, *also))), box(u0, z0, u1, z1)
         if course:
             yield course.replace(" below", ""), box(u0, foot, u1, z0)

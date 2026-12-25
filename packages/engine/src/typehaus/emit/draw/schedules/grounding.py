@@ -8,7 +8,6 @@ from __future__ import annotations
 
 from typehaus.emit.draw.elevation_annotate import feet_inches_signed
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
-from typehaus.emit.draw.schedules.paged_tables import write_tables
 from typehaus.emit.draw.trade_sheet.marks import (
     DASH,
     ground_marks,
@@ -124,8 +123,3 @@ def grounding_tables(model: ResolvedModel) -> list[ScheduleBlock]:
             bond_rows(model)))
     tables.append(NoteBlock("GROUNDING NOTES", grounding_notes(model)))
     return tables
-
-
-def write_grounding_schedule(pdf, model: ResolvedModel, number: str, name: str, *,
-                             page: int = 0) -> None:
-    write_tables(pdf, model, number, name, grounding_tables(model), page)

@@ -13,7 +13,7 @@ from typehaus.emit.draw.diaphragm_notes import recipe_words
 from typehaus.emit.draw.issue_status import truss_design_item
 from typehaus.emit.draw.open_items import OpenItem, open_items_table
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
-from typehaus.emit.draw.schedules.paged_tables import page_count, write_tables
+from typehaus.emit.draw.schedules.paged_tables import page_count
 from typehaus.emit.draw.schedules.special_fastening import special_fastening_table
 from typehaus.emit.draw.schedules.structural_criteria import (
     criteria_open_items,
@@ -137,12 +137,3 @@ def structural_notes_pages(model: ResolvedModel, paper: tuple[float, float], *,
                            house_dir: Path | None = None) -> int:
     """How many sheets S-001 takes on ``paper`` — ``S-001``, ``S-001.1`` …"""
     return page_count(structural_note_blocks(model, profile, preferences, house_dir), paper)
-
-
-def _write_structural_notes(pdf, model: ResolvedModel, number: str, name: str, *,
-                            profile: JurisdictionProfile | None = None,
-                            preferences: Preferences | None = None,
-                            house_dir: Path | None = None, page: int = 0) -> None:
-    """S-001 (page ``page`` of it), always emitted."""
-    write_tables(pdf, model, number, name,
-                 structural_note_blocks(model, profile, preferences, house_dir), page)

@@ -52,7 +52,9 @@ In `plan/site.py`:
 | `design_temp_heating`, `design_temp_cooling`, `monthly_normals` | the local climate |
 | `ground_snow_load_psf`, `design_wind_speed_mph`, `wind_exposure`, `topography` | the building department's figures |
 | `soil_class`, `soil_bearing_psf` | the soils report, or the code's lowest class if there is none |
+| `air_freezing_index_f_days` | the design index, only where a footing needs R403.3 frost insulation |
 | `address`, `pin`, `zoning_district` | what the title block prints |
+| `zoning_limits` | the district's coverage, height and paving caps; unstated ones print no limit |
 
 In `preferences.toml`:
 

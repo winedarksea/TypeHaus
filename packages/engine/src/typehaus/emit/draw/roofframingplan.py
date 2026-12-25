@@ -15,14 +15,7 @@ from typehaus.emit.draw._shared import PLAN_RESERVATION_SCALE
 from typehaus.emit.draw._shared import to_in as _in
 from typehaus.emit.draw.braced_wall_minimum import emit_panel_minimums
 from typehaus.emit.draw.foundation_labels import Bounds, Label, add_label
-from typehaus.emit.draw.foundation_legend import (
-    KeyRow,
-    _line,
-    dot,
-    dots,
-    emit_legend,
-    key_place,
-)
+from typehaus.emit.draw.foundation_legend import KeyRow, _line, dot, dots, emit_legend, key_place
 from typehaus.emit.draw.framing_hardware import Place, hardware_callouts
 from typehaus.emit.draw.framing_labels import (
     clear_point,
@@ -53,10 +46,7 @@ from typehaus.emit.draw.roof_framing_level import (
     roof_sheet,
     spacing_words,
 )
-from typehaus.emit.draw.roof_framing_notes import (
-    roof_framing_notes,
-    roof_open_items,
-)
+from typehaus.emit.draw.roof_framing_notes import roof_framing_notes, roof_open_items
 from typehaus.emit.draw.roof_framing_schedule import (
     build_roof_framing_schedule,
     roof_hardware,
@@ -70,7 +60,7 @@ from typehaus.emit.draw.schedule_block import (
     emit_block_columns,
     metrics_for,
 )
-from typehaus.emit.draw.structural_common import feet_inches, roof_snow_drift
+from typehaus.emit.draw.structural_common import roof_snow_drift
 from typehaus.emit.draw.structural_dimensions import (
     BEARING,
     BEARING_WORDS,
@@ -83,7 +73,7 @@ from typehaus.emit.draw.structural_dimensions import (
     work_box,
 )
 from typehaus.emit.draw.structural_words import member_words
-from typehaus.emit.draw.typography import model_in_per_pt
+from typehaus.emit.draw.typography import made_ft_in_m, model_in_per_pt
 from typehaus.emit.draw.view_titles import roof_name
 from typehaus.quantities import M_PER_FT
 from typehaus.resolve.framing.profiles import cross_section
@@ -274,7 +264,7 @@ def _member_labels(b: SceneBuilder, model: ResolvedModel, frame: RoofFrame, scal
                         for i, m in enumerate(members)]
                 continue
             if category in ("rafter", TRUSS) and len(members) > 1:
-                longest = feet_inches(max(m.length_m for m in members))
+                longest = made_ft_in_m(max(m.length_m for m in members))
                 spaced = spacing_words(model, roof).upper()
                 words = ((f"{mark}: {member_words(members[0].profile)} @ {spaced}",
                           f"LONGEST {longest} ON THE SLOPE") if category == "rafter" else

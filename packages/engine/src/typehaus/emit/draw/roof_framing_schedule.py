@@ -6,12 +6,7 @@ from collections import defaultdict
 from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
-from typehaus.emit.draw.framing_hardware import (
-    NOT_ON_FRAMING,
-    Place,
-    connector_anchor,
-    join_words,
-)
+from typehaus.emit.draw.framing_hardware import NOT_ON_FRAMING, Place, connector_anchor, join_words
 from typehaus.emit.draw.hardware_marks import drawn_joints, hardware_items
 from typehaus.emit.draw.open_items import open_cell
 from typehaus.emit.draw.roof_framing_level import (
@@ -28,12 +23,9 @@ from typehaus.emit.draw.roof_framing_level import (
 )
 from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.schedules.structural_criteria import CRITERIA
-from typehaus.emit.draw.structural_common import (
-    IN_PER_FT,
-    feet_inches,
-    outline_bbox,
-)
+from typehaus.emit.draw.structural_common import IN_PER_FT, outline_bbox
 from typehaus.emit.draw.structural_words import counted, member_words, support_words
+from typehaus.emit.draw.typography import made_ft_in_m
 from typehaus.hardware import roles
 from typehaus.resolve.model import ResolvedModel, ResolvedRoof
 
@@ -94,8 +86,8 @@ def truss_schedule(model: ResolvedModel, frame: RoofFrame) -> ScheduleTable:
         spec = roof_framing_spec(model, roofs[tag])
         rows.append((
             mark, member_title(member), f"{member_words(spec.member)} chords" if spec else "—",
-            spacing_words(model, roofs[tag]), str(len(found)), feet_inches(member.length_m),
-            feet_inches(_overall_m(member)),
+            spacing_words(model, roofs[tag]), str(len(found)), made_ft_in_m(member.length_m),
+            made_ft_in_m(_overall_m(member)),
             *((f"{load.flat_psf:.0f}", f"{load.drift_psf:.1f}" if load.drift_psf >= 0.05 else "0",
                f"{load.total_psf:.1f}") if load
               else (open_cell(CRITERIA),) * 3)))
@@ -114,7 +106,7 @@ def build_roof_framing_schedule(model: ResolvedModel, frame: RoofFrame) -> Sched
         title = member_title(member)
         rows.append((mark, title, member_words(member.profile),
                      member_spacing(model, roofs[tag], member), str(len(found)),
-                     feet_inches(max(m.length_m for _t, m in found))))
+                     made_ft_in_m(max(m.length_m for _t, m in found))))
     return ScheduleTable("ROOF MEMBER SCHEDULE",
                          ("MARK", "MEMBER", "SIZE", "SPACING", "QTY", "LONGEST"), tuple(rows))
 

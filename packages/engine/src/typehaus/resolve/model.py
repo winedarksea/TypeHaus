@@ -387,6 +387,8 @@ class ResolvedWall:
     # Absolute BBD75 panel joints on this wall's cladding; its girt band derives a course
     # behind each (``rainscreen_strips.apply_band_joints``).
     panel_joints_m: tuple[float, ...] = ()
+    # The storey's ``vertical_datum`` is a stud face, so plans dimension to it, not sheathing.
+    stud_datum: bool = False
 
     @property
     def base_ref_z_m(self) -> float:

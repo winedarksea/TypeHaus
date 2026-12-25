@@ -13,18 +13,14 @@ from dataclasses import dataclass
 from shapely.geometry import Point, Polygon
 
 from typehaus.emit.draw.braced_wall_marks import hold_downs, sheet_lines
-from typehaus.emit.draw.foundation_geometry import (
-    concrete_polygon,
-    structure_box,
-    structures,
-)
+from typehaus.emit.draw.foundation_geometry import concrete_polygon, structure_box, structures
 from typehaus.emit.draw.foundation_locations import corner_words
 from typehaus.emit.draw.foundation_marks import FoundationMarks, foundation_walls, mark_list
 from typehaus.emit.draw.foundation_views import WHOLE, Part, view_at
 from typehaus.emit.draw.model_memo import memo
 from typehaus.emit.draw.schedule_block import ScheduleTable
-from typehaus.emit.draw.structural_common import feet_inches
 from typehaus.emit.draw.structural_words import fastener_words
+from typehaus.emit.draw.typography import made_ft_in_m
 from typehaus.emit.draw.view_index import view_index
 from typehaus.hardware.catalog import allowable_for_model
 from typehaus.resolve.connector_geometry.embedded_straps import EmbeddedStrap
@@ -102,7 +98,7 @@ def holds_schedules(model: ResolvedModel, marks: FoundationMarks,
         what = f"{hold.anchor} bolt for {hold.carries}" if hold.carries else f"{hold.anchor} strap"
         rows.append((hold.mark, what, marks.wall.get(hold.host, "—"), _depth(hold),
                      hold.face or "—",
-                     feet_inches(max(east, 0.0)), feet_inches(max(north, 0.0))))
+                     made_ft_in_m(max(east, 0.0)), made_ft_in_m(max(north, 0.0))))
     if not rows:
         return []
     corner = corner_words(model, [h.at for h in holds])

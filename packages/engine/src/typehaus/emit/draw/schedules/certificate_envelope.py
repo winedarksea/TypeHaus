@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from typehaus.emit.draw.model_memo import memo
 from typehaus.emit.draw.open_items import OpenItem, open_cell
-from typehaus.emit.draw.plan_labels import inches_fraction
 from typehaus.emit.draw.schedules.certificate_rim import rim_row
 from typehaus.emit.draw.schedules.component_words import (
     insulation_words,
@@ -16,6 +15,7 @@ from typehaus.emit.draw.schedules.component_words import (
 from typehaus.emit.draw.schedules.door_open_items import U_FACTOR
 from typehaus.emit.draw.schedules.energy_items import DUCT_WRAP, INSULATION, RIM_JOIST, WINDOW_U
 from typehaus.emit.draw.schedules.opening_facts import NONE
+from typehaus.emit.draw.typography import inches_fraction
 from typehaus.resolve.model import ResolvedModel
 
 #: What a value the model does not carry prints as.

@@ -6,8 +6,6 @@ import pytest
 
 from typehaus.emit.draw.site_metrics import (
     OVER_LIMIT,
-    ZONING_LIMITS,
-    ZoningLimits,
     accessory_height_allowed,
     building_coverage_ft2,
     buildings,
@@ -18,7 +16,7 @@ from typehaus.emit.draw.site_metrics import (
     paving_ft2,
     total_impervious_ft2,
 )
-from typehaus.model.site import ImperviousSurface
+from typehaus.model.site import ImperviousSurface, ZoningLimits
 from typehaus.quantities import ft, pt
 
 
@@ -74,20 +72,22 @@ def test_impervious_groups_on_kind_not_on_label(catlin_plan) -> None:
     assert paving_ft2(site) == pytest.approx(480.0)
 
 
-def test_the_coverage_table_prints_a_district_limit_only_when_the_district_is_known(
+def test_the_coverage_table_prints_only_the_limits_the_house_states(
         catlin_plan, catlin_model_ro) -> None:
-    # ``zoning_district=None`` explicitly: `_site` copies catlin's own Site, which states
-    # RL, and `coverage_table` falls back to the site when the kwarg is unset — so a bare
-    # copy tests the RL path twice and the unstated path not at all.
-    site = _site(catlin_plan, parcel=_rect(0, 0, 100, 165), zoning_district=None)
-    unstated = dict((row[0], row[2]) for row in coverage_table(catlin_model_ro, site))
-    assert unstated["BUILDING COVERAGE"] == ""
-    assert unstated["ZONING DISTRICT"] == ""
+    drive = (ImperviousSurface(label="drive", outline=_rect(0, 0, 12, 40),
+                               near_elevation=ft(0), far_elevation=ft(-1), kind="driveway"),)
+    lot = dict(parcel=_rect(0, 0, 100, 165), impervious_surfaces=drive)
 
-    rl = dict((row[0], row[2]) for row in
-              coverage_table(catlin_model_ro, site, zoning_district="RL"))
-    assert rl["BUILDING COVERAGE"] == "40% MAX"
-    assert rl["BUILDING HEIGHT"] == "35' MAX"
+    bare = _site(catlin_plan, zoning_limits=None, **lot)
+    unstated = {row[0]: row[2] for row in coverage_table(catlin_model_ro, bare)}
+    assert unstated["BUILDING COVERAGE"] == unstated["DRIVEWAY / PARKING PAVING"] == ""
+
+    stated = _site(catlin_plan, zoning_limits=ZoningLimits(max_lot_coverage_pct=40.0,
+                                                           max_paving_ft2=800.0), **lot)
+    said = {row[0]: row[2] for row in coverage_table(catlin_model_ro, stated)}
+    assert said["BUILDING COVERAGE"] == "40% MAX"
+    assert said["DRIVEWAY / PARKING PAVING"] == "800 SF MAX"
+    assert said["BUILDING HEIGHT"] == ""
 
 
 def test_an_unsurveyed_parcel_says_so_instead_of_reporting_a_percentage(
@@ -95,13 +95,6 @@ def test_an_unsurveyed_parcel_says_so_instead_of_reporting_a_percentage(
     rows = coverage_table(catlin_model_ro, _site(catlin_plan, parcel=()))
     assert ("LOT AREA", "NOT SURVEYED", "") in rows
     assert not any(row[0] == "BUILDING COVERAGE" for row in rows)
-
-
-def test_st_paul_districts_are_the_post_ordinance_ones() -> None:
-    """Ord. 23-43 repealed R1-R4 / RT1 / RT2. A table still keyed on those would silently
-    grade every house against a district that no longer exists."""
-    assert set(ZONING_LIMITS) == {"RL", "H1", "H2"}
-    assert [ZONING_LIMITS[d].max_lot_coverage_pct for d in ("RL", "H1", "H2")] == [40, 45, 50]
 
 
 def test_lot_line_dimensions_index_the_same_edges_setbacks_do(catlin_plan) -> None:
@@ -185,7 +178,8 @@ def test_a_garages_openings_and_the_site_plan_read_its_floor_where_it_is_poured(
 
 def test_an_outbuilding_is_graded_against_its_own_height_limit(catlin_model_ro) -> None:
     garage = next(b for b in buildings(catlin_model_ro) if b.label == "DETACHED GARAGE")
-    assert accessory_height_allowed(catlin_model_ro, ZONING_LIMITS["H1"], garage) == "18' MAX"
-    low = ZoningLimits(45.0, 35.0, accessory_max_height_ft=12.0)
+    assert accessory_height_allowed(
+        catlin_model_ro, ZoningLimits(accessory_max_height_ft=18.0), garage) == "18' MAX"
+    low = ZoningLimits(accessory_max_height_ft=12.0)
     assert accessory_height_allowed(catlin_model_ro, low, garage) == f"12' MAX{OVER_LIMIT}"
-    assert accessory_height_allowed(catlin_model_ro, ZoningLimits(45.0, 35.0), garage) is None
+    assert accessory_height_allowed(catlin_model_ro, ZoningLimits(), garage) is None

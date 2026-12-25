@@ -2756,7 +2756,7 @@
           -76.00000000000001
         ]
       ],
-      "pattern": "footing-crushed-stone",
+      "pattern": "concrete",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
@@ -2813,7 +2813,7 @@
           -76.00000000000001
         ]
       ],
-      "pattern": "footing-crushed-stone",
+      "pattern": "concrete",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
@@ -2982,7 +2982,7 @@
           -13.374999999999998
         ]
       ],
-      "pattern": "sill-seal",
+      "pattern": "membrane",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
@@ -3039,7 +3039,7 @@
           -11.875
         ]
       ],
-      "pattern": "pt-syp",
+      "pattern": "lumber",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
@@ -3095,7 +3095,7 @@
           -8.190000000000001
         ]
       ],
-      "pattern": "kdat",
+      "pattern": "lumber",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
@@ -3151,7 +3151,7 @@
           -8.190000000000001
         ]
       ],
-      "pattern": "kdat",
+      "pattern": "lumber",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
@@ -4059,7 +4059,7 @@
           -11.875
         ]
       ],
-      "pattern": "gwb-x",
+      "pattern": "gypsum",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
@@ -4116,7 +4116,7 @@
           88.0
         ]
       ],
-      "pattern": "gwb",
+      "pattern": "gypsum",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
@@ -4172,7 +4172,7 @@
           -52.0
         ]
       ],
-      "pattern": "capillary-break-stone",
+      "pattern": "gravel",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
@@ -4229,7 +4229,7 @@
           -52.0
         ]
       ],
-      "pattern": "capillary-break-stone",
+      "pattern": "gravel",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",

@@ -22,8 +22,8 @@ from typehaus.emit.draw.foundation_marks import (
     foundation_walls,
 )
 from typehaus.emit.draw.schedule_block import ScheduleTable
-from typehaus.emit.draw.structural_common import feet_inches
 from typehaus.emit.draw.structural_dimensions import core_words
+from typehaus.emit.draw.typography import made_ft_in_m
 from typehaus.resolve.ground_slabs import slabs_on_grade
 from typehaus.resolve.model import ResolvedModel, ResolvedSolid, ResolvedWall
 
@@ -144,7 +144,7 @@ def step_station(model: ResolvedModel, lower: ResolvedSolid, upper: ResolvedSoli
         return ""
     away = at - box[along]
     ahead, behind = (("EAST", "WEST"), ("NORTH", "SOUTH"))[along]
-    return f"{feet_inches(abs(away))} {ahead if away > -1e-3 else behind}"
+    return f"{made_ft_in_m(abs(away))} {ahead if away > -1e-3 else behind}"
 
 
 def _step_axis(deep: Box, high: Box) -> int | None:
@@ -174,6 +174,6 @@ def _spot(span: Span, origin: float, back: str) -> str:
     else:
         tail = ""
     if hi - lo < 1e-3:
-        return feet_inches(lo) + tail
-    first = feet_inches(lo) if lo >= 0 else f"{feet_inches(-lo)} {back}"
-    return f"{first} to {feet_inches(hi)}{tail}"
+        return made_ft_in_m(lo) + tail
+    first = made_ft_in_m(lo) if lo >= 0 else f"{made_ft_in_m(-lo)} {back}"
+    return f"{first} to {made_ft_in_m(hi)}{tail}"

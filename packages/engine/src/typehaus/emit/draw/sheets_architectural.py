@@ -33,24 +33,20 @@ from typehaus.emit.draw.plan_enlarged import enlarged_groups, enlarged_plan_shee
 from typehaus.emit.draw.roofplan_sheet import roof_plan_sheet
 from typehaus.emit.draw.scene import Scene
 from typehaus.emit.draw.schedules.architectural import (
-    _write_specifications,
     specification_blocks,
     specification_sections,
 )
 from typehaus.emit.draw.schedules.casework import (
     casework_tables,
     has_casework_schedule,
-    write_casework_schedule,
 )
-from typehaus.emit.draw.schedules.openings import _write_opening_schedule, opening_tables
+from typehaus.emit.draw.schedules.openings import opening_tables
 from typehaus.emit.draw.schedules.paged_tables import continuation_number
 from typehaus.emit.draw.schedules.paint import (
     has_paint_schedule,
     paint_tables,
-    write_paint_schedule,
 )
 from typehaus.emit.draw.schedules.room_schedule import (
-    _write_room_finish_schedule,
     room_finish_tables,
 )
 from typehaus.emit.draw.section import (
@@ -75,7 +71,6 @@ def architectural_sheets(model: ResolvedModel, level_tags: list[str],
     sheets: list[SheetSpec] = []
     if specification_sections(model):
         sheets.append(table_sheet("notes.specifications", "Architectural specifications",
-                                  _write_specifications,
                                   specification_blocks))
     drawn = [tag for tag in level_tags if any(wall.storey == tag for wall in at[tag].walls)]
     for number, storey in enumerate(drawn, start=101):
@@ -207,26 +202,22 @@ def _schedules(model: ResolvedModel) -> list[SheetSpec]:
     from typehaus.emit.draw.schedules.stairs import (
         has_stair_schedule,
         stair_schedule_tables,
-        write_stair_schedule,
     )
 
     sheets = [
         table_sheet("schedule.doors", "Door schedule",
-                    partial(_write_opening_schedule, kinds="door"),
                     partial(opening_tables, kinds="door")),
         table_sheet("schedule.windows", "Window schedule",
-                    partial(_write_opening_schedule, kinds="window"),
                     partial(opening_tables, kinds="window")),
-        table_sheet("schedule.finishes", "Room finish schedule", _write_room_finish_schedule,
+        table_sheet("schedule.finishes", "Room finish schedule",
                     room_finish_tables, sets=FULL_ONLY)]
     if has_paint_schedule(model):
-        sheets.append(table_sheet("schedule.paint", "Paint schedule", write_paint_schedule,
+        sheets.append(table_sheet("schedule.paint", "Paint schedule",
                                   paint_tables,
                                   sets=FULL_ONLY))
     # Stair geometry and guards (S1-103, S3-107): R311.7 / R312 review reads both.
     if has_stair_schedule(model):
         sheets.append(table_sheet("schedule.stairs", "Stair and guard schedule",
-                                  write_stair_schedule,
                                   stair_schedule_tables))
     if has_guard_detail(model):
         sheets.append(drawing_sheet(DEFAULT_SHEETS["detail.guards"],
@@ -234,7 +225,6 @@ def _schedules(model: ResolvedModel) -> list[SheetSpec]:
                                     build_guard_detail))
     if has_casework_schedule(model):
         sheets.append(table_sheet("schedule.casework", "Casework and countertop schedule",
-                                  write_casework_schedule,
                                   casework_tables,
                                   sets=FULL_ONLY))
     return sheets

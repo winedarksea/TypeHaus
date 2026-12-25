@@ -11,10 +11,9 @@ from shapely.geometry import Polygon
 from typehaus.emit.draw._shared import is_masonry_host, to_in
 from typehaus.emit.draw.door_symbols import DOOR_OVERHEAD, door_symbol_geometry
 from typehaus.emit.draw.floor_sheet.canvas import HARD, Canvas, polygons
-from typehaus.emit.draw.floorplan import _emit_door_symbol
+from typehaus.emit.draw.floorplan import door_symbol, wall_angle
 from typehaus.emit.draw.lineweights import CUT, LIGHT, PROFILE, REFERENCE
 from typehaus.emit.draw.plan_dimensions import bearing_wall_tags
-from typehaus.emit.draw.scene import SceneBuilder
 from typehaus.emit.draw.stair_symbol import PLAN_CUT_HEIGHT_M
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.geometry import opening_center, wall_frame
@@ -163,15 +162,11 @@ def _emit_opening(c: Canvas, model: ResolvedModel, wall: ResolvedWall, shape, op
 
 
 def _emit_door(c: Canvas, model: ResolvedModel, wall: ResolvedWall, opening) -> None:
-    from typehaus.emit.draw.floorplan import _angle
-
     (sx, sy), (ex, ey) = wall.axis
     length = wall_frame(wall)[3] or 1.0
-    b = SceneBuilder(name="door")
-    _emit_door_symbol(b, model, opening, opening_center(wall, opening) or (sx, sy),
-                      (ex - sx, ey - sy), length, _angle(sx, sy, ex, ey),
-                      wall.thickness_m / M_PER_IN)
-    symbol = b.build().nodes[0]
+    symbol = door_symbol(model, opening, opening_center(wall, opening) or (sx, sy),
+                         (ex - sx, ey - sy), length, wall_angle(sx, sy, ex, ey),
+                         wall.thickness_m / M_PER_IN)
     drawn = door_symbol_geometry(symbol)
     # An overhead door's tracks are over the head: screened, and no reason to move a label far.
     over = symbol.name == DOOR_OVERHEAD

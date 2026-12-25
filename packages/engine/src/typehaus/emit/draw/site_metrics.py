@@ -10,51 +10,17 @@ parcel ring, and no lot area is stored anywhere to drift from it.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
 
 from typehaus.emit.draw.typography import feet_inches_8th
 from typehaus.model.enums import SLEEPING_OCCUPANCIES, RoofForm
 from typehaus.model.project import Site
+from typehaus.model.site import ZoningLimits
 from typehaus.quantities import M_PER_IN, Point2D
 from typehaus.resolve import compass
+from typehaus.resolve.building_outlines import OPEN_ROOF, SF_PER_M2, Building, buildings
 from typehaus.resolve.model import ResolvedModel
 
-SF_PER_M2 = 10.763910416709722
 FT_PER_M = 3.280839895013123
-
-# St Paul Ord. 23-43 (2023-11-26) repealed R1-R4 / RT1 / RT2; the residential districts are
-# RL, H1 and H2. Only the maximum lot coverage is tabulated here — the setbacks are authored
-# per parcel as ``SetbackSpec`` because front-setback averaging off the adjoining houses
-# makes them a survey result, not a district constant. Height is the district's own limit.
-#
-# Accessory heights: 63.501(d) as adopted by Ord. 23-43, for RL-RM2: a building with no
-# dwelling, 15' under a flat or shed roof and 18' under any other. Measured as 60.203 says
-# (highest point; else halfway from eave to ridge). Heritage sites are set by design review.
-#
-# Minnesota profile only: another jurisdiction's district names would collide with these,
-# so a caller outside the MN profile passes ``None`` and gets a table with no limit column
-# rather than St Paul's numbers silently applied elsewhere.
-@dataclass(frozen=True)
-class ZoningLimits:
-    max_lot_coverage_pct: float
-    max_height_ft: float
-    accessory_max_height_ft: float | None = None        #: pitched: to mid-roof
-    accessory_max_height_flat_ft: float | None = None   #: flat or shed: to the top
-
-
-_ACCESSORY = {"accessory_max_height_ft": 18.0, "accessory_max_height_flat_ft": 15.0}
-
-ZONING_LIMITS: dict[str, ZoningLimits] = {
-    "RL": ZoningLimits(max_lot_coverage_pct=40.0, max_height_ft=35.0, **_ACCESSORY),
-    "H1": ZoningLimits(max_lot_coverage_pct=45.0, max_height_ft=35.0, **_ACCESSORY),
-    "H2": ZoningLimits(max_lot_coverage_pct=50.0, max_height_ft=39.0, **_ACCESSORY),
-}
-
-# Ord. 23-43: driveway and parking paving in a residential district is capped at the LESSER
-# of 15% of the lot or 1,000 sf, and a front-yard driveway at 12 feet wide.
-MAX_PAVING_FRACTION = 0.15
-MAX_PAVING_FT2 = 1000.0
-MAX_FRONT_DRIVEWAY_WIDTH_FT = 12.0
 
 # Paving that counts against the driveway/parking cap, as opposed to total impervious area.
 _PAVING_KINDS = ("driveway", "pad")
@@ -62,9 +28,6 @@ _PAVING_KINDS = ("driveway", "pad")
 _KIND_LABELS = {"walk": "WALKS", "patio": "PATIOS", "driveway": "DRIVEWAY",
                 "pad": "PARKING PADS", "equipment_pad": "EQUIPMENT PADS",
                 "stair": "EXTERIOR STAIRS", "other": "OTHER PAVED SURFACES"}
-
-# Walls of adjoining structures standing this close read as one building.
-_ABUT_M = 0.3
 
 OVER_LIMIT = ", EXCEEDED"
 
@@ -86,59 +49,6 @@ def lot_area_ft2(site: Site) -> float | None:
     if len(site.parcel) < 3:
         return None
     return _ring_area_ft2(site.parcel)
-
-
-OPEN_ROOF = "OPEN-SIDED ROOF"
-
-
-@dataclass(frozen=True)
-class Building:
-    """One roofed structure on the lot, as the zoning table lists it."""
-
-    label: str
-    footprint: object  # shapely polygon, metres
-
-    @property
-    def area_ft2(self) -> float:
-        return float(self.footprint.area) * SF_PER_M2  # type: ignore[attr-defined]
-
-
-def buildings(model: ResolvedModel) -> list[Building]:
-    """Every roofed structure, largest first: walled ones by their walls' outline over all
-    storeys, then an open roof on posts by what of it no building above already covers."""
-    from shapely.geometry import LineString, Polygon
-    from shapely.ops import polygonize
-
-    from typehaus.resolve.overlay import difference, union_all
-
-    roofs = [Polygon(roof.footprint) for roof in model.roofs if len(roof.footprint) >= 3]
-    loops = []
-    for storey in dict.fromkeys(wall.storey for wall in model.walls):
-        lines = [LineString(wall.axis) for wall in model.walls if wall.storey == storey]
-        loops += list(polygonize(union_all(lines)))
-    # The gap where an attached garage's wall stands off the house's is inside the building.
-    merged = union_all([loop.buffer(_ABUT_M, join_style=2) for loop in loops]).buffer(
-        -_ABUT_M, join_style=2) if loops else Polygon()
-    parts = [p for p in getattr(merged, "geoms", (merged,)) if not p.is_empty]
-    walled = sorted((p for p in parts if sum(r.intersection(p).area for r in roofs)
-                     >= p.area / 2.0), key=lambda p: -p.area)
-    if not walled and parts:  # walls no roof covers yet: the largest outline is the house
-        walled = [max(parts, key=lambda p: p.area)]
-    garages = [Polygon(room.axis_face).representative_point() for room in model.rooms
-               if room.occupancy == "garage" and len(room.axis_face) >= 3]
-    out = []
-    for index, part in enumerate(walled):
-        garage = any(part.covers(point) for point in garages)
-        out.append(Building(
-            ("HOUSE AND ATTACHED GARAGE" if garage else "HOUSE") if index == 0
-            else "DETACHED GARAGE" if garage else "ACCESSORY BUILDING", part))
-    for roof in roofs:
-        if any(roof.intersection(p).area > roof.area / 2.0 for p in walled):
-            continue
-        rest = difference(roof, union_all([b.footprint for b in out])) if out else roof
-        if rest.area * SF_PER_M2 >= 1.0:
-            out.append(Building(OPEN_ROOF, rest))
-    return out
 
 
 def building_heights(model: ResolvedModel,
@@ -242,22 +152,20 @@ def total_impervious_ft2(model: ResolvedModel, site: Site) -> float:
 
 
 def paving_ft2(site: Site) -> float:
-    """Driveway and parking paving only — what Ord. 23-43's 15% / 1,000 sf cap bounds."""
+    """Driveway and parking paving only — what a district's paving cap bounds."""
     by_kind = impervious_ft2(site)
     return sum(by_kind.get(kind, 0.0) for kind in _PAVING_KINDS)
 
 
-def coverage_table(model: ResolvedModel, site: Site, *,
-                   zoning_district: str | None = None) -> list[tuple[str, ...]]:
+def coverage_table(model: ResolvedModel, site: Site) -> list[tuple[str, ...]]:
     """The C-101 coverage table as rows of ``(ITEM, VALUE, ALLOWED)``.
 
-    ``ALLOWED`` is empty wherever the district is unstated or unknown to ``ZONING_LIMITS``:
-    a coverage percentage with no limit beside it is still the number the reviewer wants,
-    and inventing a limit would be worse than printing none. Rows the model cannot derive
-    are omitted, not printed as zero.
+    ``ALLOWED`` is empty wherever ``Site.zoning_limits`` states no figure: a coverage
+    percentage with no limit beside it is still the number the reviewer wants, and inventing
+    a limit would be worse than printing none. Rows the model cannot derive are omitted,
+    not printed as zero.
     """
-    district = zoning_district if zoning_district is not None else site.zoning_district
-    limits = ZONING_LIMITS.get(district or "")
+    district, limits = site.zoning_district, site.zoning_limits
     lot = lot_area_ft2(site)
     rows: list[tuple[str, ...]] = [("ZONING DISTRICT", district or "NOT STATED", "")]
     if lot is None:
@@ -270,7 +178,8 @@ def coverage_table(model: ResolvedModel, site: Site, *,
     building = sum(item.area_ft2 for item in found) if found else None
     if building is not None:
         pct = building / lot * 100.0
-        allowed = f"{limits.max_lot_coverage_pct:.0f}% MAX" if limits else ""
+        cover = limits.max_lot_coverage_pct if limits else None
+        allowed = f"{cover:g}% MAX" if cover is not None else ""
         rows.append(("BUILDING COVERAGE", f"{building:,.0f} SF ({pct:.1f}%)", allowed))
 
     by_kind = impervious_ft2(site)
@@ -283,19 +192,19 @@ def coverage_table(model: ResolvedModel, site: Site, *,
 
     paving = paving_ft2(site)
     if paving > 0.0:
-        cap = min(lot * MAX_PAVING_FRACTION, MAX_PAVING_FT2)
         rows.append(("DRIVEWAY / PARKING PAVING", f"{paving:,.0f} SF "
                      f"({paving / lot * 100.0:.1f}%)",
-                     f"{cap:,.0f} SF MAX (LESSER OF 15% / 1,000 SF)"))
+                     _paving_allowed(limits, lot)))
 
     total_impervious = total_impervious_ft2(model, site)
     if total_impervious > 0.0:
         rows.append(("TOTAL IMPERVIOUS", f"{total_impervious:,.0f} SF "
                      f"({total_impervious / lot * 100.0:.1f}%)", ""))
     heights = building_heights(model)
-    if heights is not None or limits:
+    tallest = limits.max_height_ft if limits else None
+    if heights is not None or tallest is not None:
         said = "SEE ELEVATIONS" if heights is None else _height_words(heights)
-        rows.append(("BUILDING HEIGHT", said, f"{limits.max_height_ft:.0f}' MAX" if limits else ""))
+        rows.append(("BUILDING HEIGHT", said, f"{tallest:g}' MAX" if tallest is not None else ""))
     # The district's height is its principal building's; an outbuilding has its own.
     for item in found[1:]:
         own = building_heights(model, item) if item.label != OPEN_ROOF else None
@@ -305,6 +214,16 @@ def coverage_table(model: ResolvedModel, site: Site, *,
                 allowed = accessory_height_allowed(model, limits, item) or "Limit not stated"
             rows.append((f"{item.label} HEIGHT", _height_words(own), allowed))
     return rows
+
+
+def _paving_allowed(limits: ZoningLimits | None, lot: float) -> str:
+    share = limits.max_paving_pct if limits else None
+    area = limits.max_paving_ft2 if limits else None
+    if share is None:
+        return f"{area:,.0f} SF MAX" if area is not None else ""
+    if area is None:
+        return f"{lot * share / 100.0:,.0f} SF MAX ({share:g}% OF LOT)"
+    return f"{min(lot * share / 100.0, area):,.0f} SF MAX (LESSER OF {share:g}% / {area:,.0f} SF)"
 
 
 def _height_words(heights: tuple[float, float]) -> str:

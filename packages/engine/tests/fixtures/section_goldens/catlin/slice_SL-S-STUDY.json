@@ -5223,7 +5223,7 @@
           166.39302202203874
         ]
       ],
-      "pattern": "steel-black-powder",
+      "pattern": "metal",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
@@ -5312,7 +5312,7 @@
           221.36538461538464
         ]
       ],
-      "pattern": "steel-black-powder",
+      "pattern": "metal",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
@@ -5401,7 +5401,7 @@
           221.8289914663708
         ]
       ],
-      "pattern": "steel-black-powder",
+      "pattern": "metal",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
@@ -5490,7 +5490,7 @@
           276.8288215311112
         ]
       ],
-      "pattern": "steel-black-powder",
+      "pattern": "metal",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
@@ -5579,7 +5579,7 @@
           166.05959076188046
         ]
       ],
-      "pattern": "steel-black-powder",
+      "pattern": "metal",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
@@ -5668,7 +5668,7 @@
           277.2136068509862
         ]
       ],
-      "pattern": "steel-black-powder",
+      "pattern": "metal",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
@@ -5861,7 +5861,7 @@
           240.0
         ]
       ],
-      "pattern": "lvl",
+      "pattern": "lumber",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
@@ -5918,7 +5918,7 @@
           240.0
         ]
       ],
-      "pattern": "lvl",
+      "pattern": "lumber",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
@@ -6543,7 +6543,7 @@
           107.625
         ]
       ],
-      "pattern": "gwb",
+      "pattern": "gypsum",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
@@ -6599,7 +6599,7 @@
           108.125
         ]
       ],
-      "pattern": "gwb",
+      "pattern": "gypsum",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
@@ -6655,7 +6655,7 @@
           228.12500000000003
         ]
       ],
-      "pattern": "pvc-panel",
+      "pattern": "rigid",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
@@ -6712,7 +6712,7 @@
           228.12500000000003
         ]
       ],
-      "pattern": "gwb",
+      "pattern": "gypsum",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
