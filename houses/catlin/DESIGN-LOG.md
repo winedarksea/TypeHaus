@@ -1060,17 +1060,17 @@ footprints. The dimensions are product references; the inner profile is illustra
 
 # Catlin house — design record
 
-Why the house is the way it is. Every entry here was once in `CLAUDE.md` and was moved out
-so that file could stay a constraint index an agent can read in one sitting.
+Why the house is the way it is. Every entry here was once in the agent guide and was moved out
+so the guide could stay a constraint index an agent can read in one sitting.
 
 **This file is history, not instruction.** Nothing here is a rule, nothing here is
 authoritative about the current model, and an entry may describe a design that has since
-been replaced. `CLAUDE.md`, the plan source under `plan/`, and the notes under `notes/` are
+been replaced. `CLAUDE.md`, `guide/`, the plan source under `plan/`, and the notes under `notes/` are
 the present state. Read this when you want to know *why* a number is what it is, what was
 tried before, or which engine bug a rule exists to dodge — and when a decision here
 contradicts the model, the model wins.
 
-Sections match `CLAUDE.md`'s one for one, with one exception: **In-wall backing** at the
+Sections match the `guide/` section titles, with one exception: **In-wall backing** at the
 bottom has no constraint-index section of its own — the constraints live in
 `notes/wall_backing.md` and in `plan/backing.py`'s own header.
 

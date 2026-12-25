@@ -47,6 +47,9 @@ What each file holds and the traps in it. The short list is in `../CLAUDE.md`.
   by STOREY, which is how `plan/manifest.py` already consumes both. An editable file cannot
   `from plan import ...`, so the manifest composes; nothing imports across.
 - `plan/assemblies/` (a package: materials, mixes, envelope_*, foundation, footings, site*, interior*, and `catalog.py` holding the ordered `ASSEMBLIES`), `plan/site.py`, `plan/placeables.py` — editable assemblies/site/placeables.
+- A house imports `typehaus.authoring`, never `typehaus.resolve` (lint). A uid minted in `params/` comes
+  from `typehaus.model.ids` (`new_uid()` pasted once, or `derived_uid`), since `haus fmt` never visits it.
+- `scripts/` holds the house's own report and study scripts.
 - `params/sunken_garden.py` + `params/sunken_garden_drainage.py` — the court. The drainage file holds the field lateral, `AD-SG-COURT`, the overflow leg,
   its sleeve and beam pipe, built on names `sunken_garden.py` publishes (`COURT_TOP`,
   `FIELD_*`, `ARCH_*`, `SOAKAWAY_TOP`). The beds and their soakaway course stay with the

@@ -4,6 +4,8 @@ House facts that must stay true. Reasons and rejected options: `DESIGN-LOG.md`, 
 
 ## Battery closet
 
+The `advisory.ess_*` rules run because `preferences.toml` states `[standards] energy_storage`.
+
 EG4 12kPV kept. `RM-B-ESS` is
 UL U305 wood studs + 5/8" Type X both faces (library partitions, `gwb-x` swap; W-B-ESS-W
 2x6 for the kitchen drain bore) under a furred two-layer Type X lid, behind an unrated
