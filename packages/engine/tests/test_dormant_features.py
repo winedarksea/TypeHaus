@@ -139,8 +139,6 @@ def test_the_walls_under_end_rafters_stop_below_them(house, slope) -> None:
         assert max(plate.z1_m, plate.z1_end_m) == pytest.approx(deck - plumb), wall.tag
 
 
-@pytest.mark.xfail(strict=True, reason="takeoff: a shed with an overhang gets no uplift tie at "
-                   "its high bearing wall")
 def test_a_shed_is_tied_down_at_both_bearing_walls() -> None:
     assert _fails(_shed(), "structural.uplift_path_coverage") == []
     rows = bill_of_materials(_shed())["hardware"]

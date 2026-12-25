@@ -276,17 +276,28 @@ def _member_ends(member) -> list:
 
 
 def _crossing(member, support: BearingSupport):
-    """Where a LEVEL member passes over a support between its ends, as ``(point, underside)``.
+    """Where a member passes over a support between its ends, as ``(point, underside)``.
 
     A deck joist cantilevered past its outer beam has no END near that beam — the tip is 9"
     out on catlin's balcony, past the 8" plan tolerance — yet it bears there and needs a tie.
-    Level members only: a rafter crosses its plate at a birdsmouth, which is its seat end
-    already, and its raked underside is not a bearing plane.
+    So does a shed's rafter, whose tail runs past its high wall: it bears where its raked
+    underside meets the support's top somewhere across the support's width (the birdsmouth),
+    and not where it clears it. No other raked member's underside is a bearing plane.
     """
-    if member.z0_end_m is not None:
+    if member.z0_end_m is not None and member.category != "rafter":
         return None
     crossing = segment_crossing(member.p0, member.p1, support.p0, support.p1)
-    return None if crossing is None else (crossing[0], member.z0_m)
+    if crossing is None:
+        return None
+    point, t, _u = crossing
+    if member.z0_end_m is None:
+        return point, member.z0_m
+    rise = member.z0_end_m - member.z0_m
+    across = support.half_width_m * abs(rise) / math.dist(member.p0, member.p1)
+    underside, seat = member.z0_m + t * rise, _seat_z(point, support)
+    if underside - across > seat + _SEAT_SLACK_M:
+        return None
+    return point, min(seat, underside + across)
 
 
 def _tied_assemblies(model: ResolvedModel, elements_by_tag: dict, rules: UpliftTieRules):
@@ -441,7 +452,10 @@ def _derive(model: ResolvedModel, rules: UpliftTieRules, *, authored: bool):
                     for support in own if _bears_on(point, bottom_z, support, rules)}
             for support in own:
                 crossing = None if support.tag in tied else _crossing(member, support)
-                if crossing is not None and _bears_on(*crossing, support, rules):
+                if crossing is None or not _bears_on(*crossing, support, rules):
+                    continue
+                # Over a node where a bearing line splits, both segments are one bearing.
+                if all(math.dist(crossing[0], point) > grid_m for point, _ in ties):
                     ties.append((crossing[0], support))
             for point, support in ties:
                 key_point = (round(point[0] / grid_m), round(point[1] / grid_m))
