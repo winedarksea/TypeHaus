@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 
+from typehaus.checks.integrity.cladding_kit_gaps import kit_gaps
 from typehaus.checks.integrity.cladding_trim_runs import (
     along_extent,
     door_opening_trim,
@@ -19,7 +20,11 @@ from typehaus.quantities import M_PER_IN
 from typehaus.resolve.cladding_trim.band_joint import authored_joints_m, band_joint
 from typehaus.resolve.cladding_trim.base import _CLOSURE_GAP_M, _DOOR_REACH_M
 from typehaus.resolve.cladding_trim.corner_closures import corner_end_cuts
-from typehaus.resolve.cladding_trim.openings import SMALL_PENETRATION_M, is_profiled_metal_wall
+from typehaus.resolve.cladding_trim.openings import (
+    SMALL_PENETRATION_M,
+    is_profiled_metal_wall,
+    opening_trim,
+)
 from typehaus.resolve.cladding_trim.runs import (
     covered_below,
     kit_faces,
@@ -31,7 +36,8 @@ from typehaus.resolve.opening_flashing import opening_flashing_frame
 from typehaus.takeoff.cladding_trim import cladding_trim_takeoff
 
 COVERAGE = "integrity.cladding_trim_coverage"
-_SIDES = ("HEAD", "SILL", "JAMB-LEFT", "JAMB-RIGHT")
+_SIDES = {"HEAD": TrimCondition.OPENING_HEAD, "SILL": TrimCondition.OPENING_SILL,
+          "JAMB-LEFT": TrimCondition.OPENING_JAMB, "JAMB-RIGHT": TrimCondition.OPENING_JAMB}
 _CORNER_RADIUS_M = 8 * M_PER_IN
 _CATALOG_RIDGES = {"ridge:closed-cap", "ridge:vented-peak"}
 
@@ -62,7 +68,9 @@ def _window_like(ctx, pieces):
             continue
         low = opening.center_along_m - opening.width_m / 2
         bottom = wall.base_ref_z_m + opening.sill_m
-        for side in _SIDES:
+        named = [side for side, condition in _SIDES.items()
+                 if opening_trim(model, wall, condition) is not None]
+        for side in named:  # an unnamed side is its material's own finding
             selected = [p for p in pieces if p.host_ref == opening.tag
                         and f"-TRIM-{side}-" in p.tag]
             if not selected:
@@ -81,7 +89,7 @@ def _window_like(ctx, pieces):
             if not ok:
                 findings.append(failed(COVERAGE, f"{opening.tag} {side.lower()} has a gap",
                                        (opening.tag,)))
-        checked += 1
+        checked += len(named) == len(_SIDES)
     if checked and not findings:
         findings.append(passed(COVERAGE, f"all four trim runs span {checked} metal-wall "
                                          "windows and rough openings"))
@@ -270,4 +278,4 @@ def cladding_trim_coverage(ctx: CheckContext) -> list:
     pieces = _pieces(model)
     return [*_window_like(ctx, pieces), *_doors(ctx, pieces), *_bases(ctx, pieces),
             *_corners_and_ends(ctx, pieces), *_roof_edges(ctx), *_wall_tops(ctx, pieces),
-            *_panel_joints(ctx)]
+            *_panel_joints(ctx), *kit_gaps(model, COVERAGE)]

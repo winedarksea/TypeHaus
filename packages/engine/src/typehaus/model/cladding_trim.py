@@ -78,17 +78,6 @@ CORRUGATED_KIT = {
     TrimCondition.DOOR_HEAD: "DOOR_HEAD_CUSTOM",
     TrimCondition.DOOR_JAMB: "CORRUGATED_JAMB",
 }
-#: The kit a metal panel's openings and rib closures come from where its own names none.
-_DEFAULT_KITS = {"ribbed-panel": PBR_KIT, "board-and-batten": BBD_KIT,
-                 "corrugated": CORRUGATED_KIT}
-
-
-def kit_or_default(material, condition: TrimCondition) -> str | None:
-    """The trim ``material``'s kit names for ``condition``, else its finish's default kit."""
-    return (material.trim_kit.get(condition)
-            or _DEFAULT_KITS.get(material.finish, {}).get(condition))
-
-
 #: Vinyl lap siding's accessories (CertainTeed CTS205): starter, corner posts, J at heads,
 #: jambs, rakes and roof lines, undersill at sills, F-channel under the soffit.
 VINYL_SIDING_KIT = {

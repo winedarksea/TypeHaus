@@ -21,13 +21,13 @@ CAP_FACE_LEG_IN = 2.5
 CAP_HEAD_LAP_IN = 1.0
 
 
-def head_trim_back_leg_in(model, wall) -> float:
-    """The wall's window head trim's back-leg top above its seat, off its catalog section."""
+def head_trim_back_leg_in(model, wall) -> float | None:
+    """The wall's window head trim's back-leg top above its seat; None with no head trim."""
     from typehaus.model.cladding_trim import TrimCondition
     from typehaus.resolve.cladding_trim.openings import opening_trim
 
-    _key, profile = opening_trim(model, wall, TrimCondition.OPENING_HEAD)
-    return max(z for _, z in profile.section_in)
+    trim = opening_trim(model, wall, TrimCondition.OPENING_HEAD)
+    return max(z for _, z in trim[1].section_in) if trim else None
 
 
 @dataclass(frozen=True)
@@ -47,13 +47,16 @@ def head_cap(model, wall, opening, frame, cfg: FlashingConfig = FLASHING) -> Hea
     seat = opening.window_seat
     if seat is None or not seat.metal_trim:
         return None
+    back_leg = head_trim_back_leg_in(model, wall)
+    if back_leg is None:
+        return None
     span = next(((s0, s1, z) for o, s0, s1, z in opening_head_spans(model, wall)
                  if o.uid == opening.uid), None)
     if span is None:
         return None
     s0, s1, top = span
     head_trim_top = (wall.base_ref_z_m + opening.sill_m + opening.height_m - seat.head_drop_m
-                     + head_trim_back_leg_in(model, wall) * M_PER_IN)
+                     + back_leg * M_PER_IN)
     # The face leg laps over the head trim's back leg, itself on the course-face membrane;
     # the top beds on the course-top membrane. The upstand stands on bare foam, stripped in.
     from typehaus.resolve.metal_skin_profiles import SHEET_24_GA_M

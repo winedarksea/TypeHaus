@@ -7,7 +7,7 @@ from dataclasses import dataclass, replace
 from functools import lru_cache
 
 from typehaus.library.trim.catalog import PROFILES, RIB_CLOSURES, soffit_receiver
-from typehaus.model.cladding_trim import TrimCondition, kit_or_default
+from typehaus.model.cladding_trim import TrimCondition
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.cladding_trim.members import split_stock_run
 from typehaus.resolve.cladding_trim.runs import cladding_face, subtract_spans
@@ -136,9 +136,10 @@ def exposed_wall_top_edges(model):
                 # rake, the receiver. An eave with no soffit keeps an empty (gap) edge.
                 soffit = _soffit_elevation(roof, face, start, end)
                 closure = (product if condition is TrimCondition.RAKE_TOP
-                           else kit_or_default(material, TrimCondition.PANEL_TOP) or "")
-                candidates.append(WallTopEdge(wall, roof, face, closure, condition,
-                                              start, end, z0, z1))
+                           else material.trim_kit.get(TrimCondition.PANEL_TOP))
+                if closure is not None:  # else reported once, for the material
+                    candidates.append(WallTopEdge(wall, roof, face, closure, condition,
+                                                  start, end, z0, z1))
                 if soffit is not None or condition is TrimCondition.EAVE_TOP:
                     candidates.append(WallTopEdge(wall, roof, face, receiver if soffit
                                                   else "", condition, start, end,
@@ -203,10 +204,11 @@ def exposed_wall_top_edges(model):
                 soffit = _soffit_elevation(roof, face, a, b) if receiver else None
                 if soffit is not None:
                     closure = (product if condition is TrimCondition.RAKE_TOP
-                               else kit_or_default(material, TrimCondition.PANEL_TOP) or "")
-                    candidates.append(WallTopEdge(wall, roof, face, closure,
-                                                  condition, a, b, z_a + _CLOSURE_HEIGHT_M,
-                                                  z_b + _CLOSURE_HEIGHT_M))
+                               else material.trim_kit.get(TrimCondition.PANEL_TOP))
+                    if closure is not None:
+                        candidates.append(WallTopEdge(wall, roof, face, closure,
+                                                      condition, a, b, z_a + _CLOSURE_HEIGHT_M,
+                                                      z_b + _CLOSURE_HEIGHT_M))
                     candidates.append(WallTopEdge(wall, roof, face, receiver, condition, a, b,
                                                   *soffit))
                     continue

@@ -353,11 +353,12 @@ def opening_flashing_meshes(wall: ResolvedWall, opening: ResolvedOpening,
         if courses:
             membrane.append(frame.leg(start, span, (frame.mount, head),
                                       (frame.mount, head_seat), thickness))
-    elif model is not None and opening.window_seat and opening.window_seat.metal_trim:
+    elif (model is not None and opening.window_seat and opening.window_seat.metal_trim
+          and (back_leg := head_trim_back_leg_in(model, wall)) is not None):
         # No cavity (the garage): the catalog head's back leg is tied to the water plane.
         from typehaus.resolve.metal_skin_profiles import INCH_M, SHEET_24_GA_M
 
-        top = head - opening.window_seat.head_drop_m + head_trim_back_leg_in(model, wall) * INCH_M
+        top = head - opening.window_seat.head_drop_m + back_leg * INCH_M
         start, span = lo - INCH_M, hi - lo + 2 * INCH_M
         metal_face = frame.mount + thickness + SHEET_24_GA_M  # back leg over its membrane
     membrane += [frame.leg(start, span, a, b, thickness) for a, b in (

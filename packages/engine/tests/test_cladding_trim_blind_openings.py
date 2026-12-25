@@ -8,7 +8,7 @@ import pytest
 from typehaus.checks.integrity.cladding_trim_coverage import _bases, _window_like
 from typehaus.checks.integrity.cladding_trim_runs import metal_wall_openings
 from typehaus.findings import Result
-from typehaus.model.cladding_trim import TrimCondition
+from typehaus.model.cladding_trim import PBR_KIT
 from typehaus.resolve.cladding_trim.base import resolve_base_trim
 from typehaus.resolve.cladding_trim.openings import (
     opening_cuts_profiled_metal_cladding,
@@ -33,7 +33,7 @@ def metal_wall_model():
                               width_m=0.6, height_m=0.6, sill_m=0,
                               center_along_m=1, kind="rough_opening", is_door=False)
     material = SimpleNamespace(tag="panel", finish="ribbed-panel",
-                               trim_kit={TrimCondition.BASE: "PBR_BASE"})
+                               trim_kit=PBR_KIT)
     library = SimpleNamespace(materials=(material,), resolve_assembly=lambda tag: None)
     return SimpleNamespace(walls=[wall], wall=lambda tag: wall if tag == wall.tag else None,
                            openings=[opening], solids=[], junctions=[], wall_penetrations=[],

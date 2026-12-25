@@ -241,6 +241,7 @@ def _flat_findings(model: Any, standard: Any, mount: Any, flats: _FlatCache,
 def _block_findings(model: Any, standard: Any, mount: Any,
                     tags: tuple[str, ...]) -> list[Finding]:
     """A device block: its head closed on a metal panel, its screws in a girt or stud."""
+    from typehaus.resolve.metal_skin_profiles import METAL_PANEL_FINISHES
     from typehaus.resolve.panel_flats import panel_profile
 
     wall = model.wall(mount.wall_tag)
@@ -248,9 +249,11 @@ def _block_findings(model: Any, standard: Any, mount: Any,
     row = standard.mount_block if profile is not None else standard.lap_mount_block
     out = []
     if profile is not None and mount.head_closure is None:
-        out.append(failed(_CID, f"{mount.tag}: no closure for its head on the {profile.key} "
-                                "panel", tags=tags,
-                          fix="name the panel's closure (trim_kit, PANEL_TOP)"))
+        # A wall panel's kit left silent is not a wrong block (decision #214).
+        verdict = unknown if profile.key in METAL_PANEL_FINISHES else failed
+        out.append(verdict(
+            _CID, f"{mount.tag}: no closure for its head on the {profile.key} panel", tags=tags,
+            fix="name the panel's closure (trim_kit, PANEL_TOP)"))
     if row is not None and row.screw_ref is not None and mount.backing is None:
         out.append(failed(_CID, f"{mount.tag}: its screws land in no girt course or stud",
                           tags=tags, fix="move the device so its block crosses a girt course"))

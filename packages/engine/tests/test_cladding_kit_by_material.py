@@ -7,25 +7,39 @@ from types import SimpleNamespace
 import pytest
 from _box_plan import STUD_WALL, WOOD, box_library, box_plan, box_roof, resolved
 
-from typehaus.checks.integrity.cladding_trim_coverage import _panel_joints
+from typehaus.checks.integrity.cladding_trim_coverage import (
+    _panel_joints,
+    cladding_trim_coverage,
+)
 from typehaus.library.trim.catalog import PROFILES
-from typehaus.model import Layer, LayerFunction, Material, ft, inch
+from typehaus.model import (
+    Layer,
+    LayerFunction,
+    Material,
+    Window,
+    WindowType,
+    from_node,
+    ft,
+    inch,
+)
 from typehaus.model.cladding_trim import BBD_KIT, CORRUGATED_KIT, PBR_KIT, TrimCondition
 from typehaus.resolve import resolve
 from typehaus.resolve.cladding_trim import wall_tops
 from typehaus.resolve.cladding_trim.openings import is_window_head, opening_trim
 from typehaus.resolve.cladding_trim.runs import metal_faces
+from typehaus.takeoff.cladding_trim import cladding_trim_takeoff
 
 
-def _plan(finish, thickness, kit=None, *, roof=False, **layer):
+def _plan(finish, thickness, kit=None, *, roof=False, elements=(), window_types=(), **layer):
     """The box clad (and roofed) in one metal panel."""
     panel = Material(tag="panel", name="Panel", r_per_inch=0, finish=finish, trim_kit=kit or {})
     skin = Layer(name="skin", material_ref="panel", thickness=thickness,
                  function=LayerFunction.CLADDING, **layer)
     wall = STUD_WALL.model_copy(update={"layers": (*STUD_WALL.layers, skin)})
     deck = wall.model_copy(update={"tag": "ROOF"})
-    library = box_library(materials=(WOOD, panel), assemblies=(wall, deck))
-    return box_plan(*((box_roof(assembly="ROOF"),) if roof else ()), library=library)
+    library = box_library(materials=(WOOD, panel), assemblies=(wall, deck),
+                          window_types=window_types)
+    return box_plan(*((box_roof(assembly="ROOF"),) if roof else ()), *elements, library=library)
 
 
 def _clad(*args, **fields):
@@ -59,23 +73,44 @@ def test_a_layer_that_is_not_the_panels_depth_is_drawn_flat_and_reported(
     assert not model.roofs[0].layer_surface_meshes
 
 
-@pytest.mark.parametrize("finish, thickness, default", [
-    ("ribbed-panel", inch(1.25), PBR_KIT), ("board-and-batten", inch(0.75), BBD_KIT),
-    ("corrugated", inch(0.875), CORRUGATED_KIT),
-])
-def test_a_window_takes_the_panels_kit_and_a_silent_panel_its_finishs_default(
-        finish, thickness, default) -> None:
+def test_a_window_takes_the_panels_kit_and_a_silent_kit_is_reported() -> None:
     sides = (TrimCondition.OPENING_HEAD, TrimCondition.OPENING_JAMB, TrimCondition.OPENING_SILL)
 
     def picked(kit):
-        model = _clad(finish, thickness, kit)
+        model = _clad("ribbed-panel", inch(1.25), kit)
         return [opening_trim(model, model.walls[0], side) for side in sides]
 
-    assert [key for key, _ in picked(None)] == [default[side] for side in sides]
+    assert picked(None) == [None] * 3
     other = dict(zip(sides, ("BBD_HEAD_TRIM", "CORRUGATED_JAMB", "WINDOW_SILL_CUSTOM"),
                      strict=True))
     assert picked(other) == [(key, PROFILES[key]) for key in other.values()]
     assert is_window_head("BBD_HEAD_TRIM") and not is_window_head("CORRUGATED_JAMB")
+
+
+def test_a_panel_with_no_kit_is_drawn_bare_and_reported_once() -> None:
+    """No maker's part stands in for one the house has not named (decision #214)."""
+    window = Window(uid="WN00000001", tag="WIN-1", host="W-1", type_ref="WT",
+                    position=from_node("N-1", ft(5)), sill_height=ft(3))
+    types = (WindowType(tag="WT", width=ft(3), height=ft(4)),)
+
+    def graded(kit):
+        model = resolved(_plan("ribbed-panel", inch(1.25), kit, elements=(window,),
+                               window_types=types))
+        report = cladding_trim_coverage(SimpleNamespace(model=model))
+        return model, [f for f in report if "trim_kit names no part" in f.message]
+
+    model, (finding,) = graded(None)
+    assert finding.result.name == "UNKNOWN" and "PBR_KIT" in finding.message
+    for condition in ("base", "outside_corner", "opening_head", "opening_jamb", "opening_sill",
+                      "panel_end"):
+        assert condition in finding.message
+    assert not [s for s in model.solids if s.category == "cladding_trim"]
+    assert not cladding_trim_takeoff(model)
+
+    model, gaps = graded(PBR_KIT)
+    assert not gaps
+    assert {"OPENING_HEAD", "PBR_WINDOW_JAMB", "WINDOW_SILL_CUSTOM"} <= {
+        s.product for s in model.solids if s.host_ref == "WIN-1"}
 
 
 def test_a_cut_panel_top_is_filled_where_its_own_closure_goes(monkeypatch) -> None:

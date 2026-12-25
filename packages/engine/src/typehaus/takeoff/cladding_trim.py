@@ -28,7 +28,7 @@ from typehaus.library.trim.metal_sales import (
     RESIDENTIAL_RAKE_FACE_IN,
     TrimProfile,
 )
-from typehaus.model.cladding_trim import TrimCondition, kit_or_default
+from typehaus.model.cladding_trim import TrimCondition
 from typehaus.model.trim import Downspout, Gutter
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.cladding_trim.members import split_stock_run
@@ -163,7 +163,7 @@ def _wall_trim_rows(model: ResolvedModel, rows: _Rows) -> None:
         panel = panels.get(host_wall.get(host, host))
         closure = profile.closure
         if closure is None and panel and profile.ends_panel:
-            closure = kit_or_default(panel, TrimCondition.PANEL_END)
+            closure = panel.trim_kit.get(TrimCondition.PANEL_END)
         end = ("head" if is_window_head(solid.product)
                else "base" if solid.tag.startswith(f"TRIM-{host}-BASE-") else None)
         closed = closure and (host, end) not in on_strip

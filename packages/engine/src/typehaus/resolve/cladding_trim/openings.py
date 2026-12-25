@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from math import hypot, isfinite
 
 from typehaus.library.trim.catalog import PROFILES
-from typehaus.model.cladding_trim import TrimCondition, kit_or_default
+from typehaus.model.cladding_trim import TrimCondition
 from typehaus.resolve.metal_skin_profiles import METAL_PANEL_FINISHES
 
 
@@ -80,13 +80,13 @@ def is_profiled_metal_wall(model, wall) -> bool:
 
 
 def opening_trim(model, wall, condition: TrimCondition):
-    """(product, profile) the wall's metal panel takes on one side of a window."""
+    """(product, profile) the wall's metal panel names for one side of a window, or None."""
     panels = {material.tag: material for material in model.plan.library.materials
               if material.finish in METAL_PANEL_FINISHES}
     panel = next(panels[layer.material_ref] for layer in wall.layers
                  if layer.function == "cladding" and layer.material_ref in panels)
-    key = kit_or_default(panel, condition)
-    return key, PROFILES[key]
+    key = panel.trim_kit.get(condition)
+    return (key, PROFILES[key]) if key else None
 
 
 def opening_cuts_profiled_metal_cladding(model, wall, opening) -> bool:
@@ -116,7 +116,8 @@ def brake_girth_and_bends(points_in) -> tuple[float, int]:
 
 
 def window_trim_solids(model, wall, opening, frame, material, seat=None):
-    """Sweep the panel kit's head, jambs and sill around a seated metal-wall window.
+    """Sweep the panel kit's head, jambs and sill around a seated metal-wall window; a side
+    the kit names no part for stays bare (``integrity.cladding_trim_coverage``).
 
     ``seat`` stands in for ``opening.window_seat`` on a rough opening with no unit.
     """
@@ -133,19 +134,16 @@ def window_trim_solids(model, wall, opening, frame, material, seat=None):
     hi = lo + opening.width_m
     sill = wall.base_ref_z_m + opening.sill_m
     head = sill + opening.height_m - seat.head_drop_m
-    head_key, head_profile = opening_trim(model, wall, TrimCondition.OPENING_HEAD)
-    jamb_key, jamb_profile = opening_trim(model, wall, TrimCondition.OPENING_JAMB)
-    sill_key, sill_profile = opening_trim(model, wall, TrimCondition.OPENING_SILL)
-    sill_points = sill_profile.section_in or window_profile_sections(frame, seat)[1]
+    head_trim, jamb_trim, sill_trim = (opening_trim(model, wall, side) for side in (
+        TrimCondition.OPENING_HEAD, TrimCondition.OPENING_JAMB, TrimCondition.OPENING_SILL))
+    sill_points = () if sill_trim is None else (
+        sill_trim[1].section_in or window_profile_sections(frame, seat)[1])
     # A window's trim stands on the membrane lining its RO; a bare RO has none.
     lined = opening.kind == "window"
     jamb_face = frame.mount + (FLASHING.perimeter_membrane_m if lined else 0.0)
     sill_face = frame.mount + (FLASHING.sill_membrane_m if lined else 0.0)
     # The jamb's inboard flange shares the sill upstand's plane, so it stands on the upstand's top.
-    jamb_base = sill + max(z for _, z in sill_points) * INCH_M
-    # A braked jamb's panel-side leg bears on the rib plane: its reveal is off the membrane.
-    jamb_points = jamb_profile.section_in or window_jamb_section(
-        (frame.clad - jamb_face) / INCH_M, seat.jamb_inset_m / INCH_M).points_in
+    jamb_base = sill + max((z for _, z in sill_points), default=0.0) * INCH_M
     solids = []
     axis_up = (0.0, 0.0, 1.0)
     outward = (*frame.outward, 0.0)
@@ -170,16 +168,21 @@ def window_trim_solids(model, wall, opening, frame, material, seat=None):
 
     # Each sheet is traced on its bearing face and stands outboard of the membrane under it:
     # metal laps over the flashing, never behind it.
-    for key, station, sign in (("jamb-left", lo, 1.0), ("jamb-right", hi, -1.0)):
-        add(key, jamb_key, jamb_profile, jamb_points,
-            frame.point(station, jamb_face, jamb_base),
-            tuple(v * sign for v in along), outward, axis_up, head - jamb_base)
-    add("sill", sill_key, sill_profile, sill_points,
-        frame.point(lo, sill_face, sill), outward, axis_up, along, opening.width_m)
-    # 58114XX's one-inch inner upstand folds against its back leg, so the bearing face sweeps.
-    add("head", head_key, head_profile, head_profile.section_in,
-        frame.point(lo - INCH_M, jamb_face, head), outward, axis_up, along,
-        opening.width_m + 2 * INCH_M)
+    if jamb_trim is not None:
+        # A braked jamb's panel leg bears on the rib plane: its reveal is off the membrane.
+        jamb_points = jamb_trim[1].section_in or window_jamb_section(
+            (frame.clad - jamb_face) / INCH_M, seat.jamb_inset_m / INCH_M).points_in
+        for key, station, sign in (("jamb-left", lo, 1.0), ("jamb-right", hi, -1.0)):
+            add(key, *jamb_trim, jamb_points, frame.point(station, jamb_face, jamb_base),
+                tuple(v * sign for v in along), outward, axis_up, head - jamb_base)
+    if sill_trim is not None:
+        add("sill", *sill_trim, sill_points,
+            frame.point(lo, sill_face, sill), outward, axis_up, along, opening.width_m)
+    if head_trim is not None:
+        # 58114XX's one-inch inner upstand folds on its back leg, so the bearing face sweeps.
+        add("head", *head_trim, head_trim[1].section_in,
+            frame.point(lo - INCH_M, jamb_face, head), outward, axis_up, along,
+            opening.width_m + 2 * INCH_M)
     return solids
 
 
