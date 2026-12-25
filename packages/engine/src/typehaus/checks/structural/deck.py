@@ -21,7 +21,7 @@ import math
 from dataclasses import dataclass
 
 from typehaus.checks._authoring import engineered as _engineered
-from typehaus.checks._authoring import not_applicable
+from typehaus.checks._authoring import none_found, not_applicable
 from typehaus.checks._authoring import structural_advisory as _advisory
 from typehaus.checks._authoring import unknown as _unknown
 from typehaus.checks.guard_lines import guard_lines
@@ -158,7 +158,10 @@ def _shoelace(ring: list[tuple[float, float]]) -> float:
     return total / 2.0
 
 
-_NO_DECK = "no floor system in this plan is a deck (FloorSystem.service), so R507 has none"
+def _no_deck(ctx: CheckContext, cid: str, code: str | None = None) -> list[Finding]:
+    return [none_found(cid, ctx.model.walls or ctx.model.floors, "no wall or floor is drawn", "no "
+                       "floor system in this plan is a deck (FloorSystem.service), so R507 has "
+                       "none", code=code)]
 
 
 def _decks(ctx: CheckContext) -> list[_Deck]:
@@ -180,7 +183,7 @@ def deck_joist_span(ctx: CheckContext) -> list[Finding]:
     and authored species row, gated on the house's design snow where it authors one."""
     decks = _decks(ctx)
     if not decks:
-        return [not_applicable("structural.deck_joist_span", _NO_DECK)]
+        return _no_deck(ctx, "structural.deck_joist_span")
     prefs = getattr(ctx, "preferences", None)
     snow = getattr(getattr(prefs, "structural", None), "deck_snow_psf", None)
     out: list[Finding] = []
@@ -242,7 +245,7 @@ def deck_joist_cantilever(ctx: CheckContext) -> list[Finding]:
     """
     decks = _decks(ctx)
     if not decks:
-        return [not_applicable("structural.deck_joist_cantilever", _NO_DECK)]
+        return _no_deck(ctx, "structural.deck_joist_cantilever")
     out: list[Finding] = []
     for deck in decks:
         start_ft, end_ft = deck.cantilevers_ft
@@ -288,7 +291,7 @@ def deck_beam_cantilever(ctx: CheckContext) -> list[Finding]:
     """
     decks = _decks(ctx)
     if not decks:
-        return [not_applicable("structural.deck_beam_cantilever", _NO_DECK)]
+        return _no_deck(ctx, "structural.deck_beam_cantilever")
     out: list[Finding] = []
     seen: set[str] = set()
     for deck in decks:
@@ -461,9 +464,7 @@ def deck_beam_span(ctx: CheckContext) -> list[Finding]:
     """Deck beam span vs. IRC Table R507.5(1), indexed by the joist span the beam carries."""
     decks = _decks(ctx)
     if not decks:
-        return [not_applicable("structural.deck_beam_span", "no floor system declares "
-                               "service=\"deck\", so R507 has no deck beam to size",
-                               code="IRC R507.5")]
+        return _no_deck(ctx, "structural.deck_beam_span", "IRC R507.5")
     out: list[Finding] = []
     for deck in decks:
         joist_span_ft = deck.joist_span_ft
@@ -558,7 +559,7 @@ def deck_post_size(ctx: CheckContext) -> list[Finding]:
     """Deck posts vs. IRC R507.4: maximum height by post size (tributary area is reported)."""
     decks = _decks(ctx)
     if not decks:
-        return [not_applicable("structural.deck_post_size", _NO_DECK, code="IRC R507.4")]
+        return _no_deck(ctx, "structural.deck_post_size", "IRC R507.4")
     out: list[Finding] = []
     for deck in decks:
         posts = _deck_posts(ctx, deck)
@@ -644,15 +645,14 @@ def deck_post_bearing(ctx: CheckContext) -> list[Finding]:
                   if p.supported_by in floors and not p.within_wall]
     if not on_framing:
         # Earned, not assumed: there ARE posts here and not one of them stands on a floor
-        # system — every one is on a pad, a footing, a wall or inside one. A house with no
-        # post at all is the same statement one step weaker, and both are the absence this
-        # rule governs rather than a rule that quietly found nothing to do.
-        return [not_applicable(
-            "structural.deck_post_bearing",
+        # system. A drawn house with no post at all is the same absence, one step weaker.
+        return [none_found(
+            "structural.deck_post_bearing", ctx.model.walls or ctx.model.floors,
+            "no wall or floor is drawn",
             f"no post in this plan stands on a floor system ({len(posts)} post(s) resolve, "
             f"all of them on a pad, a footing, a wall, or inside one) — NDS §3.10's "
             f"cross-grain bearing has no wood-on-wood post joint to grade",
-            (), code="AWC NDS 2018 §3.10")]
+            code="AWC NDS 2018 §3.10")]
     return [_engineered(
         ctx, "structural.deck_post_bearing", item_id("post_bearing", post.tag),
         f"post {post.tag} ({post.size}) stands on {post.supported_by}, framing rather than "
@@ -940,7 +940,7 @@ def deck_footing_size(ctx: CheckContext) -> list[Finding]:
     roof_borne, roof_subjects, snow_psf = _roof_borne_posts(ctx)
     wall_borne = _wall_borne_posts(ctx)
     if not decks and not roof_subjects and not wall_borne:
-        return [not_applicable("structural.deck_footing_size", _NO_DECK, code="IRC R507.3.1")]
+        return _no_deck(ctx, "structural.deck_footing_size", "IRC R507.3.1")
     soil_psf = site_soil_bearing_psf(ctx.plan, ctx.profile) if ctx.plan is not None else None
     if soil_psf is None:
         return [_unknown("structural.deck_footing_size",
@@ -1153,7 +1153,7 @@ def deck_guard(ctx: CheckContext) -> list[Finding]:
     and that guard has to be at least 36" tall."""
     decks = _decks(ctx)
     if not decks:
-        return [not_applicable("structural.deck_guard", _NO_DECK)]
+        return _no_deck(ctx, "structural.deck_guard")
     grade = ctx.plan.project.site.grade
     if grade is None:
         return [_unknown("structural.deck_guard",

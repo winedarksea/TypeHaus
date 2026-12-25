@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from typehaus.checks._authoring import structural_advisory as _advisory
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.findings import Finding, Result, not_applicable, unknown
+from typehaus.findings import Finding, Result, none_found, not_applicable, unknown
 from typehaus.resolve.framing.tables import DEFAULT_SPACING
 
 #: A girt course's height on the wall — a 2x4 laid flat. The same 3-1/2" ``GirtFrame``
@@ -110,8 +110,8 @@ def truss_wall_opening_support(ctx: CheckContext) -> list[Finding]:
     if unread:
         return [unknown("structural.truss_wall_opening_support", "no outrigger resolves on "
                         + ", ".join(unread), tuple(unread))]
-    return [not_applicable("structural.truss_wall_opening_support",
-                           "no window or door stands in a truss wall")]
+    return [none_found("structural.truss_wall_opening_support", ctx.model.walls,
+                       "no wall is drawn", "no window or door stands in a truss wall")]
 
 
 @check(Tier.STRUCTURAL, "structural.girt_course_spacing")

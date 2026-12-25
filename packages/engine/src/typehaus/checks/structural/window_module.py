@@ -11,7 +11,7 @@ ADVISORY: the ladder and the module are the house's ``[framing]`` preferences, n
 
 from __future__ import annotations
 
-from typehaus.checks._authoring import not_applicable, passed, recommendation
+from typehaus.checks._authoring import none_found, passed, recommendation
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.checks.structural._stud_grid import (
     module_origin,
@@ -161,5 +161,5 @@ def window_framing_module(ctx: CheckContext) -> list[Finding]:
     if read:
         return [passed("structural.window_framing_module",
                        f"{read} window(s) stand on their walls' framing module")]
-    return [not_applicable("structural.window_framing_module",
-                           "no window is framed in a stud wall")]
+    return [none_found("structural.window_framing_module", ctx.model.walls, "no wall is drawn",
+                       "no window is framed in a stud wall")]

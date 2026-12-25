@@ -20,7 +20,7 @@ from types import SimpleNamespace
 
 from typehaus.checks._authoring import structural_advisory as _advisory
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.findings import Finding, Result, not_applicable, passed, unknown
+from typehaus.findings import Finding, Result, none_found, not_applicable, passed, unknown
 from typehaus.model.enums import StructuralRole
 from typehaus.model.framing_standards import built_up_size
 from typehaus.model.structure import FoundationWall
@@ -142,9 +142,8 @@ def header_span(ctx: CheckContext) -> list[Finding]:
                              code=_R602_7))
     if out:
         return out
-    if not ctx.model.walls:
-        return [unknown(_SPAN_CID, "no wall is drawn", code=_R602_7)]
-    return [not_applicable(_SPAN_CID, "no opening takes a sawn header up to 8'", code=_R602_7)]
+    return [none_found(_SPAN_CID, ctx.model.walls, "no wall is drawn",
+                       "no opening takes a sawn header up to 8'", code=_R602_7)]
 
 
 @check(Tier.STRUCTURAL, _ROLE_CID)

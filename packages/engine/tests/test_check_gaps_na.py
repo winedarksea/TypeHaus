@@ -45,9 +45,10 @@ def test_structural_silent_checks_earn_na():
     from typehaus.checks.structural.header_prescriptive import header_within_prescriptive
     from typehaus.checks.structural.lateral_racking import roof_diaphragm
 
-    ctx = _ctx(openings=[NS(tag="D-1", width_m=0.91)])
+    ctx = _ctx(openings=[NS(tag="D-1", width_m=0.91)], walls=[NS(tag="W-1")])
     assert _results(header_within_prescriptive(ctx)) == [Result.NOT_APPLICABLE]
     assert _results(deck_beam_span(ctx)) == [Result.NOT_APPLICABLE]
+    assert _results(deck_beam_span(_ctx())) == [Result.UNKNOWN]  # nothing is drawn yet
     assert _results(roof_diaphragm(ctx)) == [Result.NOT_APPLICABLE]
 
 

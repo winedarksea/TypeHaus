@@ -33,6 +33,7 @@ from __future__ import annotations
 
 from typehaus.checks._authoring import failed
 from typehaus.checks.registry import CheckContext, Tier, check
+from typehaus.checks.structural.slab_floors import no_floor_has
 from typehaus.findings import Finding, Result, Severity, not_applicable
 from typehaus.model.floors import FloorSystem, Slab
 from typehaus.model.project import Storey
@@ -89,8 +90,8 @@ def mixed_deck_bearing_seat(ctx: CheckContext) -> list[Finding]:
                 if len(ring) < 3 or len(other) < 3 or not _adjacent(ring, other):
                     continue
                 out.extend(_grade(ctx, storey, slab, solids[slab.tag], floor))
-    return out or [not_applicable("structural.mixed_deck_bearing_seat", "no slab stands edge to "
-                                  "edge with a joist floor on its own storey")]
+    return out or [no_floor_has(ctx, "structural.mixed_deck_bearing_seat", "no slab stands edge "
+                                "to edge with a joist floor on its own storey")]
 
 
 def _grade(ctx: CheckContext, storey: Storey, slab: Slab, solid: ResolvedSolid,

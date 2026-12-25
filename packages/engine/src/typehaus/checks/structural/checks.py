@@ -6,7 +6,7 @@ Shares one table module with the framing solver (header sizing); adds I-joist sp
 from __future__ import annotations
 
 from typehaus.checks._authoring import engineered as _engineered
-from typehaus.checks._authoring import not_applicable, passed
+from typehaus.checks._authoring import none_found, not_applicable, passed
 from typehaus.checks._authoring import structural_advisory as _advisory
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.checks.soil import governing_frost_depth_in
@@ -18,7 +18,7 @@ from typehaus.resolve.solid_categories import in_slab_family
 
 from .frost_shield import shielding_wings
 from .published import graded_against_published
-from .slab_floors import slab_floors_reason
+from .slab_floors import no_floor_has, slab_floors_reason
 
 # Simplified allowable joist spans (ft) at 16" o.c., residential floor (40 psf live).
 # I-joists by depth; dimensional lumber per IRC R502.3.1(1), SPF #2.
@@ -91,7 +91,7 @@ def floor_opening_header_within_prescriptive(ctx: CheckContext) -> list[Finding]
     if headers:
         return [passed("structural.floor_opening_header", f"{headers} floor-opening header(s), "
                        f"none past the {_PRESCRIPTIVE_HEADER_SPAN_FT:.0f}' prescriptive table")]
-    return [not_applicable("structural.floor_opening_header", "no floor opening has a header")]
+    return [no_floor_has(ctx, "structural.floor_opening_header", "no floor opening has a header")]
 
 
 @check(Tier.STRUCTURAL, "structural.ijoist_span")
@@ -483,5 +483,6 @@ def corner_style_matches_preference(ctx: CheckContext) -> list[Finding]:
     if read:
         return [passed("structural.corner_style_matches_preference",
                        f"{read} wall end(s) build the {rules.corner} corner declared")]
-    return [not_applicable("structural.corner_style_matches_preference",
-                           f"no stud wall that turns a corner declares {rules.corner}")]
+    return [none_found("structural.corner_style_matches_preference", ctx.model.walls,
+                       "no wall is drawn",
+                       f"no stud wall that turns a corner declares {rules.corner}")]

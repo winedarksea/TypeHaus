@@ -26,7 +26,7 @@ from typehaus.checks._authoring import structural_advisory as _advisory
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.checks.structural.deck_tables import DECK_DEAD_LOAD_PSF, DECK_TABLE_LIVE_PSF
 from typehaus.checks.structural.published import graded_against_published
-from typehaus.findings import Finding, Result, not_applicable, unknown
+from typehaus.findings import Finding, Result, none_found, unknown
 from typehaus.model.elements import Wall
 from typehaus.model.enums import ConnectorKind
 from typehaus.model.floors import FloorSystem
@@ -144,8 +144,9 @@ def deck_ledger(ctx: CheckContext) -> list[Finding]:
     """Each ``Beam.ledger_on``: against its wall, treated, and fastened."""
     ledgers = _ledgers(ctx)
     if not ledgers:
-        return [not_applicable(_CID, "no Beam in this plan names a ledger_on wall, so no "
-                               "deck hangs on a ledger")]
+        return [none_found(_CID, ctx.model.walls or ctx.model.floors, "no wall or floor is drawn",
+                           "no Beam in this plan names a ledger_on wall, so no deck hangs on a "
+                           "ledger")]
     return [_one(ctx, beam) for beam in ledgers]
 
 

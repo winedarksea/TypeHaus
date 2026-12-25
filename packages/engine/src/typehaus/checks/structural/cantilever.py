@@ -40,7 +40,8 @@ from dataclasses import dataclass
 
 from typehaus.checks._authoring import unknown
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.findings import Finding, Result, Severity, not_applicable
+from typehaus.checks.structural.slab_floors import no_floor_has
+from typehaus.findings import Finding, Result, Severity
 from typehaus.model.enums import ConnectorKind
 from typehaus.model.floors import FloorSystem
 from typehaus.model.structure import Connector, Post
@@ -327,5 +328,5 @@ def cantilever_point_load(ctx: CheckContext) -> list[Finding]:
                 element_tags, Result.UNKNOWN,
                 fix_hint="an engineered check of the reinforced cluster would close this",
             ))
-    return out or [not_applicable("structural.cantilever_point_load",
-                                  "no post stands on a floor's cantilever")]
+    return out or [no_floor_has(ctx, "structural.cantilever_point_load",
+                                "no post stands on a floor's cantilever")]

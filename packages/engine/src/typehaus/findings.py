@@ -181,6 +181,15 @@ def not_applicable(cid: str, reason: str, tags: tuple[str, ...] = (),
                    element_tags=tags, code_ref=code, result=Result.NOT_APPLICABLE)
 
 
+def none_found(cid: str, drawn: object, missing: str, reason: str, *,
+               code: str | None = None) -> Finding:
+    """N/A for ``reason``, where the plan drew the things the rule reads; else UNKNOWN.
+
+    An empty ``drawn`` shows nothing about the house: ``missing`` says what is not there yet."""
+    return (not_applicable(cid, reason, code=code) if drawn
+            else unknown(cid, missing, code=code))
+
+
 def advisory(cid: str, msg: str, tags: tuple[str, ...], result: Result, code: str | None = None,
              fix: str | None = None, severity: Severity = Severity.WARN,
              authority: Authority = Authority.PRESCRIPTIVE) -> Finding:

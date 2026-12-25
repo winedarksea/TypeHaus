@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+from typehaus.checks._authoring import none_found
 from typehaus.checks.registry import CheckContext
+from typehaus.findings import Finding
 from typehaus.quantities import inch
 from typehaus.resolve.solid_categories import is_pour_slab
 
@@ -34,3 +36,9 @@ def slab_floors_reason(ctx: CheckContext) -> str | None:
         if union_all(under).intersection(face).area < _COVERED * face.area:
             return None
     return "no framed floor is drawn, and every room stands on a concrete slab"
+
+
+def no_floor_has(ctx: CheckContext, cid: str, reason: str) -> Finding:
+    """N/A for a framed-floor rule: floors are drawn and none has the case, or none is needed."""
+    slabs = None if ctx.model.floors else slab_floors_reason(ctx)
+    return none_found(cid, ctx.model.floors or slabs, "no floor is drawn", slabs or reason)

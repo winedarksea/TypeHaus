@@ -38,7 +38,7 @@ that does not exist.
 
 from __future__ import annotations
 
-from typehaus.checks._authoring import not_applicable, passed, recommendation
+from typehaus.checks._authoring import none_found, passed, recommendation
 from typehaus.checks._authoring import structural_advisory as _advisory
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.checks.structural._stud_grid import (
@@ -188,4 +188,5 @@ def door_framing_module(ctx: CheckContext) -> list[Finding]:
     if read:
         return [passed(_CID, f"{read} door(s) and cased openings each cut the fewest studs their "
                        "width allows")]
-    return [not_applicable(_CID, "no door or cased opening is framed in a stud wall")]
+    return [none_found(_CID, ctx.model.walls, "no wall is drawn",
+                       "no door or cased opening is framed in a stud wall")]

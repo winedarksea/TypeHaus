@@ -16,6 +16,7 @@ When a finding is a FAIL and when it is only a recommendation is decided in
 * ``not_applicable`` — WARN severity, NOT_APPLICABLE result, message auto-prefixed
   "N/A — ". A *verdict*, not a gap: the condition this rule governs does not exist in this
   building. It must be earned from positive evidence of absence — see :class:`Result`.
+* ``none_found`` — ``not_applicable`` where the plan drew what the rule reads, else ``unknown``.
 * ``defect``   — WARN severity, FAIL result. Something is wrong and ``haus check`` fails, but
   the rule does not stop the permit by itself.
 * ``recommendation`` — WARN severity, ADVISORY result. Advice the house does not take.
@@ -44,6 +45,7 @@ from typehaus.findings import (
     by_result,
     defect,
     failed,
+    none_found,
     not_applicable,
     passed,
     recommendation,
@@ -193,4 +195,5 @@ def _deferred(record, cid: str, item: str, msg: str, tags: tuple[str, ...],
 
 
 __all__ = ["Authority", "advisory", "by_result", "defect", "engineered", "failed",
-           "not_applicable", "passed", "recommendation", "structural_advisory", "unknown"]
+           "none_found", "not_applicable", "passed", "recommendation", "structural_advisory",
+           "unknown"]
