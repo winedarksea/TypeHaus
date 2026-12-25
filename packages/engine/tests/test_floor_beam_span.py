@@ -5,6 +5,8 @@ The starter's numbers are hand-worked in ``houses/starter/notes/starter_basis.md
 
 from __future__ import annotations
 
+import math
+
 import pytest
 
 from typehaus.checks.structural.floor_beam_span import _grade
@@ -12,7 +14,13 @@ from typehaus.findings import Result
 from typehaus.model.refs import PublishedSpan
 from typehaus.quantities import ft
 from typehaus.resolve.beam_bearings import BeamBearing, BeamSpan, beam_lines
-from typehaus.resolve.beam_takedown import BeamTakedown, Load, _end_shears, _equivalent_plf
+from typehaus.resolve.beam_takedown import (
+    BeamTakedown,
+    Load,
+    _end_shears,
+    _equivalent_plf,
+    _Underivable,
+)
 
 _FT = 0.3048
 
@@ -50,6 +58,22 @@ def test_a_tail_past_its_only_bearing_is_not_lying_throughout(catlin_ctx):
     for tail_in, result in ((0.0, Result.PASS), (11.0, Result.UNKNOWN)):
         line.bearings = (BeamBearing(("W",), 0.0, line.length_m - tail_in * 0.0254, "wall"),)
         assert [f.result for f in _grade(catlin_ctx, line, takedown)] == [result]
+
+
+def test_a_beam_off_both_plan_axes_says_it_cannot_be_walked(catlin_ctx):
+    """The same beam under the same deck, turned: it was read as if it ran along x."""
+    def loads(turn):
+        lines = {line.beam.tag: line for line in beam_lines(catlin_ctx.plan, catlin_ctx.model)}
+        line = lines["BM-M-HALL"]
+        (x, y), length = line.axis[0], line.length_m
+        line.direction = (math.cos(turn), math.sin(turn))
+        line.axis = (line.axis[0], (x + length * math.cos(turn), y + length * math.sin(turn)))
+        takedown = BeamTakedown(catlin_ctx, lines)
+        with pytest.raises(_Underivable, match="along neither plan axis"):
+            takedown._roof(line, "RF", (0.0, length))
+        return takedown.loads(line)
+
+    assert "along neither plan axis" in loads(math.radians(45))
 
 
 def test_a_point_load_reads_as_its_equivalent_uniform_load():

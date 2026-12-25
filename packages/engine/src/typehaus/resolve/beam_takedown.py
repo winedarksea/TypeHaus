@@ -176,7 +176,7 @@ class BeamTakedown:
         ground = getattr(getattr(self.plan.project, "site", None), "ground_snow_load_psf", None)
         if ground is None or abs(float(ground) - DERIVED_AT_GROUND_SNOW_PSF) > 1e-6:
             raise _Underivable("the roof load figures are derived at 50 psf ground snow only")
-        axis = 0 if abs(line.direction[0]) < 0.1 else 1
+        axis = _across(line, tag)
         trib = _roof_tributary(self.index, tag, axis, line.axis[0][axis])
         if trib is None:
             raise _Underivable(f"{tag} has no tributary to this line")
@@ -185,7 +185,7 @@ class BeamTakedown:
 
     def _floor(self, line, floor: FloorSystem, run) -> list[Load]:
         across = 0 if floor.joists.direction == "x" else 1
-        if abs(line.direction[across]) > 0.1:
+        if _across(line, floor.tag) != across:
             raise _Underivable(f"{floor.tag}'s joists run along the line")
         c = line.axis[0][across]
         bearers = []  # (offset off the line, lo, hi) of every other bearing line
@@ -296,6 +296,14 @@ class BeamTakedown:
 
 class _Underivable(Exception):
     pass
+
+
+def _across(line, tag: str) -> int:
+    """The plan axis square to the line; ``tag``'s tributary is only read along that."""
+    drift = [abs(d) * line.length_m for d in line.direction]
+    if min(drift) > _LINE_M:
+        raise _Underivable(f"{tag} loads it on a skew: the line runs along neither plan axis")
+    return drift.index(min(drift))
 
 
 def _clip(a, b) -> tuple[float, float] | None:
