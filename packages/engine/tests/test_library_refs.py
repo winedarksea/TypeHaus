@@ -6,6 +6,7 @@ import pytest
 from _box_plan import WOOD, box_library, box_plan
 from pydantic import ValidationError
 
+from typehaus.findings import Severity
 from typehaus.model import (
     Door,
     ExteriorDoorInstallation,
@@ -77,11 +78,20 @@ def test_opening_data_reaches_the_opening_it_names() -> None:
 
 
 @pytest.mark.parametrize(("element", "ref", "says"), [
-    (_door(), "D-GONE", "does not have"),
     (_door(exterior_installation=_SILL), "D-1", "stated twice"),
     (_room(), "RM-1", "Room does not have"),
 ])
 def test_opening_data_that_cannot_land_is_an_error(element, ref, says) -> None:
-    _, messages = _applied(
-        element, opening_data=(OpeningData(opening_ref=ref, exterior_installation=_SILL),))
-    assert says in messages[0]
+    plan = box_plan(element, library=box_library(
+        opening_data=(OpeningData(opening_ref=ref, exterior_installation=_SILL),)))
+    findings: list = []
+    apply_library_refs(plan, findings)
+    assert says in findings[0].message and findings[0].severity is Severity.ERROR
+
+
+def test_opening_data_for_an_opening_that_was_deleted_warns_and_the_house_loads() -> None:
+    plan = box_plan(_door(), library=box_library(
+        opening_data=(OpeningData(opening_ref="D-GONE", exterior_installation=_SILL),)))
+    findings: list = []
+    assert apply_library_refs(plan, findings).by_tag("D-1") == _door()
+    assert [(f.severity, f.element_tags) for f in findings] == [(Severity.WARN, ("D-GONE",))]

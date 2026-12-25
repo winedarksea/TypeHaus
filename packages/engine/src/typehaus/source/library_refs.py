@@ -20,7 +20,7 @@ def apply_library_refs(plan: PlanModel, findings: list[Finding]) -> PlanModel:
 
     def lining(ref: str, tag: str) -> tuple | None:
         if ref not in linings:
-            findings.append(_error(
+            findings.append(_finding(
                 "loader.unknown_lining", tag,
                 f"{tag} names lining {ref!r}, which library.linings does not define",
                 f"add NamedLining(tag={ref!r}, ...) or correct the reference"))
@@ -42,6 +42,15 @@ def apply_library_refs(plan: PlanModel, findings: list[Finding]) -> PlanModel:
     updates: dict[str, dict[str, object]] = {}
     for row in plan.library.opening_data:
         opening = plan.by_tag(row.opening_ref)
+        if opening is None:
+            # Deleting the opening in the editor leaves this row behind, in a file the editor
+            # does not write: warn, and the rest of the house still loads.
+            findings.append(_finding(
+                "loader.opening_data", row.opening_ref,
+                f"library.opening_data names opening {row.opening_ref!r}, which the plan does "
+                "not have; the row is unused", "delete the row, or correct its opening_ref",
+                Severity.WARN))
+            continue
         for field in _OPENING_FIELDS:
             value = getattr(row, field)
             if value is None:
@@ -51,8 +60,8 @@ def apply_library_refs(plan: PlanModel, findings: list[Finding]) -> PlanModel:
             if why is None:
                 updates.setdefault(row.opening_ref, {})[field] = value
             else:
-                findings.append(_error("loader.opening_data", row.opening_ref, why,
-                                       "correct or delete the library.opening_data row"))
+                findings.append(_finding("loader.opening_data", row.opening_ref, why,
+                                         "correct or delete the library.opening_data row"))
 
     elements = {}
     for storey, group in plan.elements.items():
@@ -64,9 +73,7 @@ def apply_library_refs(plan: PlanModel, findings: list[Finding]) -> PlanModel:
     return plan.model_copy(update={"elements": elements})
 
 
-def _refusal(opening: Element | None, tag: str, field: str, given: bool) -> str | None:
-    if opening is None:
-        return f"library.opening_data names opening {tag!r}, which the plan does not have"
+def _refusal(opening: Element, tag: str, field: str, given: bool) -> str | None:
     if field not in type(opening).model_fields:
         return (f"library.opening_data gives {tag} a {field}, which a "
                 f"{opening.element_kind} does not have")
@@ -75,6 +82,7 @@ def _refusal(opening: Element | None, tag: str, field: str, given: bool) -> str 
     return None
 
 
-def _error(check_id: str, tag: str, message: str, hint: str) -> Finding:
-    return Finding(severity=Severity.ERROR, check_id=check_id, message=message,
+def _finding(check_id: str, tag: str, message: str, hint: str,
+             severity: Severity = Severity.ERROR) -> Finding:
+    return Finding(severity=severity, check_id=check_id, message=message,
                    element_tags=(tag,), fix_hint=hint)
