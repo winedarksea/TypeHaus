@@ -96,97 +96,11 @@ def _takeoff(house: Path | None, as_json: bool, summary: bool, csv: Path | None,
     framing_bom = bom["framing"]
     framing_by_size = bom["framing_by_size"]
     radiant = bom["floor_heat"]
-    payload = {"framing": dict(sorted(framing.items())),
-               "framing_bom": framing_bom, "framing_by_size": framing_by_size,
-               "fabricated_members": bom["fabricated_members"],
-               "structural_solids": bom["structural_solids"],
-               "steel_members": bom["steel_members"],
-               "reinforcement": bom["reinforcement"],
-               "floor_heat": radiant, "sheet_goods": bom["sheet_goods"],
-               "construction_returns": bom["construction_returns"],
-               "sill_gaskets": bom["sill_gaskets"],
-               "glazing_panels": bom["glazing_panels"],
-               "glazing_trim": bom["glazing_trim"],
-               "hardware": bom["hardware"],
-               "placeables": bom["placeables"],
-               "electrical_devices": bom["electrical_devices"],
-               "panel_schedule": bom["panel_schedule"],
-               "service_load": bom["service_load"],
-               "conduit": bom["conduit"],
-               "conduit_fittings": bom["conduit_fittings"],
-               "electrical_boxes": bom["electrical_boxes"],
-               "electrical_labels": bom["electrical_labels"],
-               "grounding": bom["grounding"],
-               "grounding_conductors": bom["grounding_conductors"],
-               "solar": bom["solar"],
-               # The priced by-product view beside the summary dict — a section the payload
-               # drops is invisible to the estimate and to `haus variants compare`.
-               "solar_modules": bom["solar_modules"],
-               "backup_power": bom["backup_power"],
-               "luminaire_schedule": bom["luminaire_schedule"],
-               "lighting_controls": bom["lighting_controls"],
-               "light_runs": bom["light_runs"],
-               "light_run_materials": bom["light_run_materials"],
-               "track_lighting_materials": bom["track_lighting_materials"],
-               "lighting_load": bom["lighting_load"],
-               # Same argument as lighting_controls above: a section the CLI drops is
-               # invisible to the estimate and to variant compare.
-               "data_devices": bom["data_devices"],
-               "data_raceways": bom["data_raceways"],
-               "poe_budget": bom["poe_budget"],
-               # Forwarded here rather than left in bill_of_materials only: a section the
-               # CLI drops is invisible to the estimate and to `haus variants compare`.
-               "floor_finishes": bom["floor_finishes"],
-               "envelope_layers": bom["envelope_layers"],
-               "wall_structure": bom["wall_structure"],
-               "wood_surfaces": bom["wood_surfaces"],
-               "shelving": bom["shelving"],
-               # Work surfaces by the square foot. Printed below rather than only
-               # forwarded: it is the one section a kitchen conversation is about.
-               "countertops": bom["countertops"],
-               "interior_trim": bom["interior_trim"],
-               # The custom-milling schedule. Forwarded but not PRINTED here: `haus millwork` is
-               # its own command with the mill's own column set, and repeating a 17-row cut
-               # list inside the BOM dump would bury the sections a builder reads.
-               "hardwood": bom["hardwood"],
-               "openings": bom["openings"],
-               "stair_finish": bom["stair_finish"],
-               "stair_treads": bom["stair_treads"],
-               "stair_kits": bom["stair_kits"],
-               "footing_bedding": bom["footing_bedding"],
-               "excavation": bom["excavation"],
-               "window_wells": bom["window_wells"],
-               "pipe_runs": bom["pipe_runs"],
-               "pipe_fittings": bom["pipe_fittings"],
-               "plumbing_specialties": bom["plumbing_specialties"],
-               "install_parts": bom["install_parts"],
-               "pipe_insulation": bom["pipe_insulation"],
-               "freeze_protection": bom["freeze_protection"],
-               "linesets": bom["linesets"],
-               "appliance_vents": bom["appliance_vents"],
-               "ducts": bom["ducts"],
-               "duct_fittings": bom["duct_fittings"],
-               "duct_insulation": bom["duct_insulation"],
-               "duct_parts": bom["duct_parts"],
-               "duct_supports": bom["duct_supports"],
-               "duct_sealing": bom["duct_sealing"],
-               "equipment_hangers": bom["equipment_hangers"],
-               "wall_penetrations": bom["wall_penetrations"],
-               "column_trim": bom["column_trim"],
-               "sleeves": bom["sleeves"],
-               "conductors": bom["conductors"],
-               "railings": bom["railings"],
-               "bug_screens": bom["bug_screens"],
-               "drainage": bom["drainage"],
-               # Counted, unpriced by design: every row lands in the estimate's `unpriced`.
-               "planting": bom["planting"],
-               "edge_trim": bom["edge_trim"],
-               "roofing": bom["roofing"],
-               "cladding_trim": bom["cladding_trim"],
-               "member_protection": bom["member_protection"],
-               "fireblock_sealant": bom["fireblock_sealant"],
-               "drywall_trims": bom["drywall_trims"],
-               "trim_paint": bom["trim_paint"]}
+    # The bill itself, in its own order, so no section it gains can be dropped here: one that
+    # is, is invisible to the estimate and to `haus variants compare`. "framing" is the
+    # member count by category and size; the cut list it summarises is "framing_bom".
+    payload = {"framing": dict(sorted(framing.items())), "framing_bom": framing_bom,
+               **{key: rows for key, rows in bom.items() if key != "framing"}}
     payload = exported(payload)
     # Opt-in because it is a per-RUN view, not a bill: 111 rows that group into the dozen
     # `pipe_runs`/`ducts`/`conduit` lines already in the payload. Carried in `--json` too
