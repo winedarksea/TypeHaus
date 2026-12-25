@@ -113,8 +113,7 @@ def court_notes(model: ResolvedModel) -> list[str]:
             + (f" Form its openings and fill them with the same stone: {holes}." if holes else ""))
         if well.drain_column_m3:
             out.append(
-                f"{name} drain: beside the house footing, dig a trench inside the "
-                f"{lower.split()[-1]} down "
+                f"{name} drain: beside the house footing, dig a trench inside it down "
                 "to the footing drain tile and fill it with the same washed stone, open to the "
                 "stone above. No soil between.")
         if (stair := _stair(model, c.steps_ref, name)) is not None:

@@ -131,7 +131,9 @@ def test_the_notes_name_a_gate_only_where_one_is_modelled(starter):
     from typehaus.emit.draw.foundation_court_notes import court_notes
 
     plan, model, _profile = starter
-    assert "gate at its head" in " ".join(court_notes(model))
+    said = " ".join(court_notes(model))
+    assert "gate at its head" in said
+    assert "dig a trench inside it down to the footing drain tile" in said
     bare = SimpleNamespace(
         window_wells=model.window_wells, stairs=model.stairs, plan=SimpleNamespace(
             project=plan.project, elements_of_kind=lambda kind: [
