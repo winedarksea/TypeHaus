@@ -8,9 +8,9 @@ from __future__ import annotations
 
 from enum import Enum
 
-from pydantic import Field
+from pydantic import Field, model_validator
 
-from typehaus.model.base import HausModel
+from typehaus.model.base import Element, HausModel
 from typehaus.model.enums import Service
 from typehaus.quantities import Length, Point2D, m
 
@@ -180,6 +180,15 @@ class Mount(HausModel):
     # obstructs a neighbour's clear floor space (→ resolve/placeable_clear_floor_obstruction).
     # Default ``False`` so an unstated mount is read as surface-mounted and still obstructs.
     recessed_into_host_surface: bool = False
+
+
+class PlaceableElement(Element):
+    """Base of the placed things. It adds no fields, so each keeps its own order."""
+
+    @model_validator(mode="after")
+    def _placed_or_hosted(self):
+        require_placed_or_hosted(self)
+        return self
 
 
 def require_placed_or_hosted(item: object) -> None:

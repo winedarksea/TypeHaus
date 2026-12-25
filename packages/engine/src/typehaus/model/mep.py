@@ -30,7 +30,7 @@ from typehaus.model.enums import (
     Service,
 )
 from typehaus.model.equipment_hangers import EquipmentHangers
-from typehaus.model.placeables import Location, Mount, require_placed_or_hosted
+from typehaus.model.placeables import Location, Mount, PlaceableElement
 from typehaus.model.raceway_cables import RacewayCable
 from typehaus.model.registry import register_constructor, register_element
 from typehaus.model.vent_run import VentRun as VentRun  # re-export
@@ -319,7 +319,7 @@ class DuctRun(Element):
 
 
 @register_element
-class Register(Element):
+class Register(PlaceableElement):
     """A supply/return grille terminating a DuctRun."""
 
     kind: DuctSystem
@@ -338,14 +338,9 @@ class Register(Element):
     # Documentation like the run's, not a solved quantity; unstated stays UNKNOWN.
     design_cfm: float | None = None
 
-    @model_validator(mode="after")
-    def _placed_or_hosted(self):
-        require_placed_or_hosted(self)
-        return self
-
 
 @register_element
-class Equipment(Element):
+class Equipment(PlaceableElement):
     """Mechanical/water-heating equipment with a declared footprint."""
 
     kind: EquipmentKind
@@ -429,11 +424,6 @@ class Equipment(Element):
     #: A dual-fuel backup furnace (``outdoor_ref`` set): the outdoor temperature below which
     #: the heat pump locks out and this runs alone. The heat pump is graded down to it.
     switchover_temp: Temperature | None = None
-
-    @model_validator(mode="after")
-    def _placed_or_hosted(self):
-        require_placed_or_hosted(self)
-        return self
 
 
 class SumpPump(HausModel):
@@ -560,7 +550,7 @@ class ConduitRun(Element):
 
 
 @register_element
-class ElectricalDevice(Element):
+class ElectricalDevice(PlaceableElement):
     """A device symbol; ``circuit`` names the ``Circuit`` feeding it (panel schedule).
 
     Height comes from ``mount`` like every other placeable; the former ``mount_height``
@@ -596,11 +586,6 @@ class ElectricalDevice(Element):
     plate: str | None = None
     # BoxStandard row ``use`` over its type's (a ``"pancake"`` where centring governs, #140).
     box_use: str | None = None
-
-    @model_validator(mode="after")
-    def _placed_or_hosted(self):
-        require_placed_or_hosted(self)
-        return self
 
 
 @register_element

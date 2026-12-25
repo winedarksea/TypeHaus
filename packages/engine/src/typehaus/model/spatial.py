@@ -18,7 +18,7 @@ from typehaus.model.enums import (
 )
 from typehaus.model.floors import FinishZone
 from typehaus.model.framing_standards import stock_size
-from typehaus.model.placeables import Location, Mount, require_placed_or_hosted
+from typehaus.model.placeables import Location, Mount, PlaceableElement
 from typehaus.model.refs import (
     DiaphragmSpec,
     FollowRoof,
@@ -295,7 +295,7 @@ class Alarm(Element):
 
 
 @register_element
-class Fixture(Element):
+class Fixture(PlaceableElement):
     """A placed plumbing/equipment fixture (M3)."""
 
     type_ref: str
@@ -315,14 +315,9 @@ class Fixture(Element):
     location: Location | None = None
     mount: Mount = Mount()
 
-    @model_validator(mode="after")
-    def _placed_or_hosted(self):
-        require_placed_or_hosted(self)
-        return self
-
 
 @register_element
-class Furniture(Element):
+class Furniture(PlaceableElement):
     """A placed furniture instance driving dashboards/overlays (M3, #49)."""
 
     type_ref: str
@@ -334,14 +329,9 @@ class Furniture(Element):
     location: Location | None = None
     mount: Mount = Mount()
 
-    @model_validator(mode="after")
-    def _placed_or_hosted(self):
-        require_placed_or_hosted(self)
-        return self
-
 
 @register_element
-class Appliance(Element):
+class Appliance(PlaceableElement):
     """A service-bearing free or wall-attached product, separate from plumbing fixtures.
 
     ``install_parts`` is the loose kit *this* installation carries, spelled the same way
@@ -371,11 +361,6 @@ class Appliance(Element):
     # The ElectricalDevice(s) its cords plug into, or the box it is hardwired at: the outlet
     # NEC 210.8(D) traces. Empty falls back to a receptacle within reach.
     plugs_into: tuple[str, ...] = ()
-
-    @model_validator(mode="after")
-    def _placed_or_hosted(self):
-        require_placed_or_hosted(self)
-        return self
 
 
 for _name, _obj in (
