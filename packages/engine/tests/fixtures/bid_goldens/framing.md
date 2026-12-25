@@ -3,7 +3,7 @@
 **House:** Catlin House  
 **Trade:** Framing  
 **Engine:** 0.1.2  
-**Model hash:** a807ec1363fc2bc6  
+**Model hash:** 834bcb4e0866734d  
 **Lines:** 281
 
 Sticks by size with piece counts, sheet goods by the sheet, the structural hardware, any decks and their boards, and the tape on every member top. Trusses and engineered wood are called out by the profile. Set the windows and exterior doors (supplied under Windows and doors).
@@ -252,7 +252,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | 15-gauge DA finishing nail, 2-1/2in, Type 316 (T15N250SFN:trim fasteners) | 424 | ea |  | building |
 | THA422 top-flange floor truss hanger (THA422:hung framing) | 1 | ea |  | building |
 | THA422 top-flange floor truss hanger (THA422:hung framing) | 2 | ea |  | building |
-| Titen HD 1/2 in x 6 in Type 316 stainless screw anchor, deck ledger to concrete (THD50600H6SS:modeled connector) | 21 | ea |  | building |
+| Titen HD 1/2 in x 6 in Type 316 stainless screw anchor, deck ledger to concrete (THD50600H6SS:modeled connector) | 25 | ea |  | building |
 | TimberLOK heavy-duty wood screw (0.189 in shank) (TLOK08:eave gutter girt standoffs) | 76 | ea |  | building |
 | TimberLOK heavy-duty wood screw (0.189 in shank) (TLOK08:girt wall blocks) | 1,215 | ea |  | building |
 | Strong-Drive WSV SUBFLOOR screw, #9 x 2-1/2in (WSV212S:sheathing nails) | 4,690 | ea |  | building |

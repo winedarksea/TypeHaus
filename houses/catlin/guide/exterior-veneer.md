@@ -28,8 +28,8 @@ B&B heads keep 58114XX (58720XX does not fit the window-first outie).
     every crossing, `H2.5ASS` on end joists; spare joist at -9'-0" for the enclosure track. At 9'-9"
     (`court-upper`, owner); the porch fan and three enclosure tracks are hand-transcribed.
   - **Porch:** 2x12 ledgers `BM-SG-LDGW`/`-LDGE` on the side walls, joists on `LUS210SS`; ledger runs 2"
-    past end joists with 9 316SS Titen HD each (`structural.deck_ledger`). Joist fields inset ¾" at
-    carrier ends.
+    past end joists with 9 316SS Titen HD each, 4 more at the daybed's west hangers
+    (`structural.deck_ledger`). Joist fields inset ¾" at carrier ends.
 - **Every exterior deck plank is the floor system's own sheet** (`subfloor=DeckLayer`, `subfloor_outline`;
   `structural.subfloor_oversail`, 8" tolerance).
 - **Four 12" round cast columns**, fixed at the base, doweled into `W-SG-W1`/`E1`: the balcony's entire

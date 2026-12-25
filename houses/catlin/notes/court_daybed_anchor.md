@@ -10,8 +10,7 @@ framed as FS-SG-PORCH's joist lines 003 and 006, each built up to `3-2x12:kdat`.
 `tests/test_catlin_court_daybed.py`.
 **Companions:** `notes/hanging_seat_anchor.md` (the hammock chair, the same load path
 indoors).
-**What is asked of the reviewer:** the per-rope share in §2, and the ledger question in §5,
-which is open.
+**What is asked of the reviewer:** the per-rope share in §2.
 
 > ⚠ The saddle bolts sit **2 1/2" below the line's top**, not at mid-depth (§3.6). The two west
 > ropes are 32" off the ledger, inside NDS §3.4.3.3's 5d, and only the depth above a hung bolt
@@ -154,21 +153,40 @@ bolts. It is HDG to match the shackle, so there is no dissimilar pair.
 
 **The west hanger governs at 0.88.**
 
-## 5. Open: the ledger's Titen HDs under a concentrated reaction
+## 5. The ledger's Titen HDs under a concentrated reaction
 
 `BM-SG-LDGW`'s anchors are a published read (`_LEDGER_ROW`, Simpson letter
 L-A-THDSSLDGR23: 19" o.c. under a uniform 40 + 10 psf on an 18' joist span). The letter
 publishes a spacing, not a per-anchor allowable, and no THD50600H6SS allowable is catalogued.
-So this is an **estimate, not a grade**.
-- The letter's own basis implies 50 × 18/2 = 450 plf of ledger, 450 × 19/12 = **712 lb per
-  anchor**.
-- At line 003 (and 006) the 3-ply end lands mid-way between two anchors 12" apart. The point
-  part of R₁ is 1,125.5 − 421.4 = 704 lb, half to each, plus each anchor's own 450 lb of
-  uniform: **~802 lb, about 1.13 of the implied figure** (~1.18 with §6's ply weight).
-- The ledger's sole published spacing is exceeded locally, so this is an **owner and engineer
-  question**. The cheap answer is one added THD50600H6SS each side of each 3-ply hanger, four
-  in all, at the letter's own 4"-8" from the hanger and its edge distances. That fix is **not
-  taken** in the model.
+So this is an **estimate, not a grade**: its own basis implies 50 × 18/2 = 450 plf of ledger,
+450 × 19/12 = **712 lb per anchor**.
+
+`CN-SG-DAYLDG-1..4` (owner, 2026-12-25) put a second anchor each side of both west 3-ply
+hangers, so each hanger stands between two pairs instead of two single anchors.
+
+| term | working | value |
+|---|---|---|
+| point part of R₁ | 1,125.5 − 421.35 | 704.2 lb |
+| the two added plies (§6) | 8.8 plf × 16.85 / 2 | 74.1 lb |
+| to each of the four anchors | (704.2 + 74.1) / 4 | 194.6 lb |
+| floor, one 12" bay on a pair | 450 / 2 | 225 lb |
+| **west, each anchor** | 194.6 + 225 | **420 lb, 0.59 of 712** |
+| west, as it was with two | (704.2 + 74.1) / 2 + 450 | 839 lb, 1.18 |
+| east, two anchors, none added | (373.7 + 74.1) / 2 + 450 | 674 lb, 0.95 |
+
+Where they sit, against the letter's own limits:
+
+| letter | here |
+|---|---|
+| 2" from the ledger's top and bottom | 3 1/8" each |
+| rows 3" to 5" apart | 5", the new one straight over or under the old |
+| 4" to 8" from the ledger's ends | not end anchors; the nearest end is 29" off |
+| 2" below the wall's top; wall 6 1/4" thick | 3 1/8"; 12" |
+
+Each is 6" from the hanger line's centre, 3 11/16" clear of its 4 5/8" seat, and 6" from the
+LUS210SS beside it. `CN-SG-DAYLDG-4` is 5 1/4" from column PT-SG-BR1's centre line, as
+`CN-SG-LDGW-7` below it already was: `AN-SG-LEDGER-DOWELS` wants the dowels located before
+either hole is drilled.
 
 ## 6. What is NOT graded here
 

@@ -11380,6 +11380,12 @@
 48,
 "787a09747b12"
 ],
+"geometry/BE06Y3VN6E/body": [
+-0.0889,
+-0.06985,
+36,
+"c17378745904"
+],
 "geometry/BHRTMX39H9/body": [
 2.181225,
 2.289175,
@@ -68284,6 +68290,12 @@
 2,
 "38271c4745b6"
 ],
+"geometry/DE0K62658H/body": [
+-0.0889,
+-0.06985,
+36,
+"c17378745904"
+],
 "geometry/DG8X1HEEXR-box-support/body": [
 0.956325,
 1.051575,
@@ -69327,6 +69339,12 @@
 5.648325,
 24,
 "e6fed50708e1"
+],
+"geometry/FN4MPCK7JW/body": [
+-0.2159,
+-0.19685,
+36,
+"b9f919b36556"
 ],
 "geometry/FPDTQVFPTK-box-support/body": [
 2.1802875,
@@ -74643,6 +74661,12 @@
 0.047625,
 16,
 "c36fc78d0c7b"
+],
+"geometry/NG84BZPMG0/body": [
+-0.2159,
+-0.19685,
+36,
+"b9f919b36556"
 ],
 "geometry/NHGMTJ4GDY-anchors1/body": [
 -0.0635,
@@ -128572,6 +128596,14 @@
 "solids/CN-S-HGR-GAL-S/z1_m": 6.02107,
 "solids/CN-S-HGR-NOOK-S/z0_m": 5.79247,
 "solids/CN-S-HGR-NOOK-S/z1_m": 6.02107,
+"solids/CN-SG-DAYLDG-1/z0_m": -0.0889,
+"solids/CN-SG-DAYLDG-1/z1_m": -0.06985,
+"solids/CN-SG-DAYLDG-2/z0_m": -0.2159,
+"solids/CN-SG-DAYLDG-2/z1_m": -0.19685,
+"solids/CN-SG-DAYLDG-3/z0_m": -0.2159,
+"solids/CN-SG-DAYLDG-3/z1_m": -0.19685,
+"solids/CN-SG-DAYLDG-4/z0_m": -0.0889,
+"solids/CN-SG-DAYLDG-4/z1_m": -0.06985,
 "solids/CN-SG-HPB1/z0_m": -0.8636,
 "solids/CN-SG-HPB1/z1_m": -0.762,
 "solids/CN-SG-HPB2/z0_m": -0.8636,

@@ -1,5 +1,5 @@
 # haus: editable
-from typehaus import Furniture, Mount, MountKind, SuspensionAnchor
+from typehaus import Connector, ConnectorKind, Furniture, Mount, MountKind, SuspensionAnchor
 from typehaus.model import ft, inch, pt
 
 # The court's hanging daybed, under the porch outside WIN-B-SAUNA, centred in the west bay
@@ -16,6 +16,10 @@ from typehaus.model import ft, inch, pt
 # NDS 3.4.3.3's 5d, and only the depth above a hung bolt counts there.
 # notes/court_daybed_anchor.md works the load path by hand. Delete this file and its
 # manifest line and the porch is as authored.
+#
+# CN-SG-DAYLDG-*: a second ledger anchor 6" each side of the two 3-ply hangers on BM-SG-LDGW
+# (owner, 2026-12-25), under or over the one already there (CN-SG-LDGW-3, -4, -6, -7), rows 5"
+# apart: note section 5. The east ends carry less and need none.
 COURT_DAYBED = [
     Furniture(uid="47A9FPW1T4", tag="FURN-SG-DAYBED", type_ref="FURN-HANGING-DAYBED-TWIN",
               position=pt(ft(15, 5), inch(-59.25)),
@@ -44,4 +48,16 @@ COURT_DAYBED = [
                      hardware=("fabricated-joist-saddle-58-hdg", "crosby-g-209-shackle-12"),
                      bolt_top_distance=inch(2.5), floor_ref="FS-SG-PORCH",
                      source="owner 2026-10-13: half the 500 lb rating per rope"),
+    Connector(uid="BE06Y3VN6E", tag="CN-SG-DAYLDG-1", kind=ConnectorKind.ANCHOR_BOLT, size="THD50600H6SS",
+              position=pt(inch(114.75), inch(-83.25)), elevation=inch(-3.125),
+              connects=("BM-SG-LDGW", "W-SG-W1")),
+    Connector(uid="NG84BZPMG0", tag="CN-SG-DAYLDG-2", kind=ConnectorKind.ANCHOR_BOLT, size="THD50600H6SS",
+              position=pt(inch(114.75), inch(-71.25)), elevation=inch(-8.125),
+              connects=("BM-SG-LDGW", "W-SG-W1")),
+    Connector(uid="FN4MPCK7JW", tag="CN-SG-DAYLDG-3", kind=ConnectorKind.ANCHOR_BOLT, size="THD50600H6SS",
+              position=pt(inch(114.75), inch(-47.25)), elevation=inch(-8.125),
+              connects=("BM-SG-LDGW", "W-SG-W1")),
+    Connector(uid="DE0K62658H", tag="CN-SG-DAYLDG-4", kind=ConnectorKind.ANCHOR_BOLT, size="THD50600H6SS",
+              position=pt(inch(114.75), inch(-35.25)), elevation=inch(-3.125),
+              connects=("BM-SG-LDGW", "W-SG-W1")),
 ]
