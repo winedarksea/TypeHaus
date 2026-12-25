@@ -11,7 +11,7 @@ from __future__ import annotations
 import pytest
 from _helpers import check_context
 
-from typehaus.checks.code.mn_residential.whole_house_ventilation import whole_house_ventilation
+from typehaus.checks.code.residential.whole_house_ventilation import whole_house_ventilation
 from typehaus.checks.mep.erv_interlock import couplings, erv_blower_interlock
 from typehaus.checks.mep.hvac import ventilation_distribution
 from typehaus.findings import Result
@@ -36,7 +36,7 @@ def rate_met(monkeypatch):
     attic bedroom drops (2026-11-11, note §10.22), so these cases meet it by hand."""
     import dataclasses
 
-    from typehaus.checks.code.mn_residential import whole_house_ventilation as module
+    from typehaus.checks.code.residential import whole_house_ventilation as module
 
     real = module.whole_house_summary
 

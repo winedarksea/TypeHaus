@@ -11,11 +11,11 @@ from _helpers import check_context
 from shapely.geometry import Polygon, box
 from test_spiral_stair import BEARING, CX, RULE, _found, _guard, _plan, _spec
 
-from typehaus.checks.code.mn_residential import spiral_headroom
-from typehaus.checks.code.mn_residential.inner_decks import carried_intervals
-from typehaus.checks.code.mn_residential.spiral_doors import door_over_spiral
-from typehaus.checks.code.mn_residential.spiral_platform import clear_way
-from typehaus.checks.code.mn_residential.spiral_stair import _guards
+from typehaus.checks.code.residential import spiral_headroom
+from typehaus.checks.code.residential.inner_decks import carried_intervals
+from typehaus.checks.code.residential.spiral_doors import door_over_spiral
+from typehaus.checks.code.residential.spiral_platform import clear_way
+from typehaus.checks.code.residential.spiral_stair import _guards
 from typehaus.findings import Result
 from typehaus.model import (
     DeckLayer,

@@ -126,7 +126,7 @@ def test_catlin_distribution_has_no_unserved_rooms(catlin_model):
 def test_lavatory_only_vanity_is_not_a_bathroom(catlin_model):
     """RM-S-VANITY holds two lavatories and nothing else: IRC R202 makes it no bathroom,
     so neither rule asks it for an extract. RM-S-BATH1 (tub, WC) still is one."""
-    from typehaus.checks.code.mn_residential.ventilation import bathroom_exhaust
+    from typehaus.checks.code.residential.ventilation import bathroom_exhaust
 
     ctx = SimpleNamespace(model=catlin_model, plan=catlin_model.plan)
     for findings in (ventilation_distribution(ctx), bathroom_exhaust(ctx)):

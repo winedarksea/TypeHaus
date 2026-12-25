@@ -2726,7 +2726,7 @@ over a garage that has none of them, while its crop cut off the real fascia and 
   and does not cite R304.3; R304.3's own operative words are scoped to R304.1's 70 sf. On
   the literal reading this room owes 8% of its whole 356 sf, is short, and is back on
   Exception 1. The finding prints BOTH areas and the section for exactly that conversation
-  — see `_r303_floor_area` in `checks/code/mn_residential/ventilation.py`, which carries
+  — see `_r303_floor_area` in `checks/code/residential/ventilation.py`, which carries
   the argument and its two known limits. `ResolvedRoom.head_limited_area_m2` measures to
   the roof UNDERSIDE (146 sf), which is why it disagrees with `code.R305_ceiling_height`'s
   190 sf off the rafter TOP.

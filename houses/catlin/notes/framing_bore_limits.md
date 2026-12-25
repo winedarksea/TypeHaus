@@ -6,7 +6,7 @@ Oracle for `typehaus/resolve/mep_bores.py` (and its geometry half, `mep_bore_geo
 `packages/engine/tests/test_mep_bores.py` (§1-§5) and
 `packages/engine/tests/test_e2_header_and_plate_tie.py` (§6-§9).
 
-IRC R502.8.1 (joists) and R602.6 / R602.6.1 (studs and plates) were on `mn_residential`'s
+IRC R502.8.1 (joists) and R602.6 / R602.6.1 (studs and plates) were on the Minnesota profile's
 **not-covered** list from the day the profile was written until 2026-09-17. Everything below
 was worked from the code text and this house's own resolved members, before the predicates
 existed.

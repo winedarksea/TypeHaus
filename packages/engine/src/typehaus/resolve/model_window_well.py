@@ -1,6 +1,6 @@
 """The resolved escape well (decision #172): geometry, verdict inputs and quantities.
 
-Billed by ``takeoff/window_wells.py`` and graded by ``checks/code/mn_residential/
+Billed by ``takeoff/window_wells.py`` and graded by ``checks/code/residential/
 window_well.py`` off this record; its solids only draw.
 """
 

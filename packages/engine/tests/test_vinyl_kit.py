@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from typehaus.checks.code.mn_residential.vapor_retarder import retarder_verdict
+from typehaus.checks.code.residential.vapor_retarder import retarder_verdict
 from typehaus.checks.structural.siding import siding_penetration_in
 from typehaus.library.assemblies.exterior_vinyl import (
     HOUSE_WALL_2X4_CI_VINYL,

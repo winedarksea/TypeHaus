@@ -14,7 +14,7 @@ import dataclasses
 from _helpers import check_context
 from shapely.geometry import Polygon
 
-from typehaus.checks.code.mn_residential.radon import (
+from typehaus.checks.code.residential.radon import (
     interior_tile_feeders,
     radon_control_system,
 )

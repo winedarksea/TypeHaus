@@ -336,7 +336,7 @@ Stated positively, because a clean report here was silence and not a verdict unt
 
 - `structural.masonry_guard_bearing` (`checks/structural/guards.py`) walks **`Wall.guard`
   walls only**. No `W-M-FIRE-*` wall is a guard, so that check never sees it.
-- `checks/code/mn_residential/profile.py` **explicitly disclaims IRC R1001–R1004**, the
+- `jurisdictions/minnesota/coverage.py` **explicitly disclaims IRC R1001–R1004**, the
   fireplace and chimney chapter.
 - `building_science.condensation` screens on `any(layer.function == "cladding")`;
   `FIREPLACE_BRICK_WYTHE`'s single layer is STRUCTURE, so it is out of the Glaser scope —

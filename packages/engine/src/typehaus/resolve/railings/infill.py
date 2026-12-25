@@ -10,7 +10,7 @@ panel's reveal are all *derived* — a count field would let the drawn guard and
 verdict disagree, which is the exact defect being fixed.
 
 Infill spans post face to post face and is gated off for a ``role == "handrail"``, the same
-predicate ``checks/code/mn_residential/fall_protection.py`` uses to census guards, so the
+predicate ``checks/code/residential/fall_protection.py`` uses to census guards, so the
 geometry and the code census agree about what a guard is.
 """
 

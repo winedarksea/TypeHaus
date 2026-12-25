@@ -318,7 +318,7 @@ def test_a_deck_inside_the_well_moves_the_open_edge():
 
     from shapely.geometry import box
 
-    from typehaus.checks.code.mn_residential.inner_decks import (
+    from typehaus.checks.code.residential.inner_decks import (
         carried_intervals,
         decks_inside,
         inner_edges,

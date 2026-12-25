@@ -119,7 +119,7 @@ def _model(risers=((30.0, 56.0),), **fields):
 
 
 def _findings(model):
-    from typehaus.checks.code.mn_residential.fireblocking import fireblock_chase
+    from typehaus.checks.code.residential.fireblocking import fireblock_chase
     from typehaus.checks.run import build_context_from_model
 
     return fireblock_chase(build_context_from_model(model, []))

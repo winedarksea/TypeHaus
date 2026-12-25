@@ -763,7 +763,7 @@ def test_every_credited_egress_window_is_in_an_exterior_wall(catlin_ctx,
     Author a borrowed-light sash into a bedroom partition and the *other* file's test proves
     the rule rejects it; this one proves nobody quietly re-pointed a real bedroom at one.
     """
-    from typehaus.checks.code.mn_residential._common import _rooms_by_storey, _wall_is_exterior
+    from typehaus.checks.code.residential._common import _rooms_by_storey, _wall_is_exterior
 
     ctx = catlin_ctx
     findings = [f for f in catlin_check_report().findings

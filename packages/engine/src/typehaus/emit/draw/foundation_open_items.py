@@ -69,7 +69,7 @@ def _water_control_layers(assembly: Any) -> list[Any]:
 def waterproofing_verdict(model: ResolvedModel) -> tuple[set[str] | None, set[str]]:
     """``(walls the rule reaches, those it does not pass)`` as
     ``code.MN_1309_0406_waterproofing`` concluded; ``None`` where the site states no grade."""
-    from typehaus.checks.code.mn_residential.foundation_protection import (
+    from typehaus.checks.code.residential.foundation_protection import (
         _retaining_walls,
         foundation_waterproofing,
     )

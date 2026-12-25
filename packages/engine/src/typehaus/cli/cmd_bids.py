@@ -60,8 +60,8 @@ def _summaries(directory: Path, model: Any, bom: Any, packages: dict[str, Any],
                trades: tuple[str, ...] | None = None) -> dict[str, Any]:
     """The per-trade summaries. Safety glazing and egress are the R308.4 / R310 checks'
     own derivation, handed in so ``takeoff`` never imports ``checks``."""
-    from typehaus.checks.code.mn_residential.egress import egress_window_rooms
-    from typehaus.checks.code.mn_residential.glazing import safety_glazing_clauses
+    from typehaus.checks.code.residential.egress import egress_window_rooms
+    from typehaus.checks.code.residential.glazing import safety_glazing_clauses
     from typehaus.checks.run import build_context_from_model
     from typehaus.takeoff.bid_summaries import SummaryInputs, build_summaries
 

@@ -857,7 +857,7 @@ MAIN_EQUIPMENT = [
     # the shared sill line with WIN-M-LIV-E1/-E2 at 32" is given up — the fire no longer
     # datums with the east window row. ** THAT IS A PREFERENCE DECISION OVERRULING A DESIGN
     # ARGUMENT, NOT A CORRECTION OF ONE, ** and nothing in `haus check` grades it either way
-    # (`checks/code/mn_residential/profile.py` disclaims IRC R1001-R1004). Do not "restore"
+    # (`jurisdictions/minnesota/coverage.py` disclaims IRC R1001-R1004). Do not "restore"
     # 32" off the strength of the quoted sentences without asking the owner.
     #
     # The MOVE out of the SE corner stands on its own and is untouched by the reversal: there

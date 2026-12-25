@@ -8,7 +8,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from typehaus.checks.code.mn_residential.window_well import _grade, well_drainage, well_ladder
+from typehaus.checks.code.residential.window_well import _grade, well_drainage, well_ladder
 from typehaus.checks.structural._mn_r404_cantilever_table import row_for
 from typehaus.checks.structural.cast_well import cast_well_wall
 from typehaus.findings import Result

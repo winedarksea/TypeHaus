@@ -164,7 +164,7 @@ def test_dormer_flashing_is_billed(ctx) -> None:
 
 
 def test_unresolved_junction_is_unknown_naming_the_dormer(ctx) -> None:
-    from typehaus.checks.code.mn_residential.roof_flashing import (
+    from typehaus.checks.code.residential.roof_flashing import (
         valley_lining,
         wall_roof_flashing,
     )

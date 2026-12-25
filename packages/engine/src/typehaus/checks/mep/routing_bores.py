@@ -1,6 +1,6 @@
 """``mep.run_through_stud``/``_plate``/``_header`` — what the trades cut out of a wall.
 
-IRC R602.6 and R602.6.1 have been on ``mn_residential``'s **not-covered** list since the
+IRC R602.6 and R602.6.1 have been on the Minnesota profile's **not-covered** list since the
 profile was written, which was honest and is no longer necessary. A run drawn through a wall
 is a bore somebody drills, and until now nothing said whether the hole was legal — while
 ``mep.wet_wall_occupancy`` cheerfully priced a run's travel *along* a wall by the number of

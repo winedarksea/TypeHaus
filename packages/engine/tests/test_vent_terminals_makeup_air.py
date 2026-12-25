@@ -12,7 +12,7 @@ from types import SimpleNamespace as NS
 import pytest
 from shapely.geometry import box
 
-from typehaus.checks.code.mn_residential import makeup_air as mua
+from typehaus.checks.code.residential import makeup_air as mua
 from typehaus.checks.mep import vent_terminals as vt
 from typehaus.findings import Result
 from typehaus.library.hvac_gas import (

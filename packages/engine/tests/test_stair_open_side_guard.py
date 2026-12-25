@@ -15,7 +15,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from typehaus.checks.code.mn_residential.stair_guards import stair_open_side_guard
+from typehaus.checks.code.residential.stair_guards import stair_open_side_guard
 from typehaus.findings import Result
 from typehaus.quantities import inch
 

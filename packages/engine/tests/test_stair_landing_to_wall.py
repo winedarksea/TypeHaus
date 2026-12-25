@@ -15,7 +15,7 @@ import math
 
 import pytest
 
-from typehaus.checks.code.mn_residential.stairs import stair_headroom
+from typehaus.checks.code.residential.stairs import stair_headroom
 from typehaus.findings import Result
 from typehaus.resolve.stairs.walkline import (
     LANDING_MIN_DEPTH_M,

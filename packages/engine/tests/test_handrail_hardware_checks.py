@@ -1,6 +1,6 @@
 """R311.7.8.2 clearance and ends, R311.7.1 projection, R301.5 support spacing — on drawn rails.
 
-``checks/code/mn_residential/handrail_clearance.py`` and ``handrail_hardware.py``, run over
+``checks/code/residential/handrail_clearance.py`` and ``handrail_hardware.py``, run over
 a synthetic rail resolved by the real resolver beside a one-layer wall.
 """
 
@@ -11,11 +11,11 @@ from types import SimpleNamespace
 import pytest
 from _railing_fixtures import railing, railing_type, resolve_railings, wall_along_x
 
-from typehaus.checks.code.mn_residential.handrail_clearance import (
+from typehaus.checks.code.residential.handrail_clearance import (
     handrail_projection,
     handrail_wall_clearance,
 )
-from typehaus.checks.code.mn_residential.handrail_hardware import (
+from typehaus.checks.code.residential.handrail_hardware import (
     handrail_ends,
     handrail_support_spacing,
 )

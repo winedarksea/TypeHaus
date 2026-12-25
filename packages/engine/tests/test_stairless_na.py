@@ -7,8 +7,8 @@ from dataclasses import replace
 from _box_house import box_house
 from _helpers import check_context
 
-from typehaus.checks.code.mn_residential.fall_protection import stairwell_guard
-from typehaus.checks.code.mn_residential.stairs import stair_geometry
+from typehaus.checks.code.residential.fall_protection import stairwell_guard
+from typehaus.checks.code.residential.stairs import stair_geometry
 from typehaus.findings import Result
 from typehaus.quantities import ft, inch
 from typehaus.source import load_plan

@@ -9,7 +9,7 @@ from dataclasses import replace
 
 from _helpers import check_context
 
-from typehaus.checks.code.mn_residential.stair_arrival import door_at_stair_head
+from typehaus.checks.code.residential.stair_arrival import door_at_stair_head
 from typehaus.findings import Result
 
 

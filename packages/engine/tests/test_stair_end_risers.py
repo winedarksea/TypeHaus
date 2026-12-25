@@ -16,9 +16,9 @@ from __future__ import annotations
 
 import pytest
 
-from typehaus.checks.code.mn_residential.stair_end_risers import stair_end_risers
-from typehaus.checks.code.mn_residential.stair_nosings import tread_depth
-from typehaus.checks.code.mn_residential.stairs import stair_geometry
+from typehaus.checks.code.residential.stair_end_risers import stair_end_risers
+from typehaus.checks.code.residential.stair_nosings import tread_depth
+from typehaus.checks.code.residential.stairs import stair_geometry
 from typehaus.checks.structural.stairs import stair_riser_uniformity
 from typehaus.findings import Result
 from typehaus.library import ALL_MATERIALS

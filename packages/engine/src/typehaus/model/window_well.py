@@ -3,7 +3,7 @@
 The house authors intent: a ``WindowWell`` names the opening it serves and its drain. The
 construction (block courses or a corrugated liner), the stone bed, cover and ladder come
 off the one ``WindowWellStandard``; ``resolve/window_wells.py`` derives the geometry and
-``checks/code/mn_residential/window_well.py`` grades it against R310.2.3 and R310.4.
+``checks/code/residential/window_well.py`` grades it against R310.2.3 and R310.4.
 
 A ``cast_concrete`` row makes the well a small sunken court (decision #191): walls poured
 with the basement to the same top and footing, stone inside, and a tight slab over it

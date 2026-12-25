@@ -622,7 +622,7 @@ row, because the owner picks.
 ## 3.1 `_room_windows` credited interior glazing as emergency egress — fixed
 
 **The blocker the review plan identified, confirmed and closed.**
-[`_common.py:61`](packages/engine/src/typehaus/checks/code/mn_residential/_common.py#L61)
+[`_common.py:61`](packages/engine/src/typehaus/checks/code/residential/_common.py#L61)
 selected a room's windows **by proximity to the room boundary and nothing else** — it never
 tested whether the host wall was exterior. Both `code.R303_1_light_and_ventilation` and
 **`code.R310_egress`** consumed it, so **an interior transom or borrowed-light sash of

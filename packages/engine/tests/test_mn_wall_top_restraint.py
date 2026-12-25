@@ -8,7 +8,7 @@ import re
 import pytest
 from _helpers import check_context
 
-from typehaus.checks.code.mn_residential.foundation_wall_top import foundation_wall_top
+from typehaus.checks.code.residential.foundation_wall_top import foundation_wall_top
 from typehaus.findings import Result
 
 

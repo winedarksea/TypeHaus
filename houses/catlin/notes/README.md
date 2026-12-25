@@ -32,9 +32,9 @@ each is kept because the *rule* it established usually outlives the design that 
 | Note | Oracles | Status |
 |---|---|---|
 | `board_batten_girt_span.md` | `checks/structural/cladding.py` + `cladding_fastener.py` — a manufacturer read since 2026-09-22, no longer an engineering item (`tests/test_cladding_read.py`); §2-§4 also oracle `checks/structural/girt_fastening.py`'s demand | live |
-| `stair_riser_basis.md` | `checks/code/mn_residential/open_risers.py` — R311.7.5.1's 4" sphere over 30", every flight's opening, and the closed risers' stock (`tests/test_stair_risers.py`) | live |
+| `stair_riser_basis.md` | `checks/code/residential/open_risers.py` — R311.7.5.1's 4" sphere over 30", every flight's opening, and the closed risers' stock (`tests/test_stair_risers.py`) | live |
 | `stair_stringer_basis.md` | `checks/structural/stair_stringers.py` — sawn stringers against DCA 6's 6'-0" / 5", and the clear tread span (`tests/test_stair_stringers.py`) | live |
-| `spiral_stair_basis.md` | `checks/code/mn_residential/spiral_stair.py` — R311.7.10.1 for both 60" kit layouts, headroom plumb from the nosing line; `checks/structural/spiral_column.py` — the column on a two-ply joist line (`tests/test_spiral_stair.py`) | live |
+| `spiral_stair_basis.md` | `checks/code/residential/spiral_stair.py` — R311.7.10.1 for both 60" kit layouts, headroom plumb from the nosing line; `checks/structural/spiral_column.py` — the column on a two-ply joist line (`tests/test_spiral_stair.py`) | live |
 | `spiral_column_load.md` | ST-S2A's column on `FS-S-EAST`: 1,580 lb on a 6" plate, three TJI 230 plies at 0.56, and the fillers, blocks and two studs that make it work | live |
 | `study_void.md` | the study open to the roof: `FO-A-STAIR`, the gallery and nook beams, the nook post, and the south trimmer pack spanning the wall sideways for wind (0.26, L/420) | live |
 | `attic_hook.md` | the 200 lb hoist hung from one added rafter's web: rafter 0.68, bolts 0.78, straps 0.79; no maker publishes a rule for it | live |

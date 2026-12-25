@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import math
 
-from typehaus.checks.code.mn_residential.egress_openings import (
+from typehaus.checks.code.residential.egress_openings import (
     ESTIMATED,
     PUBLISHED,
     published_clear_m,

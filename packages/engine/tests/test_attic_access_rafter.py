@@ -5,7 +5,7 @@ from __future__ import annotations
 from _helpers import check_context
 from test_flat_truss_ceiling import _ranch
 
-from typehaus.checks.code.mn_residential.attic import attic_access
+from typehaus.checks.code.residential.attic import attic_access
 from typehaus.findings import Result
 from typehaus.model import FollowRoof, ft, inch, pt
 from typehaus.model.attic_access import AtticAccess

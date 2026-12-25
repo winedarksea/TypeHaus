@@ -15,7 +15,7 @@ from __future__ import annotations
 import pytest
 from shapely.geometry import box
 
-from typehaus.checks.code.mn_residential.egress import (
+from typehaus.checks.code.residential.egress import (
     _landing_surfaces,
     _merged_landing_surfaces,
     _plane_buckets,

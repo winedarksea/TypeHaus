@@ -16,7 +16,7 @@ from typehaus.takeoff.railings import railing_takeoff
 
 @pytest.mark.parametrize("angle", [0, math.pi/2])
 def test_short_unpicketed_bay_is_measured_between_its_drawn_posts(angle):
-    from typehaus.checks.code.mn_residential.short_guard_openings import short_bay_opening_m
+    from typehaus.checks.code.residential.short_guard_openings import short_bay_opening_m
 
     guard = railing(type_ref=PRODUCT.tag, mount="surface", infill="balusters",
                     baluster_spacing=inch(4), path=(pt(inch(0), inch(0)),

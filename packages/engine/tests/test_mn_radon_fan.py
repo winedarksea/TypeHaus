@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import pytest
 
-from typehaus.checks.code.mn_residential.radon import (
+from typehaus.checks.code.residential.radon import (
     _separation_findings,
     nearest_opening_to_exhaust,
     radon_control_system,
 )
-from typehaus.checks.code.mn_residential.radon_fan import (
+from typehaus.checks.code.residential.radon_fan import (
     fan_power_finding,
     fan_space_findings,
 )

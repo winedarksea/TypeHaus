@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
-from typehaus.checks.code.mn_residential.foam_plastic import foam_plastic_thermal_barrier
+from typehaus.checks.code.residential.foam_plastic import foam_plastic_thermal_barrier
 from typehaus.findings import Result
 from typehaus.model.assembly import Assembly, Layer
 from typehaus.model.enums import LayerFunction

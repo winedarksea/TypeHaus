@@ -2,7 +2,7 @@
 
 from dataclasses import replace
 
-from typehaus.checks.code.mn_residential.egress_storey import basement_storey_egress
+from typehaus.checks.code.residential.egress_storey import basement_storey_egress
 from typehaus.findings import Result
 
 
@@ -32,7 +32,7 @@ def test_catlin_ladder_meets_the_rung_rules(catlin_plan):
 def test_the_exterior_stair_exemption_needs_the_doors_wall(monkeypatch):
     from types import SimpleNamespace
 
-    from typehaus.checks.code.mn_residential import egress_interior_step as step
+    from typehaus.checks.code.residential import egress_interior_step as step
 
     monkeypatch.setattr(step, "_flight_to_threshold", lambda *_: "ST-1")
     door = SimpleNamespace(host_wall="gone", swing_clearance=((0, 0), (1, 0), (0, 1)))

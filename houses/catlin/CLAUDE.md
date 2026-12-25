@@ -1023,7 +1023,7 @@ alternatives that were rejected, and the engine bugs these rules dodge live in
       `code.R305_ceiling_height` now reads to the gypsum too (`roof_underside_depth_m`,
       2026-11-02): 125 sf at 5'-0", 85% at 7'. RM-A-STUDY is a `STUDY_CLOSET` (not habitable,
       out of R304/R305); RM-A-STUBATH passes on Exception 2. Revert lives in `_r303_floor_area`
-      (`checks/code/mn_residential/ventilation.py`). (→ log4.md, literal-reading risk)
+      (`checks/code/residential/ventilation.py`). (→ log4.md, literal-reading risk)
     - Exception 1's lumen floor no longer binds this room while it passes on daylight —
       `plan/lighting_attic.py` claims of R303.1-required fittings are stale (room carries
       2,327 rated lm over 146 sf). `REG-A-HP-WEST` stays regardless (heat, and
@@ -1430,7 +1430,7 @@ alternatives that were rejected, and the engine bugs these rules dodge live in
   **`haus check` grades ONE thing about this panel and only one**,
   `structural.through_deck_clearance` (the pier/joist gaps and the bearing under the piers).
   Nothing grades the ties, the lintel, the mantel hold-down or the heights
-  (`mn_residential/profile.py` disclaims R1001-R1004).
+  (`jurisdictions/minnesota/coverage.py` disclaims R1001-R1004).
   - The firebox is **seven walls, not one**: `W-M-FIRE-STUB-S`/`-M`/`-N`/`-PLINTH`/`-JAMB-S`/
     `-JAMB-N`/`-HEAD`, all `FIREPLACE_BRICK_WYTHE`, NONBEARING, stacked on x=35'-1 11/16" with
     **its own `open_end` node pair each** (a shared node collapses every junction polygon it

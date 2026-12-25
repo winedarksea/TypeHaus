@@ -149,7 +149,7 @@ def _rail_faces(model: ResolvedModel, railing) -> tuple[float, float | None, flo
 
 
 def _largest_opening(model: ResolvedModel, railing, guards) -> float | None:
-    from typehaus.checks.code.mn_residential.fall_protection import _largest_drawn_opening_m
+    from typehaus.checks.code.residential.fall_protection import _largest_drawn_opening_m
 
     guard = guards.get(railing.tag)
     if guard is None or railing.infill in (None, "panel") or railing.role == "handrail":

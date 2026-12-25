@@ -217,7 +217,7 @@ def _over_framing(house: ResolvedModel, storey: str) -> bool:
 
 def battery_note(model: ResolvedModel, storey: str) -> str:
     """Where a storage battery stands and that it is listed, where the model says so."""
-    from typehaus.checks.code.mn_residential._common import HABITABLE_OCCUPANCIES
+    from typehaus.checks.code.residential._common import HABITABLE_OCCUPANCIES
     from typehaus.emit.draw.plan_labels import room_name
     from typehaus.model.enums import EquipmentKind
 

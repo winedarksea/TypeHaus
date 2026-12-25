@@ -19,7 +19,7 @@ from typehaus.resolve import compass
 from typehaus.resolve.geometry import opening_center, wall_frame
 
 if TYPE_CHECKING:
-    from typehaus.checks.code.mn_residential.egress_openings import EscapeOpening
+    from typehaus.checks.code.residential.egress_openings import EscapeOpening
     from typehaus.resolve.model import ResolvedModel, ResolvedOpening
 
 NONE = "—"
@@ -52,11 +52,11 @@ def code_facts(model: ResolvedModel) -> CodeFacts:
 
 
 def _code_facts(model: ResolvedModel) -> CodeFacts:
-    from typehaus.checks.code.mn_residential.egress_door import designated_egress_doors
-    from typehaus.checks.code.mn_residential.egress_openings import escape_openings
-    from typehaus.checks.code.mn_residential.fire_separation import garage_dwelling_doors
-    from typehaus.checks.code.mn_residential.foam_plastic import exposed_foam_reports
-    from typehaus.checks.code.mn_residential.glazing import safety_glazing_clauses
+    from typehaus.checks.code.residential.egress_door import designated_egress_doors
+    from typehaus.checks.code.residential.egress_openings import escape_openings
+    from typehaus.checks.code.residential.fire_separation import garage_dwelling_doors
+    from typehaus.checks.code.residential.foam_plastic import exposed_foam_reports
+    from typehaus.checks.code.residential.glazing import safety_glazing_clauses
     from typehaus.checks.registry import CheckContext
     from typehaus.model.enums import Occupancy
     from typehaus.preferences import Preferences, load_preferences, resolve_profile
@@ -83,7 +83,7 @@ def escape_words(model: ResolvedModel) -> dict[str, str]:
 
 def _no_landing(ctx) -> dict[str, str]:
     """Read off ``code.R311_3_exterior_landing``'s own passes."""
-    from typehaus.checks.code.mn_residential.egress import exterior_door_landing
+    from typehaus.checks.code.residential.egress import exterior_door_landing
 
     said = {}
     for finding in exterior_door_landing(ctx):

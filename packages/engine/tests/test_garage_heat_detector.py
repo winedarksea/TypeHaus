@@ -103,7 +103,7 @@ def test_the_garage_rules_pass_on_the_house_as_built(catlin_model):
     """The code rule is R315.2.1's CO coverage; the heat detector is the owner's standard
     (Minn. R. 1309 R314/R315 ask for none; the old "R315.2.2" is alterations and repairs)."""
     from typehaus.checks.advisory.garage_heat import garage_heat_alarm
-    from typehaus.checks.code.mn_residential.alarms import garage_heat_and_co_alarms
+    from typehaus.checks.code.residential.alarms import garage_heat_and_co_alarms
 
     code = garage_heat_and_co_alarms(_context(catlin_model))
     assert code and all(f.result is Result.PASS for f in code)
@@ -134,7 +134,7 @@ def test_the_heat_advisory_fails_when_the_detector_is_missing(catlin_model):
 def test_a_heat_detector_does_not_satisfy_the_bedroom_smoke_rule(catlin_model):
     """R314's filter is (SMOKE, COMBO), so a HEAT alarm is correctly invisible to it — a
     garage detector must never be mistaken for a bedroom's smoke alarm."""
-    from typehaus.checks.code.mn_residential.alarms import smoke_and_co_alarm_placement
+    from typehaus.checks.code.residential.alarms import smoke_and_co_alarm_placement
 
     ctx = _context(catlin_model)
     # Re-kind every bedroom alarm on the second storey to HEAT: the rule must go red.

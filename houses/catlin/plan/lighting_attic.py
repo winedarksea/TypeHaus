@@ -74,7 +74,7 @@ from typehaus.model import Location, WallAttachment, m
 # ** THE READING IS ARGUABLE. ** R303.1 does not cite R304.3, and a plan reviewer taking the
 # literal scope puts this room back on Exception 1 with a 4,457 lm floor — which the
 # three sconces no longer clear. Read `_r303_floor_area` in
-# checks/code/mn_residential/ventilation.py before deleting a fitting on the strength of it.
+# checks/code/residential/ventilation.py before deleting a fitting on the strength of it.
 ATTIC_LIGHTING = [
     # A 43 ft2 nook with no wall on the way in to put a switch on, so the fixture carries
     # its own (notes: "spotlight sconce with switch on sconce"). No `controlled_by`,

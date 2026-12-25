@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import pytest
 from _box_plan import STUD_WALL, WOOD, box_library, box_plan, box_shell, box_storey, resolved
 
-from typehaus.checks.code.mn_residential.foundation_protection import foundation_anchorage
+from typehaus.checks.code.residential.foundation_protection import foundation_anchorage
 from typehaus.emit.draw.schedules.material_key import _piece, material_samples
 from typehaus.emit.draw.section_poche import _material
 from typehaus.emit.draw.view_index import view_index

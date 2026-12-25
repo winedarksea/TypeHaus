@@ -4,7 +4,7 @@
 **Structure:** the proposed spiral in place of ST-S2A, its platform and its column
 **Written:** 2026-12-21, by hand from the maker's sheets and the framed ceiling, not from the
 engine's output.
-**Oracle for:** `checks/code/mn_residential/spiral_stair.py` and
+**Oracle for:** `checks/code/residential/spiral_stair.py` and
 `checks/structural/spiral_column.py`; reproduced by `tests/test_spiral_stair.py`.
 **Companions:** `notes/stair_riser_basis.md` and `notes/stair_stringer_basis.md` cover the
 straight and U flights.

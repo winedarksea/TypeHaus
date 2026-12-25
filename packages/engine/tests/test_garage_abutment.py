@@ -7,7 +7,7 @@ from dataclasses import replace
 
 import pytest
 
-from typehaus.checks.code.mn_residential.slab_fill import slab_fill
+from typehaus.checks.code.residential.slab_fill import slab_fill
 from typehaus.checks.run import build_context
 from typehaus.checks.structural.footing_bearing import footing_bearing
 from typehaus.emit.draw.structural_common import truss_snow
@@ -117,7 +117,7 @@ def test_slab_fill_reads_the_zone_and_fails_on_native(ctx, monkeypatch):
     # Under the house the bank stands: the lay-back is cut outside the outline only.
     assert not any("SL-B-FLOOR" in f.message for f in slab_fill(ctx))
     assert result("SL-G-FLOOR") is Result.UNKNOWN  # 94" of stone, no approval yet
-    module = "typehaus.checks.code.mn_residential.slab_fill"
+    module = "typehaus.checks.code.residential.slab_fill"
     monkeypatch.setattr(f"{module}.zone_plans", lambda dig: [
         (row.model_copy(update={"granular": False}), area) for row, area in zone_plans(dig)])
     assert result("SL-G-FLOOR") is Result.FAIL

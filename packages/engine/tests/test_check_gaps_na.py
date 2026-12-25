@@ -119,7 +119,7 @@ def test_drain_offset_all_vertical_is_na_not_pass():
 
 
 def test_garage_co_na_without_a_garage():
-    from typehaus.checks.code.mn_residential.alarms import garage_heat_and_co_alarms
+    from typehaus.checks.code.residential.alarms import garage_heat_and_co_alarms
 
     bedroom = NS(tag="RM-B", occupancy=Occupancy.BEDROOM.value, clear_face=())
     ctx = _ctx(_plan(buildings=[NS(tag="B", kind="dwelling")]), rooms=[bedroom])
@@ -130,7 +130,7 @@ def test_garage_co_na_without_a_garage():
 
 def test_co_alarm_graded_in_an_all_electric_house():
     """Minn. Stat. 299F.51 subd. 1 has no fuel condition: no N/A for all-electric."""
-    from typehaus.checks.code.mn_residential.alarms import co_alarm_outside_sleeping_areas
+    from typehaus.checks.code.residential.alarms import co_alarm_outside_sleeping_areas
 
     bedroom = NS(tag="RM-B", element_kind="Room", occupancy=Occupancy.BEDROOM)
     plan = _plan()

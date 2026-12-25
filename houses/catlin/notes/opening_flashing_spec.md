@@ -58,7 +58,7 @@ Required:
 
 Strongly preferred, in this order:
 
-6. Report covering **2018 IRC**, which is this profile's base (`checks/code/mn_residential`).
+6. Report covering **2018 IRC**, which is this profile's base (`checks/code/residential`).
 7. AAMA 714 (liquid-applied flashing) in addition to AC148.
 8. A published **cure-temperature** and **recoat window** in the TDS, not only in a FAQ.
 

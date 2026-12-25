@@ -234,7 +234,7 @@ class Material(HausModel):
     # the same reason ``gypsum_type`` is: ``code.R316_4`` has to know which layers the
     # thermal-barrier rule is about, and the alternatives are guessing from substrings in
     # the tag ("eps", "iso", "foam") or from ``hatch``. Both are exactly the mistake
-    # ``checks/code/mn_residential/fire_separation.py`` warns against — they work for a
+    # ``checks/code/residential/fire_separation.py`` warns against — they work for a
     # library that spells it "polyiso" and fail silently for one that spells it "CI-board",
     # and a fire rule that silently stops applying is worse than no rule.
     #

@@ -18,7 +18,7 @@ from _helpers import check_context, failed_findings
 
 from typehaus.checks.advisory.energy_storage import ess_clearance, ess_enclosure
 from typehaus.checks.advisory.energy_storage_anticipated import ess_capacity, ess_detection
-from typehaus.checks.code.mn_residential.energy_storage import ess_listing, ess_location
+from typehaus.checks.code.residential.energy_storage import ess_listing, ess_location
 from typehaus.checks.mep.interconnection import interconnection_busbar
 from typehaus.checks.mep.power_sources import rapid_shutdown
 from typehaus.checks.registry import CheckContext

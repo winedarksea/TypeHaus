@@ -1,7 +1,7 @@
 # Stair nosings: tread depth measured nosing to nosing (2026-09-28)
 
-Graded by `code.R311_7_5_2_tread_depth` (`checks/code/mn_residential/stair_nosings.py`) and
-`code.R311_7_6_stair_head_landing` (`checks/code/mn_residential/stair_arrival.py`).
+Graded by `code.R311_7_5_2_tread_depth` (`checks/code/residential/stair_nosings.py`) and
+`code.R311_7_6_stair_head_landing` (`checks/code/residential/stair_arrival.py`).
 `tests/test_stair_nosings.py` reproduces §3.
 
 ## 1. The rules

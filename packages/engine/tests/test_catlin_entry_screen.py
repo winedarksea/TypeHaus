@@ -160,7 +160,7 @@ def test_the_hold_down_no_longer_bounds_the_leaf(catlin_model_ro):
 def test_r311_2_grades_the_purchased_leaf_not_the_rough_opening(catlin_ctx):
     """D-G-SERVICE is sized off its 32in leaf, not its published 34in RO, and is not the
     designated egress door, so R311.2 says nothing about it (decision #97)."""
-    from typehaus.checks.code.mn_residential.egress_door import (
+    from typehaus.checks.code.residential.egress_door import (
         egress_door_height,
         egress_door_width,
     )

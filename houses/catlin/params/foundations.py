@@ -683,7 +683,7 @@ _GARAGE_FOOTING = dict(width=inch(20), depth=inch(8), center_on="wall",
 #    wall may bear on, but the design for one lives in R403.4, *Footings for precast
 #    concrete foundations* — it is written for a precast panel set on compacted stone, not
 #    for a wall poured in place with reinforcement running out of its base. (Neither section
-#    is encoded in this engine; `checks/code/mn_residential` carries R403.1.4 and R403.1.6
+#    is encoded in this engine; `checks/code/residential` carries R403.1.4 and R403.1.6
 #    only, so nothing here would have refused the change.)
 # 2. **These stems retain fill.** `structural.foundation_unbalanced_fill` reports 3'-6" of
 #    unbalanced fill (GM, 45 psf/ft) on all nine. The footing is the base restraint for that

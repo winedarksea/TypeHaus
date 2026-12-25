@@ -946,7 +946,7 @@ WALLS = [
     # place. `guard` stays False — this is not an edge protection wall, so
     # `structural.masonry_guard_bearing` (which walks `Wall.guard` walls only) does not look
     # at it. NOTHING IN `haus check` GRADES THIS DETAIL: that check is scoped to guards and
-    # `checks/code/mn_residential/profile.py` explicitly disclaims IRC R1001-R1004. A 0-FAIL
+    # `jurisdictions/minnesota/coverage.py` explicitly disclaims IRC R1001-R1004. A 0-FAIL
     # report here means nothing looked, which is why the note exists.
     #
     # ** THE PANEL IS FIVE WALLS AND THE FIREBOX IS A REAL HOLE (2026-09-06). ** W-M-FIRE was

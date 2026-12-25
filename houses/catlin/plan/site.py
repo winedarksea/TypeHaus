@@ -363,7 +363,7 @@ SITE = Site(
         # foundation wall and keeping only the LARGEST ring; the house is 1,296 sf and the
         # garage 576, so the garage was discarded every time and not one station had ever
         # been authored around it. The check now iterates every enclosure
-        # (`checks/code/mn_residential/_common.py::_foundation_enclosures`), so these four
+        # (`checks/code/residential/_common.py::_foundation_enclosures`), so these four
         # are what it reads. The garage's foundation ring is x 6'..30', y 43'-2 5/8"..
         # 67'-2 5/8" (the stem wall AXES, which is what the check polygonizes).
         #

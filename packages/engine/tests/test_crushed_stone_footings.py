@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import pytest
 
-from typehaus.checks.code.mn_residential.crushed_stone_footings import crushed_stone_footings
+from typehaus.checks.code.residential.crushed_stone_footings import crushed_stone_footings
 from typehaus.findings import Result
 from typehaus.jurisdictions.minnesota import MN_2020
 from typehaus.model import CrushedStoneSpec
@@ -63,7 +63,7 @@ def test_the_six_inch_icf_core_is_below_table_r403_4s_first_column(catlin_ctx) -
     the 12" column — the right ANSWER by luck, on the wrong row, and wrong the moment the EPS
     changes thickness.
     """
-    from typehaus.checks.code.mn_residential.crushed_stone_footings import (
+    from typehaus.checks.code.residential.crushed_stone_footings import (
         _structure_width_in,
     )
 

@@ -83,7 +83,7 @@ GARDEN_FLOOR = "SL-SG-FLOOR"
 # as redundant. The step from the threshold has been the SAME 7 1/4" throughout all three
 # arrangements — it is the curb, and the curb never moved.
 SUNKEN_LANDING = "SL-SG-FLOOR"
-# checks/code/mn_residential/egress.py::_MAX_NONREQUIRED_STEP_DOWN. Restated rather than
+# checks/code/residential/egress.py::_MAX_NONREQUIRED_STEP_DOWN. Restated rather than
 # imported on purpose: this test is a statement about the HOUSE, and it must fail if the
 # engine's constant moves under it rather than move with it.
 MAX_NONREQUIRED_STEP_DOWN_IN = 7.75
@@ -159,7 +159,7 @@ def test_the_landing_check_measures_the_step_the_curb_actually_makes(catlin_plan
     check can see it.
     """
     from typehaus.checks import build_context
-    from typehaus.checks.code.mn_residential.egress import exterior_door_landing
+    from typehaus.checks.code.residential.egress import exterior_door_landing
 
     ctx, _findings = build_context(catlin_plan)
     finding = next(f for f in exterior_door_landing(ctx) if SUNKEN_DOOR in f.message)

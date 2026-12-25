@@ -6,7 +6,7 @@ The starter's readily-accessible case is in ``test_attic_access_trussed.py``, on
 from __future__ import annotations
 
 import pytest
-from typehaus.checks.code.mn_residential.attic_trussed import trussed_attic_access
+from typehaus.checks.code.residential.attic_trussed import trussed_attic_access
 from typehaus.findings import Result
 from typehaus.resolve.attic_regions import trussed_roofs
 

@@ -250,7 +250,7 @@ def _over_roof(model: ResolvedModel, riser: Any) -> str:
 
 def _exhaust_distance_note(model: ResolvedModel, riser: Any) -> list[str]:
     """The tight one to hold on site: the open end's tape to the nearest window or door."""
-    from typehaus.checks.code.mn_residential.radon import (
+    from typehaus.checks.code.residential.radon import (
         MIN_OPENING_SEPARATION,
         nearest_opening_to_exhaust,
     )
@@ -272,7 +272,7 @@ def _exhaust_distance_note(model: ResolvedModel, riser: Any) -> list[str]:
 def _radon_riser_notes(model: ResolvedModel, risers: list[Any]) -> list[str]:
     """The vent, its future fan's space (subpart 5.D) and its power (subpart 6), read off the
     rules ``code.MN_1303_2402_radon`` grades."""
-    from typehaus.checks.code.mn_residential.radon_fan import (
+    from typehaus.checks.code.residential.radon_fan import (
         FAN_SPACE_DIAMETER,
         FAN_SPACE_LENGTH,
         fan_space,

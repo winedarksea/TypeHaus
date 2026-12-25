@@ -81,7 +81,7 @@ def test_catlin_foundation_grading_wants_6in_within_10ft(catlin_model):
 
 
 def test_a_basin_floor_is_evidence_for_its_stretch_only():
-    from typehaus.checks.code.mn_residential.lot_drainage import Station, verdict
+    from typehaus.checks.code.residential.lot_drainage import Station, verdict
 
     spot = Station((0.0, 1.37), 0, (0.0, 0.0), (0.0, 1.0), 1.37, 0.076, None)
     basin = Station((0.3, 2.67), 0, (0.3, 0.0), (0.0, 1.0), 2.67, 0.38, None, "RG-X")
@@ -166,7 +166,7 @@ def test_impervious_grading_is_na_without_surfaces(catlin_model):
 
 def test_a_stem_gapped_under_a_door_is_still_a_building(catlin_model):
     """The garage stem is an open U under its overhead door; W-G-N above spans the gap."""
-    from typehaus.checks.code.mn_residential._common import _foundation_enclosures
+    from typehaus.checks.code.residential._common import _foundation_enclosures
 
     class _Ctx:
         model = catlin_model

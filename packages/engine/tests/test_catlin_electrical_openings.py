@@ -5,7 +5,7 @@ from math import dist
 
 import pytest
 
-from typehaus.checks.code.mn_residential.ventilation import habitable_light_and_ventilation
+from typehaus.checks.code.residential.ventilation import habitable_light_and_ventilation
 from typehaus.checks.mep.electrical_openings import wall_device_opening
 from typehaus.checks.mep.electrical_room_lighting import room_lighting
 from typehaus.checks.mep.electrical_spacing import receptacle_spacing

@@ -6,7 +6,7 @@ from types import SimpleNamespace
 import pytest
 from shapely.geometry import LineString, Polygon
 
-from typehaus.checks.code.mn_residential.stair_winders import (
+from typehaus.checks.code.residential.stair_winders import (
     dimension_problems,
     winder_measurements,
     winder_treads,

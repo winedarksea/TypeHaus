@@ -20,42 +20,42 @@ from types import SimpleNamespace
 import pytest
 
 from typehaus.checks.code.mn_energy import air_leakage
-from typehaus.checks.code.mn_residential.alarms import (
+from typehaus.checks.code.residential.alarms import (
     alarm_on_every_storey,
     co_alarm_outside_sleeping_areas,
 )
-from typehaus.checks.code.mn_residential.attic import attic_access
-from typehaus.checks.code.mn_residential.attic_ventilation import attic_ventilation
-from typehaus.checks.code.mn_residential.circulation import hallway_width
-from typehaus.checks.code.mn_residential.egress import (
+from typehaus.checks.code.residential.attic import attic_access
+from typehaus.checks.code.residential.attic_ventilation import attic_ventilation
+from typehaus.checks.code.residential.circulation import hallway_width
+from typehaus.checks.code.residential.egress import (
     egress_windows,
     exterior_door_landing,
     landing_step_verdict,
 )
-from typehaus.checks.code.mn_residential.egress_door import (
+from typehaus.checks.code.residential.egress_door import (
     egress_door_designated,
     egress_door_height,
     egress_door_width,
 )
-from typehaus.checks.code.mn_residential.egress_storey import basement_storey_egress
-from typehaus.checks.code.mn_residential.fall_protection import (
+from typehaus.checks.code.residential.egress_storey import basement_storey_egress
+from typehaus.checks.code.residential.fall_protection import (
     guard_opening_limit,
     raised_surface_guard_height,
     window_fall_protection,
 )
-from typehaus.checks.code.mn_residential.fire_separation import (
+from typehaus.checks.code.residential.fire_separation import (
     floor_assembly_protection,
     garage_separation,
 )
-from typehaus.checks.code.mn_residential.glazing import safety_glazing
-from typehaus.checks.code.mn_residential.rules import ceiling_height
-from typehaus.checks.code.mn_residential.stairs import stair_handrail
-from typehaus.checks.code.mn_residential.ventilation import (
+from typehaus.checks.code.residential.glazing import safety_glazing
+from typehaus.checks.code.residential.rules import ceiling_height
+from typehaus.checks.code.residential.stairs import stair_handrail
+from typehaus.checks.code.residential.ventilation import (
     bathroom_exhaust,
     habitable_light_and_ventilation,
 )
-from typehaus.checks.code.mn_residential.whole_house_ventilation import whole_house_ventilation
-from typehaus.checks.code.mn_residential.window_well import window_well
+from typehaus.checks.code.residential.whole_house_ventilation import whole_house_ventilation
+from typehaus.checks.code.residential.window_well import window_well
 from typehaus.checks.mep.electrical_code import afci_branch_circuits, gfci_locations
 from typehaus.checks.mep.exhaust import dryer_exhaust
 from typehaus.checks.mep.water_heater import water_heater_relief
@@ -151,7 +151,7 @@ def test_basement_egress_fails_when_the_opening_is_too_small():
 def test_escape_area_follows_the_ground_beside_the_opening():
     """R310.2.1 (mn-irc-2018-cape-paraphrase.md): 5.0 sf at a grade-floor or below-grade
     opening, 5.7 above. 24" x 31.8" clear is 5.3 sf; R202's grade floor is a sill within 44"."""
-    from typehaus.checks.code.mn_residential.egress import meets_escape_sizes
+    from typehaus.checks.code.residential.egress import meets_escape_sizes
 
     def meets(grade_ft, **kw):
         ctx = _egress_ctx(grade_ft=grade_ft, opening_w=0.6096, opening_h=0.8077, **kw)
@@ -1036,7 +1036,7 @@ def _sloped_ctx(*, room_wide_ft: float, room_deep_ft: float, eave_ft: float, rid
 @pytest.fixture
 def _ceiling_on_deck(monkeypatch):
     """These pin the area predicate: read the ceiling on the deck plane (zero depth)."""
-    from typehaus.checks.code.mn_residential import rules
+    from typehaus.checks.code.residential import rules
 
     monkeypatch.setattr(rules, "roof_underside_depth_m", lambda *_a, **_k: 0.0)
     monkeypatch.setattr(rules, "_finished_floor", lambda *_a: 0.0)
@@ -1104,7 +1104,7 @@ def test_r305_bathroom_passes_on_exception_2_and_fails_on_a_low_clearance_centre
 
 
 def test_r304_1_fails_a_sixty_square_foot_office():
-    from typehaus.checks.code.mn_residential.room_area import habitable_floor_area
+    from typehaus.checks.code.residential.room_area import habitable_floor_area
 
     ctx, room = _sloped_ctx(room_wide_ft=6.0, room_deep_ft=10.0, eave_ft=9.0, ridge_ft=9.0,
                             occupancy=Occupancy.OFFICE)
@@ -1124,7 +1124,7 @@ def test_r304_1_fails_a_sixty_square_foot_office():
 def test_r304_2_grades_the_seven_foot_dimension(ring_ft, result):
     from shapely.geometry import Polygon
 
-    from typehaus.checks.code.mn_residential.room_dimension import habitable_min_dimension
+    from typehaus.checks.code.residential.room_dimension import habitable_min_dimension
 
     ctx, _room = _sloped_ctx(room_wide_ft=7.0, room_deep_ft=10.0, eave_ft=9.0,
                              ridge_ft=9.0, occupancy=Occupancy.OFFICE)
@@ -1227,7 +1227,7 @@ def test_sleeping_room_egress_does_not_credit_a_window_in_an_interior_partition(
 def _attic_ctx(monkeypatch, window_height_m: float, *, door: bool = False):
     """An attic with one casement whose size nobody publishes, beside a sister window whose
     maker's figure takes 0.1 m x 0.2 m off the frame; or with a door alone."""
-    from typehaus.checks.code.mn_residential import egress_openings
+    from typehaus.checks.code.residential import egress_openings
     from typehaus.model.enums import WindowOperation
     from typehaus.quantities import m
 
@@ -1252,7 +1252,7 @@ def _attic_ctx(monkeypatch, window_height_m: float, *, door: bool = False):
 
 
 def test_attic_escape_reads_the_schedules_own_verdict(monkeypatch):
-    from typehaus.checks.code.mn_residential.egress_openings import attic_egress, escape_openings
+    from typehaus.checks.code.residential.egress_openings import attic_egress, escape_openings
 
     large, small = _attic_ctx(monkeypatch, 1.2), _attic_ctx(monkeypatch, 0.762)
     assert _results(attic_egress(large)) == [Result.PASS]
@@ -1261,6 +1261,6 @@ def test_attic_escape_reads_the_schedules_own_verdict(monkeypatch):
 
 
 def test_an_outside_door_is_an_attics_way_out(monkeypatch):
-    from typehaus.checks.code.mn_residential.egress_openings import attic_egress
+    from typehaus.checks.code.residential.egress_openings import attic_egress
 
     assert _results(attic_egress(_attic_ctx(monkeypatch, 2.0, door=True))) == [Result.PASS]

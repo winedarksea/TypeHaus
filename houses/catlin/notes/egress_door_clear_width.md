@@ -1,7 +1,7 @@
 # Egress door clear width and height — D-M-ENTRY (R311.1, R311.2)
 
 Oracle for `code.R311_1_egress_door`, `code.R311_door_width` and `code.R311_2_door_height`
-(`checks/code/mn_residential/egress_door.py`, decision #97, `plans/door-sizing.md`).
+(`checks/code/residential/egress_door.py`, decision #97, `plans/door-sizing.md`).
 
 ## The designated door
 

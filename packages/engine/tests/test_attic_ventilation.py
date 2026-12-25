@@ -14,7 +14,7 @@ from types import SimpleNamespace
 import pytest
 from shapely.geometry import Polygon
 
-from typehaus.checks.code.mn_residential.attic_ventilation import attic_ventilation
+from typehaus.checks.code.residential.attic_ventilation import attic_ventilation
 from typehaus.findings import Result
 from typehaus.model.spatial import Roof
 

@@ -62,7 +62,7 @@ def _assembly_is_clad(asm) -> bool:
     Derived, never named. This is the assembly-only half of the test the engine already
     makes twice: ``takeoff/anchors._is_exterior_framed_wall`` asks the same question of a
     *resolved* wall's layers (and additionally that it has studs), and
-    ``checks/code/mn_residential/_common._wall_is_exterior`` is the canonical form, deriving
+    ``checks/code/residential/_common._wall_is_exterior`` is the canonical form, deriving
     it from whether modelled space exists on one side or two. Neither is usable here — sills
     resolve before framing, and rooms are not what a sill-seal product depends on — but a
     cladding layer answers it from the assembly alone, which is what this stage has.

@@ -10,7 +10,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from typehaus.checks.code.mn_residential.window_well import (
+from typehaus.checks.code.residential.window_well import (
     _grade,
     well_cover,
     well_drainage,

@@ -36,7 +36,7 @@ def _set_light_z(ctx, tag: str, z_m: float) -> None:
 
 def _porch_nosing_z(ctx) -> float:
     """The nosing elevation ST-SG-PORCH's rule measures ED-M-STAIR-LT against."""
-    from typehaus.checks.code.mn_residential.illumination import _NOSING_LATERAL_REACH_M
+    from typehaus.checks.code.residential.illumination import _NOSING_LATERAL_REACH_M
     from typehaus.resolve.stairs.walkline import flight_walklines, walkline_z_at
 
     stair = next(s for s in ctx.model.stairs if s.tag == PORCH_STAIR)
@@ -48,7 +48,7 @@ def _porch_nosing_z(ctx) -> float:
 
 
 def _porch_message(ctx) -> str:
-    from typehaus.checks.code.mn_residential.illumination import (
+    from typehaus.checks.code.residential.illumination import (
         exterior_stairway_illumination,
     )
 

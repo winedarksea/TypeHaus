@@ -5,7 +5,7 @@ from dataclasses import replace
 
 import pytest
 
-from typehaus.checks.code.mn_residential.egress import _meets_r310_2_1
+from typehaus.checks.code.residential.egress import _meets_r310_2_1
 from typehaus.emit.draw.schedules.window_schedule import _frame_size_text
 from typehaus.model.types import WindowType
 from typehaus.quantities import inch

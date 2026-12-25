@@ -6,7 +6,7 @@ to grade R303.1; the server needs it to put a glazing table in front of a reader
 scraping numbers back out of a check message. Checks import resolve and never the reverse,
 so the moment a second consumer appeared this had to come down out of ``checks/``.
 
-``checks/code/mn_residential/_common.py`` re-exports this as ``_room_windows`` so its own
+``checks/code/residential/_common.py`` re-exports this as ``_room_windows`` so its own
 callers keep reading unchanged.
 """
 

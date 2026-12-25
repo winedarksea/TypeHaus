@@ -59,7 +59,7 @@ def test_a_short_piece_joins_the_plate_in_line(host, short, run):
     _sill("A", 0, 57),               # a gap (a door) between
 ])
 def test_a_short_piece_with_no_plate_in_line_stays_and_fails(host):
-    from typehaus.checks.code.mn_residential.foundation_protection import foundation_anchorage
+    from typehaus.checks.code.residential.foundation_protection import foundation_anchorage
 
     model = _model()
     model.construction_returns = join_short_pieces(model, [host, _sill("B", 60, 67)])
