@@ -30,12 +30,14 @@ more than it says, never by less.
 
 from __future__ import annotations
 
+from typehaus.checks._authoring import none_found
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result, Severity
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.roof_geometry import roof_underside_at
 
 _CHECK_ID = "integrity.element_above_roof"
+_NEEDS_RUNS = frozenset({"Stair", "Fixture", "Appliance", "Equipment"})
 
 #: Solid categories in the rule's subject. Prefixes cover the duct/pipe/conduit families,
 #: whose category carries the system (``pipe_water_hot``, ``duct_return``) and would
@@ -226,12 +228,14 @@ def element_above_roof(ctx: CheckContext) -> list[Finding]:
                 worst[tag] = (over, top, underside, roof.tag)
 
     if not graded:
-        return [Finding(
-            severity=Severity.WARN, result=Result.UNKNOWN, check_id=_CHECK_ID,
-            message=("UNKNOWN — no railing, duct, pipe or vent solid resolves, so there is "
-                     "nothing in this rule's subject to grade"),
-            element_tags=(),
-        )]
+        # A stair or a placed machine calls for a rail or a run that is not drawn yet.
+        calls = any(e.element_kind in _NEEDS_RUNS for e in ctx.plan.all_elements())
+        return [none_found(
+            _CHECK_ID, not calls and ctx.model.walls,
+            "no railing, duct, pipe or vent solid resolves, so there is nothing in this "
+            "rule's subject to grade",
+            "no stair, fixture, appliance or equipment is drawn, and no railing, duct, "
+            "pipe or vent: nothing stands to pass the roof")]
 
     findings: list[Finding] = []
     if holed:
