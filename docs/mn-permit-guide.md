@@ -1,24 +1,22 @@
 # Minnesota permit-set guide
 
-`haus permit-check houses/catlin` is the pre-print gate for the M3 permit set. It reports
-only the Minnesota residential subset the engine actually evaluates and returns a non-zero
-exit code for a failure or an unknown result. `haus print` runs the same gate before it writes
-the PDF or DXF sheets.
+This guide is about the engine's Minnesota profile, `mn-2020`. `haus permit-check houses/catlin`
+folds that profile's checks into its permit checklist, prints each line, and returns a non-zero
+exit code when a line that gates the print has a failure or an unknown result. `haus print` runs
+the same gate before it writes the PDF or DXF sheets.
 
-The current `mn-2020` profile checks:
+What the profile covers, section by section, and what it leaves out within plumbing, electrical
+and energy, is its `coverage_statement`, in
+`packages/engine/src/typehaus/jurisdictions/minnesota/coverage.py`. The checklist lines are the
+`permit_items_*.py` files beside it. Read those rather than a list here: they are what runs.
 
-- habitable-room and roof-following ceiling height;
-- emergency escape openings for sleeping rooms;
-- exterior egress-door clear width;
-- smoke/CO alarm placement;
-- resolved footing and detached-pad bases at the profile's 42-inch frost depth; and
-- resolved-model errors and uncovered transition conditions.
+The profile is a declared subset of the code, not a claim of permit approval or code compliance,
+and it does not replace the building official's or a licensed professional's review. A finding a
+house suppresses is still open on its permit line; it does not become a pass.
 
-The profile is intentionally a declared subset, not a claim of permit approval or code
-compliance. Local amendments, site/setback data, loads and engineered headers, energy,
-plumbing, mechanical, electrical, and final professional review remain outside this gate.
-Those items remain visible in `haus check`; do not suppress or reinterpret them as passing
-permit review.
+Another place is added two ways. A city or county that changes a few values extends a shipped
+profile from the house's own folder (`docs/jurisdiction-toml-format.md`). A state with its own rules
+needs a profile in `packages/engine/src/typehaus/jurisdictions/`, as Minnesota has.
 
 Typical handoff sequence:
 
