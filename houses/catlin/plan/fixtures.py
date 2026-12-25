@@ -218,7 +218,7 @@ SECOND_FIXTURES = (
     # HAVBÄCK 36 with the 37 in. ORRSJÖN top: y=356..393, half-inch side overhang.
     # Backs the east finish face; retains 1.5 in. to the tub return and the east-hinged entry.
     Fixture(uid="CSQ802AAAA", tag="FX-S-BATH1-LAV", type_ref="FX-HAVBACK-36",
-            room="RM-S-BATH1", position=pt(inch(105.87), inch(374.5)), mount=Mount(elevation=inch(8.375)), rotation=deg(-90),
+            room="RM-S-BATH1", position=pt(inch(105.87), inch(374.5)), mount=Mount(kind=MountKind.WALL, elevation=inch(8.375)), rotation=deg(-90),
             wall_ref="W-S-BA-E1B"),
     # ** `drain_position` IS THE WASTE-AND-OVERFLOW AT THE WEST END, NOT THE WET WALL. **
     # The derived convention projects a hot-served fixture onto `wall_ref`'s axis, which for
