@@ -460,6 +460,11 @@ def erv_static_budget(ctx: CheckContext) -> list[Finding]:
             out.append(unknown(
                 cid, note + f", delivering {flow:.0f} cfm — the type states no "
                             "ventilation_cfm to read that against", (machine.tag,)))
+        elif flow + 1e-9 >= design_cfm and gaps:
+            out.append(unknown(
+                cid, note + f", delivering at most {flow:.0f} cfm: the runs named below have no "
+                            "pressure drop to add, so the worst path may be one of theirs",
+                (machine.tag,)))
         elif flow + 1e-9 >= design_cfm:
             out.append(passed(
                 cid, note + f", delivering {flow:.0f} cfm against a {design_cfm:.0f} cfm "

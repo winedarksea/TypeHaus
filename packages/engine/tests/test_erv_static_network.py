@@ -118,6 +118,21 @@ def test_a_remote_material_without_a_catalog_row_stays_in_the_network_and_report
     assert any("REMOTE-8" in f.message and "unpublished-metal" in f.message for f in findings)
 
 
+def test_a_machine_with_an_unread_run_never_passes(ctx):
+    fan, plenum = ctx.plan.library.equipment_types
+    plan = ctx.plan.model_copy(update={"library": ctx.plan.library.model_copy(update={
+        "equipment_types": (fan.model_copy(update={"ventilation_cfm": 150}), plenum)})})
+
+    def budget(ducts):
+        found = erv_static_budget(check_context(model=replace(ctx.model, plan=plan, ducts=ducts)))
+        return next(f for f in found if "worst path" in f.message)
+
+    ducts = ctx.model.ducts
+    assert budget(ducts).result is Result.PASS
+    unread = budget([ducts[0], replace(ducts[1], material="unpublished-metal"), *ducts[2:]])
+    assert unread.result is Result.UNKNOWN and "at most" in unread.message
+
+
 def test_return_and_exhaust_share_the_extract_network_without_pulling_in_supply(ctx):
     ctx.model.ducts = [replace(duct, system="return") for duct in ctx.model.ducts]
     ctx.model.ducts[1] = replace(ctx.model.ducts[1], system="exhaust")
