@@ -2,7 +2,7 @@
 
 **House:** catlin. **Run:** `PR-M-COND-HEADS`, the two main-storey heat-pump heads' collected
 3/4" air-gap line. **Oracle for:** the condensate grade ladder in `routing/gravity.py` (`graded_route`), `mep.drain_slope`'s condensate branch (or
-`trades/pipe.py`) and the `sanitary=False` path in `cli/route_cleanouts.py` / `cli/route_roots.py`
+`trades/pipe.py`) and the `sanitary=False` path in `routing/drive/route_cleanouts.py` / `routing/drive/route_roots.py`
 (E5). **Written:** 2026-11-07, wave 0, before the code. Companions: `mep_drain_routing_basis.md`
 §2 (the head budget) and §8 (a drain searched where it falls); this note does not repeat them.
 
@@ -163,7 +163,7 @@ A second condensate target, worked for comparison: **`PR-B-ERV-COND`** (the hard
   to an indirect waste, which is not a drainage fixture."
 * Every cleanout consumer already filters on it: `resolve/cleanouts.py` (a `DrainCleanout` on a
   non-sanitary host is refused), `resolve/cleanout_rules.py:178` and `checks/mep/drain_cleanouts.py`
-  (`r.sanitary`). **`cli/route_cleanouts.place_cleanouts` hard-codes `sanitary=True`** on the
+  (`r.sanitary`). **`routing/drive/route_cleanouts.place_cleanouts` hard-codes `sanitary=True`** on the
   stand-in run it grades, so a proposed condensate line would be given cleanouts the checks would
   then ignore. E5 passes the target's own flag.
 

@@ -153,7 +153,7 @@ between the drainage connection and the terminal.
 
 The oracle for `routing/search.shortest_route(rising=True)`, which `haus route` uses for
 every vent and radon target (`routing/trades/pipe.rises`), and for the vent root being the
-stack's own VENT riser (`cli/route_roots._stack_leg`). Reproduced by
+stack's own VENT riser (`routing/drive/route_roots._stack_leg`). Reproduced by
 `tests/test_routing_vent.py`.
 
 MN 905.1 wants a vent graded to drain back to its drain. For a search that is one rule: no

@@ -334,7 +334,7 @@ first turn at 8" (12.000 stamped 1.5 D; 8.000 at 1.0 D; 7.000 adjustable) = L + 
 19.000. **Test assertions:** flex 12.000, supply lead 21.000 and 18.000, the transition length
 reported as unread (not 0 silently), and `DU-B-ERV-SUP-TRUNK` short by 1.599".
 
-**Implemented (E3):** `cli/route_ports.py` lays the kit lead (`duct_fittings.kit_lead`) in place
+**Implemented (E3):** `routing/drive/route_ports.py` lays the kit lead (`duct_fittings.kit_lead`) in place
 of the OD + 2" stub at a kitted port, the search leaves its tip along the lead with no slack, and a
 run whose far end stands on the lead is refused with the shortfall (DU-B-ERV-SUP-TRUNK: the model
 reads 10.400" from port to far end, so 1.600"; this section's 10.401 rounds the endpoints first).
