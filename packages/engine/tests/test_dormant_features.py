@@ -10,7 +10,15 @@ from __future__ import annotations
 from functools import cache
 
 import pytest
-from _box_plan import box_library, box_plan, box_project, box_roof, box_storey, resolved
+from _box_plan import (
+    box_library,
+    box_plan,
+    box_project,
+    box_roof,
+    box_shell,
+    box_storey,
+    resolved,
+)
 
 import typehaus.library as catalog
 from typehaus.checks import run_from_model
@@ -43,6 +51,7 @@ from typehaus.model import (
 from typehaus.model.enums import TrimKind
 from typehaus.quantities import Pitch
 from typehaus.resolve import resolve
+from typehaus.resolve.roof_geometry import roof_height_at
 from typehaus.takeoff.bom import bill_of_materials
 
 _FRAMED = "HOUSE_WALL_2X6_WITH_ZIPR"
@@ -100,15 +109,40 @@ def test_a_raftered_shed_is_framed_billed_and_drawn() -> None:
     assert "A-ROOF" in {node.layer for node in build_roof_plan(model).nodes}
 
 
-@pytest.mark.xfail(strict=True, reason="resolve: a ToRoof wall under an end rafter is built to "
-                   "the roof's top surface, so the rafter is buried in its studs")
-def test_the_walls_under_a_shed_s_end_rafters_stop_below_them() -> None:
-    assert _fails(_shed(), "structural.member_interference") == []
+def _split_gable() -> PlanModel:
+    """The box under a 6:12 gable, each end wall split at the ridge."""
+    nodes, walls = box_shell(assembly=_FRAMED)
+    raked = {"top": ToRoof(roof_ref="RF")}
+    apexes = (Node(uid="N000000005", tag="N-E", position=pt(ft(20), ft(7))),
+              Node(uid="N000000006", tag="N-W", position=pt(ft(0), ft(7))))
+    halves = [wall.model_copy(update={**raked, "uid": f"W00000001{i}{j}", "tag": f"{wall.tag}{j}",
+                                      "start_node": a, "end_node": b})
+              for i, wall, apex in ((2, walls[1], "N-E"), (4, walls[3], "N-W"))
+              for j, a, b in ((0, wall.start_node, apex), (1, apex, wall.end_node))]
+    roof = box_roof(assembly="CAPE_ROOF_2X12_VENTED", eave_trim=EaveTrim(soffit_vented=True))
+    plan = PlanModel(project=box_project(), library=_library(), storeys=(box_storey(),))
+    return plan.with_elements("main", (*nodes, *apexes, walls[0], walls[2], *halves, roof))
+
+
+@pytest.mark.parametrize(("house", "slope"), [(_shed, 3 / 12),
+                                              (lambda: resolved(_split_gable()), 6 / 12)])
+def test_the_walls_under_end_rafters_stop_below_them(house, slope) -> None:
+    model = house()
+    assert _fails(model, "structural.member_interference") == []
+    plumb = inch(11.25).meters * (1 + slope ** 2) ** 0.5
+    ends = [w for w in model.walls if w.top_z0_m is not None]
+    assert ends
+    for wall in ends:  # the top plate's high end lies on the rafter's underside
+        plate = next(m for m in wall.members if m.category == "raked_plate")
+        _, y = max((plate.z1_m, plate.p0), (plate.z1_end_m, plate.p1))[1]
+        deck = roof_height_at(model.roofs[0], (plate.p0[0], y))
+        assert max(plate.z1_m, plate.z1_end_m) == pytest.approx(deck - plumb), wall.tag
 
 
 @pytest.mark.xfail(strict=True, reason="takeoff: a shed with an overhang gets no uplift tie at "
                    "its high bearing wall")
 def test_a_shed_is_tied_down_at_both_bearing_walls() -> None:
+    assert _fails(_shed(), "structural.uplift_path_coverage") == []
     rows = bill_of_materials(_shed())["hardware"]
     assert sum(r["count"] for r in rows if r["role"] == "hurricane_tie") == 32
 

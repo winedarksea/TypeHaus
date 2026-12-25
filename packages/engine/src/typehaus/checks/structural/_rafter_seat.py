@@ -22,7 +22,8 @@ birdsmouth", which is why catlin's attic partitions stood 11 7/8" inside their r
   deck its sheathing reaches, and ``framing/roof.py`` sets the end rafter "fully inside the
   gable wall plane". What it stands for is the end rafter bearing on the gable's raked top
   plate (IRC Table R602.3(1), rafter to top plate). A rafter along a wall at any other
-  height, or across one, still takes the seat rule.
+  height, or across one, still takes the seat rule. Only an I-joist roof still shares that
+  volume: under a sawn end rafter the plates stop at its underside (``rake_plate_drop_m``).
 """
 
 from __future__ import annotations
