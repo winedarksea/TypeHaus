@@ -171,13 +171,12 @@ def _spelled_paths(tree: ast.AST) -> list[int]:
     return lines
 
 
-@pytest.mark.parametrize("path", _modules(), ids=lambda p: p.name)
-def test_no_module_spells_the_reference_house_path(path: pathlib.Path) -> None:
-    if path.name == "_helpers.py":
-        return  # the one definition
-    assert not _spelled_paths(_tree(path)), (
-        f"{path.name} spells the catlin path at lines {_spelled_paths(_tree(path))}; import "
-        f"``CATLIN`` from _helpers, so the load budget can see what reads the house")
+def test_no_module_spells_the_reference_house_path() -> None:
+    spelled = {path.name: lines for path in _modules()
+               if path.name != "_helpers.py" and (lines := _spelled_paths(_tree(path)))}
+    assert not spelled, (
+        f"these spell the catlin path (file: lines): {spelled}; import ``CATLIN`` from "
+        f"_helpers, so the load budget can see what reads the house")
 
 
 @pytest.mark.parametrize("path", _modules(), ids=lambda p: p.name)
