@@ -59,8 +59,9 @@ RESOLVE_IDS = frozenset("""
     integrity.stair_spiral integrity.stair_storey integrity.stair_turn integrity.stair_width
     integrity.stair_winder_framing integrity.stair_winders integrity.strap_brace_unresolved
     integrity.suspension_anchor_line integrity.trim_standard integrity.tub_enclosure
-    integrity.unknown_node integrity.unknown_opening_type integrity.unknown_placeable_type
-    integrity.unknown_railing_type integrity.unknown_room integrity.vent_increaser_roof
+    integrity.unknown_floor_opening integrity.unknown_node integrity.unknown_opening_type
+    integrity.unknown_placeable_type integrity.unknown_railing_type integrity.unknown_roof
+    integrity.unknown_room integrity.vent_increaser_roof
     integrity.vent_termination_unresolved integrity.wall_alignment integrity.wall_assembly
     integrity.wall_elevation integrity.wall_lining_conflict integrity.wall_lining_unlined
     integrity.wall_loop_open integrity.wall_shorter_than_plates integrity.window_stool_ref

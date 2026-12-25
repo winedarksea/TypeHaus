@@ -42,6 +42,7 @@ from typehaus.resolve.layout_lines import lines_by_wall, resolve_layout_lines
 from typehaus.resolve.mep import resolve_mep
 from typehaus.resolve.millwork import resolve_millwork
 from typehaus.resolve.model import BoundaryCondition, ResolvedModel, ResolvedOpening
+from typehaus.resolve.named_refs import named_ref_findings
 from typehaus.resolve.opening_fireblock import resolve_fireblocks
 from typehaus.resolve.opening_hand import opening_hand, opening_operation
 from typehaus.resolve.opening_refs import opening_reference_findings
@@ -69,7 +70,7 @@ from typehaus.resolve.topology import detect_gaps, resolve_storey_walls
 def resolve(plan: PlanModel) -> tuple[ResolvedModel, list[Finding]]:
     """Resolve a validated plan into the IR. Returns (model, resolve-time findings)."""
     model = ResolvedModel(plan=plan)
-    findings: list[Finding] = duplicate_standard_findings(plan)
+    findings: list[Finding] = [*duplicate_standard_findings(plan), *named_ref_findings(plan)]
 
     @contextmanager
     def _stage(name: str):
