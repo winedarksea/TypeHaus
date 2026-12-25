@@ -235,8 +235,7 @@ with 3/8" ply rips (`buck-fur-*`, billed as buck rips) and the field board laps 
   (`jurisdictions/minnesota/coverage.py` disclaims R1001-R1004).
   - The firebox is **seven walls, not one**: `W-M-FIRE-STUB-S`/`-M`/`-N`/`-PLINTH`/`-JAMB-S`/
     `-JAMB-N`/`-HEAD`, all `FIREPLACE_BRICK_WYTHE`, NONBEARING, stacked on x=35'-1 11/16" with
-    **its own `open_end` node pair each** (a shared node collapses every junction polygon it
-    touches). Masonry opening **29 1/2" x 24"** (sill 24" AFF, head 48" AFF) is the
+    **its own `open_end` node pair each**. Masonry opening **29 1/2" x 24"** (sill 24" AFF, head 48" AFF) is the
     gap between elements, not a subtraction from one; elevations off the +15/16" finished
     floor: STUB -13 7/16"→+15/16", PLINTH →24 15/16", jamb piers →48 15/16", HEAD →64 15/16".
     - **2026-11-05: THE POCKET IS 9 5/8" NOW.** `W-B-E1/E2` are a 10" pour (`BASEMENT_10`) and
