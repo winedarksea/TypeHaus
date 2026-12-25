@@ -148,6 +148,7 @@ CORRUGATED_SILL_TO_SOFFIT = TrimProfile(
     section_in=((0, 2.5), (0, 0.08), (1.5, 0.08), (1.8536, -0.2736),
                 (1.5, 0), (-3.25, 0), (-3.25, 0.08), (-2.875, 0.08)),
     receiver_throat_in=1.5,
+    soffit_flange_y_in=0.0,
     source="7/8 inch Corrugated product manual 9/2011 p. P7/8-4",
 )
 

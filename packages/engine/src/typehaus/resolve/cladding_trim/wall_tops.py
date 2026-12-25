@@ -6,7 +6,7 @@ import math
 from dataclasses import dataclass, replace
 from functools import lru_cache
 
-from typehaus.library.trim.metal_sales import PROFILES
+from typehaus.library.trim.catalog import PROFILES, soffit_receiver
 from typehaus.model.cladding_trim import TrimCondition
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.cladding_trim.members import split_stock_run
@@ -96,7 +96,7 @@ def _soffit_elevation(roof, face, start, end):
 def _receiver(material):
     """The kit's soffit receiver, which takes the soffit's wall edge at eaves and rakes."""
     product = material.trim_kit.get(TrimCondition.EAVE_TOP)
-    return product if product == "CORRUGATED_SILL_TO_SOFFIT" else None
+    return product if soffit_receiver(product) else None
 
 
 def wall_top_tag(edge) -> str:

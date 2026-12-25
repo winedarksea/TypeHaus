@@ -10,6 +10,9 @@ class TrimProfile:
     stock_lengths_in: tuple[float, ...] = (122.0,)
     section_in: tuple[tuple[float, float], ...] = ()
     receiver_throat_in: float | None = None
+    #: Section height of the flange a soffit receiver stands out under the soffit, where an LED
+    #: run may sit; None on every other profile. Its throat takes the panel.
+    soffit_flange_y_in: float | None = None
     min_lap_in: float = 2.0
     hem_notch_in: float = 0.0
     #: A ``SUPPLIES`` part billed by the LF of this profile (a panel closure, a lineal's starter).
