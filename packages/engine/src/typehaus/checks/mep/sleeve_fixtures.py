@@ -69,6 +69,7 @@ def walk_drain_fixtures(ctx: CheckContext) -> tuple[list[Finding], list[str]]:
                     f"drain fixture {fixture.tag} sits above structural slab {host.tag} "
                     "with no sleeve serving it", (fixture.tag, host.tag),
                     code=SLEEVE_ALIGNMENT_CODE,
+                    fix=f'state serves_fixture="{fixture.tag}" on the sleeve cast under it'
                 ))
     return out, unwalked
 

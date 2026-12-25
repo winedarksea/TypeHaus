@@ -122,6 +122,22 @@ def test_a_placeable_naming_a_missing_type_or_room_is_named(bungalow):
     assert next(o for o in model.canvas_objects if o.tag == "ED-RC5").room == "RM-Bedroom-1"
 
 
+def test_a_device_on_a_wall_of_another_storey_is_told_where_to_be_declared(bungalow):
+    beside = bungalow.storeys[0].model_copy(update={"tag": "beside", "uid": "STBESIDE00"})
+    moved = {"ED-RC4", "ED-RC5"}
+    devices = [e for e in bungalow.storey_elements("main") if e.tag in moved]
+    plan = bungalow.model_copy(update={"storeys": (*bungalow.storeys, beside)})
+    plan = plan.with_elements("main", [e for e in plan.storey_elements("main")
+                                       if e.tag not in moved])
+    plan = plan.with_elements("beside", [devices[0].model_copy(update={"room": None}),
+                                         *devices[1:]])
+    _, findings = resolve(plan)
+    told = [f for f in findings if f.check_id == "integrity.placeable_room_mismatch"]
+    assert {f.element_tags for f in told} == {("ED-RC4",), ("ED-RC5",)}
+    assert all("declared on storey beside, but wall W-" in f.message
+               and "are on storey main" in f.message for f in told)
+
+
 def test_two_rooms_seeded_in_one_space_do_not_both_claim_it():
     plan = _envelope_plan()
     first = next(e for e in plan.storey_elements("main") if e.tag == "RM-M")

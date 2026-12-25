@@ -43,7 +43,7 @@ ELECTRIC_RANGE = ApplianceType(
 )
 DISHWASHER = ApplianceType(
     tag="APPL-DISHWASHER", name="Dishwasher", footprint=(ft(2), ft(2)), height=ft(2, 10),
-    plan_symbol="dishwasher", source=REFERENCE,
+    plan_symbol="dishwasher", source=REFERENCE, kitchen_outlet=True,
     needs=frozenset({Service.WATER_HOT, Service.DRAIN, Service.POWER_120}),
     quick_closing=True,  # solenoid fill valve — P2903.5 wants an arrestor on its supply
     ports=(ServicePort(tag="power", service=Service.POWER_120, position=(ft(0), ft(0), ft(0))),

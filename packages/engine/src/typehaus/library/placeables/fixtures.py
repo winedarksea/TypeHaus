@@ -198,7 +198,7 @@ SHOWER_ENCLOSED_TYPES = (
 # gooseneck above — so 36" - 9" = 27" is the mount that lands the rim on the countertop.
 KITCHEN_SINK = FixtureType(
     tag="FX-KITCHEN-SINK-33", name="Double-bowl kitchen sink", footprint=(ft(2, 9), ft(1, 10)),
-    height=ft(1, 6), plan_symbol="kitchen-sink", source=REFERENCE, basin=False,
+    height=ft(1, 6), plan_symbol="kitchen-sink", source=REFERENCE, basin=False, kitchen_outlet=True,
     mount=Mount(kind=MountKind.WALL, elevation=inch(27)),
     needs=frozenset({Service.WATER_HOT, Service.WATER_COLD, Service.DRAIN, Service.VENT}),
 )

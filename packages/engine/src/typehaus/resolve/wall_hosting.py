@@ -13,7 +13,8 @@ from __future__ import annotations
 import math
 
 from typehaus.findings import Finding, Severity
-from typehaus.resolve.model import ResolvedModel
+from typehaus.resolve.model import ResolvedModel, ResolvedRoom
+from typehaus.resolve.room_lookup import room_owning
 
 #: A body band, absolute metres (bottom, top).
 Band = tuple[float, float]
@@ -72,6 +73,15 @@ def resolve_location(
     return ((x0 + tangent[0] * distance + left[0] * center_offset,
              y0 + tangent[1] * distance + left[1] * center_offset),
             resolved_rotation, wall.tag, attachment.face)
+
+
+def room_on_host_storey(model: ResolvedModel, wall_ref: str | None, storey: str,
+                        center: tuple[float, float]) -> ResolvedRoom | None:
+    """The room a wall-hosted thing stands in when its wall is on another storey than it is."""
+    wall = model.wall(wall_ref) if wall_ref is not None else None
+    if wall is None or wall.storey == storey:
+        return None
+    return room_owning(model, wall.storey, center)
 
 
 def hosted_placement(item: object,

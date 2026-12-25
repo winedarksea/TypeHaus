@@ -80,6 +80,10 @@ def one_dwelling(ctx: Any, hot: list, kitchen: frozenset[str]) -> tuple[bool, st
     outside = sorted(t for t, b in where.items() if b != dwellings[0])
     if outside:
         return False, f"{', '.join(outside)} stand outside the dwelling building"
+    if not kitchens:
+        return False, (f"no hot run lists kitchen outlet {', '.join(sorted(kitchen))} in serves"
+                       if kitchen else "no placed fixture's type states kitchen_outlet=True (the "
+                       "kitchen sink's should), so the one kitchen is not shown")
     if len(kitchens) != 1:
         return False, f"kitchen outlets stand in {len(kitchens)} rooms"
     return True, (f"one dwelling building ({dwellings[0]}) holds all {len(where)} hot-water "
