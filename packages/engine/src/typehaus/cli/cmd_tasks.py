@@ -117,15 +117,16 @@ def costs_import(
     """
     import csv as csv_module
 
+    from typehaus.pricing.priced import quantity_estimate
     from typehaus.takeoff.costs import apply_costs_op, entry_key, load_costs, write_costs
 
     d = _resolve_house(house)
     if not csv_path.exists():
         console.print(f"[red]no such file: {csv_path}[/red]", soft_wrap=True)
         raise typer.Exit(2)
-    _model, _bom, estimate, _costs = _load_priced_model(d)
+    _model, bom, estimate, _costs = _load_priced_model(d)
     trades_of: dict[tuple[str, str], set[str]] = {}
-    for section, body in (estimate or {}).get("sections", {}).items():
+    for section, body in (estimate or quantity_estimate(bom))["sections"].items():
         for row in body.get("rows", []):
             trades_of.setdefault((section, row["key"]), set()).add(row.get("trade") or "")
 

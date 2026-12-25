@@ -36,8 +36,8 @@ def takeoff(
                                  help="compact per-section counts + $ rollup (#52), instead "
                                       "of the full per-row dump"),
     csv: Path | None = typer.Option(
-        None, "--csv", help="Also write the priced estimate as a CSV at this path "
-                            "(the RSMeans / Craftsman / Buildertrend intake artifact)."),
+        None, "--csv", help="Also write the estimate as a CSV at this path, prices blank if the "
+                            "house has none (RSMeans / Craftsman / Buildertrend intake)."),
     runs: bool = typer.Option(False, "--runs",
                               help="per-run routing schedule (pipe/duct/conduit): developed "
                                    "vs straight length, ratio, elbows, cost — worst first"),
@@ -124,19 +124,25 @@ def _takeoff(house: Path | None, as_json: bool, summary: bool, csv: Path | None,
                                                    level_of=level_index(model))
         payload["space_summary"] = space_summary
     if csv is not None:
-        if prices is None:
-            console.print("[red]--csv needs prices: this house has no prices.toml "
-                          "or price sheets[/red]")
-            raise typer.Exit(2)
         from typehaus.emit.csv_writer import write_csv
+        from typehaus.pricing.priced import quantity_estimate
         from typehaus.takeoff.costs import load_costs
-        from typehaus.takeoff.estimate_csv import ESTIMATE_COLUMNS, estimate_rows
+        from typehaus.takeoff.estimate_csv import (
+            ESTIMATE_COLUMNS,
+            estimate_rows,
+            without_money,
+        )
 
         with house_files():
             costs = load_costs(d)
-        rows = estimate_rows(payload["cost_estimate"], costs)
+        if prices is None:
+            rows = without_money(estimate_rows(quantity_estimate(
+                bom, labels=LabelIndex.from_plan(model.plan), level_of=level_index(model)), costs))
+        else:
+            rows = estimate_rows(payload["cost_estimate"], costs)
         written = write_csv(csv, ESTIMATE_COLUMNS, rows)
-        console.print(f"wrote {written} ({len(rows)} rows)", soft_wrap=True)
+        blank = "" if prices is not None else "; the house has no prices, so they are blank"
+        console.print(f"wrote {written} ({len(rows)} rows{blank})", soft_wrap=True)
     if as_json:
         console.print_json(json.dumps(payload))
         return payload

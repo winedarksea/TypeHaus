@@ -17,9 +17,10 @@ import csv
 import pytest
 
 from typehaus.emit.csv_writer import NEWLINE, escape, format_field, render_rows, write_csv
+from typehaus.pricing.priced import quantity_estimate
 from typehaus.pricing.prices import estimate_costs, load_prices
 from typehaus.takeoff.costs import CostEntry, CostsState
-from typehaus.takeoff.estimate_csv import ESTIMATE_COLUMNS, estimate_rows
+from typehaus.takeoff.estimate_csv import ESTIMATE_COLUMNS, estimate_rows, without_money
 
 _BOM = {
     "framing_by_size": [{"profile": "2x6", "order_length_ft": 100.0}],
@@ -146,3 +147,14 @@ def test_the_file_round_trips_through_a_csv_reader(tmp_path, estimate) -> None:
     parsed = list(csv.DictReader(path.open()))
     assert [row["key"] for row in parsed] == [row["key"] for row in estimate_rows(estimate)]
     assert sum(float(row["total_low"]) for row in parsed) == pytest.approx(1000.0)
+
+
+def test_a_house_with_no_prices_gets_its_quantities_with_the_money_blank() -> None:
+    bom = {**_BOM, "placeables": [{"type": "SOFA", "count": 2}]}
+    rows = {(r["section"], r["key"]): r for r in without_money(
+        estimate_rows(quantity_estimate(bom)))}
+    # Two price tables read ``placeables``; a thing is still listed once.
+    assert sum(1 for _, key in rows if key == "SOFA") == 1
+    framing = rows["framing", "2x6"]
+    assert (framing["quantity"], framing["unit"], framing["trade"]) == (100.0, "LF", "framing")
+    assert framing["total_low"] is None and framing["unit_price_high"] is None

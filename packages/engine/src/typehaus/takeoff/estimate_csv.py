@@ -10,10 +10,11 @@ from whatever keys happen to be present, so adding a field to the estimate paylo
 silently widen a file that somebody's import mapping is pinned to.
 
 The price's own date, seller, kind and place come last (blank for a house with no price
-sheets). Actual-vs-estimated rides in ``actual_cost`` and ``paid``, read from ``costs.toml``
-through the same ``(section, key)`` join everything else uses, qualified by trade where two
-trades bill one key — which is what lets the file round-trip: export, edit ``actual_cost``
-in a spreadsheet, and ``haus costs import`` reads it back.
+sheets). A house with no prices at all gets every row with its money blank
+(:func:`without_money`). Actual-vs-estimated rides in ``actual_cost`` and ``paid``, read from
+``costs.toml`` through the same ``(section, key)`` join everything else uses, qualified by
+trade where two trades bill one key — which is what lets the file round-trip: export, edit
+``actual_cost`` in a spreadsheet, and ``haus costs import`` reads it back.
 """
 
 from __future__ import annotations
@@ -40,6 +41,9 @@ _SOURCE_COLUMNS = {"price_date": "date", "price_seller": "seller", "price_kind":
 #: Columns summed when two estimate rows share one ``(section, key, trade)``.
 _ADDITIVE = ("quantity", "order_quantity", "total_low", "total_high",
              "material_low", "material_high", "labour_low", "labour_high")
+#: What only a price can fill.
+_MONEY = ("basis", "unit_price_low", "unit_price_high", "material_low", "material_high",
+          "labour_low", "labour_high", "total_low", "total_high")
 
 
 def estimate_rows(estimate: dict[str, Any],
@@ -121,6 +125,11 @@ def estimate_rows(estimate: dict[str, Any],
         names = descriptions.get(slot, [])
         row["description"] = "; ".join(names[:4]) + (" …" if len(names) > 4 else "")
     return [merged[slot] for slot in sorted(merged)]
+
+
+def without_money(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The rows of a house that states no prices: a blank to fill in, never a $0."""
+    return [{**row, **dict.fromkeys(_MONEY)} for row in rows]
 
 
 def _join(*values: str | None) -> str | None:
