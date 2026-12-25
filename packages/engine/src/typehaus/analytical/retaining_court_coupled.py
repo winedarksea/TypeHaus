@@ -24,17 +24,13 @@ from typehaus.analytical.graph import (
     PlatePressure,
     SupportSpring,
 )
+from typehaus.analytical.loads import LB_TO_N
 from typehaus.analytical.materials import modulus_for
+from typehaus.analytical.mesh import FT_TO_M, IN_TO_M, PCI_TO_N_M3, PSF_TO_PA, stations
 from typehaus.analytical.solve import SolveResult, solve
 from typehaus.engineering.retaining_court.inputs import CourtDesignInput, PlantingProfile
 from typehaus.engineering.retaining_court.loads import pressure_at_height_psf
 from typehaus.resolve.framing.profiles import CrossSection
-
-FT_TO_M = 0.3048
-IN_TO_M = 0.0254
-LB_TO_N = 4.4482216152605
-PSF_TO_PA = 47.88025898033584
-PCI_TO_N_M3 = 27144790.0
 
 #: Midpoint strips per plate when averaging the earth-pressure profile over its height.
 #: 32 resolves the ordinary-yard knee and the strip-surcharge curvature to well under a
@@ -77,8 +73,8 @@ class _Mesh:
     def wall(self, *, tag: str, axis: str, fixed_ft: float, start_ft: float, end_ft: float,
              height_ft: float, thickness_in: float, mesh_ft: float,
              pressure_multiplier: float, pressure: _PressureAdder) -> None:
-        along = _stations(start_ft, end_ft, mesh_ft)
-        vertical = _stations(0.0, height_ft, mesh_ft)
+        along = stations(start_ft, end_ft, mesh_ft)
+        vertical = stations(0.0, height_ft, mesh_ft)
         for a0, a1 in zip(along, along[1:], strict=False):
             for z0, z1 in zip(vertical, vertical[1:], strict=False):
                 if axis == "y":
@@ -99,8 +95,8 @@ class _Mesh:
 
     def footing(self, *, tag: str, x0_ft: float, x1_ft: float, y0_ft: float, y1_ft: float,
                 depth_ft: float, mesh_ft: float) -> None:
-        xs = _stations(x0_ft, x1_ft, mesh_ft)
-        ys = _stations(y0_ft, y1_ft, mesh_ft)
+        xs = stations(x0_ft, x1_ft, mesh_ft)
+        ys = stations(y0_ft, y1_ft, mesh_ft)
         for x0, x1 in zip(xs, xs[1:], strict=False):
             for y0, y1 in zip(ys, ys[1:], strict=False):
                 ids = (self.node(x0, y0, 0.0), self.node(x1, y0, 0.0),
@@ -112,11 +108,6 @@ class _Mesh:
                     e_pa=self.e_pa, poisson=0.2,
                     basis="monolithic reinforced footing plate",
                 ))
-
-
-def _stations(start: float, end: float, maximum_step: float) -> tuple[float, ...]:
-    count = max(1, math.ceil(abs(end - start) / maximum_step))
-    return tuple(start + (end - start) * index / count for index in range(count + 1))
 
 
 def build_coupled_model(design: CourtDesignInput, planting: PlantingProfile, *,

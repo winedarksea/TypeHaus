@@ -17,7 +17,8 @@ from _helpers import CATLIN
 from typehaus.analytical import Plate, PlatePressure, SupportSpring  # re-export contract
 from typehaus.analytical.build import build_analytical_model
 from typehaus.analytical.graph import LoadCaseKind
-from typehaus.analytical.shells import PSF_TO_PA, SHELL_KINDS, derive_shells
+from typehaus.analytical.mesh import PSF_TO_PA
+from typehaus.analytical.shells import SHELL_KINDS, derive_shells
 from typehaus.analytical.scope import build_scope
 from typehaus.cli.engineering_load import load_engineering
 
