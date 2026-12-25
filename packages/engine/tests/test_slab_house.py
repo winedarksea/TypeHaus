@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from _box_plan import WOOD, box_library, box_project, box_shell, box_storey
+from _box_plan import WOOD, box_floor, box_library, box_project, box_shell, box_storey
 from _helpers import check_context
 
 from typehaus.checks.building_science.energy_load import estimate_block_load
@@ -18,6 +18,7 @@ from typehaus.library.materials import ALL_MATERIALS
 from typehaus.model import (
     Footing,
     FoundationWall,
+    JoistSpec,
     Occupancy,
     PlanModel,
     Room,
@@ -85,6 +86,20 @@ def test_frost_walls_read_the_same_on_their_own_storey(own_storey):
     if own_storey:
         assert foundation_only_storeys(ctx.model) == {"footing"}
         assert [f.result for f in alarm_on_every_storey(ctx)][0] is Result.PASS
+
+
+def crawl_house(**fields) -> PlanModel:
+    """The same box over a crawl space: joists on the south and north walls, and the pour an
+    attached garage's against the east wall."""
+    beside = tuple(pt(ft(x), ft(y)) for x, y in ((20, 0), (40, 0), (40, 14), (20, 14)))
+    joists = JoistSpec(direction="y", bearing_refs=("W-F1", "W-F3"))
+    return slab_house(box_floor(joists=joists), slab={"outline": beside}, **fields)
+
+
+def test_a_floor_over_a_crawl_space_is_a_band_the_walls_must_be_strapped_across():
+    (band,) = [link for link in _stack_and_sill_links(check_context(crawl_house()))
+               if "floor bands" in link.name]
+    assert band.name.startswith("the 4 ") and band.hardware is None  # a break: it FAILs
 
 
 def test_a_wall_tall_enough_for_a_basement_is_read_as_one():

@@ -7,7 +7,9 @@ filled up to the floor. Read from geometry, never from the assembly's name.
 from __future__ import annotations
 
 from shapely.geometry import LineString, Polygon
+from shapely.ops import substring
 
+from typehaus.quantities import inch
 from typehaus.resolve.assembly_material import is_flatwork
 from typehaus.resolve.foundation_storeys import foundation_only_storeys, too_low_for_basement
 from typehaus.resolve.model import ResolvedModel, ResolvedSolid, ResolvedWall
@@ -20,6 +22,8 @@ from typehaus.resolve.solid_categories import is_pour_slab
 _DECK_COINCIDENCE_M = 0.3
 #: The widest edge joint (thermal break, buck) read as a slab meeting a wall.
 _EDGE_JOINT_M = 0.1
+#: The thickest sill a floor sits on over a wall: two plates and their gasket.
+_SILL_M = inch(3.25).meters
 
 
 def slabs_on_grade(model: ResolvedModel) -> list[ResolvedSolid]:
@@ -62,6 +66,26 @@ def _room_below(model: ResolvedModel, slab: ResolvedSolid,
         cx = sum(p[0] for p in ring) / len(ring)
         cy = sum(p[1] for p in ring) / len(ring)
         if x0 <= cx <= x1 and y0 <= cy <= y1:
+            return True
+    return False
+
+
+def floor_bears_on(model: ResolvedModel, wall: ResolvedWall) -> bool:
+    """Does a framed floor bear on ``wall``: its joists name it, or a member of it (the rim
+    beside the last joist, a collinear neighbour's joists) lies along or over its upper half?
+    A floor that only meets the wall's end is its neighbour's."""
+    axis = LineString(wall.axis)
+    if axis.length > 3.0 * wall.thickness_m:
+        axis = substring(axis, wall.thickness_m, axis.length - wall.thickness_m)
+    strip = axis.buffer(wall.thickness_m / 2.0 + _EDGE_JOINT_M, cap_style="flat")
+    low, high = (wall.z0_m + wall.z1_m) / 2.0, wall.z1_m + _SILL_M
+    for floor in model.floors:
+        joists = getattr(model.plan.by_tag(floor.tag), "joists", None)
+        if joists is not None and wall.tag in joists.bearing_refs:
+            return True
+        if any(low < member.z0_m <= high
+               and LineString((member.p0, member.p1)).intersects(strip)
+               for member in floor.members):
             return True
     return False
 

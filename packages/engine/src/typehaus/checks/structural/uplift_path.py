@@ -66,6 +66,7 @@ from typehaus.joints.sills import anchored_sill_returns
 from typehaus.model.enums import ConnectorKind
 from typehaus.model.structure import Beam, Post
 from typehaus.resolve.assembly_material import assembly_structure_material
+from typehaus.resolve.ground_slabs import floor_bears_on
 from typehaus.takeoff.anchors import coil_strap_rows, mudsill_anchor_rows
 from typehaus.wind import capacity_caveat
 from typehaus.wind_tables import (
@@ -291,10 +292,12 @@ def _seated_links(ctx: CheckContext) -> list:
 def _stack_and_sill_links(ctx: CheckContext) -> list:
     """The two wall-to-what-is-under-it joints, read off the rules ``anchors.py`` bills."""
     links: list = []
-    # A wall on a foundation wall crosses no floor band: its sill link below covers it.
-    foundations = {wall.tag for wall in ctx.model.walls if wall.is_foundation}
+    # On a foundation wall with no framed floor on it there is no band to cross: the sill link
+    # below covers that wall.
+    bare = {wall.tag for wall in ctx.model.walls
+            if wall.is_foundation and not floor_bears_on(ctx.model, wall)}
     stacked = sorted({edge.upper_wall for edge in ctx.model.stack_edges
-                      if edge.lower_wall not in foundations})
+                      if edge.lower_wall not in bare})
     if stacked:
         straps = coil_strap_rows(ctx.model, _CONFIG.wall_ties)
         links.append(Link(
