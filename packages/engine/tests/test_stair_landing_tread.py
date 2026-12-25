@@ -1,22 +1,19 @@
-"""ST-M2S's landing: a 3/4" + 3/4" floor stack, thicker than the 1" treads, whose landing
-tread lips down to tread depth."""
+"""``ST-LEVEL``'s landing: a 3/4" + 3/4" floor stack, thicker than the 1" treads, whose
+landing tread lips down to tread depth (``_stair_house``)."""
 
 import pytest
+from _stair_house import stair_house, stair_of
 
 from typehaus.quantities import inch
 from typehaus.server.model_json_fabric import framing_json
-
-
-def _stair(model):
-    return next(stair for stair in model.stairs if stair.tag == "ST-M2S")
 
 
 def _member(stair, key):
     return next(member for member in stair.members if member.child_key == key)
 
 
-def test_the_landing_deck_is_the_floor_stack_and_its_framing_meets_it(catlin_model_ro):
-    stair = _stair(catlin_model_ro)
+def test_the_landing_deck_is_the_floor_stack_and_its_framing_meets_it():
+    stair = stair_of(stair_house(), "ST-LEVEL")
     for name in ("lower", "upper"):
         deck = _member(stair, f"landing-{name}")
         assert deck.z1_m - deck.z0_m == pytest.approx(inch(1.5).meters)
@@ -28,12 +25,12 @@ def test_the_landing_deck_is_the_floor_stack_and_its_framing_meets_it(catlin_mod
     assert tread.z1_m - tread.z0_m == pytest.approx(inch(1).meters)
 
 
-def test_only_an_arrival_edge_carries_a_lip_over_its_riser(catlin_model_ro):
-    stair = _stair(catlin_model_ro)
+def test_only_an_arrival_edge_carries_a_lip_over_its_riser():
+    stair = stair_of(stair_house(), "ST-LEVEL")
     lips = {part.key: part for part in stair.finish_parts if part.role == "landing-nosing"}
     assert set(lips) == {"landing-lower:nosing", "stairhead:nosing"}
     lip = lips["landing-lower:nosing"]
-    assert lip.material_ref == "oak-tread"
+    assert lip.material_ref == "tread-oak"
     deck = _member(stair, "landing-lower")
     # Tread depth down from the walking face: the riser below tops out at its underside.
     assert lip.z1_m == pytest.approx(deck.z1_m)
@@ -47,7 +44,7 @@ def test_only_an_arrival_edge_carries_a_lip_over_its_riser(catlin_model_ro):
     assert min(max(xs) - min(xs), max(ys) - min(ys)) == pytest.approx(inch(1.75).meters)
 
 
-def test_the_lip_reaches_the_viewer(catlin_model_ro):
-    stairs = framing_json(catlin_model_ro, None)["stairs"]
-    stair = next(s for s in stairs if s["tag"] == "ST-M2S")
+def test_the_lip_reaches_the_viewer():
+    stairs = framing_json(stair_house(), None)["stairs"]
+    stair = next(s for s in stairs if s["tag"] == "ST-LEVEL")
     assert [part["role"] for part in stair["finish_parts"]] == ["landing-nosing"] * 2
