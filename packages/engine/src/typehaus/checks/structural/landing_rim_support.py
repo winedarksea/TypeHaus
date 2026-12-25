@@ -14,7 +14,7 @@ import math
 
 from typehaus.checks._authoring import structural_advisory as _advisory
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.checks.structural.stair_stringers import _DEAD_PSF, _LIVE_PSF
+from typehaus.checks.structural.stair_stringers import DEAD_PSF, LIVE_PSF
 from typehaus.findings import Finding, Result, not_applicable
 from typehaus.quantities import M_PER_FT, M_PER_IN
 from typehaus.resolve.framing.profiles import cross_section
@@ -122,7 +122,7 @@ def _wall_reaches(ctx: CheckContext, stair: ResolvedStair, rim: FramedMember, en
 def _hung_reaction_lb(stair: ResolvedStair, member: FramedMember, end) -> float:
     """(D + L) at a hung end, lever-ruled: a joist's uniform strip plus the stringer feet on
     it; a rim's joists framing into it (never less than its half-joist strip, smeared)."""
-    psf = _LIVE_PSF + _DEAD_PSF
+    psf = LIVE_PSF + DEAD_PSF
     length = math.dist(member.p0, member.p1)
     name = member.child_key.split("-")[2]
     joists = [m for m in stair.members if m.child_key.startswith(f"landing-joist-{name}-")
@@ -257,7 +257,7 @@ def landing_rim_support(ctx: CheckContext) -> list[Finding]:
                     continue
                 result = Result.PASS if demand <= capacity else Result.FAIL
                 out.append(_advisory(
-                    CHECK_ID, f"{where}: {demand:.0f} lb (D+L {_DEAD_PSF + _LIVE_PSF:g} psf) "
+                    CHECK_ID, f"{where}: {demand:.0f} lb (D+L {DEAD_PSF + LIVE_PSF:g} psf) "
                     f"vs {capacity:.0f} lb floor (100), d/c {demand / capacity:.2f}",
                     tags, result, code="Simpson C-C-2026 SPF/HF face-mount table"))
     return out

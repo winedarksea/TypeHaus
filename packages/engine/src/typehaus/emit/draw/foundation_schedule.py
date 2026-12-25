@@ -36,7 +36,6 @@ from typehaus.emit.draw.foundation_reinforcement import (
     FIBER_ONLY,
     SLAB_BASE,
     SLAB_STEEL,
-    _cover_text,
     column_reinforcement_schedule,
     fiber_only_slabs,
     is_stone_footing,
@@ -65,7 +64,7 @@ from typehaus.resolve.model import ResolvedModel, ResolvedSolid, ResolvedWall
 from typehaus.resolve.overlay import difference, union_all
 
 __all__ = [
-    "FoundationMarks", "_anchor_bolt_rows", "_cover_text", "anchorage_schedule",
+    "FoundationMarks", "_anchor_bolt_rows", "anchorage_schedule",
     "bearing_solids", "build_foundation_schedules", "column_reinforcement_schedule",
     "footing_steps", "foundation_marks", "foundation_walls", "reinforcement_schedule",
     "slab_use",

@@ -12,6 +12,7 @@ from typehaus.emit.draw.open_items import OpenItem, item_ref
 from typehaus.emit.draw.place import drawn_place
 from typehaus.emit.draw.schedules.component_words import join_words, material_name
 from typehaus.emit.draw.schedules.energy_items import RIM_JOIST
+from typehaus.emit.draw.structural_common import wall_length_m
 from typehaus.emit.draw.typography import inches_fraction
 from typehaus.emit.draw.view_titles import sentence, storey_name
 from typehaus.jurisdictions import PrescriptiveEnvelope
@@ -89,7 +90,6 @@ def _floors(tags: list[str]) -> str:
 def rim_edges(model: ResolvedModel) -> list[RimEdge]:
     """Each framed floor's edge: what the rules put inside it, and the outside wall's own continuous
     layers where they run past it."""
-    from typehaus.checks.building_science.wwr import _wall_length
     from typehaus.resolve.envelope_geometry import envelope_geometry
 
     envelope = envelope_geometry(model)
@@ -100,15 +100,15 @@ def rim_edges(model: ResolvedModel) -> list[RimEdge]:
         band = 0.0
         for wall in walls:
             if wall.z0_m < low + M_PER_IN and wall.z1_m > high - M_PER_IN:
-                band += _wall_length(wall)
+                band += wall_length_m(wall)
             for layer in wall.layers:
                 z0, z1 = (layer.z0_m if layer.z0_m is not None else wall.z0_m,
                           layer.z1_m if layer.z1_m is not None else wall.z1_m)
                 if layer.function == "insulation" and not layer.is_cavity \
                         and z0 < low + M_PER_IN and z1 > high - M_PER_IN:
                     key = layer.material_ref, layer.thickness_m
-                    past[key] = past.get(key, 0.0) + _wall_length(wall)
-        around = max(band, sum(_wall_length(w) for w in walls if w.storey == storey))
+                    past[key] = past.get(key, 0.0) + wall_length_m(wall)
+        around = max(band, sum(wall_length_m(w) for w in walls if w.storey == storey))
         edge = RimEdge(storey)
         for ref, thick, inside, run in (
                 *((ref, thick, True, run) for (ref, thick), run in _filled(model, storey).items()),

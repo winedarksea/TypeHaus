@@ -36,8 +36,8 @@ _DCA6 = "AWC DCA 6-2015 Fig. 28"
 _SAWN_MAX_RUN_IN = 72.0
 _SAWN_MIN_THROAT_IN = 5.0
 # IRC Table R301.5 stairs; dead = 1 1/2" oak treads, the carriage and a gypsum soffit.
-_LIVE_PSF = 40.0
-_DEAD_PSF = 12.0
+LIVE_PSF = 40.0
+DEAD_PSF = 12.0
 # IRC Table R301.7 floors: a stair is walked like one.
 _DEFLECTION = "L/360"
 # The clear span most tread makers publish for a 1 1/2" board; practice, not code.
@@ -105,7 +105,7 @@ def stair_stringer(ctx: CheckContext) -> list[Finding]:
         authored = ctx.plan.by_tag(stair.tag)
         for flight, members in sorted(_flights(stair).items()):
             out.append(_grade(stair, authored, flight, members))
-            ends = flight_ends(ctx, stair, flight, members, _LIVE_PSF + _DEAD_PSF)
+            ends = flight_ends(ctx, stair, flight, members, LIVE_PSF + DEAD_PSF)
             for word, end in zip(("head", "foot"), ends or (), strict=False):
                 out.append(_advisory(
                     CHECK_ID, f"{stair.tag} {flight} {word}: {end.text}", (stair.tag,),
@@ -165,7 +165,7 @@ def _grade(stair: ResolvedStair, authored, flight: str,
             getattr(authored, "published_stringer_span", None), profile,
             spacing_in=spacing.inches if spacing is not None else None,
             carried_span_ft=width.feet if width is not None else None,
-            demand_psf=_LIVE_PSF + _DEAD_PSF, deflection_limit=_DEFLECTION,
+            demand_psf=LIVE_PSF + DEAD_PSF, deflection_limit=_DEFLECTION,
             throat_in=throat,
             fix="author Stair.published_stringer_span from the stringer maker's table")
     faults = []

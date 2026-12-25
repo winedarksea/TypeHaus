@@ -71,7 +71,7 @@ _MN_1309_0406_MATERIALS = {
 _WALL_SIDE_PROBE_M = 0.15
 
 
-def _retaining_walls(ctx: CheckContext) -> list[FoundationWall]:
+def retaining_walls(ctx: CheckContext) -> list[FoundationWall]:
     """Foundation walls that retain earth *and enclose interior space below grade*.
 
     Both rules are scoped by their own text to walls that "retain earth and enclose
@@ -135,7 +135,7 @@ def _retaining_walls(ctx: CheckContext) -> list[FoundationWall]:
 
 
 def _nothing_retains(ctx: CheckContext, cid: str, code: str) -> Finding:
-    """The answer where :func:`_retaining_walls` is empty: N/A once walls are drawn and no
+    """The answer where :func:`retaining_walls` is empty: N/A once walls are drawn and no
     room stands below grade. A room down there with no wall read around it is a gap."""
     if not ctx.model.walls:
         return _unknown(cid, "no wall is drawn", (), code)
@@ -223,7 +223,7 @@ def foundation_drainage(ctx: CheckContext) -> list[Finding]:
     if grade is None:
         return [_unknown(cid, "the site states no grade datum, so no wall can be classified "
                               "as retaining earth", (), code)]
-    walls = _retaining_walls(ctx)
+    walls = retaining_walls(ctx)
     if not walls:
         return [_nothing_retains(ctx, cid, code)]
     soil = (site_soil_class(ctx.plan, ctx.profile) or "").upper()
@@ -307,7 +307,7 @@ def foundation_waterproofing(ctx: CheckContext) -> list[Finding]:
     that list, because "a water-control layer of some kind" is exactly what a 54-perm
     housewrap satisfied for as long as the reference house had one modelled there. And the
     subject clause adds crawl spaces to the IRC's "interior spaces and floors"; the
-    enclosure test in ``_retaining_walls`` is unchanged, since a crawl space on a storey
+    enclosure test in ``retaining_walls`` is unchanged, since a crawl space on a storey
     classified below grade is a room like any other to it.
 
     Read off the assembly rather than off a wall flag: waterproofing is a *layer* on the
@@ -327,7 +327,7 @@ def foundation_waterproofing(ctx: CheckContext) -> list[Finding]:
     if grade is None:
         return [_unknown(cid, "the site states no grade datum, so no wall can be classified "
                               "as below grade", (), code)]
-    walls = _retaining_walls(ctx)
+    walls = retaining_walls(ctx)
     if not walls:
         return [_nothing_retains(ctx, cid, code)]
     # RESOLVED, not authored: a variant's own ``layers`` is empty and its stack lives on

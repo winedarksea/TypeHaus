@@ -16,6 +16,7 @@ from typehaus.emit.draw.schedules.component_words import (
 from typehaus.emit.draw.schedules.door_open_items import U_FACTOR
 from typehaus.emit.draw.schedules.energy_items import DUCT_WRAP, INSULATION, RIM_JOIST, WINDOW_U
 from typehaus.emit.draw.schedules.opening_facts import NONE
+from typehaus.emit.draw.structural_common import wall_length_m
 from typehaus.emit.draw.typography import inches_fraction
 from typehaus.resolve.model import ResolvedModel
 
@@ -80,7 +81,6 @@ def _part(model: ResolvedModel, label: str, role: str, none: str) -> Line:
 def _area(model: ResolvedModel, role: str, ref: str) -> float:
     from shapely.geometry import Polygon
 
-    from typehaus.checks.building_science.wwr import _wall_length
     from typehaus.resolve.envelope_geometry import envelope_geometry
 
     if role == "roof":
@@ -93,7 +93,7 @@ def _area(model: ResolvedModel, role: str, ref: str) -> float:
         return sum(Polygon(s.outline).area for s in model.solids
                    if s.tag == ref and len(s.outline) >= 3)
     envelope = envelope_geometry(model)
-    return sum(_wall_length(wall) * (wall.z1_m - wall.z0_m) for wall in model.walls
+    return sum(wall_length_m(wall) * (wall.z1_m - wall.z0_m) for wall in model.walls
                if wall.assembly == ref and envelope.is_envelope_wall(wall))
 
 

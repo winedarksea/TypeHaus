@@ -145,7 +145,7 @@ def _drift_words(model: ResolvedModel, roof: ResolvedRoof, preferences: object) 
 
 def live_load_table(model: ResolvedModel) -> ScheduleTable:
     """The uniform loads the framing tables and calculations were read at."""
-    from typehaus.checks.structural.stair_stringers import _DEAD_PSF, _LIVE_PSF
+    from typehaus.checks.structural.stair_stringers import DEAD_PSF, LIVE_PSF
     from typehaus.loads import (
         DECK_DEAD_LOAD_PSF,
         DECK_LIVE_LOAD_PSF,
@@ -159,7 +159,7 @@ def live_load_table(model: ResolvedModel) -> ScheduleTable:
         rows.append(("Decks and balconies", f"{DECK_LIVE_LOAD_PSF:.0f} psf",
                      f"{DECK_DEAD_LOAD_PSF:.0f} psf"))
     if model.stairs:
-        rows.append(("Stairs", f"{_LIVE_PSF:.0f} psf", f"{_DEAD_PSF:.0f} psf"))
+        rows.append(("Stairs", f"{LIVE_PSF:.0f} psf", f"{DEAD_PSF:.0f} psf"))
     if model.plan.elements_of_kind("Railing"):
         rows.append(("Guards and handrails", f"{_GUARD_LB:.0f} lb at any point on top", "—"))
     return ScheduleTable("FLOOR, DECK AND STAIR LOADS, IRC TABLE R301.5",
