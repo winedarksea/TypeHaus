@@ -20,7 +20,7 @@ from typehaus.emit.trade_rules import (
 )
 from typehaus.model.floors import FloorOpening, FloorSystem
 from typehaus.model.spatial import Stair
-from typehaus.resolve.assembly_material import solid_material_ref
+from typehaus.resolve.assembly_material import solid_trade_material
 from typehaus.resolve.doorway import doorway_json
 from typehaus.resolve.geometry_build import wall_trades
 from typehaus.resolve.geometry_countertops import countertop_prisms
@@ -250,7 +250,7 @@ def shell_json(model: ResolvedModel, provenance: Provenance | None) -> dict[str,
                  for panel in soffits_by_uid[solid.uid].finish_panels]
                  if solid.uid in soffits_by_uid else None),
              "trades": list(solid_trades(solid.category,
-                                         solid_material_ref(model.plan, solid))),
+                                         solid_trade_material(model.plan, solid))),
              # Manufacturer part number where the solid IS a purchased part (connectors);
              # null on everything cut from stock. A falling pour serves its plane's mesh.
              "product": solid.product,

@@ -46,7 +46,12 @@ __all__ = [
 
 from typehaus.takeoff.labels import EMPTY_LABELS, LabelIndex, describe
 from typehaus.takeoff.product_labels import specified_product
-from typehaus.takeoff.solid_sections import SOLID_SECTIONS, bare_key_prices, row_section
+from typehaus.takeoff.solid_sections import (
+    SOLID_SECTIONS,
+    bare_key_prices,
+    row_section,
+    row_trade_material,
+)
 
 
 def _describe(row: Mapping[str, object], section: str, key: str,
@@ -809,7 +814,7 @@ def estimate_costs(bom: dict[str, Any], prices: Prices,
                         raise ValueError(f"prices.toml [{name}] {stray[0]!r} prices a solid "
                                          f"that belongs in [{owner}]; move the row there")
                     continue
-                material = row.get("structure_material")
+                material = row_trade_material(row)
                 if not bare_key_prices(name, material):
                     fields = qualifier_fields(name)
                     keys = candidate_keys(row.get(key_field),
@@ -873,7 +878,7 @@ def estimate_costs(bom: dict[str, Any], prices: Prices,
             # ``structure_material`` is absent on every BOM row but a solid's, and
             # only the solids section reads it — see ``cost_codes._solid_code``.
             code = cost_code(name, key, dict(prices.codes),
-                             material=row.get("structure_material"), row=row)
+                             material=row_trade_material(row), row=row)
             # The product the PLAN specifies for this line, where it names one — never the
             # as-bought record, which lives in costs.toml and is the estimator's to write.
             specified = specified_product(name, key, row, products)

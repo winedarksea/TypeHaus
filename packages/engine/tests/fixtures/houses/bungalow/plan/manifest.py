@@ -34,18 +34,15 @@ _library = Library(
     assemblies=_WALLS,
     door_types=lib.STANDARD_DOOR_TYPES,
     window_types=lib.WINDOW_TYPES_16_INCH_MODULE,
-    electrical_device_types=(*(t for t in lib.ALL_ELECTRICAL_DEVICE_TYPES
-                               if not t.tag.startswith("ED-T-LT-TRACK")), panel_type("ED-T-PANEL-200A"),
-                             *(t for t in LUMINAIRE_CLASSES if not t.tag.startswith("ED-T-LT-TRACK"))),
+    electrical_device_types=(*lib.ALL_ELECTRICAL_DEVICE_TYPES,
+                             panel_type("ED-T-PANEL-200A"), *LUMINAIRE_CLASSES),
     fixture_types=lib.STARTER_FIXTURE_TYPES,
     appliance_types=lib.STARTER_APPLIANCE_TYPES,
     equipment_types=(*HEAT_PUMP_TYPES, *GAS_EQUIPMENT_TYPES),
     furniture_types=lib.STARTER_FURNITURE_TYPES,
     products=(*lib.STARTER_FURNITURE_PRODUCTS, lib.TREX_ENHANCE_BASICS_PRODUCT),
     circuits=_CIRCUITS,
-    # Only the patterns this house can match (no rim band, no opening in a foundation wall).
-    transitions=tuple(t for t in GENERIC_TRANSITIONS if t.tag not in
-                      ("TR-GEN-FOUNDATION", "TR-GEN-FOUNDATION-OPENING", "TR-GEN-RIM-BAND")),
+    transitions=GENERIC_TRANSITIONS,
 )
 
 _project = Project(

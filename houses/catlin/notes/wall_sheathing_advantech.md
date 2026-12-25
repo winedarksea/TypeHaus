@@ -95,7 +95,7 @@ What a swap touches:
   Plain OSB needs none: the engine `osb` row exists (0.4 perm-in, so 0.8 perm at 1/2").
 - **What a new material must state:** `Material.structural_panel=True` (the library `osb` row
   has it; without it every wall reads "not rated" for R602.10.4), and its tag in
-  `takeoff/sheet_rips.py` `SHEET_RIP_MATERIALS` (already has `osb`).
+  `Material.sheet_stock` (the library `osb` has it).
 - **Glaser/condensation:** `building_science.condensation` reads the sheathing perm; CDX 0.6 to
   AdvanTech (authored, since unpublished) changes the walk slightly; with the foam outboard it
   was already a sealed stack, so expect small deltas, not a flip.

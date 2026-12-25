@@ -227,8 +227,7 @@ with margin — not as a reading off one datasheet.
 All three live in `library/materials/`, not in this house. They were authored here first
 and promoted the same day (CONTRIBUTING §Promotion flow): none of them carries a project
 coordinate, an owner choice or a house-specific dimension, all three are ordinary catalog
-products with stable tags — and `takeoff/finishes.py::_WASTE` is *engine* code that names
-`vinyl-sheet`, which an engine table may not do for a material only one house defines.
+products with stable tags.
 
 The Glaser walk was meant to start at the membrane, trimming the room-side gap the way it
 trims an exterior rainscreen. **It does not today**: the furring is not an AIRGAP layer, so the

@@ -101,7 +101,6 @@ def test_the_slotted_tie_takes_drag_and_wind_on_a_bond_break(catlin_brick_ctx) -
 def test_table_6_rows_are_the_published_ones() -> None:
     assert veneer_ties.TIE_TABLE_6["adjustable_slotted"] == (3000.0, 200.0, 330.0)
     assert veneer_ties.TIE_TABLE_6["adjustable_pintle"] == (2500.0, 125.0, 210.0)
-    assert veneer_ties.DETAIL_TIE_KIND == "adjustable_slotted"
 
 
 def test_a_wythe_with_no_flashing_runs_leaves_its_base_bare(catlin_brick_model_ro) -> None:
@@ -139,3 +138,17 @@ def test_the_perimeter_and_rows_are_graded(catlin_brick_model_ro) -> None:
     assert door.sill is None and door.head.stations == 7 and door.head.max_gap_in <= 36.0
     assert door.head.z_in == pytest.approx((83.0, 87.5625), abs=1e-3)
     assert door.head.row_in == pytest.approx(85.333, abs=1e-3)
+
+
+def test_a_house_that_names_no_tie_is_unknown(catlin_brick_ctx) -> None:
+    """The tie is the house's to state: without one, no product or later edition is assumed."""
+    ctx = catlin_brick_ctx
+    plan = ctx.plan
+    bare = plan.model_copy(update={"elements": {
+        storey: tuple(e for e in els if e.element_kind != "VeneerTieStandard")
+        for storey, els in plan.elements.items()}})
+    reach, _layout, force = _grade(
+        replace(ctx, plan=bare, model=replace(ctx.model, plan=bare)), 2018)
+    assert reach.result is Result.UNKNOWN and "No VeneerTieStandard" in reach.message
+    assert "Hohmann" not in reach.message + force.message
+    assert force.result is Result.UNKNOWN and "VENEER_TIE_HB_213_2X" in force.fix_hint

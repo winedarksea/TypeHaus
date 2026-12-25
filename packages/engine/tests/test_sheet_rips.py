@@ -4,13 +4,22 @@ from __future__ import annotations
 
 import pytest
 
+from typehaus.library import ALL_MATERIALS
+from typehaus.model import Material
 from typehaus.takeoff.framing import framing_takeoff, sheet_goods_takeoff
 from typehaus.takeoff.sheet_rips import (
-    SHEET_RIP_MATERIALS,
     rip_stock,
     rips_per_sheet,
     strips_for_cuts,
 )
+
+
+_LIBRARY = {material.tag: material for material in ALL_MATERIALS}
+
+
+def _rip(profile: str, tag: str | None):
+    """A tag the library does not hold stands for a house's own material."""
+    return rip_stock(profile, _LIBRARY.get(tag) or Material(tag=tag, name=tag) if tag else None)
 
 
 def test_only_a_sheet_good_is_ripped() -> None:
@@ -20,16 +29,16 @@ def test_only_a_sheet_good_is_ripped() -> None:
     rectangle. Only two of them come off a 4x8 sheet; the coil trim, the sprayed foam eave
     return, the treated furring stick and the sawn fascia are all bought by the foot.
     """
-    assert rip_stock("6x0.375 panel", "struct-1-plywood") is not None
-    assert rip_stock("0.625x0.625 panel", "cdx-plywood") is not None
-    assert rip_stock("12x5 panel", "metal-dark-exterior") is None
-    assert rip_stock("4x4 panel", "closed-cell-spray-foam") is None
-    assert rip_stock("1.5x1.5 panel", "kdat") is None
-    assert rip_stock("1.5x5.5 panel", "spf") is None
-    assert rip_stock("13.625x0.5 panel", "pvc-cellular") is None
+    assert _rip("6x0.375 panel", "struct-1-plywood") is not None
+    assert _rip("0.625x0.625 panel", "cdx-plywood") is not None
+    assert _rip("12x5 panel", "metal-dark-exterior") is None
+    assert _rip("4x4 panel", "closed-cell-spray-foam") is None
+    assert _rip("1.5x1.5 panel", "kdat") is None
+    assert _rip("1.5x5.5 panel", "spf") is None
+    assert _rip("13.625x0.5 panel", "pvc-cellular") is None
     # Not a panel at all, and a member with no material stated says nothing.
-    assert rip_stock("2x6", "struct-1-plywood") is None
-    assert rip_stock("6x0.375 panel", None) is None
+    assert _rip("2x6", "struct-1-plywood") is None
+    assert _rip("6x0.375 panel", None) is None
 
 
 def test_stiffener_thickness_reads_as_two_plies() -> None:
@@ -38,13 +47,13 @@ def test_stiffener_thickness_reads_as_two_plies() -> None:
     ``resolve/framing/roof`` authors one member per rafter end at ``2 x 23/32``, so the order
     is two pieces of 23/32" ply, not one 1-7/16" one.
     """
-    stock = rip_stock("4x1.4375 stiffener panel", "struct-1-plywood")
+    stock = _rip("4x1.4375 stiffener panel", "struct-1-plywood")
     assert stock is not None
     assert stock.plies == 2
     assert stock.sheet_thickness_in == pytest.approx(0.71875)
     assert stock.width_in == 4.0
     # A thickness that IS a stock sheet stays one ply.
-    buck = rip_stock("6x0.375 panel", "struct-1-plywood")
+    buck = _rip("6x0.375 panel", "struct-1-plywood")
     assert buck is not None and buck.plies == 1 and buck.sheet_thickness_in == 0.375
 
 
@@ -77,18 +86,10 @@ def test_crosscuts_pack_into_eight_foot_strips() -> None:
     assert strips_for_cuts([]) == 0
 
 
-def test_every_allowlisted_material_is_a_real_tag(catlin_plan) -> None:
-    """The allowlist names real material tags, or it silently stops working.
-
-    A typo here is invisible: the member simply stays on the lineal ladder and bills as
-    8-ft sticks again, which is the exact defect the allowlist exists to end. Resolved
-    against the shared library AND the house's own catalog, because a wood panel product
-    may be authored either place (``cdx-plywood`` and ``plywood-underlayment-sanded`` are
-    catlin-local; ``struct-1-plywood`` and ``osb`` are shared).
-    """
-    unknown = sorted(tag for tag in SHEET_RIP_MATERIALS
-                     if catlin_plan.library.material(tag) is None)
-    assert not unknown, unknown
+def test_a_house_panel_that_says_it_is_a_sheet_is_ripped() -> None:
+    panel = Material(tag="house-ply", name="House plywood", sheet_stock=True)
+    assert rip_stock("6x0.375 panel", panel) is not None
+    assert rip_stock("6x0.375 panel", panel.model_copy(update={"sheet_stock": False})) is None
 
 
 def test_catlin_panels_bill_once_and_by_the_sheet(catlin_model_ro) -> None:

@@ -403,7 +403,7 @@ def _moment_column_carriers(ctx: CheckContext):
     from typehaus.engineering.pier_basis import knee_braced
     from typehaus.model.floors import FloorSystem
     from typehaus.model.spatial import Roof
-    from typehaus.resolve.assembly_material import assembly_structure_material
+    from typehaus.resolve.assembly_material import structure_is_concrete
 
     posts = {e.tag: e for e in ctx.plan.all_elements() if isinstance(e, Post)}
 
@@ -412,7 +412,7 @@ def _moment_column_carriers(ctx: CheckContext):
             post = posts.get(tag)
             if post is None:
                 continue
-            if assembly_structure_material(ctx.plan, post.assembly) != "concrete":
+            if not structure_is_concrete(ctx.plan, post.assembly):
                 continue
             yield tag
 

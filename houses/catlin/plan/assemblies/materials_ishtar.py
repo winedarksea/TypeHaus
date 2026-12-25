@@ -29,7 +29,8 @@ MATERIALS_ISHTAR = [
     # want to see, and re-check against `haus render --view elevation`.
     Material(tag="glazed-lapis-brick", name="Glazed lapis-blue face brick",
              r_per_inch=0.20, density=1920.0, perm_rating=1.0, hatch="concrete",
-             color="#10386a", finish="glazed-lapis-brick",
+             color="#10386a", finish="glazed-lapis-brick", mineral_body="masonry",
+             masonry_movement=0.0009,
              source="basement south veneer, the Ishtar field (2026-08-20 to 2026-09-04) — glazed brick, 1\" airgap off the existing concrete wall; RETIRED when the wall went to one flat unglazed field, kept in the catalog as the revert target"),
     # The registers. Same glaze technology as the lapis and so the same low jitter, but it is
     # a SECOND colour on the same job: its own special-order pallet, its own lead time, and a
@@ -37,7 +38,8 @@ MATERIALS_ISHTAR = [
     # rendering one — see [wall_structure] in prices.toml.
     Material(tag="glazed-gold-brick", name="Glazed golden-yellow face brick",
              r_per_inch=0.20, density=1920.0, perm_rating=1.0, hatch="concrete",
-             color="#c08a12", finish="glazed-gold-brick",
+             color="#c08a12", finish="glazed-gold-brick", mineral_body="masonry",
+             masonry_movement=0.0009,
              source="basement south veneer, the Ishtar register bands (2026-08-20 to 2026-09-04) — glazed brick, 1\" airgap off the existing concrete wall; RETIRED with the lapis field, kept in the catalog as the revert target"),
     # THE WHOLE WALL since 2026-09-04, and unchanged as a Material: ordinary unglazed
     # buff/brown face brick, ASTM C216 Grade SW, the cheapest brick that was ever on this
@@ -57,7 +59,8 @@ MATERIALS_ISHTAR = [
     # See ui/src/three/materials.ts, kept in step by hand.
     Material(tag="brown-brick", name="Brown face brick (unglazed)",
              r_per_inch=0.20, density=1920.0, perm_rating=1.0, hatch="concrete",
-             color="#a07c5c", finish="brown-brick",
+             color="#a07c5c", finish="brown-brick", mineral_body="masonry",
+             masonry_movement=0.0009,
              source="basement south veneer over the sunken garden — the Ishtar plinth 2026-08-20, the whole field since 2026-09-04; standard unglazed ASTM C216 Grade SW face brick, no special order"),
     # cmu, grout (porch railing wythe/balcony post bases) were promoted to
     # library/materials/ (CONTRIBUTING §Promotion flow); they arrive here

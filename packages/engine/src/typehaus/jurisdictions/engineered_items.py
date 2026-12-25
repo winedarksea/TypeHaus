@@ -90,8 +90,8 @@ ROWS: tuple[ItemRow, ...] = (
              "ACI 318-19 §25.4.3", "TMS 402-22 §13.1.2.3")),
     ItemRow("veneer_anchor", "veneer_anchor",
             "The ties of an anchored masonry wythe standing past the adopted IRC tie table.",
-            "masonry veneer ties past the adopted IRC Table R703.8.4(1) — detailed to the 2024 "
-            "edition's W2.8 row, a dependency on the code in force at permit application, "
+            "masonry veneer ties past the adopted IRC Table R703.8.4(1) — detailed to a "
+            "later edition's row, a dependency on the code in force at permit application, "
             "else an R104.11 request",
             "IRC R703.8.4, Table R703.8.4(1); IRC R104.11",
             "every anchored masonry wythe in this plan is inside the adopted IRC's "

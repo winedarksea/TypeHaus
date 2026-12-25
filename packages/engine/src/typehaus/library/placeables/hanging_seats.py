@@ -15,7 +15,7 @@ HAMMOCK_CHAIR_MEDIUM = HangingSeatType(
     footprint=(inch(43.3), inch(34)), height=inch(63), plan_symbol="hammock-chair",
     mount=Mount(kind=MountKind.CEILING, elevation=inch(12)),
     rated_load_lb=360.0,
-    rated_load_source="Design basis, two occupants (catlin owner, 2026-10-05). The size "
+    rated_load_source="Design basis, two occupants (2026-10-05). The size "
                       "reference, La Siesta Habana Comfort, is rated 130 kg / 285 lb and "
                       "does not meet it; the purchased chair must state 360 lb or more",
     weight_lb=5.7, wall_clearance=inch(35.5), ground_clearance=inch(12),

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import sys
+
 import libcst as cst
 
 from typehaus.findings import SourceLoc
@@ -47,6 +49,12 @@ class Provenance:
 
     def __len__(self) -> int:
         return len(self._by_tag)
+
+
+def is_library_element(el: object) -> bool:
+    """A library preset a house lists as it is (``library/standards.py``): edited in no file."""
+    library = sys.modules.get("typehaus.library")
+    return library is not None and any(el is item for item in vars(library).values())
 
 
 def scan_provenance(

@@ -17,6 +17,7 @@ from library import (
     GWB_LINING_HALF,
     INT_2X6_PLUMBING,
     POST_DFL_NO2,
+    SILL_ON_FOUNDATION,
     SLAB_4_XPS2_POLY10_STONE4,
     ALL_MATERIALS,
 )
@@ -94,8 +95,7 @@ EXT_WALL = "HOUSE_WALL_2X6_ISS_VINYL"
 
 # A PT sill where framed walls and joists land on concrete (IRC R317.1).
 CONSTRUCTION_RULES = [
-    ConstructionRule(tag="CR-CONC-TO-FRAMED-SILL", applies_to="wall:framed_on_concrete",
-                     kind="bearing_plate", dimension=inch(1.5), takeoff_category="pt-sill-plate"),
+    SILL_ON_FOUNDATION,
     # Decision 164: 2" of FROTH-PAK in the main deck's band over the basement, left exposed
     # under ESR-3228 §4.6 (IRC R316.5.11).
     ConstructionRule(tag="CR-RIM-FOAM", applies_to="wall:rim_cavity_foam", kind="blocking",

@@ -132,17 +132,18 @@ def place_exterior_door(model, wall, opening, assembly, specification):
             length, 0, head - thickness / 2, mid, material, key))
     masonry_reveal = False
     if specification.exterior_opening_ref:
+        from typehaus.resolve.assembly_material import mineral_body
         from typehaus.resolve.construction_assemblies import _is_masonry
 
         reveal_opening = next(o for o in model.openings
                               if o.tag == specification.exterior_opening_ref)
         reveal_wall = model.wall(reveal_opening.host_wall)
         reveal_assembly = model.plan.library.resolve_assembly(reveal_wall.assembly)
-        masonry_reveal = (reveal_assembly is not None and _is_masonry(reveal_assembly)) or any(
-            layer.function == "structure" and any(
-                word in layer.material_ref for word in ("brick", "block", "cmu", "stone")
-            ) for layer in reveal_wall.depth_layers()
-        )
+        masonry_reveal = (
+            reveal_assembly is not None and _is_masonry(model.plan, reveal_assembly)
+        ) or any(layer.function == "structure"
+                 and mineral_body(model.plan, layer.material_ref) == "masonry"
+                 for layer in reveal_wall.depth_layers())
     trim_face = (faces[1] if sign > 0 else faces[0]) if masonry_reveal else clad
     if masonry_reveal and specification.exterior_return_to_reveal_back:
         # The box sides cross the veneer's cavity and stop on the back of the wythe.

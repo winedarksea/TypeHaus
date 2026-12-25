@@ -90,6 +90,7 @@ def _takeoff(house: Path | None, as_json: bool, summary: bool, csv: Path | None,
     from typehaus.takeoff.labels import LabelIndex
     from typehaus.takeoff.product_labels import product_labels
     from typehaus.takeoff.runs import run_schedule
+    from typehaus.takeoff.solid_sections import exported
     from typehaus.takeoff.tasks import level_index
 
     d = _resolve_house(house)
@@ -113,7 +114,7 @@ def _takeoff(house: Path | None, as_json: bool, summary: bool, csv: Path | None,
     payload = {"framing": dict(sorted(framing.items())),
                "framing_bom": framing_bom, "framing_by_size": framing_by_size,
                "fabricated_members": bom["fabricated_members"],
-               "structural_solids": bom["structural_solids"],
+               "structural_solids": exported(bom["structural_solids"]),
                "steel_members": bom["steel_members"],
                "reinforcement": bom["reinforcement"],
                "floor_heat": radiant, "sheet_goods": bom["sheet_goods"],

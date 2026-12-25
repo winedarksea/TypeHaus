@@ -160,9 +160,9 @@ MATERIALS: tuple[Material, ...] = (
         "Y=0.90 = #f3f3f3 as an ideal full-hiding chip; a photographed two-coat white "
         "silicate over as-cast grey loses 5-15% to mottle, thin-spot substrate bleed "
         "and matte micro-shadowing, landing near #ebe8e1 and reading very slightly "
-        "warm. #e9e6df is authored UNDER that, per houses/catlin/CLAUDE.md's rule that "
+        "warm. #e9e6df is authored UNDER that because "
         "the viewer's ambient lifts an albedo, and is deliberately the same hex as "
-        "WHITE_BRICK_STYLE's base - this house already tuned that value for a "
+        "WHITE_BRICK_STYLE's base, already tuned for a "
         "whitewashed masonry face in this renderer",
     ),
     # The SAME PRODUCT on dry-stacked segmental retaining block, split off solely so the
@@ -220,9 +220,9 @@ MATERIALS: tuple[Material, ...] = (
         "Y=0.90 = #f3f3f3 as an ideal full-hiding chip; a photographed two-coat white "
         "silicate over as-cast grey loses 5-15% to mottle, thin-spot substrate bleed "
         "and matte micro-shadowing, landing near #ebe8e1 and reading very slightly "
-        "warm. #e9e6df is authored UNDER that, per houses/catlin/CLAUDE.md's rule that "
+        "warm. #e9e6df is authored UNDER that because "
         "the viewer's ambient lifts an albedo, and is deliberately the same hex as "
-        "WHITE_BRICK_STYLE's base - this house already tuned that value for a "
+        "WHITE_BRICK_STYLE's base, already tuned for a "
         "whitewashed masonry face in this renderer. THIS TAG IS THE SRW-BLOCK VARIANT "
         "and differs from `silicate-wash-white` in appearance only - same product, same"
         " pail, same crew, same price. It also carries the SUBSTRATE WARNING that made "
@@ -288,6 +288,7 @@ MATERIALS: tuple[Material, ...] = (
         species="oak",
         finish="strip-floor",
         finish_thickness_in=0.75,
+        floor_waste_fraction=0.10,
         source="factory-sourced finish covering, not an assembly layer: thermal/vapour fields "
         "unset "
         "(no published rating located, and nothing consumes them here). "
@@ -304,14 +305,14 @@ MATERIALS: tuple[Material, ...] = (
         finish_thickness_in=0.2362,
         floating=True,
         floor_companion_refs=("lvp-underlayment",),
+        floor_waste_fraction=0.10,
         source="a white-oak-look print, 7x48 plank. "
         "finish covering over its own underlayment; thermal/vapour fields unset "
         "for the same reason as the other floor finishes. "
         "`finish_thickness_in` is 6 mm nominal — the mainstream click-lock "
         "plank, 5 mm rigid core plus a 1 mm attached IXPE pad. A separate "
         "compressible acoustic mat laid under it is NOT counted: it crushes "
-        "under load, so the plane underfoot stays the plank's own (the basis "
-        "houses/catlin/params/main_deck.py works its flush-joint case from). "
+        "under load, so the plane underfoot stays the plank's own. "
         "A house on a thicker plank has to say so",
     ),
     Material(
@@ -330,13 +331,13 @@ MATERIALS: tuple[Material, ...] = (
         finish="carpet-pile",
         finish_thickness_in=0.5,
         floor_companion_refs=("carpet-pad",),
+        floor_waste_fraction=0.10,
         source="finish covering, not an assembly layer; thermal/vapour fields unset. "
         '`finish_thickness_in` is the carpet AND its pad, 1/4" of '
         'commercial-weight cut pile over a 1/4" high-density rebond cushion. '
         "The pad is the half that is a judgement: carpet-council guidance caps "
         'stair cushion at 3/8" because a thicker one rolls the nosing '
-        'underfoot, and 1/4" is the safe end of that. Selected 2026-09-11 '
-        "for catlin's ST-B2M and taken as the house default",
+        'underfoot, and 1/4" is the safe end of that.',
     ),
     Material(
         tag="carpet-pad",
@@ -353,6 +354,7 @@ MATERIALS: tuple[Material, ...] = (
         color="#dfe3e5",
         finish_thickness_in=0.5,
         floor_companion_refs=("tile-uncoupling-membrane",),
+        floor_waste_fraction=0.15,  # every perimeter cut is scrap, plus breakage
         source="finish covering, not an assembly layer; thermal/vapour fields unset. "
         "`finish_thickness_in` is a nominal whole tray over the subfloor — tile, "
         'thinset beds and a 1/8" uncoupling membrane — because a room names '
@@ -365,6 +367,7 @@ MATERIALS: tuple[Material, ...] = (
         hatch="concrete",
         color="#b3b1ad",
         coating=True,
+        floor_waste_fraction=0.0,  # ordered by coverage rate
         source="a sealer on the slab rather than a covering over it — it adds no "
         "thickness, so it is billed by area and carries no thermal fields",
     ),
@@ -374,6 +377,7 @@ MATERIALS: tuple[Material, ...] = (
         hatch="concrete",
         color="#c2c0bb",
         coating=True,
+        floor_waste_fraction=0.0,
         source="a mechanical grind (4-6 passes) plus densifier and guard on the cast "
         "cap itself, not a covering over it — no thickness, so no thermal or "
         "vapour fields; distinct from `sealed-concrete`, which is a roll-on "
@@ -402,6 +406,7 @@ MATERIALS: tuple[Material, ...] = (
         color="#bfbdb6",
         coating=True,
         finish="matte-2k-pu",
+        floor_waste_fraction=0.0,
         source="a resinous floor on the cast cap itself: diamond grind to ICRI CSP "
         "2-3, a moisture-mitigating primer, and a matte two-component "
         "aliphatic polyurethane topcoat, roller-applied. No thickness, so no "
@@ -415,6 +420,7 @@ MATERIALS: tuple[Material, ...] = (
         hatch="membrane",
         color="#54585c",
         finish_thickness_in=0.3125,
+        floor_waste_fraction=0.10,
         source="finish covering, not an assembly layer; thermal/vapour fields unset. "
         "`finish_thickness_in` is 8 mm, the stock roll thickness this class of "
         'flooring is sold in for a home gym; 3/8" and 1/2" rolls exist for '
@@ -434,6 +440,7 @@ MATERIALS: tuple[Material, ...] = (
         finish="veined-marble",
         finish_thickness_in=0.120,
         base_detail="integral_cove",
+        floor_waste_fraction=0.12,  # the flash cove and twice-scribed seams
         source="finish covering, not an assembly layer; thermal/vapour fields unset. "
         "Tarkett Home First Class, Monaco Calacatta (TK1387071) or equal: 120 mil "
         "total, 16 mil urethane wear layer, 12' wide rolls, glue-down or loose-lay. "

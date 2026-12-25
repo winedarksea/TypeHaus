@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from typehaus.engineering.registry import EngineeringContext
 from typehaus.engineering.retaining_basis import _structure_thickness_in
+from typehaus.resolve.assembly_material import is_concrete
 
 
 def _bridges(edges: list[tuple[str, str, str]]) -> set[str]:
@@ -143,7 +144,7 @@ def _verify(ctx: EngineeringContext, ref: str, members: list) -> list[str]:
         assembly = ctx.plan.library.resolve_assembly(wall.assembly)
         if assembly is not None and not any(
                 layer.function is LayerFunction.STRUCTURE
-                and "concrete" in (layer.material_ref or "")
+                and is_concrete(ctx.plan, layer.material_ref)
                 for layer in assembly.layers):
             missing.append(f"a cast-concrete STRUCTURE layer on {wall.tag} — its structure "
                            f"layer is not concrete, so the corners cannot be cast continuous")

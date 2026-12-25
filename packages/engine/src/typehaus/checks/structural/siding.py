@@ -22,6 +22,7 @@ from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.checks.structural.siding_wind import MAX_MEAN_ROOF_HEIGHT_FT, required_psf
 from typehaus.findings import Finding, Result, not_applicable
 from typehaus.model.enums import LayerFunction
+from typehaus.resolve.assembly_material import mineral_body
 
 _CID = "structural.siding_attachment"
 _CODE = "IRC R703.11.1 / CertainTeed CTS205"
@@ -97,7 +98,8 @@ def siding_attachment(ctx: CheckContext) -> list[Finding]:
     for tag in sorted({w.assembly for w in ctx.model.walls if not w.is_foundation}):
         assembly = library.resolve_assembly(tag)
         clad = hung_lap_siding(assembly.layers) if assembly else None
-        if clad is None:
+        # Masonry over an air gap is laid and tied, never nailed: the veneer checks' subject.
+        if clad is None or mineral_body(ctx.plan, assembly.layers[clad].material_ref):
             continue
         material = library.material(assembly.layers[clad].material_ref)
         read = siding_penetration_in(assembly, material) if material else None

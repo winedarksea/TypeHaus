@@ -37,6 +37,11 @@ from typehaus.library.hardware.braces import (
     APVKB_KNEE_BRACE,
     LAPPED_BRACE_BOLT,
 )
+from typehaus.library.hardware.concrete_ties import (
+    HETA20Z_1PLY_EMBEDDED_BEAM_ANCHOR,
+    HETA20Z_EMBEDDED_BEAM_ANCHOR,
+    HGAM10_MASONRY_GUSSET,
+)
 from typehaus.library.hardware.diaphragm import (
     LS30Z_DIAPHRAGM_BLOCKING_END_TIE,
     LTP4Z_LATERAL_TIE_PLATE,
@@ -68,9 +73,6 @@ from typehaus.library.hardware.roof_ties import (
     H25A_HURRICANE_TIE,
     H25ASS_HURRICANE_TIE,
     H25AZ_HURRICANE_TIE,
-    HETA20Z_1PLY_EMBEDDED_BEAM_ANCHOR,
-    HETA20Z_EMBEDDED_BEAM_ANCHOR,
-    HGAM10_MASONRY_GUSSET,
     LS30_GABLE_END_TIE,
     LSTA18_RIDGE_PLATE_STRAP,
     LTP4_GABLE_TRUSS_ANCHOR,

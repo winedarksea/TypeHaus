@@ -164,7 +164,7 @@ def _roof_frames(ctx: EngineeringContext) -> RoofFrames:
     from typehaus.model.elements import Wall
     from typehaus.model.spatial import Roof
     from typehaus.model.structure import Post
-    from typehaus.resolve.assembly_material import assembly_structure_material
+    from typehaus.resolve.assembly_material import structure_is_concrete
 
     posts = {e.tag: e for e in ctx.plan.all_elements() if isinstance(e, Post)}
     winds = roof_winds(ctx)
@@ -186,8 +186,7 @@ def _roof_frames(ctx: EngineeringContext) -> RoofFrames:
         # `pinned_pier_poles` and `structural.column_base` (decision 16, 2026-11-22).
         columns = sorted({t for beam in beams for t in beam.bearing_refs or ()
                           if t in posts
-                          and assembly_structure_material(
-                              ctx.plan, posts[t].assembly) == "concrete"})
+                          and structure_is_concrete(ctx.plan, posts[t].assembly)})
         if not columns:
             continue
         if knee_braced(ctx.plan, {*columns, *(b.tag for b in beams), roof.tag}):
@@ -274,14 +273,14 @@ def _pinned_piers(ctx: EngineeringContext, posts: dict[str, Any],
     """
     from typehaus.engineering.pier_basis import _round_size
     from typehaus.model.structure import Pad
-    from typehaus.resolve.assembly_material import assembly_structure_material
+    from typehaus.resolve.assembly_material import structure_is_concrete
 
     out: dict[str, tuple[float, float, str]] = {}
     for post in wind.pinned:
         pier = posts.get(post.below or "")
         if pier is None or pier.height is None:
             continue
-        if assembly_structure_material(ctx.plan, pier.assembly) != "concrete":
+        if not structure_is_concrete(ctx.plan, pier.assembly):
             continue
         pad = ctx.plan.by_tag(pier.supported_by or "")
         size = _round_size(pier.size)

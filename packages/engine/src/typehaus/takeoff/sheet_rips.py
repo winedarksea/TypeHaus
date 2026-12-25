@@ -16,10 +16,8 @@ the 12 that 48/4 promises.
 Only a member that really is cut from a wood structural panel comes here. A metal coil trim
 band, a spray-foam eave return and a KDAT furring stick are all spelled as ``panel``
 profiles too (the profile grammar describes a swept rectangle, not a product), and every one
-of them is genuinely bought by the lineal foot. :data:`SHEET_RIP_MATERIALS` is the
-allowlist that separates the two, and it names ``library/materials/`` tags rather than
-guessing from substrings in them — "plywood" appears in ``plywood-subfloor`` and in nothing
-that would tell you ``osb`` is the same kind of purchase.
+of them is genuinely bought by the lineal foot. ``Material.sheet_stock`` separates the two:
+a material has to say it is a sheet, because the answer picks the section it bills in.
 """
 
 from __future__ import annotations
@@ -33,6 +31,7 @@ from typing import TYPE_CHECKING
 from typehaus.resolve.framing.profiles import _RE_PANEL
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
+    from typehaus.model.materials import Material
     from typehaus.resolve.model import FramedMember
 
 #: Sheet stock everything here is ripped from: 4 ft x 8 ft, the only size a residential
@@ -60,25 +59,6 @@ _SHEET_THICKNESS_IN: tuple[float, ...] = (
 #: thickness rather than inventing a build-up nobody drew.
 _MAX_PLIES = 4
 
-#: Materials whose panel-profile members are cut from a 4x8 sheet, by ``library/materials/``
-#: tag. Everything else that wears a ``panel`` profile — ``metal-dark-exterior`` coil trim,
-#: ``closed-cell-spray-foam`` eave returns, ``pvc-cellular`` soffit, ``kdat`` furring,
-#: ``board-batten-24``/``pbr-panel-26`` cladding bands — is bought by the lineal foot or the
-#: square foot and stays on the lineal ladder where its price row already is.
-#:
-#: It is an ALLOWLIST, and deliberately: routing a member here changes the section it bills
-#: in and therefore the price table it joins, so a material has to be *known* to be sheet
-#: stock, not merely un-recognised.
-SHEET_RIP_MATERIALS = frozenset({
-    "struct-1-plywood",
-    "cdx-plywood",
-    "osb",
-    "zip-sheathing",
-    "zip-r",
-    "plywood-subfloor",
-    "plywood-underlayment-sanded",
-})
-
 
 @dataclass(frozen=True)
 class RipStock:
@@ -90,14 +70,14 @@ class RipStock:
     width_in: float
 
 
-def rip_stock(profile: str, material: str | None) -> RipStock | None:
+def rip_stock(profile: str, material: Material | None) -> RipStock | None:
     """The sheet a panel member is ripped from, or ``None`` if it is not a sheet good.
 
     ``None`` is the answer for every non-panel profile and for a panel profile whose
-    material is not in :data:`SHEET_RIP_MATERIALS` — the coil, the foam and the treated
-    stick, each of which orders by the foot.
+    material is not ``sheet_stock`` — the coil, the foam and the treated stick, each of
+    which orders by the foot.
     """
-    if not material or material not in SHEET_RIP_MATERIALS:
+    if material is None or not material.sheet_stock:
         return None
     match = _RE_PANEL.match(profile)
     if match is None:
@@ -107,7 +87,7 @@ def rip_stock(profile: str, material: str | None) -> RipStock | None:
     if width_in <= 0.0 or thickness_in <= 0.0 or width_in > SHEET_WIDTH_IN:
         return None
     plies, sheet_thickness_in = _plies(thickness_in)
-    return RipStock(material, sheet_thickness_in, plies, width_in)
+    return RipStock(material.tag, sheet_thickness_in, plies, width_in)
 
 
 def _plies(thickness_in: float) -> tuple[int, float]:

@@ -105,15 +105,15 @@ def _tied_decks(ctx: EngineeringContext) -> list[Any]:
     from typehaus.model.elements import Wall
     from typehaus.model.floors import FloorSystem
     from typehaus.model.structure import Beam, Post
-    from typehaus.resolve.assembly_material import assembly_structure_material
+    from typehaus.resolve.assembly_material import structure_is_concrete
 
     def relieves(deck: Any) -> bool:
         beams = [b for b in (ctx.plan.by_tag(t) for t in deck.joists.bearing_refs or ())
                  if isinstance(b, Beam)]
         under = [ctx.plan.by_tag(t) for b in beams for t in b.bearing_refs or ()]
         return (not any(isinstance(e, Wall) for e in under)
-                and any(isinstance(e, Post) and assembly_structure_material(
-                    ctx.plan, e.assembly) == "concrete" for e in under))
+                and any(isinstance(e, Post) and structure_is_concrete(ctx.plan, e.assembly)
+                        for e in under))
 
     return sorted((e for e in ctx.plan.all_elements()
                    if isinstance(e, FloorSystem) and e.service == "deck"

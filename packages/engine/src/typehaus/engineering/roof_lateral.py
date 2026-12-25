@@ -202,7 +202,7 @@ def pinned_posts(ctx: EngineeringContext, beams: list[Any],
                  pressure_psf: float) -> list[PinnedPost]:
     """Every non-concrete post a bearing beam names, less those framed into a wall."""
     from typehaus.model.structure import Post
-    from typehaus.resolve.assembly_material import assembly_structure_material
+    from typehaus.resolve.assembly_material import structure_is_concrete
 
     out: list[PinnedPost] = []
     seen: set[str] = set()
@@ -211,7 +211,7 @@ def pinned_posts(ctx: EngineeringContext, beams: list[Any],
             post = ctx.plan.by_tag(ref)
             if not isinstance(post, Post) or ref in seen or post.height is None:
                 continue
-            if assembly_structure_material(ctx.plan, post.assembly) == "concrete":
+            if structure_is_concrete(ctx.plan, post.assembly):
                 continue
             if getattr(post, "within_wall", None):
                 continue

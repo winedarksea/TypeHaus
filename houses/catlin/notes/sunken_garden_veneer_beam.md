@@ -1082,7 +1082,7 @@ it, and the study that tested it with common flashings (McGinley and Borchelt, "
 Clay Brick Walls", TMS Journal 9(2), 1991, DOI 10.70803/001c.141510) is paywalled (abstract only);
 a 2025 Canadian masonry symposium paper puts clay-brick friction at about 0.25 to over 1.0 with design
 standards at about 0.25-0.45 (a search summary, unverified). So the row is **UNKNOWN naming that input**
-(`veneer_ties.FRICTION_BRICK_ON_FLASHING`), with the bound printed. Over 0.38, the options are the
+(`VeneerTieStandard.friction_on_flashing`), with the bound printed. Over 0.38, the options are the
 slotted tie (a Table 6 row, a tie-type swap) or 12" stud bays (2 sf a tie, 1.22).
 
 **The perimeter (verifier defect).** R703.8.4.1.1 takes ties around the WHOLE perimeter, within 12" and
@@ -1123,7 +1123,7 @@ sheathing to seat in the stud. HDG (ASTM A153 B2) is the stock finish; stainless
 UPPER BOUND, unverified (no maker publishes it; McGinley and Borchelt, TMS J. 9(2), 1991, was not opened):
 1.0 x 49.3 = **49.3 lb**; together **182.4 lb of 200: d/c 0.91** (design strength 330). PASS without a
 sourced friction. It is over decision 30's 0.85 cost-review trigger, printed, not a limit (the product's own
-working load is 235 lb or more). A sourced friction replaces the bound (`veneer_ties.FRICTION_BRICK_ON_FLASHING`).
+working load is 235 lb or more). A sourced friction replaces the bound (`VeneerTieStandard.friction_on_flashing`).
 
 **The flashing is Type 316 stainless** (`stainless-steel-flashing`, `plan/veneer_materials.py`; the court's salt:
 the house's standoff shims and screws are 316 for the same reason). Stainless and galvanized stay out of one

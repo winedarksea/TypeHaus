@@ -1,9 +1,10 @@
-"""Concrete foundation walls, per IRC Table R404.1.2."""
+"""Foundation walls: cast concrete per IRC Table R404.1.2, and grouted block."""
 
 from __future__ import annotations
 
 from typehaus.library.assemblies._layers import (
     CONCRETE_BEARING,
+    MASONRY_BEARING,
 )
 from typehaus.model import (
     Assembly,
@@ -11,6 +12,7 @@ from typehaus.model import (
     ControlLayer,
     Layer,
     LayerFunction,
+    MasonrySpec,
     inch,
 )
 
@@ -73,6 +75,23 @@ FOUNDATION_WALL_12_INT = Assembly(
     ),
     interfaces=(CONCRETE_BEARING,),
     source=_R404_SOURCE + "; 12 in. reads NR (no vertical reinforcement required)",
+)
+
+# A grouted block wall for a crawl space or a frost stem, waterproofed on the earth side. Its
+# table is the masonry one, not R404.1.2(8): the house reads its own row for height and fill.
+FOUNDATION_WALL_CMU_8 = Assembly(
+    tag="FOUNDATION_WALL_CMU_8",
+    layers=(
+        Layer(name="cmu", material_ref="cmu", thickness=inch(7.625),
+              function=LayerFunction.STRUCTURE,
+              masonry=MasonrySpec(unit_size="8x8x16 CMU", coursing=inch(8.0), core_fill=True)),
+        Layer(name="waterproofing", material_ref="waterproofing-spray", thickness=inch(0.04),
+              function=LayerFunction.MEMBRANE,
+              control={ControlLayer.AIR, ControlLayer.WATER}),
+    ),
+    interfaces=(MASONRY_BEARING,),
+    source="8 in. nominal block, 7 5/8 in. actual, every cell grouted; 40 mil polymer-modified "
+           "asphalt waterproofing (Minn. R. 1309.0406 subp. 2 item 5)",
 )
 
 # Below-grade envelope cores, interior→exterior from the pour outward: whatever is inboard

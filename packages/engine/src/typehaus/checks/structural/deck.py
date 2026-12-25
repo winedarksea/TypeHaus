@@ -910,7 +910,7 @@ def _self_weight_ft2(ctx: CheckContext, post: Post, pad: Pad, area_ft2: float) -
     """
     from typehaus.engineering.pier_basis import post_section
     from typehaus.engineering.soil import displaced_soil_credit_lb
-    from typehaus.resolve.assembly_material import assembly_structure_material
+    from typehaus.resolve.assembly_material import structure_is_concrete
 
     depth_ft = pad.thickness.inches / 12.0
     weight = area_ft2 * depth_ft * _CONCRETE_UNIT_WEIGHT_PCF
@@ -919,7 +919,7 @@ def _self_weight_ft2(ctx: CheckContext, post: Post, pad: Pad, area_ft2: float) -
     if section is not None and post.height is not None:
         side, round_section = section
         face_in2 = math.pi * (side / 2.0) ** 2 if round_section else side ** 2
-        concrete = assembly_structure_material(ctx.plan, post.assembly) == "concrete"
+        concrete = structure_is_concrete(ctx.plan, post.assembly)
         density = _CONCRETE_UNIT_WEIGHT_PCF if concrete else _WOOD_UNIT_WEIGHT_PCF
         weight += (face_in2 / 144.0) * (post.height.inches / 12.0) * density
     return weight / DECK_TOTAL_LOAD_PSF

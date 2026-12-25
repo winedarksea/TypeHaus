@@ -47,7 +47,7 @@ MASA_MUDSILL_ANCHOR = StructuralHardware(
         lateral_f1_lb=1475.0,
         lateral_f2_lb=1095.0,
         load_duration_factor=1.6,
-        species="DF/SP or better — §3.2.3 requires assigned SG >= 0.50; catlin's SPF "
+        species="DF/SP or better — §3.2.3 requires assigned SG >= 0.50; SPF "
                 "sill plates are SG 0.42 and these values do not apply to them unreduced",
         fasteners="(3) 0.148 x 1-1/2 in into the sides + (6) 0.148 x 1-1/2 in into the top, "
                   "9 per anchor (C-C-2026 p.34; was read as 3 per side leg, 12), strap cast "
@@ -83,9 +83,8 @@ STHD14RJ_STRAP_HOLDOWN = StructuralHardware(
     model="STHD14RJ",
     source="Simpson Strong-Tie STHD14RJ — the 39-5/8\" strap of the STHD14 (26-1/8\"), cast "
            "14\" into the concrete and nailed up PAST the floor band into the studs above. "
-           "The RJ length is the whole reason this part is here: catlin's main-floor braced "
-           "wall panels stand on a floor deck over the basement wall, and the standard strap "
-           "does not reach them",
+           "It is for a braced wall panel standing on a floor deck over "
+           "the foundation wall, which the standard strap does not reach",
     # Table 1 publishes ONE set of wood-side values per model, shared by STHD14 and
     # STHD14RJ (the rows are paired "STHD14/STHD14RJ"); only the strap length differs.
     # The 8" stem-wall rows are the ones read: catlin's basement wall is 8" nominal.
@@ -103,7 +102,7 @@ STHD14RJ_STRAP_HOLDOWN = StructuralHardware(
         # rather than left None so nothing downstream re-applies a duration increase.
         load_duration_factor=1.6,
         species="sawn lumber SG >= 0.42 by Table 1 footnote 8 (the nail counts are set at "
-                "0.42), which is the SPF this house frames — but §3.2.3 of the same report "
+                "0.42), which is SPF — but §3.2.3 of the same report "
                 "says SG >= 0.50. The report contradicts itself and the conflict is recorded "
                 "rather than resolved; at 4,410 lbf against an 800 lbf requirement the "
                 "margin swallows any species derate either reading would impose",
@@ -135,7 +134,7 @@ STHD14_STRAP_HOLDOWN = StructuralHardware(
     model="STHD14",
     source="Simpson Strong-Tie STHD14 — the 26-1/8\" strap, cast 14\" into the pour and "
            "nailed straight up into the studs where the wall bears on the concrete with no "
-           "floor band between (catlin's garage, on its ICF stem)",
+           "floor band between (a wall on a stem)",
     allowable=AllowableLoads(
         uplift_lb=3065.0,
         # ESR-2920 §4.1.1 says the tabulated loads are ASD and already include the NDS
@@ -176,8 +175,8 @@ DTT2Z_FLOOR_TIE = StructuralHardware(
         uplift_lb=1825.0,
         load_duration_factor=1.6,
         species="sawn or engineered lumber, SG >= 0.50 (§3.2.2) — DF-L or SP. ESR-2330 "
-                "publishes NO SPF column, and this house frames SPF (SG 0.42): the two "
-                "corner posts this part lands on are specified DF-L for that reason",
+                "publishes NO SPF column (SG 0.42), so the "
+                "post this part lands on has to be DF-L or SP",
         fasteners="8 - SDS 1/4 x 1-1/2 in screws into a member at least 1-1/2 in thick and "
                   "3-1/2 in wide (footnote 6), plus the supplied F844 plate washer under the "
                   "nut (footnote 1). The 1/2 in ASTM A307/A36/F1554 rod and its anchorage are "
@@ -257,7 +256,7 @@ CS16_COIL_STRAP = StructuralHardware(
                   "1,890 lbf at 20-10d x 2-1/2 common, 1,725 lbf at 22-8d common, steel "
                   "strength 1,705 lbf, all at SG >= 0.50 (footnote 2). No single value is "
                   "recorded because the allowable is selected by a nail count this model "
-                  "does not track, and the species basis is SG 0.50 against this house's SPF"),
+                  "does not track, and the species basis is SG 0.50, not SPF's 0.42"),
     ),
 )
 
@@ -269,7 +268,7 @@ MSTC52_FLOOR_STRAP = StructuralHardware(
     model="MSTC52",
     source="Simpson Strong-Tie MSTC52 (strongtie.com/mstc) — straight strap nailed to the "
            "jamb studs above and below a floor band; Simpson's floor-to-floor table allows "
-           "up to 18 in clear span. Catlin's band is about 13-1/2 in, leaving ~19 in a side",
+           "up to 18 in clear span. A 13-1/2 in band leaves ~19 in a side",
     # Like CS16: the allowable is set by the nails actually driven (ESR-2105), and the model
     # carries no nail count, so no number is recorded.
     allowable=AllowableLoads(

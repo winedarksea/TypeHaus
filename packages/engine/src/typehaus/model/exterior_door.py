@@ -75,13 +75,13 @@ class ExteriorDoorCatalogInstallation(HausModel):
     sill_extender_depth: Length = inch(0)
     sill_extender_height: Length = inch(0)
     sill_extender_slope_degrees: float = Field(default=5, gt=0, lt=45)
-    pan_product: str = "SureSill 4-9/16 inch sloped sill pan, 80 inch complete pack"
-    pan_source_url: str = "https://www.suresill.com/faq"
-    approach_source_url: str = "https://wahoobuildingproducts.com/ariddek-installation-guide/"
-    head_source_url: str = "https://www.suresill.com/product/headflash"
-    transition_source_url: str = (
-        "https://www.tremcosealants.com/resource/download/Proglaze_ETA_System_1_AI.pdf"
-    )
+    # The products bought with the sill and where each was read: ``None`` is not chosen, UNKNOWN.
+    # ``library/exterior_doors.py`` offers a set.
+    pan_product: str | None = None
+    pan_source_url: str | None = None
+    approach_source_url: str | None = None
+    head_source_url: str | None = None
+    transition_source_url: str | None = None
     # Design envelopes pending installed sections; these are not certified product dimensions.
     stock_head_flashing: bool = True
     head_cap_depth: Length = inch(1.375)
@@ -171,8 +171,7 @@ class ExteriorDoorCatalogInstallation(HausModel):
     receiver_depth: Length = inch(1.375)
     receiver_diameter: Length = inch(0.625)
     receiver_station: Length = inch(1.0)
-    receiver_source: str = ("Endura Flip-Lever astragal field instructions #211159-FL-I-FP, "
-                            "step 1d (Z-adjustable cap sill): 5/8 in hole at least 1-3/8 in deep")
+    receiver_source: str | None = None
     # A digitized outline's height accuracy: a hole within it of the body's underside is in.
     outline_tolerance: Length = inch(0.1)
 

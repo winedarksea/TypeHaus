@@ -863,6 +863,17 @@ The engineer's fee is plausibly already inside `permits-design-testing-and-insur
 
 ---
 
+## 9. What the panel weighs
+
+BBD75 Install Guide 10/2025 p. 13, section properties, 24 ga at 12": **2.00 psf** =
+2.00 x 4.8824 = 9.765 kg/m2. The layer's 3/4" is the rib depth, not a depth of steel: weighed as
+solid steel it read 0.01905 m x 7800 = 148.6 kg/m2 = 30.4 psf. On W-A-N1, 10.29' high:
+
+    before  30.43 x 10.29 = 313.2 plf of panel      wall line 403.9 plf
+    after    2.00 x 10.29 =  20.6 plf of panel      wall line 403.9 - 292.6 = 111.2 plf
+
+The north and south walls' line loads fall by that much; no header, pier or beam verdict moves.
+
 ## Sources
 
 Every standard and document this note rests on, collected from the citations above.

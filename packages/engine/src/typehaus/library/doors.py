@@ -148,6 +148,8 @@ STANDARD_DOOR_TYPES = (
     ),
     DoorType(tag="DT-INT-SWING24", width=ft(2), height=ft(6, 8),
              leaf_thickness=_HC, source=_STANDARD_SOURCE),
+    DoorType(tag="DT-INT-SWING28", width=ft(2, 4), height=ft(6, 8),
+             leaf_thickness=_HC, source=_STANDARD_SOURCE),
     DoorType(tag="DT-INT-SWING30", width=ft(2, 6), height=ft(6, 8),
              leaf_thickness=_HC, source=_STANDARD_SOURCE),
     DoorType(tag="DT-INT-SWING32", width=ft(2, 8), height=ft(6, 8),
@@ -176,6 +178,10 @@ STANDARD_DOOR_TYPES = (
         leaf_thickness=_HC,
         source=_STANDARD_SOURCE,
     ),
+    *(DoorType(tag=f"DT-INT-BIFOLD{width}", width=inch(width), height=ft(6, 8),
+               operation="bifold", function="closet", leaf_thickness=_HC,
+               source=_STANDARD_SOURCE)
+      for width in (24, 30, 36)),
     DoorType(
         tag="DT-INT-BIFOLD56",
         width=ft(4, 8),

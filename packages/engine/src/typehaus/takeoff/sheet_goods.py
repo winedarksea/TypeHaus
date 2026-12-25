@@ -201,10 +201,11 @@ def sheet_goods_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
     # and cut up, which is a different order and (until this existed) was billed as 8-ft
     # STICKS of a profile no lumber yard has ever stocked. ``framing_takeoff`` drops exactly
     # this set, so nothing is billed twice.
+    materials = {material.tag: material for material in model.plan.library.materials}
     rips = [(member, stock, member.length_m * _M_TO_FT)
             for member in (*model.all_members(), *ceiling_lining_members(model))
             if member.category != "stair_subdeck"
-            and (stock := rip_stock(member.profile, member.material)) is not None]
+            and (stock := rip_stock(member.profile, materials.get(member.material))) is not None]
     return sorted(rows + rip_sheet_rows(rips),
                   key=lambda row: (str(row["scope"]), str(row["material"]),
                                    float(str(row["thickness_in"]))))

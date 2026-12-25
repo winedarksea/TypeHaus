@@ -446,8 +446,8 @@ def slab_thickness_matches_assembly(ctx: CheckContext) -> list[Finding]:
 
 
 # The finishes that are a treatment OF a concrete surface rather than a covering laid over
-# whatever is underneath. Kept here beside the rule that needs it, the way
-# ``takeoff/finishes.py::_WASTE`` keeps its own table: ``Material`` has no substrate field,
+# whatever is underneath. Kept here beside the rule that needs it:
+# ``Material`` has no substrate field,
 # and adding one would be a schema change carrying a fact only this check reads.
 _CONCRETE_FINISHES = {"sealed-concrete", "polished-concrete", "coated-concrete"}
 

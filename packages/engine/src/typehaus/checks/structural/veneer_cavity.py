@@ -11,19 +11,20 @@ vertically.
 
 **Past every row the adopted edition publishes** the wythe is beyond the prescriptive path:
 reported through ``veneer_anchor/<wythe>``, the dated dependency that names what has to
-happen instead (decision 10: the ties are detailed to the 2024 IRC's W2.8 row, so the permit
-application waits for Minnesota's 2024-based code, with an R104.11 request as the fallback).
+happen instead: the house's ``VeneerTieStandard`` may detail the ties to a later edition's row,
+and the permit application then waits for a code based on it, with an R104.11 request as the
+fallback.
 Never a silent FAIL.
 
 **Where the ties land** (``veneer_tie_layout``): on studs, never into a concrete stretch, each
 within the 2.67 sf (or 2 sf) a tie carries and within 12" of an opening over 16" (R703.8.4.1.1).
-**What they must take (owner, G8: a bond break at the base, an adjustable slotted tie):** the
-wythe stands on flashing over the court's beam, so the court slides under it and each tie carries
+**What they must take**, by the ``VeneerTieStandard``'s own Table 6 row (none is UNKNOWN): the
+wythe stands on flashing over its support, so the support slides under it and each tie carries
 only friction drag, mu x the wythe's weight / the tie count, in both directions of movement, with
-wind (TN 3C's tributary method, 2.5 p At for the slotted tie's 3,000 lb/in) against TMS 402-22
-Table 6's 200 lb. The friction is a stated upper bound of 1.0 (unverified) until one is sourced
-(``veneer_ties.FRICTION_BRICK_ON_FLASHING``); FAIL with no bond break (the ties would take
-stiffness x the court's closure).
+wind (TN 3C's tributary method, 2.5 p At for a slotted tie's 3,000 lb/in) against TMS 402-22
+Table 6. The friction is a stated upper bound of 1.0 (unverified) until one is sourced
+(``VeneerTieStandard.friction_on_flashing``); FAIL with no bond break (the ties would take
+stiffness x the support's closure).
 
 Oracle: ``houses/catlin/notes/sunken_garden_veneer_beam.md`` §6k, reproduced by
 ``tests/test_veneer_cavity.py``.
@@ -36,7 +37,9 @@ from typing import Any
 from typehaus import veneer_tie_layout, veneer_ties, wind
 from typehaus.checks._authoring import engineered
 from typehaus.checks.registry import CheckContext, Tier, check
+from typehaus.checks.structural._veneer import ungraded_masonry_cladding
 from typehaus.findings import Finding, failed, not_applicable, passed, unknown
+from typehaus.model.veneer_tie import VeneerTieStandard
 
 _ID = "structural.veneer_cavity_width"
 _CODE = "IRC R703.8.4, R703.8.4.1, R703.8.4.1.1, Table R703.8.4(1)"
@@ -59,6 +62,18 @@ def _spacing(pressure: float | None) -> str:
            else f"ASD wall pressure {pressure:.1f} psf")
     return (f"one tie per {area:g} sf ({why}), at most {veneer_ties.TIE_SPACING_H_IN:g}\" "
             f"o.c. horizontally and {veneer_ties.TIE_SPACING_V_IN:g}\" vertically")
+
+
+def _detailed_to(tie: VeneerTieStandard | None, reach_in: float) -> str:
+    if tie is None:
+        return "No VeneerTieStandard names the tie and the edition's row it is detailed to"
+    row = veneer_ties.covering_row(tie.detail_irc_year, reach_in)
+    if row is None:
+        return f"No row of the {tie.detail_irc_year} IRC it is detailed to covers it either"
+    return (f"Detailed to the {tie.detail_irc_year} IRC row ({row.tie}, "
+            f"{row.max_to_backing_in:g}\" max): the permit application waits for a "
+            f"{tie.detail_irc_year}-based code to be adopted, else an R104.11 request. "
+            f"{tie.detail}")
 
 
 def _grade(ctx: CheckContext, wythe: Any, pressure: float | None) -> Finding:
@@ -86,16 +101,12 @@ def _grade(ctx: CheckContext, wythe: Any, pressure: float | None) -> Finding:
     row = veneer_ties.covering_row(year, reach.to_structure_in)
     if row is None:
         widest = rows[-1]
-        detail = veneer_ties.covering_row(veneer_ties.DETAIL_EDITION,
-                                          reach.to_structure_in)
+        tie = veneer_ties.tie_standard(ctx.model)
         return engineered(
             ctx, _ID, f"veneer_anchor/{wythe.tag}",
             f"{head}: past every row of Table R703.8.4(1) as adopted ({edition}; widest "
             f"{widest.tie}, {widest.max_to_backing_in:g}\"), so the ties are beyond the "
-            f"prescriptive path. Detailed to the {veneer_ties.DETAIL_EDITION} IRC row "
-            f"({detail.tie if detail else 'none covers it'}, {detail.max_to_backing_in:g}\" "
-            f"max): the permit application waits for Minnesota's {veneer_ties.DETAIL_EDITION}"
-            f"-based code, else an R104.11 request. {veneer_ties.TIE_DETAIL}",
+            f"prescriptive path. {_detailed_to(tie, reach.to_structure_in)}",
             tags, code=_CODE)
     return passed(_ID, f"{head}: {row.tie}, at most {row.max_to_backing_in:g}\" to the "
                        f"backing ({edition} Table R703.8.4(1)); {_spacing(pressure)}",
@@ -156,7 +167,12 @@ def _force(ctx: CheckContext, wythe: Any, pressure: float | None, lay: Any) -> F
     if lay is None or pressure is None:
         return None
     tags = (wythe.tag,)
-    k, allow, design = veneer_ties.TIE_TABLE_6[veneer_ties.DETAIL_TIE_KIND]
+    tie = veneer_ties.tie_standard(ctx.model)
+    if tie is None:
+        return unknown(_ID, f"{wythe.tag}: no VeneerTieStandard names its tie, so what each one "
+                            f"carries is not graded", tags, code=_CODE,
+                       fix="author a VeneerTieStandard (library VENEER_TIE_HB_213_2X)")
+    k, allow, design = veneer_ties.TIE_TABLE_6[tie.kind]
     factor = (veneer_ties.TIE_FORCE_FACTOR_SOFT if k <= 2500.0
               else veneer_ties.TIE_FORCE_FACTOR_STIFF)
     closure = max((ls.demand for key in ctx.engineering
@@ -176,7 +192,7 @@ def _force(ctx: CheckContext, wythe: Any, pressure: float | None, lay: Any) -> F
     if closure is not None and (not runs or bare > 1.0):
         return failed(
             _ID, f"{wythe.tag}: no bond break and base flashing under {bare:.1f}\" of its first "
-                 f"course (R703.8.5), so the brick follows the court and every tie takes "
+                 f"course (R703.8.5), so the brick follows its support and every tie takes "
                  f"{k:,.0f} lb/in x the closure {closure:.4f}\" = {k * closure:,.0f} lb against "
                  f"{allow:g} lb allowable", tags, code=_CODE,
             fix="author the flashing run on the beam top under the first course")
@@ -192,16 +208,14 @@ def _force(ctx: CheckContext, wythe: Any, pressure: float | None, lay: Any) -> F
     at = veneer_ties.tie_area_sf(pressure)
     wind = factor * pressure * at
     per_mu = weight / ties
-    sourced = veneer_ties.FRICTION_BRICK_ON_FLASHING
+    sourced = tie.friction_on_flashing
     mu = sourced if sourced is not None else veneer_ties.FRICTION_UPPER_BOUND
     basis = ("sourced" if sourced is not None else "a stated UPPER BOUND, unverified (no maker "
              "publishes it; McGinley and Borchelt, TMS J. 9(2), tested it and was not opened)")
     drag = mu * per_mu
     span = '' if tbasis is None else f'{tbasis.set_f:g} F set to {tbasis.min_f:g} F'
     total = wind + drag
-    text = (f"{wythe.tag}: {veneer_ties.DETAIL_TIE_KIND.replace('_', ' ')} tie, a READING of "
-            f"{veneer_ties.DETAIL_TIE_PRODUCT.split(',')[0]} (H&B's sheet does not use the word "
-            f"slotted; its own test is over 200 lbf at the 1 1/4\" maximum offset); bond break "
+    text = (f"{wythe.tag}: {tie.kind.replace('_', ' ')} tie, {tie.reading}; bond break "
             f"and flashing "
             f"{', '.join(runs)} under the first course; wythe {weight:,.0f} lb on {ties} ties "
             f"({len(lay.stations_in)} stations x {len(lay.rows_in)} rows) = {per_mu:.1f} lb of "
@@ -209,7 +223,7 @@ def _force(ctx: CheckContext, wythe: Any, pressure: float | None, lay: Any) -> F
             f"psf x {at:g} sf = {wind:.1f} lb (TN 3C Table 7, k {k:,.0f} lb/in); friction "
             f"{mu:g} is {basis}, in either direction: summer closing "
             f"{'' if closure is None else f'{closure:.4f}'}\", winter opening about "
-            f"{'' if opening is None else f'{opening:.3f}'}\" (the court record's own thermal "
+            f"{'' if opening is None else f'{opening:.3f}'}\" (the thermal-break record's own "
             f"basis, {span}): drag {drag:.1f} + wind {wind:.1f} = "
             f"{total:.1f} lb against {allow:g} lb allowable, {design:g} lb design (TMS 402-22 "
             f"Table 6 via BIA TN 3C), d/c {total / allow:.2f}")
@@ -222,11 +236,11 @@ def _force(ctx: CheckContext, wythe: Any, pressure: float | None, lay: Any) -> F
 @check(Tier.CODE, _ID)
 def veneer_cavity_width(ctx: CheckContext) -> list[Finding]:
     wythes = veneer_ties.anchored_wythes(ctx.model)
+    out = ungraded_masonry_cladding(ctx, _ID, _CODE)
     if not wythes:
-        return [not_applicable(_ID, f"no masonry wythe stands on an air gap, of "
+        return out or [not_applicable(_ID, f"no masonry wythe stands on an air gap, of "
                                     f"{len(ctx.model.walls)} walls examined", code=_CODE)]
     pressure = _wall_pressure_psf(ctx)
-    out: list[Finding] = []
     for wythe in wythes:
         out.append(_grade(ctx, wythe, pressure))
         reach = veneer_ties.measure(ctx.model, wythe)

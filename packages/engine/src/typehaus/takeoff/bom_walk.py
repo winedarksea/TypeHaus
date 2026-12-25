@@ -43,7 +43,7 @@ def walk_bom(bom: Mapping[str, Any], *, every_section: bool = False) -> list[Bom
     section, which is what the work packages have always seen.
     """
     from typehaus.cli.prices import ESTIMATE_PLANS, candidate_keys, qualifier_fields, row_key
-    from typehaus.takeoff.solid_sections import SOLID_SECTIONS, row_section
+    from typehaus.takeoff.solid_sections import SOLID_SECTIONS, row_section, row_trade_material
 
     out: list[BomRow] = []
     seen_tables: set[str] = set()
@@ -64,6 +64,5 @@ def walk_bom(bom: Mapping[str, Any], *, every_section: bool = False) -> list[Bom
                 section=section, key=key, qualified_key=qualified, row=row,
                 quantity=float(row.get(quantity_field) or 0.0), unit=unit,
                 tags=tuple(str(t) for t in tags) if isinstance(tags, (list, tuple)) else (),
-                material=(str(row["structure_material"])
-                          if row.get("structure_material") else None)))
+                material=row_trade_material(row) or None))
     return out

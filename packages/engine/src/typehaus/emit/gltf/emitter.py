@@ -83,7 +83,7 @@ from typehaus.emit.trade_rules import (
     assembly_trades,
     solid_trades,
 )
-from typehaus.resolve.assembly_material import solid_material_ref
+from typehaus.resolve.assembly_material import solid_trade_material
 from typehaus.resolve.geometry_build import wall_trades
 from typehaus.resolve.geometry_ir import GBox
 from typehaus.resolve.geometry_millwork import window_stool_prism
@@ -96,7 +96,7 @@ from typehaus.resolve.sweep import sweep_legs
 
 def _solid_trades(model: ResolvedModel, solid) -> tuple[str, ...]:
     """The solid's trade set: its category, re-filed by what it is made of."""
-    return solid_trades(solid.category, solid_material_ref(model.plan, solid))
+    return solid_trades(solid.category, solid_trade_material(model.plan, solid))
 
 
 def emit_gltf_dict(model: ResolvedModel, lod: str = "core") -> tuple[dict, bytes]:

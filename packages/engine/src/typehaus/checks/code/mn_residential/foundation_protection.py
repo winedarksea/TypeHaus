@@ -160,6 +160,7 @@ def foundation_anchorage(ctx: CheckContext) -> list[Finding]:
     from typehaus.hardware.config import HardwareTakeoffConfig
     from typehaus.joints.sill_spots import one_anchor_pieces
     from typehaus.joints.sills import anchored_sill_returns, pinned_partition_returns
+    from typehaus.resolve.sill_bearing import on_masonry
 
     cid, code = "code.R403_1_6_foundation_anchorage", "R403.1.6"
     rules = HardwareTakeoffConfig().sill_plate_anchors
@@ -178,9 +179,13 @@ def foundation_anchorage(ctx: CheckContext) -> list[Finding]:
                               "per plate run; R403.1.6 requires two bolts per plate piece",
                          (), code))
     if not returns:
-        out.append(_unknown(cid, "no sill-plate construction return resolves, so no anchorage "
-                                 "is derived for the framed walls bearing on concrete",
-                            (), code))
+        ruled = any(rule.applies_to == "wall:framed_on_concrete"
+                    for rule in ctx.plan.library.construction_rules)
+        out.append(_unknown(cid, "no sill plate resolves, so no anchorage is derived for the "
+                                 "framed walls bearing on concrete or block"
+                            + ("" if ruled else ": the house authors no sill ConstructionRule "
+                               "(add typehaus.library.GENERIC_CONSTRUCTION_RULES to "
+                               "Library.construction_rules)"), (), code))
         return out
     for ret in one_anchor_pieces(ctx.model, returns):
         out.append(_fail(cid, f"the {ret.length_m / 0.0254:.1f}\" sill plate piece on "
@@ -190,10 +195,13 @@ def foundation_anchorage(ctx: CheckContext) -> list[Finding]:
                          tuple(ret.element_tags), code))
     if not out:
         length_ft = sum(r.length_m for r in returns) * 3.280839895013123
+        block = [on_masonry(ctx.model, ret) for ret in returns]
+        anchor = ("a bolt grouted into its cell" if all(block) else "an approved cast-in anchor"
+                  + (", or on block a bolt grouted into its cell" if any(block) else ""))
         out.append(_pass(cid, f"{len(returns)} sill-plate run(s) totalling {length_ft:.0f} LF "
                               f"are anchored at {rules.mudsill_anchor_pitch_ft:g} ft o.c. "
-                              f"(min {rules.minimum_anchors_per_run} per run) with an approved "
-                              "cast-in anchor — inside R403.1.6's 6 ft maximum"
+                              f"(min {rules.minimum_anchors_per_run} per run) with {anchor} "
+                              "— inside R403.1.6's 6 ft maximum"
                               + (f"; {pinned} non-bearing slab partition run(s) are pinned, "
                                  "outside its scope" if pinned else ""), code))
     return out

@@ -31,6 +31,7 @@ from shapely.geometry import Polygon
 
 from typehaus import veneer_ties
 from typehaus.checks.registry import CheckContext, Tier, check
+from typehaus.checks.structural._veneer import ungraded_masonry_cladding
 from typehaus.findings import Finding, failed, not_applicable, passed, unknown
 
 _ID = "structural.veneer_lintel"
@@ -119,10 +120,10 @@ def _lintel(ctx: CheckContext, wythe: Any, opening: Any, head_z: float):
 def veneer_lintel(ctx: CheckContext) -> list[Finding]:
     wythes = veneer_ties.anchored_wythes(ctx.model)
     openings = [(w, o) for w in wythes for o in ctx.model.openings if o.host_wall == w.tag]
+    out = ungraded_masonry_cladding(ctx, _ID, _CODE)
     if not openings:
-        return [not_applicable(_ID, f"no opening is hosted in an anchored masonry wythe, of "
+        return out or [not_applicable(_ID, f"no opening is hosted in an anchored masonry wythe, of "
                                     f"{len(wythes)} wythes examined", code=_CODE)]
-    out: list[Finding] = []
     for wythe, opening in openings:
         tags = (opening.tag, wythe.tag)
         head_z = wythe.z0_m + opening.sill_m + opening.height_m

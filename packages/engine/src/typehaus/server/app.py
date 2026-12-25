@@ -137,7 +137,7 @@ def create_app(house_dir: Path, ui_dist: Path | None = None, *,
 
     @app.get("/bom")
     def get_bom() -> Any:
-        """The bill of materials, exactly as ``bill_of_materials`` builds it.
+        """The bill of materials as ``bill_of_materials`` builds it, less its private row marks.
 
         Served raw rather than remapped: the browser used to keep a second, partial BOM
         implementation of its own (``ui/src/model/bom.ts``) that billed some families the
@@ -145,10 +145,12 @@ def create_app(house_dir: Path, ui_dist: Path | None = None, *,
         endpoint is what retires it — one implementation, one set of numbers.
         """
         from typehaus.takeoff.bom import bill_of_materials
+        from typehaus.takeoff.solid_sections import exported
 
         if state.model is None:
             return JSONResponse({"error": "model does not resolve"}, status_code=409)
-        return JSONResponse(bill_of_materials(state.model, preferences=state.preferences))
+        bom = bill_of_materials(state.model, preferences=state.preferences)
+        return JSONResponse({**bom, "structural_solids": exported(bom["structural_solids"])})
 
     @app.get("/costs")
     def get_costs() -> Any:

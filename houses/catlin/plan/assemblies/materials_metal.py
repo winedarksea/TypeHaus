@@ -301,6 +301,8 @@ MATERIALS_METAL = [
     # Material overrides alone cannot change an assembly layer thickness.
     Material(tag="board-batten-24", name="Metal Sales BBD75-1212 board & batten panel, 12\" coverage, 24 ga., PVDF Linen White (81)",
              r_per_inch=0.0, density=7800.0, vapor_permeance_perms=0.0, hatch="metal",
+             # 2.00 psf: BBD75 Install Guide 10/2025 p. 13, section properties, 24 ga x 12".
+             areal_density_kg_m2=9.765,
              color="#6b7076", finish="board-and-batten", trim_kit=BBD_KIT,
              skin_family="standing-seam",
              published_cladding=PublishedCladdingLoad(
@@ -373,17 +375,16 @@ MATERIALS_METAL = [
     # `vinyl-sheet` — were authored here first and promoted to `library/materials/`
     # (CONTRIBUTING §Promotion flow): none of them carries a project
     # coordinate, an owner choice or a house-specific dimension, all three are ordinary
-    # catalog products with stable tags, and `takeoff/finishes.py::_WASTE` (engine code)
-    # names `vinyl-sheet` — an engine table may not depend on a material only one house
-    # defines. They arrive through `ALL_MATERIALS` above. See notes/plant_room.md for
-    # why the panel deliberately carries no permeance and the membrane carries a
-    # specification value.
+    # catalog products with stable tags. They arrive through `ALL_MATERIALS` above. See
+    # notes/plant_room.md for why the panel deliberately carries no permeance and the membrane
+    # carries a specification value.
     # White (whitewashed / white-fired) face brick laid with a grey mortar joint. Same clay
     # unit and R-value as the red brick; only the finish differs, and `finish` names the
     # recipe explicitly so no renderer has to infer "white" from the tag spelling.
     Material(tag="white-brick", name="White face brick (grey mortar)", r_per_inch=0.20,
              density=1920.0, perm_rating=1.0, hatch="concrete", color="#e9e6df",
-             finish="white-brick",
+             finish="white-brick", mineral_body="masonry",
+             masonry_movement=0.0009,
              source="porch railing outer wythe — white brick, grey mortar (brief.md)"),
     # Glazed (fired-glaze) face brick in forest green — the sunken garden's south wall
     # veneer. Same clay unit, R-value and density as the red/white brick; only the finish
@@ -399,7 +400,8 @@ MATERIALS_METAL = [
     # all still there. Do not delete it to tidy up.
     Material(tag="glazed-green-brick", name="Glazed forest-green face brick",
              r_per_inch=0.20, density=1920.0, perm_rating=1.0, hatch="concrete",
-             color="#1b4332", finish="glazed-green-brick",
+             color="#1b4332", finish="glazed-green-brick", mineral_body="masonry",
+             masonry_movement=0.0009,
              source="basement south veneer over the sunken garden until 2026-08-20 — glazed brick, 1\" airgap off the existing concrete wall; kept in the catalog as the revert target for the Ishtar scheme"),
     # RF-GARAGE's soffit, eaves and rakes, and its corner returns. White, so the overhang
     # does not read as a shadow; aluminium over cellular PVC as cheaper and more durable.

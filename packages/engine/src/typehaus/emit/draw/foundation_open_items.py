@@ -39,7 +39,10 @@ from typehaus.emit.draw.foundation_stone import stone_items
 from typehaus.emit.draw.open_items import OpenItem
 from typehaus.findings import GATE_OK, Finding, Result, Severity
 from typehaus.model.enums import ControlLayer, LayerFunction
-from typehaus.resolve.assembly_material import assembly_structure_material
+from typehaus.resolve.assembly_material import (
+    assembly_structure_material,
+    structure_is_concrete,
+)
 from typehaus.resolve.concrete import concrete_spec_of
 from typehaus.resolve.ground_slabs import slabs_on_grade
 from typehaus.resolve.model import ResolvedModel, ResolvedSolid
@@ -161,7 +164,8 @@ def _missing_values(model: ResolvedModel, marks: FoundationMarks) -> list[OpenIt
                           *slabs_on_grade(model), *grade_beams(model))]
     no_mix = {mark for mark, assembly in pours
               if (not assembly or concrete_spec_of(model.plan, assembly) is None)
-              and assembly_structure_material(model.plan, assembly) in (None, "concrete")}
+              and (assembly_structure_material(model.plan, assembly) is None
+                   or structure_is_concrete(model.plan, assembly))}
     steel = _reinforced_elements(model)
     in_words = {marks.wall[wall.tag] for wall, _bars in stated_walls(model)}
     no_lap = in_words | {marks.concrete[e.tag] for e in steel if e.reinforcement.lap_class is None}

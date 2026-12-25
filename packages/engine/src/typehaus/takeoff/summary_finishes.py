@@ -12,6 +12,7 @@ from collections import defaultdict
 
 from typehaus.quantities import M_PER_IN
 from typehaus.takeoff.bid_summaries import SummaryInputs, SummaryTable, ft, sqft
+from typehaus.takeoff.finishes import floor_waste
 
 #: Interior trim kinds outside the finish carpenter's pack: the exterior door approach and
 #: casing go with the door, the toe sealant with the floor.
@@ -45,7 +46,7 @@ def room_finish_schedule(inputs: SummaryInputs) -> SummaryTable:
         parts += [(zone.material_ref, zone.area_m2) for zone in room.finish_zones]
         for index, (finish, area) in enumerate(parts):
             material = materials.get(finish)
-            waste = getattr(material, "floor_waste_fraction", None)
+            waste = floor_waste(material)
             under = ", ".join(_name(materials, ref)
                               for ref in getattr(material, "floor_companion_refs", ()) or ())
             room_base = base.get(room.tag, {}) if index == 0 else {}

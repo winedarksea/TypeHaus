@@ -359,6 +359,8 @@ _BASE_ROWS: tuple[Material, ...] = (
         hatch="concrete",
         color="#9c5a4a",
         finish="brick",
+        mineral_body="masonry",
+        masonry_movement=0.0009,
         source="Face-brick thermal and vapour reference values.",
     ),
 )

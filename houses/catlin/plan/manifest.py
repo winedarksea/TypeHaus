@@ -22,7 +22,7 @@ from library import (
     ALL_DUCT_PRODUCT_TYPES, ALL_ELECTRICAL_DEVICE_TYPES, ALL_RAILING_TYPES, RAILING_PRODUCTS,
     ELECTRIC_HOIST_PA200, JOIST_FLANGE_ALLOWANCES, JOIST_HOLE_CHARTS, STAIR_KIT_PRODUCTS,
     ALL_REGISTER_TYPES, ALL_VENTILATION_EQUIPMENT_TYPES,
-    MICROWAVE_COUNTERTOP_NN_SN686S, STANDARD_DOOR_TYPES, STARTER_APPLIANCE_TYPES,
+    MICROWAVE_COUNTERTOP_NN_SN686S, OPT_IN_FURNITURE_TYPES, STANDARD_DOOR_TYPES, STARTER_APPLIANCE_TYPES,
     STARTER_CASEWORK_TYPES, STARTER_FIXTURE_TYPES, STARTER_FURNITURE_TYPES,
     WINDOW_TYPES_16_INCH_MODULE, with_house_rows, with_product_refs,
 )
@@ -99,7 +99,7 @@ _library = Library(
     # The shared catalogs ride beside the house's own types. Where a house type takes a
     # library tag, `with_house_rows` drops the library row; `integrity.duplicate_catalog_tag`
     # proves no tag is left doubled.
-    furniture_types=(*with_house_rows(STARTER_FURNITURE_TYPES, (
+    furniture_types=(*with_house_rows((*STARTER_FURNITURE_TYPES, *OPT_IN_FURNITURE_TYPES), (
                          living_puzzle_table_types.PUZZLE_COFFEE_TABLE_ELM_PREVIEW,)),
                      *STARTER_CASEWORK_TYPES,
                      *kitchen_front_types.KITCHEN_SEKTION_TYPES,

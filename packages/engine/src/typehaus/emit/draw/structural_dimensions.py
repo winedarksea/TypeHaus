@@ -49,7 +49,7 @@ from typehaus.emit.draw.typography import (
     model_in_per_pt,
 )
 from typehaus.quantities import M_PER_IN
-from typehaus.resolve.assembly_material import assembly_structure_material
+from typehaus.resolve.assembly_material import structure_is_concrete
 from typehaus.resolve.model import ResolvedModel, ResolvedWall
 from typehaus.veneer_ties import is_masonry_wythe
 
@@ -156,7 +156,7 @@ def locating_tier(*axes: tuple[Sequence[float], dict[str, Sequence[float]]]) -> 
 
 def overall_tier(model: ResolvedModel, walls: Sequence[ResolvedWall]) -> Tier | None:
     """The face-to-face overall of ``walls`` (structure/sheathing faces), veneers left out."""
-    walls = [wall for wall in walls if not is_masonry_wythe(wall)] or list(walls)
+    walls = [wall for wall in walls if not is_masonry_wythe(model, wall)] or list(walls)
     bounds = wall_face_bounds(walls)
     if bounds is None:
         return None
@@ -181,8 +181,7 @@ def outside_words(model: ResolvedModel, walls: Sequence[ResolvedWall], axis: int
 
 def core_words(model: ResolvedModel, wall: ResolvedWall) -> str:
     """What a wall's structure is called on the job."""
-    kind = assembly_structure_material(model.plan, wall.assembly)
-    if kind == "concrete":
+    if structure_is_concrete(model.plan, wall.assembly):
         return "CONCRETE"
     return "MASONRY" if is_masonry_host(wall) else "STUDS"
 

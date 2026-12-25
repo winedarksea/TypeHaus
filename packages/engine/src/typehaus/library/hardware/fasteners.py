@@ -173,8 +173,8 @@ FASTENMASTER_HEADLOK = StructuralHardware(
 # ``thread_length_in_by_length_in`` is populated because ER-192 publishes it, but the
 # clamped-stack rule it feeds is inapplicable to this part by design.
 _SDPW_ALLOWABLE_NOTE = (
-    "Allowable lateral load, ASD, C_D = 1.6 (safety factor 5.0), at the 3/4 in gap this "
-    "house builds — IAPMO UES ER-192 Table 37 / C-F-2025TECHSUP pp. 100-101. The table is "
+    "Allowable lateral load, ASD, C_D = 1.6 (safety factor 5.0), at a 3/4 in gap "
+    "— IAPMO UES ER-192 Table 37 / C-F-2025TECHSUP pp. 100-101. The table is "
     "indexed by GAP and by OFFSET (head clear of the plate), not by direction, and F1 "
     "(parallel to the top plate) and F2 (perpendicular) read the same cell, which is why "
     "both fields below carry it. Uplift is deliberately absent and must stay absent: this "
@@ -254,8 +254,8 @@ SDPW19_DEFLECTOR_SCREW = StructuralHardware(
                   "gap, IDENTICAL at 0 in and 3/4 in offset; the same row reads 295 lbf at "
                   "a 0 in gap, 205 at 1/2 in and 75 at 1-1/2 in. The companion MAXIMUM "
                   "SPACING table (8 ft / 10 ft walls at 5 psf, C_D = 1.6) bottoms out at "
-                  "42 in / 36 in for this part, which every count this house bills sits "
-                  "inside",
+                  "42 in / 36 in for this part, the most a screw count may leave "
+                  "between screws",
         citation=_SDPW_ALLOWABLE_NOTE,
     ),
 )
@@ -372,8 +372,8 @@ CONCEALED_SIDING_PANEL_SCREW = StructuralHardware(
     model="10A150TQPSSN",
     finish="ss304",
     source="Metal Sales BBD75 install guide (2025-10-16): one #10-12 pancake-head wood screw "
-           "per panel per support at the nail strip; length 1-1/2\" by the catlin "
-           "cladding_fastener grade. Part: ST Fastening #10 x 1-1/2\" Pancake Head Metal to "
+           "per panel per support at the nail strip; length 1-1/2\" for a "
+           "1-1/2\" girt. Part: ST Fastening #10 x 1-1/2\" Pancake Head Metal to "
            "Wood ST Clip Screw, 304 Stainless Steel, pkg 250, SKU 10A150TQPSSN "
            "(fastenersplus.com, read 2026-10-31): wood (not drill) point, sold for treated "
            "lumber",

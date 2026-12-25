@@ -22,6 +22,7 @@ from __future__ import annotations
 from typehaus.engineering import thermal_break_working as W
 from typehaus.engineering.item import LimitState
 from typehaus.engineering.thermal_break_board import CONCRETE_PCF, rated
+from typehaus.resolve.assembly_material import is_concrete
 from typehaus.resolve.slab_clip import floor_outline
 from typehaus.resolve.solid_categories import in_slab_family, is_pour_slab
 
@@ -105,7 +106,7 @@ def take_down(ctx, slab_solid, court: frozenset[str] = frozenset()) -> tuple[flo
             continue
         height = (w.z1_m - w.z0_m) * _IN
         core = next((ly for ly in w.depth_layers() if ly.function == "structure"), None)
-        if core is not None and core.material_ref == "concrete":
+        if core is not None and is_concrete(ctx.plan, core.material_ref):
             parts["concrete walls"] += (_poly(core.polygon).area * height * CONCRETE_PCF
                                         / 1728.0)
         elif core is None or core.material_ref not in ("brick",):

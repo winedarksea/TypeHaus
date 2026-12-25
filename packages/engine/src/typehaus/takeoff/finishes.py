@@ -21,37 +21,20 @@ from __future__ import annotations
 import math
 from collections import defaultdict
 
+from typehaus.model.materials import Material
 from typehaus.resolve.model import ResolvedModel
 
 _M2_TO_FT2 = 10.7639104
 
-# Per-finish waste, as a fraction of net area. These are ordering allowances, not physics:
-# a finish cut to a room's shape needs more material than the room's polygon.
-#
-# Tile carries the most: every perimeter cut is scrap, and a box is written off for
-# breakage on any real job. Sealed concrete carries none — it is a sealer measured by
-# coverage rate, not a covering cut to fit, so there is nothing to waste at an edge.
-_WASTE: dict[str, float] = {
-    "carpet": 0.10,
-    "oak": 0.10,
-    "lvp": 0.10,
-    "rubber": 0.10,
-    "tile": 0.15,
-    "sealed-concrete": 0.0,
-    # A polish is the same argument: a grind plus densifier and guard, measured by coverage
-    # rate over a cap that is already poured. Nothing is cut to the room, so nothing is
-    # scrapped at an edge.
-    "polished-concrete": 0.0,
-    # And a coating is the same argument once more: a roller-applied primer and topcoat,
-    # ordered by the TDS's coverage rate over a cap that is already poured and ground.
-    # Nothing is cut to the room, so nothing is scrapped at an edge.
-    "coated-concrete": 0.0,
-    # Sheet vinyl is rolled goods with heat-welded seams and, in the plant room, a 6"
-    # integral flash cove up every wall. 0.12 rather than plank's 0.10: the cove is
-    # material cut off the roll's edge and formed, and a welded seam is scribed twice.
-    "vinyl-sheet": 0.12,
-}
+# Ordering waste of a finish cut to a room, where its ``Material`` states none.
 _DEFAULT_WASTE = 0.10
+
+
+def floor_waste(material: Material | None) -> float:
+    """The fraction of net floor area ordered on top of it."""
+    if material is None or material.floor_waste_fraction is None:
+        return _DEFAULT_WASTE
+    return material.floor_waste_fraction
 
 
 def _order_area(net_ft2: float, waste: float) -> float:
@@ -90,9 +73,7 @@ def floor_finish_rows(model: ResolvedModel) -> list[dict[str, object]]:
     for finish in sorted(key for key in areas if key != "\0unfinished"):
         net_ft2 = areas[finish] * _M2_TO_FT2
         material = materials.get(finish)
-        waste = (material.floor_waste_fraction
-                 if material is not None and material.floor_waste_fraction is not None
-                 else _WASTE.get(finish, _DEFAULT_WASTE))
+        waste = floor_waste(material)
         rows.append({
             "finish": finish,
             "material": material.name if material is not None else "UNKNOWN",

@@ -15,8 +15,8 @@ from pathlib import Path
 
 from typehaus.model.placeable_symbols import part_hex, plan_symbol_strokes, symbol_names
 
-from typehaus.library.placeables import (STARTER_APPLIANCE_TYPES, STARTER_FIXTURE_TYPES,
-                                STARTER_FURNITURE_TYPES)
+from typehaus.library.placeables import (OPT_IN_FURNITURE_TYPES, STARTER_APPLIANCE_TYPES,
+                                         STARTER_FIXTURE_TYPES, STARTER_FURNITURE_TYPES)
 
 CELL_PX = 190
 COLUMNS = 6
@@ -29,7 +29,8 @@ FALLBACK_SIZES_M = {"furnace": (0.60, 0.75), "water-heater": (0.55, 0.55),
 
 def _catalog_sizes() -> dict[str, tuple[float, float]]:
     sizes = dict(FALLBACK_SIZES_M)
-    for item in (*STARTER_FURNITURE_TYPES, *STARTER_APPLIANCE_TYPES, *STARTER_FIXTURE_TYPES):
+    for item in (*STARTER_FURNITURE_TYPES, *OPT_IN_FURNITURE_TYPES, *STARTER_APPLIANCE_TYPES,
+                 *STARTER_FIXTURE_TYPES):
         if item.plan_symbol and item.plan_symbol not in sizes:
             sizes[item.plan_symbol] = tuple(part.meters for part in item.footprint)
     return sizes

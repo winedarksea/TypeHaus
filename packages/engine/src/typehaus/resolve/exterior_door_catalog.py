@@ -23,6 +23,18 @@ def receiver_substrate_left(spec):
     return cut.bounds[3] - spec.receiver_depth.meters
 
 
+def unsourced_parts(spec):
+    """The bought parts this installation uses with no product or no source stated."""
+    parts = (
+        ("sill pan", spec.pan_product and spec.pan_source_url),
+        ("approach board", spec.support_kind == "girt_bridge" or spec.approach_source_url),
+        ("head flashing", not spec.stock_head_flashing or spec.head_source_url),
+        ("end transition", not spec.independent_landing_flashing or spec.transition_source_url),
+        ("bolt receiver", spec.receiver_source),
+    )
+    return tuple(name for name, stated in parts if not stated)
+
+
 def add_catalog_installation(model, wall, opening, assembly, clad):
     placement = assembly.exterior_placement
     installation = placement.specification
@@ -65,14 +77,17 @@ def add_catalog_installation(model, wall, opening, assembly, clad):
     if (not foam_bed and not bridge
             and layout.approach_front - layout.thickness <= layout.pan_front + layout.membrane):
         conflicts.append("catalog approach blocks the membrane drainage path")
-    # Endura's minimum receiver hole, from the cap top at the hole: the sill body left under it.
+    # The receiver hole, from the cap top at its station: the sill body left under it.
     # Inside the outline's own accuracy it is in the body; only a gross break-through fails.
     receiver_left = receiver_substrate_left(spec)
     if receiver_left < -spec.outline_tolerance.meters:
         conflicts.append(
-            f"FLA receiver drilling to {spec.receiver_depth.meters / _IN:g}\" breaks through the "
-            f"sill body by {-receiver_left / _IN:.3f}\" ({spec.receiver_source})"
+            f"bolt receiver drilling to {spec.receiver_depth.meters / _IN:g}\" breaks through the "
+            f"sill body by {-receiver_left / _IN:.3f}\" "
+            f"({spec.receiver_source or 'source not stated'})"
         )
+    if missing := unsourced_parts(spec):
+        unknown.append(f"no product or source is stated for the {', '.join(missing)}")
     report = _installation_report(assembly, placement, spec, layout, support)
     if layout.landing_gap is not None and layout.landing_gap <= spec.movement_horizontal.meters:
         conflicts.append("house/deck movement closes the approach gap")
@@ -88,13 +103,13 @@ def add_catalog_installation(model, wall, opening, assembly, clad):
         unknown.extend(water_unknown)
         report.update(water_report)
     elif not bridge:
-        unknown.append("AridDek approach is an outer envelope; board/rib and cross-bearer "
+        unknown.append("the approach board is an outer envelope; board/rib and cross-bearer "
                        "drainage detailing needs installed sections")
     unknown.extend(
         (
             "catalog outline does not establish installed sweep compression or hinge datum",
             # A foam-bed sheet is shingled under the pan, so no apron bond is claimed.
-            "SureSill installed section and pan-to-sill sealant remain unconfirmed"
+            "the pan's installed section and pan-to-sill sealant remain unconfirmed"
             if foam_bed else
             "the pan's installed section, compatible apron bond and pan-to-sill sealant "
             "remain unconfirmed",
@@ -143,7 +158,7 @@ def add_catalog_installation(model, wall, opening, assembly, clad):
     report["seat_interference_conflicts"] = seat_conflicts
     conflicts.extend(seat_conflicts)
     if spec.stock_head_flashing:
-        unknown.append("stock HeadFlash outline requires installed sections/bond evidence")
+        unknown.append("stock head flashing outline requires installed sections/bond evidence")
     if spec.independent_landing_flashing:
         unknown.append("silicone end-transition outlines require installed sections/bond evidence")
     return replace(

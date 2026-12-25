@@ -13,6 +13,7 @@ from __future__ import annotations
 from dataclasses import replace
 
 from typehaus.quantities import inch
+from typehaus.resolve.assembly_material import is_concrete
 from typehaus.resolve.flashing_config import FLASHING, FlashingConfig
 from typehaus.resolve.flashing_solids import flashing_solid
 from typehaus.resolve.model import ResolvedModel, ResolvedOpening, ResolvedSolid, ResolvedWall
@@ -35,7 +36,7 @@ def concrete_window_frame(model: ResolvedModel, wall: ResolvedWall, opening):
     if not layers or any(layer.function == "cladding" for layer in layers):
         return None
     concrete = [layer for layer in layers if layer.function == "structure"
-                and "concrete" in (layer.material_ref or "")]
+                and is_concrete(model.plan, layer.material_ref)]
     if not concrete:
         return None
     _o, _a, _w, probe = frame_axes(wall, 1.0)

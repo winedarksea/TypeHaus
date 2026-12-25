@@ -17,6 +17,9 @@ from typehaus.model import (
 # without invalidating the transition.
 CONCRETE_BEARING = AssemblyInterface(role="bearing", layer_name="concrete", outboard=False)
 
+#: The same for a block wall.
+MASONRY_BEARING = AssemblyInterface(role="bearing", layer_name="cmu", outboard=False)
+
 # The same mechanism for a stud wall: two framed walls are "continuous" through a
 # corner/tee when they publish the same bearing material (SPF↔SPF), regardless of the
 # finish either side of it.

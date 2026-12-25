@@ -87,10 +87,10 @@ def _xy_ft(point: Any) -> tuple[float, float]:
 
 def _concrete_walls(ctx: EngineeringContext) -> dict[str, Any]:
     from typehaus.model.elements import Wall
-    from typehaus.resolve.assembly_material import assembly_structure_material
+    from typehaus.resolve.assembly_material import structure_is_concrete
 
     return {e.tag: e for e in ctx.plan.all_elements() if isinstance(e, Wall)
-            and assembly_structure_material(ctx.plan, e.assembly) == "concrete"}
+            and structure_is_concrete(ctx.plan, e.assembly)}
 
 
 def framing_of(ctx: EngineeringContext, deck: Any) -> set[str]:

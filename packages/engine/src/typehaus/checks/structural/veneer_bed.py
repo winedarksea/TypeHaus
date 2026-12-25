@@ -36,6 +36,7 @@ from shapely.geometry import Polygon
 
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.checks.soil import site_soil_bearing_psf
+from typehaus.checks.structural._veneer import ungraded_masonry_cladding
 from typehaus.findings import Finding, failed, not_applicable, passed, unknown
 from typehaus.model.structure import FootingBedding
 from typehaus.resolve.assembly_weight import KG_PER_M_TO_PLF, dead_load_plf
@@ -83,7 +84,7 @@ def _wind_base_shear_plf(ctx: CheckContext, wythe: Any) -> float:
 @check(Tier.STRUCTURAL, _ID)
 def veneer_bed_bearing(ctx: CheckContext) -> list[Finding]:
     beds = {e.host_ref: e for e in ctx.plan.all_elements() if isinstance(e, FootingBedding)}
-    out: list[Finding] = []
+    out = ungraded_masonry_cladding(ctx, _ID, _CODE)
     examined = 0
     for beam in ctx.model.walls:
         bed = beds.get(beam.tag)

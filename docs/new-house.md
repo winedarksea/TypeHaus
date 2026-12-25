@@ -20,7 +20,8 @@ fails its checks until it has walls, rooms, a floor and smoke alarms.
 | `preferences.toml` | Targets and settings the checks read. |
 | `plan/` | The house itself. `plan/manifest.py` joins the files and holds the project name. |
 | `notes/` | Hand calculations and sources behind the plan. |
-| `CLAUDE.md` | The guide for a coding agent. |
+| `CLAUDE.md`, `.claude/skills/` | The guide for a coding agent, and two tasks it can run: add a room, bring in an architect's changes. |
+| `variants.toml` | Alternatives to compare with `haus variants`. The empty template has none. |
 | `out/` | Everything `haus` writes. Never edit it. |
 
 ## 2. Look, edit, check
@@ -132,6 +133,6 @@ Every key and its default is in `packages/engine/src/typehaus/preferences/model.
 | `tasks.toml`, `inspections.toml` | crews, visits, the calendar, inspections | [site-state-format.md](site-state-format.md) |
 | `jurisdiction.toml` | your city's or county's own values and checklist lines | [jurisdiction-toml-format.md](jurisdiction-toml-format.md) |
 | `engineering.toml` | an engineer's seals | [engineering-toml-format.md](engineering-toml-format.md) |
-| `variants.toml` | alternatives to compare with `haus variants` | copy `houses/starter/variants.toml` |
+| `variants.toml` (empty template) | alternatives to compare with `haus variants` | copy `houses/starter/variants.toml` |
 
 When the house is ready for the building department, go to [mn-permit-guide.md](mn-permit-guide.md).

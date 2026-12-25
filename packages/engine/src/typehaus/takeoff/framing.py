@@ -7,7 +7,6 @@ import re
 from collections import Counter, defaultdict
 from functools import lru_cache
 
-from typehaus.resolve.assembly_material import assembly_structure_material
 from typehaus.resolve.framing.profiles import _RE_PANEL, cross_section
 from typehaus.resolve.geometry import polygon_area
 from typehaus.resolve.geometry_ir import signed_volume
@@ -19,6 +18,7 @@ from typehaus.resolve.sweep import sweep_length_m
 from typehaus.takeoff.fabrication import FABRICATED_SHAPES
 from typehaus.takeoff.labels import _fraction_in
 from typehaus.takeoff.sheet_rips import rip_stock
+from typehaus.takeoff.solid_sections import structure_facts
 from typehaus.takeoff.steel import steel_member_tags
 
 _M2_TO_FT2 = 10.7639104167
@@ -230,6 +230,7 @@ def framing_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
     wear_members = {(m.parent_uid, m.child_key)
                     for m in (*separate_stair_wear_members(model),
                               *cast_stair_members(model))}
+    materials = {material.tag: material for material in model.plan.library.materials}
     cuts: dict[tuple[str, str, str], list[float]] = defaultdict(list)
     # Continuous support is a property of the member; ordering is a property of the group. A
     # group orders as spliceable only when EVERY member in it is — one member that spans,
@@ -253,7 +254,7 @@ def framing_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
             continue  # ships inside a kit billed as hardware (a pocket frame's split studs)
         if member.category == "membrane":
             continue  # the eave strip-in: membrane by area, billed in takeoff/envelope
-        if rip_stock(member.profile, member.material) is not None:
+        if rip_stock(member.profile, materials.get(member.material)) is not None:
             # A plywood rip is ordered by the SHEET (``takeoff/sheet_rips``) and bills in
             # ``sheet_goods``. Leaving it here as well would order the same wood twice, once
             # as sheets and once as 8-ft sticks of a profile no yard stocks.
@@ -435,8 +436,7 @@ def structural_solids_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
             # joists); "beam"/"column" cover LVL girders and 12" sonotube piers alike.
             # ``None`` for a solid with no assembly — that is "unknown", not "not concrete".
             row = groups[key] = {"category": solid.category, "assembly": solid.assembly,
-                                 "structure_material": assembly_structure_material(
-                                     model.plan, solid.assembly),
+                                 **structure_facts(model.plan, solid.assembly),
                                  "count": 0, "plan_area_sqft": 0.0, "volume_cuft": 0.0,
                                  "tags": []}
         if solid.uid in soffits:

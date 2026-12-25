@@ -35,7 +35,7 @@ def clear_exterior_door_approaches(model):
         if bearing is not None:
             front, clearance = report["deck_cut_depth_m"], 0.0
         else:
-            nose_name = "ariddek-stock-profile-trim" if catalog else "approach-drip-nosing"
+            nose_name = "approach-nose-trim" if catalog else "approach-drip-nosing"
             nose = next(s for s in placement.sections if s.name == nose_name)
             front = max(sign * n for n, _ in nose.polygon_m)
             clearance = placement.specification.drainage_gap.meters

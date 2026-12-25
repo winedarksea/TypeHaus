@@ -114,7 +114,7 @@ def _add_approach_boards(builder, spec, layout):
         )
         along = -layout.width / 2 + index * spec.approach_board_width.meters + board_width / 2
         section(
-            f"ariddek-approach-board-envelope-{index}",
+            f"approach-board-envelope-{index}",
             (
                 (layout.end, layout.approach_back - layout.thickness),
                 (layout.outlet, layout.approach_front - layout.thickness),
@@ -128,7 +128,7 @@ def _add_approach_boards(builder, spec, layout):
             source_url=spec.approach_source_url,
         )
     rectangle(
-        "ariddek-stock-profile-trim",
+        "approach-nose-trim",
         layout.outlet,
         layout.outlet + layout.membrane,
         layout.approach_front - layout.thickness,

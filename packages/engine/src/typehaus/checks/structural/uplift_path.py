@@ -65,7 +65,7 @@ from typehaus.joints.ridge_plate import is_steep_ijoist_roof
 from typehaus.joints.sills import anchored_sill_returns
 from typehaus.model.enums import ConnectorKind
 from typehaus.model.structure import Beam, Post
-from typehaus.resolve.assembly_material import assembly_structure_material
+from typehaus.resolve.assembly_material import structure_is_concrete
 from typehaus.resolve.ground_slabs import floor_bears_on
 from typehaus.takeoff.anchors import coil_strap_rows, mudsill_anchor_rows
 from typehaus.wind import capacity_caveat
@@ -328,7 +328,7 @@ def _is_concrete(ctx: CheckContext, post: Post) -> bool:
     ``takeoff/framing.py`` splits its concrete and timber solid rows on, so a column filed as
     concrete in the BOM is filed as concrete here.
     """
-    return assembly_structure_material(ctx.plan, post.assembly) == "concrete"
+    return structure_is_concrete(ctx.plan, post.assembly)
 
 
 def _post_links(ctx: CheckContext) -> list:

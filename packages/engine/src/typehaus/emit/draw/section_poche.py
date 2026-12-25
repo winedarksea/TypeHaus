@@ -166,7 +166,7 @@ def present(scene: Scene, model: ResolvedModel, plane: CutPlane, crop=None,
     held = {id(ring) for ring in sticks}
     shell = [union_all([r for r in rings if id(r) not in held])
              for uid, rings in framed.items() if uid in walls or uid in roofs]
-    pours += _cast_layers(kept, dropped | along)
+    pours += _cast_layers(kept, dropped | along, library)
     concrete = union_all(pours)
     cut = Cut(union_all(list(by_uid.values())), by_uid)
     under, bedded = _under_slab(model, plane, crop or _window(span), cut.solid)
@@ -251,14 +251,27 @@ def family_drawn(node: Hatch, library) -> str | None:
     return "foam" if any(word in (node.material or "") for word in _FOAMS) else family
 
 
+def _mineral_body(ref: str, library) -> str | None:
+    material = library.material(ref) if library is not None and ref else None
+    return material.mineral_body if material is not None else None
+
+
+def laid_in_units(ref: str, library) -> bool:
+    """Brick, block or a coat on it, not a pour, of a material whose catalog hatch is a pour's:
+    its ``mineral_body``, or its tag where it states none."""
+    body = _mineral_body(ref, library)
+    return body == "masonry" if body else "concrete" not in ref
+
+
 def _material(node: Hatch, library) -> list[IRNode]:
     """One cut material: a light tone, a pattern for the pours, a zigzag for a batt."""
     family, ref = family_drawn(node, library), node.material or ""
-    own = family == "concrete" and "concrete" not in ref   # brick or block, not a pour
+    own = family == "concrete" and laid_in_units(ref, library)
+    units = own and (_mineral_body(ref, library) == "masonry" or any(w in ref for w in _UNITS))
     fill = ((None if own else _FILLS.get(family or ""))
             or _lighter(node.fill or detail_fill(node.material, None)))
     out: list[IRNode] = [node.model_copy(update={
-        "fill": fill, "pattern": "masonry" if own and any(word in ref for word in _UNITS)
+        "fill": fill, "pattern": "masonry" if units
         else _PATTERNED.get(family or "", "SOLID")})]
     if family == "batt" and len(node.boundary) == 4 and not any(w in ref for w in LOOSE_FILL):
         out += _zigzag(node.boundary)
@@ -296,12 +309,13 @@ def _zigzag(ring: Sequence[Pt]) -> list[IRNode]:
                                   for i in range(steps + 1)), layer=_PATT, lineweight=FAINT)]
 
 
-def _cast_layers(nodes: list[IRNode], apart: set[tuple[Pt, ...]]) -> list[Polygon]:
+def _cast_layers(nodes: list[IRNode], apart: set[tuple[Pt, ...]], library) -> list[Polygon]:
     """The cast layers of the cut walls."""
     return [ring for node in nodes
             if isinstance(node, Hatch) and node.pattern == "concrete" and node.material
             and node.boundary not in apart
-            and "concrete" in node.material and (ring := _polygon(node.boundary)) is not None]
+            and not laid_in_units(node.material, library)
+            and (ring := _polygon(node.boundary)) is not None]
 
 
 def _outlines(shape: BaseGeometry, layer: str, weight: float, crop=None) -> list[IRNode]:

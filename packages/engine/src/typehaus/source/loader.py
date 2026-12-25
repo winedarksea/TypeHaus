@@ -31,7 +31,7 @@ from typehaus.source.dialect import (
     missing_uid_findings,
 )
 from typehaus.source.load_errors import import_error_finding, source_syntax_finding
-from typehaus.source.provenance import Provenance, scan_provenance
+from typehaus.source.provenance import Provenance, is_library_element, scan_provenance
 
 
 @dataclass
@@ -678,7 +678,7 @@ def _consistency_check(
                     element_tags=(tag,),
                 )
             )
-        elif gen_loc is not None:
+        elif gen_loc is not None or is_library_element(el):
             # Captured authorship (params/ math, plan/views.py …): read-only provenance,
             # surfaced in the UI as "defined in <file> — edit in code". No finding.
             continue

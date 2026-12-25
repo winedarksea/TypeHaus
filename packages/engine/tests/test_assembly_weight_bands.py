@@ -3,7 +3,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from typehaus.resolve.assembly_weight import KG_PER_M_TO_PLF, dead_load_plf
+from typehaus.resolve.assembly_weight import KG_PER_M_TO_PLF, dead_load_plf, wall_line_plf
 from typehaus.resolve.model import ResolvedLayer
 
 
@@ -45,3 +45,10 @@ def test_nonempty_unknown_band_keeps_the_whole_line_load_unknown():
         _layer("face", "dense"), _layer("unweighed", "unknown", 1, 2),
     ])
     assert dead_load_plf(context, wall, 3) is None
+
+
+def test_catlin_board_and_batten_weighs_its_published_two_pounds(catlin_model_ro):
+    """notes/board_batten_girt_span.md section 9: 111.2 plf, not 403.9 with 3/4" of solid steel."""
+    context = SimpleNamespace(plan=catlin_model_ro.plan, model=catlin_model_ro)
+    plf, _basis = wall_line_plf(context, catlin_model_ro.wall("W-A-N1"))
+    assert plf == pytest.approx(111.2, abs=0.5)

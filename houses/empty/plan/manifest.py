@@ -16,9 +16,11 @@ from typehaus.library import (
     ALL_RAILING_TYPES,
     ALL_REGISTER_TYPES,
     ALL_VENTILATION_EQUIPMENT_TYPES,
+    GENERIC_CONSTRUCTION_RULES,
     PLANT_MATERIALS,
     PLANT_TYPES,
     RAILING_PRODUCTS,
+    SHOWER_ENCLOSED_TYPES,
     STARTER_APPLIANCE_TYPES,
     STARTER_CASEWORK_TYPES,
     STARTER_FIXTURE_TYPES,
@@ -29,7 +31,8 @@ from typehaus.library import (
     with_house_rows,
 )
 from typehaus.library.lighting import LUMINAIRE_CLASSES
-from typehaus.library.track_lighting import MAGNETIC_TRACK_PRODUCTS, STANDARD_TRACK_PRODUCTS
+from typehaus.library.track_lighting import TRACK_LUMINAIRES, TRACK_PRODUCTS
+from typehaus.library.transitions import GENERIC_TRANSITIONS
 
 from plan import assemblies, placeables, site
 from plan.storeys import main
@@ -42,24 +45,27 @@ PROJECT_UUID = uuid.UUID("6f6e0000-0000-4000-8000-000000000002")
 
 # The library's stock types, for the editor's Place, Door and Window tools. A panelboard is the
 # house's own choice: add the one it installs from ``typehaus.library.electrical.PANEL_TYPES``.
-# ``typehaus.library.transitions.GENERIC_TRANSITIONS`` (joint details) FAIL until the house has
-# the joints they name: add ``transitions=GENERIC_TRANSITIONS`` once the shell is drawn.
+# ``GENERIC_TRANSITIONS`` are the joint details between library assemblies; an assembly of the
+# house's own needs its own rows ahead of them.
 _library = Library(
     materials=(*assemblies.MATERIALS, *PLANT_MATERIALS),
     assemblies=tuple(assemblies.ASSEMBLIES),
+    construction_rules=GENERIC_CONSTRUCTION_RULES,
     door_types=with_house_rows(ALL_DOOR_TYPES, main.DOOR_TYPES),
     window_types=with_house_rows(WINDOW_TYPES_16_INCH_MODULE, main.WINDOW_TYPES),
     railing_types=ALL_RAILING_TYPES,
-    electrical_device_types=(*ALL_ELECTRICAL_DEVICE_TYPES, *LUMINAIRE_CLASSES),
+    electrical_device_types=(*ALL_ELECTRICAL_DEVICE_TYPES, *LUMINAIRE_CLASSES,
+                             *TRACK_LUMINAIRES),
     furniture_types=(*STARTER_FURNITURE_TYPES, *STARTER_CASEWORK_TYPES),
     products=(*STARTER_FURNITURE_PRODUCTS, *RAILING_PRODUCTS, TREX_ENHANCE_BASICS_PRODUCT,
-              *MAGNETIC_TRACK_PRODUCTS, *STANDARD_TRACK_PRODUCTS),
-    fixture_types=tuple(STARTER_FIXTURE_TYPES),
+              *TRACK_PRODUCTS),
+    fixture_types=(*STARTER_FIXTURE_TYPES, *SHOWER_ENCLOSED_TYPES),
     appliance_types=tuple(STARTER_APPLIANCE_TYPES),
     equipment_types=ALL_VENTILATION_EQUIPMENT_TYPES,
     register_types=ALL_REGISTER_TYPES,
     duct_product_types=ALL_DUCT_PRODUCT_TYPES,
     plant_types=PLANT_TYPES,
+    transitions=GENERIC_TRANSITIONS,
 )
 
 _project = Project(
@@ -77,5 +83,5 @@ _storeys = (
 
 PLAN = PlanModel(project=_project, library=_library, storeys=_storeys).with_elements(
     "main",
-    [*main.NODES, *main.WALLS, *main.OPENINGS, *main.ROOMS, *placeables.MAIN_PLACEABLES],
+    [*assemblies.STANDARDS, *main.NODES, *main.WALLS, *main.OPENINGS, *main.ROOMS, *placeables.MAIN_PLACEABLES],
 )

@@ -33,6 +33,15 @@ def test_default_scaffold_is_the_starter_house_verbatim(tmp_path: Path):
         if rel.name == "manifest.py":
             continue  # the project uuid is deliberately re-minted
         assert filecmp.cmp(source, copied, shallow=False), rel
+    assert (house / "variants.toml").is_file()
+
+
+@pytest.mark.parametrize("template", ["starter", "empty", "catlin"])
+def test_every_template_brings_the_general_agent_skills(tmp_path: Path, template: str):
+    created = scaffold_house(tmp_path / "h", "H", template=template)
+    skills = tmp_path / "h" / ".claude" / "skills"
+    assert sorted(p.name for p in skills.iterdir()) == ["add-room", "import-review"]
+    assert skills / "add-room" / "SKILL.md" in created
 
 
 def test_scaffolded_elements_all_have_uids(tmp_path: Path):
@@ -98,9 +107,11 @@ def test_empty_template_loads_and_accepts_a_room(tmp_path: Path):
     house = tmp_path / "blank"
     scaffold_house(house, "Blank", template="empty")
     base = load_plan(house)
-    assert base.ok, [f.message for f in base.findings if f.severity.value == "error"]
+    assert base.findings == []
     assert [s.tag for s in base.plan.storeys] == ["main"]
-    assert list(base.plan.storey_elements("main")) == []
+    # Nothing drawn: only the library's trim and shingle standards, listed in assemblies.py.
+    assert {e.element_kind for e in base.plan.storey_elements("main")} == {
+        "TrimStandard", "RoofingStandard"}
 
     state = ProjectState.open(house)
     state.apply_macro({"macro": "draw_room_rect", "storey": "main", "a": [0.0, 0.0],

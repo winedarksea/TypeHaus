@@ -60,6 +60,16 @@ def test_no_swing_and_no_spec():
         _flex(kind="sliding", hinge="left", swing_radius=None)
 
 
+def test_the_library_offers_each_shower_with_a_curtain_and_one_with_glass():
+    """The bare rows stay UNKNOWN: a house picks what closes its shower by picking a type."""
+    from typehaus.library import SHOWER_ENCLOSED_TYPES, STARTER_FIXTURE_TYPES
+
+    assert not [t.tag for t in STARTER_FIXTURE_TYPES if t.shower_enclosure]
+    verdicts = {t.tag: _verdicts(t.shower_enclosure, 90.0) for t in SHOWER_ENCLOSED_TYPES}
+    assert verdicts.pop("FX-SHOWER-36-GLASS") == [Result.PASS]
+    assert verdicts and set(map(tuple, verdicts.values())) == {(Result.NOT_APPLICABLE,)}
+
+
 def test_generic_glyph_glazes_the_entry_and_fixed_edges_not_the_walls():
     # Entry +y, fixed glass +x: walls are -x and -y, where the old glyph drew its glass.
     _, parts = symbol_geometry("shower", 0.9144, 0.9144, 2.0,

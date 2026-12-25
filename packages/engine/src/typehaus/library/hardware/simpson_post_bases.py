@@ -460,9 +460,9 @@ CCQ46SDS_POST_CAP = StructuralHardware(
                   "duration increase applies), download 24,065 lbf at C_D 1.0. "
                   "§3.2.2 requires sawn or engineered wood of specific gravity >= 0.50 "
                   "and moisture content <= 19 percent; there is no published reduction "
-                  "for wood outside that condition. Catlin's KDAT Southern Pine east posts "
-                  "meet the specific-gravity threshold, and the removable drained wrap "
-                  "allows the moisture condition to be checked. Note also that "
+                  "for wood outside that condition. KDAT Southern Pine meets "
+                  "the specific-gravity threshold; detail any wrap so that the moisture "
+                  "condition can be checked. Note also that "
                   "ESR-2604 says nothing about installing a CCQ inverted, so the "
                   "cap-at-the-top orientation used here is the tabulated one and any "
                   "base-side use of this family would be outside the report's figures."),
