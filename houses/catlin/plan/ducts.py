@@ -171,7 +171,7 @@ DUCT_STANDARD = [
             # Inside the section (`DuctRun.lining`): DU-S-HP-BED3-RET, notes/system1_return_path.md.
             DuctInsulationRow(spec='1" fibrous glass duct liner (JM Linacoustic RC-IG), R-4.2',
                               thickness=inch(1), r_value=4.2,
-                              source="Johns Manville LinacouSTIC RC-IG data sheet HVAC-485 (08/22/24), jm.com: 1 in. R-4.2, ASTM C1071 Type I, 6,000 fpm max"),
+                              source="Johns Manville LinacouSTIC RC-IG data sheet HVAC-485 (08/22/24), ASTM C1071 Type I, 6,000 fpm max"),
         ),
         citations=("IMC 2018 603 (Minn. R. 1346)", "IMC 2018 Table 603.4 (Minn. R. 1346.0050)",
                    "SMACNA HVAC DCS 1995"),
