@@ -80,9 +80,9 @@ DESIGN_METHOD: dict[str, str] = {
     "deck_post": "LRFD (ACI 318-19 strength design, phi factors per Table 21.2.2)",
     "column_base": "ASD (IBC §1806.2 presumptive lateral bearing is an allowable)",
     "retaining_wall": "MIXED — LRFD for section strength (ACI 318-19 flexure and shear at "
-                      "1.6H), ASD for stability (IBC §1807.2.3 safety factors on service "
-                      "loads). The two are different questions on one wall and the sheet "
-                      "labels each state.",
+                      "1.6H, the heel's shear at 1.2D), ASD for stability (IBC §1807.2.3 "
+                      "safety factors on service loads). The two are different questions on "
+                      "one wall and the sheet labels each state.",
     "retaining_system": "ASD (IBC §1807.2.3 safety factors on service loads)",
     "post_bearing": "ASD (AWC NDS 2018 reference design values)",
     "glulam_beam": "ASD (AWC NDS 2018 reference design values x C_M, C_D, C_V)",

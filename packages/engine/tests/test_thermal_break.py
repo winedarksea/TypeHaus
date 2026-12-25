@@ -58,7 +58,8 @@ _LP_TAGS = (*_FOOT, *_STEM)        # the LP default's four
 #   * court friction at 130 pcf, 0.35 x (5,974.8 x 32.667' + 6,174.8 x 18.0') / 1.5 = 71,474
 #     (FT-SG-S's 4'-4" toe, free body §12a; 70,634 at one 7'-0" strip);
 #   * W-B-S1/S4 are 118" panels (N-B-S1 at 9'-10", was 8'-10", 106"): φMn and φVc go with
-#     the panel, x 118/106 — 307,578 and 80,570.
+#     the panel, x 118/106 — 307,578 and 80,570. φVc is 34,003 by ACI 318-19's no-stirrup
+#     formula since 2026-12-25 (free body §7g).
 # 2026-11-05 (free body §11p): FT-B-S1..S4 are 25" x 15". D +18,918 lb (footings +22,058,
 # slab -3,141 for the wider cut-outs): 286,605; the far wall's soil is 7" deeper, 7.536'.
 # FS (71,651.3 + 32,375.0) / 27,315.75 = 3.8083; the near line is a 25" x 13" plain beam.
@@ -125,7 +126,7 @@ _NOTE = {
         **_CAP,
         "house insulation bearing": (3.5, 15.0, 0.2333),
         "house wall flexure": (48_384.0, 307_578.0, 0.1573),
-        "house wall shear": (2_016.0, 80_570.4, 0.0250),
+        "house wall shear": (2_016.0, 34_003.4, 0.0593),
         # Five MASA on each house wall since 2026-11-02: three on the pitch plus two at the
         # wall-top block stations (Minn. R. 1309.0404 fn. f), 5 x 1,095 = 5,475 lb.
         "house floor-line reaction": (2_580.375, 5_475.0, 0.4713),
@@ -172,7 +173,7 @@ _NOTE_8 = {
         "board strain, pour + closing": (0.00533740, 0.071429, 0.07472),
         "house insulation bearing": (1.12085, 15.0, 0.07472),
         "house wall flexure": (15_494.7, 307_578.0, 0.05038),
-        "house wall shear": (645.612, 80_570.4, 0.00801),
+        "house wall shear": (645.612, 34_003.4, 0.01899),
         "house floor-line reaction": (826.350, 5_475.0, 0.15093),
         **_PATH_8,
     },
@@ -370,7 +371,7 @@ def test_basis_9_is_ok_with_nothing_open(records, tag) -> None:
     assert all(s.ok for s in record.limit_states), tag
     assert record.status is Status.OK
     assert record.missing == ()
-    assert record.basis_version == "12"
+    assert record.basis_version == "13"
     notes = " ".join(record.notes)
     for flag in ("AN ISOLATION JOINT", "ESTIMATED MODULUS",
                  "FORMED AND STRIPPED", "SENSITIVITY ON E", "STRESS-CAPPED"):

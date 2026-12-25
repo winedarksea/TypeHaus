@@ -989,7 +989,7 @@ Checked alongside:
   survival this note's term-by-term discipline exists to catch.) **0.531 clears both figures
   either way**, so the selection has never depended on which side of §11.6.2 the wall falls.
 * **one-way shear** at the base: `φVc = 0.75 × 2√5,000 × 12 × 8.688 = 11,057 lb/ft` against
-  `Vu = 3,992 lb/ft`, d/c 0.36 ✓.
+  `Vu = 3,992 lb/ft`, d/c 0.36 ✓. (Superseded by §7g, with the §11.6.2 comparison above.)
 
 **Authoring reinforcement makes the SECTION work. It does not make the DETAILING anything
 this engine has looked at** — the corner cold joints, the splice at the top of the pour.
@@ -1204,6 +1204,8 @@ footing needs steel.
 
 ### 7d.1 One-way shear on the heel (2026-12-25)
 
+> φVc and the 1.6 here, and the shear lines of §7d.2 and §7e, are superseded by §7g.
+
 The heel hangs its soil and its own concrete from the stem, so the section is at the stem face,
 with §7c's load and its 1.6; the pressure under the heel is dropped.
 
@@ -1293,6 +1295,48 @@ this mat (its hooked development is §6b). §6 said the same thing about the ste
 And the whole of §7 rests on §4's pressure diagram, which rests on the washed-stone bed
 being built as specified. A softer bearing plane redistributes the trapezoid and every
 number above moves with it.
+
+### 7g. One-way shear by ACI 318-19's own formula (2026-12-25)
+
+Every reinforced one-way shear strength above used `Vc = 2λ√f'c b d`. ACI 318-19 Table 22.5.5.1 keeps
+that for members with at least minimum stirrups. The footings, the stems and the house wall have
+none, so row (c) applies:
+
+```
+Vc  = 8 λs λ (ρw)^(1/3) √f'c b d      ρw = As / (b d)     λ 1.0, axial force left out
+λs  = √(2 / (1 + d/10)) ≤ 1           (§22.5.5.1.3; 1 for every d here, all under 10")
+φ   = 0.75                            (Table 21.2.1)
+```
+
+Read in StructurePoint's worked cantilever retaining wall (§5) and Bentley's RAM help, not in the
+code book itself. §13.2.6.2 lets a shallow footing leave λs out; it is kept, and changes nothing here.
+
+**The heel's shear takes 1.2 on the soil's weight, not 1.6** (owner's ruling, 2026-12-25). The soil
+over the heel is a vertical dead load; the 1.6 belongs to the lateral pressure. Tekla's check of ACI's
+own retaining-wall example says the same (ACI's example uses 1.6). Heel flexure (§7c, §7d.2) keeps
+its 1.6, which is conservative.
+
+```
+strength        As        b d         ρw         ρw^(1/3)   8 ρw^(1/3) √5,000      φVc
+#5 @ 12" mat    0.3100    104.25    0.0029736    0.14380        81.34 psi      6,360 lb/ft
+#5 @ 9"  mat    0.4133    104.25    0.0039648    0.15828        89.54 psi      7,000 lb/ft
+#5 @ 10" stem   0.3720    104.25    0.0035683    0.15280        86.44 psi      6,759 lb/ft
+house wall      0.8922    759.63    0.0011745    0.10551        59.68 psi     34,003 lb    (118" x 6.4375", #5 @ 41")
+
+                          demand                                        d/c        was
+W2, E2 toe      4,215 (the graded case)       / 6,360                  0.663      0.381
+W2, E2 heel     1.2 x 4,006.7 = 4,808         / 6,360                  0.756      0.580
+S toe           4,208 (the graded case)       / 7,000                  0.601      0.381
+S heel          1.2 x 4,674.5 = 5,609         / 7,000                  0.801      0.676
+stem, reported  4,080 (W2, E2)                / 6,759                  0.604      0.369
+house wall      2,016                         / 34,003                 0.059      0.025
+```
+
+At §7's own 110 pcf case: toe 4,131 / 6,360 = 0.65; heel 1.2 x 3,459.5 = 4,151 / 6,360 = 0.65.
+Everything passes; stem flexure (0.865) still governs all three walls.
+
+§11.6.2's 0.0025 minimum is set off by **in-plane** shear, so §6's out-of-plane `0.5 φVc` test was not
+the right one. Nothing turns on it: the stem's 0.372 in²/ft clears 0.360 as well as 0.173.
 
 ---
 
@@ -3844,6 +3888,7 @@ section form after. A document is listed here only if a number in this note came
 out of it.
 
 - **ACI 318-19** — Table 20.5.1.3.1, Table 22.2.2.4.3, §11.6.1, §13.2.7.1, §14.5.2.1, §14.5.4
+- ACI 318-19 Table 22.5.5.1(c), §22.5.5.1.3, §13.2.6.2, §11.6.2 as given in StructurePoint DE-Cantilever-Retaining-Wall-ACI-19-spMats v10.50 §5 (<https://structurepoint.org/publication/pdf/DE-Cantilever-Retaining-Wall-ACI-19-spMats-v1050.pdf>), Bentley RAM Structural System help "ACI 318-19", and LADBS PC/STR/Corr.Lst.34; Tekla Tedds 2026 verification example, RC cantilever retaining wall, note i (1.2 on the heel's soil) — §7g
 - **ASCE 7-16** — §2.3.1
 - ASTM A767, ASTM A780, ASTM C33, ASTM D422
 - ACI 347R-14 §4.2.2 (wall formula, C_c; capped at wh), ACI CODE-440.11-22 (§20.2.2.3 C_E 0.85, §24.6.2 0.30 f_fu sustained, §25.4.2.1/§25.4.2.4 development, Table 21.2.1 φ, Ch. 17 not addressed), ACI 318-19 §5.3.6 / ASCE 7-16 §2.3.4 (T at 1.0), ACI 318-19 §22.3, §22.5.5.1, ASTM C578 (types), ASTM D7957, ACI 306R-16 Table 3.1 (50 °F minimum as-placed, 12"-36"), AASHTO LRFD Table 3.12.2.1.1-1 (concrete, cold climate, 0-80 °F), MnDOT LRFD Bridge Design Manual §3.10.1, ICC-ES ESR-2555 Table 1 (MASA F2), IBC Table 1806.2, Baker & Swan (1966) *Climate of Minnesota Part IV*, Kusuda & Achenbach (1965) — §11

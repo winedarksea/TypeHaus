@@ -99,7 +99,9 @@ declare_sheet(KIND, **retaining_sheet.WALL_SHEET)
 #: 8 -> 9 (2026-12-25): a ``heel one-way shear`` state; a column's shear and strength-level
 #: moment on the stem; cohesion on clay and silt; passive where the model shows toe soil;
 #: every row reported at its own worse end of the soil-weight band.
-BASIS_VERSION = "9"
+#: 9 -> 10 (2026-12-25): one-way shear by ACI 318-19 Table 22.5.5.1(c), no stirrups; the
+#: heel's shear demand at 1.2D.
+BASIS_VERSION = "10"
 
 
 def _grip(base) -> str:  # type: ignore[no-untyped-def]

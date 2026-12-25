@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from typehaus.engineering import retaining_working as W
 from typehaus.engineering.item import LimitState, Step, num
+from typehaus.engineering.one_way_shear import CITATION, phi_vc_lb, shear_steps
 from typehaus.engineering.retaining_basis import (
     _BAR,
     EARTH_PRESSURE_LOAD_FACTOR,
@@ -29,6 +30,10 @@ from typehaus.wind import ASD_WIND_FACTOR
 #: ground. A strip footing is poured into a trench, so this is its condition and not the
 #: "exposed to earth or weather" row a formed stem takes.
 _FOOTING_COVER_IN = 3.0
+
+#: ASCE 7-16 §2.3.1: the soil standing on the heel is a weight, not a lateral pressure, so the
+#: shear row takes it at 1.2D (owner, 2026-12-25). Heel flexure keeps the 1.6, conservative.
+_HEEL_DEAD_FACTOR = 1.2
 
 #: ACI 318-19 §14.5.1.7 — a PLAIN footing cast against soil is computed on its thickness
 #: less 2". Capacity goes as h squared, so this is a sixth of a 12" strip given away before
@@ -87,7 +92,8 @@ def footing_states(geometry: _Geometry, case: _Case) -> tuple[LimitState, ...]:
 
     Same convention as :func:`stem_flexure` and for the same reason: the safety factors above
     are SERVICE-level per IBC §1807.2.3, and section strength is the separate question
-    §1605.2 governs, so only these rows carry ``EARTH_PRESSURE_LOAD_FACTOR``.
+    §1605.2 governs, so only these rows are factored: ``EARTH_PRESSURE_LOAD_FACTOR``, and
+    ``_HEEL_DEAD_FACTOR`` on the heel's shear.
 
     **Two deliberate conservatisms, each of which removes a load-factor argument rather than
     winning one.**
@@ -158,7 +164,7 @@ def footing_states(geometry: _Geometry, case: _Case) -> tuple[LimitState, ...]:
     offset_ft = min(offset_ft, toe_ft)
     heel_shear_capacity, _, heel_shear_how, heel_shear_steps = _shear_capacity(
         h_in, fc_psi, heel_bars, cover_in, fc_note, at_face=True)
-    heel_shear = EARTH_PRESSURE_LOAD_FACTOR * (soil_on_heel + concrete_on_heel)
+    heel_shear = _HEEL_DEAD_FACTOR * (soil_on_heel + concrete_on_heel)
     cut_ft = toe_ft - offset_ft
     q_cut = q_toe - slope * cut_ft
     shear_demand = toe_factor * 0.5 * (q_toe + q_cut) * cut_ft
@@ -224,14 +230,15 @@ def footing_states(geometry: _Geometry, case: _Case) -> tuple[LimitState, ...]:
                    shear_how, combination=toe_strength[0], combination_factors=toe_strength[1],
                    working=shear_steps),
         LimitState("heel one-way shear", heel_shear, heel_shear_capacity, "lb/ft",
-                   heel_shear_how, combination=W.STRENGTH[0],
-                   combination_factors=W.STRENGTH[1],
+                   heel_shear_how, combination=W.STRENGTH_HEEL_SHEAR[0],
+                   combination_factors=W.STRENGTH_HEEL_SHEAR[1],
                    working=(*heel_load_steps, Step(
                        "V_u", "factored shear per foot at the stem face", heel_shear, "lb/ft",
-                       "1.6 (W_soil + W_conc)", f"{EARTH_PRESSURE_LOAD_FACTOR:g} x "
+                       "1.2 (W_soil + W_conc)", f"{_HEEL_DEAD_FACTOR:g} x "
                        f"({num(soil_on_heel)} + {num(concrete_on_heel)})",
-                       "the soil weight takes the flexure row's 1.6; the upward pressure "
-                       "is dropped (conservative)"), *heel_shear_steps)),
+                       "ASCE 7-16 §2.3.1: 1.2 on the soil's weight, a dead load here (the "
+                       "flexure row keeps 1.6); the upward pressure is dropped "
+                       "(conservative)"), *heel_shear_steps)),
     )
 
 
@@ -240,20 +247,20 @@ def _shear_capacity(h_in: float, fc_psi: float, bars: tuple[int, float] | None,
                     ) -> tuple[float, float, str, tuple[Step, ...]]:
     """``(phi Vc lb/ft, critical section from the stem face ft, how, steps)`` of the strip."""
     if bars is not None:
-        d_b = _BAR[bars[0]].diameter_in
+        bar, spacing_in = _BAR[bars[0]], bars[1]
+        d_b, steel_in2 = bar.diameter_in, bar.area_in2 * 12.0 / spacing_in
         depth_in = h_in - cover_in - d_b / 2.0
-        # ACI 318-19 §22.5.5.1: Vc = 2 lambda sqrt(f'c) b d, phi 0.75 (Table 21.2.1).
-        capacity = 0.75 * 2.0 * fc_psi ** 0.5 * 12.0 * depth_in
+        capacity = phi_vc_lb(fc_psi, 12.0, depth_in, steel_in2)
         where = (f"at the stem face, d {depth_in:.2f}\"" if at_face
                  else f"at d {depth_in:.2f}\" from the stem face")
         return capacity, depth_in / 12.0, (
-            f"ACI 318-19 §22.5.5.1 Vc = 2 lambda sqrt(f'c) b d, phi 0.75, {where} — "
-            f"{fc_note}"), (
+            f"{CITATION}, {where} — {fc_note}"), (
             Step("d", "effective depth of the footing", depth_in, "in",
                  "h - cover - d_b / 2", f"{num(h_in)} - {num(cover_in)} - {num(d_b)} / 2"),
-            Step("phi Vc", "design one-way shear strength per foot", capacity, "lb/ft",
-                 "0.75 x 2 sqrt(f'c) x 12 d", f"0.75 x 2 x sqrt({num(fc_psi)}) x 12 x "
-                 f"{num(depth_in)}", "ACI 318-19 §22.5.5.1, phi from Table 21.2.1"))
+            Step("A_s", f"steel area per foot, #{bars[0]} at {num(spacing_in)} in", steel_in2,
+                 "in^2/ft", "A_bar 12 / s", f"{num(bar.area_in2)} x 12 / {num(spacing_in)}"),
+            *shear_steps(fc_psi, 12.0, depth_in, steel_in2, "lb/ft",
+                         "design one-way shear strength per foot"))
     plain_h_in = max(h_in - _PLAIN_SOIL_CAST_DEDUCTION_IN, 0.0)
     # ACI 318-19 §14.5.5.1(a): Vn = (4/3) lambda sqrt(f'c) b h, phi 0.60.
     capacity = 0.60 * (4.0 / 3.0) * fc_psi ** 0.5 * 12.0 * plain_h_in

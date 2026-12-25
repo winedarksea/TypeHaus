@@ -46,8 +46,8 @@ _FC_PSI = 5000.0
 _ORACLE = {
     "toe flexure": (8319.0, 11865.0),         # Mu, phi*Mn  ft-lb/ft, with #5 @ 12"
     "heel flexure": (8303.0, 11865.0),
-    "footing one-way shear": (4131.0, 11057.0),  # lb/ft, reinforced branch at d
-    "heel one-way shear": (5535.0, 11057.0),     # §7d.1, at the stem face
+    "footing one-way shear": (4131.0, 6360.0),   # lb/ft, §7g: ACI 318-19's no-stirrup Vc, at d
+    "heel one-way shear": (4151.0, 6360.0),      # §7g: 1.2D, at the stem face
 }
 # ** THE TWO FLEXURE ROWS NOW READ THE SAME NUMBER, AND THAT IS ARITHMETIC. ** The toe and
 # the heel are both 3'-0" cantilevers since the narrowing, and at e = 0.8005' the trapezoid
@@ -115,6 +115,17 @@ def test_the_footing_states_reproduce_the_note(name, geometry_and_case) -> None:
     assert state.demand == pytest.approx(demand, rel=0.002)
     assert state.capacity == pytest.approx(capacity, rel=0.002)
     assert state.ok
+
+
+def test_shear_without_stirrups_matches_a_published_example() -> None:
+    """StructurePoint DE-Cantilever-Retaining-Wall-ACI-19 §5, d 13.5" so lambda_s bites.
+
+    Its 14.64 kip less its axial term, 3,078 / (6 x 192) x 12 x 13.5 = 433 lb, times phi 0.75.
+    """
+    from typehaus.engineering.one_way_shear import phi_vc_lb, size_effect
+
+    assert size_effect(13.5) == pytest.approx(0.92, abs=0.005)
+    assert phi_vc_lb(4500.0, 12.0, 13.5, 0.90) == pytest.approx(0.75 * (14640.0 - 433.0), rel=0.002)
 
 
 def test_a_footing_with_no_mat_is_five_times_over_as_plain_concrete(

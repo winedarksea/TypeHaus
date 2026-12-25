@@ -181,8 +181,13 @@ def test_catlin_grades_the_three_court_walls_through_their_base_restraint(
         for name in ("overturning", "bearing", "eccentricity", "stem flexure"):
             assert by_name[name].ok, (tag, name, by_name[name])
         # Each row at its own worse end of the 110-130 pcf band (free body §7d.2).
-        shear, moment = (7479.0, 13089.0) if tag == "W-SG-S" else (6411.0, 9616.0)
-        assert by_name["heel one-way shear"].demand == pytest.approx(shear, abs=1.0)
+        # Shear by ACI 318-19 Table 22.5.5.1(c), the heel's soil at 1.2D (free body §7g).
+        toe, shear, strength, moment = ((4208.0, 5609.0, 7000.0, 13089.0) if tag == "W-SG-S"
+                                        else (4215.0, 4808.0, 6360.0, 9616.0))
+        for name, demand in (("footing one-way shear", toe), ("heel one-way shear", shear)):
+            assert by_name[name].demand == pytest.approx(demand, abs=1.0)
+            assert by_name[name].capacity == pytest.approx(strength, abs=1.0)
+        assert by_name["heel one-way shear"].combination_factors == (("D", 1.2),)
         assert by_name["heel flexure"].demand == pytest.approx(moment, abs=1.0)
         assert by_name["heel flexure"].citation.endswith("soil at 130 pcf")
         assert "pcf" not in by_name["overturning"].citation
@@ -196,7 +201,8 @@ def test_catlin_grades_the_three_court_walls_through_their_base_restraint(
         # 6 -> 7 on 2026-11-23: the restrained wall fingerprints the court's soil basis.
         # 7 -> 8 on 2026-11-23 (review A1-09): the bearing-on-native state and its inputs.
         # 8 -> 9 on 2026-12-25: the heel's one-way shear state.
-        assert record.basis_version == "9"
+        # 9 -> 10 on 2026-12-25: one-way shear with no stirrups (free body §7g).
+        assert record.basis_version == "10"
 
     # Every wall the register computes is one a signoff can cover, one at a time.
     assert sorted(results[f"{KIND}/{t}"].item_id for t in ("W-SG-E2",)) == [
