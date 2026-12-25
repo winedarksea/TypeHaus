@@ -228,3 +228,16 @@ def test_an_undrawn_house_passes_no_code_rule():
         "drainage.downspout_ref", "drainage.discharge_consistency",
         "drainage.inlet_reciprocity", "mep.drain_inlet_spacing")}
     assert set(drains.values()) == {Result.NOT_APPLICABLE} and len(drains) == 4
+
+
+def test_a_line_voltage_bar_has_no_tape_to_fit():
+    from typehaus.checks.mep.led_fit import light_run_fit
+
+    bar = NS(tag="BAR", voltage=120, model_fields_set={"voltage"})
+    run = NS(tag="LR-1", type_ref="BAR")
+    plan = _plan()
+    plan.library.electrical_device_types = (bar,)
+    plan.instances_of = lambda cls: ()
+    assert _results(light_run_fit(_ctx(plan, light_runs=[run]))) == [Result.NOT_APPLICABLE]
+    bar.model_fields_set = set()  # the 120 V default states nothing
+    assert _results(light_run_fit(_ctx(plan, light_runs=[run]))) == [Result.UNKNOWN]
