@@ -1,8 +1,8 @@
 """Fit, occupied space and service access for Catlin's two independent sauna levels."""
 
-from pathlib import Path
 
 import pytest
+from _helpers import CATLIN
 from shapely.geometry import LineString, MultiPoint, Point, Polygon, box
 
 from typehaus.cli.price_file import load_prices
@@ -24,7 +24,6 @@ from typehaus.resolve.room_floor import room_finished_floor_elevation
 from typehaus.takeoff.lighting import PSU_SIZING_FACTOR
 from typehaus.takeoff.placeables import placeables_takeoff
 
-HOUSE = Path(__file__).resolve().parents[3] / "houses" / "catlin"
 BASE_TAGS = ("UPPER", "LOWER", "STEP")
 
 
@@ -334,7 +333,7 @@ def test_all_custom_seating_is_counted_and_priced_once(catlin_model_ro, catlin_p
     }
     assert len(types) == 6
     rows = {r["type"]: r for r in placeables_takeoff(catlin_model_ro)}
-    prices = load_prices(HOUSE)
+    prices = load_prices(CATLIN)
     for tag in types:
         # The reading platform is catalog-only (0 ea) since 2026-11-25.
         assert rows.get(tag, {"count": 0})["count"] == (
@@ -349,7 +348,7 @@ def test_xenio_controls_are_outside_hot_room_and_clear_of_existing_devices(catli
     elements = {e.tag: e for e in model.plan.all_elements()}
     gym = next(r for r in model.rooms if r.tag == "RM-B-GYM")
     sauna = next(r for r in model.rooms if r.tag == "RM-B-SAUNA")
-    prices = load_prices(HOUSE)
+    prices = load_prices(CATLIN)
     rows = {r["type"]: r for r in placeables_takeoff(model)}
     for tag, base_inches, wall in (
         ("ED-B-SAUNA-CONTROL", 56, "W-B-CS"),

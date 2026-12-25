@@ -13,7 +13,7 @@ from typehaus.source import load_plan
 from typehaus.source.coordinator import ProjectCoordinator
 from typehaus.source.ops import PatchOp, WritebackError
 
-from _helpers import HOUSES, copy_house
+from _helpers import CATLIN, copy_house
 
 
 # Tags assembled from an f-string over a loop variable: no static scan can see these.
@@ -84,7 +84,7 @@ def test_movable_subclass_in_noneditable_file_is_a_hard_error(tmp_path: Path) ->
     FoundationWall(Wall) authored in a plan module that lost its editable header is the
     silent "move didn't save" bug and must hard-error, not WARN."""
     dst = tmp_path / "catlin"
-    copy_house(HOUSES / "catlin", dst)
+    copy_house(CATLIN, dst)
     basement = dst / "plan" / "storeys" / "basement.py"
     basement.write_text(basement.read_text().replace("# haus: editable\n", "", 1))
 

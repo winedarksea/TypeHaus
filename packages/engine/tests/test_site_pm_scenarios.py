@@ -14,7 +14,7 @@ from datetime import date
 from pathlib import Path
 
 import pytest
-from _helpers import work_item
+from _helpers import CATLIN, work_item
 
 
 from typehaus.checks.jurisdiction import InspectionSpec, JurisdictionProfile
@@ -41,7 +41,6 @@ from typehaus.takeoff.visit_state import (
 
 _UUID = uuid.uuid5(uuid.NAMESPACE_DNS, "typehaus.test")
 _ROOT = Path(__file__).resolve().parents[3]
-CATLIN = _ROOT / "houses" / "catlin"
 
 
 class _Plan:
@@ -593,8 +592,6 @@ def test_the_truss_review_gates_the_order_and_the_board_still_has_ready_work() -
     The board must still have ready work: a hold that stops everything is a hold nobody
     keeps.
     """
-    from _helpers import CATLIN
-
     from typehaus.schedule.inspection_state import load_inspections
 
     state = load_inspections(CATLIN)
@@ -610,8 +607,6 @@ def test_the_truss_review_gates_the_order_and_the_board_still_has_ready_work() -
 def test_the_catlin_board_is_acyclic_with_the_truss_hold_on_it() -> None:
     """The one field that could deadlock this is ``[entries.truss_mep_review].requires``;
     the TOML comment warns against it and this is the guard behind the warning."""
-    from _helpers import CATLIN
-
     from typehaus.cli.cmd_schedule import _board as board_of
 
     _model, board, _items = board_of(CATLIN)

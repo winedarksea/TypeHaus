@@ -7,9 +7,9 @@ R301.5 hand-calc and §5's backsplash datum are reproduced here.
 from __future__ import annotations
 
 import math
-from pathlib import Path
 
 import pytest
+from _helpers import CATLIN
 
 from typehaus.checks.code.mn_residential.handrail_clearance import rail_samples, top_rail_path
 from typehaus.checks.code.mn_residential.handrail_hardware import support_stations
@@ -18,7 +18,7 @@ from typehaus.takeoff.railings import railing_takeoff
 
 _IN = 0.0254
 _RAILS = ("RL-M-HANDRAIL-E", "RL-M-HANDRAIL-W")
-_NOTE = (Path(__file__).resolve().parents[3] / "houses" / "catlin" / "notes"
+_NOTE = (CATLIN / "notes"
          / "titanium_handrail_backsplash.md")
 
 

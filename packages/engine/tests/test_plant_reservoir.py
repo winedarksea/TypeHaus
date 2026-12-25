@@ -3,6 +3,7 @@
 from collections import Counter
 
 import pytest
+from _helpers import CATLIN
 from shapely.geometry import Polygon
 
 from typehaus.cli.price_file import load_prices
@@ -133,9 +134,8 @@ def test_bom_counts_two_complete_zones_and_no_legacy_install_strings(catlin_mode
 def test_itemized_procurement_matches_takeoff_and_every_cost(catlin_plan, catlin_model_ro):
     import csv
     from decimal import Decimal
-    from pathlib import Path
 
-    house = Path(__file__).resolve().parents[3] / "houses/catlin"
+    house = CATLIN
     prices = load_prices(house).placeables
     with (house / "notes/plant_reservoir_procurement.csv").open() as stream:
         ledger = list(csv.DictReader(stream))

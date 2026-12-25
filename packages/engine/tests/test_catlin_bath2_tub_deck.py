@@ -19,16 +19,15 @@ from __future__ import annotations
 
 from functools import cache
 
-from pathlib import Path
 
 import pytest
+from _helpers import CATLIN
 
 from shapely.geometry import Polygon
 
 from typehaus.resolve import resolve
 from typehaus.source import load_plan
 
-CATLIN_DIR = Path(__file__).resolve().parents[3] / "houses" / "catlin"
 
 M_PER_IN = 0.0254
 
@@ -41,7 +40,7 @@ def _plan():
     here reads and nothing mutates, which is what makes one shared instance safe (the same
     rule ``catlin_model_ro`` states in conftest).
     """
-    return load_plan(CATLIN_DIR).plan
+    return load_plan(CATLIN).plan
 
 
 def _canvas(model, tag):

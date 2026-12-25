@@ -29,6 +29,7 @@ from __future__ import annotations
 import math
 
 import pytest
+from _helpers import CATLIN
 
 from typehaus.engineering.item import Status
 
@@ -286,13 +287,12 @@ def _mutated(tmp_path, replacements):
     """A copy of catlin with `params/sunken_garden.py` edited — the same free-pass harness
     `test_retaining_court.py` uses, and for the same reason: a limit state nobody can break
     on purpose is not being tested."""
-    from pathlib import Path
 
     from _helpers import copy_house
 
     from typehaus.source import load_plan
 
-    catlin = Path(__file__).resolve().parents[3] / "houses" / "catlin"
+    catlin = CATLIN
     house = copy_house(catlin, tmp_path / "house")
     source = house / "params" / "sunken_garden.py"
     text = source.read_text()
@@ -1343,7 +1343,7 @@ def test_the_canopy_demand_bounds_the_free_roof_provision(piers) -> None:
         assert "Fig. 27.3-4" in basis and "a bound, not a reading" in basis
 
 
-def test_one_knee_brace_does_not_silence_every_other_column(tmp_path) -> None:
+def test_one_knee_brace_does_not_silence_every_other_column(tmp_path, catlin_plan) -> None:
     """The latent defect found beside finding 1, and the reason it had to be fixed now.
 
     ``_base_moments`` bailed GLOBALLY on the first ``KneeBrace`` in the plan. The owner has
@@ -1354,7 +1354,7 @@ def test_one_knee_brace_does_not_silence_every_other_column(tmp_path) -> None:
     """
     from typehaus.engineering.pier_basis import knee_braced
 
-    plan = _catlin()
+    plan = catlin_plan
     # No brace anywhere today, so nothing is braced and every structure keeps its moment.
     assert knee_braced(plan, {"PT-SG-BF1", "PT-SG-BF3"}) is False
     assert knee_braced(plan, {"PT-BW-RE", "PT-BW-RNE"}) is False
@@ -1364,17 +1364,6 @@ def test_one_knee_brace_does_not_silence_every_other_column(tmp_path) -> None:
         "the brace is on the canopy and the canopy must see it"
     assert knee_braced(braced, {"PT-SG-BF1", "PT-SG-BF3", "BM-SG-BLW"}) is False, \
         "a canopy brace must not reach across the house and silence the balcony"
-
-
-def _catlin():
-    from pathlib import Path
-
-    from typehaus.source import load_plan
-
-    catlin = Path(__file__).resolve().parents[3] / "houses" / "catlin"
-    result = load_plan(catlin)
-    assert result.plan is not None
-    return result.plan
 
 
 def _with_a_canopy_knee_brace(plan):

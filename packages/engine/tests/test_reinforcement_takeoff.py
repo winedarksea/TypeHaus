@@ -23,10 +23,10 @@ import tempfile
 from pathlib import Path
 
 import pytest
+from _helpers import CATLIN
 
 from typehaus.takeoff.reinforcement import reinforcement_takeoff
 
-_CATLIN = Path(__file__).resolve().parents[3] / "houses" / "catlin"
 
 
 @pytest.fixture(scope="module")
@@ -158,7 +158,7 @@ def test_reinforcement_bills_as_material() -> None:
     """
     from typehaus.cli.price_file import load_prices
 
-    prices = load_prices(_CATLIN)
+    prices = load_prices(CATLIN)
     assert prices is not None and prices.reinforcement
     assert prices.basis["reinforcement"] == "material"
 
@@ -172,15 +172,15 @@ def test_pricing_reinforcement_against_an_inclusive_rate_is_a_hard_error() -> No
     """
     from typehaus.cli.price_file import load_prices
 
-    source = (_CATLIN / "prices.toml").read_text()
+    source = (CATLIN / "prices.toml").read_text()
     assert "concrete       = false" in source and "wall_structure = false" in source
     inclusive = source.replace("concrete       = false", "concrete       = true") \
                       .replace("wall_structure = false", "wall_structure = true")
 
     with tempfile.TemporaryDirectory() as tmp:
         house = Path(tmp) / "houses" / "catlin"
-        shutil.copytree(_CATLIN / "prices", house / "prices")
-        shutil.copytree(_CATLIN.parents[1] / "prices", Path(tmp) / "prices")
+        shutil.copytree(CATLIN / "prices", house / "prices")
+        shutil.copytree(CATLIN.parents[1] / "prices", Path(tmp) / "prices")
         (house / "prices.toml").write_text(inclusive)
         with pytest.raises(ValueError) as excinfo:
             load_prices(house)

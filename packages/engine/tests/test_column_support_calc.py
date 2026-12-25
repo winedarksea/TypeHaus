@@ -7,13 +7,12 @@ purpose is not being tested: an embedment past the stem, and a joint with no rou
 
 from __future__ import annotations
 
-from pathlib import Path
 
 import pytest
+from _helpers import CATLIN
 
 from typehaus.engineering.item import Status, sheet_spec
 
-CATLIN = Path(__file__).resolve().parents[3] / "houses" / "catlin"
 
 #: §11a-§11d as re-worked through §13c-§19, and again in §25 (2026-11-23): beam statics and the
 #: planter (off here: this context carries no preferences), the wind of §24, the floor-empty

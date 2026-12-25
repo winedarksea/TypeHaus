@@ -11,12 +11,11 @@ import shutil
 from pathlib import Path
 
 import pytest
-from _helpers import copy_house, serve
+from _helpers import CATLIN, copy_house, serve
 from typer.testing import CliRunner
 
 from typehaus.cli.app import app
 
-CATLIN = Path(__file__).resolve().parents[3] / "houses" / "catlin"
 
 
 @pytest.fixture(scope="module")

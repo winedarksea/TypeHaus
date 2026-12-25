@@ -10,7 +10,6 @@ catlin is the second fixture: after the consolidation batch it must carry no twi
 
 from __future__ import annotations
 
-from pathlib import Path
 from types import SimpleNamespace
 
 from _helpers import failed_findings
@@ -32,8 +31,6 @@ from typehaus.model import (
     inch,
 )
 from typehaus.model import Building
-
-HOUSE = Path(__file__).resolve().parents[3] / "houses" / "catlin"
 
 
 def _stud(material: str) -> Layer:
@@ -105,7 +102,6 @@ def test_the_histogram_and_the_unreferenced_list_are_notes_not_failures():
     assert any("1 wall assemblies across 1 walls" in f.message for f in notes)
 
 
-def test_catlin_carries_no_material_only_twin():
-    from typehaus.source.loader import load_plan
+def test_catlin_carries_no_material_only_twin(catlin_plan):
 
-    assert failed_findings(_findings(load_plan(HOUSE).plan)) == []
+    assert failed_findings(_findings(catlin_plan)) == []

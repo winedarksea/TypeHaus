@@ -11,6 +11,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+from _helpers import CATLIN
 
 from typehaus.checks import run_from_model
 from typehaus.checks.registry import Preferences, Tier, registered
@@ -224,7 +225,7 @@ def test_the_house_file_parses_the_tag_form():
     ``preferences.toml`` reaches the registry as written."""
     from typehaus.checks.run import load_preferences
 
-    prefs = load_preferences(Path("houses/catlin"))
+    prefs = load_preferences(CATLIN)
     assert any(":" in entry for entry in prefs.suppressed)
     # This house silences no whole check — see the note above.
     # The per-element form stays the rule, and a new blanket entry is argued for there.

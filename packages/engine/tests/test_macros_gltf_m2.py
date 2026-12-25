@@ -853,14 +853,11 @@ def test_sync_model_imports_is_idempotent_and_reversible():
 
 
 @pytest.mark.slow
-def test_a_generated_furniture_massing_is_one_node_of_several_materials() -> None:
+def test_a_generated_furniture_massing_is_one_node_of_several_materials(catlin_model_ro) -> None:
     """A symbol's parts must not fragment the export's per-object identity: the emitter buckets
     triangles by colour inside one ``_MeshBuilder``, so a sofa is several materials on a single
     ``furniture|canvas_object|<uid>`` node — the same thing the viewer builds as one group."""
-    house = Path(__file__).resolve().parents[3] / "houses" / "catlin"
-    result = load_plan(house)
-    assert result.plan is not None
-    model, _ = resolve(result.plan)
+    model = catlin_model_ro
     # The sitting-circle sofa keeps its identity when its clearance-specific type changes.
     sofa = next(item for item in model.canvas_objects if item.tag == "FURN-M-SOFA")
     gltf, _blob = emit_gltf_dict(model)

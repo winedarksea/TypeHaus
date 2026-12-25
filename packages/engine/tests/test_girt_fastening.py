@@ -11,9 +11,9 @@ measured shortfall (thread standing in the stack, demand past the row) is a FAIL
 
 from __future__ import annotations
 
-from pathlib import Path
 
 import pytest
+from _helpers import CATLIN
 
 from typehaus.findings import Result
 
@@ -45,7 +45,6 @@ _ORACLE = {
     "lsl_combined_ratio": 0.829,
 }
 
-_CATLIN = Path(__file__).resolve().parents[3] / "houses" / "catlin"
 #: Every wall whose outer band is a block-standoff girt: 24 on SPF studs (second storey, attic,
 #: and since 2026-11-24 the court's LP walkout W-B-S2-FR/S3-FR) and 14 on the main storey's
 #: LSL, which ESR-1078 §3.2 leaves out.
@@ -69,7 +68,7 @@ def _variant(tmp_path, edit):
     from typehaus.checks.run import build_context
     from typehaus.source import load_plan
 
-    house = copy_house(_CATLIN, tmp_path / "house")
+    house = copy_house(CATLIN, tmp_path / "house")
     source = house / "plan" / "assemblies" / "envelope_walls.py"
     text = source.read_text()
     source.write_text(edit(text))

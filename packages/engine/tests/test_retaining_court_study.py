@@ -6,6 +6,7 @@ from dataclasses import replace
 from pathlib import Path
 
 import pytest
+from _helpers import CATLIN
 
 from typehaus.analytical.retaining_court_coupled import analyse_coupled
 from typehaus.diff.compare import variant_plan
@@ -154,7 +155,7 @@ def test_the_beams_torsion_is_computed_and_is_above_the_threshold() -> None:
 
 
 def test_catlin_variants_are_isolated_and_keep_wall_identity() -> None:
-    house = Path("houses/catlin")
+    house = CATLIN
     variants = load_variants(house)
     against = variant_plan(find_variant(variants, "against-wall-24-brick").selection(house))
     reference = variant_plan(find_variant(variants, "reference").selection(house))
@@ -181,7 +182,7 @@ def test_parameter_context_restores_and_unknown_house_parameter_fails() -> None:
 
 
 def test_setback_variant_builds_separate_closed_planter_and_fiber_screen() -> None:
-    house = Path("houses/catlin")
+    house = CATLIN
     variant = find_variant(load_variants(house), "setback-36-fiber-cement")
     items = _items(variant_plan(variant.selection(house)))
     assert len([item for item in items if item.tag.startswith("W-RGV-")]) == 8
@@ -279,19 +280,14 @@ def test_sizing_sweep_is_bounded_and_never_claims_development() -> None:
     assert not any(item.development_resolved for item in candidates)
 
 
-def _catlin_context():
+def _catlin_context(plan, model):
     from typehaus.engineering.registry import EngineeringContext
-    from typehaus.resolve import resolve
 
-    catlin = Path(__file__).resolve().parents[3] / "houses" / "catlin"
-    result = load_plan(catlin)
-    assert result.plan is not None, [f.message for f in result.findings]
-    model, _ = resolve(result.plan)
-    return EngineeringContext(plan=result.plan, model=model)
+    return EngineeringContext(plan=plan, model=model)
 
 
 @pytest.mark.slow
-def test_the_study_reads_the_authored_court_and_not_a_literal() -> None:
+def test_the_study_reads_the_authored_court_and_not_a_literal(catlin_plan, catlin_model_ro) -> None:
     """**The lint that stops the two bodies of code drifting apart again.**
 
     Until 2026-09-14 the study package hard-coded its court and nothing compared that court
@@ -307,7 +303,7 @@ def test_the_study_reads_the_authored_court_and_not_a_literal() -> None:
     """
     from typehaus.engineering.retaining_court.model_inputs import design_input_from_model
 
-    design, fell_back = design_input_from_model(_catlin_context())
+    design, fell_back = design_input_from_model(_catlin_context(catlin_plan, catlin_model_ro))
     assert fell_back == (), fell_back
     geometry = design.geometry
     assert geometry.concrete_stem_height_ft == pytest.approx(9.119791666, abs=1e-6)
@@ -340,7 +336,7 @@ def test_the_study_reads_the_authored_court_and_not_a_literal() -> None:
 
 
 @pytest.mark.slow
-def test_the_literal_basis_agrees_with_the_model_it_stands_in_for() -> None:
+def test_the_literal_basis_agrees_with_the_model_it_stands_in_for(catlin_plan, catlin_model_ro) -> None:
     """``default_design_input()`` is the no-plan fallback; a fallback that lies is worse.
 
     It is allowed to exist — the load benchmarks above and the report's standalone path both
@@ -350,7 +346,7 @@ def test_the_literal_basis_agrees_with_the_model_it_stands_in_for() -> None:
     from typehaus.engineering.retaining_court.model_inputs import design_input_from_model
 
     literal = default_design_input()
-    derived, _ = design_input_from_model(_catlin_context())
+    derived, _ = design_input_from_model(_catlin_context(catlin_plan, catlin_model_ro))
     for field in ("clear_width_ft", "retained_side_length_ft", "footing_depth_ft",
                   "stem_thickness_in", "footing_width_ft", "toe_ft",
                   "end_toe_extension_ft", "end_heel_extension_ft"):

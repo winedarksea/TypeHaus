@@ -7,9 +7,9 @@ a test somebody deletes.
 
 from __future__ import annotations
 
-from pathlib import Path
 
 import pytest
+from _helpers import CATLIN
 
 from typehaus.quantities import M_PER_IN, inch
 
@@ -83,7 +83,7 @@ def test_the_house_states_its_own_design_rate():
     from typehaus.checks import load_preferences
     from typehaus.resolve.duct_sizing import friction_rate_from_preferences
 
-    table = load_preferences(Path("houses/catlin")).mep.routing
+    table = load_preferences(CATLIN).mep.routing
     assert "duct_friction_in_wg_per_100ft" in table
     assert friction_rate_from_preferences(table) == pytest.approx(0.08)
 

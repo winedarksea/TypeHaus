@@ -11,6 +11,7 @@ from __future__ import annotations
 import dataclasses
 
 import pytest
+from _helpers import CATLIN
 
 from typehaus.model.enums import LayerFunction
 from typehaus.resolve.framing.profiles import cross_section
@@ -337,7 +338,6 @@ def test_an_unresolvable_paneling_material_reports_unknown(catlin_model) -> None
 
 
 def test_suite_purchased_paneling_and_trim_are_separately_priced(bom):
-    from pathlib import Path
 
     from typehaus.cli.prices import estimate_costs, load_prices
 
@@ -351,6 +351,6 @@ def test_suite_purchased_paneling_and_trim_are_separately_priced(bom):
     assert not any(r["material"] == "cherry-shiplap" for r in bom["wood_surfaces"])
     # Use only the changed procurement sections so this check does not depend on any
     # unrelated trade's incomplete pricing or recompute the whole building estimate.
-    prices = dataclasses.replace(load_prices(Path("houses/catlin")), allowances={})
+    prices = dataclasses.replace(load_prices(CATLIN), allowances={})
     priced = estimate_costs({"wood_surfaces": sheets, "interior_trim": rows}, prices, {})
     assert not priced["unpriced"]

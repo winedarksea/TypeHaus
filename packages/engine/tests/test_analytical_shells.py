@@ -10,9 +10,9 @@ really mesh, or the refusal is only hiding an empty stage.
 from __future__ import annotations
 
 import dataclasses
-from pathlib import Path
 
 import pytest
+from _helpers import CATLIN
 
 from typehaus.analytical import Plate, PlatePressure, SupportSpring  # re-export contract
 from typehaus.analytical.build import build_analytical_model
@@ -21,7 +21,6 @@ from typehaus.analytical.shells import PSF_TO_PA, SHELL_KINDS, derive_shells
 from typehaus.analytical.scope import build_scope
 from typehaus.cli.engineering_load import load_engineering
 
-HOUSE = Path(__file__).resolve().parents[3] / "houses" / "catlin"
 
 #: The moduli a real geotechnical report would carry. Nothing in the engine may default
 #: these; the test authors them so the producer is exercised, and says so.
@@ -32,7 +31,7 @@ TEST_BASIS = "a test's own number, standing in for a geotechnical report"
 
 @pytest.fixture(scope="module")
 def load():
-    return load_engineering(HOUSE)
+    return load_engineering(CATLIN)
 
 
 def _with_subgrade(ctx):

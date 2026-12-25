@@ -6,12 +6,12 @@ import ast
 from pathlib import Path
 
 import pytest
+from _helpers import CATLIN
 
 import typehaus.engineering.retaining_court as study_package
 from typehaus.cli.retaining_court_costs import price_variants
 from typehaus.engineering.retaining_court.report import write_study
 
-CATLIN = Path(__file__).resolve().parents[3] / "houses" / "catlin"
 
 
 def test_the_engineering_study_ships_no_dollar_figure() -> None:

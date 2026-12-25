@@ -1,9 +1,9 @@
 """The selected roof deck, film geometry and purchasing contract."""
 
 import math
-from pathlib import Path
 
 import pytest
+from _helpers import CATLIN
 
 from typehaus.cli.price_file import load_prices
 from typehaus.emit.gltf.palette import _material_finish_color
@@ -77,7 +77,7 @@ def test_roof_purchasing_and_thickness_qualified_rates(catlin_model_ro):
     assert sum(r["net_area_sqft"] for r in films) == pytest.approx(expected_area, abs=0.11)
     assert all(r["thickness_in"] == 0.594 for r in decks)
 
-    prices = load_prices(Path(__file__).resolve().parents[3] / "houses/catlin")
+    prices = load_prices(CATLIN)
     for row in decks:
         key = candidate_keys(row["material"], row["thickness_in"])[0]
         assert key in prices.envelope_layers

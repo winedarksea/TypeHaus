@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 import pytest
-from _helpers import REPO_ROOT, STARTER
+from _helpers import CATLIN, REPO_ROOT, STARTER
 
 from typehaus.findings import Severity
 from typehaus.source.loader import _alias_library, _identity_check
@@ -72,7 +72,7 @@ def test_a_blank_uid_is_a_load_error() -> None:
 def test_every_authored_element_in_both_houses_carries_a_uid() -> None:
     from typehaus.source import load_plan
 
-    for house in (STARTER, REPO_ROOT / "houses" / "catlin"):
+    for house in (STARTER, CATLIN):
         result = load_plan(house)
         assert result.plan is not None
         blank = [e.tag for e in result.plan.all_elements() if not e.uid]
