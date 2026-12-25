@@ -1139,7 +1139,7 @@ def test_r305_does_not_reach_a_storage_room():
     same argument that already excused the garage."""
     ctx, room = _sloped_ctx(room_wide_ft=18.0, room_deep_ft=20.0, eave_ft=0.0, ridge_ft=9.0,
                             occupancy=Occupancy.STORAGE)
-    assert ceiling_height(ctx) == []
+    assert _results(ceiling_height(ctx)) == [Result.NOT_APPLICABLE]
 
 
 def test_r305_is_unknown_for_a_non_subject_room_when_the_site_states_no_grade():

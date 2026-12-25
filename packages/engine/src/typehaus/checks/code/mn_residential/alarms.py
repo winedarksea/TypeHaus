@@ -7,7 +7,13 @@ included — had no rule at all, which is why a basement with zero alarms passed
 
 from __future__ import annotations
 
-from typehaus.checks.code.mn_residential._common import _fail, _na, _pass, _unknown
+from typehaus.checks.code.mn_residential._common import (
+    _fail,
+    _na,
+    _pass,
+    _unknown,
+    no_such_room,
+)
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.model.enums import SLEEPING_OCCUPANCIES, AlarmKind, Occupancy
@@ -59,7 +65,7 @@ def smoke_and_co_alarm_placement(ctx: CheckContext) -> list[Finding]:
             out.append(_pass("code.R314_R315_alarms",
                              f"{storey.tag} has outside-sleeping smoke alarm {shared.tag}",
                              "R314.3"))
-    return out
+    return out or [no_such_room(ctx, "code.R314_R315_alarms", "for sleeping", "R314.3")]
 
 
 @check(Tier.CODE, "code.R314_alarm_every_storey")
@@ -166,7 +172,7 @@ def co_alarm_outside_sleeping_areas(ctx: CheckContext) -> list[Finding]:
             out.append(_fail(cid, f"storey {storey.tag} has bedrooms "
                              f"({', '.join(sorted(bedroom_tags))}) and no CO alarm outside "
                              "the sleeping area", (storey.tag, *sorted(bedroom_tags)), code))
-    return out
+    return out or [no_such_room(ctx, cid, "for sleeping", code)]
 
 
 # How close a habitable room has to be to a garage before R315.2.1's garage CO trigger is

@@ -4,7 +4,7 @@ Both read ``resolve/roof_flashing.roof_flashings`` against the house ``RoofingSt
 A valley exists only where a ``Dormer`` joins two roofs (``envelope.py`` rejects any other
 roof meeting), so a plan with no Dormer earns N/A; a Dormer whose junction does not resolve
 is UNKNOWN. Wall-roof lines are a dormer's cheeks and front and the lines where a lower roof
-dies into a taller wall (``resolve/wall_abutment.py``); a plan with neither gets no finding.
+dies into a taller wall (``resolve/wall_abutment.py``); a plan with neither earns N/A.
 """
 
 from __future__ import annotations
@@ -85,6 +85,10 @@ def wall_roof_flashing(ctx: CheckContext) -> list[Finding]:
     out: list[Finding] = [unknown(_WALL, f"{d.tag}: its junction with {d.host_roof} does not "
                                   "resolve, so its sidewall and headwall lines are unread",
                                   (d.tag,), code=code) for d in _unresolved(ctx)]
+    if not records and not out:
+        out = [not_applicable(_WALL, "no dormer is drawn and no roof edge lies on a taller clad "
+                              "wall", code=code) if ctx.model.roofs else
+               unknown(_WALL, "no roof resolves", code=code)]
     if not records:
         return out
     if standard is None or not standard.flashing_material:

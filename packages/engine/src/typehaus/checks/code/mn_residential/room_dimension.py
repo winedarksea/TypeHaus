@@ -28,6 +28,7 @@ from typehaus.checks.code.mn_residential._common import (
     _pass,
     _room_storey,
     _unknown,
+    no_such_room,
 )
 from typehaus.checks.code.mn_residential.room_area import countable_floor
 from typehaus.checks.registry import CheckContext, Tier, check
@@ -71,7 +72,7 @@ def habitable_min_dimension(ctx: CheckContext) -> list[Finding]:
                              "any horizontal dimension", (room.tag,), "R304.2"))
         else:
             out.append(_pass(_CID, detail, "R304.2"))
-    return out
+    return out or [no_such_room(ctx, _CID, "habitable, a kitchen apart", "R304.2")]
 
 
 def seven_foot_floor(floor: Any, half_side_m: float = _HALF_SIDE_M) -> Any:

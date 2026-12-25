@@ -19,6 +19,7 @@ from typehaus.checks.code.mn_residential._common import (
     _pass,
     _room_storey,
     _unknown,
+    no_such_room,
 )
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
@@ -100,7 +101,7 @@ def habitable_floor_area(ctx: CheckContext) -> list[Finding]:
                              (room.tag,), "R304.1"))
         else:
             out.append(_pass(_CID, f"{detail} >= 70 sf", "R304.1"))
-    return out
+    return out or [no_such_room(ctx, _CID, "habitable, a kitchen apart", "R304.1")]
 
 
 # --- R305.1 Exception 2 ---------------------------------------------------------------------

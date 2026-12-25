@@ -20,6 +20,7 @@ from typehaus.checks.code.mn_residential._common import (
     _unknown,
     _window_type,
     floor_offset_m,
+    no_such_room,
     opens,
 )
 from typehaus.checks.code.mn_residential.egress_door import designated_egress_doors
@@ -184,7 +185,7 @@ def egress_windows(ctx: CheckContext) -> list[Finding]:
                              f"sleeping room {room.tag} has no verified compliant escape "
                              f"window ({'; '.join(dimensions)})",
                              (room.tag, *(op.tag for op in wins)), "R310.2"))
-    return out
+    return out or [no_such_room(ctx, "code.R310_egress", "for sleeping", "R310.1")]
 
 
 # R311.3: a landing or floor on each side of an exterior door, 36" in the direction of
@@ -232,8 +233,7 @@ def exterior_door_landing(ctx: CheckContext) -> list[Finding]:
             continue
         if getattr(getattr(door_type, "operation", None), "value", None) == "overhead":
             # A sectional garage door is a vehicular opening. R311.3 is about the floor or
-            # landing on each side of a door people walk through; requiring a 36" stoop at
-            # the head of a driveway would be reading it against its own subject.
+            # landing on each side of a door people walk through, not the head of a driveway.
             continue
         wall = ctx.model.wall(opening.host_wall)
         storey = storeys.get(wall.storey) if wall else None
@@ -309,7 +309,7 @@ def exterior_door_landing(ctx: CheckContext) -> list[Finding]:
         text = f"{opening.tag} lands on {name}, {why}" + (
             f"; inside, {inside_text}" if inside == "pass" else "")
         out.append(_pass(cid, text, code) if ok else _fail(cid, text, (opening.tag,), code))
-    return out
+    return out or [_unknown(cid, "no opening resolves to an exterior walk door", (), code)]
 
 
 def landing_step_verdict(step_m: float, egress: bool, swings_over: bool) -> tuple[bool, str]:

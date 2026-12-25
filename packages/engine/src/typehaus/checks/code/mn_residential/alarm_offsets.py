@@ -166,4 +166,4 @@ def alarm_offsets(ctx: CheckContext) -> list[Finding]:
                                   "supply registers by 3 ft and any cooking appliance by "
                                   + ("6 ft, photoelectric" if near and near[0] < _ION_FT
                                      else "20 ft"), (alarm.tag,), code="R314.3.3"))
-    return out
+    return out or [unknown(_CID, "no smoke alarm is placed to measure from", code="R314.3")]

@@ -14,6 +14,7 @@ from typehaus.checks.code.mn_residential._common import (
     _unknown,
     _wall_is_exterior,
     basement_rooms_needing_escape,
+    no_such_room,
     opens,
 )
 from typehaus.checks.code.mn_residential.egress import is_escape_opening
@@ -122,4 +123,4 @@ def basement_storey_egress(ctx: CheckContext) -> list[Finding]:
                              f"({', '.join(sorted(room_tags))}) has no exterior escape "
                              "opening meeting R310.2.1", (storey.tag, *sorted(room_tags)),
                              code))
-    return out
+    return out or [no_such_room(ctx, cid, "in a basement that needs its own escape", code)]
