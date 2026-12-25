@@ -4,8 +4,6 @@ The southeast canopy corner has ColorGard and intentionally omits separate Minis
 These are authored wind-mitigation quantities, not an engineered uplift schedule.
 """
 
-import math
-
 from plan.storeys.garage import (
     GARAGE_X_EAST,
     GARAGE_X_WEST,
@@ -16,6 +14,7 @@ from plan.storeys.garage import (
 
 from params.north_entry_frame import TRUSS_DATUM_Y_FT
 from typehaus import Connector, ConnectorKind, inch, pt
+from typehaus.authoring import panel_stations
 
 PANEL_PITCH_IN = 16.0
 EAVE_OVERHANG_IN = ROOFS[0].overhang.inches
@@ -28,10 +27,8 @@ NORTH_RAKE_IN = GARAGE_Y_NORTH.inches + EAVE_OVERHANG_IN
 SOUTH_RAKE_IN = TRUSS_DATUM_Y_FT * 12 - CANOPY_SOUTH_RAKE_OFFSET_IN
 SEAM_DATUM_IN = (GARAGE_Y_SOUTH.inches - GARAGE_SOUTH_CLADDING_OFFSET_IN
                  + NORTH_RAKE_IN) / 2
-FIRST_SOUTH_SEAM_IN = SEAM_DATUM_IN + math.ceil(
-    (SOUTH_RAKE_IN - SEAM_DATUM_IN) / PANEL_PITCH_IN) * PANEL_PITCH_IN
-FIRST_NORTH_SEAM_IN = SEAM_DATUM_IN + math.floor(
-    (NORTH_RAKE_IN - SEAM_DATUM_IN) / PANEL_PITCH_IN) * PANEL_PITCH_IN
+_SEAMS_IN = panel_stations(SOUTH_RAKE_IN, NORTH_RAKE_IN, PANEL_PITCH_IN, SEAM_DATUM_IN)
+FIRST_SOUTH_SEAM_IN, FIRST_NORTH_SEAM_IN = _SEAMS_IN[0], _SEAMS_IN[-1]
 
 _CORNER_CLAMPS = (
     ("SW", WEST_CLAMP_X_IN, FIRST_SOUTH_SEAM_IN, 1, "RF-BW-CANOPY",

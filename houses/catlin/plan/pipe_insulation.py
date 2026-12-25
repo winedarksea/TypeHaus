@@ -5,17 +5,11 @@
 # not thickness x R/in: Owens Corning 722579 fiberglass pipe insulation, k 0.16 by ASTM C547
 # (the figures the runs' specs already state; the datasheet is not re-read here).
 
-from typehaus import PipeInsulationRow, PipeInsulationStandard, inch
-
-_OC = "Owens Corning 722579 fiberglass pipe insulation, ASJ jacket, k 0.16 (ASTM C547); R as the run spec states it, datasheet not re-read (2026-11-27)"
+from typehaus import PipeInsulationStandard
+from typehaus.library import PIPE_SLEEVE_FIBERGLASS_1IN, PIPE_SLEEVE_FIBERGLASS_HALF_IN
 
 PIPE_INSULATION_STANDARD = [
     PipeInsulationStandard(
         uid="1S808ACS2G", tag="PIPE-INSULATION-STANDARD",
-        insulations=(
-            PipeInsulationRow(spec='1" fiberglass sleeve, ASJ jacket (R-3.5)',
-                              thickness=inch(1), r_value=3.5, source=_OC),
-            PipeInsulationRow(spec='1/2" fiberglass sleeve, ASJ jacket (R-3.1)',
-                              thickness=inch(0.5), r_value=3.1, source=_OC),
-        )),
+        insulations=(PIPE_SLEEVE_FIBERGLASS_1IN, PIPE_SLEEVE_FIBERGLASS_HALF_IN)),
 ]

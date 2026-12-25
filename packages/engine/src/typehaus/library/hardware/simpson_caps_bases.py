@@ -21,6 +21,7 @@ from typehaus.hardware.catalog import (
     StructuralHardware,
 )
 from typehaus.library.hardware._common import _SIMPSON
+from typehaus.model.refs import HeadConnector
 
 _ESR_2604 = ("ICC-ES ESR-2604 (Simpson Strong-Tie column caps and post caps), Table 3, "
              "read 2026-09-30")
@@ -137,6 +138,18 @@ CBSTQ66Z_COLUMN_BASE = StructuralHardware(
                   "directions do not combine with uplift except by a linear unity sum"),
     ),
 )
+
+#: Opt-in column-head joint: a post base cast under the beam's seat.
+CBSTQ66Z_HEAD = HeadConnector(
+    tie="CBSTQ66Z-SDS2", tie_count=1, uplift_lb=3060.0, lateral_lb=485.0,
+    load_duration_factor=1.6,
+    bearing="CBSTQ66Z-SDS2", bearing_width_in=5.5, bearing_length_in=5.5,
+    source="ICC-ES ESR-3050 (Aug 2026) Table 2, CBSTQ66Z-SDS2, Wind and SDC A & B, CRACKED "
+           "uplift 3,060 lb at C_D 1.6 (4,375 uncracked); lateral F1 485 / F2 1,270 lb from "
+           "Simpson C-C-2026 p. 85 fn. 5, the lower quoted — the report publishes none",
+    interaction_rule="Simpson C-C-2026 p. 23 note e / p. 289 Option 1: a connector loaded in "
+                     "more than one direction is checked as the sum of each design load over "
+                     "its allowable, < 1.0")
 
 #: ESR-2105 Table 4, the coil-strap row a cut strap is graded on: ``(steel lbf, row lbf,
 #: row nails total, nail)``. Footnote 1: half the nails in each member, so one end's share

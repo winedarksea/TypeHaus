@@ -38,7 +38,7 @@ an offset that stopped matching would slide their axis off x=18'.
 from typehaus.geometry import rect
 from plan.framing_standards import SUBFLOOR_FASTENING
 from typehaus.quantities import M_PER_IN
-from typehaus.resolve.framing.profiles import cross_section
+from typehaus.authoring import cross_section
 from typehaus import (
     DeckLayer,
     FloorSystem,

@@ -14,28 +14,10 @@ retains is the yard, not a planting bed.
 tops out level with those walls and runs down from there; its base and its 6" levelling pad
 sit in the yard outboard of it.
 
-** THE BASE COURSE EMBEDMENT WAS NEGATIVE, AND IT IS NOW 8". REDUCED, NOT CLOSED. **
-`drop_ft` was 3'-0" and the top was +0'-6", putting the base at -2'-6" against a **-2'-10"**
-grade plane: the base course of a dry-stacked SRW retaining three feet of fill stood **4"
-clear of finished ground**, with its levelling pad two-thirds exposed. Nothing tied `BASE`
-to the ground and nothing checked the two against each other, so it went to 0 FAIL for two
-revisions.
-
-Two things changed on 2026-09-10 and the defect is arithmetic now rather than invisible:
-
-* The yard is **modelled**. `plan/site.py` authors three south-yard stations at -3'-4" and
-  `resolve/site_earth.local_grade_elevation_m` reads them, so this apron springs from a
-  ground elevation somebody wrote down instead of from an assumed global plane.
-* The **drop is 4'-0"**, six whole 8" AB courses. Off a top that is now the porch datum at
-  0'-0", that lands the base at **-4'-0"** against a yard at **-3'-4"**: the base course is
-  buried **8"**, against the ~6" the guidance wants on a 3-foot wall.
-
-**What the wall retains did not change, and it is worth being clear why.** The terrace
-still stands 3'-4" above the yard — the apron top came down 2" with the court walls and the
-yard is where it always was — so `unbalanced_fill` below is 3'-4" and not the 4'-0" drop.
-The extra 8" buys embedment, not retained height. Stating it as the drop would put the run
-on IRC R404.1.1's 48" threshold exactly and send five landscape walls into an R404.4
-cantilever analysis they have no footing for; see the note beside `_APRON`.
+**The section is six 8" courses and a 4" capstone**, top 0'-0", base -4'-4" against a yard at
+-3'-4" (three authored south-yard stations in ``plan/site.py``), so **12" of block is buried**.
+The terrace stands 3'-4" over the yard, and that exposure, not the drop, is
+``unbalanced_fill``. History: ``notes/raised_garden_srw.md``.
 
 **READ OFF ALLAN BLOCK'S GRAVITY CHART (owner, 2026-11-22).** IRC R404.4 does not engage:
 40" of fill, no added load. All five legs are drawn to AB Table 1.3 (level, clay 27 deg, 12 deg
@@ -55,7 +37,7 @@ Section, at a side leg, west (yard) to east (sunken garden):
              |    |          |    |
     -3'-4"   . . .|. . yard . |. . .   <- authored, three stations in plan/site.py
              |    |          |    |
-    -4'-0"   +----+          |    |   <- apron base, 8" buried, levelling pad below it
+    -4'-4"   +----+          |    |   <- apron base, 12" buried, levelling pad below it
         (yard)                     |
 
 **NOBODY WALKS ON THIS. IT IS THE GARDEN (owner decision, 2026-09-14).** The terrace is a
@@ -153,11 +135,6 @@ from typehaus import (
     GridLayout,
     Node,
     PlantingBed,
-    PublishedSpan,
-    SegmentalWallSpec,
-    SrwChartSection,
-    SrwDrain,
-    SrwDrainageZone,
     ft,
     inch,
     pt,
@@ -175,6 +152,7 @@ from params.sunken_garden import (
 )
 from params.raised_garden_variants import setback_planter_elements
 from params.sunken_garden_options import OPTION as SUNKEN_GARDEN_OPTION
+from typehaus.library.segmental_walls import AB_STONES_12, ab_gravity_wall
 
 
 @dataclass(frozen=True)
@@ -311,65 +289,21 @@ NODES = [
 #
 # So it tracks the exposure, which is where that 3'-4" is computed and pinned.
 # ** THE UNIT IS ALLAN BLOCK AB STONES, 12° SETBACK (owner, 2026-09-21; AB Classic, 6°, was
-# OVER). ** Every number is AB's own: the unit off the AB Collection sheet (the same
-# 8x12x18, 75 lb as AB Classic — only the setback differs), the design depth and in-place
-# weight off the manual's gravity sample (p.11, which IS a 12° wall: d 0.97 ft, 130 pcf with
-# the cores filled — the hollow unit alone is 125), and the interface shear off Table 1.2's
-# collection-wide minimum. The cap and chart row are `_chart`, below. notes/raised_garden_srw.md §1.
+# OVER). ** The unit, its wall rock and the gravity-chart row are the maker's, in
+# ``library/segmental_walls.py``; notes/raised_garden_srw.md §1, §2b.
 #
-# ** THE WALL ROCK IS AUTHORED (2026-09-21). ** AB's gravity construction puts 12" of wall
-# rock behind every course (manual p.22, Step 4). It is graded as the near-heel zone of a
-# two-zone trial wedge at AB's 36° for sand/gravel (Table 2.1); AB's Table 3.1 gives crushed
-# stone "34° +", and the note prints that end too. It is NOT billed (not in any assembly):
-# a quantity the takeoff owes. notes/raised_garden_srw.md §2b.
-WALL_ROCK = SrwDrainageZone(
-    width=inch(12),
-    friction_angle_deg=36.0,
-    source="AB Commercial Installation Manual (allanblock.com/PDF/ABCommManual.pdf): p.22 gravity wall Step 4 'a minimum of 12 in (300 mm) behind the wall with wall rock'; p.20 wall rock 0.25-1.5 in compactible aggregate, <=10% passing #200, >=120 pcf; p.16 Table 2.1 Sand/Gravel 36 deg",
-)
-AB_STONE = SegmentalWallSpec(
-    source="Allan Block AB Stones: AB Collection specifications (allanblock.com/installation/commercial-installation/ab-collection; Commercial Installation Manual p.7 Table 1.1) 8in H x 12in D x 18in L, 75 lb, 12 deg setback; AB Commercial Installation Manual (allanblock.com/PDF/ABCommManual.pdf) p.11 gravity sample (batter 12 deg) d 0.97 ft, wall density 130 pcf, Table 1.2 unit shear strength 645 lb/ft",
-    batter_deg=12.0,
-    unit_depth=ft(0.97),
-    unit_weight_pcf=130.0,
-    interface_shear_lb_per_ft=645.0,
-    drainage_zone=WALL_ROCK,
-)
-
-# ** THE TABLE 1.3 SECTION, ALL FIVE LEGS (owner, 2026-11-22). ** AB Capstone 4" x 12" x 18" (allanblock.com AB
-# Collection page) on six 8" courses: the base drops 4" so the top stays 0'-0" (court datum)
-# and the exposure incl. cap is the old 40"/36". Buried block is 12" (AB wants 6"). Each field of
-# `SrwChartSection` is a condition of the row; `structural.srw_gravity_chart` compares it to
-# what is drawn. Drain: 4" perforated pipe at the back of the base trench, level, stubbed
-# through the terrace into the court wall's 12" stone column (`wall_column`), which runs to the
-# court's soakaway course: an underground drainage system, the AB alternative to daylight (a
-# pipe at -4'-4" cannot daylight to a -3'-4" yard). Founding fill: AB p.20 and p.24 (95% Std
-# Proctor), p.22 Step 4 (8" lifts). Sources: Manual Table 1.3 p.10, steps p.22.
-_CHART_ROW = PublishedSpan(
-    source="Allan Block Commercial Installation Manual (allanblock.com/PDF/ABCommManual.pdf), Table 1.3 p.10; AB Capstone 4 x 12 x 18 in: allanblock.com/installation/commercial-installation/ab-collection",
-    table="Table 1.3 Maximum Wall Heights - AB Gravity Walls, 12 deg AB Stones only, Level, Clay 27 deg: 3 ft 6 in",
-    member="AB Stones", span=ft(3, 6),
-    condition="heights are EXPOSED heights incl. a cap block; no seismic; the footnote's 'final designs by a local PE' is the maker's disclaimer (R404.4 is not engaged at <= 48 in of fill); not a surcharge row",
-    page="10")
-
-
-def _chart(outlet: str) -> SegmentalWallSpec:
-    return SegmentalWallSpec(
-        source=AB_STONE.source, batter_deg=12.0, unit_depth=ft(0.97), unit_weight_pcf=130.0,
-        interface_shear_lb_per_ft=645.0, drainage_zone=WALL_ROCK, cap="AB Capstone",
-        published=_CHART_ROW,
-        chart=SrwChartSection(
-            batter_deg=12.0, soil_phi_deg=27.0, cap_height=inch(4), min_buried=inch(6),
-            min_wall_rock=inch(12), founding_compaction_pct=95.0, lift=inch(8),
-            drain=SrwDrain(pipe="4 in perforated pipe in filter sock, level at the back of "
-                                "the wall-rock base", outlet_ref=outlet, diameter=inch(4)),
-            toe_clearance=ft(1, 6),     # the owner's, 2026-11-24
-            cap_adhesive_coverage=ft(60)))  # one 29 oz tube of masonry adhesive per 60 LF
+# ** THE TABLE 1.3 SECTION, ALL FIVE LEGS (owner, 2026-11-22). ** AB Capstone 4" on six 8"
+# courses: the base drops 4" so the top stays 0'-0" (court datum) and the exposure incl. cap is
+# the old 40"/36". Buried block is 12" (AB wants 6"). Drain: 4" perforated pipe at the back of
+# the base trench, level, stubbed through the terrace into the court wall's 12" stone column
+# (`wall_column`), which runs to the court's soakaway course: an underground drainage system,
+# the AB alternative to daylight (a pipe at -4'-4" cannot daylight to a -3'-4" yard). Founding
+# fill: AB p.20 and p.24 (95% Std Proctor), p.22 Step 4 (8" lifts).
 
 
 _CAPPED_BASE = BASE - inch(4)
 _APRON = dict(
-    assembly="RETAINING_BLOCK_12", top_elevation=TOP, bottom_elevation=BASE, srw=AB_STONE,
+    assembly="RETAINING_BLOCK_12", top_elevation=TOP, bottom_elevation=BASE, srw=AB_STONES_12,
     unbalanced_fill=inch(SUNKEN_GARDEN_OPTION.raised_soil_height_in
                          if SUNKEN_GARDEN_OPTION.planting_layout == "against-wall"
                          else RETAINING_EXPOSURE_ABOVE_LOCAL_GRADE_IN),
@@ -390,9 +324,14 @@ _CAPPED = dict(bottom_elevation=_CAPPED_BASE)
 # if the scope is ever cut.
 # The wash is a coating (no depth), so the washed legs sit on their node lines unaligned.
 _APRON_WASHED = dict(_APRON, assembly="RETAINING_BLOCK_12_WASHED")
-_APRON_SOUTH = dict(_APRON_WASHED, **_CAPPED, srw=_chart("FB-SG-S"))
-_APRON_WEST = dict(_APRON_WASHED, **_CAPPED, srw=_chart("FB-SG-W2"))
-_APRON_EAST = dict(_APRON_WASHED, **_CAPPED, srw=_chart("FB-SG-E2"))
+#: What this house commits to building under and behind the chart row.
+_BUILT = dict(founding_compaction_pct=95.0,
+              drain_pipe="4 in perforated pipe in filter sock, level at the back of the "
+                         "wall-rock base",
+              toe_clearance=ft(1, 6))  # the owner's, 2026-11-24
+_APRON_SOUTH = dict(_APRON_WASHED, **_CAPPED, srw=ab_gravity_wall("FB-SG-S", **_BUILT))
+_APRON_WEST = dict(_APRON_WASHED, **_CAPPED, srw=ab_gravity_wall("FB-SG-W2", **_BUILT))
+_APRON_EAST = dict(_APRON_WASHED, **_CAPPED, srw=ab_gravity_wall("FB-SG-E2", **_BUILT))
 
 # ** THE RETURNS RETAIN TO THE NORTH YARD, NOT THE SOUTH ONE (2026-09-22). ** `_APRON`'s
 # differential is the south yard's at -3'-4"; each return's yard face looks at the north bench
@@ -400,8 +339,10 @@ _APRON_EAST = dict(_APRON_WASHED, **_CAPPED, srw=_chart("FB-SG-E2"))
 # old 40" overtopped the 4'-0" wall by 4"/3" (a MISMATCH the free body capped). Not taken: two
 # SpotElevations on the bench at -3'-4" (site-wide blast radius); raised_garden_srw.md §4. Both
 # returns are chart legs now (exposure 36" / 37" incl. cap, §10).
-_APRON_RETURN_W = dict(_APRON, unbalanced_fill=inch(36), **_CAPPED, srw=_chart("FB-SG-W2"))
-_APRON_RETURN_E = dict(_APRON, unbalanced_fill=inch(37), **_CAPPED, srw=_chart("FB-SG-E2"))
+_APRON_RETURN_W = dict(_APRON, unbalanced_fill=inch(36), **_CAPPED,
+                        srw=ab_gravity_wall("FB-SG-W2", **_BUILT))
+_APRON_RETURN_E = dict(_APRON, unbalanced_fill=inch(37), **_CAPPED,
+                        srw=ab_gravity_wall("FB-SG-E2", **_BUILT))
 
 WALLS = [
     # The south leg keeps W-RG-BLOCK's tag *and* its uid: the tag is what the energy and

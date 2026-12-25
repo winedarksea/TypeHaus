@@ -37,6 +37,15 @@ def test_surface_bearings_must_match_stations_without_partial_geometry():
     assert [f.check_id for f in model.railing_findings] == ["geometry.railing_surface_layout"]
 
 
+def test_one_default_bearing_stands_under_every_station():
+    bearing = SurfacePostMount(elevation=inch(-1), substrate="concrete")
+    guard = railing(type_ref=PRODUCT.tag, mount="surface", post_spacing=ft(5),
+                    path=(pt(ft(0), ft(0)), pt(ft(8), ft(0))), surface_post_mount=bearing)
+    model = resolve_railings([guard], types=[PRODUCT])
+    assert not model.railing_findings
+    assert len([s for s in model.solids if "-BASE" in s.tag]) == 3
+
+
 @pytest.mark.parametrize("angle", [0, math.pi/3, math.pi])
 def test_surface_bases_rotate_and_use_authored_level_bearings(angle):
     bearing = SurfacePostMount(elevation=inch(-1), substrate="concrete")

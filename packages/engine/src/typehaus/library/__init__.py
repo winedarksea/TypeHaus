@@ -106,6 +106,17 @@ from typehaus.library.doors import (
     POCKET_DOOR_TYPES,
     STANDARD_DOOR_TYPES,
 )
+from typehaus.library.duct_parts import (
+    DUCT_ELBOW_3,
+    DUCT_ELBOW_4,
+    DUCT_ELBOW_5,
+    DUCT_ELBOW_6,
+    DUCT_ELBOW_7,
+    DUCT_MASTIC,
+    DUCT_STRAP,
+    DUCT_T_GALV_3,
+    LINESET_KIT,
+)
 from typehaus.library.electrical import ALL_ELECTRICAL_DEVICE_TYPES
 from typehaus.library.grounding import GROUNDING_DEVICE_TYPES, GROUNDING_PRODUCTS
 from typehaus.library.hardware import STRUCTURAL_HARDWARE
@@ -122,6 +133,10 @@ from typehaus.library.overrides import (
     with_product_refs,
     with_replacements,
     with_updates,
+)
+from typehaus.library.pipe_insulation import (
+    PIPE_SLEEVE_FIBERGLASS_1IN,
+    PIPE_SLEEVE_FIBERGLASS_HALF_IN,
 )
 from typehaus.library.placeables import (
     CHAISE_NAMMARO,
@@ -272,6 +287,8 @@ __all__ = [
     "MICROWAVE_COUNTERTOP_NN_SN686S",
     "STARTER_APPLIANCE_TYPES",
     "STARTER_FIXTURE_TYPES",
+    "PIPE_SLEEVE_FIBERGLASS_1IN",
+    "PIPE_SLEEVE_FIBERGLASS_HALF_IN",
     "POCKET_DOOR_TYPES",
     "STANDARD_DOOR_TYPES",
     "ALL_DOOR_TYPES",
@@ -291,5 +308,14 @@ __all__ = [
     "GROUNDING_DEVICE_TYPES", "GROUNDING_PRODUCTS",
     "ALL_REGISTER_TYPES",
     "ALL_DUCT_PRODUCT_TYPES",
+    "DUCT_ELBOW_3",
+    "DUCT_ELBOW_4",
+    "DUCT_ELBOW_5",
+    "DUCT_ELBOW_6",
+    "DUCT_ELBOW_7",
+    "DUCT_MASTIC",
+    "DUCT_STRAP",
+    "DUCT_T_GALV_3",
+    "LINESET_KIT",
     "ALL_VENTILATION_EQUIPMENT_TYPES",
 ]

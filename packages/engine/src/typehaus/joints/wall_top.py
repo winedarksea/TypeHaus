@@ -196,6 +196,13 @@ class StationTie:
     under: str | None = None  # the framing member over its flat leaf, if any: not nailable
 
 
+def block_station_offsets(length: float, max_spacing: float) -> tuple[float, ...]:
+    """Even block stations along a wall ``length`` long, none over ``max_spacing`` from the
+    next or from an end, at least one. Any one unit; offsets from the wall's start."""
+    count = max(math.ceil(length / max_spacing - 1e-9) - 1, 1)
+    return tuple(length * k / (count + 1) for k in range(1, count + 1))
+
+
 def in_span(run, station) -> bool:
     """Whether ``station`` lies on ``run``'s own stretch of wall (and so on its sill)."""
     return run.span_m[0] <= station.along_m <= run.span_m[1]

@@ -34,9 +34,9 @@ from params.sunken_garden import (
 )
 from params.sunken_garden_options import OPTION
 from typehaus import Railing, RailingKind, ft, inch, pt
+from typehaus.authoring import cross_section, post_outline
 from typehaus.library.railings import RAILING_EXT_ALUMINUM_SURFACE
 from typehaus.model.surface_mount import SurfacePostMount
-from typehaus.resolve.framing.profiles import cross_section, post_outline
 
 _FT = 0.3048
 _SPACING_FT = 5.0
@@ -59,23 +59,16 @@ def _face_y(column: str, x_ft: float, north: bool) -> float:
     return (max(ys) if north else min(ys)) / _FT
 
 
-def _stations(points) -> int:
-    """How many posts the resolver frames on ``points`` at 60" (railing_post_stations)."""
-    return 1 + sum(max(math.ceil(math.dist(a, b) / _SPACING_FT - 1e-9), 1)
-                   for a, b in zip(points[:-1], points[1:], strict=True))
-
-
 def _guard(uid, tag, points, substrate, *, start=None, end=None, base=PORCH_WALKING_SURFACE,
            bearing=_WALL_TOP):
-    mounts = tuple(SurfacePostMount(elevation=bearing, substrate=substrate)
-                   for _ in range(_stations(points)))
     return Railing(uid=uid, tag=tag, type_ref="RAILING-EXT-ALUMINUM-SURFACE",
                    path=tuple(pt(ft(x), ft(y)) for x, y in points),
                    kind=RailingKind.METAL_SURFACE_MOUNT, height=ft(SPEC.railing_height_ft),
                    base_elevation=base, post_spacing=inch(_SPACING_FT * 12.0),
                    post_size="3x3", rail_count=2, mount="surface",
                    assembly="RAILING_DARK_METAL", start_post_ref=start, end_post_ref=end,
-                   surface_post_mounts=mounts, infill="balusters", baluster_spacing=inch(4))
+                   surface_post_mount=SurfacePostMount(elevation=bearing, substrate=substrate),
+                   infill="balusters", baluster_spacing=inch(4))
 
 
 _W, _E = WALL_W_AXIS_X_FT, _EAST_X_FT

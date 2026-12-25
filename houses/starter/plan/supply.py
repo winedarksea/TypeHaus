@@ -16,7 +16,6 @@ from typehaus import (
     MountKind,
     PipeAccessory,
     PipeAccessoryKind,
-    PipeInsulationRow,
     PipeInsulationStandard,
     PipeRun,
     PipeSystem,
@@ -27,18 +26,15 @@ from typehaus import (
     inch,
     pt,
 )
+from typehaus.library import PIPE_SLEEVE_FIBERGLASS_HALF_IN
 from typehaus.model import Location, WallAttachment
 
-_OC = "Owens Corning fiberglass pipe insulation, ASJ jacket, k 0.16 (ASTM C547); R as the spec names it"
 _R3 = '1/2" fiberglass sleeve, ASJ jacket (R-3.1)'
 
 PIPE_INSULATION = [
     PipeInsulationStandard(
         uid="CJBE4TA2KH", tag="PIPE-INSULATION-STANDARD",
-        insulations=(
-            PipeInsulationRow(spec='1/2" fiberglass sleeve, ASJ jacket (R-3.1)',
-                              thickness=inch(0.5), r_value=3.1, source=_OC),
-        )),
+        insulations=(PIPE_SLEEVE_FIBERGLASS_HALF_IN,)),
 ]
 
 SLEEVES_SUPPLY = [

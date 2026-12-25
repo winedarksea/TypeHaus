@@ -262,10 +262,10 @@ MAIN_PLACEABLES = [
     # Both mudroom closets are framed rooms, not furniture (RM-M-MECH, RM-M-MUD-CLOSET,
     # storeys/main.py). Bench: back to the west wall, 3/4"
     # north of WIN-M-MUD's centre (y=31'-4"); its south end (29'-10 3/4") clears D-M-MUDC's
-    # casing by 5/16" and covers 7" of that closet's opening, accepted by the owner
-    # (2026-12-22, advisory.closet_door_access).
+    # casing by 5/16" and covers 7 1/2" of that closet's opening (the owner accepted 7",
+    # 2026-12-22, advisory.closet_door_access).
     Furniture(uid="CMF803AAAA", tag="FURN-M-MUD-BENCH", type_ref="FURN-M-MUD-BENCH",
-              room="RM-M-MUDROOM", position=pt(ft(1, 3.125), ft(31, 4.75)),
+              room="RM-M-MUDROOM", position=pt(ft(1, 3.5), ft(31, 4.75)),
               rotation=deg(90)),
     # The notched oak bench in W-M-STRW's bays, from stud-006's centre (y=27'-4") to
     # stud-000's south face (y=35'-3 7/8"), short of D-M-MUD's and D-M-ENTRY's casings; the
@@ -498,12 +498,12 @@ GARAGE_PLACEABLES = [
     # the stair end 2026-10-30 (centre y 52'-2 5/8", 2'-2" north of the stair foot).
     Furniture(uid="CGF601AAAA", tag="FURN-G-WORKBENCH", type_ref="FURN-G-WORKBENCH",
               room="RM-GARAGE", position=pt(m(2.449983), m(15.91628)), rotation=deg(90)),
-    # City carts in the NE corner, east of D-G-OVERHEAD's jamb (x 26'-2"): backs 1/2" off
-    # W-G-E's face (x 29'-5 1/4"), handles west, so each rolls straight out the door.
+    # City carts in the NE corner, east of D-G-OVERHEAD's jamb (x 26'-2"): backs on W-GF-E's
+    # face, handles west, so each rolls straight out the door.
     Furniture(uid="ENQ35VXAD1", tag="FURN-G-CART-TRASH", type_ref="FURN-G-CART-64", room="RM-GARAGE",
-              position=pt(inch(339.5), inch(787.875)), rotation=deg(-90)),
+              position=pt(inch(335.125), inch(784)), rotation=deg(-90)),
     Furniture(uid="GGJA7VAM4J", tag="FURN-G-CART-RECYCLE", type_ref="FURN-G-CART-64", room="RM-GARAGE",
-              position=pt(inch(339.5), inch(764.875)), rotation=deg(-90)),
+              position=pt(inch(335.125), inch(761)), rotation=deg(-90)),
 ]
 # The beds are placed per room: BED1 and BED2 face north; BED3 faces east. The integration
 # assertion in test_catlin_source_alignment checks their clearances and door swings.
@@ -803,5 +803,5 @@ ATTIC_PLACEABLES = [
     # way RM-A-STUDIO kept CAR401AAAA. BK-A-BATH-S (plan/backing.py) is the anchor rail IKEA
     # requires; a 54 3/4" unanchored flat-pack is not buildable.
     Furniture(uid="4GVQGBXMS3", tag="FURN-A-STUDIO-BAR-BASE", type_ref="FT-STUDIO-KITCHENETTE-4422",
-              room="RM-A-STUDIO", position=pt(inch(141.4375), inch(194.625))),
+              room="RM-A-STUDIO", position=pt(inch(141.4375), inch(193.75))),
 ]

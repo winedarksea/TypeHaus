@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import Literal
 
+from pydantic import model_validator
+
 from typehaus.model.base import Element, HausModel
 from typehaus.model.column_top import ColumnTop
 from typehaus.model.drain_column import DrainColumn
@@ -1030,8 +1032,9 @@ class Railing(Element):
     # Or a structural ``Post``: the path ends on its face and a bracket per rail fixes there.
     start_post_ref: str | None = None
     end_post_ref: str | None = None
-    # Empty preserves generic surface posts; otherwise one bearing per station, including
-    # shared ends. Rail elevations still follow the nosing line, not these level bearings.
+    # Neither preserves generic surface posts. One bearing for every station, or one per
+    # station (shared ends included); rails still follow the nosing line, not the bearings.
+    surface_post_mount: SurfacePostMount | None = None
     surface_post_mounts: tuple[SurfacePostMount, ...] = ()
     assembly: str | None = None  # optional finish assembly for render/IFC material
     # --- guard vs handrail (R311.7.8, R312.1.3) ------------------------------------------
@@ -1082,6 +1085,20 @@ class Railing(Element):
     # It opens toward the surface it serves, so a push from the far side needs no tool or key
     # (R310.4); a ladder's exit through a guard must land on one (code.R310_1_storey_egress).
     gate: bool = False
+
+    @model_validator(mode="after")
+    def validate_post_mounts(self):
+        if self.surface_post_mount is not None and self.surface_post_mounts:
+            raise ValueError(f"{self.tag}: give surface_post_mount or surface_post_mounts")
+        return self
+
+    @property
+    def has_surface_mounts(self) -> bool:
+        return self.surface_post_mount is not None or bool(self.surface_post_mounts)
+
+    def post_mount(self, station: int) -> SurfacePostMount | None:
+        return (self.surface_post_mounts[station] if self.surface_post_mounts
+                else self.surface_post_mount)
 
 
 @register_element

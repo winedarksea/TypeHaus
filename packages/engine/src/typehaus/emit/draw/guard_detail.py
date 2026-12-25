@@ -169,7 +169,7 @@ def _places(model, railings) -> list[str]:
 
 def _mounts(product, railing) -> tuple:
     """``(surface mount, fascia mount)`` of a guard's posts; the one it does not have ``None``."""
-    return (product.surface_mount if product and railing.surface_post_mounts else None,
+    return (product.surface_mount if product and railing.has_surface_mounts else None,
             product.fascia_mount if product and railing.mount == "fascia" else None)
 
 
@@ -242,7 +242,7 @@ def _guard_panel(b: SceneBuilder, model, key, railings, posts, ox: float) -> Non
                  t, weight=PROFILE)
             for side in (-1, 1):
                 sx = x + side * surface.display_hole_spacing.inches / 2
-                length = (surface.wood_screw_length if rep.surface_post_mounts[0].substrate
+                length = (surface.wood_screw_length if rep.post_mount(0).substrate
                           == "wood" else surface.concrete_anchor_length).inches
                 b.add(Polyline(points=((sx, t), (sx, t - length)), layer=_RAIL,
                                lineweight=LIGHT, linetype="DASHED"))

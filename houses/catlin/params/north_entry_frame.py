@@ -39,10 +39,7 @@ from typehaus import (
     ft, inch, pt,
 )
 from typehaus.library import TREX_ENHANCE_BASICS_DECK_LAYER
-from typehaus.resolve.connector_geometry.bases_caps import (
-    COLUMN_BASE_DIMENSIONS,
-    STEEL_GAUGE_THICKNESS_IN,
-)
+from typehaus.authoring import COLUMN_BASE_DIMENSIONS, STEEL_GAUGE_THICKNESS_IN
 from params.cladding import HOUSE_NS_OUTBOARD_IN
 from params.column_heads import CBSTQ66Z_HEAD, HETA20Z_PAIR_HEAD, STANDOFF_PACK_IN
 from params.east_posts import east_supports, full_height_columns, moment_piers, pier_assembly

@@ -5,17 +5,14 @@ Bought for the Study 2 window seat first (retired 2026-12-21 with the winder it 
 
 from __future__ import annotations
 
+from typehaus.library.placeables import sektion_ikea as stock
 from typehaus.model import Product, inch
 
-SEKTION_TOP_FRAME_24_15 = Product(
-    tag="PROD-IKEA-SEKTION-TOP-24-24-15", brand="IKEA", model="SEKTION 24x24x15 top",
-    sku="904.997.35", name='SEKTION white top cabinet with ventilation, 24 x 24 x 15"',
-    url="https://www.ikea.com/us/en/p/sektion-top-cabinet-with-ventilation-white-90499735/",
-    source=("IKEA US listing, read 2026-10-02: $88; 23 5/8\" without rail, 24\" with rail; "
+SEKTION_TOP_FRAME_24_15 = stock.TOP_FRAME_24_15.model_copy(update={
+    "source": ("IKEA US listing, read 2026-10-02: $88; 23 5/8\" without rail, 24\" with rail; "
             "15\" frame, 3/4\" panels, vent cut-outs in top and bottom panels. IKEA's "
             "configuration pairs it with a 24x15 front on UTRUSTA 804.654.15 horizontal "
-            "hinges ($52/2-pack)."),
-)
+            "hinges ($52/2-pack).")})
 FORBATTRA_MATTE_WHITE_80 = Product(
     tag="PROD-IKEA-FORBATTRA-MATTE-25-80", brand="IKEA", model="FÖRBÄTTRA matte white 25x80",
     sku="205.678.36", name='FÖRBÄTTRA matte white cover panel, 25 x 80"',

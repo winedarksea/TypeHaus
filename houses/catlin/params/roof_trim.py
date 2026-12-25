@@ -22,14 +22,13 @@ from __future__ import annotations
 from params.cladding import HOUSE_EW_OUTBOARD_IN, HOUSE_NS_OUTBOARD_IN
 from params.roof_panel import EAVE_DECK_IN, PITCH, ROOFING_BASE_IN
 from typehaus import DischargeExtension, Downspout, Gutter, TrimKind, ft, inch, pt
+from typehaus.authoring import SHEET_24_GA_M, EaveStack
 from typehaus.library.trim.metal_sales import (
     BOX_GUTTER_BACK_IN,
     BOX_GUTTER_BOTTOM_IN,
     DOWNSPOUT_4X3_5_IN,
 )
 from typehaus.quantities import M_PER_IN
-from typehaus.resolve.metal_skin_profiles import SHEET_24_GA_M
-from typehaus.resolve.roof_image_ii_eave import EaveStack
 
 _HOUSE_FT = 36.0
 #: The cladding face (== roof footprint edge); see params/cladding.py for the stack.
