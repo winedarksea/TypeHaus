@@ -23,6 +23,7 @@ from typehaus.engineering.item import LimitState, Quantity
 from typehaus.engineering.jamb_takedown import seat_takedown
 from typehaus.library.rim_boards import MIN_BEARING_IN, TJ8000, rim_board
 from typehaus.resolve.band_headers import _frame
+from typehaus.resolve.compass import plan_side_name
 from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.model import EDGE_RIM_PREFIX
 
@@ -111,10 +112,10 @@ def stud_states(ctx, header, wall, span_ft: float) -> tuple[list, list[str]]:
         return [], [f"IRC Table R602.7.5 past {_R602_7_5[-1][0]:g} ft"]
     mild = basis.speed_mph <= 115 and str(basis.exposure).upper().startswith("B")
     need = row[2] if mild else row[1]
-    _u, along, _across = _frame(wall.axis)
+    (ux, uy), along, _across = _frame(wall.axis)
     states = []
-    for name, lo, hi in (("west", header.pack_lo, header.ro_lo), ("east", header.ro_hi,
-                                                                  header.pack_hi)):
+    for name, lo, hi in ((plan_side_name(-ux, -uy), header.pack_lo, header.ro_lo),
+                         (plan_side_name(ux, uy), header.ro_hi, header.pack_hi)):
         kings = jacks = 0
         for m in wall.members:
             if m.opening_tag == header.door and lo - 1e-4 <= along(m.p0) <= hi + 1e-4:
@@ -131,29 +132,47 @@ def stud_states(ctx, header, wall, span_ft: float) -> tuple[list, list[str]]:
 
 
 def jamb_states(ctx, header, wall, floor, seated, end_reaction_lb, along, frame):
-    """``(states, inputs, missing, notes)`` for the stacked jamb under the heavier seat."""
-    states, inputs, missing, notes = [], [], [], []
+    """``(states, inputs, missing, notes)`` for the stacked jambs, each row at the end that is
+    worse for it: the heavier seat may stand on the bigger pack."""
     if not seated:
-        return states, inputs, missing, ["no framing above stands on the seats"]
+        return [], [], [], ["no framing above stands on the seats"]
     seated_wall = ctx.model.wall(seated[0].split(":")[0])
     king = next(m for m in seated_wall.members if m.child_key == seated[0].split(":")[1])
     wall_depth = cross_section(king.profile).depth_m
-    band_in = (len(header.plies) + 1) * RIM_THICKNESS_IN
-    best = None
+    missing: list[str] = []
+    worst: dict[str, LimitState] = {}
+    heavier = None
     for lo, hi, outer in ((header.pack_lo, header.ro_lo, header.pack_lo),
                           (header.ro_hi, header.pack_hi, header.pack_hi)):
         trib = (header.ro_hi - header.ro_lo) / 2 + (hi - lo)
         terms, crossings, unknown = seat_takedown(ctx.plan, ctx.model, seated_wall,
                                                   _project(seated_wall, frame(outer)), along,
                                                   (lo, hi), trib)
-        missing += [m for m in unknown if m not in missing]
         total = sum(t.lb for t in terms)
-        if best is None or total > best[0]:
-            best = (total, hi - lo, terms, crossings, trib)
-    if missing:
-        return states, inputs, missing, notes
-    total, seat, terms, crossings, trib = best
-    seat_in = seat / _IN
+        if heavier is None or total > heavier[0]:
+            heavier = (total, terms, trib)
+        packs = sum(1 for m in wall.members if m.opening_tag == header.door
+                    and m.category in ("king", "jack")
+                    and lo - 1e-4 <= along_of(wall, m) <= hi + 1e-4)
+        rows, gaps = _end_rows(header, total, (hi - lo) / _IN, end_reaction_lb, packs,
+                               crossings, wall_depth)
+        missing += [m for m in (*unknown, *gaps) if m not in missing]
+        for row in rows:
+            if row.name not in worst or row.ratio > worst[row.name].ratio:
+                worst[row.name] = row
+    total, terms, trib = heavier
+    return (list(worst.values()),
+            [Quantity("jamb_tributary", trib / _IN, "in", 0.01),
+             Quantity("seat_load", total, "lb", 1.0)],
+            missing,
+            ["stacked jamb takedown on the heavier seat: "
+             + "; ".join(f"{t.label} {t.lb:,.1f} lb" for t in terms)])
+
+
+def _end_rows(header, total, seat_in, end_reaction_lb, packs, crossings, wall_depth):
+    """``(states, missing)`` for one end: ``total`` lb on ``seat_in`` of band, ``packs`` studs."""
+    states, missing = [], []
+    band_in = (len(header.plies) + 1) * RIM_THICKNESS_IN
     cap = min(SAWN_FC_PERP_PSI, RIM_BEARING_PSI)
     below = total + end_reaction_lb
     rim = rim_board(RIM_THICKNESS_IN, RIM_DEPTH_IN)
@@ -176,9 +195,6 @@ def jamb_states(ctx, header, wall, floor, seated, end_reaction_lb, along, frame)
     else:
         missing.append(f"a published vertical capacity for the rim under a {seat_in:.2f}\" pack "
                        f"({TJ8000} p.5 wants {MIN_BEARING_IN:g}\" of bearing)")
-    packs = sum(1 for m in wall.members if m.opening_tag == header.door
-                and m.category in ("king", "jack")
-                and header.pack_lo - 1e-4 <= along_of(wall, m) <= header.ro_lo + 1e-4)
     if packs:
         states.append(LimitState(
             "bearing, jamb pack studs on the plate under them", below
@@ -203,11 +219,7 @@ def jamb_states(ctx, header, wall, floor, seated, end_reaction_lb, along, frame)
                 LimitState(f"{crossing.floor}'s edge rim, vertical load under the pack",
                            crossing.above_lb / (seat_in / 12.0), row.vertical_plf, "plf",
                            row.source)]
-    inputs += [Quantity("jamb_tributary", trib / _IN, "in", 0.01),
-               Quantity("seat_load", total, "lb", 1.0)]
-    notes.append("stacked jamb takedown on the governing seat: "
-                 + "; ".join(f"{t.label} {t.lb:,.1f} lb" for t in terms))
-    return states, inputs, missing, notes
+    return states, missing
 
 
 def along_of(wall, member) -> float:
