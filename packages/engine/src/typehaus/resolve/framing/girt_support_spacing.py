@@ -1,8 +1,72 @@
 """Complete girt support after opening packs move blocks off their usual stud grid."""
 
+import math
 from collections.abc import Callable, Iterable
 
+from typehaus.resolve.framing.profiles import cross_section
+from typehaus.resolve.model import FramedMember
+
 _SPACING_TOLERANCE_M = 1e-9
+#: Members along the wall that a block bears on wherever it lands.
+RAILS = frozenset({"plate", "raked_plate", "header", "sill", "blocking"})
+
+
+def is_flat_header(member: FramedMember) -> bool:
+    """The R602.7.4 head: a 2x laid on its face, with no cripples over it."""
+    return (member.category == "header"
+            and member.z1_m - member.z0_m <= cross_section(member.profile).width_m + 1e-6)
+
+
+def rail_reader(members: Iterable[FramedMember], station_of: Callable[[FramedMember], float],
+                face: float, posts: Iterable[tuple[float, float]] = (),
+                ) -> Callable[[float, float], bool]:
+    """``(station, z0) -> bool``: whether a rail, raked or level, is behind a block there, or
+    one of the ``posts`` (``(centre, half)``) that stand in the wall for its whole height.
+    A block over a flat header counts: it gets its own cripple (``head_backing``)."""
+    posts = tuple(posts)
+    rails = []
+    for m in members:
+        if m.category in RAILS and m.p0 != m.p1:
+            lo = station_of(m)
+            run = ((m.p1[0] - m.p0[0]) ** 2 + (m.p1[1] - m.p0[1]) ** 2) ** 0.5
+            rise = 0.0 if m.z0_end_m is None else m.z0_end_m - m.z0_m
+            top = math.inf if is_flat_header(m) else m.z1_m
+            rails.append((lo, lo + run, m.z0_m, top, rise / run))
+
+    def behind(station: float, z0: float) -> bool:
+        return any(abs(station - c) <= half for c, half in posts) or any(
+            lo <= station <= hi and bottom + slope * (station - lo) < z0 + face
+            and top + slope * (station - lo) > z0 for lo, hi, bottom, top, slope in rails)
+    return behind
+
+
+def onto_wood(stations: Iterable[float], *, bay: float, limit: float, face: float, lap: float,
+              verticals: tuple[tuple[float, float, float], ...], z0: float,
+              behind: Callable[[float, float], bool], bounds: tuple[float, float],
+              in_void: Callable[[float], bool]) -> list[float]:
+    """Move a field block that laps no framing at all onto an upright of its own bay.
+
+    Over a header the cripples keep the opening's rhythm, not the wall's, so a module block can
+    stand between two of them. It takes the one that keeps the bays either side of it within
+    ``limit``, then the nearer. ``bay`` is a stud bay: past it is another bay's upright.
+    """
+    half = face / 2
+    out = sorted(stations)
+    at_height = [c for c, bottom, top in verticals if bottom < z0 + face and top > z0]
+    for i, station in enumerate(out):
+        if min(station - bounds[0], bounds[1] - station) <= half + _SPACING_TOLERANCE_M:
+            continue  # an end block: a corner post, a jamb post or `land_free_ends`
+        if behind(station, z0) or any(abs(c - station) < half + lap for c in at_height):
+            continue
+        low = out[i - 1] if i else bounds[0]
+        high = out[i + 1] if i + 1 < len(out) else bounds[1]
+        out[i] = min((c for c in at_height
+                      if abs(c - station) < bay - _SPACING_TOLERANCE_M
+                      and bounds[0] + half <= c <= bounds[1] - half and not in_void(c)
+                      and all(abs(c - other) >= face for other in out if other != station)),
+                     key=lambda c: (max(c - low, high - c) > limit + _SPACING_TOLERANCE_M,
+                                    abs(c - station)), default=station)
+    return out
 
 
 def complete_support_stations(stations: Iterable[float], *, spacing: float, face: float,

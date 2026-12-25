@@ -25,13 +25,13 @@ where gasoline, paint or other flammable liquids are used or stored.
 ## Framer's layout
 
 **BK-G-W-HEATER:** one **22.5in SPF 2x6**, fitted flush with the inside stud face,
-fastened at both ends between `W-G-W` studs 007 and 008. Run: wall station
-**168.75..191.25in** from the north start. Elevation **75.25..80.75in above the sill**
+fastened at both ends between `W-G-W` studs 006 and 007. Run: wall station
+**144.75..167.25in** from the north start. Elevation **75.25..80.75in above the sill**
 means **97.25..102.75in AFF**, because the slab is 22in below the wall datum.
 
 The current manual's mounting diagram has a **10.8in gap between inner holes**,
 with each outer hole another **1.1in** outboard. Centred on the heater at station
-180in, the four holes are **173.5, 174.6, 185.4 and 186.5in**, all at **100in AFF**.
+156in, the four holes are **149.5, 150.6, 161.4 and 162.5in**, all at **100in AFF**.
 All four land on this block. Confirm the supplied template before drilling; use
 wood fasteners appropriate to the brackets and backing rather than masonry plugs.
 

@@ -37,10 +37,7 @@ T5836, T5380, T6525, GFNL2, T5020, T5461, R278, IN_USE = map(_mine, (
 # The recessed duplex is behind the fridge and freezer: the plug sits inside the wall. The handy
 # one is for the fireplace pocket's 2 3/8" strip. The guide-light GFCI is a bath's night light
 # (owner, 2026-11-03). The 6-20R beside a duplex is ED-M-LIVING-KET1's (owner, 2026-11-16).
-# The radon fan's WR outlet is in the gasketed box its type names, so no box is derived.
-RECEPTACLE_TYPES = tuple(
-    _mine(t, device_box=False) if t is lev.GFCI_WR_15 else _mine(t)
-    for t in lev.LEVITON_RECEPTACLE_TYPES)
+RECEPTACLE_TYPES = tuple(map(_mine, lev.LEVITON_RECEPTACLE_TYPES))
 
 # --- switches and controls ---------------------------------------------------------------
 E5601, E5603 = _mine(lev.E5601), _mine(lev.E5603)

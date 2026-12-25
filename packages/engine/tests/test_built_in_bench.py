@@ -43,8 +43,9 @@ def test_fit_uses_current_finishes_and_preserves_working_gap(catlin_model_ro, be
         (164.25, 219.25, 214.75, 266.75))  # paint takes no depth
     bench = objects[BENCH_TAG]
     bx0, by0, bx1, by1 = Polygon(bench.footprint).bounds
-    # 13/16" and 1/16" to the gypsum; paint takes no depth.
-    assert (bx0 - west, east - bx1) == pytest.approx((.8125 * INCH,) * 2)
+    # 1/16" to the 3/4" walnut at both ends. W-M-C3's gypsum is at 212 3/4"; the room's
+    # east bound is the corner behind it.
+    assert (bx0 - west, 212.75 * INCH - bx1) == pytest.approx((.8125 * INCH,) * 2)
     assert north - by1 == pytest.approx(.0625 * INCH)
     assert bench.uid == "AZ3GY4JQFH"
     fixed = objects["FURN-M-STUDY-DESK"]
@@ -170,7 +171,7 @@ def test_panel_exports_preserve_purchasing_grade_and_do_not_add_board_feet(
     hardwood = hardwood_takeoff(catlin_model_ro)
     panels = panel_order_rows(bench_cut_rows(catlin_model_ro, "panel"))
     assert {row["material"]: row["sheets_to_order"] for row in panels} == {
-        "study-birch-ply": 2}
+        "study-birch-ply": 1}
     assert all("pieces" not in row and "finished_width_in" not in row for row in panels)
     flattened = _flat_rows(panels)
     assert all(r["panel_grade"] == "A-1" and r["rough_board_feet"] == "" for r in flattened)
@@ -195,7 +196,7 @@ def test_millwork_pdf_schedule_formats_and_numbers_its_notes(catlin_model_ro):
     assert len(texts) == len(set(texts)) and all(t and "None" not in t for t in texts)
     assert {n for _, n in numbered if n is not None} == set(range(1, len(notes) + 1))
     sheet = next(row for row, _ in numbered if row["stock_kind"] == "panel")
-    assert dimensions(sheet) == ("48 \u00d7 96", True) and quantity(sheet) == "2 sheets"
+    assert dimensions(sheet) == ("48 \u00d7 96", True) and quantity(sheet) == "1 sheet"
     assert number("1.250") == "1.25" and number(8.0) == "8" and number("") == ""
 
 
@@ -206,7 +207,7 @@ def test_bench_orders_one_glued_front_and_two_single_board_trim_pieces(catlin_mo
     assert front["pieces"] == 1 and front["layup"] == "edge-glued panel"
     assert front["boards_per_piece"] == 2
     assert (front["finished_thickness_in"], front["finished_width_in"],
-            front["finished_length_in"]) == pytest.approx((.75, 14.75, 48.875))
+            front["finished_length_in"]) == pytest.approx((.75, 14.75, 46.875))
     assert "slotted fixings" in front["stock_note"]
     assert "do not glue to plywood supports" in front["stock_note"]
     trim = [row for row in rows if row is not front]

@@ -6,9 +6,9 @@ envelope. Product records carry identity; configured material prices live in pri
 
 from __future__ import annotations
 
-from plan.sektion_hardware import VOXTORP_HARDWARE
 from typehaus.library.placeables import sektion_ikea as stock
 from typehaus.library.placeables._zones import front_zone
+from typehaus.library.placeables.sektion_ikea import VOXTORP_HARDWARE
 from typehaus.library.placeables.sektion_parts import FrontLayout, FrontRow, sektion_parts
 from typehaus.model import FurnitureType, Product, inch
 

@@ -293,7 +293,7 @@ SYSTEMS_ITEMS: tuple[PermitItemSpec, ...] = (
     # without a line the question would vanish from every register.
     PermitItemSpec("Exterior wall covering — wind pressure",
                    ("structural.cladding_wind", "structural.cladding_fastener",
-                    "structural.girt_fastening"),
+                    "structural.girt_fastening", "structural.girt_block_backing"),
                    ("IRC R703.1.2", "ASCE 7-16 §30.3", "ICC-ES ESR-1078")),
     # Added 2026-11-22, when the `tiered_retaining` walls Table 1.3 describes left the
     # register as a manufacturer read (the same shape as the cladding line above).

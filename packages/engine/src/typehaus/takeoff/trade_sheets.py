@@ -108,7 +108,7 @@ OPEN_ITEM_TRADES: dict[str, tuple[str, ...]] = {
     "structural.veneer_": ("masonry",),
     "structural.wet_wall_bearing": ("framing", "plumbing"),
     "structural.cladding_": ("siding",),
-    "structural.girt_fastening": ("framing", "siding"),
+    "structural.girt_": ("framing", "siding"),
     # the shell and the finishes
     "code.energy_prescriptive": ("insulation", "spray_foam", "openings"),
     "code.N1102_4": ("insulation", "spray_foam", "framing"),

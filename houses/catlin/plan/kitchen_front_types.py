@@ -1,13 +1,13 @@
 """Catlin's AXSTAD/BAGGANÄS configuration over the finish-neutral SEKTION ladder.
 
 The same B24 frame is drawers in the peninsula and doors in the living room. Fronts and
-support heights are house configurations; the shared cabinet frames stay unchanged.
+support heights are house configurations; the shared cabinet frames stay unchanged. AXSTAD is the
+kitchen, living north run and bed desk; VOXTORP the hall bath and study nook (owner, 2026-10-02).
 """
 
-from plan.sektion_hardware import AXSTAD_HARDWARE
 from typehaus import inch
 from typehaus.library.placeables.sektion import SEKTION_CASEWORK_TYPES
-from typehaus.library.placeables.sektion_ikea import SEKTION_IKEA_FRAMES
+from typehaus.library.placeables.sektion_ikea import AXSTAD_HARDWARE, SEKTION_IKEA_FRAMES
 from typehaus.library.placeables.sektion_parts import FrontLayout, kitchen_layout, sektion_parts
 from typehaus.model import ProductPart
 
