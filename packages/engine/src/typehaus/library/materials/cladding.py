@@ -12,6 +12,7 @@ from typehaus.model.cladding_trim import (
     PBR_KIT,
     VINYL_SIDING_KIT,
 )
+from typehaus.quantities import inch, mm
 
 _BASE_ROWS: tuple[Material, ...] = (
     # Solid PVC tongue-and-groove wall/ceiling panel (Trusscore-class): concealed screw
@@ -62,6 +63,7 @@ _BASE_ROWS: tuple[Material, ...] = (
         hatch="metal",
         color="#6b7076",
         paint_color="#e8e8e2",
+        module_width=inch(16),
         skin_family="standing-seam",
         source=f'{_UAF}: metal foil at 0.001" reads 0 perm; continuous sheet steel is '
         "vapour-impermeable. Normally installed over a vented rainscreen, which "
@@ -101,6 +103,7 @@ _BASE_ROWS: tuple[Material, ...] = (
         areal_density_kg_m2=3.9,
         color="#6b7076",
         paint_color="#e8e8e2",
+        module_width=mm(880.5),  # 34-2/3" net wall coverage: the side lap
         finish="corrugated",
         skin_family="standing-seam",
         exposed_fastener=True,
@@ -330,6 +333,7 @@ _BASE_ROWS: tuple[Material, ...] = (
         hatch="siding",
         color="#f2f2ee",  # CertainTeed "Snow" white vinyl chip
         finish="vinyl-lap-d4",
+        module_width=inch(4),
         trim_kit=VINYL_SIDING_KIT,
         panel_fastener="corrosion-resistant siding nail, 0.120 in. shank, 0.313 in. head",
         panel_fastener_diameter_in=0.120,
@@ -374,7 +378,7 @@ _BY_TAG = {m.tag: m for m in _BASE_ROWS}
 _SEAM = _BY_TAG["standing-seam"]
 _CORRUGATED = _BY_TAG["corrugated-panel-26"]
 _PBR = {
-    "finish": "ribbed-panel", "exposed_fastener": True,
+    "finish": "ribbed-panel", "exposed_fastener": True, "module_width": inch(36),
 }
 
 # Profile and gauge variants of the two sheet-steel skins. Every building-science number is

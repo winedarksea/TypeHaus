@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typehaus.library.materials._common import _UAF
 from typehaus.model import Material
+from typehaus.quantities import inch
 
 MATERIALS: tuple[Material, ...] = (
     Material(
@@ -34,6 +35,7 @@ MATERIALS: tuple[Material, ...] = (
         hatch="concrete",
         color="#b8b3ab",
         finish="cmu",
+        module_width=inch(8),
         mineral_body="masonry",
         source="grouted 8 in. concrete masonry unit wythe; concrete masonry ~2-3 perm-in",
     ),
@@ -57,6 +59,7 @@ MATERIALS: tuple[Material, ...] = (
         hatch="concrete",
         color="#a8a49c",
         finish="cmu",
+        module_width=inch(8),
         mineral_body="masonry",
         source="dry-stacked segmental retaining-wall (SRW) unit, no mortar",
     ),

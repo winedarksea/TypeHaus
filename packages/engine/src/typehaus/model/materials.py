@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import AliasChoices, Field
+from pydantic import AliasChoices, Field, field_validator
 
 from typehaus.model.base import HausModel
 from typehaus.model.cladding_trim import TrimCondition
@@ -89,6 +89,9 @@ class Material(HausModel):
     # and thermal): 0.0009 for clay brick (BIA Technical Note 18). A veneer's soft joints are
     # sized off it; None is unread, so its joints are UNKNOWN.
     masonry_movement: float | None = None
+    # Spacing of the lines the laid product shows on an elevation: seam, batten, side lap or
+    # course. None draws ``emit/draw/elevation_finish``'s usual spacing for its finish.
+    module_width: Length | None = None
     # The pattern's own parameters, where the look is a product's (``model/surface.py``).
     surface: TileSurface | MasonrySurface | None = None
     # A perforated sheet's published holes: their diameter and the open fraction of the face
@@ -357,6 +360,13 @@ class Material(HausModel):
     product_ref: str | None = None
     # Optional freeform provenance (URL, standard, or "generic assumption") (#46).
     source: str | None = None
+
+    @field_validator("module_width")
+    @classmethod
+    def _module_is_positive(cls, value: Length | None) -> Length | None:
+        if value is not None and value.meters <= 0.0:
+            raise ValueError("module_width must be greater than zero")
+        return value
 
     def vapor_permeance_at(self, thickness_inches: float) -> float | None:
         """Permeance in US perms for ``thickness_inches`` of this material, or None.

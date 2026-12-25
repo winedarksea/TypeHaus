@@ -26,7 +26,7 @@ MATERIALS_METAL = [
     # continuous skin with the garage roof at the closure edge.
     Material(tag="standing-seam-nailstrip-26-green", name="Nail-strip standing-seam steel, 26 ga., Classic Green",
              r_per_inch=0.0, density=7800.0, vapor_permeance_perms=0.0, hatch="metal",
-             color="#2f5233", paint_color="#2f5233",
+             color="#2f5233", paint_color="#2f5233", module_width=inch(16),
              skin_family="standing-seam",
              source="26 ga. PVDF-coated steel, nail-strip seam profile, Western States Metal Roofing \"Classic Green\" (westernstatesmetalroofing.com/classic-green) — an accent colourway for the garage's overhead-door (east) wall only; every other garage wall stays standing-seam-nailstrip-26 white"),
     # `pbr-panel-26` — 26 ga, EXPOSED-FASTENER PBR. ** RETIRED 2026-09-14 and kept at 0 SF
@@ -93,7 +93,7 @@ MATERIALS_METAL = [
              skin_family="standing-seam",
              finish="standing-seam", roof_ridge_trim_profile="IMAGE_II_RIDGE_COVER",
              roof_edge_trim_kit="IMAGE_II", solar_absorptance=0.27,
-             fastener_coverage_in=16.0, panel_fastener_part="8243100", panel_fastener_pitch_in=12.0,
+             module_width=inch(16), fastener_coverage_in=16.0, panel_fastener_part="8243100", panel_fastener_pitch_in=12.0,
              source="Metal Sales Image II Striated, 16 inch coverage, 1 inch rib, 24 ga, 70% PVDF Kynar 500, direct-fastened snap-seam nail flange, ESR-2385; minimum 3:12 on solid substrate, maximum recommended length 30 ft, UL 580 Class 90 / UL 2218 Class 4 (MS/0426 brochure), in PVDF Linen White (81) — the same colour as `pbr-panel-24` on the walls and `corrugated-panel-24` on the garage, on a different profile. SR 0.73 / TE 0.86 / SRI 89 from the Metal Sales PVDF colour guide, so solar_absorptance = 1 - 0.73 = 0.27. Caveat carried from the wall panel's own record: SRI is NIR-weighted, no visible LRV is published, and it is NOT a low-gloss colour."),
     # Separate roof tag keeps garage-specific allowance drivers distinct from the house.
     Material(tag="standing-seam-image-ii-garage",
@@ -102,7 +102,7 @@ MATERIALS_METAL = [
              color="#6b7076", paint_color="#e8e8e2", skin_family="standing-seam", finish="standing-seam",
              roof_ridge_trim_profile="IMAGE_II_RIDGE_COVER", roof_edge_trim_kit="IMAGE_II",
              solar_absorptance=0.27,
-             fastener_coverage_in=16.0, panel_fastener_part="8243100", panel_fastener_pitch_in=12.0,
+             module_width=inch(16), fastener_coverage_in=16.0, panel_fastener_part="8243100", panel_fastener_pitch_in=12.0,
              source="Metal Sales Image II Striated, 16 inch coverage, 1 inch rib, 24 ga PVDF, direct-fastened snap-seam; Residential Design Manual 5/2024"),
     # The garage's own covering, identical except for its ridge: the vented peak (RDM 5/2024
     # p. 41, Profile Vent 6441899 + clip 6540000 on both slopes) under the same 7 in cover
@@ -114,7 +114,7 @@ MATERIALS_METAL = [
              color="#6b7076", paint_color="#e8e8e2", skin_family="standing-seam", finish="standing-seam",
              roof_ridge_trim_profile="IMAGE_II_VENTED_PEAK", roof_edge_trim_kit="IMAGE_II",
              solar_absorptance=0.27,
-             fastener_coverage_in=16.0, panel_fastener_part="8243100", panel_fastener_pitch_in=12.0,
+             module_width=inch(16), fastener_coverage_in=16.0, panel_fastener_part="8243100", panel_fastener_pitch_in=12.0,
              source="Metal Sales Image II Striated, 16 inch coverage, 24 ga PVDF; vented peak per Residential Design Manual 5/2024 p. 41 (Profile Vent 6441899, Image II Profile Vent Clip 6540000) under the 7 in Ridge/Hip Cover 52131XX on both slopes"),
     # `corrugated-panel-24` (a library row since 2026-09-24, as are `pbr-panel-24/-26` and
     # the three seam profiles) — `corrugated-panel-26` one gauge heavier, ordered here in
@@ -303,7 +303,7 @@ MATERIALS_METAL = [
              r_per_inch=0.0, density=7800.0, vapor_permeance_perms=0.0, hatch="metal",
              # 2.00 psf: BBD75 Install Guide 10/2025 p. 13, section properties, 24 ga x 12".
              areal_density_kg_m2=9.765,
-             color="#6b7076", paint_color="#e8e8e2", finish="board-and-batten", trim_kit=BBD_KIT,
+             color="#6b7076", paint_color="#e8e8e2", module_width=inch(12), finish="board-and-batten", trim_kit=BBD_KIT,
              skin_family="standing-seam",
              published_cladding=PublishedCladdingLoad(
                  source="Metal Sales BBD75 Install Guide 10/2025 p.13",

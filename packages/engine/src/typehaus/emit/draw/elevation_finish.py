@@ -66,6 +66,8 @@ from typehaus.quantities import M_PER_IN
 from typehaus.resolve import overlay
 from typehaus.resolve.model import ResolvedModel
 
+# Every spacing below is the fallback for a material that states no ``Material.module_width``.
+
 #: Side-lap spacing of a face-fastened profiled panel — PBR/R-panel covers 36" net.
 _PANEL_LAP_M = 0.9144  # 36"
 
@@ -179,14 +181,19 @@ def _roof_module(material: Material | None, ref: str | None, climb: float) -> Mo
         exposure = material.shingle.exposure
         laid = exposure.meters if exposure is not None else _SHINGLE_EXPOSURE_M
         return Module("horizontal", laid * climb, broken=True) if climb > 0.05 else None
-    found = _recipe_for(material, ref, None)
-    return None if found is None else Module("vertical", found[1])
+    found = _wall_module(material, ref, None)
+    return None if found is None else replace(found, direction="vertical")
 
 
 def _wall_module(material: Material | None, ref: str | None,
                  board_run: str | None) -> Module | None:
     found = _recipe_for(material, ref, board_run)
-    return None if found is None else Module(*found)
+    stated = material.module_width if material is not None else None
+    if stated is None:
+        return None if found is None else Module(*found)
+    if found is None:   # a product no recipe knows: lap boards lie flat, panels stand
+        found = ("horizontal" if family_of(ref) == "siding" else "vertical", 0.0)
+    return Module(found[0], stated.meters)
 
 
 def _recipe_for(material: Material | None, material_ref: str | None,
