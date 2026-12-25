@@ -167,7 +167,9 @@ def line_findings(model, storey, line, lines, mine, panels) -> list[Finding]:
                      f"R602.10.4.4 lets only methods WSP and CS-WSP leave the blocking out, not "
                      f"{grade.panel.method}",
                 grade.panel.tags, code="IRC R602.10.4.4",
-                fix="use sheets long enough to reach both plates, or block the joint"))
+                fix="use sheets that reach both plates (Layer.sheet_length, on the house's own "
+                    "copy of the assembly), or draw the blocking: a WallBacking on the wall's "
+                    "sheathed face, profile \"1.5x3.5\", centred on the joint"))
     out += _location_findings(storey, line, mine)
     out += _support_findings(model, storey, line, mine)
     for end in end_conditions(model, storey, line, lines, panels):
