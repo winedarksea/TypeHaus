@@ -8,6 +8,7 @@ from typing import Any
 
 from typehaus.checks.registry import CheckContext
 from typehaus.model.enums import DeviceKind, Occupancy
+from typehaus.resolve.room_lookup import axis_polygon, axis_ring
 
 #: Every receptacle kind, whatever its voltage.
 RECEPTACLE_KINDS = frozenset({DeviceKind.RECEPTACLE, DeviceKind.RECEPTACLE_GFCI,
@@ -62,6 +63,15 @@ _PIERCE_TOL_M = 1 * 0.0254
 _IN_ROOM_TOL_M = 0.5
 # How far past its host face a wall-mounted device is probed for the room it faces.
 _FACE_PROBE_M = 0.15
+
+
+def rooms_by_storey(ctx) -> dict[str, list]:
+    """Each storey's ``(room, axis polygon)`` pairs, the lookup :func:`room_of` reads."""
+    rooms: dict[str, list] = {}
+    for room in ctx.model.rooms:
+        if len(axis_ring(room)) >= 3:
+            rooms.setdefault(room.storey, []).append((room, axis_polygon(room)))
+    return rooms
 
 
 def room_of(model, device, point, storey_rooms, by_tag):

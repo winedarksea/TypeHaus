@@ -27,7 +27,7 @@ from __future__ import annotations
 import math
 
 from typehaus.checks._authoring import failed, not_applicable, passed, unknown
-from typehaus.checks.mep.electrical import counts_toward_210_52, room_of
+from typehaus.checks.mep.electrical import counts_toward_210_52, room_of, rooms_by_storey
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.jurisdictions.books import NEC as NEC_BOOK
@@ -53,10 +53,7 @@ def _receptacles(ctx: CheckContext, *, height_limit: bool = True):
     """(element, storey, plan point, room or None) for every counting receptacle."""
     from shapely.geometry import Point
 
-    rooms: dict[str, list] = {}
-    for room in ctx.model.rooms:
-        if len(axis_ring(room)) >= 3:
-            rooms.setdefault(room.storey, []).append((room, axis_polygon(room)))
+    rooms = rooms_by_storey(ctx)
     by_tag = {room.tag: room for room in ctx.model.rooms}
     out = []
     for storey in ctx.plan.storeys:

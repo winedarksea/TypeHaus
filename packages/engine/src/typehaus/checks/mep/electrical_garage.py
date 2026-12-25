@@ -15,7 +15,7 @@ from __future__ import annotations
 import math
 
 from typehaus.checks._authoring import by_result, failed
-from typehaus.checks.mep.electrical import MAX_COUNTING_HEIGHT_M, room_of
+from typehaus.checks.mep.electrical import MAX_COUNTING_HEIGHT_M, room_of, rooms_by_storey
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
 from typehaus.jurisdictions.books import NEC as NEC_BOOK
@@ -44,10 +44,7 @@ def garage_bay_receptacles(ctx: CheckContext) -> list[Finding]:
     door_types = {t.tag: t for t in ctx.plan.library.door_types}
     walls = {wall.tag: wall for wall in ctx.model.walls}
     by_tag = {room.tag: room for room in ctx.model.rooms}
-    storey_rooms: dict[str, list] = {}
-    for room in ctx.model.rooms:
-        if len(axis_ring(room)) >= 3:
-            storey_rooms.setdefault(room.storey, []).append((room, axis_polygon(room)))
+    storey_rooms = rooms_by_storey(ctx)
 
     out: list[Finding] = []
     for garage in garages:
@@ -149,10 +146,7 @@ def garage_branch_circuit(ctx: CheckContext) -> list[Finding]:
         return [by_result(_BRANCH_CID, Result.NOT_APPLICABLE, "no garage room in the plan",
                           (), code)]
     by_tag = {room.tag: room for room in ctx.model.rooms}
-    storey_rooms: dict[str, list] = {}
-    for room in ctx.model.rooms:
-        if len(axis_ring(room)) >= 3:
-            storey_rooms.setdefault(room.storey, []).append((room, axis_polygon(room)))
+    storey_rooms = rooms_by_storey(ctx)
     where: dict[str, object] = {}  # consumer tag -> its room (None outdoors)
     consumers: dict[str, list] = {}
     for storey in ctx.plan.storeys:

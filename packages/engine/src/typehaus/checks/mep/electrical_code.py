@@ -16,6 +16,7 @@ from typehaus.checks.mep.electrical import (
     host_of,
     pierces_a_wall,
     room_of,
+    rooms_by_storey,
     wall_barrier,
 )
 from typehaus.checks.registry import CheckContext, Tier, check
@@ -81,10 +82,7 @@ def gfci_locations(ctx: CheckContext) -> list[Finding]:
     guards = {element.tag: element for storey in ctx.plan.storeys
               for element in ctx.plan.storey_elements(storey.tag)
               if element.element_kind == "ElectricalDevice"}
-    rooms: dict[str, list] = {}
-    for room in ctx.model.rooms:
-        if len(axis_ring(room)) >= 3:
-            rooms.setdefault(room.storey, []).append((room, axis_polygon(room)))
+    rooms = rooms_by_storey(ctx)
     below_grade = {storey.tag: storey_below_grade(ctx.plan, storey)
                    for storey in ctx.plan.storeys}
     sinks = _sink_points(ctx)
@@ -320,10 +318,7 @@ def afci_branch_circuits(ctx: CheckContext) -> list[Finding]:
     if not circuits:
         return [by_result(cid, Result.UNKNOWN, "the plan states no circuits", (), code)]
 
-    rooms: dict[str, list] = {}
-    for room in ctx.model.rooms:
-        if len(axis_ring(room)) >= 3:
-            rooms.setdefault(room.storey, []).append((room, axis_polygon(room)))
+    rooms = rooms_by_storey(ctx)
     by_tag = {room.tag: room for room in ctx.model.rooms}
     machines = types_classed(ctx.plan.library, LAUNDRY_MACHINES)
     laundry = {obj.room for obj in ctx.model.canvas_objects if obj.kind == "Appliance"

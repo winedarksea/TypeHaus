@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typehaus.checks._authoring import passed as _pass
 from typehaus.checks._authoring import unknown as _unknown
-from typehaus.checks.mep.electrical import HABITABLE, counts_toward_210_52, room_of
+from typehaus.checks.mep.electrical import HABITABLE, counts_toward_210_52, room_of, rooms_by_storey
 from typehaus.checks.mep.electrical_counters import counter_findings
 from typehaus.checks.mep.electrical_wall_space import (
     definite_coverage_gaps,
@@ -19,7 +19,6 @@ from typehaus.jurisdictions.books import NEC as NEC_BOOK
 from typehaus.model.nec import NEC
 from typehaus.resolve import room_perimeter
 from typehaus.resolve.placeables import placed_xy
-from typehaus.resolve.room_lookup import axis_polygon, axis_ring
 
 _NEAR_WALL_M = room_perimeter.NEAR_WALL_M  # how close a device must sit to serve the wall
 _FLOOR_RECEPTACLE_WALL_REACH_M = 18 * 0.0254  # NEC 210.52(A)(3)
@@ -136,10 +135,7 @@ def receptacle_spacing(ctx: CheckContext) -> list[Finding]:
         return [_unknown(cid, "electrical not modeled")]
 
     habitable = {occupancy.value for occupancy in HABITABLE}
-    storey_rooms: dict[str, list] = {}
-    for other in ctx.model.rooms:
-        if len(axis_ring(other)) >= 3:
-            storey_rooms.setdefault(other.storey, []).append((other, axis_polygon(other)))
+    storey_rooms = rooms_by_storey(ctx)
     by_tag = {other.tag: other for other in ctx.model.rooms}
     out: list[Finding] = []
     for room in ctx.model.rooms:

@@ -23,6 +23,7 @@ from typehaus.checks.mep.electrical import (
     MAX_COUNTING_HEIGHT_M,
     pierces_a_wall,
     room_of,
+    rooms_by_storey,
     wall_barrier,
 )
 from typehaus.checks.registry import CheckContext, Tier, check
@@ -32,7 +33,6 @@ from typehaus.model.enums import Occupancy
 from typehaus.model.fixture_class import FixtureClass
 from typehaus.model.nec import NEC, cite
 from typehaus.model.placeable_symbols.symbol_classes import fixture_class
-from typehaus.resolve.room_lookup import axis_polygon, axis_ring
 from typehaus.resolve.solid_categories import in_slab_family
 
 _FREE_STANDING = "free-standing, clear of every wall and of the cabinet"
@@ -93,10 +93,7 @@ def bathroom_basin_receptacle(ctx: CheckContext) -> list[Finding]:
         return [by_result(cid, Result.NOT_APPLICABLE,
                           "no lavatory basin is modeled in any bathroom", (), code)]
 
-    rooms: dict[str, list] = {}
-    for room in ctx.model.rooms:
-        if len(axis_ring(room)) >= 3:
-            rooms.setdefault(room.storey, []).append((room, axis_polygon(room)))
+    rooms = rooms_by_storey(ctx)
     by_tag = {room.tag: room for room in ctx.model.rooms}
     barriers = wall_barrier(ctx)
     devices = _receptacles(ctx, rooms, by_tag)

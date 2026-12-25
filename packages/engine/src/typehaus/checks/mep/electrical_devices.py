@@ -18,7 +18,7 @@
 from __future__ import annotations
 
 from typehaus.checks._authoring import by_result
-from typehaus.checks.mep.electrical import RECEPTACLE_KINDS
+from typehaus.checks.mep.electrical import RECEPTACLE_KINDS, rooms_by_storey
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
 from typehaus.jurisdictions.books import NEC as NEC_BOOK
@@ -105,12 +105,8 @@ def _outdoor_receptacles(ctx: CheckContext) -> list:
 
     from typehaus.checks.mep.electrical import room_of
     from typehaus.resolve.placeables import placed_xy
-    from typehaus.resolve.room_lookup import axis_polygon, axis_ring
 
-    rooms: dict[str, list] = {}
-    for room in ctx.model.rooms:
-        if len(axis_ring(room)) >= 3:
-            rooms.setdefault(room.storey, []).append((room, axis_polygon(room)))
+    rooms = rooms_by_storey(ctx)
     by_tag = {room.tag: room for room in ctx.model.rooms}
     out = []
     for storey in ctx.plan.storeys:
