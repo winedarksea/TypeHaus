@@ -153,14 +153,9 @@ def catlin_client(catlin_house):
 
 @pytest.fixture(scope="session")
 def catlin_plan():
-    """The loaded catlin plan — once for the whole suite.
+    """The loaded catlin plan, once for the whole suite (``PlanModel`` is frozen).
 
-    ``PlanModel`` is a frozen pydantic model, so one instance is safe to share across
-    every test that only reads it, and ``load_plan`` is the expensive half of the pair.
-    Forty test modules were each paying their own full load for the same bytes.
-
-    Tests that *mutate* house source must not take this: they copy the house to a
-    ``tmp_path`` sandbox (→ ``copy_house``) and load from there, which they already do.
+    Tests that *mutate* house source copy the house (→ ``copy_house``) instead.
     """
     from typehaus.source import load_plan
 
@@ -286,6 +281,11 @@ def catlin_ifc_path(catlin_model_ro, tmp_path_factory) -> Path:
 def catlin_resolve_findings(_catlin_resolved) -> tuple:
     """What resolving the unmodified catlin reported, for a test that reads the findings."""
     return tuple(_catlin_resolved.findings)
+
+
+@pytest.fixture(scope="module")
+def catlin_solid_categories(catlin_model_ro) -> set[str]:
+    return {solid.category.lower() for solid in catlin_model_ro.solids}
 
 
 @pytest.fixture(scope="module")

@@ -407,8 +407,8 @@ export function runSolidMaterialTests() {
   // A solid is not automatically concrete. BM-M-HALL and BM-S-HALL rendered under the Concrete
   // toggle while RB-HOUSE — the same authored element kind, re-typed by the resolver as a roof
   // member — rendered under Framing. The engine keeps the same table (emit/trades.py) and
-  // tests/test_solid_trade_parity.py holds the two literals in agreement; these assertions
-  // cover the lookup itself, which that text-reading test cannot see.
+  // tests/test_vocabulary_manifest.py holds the generated copy to it; these assertions
+  // cover the lookup itself.
   assert(solidTrade(solid("beam")) === "framing",
     "A standalone beam is framing, not concrete");
   assert(solidTrade(solid("column")) === "framing",
