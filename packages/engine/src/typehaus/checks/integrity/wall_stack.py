@@ -82,15 +82,15 @@ def _plane_key(wall: ResolvedWall) -> tuple | None:
     The tangent is canonicalised so a wall authored S->N and one authored N->S land in the
     same group — direction of authoring is not a property of the plane.
     """
-    origin, tangent, normal_vec, axis_length = wall_frame(wall)
+    origin, tangent, _normal, axis_length = wall_frame(wall)
     if axis_length <= 1e-9:
         return None
     tx, ty = tangent
     if (tx, ty) < (-tx, -ty):
         tx, ty = -tx, -ty
-    offset = origin[0] * normal_vec[0] + origin[1] * normal_vec[1]
+    offset = origin[1] * tx - origin[0] * ty
     return (round(tx / (1 - _PARALLEL_COS)), round(ty / (1 - _PARALLEL_COS)),
-            round(abs(offset) / _COPLANAR_M))
+            round(offset / _COPLANAR_M))
 
 
 def _lateral_intervals(members: list[ResolvedWall]):
