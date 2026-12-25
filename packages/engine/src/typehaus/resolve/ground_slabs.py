@@ -102,6 +102,17 @@ def slab_at_top(model: ResolvedModel, wall: ResolvedWall, pours: list[ResolvedSo
             and not floor_bears_on(model, wall))
 
 
+def floor_heat_on(model: ResolvedModel, slab: ResolvedSolid) -> str | None:
+    """The tag of a ``FloorHeat`` zone lying on ``slab``: over it in plan, on a storey whose
+    floor it is."""
+    top = {storey.tag: storey.elevation.meters for storey in model.plan.storeys}
+    return next((zone.tag for zone in model.floor_heat
+                 if (zone.storey == slab.storey
+                     or abs(top[zone.storey] - slab.z1_m) <= _DECK_COINCIDENCE_M)
+                 and len(zone.zone) >= 3
+                 and Polygon(zone.zone).intersection(Polygon(slab.outline)).area > 1e-4), None)
+
+
 def basement_storey(model: ResolvedModel, tag: str) -> bool:
     """A storey below grade that holds more than frost walls and strips."""
     from typehaus.resolve.finished_area import storey_below_grade

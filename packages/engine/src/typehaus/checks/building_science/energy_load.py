@@ -69,6 +69,7 @@ from typehaus.checks.building_science.wwr import _wall_length
 from typehaus.preferences import Preferences
 from typehaus.resolve.envelope_geometry import envelope_geometry
 from typehaus.resolve.geometry import polygon_area
+from typehaus.resolve.ground_slabs import floor_heat_on
 from typehaus.resolve.model import ResolvedModel, ResolvedWall
 from typehaus.resolve.opening_product_dimensions import opening_product_area_m2
 from typehaus.resolve.roof_planes import own_plan_fraction
@@ -556,7 +557,8 @@ def estimate_block_load(
             # publishes it as an F-factor per linear foot against outdoor design air — not
             # as an area against soil. An edge the slab does not state is a named gap.
             perimeter_ft = _plan_perimeter_ft(slab_plan[slab.tag]) * slab_fraction[slab.tag]
-            f_factor, gap = slab_on_grade_f_factor(_slab_edge_r(model, slab))
+            f_factor, gap = slab_on_grade_f_factor(
+                _slab_edge_r(model, slab), floor_heat_on(model, slab))
             if f_factor is None:
                 unknown.append(f"slab {slab.tag}: {gap}")
                 continue

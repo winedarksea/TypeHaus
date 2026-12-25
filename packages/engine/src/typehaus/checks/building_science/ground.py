@@ -151,20 +151,25 @@ def basement_floor_u(r_assembly: float, short_dimension_ft: float,
 # slab on grade, Btu/h per linear foot of exposed perimeter per °F. TWO ROWS ONLY, and
 # deliberately not interpolated: these are published values for two constructions, not
 # samples of a curve, and a house whose slab edge is neither gets an UNKNOWN naming the gap
-# rather than a number nobody published. (A *heated* slab has its own rows and is not
-# modelled: no element here carries slab-embedded heat as a boundary condition.)
+# rather than a number nobody published. A *heated* slab (a ``FloorHeat`` lies on it) loses
+# more at its edge and has its own table; none of its rows is held here, so it is a gap too.
 _UNHEATED_SLAB_F_FACTORS = ((0.0, 0.73), (10.0, 0.54))
 # How far down or out the R-10 row's insulation has to run to be the construction the row
 # was measured at, in inches. 90.1 states it as "R-10 for 24 in.".
 SLAB_EDGE_INSULATION_REACH_IN = 24.0
 
 
-def slab_on_grade_f_factor(edge_r: float | None) -> tuple[float | None, str | None]:
-    """``(F-factor, the gap that stopped it)`` for an unheated slab on grade.
+def slab_on_grade_f_factor(edge_r: float | None, heated_by: str | None = None,
+                           ) -> tuple[float | None, str | None]:
+    """``(F-factor, the gap that stopped it)`` for a slab on grade.
 
     ``edge_r`` is the R-value of the slab-edge insulation, ``None`` where the model does not
-    say. Only the two published constructions answer; anything between them is named.
+    say; ``heated_by`` the floor heat lying on it. Only the two published unheated
+    constructions answer; anything else is named.
     """
+    if heated_by is not None:
+        return None, (f"{heated_by} heats it, and the F-factors held here are for unheated "
+                      "slabs only (ASHRAE 90.1 lists heated ones apart)")
     if edge_r is None:
         return None, ("slab-edge insulation R-value (Slab.edge_insulation_r, 0 for none; "
                       "ASHRAE 90.1 Table A6.3 F-factor)")

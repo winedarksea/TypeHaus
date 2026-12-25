@@ -16,6 +16,7 @@ from typehaus.library.assemblies import FOOTING_STRIP, SLAB_4_XPS2_POLY10_STONE4
 from typehaus.library.assemblies.garage import GARAGE_FROST_WALL_8
 from typehaus.library.materials import ALL_MATERIALS
 from typehaus.model import (
+    FloorHeat,
     Footing,
     FoundationWall,
     JoistSpec,
@@ -121,8 +122,9 @@ def test_a_wall_tall_enough_for_a_basement_is_read_as_one():
 
 def test_the_slab_states_its_edge_insulation_and_gets_an_edge_loss():
     """90.1 Table A6.3's two rows: F-0.73 bare, F-0.54 at R-10, per foot of the 68' edge."""
-    def report(**slab):
-        return estimate_block_load(check_context(slab_house(slab=slab)).model, Preferences())
+    def report(*extra, **slab):
+        return estimate_block_load(check_context(slab_house(*extra, slab=slab)).model,
+                                   Preferences())
 
     bare, insulated, unstated = (report(edge_insulation_r=0.0), report(edge_insulation_r=10.0),
                                  report())
@@ -132,6 +134,11 @@ def test_the_slab_states_its_edge_insulation_and_gets_an_edge_loss():
         assert "slab_on_grade_edge" in {c.kind for c in told.components}
         assert not any("SL-1" in gap for gap in told.unknown_inputs)
     assert any("Slab.edge_insulation_r" in gap for gap in unstated.unknown_inputs)
+    # A heated slab loses more than either row, so it takes neither.
+    heated = report(FloorHeat(uid="FH00000001", tag="FH-1", room_ref="RM-main"),
+                    edge_insulation_r=10.0)
+    assert "slab_on_grade_edge" not in {c.kind for c in heated.components}
+    assert any("SL-1" in gap and "FH-1" in gap for gap in heated.unknown_inputs)
 
 
 @pytest.mark.parametrize(("riser", "expected"), [
