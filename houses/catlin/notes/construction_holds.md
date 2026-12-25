@@ -147,7 +147,7 @@ Each note has the detail.
 - **GRACE ULTRA:** written coverage for the unvented house roof (`roof_sheathing_and_membranes.md`).
 - **KDAT lumber:** which preservative, before ordering; the fasteners' coating follows it (`beam_water_protection.md`).
 - **Windows and doors:** Alucover nail fin and NAFS/DP, the garage door's rating at 16 ft, 1201 marks, a quote with sizes merged, one for security glass on the main floor (`window_and_door_procurement.md`); strike plates, DS2000 bore and warranty, factory black (`exterior_door_hardening.md`).
-- **Court ladder:** the WLA6SS data sheet's stand-off (7" assumed) and exit, before ordering (`plan/court_ladder_types.py`).
+- **Court ladder:** the WLA6SS's stand-off (7" assumed), before ordering (`plan/court_ladder_types.py`).
 - **Basement carpet:** the dealer's word on stretch-in, a slab moisture test, samples, seam layout (`basement_carpet.md`).
 - **Backup power:** the Rheem's element and ports, the Sapphire's HA support, V2H with Xcel, DSI on the 2026 NEC and ESS listing (`backup_power.md`).
 - **Smart home:** does the Schluter cable's warranty survive the Warmup thermostat; the RS-485 adapter for the inverter; the 87504 opener's button colour on arrival (`smart_home.md`).

@@ -1,7 +1,7 @@
-# Court escape ladder (D-B-SUNKEN), hand oracle, 2026-12-13
+# Court escape ladder (D-B-SUNKEN), hand oracle, 2026-12-25
 
 Independent of `code.R310_1_storey_egress`; every figure is from the authored numbers.
-Supersedes the 2026-11-27 side-step through `RL-SG-PORCH-GATE` and the 2026-12-06 porch
+Hung as sold (owner, 2026-12-25). Supersedes the 2026-11-27 side-step through `RL-SG-PORCH-GATE` and the 2026-12-06 porch
 hatch (`DESIGN-LOG.md`, "Court escape: ladder through a porch hatch" and "Court escape: back
 to a plain ladder").
 
@@ -20,30 +20,38 @@ text.** No cover, grille or gate stands on this route, so R310.4 has nothing to 
 
 ## Ladder (Tri-Arc WLA6SS, `plan/court_ladder_types.py`)
 - Rise to W-SG-E2's top (0'-0"): **109.4375"**.
-- Rungs 12" first, 12" o.c.: 12, 24, ..., 108" (9 rungs). Top rung 108" = -1.4375" abs; the
-  wall top and the terrace ground are **1.4375"** above it (<= 18"). First rung 12", spacing 12".
-- Rung width 18" inside (21-1/16" overall), 7" stand-off (assumed, **confirm on the data sheet
-  before ordering**): >= 12" and >= 3".
-- Rails run to 122" = +12.5625" abs: **12 9/16" over the wall top**, the hand hold for climbing
-  over. `integrity.wall_mount_below_ceiling` allows a top-exit ladder its `rail_extension` (14")
-  past its host's top.
+- Read off the listing: 10 rungs at 12", side-step exit, 10'-2" (122") overall, 18" step width.
+  Inferred, no drawing found: first rung 12" up, so rungs at 12, 24, ..., 120" (10), and the
+  rails ending 2" over the tenth.
+- The climber steps off the highest rung at or below the wall top: rung 9, 108" (-1.4375" abs);
+  the wall top and terrace ground are **1.4375"** above it (<= 18"). First rung 12", spacing 12".
+- Rung width 18" inside (21-1/16" overall), 7" stand-off (assumed, **confirm before
+  ordering**): >= 12" and >= 3".
+- Hand hold: rung 10 at 120" is **10-9/16" over the wall top**; the rails end at 122",
+  **12-9/16"** over it. `integrity.wall_mount_below_ceiling` allows a side-step ladder's top
+  past its host by what stands over the rung stepped from (122 - 108 = 14" >= 12-9/16").
 
 ## Location
 - Host `W-SG-E2` court face (x 26'-6"), left face of the S->N wall, 178" from its south node
   (y -27'-4"), so the centre is **y -12'-6"**. Footprint x 25.792'..26.5', y -13.378'..-11.622'.
-- North rail 7 1/2" south of the E1/E2 joint (y -11'-0"); `PT-SG-BF3` (on E1, y -10.33'..-9.33')
-  is clear of the exit. Nothing is overhead: the porch plank ends at -9'-6" and the balcony at
-  -10'-5 1/4".
+- A side is the strip from the rail out 0.6 m (23-5/8"), back over the wall into the bed.
+  **South** (y -13.378' to -15.347'): W-SG-E2's top and `PB-TER-E`, nothing standing on either.
+  Clear: this is the side step the check credits.
+- **North** (y -11.622' to -9.654'): the E1/E2 joint (y -11'-0") is 7-1/2" past the rail, both
+  wall tops at 0'-0", so it is no step. `PT-SG-BF3` (on E1, y -10.333'..-9.333') stands
+  **15-1/2" past the north rail**, inside the strip, so the check counts that side blocked.
+  A climber still has those 15-1/2" to the post.
+- Nothing is overhead: the porch plank ends at -9'-6" and the balcony at -10'-5 1/4".
 - The foot stands on FT-SG-E2's toe, flush with the court floor (`FO-SG-TOE-E` voids the slab
   rim there).
 - Door swing: D-B-SUNKEN swings IN (leaf x 6.52..7.28 m, y +0.09..0.86 m). The ladder is 3.6 m
   south of it, so it is usable with the door fully open.
 
 ## Route chain
-court floor -> `LAD-SG-ESCAPE` (9 rungs) -> over the top of W-SG-E2 (12 1/4" wide, 0'-0") ->
-`PB-TER-E` ground (0'-0", x 27.53'..30.5', the bed edge 12 5/16" behind the ladder's back) —
-open ground, the yard the route ends in. Onward to the lower yard is over the terrace's
-W-RG-EAST apron (capped at 0'-0", yard -40") or north to the stair pad (-33") past the return.
+court floor -> `LAD-SG-ESCAPE` (rungs 1-9) -> holding rung 10 and the rails, step off to the
+south onto W-SG-E2 (12 1/4" wide, 0'-0") -> `PB-TER-E` ground (0'-0", x 27.53'..30.5') — open
+ground, the yard the route ends in. Onward to the lower yard is over the terrace's W-RG-EAST
+apron (capped at 0'-0", yard -40") or north to the stair pad (-33") past the return.
 
 **No guard at the court edge (decided, #158).** `PB-TER-S/-W/-E` are planted ground, crossed only
 to escape and not a walking surface, so none is drawn over the 9'-1 1/2" drop
@@ -61,4 +69,5 @@ Ladder $241-399 (`prices.toml [placeables]`); wall anchors unpriced. Install: a 
    amendment), with the 40" apron and the 33" drop to the stair pad beyond it.
 2. No guard where the planted terrace meets the court (decided above): confirm it, R312.1.1
    governing walking surfaces, or a guard is added.
-3. The rails 12 9/16" over the wall top as the exit hand hold (no IRC length is published).
+3. The side step at the top: rung 10 and the rails, 10 9/16" and 12 9/16" over the wall top, as
+   the hand hold (no IRC length is published).
