@@ -190,9 +190,11 @@ def bids(
         if package is None:
             console.print(f"[yellow]no BOM row files under {trade!r} in this house[/yellow]")
             raise typer.Exit(0)
+        # The crew's note is this house's scope for the trade, alone or grouped.
+        note = next((c.note for c in crews.values() if trade in c.trades), None)
         if md is not None:
             md.parent.mkdir(parents=True, exist_ok=True)
-            md.write_text(package_markdown(package, loaded, priced), encoding="utf-8")
+            md.write_text(package_markdown(package, loaded, priced, note), encoding="utf-8")
             console.print(f"wrote {md} ({len(package.lines)} lines)", soft_wrap=True)
         if csv is not None:
             write_csv(csv, columns, _flat_rows(package, priced))
@@ -200,7 +202,7 @@ def bids(
         if as_json:
             console.print_json(json.dumps(package.as_dict()))
         if md is None and csv is None and not as_json:
-            console.print(package_markdown(package, loaded, priced), soft_wrap=True,
+            console.print(package_markdown(package, loaded, priced, note), soft_wrap=True,
                           markup=False)
         return
 
