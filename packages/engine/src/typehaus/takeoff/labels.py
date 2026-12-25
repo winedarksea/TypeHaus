@@ -49,7 +49,7 @@ SECTION_LABELS: dict[str, str] = {
     "edge_trim": "Edge trim and flashing", "roofing": "Shingle roofing accessories",
     "member_protection": "Member protection tape",
     "cladding_trim": "Cladding and roof-edge trim",
-    "wall_penetrations": "Metal-wall penetrations and mounts",
+    "wall_penetrations": "Exterior wall penetrations and mounts",
     "column_trim": "Column reveal bead and bed",
     "bug_screens": "Rainscreen insect screens",
     "fireblock_sealant": "Firestop sealant",
@@ -362,7 +362,8 @@ def _label(section: str, bare: str, row: Mapping[str, Any], labels: LabelIndex) 
     if section == "equipment_hangers":
         return f"Equipment trapeze {g('item')}"
     if section == "wall_penetrations":
-        return f"Metal-wall {g('item')}"
+        # A device's block stands on lap siding as well as on metal.
+        return "Mounting block" if g("item") == "block" else f"Metal-wall {g('item')}"
     if section == "stair_kits":
         return f"{_fraction_in(g('diameter_in'))} spiral stair kit, {g('treads')} treads"
     if section == "column_trim":

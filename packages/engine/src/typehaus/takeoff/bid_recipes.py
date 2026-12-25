@@ -128,7 +128,7 @@ SHAPES: dict[str, Shape] = {
     "duct_parts": Shape("Duct collars, takeoffs, boots and connectors, by the piece"),
     "duct_supports": Shape("Duct hangers, by the piece"),
     "equipment_hangers": Shape("Equipment trapeze rod, strut and lags"),
-    "wall_penetrations": Shape("Metal-wall sleeves, boots, inlets, blocks and strut"),
+    "wall_penetrations": Shape("Exterior wall sleeves, boots, inlets, blocks and strut"),
     "column_trim": Shape("Column reveal bead by the stick, its sealant by the tube"),
     "duct_sealing": Shape("Duct mastic and tape, by the container"),
     "placeables": Shape("Fixtures, devices and equipment, by model"),
