@@ -5,9 +5,10 @@ A leaf like ``wind.py``: it reads the resolved model and imports neither ``check
 ``veneer_anchor`` deferral keys off the same measurement.
 
 **Subject.** An anchored wythe: a wall whose STRUCTURE layer is masonry standing behind its
-own AIRGAP layer, with no authored ``lateral_support`` (a wythe braced some other way is not
-tied back). The backing is every other wall standing behind the cavity over the wythe's
-height; where two do, the one sharing more of its height.
+own AIRGAP layer (``construction_assemblies.is_veneer``: not block behind a ventilated skin),
+with no authored ``lateral_support`` (a wythe braced some other way is not tied back). The
+backing is every other wall standing behind the cavity over the wythe's height; where two do,
+the one sharing more of its height.
 
 **Two measurements, across the wythe's length.** Back of the wythe to the backing's
 STRUCTURE face (the stud or concrete a tie fastens into): the table's maximum, worst
@@ -41,6 +42,7 @@ from typing import Any
 
 from typehaus.model.veneer_tie import VeneerTieStandard
 from typehaus.resolve.assembly_material import mineral_body
+from typehaus.resolve.construction_assemblies import is_veneer
 
 _M_PER_IN = 0.0254
 _TOL_M = 1e-4
@@ -124,8 +126,10 @@ def _on_air_gap(wall: Any) -> bool:
 def is_masonry_wythe(model: Any, wall: Any) -> bool:
     """A masonry structure layer on its own air space: a veneer, not the building's wall."""
     structure = next((ly for ly in wall.layers if ly.function == "structure" and ly.polygon), None)
+    assembly = model.plan.library.resolve_assembly(wall.assembly)
     return (structure is not None and _on_air_gap(wall)
-            and mineral_body(model.plan, structure.material_ref) == "masonry")
+            and mineral_body(model.plan, structure.material_ref) == "masonry"
+            and assembly is not None and is_veneer(model.plan, assembly))
 
 
 def is_anchored_wythe(model: Any, wall: Any) -> bool:

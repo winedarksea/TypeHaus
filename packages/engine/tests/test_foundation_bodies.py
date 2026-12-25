@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
+import pytest
 from _box_plan import STUD_WALL, WOOD, box_library, box_plan, box_shell, box_storey, resolved
 
 from typehaus.checks.code.mn_residential.foundation_protection import foundation_anchorage
@@ -25,14 +26,15 @@ from typehaus.model import (
 )
 from typehaus.resolve.construction_assemblies import takes_sill
 from typehaus.takeoff.anchors import mudsill_anchor_rows, strap_holdown_rows
+from typehaus.veneer_ties import anchored_wythes
 
 
-def _on_stem(material: Material, *extra, rules=GENERIC_CONSTRUCTION_RULES):
-    """The box standing on four 8" stem walls of ``material``."""
-    stem = Assembly(tag="STEM", layers=(
+def _on_stem(material: Material, *extra, rules=GENERIC_CONSTRUCTION_RULES, stem=None, stock=()):
+    """The box standing on four 8" stem walls of ``material``, or of the assembly ``stem``."""
+    stem = stem or Assembly(tag="STEM", layers=(
         Layer(name="core", material_ref=material.tag, thickness=inch(8),
               function=LayerFunction.STRUCTURE),))
-    library = box_library(materials=(WOOD, material), assemblies=(STUD_WALL, stem),
+    library = box_library(materials=(WOOD, material, *stock), assemblies=(STUD_WALL, stem),
                           construction_rules=rules)
     nodes, walls = box_shell(prefix="F", key="f", wall_type=FoundationWall, assembly="STEM",
                              top_elevation=ft(0), bottom_elevation=ft(-4))
@@ -74,6 +76,27 @@ def test_a_veneer_on_its_airspace_takes_no_sill():
     gap = Layer(name="gap", material_ref="air", thickness=inch(1), function=LayerFunction.AIRGAP)
     assert takes_sill(plan, Assembly(tag="A", layers=(wythe,)))
     assert not takes_sill(plan, Assembly(tag="B", layers=(gap, wythe)))
+    wash = Layer(name="wash", material_ref="wash", thickness=inch(0.1),
+                 function=LayerFunction.FINISH)
+    assert not takes_sill(plan, Assembly(tag="C", layers=(gap, wythe, wash)))
+    stud = Layer(name="stud", material_ref="wood", thickness=inch(5.5),
+                 function=LayerFunction.STRUCTURE)
+    assert not takes_sill(plan, Assembly(tag="D", layers=(stud, gap, wythe)))
+
+
+@pytest.mark.parametrize(("skin", "function"), [
+    ("wood", LayerFunction.CLADDING), ("brick", LayerFunction.CLADDING),
+    ("brick", LayerFunction.STRUCTURE), ("stucco", LayerFunction.FINISH)])
+def test_block_behind_a_ventilated_skin_is_the_wall_and_takes_the_sill(skin, function):
+    """The gap is the skin's: the block still bears, so it gets a plate and no veneer ties."""
+    core = Layer(name="core", material_ref="cmu", thickness=inch(8),
+                 function=LayerFunction.STRUCTURE)
+    gap = Layer(name="gap", material_ref="air", thickness=inch(1), function=LayerFunction.AIRGAP)
+    clad = Assembly(tag="STEM", layers=(
+        core, gap, Layer(name="skin", material_ref=skin, thickness=inch(1), function=function)))
+    model = _on_stem(_stock("cmu"), stock=(_stock("brick"),), stem=clad)
+    assert len(model.construction_returns) == 4
+    assert anchored_wythes(model) == []
 
 
 def test_a_house_with_no_sill_rule_is_told_which_one_to_add():
