@@ -87,6 +87,7 @@ def structural_sheets(model: ResolvedModel, level_tags: list[str],
                                     f"{title} framing plan", roof_view_id(tags),
                                     schedule_plan_sheet(build_roof_framing_plan, roof_tag=tags,
                                                         preferences=preferences,
+                                                        profile=profile,
                                                         view=roof_view_id(tags)),
                                     north_arrow=True))
 
@@ -136,9 +137,9 @@ def structural_sheets(model: ResolvedModel, level_tags: list[str],
     if engineered:
         sheets.append(table_sheet("schedule.engineering", "Engineering register",
                                   partial(_write_engineering_register, house_dir=house_dir,
-                                          report=report),
+                                          report=report, profile=profile),
                                   partial(engineering_register_blocks, house_dir=house_dir,
-                                          report=report),
+                                          report=report, profile=profile),
                                   sized=partial(_register_sized, preferences=preferences)))
 
     if fastener_takeoff(model):

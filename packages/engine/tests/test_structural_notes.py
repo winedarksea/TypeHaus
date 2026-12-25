@@ -92,6 +92,23 @@ def test_only_the_jurisdictions_own_columns_print(catlin_model_ro, profile):
     assert "building official's approval first (Minn. R. 1300.0130, subp. 9.B)" in items
 
 
+def test_a_late_truss_submittal_cites_the_house_s_own_rule(catlin_model_ro, profile):
+    from dataclasses import replace
+
+    from typehaus.emit.draw.roof_framing_level import roof_frame
+    from typehaus.emit.draw.roof_framing_notes import roof_open_items
+    from typehaus.emit.draw.schedules.engineering_schedule import _notes
+    from typehaus.emit.draw.schedules.structural_notes import structural_open_items
+
+    frame = roof_frame(catlin_model_ro, ["RF-GARAGE"])
+    for place, said in ((replace(profile, deferral_rule="TEST-RULE"), "first (TEST-RULE)."),
+                        (None, "approval first.")):
+        printed = [" ".join(item.text for item in structural_open_items(catlin_model_ro, place)),
+                   " ".join(item.text for item in roof_open_items(catlin_model_ro, frame, place)),
+                   " ".join(_notes(catlin_model_ro, True, False, place))]
+        assert all(said in text and "1300.0130" not in text for text in printed)
+
+
 def test_flat_roof_snow_reads_ct_per_roof(catlin_model_ro, profile):
     """The unheated garage and open canopy are 42 psf at C_t 1.2, the house 35 at 1.0."""
     from typehaus.emit.draw.roof_framing_level import roof_frame

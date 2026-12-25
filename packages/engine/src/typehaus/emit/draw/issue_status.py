@@ -15,6 +15,7 @@ from typehaus.findings import GATE_OK, NO_FINDINGS, Authority
 
 if TYPE_CHECKING:
     from typehaus.checks.permit import PermitChecklist, PermitChecklistItem
+    from typehaus.jurisdictions import JurisdictionProfile
     from typehaus.resolve.model import ResolvedModel
 
 #: The cover: where the open items this module names are listed.
@@ -70,15 +71,17 @@ BRACING = _PLAIN["Wall bracing — braced wall lines, panels and end conditions"
 TRUSS_DESIGN = _PLAIN["Roof framing outside the rafter span table"]
 
 
-def truss_design_item() -> OpenItem:
-    """The truss drawings nobody has yet, as every sheet and the register say it."""
-    from typehaus.jurisdictions import DEFAULT_PROFILE_NAME, get_profile
+def deferral_words(profile: JurisdictionProfile | None) -> str:
+    """The rule a later truss submittal waits on, in brackets after a space; "" for none."""
+    return f" ({profile.deferral_rule})" if profile is not None and profile.deferral_rule else ""
 
-    rule = get_profile(DEFAULT_PROFILE_NAME).deferral_rule
+
+def truss_design_item(profile: JurisdictionProfile | None) -> OpenItem:
+    """The truss drawings nobody has yet, as every sheet and the register say it."""
     return OpenItem(
         "Truss design and layout: the supplier's sealed drawings are not in this set. Sending "
-        "them after the permit needs the building official's approval first"
-        + (f" ({rule})." if rule else "."), "Truss supplier", key=TRUSS_DESIGN)
+        f"them after the permit needs the building official's approval first"
+        f"{deferral_words(profile)}.", "Truss supplier", key=TRUSS_DESIGN)
 
 
 @dataclass(frozen=True)

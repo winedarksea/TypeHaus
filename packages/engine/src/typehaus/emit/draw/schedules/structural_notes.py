@@ -98,7 +98,7 @@ def structural_open_items(model: ResolvedModel, profile: JurisdictionProfile | N
     unsupplied = [r for r in trussed_roofs(model)
                   if not getattr(model.plan.by_tag(r.tag), "published_reactions", ())]
     if unsupplied or ordered_floor_trusses(model):
-        items.insert(0, truss_design_item())
+        items.insert(0, truss_design_item(profile))
     items += concrete_open_items(model)
     return items
 

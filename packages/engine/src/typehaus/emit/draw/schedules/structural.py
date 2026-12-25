@@ -24,7 +24,8 @@ def _write_hardware_schedule(pdf, model: ResolvedModel, number: str, name: str, 
 
 
 def _write_engineering_register(pdf, model: ResolvedModel, number: str, name: str, *,
-                                house_dir=None, report=None, page: int = 0) -> None:
+                                house_dir=None, report=None, profile=None,
+                                page: int = 0) -> None:
     """S-603. Emitted only when the house has engineering items (``build_sheet_index``)."""
     write_tables(pdf, model, number, name,
-                 engineering_register_blocks(model, house_dir, report), page)
+                 engineering_register_blocks(model, house_dir, report, profile), page)

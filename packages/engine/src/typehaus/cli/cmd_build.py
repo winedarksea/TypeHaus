@@ -365,8 +365,8 @@ def permit_check(
         if review:
             _render(review, "Under review — encoded, not gating")
         console.print(
-            "Declared MN subset only; local amendments, engineering, MEP, and energy "
-            "review remain external."
+            f"Checked against a declared subset of {jurisdiction.edition} only; local amendments, "
+            "engineering, MEP, and energy review remain external."
         )
     if sealed and not checklist.sealed:
         console.print(

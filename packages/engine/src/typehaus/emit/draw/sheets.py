@@ -162,9 +162,9 @@ def _index(model: ResolvedModel, preferences: Preferences | None,
     """Every view on its default sheet, then the house's layout, then the set's filter. Only
     once the references are settled is anything paged or drawn."""
     preferences = drawn_ids(model, preferences)
-    cover_profile, report = cover_inputs(model, profile, preferences, house_dir, report)
+    profile, report = cover_inputs(model, profile, preferences, house_dir, report)
     every = _every(model, preferences, profile, paper, house_dir, report,
-                   _has_engineered_items(model, house_dir, report), cover_profile)
+                   _has_engineered_items(model, house_dir, report))
     checked_overrides(every, preferences)
     chosen = resolve_set_name(sets, details)
     printed = [spec for sheet in every
@@ -175,12 +175,12 @@ def _index(model: ResolvedModel, preferences: Preferences | None,
                   if (spec := kept(sheet, PERMIT_SET, preferences)) is not None
                   for view in spec.views}
         index = replace(index, holds=open_item_register(
-            model, every, report, cover_profile, permit, full=chosen == FULL_SET))
+            model, every, report, profile, permit, full=chosen == FULL_SET))
     laid = run_on(printed)
     index = replace(index, plans=PlanSet(laid, model, paper, index))
     with set_view_index(index), set_paper(paper):
         final = _paged(laid, model, paper, index)
-        final = add_cover(final, model, cover_profile, report, paper)
+        final = add_cover(final, model, profile, report, paper)
     cover = next(iter(printed[0].views)) if printed else None
     final = [sheet if sheet.views or cover is None else replace(sheet, views=(cover,))
              for sheet in final]
@@ -205,17 +205,17 @@ def _paged(sheets: list[SheetSpec], model: ResolvedModel, paper: tuple[float, fl
 def _every(model: ResolvedModel, preferences: Preferences | None,
            profile: JurisdictionProfile | None, paper: tuple[float, float],
            house_dir: Path | None, report: CheckReport | None,
-           engineered: bool, checked: JurisdictionProfile | None = None) -> list[SheetSpec]:
+           engineered: bool) -> list[SheetSpec]:
     """Every sheet of the house as it lays them out, then as the engine groups the rest, before
-    continuations. ``checked`` is the profile ``report`` was run with."""
+    continuations. ``profile`` is the one ``report`` was run with."""
     layout = preferences.print_options.sheets if preferences is not None else ()
     listed = frozenset(view_id for sheet in layout for view_id, _scale in sheet.views)
     base = [*_general_sheets(model, profile, preferences, paper, house_dir),
             *_level_sheets(model, preferences, profile, paper, house_dir, report, engineered,
                            listed)]
     laid = lay_out(base, layout, _listed_details(model, listed))
-    if report is not None and checked is not None:
-        laid = register_sized(laid, report, checked)
+    if report is not None and profile is not None:
+        laid = register_sized(laid, report, profile)
     return share_sheets(laid, model, preferences, paper, listed)
 
 
@@ -223,7 +223,7 @@ def house_sheets(model: ResolvedModel) -> list[SheetSpec]:
     """``_every`` for a caller outside a print, off the house's own preferences and with no
     check run. A layout that cannot be printed reads as none: ``haus print`` reports it."""
     from typehaus.engineering.registry import has_items
-    from typehaus.preferences import load_preferences, resolve_profile
+    from typehaus.preferences import Preferences, load_preferences, resolve_profile
     from typehaus.preferences.print_layout import PrintLayoutError
 
     root = getattr(model.plan, "source_root", None)
@@ -232,7 +232,7 @@ def house_sheets(model: ResolvedModel) -> list[SheetSpec]:
     except PrintLayoutError:
         preferences = None
     known = has_items(model.plan, model, preferences)
-    profile = resolve_profile(preferences) if preferences is not None else None
+    profile = resolve_profile(preferences or Preferences())
     preferences = drawn_ids(model, preferences)
     with set_review_stamp(review_stamp_for(preferences)):
         try:

@@ -21,6 +21,7 @@ from typehaus.emit.draw.schedules.table_facts import informative
 from typehaus.emit.draw.sheet_bind import index_bound
 from typehaus.emit.draw.sheets import build_sheet_index
 from typehaus.emit.draw.view_index import set_view_index
+from typehaus.jurisdictions.minnesota import MN_2020
 
 REGISTER = "general.open_items"
 #: What a program writes and a builder does not.
@@ -49,7 +50,7 @@ class _Set:
             for view in (view for sheet in sheets for view in sheet.views):
                 if view.blocks is not None:
                     self.tables[view.id] = list(view.blocks(model))
-            self.notes = foundation_general_notes(model)
+            self.notes = foundation_general_notes(model, MN_2020)
 
     def words(self) -> Iterator[tuple[str, str]]:
         yield from (("foundation notes", note) for note in self.notes)

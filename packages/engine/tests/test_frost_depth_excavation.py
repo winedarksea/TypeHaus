@@ -325,8 +325,9 @@ def test_the_sheet_note_no_longer_claims_every_footing_bears_42_below_grade(catl
     """The blanket claim was false on the garden side; the number was not."""
     from typehaus.emit.draw.foundation_marks import foundation_marks
     from typehaus.emit.draw.foundation_notes import foundation_general_notes
+    from typehaus.jurisdictions.minnesota import MN_2020
 
-    notes = " | ".join(foundation_general_notes(catlin_model))
+    notes = " | ".join(foundation_general_notes(catlin_model, MN_2020))
     marks = foundation_marks(catlin_model)
     assert "lowest adjacent finished grade" in notes
     assert f"Below the floor of slab {marks.slab['SL-SG-FLOOR']}" in notes

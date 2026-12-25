@@ -7,6 +7,7 @@ surfaces, edges and drainage.
 from __future__ import annotations
 
 from collections.abc import Sequence
+from typing import TYPE_CHECKING
 
 from shapely.geometry import LineString, Polygon, box
 
@@ -91,6 +92,9 @@ from typehaus.resolve.overlay import difference, intersection, union_all
 from typehaus.resolve.roof_intersection import dormers
 from typehaus.resolve.roof_planes import plan_shape
 
+if TYPE_CHECKING:
+    from typehaus.jurisdictions import JurisdictionProfile
+
 _DOT_PT = 2.2
 _KEY_LAYER = "A-ANNO-SYMB"
 _DRIFT_LAYER = "S-LOAD-SNOW"
@@ -102,7 +106,8 @@ def build_roof_framing_plan(model: ResolvedModel, roof_tag: str | Sequence[str],
                             metrics: BlockMetrics | None = None,
                             dimension_scale: float = PLAN_RESERVATION_SCALE,
                             preferences: object = None,
-                            collect: list[ScheduleBlock] | None = None) -> Scene:
+                            collect: list[ScheduleBlock] | None = None,
+                            profile: JurisdictionProfile | None = None) -> Scene:
     """The S-102 scene for the roof ``roof_tag``, or for several that meet."""
     tags = (roof_tag,) if isinstance(roof_tag, str) else tuple(roof_tag)
     b = SceneBuilder(name=f"roof-framing-{'-'.join(tags)}", units="in")
@@ -160,7 +165,7 @@ def build_roof_framing_plan(model: ResolvedModel, roof_tag: str | Sequence[str],
     rows = _key_rows(b, frame, bool(places or samples))
     emit_legend(b, rows, key_place(b, rows, within, scale), scale)
     emit_block_columns(b, _blocks(model, frame, places, preferences,
-                                   layout_notes(model, found)), points,
+                                  layout_notes(model, found), profile), points,
                        metrics or metrics_for(points), collect=collect)
     return b.build()
 
@@ -404,7 +409,8 @@ def _key_rows(b: SceneBuilder, frame: RoofFrame, hardware: bool) -> list[KeyRow]
 
 
 def _blocks(model: ResolvedModel, frame: RoofFrame, places: Sequence[Place],
-            preferences: object, layout: Sequence[str]) -> list[ScheduleBlock]:
+            preferences: object, layout: Sequence[str],
+            profile: JurisdictionProfile | None) -> list[ScheduleBlock]:
     tables = [truss_schedule(model, frame), build_roof_framing_schedule(model, frame),
               beam_post_schedule(model, frame.marks, {bm.tag: (bm, s) for bm, s in frame.beams},
                                  {post.tag: post for post in frame.posts}),
@@ -415,7 +421,7 @@ def _blocks(model: ResolvedModel, frame: RoofFrame, places: Sequence[Place],
     names = " AND ".join(roof_name(model, roof.tag).upper() for roof in frame.roofs)
     blocks.append(NoteBlock(f"{names} FRAMING NOTES", numbered=True,
                             notes=(*layout, *roof_framing_notes(model, frame, preferences))))
-    if (gaps := open_items_table(model, roof_open_items(model, frame))) is not None:
+    if (gaps := open_items_table(model, roof_open_items(model, frame, profile))) is not None:
         blocks.append(gaps)
     return blocks
 

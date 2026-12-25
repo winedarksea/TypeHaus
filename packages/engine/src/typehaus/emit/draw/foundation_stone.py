@@ -45,7 +45,7 @@ def stone_notes(model: ResolvedModel) -> tuple[str, ...]:
     return tuple(notes)
 
 
-def stone_items(model: ResolvedModel, profile: JurisdictionProfile) -> list[OpenItem]:
+def stone_items(model: ResolvedModel, profile: JurisdictionProfile | None) -> list[OpenItem]:
     found = _stone_marks(model)
     if not found:
         return []
@@ -54,7 +54,7 @@ def stone_items(model: ResolvedModel, profile: JurisdictionProfile) -> list[Open
         items.append(OpenItem(f"Footing {mark_list(found[None])}: the crushed stone and its "
                               "compaction are not stated.", "Designer, before the pour",
                               key=_NO_STONE))
-    if (profile.irc_year or 0) >= 2024:
+    if profile is None or (profile.irc_year or 0) >= 2024:
         return items
     every = mark_list(mark for marks in found.values() for mark in marks)
     items.append(OpenItem(f"Footing {every}: crushed stone under a cast concrete wall is 2024 "
