@@ -14,10 +14,18 @@ from typehaus.model.placeable_symbols._frame import box, circle, line, prism, re
 from typehaus.model.placeable_symbols._mesh import mesh_part
 from typehaus.model.placeable_symbols._plant_primitives import slender_segment
 from typehaus.model.placeable_symbols._round_hardware import round_cylinder
-from typehaus.model.plant_reservoir import RESERVOIR_GEOMETRY as G
 from typehaus.quantities import M_PER_IN
 
 ROUND_SEGMENTS = 32
+# The drawing's nominal inches; a type's own width, depth and height scale it. Taper and
+# wall are illustrative.
+BODY_DIAMETER_IN = 15.63
+RIM_HEIGHT_IN = 17.13
+BOTTOM_RADIUS_SHARE = 0.82
+WALL_THICKNESS_IN = 0.12
+TANK_IN = (18.0, 18.0, 18.25)
+RACK_IN = (36.0, 12.0, 24.0)
+PUMP_CENTRES_IN = (-8.0, 8.0)
 
 
 def _role(part, role):
@@ -25,15 +33,15 @@ def _role(part, role):
 
 
 def _shell():
-    radius = G.body_diameter_in / 2
-    wall = G.wall_thickness_in
+    radius = BODY_DIAMETER_IN / 2
+    wall = WALL_THICKNESS_IN
     # Closed bottom and hollow sides, joined at the top rim. No coincident surfaces.
     profile = (
         (0, 0),
-        (radius * G.bottom_radius_share, 0),
-        (radius, G.rim_height_in),
-        (radius - wall, G.rim_height_in),
-        (radius * G.bottom_radius_share - wall, wall),
+        (radius * BOTTOM_RADIUS_SHARE, 0),
+        (radius, RIM_HEIGHT_IN),
+        (radius - wall, RIM_HEIGHT_IN),
+        (radius * BOTTOM_RADIUS_SHARE - wall, wall),
         (0, wall),
     )
     positions, triangles = [], []
@@ -142,7 +150,7 @@ def plant_reservoir(width: float, depth: float, height: float) -> Geometry:
             _box(sign * 8.75, 0, 15.6, 16.1, 0.5, 2.4, "nordvalla-gray", "reservoir:handle")
         )
     # Only top-entry suction needs lid notches; filling is attended with the lid removed.
-    radius = G.body_diameter_in / 2 * M_PER_IN
+    radius = BODY_DIAMETER_IN / 2 * M_PER_IN
     # Use a circular disc, preserving the suction notches as real mesh openings.
     lid_outline = Point(0, 0).buffer(radius, quad_segs=ROUND_SEGMENTS // 4)
     for x in (-3, 3):
@@ -156,8 +164,8 @@ def plant_reservoir(width: float, depth: float, height: float) -> Geometry:
         _role(
             prism(
                 lid_ring,
-                G.rim_height_in * M_PER_IN,
-                (G.rim_height_in + 0.3) * M_PER_IN,
+                RIM_HEIGHT_IN * M_PER_IN,
+                (RIM_HEIGHT_IN + 0.3) * M_PER_IN,
                 "nordvalla-gray",
             ),
             "reservoir:lid",
@@ -170,15 +178,13 @@ def plant_reservoir(width: float, depth: float, height: float) -> Geometry:
         circle(
             0,
             0,
-            min(width, depth) * G.body_diameter_in / G.handle_width_in / 2,
+            min(width, depth) * BODY_DIAMETER_IN / TANK_IN[0] / 2,
             fill="nordvalla-gray",
         ),
         rect(0, 0, width, depth),
         line((0, 0), (0, depth / 3)),
     )
-    return strokes, _scaled(
-        parts, width, depth, height, (G.handle_width_in, G.envelope_depth_in, G.installed_height_in)
-    )
+    return strokes, _scaled(parts, width, depth, height, TANK_IN)
 
 
 def plant_irrigation_rack(width: float, depth: float, height: float) -> Geometry:
@@ -187,7 +193,7 @@ def plant_irrigation_rack(width: float, depth: float, height: float) -> Geometry
         for y in (-5, 5):
             parts.append(_box(x, y, 0, 24, 1, 1, "metal", "irrigation:upright"))
     parts.append(_box(0, 0, 9.2, 9.5, 34, 10, "metal", "irrigation:power-shelf"))
-    for x in G.pump_centres_in:
+    for x in PUMP_CENTRES_IN:
         parts += [
             _role(
                 round_cylinder(
@@ -221,9 +227,7 @@ def plant_irrigation_rack(width: float, depth: float, height: float) -> Geometry
         _box(0, -2.7, 13, 17, 4, 3.5, "appliance-white", "irrigation:leak-cutoff"),
     ]
     strokes = (rect(0, 0, width, depth, fill="metal"),)
-    return strokes, _scaled(
-        parts, width, depth, height, (G.rack_width_in, G.rack_depth_in, G.rack_height_in)
-    )
+    return strokes, _scaled(parts, width, depth, height, RACK_IN)
 
 
 def plant_leak_sensors(width: float, depth: float, height: float) -> Geometry:

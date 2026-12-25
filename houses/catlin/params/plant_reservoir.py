@@ -1,7 +1,7 @@
-"""Plant reservoir design allowances; calibrated volumes are not inferred from its mesh.
+"""Plant reservoir water budget; notes/plant_reservoir.md explains each allowance.
 
-The BRUTE's outside profile is a drawing envelope, not an internal capacity curve. Fill and
-cutoff marks must be established with measured water before this budget is commissioned.
+Fill and cutoff marks must be established with measured water before this budget is
+commissioned: the tank's outside profile is a drawing envelope, not a capacity curve.
 """
 
 from dataclasses import dataclass
@@ -9,25 +9,6 @@ from dataclasses import dataclass
 from typehaus.quantities import M_PER_IN
 
 US_GALLON_M3 = 0.003785411784
-
-
-@dataclass(frozen=True)
-class ReservoirGeometry:
-    body_diameter_in: float = 15.63
-    handle_width_in: float = 18.0
-    rim_height_in: float = 17.13
-    installed_height_in: float = 18.25
-    envelope_depth_in: float = 18.0
-    # Taper, wall and water-line heights are illustrative pending delivered parts.
-    bottom_radius_share: float = 0.82
-    wall_thickness_in: float = 0.12
-    normal_water_height_in: float = 15.0
-    cutoff_height_in: float = 2.0
-    rack_width_in: float = 36.0
-    rack_depth_in: float = 12.0
-    rack_height_in: float = 24.0
-    pump_centres_in: tuple[float, float] = (-8.0, 8.0)
-    pump_envelope_in: tuple[float, float, float] = (9.0, 4.5, 4.5)
 
 
 @dataclass(frozen=True)
@@ -73,5 +54,4 @@ class ReservoirWaterBudget:
         return self.fault_release_gallons * US_GALLON_M3 / available
 
 
-RESERVOIR_GEOMETRY = ReservoirGeometry()
-RESERVOIR_WATER_BUDGET = ReservoirWaterBudget()
+WATER_BUDGET = ReservoirWaterBudget()

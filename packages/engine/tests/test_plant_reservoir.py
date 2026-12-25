@@ -5,12 +5,17 @@ from collections import Counter
 import pytest
 from shapely.geometry import Polygon
 
+from _helpers import catlin_params
 from typehaus.cli.price_file import load_prices
 from typehaus.model.placeable_symbols import model_parts
-from typehaus.model.plant_reservoir import RESERVOIR_GEOMETRY as G
-from typehaus.model.plant_reservoir import RESERVOIR_WATER_BUDGET as B
+from typehaus.model.placeable_symbols._plant_reservoir import RIM_HEIGHT_IN
 from typehaus.quantities import M_PER_IN
 from typehaus.takeoff.placeables import placeables_takeoff
+
+
+@pytest.fixture(scope="module")
+def budget():
+    return catlin_params("plant_reservoir").WATER_BUDGET
 
 
 def _stop_height_in(model):
@@ -21,20 +26,21 @@ def _stop_height_in(model):
     return max(z for _, z in riser.polygon_m) / M_PER_IN
 
 
-def test_water_budget_uses_working_volume_and_reserve():
-    assert B.nominal_gallons == 10
-    assert B.watering_gallons == 7
-    assert B.maximum_daily_gallons == pytest.approx(0.7)
-    assert B.daily_zone_runtime_seconds == pytest.approx(210)
-    assert B.fault_release_gallons == pytest.approx(11.75)
+def test_water_budget_uses_working_volume_and_reserve(budget):
+    assert budget.nominal_gallons == 10
+    assert budget.watering_gallons == 7
+    assert budget.maximum_daily_gallons == pytest.approx(0.7)
+    assert budget.daily_zone_runtime_seconds == pytest.approx(210)
+    assert budget.fault_release_gallons == pytest.approx(11.75)
     with pytest.raises(ValueError, match="positive unobstructed"):
-        B.spill_depth_m(0.1, 0.1)
+        budget.spill_depth_m(0.1, 0.1)
 
 
-def test_existing_water_stop_holds_finite_tank_and_distribution_release(catlin_model_ro):
+def test_existing_water_stop_holds_finite_tank_and_distribution_release(
+        catlin_model_ro, budget):
     room = next(r for r in catlin_model_ro.rooms if r.tag == "RM-S-PLANT")
-    tank_area = (G.handle_width_in * M_PER_IN) * (G.envelope_depth_in * M_PER_IN)
-    depth_in = B.spill_depth_m(room.area_m2, tank_area) / M_PER_IN
+    tank_area = (18 * M_PER_IN) ** 2
+    depth_in = budget.spill_depth_m(room.area_m2, tank_area) / M_PER_IN
     assert 0.14 < depth_in < 0.16  # independent order-of-magnitude oracle, including displacement
     assert depth_in < 0.25 < _stop_height_in(catlin_model_ro)
 
@@ -82,8 +88,8 @@ def test_service_envelopes_clear_wall_door_and_each_other(catlin_model_ro):
         assert shape.bounds[1] > 7.79 * M_PER_IN
         assert all(not shape.intersects(other) for other in shapes[i + 1 :])
     # Remove lid above the rim, without reaching the 32-inch sill.
-    assert G.rim_height_in + 6 < 32
-    assert G.rack_height_in < 32
+    assert RIM_HEIGHT_IN + 6 < 32
+    assert rack.body_z1_m - rack.body_z0_m < 32 * M_PER_IN
     assert shapes[0].bounds[2] - shapes[0].bounds[0] == pytest.approx(18 * M_PER_IN)
 
 

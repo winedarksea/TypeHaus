@@ -13,7 +13,6 @@ from typehaus import (
     ServicePort,
     inch,
 )
-from typehaus.model.plant_reservoir import RESERVOIR_GEOMETRY as G
 
 from .plant_reservoir_hardware import HARDWARE_PRODUCTS, HARDWARE_QUANTITIES
 
@@ -173,8 +172,8 @@ PLANT_RESERVOIR = ApplianceType(
     tag="APPL-PLANT-RESERVOIR",
     name="Manually filled 10 gal lidded BRUTE reservoir",
     product_ref=TANK.tag,
-    footprint=(inch(G.handle_width_in), inch(G.envelope_depth_in)),
-    height=inch(G.installed_height_in),
+    footprint=(inch(18), inch(18)),
+    height=inch(18.25),
     model_representation=ModelRepresentation(symbol="plant-reservoir"),
     parts=(
         ProductPart(role="cover_panel", product_ref=LID.tag),
@@ -188,8 +187,8 @@ IRRIGATION_RACK = ApplianceType(
     tag="APPL-PLANT-IRRIGATION-RACK",
     name="Two local irrigation zones with wired pump safety cutoff",
     product_ref=RACK.tag,
-    footprint=(inch(G.rack_width_in), inch(G.rack_depth_in)),
-    height=inch(G.rack_height_in),
+    footprint=(inch(36), inch(12)),
+    height=inch(24),
     model_representation=ModelRepresentation(symbol="plant-irrigation-rack"),
     needs=frozenset({Service.POWER_120}),
     parts=tuple(
