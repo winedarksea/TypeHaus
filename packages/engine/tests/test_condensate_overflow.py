@@ -94,3 +94,12 @@ def test_a_handler_naming_no_guard_is_unknown() -> None:
 def test_each_option_and_each_dangling_ref(update, result, words) -> None:
     finding = _grade(**update)
     assert finding.result is result and words in finding.message, finding.message
+
+
+@pytest.mark.catlin
+def test_catlin_air_handler_has_a_pan_and_a_float_switch(catlin_model_ro) -> None:
+    plan = SimpleNamespace(all_elements=catlin_model_ro.plan.all_elements)
+    ctx = CheckContext(plan=plan, model=catlin_model_ro, preferences=None, profile=None)
+    finding = {f.element_tags[0]: f for f in condensate_overflow(ctx)}["EQ-S-HP1-AH"]
+    assert finding.result is Result.PASS and "item 3" in finding.message
+

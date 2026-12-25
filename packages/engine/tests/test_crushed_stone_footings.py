@@ -194,3 +194,18 @@ def test_a_narrow_footing_fails_against_the_widest_published_w() -> None:
     message = _only(_ctx(FT_1={"width": inch(16)}), Result.FAIL).message
     assert "NARROWER than Table R403.4's first column" in message
     assert "footnote a" in message
+
+
+# ------------------------------------------------------------------ catlin, the real one
+@pytest.mark.catlin
+def test_catlins_eight_garage_footings_pass_on_stone(catlin_ctx) -> None:
+    """Eight 20" x 8" strips under the garage's ICF stem runs: Table R403.4's one-storey row
+    wants D = 4" and W up to 17", and both authored dimensions clear it."""
+    found = _findings(catlin_ctx)
+    assert {f.result for f in found} == {Result.PASS}, [
+        f.message for f in found if f.result is not Result.PASS]
+    tags = sorted(t for f in found for t in f.element_tags)
+    assert len(tags) == 8, tags  # nine until FT-GF-N-DR retired, 2026-09-23
+    assert all(t.startswith("FT-GF-") for t in tags), tags
+    assert all("Seismic Design Category A" in f.message for f in found)
+
