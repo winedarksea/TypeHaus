@@ -80,6 +80,42 @@ def test_only_clay_brick_has_a_joint_coefficient(ref: str, result: Result) -> No
     assert findings[0].element_tags == ("W-V", "W-RET")
 
 
+@pytest.mark.parametrize(("centre_in", "x0", "shared"), [
+    (-4.0, 0, True),      # 12" of foundation from -10" to +2": under brick and studs both
+    (-9.0, 0, False),     # -15" to -3": under the brick alone, so it may move without the wall
+    (-4.0, 10, False),    # under both, but for half the wythe's length
+])
+def test_drag_is_dropped_only_where_one_support_carries_brick_and_backing(
+        centre_in: float, x0: int, shared: bool) -> None:
+    """Note sunken_garden_veneer_beam.md §6o, a plain brick front: BIA TN 3C Table 7 at k 3,000
+    lb/in gives 2.5 p At and nothing else; the drag is a support sliding under the wythe."""
+    library = box_library(materials=lib.ALL_MATERIALS, transitions=GENERIC_TRANSITIONS,
+                          assemblies=(lib.HOUSE_WALL_2X6_ZIPR_VENEER_BACKING, lib.BRICK_VENEER_4,
+                                      lib.FOUNDATION_WALL_12_INT, lib.HOUSE_ROOF))
+    project = box_project(design_wind_speed_mph=115.0, wind_exposure="B", risk_category="II")
+
+    def line(key, y, *xs):
+        return [Node(uid=f"N{key}0000000{i}", tag=f"N-{key}{i}", position=pt(ft(x), inch(y)),
+                     open_end=True) for i, x in enumerate(xs)]
+
+    wythe = Wall(uid="WV00000001", tag="W-BRICK", start_node="N-V0", end_node="N-V1",
+                 assembly="BRICK_VENEER_4", alignment=face("air-gap-int"), top=ft(8))
+    plan = box_plan(*line("V", -3.8125, 19, 1), wythe, lib.VENEER_TIE_HB_213_2X,
+                    box_roof(assembly="HOUSE_ROOF"), library=library, project=project,
+                    assembly="HOUSE_WALL_2X6_ZIPR_VENEER_BACKING")
+    plan = plan.model_copy(update={"storeys": (box_storey("crawl", ft(-4)), *plan.storeys)})
+    ledge = FoundationWall(uid="WL00000001", tag="W-LEDGE", start_node="N-L0", end_node="N-L1",
+                           assembly="FOUNDATION_WALL_12_INT", top_elevation=ft(0),
+                           bottom_elevation=ft(-4))
+    ctx = check_context(plan.with_elements("crawl", [*line("L", centre_in, x0, 20), ledge]))
+    force = veneer_cavity_width(ctx)[-1]
+    assert ("no drag is owed" in force.message) is shared, force.message
+    assert ("friction 1 is a stated UPPER BOUND" in force.message) is not shared
+    if shared:
+        assert "same W-LEDGE" in force.message and force.result is Result.PASS
+        assert "2.5 x 15.68 psf x 2.67 sf = 104.7 lb" in force.message  # §6o
+
+
 def test_the_library_brick_front_takes_its_ties_and_its_detail() -> None:
     """The backing wall and the wythe off the shelf, 2 1/2" to the studs: Table R703.8.4(1)'s
     W1.7 row, each tie on a stud. (What one tie carries is a third finding, off the tie.)"""

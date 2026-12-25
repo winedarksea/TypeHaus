@@ -24,7 +24,8 @@ only friction drag, mu x the wythe's weight / the tie count, in both directions 
 wind (TN 3C's tributary method, 2.5 p At for a slotted tie's 3,000 lb/in) against TMS 402-22
 Table 6. The friction is a stated upper bound of 1.0 (unverified) until one is sourced
 (``VeneerTieStandard.friction_on_flashing``); FAIL with no bond break (the ties would take
-stiffness x the support's closure).
+stiffness x the support's closure). **No drag** where the model shows one body under the wythe
+and its backing both (``veneer_ties.shared_support``): that support cannot slide under it.
 
 Oracle: ``houses/catlin/notes/sunken_garden_veneer_beam.md`` §6k, reproduced by
 ``tests/test_veneer_cavity.py``.
@@ -159,6 +160,16 @@ def _layout(ctx: CheckContext, wythe: Any, pressure: float | None) -> Finding | 
                   tags, code=_CODE)
 
 
+def _still_support(ctx: CheckContext, wythe: Any) -> tuple[str, ...]:
+    """The body under both the wythe and its backing; empty where the model does not show one,
+    or where a thermal break lets it move."""
+    reach = veneer_ties.measure(ctx.model, wythe)
+    support = veneer_ties.shared_support(ctx.model, wythe, reach.backings) if reach else ()
+    moving = {tag for key, record in ctx.engineering.items()
+              if key.startswith("thermal_break_transfer/") for tag in record.element_tags}
+    return () if moving & set(support) else support
+
+
 def _force(ctx: CheckContext, wythe: Any, pressure: float | None, lay: Any) -> Finding | None:
     """Each tie's drag + wind against Table 6, with the bond break the owner chose (G8)."""
     from typehaus.engineering.thermal_break_joint import NAME
@@ -196,6 +207,20 @@ def _force(ctx: CheckContext, wythe: Any, pressure: float | None, lay: Any) -> F
                  f"{k:,.0f} lb/in x the closure {closure:.4f}\" = {k * closure:,.0f} lb against "
                  f"{allow:g} lb allowable", tags, code=_CODE,
             fix="author the flashing run on the beam top under the first course")
+    at = veneer_ties.tie_area_sf(pressure)
+    wind = factor * pressure * at
+    support = _still_support(ctx, wythe)
+    if support:
+        text = (f"{wythe.tag}: {tie.kind.replace('_', ' ')} tie, {tie.reading}; it and its backing "
+                f"stand on the same {', '.join(support)}, so no support slides under it and no "
+                f"drag is owed (BIA TN 28; TN 3C Table 7 takes out-of-plane load only); wind "
+                f"{factor:g} p At = {factor:g} x {pressure:.2f} psf x {at:g} sf = {wind:.1f} lb "
+                f"(k {k:,.0f} lb/in) against {allow:g} lb allowable, {design:g} lb design "
+                f"(TMS 402-22 Table 6 via BIA TN 3C), d/c {wind / allow:.2f}")
+        if wind <= allow + 1e-6:
+            return passed(_ID, text, tags, code=_CODE)
+        return failed(_ID, text, tags, code=_CODE,
+                      fix="tighter tie spacing, or a tie with a higher Table 6 row")
     plf = dead_load_plf(ctx, wythe, wythe.z1_m - wythe.z0_m)
     if plf is None:
         return unknown(_ID, f"{wythe.tag}: a density is not stated, so its weight is not known",
@@ -205,8 +230,6 @@ def _force(ctx: CheckContext, wythe: Any, pressure: float | None, lay: Any) -> F
         o.width_in * o.height_in / 144.0 for o in lay.openings)
     weight = plf / height_ft * area_sf
     ties = len(lay.stations_in) * len(lay.rows_in)
-    at = veneer_ties.tie_area_sf(pressure)
-    wind = factor * pressure * at
     per_mu = weight / ties
     sourced = tie.friction_on_flashing
     mu = sourced if sourced is not None else veneer_ties.FRICTION_UPPER_BOUND

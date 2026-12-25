@@ -40,15 +40,21 @@ import math
 from dataclasses import dataclass
 from typing import Any
 
+from shapely.geometry import LineString, Polygon
+
 from typehaus.model.veneer_tie import VeneerTieStandard
 from typehaus.resolve.assembly_material import mineral_body
 from typehaus.resolve.construction_assemblies import is_veneer
+from typehaus.resolve.solid_categories import is_pour_category
 
 _M_PER_IN = 0.0254
 _TOL_M = 1e-4
 #: How far behind a wythe's back a backing face may stand and still be what it is tied to.
 _REACH_IN = 12.0
 _PARALLEL = math.cos(math.radians(5.0))
+
+#: How far a wythe's base may stand off its support's top or end (flashing, a bed joint).
+_SEAT_TOL_IN = 1.0
 
 MIN_AIRSPACE_IN = 1.0
 TIE_AREA_SF = 2.67
@@ -267,6 +273,69 @@ def base_flashing(model: Any, wythe: Any) -> tuple[list[str], float]:
         if not any(x <= mid <= y for x, y in covered + spans):
             bare += b - a
     return sorted(tags), bare
+
+
+def shared_support(model: Any, wythe: Any, backings: tuple[str, ...]) -> tuple[str, ...]:
+    """The concrete or masonry whose top the wythe stands on AND the backing stands over, where
+    that covers the wythe's whole length; empty where the model does not show it.
+
+    Positive evidence only: a support under both cannot slide under one of them, so the ties
+    take out-of-plane load alone (BIA TN 28, 2012, "Anchors": they "resist tension and
+    compression resulting from forces perpendicular to the plane of the wall, but not resist
+    shear"; TN 3C, 2022, Table 7 builds the tie force from that load only)."""
+    (ax, ay), (bx, by) = wythe.axis
+    length = math.hypot(bx - ax, by - ay)
+    u = ((bx - ax) / length, (by - ay) / length)
+    n = (-u[1], u[0])
+
+    def centre(wall: Any) -> tuple[LineString, float, float] | None:
+        layer = next((ly for ly in wall.layers if ly.function == "structure"
+                      and not ly.is_cavity and ly.polygon), None)
+        if layer is None:
+            return None
+        us = [(p[0] - ax) * u[0] + (p[1] - ay) * u[1] for p in layer.polygon]
+        ns = [(p[0] - ax) * n[0] + (p[1] - ay) * n[1] for p in layer.polygon]
+        mid = (min(ns) + max(ns)) / 2.0
+        ends = [(ax + s * u[0] + mid * n[0], ay + s * u[1] + mid * n[1])
+                for s in (min(us), max(us))]
+        return LineString(ends), min(us), max(us)
+
+    def over(line: LineString, body: Polygon) -> list[tuple[float, float]]:
+        cut = line.intersection(body)
+        out = []
+        for part in getattr(cut, "geoms", [cut]):
+            if part.geom_type == "LineString" and not part.is_empty:
+                us = [(p[0] - ax) * u[0] + (p[1] - ay) * u[1] for p in part.coords]
+                out.append((min(us), max(us)))
+        return out
+
+    brick = centre(wythe)
+    behind = [(w, line) for w in model.walls if w.tag in backings
+              if (line := centre(w)) is not None]
+    if brick is None or not behind:
+        return ()
+    tol = _SEAT_TOL_IN * _M_PER_IN
+    bodies = [(s.tag, s.z1_m, Polygon(s.outline, s.voids)) for s in model.solids
+              if is_pour_category(s.category) and len(s.outline) >= 3]
+    bodies += [(w.tag, w.z1_m, Polygon(ly.polygon)) for w in model.walls
+               if w.tag != wythe.tag and w.tag not in backings for ly in w.layers
+               if ly.function == "structure" and ly.polygon
+               and mineral_body(model.plan, ly.material_ref) is not None]
+    spans, tags = [], []
+    for tag, top, body in bodies:
+        if abs(top - wythe.z0_m) > tol:
+            continue
+        found = [(max(a, c), min(b, d)) for a, b in over(brick[0], body)
+                 for w, line in behind if w.z0_m >= top - tol for c, d in over(line[0], body)]
+        found = [(a, b) for a, b in found if b > a]
+        if found:
+            spans += found
+            tags.append(tag)
+    reached = brick[1]
+    for a, b in sorted(spans):
+        if a <= reached + tol:
+            reached = max(reached, b)
+    return tuple(sorted(tags)) if reached >= brick[2] - tol else ()
 
 
 def wythe_u(model: Any, opening: Any, side: int) -> float:

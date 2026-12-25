@@ -1150,6 +1150,32 @@ joints and the studs, not on the sheet.  No price is entered.
 
 **The rim joint is closed** by running one rim board past the seam (`sunken_door_band_header.md`). **The tie's reading:** H&B's sheet does not call the HB-213 plate slotted; Table 6's adjustable slotted row is read onto it, and the maker's own test (over 200 lbf, tension and compression, at the 1 1/4" maximum offset) equals the row's 200 lb.
 
+### 6o. Drag is a sliding support's, not every wythe's (2026-12-25, owner decision 8)
+
+§6m's drag exists because the court slides under this wythe. A plain brick front stands on the same
+foundation as the studs behind it, so nothing slides under it perpendicular to the wall. The
+references, read 2026-12-25:
+
+- BIA TN 28 (Nov 2012), "Anchors": the ties "should resist tension and compression resulting from
+  forces perpendicular to the plane of the wall, but not resist shear. This permits in-plane
+  differential movement". Brick growing along its foundation therefore loads no tie axially.
+- BIA TN 3C (2022), Tributary Area method: the tie force comes from "the out-of-plane seismic or wind
+  loading applied to the veneer" and Table 7 (2.5 p At at 3,000 lb/in). It has no base-friction term.
+
+So `structural.veneer_cavity_width` drops the drag where one concrete or masonry body lies under the
+middle of both the wythe and its backing for the wythe's whole length, and no thermal break carries
+that body. Anything else keeps it. This wythe stands on `W-SG-BRKBM`, which does not reach the house
+studs, so its 49.3 lb of drag and its 0.91 stay.
+
+By hand, the test's 18 ft front (115 mph, Exposure B, mean roof height 15 ft, Zone 5 at 10 sf):
+
+```
+Kh   = 2.01 × (15/1200)^(2/7)                        =  0.5747
+qh   = 0.00256 × 0.5747 × 0.85 × 115²                 =  16.54 psf
+p    = 0.6 × 16.54 × (1.4 + 0.18)                    =  15.68 psf (ASD)
+T    = 2.5 × 15.68 × 2.67                            = 104.7 lb of 200, d/c 0.52
+```
+
 ## Sources
 
 - IRC 2018 R703.8.4 — anchored masonry veneer, airspace and tie spacing.
@@ -1172,6 +1198,7 @@ joints and the studs, not on the sheet.  No price is entered.
   `sunken_door_band_header.md`'s. Heckmann Building Products catalog (2018 TMS 402-16 anchor summary p.70;
   Pos-I-Tie ThermalClip p.71; ties p.81), buildsite.com. ASTM A123 Tables 1 and 2 and AGA's "Estimating the
   Life of Hot-Dip Galvanized Coatings" (galvanizeit.org), §6l.
+- BIA Technical Notes 28 (Nov 2012), 28D (June 2018), 44B (May 2003) and 3C (2022), gobrick.com — §6m, §6o.
 - BIA Technical Note 18 — clay masonry movement; the basis for the end soft joints in §5.1.
 - BIA Technical Note 18A, *Accommodating Expansion of Brickwork* (May 2019), Eq. 1, sealant
   and backer-rod guidance — §6g.
