@@ -17,7 +17,7 @@ from dataclasses import dataclass
 
 from typehaus.engineering.context import EngineeringContext
 from typehaus.engineering.retaining_basis import _base_interface
-from typehaus.engineering.soil import presumptive
+from typehaus.engineering.soil import missing_backfill, presumptive
 from typehaus.engineering.srw_gravity import FreeBody, Section, analyse
 from typehaus.engineering.srw_tiers import TIER_FACTOR, Tier, lower_tiers
 
@@ -120,7 +120,7 @@ def reading(ctx: EngineeringContext, wall) -> tuple[Reading | None, list[str]]: 
     soil = presumptive(getattr(ctx, "soil_class", None),
                        basis=getattr(ctx, "soil_basis", None))
     if soil is None:
-        missing.append("a declared soil class (Site/profile soil_class)")
+        missing.append(missing_backfill(getattr(ctx, "soil_class", None)))
     if wall.top_elevation is None or wall.bottom_elevation is None:
         missing.append(f"top_elevation/bottom_elevation on {tag}")
     layer = _structure_layer(ctx, wall)

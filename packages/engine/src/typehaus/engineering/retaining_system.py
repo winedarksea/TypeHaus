@@ -64,6 +64,7 @@ from typehaus.engineering.retaining_system_loop import (
 )
 from typehaus.engineering.soil import (
     SOIL_UNIT_WEIGHT_BAND_PCF,
+    missing_backfill,
     presumptive,
     soil_is_presumed,
     soil_provenance_note,
@@ -366,7 +367,7 @@ def _one(ctx: EngineeringContext, ref: str, members: list) -> EngineeringRecord:
                        basis=getattr(ctx, "soil_basis", None))
     missing: list[str] = []
     if soil is None:
-        missing.append("a declared soil class (Site/profile soil_class)")
+        missing.append(missing_backfill(getattr(ctx, "soil_class", None)))
     missing.extend(_verify(ctx, ref, members))
     built_by_pcf: dict[float, list[_Member]] = {}
     if not missing:

@@ -191,6 +191,15 @@ def presumptive(soil_class: str | None, *, basis: object = None,
     )
 
 
+def missing_backfill(soil_class: str | None) -> str:
+    """What a retaining calculation lacks where :func:`presumptive` gives it no row."""
+    key = (soil_class or "").strip().upper()
+    if key in _IBC_1806_2_CLASS:
+        return (f"a backfill: IBC Table 1610.1 calls the site's {key} unsuitable as backfill, "
+                f"so what stands against the wall must be stated or replaced")
+    return "a declared soil class (Site/profile soil_class)"
+
+
 def soil_is_presumed(soil: PresumptiveSoil | None) -> bool:
     """Whether the soil class this record was graded on is a presumption, not a finding.
 

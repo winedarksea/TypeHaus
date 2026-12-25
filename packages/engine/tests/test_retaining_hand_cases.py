@@ -191,6 +191,12 @@ def test_a_plastic_silt_or_clay_bears_but_is_no_backfill() -> None:
         assert ground.at_rest_efp_psf_per_ft != ground.at_rest_efp_psf_per_ft  # NaN
 
 
+def test_a_retaining_wall_on_plastic_clay_asks_for_its_backfill() -> None:
+    (said,) = [m for m in _record(soil_class="CH").missing if "Table 1610.1" in m]
+    assert "CH unsuitable as backfill" in said and "replaced" in said
+    assert "a declared soil class (Site/profile soil_class)" in _record(soil_class=None).missing
+
+
 def test_a_wall_is_graded_at_the_lowest_station_standing_in_its_strip() -> None:
     from shapely.geometry import box
 
