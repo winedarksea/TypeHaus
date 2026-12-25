@@ -14,6 +14,7 @@ from typing import Any
 
 # The ROLE_* keys live in ``roles``; every caller still imports them from here.
 from typehaus.hardware.hanger_dimensions import HangerDimensions
+from typehaus.hardware.hanger_select import select_hanger
 from typehaus.hardware.roles import *  # noqa: F403
 from typehaus.hardware.roles import HANGER_ROLES, ROLE_POCKET_DOOR_FRAME_KIT
 
@@ -202,6 +203,14 @@ class StructuralHardware:
 def house_hardware(plan: Any) -> tuple:
     """The parts the house defines for itself (``Library.hardware``)."""
     return tuple(getattr(getattr(plan, "library", None), "hardware", ()) or ())
+
+
+def is_library_model(model: str) -> bool:
+    """Whether the shared library answers to ``model``: a record, a length's part number, a
+    size of a family, or a hanger size the joints derive."""
+    return (hardware_by_model(model, None) is not None or bool(select_hanger(model)[0])
+            or any(model in (item.model.upper(), *item.part_number_by_length_in.values())
+                   for item in (*structural_hardware_catalog(), *hardware_capacity_records())))
 
 
 def house_hanger(part: str, plan: Any) -> StructuralHardware | None:

@@ -45,4 +45,4 @@ class TrimProfile:
     lap_sealant: bool = True
     source: str = ""
     custom: bool = False
-    maker: str = "Metal Sales"
+    maker: str = ""

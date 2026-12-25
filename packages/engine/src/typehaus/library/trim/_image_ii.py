@@ -8,8 +8,7 @@ the others are placed as drawn. Dimensions are checked by ``test_image_ii_roof_p
 
 import math
 
-from typehaus.library.trim.profile import pvdf
-from typehaus.model.trim_profile import TrimProfile
+from typehaus.library.trim.profile import metal_sales_profile, pvdf
 
 #: 24 ga base steel, the sheet every piece here is formed from (``SHEET_24_GA_M`` in resolve).
 SHEET_24_GA_IN = 0.0239
@@ -56,7 +55,7 @@ def extended_eave_section(slope: float, sheet_in: float = SHEET_24_GA_IN,
             (turn[0] - drip * kick_dir[0], turn[1] - drip * kick_dir[1]))
 
 
-IMAGE_II_EXTENDED_EAVE = TrimProfile(
+IMAGE_II_EXTENDED_EAVE = metal_sales_profile(
     "Image II Extended Eave",
     pvdf("52124XX"),
     # Drawn flat; the resolver builds it at the roof's pitch with ``extended_eave_section``.
@@ -64,13 +63,13 @@ IMAGE_II_EXTENDED_EAVE = TrimProfile(
     hem_notch_in=3,
     source="Residential Design Manual 5/2024 pp. 6-12, 30-41",
 )
-IMAGE_II_OFFSET_CLEAT = TrimProfile(
+IMAGE_II_OFFSET_CLEAT = metal_sales_profile(
     "Offset Cleat", ((24, "varies", 122.0, "5806499"),),
     section_in=((0.0, 0.0), (1.5, 0.0), (1.5 + math.sqrt(0.5**2 - 0.1875**2), 0.1875),
                 (2.5 + math.sqrt(0.5**2 - 0.1875**2), 0.1875)),
     source="Residential Design Manual 5/2024 p. 12",
 )
-IMAGE_II_RESIDENTIAL_RAKE = TrimProfile(
+IMAGE_II_RESIDENTIAL_RAKE = metal_sales_profile(
     "Residential Rake", pvdf("52126XX"),
     # Top 1 in return over the panel turn-up, the 2-5/8 in main leg (origin at its foot),
     # the 5/8 in kick and the 1/2 in open hem folded back inside it.
@@ -83,14 +82,14 @@ IMAGE_II_RESIDENTIAL_RAKE = TrimProfile(
          -(0.125 + hem_offset_in()) * math.cos(math.pi / 4))),
     source="Residential Design Manual 5/2024 pp. 6-12, 30-41",
 )
-IMAGE_II_RAKE_CLEAT = TrimProfile(
+IMAGE_II_RAKE_CLEAT = metal_sales_profile(
     "Residential Rake Cleat", pvdf("52132XX"),
     # The 2-7/8 in leg lies on the deck; the origin is its bend.
     section_in=((-2.875, 0.0), (0.0, 0.0), (0.0, 1.5),
                 (0.625 * math.sin(math.pi / 4), 1.5 - 0.625 * math.cos(math.pi / 4))),
     source="Residential Design Manual 5/2024 p. 9",
 )
-IMAGE_II_RIDGE_COVER = TrimProfile(
+IMAGE_II_RIDGE_COVER = metal_sales_profile(
     "7 inch Ridge/Hip Cover", pvdf("52131XX"),
     # Apex at the crown; each 7 in slope leg ends in a 1 in hem folded back into the cover.
     section_in=((-7.0, -1.0), (-7.0, 0.0), (0.0, 0.0), (7.0, 0.0), (7.0, -1.0)),
@@ -112,15 +111,15 @@ PROFILE_VENT_SETBACK_IN = 0.75
 #: in nominal. Read as per foot of RIDGE (both strips), the conservative reading; the RDM
 #: prints none.
 PROFILE_VENT_NFA_IN2_PER_FT = 23.4
-IMAGE_II_Z_CLOSURE = TrimProfile(
+IMAGE_II_Z_CLOSURE = metal_sales_profile(
     "Image II Z-Closure", pvdf("58603XX"),
     section_in=((-1.0, 0.0), (0.0, 0.0), (0.0, 1.0), (1.0, 1.0)),
     source="Residential Design Manual 5/2024 p. 12",
 )
-IMAGE_II_RESIDENTIAL_PEAK = TrimProfile(
+IMAGE_II_RESIDENTIAL_PEAK = metal_sales_profile(
     "Residential Peak", pvdf("52134XX"), source="Residential Design Manual 5/2024 p. 41"
 )
-IMAGE_II_FLAT_CLEAT = TrimProfile(
+IMAGE_II_FLAT_CLEAT = metal_sales_profile(
     "Flat Cleat", ((24, "varies", 122.0, "5806199"),), source="Residential Design Manual 5/2024"
 )
 

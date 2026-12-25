@@ -103,11 +103,11 @@ class Library(HausModel):
         """Two parts of one name would be two answers: the shared library's is the one to use."""
         if self.hardware:
             catalog = importlib.import_module("typehaus.hardware.catalog")
-            shared = (*catalog.structural_hardware_catalog(), *catalog.hardware_capacity_records())
-            taken = {name for item in shared for name in (item.tag, item.model.upper())}
+            taken = {item.tag for item in (*catalog.structural_hardware_catalog(),
+                                           *catalog.hardware_capacity_records())}
             for item in self.hardware:
                 names = {item.tag, item.model.upper()}
-                if names & taken:
+                if names & taken or catalog.is_library_model(item.model.upper()):
                     raise ValueError(f"Library.hardware's {item.tag} ({item.model}) is already "
                                      "defined: use the shared library's part of that name")
                 taken |= names
@@ -124,6 +124,14 @@ class Library(HausModel):
             if both := sorted(set(shared) & set(self.trim_profiles)):
                 raise ValueError(f"Library.trim_profiles redefines {', '.join(both)}: use the "
                                  "shared library's, or give yours its own key")
+            supplies = importlib.import_module("typehaus.library.trim.catalog").SUPPLIES
+            for key, own in self.trim_profiles.items():
+                if not own.maker:
+                    raise ValueError(f"Library.trim_profiles[{key!r}] states no maker")
+                parts = {own.closure, own.closure_bed, own.sill_insert} - {None}
+                if unknown := sorted(parts - set(supplies)):
+                    raise ValueError(f"Library.trim_profiles[{key!r}] names {', '.join(unknown)}, "
+                                     "which no shared trim supply is")
         return self
 
     def assembly(self, tag: str) -> Assembly | None:

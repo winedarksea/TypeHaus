@@ -13,11 +13,17 @@ from _ledger_fixture import plan as deck_plan
 from test_cladding_kit_by_material import _plan as clad_plan
 
 import typehaus
-from typehaus.authoring import AllowableLoads, HangerDimensions, StructuralHardware
+from typehaus.authoring import (
+    AllowableLoads,
+    HangerDimensions,
+    StructuralHardware,
+    TrimProfile,
+)
 from typehaus.checks.structural.hanger_seat_fit import hanger_seat_fit
 from typehaus.findings import Result
 from typehaus.hardware.catalog import ROLE_FACE_MOUNT_JOIST_HANGER, hardware_by_model
 from typehaus.hardware.config import DEFAULT_HARDWARE_TAKEOFF_CONFIG as CONFIG
+from typehaus.joints.authored import authored_hanger_item
 from typehaus.joints.derive import derived_joints
 from typehaus.library.trim.catalog import PROFILES
 from typehaus.model import ft, inch
@@ -69,16 +75,33 @@ def test_a_part_nobody_picked_moves_nothing() -> None:
     assert _hung(ctx.model) == {"LUS210Z"}
     assert [f.result for f in hanger_seat_fit(ctx)] == [Result.PASS]
     # Nor does its name catch the shared library's by its first letters.
-    stub = replace(HANGER, model="LUS2")
+    stub = replace(HANGER, model="LU")
     assert hardware_by_model("LUS28", _deck(stub)) is hardware_by_model("LUS28")
+
+
+def test_a_built_up_line_takes_the_houses_own_part_for_its_ply_count() -> None:
+    single = replace(HANGER, fits_nominal=("2x12",))
+    triple = replace(HANGER, tag="house-forged-3", model="FORGED-212-3", fits_nominal=("3-2x12",))
+    plan = _deck(single, triple)
+    assert authored_hanger_item("FORGED-212", "3-2x12", plan) is triple
+    # A shared part's built-up line keeps the shared part.
+    assert authored_hanger_item("LUS210SS", "3-2x12", plan) is authored_hanger_item(
+        "LUS210SS", "3-2x12")
 
 
 @pytest.mark.parametrize("fields, message", [
     ({"hardware": (replace(HANGER, model="LUS210Z"),)}, "already defined"),
+    # Sized names the joints derive, which are no record of their own; and a length's part number.
+    ({"hardware": (replace(HANGER, model="LUS28"),)}, "already defined"),
+    ({"hardware": (replace(HANGER, model="HU28-2Z"),)}, "already defined"),
+    ({"hardware": (replace(HANGER, model="SDWS22400DB"),)}, "already defined"),
     ({"hardware": (HANGER, replace(HANGER, model="FORGED-210"))}, "already defined"),
     ({"hardware": (replace(HANGER, role="knee_brace"),)}, "not a hanger's"),
     ({"hardware": (replace(HANGER, hanger=replace(HANGER.hanger, gauge=13)),)}, "gauge 13"),
     ({"trim_profiles": {"BBD_TRANSITION": PROFILES["BBD_TRANSITION"]}}, "BBD_TRANSITION"),
+    ({"trim_profiles": {"SHOP": TrimProfile(name="Shop")}}, "states no maker"),
+    ({"trim_profiles": {"SHOP": TrimProfile(name="Shop", maker="A shop", closure="foam")}},
+     "names foam"),
 ])
 def test_a_house_part_that_cannot_be_read_one_way_is_refused(fields, message) -> None:
     with pytest.raises(ValueError, match=message):

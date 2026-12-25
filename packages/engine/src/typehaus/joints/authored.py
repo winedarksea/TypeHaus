@@ -214,11 +214,13 @@ def authored_hanger_item(authored: str, profile: str, plan=None):
 
     The spec names the part for the field's own member. A line built up past it (a
     ``SuspensionAnchor``'s 3-ply) takes the part catalogued for its ply count in the same
-    role and exposure; a spec whose part states no sizes covers every profile.
+    role and exposure, the house's own first where the spec is the house's; a spec whose part
+    states no sizes covers every profile.
     """
     from typehaus.hardware.catalog import (
         hardware_by_model,
         hardware_capacity_records,
+        house_hardware,
         structural_hardware_catalog,
     )
 
@@ -226,7 +228,9 @@ def authored_hanger_item(authored: str, profile: str, plan=None):
     nominal = profile.split(":")[0].strip()
     if item is None or not item.fits_nominal or nominal in item.fits_nominal:
         return item
-    return next((other for other in (*structural_hardware_catalog(),
+    own = house_hardware(plan)
+    return next((other for other in (*(own if item in own else ()),
+                                     *structural_hardware_catalog(),
                                      *hardware_capacity_records())
                  if other.role == item.role and other.exposure == item.exposure
                  and nominal in other.fits_nominal), item)

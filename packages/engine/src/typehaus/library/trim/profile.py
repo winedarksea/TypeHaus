@@ -1,6 +1,11 @@
 """What the manufacturer modules in this package share beside ``model/trim_profile``."""
 
 from dataclasses import dataclass
+from functools import partial
+
+from typehaus.model.trim_profile import TrimProfile
+
+metal_sales_profile = partial(TrimProfile, maker="Metal Sales")
 
 
 @dataclass(frozen=True)
