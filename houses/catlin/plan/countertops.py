@@ -7,7 +7,7 @@
 #
 # ** WHAT WAS PROSE UNTIL THIS FILE GREW THESE ELEMENTS: ** the house's stone was a
 # HAND FIGURE in a prices.toml comment, added up by a reader off the cabinet schedule, and
-# the peninsula's overhang rule was a paragraph in plan/assemblies.py that nothing could
+# the peninsula's overhang rule was a paragraph in plan/assemblies/ that nothing could
 # check. Both are derived now. Each top names the placeables it covers and the resolver
 # derives the slab from them, so moving a cabinet moves the square footage and the estimate
 # with it (→ resolve/millwork.py).

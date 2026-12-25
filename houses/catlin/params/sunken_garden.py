@@ -126,7 +126,7 @@ class SunkenGardenSpec:
     porch_clear_depth_ft: float = 8.0  # N-S inside the porch box
     # The house's real BELOW-GRADE outboard face, on the south run: 0.06" waterproofing +
     # 2" + 2" XPS + 0.125" acrylic foundation coating over BASEMENT_8's pour
-    # (FOUNDATION_WALL_XPS4_OUTBOARD, plan/assemblies.py). Transcribed, not imported, the
+    # (FOUNDATION_WALL_XPS4_OUTBOARD, plan/assemblies/). Transcribed, not imported, the
     # same way `basement_depth_ft` is. `house_ext_layers_in` below is the ABOVE-GRADE
     # stack. `_y_ax_n` sits off the brick face (-10"), not on this plane: the porch deck
     # clears the cladding, but the court wall meets the foundation.
@@ -1685,7 +1685,7 @@ GARDEN_FIELD = Slab(
 # strip (the insulation gap to the house) can never be covered by anything, which caps any
 # surface here at 87%, and the rim slab covers the patch's full width the way the stoop did.
 #
-# `GARDEN_STOOP` goes unreferenced with it. Kept in plan/assemblies.py on the
+# `GARDEN_STOOP` goes unreferenced with it. Kept in plan/assemblies/ on the
 # EXT_2X6_SWINBURNE precedent — an unreferenced assembly saves no test churn, it
 # preserves the reasoning — and its prices.toml row falls to 0 SF.
 

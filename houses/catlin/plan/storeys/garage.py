@@ -143,7 +143,7 @@ WALLS = [
 # --- stem-top Z-flash (2026-09-03) ------------------------------------------------------
 #
 # The garage's base skin is now ONE thing: the 24" `coil-ext` band on the ICF stem
-# (plan/assemblies.py's GARAGE_ICF_6), 2" below grade to the stem top, on all four walls.
+# (plan/assemblies/foundation.py's GARAGE_ICF_6), 2" below grade to the stem top, on all four walls.
 # The 4'-0" east wainscot that used to stand in front of it — four FoundationWalls on
 # GARAGE_METAL_WAINSCOT, six local nodes, and four cap flashings at +4'-0" — was deleted
 # on 2026-09-03. NOTHING REPLACES IT: the band already ran behind it, so the piers keep the
@@ -409,7 +409,7 @@ ROOMS = [
 # a dark trim colour on cellular PVC is the classic failure (PVC's thermal movement forces
 # a solar-reflective vinyl-safe coating and an LRV cap), and this colour is darker than the
 # one that argument was written for. See the `metal-dark-exterior` Material comment in
-# plan/assemblies.py.
+# plan/assemblies/materials_exterior_darks.py.
 # The SOFFIT is white pre-finished aluminium (Gibraltar 4PVS16-WH, owner 2026-11-04): a white
 # soffit keeps the overhang from reading as a shadow, and aluminium is cheaper and more durable
 # than cellular PVC (no rot, yellowing or thermal movement). Vinyl at ~$18/12' is the fallback.
