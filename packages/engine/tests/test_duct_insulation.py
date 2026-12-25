@@ -97,12 +97,12 @@ def _findings(model=None):
 
 @pytest.mark.parametrize(("tag", "result", "words"), [
     ("DU-OA", Result.PASS, "R-3.3 + V"),
-    ("DU-EA-BARE", Result.FAIL, "is bare"),
+    ("DU-EA-BARE", Result.FAIL, "has no wrap"),
     ("DU-OA-INDOORS", Result.UNKNOWN, "never reaches the envelope"),
     ("DU-OUT", Result.FAIL, "no weatherproof barrier"),
     ("DU-GAR-OK", Result.PASS, "in unconditioned space (R-8 + V)"),
     ("DU-GAR-THIN", Result.FAIL, "R-3.3 < R-8"),
-    ("DU-GAR-BARE", Result.FAIL, "is bare"),
+    ("DU-GAR-BARE", Result.FAIL, "has no wrap"),
     ("DU-GAR-NOROW", Result.UNKNOWN, "no DuctStandard row"),
     ("DU-ATTIC", Result.UNKNOWN, "over a top ceiling"),
 ])

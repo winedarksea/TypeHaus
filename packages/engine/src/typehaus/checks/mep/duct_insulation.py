@@ -202,7 +202,7 @@ def _grade(duct: Any, need: dict[str, float], standard: Any) -> Finding:
     tags = (duct.tag,)
     if not duct.insulation:
         verdict = Result.UNKNOWN if set(need) == {"over_ceiling"} else Result.FAIL
-        return by_result(CID, verdict, f"{duct.tag} is bare: {where}", tags, CODE,
+        return by_result(CID, verdict, f"{duct.tag} has no wrap: {where}", tags, CODE,
                          fix="name a DuctStandard.insulations spec on the run")
     row = standard.insulation(duct.insulation) if standard is not None else None
     if row is None:
