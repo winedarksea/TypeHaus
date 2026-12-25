@@ -192,6 +192,14 @@ def test_the_demand_is_the_panels_suction_times_continuity(catlin_model_ro):
     assert abs(table.PANEL_CONTINUITY - 8 / 7) < 1e-12
 
 
+def test_the_crossing_demand_is_suction_times_both_continuities():
+    """§2 by hand: 19.9348 psf x 5.3333 ft2 = 106.32 lb, x 5/4 (girt) x 8/7 (panel)."""
+    from typehaus.checks.structural import girt_fastening_table as table
+
+    assert table.crossing_demand_lb(_ORACLE["asd_zone5_psf"], 32.0, 24.0) == pytest.approx(
+        _ORACLE["demand_lb"], abs=0.01)
+
+
 def test_gravity_pries_the_screw():
     """§3.5a by hand: 11.237 lb hung off the sheathing, 64.21 in-lb over 1.75" = 36.69 lb."""
     from typehaus.checks.structural import girt_fastening_table as table
