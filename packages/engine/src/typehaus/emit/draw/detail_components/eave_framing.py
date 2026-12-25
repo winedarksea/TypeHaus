@@ -13,9 +13,11 @@ from typehaus.emit.draw.detail_components.config import LAYER
 from typehaus.emit.draw.detail_components.geometry import flashing_nodes, rect_points
 from typehaus.emit.draw.lineweights import LIGHT, PROFILE
 from typehaus.emit.draw.scene import IRNode, Polyline
+from typehaus.emit.draw.schedules.component_words import material_name
 from typehaus.emit.draw.section_clip import clip_rect, clip_segment
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.framing.profiles import cross_section
+from typehaus.resolve.roof_vent_paths import roofing_standard
 
 _BLOCKING = "eave:blocking"
 _GIRT = "eave:gutter-girt"
@@ -206,6 +208,10 @@ def _hanger(model, clad_out, out_sign, direction, station, girt, girt_outer, cro
                              "hanger-screw", crop_in)
     where = (f"into the {girt.profile} eave girt" if reaches
              else "short of the eave girt (no common depth)")
-    label = (f"gutter hanger, pending bracket selection; sealed fastener through the gutter "
+    standard = roofing_standard(model.plan)
+    chosen = "" if standard is None else standard.gutter_hanger
+    name = (f"gutter hanger: {material_name(model, chosen)}" if chosen
+            else "gutter hanger, pending bracket selection")
+    label = (f"{name}; sealed fastener through the gutter "
              f"back {crest - fix_z:.1f}\" below the crest, {where}")
     return nodes, (leg, (fix_z + top) / 2.0), label

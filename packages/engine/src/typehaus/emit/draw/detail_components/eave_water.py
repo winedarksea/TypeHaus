@@ -8,13 +8,15 @@ read from the library profiles, so a catalog change re-letters the sheet.
 from __future__ import annotations
 
 from typehaus.emit.draw.detail_components.eave_anchors import EaveCut
+from typehaus.emit.draw.typography import inches_fraction
 from typehaus.library.trim import metal_sales
 from typehaus.library.trim._image_ii import IMAGE_II_EXTENDED_EAVE
 from typehaus.library.trim.image_ii_eave_sealing import IMAGE_II_EAVE_SEALING
 from typehaus.library.trim.profile import TrimProfile
+from typehaus.quantities import M_PER_IN
+from typehaus.resolve.roof_image_ii_eave import eave_strip_width_m
+from typehaus.resolve.roof_vent_paths import roofing_standard
 
-#: The strip-in's width is the resolver's provisional 9" (``roof_image_ii_eave``).
-_STRIP_NOTE = "9\" PROVISIONAL (width: GCP)"
 #: Where along the pan and the eave leg the water-path leaders land, inches inboard of the
 #: cladding face: up the slope from the piece leaders so the two never share a point.
 _HANGER_SHORT = "PROVISIONAL gutter hanger: bracket and sealed fastener pending"
@@ -46,7 +48,16 @@ def _nearest_out(pieces: EaveCut, points, target_in: float):
     return max(close, key=lambda p: p[1])
 
 
-def eave_piece_labels(pieces: EaveCut, compact: bool = False) -> list:
+def strip_words(model) -> str:
+    """The strip-in's width: plain where the house confirms it, else marked provisional."""
+    standard = roofing_standard(model.plan)
+    said = inches_fraction(eave_strip_width_m(model.plan) / M_PER_IN)
+    if standard is not None and standard.eave_strip_width is not None:
+        return f"strip-in over both flanges, {said} wide"
+    return f"strip-in over both flanges, {said} PROVISIONAL (width: open)"
+
+
+def eave_piece_labels(model, pieces: EaveCut, compact: bool = False) -> list:
     """``(anchor, text)`` for every eave piece and water path the cut passes through.
 
     ``compact`` (a small-scale sheet, where the lip and the face line are each one point)
@@ -57,7 +68,7 @@ def eave_piece_labels(pieces: EaveCut, compact: bool = False) -> list:
     part = IMAGE_II_EXTENDED_EAVE.part_numbers[0][-1]
     gutter = _gutter_profile(pieces.gutter_product)
     gutter_name = catalog_name(gutter) if gutter is not None else "box gutter"
-    strip = (pieces.strip_in(), f"strip-in over both flanges, {_STRIP_NOTE}")
+    strip = (pieces.strip_in(), strip_words(model))
     flange = (pieces.gutter_flange(), f"{gutter_name}: flange UNDER the eave leg")
     water_1, water_2, water_3 = _water_paths(pieces)
     if compact:
@@ -105,15 +116,18 @@ def rib_plug_label(pieces: EaveCut) -> list:
 
 
 def provisional_hanger(support_labels, compact: bool = False) -> list:
-    """The support leaders, the gutter hanger's marked PROVISIONAL.
+    """The support leaders, an unchosen gutter hanger's marked PROVISIONAL.
 
-    ``compact`` shortens the hanger's note to what is open; the enlarged sheet keeps its
+    ``compact`` shortens the hanger's note to the hanger itself; the enlarged sheet keeps its
     measured fixing.
     """
     out = []
     for target, text in support_labels:
         if "hanger" in text.lower():
-            text = (_HANGER_SHORT if compact else text if "provisional" in text.lower()
-                    else f"PROVISIONAL {text}")
+            chosen = "pending" not in text
+            if compact:
+                text = text.partition(";")[0] if chosen else _HANGER_SHORT
+            elif not chosen and "provisional" not in text.lower():
+                text = f"PROVISIONAL {text}"
         out.append((target, text))
     return out

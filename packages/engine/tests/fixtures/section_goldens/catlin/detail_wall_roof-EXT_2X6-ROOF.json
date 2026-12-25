@@ -3387,7 +3387,7 @@
         432.62743223770894,
         255.94524976018178
       ],
-      "text": "strip-in over both flanges, 9\"\nPROVISIONAL (width: GCP); 6403899\ndouble-bead tape on the strip-in, under\nthe pan",
+      "text": "strip-in over both flanges, 9\"\nPROVISIONAL (width: open); 6403899\ndouble-bead tape on the strip-in, under\nthe pan",
       "height": 1.6,
       "height_pt": 7.0,
       "layer": "A-ANNO-TEXT",

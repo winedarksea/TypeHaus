@@ -85,6 +85,11 @@ class RoofingStandard(Element):
     baffle_material: str = ""
     baffle_air_gap: Length | None = None
     baffles_per_bay: int = 1
+    # The metal eave's two bought choices, both unstated = open on the detail: the gutter
+    # hanger with its sealed fastener (a material ref or product name), and the confirmed
+    # width of the membrane strip-in over the eave and gutter flanges.
+    gutter_hanger: str = ""
+    eave_strip_width: Length | None = None
     # Sidewall step flashing (R905.2.8.3) and front-wall apron legs, maker read.
     step_flashing_leg: Length = inch(4)
     apron_wall_leg: Length | None = None

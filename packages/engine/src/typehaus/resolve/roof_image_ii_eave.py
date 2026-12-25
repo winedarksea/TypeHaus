@@ -30,6 +30,7 @@ from typehaus.quantities import M_PER_IN, inch
 from typehaus.resolve.metal_skin_profiles import SHEET_24_GA_M, _inset_section
 from typehaus.resolve.roof_edge_geometry import EdgeRun, mating_faces, roof_slope
 from typehaus.resolve.roof_layer_setbacks import above_structure_layers
+from typehaus.resolve.roof_vent_paths import roofing_standard
 
 #: Clearance between stacked sheets, so no two share a face (and the viewer never z-fights).
 LAP_GAP_M = inch(1 / 32).meters
@@ -37,7 +38,7 @@ LAP_GAP_M = inch(1 / 32).meters
 #: the head's support is not the trim's job.
 HEAD_CLEARANCE_M = LAP_GAP_M
 #: The membrane strip-in over both flanges: 9 in, so it laps ~4 in past the eave's hem.
-#: Provisional until GCP confirms the width.
+#: Provisional until the house states ``RoofingStandard.eave_strip_width``.
 STRIP_IN_WIDTH_M = inch(9).meters
 #: The run a sheet takes to climb a step in the stack under it (the hem, the strip's edge).
 STEP_RAMP_M = inch(0.5).meters
@@ -58,6 +59,7 @@ class EaveStack:
     strip_thickness_m: float
     strip_material: str | None
     strip_layer: str | None = None
+    strip_width_m: float = STRIP_IN_WIDTH_M
 
     @property
     def cos(self) -> float:
@@ -182,7 +184,7 @@ class EaveStack:
         return min(end, self.gutter_flange_end_s()) - STEP_RAMP_M, end
 
     def strip_up_s(self) -> float:
-        return self.lip_s - STRIP_IN_WIDTH_M
+        return self.lip_s - self.strip_width_m
 
     def strip_bottom_sw(self) -> list[tuple[float, float]]:
         start, end = self._ramp()
@@ -238,6 +240,13 @@ def _hem_offset_m() -> float:
     return hem_offset_in() * M_PER_IN
 
 
+def eave_strip_width_m(plan) -> float:
+    """The house's confirmed strip-in width, else the provisional one."""
+    standard = roofing_standard(plan)
+    width = None if standard is None else standard.eave_strip_width
+    return STRIP_IN_WIDTH_M if width is None else width.meters
+
+
 def eave_stack(model, roof) -> EaveStack | None:
     """The roof's eave stack, or ``None`` when its covering names no Image II kit."""
     from typehaus.resolve.roof_image_ii import image_ii_covering
@@ -249,6 +258,7 @@ def eave_stack(model, roof) -> EaveStack | None:
     membranes = [layer for layer in layers if layer.function is LayerFunction.MEMBRANE]
     strip = membranes[-1] if membranes else None
     return EaveStack(
+        strip_width_m=eave_strip_width_m(model.plan),
         slope=abs(roof_slope(roof)), membrane_top_w=mating_faces(layers).cladding_under,
         strip_thickness_m=strip.thickness.meters if strip else 0.0,
         strip_material=strip.material_ref if strip else None,

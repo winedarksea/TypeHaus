@@ -982,3 +982,31 @@ def test_no_glazing_line_spans_a_whole_detail_crop(catlin_model):
             assert height < span - 1e-6, (
                 f"{derived.key}: glazing line spans the whole crop"
             )
+
+
+def test_a_stated_hanger_and_strip_width_leave_no_open_item(catlin_model, monkeypatch):
+    """The eave's provisional words come from what the house has not stated."""
+    from typehaus.emit.draw.detail_holds import _items, _lettering
+    from typehaus.emit.draw.details import _overlay_components
+    from typehaus.model.roofing import RoofingStandard
+    from typehaus.quantities import inch
+
+    def said() -> set:
+        derived, _scene = _exact_detail_scene(catlin_model, "wall_roof:EXT_2X6|ROOF")
+        words = _lettering(_overlay_components(catlin_model, derived))
+        return {item.key for text in words for _match, item, _words in _items(text)}
+
+    hanger, strip = "detail.gutter_hanger", "detail.eave_strip"
+    assert {hanger, strip} <= said()
+    plan_cls = type(catlin_model.plan)
+    original = plan_cls.standard
+
+    def stated(plan, kind):
+        found = original(plan, kind)
+        if kind is not RoofingStandard:
+            return found
+        return found.model_copy(update={"gutter_hanger": "hidden-hanger",
+                                        "eave_strip_width": inch(9)})
+
+    monkeypatch.setattr(plan_cls, "standard", stated)
+    assert not {hanger, strip} & said()
