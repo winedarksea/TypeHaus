@@ -41,7 +41,10 @@ before a release, so after changing what one covers, name its file.
   dialect) → `resolve` → `checks` / `takeoff` / `emit` / `server` / `cli`.
 - `packages/engine/src/typehaus/library/` — the shared, reviewed catalog of assemblies,
   materials, and types. Plans still spell it `from library import ...`; the loader aliases
-  the name. Promoting a house-local item into it follows `CONTRIBUTING.md`.
+  the name. Promoting a house-local item into it follows `CONTRIBUTING.md`. `library/symbols`
+  holds the product drawings (`@register_symbol`); an edit there needs a server restart.
+- `jurisdictions/` (places as data) and `preferences/` (a house's settings) are leaves below
+  `checks`. Where a local value belongs: `docs/jurisdiction-toml-format.md` (decision #207).
 - `houses/catlin/` — the reference house (see its own `CLAUDE.md`); `houses/starter/` — the
   `haus new` template.
 - `ui/` — the React/three.js editor; `plans/` — the living design docs and decision log.
@@ -51,9 +54,11 @@ before a release, so after changing what one covers, name its file.
 - **A solid category is a registry row** (`resolve/solid_category_table.py`, decision #80):
   trade, IFC class, elevation family, `is_pour`, `slab_family`, `supports_on_top` and
   `collision` all derive from it, and an unknown name raises. Add a row, not a table entry.
+- **`fixture_class` is what a type is; `plan_symbol` is only how it is drawn** (decision #208). A
+  rule that reads the symbol is a lint failure.
 - **`LayerFunction` metadata is one table** (`model/layer_functions.py`): trade, billing,
   weather, fill/hatch fallback and glTF colour. A test requires a row for every enum member.
-- **A material's look is authored on the `Material`** (`hatch`, `color`, `finish`). No engine
+- **A material's look is authored on the `Material`** (`hatch`, `color`, `finish`, `surface`). No engine
   or UI table may name a house-only tag, and a lint enforces it (decision #57).
 - **Base and door casing are derived from one `TrimStandard`** (decision #85): records on
   `ResolvedModel.base_runs` / `door_casings`, drawn by `geometry_millwork`, billed by the LF in
