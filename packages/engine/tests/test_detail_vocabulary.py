@@ -1010,3 +1010,62 @@ def test_a_stated_hanger_and_strip_width_leave_no_open_item(catlin_model, monkey
 
     monkeypatch.setattr(plan_cls, "standard", stated)
     assert not {hanger, strip} & said()
+
+
+def test_an_unmodelled_thermal_break_drain_and_board_are_not_drawn(catlin_model_ro):
+    """The same junctions with the three facts taken off the model draw none of the three.
+    No house crop reaches a footing, so the drain is asked of a crop that does."""
+    from dataclasses import replace
+
+    from typehaus.emit.draw.detail_components.below_grade import (
+        bedding_for,
+        build_below_grade_components,
+        footing_under,
+    )
+
+    class Unstated:
+        """The plan, stating no edge break and no drain tile."""
+
+        def __init__(self, plan):
+            self._plan = plan
+
+        def __getattr__(self, name):
+            return getattr(self._plan, name)
+
+        def by_tag(self, tag):
+            found = self._plan.by_tag(tag)
+            if getattr(found, "perimeter_thermal_break", None) is None:
+                return found
+            return found.model_copy(update={"perimeter_thermal_break": None})
+
+        def elements_of_kind(self, kind):
+            found = self._plan.elements_of_kind(kind)
+            if kind != "FootingBedding":
+                return found
+            return [e.model_copy(update={"drain_tile": False}) for e in found]
+
+    model = catlin_model_ro
+    bare = replace(model, _tag_index={}, plan=Unstated(model.plan), walls=[
+        replace(w, layers=tuple(la for la in w.layers if not la.is_banded))
+        for w in model.walls])
+
+    def junctions(of):
+        keys = [d.key for d in derive_detail_slices(model)
+                if d.key.startswith("wall_foundation:GARAGE_ICF_6")]
+        return set().union(*(_component_tags(_exact_detail_scene(of, k)[1]) for k in keys))
+
+    def drain(of, wall, axis, station):
+        nodes = build_below_grade_components(of, wall, crop, axis, station)
+        return any(str(getattr(n, "tag", "")).endswith("french-drain") for n in nodes)
+
+    crop = ((-100.0, -100.0), (100.0, 100.0))
+    tiled = [w for w in model.walls
+             if (bed := bedding_for(model, footing_under(model, w))) and bed.drain_tile]
+    cut = next((w, axis, station) for w in tiled for axis, station in
+               (("x", (w.axis[0][0] + w.axis[1][0]) / 2), ("y", (w.axis[0][1] + w.axis[1][1]) / 2))
+               if drain(model, w, axis, station))
+
+    stated = {"thermal-break", "foam-protection-board"}
+    assert stated <= junctions(model)
+    assert not stated & junctions(bare)
+    assert not drain(bare, *cut)
