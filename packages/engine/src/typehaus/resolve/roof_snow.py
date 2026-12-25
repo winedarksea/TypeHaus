@@ -1,7 +1,16 @@
-"""Balanced flat-roof snow off the site's ground snow and the derived thermal boundary."""
+"""Balanced flat-roof snow off the site's ground snow and the derived thermal boundary.
+
+:func:`roof_load` is the uniform load every rafter, ridge, header and beam read takes. It has
+C_e = C_t = I_s = 1.0 and no slope reduction. ASCE 7-16 §7.3's minimum for a low-slope roof is
+not in this repository's notes, so it is neither applied nor cited; IRC R301.6's roof live load
+is the least a roof is graded at. Hand sums: ``tests/notes/roof_loads_by_ground_snow.md``.
+"""
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
+from typehaus.loads import ROOF_DEAD_PSF, ROOF_LIVE_LOAD_PSF
 from typehaus.resolve.envelope_geometry import envelope_geometry
 from typehaus.resolve.model import ResolvedModel, ResolvedRoof
 
@@ -18,6 +27,45 @@ def roof_snow_thermal_factor(model: ResolvedModel, roof: ResolvedRoof) -> float:
     """
     heated, _ = envelope_geometry(model).is_envelope_roof(roof)
     return SNOW_CT_HEATED if heated else SNOW_CT_UNHEATED
+
+
+@dataclass(frozen=True)
+class RoofLoad:
+    """What a roof carries at the site's ground snow, psf of plan."""
+
+    #: The flat-roof snow, or the roof live load where that is more.
+    variable_psf: float
+    words: str  # "S 35 psf"
+
+    @property
+    def symbol(self) -> str:
+        """"S" or "L_r", as a load combination names it."""
+        return self.words.split()[0]
+
+    @property
+    def total_psf(self) -> float:
+        return self.variable_psf + ROOF_DEAD_PSF
+
+
+NO_GROUND_SNOW = "the site states no ground snow load (Site.ground_snow_load_psf)"
+
+
+def ground_snow_psf(plan) -> float | None:
+    site = getattr(getattr(plan, "project", None), "site", None)
+    ground = getattr(site, "ground_snow_load_psf", None)
+    return None if ground is None else float(ground)
+
+
+def roof_load(plan) -> RoofLoad | None:
+    """The roof load at the site's ground snow; ``None`` where the site states none."""
+    ground = ground_snow_psf(plan)
+    if ground is None:
+        return None
+    snow = flat_roof_snow_psf(ground, SNOW_CT_HEATED)
+    if snow >= ROOF_LIVE_LOAD_PSF:
+        return RoofLoad(snow, f"S {snow:g} psf")
+    return RoofLoad(ROOF_LIVE_LOAD_PSF,
+                    f"L_r {ROOF_LIVE_LOAD_PSF:g} psf (IRC R301.6; the snow is {snow:g} psf)")
 
 
 def flat_roof_snow_psf(ground_psf: float, c_t: float) -> float:

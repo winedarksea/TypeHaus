@@ -9,9 +9,9 @@ service, pinned at head and foot, at the species and grade its ``Post.assembly``
 ``Material.stress_grade`` in :data:`TIMBER_DRY` is INCOMPLETE naming the gap: a 6x6 of unnamed
 stock reads anywhere from SPF's to DF-L's Fc, and that spread decides this check.
 
-**The load is the ridge check's own**: ``ROOF_DEAD_PSF + ROOF_SNOW_PSF`` over the roof's
-half plan depth to the eave tails (:func:`ridge_tributary_ft`), times half of each beam's
-post-to-post span, plus the post's own weight. One roof, one ridge load.
+**The load is the ridge check's own**: ``roof_snow.roof_load`` over the roof's half plan depth
+to the eave tails (:func:`ridge_tributary_ft`), times half of each beam's post-to-post span,
+plus the post's own weight. One roof, one ridge load.
 
 Reads ``wood_roof_post``'s key list, one way: a post graded there is not graded twice.
 
@@ -35,7 +35,8 @@ from typehaus.engineering.item import (
 from typehaus.engineering.nds import column_stability, structural_stock
 from typehaus.engineering.post_readings import ridge_beams
 from typehaus.engineering.registry import calc, keys, oracled_by
-from typehaus.loads import DERIVED_AT_GROUND_SNOW_PSF, ROOF_DEAD_PSF, ROOF_SNOW_PSF
+from typehaus.loads import ROOF_DEAD_PSF
+from typehaus.resolve.roof_snow import NO_GROUND_SNOW, roof_load
 
 KIND = "ridge_post"
 #: 1: the kind as introduced, 2026-12-19.
@@ -132,8 +133,7 @@ def _one(ctx: EngineeringContext, tag: str, pairs: list[tuple[Any, Any]]) -> Eng
     least_in = min(width_in, depth_in)
     solid = next((s for s in ctx.model.solids if s.category == "column" and s.tag == tag), None)
     spans = [_span_ft(ctx, beam) for _roof, beam in pairs]
-    site = getattr(ctx.plan.project, "site", None)
-    ground = getattr(site, "ground_snow_load_psf", None)
+    load = roof_load(ctx.plan)
     others = _other_beams(ctx, tag, {beam.tag for _roof, beam in pairs})
     missing = [text for ok, text in (
         (row is not None, f"a species and grade that NDS Table 4D is read for here: "
@@ -144,15 +144,14 @@ def _one(ctx: EngineeringContext, tag: str, pairs: list[tuple[Any, Any]]) -> Eng
         (solid is not None, "a resolved column solid for the post's height"),
         (all(s is not None for s in spans), "two bearing posts on every ridge beam it carries"),
         (not others, f"the load {', '.join(others)} brings: only a ridge beam's is worked here"),
-        (ground is not None and abs(float(ground) - DERIVED_AT_GROUND_SNOW_PSF) < 1e-6,
-         "a ground snow the roof load figures are derived at (50 psf)"),
+        (load is not None, f"a roof load: {NO_GROUND_SNOW}"),
     ) if not ok]
     if missing:
         return EngineeringRecord(item_id=ident, kind=KIND, key=tag, basis_version=BASIS_VERSION,
                                  basis=BASIS, status=Status.INCOMPLETE,
                                  summary=f"{tag}: the ridge post could not be graded",
                                  missing=tuple(missing), element_tags=tags)
-    assert row is not None and solid is not None
+    assert row is not None and solid is not None and load is not None
     fc, emin, row_name = row
     length_in = (solid.z1_m - solid.z0_m) / _IN
     area = width_in * depth_in
@@ -160,7 +159,7 @@ def _one(ctx: EngineeringContext, tag: str, pairs: list[tuple[Any, Any]]) -> Eng
     own_lb = density_pcf * area / 144.0 * length_in / 12.0
     shares = []
     for (roof, beam), span in zip(pairs, spans, strict=True):
-        plf = (ROOF_DEAD_PSF + ROOF_SNOW_PSF) * ridge_tributary_ft(roof)
+        plf = load.total_psf * ridge_tributary_ft(roof)
         shares.append((beam.tag, plf, span, plf * span / 2.0))
     axial = sum(s[3] for s in shares) + own_lb
     fc_star = fc * CD_SNOW
@@ -175,10 +174,10 @@ def _one(ctx: EngineeringContext, tag: str, pairs: list[tuple[Any, Any]]) -> Eng
                    f"{row_name}: F_c {fc:g} x C_D {CD_SNOW} = F_c* {fc_star:.0f} psi; "
                    f"F_cE 0.822 x {emin:,.0f} / {slender:.2f}^2 = {fce:.0f} psi; C_P {cp:.3f}; "
                    f"P' {fc_star * cp:.0f} psi x {area:.2f} in2. Demand: {load_text} "
-                   f"(D {ROOF_DEAD_PSF:g} + S {ROOF_SNOW_PSF:g} psf to the eave tails) "
+                   f"(D {ROOF_DEAD_PSF:g} + {load.words} to the eave tails) "
                    f"+ the post's own {own_lb:.0f} lb",
-                   combination="ASCE 7-16 §2.4.1(3) D + S",
-                   combination_factors=(("D", 1.0), ("S", 1.0))),
+                   combination=f"ASCE 7-16 §2.4.1(3) D + {load.symbol}",
+                   combination_factors=(("D", 1.0), (load.symbol, 1.0))),
     )
     inputs = (Quantity("axial_lb", axial, "lb", 1.0),
               Quantity("length_in", length_in, "in", 0.01),

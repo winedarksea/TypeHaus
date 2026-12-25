@@ -152,7 +152,7 @@ def _rafter_house(spacing, ground, overhang):
     (24, 50.0, 0.0, (57.0, 1.0 + 2.75 / 12)),
     (16, 50.0, 0.0, (57.0, 2 / 3 + 2.75 / 12)),
     (16, 100.0, 0.0, (99.0, 2 / 3 + 2.75 / 12)),
-    (24, 20.0, 0.0, (50.0, 1.0 + 2.75 / 12)),       # never under the 50 psf floor
+    (24, 20.0, 0.0, (35.0, 1.0 + 2.75 / 12)),       # never under the 20 psf roof live load
     (24, 50.0, 1.0, (57.0, 2.0)),                   # a 12" rake hangs on the gable too
 ])
 def test_a_gable_carries_the_houses_own_roof(spacing, ground, overhang, want) -> None:

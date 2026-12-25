@@ -82,9 +82,9 @@ def header_within_prescriptive(ctx: CheckContext) -> list[Finding]:
             spec,
             # ** THE LOAD BASIS THE ROW IS INDEXED AT HAS TO BE ANSWERED, AND THIS CHECK
             # CANNOT TELL ROOF FROM FLOOR. ** So it answers with the LARGER of the two
-            # (`loads.WIDE_HEADER_LOAD_PSF`), the safe direction on an allowable, and with
-            # NOTHING where the site's ground snow is not the 50 psf those figures are
-            # derived at: an unverified guard is UNKNOWN, not a silent PASS (2026-09-18).
+            # (`_wide_header_demand_psf`), the safe direction on an allowable, and with
+            # NOTHING where the site states no ground snow: an unverified guard is UNKNOWN,
+            # not a silent PASS (2026-09-18).
             demand_psf=_wide_header_demand_psf(ctx),
             structure_width_ft=_structure_width_ft(ctx, op, index, published),
             bearing_in=_jack_bearing_in(ctx, op),
@@ -122,7 +122,6 @@ def _structure_width_ft(ctx, op, index, published) -> float | None:
 
 def _line_load_read(ctx, op, index, spec, published, span_ft: float) -> Finding:
     """A load-table row: the demand is the derived plf and the span runs to the jack centres."""
-    from typehaus.loads import DERIVED_AT_GROUND_SNOW_PSF
     from typehaus.resolve.header_line_load import header_line_load
 
     wall = ctx.model.wall(op.host_wall)
@@ -136,11 +135,7 @@ def _line_load_read(ctx, op, index, spec, published, span_ft: float) -> Finding:
     jacks, _cripples = _pack(wall, header)
     bearing_in = jacks * _STUD_FACE_IN
     lo, hi = published_stations(ctx, op)
-    site = getattr(ctx.plan.project, "site", None)
-    ground = getattr(site, "ground_snow_load_psf", None)
-    load = (header_line_load(ctx, index, wall, index.condition(wall, lo, hi), (lo, hi))
-            if ground is not None and abs(float(ground) - DERIVED_AT_GROUND_SNOW_PSF) < 1e-6
-            else "the roof load figures are derived at 50 psf ground snow only")
+    load = header_line_load(ctx, index, wall, index.condition(wall, lo, hi), (lo, hi))
     if isinstance(load, str):
         return graded_against_published_line_load(_CID, f"opening {op.tag}, headed with {spec}",
                                                   (op.tag,), span_ft, published, spec, load,
@@ -153,16 +148,10 @@ def _line_load_read(ctx, op, index, spec, published, span_ft: float) -> Finding:
 
 
 def _wide_header_demand_psf(ctx: CheckContext) -> float | None:
-    """The uniform load a header read is compared against, or ``None`` off this site.
+    """The uniform load a header read is compared against where the check cannot tell roof from
+    floor: the larger. ``None`` where the site states no ground snow."""
+    from typehaus.loads import FLOOR_TOTAL_LOAD_PSF
+    from typehaus.resolve.roof_snow import roof_load
 
-    ``loads.ROOF_SNOW_PSF`` is ``0.7 Ce Ct Is Pg`` stated at Pg = 50 and derived nowhere in
-    this engine, so a site at any other ground snow gets no demand rather than a wrong one —
-    the same refusal ``checks/structural/snow.py`` makes for its own table.
-    """
-    from typehaus.loads import DERIVED_AT_GROUND_SNOW_PSF, WIDE_HEADER_LOAD_PSF
-
-    site = getattr(ctx.plan.project, "site", None) if ctx.plan is not None else None
-    ground = getattr(site, "ground_snow_load_psf", None)
-    if ground is None or abs(float(ground) - DERIVED_AT_GROUND_SNOW_PSF) > 1e-6:
-        return None
-    return WIDE_HEADER_LOAD_PSF
+    load = roof_load(ctx.plan)
+    return None if load is None else max(load.total_psf, FLOOR_TOTAL_LOAD_PSF)

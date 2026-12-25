@@ -21,18 +21,22 @@ from typehaus.loads import (
     FLOOR_DEAD_LOAD_PSF,
     FLOOR_LIVE_LOAD_PSF,
     ROOF_DEAD_PSF,
-    ROOF_TOTAL_LOAD_PSF,
 )
 from typehaus.resolve.assembly_weight import dead_load_plf
 from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.geometry_walls import body_top_at, is_raked
 from typehaus.resolve.model import on_joist_line
-from typehaus.resolve.roof_snow import flat_roof_snow_psf, roof_snow_thermal_factor
+from typehaus.resolve.roof_snow import (
+    flat_roof_snow_psf,
+    ground_snow_psf,
+    roof_load,
+    roof_snow_thermal_factor,
+)
 from typehaus.resolve.stacked_ladder import walls_over
 
 _IN = 0.0254
 _FT = 0.3048
-#: The least a wall is taken to weigh, psf; ``ROOF_TOTAL_LOAD_PSF`` is the roof's floor.
+#: The least a wall is taken to weigh, psf.
 WALL_DEAD_PSF = 15.0
 _ROOF_LINES = ("rafter", "roof_truss")
 _SOLID = ("sister_joist", "rim", "blocking")
@@ -119,8 +123,8 @@ def gable_roof(plan, model, wall, point) -> tuple[float, float] | str:
             and r.ridge_z_m > wall.frame_base_z_m]
     if not over:
         return f"the roof over {wall.tag}"
-    ground = getattr(getattr(plan.project, "site", None), "ground_snow_load_psf", None)
-    if ground is None:
+    ground, usual = ground_snow_psf(plan), roof_load(plan)
+    if ground is None or usual is None:
         return "Site.ground_snow_load_psf"
     loads = []
     for roof in over:
@@ -135,7 +139,7 @@ def gable_roof(plan, model, wall, point) -> tuple[float, float] | str:
             else max((end - point[axis]) * side, 0.0)
             for side, end in ((-1.0, min(ends)), (1.0, max(ends))))
         snow = flat_roof_snow_psf(ground, roof_snow_thermal_factor(model, roof))
-        loads.append((max(snow + ROOF_DEAD_PSF, ROOF_TOTAL_LOAD_PSF), strip / _FT))
+        loads.append((max(snow + ROOF_DEAD_PSF, usual.total_psf), strip / _FT))
     return max(loads, key=lambda load: load[0] * load[1])
 
 
