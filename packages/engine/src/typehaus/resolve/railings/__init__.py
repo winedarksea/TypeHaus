@@ -86,6 +86,9 @@ def resolve_railing(model: ResolvedModel, el: Railing, storey: str) -> list[Find
         surface = deck_surface(deck, [p.xy_m for p in el.path],
                                guard_line_offset_m(model.plan.library, el))
     stations = railing_post_stations(path, max(el.post_spacing.meters, MIN_POST_SPACING_M))
+    if el.surface_post_mount is not None:
+        el = el.model_copy(update={"surface_post_mount": None, "surface_post_mounts":
+                                   (el.surface_post_mount,) * len(stations)})
     if el.surface_post_mounts and len(el.surface_post_mounts) != len(stations):
         return findings + [element_error("geometry.railing_surface_layout",
             f"{el.tag}: surface_post_mounts must match all post stations", el.tag)]

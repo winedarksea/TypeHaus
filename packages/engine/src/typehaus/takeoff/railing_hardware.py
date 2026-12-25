@@ -85,13 +85,13 @@ def railing_hardware_rows(model: ResolvedModel) -> list[dict[str, object]]:
                 add(railing, "surface post base", solid.product or surface.product,
                     f"{inch_text(surface.base_width.inches)} sq", 1)
             elif word == "ANCHORS" and surface is not None:
-                wood = railing.surface_post_mounts[index - 1].substrate == "wood"
+                wood = railing.post_mount(index - 1).substrate == "wood"
                 add(railing, "base screw, wood" if wood else "base anchor, concrete", "—",
                     _size(surface.wood_screw_diameter, surface.wood_screw_length) if wood
                     else _size(surface.concrete_anchor_diameter,
                                surface.concrete_anchor_length), _HOLES_PER_BASE)
             elif word == "BACKING":
-                block = railing.surface_post_mounts[index - 1].backing_size
+                block = railing.post_mount(index - 1).backing_size
                 add(railing, f"post backing block, {solid.material or '—'}", "—",
                     " x ".join(inch_text(v.inches) for v in block) if block else "—", 1)
             elif word == "FASCIA-BRACKET" and fascia is not None:

@@ -87,7 +87,7 @@ from typehaus.library import (
     TREX_ENHANCE_BASICS_STAIR_SUPPORT_SPACING,
 )
 from typehaus.library.railings import RAILING_EXT_ALUMINUM_FASCIA, RAILING_EXT_ALUMINUM_SURFACE
-from typehaus.authoring import cross_section, fascia_stations, offset_path
+from typehaus.authoring import cross_section, fascia_stations, offset_path, railing_post_stations
 from typehaus.quantities import m
 from typehaus.model.structure import CompliantLayer
 from params.column_heads import HETA20Z_PAIR_HEAD_1_PLY, STANDOFF_PACK_IN
@@ -1941,28 +1941,6 @@ LEDGER_HANGERS = [
 # The porch floor's footprint. The floor system is the floor — no separate slab standing in
 # for the framing — so the outline lives here and joists, pillar bearings, etc. share one
 # source.
-# A local mirror of ``resolve/railings/frame.py::railing_post_stations``, so the blocking
-# under a guard's posts can be authored at the stations the resolver will actually frame
-# them at rather than at a hand-counted rhythm that drifts when a path moves. Same rule:
-# every authored vertex is a station, each segment is divided into ``ceil(seg / spacing)``
-# EVEN bays so no bay exceeds the spacing, and the final vertex closes the run.
-#
-# Deliberately a copy and not an import: this module authors a plan, and reaching into
-# ``typehaus.resolve`` from a params file would make the house's geometry depend on the
-# resolver's import graph. If that walk ever changes, ``test_joist_reinforcement.py``'s
-# station count is what catches the drift.
-def _guard_post_stations(path_ft, spacing_ft):
-    placed = []
-    for (ax, ay), (bx, by) in zip(path_ft[:-1], path_ft[1:], strict=True):
-        seg = math.hypot(bx - ax, by - ay)
-        bays = max(int(math.ceil(seg / spacing_ft - 1e-9)), 1) if seg > 1e-9 else 1
-        for k in range(bays):
-            t = k / bays
-            placed.append((ax + (bx - ax) * t, ay + (by - ay) * t))
-    placed.append(path_ft[-1])
-    return placed
-
-
 _PORCH_OUTLINE = (pt(ft(_x_in_w), ft(_y_ax_front)), pt(ft(_x_in_e), ft(_y_ax_front)),
                   pt(ft(_x_in_e), ft(_y_porch_deck_n)), pt(ft(_x_in_w), ft(_y_porch_deck_n)))
 # The plank: the full N-S outline, across the span to the pour faces the ledgers bear on,
@@ -2024,7 +2002,7 @@ PORCH_GUARD_S_Y = _y_ax_front + PORCH_GUARD_INSET_IN / 12.0
 PORCH_GUARD_S_X = (_x_in_w + PORCH_GUARD_INSET_IN / 12.0, _x_in_e - PORCH_GUARD_INSET_IN / 12.0)
 # One south leg, post to post (the 2026-11-27 ladder gate is retired: the escape ladder
 # climbs W-SG-E2 onto the terrace, plan/court_ladder.py).
-_PORCH_GUARD_S_STATIONS = [x for x, _y in _guard_post_stations(
+_PORCH_GUARD_S_STATIONS = [x for x, _y in railing_post_stations(
     [(PORCH_GUARD_S_X[0], PORCH_GUARD_S_Y), (PORCH_GUARD_S_X[1], PORCH_GUARD_S_Y)], 60.0 / 12.0)]
 # One block under each inner screw column; the ledgers (1 1/2" in from each end) carry the rest.
 _PORCH_GUARD_BLOCK_XS = [

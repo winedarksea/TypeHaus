@@ -136,7 +136,7 @@ def _rail_faces(model: ResolvedModel, railing) -> tuple[float, float | None, flo
               else railing.height).meters
     product = railing_type(model.plan.library, railing)
     fascia = product.fascia_mount if product is not None and railing.mount == "fascia" else None
-    surface = product.surface_mount if product is not None and railing.surface_post_mounts \
+    surface = product.surface_mount if product is not None and railing.has_surface_mounts \
         else None
     detailed = fascia or surface
     bottom = detailed.bottom_clearance.meters if detailed else 0.0

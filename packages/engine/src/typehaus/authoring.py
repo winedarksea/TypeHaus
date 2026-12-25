@@ -15,7 +15,8 @@ from typehaus.resolve.framing.profiles import cross_section, post_outline
 from typehaus.resolve.metal_skin_profiles import SHEET_24_GA_M
 from typehaus.resolve.rafter_seat import eave_deck_z_m
 from typehaus.resolve.railings.fascia_layout import fascia_stations
-from typehaus.resolve.railings.guard_line import guard_post_stations, offset_path
+from typehaus.resolve.railings.frame import railing_post_stations
+from typehaus.resolve.railings.guard_line import offset_path
 from typehaus.resolve.roof_image_ii_eave import LAP_GAP_M, EaveStack
 
 __all__ = [
@@ -30,8 +31,8 @@ __all__ = [
     "derived_uid",
     "eave_deck_z_m",
     "fascia_stations",
-    "guard_post_stations",
     "offset_path",
     "post_outline",
+    "railing_post_stations",
     "seam_clamp_half_length_m",
 ]
