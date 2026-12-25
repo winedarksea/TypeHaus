@@ -1,6 +1,6 @@
 """Door-approach free bodies; member checks never stand in for connection evidence."""
 
-from math import ceil, sqrt
+from math import ceil, pi, sqrt
 
 import numpy as np
 
@@ -238,7 +238,7 @@ def cantilever_support_report(specification, projection_m, tributary_width_m):
         result = dict(
             bending_dcr=moment / capacity,
             shear_dcr=shear / shear_capacity,
-            reinforcement="one #4 top bar per strip; 2 inch cover",
+            reinforcement=_strip_steel(specification),
             connection_demand_lb=moment / effective_depth,
             development_status="UNKNOWN: hooked-bar development into monolithic footing",
         )
@@ -269,3 +269,15 @@ def cantilever_support_report(specification, projection_m, tributary_width_m):
         "UNKNOWN" if capacity is None else ("PASS" if result["connection_dcr"] <= 1 else "FAIL")
     )
     return result
+
+
+def _strip_steel(specification):
+    """The specification's top steel per strip in words, as graded."""
+    diameter = specification.reinforcement_diameter.meters / 0.0254
+    cover = specification.concrete_cover.meters / 0.0254
+    bars = specification.reinforcement_area_in2 / (pi * diameter**2 / 4)
+    count = round(bars)
+    steel = (f"{'one' if count == 1 else count} #{round(diameter * 8)} top bar"
+             f"{'' if count == 1 else 's'}" if count and abs(bars - count) < 0.05 * count
+             else f"{specification.reinforcement_area_in2:g} in2 of #{round(diameter * 8)} top bar")
+    return f"{steel} per strip; {cover:g} inch cover"

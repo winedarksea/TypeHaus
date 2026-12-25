@@ -60,8 +60,8 @@ class BaseCase:
     #: How many cast columns that wind was divided among in full; ``None`` where other lines
     #: share it or the case states no count.
     shear_takers: int | None = None
-    #: A deck's wind by band, as ``pier_basis._Pier`` fields.
-    parts: dict[str, float] = field(default_factory=dict)
+    #: ``pier_basis._Pier`` fields: the base demand on each axis, and a deck's wind by band.
+    parts: dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -246,14 +246,16 @@ def _roof_frames(ctx: EngineeringContext) -> RoofFrames:
             continue
 
         for tag in columns:
-            here = [cases[tag] for cases in per_axis.values() if tag in cases]
+            here = {axis: cases[tag] for axis, cases in per_axis.items() if tag in cases}
             if not here:
                 continue
-            case = max(here, key=lambda c: c.moment_lb_ft)
+            case = max(here.values(), key=lambda c: c.moment_lb_ft)
             arm = case.moment_lb_ft / case.shear_lb if case.shear_lb > 0.0 else 0.0
             out[tag] = BaseCase(case.moment_lb_ft, 0.0, case.basis, (case.shear_lb, arm),
                                 case.axis, wind_axis=case.axis,
-                                shear_takers=None if case.axis in frames else len(shafts))
+                                shear_takers=None if case.axis in frames else len(shafts),
+                                parts={f"wind_{axis}_base": (each.moment_lb_ft, each.shear_lb)
+                                       for axis, each in here.items()})
     return RoofFrames(out, distributions)
 
 

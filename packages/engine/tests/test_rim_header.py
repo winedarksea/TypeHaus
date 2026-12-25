@@ -60,6 +60,40 @@ def test_fastening_seat_introduction_and_jambs_are_graded_apart(catlin_ctx) -> N
     assert "full-height studs, west end 1 of 2" in jamb               # R602.7.5, V 115 Exp B
 
 
+def test_unequal_jambs_are_each_graded_at_their_own_end(monkeypatch) -> None:
+    """A door in a north-south wall: 4 studs on 6" at the south, 2 on 4 1/2" at the north. With
+    1,000 lb south and 900 north, the lighter north pack is the worse: 900 / (2 x 1.5 x 5.5) =
+    54.5 psi against 1,000 / (4 x 1.5 x 5.5) = 30.3."""
+    from types import SimpleNamespace as NS
+
+    from typehaus.engineering import band_header_seats as seats
+
+    def member(category, y_in):
+        return NS(opening_tag="D", category=category, p0=(0.0, y_in * _IN), profile="2x6")
+
+    wall = NS(axis=((0.0, 0.0), (0.0, 120.0 * _IN)), tag="W",
+              members=[*(member("king", y) for y in (24.75, 26.25)),
+                       *(member("jack", y) for y in (27.75, 29.25)),
+                       member("jack", 90.75), member("king", 92.25)])
+    header = NS(door="D", plies=(1,), pack_lo=24.0 * _IN, ro_lo=30.0 * _IN, ro_hi=90.0 * _IN,
+                pack_hi=94.5 * _IN)
+    upper = NS(axis=wall.axis, members=[NS(child_key="king-1", profile="2x6")])
+    monkeypatch.setattr(seats, "seat_takedown", lambda _p, _m, _w, _at, _along, span, _t: (
+        [NS(label="roof", lb=1_000.0 if span[0] < 1.0 else 900.0)], [], []))
+    ctx = NS(plan=NS(project=NS(site=None)), model=NS(wall=lambda _tag: upper))
+    states, inputs, missing, _notes = seats.jamb_states(
+        ctx, header, wall, None, ["U:king-1"], 0.0, None, lambda s: (0.0, s))
+    assert not missing and inputs[1].value == 1_000.0
+    by_name = {s.name: s for s in states}
+    studs = by_name["bearing, jamb pack studs on the plate under them"]
+    assert studs.demand == pytest.approx(54.5, abs=0.1) and "2 studs" in studs.citation
+    assert by_name["rim, concentrated vertical load under the pack"].demand == 1_000.0
+
+    monkeypatch.setattr("typehaus.wind.wind_basis", lambda _s: NS(speed_mph=115, exposure="B"))
+    names = [s.name for s in seats.stud_states(ctx, header, wall, 5.0)[0]]
+    assert names[0] == "full-height studs, south end" and names[2].endswith("north end")
+
+
 def test_the_lvl_plies_and_their_engineered_item_are_gone(catlin_ctx) -> None:
     assert "band_header/D-B-SUNKEN" not in catlin_ctx.engineering
     floor = next(f for f in catlin_ctx.model.floors if f.tag == "FS-M-EAST")

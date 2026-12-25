@@ -7,8 +7,6 @@ their first steps (the force one slat carries), which the sheet prints once.
 
 from __future__ import annotations
 
-import math
-
 from typehaus.engineering.item import Step, num
 from typehaus.engineering.lateral_working import (  # noqa: F401
     NET_UPLIFT,
@@ -16,6 +14,7 @@ from typehaus.engineering.lateral_working import (  # noqa: F401
     WIND_NO_DEAD,
     cw,
 )
+from typehaus.engineering.nds import column_stability
 
 _SHARE = ("the two bays mirror each other, so they share the wind equally; one slat crosses "
           "mid-band, where the verticals carry no shear, and takes its bay's half")
@@ -58,10 +57,9 @@ def slat_buckling(sb, p, length_in, d_in, b_in, fc, fc_cm, cd, emin, emin_cm, ro
                   ) -> tuple[Step, ...]:
     fc_star = fc * fc_cm * cd
     slender = length_in / d_in
-    fce = 0.822 * emin * emin_cm / slender ** 2
+    fce, cp = column_stability(length_in, d_in, fc_star, emin * emin_cm)
     ratio = fce / fc_star
     term = (1.0 + ratio) / 1.6
-    cp = term - math.sqrt(term ** 2 - ratio / 0.8)
     return (*slat_force(sb),
             Step("l/d", "slenderness of the longest braced slat", slender, "", "l / d",
                  f"{num(length_in)} / {num(d_in)}", "NDS 2018 §3.7"),

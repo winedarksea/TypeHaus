@@ -412,15 +412,6 @@ def _closest_param(axis: _Axis, other: tuple[_Vec2, _Vec2]) -> float:
     return min(max((b * t - c) / a, 0.0), 1.0)
 
 
-def _point_to_segment(point: _Vec2, a: _Vec2, b: _Vec2) -> float:
-    dx, dy = b[0] - a[0], b[1] - a[1]
-    denominator = dx * dx + dy * dy
-    if denominator < 1e-12:
-        return math.dist(point, a)
-    t = max(0.0, min(1.0, ((point[0] - a[0]) * dx + (point[1] - a[1]) * dy) / denominator))
-    return math.dist(point, (a[0] + dx * t, a[1] + dy * t))
-
-
 def _wall_line(plan: Any, ref: str) -> tuple[_Vec2, _Vec2] | None:
     wall = plan.by_tag(ref)
     nodes = {e.tag: e.position.xy_m for e in plan.all_elements()

@@ -250,6 +250,9 @@ def _one(ctx: EngineeringContext, tag: str) -> EngineeringRecord:
             "a collector: DiaphragmSpec.collector_refs names none, and the deck's shear has "
             "to reach each resisting line through a member somebody builds")
 
+    # The trusses' chords take the wind that crosses the joint (``diaphragm_chord``).
+    across = "x" if any(q.name == "chord_force_x" for q in inputs) else "y"
+    way = _direction(across)
     chord_note = (
         "THE CHORD FORCE IS PRINTED HERE AND DESIGNED BY THE FABRICATOR. A diaphragm chord "
         "is a wood member in tension with a splice in it; where the chord is a TRUSS's own "
@@ -264,9 +267,9 @@ def _one(ctx: EngineeringContext, tag: str) -> EngineeringRecord:
         if cases else
         "PINNED DELIVERY: the open front's chord force (its couple over the chords' "
         "spacing) is graded above in the chords and the end straps; the drift limit is "
-        "SDPWS 4.2.5.2's seismic one. What stays with the truss designer is the N-S chord — "
-        "the first and last truss's top chords, `chord_force_y` above, combined with "
-        "roof gravity. The rigid/flexible split is not used: both N-S paths are graded at "
+        f"SDPWS 4.2.5.2's seismic one. What stays with the truss designer is the {way} chord — "
+        f"the first and last truss's top chords, `chord_force_{across}` above, combined with "
+        f"roof gravity. The rigid/flexible split is not used: both {way} paths are graded at "
         "100%, so the splice slip enters no ratio and is not a truss-order input."
     )
     notes.extend((

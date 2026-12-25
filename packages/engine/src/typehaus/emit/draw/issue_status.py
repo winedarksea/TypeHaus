@@ -39,7 +39,7 @@ _PLAIN = {
     "Fixed column base rotation (stiffness and sway)": "Fixed column bases, stiffness and sway",
     "Deck lateral tie to a concrete wall": "Deck ties to the concrete wall",
     "Cast column head joint (connector, shear, torsion)": "Connections at concrete column heads",
-    "KDAT roof post (column, cap, base, anchor)": "Treated wood roof posts, caps and bases",
+    "Exposed wood roof post (column, cap, base, anchor)": "Treated wood roof posts, caps and bases",
     "Isolation joint between separately founded pours":
         "Isolation joint between separate foundations",
     "Strip footing width and thickness": "Footings under point loads",

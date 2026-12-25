@@ -2156,6 +2156,8 @@ strength is read at 5%, Type X's at 10%; the ratio does not see that difference.
   165 − 137.42 = **27.58 με**, and the footings and the beam, in wet soil, at 165. Flagged: this
   is a first-summer estimate, and the wall's base restraint by its footing (placement 1)
   shortens less than a free end does.
+  v/s is the stem's own cast thickness, so a thicker stem is credited less: at 16",
+  `580.01 × e^(−1.92) = 85.03 με`, where the 12" figure would over-credit it by 52 με.
   ```
   Σ k ε = 2 x 141,120 x 165e-6 + 2 x 275,782 x 27.58e-6 + 1,118,250 x 165e-6 = 246.30
   x = 162,503 / (246.30 + 620.32) = 187.51"     (130 pcf: 184.66", so 110 governs)

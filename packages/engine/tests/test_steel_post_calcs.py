@@ -151,3 +151,13 @@ def test_a_seal_goes_stale_when_a_stated_bolt_or_plate_property_changes(
     as_stated = _regraded(catlin_steel_ctx, tag, **{field: stated})
     assert fingerprint(changed) != fingerprint(as_stated)
     assert any(part in q.name and q.value == value for q in changed.inputs)
+
+
+def test_a_steel_roof_post_on_a_site_with_no_wind_basis_is_still_listed() -> None:
+    from test_wood_roof_post_calcs import _porch
+
+    from typehaus.engineering.steel_post import compute
+
+    (record,) = compute(_porch(wind=False, SW={"size": "HSS4x4x0.25"}))
+    assert (record.key, record.status) == ("PT-SW", Status.INCOMPLETE)
+    assert any("a site wind basis" in gap for gap in record.missing)
