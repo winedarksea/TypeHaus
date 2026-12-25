@@ -46,7 +46,7 @@ def _inputs(*notes: NoteSource) -> RecordInputs:
 def test_the_body_is_verbatim() -> None:
     """The whole point. This emitter reformats nothing.
 
-    ``emit/draw/note_text.py`` strips markdown, drops repository paths and folds non-ASCII
+    ``source/note_text.py`` strips markdown, drops repository paths and folds non-ASCII
     because a construction sheet is a hostile medium. A design record is read the same way
     the file is, so anything done to it here can only lose something.
     """

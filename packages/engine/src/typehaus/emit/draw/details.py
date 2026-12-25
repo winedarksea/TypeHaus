@@ -304,8 +304,8 @@ def _claimed_notes(model: ResolvedModel, view: Slice) -> tuple[str, ...]:
     a suppressed transition that defers to the authored cut must not lose its notes."""
     from pathlib import Path
 
-    from typehaus.emit.draw.sheet_notes import parse_sheet_notes
     from typehaus.model.patterns import first_match
+    from typehaus.source.sheet_notes import parse_sheet_notes
 
     key = view.condition_key or view.notes_key
     transition = first_match(model.plan.library.transitions, key) if key else None

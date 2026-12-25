@@ -18,7 +18,7 @@ it and render nowhere, which is what this README used to get wrong. They are lis
 bottom and are outside this document's normalisation.
 
 A detail note's drawing content lives under a `## Sheet notes` heading, split three ways
-(`### General` / `### Keyed` / `### Spec <section>`) per `emit/draw/sheet_notes.py`;
+(`### General` / `### Keyed` / `### Spec <section>`) per `source/sheet_notes.py`;
 everything below `# Notes` is the design record and prints nowhere.
 
 `TEMPLATE.md` is the shape a new calculation note takes. `superseded/` holds notes whose

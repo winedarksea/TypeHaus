@@ -8,8 +8,8 @@ from __future__ import annotations
 
 import pytest
 
-from typehaus.emit.draw import note_text
-from typehaus.emit.draw.sheet_notes import (
+from typehaus.source import note_text
+from typehaus.source.sheet_notes import (
     MAX_BULLET_CHARS,
     legacy_notes,
     parse_sheet_notes,
@@ -174,8 +174,8 @@ def test_the_row_budget_matches_what_the_writer_actually_prints() -> None:
     """
     from typehaus.emit.draw.detail_card import card_for_crop
     from typehaus.emit.draw.pdf_writer import note_pages
-    from typehaus.emit.draw.sheet_notes import MAX_SHEET_LINES, NOTE_COLUMNS
     from typehaus.emit.draw.typography import NOTES_PT, wrap_columns_for
+    from typehaus.source.sheet_notes import MAX_SHEET_LINES, NOTE_COLUMNS
 
     band = card_for_crop(96.0, 120.0, (0.0, 0.0)).bands["notes"]
     assert wrap_columns_for(band[2], NOTES_PT) == NOTE_COLUMNS

@@ -5,14 +5,14 @@ something it cannot mean. A ``Transition.notes`` file whose bullets run to 3,040
 is not a long note — it is a note that will not print, and the model asserting it will is
 the defect. So is a repository path on a permit drawing, or a pytest id, or four asterisks
 a builder reads as a footnote marker. Each of those was measured on catlin's own sheets
-before ``emit/draw/sheet_notes.py`` existed: 296 note lines and 22,626 characters on one
+before ``source/sheet_notes.py`` existed: 296 note lines and 22,626 characters on one
 detail, markdown syntax and house-relative paths printed verbatim.
 
 **Subject.** Every distinct markdown file a ``Transition.notes=`` names. A note file that
 no transition binds reaches no drawing (five of catlin's do not) and is out of this rule's
 subject rather than a gap in it.
 
-**Grade.** The budgets in ``emit/draw/sheet_notes.py``, which are measured off the band the
+**Grade.** The budgets in ``source/sheet_notes.py``, which are measured off the band the
 writer actually prints into — ask ``pdf_writer.note_pages`` how many rows it puts on one
 page and the answer is 36 of 43 columns. A bullet over ``MAX_BULLET_CHARS``, a wrapped
 total over ``MAX_SHEET_LINES``, a surviving path or test id or backtick or table row, a
@@ -35,12 +35,12 @@ import re
 from pathlib import Path
 
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.emit.draw.sheet_notes import (
+from typehaus.findings import Finding, failed, not_applicable, passed, unknown
+from typehaus.source.sheet_notes import (
     MAX_SHEET_LINES,
     parse_sheet_notes,
     wrapped_line_count,
 )
-from typehaus.findings import Finding, failed, not_applicable, passed, unknown
 
 _CHECK_ID = "integrity.sheet_note_legibility"
 
@@ -101,7 +101,7 @@ def sheet_note_legibility(ctx: CheckContext) -> list[Finding]:
                 f"{rel} carries no '## Sheet notes' section, so its whole body is being "
                 f"sanitized onto the sheet. What prints is legible; whether it is a "
                 f"construction note or an argument about one, this rule cannot tell",
-                (tag,), fix="split it per emit/draw/sheet_notes.py"))
+                (tag,), fix="split it per source/sheet_notes.py"))
             continue
 
         problems = list(notes.problems)
@@ -117,7 +117,7 @@ def sheet_note_legibility(ctx: CheckContext) -> list[Finding]:
             findings.append(failed(
                 _CHECK_ID, f"{rel}: " + "; ".join(problems[:4])
                 + (f" (+{len(problems) - 4} more)" if len(problems) > 4 else ""),
-                (tag,), fix="see emit/draw/sheet_notes.py for the budgets"))
+                (tag,), fix="see source/sheet_notes.py for the budgets"))
         else:
             findings.append(passed(
                 _CHECK_ID,

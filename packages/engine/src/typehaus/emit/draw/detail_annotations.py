@@ -17,11 +17,11 @@ from typehaus.emit.draw.detail_crop import junction_z as junction_plane_z
 from typehaus.emit.draw.detail_crop import wall_u_extent
 from typehaus.emit.draw.detail_derive import DerivedDetail, _condition_opening, _host_wall
 from typehaus.emit.draw.scene import ArchDimension, Leader, NamedPoint, Scene, Text
-from typehaus.emit.draw.sheet_notes import parse_sheet_notes
 from typehaus.emit.draw.typography import TEXT_PT
 from typehaus.findings import Finding
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
+from typehaus.source.sheet_notes import parse_sheet_notes
 
 
 def _notes_path(model: ResolvedModel, derived: DerivedDetail):
@@ -46,7 +46,7 @@ def _sheet_note_set(model: ResolvedModel, derived: DerivedDetail):
     bubbles take ``keyed``. Parsing twice would let the legend and the drawing disagree
     about a key, which is the one failure mode a keynote system has.
     """
-    from typehaus.emit.draw.sheet_notes import SheetNoteSet
+    from typehaus.source.sheet_notes import SheetNoteSet
 
     path = _notes_path(model, derived)
     if path is None:
@@ -98,7 +98,7 @@ def _load_markdown_notes(path) -> list[str]:
     them to its own width — ``pdf_writer._rewrap_notes`` existed for exactly that. Wrapping
     once, at the writer, from the band it is printing into, is the whole of B6.
 
-    The *content* now comes from :mod:`typehaus.emit.draw.sheet_notes`: a file carrying a
+    The *content* now comes from :mod:`typehaus.source.sheet_notes`: a file carrying a
     ``## Sheet notes`` section prints that section and nothing else, and a file without one
     falls back to its whole body, sanitized. Both paths go through the same sanitizer, so
     markdown, repository paths and pytest ids no longer reach a sheet either way.
