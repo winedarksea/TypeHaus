@@ -194,6 +194,8 @@ def _one(ctx: EngineeringContext, footing: Any, wall: Any, girders: list[Any]) -
                 missing.append(f"{floor.tag}'s bearings either side of the line")
                 continue
             trib_ft = (left - right) / 2.0 / _FT
+            if floor.service == "deck":
+                tags = (*tags, floor.tag)  # deck_snow reads it
             parts.append((f"{floor.tag} {trib_ft:.2f}' x {FLOOR_TOTAL_LOAD_PSF:g} psf x "
                           f"{(hi - lo) / _FT:.2f}'",
                           trib_ft * FLOOR_TOTAL_LOAD_PSF * (hi - lo) / _FT))

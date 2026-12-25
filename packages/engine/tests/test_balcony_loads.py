@@ -135,3 +135,31 @@ def test_a_deck_past_its_live_load_in_snow_is_incomplete_until_the_house_says_wh
     for fragment in ("40 psf live + 10 psf dead", "42 psf", "35 psf", reason):
         assert fragment in text
     assert "owner" not in deck_basis_text(_deck_ctx(**snows))
+
+
+def test_every_record_under_a_decks_gravity_load_answers_for_its_snow(monkeypatch) -> None:
+    """Each kind that reads the 40 + 10 psf, or a column's share of it, and only where it does."""
+    from types import SimpleNamespace as NS
+
+    from typehaus.engineering import pier_basis
+    from typehaus.engineering.deck_snow import carries_deck
+    from typehaus.engineering.item import EngineeringRecord, Quantity, Status
+
+    elements = {"FS-DECK": NS(service="deck"), "FS-1": NS(service="floor"),
+                "PT-1": NS(supported_by="W-1"), "PT-2": NS(supported_by="W-2")}
+    monkeypatch.setattr(pier_basis, "cast_piers", lambda ctx: [
+        NS(tag="PT-1", deck_live_effective_lb=900.0), NS(tag="PT-2", deck_live_effective_lb=0.0)])
+    ctx = NS(plan=NS(by_tag=elements.get))
+
+    def carries(kind, key, *tags, inputs=()):
+        return carries_deck(EngineeringRecord(
+            item_id=f"{kind}/{key}", kind=kind, key=key, status=Status.OK,
+            element_tags=tags, inputs=inputs), ctx)
+
+    assert carries("glulam_beam", "B-1") and carries("post_bearing", "PT-9")
+    assert carries("deck_post", "PT-1") and not carries("deck_post", "PT-2")
+    assert carries("retaining_wall", "W-1") and not carries("retaining_wall", "W-2")
+    assert carries("girder_footing", "FT-1", "FS-DECK")
+    assert not carries("girder_footing", "FT-1", "FS-1")
+    assert carries("lateral_system", "RF-1", inputs=(Quantity("PT-1.deck_live", 900.0, "lb"),))
+    assert not carries("lateral_system", "RF-1") and not carries("deck_tie", "FS-DECK")

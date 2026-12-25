@@ -20,11 +20,13 @@ from typehaus.engineering.item import (
 )
 from typehaus.loads import DECK_DEAD_LOAD_PSF, DECK_LIVE_LOAD_PSF
 
+#: Kinds whose whole load is a deck's: its beam, and a post standing on its joists.
+_DECK_KINDS = frozenset({"glulam_beam", "post_bearing"})
 #: Kinds graded per cast column: a deck member only where that column carries deck.
 _COLUMN_KINDS = frozenset({"deck_post", "spread_footing", "column_base", "column_support",
                            "column_head_joint", "base_rotation"})
-#: Kinds graded on a deck's own beam.
-_BEAM_KINDS = frozenset({"glulam_beam"})
+#: The input a ``lateral_system`` records for each chord pad its column loads with deck live.
+DECK_LIVE_INPUT = "deck_live"
 
 LOADS = (f"{DECK_LIVE_LOAD_PSF:g} psf live + {DECK_DEAD_LOAD_PSF:g} psf dead (IRC Table R301.5)")
 _NO_PATH = "no snow load path is built into the joists, beams, columns or stems"
@@ -79,14 +81,24 @@ def snow_basis(ctx: object) -> StatedBasis | None:
 
 
 def carries_deck(record: EngineeringRecord, ctx: object) -> bool:
-    if record.kind in _BEAM_KINDS:
+    """Whether ``record`` grades a member under a deck's gravity load."""
+    if record.kind in _DECK_KINDS:
         return True
-    if record.kind not in _COLUMN_KINDS:
+    plan, mine = getattr(ctx, "plan", None), {record.key, *record.element_tags}
+    if record.kind == "girder_footing":  # it tags a floor only where that floor is a deck
+        return any(getattr(plan.by_tag(tag), "service", None) == "deck" for tag in mine)
+    if record.kind == "lateral_system":
+        return any(q.name.endswith(f".{DECK_LIVE_INPUT}") for q in record.inputs)
+    if record.kind not in _COLUMN_KINDS and record.kind != "retaining_wall":
         return False
     from typehaus.engineering.pier_basis import cast_piers
 
-    mine = {record.key, *record.element_tags}
-    return any(pier.tag in mine and pier.deck_live_effective_lb > 0.0
+    def on_it(tag: str) -> bool:
+        if record.kind == "retaining_wall":  # the columns standing on the wall load it
+            return getattr(plan.by_tag(tag), "supported_by", None) in mine
+        return tag in mine
+
+    return any(pier.deck_live_effective_lb > 0.0 and on_it(pier.tag)
                for pier in cast_piers(ctx))  # type: ignore[arg-type]
 
 

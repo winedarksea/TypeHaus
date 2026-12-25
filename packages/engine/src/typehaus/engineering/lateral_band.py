@@ -355,7 +355,7 @@ def _holdown_rows(ctx, wall, spec, shear_lb, top_ft, states, notes, missing, inp
             f"reaches one base, which is the compression chord — no uplift on it to combine",
             **BW.cw(BW.WIND_ASD), working=BW.base_shear(shear_lb, lateral, spec.holdown, along)))
     _pullout_rows(ctx, bases, piers, tension, states, missing)
-    _pad_bearing_rows(ctx, bases, piers, shear_lb * height / lever, states, missing)
+    _pad_bearing_rows(ctx, bases, piers, shear_lb * height / lever, states, missing, inputs)
     item = hardware_by_model(spec.holdown)
     if getattr(item, "anchorage_in_rating", False):
         notes.append(f"{spec.holdown} is cast in and its uplift row is measured through the "
@@ -412,10 +412,11 @@ def _pad_area_ft2(pad) -> float:
                    for a, b in zip(ring, ring[1:] + ring[:1], strict=False))) / 2.0 / _M_PER_FT ** 2
 
 
-def _pad_bearing_rows(ctx, bases, piers, overturning, states, missing) -> None:
+def _pad_bearing_rows(ctx, bases, piers, overturning, states, missing, inputs) -> None:
     """The compression chord's pad, ASCE 7-16 §2.4.1 D + 0.75L + 0.75S + 0.75(0.6W) (review
     C-6): gravity plus the overturning couple, gross on the pad against the presumptive
     allowable (IBC Table 1806.2). The gravity-only case is ``structural.deck_footing_size``'s."""
+    from typehaus.engineering.deck_snow import DECK_LIVE_INPUT
     from typehaus.engineering.soil import CONCRETE_UNIT_WEIGHT_PCF, presumptive
     from typehaus.model.structure import Pad
 
@@ -428,6 +429,9 @@ def _pad_bearing_rows(ctx, bases, piers, overturning, states, missing) -> None:
             continue
         area = _pad_area_ft2(pad)
         pad_lb = area * pad.thickness.inches / 12.0 * CONCRETE_UNIT_WEIGHT_PCF
+        if pier.deck_live_effective_lb > 0.0:
+            inputs.append(Quantity(f"{tag}.{DECK_LIVE_INPUT}", pier.deck_live_effective_lb, "lb",
+                                   1.0, label=f"deck live load {tag} brings to its pad"))
         load = pier.dead_lb + pad_lb + 0.75 * pier.live_lb + 0.75 * overturning
         states.append(LimitState(
             f"{pad.tag} bearing under the compression chord", load / area,
