@@ -1,8 +1,7 @@
 """Supply-fed point luminaires: voltage, branch ownership, controls, combined demand."""
 
-from typehaus.checks._authoring import advisory, not_applicable, passed, unknown
+from typehaus.checks._authoring import defect, not_applicable, passed, unknown
 from typehaus.checks.registry import Tier, check
-from typehaus.findings import Result
 from typehaus.model.electrical import luminaire_types
 from typehaus.takeoff.lighting_supplies import (
     PSU_SIZING_FACTOR,
@@ -22,7 +21,7 @@ def point_luminaire_psu(ctx):
     out, checked, supplies = [], 0, set()
 
     def fail(message, *tags):
-        out.append(advisory(cid, message, tags, Result.FAIL))
+        out.append(defect(cid, message, tags))
 
     for device in devices.values():
         product = types.get(device.type_ref)

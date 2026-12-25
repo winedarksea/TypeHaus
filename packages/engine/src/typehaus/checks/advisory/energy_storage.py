@@ -1,4 +1,5 @@
-"""ADVISORY — owner hardening around the energy storage system.
+"""ADVISORY — owner hardening around the energy storage system, graded where the house asks
+for it (``preferences.toml`` ``[standards] energy_storage``).
 
 These two are deliberately *not* CODE, and the line is worth stating because both look like
 code requirements at a glance. R327 permits an ESS in a utility closet, a basement, or a
@@ -11,12 +12,14 @@ So they are owner decisions with arithmetic behind them: a 5/8" Type X membrane 
 feet of working space around a 14 kWh lithium pack in a basement is what the owner asked
 for, and these checks hold the model to what was asked rather than to what is required.
 
-Both no-op when no ESS is placed.
+What the adopted code requires stays on for every house: R327's listing, location and maker's
+instructions (``checks/code/mn_residential/energy_storage.py``), and any body standing in the
+REQUIRED zone authored off the maker's manual (``integrity.placeable_required_clearance_conflict``).
 """
 
 from __future__ import annotations
 
-from typehaus.checks._authoring import advisory_fail
+from typehaus.checks._authoring import defect
 from typehaus.checks._authoring import not_applicable as _na
 from typehaus.checks._authoring import passed as _pass
 from typehaus.checks._authoring import unknown as _unknown
@@ -113,6 +116,15 @@ def _batteries(ctx: CheckContext) -> list:
             and getattr(element, "kind", None) is EquipmentKind.BATTERY]
 
 
+def _not_graded(ctx: CheckContext, cid: str, batteries: list) -> Finding | None:
+    """Why this house owes the four advisory ESS rules nothing, or None where it does."""
+    if not batteries:
+        return _na(cid, _NO_ESS)
+    if not ctx.preferences.standards.energy_storage:
+        return _na(cid, "the house does not ask for it ([standards] energy_storage)")
+    return None
+
+
 @check(Tier.ADVISORY, "advisory.ess_enclosure")
 def ess_enclosure(ctx: CheckContext) -> list[Finding]:
     """The ESS closet's walls and lid carry at least 5/8" Type X (the UL U305 build).
@@ -134,8 +146,8 @@ def ess_enclosure(ctx: CheckContext) -> list[Finding]:
 
     cid = "advisory.ess_enclosure"
     batteries = _batteries(ctx)
-    if not batteries:
-        return [_na(cid, _NO_ESS)]
+    if (na := _not_graded(ctx, cid, batteries)) is not None:
+        return [na]
     rooms = {room.tag: room for room in ctx.model.rooms}
 
     out: list[Finding] = []
@@ -176,7 +188,7 @@ def ess_enclosure(ctx: CheckContext) -> list[Finding]:
             if type_x + 1e-9 < _MIN_TYPE_X_MEMBRANE.meters:
                 thin.append((ceiling.tag, type_x))
         if thin:
-            out.append(advisory_fail(
+            out.append(defect(
                 cid, f"ESS room {room_tag} is enclosed by "
                      + ", ".join(f"{tag} ({value / .0254:.2f}\" Type X)"
                                  for tag, value in sorted(thin))
@@ -224,8 +236,8 @@ def ess_clearance(ctx: CheckContext) -> list[Finding]:
 
     cid = "advisory.ess_clearance"
     batteries = _batteries(ctx)
-    if not batteries:
-        return [_na(cid, _NO_ESS)]
+    if (na := _not_graded(ctx, cid, batteries)) is not None:
+        return [na]
     canvas = {obj.tag: obj for obj in ctx.model.canvas_objects}
     panels = _panel_tags(ctx)
 
@@ -237,7 +249,7 @@ def ess_clearance(ctx: CheckContext) -> list[Finding]:
                                 (battery.tag,)))
             continue
         if not obj.required_clearances:
-            out.append(advisory_fail(
+            out.append(defect(
                 cid, f"{battery.tag} declares no REQUIRED clearance zone; the owner's ESS "
                      "standard is a 3' separation from other devices, and a zone nobody "
                      "authored is a separation nothing defends",
@@ -262,7 +274,7 @@ def ess_clearance(ctx: CheckContext) -> list[Finding]:
                 if shape.intersection(Polygon(peer.footprint)).area > 1e-3:
                     intruders.append(peer.tag)
         if intruders:
-            out.append(advisory_fail(
+            out.append(defect(
                 cid, f"{battery.tag}'s 3' separation zone holds "
                      + ", ".join(sorted(set(intruders)))
                      + " — the wall between them does not make the distance",

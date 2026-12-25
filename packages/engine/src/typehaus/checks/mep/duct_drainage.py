@@ -15,7 +15,7 @@ from __future__ import annotations
 import math
 
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.findings import Finding, advisory_fail, not_applicable, passed
+from typehaus.findings import Finding, defect, not_applicable, passed
 from typehaus.quantities import M_PER_IN
 
 CID = "mep.duct_drainage"
@@ -46,7 +46,7 @@ def duct_drainage(ctx: CheckContext) -> list[Finding]:
         if duct is None or len(duct.z_m) != len(duct.path) or len(duct.path) < 2:
             continue
         problems = _grade(ctx, run, duct, ends)
-        out.extend(advisory_fail(CID, f"{run.tag}: {p}", (run.tag,)) for p in problems)
+        out.extend(defect(CID, f"{run.tag}: {p}", (run.tag,)) for p in problems)
         if not problems:
             capped = [d for d in run.drains if d.pipe_ref is None]
             note = (f"; {len(capped)} capped tee(s), emptied by hand" if capped else "")

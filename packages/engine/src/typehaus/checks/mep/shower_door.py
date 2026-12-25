@@ -16,9 +16,9 @@ from __future__ import annotations
 
 from shapely.geometry import Polygon
 
-from typehaus.checks._authoring import advisory, failed, not_applicable, passed, unknown
+from typehaus.checks._authoring import failed, not_applicable, passed, recommendation, unknown
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.findings import Finding, Result
+from typehaus.findings import Finding
 from typehaus.model.fixture_class import SHOWERS
 from typehaus.model.placeable_symbols._shower_door import degrees_for_passage, passage_at
 from typehaus.model.placeable_symbols.symbol_classes import fixture_class
@@ -122,8 +122,7 @@ def shower_door_swing(ctx: CheckContext) -> list[Finding]:
             notes.append("the recommended zone in front of the entry holds "
                          + ", ".join(r.front_blockers))
         if notes:
-            out.append(advisory(ADVISORY_ID, f"{r.tag}: " + "; ".join(notes), tags,
-                                Result.ADVISORY, fix=None))
+            out.append(recommendation(ADVISORY_ID, f"{r.tag}: " + "; ".join(notes), tags, fix=None))
         else:
             out.append(passed(ADVISORY_ID, f"{r.tag}: swing and front zone are clear", tags))
     return out or [not_applicable(ADVISORY_ID, "no shower enclosures", ())]

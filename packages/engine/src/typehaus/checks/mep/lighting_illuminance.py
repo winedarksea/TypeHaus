@@ -20,16 +20,16 @@ falls on the floor of all of them, each one's being what its own deck leaves.
 
 from __future__ import annotations
 
-from typehaus.checks._authoring import advisory
 from typehaus.checks._authoring import not_applicable as _na
 from typehaus.checks._authoring import passed as _pass
+from typehaus.checks._authoring import recommendation
 from typehaus.checks._authoring import unknown as _unknown
 from typehaus.checks.code.mn_residential.ventilation import (
     COEFFICIENT_OF_UTILIZATION,
     LIGHT_LOSS_FACTOR,
 )
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.findings import Finding, Result
+from typehaus.findings import Finding
 from typehaus.model.electrical import luminaire_types
 from typehaus.model.enums import DeviceKind, LuminaireForm, Occupancy
 from typehaus.resolve.overlay import intersection
@@ -170,9 +170,9 @@ def room_illuminance(ctx: CheckContext) -> list[Finding]:
             out.append(_unknown(cid, f"{name} reads {lux:.0f} lx of a {target:.0f} lx "
                                      f"target, but {', '.join(missing)} state no lumens", tags))
         else:
-            out.append(advisory(cid, f"{name} is short of its {target:.0f} lx target "
-                                     f"(house preference, not code): {numbers}",
-                                tags, Result.ADVISORY))
+            out.append(recommendation(cid, f"{name} is short of its {target:.0f} lx target "
+                                           f"(house preference, not code): {numbers}",
+                                      tags))
     if not out:
         return [_na(cid, "no room is of a use with an illuminance target")]
     return out

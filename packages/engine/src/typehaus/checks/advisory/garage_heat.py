@@ -9,7 +9,7 @@ attached garage. So it is graded here without a code citation, like the ESS clos
 
 from __future__ import annotations
 
-from typehaus.checks._authoring import advisory_fail
+from typehaus.checks._authoring import defect
 from typehaus.checks._authoring import not_applicable as _na
 from typehaus.checks._authoring import passed as _pass
 from typehaus.checks.registry import CheckContext, Tier, check
@@ -35,7 +35,7 @@ def garage_heat_alarm(ctx: CheckContext) -> list[Finding]:
             out.append(_pass(_CID, f"{garage.tag} has heat detector {heat[garage.tag]} (owner "
                                    "standard; no MN code line asks for one)", (garage.tag,)))
         else:
-            out.append(advisory_fail(_CID, f"garage {garage.tag} has no heat detector; the "
-                                           "owner's standard keeps one (beyond Minn. R. 1309 "
-                                           "R314/R315)", (garage.tag,)))
+            out.append(defect(_CID, f"garage {garage.tag} has no heat detector; the "
+                                    "owner's standard keeps one (beyond Minn. R. 1309 "
+                                    "R314/R315)", (garage.tag,)))
     return out

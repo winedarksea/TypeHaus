@@ -9,13 +9,13 @@ the lighting family: WARN severity, so it shows red without tripping the permit 
 
 from __future__ import annotations
 
-from typehaus.checks._authoring import advisory
+from typehaus.checks._authoring import defect
 from typehaus.checks._authoring import not_applicable as _na
 from typehaus.checks._authoring import passed as _pass
 from typehaus.checks._authoring import unknown as _unknown
 from typehaus.checks.mep._format import inches
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.findings import Finding, Result
+from typehaus.findings import Finding
 from typehaus.model.electrical import luminaire_types
 from typehaus.resolve.suspension import FLUSH_M, hung_type
 
@@ -41,9 +41,9 @@ def suspension_reach(ctx: CheckContext) -> list[Finding]:
                                 "from", tags))
             continue
         if cable < -FLUSH_M:
-            out.append(advisory(CID, f"{item.tag}: its {product.tag} body runs "
-                                f"{inches(-cable)} up through {host}", tags, Result.FAIL,
-                                fix="lower the mount elevation, or shorten the type"))
+            out.append(defect(CID, f"{item.tag}: its {product.tag} body runs "
+                              f"{inches(-cable)} up through {host}", tags,
+                              fix="lower the mount elevation, or shorten the type"))
             continue
         if cable <= FLUSH_M:
             out.append(_pass(CID, f"{item.tag}: canopy seated on {host} "
@@ -57,10 +57,10 @@ def suspension_reach(ctx: CheckContext) -> list[Finding]:
                                 "max_overall_height to hold it to", tags,
                                 fix="author max_overall_height from the product sheet"))
         elif overall > limit.meters + REACH_TOL_M:
-            out.append(advisory(CID, f"{item.tag}: needs {inches(overall)} from {host} to "
-                                f"its lowest point; {product.tag} ships "
-                                f"{inches(limit.meters)} at most", tags, Result.FAIL,
-                                fix="raise the mount elevation, or pick a longer-drop unit"))
+            out.append(defect(CID, f"{item.tag}: needs {inches(overall)} from {host} to "
+                              f"its lowest point; {product.tag} ships "
+                              f"{inches(limit.meters)} at most", tags,
+                              fix="raise the mount elevation, or pick a longer-drop unit"))
         else:
             out.append(_pass(CID, f"{item.tag}: hangs {inches(overall)} from {host} "
                              f"({inches(cable)} of cable), within {product.tag}'s "

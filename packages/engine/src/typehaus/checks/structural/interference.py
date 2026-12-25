@@ -31,7 +31,7 @@ from typehaus.checks.structural._rafter_seat import (
     seat_findings,
     wall_readings,
 )
-from typehaus.findings import Finding, Result, Severity
+from typehaus.findings import Finding, Result, Severity, none_found, passed
 from typehaus.model.layer_functions import values_where
 from typehaus.quantities import inch
 from typehaus.resolve.framing.truss_wall import TRUSS_CATEGORIES
@@ -393,10 +393,9 @@ def member_interference(ctx: CheckContext) -> list[Finding]:
     from shapely.strtree import STRtree
 
     tol_z = inch(ctx.preferences.framing.interference_tolerance_in).meters
-    # Plan points where walls meet. Two studs from *different* walls that share volume this
-    # close to a junction are an intended corner/tee stud pack (the perpendicular walls' end
-    # studs butt together); the same two studs sharing volume far from any junction would be
-    # a genuine wall-overlap bug, which this proximity gate deliberately still reports.
+    # Plan points where walls meet. Studs of two walls that share volume this close to a
+    # junction are an intended corner/tee pack (their end studs butt together); far from any
+    # junction they are a wall-overlap bug, which this proximity gate still reports.
     junction_pts = [j.point for j in getattr(ctx.model, "junctions", ())]
     junction_tol = inch(10.0).meters
     flush_pairs = _flush_framed_pairs(getattr(ctx, "plan", None))
@@ -408,7 +407,8 @@ def member_interference(ctx: CheckContext) -> list[Finding]:
     seats: dict = {}  # failed roof seats, worst per (roof, wall) — see _rafter_seat
 
     if len(candidates) < 2:
-        return []
+        return [none_found("structural.member_interference", ctx.model.walls,
+                           "no wall is drawn", "fewer than two wood members")]
 
     polys = [c.poly for c in candidates]
     tree = STRtree(polys)
@@ -496,5 +496,5 @@ def member_interference(ctx: CheckContext) -> list[Finding]:
                 result=Result.FAIL,
             ))
     out.extend(seat_findings(ctx, seats, "structural.member_interference"))
-    return out
+    return out or [passed("structural.member_interference", f"{len(candidates)} members clear")]
 

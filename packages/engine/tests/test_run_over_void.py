@@ -13,6 +13,7 @@ the elevation band that decides which floor a run is *in*, and the wall exemptio
 from __future__ import annotations
 
 import pytest
+from _helpers import recommendations
 
 from typehaus.checks import run_from_model
 from typehaus.checks.mep.routing import (
@@ -201,14 +202,14 @@ def test_a_clipped_corner_is_below_the_reporting_floor():
 # --- mep.run_route_efficiency --------------------------------------------------------------
 
 def test_the_ratio_advisory_is_registered_and_passes_catlin(catlin_model):
-    """Report-only in spirit, FAIL in fact — and it passes because the threshold is set where
+    """A recommendation, and catlin passes it because the threshold is set where
     catlin's own worst honest route sits, not above the worst thing in the house."""
     from typehaus.preferences import MepPreferences
 
     assert "mep.run_route_efficiency" in {cid for cid, _ in registered(Tier.ADVISORY)}
     report = run_from_model(catlin_model, [], tier=Tier.ADVISORY, only="mep.run_route_efficiency")
     mine = [f for f in report.findings if f.check_id == "mep.run_route_efficiency"]
-    assert mine and not [f for f in mine if f.result is Result.FAIL]
+    assert [f for f in mine if f.result is Result.PASS] and not recommendations(mine)
     assert MepPreferences().max_run_developed_over_straight == 2.5
 
 
@@ -225,7 +226,7 @@ def test_a_trunk_is_excluded_because_it_is_not_a_route(catlin_model):
     trunk = next(r for r in catlin_model.pipe_runs if r.tag == "PR-B-CW-TRUNK")
     assert len(trunk.serves) >= 3
     row = next(r for r in run_schedule(catlin_model) if r["tag"] == "PR-B-CW-TRUNK")
-    assert row["ratio"] > 2.5  # it WOULD fail, and is not graded
+    assert row["ratio"] > 2.5  # it WOULD be reported, and is not graded
     findings = [f for f in run_from_model(catlin_model, [], tier=Tier.ADVISORY,
                                           only="mep.run_route_efficiency").findings
                 if f.check_id == "mep.run_route_efficiency"]

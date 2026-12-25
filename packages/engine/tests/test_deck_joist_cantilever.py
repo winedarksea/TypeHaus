@@ -117,8 +117,8 @@ def test_an_overlong_overhang_fails_r507_6_1():
     assert "1.50' IRC R507.6.1" in finding.message and "6.00' back span" in finding.message
 
 
-def test_a_flush_deck_raises_no_cantilever_finding_at_all():
-    """Nothing to bound is not an UNKNOWN — most decks have no overhang and should not
-    each contribute a finding to the report."""
+def test_a_flush_deck_has_no_cantilever_to_grade():
+    """Nothing to bound is not an UNKNOWN: it is N/A, once for the building."""
     deck = _deck(bearing_refs=("BM-A", "BM-B"))
-    assert deck_joist_cantilever(_ctx(deck, [_joist(0.0, 10.0)])) == []
+    finding = _one(deck_joist_cantilever(_ctx(deck, [_joist(0.0, 10.0)])))
+    assert finding.result is Result.NOT_APPLICABLE

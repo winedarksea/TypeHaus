@@ -25,6 +25,7 @@ from typehaus.checks.code.mn_residential._common import (
     _room_storey,
     _storey_is_below_grade,
     _unknown,
+    no_such_room,
 )
 from typehaus.checks.code.mn_residential.room_area import bath_exception_2, walkable_face
 from typehaus.checks.registry import CheckContext, Tier, check
@@ -122,7 +123,8 @@ def ceiling_height(ctx: CheckContext) -> list[Finding]:
             out.append(_unknown("code.R305_ceiling_height", source, (room.tag,), "R305.1"))
         else:
             out.append(_graded_ceiling(room.tag, derived, source, minimum))
-    return out
+    return out or [no_such_room(ctx, "code.R305_ceiling_height", "one R305.1 sets a height for",
+                                "R305.1")]
 
 
 def _applicable_minimum(ctx: CheckContext,

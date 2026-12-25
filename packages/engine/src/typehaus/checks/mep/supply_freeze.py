@@ -24,7 +24,6 @@ from dataclasses import dataclass
 from typehaus.checks._authoring import not_applicable as _na
 from typehaus.checks._authoring import passed as _pass
 from typehaus.checks._authoring import unknown as _unknown
-from typehaus.checks.mep.plumbing_common import _advisory_fail
 from typehaus.checks.mep.supply_freeze_walk import (
     FreezeAdvisory,
     Piece,
@@ -35,7 +34,7 @@ from typehaus.checks.mep.supply_freeze_walk import (
     wall_frame,
 )
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.findings import Finding
+from typehaus.findings import Finding, defect
 from typehaus.model.enums import PipeSystem
 from typehaus.model.fixture_class import HYDRANTS
 from typehaus.model.placeable_symbols.symbol_classes import types_classed
@@ -188,7 +187,7 @@ def _grade(r: _Reading, context: str) -> Finding:
                 f"within {CONFIG.margin_f:.0f} F of freezing")
             reasons.append(f"{p.temperature_f:.1f} F is {below}")
         text = f"{where}: {number}; " + " and ".join(reasons)
-        return _advisory_fail(_CID, f"{text}{_unfilled(p)} ({context})", tags)
+        return defect(_CID, f"{text}{_unfilled(p)} ({context})", tags)
     note = _unfilled(p)
     return _pass(_CID, f"{where}: {number}, {p.temperature_f - CONFIG.threshold_f:.1f} F above "
                        f"the line, behind {p.continuous_note} continuous{note} ({context})", tags)

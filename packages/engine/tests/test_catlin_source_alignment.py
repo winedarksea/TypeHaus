@@ -174,11 +174,11 @@ def test_openings_land_on_the_source_gaps(catlin_plan, catlin_model_ro, catlin_r
     from typehaus.checks.run import run_from_model
 
     door_module = run_from_model(
-        model, [], tier=Tier.STRUCTURAL, only="structural.door_framing_module")
+        model, [], tier=Tier.ADVISORY, only="structural.door_framing_module")
     # Owner, 2026-10-02: BED1/2's doors sit 2 1/2" off the module so a 19 5/8" PAX fits south
     # of each. Their derived ROs (2026-10-29) cut no extra stud.
     module_fails = sorted(tag for finding in door_module.findings
-                          if finding.result.value == "fail"
+                          if finding.result.value == "advisory"
                           for tag in finding.element_tags if tag in {"D-S-BED1", "D-S-BED2"})
     assert module_fails == [], module_fails
     centres = {}

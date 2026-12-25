@@ -122,16 +122,16 @@ def test_the_finding_measures_the_overhang_and_how_far_out_the_post_is() -> None
 
 def test_a_post_over_the_back_span_is_not_this_rule() -> None:
     """The uniform span tables already grade it; a second opinion here would be noise."""
-    assert _findings(posts=(_BACK_SPAN_POST,)) == []
+    assert _one(posts=(_BACK_SPAN_POST,)).result is Result.NOT_APPLICABLE
 
 
 def test_a_deck_that_does_not_cantilever_is_out_of_scope_entirely() -> None:
-    assert _findings(overhang_in=0.0, posts=(_TIP_POST, _BACK_SPAN_POST)) == []
+    assert _one(overhang_in=0.0, posts=(_TIP_POST, _BACK_SPAN_POST)).result is Result.NOT_APPLICABLE
 
 
 def test_a_post_bearing_on_something_else_is_not_carried_by_this_deck() -> None:
     stray = _post("PT-ELSEWHERE", 8.0, _TIP_FT, supported_by="W-N")
-    assert _findings(posts=(stray,)) == []
+    assert _one(posts=(stray,)).result is Result.NOT_APPLICABLE
 
 
 def test_two_posts_on_the_overhang_are_two_findings() -> None:
@@ -260,7 +260,7 @@ def test_the_check_is_registered_in_the_structural_tier() -> None:
         check_id for check_id, _fn in registered(Tier.STRUCTURAL)}
 
 
-def test_catlin_now_reports_nothing_because_no_post_stands_on_a_deck(catlin_findings):
+def test_catlin_is_not_applicable_because_no_post_stands_on_a_deck(catlin_findings):
     """Catlin used to be this check's one real subject; since 2026-09-14 it has none.
 
     Two conditions have gone, eleven days apart, and the order matters because the second is
@@ -292,4 +292,4 @@ def test_catlin_now_reports_nothing_because_no_post_stands_on_a_deck(catlin_find
     ``test_the_check_is_registered_in_the_structural_tier`` above is the other half of that
     pair, and the synthetic fixtures are what keep every arm of the contract exercised.
     """
-    assert [f.message for f in catlin_findings] == []
+    assert [f.result for f in catlin_findings] == [Result.NOT_APPLICABLE]

@@ -1,10 +1,11 @@
 """Shared Finding constructors for the checks tiers.
 
-One place builds each of the four ``Finding(...)`` shapes below; every check module under
+One place builds each of the ``Finding(...)`` shapes below; every check module under
 ``checks/``, ``resolve/``, and ``source/`` calls in here instead of hand-rolling its own
-``_pass``/``_fail``/``_unknown``/``_advisory`` trio.
+``_pass``/``_fail``/``_unknown``/``_advisory`` set.
 
-Four shapes cover every call site found in the tree:
+When a finding is a FAIL and when it is only a recommendation is decided in
+:class:`typehaus.findings.Result`, once. The shapes:
 
 * ``passed``   — WARN severity, PASS result. A check succeeded; WARN is the general
   severity for check output, reserved severity ERROR is for hard blockers only.
@@ -15,15 +16,17 @@ Four shapes cover every call site found in the tree:
 * ``not_applicable`` — WARN severity, NOT_APPLICABLE result, message auto-prefixed
   "N/A — ". A *verdict*, not a gap: the condition this rule governs does not exist in this
   building. It must be earned from positive evidence of absence — see :class:`Result`.
-* ``advisory`` — the general form, for the handful of call sites that need a result/severity
-  combination the three named helpers don't cover (most commonly WARN severity paired with
-  a FAIL result: an advisory finding that should show up as a failure without tripping the
-  permit gate, which keys off ERROR severity alone).
+* ``none_found`` — ``not_applicable`` where the plan drew what the rule reads, else ``unknown``.
+* ``defect``   — WARN severity, FAIL result. Something is wrong and ``haus check`` fails, but
+  the rule does not stop the permit by itself.
+* ``recommendation`` — WARN severity, ADVISORY result. Advice the house does not take.
+* ``advisory`` — the general form, for a call site that computes its result or needs a ``fix``
+  on a verdict whose named helper takes none.
 
 The actual implementation lives in :mod:`typehaus.findings` (see the comment there) — this
 module exists so every checks-tier module can import these from a stable, checks-flavored
 path without needing to know that. ``resolve/`` and ``source/`` modules that need the same
-four import straight from :mod:`typehaus.findings`, because importing this module (a
+helpers import straight from :mod:`typehaus.findings`, because importing this module (a
 submodule of ``typehaus.checks``, whose package ``__init__`` eagerly imports the entire
 checks tree) from a module the checks tree itself imports would be a circular import — this
 package is the leaf side of the checks -> resolve dependency, never the other way.
@@ -39,11 +42,13 @@ from typehaus.findings import (
     Result,
     Severity,
     advisory,
-    advisory_fail,
     by_result,
+    defect,
     failed,
+    none_found,
     not_applicable,
     passed,
+    recommendation,
     unknown,
 )
 
@@ -189,5 +194,6 @@ def _deferred(record, cid: str, item: str, msg: str, tags: tuple[str, ...],
     )
 
 
-__all__ = ["Authority", "advisory", "advisory_fail", "by_result", "engineered", "failed",
-           "not_applicable", "passed", "structural_advisory", "unknown"]
+__all__ = ["Authority", "advisory", "by_result", "defect", "engineered", "failed",
+           "none_found", "not_applicable", "passed", "recommendation", "structural_advisory",
+           "unknown"]

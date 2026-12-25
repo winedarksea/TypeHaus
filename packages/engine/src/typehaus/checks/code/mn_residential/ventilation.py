@@ -17,6 +17,7 @@ from typehaus.checks.code.mn_residential._common import (
     _pass,
     _room_windows,
     _unknown,
+    no_such_room,
 )
 from typehaus.checks.code.mn_residential.whole_house_ventilation import whole_house_summary
 from typehaus.checks.registry import CheckContext, Tier, check
@@ -291,7 +292,13 @@ def habitable_light_and_ventilation(ctx: CheckContext) -> list[Finding]:
             out.append(_pass(cid, f"{room.tag}: {glazed_sf:.1f} sf glazing / "
                              f"{openable_sf:.1f} sf openable on {floor_phrase}",
                              code))
-    return out
+    if out:
+        return out
+    lost = sorted(e.tag for e in ctx.plan.all_elements()
+                  if e.element_kind == "Room" and e.occupancy in _HABITABLE)
+    if lost:
+        return [_unknown(cid, f"{', '.join(lost)} did not resolve", tuple(lost), code)]
+    return [no_such_room(ctx, cid, "habitable", code)]
 
 
 @dataclass(frozen=True)

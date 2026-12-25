@@ -16,7 +16,7 @@ from __future__ import annotations
 from shapely.geometry import Point, Polygon
 
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.findings import Finding, Result, advisory, not_applicable, passed, unknown
+from typehaus.findings import Finding, not_applicable, passed, recommendation, unknown
 from typehaus.model.enums import DoorOperation
 from typehaus.resolve.door_product_spec import house_trim_standard
 from typehaus.resolve.door_undercut import realized_undercut
@@ -177,9 +177,9 @@ def _grade(zones: _Zones, zone: str, members: list[str], limit: float,
         best = widths * widest_m / _IN
         at_max = (f"; at the house's {widest_m / _IN:.2f}\" maximum undercut {best:.1f} in2 "
                   f"holds {_pressure_pa(abs(net), best):.1f} Pa")
-    return advisory(_CID, f"ADVISORY — {held}, over {limit:g} Pa; it needs {need:.0f} in2 of "
-                          f"free area{at_max}", tags, Result.ADVISORY,
-                    fix="add a transfer grille or jump duct, or a return in the room")
+    return recommendation(_CID, f"ADVISORY — {held}, over {limit:g} Pa; it needs {need:.0f} in2 of "
+                                f"free area{at_max}", tags,
+                          fix="add a transfer grille or jump duct, or a return in the room")
 
 
 @check(Tier.ADVISORY, _CID)

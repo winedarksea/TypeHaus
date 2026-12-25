@@ -10,7 +10,7 @@ does not.
 
 from __future__ import annotations
 
-from typehaus.checks._authoring import advisory_fail
+from typehaus.checks._authoring import defect
 from typehaus.checks._authoring import passed as _pass
 from typehaus.checks._authoring import unknown as _unknown
 from typehaus.checks.registry import CheckContext, Tier, check
@@ -18,7 +18,6 @@ from typehaus.findings import Finding
 from typehaus.model.enums import DeviceKind, Service
 
 
-# Every red here is ``advisory_fail`` (WARN + FAIL): advisory, never a permit blocker.
 @check(Tier.ADVISORY, "electrical.data_reachability")
 def data_reachability(ctx: CheckContext) -> list[Finding]:
     """Every data device is served by a data raceway, and every data raceway reaches the head end.
@@ -39,9 +38,9 @@ def data_reachability(ctx: CheckContext) -> list[Finding]:
     if not devices and not runs:
         return [_unknown(cid, "no structured cabling modeled")]
     if not runs:
-        return [advisory_fail(cid, f"{len(devices)} data device(s) but no data raceway carries "
-                                   "them — every drop is undrawn",
-                              tuple(sorted(d.tag for d in devices)))]
+        return [defect(cid, f"{len(devices)} data device(s) but no data raceway carries "
+                            "them — every drop is undrawn",
+                       tuple(sorted(d.tag for d in devices)))]
 
     served = {run.to_ref for run in runs if run.to_ref}
     heads = [device for device in devices if device.tag not in served]
@@ -55,12 +54,12 @@ def data_reachability(ctx: CheckContext) -> list[Finding]:
             out.append(_pass(cid, f"data device {device.tag} is the head end — the raceways "
                                   "originate here", (device.tag,)))
         else:
-            out.append(advisory_fail(cid, f"data device {device.tag} is not the to_ref of any data "
-                                          "raceway — it has no pathway back to the head end",
-                                     (device.tag,)))
+            out.append(defect(cid, f"data device {device.tag} is not the to_ref of any data "
+                                   "raceway — it has no pathway back to the head end",
+                              (device.tag,)))
 
     if len(heads) > 1:
-        out.append(advisory_fail(
+        out.append(defect(
             cid, "more than one head end — these data devices are served by no "
                  f"raceway: {', '.join(sorted(d.tag for d in heads))}",
             tuple(sorted(d.tag for d in heads))))
@@ -79,7 +78,7 @@ def data_reachability(ctx: CheckContext) -> list[Finding]:
                 remaining.remove(run)
                 progressed = True
     for run in sorted(remaining, key=lambda r: r.tag):
-        out.append(advisory_fail(
+        out.append(defect(
             cid, f"data raceway {run.tag} starts at {run.from_ref or '(nothing)'}, "
                  "which is not reachable from the head end", (run.tag,)))
     for run in sorted((r for r in runs if r not in remaining), key=lambda r: r.tag):

@@ -79,7 +79,7 @@ from typing import Any
 
 from shapely.geometry import LineString, MultiLineString, Point, Polygon
 
-from typehaus.checks._authoring import advisory, passed, unknown
+from typehaus.checks._authoring import defect, passed, unknown
 from typehaus.checks.mep.routing import VOID_BUFFER_M
 from typehaus.checks.mep.routing_geometry import M_TO_FT, run_polylines, wall_cover
 from typehaus.checks.mep.routing_terminals import (
@@ -341,11 +341,11 @@ def run_in_finished_volume(ctx: CheckContext) -> list[Finding]:
             continue
         if intrusion_in < rules.ceiling_intrusion_in:
             continue
-        out.append(advisory(
+        out.append(defect(
             cid,
             f"run {tag} hangs {intrusion_in:.1f}\" below {room}'s finished ceiling for "
             f"{exposure_ft:.2f} ft — that is inside the room, not above it",
-            (tag, room), Result.FAIL,
+            (tag, room),
             fix="reroute it out of the room, take it into a wall, author a Soffit that "
                 "boxes it out. Dropping the room's whole ceiling to hide one corridor is "
                 "not the same fix: clear height is read by lighting, code.R305 and the "
@@ -356,11 +356,11 @@ def run_in_finished_volume(ctx: CheckContext) -> list[Finding]:
 
     for (tag, room), (length_ft, depth_in, board) in sorted(
             board_rows(ctx, runs, vertical_radii, rules.min_ceiling_exposure_ft).items()):
-        out.append(advisory(
+        out.append(defect(
             cid,
             f"run {tag} lies {depth_in:.2f}\" into {room}'s ceiling board ({board}) "
             f"for {length_ft:.2f} ft — a run goes above the board or below it, never in it",
-            (tag, room), Result.FAIL,
+            (tag, room),
             fix="lift it into the bay above the board or drop it clear below the face; an "
                 "exposed_services room still hangs its runs below the board"))
 
@@ -368,13 +368,13 @@ def run_in_finished_volume(ctx: CheckContext) -> list[Finding]:
     for (tag, room), (exposure_ft, intrusion_in) in sorted(low.items()):
         if exposure_ft < rules.min_ceiling_exposure_ft:
             continue
-        out.append(advisory(
+        out.append(defect(
             cid,
             f"run {tag} hangs {intrusion_in:.1f}\" below the {head_label} headroom line "
             f"in {room} for {exposure_ft:.2f} ft — {room}'s services are deliberately "
             "exposed, but this one is in the way of somebody's head, which is a different "
             "question",
-            (tag, room), Result.FAIL,
+            (tag, room),
             fix="lift it, reroute it, or box THIS run out. Declaring the ceiling open is "
                 "not an answer to head height: code.R305_ceiling_height measures the "
                 "structure overhead and never sees a run"))

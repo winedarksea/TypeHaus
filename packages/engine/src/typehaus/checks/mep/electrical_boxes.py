@@ -31,15 +31,7 @@ from __future__ import annotations
 from typing import Any, NamedTuple
 
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.findings import (
-    Finding,
-    Result,
-    advisory,
-    failed,
-    not_applicable,
-    passed,
-    unknown,
-)
+from typehaus.findings import Finding, failed, not_applicable, passed, recommendation, unknown
 from typehaus.model.ampacity import adjustment_factor, nm_ampacity
 from typehaus.model.circuit_neutral import device_has_neutral
 from typehaus.model.electrical import METAL_BOX_VOLUME_IN3
@@ -312,10 +304,10 @@ def nm_sleeve_reach(ctx: CheckContext) -> list[Finding]:
             out.append(passed(_REACH, f"{run.tag} sleeves the NM from the box to the ceiling",
                               tags, code=_REACH_CODE))
             continue
-        out.append(advisory(
+        out.append(recommendation(
             _REACH, f"{run.tag} stops under {run.stops_under}, "
                     f"{run.unsleeved_m / M_PER_IN:.1f}\" short of the ceiling: the NM above is "
-                    "off the sleeve", (*tags, run.stops_under), Result.ADVISORY,
+                    "off the sleeve", (*tags, run.stops_under),
             code=_REACH_CODE, fix=f"offset the sleeve around {run.stops_under}, or confirm on "
                                   "site that the run shields the NM"))
     return out

@@ -124,7 +124,7 @@ def _outbuildings(ctx: CheckContext, code: str, standard) -> list[Finding]:
         found = sorted(o.tag for o in ctx.model.canvas_objects
                        if ctx.plan.building_of(o.storey) == bldg
                        and getattr(types.get(o.type_ref or ""), "spd_class", None) in ("1", "2"))
-        result = Result.PASS if found else Result.FAIL
+        result = Result.PASS if found else Result.ADVISORY
         said = f"SPD in {bldg}: {', '.join(found)}" if found else \
             f"{bldg} is fed by {len(circuits)} circuits and has no SPD"
         out.append(_f(SPD_CID, result, said, found, code))
@@ -160,7 +160,7 @@ def single_point_entry(ctx: CheckContext) -> list[Finding]:
                 problems.append(f"{obj.tag} is {gap / _FT:.1f} ft from IBT {ibt.tag}")
         tags = (meter.tag, end, ibt.tag, run.tag)
         if problems:
-            out.append(_f(ENTRY_CID, Result.FAIL, "; ".join(problems), tags, code,
+            out.append(_f(ENTRY_CID, Result.ADVISORY, "; ".join(problems), tags, code,
                           fix="bring power and data in on one wall beside the IBT"))
         else:
             out.append(_f(ENTRY_CID, Result.PASS, f"{meter.tag} and {end} enter "
@@ -215,7 +215,7 @@ def lightning_ready(ctx: CheckContext) -> list[Finding]:
 def _corners(ctx: CheckContext, g, terms: list, code: str) -> Finding:
     tags = tuple(e.tag for e in terms)
     if len(terms) < 2:
-        return _f(LPS_CID, Result.FAIL, f"{len(terms)} lightning terminal(s); two at opposite "
+        return _f(LPS_CID, Result.ADVISORY, f"{len(terms)} lightning terminal(s); two at opposite "
                   "corners are the goal", tags, code)
     if any(e.tag not in g.root_system for e in terms):
         return _f(LPS_CID, Result.FAIL, "the terminals are not on one counterpoise with the "
@@ -234,7 +234,7 @@ def _corners(ctx: CheckContext, g, terms: list, code: str) -> Finding:
     diagonal = any(qa[0] != qb[0] and qa[1] != qb[1]
                    for a, qa in quad.items() for b, qb in quad.items() if a < b)
     if not diagonal:
-        return _f(LPS_CID, Result.FAIL, "no two terminals sit at diagonally opposite corners",
+        return _f(LPS_CID, Result.ADVISORY, "no two terminals sit at diagonally opposite corners",
                   tags, code)
     return _f(LPS_CID, Result.PASS, f"terminals {', '.join(tags)} at opposite corners on the "
               "service's counterpoise", tags, code)

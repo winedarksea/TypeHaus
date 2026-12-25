@@ -7,8 +7,8 @@ rather than being copied three ways.
 
 from __future__ import annotations
 
-from typehaus.checks._authoring import advisory, not_applicable, unknown
-from typehaus.findings import Finding, Result
+from typehaus.checks._authoring import not_applicable, unknown
+from typehaus.findings import Finding
 from typehaus.model.enums import Service
 
 _M_TO_FT = 3.280839895
@@ -19,15 +19,6 @@ _M_TO_FT = 3.280839895
 #: are complements of each other and must agree exactly about which segments exist, so the
 #: tolerance is one constant rather than two literals.
 VERTICAL_PLAN_FT = 1e-6
-
-
-def _advisory_fail(cid: str, msg: str, tags: tuple[str, ...],
-                   code: str | None = None) -> Finding:
-    # Advisory findings never carry ERROR severity — that severity is reserved for
-    # hard blockers, and permit.py's integrity gate treats any ERROR as a permit-set
-    # blocker regardless of check_id.
-    return advisory(cid, msg, tags, Result.FAIL, code=code)
-
 
 
 _DRAIN = (frozenset({Service.DRAIN}), frozenset({"drain"}), "drainage")

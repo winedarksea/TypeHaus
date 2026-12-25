@@ -40,6 +40,7 @@ from dataclasses import dataclass
 
 from typehaus.checks._authoring import unknown
 from typehaus.checks.registry import CheckContext, Tier, check
+from typehaus.checks.structural.slab_floors import no_floor_has
 from typehaus.findings import Finding, Result, Severity
 from typehaus.model.enums import ConnectorKind
 from typehaus.model.floors import FloorSystem
@@ -281,8 +282,6 @@ def _mitigations(ctx: CheckContext, deck: _Cantilever,
 def cantilever_point_load(ctx: CheckContext) -> list[Finding]:
     """A Post bearing on a cantilevered FloorSystem's overhang — never a silent pass."""
     decks = _cantilevered_decks(ctx)
-    if not decks:
-        return []  # nothing overhangs — there is no band for a post to stand on
     posts = [e for e in ctx.plan.all_elements() if isinstance(e, Post)]
     out: list[Finding] = []
     for deck in decks:
@@ -329,4 +328,5 @@ def cantilever_point_load(ctx: CheckContext) -> list[Finding]:
                 element_tags, Result.UNKNOWN,
                 fix_hint="an engineered check of the reinforced cluster would close this",
             ))
-    return out
+    return out or [no_floor_has(ctx, "structural.cantilever_point_load",
+                                "no post stands on a floor's cantilever")]

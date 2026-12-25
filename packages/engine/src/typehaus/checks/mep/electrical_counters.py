@@ -29,13 +29,13 @@ from __future__ import annotations
 import math
 from collections import defaultdict
 
-from typehaus.checks._authoring import advisory
+from typehaus.checks._authoring import defect
 from typehaus.checks._authoring import not_applicable as _na
 from typehaus.checks._authoring import passed as _pass
 from typehaus.checks._authoring import unknown as _unknown
 from typehaus.checks.mep.electrical_wall_space import floor_line_ring
 from typehaus.checks.registry import CheckContext
-from typehaus.findings import Finding, Result
+from typehaus.findings import Finding
 from typehaus.model.enums import Occupancy
 from typehaus.model.fixture_class import FixtureClass
 from typehaus.model.nec import NEC, mark
@@ -279,10 +279,10 @@ def counter_findings(ctx: CheckContext, cid: str) -> list[Finding]:
         for element, obj, _s, top, ctag in nearby:  # (C)(4)
             device_top = obj.body_z1_m or obj.z_m
             if element.kind.value in _KIND_ALL and obj.z_m < top and device_top > top - _BELOW_M:
-                out.append(advisory(
+                out.append(defect(
                     cid, f"{obj.tag} sits {(top - device_top) / _IN:.0f}\" below {ctag}'s top; "
                          f"NEC {NEC.BELOW_COUNTERTOP} keeps a receptacle 24\" or more below the "
-                         "countertop", (obj.tag, ctag), Result.FAIL))
+                         "countertop", (obj.tag, ctag)))
         gaps, lacking, windows = {}, {}, {}
         for space in spaces:
             if space[1] - space[0] < _MIN_SPACE_M:
@@ -314,20 +314,20 @@ def counter_findings(ctx: CheckContext, cid: str) -> list[Finding]:
                                  tuple(names)))
                 continue
             if not found:
-                out.append(advisory(
+                out.append(defect(
                     cid, f"{label} ({where}): glass at the counter ({', '.join(glazing)}) but "
                          f"Ex 2 is not met: {'; '.join(lacks)} ({mark(NEC.WALL_COUNTERTOP)})",
-                    (*names, *glazing), Result.FAIL))
+                    (*names, *glazing)))
                 continue
             glo, ghi = max(found, key=lambda g: g[1] - g[0])
             gx, gy = room_perimeter.point_at(ring, (glo + ghi) / 2)
             near = [r for s, r in reasons if lo - _REACH_M <= s <= hi + _REACH_M]
-            out.append(advisory(
+            out.append(defect(
                 cid, f"{label} ({where}): {(ghi - glo) / _IN:.0f}\" of wall line near "
                      f"({gx / 0.3048:.1f}', {gy / 0.3048:.1f}') is more than 24\" from a counter "
                      f"receptacle ({mark(NEC.WALL_COUNTERTOP)})"
                      + (f"; not counted: {'; '.join(near)}" if near else ""),
-                tuple(names), Result.FAIL))
+                tuple(names)))
     if not out:
         out.append(_na(cid, "every kitchen-area counter stands clear of the walls (an island "
                             "or peninsula is electrical.island_receptacle's), so no wall "

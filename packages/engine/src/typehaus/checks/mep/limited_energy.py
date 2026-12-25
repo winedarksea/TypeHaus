@@ -21,10 +21,10 @@ bundle, support or spa shell is modelled (``docs/code-notes/nec-2026-paraphrase-
 
 from __future__ import annotations
 
-from typehaus.checks._authoring import advisory, not_applicable, passed, unknown
+from typehaus.checks._authoring import not_applicable, passed, recommendation, unknown
 from typehaus.checks.mep.conduit_burial import reaches
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.findings import Finding, Result
+from typehaus.findings import Finding
 from typehaus.model.nec import NEC, cite
 
 _CID = "electrical.limited_energy_wiring"
@@ -44,11 +44,11 @@ def limited_energy_wiring(ctx: CheckContext) -> list[Finding]:
     out: list[Finding] = []
     mixed = [r for r in runs if r.circuits]
     for run in mixed:
-        out.append(advisory(
+        out.append(recommendation(
             _CID, f"ADVISORY — {run.tag} is a {run.service} raceway that names power circuit(s) "
                   f"{', '.join(run.circuits)}: limited-energy cable may not share a raceway with "
                   "power conductors (722.15(A)) unless a barrier, or power solely for the "
-                  "equipment at 1/4 in. (722.15(B), (D))", (run.tag,), Result.ADVISORY,
+                  "equipment at 1/4 in. (722.15(B), (D))", (run.tag,),
             code=sep, fix="give the power circuit its own raceway"))
     clean = tuple(sorted(r.tag for r in runs if not r.circuits))
     if clean:
@@ -71,9 +71,9 @@ def limited_energy_wiring(ctx: CheckContext) -> list[Finding]:
                   "every cable in them is listed for wet locations by its datasheet "
                   f"(722.2(B)): {'; '.join(names)}", listed, code=wet_code))
     if dry:
-        out.append(advisory(
+        out.append(recommendation(
             _CID, f"ADVISORY — {', '.join(dry)} run outdoors and carry cable not listed for "
-                  "wet locations (722.2(B))", dry, Result.ADVISORY, code=wet_code,
+                  "wet locations (722.2(B))", dry, code=wet_code,
             fix="use wet-listed or metal-sheathed cable"))
     if bare:
         out.append(unknown(
@@ -86,10 +86,10 @@ def limited_energy_wiring(ctx: CheckContext) -> list[Finding]:
                           and c.outside_diameter is not None
                           and c.outside_diameter.meters > _LIMITED_USE_MAX_M))
     if wide_x:
-        out.append(advisory(
+        out.append(recommendation(
             _CID, f"ADVISORY — {', '.join(wide_x)} carry limited-use (X) cable 1/4 in. or more "
-                  "in diameter, which a dwelling does not permit (722.131(L))", wide_x,
-            Result.ADVISORY, code=cite(NEC.COMMS_DWELLING), fix="use CM, CMR or CMP cable"))
+                  "in diameter, which a dwelling does not permit (722.131(L))",
+            wide_x, code=cite(NEC.COMMS_DWELLING), fix="use CM, CMR or CMP cable"))
     if unplaced:
         out.append(unknown(
             _CID, f"{len(unplaced)} limited-energy raceways author no z, so whether they leave "

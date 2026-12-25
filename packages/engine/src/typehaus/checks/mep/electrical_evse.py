@@ -14,9 +14,9 @@ indoor floor (a room holds it) or 24 in. above outdoor grade.
 
 from __future__ import annotations
 
-from typehaus.checks._authoring import advisory, failed, not_applicable, passed, unknown
+from typehaus.checks._authoring import failed, not_applicable, passed, recommendation, unknown
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.findings import Finding, Result
+from typehaus.findings import Finding
 from typehaus.model.nec import NEC, cite
 
 _CID = "electrical.evse_circuit"
@@ -70,10 +70,10 @@ def evse_circuit(ctx: CheckContext) -> list[Finding]:
         else:
             out.append(not_applicable(_CID, f"{circuit.tag} feeds no receptacle (hardwired)",
                                       tags, code=cite(NEC.EVSE_RECEPTACLE_GFCI)))
-            out.append(advisory(
+            out.append(recommendation(
                 _CID, f"{circuit.tag}: its breaker in {circuit.panel_ref} is the only "
                       "disconnect modelled; if it is remote from the EVSE, a plaque on the "
-                      "unit must say where", tags, Result.ADVISORY,
+                      "unit must say where", tags,
                 code=cite(NEC.EVSE_DISCONNECT)))
     out.extend(_coupling_height(ctx))
     return out

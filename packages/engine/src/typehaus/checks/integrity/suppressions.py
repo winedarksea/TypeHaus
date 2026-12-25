@@ -6,7 +6,7 @@ from difflib import get_close_matches
 
 from typehaus.checks.registry import CheckContext, Tier, check, registered
 from typehaus.checks.unregistered_ids import UNREGISTERED_IDS
-from typehaus.findings import Finding, advisory_fail
+from typehaus.findings import Finding, defect
 
 
 @check(Tier.INTEGRITY, "integrity.unknown_suppression")
@@ -19,7 +19,7 @@ def unknown_suppression(ctx: CheckContext) -> list[Finding]:
         if check_id in known:
             continue
         close = get_close_matches(check_id, known, n=1)
-        findings.append(advisory_fail(
+        findings.append(defect(
             "integrity.unknown_suppression",
             f"preferences.toml [checks] suppress names {entry!r}, and no check has that id, "
             "so it hides nothing",

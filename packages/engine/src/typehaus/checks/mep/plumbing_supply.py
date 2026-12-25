@@ -9,12 +9,12 @@ share lives in ``plumbing_concrete``.
 from __future__ import annotations
 
 from typehaus.checks._authoring import failed as _fail
+from typehaus.checks._authoring import not_applicable as _na
 from typehaus.checks._authoring import passed as _pass
 from typehaus.checks._authoring import unknown as _unknown
-from typehaus.checks.mep.plumbing_common import _advisory_fail
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.checks.soil import governing_frost_depth_in
-from typehaus.findings import Finding
+from typehaus.findings import Finding, defect, recommendation
 from typehaus.model.enums import PipeAccessoryKind, PipeSystem, Service
 from typehaus.model.fixture_class import HYDRANTS
 from typehaus.model.placeable_symbols.symbol_classes import fixture_class
@@ -64,7 +64,7 @@ def hydrant_freeze_depth(ctx: CheckContext) -> list[Finding]:
              and fixture_class(types[element.type_ref]) in HYDRANTS)
     ]
     if not hydrants:
-        return []
+        return [_na(cid, "no hydrant is placed", code=_HYDRANT_CODE)]
 
     site_grade = ctx.plan.project.site.grade
     if site_grade is None:
@@ -172,7 +172,7 @@ def hydrant_freeze_depth(ctx: CheckContext) -> list[Finding]:
                 label for label, found in (("an interior shutoff", shutoffs),
                                            ("a hose-bib vacuum breaker", breakers))
                 if not found)
-            out.append(_advisory_fail(
+            out.append(defect(
                 cid, f"{hydrant.tag} has no {missing} authored as a PipeAccessory — it can "
                      "neither be isolated nor scheduled",
                 (hydrant.tag,), code=_HYDRANT_CODE))
@@ -309,7 +309,9 @@ def pipe_material_preference(ctx: CheckContext) -> list[Finding]:
             have = f"{(run.finish + ' ') if run.finish else ''}{run.material or 'unstated'}"
             want = want_material if not finish_applies else (
                 f"{(want_finish + ' ') if want_finish else ''}{want_material}")
-            out.append(_advisory_fail(
+            # An unstated material is missing from the bill; a stated one is the house's choice.
+            grade = recommendation if run.material else defect
+            out.append(grade(
                 cid, f"{run.tag} runs exposed under the cast deck {host} and is {have}; "
                      f"the house's rule for supply pipe on concrete is {want} "
                      "(preferences.toml [plumbing])",
@@ -340,7 +342,7 @@ def exterior_hydrant_protection(ctx: CheckContext) -> list[Finding]:
         feeds = [run for run in ctx.model.pipe_runs if hydrant in run.serves]
         insulated = [run.tag for run in feeds if run.insulation]
         if not insulated:
-            out.append(_advisory_fail(
+            out.append(defect(
                 cid, f"wall hydrant {hydrant} crosses the envelope at "
                      f"{', '.join(sorted(s.tag for s in seals))} and no run serving it "
                      "authors insulation — an uninsulated metal barrel through the "
@@ -349,7 +351,7 @@ def exterior_hydrant_protection(ctx: CheckContext) -> list[Finding]:
             continue
         kit = sorted({part for seal in seals for part in seal.install_parts})
         if not kit:
-            out.append(_advisory_fail(
+            out.append(defect(
                 cid, f"wall hydrant {hydrant}'s penetration seal "
                      f"{sorted(s.tag for s in seals)[0]} lists no install parts — the "
                      "gasket, mounting bracket and closed-cell foam are what make the "
@@ -364,7 +366,7 @@ def exterior_hydrant_protection(ctx: CheckContext) -> list[Finding]:
         bare = next((s for s in sleeves if not (s.seal and s.insulation)), None)
         if bare is not None:
             missing = "seal" if not bare.seal else "insulation"
-            out.append(_advisory_fail(
+            out.append(defect(
                 cid, f"wall hydrant {hydrant}'s sleeve {bare.tag} states no {missing} — a "
                      "sleeve through the envelope is sealed to its air/water control layer "
                      "and insulated in its annulus, or it is a cold, leaky hole",

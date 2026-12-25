@@ -787,7 +787,8 @@ def test_every_credited_egress_window_is_in_an_exterior_wall(catlin_ctx,
 def test_catlin_window_openings_follow_their_walls_framing_module(catlin_check_report):
     report = catlin_check_report()
     findings = [finding for finding in report.findings
-                if finding.check_id == "structural.window_framing_module"]
+                if finding.check_id == "structural.window_framing_module"
+                and finding.result is not Result.PASS]
     # No exceptions, and that is the point of the assertion: the exterior assembly takes its
     # stud module from the layout line rather than from each wall's own start node, so a wall
     # segment laying out from a node that happens to sit off 16" no longer throws its window
@@ -839,7 +840,7 @@ def test_south_living_windows_stack_under_study_without_cutting_bracing(
     assert any(f.check_id == "code.R308_4_safety_glazing"
                and f.result is Result.PASS and restored.tag in f.message for f in findings)
     assert not [f.message for f in findings
-                if f.result is Result.FAIL and f.check_id in (
+                if f.result in (Result.FAIL, Result.ADVISORY) and f.check_id in (
                     "structural.window_framing_module", "structural.braced_wall_panels",
                     "structural.braced_wall_panel_rules")]
 
@@ -929,7 +930,7 @@ def test_the_attic_south_juliet_pair_straddles_the_ridge_at_full_unclipped_heigh
     assert not offenders, [finding.message for finding in offenders]
     advisories = [finding for finding in report.findings
                   if finding.check_id == "structural.window_framing_module"
-                  and finding.result is Result.FAIL
+                  and finding.result is Result.ADVISORY
                   and ("WIN-A-S-JUL-W" in finding.message or "WIN-A-S-JUL-E" in finding.message)]
     assert not advisories, [finding.message for finding in advisories]
 
@@ -958,7 +959,7 @@ def _framing_offenders(report, tags):
             if finding.check_id in ("structural.window_framing_module",
                                     "integrity.opening_fits",
                                     "code.R308_4_safety_glazing")
-            and finding.result is Result.FAIL
+            and finding.result in (Result.FAIL, Result.ADVISORY)
             and any(tag in finding.message for tag in tags)]
 
 

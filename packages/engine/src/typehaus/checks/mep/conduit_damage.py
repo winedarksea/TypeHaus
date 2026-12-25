@@ -20,10 +20,10 @@ from __future__ import annotations
 
 from shapely.geometry import Point, Polygon
 
-from typehaus.checks._authoring import advisory, not_applicable, passed, unknown
+from typehaus.checks._authoring import not_applicable, passed, recommendation, unknown
 from typehaus.checks.mep.conduit_burial import reaches
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.findings import Finding, Result
+from typehaus.findings import Finding
 from typehaus.model.nec import NEC, cite
 from typehaus.resolve.pipe_sections import raceway_outside_diameter_m
 
@@ -86,8 +86,8 @@ def _roof_decking(ctx: CheckContext) -> list[Finding]:
         if gap >= ROOF_DECK_CLEAR_IN:
             out.append(passed(DAMAGE_CID, msg, (tag,), code=code))
         else:
-            out.append(advisory(DAMAGE_CID, "ADVISORY - " + msg, (tag,), Result.ADVISORY,
-                                code=code, fix="lower the raceway or box it in concrete"))
+            out.append(recommendation(DAMAGE_CID, "ADVISORY - " + msg, (tag,),
+                                      code=code, fix="lower the raceway or box it in concrete"))
     return out
 
 
@@ -135,10 +135,10 @@ def raceway_condensation(ctx: CheckContext) -> list[Finding]:
             out.append(passed(CONDENSATION_CID, crossing_text + f"; sealed at its {where} with "
                               f"{authored.sealant}", (run.tag,), code=code))
         else:
-            out.append(advisory(
+            out.append(recommendation(
                 CONDENSATION_CID, "ADVISORY - " + crossing_text + f"; sealed only at its "
                 f"{' and '.join(sealed)}, which lies outside every building: warm air still "
-                "reaches the cold section", (run.tag,), Result.ADVISORY, code=code,
+                "reaches the cold section", (run.tag,), code=code,
                 fix="seal the end inside the building"))
     return out
 

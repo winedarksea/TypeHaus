@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from typehaus.checks._authoring import passed as _pass
 from typehaus.checks._authoring import unknown as _unknown
-from typehaus.checks.mep.electrical import _HABITABLE, _warn_fail
+from typehaus.checks.mep.electrical import _HABITABLE
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.findings import Finding
+from typehaus.findings import Finding, defect
 from typehaus.model.electrical import luminaire_types
 from typehaus.model.enums import Occupancy
 from typehaus.model.nec import NEC
@@ -53,8 +53,8 @@ def room_lighting(ctx: CheckContext) -> list[Finding]:
                                 if not present)
             label = "habitable room" if habitable else (
                 f"{room.occupancy.value} room (NEC {NEC.STORAGE_EQUIPMENT_LIGHTING})")
-            out.append(_warn_fail(cid, f"{label} {room.tag} is missing: {missing}",
-                                  (room.tag,)))
+            out.append(defect(cid, f"{label} {room.tag} is missing: {missing}",
+                              (room.tag,)))
     return out
 
 

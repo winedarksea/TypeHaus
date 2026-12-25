@@ -12,10 +12,10 @@ stage of the drawing set, which is a note to the author and not a permit blocker
 
 from __future__ import annotations
 
-from typehaus.checks._authoring import advisory, not_applicable
+from typehaus.checks._authoring import defect, not_applicable
 from typehaus.checks._authoring import passed as _pass
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.findings import Finding, Result
+from typehaus.findings import Finding
 from typehaus.model.landscape import RainGarden
 from typehaus.model.mep import Sump
 from typehaus.model.stormwater import AreaDrain
@@ -31,12 +31,6 @@ def _is_receiver(element) -> bool:
     if isinstance(element, Downspout):
         return bool(element.discharge_ref)
     return isinstance(element, AreaDrain)
-
-
-def _advisory_fail(cid: str, msg: str, tags: tuple[str, ...]) -> Finding:
-    # Advisory findings never carry ERROR severity — that is reserved for hard blockers, and
-    # the permit integrity gate treats any ERROR as one regardless of check_id.
-    return advisory(cid, msg, tags, Result.FAIL)
 
 
 def _elements(ctx: CheckContext):
@@ -92,19 +86,19 @@ def downspout_ref(ctx: CheckContext) -> list[Finding]:
             # names a downspout while the field naming one is empty is exactly the gutter
             # that sloped to a leader nobody had authored.
             if "downspout" in (run.slope or "").lower():
-                out.append(_advisory_fail(
+                out.append(defect(
                     cid, f"gutter {tag} slopes to a downspout in its note ({run.slope!r}) "
                          f"but names none in downspout_ref", (tag,)))
             continue
         for ref in refs:
             if ref not in leaders:
-                out.append(_advisory_fail(
+                out.append(defect(
                     cid, f"gutter {tag} falls to downspout {ref!r}, which no element declares",
                     (tag,)))
 
     for leader in leaders.values():
         if leader.gutter_ref is not None and leader.gutter_ref not in hosts:
-            out.append(_advisory_fail(
+            out.append(defect(
                 cid, f"downspout {leader.tag} drains gutter {leader.gutter_ref!r}, which is "
                      f"neither an authored Gutter nor a roof with an eave gutter",
                 (leader.tag,)))
@@ -145,19 +139,19 @@ def discharge_consistency(ctx: CheckContext) -> list[Finding]:
             return
         if text.lower() == SOAKAWAY_KEYWORD:
             if not soakaway_ok:
-                out.append(_advisory_fail(
+                out.append(defect(
                     cid, f"{owner_tag} discharges to {SOAKAWAY_KEYWORD!r}, which only a "
                          f"bed with its own soakaway course can say", (owner_tag,)))
             return
         if text.lower() == "sump":
             if not sumps:
-                out.append(_advisory_fail(
+                out.append(defect(
                     cid, f"{owner_tag} discharges to a sump, but the plan has none",
                     (owner_tag,)))
             return
         # Anything else that looks like a tag has to resolve; free-text prose does not.
         if text.upper() == text and "-" in text and text not in receivers:
-            out.append(_advisory_fail(
+            out.append(defect(
                 cid, f"{owner_tag} discharges to {text!r}, which no element declares",
                 (owner_tag,)))
 
@@ -171,7 +165,7 @@ def discharge_consistency(ctx: CheckContext) -> list[Finding]:
             _check_discharge(element.tag, element.overflow_ref)
             for inlet in element.inlet_refs:
                 if ctx.model.plan.by_tag(inlet) is None:
-                    out.append(_advisory_fail(
+                    out.append(defect(
                         cid, f"soakaway bed {element.tag} is fed by {inlet!r}, which no "
                              f"element declares", (element.tag,)))
         elif isinstance(element, FrenchDrain):
@@ -182,14 +176,14 @@ def discharge_consistency(ctx: CheckContext) -> list[Finding]:
             _check_discharge(element.tag, element.pump.discharge)
             circuit_ref = element.pump.circuit_ref
             if circuit_ref is not None and circuit_ref not in circuits:
-                out.append(_advisory_fail(
+                out.append(defect(
                     cid, f"sump pump at {element.tag} is on circuit {circuit_ref!r}, which "
                          f"the panel schedule does not carry", (element.tag,)))
         elif isinstance(element, (Drywell, RainGarden)):
             kind = "drywell" if isinstance(element, Drywell) else "rain garden"
             for inlet in element.inlet_refs:
                 if ctx.model.plan.by_tag(inlet) is None:
-                    out.append(_advisory_fail(
+                    out.append(defect(
                         cid, f"{kind} {element.tag} is fed by {inlet!r}, which no element "
                              f"declares", (element.tag,)))
             if isinstance(element, RainGarden):

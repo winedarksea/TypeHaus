@@ -29,7 +29,7 @@ from typing import Any
 from typehaus.checks._authoring import structural_advisory
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.checks.structural._veneer import ungraded_masonry_cladding
-from typehaus.findings import Finding, Result, not_applicable
+from typehaus.findings import Finding, Result, not_applicable, unknown
 from typehaus.veneer_ties import is_masonry_wythe
 
 _ID = "structural.masonry_movement_joint"
@@ -213,7 +213,9 @@ def masonry_movement_joint(ctx: CheckContext) -> list[Finding]:
     out.extend(_stray(j, j.host_ref or "(none)", "the host is not an anchored masonry veneer")
                for j in _all_joints(ctx)
                if j.host_ref not in hosts and (j.host_ref is None or j.host_ref in walls))
-    if not out and ctx.model.walls:
+    if not out and not ctx.model.walls:
+        return [unknown(_ID, "no wall is drawn", code=_CODE)]
+    if not out:
         what = ("no end of an anchored masonry veneer stands against a rigid return"
                 if wythes else "no wall is an anchored brick veneer over a drained cavity")
         out.append(not_applicable(_ID, what, (), code=_CODE))

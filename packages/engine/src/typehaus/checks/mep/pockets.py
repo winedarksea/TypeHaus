@@ -9,6 +9,8 @@ The model could not say so before: ``mep.wet_wall_occupancy`` tests a pipe again
 *empty* cavity depth and never asks what else is in the bay, and an ``ElectricalDevice``
 carries no enforced ``wall_ref`` at all, so nothing correlated a box with the wall behind
 it. This check closes both by testing plan geometry against the pocket's own footprint.
+
+INTEGRITY, not CODE: two trades cannot share the space, and no code section says so.
 """
 
 from __future__ import annotations
@@ -75,7 +77,7 @@ def _onto_pocket_line(wall, xy):
     return (sx + ux * station + nx * offset, sy + uy * station + ny * offset)
 
 
-@check(Tier.CODE, _CID)
+@check(Tier.INTEGRITY, _CID)
 def pocket_occupancy(ctx: CheckContext) -> list[Finding]:
     """A pocket's cavity must hold no pipe, duct, wall-mounted device, or register.
 

@@ -18,10 +18,10 @@ is left to grade until a strap is placed by hand.
 
 from __future__ import annotations
 
-from typehaus.checks._authoring import advisory, not_applicable, passed
+from typehaus.checks._authoring import not_applicable, passed, recommendation
 from typehaus.checks.mep.conduit_burial import reaches
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.findings import Finding, Result
+from typehaus.findings import Finding
 from typehaus.model.nec import NEC, cite
 from typehaus.resolve.conduit_reaches import build_site, samples
 
@@ -60,33 +60,33 @@ def raceway_use(ctx: CheckContext) -> list[Finding]:
             ents += 1
             code = cite(NEC.ENT_NOT_PERMITTED)
             if "earth" in kinds:
-                out.append(advisory(
+                out.append(recommendation(
                     _CID, f"ADVISORY - {run.tag} (ENT) lies in earth; ENT is not permitted "
-                          "in direct earth burial", (run.tag,), Result.ADVISORY, code=code,
+                          "in direct earth burial", (run.tag,), code=code,
                     fix="use PVC or EMT with approved protection (358.10(B)(1))"))
             elif open_ft:
-                out.append(advisory(
+                out.append(recommendation(
                     _CID, f"ADVISORY - {run.tag} (ENT) runs {open_ft:.1f} ft exposed outdoors; "
                           "ENT may be exposed only where 362.10(1), (5) or (8) allows",
-                    (run.tag,), Result.ADVISORY, code=code,
+                    (run.tag,), code=code,
                     fix="conceal it, or change the run to EMT or PVC"))
         elif run.material == "pvc" and open_ft:
             pvcs += 1
             growth = PVC_GROWTH_IN_PER_100FT_F * PVC_SWING_F * open_ft / 100
             if growth >= _EXPANSION_LIMIT_IN:
-                out.append(advisory(
+                out.append(recommendation(
                     _CID, f"ADVISORY - {run.tag} (PVC) is {open_ft:.1f} ft exposed: "
                           f"{growth:.2f} in. of growth over a {PVC_SWING_F:.0f} degF swing "
                           "reaches the 1/4 in. that calls for an expansion fitting "
-                          "(read as one run)", (run.tag,), Result.ADVISORY,
+                          "(read as one run)", (run.tag,),
                     code=cite(NEC.PVC_EXPANSION), fix="add an expansion fitting"))
         if run.service in _POWER_BRANCH and open_ft:
             exposed_power += 1
             if run.material == "ent":
-                out.append(advisory(
+                out.append(recommendation(
                     _CID, f"ADVISORY - {run.tag} is a power run exposed on the outside of a "
                           "building and ENT is not a 225.10 wiring method", (run.tag,),
-                    Result.ADVISORY, code=cite(NEC.EXTERIOR_WIRING_METHODS)))
+                    code=cite(NEC.EXTERIOR_WIRING_METHODS)))
     if out:
         return out
     if not (ents or pvcs or exposed_power):

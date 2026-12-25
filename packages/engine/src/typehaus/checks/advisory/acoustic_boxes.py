@@ -8,7 +8,7 @@ from typehaus.checks._authoring import not_applicable, passed, unknown
 from typehaus.checks.advisory.acoustics import acoustic_wall_tags
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.checks.structural._stud_grid import module_origin, structure_framing
-from typehaus.findings import Finding, Result, advisory
+from typehaus.findings import Finding, recommendation
 from typehaus.model.enums import DeviceKind, PartitionLayout
 from typehaus.resolve.framing.tables import DEFAULT_SPACING
 
@@ -86,12 +86,12 @@ def acoustic_box_spacing(ctx: CheckContext) -> list[Finding]:
                 required_inches = spacing_m / _IN_M
                 note = (" Offset alone does not establish cavity isolation for this "
                         "staggered/double wall." if staggered_or_double else "")
-                out.append(advisory(
+                out.append(recommendation(
                     CHECK_ID,
                     f"{wall_tag}: {first.tag} and {second.tag} on opposite faces are "
                     f"{inches:.1f} in. apart; recommend at least {required_inches:.1f} in. "
                     f"and different stud bays.{note}",
-                    (wall_tag, first.tag, second.tag), Result.FAIL,
+                    (wall_tag, first.tag, second.tag),
                     fix=("Relocate one device to another bay. Seal box penetrations and "
                          "follow the tested wall assembly's treatment requirements where "
                          "relocation is impractical."),

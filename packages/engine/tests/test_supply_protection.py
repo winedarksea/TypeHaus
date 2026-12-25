@@ -25,7 +25,7 @@ from typehaus.findings import Result
 from typehaus.model.mep import PipeAccessory
 from typehaus.preferences import load_preferences
 from typehaus.resolve import resolve
-from _helpers import CATLIN as CATLIN_DIR, check_context, failed_findings
+from _helpers import CATLIN as CATLIN_DIR, check_context, failed_findings, recommendations
 
 
 @pytest.fixture(scope="module")
@@ -330,12 +330,16 @@ def test_a_restated_copper_rule_grades_the_trunks_under_concrete(catlin_prefs):
     it. Catlin's supply is PEX and its deck is wood, so the rule needs this witness."""
     plan = _deck_runs(_trunk("TSTPM00001", "PR-B-CW-PEX", 20),
                       _trunk("TSTPM00002", "PR-B-CW-CU", 24, material="copper",
-                             finish="lacquered"))
+                             finish="lacquered"),
+                      _trunk("TSTPM00003", "PR-B-CW-UNSTATED", 28, material=None))
     findings = pipe_material_preference(
         _context(plan, _resolved(plan), _copper_prefs(catlin_prefs)))
     assert findings, "the rule is stated; the check must grade something"
-    assert {f.element_tags[0] for f in failed_findings(findings)} == {"PR-B-CW-PEX"}
-    assert {f.element_tags[0] for f in findings} == {"PR-B-CW-PEX", "PR-B-CW-CU"}
+    assert {f.element_tags[0] for f in recommendations(findings)} == {"PR-B-CW-PEX"}
+    # No stated material is a hole in the bill, not a taste.
+    assert {f.element_tags[0] for f in failed_findings(findings)} == {"PR-B-CW-UNSTATED"}
+    assert {f.element_tags[0] for f in findings} == {
+        "PR-B-CW-PEX", "PR-B-CW-CU", "PR-B-CW-UNSTATED"}
 
 
 def test_the_rule_re_derives_from_what_is_overhead_not_from_a_tag_list(catlin_prefs):
@@ -347,7 +351,7 @@ def test_the_rule_re_derives_from_what_is_overhead_not_from_a_tag_list(catlin_pr
                       _trunk("TSTPM00002", "PR-B-CW-NEW2", 24))
     findings = pipe_material_preference(
         _context(plan, _resolved(plan), _copper_prefs(catlin_prefs)))
-    assert "PR-B-CW-NEW2" in [f.element_tags[0] for f in failed_findings(findings)]
+    assert "PR-B-CW-NEW2" in [f.element_tags[0] for f in recommendations(findings)]
     assert "PR-B-CW-NEW" not in {f.element_tags[0] for f in findings}
 
 
@@ -417,4 +421,4 @@ def test_the_rule_finds_the_basement_by_its_depth_not_its_tag(catlin_prefs):
     object.__setattr__(next(s for s in plan.storeys if s.tag == "basement"), "tag", "cellar")
     model.pipe_runs[:] = [replace(r, storey="cellar") for r in model.pipe_runs]
     findings = pipe_material_preference(_context(plan, model, _copper_prefs(catlin_prefs)))
-    assert [f.element_tags[0] for f in failed_findings(findings)] == ["PR-B-CW-PEX"]
+    assert [f.element_tags[0] for f in recommendations(findings)] == ["PR-B-CW-PEX"]

@@ -11,6 +11,7 @@ import math
 
 from typehaus.checks.code.mn_residential._common import (
     _fail,
+    _na,
     _pass,
     _unknown,
     spiral_na,
@@ -256,7 +257,8 @@ def stair_landing_depth(ctx: CheckContext) -> list[Finding]:
                 out.append(_pass(cid, f"{stair.tag} {member.child_key} "
                                  f"{depth / .0254:.2f}\" deep x {width / .0254:.2f}\" "
                                  "wide", code))
-    return out
+    return out or [_na(cid, "no stair has a landing platform of its own; the floor at each end is "
+                       "code.R311_7_6_stair_arrival_floor's and _stair_head_landing's", (), code)]
 
 
 @check(Tier.CODE, "code.R311_7_8_handrail")

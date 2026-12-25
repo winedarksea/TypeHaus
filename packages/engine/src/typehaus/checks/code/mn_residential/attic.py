@@ -118,4 +118,9 @@ def attic_access_insulation(ctx: CheckContext) -> list[Finding]:
                    "fill")
         out.append(_pass(cid, f"{record.tag}: lid R-{hatch.r_value:g} (>= R-{required:.0f}, "
                          f"the surrounding ceiling), weatherstripped{dam}", code))
-    return out
+    if out:
+        return out
+    if not ctx.model.roofs:
+        return [_unknown(cid, "no roof resolves, so no attic can be read", (), code)]
+    return [_na(cid, "no AtticAccess is drawn, so none opens the ceiling; whether an attic "
+                "needs one is code.R807_1_attic_access", (), code)]

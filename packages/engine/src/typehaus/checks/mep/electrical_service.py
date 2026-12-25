@@ -8,12 +8,12 @@ one per panel against that panel's own main.
 
 from __future__ import annotations
 
-from typehaus.checks._authoring import advisory
+from typehaus.checks._authoring import defect
 from typehaus.checks._authoring import not_applicable as _na
 from typehaus.checks._authoring import passed as _pass
 from typehaus.checks._authoring import unknown as _unknown
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.findings import Finding, Result
+from typehaus.findings import Finding
 from typehaus.model.nec import NEC, cite, mark
 
 
@@ -64,7 +64,7 @@ def service_disconnect_rules(ctx: CheckContext) -> list[Finding]:
     if room is None:
         out.append(_pass(cid, f"{root} is outdoors, so not in a bathroom", (root,), bath_code))
     elif room.occupancy == "bathroom":
-        out.append(_warn_fail(cid, f"{root} stands in bathroom {room.tag} ({bath_code})", (root,)))
+        out.append(defect(cid, f"{root} stands in bathroom {room.tag} ({bath_code})", (root,)))
     else:
         out.append(_pass(cid, f"{root} is in {room.tag}, not a bathroom", (root,), bath_code))
     rating_code = cite(NEC.SERVICE_DISCONNECT_MIN_RATING)
@@ -72,18 +72,12 @@ def service_disconnect_rules(ctx: CheckContext) -> list[Finding]:
     if not amps:
         out.append(_unknown(cid, f"{root}'s type states no service rating", (root,), rating_code))
     elif amps < 100:
-        out.append(_warn_fail(cid, f"{root} is rated {amps:.0f} A, under the {rating_code} "
-                                   "100 A minimum for a one-family dwelling", (root,)))
+        out.append(defect(cid, f"{root} is rated {amps:.0f} A, under the {rating_code} "
+                               "100 A minimum for a one-family dwelling", (root,)))
     else:
         out.append(_pass(cid, f"{root} is rated {amps:.0f} A, at least the {rating_code} 100 A "
                               "minimum (one-family dwelling assumed)", (root,), rating_code))
     return out
-
-
-# WARN severity + FAIL result, deliberately: the permit integrity gate only blocks on ERROR
-# severity, and these findings are advisory estimates, not hard blockers.
-def _warn_fail(cid: str, msg: str, tags: tuple[str, ...]) -> Finding:
-    return advisory(cid, msg, tags, Result.FAIL)
 
 
 # How each credited basis reads in a finding — the code section or the listing, never just
@@ -130,12 +124,12 @@ def service_load(ctx: CheckContext) -> list[Finding]:
         tag = str(credit["tag"])
         missing = list(credit["missing_circuits"])  # type: ignore[arg-type]
         if missing:
-            out.append(_warn_fail(
+            out.append(defect(
                 cid, f"{tag} manages unknown circuits: {', '.join(sorted(missing))}", (tag,)))
             continue
         managed_tags = ", ".join(credit["managed_circuits"])  # type: ignore[arg-type]
         if not credit["credited"]:
-            out.append(_warn_fail(
+            out.append(defect(
                 cid, f"{tag} ({credit['strategy']}) claims {float(credit['excess_va']):.0f} "
                      f"VA off {managed_tags} but earns no credit — {credit['refusal']}",
                 (tag,)))
@@ -167,7 +161,7 @@ def service_load(ctx: CheckContext) -> list[Finding]:
             cid, f"demand {managed_amps:.0f}A ({credit_text}) fits the "
                  f"{service_amps:.0f}A service{where}"))
     else:
-        out.append(_warn_fail(
+        out.append(defect(
             cid, f"estimated demand {managed_amps:.0f}A exceeds the {service_amps:.0f}A "
                  f"service{where} — options: a listed PCS ({NEC.EDITION} {NEC.PCS_SETPOINT}/"
                  f"{NEC.PCS}), a {mark(NEC.NONCOINCIDENT)} noncoincident pair, a "
@@ -207,7 +201,7 @@ def panel_feeder_load(ctx: CheckContext) -> list[Finding]:
         panel_ref, amps, main = row.panel, row.demand_amps, row.limit_amps
         rating = (f"feeder breaker ({row.feeder_circuit})" if main < row.main_amps else "main")
         if amps > main:
-            out.append(_warn_fail(
+            out.append(defect(
                 cid, f"panel {panel_ref}: {amps:.0f}A of {NEC.OPTIONAL_DWELLING} feeder "
                      f"demand over {row.circuits} circuits exceeds its {main:.0f}A {rating} — move "
                      "load to another feeder or raise the main (estimate: a subpanel feeder "

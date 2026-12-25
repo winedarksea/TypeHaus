@@ -13,10 +13,10 @@ from typing import Any
 
 from shapely.geometry import LineString, Polygon
 
-from typehaus.checks._authoring import advisory
+from typehaus.checks._authoring import recommendation
 from typehaus.checks.code.mn_residential._common import _fail, _pass, _unknown
 from typehaus.checks.registry import CheckContext
-from typehaus.findings import Finding, Result
+from typehaus.findings import Finding
 from typehaus.resolve.mep_door_swing import door_sweep
 from typehaus.resolve.overlay import intersection, union_all
 from typehaus.resolve.stairs.spiral_geometry import SPIRAL_HEADROOM_M
@@ -81,8 +81,8 @@ def door_over_spiral(ctx: CheckContext, stair: Any, cid: str, code: str) -> list
             out.append(_fail(cid, f"{door.tag}'s leaf swings over {stair.tag}'s treads "
                              f"({over / 0.0254 ** 2:.0f} sq in of its sweep)", tags, code))
         elif on_plate > _SWEEP_TOL_M2:
-            out.append(advisory(
+            out.append(recommendation(
                 cid, f"{door.tag}'s leaf sweeps {on_plate / 0.0254 ** 2:.0f} sq in of "
                 f"{stair.tag}'s platform, where the climber steps off; {code} bars a door over "
-                "the stairs, not over a landing", tags, Result.ADVISORY, code=code))
+                "the stairs, not over a landing", tags, code=code))
     return out or [_pass(cid, f"no door leaf sweeps {stair.tag}'s treads or platform", code)]

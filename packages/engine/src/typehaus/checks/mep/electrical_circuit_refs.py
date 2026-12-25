@@ -4,9 +4,8 @@ from __future__ import annotations
 
 from typehaus.checks._authoring import passed as _pass
 from typehaus.checks._authoring import unknown as _unknown
-from typehaus.checks.mep.electrical import _warn_fail
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.findings import Finding
+from typehaus.findings import Finding, defect
 
 
 @check(Tier.ADVISORY, "electrical.circuit_refs")
@@ -29,8 +28,8 @@ def circuit_refs(ctx: CheckContext) -> list[Finding]:
     out: list[Finding] = []
     for circuit in circuits.values():
         if circuit.panel_ref not in panels:
-            out.append(_warn_fail(cid, f"circuit {circuit.tag} names missing panel "
-                                       f"{circuit.panel_ref}", (circuit.tag,)))
+            out.append(defect(cid, f"circuit {circuit.tag} names missing panel "
+                                   f"{circuit.panel_ref}", (circuit.tag,)))
     _required = {1: "power_120", 2: "power_240"}
     for element in consumers:
         ref = element.circuit
@@ -38,8 +37,8 @@ def circuit_refs(ctx: CheckContext) -> list[Finding]:
             continue
         circuit = circuits.get(ref)
         if circuit is None:
-            out.append(_warn_fail(cid, f"{element.tag} references unknown circuit {ref}",
-                                  (element.tag,)))
+            out.append(defect(cid, f"{element.tag} references unknown circuit {ref}",
+                              (element.tag,)))
             continue
         # A 2-pole circuit's device must offer a POWER_240 port (and 1-pole a POWER_120);
         # multi-port types (e.g. a two-gang 5-20R/6-20R) satisfy either.
@@ -48,7 +47,7 @@ def circuit_refs(ctx: CheckContext) -> list[Finding]:
         if (element.element_kind == "ElectricalDevice" and product_type is not None
                 and product_type.ports and required is not None
                 and required not in {port.service.value for port in product_type.ports}):
-            out.append(_warn_fail(
+            out.append(defect(
                 cid, f"{element.tag} on {circuit.poles}-pole circuit {ref} has no "
                      f"{required} port", (element.tag, ref),
             ))
@@ -90,7 +89,7 @@ def panel_spaces(ctx: CheckContext) -> list[Finding]:
                 cid, f"panel {panel_ref} needs {required} spaces but its type declares "
                      f"no ``spaces``", (panel_ref,)))
         elif required > spaces:
-            out.append(_warn_fail(
+            out.append(defect(
                 cid, f"panel {panel_ref} needs {required} breaker spaces but the "
                      f"enclosure has {spaces} — swap to a larger panel or shed circuits",
                 (panel_ref,)))
@@ -107,14 +106,14 @@ def panel_spaces(ctx: CheckContext) -> list[Finding]:
                                                                     circuit.slot + 2)
             for position in positions:
                 if position in occupied:
-                    out.append(_warn_fail(
+                    out.append(defect(
                         cid, f"panel {panel_ref}: slot {position} assigned to both "
                              f"{occupied[position]} and {circuit.tag}",
                         (occupied[position], circuit.tag)))
                 else:
                     occupied[position] = circuit.tag
             if spaces is not None and positions[-1] > spaces:
-                out.append(_warn_fail(
+                out.append(defect(
                     cid, f"panel {panel_ref}: {circuit.tag} occupies slot "
                          f"{positions[-1]}, past the {spaces}-space enclosure",
                     (circuit.tag,)))

@@ -164,10 +164,10 @@ def test_lightning_ready_grades_only_what_is_authored():
     found = lightning_ready(check_context(_plan(*base, lead)))
     assert [f.result.value for f in found][0] == "not_applicable"
     assert len(found) == 2 and "BC-DL" in found[1].message
-    # One terminal on a counterpoise: the two-corner goal fails.
+    # One terminal on a counterpoise: short of the two-corner goal.
     one = (*base, _rod("GE-LPS1", 30, "lps_terminal"), _cp("BC-CP", "GE-2", "GE-LPS1"))
     got = lightning_ready(check_context(_plan(*one)))
-    assert [f.result.value for f in got] == ["fail"]
+    assert [f.result.value for f in got] == ["advisory"]
     assert "1 lightning terminal" in got[0].message
     # Two terminals off the service's system fail; on it, the roomless synthetic building
     # cannot name corners, so UNKNOWN (catlin's rooms are the PASS path).

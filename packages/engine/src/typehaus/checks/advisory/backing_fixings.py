@@ -6,7 +6,7 @@ from collections.abc import Iterable, Iterator
 from shapely.geometry import Point, Polygon
 
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.findings import Finding, Result, advisory, not_applicable, passed
+from typehaus.findings import Finding, Result, advisory, defect, not_applicable, passed
 from typehaus.model.enums import LayerFunction
 from typehaus.model.placeable_symbols import place_local
 from typehaus.model.placeables import MountKind
@@ -145,9 +145,9 @@ def wall_fixing_support(ctx: CheckContext) -> list[Finding]:
                                   f"{obj.tag} post {index} lands on "
                                   + ", ".join(member.child_key for member in support), tags))
             else:
-                out.append(advisory("advisory.wall_fixing_support",
-                                    f"{obj.tag} post {index} misses studs and backing on "
-                                    f"the {obj.attachment_face} face of {wall.tag}",
-                                    tags, Result.FAIL))
+                out.append(defect("advisory.wall_fixing_support",
+                                  f"{obj.tag} post {index} misses studs and backing on "
+                                  f"the {obj.attachment_face} face of {wall.tag}",
+                                  tags))
     return out or [not_applicable("advisory.wall_fixing_support",
                                   "no wall-mounted furniture or equipment declares fixing centres")]

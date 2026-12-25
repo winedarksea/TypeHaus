@@ -29,7 +29,7 @@ import math
 
 from typehaus.checks._authoring import passed as _pass
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.findings import Finding, Result, advisory, not_applicable
+from typehaus.findings import Finding, not_applicable, recommendation
 from typehaus.model.fixture_class import FixtureClass
 from typehaus.quantities import M_PER_IN
 
@@ -118,12 +118,12 @@ def vent_connection(ctx: CheckContext) -> list[Finding]:
                                  f"{arm_d / M_PER_IN:g}\" (a trap that may self-siphon)")
             said = f"vent {run.tag} on {drain}"
             if bad:
-                out.append(advisory(_CID, f"{said}: " + "; ".join(bad), tags, Result.ADVISORY))
+                out.append(recommendation(_CID, f"{said}: " + "; ".join(bad), tags))
             else:
                 out.append(_pass(_CID, f"{said} leaves above its centreline, rises plumb to "
                                        "6\" over the rim, and stands within an arm diameter "
                                        "of the weir", tags))
-            out += [advisory(_CID, f"{said}: {n}", tags, Result.ADVISORY) for n in notes]
+            out += [recommendation(_CID, f"{said}: {n}", tags) for n in notes]
             break
     return out
 

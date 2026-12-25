@@ -8,7 +8,7 @@ G-002 ENVELOPE block truncates, and the builder has to look each one up.
 So a difference that is only *which material* fills a layer is not a tag. It is
 ``Wall.layer_materials``, the way cladding colour already is. Two tags whose resolved
 stacks agree layer by layer on everything but ``material_ref`` are one wall drawn twice,
-and that is what this fails on.
+and that is what this advises against: the house is no worse built for carrying both.
 
 The rest is reported as fact, not verdict: tags nothing references, and the histogram.
 """
@@ -17,7 +17,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from typehaus.checks._authoring import advisory_fail
+from typehaus.checks._authoring import recommendation
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result, Severity
 
@@ -80,7 +80,7 @@ def assembly_variety(ctx: CheckContext) -> list[Finding]:
             continue
         for i, first in enumerate(tags):
             for second in tags[i + 1:]:
-                out.append(advisory_fail(
+                out.append(recommendation(
                     _CID,
                     f"wall assemblies {first} and {second} are the same stack and differ "
                     "only in which material fills a layer — fold them into one tag and "

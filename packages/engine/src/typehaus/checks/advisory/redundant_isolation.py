@@ -7,7 +7,7 @@ manifold outlet counts as the upstream valve. The main shutoff is never flagged.
 
 from __future__ import annotations
 
-from typehaus.checks._authoring import Result, advisory, not_applicable, passed
+from typehaus.checks._authoring import not_applicable, passed, recommendation
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.resolve.supply_valves import supply_tree, walk_up
@@ -35,10 +35,10 @@ def redundant_isolation(ctx: CheckContext) -> list[Finding]:
             continue
         if any(a.tag == upstream and a.kind == "main_shutoff" for a in ctx.model.pipe_accessories):
             continue
-        out.append(advisory(
+        out.append(recommendation(
             CID, f"ADVISORY — {accessory.tag} on {run} isolates the same fixtures as "
                  f"{upstream} upstream, with no tee between them", (accessory.tag, upstream),
-            Result.ADVISORY, fix="keep one of the two"))
+            fix="keep one of the two"))
     if not out:
         out.append(passed(CID, f"{len(valves)} shutoffs, none in series with another over "
                                "the same fixtures", ()))

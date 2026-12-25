@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import pytest
 from _box_plan import resolved
+from _helpers import recommendations
 from _nec_box import room, two_room_plan
 
 from typehaus.checks import run_from_model
@@ -26,3 +27,4 @@ def test_the_use_zone_turns_with_the_fixture(turned, stands_in_front) -> None:
     report = run_from_model(model, [], tier=Tier.ADVISORY, only="advisory.clearance_overlap")
     assert [f.element_tags for f in report.findings] == (
         [("BASIN", "OTHER")] if stands_in_front else [])
+    assert recommendations(report.findings) == report.findings

@@ -129,15 +129,16 @@ def test_the_stack_reads_a_line_load(catlin_plan, catlin_model_ro):
 
 
 class _Unauthored:
-    """``catlin_plan`` with W-M-N2 read back as NONBEARING."""
+    """``catlin_plan`` with W-M-N2 read back in another role."""
 
-    def __init__(self, plan):
+    def __init__(self, plan, role=StructuralRole.NONBEARING):
         self._plan = plan
+        self._role = role
 
     def by_tag(self, tag):
         element = self._plan.by_tag(tag)
         if tag == "W-M-N2":
-            return SimpleNamespace(structural_role=StructuralRole.NONBEARING)
+            return SimpleNamespace(structural_role=self._role)
         return element
 
     def __getattr__(self, name):
@@ -150,3 +151,11 @@ def test_a_nonbearing_wall_carrying_a_stair_fails(catlin_plan, catlin_model_ro):
     failed = [f for f in findings if f.result is Result.FAIL]
     assert [f.element_tags for f in failed] == [("W-M-N2",)]
     assert "ST-M2S" in failed[0].message
+
+
+def test_a_loaded_wall_with_no_stated_role_is_unknown(catlin_plan, catlin_model_ro):
+    """W-M-N2 hosts no header, so only what bears on it asks for a role."""
+    plan = _Unauthored(catlin_plan, StructuralRole.UNKNOWN)
+    [found] = wall_role_load(SimpleNamespace(plan=plan, model=catlin_model_ro))
+    assert (found.result, found.element_tags) == (Result.UNKNOWN, ("W-M-N2",))
+    assert "ST-M2S" in found.message

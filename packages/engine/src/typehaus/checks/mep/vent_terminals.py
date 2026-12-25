@@ -24,7 +24,7 @@ Not graded: corners, regulators, walkways (the model carries none of them).
 
 from __future__ import annotations
 
-from typehaus.checks._authoring import advisory, failed, not_applicable, passed, unknown
+from typehaus.checks._authoring import defect, failed, not_applicable, passed, unknown
 from typehaus.checks.mep.appliance_vent_pairs import pair_findings
 from typehaus.checks.mep.erv_exhaust_openings import box_gap_m, operable_openings
 from typehaus.checks.registry import CheckContext, Tier, check
@@ -81,9 +81,9 @@ def _above_grade(tag: str, bottom: float, grade: float, need_in: float, house_in
         return failed(CID, f"{tag} sits {above:.0f}\" over grade; {code} wants {need_in:.0f}\"",
                       (tag,), code=code, fix="raise the terminal")
     if house_in is not None and above < house_in - 1e-6:
-        return advisory(CID, f"{tag} sits {above:.0f}\" over grade, under the house's "
-                             f"{house_in:.0f}\" snow line (not code)", (tag,), Result.FAIL,
-                        code=code)
+        return defect(CID, f"{tag} sits {above:.0f}\" over grade, under the house's "
+                           f"{house_in:.0f}\" snow line (not code)", (tag,),
+                      code=code)
     return passed(CID, f"{tag} sits {above:.0f}\" over grade (>= {need_in:.0f}\")", (tag,),
                   code=code)
 

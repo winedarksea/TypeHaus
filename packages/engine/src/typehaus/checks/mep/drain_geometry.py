@@ -15,14 +15,14 @@ another sixty.
 
 from __future__ import annotations
 
-from typehaus.checks._authoring import advisory
+from typehaus.checks._authoring import defect, recommendation
 from typehaus.checks._authoring import failed as _fail
 from typehaus.checks._authoring import not_applicable as _na
 from typehaus.checks._authoring import passed as _pass
 from typehaus.checks._authoring import unknown as _unknown
 from typehaus.checks.mep.plumbing_common import _M_TO_FT, VERTICAL_PLAN_FT, no_drainage
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.findings import Finding, Result
+from typehaus.findings import Finding
 from typehaus.quantities import M_PER_IN
 
 #: The section that governs a drain's changes in direction, and a companion to the grade
@@ -222,9 +222,9 @@ def fixture_drain_reach(ctx: CheckContext) -> list[Finding]:
             runs = [r for r in ctx.model.pipe_runs
                     if r.system == "drain" and fixture.tag in r.serves]
             if not runs:
-                out.append(advisory(
+                out.append(defect(
                     cid, f"no drain run in this model names {fixture.tag} — nothing "
-                         "drains it", (fixture.tag,), Result.FAIL,
+                         "drains it", (fixture.tag,),
                     fix="author the branch that drains it, and name the fixture in that "
                         "run's `serves`"))
                 continue
@@ -243,13 +243,13 @@ def fixture_drain_reach(ctx: CheckContext) -> list[Finding]:
                     if best is None or distance < best[0]:
                         best = (distance, run.tag)
             if best is None:
-                out.append(advisory(
+                out.append(defect(
                     cid,
                     f"the run(s) naming {fixture.tag} — {', '.join(r.tag for r in runs)} — "
                     f"never pass within {_REACH_BELOW_FT:.0f} ft below or "
                     f"{_REACH_ABOVE_FT * 12:.0f}\" above {storey.tag}'s datum, so none of "
                     "them is on this fixture's floor at all",
-                    (fixture.tag, *(r.tag for r in runs)), Result.FAIL))
+                    (fixture.tag, *(r.tag for r in runs))))
                 continue
             gap_in = best[0] / M_PER_IN
             if best[0] <= limit_m + 1e-9:
@@ -257,13 +257,13 @@ def fixture_drain_reach(ctx: CheckContext) -> list[Finding]:
                     cid, f"fixture {fixture.tag}'s drain point is {gap_in:.1f}\" from "
                          f"{best[1]}, which names it", (fixture.tag, best[1])))
             else:
-                out.append(advisory(
+                out.append(defect(
                     cid,
                     f"fixture {fixture.tag}'s drain point is {gap_in:.1f}\" from the nearest "
                     f"pipe of {best[1]}, the closest run naming it — past the "
                     f"{rules.fixture_drain_reach_in:.0f}\" a branch and a trap arm can be "
                     "left undrawn. The `serves` claim is sizing that run's pipe either way",
-                    (fixture.tag, best[1]), Result.FAIL,
+                    (fixture.tag, best[1]),
                     fix="author the branch and trap arm this fixture actually needs, ending "
                         "on the run that serves it. Expect mep.trap_arm_length's limit to "
                         "DROP when it does: it takes the minimum diameter over the serving "
@@ -336,13 +336,13 @@ def drain_slope_margin(ctx: CheckContext) -> list[Finding]:
         if margin >= floor - 1e-9:
             out.append(_pass(cid, held, (run.tag,)))
         else:
-            out.append(advisory(
+            out.append(recommendation(
                 cid,
                 f"{held} — under the {floor:.4g}\"/ft this house asks a drain to keep in "
                 "hand. A rigid standoff is stepped about an inch every four feet and the "
                 "trade's tolerance runs one way, toward MORE pitch, which this run has no "
                 "room to absorb",
-                (run.tag,), Result.FAIL,
+                (run.tag,),
                 fix="steepen the run, or raise its head, or shorten its plan route. Check "
                     "where the extra fall lands before spending it — `mep.drain_tie_in` "
                     "grades the other end, and a branch can be steepened straight under "

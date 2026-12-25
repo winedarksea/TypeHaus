@@ -6,17 +6,16 @@ and added both, from NFPA 855: R328.5's 20 kWh per unit and 40 kWh aggregate in 
 closet, basement or storage space (80 kWh in a garage), and R328.7's smoke alarm in the
 room the ESS is in (a listed heat detector only where a smoke alarm's listing bars one).
 Minnesota's next residential code is built on a
-later IRC, so the house is held to them now — as advice, citing the book they come from,
-never under a 2018 section number they do not have.
+later IRC, so a house that asks (``[standards] energy_storage``) is held to them now, citing
+the book they come from, never under a 2018 section number they do not have.
 """
 
 from __future__ import annotations
 
-from typehaus.checks._authoring import advisory_fail
-from typehaus.checks._authoring import not_applicable as _na
+from typehaus.checks._authoring import defect
 from typehaus.checks._authoring import passed as _pass
 from typehaus.checks._authoring import unknown as _unknown
-from typehaus.checks.advisory.energy_storage import _NO_ESS, _batteries
+from typehaus.checks.advisory.energy_storage import _batteries, _not_graded
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.model.enums import AlarmKind, Occupancy
@@ -39,8 +38,8 @@ def ess_capacity(ctx: CheckContext) -> list[Finding]:
     """2021 IRC R328.5 — 20 kWh per unit; 40 kWh aggregate indoors, 80 kWh in a garage."""
     cid, code = "advisory.ess_capacity", "2021 IRC R328.5"
     batteries = _batteries(ctx)
-    if not batteries:
-        return [_na(cid, _NO_ESS)]
+    if (na := _not_graded(ctx, cid, batteries)) is not None:
+        return [na]
     occupancy = {room.tag: room.occupancy for room in ctx.model.rooms}
     out: list[Finding] = []
     totals = {"indoor": [0.0, []], "garage": [0.0, []]}
@@ -53,9 +52,9 @@ def ess_capacity(ctx: CheckContext) -> list[Finding]:
                                 (battery.tag,), code=code))
             continue
         if kwh > _MAX_KWH_PER_UNIT + 1e-9:
-            out.append(advisory_fail(cid, f"{battery.tag} is rated {kwh:g} kWh; 2021 R328.5 "
-                                          f"limits one unit to {_MAX_KWH_PER_UNIT:g} kWh",
-                                     (battery.tag,), code=code))
+            out.append(defect(cid, f"{battery.tag} is rated {kwh:g} kWh; 2021 R328.5 "
+                                   f"limits one unit to {_MAX_KWH_PER_UNIT:g} kWh",
+                              (battery.tag,), code=code))
         else:
             out.append(_pass(cid, f"{battery.tag} is {kwh:g} kWh, within the "
                                   f"{_MAX_KWH_PER_UNIT:g} kWh per-unit limit", code=code))
@@ -70,9 +69,9 @@ def ess_capacity(ctx: CheckContext) -> list[Finding]:
             continue
         tags = tuple(sorted(tags))
         if kwh > limit + 1e-9:
-            out.append(advisory_fail(cid, f"{len(tags)} {where} units total {kwh:g} kWh; "
-                                          f"2021 R328.5 limits that aggregate to {limit:g} kWh",
-                                     tags, code=code))
+            out.append(defect(cid, f"{len(tags)} {where} units total {kwh:g} kWh; "
+                                   f"2021 R328.5 limits that aggregate to {limit:g} kWh",
+                              tags, code=code))
         else:
             out.append(_pass(cid, f"{kwh:g} kWh {where} aggregate ({', '.join(tags)}), "
                                   f"within the {limit:g} kWh limit", tags, code=code))
@@ -91,8 +90,8 @@ def ess_detection(ctx: CheckContext) -> list[Finding]:
     """
     cid, code = "advisory.ess_detection", "2021 IRC R328.7"
     batteries = _batteries(ctx)
-    if not batteries:
-        return [_na(cid, _NO_ESS)]
+    if (na := _not_graded(ctx, cid, batteries)) is not None:
+        return [na]
     alarms = [element for element in ctx.plan.all_elements()
               if element.element_kind == "Alarm"]
     out: list[Finding] = []
@@ -102,17 +101,17 @@ def ess_detection(ctx: CheckContext) -> list[Finding]:
                       if a.kind in (AlarmKind.SMOKE, AlarmKind.COMBO)), None)
         heat = next((a for a in covering if a.kind is AlarmKind.HEAT), None)
         if smoke is None:
-            out.append(advisory_fail(cid, f"ESS room {room_tag} has no smoke alarm in it; "
-                                          "2021 R328.7 wants R314 smoke alarms where the "
-                                          "storage system is", (str(room_tag),), code=code))
+            out.append(defect(cid, f"ESS room {room_tag} has no smoke alarm in it; "
+                                   "2021 R328.7 wants R314 smoke alarms where the "
+                                   "storage system is", (str(room_tag),), code=code))
         else:
             out.append(_pass(cid, f"ESS room {room_tag} is covered by smoke alarm "
                                   f"{smoke.tag}", (str(room_tag),), code=code))
         if heat is None:
-            out.append(advisory_fail(cid, f"ESS room {room_tag} has no heat alarm in it; "
-                                          "the owner's ESS closet standard senses the "
-                                          "cabinet with one (beyond 2021 R328.7)",
-                                     (str(room_tag),)))
+            out.append(defect(cid, f"ESS room {room_tag} has no heat alarm in it; "
+                                   "the owner's ESS closet standard senses the "
+                                   "cabinet with one (beyond 2021 R328.7)",
+                              (str(room_tag),)))
         else:
             out.append(_pass(cid, f"ESS room {room_tag} is covered by heat alarm "
                                   f"{heat.tag} (owner standard)", (str(room_tag),)))

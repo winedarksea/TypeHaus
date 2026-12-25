@@ -260,6 +260,9 @@ class HouseStandards:
 
     #: A heat alarm in each garage (``advisory.garage_heat_alarm``).
     garage_heat_alarm: bool = False
+    #: Battery rules past the adopted code (``advisory.ess_*``): the 2021 IRC's capacity caps
+    #: and alarms, a Type X closet, and 3' from other machines.
+    energy_storage: bool = False
     #: The IBHS FORTIFIED Roof checklist (``structural.fortified_roof_*``).
     fortified_roof: bool = False
 

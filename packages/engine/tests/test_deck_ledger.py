@@ -57,7 +57,7 @@ def test_the_joist_is_cut_to_the_ledger_face_and_spans_face_to_face(ctx):
 
 
 def test_a_ledger_is_not_a_beam_post_or_footing(ctx):
-    assert not deck_beam_cantilever(ctx)
+    assert [f.result for f in deck_beam_cantilever(ctx)] == [Result.NOT_APPLICABLE]
     for check in (deck_beam_span, deck_post_size, deck_footing_size):
         (finding,) = check(ctx)
         assert finding.result is Result.NOT_APPLICABLE, finding.message

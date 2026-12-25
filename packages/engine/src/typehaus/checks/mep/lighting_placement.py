@@ -31,13 +31,13 @@ from dataclasses import dataclass
 
 from shapely.geometry import LineString, Point, Polygon
 
-from typehaus.checks._authoring import advisory
 from typehaus.checks._authoring import not_applicable as _na
 from typehaus.checks._authoring import passed as _pass
+from typehaus.checks._authoring import recommendation
 from typehaus.checks.placeable_bodies import PlaceableBody as _Body
 from typehaus.checks.placeable_bodies import placeable_bodies
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.findings import Finding, Result
+from typehaus.findings import Finding
 from typehaus.model.electrical import luminaire_types
 from typehaus.model.enums import DoorOperation, LuminaireForm
 from typehaus.model.fixture_class import FixtureClass
@@ -189,9 +189,9 @@ def _over_tall_body(fx: _Fixture, bodies: list[_Body], floors: _Floors, limit_m:
     tags = [body.tag for body, _ in hits]
     msg = (f'{fx.tag} is over {tags[0]} (top {_inches(hits[0][1])} AFF){_more(tags)}: it '
            f'lights the top of a body taller than {_inches(limit_m)}, not the work below it')
-    return [advisory(CID, msg, (fx.tag, *tags), Result.ADVISORY,
-                     fix="move the fixture off the body, onto the open floor or the work "
-                         "surface in front of it")], set(tags)
+    return [recommendation(CID, msg, (fx.tag, *tags),
+                           fix="move the fixture off the body, onto the open floor or the work "
+                               "surface in front of it")], set(tags)
 
 
 def _near_tall_face(fx: _Fixture, bodies: list[_Body], floors: _Floors, tall_m: float,
@@ -215,8 +215,8 @@ def _near_tall_face(fx: _Fixture, bodies: list[_Body], floors: _Floors, tall_m: 
     msg = (f'{fx.tag} stands {hits[0][1] / _IN:.1f}" from the face of {tags[0]}{_more(tags)}: '
            f'a downlight inside {_inches(setback_m)} of a face taller than {_inches(tall_m)} '
            f'scallops it')
-    return [advisory(CID, msg, (fx.tag, *tags), Result.ADVISORY,
-                     fix="move it to about 18\" off the face, or wash the face on purpose")]
+    return [recommendation(CID, msg, (fx.tag, *tags),
+                           fix="move it to about 18\" off the face, or wash the face on purpose")]
 
 
 @dataclass(frozen=True)
@@ -290,8 +290,8 @@ def _under_surface_fixture(fx: _Fixture, services: list[_Service], bodies: list[
     msg = (f'{fx.tag} has {hits[0][1]} {tags[0]} crossing it {max(hits[0][2], 0.0) / _IN:.1f}" '
            f'below{_more(tags)}: a service within {_inches(band_m)} under a surface fixture '
            f'shadows it and blocks the lamp change')
-    return [advisory(CID, msg, (fx.tag, *tags), Result.ADVISORY,
-                     fix="move the fixture off the run, or lift the run into the framing")]
+    return [recommendation(CID, msg, (fx.tag, *tags),
+                           fix="move the fixture off the run, or lift the run into the framing")]
 
 
 @dataclass(frozen=True)
@@ -359,18 +359,18 @@ def _garage_door(fx: _Fixture, zones: list[_DoorZone],
     out: list[Finding] = []
     for zone in zones:
         if zone.storey == fx.storey and fx.shape.intersection(zone.zone).area > _MIN_OVERLAP_M2:
-            out.append(advisory(
+            out.append(recommendation(
                 CID, f'{fx.tag} is inside the open-panel zone of {zone.door}: the sectional '
                      f'panels ride up onto the horizontal track under it',
-                (fx.tag, zone.door), Result.ADVISORY,
+                (fx.tag, zone.door),
                 fix="move it clear of the door's width x height into the room"))
     for opener, door, rail in rails:
         gap = fx.shape.distance(rail)
         if gap <= clearance_m:
-            out.append(advisory(
+            out.append(recommendation(
                 CID, f'{fx.tag} is {gap / _IN:.1f}" from the rail line of {opener} to {door}: '
                      f'inside {_inches(clearance_m)}, where the rail and trolley run',
-                (fx.tag, opener, door), Result.ADVISORY,
+                (fx.tag, opener, door),
                 fix="move it off the rail line, or beside the opener's head"))
     return out
 

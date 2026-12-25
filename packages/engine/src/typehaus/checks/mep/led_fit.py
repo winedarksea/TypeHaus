@@ -8,7 +8,7 @@ UNKNOWN: the section is the generic placeholder, not the product.
 
 from __future__ import annotations
 
-from typehaus.checks._authoring import advisory, not_applicable, passed, unknown
+from typehaus.checks._authoring import defect, not_applicable, passed, unknown
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
 from typehaus.resolve.led_sections import led_channels
@@ -30,7 +30,7 @@ def light_run_fit(ctx: CheckContext) -> list[Finding]:
     fitted = 0
 
     def fail(msg: str, *tags: str) -> None:
-        out.append(advisory(_CID, msg, tags, Result.FAIL))
+        out.append(defect(_CID, msg, tags))
 
     for run in runs:
         strip = getattr(types.get(run.type_ref), "strip", None)

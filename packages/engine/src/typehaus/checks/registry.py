@@ -94,9 +94,9 @@ class ResultTally:
 @dataclass
 class CheckReport:
     findings: list[Finding]
-    # The check ids that actually ran. A check emitting zero findings is otherwise
-    # indistinguishable from one that never ran at all, so no coverage claim built on
-    # `findings` alone can be honest (→ typehaus/jurisdictions).
+    # The check ids that actually ran. A CODE or STRUCTURAL check always returns a finding
+    # (tests/test_every_check_answers.py names the few that do not); an INTEGRITY or ADVISORY
+    # one may be silent, and only this tells its silence from never having run.
     ran: tuple[str, ...] = ()
     # Carried through from the context so the *final* permit gate can be evaluated from a
     # report alone. A finding says "this rests on engineered design"; only the register can

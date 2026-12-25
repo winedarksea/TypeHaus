@@ -16,15 +16,10 @@ import math
 from typehaus.checks._authoring import failed as _fail
 from typehaus.checks._authoring import passed as _pass
 from typehaus.checks._authoring import unknown as _unknown
-from typehaus.checks.mep.plumbing_common import (
-    _M_TO_FT,
-    VERTICAL_PLAN_FT,
-    _advisory_fail,
-    no_plumbing,
-)
+from typehaus.checks.mep.plumbing_common import _M_TO_FT, VERTICAL_PLAN_FT, no_plumbing
 from typehaus.checks.mep.vent_path import evaluate_vent_path
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.findings import Finding
+from typehaus.findings import Finding, defect
 from typehaus.model.enums import Service
 from typehaus.model.mep import VentRun
 from typehaus.quantities import M_PER_IN
@@ -181,7 +176,7 @@ def drain_slope(ctx: CheckContext) -> list[Finding]:
                 f"pipe run {run.tag} slopes {slope_in_per_ft:.3f}\"/ft, below the "
                 f"{minimum}\"/ft minimum — {citation}", (run.tag,), code=_UPC_CODE,
             ))
-    return out
+    return out or [_unknown("mep.drain_slope", "no drain run is drawn", code=_UPC_CODE)]
 
 
 @check(Tier.ADVISORY, "mep.vent_termination_height")
@@ -226,7 +221,7 @@ def vent_termination_height(ctx: CheckContext) -> list[Finding]:
                     f"{clearance_in:.0f}\" clearance", (vent.tag,),
                 ))
             else:
-                out.append(_advisory_fail(
+                out.append(defect(
                     "mep.vent_termination_height",
                     f"vent {vent.tag} authors a {authored * _M_TO_FT:.2f}' termination "
                     f"but the roof plane at its riser puts it at "
@@ -246,7 +241,7 @@ def _top_beside_a_roof(ctx: CheckContext, vent: VentRun) -> Finding | None:
     over = vent.roof_termination_elevation.meters - surface
     said = (f"vent {vent.tag}'s authored top stands {over / M_PER_IN:.1f}\" over {roof.tag}'s "
             f"edge beside it, {VENT_TERMINATION_CLEARANCE_M / M_PER_IN:.0f}\" asked")
-    grade = _pass if over + 1e-6 >= VENT_TERMINATION_CLEARANCE_M else _advisory_fail
+    grade = _pass if over + 1e-6 >= VENT_TERMINATION_CLEARANCE_M else defect
     return grade("mep.vent_termination_height", said, (vent.tag, roof.tag))
 
 
@@ -300,20 +295,20 @@ def _vent_path_finding(ctx: CheckContext, fixture, wall) -> Finding:
     path = evaluate_vent_path(ctx.model, fixture.tag, wall)
     tags = (fixture.tag, fixture.wall_ref)
     if path.run_tag is None:
-        return _advisory_fail(
+        return defect(
             "mep.vent_reachability",
             f"fixture {fixture.tag}'s wall {fixture.wall_ref} does not continue up to the "
             "storey above and no vent run carries it onward — author a VENT PipeRun from "
             "that wet wall to a VentRun chase", tags,
         )
     if path.chase_tag is None:
-        return _advisory_fail(
+        return defect(
             "mep.vent_reachability",
             f"fixture {fixture.tag}'s vent run {path.run_tag} ends at no VentRun chase — "
             "the vent has no way through the roof", (fixture.tag, path.run_tag),
         )
     if not path.touches_wet_wall:
-        return _advisory_fail(
+        return defect(
             "mep.vent_reachability",
             f"fixture {fixture.tag}'s vent run {path.run_tag} never reaches its wet wall "
             f"{fixture.wall_ref} — the vent cannot leave the fixture",
@@ -348,7 +343,7 @@ def wet_wall_occupancy_check(ctx: CheckContext) -> list[Finding]:
         for problem in problems:
             tags = (run.tag, problem["wall"]) if problem["wall"] else (run.tag,)
             if problem["kind"] == "long_horizontal":
-                out.append(_advisory_fail(cid, problem["message"], tags, code=_WALL_CODE))
+                out.append(defect(cid, problem["message"], tags, code=_WALL_CODE))
             else:
                 out.append(_fail(cid, problem["message"], tags, code=_WALL_CODE))
     return out or no_plumbing(ctx, cid, code=_WALL_CODE)

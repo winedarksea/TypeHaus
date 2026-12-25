@@ -21,10 +21,10 @@ from __future__ import annotations
 
 import math
 
-from typehaus.checks._authoring import advisory, not_applicable, passed, unknown
+from typehaus.checks._authoring import defect, not_applicable, passed, unknown
 from typehaus.checks.mep.electrical_working_space import AUTOMATIC_ONLY_CONTROLS
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.findings import Finding, Result
+from typehaus.findings import Finding
 from typehaus.model.enums import DeviceKind, Occupancy
 from typehaus.model.nec import NEC, cite
 
@@ -99,16 +99,16 @@ def equipment_space_lighting(ctx: CheckContext) -> list[Finding]:
                 and room_of(objects[e.tag]).tag == tag]
         tags = (tag, *held[tag])
         if not mine:
-            out.append(advisory(_CID, f"{tag} holds {', '.join(held[tag])} and has no lighting "
-                                      "outlet", tags, Result.FAIL, code=code,
-                                fix="add a luminaire with a wall switch"))
+            out.append(defect(_CID, f"{tag} holds {', '.join(held[tag])} and has no lighting "
+                                    "outlet", tags, code=code,
+                              fix="add a luminaire with a wall switch"))
             continue
         switched = [e for e in mine if getattr(types.get(e.type_ref), "integral_switch", False)
                     or any(s in switches for s in e.controlled_by)]
         if not switched:
-            out.append(advisory(_CID, f"{tag}: no luminaire has a switch ({mine[0].tag} names "
-                                      "none)", tags, Result.FAIL, code=code,
-                                fix="control a luminaire by a wall switch"))
+            out.append(defect(_CID, f"{tag}: no luminaire has a switch ({mine[0].tag} names "
+                                    "none)", tags, code=code,
+                              fix="control a luminaire by a wall switch"))
             continue
         controls = [objects[s].position for e in mine for s in e.controlled_by if s in switches]
         gaps: list[str] = []

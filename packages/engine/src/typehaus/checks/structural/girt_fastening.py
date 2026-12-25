@@ -39,7 +39,7 @@ from typehaus import wind
 from typehaus.checks._authoring import structural_advisory
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.checks.structural import girt_fastening_table as table
-from typehaus.findings import Finding, Result, not_applicable
+from typehaus.findings import Finding, Result, not_applicable, unknown
 from typehaus.model.enums import LayerFunction
 from typehaus.resolve.framing.truss_girts import truss_girt_bands
 
@@ -238,7 +238,7 @@ def girt_fastening(ctx: CheckContext) -> list[Finding]:
     groups = _groups(ctx)
     if not groups:
         if not ctx.model.walls:
-            return []
+            return [unknown(_ID, "no wall is drawn", code=_CODE)]
         return [not_applicable(
             _ID, "no wall stands on a block-standoff girt band, the only assembly whose "
                  "crossing screw this rule reads a published row for", (), code=_CODE)]

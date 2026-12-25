@@ -7,7 +7,7 @@ never print. TR-CATLIN-PLANT-RIM behind TR-CATLIN-RIM-BAND was exactly this (C5-
 
 from __future__ import annotations
 
-from typehaus.checks._authoring import advisory_fail, failed, passed
+from typehaus.checks._authoring import defect, failed, passed
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.model.patterns import first_match, matches
@@ -30,9 +30,9 @@ def condition_coverage(ctx: CheckContext) -> list[Finding]:
     transitions = ctx.plan.library.transitions
     for cond in ctx.model.conditions:
         if first_match(transitions, cond.key) is None:
-            out.append(advisory_fail("integrity.condition_coverage",
-                                     f"boundary condition {cond.key} has no Transition binding",
-                                     cond.element_tags))
+            out.append(defect("integrity.condition_coverage",
+                              f"boundary condition {cond.key} has no Transition binding",
+                              cond.element_tags))
     return out
 
 
@@ -52,21 +52,21 @@ def condition_star_override(ctx: CheckContext) -> list[Finding]:
         for field in ("starred_conditions", "unstarred_conditions"):
             for key in getattr(tr, field, ()):
                 if key not in derived:
-                    out.append(advisory_fail("integrity.condition_star_override",
-                                             f"transition {tr.tag} {field} names {key!r}, which no "
-                                             f"longer derives to any boundary condition",
-                                             (tr.tag,)))
+                    out.append(defect("integrity.condition_star_override",
+                                      f"transition {tr.tag} {field} names {key!r}, which no "
+                                      f"longer derives to any boundary condition",
+                                      (tr.tag,)))
                 elif not matches(tr.condition_pattern, key):
                     # The key is real, but this transition never binds it — the override is
                     # inert, and the detail is curated by whichever transition does bind it.
-                    out.append(advisory_fail(
+                    out.append(defect(
                         "integrity.condition_star_override",
                         f"transition {tr.tag} {field} names {key!r}, which its "
                         f"pattern {tr.condition_pattern!r} does not match",
                         (tr.tag,)))
                 elif (binder := first_match(ctx.plan.library.transitions, key)) is not tr:
                     # Matched but bound first by an earlier transition: just as inert.
-                    out.append(advisory_fail(
+                    out.append(defect(
                         "integrity.condition_star_override",
                         f"transition {tr.tag} {field} names {key!r}, which "
                         f"{binder.tag} binds first", (tr.tag,)))
@@ -103,7 +103,7 @@ def transition_shadowed(ctx: CheckContext) -> list[Finding]:
             out.append(failed(CHECK_ID, msg + " — its starred detail never prints", (tr.tag,),
                               fix=fix))
         elif reached:
-            out.append(advisory_fail(CHECK_ID, msg, (tr.tag,), fix=fix))
+            out.append(defect(CHECK_ID, msg, (tr.tag,), fix=fix))
     if not out and transitions:
         out.append(passed(CHECK_ID, f"no transition of {len(transitions)} is shadowed by "
                                     f"an earlier pattern"))

@@ -41,7 +41,7 @@ from typehaus.checks.structural.cladding_fastener import (
     withdrawal_allowable_lb,
 )
 from typehaus.checks.structural.published_cladding import graded_against_published_cladding
-from typehaus.findings import Finding, Result, not_applicable
+from typehaus.findings import Finding, Result, not_applicable, unknown
 from typehaus.resolve.framing.truss_girts import truss_girt_bands
 
 _WIND = "structural.cladding_wind"
@@ -138,9 +138,9 @@ def _subject(key: str, members: list[_Panel]) -> str:
 
 
 def _none_in_scope(ctx: CheckContext, cid: str) -> list[Finding]:
-    """N/A is earned only from walls actually examined; a wall-less model says nothing."""
+    """N/A is earned only from walls actually examined."""
     if not ctx.model.walls:
-        return []
+        return [unknown(cid, "no wall is drawn", code=_CODE)]
     return [not_applicable(
         cid, "no wall's outermost skin is a concealed-fastener metal panel over open "
              "girts, the only covering this rule reads a published load row for", (),

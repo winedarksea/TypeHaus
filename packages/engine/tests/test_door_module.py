@@ -2,7 +2,7 @@
 
 The check that ``window_module.py`` deliberately does not do. These tests pin the three
 things that make it a different check rather than the same loop with the door filter removed:
-what it must NOT inherit (the RO ladder), the one criterion it grades on, and the UNKNOWN
+what it must NOT inherit (the RO ladder), the one criterion it grades on, and the no-station
 branch that keeps it honest about walls no move can fix.
 """
 
@@ -15,7 +15,7 @@ from _helpers import CATLIN
 
 from typehaus.checks import run_from_model
 from typehaus.checks.registry import Preferences, Tier, registered
-from typehaus.findings import Result, Severity
+from typehaus.findings import Result
 
 _IN_M = 0.0254
 _CID = "structural.door_framing_module"
@@ -32,15 +32,14 @@ def findings(catlin_model):
 def test_the_check_is_registered():
     """A module missing from ``checks/structural/__init__.py`` registers nothing and every
     other test here still passes, because a check that never runs emits no findings."""
-    assert _CID in {cid for cid, _ in registered(Tier.STRUCTURAL)}
+    assert _CID in {cid for cid, _ in registered(Tier.ADVISORY)}
 
 
 def test_it_is_advisory_and_not_a_code_check(findings):
-    """WARN severity paired with a FAIL result — the window check's shape. No IRC section
-    requires an opening on a stud module, so there is no ``code_ref`` to carry and nothing
-    for ``test_permit_coverage.py`` to demand a ``PermitItemSpec`` for."""
+    """No IRC section requires an opening on a stud module, so there is no ``code_ref`` to
+    carry, and a miss is a recommendation, never a failure."""
     assert findings
-    assert all(f.severity is Severity.WARN for f in findings)
+    assert {f.result for f in findings} == {Result.ADVISORY}
     assert all(f.code_ref is None for f in findings)
 
 
@@ -118,31 +117,26 @@ class _Ctx:
         self.model = model
 
 
-def test_a_fixable_door_fails_and_is_told_where_to_go(findings):
-    """FAIL is the state that means "this is worth doing": a legal station exists, and the
-    finding names it. An accusation with no address is not actionable."""
-    fails = [f for f in findings if f.result is Result.FAIL]
-    assert fails
-    overhead = next(f for f in fails if "D-G-OVERHEAD" in f.element_tags)
+def test_a_fixable_door_is_told_where_to_go(findings):
+    """A legal station exists, and the finding names it: advice with no address is not
+    actionable."""
+    overhead = next(f for f in findings if "D-G-OVERHEAD" in f.element_tags)
     # 156" (13'-0") is the nearest legal centre on GARAGE_WALL_2X6's 24" o.c. module.
     assert "156" in overhead.fix_hint  # the nearest legal centre, in inches along the wall
     # ...and the offset a plan author actually types, because `from_node` is to the near EDGE.
     assert "near EDGE" in overhead.fix_hint
 
 
-def test_a_wall_no_move_can_fix_is_unknown_not_fail(findings):
+def test_a_wall_no_move_can_fix_is_not_told_to_move_the_door(findings):
     """The state that keeps the check honest. Several catlin openings sit in walls too short to
     hold their leaf on the module with a jamb pack at each end — ``D-M-ENTRY`` is 36" in a
-    48" wall. "Shift the RO" is the wrong instruction there, and a FAIL would send somebody
-    looking for a position that does not exist."""
-    unknowns = {tag for f in findings if f.result is Result.UNKNOWN
-                for tag in f.element_tags}
-    assert {"D-M-ENTRY", "D-S-STUDY2"} <= unknowns
-    assert "D-M-PANTRY" not in unknowns  # Its cassette anchors to perpendicular walls.
-    for finding in findings:
-        if finding.result is not Result.UNKNOWN:
-            continue
-        assert "NO position on this wall fixes it" in finding.message
+    48" wall. "Shift the RO" is the wrong instruction there: it would send somebody looking
+    for a position that does not exist."""
+    stuck = [f for f in findings if "NO position on this wall fixes it" in f.message]
+    tags = {tag for f in stuck for tag in f.element_tags}
+    assert {"D-M-ENTRY", "D-S-STUDY2"} <= tags
+    assert "D-M-PANTRY" not in tags  # Its cassette anchors to perpendicular walls.
+    for finding in stuck:
         # The three remedies, none of which is moving the opening.
         assert "start/end nodes" in finding.fix_hint
         assert "layout_origin" in finding.fix_hint
@@ -160,7 +154,7 @@ def test_catlin_carries_exactly_one_decided_advisory(catlin_model):
     prefs = load_preferences(Path(catlin_model.plan.source_root))
     report = run_from_model(catlin_model, [], preferences=prefs, only=_CID)
     mine = [f for f in report.findings if f.check_id == _CID]
-    assert not [f for f in mine if f.result in (Result.FAIL, Result.UNKNOWN)]
+    assert not [f for f in mine if f.result is not Result.PASS]
     assert "structural.door_framing_module" not in prefs.suppressed  # never the bare id
     # Every door the bare check still names is accepted by its own tag, one by one.
     raw = run_from_model(catlin_model, [], only=_CID).findings

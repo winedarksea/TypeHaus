@@ -53,6 +53,13 @@ def _na(cid: str, reason: str, tags: tuple[str, ...], code: str) -> Finding:
     return not_applicable(cid, reason, tags, code=code)
 
 
+def no_such_room(ctx: CheckContext, cid: str, what: str, code: str) -> Finding:
+    """A room rule's answer with nothing to grade: N/A where rooms are drawn, else UNKNOWN."""
+    if any(e.element_kind == "Room" for e in ctx.plan.all_elements()):
+        return _na(cid, f"rooms are drawn and none is {what}", (), code)
+    return _unknown(cid, "no room is drawn", (), code)
+
+
 def _room_storey(ctx: CheckContext, room_tag: str):
     for storey in ctx.plan.storeys:
         if any(e.tag == room_tag for e in ctx.plan.storey_elements(storey.tag)):

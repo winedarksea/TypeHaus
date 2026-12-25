@@ -226,6 +226,12 @@ def failed_findings(findings) -> list:
     return [f for f in findings if f.result is Result.FAIL]
 
 
+def recommendations(findings) -> list:
+    from typehaus.findings import Result
+
+    return [f for f in findings if f.result is Result.ADVISORY]
+
+
 def one_finding(plan, check_id: str):
     """Resolve ``plan`` and return the single finding ``check_id`` makes on it."""
     from typehaus.checks import run_from_model

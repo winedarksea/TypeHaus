@@ -33,7 +33,7 @@ candidates and the hanger detection together; until it happens this module multi
 from __future__ import annotations
 
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.findings import Finding, Result, Severity
+from typehaus.findings import Finding, Result, Severity, none_found
 from typehaus.model.structure import Beam
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.framing.profiles import cross_section
@@ -78,7 +78,8 @@ def ridge_beam_depth(ctx: CheckContext) -> list[Finding]:
     out: list[Finding] = []
     for roof in ctx.model.roofs:
         out.extend(_grade(ctx, roof))
-    return out
+    return out or [none_found(CHECK_ID, ctx.model.roofs, "no roof is drawn",
+                              "no roof hangs rafters on a ridge beam's faces")]
 
 
 def _grade(ctx: CheckContext, roof: ResolvedRoof) -> list[Finding]:
@@ -140,7 +141,8 @@ def ridge_bearing(ctx: CheckContext) -> list[Finding]:
                    and m.connection != "roof-opening:lookout"]
         for plate in plates if rafters else ():
             out.append(_grade_bearing(ctx, roof, plate, rafters))
-    return out
+    return out or [none_found(BEARING_CHECK_ID, ctx.model.roofs, "no roof is drawn",
+                              "no roof seats rafters on a beveled ridge plate")]
 
 
 def _grade_bearing(ctx: CheckContext, roof: ResolvedRoof, plate, rafters) -> Finding:

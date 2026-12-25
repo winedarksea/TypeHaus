@@ -1,4 +1,4 @@
-"""Advisory checks — design intelligence, warn-only, reasoning shown.
+"""Advisory checks — design intelligence, reasoning shown, never a permit blocker.
 
 Opinions with arithmetic behind them, never authority. Each finding states *why* and is
 individually suppressible in preferences.toml.
@@ -6,16 +6,15 @@ individually suppressible in preferences.toml.
 
 from __future__ import annotations
 
-from typehaus.checks._authoring import advisory_fail, passed
+from typehaus.checks._authoring import defect, passed, recommendation
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.model.patterns import first_match
 from typehaus.model.placeables import MountKind
 from typehaus.quantities import inch
 
-# A red here is ``advisory_fail`` (WARN + FAIL, never a permit blocker); a fact the reader
-# should know, with nothing to fix, is ``passed`` — a fail count nobody can drive to zero
-# is a fail count nobody reads.
+# ``defect`` or ``recommendation``: ``findings.Result`` says which. A fact the reader should
+# know, with nothing to do about it, is ``passed``.
 
 
 @check(Tier.ADVISORY, "advisory.window_size_variety")
@@ -56,9 +55,9 @@ def control_layer_continuity(ctx: CheckContext) -> list[Finding]:
             continue
         if tr is not None and not _carries_control(library, cond.assemblies, is_coating):
             continue
-        out.append(advisory_fail("advisory.control_continuity",
-                                 f"control-layer continuity not declared across {cond.key}",
-                                 cond.element_tags))
+        out.append(defect("advisory.control_continuity",
+                          f"control-layer continuity not declared across {cond.key}",
+                          cond.element_tags))
     return out
 
 
@@ -87,14 +86,14 @@ def wet_wall_depth(ctx: CheckContext) -> list[Finding]:
         if fixture_type is None or Service.DRAIN not in fixture_type.needs:
             continue
         if fixture.wall_ref is None:
-            out.append(advisory_fail(
+            out.append(defect(
                 "advisory.wet_wall_depth",
                 f"drain fixture {fixture.tag} has no wall_ref for a service chase",
                 (fixture.tag,)))
             continue
         wall = ctx.model.wall(fixture.wall_ref)
         if wall is None:
-            out.append(advisory_fail(
+            out.append(defect(
                 "advisory.wet_wall_depth",
                 f"drain fixture {fixture.tag} references missing wall {fixture.wall_ref}",
                 (fixture.tag, fixture.wall_ref)))
@@ -102,7 +101,8 @@ def wet_wall_depth(ctx: CheckContext) -> list[Finding]:
         structure = next((layer for layer in wall.layers if layer.function == "structure"), None)
         if structure is None or structure.thickness_m + 1e-9 < required:
             actual = structure.thickness_m / 0.0254 if structure is not None else 0.0
-            out.append(advisory_fail(
+            # An allowance to plan by; mep.wet_wall_occupancy grades the pipe really in the wall.
+            out.append(recommendation(
                 "advisory.wet_wall_depth",
                 f"drain fixture {fixture.tag} uses {fixture.wall_ref} with "
                 f"{actual:.1f}\" structure; "
@@ -118,7 +118,7 @@ def fixture_room_unassigned(ctx: CheckContext) -> list[Finding]:
     saying out loud. A drag that lands a fixture outside every resolvable room stays
     loadable and keeps its authored position; the gap is reported here, not at import
     time."""
-    return [advisory_fail(
+    return [defect(
                 "advisory.fixture_room_unassigned",
                 f"fixture {obj.tag} is in no room — the fixture schedule needs one; move it "
                 "inside a room or extend the room boundary", (obj.tag,))
@@ -158,7 +158,7 @@ def floor_heat_fixture_keepout(ctx: CheckContext) -> list[Finding]:
             if fixture.storey != zone.storey:
                 continue
             if zone_polygon.intersects(Polygon(fixture.footprint)):
-                out.append(advisory_fail(
+                out.append(defect(
                     "advisory.floor_heat_fixture_keepout",
                     f"floor-heat zone {zone.tag} overlaps fixture {fixture.tag}; "
                     "exclude the fixture footprint from the heating loop",
@@ -173,7 +173,7 @@ def floor_heat_fixture_keepout(ctx: CheckContext) -> list[Finding]:
             # with a plinth. Loose furniture and suspended storage do not trap floor heat.
             gap = zone_polygon.distance(Polygon(cabinet.footprint))
             if gap < _FIXED_STORAGE_HEAT_GAP_M - _HEAT_GAP_TOLERANCE_M:
-                out.append(advisory_fail(
+                out.append(defect(
                     "advisory.floor_heat_fixture_keepout",
                     f"floor-heat zone {zone.tag} is {gap / inch(1).meters:.2f}\" from "
                     f"fixed cabinet {cabinet.tag}; keep heating cable at least 2\" away",
@@ -303,7 +303,7 @@ def fixture_overlap(ctx: CheckContext) -> list[Finding]:
         reported.add(tuple(sorted((element.tag, host))))
         reported.update(((element.tag, host, "clearance"), (host, element.tag, "clearance")))
         if host not in tags:
-            out.append(advisory_fail(
+            out.append(defect(
                 "advisory.fixture_overlap",
                 f"{element.tag}.host_fixture_ref names {host}, which is no placed fixture",
                 (element.tag,)))
@@ -317,7 +317,7 @@ def fixture_overlap(ctx: CheckContext) -> list[Finding]:
             other_shape = Polygon(other.footprint)
             if key not in reported and source_shape.intersection(other_shape).area > 1e-3:
                 reported.add(key)
-                out.append(advisory_fail(
+                out.append(defect(
                     "advisory.fixture_overlap",
                     f"fixtures {key[0]} and {key[1]} overlap in {source.room}; "
                     "separate their footprints", key))
@@ -325,7 +325,7 @@ def fixture_overlap(ctx: CheckContext) -> list[Finding]:
             if any(Polygon(zone).intersection(other_shape).area > 1e-3
                    for zone in source.required_clearances) and zone_key not in reported:
                 reported.add(zone_key)
-                out.append(advisory_fail(
+                out.append(defect(
                     "advisory.fixture_overlap",
                     f"required clearance zone of {source.tag} holds fixture {other.tag} "
                     f"in {source.room}; keep the code clearance clear",
@@ -363,7 +363,7 @@ def clearance_overlap(ctx: CheckContext) -> list[Finding]:
                     or zone.intersection(shape).area <= _ZONE_OVERLAP_M2):
                 continue
             reported.add(key)
-            out.append(advisory_fail(
+            out.append(recommendation(
                 "advisory.clearance_overlap",
                 f"declared clearance for {source.tag} overlaps {other.tag}; "
                 "review the use zone",
@@ -452,7 +452,7 @@ def cladding_side_mismatch(ctx: CheckContext) -> list[Finding]:
             if len(hands) != 2 or min(abs(h) for h in hands) < 1e-9:
                 continue
             if hands[0] * hands[1] < 0.0:
-                out.append(advisory_fail(
+                out.append(defect(
                     "advisory.cladding_side_mismatch",
                     f"{tag_a} and {tag_b} meet at {node} but their cladding faces opposite "
                     "sides of the run — one of them is authored end-to-start, so its layer "

@@ -426,6 +426,7 @@ bottom_in = 1.0
 # What this house holds itself to beyond the code.
 [standards]
 garage_heat_alarm = true
+energy_storage = true
 fortified_roof = true
 
 # --- decided advisories -------------------------------------------------------------------

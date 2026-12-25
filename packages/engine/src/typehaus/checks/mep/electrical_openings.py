@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from math import hypot, isfinite
 
-from typehaus.checks._authoring import advisory_fail, not_applicable, passed, unknown
+from typehaus.checks._authoring import defect, not_applicable, passed, unknown
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.model import ElectricalDevice, MountKind
@@ -111,7 +111,7 @@ def wall_device_opening(ctx: CheckContext) -> list[Finding]:
                     _CHECK_ID, f"{device.tag}: possible overlap with arched opening "
                     f"{opening.tag}; its curved head is not evaluated", tags))
                 continue
-            device_findings.append(advisory_fail(
+            device_findings.append(defect(
                 _CHECK_ID, f"{device.tag}'s full body overlaps {opening.kind} "
                 f"{opening.tag} in {wall.tag}; move it onto solid wall", tags))
         findings.extend(device_findings or [passed(

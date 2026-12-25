@@ -6,7 +6,7 @@ Shares one table module with the framing solver (header sizing); adds I-joist sp
 from __future__ import annotations
 
 from typehaus.checks._authoring import engineered as _engineered
-from typehaus.checks._authoring import not_applicable
+from typehaus.checks._authoring import none_found, not_applicable, passed
 from typehaus.checks._authoring import structural_advisory as _advisory
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.checks.soil import governing_frost_depth_in
@@ -18,7 +18,7 @@ from typehaus.resolve.solid_categories import in_slab_family
 
 from .frost_shield import shielding_wings
 from .published import graded_against_published
-from .slab_floors import slab_floors_reason
+from .slab_floors import no_floor_has, slab_floors_reason
 
 # Simplified allowable joist spans (ft) at 16" o.c., residential floor (40 psf live).
 # I-joists by depth; dimensional lumber per IRC R502.3.1(1), SPF #2.
@@ -69,10 +69,12 @@ def floor_opening_header_within_prescriptive(ctx: CheckContext) -> list[Finding]
 
     limit = ft(_PRESCRIPTIVE_HEADER_SPAN_FT)
     out: list[Finding] = []
+    headers = 0
     for floor in ctx.model.floors:
         for member in floor.members:
             if member.category != "header":
                 continue
+            headers += 1
             if m(member.length_m).feet > limit.feet + 1e-9:
                 out.append(_advisory(
                     "structural.floor_opening_header",
@@ -84,7 +86,12 @@ def floor_opening_header_within_prescriptive(ctx: CheckContext) -> list[Finding]
                     fix_hint=("declare a bearing wall or beam under this opening edge, or "
                               "have the header designed"),
                 ))
-    return out
+    if out:
+        return out
+    if headers:
+        return [passed("structural.floor_opening_header", f"{headers} floor-opening header(s), "
+                       f"none past the {_PRESCRIPTIVE_HEADER_SPAN_FT:.0f}' prescriptive table")]
+    return [no_floor_has(ctx, "structural.floor_opening_header", "no floor opening has a header")]
 
 
 @check(Tier.STRUCTURAL, "structural.ijoist_span")
@@ -435,6 +442,7 @@ def corner_style_matches_preference(ctx: CheckContext) -> list[Finding]:
         )]
     corners = corner_junctions(ctx.model)
     out: list[Finding] = []
+    read = 0
     for wall_tag, endpoints in sorted(corners.owner.items()):
         wall = ctx.model.wall(wall_tag)
         authored = ctx.plan.by_tag(wall_tag)
@@ -454,6 +462,7 @@ def corner_style_matches_preference(ctx: CheckContext) -> list[Finding]:
         if spec.wall_frame != "studs":
             continue
         for endpoint in sorted(endpoints):
+            read += 1
             built = sum(1 for m in wall.members
                        if m.category == "corner"
                        and m.child_key.startswith(f"corner-{endpoint}"))
@@ -469,4 +478,11 @@ def corner_style_matches_preference(ctx: CheckContext) -> list[Finding]:
                              "FramingSpec.corner_style / this end's corner_style_"
                              f"{endpoint}",
                 ))
-    return out
+    if out:
+        return out
+    if read:
+        return [passed("structural.corner_style_matches_preference",
+                       f"{read} wall end(s) build the {rules.corner} corner declared")]
+    return [none_found("structural.corner_style_matches_preference", ctx.model.walls,
+                       "no wall is drawn",
+                       f"no stud wall that turns a corner declares {rules.corner}")]
