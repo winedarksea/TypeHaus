@@ -309,7 +309,7 @@ def layout_detail(scene: Scene, frame: Frame) -> Scene:
             key = f"dim:{index}"
             cands = []
             for offset, along in _dim_options(node, per_pt, scale):
-                if index in steps and offset - node.offset != steps[index]:
+                if index in steps and abs(offset - node.offset - steps[index]) > 1e-6:
                     continue
                 at, rotation, _line = _dim_geometry(node, offset, along, scale)
                 options[(key, round(at[0], 6), round(at[1], 6))] = (offset, along)
