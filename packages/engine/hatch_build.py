@@ -62,4 +62,5 @@ def _staged_files(part: Path) -> list[Path]:
     found = sorted(part.rglob("*")) if part.is_dir() else [part]
     return [p for p in found
             if p.is_file() and p.suffix != ".pdf" and p.name != ".DS_Store"
+            and not p.match("cape_*.md")  # a retired design's notes, for the tests alone
             and "__pycache__" not in p.parts]

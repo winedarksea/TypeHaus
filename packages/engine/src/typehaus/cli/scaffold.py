@@ -71,6 +71,14 @@ def _copy_tree(source: Path, dest: Path) -> list[Path]:
     return sorted(p for p in dest.rglob("*") if p.is_file())
 
 
+def _without_staged_checks(text: str) -> str:
+    """Drop ``[checks.staged]`` and the comment over it.
+
+    Its reasons are the template's own equipment and paperwork; a new house gives its own.
+    """
+    return re.sub(r"(?:^#.*\n)*^\[checks\.staged\]\n(?:.+\n)*\n?", "", text, flags=re.M)
+
+
 def _copy_template(source: Path, directory: Path, name: str) -> list[Path]:
     """Copy the template's plan source verbatim, minting a fresh project uuid + name.
 
@@ -88,6 +96,9 @@ def _copy_template(source: Path, directory: Path, name: str) -> list[Path]:
             dest = directory / rel
             shutil.copyfile(src, dest)
             written.append(dest)
+    preferences = directory / "preferences.toml"
+    if preferences.is_file():
+        preferences.write_text(_without_staged_checks(preferences.read_text()))
     manifest = directory / "plan" / "manifest.py"
     text = manifest.read_text()
     text = re.sub(r'PROJECT_UUID = uuid\.UUID\("[0-9a-fA-F-]+"\)',
