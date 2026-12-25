@@ -178,9 +178,13 @@ def foundation_anchorage(ctx: CheckContext) -> list[Finding]:
                               "per plate run; R403.1.6 requires two bolts per plate piece",
                          (), code))
     if not returns:
-        out.append(_unknown(cid, "no sill-plate construction return resolves, so no anchorage "
-                                 "is derived for the framed walls bearing on concrete",
-                            (), code))
+        ruled = any(rule.applies_to == "wall:framed_on_concrete"
+                    for rule in ctx.plan.library.construction_rules)
+        out.append(_unknown(cid, "no sill plate resolves, so no anchorage is derived for the "
+                                 "framed walls bearing on concrete or block"
+                            + ("" if ruled else ": the house authors no sill ConstructionRule "
+                               "(add typehaus.library.GENERIC_CONSTRUCTION_RULES to "
+                               "Library.construction_rules)"), (), code))
         return out
     for ret in one_anchor_pieces(ctx.model, returns):
         out.append(_fail(cid, f"the {ret.length_m / 0.0254:.1f}\" sill plate piece on "

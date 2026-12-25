@@ -16,6 +16,7 @@ from typehaus.library import (
     ALL_RAILING_TYPES,
     ALL_REGISTER_TYPES,
     ALL_VENTILATION_EQUIPMENT_TYPES,
+    GENERIC_CONSTRUCTION_RULES,
     PLANT_MATERIALS,
     PLANT_TYPES,
     RAILING_PRODUCTS,
@@ -47,6 +48,7 @@ PROJECT_UUID = uuid.UUID("6f6e0000-0000-4000-8000-000000000002")
 _library = Library(
     materials=(*assemblies.MATERIALS, *PLANT_MATERIALS),
     assemblies=tuple(assemblies.ASSEMBLIES),
+    construction_rules=GENERIC_CONSTRUCTION_RULES,
     door_types=with_house_rows(ALL_DOOR_TYPES, main.DOOR_TYPES),
     window_types=with_house_rows(WINDOW_TYPES_16_INCH_MODULE, main.WINDOW_TYPES),
     railing_types=ALL_RAILING_TYPES,

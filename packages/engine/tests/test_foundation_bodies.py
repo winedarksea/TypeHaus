@@ -2,14 +2,17 @@
 
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 from _box_plan import STUD_WALL, WOOD, box_library, box_plan, box_shell, box_storey, resolved
 
+from typehaus.checks.code.mn_residential.foundation_protection import foundation_anchorage
 from typehaus.hardware.config import DEFAULT_HARDWARE_TAKEOFF_CONFIG as CONFIG
 from typehaus.joints.posts import bears_on_concrete
+from typehaus.library import GENERIC_CONSTRUCTION_RULES
 from typehaus.library.materials import ALL_MATERIALS
 from typehaus.model import (
     Assembly,
-    ConstructionRule,
     FoundationWall,
     Layer,
     LayerFunction,
@@ -23,18 +26,14 @@ from typehaus.model import (
 from typehaus.resolve.construction_assemblies import takes_sill
 from typehaus.takeoff.anchors import mudsill_anchor_rows, strap_holdown_rows
 
-SILL = ConstructionRule(tag="CR-SILL", applies_to="wall:framed_on_concrete",
-                        kind="bearing_plate", dimension=inch(1.5),
-                        takeoff_category="pt-sill-plate")
 
-
-def _on_stem(material: Material, *extra):
+def _on_stem(material: Material, *extra, rules=GENERIC_CONSTRUCTION_RULES):
     """The box standing on four 8" stem walls of ``material``."""
     stem = Assembly(tag="STEM", layers=(
         Layer(name="core", material_ref=material.tag, thickness=inch(8),
               function=LayerFunction.STRUCTURE),))
     library = box_library(materials=(WOOD, material), assemblies=(STUD_WALL, stem),
-                          construction_rules=(SILL,))
+                          construction_rules=rules)
     nodes, walls = box_shell(prefix="F", key="f", wall_type=FoundationWall, assembly="STEM",
                              top_elevation=ft(0), bottom_elevation=ft(-4))
     plan = box_plan(library=library)
@@ -75,3 +74,9 @@ def test_a_veneer_on_its_airspace_takes_no_sill():
     gap = Layer(name="gap", material_ref="air", thickness=inch(1), function=LayerFunction.AIRGAP)
     assert takes_sill(plan, Assembly(tag="A", layers=(wythe,)))
     assert not takes_sill(plan, Assembly(tag="B", layers=(gap, wythe)))
+
+
+def test_a_house_with_no_sill_rule_is_told_which_one_to_add():
+    model = _on_stem(MIX, rules=())
+    (finding,) = foundation_anchorage(SimpleNamespace(model=model, plan=model.plan))
+    assert "GENERIC_CONSTRUCTION_RULES" in finding.message
