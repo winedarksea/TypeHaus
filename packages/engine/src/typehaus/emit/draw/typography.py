@@ -24,6 +24,7 @@ already speak.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from math import floor, gcd
 
 from typehaus.quantities import M_PER_IN
@@ -191,3 +192,11 @@ def _feet_inches(total_in: float, denominator: int, *, zero_feet: bool) -> str:
     if feet or zero_feet or not ticks:
         return f"{sign}{feet}'-{inches}{f' {part}' if part else ''}\""
     return f"{sign}{' '.join(p for p in (str(inches) if inches else '', part) if p)}\""
+
+
+def and_list(words: Sequence[str], conjunction: str = "and") -> str:
+    """``a``, ``a and b``, ``a, b and c``; empty for none."""
+    words = list(words)
+    if len(words) < 2:
+        return "".join(words)
+    return f"{', '.join(words[:-1])} {conjunction} {words[-1]}"

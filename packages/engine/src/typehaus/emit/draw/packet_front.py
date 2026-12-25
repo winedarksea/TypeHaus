@@ -36,6 +36,7 @@ from typehaus.emit.draw.sheet_style import (
 )
 from typehaus.emit.draw.table_page import schedule_sheet
 from typehaus.emit.draw.title_block import Stack, issue_lines, print_date
+from typehaus.emit.draw.typography import and_list
 
 if TYPE_CHECKING:
     from typehaus.resolve.model import ResolvedModel
@@ -95,7 +96,8 @@ def _some(numbers: Sequence[str]) -> str:
 def items_block(page: FrontPage) -> ScheduleBlock:
     """What is on hold for the crew, and the sheets that list more."""
     title, items = "ON HOLD: OPEN ITEMS FOR THIS CREW", page.items
-    more = (f"Read the open items printed on {_and(page.open_on)} too.",) if page.open_on else ()
+    on = and_list(page.open_on)
+    more = (f"Read the open items printed on {on} too.",) if on else ()
     rows = [*((name, "Engineer's seal") for name in items.to_seal),
             *((name, "Truss maker's sealed design") for name in items.maker),
             *((name, "An answer that meets the code") for name in items.unresolved),
@@ -107,10 +109,6 @@ def items_block(page: FrontPage) -> ScheduleBlock:
                          tuple((str(n), *row) for n, row in enumerate(rows, 1)),
                          (*more,
                           f"The cover, {COVER}, lists the open items of the whole project."))
-
-
-def _and(numbers: Sequence[str]) -> str:
-    return " and ".join((", ".join(numbers[:-1]), numbers[-1])) if len(numbers) > 1 else numbers[0]
 
 
 def write_front(pdf, model: ResolvedModel, page: FrontPage,

@@ -24,7 +24,7 @@ from typehaus.emit.draw.open_items import (
     open_cell,
 )
 from typehaus.emit.draw.site_metrics import building_heights, lot_area_ft2
-from typehaus.emit.draw.typography import feet_inches_8th
+from typehaus.emit.draw.typography import and_list, feet_inches_8th
 from typehaus.emit.draw.view_titles import sentence, storey_name
 from typehaus.jurisdictions.plain_words import SURVEY
 from typehaus.model.enums import SLEEPING_OCCUPANCIES
@@ -110,7 +110,7 @@ def _floors(model: ResolvedModel) -> str:
         rooms = [r for r in model.rooms if r.storey == storey.tag and r.occupancy != "garage"]
         if rooms and model.plan.building_of(storey.tag) in house:
             names.append(storey_name(storey.tag).lower())
-    return sentence(" and ".join([", ".join(names[:-1]), names[-1]] if len(names) > 1 else names))
+    return sentence(and_list(names))
 
 
 def area_rows(model: ResolvedModel) -> list[Row]:

@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING
 
 from typehaus.emit.draw._shared import masonry_word
 from typehaus.emit.draw.plan_labels import room_display_name
+from typehaus.emit.draw.typography import and_list
 from typehaus.model.assembly import PartitionLayout
 from typehaus.resolve.assembly_material import mineral_body
 
@@ -136,7 +137,7 @@ def rooms_named(rooms: Iterable[str], named: Mapping[str, str] | None = None) ->
              " ".join(word if word in _INITIALS else word.lower() for word in
                       room_display_name(tag).split())
              for tag in rooms]
-    return " and ".join([", ".join(names[:-1]), names[-1]] if len(names) > 1 else names)
+    return and_list(names)
 
 
 def slice_title(view) -> str:

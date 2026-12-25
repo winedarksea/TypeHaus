@@ -8,6 +8,7 @@ from collections.abc import Mapping, Sequence
 
 from typehaus.emit.draw.callouts import TYPICAL_KEYS, DetailPage
 from typehaus.emit.draw.detail_names import place
+from typehaus.emit.draw.typography import and_list
 from typehaus.model.enums import ConditionKind
 
 SERIES_TITLES = {
@@ -66,7 +67,7 @@ def _title(model, page: DetailPage, captions, sidings: set[str] | None) -> str:
         return series
     if len(by_unit) == 1:
         return f"{series}: " + ", ".join(*by_unit.values())
-    return f"{series}: " + "; ".join(f"{_joined(list(by_unit[unit]))} {unit}s"
+    return f"{series}: " + "; ".join(f"{and_list(list(by_unit[unit]))} {unit}s"
                                      for unit in sorted(by_unit, reverse=True))
 
 
@@ -105,7 +106,3 @@ def _place(caption: str, opening: bool, sidings: set[str]) -> str:
     if len(sidings - {""}) > 1 and siding:
         return siding
     return "exterior" if siding else caption.partition(": ")[2].partition(",")[0]
-
-
-def _joined(words: list[str]) -> str:
-    return " and ".join([", ".join(words[:-1]), words[-1]] if len(words) > 1 else words)

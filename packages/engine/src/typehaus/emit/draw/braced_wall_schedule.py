@@ -32,7 +32,7 @@ from typehaus.emit.draw.hardware_marks import hardware_items, part_marks
 from typehaus.emit.draw.open_items import open_items_table
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
 from typehaus.emit.draw.structural_words import fastener_words
-from typehaus.emit.draw.typography import feet_inches_8th
+from typehaus.emit.draw.typography import and_list, feet_inches_8th
 from typehaus.emit.draw.view_index import view_index
 from typehaus.emit.draw.view_titles import roof_name, storey_name
 from typehaus.jurisdictions.plain_words import LATERAL
@@ -455,9 +455,7 @@ def _story_notes(lines: Sequence[SheetLine]) -> list[str]:
 
 
 def _marks_words(marks: Sequence[str]) -> str:
-    if len(marks) == 1:
-        return f"Line {marks[0]}"
-    return f"Lines {', '.join(marks[:-1])} and {marks[-1]}"
+    return f"Line{'s' if len(marks) > 1 else ''} {and_list(marks)}"
 
 
 def _lines_words(tags: Sequence[str], by_wall: dict[str, str]) -> str:

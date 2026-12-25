@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING
 from shapely.geometry import LineString, Polygon
 
 from typehaus.emit.draw.callouts import TYPICAL_KEYS
+from typehaus.emit.draw.typography import and_list
 from typehaus.model.enums import Occupancy
 
 if TYPE_CHECKING:
@@ -154,9 +155,7 @@ def _faces(model, details) -> dict[str, set[str]]:
 
 def _walls(faces: set[str]) -> str:
     names = [n for n in _COMPASS if n in faces]
-    if len(names) == 1:
-        return f"{names[0]} wall"
-    return f"{', '.join(names[:-1])} and {names[-1]} walls"
+    return f"{and_list(names)} wall{'s' if len(names) > 1 else ''}"
 
 
 def _with_siding(model, whole, heads: dict[str, str], outer: set[str]) -> dict[str, str]:

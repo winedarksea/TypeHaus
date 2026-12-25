@@ -19,6 +19,7 @@ from typehaus.emit.draw.structural_common import (
     truss_snow,
 )
 from typehaus.emit.draw.structural_words import member_words
+from typehaus.emit.draw.typography import and_list
 from typehaus.emit.draw.view_titles import roof_name
 from typehaus.resolve.model import ResolvedModel, ResolvedRoof
 from typehaus.resolve.roof_snow import flat_roof_snow_psf, roof_snow_thermal_factor
@@ -55,7 +56,7 @@ def _temp_f(temperature: Any) -> float | None:
 
 def _names(model: ResolvedModel, roofs: list[ResolvedRoof]) -> str:
     words = [roof_name(model, r.tag).lower() for r in roofs]
-    return " and ".join([", ".join(words[:-1]), words[-1]] if len(words) > 1 else words)
+    return and_list(words)
 
 
 def design_criteria_table(model: ResolvedModel, profile: JurisdictionProfile | None,
@@ -193,8 +194,8 @@ def criteria_open_items(model: ResolvedModel, profile: JurisdictionProfile | Non
     unread = list(_UNREAD)
     if _freezing_index(site) is None:
         unread.insert(2, "air-freezing index")
-    items.append(OpenItem(f"IRC Table R301.2(1) also asks for {', '.join(unread[:-1])} and "
-                          f"{unread[-1]}. They are not stated in this set.",
+    items.append(OpenItem(f"IRC Table R301.2(1) also asks for {and_list(unread)}. "
+                          f"They are not stated in this set.",
                           "Designer and building department", key=SITE_TABLE))
     if model.roofs:
         items.append(OpenItem(

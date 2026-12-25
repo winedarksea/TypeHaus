@@ -23,6 +23,7 @@ from typehaus.emit.draw.foundation_marks import (
 from typehaus.emit.draw.foundation_views import Part
 from typehaus.emit.draw.structural_common import outline_center
 from typehaus.emit.draw.structural_dimensions import Tier, outside_words
+from typehaus.emit.draw.typography import and_list
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
 
@@ -92,7 +93,7 @@ def _kinds(model: ResolvedModel, part: Part) -> str:
     ends = any(run.parts[0].startswith("F") for run in runs)
     if kinds == ["STRIPS"]:
         return "CENTERS AND ENDS\nOF STRIPS" if ends else "CENTERS\nOF STRIPS"
-    text = " AND ".join([", ".join(kinds[:-1]), kinds[-1]] if kinds[1:] else kinds)
+    text = and_list(kinds, "AND")
     words = f"CENTERS OF {text}" + (", ENDS OF STRIPS" if ends else "")
     middle = min((i for i, c in enumerate(words) if c == " "),
                  key=lambda i: abs(2 * i - len(words)))
