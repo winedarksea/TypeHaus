@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-import math
+from shapely.geometry import Point
 
 from typehaus.checks._authoring import not_applicable
 from typehaus.checks._authoring import structural_advisory as _advisory
@@ -13,6 +13,7 @@ from typehaus.quantities import inch
 from typehaus.resolve.model import FramedMember, ResolvedStair
 from typehaus.resolve.solid_categories import in_slab_family
 from typehaus.resolve.stairs.walkline import intermediate_step_elevations, level_landing_is_complete
+from typehaus.resolve.wall_faces import wall_body
 
 # IRC R311.7.5.1: the greatest riser height in a flight may exceed the smallest by 3/8".
 MAX_RISER_VARIATION_IN = 0.375
@@ -73,13 +74,8 @@ def _bearing_element_under(ctx: CheckContext, point: tuple[float, float],
     for wall in ctx.model.walls:
         if abs(wall.z1_m - base_z) > _BEARING_TOLERANCE_M:
             continue
-        (x0, y0), (x1, y1) = wall.axis
-        dx, dy = x1 - x0, y1 - y0
-        run2 = dx * dx + dy * dy
-        if run2 < 1e-18:
-            continue
-        t = max(0.0, min(1.0, ((point[0] - x0) * dx + (point[1] - y0) * dy) / run2))
-        if math.hypot(point[0] - (x0 + t * dx), point[1] - (y0 + t * dy)) <= wall.thickness_m / 2:
+        # The body, not axis +/- thickness/2: a face-aligned wall stands to one side of its axis.
+        if wall_body(wall, wall.z0_m, wall.z1_m).distance(Point(point)) <= 1e-6:
             return wall.tag
     return None
 
