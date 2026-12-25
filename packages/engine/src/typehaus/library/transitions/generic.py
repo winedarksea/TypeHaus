@@ -79,6 +79,8 @@ _ROWS = (
                condition_pattern="storey_stack:rim:BRICK_VENEER_*"),
     Transition(tag="TR-GEN-VENEER-LEDGE", title="Veneer ledge",
                condition_pattern="stack_width_change:BRICK_VENEER_*"),
+    Transition(tag="TR-GEN-VENEER-EAVE", title="Veneer under the eave",
+               condition_pattern="wall_roof:*BRICK_VENEER_*"),
     # Every partition-only junction: its opening, floor-line stack, width change and
     # in-line assembly change. `*:INT_*` needs INT first, so a pair is all partitions.
     Transition(tag="TR-GEN-INTERIOR", title="Interior partition",
@@ -117,6 +119,10 @@ _ROWS = (
                condition_pattern="wall_roof:*GARAGE_SEPARATION_*", suppress=True,
                suppress_reason=("the R302.6 board is a fire membrane, not a control layer: it "
                                 "is cut to the deck and taped, drawn on the garage section")),
+    Transition(tag="TR-GEN-GARAGE-SEPARATION-OPENING", title="Garage separation at a door",
+               condition_pattern="opening_perimeter:*GARAGE_SEPARATION_*", suppress=True,
+               suppress_reason=("the R302.6 board stops at the door's frame; the dwelling wall "
+                                "behind it draws the opening")),
     # The garage frames on its own storey: its sill reads as a foundation joint, or as a
     # storey stack where the stem's envelope reading puts it there.
     Transition(tag="TR-GEN-GARAGE-FOUNDATION", title="Garage wall on frost wall",
@@ -137,6 +143,14 @@ _ROWS = (
     Transition(tag="TR-GEN-ICF-SILL", title="Wall on insulated-form wall",
                condition_pattern="*_ICF*", overlay="basement-framed-wall",
                continuity=_GARAGE_SILL),
+    # A glazed wall is one sheet in channels, with no control layer to hand off: its channel
+    # at a frame, at the roof, and (last) at whatever it stands on.
+    Transition(tag="TR-GEN-GLAZED-OPENING", title="Glazed wall opening",
+               condition_pattern="opening_perimeter:*GLAZED_WALL_*"),
+    Transition(tag="TR-GEN-GLAZED-EAVE", title="Glazed wall at the roof",
+               condition_pattern="wall_roof:*GLAZED_WALL_*"),
+    Transition(tag="TR-GEN-GLAZED-SILL", title="Glazed wall sill",
+               condition_pattern="*GLAZED_WALL_*"),
     Transition(tag="TR-GEN-RIDGE", title="Ridge", condition_pattern="roof_ridge:*"),
 )
 

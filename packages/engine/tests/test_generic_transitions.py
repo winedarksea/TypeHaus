@@ -41,12 +41,16 @@ def _findings(ctx):
     (lib.HOUSE_WALL_2X6_WITH_ZIPR, lib.FOUNDATION_WALL_CMU_8),
     (lib.DORMER_WALL_2X4_ZIP_VINYL, lib.GARAGE_ICF),
     (lib.GARAGE_ICF, lib.FOUNDATION_WALL_8_INT),
-), ids=("house on block", "garage on ICF", "ICF garage"))
+    (lib.GLAZED_WALL_MULTIWALL_16MM, lib.FOUNDATION_WALL_8_INT),
+    (lib.BRICK_VENEER_4, lib.FOUNDATION_WALL_8_INT),
+    (lib.GARAGE_SEPARATION_GWB_HALF, lib.FOUNDATION_WALL_8_INT),
+), ids=("house on block", "garage on ICF", "ICF garage", "glazed", "veneer", "separation"))
 def test_library_walls_need_no_transition_of_the_house(wall, stem):
     ctx = _context(wall, stem)
     assert [(f.result, f.message) for f in _findings(ctx) if f.result is not Result.PASS] == []
     details = derive_detail_slices(ctx.model)
-    assert details and all(build_detail(ctx.model, detail)[0].nodes for detail in details)
+    assert details or wall.role == "lining"  # a separation's joints are drawn on the wall behind
+    assert all(build_detail(ctx.model, detail)[0].nodes for detail in details)
 
 
 def test_a_house_row_ahead_of_the_catalog_is_no_mistake():
