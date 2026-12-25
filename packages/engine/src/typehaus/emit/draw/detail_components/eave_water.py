@@ -95,8 +95,8 @@ def eave_piece_labels(model, pieces: EaveCut, compact: bool = False,
 
 
 def _water_paths(pieces: EaveCut, printed: bool) -> list:
-    path = ("pan, then lip hem, then trough, then north outlet" if printed else
-            "pan -> lip hem -> trough -> N outlet")
+    path = ("pan, then lip hem, then trough, then its outlet" if printed else
+            "pan -> lip hem -> trough -> outlet")
     return [
         (_nearest_out(pieces, pieces.pan_end, _PAN_FIELD_IN),
          f"WATER 1: {path}"),
