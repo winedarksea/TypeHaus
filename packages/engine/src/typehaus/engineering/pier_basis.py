@@ -195,6 +195,10 @@ class _Pier:
     #: from, and the plan axis it acts along (``roof_moment.BaseCase``).
     base_shear: tuple[float, float] | None = None
     base_axis: str | None = None
+    #: ``BaseCase.wind_axis`` / ``shear_takers``: the axis ``wind_base_moment_lb_ft`` is on,
+    #: and how many cast columns shared that wind between them.
+    wind_axis: str | None = None
+    shear_takers: int | None = None
 
     @property
     def deck_dead_effective_lb(self) -> float:
@@ -1277,6 +1281,8 @@ def _cast_piers(ctx: EngineeringContext) -> list[_Pier]:
             moment_basis=case.basis if case else "",
             base_shear=case.shear if case else None,
             base_axis=case.axis if case else None,
+            wind_axis=case.wind_axis if case else None,
+            shear_takers=case.shear_takers if case else None,
             **(case.parts if case else {}),
             footing_width_in=footing.width.inches if footing is not None else 0.0,
             footing_depth_in=footing.depth.inches if footing is not None else 0.0,

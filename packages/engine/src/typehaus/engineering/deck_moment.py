@@ -51,6 +51,7 @@ def base_case(shares: list[DeckShare], shaft_ft: float) -> BaseCase:
         # The force and the arm behind the larger moment, for ``column_base``.
         shear=((GUARD_LOAD_LB, guard_arm) if guard > moment[axis]
                else (shear[axis], moment[axis] / shear[axis])),
+        wind_axis=axis,
         parts={
             "wind_head_shear_lb": deck_lb + here["guard"][0],
             "wind_guard_shear_lb": here["guard"][0],

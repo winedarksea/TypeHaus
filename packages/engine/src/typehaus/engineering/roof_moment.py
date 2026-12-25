@@ -55,6 +55,11 @@ class BaseCase:
     #: The plan axis the governing moment acts ALONG, so ``column_base`` grades a rectangular
     #: pad on the dimension that resists it; ``None`` takes its least one.
     axis: str | None = None
+    #: The plan axis the wind moment above was built on, a deck's or a roof's.
+    wind_axis: str | None = None
+    #: How many cast columns that wind was divided among in full; ``None`` where other lines
+    #: share it or the case states no count.
+    shear_takers: int | None = None
     #: A deck's wind by band, as ``pier_basis._Pier`` fields.
     parts: dict[str, float] = field(default_factory=dict)
 
@@ -243,7 +248,8 @@ def _roof_frames(ctx: EngineeringContext) -> RoofFrames:
             case = max(here, key=lambda c: c.moment_lb_ft)
             arm = case.moment_lb_ft / case.shear_lb if case.shear_lb > 0.0 else 0.0
             out[tag] = BaseCase(case.moment_lb_ft, 0.0, case.basis, (case.shear_lb, arm),
-                                case.axis)
+                                case.axis, wind_axis=case.axis,
+                                shear_takers=None if case.axis in frames else len(shafts))
     return RoofFrames(out, distributions)
 
 

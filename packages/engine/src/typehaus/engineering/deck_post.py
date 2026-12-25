@@ -984,11 +984,7 @@ def _moment_column(pier: _Pier, area: float, ratio: float, shape: str, demand: f
     states = states + _detailing_states(pier, area, minimum_steel, cage)
     over = any(not state.ok for state in states)
     which = "the guard load" if guard_mu >= wind_mu else "wind"
-    # How many columns the demand was divided among, read back out of the basis sentence
-    # rather than recomputed — one number, one place, and a wording change here cannot
-    # make the two disagree about the structure.
-    takers = re.search(r"(\d+) (?:fixed )?cast column\(s\)", pier.moment_basis)
-    shear_takers = takers.group(1) if takers else "fixed"
+    shear_takers = pier.shear_takers or "fixed"
     notes = common + (
         f"CAGE: {pier.vertical_reinforcement} — As {steel:.2f} in2, rho "
         f"{100.0 * steel / area:.3f}%, against the {minimum_steel:.3f} in2 that "
