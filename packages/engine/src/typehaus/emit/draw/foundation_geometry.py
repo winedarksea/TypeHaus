@@ -7,29 +7,16 @@ from dataclasses import dataclass, replace
 from shapely.geometry import Point, Polygon
 from shapely.geometry.base import BaseGeometry
 
-from typehaus.emit.draw.foundation_marks import (
-    FoundationMarks,
-    bearing_solids,
-    foundation_walls,
-    grade_beams,
-)
+from typehaus.emit.draw.foundation_marks import FoundationMarks, bearing_solids, grade_beams
 from typehaus.emit.draw.structural_common import outline_bbox
 from typehaus.quantities import M_PER_IN
-from typehaus.resolve.model import ResolvedModel, ResolvedWall
+from typehaus.resolve.foundation_walls import concrete_polygon, foundation_walls
+from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.overlay import polygons, union_all
 
 Pt = tuple[float, float]
 _JOIN_M = 0.05  #: two outlines this close are one pour
 _JOINT_M = 12.0 * M_PER_IN  #: a wider gap between two foundations is dimensioned, not noted
-
-
-def concrete_polygon(wall: ResolvedWall) -> BaseGeometry:
-    """The wall's STRUCTURE layers in plan: what the forms hold, or the block."""
-    rings = [layer.polygon for layer in wall.layers
-             if layer.function == "structure" and not layer.is_cavity and len(layer.polygon) > 2]
-    if not rings:
-        rings = [layer.polygon for layer in wall.layers if len(layer.polygon) > 2]
-    return union_all([Polygon(ring) for ring in rings])
 
 
 def merged(shapes: list[BaseGeometry]) -> list[Polygon]:

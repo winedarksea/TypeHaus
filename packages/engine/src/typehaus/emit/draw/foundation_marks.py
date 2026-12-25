@@ -18,6 +18,7 @@ from typehaus.model.mep import Sump
 from typehaus.model.rebar import is_reinforced
 from typehaus.resolve.assembly_material import is_cast_beam
 from typehaus.resolve.concrete import concrete_spec_of
+from typehaus.resolve.foundation_walls import foundation_walls
 from typehaus.resolve.ground_slabs import slabs_on_grade
 from typehaus.resolve.model import (
     ResolvedFootingBedding,
@@ -51,11 +52,6 @@ class FoundationMarks:
     def concrete(self) -> dict[str, str]:
         """Every pour's mark: walls, footings, pads, slabs, grade beams."""
         return {**self.wall, **self.footing, **self.pad, **self.slab, **self.beam}
-
-
-def foundation_walls(model: ResolvedModel) -> list[ResolvedWall]:
-    """Every wall the resolver marked as foundation, in tag order."""
-    return sorted((wall for wall in model.walls if wall.is_foundation), key=lambda w: w.tag)
 
 
 def bearing_solids(model: ResolvedModel) -> list[ResolvedSolid]:

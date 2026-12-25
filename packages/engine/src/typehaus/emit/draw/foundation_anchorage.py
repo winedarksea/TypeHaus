@@ -5,12 +5,13 @@ from __future__ import annotations
 from typing import Any
 
 from typehaus.emit.draw.braced_wall_portal_bolts import house_bolt_items
-from typehaus.emit.draw.foundation_marks import foundation_marks, foundation_walls, mark_list
+from typehaus.emit.draw.foundation_marks import foundation_marks, mark_list
 from typehaus.emit.draw.open_items import cited
 from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.typography import inches_16th_m, made_ft_in_m
 from typehaus.joints.sill_ends import PlateAnchors, plate_anchors
 from typehaus.quantities import FT_PER_M, M_PER_IN
+from typehaus.resolve.foundation_walls import foundation_walls
 from typehaus.resolve.model import ResolvedModel
 
 

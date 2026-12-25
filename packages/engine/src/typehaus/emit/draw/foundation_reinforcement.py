@@ -15,7 +15,6 @@ from typehaus.emit.draw.foundation_marks import (
     cast_columns,
     column_span,
     foundation_marks,
-    foundation_walls,
     grade_beams,
     mark_list,
     mark_order,
@@ -27,6 +26,7 @@ from typehaus.emit.draw.typography import inches_16th, made_ft_in_m
 from typehaus.model.rebar import is_reinforced
 from typehaus.resolve.assembly_material import structure_is_concrete
 from typehaus.resolve.concrete import concrete_spec_of
+from typehaus.resolve.foundation_walls import foundation_walls
 from typehaus.resolve.ground_slabs import slabs_on_grade
 from typehaus.resolve.model import ResolvedModel
 

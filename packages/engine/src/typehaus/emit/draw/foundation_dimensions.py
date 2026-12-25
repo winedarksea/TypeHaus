@@ -8,23 +8,14 @@ from __future__ import annotations
 
 from shapely.geometry import Point
 
-from typehaus.emit.draw.foundation_geometry import (
-    concrete_polygon,
-    foundation_runs,
-    narrow_joints,
-    structures,
-)
-from typehaus.emit.draw.foundation_marks import (
-    bearing_solids,
-    cast_columns,
-    foundation_marks,
-    foundation_walls,
-)
+from typehaus.emit.draw.foundation_geometry import foundation_runs, narrow_joints, structures
+from typehaus.emit.draw.foundation_marks import bearing_solids, cast_columns, foundation_marks
 from typehaus.emit.draw.foundation_views import Part
 from typehaus.emit.draw.structural_common import outline_center
 from typehaus.emit.draw.structural_dimensions import Tier, outside_words
 from typehaus.emit.draw.typography import and_list
 from typehaus.quantities import M_PER_IN
+from typehaus.resolve.foundation_walls import concrete_polygon, foundation_walls
 from typehaus.resolve.model import ResolvedModel
 
 _JOG_M = 0.9

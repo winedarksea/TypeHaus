@@ -20,7 +20,6 @@ from typehaus.emit.draw.foundation_marks import (
     drain_kind,
     footing_steps,
     foundation_marks,
-    foundation_walls,
     mark_list,
     walls_text,
 )
@@ -45,6 +44,7 @@ from typehaus.emit.draw.open_items import open_cell
 from typehaus.emit.draw.place import by_rule, drawn_place, house_preferences
 from typehaus.emit.draw.structural_common import elevation_text
 from typehaus.emit.draw.typography import made_ft_in_m
+from typehaus.resolve.foundation_walls import foundation_walls
 from typehaus.resolve.ground_slabs import slabs_on_grade
 from typehaus.resolve.model import ResolvedModel
 

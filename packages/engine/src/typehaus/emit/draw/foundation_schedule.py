@@ -25,7 +25,6 @@ from typehaus.emit.draw.foundation_marks import (
     drain_kind,
     footing_steps,
     foundation_marks,
-    foundation_walls,
     grade_beams,
     mark_list,
     mark_order,
@@ -57,6 +56,7 @@ from typehaus.model.enums import ControlLayer, LayerFunction
 from typehaus.quantities import FT_PER_M, M_PER_IN, SF_PER_M2
 from typehaus.resolve.assembly_material import structure_is_concrete
 from typehaus.resolve.concrete import concrete_spec_of
+from typehaus.resolve.foundation_walls import foundation_walls
 from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.geometry import polygon_area
 from typehaus.resolve.ground_slabs import slabs_on_grade

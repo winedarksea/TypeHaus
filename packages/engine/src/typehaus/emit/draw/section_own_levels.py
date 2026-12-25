@@ -3,12 +3,12 @@
 from __future__ import annotations
 
 from typehaus.emit.draw.elevation_annotate import feet_inches_signed
-from typehaus.emit.draw.foundation_marks import foundation_walls
 from typehaus.emit.draw.opening_level import garage_floor
 from typehaus.emit.draw.plan_labels import room_name
 from typehaus.emit.draw.section_levels import Rung, rungs
 from typehaus.emit.draw.section_poche import Cut
 from typehaus.quantities import M_PER_IN
+from typehaus.resolve.foundation_walls import foundation_walls
 from typehaus.resolve.geometry_slice import CutPlane, ring_intervals
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.roof_finished import finished_roof_elevations

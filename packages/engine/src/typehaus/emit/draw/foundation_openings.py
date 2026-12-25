@@ -8,9 +8,7 @@ from shapely.affinity import scale as resized
 from shapely.geometry import Polygon
 
 from typehaus.emit.draw.floor_sheet.walls import cuts_through, opening_box
-from typehaus.emit.draw.foundation_geometry import concrete_polygon
 from typehaus.emit.draw.foundation_labels import Label, point_label
-from typehaus.emit.draw.foundation_marks import foundation_walls
 from typehaus.emit.draw.foundation_views import Part
 from typehaus.emit.draw.lineweights import CUT, LIGHT
 from typehaus.emit.draw.plan_marks import opening_type_marks
@@ -19,6 +17,7 @@ from typehaus.emit.draw.structural_common import elevation_text
 from typehaus.emit.draw.typography import feet_inches_m
 from typehaus.emit.draw.view_index import view_index
 from typehaus.quantities import M_PER_IN
+from typehaus.resolve.foundation_walls import concrete_polygon, foundation_walls
 from typehaus.resolve.model import ResolvedModel
 
 
