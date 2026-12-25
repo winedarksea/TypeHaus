@@ -149,7 +149,7 @@ class GravityRefusal:
     notes: list[str] = field(default_factory=list)
     #: False until a search had goals to run on: an unsearched refusal is its notes alone.
     searched: bool = False
-    #: A fixture arm's candidate take-offs (``cli/route_takeoff_table.TakeoffRow``).
+    #: A fixture arm's candidate take-offs (``routing/drive/route_takeoff_table.TakeoffRow``).
     takeoffs: list = field(default_factory=list)
     front: tuple[str, float] | None = field(default=None, repr=False)  # at the furthest
     expanding_front: bool = field(default=False, repr=False)

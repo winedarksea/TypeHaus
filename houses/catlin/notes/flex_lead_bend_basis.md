@@ -1,6 +1,6 @@
 # Flex lead bend — hand-worked basis (W3-FLEX, 2026-11-07)
 
-Oracle for `resolve/flex_bend.py`, `routing/duct_fittings.kit_lead` (bent lead), `cli/route_ports`
+Oracle for `resolve/flex_bend.py`, `routing/duct_fittings.kit_lead` (bent lead), `routing/drive/route_ports`
 and `checks/mep/erv_static_terms._flex_bend_loss`; pinned by `tests/test_flex_lead_bend.py`.
 Context: `plans/TODO.md` "ERV OA/EA/RET hold", `notes/erv_static_budget.md` §10.9,
 `notes/mep_duct_routing_basis.md` §8 (the straight lead this replaces where it does not fit).
@@ -99,7 +99,7 @@ The flex's own friction is charged over the flex as cut (14.57" rather than 12")
 ## 4. Proof: EQ-B-ERV at 270 degrees, OA/EA exact (in-memory, no house edit)
 
 Catlin loaded, EQ-B-ERV `rotation=deg(270)` and the Broan type's four ports EXACT in memory,
-then `cli/route_ports.with_port_leads` on `DU-ERV-OA` / `DU-ERV-EA` (8" galvanized, 12" wrapped,
+then `routing/drive/route_ports.with_port_leads` on `DU-ERV-OA` / `DU-ERV-EA` (8" galvanized, 12" wrapped,
 wrapped radius 6"), far end 120" west and 12" under the joists so the run must turn at once.
 Ports: z = -33.838" (storey datum), joist underside of FS-M-MECH (lowest member `z0`) -11.875"
 (= 97.56" AFF, as in TODO). Port-to-underside 21.963".

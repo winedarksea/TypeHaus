@@ -13,9 +13,9 @@ from pathlib import Path
 
 import pytest
 
+from typehaus.edit.macros import MacroError, retype_placeable
 from typehaus.source import load_plan
 from typehaus.source.coordinator import ProjectCoordinator
-from typehaus.source.macros import MacroError, retype_placeable
 from _helpers import CATLIN as CATLIN_DIR, copy_house
 
 

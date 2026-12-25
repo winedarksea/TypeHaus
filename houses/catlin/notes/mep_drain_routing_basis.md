@@ -503,7 +503,7 @@ inflated, stands over x = 30"..42": a quarter to three quarters of edge B–C, d
   start, which puts it at 114.875" .. 114.625" across the duct — **inside** it. The new search
   starts at 116.275", clears the duct's top by 116.275 − 0.625 − 115.40 = **0.25"** at its
   near end, arrives at D at 116.275 − 1.50 = **114.775"**, 0.775" above the tie, and drops
-  into it at D's station (`cli/route_support._fall`).
+  into it at D's station (`routing/drive/route_fall._fall`).
 * **Row 2 is refused**: under the duct the run reaches D no higher than 115.125 − 1.50 =
   113.625", 0.375" below the tie, and over it there is no start left under the ceiling.
 * **Row 3 is the ordinary case**: the arrival-anchored 115.50" start passes under, at
@@ -757,7 +757,7 @@ another only if every line downstream still carries the combined load at its lai
 before this, FX-M-LAUNDRY-SINK's 1 1/2" branch took the shower and the tub onto it, 6 DFU,
 which Table 703.2 sizes at 2" (`mep.pipe_sizing` FAILed it); that tie is now refused and
 the shower looks elsewhere.
-`cli/route_tree_branches.py`. `haus route --tree` now also prints the tree graded as one
+`routing/drive/route_tree_branches.py`. `haus route --tree` now also prints the tree graded as one
 network, beside each branch graded alone.
 
 **A tie is ON its collector, the last inches into it are the wye, and a drop takes branches
@@ -781,7 +781,7 @@ top. FX-M-LAUNDRY-SINK enters at -7.31", FX-M-BATH2-SH at -11.44"; before, LAUND
 second 12" riser inside the WC's. Each terminal now gets its own refusal report: a group
 shared one, so FX-M-KITCH-SINK, LAUNDRY, SH and TUB all printed the same 34,024 labels and
 the same 0.004" head shortfall.
-`gravity_band.band_obstacles`, `cmd_route_tree.TIE_TOLERANCE_M`, `Branches.drop_top`.
+`gravity_band.band_obstacles`, `routing/drive/lattice_nodes.TIE_TOLERANCE_M`, `Branches.drop_top`.
 
 **An exterior cavity, at its own height.** An exterior insulated wall's stud cavity is a
 soft price (`exterior_wall_per_ft`) read at the lattice's plane, which a falling run never
@@ -840,7 +840,7 @@ pair. Lifting either alone opens nothing. The house closed it a third way (2026-
 arm crosses joist 13's web to a tee under W-M-BA2E2 at (98", 204"), 27", where the bay has no
 block, and the laundry supplies stayed put (`DESIGN-LOG.md`, "905 vents").
 
-**The take-off table.** A refusal lists every candidate (`cli/route_takeoff_table`): station,
+**The take-off table.** A refusal lists every candidate (`routing/drive/route_takeoff_table`): station,
 wall, arm length, and the first hard prism a plumb riser from the arm's own invert meets, the
 prisms the take-off stands in pardoned (as `graph.build_graph` pardons them); then framing
 (`members.riser_blocker`). Those blockers join the refusal, so `--counterfactual` lifts them —

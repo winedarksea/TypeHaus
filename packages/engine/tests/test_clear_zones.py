@@ -174,8 +174,8 @@ def test_known_elevations_scope_envelope_spec_gaps_to_the_zone(model):
 
 
 def test_clear_zone_is_an_authored_reservation_without_a_ui_move_operation(model):
+    from typehaus.edit.macros_common import _PLACEABLE_KINDS
     from typehaus.source.loader import _UI_EDITABLE_KINDS
-    from typehaus.source.macros_common import _PLACEABLE_KINDS
 
     assert not {base.__name__ for base in ClearZone.__mro__} & _UI_EDITABLE_KINDS
     assert "ClearZone" not in _PLACEABLE_KINDS

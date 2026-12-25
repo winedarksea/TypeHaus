@@ -10,7 +10,8 @@ from typing import TYPE_CHECKING, Any
 import typer
 from rich.console import Console
 
-from typehaus.cli.route_support import _endpoints, _nearest, _root_nodes
+from typehaus.cli.route_support import _endpoints
+from typehaus.routing.drive.lattice_nodes import nearest_node, root_nodes
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from typehaus.resolve.model import ResolvedModel
@@ -77,9 +78,9 @@ def counterfactual_lines(model: ResolvedModel, ends: Any, refused: Any, *,
     def search_one(space) -> float | None:
         levels = [ends.root[2]] if ends.falls else None
         graph = build_graph(space, terminals, levels)
-        start = _nearest(graph, ends.origin)
-        goals = _root_nodes(graph, ends.root, with_z=not ends.falls,
-                            exact=ends.tie_is_the_goal)
+        start = nearest_node(graph, ends.origin)
+        goals = root_nodes(graph, ends.root, with_z=not ends.falls,
+                           exact=ends.tie_is_the_goal)
         if start is None or not goals:
             return None
         run, _report = search_for(model, graph, replace(ends, touch=ends.touch | lifted[0]),
@@ -95,8 +96,8 @@ def run_sweep(model: ResolvedModel, fixture: str, *, margin_ft: float,
               band: tuple[float, float] | None, avoid: frozenset[str],
               cost: RouteCost, slope: float | None, reach_in: float,
               search_for) -> None:
-    """``--sweep``: the fixture's own station as a design variable — see cmd_route_sweep."""
-    from typehaus.cli.cmd_route_sweep import render, sweep
+    """``--sweep``: the fixture's own station as a design variable — see route_sweep."""
+    from typehaus.routing.drive.route_sweep import render, sweep
 
     problems: list[str] = []
     ends = _endpoints(model, fixture, "fixture", problems)

@@ -6,11 +6,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from typehaus.cli import route_ports
-from typehaus.cli.route_ports import attach_leads, stub_length_m, with_port_leads
-from typehaus.cli.route_support import Endpoints
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.mep_ports import PlacedPort
+from typehaus.routing.drive import route_ports
+from typehaus.routing.drive.endpoints import Endpoints
+from typehaus.routing.drive.route_ports import attach_leads, stub_length_m, with_port_leads
 
 ROOT = (2.0, 3.0, 1.5)
 
@@ -61,8 +61,8 @@ def test_approximate_obliqued_or_foreign_ports_do_not_constrain(monkeypatch, ove
 
 def test_the_lattice_may_not_double_back_over_a_stub(monkeypatch):
     """A route reaching a downward port's tip from above would reverse over the stub."""
-    from typehaus.cli.route_ports import attach_priced, forbid_port_reversal
     from typehaus.routing.cost import RouteCost
+    from typehaus.routing.drive.route_ports import attach_priced, forbid_port_reversal
     from typehaus.routing.graph import Graph, Node
 
     ends = _lead(monkeypatch, _port(direction=(0.0, 0.0, -1.0)))  # faces down: tip below

@@ -33,6 +33,7 @@ def routing_cli(monkeypatch, tmp_path):
         resolved=[Finding(check_id="mep.old", severity=Severity.WARN, message="old clash")])
     model = SimpleNamespace(
         pipe_runs=[SimpleNamespace(tag="R", storey="main")], ducts=[], conduits=[],
+        walls=[], floors=[],
         plan=SimpleNamespace(storeys=[SimpleNamespace(tag="main", elevation=ft(10)),
                                      SimpleNamespace(tag="upper", elevation=ft(20))]))
     state = SimpleNamespace(
@@ -62,7 +63,7 @@ def routing_cli(monkeypatch, tmp_path):
 
 
 def _blocked():
-    from typehaus.cli.route_takeoff_table import TakeoffRow
+    from typehaus.routing.drive.route_takeoff_table import TakeoffRow
 
     duct = Blocker("DUCT", "run", Mobility.MOVABLE, 1.0, 2.0, 3.0)
     return Refusal(

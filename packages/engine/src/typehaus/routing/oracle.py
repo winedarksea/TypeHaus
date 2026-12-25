@@ -115,6 +115,27 @@ ORACLES: dict[str, tuple[Oracle, ...]] = {
     "freeze_bay": (Oracle(note="supply_freeze_basis.md", section="§4, §5",
                           test="tests/test_routing_supply.py"),),
     # -- /E5 --
+    # A directed port's stub (its search and its put-back) and a kit's straight flex lead.
+    "drive/route_ports": (Oracle(note="mep_drain_routing_basis.md", section="§11",
+                                 test="tests/test_routing_port_lead.py"),
+                          Oracle(note="mep_duct_routing_basis.md", section="§8",
+                                 test="tests/test_routing_duct_fittings.py"),),
+    "drive/route_duct_search": (Oracle(note="mep_duct_routing_basis.md", section="§7, §8",
+                                       test="tests/test_routing_duct_fittings.py"),),
+    "drive/route_fall": (Oracle(note="mep_drain_routing_basis.md", section="§13",
+                                test="tests/test_gravity_search.py"),
+                         Oracle(note="mep_drain_routing_basis.md", section="§14",
+                                test="tests/test_routing_trap_vent.py"),),
+    "drive/route_fixture_vent": (Oracle(note="mep_drain_routing_basis.md", section="§9"),),
+    "drive/route_roots": (Oracle(note="mep_drain_routing_basis.md", section="§10",
+                                 test="tests/test_route_empty_goals.py"),
+                          Oracle(note="mep_condensate_routing_basis.md", section="§3",
+                                 test="tests/test_routing_minor_systems.py"),),
+    "drive/route_tree": (Oracle(note="mep_tree_ripup_basis.md", section="§6",
+                                test="tests/test_gravity_search.py"),),
+    "drive/route_tree_branches": (Oracle(note="mep_drain_routing_basis.md", section="§13",
+                                         test="tests/test_routing_tree_ripup.py"),),
+    "drive/route_tree_upsize": (Oracle(note="mep_tree_ripup_basis.md", section="§4.3"),),
 }
 
 #: Modules that compute nothing and so oracle nothing, named so their absence is a
@@ -145,6 +166,8 @@ NOT_A_CALCULATION = frozenset({
     "__init__", "space", "obstacles", "cost", "proposal", "oracle", "timing",
     "diagnostics", "counterfactual", "campaign", "space_view",
     "graph_batch",  # vectorised queries for graph: same answers, oracled through it
+    "grid",  # one constant
+    "obstacles_floor",  # ``obstacles``' floor prisms, split out of it
     "rails",  # floor members as rails: geometry the model carries, like ``space``
     # ``blocking_parts``' own box (its constants, ``crossing_runs``' reading) over
     # ``floor_blocking.bearing_bays``: a check's rule restated, no arithmetic of its own.
@@ -152,6 +175,19 @@ NOT_A_CALCULATION = frozenset({
     "terminal_block",  # a search for a clear point along a wall: geometry, no calculation
     "terminal_band",  # a vent's z band read off storey datums: a selection, no arithmetic
     "trades/__init__", "trades/pipe", "trades/conduit",
+    # ``drive``'s readings: records, tag lookups and node sets, no arithmetic to work by hand.
+    "drive/__init__", "drive/endpoints", "drive/lattice_nodes", "drive/model_reads",
+    "drive/replaced", "drive/route_metadata", "drive/route_miss",
+    "drive/route_supply_roots",  # the feeder ``resolve/mep_tie_ins`` derives, as goal lines
+    "drive/route_fixture_inlet",  # ``route_ports``' stub at a shower inlet
+    "drive/route_fixture_wet",  # joins graded by ``resolve/mep_wet_tie``, the check's own walk
+    "drive/route_takeoff_table",  # a refusal's printed rows, off the search's own numbers
+    "drive/route_proposal",  # assembles a proposal from the modules above
+    "drive/route_tree_group",  # the loop over ``tree``, ``tree_ripup`` and the gravity search
+    "drive/route_tree_ledger",  # laid lines kept so a trial can be rolled back
+    "drive/route_cleanouts",  # ``resolve/cleanout_rules``' requirements, stationed and priced
+    "drive/route_sweep",  # one oracled search per 2" station along a wall
+    "drive/group_ties",  # which stations a group is offered: a bounded policy
     # -- E0 --
     # -- /E0 --
     # -- E1 --

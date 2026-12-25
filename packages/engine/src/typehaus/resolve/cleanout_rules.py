@@ -2,7 +2,7 @@
 
 Where a drain needs a cleanout: its upper terminal, every 100 ft, and past 135 degrees of
 cumulative horizontal change, after 707.4's four exceptions. ``mep.drain_cleanouts``
-grades what is authored against these; ``cli/route_cleanouts`` places them on a proposal
+grades what is authored against these; ``routing/drive/route_cleanouts`` places them on a proposal
 (``resolve/cleanouts`` resolves an authored one).
 """
 

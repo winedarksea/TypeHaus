@@ -1,0 +1,194 @@
+"""Wall topology macros: draw, rubber-band stretch, split, and heal.
+
+Split out of :mod:`typehaus.edit.macros` along its ``# --- wall-draw``,
+``# --- rubber-band stretch``, ``# --- split``, and ``# --- heal / merge`` bands. They share
+one subject — the node/wall graph — and one hazard: every one of them changes identity or
+connectivity, so they are the macros that emit a :class:`ReferenceRemap` and the ones whose
+edits have to carry hosted openings, room seeds, and room contents along with them.
+"""
+
+from __future__ import annotations
+
+from typehaus.edit.macros_common import (
+    _PLACEABLE_KINDS,
+    ROOM_BOUNDARY_NODE_TOLERANCE_M,
+    SNAP_M,
+    XY,
+    MacroError,
+    _find_node_near,
+    _meters,
+    _next_plan_tag,
+    _nodes,
+    _point_expr,
+    _point_expr_m,
+    _resolved_rooms,
+    _rooms,
+    _storey_file_hint,
+    _walls,
+)
+from typehaus.edit.macros_geometry import _project_param
+from typehaus.edit.macros_split import heal_ops, split_wall_ops
+from typehaus.edit.remap import MutationResult
+from typehaus.model.plan import PlanModel
+from typehaus.resolve.room_lookup import axis_polygon, axis_ring
+from typehaus.source.ops import PatchOp
+
+
+def draw_wall(
+    plan: PlanModel,
+    storey: str,
+    start: XY,
+    end: XY,
+    assembly: str,
+    *,
+    hint_file: str | None = None,
+    tag: str | None = None,
+) -> MutationResult:
+    """Draw one wall between two points — the fundamental UI add flow.
+
+    Endpoints snap to existing nodes within ``SNAP_M`` (automatic T-junction heal); otherwise
+    a fresh ``Node`` is added. Emits at most two node adds + one wall add, all in one patch so
+    undo removes the whole stroke atomically.
+    """
+    sx, sy = _meters(start[0]), _meters(start[1])
+    ex, ey = _meters(end[0]), _meters(end[1])
+    if (sx - ex) ** 2 + (sy - ey) ** 2 < SNAP_M ** 2:
+        raise MacroError("degenerate wall: endpoints coincide")
+
+    ops: list[PatchOp] = []
+    # A storey module wins over the UI's guess; with a file resolved, name the list outright
+    # (an empty ``NODES = []`` holds no call for kind-based routing to find).
+    hint_file = _storey_file_hint(plan, storey) or hint_file
+    node_list = "NODES" if hint_file is not None or any(_nodes(plan, storey)) else None
+    wall_list = "WALLS" if hint_file is not None else _wall_list(plan, storey)
+    minted: set[str] = set()
+
+    def node_at(pt: XY, at_m: tuple[float, float]) -> str:
+        existing = _find_node_near(plan, storey, at_m)
+        if existing is not None:
+            return existing.tag
+        new_tag = _next_plan_tag(plan, "N-", minted)
+        ops.append(PatchOp("add", "Node", new_tag,
+                           {"position": _point_expr(pt[0], pt[1])},
+                           hint_file=hint_file, hint_list=node_list, storey=storey))
+        return new_tag
+
+    a = node_at(start, (sx, sy))
+    b = node_at(end, (ex, ey))
+    wall_tag = tag or _next_plan_tag(plan, "W-", minted)
+    ops.append(PatchOp("add", "Wall", wall_tag,
+                       {"start_node": a, "end_node": b, "assembly": assembly},
+                       hint_file=hint_file, hint_list=wall_list, storey=storey))
+    return MutationResult(ops=ops)
+
+
+def _wall_list(plan: PlanModel, storey: str) -> str | None:
+    return "WALLS" if any(_walls(plan, storey)) else None
+
+
+# --- rubber-band stretch -----------------------------------------------------
+
+def move_nodes(
+    plan: PlanModel, storey: str, node_tags: list[str], dx: float | str, dy: float | str,
+    *, rooms=None,
+) -> MutationResult:
+    """Translate a rigid node set by (dx, dy) — the atomic op behind stretch + driven dims.
+
+    Every connected wall stretches/shrinks for free (walls reference nodes, not coordinates).
+    Anchor-pinned nodes never move (§Driven dimensions); moving *only* pinned nodes is a
+    rejected op, never a silent no-op.
+    """
+    dxm, dym = _meters(dx), _meters(dy)
+    by_tag = {nd.tag: nd for nd in _nodes(plan, storey)}
+    movable = [t for t in node_tags if not getattr(by_tag.get(t), "anchored", False)]
+    pinned = [t for t in node_tags if t not in movable]
+    if not movable:
+        raise MacroError(
+            f"all requested nodes are anchor-pinned ({', '.join(pinned)}); nothing to move"
+        )
+    ops: list[PatchOp] = []
+    for tag in movable:
+        nd = by_tag.get(tag)
+        if nd is None:
+            raise MacroError(f"no node {tag!r} on storey {storey!r}")
+        px, py = nd.position.xy_m
+        ops.append(PatchOp("update", "Node", tag,
+                           {"position": _point_expr_m(px + dxm, py + dym)}))
+    # A completed room-boundary translation is a rigid move; a partial boundary selection
+    # is a resize and intentionally leaves contents at their project coordinates.
+    translated_rooms = _rooms_with_moved_boundaries(plan, storey, set(movable), rooms=rooms)
+    for room in _rooms(plan, storey):
+        if room.tag not in translated_rooms:
+            continue
+        x, y = room.seed.xy_m
+        ops.append(PatchOp("update", "Room", room.tag,
+                           {"seed": _point_expr_m(x + dxm, y + dym)}))
+    for item in plan.storey_elements(storey):
+        if (not isinstance(item, _PLACEABLE_KINDS)
+                or getattr(item, "room", None) not in translated_rooms):
+            continue
+        location = getattr(item, "location", None)
+        if location is not None and location.attachment is not None:
+            continue
+        x, y = item.position.xy_m
+        ops.append(PatchOp("update", item.element_kind, item.tag,
+                           {"position": _point_expr_m(x + dxm, y + dym)}))
+    warnings = (f"pinned nodes held: {', '.join(pinned)}",) if pinned else ()
+    return MutationResult(ops=ops, warnings=warnings)
+
+
+def _rooms_with_moved_boundaries(plan: PlanModel, storey: str, moved_nodes: set[str], *,
+                                 rooms=None) -> set[str]:
+    """Return rooms whose complete authored boundary node set participates in this move."""
+    try:
+        from shapely.geometry import Point
+
+        nodes = _nodes(plan, storey)
+        translated: set[str] = set()
+        for room in _resolved_rooms(plan, rooms):
+            if room.storey != storey or len(axis_ring(room)) < 3:
+                continue
+            boundary = axis_polygon(room).boundary
+            boundary_nodes = {
+                node.tag for node in nodes
+                if boundary.distance(Point(node.position.xy_m))
+                <= ROOM_BOUNDARY_NODE_TOLERANCE_M}
+            if boundary_nodes and boundary_nodes <= moved_nodes:
+                translated.add(room.tag)
+        return translated
+    except Exception:  # noqa: BLE001 - a half-authored room must not make node edits fail
+        return set()
+
+
+# --- split -------------------------------------------------------------------
+
+def split_wall(plan: PlanModel, storey: str, wall_tag: str, at: XY) -> MutationResult:
+    """Split a wall at a point — 1 wall → 2, the original uid staying with the a-side (#33).
+
+    The survivor keeps ``wall_tag``; a fresh segment is added at a midnode. Openings and
+    wall-attached placeables follow the segment their station falls in (``macros_split``).
+    """
+    wall = next((w for w in _walls(plan, storey) if w.tag == wall_tag), None)
+    if wall is None:
+        raise MacroError(f"no wall {wall_tag!r} on storey {storey!r}")
+    by_tag = {nd.tag: nd for nd in _nodes(plan, storey)}
+    a, b = by_tag.get(wall.start_node), by_tag.get(wall.end_node)
+    if a is None or b is None:
+        raise MacroError(f"wall {wall_tag!r} has an unresolved node")
+    t = _project_param(a.position.xy_m, b.position.xy_m, (_meters(at[0]), _meters(at[1])))
+    if not (SNAP_M < t < 1 - SNAP_M):
+        raise MacroError("split point is at or beyond a wall end")
+    minted: set[str] = set()
+    return split_wall_ops(plan, storey, wall, t, _next_plan_tag(plan, "N-", minted),
+                          _next_plan_tag(plan, "W-", minted))
+
+
+# --- heal / merge ------------------------------------------------------------
+
+def heal_walls(plan: PlanModel, storey: str, node_tag: str) -> MutationResult:
+    """Fuse two collinear walls meeting at ``node_tag`` back into one edge (inverse of split).
+
+    The survivor keeps its uid (#33); openings and attached placeables on the absorbed wall
+    map onto the fused axis, and a :class:`ReferenceRemap` renames the absorbed wall.
+    """
+    return heal_ops(plan, storey, node_tag)

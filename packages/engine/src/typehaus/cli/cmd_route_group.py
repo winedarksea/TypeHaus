@@ -19,12 +19,12 @@ from typing import TYPE_CHECKING, Any
 import typer
 
 from typehaus.cli._shared import console
-from typehaus.cli.group_ties import tie_stations
 from typehaus.cli.route_options import RouteOptions
 from typehaus.model.fixture_class import FixtureClass
 from typehaus.model.placeable_symbols.symbol_classes import classes_by_tag
 from typehaus.planmath import nearest_on_segment
 from typehaus.quantities import M_PER_IN
+from typehaus.routing.drive.group_ties import tie_stations
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from typehaus.resolve.model import ResolvedModel
@@ -201,7 +201,7 @@ def _dry(work: ResolvedModel, found: tuple, at: tuple, touch: frozenset[str], ro
     """``(arm, wet vent, dry vent)``: the dry fixture's arm cut at its vent take-off, and
     the wet vent searched afresh from that tee to the tie at 908.2.1.2's size (PB0225: "its
     entire length back to the dry vent served"), the dry vent at UPC 904's size for it."""
-    from typehaus.cli.route_support import Endpoints
+    from typehaus.routing.drive.endpoints import Endpoints
     from typehaus.routing.trades import pipe as pipe_trade
     from typehaus.routing.trap_vent import vent_size_m
 
@@ -359,10 +359,10 @@ def _ceiling(model: ResolvedModel, order: GroupOrder, storey: str) -> float | No
     """The highest the wet vent may run: half an arm diameter under the lowest floor-level
     wet arm's weir, so each meets it at or under its invert and within the one-diameter fall
     the S-trap rule allows (905.5/1002.4; ``route_fixture_wet.wet_goals``' window)."""
-    from typehaus.cli.route_support import branch_diameter_m
     from typehaus.model.enums import Service
     from typehaus.resolve.mep_sleeves import expected_port_point
     from typehaus.resolve.mep_trap_arm import under_floor_weir_m
+    from typehaus.routing.drive.model_reads import branch_diameter_m
 
     datum = next(s.elevation.meters for s in model.plan.storeys if s.tag == storey)
     caps = [weir - (branch_diameter_m(model, (t,), [], t) or 0.0) / 2.0
@@ -407,13 +407,13 @@ def _search(model: ResolvedModel, ends: Any, target: str, wet: tuple[str, ...],
     """``_propose``'s pipeline for one fixed-root falling run: space, lattice, gravity
     search, proposal, cleanouts and (for an arm) its vent."""
     from typehaus.cli.route_diagnose import refuse
-    from typehaus.cli.route_duct_search import search_for
-    from typehaus.cli.route_fixture_vent import vent_proposal
-    from typehaus.cli.route_fixture_wet import wet_terminals
-    from typehaus.cli.route_ports import terminal_refusal
-    from typehaus.cli.route_proposal import one_proposal
     from typehaus.cli.route_propose import _with_cleanouts
-    from typehaus.cli.route_support import _nearest, _root_nodes
+    from typehaus.routing.drive.lattice_nodes import nearest_node, root_nodes
+    from typehaus.routing.drive.route_duct_search import search_for
+    from typehaus.routing.drive.route_fixture_vent import vent_proposal
+    from typehaus.routing.drive.route_fixture_wet import wet_terminals
+    from typehaus.routing.drive.route_ports import terminal_refusal
+    from typehaus.routing.drive.route_proposal import one_proposal
     from typehaus.routing.graph import build_graph
     from typehaus.routing.gravity_band import prepare_falling
     from typehaus.routing.space import RoutingSpaceTooLarge, build_space
@@ -435,8 +435,8 @@ def _search(model: ResolvedModel, ends: Any, target: str, wet: tuple[str, ...],
     except RoutingSpaceTooLarge as exc:
         problems.append(f"{target}: {exc}")
         return None
-    start = _nearest(graph, ends.origin)
-    goals = set() if wet else _root_nodes(graph, ends.root)
+    start = nearest_node(graph, ends.origin)
+    goals = set() if wet else root_nodes(graph, ends.root)
     if start is None or not (goals or wet):
         problems.append(f"{target}: no lattice node at the origin or the tie")
         return None

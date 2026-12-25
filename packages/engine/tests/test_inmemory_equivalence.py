@@ -11,11 +11,11 @@ from __future__ import annotations
 from pathlib import Path
 
 
+from typehaus.edit.macros import draw_wall, move_nodes, place_stair
+from typehaus.model.ids import new_uid
 from typehaus.source import load_plan
 from typehaus.source.coordinator import ProjectCoordinator
 from typehaus.source.inmemory import apply_ops_to_plan, can_apply_in_memory
-from typehaus.model.ids import new_uid
-from typehaus.source.macros import draw_wall, move_nodes, place_stair
 from typehaus.source.ops import PatchOp
 
 
@@ -80,7 +80,7 @@ def test_draw_wall_add_equivalent(starter_copy: Path):
 
 
 def test_place_placeable_add_equivalent(starter_copy: Path):
-    from typehaus.source.macros import place_placeable
+    from typehaus.edit.macros import place_placeable
 
     base = load_plan(starter_copy).plan
     ops = place_placeable(base, "main", type_ref="FURN-SOFA-84", position=(3.0, 2.0),

@@ -71,7 +71,7 @@ def test_fan_emits_as_ifc_fan_and_reads_back_unchanged(tmp_path: Path):
 
 
 def test_fan_is_inferred_from_its_product_words():
-    from typehaus.source.macros_placeables import _infer_equipment_kind
+    from typehaus.edit.macros_placeables import _infer_equipment_kind
 
     assert _infer_equipment_kind(_plan(), "EQ-T-FAN") is EquipmentKind.FAN
 

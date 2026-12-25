@@ -13,9 +13,7 @@ from types import SimpleNamespace
 import pytest
 from _helpers import copy_house
 
-from typehaus.model import ft, inch
-from typehaus.source import load_plan
-from typehaus.source.macros import (
+from typehaus.edit.macros import (
     MacroError,
     _containing_room,
     attach_placeable,
@@ -27,6 +25,8 @@ from typehaus.source.macros import (
     rotate_placeable,
     slide_placeable,
 )
+from typehaus.model import ft, inch
+from typehaus.source import load_plan
 
 
 @pytest.fixture
@@ -249,7 +249,7 @@ def test_equipment_kind_inference_matches_catlin(catlin_plan):
     person chose for that product, and its stated kind, or the guess from its words, has to
     reproduce all of them. A new product whose name defeats the tokens states its ``kind``.
     """
-    from typehaus.source.macros_placeables import _infer_equipment_kind
+    from typehaus.edit.macros_placeables import _infer_equipment_kind
 
     authored = {el.type_ref: el.kind for el in catlin_plan.all_elements()
                 if type(el).__name__ == "Equipment"}
@@ -261,12 +261,12 @@ def test_equipment_kind_inference_matches_catlin(catlin_plan):
 
 
 def test_a_product_that_states_its_kind_is_never_guessed(starter_plan):
+    from typehaus.edit import macros_placeables as mp
     from typehaus.library.electrical import ALL_ELECTRICAL_DEVICE_TYPES
     from typehaus.library.hvac import REG_T_HP_RET
     from typehaus.library.hvac_gas import GOODMAN_CAPTA2422B3
     from typehaus.library.lighting import luminaire_class
     from typehaus.model.enums import DeviceKind, DuctSystem, EquipmentKind
-    from typehaus.source import macros_placeables as mp
 
     # Each name reads as something else: a coil as a furnace, a pendant as a receptacle, a
     # 240 V disconnect as a receptacle, and a return renamed to read as a transfer grille.
@@ -288,8 +288,8 @@ def test_register_kind_inference_reads_the_exhaust_products(catlin_plan):
     One product serves two systems (catlin files ``REG-T-ERV-EXH`` as both EXHAUST and
     RETURN), so this pins only what the words do settle, and that the fallback is SUPPLY.
     """
+    from typehaus.edit.macros_placeables import _infer_register_kind
     from typehaus.model.enums import DuctSystem
-    from typehaus.source.macros_placeables import _infer_register_kind
 
     assert _infer_register_kind(catlin_plan, "REG-T-HP-SUP") is DuctSystem.SUPPLY
     assert _infer_register_kind(catlin_plan, "REG-T-HP-RET") is DuctSystem.RETURN

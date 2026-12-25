@@ -1,7 +1,7 @@
 # Tree rip-up and `--lift` — hand-worked basis for `routing/tree_ripup.py`
 
 **House:** catlin. **Oracle for:** E1's rip-up inside a drain Steiner tree (`routing/tree.py`,
-`cli/route_tree_branches.py`) and `--lift TAG` (`cli/route_tree_lift.py`). Written 2026-11-07 from the
+`routing/drive/route_tree_branches.py`) and `--lift TAG` (`cli/route_tree_lift.py`). Written 2026-11-07 from the
 spec, `mep_drain_routing_basis.md` §5/§13 and the authored plan geometry, **before** E1 coded. No router
 output is an input; the one place a router number is quoted (§4.1) is marked.
 **What this is not:** a claim that catlin's two refusals close. §4 says which part the hand model can
@@ -316,7 +316,7 @@ Row `tree:main+lift` (CW-WH + HW-KITCH) does **not** propose KITCH-SINK (confirm
 
 ---
 
-## 6. A tie down a stack (`cmd_route_tree._tie_points`, `_stack_rungs`; 2026-11-12)
+## 6. A tie down a stack (`routing/drive/route_tree._tie_points`, `_stack_rungs`; 2026-11-12)
 
 Oracle for the tie heights `--tree` offers on a vertical leg of the main. Inches, project frame, z from the
 datum, PR-M-S-SUITE-DRAIN as authored (`mep_drainage.py`), no router output as input.

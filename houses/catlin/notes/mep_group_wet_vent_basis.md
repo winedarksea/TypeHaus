@@ -183,7 +183,7 @@ Roles: BATH2 dry = shower, wet = tub, last = WC; lav own vent. Synthetic ladder:
 
 ## 9. The tie offer (`haus route --group`)
 
-`cli/group_ties.tie_stations` offers where the group may tie into its main. A main whose head lies across
+`routing/drive/group_ties.tie_stations` offers where the group may tie into its main. A main whose head lies across
 a floor-system seam from the room used to offer its three highest in-band stations, all possibly on the far
 side of a joist break. Now: at most **4 stations** (`MAX_TIES`), the plan's own authored ties first (at most 2),
 then the in-band stations (z within 24" below to 6" above the storey datum, a 3" wye pitch clear of every inlet,

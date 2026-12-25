@@ -16,10 +16,10 @@ from _helpers import CATLIN
 from typehaus.cli.route_eval import (
     GRADED_PREFIXES,
     _candidate_plan,
-    _replaced_tags,
     evaluate_proposals,
     render_reports,
 )
+from typehaus.routing.drive.replaced import replaced_tags
 from typehaus.routing.proposal import RouteProposal
 
 pytestmark = pytest.mark.slow
@@ -37,7 +37,7 @@ def _wc_branch() -> RouteProposal:
 def test_the_candidate_keeps_the_fixture_the_branch_drains(catlin_model_ro) -> None:
     """The bug this is written against: `FX-S-SUITEBATH-WC-PROPOSED` has the FIXTURE as its
     base tag, and dropping it deleted the very thing the branch is for."""
-    replaced = _replaced_tags(catlin_model_ro, _wc_branch())
+    replaced = replaced_tags(catlin_model_ro, _wc_branch())
     assert "FX-S-SUITEBATH-WC" not in replaced
     assert any(tag.startswith("PR-") for tag in replaced), replaced
 
@@ -78,15 +78,15 @@ def test_a_drain_proposal_does_not_delete_the_supply_lines_to_its_own_fixture(
         catlin_model_ro) -> None:
     """A fixture is served by a drain AND a hot AND a cold, all three naming it in ``serves``.
 
-    Without the same-system test in ``_replaced_tags`` the candidate model lost the supply
+    Without the same-system test in ``replaced_tags`` the candidate model lost the supply
     runs to the basin the drain proposal was for, and every ``pipe_ref`` on the house's
     valves and fixtures then pointed at a run that no longer resolved. Invisible on one
     branch's ``--evaluate``; unmissable the moment a campaign evaluates seventeen at once.
     """
-    from typehaus.cli.route_eval import _replaced_tags
+    from typehaus.routing.drive.replaced import replaced_tags
 
     proposal = _wc_branch()
-    replaced = _replaced_tags(catlin_model_ro, proposal)
+    replaced = replaced_tags(catlin_model_ro, proposal)
     by_tag = {run.tag: run for run in catlin_model_ro.pipe_runs}
     for tag in replaced:
         run = by_tag.get(tag)

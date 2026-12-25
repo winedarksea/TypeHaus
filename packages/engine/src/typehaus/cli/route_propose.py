@@ -8,16 +8,16 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
-from typehaus.cli.cmd_route_tree import _line_nodes
-from typehaus.cli.route_duct_search import search_for as _search_for
-from typehaus.cli.route_duct_search import z_radius_m
-from typehaus.cli.route_fixture_wet import wet_terminals
-from typehaus.cli.route_miss import Miss, MissLog
-from typehaus.cli.route_ports import terminal_refusal
-from typehaus.cli.route_proposal import one_proposal as _one_proposal
-from typehaus.cli.route_roots import hold_upstream, reroot_supply
-from typehaus.cli.route_support import _endpoints, _nearest, _root_nodes
+from typehaus.cli.route_support import _endpoints
 from typehaus.routing.diagnostics import Refusal
+from typehaus.routing.drive.lattice_nodes import line_nodes, nearest_node, root_nodes
+from typehaus.routing.drive.route_duct_search import search_for as _search_for
+from typehaus.routing.drive.route_duct_search import z_radius_m
+from typehaus.routing.drive.route_fixture_wet import wet_terminals
+from typehaus.routing.drive.route_miss import Miss, MissLog
+from typehaus.routing.drive.route_ports import terminal_refusal
+from typehaus.routing.drive.route_proposal import one_proposal as _one_proposal
+from typehaus.routing.drive.route_roots import hold_upstream, reroot_supply
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from typehaus.resolve.model import ResolvedModel
@@ -117,7 +117,7 @@ def _propose(model: ResolvedModel, targets: list[str], *, mode: str,
             continue
         problems.extend(why)
         if ends.fixture is not None and mode == "fixture":
-            from typehaus.cli.route_fixture_vent import already_vented
+            from typehaus.routing.drive.route_fixture_vent import already_vented
 
             # Its authored arm already meets a vent: the drain is still proposed, alone.
             vented = already_vented(model, ends.fixture)
@@ -205,26 +205,26 @@ def _propose(model: ResolvedModel, targets: list[str], *, mode: str,
                 problems.append(f"{target}: {exc}")
                 continue
             clock.lattice(graph)
-            from typehaus.cli.route_ports import forbid_port_reversal
+            from typehaus.routing.drive.route_ports import forbid_port_reversal
 
             forbid_port_reversal(graph, ends)  # no doubling back over a port's stub
-            start = _nearest(graph, ends.origin)
+            start = nearest_node(graph, ends.origin)
             # **A vent ties in ANYWHERE along its parent, a drain at its invert.** A branch
             # vent joining a common vent is ordinary IRC P3104 work, and with the root
             # modelled as one vertex the search structurally could not propose the merge —
             # on catlin PR-S-BATH1-VENT runs 18.5 ft to the chase while its origin sits 0.9
             # INCHES from PR-S-SUITEBATH-VENT's north leg. `--tree` already does this for
-            # drains (`cmd_route_tree._line_nodes`); vents never reached that code.
+            # drains (`lattice_nodes.line_nodes`); vents never reached that code.
             goals = set()
             for path in ends.root_paths:
                 # The z gate applies exactly where the search is 3-D and the goal line has
                 # an elevation of its own — the supply case. A vent's line carries plain
-                # 2-tuples and `_line_nodes` leaves it plan-only, as it always was.
-                goals |= _line_nodes(graph, path,
-                                     z_tolerance=None if ends.falls else 0.05)
+                # 2-tuples and `line_nodes` leaves it plan-only, as it always was.
+                goals |= line_nodes(graph, path,
+                                    z_tolerance=None if ends.falls else 0.05)
             if not goals:
-                goals = _root_nodes(graph, ends.root, with_z=not ends.falls,
-                                    exact=ends.tie_is_the_goal)
+                goals = root_nodes(graph, ends.root, with_z=not ends.falls,
+                                   exact=ends.tie_is_the_goal)
             if start is None or not goals:
                 problems.append(
                     f"{target}: no lattice node at "
@@ -279,7 +279,7 @@ def _propose(model: ResolvedModel, targets: list[str], *, mode: str,
                     made = _with_cleanouts(model, space, made)
                 pair = [made]
                 if found.vent is not None:
-                    from typehaus.cli.route_fixture_vent import vent_proposal
+                    from typehaus.routing.drive.route_fixture_vent import vent_proposal
 
                     vent = vent_proposal(found, made, ends, target, suffix)
                     pair += [vent] if vent is not None else []
@@ -299,7 +299,7 @@ def _with_cleanouts(model, space, made):
     """Phase 5: the drain's UPC 707.4 cleanouts, their access panels priced into its cost."""
     from dataclasses import replace
 
-    from typehaus.cli.route_cleanouts import place_cleanouts
+    from typehaus.routing.drive.route_cleanouts import place_cleanouts
 
     cleanouts, cost, notes = place_cleanouts(model, space, made)
     terms = dict(made.terms)

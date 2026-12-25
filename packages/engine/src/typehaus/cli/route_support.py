@@ -1,98 +1,22 @@
-"""Loading, endpoint derivation, and gravity profiles for haus route.
+"""Loading and endpoint derivation for haus route.
 
 Pipes derive fixture/main ties; duct and raceway reroutes keep their authored ends.
-Endpoints carries kind because conduit elevations are absolute, unlike pipes and ducts.
 Workflow and module map: docs/routing.md."""
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 import typer
 
 from typehaus.cli._shared import _resolve_house, load_model
-from typehaus.cli.route_metadata import run_metadata as _run_metadata
-from typehaus.cli.route_miss import miss
-from typehaus.routing.trades import pipe as pipe_trade
-
-if TYPE_CHECKING:  # pragma: no cover - typing only
-    from typehaus.cli.route_ports import PortLead
-    from typehaus.resolve.model import ResolvedModel
-    from typehaus.routing.graph import Graph
-
-
-@dataclass(frozen=True)
-class Endpoints:
-    """Search terminals, section, permitted contacts, and source metadata."""
-
-    origin: tuple[float, float, float]
-    root: tuple[float, float, float]
-    radius_m: float
-    kind: str  # "pipe" | "duct" | "conduit"
-    system: str
-    storey: str
-    #: Round section, or the pipe's own outside diameter, or a raceway's trade size.
-    diameter_m: float = 0.0
-    #: Half what a wall cavity must hold — a DWV hub; 0 means ``radius_m``.
-    cavity_radius_m: float = 0.0
-    #: A bendable tube's minimum bend radius (``trades.pipe.bend_radius_m``); 0 if fitted.
-    bend_radius_m: float = 0.0
-    #: ``--fixture``: the fixture whose trap arm this drain starts (Phase 4's arm search).
-    fixture: str | None = None
-    #: Rectangular duct only; both zero for everything round.
-    width_m: float = 0.0
-    depth_m: float = 0.0
-    serves: tuple[str, ...] = ()
-    #: Existing runs this proposal may occupy — the one it replaces, the one it ties into.
-    touch: frozenset[str] = frozenset()
-    #: Whole plan polylines the tie may land ANYWHERE along, rather than at one nominated
-    #: vertex. Empty for a falling run: a drain's root is the invert it has to arrive at,
-    #: and that is one elevation at one point. A vent has no such constraint — two branch
-    #: vents joining a common vent is ordinary IRC P3104 work — and with a single root
-    #: vertex the router structurally could not propose the merge even where the two lines
-    #: pass within an inch of each other.
-    root_paths: tuple[tuple[tuple[float, ...], ...], ...] = ()
-    #: True when the tie is the run's ORIGIN rather than its far end — the supply case. The
-    #: search runs riser -> trunk because the fixture end is the fixed one; the run is
-    #: authored trunk -> riser. Reversing the found polyline is the whole of the difference,
-    #: and it is safe to do literally because no gravity profile is involved.
-    tie_is_the_goal: bool = False
-    #: Extra constructor keywords to echo, e.g. a raceway's ``from_ref``/``to_ref``.
-    echo: dict[str, Any] = field(default_factory=dict)
-    #: True when a gravity profile applies. Not ``system == "drain"`` at the call site,
-    #: because a DuctSystem is also a string and "exhaust" does not fall.
-    falls: bool = False
-    #: Lines ``--explain`` prints about the terminals themselves — the derived duct size
-    #: against the authored one, a terminal snapped to an exact port. Advice, never a
-    #: change: an authored size wins, and saying why it is arguable is the whole service.
-    advice: tuple[str, ...] = ()
-    #: What pasting obliges next — the children to re-route once this run moves.
-    after_paste: tuple[str, ...] = ()
-    held: tuple[tuple[float, float, float], ...] = ()  #: kept ahead of origin, --hold-upstream
-    #: A raceway's authored pull boxes, as 3D points: the re-route keeps those it still passes.
-    pull_boxes: tuple[tuple[float, float, float], ...] = ()
-    #: An exact, directed equipment port at an end: that end is moved to the lead's stub tip.
-    origin_lead: PortLead | None = None
-    root_lead: PortLead | None = None
-    #: ``--fixture``: the trap's weir where it is not the port — a floor outlet's trap hangs
-    #: under the floor (``resolve/mep_trap_arm.under_floor_weir_m``). None: the origin.
-    weir_m: float | None = None
-    #: ``--fixture``: bathroom-group drains the arm may end on as a 908.2 wet vent.
-    wet_candidates: tuple[str, ...] = ()
-
-    @property
-    def weir(self) -> float:
-        """Where a falling run's profile starts: the trap weir, else the origin."""
-        return self.origin[2] if self.weir_m is None else self.weir_m
-
-
-from typehaus.cli.route_endpoints_duct import (  # noqa: E402
-    _conduit_endpoints,
-    _duct_endpoints,
-)
-from typehaus.cli.route_roots import (  # noqa: E402
+from typehaus.cli.route_endpoints_duct import _conduit_endpoints, _duct_endpoints
+from typehaus.routing.drive.endpoints import Endpoints
+from typehaus.routing.drive.model_reads import branch_diameter_m, storey_datum, storey_of
+from typehaus.routing.drive.route_metadata import run_metadata as _run_metadata
+from typehaus.routing.drive.route_miss import miss
+from typehaus.routing.drive.route_roots import (
     _discharge,
     _nearest_main,
     _supply_children,
@@ -101,8 +25,10 @@ from typehaus.cli.route_roots import (  # noqa: E402
     sleeve_hold,
     sump_endpoints,
 )
+from typehaus.routing.trades import pipe as pipe_trade
 
-__all__ = ["_discharge", "_nearest_main", "_vent_siblings"]
+if TYPE_CHECKING:  # pragma: no cover - typing only
+    from typehaus.resolve.model import ResolvedModel
 
 
 def _load(house: Path | None) -> tuple[Path, Any]:
@@ -110,10 +36,6 @@ def _load(house: Path | None) -> tuple[Path, Any]:
     directory = _resolve_house(house)
     _, model = load_model(directory)
     return directory, model
-
-
-def _storey_datum(model: ResolvedModel, storey: str) -> float:
-    return next((s.elevation.meters for s in model.plan.storeys if s.tag == storey), 0.0)
 
 
 def _points(via: list[str]) -> list[tuple[float, float]]:
@@ -127,41 +49,11 @@ def _points(via: list[str]) -> list[tuple[float, float]]:
     return out
 
 
-def branch_diameter_m(model: ResolvedModel, fixtures: tuple[str, ...],
-                      problems: list[str], target: str) -> float | None:
-    """Size the fixture load using the same plumbing_calc reading as mep.pipe_sizing.
-
-    Unknown fixture loads produce a refusal rather than an assumed branch diameter."""
-    from typehaus.takeoff.plumbing_calc import (
-        M_PER_IN,
-        fixture_units,
-        required_drain_diameter_in,
-    )
-
-    rows = {row.tag: row for row in fixture_units(model.plan)}
-    load, classes = 0.0, []
-    for tag in fixtures:
-        row = rows.get(tag)
-        if row is None or row.dfu is None:
-            miss(problems, target, f"{tag} carries no drainage fixture-unit row, so this "
-                 "branch has no derivable size", tag, "Naming a size is a judgement and the "
-                 "proposal will not make one up")
-            return None
-        load += row.dfu
-        classes.append(row.fixture_class)
-    size_in = required_drain_diameter_in(load, classes)
-    if size_in is None:
-        miss(problems, target, f"{load:.0f} DFU is past the last row of the horizontal "
-             "branch table, so this is a stack or a building drain and not a branch")
-        return None
-    return size_in * M_PER_IN
-
-
 def _endpoints(model: ResolvedModel, target: str, mode: str,
                problems: list[str]) -> Endpoints | None:
     """:func:`_target_endpoints` with exact ports' and shower inlets' direction leads applied."""
-    from typehaus.cli.route_fixture_inlet import with_inlet_lead
-    from typehaus.cli.route_ports import with_port_leads
+    from typehaus.routing.drive.route_fixture_inlet import with_inlet_lead
+    from typehaus.routing.drive.route_ports import with_port_leads
 
     ends = with_port_leads(model, _target_endpoints(model, target, mode, problems))
     return with_inlet_lead(model, ends)
@@ -201,12 +93,12 @@ def _target_endpoints(model: ResolvedModel, target: str, mode: str,
             miss(problems, target, "no resolvable drain point — the same wording "
                  "mep.trap_arm_length uses, and the same cause")
             return None
-        storey = _storey_of(model, target)
+        storey = storey_of(model, target)
         from typehaus.model.enums import Service
         from typehaus.resolve.mep_sleeves import expected_port_point
 
         port = expected_port_point(model, target, Service.DRAIN)
-        datum_m = _storey_datum(model, storey)
+        datum_m = storey_datum(model, storey)
         floor_m = datum_m + (port[2] if port is not None else 0.0)
         near = _nearest_main(model, point, floor_m, problems, target, exclude=target)
         if near is None:
@@ -223,8 +115,8 @@ def _target_endpoints(model: ResolvedModel, target: str, mode: str,
         # touching them let the branch through its own supply lines.
         replaced = {run.tag for run in model.pipe_runs
                     if target in run.serves and run.system == "drain"}
-        from typehaus.cli.route_fixture_wet import wet_candidates
         from typehaus.resolve.mep_trap_arm import under_floor_weir_m
+        from typehaus.routing.drive.route_fixture_wet import wet_candidates
 
         wet = wet_candidates(model, target, point, floor_m)
         return Endpoints(
@@ -362,61 +254,3 @@ def _slope_basis(run: Any) -> str:
     from typehaus.routing.gravity import CONDENSATE_SLOPE_BASIS
 
     return f"{run.tag}: {CONDENSATE_SLOPE_BASIS}"
-
-
-def _storey_of(model: ResolvedModel, tag: str) -> str:
-    for storey in model.plan.storeys:
-        if any(getattr(e, "tag", None) == tag
-               for e in model.plan.storey_elements(storey.tag)):
-            return str(storey.tag)
-    return "main"
-
-
-def _nearest(graph: Graph, point: tuple[float, float, float]) -> int | None:
-    if not graph.nodes:
-        return None
-    return int(min(graph.nodes,
-                   key=lambda n: (abs(n.x - point[0]) + abs(n.y - point[1])
-                                  + abs(n.z - point[2]))).index)
-
-
-def _root_nodes(graph: Graph, root: tuple[float, float, float],
-                *, with_z: bool = False, exact: bool = False) -> set[int]:
-    """Nodes on the root's plan point; with_z also filters elevation for 3-D searches.
-
-    Gravity searches one plane and derives its profile separately, so its root has no z gate.
-    ``exact`` requires the node on a supply equipment port rather than a cheaper neighbour."""
-    tolerance = 0.05
-    near = {node.index for node in graph.nodes
-            if abs(node.x - root[0]) < tolerance and abs(node.y - root[1]) < tolerance
-            and (not with_z or abs(node.z - root[2]) < tolerance)}
-    if exact:
-        on = {i for i in near if max(abs(graph.nodes[i].x - root[0]),
-                                     abs(graph.nodes[i].y - root[1]),
-                                     abs(graph.nodes[i].z - root[2])) < 1e-4}
-        return on or near
-    return near
-
-
-
-def unusable_avoids(model: ResolvedModel, avoid: frozenset[str]) -> list[str]:
-    """The ``--avoid`` tags no obstacle carries, so the search would ignore them."""
-    from typehaus.routing.obstacles import hard_prisms
-
-    # A prism may qualify its element's tag after a space ("FS-M chord").
-    built = {prism.tag.split(" ")[0] for prism in hard_prisms(model, 0.0, avoid=avoid)}
-    return sorted(avoid - built)
-
-
-def storey_band(model: ResolvedModel, level: str) -> tuple[float, float] | None:
-    """``--level``'s z band: this storey's datum up to the next one's.
-
-    The top storey runs to infinity, which is right: an attic run is on the top storey and
-    there is no plane above it to stop at.
-    """
-    elevations = sorted({s.elevation.meters for s in model.plan.storeys})
-    datum = next((s.elevation.meters for s in model.plan.storeys if s.tag == level), None)
-    if datum is None:
-        return None
-    above = [e for e in elevations if e > datum + 1e-9]
-    return (datum, min(above) if above else float("inf"))

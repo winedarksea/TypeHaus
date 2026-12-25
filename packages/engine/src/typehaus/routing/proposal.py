@@ -86,11 +86,11 @@ class RouteProposal:
     #: A raceway's pull boxes (interior ``points`` indices) and how they were assigned.
     pull_points: tuple[int, ...] = ()
     pull_assignment: Any = None  # trades.conduit.PullPointAssignment
-    #: UPC 707.4 cleanouts placed on a drain (``cli/route_cleanouts``), printed after it.
+    #: UPC 707.4 cleanouts placed on a drain (``routing/drive/route_cleanouts``), printed after it.
     cleanouts: tuple[ProposedCleanout, ...] = ()
-    #: A fixture arm ending on a 908.2 wet vent (``cli/route_fixture_wet``): what it joins.
+    #: A fixture arm ending on a 908.2 wet vent (``drive/route_fixture_wet``): what it joins.
     wet_vent: dict | None = None
-    #: Authored run tags this proposal stands in for. When set, ``route_eval._replaced_tags``
+    #: Authored run tags this proposal stands in for. When set, ``drive/replaced.replaced_tags``
     #: replaces exactly these (plus nothing by ``serves``): a trunk serving what its service
     #: lateral serves must not delete the lateral, and a tree stands in for runs no tag names.
     replaces: tuple[str, ...] = ()

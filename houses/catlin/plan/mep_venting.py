@@ -151,7 +151,7 @@ VENT_BRANCHES_SECOND = [
     # measurement says the merge costs rather than saves.
     #
     # `haus route --run PR-S-BATH1-VENT` (which can now propose a merge at all — see
-    # `cli/route_support._vent_siblings`) reports that PR-S-BATH1-VENT's FIRST vertex
+    # `route_roots._vent_siblings`) reports that PR-S-BATH1-VENT's FIRST vertex
     # (9'-8.4", 31'-0") already stands 0.9" off this run's north leg. That reads like an
     # 18.5 ft saving and it is not one: that vertex is the hall-bath run's far EAST end and
     # it serves nothing. Its five fixtures are all at x ~ 1'-10" (fixtures.py) and are picked

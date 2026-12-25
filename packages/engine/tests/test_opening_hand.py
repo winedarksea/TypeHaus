@@ -7,9 +7,10 @@ from types import SimpleNamespace
 import pytest
 from _box_house import box_house
 
+from typehaus.edit import macros
 from typehaus.resolve import resolve
 from typehaus.resolve.opening_hand import opening_hand
-from typehaus.source import load_plan, macros
+from typehaus.source import load_plan
 from typehaus.source.inmemory import apply_ops_to_plan
 from typehaus.source.ops import DELETE_FIELD, PatchOp
 

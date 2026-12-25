@@ -90,7 +90,7 @@ one: a material is `Wall.layer_materials`; base or height is `Wall.base_elevatio
 `FoundationWall.top_elevation`; a room finish is `Room.wall_lining`; a mostly shared stack is
 `variant_of` + `substitute`. Delete an unreferenced tag unless it is a named revert with a note.
 `advisory.assembly_variety` must stay clean. The UI refuses to edit a variant's layers
-(`source/assembly_ops.py`): duplicate first. `PLANT_EXT_2X6_HUMID` is deliberately not a variant
+(`edit/assembly_ops.py`): duplicate first. `PLANT_EXT_2X6_HUMID` is deliberately not a variant
 (`plan/assemblies/interior_wet.py`).
 
 ### Columns, rows, head lines

@@ -17,8 +17,6 @@ and every consumer reports UNKNOWN rather than guessing (never a silent zero).
 
 from __future__ import annotations
 
-from typehaus.quantities import M_PER_IN  # noqa: F401 - cli/route_support imports it here
-
 # The code tables and fixture-unit rows live in resolve (the router reads them too);
 # re-exported here, where the take-off, the checks and the tests have always imported them.
 from typehaus.resolve.fixture_units import (  # noqa: F401

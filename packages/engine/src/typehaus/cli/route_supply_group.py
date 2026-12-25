@@ -73,7 +73,7 @@ def space_for(model: ResolvedModel, opts: RouteOptions, net: _Net, ends: Any, se
     ``fixture_ends`` point in a door or a duct is built at the nearest legal wall point.
     ``laid``: runs this campaign laid already, whose holes a new crossing keeps clear of.
     ``leads``: endpoints whose port stubs the lattice may not double back over."""
-    from typehaus.cli.route_ports import forbid_port_reversal
+    from typehaus.routing.drive.route_ports import forbid_port_reversal
     from typehaus.routing.graph import build_graph
     from typehaus.routing.space import build_space
 
@@ -272,8 +272,8 @@ def _search(model, tree, opts, net, group, members, routes, clock, loads, built,
             notices, refusals) -> list[str]:
     """Lay ``members``; the tags that found no route (their reasons are in ``problems``)."""
     from typehaus.cli.route_diagnose import refuse
-    from typehaus.cli.route_proposal import one_proposal
-    from typehaus.cli.route_support import _nearest
+    from typehaus.routing.drive.lattice_nodes import nearest_node
+    from typehaus.routing.drive.route_proposal import one_proposal
     from typehaus.routing.holes import drop_close_edges, laid_lines
     from typehaus.routing.obstacles import CLEARANCE_M
     from typehaus.routing.search import shortest_route
@@ -296,8 +296,8 @@ def _search(model, tree, opts, net, group, members, routes, clock, loads, built,
             problems.append(refusals[-1].render())
             failed.append(tag)
             continue
-        start = _nearest(graph, (*block.moved_to, ends_t.origin[2]) if block
-                         else ends_t.origin)
+        start = nearest_node(graph, (*block.moved_to, ends_t.origin[2]) if block
+                             else ends_t.origin)
         goals: set[int] = set()
         for r in routes:
             if (listed(r) and r.proposal.diameter_m + 1e-9 >= ends_t.diameter_m

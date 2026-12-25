@@ -10,10 +10,11 @@ from types import SimpleNamespace
 
 import pytest
 
-from typehaus.cli.route_cleanouts import place_cleanouts
-from typehaus.cli.route_roots import _landing, sleeve_hold, sump_endpoints
+from typehaus.jurisdictions.minnesota import MN_2020
 from typehaus.quantities import M_PER_IN, inch
 from typehaus.routing.campaign import order_targets
+from typehaus.routing.drive.route_cleanouts import place_cleanouts
+from typehaus.routing.drive.route_roots import _landing, sleeve_hold, sump_endpoints
 from typehaus.routing.gravity import (
     CONDENSATE_LADDER,
     CONDENSATE_SLOPE_FLOOR_IN_PER_FT,
@@ -91,8 +92,8 @@ def test_no_cleanouts_on_a_run_that_is_not_sanitary() -> None:
     ("bedroom", "wall", 36.0 + 48.0),  # finished floor: 36 + 72 loses to the wall station
 ])
 def test_a_buried_cleanout_takes_the_cheaper_of_floor_and_wall(occupancy, access, price) -> None:
-    from typehaus.cli.route_cleanouts import _cheapest, _price
     from typehaus.routing.cost import RouteCost
+    from typehaus.routing.drive.route_cleanouts import _cheapest, _price
 
     room = SimpleNamespace(kind="room", occupancy=occupancy)
     space = SimpleNamespace(cost=RouteCost(), soft_at=lambda xy, z: [room])
@@ -163,8 +164,8 @@ def test_an_endpoint_miss_becomes_a_structured_refusal(catlin_model_ro, monkeypa
 
 
 def test_a_supply_miss_names_the_run_standing_there_as_its_element(catlin_model_ro) -> None:
-    from typehaus.cli.route_miss import MissLog
-    from typehaus.cli.route_roots import _supply_trunk
+    from typehaus.routing.drive.route_miss import MissLog
+    from typehaus.routing.drive.route_roots import _supply_trunk
 
     run = next(r for r in catlin_model_ro.pipe_runs if r.tag == "PR-M-CW-PLANT-STUB")
     log = MissLog()
@@ -180,7 +181,7 @@ def _condensate(*, grade: float, sanitary: bool = False):
                           diameter_m=inch(0.75).meters, length_m=1.0,
                           path=[(0.0, 0.0), (8 * 0.3048, 0.0)],
                           z_m=[0.0, -8 * grade * M_PER_IN])
-    return SimpleNamespace(model=SimpleNamespace(pipe_runs=[run]))
+    return SimpleNamespace(model=SimpleNamespace(pipe_runs=[run]), profile=MN_2020)
 
 
 def test_condensate_below_an_eighth_fails_and_below_a_quarter_advises() -> None:

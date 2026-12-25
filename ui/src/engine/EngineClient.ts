@@ -415,7 +415,7 @@ export interface ReferenceRemap {
   rehost: Record<string, string>;
 }
 
-// What an edit did to the elements around it (model/remap.py Impact).
+// What an edit did to the elements around it (edit/remap.py Impact).
 export interface Impact {
   tag: string;
   kind: "carried" | "left_behind" | "needs_review";

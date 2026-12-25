@@ -175,8 +175,8 @@ def test_a_jog_too_short_for_two_90s_is_laid_as_an_offset():
 def test_a_far_end_plumb_on_the_lead_is_refused_with_its_shortfall():
     """DU-B-ERV-SUP-TRUNK's shape: the far end on the lead's own axis (where the squared
     offset can round below zero), 10.401" up a 12" lead."""
-    from typehaus.cli.route_ports import PortLead, _lead_overshoot
-    from typehaus.cli.route_support import Endpoints
+    from typehaus.routing.drive.endpoints import Endpoints
+    from typehaus.routing.drive.route_ports import PortLead, _lead_overshoot
 
     port = (2.25186875, 9.261474999999999, -0.8594725000000003)
     far = (port[0], port[1], port[2] + 10.401 * M_PER_IN)
@@ -208,7 +208,7 @@ def test_a_search_out_of_budget_refuses_and_says_which_budget():
 def test_a_flat_rectangular_mover_grows_obstacles_by_its_half_depth_in_z():
     """An 18x8 trunk sweeps 9" in plan (its turn's diagonal) but only 4" up: the run it passes
     under is grown by half the DEPTH in elevation, so 5" of air under a return is clear."""
-    from typehaus.cli.route_duct_search import z_radius_m
+    from typehaus.routing.drive.route_duct_search import z_radius_m
 
     def _in(value: float) -> float:
         return value * M_PER_IN

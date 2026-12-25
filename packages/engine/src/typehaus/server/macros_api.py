@@ -1,7 +1,7 @@
 """JSON → macro dispatch for ``POST /macro``.
 
-Turns the UI's screen-intent payload into a :class:`~typehaus.model.remap.MutationResult` by
-calling the geometry-aware builders in :mod:`typehaus.source.macros`. The server then feeds the
+Turns the UI's screen-intent payload into a :class:`~typehaus.edit.remap.MutationResult` by
+calling the geometry-aware builders in :mod:`typehaus.edit.macros`. The server then feeds the
 resulting ops through the ordinary coordinator patch path, so a macro is journaled, undoable,
 and revision-hash-guarded exactly like a hand op — no separate write path.
 """
@@ -11,11 +11,11 @@ from __future__ import annotations
 import dataclasses
 from typing import Any
 
+from typehaus.edit import assembly_ops, detail_ops, macros
+from typehaus.edit.remap import MutationResult
 from typehaus.model.materials import Material
 from typehaus.model.plan import PlanModel
-from typehaus.model.remap import MutationResult
 from typehaus.resolve.model import ResolvedModel
-from typehaus.source import assembly_ops, detail_ops, macros
 
 
 class MacroRequestError(ValueError):

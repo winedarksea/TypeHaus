@@ -103,7 +103,7 @@ the order, [library-cleanup.md](library-cleanup.md) section 3 lists it.
   edit seals the journal: nobody can undo through someone else's change.
 - **A mutation says what it moved.** Split, join and delete return a `ReferenceRemap`. On a split the
   uid stays with the first node's side. Each element that holds a reference registers a remap handler,
-  and a test fails when a field has none (`model/remap.py`).
+  and a test fails when a field has none (`edit/remap.py`).
 - **A typed dimension moves whole node sets.** An `anchored` node never moves as a side effect.
 - **An underlay is reference only**: recorded in `preferences.toml`, never on a permit sheet.
 

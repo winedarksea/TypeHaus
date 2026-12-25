@@ -19,7 +19,7 @@ def terminal_band(datums: Iterable[float], zs: Sequence[float]
                   ) -> tuple[float, float] | None:
     """``(lowest terminal storey's datum, the datum above the highest)``, or None for no z.
 
-    Storeys at one elevation are one band, as in ``route_support.storey_band``. The lowest
+    Storeys at one elevation are one band, as in ``drive/model_reads.storey_band``. The lowest
     storey runs down to its lowest terminal (a pit under the slab), the top one to infinity.
     """
     levels = sorted(set(datums))

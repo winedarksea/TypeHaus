@@ -8,12 +8,12 @@ from __future__ import annotations
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from typehaus.cli.route_metadata import run_metadata as _run_metadata
-from typehaus.cli.route_miss import miss
+from typehaus.routing.drive.route_metadata import run_metadata as _run_metadata
+from typehaus.routing.drive.route_miss import miss
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
-    from typehaus.cli.route_support import Endpoints
     from typehaus.resolve.model import ResolvedModel
+    from typehaus.routing.drive.endpoints import Endpoints
 
 
 def _duct_endpoints(model: ResolvedModel, duct: Any,
@@ -21,9 +21,9 @@ def _duct_endpoints(model: ResolvedModel, duct: Any,
     """Keep the duct's authored ends and allow contacts from the shared connectivity rule.
 
     An authored duct size wins; equal-friction sizing is advice only."""
-    from typehaus.cli.route_support import Endpoints
     from typehaus.resolve.mep_envelopes import insulation_thickness_m, joinable
     from typehaus.resolve.mep_soffit import ducts_are_joined
+    from typehaus.routing.drive.endpoints import Endpoints
     from typehaus.routing.trades import duct as duct_trade
 
     if len(duct.path) < 2 or len(duct.z_m) != len(duct.path):
@@ -60,10 +60,10 @@ def _conduit_endpoints(model: ResolvedModel, raceway: Any,
     reconstruct is refused rather than flattened: ``conduit_vertical_profile`` is the one
     reading of that, and a run it declines is a run whose z nobody authored.
     """
-    from typehaus.cli.route_support import Endpoints
     from typehaus.model.enums import RacewayMaterial
     from typehaus.resolve.mep_queries import conduit_vertical_profile
     from typehaus.resolve.pipe_sections import raceway_outside_diameter_m
+    from typehaus.routing.drive.endpoints import Endpoints
 
     profile = conduit_vertical_profile(raceway)
     if profile is None or len(raceway.path) < 2:

@@ -29,7 +29,7 @@ from typehaus import (
     inch,
     pt,
 )
-from typehaus.model.remap import ReferenceRemap, remap_ops_for
+from typehaus.edit.remap import ReferenceRemap, remap_ops_for
 from typehaus.resolve import resolve
 from typehaus.resolve.framing.footprint import member_footprint
 from typehaus.resolve.framing.frame_end_supports import framed_extent

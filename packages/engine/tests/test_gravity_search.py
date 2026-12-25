@@ -218,7 +218,7 @@ def test_a_prism_spanning_tie_to_ceiling_refuses_before_any_label() -> None:
 
 def test_the_grid_allowance_covers_section_13s_three_legs() -> None:
     """§13: 5.1 + 3.3 + 2.0 ft at 1/4"/ft is 2.600" exact, 2.6875" on the grid."""
-    from typehaus.cli.route_fall import _on_grid
+    from typehaus.routing.drive.route_fall import _on_grid
     from typehaus.routing.gravity import grid_allowance
     from typehaus.routing.search import Route
 
@@ -331,8 +331,8 @@ def test_a_free_pocket_narrows_the_start_and_a_taken_one_refuses_and_names_it() 
 def test_a_stack_offers_ties_down_its_leg_inside_the_tie_band() -> None:
     """`mep_tree_ripup_basis.md` §6: PR-M-S-SUITE-DRAIN's stack at (150, 216), z 115.5 / 107.875
     / 0 / -5, tied from a floor at 120 (band 96 .. 126). STUBATH's prism holds the head."""
-    from typehaus.cli.cmd_route_tree import _main_line, _stack_rungs, _tie_points
-    from typehaus.cli.route_tree_branches import Branches
+    from typehaus.routing.drive.route_tree import _main_line, _stack_rungs, _tie_points
+    from typehaus.routing.drive.route_tree_branches import Branches
 
     p = (150.0 * M_PER_IN, 216.0 * M_PER_IN)
     zs = [z * M_PER_IN for z in (115.5, 107.875, 0.0, -5.0)]

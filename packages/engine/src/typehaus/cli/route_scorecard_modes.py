@@ -85,7 +85,7 @@ def propose_target(directory: Path, model: ResolvedModel, target: ScoreTarget,
 
 def _opts(directory: Path, model: ResolvedModel, target: ScoreTarget, cost: RouteCost
           ) -> RouteOptions:
-    from typehaus.cli.route_support import storey_band
+    from typehaus.routing.drive.model_reads import storey_band
 
     band = storey_band(model, target.level) if target.level else None
     return RouteOptions(
@@ -111,15 +111,15 @@ def _tree_terminals(model: ResolvedModel, target: ScoreTarget) -> set[str]:
     if is_supply_main(model, target.tag):
         net = _network(model, target.tag, [])
         return set(net.ends) if net is not None and net.ends else {target.tag}
-    from typehaus.cli.route_support import _storey_of
     from typehaus.model.spatial import Fixture
+    from typehaus.routing.drive.model_reads import storey_of
 
     main = next((r for r in model.pipe_runs if r.tag == target.tag), None)
     if main is None:
         return {target.tag}
     fixtures = {t for t in main.serves if isinstance(model.plan.by_tag(t), Fixture)}
     if target.level is not None:
-        fixtures = {t for t in fixtures if _storey_of(model, t) == target.level}
+        fixtures = {t for t in fixtures if storey_of(model, t) == target.level}
     return fixtures or {target.tag}
 
 
@@ -158,7 +158,7 @@ def _pairs(model: ResolvedModel, target: ScoreTarget, made: list[tuple[Any, str]
 
 def _tree(directory, model, target, cost) -> Found:
     from typehaus.cli.cmd_route_supply_tree import is_supply_main, propose_supply_tree
-    from typehaus.cli.cmd_route_tree import _propose_tree
+    from typehaus.routing.drive.route_tree import _propose_tree
 
     if is_supply_main(model, target.tag):
         made, problems, _n, _r = propose_supply_tree(

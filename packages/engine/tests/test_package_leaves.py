@@ -139,6 +139,9 @@ _EXCUSED: dict[str, set[str]] = {
     # this package would be a second definition of what the dialect accepts, drifting from
     # the one the loader actually enforces.
     "routing/proposal.py": {"source"},
+    # The one plan-frame point-to-segment distance, pure maths kept in a leaf.
+    "routing/drive/route_cleanouts.py": {"hardware"},
+    "routing/drive/route_roots.py": {"hardware"},
     "schedule/model.py": set(),
     "schedule/inspection_state.py": set(),
     "schedule/milestones.py": set(),
@@ -160,6 +163,9 @@ _UPSTREAM = {
     # Not a leaf either: what a lower package shares with the drawings is ``vocabulary``.
     "emit": (("model", "source", "resolve", "engineering", "pricing"),
              "typehaus.emit prints the resolved model; nothing below it may import it"),
+    "edit": (("checks", "resolve", "takeoff", "emit", "source", "model", "engineering",
+              "handover", "pricing"),
+             "only cli/ and server/ may import typehaus.edit — an edit reads resolved geometry"),
     # Not leaves but the top: whatever a lower package needs of them belongs lower.
     "cli": (("checks", "resolve", "takeoff", "emit", "source", "model", "engineering",
              "handover", "pricing"),
@@ -169,6 +175,13 @@ _UPSTREAM = {
     "engineering": (("model", "resolve", "source"),
                     "a calculation reads the resolved model, so nothing below it may read a "
                     "calculation back"),
+}
+
+#: Model files that still draw a symbol or read a bearing with ``resolve``'s geometry. Take a
+#: row out when its helper moves down; add none.
+_MODEL_READS_RESOLVE = {
+    "model/bench_parts.py", "model/canvas.py", "model/site.py",
+    "model/placeable_symbols/_sheet_metal_plenum.py",
 }
 
 
@@ -276,3 +289,11 @@ def test_nothing_upstream_reaches_for_the_leaf(leaf: str) -> None:
             if leaf in path.read_text() and leaf in _typehaus_imports(path):
                 offenders.append(str(path.relative_to(_SRC)))
     assert not offenders, f"{why}:\n  " + "\n  ".join(offenders)
+
+
+def test_loading_a_plan_needs_no_resolve() -> None:
+    """``source`` and ``model`` sit below ``resolve``; an edit that needs both is ``edit``'s."""
+    found = {str(path.relative_to(_SRC)) for package in ("source", "model")
+             for path in (_SRC / package).rglob("*.py")
+             if "resolve" in path.read_text() and "resolve" in _typehaus_imports(path)}
+    assert found == _MODEL_READS_RESOLVE

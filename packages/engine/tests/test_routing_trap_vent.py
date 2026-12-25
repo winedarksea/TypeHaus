@@ -129,7 +129,7 @@ def test_a_wet_tie_grades_wc_last_with_its_upsize_and_refuses_wc_first() -> None
 
 
 def test_the_arm_holds_the_weir_grade_and_drops_at_the_take_off_not_at_the_trap() -> None:
-    from typehaus.cli.route_fall import _fall
+    from typehaus.routing.drive.route_fall import _fall
     from typehaus.routing.gravity import HeadBudget
 
     inch = M_PER_IN
