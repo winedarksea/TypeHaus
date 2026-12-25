@@ -8,6 +8,8 @@ from shapely.geometry import Polygon
 
 from typehaus.checks.structural.suspension_anchor import suspension_anchor
 from typehaus.findings import Result
+from typehaus.model.structure import Connector
+from typehaus.quantities import M_PER_IN as IN
 from typehaus.quantities import inch
 from typehaus.takeoff.hangers import joist_hanger_rows
 from typehaus.takeoff.hardware import hardware_takeoff
@@ -68,6 +70,27 @@ def test_the_check_passes_on_the_west_hanger(catlin_plan, catlin_model_ro):
     for finding in findings:
         assert finding.result is Result.PASS, finding.message
         assert "Governs: LUS210-3Z at BM-SG-LDGW (C_M 0.7) 0.88" in finding.message
+
+
+def test_two_ledger_anchors_stand_each_side_of_each_west_hanger(catlin_plan):
+    """Note section 5: pairs 4"-8" off the line, staggered, rows 3"-5" apart, 2" in from the
+    2x12's edges, heads (0.43") clear of the 1" flanges of every hanger."""
+    anchors = [(c.position.xy_m[1] / IN, c.elevation.meters / IN)
+               for c in catlin_plan.all_elements()
+               if isinstance(c, Connector) and c.size == "THD50600H6SS"
+               and "BM-SG-LDGW" in c.connects]
+    assert len(anchors) == 13
+    for line in (-77.25, -41.25):
+        for side in (-1, 1):
+            pair = [(y, z) for y, z in anchors if 4.0 <= (y - line) * side <= 8.0]
+            assert len(pair) == 2, (line, side)
+            (y0, z0), (y1, z1) = pair
+            assert 3.0 <= abs(z0 - z1) <= 5.0 and abs(y0 - y1) == pytest.approx(1.5)
+            assert all(-11.25 + 2.0 <= z <= -2.0 for z in (z0, z1))
+            for hanger, half in ((line, 3.31), (line + 12 * side, 1.78)):
+                assert all(abs(y - hanger) - half > 0.43 for y in (y0, y1)), (line, side)
+    each = (1125.5 - 421.35 + 74.1) / 4 + 450 / 2
+    assert each / (450 * 19 / 12) == pytest.approx(0.59, abs=0.005)
 
 
 def test_the_daybed_bills_its_bed_and_hardware(catlin_model_ro):

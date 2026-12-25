@@ -230,6 +230,9 @@ class StructuralPreferences:
     #: Dynamic factor on a hung seat's rated load (``structural.suspension_anchor``): a
     #: swing, a drop into the seat. ``None`` is an UNKNOWN naming this key, never a default.
     hanging_seat_impact_factor: float | None = None
+    #: The owner's acceptance of the finish of the hangers a wet hung line bears in, printed by
+    #: ``structural.suspension_anchor`` beside their grade.
+    hung_line_hanger_finish_accepted: str | None = None
     #: The balcony's planter allowance (``engineering/balcony_loads.py`` reads and validates
     #: it): the house's own saturated planter over each beam line. ``{}`` is "none authored".
     balcony_planter: dict = field(default_factory=dict)

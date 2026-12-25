@@ -64,8 +64,7 @@ def suspension_anchor(ctx: CheckContext) -> list[Finding]:
            if not any(a.carries == item.tag for a in anchors.values())]
     out += _unanchored_points(seats, anchors)
     out += _rated_load(seats, anchors)
-    factor = getattr(getattr(ctx.preferences, "structural", None),
-                     "hanging_seat_impact_factor", None)
+    factor = _stated(ctx, "hanging_seat_impact_factor")
     lines: dict[tuple, list] = {}
     for record in ctx.model.suspension_anchors:
         if record.reason is None:
@@ -75,6 +74,10 @@ def suspension_anchor(ctx: CheckContext) -> list[Finding]:
                     if r.tag != record.tag]
         out.append(_grade(ctx, anchors, record, partners, seats, factor))
     return out
+
+
+def _stated(ctx: CheckContext, key: str):
+    return getattr(getattr(ctx.preferences, "structural", None), key, None)
 
 
 def _hung_seats(ctx: CheckContext) -> dict[str, tuple]:
@@ -164,6 +167,10 @@ def _grade(ctx, anchors, record, partners, seats, factor) -> Finding:
         return unknown(CID, f"{anchor.tag}: {states}", tags)
     item, seat = seats.get(anchor.carries, (None, None))
     notes += _product(ctx, record, item, seat, anchor)
+    finish = _stated(ctx, "hung_line_hanger_finish_accepted")
+    if wet and finish and any((t, record.floor) in hanger_specs(ctx.model)
+                              for t in record.bearings):
+        notes.append(f"Hanger finish, stated by the house: {finish}")
     head = (f"{anchor.tag} on {record.floor} line {record.line_key} ({record.member}, "
             f"{(record.span_m[1] - record.span_m[0]) / _IN / 12:.2f}' span"
             f"{', wet' if wet else ''}): P = {anchor.design_load_lb:,.0f} lb x {factor:g} + "

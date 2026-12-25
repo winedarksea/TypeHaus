@@ -13,18 +13,19 @@ from typehaus.resolve.framing.footprint import member_footprint
 
 
 def test_hung_ends_match_the_hand_note(catlin_ctx):
-    """§4: 296 lb on the LVL, 299 lb on the 2x8 edge joist, 179/180 lb (lever-ruled joists) and 26 lb on the rims."""
+    """§4: 288 lb on the LVL, 290 lb on the 2x8 edge joist, 181 lb (lever-ruled joists) and 26 lb on
+    the rims."""
     findings = landing_rim_support(catlin_ctx)
     assert all(f.result is Result.PASS for f in findings), [
         f.message for f in findings if f.result is not Result.PASS]
     demands = {}
     for f in findings:
-        hit = re.search(r"ST-B2M:(\S+) on \S+ \((?:LUC26Z|HUCQ1\.81/11-SDS)\): (\d+) lb", f.message)
+        hit = re.search(r"ST-B2M:(\S+) on P-\S+ \([^)]+\): (\d+) lb", f.message)
         if hit:
             demands.setdefault(re.sub(r"-(lower|upper)", "", hit[1]), set()).add(int(hit[2]))
-    assert demands == {"landing-joist-000": {296, 299}, "landing-rim-0-seg0": {26},
-                       "landing-rim-1-seg0": {26}, "landing-rim-0-seg1": {179},
-                       "landing-rim-1-seg1": {180}}
+    assert demands == {"landing-joist-000": {288, 290}, "landing-rim-0-seg0": {26},
+                       "landing-rim-1-seg0": {26}, "landing-rim-0-seg1": {181},
+                       "landing-rim-1-seg1": {181}}
 
 
 def test_post_hangers_are_screwed_not_nailed():

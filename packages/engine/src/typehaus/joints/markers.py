@@ -19,6 +19,7 @@ from typehaus.hardware.catalog import (
     ROLE_HURRICANE_TIE,
     ROLE_IJOIST_FACE_MOUNT_HANGER,
     ROLE_IJOIST_ROOF_TIE,
+    ROLE_LANDING_EDGE_ANGLE,
     ROLE_LATERAL_TIE_PLATE,
     ROLE_MUDSILL_ANCHOR,
     ROLE_POST_BASE,
@@ -117,6 +118,9 @@ MARKER_RULES: dict[str, MarkerRule] = {
     ROLE_CONCEALED_FLANGE_HANGER: MarkerRule(draw=True, along_in=0.75, across_in=0.75,
                                              half_h_in=None,
                                              category=CATEGORY_CONNECTOR_HANGER),
+    # Up the corner on the rim, from its soffit: 7" of L70 on a 7 1/4" board.
+    ROLE_LANDING_EDGE_ANGLE: MarkerRule(draw=True, along_in=0.69, across_in=1.19, half_h_in=3.5,
+                                        center_z_offset_in=3.63),
     ROLE_LATERAL_TIE_PLATE: MarkerRule(draw=True, along_in=1.50, across_in=0.25,
                                        half_h_in=1.50),
     ROLE_POST_BASE: MarkerRule(draw=True, along_in=2.75, across_in=2.75, half_h_in=1.50),

@@ -141,7 +141,8 @@ def _joint_words(model: ResolvedModel, levels: Sequence[FramedLevel], joint) -> 
     if any(m.category == "landing_framing" and m.profile == carried
            and _gap(joint.point, m) < _KNOT_M
            for stair in model.stairs for m in stair.members):
-        return "Stair landing framing to its posts"
+        return ("Stair landing framing to its posts" if ":" not in carrier else
+                "Stair landing joists to its rims")
     return join_words((held, to))
 
 

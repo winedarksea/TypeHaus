@@ -3213,7 +3213,7 @@ SEQUENCE_NOTES = [
     # Minted 2026-11-23 with typehaus.model.ids.new_uid(). Review B-05.
     Annotation(
         uid="SJXPPQJKRE", tag="AN-SG-LEDGER-DOWELS", position=pt(ft(_cx), ft(-38)),
-        text="PORCH LEDGER ANCHORS AT THE CORNER COLUMNS (W-SG-W1/E1): the four corner columns are doweled 48in into the stem with #5 bars 3.3in to 4.1in off the court face. SKIP OR RELOCATE any ledger anchor within 8in of a column centre line, or locate the dowels with a scanner before drilling: a 1/2in x 6in Titen HD drilled from the court face reaches the dowel zone and will strike a #5."),
+        text="PORCH LEDGER ANCHORS AT THE CORNER COLUMNS (W-SG-W1/E1): the four corner columns are doweled 48in into the stem with #5 bars 3.3in to 4.1in off the court face. SKIP OR RELOCATE any ledger anchor within 8in of a column centre line, or locate the dowels with a scanner before drilling. CN-SG-DAYLDG-4 (6 3/4in off PT-SG-BR1's centre line) and CN-SG-LDGW-7 (5 1/4in) carry the daybed's hanger and cannot be skipped: SCAN BEFORE DRILLING BOTH. A 1/2in x 6in Titen HD drilled from the court face reaches the dowel zone and will strike a #5."),
     # Minted 2026-11-23 with typehaus.model.ids.new_uid(). Free body §15h (G1/G2, owner).
     Annotation(
         uid="WATAHVD68H", tag="AN-SG-SOIL", position=pt(ft(_cx), ft(-38)),

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from collections.abc import Sequence
 
 from typehaus.model.framing_standards import DEFAULT_STAIR_FRAMING, StairFramingStandard
 from typehaus.model.spatial import Stair
@@ -21,6 +22,7 @@ from typehaus.resolve.stairs.common import (
     head_board,
     plumb_depth,
 )
+from typehaus.resolve.stairs.landing_joists import joist_offsets
 
 
 def _u_split_landing_members(stair: Stair, minx: float, miny: float, z0: float,
@@ -176,7 +178,7 @@ def _u_split_landing_members(stair: Stair, minx: float, miny: float, z0: float,
                                  flight_len + landing_depth_m - upper_flight_len - board,
                                  *upper_half, upper_landing_z, thickness,
                                  partition_centre, stock,
-                                 omit_partition_rim=middle_risers == 0))
+                                 shares_rim=middle_risers == 0, beside=out))
     # Well partition between the up and down flights: generated stud framing (not an
     # authored Wall) centred in the gap the two lanes leave, bearing on the subfloor the
     # stair springs from and rising to the arrival deck — never past the subfloor into the
@@ -232,13 +234,15 @@ def _landing_platform(stair: Stair, name: str, at, s0: float, depth: float,
                       lane_lo: float, width: float, landing_z: float,
                       thickness: float, partition: float,
                       stock: StairFramingStandard,
-                      omit_partition_rim: bool = False) -> list[FramedMember]:
+                      shares_rim: bool = False,
+                      beside: Sequence[FramedMember] = ()) -> list[FramedMember]:
     """One half-width landing platform: full-width deck + joists + perimeter rims.
 
     The deck is a single ``deck WxT`` member (a parseable profile, so it renders at the
-    platform's true width instead of a 1.5" strip). Joists run across the lane on the
-    deduplicated on-centre grid — edge joists land exactly at 0 and ``depth`` — and the two
-    rims cap the joist ends along the run direction.
+    platform's true width instead of a 1.5" strip). Joists run across the lane on centre —
+    edge joists land exactly at 0 and ``depth`` — and the two rims cap the joist ends along the
+    run direction. ``shares_rim``: a level landing's upper half hangs on the lower half's
+    partition rim, its joists stepped clear of that half's hangers (``beside``).
 
     The deck is category ``landing``; everything under it is ``landing_framing``. That split
     matters well beyond tidiness: when this function was one member, ``landing`` meant "the
@@ -261,7 +265,11 @@ def _landing_platform(stair: Stair, name: str, at, s0: float, depth: float,
                         at(s0, mid), at(s0 + depth, mid),
                         deck_bottom, landing_z, depth)]
     ply = cross_section(stock.landing_member).width_m
-    for index, offset in enumerate(_grid_positions(depth, stock.spacing.meters)):
+    origin, end = at(s0, mid), at(s0 + depth, mid)
+    opposite = [sum((m.p0[i] - origin[i]) * (end[i] - origin[i]) for i in (0, 1)) / depth
+                for m in beside if shares_rim
+                and m.child_key.startswith("landing-joist-")][1:-1]
+    for index, offset in enumerate(joist_offsets(depth, stock.spacing.meters, opposite)):
         # The edge joist toward the flight stands INSIDE the deck, its face on the edge the
         # head riser board is fastened to; the far one stays centred on its bearing.
         offset = max(offset, ply / 2.0)
@@ -272,7 +280,7 @@ def _landing_platform(stair: Stair, name: str, at, s0: float, depth: float,
     # The wall-side rim sits inside the lane, as a flight's outer stringer does
     # (``_stringer_offsets``); the partition-side one stays on the bearing centreline.
     for index, cross in enumerate((lane_lo, lane_lo + width)):
-        if omit_partition_rim and abs(cross - partition) <= 1e-9:
+        if shares_rim and abs(cross - partition) <= 1e-9:
             continue  # one shared rim carries the flush seam, not two coincident boards
         if abs(cross - partition) > 1e-9:
             cross += ply / 2.0 if index == 0 else -ply / 2.0

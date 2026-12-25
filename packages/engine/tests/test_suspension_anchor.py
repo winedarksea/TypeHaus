@@ -230,6 +230,9 @@ def test_the_daybed_passes_on_its_hangers(catlin_plan, catlin_model_ro):
     west = _finding(ctx, "HA-SG-DAYBED-SW")
     assert "(d_e 9.06\") 991/2,995 lb (0.33)" in west.message
     assert "33.0\" from W-SG-W1's face" in west.message
+    assert "finish" not in west.message
+    ctx.preferences.structural.hung_line_hanger_finish_accepted = "Accepted: ZMAX."
+    assert _finding(ctx, ANCHOR).message.endswith("stated by the house: Accepted: ZMAX.")
 
 
 def test_mid_depth_bolts_fail_the_west_rope(catlin_plan, catlin_model_ro):

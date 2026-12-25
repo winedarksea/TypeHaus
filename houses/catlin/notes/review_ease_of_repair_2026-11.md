@@ -307,6 +307,7 @@ FA8-P permits.
 | GFCI / AFCI test | panels, device GFCIs | monthly test button (device), yearly (breaker) | — |
 | Floor-heat stats | ED-M-BATH2-FH-STAT, ED-S-BATH1-FH-STAT | GFCI test monthly | — |
 | Gutters, leaders | box gutters, TR-RF-LEADER-E/-W | spring and fall; re-seal splices at about 15 yr | 64032XX |
+| Daybed hangers (4 LUS210-3Z, ZMAX) | FS-SG-PORCH lines 003 and 006, both ledgers, from the court | each spring: rinse off salt; look for red rust on hanger and nails | same part if rusted (`court_daybed_anchor.md`) |
 | Roof, snow rail | RF-HOUSE, CN-BW-SNOW-E-1 | yearly from anchors (R-12) | — |
 | Exterior sealants | C920 joints, court curb, window perimeters | inspect yearly; renew at 10-20 yr | C920 Class 50 |
 | KDAT oil | north-entry treads, sill band, screen timber | horizontals every 2-3 yr | pigmented penetrating oil |
