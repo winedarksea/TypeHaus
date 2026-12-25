@@ -90,3 +90,16 @@ def test_411_listing_rows(catlin_plan, catlin_model_ro):
                                               "isolating_secondary": True})
     assert rows(listed) == {"411.2": "pass", "411.6(A)": "pass", "411.7(B)": "pass"}
     assert rows(_with_device_types(listed, {"isolating_secondary": False}))["411.7(B)"] == "fail"
+
+
+def test_a_tub_showers_zone_is_measured_from_the_tub_not_the_pan_floor():
+    from types import SimpleNamespace
+
+    from typehaus.checks.mep.electrical_bath_zone import _rim_band
+    from typehaus.model.fixture_class import FixtureClass
+
+    body = SimpleNamespace(body_z0_m=0.0, body_z1_m=2.1)  # a 7 ft surround
+    stated = SimpleNamespace(flood_rim_height=SimpleNamespace(meters=0.5))
+    assert _rim_band(FixtureClass.TUB_SHOWER, body, stated) == (0.5, 0.5)
+    assert _rim_band(FixtureClass.TUB_SHOWER, body, None) == (0.0, 2.1)
+    assert _rim_band(FixtureClass.SHOWER, body, None) == (0.0, 0.0)
