@@ -35,15 +35,27 @@ def joist_offsets(depth: float, spacing: float,
                   opposite: Sequence[float] = ()) -> list[float]:
     """Joist stations from 0 to ``depth``, never past ``spacing``. ``opposite`` are the stations
     of joists hung on the other face of a shared rim."""
-    out = _grid_positions(depth, spacing)
-    first = max((b - _BACK_TO_BACK_M for b in opposite
-                 if _CLOSING_BAY_M < b - _BACK_TO_BACK_M <= spacing + _TOL), default=None)
-    if first is not None and any(abs(a - b) < _BACK_TO_BACK_M - _TOL
-                                 for a in out[1:-1] for b in opposite):
-        out = [0.0, *(first + p for p in _grid_positions(depth - first, spacing))]
-    if len(out) > 2 and out[-1] - out[-2] < _CLOSING_BAY_M:
-        out[-2] = (out[-3] + out[-1]) / 2.0
-    return out
+    if depth <= spacing + _TOL:
+        return _grid_positions(depth, spacing)
+    out = [0.0]
+    while depth - out[-1] > spacing + _TOL:
+        out.append(_clear_of(opposite, out[-1] + spacing, out[-1], depth, back_only=True))
+    if depth - out[-1] < _CLOSING_BAY_M:
+        out[-1] = _clear_of(opposite, (out[-2] + depth) / 2.0, out[-2], depth)
+    return [*out, depth]
+
+
+def _clear_of(opposite: Sequence[float], at: float, low: float, high: float,
+              back_only: bool = False) -> float:
+    """``at``, or the station beside it that clears the joist hung behind it and leaves the
+    evener bays between ``low`` and ``high``."""
+    behind = next((b for b in opposite if abs(at - b) < _BACK_TO_BACK_M - _TOL), None)
+    if behind is None:
+        return at
+    before, after = behind - _BACK_TO_BACK_M, behind + _BACK_TO_BACK_M
+    if back_only or before - low >= high - after:
+        return before
+    return after
 
 
 def run_axis(member: FramedMember) -> int:

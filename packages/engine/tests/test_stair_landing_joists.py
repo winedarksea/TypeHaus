@@ -65,6 +65,21 @@ def test_joist_stations_keep_the_spacing_and_leave_room_for_the_last_hanger():
     assert inches == pytest.approx([0, 14, 30, 39, 48])
 
 
+@pytest.mark.parametrize("spacing", [16.0, 24.0])
+def test_no_landing_depth_stretches_a_bay_or_sets_two_hangers_together(spacing):
+    """36" to 60" by the 1/8": every bay within the spacing, 4" beside the last joist, and 2"
+    between hangers back to back on the shared rim."""
+    for eighth in range(36 * 8, 60 * 8 + 1):
+        depth = eighth / 8 * M_PER_IN
+        lower = joist_offsets(depth, spacing * M_PER_IN)
+        upper = joist_offsets(depth, spacing * M_PER_IN, lower[1:-1])
+        for row in (lower, upper):
+            bays = [(b - a) / M_PER_IN for a, b in zip(row, row[1:], strict=False)]
+            assert max(bays) <= spacing + 1e-6 and min(bays) >= 4.0 - 1e-6, eighth / 8
+        gaps = [abs(a - b) / M_PER_IN for a in lower[1:-1] for b in upper[1:-1]]
+        assert min(gaps) >= 2.0 - 1e-6, eighth / 8
+
+
 def test_a_joist_with_no_listed_hanger_is_unknown_and_a_loose_end_fails():
     model = stair_house()
     key = "landing-joist-lower-001"
