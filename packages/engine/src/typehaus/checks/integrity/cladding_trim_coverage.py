@@ -16,10 +16,16 @@ from typehaus.findings import failed, not_applicable, passed, unknown
 from typehaus.library.trim.catalog import soffit_receiver
 from typehaus.model.cladding_trim import TrimCondition
 from typehaus.quantities import M_PER_IN
+from typehaus.resolve.cladding_trim.band_joint import authored_joints_m, band_joint
 from typehaus.resolve.cladding_trim.base import _CLOSURE_GAP_M, _DOOR_REACH_M
 from typehaus.resolve.cladding_trim.corner_closures import corner_end_cuts
 from typehaus.resolve.cladding_trim.openings import SMALL_PENETRATION_M, is_profiled_metal_wall
-from typehaus.resolve.cladding_trim.runs import covered_below, kit_faces, subtract_spans
+from typehaus.resolve.cladding_trim.runs import (
+    covered_below,
+    kit_faces,
+    metal_faces,
+    subtract_spans,
+)
 from typehaus.resolve.metal_skin_profiles import PANEL_PROFILES
 from typehaus.resolve.opening_flashing import opening_flashing_frame
 from typehaus.takeoff.cladding_trim import cladding_trim_takeoff
@@ -242,6 +248,20 @@ def _wall_tops(ctx, pieces):
     return findings
 
 
+def _panel_joints(ctx):
+    """An authored panel joint whose material states no joint detail is drawn unbroken."""
+    model, bare = ctx.model, {}
+    for face in metal_faces(model, set(PANEL_PROFILES)):
+        ref = face.layer.material_ref
+        if (authored_joints_m(model.plan, face.wall, face.layer)
+                and band_joint(model.plan, ref) is None):
+            bare.setdefault(ref, set()).add(face.wall.tag)
+    return [unknown(COVERAGE, f"{ref} has a horizontal panel joint and its trim_kit names no "
+                              "horizontal_joint profile with panel gaps, so the joint is "
+                              "undetailed and the panels are drawn unbroken", tuple(sorted(tags)))
+            for ref, tags in sorted(bare.items())]
+
+
 @check(Tier.INTEGRITY, COVERAGE)
 def cladding_trim_coverage(ctx: CheckContext) -> list:
     model = ctx.model
@@ -249,4 +269,5 @@ def cladding_trim_coverage(ctx: CheckContext) -> list:
         return [not_applicable(COVERAGE, "no profiled metal walls")]
     pieces = _pieces(model)
     return [*_window_like(ctx, pieces), *_doors(ctx, pieces), *_bases(ctx, pieces),
-            *_corners_and_ends(ctx, pieces), *_roof_edges(ctx), *_wall_tops(ctx, pieces)]
+            *_corners_and_ends(ctx, pieces), *_roof_edges(ctx), *_wall_tops(ctx, pieces),
+            *_panel_joints(ctx)]

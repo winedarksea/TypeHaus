@@ -384,9 +384,9 @@ class ResolvedWall:
     # Where a rainscreen cavity BEGINS at this wall's base, its starter girt stands this far
     # above the base so no KDAT sits on the aluminium Z (``rainscreen_closures``).
     girt_starter_rise_m: float = 0.0
-    # Absolute BBD75 panel joints on this wall's cladding; its girt band derives a course
-    # behind each (``rainscreen_strips.apply_band_joints``).
-    panel_joints_m: tuple[float, ...] = ()
+    # Bottoms of the girt courses behind this wall's cladding panel joints
+    # (``rainscreen_strips.apply_band_joints``).
+    panel_joint_girts_m: tuple[float, ...] = ()
 
     @property
     def base_ref_z_m(self) -> float:

@@ -62,6 +62,10 @@ BBD_TRANSITION = TrimProfile(
     hem_notch_in=2,
     fastener_role="trim_pop_rivet",
     fastener_rows=2,
+    # The upper panel's batten ends hang open over the shelf (p. 40); the slot below is the
+    # rainscreen's outlet.
+    panel_gap_below_in=1.0,
+    panel_gap_above_in=0.25,
     source="BBD75 Install Guide 10/2025 pp. 14, 40",
 )
 OPENING_HEAD = TrimProfile(

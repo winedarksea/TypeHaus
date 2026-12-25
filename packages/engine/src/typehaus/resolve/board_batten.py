@@ -303,24 +303,22 @@ def resolve_profiled_metal_surfaces(model) -> None:
         return PANEL_PROFILES.get(finishes.get(ref))
 
     def joint_segments(wall, layer, profile, z0, z1):
-        """(bottom, top) panel runs: the lower stops 1" under a band, the upper hangs 1/4" over.
+        """(bottom, top) panel runs, broken at each joint the material's kit details.
 
         The bottom is raised onto the base strip over a screened base."""
-        from typehaus.quantities import M_PER_IN
+        from typehaus.resolve.cladding_trim.band_joint import band_joint
         from typehaus.resolve.rainscreen_closures import panel_bottom_z
-        from typehaus.resolve.rainscreen_strips import BAND_PANEL_GAP_IN, BAND_UPPER_GAP_IN
 
-        layer_name = layer.name
         z0 = max(z0, panel_bottom_z(model, wall, layer))
         assembly = model.plan.library.resolve_assembly(wall.assembly) if wall.assembly else None
-        authored = next((layer for layer in assembly.layers if layer.name == layer_name), None) \
+        authored = next((ly for ly in assembly.layers if ly.name == layer.name), None) \
             if assembly else None
-        joints = (authored.panel_joint_elevations if authored is not None
-                  and profile.key == "board-and-batten" else ())
+        detail = band_joint(model.plan, layer.material_ref)
+        joints = authored.panel_joint_elevations if authored is not None and detail else ()
         segments, bottom = [], z0
         for joint in sorted({j.meters for j in joints if z0 < j.meters < z1}):
-            segments.append((bottom, joint - BAND_PANEL_GAP_IN * M_PER_IN))
-            bottom = joint + BAND_UPPER_GAP_IN * M_PER_IN
+            segments.append((bottom, detail.panel_top(joint)))
+            bottom = joint + detail.gap_above_m
         return [*segments, (bottom, z1)]
 
     for i, wall in enumerate(model.walls):

@@ -12,10 +12,10 @@ from __future__ import annotations
 from typehaus.checks.integrity.cladding_trim_runs import spans_cover
 from typehaus.findings import failed, passed
 from typehaus.quantities import M_PER_IN
+from typehaus.resolve.cladding_trim.band_joint import BAND_PANEL_BACKING_IN, wall_band_joint
 from typehaus.resolve.cladding_trim.bands import band_spans
 from typehaus.resolve.cladding_trim.runs import covered_below, metal_faces
 from typehaus.resolve.framing.truss_girts import truss_girt_bands
-from typehaus.resolve.rainscreen_strips import BAND_PANEL_BACKING_IN, band_panel_top
 
 _CITE = "BBD75 Install Guide 10/2025 p. 40"
 _METAL = {"board-and-batten", "ribbed-panel", "corrugated"}
@@ -36,7 +36,8 @@ def _tops(model, face, faces, band_name):
     from typehaus.resolve.framing.openings import framed_around
 
     wall = face.wall
-    tops = [(band_panel_top(joint), s0, s1, f"band at {joint / M_PER_IN:.0f} in")
+    detail = wall_band_joint(model.plan, wall)
+    tops = [(detail.panel_top(joint), s0, s1, f"band at {joint / M_PER_IN:.0f} in")
             for joint, s0, s1 in band_spans(model, wall)]
     tops += [(wall.base_ref_z_m + opening.sill_m, a, b, f"{opening.tag} sill")
              for opening, a, b in face.openings(model)

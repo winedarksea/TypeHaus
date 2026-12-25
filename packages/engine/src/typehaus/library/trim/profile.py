@@ -22,6 +22,10 @@ class TrimProfile:
     face_in: float | None = None
     #: A ``SUPPLIES`` part held in the channel where this profile runs under a sill.
     sill_insert: str | None = None
+    #: A horizontal joint's trim: how far the lower panel stops under the seat (the cavity's
+    #: outlet slot) and the upper panel hangs over it. None where the maker's detail is unread.
+    panel_gap_below_in: float | None = None
+    panel_gap_above_in: float | None = None
     fastener_role: str = "trim_stitch_screw"
     fastener_spacing_in: float = 12.0
     fastener_rows: int = 1

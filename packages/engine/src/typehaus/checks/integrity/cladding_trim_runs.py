@@ -60,7 +60,7 @@ def door_opening_trim(model, wall, opening, pieces):
     if [p for p in pieces if p.host_ref == opening.tag and "-TRIM-HEAD-" in p.tag]:
         return ""
     low = opening.center_along_m - opening.width_m / 2
-    bands = [p for p in pieces if p.product == "BBD_TRANSITION" and p.host_ref == wall.tag]
+    bands = [p for p in pieces if f"-{wall.tag}-BAND-" in p.tag and p.host_ref == wall.tag]
     if any(p.z0_m <= head + _BAND_REACH_M and p.z1_m >= head and wall.tag == p.host_ref
            for p in bands) and low is not None:
         return ""
