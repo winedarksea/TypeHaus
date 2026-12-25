@@ -179,7 +179,8 @@ def test_energy_table_grades_only_placed_openings(monkeypatch):
     plan.library.door_types = (NS(tag="DT-EXT", exterior=True, u_factor=NS(u_us=0.20)),)
 
     def verdicts(*type_refs):
-        ctx = _ctx(plan, openings=[NS(type_ref=ref) for ref in type_refs])
+        ctx = _ctx(plan, wall=lambda tag: None,
+                   openings=[NS(type_ref=ref, host_wall="W") for ref in type_refs])
         ctx.profile = NS(climate=MN_ZONE_6)
         return {f.element_tags: f.result for f in mn_energy.energy_prescriptive(ctx)}
 
@@ -241,3 +242,16 @@ def test_a_line_voltage_bar_has_no_tape_to_fit():
     assert _results(light_run_fit(_ctx(plan, light_runs=[run]))) == [Result.NOT_APPLICABLE]
     bar.model_fields_set = set()  # the 120 V default states nothing
     assert _results(light_run_fit(_ctx(plan, light_runs=[run]))) == [Result.UNKNOWN]
+
+
+def test_a_garage_opening_is_not_on_the_thermal_envelope():
+    from typehaus.checks.code.mn_energy import _in_an_unheated_space
+
+    def graded_out(heated, unheated):
+        geometry = NS(bounds_conditioned_space=lambda wall: heated,
+                      buffer_adjacent=lambda wall: unheated)
+        return _in_an_unheated_space(NS(wall=lambda tag: NS()), geometry, NS(host_wall="W"))
+
+    assert graded_out(False, "GARAGE")
+    assert not graded_out(True, "GARAGE")  # the door from the house into the garage
+    assert not graded_out(False, None)     # no room drawn: nothing says it is unheated

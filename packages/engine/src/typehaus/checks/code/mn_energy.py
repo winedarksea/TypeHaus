@@ -117,7 +117,8 @@ def evaluate_envelope(model: ResolvedModel, plan: PlanModel,
 
     window_u, window_required = _limits(envelope, "window_u_max", "U")
     door_u, door_required = _limits(envelope, "door_u_max", "U")
-    placed = {opening.type_ref for opening in model.openings}
+    placed = {opening.type_ref for opening in model.openings
+              if not _in_an_unheated_space(model, geometry, opening)}
     for window_type in plan.library.window_types:
         if window_type.tag not in placed:
             continue
@@ -150,6 +151,14 @@ def evaluate_envelope(model: ResolvedModel, plan: PlanModel,
         rows.append(PrescriptiveRow(door_type.tag, "door", door_required,
                                     f"U-{u:.2f}", verdict))
     return rows
+
+
+def _in_an_unheated_space(model: ResolvedModel, geometry, opening) -> bool:
+    """A wall that borders an unheated room and no heated one: a garage's own window or door.
+    A wall with no room beside it is graded, since nothing says it is unheated."""
+    wall = model.wall(opening.host_wall)
+    return (wall is not None and not geometry.bounds_conditioned_space(wall)
+            and geometry.buffer_adjacent(wall) is not None)
 
 
 def _flat_ceiling_assemblies(model: ResolvedModel, plan: PlanModel, geometry) -> list[str]:
