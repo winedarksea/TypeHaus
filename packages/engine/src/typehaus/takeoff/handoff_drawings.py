@@ -20,6 +20,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 M_TO_FT = 1.0 / 0.3048
+#: Tags one table column holds above its footnote.
+TABLE_ROWS = 55
 GRID_FT = 10.0
 #: Matplotlib omits a metadata key set to ``None`` — here, the only clock in a PDF.
 _PDF_META = {"CreationDate": None, "Creator": "Type:Haus", "Producer": "Type:Haus"}
@@ -174,9 +176,15 @@ def write_key_plan(model, records: Sequence, path: Path) -> list[str]:
         for level in sorted(by_level, key=lambda t: order.index(t) if t in order else 99):
             ids.append(f"K-{len(ids) + 1}")
             fig = Figure(figsize=_PAGE_IN)
-            _draw_level(fig, model, level, by_level[level], colour, levels,
-                        f"{ids[-1]}  Key plan — level {level}")
+            rest = _draw_level(fig, model, level, by_level[level], colour, levels,
+                               f"{ids[-1]}  Key plan — level {level}")
             save_sheet(pdf, fig, ids[-1])
+            while rest:
+                ids.append(f"K-{len(ids) + 1}")
+                fig = Figure(figsize=_PAGE_IN)
+                rest = _draw_tags(fig, rest, colour,
+                                  f"{ids[-1]}  Key plan — level {level}, tags continued")
+                save_sheet(pdf, fig, ids[-1])
         if unlocated or not ids:
             ids.append(f"K-{len(ids) + 1}")
             fig = Figure(figsize=_PAGE_IN)
@@ -186,7 +194,8 @@ def write_key_plan(model, records: Sequence, path: Path) -> list[str]:
 
 
 def _draw_level(fig, model, level: str, entries: Sequence, colour: Mapping[str, str],
-                levels: Mapping[str, str], title: str) -> None:
+                levels: Mapping[str, str], title: str) -> list[tuple[str, list[str]]]:
+    """Draw one level; returns the tags its side table has no room for."""
     from matplotlib.patches import Polygon
 
     ax = fig.add_axes((0.04, 0.06, 0.70, 0.86))
@@ -225,7 +234,18 @@ def _draw_level(fig, model, level: str, entries: Sequence, colour: Mapping[str, 
     fig.text(0.04, 0.955, title, fontsize=22, weight="bold")
     fig.text(0.04, 0.93, "NOT FOR CONSTRUCTION. Engineered items outside the prescriptive "
              "tables; model plan coordinates in feet, 10 ft grid.", fontsize=11)
-    _table(fig, rows, colour)
+    listed = sorted(rows.items())
+    _table(fig, listed[:TABLE_ROWS], colour)
+    return listed[TABLE_ROWS:]
+
+
+def _draw_tags(fig, listed: Sequence, colour: Mapping[str, str],
+               title: str) -> list[tuple[str, list[str]]]:
+    """A continuation page, four columns of tags; returns what is still left."""
+    fig.text(0.04, 0.955, title, fontsize=22, weight="bold")
+    for i in range(4):
+        _table(fig, listed[i * TABLE_ROWS:(i + 1) * TABLE_ROWS], colour, x=0.04 + 0.24 * i)
+    return list(listed[4 * TABLE_ROWS:])
 
 
 def _grid(ax) -> None:
@@ -241,15 +261,17 @@ def _grid(ax) -> None:
     ax.tick_params(labelsize=9)
 
 
-def _table(fig, rows: Mapping[str, Sequence[str]], colour: Mapping[str, str]) -> None:
-    """The tag -> kinds list down the right-hand side, a swatch per kind in the legend."""
+def _table(fig, listed: Sequence, colour: Mapping[str, str], x: float = 0.76) -> None:
+    """One column of the tag -> kinds list, a swatch colour per kind in the legend."""
+    if not listed:
+        return
     y = 0.92
-    fig.text(0.76, y, "Tag  —  engineered kinds", fontsize=12, weight="bold")
-    for tag in sorted(rows):
+    fig.text(x, y, "Tag  —  engineered kinds", fontsize=12, weight="bold")
+    for tag, raw in listed:
         y -= 0.0155
-        kinds = sorted(set(rows[tag]))
-        fig.text(0.76, y, f"{tag}  —  {', '.join(kinds)}", fontsize=9, color=colour[kinds[0]])
-    fig.text(0.76, 0.04, "Colour is the first kind listed for the tag; a tag under several "
+        kinds = sorted(set(raw))
+        fig.text(x, y, f"{tag}  —  {', '.join(kinds)}", fontsize=9, color=colour[kinds[0]])
+    fig.text(x, 0.04, "Colour is the first kind listed for the tag; a tag under several "
              "kinds appears once.", fontsize=8, style="italic")
 
 
