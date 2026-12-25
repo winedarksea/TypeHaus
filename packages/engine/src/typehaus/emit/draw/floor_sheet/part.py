@@ -57,6 +57,7 @@ from typehaus.emit.draw.key_plan import (
     outline,
     part_names,
     rooms_beside,
+    split_at,
 )
 from typehaus.emit.draw.lineweights import REFERENCE
 from typehaus.emit.draw.model_memo import memo
@@ -121,19 +122,15 @@ def _match_height(model: ResolvedModel, storey: str) -> tuple[float, float] | No
     shapes = [wall_shape(w).bounds for w in cut_walls(model, storey)]
     if not shapes:
         return None
-    low, high = min(b[1] for b in shapes), max(b[3] for b in shapes)
-    best = None
-    for y in sorted({b[3] for b in shapes}):
-        under = [b for b in shapes if b[3] <= y + _TOL_IN]
-        over = [b for b in shapes if b[1] >= y - _TOL_IN]
-        if len(under) + len(over) < len(shapes) or min(y - low, high - y) < 0.2 * (high - low):
-            continue
+
+    def over(y: float) -> list[float]:
         # A lone screen wall may cross the strip; what stands across the plan bounds it.
-        broad = [b[1] for b in over if b[2] - b[0] > 48.0]
-        cost = max(y - low, high - y)
-        if broad and (best is None or cost < best[0]):
-            best = (cost, y, min(broad))
-    return None if best is None else best[1:]
+        return [b[1] for b in shapes if b[1] >= y - _TOL_IN and b[2] - b[0] > 48.0]
+
+    y = split_at(shapes, sorted({b[3] for b in shapes}),
+                 lambda y, low, high: max(y - low, high - y) if over(y) else None, shapes,
+                 tol=_TOL_IN)
+    return None if y is None else (y, min(over(y)))
 
 
 def fits(model: ResolvedModel, storey: str, scale: float, broken: bool,

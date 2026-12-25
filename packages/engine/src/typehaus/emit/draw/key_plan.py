@@ -6,7 +6,7 @@ moved. This says where each part stands and which sheet it is on.
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 
 from shapely.geometry import Polygon, box
@@ -144,6 +144,18 @@ def outline(shapes: Iterable) -> Polygon | None:
     if not pieces:  # walls that close round nothing: a garage's stem, open at its door
         return max(getattr(joined, "geoms", (joined,)), key=lambda p: p.length).convex_hull
     return max(pieces, key=lambda p: p.area).simplify(8.0)
+
+
+def split_at(extent: list, candidates: Iterable[float], rank: Callable, solid: list,
+             axis: int = 1, tol: float = 0.0) -> float | None:
+    """Where a plan breaks across ``axis``: the best-ranked candidate that leaves each side a
+    fifth of ``extent`` and cuts none of ``solid`` (both lists of shapely bounds)."""
+    lo, hi = min(b[axis] for b in extent), max(b[axis + 2] for b in extent)
+    ranked = [(key, at) for at in candidates
+              if min(at - lo, hi - at) >= 0.2 * (hi - lo)
+              and not any(b[axis] < at - tol and b[axis + 2] > at + tol for b in solid)
+              and (key := rank(at, lo, hi)) is not None]
+    return min(ranked, key=lambda pair: pair[0])[1] if ranked else None
 
 
 def part_names(south: Iterable, north: Iterable) -> tuple[str, str]:
