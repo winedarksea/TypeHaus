@@ -42,7 +42,7 @@ them with `scripts/plant_contact_sheet.py`.
 
 ## Zoning and climate on the site
 
-`Site.zoning_limits` and `air_freezing_index_f_days` print when stated, else "to be confirmed". `Site.setbacks` run to the buildings; retaining walls, fences and cast courts are listed apart and graded only against `zoning_limits.yard_wall_setback_ft`. `Site.topography` states K_zt (`flat` is 1.0). The deepest stated frost depth governs: state, `jurisdiction.toml`, `Site.frost_depth`.
+`Site.zoning_limits` and `air_freezing_index_f_days` print when stated, else "to be confirmed". `Site.setbacks` run to the buildings and to every wall not shown to be a yard wall; retaining and court walls and cast courts are listed apart and graded only against `zoning_limits.yard_wall_setback_ft`. `Site.topography` states K_zt (`flat` is 1.0). The deepest stated frost depth governs: state, `jurisdiction.toml`, `Site.frost_depth`.
 
 ## Profile citations
 

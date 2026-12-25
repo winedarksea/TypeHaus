@@ -15,7 +15,7 @@ from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.jurisdictions.books import ANY
 from typehaus.quantities import M_PER_IN
-from typehaus.resolve.setbacks import setback_points, yard_wall_points
+from typehaus.resolve.setbacks import main_setback_shapes, yard_wall_points
 
 # Setbacks are a *local zoning* requirement, not an IRC one — there is no section number to
 # cite, and citing one would be a fabrication. "local zoning" is the honest citation, and
@@ -74,8 +74,10 @@ def site_setback(ctx: CheckContext) -> list[Finding]:
     if not lot.is_valid:
         return [_unknown("code.site_setback", "the parcel ring crosses itself")]
     lot = lot.buffer(1e-6)
-    points, yard = setback_points(ctx.model), yard_wall_points(ctx.model)
-    outside = tuple(sorted({tag for tag, p in points + yard if not lot.covers(Point(p))}))
+    built, yard = main_setback_shapes(ctx.model), yard_wall_points(ctx.model)
+    walls = {wall.tag for wall in ctx.model.walls}
+    outside = tuple(sorted({tag for tag, shape in built if not lot.covers(shape)}
+                           | {tag for tag, p in yard if not lot.covers(Point(p))}))
     if outside:
         out.append(_fail("code.site_setback", f"{', '.join(outside)} stands outside the "
                          "parcel", outside))
@@ -84,14 +86,17 @@ def site_setback(ctx: CheckContext) -> list[Finding]:
         a, b = parcel[spec.edge % n], parcel[(spec.edge + 1) % n]
         edge = LineString([a, b])
         label = spec.label or f"edge {spec.edge}"
-        violations = [(tag, (spec.distance.meters - dist) / M_PER_IN) for tag, p in points
-                      if (dist := Point(p).distance(edge)) + 1e-6 < spec.distance.meters]
+        violations = [(tag, (spec.distance.meters - dist) / M_PER_IN) for tag, shape in built
+                      if (dist := shape.distance(edge)) + 1e-6 < spec.distance.meters]
         if violations:
-            tag, shortfall_in = max(violations, key=lambda item: item[1])
+            # The worst, a wall's tag named ahead of its building.
+            tag, shortfall_in = max(violations,
+                                    key=lambda v: (round(v[1], 3), v[0] in walls))
             out.append(_fail(
                 "code.site_setback",
-                f"wall {tag} is {shortfall_in:.1f}\" short of the {label} setback "
-                f"({spec.distance.inches / 12:.0f}')", (tag,),
+                f"{'wall ' if tag in walls else 'the '}{tag} is {shortfall_in:.1f}\" short of "
+                f"the {label} setback ({spec.distance.inches / 12:.0f}')",
+                (tag,) if tag in walls else (),
             ))
         else:
             out.append(_pass(

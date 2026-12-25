@@ -27,7 +27,7 @@ from typehaus.resolve.building_enclosures import foundation_enclosures
 from typehaus.resolve.compass import facade_name
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.room_floor import room_finished_floor_elevation
-from typehaus.resolve.setbacks import yard_wall_points
+from typehaus.resolve.setbacks import main_setback_shapes, yard_wall_points
 
 EROSION_WORDS = {"silt_fence": "Silt fence", "construction_entrance":
                  "Rock construction entrance", "inlet_protection": "Inlet protection"}
@@ -101,9 +101,10 @@ def _yard_limit_m(site: Site) -> float | None:
 
 
 def kept_m(model: ResolvedModel, a, b) -> float | None:
-    """The lot line ``a`` to ``b`` to the nearest building."""
+    """The lot line ``a`` to ``b`` to what the main setback holds."""
     line = LineString([a, b])
-    return min((built.footprint.distance(line) for built in buildings(model)), default=None)
+    return min((shape.distance(line) for _tag, shape in main_setback_shapes(model)),
+               default=None)
 
 
 def setback_rows(model: ResolvedModel, site: Site) -> list[tuple[str, ...]]:
