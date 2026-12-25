@@ -180,11 +180,11 @@ def _emit_openings(b: SceneBuilder, model: ResolvedModel, wall_tags: set[str],
         _origin, _tangent, (normal_x, normal_y), axis_length = wall_frame(wall)
         length = axis_length or 1.0
         cx, cy = opening_center(wall, op) or (sx, sy)
-        angle = _angle(sx, sy, ex, ey)
+        angle = wall_angle(sx, sy, ex, ey)
         mark = marks.get(op.tag)
         if op.is_door:
-            _emit_door_symbol(b, model, op, (cx, cy), (ex - sx, ey - sy), length, angle,
-                              wall.thickness_m / M_PER_IN)
+            b.add(door_symbol(model, op, (cx, cy), (ex - sx, ey - sy), length, angle,
+                              wall.thickness_m / M_PER_IN))
         elif op.is_passage:  # leafless: jambs, never a glazing bar
             b.add(passage_symbol(op, _in((cx, cy)), angle, wall.thickness_m / M_PER_IN))
         else:
@@ -202,10 +202,10 @@ def _emit_openings(b: SceneBuilder, model: ResolvedModel, wall_tags: set[str],
     return boxes
 
 
-def _emit_door_symbol(b: SceneBuilder, model: ResolvedModel, op, center: tuple[float, float],
-                      axis_delta: tuple[float, float], length: float, angle: float,
-                      host_wall_thickness_in: float) -> None:
-    """Emit the plan glyph matching the door's authored operation.
+def door_symbol(model: ResolvedModel, op, center: tuple[float, float],
+                axis_delta: tuple[float, float], length: float, angle: float,
+                host_wall_thickness_in: float) -> Symbol:
+    """The plan glyph matching the door's authored operation.
 
     A hinged leaf is anchored at its *hinge* so the drawn leaf and arc describe the
     authored handing; every other glyph is symmetric about the opening and anchors at the
@@ -244,54 +244,30 @@ def _emit_door_symbol(b: SceneBuilder, model: ResolvedModel, op, center: tuple[f
     if name == DOOR_SLIDING:
         params.update({key.removesuffix("_m") + "_in": value / M_PER_IN for key, value
                        in asdict(sliding_door_dimensions(op, model.wall(op.host_wall))).items()})
-    b.add(Symbol(
+    return Symbol(
         name=name, insert=_in(insert), rotation=angle, scale=leaf_in, layer="A-DOOR",
         uid=op.uid, params=params,
-    ))
+    )
 
 
-def _emit_slabs(b: SceneBuilder, model: ResolvedModel, storey: str,
-                scale: float) -> list[tuple[float, float, float, float]]:
-    """Draw every walking surface's outline on its storey's plan; returns its label boxes.
-
-    The plan slice showed no slabs at all, so a surface with no enclosing walls — the
-    porch's composite deck on main, the balcony's aluminum deck on second — was invisible
-    in 2D. Same dedupe idiom as ``_emit_stairs``: sort for a stable draw order, then skip
-    an outline that coincides with one already drawn.
+def surface_outlines(model: ResolvedModel, storey: str) -> list[tuple]:
+    """``(outline, uid, tag)`` of every walking surface drawn on ``storey``'s plan.
 
     A FLOOR SYSTEM'S DECK SHEET COUNTS, not only a Slab. An exterior deck modelled as a
     FloorSystem's ``subfloor`` (rather than a ``datum="walking_surface"`` Slab on top of its
-    joists) is the right model, but a subfloor sheet is not a solid, so it drops straight out
-    of this drawing. Reading ``model.floors`` beside ``model.solids`` is what keeps that a
-    modelling change rather than a silent regression in the 2D set.
+    joists) is the right model, but a subfloor sheet is not a solid, so reading ``model.floors``
+    beside ``model.solids`` is what keeps it on the drawing.
     """
-    from typehaus.emit.draw.floor_sheet.names import surface_name
-
     seen_outlines: set[tuple[tuple[float, float], ...]] = set()
-    boxes: list[tuple[float, float, float, float]] = []
+    found: list[tuple] = []
     rooms = [Polygon(room.clear_face) for room in model.rooms
              if room.storey == storey and len(room.clear_face) >= 3]
 
-    def _draw(outline, uid: str, tag: str) -> None:
+    def _take(outline, uid: str, tag: str) -> None:
         outline_key = tuple(sorted((round(x, 6), round(y, 6)) for x, y in outline))
-        if outline_key in seen_outlines:
-            return
-        seen_outlines.add(outline_key)
-        b.add(Polyline(points=tuple(_in(p) for p in outline), layer="A-SLAB",
-                       closed=True, lineweight=PROFILE, uid=uid, tag=tag))
-        cx = sum(p[0] for p in outline) / len(outline)
-        cy = sum(p[1] for p in outline) / len(outline)
-        # ONLY A SURFACE NO ROOM ALREADY NAMES. A slab under a room is that room's floor,
-        # and a second caption over ``LIVING / 748 SF`` saying ``SL-M-DECK`` names the same
-        # ground twice — in authoring vocabulary the second time. What is left is what a
-        # reader genuinely needs named because nothing else on the sheet does: the porch,
-        # the balcony, the breezeway deck, a landing pad at a threshold.
-        if any(room.contains(Point(cx, cy)) for room in rooms):
-            return
-        name = surface_name(model, tag, Polygon([_in(p) for p in outline]), storey)
-        b.add(Text(anchor=_in((cx, cy)), content=name, height_pt=TEXT_PT,
-                   layer="A-SLAB", align="center"))
-        boxes.append(_block_box((cx, cy), [(name, TEXT_PT)], scale))
+        if outline_key not in seen_outlines:
+            seen_outlines.add(outline_key)
+            found.append((outline, uid, tag))
 
     # Flatwork (walks, drives) is site work: C-101 draws it, and a drive running to the lot
     # line would otherwise set this sheet's extent and drop its scale.
@@ -300,7 +276,7 @@ def _emit_slabs(b: SceneBuilder, model: ResolvedModel, storey: str,
                         and not is_flatwork(model.plan, s)
                         and s.dish is None),  # a drain dish lies inside its slab (#148)
                        key=lambda s: s.uid):
-        _draw(slab.outline, slab.uid, slab.tag)
+        _take(slab.outline, slab.uid, slab.tag)
     # Only a deck no rooms sit on: an interior floor's subfloor covers the whole storey and
     # drawing its rectangle would put a box over every room plan.
     walled = {wall.storey for wall in model.walls}
@@ -311,7 +287,33 @@ def _emit_slabs(b: SceneBuilder, model: ResolvedModel, storey: str,
             continue
         if not rooms and floor.storey in walled and _has_enclosing_walls(model, floor):
             continue
-        _draw(floor.deck_outline, floor.uid, floor.tag)
+        _take(floor.deck_outline, floor.uid, floor.tag)
+    return found
+
+
+def _emit_slabs(b: SceneBuilder, model: ResolvedModel, storey: str,
+                scale: float) -> list[tuple[float, float, float, float]]:
+    """Draw every walking surface's outline on its storey's plan; returns its label boxes."""
+    from typehaus.emit.draw.floor_sheet.names import surface_name
+
+    boxes: list[tuple[float, float, float, float]] = []
+    rooms = [Polygon(room.clear_face) for room in model.rooms
+             if room.storey == storey and len(room.clear_face) >= 3]
+    for outline, uid, tag in surface_outlines(model, storey):
+        b.add(Polyline(points=tuple(_in(p) for p in outline), layer="A-SLAB",
+                       closed=True, lineweight=PROFILE, uid=uid, tag=tag))
+        cx = sum(p[0] for p in outline) / len(outline)
+        cy = sum(p[1] for p in outline) / len(outline)
+        # ONLY A SURFACE NO ROOM ALREADY NAMES. A slab under a room is that room's floor,
+        # and a second caption over ``LIVING / 748 SF`` names the same ground twice. What is
+        # left is what a reader needs named because nothing else on the sheet does: the porch,
+        # the balcony, the breezeway deck, a landing pad at a threshold.
+        if any(room.contains(Point(cx, cy)) for room in rooms):
+            continue
+        name = surface_name(model, tag, Polygon([_in(p) for p in outline]), storey)
+        b.add(Text(anchor=_in((cx, cy)), content=name, height_pt=TEXT_PT,
+                   layer="A-SLAB", align="center"))
+        boxes.append(_block_box((cx, cy), [(name, TEXT_PT)], scale))
     return boxes
 
 
@@ -374,6 +376,21 @@ def _has_enclosing_walls(model: ResolvedModel, floor) -> bool:
     return False
 
 
+def railing_outlines(model: ResolvedModel, storey: str) -> list:
+    """The railing solids a floor plan draws on ``storey``, one per plan footprint."""
+    seen: set[tuple[tuple[float, float], ...]] = set()
+    found = []
+    for solid in (s for s in model.solids
+                  if s.category == "railing" and s.storey == storey and len(s.outline) >= 3):
+        # ``rail_count`` rails share one plan footprint — they are stacked in Z, which plan
+        # cannot show — so only the first of each coincident outline is drawn.
+        key = tuple(sorted((round(x, 6), round(y, 6)) for x, y in solid.outline))
+        if key not in seen:
+            seen.add(key)
+            found.append(solid)
+    return found
+
+
 def _emit_railings(b: SceneBuilder, model: ResolvedModel, storey: str) -> None:
     """Draw guards and handrails: the rail line, plus every post's true plan section.
 
@@ -399,20 +416,12 @@ def _emit_railings(b: SceneBuilder, model: ResolvedModel, storey: str) -> None:
       already cuts ``model.solids`` unfiltered, so a picket, a cable and a glass lite each
       appear there at their true section and with their own material hatch.
     """
-    seen: set[tuple[tuple[float, float], ...]] = set()
-    for solid in (s for s in model.solids
-                  if s.category == "railing" and s.storey == storey and len(s.outline) >= 3):
-        # ``rail_count`` rails share one plan footprint — they are stacked in Z, which plan
-        # cannot show — so only the first of each coincident outline is drawn.
-        key = tuple(sorted((round(x, 6), round(y, 6)) for x, y in solid.outline))
-        if key in seen:
-            continue
-        seen.add(key)
+    for solid in railing_outlines(model, storey):
         b.add(Polyline(points=tuple(_in(point) for point in solid.outline), closed=True,
                        layer="A-RAIL", lineweight=LIGHT, uid=solid.uid, tag=solid.tag))
 
 
-def _angle(sx: float, sy: float, ex: float, ey: float) -> float:
+def wall_angle(sx: float, sy: float, ex: float, ey: float) -> float:
     import math
 
     return math.degrees(math.atan2(ey - sy, ex - sx))

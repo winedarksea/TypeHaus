@@ -11,13 +11,14 @@ from typehaus.emit.draw._shared import to_in
 from typehaus.emit.draw.floor_sheet.canvas import HARD, TAG, Canvas
 from typehaus.emit.draw.floor_sheet.drain_glyph import at_drain
 from typehaus.emit.draw.floor_sheet.walls import cut_walls, floor_z, wall_shape
-from typehaus.emit.draw.floorplan import _emit_railings, _emit_slabs
+from typehaus.emit.draw.floorplan import railing_outlines, surface_outlines
 from typehaus.emit.draw.lineweights import LIGHT, PROFILE, REFERENCE
 from typehaus.emit.draw.model_memo import memo
 from typehaus.emit.draw.plan_setout import drains
 from typehaus.emit.draw.plan_window_wells import wells_on
-from typehaus.emit.draw.scene import Polyline, SceneBuilder
+from typehaus.emit.draw.scene import SceneBuilder
 from typehaus.emit.draw.stair_symbol import PLAN_CUT_HEIGHT_M, emit_stairs
+from typehaus.emit.draw.stair_travel import split_travel
 from typehaus.model.canvas import canvas_object_types
 from typehaus.model.placeable_symbols import place_local
 from typehaus.quantities import M_PER_IN
@@ -35,8 +36,6 @@ _YARD_IN = 144.0           #: paving is drawn this far off the walls
 
 def emit_decks(c: Canvas, model: ResolvedModel, storey: str) -> dict[str, Polygon]:
     """Outdoor floors, pads and landings; returns each drawn outline by tag."""
-    b = SceneBuilder(name="decks")
-    _emit_slabs(b, model, storey, c.scale)
     stairs = [Polygon([to_in(p) for p in s.outline]).buffer(1.0) for s in model.stairs
               if storey in (s.storey, s.to_storey) and len(s.outline) >= 3]
     rooms = union_all([Polygon([to_in(p) for p in r.clear_face]).buffer(0) for r in model.rooms
@@ -46,22 +45,21 @@ def emit_decks(c: Canvas, model: ResolvedModel, storey: str) -> dict[str, Polygo
                max(b[2] for b in walls) + _YARD_IN, max(b[3] for b in walls) + _YARD_IN) \
         if walls else None
     drawn: dict[str, Polygon] = {}
-    for node in b.build().nodes:
-        if not isinstance(node, Polyline):
-            continue
-        shape = Polygon(node.points).buffer(0)
+    for outline, _uid, tag in surface_outlines(model, storey):
+        points = [to_in(p) for p in outline]
+        shape = Polygon(points).buffer(0)
         # A tread cast as a slab is drawn by its stair; a room's own floor by its walls.
         if any(s.covers(shape) for s in stairs) or (
                 rooms is not None and rooms.intersection(shape).area > 0.5 * shape.area):
             continue
         if any(other.buffer(0.5).covers(shape) for other in drawn.values()):
             continue
-        ring = LineString([*node.points, node.points[0]])
+        ring = LineString([*points, points[0]])
         if near is not None:  # a drive runs on to the site plan: left open where it leaves
             shape, ring = shape.intersection(near), ring.intersection(near)
         if shape.is_empty:
             continue
-        drawn[node.tag or ""] = shape
+        drawn[tag] = shape
         for part in getattr(ring, "geoms", (ring,)):
             if isinstance(part, LineString):
                 c.line(list(part.coords), "A-FLOR-PLAN", LIGHT, soft=1.5)
@@ -69,10 +67,8 @@ def emit_decks(c: Canvas, model: ResolvedModel, storey: str) -> dict[str, Polygo
 
 
 def emit_guards(c: Canvas, model: ResolvedModel, storey: str) -> None:
-    b = SceneBuilder(name="guards")
-    _emit_railings(b, model, storey)
-    for node in b.build().nodes:
-        c.line(node.points, STAIR, REFERENCE, closed=node.closed, soft=1.5)
+    for solid in railing_outlines(model, storey):
+        c.line([to_in(p) for p in solid.outline], STAIR, REFERENCE, closed=True, soft=1.5)
 
 
 def emit_columns(c: Canvas, model: ResolvedModel, storey: str) -> None:
@@ -192,15 +188,10 @@ def emit_stair_plan(c: Canvas, model: ResolvedModel, storey: str, rings,
         emit_stairs(far, model, other, rings)
     nodes = [n for n in b.build().nodes if n.uid not in court]
     nodes += [n for n in far.build().nodes if n.uid in court]
-    runs = []
-    for node in nodes:
-        if not isinstance(node, Polyline):
-            continue
-        tag = node.tag or ""
-        if tag.endswith("-travel"):
-            runs.append((going[node.uid], list(node.points)))
-        elif not tag.endswith(("-arrow", "-start")):
-            c.line(node.points, STAIR, node.lineweight, closed=node.closed, soft=1.0)
+    linework, travels = split_travel(nodes)
+    for node in linework:
+        c.line(node.points, STAIR, node.lineweight, closed=node.closed, soft=1.0)
+    runs = [(going[node.uid], list(node.points)) for node in travels]
     ways = [(stair, path if stair.storey == storey or stair.uid in court else path[::-1])
             for stair, path in runs]
     for index, (stair, path) in enumerate(ways):
