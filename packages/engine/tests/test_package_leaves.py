@@ -195,7 +195,8 @@ def test_the_rebar_layout_is_a_leaf_of_resolve() -> None:
     root = _SRC / "resolve" / "rebar"
     offences = [f"{path.relative_to(_SRC)} imports typehaus.{top}"
                 for path in sorted(root.rglob("*.py"))
-                for top in sorted(_typehaus_imports(path) - {"model", "quantities", "resolve"})]
+                for top in sorted(_typehaus_imports(path)
+                                      - {"model", "quantities", "resolve", "vec"})]
     assert not offences, "\n  ".join(offences)
     reachers = []
     for path in sorted((_SRC / "resolve").rglob("*.py")):

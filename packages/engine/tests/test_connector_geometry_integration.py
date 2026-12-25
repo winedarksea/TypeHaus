@@ -9,7 +9,8 @@ from _helpers import assert_wire_mesh
 from typehaus.findings import Result
 from typehaus.hardware.catalog import ROLE_EMBEDDED_STRAP_HOLDOWN
 from typehaus.hardware.config import DEFAULT_HARDWARE_TAKEOFF_CONFIG
-from typehaus.joints import derived_joints
+from typehaus.joints.derive import derived_joints
+from typehaus.joints.markers import MARKER_RULES
 from typehaus.joints.model import marker_uid
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.connector_geometry.fasteners import fastener_mesh
@@ -39,7 +40,9 @@ def test_every_displayed_simpson_connector_has_a_dimensioned_body(catlin_model_r
 
 
 def test_a_colliding_marker_uid_is_reported_not_raised(catlin_model_ro):
-    joint = derived_joints(catlin_model_ro, DEFAULT_HARDWARE_TAKEOFF_CONFIG)[0]
+    bare = dataclasses.replace(catlin_model_ro, solids=[])
+    joint = next(j for j in derived_joints(bare, DEFAULT_HARDWARE_TAKEOFF_CONFIG)
+                 if j.role in MARKER_RULES and MARKER_RULES[j.role].draw)
     taken = dataclasses.replace(catlin_model_ro.solids[0], uid=marker_uid(joint.key))
     model = dataclasses.replace(catlin_model_ro, solids=[taken])
     finding = next(f for f in resolve_connector_markers(model)
