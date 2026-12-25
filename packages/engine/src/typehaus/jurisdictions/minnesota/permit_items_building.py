@@ -23,7 +23,9 @@ BUILDING_ITEMS: tuple[PermitItemSpec, ...] = (
                    ("code.R310_egress", "code.R310_1_storey_egress",
                     "code.R310_1_attic_egress",
                     "code.R310_2_3_window_well", "code.R310_2_3_1_well_ladder",
-                    "code.R310_2_3_2_well_drainage", "code.R310_4_well_cover"),
+                    "code.R310_2_3_2_well_drainage", "code.R310_4_well_cover",
+                    # the well's own cast walls: one outside its table stays open here
+                    "structural.cast_well_wall"),
                    ("IRC R310", "IRC R310.3.2.1"),
                    blocking=False),
     # R311.1: which door is the egress door is a designation (``Door.egress``), and the

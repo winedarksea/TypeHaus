@@ -103,7 +103,7 @@ panel to the full INTERIOR vapour pressure by construction — it reports ~100% 
 for *any* unvented metal roof, at any foam thickness, however it is designed.
 The house guide of the time recorded exactly that, and the old assembly bought its margin by
 leaving 5.6" of bay deliberately unfilled as a drying path. That is why
-`checks/building_science/condensation.py::_r806_5_deferral` reports NOT_APPLICABLE here, and
+`checks/building_science/condensation_verdict.py::r806_5_deferral_message` reports NOT_APPLICABLE here, and
 why the criterion below is the one that governs.
 
 **The criterion R806.5 actually sets.** In a flash-and-batt bay the plane at risk is the
