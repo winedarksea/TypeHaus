@@ -18,6 +18,7 @@ from _helpers import check_context
 from typehaus import library as lib
 from typehaus import veneer_ties
 from typehaus.checks.integrity.transition_binding import condition_coverage
+from typehaus.checks.structural.masonry_interference import member_in_masonry
 from typehaus.checks.structural.masonry_joint import masonry_movement_joint
 from typehaus.checks.structural.siding import siding_attachment
 from typehaus.checks.structural.veneer_bed import veneer_bed_bearing
@@ -228,6 +229,23 @@ def test_brick_past_the_corners_does_not_widen_the_floor() -> None:
     lines = {p[0] for m in model.floors[0].members if m.category == "joist" for p in (m.p0, m.p1)}
     assert (min(lines), max(lines)) == pytest.approx((0.0, ft(20).meters))
     assert min(p[1] for p in storey_points(model.plan, model.walls, "main")) == 0.0
+
+
+def test_a_wythe_drawn_end_for_end_is_told_to_turn_round() -> None:
+    """Drawn the other way the brick stands in the studs; one finding, not one per stud."""
+    library = box_library(materials=lib.ALL_MATERIALS, transitions=GENERIC_TRANSITIONS,
+                          assemblies=(lib.HOUSE_WALL_2X6_ZIPR_VENEER_BACKING, lib.BRICK_VENEER_4))
+
+    def graded(*xs):
+        wythe = Wall(uid="WV00000001", tag="W-BRICK", start_node="N-V0", end_node="N-V1",
+                     assembly="BRICK_VENEER_4", alignment=face("air-gap-int"), top=ft(8))
+        ctx = check_context(box_plan(*_line("V", _FOAM_IN, *xs), wythe, library=library,
+                                     assembly="HOUSE_WALL_2X6_ZIPR_VENEER_BACKING"))
+        return member_in_masonry(ctx), veneer_cavity_width(ctx)[0]
+    ((buried,), cavity), ((clear,), measured) = graded(1, 19), graded(19, 1)
+    assert buried.result is cavity.result is Result.FAIL
+    assert "faces the wrong way" in buried.message and "start_node" in cavity.fix_hint
+    assert clear.result is Result.PASS and "backing W-1" in measured.message
 
 
 def test_the_wall_behind_the_brick_is_an_exterior_wall() -> None:

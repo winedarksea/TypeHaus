@@ -35,6 +35,7 @@ from __future__ import annotations
 
 import math
 
+from typehaus import veneer_ties
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.checks.structural._interference_geom import _TOL_AREA, framing_candidates
 from typehaus.checks.structural.interference import _ENVELOPE_SKIN_KINDS, _JUNCTION_FRAMING
@@ -189,9 +190,20 @@ def member_in_masonry(ctx: CheckContext) -> list[Finding]:
             key = (c.label, wall.tag, c.parent)
             if inter.area > worst.get(key, (0.0, 0.0, ""))[0]:
                 worst[key] = (inter.area, overlap, f"{name} ({wall.assembly})")
+    turned = {wall.tag: host for wall in veneer_ties.anchored_wythes(ctx.model)
+              if any(key[1] == wall.tag for key in worst)
+              and (host := veneer_ties.wall_it_stands_in(ctx.model, wall))}
     owner = {el.uid: el.tag for el in plan.all_elements()} if plan is not None else {}
-    out = []
+    out = [Finding(
+        severity=Severity.WARN, check_id=_CHECK_ID, element_tags=(tag, host),
+        message=(f"[advisory, not engineering] {tag}'s brick stands in {host}'s studs, not outside "
+                 f"them: the wythe faces the wrong way, and "
+                 f"{sum(key[1] == tag for key in worst)} framing members are buried in it"),
+        fix_hint=veneer_ties.TURN_IT_ROUND, result=Result.FAIL)
+        for tag, host in sorted(turned.items())]
     for (label, wall_tag, parent), (area, overlap, layer) in sorted(worst.items()):
+        if wall_tag in turned:
+            continue
         own = owner.get(parent, parent)
         out.append(Finding(
             severity=Severity.WARN,

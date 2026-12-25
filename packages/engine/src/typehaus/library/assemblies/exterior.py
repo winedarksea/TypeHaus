@@ -76,9 +76,10 @@ HOUSE_WALL_2X6_WITH_ZIPR = Assembly(
 
 # A brick front is two walls. The backing is the ZIP-R wall without its furring and siding; the
 # wythe is a wall of its own in front of it, ``alignment=face("air-gap-int")`` on the backing's
-# foam face and standing on a foundation ledge or footing. Its reveals are ``RoughOpening``s under
-# steel-angle ``Beam`` lintels. The veneer checks read ties, airspace, lintels and movement joints
-# off that pair (IRC R703.8); a ``VeneerTieStandard`` names the tie.
+# foam face, drawn with outdoors on its left, and standing on a foundation ledge or footing. Its
+# reveals are ``RoughOpening``s under steel-angle ``Beam`` lintels. The veneer checks read ties,
+# airspace, lintels and movement joints off that pair (IRC R703.8); a ``VeneerTieStandard`` names
+# the tie.
 HOUSE_WALL_2X6_ZIPR_VENEER_BACKING = Assembly(
     tag="HOUSE_WALL_2X6_ZIPR_VENEER_BACKING",
     label="2x6 @16\", smart retarder, mineral wool, 1-1/2\" ZIP-R, backing for a masonry veneer",
