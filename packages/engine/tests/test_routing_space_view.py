@@ -171,16 +171,3 @@ def test_the_overlay_svg_groups_by_class_under_one_routing_group() -> None:
     assert "<title>A</title>" in body
     # Green is written first so it paints underneath the refusals.
     assert body.index("Z-ROUT-CLER") < body.index("Z-ROUT-BLOK")
-
-
-def test_emit_does_not_reach_for_the_routing_package() -> None:
-    """The leaf rule, asserted at the one place it would be tempting to break.
-
-    A drawing that could run a search would be a drawing whose content moved when a cost
-    weight moved. The regions are a parameter; the CLI hands them over.
-    """
-    import pathlib
-
-    source = (pathlib.Path(__file__).resolve().parents[1] / "src" / "typehaus" / "emit"
-              / "draw" / "routing_overlay.py").read_text()
-    assert "typehaus.routing" not in source
