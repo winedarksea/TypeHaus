@@ -51,6 +51,7 @@ from plan.products_laundry import LAUNDRY_PRODUCTS
 from plan.study_bookcase_types import STUDY_BOOKCASE_PRODUCTS
 from plan.ikea_shared_products import IKEA_SHARED_PRODUCTS
 from plan.titanium_types import TITANIUM_PRODUCTS
+from typehaus.library.electrical_leviton import R1450
 from typehaus.library.placeables import OPT_IN_FURNITURE_PRODUCTS, STARTER_FURNITURE_PRODUCTS
 from typehaus.model import Product
 
@@ -290,16 +291,12 @@ KOHLER_CLEARFLO_7272 = Product(
 # longer uses a 14-50R. This is the range receptacle's product (1450R, copper-only terminals).
 # The shared catalog's `ED-T-EV-1450` cannot name a house `Product` (a library entry that does
 # is an `integrity.unknown_product_ref` ERROR in houses/starter).
-LEVITON_EV_RECEPTACLE_1450R = Product(
-    tag="PROD-LEVITON-1450R", brand="Leviton", model="1450R",
-    name="50 A heavy-duty EV charging receptacle, NEMA 14-50R",
-    url="https://leviton.com/products/1450r",
-    source="Leviton product page and specification sheet for catalog 1450R, read 2026-09-20 "
+LEVITON_EV_RECEPTACLE_1450R = R1450.model_copy(update={
+    "source": ("Leviton product page and specification sheet for catalog 1450R, read 2026-09-20 "
            "- 50 A, 125/250 VAC, 3-pole 4-wire, flush mount, black, high-impact nylon face on "
            "a galvanized steel strap, cULus listed (UL 498). Terminals torque to 75 in-lb and "
            "accept #4, #6 or #8 AWG COPPER only (#10 solid permitted for the ground); no "
-           "aluminium or copper-clad.",
-)
+           "aluminium or copper-clad.")})
 
 # The below-grade membrane (Minn. R. 1309.0406 subp. 2 item 5). Applied to the library's
 # `waterproofing` material in plan/manifest.py by `with_product_refs`.
