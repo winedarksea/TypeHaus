@@ -22,10 +22,10 @@ from __future__ import annotations
 
 import contextlib
 
-from typehaus.checks._authoring import advisory, not_applicable, passed, unknown
+from typehaus.checks._authoring import not_applicable, passed, recommendation, unknown
 from typehaus.checks.mep.electrical_boxes import GAUGE_BY_BREAKER_A
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.findings import Finding, Result
+from typehaus.findings import Finding
 from typehaus.model.ampacity import egc_minimum
 from typehaus.model.circuit_neutral import conductors_per_circuit, neutral_by_circuit
 from typehaus.model.conductor_areas import conductor_area_in2
@@ -128,9 +128,9 @@ def _grade_named(run, circuits: dict, authored, neutral: dict[str, bool]) -> Fin
            f"{limit:.3f} in.2 ({basis})")
     if total <= limit + 1e-9:
         return passed(_CID, msg, (run.tag,), code=_CODE)
-    return advisory(_CID, "ADVISORY — " + msg + " — over the limit; go up a trade size or "
-                    "split the circuits", (run.tag,), Result.ADVISORY,
-                    code=_CODE)
+    return recommendation(_CID, "ADVISORY — " + msg + " — over the limit; go up a trade size or "
+                          "split the circuits", (run.tag,),
+                          code=_CODE)
 
 
 @check(Tier.ADVISORY, _CID)

@@ -17,7 +17,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from typehaus.checks._authoring import advisory_fail
+from typehaus.checks._authoring import defect
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result, Severity
 
@@ -80,7 +80,7 @@ def assembly_variety(ctx: CheckContext) -> list[Finding]:
             continue
         for i, first in enumerate(tags):
             for second in tags[i + 1:]:
-                out.append(advisory_fail(
+                out.append(defect(
                     _CID,
                     f"wall assemblies {first} and {second} are the same stack and differ "
                     "only in which material fills a layer — fold them into one tag and "

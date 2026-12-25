@@ -50,10 +50,10 @@ Oracled by ``houses/catlin/notes/room_heat_loss_baths.md`` and
 
 from __future__ import annotations
 
-from typehaus.checks._authoring import advisory, not_applicable, passed, unknown
+from typehaus.checks._authoring import defect, not_applicable, passed, unknown
 from typehaus.checks.code.mn_residential._common import HABITABLE_OCCUPANCIES
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.findings import Finding, Result
+from typehaus.findings import Finding
 from typehaus.model.enums import Occupancy
 
 #: R202 excludes these from "habitable space" by name, so R303.10 does not reach them. They
@@ -115,11 +115,11 @@ def room_heat_source(ctx: CheckContext) -> list[Finding]:
 
         delivered = row.delivered_btuh
         if delivered is None or delivered <= 0.0:
-            out.append(advisory(
+            out.append(defect(
                 cid, f"{row.room}'s only heat is {zones} and it delivers nothing: no zone "
                      "in the room states a wattage or an output, and no supplemental heat "
                      "stands beside it" + scope,
-                (row.room, *row.radiant_tags), Result.FAIL, code=code,
+                (row.room, *row.radiant_tags), code=code,
                 fix="size the mat, or give the room a supply register"))
             continue
 

@@ -12,9 +12,9 @@ from __future__ import annotations
 
 import math
 
-from typehaus.checks._authoring import advisory, failed, passed, unknown
+from typehaus.checks._authoring import defect, failed, passed, unknown
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.findings import Finding, Result
+from typehaus.findings import Finding
 from typehaus.quantities import M_PER_IN
 
 # Setbacks are a *local zoning* requirement, not an IRC one — there is no section number to
@@ -50,9 +50,9 @@ def _placeholder(cid: str) -> Finding:
     on an item the profile had deliberately opened, and misfiled a project state as a
     fault. This is exactly ``_authoring.advisory``'s WARN/FAIL pairing.
     """
-    return advisory(cid, "the parcel ring is a PLACEHOLDER, not a survey — lot lines, "
-                    "setbacks, lot area and coverage on this set are not measured",
-                    (), Result.FAIL, code=_SETBACK_REF)
+    return defect(cid, "the parcel ring is a PLACEHOLDER, not a survey — lot lines, "
+                  "setbacks, lot area and coverage on this set are not measured",
+                  (), code=_SETBACK_REF)
 
 
 @check(Tier.CODE, "code.site_setback")

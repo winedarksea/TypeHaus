@@ -16,9 +16,9 @@ from __future__ import annotations
 
 import math
 
-from typehaus.checks._authoring import advisory, not_applicable, passed
+from typehaus.checks._authoring import defect, not_applicable, passed
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.findings import Finding, Result
+from typehaus.findings import Finding
 from typehaus.quantities import M_PER_IN
 
 _CID = "mep.duct_penetration_fit"
@@ -78,9 +78,9 @@ def _opening_findings(ctx: CheckContext, ducts: dict) -> list[Finding]:
                 continue  # a pipe or raceway hole; this grades ducts
             crossing = _wall_crossing(duct, wall.axis)
             if crossing is None:
-                out.append(advisory(
+                out.append(defect(
                     _CID, f"{tag} is named by {opening.tag} but never crosses {wall.tag}",
-                    (tag, opening.tag), Result.FAIL,
+                    (tag, opening.tag),
                     fix="carry the run through the hole, or drop it from penetration_for"))
                 continue
             along, z = crossing
@@ -96,10 +96,10 @@ def _opening_findings(ctx: CheckContext, ducts: dict) -> list[Finding]:
                     f"{_inches(abs(along - opening.center_along_m))} off centre across, "
                     f"{_inches(abs(z - (low + opening.height_m / 2.0)))} vertically")
             if worst < -1e-6:
-                out.append(advisory(
+                out.append(defect(
                     _CID, what + f" — {_inches(-worst)} short of a "
                                  f"{_inches(MIN_FOAM_ANNULUS_M)} foam annulus all round",
-                    (tag, opening.tag), Result.FAIL,
+                    (tag, opening.tag),
                     fix="centre the hole on the duct, or grow it"))
             else:
                 out.append(passed(
@@ -118,8 +118,8 @@ def _seal_findings(ctx: CheckContext, ducts: dict) -> list[Finding]:
         duct = ducts.get(sleeve.serves_duct)
         tags = (sleeve.tag, sleeve.serves_duct)
         if duct is None:
-            out.append(advisory(_CID, f"{sleeve.tag} serves {sleeve.serves_duct}, which "
-                                      "resolves no duct run", tags, Result.FAIL))
+            out.append(defect(_CID, f"{sleeve.tag} serves {sleeve.serves_duct}, which "
+                                    "resolves no duct run", tags))
             continue
         bare = 2.0 * max(_half_sizes(duct))
         problems: list[str] = []
@@ -146,8 +146,7 @@ def _seal_findings(ctx: CheckContext, ducts: dict) -> list[Finding]:
         if sleeve.host_category == "framed_wall" and not (sleeve.seal and sleeve.insulation):
             problems.append("a framed-wall crossing must state its seal and its annulus fill")
         if problems:
-            out.append(advisory(_CID, f"{sleeve.tag}: " + "; ".join(problems), tags,
-                                Result.FAIL))
+            out.append(defect(_CID, f"{sleeve.tag}: " + "; ".join(problems), tags))
         else:
             out.append(passed(_CID, f"{sleeve.tag} seals {duct.tag} ({_inches(bare)} bare) "
                                     f"with a {_inches(annulus)} annulus, "

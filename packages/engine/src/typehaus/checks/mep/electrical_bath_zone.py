@@ -13,7 +13,7 @@ concern the tub or shower space itself and are not graded.
 
 from __future__ import annotations
 
-from typehaus.checks._authoring import not_applicable, passed, unknown
+from typehaus.checks._authoring import defect, not_applicable, passed, unknown
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.model.enums import DeviceKind
@@ -101,8 +101,6 @@ def bath_hvac_zone(ctx: CheckContext) -> list[Finding]:
     """
     from shapely.geometry import Polygon
 
-    from typehaus.checks._authoring import advisory
-    from typehaus.findings import Result
     from typehaus.resolve.room_lookup import room_owning
 
     code = cite(NEC.HVAC_BATH_ZONE)
@@ -129,10 +127,10 @@ def bath_hvac_zone(ctx: CheckContext) -> list[Finding]:
                 continue
             here = room_owning(ctx.model, uobj.storey, uobj.position)
             if room is None or here is None or here.tag == room.tag:
-                out.append(advisory(
+                out.append(defect(
                     _AC_CID, f"{unit.tag} is {gap / 0.3048:.1f} ft from {fixture.tag} in plan and "
                              "starts below 8 ft over its rim: inside the 440.8 zone",
-                    (unit.tag, fixture.tag), Result.FAIL, code=code,
+                    (unit.tag, fixture.tag), code=code,
                     fix="move the unit out of the 3 ft by 8 ft zone"))
     if not out:
         out.append(passed(_AC_CID, f"none of {len(units)} heat-pump units stands within 3 ft of "
@@ -163,8 +161,6 @@ def bath_luminaire_zone(ctx: CheckContext) -> list[Finding]:
     """
     from shapely.geometry import Point, Polygon
 
-    from typehaus.checks._authoring import advisory
-    from typehaus.findings import Result
     from typehaus.model.electrical import luminaire_types
     from typehaus.resolve.room_lookup import room_owning
 
@@ -216,21 +212,21 @@ def bath_luminaire_zone(ctx: CheckContext) -> list[Finding]:
                         (light.tag, fixture.tag), code=code))
                 continue  # another room is behind a wall: not in the zone
             if gap <= _ZONE_M and form in _ZONE_FORMS and product.voltage <= 30:
-                out.append(advisory(
+                out.append(defect(
                     _LUM_CID, f"{light.tag} is {_ZONE_FORMS[form]} {gap / 0.3048:.1f} ft from "
                               f"{fixture.tag} in the same room and reaches below 8 ft over its "
                               f"rim; it runs at {product.voltage} V. 410.10(D)(1) bars it with "
                               "no voltage limit, and 410.150(C)(9) bars track there (the "
                               "(C)(8) 30 V carve-out is for mounting height only)",
-                    (light.tag, fixture.tag), Result.FAIL,
+                    (light.tag, fixture.tag),
                     code=cite(NEC.BATH_LUMINAIRE_ZONE, NEC.LIGHTING_TRACK_LOCATIONS),
                     fix="move it out of the 3 ft x 8 ft zone, or use a fixed luminaire"))
             elif gap <= _ZONE_M and form in _ZONE_FORMS:
-                out.append(advisory(
+                out.append(defect(
                     _LUM_CID, f"{light.tag} is {_ZONE_FORMS[form]} {gap / 0.3048:.1f} ft from "
                               f"{fixture.tag} in plan, in the tub's room, and reaches below 8 ft "
                               "over its rim; the zone is all-encompassing within the room",
-                    (light.tag, fixture.tag), Result.FAIL, code=code,
+                    (light.tag, fixture.tag), code=code,
                     fix="use a fixed, non-suspended luminaire, or move it out of the zone"))
             elif body.intersects(shape) and not product.wet_rated:
                 what = "damp only; wet if shower spray reaches it" if product.damp_rated \

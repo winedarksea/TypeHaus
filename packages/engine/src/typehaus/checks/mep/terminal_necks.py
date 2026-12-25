@@ -9,10 +9,10 @@ clean.
 
 from __future__ import annotations
 
-from typehaus.checks._authoring import advisory, not_applicable, passed, unknown
+from typehaus.checks._authoring import defect, not_applicable, passed, unknown
 from typehaus.checks.mep.framing_envelope import TOLERANCE_M, legs, member_footprint
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.findings import Finding, Result
+from typehaus.findings import Finding
 from typehaus.quantities import M_PER_IN
 
 _CID = "mep.terminal_neck_fit"
@@ -97,10 +97,10 @@ def terminal_neck_fit(ctx: CheckContext) -> list[Finding]:
                     clashes.append(f"{obj.kind} {obj.tag}")
         span = f"{(z1 - z0) / M_PER_IN:.2f}\" tall at z {z0 / M_PER_IN:.2f}\""
         if clashes:
-            out.append(advisory(
+            out.append(defect(
                 _CID, f"{tag}'s {part} ({span}) meets " + ", ".join(sorted(set(clashes))[:4])
                       + (", ..." if len(set(clashes)) > 4 else ""),
-                (tag,), Result.FAIL,
+                (tag,),
                 fix="move the terminal to a clear bay, or pick a shallower boot or collar"))
         else:
             out.append(passed(_CID, f"{tag}'s {part} ({span}) clears the framing and every "
@@ -115,8 +115,8 @@ def terminal_neck_fit(ctx: CheckContext) -> list[Finding]:
             continue
         problem = inlet_connection_error(ctx.model, obj.tag)
         if problem:
-            out.append(advisory(_CID, f"{obj.tag}: {problem}", (obj.tag,), Result.FAIL,
-                                fix="connect the matching duct mouth to the dimensioned inlet"))
+            out.append(defect(_CID, f"{obj.tag}: {problem}", (obj.tag,),
+                              fix="connect the matching duct mouth to the dimensioned inlet"))
         else:
             out.append(passed(_CID, f"{obj.tag}: feeding duct matches its dimensioned inlet",
                               (obj.tag,)))

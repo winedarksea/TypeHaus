@@ -8,9 +8,9 @@ import warnings
 from typehaus.checks._authoring import not_applicable as _na
 from typehaus.checks._authoring import passed as _pass
 from typehaus.checks._authoring import unknown as _unknown
-from typehaus.checks.mep.electrical import _counts_toward_210_52, _warn_fail
+from typehaus.checks.mep.electrical import _counts_toward_210_52
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.findings import Finding
+from typehaus.findings import Finding, defect
 from typehaus.model.nec import NEC, mark
 from typehaus.resolve import room_perimeter
 from typehaus.resolve.placeables import placed_xy
@@ -111,7 +111,7 @@ def island_receptacle(ctx: CheckContext) -> list[Finding]:
             provisions = [d.tag for d in near if d.kind.value in _PROVISION_KINDS
                           and (_top(objects, d.tag) or math.inf) <= top + _ABOVE_COUNTER_M]
             if banned:
-                out.append(_warn_fail(
+                out.append(defect(
                     cid, f"{label}: {', '.join(banned)} sits less than 24\" below the "
                          f"countertop, which NEC {NEC.BELOW_COUNTERTOP} forbids",
                     (*tags, *banned)))

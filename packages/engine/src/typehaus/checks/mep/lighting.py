@@ -10,13 +10,13 @@ two share nothing but the ``ElectricalDevice`` element kind.
 
 from __future__ import annotations
 
-from typehaus.checks._authoring import advisory
+from typehaus.checks._authoring import defect
 from typehaus.checks._authoring import not_applicable as _na
 from typehaus.checks._authoring import passed as _pass
 from typehaus.checks._authoring import unknown as _unknown
 from typehaus.checks.mep.low_voltage_listing import listing_rows
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.findings import Finding, Result
+from typehaus.findings import Finding
 from typehaus.model.electrical import luminaire_types
 from typehaus.model.enums import Occupancy
 from typehaus.model.nec import NEC
@@ -29,12 +29,6 @@ from typehaus.takeoff.lighting_supplies import (
     rated_output_w,
     supply_demands,
 )
-
-
-# WARN severity + FAIL result, deliberately: the permit integrity gate only blocks on ERROR
-# severity, and this finding is advisory, not a hard blocker.
-def _warn_fail(cid: str, msg: str, tags: tuple[str, ...]) -> Finding:
-    return advisory(cid, msg, tags, Result.FAIL)
 
 
 def _lit_elements(ctx: CheckContext) -> list[tuple[object, str]]:
@@ -84,13 +78,13 @@ def lighting_controls(ctx: CheckContext) -> list[Finding]:
         if not names:
             if product is not None and getattr(product, "integral_switch", False):
                 continue  # switched at the fixture; nothing to reconcile
-            out.append(_warn_fail(
+            out.append(defect(
                 cid, "luminaire " + element.tag + " names no switch and its type carries "
                      "no integral switch", (element.tag,)))
             continue
         missing = [name for name in names if name not in switches]
         if missing:
-            out.append(_warn_fail(
+            out.append(defect(
                 cid, "luminaire " + element.tag + " is controlled by "
                      + ", ".join(sorted(missing)) + ", which is not a switch in this plan",
                 (element.tag,)))
@@ -102,7 +96,7 @@ def lighting_controls(ctx: CheckContext) -> list[Finding]:
         crossed = sorted({name for name in names
                           if switches[name].circuit not in (None, circuit)})
         if crossed:
-            out.append(_warn_fail(
+            out.append(defect(
                 cid, "luminaire " + element.tag + " on " + circuit + " is switched by "
                      + ", ".join(crossed) + " on another circuit — if both circuits "
                      "reach that switch's yoke, NEC " + NEC.MULTIWIRE_DISCONNECT
@@ -152,7 +146,7 @@ def wet_location(ctx: CheckContext) -> list[Finding]:
         checked += 1
         if product.damp_rated or product.wet_rated:
             continue
-        out.append(_warn_fail(
+        out.append(defect(
             cid, "luminaire " + element.tag + " in " + where + " uses " + product.tag
                  + ", which is neither damp nor wet rated", (element.tag,)))
     if not checked:
@@ -207,7 +201,7 @@ def dark_sky_lighting(ctx: CheckContext) -> list[Finding]:
         under_cover = (mount is not None
                        and getattr(mount.kind, "value", None) == "ceiling")
         if not under_cover and not getattr(product, "full_cutoff", False):
-            out.append(_warn_fail(
+            out.append(defect(
                 cid, "exterior luminaire " + element.tag + " uses " + product.tag
                      + ", which is not a full-cutoff fixture — it spills light above "
                      "the horizontal", (element.tag,)))
@@ -219,7 +213,7 @@ def dark_sky_lighting(ctx: CheckContext) -> list[Finding]:
                      + str(DARK_SKY_MAX_CCT_K) + "K ceiling cannot be checked",
                 (element.tag,)))
         elif cct > DARK_SKY_MAX_CCT_K:
-            out.append(_warn_fail(
+            out.append(defect(
                 cid, "exterior luminaire " + element.tag + " runs at " + str(cct)
                      + "K" + basis + ", over the " + str(DARK_SKY_MAX_CCT_K) + "K dark-sky ceiling",
                 (element.tag,)))
@@ -290,12 +284,12 @@ def light_run_psu(ctx: CheckContext) -> list[Finding]:
         line_voltage = getattr(product, "voltage", 120) if product is not None else 120
         if run.psu_ref is None:
             if line_voltage != 120:
-                out.append(_warn_fail(
+                out.append(defect(
                     cid, "light run " + run.tag + " is " + str(line_voltage)
                          + "V and names no supply", (run.tag,)))
             continue
         if run.psu_ref not in devices:
-            out.append(_warn_fail(
+            out.append(defect(
                 cid, "light run " + run.tag + " names supply " + run.psu_ref
                      + ", which is not a device in this plan", (run.tag,)))
             continue
@@ -311,7 +305,7 @@ def light_run_psu(ctx: CheckContext) -> list[Finding]:
                                      "cannot be checked", (psu_tag,)))
             continue
         if rating + 1e-6 < required:
-            out.append(_warn_fail(
+            out.append(defect(
                 cid, "supply " + psu_tag + " is rated " + f"{rating:.0f}"
                      + " W but drives " + f"{demand_by_psu[psu_tag]:.0f}"
                      + " W of lighting, which needs " + f"{required:.0f}"

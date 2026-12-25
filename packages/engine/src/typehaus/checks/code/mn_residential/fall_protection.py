@@ -8,7 +8,7 @@ stair landing, a floor edge over a stairwell-adjacent drop) unmeasured.
 
 from __future__ import annotations
 
-from typehaus.checks._authoring import advisory
+from typehaus.checks._authoring import defect
 from typehaus.checks.code.mn_residential._common import (
     _fail,
     _na,
@@ -35,7 +35,7 @@ from typehaus.checks.code.mn_residential.roof_closures import well_closures
 from typehaus.checks.code.mn_residential.stairless import no_stairs
 from typehaus.checks.guard_lines import guard_lines
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.findings import Finding, Result
+from typehaus.findings import Finding
 from typehaus.quantities import M_PER_IN, inch
 from typehaus.resolve.ownership import children_of
 from typehaus.resolve.slab_clip import floor_outline
@@ -202,19 +202,6 @@ _EDGE_WALL_FACE_TOL_M = 0.15
 _EDGE_NEIGHBOUR_PROBE_M = (0.08, 0.16, 0.24, 0.32)
 
 
-def _advisory_fail(cid: str, msg: str, tags: tuple[str, ...], code: str) -> Finding:
-    """A FAIL result at WARN severity — a finding that reads as a failure without closing
-    the permit gate, which keys off ERROR severity alone.
-
-    ``code.R312_1_guard_height`` is declared ``blocking=False`` on the permit checklist and
-    always has been: it is the catch-all raised-edge rule, and the two shapes a reviewer
-    holds a permit for (a stair well, the open side of a flight) have blocking rules of
-    their own. Grading it at ERROR would have made that declaration a lie the first time it
-    fired — which is now, on a slab landing whose guard is an owner's decision to make.
-    """
-    return advisory(cid, msg, tags, Result.FAIL, code=code)
-
-
 @check(Tier.CODE, "code.R312_1_guard_height")
 def raised_surface_guard_height(ctx: CheckContext) -> list[Finding]:
     """R312.1.1 — a walking surface more than 30" above what is below it needs a 36" guard.
@@ -314,13 +301,15 @@ def raised_surface_guard_height(ctx: CheckContext) -> list[Finding]:
                     f"({stop.x / .3048:.1f}', {stop.y / .3048:.1f}') "
                     f"{(station1 - station0) / .3048:.1f}' of open side over a "
                     f"{(here - below) / .3048:.1f}' drop")
+        # ``defect``, not ``failed``: this catch-all line is staged on the permit checklist
+        # (``blocking=False``), and an ERROR would close the gate through the back door.
         if unguarded:
-            out.append(_advisory_fail(cid, f'{tag}: unguarded edge(s) over a 30" drop — '
-                                      f"{'; '.join(unguarded)}", (tag,), code))
+            out.append(defect(cid, f'{tag}: unguarded edge(s) over a 30" drop — '
+                              f"{'; '.join(unguarded)}", (tag,), code))
         elif short:
             names = sorted(set(short))
-            out.append(_advisory_fail(cid, f"{tag}: guard(s) {', '.join(names)} stand under "
-                                      'the 36" R312.1.2 minimum', (tag, *names), "R312.1.2"))
+            out.append(defect(cid, f"{tag}: guard(s) {', '.join(names)} stand under "
+                              'the 36" R312.1.2 minimum', (tag, *names), "R312.1.2"))
         elif unknown_edges:
             out.append(_unknown(cid, f"{tag}: edge(s) at {', '.join(unknown_edges)} "
                                 "have nothing modeled beneath them and the site states no "

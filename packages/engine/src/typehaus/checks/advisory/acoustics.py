@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import math
 
-from typehaus.checks._authoring import advisory_fail
+from typehaus.checks._authoring import defect
 from typehaus.checks._authoring import not_applicable as _na
 from typehaus.checks._authoring import passed as _pass
 from typehaus.checks._authoring import unknown as _unknown
@@ -126,7 +126,7 @@ def acoustic_adjacency(ctx: CheckContext) -> list[Finding]:
                                 f"with no door, and the assembly cites no tested STC "
                                 f"(target {target:g})", tags))
         elif stc < target:
-            out.append(advisory_fail(
+            out.append(defect(
                 CHECK_ID, f"{wall.tag} ({wall.assembly}, STC {stc}) separates {rooms} with "
                 f"no door: below the house's STC {target:g}", tags,
                 fix="retype to a tested assembly that meets the target (e.g. INT_2X4_RC)"))

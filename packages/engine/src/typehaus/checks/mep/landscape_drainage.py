@@ -11,7 +11,7 @@ import math
 
 from shapely.geometry import LineString, Point, Polygon
 
-from typehaus.checks._authoring import advisory, not_applicable
+from typehaus.checks._authoring import advisory, defect, not_applicable
 from typehaus.checks._authoring import passed as _pass
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
@@ -93,24 +93,24 @@ def leader_arrivals(ctx: CheckContext, network) -> tuple[int, list[Finding]]:
         target = by_tag.get(edge.target)
         if leader.extension is None:
             if target is not None:
-                out.append(advisory(
+                out.append(defect(
                     cid, f"{leader.tag} discharges to {edge.target} with no extension — "
-                         f"nothing carries the water there", (leader.tag,), Result.FAIL))
+                         f"nothing carries the water there", (leader.tag,)))
             continue
         count += 1
         if isinstance(target, Downspout):
             problem = _join_problem(leader, target)
             if problem is not None:
-                out.append(advisory(cid, f"{leader.tag}'s extension does not join: {problem}",
-                                    (leader.tag, target.tag), Result.FAIL))
+                out.append(defect(cid, f"{leader.tag}'s extension does not join: {problem}",
+                                  (leader.tag, target.tag)))
             continue
         node = network.nodes.get(edge.target)
         if node is not None and node.in_invert_m is not None and edge.out_invert_m is not None:
             above = edge.out_invert_m - node.in_invert_m
             if above > 2 * _IN:
-                out.append(advisory(
+                out.append(defect(
                     cid, f"{leader.tag}'s extension lets go {above / _IN:.0f}\" above "
-                         f"{edge.target}'s rim", (leader.tag, edge.target), Result.FAIL))
+                         f"{edge.target}'s rim", (leader.tag, edge.target)))
         end = Point(leader.extension.path[-1].xy_m)
         inside = True
         if isinstance(target, RainGarden):
@@ -118,9 +118,9 @@ def leader_arrivals(ctx: CheckContext, network) -> tuple[int, list[Finding]]:
         elif isinstance(target, Drywell):
             inside = end.distance(Point(target.position.xy_m)) <= target.diameter.meters / 2
         if not inside:
-            out.append(advisory(
+            out.append(defect(
                 cid, f"{leader.tag}'s extension ends outside {edge.target} — it stops short "
-                     f"of the thing it discharges to", (leader.tag, edge.target), Result.FAIL))
+                     f"of the thing it discharges to", (leader.tag, edge.target)))
     return count, out
 
 
@@ -232,10 +232,10 @@ def infiltration_setback(ctx: CheckContext) -> list[Finding]:
                 out.append(_pass(cid, f"{garden.tag} is {gap_ft:.1f} ft from the nearest "
                                       f"{what} ({tag})", (garden.tag,)))
             elif basement:
-                out.append(advisory(
+                out.append(defect(
                     cid, f"{garden.tag} is {gap_ft:.1f} ft from basement wall {tag}, inside "
-                         f"the {FOUNDATION_SETBACK_FT:.0f} ft setback", (garden.tag, tag),
-                    Result.FAIL, code=_MANUAL))
+                         f"the {FOUNDATION_SETBACK_FT:.0f} ft setback",
+                    (garden.tag, tag), code=_MANUAL))
             else:
                 out.append(advisory(
                     cid, f"UNKNOWN — {garden.tag} is {gap_ft:.1f} ft from {tag}'s foundation "

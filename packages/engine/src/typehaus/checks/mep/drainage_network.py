@@ -26,7 +26,7 @@ nobody has to answer.
 
 from __future__ import annotations
 
-from typehaus.checks._authoring import advisory, not_applicable
+from typehaus.checks._authoring import advisory, defect, not_applicable
 from typehaus.checks._authoring import passed as _pass
 from typehaus.findings import Finding, Result
 from typehaus.model.mep import Sump
@@ -79,18 +79,18 @@ def network_outfall(ctx: CheckContext) -> list[Finding]:
 
     out: list[Finding] = []
     for source, target in sorted(network.unresolved):
-        out.append(advisory(
+        out.append(defect(
             cid, f"{source} discharges to {target!r}, which is not a drainage element — "
                  f"a tag that resolves to a wall or a pipe is not somewhere water can go",
-            (source,), Result.FAIL))
+            (source,)))
     for source in sources:
         reached, path, problem = network.reaches_disposal(
             source, first_hop=EdgeKind.PRIMARY)
         if not reached:
-            out.append(advisory(
+            out.append(defect(
                 cid, f"{source} does not reach an outfall: {problem} "
                      f"(followed {' -> '.join(path)})",
-                (source,), Result.FAIL))
+                (source,)))
     if not out:
         out.append(_pass(cid, f"all {len(sources)} drainage sources reach an outfall"))
     return out
@@ -130,9 +130,9 @@ def network_fallback(ctx: CheckContext) -> list[Finding]:
                 break
         tags = tuple(sorted(body))
         if found is None:
-            out.append(advisory(
+            out.append(defect(
                 cid, f"stone body {', '.join(tags)} has no fallback outfall: {problem}",
-                tags, Result.FAIL))
+                tags))
         else:
             out.append(_pass(cid, f"stone body of {len(tags)} bed(s) falls back to "
                                   f"{found[-1]} ({' -> '.join(found)})", tags))
@@ -150,11 +150,11 @@ def network_fallback(ctx: CheckContext) -> list[Finding]:
         reached, path, problem = network.reaches_disposal(
             tag, first_hop=EdgeKind.OVERFLOW, not_being=tag)
         if not reached:
-            out.append(advisory(
+            out.append(defect(
                 cid, f"{tag} has no fallback outfall: {problem}. A soakaway in saturated "
                      f"soil and a pump with no power both stop taking water, and nothing "
                      f"says where it goes then",
-                (tag,), Result.FAIL))
+                (tag,)))
         else:
             out.append(_pass(
                 cid, f"{tag} falls back to {path[-1]} ({' -> '.join(path)})", (tag,)))
@@ -208,8 +208,8 @@ def outfall_connection(ctx: CheckContext) -> list[Finding]:
         if node.kind == "soakaway":
             why = soakaway_arrival(ctx, edge.target, run.path[-1].xy_m, edge.out_invert_m)
             if why is not None:
-                out.append(advisory(cid, f"{run.tag} does not arrive in {edge.target}: {why}",
-                                    (run.tag, edge.target), Result.FAIL))
+                out.append(defect(cid, f"{run.tag} does not arrive in {edge.target}: {why}",
+                                  (run.tag, edge.target)))
             continue
         if node.in_invert_m is None:
             if edge.target in receivers:
@@ -221,12 +221,12 @@ def outfall_connection(ctx: CheckContext) -> list[Finding]:
         if edge.out_invert_m is not None:
             above_m = edge.out_invert_m - node.in_invert_m
             if above_m > ARRIVAL_TOLERANCE_M:
-                out.append(advisory(
+                out.append(defect(
                     cid, f"{run.tag} discharges at {edge.out_invert_m / 0.0254:.0f}\" and "
                          f"{edge.target} takes water at {node.in_invert_m / 0.0254:.0f}\" — "
                          f"the outlet hangs {above_m / 0.0254:.0f}\" above it, into "
                          f"undisturbed ground",
-                    (run.tag, edge.target), Result.FAIL))
+                    (run.tag, edge.target)))
         placement = receivers.get(edge.target)
         if placement is not None:
             centre, radius = placement
@@ -240,12 +240,12 @@ def outfall_connection(ctx: CheckContext) -> list[Finding]:
             # terminate on the receiver would refuse the way this house is actually built.
             if reach > radius + PLAN_ARRIVAL_SLACK_M and not reaches_through_stone(
                     ctx, run, edge.target):
-                out.append(advisory(
+                out.append(defect(
                     cid, f"{run.tag} ends {reach / 0.0254:.0f}\" from {edge.target}'s "
                          f"centre, outside its {radius / 0.0254:.0f}\" radius, and its "
                          f"trench touches no stone that reaches it — the run stops short of "
                          f"the thing it discharges to",
-                    (run.tag, edge.target), Result.FAIL))
+                    (run.tag, edge.target)))
     out.extend(leader_findings)
     out.extend(drain_findings)
     if not out:
@@ -276,10 +276,10 @@ def trench_fall(ctx: CheckContext) -> list[Finding]:
             continue
         rise_m = run.end_invert.meters - run.invert.meters
         if rise_m > 1e-9:
-            out.append(advisory(
+            out.append(defect(
                 cid, f"{run.tag} runs uphill: its discharge end is "
                      f"{rise_m / 0.0254:.1f}\" ABOVE its start",
-                (run.tag,), Result.FAIL))
+                (run.tag,)))
         else:
             falling += 1
     if not out:
@@ -322,9 +322,9 @@ def inlet_reciprocity(ctx: CheckContext) -> list[Finding]:
             continue
         orphans = sorted(set(feeders) - set(node.inlet_refs))
         if orphans:
-            out.append(advisory(
+            out.append(defect(
                 cid, f"{target} is discharged to by {', '.join(orphans)}, which it does not "
-                     f"list in inlet_refs", (target, *orphans), Result.FAIL))
+                     f"list in inlet_refs", (target, *orphans)))
     if not claimed:
         return [not_applicable(cid, "nothing in the plan discharges anywhere")]
     if not out:
@@ -394,12 +394,12 @@ def tile_lead(ctx: CheckContext) -> list[Finding]:
                for run in runs):
             served.add(tag)
             continue
-        out.append(advisory(
+        out.append(defect(
             cid, f"{tag} says it discharges to {discharge!r}, and nothing carries it "
                  f"there: its stone body ({len(body)} bed(s)) neither reaches {target} nor "
                  f"is served by a french drain that does. A derived ring is a CLOSED loop "
                  f"with no lead out of it",
-            (tag, target), Result.FAIL))
+            (tag, target)))
     if not out:
         out.append(_pass(cid, f"every drained bedding reaches what it names "
                               f"({len(served)} of {len(claiming)})"))

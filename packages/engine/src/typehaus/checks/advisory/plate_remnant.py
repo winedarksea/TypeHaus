@@ -14,7 +14,7 @@ import math
 
 from typehaus.checks.mep.routing_bores import _crossings, plate_ties, standing_beside
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.findings import Finding, Result, advisory, not_applicable, passed
+from typehaus.findings import Finding, not_applicable, passed, recommendation
 
 _CID = "advisory.plate_remnant"
 _IN = 0.0254
@@ -53,10 +53,10 @@ def plate_remnant(ctx: CheckContext) -> list[Finding]:
             continue
         best = min(max(r) for r in left)
         if best < MIN_REMNANT_IN - 1e-3:
-            out.append(advisory(
+            out.append(recommendation(
                 _CID, f"ADVISORY — {tag} leaves {best:.2f}\" of {wall.tag}'s top plate at most, "
                       f"under {MIN_REMNANT_IN:.2f}\" on both sides (house practice, not code)",
-                (tag, wall.tag), Result.ADVISORY,
+                (tag, wall.tag),
                 fix="frame the wall in 2x6, split the run, or author a PlateTie over the cut"))
         else:
             kept.append((best, f"{tag} in {wall.tag}"))

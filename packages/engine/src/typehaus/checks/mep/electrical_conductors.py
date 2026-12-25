@@ -17,7 +17,7 @@ still capped by (A). The engine applies no 310.15(B)/(C) derating, so every enla
 
 from __future__ import annotations
 
-from typehaus.checks._authoring import advisory_fail, failed, passed, unknown
+from typehaus.checks._authoring import defect, failed, passed, unknown
 from typehaus.checks.mep.electrical_circuit_sizing import _holds_receptacle
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
@@ -130,7 +130,7 @@ def egc_size(ctx: CheckContext) -> list[Finding]:
         what = (f"{circuit.tag}: #{egc} {_METAL[metal]} EGC with {_label(circuit)} on "
                 f"{circuit.breaker_amps} A; Table 250.122 gives #{table}")
         if not size_at_least(egc, need):
-            out.append(advisory_fail(_EGC_CID, what + (f", #{need} by 250.122(A)" if need != table
+            out.append(defect(_EGC_CID, what + (f", #{need} by 250.122(A)" if need != table
                                                 else ""), tags, code=code,
                               fix="a larger EGC"))
             continue
@@ -147,8 +147,8 @@ def egc_size(ctx: CheckContext) -> list[Finding]:
         if kcmil(egc) >= required * _KCMIL_TOLERANCE:
             out.append(passed(_EGC_CID, what, tags, code=code_d))
         else:
-            out.append(advisory_fail(_EGC_CID, what, tags, code=code_d,
-                                     fix="enlarge the EGC in proportion, or match the conductors"))
+            out.append(defect(_EGC_CID, what, tags, code=code_d,
+                              fix="enlarge the EGC in proportion, or match the conductors"))
     if missing:
         out.append(unknown(_EGC_CID, f"{len(missing)} sized circuits author no wire EGC",
                            tuple(missing), code=code, fix="author Circuit.egc_awg"))

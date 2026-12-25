@@ -36,9 +36,15 @@ class Result(Enum):
     return it where the model positively establishes absence ("no masonry guard anywhere in
     the plan"). "No dryer is modeled" in a house that has a laundry is a real gap — UNKNOWN.
 
-    ``ADVISORY`` is a known unmet recommendation, rather than an unknown measurement or
-    a passed requirement. It is nonblocking and has its own tally, so a staged reservation
-    can expose its remaining intrusions without claiming either compliance or failure.
+    ``FAIL`` means something is wrong: a code or listing breach, a structural or safety
+    shortfall, a part that will not fit, reach, open or work, a physical clash, or a
+    contradiction or missing piece in the model that would make a drawing or a bill wrong.
+
+    ``ADVISORY`` is an unmet recommendation: the house is legal and works as drawn, and an
+    owner may reasonably say no (consistency, comfort, tidiness, cost, taste, resale). It has
+    its own tally and blocks nothing. In doubt it is a FAIL, and a CODE or STRUCTURAL rule, a
+    maker's requirement and anything on a permit line or an inspection always is. A check
+    with both kinds splits them finding by finding (:func:`defect`, :func:`recommendation`).
     """
 
     ADVISORY = "advisory"
@@ -182,11 +188,19 @@ def advisory(cid: str, msg: str, tags: tuple[str, ...], result: Result, code: st
                    code_ref=code, fix_hint=fix, result=result, authority=authority)
 
 
-def advisory_fail(cid: str, msg: str, tags: tuple[str, ...] = (), code: str | None = None,
-                  fix: str | None = None) -> Finding:
-    """WARN severity, FAIL result: red in the report, yet not a permit blocker (the gate keys
-    off ERROR severity). Named for what it returns — the old local ``_warn`` hid the FAIL."""
+def defect(cid: str, msg: str, tags: tuple[str, ...] = (), code: str | None = None,
+           fix: str | None = None) -> Finding:
+    """Something is wrong, on a rule that does not stop the permit by itself: WARN + FAIL.
+
+    ``haus check`` exits 1 on it. ``failed`` is the same verdict at ERROR severity, which the
+    permit gate counts whatever the check. See :class:`Result` for which to use."""
     return advisory(cid, msg, tags, Result.FAIL, code=code, fix=fix)
+
+
+def recommendation(cid: str, msg: str, tags: tuple[str, ...] = (), code: str | None = None,
+                   fix: str | None = None) -> Finding:
+    """Advice this house does not take: listed, and never a failure. See :class:`Result`."""
+    return advisory(cid, msg, tags, Result.ADVISORY, code=code, fix=fix)
 
 
 def by_result(cid: str, result: Result, msg: str, tags: tuple[str, ...] = (),
@@ -199,7 +213,7 @@ def by_result(cid: str, result: Result, msg: str, tags: tuple[str, ...] = (),
     if result is Result.UNKNOWN:
         return unknown(cid, msg, tags, code=code, fix=fix)
     if result is Result.ADVISORY:
-        return advisory(cid, msg, tags, result, code=code, fix=fix)
+        return recommendation(cid, msg, tags, code=code, fix=fix)
     return failed(cid, msg, tags, code=code, fix=fix)
 
 

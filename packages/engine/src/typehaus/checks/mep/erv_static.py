@@ -45,7 +45,7 @@ the two places the graded figure is deliberately conservative.
 
 from __future__ import annotations
 
-from typehaus.checks._authoring import advisory, not_applicable, passed, unknown
+from typehaus.checks._authoring import defect, not_applicable, passed, unknown
 from typehaus.checks.mep.erv_landings import (
     direct_landings,
     equipment_kinds,
@@ -69,7 +69,7 @@ from typehaus.checks.mep.erv_static_terms import (
     velocity_pressure_in_wg,
 )
 from typehaus.checks.registry import CheckContext, Tier, check, shared
-from typehaus.findings import Finding, Result
+from typehaus.findings import Finding
 from typehaus.model.enums import DuctSystem, EquipmentKind
 from typehaus.resolve import duct_sizing
 
@@ -441,11 +441,11 @@ def erv_static_budget(ctx: CheckContext) -> list[Finding]:
         note = (f"{machine.tag}: worst path is the {path} at {static:.3f} in. w.g. "
                 f"({'; '.join(detail[:4])}" + (", ..." if len(detail) > 4 else "") + ")")
         if ceiling is not None and static > ceiling:
-            out.append(advisory(
+            out.append(defect(
                 cid, note + f" — past the {ceiling} in. w.g. the manufacturer will run this "
                             "machine at, so it is outside its operating envelope, not merely "
                             "off the bottom of its curve",
-                (machine.tag,), Result.FAIL,
+                (machine.tag,),
                 fix="take the trunk up a size, or shorten the outdoor legs"))
             continue
         flow = _delivered(curve, static)

@@ -11,7 +11,7 @@ import math
 from collections import defaultdict
 
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.findings import Finding, advisory_fail, not_applicable, passed
+from typehaus.findings import Finding, defect, not_applicable, passed
 from typehaus.quantities import M_PER_IN
 
 _ID = "mep.takeoff_collar_fit"
@@ -89,7 +89,7 @@ def takeoff_collar_fit(ctx: CheckContext) -> list[Finding]:
             where = ("the run's end" if (station - r < lo and index == 0)
                      or (station + r > hi and index == last) else "a turn")
             over = max(lo - (station - r), station + r - hi) / M_PER_IN
-            out.append(advisory_fail(
+            out.append(defect(
                 _ID, f"{name} runs {over:.2f}\" past {where}: a collar needs a straight face",
                 (main.tag, part.other or main.tag),
                 fix="move the branch along the main, or extend the main past it"))
@@ -99,7 +99,7 @@ def takeoff_collar_fit(ctx: CheckContext) -> list[Finding]:
             for b, sb, rb in entries[i + 1:]:
                 same_face = sum(x * y for x, y in zip(a.axis, b.axis, strict=True)) > 0.99
                 if same_face and abs(sa - sb) < ra + rb - _TOL_M:
-                    out.append(advisory_fail(
+                    out.append(defect(
                         _ID, f"{a.other} and {b.other} collars overlap on {tag}'s face: "
                              f"{abs(sa - sb) / M_PER_IN:.2f}\" centre to centre, "
                              f"{(ra + rb) / M_PER_IN:.2f}\" needed",

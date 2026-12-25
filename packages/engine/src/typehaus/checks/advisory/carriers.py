@@ -16,7 +16,7 @@ frame. What is cited here is the manufacturers' own published rough-in, which is
 from __future__ import annotations
 
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.findings import Finding, Result, advisory, not_applicable, passed
+from typehaus.findings import Finding, Result, advisory, defect, not_applicable, passed
 from typehaus.model.enums import Service
 from typehaus.model.spatial import Fixture
 from typehaus.quantities import M_PER_IN
@@ -52,12 +52,12 @@ def carrier_bay_depth(ctx: CheckContext) -> list[Finding]:
         actual = 0.0 if structure is None else structure.thickness_m / M_PER_IN
         tags = (bay.fixture_tag, bay.wall_tag)
         if actual + 1e-9 < _ABSOLUTE_MINIMUM_IN:
-            out.append(advisory(
+            out.append(defect(
                 "advisory.carrier_bay_depth",
                 f"{bay.fixture_tag}'s carrier stands in {bay.wall_tag}, whose structure is "
                 f"{actual:.1f}\" — under the {_ABSOLUTE_MINIMUM_IN:.1f}\" every in-wall WC "
                 f"frame publishes as its absolute minimum. No frame is buyable for this "
-                f"wall", tags, Result.FAIL,
+                f"wall", tags,
                 fix=f"deepen {bay.wall_tag} to {_WANTED_IN:.1f}\", or use a floor-mounted "
                     f"fixture type"))
         elif actual + 1e-9 < _WANTED_IN:
@@ -74,11 +74,11 @@ def carrier_bay_depth(ctx: CheckContext) -> list[Finding]:
                 f"structure against the {_WANTED_IN:.1f}\" its frame wants", tags))
         axis_len = _axis_length(wall)
         if bay.low_m < -1e-9 or bay.high_m > axis_len + 1e-9:
-            out.append(advisory(
+            out.append(defect(
                 "advisory.carrier_bay_depth",
                 f"{bay.fixture_tag}'s {bay.half_m * 2 / M_PER_IN:.2f}\" carrier bay runs "
                 f"past the end of {bay.wall_tag} ({axis_len / M_PER_IN:.1f}\" long): the "
-                f"frame has nowhere to be framed", tags, Result.FAIL,
+                f"frame has nowhere to be framed", tags,
                 fix="move the fixture along the wall, or host it on a longer one"))
     return out
 
@@ -147,11 +147,11 @@ def carrier_bay_conflict(ctx: CheckContext) -> list[Finding]:
                 tags, Result.PASS))
         else:
             depth_in = 0.0 if structure is None else structure.thickness_m / M_PER_IN
-            out.append(advisory(
+            out.append(defect(
                 "advisory.carrier_bay_conflict",
                 f"{message}, and at {depth_in:.1f}\" of structure the frame fills it — "
                 f"there is nothing to cross through",
-                tags, Result.FAIL,
+                tags,
                 fix="move one centreline clear of the bay, deepen the wall, or serve the "
                     "other fixture from a different wall"))
     return out

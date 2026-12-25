@@ -21,9 +21,9 @@ from __future__ import annotations
 
 from collections import defaultdict
 
-from typehaus.checks._authoring import advisory, not_applicable, passed, unknown
+from typehaus.checks._authoring import not_applicable, passed, recommendation, unknown
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.findings import Finding, Result
+from typehaus.findings import Finding
 from typehaus.model.burial import (
     UNDER_SLAB_EDGE_IN,
     UNDER_SLAB_MIN_THICKNESS_IN,
@@ -175,9 +175,9 @@ def _grade_run(ctx, run, earth, under, code) -> list[Finding]:
     if worst is None:
         findings.append(passed(BURIAL_CID, msg, (run.tag,), code=code))
     else:
-        findings.append(advisory(
+        findings.append(recommendation(
             BURIAL_CID, "ADVISORY - " + msg + f" - up to {worst:.1f} in. shallow",
-            (run.tag,), Result.ADVISORY, code=code,
+            (run.tag,), code=code,
             fix="lower the run, widen the slab 6 in. past it, or move it under the slab row"))
     return findings
 
@@ -279,9 +279,9 @@ def _emergence(run, group: list[Sample], authored) -> list[Finding]:
             return [unknown(UNDERGROUND_CID, base + ": PVC must be Schedule 80 there (352.10(K)) "
                             "and no schedule is authored", (run.tag,), code=code,
                             fix="author ConduitRun.pvc_schedule")]
-    return [advisory(UNDERGROUND_CID, "ADVISORY - " + base + f": {run.material}"
-                     f"{' Schedule 40' if run.material == 'pvc' else ''} is not listed",
-                     (run.tag,), Result.ADVISORY, code=code)]
+    return [recommendation(UNDERGROUND_CID, "ADVISORY - " + base + f": {run.material}"
+                           f"{' Schedule 40' if run.material == 'pvc' else ''} is not listed",
+                           (run.tag,), code=code)]
 
 
 def _corrosion(run, buried: bool) -> list[Finding]:

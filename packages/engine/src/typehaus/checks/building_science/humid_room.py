@@ -18,7 +18,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
-from typehaus.checks._authoring import advisory, passed, unknown
+from typehaus.checks._authoring import defect, passed, unknown
 from typehaus.checks.building_science.condensation import (
     _effective_lining,
     _room_design_rh,
@@ -26,7 +26,7 @@ from typehaus.checks.building_science.condensation import (
 )
 from typehaus.checks.building_science.glaser import dew_point_f, layer_permeance_perms
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.findings import Finding, Result
+from typehaus.findings import Finding
 from typehaus.model.assembly import Layer
 from typehaus.model.enums import ControlLayer, HumidityClass, LayerFunction
 from typehaus.model.spatial import Room
@@ -178,12 +178,12 @@ def humid_room_liner(ctx: CheckContext) -> list[Finding]:
         candidates = [ly for ly in span
                       if {ControlLayer.VAPOR, ControlLayer.AIR} <= ly.control]
         if not candidates:
-            out.append(advisory(
+            out.append(defect(
                 LINER_CHECK_ID,
                 f"{surface.room_tag} ({surface.humidity_class.value}, "
                 f"{surface.design_rh:.0%} RH) is bounded by {surface.wall_tag} "
                 f"({surface.assembly_tag}) with no room-side air+vapour control layer "
-                "inboard of its core", tags, Result.FAIL,
+                "inboard of its core", tags,
                 fix="author a continuous membrane layer on the room side of the "
                     "insulation with control={VAPOR, AIR} and a published perm rating — "
                     "at this RH the interior barrier is the mechanism, not a backup",
@@ -215,12 +215,12 @@ def humid_room_liner(ctx: CheckContext) -> list[Finding]:
                 tags,
             ))
         else:
-            out.append(advisory(
+            out.append(defect(
                 LINER_CHECK_ID,
                 f"{surface.room_tag}/{surface.wall_tag} ({surface.assembly_tag}): "
                 f"{best_name} is the tightest room-side control layer at "
                 f"{best_perms:.2f} perm — Class I ({_CLASS_I_PERMS} perm) is required at "
-                f"{surface.design_rh:.0%} RH", tags, Result.FAIL,
+                f"{surface.design_rh:.0%} RH", tags,
                 fix="specify a tighter membrane and cite its ASTM E96 permeance",
             ))
     return out
@@ -248,11 +248,11 @@ def humid_room_finish(ctx: CheckContext) -> list[Finding]:
                      if ly.function == LayerFunction.FINISH
                      and _paper_gypsum(ctx.plan.library.material(ly.material_ref))]
         if offenders:
-            out.append(advisory(
+            out.append(defect(
                 FINISH_CHECK_ID,
                 f"{surface.room_tag} ({surface.humidity_class.value}) shows paper-faced "
                 f"gypsum on {surface.wall_tag} ({surface.assembly_tag}): "
-                f"{', '.join(sorted(set(offenders)))}", tags, Result.FAIL,
+                f"{', '.join(sorted(set(offenders)))}", tags,
                 fix="use a non-cellulose finish on the room face (solid PVC panel, tile "
                     "on a cement/foam board, T&G) — the facer is the food, not the board",
             ))
@@ -317,9 +317,9 @@ def glazing_dew_point(ctx: CheckContext) -> list[Finding]:
                 "glass; the frame and edge run 5-8 F colder", tags,
             ))
         else:
-            out.append(advisory(
+            out.append(defect(
                 GLAZING_CHECK_ID, f"{where} — condenses, {abs(margin):.1f} F below",
-                tags, Result.FAIL,
+                tags,
                 fix="retype to a lower-U unit (warm-edge spacer, thermally broken frame), "
                     "or reset the room's design RH down — the glass is the coldest "
                     "surface in the room and it wets first",
@@ -367,11 +367,11 @@ def humid_room_pressure(ctx: CheckContext) -> list[Finding]:
                 "slightly negative to the adjacent spaces", tags,
             ))
         elif supply:
-            out.append(advisory(
+            out.append(defect(
                 PRESSURE_CHECK_ID,
                 f"{room_tag} is continuously humid and has supply terminals with no "
                 "matched extract — its ventilation pressurises it, driving moist air into "
-                "every penetration of its own vapour barrier", tags, Result.FAIL,
+                "every penetration of its own vapour barrier", tags,
                 fix="add a return/exhaust terminal in the room and damper the pair so the "
                     "room runs neutral-to-slightly-negative, or delete the supply branch",
             ))

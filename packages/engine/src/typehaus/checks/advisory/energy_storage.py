@@ -16,7 +16,7 @@ Both no-op when no ESS is placed.
 
 from __future__ import annotations
 
-from typehaus.checks._authoring import advisory_fail
+from typehaus.checks._authoring import defect
 from typehaus.checks._authoring import not_applicable as _na
 from typehaus.checks._authoring import passed as _pass
 from typehaus.checks._authoring import unknown as _unknown
@@ -176,7 +176,7 @@ def ess_enclosure(ctx: CheckContext) -> list[Finding]:
             if type_x + 1e-9 < _MIN_TYPE_X_MEMBRANE.meters:
                 thin.append((ceiling.tag, type_x))
         if thin:
-            out.append(advisory_fail(
+            out.append(defect(
                 cid, f"ESS room {room_tag} is enclosed by "
                      + ", ".join(f"{tag} ({value / .0254:.2f}\" Type X)"
                                  for tag, value in sorted(thin))
@@ -237,7 +237,7 @@ def ess_clearance(ctx: CheckContext) -> list[Finding]:
                                 (battery.tag,)))
             continue
         if not obj.required_clearances:
-            out.append(advisory_fail(
+            out.append(defect(
                 cid, f"{battery.tag} declares no REQUIRED clearance zone; the owner's ESS "
                      "standard is a 3' separation from other devices, and a zone nobody "
                      "authored is a separation nothing defends",
@@ -262,7 +262,7 @@ def ess_clearance(ctx: CheckContext) -> list[Finding]:
                 if shape.intersection(Polygon(peer.footprint)).area > 1e-3:
                     intruders.append(peer.tag)
         if intruders:
-            out.append(advisory_fail(
+            out.append(defect(
                 cid, f"{battery.tag}'s 3' separation zone holds "
                      + ", ".join(sorted(set(intruders)))
                      + " — the wall between them does not make the distance",

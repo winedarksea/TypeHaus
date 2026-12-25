@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typehaus.checks._authoring import advisory
+from typehaus.checks._authoring import defect
 from typehaus.checks._authoring import failed as _fail
 from typehaus.checks._authoring import not_applicable as _na
 from typehaus.checks._authoring import passed as _pass
@@ -17,12 +17,6 @@ from typehaus.resolve.framing.profiles import cross_section, open_web_opening_m
 from typehaus.resolve.mep import is_parallel_to_floor
 from typehaus.resolve.placeables import placed_xy
 from typehaus.resolve.room_lookup import axis_polygon, axis_ring
-
-
-# WARN severity + FAIL result, deliberately: the permit integrity gate only blocks on ERROR
-# severity, and this finding is advisory, not a hard blocker.
-def _advisory_fail(cid: str, msg: str, tags: tuple[str, ...]) -> Finding:
-    return advisory(cid, msg, tags, Result.FAIL)
 
 
 @check(Tier.STRUCTURAL, "mep.duct_joist_bay")
@@ -141,7 +135,7 @@ def ventilation_distribution(ctx: CheckContext) -> list[Finding]:
                     (room.tag,),
                 ))
             else:
-                out.append(_advisory_fail(
+                out.append(defect(
                     cid, f"{room.tag} ({room.occupancy}) is conditioned but has no "
                     "fresh-air supply register", (room.tag,),
                 ))
@@ -154,7 +148,7 @@ def ventilation_distribution(ctx: CheckContext) -> list[Finding]:
                     (room.tag,),
                 ))
             else:
-                out.append(_advisory_fail(
+                out.append(defect(
                     cid, f"{room.tag} ({room.occupancy}) has no return or exhaust "
                     "terminal", (room.tag,),
                 ))
@@ -169,7 +163,7 @@ def ventilation_distribution(ctx: CheckContext) -> list[Finding]:
             f"{need_supply} supply-required and {need_stale} stale-required rooms",
         ))
     else:
-        out.append(_advisory_fail(
+        out.append(defect(
             cid, f"terminal count short of the room count: {supply_count} supply for "
             f"{need_supply} rooms, {stale_count} return/exhaust for {need_stale} rooms",
             (),
@@ -251,7 +245,7 @@ def duct_direction_hint(ctx: CheckContext) -> list[Finding]:
             if opening_m is not None and duct.depth_m <= opening_m + 1e-9:
                 # A truss-floor run through the open webs needs no soffit hint.
                 continue
-            out.append(_advisory_fail(
+            out.append(defect(
                 "mep.duct_direction_hint",
                 f"duct {duct.tag} runs across joists in JOIST_BAY routing — "
                 "route across joists in a soffit or chase", (duct.tag,),
@@ -302,7 +296,7 @@ def heating_capacity(ctx: CheckContext) -> list[Finding]:
     if not zones:
         out.append(_unknown(cid, "no Equipment carries a heating_ratings table or a "
                                  "resistance_heating_btuh rating"))
-    grade = {Result.PASS: _pass, Result.UNKNOWN: _unknown, Result.FAIL: _advisory_fail}
+    grade = {Result.PASS: _pass, Result.UNKNOWN: _unknown, Result.FAIL: defect}
     out += [grade[v.result](cid, v.message, v.tags)
             for zone in zones for v in heating_verdicts(zone)]
     for unit in orphan_backups(ctx.model, zones):
@@ -388,8 +382,8 @@ def cooling_capacity(ctx: CheckContext) -> list[Finding]:
                                      + ", ".join(zone.unknown_inputs),
                                 (zone.equipment_tag,)))
         elif margin < 0:
-            out.append(_advisory_fail(cid, detail + " — under the sensible cooling load",
-                                      (zone.equipment_tag,)))
+            out.append(defect(cid, detail + " — under the sensible cooling load",
+                              (zone.equipment_tag,)))
         elif ratio is not None and ratio > ceiling:
             # **An over-sized unit is an ADVISORY, an under-sized one is a FAIL**, and the
             # asymmetry is the point (owner decision, 2026-09-18). A unit that cannot cool

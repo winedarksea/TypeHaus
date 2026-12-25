@@ -28,12 +28,12 @@ grading it at zero would invent a finding out of the last bit of a double.
 
 from __future__ import annotations
 
-from typehaus.checks._authoring import advisory
+from typehaus.checks._authoring import defect
 from typehaus.checks._authoring import failed as _fail
 from typehaus.checks._authoring import not_applicable as _na
 from typehaus.checks._authoring import passed as _pass
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.findings import Finding, Result
+from typehaus.findings import Finding
 from typehaus.quantities import M_PER_IN
 
 _CID = "mep.drain_tie_in"
@@ -95,13 +95,13 @@ def drain_tie_in(ctx: CheckContext) -> list[Finding]:
                      "own grade after the move — a drain spends the same inch on its slope "
                      "and on its tie-in, and `mep.drain_slope_margin` says how much is left")))
         elif drop_in < _ARRIVAL_EPSILON_IN:
-            out.append(advisory(
+            out.append(defect(
                 _CID,
                 f"{where} {abs(drop_in):.3f}\" below its centreline. It is inside the 1\" "
                 "the load rollup tolerates, so the pipe downstream is still sized for it — "
                 "but a branch entering a collector's lower half is a wye rolled past the "
                 "horizontal, and it is cheaper to look now than after the slab",
-                (tie.child, tie.parent), Result.FAIL, code=_CODE,
+                (tie.child, tie.parent), code=_CODE,
                 fix="raise the branch's last invert so it enters in the collector's upper "
                     "half, which is where a side entry belongs"))
         else:

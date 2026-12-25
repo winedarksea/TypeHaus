@@ -356,7 +356,7 @@ def test_vent_termination_height_flags_an_authored_elevation_above_the_roof():
     findings = vent_termination_height(_vent_termination_context(m(5.5)))
     assert [f.result.value for f in findings] == ["fail"]
     assert "1.4" in findings[0].message or "too high" in findings[0].message
-    # Advisory findings never block the permit gate (see plumbing_common._advisory_fail).
+    # Advisory findings never block the permit gate (see findings.defect).
     assert findings[0].severity.value == "warn"
 
 

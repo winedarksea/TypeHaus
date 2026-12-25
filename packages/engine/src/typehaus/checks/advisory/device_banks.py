@@ -15,7 +15,7 @@ from shapely.geometry import Polygon
 
 from typehaus.checks._authoring import not_applicable, passed
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.findings import Finding, Result, advisory
+from typehaus.findings import Finding, recommendation
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.box_members import box_members
 from typehaus.resolve.solid_categories import SOLID_CATEGORIES
@@ -151,9 +151,9 @@ def wall_plate_clearance(ctx: CheckContext) -> list[Finding]:
                 if not _clashes(ctx, box, _standard_ring(box, w), _band(box, h), others):
                     hint = "a standard plate clears"
         width, height = box.plate_size_m
-        out.append(advisory(
+        out.append(recommendation(
             CLEAR_ID, f"{names}'s {box.plate_family} plate ({width / M_PER_IN:.2f}\" x "
                       f"{height / M_PER_IN:.2f}\") runs into {', '.join(dict.fromkeys(hits))}; "
-                      f"{hint}", (*_tags(box), box.wall_tag), Result.ADVISORY, fix=hint))
+                      f"{hint}", (*_tags(box), box.wall_tag), fix=hint))
     return out or [passed(CLEAR_ID, f"{len(plated)} wall plate(s) clear their wall's ends, "
                                     "casings, bodies, columns and each other")]

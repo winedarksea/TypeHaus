@@ -19,7 +19,7 @@ from dataclasses import dataclass
 
 from shapely.geometry import MultiPoint, Polygon, box
 
-from typehaus.checks._authoring import advisory_fail, failed, not_applicable, passed, unknown
+from typehaus.checks._authoring import defect, failed, not_applicable, passed, unknown
 from typehaus.checks.registry import CheckContext, Tier, check, shared
 from typehaus.findings import Finding
 from typehaus.model.enums import AIR_SERVICE_DUCT_SYSTEM
@@ -270,7 +270,7 @@ def placeable_interference(ctx: CheckContext) -> list[Finding]:
             what = "body" if label == "body" else f"installed {label}"
             sq_in = area / _MIN_AREA_M2
             shown = f"{sq_in:.0f}" if sq_in >= 1 else f"{sq_in:.2f}"
-            out.append(advisory_fail(
+            out.append(defect(
                 _CLASH, f"{obj.tag}'s {what} shares {shown} sq in of plan "
                         f"with {tag} over their common height", tags=(obj.tag, tag),
                 fix="move the unit, or author the relation that makes the contact intended"))

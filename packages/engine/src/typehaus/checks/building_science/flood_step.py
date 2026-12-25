@@ -24,11 +24,11 @@ clears the water carries every threshold above it with it.
 
 from __future__ import annotations
 
-from typehaus.checks._authoring import advisory, not_applicable, passed, unknown
+from typehaus.checks._authoring import defect, not_applicable, passed, unknown
 from typehaus.checks.code.mn_residential._common import _rooms_by_storey
 from typehaus.checks.code.mn_residential.egress import _landing_surfaces, tilted_decks
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.findings import Finding, Result
+from typehaus.findings import Finding
 from typehaus.quantities import inch
 from typehaus.resolve.geometry import wall_frame
 from typehaus.resolve.geometry_walls import cuts_layer
@@ -136,11 +136,11 @@ def flood_step_threshold(ctx: CheckContext) -> list[Finding]:
             # ``advisory`` and not ``failed``: this reports as a FAIL and holds catlin's
             # clean report, but at WARN severity, so a house rule with no code article
             # behind it does not brick the permit gate the way an ERROR does.
-            out.append(advisory(_CHECK_ID, f"{tag}'s lowest concrete edge stands "
-                                f"{step / 0.0254:.2f}\" above "
-                                f"{name}, less than the {required[tag].fmt()} flood step it "
-                                "declares; standing water in that court reaches whatever is "
-                                "built on this wall", (tag, name), Result.FAIL))
+            out.append(defect(_CHECK_ID, f"{tag}'s lowest concrete edge stands "
+                              f"{step / 0.0254:.2f}\" above "
+                              f"{name}, less than the {required[tag].fmt()} flood step it "
+                              "declares; standing water in that court reaches whatever is "
+                              "built on this wall", (tag, name)))
         else:
             out.append(passed(_CHECK_ID, f"{tag}'s lowest concrete edge stands "
                                 f"{step / 0.0254:.2f}\" above "

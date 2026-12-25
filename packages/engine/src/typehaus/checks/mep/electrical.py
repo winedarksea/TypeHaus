@@ -6,20 +6,12 @@ The checks themselves live in ``electrical_room_lighting``, ``electrical_spacing
 
 from __future__ import annotations
 
-from typehaus.checks._authoring import advisory
 from typehaus.checks.registry import CheckContext
-from typehaus.findings import Finding, Result
 from typehaus.model.enums import Occupancy
 
 # 210.52(A)'s rooms; MEDIA is the family/recreation room.
 _HABITABLE = {Occupancy.BEDROOM, Occupancy.LIVING, Occupancy.KITCHEN, Occupancy.DINING,
              Occupancy.OFFICE, Occupancy.HOBBY, Occupancy.STUDY_CLOSET, Occupancy.MEDIA}
-
-
-# WARN severity + FAIL result, deliberately: the permit integrity gate only blocks on ERROR
-# severity, and this finding is advisory, not a hard blocker.
-def _warn_fail(cid: str, msg: str, tags: tuple[str, ...]) -> Finding:
-    return advisory(cid, msg, tags, Result.FAIL)
 
 
 _RECEPTACLE_KINDS = {"receptacle", "gfci"}  # the 125V 15/20A devices 210.52 counts

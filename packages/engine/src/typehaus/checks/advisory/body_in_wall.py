@@ -13,10 +13,10 @@ from __future__ import annotations
 
 from shapely.geometry import Polygon
 
-from typehaus.checks._authoring import advisory, not_applicable, passed
+from typehaus.checks._authoring import not_applicable, passed, recommendation
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.checks.structural.placeable_interference import relations
-from typehaus.findings import Finding, Result
+from typehaus.findings import Finding
 from typehaus.quantities import inch
 from typehaus.resolve.geometry import opening_center, wall_frame
 from typehaus.resolve.model import ResolvedCanvasObject, ResolvedModel, ResolvedWall
@@ -50,9 +50,9 @@ def body_in_wall(ctx: CheckContext) -> list[Finding]:
             if inside.area <= _MIN_AREA_M2:
                 continue
             depth_in = _depth_m(inside, wall) / inch(1).meters + 0.25
-            out.append(advisory(
+            out.append(recommendation(
                 _CID, f"{obj.tag} stands {depth_in:.1f}\" inside {wall.tag}",
-                (obj.tag, wall.tag), Result.ADVISORY,
+                (obj.tag, wall.tag),
                 fix="move it off the wall, or host it on the wall it is built into"))
     return out or [passed(_CID, f"{len(bodies)} floor-standing bodies clear every wall")]
 

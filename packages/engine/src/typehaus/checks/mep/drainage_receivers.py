@@ -140,8 +140,7 @@ def area_drain_arrivals(ctx: CheckContext, network) -> tuple[int, list]:
     The riser's open end must land in what the drain names: inside a soakaway's stone band,
     or no higher than a well's or pit's inlet and inside its footprint.
     """
-    from typehaus.checks._authoring import advisory
-    from typehaus.findings import Result
+    from typehaus.checks._authoring import defect
     from typehaus.model.stormwater import AreaDrain
     from typehaus.resolve.drainage_network import EdgeKind
 
@@ -169,8 +168,8 @@ def area_drain_arrivals(ctx: CheckContext, network) -> tuple[int, list]:
             if shape.distance(ShapelyPoint(*drain.position.xy_m)) > PLAN_ARRIVAL_SLACK_M:
                 why = f"its riser stands outside {edge.target} in plan"
         if why is not None:
-            out.append(advisory(cid, f"{drain.tag} does not arrive in {edge.target}: {why}",
-                                (drain.tag, edge.target), Result.FAIL))
+            out.append(defect(cid, f"{drain.tag} does not arrive in {edge.target}: {why}",
+                              (drain.tag, edge.target)))
     return len(drains), out
 
 

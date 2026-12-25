@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typehaus.checks._authoring import passed as _pass
 from typehaus.checks._authoring import unknown as _unknown
-from typehaus.checks.mep.electrical import _HABITABLE, _counts_toward_210_52, _warn_fail
+from typehaus.checks.mep.electrical import _HABITABLE, _counts_toward_210_52
 from typehaus.checks.mep.electrical_code import _room_of
 from typehaus.checks.mep.electrical_counters import counter_findings
 from typehaus.checks.mep.electrical_wall_space import (
@@ -15,7 +15,7 @@ from typehaus.checks.mep.electrical_wall_space import (
     uncovered_wall_intervals,
 )
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.findings import Finding
+from typehaus.findings import Finding, defect
 from typehaus.model.nec import NEC
 from typehaus.resolve import room_perimeter
 from typehaus.resolve.placeables import placed_xy
@@ -182,7 +182,7 @@ def receptacle_spacing(ctx: CheckContext) -> list[Finding]:
         gaps = definite_coverage_gaps(perimeter, positions, breaks, uncertainty.intervals)
         if gaps:
             worst = _point_at(ring, sum(gaps[0]) / 2.0)
-            out.append(_warn_fail(
+            out.append(defect(
                 cid, f"room {room.tag}: wall space > 6' from a receptacle near "
                      f"({worst[0] / 0.3048:.1f}', {worst[1] / 0.3048:.1f}') "
                      f"[{len(gaps)} gap(s)]{low_head_note}", (room.tag,)))

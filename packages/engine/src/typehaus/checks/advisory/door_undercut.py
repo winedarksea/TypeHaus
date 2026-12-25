@@ -11,7 +11,7 @@ not code, and it never blocks the permit gate.
 from __future__ import annotations
 
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.findings import Finding, Result, advisory, not_applicable, passed, unknown
+from typehaus.findings import Finding, not_applicable, passed, recommendation, unknown
 from typehaus.model.enums import DoorOperation
 from typehaus.resolve.door_product_spec import house_trim_standard
 from typehaus.resolve.door_undercut import realized_undercut
@@ -63,13 +63,13 @@ def door_undercut(ctx: CheckContext) -> list[Finding]:
         lower = (f"; {_in(gap.lower_m)} over {gap.lower_finish or 'the bare deck'}"
                  f"{' in ' + gap.lower_room if gap.lower_room else ''}" if stepped else "")
         if not low - _TOLERANCE_M <= gap.higher_m <= high + _TOLERANCE_M:
-            out.append(advisory(_CID, f"ADVISORY — {hung}, outside the house's {span}{lower}",
-                                (opening.tag,), Result.ADVISORY,
-                                fix=f"hang the leaf within {span} (DoorType.undercut)"))
+            out.append(recommendation(_CID, f"ADVISORY — {hung}, outside the house's {span}{lower}",
+                                      (opening.tag,),
+                                      fix=f"hang the leaf within {span} (DoorType.undercut)"))
         elif stepped and gap.lower_m > high + _TOLERANCE_M and not gap.bridged:
-            out.append(advisory(
+            out.append(recommendation(
                 _CID, f"ADVISORY — {hung}{lower}, past {_in(high)} with no threshold or "
-                      "reducer under the leaf", (opening.tag,), Result.ADVISORY,
+                      "reducer under the leaf", (opening.tag,),
                 fix="document the transition under the leaf (DoorwayTreatment)"))
         else:
             bridge = ", closed by the transition under the leaf" if stepped and gap.bridged else ""

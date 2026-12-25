@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from shapely.geometry import LineString, Point, Polygon, box
 
-from typehaus.checks._authoring import advisory, not_applicable
+from typehaus.checks._authoring import advisory, defect, not_applicable
 from typehaus.checks._authoring import passed as _pass
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
@@ -57,10 +57,10 @@ def utility_clearance(ctx: CheckContext) -> list[Finding]:
         gap, kind = min((LineString([p.xy_m for p in u.path]).distance(shape), u.kind.value)
                         for u in lines)
         if gap < TOLERANCE_ZONE_M:
-            out.append(advisory(
+            out.append(defect(
                 cid, f"{tag} digs {gap / 0.0254:.0f}\" from the {kind} line, inside the "
                      f"24\" locate tolerance zone — move it or hand-dig after a locate",
-                (tag,), Result.FAIL, code=_CITE))
+                (tag,), code=_CITE))
     if not out:
         out.append(_pass(cid, f"{len(diggers)} excavations clear every utility line by the "
                               f"24\" tolerance zone", code=_CITE))

@@ -12,7 +12,7 @@ from typing import Any
 
 from shapely.geometry import MultiLineString
 
-from typehaus.checks._authoring import advisory, passed, unknown
+from typehaus.checks._authoring import defect, passed, unknown
 from typehaus.checks.mep.routing_geometry import (
     M_TO_FT,
     crossing_band,
@@ -152,7 +152,7 @@ def run_through_opening(ctx: CheckContext) -> list[Finding]:
                         # it does not stand in it — and a run has to touch one of the two to
                         # get past. Only an overlap with real height is a finding.
                         continue
-                    out.append(advisory(
+                    out.append(defect(
                         cid,
                         f"{kind} run {tag} stands {overlap * 12 * M_TO_FT:.0f}\" inside "
                         f"{otag}'s {what} in {host} — "
@@ -160,7 +160,7 @@ def run_through_opening(ctx: CheckContext) -> list[Finding]:
                            if swing else
                            f"a riser in a {'doorway' if is_door else 'window'} has nothing "
                            "to strap to, and the header above it is not borable"),
-                        (tag, otag), Result.FAIL,
+                        (tag, otag),
                         fix="move the riser out of the swing, to a clear stud bay beside "
                             "the opening; the terminal it feeds usually has to move with it"))
                     continue
@@ -175,7 +175,7 @@ def run_through_opening(ctx: CheckContext) -> list[Finding]:
                     lo, hi = crossing_band(segment, za, zb, part)
                     if hi + radius < low or lo - radius > high:
                         continue
-                    out.append(advisory(
+                    out.append(defect(
                         cid,
                         f"{kind} run {tag} crosses {crossed_ft:.2f} ft of {otag}'s {what} "
                         f"in {host}, at {(lo - low) * 12 * M_TO_FT:.0f}\" above its "
@@ -183,7 +183,7 @@ def run_through_opening(ctx: CheckContext) -> list[Finding]:
                            if swing else "sill — the opening is ")
                         + f"{(high - low) * 12 * M_TO_FT:.0f}\""
                         + ("" if swing else " tall"),
-                        (tag, otag), Result.FAIL,
+                        (tag, otag),
                         fix=("route outside the quadrant the leaf sweeps, or over its head"
                              if swing else
                              "carry the run over the header or under the sill, or take it to "

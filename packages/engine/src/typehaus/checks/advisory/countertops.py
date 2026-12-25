@@ -25,7 +25,7 @@ box reads as fully supported. See the reference house's own peninsula for the ca
 
 from __future__ import annotations
 
-from typehaus.checks._authoring import advisory
+from typehaus.checks._authoring import advisory, defect
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result, not_applicable, passed
 from typehaus.takeoff.stone_pieces import FabricatedPiece, fabricated_pieces
@@ -89,10 +89,10 @@ def _grade(top) -> Finding:
         return passed(_CHECK_ID, (
             f"{where} cantilevers {overhang:.2f}\" unsupported — "
             f"{fraction * 100:.0f}% of its depth, inside every published limit"), (top.tag,))
-    return advisory(_CHECK_ID, (
+    return defect(_CHECK_ID, (
         f"{where} cantilevers {overhang:.2f}\" with nothing under it: "
         + "; ".join(broken) + ". Outside the fabricators' limits and outside the warranty"),
-        (top.tag,), Result.FAIL,
+        (top.tag,),
         fix="carry the overhang on brackets, corbels or a steel plate (set "
             "Countertop.support), shorten it, or put a material that spans it on the "
             "cantilever and meet the stone at the carcass face")
@@ -131,9 +131,9 @@ def _grade_piece(piece: FabricatedPiece, slab: tuple[float, float] | None) -> Fi
         broken.append(f'corner {index} asks R{fillet.requested_m:.3f}" but its edges leave '
                       f'room for R{fillet.radius_m:.3f}"')
     if broken:
-        return advisory(_FAB_ID, f"{where}: " + "; ".join(broken), (piece.tag,), Result.FAIL,
-                        fix="seam the piece (split the Countertop's hosts), author a larger "
-                            "slab_size_in on the material, or reduce corner_radius")
+        return defect(_FAB_ID, f"{where}: " + "; ".join(broken), (piece.tag,),
+                      fix="seam the piece (split the Countertop's hosts), author a larger "
+                          "slab_size_in on the material, or reduce corner_radius")
     if piece.mixed_edges:
         return advisory(_FAB_ID, (
             f"{where}: edge(s) {', '.join(map(str, piece.mixed_edges))} meet a wall, seam or "

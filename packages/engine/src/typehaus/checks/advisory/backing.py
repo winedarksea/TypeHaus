@@ -32,7 +32,7 @@ from collections.abc import Iterator
 
 from typehaus.checks.advisory.backing_hung import STUD_CATEGORIES, cabinet_over, rail_support
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.findings import Finding, Result, advisory, failed, not_applicable, passed
+from typehaus.findings import Finding, Result, advisory, defect, failed, not_applicable, passed
 from typehaus.model.enums import DeviceKind, EquipmentKind
 from typehaus.model.mep import ElectricalDevice, Equipment
 from typehaus.model.placeables import Mount, MountKind
@@ -135,10 +135,10 @@ def wall_backing_present(ctx: CheckContext) -> list[Finding]:
                     "in-wall backing (coverage is not a fastening-capacity calculation)",
                     (body.tag, host.tag)))
             else:
-                out.append(advisory(
+                out.append(defect(
                     "advisory.wall_backing_present",
                     f"{body.tag} does not bear on its declared fixture support",
-                    (body.tag, body.host_fixture_ref), Result.FAIL))
+                    (body.tag, body.host_fixture_ref)))
             continue
         found = backing_wall(ctx.plan, ctx.model, body, body_type)
         if found is None:
@@ -239,11 +239,11 @@ def wall_backing_present(ctx: CheckContext) -> list[Finding]:
                 f"{body.tag} screws up into {cabinet}, which its top meets, not to {wall.tag}",
                 (*tags, cabinet)))
         else:
-            out.append(advisory(
+            out.append(defect(
                 "advisory.wall_backing_present",
                 f"{body.tag} hangs at {low / M_PER_IN:.0f}\" on {wall.tag} with no backing "
                 f"band behind it. Nothing in the IRC requires one; this is the irreversible "
-                f"item, since after the drywall closes it is a demolition", tags, Result.FAIL,
+                f"item, since after the drywall closes it is a demolition", tags,
                 fix=f"author a WallBacking on {wall.tag} spanning "
                     f"{low / M_PER_IN:.0f}\" above its sill datum"))
     return out
@@ -489,12 +489,12 @@ def wall_backing_bearing(ctx: CheckContext) -> list[Finding]:
                 f"end", (wall.tag,)))
             continue
         for tag, end, gap in floating:
-            out.append(advisory(
+            out.append(defect(
                 "advisory.wall_backing_bearing",
                 f"backing {tag} on {wall.tag} ends at {end / M_PER_IN:.1f}\" along the wall, "
                 f"{gap / M_PER_IN:.1f}\" clear of the nearest stud face. A block with a free "
                 f"end is nailed at one end only, and a bracket screwed near it levers out",
-                (tag, wall.tag), Result.FAIL,
+                (tag, wall.tag),
                 fix=f"give {tag} a start/length that lands both ends on a stud face — fill "
                     f"the bay — or run it to the wall's end"))
     return out

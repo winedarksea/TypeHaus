@@ -15,8 +15,8 @@ or a supply-fed luminaire names. One row per rule, each naming the types that de
 
 from __future__ import annotations
 
-from typehaus.checks._authoring import advisory, passed, unknown
-from typehaus.findings import Finding, Result
+from typehaus.checks._authoring import defect, passed, unknown
+from typehaus.findings import Finding
 from typehaus.model.nec import NEC, cite
 
 
@@ -73,9 +73,9 @@ def listing_rows(cid: str, ctx, devices: dict, types: dict) -> list[Finding]:
     isolated = _by_type(supplies, types, "isolating_secondary")
     code = cite(NEC.LOW_VOLTAGE_LIGHTING_ISOLATION)
     if False in isolated:
-        out.append(advisory(cid, f"411.7(B): {_names(isolated[False])} do not isolate the "
-                                 "secondary from the branch circuit", tags, Result.FAIL,
-                            code=code))
+        out.append(defect(cid, f"411.7(B): {_names(isolated[False])} do not isolate the "
+                               "secondary from the branch circuit", tags,
+                          code=code))
     elif None in isolated:
         out.append(unknown(cid, f"411.7(B): {_names(isolated[None])} state no isolated output",
                            tags, code=code, fix="author isolating_secondary from the datasheet"))

@@ -17,7 +17,7 @@ import math
 
 from shapely.geometry import Point, Polygon
 
-from typehaus.checks._authoring import advisory, not_applicable, passed, unknown
+from typehaus.checks._authoring import defect, not_applicable, passed, unknown
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
 from typehaus.model.led import COLOR_MODE_CHANNELS, LedStandard
@@ -121,11 +121,11 @@ def led_gear_access(ctx: CheckContext) -> list[Finding]:
                 out.append(passed(_ACCESS, f"{tag} above {hidden} is reached through {name} "
                                            f"({d / _IN:.0f}\" off its edge)", (tag, name)))
             else:
-                out.append(advisory(_ACCESS, (
+                out.append(defect(_ACCESS, (
                     f"{tag} is concealed by {hidden} with no access opening within "
                     f"{REACH_M / _IN:.0f}\": its splice box must be reachable without removing "
                     f"building finish ({NEC.EDITION} 314.29), and the sheet says keep it "
-                    "accessible"), (tag,), Result.FAIL))
+                    "accessible"), (tag,)))
         out.extend(_pairing(ctx, gear, gear[tag], standard))
     return out
 
@@ -136,16 +136,16 @@ def _pairing(ctx, gear: dict, device, standard) -> list[Finding]:
     driver = gear.get(device.psu_ref)
     a, b = placed_xy(ctx.model, device), placed_xy(ctx.model, driver) if driver else None
     if driver is None or a is None or b is None:
-        return [advisory(_ACCESS, f"{device.tag} names driver {device.psu_ref}, which is no "
-                                  "placed LED_DRIVER", (device.tag,), Result.FAIL)]
+        return [defect(_ACCESS, f"{device.tag} names driver {device.psu_ref}, which is no "
+                                "placed LED_DRIVER", (device.tag,))]
     if standard is None:
         return [unknown(_ACCESS, f"{device.tag}: no LedStandard states how far a controller "
                                  "may stand from its driver", (device.tag,))]
     d, limit = math.dist(a, b), standard.max_controller_distance.meters
     if d > limit + _TOL_M:
-        return [advisory(_ACCESS, f"{device.tag} stands {d / _IN / 12:.1f}' from its driver "
-                                  f"{driver.tag}, past the standard's {limit / _IN / 12:g}'",
-                         (device.tag, driver.tag), Result.FAIL)]
+        return [defect(_ACCESS, f"{device.tag} stands {d / _IN / 12:.1f}' from its driver "
+                                f"{driver.tag}, past the standard's {limit / _IN / 12:g}'",
+                       (device.tag, driver.tag))]
     return []
 
 
@@ -166,14 +166,13 @@ def led_wiring(ctx: CheckContext) -> list[Finding]:
             continue
         controller = gear.get(run.controller_ref)
         if controller is None or controller.kind.value != "led_controller":
-            out.append(advisory(_WIRING, f"{run.tag} names controller {run.controller_ref}, "
-                                         "which is no LED_CONTROLLER", (run.tag,), Result.FAIL))
+            out.append(defect(_WIRING, f"{run.tag} names controller {run.controller_ref}, "
+                                       "which is no LED_CONTROLLER", (run.tag,)))
             continue
         if controller.psu_ref != run.psu_ref:
-            out.append(advisory(_WIRING, f"{run.tag} is on driver {run.psu_ref} but its "
-                                         f"controller {controller.tag} is on "
-                                         f"{controller.psu_ref}", (run.tag, controller.tag),
-                                Result.FAIL))
+            out.append(defect(_WIRING, f"{run.tag} is on driver {run.psu_ref} but its "
+                                       f"controller {controller.tag} is on "
+                                       f"{controller.psu_ref}", (run.tag, controller.tag)))
             continue
         spec = getattr(types.get(controller.type_ref or ""), "led_controller", None)
         if spec is None:
@@ -182,9 +181,9 @@ def led_wiring(ctx: CheckContext) -> list[Finding]:
             continue
         need = COLOR_MODE_CHANNELS.get(mode, 1)
         if spec.channels < need:
-            out.append(advisory(_WIRING, f"{run.tag} is {mode} ({need} channels) on "
-                                         f"{controller.tag}'s {spec.channels}",
-                                (run.tag, controller.tag), Result.FAIL))
+            out.append(defect(_WIRING, f"{run.tag} is {mode} ({need} channels) on "
+                                       f"{controller.tag}'s {spec.channels}",
+                              (run.tag, controller.tag)))
             continue
         watts = (getattr(product, "watts_per_ft", None) or 0.0) * run.length_m / 0.3048
         load[controller.tag] = load.get(controller.tag, 0.0) + watts
@@ -197,9 +196,8 @@ def led_wiring(ctx: CheckContext) -> list[Finding]:
             out.append(unknown(_WIRING, f"{tag}'s sheet publishes no output current; its tape "
                                         f"draws {amps:.2f} A", (tag,)))
         elif amps > spec.max_current_a + 1e-6:
-            out.append(advisory(_WIRING, f"{tag} drives {amps:.2f} A of tape against its "
-                                         f"{spec.max_current_a:g} A rating", (tag,),
-                                Result.FAIL))
+            out.append(defect(_WIRING, f"{tag} drives {amps:.2f} A of tape against its "
+                                       f"{spec.max_current_a:g} A rating", (tag,)))
     if graded and not any(f.result is Result.FAIL for f in out):
         out.append(passed(_WIRING, f"{graded} controller-fed runs are on their own driver's "
                                    "controller, with the channels and current they need"))

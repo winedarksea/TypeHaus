@@ -8,7 +8,7 @@ confirmed. ADVISORY, so it is listed and never blocks the permit gate (decision 
 from __future__ import annotations
 
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.findings import Finding, Result, advisory, not_applicable
+from typehaus.findings import Finding, not_applicable, recommendation
 
 _CID = "advisory.held_rough_opening"
 _IN = 0.0254
@@ -35,11 +35,11 @@ def held_rough_opening(ctx: CheckContext) -> list[Finding]:
         # A pocket holds its passage; the cassette width follows the leaf.
         held_w = s.passage_w_m if pocket else s.rough_w_m
         need_w = s.nominal_w_m if pocket else s.required_w_m
-        out.append(advisory(
+        out.append(recommendation(
             _CID,
             f"ADVISORY — {opening.tag} holds a {_size(held_w, s.rough_h_m)} RO; its "
             f"{_size(s.nominal_w_m, s.nominal_h_m)} nominal leaf needs "
             f"{_size(need_w, s.required_h_m)} ({s.required_basis})",
-            (opening.tag,), Result.ADVISORY,
+            (opening.tag,),
             fix="drop held_rough_opening once the derived RO is confirmed"))
     return out

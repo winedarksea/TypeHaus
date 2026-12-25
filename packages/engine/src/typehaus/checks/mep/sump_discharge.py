@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from shapely.geometry import Point, Polygon
 
-from typehaus.checks._authoring import advisory, not_applicable
+from typehaus.checks._authoring import advisory, defect, not_applicable
 from typehaus.checks._authoring import failed as _fail
 from typehaus.checks._authoring import passed as _pass
 from typehaus.checks.registry import CheckContext, Tier, check
@@ -56,8 +56,8 @@ def pump_discharge(ctx: CheckContext) -> list[Finding]:
             continue
         line = runs.get(pump.discharge_line_ref)
         if line is None:
-            out.append(advisory(cid, f"{sump.tag}'s discharge line {pump.discharge_line_ref} "
-                                     f"is not a resolved pipe run", (sump.tag,), Result.FAIL))
+            out.append(defect(cid, f"{sump.tag}'s discharge line {pump.discharge_line_ref} "
+                                   f"is not a resolved pipe run", (sump.tag,)))
             continue
         out.extend(_grade_line(ctx, sump, line, plan.by_tag(receiver)))
     return out
@@ -87,15 +87,15 @@ def _grade_line(ctx: CheckContext, sump: Sump, line, receiver) -> list[Finding]:
         high = z.index(max(z))
         if any(b > a + _RISE_TOL_M for a, b in zip(z[high:-1], z[high + 1:], strict=True)):
             problems.append("it re-rises after its high point, a trap that holds water")
-    out = [advisory(cid, f"{sump.tag}'s line {line.tag}: {why}", tags, Result.FAIL)
+    out = [defect(cid, f"{sump.tag}'s line {line.tag}: {why}", tags)
            for why in problems]
     if to_daylight and indoors is None:
         out.append(advisory(cid, f"UNKNOWN — {sump.tag}'s line {line.tag} ends at daylight, "
                                  "but the plan has no rooms to say whether its outlet is "
                                  "inside the building", tags, Result.UNKNOWN))
     if not pump.check_valve:
-        out.append(advisory(cid, f"{sump.tag}'s pump has no check valve: the column in "
-                                 f"{line.tag} falls back into the pit", tags, Result.FAIL))
+        out.append(defect(cid, f"{sump.tag}'s pump has no check valve: the column in "
+                               f"{line.tag} falls back into the pit", tags))
     out.extend(_freeze(ctx, sump, receiver, tags))
     if not out:
         out.append(_pass(cid, f"{sump.tag} pumps through {line.tag} to "
