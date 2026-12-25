@@ -7,7 +7,7 @@ from typing import Literal
 from typehaus.model.base import Element, HausModel
 from typehaus.model.column_top import ColumnTop
 from typehaus.model.drain_column import DrainColumn
-from typehaus.model.elements import Wall
+from typehaus.model.elements import PlanSide, Wall
 from typehaus.model.enums import ConnectorKind, RailingKind
 from typehaus.model.rebar import ReinforcementSpec
 from typehaus.model.refs import FaceRef, HeadConnector, InServiceMoisture, PublishedSpan
@@ -101,6 +101,11 @@ class FoundationWall(Wall):
     # one with a slab bearing against its inside face. Left None it is derived — see
     # checks/structural/foundation.py.
     unbalanced_fill: Length | None = None
+    #: The side the retained soil stands on, as a plan word (project north): where an
+    #: off-centre footing's heel is. None takes the outdoor side of the closed wall loop the
+    #: wall is part of; a straight or L-shaped yard wall has no loop and states it here. The
+    #: assembly's own faces do not read it.
+    retained_side: PlanSide | None = None
     # An engineer's design for this wall, verbatim. Same escape hatch as Door.header_spec:
     # an authored spec IS the design, so the prescriptive table stops applying and the check
     # reports PASS citing it rather than FAIL demanding what is already in hand.
@@ -250,8 +255,8 @@ class Footing(Element):
     #:
     #: The frame is geometric and deliberately not structural: it says which way, not which
     #: side is the toe. ``engineering/retaining_basis._geometry`` resolves toe from heel with
-    #: ``resolve/orientation.wall_outward_sign``, and refuses (INCOMPLETE) rather than guess
-    #: where an offset is authored and the storey's winding is unrecoverable.
+    #: ``FoundationWall.retained_side``, else the storey's winding, and refuses (INCOMPLETE)
+    #: rather than guess where an offset is authored and neither answers.
     offset: Length | None = None
     #: How far the strip runs on past its wall's ``start_node`` / ``end_node``, along the
     #: axis (negative trims). For a bearing point beyond the host's own run — a jamb pack at

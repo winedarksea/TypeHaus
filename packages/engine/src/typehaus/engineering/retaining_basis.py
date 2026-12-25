@@ -908,23 +908,18 @@ def _geometry(ctx: EngineeringContext, wall) -> tuple[_Geometry | None, list[str
 def _heelward_offset(ctx: EngineeringContext, wall, footing) -> tuple[float, str | None]:  # type: ignore[no-untyped-def]
     """``Footing.offset`` in feet, signed **toward the heel**, or the name of what is missing.
 
-    The sign comes from the storey's winding, and an unrecoverable winding is refused rather
-    than defaulted. ``UNRECOVERABLE_WINDING_OUTWARD_SIGN`` is +1 — a real value a real
-    structure can also have — so a caller that simply took it would get a plausible answer
-    and no warning, on the one input where being wrong swaps the toe for the heel. A
-    component with no closed loop has zero signed outer-loop area, and that is the test.
+    The sign is the wall's ``retained_side``, else its storey's winding. Neither is refused
+    rather than defaulted: a guessed sign swaps the toe for the heel, with no warning.
     """
-    from typehaus.resolve.orientation import resolve_storey_windings, wall_outward_sign
+    from typehaus.resolve.orientation import retained_side_sign
 
     resolved = next((w for w in ctx.model.walls if w.tag == wall.tag), None)
     if resolved is None:
         return 0.0, f"a resolved {wall.tag} to take the footing offset's sign from"
-    windings = resolve_storey_windings(ctx.plan, resolved.storey)
-    key = windings.component_key_for_wall(wall)
-    if key is None or not windings.outer_loop_area_by_component_key.get(key):
-        return 0.0, (f"a recoverable winding on {wall.tag}'s structure — its footing is "
+    sign = retained_side_sign(ctx.plan, wall, resolved.storey)
+    if sign is None:
+        return 0.0, (f"a retained_side on {wall.tag}, square to the wall — its footing is "
                      f"authored off-centre and nothing says which side the heel is on")
-    sign = wall_outward_sign(ctx.plan, wall, resolved.storey, windings.sign_for_wall(wall))
     return footing.offset.meters / _M_PER_FT * sign, None
 
 

@@ -68,17 +68,23 @@ def _face(ctx: EngineeringContext, element, resolved
     """Unit vector the exposed face points along, and how it was established."""
     from shapely.geometry import Point
 
-    from typehaus.resolve.orientation import resolve_storey_windings, wall_outward_sign
+    from typehaus.resolve.orientation import (
+        resolve_storey_windings,
+        retained_side_sign,
+        wall_outward_sign,
+    )
     from typehaus.resolve.site_earth import nearest_grade_station
 
-    windings = resolve_storey_windings(ctx.plan, resolved.storey)
-    sign = wall_outward_sign(ctx.plan, element, resolved.storey,
-                             windings.sign_for_wall(element))
+    known = retained_side_sign(ctx.plan, element, resolved.storey)
+    sign = known or wall_outward_sign(
+        ctx.plan, element, resolved.storey,
+        resolve_storey_windings(ctx.plan, resolved.storey).sign_for_wall(element))
     (ax, ay), (bx, by) = resolved.axis
     ux, uy = _direction(resolved.axis)
     face = (sign * uy, -sign * ux)      # -sign x the left-hand normal (-uy, ux)
-    if windings.outer_loop_area_by_component_key.get(windings.component_key_for_wall(element)):
-        return face, "outward_sign (closed loop)"
+    if known is not None:
+        stated = getattr(element, "retained_side", None) is not None
+        return face, "the wall's retained_side" if stated else "outward_sign (closed loop)"
     station = nearest_grade_station(ctx.model, Point((ax + bx) / 2.0, (ay + by) / 2.0))
     if station is None:
         return None, "no closed loop and no grade station"

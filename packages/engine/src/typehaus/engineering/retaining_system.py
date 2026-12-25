@@ -141,7 +141,11 @@ def _loops(ctx: EngineeringContext) -> dict[str, list]:
 def _members(ctx: EngineeringContext, walls: list, *, soil, soil_pcf: float
              ) -> tuple[list[_Member], list[str]]:
     """Each wall's thrust, weight and push direction, on one soil unit weight."""
-    from typehaus.resolve.orientation import resolve_storey_windings, wall_outward_sign
+    from typehaus.resolve.orientation import (
+        resolve_storey_windings,
+        retained_side_sign,
+        wall_outward_sign,
+    )
 
     out: list[_Member] = []
     missing: list[str] = []
@@ -170,8 +174,8 @@ def _members(ctx: EngineeringContext, walls: list, *, soil, soil_pcf: float
             missing.append(f"a non-zero length on {wall.tag}")
             continue
         windings = resolve_storey_windings(ctx.plan, resolved.storey)
-        sign = wall_outward_sign(ctx.plan, wall, resolved.storey,
-                                 windings.sign_for_wall(wall))
+        sign = retained_side_sign(ctx.plan, wall, resolved.storey) or wall_outward_sign(
+            ctx.plan, wall, resolved.storey, windings.sign_for_wall(wall))
         # Left-hand normal of start->end, per ``resolve/geometry.normal``. The exterior face
         # is at +sign along it, so the retained soil pushes along -sign.
         nx, ny = -dy / length_m, dx / length_m
