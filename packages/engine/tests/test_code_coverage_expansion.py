@@ -187,7 +187,8 @@ def _alarm_ctx(rooms, alarms, *, building_kind="dwelling"):
                              storey_elements=lambda tag: by_storey.get(tag, []),
                              building_of=lambda tag: building.tag,
                              building=lambda tag: building if tag == building.tag else None),
-        model=SimpleNamespace(rooms=[], walls=[], floors=[], stairs=[]),
+        model=SimpleNamespace(rooms=[], walls=[], floors=[], stairs=[], canvas_objects=[],
+                              solids=[]),
     )
 
 
@@ -674,7 +675,8 @@ def test_afci_passes_a_protected_circuit_and_fails_an_unprotected_one():
                                clear_face=((0.0, 0.0), (3.0, 0.0), (3.0, 3.0), (0.0, 3.0)))
         return SimpleNamespace(
             plan=SimpleNamespace(
-                library=SimpleNamespace(circuits=[circuit]),
+                library=SimpleNamespace(circuits=[circuit], fixture_types=[],
+                                        appliance_types=[]),
                 storeys=[SimpleNamespace(tag="main", elevation=ft(0))],
                 storey_elements=lambda tag: [device] if tag == "main" else []),
             model=SimpleNamespace(rooms=[room], canvas_objects=[], roofs=()),
@@ -706,7 +708,8 @@ def test_afci_does_not_reach_a_240v_or_oversized_circuit():
                                clear_face=((0.0, 0.0), (3.0, 0.0), (3.0, 3.0), (0.0, 3.0)))
         return SimpleNamespace(
             plan=SimpleNamespace(
-                library=SimpleNamespace(circuits=[circuit]),
+                library=SimpleNamespace(circuits=[circuit], fixture_types=[],
+                                        appliance_types=[]),
                 storeys=[SimpleNamespace(tag="main", elevation=ft(0))],
                 storey_elements=lambda tag: [device] if tag == "main" else []),
             model=SimpleNamespace(rooms=[room], canvas_objects=[], roofs=()),
@@ -733,7 +736,7 @@ def test_dryer_exhaust_passes_a_short_run_and_fails_a_long_one():
                                 type_ref="AT-DRYER")
         return SimpleNamespace(
             plan=SimpleNamespace(all_elements=lambda: [run, dryer],
-                                 library=SimpleNamespace(appliance_types=[
+                                 library=SimpleNamespace(fixture_types=[], appliance_types=[
                                      SimpleNamespace(tag="AT-DRYER", plan_symbol="dryer")])),
             model=SimpleNamespace(rooms=[]),
         )
@@ -763,7 +766,8 @@ def test_dryer_exhaust_exempts_a_listed_condensing_dryer():
                                          plan_symbol="dryer")
         return SimpleNamespace(
             plan=SimpleNamespace(all_elements=lambda: [dryer],
-                                 library=SimpleNamespace(appliance_types=[appliance_type])),
+                                 library=SimpleNamespace(fixture_types=[],
+                                                         appliance_types=[appliance_type])),
             model=SimpleNamespace(rooms=[]))
 
     assert _results(dryer_exhaust(_ctx(vented, False))) == [Result.FAIL]
@@ -783,7 +787,7 @@ def test_dryer_exhaust_charges_elbows_against_the_length_budget():
                               system=DuctSystem.DRYER, path=tuple(path), storey="main")
         return SimpleNamespace(
             plan=SimpleNamespace(all_elements=lambda: [run],
-                                 library=SimpleNamespace(appliance_types=[])),
+                                 library=SimpleNamespace(fixture_types=[], appliance_types=[])),
             model=SimpleNamespace(rooms=[]))
 
     straight = [f for f in dryer_exhaust(_ctx([pt(ft(0), ft(0)), pt(ft(34), ft(0))]))
@@ -1067,7 +1071,7 @@ def test_r305_bathroom_passes_on_exception_2_and_fails_on_a_low_clearance_centre
     front-clearance centre instead. The bowl faces east (local -y), its zone 24" in front."""
     ctx, room = _sloped_ctx(room_wide_ft=6.0, room_deep_ft=6.0, eave_ft=4.0, ridge_ft=13.0,
                             occupancy=Occupancy.BATHROOM)
-    ctx.plan.library = SimpleNamespace(fixture_types=[])
+    ctx.plan.library = SimpleNamespace(fixture_types=[], appliance_types=[])
 
     def wc(x_ft):
         x, d = ft(x_ft).meters, inch(28).meters
