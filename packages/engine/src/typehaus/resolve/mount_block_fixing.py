@@ -33,6 +33,7 @@ def crown_span(model: Any, wall: Any, lo: float, hi: float) -> tuple[float, floa
 
 def fix_block(model: Any, block: Any, row: Any) -> Any:
     """``block`` with its head closure, side bearing, screws and backing."""
+    from typehaus.library.trim.catalog import kit_part
     from typehaus.model.cladding_trim import TrimCondition
     from typehaus.resolve.panel_flats import cladding_layer, has_flats, panel_profile
 
@@ -46,7 +47,7 @@ def fix_block(model: Any, block: Any, row: Any) -> Any:
         screws, backing = block_screws(block, row, backing_members(model, wall))
     return replace(
         block,
-        head_closure=None if panel is None else panel.trim_kit.get(TrimCondition.PANEL_TOP),
+        head_closure=kit_part(panel, TrimCondition.PANEL_TOP),
         sides_bear=profile is not None and not has_flats(profile), screws=screws,
         screw_product=row.screw_ref, backing=backing)
 

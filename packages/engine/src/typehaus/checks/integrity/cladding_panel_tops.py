@@ -11,12 +11,12 @@ from __future__ import annotations
 
 from typehaus.checks.integrity.cladding_trim_runs import spans_cover
 from typehaus.findings import failed, passed
+from typehaus.model.cladding_trim import METAL_PANEL_FINISHES
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.cladding_trim.band_joint import BAND_PANEL_BACKING_IN, wall_band_joint
 from typehaus.resolve.cladding_trim.bands import band_spans
 from typehaus.resolve.cladding_trim.runs import covered_below, metal_faces
 from typehaus.resolve.framing.truss_girts import truss_girt_bands
-from typehaus.resolve.metal_skin_profiles import METAL_PANEL_FINISHES
 
 _CITE = "BBD75 Install Guide 10/2025 p. 40"
 #: A course is held back half a board from a corner or a post it butts.

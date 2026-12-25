@@ -16,7 +16,7 @@ from typehaus.library.trim._image_ii import (
     PROFILE_VENT_CLIPS_PER_PANEL,
     PROFILE_VENT_SCREWS_PER_CLIP,
 )
-from typehaus.library.trim.catalog import PROFILES, RIB_CLOSURES, SUPPLIES
+from typehaus.library.trim.catalog import PROFILES, RIB_CLOSURES, SUPPLIES, kit_part
 from typehaus.library.trim.metal_sales import (
     BOX_GUTTER_STRAP_SPACING_FT,
     IMAGE_II_EXTENDED_EAVE,
@@ -163,7 +163,7 @@ def _wall_trim_rows(model: ResolvedModel, rows: _Rows) -> None:
         panel = panels.get(host_wall.get(host, host))
         closure = profile.closure
         if closure is None and panel and profile.ends_panel:
-            closure = panel.trim_kit.get(TrimCondition.PANEL_END)
+            closure = kit_part(panel, TrimCondition.PANEL_END)
         end = ("head" if is_window_head(solid.product)
                else "base" if solid.tag.startswith(f"TRIM-{host}-BASE-") else None)
         closed = closure and (host, end) not in on_strip

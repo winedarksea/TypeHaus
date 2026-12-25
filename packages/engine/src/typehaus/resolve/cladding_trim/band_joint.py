@@ -42,10 +42,10 @@ class BandJoint:
 
 def band_joint(plan, material_ref: str | None) -> BandJoint | None:
     """The joint detail ``material_ref``'s kit states, or None."""
-    from typehaus.library.trim.catalog import PROFILES
+    from typehaus.library.trim.catalog import PROFILES, kit_part
 
     material = next((m for m in plan.library.materials if m.tag == material_ref), None)
-    product = material.trim_kit.get(TrimCondition.HORIZONTAL_JOINT) if material else None
+    product = kit_part(material, TrimCondition.HORIZONTAL_JOINT)
     profile = PROFILES.get(product or "")
     if (profile is None or not profile.section_in or profile.panel_gap_below_in is None
             or profile.panel_gap_above_in is None):

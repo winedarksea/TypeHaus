@@ -1,7 +1,8 @@
 """The trim a metal wall panel's kit leaves unnamed where the building needs it.
 
 An unnamed part is drawn and billed nowhere (decision #214), so it is reported here, once a
-material. A kit naming no door trim keeps its doors off the kit and is not reported.
+material, as is a part the trim catalog does not hold. A kit naming no door trim keeps its
+doors off the kit and is not reported.
 """
 
 from __future__ import annotations
@@ -10,12 +11,11 @@ from collections import defaultdict
 
 from typehaus.checks.integrity.cladding_trim_runs import metal_wall_openings
 from typehaus.findings import unknown
-from typehaus.library.trim.catalog import PROFILES, soffit_receiver
-from typehaus.model.cladding_trim import TrimCondition
+from typehaus.library.trim.catalog import PROFILES, kit_part, soffit_receiver
+from typehaus.model.cladding_trim import METAL_PANEL_FINISHES, TrimCondition
 from typehaus.resolve.cladding_trim.openings import SMALL_PENETRATION_M
 from typehaus.resolve.cladding_trim.runs import covered_below, metal_faces
 from typehaus.resolve.cladding_trim.wall_tops import exposed_wall_top_edges
-from typehaus.resolve.metal_skin_profiles import METAL_PANEL_FINISHES
 
 _LIBRARY_KITS = "PBR_KIT, BBD_KIT or CORRUGATED_KIT in typehaus.model.cladding_trim"
 _WINDOW = (TrimCondition.OPENING_HEAD, TrimCondition.OPENING_JAMB, TrimCondition.OPENING_SILL,
@@ -73,4 +73,22 @@ def kit_gaps(model, check_id: str) -> list:
                 check_id, f"{ref}'s trim_kit names no part for "
                 f"{', '.join(c.value for c in lacks)}, so none is drawn or billed; name each "
                 f"one, or take a library kit ({_LIBRARY_KITS})", tuple(walls)))
+    return findings
+
+
+def unknown_parts(model, check_id: str) -> list:
+    """One finding for each wall material whose kit names parts the catalog cannot supply."""
+    walls = defaultdict(set)
+    for wall in model.walls:
+        for layer in wall.layers:
+            walls[layer.material_ref].add(wall.tag)
+    findings = []
+    for material in model.plan.library.materials:
+        bad = [f"{key} for {condition.value}" for condition, key in material.trim_kit.items()
+               if key and kit_part(material, condition) is None]
+        if bad and material.tag in walls:
+            findings.append(unknown(
+                check_id, f"{material.tag}'s trim_kit names {', '.join(bad)}: the trim catalog "
+                "(typehaus.library.trim.catalog) holds no such part for it, so none is drawn "
+                "or billed", tuple(sorted(walls[material.tag]))))
     return findings

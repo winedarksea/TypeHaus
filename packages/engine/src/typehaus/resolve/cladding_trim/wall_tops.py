@@ -6,8 +6,8 @@ import math
 from dataclasses import dataclass, replace
 from functools import lru_cache
 
-from typehaus.library.trim.catalog import PROFILES, RIB_CLOSURES, soffit_receiver
-from typehaus.model.cladding_trim import TrimCondition
+from typehaus.library.trim.catalog import PROFILES, RIB_CLOSURES, kit_part, soffit_receiver
+from typehaus.model.cladding_trim import METAL_PANEL_FINISHES, TrimCondition
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.cladding_trim.members import split_stock_run
 from typehaus.resolve.cladding_trim.runs import cladding_face, subtract_spans
@@ -17,7 +17,6 @@ from typehaus.resolve.geometry_members import member_box
 from typehaus.resolve.geometry_slice_box import outward_box_mesh
 from typehaus.resolve.geometry_walls import body_top_at
 from typehaus.resolve.metal_skin_profiles import (
-    METAL_PANEL_FINISHES,
     PANEL_PROFILES,
     SHEET_24_GA_M,
 )
@@ -94,7 +93,7 @@ def _soffit_elevation(roof, face, start, end):
 
 def _receiver(material):
     """The kit's soffit receiver, which takes the soffit's wall edge at eaves and rakes."""
-    product = material.trim_kit.get(TrimCondition.EAVE_TOP)
+    product = kit_part(material, TrimCondition.EAVE_TOP)
     return product if soffit_receiver(product) else None
 
 
@@ -124,7 +123,7 @@ def exposed_wall_top_edges(model):
         z0 = member.z1_m
         z1 = member.z1_m if member.z1_end_m is None else member.z1_end_m
         condition = TrimCondition.RAKE_TOP if abs(z1-z0) > 1e-6 else TrimCondition.EAVE_TOP
-        product = material.trim_kit.get(condition, "")
+        product = kit_part(material, condition) or ""
         start = sum(a*b for a, b in zip(member.p0, face.d, strict=True))
         end = sum(a*b for a, b in zip(member.p1, face.d, strict=True))
         if end < start:
@@ -136,7 +135,7 @@ def exposed_wall_top_edges(model):
                 # rake, the receiver. An eave with no soffit keeps an empty (gap) edge.
                 soffit = _soffit_elevation(roof, face, start, end)
                 closure = (product if condition is TrimCondition.RAKE_TOP
-                           else material.trim_kit.get(TrimCondition.PANEL_TOP))
+                           else kit_part(material, TrimCondition.PANEL_TOP))
                 if closure is not None:  # else reported once, for the material
                     candidates.append(WallTopEdge(wall, roof, face, closure, condition,
                                                   start, end, z0, z1))
@@ -162,7 +161,7 @@ def exposed_wall_top_edges(model):
             tops = tuple(min(layer.band(wall)[1], body_top_at(wall, *point)) for point in points)
             condition = (TrimCondition.RAKE_TOP if abs(tops[1]-tops[0]) > 1e-6
                          else TrimCondition.EAVE_TOP)
-            product = material.trim_kit.get(condition, "")
+            product = kit_part(material, condition) or ""
             # The midpoint too: a level gable bottom meets the roof at both ends under a
             # standard heel (decision #108) and stands under the ridge between them.
             middle = (face.xy((face.lo + face.hi) / 2), (tops[0] + tops[1]) / 2)
@@ -204,7 +203,7 @@ def exposed_wall_top_edges(model):
                 soffit = _soffit_elevation(roof, face, a, b) if receiver else None
                 if soffit is not None:
                     closure = (product if condition is TrimCondition.RAKE_TOP
-                               else material.trim_kit.get(TrimCondition.PANEL_TOP))
+                               else kit_part(material, TrimCondition.PANEL_TOP))
                     if closure is not None:
                         candidates.append(WallTopEdge(wall, roof, face, closure,
                                                       condition, a, b, z_a + _CLOSURE_HEIGHT_M,
@@ -440,10 +439,9 @@ def resolve_wall_top_closures(model):
                 _append(model, edge, f"{tag}-{index+1}", edge.product, mesh, end-start,
                         round(stock/M_PER_IN, 6))
         else:
-            closure = RIB_CLOSURES.get(edge.product)
             skin = PANEL_PROFILES[_finish(model, edge.face.layer.material_ref)]
             mesh = _profile_closure_mesh(model, edge, skin,
-                                         outside=closure is None or closure.outside)
+                                         outside=RIB_CLOSURES[edge.product].outside)
             # Empty: no room under the eave, or the run lies under one rib crown.
             if mesh.positions:
                 _append(model, edge, tag, edge.product, mesh, edge.length_m)

@@ -8,9 +8,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from math import hypot, isfinite
 
-from typehaus.library.trim.catalog import PROFILES
-from typehaus.model.cladding_trim import TrimCondition
-from typehaus.resolve.metal_skin_profiles import METAL_PANEL_FINISHES
+from typehaus.library.trim.catalog import PROFILES, kit_part
+from typehaus.model.cladding_trim import METAL_PANEL_FINISHES, TrimCondition
 
 
 def is_window_head(product: str | None) -> bool:
@@ -85,7 +84,7 @@ def opening_trim(model, wall, condition: TrimCondition):
               if material.finish in METAL_PANEL_FINISHES}
     panel = next(panels[layer.material_ref] for layer in wall.layers
                  if layer.function == "cladding" and layer.material_ref in panels)
-    key = panel.trim_kit.get(condition)
+    key = kit_part(panel, condition)
     return (key, PROFILES[key]) if key else None
 
 

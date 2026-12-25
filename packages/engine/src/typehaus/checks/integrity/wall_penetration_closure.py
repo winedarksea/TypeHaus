@@ -241,7 +241,7 @@ def _flat_findings(model: Any, standard: Any, mount: Any, flats: _FlatCache,
 def _block_findings(model: Any, standard: Any, mount: Any,
                     tags: tuple[str, ...]) -> list[Finding]:
     """A device block: its head closed on a metal panel, its screws in a girt or stud."""
-    from typehaus.resolve.metal_skin_profiles import METAL_PANEL_FINISHES
+    from typehaus.model.cladding_trim import METAL_PANEL_FINISHES
     from typehaus.resolve.panel_flats import panel_profile
 
     wall = model.wall(mount.wall_tag)

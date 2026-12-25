@@ -2,6 +2,9 @@
 
 from enum import Enum
 
+#: The wall panels trimmed by an exposed-fastener kit (standing seam is a roof's, clipped).
+METAL_PANEL_FINISHES = frozenset({"ribbed-panel", "board-and-batten", "corrugated"})
+
 
 class TrimCondition(str, Enum):
     BASE = "base"

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 
-from typehaus.checks.integrity.cladding_kit_gaps import kit_gaps
+from typehaus.checks.integrity.cladding_kit_gaps import kit_gaps, unknown_parts
 from typehaus.checks.integrity.cladding_trim_runs import (
     along_extent,
     door_opening_trim,
@@ -14,7 +14,7 @@ from typehaus.checks.integrity.cladding_trim_runs import (
 )
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import failed, not_applicable, passed, unknown
-from typehaus.library.trim.catalog import soffit_receiver
+from typehaus.library.trim.catalog import kit_part, soffit_receiver
 from typehaus.model.cladding_trim import TrimCondition
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.cladding_trim.band_joint import authored_joints_m, band_joint
@@ -143,7 +143,7 @@ def _corner_kit(model, materials, wall_tag):
     wall = model.wall(wall_tag)
     for layer in (wall.layers if wall else ()):
         material = materials.get(layer.material_ref)
-        key = material.trim_kit.get(TrimCondition.OUTSIDE_CORNER) if material else None
+        key = kit_part(material, TrimCondition.OUTSIDE_CORNER)
         if layer.function == "cladding" and key:
             return key
     return None
@@ -274,8 +274,10 @@ def _panel_joints(ctx):
 def cladding_trim_coverage(ctx: CheckContext) -> list:
     model = ctx.model
     if not [wall for wall in model.walls if is_profiled_metal_wall(model, wall)]:
-        return [not_applicable(COVERAGE, "no profiled metal walls")]
+        return unknown_parts(model, COVERAGE) or [
+            not_applicable(COVERAGE, "no profiled metal walls")]
     pieces = _pieces(model)
     return [*_window_like(ctx, pieces), *_doors(ctx, pieces), *_bases(ctx, pieces),
             *_corners_and_ends(ctx, pieces), *_roof_edges(ctx), *_wall_tops(ctx, pieces),
-            *_panel_joints(ctx), *kit_gaps(model, COVERAGE)]
+            *_panel_joints(ctx), *kit_gaps(model, COVERAGE),
+            *unknown_parts(model, COVERAGE)]
