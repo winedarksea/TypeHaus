@@ -57,6 +57,7 @@ CONNECTOR_FASTENERS: dict[str, ConnectorFastening] = {
         "zmax", ((6, "SD10112", "header"), (4, "SD9112", "joist")), _RECORD),
     "LUC210Z": ConnectorFastening(
         "zmax", ((10, "SD10112", "header"), (6, "SD9112", "joist")), _RECORD),
+    "L70Z": ConnectorFastening("zmax", _pair(4, "SD9112", "joist", "rim"), _RECORD),
     "LUS26-2Z": ConnectorFastening(
         "zmax", ((4, HDG_16D, "header"), (4, HDG_16D, "joist")), _RECORD),
     "LUS210-3Z": ConnectorFastening(

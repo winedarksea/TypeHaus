@@ -44,6 +44,13 @@ there clears that stair's framing (`electrical.ceiling_can_framing`).
 (landing LVL, head block, foot ledgers), graded inside `structural.stair_stringer`; no carrier is UNKNOWN.
 A straight flight names its own: `Stair.head_ledger` / `foot_cleat` (#206, `straight_ends.py`).
 
+## Stair landing joists
+
+**A U-stair's landing joists hang on their rims.** `resolve/stairs/landing_joists.py` sets the stations
+(room for the last hanger; 2" apart back to back on a shared rim) and cuts each end to the rim's face;
+`joints/landing_hung.py` hangs it: LUC, or an L70Z in the corner where the member is deeper than the
+rim. A wall-fastened joist and an end on a post keep that. Graded in `structural.landing_rim_support`.
+
 ## Spiral stairs
 
 **A spiral stair is a bought kit off one `SpiralSpec`** (decision #177, `Stair.layout="spiral"`):

@@ -4,7 +4,7 @@
 **Trade:** Framing  
 **Engine:** 0.1.2  
 **Model hash:** 834bcb4e0866734d  
-**Lines:** 281
+**Lines:** 290
 
 Sticks by size with piece counts, sheet goods by the sheet, the structural hardware, any decks and their boards, and the tape on every member top. Trusses and engineered wood are called out by the profile. Set the windows and exterior doors (supplied under Windows and doors).
 
@@ -191,6 +191,8 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | IUS3.56/11.88 face-mount hanger, 3-1/2" x 11-7/8" (IUS3.56/11.88:modeled connector) | 2 | ea |  | building |
 | KBS1Z knee-brace / beam strap (ZMAX) (KBS1Z:beam on post) | 1 | ea |  | building |
 | KBS1Z knee-brace stabilizer (ZMAX), two per brace end (KBS1Z:slat brace connector) | 8 | ea |  | main |
+| L70Z reinforcing angle, 7 in (ZMAX), landing edge to rim (L70Z:hung framing) | 1 | ea |  | building |
+| L70Z reinforcing angle, 7 in (ZMAX), landing edge to rim (L70Z:hung framing) | 1 | ea |  | building |
 | 3/4 in HDG hex lag screw with washer (LAG-34X5-HDG:connector site bolts) | 2 | ea |  | building |
 | LS30 skewable angle, gable-end stud to rafter (LS30:gable end wall) | 22 | ea |  | building |
 | LS30Z skewable angle, diaphragm blocking end (LS30Z:diaphragm blocking end angles) | 32 | ea |  | building |
@@ -205,6 +207,13 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | LTP4 lateral tie plate (LTP4:modeled connector) | 7 | ea |  | building |
 | LTP4 lateral tie plate (LTP4:wall on floor band) | 183 | ea |  | building |
 | LTP4Z lateral tie plate (ZMAX) (LTP4Z:modeled connector) | 7 | ea |  | building |
+| LUC26Z concealed-flange face-mount hanger, 2x6/2x8 (ZMAX) (LUC26Z:hung framing) | 3 | ea |  | building |
+| LUC26Z concealed-flange face-mount hanger, 2x6/2x8 (ZMAX) (LUC26Z:hung framing) | 3 | ea |  | building |
+| LUC26Z concealed-flange face-mount hanger, 2x6/2x8 (ZMAX) (LUC26Z:hung framing) | 4 | ea |  | building |
+| LUC26Z concealed-flange face-mount hanger, 2x6/2x8 (ZMAX) (LUC26Z:hung framing) | 3 | ea |  | building |
+| LUC26Z concealed-flange face-mount hanger, 2x6/2x8 (ZMAX) (LUC26Z:hung framing) | 4 | ea |  | building |
+| LUC26Z concealed-flange face-mount hanger, 2x6/2x8 (ZMAX) (LUC26Z:hung framing) | 2 | ea |  | building |
+| LUC26Z concealed-flange face-mount hanger, 2x6/2x8 (ZMAX) (LUC26Z:hung framing) | 3 | ea |  | building |
 | LUC26Z concealed-flange face-mount hanger, 2x6/2x8 (ZMAX) (LUC26Z:hung framing) | 4 | ea |  | building |
 | LUC26Z concealed-flange face-mount hanger, 2x6/2x8 (ZMAX) (LUC26Z:hung framing) | 3 | ea |  | building |
 | LUS210-3Z face-mount hanger, triple 2x10/2x12 (ZMAX) (LUS210-3Z:hung framing) | 2 | ea |  | building |
@@ -233,8 +242,8 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | 10d common ring-shank nail, 0.148in x 3in, Type 304 (S10ACN:treated framing nails (allowance)) | 848 | ea |  | building |
 | 8d common ring-shank nail, 0.131in x 2.5in, Type 304 (S8ACN:sheathing nails) | 70 | ea |  | building |
 | HDG steel U-saddle on a 4 1/2 in (3-ply 2x) joist line, two 5/8 in through-bolts (SADDLE-4.5-2x58-HDG:suspension anchor) | 4 | ea |  | basement |
-| Strong-Drive SD connector screw, #10 x 1-1/2in (SD10112:connector fasteners) | 42 | ea |  | building |
-| Strong-Drive SD connector screw, #9 x 1-1/2in (SD9112:connector fasteners) | 1,540 | ea |  | building |
+| Strong-Drive SD connector screw, #10 x 1-1/2in (SD10112:connector fasteners) | 174 | ea |  | building |
+| Strong-Drive SD connector screw, #9 x 1-1/2in (SD9112:connector fasteners) | 1,644 | ea |  | building |
 | Strong-Drive SDPW DEFLECTOR screw (0.195 in shank) (SDPW19600:partition top plate, blocking between parallel members) | 167 | ea |  | building |
 | Strong-Drive SDPW DEFLECTOR screw (0.195 in shank) (SDPW19600:partition top plate, perpendicular framing above) | 84 | ea |  | building |
 | Strong-Drive SDPW DEFLECTOR screw (0.195 in shank) (SDPW19600:partition top plate, perpendicular framing above) | 9 | ea |  | building |
@@ -522,6 +531,8 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | IUS3.56/11.88 face-mount hanger, 3-1/2" x 11-7/8" (IUS3.56/11.88:modeled connector) | — |
 | KBS1Z knee-brace / beam strap (ZMAX) (KBS1Z:beam on post) | — |
 | KBS1Z knee-brace stabilizer (ZMAX), two per brace end (KBS1Z:slat brace connector) | SB-BW-BAND |
+| L70Z reinforcing angle, 7 in (ZMAX), landing edge to rim (L70Z:hung framing) | — |
+| L70Z reinforcing angle, 7 in (ZMAX), landing edge to rim (L70Z:hung framing) | — |
 | 3/4 in HDG hex lag screw with washer (LAG-34X5-HDG:connector site bolts) | — |
 | LS30 skewable angle, gable-end stud to rafter (LS30:gable end wall) | — |
 | LS30Z skewable angle, diaphragm blocking end (LS30Z:diaphragm blocking end angles) | — |
@@ -536,6 +547,13 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | LTP4 lateral tie plate (LTP4:modeled connector) | — |
 | LTP4 lateral tie plate (LTP4:wall on floor band) | — |
 | LTP4Z lateral tie plate (ZMAX) (LTP4Z:modeled connector) | — |
+| LUC26Z concealed-flange face-mount hanger, 2x6/2x8 (ZMAX) (LUC26Z:hung framing) | — |
+| LUC26Z concealed-flange face-mount hanger, 2x6/2x8 (ZMAX) (LUC26Z:hung framing) | — |
+| LUC26Z concealed-flange face-mount hanger, 2x6/2x8 (ZMAX) (LUC26Z:hung framing) | — |
+| LUC26Z concealed-flange face-mount hanger, 2x6/2x8 (ZMAX) (LUC26Z:hung framing) | — |
+| LUC26Z concealed-flange face-mount hanger, 2x6/2x8 (ZMAX) (LUC26Z:hung framing) | — |
+| LUC26Z concealed-flange face-mount hanger, 2x6/2x8 (ZMAX) (LUC26Z:hung framing) | — |
+| LUC26Z concealed-flange face-mount hanger, 2x6/2x8 (ZMAX) (LUC26Z:hung framing) | — |
 | LUC26Z concealed-flange face-mount hanger, 2x6/2x8 (ZMAX) (LUC26Z:hung framing) | — |
 | LUC26Z concealed-flange face-mount hanger, 2x6/2x8 (ZMAX) (LUC26Z:hung framing) | — |
 | LUS210-3Z face-mount hanger, triple 2x10/2x12 (ZMAX) (LUS210-3Z:hung framing) | — |

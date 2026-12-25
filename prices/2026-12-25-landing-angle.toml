@@ -1,0 +1,7 @@
+[sheet]
+kind = "retail"
+date = 2026-12-25
+place = "US"
+
+[hardware]
+"L70Z" = { material = { low = 3.3, high = 7.85 }, seller = "Gap Power; Zoro", note = "7 in. reinforcing angle, ZMAX, each, without screws. Both prices from search listings; the pages were not opened. Home Depot listed $4.77 the same day." }

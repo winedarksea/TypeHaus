@@ -4,14 +4,23 @@ The A35 as a joist-to-sill or block-to-sill tie (C-C-2026 A35 installation "jois
 the strip's width runs along the face, and its length folds half up the face and half
 across the sill top. ``ties._angle_tie`` keeps the upright post-to-beam frame the authored
 angles use. Heights come from the sill return under the tie, never from authored values.
+A landing's edge angle stands upright instead, in the corner of its joist and rim.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 
-from typehaus.hardware.catalog import ROLE_SILL_TIE, ROLE_WALL_TOP_TIE
-from typehaus.hardware.connector_dimensions import FRAMING_ANGLES, STEEL_GAUGE_THICKNESS_IN
+from typehaus.hardware.catalog import (
+    ROLE_LANDING_EDGE_ANGLE,
+    ROLE_SILL_TIE,
+    ROLE_WALL_TOP_TIE,
+)
+from typehaus.hardware.connector_dimensions import (
+    FRAMING_ANGLES,
+    HEAVY_ANGLES,
+    STEEL_GAUGE_THICKNESS_IN,
+)
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.connector_geometry.mesh import box_mesh, combine_meshes, transform_mesh
 from typehaus.resolve.geometry_ir import GMesh
@@ -36,7 +45,8 @@ def plate_angle_dims(part: str) -> PlateAngle | None:
 
 
 def is_plate_angle(joint, part: str) -> bool:
-    return joint.role in (ROLE_WALL_TOP_TIE, ROLE_SILL_TIE) and plate_angle_dims(part) is not None
+    return joint.role == ROLE_LANDING_EDGE_ANGLE or (
+        joint.role in (ROLE_WALL_TOP_TIE, ROLE_SILL_TIE) and plate_angle_dims(part) is not None)
 
 
 def plate_angle_mesh(dims: PlateAngle, centre, inward, z_m: float) -> GMesh:
@@ -89,6 +99,8 @@ def plate_angle_body(index, joint) -> GMesh | None:
     """The tie at a wall-top station or a joist end, on its face and the sill top."""
     from typehaus.joints.wall_top import edge_face, sill_top_z
 
+    if joint.role == ROLE_LANDING_EDGE_ANGLE:
+        return _edge_angle_body(index, joint)
     dims = plate_angle_dims(joint.part)
     wall = index.model.wall(joint.members[0]) if joint.members else None
     floor = index.hosts.get(joint.members[1]) if len(joint.members) > 1 else None
@@ -108,3 +120,24 @@ def plate_angle_body(index, joint) -> GMesh | None:
     probe = (centre[0] + inward[0] * dims.leg_m / 2, centre[1] + inward[1] * dims.leg_m / 2)
     z_m = sill_top_z(index.model, probe, top, _returns(index))
     return plate_angle_mesh(dims, centre, inward, joint.z_m if z_m is None else z_m)
+
+
+def _edge_angle_body(index, joint) -> GMesh | None:
+    """The angle upright in the joist's corner, on the side the rim runs on past: its wide leg
+    out along the joist, centred on the rim's depth."""
+    from typehaus.resolve.connector_geometry.bases_caps import base_cap_mesh
+
+    rim, body = index.members.get(joint.members[0]), base_cap_mesh(joint.part)
+    if rim is None or body is None:
+        return None
+    out = joint.outward_xy
+    middle = [(rim.p0[i] + rim.p1[i]) / 2 - joint.point[i] for i in (0, 1)]
+    side = (-out[1], out[0])
+    if middle[0] * side[0] + middle[1] * side[1] < 0:
+        side = (out[1], -out[0])
+    t = STEEL_GAUGE_THICKNESS_IN[HEAVY_ANGLES[joint.part.removesuffix("Z")].gauge] * M_PER_IN
+    off = joint.member_width_m / 2 + t
+    return transform_mesh(
+        body, origin_m=(joint.point[0] + side[0] * off + out[0] * t,
+                        joint.point[1] + side[1] * off + out[1] * t, (rim.z0_m + rim.z1_m) / 2),
+        x_axis=(0.0, 0.0, 1.0), y_axis=(*out, 0.0), z_axis=(*side, 0.0))

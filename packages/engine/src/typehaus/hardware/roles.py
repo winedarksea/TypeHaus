@@ -61,6 +61,9 @@ ROLE_CONCRETE_FACE_MOUNT_HANGER = "concrete_face_mount_hanger"
 # A sawn member hung on a narrow carrier's face (a 4x4 post): the flanges turn in, inside the
 # seat width, so the part fits a face no wider than the member (LUC, C-C-2026 p. 110).
 ROLE_CONCEALED_FLANGE_HANGER = "concealed_flange_hanger"
+# An angle in the corner where a landing's edge member meets a rim it hangs below: a hanger's
+# flanges would hang under the rim (Simpson L, C-C-2026 p. 313, "Typical L50 Installation").
+ROLE_LANDING_EDGE_ANGLE = "landing_edge_angle"
 #: The roles whose part is a seat for a joist, rafter or beam end.
 HANGER_ROLES = frozenset({
     ROLE_SLOPED_JOIST_HANGER, ROLE_FACE_MOUNT_JOIST_HANGER, ROLE_IJOIST_FACE_MOUNT_HANGER,

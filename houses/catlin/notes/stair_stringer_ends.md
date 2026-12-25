@@ -86,5 +86,3 @@ stays open; the block's nailing into a truss chord is this note's reading of ite
 
 - The wall-held stringers' own ends: no end carrier. Their ledger and the partition spacers' screws
   hold them (`stair_skirt_basis.md` §6).
-- The landing LVL's wall-side end frames into a rim end-on, ungraded, like every other landing
-  joist (`stair_landing_post_hangers.md`, Open).

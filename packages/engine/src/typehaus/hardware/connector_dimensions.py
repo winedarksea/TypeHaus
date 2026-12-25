@@ -189,6 +189,7 @@ class HeavyAngleDimensions:
 # either leg width.
 HEAVY_ANGLES = {
     "L50": HeavyAngleDimensions(5.0, 2.375, 1.375, 16),
+    "L70": HeavyAngleDimensions(7.0, 2.375, 1.375, 16),
     "HL33": HeavyAngleDimensions(2.5, 3.25, 3.25, 7),
     "HL35": HeavyAngleDimensions(5.0, 3.25, 3.25, 7),
     # C-C-2024 p. 303: 3 ga, 4-1/4" legs, 3" long.

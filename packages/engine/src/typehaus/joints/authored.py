@@ -106,8 +106,8 @@ def hanger_part(connection, specs: dict[tuple[str, str], str], plan=None):
     """``(role, catalog item, part number)`` for one hung end.
 
     An authored spec for its (carrier, floor) wins and bills under its own catalog role.
-    Otherwise the derived family: LSCZ for a stair stringer, LSSR sloped, IUS/THA for an
-    I-joist/floor-truss end, LUS/LUSZ level by the carrier's treatment.
+    Otherwise the derived family: LUC for landing framing, LSCZ for a stair stringer, LSSR
+    sloped, IUS/THA for an I-joist/floor-truss end, LUS/LUSZ level by the carrier's treatment.
     """
     from typehaus.hardware.catalog import (
         EXPOSURE_DRY,
@@ -116,6 +116,7 @@ def hanger_part(connection, specs: dict[tuple[str, str], str], plan=None):
         ROLE_FACE_MOUNT_JOIST_HANGER,
         ROLE_FLOOR_TRUSS_HANGER,
         ROLE_IJOIST_FACE_MOUNT_HANGER,
+        ROLE_LANDING_EDGE_ANGLE,
         ROLE_SCL_FACE_MOUNT_HANGER,
         ROLE_SLOPED_JOIST_HANGER,
         ROLE_STAIR_STRINGER_CONNECTOR,
@@ -135,8 +136,13 @@ def hanger_part(connection, specs: dict[tuple[str, str], str], plan=None):
                               f"{connection.member_floor} is not in the hardware catalog")
         swapped = item is not hardware_by_model(authored, plan)
         return item.role, item, item.model if swapped else authored
-    if connection.carrier_category == "column":
-        # A post face is no wider than the hanger's flanges: the concealed-flange part.
+    on_rim = (connection.carrier_category == "landing_framing"
+              and connection.member_category == "landing_framing")
+    if on_rim and connection.seat_z_m < connection.carrier_soffit_m - M_PER_IN / 8:
+        item = hardware_for_role(ROLE_LANDING_EDGE_ANGLE, plan=plan)
+        return ROLE_LANDING_EDGE_ANGLE, item, item.model
+    if on_rim or connection.carrier_category == "column":
+        # A post face or a rim's end is no wider than the hanger's flanges: the concealed part.
         item, part = _sized_in_role(ROLE_CONCEALED_FLANGE_HANGER, connection.member_profile,
                                     plan=plan)
         return ROLE_CONCEALED_FLANGE_HANGER, item, part

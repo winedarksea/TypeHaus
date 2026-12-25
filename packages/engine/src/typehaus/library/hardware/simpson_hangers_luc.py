@@ -20,6 +20,7 @@ from __future__ import annotations
 
 from typehaus.hardware.catalog import (
     ROLE_CONCEALED_FLANGE_HANGER,
+    ROLE_LANDING_EDGE_ANGLE,
     AllowableLoads,
     StructuralHardware,
 )
@@ -91,5 +92,28 @@ HUCQ181_11_CONCEALED_HANGER = StructuralHardware(
                   "- I-Joists, Glulam and SCL\" p. 158, HUCQ1.81/11-SDS row: uplift (160) 1,310, "
                   "SPF/HF floor (100) 1,800, snow (115) 2,070, roof (125) 2,250 lb. DF/SP: "
                   "2,500 / 2,875 / 3,125"),
+    ),
+)
+
+#: The same LVL edge's other end, on a 2x8 rim it hangs 4 5/8" below: no hanger that deep has
+#: a header to be fastened to there.
+L70Z_LANDING_EDGE_ANGLE = StructuralHardware(
+    tag="simpson-l70z-landing-edge-angle",
+    name="L70Z reinforcing angle, 7 in (ZMAX), landing edge to rim",
+    role=ROLE_LANDING_EDGE_ANGLE,
+    manufacturer=_SIMPSON,
+    model="L70Z",
+    source="Simpson Strong-Tie L70Z — 16 ga, L 7\", legs 2-3/8\" (into the joist) x 1-3/8\" "
+           "(C-C-2026 p. 313); one in the corner, as its \"Typical L50 Installation\" is drawn",
+    allowable=AllowableLoads(
+        download_lb=415.0,
+        lateral_f2_lb=415.0,
+        load_duration_factor=1.0,
+        species="SPF/HF joist and rim",
+        fasteners="(8) SD9112, four per leg (p. 313 fn. 6: same load as the 0.148 x 1-1/2 nail)",
+        citation=("Simpson Strong-Tie Wood Construction Connectors C-C-2026, \"L/LS/GA\" p. 313, "
+                  "L70 row, F1 and F2: SPF/HF floor (100) 415, snow (115) 475, roof (125) 510 lb. "
+                  "DF/SP: 485 / 550 / 595. download_lb is F1, drawn vertical at a joist end. Fn. "
+                  "4: both sides for F2 both ways"),
     ),
 )

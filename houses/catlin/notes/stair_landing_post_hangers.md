@@ -1,12 +1,14 @@
-# ST-B2M landing framing on the well posts (2026-11-20)
+# Landing framing on the well posts and the rims (2026-11-20)
 
-Hand check for `resolve/stairs/post_cuts.py`, `joints/column_hung.py` and
-`structural.landing_rim_support`. Owner-approved: a landing rim meeting an authored column
+Hand check for `resolve/stairs/post_cuts.py`, `resolve/stairs/landing_joists.py`,
+`joints/column_hung.py`, `joints/landing_hung.py` and `structural.landing_rim_support`. Owner-approved: a landing rim meeting an authored column
 stops at its faces and hangs there; a rim running past a column is split at the faces.
 
 > **2026-12-24:** `landing-joist-lower-000` is a 1 3/4 x 11 7/8 LVL (the lower flight hangs on it,
-> `stair_stringer_ends.md`) on a **HUCQ1.81/11-SDS**, so seven LUC26Z, not eight. §3 and §4 end with
-> its numbers.
+> `stair_stringer_ends.md`) on a **HUCQ1.81/11-SDS**, so seven LUC26Z on the posts, not eight.
+>
+> **2026-12-25:** every landing joist stops at its rim's face and hangs there: §8. The joists are
+> shorter, so §4's loads are reworked.
 
 ## 1. What the columns are
 
@@ -30,8 +32,8 @@ Now (each piece hung at a post face on an LUC26Z):
 |---|---|---|
 | landing-rim-lower-0-seg0, -upper-1-seg0 | y 375.875..382.375 (6.5") | SS north face / S south face |
 | landing-rim-lower-0-seg1, -upper-1-seg1 | y 385.875..423.25 (37.375") | S north face / frames into `landing-joist-*-004` (hung on W-B-N2) |
-| landing-joist-lower-000 | x 169.75..212.75 (43") | SS east face / W-B-CN rim |
-| landing-joist-upper-000 | x 123.25..166.25 (43") | W-B-STR rim / SS west face |
+| landing-joist-lower-000 | x 169.75..211.25 (41.5") | SS east face / W-B-CN rim's face |
+| landing-joist-upper-000 | x 124.75..166.25 (41.5") | W-B-STR rim's face / SS west face |
 
 Eight LUC26Z: four on SS, four on S. The seg0 pieces are the slot's stud seats
 (`well_wall.py` cuts the slot studs round them).
@@ -63,33 +65,31 @@ screws reach 1 3/4" into SS; drive them clear of the rim hanger's on the north f
 
 ## 4. Loads (D 12 + L 40 = 52 psf, `stair_stringers.py`'s basis)
 
-**Rim seg1 at S.** Run 37.375" (y 385.875..423.25). Joists 001/002/003 (44.75" = 3.729')
-frame into it at y 389.375 / 405.375 / 421.375. Their tributaries are 15.625 / 16.0 / 8.94"
-(half the gap each side: 001-002 is 16", 000-001 is 15.25", 003-004 is 1.875"). End reactions
-are 52 x (15.625/12) x 3.729 / 2 = 126.2, then 129.3 and 72.2 lb. Lever to S's face:
-1 - 3.5/37.375 = 0.906, 1 - 19.5/37.375 = 0.478, 1 - 35.5/37.375 = 0.050, giving
-114.4 + 61.8 + 3.6 = **179.9 lb** vs 610: **0.29**. Smearing half the joist length along the
-rim (52 x 1.865 x 3.115 / 2 = 151 lb) under-reads it, because joist 001 lands 3 1/2" off the
-post. The check takes the larger of the two.
+**Rim seg1 at S.** Run 37.375" (y 385.875..423.25). Joists 001/002/003 (42.5" = 3.542' between
+rim faces) hang on it at y 389.375 / 405.375 / 414.313. Their tributaries are 15.56 / 12.47 / 8.94"
+(half the gap each side: 15.125, 16, 8.94, 8.94"). End reactions are 52 x (15.56/12) x 3.542 / 2 =
+119.4, then 95.7 and 68.6 lb. Lever to S's face: 1 - 3.5/37.375 = 0.906, 1 - 19.5/37.375 = 0.478,
+1 - 28.44/37.375 = 0.239, giving 108.2 + 45.8 + 16.4 = 170.4 lb. The deck over the rim itself is
+52 x 0.125 x 3.115 / 2 = 10.1 lb: **181 lb** vs 610, **0.30**. Smearing half the joist length along
+the rim under-reads it, because joist 001 lands 3 1/2" off the post. The check takes the larger.
 
 **Rim seg0.** No joist lands on its 6.5" run. The smeared strip is kept as a floor:
-52 x 1.865 x 0.542 / 2 = **26 lb** (0.04).
+52 x 1.865 x 0.542 / 2 = **26 lb** (0.04), on half the longest joist, 004's 44.75".
 
-**joist-lower-000 at SS.** Joist 43" (3.583'); tributary 15.26"/2 + 3/4" = 8.38" (0.698'):
-uniform end = 52 x 0.698 x 3.583 / 2 = 65.1 lb. The lower flight's three stringer heads
-(x 171 / 191.5 / 212", 60" run) bear on it: tributaries 11.0 / 20.5 / 11.0" (midpoints,
-outer faces), so 52 x (11.0/12) x 5 / 2 = 119.2, 222.1, 119.2 lb. Lever to the SS end
-(x 169.75): 0.971, 0.494, 0.017 -> 115.7 + 109.7 + 2.1 = 227.5 lb. Total **292.6 lb** vs
-610: **0.48** (governs). `joist-upper-000` is the mirror (upper flight feet): 292.6 lb.
+**joist-lower-000 (the LVL).** 41.5" (3.458'); tributary 15.125"/2 + 7/8" = 8.44": uniform end
+52 x 0.703 x 3.458 / 2 = 63.2 lb. The lower flight's heads bear on it at x 172.5 / 191.5 / 212":
+129.4, 217.5 and 119.2 lb.
+- SS end (x 169.75): levers 0.934, 0.476, 0: 120.8 + 103.5 + 63.2 = **288 lb** vs 1,800: 0.16.
+- Wall end (x 211.25): 0.066, 0.524, 0.982: 8.6 + 114.0 + 117.0 + 63.2 = **303 lb**. The stringer at
+  212" is held along W-B-CN; its head is counted here all the same.
 
-**Since 2026-12-24** the inner stringer is at x 172.5 and the free ends are longer. LVL: tributary
-15.125"/2 + 7/8" = 8.44", uniform 65.5 lb; heads 129.4 x 0.936 + 217.5 x 0.494 + 2.1 = 230.7 lb;
-total **296 lb** vs 1,800: 0.16. `joist-upper-000`: 65.1 + 122.4 x 0.971 + 228.1 x 0.494 + 2.1 =
-**299 lb** vs 610: **0.49** (governs). SS now carries 647 lb.
+**joist-upper-000 (2x8).** Tributary 15.25"/2 + 3/4" = 8.375": uniform 62.7 lb. Feet at x 165 /
+144.5 / 124": 122.4, 228.1, 119.2 lb. SS end 118.7 + 108.5 + 62.7 = **290 lb** vs 610: 0.48. Wall end
+3.7 + 119.6 + 117.0 + 62.7 = **303 lb**: **0.50** (governs the LUC26Z).
 
-The check prints 296 / 299 / 180 / 179 / 26 lb. Uplift: none (no net upward load on a stair landing).
-Per post, at 52 psf: SS carries 293 + 293 + 26 + 26 = 638 lb, S carries 26 + 26 + 180 + 180 =
-412 lb (`stairwell_post_pad.md` §2 takes these at 55 psf).
+Uplift: none (no net upward load on a stair landing). Per post, at 52 psf: SS carries 288 + 290 +
+26 + 26 = 630 lb, S carries 26 + 26 + 181 + 181 = 414 lb. `stairwell_post_pad.md` §2 keeps the
+earlier 647 + 412 lb, 15 lb more, at 55 psf.
 
 ## 5. Rim ends elsewhere
 
@@ -129,13 +129,49 @@ lip each). It also notches each landing deck round a post standing through it (t
 `plan_outline`; a post wholly inside a deck would need a hole and is left alone). Nothing of
 ST-B2M overlaps either post now.
 
+## 8. Joists into the rims (2026-12-25)
+
+IRC R502.6 wants 1 1/2" of bearing or a joist hanger, and a landing joist frames end-on into a rim.
+Each is now cut to the rim's near face and hangs there, in every house with a U-stair landing.
+Joists fastened along a wall (ST-B2M's 004, ST-M2S's 003) and ends with 1 1/2" on a landing post stay.
+
+**The part is the LUC26Z of §3**, screws and all. An LUS28 on a single 2x is cut to 0.77 of its load
+(C-C-2026 p. 112), and its outside flanges meet the post hangers. The header screws are 1 1/2" long in
+a 1 1/2" rim.
+
+**Two stations moved so the hangers go in.**
+- ST-B2M joist 003 stood 3/8" from the wall joist 004: no room to screw its hanger. It stands
+  halfway between 002 and 004 (y 414.31).
+- ST-M2S's halves hang on opposite faces of one 2x8. At one station the screws would meet, so the
+  upper half's joists stand 2" south of the lower half's (y 397.125 / 413.125).
+
+**The LVL's wall end.** It is 11 7/8" deep on a 7 1/4" rim, so a hanger's flanges would hang under
+the rim. One **L70Z** goes upright in the corner instead, on the landing side: 16 ga, 7" long, wide
+leg on the LVL, (8) SD9112. C-C-2026 p. 313, L70, SPF/HF floor (100): F1 **415 lb**, drawn there as the
+vertical load at a joist end; fn. 6 gives the SD9112 the nail's load. Seven inches fit the 7 1/4" rim.
+The HUCQ or the slotted post at its other end keeps the LVL from rolling.
+
+| Worst end | Load | Part | Ratio |
+|---|---|---|---|
+| ST-B2M interior joist 001: 15.56" x 3.542' | 119 lb | LUC26Z, 610 | 0.20 |
+| ST-B2M upper-000, wall end (§4) | 303 lb | LUC26Z, 610 | 0.50 |
+| ST-B2M LVL, wall end (§4) | 303 lb | L70Z, 415 | **0.73** |
+| ST-M2S upper-000, wall end | 340 lb | LUC26Z, 610 | 0.56 |
+| ST-M2S LVL, wall end | 351 lb | L70Z, 415 | **0.85** |
+
+ST-M2S by hand, both 43.31" (3.609') long. LVL: uniform 52 x 0.703 x 3.609 / 2 = 66.0 lb; heads at
+x 171.69 / 191.47 / 211": 137.1 x 0.087 + 253.3 x 0.543 + 136.1 x 0.994 = 284.8; **351 lb**. 2x8:
+52 x 0.615 x 3.609 / 2 = 57.7; feet at x 162.19 / 144.41 / 124.88": 146.3 x 0.133 + 234.5 x 0.543 +
+136.1 x 0.994 = 282.1; **340 lb**.
+
+Count: ST-B2M 13 LUC26Z + 1 L70Z, ST-M2S 9 + 1. With §2's seven, 29 LUC26Z in the house. The check is
+`structural.landing_rim_support`; a profile or part with no published row is UNKNOWN.
+
 ## Open
 
-- **Joists into rims take no hanger.** Every landing joist frames into a rim (or the rim on a
-  wall face) end-on, with no hanger and no ledger strip. IRC R502.6 / R502.6.2 ask for one of
-  the two. Nothing grades or bills it. The u_split layout runs joists to the rim centrelines,
-  so deriving the hangers means trimming the joists first.
 - **Rim-on-wall fastening is ungraded.** The rim on a framed wall face is the ledger. Its
   nails/screws into the studs have no catalogued part or published capacity here. The old
   2x10 board was billed as one LUS each (a proxy, not its fastening), and that proxy left
   with it.
+- **A rim's far end on the end joist.** At W-B-N2 and W-M-N2 the partition rims butt the end joist
+  fastened along the wall, with no hanger. The check passes that corner as framed in.

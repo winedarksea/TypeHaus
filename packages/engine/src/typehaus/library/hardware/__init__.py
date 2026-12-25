@@ -122,6 +122,7 @@ from typehaus.library.hardware.simpson_hangers_hu import (
 from typehaus.library.hardware.simpson_hangers_lru import LRU_RAFTER_HANGERS
 from typehaus.library.hardware.simpson_hangers_luc import (
     HUCQ181_11_CONCEALED_HANGER,
+    L70Z_LANDING_EDGE_ANGLE,
     LUC26Z_CONCEALED_HANGER,
     LUC210Z_CONCEALED_HANGER,
 )
@@ -201,6 +202,7 @@ STRUCTURAL_HARDWARE: tuple = (
     HUCQ181_11_CONCEALED_HANGER,
     LUC26Z_CONCEALED_HANGER,
     LUC210Z_CONCEALED_HANGER,
+    L70Z_LANDING_EDGE_ANGLE,
     IUS_FACE_MOUNT_HANGER,
     IUS237_TJI230_HANGER,
     HHUS410_SCL_FACE_MOUNT_HANGER,
