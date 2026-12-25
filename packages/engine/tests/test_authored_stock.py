@@ -15,12 +15,19 @@ from typehaus.model import (
     RoofFramingStandard,
     RoofingStandard,
     StairFramingStandard,
+    TrimStandard,
+    Window,
+    WindowCasing,
+    WindowType,
+    from_node,
+    ft,
     inch,
     pt,
 )
 from typehaus.model.spatial import Stair
 from typehaus.resolve.framing.roof import _shallow_closure
 from typehaus.resolve.framing.roof_ridge_closure import RIDGE_CLOSURE_CONNECTION
+from typehaus.resolve.geometry_openings import opening_parts
 from typehaus.resolve.stairs.common import _well_partition_m
 from typehaus.resolve.stairs.u_split import _u_split_landing_members
 
@@ -92,3 +99,28 @@ def test_a_metal_roofs_formed_trim_is_the_houses() -> None:
                            formed_trim=FormedRoofTrim(ridge_half_width=inch(9)))
     assert cap_width() == pytest.approx(inch(12).meters)
     assert cap_width(trim) == pytest.approx(inch(18).meters)
+
+
+def test_a_window_casing_is_the_types_then_the_houses() -> None:
+    clad = Layer(name="siding", material_ref="wood", thickness=inch(0.75),
+                 function=LayerFunction.CLADDING)
+    wall = STUD_WALL.model_copy(update={"layers": (*STUD_WALL.layers, clad)})
+
+    def casing(house, own=None):
+        kind = WindowType(tag="WT", width=ft(3), height=ft(4), exterior_casing=own)
+        trim = TrimStandard(uid="TST0000001", tag="T", material_ref="wood", thickness=inch(0.75),
+                            base_height=inch(3), casing_width=inch(3), reveal=inch(0.25),
+                            jamb_allowance=inch(1), min_leg_width=inch(1), window_casing=house)
+        window = Window(uid="WIN0000001", tag="W", host="W-1", type_ref="WT",
+                        position=from_node("N-1", ft(5)), sill_height=ft(3))
+        model = resolved(box_plan(window, trim, library=box_library(
+            assemblies=(wall,), window_types=(kind,))))
+        host = next(w for w in model.walls if w.tag == "W-1")
+        parts = opening_parts(host, model.openings[0], None)
+        return next((len(p.solids) for p in parts if p.key == "exterior_trim"), 0), \
+            model.openings[0].casing_width_m
+
+    wide = WindowCasing(width=inch(3.5), depth=inch(1))
+    assert casing(WindowCasing()) == (4, pytest.approx(0.032))
+    assert casing(wide) == (4, pytest.approx(inch(3.5).meters))
+    assert casing(wide, WindowCasing(applied=False)) == (0, 0.0)

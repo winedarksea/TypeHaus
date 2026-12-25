@@ -53,10 +53,6 @@ from typehaus.emit.draw.scene import IRNode
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.flashing_config import FLASHING
 from typehaus.resolve.framing.truss_common import BUCK_THICKNESS_IN
-from typehaus.resolve.geometry_openings import (
-    _WINDOW_TRIM_FACE_WIDTH_M,
-    _WINDOW_TRIM_PROUD_DEPTH_M,
-)
 from typehaus.resolve.geometry_slice import CutPlane, slice_solid
 from typehaus.resolve.opening_flashing import (
     head_flashing_section,
@@ -98,7 +94,7 @@ def _raccoon_nodes(sheath_u, mount_u, edge_z, z_sign, wrap: bool) -> list[IRNode
 
 def _drip_throw_in(opening) -> float:
     """How far the head drip stands past the cladding: clear of a window's casing face."""
-    proud = _WINDOW_TRIM_PROUD_DEPTH_M if opening.kind == "window" else 0.0
+    proud = opening.casing_proud_m if opening.kind == "window" else 0.0
     return _in(proud + FLASHING.head_projection_m)
 
 
@@ -205,7 +201,7 @@ def window_head_jamb_sill(model, wall, opening, crop, direction, station) -> lis
             nodes += flashing_nodes([(back, head_z), (sheath_out, head_z),
                                      (sheath_out, head_z + _in(FLASHING.perimeter_lap_m))],
                                     tag="opening-perimeter-membrane")
-        casing = _in(_WINDOW_TRIM_FACE_WIDTH_M) if opening.kind == "window" else 0.0
+        casing = _in(opening.casing_width_m) if opening.kind == "window" else 0.0
         resolved = _resolved_head(model, wall, opening, sheath_out, out_sign)
         nodes += resolved
         if not resolved and not _head_is_trimmed(profiles, sill_z, head_z):
@@ -296,7 +292,7 @@ def outie_window_truss(model, wall, opening, crop, direction, station) -> list[I
     nodes: list[IRNode] = _trim_nodes(profiles)
     if _in_crop_z(head_z, crop):
         blocking_in = _blocking_in(model, wall, cfg)
-        casing = _in(_WINDOW_TRIM_FACE_WIDTH_M) if opening.kind == "window" else 0.0
+        casing = _in(opening.casing_width_m) if opening.kind == "window" else 0.0
         seat = head_z + max(blocking_in, casing)
         if not _head_is_trimmed(profiles, sill_z, head_z):
             nodes += flashing_nodes(_head_path(foam_face, seat, (clad_out - foam_face)

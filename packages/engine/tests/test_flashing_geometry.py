@@ -173,15 +173,13 @@ def test_a_door_pan_on_an_outie_wall_discharges_past_the_cladding():
 
 
 def test_head_flashing_covers_the_casing_where_there_is_no_head_course():
-    from typehaus.resolve.geometry_openings import _WINDOW_TRIM_FACE_WIDTH_M
-
     wall, opening = _wall(), _opening()
     frame = opening_flashing_frame(ResolvedModel(_plan(), walls=[wall]), wall)
     head = next(mesh for k, _, _, mesh in opening_flashing_meshes(wall, opening, frame)
                 if k == "head")
     stations = [s for s, _, _ in _local(frame, head)]
     lo = opening.center_along_m - opening.width_m / 2
-    reach = _WINDOW_TRIM_FACE_WIDTH_M + FLASHING.head_end_lap_m
+    reach = opening.casing_width_m + FLASHING.head_end_lap_m
     assert min(stations) == pytest.approx(lo - reach)
     assert max(stations) == pytest.approx(lo + opening.width_m + reach)
 

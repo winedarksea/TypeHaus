@@ -525,11 +525,8 @@ class ResolvedOpening:
     # far that cavity runs past the rough opening and ``pocket_sign`` which way along the
     # wall axis (+1 toward the host's end node). Both are 0 for every other operation.
     #
-    # This is the first and only case where ``width_m`` is not the framed extent: the
-    # framed opening is ``width_m + pocket_run_m``, roughly 2W + 1", while ``width_m``
-    # stays the clear opening every daylight, egress and product consumer wants. A
-    # consumer that cuts, checks or bills the *structure* must add the pocket; one that
-    # measures what a person walks through must not.
+    # The framed opening is ``width_m + pocket_run_m`` here (about 2W + 1") while ``width_m``
+    # stays the clear opening. What cuts, checks or bills *structure* adds the pocket.
     pocket_run_m: float = 0.0
     pocket_sign: int = 0
     frame_start_support_wall: str | None = None
@@ -567,6 +564,9 @@ class ResolvedOpening:
     effective_leaf_material_ref: str | None = None
     # A typed door's leaf, unit, RO and clear passage (``resolve/door_sizing``).
     sizing: DoorSizing | None = None
+    # ``WindowCasing``, 0 for none. A door's frame ends on the same proud plane.
+    casing_width_m: float = 0.032
+    casing_proud_m: float = 0.019
     # The siding kit's receivers trim it (``cladding_trim/opening_kit.py``): no casing drawn.
     kit_trimmed: bool = False
 

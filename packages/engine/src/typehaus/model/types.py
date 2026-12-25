@@ -66,7 +66,7 @@ from typehaus.model.track_lighting import (
     TrackLightingSpec,
 )
 from typehaus.model.wall_mount import WallMountSpec
-from typehaus.model.window_install import WindowInstallFastening
+from typehaus.model.window_install import WindowCasing, WindowInstallFastening
 from typehaus.quantities import Length, UFactor, m
 
 
@@ -261,13 +261,9 @@ class WindowType(HausModel):
     # guard at the window. "none" is the honest default — most windows have nothing, and
     # most windows do not need anything.
     fall_protection: Literal["none", "limiter", "guard", "screen_rated"] = "none"
-    # Frame depth — the unit's jamb dimension, front of frame to back. A house whose windows
-    # are *outie* derives the mount plane from the wall (notes/outie_window_truss_detail.md:
-    # "no window in this house carries a depth dimension"), which fixes where the OUTSIDE of
-    # the frame lands and says nothing about where the inside does. That difference is the
-    # interior return the stool has to cover, so a derived ``WindowStool`` depth cannot be
-    # computed without it. None means not authored: the stool reports UNKNOWN and carries no
-    # depth rather than guessing one (#32).
+    # Frame depth — the unit's jamb dimension, front of frame to back. The wall fixes where the
+    # OUTSIDE of an outie frame lands; this fixes the inside, and so the interior return a
+    # derived ``WindowStool`` covers. None: the stool reports UNKNOWN and carries no depth (#32).
     frame_depth: Length | None = None
     # Visible face of the frame, and of an operable sash ringed inside it (0 = fixed in
     # frame). Unset keeps the schematic 75 mm frame and no sash. Two fields: the stool reads
@@ -281,6 +277,8 @@ class WindowType(HausModel):
     # A mulled unit: equal lites split by fixed mullions. None face = 2 x frame face.
     lites: int = 1
     mullion_face_width: Length | None = None
+    # The exterior casing round this unit; None takes the house ``TrimStandard``'s.
+    exterior_casing: WindowCasing | None = None
     # The lower rail's top above the frame bottom (sill adaptor included), and how far an
     # inward sash laps below it. The stool sits at rail - overlap; None keeps the drawn
     # frame face and no lap.

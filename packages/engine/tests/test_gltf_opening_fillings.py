@@ -23,10 +23,10 @@ from typehaus.emit.gltf.openings import (
     _DOUBLE_SWING_MULLION_CLEAR_WIDTH_DIVISOR,
     _OPENING_FRAME_DEPTH_M,
     _WINDOW_GLAZING_THICKNESS_M,
-    _WINDOW_TRIM_PROUD_DEPTH_M,
     _add_opening_filling,
 )
 from typehaus.model.enums import DoorOperation
+from typehaus.model.window_install import WindowCasing
 from typehaus.resolve import resolve
 from typehaus.resolve.geometry import wall_frame
 from typehaus.resolve.geometry_door_products import (
@@ -269,7 +269,7 @@ def test_a_window_ships_a_four_piece_frame_and_one_glass_pane(box_model):
     solids = _solids_of_node(gltf, blob, _opening_node(gltf, opening.uid))
 
     panes = [s for s in solids if s.has_thickness(_WINDOW_GLAZING_THICKNESS_M)]
-    trim = [s for s in solids if s.has_thickness(_WINDOW_TRIM_PROUD_DEPTH_M)]
+    trim = [s for s in solids if s.has_thickness(WindowCasing().depth.meters)]
     # A clad-wall frame extends from its interior face to the casing's proud face, so its
     # thickness is per-wall rather than the fixed _OPENING_FRAME_DEPTH_M — identify the
     # frame as everything that is neither glazing nor a casing board.
@@ -623,7 +623,7 @@ def test_a_window_in_a_clad_wall_ships_a_four_board_exterior_casing():
         # Every board sits proud of the exterior cladding face (y=0.08), not in the void.
         across = [y for _x, y in solid.ring]
         assert min(across) == pytest.approx(0.08, abs=1e-9)
-        assert max(across) == pytest.approx(0.08 + _WINDOW_TRIM_PROUD_DEPTH_M, abs=1e-9)
+        assert max(across) == pytest.approx(0.08 + WindowCasing().depth.meters, abs=1e-9)
 
 
 def test_a_rough_opening_ships_no_product():

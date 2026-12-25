@@ -390,7 +390,7 @@ from typehaus.model.views import (
     Transition,
 )
 from typehaus.model.wall_mount import WallMountSpec
-from typehaus.model.window_install import WindowInstallFastening
+from typehaus.model.window_install import WindowCasing, WindowInstallFastening
 from typehaus.model.window_well import (
     CastWellSpec,
     WellConstructionRow,
@@ -527,7 +527,8 @@ __all__ = [
     "BracedWallPanel",
     "SuspensionAnchor", "HangingSeatType",
     "Countertop", "MillworkStandard", "RoomTrim", "StairLandingMillwork", "ShelfBank", "ShelfBay",
-    "DoorTrim", "DoorUndercut", "StairSkirt", "TrimStandard", "TrimStock", "WindowStool",
+    "DoorTrim", "DoorUndercut", "StairSkirt", "TrimStandard", "TrimStock", "WindowCasing",
+    "WindowStool",
     "DrywallStandard", "ShadowGapProfile", "TerminationBead", "PaintSpec", "PaintStandard",
     "FormedRoofTrim", "RoofingStandard", "ShingleSpec", "Dormer",
     "TileSurface", "MasonrySurface",

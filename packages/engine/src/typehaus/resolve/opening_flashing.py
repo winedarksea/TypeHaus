@@ -18,11 +18,7 @@ from typehaus.resolve.flashing_solids import flashing_solid
 from typehaus.resolve.framing.truss_common import BUCK_THICKNESS_IN
 from typehaus.resolve.framing.truss_wall import truss_kind
 from typehaus.resolve.geometry_ir import GMesh
-from typehaus.resolve.geometry_openings import (
-    _WINDOW_TRIM_FACE_WIDTH_M,
-    _WINDOW_TRIM_PROUD_DEPTH_M,
-    _exterior_face,
-)
+from typehaus.resolve.geometry_openings import _exterior_face
 from typehaus.resolve.lining_openings import lined_openings
 from typehaus.resolve.model import ResolvedModel, ResolvedOpening, ResolvedWall
 from typehaus.resolve.model_window_seat import WindowSeat, frame_mount, mount_seat, orderable_size
@@ -246,7 +242,7 @@ def head_flashing_section(wall: ResolvedWall, opening: ResolvedOpening,
                and abs(m.z0_m - head) < _HEAD_COURSE_TOLERANCE_M]
     window = opening.kind == "window"
     placement = opening.doorway.exterior_placement if opening.doorway else None
-    casing = (_WINDOW_TRIM_FACE_WIDTH_M if window else
+    casing = (opening.casing_width_m if window else
               placement.specification.casing_width.meters if placement else 0.0)
     head_seat = max(head + casing, max((m.z1_m for m in courses), default=head))
     rise = cfg.outie_head_rise_m if frame.outie else cfg.head_rise_m
@@ -396,7 +392,7 @@ def _drip_face(opening: ResolvedOpening, frame: OpeningFlashingFrame,
                cfg: FlashingConfig) -> float:
     """The drip must clear the casing face where there is one, else the cladding."""
     placement = opening.doorway.exterior_placement if opening.doorway else None
-    casing = (_WINDOW_TRIM_PROUD_DEPTH_M if opening.kind == "window" else
+    casing = (opening.casing_proud_m if opening.kind == "window" else
               placement.specification.casing_thickness.meters if placement else 0.0)
     if placement and placement.specification.exterior_wrap_material_ref:
         casing += (placement.specification.exterior_wrap_thickness.meters
