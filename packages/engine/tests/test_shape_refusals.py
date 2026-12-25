@@ -6,7 +6,19 @@ from __future__ import annotations
 import pytest
 from _box_plan import STUD_WALL, box_floor, box_library, box_plan, box_roof, box_shell, box_storey
 
-from typehaus.model import Assembly, Layer, LayerFunction, Node, Wall, ft, inch, pt
+from typehaus.model import (
+    Arch,
+    Assembly,
+    Layer,
+    LayerFunction,
+    Node,
+    RoughOpening,
+    Wall,
+    from_node,
+    ft,
+    inch,
+    pt,
+)
 from typehaus.resolve import resolve
 
 #: 20' x 14' with its 10' x 6' north-east corner missing.
@@ -71,3 +83,14 @@ def test_a_garage_board_off_the_wall_it_lines_is_told_where_to_go(x, move):
     assert [f.element_tags for f in found] == ([("W-G4", "W-2")] if move else [])
     assert all(move in f.fix_hint for f in found)
     assert not _found(plan, "integrity.stack_ambiguous")
+
+
+@pytest.mark.parametrize("framed", [True, False])
+def test_an_arched_head_is_flagged_only_in_a_framed_wall(framed):
+    (stud,) = STUD_WALL.layers
+    wall = STUD_WALL if framed else STUD_WALL.model_copy(update={"layers": (
+        stud.model_copy(update={"framing": None}),)})
+    hole = RoughOpening(uid="R000000001", tag="RO-1", host="W-1", width=ft(3), height=ft(7),
+                        position=from_node("N-1", ft(4)), arch=Arch(rise=inch(8)))
+    found = _found(box_plan(hole, library=box_library(assemblies=(wall,))), "integrity.arch_host")
+    assert [f.element_tags for f in found] == ([("RO-1", "W-1")] if framed else [])
