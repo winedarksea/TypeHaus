@@ -1,8 +1,11 @@
-"""MN 1303.2402 subp. 6 (the fan's circuit) and 5.D (its 24" x 3 ft space) on catlin."""
+"""MN 1303.2402 subp. 6 (the fan's circuit) and 5.D (its 24" x 3 ft space): passes on a box
+house, refusals on catlin."""
 
 from __future__ import annotations
 
 import pytest
+from _box_plan import box_library, box_plan
+from _helpers import check_context
 
 from typehaus.checks.code.residential.radon import (
     _separation_findings,
@@ -13,7 +16,9 @@ from typehaus.checks.code.residential.radon_fan import (
     fan_space_findings,
 )
 from typehaus.findings import Result
-from typehaus.quantities import inch, pt
+from typehaus.model import Circuit, ElectricalDevice, VentRun
+from typehaus.model.enums import DeviceKind, PipeSystem
+from typehaus.quantities import ft, inch, pt
 from typehaus.resolve.vent_termination import exterior_riser_point
 
 
@@ -54,3 +59,32 @@ def test_the_ten_feet_is_a_straight_tape_with_no_height_allowance(catlin_ctx) ->
     assert tag == "WIN-A-N1"
     # 130.25" - 7.5" along; 444.7" - 438.75" off the siding; the top is level with the window.
     assert distance == pytest.approx(inch((122.75**2 + 5.95**2) ** 0.5).meters, abs=1e-4)
+
+
+def _box_riser():
+    """A radon riser out of the box's north wall, its fan box outside on a GFCI branch."""
+    riser = VentRun(uid="VR00000001", tag="VR-1", systems=(PipeSystem.RADON,), diameter=inch(3),
+                    chase_position=pt(ft(10), ft(13)), start_elevation=ft(0),
+                    exit_elevation=ft(8), exit_offset=pt(ft(0), ft(2)),
+                    roof_termination_elevation=ft(14), wall_ref="W-3", fan_power_ref="ED-FAN")
+    panel = ElectricalDevice(uid="EDPNL00001", tag="ED-PNL", kind=DeviceKind.PANEL,
+                             position=pt(ft(1), ft(1)))
+    fan = ElectricalDevice(uid="EDFAN00001", tag="ED-FAN", kind=DeviceKind.JUNCTION_BOX,
+                           position=pt(ft(11), ft(16)), circuit="CKT-FAN")
+    circuit = Circuit(uid="CKT0000001", tag="CKT-FAN", panel_ref="ED-PNL", breaker_amps=20,
+                      gfci=True)
+    plan = box_plan(panel, fan, riser, library=box_library(circuits=(circuit,)))
+    return check_context(plan), riser
+
+
+def test_a_named_box_on_a_gfci_branch_outdoors_passes_subpart_6() -> None:
+    ctx, riser = _box_riser()
+    found = fan_power_finding(ctx, riser, exterior_riser_point(riser))
+    assert found.result is Result.PASS and "CKT-FAN" in found.message, found.message
+
+
+def test_a_clear_three_feet_on_the_leg_passes_subpart_5d() -> None:
+    ctx, riser = _box_riser()
+    [found] = fan_space_findings(ctx, riser)
+    assert found.result is Result.PASS and "8'-0.0\" to 11'-0.0\"" in found.message
+
