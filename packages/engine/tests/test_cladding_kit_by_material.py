@@ -4,20 +4,28 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
-from _box_plan import STUD_WALL, WOOD, box_library, box_plan, resolved
+import pytest
+from _box_plan import STUD_WALL, WOOD, box_library, box_plan, box_roof, resolved
 
 from typehaus.checks.integrity.cladding_trim_coverage import _panel_joints
 from typehaus.model import Layer, LayerFunction, Material, ft, inch
-from typehaus.model.cladding_trim import TrimCondition
+from typehaus.model.cladding_trim import BBD_KIT, CORRUGATED_KIT, PBR_KIT, TrimCondition
+from typehaus.resolve import resolve
 
 
-def _clad(finish, thickness, kit=None, **layer):
-    """The resolved box clad in one metal panel."""
+def _plan(finish, thickness, kit=None, *, roof=False, **layer):
+    """The box clad (and roofed) in one metal panel."""
     panel = Material(tag="panel", name="Panel", r_per_inch=0, finish=finish, trim_kit=kit or {})
     skin = Layer(name="skin", material_ref="panel", thickness=thickness,
                  function=LayerFunction.CLADDING, **layer)
     wall = STUD_WALL.model_copy(update={"layers": (*STUD_WALL.layers, skin)})
-    return resolved(box_plan(library=box_library(materials=(WOOD, panel), assemblies=(wall,))))
+    deck = wall.model_copy(update={"tag": "ROOF"})
+    library = box_library(materials=(WOOD, panel), assemblies=(wall, deck))
+    return box_plan(*((box_roof(assembly="ROOF"),) if roof else ()), library=library)
+
+
+def _clad(*args, **fields):
+    return resolved(_plan(*args, **fields))
 
 
 def test_a_panel_joint_takes_the_kits_profile_or_is_reported() -> None:
@@ -31,3 +39,17 @@ def test_a_panel_joint_takes_the_kits_profile_or_is_reported() -> None:
                   {TrimCondition.HORIZONTAL_JOINT: "BBD_TRANSITION"}, **joint)
     assert not _panel_joints(SimpleNamespace(model=model))
     assert {s.product for s in model.solids if "-BAND-" in s.tag} == {"BBD_TRANSITION"}
+
+
+@pytest.mark.parametrize("finish, kit, depth", [
+    ("standing-seam", None, "1 inch"), ("ribbed-panel", PBR_KIT, "1-1/4 inch"),
+    ("board-and-batten", BBD_KIT, "3/4 inch"), ("corrugated", CORRUGATED_KIT, "7/8 inch"),
+])
+def test_a_layer_that_is_not_the_panels_depth_is_drawn_flat_and_reported(
+        finish, kit, depth) -> None:
+    model, findings = resolve(_plan(finish, inch(0.5), kit, roof=True))
+    wrong = [f for f in findings if f.check_id == "integrity.panel_profile_depth"]
+    assert {t for f in wrong for t in f.element_tags} == {"W-1", "W-2", "W-3", "W-4", "RF"}
+    assert all("layer skin is 0.5 inch" in f.message and depth in f.message for f in wrong)
+    assert all(ly.surface_mesh is None for w in model.walls for ly in w.layers)
+    assert not model.roofs[0].layer_surface_meshes

@@ -449,7 +449,7 @@ def resolve(plan: PlanModel) -> tuple[ResolvedModel, list[Finding]]:
         from typehaus.resolve.wall_abutment import cut_abutted_cladding
 
         cut_abutted_cladding(model)  # before the siding's trim, which reads the cut face
-        resolve_profiled_metal_surfaces(model)
+        findings.extend(resolve_profiled_metal_surfaces(model))
         from typehaus.resolve.cladding_trim.edges import resolve_corrugated_corners
         from typehaus.resolve.cladding_trim.mixed_corners import resolve_mixed_corners
 
@@ -487,7 +487,7 @@ def resolve(plan: PlanModel) -> tuple[ResolvedModel, list[Finding]]:
         resolve_panel_end_strips(model)
         from typehaus.resolve.roof_panel_skin import resolve_profiled_roof_surfaces
 
-        resolve_profiled_roof_surfaces(model)
+        findings.extend(resolve_profiled_roof_surfaces(model))
         from typehaus.resolve.roof_eave_rib_ends import resolve_eave_rib_ends
 
         resolve_eave_rib_ends(model)

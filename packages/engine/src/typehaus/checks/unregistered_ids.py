@@ -36,6 +36,7 @@ RESOLVE_IDS = frozenset("""
     integrity.millwork_board_stock integrity.millwork_standard integrity.opening_hand
     integrity.opening_node integrity.orphan_opening integrity.orphan_wall_attachment
     integrity.pad_outline integrity.paint_standard integrity.paneling_ref
+    integrity.panel_profile_depth
     integrity.penetration_standard
     integrity.pipe_accessory_attachment integrity.pipe_accessory_elevation
     integrity.pipe_accessory_host integrity.pipe_accessory_placement integrity.pipe_run_elevations
