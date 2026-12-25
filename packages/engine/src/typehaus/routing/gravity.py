@@ -30,6 +30,7 @@ from typehaus.resolve.mep_slope import (
     CONDENSATE_PREFERRED_IN_PER_FT,
 )
 from typehaus.routing.cost import RouteCost
+from typehaus.routing.grid import GRID_M
 
 # Condensate (``sanitary=False``) has a code floor and a house target, not one grade. IMC
 # 2018 307.2.1 (Minn. R. 1346.0050) floors it at 1/8"/ft; the house lays at 1/4 and goes
@@ -347,7 +348,7 @@ def tie_reach(graph: Any, ties: set[int], starts: set[int], required_m: dict[int
     return floor, sorted(stopped)
 
 
-_REACH_TOL_M = 0.0015875 / 16.0
+_REACH_TOL_M = GRID_M / 16.0
 
 
 def grid_allowance(found: Any, grade_in_per_ft: float, required_m: float | None) -> float:
@@ -369,7 +370,7 @@ def drop_blocker(obstacles: Any, index: int, top_m: float, required_m: float) ->
     """A banded prism across the plumb drop an "over" route makes into its tie (§13).
 
     ``obstacles(index, index)`` already leaves out what the tie node is pardoned."""
-    tol = 0.0015875
+    tol = GRID_M
     if obstacles is None or top_m <= required_m + tol:
         return None
     return next((tag for _t0, _t1, z0, z1, tag in obstacles(index, index)

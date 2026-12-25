@@ -20,6 +20,7 @@ from typehaus.routing.graph_batch import (
     room_lengths,
     soft_along,
 )
+from typehaus.routing.grid import GRID_M
 from typehaus.routing.space import (
     RoutingSpace,
     RoutingSpaceTooLarge,
@@ -27,7 +28,7 @@ from typehaus.routing.space import (
 
 #: Two coordinates closer than this are one line. A sixteenth of an inch: finer than any
 #: dimension this engine authors and coarser than any float noise it produces.
-_LINE_TOL_M = 0.0015875
+_LINE_TOL_M = GRID_M
 _NO_TURN = ("flange", "outside", "exterior", "can")  # nominate no lines; a can is tested exactly
 
 
@@ -269,26 +270,6 @@ def candidate_lines_at(space: RoutingSpace,
     return xs, ys
 
 
-def candidate_lines(space: RoutingSpace,
-                    terminals: list[tuple[float, float, float]],
-                    levels: list[float] | None = None
-                    ) -> tuple[list[float], list[float], list[float]]:
-    """The UNION of every level's lines, for a reader that wants the whole picture.
-
-    The lattice itself is built per level by :func:`build_graph`; this is what a diagnostic
-    or a space view asks when it wants "every line this problem considered" in one list.
-    """
-    zs = candidate_levels(space, terminals, levels)
-    xs: list[float] = []
-    ys: list[float] = []
-    for z in zs:
-        level_xs, level_ys = candidate_lines_at(space, terminals, z,
-                                                plan_search=levels is not None)
-        xs.extend(level_xs)
-        ys.extend(level_ys)
-    return _unique(xs), _unique(ys), zs
-
-
 def build_graph(space: RoutingSpace,
                 terminals: list[tuple[float, float, float]],
                 levels: list[float] | None = None, *,
@@ -302,7 +283,7 @@ def build_graph(space: RoutingSpace,
     **Node ids are assigned in ``(z, y, x)`` order** and the search breaks ties on them, so
     two runs of the same problem return the same route (oracle note §4).
 
-    ``levels`` is passed through to :func:`candidate_lines`; a gravity run passes one level
+    ``levels`` is passed through to :func:`candidate_levels`; a gravity run passes one level
     and searches in plan. ``ends`` are the route's own fixture ends: one inside a door or an
     unrelated run is built at the nearest legal point on its wall (``terminal_blocks``).
     """

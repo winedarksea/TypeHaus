@@ -150,16 +150,6 @@ def _prism_at(space: RoutingSpace, point: tuple[float, float], z: float):
     return None
 
 
-def enclosure(space: RoutingSpace, graph: Graph, node: int,
-              reach_m: float = PROBE_REACH_M) -> list[str]:
-    """Tags of the hard prisms standing on the lanes out of ``node``, nearest first.
-
-    Kept as the tag-only view because two callers want exactly that and the oracle names
-    this function. :func:`blockers` is the same probe with the classification attached.
-    """
-    return [blocker.tag for blocker in blockers(space, graph, node, reach_m)]
-
-
 def reachable(graph: Graph, start: int) -> set[int]:
     """Every node the search could get to from ``start`` at any price.
 
@@ -283,8 +273,3 @@ def refusal(space: RoutingSpace, graph: Graph, start: int, goals: set[int],
         established=walled and bool(space.hard) and all(
             b.is_building for b in blockers(space, graph, node)),
     )
-
-
-def refusal_line(space: RoutingSpace, graph: Graph, start: int, goals: set[int]) -> str:
-    """One sentence, for callers that want the old string."""
-    return refusal(space, graph, start, goals).render()

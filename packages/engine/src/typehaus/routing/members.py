@@ -18,7 +18,6 @@ search cannot propose a hole a check refuses:
   authored or laid this campaign, are ``routing/holes``';
 * a level edge through a blocked bearing-line bay keeps inside its 2x6 box
   (``routing/bearing_bays``).
-
 Members are kept as SORTED STATIONS per line, so an edge's crossings are a bisect.
 ``notes/framing_bore_limits.md`` §"The router" works one wall and one joist by hand.
 """
@@ -73,6 +72,11 @@ class _Floor:
     #: Per joist line, its D web pockets another run passes, and who (``holes.taken_pockets``).
     pockets: list[dict[str, str]] = field(default_factory=list)
     source: Any = None  #: the resolved floor, for a per-search ``taken_pockets``
+    half_widths: list[float] = field(default_factory=list)  #: per joist line, as the next two
+    faces: list[Any] = field(default_factory=list)  #: ``holes.support_faces``, I-joists only
+    holes: list[list[Any]] = field(default_factory=list)  #: holes already through each line
+    profile: str = ""  #: the field joist's
+    chart: Any = None  #: the maker's I-joist hole chart, None if unpublished
 
 
 class Penetrations:
@@ -216,7 +220,7 @@ class Penetrations:
             kind = _FLOOR_KIND[floor.kind]
             if kind == "joist" and not _solid_bore_ok(floor, 2 * r):
                 return None
-            if kind == "unpublished" and getattr(floor, "chart", None) is not None:
+            if kind == "unpublished" and floor.chart is not None:
                 if not ijoist_bores_ok(floor, crossed, station, 2 * r):
                     return None  # outside the maker's hole zone (ESR-1153 Table A)
                 kind = "engineered"
@@ -404,18 +408,17 @@ def _floor(floor: Any, library: Any = None, model: Any = None,
         (ax, ay), (bx, by) = member.p0, member.p1
         out.blocks.append((min(ax, bx) - hw, min(ay, by) - hw, max(ax, bx) + hw,
                            max(ay, by) + hw, member.z0_m, top))
-    out.half_widths = [_half_width(j[5]) for j in joists]  # type: ignore[attr-defined]
+    out.half_widths = [_half_width(j[5]) for j in joists]
     out.stations = [j[0] for j in joists]
     # The field member's profile, not an edge rim's (``JoistSpec.edge_rims``).
     field = [j for j in joists if j[6].category == "joist"] or joists
-    out.profile = field[0][5] if field else ""  # type: ignore[attr-defined]
-    out.chart = (joist_hole_chart(library, out.profile)  # type: ignore[attr-defined]
+    out.profile = field[0][5] if field else ""
+    out.chart = (joist_hole_chart(library, out.profile)
                  if window.kind == "i_joist" and library is not None else None)
     supports = floor_supports(model, floor) if out.chart is not None and model else ()
-    out.faces = ([support_faces(floor, j[6], supports)  # type: ignore[attr-defined]
-                  for j in joists] if out.chart is not None else [])
+    out.faces = [support_faces(floor, j[6], supports) for j in joists if out.chart is not None]
     keys = [j[6].child_key for j in joists]
-    out.holes = (hole_index(lines)(floor, keys)  # type: ignore[attr-defined]
+    out.holes = (hole_index(lines)(floor, keys)
                  if out.chart is not None and lines is not None else [[] for _ in joists])
     out.parts = [j[6] for j in joists]
     out.bars = floor_bars(floor)
@@ -442,7 +445,7 @@ def _floor_crossings(floor: _Floor, along: float, lo: float, hi: float, z: float
 def _solid_bore_ok(floor: _Floor, diameter_m: float) -> bool:
     from typehaus.resolve.mep_bores import joist_bore
 
-    return joist_bore(getattr(floor, "profile", ""), diameter_m / M_PER_IN).ok is True
+    return joist_bore(floor.profile, diameter_m / M_PER_IN).ok is True
 
 
 def _half_width(profile: str) -> float:
@@ -461,7 +464,7 @@ def _riser_on_member(floor: _Floor, p: tuple[float, float, float], low: float, h
             return True
     across = p[1] if floor.across == "y" else p[0]
     along = p[0] if floor.across == "y" else p[1]
-    widths = getattr(floor, "half_widths", ())
+    widths = floor.half_widths
     for i, (at, start, end, z0, z1) in enumerate(floor.joists):
         hw = widths[i] if i < len(widths) else 0.0
         if (abs(across - at) < hw + r - 1e-6 and start - 1e-6 <= along <= end + 1e-6

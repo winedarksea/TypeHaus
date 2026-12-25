@@ -53,13 +53,12 @@ import numpy as np
 
 from typehaus.quantities import M_PER_IN
 from typehaus.routing.graph import Graph
-from typehaus.routing.search import Route, _heuristic, bend_price, price_route
+from typehaus.routing.grid import GRID_M
+from typehaus.routing.search import _AXIS_ORDER, _INDEX, Route, _heuristic, bend_price, price_route
 from typehaus.routing.space import RoutingSpace
 
-_AXIS_ORDER = {"x": 0, "y": 1, "z": 2}
-_INDEX = {"x": 0, "y": 1, "z": 2}
 #: The proposal's 1/16" grid: a snapped vertex may move a straight by this much.
-_TOL_M = 0.0015875
+_TOL_M = GRID_M
 
 Point3 = tuple[float, float, float]
 
