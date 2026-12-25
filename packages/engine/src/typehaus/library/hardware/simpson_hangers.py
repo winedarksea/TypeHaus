@@ -281,7 +281,7 @@ LUS210Z_FACE_MOUNT_HANGER = StructuralHardware(
 #: The triple-2x12 face-mount on a treated ledger: the porch line a SuspensionAnchor builds up
 #: to three plies. ZMAX, not stainless: no LUS210-3SS is listed (C-C-2021's DF/SP table names
 #: the stamping, the stainless LUS rows stop at the -2), so this part departs from the porch's
-#: LUS210SS — an owner flag, not a silent swap.
+#: LUS210SS: a house that hangs a wet line in it states its owner's acceptance.
 LUS210_3Z_FACE_MOUNT_HANGER = StructuralHardware(
     tag="simpson-lus210-3z-face-mount-hanger",
     name="LUS210-3Z face-mount hanger, triple 2x10/2x12 (ZMAX)",

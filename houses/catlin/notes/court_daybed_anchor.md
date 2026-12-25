@@ -16,9 +16,10 @@ indoors).
 > ropes are 32" off the ledger, inside NDS §3.4.3.3's 5d, and only the depth above a hung bolt
 > counts there. At mid-depth that state is OVER (1.18).
 >
-> ⚠ The hangers on the two 3-ply lines are **LUS210-3Z (ZMAX), not stainless**. No stainless
-> LUS210-3 is listed; the rest of the porch hangs on LUS210SS. Owner to accept or name another
-> part.
+> The hangers on the two 3-ply lines are **LUS210-3Z (ZMAX), not stainless**: no stainless
+> LUS210-3 is listed, and the rest of the porch hangs on LUS210SS. The owner accepted them on
+> 2026-12-25 (`preferences.toml [[stated_basis]]`); all four are looked at each spring
+> (`review_ease_of_repair_2026-11.md` §5).
 >
 > ⚠ The rating is the design basis. The Atlantic Swing Co. Simon this bed is sized from
 > publishes no rating; the bed bought must state **500 lb or more**.
