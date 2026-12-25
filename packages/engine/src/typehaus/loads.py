@@ -25,19 +25,12 @@ DECK_TOTAL_LOAD_PSF = DECK_LIVE_LOAD_PSF + DECK_DEAD_LOAD_PSF
 
 # --- the roof and floor design loads a published header/span table is indexed at ---------
 #
-# ** THESE ARE ONLY VALID AT Pg = 50 psf, AND EVERY READER MUST CHECK THAT FIRST. ** ASCE
-# 7-16 §7.3 flat-roof snow at this house's exposure, thermal and importance factors is
-# ``Ps = 0.7 Ce Ct Is Pg = 0.7 x 50 = 35``. The engine derives no part of Ce/Ct/Is, so the
-# figure is stated rather than computed and a site at any other ground snow must not reach
-# it — ``checks/structural/snow.py`` refuses to run its table at any other Pg, and
-# ``structural.header_prescriptive`` passes no demand at all rather than a wrong one.
+# Snow is the site's, so no roof total is stated here: ``resolve/roof_snow.roof_load``.
 
-#: ASCE 7-16 §7.3 flat-roof snow, at Pg = 50 psf only. See the block comment above.
-ROOF_SNOW_PSF = 35.0
 #: Roof dead load — the figure every published residential roof table is indexed at.
 ROOF_DEAD_PSF = 15.0
-#: The load basis a roof-carrying published row is compared against.
-ROOF_TOTAL_LOAD_PSF = ROOF_SNOW_PSF + ROOF_DEAD_PSF
+#: IRC R301.6's roof live load, which a roof carries where its snow is less.
+ROOF_LIVE_LOAD_PSF = 20.0
 
 #: IRC Table R301.5 — the uniform live load on a residential floor, and the dead allowance
 #: that goes with it. Distinct from the DECK pair above only in dead load history; kept
@@ -50,10 +43,3 @@ FLOOR_TOTAL_LOAD_PSF = FLOOR_LIVE_LOAD_PSF + FLOOR_DEAD_LOAD_PSF
 #: IRC Table R301.5 stairs; dead = 1 1/2" oak treads, the carriage and a gypsum soffit.
 STAIR_LIVE_LOAD_PSF = 40.0
 STAIR_DEAD_LOAD_PSF = 12.0
-
-#: What a header past IRC R602.7's table is compared against when the check cannot tell
-#: whether it carries roof or floor: the LARGER of the two, which is the safe direction.
-WIDE_HEADER_LOAD_PSF = max(ROOF_TOTAL_LOAD_PSF, FLOOR_TOTAL_LOAD_PSF)
-
-#: The only ground snow the two roof figures above are derived at.
-DERIVED_AT_GROUND_SNOW_PSF = 50.0

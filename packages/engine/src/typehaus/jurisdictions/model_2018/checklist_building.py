@@ -1,6 +1,8 @@
-"""Minnesota's permit checklist, first half: the building, its electrical work and its site.
+"""The model codes' permit checklist, first half: the building, its electrical work and its site.
 
-A line's order here is its order on the checklist.
+A line's order here is its order on the checklist. Each line cites the model code; a place
+words it as its own (``JurisdictionProfile.cite``). A line that cites none is answered by a
+rule only some places write, and stays open where the place has not adopted that rule's book.
 """
 
 from __future__ import annotations
@@ -155,9 +157,7 @@ BUILDING_ITEMS: tuple[PermitItemSpec, ...] = (
     PermitItemSpec("Whole-house ventilation rate",
                    # The interlock is how an ERV riding an AH's ducts delivers the rate.
                    ("code.N1103_6_whole_house_ventilation", "mep.erv_blower_interlock"),
-                   # Minnesota's own arithmetic, not ASHRAE 62.2's and not the IRC's:
-                   # 0.02 cfm/sf + 15 cfm per (bedroom + 1), half of it continuous.
-                   ("MN 1322 R403.5",), blocking=False),
+                   (), blocking=False),
     PermitItemSpec("Attic access", ("code.R807_1_attic_access",
                    "code.R402_2_4_attic_access"), ("IRC R807.1", "IECC 2012 R402.2.4"),
                    blocking=False),
@@ -275,33 +275,28 @@ BUILDING_ITEMS: tuple[PermitItemSpec, ...] = (
                    blocking=False),
     # Gates since catlin authored EQ-S-HP1-AH's auxiliary pan and float switch (2026-11-12).
     PermitItemSpec("Condensate overflow protection", ("mep.condensate_overflow",),
-                   ("MN Mechanical Code (Minn. R. 1346.0050, IMC 2018) 307.2.3",),
+                   ("IMC 2018 307.2.3",),
                    blocking=True),
     PermitItemSpec("Attic appliance access", ("mep.attic_appliance_access",),
-                   ("MN Mechanical Code (Minn. R. 1346.0050, IMC 2018) 306.3",),
+                   ("IMC 2018 306.3",),
                    blocking=True),
     # Linesets against the outdoor unit's published piping table (decision #139). Not
     # blocking while catlin's tables hold unread rows and its port stations are schematic.
     PermitItemSpec("Refrigerant linesets", ("mep.lineset_limits", "mep.lineset_reach"),
-                   ("MN Mechanical Code (Minn. R. 1346.0050, IMC 2018) 304.1",),
+                   ("IMC 2018 304.1",),
                    blocking=False,
                    plain="Heat pump lines: confirm lengths and ports on the units delivered",
                    closed_by="Mechanical contractor, before rough-in"),
-    # ** THE CITATION WAS IRC P2801.6 / P2804.6.1 AND MINNESOTA DELETED BOTH. ** Same
-    # reason as the two below: 1309.0010 subp. 3.D strikes IRC ch. 25-33. UPC 608.5 is
-    # the relief discharge and 507.5 the pan (Minn. R. 4714.0507 deletes 507.6-507.11
-    # and 507.14-507.23, leaving 507.5 standing). The id spells Minn. R. 4714.0608,
-    # which rewrites 608.5 (renamed from `code.P2804_...` 2026-09-23).
+    # UPC 608.5 is the relief discharge and 507.5 the pan.
     PermitItemSpec("Water-heater relief and pan", ("code.MN_4714_0608_water_heater_relief",
                                                    "code.UPC_507_5_water_heater_pan",
                                                    "mep.pex_water_heater_clearance"),
-                   ("MN Plumbing Code (ch. 4714) 608.5",
-                    "MN Plumbing Code (ch. 4714) 507.5",
-                    "MN Plumbing Code (ch. 4714) 604.13"), blocking=False),
-    # UPC 408.5 via Minn. R. 4714.0050 (4714.0408 amends only 408.7): the shower door
-    # opens to 22" clear. IRC P2708.1 is struck with ch. 25-33 (#152).
+                   ("UPC 2018 608.5",
+                    "UPC 2018 507.5",
+                    "UPC 2018 604.13"), blocking=False),
+    # UPC 408.5: the shower door opens to 22" clear (#152).
     PermitItemSpec("Shower door opening", ("code.MN_4714_0408_shower_door",),
-                   ("MN Plumbing Code (ch. 4714) 408.5",)),
+                   ("UPC 2018 408.5",)),
     PermitItemSpec("Smoke / CO alarm placement",
                    ("code.R314_R315_alarms", "code.R315_garage_alarms"),
                    ("IRC R314", "IRC R315")),
@@ -338,9 +333,9 @@ BUILDING_ITEMS: tuple[PermitItemSpec, ...] = (
     PermitItemSpec("Energy prescriptive envelope", ("code.energy_prescriptive",),
                    ("IRC N1102.1.2",)),
     PermitItemSpec("Frame-wall interior vapour retarder",
-                   ("code.MN_1309_0702_vapor_retarder",), ("Minn. R. 1309.0702",)),
+                   ("code.MN_1309_0702_vapor_retarder",)),
     PermitItemSpec("Envelope air-leakage target", ("code.N1102_4_air_leakage",),
-                   ("IRC N1102.4.1.2", "MN Rules 1322")),
+                   ("IRC N1102.4.1.2",)),
     PermitItemSpec("Foundation frost depth", ("structural.frost_depth",), ("IRC R403.1.4",)),
     # Added 2026-11-04. Non-blocking: catlin's W-B-BRICK reaches 6 1/2" to the studs,
     # inside only the 2024 IRC's W2.8 row, so under this 2018 base the line reads its
@@ -361,7 +356,7 @@ BUILDING_ITEMS: tuple[PermitItemSpec, ...] = (
     # Added 2026-11-02. Non-blocking while catlin's W-B-N2 restraint (the stair well fills
     # its footnote f joist spaces) waits on an EOR detail; the line still prints its UNKNOWN.
     PermitItemSpec("Foundation wall top restraint", ("code.MN_1309_0404_wall_top",),
-                   ("Minn. R. 1309.0404",), blocking=False),
+                   blocking=False),
     # Added 2026-09-23. What the mix must state for its exposure class — a spec line the
     # reviewer reads off the concrete schedule, not an inspection (the footing
     # inspection already carries mix_matches_exposure). Non-blocking: catlin's mixes do
@@ -381,16 +376,11 @@ BUILDING_ITEMS: tuple[PermitItemSpec, ...] = (
                    ("IRC R403.1.1", "ACI 318-19 §13.3.4")),
     # Drainage and waterproofing are one sheet's worth of review — "how does water get
     # away from this concrete" — but two independent findings, because a wall can have
-    # tile and no membrane or the reverse. The second cites the Minnesota rule and not
-    # the IRC section it replaces, the convention 1309.0305 already set: subp. 1 deletes
-    # R406.1 in its entirety, so citing R406.1 on a Minnesota permit set cites nothing.
+    # tile and no membrane or the reverse.
     PermitItemSpec("Foundation drainage and waterproofing",
                    ("code.R405_1_foundation_drainage",
                     "code.MN_1309_0406_waterproofing"),
-                   ("IRC R405.1", "Minn. R. 1309.0406")),
-    # Minnesota's own rule, with no IRC parent: every new residential structure in the
-    # state gets a passive soil-gas system, and it is drawn on the foundation and
-    # plumbing sheets rather than described in a note.
-    PermitItemSpec("Passive radon control system", ("code.MN_1303_2402_radon",),
-                   ("MN Rules 1303.2400-.2402",)),
+                   ("IRC R405.1",)),
+    # Drawn on the foundation and plumbing sheets rather than described in a note.
+    PermitItemSpec("Passive radon control system", ("code.MN_1303_2402_radon",)),
 )

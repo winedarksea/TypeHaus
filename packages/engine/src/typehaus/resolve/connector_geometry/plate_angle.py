@@ -59,6 +59,15 @@ def footprint(centre, inward, dims):
                     for s, d in ((-h, 0.0), (h, 0.0), (h, dims.leg_m), (-h, dims.leg_m))])
 
 
+def _returns(index) -> list:
+    """``sill_returns``, built once per index."""
+    from typehaus.joints.wall_top import sill_returns
+
+    if "_plate_angle_returns" not in index.__dict__:
+        index.__dict__["_plate_angle_returns"] = sill_returns(index.model)
+    return index.__dict__["_plate_angle_returns"]
+
+
 def _sill_tie_face(index, joint, floor, dims):
     """``(centre, inward)`` for a joist-end tie: the pack's faces this member owns, in order
     (``sill_tie_pack``); ``#n`` on the joint's member key is the nth."""
@@ -68,7 +77,8 @@ def _sill_tie_face(index, joint, floor, dims):
     member = index.members.get(key)
     if member is None:
         return None
-    ties = sill_pack(member, joint.point, floor, index.model.floors, dims).ties
+    ties = sill_pack(member, joint.point, floor, index.model.floors, dims,
+                     sills=_returns(index)).ties
     if not ties:
         return None
     tie = ties[min(int(ply or 0), len(ties) - 1)]
@@ -77,7 +87,7 @@ def _sill_tie_face(index, joint, floor, dims):
 
 def plate_angle_body(index, joint) -> GMesh | None:
     """The tie at a wall-top station or a joist end, on its face and the sill top."""
-    from typehaus.joints.wall_top import edge_face, sill_returns, sill_top_z
+    from typehaus.joints.wall_top import edge_face, sill_top_z
 
     dims = plate_angle_dims(joint.part)
     wall = index.model.wall(joint.members[0]) if joint.members else None
@@ -96,8 +106,5 @@ def plate_angle_body(index, joint) -> GMesh | None:
     centre, inward = placed
     top = wall.plate_top_z_m if wall.plate_top_z_m is not None else wall.z1_m
     probe = (centre[0] + inward[0] * dims.leg_m / 2, centre[1] + inward[1] * dims.leg_m / 2)
-    returns = index.__dict__.get("_plate_angle_returns")
-    if returns is None:
-        returns = index.__dict__["_plate_angle_returns"] = sill_returns(index.model)
-    z_m = sill_top_z(index.model, probe, top, returns)
+    z_m = sill_top_z(index.model, probe, top, _returns(index))
     return plate_angle_mesh(dims, centre, inward, joint.z_m if z_m is None else z_m)

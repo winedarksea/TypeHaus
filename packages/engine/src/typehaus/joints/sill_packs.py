@@ -14,11 +14,13 @@ from dataclasses import replace
 
 def pack_sill_ties(model, connections: list, tied=frozenset({"joist"})) -> list:
     """``connections`` with each sill-tied end's tie count, pack and blocked slots."""
+    from typehaus.joints.wall_top import sill_returns
     from typehaus.resolve.connector_geometry.plate_angle import plate_angle_dims
     from typehaus.resolve.connector_geometry.sill_tie_pack import sill_pack
 
     members = {f"{m.parent_uid}:{m.child_key}": (m, floor)
                for floor in model.floors for m in floor.members}
+    sills = sill_returns(model) if any(c.sill_tie for c in connections) else ()
     out = []
     for c in connections:
         found = members.get(c.member_key or "") if c.sill_tie else None
@@ -27,7 +29,7 @@ def pack_sill_ties(model, connections: list, tied=frozenset({"joist"})) -> list:
             out.append(c)
             continue
         member, floor = found
-        pack = sill_pack(member, c.point_m, floor, model.floors, dims, tied)
+        pack = sill_pack(member, c.point_m, floor, model.floors, dims, tied, sills)
         count = len(pack.ties) if pack.members > 1 else c.sill_ties
         out.append(replace(c, sill_ties=count, pack_extent_m=pack.extent_m,
                            pack_members=pack.members,

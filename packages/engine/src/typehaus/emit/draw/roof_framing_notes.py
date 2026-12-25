@@ -73,7 +73,7 @@ def _span_note(model: ResolvedModel, frame: RoofFrame, roof: ResolvedRoof) -> st
     """The table row the rafters stand on, beside the span it is read for."""
     from typehaus.checks.structural.snow import rafter_table_read
 
-    if (read := rafter_table_read(model.plan, roof)) is None:
+    if (read := rafter_table_read(model.plan, model, roof)) is None:
         return None
     span, row = read
     return (f"{_rafter_marks(frame, roof)}: longest level span {made_ft_in_m(span * M_PER_FT)}. "

@@ -119,6 +119,7 @@ from typehaus.library.hardware.simpson_hangers_hu import (
     HUC_CONCRETE_HANGER,
     HUCQ_CONCRETE_HANGER,
 )
+from typehaus.library.hardware.simpson_hangers_lru import LRU_RAFTER_HANGERS
 from typehaus.library.hardware.simpson_hangers_luc import (
     HUCQ181_11_CONCEALED_HANGER,
     LUC26Z_CONCEALED_HANGER,
@@ -191,7 +192,8 @@ STRUCTURAL_HARDWARE: tuple = (
     FASTENMASTER_TIMBERLOK,
     SDWS_RIDGE_PLATE_SCREW,
     SDWS_STAIR_SPACER_SCREW,
-    LSSR_SLOPED_HANGER,
+    LSSR_SLOPED_HANGER,  # the role's first row: what an unlisted member is offered
+    *LRU_RAFTER_HANGERS,
     LSCZ_STRINGER_CONNECTOR,
     LSTA24_RIDGE_STRAP,
     LUS_FACE_MOUNT_HANGER,

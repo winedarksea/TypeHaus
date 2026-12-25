@@ -50,3 +50,15 @@ def test_sawn_simple_span_rule_refuses_an_inset_load_run():
     record = _one(None, SimpleNamespace(tag="RF"), beam, 80, 6)
     assert record.status is Status.INCOMPLETE
     assert record.missing == ("an inset-load envelope for a sawn roof beam",)
+
+
+def test_a_beam_that_cannot_carry_a_roof_says_which_field_is_empty():
+    from _box_plan import box_plan, box_roof
+
+    from typehaus.resolve import resolve
+
+    beam = Beam(uid="TESTBEAM01", tag="BM", start_node="N-1", end_node="N-2", size="2-2x10")
+    _model, findings = resolve(box_plan(beam, box_roof(bearing_refs=("BM", "W-3", "W-9"))))
+    [said] = [f.message for f in findings if f.check_id == "integrity.roof_bearing"]
+    assert "beam BM states no top_elevation" in said
+    assert "W-9 names no wall or beam" in said and "W-3" not in said

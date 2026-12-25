@@ -14,8 +14,11 @@ down only when one connector names the support and the thing bearing on it *toge
 
 from __future__ import annotations
 
+import math
+
 from typehaus.model.enums import ConnectorKind
 from typehaus.model.structure import Connector
+from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
 
 
@@ -143,6 +146,8 @@ def hanger_part(connection, specs: dict[tuple[str, str], str], plan=None):
     if connection.sloped:
         item, part = _sized_in_role(ROLE_SLOPED_JOIST_HANGER, connection.member_profile, "LSSR",
                                     plan=plan)
+        if item.model.startswith("LRU") and not _lru_takes(connection):
+            item, part = _sized_in_role(ROLE_SLOPED_JOIST_HANGER, "", "LSSR", plan=plan)
         return ROLE_SLOPED_JOIST_HANGER, item, part
     exposure = EXPOSURE_TREATED if connection.carrier_treated else EXPOSURE_DRY
     # A multi-ply LVL (a floor-opening header) takes the part catalogued for its profile.
@@ -169,6 +174,16 @@ def hanger_part(connection, specs: dict[tuple[str, str], str], plan=None):
     item = hardware_for_role(ROLE_FACE_MOUNT_JOIST_HANGER, exposure=exposure, plan=plan)
     return (ROLE_FACE_MOUNT_JOIST_HANGER, item,
             sized_hanger_model(item, connection.member_profile))
+
+
+def _lru_takes(connection) -> bool:
+    """The slope is in the LRUZ's range and its 3" face nails stop inside the carrier. Its other
+    nailing, for a single 2x carrier at 0.81 of the load, is not carried here."""
+    from typehaus.hardware.hanger_dimensions import LRU_MIN_CARRIER_IN, LRU_SLOPE_DEG
+
+    low, high = LRU_SLOPE_DEG
+    return (low - 1e-6 <= math.degrees(connection.slope_radians) <= high + 1e-6
+            and connection.carrier_width_m / M_PER_IN >= LRU_MIN_CARRIER_IN - 1e-6)
 
 
 def _sized_in_role(role: str, profile: str, family: str | None = None, *, plan=None):

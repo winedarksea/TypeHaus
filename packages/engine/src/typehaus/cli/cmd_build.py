@@ -334,6 +334,7 @@ def permit_check(
                 "check_ids": list(item.check_ids),
                 "blocking": item.blocking,
                 "set_aside": item.set_aside,
+                **({"not_adopted": list(item.left_out)} if item.left_out else {}),
                 "authority": item.authority.value,
                 "engineering_items": list(item.engineering_items),
                 "seal": item.seal.value if item.seal else None,
@@ -354,7 +355,7 @@ def permit_check(
             columns = ["Result", "Requirement", "Detail"] + (["Seal"] if seals else [])
             table = Table(*columns, title=title)
             for item in rows:
-                color = "red" if item.set_aside else colors[item.result]
+                color = "red" if item.set_aside or item.left_out else colors[item.result]
                 cells = [f"[{color}]{item.result.value.upper()}[/{color}]",
                          item.label, item.detail]
                 if seals:
@@ -377,9 +378,12 @@ def permit_check(
         # real coverage statement, and burying it would repeat the drift the profile
         # mechanism exists to stop.
         review = [item for item in checklist.under_review
-                  if item.authority is not Authority.ENGINEERED and not item.set_aside]
+                  if item.authority is not Authority.ENGINEERED and not item.set_aside
+                  and not item.left_out]
         if held := [item for item in checklist.items if item.set_aside]:
             _render(held, "Open — findings set aside by the house")
+        if ungraded := [item for item in checklist.items if item.left_out]:
+            _render(ungraded, "Open — not graded here")
         if review:
             _render(review, "Under review — encoded, not gating")
         for check_id, reason in preferences.staged.items():
@@ -389,6 +393,13 @@ def permit_check(
             "engineering, MEP, and energy review remain external."
         )
         console.print("What that subset covers and leaves out: `haus permit-check --coverage`.")
+        if jurisdiction.code_caveat:
+            console.print(jurisdiction.code_caveat, markup=False)
+        if ungraded:
+            books = dict.fromkeys(book for item in ungraded for book in item.left_out)
+            console.print(f"{len(ungraded)} permit line(s) open and not graded here: "
+                          f"{jurisdiction.name} does not adopt {'; '.join(books)}",
+                          style="red", markup=False)
     if sealed and not checklist.sealed:
         console.print(
             f"[red]--sealed: {len(checklist.unsealed)} engineered item(s) carry no fresh "

@@ -22,6 +22,7 @@ from typehaus.findings import Finding, Result
 from typehaus.model.enums import ConnectorKind
 from typehaus.quantities import M_PER_FT as _M_PER_FT
 from typehaus.resolve.framing.roof_ridge_closure import RIDGE_PLATE_CONNECTION
+from typehaus.resolve.roof_snow import ground_snow_psf, roof_load
 
 # How far downslope of an eave sliding snow is assumed to land. A documented heuristic, not a
 # computed trajectory: a real one needs the slope, the surface friction, the snow density and
@@ -37,14 +38,10 @@ _MAX_REACH_FT = 15.0
 # Engineered profiles (I-joist, LVL, PSL) are deliberately absent: they are sized by their
 # manufacturer's software against the actual load case, so they resolve UNKNOWN below rather
 # than borrowing a sawn-lumber row.
-#: The load basis this check states when it compares its own demand against a published
-#: row's — re-exported from ``typehaus/loads.py``, where the Pg = 50 caveat lives and where
-#: ``structural.header_prescriptive`` reads them too. The branch below already refuses to
-#: run at any Pg but 50, so these are safe to state rather than derive, and a site that
-#: moves off 50 psf never reaches them.
-from typehaus.loads import ROOF_DEAD_PSF as _ROOF_DEAD_PSF  # noqa: E402
-from typehaus.loads import ROOF_SNOW_PSF as _ROOF_SNOW_PSF  # noqa: E402
-
+#: The table's ground snow columns transcribed here. A site between two reads the next one up.
+_RAFTER_SNOW_COLUMNS_PSF = (50.0,)
+#: The one ground snow a published roof row with no ``load_psf`` is believed at.
+_UNSTATED_ROW_SNOW_PSF = 50.0
 _RAFTER_SPAN_FT: dict[tuple[str, float], float] = {
     ("2x6", 16.0): 9.1,
     ("2x8", 16.0): 11.5,
@@ -225,10 +222,9 @@ def rafter_span(ctx: CheckContext) -> list[Finding]:
                 f"roof {roof.tag} resolves no rafters (trussed, or framed on a ridge beam)",
                 (roof.tag,), code="IRC R802.4"))
             continue
-        if abs(ground - 50.0) > 1e-6:
-            out.append(_unknown(cid, f"roof {roof.tag}: the rafter span table here is published "
-                                     f"at 50 psf ground snow and this site carries {ground:.0f} "
-                                     "psf", (roof.tag,)))
+        load = roof_load(ctx.plan, ctx.model, roof)
+        if isinstance(load, str):
+            out.append(_unknown(cid, f"roof {roof.tag}: {load}", (roof.tag,)))
             continue
         profile = rafters[0].profile
         spacing_in = round(_spacing_in(roof, rafters), 1)
@@ -242,46 +238,89 @@ def rafter_span(ctx: CheckContext) -> list[Finding]:
             # The comparison is the HORIZONTAL projection, because that is what an I-joist
             # roof table is indexed by. ``member.length_m`` is the sloped length and using
             # it would fail a roof the table passes, by the secant of the pitch.
+            row = _authored_row(ctx, roof.tag)
+            if (gap := _unstated_load(row, ground)) is not None:
+                out.append(_unknown(
+                    cid, f"roof {roof.tag}, framed with {profile}: {gap}", (roof.tag,),
+                    fix="state the row's own load in PublishedSpan.load_psf, off the table it "
+                        "was read from"))
+                continue
             out.append(graded_against_published(
                 cid, f"roof {roof.tag}, framed with {profile}",
                 (roof.tag,), _horizontal_run_ft(roof, rafters),
-                _authored_row(ctx, roof.tag), profile,
-                spacing_in=spacing_in, demand_psf=_ROOF_SNOW_PSF + _ROOF_DEAD_PSF,
+                row, profile,
+                spacing_in=spacing_in, demand_psf=load.total_psf, lighter_spans_more=True,
                 high_end=_high_end(roof, rafters),
                 fix="author Roof.published_span with the manufacturer's span-table row for "
                     "this joist at this spacing, or leave the roof to an engineered design"))
             continue
         # R802.4.1's spans are horizontal projections (Figure R802.4.1), as above.
         span_ft = _horizontal_run_ft(roof, rafters)
+        column = _snow_column(ground)
+        if column is None:
+            out.append(_unknown(
+                cid, f"roof {roof.tag}: {profile} rafters at {spacing_in:.0f}\" o.c. span "
+                     f"{span_ft:.1f}', and the site's {ground:g} psf ground snow is past the "
+                     f"{_RAFTER_SNOW_COLUMNS_PSF[-1]:g} psf column, the heaviest of IRC Table "
+                     "R802.4.1 held in this engine: a heavier column has not been transcribed",
+                (roof.tag,)))
+            continue
         within = span_ft <= allowable + 1e-6
-        out.append(_advisory(
-            cid, f"roof {roof.tag} {profile} rafter span {span_ft:.1f}' (horizontal) "
-                 f"{'is within' if within else 'exceeds'} the {allowable:.1f}' table limit "
-                 f"at {spacing_in:.0f}\" o.c., SPF #2, Pg = {ground:.0f} psf",
-            (roof.tag,), Result.PASS if within else Result.FAIL))
+        # Read a column up, a pass holds; a miss says nothing of the site's own column.
+        up = column > ground + 1e-6
+        read = f"{column:.0f} psf, read for the site's {ground:g} psf" if up else \
+            f"{ground:.0f} psf"
+        said = (f"roof {roof.tag} {profile} rafter span {span_ft:.1f}' (horizontal) "
+                f"{'is within' if within else 'exceeds'} the {allowable:.1f}' table limit "
+                f"at {spacing_in:.0f}\" o.c., SPF #2, Pg = {read}")
+        if up and not within:
+            out.append(_unknown(cid, f"{said}. That is the lightest column of IRC Table R802.4.1 "
+                                     "held in this engine, and a lighter one allows more",
+                                (roof.tag,)))
+            continue
+        out.append(_advisory(cid, said, (roof.tag,), Result.PASS if within else Result.FAIL))
     if not out:
         out.append(_unknown(cid, "the model resolves no roofs"))
     return out
 
 
-def rafter_table_read(plan, roof) -> tuple[float, str] | None:
+def _snow_column(ground_psf: float) -> float | None:
+    """The held column that covers the site's ground snow, or ``None`` past the last."""
+    return next((c for c in _RAFTER_SNOW_COLUMNS_PSF if ground_psf <= c + 1e-6), None)
+
+
+def rafter_table_read(plan, model, roof) -> tuple[float, str] | None:
     """(longest horizontal span ft, the table row in its words) of a roof whose rafters
     ``rafter_span`` passes, for a sheet to print."""
     rafters = [member for member in roof.members if member.category == "rafter"]
-    if not rafters or plan.project.site.ground_snow_load_psf != 50.0:
+    ground, load = ground_snow_psf(plan), roof_load(plan, model, roof)
+    if not rafters or ground is None or isinstance(load, str):
         return None
+    column = _snow_column(ground)
     profile, spacing = rafters[0].profile, round(_spacing_in(roof, rafters), 1)
     span, limit = _horizontal_run_ft(roof, rafters), _RAFTER_SPAN_FT.get((profile, spacing))
-    words = (f"IRC Table R802.4.1, {profile} SPF No. 2 at {spacing:.0f}\" o.c., 50 psf ground "
-             f"snow: {limit or 0.0:.1f} ft")
+    if limit is not None and column is None:
+        return None
+    words = (f"IRC Table R802.4.1, {profile} SPF No. 2 at {spacing:.0f}\" o.c., "
+             f"{column or 0.0:.0f} psf ground snow: {limit or 0.0:.1f} ft")
     if limit is None:
         row = getattr(plan.by_tag(roof.tag), "published_span", None)
-        if row is None or drift_reason(
-                row, profile, spacing_in=spacing, demand_psf=_ROOF_SNOW_PSF + _ROOF_DEAD_PSF,
+        if row is None or _unstated_load(row, ground) is not None or drift_reason(
+                row, profile, spacing_in=spacing, demand_psf=load.total_psf,
                 high_end=_high_end(roof, rafters)) is not None:
             return None
         limit, words = row.span.meters / _M_PER_FT, f"{row.table}. {row.source}"
     return (span, words) if span <= limit + 1e-6 else None
+
+
+def _unstated_load(row, ground_psf: float) -> str | None:
+    """Why a roof row that names no load cannot be read at this site, or ``None``."""
+    if row is None or row.load_psf is not None \
+            or abs(ground_psf - _UNSTATED_ROW_SNOW_PSF) <= 1e-6:
+        return None
+    return (f"its published row ({row.table}) does not say what load it is for, so it is read "
+            f"only at {_UNSTATED_ROW_SNOW_PSF:g} psf ground snow, and the site's is "
+            f"{ground_psf:g} psf")
 
 
 def _high_end(roof, rafters) -> str | None:

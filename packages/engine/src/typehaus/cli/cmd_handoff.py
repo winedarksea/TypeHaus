@@ -119,7 +119,7 @@ def handoff(
             house=load.ctx.model.plan.project.name or directory.name,
             generated=generated, engine_version=version,
             content_hash=load.loaded.content_hash,
-            code_edition=load.ctx.profile.edition,
+            code_edition=load.ctx.profile.code_caveat or load.ctx.profile.edition,
             asce_edition=getattr(load.ctx.profile, "asce_edition", ""),
             scope=f"Structural calculations for {len(load.item_ids)} engineered "
                   f"requirement(s) outside the prescriptive tables.",

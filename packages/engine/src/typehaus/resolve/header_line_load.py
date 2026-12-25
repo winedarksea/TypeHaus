@@ -2,7 +2,7 @@
 
 What a published load table's Allowable Total Load (plf) is read against: the takedown on
 ``HeaderCondition``'s own roofs, floors and walls above, at each one's tributary to this
-wall's line. Roof and floor psf are ``typehaus.loads``' (valid at Pg 50 only); walls above are
+wall's line. Floor psf is ``typehaus.loads``', roof psf ``roof_snow.roof_load``'s; walls above are
 their resolved assemblies, or ``_WALL_PSF`` where a layer states no density (catlin's gypsum
 states none), heaviest per storey. The header's own weight and the short wall over it are left
 out: the table's capacity is net of self weight and the rest is a few plf.
@@ -19,11 +19,11 @@ from typehaus.loads import (
     FLOOR_DEAD_LOAD_PSF,
     FLOOR_LIVE_LOAD_PSF,
     ROOF_DEAD_PSF,
-    ROOF_SNOW_PSF,
 )
 from typehaus.quantities import M_PER_FT
 from typehaus.resolve.assembly_weight import wall_line_plf
 from typehaus.resolve.floor_shape import storey_points
+from typehaus.resolve.roof_snow import RoofLoad, roof_load
 
 _TOL_M = 0.0127
 #: A stud wall sheathed with gypsum both faces (ASCE 7-16 Table C3.1-1a: wood studs 4 psf at
@@ -87,19 +87,19 @@ def _level_tributary(index, tags: list[str], axis: int, c: float) -> float | Non
     return (max(lefts) + max(rights)) / 2
 
 
-def _roof_snow(index, tag: str, wall, span) -> tuple[float, str]:
+def _roof_snow(index, tag: str, wall, span, usual: RoofLoad) -> tuple[float, str]:
     """``(psf, what it is)``: a roof under a taller one's step drift takes its own balanced
     snow plus the drift averaged over the header's ``span`` (stations, m)."""
     from typehaus.resolve.step_drift import drifts_on, mean_psf
 
     drifts = drifts_on(index.model, tag) if span is not None else ()
     if not drifts:
-        return ROOF_SNOW_PSF, ""
+        return usual.variable_psf, ""
     (x0, y0), (x1, y1) = wall.axis
     run = ((x1 - x0) ** 2 + (y1 - y0) ** 2) ** 0.5
     ends = [(x0 + (x1 - x0) * s / run, y0 + (y1 - y0) * s / run) for s in span]
     mean, balanced = mean_psf(drifts, *ends), drifts[0].balanced_psf
-    return (max(ROOF_SNOW_PSF, balanced) + mean,
+    return (max(usual.variable_psf, balanced) + mean,
             f" at {balanced:.0f} psf balanced snow + {mean:.0f} psf step drift")
 
 
@@ -116,9 +116,13 @@ def header_line_load(ctx, index, wall, condition, span=None) -> HeaderLineLoad |
         trib = _roof_tributary(index, tag, axis, c)
         if trib is None:
             return f"{tag} has no tributary to this wall's line"
+        usual = roof_load(index.plan, index.model,
+                          next(r for r in index.model.roofs if r.tag == tag))
+        if isinstance(usual, str):
+            return usual
         feet = trib / M_PER_FT
         dead += feet * ROOF_DEAD_PSF
-        psf, note = _roof_snow(index, tag, wall, span)
+        psf, note = _roof_snow(index, tag, wall, span, usual)
         snow += feet * psf
         parts.append(f"{tag} {feet:.1f}'{note}")
     for level, _kind in condition.floors:

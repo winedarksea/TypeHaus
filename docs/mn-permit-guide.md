@@ -7,16 +7,17 @@ the same gate before it writes the PDF or DXF sheets.
 
 What the profile covers, section by section, and what it leaves out within plumbing, electrical
 and energy, is its `coverage_statement`: `haus permit-check <house> --coverage` prints it, from
-`packages/engine/src/typehaus/jurisdictions/minnesota/coverage.py`. The checklist lines are the
-`permit_items_*.py` files beside it. Read those rather than a list here: they are what runs.
+`packages/engine/src/typehaus/jurisdictions/minnesota/coverage.py`. The checklist lines are the model
+codes' (`jurisdictions/model_2018/checklist_*.py`), in the words of `permit_items.py` beside it. Read
+those rather than a list here: they are what runs.
 
 The profile is a declared subset of the code, not a claim of permit approval or code compliance,
 and it does not replace the building official's or a licensed professional's review. A finding a
 house suppresses is still open on its permit line; it does not become a pass.
 
 Another place is added two ways. A city or county that changes a few values extends a shipped
-profile from the house's own folder (`docs/jurisdiction-toml-format.md`). A state with its own rules
-needs a profile in `packages/engine/src/typehaus/jurisdictions/`, as Minnesota has.
+profile from the house's own folder (`docs/jurisdiction-toml-format.md`), and a house in a state not
+shipped extends `model-2018` the same way. A state's own rules need a profile in `packages/engine/src/typehaus/jurisdictions/`, as Minnesota has.
 
 Typical handoff sequence:
 

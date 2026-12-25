@@ -62,3 +62,14 @@ def test_clean_house_has_no_loader_errors(starter_dir: Path, tmp_path: Path) -> 
         assert not errs, (house.name, [f.check_id for f in errs])
 
 pytestmark = pytest.mark.slow
+
+
+def test_a_missing_enum_member_names_its_enum_and_the_members_there_are(tmp_path: Path) -> None:
+    from typehaus.model import Occupancy
+    from typehaus.source.load_errors import import_error_finding
+
+    with pytest.raises(AttributeError) as caught:
+        Occupancy.HALL  # noqa: B018
+    message = import_error_finding(tmp_path, caught.value).message
+    assert "Occupancy has no member HALL; its members are BEDROOM" in message
+    assert "HALLWAY" in message

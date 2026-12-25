@@ -9,7 +9,7 @@ from typehaus.checks._authoring import engineered as _engineered
 from typehaus.checks._authoring import none_found, not_applicable, passed
 from typehaus.checks._authoring import structural_advisory as _advisory
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.checks.soil import governing_frost_depth_in
+from typehaus.checks.soil import frost_depth_basis, governing_frost_depth_in
 from typehaus.engineering import item_id
 from typehaus.findings import Finding, Result, Severity
 from typehaus.loads import FLOOR_LIVE_LOAD_PSF
@@ -278,6 +278,7 @@ def footing_frost_depth(ctx: CheckContext) -> list[Finding]:
         return [Finding(severity=Severity.WARN, check_id=cid,
                         message="UNKNOWN — no resolved footings or pads",
                         result=Result.UNKNOWN)]
+    whose = frost_depth_basis(ctx.plan, ctx.profile)
     minimum_m = minimum_in * 0.0254
     # Reach and required depth are the same number on purpose: frost drives into the ground
     # from every exposed face, so the excavation that governs a footing is one within about
@@ -381,6 +382,7 @@ def footing_frost_depth(ctx: CheckContext) -> list[Finding]:
             cid,
             f"{solid.tag} base is {cover_in:.0f}\"{where}; the frost depth is "
             f"{minimum_in:.0f}\""
+            + (f" ({whose})" if whose else "")
             + ("" if bare_m <= 0.0 else
                f"; {bare_m / 0.0254:.0f}\" of the length the excavation reaches has no "
                f"frost wing abutting it (R403.3)")
@@ -394,7 +396,8 @@ def footing_frost_depth(ctx: CheckContext) -> list[Finding]:
         out.append(_advisory(
             cid,
             f"{len(covered)} resolved footing/pad bases are at least {minimum_in:.0f}\" "
-            f"below their lowest adjacent grade",
+            f"below their lowest adjacent grade"
+            + (f". That depth is {whose}" if whose else ""),
             tuple(solid.tag for solid in covered), Result.PASS,
         ))
     return out
@@ -470,10 +473,10 @@ def corner_style_matches_preference(ctx: CheckContext) -> list[Finding]:
                 out.append(_advisory(
                     "structural.corner_style_matches_preference",
                     f"{wall_tag} {endpoint}: built {built} supplemental corner stud(s), "
-                    f"preferences.toml declares corner = {rules.corner!r} "
-                    f"({expected} expected)",
+                    f"{expected} expected at the house's {rules.corner!r} corner (preferences.toml "
+                    "[framing] corner, or its default)",
                     (wall_tag,), Result.FAIL,
-                    fix_hint="match the declared style to what is built: update "
+                    fix_hint="match the preference to what is built: state "
                              "preferences.toml's [framing] corner, or the assembly's "
                              "FramingSpec.corner_style / this end's corner_style_"
                              f"{endpoint}",
@@ -482,7 +485,7 @@ def corner_style_matches_preference(ctx: CheckContext) -> list[Finding]:
         return out
     if read:
         return [passed("structural.corner_style_matches_preference",
-                       f"{read} wall end(s) build the {rules.corner} corner declared")]
+                       f"{read} wall end(s) build the house's {rules.corner} corner")]
     return [none_found("structural.corner_style_matches_preference", ctx.model.walls,
                        "no wall is drawn",
                        f"no stud wall that turns a corner declares {rules.corner}")]

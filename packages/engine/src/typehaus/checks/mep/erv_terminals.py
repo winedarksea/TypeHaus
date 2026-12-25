@@ -247,7 +247,7 @@ def erv_outdoor_terminals(ctx: CheckContext) -> list[Finding]:
                   if d.system == DuctSystem.EXHAUST.value and _ends_outdoors(ctx, d)]
     vents, dryers = _plumbing_vent_terminals(ctx), _dryer_terminations(ctx)
 
-    height_rule = ctx.profile.rules.intake_height or None
+    height_rule = ctx.profile.rules.intake_height or "good practice; no section states a height"
     for intake in intakes:
         neighbours = _enclosing_walls(ctx, intake.storey)
         # An outdoor-air run is authored from its hood inward, so the hood is vertex 0.

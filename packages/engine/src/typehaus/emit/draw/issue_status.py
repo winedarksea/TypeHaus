@@ -47,7 +47,8 @@ class OpenItems:
     maker: tuple[str, ...] = ()         #: the component maker's own sealed design
     unresolved: tuple[str, ...] = ()    #: a gating code item with no passing answer
     other: tuple[str, ...] = ()         #: open, and not holding the set
-    set_aside: tuple[str, ...] = ()     #: those of any list the house set a finding aside on
+    #: Printed red: those of any list with a finding set aside, or that no adopted book grades.
+    set_aside: tuple[str, ...] = ()
     seal_note: str = ""                 #: how the seals behind ``to_seal`` stand
     #: The subject each name belongs to (``open_item_subjects``).
     subjects: Mapping[str, str] = field(default_factory=dict, compare=False, repr=False)
@@ -62,6 +63,8 @@ def _plain(item: PermitChecklistItem, model: ResolvedModel | None = None) -> str
         name = _under_roofs(name, item, model)
     if item.set_aside and name != SURVEY:   # the survey line already says what is missing
         name += f": {item.set_aside} result{'' if item.set_aside == 1 else 's'} set aside"
+    if item.left_out:
+        name += f" ({item.detail})"
     return f"{name} (seal out of date)" if item.stale else name
 
 
@@ -114,7 +117,8 @@ def open_items(checklist: PermitChecklist, *, surveyed: bool = True,
     unsealed = checklist.unsealed
     settled = [item for item in checklist.items if item.detail != NO_FINDINGS
                and item.result not in GATE_OK
-               and item.authority is not Authority.ENGINEERED]   # those are in ``unsealed``
+               and (item.authority is not Authority.ENGINEERED   # those are in ``unsealed``
+                    or (item.left_out and item.sealed))]
     other = [_plain(i) for i in settled if not i.blocking]
     if not surveyed and SURVEY not in other:
         other.insert(0, SURVEY)
@@ -125,7 +129,7 @@ def open_items(checklist: PermitChecklist, *, surveyed: bool = True,
         unresolved=tuple(_plain(i) for i in checklist.items
                          if i.blocking and i.result not in GATE_OK),
         other=tuple(other), set_aside=tuple(dict.fromkeys(
-            name for i in checklist.items if i.set_aside
+            name for i in checklist.items if i.set_aside or i.left_out
             for name in (_plain(i), _plain(i, model)))),
         subjects={_plain(i): subject_of(i.check_ids) for i in checklist.items},
         closed_by={SURVEY: "Land surveyor",

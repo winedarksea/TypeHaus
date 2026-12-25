@@ -127,7 +127,7 @@ def test_the_readme_names_every_open_blocking_item_when_the_gate_is_shut() -> No
     from typehaus.findings import Result
     from typehaus.handover.handoff import _gate_block
 
-    line = partial(SimpleNamespace, set_aside=0)
+    line = partial(SimpleNamespace, set_aside=0, left_out=())
     items = [
         line(blocking=True, result=Result.PASS, label="Fine", detail="—"),
         line(blocking=True, result=Result.UNKNOWN,

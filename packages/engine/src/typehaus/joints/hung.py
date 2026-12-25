@@ -50,7 +50,7 @@ class CarryingElement:
     stair_head: bool = False
     #: The uid of the stair whose own stringer heads this board carries, or ``""``.
     stair: str = ""
-    #: A floor-opening carrier's storey; half this carrier's plan thickness; an open web.
+    #: A floor-opening carrier's storey; half the carrier's plan thickness; an open web.
     storey: str = ""
     half_m: float = 0.0
     open_web: bool = False
@@ -77,6 +77,8 @@ class HungConnection:
     carrier_category: str = "beam"
     #: The carrier is preservative-treated wood, so the hanger is ZMAX (IRC R317.3.1).
     carrier_treated: bool = False
+    #: The carrier's plan thickness: what the hanger's face nails have to stop in.
+    carrier_width_m: float = 0.0
     # Where along the carrier the hung end lands. Two rafters meeting over a ridge share this
     # station, which is what lets a per-PAIR part be counted without dividing by two and
     # hoping.
@@ -107,7 +109,7 @@ def _member_carriers(model: ResolvedModel, rules: HangerDetectionRules) -> list:
     carriers = [
         CarryingElement(tag=f"{member.parent_uid}:{member.child_key}", p0=member.p0,
                         p1=member.p1, z0_m=member.z0_m, z1_m=member.z1_m,
-                        category=member.category)
+                        category=member.category, half_m=_width_m(member) / 2.0)
         for member in model.all_members()
         if member.category in rules.carrier_member_categories
     ]
@@ -139,15 +141,17 @@ def _member_carriers(model: ResolvedModel, rules: HangerDetectionRules) -> list:
             continue
         band = straight_sweep_band(solid)
         treated = is_treated(model, solid.assembly, material_ref=solid.material)
+        half = _outline_width_m(solid.outline) / 2.0
         if band is not None:
             (start, end), depth, soffit0, soffit1 = band
             carriers.append(CarryingElement(
                 tag=solid.tag, p0=start, p1=end, z0_m=soffit0, z1_m=soffit0 + depth,
-                z0_end_m=soffit1, z1_end_m=soffit1 + depth, treated=treated))
+                z0_end_m=soffit1, z1_end_m=soffit1 + depth, treated=treated, half_m=half))
             continue
         start, end = centerline_endpoints(list(solid.outline))
         carriers.append(CarryingElement(tag=solid.tag, p0=start, p1=end,
-                                        z0_m=solid.z0_m, z1_m=solid.z1_m, treated=treated))
+                                        z0_m=solid.z0_m, z1_m=solid.z1_m, treated=treated,
+                                        half_m=half))
     return carriers
 
 
@@ -246,6 +250,7 @@ def hung_connections(model: ResolvedModel, rules: HangerDetectionRules) -> list:
                 member_key=member_key,
                 member_profile=member.profile, carrier_tag=carrier.tag, sloped=sloped,
                 carrier_category=carrier.category, carrier_treated=carrier.treated,
+                carrier_width_m=2.0 * carrier.half_m,
                 station_m=_station_along(point, carrier),
                 point_m=(point[0], point[1]), carrier_soffit_m=carrier_z0,
                 member_depth_m=max(top_z - bottom_z, 0.0),
@@ -296,6 +301,14 @@ def _parallel(member, carrier: CarryingElement, reject_deg: float) -> bool:
         return False
     cos_angle = min(abs(mx * cx + my * cy) / lengths, 1.0)
     return math.degrees(math.acos(cos_angle)) < reject_deg
+
+
+def _outline_width_m(outline) -> float:
+    """A thin plan strip's extent across its centreline."""
+    (x0, y0), (x1, y1) = centerline_endpoints(list(outline))
+    run = math.hypot(x1 - x0, y1 - y0)
+    across = [(p[0] * (y1 - y0) - p[1] * (x1 - x0)) / run for p in outline]
+    return max(across) - min(across)
 
 
 def _width_m(member) -> float:

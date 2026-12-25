@@ -156,9 +156,13 @@ def us_date(iso: str) -> str:
 
 
 def code_rows(profile: JurisdictionProfile) -> list[Row]:
-    rows = [Row("Building code", profile.edition),
-            Row("In effect", us_date(profile.effective_date)),
-            Row("Based on", profile.irc_base)]
+    rows = [Row("Place", profile.name)] if profile.extends else []
+    rows.append(Row("Building code", profile.code_name))
+    if profile.code_caveat:
+        rows.append(Row("Checked", profile.code_caveat))
+    if profile.effective_date:
+        rows.append(Row("In effect", us_date(profile.effective_date)))
+    rows.append(Row("Based on", profile.irc_base))
     if profile.nec_base:  # its own cycle, and it can be ahead of the residential one
         rows.append(Row("Electrical", re.sub(r"\d{4}-\d\d-\d\d", lambda m: us_date(m[0]),
                                              profile.nec_base)))

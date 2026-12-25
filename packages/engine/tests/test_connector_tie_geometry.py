@@ -231,6 +231,24 @@ def test_ends_closer_than_a_tie_slot_are_one_pack_tied_on_its_outer_faces():
     assert blocked.blocked_by == ("ledger",)
 
 
+def test_the_end_joist_at_a_corner_ties_where_its_sill_is():
+    """A crawl corner: the sill stops at the joist's own line and the block runs on past it."""
+    from types import SimpleNamespace
+
+    from shapely.geometry import box as rect
+
+    from typehaus.resolve.connector_geometry.plate_angle import plate_angle_dims
+    from typehaus.resolve.connector_geometry.sill_tie_pack import sill_pack
+
+    joist = _member("j0", 0.0)
+    joist.profile, joist.plan_width_m = "2x10", 1.5 * 0.0254
+    floor, dims = SimpleNamespace(members=[joist]), plate_angle_dims("A35Z")
+    for lo, hi, side in ((0.0, 90.0, 1.0), (-90.0, 0.0, -1.0)):
+        sill = (0.0, joist.z0_m, rect(0.0, lo * 0.0254, 5.5 * 0.0254, hi * 0.0254))
+        [tie] = sill_pack(joist, joist.p0, floor, [floor], dims, sills=[sill]).ties
+        assert tie.centre[1] * side > 0
+
+
 def test_a_spoon_that_cannot_reach_from_the_framing_face_is_cast_at_the_core_face() -> None:
     """A 6" core with the leaf 2 9/16" in: no side holds a 5" spoon, so the strap enters at
     the near face and is bent one cycle (ESR-2920 §4.2) — never clamped short."""

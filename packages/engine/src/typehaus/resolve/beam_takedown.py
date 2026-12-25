@@ -20,11 +20,9 @@ import math
 from dataclasses import dataclass, replace
 
 from typehaus.loads import (
-    DERIVED_AT_GROUND_SNOW_PSF,
     FLOOR_DEAD_LOAD_PSF,
     FLOOR_LIVE_LOAD_PSF,
     ROOF_DEAD_PSF,
-    ROOF_SNOW_PSF,
 )
 from typehaus.model.floors import FloorOpening, FloorSystem
 from typehaus.model.spatial import Stair
@@ -36,6 +34,7 @@ from typehaus.resolve.floor_shape import storey_points
 from typehaus.resolve.header_line_load import _roof_tributary
 from typehaus.resolve.header_loads import LoadIndex
 from typehaus.resolve.layout_lines import collinear_overlap
+from typehaus.resolve.roof_snow import roof_load
 
 _IN = 0.0254
 _LINE_M = 2.0 * _IN  # a wall whose axis is this near the beam's stands on it
@@ -174,15 +173,16 @@ class BeamTakedown:
         return ()
 
     def _roof(self, line, tag, run) -> Load:
-        ground = getattr(getattr(self.plan.project, "site", None), "ground_snow_load_psf", None)
-        if ground is None or abs(float(ground) - DERIVED_AT_GROUND_SNOW_PSF) > 1e-6:
-            raise _Underivable("the roof load figures are derived at 50 psf ground snow only")
         axis = _across(line, tag)
         trib = _roof_tributary(self.index, tag, axis, line.axis[0][axis])
         if trib is None:
             raise _Underivable(f"{tag} has no tributary to this line")
+        roof = next(r for r in self.model.roofs if r.tag == tag)
+        load = roof_load(self.plan, self.model, roof)
+        if isinstance(load, str):
+            raise _Underivable(load)
         feet = trib / M_PER_FT
-        return Load(*run, ROOF_DEAD_PSF * feet, 0.0, ROOF_SNOW_PSF * feet, tag)
+        return Load(*run, ROOF_DEAD_PSF * feet, 0.0, load.variable_psf * feet, tag)
 
     def _floor(self, line, floor: FloorSystem, run) -> list[Load]:
         across = 0 if floor.joists.direction == "x" else 1

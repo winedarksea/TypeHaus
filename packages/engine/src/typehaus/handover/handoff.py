@@ -141,6 +141,9 @@ def _gate_block(checklist) -> list[str]:  # type: ignore[no-untyped-def]
     aside = [f"- **{item.label}** — {item.detail}" for item in checklist.items if item.set_aside]
     if aside:
         aside = ["", "Open because the house set a finding aside:", "", *aside]
+    if left := [f"- **{item.label}** — {item.detail}" for item in checklist.items
+                if item.left_out]:
+        aside += ["", "Open because no book this place adopts holds the rule:", "", *left]
     if not open_items:
         return [
             f"**The draft gate is OPEN.** All {len(blocking)} blocking checklist items",

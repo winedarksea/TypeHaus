@@ -38,7 +38,7 @@ from typehaus.resolve.model import (
 )
 from typehaus.resolve.post_order import posts_by_bearing
 from typehaus.resolve.rafter_seat import rafter_eave_z_m
-from typehaus.resolve.roof_bearing import roof_bearings
+from typehaus.resolve.roof_bearing import bearing_gap, roof_bearings
 from typehaus.resolve.roof_edge_geometry import skin_layers, skin_stand_ins
 from typehaus.resolve.roof_intersection import dormer_form_errors
 from typehaus.resolve.roof_layer_setbacks import deck_rise_m, layer_edge_setbacks
@@ -494,8 +494,8 @@ def _resolve_roof(
     missing = [tag for tag, bearing in zip(roof.bearing_refs, bearings, strict=True)
                if bearing is None]
     if missing:
-        return None, [element_error("integrity.roof_bearing", f"roof {roof.tag} references missing "
-                             f"bearing wall(s)/beam(s): {', '.join(missing)}", roof.tag)]
+        return None, [element_error("integrity.roof_bearing", f"roof {roof.tag} has no bearing: "
+                             f"{'; '.join(bearing_gap(model, t) for t in missing)}", roof.tag)]
     walls = [b for b in bearings if b is not None]
     if len(walls) < 2:
         return None, [element_error("integrity.roof_bearing", f"roof {roof.tag} needs at least two "

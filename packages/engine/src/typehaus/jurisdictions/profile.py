@@ -130,6 +130,11 @@ class JurisdictionProfile:
     effective_date: str
     irc_base: str
     coverage_statement: str
+    # The shipped place a house's own ``jurisdiction.toml`` extends; "" for a shipped place.
+    extends: str = ""
+    # The code the place itself enforces, by name, where ``edition`` is not it. Words only: no
+    # rule is read from it.
+    enforced_code: str = ""
     # The code books the place adopts (``jurisdictions.books``). A rule read from any other book
     # does not run, and the report says so.
     books: tuple[str, ...] = MODEL_BOOKS
@@ -147,6 +152,8 @@ class JurisdictionProfile:
     # The load standard the adopted code cycle references (printed on the calc package cover).
     asce_edition: str = ""
     frost_depth_in: float | None = None
+    # Why that depth and not the one the house's file states, for the frost finding.
+    frost_depth_note: str = ""
     # Presumptive load-bearing value of the soil (IRC Table R401.4.1). Footing *sizing* is
     # meaningless without it — required area is tributary load divided by this — so the
     # footing check reports UNKNOWN rather than a silent pass when a profile omits it.
@@ -212,6 +219,18 @@ class JurisdictionProfile:
     locate: LocateRule | None = None
     # The view ids of the forms the place itself asks for. Any other place's set leaves them out.
     forms: tuple[str, ...] = ()
+
+    @property
+    def code_name(self) -> str:
+        """The code this is built to: the place's own where it names one, else ``edition``."""
+        return self.enforced_code or self.edition
+
+    @property
+    def code_caveat(self) -> str:
+        """What a report says where the place enforces a code the rules are not read from."""
+        return self.enforced_code and (
+            f"Checked against the {self.edition}; {self.name} enforces the {self.enforced_code}; "
+            "the differences have not been examined.")
 
     def adopts(self, book: str) -> bool:
         return book in self.books

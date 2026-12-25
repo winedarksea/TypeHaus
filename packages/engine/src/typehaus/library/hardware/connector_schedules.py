@@ -71,6 +71,14 @@ CONNECTOR_FASTENERS: dict[str, ConnectorFastening] = {
     "LSSR2.37Z": ConnectorFastening(
         "zmax", ((14, HDG_0148_15, "header"), (12, HDG_0148_15, "joist")),
         f"{_CC} p.178 sloped-only (14) 0.148x1-1/2 header row; " + _RECORD),
+    "LRU26Z": ConnectorFastening("zmax", ((4, HDG_10D, "header"), (5, HDG_10D, "rafter")),
+                                 _RECORD),
+    "LRU28Z": ConnectorFastening("zmax", ((6, HDG_10D, "header"), (5, HDG_10D, "rafter")),
+                                 _RECORD),
+    "LRU210Z": ConnectorFastening("zmax", ((6, HDG_10D, "header"), (7, HDG_10D, "rafter")),
+                                  _RECORD),
+    "LRU212Z": ConnectorFastening("zmax", ((6, HDG_10D, "header"), (7, HDG_10D, "rafter")),
+                                  _RECORD),
     "HU28-2Z": ConnectorFastening(
         "zmax", ((14, HDG_16D, "header"), (6, HDG_10D, "joist")),
         f"{_CC} p.114, HU28-2 Max installation"),
