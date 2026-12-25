@@ -106,7 +106,28 @@ def test_the_throw_is_the_channels_speed_over_its_fall(ctx) -> None:
     runnel, pads = ctx.plan.by_tag("TR-SG-RUNNEL"), _pads(ctx)
     assert throw_ft(ctx, runnel, pads) == pytest.approx(0.94, abs=0.005)
     silent = runnel.model_copy(update={"design_flow_gpm": None})
-    assert throw_ft(ctx, silent, pads) == 0.0       # it drops at the lip
+    assert throw_ft(ctx, silent, pads) is None
+
+
+def test_a_free_gutter_near_the_toe_with_no_stated_throw_is_unknown(ctx) -> None:
+    import dataclasses
+
+    class _Silent:
+        def __init__(self, plan):
+            self._plan = plan
+
+        def __getattr__(self, name):
+            return getattr(self._plan, name)
+
+        def all_elements(self):
+            for el in self._plan.all_elements():
+                yield (el.model_copy(update={"design_flow_gpm": None, "fall_in_per_ft": None})
+                       if el.tag == "TR-SG-RUNNEL" else el)
+
+    condition = _sheet(dataclasses.replace(ctx, plan=_Silent(ctx.plan)),
+                       ctx.plan.by_tag("W-RG-EAST"))["water landed clear of the toe"]
+    assert condition.ok is None
+    assert "TR-SG-RUNNEL states no design_flow_gpm or fall_in_per_ft" in condition.drawn
 
 
 def test_water_near_the_toe_needs_the_houses_own_clearance(ctx) -> None:

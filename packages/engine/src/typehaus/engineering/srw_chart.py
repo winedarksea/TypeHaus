@@ -138,17 +138,17 @@ def channel_velocity_fps(flow_gpm: float, width_in: float, depth_in: float,
     return velocity(hi)
 
 
-def throw_ft(ctx: EngineeringContext, gutter, pads) -> float:  # type: ignore[no-untyped-def]
+def throw_ft(ctx: EngineeringContext, gutter, pads) -> float | None:  # type: ignore[no-untyped-def]
     """How far past its lip a free-ended gutter's water lands: the channel's velocity over the
-    fall to the pad or ground under the lip. 0 where the run states no flow or fall."""
+    fall to the pad or ground under the lip. ``None`` where the run states no flow or fall."""
     from shapely.geometry import Point
 
     from typehaus.resolve.site_surface import ground_surface
 
-    speed = channel_velocity_fps(gutter.design_flow_gpm or 0.0, gutter.thickness.inches,
-                                 gutter.depth.inches, gutter.fall_in_per_ft or 0.0)
-    if speed <= 0.0:
-        return 0.0
+    if not gutter.design_flow_gpm or not gutter.fall_in_per_ft:
+        return None
+    speed = channel_velocity_fps(gutter.design_flow_gpm, gutter.thickness.inches,
+                                 gutter.depth.inches, gutter.fall_in_per_ft)
     lip = gutter.path[-1].xy_m
     tops = [top for _tag, poly, top in pads if poly.contains(Point(lip))]
     ground = max(tops) if tops else ground_surface(ctx.model).z_at(*lip)
@@ -167,7 +167,8 @@ def _pads(ctx: EngineeringContext) -> list:
 
 def _toe_condition(ctx: EngineeringContext, shape, here, face, clear) -> Condition:  # type: ignore[no-untyped-def]
     """Where yard-side water lands within ``TOE_ZONE_FT`` of the toe: a free-ended gutter's
-    lip plus its throw along the last leg, or a leader's foot. On a flat ground-level pad, and
+    lip plus its throw along the last leg (a lip in the zone with no throw is unanswerable), or
+    a leader's foot. On a flat ground-level pad, and
     ``clear`` (the house's ``toe_clearance``) off the wall."""
     from shapely.geometry import Point
 
@@ -182,6 +183,7 @@ def _toe_condition(ctx: EngineeringContext, shape, here, face, clear) -> Conditi
     pads = _pads(ctx)
     problems: list[str] = []
     throws: list[float] = []
+    unread: list[str] = []
     near = False
     for el in ctx.plan.all_elements():
         if isinstance(el, Gutter) and len(el.path) >= 2:
@@ -189,8 +191,18 @@ def _toe_condition(ctx: EngineeringContext, shape, here, face, clear) -> Conditi
                 continue
             (px, py), (qx, qy) = el.path[-2].xy_m, el.path[-1].xy_m
             run = math.hypot(qx - px, qy - py) or 1.0
-            throws.append(throw_ft(ctx, el, pads))
-            throw = throws[-1] * _M_PER_FT
+            thrown = throw_ft(ctx, el, pads)
+            if thrown is None:
+                # In front of the wall, or behind it and thrown toward its face.
+                if (shape.distance(Point(qx, qy)) / _M_PER_FT <= TOE_ZONE_FT
+                        and max((qx - ax) * face[0] + (qy - ay) * face[1],
+                                (qx - px) * face[0] + (qy - py) * face[1]) > 0.0):
+                    gaps = [n for n in ("design_flow_gpm", "fall_in_per_ft")
+                            if not getattr(el, n)]
+                    unread.append(f"{el.tag} states no {' or '.join(gaps)}")
+                continue
+            throws.append(thrown)
+            throw = thrown * _M_PER_FT
             xy = (qx + (qx - px) / run * throw, qy + (qy - py) / run * throw)
         elif isinstance(el, Downspout):
             xy = el.position.xy_m
@@ -209,6 +221,9 @@ def _toe_condition(ctx: EngineeringContext, shape, here, face, clear) -> Conditi
     if throws:
         far = sorted({f"{t:.1f}'" for t in throws})
         row += f" (a gutter's water lands {' to '.join((far[0], far[-1])[:len(far)])} past its lip)"
+    if unread and not problems:
+        return Condition(name, row, "; ".join(unread) + ", so where its water lands is not known",
+                         None)
     if near and clear is None and not problems:
         return Condition(name, row, "water lands near the toe and the chart states no "
                                     "toe_clearance", None)

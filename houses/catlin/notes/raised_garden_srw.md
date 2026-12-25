@@ -558,8 +558,8 @@ capstone like the others, so all five legs read the same row, and the three para
 identical to the court.
 
 **Where the water lands.** Since 2026-12-25 the check derives it from the gutter
-(`Gutter.design_flow_gpm`, `fall_in_per_ft`) and the drop under its lip; a run that states
-neither drops at the lip. By hand: 17 gpm in the 4" x 3" channel at 1/4 in/ft, Manning n 0.012:
+(`Gutter.design_flow_gpm`, `fall_in_per_ft`) and the drop under its lip; a free
+end in reach of a wall's face that leaves either out is UNKNOWN. By hand: 17 gpm in the 4" x 3" channel at 1/4 in/ft, Manning n 0.012:
 depth 0.645", v = Q/A = (17 / 448.83) / (0.3333 x 0.05377) = 2.11 ft/s. The channel floor is at
 0'-0" and the pad's top at -3'-2", so h = 38" = 3.167 ft, t = sqrt(2 x 3.167 / 32.2) = 0.4435 s,
 throw = 2.11 x 0.4435 = **0.94 ft** (0.80 until now, worked at a 28" fall the pad no longer has).
