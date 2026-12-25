@@ -21,7 +21,8 @@ def test_get_costs_serves_the_full_payload(catlin_client):
 def test_the_offline_worker_serves_the_same_costs_payload(
         catlin_client, catlin_house, catlin_model_ro, monkeypatch):
     # Real modules first, so bootstrap.py installs no wasm stubs over them.
-    import ifcopenshell  # noqa: F401
+    import ifcopenshell.api  # noqa: F401
+    import ifcopenshell.guid  # noqa: F401
     import libcst  # noqa: F401
     import pyproj  # noqa: F401
 
