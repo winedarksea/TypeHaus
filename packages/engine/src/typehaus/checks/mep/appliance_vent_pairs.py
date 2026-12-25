@@ -17,10 +17,10 @@ import math
 
 from typehaus.checks._authoring import failed, passed, unknown
 from typehaus.findings import Finding
+from typehaus.quantities import M_PER_IN as _IN
 
 CID = "mep.vent_termination_clearance"
 _CODE = "IFGC 2018 503.2.3 (the manufacturer's instructions)"
-_IN = 0.0254
 #: The flue's outdoor leg climbing more than this is turned up outside.
 _RAISED_M = 3 * _IN
 

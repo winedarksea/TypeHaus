@@ -18,8 +18,7 @@ from __future__ import annotations
 from typing import Any
 
 from typehaus.model.enums import LayerFunction, PartitionLayout
-
-_IN_M = 0.0254
+from typehaus.quantities import M_PER_IN as _IN_M
 
 #: ``integrity.opening_fits``' edge distance, in metres. An opening whose jamb lands closer
 #: than this to a node is an ERROR-severity integrity failure, so a "legal station" that

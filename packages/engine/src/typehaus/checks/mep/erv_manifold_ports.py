@@ -32,13 +32,13 @@ the model is asserting something that cannot be built.
 from __future__ import annotations
 
 from typehaus.checks._authoring import failed, not_applicable, passed, unknown
+from typehaus.checks.mep._runs import vertex_z, vertex_zs
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.model.enums import EquipmentKind
+from typehaus.quantities import M_PER_IN as _M_PER_IN
 from typehaus.resolve.duct_sizing import effective_diameter_m
 from typehaus.resolve.mep_ports import PlacedPort, placed_ports
-
-_M_PER_IN = 0.0254
 
 #: How far from a dimensioned collar a radial's end may be and still be landing on it. One
 #: inch: a quarter of a 4" collar, so a run drawn at the collar's own station passes and a
@@ -97,8 +97,7 @@ def erv_manifold_ports(ctx: CheckContext) -> list[Finding]:
             if not duct.path or effective_diameter_m(duct) is None:
                 continue
             for index in (0, -1):
-                z = (duct.z_m[index]
-                     if duct.z_m and len(duct.z_m) == len(duct.path) else None)
+                z = vertex_z(duct, index)
                 if equipment_at_end(ctx, z, duct.path[index]) != obj.tag:
                     continue
                 if lands_on_branch_port(product, ports_here, duct, (duct.path[index], z)):
@@ -201,7 +200,7 @@ def _graded_by_collar(cid, obj, collars, branches, ctx, size) -> list[Finding]:
     for duct in ctx.model.ducts:
         if duct.tag not in branches or not duct.path:
             continue
-        z = duct.z_m if duct.z_m and len(duct.z_m) == len(duct.path) else None
+        z = vertex_zs(duct)
         # The end that lands in this plenum: whichever of the two is nearer its case.
         pairs = [(duct.path[i], None if z is None else z[i]) for i in (0, -1)]
         ends[duct.tag] = min(pairs, key=lambda pair: _reach(pair, collars))

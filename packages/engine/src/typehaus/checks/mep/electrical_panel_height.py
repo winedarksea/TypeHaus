@@ -19,9 +19,9 @@ from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result, by_result
 from typehaus.jurisdictions.books import NEC as NEC_BOOK
 from typehaus.model.nec import NEC, cite
+from typehaus.quantities import M_PER_IN as _IN
 
 _CID, _CODE = "electrical.panel_handle_height", cite(NEC.OCPD_HEIGHT, NEC.SWITCH_HEIGHT)
-_IN = 0.0254
 _MAX_HANDLE_M = 79 * _IN  # 2.0 m (6 ft 7 in.); the code's own inch figure governs
 
 

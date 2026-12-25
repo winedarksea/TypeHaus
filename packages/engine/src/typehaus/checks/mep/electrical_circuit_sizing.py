@@ -30,6 +30,7 @@ from __future__ import annotations
 import re
 
 from typehaus.checks._authoring import failed, not_applicable, passed, unknown
+from typehaus.checks.mep.electrical import CONTINUOUS_FACTOR, RECEPTACLE_KIND_VALUES
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.jurisdictions.books import NEC as NEC_BOOK
@@ -41,17 +42,15 @@ from typehaus.model.placeable_symbols.symbol_classes import fixture_class
 
 _CID = "electrical.continuous_load_circuit"
 _REC_CID = "electrical.single_receptacle_rating"
-CONTINUOUS_FACTOR = 1.25
 STORAGE_HEATER_CONTINUOUS_MAX_GAL = 120.0  # 422.13: 450 L or less
 RANGE_MIN_VA = 8750.0  # 210.19(C): ranges of 8 3/4 kW or more
 RANGE_MIN_AMPS = 40
 _OWN_CHECK = frozenset({"source", "heat_pump", "resistance_heat", "ev"})
-_RECEPTACLES = frozenset({"receptacle", "gfci", "receptacle_240"})
 
 
 def _holds_receptacle(e, device_types: dict) -> bool:
     """A receptacle device, not a deadfront (blank-face GFCI) that shares its kind."""
-    return (e.element_kind == "ElectricalDevice" and e.kind.value in _RECEPTACLES
+    return (e.element_kind == "ElectricalDevice" and e.kind.value in RECEPTACLE_KIND_VALUES
             and not getattr(device_types.get(e.type_ref), "deadfront", False))
 
 
@@ -180,7 +179,7 @@ def single_receptacle_rating(ctx: CheckContext) -> list[Finding]:
         devices = [e for e in consumers.get(circuit.tag, [])
                    if e.element_kind == "ElectricalDevice"
                    and not getattr(types.get(e.type_ref), "deadfront", False)]
-        if len(devices) != 1 or devices[0].kind.value not in _RECEPTACLES:
+        if len(devices) != 1 or devices[0].kind.value not in RECEPTACLE_KIND_VALUES:
             continue
         device = devices[0]
         nema = getattr(types.get(device.type_ref), "nema", None)

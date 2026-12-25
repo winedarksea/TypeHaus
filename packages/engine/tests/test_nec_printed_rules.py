@@ -175,7 +175,7 @@ def test_210_8_six_feet_from_the_bowl_or_the_tub_edge():
 # --- 210.52 lead-in: what may count as a required receptacle --------------------------
 
 def test_210_52_switched_or_high_receptacles_do_not_count():
-    from typehaus.checks.mep.electrical import _counts_toward_210_52
+    from typehaus.checks.mep.electrical import counts_toward_210_52
 
     ctx = SimpleNamespace(plan=SimpleNamespace(library=SimpleNamespace(
         electrical_device_types=())))
@@ -184,10 +184,10 @@ def test_210_52_switched_or_high_receptacles_do_not_count():
         return SimpleNamespace(kind=DeviceKind.RECEPTACLE, type_ref=None,
                                controlled_by=switched,
                                mount=SimpleNamespace(elevation=m(inches * 0.0254)))
-    assert _counts_toward_210_52(ctx, device(66))
-    assert not _counts_toward_210_52(ctx, device(67))
-    assert _counts_toward_210_52(ctx, device(72), height_limit=False)  # (E)'s own 6 1/2 ft
-    assert not _counts_toward_210_52(ctx, device(16, switched=("ED-SW",)))
+    assert counts_toward_210_52(ctx, device(66))
+    assert not counts_toward_210_52(ctx, device(67))
+    assert counts_toward_210_52(ctx, device(72), height_limit=False)  # (E)'s own 6 1/2 ft
+    assert not counts_toward_210_52(ctx, device(16, switched=("ED-SW",)))
 
 
 def test_210_52_e3_reaches_decks_within_4_in_of_the_dwelling(catlin_model_ro):

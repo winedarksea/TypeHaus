@@ -27,9 +27,10 @@ from typehaus.checks.structural._mn_r404_cantilever_table import (
 )
 from typehaus.findings import Finding, Result
 from typehaus.jurisdictions.books import MINNESOTA
+from typehaus.quantities import M_PER_FT as _FT
+from typehaus.quantities import M_PER_IN as _IN
 
 CHECK_ID = "structural.cast_well_wall"
-_IN, _FT = 0.0254, 0.3048
 _TOL = 0.02  # inches: a metre round-trip
 _BAR_AREA = {3: 0.11, 4: 0.20, 5: 0.31, 6: 0.44, 7: 0.60}
 _NOTE_B_MAX_IN, _NOTE_E_TOP_IN, _NOTE_G_IN = 72.0, 6.0, 16.0

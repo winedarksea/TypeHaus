@@ -14,6 +14,7 @@ from shapely.geometry import Polygon
 from typehaus.checks._authoring import failed
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, not_applicable, passed
+from typehaus.quantities import M_PER_IN as _IN
 from typehaus.resolve.framing.footprint import member_footprint
 from typehaus.resolve.overlay import union_all
 from typehaus.resolve.solid_categories import in_slab_family
@@ -24,7 +25,6 @@ _MIN_AREA_M2 = 1e-4
 #: A deck authored to the axis of the line it dies into covers half the plate and stops at
 #: it (catlin's ``W-BW-SCREEN`` at the breezeway deck's edge); past this the plate bears in it.
 _MIN_COVER = 0.6
-_IN = 0.0254
 
 
 def _sheet(ring, voids) -> Polygon | None:

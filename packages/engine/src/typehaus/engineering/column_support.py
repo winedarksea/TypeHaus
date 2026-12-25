@@ -126,9 +126,10 @@ def _shear_asd_lb(pier: _Pier) -> tuple[float, float]:
     roof-borne column records its own shear and arm, which is read instead."""
     guard = GUARD_LOAD_LB if pier.guard_base_moment_lb_ft > 0.0 else 0.0
     if pier.wind_head_shear_lb:       # the bands' own total: the shaft's wind is below the head
-        return pier.wind_head_shear_lb + pier.wind_shaft_shear_lb, guard
-    if not guard and pier.base_shear is not None:
-        return pier.base_shear[0], 0.0
+        return max([pier.wind_head_shear_lb + pier.wind_shaft_shear_lb,
+                    *(force for force, _ in pier.wind_shears)]), guard
+    if pier.wind_shears:
+        return max(force for force, _ in pier.wind_shears), guard
     height_ft = pier.height_in / 12.0
     return (pier.wind_base_moment_lb_ft / height_ft if height_ft else 0.0), guard
 

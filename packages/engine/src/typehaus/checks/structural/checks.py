@@ -12,6 +12,7 @@ from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.checks.soil import governing_frost_depth_in
 from typehaus.engineering import item_id
 from typehaus.findings import Finding, Result, Severity
+from typehaus.loads import FLOOR_LIVE_LOAD_PSF
 from typehaus.model.enums import LayerFunction
 from typehaus.model.structure import Footing, FoundationWall
 from typehaus.resolve.solid_categories import in_slab_family
@@ -47,8 +48,6 @@ _IJOIST_SPAN_FT: dict[str, float] = {
 # The o.c. spacing ``_IJOIST_SPAN_FT`` is published at. A floor framed at anything else has
 # no row here and reports UNKNOWN rather than borrowing this one.
 _IJOIST_TABLE_SPACING_IN = 16.0
-#: IRC Table R301.5's residential floor live load: what a published floor row must carry.
-_FLOOR_LIVE_LOAD_PSF = 40.0
 
 # Widest span ``resolve.framing.tables.header_size`` still answers prescriptively (R602.7);
 # anything longer is an engineered beam in that table and here.
@@ -134,7 +133,7 @@ def ijoist_span(ctx: CheckContext) -> list[Finding]:
                 f"floor {floor.tag} {profile} (longest joist tip to tip, >= its clear span)",
                 (floor.tag,), max(member.length_m for member in joists) / 0.3048,
                 spec.published_span, profile, spacing_in=spec.joists.spacing.inches,
-                demand_psf=_FLOOR_LIVE_LOAD_PSF))
+                demand_psf=FLOOR_LIVE_LOAD_PSF))
             continue
         allowable = _IJOIST_SPAN_FT.get(profile)
         if allowable is None:

@@ -13,6 +13,7 @@ from typehaus.checks._authoring import advisory, not_applicable
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
 from typehaus.model.enums import DoorOperation, Occupancy
+from typehaus.quantities import M_PER_IN as _IN
 from typehaus.resolve.door_sizing import CASED_DOOR_DEFAULTS
 from typehaus.resolve.geometry import opening_center, wall_frame
 from typehaus.resolve.geometry_door_products import finish_faces
@@ -21,7 +22,6 @@ from typehaus.resolve.room_floor import room_finished_floor_elevation
 from typehaus.resolve.room_lookup import opening_rooms
 
 _CID = "advisory.closet_door_access"
-_IN = 0.0254
 #: Floor kept clear in front of the opening. A PREFERENCE (room to stand and reach), not code.
 PREFERRED_APPROACH_DEPTH_M = 18 * _IN
 #: A body whose foot is this near the floor stands on it (legs, a plinth).

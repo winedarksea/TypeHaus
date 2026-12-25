@@ -37,13 +37,13 @@ from typehaus.findings import Finding, Result
 from typehaus.jurisdictions.books import IMC
 from typehaus.model.enums import EquipmentKind, Occupancy
 from typehaus.model.refs import FollowRoof
+from typehaus.quantities import M_PER_FT as FT
+from typehaus.quantities import M_PER_IN as IN
 from typehaus.resolve.overlay import difference, intersection, union_all
 
 CID = "mep.attic_appliance_access"
 CODE = "IMC 2018 306.3"
 
-IN = 0.0254
-FT = 0.3048
 PASSAGE_H, PASSAGE_W = 30 * IN, 22 * IN
 TALL_H = 72 * IN
 MAX_LEN, MAX_LEN_TALL = 20 * FT, 50 * FT
@@ -53,7 +53,7 @@ OPEN_W, OPEN_H = 20 * IN, 30 * IN
 FLUSH_M = 0.5 * IN
 _PASSIVE = frozenset({EquipmentKind.DUCT_MANIFOLD, EquipmentKind.PLENUM,
                       EquipmentKind.MIXING_BOX, EquipmentKind.VENT_TERMINAL})
-_HABITABLE = frozenset({
+HABITABLE = frozenset({
     Occupancy.BEDROOM, Occupancy.BATHROOM, Occupancy.KITCHEN, Occupancy.LIVING,
     Occupancy.DINING, Occupancy.MEDIA, Occupancy.OFFICE, Occupancy.HOBBY,
     Occupancy.STUDY_CLOSET, Occupancy.LAUNDRY, Occupancy.HALLWAY, Occupancy.FOYER,
@@ -74,7 +74,7 @@ def attic_rooms(ctx: CheckContext) -> dict[str, object]:
     """Plan rooms whose ceiling follows the roof and that nobody lives in."""
     return {r.tag: r for r in ctx.plan.all_elements()
             if r.element_kind == "Room" and isinstance(r.ceiling, FollowRoof)
-            and r.occupancy not in _HABITABLE}
+            and r.occupancy not in HABITABLE}
 
 
 def _units(ctx: CheckContext, rooms: dict) -> list[tuple[object, object]]:

@@ -14,8 +14,12 @@ from __future__ import annotations
 from typing import Any
 
 from typehaus.checks._authoring import by_result
-from typehaus.checks.mep.electrical import _counts_as_a_125v_receptacle
-from typehaus.checks.mep.electrical_code import _room_of, _wall_barrier
+from typehaus.checks.mep.electrical import (
+    counts_as_a_125v_receptacle,
+    room_of,
+    rooms_by_storey,
+    wall_barrier,
+)
 from typehaus.checks.mep.electrical_receptacles import (
     _BASIN_REACH_M,
     _basins,
@@ -31,7 +35,6 @@ from typehaus.model.enums import Occupancy
 from typehaus.model.nec import NEC, cite
 from typehaus.resolve.panel_space import panels
 from typehaus.resolve.placeables import placed_xy
-from typehaus.resolve.room_lookup import axis_polygon, axis_ring
 from typehaus.takeoff.service_load import _circuit_consumers
 
 _SPD_CID = "code.NEC_215_18_spd"
@@ -82,10 +85,7 @@ def bathroom_receptacle_circuit(ctx: CheckContext) -> list[Finding]:
                               "a bathroom fixture is not classified as basin or not", (), code)]
         return [by_result(_BATH_CID, Result.NOT_APPLICABLE,
                           "no lavatory basin is modeled in any bathroom", (), code)]
-    rooms: dict[str, list] = {}
-    for room in ctx.model.rooms:
-        if len(axis_ring(room)) >= 3:
-            rooms.setdefault(room.storey, []).append((room, axis_polygon(room)))
+    rooms = rooms_by_storey(ctx)
     by_tag = {room.tag: room for room in ctx.model.rooms}
     circuit_of: dict[str, Any] = {}
     storey_of: dict[str, str] = {}
@@ -116,7 +116,7 @@ def _required_circuits(ctx: CheckContext, basins: list, rooms: dict[str, list],
     devices = _receptacles(ctx, rooms, by_tag)
     enclosures = _enclosures(ctx)
     floors = _floor_datums(ctx)
-    barriers = _wall_barrier(ctx)
+    barriers = wall_barrier(ctx)
     in_scope: set[str] = set()
     out: list[Finding] = []
     for basin, basin_room in basins:
@@ -158,7 +158,7 @@ def _grade_circuit(ctx: CheckContext, circuit: Any, consumers: list, rooms: dict
             continue  # a cord-and-plug load in one of this circuit's receptacles
         xy = placed_xy(ctx.model, element)
         storey_rooms = rooms.get(storey_of.get(element.tag, ""), ())
-        room = None if xy is None else _room_of(ctx.model, element, Point(xy),
+        room = None if xy is None else room_of(ctx.model, element, Point(xy),
                                                 storey_rooms, by_tag)
         if room is None or room.occupancy != Occupancy.BATHROOM.value:
             outside.append(element.tag)
@@ -184,4 +184,4 @@ def _grade_circuit(ctx: CheckContext, circuit: Any, consumers: list, rooms: dict
 
 
 def _is_receptacle_outlet(ctx: CheckContext, element: Any) -> bool:
-    return element.element_kind == "ElectricalDevice" and _counts_as_a_125v_receptacle(ctx, element)
+    return element.element_kind == "ElectricalDevice" and counts_as_a_125v_receptacle(ctx, element)

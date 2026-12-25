@@ -42,6 +42,7 @@ from typehaus.model.electrical import luminaire_types
 from typehaus.model.enums import DoorOperation, LuminaireForm
 from typehaus.model.fixture_class import FixtureClass
 from typehaus.model.placeable_symbols.symbol_classes import types_classed
+from typehaus.quantities import M_PER_IN as _IN
 from typehaus.resolve.ceilings import ceiling_faces, finished_ceiling_at
 from typehaus.resolve.geometry import wall_frame
 from typehaus.resolve.geometry_door_products import finish_faces
@@ -49,7 +50,6 @@ from typehaus.resolve.room_floor import room_finished_floor_elevation
 from typehaus.resolve.room_lookup import opening_rooms
 
 CID = "advisory.luminaire_placement"
-_IN = 0.0254
 #: Forms that hang on or in a ceiling; a sconce, wall lamp, mirror light or tape does not.
 _CEILING_FORMS = frozenset(LuminaireForm) - {
     LuminaireForm.SCONCE, LuminaireForm.WALL_LAMP, LuminaireForm.MIRROR_LIGHT,

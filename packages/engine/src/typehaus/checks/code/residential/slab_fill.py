@@ -18,12 +18,12 @@ from typehaus.checks.code.residential._common import _na, _pass
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.model.excavation import Excavation
+from typehaus.quantities import M_PER_IN as _IN
 from typehaus.resolve.excavation import dug_plan_at, hole_floor_at, zone_plans
 from typehaus.resolve.overlay import difference, intersection, union_all
 from typehaus.resolve.solid_categories import is_pour_slab
 
 _CID, _CODE = "code.R506_2_1_slab_fill", "IRC R506.2.1"
-_IN = 0.0254
 _SF = 0.09290304
 _EPS = 1e-4
 GRANULAR_MAX_IN, EARTH_MAX_IN = 24.0, 8.0

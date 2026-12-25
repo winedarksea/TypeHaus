@@ -8,6 +8,7 @@ physics; the friction arithmetic stays in ``resolve/duct_sizing.py``.
 from __future__ import annotations
 
 from typehaus.checks._authoring import failed, passed
+from typehaus.checks.mep._runs import vertex_z
 from typehaus.checks.registry import CheckContext
 from typehaus.findings import Finding
 from typehaus.model.enums import EquipmentKind
@@ -87,7 +88,7 @@ def hood_losses(ctx: CheckContext, duct, plenums: dict[str, object],
         return []
     out: list[tuple[str, float]] = []
     for index in (0, -1):
-        z = duct.z_m[index] if duct.z_m and len(duct.z_m) == len(duct.path) else None
+        z = vertex_z(duct, index)
         host = equipment_at_end(ctx, z, duct.path[index])
         if host is None or host in plenums or kinds.get(host) != (
                 EquipmentKind.DUCT_MANIFOLD.value):
@@ -115,7 +116,7 @@ def machine_trunk_flows(ctx: CheckContext, trunks, machine_tag: str,
             continue
         ends = set()
         for index in (0, -1):
-            z = duct.z_m[index] if duct.z_m and len(duct.z_m) == len(duct.path) else None
+            z = vertex_z(duct, index)
             ends.add(equipment_at_end(ctx, z, duct.path[index]))
         if machine_tag in ends:
             for host in ends & plenums.keys():

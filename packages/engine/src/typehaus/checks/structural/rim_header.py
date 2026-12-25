@@ -32,13 +32,12 @@ from typehaus.engineering import band_header as bh
 from typehaus.engineering import band_header_seats as seats
 from typehaus.engineering.item import LimitState
 from typehaus.findings import Finding, failed, not_applicable, passed, unknown
+from typehaus.quantities import M_PER_IN as _IN
 from typehaus.resolve.band_headers import _frame, band_header, band_header_doors
 from typehaus.resolve.framing.profiles import cross_section
 
 _ID = "structural.rim_header"
 _CODE = "TJ-8000 pp.5-7; IRC R602.7.5, Table R301.7, R301.5"
-_IN = 0.0254
-_FT = 0.3048
 
 
 def _finding(door: str, tags, title: str, states: list[LimitState], detail: str = "") -> Finding:

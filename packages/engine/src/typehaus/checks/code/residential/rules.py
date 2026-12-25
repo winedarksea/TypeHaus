@@ -17,6 +17,7 @@ from shapely.geometry import Polygon
 from typehaus.checks.code.residential import lot_drainage
 from typehaus.checks.code.residential._common import (
     HABITABLE_OCCUPANCIES,
+    MIN_HABITABLE_AREA_M2,
     SF_PER_M2,
     _fail,
     _foundation_enclosures,
@@ -68,7 +69,6 @@ _MIN_SLOPED_CEILING_FRACTION = 0.5
 #: may be any height at all, including none. Grading both clauses against the whole room
 #: would make a story-and-a-half impossible to draw, which is a check bug, not a design
 #: constraint. It is the reason catlin carried 5'-0" knee walls.
-_MIN_HABITABLE_AREA_M2 = 70.0 / SF_PER_M2
 
 # R401.3 lot drainage: pervious ground falls 6" within the first 10', measured from spot
 # elevations (code.R401_3_grading, checks/code/residential/lot_drainage.py). Impervious
@@ -201,7 +201,7 @@ def _derived_clear_height(ctx: CheckContext,
     if resolved.clear_height_m is None:
         return None, "no ceiling element over the room"
     unsoffited = resolved.area_m2 - resolved.soffit_area_m2
-    if resolved.soffit_area_m2 > 1e-9 and unsoffited + 1e-9 >= _MIN_HABITABLE_AREA_M2:
+    if resolved.soffit_area_m2 > 1e-9 and unsoffited + 1e-9 >= MIN_HABITABLE_AREA_M2:
         deck = _deck_only_clear_height(ctx, storey, resolved)
         if deck is not None:
             return m(deck), (
@@ -297,7 +297,7 @@ def _follow_roof_ceiling_finding(ctx: CheckContext, room, minimum: Length) -> Fi
                         (room.tag,), "R305.1")
     # A room smaller than R304.1's 70 sf has to make the whole of itself work; a larger one
     # only has to find 70 sf, and may spend the remainder on rake.
-    required = min(area, _MIN_HABITABLE_AREA_M2)
+    required = min(area, MIN_HABITABLE_AREA_M2)
     achieved = min(at_min, required) / required
     detail = (f"{required * SF_PER_M2:.0f} sf required floor area, "
               f"{at_five * SF_PER_M2:.0f} sf at or above 5'-0\", "

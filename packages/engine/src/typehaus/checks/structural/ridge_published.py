@@ -16,14 +16,14 @@ from typehaus.engineering.ridge_post import ridge_tributary_ft
 from typehaus.findings import Finding, Result
 from typehaus.loads import DERIVED_AT_GROUND_SNOW_PSF, ROOF_DEAD_PSF, ROOF_SNOW_PSF
 from typehaus.model.structure import Beam, Post
+from typehaus.quantities import M_PER_FT as _FT
+from typehaus.quantities import M_PER_IN as _IN
 from typehaus.resolve.framing.profiles import cross_section
 
 from .published_line_load import graded_against_published_line_load
 
 _CID = "structural.ridge_published_span"
 _DEFLECTION = "L/240"
-_FT = 0.3048
-_IN = 0.0254
 _REACH_TOL_IN = 0.125
 
 

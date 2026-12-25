@@ -21,6 +21,8 @@ from typehaus.checks._authoring import failed, not_applicable, passed, unknown
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.jurisdictions.books import IMC
+from typehaus.quantities import M_PER_FT as _FT
+from typehaus.quantities import M_PER_IN as _IN
 from typehaus.resolve.appliance_vents import VENT_SYSTEMS, equivalent_elbows, support_count
 
 _REACH = "mep.appliance_vent_reach"
@@ -31,7 +33,6 @@ _MAKER = "IFGC 2018 503.2.3 / 503.3.3: the manufacturer's instructions"
 _PLASTIC = "IFGC 2018 503.4.1 / 503.4.1.1"
 _CONDENSATE = "IFGC 2018 503.9; the manufacturer's instructions"
 _COMBUSTION = frozenset({"natural_gas", "propane", "oil"})
-_FT, _IN = 0.3048, 0.0254
 #: An end this close to a dimensioned port, or to its terminal's body, is on it.
 _ON_M = 2 * _IN
 #: Within this of a schematic port station an end is UNKNOWN (the station is unread).

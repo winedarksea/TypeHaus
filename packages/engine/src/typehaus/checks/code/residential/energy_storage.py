@@ -19,6 +19,7 @@ findings resolves to UNKNOWN, so returning nothing would make "there is no batte
 
 from __future__ import annotations
 
+from typehaus.checks import _ess
 from typehaus.checks.code.residential._common import (
     HABITABLE_OCCUPANCIES,
     _fail,
@@ -28,23 +29,11 @@ from typehaus.checks.code.residential._common import (
 )
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
-from typehaus.model.enums import EquipmentKind
 
 #: What every R327 check says when the house places no storage unit. One string so the
 #: lines cannot drift into different accounts of the same fact.
 _NO_ESS = ("no energy storage system is placed in this house, so R327 has no stationary "
            "storage battery to govern")
-
-
-def _batteries(ctx: CheckContext) -> list:
-    return [element for element in ctx.plan.all_elements()
-            if element.element_kind == "Equipment"
-            and getattr(element, "kind", None) is EquipmentKind.BATTERY]
-
-
-def _type_of(ctx: CheckContext, element):
-    return next((t for t in ctx.plan.library.equipment_types
-                 if t.tag == element.type_ref), None)
 
 
 @check(Tier.CODE, "code.R327_ess_listing")
@@ -56,12 +45,12 @@ def ess_listing(ctx: CheckContext) -> list[Finding]:
     reviewer needs to see — a listing you cannot point at is not a listing.
     """
     cid, code = "code.R327_ess_listing", "R327.2"
-    batteries = _batteries(ctx)
+    batteries = _ess.batteries(ctx)
     if not batteries:
         return [_na(cid, _NO_ESS, (), code)]
     out: list[Finding] = []
     for battery in batteries:
-        product = _type_of(ctx, battery)
+        product = _ess.equipment_type(ctx, battery)
         if product is None:
             out.append(_unknown(cid, f"{battery.tag} names no equipment type, so its "
                                      "listing cannot be read", (battery.tag,), code))
@@ -84,7 +73,7 @@ def ess_location(ctx: CheckContext) -> list[Finding]:
     room, or a room the model did not resolve, is UNKNOWN, never a pass.
     """
     cid, code = "code.R327_ess_location", "R327.3"
-    batteries = _batteries(ctx)
+    batteries = _ess.batteries(ctx)
     if not batteries:
         return [_na(cid, _NO_ESS, (), code)]
     habitable = {item.value for item in HABITABLE_OCCUPANCIES}

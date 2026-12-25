@@ -12,13 +12,14 @@ from __future__ import annotations
 
 import math
 
+from typehaus.checks.mep._runs import vertex_zs
 from typehaus.checks.mep.erv_landings import _end_host
 from typehaus.checks.registry import CheckContext
 from typehaus.resolve.mep_soffit import DUCT_JOINT_TOLERANCE_M
 
 
 def _points(duct) -> list[tuple[float, float, float]]:
-    zs = duct.z_m if duct.z_m and len(duct.z_m) == len(duct.path) else [0.0] * len(duct.path)
+    zs = vertex_zs(duct) or [0.0] * len(duct.path)
     return [(x, y, z) for (x, y), z in zip(duct.path, zs, strict=True)]
 
 

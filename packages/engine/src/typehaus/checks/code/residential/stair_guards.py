@@ -37,6 +37,7 @@ from typehaus.checks.code.residential._common import (
     _na,
     _pass,
     _unknown,
+    arrival_nosing,
     spiral_na,
 )
 from typehaus.checks.code.residential._stair_partition import (
@@ -309,15 +310,11 @@ def _arrival_of(stair) -> tuple[tuple[float, float], tuple[float, float],
             best = stations
     if best is None:
         return None
-    (a0, b0, _z0), (a1, b1, z1) = best[-2], best[-1]
-    mid0 = ((a0[0] + b0[0]) / 2.0, (a0[1] + b0[1]) / 2.0)
-    mid1 = ((a1[0] + b1[0]) / 2.0, (a1[1] + b1[1]) / 2.0)
-    run = math.hypot(mid1[0] - mid0[0], mid1[1] - mid0[1])
-    if run < 1e-9:
+    a, b, travel, z = arrival_nosing(best)
+    if travel is None:
         return None
-    travel = ((mid1[0] - mid0[0]) / run, (mid1[1] - mid0[1]) / run)
-    return a1, b1, travel, (stair.arrival_elevation_m
-                            if stair.arrival_elevation_m is not None else z1)
+    return a, b, travel, (stair.arrival_elevation_m
+                          if stair.arrival_elevation_m is not None else z)
 
 
 #: Cross-sections taken along the landing when measuring its clear width. A dozen over a

@@ -19,6 +19,7 @@ from typehaus.checks.code.residential._common import _fail, _pass, _unknown
 from typehaus.checks.registry import CheckContext
 from typehaus.findings import Finding
 from typehaus.model.mep import VentRun
+from typehaus.quantities import M_PER_IN as _IN
 from typehaus.quantities import ft, inch
 from typehaus.resolve.placeables import placed_xy
 from typehaus.resolve.room_lookup import axis_polygon, axis_ring
@@ -38,7 +39,6 @@ FAN_SIDING_GAP = inch(0.5)
 # Exterior casing proud of a rough opening's edge, read as part of the opening.
 _OPENING_TRIM = inch(3.5)
 _STEP_M = inch(1).meters
-_IN = 0.0254
 
 
 def _ftin(meters: float) -> str:

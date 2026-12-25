@@ -52,6 +52,9 @@ class BaseCase:
     #: alone cannot answer IBC 1807.3.2.1, which takes a FORCE and the height it acts at, and
     #: ``P x h`` has infinitely many factorisations: this is the demand's own.
     shear: tuple[float, float] | None = None
+    #: The same pair for every wind on this column, a deck's and a roof's. A buried shaft
+    #: comes off the arm, so the pair with the smaller moment may need the deeper embedment.
+    wind_shears: tuple[tuple[float, float], ...] = ()
     #: The plan axis the governing moment acts ALONG, so ``column_base`` grades a rectangular
     #: pad on the dimension that resists it; ``None`` takes its least one.
     axis: str | None = None
@@ -252,7 +255,8 @@ def _roof_frames(ctx: EngineeringContext) -> RoofFrames:
             case = max(here.values(), key=lambda c: c.moment_lb_ft)
             arm = case.moment_lb_ft / case.shear_lb if case.shear_lb > 0.0 else 0.0
             out[tag] = BaseCase(case.moment_lb_ft, 0.0, case.basis, (case.shear_lb, arm),
-                                case.axis, wind_axis=case.axis,
+                                wind_shears=((case.shear_lb, arm),),
+                                axis=case.axis, wind_axis=case.axis,
                                 shear_takers=None if case.axis in frames else len(shafts),
                                 parts={f"wind_{axis}_base": (each.moment_lb_ft, each.shear_lb)
                                        for axis, each in here.items()})

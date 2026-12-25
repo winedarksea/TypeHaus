@@ -13,7 +13,7 @@
   one. The centreline is the long side of the rectangle with the room's area and perimeter,
   which is exact for a straight hall and close for an L.
 
-Each counts a 210.52 receptacle (``_counts_toward_210_52``: unswitched, 125 V, at most
+Each counts a 210.52 receptacle (``counts_toward_210_52``: unswitched, 125 V, at most
 5 1/2 ft for (F)/(H)/(I); (E) keeps its own 6 1/2 ft).
 
 * (I) ``electrical.foyer_receptacle``: a FOYER room over 60 sq ft (its clear-face area) has
@@ -27,8 +27,7 @@ from __future__ import annotations
 import math
 
 from typehaus.checks._authoring import failed, not_applicable, passed, unknown
-from typehaus.checks.mep.electrical import _counts_toward_210_52
-from typehaus.checks.mep.electrical_code import _room_of
+from typehaus.checks.mep.electrical import counts_toward_210_52, room_of, rooms_by_storey
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.jurisdictions.books import NEC as NEC_BOOK
@@ -36,10 +35,10 @@ from typehaus.model.enums import Occupancy
 from typehaus.model.fixture_class import LAUNDRY_MACHINES
 from typehaus.model.nec import NEC, cite
 from typehaus.model.placeable_symbols.symbol_classes import types_classed
+from typehaus.quantities import M_PER_FT as _FT
 from typehaus.resolve.placeables import placed_xy
 from typehaus.resolve.room_lookup import axis_polygon, axis_ring
 
-_FT = 0.3048
 _OUTDOOR_MAX_M = 6.5 * _FT  # (E)(1)
 _HALLWAY_MIN_M = 10 * _FT  # (H)
 _FOYER_MIN_M2 = 60 * _FT * _FT  # (I)
@@ -54,21 +53,18 @@ def _receptacles(ctx: CheckContext, *, height_limit: bool = True):
     """(element, storey, plan point, room or None) for every counting receptacle."""
     from shapely.geometry import Point
 
-    rooms: dict[str, list] = {}
-    for room in ctx.model.rooms:
-        if len(axis_ring(room)) >= 3:
-            rooms.setdefault(room.storey, []).append((room, axis_polygon(room)))
+    rooms = rooms_by_storey(ctx)
     by_tag = {room.tag: room for room in ctx.model.rooms}
     out = []
     for storey in ctx.plan.storeys:
         for element in ctx.plan.storey_elements(storey.tag):
             if (element.element_kind != "ElectricalDevice"
-                    or not _counts_toward_210_52(ctx, element, height_limit=height_limit)):
+                    or not counts_toward_210_52(ctx, element, height_limit=height_limit)):
                 continue
             xy = placed_xy(ctx.model, element)
             if xy is None:
                 continue
-            room = _room_of(ctx.model, element, Point(xy), rooms.get(storey.tag, ()), by_tag)
+            room = room_of(ctx.model, element, Point(xy), rooms.get(storey.tag, ()), by_tag)
             out.append((element, storey.tag, xy, room))
     return out
 

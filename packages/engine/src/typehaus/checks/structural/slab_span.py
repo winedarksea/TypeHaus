@@ -31,16 +31,10 @@ from fractions import Fraction
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.checks.structural.published import graded_against_published
 from typehaus.findings import Finding, not_applicable
+from typehaus.loads import FLOOR_LIVE_LOAD_PSF
 from typehaus.model.enums import LayerFunction
 
 _CHECK_ID = "structural.slab_published_span"
-
-#: The uniform live load the row is asked to carry: IRC Table R301.5, "rooms other than
-#: sleeping rooms". A published row below this is refused by the drift guard, which is what
-#: makes a future occupancy change (a sleeping room at 30 psf, an assembly use at 100) show up
-#: here instead of passing quietly off a row that never contemplated it.
-_LIVE_LOAD_PSF = 40.0
-
 
 @check(Tier.STRUCTURAL, _CHECK_ID)
 def slab_published_span(ctx: CheckContext) -> list[Finding]:
@@ -67,7 +61,7 @@ def slab_published_span(ctx: CheckContext) -> list[Finding]:
             f"outline — a deck turned to span the LONG way has to be authored, not derived)",
             (slab.tag,), span_ft,
             slab.published_span, _model_member(ctx, slab),
-            demand_psf=_LIVE_LOAD_PSF,
+            demand_psf=FLOOR_LIVE_LOAD_PSF,
             fix="author Slab.published_span with the deck-form manufacturer's "
                 "allowable-load row that covers this section, cap and span — or, where no "
                 "table publishes it, leave the deck to an engineered design"))

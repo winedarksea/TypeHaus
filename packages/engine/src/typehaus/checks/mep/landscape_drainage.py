@@ -19,6 +19,8 @@ from typehaus.jurisdictions.books import MINNESOTA
 from typehaus.model.landscape import RainGarden
 from typehaus.model.structure import Drywell
 from typehaus.model.trim import Downspout
+from typehaus.quantities import M_PER_FT as _M_PER_FT
+from typehaus.quantities import M_PER_IN as _IN
 from typehaus.resolve.drainage_network import EdgeKind
 from typehaus.resolve.rain_garden import ponding_depth_m, ponding_volume_m3
 from typehaus.resolve.roof_catchment import roof_catchments
@@ -36,8 +38,6 @@ BASEMENT_DEPTH_FT = 4.0
 DRAWDOWN_HOURS = 48.0
 #: IRC Table P3005.3: 1/8 in/ft for 3-6 in pipe, used as the floor for a site drain.
 MIN_EXTENSION_SLOPE = 1.0 / 96.0
-_M_PER_FT = 0.3048
-_IN = 0.0254
 
 
 def _gardens(ctx: CheckContext) -> list[RainGarden]:

@@ -24,6 +24,7 @@ from collections import defaultdict, deque
 from dataclasses import dataclass
 
 from typehaus.checks._authoring import failed, not_applicable, passed, unknown
+from typehaus.checks.mep._runs import vertex_z
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.jurisdictions.books import MINNESOTA
@@ -69,7 +70,7 @@ def _graph(ctx: CheckContext) -> dict[tuple[str, str], set[tuple[str, str]]]:
             continue
         node = ("d", duct.tag)
         for index in (0, -1):
-            z = duct.z_m[index] if duct.z_m and len(duct.z_m) == len(duct.path) else None
+            z = vertex_z(duct, index)
             for other in (("e", equipment_at_end(ctx, z, duct.path[index])),
                           ("d", _meets_another_duct(ctx, duct, z, duct.path[index]))):
                 if other[1] is not None:

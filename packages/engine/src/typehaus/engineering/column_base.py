@@ -255,16 +255,24 @@ def _one(ctx: EngineeringContext, pier: _Pier) -> EngineeringRecord:
 
     assert soil is not None and ground is not None and shear is not None and plan is not None
     grade_ft, grade_source = ground
-    shear_lb, arm_ft = shear
     least_ft, area_ft2 = plan
     base_top_ft = _base_top_ft(pad)
     # ** TWO EMBEDMENTS, AND COLLAPSING THEM IS UNSAFE. ** `roof_moment`'s arm runs from the
     # column base, the pad TOP, so §1807.3.2.1's `h` (from grade) takes the SHAFT's buried
     # length off it. The capacity is the TOTAL, to the pad bottom, where the pad is credited.
     shaft_embedment_ft = (grade_ft - base_top_ft) if base_top_ft is not None else None
-    height_ft = max(arm_ft - (shaft_embedment_ft or 0.0), 0.0)
     diameter_ft = pier.diameter_in / 12.0
     pole = _pole(ctx, pier, pad, diameter_ft) if shaft_embedment_ft is not None else None
+
+    def above_grade_ft(arm: float) -> float:
+        return max(arm - (shaft_embedment_ft or 0.0), 0.0)
+
+    # Every wind on this column is tried, and the one needing the deepest shaft is graded.
+    if pole is not None:
+        shear = max(dict.fromkeys((shear, *pier.wind_shears)), key=lambda case: max(pole.needs(
+            case[0], above_grade_ft(case[1]), soil.lateral_bearing_psf_per_ft)))
+    shear_lb, arm_ft = shear
+    height_ft = above_grade_ft(arm_ft)
     total_embedment_ft = (shaft_embedment_ft + pole.thickness_ft
                           if shaft_embedment_ft is not None
                           and pole is not None and pole.credited else shaft_embedment_ft)

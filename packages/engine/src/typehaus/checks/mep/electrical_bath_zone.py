@@ -14,6 +14,7 @@ concern the tub or shower space itself and are not graded.
 from __future__ import annotations
 
 from typehaus.checks._authoring import defect, not_applicable, passed, unknown
+from typehaus.checks.mep.electrical import RECEPTACLE_KINDS
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.jurisdictions.books import NEC as NEC_BOOK
@@ -24,8 +25,6 @@ from typehaus.model.placeable_symbols.symbol_classes import classes_by_tag
 
 _CID = "electrical.bath_receptacle_zone"
 _ZONE_M = 0.9
-_KINDS = frozenset({DeviceKind.RECEPTACLE, DeviceKind.RECEPTACLE_GFCI,
-                    DeviceKind.RECEPTACLE_240})
 
 
 def _bathing_fixtures(ctx: CheckContext, objects) -> list:
@@ -59,7 +58,7 @@ def bath_receptacle_zone(ctx: CheckContext) -> list[Finding]:
         return [_no_bathing(ctx, objects, _CID, "no tub or shower fixture is authored", code)]
     out: list[Finding] = []
     receptacles = [e for e in ctx.plan.all_elements()
-                   if e.element_kind == "ElectricalDevice" and e.kind in _KINDS
+                   if e.element_kind == "ElectricalDevice" and e.kind in RECEPTACLE_KINDS
                    and e.tag in objects]
     for fixture in sorted(wet, key=lambda e: e.tag):
         fobj = objects[fixture.tag]
@@ -140,6 +139,18 @@ def bath_hvac_zone(ctx: CheckContext) -> list[Finding]:
     return out
 
 
+def _rim_band(cls, fobj, product) -> tuple[float, float]:
+    """``(lowest, highest)`` the tub rim or shower threshold can stand, m."""
+    if cls is FixtureClass.BATHTUB:
+        return fobj.body_z1_m, fobj.body_z1_m
+    if cls is not FixtureClass.TUB_SHOWER:
+        return fobj.body_z0_m, fobj.body_z0_m
+    rim = getattr(product, "flood_rim_height", None)
+    if rim is None:  # the body is the surround, not the rim
+        return fobj.body_z0_m, fobj.body_z1_m
+    return fobj.body_z0_m + rim.meters, fobj.body_z0_m + rim.meters
+
+
 _LUM_CID = "electrical.bath_luminaire_zone"
 _ZONE_FORMS = {"track": "lighting track", "pendant": "a pendant",
                "chandelier": "a cord-, chain- or cable-hung luminaire",
@@ -157,7 +168,9 @@ def bath_luminaire_zone(ctx: CheckContext) -> list[Finding]:
     unresolved stays UNKNOWN. (D)(2): a
     luminaire inside the tub or shower outline up to 8 ft is marked damp, or wet where spray
     reaches it, which the model cannot say, so a damp-only one is UNKNOWN. The rim is the body
-    top for a bathtub, the pan floor for a shower (conservative). A luminaire's reach is its
+    top for a bathtub, the pan floor for a shower, and a tub-shower's ``flood_rim_height``; a
+    tub-shower that states none runs from its floor to 8 ft over its surround (conservative).
+    A luminaire's reach is its
     footprint; a ``LightRun`` strip is not lighting track and is not graded.
     """
     from shapely.geometry import Point, Polygon
@@ -176,18 +189,18 @@ def bath_luminaire_zone(ctx: CheckContext) -> list[Finding]:
         return [_no_bathing(ctx, objects, _LUM_CID, none, code) if lights
                 else not_applicable(_LUM_CID, none, code=code)]
     classes = classes_by_tag(ctx.plan)
+    baths = {t.tag: t for t in ctx.plan.library.fixture_types}
     out: list[Finding] = []
     for fixture in sorted(wet, key=lambda e: e.tag):
         fobj = objects[fixture.tag]
         body = Polygon(fobj.footprint)
-        is_tub = classes.get(fixture.tag) is FixtureClass.BATHTUB
-        rim = fobj.body_z1_m if is_tub else fobj.body_z0_m
+        low, high = _rim_band(classes.get(fixture.tag), fobj, baths.get(fixture.type_ref))
         there = room_owning(ctx.model, fobj.storey,
                             tuple(body.representative_point().coords)[0])
         for light in sorted(lights, key=lambda e: e.tag):
             lobj = objects[light.tag]
-            if lobj.storey != fobj.storey or lobj.body_z0_m >= rim + _VERTICAL_M \
-                    or lobj.body_z1_m <= rim:
+            if lobj.storey != fobj.storey or lobj.body_z0_m >= high + _VERTICAL_M \
+                    or lobj.body_z1_m <= low:
                 continue
             shape = (Polygon(lobj.footprint) if len(lobj.footprint) >= 3
                      else Point(lobj.position))

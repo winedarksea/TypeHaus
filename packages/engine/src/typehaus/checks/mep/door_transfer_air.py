@@ -18,13 +18,13 @@ from shapely.geometry import Point, Polygon
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, not_applicable, passed, recommendation, unknown
 from typehaus.model.enums import DoorOperation
+from typehaus.quantities import M_PER_IN as _IN
 from typehaus.resolve.door_product_spec import house_trim_standard
 from typehaus.resolve.door_undercut import realized_undercut
 from typehaus.resolve.placeables import placed_xy
 from typehaus.resolve.room_lookup import axis_polygon, axis_ring, opening_rooms
 
 _CID = "mep.door_transfer_air"
-_IN = 0.0254
 #: cfm per in^2 of slot per sqrt(Pa): the sharp-edged orifice the hand note uses.
 _SLOT_CFM_PER_IN2_ROOT_PA = 1.07
 #: Below this net flow a zone's imbalance is rounding, not air that has to move.

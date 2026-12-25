@@ -10,10 +10,10 @@ from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.checks.structural._stud_grid import module_origin, structure_framing
 from typehaus.findings import Finding, recommendation
 from typehaus.model.enums import DeviceKind, PartitionLayout
+from typehaus.quantities import M_PER_IN as _IN_M
 from typehaus.resolve.framing.tables import DEFAULT_SPACING
 
 CHECK_ID = "advisory.acoustic_box_spacing"
-_IN_M = 0.0254
 _SUPPORTED_KINDS = frozenset({DeviceKind.RECEPTACLE, DeviceKind.RECEPTACLE_GFCI,
                               DeviceKind.RECEPTACLE_240, DeviceKind.SWITCH})
 

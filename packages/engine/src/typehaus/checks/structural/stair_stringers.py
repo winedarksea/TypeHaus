@@ -24,6 +24,8 @@ from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.checks.structural.published import graded_against_published
 from typehaus.checks.structural.stair_stringer_ends import LSC_CODE, flight_ends
 from typehaus.findings import Finding, Result, not_applicable
+from typehaus.loads import STAIR_DEAD_LOAD_PSF as _DEAD_PSF
+from typehaus.loads import STAIR_LIVE_LOAD_PSF as _LIVE_PSF
 from typehaus.model.framing_standards import DEFAULT_STAIR_FRAMING, StairFramingStandard
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.framing.profiles import cross_section
@@ -35,9 +37,6 @@ TREAD_SPAN_ID = "structural.stair_tread_span"
 _DCA6 = "AWC DCA 6-2015 Fig. 28"
 _SAWN_MAX_RUN_IN = 72.0
 _SAWN_MIN_THROAT_IN = 5.0
-# IRC Table R301.5 stairs; dead = 1 1/2" oak treads, the carriage and a gypsum soffit.
-_LIVE_PSF = 40.0
-_DEAD_PSF = 12.0
 # IRC Table R301.7 floors: a stair is walked like one.
 _DEFLECTION = "L/360"
 # The clear span most tread makers publish for a 1 1/2" board; practice, not code.

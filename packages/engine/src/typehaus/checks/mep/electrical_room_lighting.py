@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typehaus.checks._authoring import passed as _pass
 from typehaus.checks._authoring import unknown as _unknown
-from typehaus.checks.mep.electrical import _HABITABLE
+from typehaus.checks.mep.electrical import HABITABLE
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, defect
 from typehaus.jurisdictions.books import NEC as NEC_BOOK
@@ -37,7 +37,7 @@ def room_lighting(ctx: CheckContext) -> list[Finding]:
         for room in ctx.plan.storey_elements(storey.tag):
             if room.element_kind != "Room":
                 continue
-            habitable = room.occupancy in _HABITABLE
+            habitable = room.occupancy in HABITABLE
             if not habitable and not _is_equipment_space(ctx, storey.tag, room):
                 continue
             nearby = _devices_in_room(ctx, storey.tag, room)

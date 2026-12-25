@@ -14,6 +14,7 @@ from shapely.geometry import JOIN_STYLE, Polygon
 
 from typehaus.checks.code.residential._common import (
     HABITABLE_OCCUPANCIES,
+    MIN_HABITABLE_AREA_M2,
     SF_PER_M2,
     _fail,
     _pass,
@@ -32,7 +33,6 @@ from typehaus.resolve.roof_geometry import room_countable_polygon
 from typehaus.resolve.roof_headroom import ceiling_at, headroom_region
 
 _CID = "code.R304_1_floor_area"
-_MIN_HABITABLE_AREA_M2 = 70.0 / SF_PER_M2
 #: R305.1 Exception 2: 6'-8" at each fixture's front-clearance centre, and over 30"x30" at
 #: the showerhead.
 _MIN_BATH_HEAD_M = inch(80).meters
@@ -96,7 +96,7 @@ def habitable_floor_area(ctx: CheckContext) -> list[Finding]:
         countable = countable_floor(ctx, resolved_room, storey).area
         detail = (f"{room.tag} has {countable * SF_PER_M2:.0f} sf of floor at or above "
                   f"5'-0\" (room is {resolved_room.area_m2 * SF_PER_M2:.0f} sf)")
-        if countable + 1e-9 < _MIN_HABITABLE_AREA_M2:
+        if countable + 1e-9 < MIN_HABITABLE_AREA_M2:
             out.append(_fail(_CID, f"{detail}; R304.1 requires 70 sf of a habitable room",
                              (room.tag,), "R304.1"))
         else:

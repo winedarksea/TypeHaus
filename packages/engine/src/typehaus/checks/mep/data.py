@@ -10,9 +10,8 @@ does not.
 
 from __future__ import annotations
 
-from typehaus.checks._authoring import defect
+from typehaus.checks._authoring import defect, none_found
 from typehaus.checks._authoring import passed as _pass
-from typehaus.checks._authoring import unknown as _unknown
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.model.enums import DeviceKind, Service
@@ -36,7 +35,10 @@ def data_reachability(ctx: CheckContext) -> list[Finding]:
             for element in ctx.plan.storey_elements(storey.tag)
             if element.element_kind == "ConduitRun" and element.service is Service.DATA]
     if not devices and not runs:
-        return [_unknown(cid, "no structured cabling modeled")]
+        # Optional: a house with its electrical drawn and no data endpoint has none.
+        wired = any(e.element_kind == "ElectricalDevice" for e in ctx.plan.all_elements())
+        return [none_found(cid, wired, "no structured cabling modeled",
+                           "no data outlet or data raceway among the electrical devices")]
     if not runs:
         return [defect(cid, f"{len(devices)} data device(s) but no data raceway carries "
                             "them — every drop is undrawn",

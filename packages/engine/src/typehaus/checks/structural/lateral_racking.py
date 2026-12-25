@@ -62,6 +62,7 @@ from typehaus.hardware.catalog import ROLE_KNEE_BRACE, allowable_for_model
 from typehaus.model.floors import FloorSystem
 from typehaus.model.spatial import Roof
 from typehaus.model.structure import Beam, KneeBrace, Post
+from typehaus.quantities import M_PER_FT as _FT
 from typehaus.wind import ASD_WIND_FACTOR, velocity_pressure_psf, wind_basis
 from typehaus.wind_tables import (
     GUST_EFFECT_RIGID,
@@ -70,7 +71,6 @@ from typehaus.wind_tables import (
 )
 
 _CID = "structural.lateral_racking"
-_FT = 0.3048
 
 
 def _ft(length) -> float:
@@ -517,8 +517,6 @@ def _one_diaphragm(ctx: CheckContext, tag: str) -> list[Finding]:
         (tag,),
         code="AWC SDPWS-2015 §4.2",
         fix=f"seal `{item}` in engineering.toml")]
-
-
 
 
 def _base_fixity(ctx: CheckContext, tag: str, carried: str) -> list[Finding]:

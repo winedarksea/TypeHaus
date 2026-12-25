@@ -10,6 +10,7 @@ from __future__ import annotations
 from typehaus.checks._authoring import failed, not_applicable, passed, unknown
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
+from typehaus.quantities import M_PER_IN as _IN
 from typehaus.resolve.ice_barrier import ice_barrier_reach_m
 from typehaus.resolve.roof_code_facts import shingle_roofs
 from typehaus.resolve.roof_geometry import roof_slope_factor
@@ -18,7 +19,6 @@ from typehaus.resolve.roof_vent_paths import roofing_standard
 _SLOPE, _ICE, _WIND, _NAILS = ("code.R905_2_2_shingle_slope", "code.R905_1_2_ice_barrier",
                                "code.R905_2_4_shingle_wind_class",
                                "code.R905_2_5_shingle_fasteners")
-_IN = 0.0254
 # IRC 2018 Table R905.2.4.1: (V_ult ceiling, D7158 classes, D3161 classes).
 _WIND_ROWS = ((116, "DGH", "ADF"), (129, "GH", "ADF"), (142, "GH", "F"), (155, "GH", "F"),
               (194, "H", "F"))

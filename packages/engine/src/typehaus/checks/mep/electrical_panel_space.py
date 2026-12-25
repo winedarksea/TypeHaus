@@ -19,17 +19,17 @@ import math
 from shapely.geometry import Polygon
 
 from typehaus.checks.integrity.clear_zones import obstruction_prisms, potential_run_footprints
-from typehaus.checks.mep.electrical_panel_doors import access_findings, door_findings
+from typehaus.checks.mep.electrical_panel_doors import access_findings, body_frame, door_findings
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result, by_result
 from typehaus.jurisdictions.books import NEC as NEC_BOOK
 from typehaus.model.nec import NEC, cite
+from typehaus.quantities import M_PER_IN as _IN
 from typehaus.resolve.mep_envelopes import Prism, envelopes
 from typehaus.resolve.overlay import union_all
 from typehaus.resolve.panel_space import dedicated_spaces, floor_and_top, panels
 
 _WORK, _DEDICATED = "electrical.panel_working_space", "electrical.panel_dedicated_space"
-_IN = 0.0254
 _DEPTH_M, _WIDTH_M, _HEIGHT_M = 36 * _IN, 30 * _IN, 78 * _IN
 _STEP_M = 1 * _IN
 _SHRINK_M = 0.001  # contact is not intrusion
@@ -54,15 +54,9 @@ def _hits(zone: Polygon, z0: float, z1: float, prism: Prism) -> bool:
             and zone.intersection(prism.footprint).area > 0)
 
 
-def _frame(body) -> tuple[tuple[float, float], tuple[float, float]]:
-    """Along-face and outward (local ``-y``) unit vectors of a placed body."""
-    a = math.radians(body.rotation_degrees)
-    return (math.cos(a), math.sin(a)), (math.sin(a), -math.cos(a))
-
-
 def _windows(body):
     """Every 110.26(A) window position as a shrunk plan polygon, in sliding order."""
-    along, out = _frame(body)
+    along, out = body_frame(body)
     s = [px * along[0] + py * along[1] for px, py in body.footprint]
     f = max(px * out[0] + py * out[1] for px, py in body.footprint)
     lo, hi = min(s), max(s)

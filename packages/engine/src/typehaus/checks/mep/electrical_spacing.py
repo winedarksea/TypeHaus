@@ -4,8 +4,7 @@ from __future__ import annotations
 
 from typehaus.checks._authoring import passed as _pass
 from typehaus.checks._authoring import unknown as _unknown
-from typehaus.checks.mep.electrical import _HABITABLE, _counts_toward_210_52
-from typehaus.checks.mep.electrical_code import _room_of
+from typehaus.checks.mep.electrical import HABITABLE, counts_toward_210_52, room_of, rooms_by_storey
 from typehaus.checks.mep.electrical_counters import counter_findings
 from typehaus.checks.mep.electrical_wall_space import (
     definite_coverage_gaps,
@@ -20,7 +19,6 @@ from typehaus.jurisdictions.books import NEC as NEC_BOOK
 from typehaus.model.nec import NEC
 from typehaus.resolve import room_perimeter
 from typehaus.resolve.placeables import placed_xy
-from typehaus.resolve.room_lookup import axis_polygon, axis_ring
 
 _NEAR_WALL_M = room_perimeter.NEAR_WALL_M  # how close a device must sit to serve the wall
 _FLOOR_RECEPTACLE_WALL_REACH_M = 18 * 0.0254  # NEC 210.52(A)(3)
@@ -136,11 +134,8 @@ def receptacle_spacing(ctx: CheckContext) -> list[Finding]:
     if not any(devices_by_storey.values()):
         return [_unknown(cid, "electrical not modeled")]
 
-    habitable = {occupancy.value for occupancy in _HABITABLE}
-    storey_rooms: dict[str, list] = {}
-    for other in ctx.model.rooms:
-        if len(axis_ring(other)) >= 3:
-            storey_rooms.setdefault(other.storey, []).append((other, axis_polygon(other)))
+    habitable = {occupancy.value for occupancy in HABITABLE}
+    storey_rooms = rooms_by_storey(ctx)
     by_tag = {other.tag: other for other in ctx.model.rooms}
     out: list[Finding] = []
     for room in ctx.model.rooms:
@@ -154,13 +149,13 @@ def receptacle_spacing(ctx: CheckContext) -> list[Finding]:
         perimeter = room_perimeter.perimeter_length(ring)
         positions = []
         for device in devices_by_storey.get(room.storey, []):
-            if not _counts_toward_210_52(ctx, device):
+            if not counts_toward_210_52(ctx, device):
                 continue
             xy = placed_xy(ctx.model, device)
             if xy is None:
                 continue
             # A receptacle on the wall's other face serves the room behind it, not this one.
-            owner = _room_of(ctx.model, device, Point(xy), storey_rooms.get(room.storey, ()),
+            owner = room_of(ctx.model, device, Point(xy), storey_rooms.get(room.storey, ()),
                              by_tag)
             if owner is None or owner.tag != room.tag:
                 continue
