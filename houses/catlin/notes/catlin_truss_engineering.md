@@ -104,7 +104,7 @@ to assume from a drawing.
   starter is the nailer for it. Its blocks bear on the **rim board**, not on a stud — 1-1/2"
   of thread into a 1-1/2" rim, the same penetration §3 designs to, into the same SPF. That
   is the one place in the wall where the screw does not reach a stud, and it is why
-  `test_truss_girt_geometry.py` excludes those blocks from its stud-lap measurement;
+  the stud-lap measurement in `test_truss_girt_geometry.py` (`_stud_laps`) skips them;
 - a **rake nailer** along each gable's raked top, with its own blocks on the same module. It
   closes the cladding's raked edge, which the courses below could only reach to within one
   board of. Its blocks bear on the raked studs and on the raked top plate; they are drawn
@@ -902,8 +902,8 @@ rake-cut course end 1.95" along the wall: 15 end blocks on `W-A-S1..S3` / `W-A-N
 3.7" past their stud, on sheathing. The frame now moves such a block inward onto the nearest
 stud within 16" (`girt_support_spacing.land_free_ends`), and the girt end cantilevers past it
 to the rake girt, at most 12.3". Course heights do not move; only the blocks along them.
-`test_truss_girt_geometry.py::test_the_block_lands_on_the_stud_it_is_screwed_to` holds the
-count of blocks lapping under half a stud at zero.
+`test_truss_girt_geometry.py::test_catlins_girt_blocks_are_on_studs_and_every_course_is_carried`
+holds the count of blocks lapping under half a stud at zero.
 
 **Water on the flat girt top.** A 3-1/2" horizontal ledge behind cladding will collect what
 gets past the panel. It can go back into the 1/2" gap behind the girt (which is the drainage
