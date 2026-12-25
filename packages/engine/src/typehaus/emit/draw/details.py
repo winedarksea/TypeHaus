@@ -309,7 +309,7 @@ def _claimed_notes(model: ResolvedModel, view: Slice) -> tuple[str, ...]:
     from typehaus.source.sheet_notes import parse_sheet_notes
 
     key = view.condition_key or view.notes_key
-    transition = first_match(model.plan.library.transitions, key) if key else None
+    transition = first_match(model.plan.library, key) if key else None
     rel, root = getattr(transition, "notes", None), getattr(model.plan, "source_root", None)
     path = Path(root) / rel if rel and root else None
     if path is None or not path.exists():

@@ -3,6 +3,12 @@ Reminder: all items should design around clean export to Revit/Sketchup/IFC (fol
 
 Sourcing quotes, construction todo doesn't belong in this document, this is just softwared and house design todo. Quotes, supplier confirmations, dry-fits, site measurements and commissioning go in `houses/catlin/notes/construction_holds.md`.
 
+**Every open item is in this file or in one of these four:**
+- [construction_holds.md](../houses/catlin/notes/construction_holds.md): Catlin's quotes, suppliers, officials, site work.
+- [permit-print-questions.md](permit-print-questions.md): what the permit sheets of both houses need from outside.
+- [TODO-nec-2026.md](TODO-nec-2026.md): the 2026 electrical code. **Due now:** Class C SPGFCI on `CKT-HP1-3` (the Standards Council met 2026-12-15/16).
+- `docs/routing.md`, Limitations: the autorouter.
+
 We generally want exact products specified (or standard/commodity sizes) so we can verify everything works together correctly.
 Our general goals are decent longevity and quality at a reasonable price, avoiding premium items unless clearly a major improvement for our needs.
 Note that many of the pinned decisions in the code base here aren't as fixed as they sometimes claim, the "fixed" decisions were usually fixed in a narrower context, and can be changed for sufficiently good reasons.
@@ -111,7 +117,6 @@ branch overlaps, ERV trunk/flex/ERV-R-BATH refusals, wall-hung port stub, WC arm
   and complete PV-to-roof load path, the DLI roof load table for 873 lb of modules,
   AHJ acceptance of a rake-end pathway, the PV homerun path (keep it out of the pathway). The
   R324 text is read off [MN DLI's sheet](https://www.dli.mn.gov/sites/default/files/pdf/fs_res_solar.pdf); confirm with St Paul DSI.
-  The cost-options study lines 94 and 402 still say 5.28 kW.
 
 ### House menu on `haus serve`
 
@@ -159,7 +164,6 @@ branch overlaps, ERV trunk/flex/ERV-R-BATH refusals, wall-hung port stub, WC arm
 - Perhaps mount the espalier posts on sonotubes to increase the lifespan of the posts.
 - [ ] W-BW-SCREEN lower timber end nails (`houses/catlin/notes/entry_screen_mdo.md`): read the S10ACN's bending yield strength from Simpson (graded 0.51 at an assumed 60 ksi floor; passes down to 16 ksi) and confirm C_eg 0.67 against NDS 2018 §12.5.2 in print.
 - Plant-room reservoir (2026-11-11): manual-fill tank, two independently timed shelf-pot circuits, one packaged wired WaterWatcher cutoff and automatic M8000-NO/RIBU1C low-water permission; shared geometry/BOM and 11.75-gal spill budget updated. Itemized provisional hardware $1,026.61 against $1,200 target/$1,500 ceiling. Still open: WaterWatcher revision/humidity/load/recovery qualification, commodity supplier SKUs/quotes and NPT/NPSM sealing interface, plumber-approved removable fill, supply-sizing basis, physical containment, electrical/hydraulic commissioning and ten-day trial. See `houses/catlin/notes/plant_reservoir.md` and its procurement CSV.
-- Plant-room reservoir: close WaterWatcher qualification, exact supplier SKUs/quotes and NPT/NPSM adapter seals before purchasing. Itemized estimate $1,026.61; target $1,200 plus $300 contingency under $1,500. Confirm attended removable potable filling and complete commissioning/ten-day trial. [Reservoir note](../houses/catlin/notes/plant_reservoir.md).
 - Maybe add a lighting view to the UI (lights generate cast lighting effect, background otherwise goes to full shadow/black)
 - Left from the November 2026 geometry review (closed; its files are in git before 2026-12-24):
 - The balcony backing's nail schedule back to the joists is undrawn (`houses/catlin/notes/balcony_fascia_mounts.md`).
@@ -205,7 +209,7 @@ branch overlaps, ERV trunk/flex/ERV-R-BATH refusals, wall-hung port stub, WC arm
   `EQ-B-ESS-INV` (fished by the electrician; `haus route` found no lane); label the switch
   with the printed 690.12(D)(2) wording, on or within 3 ft of it. Printed 690.12(C)(1)(b) is
   read and graded (`code.NEC_690_12_initiation`, PASS: outdoors); (C)(1)(a) wants a kind the
-  12kPV instructions name, and the 690.12(D) building label at `ED-M-METER` is also owed.
+  12kPV instructions name.
 - `ED-B-PLAY-N-RC2`..`RC5` (theater, 2026-11-13) were placed to close the 210.52(A) gaps
   between the sconces and tapestries; confirm against the AV and seating layout.
 - Reverse osmosis sink?
@@ -214,7 +218,7 @@ branch overlaps, ERV trunk/flex/ERV-R-BATH refusals, wall-hung port stub, WC arm
 - Camera in ESS Room and Plant Room (for keeping an eye on them while on vacation). Something cheap, effective, and works well with the rest of the camera system
 - [ ] Canopy ColorGard: clamps graded (3,182 lbf drift wedge vs 4 x 863, d/c 0.922, `structural.snow_retention_capacity`, ideal sharing). Open: ColorGard 2.0 rail bending/end reactions and the Image II panel attachment drag (need S-5! rail allowables and Metal Sales clip/fastener values).
 - [ ] Roof N Mini wind-clamp design: check applicable product revision/design basis, corner-zone uplift demand and panel/fastener load path using the published Image II 24 ga test data. Test-data lookup is complete; clamp count and omission at the ColorGard corner still need wind justification.
-- Interior selections: Remaining checks include the Aquia IV height suffix, SP bowl projection, Delta stainless-stock availability, the neo-angle shower’s door opening, and whether the studio wet bar needs a stainless bowl. Bath 2’s selected surface colors still need physical-chip checks. [Interior selections (line 336)](/Users/colincatlin/Documents-NoCloud/TypeHaus/houses/catlin/notes/interior_selections.md:336)
+- Interior selections: Remaining checks include the Aquia IV height suffix, SP bowl projection, Delta stainless-stock availability, the neo-angle shower’s door opening, and whether the studio wet bar needs a stainless bowl. Bath 2’s selected surface colors still need physical-chip checks. [Interior selections](../houses/catlin/notes/interior_selections.md)
 - Titanium fittings: measure delivered parts against the tube; the fit is per `notes/titanium_handrail_backsplash.md` §2.
 - `RL-A-FLIGHT-GUARD`'s newel (x=27'-1 1/2"): its fascia bracket screws into stringer-0 under the study ceiling; the skirt-to-newel fixing is undrawn.
 - Attic suite simplified to unfinished space. Done 2026-11-11: the bedroom count (RM-A-STUDIO is `Occupancy.HOBBY`, a craft room, so R403.5 drops 15 cfm) and a finished-area report that already leaves out RM-A-EAST-UNFIN and RM-A-POCKET (4,021 sf finished vs 4,898 CFA). Still open, if wanted: take the suite itself out of the finished area (leaving just the small attic study), although likely still keeping an ERV terminal of some sort in the attic suite, and likely still basic rough in stubs for plumbing so we can realize this design later. We would still want to keep the current products used for it in the library, and a clear set of notes so we could swap these items into the design easily.
@@ -235,6 +239,171 @@ branch overlaps, ERV trunk/flex/ERV-R-BATH refusals, wall-hung port stub, WC arm
 - Stair lighting to second story, research handrails with built in channels, or easy ways to put channels in wood hand rails. An alternative is skirt lighting with a standard 45-degree V-channel (e.g., Muzata U103) mounted under a trim lip so it throws light out onto the treads, not just straight down the skirt board.
 - Consider using more 'generic' channels like https://www.beeslighting.com/products/diode-led-di-cpchb-scnc-48-48in-sconce-channel-bundle-with-frosted-cover or https://www.wired4signsusa.com/products/up-down-wall-accent-led-light-profile-model-kentucky or possibly a more off the shelf version like https://yedwo.com/products/modern-creative-strip-led-wall-lamp3-colors-yedwo-design?variant=49357065814253 (which hopefully is a generic, replaceable LED strip underneath) for sconces in the theater, and also possibly these vertical strips on the east living room wall (rather than ceiling there). The goal is to try and use relatively commodity/cheap channels that still look good.
 
+
+## Catlin: found with no list (2026-12-25)
+
+- **Beams without a published row** (`structural.floor_beam_span` UNKNOWN): BM-M-HALL (3.51 ft, 900 plf), BM-S-HALL (8.27 ft; its load is not derived because RB-HOUSE names it as a bearing), and BM-S-GALLERY and BM-S-NOOK-E, whose `bearing_refs` give no two supports. BM-S-BATH-E names only its north support, so its south end is not graded.
+- **HAVBÄCK 36 is graded as floor-standing**: give Catlin's two placements a wall mount, as the starter does, so their backing is checked.
+- **The kitchen hood has no 120 V box**: at 77" or more above the floor, behind the hood (`notes/titanium_handrail_backsplash.md`).
+- **The attic air handler has no price row** (`EQ-T-HP1-AH-INSTALLED`; the old type has one).
+- **Two ERV sleeves** (AO-M-ERV-OA, AO-S-ERV-EA): the girt screw misses their boards by 1/4". Turning the boards on edge fixes it but takes away the framing DU-ERV-OA's hanger is credited to. Give that hanger something real first. The sill cripples of W-M-S2 and W-S-S2 miss by the same 1/4".
+- **TB-SG-W1/E1 and the court's rim slab** share 1 1/4" at each corner: stop the board under the slab (its bearing feeds the sliding check) or the slab on the board.
+- About 220 sf of gypsum is billed through the joist band at storey lines (`notes/partition_top_deflection.md` §4).
+- **Court ladder:** the maker lists 10 steps and a side exit; the model has 9 rungs and a climb over the top (`plan/court_ladder_types.py`).
+- The theater ceiling's first reflection (y about 29'-4", bare gypsum) is untreated.
+- For the sealing engineer: how `column_support` takes the bearing block. The other reading puts the dowels near 0.93, over the accepted 0.92 (`notes/engineering_review_2026-11-22.md`).
+- Three November reviews hold ideas nobody has ruled on: ease of [construction](../houses/catlin/notes/review_ease_of_construction_2026-11.md), [cleaning](../houses/catlin/notes/review_ease_of_cleaning_2026-11.md) and [repair](../houses/catlin/notes/review_ease_of_repair_2026-11.md).
+
+## Starter
+
+- Vinyl siding: lineal depth against the 3 1/2" stick, the coil line and the chip colours (`houses/starter/notes/vinyl_siding.md`).
+- ORRSJÖN tops and sink pages are unread, and the lavatory's 20" outlet has no source (`houses/starter/plan/mep_types.py`).
+- The court stair's anchors into concrete are unconfirmed (`houses/starter/notes/starter_basis.md`).
+
+## Engine and library
+
+From the December 2026 review of how easy a new house is, plus what its last sweep found. S is an
+hour or two, M half a day to a day, L more. A tag such as `[model-2-06]` is the finding's id in that
+review's working files. The approved work is done; these are left.
+
+### Wrong or missing answers
+
+#### Loads and structure
+- A published header row that states no load passes at any ground snow. `checks/structural/published.py`. S
+- Header and ridge rows run past their span read FAIL even where the row is for a heavier load than the site's; rafter rows read UNKNOWN there. S
+- A header's roof load stops at the wall and leaves out the eave tail (one eighth of it on a 7 ft roof with a 1 ft tail). `resolve/header_line_load.py`. S
+- A wall layer with no weight falls back to 10 psf without a word. `resolve/header_line_load.py`. S
+- A roof ledger's fasteners have no check, so a porch roof on a ledger leaves "Deck ledgers" open. A rafter's bearing length on a beam is not graded. M
+- A cut-in dormer whose front wall stands mid-slope gets no lower header. `resolve/framing/roof_opening.py`. M
+- A sloped 2x rafter on a single 2x ledger gets a hanger that the seat check then fails. S
+- Thermal-break joint row: friction "mobilised" leaves out the graded snow, wind and retained-water cases. `engineering/retaining_system_cases.py`. S
+- A free wall's stone bed sliding on the clay under it is not graded. `engineering/retaining_system*.py`. M, low
+- Staged backfill with unequal heights: some allowed stages are never searched. `engineering/retaining_system_staged.py`. M, low
+- A column touched by a free-standing wall is treated as shear-walled, so it reads INCOMPLETE. `engineering/pier_basis.py`, `roof_moment.py`. S
+- A court column's cantilever row assumes propped soil. `engineering/column_support.py`. S, low
+- A crawl wall on the same storey as the wall above makes no stack edge, so the uplift path has no link there. M, low
+- Veneer tie rows are fixed at 24", so a windy site fails 16" stud walls that closer rows would pass. `veneer_ties.py`. M
+- Lateral racking takes the plan's lowest ground for every braced structure. Conservative. S, low
+- Several checks answer N/A on an empty house from absence alone (jamb pack, point load, header, floor beam, footing size, braced wall). M, low
+
+#### Envelope, energy and rooms
+- A room that follows a roof from a storey below it gets no ceiling lining, and its flat is measured from two different floors. `resolve/ceiling_over.py`, `attic_regions.py`. M
+- The vapor-retarder check gives no credit for the foam in ZIP-R sheathing. S
+- A one-storey house on a crawl space has its footings graded against the basement row. Conservative. S, low
+- R807.1: a storey with one lined ceiling is graded on that one, whatever the other rooms say. S, low
+- Outside corners are drawn only for known trim kits. `resolve/cladding_trim/edges.py`. M
+- There is no library crawl-floor assembly, and a block foundation gets no derived corner hold-down. M, low
+
+#### Mechanical, electrical, take-off
+- A circuit with two loads, one of them unstated, counts as stated. `takeoff/unstated_loads.py`. S
+- A priced estimate CSV leaves out rows that have no price, so a half-priced house exports a short bill in silence. `pricing/`. S
+- Alarm, leak and freeze devices have no kind, so placing one from the catalog makes a receptacle. `model/enums.py`. M
+- The library has no generic heat-pump water heater, ERV, heat-pump dryer or range hood; a new house copies them from the starter. Two heat-pump registers are missing from the list of all registers. S
+- An inspection board still counts a check from a book the place does not adopt as unmet. `schedule/readiness.py`. S
+
+#### Found by the last sweep
+- The veneer beam and its joint still use Vc = 2√f'c without stirrups. Neither house has one. `engineering/veneer_beam_joint.py`, `retaining_court/veneer_beam.py`, `resolve/exterior_door_support.py`. S
+- The court corner's in-plane shear is a hand sum; ACI 318-19 11.5.4 has not been read. S
+- A retaining wall's own sheet puts no snow on the heel, though the court calculation does. By hand 1.4D still governs. S, low
+- A sound batt in a deck's `ceiling_below` is ordered as 4x8 sheets. `takeoff/sheet_goods.py`. S
+- The foam-plastic check reads a roof assembly as authored, not with its emptied rafter bays. S, low
+- A double header in a truss is sized for 2x4 whatever the band. `resolve/framing/truss_frame.py`. S
+- Brick veneer: linesets and the roof outline count the wythe as inside; a framed window behind uncut brick raises nothing. `resolve/linesets.py`, `emit/draw/detail_components/geometry.py`. M
+- A floor-opening trimmer that hangs in a beam bills no hanger (Catlin's BM-S-BATH-E, BM-S-HALL, BM-M-HALL). S
+- No check reads a stair head on a wall top against what stands on that top. M
+- No check grades a handrail support against the stud or block behind it. M
+- A stair stud or plate is still excused from the clash check, because stairs are laid out to the wall's axis, not its finished face. `checks/structural/interference.py`. M
+- A cast sleeve is a solid, not a hole in the pour. `resolve/mep_sleeves.py`. M
+- The interior-partition screw's published spacing is not graded; the engine has no out-of-plane load for a partition. S, low
+- A wall can end in a stud 1 1/4" tall (Catlin's W-A-STU-N) and nothing says so. `resolve/framing/solver.py`. S
+- A turn written beside a wall attachment is ignored in silence (`FURN-S-SUITEBATH-MIRROR`). `resolve/placeables.py`. S
+- Base trim follows the bevel where two walls mitre and draws 2" to 5" scraps. `resolve/interior_trim_base.py`. S, low
+- Garage and truss roofs have no reference clip setback; a shed rafter's high end has no seat cut; nails of two hangers that meet in one beam are not graded. S, low
+- `Material.module_width` is not served, so the editor keeps panel pitches as constants. `ui/src/three/materials.ts`. S
+- Sauna membrane, shower backer, tile and recess sizes are drawn constants with no model field. M, low
+
+### Messages and drawings a person reads badly
+
+- An unmet recommendation reads UNKNOWN, "not answered": `checks/advisory/interior_trim.py`, `closet_door_access.py`, and swing conflicts from `resolve/placeables.py`. Others read PASS (vent grade margin, heat-pump turndown, tread span). S
+- `mep.fixture_port_connection` prints raw metres. S
+- A bill lists every placeable as unpriced twice, and counts fabricated members as unpriced though the cut list has them. S
+- A record names a function by a module it left. `engineering/column_head_joint.py`. S
+- Winder messages say "oak" and "plywood" whatever was built. `checks/structural/stair_winders.py`. S, low
+- A roofless garden in a sitework building is not on the site plan. `emit/draw/siteplan.py`. S
+- An equipment pad whose unit is on another storey is labelled "PAD". `emit/draw/floor_sheet/names.py`. S, low
+- Window casing has a fixed dark colour. `resolve/geometry_openings.py`. S
+- Opened from a folder in the browser, tapestries are flat and `/asset/` pictures are missing. `model/canvas.py`. M, low
+- Moving an item off its wall drops the turn the wall gave it. `edit/macros_placeables.py`. S
+- The retaining-court study prints Catlin's wall and decision names. `engineering/retaining_court/`. M
+- `library/decking.py` names a colour that Catlin's notes say the library leaves open. S
+
+### Larger work, put off on purpose
+
+#### New framing
+The engine refuses these with a message that says what to draw instead.
+- Shed dormers; roofs over an L-shaped plan; floors that are not rectangles.
+
+#### Code in the wrong place or copied
+None changes output.
+- `FurnitureType` is the base of every placeable type, so an appliance accepts a curtain track. L `[model-2-09]`
+- The model imports the resolver (bench, canvas, site, plenum). M
+- Schedule and take-off import drawing modules; take-off and pricing import each other; the server imports the CLI's scaffold. M
+- Roof truss, dormer and uplift facts are worked out in a drawing schedule. `emit/draw/schedules/truss_criteria.py`. M
+- About 4,300 lines of route code are still in `cli/`. L
+- Tube, sweep, loft and hull code is rewritten per product symbol. L `[model-1-10]`
+- Path length and segment clamp are still copied at about 40 places. M
+- The shower base module holds Catlin's set-out. `library/symbols/swanstone_flex_config.py`. S
+
+#### Files far over 500 lines
+Split one when other work opens it, not as a campaign.
+- **Resolve:** `model.py` 2,008; `framing/solver.py` 1,202 (take its shared geometry out first); `topology.py` 1,011; `pipeline.py` 890; `envelope.py` 877; `framing/truss_girts.py` 763.
+- **Model:** `types.py` 1,312; `structure.py` 1,202; `enums.py` 712.
+- **Checks and engineering:** `structural/deck.py` 1,307; `pier_basis.py` 1,253; `energy_load.py` 809, one function of about 400.
+- **Pricing:** `prices.py` 967; `price_file.py` 960.
+- **Editor:** `ui/src/model/types.ts` 2,305 is a hand copy of `model.json`, better generated; `Panel3D.tsx` 993; `materials.ts` 893.
+- **Catlin:** `params/sunken_garden.py` 3,316. Its order of evaluation is fixed, so move text only.
+
+#### Waiting until something needs them
+- A second real state: none yet. A house can extend `model-2018` and state its own values; a state's own rules still need a Python profile. L `[x-jurisdiction-03]`
+- Three hand derivations in Catlin's plan: door sill backers (M `[catlin-2-07]`), clamp columns, crown elevations and the PV layout (L `[catlin-2-05]`), wall-top blocking (L `[catlin-2-06]`). Derive each, with an override, when that file is next open.
+- The entry screen's 6x6 and nail checks sit outside the check registry. L `[catlin-4-08]`
+- A canopy joint passes only with one strap and one nail pattern (LSTA24). `engineering/joint_attachment.py`. M `[engineering-2-10]`
+- Truss buck and pack sizes as fields (M `[resolve-4-10]`), IKEA family words out of the order list (S `[takeoff-2-14]`), a flow rate to grade the 1.75 gpm shower standard (M `[catlin-4-10]`).
+- Tile, brick and panel looks are recipes in TypeScript; an optional surface spec on `Material` would end that. L `[ui-3-05]`
+
+### Code text nobody has read
+
+The engine leaves these open or cites the section alone.
+- **Frost depth by county**, Minn. R. 1303.1600. The profile holds 42" for the whole state; the review understands the north needs 60". A house can state its own. S `[x-jurisdiction-02]`
+- Minn. R. 1303.2401 on sand with matting or an engineered radon layer. S
+- IRC Table R802.4.1's columns other than 50 psf ground snow. A sawn rafter past 50 psf is UNKNOWN. S
+- ASCE 7-16 7.3's least snow on a low roof, and 7.6.1's slope limits. S
+- What the code asks of footings on expansive soil. S
+- ASHRAE 90.1 heated-slab factors, and rows for R-5 and R-15 edges. S
+- IRC R602.10 for detached houses in seismic category C; the starter's note paraphrases it. S
+- Model UPC Table 702.1 with note 2, 707.4 exception 3 and 906.1; Table 703.2 was read second-hand. S
+- Published values in general were read for logic, not checked against their sources. L
+- Bar lap lengths, IRC Table R608.5.4(1): the starter's foundation sheet leaves the lap open. S
+
+### Tests and tools
+
+- Stair and run rules are still tested by editing Catlin: stringer cuts, treads, skirts, landings, risers; runs in finished rooms, through openings and across members. L
+- Heat-load and turndown tests pin Catlin's figures and need a hand-worked note. L `[tests-2-03]`
+- Two `--autorouter` tests failed before this work: `test_catlin_cold_trunk_lays_inside_the_gate_with_no_refusal`, `test_manifold_proposes_one_route_per_outlet`. M
+- `test_failed_async_writeback_fires_the_callback` failed once: two loads in one process. S
+- No test fails when these break: the condensate rule's "something stands below" branch; one of the two tests for masonry without a cavity; the girt jamb-end restore. S
+
+### Making a new house easier
+
+Six houses were drawn from the empty template by someone who knew only the docs: a ranch on a slab, a house in another state and a two-storey house, each twice. The faults they hit are fixed or listed above.
+
+**None has reached a clean permit set.** In the second round the shell, roof, rooms, electrical, bracing and take-off worked, and most quantities agreed with hand sums. What stopped each was plumbing and ducts: every position is typed by hand, and one move brings the next clash. That is the next thing to make easier for a new house. L
+
+### Never examined
+
+- Most of Catlin's engineering notes, its placement files, `prices.toml` and `tasks.toml` were searched, not read.
+- One-product symbols, UI styles, UI tests and most engine tests were sampled.
+- Not exercised: two people editing through the server at once, masonry foundations, track lighting, and the editor on a trial house.
 
 # Project Management
 

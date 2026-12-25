@@ -61,7 +61,7 @@ def open_front_rows(ctx: Any, rows: Any, element: Any, joints: list[Any], v_alon
     for chord in chords:
         _chord_row(rows, chord, force, couple, spacing)
     ends = sorted(joints, key=lambda j: j.position.xy_m[index])
-    allowable = allowable_for_model(ends[0].size or "")
+    allowable = allowable_for_model(ends[0].size or "", ctx.plan)
     capacity = installed_strap_capacity(element.diaphragm.delivers_to,
                                        getattr(allowable, "uplift_lb", None))
     if capacity:
@@ -116,7 +116,7 @@ def _chord_plate_rows(ctx: Any, rows: Any, element: Any, chord: Any, ends: list[
               and getattr(el, "position", None) is not None
               and lo <= el.position.xy_m[across] <= hi]
     rated = [(p, min(v for v in (a.lateral_f1_lb, a.lateral_f2_lb) if v))
-             for p in plates if (a := allowable_for_model(p.size or "")) is not None
+             for p in plates if (a := allowable_for_model(p.size or "", ctx.plan)) is not None
              and (a.lateral_f1_lb or a.lateral_f2_lb)]
     if not rated:
         rows.missing.append(f"{chord.tag}: a rated plate joining it to {block.child_key}, the "

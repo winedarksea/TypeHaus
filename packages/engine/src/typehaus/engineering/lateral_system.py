@@ -343,7 +343,7 @@ def _panel(ctx: EngineeringContext, roof_tag: str, wall_tag: str,
     # No dead load is credited against uplift: zero is the bound, and it clears as it stands.
     tension = worst * height_ft / length_ft
     inputs.append(Quantity(f"panel_uplift_{wall_tag}", tension, "lb", 1.0))
-    allowable = allowable_for_model(spec.holdown) if spec.holdown else None
+    allowable = allowable_for_model(spec.holdown, ctx.plan) if spec.holdown else None
     capacity = getattr(allowable, "uplift_lb", None) if allowable is not None else None
     if capacity is None:
         missing.append(
@@ -360,7 +360,7 @@ def _panel(ctx: EngineeringContext, roof_tag: str, wall_tag: str,
         f"{height_ft:.2f}' over {length_ft:.2f}', with NO dead load credited against it",
         **W.cw(W.WIND_NO_DEAD),
         working=W.panel_holdown(worst, height_ft, length_ft, capacity, spec.holdown)))
-    if getattr(hardware_by_model(spec.holdown), "anchorage_in_rating", False):
+    if getattr(hardware_by_model(spec.holdown, ctx.plan), "anchorage_in_rating", False):
         return
     notes.append(
         f"{wall_tag}'s hold-down is {spec.holdown}, whose own report puts the anchor under it "

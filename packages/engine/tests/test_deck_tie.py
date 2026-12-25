@@ -213,7 +213,7 @@ def test_a_tie_part_swap_that_does_not_govern_stales_the_seal(catlin_ctx, monkey
     deck = ctx.plan.by_tag("FS-BW-FLOOR")
     sealed = deck_tie._one(ctx, deck)
     published = deck_tie.capacity
-    monkeypatch.setattr(deck_tie, "capacity", lambda joint: dataclasses.replace(
+    monkeypatch.setattr(deck_tie, "capacity", lambda joint, plan: dataclasses.replace(
         published(joint), across_lb=published(joint).across_lb + 100.0 * (joint.model == "DTT2Z")))
     moved = deck_tie._one(ctx, deck)
     assert moved.governing.ratio == sealed.governing.ratio

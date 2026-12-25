@@ -138,7 +138,7 @@ def sheathing_nail_rows(model: ResolvedModel) -> list:
 
     rows = []
     for part, storeys in sorted(by_part.items()):
-        item = hardware_by_model(part)
+        item = hardware_by_model(part, model.plan)
         if item is None or item.model != part:
             raise LookupError(f"Layer.nailing names {part!r}, which is not catalogued")
         counts = {storey: math.ceil(n - 1e-9) for storey, n in sorted(storeys.items())}

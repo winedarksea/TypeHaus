@@ -167,7 +167,7 @@ def _strapped_out(ctx, wall, notes) -> bool:
 
     for el in ctx.plan.all_elements():
         connects = getattr(el, "connects", ()) or ()
-        item = hardware_by_model(getattr(el, "size", "") or "")
+        item = hardware_by_model(getattr(el, "size", "") or "", ctx.plan)
         if wall.tag not in connects or item is None or item.role not in TENSION_TIE_ROLES:
             continue
         others = [t for t in connects if t != wall.tag and isinstance(ctx.plan.by_tag(t), Wall)]
@@ -254,7 +254,7 @@ def _collector_clips(ctx, roof_tag, collector, shear_lb, states, missing, inputs
              and getattr(el, "size", None)]
     rated = []
     for clip in clips:
-        allow = allowable_for_model(clip.size)
+        allow = allowable_for_model(clip.size, ctx.plan)
         values = [v for v in (getattr(allow, "lateral_f1_lb", None),
                               getattr(allow, "lateral_f2_lb", None)) if v]
         if values:
@@ -296,7 +296,7 @@ def _holdown_rows(ctx, wall, spec, shear_lb, top_ft, states, notes, missing, inp
              if getattr(el, "kind", None) is ConnectorKind.POST_BASE
              and set(spec.chord_refs) & set(getattr(el, "connects", ()) or ())
              and getattr(el, "size", None) == spec.holdown]
-    allow = allowable_for_model(spec.holdown)
+    allow = allowable_for_model(spec.holdown, ctx.plan)
     if len(bases) != 2 or allow is None or allow.uplift_lb is None:
         missing.append(f"the hold-down {spec.holdown} authored under both chords of "
                        f"{wall.tag} with a published uplift")
@@ -330,7 +330,7 @@ def _holdown_rows(ctx, wall, spec, shear_lb, top_ft, states, notes, missing, inp
             **BW.cw(BW.WIND_ASD), working=BW.base_shear(shear_lb, lateral, spec.holdown, along)))
     _pullout_rows(ctx, bases, piers, tension, states, missing)
     _pad_bearing_rows(ctx, bases, piers, shear_lb * height / lever, states, missing, inputs)
-    item = hardware_by_model(spec.holdown)
+    item = hardware_by_model(spec.holdown, ctx.plan)
     if getattr(item, "anchorage_in_rating", False):
         notes.append(f"{spec.holdown} is cast in and its uplift row is measured through the "
                      f"concrete (cracked), so no separate anchor and no ACI 318 Ch. 17 row "
@@ -392,11 +392,16 @@ def _pad_bearing_rows(ctx, bases, piers, overturning, states, missing, inputs) -
     C-6): gravity plus the overturning couple, gross on the pad against the presumptive
     allowable (IBC Table 1806.2). The gravity-only case is ``structural.deck_footing_size``'s."""
     from typehaus.engineering.deck_snow import DECK_LIVE_INPUT
-    from typehaus.engineering.soil import CONCRETE_UNIT_WEIGHT_PCF, presumptive
+    from typehaus.engineering.soil import (
+        CONCRETE_UNIT_WEIGHT_PCF,
+        owner_soil_inputs,
+        presumptive,
+    )
     from typehaus.model.structure import Pad
 
     soil = presumptive(getattr(ctx, "soil_class", None), basis=getattr(ctx, "soil_basis", None),
                        retained=False)
+    inputs.extend(owner_soil_inputs(soil) if soil is not None else ())
     for tag in sorted({t for b in bases for t in b.connects if t in piers}):
         pier = piers[tag]
         pad = ctx.plan.by_tag(getattr(ctx.plan.by_tag(tag), "supported_by", "") or "")

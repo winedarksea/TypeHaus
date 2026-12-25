@@ -97,7 +97,7 @@ def holds_schedules(model: ResolvedModel, marks: FoundationMarks,
         box = structure_box(boxes, hold.at)
         east, north = ((hold.at[0] - box[0], hold.at[1] - box[1]) if box is not None else hold.at)
         what = f"{hold.anchor} bolt for {hold.carries}" if hold.carries else f"{hold.anchor} strap"
-        rows.append((hold.mark, what, marks.wall.get(hold.host, "—"), _depth(hold),
+        rows.append((hold.mark, what, marks.wall.get(hold.host, "—"), _depth(hold, model.plan),
                      hold.face or "—",
                      made_ft_in_m(max(east, 0.0)), made_ft_in_m(max(north, 0.0))))
     if not rows:
@@ -108,7 +108,7 @@ def holds_schedules(model: ResolvedModel, marks: FoundationMarks,
     if any(h.face for h in holds):
         notes.append("Stud face: the side of the wall's studs the strap nails to.")
     notes += [f"{bolt}: {words}." for bolt in dict.fromkeys(h.anchor for h in holds if h.carries)
-              if (load := allowable_for_model(bolt)) is not None
+              if (load := allowable_for_model(bolt, model.plan)) is not None
               and (words := _bolt_words(load.fasteners))]
     if where := view_index(model).series("bracing"):
         notes.append(f"What each one holds down: {where}.")
@@ -139,10 +139,10 @@ def holds_on(model: ResolvedModel) -> str:
     return f" on {' and '.join(said)}" if len(said) > 1 else ""
 
 
-def _depth(hold: CastHold) -> str:
+def _depth(hold: CastHold, plan) -> str:
     if hold.depth_in is not None:
         return f'{hold.depth_in:g}"'
-    load = allowable_for_model(hold.anchor)
+    load = allowable_for_model(hold.anchor, plan)
     found = re.search(r"l_e ([\d][\d\-/ ]*) in", load.fasteners) if load is not None else None
     return f'{found[1]}"' if found else "Maker's line"
 

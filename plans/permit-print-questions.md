@@ -15,6 +15,16 @@ What the drawings cannot settle: each line needs an answer from outside. Everyth
 - **Water beside the sewer.** The line is 8'-4" from the sewer on C-101 and 7'-6" at the closest
   point near the house wall, with the water about 2 ft higher.
 - **Does the entry canopy make the garage attached?** It is drawn as detached.
+- **Garage service door.** D-G-SERVICE has no landing inside; the official must accept the R311.7.6 and
+  R311.3 reading (`houses/catlin/notes/garage_service_door_outswing.md`).
+- **Court escape.** The terrace as a yard open to a public way, and the ladder rails as the hand hold
+  (`houses/catlin/notes/court_escape_ladder.md`).
+- **Rain gardens** miss both 10 ft setbacks: St Paul DSI and both neighbours, before digging
+  (`houses/catlin/notes/rain_garden_sizing.md`).
+- **Garage hydrant.** Does a weep below grade need an RPZ (`houses/catlin/notes/garage_hydrant.md`)?
+- **Brick ties** rest on the 2024 table: file after that code takes effect, or ask under R104.11.
+- **Box gutter:** the storm-drainage provisions and rainfall the city uses
+  (`houses/catlin/notes/box_gutter_sizing.md`).
 
 **Starter**
 
@@ -22,8 +32,11 @@ What the drawings cannot settle: each line needs an answer from outside. Everyth
   one 24 ft LVL.
 - **Foam-backed ZIP panels.** The published table is for Douglas fir-larch studs. The design takes
   0.92 of it for these SPF studs; that factor is our reading.
-- **Sunken patio footing.** The 20" x 8" footing's table assumes 2,000 psf soil and the site presumes
-  1,500. A soils report also settles it.
+- **Garage fill.** SL-G-FLOOR stands on more than R506.2.1's 24" of fill, which needs the official's
+  approval (`BackfillZone.approval` is empty; `houses/starter/notes/garage_reads.md`).
+- **Basement walls:** does R402.2.8 item a ask for insulation outside as well?
+  (`houses/starter/notes/cape_open_reads.md`, open item a)
+- **Court steps:** the footing FU-B-STEPS, with the inspector.
 - **Minneapolis only:** do the garage's walls count toward the window percentages? If the front does,
   two 9x7 doors cannot meet them. `houses/starter/notes/starter_basis.md` §21 has the 4 windows and
   the 17 points; confirm the percentages in the current code.

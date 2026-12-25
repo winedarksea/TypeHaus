@@ -136,7 +136,7 @@ def room_finished_floor_elevation(model: ResolvedModel, room: ResolvedRoom) -> f
     Three planes stack and only the last is it: the storey datum is the TOP OF JOISTS, the
     deck's ``deck_z1_m`` is the top of the subfloor sheet, and the covering stands on that.
     Reading the structural plane instead put every mount on catlin's second storey 15/16"
-    low and every one in the attic 1 1/2" low, silently (plans/TODO.md — same root as the
+    low and every one in the attic 1 1/2" low, silently (same root as the
     stair-arrival bug ``walking_surface`` was written for).
 
     The covering is the one standing at the room's centroid, which is not always the room's

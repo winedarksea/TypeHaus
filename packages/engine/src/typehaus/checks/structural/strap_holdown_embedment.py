@@ -194,7 +194,7 @@ def _grade(model, site, bars, demand: float | None, sites) -> Finding:
         if parallel > 0.9 and gap < esr.SPACING_LE * le - _TOL_IN and \
                 abs(other.top_z_m - site.top_z_m) < M_PER_IN:
             problems.append(f"{gap:.1f} in from {o.tag}, under 3 le = {esr.SPACING_LE * le:g} in")
-    wood = backed_m(model, strap) if needs_double(strap.part) else None
+    wood = backed_m(model, strap) if needs_double(strap.part, model.plan) else None
     if wood is not None and wood < STRAP_WIDE_M - TOL_M:
         problems.append(f"studs back {wood / M_PER_IN:.2f} in of the strap's "
                         f"{STRAP_WIDE_M / M_PER_IN:g} in width; it nails into a double 2x")

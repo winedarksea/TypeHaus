@@ -123,4 +123,4 @@ Exterior casing is `TrimStandard.window_casing`; `WindowType.exterior_casing` be
 
 ## Girt blocks
 
-A girt block's screw needs wood behind the sheathing. Where a facade runs through a node and each wall starts its own studs, one block on one wall's end stud carries the course (`resolve/framing/girt_seams.py`). A small framed sleeve's end blocks stand on its uprights. A block over a door header can still land between cripples (`plans/library-cleanup.md`, 3).
+A girt block's screw needs wood behind the sheathing. Where a facade runs through a node and each wall starts its own studs, one block on one wall's end stud carries the course (`resolve/framing/girt_seams.py`). A small framed sleeve's end blocks stand on its uprights.

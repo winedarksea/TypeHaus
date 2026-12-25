@@ -46,6 +46,7 @@ _SOURCE = ("Starter Cape decision 13: OC R-20 kraft batt, Huber ZIP System 7/16\
 
 HOUSE_WALL_2X6_ZIP_VINYL = Assembly(
     tag="HOUSE_WALL_2X6_ZIP_VINYL",
+    role="exterior_wall",
     label="2x6 @16\", R-20 kraft batt, 7/16\" ZIP, vinyl lap siding",
     layers=(
         KRAFT_FACING,
@@ -62,6 +63,7 @@ HOUSE_WALL_2X6_ZIP_VINYL = Assembly(
 # Decision 17's baseline: OSB with housewrap over it, taped, in place of ZIP.
 HOUSE_WALL_2X6_OSB_WRAP_VINYL = Assembly(
     tag="HOUSE_WALL_2X6_OSB_WRAP_VINYL",
+    role="exterior_wall",
     label="2x6 @16\", R-20 kraft batt, 7/16\" OSB + housewrap, vinyl lap siding",
     layers=(
         KRAFT_FACING,
@@ -79,6 +81,7 @@ HOUSE_WALL_2X6_OSB_WRAP_VINYL = Assembly(
 # Decision 17's 13+5: a 2x4 bay and 1" foam over the taped ZIP; the siding takes 3" nails.
 HOUSE_WALL_2X4_CI_VINYL = Assembly(
     tag="HOUSE_WALL_2X4_CI_VINYL",
+    role="exterior_wall",
     label="2x4 @16\", R-13 kraft batt, 7/16\" ZIP, 1\" polyiso, vinyl lap siding",
     layers=(
         KRAFT_FACING,
@@ -101,6 +104,7 @@ HOUSE_WALL_2X4_CI_VINYL = Assembly(
 # January's mean (the monthly Glaser gate); INTELLO's published 0.23 perm keeps it under 0.83.
 HOUSE_WALL_2X6_ISS_VINYL = Assembly(
     tag="HOUSE_WALL_2X6_ISS_VINYL",
+    role="exterior_wall",
     label="2x6 @16\", R-20 unfaced batt, smart retarder, ZIP-R3, vinyl lap siding",
     layers=(
         SMART_RETARDER,
@@ -121,6 +125,7 @@ HOUSE_WALL_2X6_ISS_VINYL = Assembly(
 # unconditioned garage (decision 171). No fill, no lining; taped ZIP is the WRB, vinyl over it.
 DORMER_WALL_2X4_ZIP_VINYL = Assembly(
     tag="DORMER_WALL_2X4_ZIP_VINYL",
+    role="unheated_wall",
     label="2x4 @16\", 7/16\" ZIP, vinyl lap siding (cold attic dormer)",
     layers=(
         Layer(name="stud", material_ref="spf", thickness=inch(3.5),

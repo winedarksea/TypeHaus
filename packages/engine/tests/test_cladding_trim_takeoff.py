@@ -10,7 +10,7 @@ def test_inventory_groups_stock_by_part_and_length():
         return SimpleNamespace(category="cladding_trim", product="WIDE_OUTSIDE_CORNER",
                                trim_stock_length_in=stock, trim_length_m=length, tag=tag)
 
-    model = SimpleNamespace(solids=[piece("long", 243.0, 5.0),
+    model = SimpleNamespace(plan=None, solids=[piece("long", 243.0, 5.0),
                                     piece("short-a", 122.0, 1.0),
                                     piece("short-b", 122.0, 2.0)])
     rows = [r for r in cladding_trim_takeoff(model) if r["kind"] == "trim"]
@@ -21,7 +21,7 @@ def test_inventory_groups_stock_by_part_and_length():
 
 
 def test_inventory_rejects_missing_stock_metadata():
-    model = SimpleNamespace(solids=[SimpleNamespace(category="cladding_trim", product=None,
+    model = SimpleNamespace(plan=None, solids=[SimpleNamespace(category="cladding_trim", product=None,
                                                     trim_length_m=None,
                                                     trim_stock_length_in=None, tag="missing")])
     with pytest.raises(ValueError, match="missing"):

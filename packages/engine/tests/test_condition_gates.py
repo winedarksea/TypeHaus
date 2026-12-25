@@ -17,6 +17,7 @@ import pytest
 from types import SimpleNamespace
 
 from typehaus.model.enums import ConditionKind
+from typehaus.model.plan import Library
 from typehaus.model.views import Transition
 from typehaus.resolve.model import BoundaryCondition
 from typehaus.resolve.pipeline import _assembly_change_conditions, _layers_equivalent
@@ -186,7 +187,7 @@ def _coverage_findings(transitions, conditions):
 
     ctx = SimpleNamespace(
         model=SimpleNamespace(conditions=list(conditions)),
-        plan=SimpleNamespace(library=SimpleNamespace(transitions=tuple(transitions))),
+        plan=SimpleNamespace(library=Library(transitions=tuple(transitions))),
     )
     return condition_coverage(ctx)
 
@@ -235,7 +236,7 @@ def test_a_narrow_transition_behind_a_wildcard_is_shadowed():
     def findings(*transitions):
         ctx = SimpleNamespace(
             model=SimpleNamespace(conditions=conds),
-            plan=SimpleNamespace(library=SimpleNamespace(transitions=transitions)))
+            plan=SimpleNamespace(library=Library(transitions=transitions)))
         return transition_shadowed(ctx)
 
     [shadowed] = findings(wide, plant)

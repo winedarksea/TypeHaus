@@ -65,8 +65,8 @@ from typehaus.engineering.retaining_system_loop import (
 from typehaus.engineering.soil import (
     SOIL_UNIT_WEIGHT_BAND_PCF,
     missing_backfill,
-    presumptive,
-    soil_is_presumed,
+    retained_soil,
+    soil_basis_inputs,
     soil_provenance_note,
 )
 from typehaus.engineering.tier_surcharge import court_surcharges
@@ -262,8 +262,7 @@ def system_factors(ctx: EngineeringContext, ref: str, members: list
     Both records read the SAME body; each picks the end of the band adverse to it (110 pcf
     for sliding, 130 for the break's restraint rows), and each says which.
     """
-    soil = presumptive(getattr(ctx, "soil_class", None),
-                       basis=getattr(ctx, "soil_basis", None))
+    soil = retained_soil(ctx)
     if soil is None or _verify(ctx, ref, members):
         return None
     built, missing = _built(ctx, members, soil)
@@ -276,7 +275,7 @@ def system_factors(ctx: EngineeringContext, ref: str, members: list
 
 
 def _graded_loops(ctx: EngineeringContext) -> dict:
-    soil = presumptive(getattr(ctx, "soil_class", None))
+    soil = retained_soil(ctx)
     out = {}
     for ref, members in _loops(ctx).items():
         if soil is None or _verify(ctx, ref, members):
@@ -304,8 +303,7 @@ def loop_free_bodies(ctx: EngineeringContext, *, restraint: bool = False
 def footing_shortfalls(ctx: EngineeringContext
                        ) -> dict[str, dict[float, dict[str, float]]]:
     """``{loop ref: {soil_pcf: {member tag: own thrust less own friction}}}``."""
-    soil = presumptive(getattr(ctx, "soil_class", None),
-                       basis=getattr(ctx, "soil_basis", None))
+    soil = retained_soil(ctx)
     if soil is None:
         return {}
     out: dict[str, dict[float, dict[str, float]]] = {}
@@ -363,11 +361,10 @@ def _staged_row(body, members, floor_ft: float, stem_ft: float, rule_ft: float, 
 
 def _one(ctx: EngineeringContext, ref: str, members: list) -> EngineeringRecord:
     tags = tuple(sorted({ref, *(w.tag for w in members)}))
-    soil = presumptive(getattr(ctx, "soil_class", None),
-                       basis=getattr(ctx, "soil_basis", None))
+    soil = retained_soil(ctx)
     missing: list[str] = []
     if soil is None:
-        missing.append(missing_backfill(getattr(ctx, "soil_class", None)))
+        missing.append(missing_backfill(ctx))
     missing.extend(_verify(ctx, ref, members))
     built_by_pcf: dict[float, list[_Member]] = {}
     if not missing:
@@ -434,7 +431,7 @@ def _one(ctx: EngineeringContext, ref: str, members: list) -> EngineeringRecord:
         Quantity("cross_thickness", rows.cross_section_in(ctx, cross)[0], "in", 0.5),
         Quantity("cross_height", rows.cross_section_in(ctx, cross)[1], "in", 0.01),
         Quantity("cross_fc", rows.cross_fc(ctx, cross)[0], "psi", 1.0),
-        Quantity("soil_presumed", 1.0 if soil_is_presumed(soil) else 0.0, "-", 0.5),
+        *soil_basis_inputs(soil),
     ) + rows.tie_inputs(ctx, members_low)
     demand, capacity = graded.dry[low]
     notes = (
@@ -493,5 +490,5 @@ def _one(ctx: EngineeringContext, ref: str, members: list) -> EngineeringRecord:
 
 
 def graded_friction(ctx: EngineeringContext, members: list) -> float:
-    soil = presumptive(getattr(ctx, "soil_class", None))
+    soil = retained_soil(ctx)
     return cases.design_friction(ctx, soil)[0]

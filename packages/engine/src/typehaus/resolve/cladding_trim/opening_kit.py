@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-from typehaus.library.trim.catalog import PROFILES
+from typehaus.library.trim.catalog import trim_profiles
 from typehaus.model.cladding_trim import TrimCondition
 from typehaus.resolve.cladding_trim.openings import is_profiled_metal_wall
 from typehaus.resolve.cladding_trim.runs import (
@@ -63,24 +63,24 @@ def resolve_kit_opening_trim(model) -> None:
             sill = wall.base_ref_z_m + opening.sill_m
             head = sill + opening.height_m + casing
             lo, hi = lo - casing, hi + casing
-            jamb = PROFILES[jamb_key]
+            jamb = trim_profiles(model.plan)[jamb_key]
             jamb_width = (jamb.face_in or jamb.section_in[2][0]) * 0.0254
             bottom = max(sill, face.z0)
             for side, station, inward in (("LEFT", lo, -1.0), ("RIGHT", hi, 1.0)):
-                add_vertical_run(model, face, PROFILES[jamb_key], jamb_key,
+                add_vertical_run(model, face, trim_profiles(model.plan)[jamb_key], jamb_key,
                                  f"{opening.tag}-TRIM-JAMB-{side}", station, bottom,
                                  min(head, face.z1), inward, depth=depth, host_ref=opening.tag)
             if head_key and head < face.z1:
-                add_horizontal_run(model, face, PROFILES[head_key], head_key,
+                add_horizontal_run(model, face, trim_profiles(model.plan)[head_key], head_key,
                                    f"{opening.tag}-TRIM-HEAD", lo - jamb_width,
                                    hi + jamb_width, head, depth=depth, host_ref=opening.tag)
             if sill_key and sill > face.z0:
                 # A casing frame (sill = jamb profile) hangs mirrored and runs past both jambs.
                 frame = sill_key == jamb_key
                 reach = jamb_width if frame else 0.0
-                section = (tuple((x, -y) for x, y in PROFILES[sill_key].section_in)
+                section = (tuple((x, -y) for x, y in trim_profiles(model.plan)[sill_key].section_in)
                            if frame else None)
-                add_horizontal_run(model, face, PROFILES[sill_key], sill_key,
+                add_horizontal_run(model, face, trim_profiles(model.plan)[sill_key], sill_key,
                                    f"{opening.tag}-TRIM-SILL", lo - reach, hi + reach, sill,
                                    depth=depth, host_ref=opening.tag, section_in=section)
             trimmed.add(opening.uid)

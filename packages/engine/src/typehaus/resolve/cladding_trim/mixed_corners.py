@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typehaus.library.trim.catalog import PROFILES
+from typehaus.library.trim.catalog import PROFILES, trim_profiles
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.cladding_corner import _intersection
 from typehaus.resolve.cladding_trim.corner_closures import (
@@ -82,7 +82,8 @@ def resolve_mixed_corners(model) -> None:
         z1 = min(capped_z(caps, px, py, z1) for px, py in corner_points)
         if z1 - z0 <= _TOL:
             continue
-        for face_index, key in enumerate(closure_key(materials, face[0]) for face in faces):
+        for face_index, key in enumerate(
+                closure_key(materials, face[0], model.plan) for face in faces):
             if key is not None:
                 _add_closure(model, junction, walls[face_index], faces, face_index, key,
                              lows[face_index], highs[face_index], caps)
@@ -113,7 +114,7 @@ def _add_closure(model, junction, wall, faces, index, key, z0, z1, caps) -> None
     plane, the sheet inside so the return's face is the corner plane (BBD75 p. 30)."""
     if z1 - z0 <= _TOL:
         return
-    profile = PROFILES[key]
+    profile = trim_profiles(model.plan)[key]
     layer, normal, _ = faces[index]
     other_layer, other_normal, _ = faces[1 - index]
     origin = _intersection(normal, other_normal, back_plane(layer, normal),

@@ -735,7 +735,7 @@ def _post_connector_insets(model: ResolvedModel) -> dict[str, tuple[float, float
             continue
         if element.kind not in (ConnectorKind.POST_BASE, ConnectorKind.POST_CAP):
             continue
-        item = hardware_by_model(element.size or "")
+        item = hardware_by_model(element.size or "", model.plan)
         if item is None:
             continue
         value = (item.bearing_standoff_in if element.kind is ConnectorKind.POST_BASE
@@ -765,7 +765,7 @@ def _post_connector_insets(model: ResolvedModel) -> dict[str, tuple[float, float
     # bases do. Without this, their new visible seats intersect the bottom inch of wood.
     for _storey, post in post_base_joints(model, DEFAULT_HARDWARE_TAKEOFF_CONFIG.uplift):
         if bears_on_concrete(model, post):
-            item = hardware_for_role_and_nominal(ROLE_POST_BASE, post.size)
+            item = hardware_for_role_and_nominal(ROLE_POST_BASE, post.size, plan=model.plan)
             if item.bearing_standoff_in:
                 pair = insets.setdefault(post.tag, [0.0, 0.0])
                 pair[0] = max(pair[0], item.bearing_standoff_in * M_PER_IN)

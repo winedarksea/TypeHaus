@@ -27,9 +27,9 @@ _PARALLEL = 1e-3
 _MIN_OVERLAP = 0.5
 
 
-def _flange_clear_m(edge) -> float:
+def _flange_clear_m(edge, plan) -> float:
     """The flange's underside from the cladding face to its outboard end."""
-    profile = soffit_receiver(edge.product)
+    profile = soffit_receiver(edge.product, plan)
     reach = profile.receiver_throat_in - min(
         x for x, y in profile.section_in if y == profile.soffit_flange_y_in)
     return reach * M_PER_IN - edge.face.layer.thickness_m
@@ -43,14 +43,14 @@ def _station(edge, point) -> float:
     return point[0] * edge.face.d[0] + point[1] * edge.face.d[1]
 
 
-def _z_at(edge, station: float) -> float:
+def _z_at(edge, station: float, plan) -> float:
     """The flange's elevation; the edge's own is the section's zero."""
     along = (station - edge.start) / (edge.end - edge.start)
-    flange = soffit_receiver(edge.product).soffit_flange_y_in * M_PER_IN
+    flange = soffit_receiver(edge.product, plan).soffit_flange_y_in * M_PER_IN
     return edge.z_start + (edge.z_end - edge.z_start) * along + flange
 
 
-def _leg_edge(a, b, za, zb, edges):
+def _leg_edge(a, b, za, zb, edges, plan):
     """The receiver edge a leg runs along, nearest in plan, or None."""
     leg = math.dist(a, b)
     if leg < 1e-9:
@@ -67,7 +67,7 @@ def _leg_edge(a, b, za, zb, edges):
         overlap = min(hi, edge.end) - max(lo, edge.start)
         middle = (lo + hi) / 2
         if (off > _REACH_M or overlap < _MIN_OVERLAP * leg
-                or abs((za + zb) / 2 - _z_at(edge, middle)) > _REACH_M):
+                or abs((za + zb) / 2 - _z_at(edge, middle, plan)) > _REACH_M):
             continue
         if best is None or off < best[0]:
             best = (off, edge)
@@ -94,14 +94,14 @@ def host_trim_runs(model: ResolvedModel) -> list[Finding]:
             if r.profile == "surface" and r.soffit_ref is None and r.aperture == "down"]
     if not runs:
         return []
-    edges = [e for e in exposed_wall_top_edges(model) if soffit_receiver(e.product)]
+    edges = [e for e in exposed_wall_top_edges(model) if soffit_receiver(e.product, model.plan)]
     types = {t.tag: t for t in model.plan.library.electrical_device_types}
     findings: list[Finding] = []
     for index in runs:
         run = model.light_runs[index]
         path = list(run.path)
         zs = list(run.z_path_m) or [run.z_m] * len(path)
-        legs = [_leg_edge(path[k], path[k + 1], zs[k], zs[k + 1], edges)
+        legs = [_leg_edge(path[k], path[k + 1], zs[k], zs[k + 1], edges, model.plan)
                 for k in range(len(path) - 1)]
         if not all(legs):
             if run.room is None and _ceiling_mount(model, run):
@@ -129,7 +129,7 @@ def host_trim_runs(model: ResolvedModel) -> list[Finding]:
                 xy = _corner(legs[before], centres[before], edge, centre, point)
                 station = _station(edge, xy)
             new_path.append(xy)
-            new_z.append(_z_at(edge, station))
+            new_z.append(_z_at(edge, station, model.plan))
         past = [e for k, e in enumerate(legs)
                 if max(_overrun(e, new_path[k]), _overrun(e, new_path[k + 1])) > EDGE_SNAP_M]
         if past:
@@ -138,7 +138,7 @@ def host_trim_runs(model: ResolvedModel) -> list[Finding]:
                 f"run {run.tag} runs past the end of {wall_top_tag(past[0])} by more than "
                 f"{EDGE_SNAP_M / M_PER_IN:.0f}\", off the flange it is hosted on",
                 "stop the run at the soffit edge's end"))
-        clear = min(_flange_clear_m(e) for e in legs)
+        clear = min(_flange_clear_m(e, model.plan) for e in legs)
         if width > clear + 1e-9:
             findings.append(_finding(
                 run, Severity.ERROR, Result.FAIL,

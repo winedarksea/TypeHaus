@@ -124,6 +124,6 @@ def diaphragm_attachment_rows(model):
          "nails per leg, reduced installed capacity"),
     ):
         if count:
-            rows.append(hardware_row(hardware_by_model(part), scope=scope, count=count,
+            rows.append(hardware_row(hardware_by_model(part, model.plan), scope=scope, count=count,
                                      part_number=part, basis=basis))
     return rows

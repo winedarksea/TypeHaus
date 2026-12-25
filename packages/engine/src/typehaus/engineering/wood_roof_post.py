@@ -300,7 +300,7 @@ def _one(ctx: EngineeringContext, case: _Case) -> EngineeringRecord:
                    working=WRP.height_cross_check(case.length_ft, R507_4_HEIGHT_FT)),
     ]
     states += joint_rows(ctx, case.tag, beam_axis, demands, missing)
-    base_item = hardware_by_model(base.size or "")
+    base_item = hardware_by_model(base.size or "", ctx.plan)
     pier_fc = fc_psi(concrete_spec_for(ctx.plan, pier)) or PRESUMPTIVE_FC_PSI
     anchored: tuple[Quantity, ...] = ()
     if getattr(base_item, "anchorage_in_rating", False):

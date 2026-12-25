@@ -34,6 +34,26 @@ def test_both_reveals_pass_on_the_3x3x1_4_row(catlin_brick_ctx) -> None:
     # Owner: stainless flashing, kept off the HDG angle by a 1/16" EPDM strip.
     assert ("on the EPDM strip FL-B-BRICK-DOOR-ISOL, so stainless and zinc never touch"
             in door.message)
+    assert "long leg vertical, galvanized;" in door.message
+
+
+def test_a_lintel_is_coated_as_its_field_says_not_as_its_note_reads(catlin_brick_ctx,
+                                                                    monkeypatch) -> None:
+    tag = "BM-B-BRICK-LINTEL-WIN"
+    beam = catlin_brick_ctx.plan.by_tag(tag)
+    lintel_over = veneer_lintel.lintel_over
+
+    def coated(value):
+        own = beam.model_copy(update={"coating": value, "engineering_note": "galvanized"})
+        monkeypatch.setattr(veneer_lintel, "lintel_over", lambda *a: (
+            (own, *found[1:]) if (found := lintel_over(*a))[0].tag == tag else found))
+        return next(f for f in veneer_lintel.veneer_lintel(catlin_brick_ctx)
+                    if tag in f.element_tags)
+
+    unstated = coated(None)
+    assert unstated.result is Result.UNKNOWN and "Beam.coating" in unstated.fix_hint
+    painted = coated("rust-inhibitive paint")
+    assert painted.result is Result.PASS and "rust-inhibitive paint" in painted.message
 
 
 def test_an_opening_with_no_lintel_is_a_fail(catlin_brick_ctx) -> None:

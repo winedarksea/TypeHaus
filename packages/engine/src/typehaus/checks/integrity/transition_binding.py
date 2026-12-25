@@ -7,12 +7,10 @@ never print. TR-CATLIN-PLANT-RIM behind TR-CATLIN-RIM-BAND was exactly this (C5-
 
 from __future__ import annotations
 
-import re
-
 from typehaus.checks._authoring import defect, failed, passed
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
-from typehaus.model.patterns import first_match, matches
+from typehaus.model.patterns import binds, first_match, matches
 from typehaus.resolve.detail_keys import detail_keys
 
 CHECK_ID = "integrity.transition_shadowed"
@@ -29,21 +27,20 @@ def condition_coverage(ctx: CheckContext) -> list[Finding]:
     """Every derived boundary condition should be bound to a Transition or warn-flagged
     (warn-tier during design; hard-gated only in /permit-check)."""
     out: list[Finding] = []
-    transitions = ctx.plan.library.transitions
+    library = ctx.plan.library
     for cond in ctx.model.conditions:
-        if first_match(transitions, cond.key) is None:
+        if first_match(library, cond.key) is None:
             out.append(defect("integrity.condition_coverage",
                               f"boundary condition {cond.key} has no Transition binding",
-                              cond.element_tags, fix=_binding_fix(transitions, cond.key)))
+                              cond.element_tags, fix=_binding_fix(library.transitions, cond.key)))
     return out
 
 
 def _binding_fix(transitions, key: str) -> str:
-    """The two ways to bind a joint: a name a stock row matches, or a row of the house's own."""
-    families = sorted({family for tr in transitions if tr.catalog
-                       for family in re.findall(r"[A-Z][A-Z0-9_]+_\*", tr.condition_pattern)})
-    stock = (f"start the assembly's tag as a stock row's pattern does ({', '.join(families)})"
-             if families else "add the library's GENERIC_TRANSITIONS to Library.transitions")
+    """The two ways to bind a joint: a role a stock row matches, or a row of the house's own."""
+    stock = ("state what each wall is in its Assembly.role (\"exterior_wall\", \"partition\", "
+             "...), which the stock rows match" if any(tr.catalog for tr in transitions)
+             else "add the library's GENERIC_TRANSITIONS to Library.transitions")
     return f"{stock}, or author a Transition whose condition_pattern matches {key!r}"
 
 
@@ -67,7 +64,7 @@ def condition_star_override(ctx: CheckContext) -> list[Finding]:
                                       f"transition {tr.tag} {field} names {key!r}, which no "
                                       f"longer derives to any boundary condition",
                                       (tr.tag,)))
-                elif not matches(tr.condition_pattern, key):
+                elif not binds(ctx.plan.library, tr, key):
                     # The key is real, but this transition never binds it — the override is
                     # inert, and the detail is curated by whichever transition does bind it.
                     out.append(defect(
@@ -75,7 +72,7 @@ def condition_star_override(ctx: CheckContext) -> list[Finding]:
                         f"transition {tr.tag} {field} names {key!r}, which its "
                         f"pattern {tr.condition_pattern!r} does not match",
                         (tr.tag,)))
-                elif (binder := first_match(ctx.plan.library.transitions, key)) is not tr:
+                elif (binder := first_match(ctx.plan.library, key)) is not tr:
                     # Matched but bound first by an earlier transition: just as inert.
                     out.append(defect(
                         "integrity.condition_star_override",
@@ -92,12 +89,13 @@ def transition_shadowed(ctx: CheckContext) -> list[Finding]:
     for a condition this house does not have: harmless, so silent. A shared catalog's row is
     silent too, starred or not, unless an earlier catalog row takes everything its pattern
     could reach: a catch-all behind the narrow rows is held for the joints they leave."""
-    transitions = tuple(ctx.plan.library.transitions)
+    library = ctx.plan.library
+    transitions = tuple(library.transitions)
     keys = sorted(_detail_keys(ctx))
-    winner = {key: first_match(transitions, key) for key in keys}
+    winner = {key: first_match(library, key) for key in keys}
     out: list[Finding] = []
     for tr in transitions:
-        reached = [key for key in keys if matches(tr.condition_pattern, key)]
+        reached = [key for key in keys if binds(library, tr, key)]
         if any(winner[key] is tr for key in reached):
             continue
         if tr.catalog and not any(

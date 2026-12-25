@@ -318,10 +318,6 @@ This is the part of the pass with a deadline on it.
 
 ## Deliberately not done
 
-- **No countertop element.** The material tags and the price row exist; the geometry does
-  not, because `library/placeables/casework.py` is explicit that countertops are not separate
-  elements and inventing one is a schema change, not a selections pass. Logged in
-  `plans/TODO.md`.
 - **No door-hardware schema.** `DoorType` carries no lockset, hinge, lever or finish field.
   The selection is recorded as `Product` records, a retuned allowance and this note. Also
   logged.

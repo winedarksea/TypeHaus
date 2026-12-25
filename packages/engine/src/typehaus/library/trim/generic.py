@@ -3,7 +3,7 @@
 Joined to the catalog parts in ``catalog.PROFILES``, the dict a ``product`` key is read from.
 """
 
-from typehaus.library.trim.profile import TrimProfile
+from typehaus.model.trim_profile import TrimProfile
 
 #: The Z drip flashing over a window or door head on a non-metal rainscreen (fiber cement
 #: over furring). Section = ``resolve/opening_flashing.head_flashing_section``: an upstand on

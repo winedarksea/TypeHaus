@@ -17,7 +17,7 @@ from __future__ import annotations
 
 from typehaus.hardware.catalog import (
     ROLE_POST_BASE,
-    structural_hardware_catalog,
+    role_items,
 )
 from typehaus.hardware.config import UpliftTieRules
 from typehaus.joints.authored import (
@@ -36,9 +36,8 @@ from typehaus.resolve.assembly_material import (
 from typehaus.resolve.model import ResolvedModel
 
 
-def catalogued_post_sizes() -> set:
-    return {nominal for item in structural_hardware_catalog()
-            if item.role == ROLE_POST_BASE for nominal in item.fits_nominal}
+def catalogued_post_sizes(plan) -> set:
+    return {nominal for item in role_items(ROLE_POST_BASE, plan) for nominal in item.fits_nominal}
 
 
 def posts(model: ResolvedModel) -> list:
@@ -99,7 +98,7 @@ def post_base_joints(model: ResolvedModel, rules: UpliftTieRules) -> list:
     All four are reported by ``structural.uplift_path_coverage`` rather than being quietly
     absent from the order.
     """
-    stocked = catalogued_post_sizes()
+    stocked = catalogued_post_sizes(model.plan)
     # A TENSION_TIE covers the joint too. A post bearing wood-on-wood does not take a
     # stirrup — it is held DOWN to the framing instead — so a set that only knew POST_BASE
     # would see no connector at PT-SG-BR2/BF2 and derive two ABU66 for joints that already
@@ -138,7 +137,7 @@ def post_base_anchor_joints(model: ResolvedModel, rules: UpliftTieRules) -> list
     """
     covered = tags_covered_by(model, frozenset({ConnectorKind.POST_BASE}))
     unanchored = unanchored_post_tags(model) | cast_in_post_tags(model)
-    stocked = catalogued_post_sizes()
+    stocked = catalogued_post_sizes(model.plan)
     found = []
     for storey, post in posts(model):
         # ``within_wall`` is geometric: it says the framer cuts the plates around this post.
@@ -180,7 +179,7 @@ def post_beam_strap_joints(model: ResolvedModel, rules: UpliftTieRules) -> list:
     post has one reachable face — the same lesson ``KneeBraceRules`` learned when a pair rule
     billed twelve unbuildable braces. A joint that wants two authors the second by hand.
     """
-    stocked = catalogued_post_sizes()
+    stocked = catalogued_post_sizes(model.plan)
     by_tag = {post.tag: post for _storey, post in posts(model)}
     # A joint is covered only when one authored connector names BOTH its members. Matching
     # on either alone credits the wrong joint: the breezeway straps its two ROOF beams to

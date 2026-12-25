@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typehaus.library.trim.catalog import PROFILES
+from typehaus.library.trim.catalog import trim_profiles
 from typehaus.model.cladding_trim import TrimCondition
 from typehaus.resolve.cladding_trim.runs import add_vertical_run, kit_faces
 
@@ -19,7 +19,7 @@ def resolve_screen_ends(model) -> None:
                     continue
                 station = sum(p * c for p, c in zip(junction.point, face.d, strict=True))
                 at_lo = abs(station - face.lo) < abs(station - face.hi)
-                add_vertical_run(model, face, PROFILES[key], key,
+                add_vertical_run(model, face, trim_profiles(model.plan)[key], key,
                                  f"TRIM-{face.wall.tag}-END-{'LO' if at_lo else 'HI'}",
                                  face.lo if at_lo else face.hi, face.z0, face.z1,
                                  1.0 if at_lo else -1.0)

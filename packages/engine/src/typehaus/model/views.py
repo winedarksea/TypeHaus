@@ -83,7 +83,8 @@ class Transition(Element):
 
     Post-resolve only: documents/validates; never alters geometry (#45)."""
 
-    condition_pattern: str  # wildcard pattern over condition keys
+    # Wildcard pattern over condition keys: assembly tags, or ``@role`` (``model/patterns.py``).
+    condition_pattern: str
     # The detail sheets' display name ("Rim band"); the tag stays the id (C7-E6).
     title: str | None = None
     notes: str | None = None

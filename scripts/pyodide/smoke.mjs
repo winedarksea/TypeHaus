@@ -7,7 +7,7 @@
 // `CppException` that kills the worker outright, so the app never renders. `pytest` passing
 // on 3.13.1 proves nothing about that class of bug. A bare `shapely.unary_union` that should
 // have gone through `resolve/overlay.py`'s fixed-precision `union_all` is exactly how one
-// ships green. (→ plans/TODO.md, memory: pyodide-geos-repro-harness)
+// ships green.
 //
 // Usage:  node scripts/pyodide/smoke.mjs [houseRelPath] [--reports-only]        (default houses/starter)
 // Pyodide is pinned in scripts/pyodide/package.json; run `npm ci` here first.

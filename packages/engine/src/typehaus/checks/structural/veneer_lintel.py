@@ -43,7 +43,6 @@ MIN_BEARING_IN = 4.0
 _ROWS = (((3.0, 3.0, 0.25), 72.0), ((4.0, 3.0, 0.25), 96.0), ((5.0, 3.5, 0.3125), 120.0),
          ((6.0, 3.5, 0.3125), 168.0))
 _ON_STRIP = " on the EPDM strip {}, so stainless and zinc never touch"
-_COATING = re.compile(r"galvaniz|stainless|corrosion-resistant", re.I)
 #: A beam's soffit this near an opening's head is the lintel of that opening (the masonry band
 #: starts at the soffit, as ``masonry_interference`` reads it).
 _HEAD_TOL_M = 0.5 * _IN
@@ -168,23 +167,23 @@ def veneer_lintel(ctx: CheckContext) -> list[Finding]:
                                tags, code=_CODE,
                                fix=f"author a Flashing run with host_ref {wythe.tag}, its top on "
                                    f"{beam.tag}'s and as long as the angle"))
-        elif flashing and "galvaniz" in (getattr(beam, "engineering_note", "") or "").lower() \
-                and strip is None:
+        elif flashing and beam.coating == "galvanized" and strip is None:
             out.append(failed(_ID, f"{head}: stainless flashing {flashing} lies on a galvanized "
                                    f"angle with no EPDM strip between", tags, code=_CODE,
                               fix="author an epdm Flashing run under the sheet, over the angle"))
-        elif not _COATING.search(getattr(beam, "engineering_note", "") or ""):
+        elif beam.coating is None:
             out.append(unknown(_ID, f"{head}: no corrosion protection is stated (R703.8.3: "
                                     f"rust-inhibitive paint, or galvanized or corrosion-"
                                     f"resistant steel)", tags, code=_CODE,
-                               fix=f"say how {beam.tag} is coated in its Beam.engineering_note: "
-                                   "'galvanized', 'stainless' or 'corrosion-resistant'"))
+                               fix=f"state {beam.tag}'s Beam.coating: \"galvanized\", "
+                                   "\"stainless\", \"corrosion-resistant\" or "
+                                   "\"rust-inhibitive paint\""))
         else:
             out.append(passed(
                 _ID, f"{head}: Table R703.8.3.1's {row[0][0]:g}x{row[0][1]:g}x{row[0][2]:g} "
                      f"row spans {row[1] / 12:g}' with no story above, {bearing:.2f}\" of "
-                     f"bearing a side (4\" minimum), long leg vertical, galvanized or "
-                     f"corrosion-resistant; flashed over per R703.8.5 by {sheet}"
+                     f"bearing a side (4\" minimum), long leg vertical, {beam.coating}; "
+                     f"flashed over per R703.8.5 by {sheet}"
                      f"{'' if strip is None else _ON_STRIP.format(strip)}"
                      f", weeps per R703.8.6 in the detail notes", tags, code=_CODE))
     return out

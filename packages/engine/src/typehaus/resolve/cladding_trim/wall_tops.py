@@ -6,7 +6,7 @@ import math
 from dataclasses import dataclass, replace
 from functools import lru_cache
 
-from typehaus.library.trim.catalog import PROFILES, RIB_CLOSURES, kit_part, soffit_receiver
+from typehaus.library.trim.catalog import RIB_CLOSURES, kit_part, soffit_receiver, trim_profiles
 from typehaus.model.cladding_trim import METAL_PANEL_FINISHES, TrimCondition
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.cladding_trim.members import split_stock_run
@@ -91,10 +91,10 @@ def _soffit_elevation(roof, face, start, end):
     return min(found)[1] if found else None
 
 
-def _receiver(material):
+def _receiver(material, plan):
     """The kit's soffit receiver, which takes the soffit's wall edge at eaves and rakes."""
-    product = kit_part(material, TrimCondition.EAVE_TOP)
-    return product if soffit_receiver(product) else None
+    product = kit_part(material, TrimCondition.EAVE_TOP, plan)
+    return product if soffit_receiver(product, plan) else None
 
 
 def wall_top_tag(edge) -> str:
@@ -123,19 +123,19 @@ def exposed_wall_top_edges(model):
         z0 = member.z1_m
         z1 = member.z1_m if member.z1_end_m is None else member.z1_end_m
         condition = TrimCondition.RAKE_TOP if abs(z1-z0) > 1e-6 else TrimCondition.EAVE_TOP
-        product = kit_part(material, condition) or ""
+        product = kit_part(material, condition, model.plan) or ""
         start = sum(a*b for a, b in zip(member.p0, face.d, strict=True))
         end = sum(a*b for a, b in zip(member.p1, face.d, strict=True))
         if end < start:
             start, end, z0, z1 = end, start, z1, z0
         if end - start > 1e-6:
-            receiver = _receiver(material)
+            receiver = _receiver(material, model.plan)
             if receiver is not None:
                 # The panel top takes the outside closure; the soffit's wall edge, eave or
                 # rake, the receiver. An eave with no soffit keeps an empty (gap) edge.
                 soffit = _soffit_elevation(roof, face, start, end)
                 closure = (product if condition is TrimCondition.RAKE_TOP
-                           else kit_part(material, TrimCondition.PANEL_TOP))
+                           else kit_part(material, TrimCondition.PANEL_TOP, model.plan))
                 if closure is not None:  # else reported once, for the material
                     candidates.append(WallTopEdge(wall, roof, face, closure, condition,
                                                   start, end, z0, z1))
@@ -161,7 +161,7 @@ def exposed_wall_top_edges(model):
             tops = tuple(min(layer.band(wall)[1], body_top_at(wall, *point)) for point in points)
             condition = (TrimCondition.RAKE_TOP if abs(tops[1]-tops[0]) > 1e-6
                          else TrimCondition.EAVE_TOP)
-            product = kit_part(material, condition) or ""
+            product = kit_part(material, condition, model.plan) or ""
             # The midpoint too: a level gable bottom meets the roof at both ends under a
             # standard heel (decision #108) and stands under the ridge between them.
             middle = (face.xy((face.lo + face.hi) / 2), (tops[0] + tops[1]) / 2)
@@ -199,11 +199,11 @@ def exposed_wall_top_edges(model):
                 # The closure hangs its height below its edge, and here the panel under it is
                 # the wall's own layer, so the edge rides that height up: it sits ON the cut
                 # panel top, under the deck, as a crew sets it.
-                receiver = _receiver(material)
+                receiver = _receiver(material, model.plan)
                 soffit = _soffit_elevation(roof, face, a, b) if receiver else None
                 if soffit is not None:
                     closure = (product if condition is TrimCondition.RAKE_TOP
-                               else kit_part(material, TrimCondition.PANEL_TOP))
+                               else kit_part(material, TrimCondition.PANEL_TOP, model.plan))
                     if closure is not None:
                         candidates.append(WallTopEdge(wall, roof, face, closure,
                                                       condition, a, b, z_a + _CLOSURE_HEIGHT_M,
@@ -419,8 +419,8 @@ def resolve_wall_top_closures(model):
             continue
         span = edge.end-edge.start
         tag = wall_top_tag(edge)
-        if edge.product in PROFILES:
-            profile = PROFILES[edge.product]
+        if edge.product in trim_profiles(model.plan):
+            profile = trim_profiles(model.plan)[edge.product]
             section = tuple((-x*M_PER_IN, y*M_PER_IN) for x, y in profile.section_in)
             for index, (start, end, stock) in enumerate(split_stock_run(
                     edge.length_m, tuple(x*M_PER_IN for x in profile.stock_lengths_in),

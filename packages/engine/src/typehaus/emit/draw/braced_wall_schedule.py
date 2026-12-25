@@ -342,7 +342,8 @@ def _hold_down_table(model: ResolvedModel, holds: Sequence[HoldDown]) -> Schedul
            if strap.tag in {hold.tag for hold in holds}) and (
             detail := view_index(model).where(f"detail.{STRAP_KEY}")):
         notes.append(f"A strap that passes a floor: see {detail}.")
-    if any(hold.embedment_in is not None and needs_double(hold.part) for hold in holds):
+    if any(hold.embedment_in is not None and needs_double(hold.part, model.plan)
+           for hold in holds):
         notes.append("Each cast-in strap nails to two studs side by side, centered behind it. "
                      "Add a stud wherever the wall's own spacing leaves one out.")
     for part, load in dict((hold.part, hold.allowable) for hold in holds).items():

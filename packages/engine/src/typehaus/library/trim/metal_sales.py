@@ -17,10 +17,11 @@ from typehaus.library.trim._image_ii import (  # noqa: F401 -- re-exported
     IMAGE_II_Z_CLOSURE,
     OPEN_HEM_GAP_IN,
 )
-from typehaus.library.trim.profile import RibClosure, TrimProfile
+from typehaus.library.trim.profile import RibClosure, metal_sales_profile
 from typehaus.library.trim.profile import pvdf as _pvdf
+from typehaus.model.trim_profile import TrimProfile
 
-PBR_BASE = TrimProfile(
+PBR_BASE = metal_sales_profile(
     "1.25 inch Base",
     _pvdf("58138XX"),
     section_in=((0, 2.625), (0, 0), (1.25, 0), (1.6919, -0.4419)),
@@ -29,7 +30,7 @@ PBR_BASE = TrimProfile(
     closure_bed="butyl-tape",
     source="PBR Install Guide 4/2024 pp. 20, 69",
 )
-WIDE_OUTSIDE_CORNER = TrimProfile(
+WIDE_OUTSIDE_CORNER = metal_sales_profile(
     "Outside Corner - Wide",
     _pvdf("58132XX") + _pvdf("58136XX", 243.0),
     (122.0, 243.0),
@@ -40,7 +41,7 @@ WIDE_OUTSIDE_CORNER = TrimProfile(
     lap_fasteners=4,
     source="PBR Install Guide 4/2024 pp. 18, 66; BBD75 Install Guide 10/2025 pp. 16, 30",
 )
-BBD_BASE = TrimProfile(
+BBD_BASE = metal_sales_profile(
     "Base Trim (vertical)",
     _pvdf("55545XX"),
     section_in=((0, 2.625), (0, 0), (1.2452, -0.1089), (1.6871, -0.5508)),
@@ -48,14 +49,14 @@ BBD_BASE = TrimProfile(
     closure="55548XX",
     source="BBD75 Install Guide 10/2025 pp. 16, 22",
 )
-BBD_C_CLOSURE = TrimProfile(
+BBD_C_CLOSURE = metal_sales_profile(
     "C-Closure",
     _pvdf("55548XX"),
     section_in=((0, 0), (2.75, 0), (2.75, 1), (1.75, 1)),
     hem_notch_in=2,
     source="BBD75 Install Guide 10/2025 pp. 17, 22",
 )
-BBD_TRANSITION = TrimProfile(
+BBD_TRANSITION = metal_sales_profile(
     "Transition Trim",
     _pvdf("55536XX"),
     section_in=((0, 2), (0, 0), (0.9962, -0.0872), (0.9962, -2.5872)),
@@ -69,7 +70,7 @@ BBD_TRANSITION = TrimProfile(
     panel_gap_above_in=0.25,
     source="BBD75 Install Guide 10/2025 pp. 14, 40",
 )
-OPENING_HEAD = TrimProfile(
+OPENING_HEAD = metal_sales_profile(
     "1.5 inch Sill/Head",
     _pvdf("58114XX"),
     section_in=((0, 2.5), (0, 0), (1.5, 0), (1.853553, -0.353553)),
@@ -85,7 +86,7 @@ OPENING_HEAD = TrimProfile(
 #: BBD75's own head: 2-1/2 back leg, 1-1/8 seat at 95 deg, 2-1/2 face leg, a 4" return back
 #: over the frame head and a 1/2" kick. A trim-first head: the frame goes in last under the
 #: return (pp. 28-29 install order), so it does not seat over a window-first outie frame.
-BBD_HEAD_TRIM = TrimProfile(
+BBD_HEAD_TRIM = metal_sales_profile(
     "Head Trim",
     _pvdf("58720XX"),
     section_in=((0, 2.5), (0, 0), (1.1207, -0.0981), (1.1207, -2.5981), (-2.8793, -2.5981),
@@ -98,7 +99,7 @@ BBD_HEAD_TRIM = TrimProfile(
 #: Window jamb sections are (along the wall, outward) from the rough-opening edge, as
 #: ``window_jamb_section`` returns them. Legs: 1-3/8 reveal leg, 1 in C-hem over the rib,
 #: 3-1/8 flange lapping the frame face (PBR pp. 21, 68).
-PBR_WINDOW_JAMB = TrimProfile(
+PBR_WINDOW_JAMB = metal_sales_profile(
     "PBR Jamb",
     _pvdf("58208XX"),
     section_in=((-1.0, 1.375), (0.0, 1.375), (0.0, 0.0), (3.125, 0.0)),
@@ -107,20 +108,20 @@ PBR_WINDOW_JAMB = TrimProfile(
     pooled=True,
     source="PBR Install Guide 4/2024 pp. 21, 68",
 )
-WINDOW_JAMB_CUSTOM = TrimProfile(
+WINDOW_JAMB_CUSTOM = metal_sales_profile(
     "Window jamb, custom brake",
     custom=True, maker="custom brake",
     opening_part="jamb",
     source="Window-first outie detail, houses/catlin/notes/metal_trim_kit.md",
 )
-WINDOW_SILL_CUSTOM = TrimProfile(
+WINDOW_SILL_CUSTOM = metal_sales_profile(
     "Window sill cap, custom brake",
     custom=True, maker="custom brake",
     opening_part="sill",
     ends_panel=True,
     source="Window-first outie detail, houses/catlin/notes/metal_trim_kit.md",
 )
-BBD_PANEL_STARTER = TrimProfile(
+BBD_PANEL_STARTER = metal_sales_profile(
     "Panel Starter",
     _pvdf("58728XX"),
     section_in=((0, 2.625), (0, 0), (1.125, 0)),
@@ -130,37 +131,37 @@ BBD_PANEL_STARTER = TrimProfile(
 )
 #: K6 over a metal-wall window head: 2" upstand on the foam, a top across the cavity and the
 #: head course, a 2-1/2" (or longer, to lap 58114XX by 1") face leg, 3/4" end dams; 6.6-7" girth.
-OPENING_HEAD_CAP = TrimProfile(
+OPENING_HEAD_CAP = metal_sales_profile(
     "Window head cap (K6), custom brake",
     custom=True, maker="custom brake",
     source="Drained head over the outie window, houses/catlin/notes/opening_flashing_spec.md §4",
 )
-DOOR_HEAD_CUSTOM = TrimProfile(
+DOOR_HEAD_CUSTOM = metal_sales_profile(
     "Door head drip cap, custom brake",
     custom=True, maker="custom brake",
     opening_part="door_head",
     source="Door head over casing, houses/catlin/notes/metal_trim_kit.md",
 )
-CORRUGATED_BASE = TrimProfile(
+CORRUGATED_BASE = metal_sales_profile(
     "Corrugated 1.25 inch Base",
     section_in=PBR_BASE.section_in,
     receiver_throat_in=1.25,
     ends_panel=True,
     source="7/8 inch Corrugated product manual 9/2011 p. P7/8-4",
 )
-CORRUGATED_OUTSIDE_CORNER = TrimProfile(
+CORRUGATED_OUTSIDE_CORNER = metal_sales_profile(
     "Corrugated Outside Corner",
     stock_lengths_in=(122.0, 243.0),
     section_in=WIDE_OUTSIDE_CORNER.section_in,
     source="7/8 inch Corrugated product manual 9/2011 p. P7/8-4",
 )
-CORRUGATED_JAMB = TrimProfile(
+CORRUGATED_JAMB = metal_sales_profile(
     "Corrugated Jamb",
     section_in=((0, 2.5), (0, 0), (1, 0), (1, 1)),  # (outboard, along); back leg under panel
     receiver_throat_in=1.0,
     source="7/8 inch Corrugated product manual 9/2011 p. P7/8-4",
 )
-CORRUGATED_SILL_TO_SOFFIT = TrimProfile(
+CORRUGATED_SILL_TO_SOFFIT = metal_sales_profile(
     "Corrugated Sill to Soffit 1.5 inch",
     section_in=((0, 2.5), (0, 0.08), (1.5, 0.08), (1.8536, -0.2736),
                 (1.5, 0), (-3.25, 0), (-3.25, 0.08), (-2.875, 0.08)),
@@ -169,7 +170,7 @@ CORRUGATED_SILL_TO_SOFFIT = TrimProfile(
     source="7/8 inch Corrugated product manual 9/2011 p. P7/8-4",
 )
 
-RAINSCREEN_BASE_Z = TrimProfile(
+RAINSCREEN_BASE_Z = metal_sales_profile(
     "Rainscreen base Z, 24 ga formed sheet", stock_lengths_in=(120.0,),
     custom=True, maker="custom brake", source="Rainscreen wall base detail",
 )
@@ -224,7 +225,7 @@ def pbr_box_gutter_end_cap(sheet_in: float) -> tuple[tuple[float, float], ...]:
 
 #: ``section_in`` is the waterway alone (back, floor, front); ``pbr_box_gutter_section`` is
 #: the whole formed piece.
-PBR_BOX_GUTTER_5X4 = TrimProfile(
+PBR_BOX_GUTTER_5X4 = metal_sales_profile(
     "PBR Box Gutter 5 x 4",
     _pvdf("58077XX") + _pvdf("58079XX", 243.0),
     (122.0, 243.0),
@@ -237,7 +238,7 @@ PBR_BOX_GUTTER_5X4 = TrimProfile(
 #: 3-1/2 in, 14.0 sq in of waterway against a 4 in round's 12.57. Elbows 58102XX (95 deg) and
 #: 58106XX (45 deg), strap 58110XX. Metal Sales rolls no round leader.
 DOWNSPOUT_4X3_5_IN = (4.0, 3.5)
-DOWNSPOUT_4X3_5 = TrimProfile(
+DOWNSPOUT_4X3_5 = metal_sales_profile(
     "Downspout 4 x 3-1/2",
     _pvdf("58094XX") + _pvdf("58097XX", 243.0),
     (122.0, 243.0),

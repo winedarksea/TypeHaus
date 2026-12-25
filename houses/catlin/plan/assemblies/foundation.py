@@ -128,6 +128,7 @@ _PROTECTION_PANEL = Layer(name="foundation-coating",
 # subscripting is forbidden in it. The thicknesses are the library's, unchanged.
 BASEMENT_10 = Assembly(
     tag="BASEMENT_10",
+    role="foundation_wall",
     layers=(
         Layer(name="concrete", material_ref="concrete", thickness=inch(10.0),
               function=LayerFunction.STRUCTURE, concrete=BURIED_MIX),
@@ -141,6 +142,7 @@ BASEMENT_10 = Assembly(
 # The west and north walls (W-B-W1/W2, W-B-N1/N2/N3) — wood floor only, so 8" reinforced.
 BASEMENT_8 = Assembly(
     tag="BASEMENT_8",
+    role="foundation_wall",
     layers=(
         Layer(name="concrete", material_ref="concrete", thickness=inch(8.0),
               function=LayerFunction.STRUCTURE, concrete=BURIED_MIX),
@@ -297,6 +299,7 @@ GARAGE_ICF_CORE = inch(6.0)
 # way to say so and the gap is inside the layer's own thickness either way.
 GARAGE_ICF_6 = Assembly(
     tag="GARAGE_ICF_6",
+    role="icf_wall",
     layers=(
         Layer(name="gwb-stem", material_ref="gwb", thickness=inch(0.625),
               function=LayerFunction.FINISH,

@@ -57,7 +57,7 @@ def joint_rows(ctx: Any, post_tag: str, beam_axis: str, demands: EndDemands,
     base = next((p for p in parts if p.kind is ConnectorKind.POST_BASE), None)
     angles = [p for p in parts if p.kind is ConnectorKind.TENSION_TIE and p.size == "A35Z"]
     states: list[LimitState] = []
-    cap_allow = allowable_for_model(cap.size) if cap else None
+    cap_allow = allowable_for_model(cap.size, ctx.plan) if cap else None
     if cap_allow is None or cap_allow.uplift_lb is None:
         missing.append(f"a post cap with published uplift on {post_tag}")
     else:
@@ -91,13 +91,13 @@ def joint_rows(ctx: Any, post_tag: str, beam_axis: str, demands: EndDemands,
     plate_angles = [a for a in angles
                     if any(isinstance(ctx.plan.by_tag(t), Wall) for t in a.connects)]
     head_angles = [a for a in angles if a not in plate_angles]
-    _angle_row(states, head_angles, demands.head_across, "head, across the beam", post_tag,
+    _angle_row(ctx, states, head_angles, demands.head_across, "head, across the beam", post_tag,
                missing, required=demands.head_across > 0.0,
                steps=demands.steps.get("head_across", ()))
     if demands.plate_lb > 0.0:
-        _angle_row(states, plate_angles, demands.plate_lb, "panel top plate into the post",
+        _angle_row(ctx, states, plate_angles, demands.plate_lb, "panel top plate into the post",
                    post_tag, missing, required=True, steps=demands.steps.get("plate", ()))
-    base_allow = allowable_for_model(base.size) if base else None
+    base_allow = allowable_for_model(base.size, ctx.plan) if base else None
     if base_allow is None or base_allow.uplift_lb is None:
         missing.append(f"a post base with published uplift on {post_tag}")
         return states
@@ -125,14 +125,15 @@ def joint_rows(ctx: Any, post_tag: str, beam_axis: str, demands: EndDemands,
     return states
 
 
-def _angle_row(states, angles, demand, label, post_tag, missing, required, steps=()) -> None:
+def _angle_row(ctx, states, angles, demand, label, post_tag, missing, required,
+               steps=()) -> None:
     from typehaus.hardware.catalog import allowable_for_model
 
     if not angles:
         if required:
             missing.append(f"an A35Z for the {label} on {post_tag}")
         return
-    allow = allowable_for_model(angles[0].size)
+    allow = allowable_for_model(angles[0].size, ctx.plan)
     values = [v for v in (allow.lateral_f1_lb, allow.lateral_f2_lb) if v] if allow else []
     if not values:
         missing.append(f"a lateral row for {angles[0].size}")

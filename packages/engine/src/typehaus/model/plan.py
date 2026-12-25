@@ -8,6 +8,7 @@ from typing import TypeVar
 
 from pydantic import Field, model_validator
 
+from typehaus.hardware.catalog import StructuralHardware
 from typehaus.model.assembly import Assembly, ConstructionRule
 from typehaus.model.base import Element, HausModel
 from typehaus.model.electrical import Circuit, LoadManagement
@@ -20,6 +21,7 @@ from typehaus.model.placeable_symbols.registry import symbol_row
 from typehaus.model.product import Product
 from typehaus.model.project import Building, Project, Storey
 from typehaus.model.symbol_lookup import model_symbol_for
+from typehaus.model.trim_profile import TrimProfile
 from typehaus.model.types import (
     ApplianceType,
     DoorType,
@@ -72,6 +74,11 @@ class Library(HausModel):
     #: The house's pick where the engine derives a part by role: role -> library hardware
     #: tags, read before the library default.
     hardware_roles: dict[str, tuple[str, ...]] = {}
+    #: Hangers and connectors the shared library does not hold. One is used where the plan names
+    #: it: by model in ``Connector.size``, or by tag in ``hardware_roles``.
+    hardware: tuple[StructuralHardware, ...] = ()
+    #: Trim profiles it does not hold, by the key a material's ``trim_kit`` names.
+    trim_profiles: dict[str, TrimProfile] = {}
     transitions: tuple[Transition, ...] = ()
     construction_rules: tuple[ConstructionRule, ...] = ()
     # Illustrative planting (``model/landscape.py``); counted, never priced.
@@ -89,6 +96,42 @@ class Library(HausModel):
                 raise ValueError(f"{item.tag}.drain_trap puts the trap outlet {outlet:.3g} in over "
                                  f"the body's base; {row.name} makes up no lower than "
                                  f"{lowest:.3g} in")
+        return self
+
+    @model_validator(mode="after")
+    def _own_parts_are_new(self):
+        """Two parts of one name would be two answers: the shared library's is the one to use."""
+        if self.hardware:
+            catalog = importlib.import_module("typehaus.hardware.catalog")
+            taken = {item.tag for item in (*catalog.structural_hardware_catalog(),
+                                           *catalog.hardware_capacity_records())}
+            for item in self.hardware:
+                names = {item.tag, item.model.upper()}
+                if names & taken or catalog.is_library_model(item.model.upper()):
+                    raise ValueError(f"Library.hardware's {item.tag} ({item.model}) is already "
+                                     "defined: use the shared library's part of that name")
+                taken |= names
+                gauges = importlib.import_module(
+                    "typehaus.hardware.connector_dimensions").SHEET_THICKNESS_IN
+                if item.hanger is not None and item.role not in catalog.HANGER_ROLES:
+                    raise ValueError(f"Library.hardware's {item.tag} states a hanger's seat, but "
+                                     f"its role {item.role!r} is not a hanger's")
+                if item.hanger is not None and item.hanger.gauge not in gauges:
+                    raise ValueError(f"Library.hardware's {item.tag}: gauge {item.hanger.gauge} is "
+                                     f"not one of {', '.join(map(str, sorted(gauges)))}")
+        if self.trim_profiles:
+            shared = importlib.import_module("typehaus.library.trim.catalog").PROFILES
+            if both := sorted(set(shared) & set(self.trim_profiles)):
+                raise ValueError(f"Library.trim_profiles redefines {', '.join(both)}: use the "
+                                 "shared library's, or give yours its own key")
+            supplies = importlib.import_module("typehaus.library.trim.catalog").SUPPLIES
+            for key, own in self.trim_profiles.items():
+                if not own.maker:
+                    raise ValueError(f"Library.trim_profiles[{key!r}] states no maker")
+                parts = {own.closure, own.closure_bed, own.sill_insert} - {None}
+                if unknown := sorted(parts - set(supplies)):
+                    raise ValueError(f"Library.trim_profiles[{key!r}] names {', '.join(unknown)}, "
+                                     "which no shared trim supply is")
         return self
 
     def assembly(self, tag: str) -> Assembly | None:

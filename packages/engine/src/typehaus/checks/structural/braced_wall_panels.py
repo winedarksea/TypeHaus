@@ -337,7 +337,7 @@ def _hold_down(model, panel) -> tuple[bool, str]:
         element = model.plan.by_tag(ref)
         if element is None or getattr(element, "kind", None) is not ConnectorKind.HOLD_DOWN:
             return False, f"hold_down_ref {ref!r} is not a Connector of kind HOLD_DOWN"
-        allowable = allowable_for_model(element.size)
+        allowable = allowable_for_model(element.size, model.plan)
         if allowable is None or allowable.uplift_lb is None:
             return False, (f"{ref} is a {element.size or 'part with no model'} and this "
                            f"catalog publishes no allowable tension for it — an unrated "

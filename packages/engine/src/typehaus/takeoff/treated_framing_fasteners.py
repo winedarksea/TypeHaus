@@ -107,7 +107,7 @@ def _fastener(model: ResolvedModel, ref: str):
     chosen = model.plan.project.treated_framing_fasteners.get(ref)
     if chosen is None:
         return hardware_for_role(ROLE_TREATED_FRAMING_NAIL, plan=model.plan)
-    item = hardware_by_model(chosen)
+    item = hardware_by_model(chosen, model.plan)
     if item is None or item.model != chosen:
         raise LookupError(f"Project.treated_framing_fasteners[{ref!r}] = {chosen!r} "
                           "is not a catalogued part")

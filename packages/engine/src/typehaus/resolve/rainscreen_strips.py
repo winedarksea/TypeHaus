@@ -107,13 +107,13 @@ def resolve_panel_end_strips(model) -> None:
 
 
 def _base_strips(model) -> None:
-    from typehaus.library.trim.catalog import PROFILES
+    from typehaus.library.trim.catalog import trim_profiles
     from typehaus.resolve.cladding_trim.base import base_trim_spans
 
     for face, key, span, lo, hi, z, depth in base_trim_spans(model):
         if not screens_rainscreen_base(model, face.wall):
             continue
-        section = PROFILES[key].section_in
+        section = trim_profiles(model.plan)[key].section_in
         seat = tuple((b - a) * M_PER_IN for a, b in zip(section[1], section[2], strict=True))
         x, y = face.xy(lo, depth)
         add_strip_run(model, uid=f"{face.wall.uid}-basestrip-{span}",
@@ -123,7 +123,7 @@ def _base_strips(model) -> None:
 
 
 def _head_strips(model) -> None:
-    from typehaus.library.trim.catalog import PROFILES
+    from typehaus.library.trim.catalog import trim_profiles
     from typehaus.library.trim.generic import HEAD_FLASHING_CLADDING_CLEARANCE_IN
     from typehaus.resolve.cladding_trim.openings import is_window_head
     from typehaus.resolve.flashing_config import FLASHING
@@ -132,7 +132,7 @@ def _head_strips(model) -> None:
     from typehaus.resolve.opening_head_drip import DRIP_HEAD_PRODUCT
 
     heads = {s.host_ref: s.product for s in model.solids if s.category == "cladding_trim"
-             and (is_window_head(s.product)
+             and (is_window_head(s.product, model.plan)
                   or s.product in ("DOOR_HEAD_CUSTOM", DRIP_HEAD_PRODUCT))}
     for wall in model.walls:
         for opening, _s0, _s1, _z in opening_head_spans(model, wall):
@@ -140,9 +140,9 @@ def _head_strips(model) -> None:
             frame = opening_flashing_frame(model, wall, opening) if product else None
             if frame is None:
                 continue
-            if is_window_head(product):
+            if is_window_head(product, model.plan):
                 # The strip lies on the receiver's seat, read off its catalog section.
-                section = PROFILES[product].section_in
+                section = trim_profiles(model.plan)[product].section_in
                 lo = opening.center_along_m - opening.width_m / 2 - M_PER_IN
                 z = (wall.base_ref_z_m + opening.sill_m + opening.height_m
                      - opening.window_seat.head_drop_m)

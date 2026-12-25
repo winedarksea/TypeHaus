@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, Any
 from typehaus.checks.soil import (
     cast_well_assumption,
     governing_frost_depth_in,
+    retained_soil_words,
     site_soil_basis,
     site_soil_bearing_psf,
     site_soil_class,
@@ -84,6 +85,8 @@ def design_criteria_table(model: ResolvedModel, profile: JurisdictionProfile | N
              f"{bearing:,.0f} psf, {soil_bearing_basis(model.plan, profile)}"
              + _court_bearing(model, profile)),
             ("Soil class", _soil_class(model, profile)),
+            *([("Retained soil", retained_soil_words(model.plan, profile))]
+              if getattr(site, "backfill_class", None) else []),
             ("Outdoor design temperature",
              f"Winter {_value(_temp_f(getattr(site, 'design_temp_heating', None)), '{:g} °F')}; "
              f"summer {_value(_temp_f(getattr(site, 'design_temp_cooling', None)), '{:g} °F')}")]
@@ -109,8 +112,9 @@ def _soil_class(model: ResolvedModel, profile: JurisdictionProfile | None) -> st
     if not name:
         return open_cell(CRITERIA)
     basis = site_soil_basis(model.plan, profile)
-    surveyed = basis is not None and basis.provenance == "geotechnical"
-    return name if surveyed else f"{name}, assumed; no soils report"
+    if basis is not None and basis.provenance == "geotechnical":
+        return name + {None: "", True: ", expansive", False: ", not expansive"}[basis.expansive]
+    return f"{name}, assumed; no soils report"
 
 
 def _snow_rows(model: ResolvedModel, site: Any,

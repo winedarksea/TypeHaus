@@ -15,14 +15,14 @@ from typehaus.hardware.connector_fastening import connector_fastening
 from typehaus.takeoff.hardware_row import hardware_row
 
 
-def _catalogued(model: str):
-    item = hardware_by_model(model)
+def _catalogued(model: str, plan):
+    item = hardware_by_model(model, plan)
     if item is None or item.model != model:
         raise LookupError(f"connector schedule names {model!r}, which is not catalogued")
     return item
 
 
-def connector_fastener_rows(rows: list) -> list:
+def connector_fastener_rows(rows: list, plan=None) -> list:
     """Fastener rows for the connector ``rows``; storeys merged where every source has one."""
     totals: Counter = Counter()
     by_storey: dict[str, Counter] = defaultdict(Counter)
@@ -50,7 +50,7 @@ def connector_fastener_rows(rows: list) -> list:
         basis = "; ".join(f"{part} x{n} x {per} into {into}"
                           for (part, per, into), n in sorted(terms[fastener].items()))
         out.append(hardware_row(
-            _catalogued(fastener), scope="connector fasteners", count=count,
+            _catalogued(fastener, plan), scope="connector fasteners", count=count,
             part_number=fastener,
             by_storey=dict(sorted(by_storey[fastener].items()))
             if storey_known[fastener] else None,

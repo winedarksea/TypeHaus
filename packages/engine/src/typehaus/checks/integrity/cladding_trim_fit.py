@@ -12,7 +12,7 @@ from typehaus.checks.integrity.cladding_trim_runs import (
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import failed, not_applicable, passed, unknown
 from typehaus.library.trim._image_ii import IMAGE_II_RESIDENTIAL_RAKE
-from typehaus.library.trim.catalog import PROFILES, soffit_receiver
+from typehaus.library.trim.catalog import soffit_receiver, trim_profiles
 from typehaus.model.enums import LayerFunction
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.cladding_trim.openings import (
@@ -62,7 +62,7 @@ def _opening_runs(ctx, pieces):
         jambs = part("JAMB-LEFT-") + part("JAMB-RIGHT-")
         # Every receiver leg must clear the panel depth. Site-brake jambs carry no throat.
         for kind, piece in [("head", p) for p in heads] + [("jamb", p) for p in jambs]:
-            profile = PROFILES.get(piece.product or "")
+            profile = trim_profiles(ctx.plan).get(piece.product or "")
             if profile is None or profile.receiver_throat_in is None:
                 if kind == "head":
                     findings.append(unknown(FIT, "head throat or panel depth unavailable",
@@ -169,7 +169,7 @@ def _run_limits(ctx, pieces):
                     tuple(sorted({face.wall.tag for face in faces})),
                     code="BBD75 Install Guide 10/2025"))
     for piece in pieces:
-        profile = PROFILES.get(piece.product or "")
+        profile = trim_profiles(ctx.plan).get(piece.product or "")
         if profile and piece.trim_length_m and piece.trim_stock_length_in and (
                 piece.trim_length_m > piece.trim_stock_length_in * M_PER_IN + _TOL):
             findings.append(failed(FIT, f"{piece.tag} is cut longer than its stock",
@@ -293,7 +293,8 @@ def _site_brake(ctx, pieces):
     model, sections = ctx.model, []
     for opening, wall in metal_wall_openings(model, kinds=("window", "rough_opening")):
         frame = opening_flashing_frame(model, wall)
-        profiles = [PROFILES.get(p.product or "") for p in pieces if p.host_ref == opening.tag]
+        profiles = [trim_profiles(ctx.plan).get(p.product or "") for p in pieces
+                    if p.host_ref == opening.tag]
         braked = {p.opening_part for p in profiles if p and p.custom and not p.section_in}
         if frame is None or not braked & {"jamb", "sill"}:
             continue
@@ -328,7 +329,7 @@ def _soffit_panel_joint(ctx):
     """A soffit attachment crosses the modeled continuous wall panel at its head joint."""
     runs = []
     for solid in ctx.model.solids:
-        if soffit_receiver(solid.product) is None:
+        if soffit_receiver(solid.product, ctx.plan) is None:
             continue
         wall = ctx.model.wall(solid.host_ref)
         if wall is None:

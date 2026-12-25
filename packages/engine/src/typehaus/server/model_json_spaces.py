@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from typehaus.model.patterns import first_match
 from typehaus.resolve.model import FinishPart, ResolvedModel, ResolvedRoom
 from typehaus.resolve.room_floor import finish_part_top, room_finished_floor_elevation
 from typehaus.server.model_json_shared import _provenance
@@ -24,12 +25,14 @@ def spaces_json(model: ResolvedModel, provenance: Provenance | None) -> dict[str
     from typehaus.takeoff.building_height_summary import build_building_height_summary
     from typehaus.takeoff.space_summary import build_space_summary
 
+    library = model.plan.library
     return {
         "rooms": [_room_json(model, r, provenance) for r in model.rooms],
         "space_summary": build_space_summary(model),
         "building_height_summary": build_building_height_summary(model),
         "conditions": [
-            {"kind": c.kind.value, "key": c.key, "elements": list(c.element_tags)}
+            {"kind": c.kind.value, "key": c.key, "elements": list(c.element_tags),
+             "transition": getattr(first_match(library, c.key), "tag", None)}
             for c in model.conditions
         ],
         "transitions": [
@@ -40,7 +43,7 @@ def spaces_json(model: ResolvedModel, provenance: Provenance | None) -> dict[str
              "joins": [{"layer": j.layer, "side": j.side,
                         "termination_m": j.termination.meters, "treatment": j.treatment}
                        for j in t.joins]}
-            for t in model.plan.library.transitions
+            for t in library.transitions
         ],
         "stack_edges": [
             {"lower": e.lower_wall, "upper": e.upper_wall, "overlap_m": e.overlap_m,

@@ -105,6 +105,11 @@ class Site(HausModel):
     # ``soil_class`` is the IRC Table R405.1 / Unified group ("GM", "SC", "CL", …), which
     # selects the equivalent-fluid lateral pressure the foundation checks read.
     soil_class: str | None = None
+    # The group of the soil placed against the walls, where it is not the site's own: a clay
+    # site backfilled with sand. The lateral pressures read it; bearing and sliding stay on
+    # ``soil_class``. It is taken to fill the whole wedge a wall holds back.
+    backfill_class: Literal["GW", "GP", "SW", "SP", "GM", "GC", "SM", "SM-SC", "ML", "SC",
+                            "ML-CL", "CL"] | None = None  # Table 1610.1 gives MH and CH none
     # Presumptive load-bearing value, psf (IRC Table R401.4.1), or a geotechnical report's
     # allowable. Stated apart from ``soil_class`` because a report routinely gives one
     # without the other.
@@ -171,6 +176,12 @@ class Site(HausModel):
             if 1 <= zone <= 23 and float(data.get("lat", 0.0)) > 0.0:
                 return {**data, "crs": f"EPSG:{26900 + zone}"}
         return data
+
+    @model_validator(mode="after")
+    def _expansive_is_about_a_stated_soil(self) -> Site:
+        if self.soil_class is None and getattr(self.soil_basis, "expansive", None) is not None:
+            raise ValueError("soil_basis.expansive is about the site's soil: state soil_class")
+        return self
 
 
 @register_element

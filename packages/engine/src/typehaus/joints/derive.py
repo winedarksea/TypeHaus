@@ -146,7 +146,7 @@ def _bearing_tie_joints(model, config: HardwareTakeoffConfig, grid_m: float) -> 
     out: list[Joint] = []
     for connection in bearing_connections(model, config.uplift):
         exposure = EXPOSURE_TREATED if connection.support_treated else EXPOSURE_DRY
-        item = (hardware_by_model(connection.sill_tie) if connection.sill_tie
+        item = (hardware_by_model(connection.sill_tie, model.plan) if connection.sill_tie
                 else hardware_for_role(connection.tie_role, exposure=exposure,
                                        plan=model.plan))
         for i in range(connection.sill_ties if connection.sill_tie else ties):
@@ -173,8 +173,9 @@ def _wall_top_tie_joints(model, grid_m: float) -> list[Joint]:
         wall = model.wall(tie.wall_tag)
         z_m = tie.z_m if tie.z_m is not None else (
             wall.plate_top_z_m if wall.plate_top_z_m is not None else wall.z1_m)
-        out.append(_joint(ROLE_WALL_TOP_TIE, hardware_by_model(tie.part).model, tie.storey,
-                          tie.point_m, z_m, axis_of(*wall.axis), embedded=False,
+        part = hardware_by_model(tie.part, model.plan).model
+        out.append(_joint(ROLE_WALL_TOP_TIE, part, tie.storey, tie.point_m, z_m,
+                          axis_of(*wall.axis), embedded=False,
                           members=(tie.wall_tag, tie.floor_tag), anchor_tag=tie.wall_tag,
                           grid_m=min(grid_m, M_PER_IN)))
     return out
@@ -311,7 +312,7 @@ def _post_joints(model, config: HardwareTakeoffConfig, grid_m: float) -> list[Jo
     """
     out: list[Joint] = []
     for storey, post in post_base_joints(model, config.uplift):
-        item = hardware_for_role_and_nominal(ROLE_POST_BASE, post.size)
+        item = hardware_for_role_and_nominal(ROLE_POST_BASE, post.size, plan=model.plan)
         point, axis = _post_point(model, post)
         out.append(_joint(ROLE_POST_BASE, item.model, storey, point,
                           _post_base_z(model, post), axis,

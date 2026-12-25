@@ -29,6 +29,10 @@ their concealed 24 V wiring needs a Chapter 3 method or a Class 2 swap).
 - **Spa**: the tub's own 680 rules, the whip from `ED-B-SPA-DISC` and 680.14 wait on a tub
   (`notes/grounding_bonding.md` §10); 680.7(A)'s EGC size already passes.
 - **Class C SPGFCI on `CKT-HP1-3`**: revisit after the NFPA Standards Council (2026-12-15/16).
+- **Raceway fill:** do you want conductor sizes on the 11 unnamed power runs, so `mep.raceway_fill` can
+  grade them? And which ENT will Catlin buy (the model assumes 0.840 in. outside, 0.602 in. inside)?
+- **Class 2 marking:** a `limited_energy_class` field on `ElectricalDeviceType` would let a check grade
+  721.30(A) and derive the (C) label. Cheap, not built, waits on your word.
 - **`CKT-GAR-240`** counts as EV load at 100% in 120.82 because its description says "backup EV
   charging" (about 2.3 kVA more than as a tool receptacle). Conservative; left as is.
 

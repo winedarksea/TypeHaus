@@ -52,6 +52,7 @@ _RC = Layer(name="resilient-channel", material_ref="resilient-channel", thicknes
 
 INT_2X4_PARTITION_HALF = Assembly(
     tag="INT_2X4_PARTITION_HALF",
+    role="partition",
     layers=(
         PAINT_FINISH_A,
         _gwb("gwb-a"),
@@ -67,6 +68,7 @@ INT_2X4_PARTITION_HALF = Assembly(
 
 INT_2X4_RC_HALF = Assembly(
     tag="INT_2X4_RC_HALF",
+    role="partition",
     layers=(
         _gwb("gwb-resilient"),
         _RC,
@@ -89,6 +91,7 @@ INT_2X4_RC_HALF = Assembly(
 # TL-93-228). No US maker sells a 1/2" board labelled Type X; Firecode C is that board.
 INT_2X4_STAGGERED_X_HALF = Assembly(
     tag="INT_2X4_STAGGERED_X_HALF",
+    role="partition",
     layers=(
         PAINT_FINISH_A,
         _gwb("gwb-a", "gwb-c"),
@@ -112,6 +115,7 @@ INT_2X4_STAGGERED_X_HALF = Assembly(
 # nearest tested build (13 mm Type X + 90 mm batt, TL-93-188) is STC 34, so no number here.
 INT_2X4_TYPEC_BATT = Assembly(
     tag="INT_2X4_TYPEC_BATT",
+    role="partition",
     layers=(
         _gwb("gwb-a", "gwb-c"),
         Layer(name="stud", material_ref="spf", thickness=inch(3.5),
@@ -129,6 +133,7 @@ INT_2X4_TYPEC_BATT = Assembly(
 # with no test id; NGC's lab test of the same build reads 36, NRC's Type X rows 33-34.
 INT_2X4_BATT_HALF = Assembly(
     tag="INT_2X4_BATT_HALF",
+    role="partition",
     layers=(
         _gwb("gwb-a"),
         Layer(name="stud", material_ref="spf", thickness=inch(3.5),
@@ -146,6 +151,7 @@ INT_2X4_BATT_HALF = Assembly(
 
 INT_2X6_PLUMBING_HALF = Assembly(
     tag="INT_2X6_PLUMBING_HALF",
+    role="partition",
     layers=(
         PAINT_FINISH_A,
         _gwb("gwb-a"),
@@ -160,6 +166,7 @@ INT_2X6_PLUMBING_HALF = Assembly(
 
 INT_2X6_STAGGERED_PLUMBING_HALF = Assembly(
     tag="INT_2X6_STAGGERED_PLUMBING_HALF",
+    role="partition",
     layers=(
         PAINT_FINISH_A,
         _gwb("gwb-a"),
@@ -179,6 +186,7 @@ INT_2X6_STAGGERED_PLUMBING_HALF = Assembly(
 
 INT_2X6_BRG_HALF = Assembly(
     tag="INT_2X6_BRG_HALF",
+    role="partition",
     layers=(
         PAINT_FINISH_A,
         _gwb("gwb-a"),
@@ -195,6 +203,7 @@ INT_2X6_BRG_HALF = Assembly(
 
 INT_2X6_BRG_RC_HALF = Assembly(
     tag="INT_2X6_BRG_RC_HALF",
+    role="partition",
     variant_of="INT_2X6_BRG_HALF",
     substitute=(
         Substitution(
@@ -215,6 +224,7 @@ INT_2X6_BRG_RC_HALF = Assembly(
 
 INT_2X6_BRG_PLUMBING_HALF = Assembly(
     tag="INT_2X6_BRG_PLUMBING_HALF",
+    role="partition",
     variant_of="INT_2X6_BRG_HALF",
     substitute=(
         Substitution(

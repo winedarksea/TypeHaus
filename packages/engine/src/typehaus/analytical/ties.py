@@ -94,7 +94,7 @@ def springs(ctx: Any, scope: Any, tie_node: dict[tuple, str]) -> tuple[SupportSp
 
     out: list[SupportSpring] = []
     for deck, joints in _tied(ctx, scope):
-        caps = [capacity(joint) for joint in joints]
+        caps = [capacity(joint, ctx.plan) for joint in joints]
         carried = [carries_of([j], [c])[0] if isinstance(c, Capacity) else (True, True)
                    for j, c in zip(joints, caps, strict=True)]
         for joint, (on_x, on_y) in zip(joints, carried, strict=True):

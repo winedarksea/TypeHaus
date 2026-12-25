@@ -4,7 +4,7 @@ Joined to the catalog in ``catalog.PROFILES``. A board, not a formed section: it
 ``section_in`` is the rectangle it stands on the panel face, width x thickness.
 """
 
-from typehaus.library.trim.profile import TrimProfile
+from typehaus.model.trim_profile import TrimProfile
 
 #: 440 Series Brushed Smooth, 4" nominal (3.50 x 0.675 in actual), 16 ft, primed, PID 46000
 #: (CAT 2025 p.43). The batten over a sheet-laid panel's vertical joint

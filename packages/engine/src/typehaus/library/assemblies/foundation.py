@@ -59,6 +59,7 @@ _R404_SOURCE = ("IRC Table R404.1.2(8), plain and minimally reinforced concrete 
 # to cite.
 FOUNDATION_WALL_8_INT = Assembly(
     tag="FOUNDATION_WALL_8_INT",
+    role="foundation_wall",
     layers=(
         Layer(name="concrete", material_ref="concrete", thickness=inch(8.0),
               function=LayerFunction.STRUCTURE),
@@ -69,6 +70,7 @@ FOUNDATION_WALL_8_INT = Assembly(
 
 FOUNDATION_WALL_12_INT = Assembly(
     tag="FOUNDATION_WALL_12_INT",
+    role="foundation_wall",
     layers=(
         Layer(name="concrete", material_ref="concrete", thickness=inch(12.0),
               function=LayerFunction.STRUCTURE),
@@ -81,6 +83,7 @@ FOUNDATION_WALL_12_INT = Assembly(
 # table is the masonry one, not R404.1.2(8): the house reads its own row for height and fill.
 FOUNDATION_WALL_CMU_8 = Assembly(
     tag="FOUNDATION_WALL_CMU_8",
+    role="foundation_wall",
     layers=(
         Layer(name="cmu", material_ref="cmu", thickness=inch(7.625),
               function=LayerFunction.STRUCTURE,
@@ -135,6 +138,7 @@ FOUNDATION_WALL_12_XPS4_CORE = (
 # 8" + waterproofing + 4" XPS = 12.06" total, ~R-21.8.
 FOUNDATION_WALL_8_XPS4 = Assembly(
     tag="FOUNDATION_WALL_8_XPS4",
+    role="foundation_wall",
     layers=FOUNDATION_WALL_8_XPS4_CORE,
     interfaces=(CONCRETE_BEARING,),
     source=_R404_SOURCE + "; 8 in. requires #6 at 48 in. o.c. vertical. Exterior "
@@ -145,6 +149,7 @@ FOUNDATION_WALL_8_XPS4 = Assembly(
 # 12" + the same tail = 16.06".
 FOUNDATION_WALL_12_XPS4 = Assembly(
     tag="FOUNDATION_WALL_12_XPS4",
+    role="foundation_wall",
     layers=FOUNDATION_WALL_12_XPS4_CORE,
     interfaces=(CONCRETE_BEARING,),
     source=_R404_SOURCE + "; 12 in. reads NR (no vertical reinforcement required). "
@@ -161,6 +166,7 @@ FOUNDATION_WALL_12_XPS4 = Assembly(
 # listing: walls only, 4 1/2" max (DrJ TER 1309-03 §6.6.2.1), which ``code.R316_4`` grades.
 FOUNDATION_WALL_8_WP_DIMPLE_POLYISO = Assembly(
     tag="FOUNDATION_WALL_8_WP_DIMPLE_POLYISO",
+    role="foundation_wall",
     layers=(
         Layer(name="polyiso", material_ref="polyiso-tsx-8500", thickness=inch(2.5),
               function=LayerFunction.INSULATION, control={ControlLayer.THERMAL}),

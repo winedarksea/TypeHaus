@@ -118,9 +118,9 @@ def _rated_load(seats, anchors) -> list[Finding]:
     return out
 
 
-def _demand(anchor: SuspensionAnchor, seats, factor) -> tuple[float, float] | str:
+def _demand(anchor: SuspensionAnchor, seats, factor, plan) -> tuple[float, float] | str:
     """``(P, own weight)`` for one anchor, or why it has none."""
-    parts = [_part(tag) for tag in anchor.hardware]
+    parts = [_part(tag, plan) for tag in anchor.hardware]
     missing = [t for t, p in zip(anchor.hardware, parts, strict=True)
                if p is None or p.weight_lb is None]
     if missing:
@@ -148,7 +148,7 @@ def _grade(ctx, anchors, record, partners, seats, factor) -> Finding:
     if wet and grade.service != "wet":
         return unknown(CID, f"{anchor.tag}: {record.floor} is in wet service and grade "
                        f"{grade.tag} is stated dry", tags, fix="name a wet grade row")
-    demands = {r.tag: _demand(anchors[r.tag], seats, factor) for r in (record, *partners)}
+    demands = {r.tag: _demand(anchors[r.tag], seats, factor, ctx.plan) for r in (record, *partners)}
     bad = next(((t, d) for t, d in demands.items() if isinstance(d, str)), None)
     if bad is not None:
         return unknown(CID, f"{anchor.tag}: {bad[0] + ' ' if bad[0] != anchor.tag else ''}"
@@ -199,8 +199,8 @@ def _spans_bearing_to_bearing(ctx, record) -> bool:
     return any(a <= lo + _SEAT_M and b >= hi - _SEAT_M for a, b in ends)
 
 
-def _part(tag: str):
-    return next((h for h in structural_hardware_catalog() if h.tag == tag), None)
+def _part(tag: str, plan):
+    return next((h for h in structural_hardware_catalog(plan) if h.tag == tag), None)
 
 
 def _bearing_states(ctx, record, grade, b, reactions, wet) -> list[LimitState] | str:
@@ -214,7 +214,7 @@ def _bearing_states(ctx, record, grade, b, reactions, wet) -> list[LimitState] |
     for tag, r in zip(record.bearings, reactions, strict=True):
         spec = specs.get((tag, record.floor))
         if spec is not None:
-            part = authored_hanger_item(spec, record.member)
+            part = authored_hanger_item(spec, record.member, ctx.plan)
             allow = getattr(getattr(part, "allowable", None), "download_lb", None)
             if allow is None:
                 return f"{spec} at {tag} carries no published download for {record.member}"
@@ -254,7 +254,7 @@ def _states(ctx, anchor, record, grade, p, others, wet):
     top = anchor.bolt_top_distance.meters / _IN if anchor.bolt_top_distance else None
     vr, de = connection_shear(grade.fv_psi, b, d, diameter, clear, top)
     row = d / 2 if top is None else top
-    parts = [_part(tag) for tag in anchor.hardware]
+    parts = [_part(tag, ctx.plan) for tag in anchor.hardware]
     under = "P" if not others else f"the line's {len(beam.loads)} loads"
     states = [
         LimitState("bending", beam.max_moment / 12, grade.fb_adjusted_psi(d) * b * d * d / 6

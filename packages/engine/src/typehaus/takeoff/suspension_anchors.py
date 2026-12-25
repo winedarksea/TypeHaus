@@ -14,7 +14,7 @@ from typehaus.takeoff.hardware_row import hardware_row
 
 def suspension_anchor_rows(model: ResolvedModel) -> list[dict]:
     framed = {r.tag for r in model.suspension_anchors if r.reason is None}
-    catalog = {item.tag: item for item in structural_hardware_catalog()}
+    catalog = {item.tag: item for item in structural_hardware_catalog(model.plan)}
     uses: dict[str, list[str]] = {}
     for anchor in suspension_anchors(model.plan):
         if anchor.tag in framed:

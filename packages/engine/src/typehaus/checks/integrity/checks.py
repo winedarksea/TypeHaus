@@ -105,7 +105,8 @@ def assembly_layer_sanity(ctx: CheckContext) -> list[Finding]:
         # capillary break — and has no structure by definition. Read off the assembly's own
         # ``role`` rather than inferred from the absence of the layer, which is the very
         # mistake this line exists to catch.
-        if resolved.role == "enclosure" and resolved.structure_index() is None:
+        if (resolved.role not in ("band", "flatwork", "lining")
+                and resolved.structure_index() is None):
             out.append(_err("integrity.assembly_layers",
                             f"assembly {asm.tag} has no STRUCTURE layer", (asm.tag,)))
         if resolved.role == "band" and resolved.structure_index() is not None:

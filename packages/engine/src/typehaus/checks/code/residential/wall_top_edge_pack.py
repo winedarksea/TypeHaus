@@ -110,16 +110,16 @@ def edge_pack_lines(ctx, run, reaction_plf: float, connectors, tie_capacity_lb) 
         capacity, rows = 0.0, set()
         for part, connects in mine:
             other = other_profile(connects)
-            each, why = tie_capacity_lb(part, profile)
+            each, why = tie_capacity_lb(part, profile, ctx.plan)
             if each is None:
                 return f"{head}: UNKNOWN — {why}", True
             if other is None:
                 each *= min(1.0, sill_factor)  # the sill's species (pack side already in `each`)
             else:
-                far, why = tie_capacity_lb(part, other)
+                far, why = tie_capacity_lb(part, other, ctx.plan)
                 each = min(each, far if far is not None else 0.0)
             capacity += each
-            rows.add(_fastener_row(part))
+            rows.add(_fastener_row(part, ctx.plan))
         if None in rows or any(r.startswith("UNKNOWN") for r in rows):
             return f"{head}: UNKNOWN — {sorted(r for r in rows if r)}", True
         tag = "; ".join(sorted(rows))
@@ -173,14 +173,14 @@ def _ply_fastening(ctx, run, plies: int, load_plf: float, lo: float, hi: float, 
     return text, load_plf > capacity + 1e-9
 
 
-def _fastener_row(part: str) -> str:
+def _fastener_row(part: str, plan) -> str:
     """The fastener the plan's connector schedule installs, against the row the catalog grades.
     ``""`` where the part has no schedule (the allowable's own fasteners stand)."""
     from typehaus.hardware.catalog import hardware_by_model
     from typehaus.library.hardware.connector_schedules import CONNECTOR_FASTENERS
 
     schedule = CONNECTOR_FASTENERS.get(part)
-    item = hardware_by_model(part)
+    item = hardware_by_model(part, plan)
     row = getattr(getattr(item, "allowable", None), "fasteners", "") or ""
     if schedule is None:
         return f"{part}: {row}" if row else ""

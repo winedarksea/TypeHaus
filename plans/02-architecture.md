@@ -33,7 +33,7 @@ A package imports only what stands to its left.
 
 `analytical`, `engineering`, `hardware`, `joints`, `routing` and `schedule` are **leaves**: each may
 reach a short list of packages, held by `tests/test_package_leaves.py`. Where the code still breaks
-the order, [library-cleanup.md](library-cleanup.md) section 3 lists it.
+the order, [TODO.md](TODO.md) lists it.
 
 ## Houses, library and trust
 

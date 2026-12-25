@@ -16,7 +16,7 @@ from typehaus.checks.structural.footing_size import footing_size
 from typehaus.checks.structural.footing_tables import required_footing_in
 from typehaus.engineering.soil import presumptive
 from typehaus.findings import Result
-from typehaus.model import Footing, inch
+from typehaus.model import Footing, SoilBasis, inch
 
 
 @pytest.mark.parametrize(("stories", "soil", "width_ft", "expected"), [
@@ -58,3 +58,16 @@ def test_a_highly_plastic_soil_bears_and_leaves_its_swelling_open(group):
         assert (said in read.message) is bool(elements)
         assert [(f.result, said in f.message) for f in open_items] == [(Result.UNKNOWN, True)]
     assert (said in presumptive(group, retained=False).citation) is (group != "ML")
+
+
+@pytest.mark.parametrize(("expansive", "expected"), [(False, []), (True, [Result.UNKNOWN])])
+def test_the_soils_reports_word_on_expansion_closes_the_line_or_keeps_it(expansive, expected):
+    report = SoilBasis(provenance="geotechnical", source="borings", expansive=expansive)
+    plan = box_plan(project=box_project(ground_snow_load_psf=50, soil_class="CH",
+                                        soil_basis=report))
+    _, *open_items = footing_size(check_context(plan, resolved(plan)))
+    assert [f.result for f in open_items] == expected
+    assert all("report finds this soil expansive" in f.message for f in open_items)
+    assert all("designed" in f.fix_hint for f in open_items)
+    with pytest.raises(ValueError, match="geotechnical"):
+        SoilBasis(expansive=expansive)

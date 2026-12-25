@@ -143,7 +143,7 @@ def _corner_kit(model, materials, wall_tag):
     wall = model.wall(wall_tag)
     for layer in (wall.layers if wall else ()):
         material = materials.get(layer.material_ref)
-        key = kit_part(material, TrimCondition.OUTSIDE_CORNER)
+        key = kit_part(material, TrimCondition.OUTSIDE_CORNER, model.plan)
         if layer.function == "cladding" and key:
             return key
     return None
@@ -233,7 +233,7 @@ def _wall_tops(ctx, pieces):
                 expected = (edge.z_start + (edge.z_end-edge.z_start)
                             * (station-edge.start)/(edge.end-edge.start))
                 return abs(p[2] - expected)
-            receiver = soffit_receiver(edge.product)
+            receiver = soffit_receiver(edge.product, ctx.plan)
             throat = receiver.receiver_throat_in or 0 if receiver else 0
             expected_depth = edge.face.back + throat * M_PER_IN
             depth = min(abs(p[0]*edge.face.n[0] + p[1]*edge.face.n[1] - expected_depth)

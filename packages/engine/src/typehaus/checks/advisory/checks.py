@@ -50,7 +50,7 @@ def control_layer_continuity(ctx: CheckContext) -> list[Finding]:
     for cond in ctx.model.conditions:
         if cond.kind.value not in ("storey_stack", "assembly_change"):
             continue
-        tr = first_match(library.transitions, cond.key)
+        tr = first_match(library, cond.key)
         if tr is not None and tr.continuity:
             continue
         if tr is not None and not _carries_control(library, cond.assemblies, is_coating):

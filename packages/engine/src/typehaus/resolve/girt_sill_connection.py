@@ -47,7 +47,7 @@ def girt_sill_connection(model, wall, opening, placement, course: FramedMember):
     if spec is None:
         return _unknown("its screws have no authored sill-course fastening")
     capacity, source = spec.lateral_wet_lb, spec.lateral_source
-    item, _, thread_in = screw_by_part_number(spec.fastener_part)
+    item, _, thread_in = screw_by_part_number(spec.fastener_part, model.plan)
     index = int(course.child_key.rsplit("-", 1)[-1])
     seats = [m for m in wall.members if m.child_key.startswith(sill_block_prefix(OUTER, index))]
     if len(seats) != 2 or thread_in is None or None in (item.spacing, item.spacing_dense):

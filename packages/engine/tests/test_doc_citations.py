@@ -14,8 +14,6 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[3]
 _CITED = re.compile(r"(?<![\w/-])(?:\.\./)*((?:plans|docs)/[\w./-]+?\.(?:md|pdf))\b")
-#: A backlog that describes work not yet done, so it may name files that do not exist.
-_UNSCANNED = {"plans/library-cleanup.md"}
 #: An example value, not a document; and the private notes, gitignored on purpose.
 _PLACEHOLDERS = ("docs/truss-package.pdf", "docs/local-code-notes/")
 
@@ -26,7 +24,7 @@ def test_cited_documents_are_tracked() -> None:
         pytest.skip("not a git checkout")
     tracked = set(listed.stdout.split("\0")) - {""}
     missing = []
-    for name in sorted(tracked - _UNSCANNED):
+    for name in sorted(tracked):
         try:
             text = (ROOT / name).read_text(encoding="utf-8")
         except (OSError, UnicodeDecodeError):

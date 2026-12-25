@@ -16,7 +16,7 @@ from typehaus.library.trim._image_ii import (
     PROFILE_VENT_CLIPS_PER_PANEL,
     PROFILE_VENT_SCREWS_PER_CLIP,
 )
-from typehaus.library.trim.catalog import PROFILES, RIB_CLOSURES, SUPPLIES, kit_part
+from typehaus.library.trim.catalog import RIB_CLOSURES, SUPPLIES, kit_part, trim_profiles
 from typehaus.library.trim.metal_sales import (
     BOX_GUTTER_STRAP_SPACING_FT,
     IMAGE_II_EXTENDED_EAVE,
@@ -137,7 +137,7 @@ def _wall_trim_rows(model: ResolvedModel, rows: TrimRows) -> None:
             if bed := RIB_CLOSURES[solid.product].bed:
                 _supply(rows, bed, solid.trim_length_m, solid.tag)
             continue
-        profile = PROFILES.get(solid.product or "")
+        profile = trim_profiles(model.plan).get(solid.product or "")
         if profile is None or solid.trim_length_m is None or solid.trim_stock_length_in is None:
             raise ValueError(f"{solid.tag}: cladding trim lacks profile or stock metadata")
         stock, length = solid.trim_stock_length_in, solid.trim_length_m
@@ -162,8 +162,8 @@ def _wall_trim_rows(model: ResolvedModel, rows: TrimRows) -> None:
         panel = panels.get(host_wall.get(host, host))
         closure = profile.closure
         if closure is None and panel and profile.ends_panel:
-            closure = kit_part(panel, TrimCondition.PANEL_END)
-        end = ("head" if is_window_head(solid.product)
+            closure = kit_part(panel, TrimCondition.PANEL_END, model.plan)
+        end = ("head" if is_window_head(solid.product, model.plan)
                else "base" if solid.tag.startswith(f"TRIM-{host}-BASE-") else None)
         closed = closure and (host, end) not in on_strip
         if closed:
@@ -334,7 +334,7 @@ def _catalog_gutter_rows(model: ResolvedModel, rows: TrimRows) -> None:
         return
     for storey in plan.storeys:
         for element in plan.storey_elements(storey.tag):
-            profile = PROFILES.get(getattr(element, "product", None) or "")
+            profile = trim_profiles(model.plan).get(getattr(element, "product", None) or "")
             if not isinstance(element, Gutter) or profile is None:
                 continue
             points = [p.xy_m for p in element.path]
@@ -358,8 +358,8 @@ def _catalog_gutter_rows(model: ResolvedModel, rows: TrimRows) -> None:
 def catalog_leader_strap_tags(plan) -> frozenset[str]:
     """Connectors a catalog leader bills as its own strap (58110XX), not as hardware."""
     return frozenset(
-        ref for element in plan.all_elements()
-        if isinstance(element, Downspout) and PROFILES.get(element.product or "") is not None
+        ref for element in plan.all_elements() if isinstance(element, Downspout)
+        and trim_profiles(plan).get(element.product or "") is not None
         for ref in element.clamp_refs)
 
 
@@ -370,7 +370,7 @@ def _catalog_leader_rows(model: ResolvedModel, rows: TrimRows) -> None:
     if plan is None:
         return
     for element in plan.all_elements():
-        profile = PROFILES.get(getattr(element, "product", None) or "")
+        profile = trim_profiles(model.plan).get(getattr(element, "product", None) or "")
         if not isinstance(element, Downspout) or profile is None:
             continue
         stock_m = tuple(v * M_PER_IN for v in profile.stock_lengths_in)

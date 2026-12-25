@@ -31,7 +31,7 @@ def special_fastening_table(model: ResolvedModel) -> ScheduleTable | None:
     for spec in specs:
         if spec.code_row:
             continue
-        item = listed.get(spec.part) or hardware_by_model(spec.part)
+        item = listed.get(spec.part) or hardware_by_model(spec.part, model.plan)
         name = inch_marks(item.name) if item is not None else ""
         number = spec.part if not spec.part[:1].islower() else ""  # a generic nail has none
         mark = listed[spec.part].mark if spec.part in listed else ""
