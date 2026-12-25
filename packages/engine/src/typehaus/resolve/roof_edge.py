@@ -69,7 +69,8 @@ def resolve_roof_edges(model: ResolvedModel) -> None:
         walls = tuple(w for w in _walls_under_roof(model, roof)
                       if claimed.get(w.tag, roof.tag) == roof.tag)
         skins = _closure_members(model, roof, walls)
-        trimmed, girts = eave_girts(roof, tuple(skin.member for skin in skins))
+        trimmed, girts = eave_girts(roof, tuple(skin.member for skin in skins),
+                                    getattr(model.plan.by_tag(roof.tag), "eave_girt_member", ""))
         model.wall_skin_extensions.extend(
             replace(skin, member=member) for skin, member in zip(skins, trimmed, strict=True))
         extra = girts + roof_trim_members(model, roof, walls)

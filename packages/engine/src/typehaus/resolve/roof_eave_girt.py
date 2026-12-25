@@ -9,7 +9,7 @@ something to land in. Per side of blocks, and per closure furring band on that s
   rafter line, where it would land on a flange instead of a block;
 * the band's own bottom raised to the girt's top, so the two do not share volume.
 
-Sizing (a 2x6 girt, two screws per standoff) is ``notes/eave_gutter_girt.md`` in catlin.
+The girt is ``Roof.eave_girt_member``, two screws per standoff.
 """
 
 from __future__ import annotations
@@ -23,21 +23,18 @@ from typehaus.resolve.framing.truss_common import BLOCK_CATEGORY
 from typehaus.resolve.model import FramedMember, ResolvedRoof
 
 EAVE_GIRT_CONNECTION = "eave:gutter-girt"
-#: The girt and its standoff plies. 2x6, not the wall's 2x4: the gutter's couple needs the
-#: 5-1/2" lever between two screws (notes/eave_gutter_girt.md §3).
-EAVE_GIRT_MEMBER = "2x6"
-_PLY_M = cross_section(EAVE_GIRT_MEMBER).width_m
 _BAND_REACH_M = 0.3
 _TOL_M = 1e-6
 
 
 def eave_girts(
-    roof: ResolvedRoof, closure: tuple[FramedMember, ...]
+    roof: ResolvedRoof, closure: tuple[FramedMember, ...], girt: str,
 ) -> tuple[tuple[FramedMember, ...], tuple[FramedMember, ...]]:
     """``(closure with trimmed girt bands, the girts and standoffs)``."""
     blocks = [m for m in roof.members if m.connection == EAVE_BLOCKING_CONNECTION]
     if not blocks:
         return closure, ()
+    ply_m = cross_section(girt).width_m
     span_ax = 1 if roof.ridge_direction == "x" else 0
     ridge_ax = 1 - span_ax
     rafters = [m for m in roof.members if m.category == "rafter"]
@@ -63,13 +60,13 @@ def eave_girts(
             if b - a <= _TOL_M:
                 continue
             axis = band.p0[span_ax]
-            girt_inner = axis - out * _PLY_M / 2.0
+            girt_inner = axis - out * ply_m / 2.0
             sheathing = _sheathing_face(closure, band, span_ax, out)
             standoff_m = out * (girt_inner - (outer if sheathing is None else sheathing))
-            plies = max(1, round(standoff_m / _PLY_M))
-            profile = EAVE_GIRT_MEMBER if plies == 1 else f"{plies}-{EAVE_GIRT_MEMBER}"
+            plies = max(1, round(standoff_m / ply_m))
+            profile = girt if plies == 1 else f"{plies}-{girt}"
             added.append(FramedMember(
-                roof.uid, f"{wall_tag}-eave-girt", STRAPPING_CATEGORY, EAVE_GIRT_MEMBER,
+                roof.uid, f"{wall_tag}-eave-girt", STRAPPING_CATEGORY, girt,
                 _pt(span_ax, axis, a), _pt(span_ax, axis, b), z0, z1, b - a,
                 connection=EAVE_GIRT_CONNECTION, material=band.material,
             ))

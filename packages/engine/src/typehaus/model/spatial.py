@@ -229,6 +229,9 @@ class Roof(Element):
     # member profile ("2x6"). It stands on the plate against the sheathing and restrains each
     # rafter at its bearing. ``None`` = no blocking.
     eave_blocking: str | None = None
+    # The flat girt a gutter hangs from, screwed through standoffs into that blocking. A 2x6 gives
+    # the gutter's couple 5 1/2" between two screws.
+    eave_girt_member: str = "2x6"
     # Extra rafter pairs at these ridge-axis coordinates (project frame), in the field's own
     # member, seats and ties: backing for a load hung between two stations. A gable rafter
     # roof only, 6" or more off every other line (``integrity.roof_extra_line``).

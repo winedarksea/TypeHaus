@@ -21,7 +21,7 @@ from typehaus.resolve.framing.roof_eave import EAVE_BLOCKING_CONNECTION
 from typehaus.resolve.framing.truss_common import BLOCK_CATEGORY
 from typehaus.resolve.framing.truss_wall import truss_girt_bands
 from typehaus.resolve.model import ResolvedModel
-from typehaus.resolve.roof_eave_girt import EAVE_GIRT_CONNECTION, EAVE_GIRT_MEMBER
+from typehaus.resolve.roof_eave_girt import EAVE_GIRT_CONNECTION
 from typehaus.takeoff.hardware_row import hardware_row
 
 EAVE_GIRT_BLOCK_SCREWS = 2
@@ -50,7 +50,7 @@ def eave_screw_rows(model: ResolvedModel, rules: ExteriorInsulationFastenerRules
                 continue
             sheathing_m = sum(layer.thickness_m for layer in wall.depth_layers()
                               if layer.function == "sheathing")
-            girt_m = cross_section(EAVE_GIRT_MEMBER).width_m
+            girt_m = cross_section(model.plan.by_tag(roof.tag).eave_girt_member).width_m
             ply_m = cross_section(member.profile).width_m
             through_in = (girt_m + ply_m + sheathing_m) / M_PER_IN
             required_in = through_in + rules.minimum_structural_embedment_in
