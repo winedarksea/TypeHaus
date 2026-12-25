@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import type { Model, Stair } from "../model/types";
+import type { Finding, Model, Stair } from "../model/types";
 import { formatFtIn } from "../model/geometry";
 import { useStore } from "../state/store";
 import { findingsFor } from "../state/locate";
+import { pickStair, rememberAppliedStair } from "../model/stairSelection";
 import { EDIT_NEEDS_LOCAL } from "../state/editMode";
 
 // The engine solves and grades a stair; this component writes its inputs and shows the
@@ -14,8 +15,9 @@ export function StairDesigner({ model, focus }: { model: Model; focus?: Stair })
   const applyOps = useStore((state) => state.applyOps);
   const select = useStore((state) => state.select);
   const offline = useStore((state) => state.offline);
-  const [selectedTag, setSelectedTag] = useState(focus?.tag ?? stairs[0]?.tag ?? "");
-  const stair = focus ?? stairs.find((item) => item.tag === selectedTag) ?? stairs[0];
+  const [selectedTag, setSelectedTag] = useState<string | null>(focus?.tag ?? null);
+  const picked = focus ? null : pickStair(model, selectedTag);
+  const stair = focus ?? picked?.stair;
   const [width, setWidth] = useState("");
   const [runDirection, setRunDirection] = useState<"x" | "y">("x");
   const [runReversed, setRunReversed] = useState(false);
@@ -36,6 +38,17 @@ export function StairDesigner({ model, focus }: { model: Model; focus?: Stair })
     setLandingDepth(formatFtIn(stair.landing_depth_m ?? stair.width_m));
   }, [stair?.uid, stair?.width_m, stair?.run_direction, stair?.run_reversed, stair?.layout, stair?.turn_direction, stair?.winder_count, stair?.landing_depth_m]);
 
+  const picker = (value: string) => <>
+    <h3>Stair designer</h3>
+    <select value={value} onChange={(event) => setSelectedTag(event.target.value)}>
+      {!stairs.some((item) => item.tag === value) && <option value={value}>{value}</option>}
+      {stairs.map((item) => <option key={item.tag} value={item.tag}>{item.tag} · {item.storey} → {item.to_storey}</option>)}
+    </select>
+  </>;
+  if (picked?.unbuilt !== undefined) return <div style={{ marginTop: 16 }}>
+    {picker(picked.unbuilt)}
+    <UnbuiltStair model={model} tag={picked.unbuilt} />
+  </div>;
   if (!stair) return null;
   const spiral = stair.layout === "spiral";
   const findings = findingsFor(model, stair.uid);
@@ -50,16 +63,13 @@ export function StairDesigner({ model, focus }: { model: Model; focus?: Stair })
         winder_count: layout === "right_angle_winder" ? winderCount : 0,
         landing_depth: layout.startsWith("u_") ? landingDepth : null },
     }]);
-    if (ok) select("stair", stair.uid);
+    if (!ok) return;
+    rememberAppliedStair(stair);
+    select("stair", stair.uid);
   };
 
   return <div style={{ marginTop: focus ? 0 : 16 }}>
-    {!focus && <>
-      <h3>Stair designer</h3>
-      <select value={stair.tag} onChange={(event) => setSelectedTag(event.target.value)}>
-        {stairs.map((item) => <option key={item.tag} value={item.tag}>{item.tag} · {item.storey} → {item.to_storey}</option>)}
-      </select>
-    </>}
+    {!focus && picker(stair.tag)}
     {spiral ? <SpiralSummary stair={stair} /> : <>
     <div className="kv" style={{ marginTop: 6 }}>
       <span className="k">Floor-to-floor rise</span><span>{formatFtIn(stair.riser_count * stair.riser_height_m)}</span>
@@ -95,13 +105,31 @@ export function StairDesigner({ model, focus }: { model: Model; focus?: Stair })
       title={offline ? EDIT_NEEDS_LOCAL : "Write the Stair inputs; the engine grades the result"}
       onClick={() => void save()}>{offline ? "Local install required" : "Apply stair"}</button>
     {model.checksPending && <div className="muted" style={{ marginTop: 6 }}>Checking…</div>}
-    {findings.map((finding) => <div key={finding.key} style={{ marginTop: 5, padding: "4px 6px" }}
-      className={`finding ${finding.tier}`}>{finding.message}</div>)}
+    <StairFindings findings={findings} />
     <div className="muted" style={{ fontSize: 12, marginTop: 5 }}>
       Rise is derived from storey elevations. Applying re-resolves the stringers and treads in 2D and 3D.
     </div>
     </>}
   </div>;
+}
+
+/** An applied stair the engine could not build: what it said, and no other stair's numbers. */
+export function UnbuiltStair({ model, tag }: { model: Model; tag: string }) {
+  const picked = pickStair(model, tag);
+  if (!picked || picked.stair) return null;
+  return <>
+    <div className="finding error" style={{ marginTop: 6 }}>
+      {tag} could not be built from these inputs. Undo, or change them in the plan source.
+    </div>
+    {model.checksPending && <div className="muted" style={{ marginTop: 6 }}>Checking…</div>}
+    <StairFindings findings={picked.findings} />
+  </>;
+}
+
+function StairFindings({ findings }: { findings: Finding[] }) {
+  return <>{findings.map((finding) => <div key={finding.key}
+    style={{ marginTop: 5, padding: "4px 6px" }}
+    className={`finding ${finding.tier}`}>{finding.message}</div>)}</>;
 }
 
 // A spiral is a bought kit: its tread count, centre and platform are one SpiralSpec in the

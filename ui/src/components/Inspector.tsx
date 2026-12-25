@@ -3,7 +3,8 @@ import { useStore } from "../state/store";
 import type { DoorTypeSpec, Model, Opening, Stair } from "../model/types";
 import { formatFtIn, openingHostWall, openingStartFromCenter } from "../model/geometry";
 import { DetailViewer } from "./DetailViewer";
-import { StairDesigner } from "./StairDesigner";
+import { StairDesigner, UnbuiltStair } from "./StairDesigner";
+import { appliedStairTag } from "../model/stairSelection";
 import { Provenance } from "./Provenance";
 import { ProductRows } from "./ProductRows";
 import { DoorFactsRows } from "./DoorFactsRows";
@@ -238,7 +239,10 @@ function SelectionInspector({
   }
   if (kind === "stair") {
     const stair = (model.stairs ?? []).find((item) => item.uid === uid);
-    if (!stair) return null;
+    if (!stair) {
+      const tag = appliedStairTag(uid);
+      return tag ? <UnbuiltStair model={model} tag={tag} /> : null;
+    }
     return <StairInspector model={model} stair={stair} />;
   }
   if (kind === "canvas_object") {

@@ -49,6 +49,7 @@ try {
   const { runAggregateMaterialTests } = await server.ssrLoadModule("/src/three/aggregateMaterial.test.ts");
   const { runDetailAnnotationTests } = await server.ssrLoadModule("/src/components/DetailCanvas.test.ts");
   const { runMemberPickingTests } = await server.ssrLoadModule("/src/three/memberPicking.test.ts");
+  const { runStairSelectionTests } = await server.ssrLoadModule("/src/model/stairSelection.test.ts");
   const { runRoomFloorTests } = await server.ssrLoadModule("/src/three/builders/roomFloor.test.ts");
   const { runStairFinishTests } = await server.ssrLoadModule("/src/three/builders/stairFinish.test.ts");
   const { runCountertopTests } = await server.ssrLoadModule("/src/three/builders/countertop.test.ts");
@@ -195,6 +196,7 @@ try {
   runSheetGroupingTests();
   runNoteGroupingTests();
   runPublicSiteTests();
+  runStairSelectionTests();
   console.log("Plan geometry tests passed.");
 } finally {
   await server.close();
