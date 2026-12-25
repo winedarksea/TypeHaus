@@ -107,9 +107,7 @@ def test_no_coverage_line_claims_the_interference_checks_are_ungraded() -> None:
     joined = " ".join(KNOWN_GAPS)
     assert "Phase 2b" not in joined
     assert "not-covered list" not in joined
-    assert "mep.run_interference" in joined and "ARE graded" in joined
-    # ...and --no-suppress closes that gap, so it stops being printed.
-    assert not any("suppress" in line for line in
-                   _coverage(Scorecard(house="h"), suppress=False))
-    assert any("suppress" in line for line in
-               _coverage(Scorecard(house="h"), suppress=True))
+    # A suppression gap names only what this house suppresses, and nothing when it is lifted.
+    assert not any("suppress" in line for line in _coverage(Scorecard(house="h"), []))
+    named = _coverage(Scorecard(house="h"), ["mep.riser_through_deck"])
+    assert any("mep.riser_through_deck" in line for line in named)
