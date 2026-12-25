@@ -4,11 +4,12 @@ wall, or the open room. The authored routing word is not evidence of an enclosur
 from __future__ import annotations
 
 import math
-import weakref
+from functools import partial
 
 from shapely import prepare
 from shapely.geometry import Point, Polygon
 
+from typehaus.emit.draw.model_memo import memo
 from typehaus.emit.draw.site_metrics import OPEN_ROOF, buildings
 from typehaus.emit.draw.trade_sheet.marks import DASH
 from typehaus.emit.draw.view_titles import storey_name
@@ -73,19 +74,9 @@ class _Places:
         return "Chase" if any(b.covers(p) for b in self.built) else "Outdoors"
 
 
-#: The last model asked about, and its places: a schedule asks once per duct.
-_LAST: list[tuple[weakref.ref, _Places]] = []
-
-
-def _places(model: ResolvedModel) -> _Places:
-    if not _LAST or _LAST[0][0]() is not model:
-        _LAST[:] = [(weakref.ref(model), _Places(model))]
-    return _LAST[0][1]
-
-
 def duct_place(model: ResolvedModel, duct) -> str:
     """The one or two places that hold most of ``duct``, longest first."""
-    places = _places(model)
+    places = memo(model, "duct places", partial(_Places, model))  # a schedule asks per duct
     path = [(*p, z) for p, z in zip(duct.path, duct.z_m, strict=False)]
     run: dict[str, float] = {}
     for a, b in zip(path, path[1:], strict=False):
