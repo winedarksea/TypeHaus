@@ -252,7 +252,8 @@ class Roof(Element):
 
 @register_element
 class GridAxis(Element):
-    """A structural grid line. Recorded only: no drawing reads it yet."""
+    """A structural grid line. Recorded only: no drawing reads it yet, and
+    ``advisory.grid_axis_not_drawn`` says so."""
 
     position: Point2D
     direction: str  # "x" | "y"

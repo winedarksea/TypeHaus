@@ -1,7 +1,7 @@
-"""``advisory.slice_not_drawn`` — an authored PLAN or ELEVATION slice draws nothing yet.
+"""Authored elements no sheet draws yet: a PLAN or ELEVATION slice, and a grid line.
 
 Only SECTION and DETAIL slices are drawn (``emit/draw/section_cuts``); floor plans and
-elevations are derived from the model whatever is authored.
+elevations are derived from the model whatever is authored. No drawing reads a ``GridAxis``.
 """
 
 from __future__ import annotations
@@ -23,3 +23,17 @@ def slice_not_drawn(ctx: CheckContext) -> list[Finding]:
     return [recommendation(
         _CID, f"ADVISORY — {item.tag} is a {item.kind.value} slice, which is not drawn yet",
         (item.tag,), fix="remove it, or author it as a section") for item in undrawn]
+
+
+_GRID_CID = "advisory.grid_axis_not_drawn"
+
+
+@check(Tier.ADVISORY, _GRID_CID)
+def grid_axis_not_drawn(ctx: CheckContext) -> list[Finding]:
+    axes = ctx.model.plan.elements_of_kind("GridAxis")
+    if not axes:
+        return [not_applicable(_GRID_CID, "no grid line is authored")]
+    return [recommendation(
+        _GRID_CID, f"ADVISORY — {item.tag} is grid line {item.label}, which no sheet draws yet",
+        (item.tag,), fix="remove it, or dimension from the walls the plans do draw")
+        for item in axes]

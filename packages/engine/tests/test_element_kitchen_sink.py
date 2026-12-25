@@ -154,17 +154,10 @@ def test_a_wedge_is_cut_from_its_stock() -> None:
     assert any(r["category"] == "blocking" and r["profile"] == "2x4" for r in _bom()["framing"])
 
 
-def test_a_grid_axis_loads() -> None:
-    assert _model().plan.by_tag("GA-1").label == "ZQ7"
-
-
-@pytest.mark.xfail(strict=True, reason="GridAxis is drawn by nothing: no resolve, emit, "
-                   "takeoff or check module reads it")
-def test_a_grid_axis_is_drawn(tmp_path) -> None:
-    from typehaus.emit.draw import render_views
-
-    [plan] = render_views(_model(), tmp_path, view="plan", fmt="svg")
-    assert "ZQ7" in plan.read_text()
+def test_a_grid_axis_is_reported_as_drawn_by_nothing() -> None:
+    [found] = [f for f in _report().findings if f.check_id == "advisory.grid_axis_not_drawn"]
+    assert found.result is Result.ADVISORY and found.element_tags == ("GA-1",)
+    assert "ZQ7" in found.message
 
 
 def test_a_roof_framing_standard_picks_the_outlooker_stock() -> None:
