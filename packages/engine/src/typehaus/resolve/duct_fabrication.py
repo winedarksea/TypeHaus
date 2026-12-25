@@ -37,6 +37,7 @@ from typehaus.resolve.sweep import (
     sweep_plan_silhouette,
     sweep_z_extent,
 )
+from typehaus.resolve.takeoff_solids import takeoff_branch_start
 from typehaus.vec import add3, direction3
 
 Vec3 = tuple[float, float, float]
@@ -129,7 +130,7 @@ def _part_intervals(model: Any, duct: Any, pts: Sequence[Vec3], cum: Sequence[fl
             continue
         s0 = station_of(pts, cum, part.point)
         if part.kind in _TRIMS_BRANCH and part.other == duct.tag:
-            s1 = station_of(pts, cum, add3(part.point, axis, _branch_start(model, part, axis)))
+            s1 = station_of(pts, cum, add3(part.point, axis, takeoff_branch_start(model, part)))
         elif part.run_tag != duct.tag:
             continue
         elif part.kind == "collar_damper":
@@ -150,18 +151,6 @@ def _part_intervals(model: Any, duct: Any, pts: Sequence[Vec3], cum: Sequence[fl
         if hi - lo > 1e-6:
             out.append(Occupied(lo, hi, part.kind))
     return out
-
-
-def _branch_start(model: Any, part: Any, axis: Vec3) -> float:
-    try:
-        from typehaus.resolve.takeoff_solids import takeoff_branch_start
-    except ImportError:  # pragma: no cover - the P2-E contract's fallback
-        from typehaus.quantities import M_PER_IN
-        from typehaus.resolve.duct_mesh import parse_section
-
-        size = parse_section(part.size)
-        return (size.width / 2.0 if size else 0.0) + 2.0 * M_PER_IN
-    return takeoff_branch_start(model, part)
 
 
 def _run_plan(model: Any, duct: Any, pts: Sequence[Vec3], records: Sequence[Any],
