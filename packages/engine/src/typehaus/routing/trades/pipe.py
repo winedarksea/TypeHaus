@@ -13,7 +13,6 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
-from typehaus.routing.corridors import Corridor
 from typehaus.routing.gravity import HeadBudget, apply, profile_for
 
 #: Systems that fall. Everything else in ``PipeSystem`` is pressurised or is a vent, and a
@@ -69,21 +68,6 @@ def bend_radius_m(diameter_m: float, system: str, material: str | None) -> float
     rule = tube_bend_rule(material) if system not in GRAVITY_SYSTEMS | {"vent"} else None
     return 0.0 if rule is None else tube_bend_radius_m(
         rule, pipe_outside_diameter_m(diameter_m, material))
-
-
-def crossing_admissible(corridor: Corridor, diameter_m: float,
-                        window: tuple[float, float] | None) -> bool:
-    """Whether a pipe may cross a floor's members inside this z window.
-
-    The window is chord-to-chord for a truss and the borable web for an I-joist, and the
-    pipe's whole OUTSIDE has to fit it — the note's §3 works it at 8 7/8" against an 11 7/8"
-    truss, which puts a 3" pipe's centreline in [111.125, 117.0] on ``FS-S-WEST``.
-    """
-    del corridor  # the window is the constraint; which bay it is does not change it
-    if window is None:
-        return False
-    low, high = window
-    return (high - low) >= diameter_m - 1e-9
 
 
 def falls(system: str) -> bool:
