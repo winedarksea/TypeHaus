@@ -80,6 +80,18 @@ def rake_panel_trim(roof, profile, base, material, cladding, *, skip=frozenset()
     return tuple(members)
 
 
+def _battered(profile) -> tuple[tuple[float, float], ...]:
+    """The section with each plumb rib side leaned in by one sheet, so its closure strip has
+    a width there."""
+    points = list(profile.section_points_m)
+    for i, ((x0, h0), (x1, h1)) in enumerate(zip(points, points[1:], strict=False)):
+        if x0 == x1:
+            top = i if h0 > h1 else i + 1
+            lean = profile.sheet_thickness_m * (1 if top > i else -1)
+            points[top] = (x0 + lean, points[top][1])
+    return tuple(points)
+
+
 def ridge_panel_closures(roof, profile, base, material, cladding, *,
                          offset_m=RIDGE_HALF_WIDTH_M, anchor=None):
     """Profile-cut Z web in every pan; the crown flange seats the closed cap."""
@@ -95,23 +107,24 @@ def ridge_panel_closures(roof, profile, base, material, cladding, *,
     ridge = (min(across) + max(across)) / 2
     factor = roof_slope_factor(roof)
     sheet = profile.sheet_thickness_m
+    points = _battered(profile)
+    lead, tail = points[0][0], points[-1][0]  # a seam module starts at 0, a rib module at -1/2
     members = []
     anchor = (low + high) / 2 if anchor is None else anchor
     for sign in (-1, 1):
         cross = ridge + sign * offset_m
         crown = roof_plane_z(roof, cross) + (base + profile.depth_m) * factor
         for k in range(
-            math.floor((low - anchor) / profile.pitch_m),
-            math.ceil((high - anchor) / profile.pitch_m),
+            math.floor((low - anchor - lead) / profile.pitch_m),
+            math.ceil((high - anchor - lead) / profile.pitch_m),
         ):
             center = anchor + k * profile.pitch_m
-            a, b = max(low, center), min(high, center + profile.pitch_m)
+            a, b = max(low, center + lead), min(high, center + tail)
             if b <= a:
                 continue
 
             def height(u, center=center, cross=cross):
-                local = min(profile.pitch_m, max(0., u - center))
-                points = profile.section_points_m
+                local = min(tail, max(lead, u - center))
                 for (x0, h0), (x1, h1) in zip(points, points[1:], strict=False):
                     if x0 <= local <= x1:
                         return (
@@ -122,7 +135,7 @@ def ridge_panel_closures(roof, profile, base, material, cladding, *,
 
             stations = [
                 a,
-                *(center + x for x, _ in profile.section_points_m if a < center + x < b),
+                *(center + x for x, _ in points if a < center + x < b),
                 b,
             ]
             bottom = [(u - a, height(u)) for u in stations]

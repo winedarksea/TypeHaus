@@ -11,6 +11,7 @@ from typehaus.resolve.geometry_ir import GPart
 from typehaus.resolve.geometry_roofs import roof_parts
 from typehaus.resolve.geometry_slice import CutPlane, slice_part
 from typehaus.resolve.metal_skin_profiles import IMAGE_II_16_PROFILE as PROFILE
+from typehaus.resolve.metal_skin_profiles import PANEL_PROFILES
 from typehaus.resolve.model import ResolvedRoof
 from typehaus.resolve.roof_geometry import roof_plane_z, roof_slope_factor
 from typehaus.resolve.roof_panel_skin import (
@@ -232,3 +233,22 @@ def test_eave_closures_are_scribed_below_the_roof_pan(catlin_model_ro):
     # The viewer rejects a surface mesh without one normal per position.
     assert all(len(member.surface_mesh.normals) == len(member.surface_mesh.positions)
                for member in hems)
+
+
+@pytest.mark.parametrize("key", sorted(PANEL_PROFILES))
+def test_every_panel_profile_closes_its_ridge_from_end_to_end(key):
+    """Only the standing seam did: a rib module is centred on its rib and raised ValueError."""
+    from shapely.geometry import Polygon
+
+    from typehaus.resolve.roof_panel_trim import ridge_panel_closures
+
+    roof, profile = gable(), PANEL_PROFILES[key]
+    cladding = SimpleNamespace(name="skin")
+    members = ridge_panel_closures(roof, profile, 0.0, "tin", cladding)
+    faces = [m for m in members if m.child_key.endswith("-face")]
+    assert sum(m.length_m for m in faces) == pytest.approx(2 * 6.0)  # both slopes
+    assert all(Polygon(m.elevation_profile).is_valid for m in members if m.elevation_profile)
+    # Each web is as deep as its panel, pan to crown.
+    deepest = max(m.z1_m - m.z0_m for m in faces)
+    heights = [h for _x, h in profile.section_points_m]
+    assert deepest >= (max(heights) - min(heights)) * roof_slope_factor(roof)
