@@ -72,7 +72,7 @@ def _copy_template(source: Path, directory: Path, name: str) -> list[Path]:
             shutil.copytree(src, directory / rel, dirs_exist_ok=True,
                             ignore=shutil.ignore_patterns("__pycache__"))
             written.extend(sorted(p for p in (directory / rel).rglob("*") if p.is_file()))
-    for rel in ("brief.md", "preferences.toml", "CLAUDE.md"):
+    for rel in ("brief.md", "preferences.toml", "jurisdiction.toml", "CLAUDE.md"):
         src = source / rel
         if src.is_file():
             dest = directory / rel

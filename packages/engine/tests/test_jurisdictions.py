@@ -5,9 +5,12 @@ from __future__ import annotations
 from dataclasses import replace
 
 import pytest
+from _helpers import HOUSES, copy_house
 
+from typehaus.checks import build_context
 from typehaus.checks.permit import evaluate_permit_checklist
 from typehaus.checks.registry import CheckReport
+from typehaus.findings import HouseInputError
 from typehaus.jurisdictions import (
     UnknownProfile,
     UnsupportedEdition,
@@ -15,6 +18,8 @@ from typehaus.jurisdictions import (
     register_profile,
 )
 from typehaus.jurisdictions.minnesota import MN_2020
+from typehaus.preferences import load_preferences, resolve_profile
+from typehaus.source import load_plan
 
 
 def test_a_checklist_with_nothing_that_must_pass_keeps_the_permit_gate_shut() -> None:
@@ -34,3 +39,69 @@ def test_a_profile_naming_an_edition_no_rule_is_read_from_is_refused(field, valu
         register_profile(replace(MN_2020, name="elsewhere", **{field: value}))
     with pytest.raises(UnknownProfile):
         get_profile("elsewhere")
+
+
+_PLACE = """
+extends = "mn-2020"
+name = "river-city"
+[values]
+frost_depth_in = 12
+seismic_design_category = "C"
+[climate]
+window_u_max = 0.25
+[[permit_items]]
+label = "Tree preservation"
+check_ids = ["code.R311_6_hallway_width"]
+"""
+
+
+def test_a_house_extends_a_place_with_values_and_checklist_lines(tmp_path) -> None:
+    (tmp_path / "preferences.toml").write_text('[project]\njurisdiction = "mn-2020"')
+    (tmp_path / "jurisdiction.toml").write_text(_PLACE)
+    preferences = load_preferences(tmp_path)
+    place = resolve_profile(preferences)
+    assert (place.name, place.frost_depth_in, place.seismic_design_category) == (
+        "river-city", 12, "C")
+    assert place.climate == replace(MN_2020.climate, window_u_max=0.25)
+    assert place.permit_items[:-1] == MN_2020.permit_items
+    assert place.permit_items[-1].label == "Tree preservation"
+    assert place.deferral_rule == MN_2020.deferral_rule
+    assert resolve_profile(preferences, "river-city") is place
+    assert resolve_profile(preferences, "mn-2020") is MN_2020
+
+
+@pytest.mark.parametrize(("was", "now", "said"), [
+    ("frost_depth_in", "frost_depth", "[values]: unknown key frost_depth; did you mean"),
+    ("frost_depth_in = 12", 'nec_edition = "2023"', "[values]: unknown key nec_edition"),
+    ('"C"', "3", "[values] seismic_design_category: expected a string"),
+    ('extends = "mn-2020"', "", "missing extends"),
+    ('extends = "mn-2020"', 'extends = "wi"', "extends: unknown jurisdiction profile 'wi'"),
+    ('name = "river-city"', 'name = "mn-2020"', "name: 'mn-2020' is a shipped place"),
+    ('label = "Tree preservation"', f'label = "{MN_2020.permit_items[0].label}"',
+     "[[permit_items]] entry 1: the checklist already has a line"),
+    ('["code.R311_6_hallway_width"]', "[]", "[[permit_items]] entry 1: check_ids"),
+])
+def test_a_place_the_engine_cannot_use_is_refused(tmp_path, was, now, said) -> None:
+    (tmp_path / "jurisdiction.toml").write_text(_PLACE.replace(was, now))
+    with pytest.raises(HouseInputError) as exc:
+        load_preferences(tmp_path)
+    assert str(exc.value).startswith("jurisdiction.toml")
+    assert said in str(exc.value)
+
+
+def test_the_two_files_must_name_one_place(tmp_path) -> None:
+    (tmp_path / "preferences.toml").write_text('[project]\njurisdiction = "mn-2024"')
+    (tmp_path / "jurisdiction.toml").write_text(_PLACE)
+    with pytest.raises(HouseInputError, match="jurisdiction.toml makes 'river-city'"):
+        load_preferences(tmp_path)
+
+
+def test_the_checks_run_under_the_house_s_own_place(tmp_path) -> None:
+    house = copy_house(HOUSES / "empty", tmp_path / "house")
+    (house / "jurisdiction.toml").write_text(_PLACE)
+    plan = load_plan(house).plan
+    ctx, _findings = build_context(plan, house)
+    assert ctx.profile.name == "river-city"
+    (house / "jurisdiction.toml").write_text(_PLACE.replace("hallway_width", "nothing"))
+    with pytest.raises(HouseInputError, match="no check is named code.R311_6_nothing"):
+        build_context(plan, house)
