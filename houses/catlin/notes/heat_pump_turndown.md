@@ -237,7 +237,7 @@ than shopping around indefinitely. The real answers are therefore structural:
 * **Accept both**, on the argument that the cooling season here is short. This is the
   do-nothing option and should be a decision rather than a default.
 
-Any of the first two reaches back into `houses/catlin/CLAUDE.md`'s soffit-depth argument: the
+Any of the first two reaches back into the soffit-depth argument (`DESIGN-LOG.md`): the
 FLEXX Ultra's 18 1/8" depth is what drove `SF-S-HP1` from a 17" drop to 21", and a different
 cabinet moves that again.
 
@@ -294,7 +294,7 @@ unit modelled here. **It is a multi-position air handler and horizontal ceiling 
 a factory configuration** — the January 2026 submittal's clearances page states "Horizontal
 Left Configuration – No Modification Needed" — so the 18 1/8" cabinet height and
 `SF-S-HP1`'s 21" drop are right. Two things came out of that check and are recorded in
-`plan/equipment_types.py` and `houses/catlin/CLAUDE.md`, neither modelled and neither
+`plan/equipment_types.py` and `guide/ventilation.md` ("System 1 in the attic"), neither modelled and neither
 graded: **a secondary drain pan is required** under equipment over a finished ceiling
 (manufacturer and IRC M1411.3 / IMC 307.2.3), eating 1 1/2"–2" of the drop's remaining
 slack; and **horizontal RIGHT requires relocating the factory drain pan**, so which hand

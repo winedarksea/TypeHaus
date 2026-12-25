@@ -4,8 +4,7 @@
 its shower and tile splash. The old 78 × 28 bench, 20" foot deck, south reading platform and
 their 4-seat arithmetic are retired. Two full-depth decks now run along the west wall. The
 heater and window did not move. Dimensions are from finished liner faces, in inches;
-elevations are above the basement finished slab. Resolved clear box x 122½–210, y 9¼–90¾
-(`CLAUDE.md` says x from 121 5/8"; the resolved polygon starts at 122½"). The catalog is
+elevations are above the basement finished slab. Resolved clear box x 122½–210, y 9¼–90¾ The catalog is
 `plan/sauna_types.py`, editable placements `plan/sauna.py`.
 
 | Component | Length × depth | Top AFF | Resolved footprint (x; y) |
