@@ -98,6 +98,19 @@ def _fall_arrow(builder: SceneBuilder, tail, tip, layer: str) -> None:
                        scale=10.0, layer=layer))
 
 
+#: How far over grade a ground floor may stand; the floor above it is a storey higher.
+_GROUND_FLOOR_OVER_GRADE_M = 1.5
+
+
+def _ground_storeys(model: ResolvedModel) -> set[str]:
+    """Storeys with rooms at or below the ground floor: basements and the floor at grade."""
+    grade = model.plan.project.site.grade
+    limit = (grade.meters if grade else 0.0) + _GROUND_FLOOR_OVER_GRADE_M
+    roomed = {room.storey for room in model.rooms}
+    return {s.tag for s in model.plan.storeys
+            if s.tag in roomed and s.elevation.meters <= limit}
+
+
 def _emit_roofs_or_wall_footprints(builder: SceneBuilder, model: ResolvedModel) -> None:
     roofs_by_storey = {roof.storey for roof in model.roofs}
     for roof in model.roofs:
@@ -105,10 +118,10 @@ def _emit_roofs_or_wall_footprints(builder: SceneBuilder, model: ResolvedModel) 
                              layer="A-SITE-ROOF", lineweight=CUT, uid=roof.uid, tag=roof.tag))
         _label(builder, roof.uid, roof.tag, roof.footprint)
 
-    # A freestanding concrete garden can have no roof. The lowest wall loop provides its
-    # honest footprint, while roofed storeys avoid redundant wall outlines.
+    # A structure with no roof on its ground storeys shows their walls instead.
+    bare = _ground_storeys(model) - roofs_by_storey
     for wall in model.walls:
-        if wall.storey in roofs_by_storey or wall.storey not in {"basement", "main", "garage"}:
+        if wall.storey not in bare:
             continue
         builder.add(Polyline(points=(_in(wall.axis[0]), _in(wall.axis[1])), layer="A-SITE-WALL",
                              lineweight=CUT, uid=wall.uid, tag=wall.tag))

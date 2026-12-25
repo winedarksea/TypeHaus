@@ -406,3 +406,17 @@ def test_a_bed_with_no_ground_height_is_unknown_not_passed(catlin_model_ro) -> N
     found = bed_edge_drop(SimpleNamespace(model=model, plan=model.plan))
     assert [f.result for f in found] == [Result.UNKNOWN]
     assert bare[0].tag in found[0].message
+
+
+def test_the_ground_storey_is_found_by_elevation_not_by_name():
+    from types import SimpleNamespace as NS
+
+    from typehaus.emit.draw.siteplan import _ground_storeys
+    from typehaus.quantities import ft
+
+    levels = (("cellar", -9), ("ground", 0), ("chambers", 10), ("court", -9))
+    model = NS(
+        plan=NS(project=NS(site=NS(grade=ft(-2))),
+                storeys=[NS(tag=tag, elevation=ft(z)) for tag, z in levels]),
+        rooms=[NS(storey=tag) for tag in ("cellar", "ground", "chambers")])
+    assert _ground_storeys(model) == {"cellar", "ground"}
