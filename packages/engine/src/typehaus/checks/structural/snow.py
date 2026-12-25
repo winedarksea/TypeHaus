@@ -260,20 +260,23 @@ def rafter_span(ctx: CheckContext) -> list[Finding]:
             continue
         # R802.4.1's spans are horizontal projections, as above.
         span_ft = _horizontal_span_ft(ctx.model, roof, rafters)
-        column = _snow_column(ground)
+        read_at = load.table_ground_psf
+        counted = f"{ground:g} psf" + ("" if abs(read_at - ground) <= 1e-6 else
+                                       f" ({read_at:g} psf over unheated space)")
+        column = _snow_column(read_at)
         if column is None:
             out.append(_unknown(
                 cid, f"roof {roof.tag}: {profile} rafters at {spacing_in:.0f}\" o.c. span "
-                     f"{span_ft:.1f}', and the site's {ground:g} psf ground snow is past the "
+                     f"{span_ft:.1f}', and the site's ground snow, {counted}, is past the "
                      f"{_RAFTER_SNOW_COLUMNS_PSF[-1]:g} psf column, the heaviest of IRC Table "
                      "R802.4.1 held in this engine: a heavier column has not been transcribed",
                 (roof.tag,)))
             continue
         within = span_ft <= allowable + 1e-6
         # Read a column up, a pass holds; a miss says nothing of the site's own column.
-        up = column > ground + 1e-6
-        read = f"{column:.0f} psf, read for the site's {ground:g} psf" if up else \
-            f"{ground:.0f} psf"
+        up = column > read_at + 1e-6
+        read = f"{column:.0f} psf, read for the site's {counted}" if up else \
+            counted
         said = (f"roof {roof.tag} {profile} rafter span {span_ft:.1f}' (horizontal, "
                 f"between supports) {'is within' if within else 'exceeds'} the "
                 f"{allowable:.1f}' table limit at {spacing_in:.0f}\" o.c., SPF #2, Pg = {read}")
@@ -289,7 +292,7 @@ def rafter_span(ctx: CheckContext) -> list[Finding]:
 
 
 def _snow_column(ground_psf: float) -> float | None:
-    """The held column that covers the site's ground snow, or ``None`` past the last."""
+    """The held column that covers a ground snow, or ``None`` past the last."""
     return next((c for c in _RAFTER_SNOW_COLUMNS_PSF if ground_psf <= c + 1e-6), None)
 
 
@@ -300,7 +303,7 @@ def rafter_table_read(plan, model, roof) -> tuple[float, str] | None:
     ground, load = ground_snow_psf(plan), roof_load(plan, model, roof)
     if not rafters or ground is None or isinstance(load, str):
         return None
-    column = _snow_column(ground)
+    column = _snow_column(load.table_ground_psf)
     profile, spacing = rafters[0].profile, round(_spacing_in(roof, rafters), 1)
     span, limit = _horizontal_span_ft(model, roof, rafters), _RAFTER_SPAN_FT.get((profile, spacing))
     if limit is not None and column is None:

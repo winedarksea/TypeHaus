@@ -65,9 +65,15 @@ def test_a_header_carries_the_sites_snow(heated, ground, variable_plf) -> None:
     assert (load.dead_plf, load.snow_plf) == pytest.approx((105.0, variable_plf))
 
 
-@pytest.mark.parametrize(("ground", "held"), [(25.0, True), (50.0, False), (60.0, True)])
-def test_an_unheated_roof_is_graded_only_at_50_psf(monkeypatch, ground, held) -> None:
-    """The box is open, C_t 1.2: this read counts 1.0, so no answer may rest on it elsewhere."""
+@pytest.mark.parametrize(("ground", "result", "said", "snow_plf", "total_psf"), [
+    (25.0, Result.PASS, "read for the site's 25 psf (30 psf over unheated space)", 147.0, 36.0),
+    (45.0, Result.UNKNOWN, "past the 50 psf column", 264.6, 52.8),
+    (50.0, Result.PASS, "Pg = 50 psf", 245.0, 50.0),        # still C_t 1.0 there (#228)
+    (60.0, Result.UNKNOWN, "past the 50 psf column", 352.8, 65.4),
+])
+def test_an_unheated_roof_carries_its_own_thermal_factor(
+        monkeypatch, ground, result, said, snow_plf, total_psf) -> None:
+    """The box is open, C_t 1.2."""
     from typehaus.checks.structural.header_prescriptive import _wide_header_demand_psf
 
     monkeypatch.setitem(snow._RAFTER_SPAN_FT, ("2x10", 16.0), 14.1)
@@ -75,14 +81,11 @@ def test_an_unheated_roof_is_graded_only_at_50_psf(monkeypatch, ground, held) ->
     ctx = check_context(plan, profile=None)
     index, wall = LoadIndex.of(plan, model), model.wall("W-1")
     (rafter,) = snow.rafter_span(ctx)
+    assert rafter.result is result and said in rafter.message
     header = header_line_load(ctx, index, wall, index.condition(wall, 2.0, 3.0))
-    wide = _wide_header_demand_psf(ctx)        # cannot tell the roof: the plan's worst
-    if not held:
-        assert (rafter.result, header.snow_plf, wide) == (Result.PASS, pytest.approx(245.0), 50.0)
-        return
-    assert rafter.result is Result.UNKNOWN
-    for said in (rafter.message, header, wide):
-        assert "over unheated space" in said and f"the site's is {ground:g} psf" in said
+    assert header.snow_plf == pytest.approx(snow_plf)
+    # That read cannot tell the roof and takes the plan's worst, or a floor's 50 psf.
+    assert _wide_header_demand_psf(ctx) == pytest.approx(max(total_psf, 50.0))
 
 
 def _joist_house(monkeypatch, ground, load_psf):

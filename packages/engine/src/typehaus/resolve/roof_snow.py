@@ -1,10 +1,11 @@
 """Balanced flat-roof snow off the site's ground snow and the derived thermal boundary.
 
 :func:`roof_load` is the uniform load every rafter, ridge, header and beam read takes. It has
-C_e = C_t = I_s = 1.0 and no slope reduction, so an unheated roof is held to the one ground snow
-it was graded at before. ASCE 7-16 §7.3's minimum for a low-slope roof is not in this repository's
-notes, so it is neither applied nor cited; IRC R301.6's roof live load is the least a roof is
-graded at. Hand sums: ``tests/notes/roof_loads_by_ground_snow.md``.
+C_e = I_s = 1.0, the roof's own C_t and no slope reduction; at 50 psf ground snow C_t is still 1.0
+for every roof, until the owner rules on it (decision #228). ASCE 7-16 §7.3's minimum for a
+low-slope roof is not in this repository's notes, so it is neither applied nor cited; IRC R301.6's
+roof live load is the least a roof is graded at. Hand sums:
+``tests/notes/roof_loads_by_ground_snow.md``.
 """
 
 from __future__ import annotations
@@ -37,6 +38,8 @@ class RoofLoad:
     #: The flat-roof snow, or the roof live load where that is more.
     variable_psf: float
     words: str  # "S 35 psf"
+    #: The ground snow that puts this much on a heated roof: what a span table is read at.
+    table_ground_psf: float
 
     @property
     def symbol(self) -> str:
@@ -57,8 +60,8 @@ def ground_snow_psf(plan) -> float | None:
     return None if ground is None else float(ground)
 
 
-#: The one ground snow an unheated roof is graded at while C_t is held at 1.0 here.
-UNHEATED_GRADED_AT_PSF = 50.0
+#: At this one ground snow an unheated roof is still graded at C_t 1.0 (decision #228).
+UNHEATED_AS_HEATED_AT_PSF = 50.0
 
 
 def roof_load(plan, model: ResolvedModel, roof: ResolvedRoof | None = None) -> RoofLoad | str:
@@ -69,24 +72,21 @@ def roof_load(plan, model: ResolvedModel, roof: ResolvedRoof | None = None) -> R
     ground = ground_snow_psf(plan)
     if ground is None:
         return NO_GROUND_SNOW
-    if abs(ground - UNHEATED_GRADED_AT_PSF) > 1e-6:
-        for each in (model.roofs if roof is None else (roof,)):
-            c_t = roof_snow_thermal_factor(model, each)
-            if c_t > SNOW_CT_HEATED:
-                return (f"{each.tag} is over unheated space, so it holds more snow (thermal "
-                        f"factor {c_t:g}) than this read counts; such a roof is graded only at "
-                        f"{UNHEATED_GRADED_AT_PSF:g} psf ground snow, and the site's is "
-                        f"{ground:g} psf")
-    return roof_load_at(ground, SNOW_CT_HEATED)
+    if abs(ground - UNHEATED_AS_HEATED_AT_PSF) <= 1e-6:
+        return roof_load_at(ground, SNOW_CT_HEATED)
+    roofs = model.roofs if roof is None else (roof,)
+    return roof_load_at(ground, max((roof_snow_thermal_factor(model, each) for each in roofs),
+                                    default=SNOW_CT_HEATED))
 
 
 def roof_load_at(ground_psf: float, c_t: float) -> RoofLoad:
     """The flat-roof snow at a stated thermal factor, or the roof live load where that is more."""
-    snow = flat_roof_snow_psf(ground_psf, c_t)
+    snow, table = flat_roof_snow_psf(ground_psf, c_t), ground_psf * c_t
     if snow >= ROOF_LIVE_LOAD_PSF:
-        return RoofLoad(snow, f"S {snow:g} psf")
+        return RoofLoad(snow, f"S {snow:g} psf"
+                              + (f" at C_t {c_t:g}" if c_t != SNOW_CT_HEATED else ""), table)
     return RoofLoad(ROOF_LIVE_LOAD_PSF,
-                    f"L_r {ROOF_LIVE_LOAD_PSF:g} psf (IRC R301.6; the snow is {snow:g} psf)")
+                    f"L_r {ROOF_LIVE_LOAD_PSF:g} psf (IRC R301.6; the snow is {snow:g} psf)", table)
 
 
 def flat_roof_snow_psf(ground_psf: float, c_t: float) -> float:
