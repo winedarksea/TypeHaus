@@ -12,7 +12,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-from shapely.geometry import Polygon
+from shapely.geometry import Point, Polygon
 
 from typehaus.resolve.coatings import layer_depth_m
 from typehaus.resolve.framing.profiles import truss_chord_depth_m
@@ -48,6 +48,13 @@ def attic_floor_z(model: ResolvedModel, roof: ResolvedRoof) -> float | None:
     if spec is None or roof.bearing_z_m is None:
         return None
     return roof.bearing_z_m + truss_chord_depth_m(spec)
+
+
+def bare_chord_z(model: ResolvedModel, storey: str, xy: tuple[float, float]) -> float | None:
+    """The underside of a truss bottom chord over ``xy``: what a mount hangs on in a room with
+    no ceiling under it."""
+    return next((r.bearing_z_m for r in trussed_roofs(model, storey)
+                 if r.bearing_z_m is not None and Polygon(r.footprint).covers(Point(xy))), None)
 
 
 def attic_regions(model: ResolvedModel, storey: str) -> list[AtticRegion]:

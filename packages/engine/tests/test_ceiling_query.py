@@ -147,3 +147,10 @@ def test_a_box_goes_on_the_board_it_can_reach():
     model.floors.append(SimpleNamespace(tag="FS-LOFT", deck_outline=ring, deck_voids=(),
                                         members=(), deck_z0_m=ft(8.5).meters))
     assert _Stage(model, None)._face(_AT, ft(8).meters, "main", "RM-BED") is None
+
+
+def test_a_light_in_an_unlined_trussed_room_hangs_on_the_chord(starter_model):
+    """The starter's garage has no ceiling: its lights hang on the trusses' bottom chords."""
+    roof = next(r for r in starter_model.roofs if r.tag == "RF-GARAGE")
+    lights = [o for o in starter_model.canvas_objects if o.tag.startswith("ED-Garage-LT")]
+    assert lights and all(o.z_m == pytest.approx(roof.bearing_z_m) for o in lights)
