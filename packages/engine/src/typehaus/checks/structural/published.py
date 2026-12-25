@@ -69,11 +69,13 @@ def graded_against_published(
     throat_in: float | None = None,
     high_end: str | None = None,
     structure_width_ft: float | None = None,
+    lighter_spans_more: bool = False,
     fix: str | None = None,
 ) -> Finding:
     """One member, graded against the row authored on it. Always returns exactly one finding.
 
-    ``demand_psf`` is the derived load, or the reason there is none."""
+    ``demand_psf`` is the derived load, or the reason there is none. ``lighter_spans_more``: the
+    load is the site's snow, so a row for a heavier one says nothing of a span past its own."""
     if published is None:
         return structural_advisory(
             cid, f"{subject} spans {span_ft:.1f}' and no published table row is authored "
@@ -95,7 +97,16 @@ def graded_against_published(
                      "PublishedSpan, or delegate the member to an engineered design")
 
     allowable_ft = published.span.feet
-    if span_ft > allowable_ft + _TOLERANCE_FT:
+    past = span_ft > allowable_ft + _TOLERANCE_FT
+    if (past and lighter_spans_more and published.load_psf is not None
+            and published.load_psf > demand_psf + 0.01):
+        return structural_advisory(
+            cid, f"{subject} spans {span_ft:.2f}', past the {allowable_ft:.2f}' its published "
+                 f"row allows at {published.load_psf:g} psf; it carries {demand_psf:.0f} psf, and "
+                 f"the table may allow more at that load ({published.table}; "
+                 f"{published.source})", tags, Result.UNKNOWN, code=published.source,
+            fix_hint="author the table's row for the site's own load, or shorten the span")
+    if past:
         return structural_advisory(
             cid, f"{subject} spans {span_ft:.2f}', past the {allowable_ft:.2f}' its own "
                  f"published row allows ({published.table}; {published.source})",

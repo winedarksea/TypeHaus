@@ -111,3 +111,12 @@ def test_a_roof_row_that_states_no_load_is_believed_only_at_50_psf(
     if result is Result.UNKNOWN:
         assert "does not say what load it is for" in finding.message
         assert "load_psf" in finding.fix_hint
+
+
+@pytest.mark.parametrize(("load_psf", "result"), [(55.0, Result.UNKNOWN), (35.0, Result.FAIL)])
+def test_a_miss_on_a_heavier_roof_row_is_not_a_failure(
+        monkeypatch, heated, load_psf, result) -> None:
+    """At 25 psf ground snow the roof carries 35: a 55 psf row leaves a longer span open."""
+    finding = _joist_house(monkeypatch, 25.0, load_psf)(7)
+    assert finding.result is result
+    assert ("may allow more at that load" in finding.message) is (result is Result.UNKNOWN)

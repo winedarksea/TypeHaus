@@ -249,7 +249,7 @@ def rafter_span(ctx: CheckContext) -> list[Finding]:
                 cid, f"roof {roof.tag}, framed with {profile}",
                 (roof.tag,), _horizontal_run_ft(roof, rafters),
                 row, profile,
-                spacing_in=spacing_in, demand_psf=load.total_psf,
+                spacing_in=spacing_in, demand_psf=load.total_psf, lighter_spans_more=True,
                 high_end=_high_end(roof, rafters),
                 fix="author Roof.published_span with the manufacturer's span-table row for "
                     "this joist at this spacing, or leave the roof to an engineered design"))

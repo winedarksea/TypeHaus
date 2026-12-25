@@ -240,7 +240,8 @@ def test_a_row_that_stopped_describing_the_model_goes_unknown(catlin_model, edit
 
 
 def test_a_run_past_the_published_row_fails(catlin_model) -> None:
-    findings = _rafter_findings_with(catlin_model, edit={"span": ft(12)})
+    """The row at the site's own 50 psf: a row for a heavier load would be UNKNOWN."""
+    findings = _rafter_findings_with(catlin_model, edit={"span": ft(12), "load_psf": 50.0})
     house = next(f for f in findings if "RF-HOUSE" in f.element_tags)
     assert house.result is Result.FAIL
     assert "past the 12.00'" in house.message
