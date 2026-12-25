@@ -112,6 +112,25 @@ def test_every_field_block_over_a_door_header_laps_wood(offset_in):
                 if _lap(b, wall) <= 0 and not _on_a_horizontal(b, wall)]
 
 
+def test_a_block_over_a_flat_header_gets_the_one_cripple_it_needs():
+    """R602.7.4 leaves the head open: only a girt block there asks for wood."""
+    plan = girt_shell_plan(seated_in=36)
+    plan = plan.with_elements("main", tuple(
+        e.model_copy(update={"header_spec": "flat 2x6 nonbearing"}) if e.tag == "D-SEATED" else e
+        for e in plan.elements["main"]))
+    wall = resolve(plan)[0].wall("W-1b")
+    header = next(m for m in wall.members if m.category == "header")
+    lo, hi = _station(header, wall), _station(header, wall, 1)
+    over = [b for b in wall.members if b.category == "truss_block" and b.z0_m > header.z1_m
+            and lo < _station(b, wall) < hi and not _on_a_horizontal(b, wall)]
+    cripples = [m for m in wall.members if m.category == "cripple" and m.z0_m >= header.z1_m - 1e-9]
+    assert over and {round(_station(b, wall), 6) for b in over} == {
+        round(_station(m, wall), 6) for m in cripples}
+    assert len(cripples) == len({m.p0 for m in cripples})
+    plate = min(m.z0_m for m in wall.members if m.category == "plate" and m.z0_m > header.z1_m)
+    assert all((m.z0_m, m.z1_m) == (header.z1_m, plate) for m in cripples)
+
+
 @pytest.mark.parametrize("sill_in", [48, 30])
 def test_a_small_framed_sleeve_has_wood_behind_its_jamb_blocks(sill_in):
     """7" in a clear bay. The end blocks bear on the rough sill and the head nailer; a course

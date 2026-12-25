@@ -1,21 +1,25 @@
-"""Wood behind a girt jamb block beside a hole that cuts no stud.
+"""Wood behind the girt blocks round a hole whose own framing leaves bare sheathing.
 
-Such a hole (a duct sleeve) has a rough sill and a head nailer across its bay and no jacks.
-The jamb posts' end blocks bear on those two boards. A field course crossing the hole's
-height blocks the posts between them too, where the bay is bare sheathing: the framer closes
-the box with a short upright from the sill to the head, behind that block and nowhere else.
+* **Beside a hole that cuts no stud** (a duct sleeve) there is a rough sill and a head nailer
+  across the bay and no jacks. The jamb posts' end blocks bear on those two boards. A field
+  course crossing the hole's height blocks the posts between them too: a short upright from
+  sill to head closes the box behind that block and nowhere else (:func:`jamb_backing`).
+* **Over a flat header** (R602.7.4) the head is open, no cripples. A block of a course that
+  crosses it gets one cripple from the header to the plate (:func:`head_backing`).
 """
 
 from __future__ import annotations
 
 from collections.abc import Sequence
 
+from typehaus.resolve.framing.girt_support_spacing import is_flat_header
 from typehaus.resolve.framing.short_members import MIN_STUD_LINE_M
 from typehaus.resolve.framing.truss_common import BLOCK_CATEGORY, BandFrame
 from typehaus.resolve.geometry import add, scale
 from typehaus.resolve.model import FramedMember, ResolvedOpening
 
 _TOL = 1e-6
+_Uprights = Sequence[tuple[float, float, float]]
 
 
 def _rail(frame: BandFrame, opening: ResolvedOpening, category: str,
@@ -31,9 +35,20 @@ def _rail(frame: BandFrame, opening: ResolvedOpening, category: str,
     return None
 
 
+def _on_upright(frame: BandFrame, block: FramedMember, verticals: _Uprights) -> bool:
+    """Whether ``block`` covers the centreline of an upright at its height."""
+    return any(z0 < block.z1_m - _TOL and block.z0_m < z1 - _TOL
+               and abs(centre - frame.station_of(block)) <= block.length_m / 2.0 + _TOL
+               for centre, z0, z1 in verticals)
+
+
+def _jamb_blocks(pieces: list[FramedMember], index: int, side: str = "") -> list[FramedMember]:
+    return [m for m in pieces if m.category == BLOCK_CATEGORY
+            and f"-jamb-{index:03d}-{side}" in m.child_key]
+
+
 def jamb_backing(frame: BandFrame, opening: ResolvedOpening, index: int,
-                 pieces: list[FramedMember],
-                 verticals: Sequence[tuple[float, float, float]],
+                 pieces: list[FramedMember], verticals: _Uprights,
                  voids: Sequence[tuple[float, float, float, float]]) -> list[FramedMember]:
     """The uprights ``pieces`` (this opening's girt frame) need, at most one a side.
 
@@ -50,13 +65,9 @@ def jamb_backing(frame: BandFrame, opening: ResolvedOpening, index: int,
         return []
     out: list[FramedMember] = []
     for side in (0, 1):
-        blocks = [m for m in pieces if m.category == BLOCK_CATEGORY
-                  and f"-jamb-{index:03d}-{side}-" in m.child_key
-                  and z_sill < (m.z0_m + m.z1_m) / 2.0 < z_head]
-        bare = [b for b in blocks if not any(
-            z0 < b.z1_m - _TOL and b.z0_m < z1 - _TOL
-            and abs(centre - frame.station_of(b)) <= b.length_m / 2.0 + _TOL
-            for centre, z0, z1 in verticals)]
+        bare = [b for b in _jamb_blocks(pieces, index, f"{side}-")
+                if z_sill < (b.z0_m + b.z1_m) / 2.0 < z_head
+                and not _on_upright(frame, b, verticals)]
         if not bare:
             continue
         station, half = frame.station_of(bare[0]), (sill.z1_m - sill.z0_m) / 2.0
@@ -72,3 +83,28 @@ def jamb_backing(frame: BandFrame, opening: ResolvedOpening, index: int,
             point, point, z_sill, z_head, z_head - z_sill, orient=frame.direction,
             material=sill.material))
     return out
+
+
+def head_backing(frame: BandFrame, blocks: list[FramedMember],
+                 verticals: _Uprights) -> list[FramedMember]:
+    """One cripple behind each block that stands over a flat header on bare sheathing."""
+    rails = [m for m in frame.wall.members
+             if m.category in ("header", "plate", "blocking") and m.p0 != m.p1]
+    out: dict[tuple[str, float], FramedMember] = {}
+    for block in blocks:
+        station = frame.station_of(block)
+        here = [m for m in rails
+                if 0.0 < station - frame.station_of(m) < m.length_m]
+        header = next((m for m in here if is_flat_header(m) and m.z1_m <= block.z0_m), None)
+        if header is None or _on_upright(frame, block, verticals):
+            continue
+        top = min((m.z0_m for m in here if m.z0_m >= header.z1_m - _TOL), default=0.0)
+        if block.z1_m > top or top - header.z1_m < MIN_STUD_LINE_M:
+            continue
+        point = add(header.p0, scale(frame.direction, station - frame.station_of(header)))
+        key = header.child_key.removeprefix("header-"), round(station, 6)
+        out.setdefault(key, FramedMember(
+            frame.wall.uid, f"cripple-girt-{key[0]}-{len(out):02d}", "cripple", header.profile,
+            point, point, header.z1_m, top, top - header.z1_m, orient=frame.direction,
+            material=header.material, opening_tag=header.opening_tag))
+    return list(out.values())

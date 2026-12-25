@@ -1,7 +1,9 @@
 """Complete girt support after opening packs move blocks off their usual stud grid."""
 
+import math
 from collections.abc import Callable, Iterable
 
+from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.model import FramedMember
 
 _SPACING_TOLERANCE_M = 1e-9
@@ -9,11 +11,18 @@ _SPACING_TOLERANCE_M = 1e-9
 _RAILS = frozenset({"plate", "raked_plate", "header", "sill", "blocking"})
 
 
+def is_flat_header(member: FramedMember) -> bool:
+    """The R602.7.4 head: a 2x laid on its face, with no cripples over it."""
+    return (member.category == "header"
+            and member.z1_m - member.z0_m <= cross_section(member.profile).width_m + 1e-6)
+
+
 def rail_reader(members: Iterable[FramedMember], station_of: Callable[[FramedMember], float],
                 face: float, posts: Iterable[tuple[float, float]] = (),
                 ) -> Callable[[float, float], bool]:
     """``(station, z0) -> bool``: whether a rail, raked or level, is behind a block there, or
-    one of the ``posts`` (``(centre, half)``) that stand in the wall for its whole height."""
+    one of the ``posts`` (``(centre, half)``) that stand in the wall for its whole height.
+    A block over a flat header counts: it gets its own cripple (``head_backing``)."""
     posts = tuple(posts)
     rails = []
     for m in members:
@@ -21,7 +30,8 @@ def rail_reader(members: Iterable[FramedMember], station_of: Callable[[FramedMem
             lo = station_of(m)
             run = ((m.p1[0] - m.p0[0]) ** 2 + (m.p1[1] - m.p0[1]) ** 2) ** 0.5
             rise = 0.0 if m.z0_end_m is None else m.z0_end_m - m.z0_m
-            rails.append((lo, lo + run, m.z0_m, m.z1_m, rise / run))
+            top = math.inf if is_flat_header(m) else m.z1_m
+            rails.append((lo, lo + run, m.z0_m, top, rise / run))
 
     def behind(station: float, z0: float) -> bool:
         return any(abs(station - c) <= half for c, half in posts) or any(
