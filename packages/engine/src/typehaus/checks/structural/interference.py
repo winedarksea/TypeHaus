@@ -31,7 +31,7 @@ from typehaus.checks.structural._rafter_seat import (
     seat_findings,
     wall_readings,
 )
-from typehaus.findings import Finding, Result, Severity
+from typehaus.findings import Finding, Result, Severity, not_applicable, passed
 from typehaus.model.layer_functions import values_where
 from typehaus.quantities import inch
 from typehaus.resolve.framing.truss_wall import TRUSS_CATEGORIES
@@ -408,7 +408,7 @@ def member_interference(ctx: CheckContext) -> list[Finding]:
     seats: dict = {}  # failed roof seats, worst per (roof, wall) — see _rafter_seat
 
     if len(candidates) < 2:
-        return []
+        return [not_applicable("structural.member_interference", "fewer than two wood members")]
 
     polys = [c.poly for c in candidates]
     tree = STRtree(polys)
@@ -496,5 +496,5 @@ def member_interference(ctx: CheckContext) -> list[Finding]:
                 result=Result.FAIL,
             ))
     out.extend(seat_findings(ctx, seats, "structural.member_interference"))
-    return out
+    return out or [passed("structural.member_interference", f"{len(candidates)} members clear")]
 

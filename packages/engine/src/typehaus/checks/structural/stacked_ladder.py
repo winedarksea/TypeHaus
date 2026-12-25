@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from typehaus.checks._authoring import structural_advisory as _advisory
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.findings import Finding, Result
+from typehaus.findings import Finding, Result, not_applicable
 
 _CID = "structural.stacked_line_ladder"
 _IN = 0.0254
@@ -54,4 +54,5 @@ def stacked_line_ladder(ctx: CheckContext) -> list[Finding]:
                  "the line load")))
             continue
         out.append(_advisory(_CID, f"{what}: {held}; {spacing}", tags, Result.PASS))
-    return out
+    return out or [not_applicable(_CID, "no indoor wall that a floor must carry stands over "
+                                  "another along its joists")]

@@ -180,7 +180,7 @@ def deck_joist_span(ctx: CheckContext) -> list[Finding]:
     and authored species row, gated on the house's design snow where it authors one."""
     decks = _decks(ctx)
     if not decks:
-        return []  # no exterior deck — R507 does not apply; not an unknown
+        return [not_applicable("structural.deck_joist_span", _NO_DECK)]
     prefs = getattr(ctx, "preferences", None)
     snow = getattr(getattr(prefs, "structural", None), "deck_snow_psf", None)
     out: list[Finding] = []
@@ -242,7 +242,7 @@ def deck_joist_cantilever(ctx: CheckContext) -> list[Finding]:
     """
     decks = _decks(ctx)
     if not decks:
-        return []  # no exterior deck — R507 does not apply
+        return [not_applicable("structural.deck_joist_cantilever", _NO_DECK)]
     out: list[Finding] = []
     for deck in decks:
         start_ft, end_ft = deck.cantilevers_ft
@@ -271,7 +271,7 @@ def deck_joist_cantilever(ctx: CheckContext) -> list[Finding]:
                 f"{allowable:.2f}' IRC R507.6.1 limit (a quarter of the {span_ft:.2f}' "
                 f"back span)", (deck.tag,), Result.PASS,
             ))
-    return out
+    return out or [not_applicable("structural.deck_joist_cantilever", "no deck joist overhangs")]
 
 
 @check(Tier.STRUCTURAL, "structural.deck_beam_cantilever")
@@ -288,7 +288,7 @@ def deck_beam_cantilever(ctx: CheckContext) -> list[Finding]:
     """
     decks = _decks(ctx)
     if not decks:
-        return []  # no exterior deck — R507 does not apply
+        return [not_applicable("structural.deck_beam_cantilever", _NO_DECK)]
     out: list[Finding] = []
     seen: set[str] = set()
     for deck in decks:
@@ -330,7 +330,7 @@ def deck_beam_cantilever(ctx: CheckContext) -> list[Finding]:
                 fix_hint=None if passing else
                 "post the tip, or move the end bearing out under the overhang",
             ))
-    return out
+    return out or [not_applicable("structural.deck_beam_cantilever", "no deck beam overhangs")]
 
 
 def _deck_beams(ctx: CheckContext, deck: _Deck) -> list[Beam]:
@@ -1153,7 +1153,7 @@ def deck_guard(ctx: CheckContext) -> list[Finding]:
     and that guard has to be at least 36" tall."""
     decks = _decks(ctx)
     if not decks:
-        return []  # no exterior deck — R507 does not apply
+        return [not_applicable("structural.deck_guard", _NO_DECK)]
     grade = ctx.plan.project.site.grade
     if grade is None:
         return [_unknown("structural.deck_guard",

@@ -22,7 +22,7 @@ from typehaus.checks._authoring import structural_advisory as _advisory
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.checks.structural.published import graded_against_published
 from typehaus.checks.structural.stair_stringer_ends import LSC_CODE, flight_ends
-from typehaus.findings import Finding, Result
+from typehaus.findings import Finding, Result, not_applicable
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.model import FramedMember, ResolvedStair
@@ -173,7 +173,7 @@ def stair_tread_span(ctx: CheckContext) -> list[Finding]:
                     Result.PASS, fix_hint="add a stringer: Stair.stringer_spacing"))
             else:
                 out.append(_advisory(TREAD_SPAN_ID, subject, (stair.tag,), Result.PASS))
-    return out
+    return out or [not_applicable(TREAD_SPAN_ID, "no flight stands on two or more stringers")]
 
 
 __all__ = ["CHECK_ID", "TREAD_SPAN_ID", "stair_stringer", "stair_tread_span"]

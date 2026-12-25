@@ -41,8 +41,8 @@ a position that does not exist.
 
 from __future__ import annotations
 
+from typehaus.checks._authoring import not_applicable, passed, unknown
 from typehaus.checks._authoring import structural_advisory as _advisory
-from typehaus.checks._authoring import unknown
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.checks.structural._stud_grid import (
     feasible_stations,
@@ -103,6 +103,7 @@ def door_framing_module(ctx: CheckContext) -> list[Finding]:
 
     rules = ctx.preferences.framing
     out: list[Finding] = []
+    read = 0
     for opening in ctx.model.openings:
         if not opening.framing_required:
             continue
@@ -120,6 +121,7 @@ def door_framing_module(ctx: CheckContext) -> list[Finding]:
         framing = structure_framing(ctx.plan.library.resolve_assembly(wall.assembly))
         if framing is None:
             continue  # concrete / masonry openings consume no stud bays
+        read += 1
         module_in = wall_module(framing, rules.module_in)
         spacing = module_in * _IN_M
         stud_m = member_actual(framing.member)[0] * _IN_M
@@ -184,4 +186,9 @@ def door_framing_module(ctx: CheckContext) -> list[Finding]:
                       f"{(station - opening.width_m / 2) / _IN_M:.2f}\" (centre {centre_in:.1f}"
                       f"\" -> {station / _IN_M:.1f}\")"),
         ))
-    return out
+    if out:
+        return out
+    if read:
+        return [passed(_CID, f"{read} door(s) and cased openings each cut the fewest studs their "
+                       "width allows")]
+    return [not_applicable(_CID, "no door or cased opening is framed in a stud wall")]

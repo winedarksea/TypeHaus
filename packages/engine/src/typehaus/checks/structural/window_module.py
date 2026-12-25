@@ -9,6 +9,7 @@ for the four catlin doors it would falsely accuse.
 
 from __future__ import annotations
 
+from typehaus.checks._authoring import not_applicable, passed
 from typehaus.checks._authoring import structural_advisory as _advisory
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.checks.structural._stud_grid import (
@@ -73,6 +74,7 @@ def window_framing_module(ctx: CheckContext) -> list[Finding]:
     rules = ctx.preferences.framing
     tolerance = 0.125 * 0.0254
     out: list[Finding] = []
+    read = 0
     for opening in ctx.model.openings:
         if opening.is_door or opening.type_ref is None:
             continue
@@ -88,6 +90,7 @@ def window_framing_module(ctx: CheckContext) -> list[Finding]:
         framing = structure_framing(assembly)
         if framing is None:
             continue  # concrete / masonry openings do not consume stud bays
+        read += 1
         # The module the wall is FRAMED on, which halves on a staggered partition — see
         # _stud_grid.wall_module. Reading straight off ``framing.spacing`` disagrees with
         # the solver by a factor of two on a staggered wall.
@@ -152,4 +155,10 @@ def window_framing_module(ctx: CheckContext) -> list[Finding]:
                           f"interrupts {module.minimum_interrupted} stud(s)"
                           f"{header_free_hint}. {hint_tail}"),
             ))
-    return out
+    if out:
+        return out
+    if read:
+        return [passed("structural.window_framing_module",
+                       f"{read} window(s) stand on their walls' framing module")]
+    return [not_applicable("structural.window_framing_module",
+                           "no window is framed in a stud wall")]

@@ -20,7 +20,7 @@ from typehaus.resolve.framing.footprint import member_footprint
 from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.model import FramedMember
 from typehaus.source import load_plan
-from _helpers import CATLIN as CATLIN_DIR
+from _helpers import CATLIN as CATLIN_DIR, failed_findings
 
 
 _DECK_PREFIXES = ("SGFS", "BM-SG", "FS-SG", "PT-SG")
@@ -234,17 +234,18 @@ def test_stair_past_a_rough_opening_sill_is_not_a_clash():
     from typehaus.checks.structural.interference import _STAIR_SUPPORT
 
     assert "sill" in _STAIR_SUPPORT
-    assert not member_interference(_stair_beside_wall_member("sill"))
+    assert not failed_findings(member_interference(_stair_beside_wall_member("sill")))
     # Same geometry, same wall: the neighbouring stud and header were always cleared, so
     # the sill was the odd one out rather than the fixture being too permissive.
     for cleared in ("stud", "header", "king"):
-        assert not member_interference(_stair_beside_wall_member(cleared)), cleared
+        found = member_interference(_stair_beside_wall_member(cleared))
+        assert not failed_findings(found), cleared
 
 
 def test_a_stringer_buried_in_a_beam_is_still_a_clash():
     """The ``sill`` clearance must not neuter the rule: a stringer sharing volume with a
     beam is a genuine elevation bug and still reports."""
-    assert member_interference(_stair_beside_wall_member("beam"))
+    assert failed_findings(member_interference(_stair_beside_wall_member("beam")))
 
 
 def test_check_still_flags_a_genuine_overlap():
@@ -259,7 +260,7 @@ def test_check_still_flags_a_genuine_overlap():
     model = SimpleNamespace(all_members=lambda: [a, b], solids=(), junctions=())
     prefs = SimpleNamespace(framing=SimpleNamespace(interference_tolerance_in=0.25))
     ctx = SimpleNamespace(model=model, preferences=prefs)
-    assert member_interference(ctx)
+    assert failed_findings(member_interference(ctx))
 
 
 def test_a_jamb_pack_in_a_corner_pack_is_a_clash_even_at_the_junction():
@@ -278,8 +279,8 @@ def test_a_jamb_pack_in_a_corner_pack_is_a_clash_even_at_the_junction():
         prefs = SimpleNamespace(framing=SimpleNamespace(interference_tolerance_in=0.25))
         return SimpleNamespace(model=model, preferences=prefs)
 
-    assert member_interference(ctx("king"))
-    assert not member_interference(ctx("stud"))
+    assert failed_findings(member_interference(ctx("king")))
+    assert not failed_findings(member_interference(ctx("stud")))
 
 
 def _flush_candidates(joist_kind: str):

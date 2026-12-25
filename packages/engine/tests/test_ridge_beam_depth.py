@@ -48,7 +48,7 @@ def _reprofile(model, profile: str):
 
 def test_a_bearing_seat_is_graded_on_its_bearing_not_its_depth(catlin_model_ro) -> None:
     """2-3/4" a side on the 5-1/2" plate (TJ-4000 R14W; notes/roof_rafter_span_read.md)."""
-    assert _findings(catlin_model_ro) == []
+    assert [f.result for f in _findings(catlin_model_ro)] == [Result.NOT_APPLICABLE]
     found = ridge_bearing(check_context(model=catlin_model_ro))
     assert [f.result for f in found] == [Result.PASS]
     assert "bear 2.75\"" in found[0].message

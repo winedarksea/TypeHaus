@@ -588,7 +588,7 @@ def uplift_capacity_items(ctx: CheckContext) -> list[Finding]:
             continue
 
         out.extend(_published_uplift_findings(ctx, roof, _authored_uplift(ctx, roof.tag)))
-    return out
+    return out or [_advisory_unknown("UNKNOWN — no roof resolves", ())]
 
 
 def _authored_uplift(ctx: CheckContext, tag: str) -> tuple:
