@@ -473,10 +473,10 @@ def corner_style_matches_preference(ctx: CheckContext) -> list[Finding]:
                 out.append(_advisory(
                     "structural.corner_style_matches_preference",
                     f"{wall_tag} {endpoint}: built {built} supplemental corner stud(s), "
-                    f"preferences.toml declares corner = {rules.corner!r} "
-                    f"({expected} expected)",
+                    f"{expected} expected at the house's {rules.corner!r} corner (preferences.toml "
+                    "[framing] corner, or its default)",
                     (wall_tag,), Result.FAIL,
-                    fix_hint="match the declared style to what is built: update "
+                    fix_hint="match the preference to what is built: state "
                              "preferences.toml's [framing] corner, or the assembly's "
                              "FramingSpec.corner_style / this end's corner_style_"
                              f"{endpoint}",
@@ -485,7 +485,7 @@ def corner_style_matches_preference(ctx: CheckContext) -> list[Finding]:
         return out
     if read:
         return [passed("structural.corner_style_matches_preference",
-                       f"{read} wall end(s) build the {rules.corner} corner declared")]
+                       f"{read} wall end(s) build the house's {rules.corner} corner")]
     return [none_found("structural.corner_style_matches_preference", ctx.model.walls,
                        "no wall is drawn",
                        f"no stud wall that turns a corner declares {rules.corner}")]

@@ -5,8 +5,9 @@ together with a clear gap narrower than a tie's slot (its width and 1/8" each si
 pack: no tie fits between them, so the pack is tied on its two outer faces (C-C-2026 p. 310
 fn. 1 allows angles on each side of a joist 3" thick or more; each outer tie here nails a
 different ply, and every pack is wider than 3"). The outermost tied member at each side
-owns that face's tie; a lone member takes the first clear side. Each tie names the framing
-over its flat leaf, so a blocked tie is reported, never drawn through wood.
+owns that face's tie; a lone member takes the first clear side with a sill under it, so the
+end joist at a corner ties inboard. Each tie names the framing over its flat leaf, so a
+blocked tie is reported, never drawn through wood.
 """
 
 from __future__ import annotations
@@ -68,11 +69,18 @@ def _blocked(floors, spot, z_m) -> tuple:
     return tuple(sorted(set(out)))
 
 
-def sill_pack(member, point, floor, floors, dims, tied=frozenset({"joist"})) -> SillPack:
+def _on_sill(spot, z_m, sills) -> bool:
+    """Is the leaf's middle over a sill whose top is at ``z_m``?"""
+    return any(abs(top - z_m) <= _Z_TOL_M and outline.contains(spot.centroid)
+               for _z0, top, outline in sills)
+
+
+def sill_pack(member, point, floor, floors, dims, tied=frozenset({"joist"}),
+              sills=()) -> SillPack:
     """The ties ``member``'s end at ``point`` owns, and the pack it stands in.
 
     An I-joist or LSL end ties on its end rim's inboard face; a truss or sawn end on its
-    own side face (``floor`` holds the rim)."""
+    own side face (``floor`` holds the rim). ``sills`` is ``wall_top.sill_returns``."""
     from typehaus.planmath import distance_point_to_segment
     from typehaus.resolve.connector_geometry.plate_angle import footprint
     from typehaus.resolve.framing.profiles import cross_section
@@ -141,8 +149,9 @@ def sill_pack(member, point, floor, floors, dims, tied=frozenset({"joist"})) -> 
         return SillTie(side, centre, inward, _blocked(floors, spot, member.z0_m))
 
     if len(pack) == 1:  # a lone member: the first clear side
-        options = [tie(-1.0), tie(1.0)]
-        ties = (next((t for t in options if not t.blocked_by), options[0]),)
+        clear = [t for t in (tie(-1.0), tie(1.0)) if not t.blocked_by] or [tie(-1.0)]
+        ties = (next((t for t in clear if _on_sill(
+            footprint(t.centre, t.inward, dims), member.z0_m, sills)), clear[0]),)
     else:
         ties = tuple(tie(side) for side in sides)
     across = 0 if abs(a[0]) >= abs(a[1]) else 1

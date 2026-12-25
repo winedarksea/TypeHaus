@@ -6,6 +6,7 @@ Free of libcst at import time: the in-browser engine reaches this through ``load
 from __future__ import annotations
 
 import ast
+import enum
 import traceback
 from pathlib import Path
 
@@ -56,7 +57,8 @@ def import_error_finding(house_dir: Path, exc: BaseException) -> Finding:
     location = house_location(house_dir, exc) or SourceLoc(file="plan/manifest.py", line=1)
     if isinstance(exc, SyntaxError):
         return syntax_finding(location.file, location.line, exc.msg)
-    detail = f"the plan called sys.exit({exc.code!r})" if isinstance(exc, SystemExit) else exc
+    detail = f"the plan called sys.exit({exc.code!r})" if isinstance(exc, SystemExit) else (
+        _enum_miss(exc) or exc)
     return Finding(
         severity=Severity.ERROR,
         check_id="loader.import_error",
@@ -64,6 +66,15 @@ def import_error_finding(house_dir: Path, exc: BaseException) -> Finding:
         source_loc=location,
         fix_hint=_import_error_hint(exc),
     )
+
+
+def _enum_miss(exc: BaseException) -> str | None:
+    """``Occupancy.HALL``: Python says only "HALL", so name the enum and list its members."""
+    owner = getattr(exc, "obj", None)
+    if not (isinstance(exc, AttributeError) and isinstance(owner, enum.EnumMeta)):
+        return None
+    return (f"{owner.__name__} has no member {exc.name}; its members are "
+            f"{', '.join(owner.__members__)}")
 
 
 def _import_error_hint(exc: BaseException) -> str | None:

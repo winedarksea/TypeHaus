@@ -23,6 +23,7 @@ the records in `hardware/hanger_dimensions.py` include the additional published 
 | IUS2.56/11.88 | 2-5/8 | 11-7/8 | B 2 | 18 | 154, 159 |
 | LSSR1.81Z | 1-13/16 | 8-15/16 | A 4-1/8 | 18 | 176–178 |
 | LSSR2.37Z | 2-3/8 | 8-15/16 | A 4-1/8 | 18 | 176–178 |
+| LRU26Z / LRU28Z / LRU210Z / LRU212Z | 1-9/16 | 5-1/4 / 6-15/16 / 8-3/16 / 10-11/16 | B 1-15/16 | 18 | 126–127 |
 | THA422 | 3-5/8 | 22 stock | C 7-7/8 | 16 | 212–214 |
 | LSCZ | 1-1/2 strip | 11-1/16 developed | 6-3/4 stringer leaf | 18 | 320 |
 
@@ -47,7 +48,7 @@ ends at H minus sheet thickness. W is the free space between the cheeks.
 HU and LUS have outward face wings. HUC and HUCQ turn those wings into the opening,
 behind the carried member. IUS has waisted cheeks and short tabs over the header.
 LSSR mounting wings remain upright; its separate seat follows the signed outward
-pitch, with seat-top points on z=y tan(pitch). LSC has one side flange and a support
+pitch, with seat-top points on z=y tan(pitch). LRUZ is drawn with the same body. LSC has one side flange and a support
 leaf that stays upright when its stringer leaf slopes.
 
 THA422's H=22 in describes developed strap stock. When the caller supplies a carried

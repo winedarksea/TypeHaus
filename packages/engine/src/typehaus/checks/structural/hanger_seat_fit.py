@@ -32,6 +32,11 @@ LOOSE_IN = 1 / 8
 _FLOAT_IN = 1e-6
 
 
+_FIX_AUTHORED = "set Connector.size to the hanger sized for the member's own width"
+_FIX_DERIVED = ("the engine picks this hanger by the member's profile, and no row under "
+                "library/hardware names it in StructuralHardware.fits_nominal: add the maker's row "
+                "there, or frame with a member that has one")
+
 _Hanger = tuple[str, str, float | None, float | None, tuple[str, ...]]
 
 
@@ -106,8 +111,7 @@ def hanger_seat_fit(ctx: CheckContext) -> list[Finding]:
                      f"{width:.4g}\" member it carries by {abs(slop):.4g}\" (allowed "
                      f"-{TIGHT_IN:.4g}\" / +{LOOSE_IN:.4g}\")"),
             element_tags=tags,
-            fix_hint="name the hanger sized for the member's own width (the catalog's "
-                     "joist-size row), or change the member"))
+            fix_hint=_FIX_AUTHORED if label == tags[0] else _FIX_DERIVED))
     if fit:
         out.append(Finding(
             severity=Severity.WARN, check_id=_CHECK_ID, result=Result.PASS,

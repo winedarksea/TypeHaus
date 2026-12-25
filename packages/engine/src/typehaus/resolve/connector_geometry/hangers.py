@@ -17,6 +17,7 @@ from typehaus.hardware.hanger_dimensions import (
     IUS_DIMENSIONS,
     IUS_FLANGE_WIDTHS,
     IUS_HEIGHTS,
+    LRU_DIMENSIONS,
     LSSR_DIMENSIONS,
     LUC_DIMENSIONS,
     LUS_DIMENSIONS,
@@ -254,6 +255,8 @@ def _selected(part: str, member_width_in: float | None, member_depth_in: float |
                       if member_width_in <= dims.clear_width_in), "")
     if model in LSSR_DIMENSIONS:
         return "lssr", LSSR_DIMENSIONS[model]
+    if model in LRU_DIMENSIONS:  # a hinged sloped seat too, drawn as the LSSR's
+        return "lssr", LRU_DIMENSIONS[model]
     if model == "IUS":
         model = _ius_model(member_width_in, member_depth_in) or ""
     if model in IUS_DIMENSIONS:

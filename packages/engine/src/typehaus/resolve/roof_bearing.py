@@ -121,6 +121,22 @@ def roof_bearing(model: ResolvedModel, tag: str) -> RoofBearing | None:
                        (-half_width, half_width))
 
 
+def bearing_gap(model: ResolvedModel, tag: str) -> str:
+    """Why :func:`roof_bearing` gave ``None`` for ``tag``, naming the field to author."""
+    beam = model.plan.by_tag(tag)
+    if beam is None:
+        return f"{tag} names no wall or beam in the plan"
+    if not isinstance(beam, Beam):
+        return f"{tag} is a {beam.element_kind}, and a roof bears on a wall or a Beam"
+    if _beam_axis(model, beam) is None:
+        return (f"beam {tag}'s start_node {beam.start_node} and end_node {beam.end_node} are not "
+                "two nodes of one storey")
+    if beam.top_elevation is None:
+        return (f"beam {tag} states no top_elevation (absolute, not storey-relative), so the "
+                "roof has no height to sit at")
+    return f"beam {tag}'s roof_bearing_insets are negative or leave no length to bear on"
+
+
 def roof_bearings(model: ResolvedModel, refs: tuple[str, ...]) -> list[RoofBearing | None]:
     """Every ref in order, ``None`` where one does not resolve — so a caller can name it."""
     return [roof_bearing(model, tag) for tag in refs]
