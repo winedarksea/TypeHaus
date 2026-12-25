@@ -73,3 +73,20 @@ def test_a_missing_enum_member_names_its_enum_and_the_members_there_are(tmp_path
     message = import_error_finding(tmp_path, caught.value).message
     assert "Occupancy has no member HALL; its members are BEDROOM" in message
     assert "HALLWAY" in message
+
+
+@pytest.mark.parametrize(("build", "said"), [
+    (lambda m: m.FloorOpening(uid="FO00000001", tag="FO-1"),
+     "FloorOpening FO-1 is missing outline"),
+    (lambda m: m.Equipment(tag="EQ-1", kind="other", name="Fan"),
+     "Equipment EQ-1 is missing footprint; has no field name"),
+    (lambda m: m.FloorOpening(tag="FO-1", outline=5), "FloorOpening outline: "),
+])
+def test_an_element_that_does_not_load_names_the_field(tmp_path: Path, build, said) -> None:
+    import typehaus.model
+    from typehaus.source.load_errors import import_error_finding
+
+    with pytest.raises(ValueError) as caught:
+        build(typehaus.model)
+    message = import_error_finding(tmp_path, caught.value).message
+    assert message.startswith(f"error importing plan: {said}") and "\n" not in message

@@ -10,6 +10,8 @@ import enum
 import traceback
 from pathlib import Path
 
+from pydantic import ValidationError
+
 from typehaus.findings import Finding, Severity, SourceLoc
 
 
@@ -58,7 +60,7 @@ def import_error_finding(house_dir: Path, exc: BaseException) -> Finding:
     if isinstance(exc, SyntaxError):
         return syntax_finding(location.file, location.line, exc.msg)
     detail = f"the plan called sys.exit({exc.code!r})" if isinstance(exc, SystemExit) else (
-        _enum_miss(exc) or exc)
+        _enum_miss(exc) or _field_errors(exc) or exc)
     return Finding(
         severity=Severity.ERROR,
         check_id="loader.import_error",
@@ -75,6 +77,32 @@ def _enum_miss(exc: BaseException) -> str | None:
         return None
     return (f"{owner.__name__} has no member {exc.name}; its members are "
             f"{', '.join(owner.__members__)}")
+
+
+def _field_errors(exc: BaseException) -> str | None:
+    """``VentRun(tag="VT-1")``: pydantic puts each field on a line of its own under a count, so
+    say in one line which element lacks which fields. ``None`` for a bare element in a tuple,
+    whose rows ``_import_error_hint`` explains."""
+    if not isinstance(exc, ValidationError):
+        return None
+    rows = exc.errors()
+    if all(row["type"] == "model_type" for row in rows):
+        return None
+    named = {kind: [".".join(map(str, row["loc"])) for row in rows if row["type"] == kind]
+             for kind in ("missing", "extra_forbidden")}
+    said = []
+    if named["missing"]:
+        said.append(f"is missing {', '.join(named['missing'])}")
+    if named["extra_forbidden"]:
+        said.append(f"has no field {', '.join(named['extra_forbidden'])}")
+    for row in rows:
+        if row["type"] not in named:
+            where = ".".join(map(str, row["loc"]))
+            words = row["msg"].removeprefix("Value error, ")
+            said.append(f"{where}: {words}, got {row['input']!r:.60}" if where else words)
+    tag = next((row["input"].get("tag") for row in rows if len(row["loc"]) == 1
+                and row["type"] == "missing" and isinstance(row["input"], dict)), None)
+    return f"{exc.title}{f' {tag}' if tag else ''} {'; '.join(said)}"
 
 
 def _import_error_hint(exc: BaseException) -> str | None:
