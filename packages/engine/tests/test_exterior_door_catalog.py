@@ -10,12 +10,14 @@ from typehaus.engineering.exterior_door_support import (
     cantilever_support_report,
     foam_bed_support_report,
 )
+from typehaus.library.exterior_doors import SILL_PARTS_SURESILL_ENDURA
 from typehaus.resolve.doorway import doorway_json
 from typehaus.resolve.doorway_heights import installed_threshold_elevation
 from typehaus.resolve.exterior_door_boundary import (
     ExteriorDoorBoundaryError,
     exterior_door_boundary,
 )
+from typehaus.resolve.exterior_door_catalog import unsourced_parts
 from typehaus.resolve.geometry import opening_center, wall_frame
 from typehaus.resolve.geometry_walls import layer_solids
 
@@ -41,6 +43,14 @@ def test_capacities_need_evidence_and_schematic_cannot_overlay_catalog():
         _catalog(sill_outline_m=())
     with pytest.raises(ValueError, match="reference, source"):
         _catalog(sill_extender_depth=inch(1.1875))
+
+
+def test_a_door_that_names_no_products_claims_none():
+    bare = _catalog(independent_landing_flashing=True)
+    assert unsourced_parts(bare) == (
+        "sill pan", "approach board", "head flashing", "end transition", "bolt receiver")
+    assert unsourced_parts(
+        _catalog(independent_landing_flashing=True, **SILL_PARTS_SURESILL_ENDURA)) == ()
 
 
 def test_member_pass_does_not_verify_missing_connection():
@@ -318,16 +328,16 @@ def test_flashing_selection_and_dimensions_are_independent_of_support(catlin_mod
 
     assert any(s.name == "flashing-end-house-adapter--1"
                for s in sections(support_kind="concrete_cantilever"))
-    # D-S-BALCONY takes no stock HeadFlash since 2026-11-18 (the kit's head drip only).
+    # D-S-BALCONY takes no stock head flashing since 2026-11-18 (the kit's head drip only).
     assert len(sections(stock_head_flashing=True, independent_landing_flashing=False)) == 4
     without_head = sections()
-    assert not any(s.name.startswith("stock-headflash-") for s in without_head)
+    assert not any(s.name.startswith("stock-head-flashing-") for s in without_head)
     assert any(s.name.startswith("flashing-end-") for s in without_head)
 
     modified = sections(stock_head_flashing=True, head_cap_depth=inch(2),
                         transition_strip_width=inch(8),
                         head_source_url="https://example.test/head", transition_sheet_thickness=inch(.04))
-    cap = next(s for s in modified if s.name == "stock-headflash-cap-envelope")
+    cap = next(s for s in modified if s.name == "stock-head-flashing-cap-envelope")
     assert Polygon(cap.polygon_m).bounds[2] - Polygon(cap.polygon_m).bounds[0] == pytest.approx(.0508)
     assert cap.source_url == "https://example.test/head"
     corner = next(s for s in modified if s.name == "flashing-end-silicone-corner-envelope--1")
@@ -408,5 +418,5 @@ def test_sheltered_sunken_arch_has_no_stock_head_flashing(catlin_model_ro):
     opening = next(o for o in catlin_model_ro.openings if o.tag == "D-B-SUNKEN")
     placement = opening.doorway.exterior_placement
     assert not placement.specification.catalog_installation.stock_head_flashing
-    assert not any(s.name.startswith("stock-headflash-") for s in placement.sections)
-    assert not any("HeadFlash" in message for message in opening.doorway.unknown)
+    assert not any(s.name.startswith("stock-head-flashing-") for s in placement.sections)
+    assert not any("head flashing" in message for message in opening.doorway.unknown)

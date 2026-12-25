@@ -9,7 +9,7 @@ from typehaus.resolve.geometry_slice import CutPlane, slice_solid
 #: Sections that occupy space: the sill, the approach bodies and the pan's drop. Films that
 #: are bonded to a face (dams, the apron) and the approach-support envelopes, which are
 #: drawn INTO the structure they bear on, are not tested.
-_TESTED_SECTIONS = ("catalog-sill-outline", "approach-tread", "ariddek-approach-board",
+_TESTED_SECTIONS = ("catalog-sill-outline", "approach-tread", "approach-board",
                     "pan-outlet-drop", "approach-cross-bearer")
 _TOUCH_M2 = 1e-8
 

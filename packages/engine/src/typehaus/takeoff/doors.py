@@ -114,7 +114,7 @@ def door_installation_rows(model):
 
             profile = Polygon(section.polygon_m)
             cut_length = (profile.bounds[2] - profile.bounds[0]
-                          if section.name.startswith("ariddek-approach-board") else section.span_m)
+                          if section.name.startswith("approach-board") else section.span_m)
             rows.append(dict(kind="exterior door approach", room=None,
                 material=section.material_ref, item=section.material_ref, pieces=1,
                 description=f"{opening.tag}: {section.name}; " + (
@@ -126,7 +126,7 @@ def door_installation_rows(model):
                 cut_pieces=([dict(length_in=cut_length/.0254,
                     width_in=section.span_m/.0254,
                     thickness_in=placement.specification.catalog_installation.approach_thickness.meters/.0254)]
-                    if section.name.startswith("ariddek-approach-board") else []),
+                    if section.name.startswith("approach-board") else []),
                 volume_m3=profile.area * section.span_m))
     return rows
 

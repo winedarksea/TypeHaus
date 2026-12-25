@@ -21,10 +21,10 @@ def catalog_flashing_sections(placement, opening, assembly, clad):
     top = head + casing
     span = opening.width_m + 2 * (casing + FLASHING.head_end_lap_m)
     if spec.stock_head_flashing:
-        # SureSill HeadFlash 1-3/8 x 84 complete pack; cross-section remains a coordination
+        # A bought end-dammed head flashing pack; its cross-section remains a coordination
         # envelope until a dimensioned drawing establishes its upstand, gauge and downstand.
         rectangle(
-            "stock-headflash-cap-envelope",
+            "stock-head-flashing-cap-envelope",
             face,
             face + spec.head_cap_depth.meters,
             top,
@@ -35,7 +35,7 @@ def catalog_flashing_sections(placement, opening, assembly, clad):
             span=span,
         )
         rectangle(
-            "stock-headflash-upstand-envelope",
+            "stock-head-flashing-upstand-envelope",
             face,
             face + sheet,
             top,
@@ -48,7 +48,7 @@ def catalog_flashing_sections(placement, opening, assembly, clad):
         for side in (-1, 1):
             along = side * (span / 2 - sheet / 2)
             rectangle(
-                f"stock-headflash-end-dam-envelope-{side}",
+                f"stock-head-flashing-end-dam-envelope-{side}",
                 face,
                 face + spec.head_cap_depth.meters,
                 top,

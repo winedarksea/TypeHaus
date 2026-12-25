@@ -6,6 +6,7 @@ sections remain UNKNOWN in the engine and in notes/french_door_catalog_installat
 import json
 from pathlib import Path
 
+from library.exterior_doors import SILL_PARTS_SURESILL_ENDURA
 from params.sunken_garden_options import OPTION
 from typehaus import (ApproachBearing, ExteriorDoorCatalogInstallation,
                       ExteriorDoorInstallation, Material, inch)
@@ -20,6 +21,7 @@ def catalog_installation(**overrides):
     """The ZAI4565FN coordination outline; each door passes its own support."""
     # No sill extender (owner, 2026-11-01).
     fields = dict(
+        **SILL_PARTS_SURESILL_ENDURA,
         source_url=_OUTLINE['source_url'], source_drawing=_OUTLINE['source_drawing'],
         frame_material_ref='composite-door-frame', head_material_ref='pvc-opening-flashing',
         pan_material_ref='impermeable-door-flashing', transition_material_ref='silicone-transition',
