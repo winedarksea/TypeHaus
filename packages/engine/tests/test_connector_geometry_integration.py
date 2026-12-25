@@ -1,10 +1,12 @@
 """Installed connector bodies, picking bounds and export parity on the shared house."""
 
+import dataclasses
 import math
 
 import pytest
 from _helpers import assert_wire_mesh
 
+from typehaus.findings import Result
 from typehaus.hardware.catalog import ROLE_EMBEDDED_STRAP_HOLDOWN
 from typehaus.hardware.config import DEFAULT_HARDWARE_TAKEOFF_CONFIG
 from typehaus.joints import derived_joints
@@ -13,6 +15,7 @@ from typehaus.quantities import M_PER_IN
 from typehaus.resolve.connector_geometry.fasteners import fastener_mesh
 from typehaus.resolve.connector_geometry.placement import ConnectorPlacementIndex, _onto_face
 from typehaus.resolve.connector_geometry.tie_frames import framing_face
+from typehaus.resolve.connector_markers import resolve_connector_markers
 
 SIMPSON_PREFIXES = ("LUS", "IUS", "LSSR", "LSC", "THA", "HU", "HHUS", "H2.5", "H10",
                     "ABU", "CBSTQ", "CCQ", "PC", "AC", "ACE", "HL", "L50", "STHD",
@@ -33,6 +36,15 @@ def test_every_displayed_simpson_connector_has_a_dimensioned_body(catlin_model_r
     assert all(solid.body_mesh and solid.body_mesh.triangles for solid in solids)
     assert {"LUS26-2Z", "LUS28Z", "THA422", "ABU44", "LTP4", "THD50600H6SS", "MSTC52"} <= {
         solid.product for solid in solids}
+
+
+def test_a_colliding_marker_uid_is_reported_not_raised(catlin_model_ro):
+    joint = derived_joints(catlin_model_ro, DEFAULT_HARDWARE_TAKEOFF_CONFIG)[0]
+    taken = dataclasses.replace(catlin_model_ro.solids[0], uid=marker_uid(joint.key))
+    model = dataclasses.replace(catlin_model_ro, solids=[taken])
+    finding = next(f for f in resolve_connector_markers(model)
+                   if f.check_id == "resolve.connector_markers")
+    assert finding.result is Result.FAIL and taken.uid in finding.message
 
 
 def test_connector_picking_bounds_follow_actual_meshes(catlin_model_ro):

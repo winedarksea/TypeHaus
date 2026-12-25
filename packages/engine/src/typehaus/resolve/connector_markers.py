@@ -68,7 +68,7 @@ def resolve_connector_markers(model: ResolvedModel) -> list[Finding]:
             # delete an authored connector from the model, so it is stated rather than
             # trusted.
             findings.append(Finding(
-                check=_CHECK_ID, result=Result.FAIL, severity=Severity.ERROR,
+                check_id=_CHECK_ID, result=Result.FAIL, severity=Severity.ERROR,
                 message=(f"derived connector marker uid {uid} collides with an authored "
                          f"solid at {joint.part} / {joint.members}"),
                 fix_hint="re-run `haus fmt` to re-mint the authored uid"))
