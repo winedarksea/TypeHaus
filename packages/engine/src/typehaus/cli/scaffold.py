@@ -54,7 +54,7 @@ def _find_template(start: Path, template: str) -> Path | None:
             if (candidate / "plan" / "manifest.py").is_file():
                 return candidate
     # Installed from a wheel there is no checkout to walk up: the default template ships
-    # inside the package (see pyproject's force-include).
+    # inside the package (see ``hatch_build.py``).
     packaged = Path(__file__).resolve().parent.parent / "templates" / template
     if (packaged / "plan" / "manifest.py").is_file():
         return packaged
