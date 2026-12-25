@@ -6,9 +6,8 @@ import {
 
 // "HVAC" — the fifth reader: the heat-pump systems, their zones, the ducts and the terminals.
 // Presentation only, like the circuits reader beside it. Every number is carried whole from
-// model.json's `hvac` block, which is takeoff/hvac.py verbatim — and the zone load/capacity
-// rows here are the *same* call `mep.heating_capacity` makes, so the reader and the finding
-// cannot drift apart. Nothing is recomputed in the browser, and nothing absent is filled in:
+// model.json's `hvac` block, which is takeoff/hvac.py verbatim — and each zone's badge is the
+// verdict `mep.heating_capacity` reports, so the reader and the finding cannot drift apart. Nothing is recomputed in the browser, and nothing absent is filled in:
 // a capacity the datasheet has not been checked against reads "—", not zero.
 
 function btuh(value: number | null | undefined): string {
@@ -42,34 +41,19 @@ function turndown(row: HvacEquipmentRow): string {
   return `${(top / at47.minimum_btuh).toFixed(2)}:1`;
 }
 
-// A zone's margin is the whole question the sheet asks, so it carries the badge. Three
-// states, not two: an unknown input is not a pass, and pretending otherwise is exactly what
-// the engine's tri-state findings exist to prevent.
-function marginBadge(zone: HvacZoneRow): { label: string; className: string } {
-  if (zone.unknown_inputs.length > 0) return { label: "unknown inputs", className: "confirm" };
-  if (zone.heating_capacity_at_design_btuh === null) return { label: "no rating", className: "confirm" };
-  const margin = zone.heating_margin_btuh ?? 0;
-  if (margin < 0) return { label: "undersized at design", className: "confirm" };
-  const ratio = margin / Math.max(1, zone.heating_load_btu_per_hour);
-  // A 10% cushion at the 99% design hour is thin but real; below that the reader should say
-  // so rather than print the same green badge as a 60% cushion.
-  return ratio < 0.1
-    ? { label: "thin margin", className: "confirm" }
-    : { label: "covered at design", className: "" };
-}
-
 function ZoneCard({ zone, index, onZoom }: {
   zone: HvacZoneRow;
   index: Map<string, string>;
   onZoom: (tag: string) => void;
 }) {
-  const badge = marginBadge(zone);
+  const verdict = zone.heating_verdict;
   return (
     <div className="reader-card">
       <div className="reader-card-head">
         <TagCell tag={zone.equipment_tag} index={index} onJump={onZoom}
           title="Zoom to the outdoor unit" mono />
-        <span className={`badge ${badge.className}`}>{badge.label}</span>
+        <span className={`badge ${verdict.result === "pass" ? "" : "confirm"}`}
+          title={verdict.message}>{verdict.label}</span>
         <span className="muted">{zone.type_tag ?? "no type"}</span>
       </div>
       <div className="kv">

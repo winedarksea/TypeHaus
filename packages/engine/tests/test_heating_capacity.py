@@ -46,6 +46,7 @@ from typehaus.model import (
     pt,
 )
 from typehaus.resolve import resolve
+from typehaus.takeoff.hvac import hvac_takeoff
 
 # Every fixture authors a blower-door result: without one the block load names
 # ach50/cfm50 in `unknown_inputs` and the check is honestly UNKNOWN, which would make every
@@ -198,6 +199,40 @@ def test_fail_when_capacity_falls_short_at_design() -> None:
     assert [f.result for f in findings] == [Result.FAIL]
     assert "undersized at design temp" in findings[0].message
     assert "margin -" in findings[0].message
+
+
+def _with_furnace(heat_pump: EquipmentType, switchover: float | None) -> PlanModel:
+    furnace = EquipmentType(tag="EQ-T-FURN", name="Furnace", footprint=(inch(30), inch(12)),
+                            height=inch(22), heating_output_btuh=60000)
+    backup = Equipment(uid="EQ00000h31", tag="EQ-FURN", kind=EquipmentKind.FURNACE,
+                       position=pt(ft(10), ft(7)), footprint=(inch(30), inch(12)),
+                       type_ref=furnace.tag, outdoor_ref="EQ-U",
+                       switchover_temp=None if switchover is None else degF(switchover))
+    return _plan((heat_pump, furnace),
+                 (_outdoor("EQ-U", heat_pump.tag, "EQ00000h30", _BOTH_ROOMS), backup))
+
+
+def test_the_hvac_page_shows_the_verdict_the_check_reports() -> None:
+    """A unit locked out at the design hour used to read "covered at design" on the page."""
+    def unit(at_design, **kwargs):
+        return _heater("EQ-T-U", "Heat pump", at_47=60000, at_design=at_design, **kwargs)
+
+    one = (_outdoor("EQ-U", "EQ-T-U", "EQ00000h30", _BOTH_ROOMS),)
+    cases = {
+        "covered at design": _plan((unit(48000),), one),
+        "undersized at design": _plan((unit(1000),), one),
+        "off at design temperature": _plan((unit(48000, min_operating_temp_f=5),), one),
+        "short at the switchover": _with_furnace(_heater(
+            "EQ-T-U", "Heat pump", at_47=1000, at_design=1000), 30),
+        "no switchover stated": _with_furnace(unit(48000), None),
+    }
+    worst = (Result.FAIL, Result.UNKNOWN, Result.PASS)
+    for label, plan in cases.items():
+        ctx = _context(plan)
+        row, = hvac_takeoff(ctx.model, ctx.preferences)["zones"]
+        found = {finding.result for finding in heating_capacity(ctx)}
+        assert row["heating_verdict"]["label"] == label
+        assert row["heating_verdict"]["result"] == next(r for r in worst if r in found).value
 
 
 def test_unknown_when_no_equipment_carries_a_rating() -> None:

@@ -292,7 +292,8 @@ def heating_capacity(ctx: CheckContext) -> list[Finding]:
     than assigned to the nearest zone — unless its own floor or space heater heats it, which
     ``mep.room_heat_source`` grades.
     """
-    from typehaus.takeoff.hvac import heating_zones
+    from typehaus.takeoff.heating_verdict import heating_verdicts
+    from typehaus.takeoff.hvac import heating_zones, orphan_backups
 
     cid = "mep.heating_capacity"
     zones, unclaimed = shared(ctx, "mep.heating_zones",
@@ -301,64 +302,9 @@ def heating_capacity(ctx: CheckContext) -> list[Finding]:
     if not zones:
         out.append(_unknown(cid, "no Equipment carries a heating_ratings table or a "
                                  "resistance_heating_btuh rating"))
-    for zone in zones:
-        load = zone.heating_load_btu_per_hour
-        served = ", ".join(sorted(zone.rooms)) or "no rooms"
-        if not zone.rooms:
-            out.append(_unknown(
-                cid, f"{zone.equipment_tag}: no zone_rooms authored (and no indoor head "
-                     "names it), so there is no zone to size against",
-                (zone.equipment_tag,)))
-            continue
-        # A compressor lockout WARMER than the site design temperature is a FAIL before
-        # any margin arithmetic: the unit is off at the hour the load is being sized for,
-        # so whatever capacity it publishes is capacity the house does not have.
-        lockout = zone.min_operating_temp_f
-        if zone.backup_tags:
-            from typehaus.checks.mep.dual_fuel import dual_fuel_findings
-
-            found, stop = dual_fuel_findings(cid, zone)
-            out.extend(found)
-            if stop:
-                continue
-        if (lockout is not None and zone.design_temp_f is not None
-                and lockout > zone.design_temp_f and not zone.backup_tags):
-            out.append(_advisory_fail(
-                cid, f"{zone.name}: {zone.type_tag or zone.equipment_tag} locks out below "
-                     f"{lockout:g} °F and the site designs at {zone.design_temp_f:g} °F — "
-                     f"the unit is OFF at the design hour, so the zone's {load:,.0f} Btu/h "
-                     "load over " + served + " is carried by whatever else there is",
-                (zone.equipment_tag,)))
-            continue
-        capacity = zone.heating_capacity_at_design_btuh
-        if capacity is None:
-            reason = ("has no heating_ratings table" if not zone.heating_ratings
-                      else f"publishes no row spanning {zone.design_temp_f:g} °F, and "
-                           "capacity_at refuses to extrapolate past either end of a table")
-            out.append(_unknown(
-                cid, f"{zone.name}: load {load:,.0f} Btu/h at design over {served}, but "
-                     f"{zone.type_tag or zone.equipment_tag} {reason}",
-                (zone.equipment_tag,)))
-            continue
-        margin = zone.heating_margin_btuh or 0.0
-        supplement = (f" + {zone.supplemental_btuh:,.0f} Btu/h supplemental "
-                      f"({', '.join(zone.supplemental_tags)})"
-                      if zone.supplemental_tags else "")
-        basis = f", {zone.capacity_basis}" if zone.capacity_basis else ""
-        detail = (f"{zone.name}: block load {load:,.0f} Btu/h at design over {served} vs "
-                  f"{capacity:,.0f} Btu/h at-design capacity{basis}{supplement} "
-                  f"(margin {margin:+,.0f} Btu/h)")
-        if zone.unknown_inputs:
-            out.append(_unknown(
-                cid, f"{detail}; block-load inputs missing: "
-                     + ", ".join(zone.unknown_inputs), (zone.equipment_tag,)))
-        elif margin >= 0:
-            out.append(_pass(cid, detail, (zone.equipment_tag,)))
-        else:
-            out.append(_advisory_fail(cid, detail + " — undersized at design temp",
-                                      (zone.equipment_tag,)))
-    from typehaus.takeoff.hvac import orphan_backups
-
+    grade = {Result.PASS: _pass, Result.UNKNOWN: _unknown, Result.FAIL: _advisory_fail}
+    out += [grade[v.result](cid, v.message, v.tags)
+            for zone in zones for v in heating_verdicts(zone)]
     for unit in orphan_backups(ctx.model, zones):
         out.append(_unknown(
             cid, f"{unit.tag} is a dual-fuel backup to {unit.outdoor_ref}, which is missing "
