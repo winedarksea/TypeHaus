@@ -26,6 +26,7 @@ from dataclasses import dataclass, field
 from typehaus.checks.mep.erv_landings import _end_host
 from typehaus.checks.registry import CheckContext
 from typehaus.model.enums import EquipmentKind
+from typehaus.planmath import nearest_on_segment
 
 
 @dataclass
@@ -51,14 +52,6 @@ def _unique(tags: list[str]) -> list[str]:
     return list(dict.fromkeys(tags))
 
 
-def _segment_distance(p, a, b) -> float:
-    ab = [b[i] - a[i] for i in range(3)]
-    ap = [p[i] - a[i] for i in range(3)]
-    denom = sum(c * c for c in ab)
-    t = 0.0 if denom == 0 else max(0.0, min(1.0, sum(ab[i] * ap[i] for i in range(3)) / denom))
-    return math.dist(p, [a[i] + t * ab[i] for i in range(3)])
-
-
 def distance_to_run(xy, z: float | None, duct) -> float:
     """Shortest distance from a point to a run's polyline; in plan where either lacks z."""
     has_z = z is not None and duct.z_m and len(duct.z_m) == len(duct.path)
@@ -67,7 +60,7 @@ def distance_to_run(xy, z: float | None, duct) -> float:
     pts = [(x, y, zz) for (x, y), zz in zip(duct.path, zs, strict=True)]
     if len(pts) == 1:
         return math.dist(point, pts[0])
-    return min(_segment_distance(point, a, b) for a, b in zip(pts, pts[1:], strict=False))
+    return min(nearest_on_segment(point, a, b)[0] for a, b in zip(pts, pts[1:], strict=False))
 
 
 def trunk_routes(ctx: CheckContext, machine_tag: str, trunks: list, plenums: dict,

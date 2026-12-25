@@ -10,10 +10,10 @@ from typing import cast
 from shapely.geometry import Point, Polygon
 
 from typehaus.hardware.catalog import ROLE_RIDGE_PLATE_STRAP, ROLE_RIDGE_TIE_STRAP
-from typehaus.hardware.plan_geometry import centerline_endpoints
 from typehaus.joints.model import Joint
 from typehaus.model import Beam, Connector, Element, KneeBrace
 from typehaus.model.enums import ConnectorKind
+from typehaus.planmath import centerline_endpoints
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.connector_geometry.catalog import connector_mesh
 from typehaus.resolve.connector_geometry.embedded_straps import on_sill_face, strap_frame
@@ -241,7 +241,7 @@ def _member_at_joint(index: ConnectorPlacementIndex, references: Sequence[str],
     if not members:
         return None
     # Endpoint distance also works for bearing intersections: use the segment projection.
-    from typehaus.hardware.plan_geometry import distance_point_to_segment
+    from typehaus.planmath import distance_point_to_segment
 
     return min(members, key=lambda member: distance_point_to_segment(point, member.p0, member.p1))
 

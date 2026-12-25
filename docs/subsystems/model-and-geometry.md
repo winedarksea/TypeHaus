@@ -41,9 +41,11 @@ Every `unary_union` goes through `resolve/overlay.py`.
 
 ## Where a geometry helper lives
 
-Use these before writing another: `vec.py` (3D vectors), `resolve/geometry.py` (2D: `polygon_area`,
-`wall_frame`, `station_of`, `nearest_on_segment`), `resolve/intervals.py` (`cut`, `subtract`),
-`resolve/overlay.py` (`union_all`, `polygons`), `hardware/plan_geometry.point_in_ring`.
+Use these before writing another: `vec.py` (3D vectors), `planmath.py` (`nearest_on_segment`,
+`distance_point_to_segment`, `point_in_ring`, `segment_crossing`), `resolve/geometry.py` (2D:
+`polygon_area`, `wall_frame`, `station_of`), `resolve/intervals.py` (`cut`, `subtract`),
+`resolve/overlay.py` (`union_all`, `polygons`). `vec` and `planmath` are root leaves: any package
+may import them, engineering and routing included.
 
 ## Slab.kind
 

@@ -21,6 +21,7 @@ from typehaus.checks.code.residential._common import _fail
 from typehaus.checks.registry import CheckContext
 from typehaus.findings import Finding
 from typehaus.model.structure import Railing
+from typehaus.planmath import distance_point_to_segment
 from typehaus.quantities import inch
 from typehaus.resolve.model import ResolvedSolid, ResolvedStair
 from typehaus.resolve.stairs.walkline import (
@@ -254,19 +255,10 @@ def _unserved_nosings(stair: ResolvedStair, bands: Bands) -> tuple[int, int]:
                 else stations)
         for a, b, _z in used:
             total += 1
-            if not any(_point_to_segment_m(point, a, b) <= _HANDRAIL_REACH_M + 1e-9
+            if not any(distance_point_to_segment(point, a, b) <= _HANDRAIL_REACH_M + 1e-9
                        for point, _z_band, _reach in bands):
                 unserved += 1
     return unserved, total
-
-
-def _point_to_segment_m(point: Vec, a: Vec, b: Vec) -> float:
-    """Plan distance from ``point`` to the segment ``a→b``."""
-    (px, py), (x0, y0), (x1, y1) = point, a, b
-    dx, dy = x1 - x0, y1 - y0
-    run2 = dx * dx + dy * dy
-    t = 0.0 if run2 < 1e-18 else max(0.0, min(1.0, ((px - x0) * dx + (py - y0) * dy) / run2))
-    return math.hypot(px - (x0 + dx * t), py - (y0 + dy * t))
 
 
 def _stated_round_diameter_m(ctx: CheckContext, rail: Railing) -> float | None:

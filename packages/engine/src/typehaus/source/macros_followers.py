@@ -15,6 +15,7 @@ from typehaus.model.enums import Service
 from typehaus.model.plan import PlanModel
 from typehaus.model.remap import Impact
 from typehaus.model.spatial import Appliance, Fixture
+from typehaus.planmath import distance_point_to_segment
 from typehaus.quantities.length import m
 from typehaus.resolve.mep import _PIPE_SLEEVE_SNAP_M
 from typehaus.source.macros_common import _nodes, _point_expr_m, _walls
@@ -34,8 +35,8 @@ def _follower_ops(plan: PlanModel, storey: str, item: object,
     wall_ref = getattr(item, "wall_ref", None)
     if wall_ref and getattr(item, "position", None) is not None:
         axis = _wall_axis(plan, storey, wall_ref)
-        before = _segment_distance(*axis, item.position.xy_m) if axis is not None else 0.0
-        after = _segment_distance(*axis, new_xy) if axis is not None else 0.0
+        before = distance_point_to_segment(item.position.xy_m, *axis) if axis is not None else 0.0
+        after = distance_point_to_segment(new_xy, *axis) if axis is not None else 0.0
         if after - before > WALL_REF_REACH_M:
             impacts.append(Impact(
                 item.tag, "left_behind",
@@ -59,11 +60,6 @@ def _wall_axis(plan: PlanModel, storey: str, wall_tag: str):
     if start is None or end is None:
         return None
     return start.position.xy_m, end.position.xy_m
-
-
-def _segment_distance(p0, p1, q) -> float:
-    t = max(0.0, min(1.0, _project_param(p0, p1, q)))
-    return _dist(q, (p0[0] + t * (p1[0] - p0[0]), p0[1] + t * (p1[1] - p0[1])))
 
 
 # --- coupled drain followers -------------------------------------------------

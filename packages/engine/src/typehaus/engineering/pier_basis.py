@@ -35,6 +35,7 @@ if TYPE_CHECKING:
 #: ``checks/structural/deck_tables``: three copies of one number, each commented "if one
 #: moves, move the other".
 from typehaus.loads import DECK_DEAD_LOAD_PSF, DECK_LIVE_LOAD_PSF  # noqa: E402
+from typehaus.planmath import distance_point_to_segment
 
 #: ASCE 7-16 §2.3.1 / IBC 2018 §1605.2 combination 2: ``1.2D + 1.6L``.
 DEAD_LOAD_FACTOR = 1.2
@@ -1026,7 +1027,7 @@ def _piers_below(ctx: EngineeringContext, post) -> tuple[str, ...]:
         span = _beam_segment(ctx, beam)
         if span is None:
             continue
-        distance = _point_to_segment(here, *span)
+        distance = distance_point_to_segment(here, *span)
         posts = tuple(sorted(t for t in (beam.bearing_refs or ())
                              if isinstance(ctx.plan.by_tag(t), Post)))
         if not posts:
@@ -1044,15 +1045,6 @@ def _beam_segment(ctx: EngineeringContext, beam):
     if start is None or end is None:
         return None
     return (start.position.xy_m, end.position.xy_m)
-
-
-def _point_to_segment(point, a, b) -> float:
-    """Plan distance from a point to a line segment, in metres."""
-    (px, py), (ax, ay), (bx, by) = point, a, b
-    dx, dy = bx - ax, by - ay
-    span = dx * dx + dy * dy
-    t = 0.0 if span <= 1e-12 else max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / span))
-    return math.hypot(px - (ax + dx * t), py - (ay + dy * t))
 
 
 def cast_piers(ctx: EngineeringContext) -> list[_Pier]:

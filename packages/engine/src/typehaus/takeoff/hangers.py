@@ -19,9 +19,9 @@ from typehaus.hardware.catalog import (
     hardware_for_role,
 )
 from typehaus.hardware.config import HangerDetectionRules
-from typehaus.hardware.plan_geometry import distance_point_to_segment
 from typehaus.joints.authored import hanger_part, hanger_specs
 from typehaus.joints.hung import hung_connections, ridge_strap_pairs
+from typehaus.planmath import distance_point_to_segment
 from typehaus.resolve.model import ResolvedModel
 from typehaus.takeoff.hardware_row import hardware_row
 

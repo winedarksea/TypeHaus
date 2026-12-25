@@ -26,7 +26,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from typehaus.hardware.config import PartitionDeflectionRules
-from typehaus.hardware.plan_geometry import point_in_ring, segment_crossing
+from typehaus.planmath import point_in_ring, segment_crossing
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.framing.roof_ridge_closure import RIDGE_CLOSURE_CONNECTION

@@ -9,9 +9,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from typehaus.hardware.config import SillPlateAnchorRules
-from typehaus.hardware.plan_geometry import centerline_endpoints
 from typehaus.joints.sill_spots import LEAST_TWO_ANCHOR_M, board_span
 from typehaus.joints.sills import anchored_sill_returns, mudsill_anchor_stations
+from typehaus.planmath import centerline_endpoints
 from typehaus.resolve.model import ResolvedModel
 
 _BAND_M = 0.15     #: an anchor this far off a plate's centreline is another plate's

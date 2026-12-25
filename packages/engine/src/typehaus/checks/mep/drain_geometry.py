@@ -24,6 +24,7 @@ from typehaus.checks.mep.plumbing_common import _M_TO_FT, VERTICAL_PLAN_FT, no_d
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.jurisdictions.books import UPC
+from typehaus.planmath import nearest_on_segment
 from typehaus.quantities import M_PER_IN
 
 #: The section that governs a drain's changes in direction, and a companion to the grade
@@ -124,26 +125,6 @@ def drain_offset_geometry(ctx: CheckContext) -> list[Finding]:
     return out
 
 
-def _closest_on_segment(a: tuple[float, float], b: tuple[float, float],
-                        p: tuple[float, float]) -> tuple[float, float]:
-    """``(distance from p to segment ab, parameter t in [0,1] of the closest point)``.
-
-    Arithmetic rather than ``LineString.project``/``interpolate`` for the reason
-    ``mep.trap_arm_length`` already documents: a drain point that lands exactly on the run —
-    which is what a *correct* branch looks like — makes ``project`` warn about a NaN it then
-    returns 0.0 for, on every build. This needs the parameter as well as the distance
-    anyway, to read the run's elevation where it passes closest.
-    """
-    dx, dy = b[0] - a[0], b[1] - a[1]
-    span = dx * dx + dy * dy
-    if span <= 0.0:
-        return (((p[0] - a[0]) ** 2 + (p[1] - a[1]) ** 2) ** 0.5, 0.0)
-    t = ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / span
-    t = min(1.0, max(0.0, t))
-    cx, cy = a[0] + t * dx, a[1] + t * dy
-    return ((((p[0] - cx) ** 2 + (p[1] - cy) ** 2) ** 0.5), t)
-
-
 #: How far below its own floor a run may sit and still count as reaching a fixture on it,
 #: and how far above. Down: a fixture's waste leaves through the deck and the branch that
 #: takes it hangs under that deck — catlin's main-floor fixtures meet their branches at the
@@ -236,7 +217,8 @@ def fixture_drain_reach(ctx: CheckContext) -> list[Finding]:
                 z = run.z_m if run.z_m and len(run.z_m) == len(run.path) else None
                 for index in range(len(run.path) - 1):
                     a, b = run.path[index], run.path[index + 1]
-                    distance, t = _closest_on_segment(a, b, drain_point)
+                    # Not ``LineString.project``: a point exactly on the run warns of a NaN.
+                    distance, t = nearest_on_segment(drain_point, a, b)
                     if z is not None:
                         here = z[index] + (z[index + 1] - z[index]) * t
                         if not (low <= here <= high):

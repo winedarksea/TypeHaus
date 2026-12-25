@@ -20,11 +20,6 @@ from dataclasses import dataclass
 
 from typehaus.hardware.catalog import ROLE_HURRICANE_TIE
 from typehaus.hardware.config import UpliftTieRules
-from typehaus.hardware.plan_geometry import (
-    centerline_endpoints,
-    distance_point_to_segment,
-    segment_crossing,
-)
 from typehaus.joints.authored import (
     authored_connectors,
     authored_joints,
@@ -34,6 +29,11 @@ from typehaus.joints.continuous import ContinuousBearing, continuous_bearing_mem
 from typehaus.joints.model import axis_of
 from typehaus.joints.ridge_plate import ridge_plate_of, ridge_seat_point, roof_tie_role
 from typehaus.model.enums import ConnectorKind
+from typehaus.planmath import (
+    centerline_endpoints,
+    distance_point_to_segment,
+    segment_crossing,
+)
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.assembly_material import assembly_structure_material
 from typehaus.resolve.construction_assemblies import takes_sill

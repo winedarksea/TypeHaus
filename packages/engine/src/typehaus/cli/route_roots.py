@@ -17,7 +17,7 @@ from typehaus.cli.route_supply_roots import (  # supply roots, split out; re-exp
     reroot_supply,
     supply_records,
 )
-from typehaus.hardware.plan_geometry import distance_point_to_segment
+from typehaus.planmath import distance_point_to_segment
 
 __all__ = ["_supply_children", "_supply_refusal", "_supply_trunk", "reroot_supply",
            "supply_records"]
@@ -114,7 +114,7 @@ def _stack_leg(model: ResolvedModel, run: Any
     run's end in plan that spans the end's elevation. The tie point is on that leg at the
     end's elevation — on a vertical leg, the riser's own station.
     """
-    from typehaus.resolve.geometry import nearest_on_segment
+    from typehaus.planmath import nearest_on_segment
     from typehaus.resolve.mep_envelopes import vent_risers
 
     end, z_end = (run.path[-1][0], run.path[-1][1]), run.z_m[-1]
@@ -193,7 +193,7 @@ def _landing(run: Any, parent: Any, z: Any) -> tuple[float, float, float]:
 
     Invert is linear in plan length between the parent's vertices, the reading
     ``resolve/mep_slope`` gives an authored grade (condensate basis §3)."""
-    from typehaus.resolve.geometry import nearest_on_segment
+    from typehaus.planmath import nearest_on_segment
 
     end = (run.path[-1][0], run.path[-1][1])
     best = None
@@ -249,7 +249,7 @@ def sleeve_hold(model: ResolvedModel, run: Any
     passes none). The legs up to and through it are held, as ``hold_upstream`` holds legs: a
     lattice via only seeds nodes and cannot force a crossing. The tail starts at the first
     vertex past the sleeve, which must stand outside the wall that hosts it."""
-    from typehaus.resolve.geometry import nearest_on_segment
+    from typehaus.planmath import nearest_on_segment
 
     best = None
     for sleeve in model.sleeves:

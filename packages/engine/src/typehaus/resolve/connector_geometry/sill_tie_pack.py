@@ -73,7 +73,7 @@ def sill_pack(member, point, floor, floors, dims, tied=frozenset({"joist"})) -> 
 
     An I-joist or LSL end ties on its end rim's inboard face; a truss or sawn end on its
     own side face (``floor`` holds the rim)."""
-    from typehaus.hardware.plan_geometry import distance_point_to_segment
+    from typehaus.planmath import distance_point_to_segment
     from typehaus.resolve.connector_geometry.plate_angle import footprint
     from typehaus.resolve.framing.profiles import cross_section
 

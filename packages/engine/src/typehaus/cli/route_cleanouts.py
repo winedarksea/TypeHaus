@@ -173,7 +173,7 @@ def place_required(model: Any, space: Any, proposal: Any, required: list[Any]
 
 
 def _ends_on(point: tuple, run: Any) -> bool:
-    from typehaus.hardware.plan_geometry import distance_point_to_segment
+    from typehaus.planmath import distance_point_to_segment
 
     return any(distance_point_to_segment(point[:2], a, b) < run.diameter_m
                for a, b in zip(run.path, run.path[1:], strict=False))

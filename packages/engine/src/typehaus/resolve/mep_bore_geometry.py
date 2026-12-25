@@ -10,8 +10,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
+from typehaus.planmath import nearest_on_segment
 from typehaus.quantities import M_PER_IN
-from typehaus.resolve.geometry import nearest_on_segment, wall_frame
+from typehaus.resolve.geometry import wall_frame
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from typehaus.resolve.model import FramedMember, ResolvedWall
