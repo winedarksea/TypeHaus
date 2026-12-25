@@ -16,7 +16,7 @@ from typehaus.model.fixture_class import FixtureClass
 
 if TYPE_CHECKING:
     from typehaus.model.placeable_symbols._families import Builder
-    from typehaus.model.placeable_symbols._frame import Part, Stroke
+    from typehaus.model.placeable_symbols._frame import Part
 
 
 Ring = tuple[tuple[float, float], ...]
@@ -54,10 +54,8 @@ class SymbolRow:
     ported_parts: Callable[..., tuple[Part, ...]] | None = None
     #: (drain trap set-out, width, depth, height) -> the parts with the trap at that set-out.
     trapped_parts: Callable[..., tuple[Part, ...]] | None = None
-    #: (air handler installation, width, depth) -> strokes added to the plan glyph.
-    installed_strokes: Callable[..., tuple[Stroke, ...]] | None = None
-    #: (air handler installation, width, depth, height) -> the parts as installed.
-    installed_parts: Callable[..., tuple[Part, ...]] | None = None
+    #: A cabinet laid flat over a pan: it owes an ``AirHandlerInstallation``.
+    horizontal_air_handler: bool = False
 
 
 _ROWS: dict[str, SymbolRow] = {}

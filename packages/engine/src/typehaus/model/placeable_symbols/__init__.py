@@ -40,6 +40,10 @@ from typehaus.model.placeable_symbols import (  # noqa: F401 - each registers it
     receptacles,
     switches,
 )
+from typehaus.model.placeable_symbols._air_handler_installation import (
+    installation_strokes,
+    installed_parts,
+)
 from typehaus.model.placeable_symbols._ceramic_fan_heater import ceramic_fan_heater
 from typehaus.model.placeable_symbols._fireplace_insert import fireplace_insert
 from typehaus.model.placeable_symbols._fixed_ladder import fixed_ladder, fixed_ladder_flush
@@ -114,9 +118,8 @@ def plan_symbol_strokes(symbol: str | None, width_m: float,
     """The drawn plan glyph for ``symbol`` at a W×D footprint, in the local frame."""
     strokes = symbol_geometry(symbol, width_m, depth_m, _NOMINAL_HEIGHT,
                               shower_enclosure=shower_enclosure)[0]
-    row = symbol_row(symbol)
-    if air_handler_installation is not None and row is not None and row.installed_strokes:
-        strokes += row.installed_strokes(air_handler_installation, width_m, depth_m)
+    if air_handler_installation is not None:
+        strokes += installation_strokes(air_handler_installation, width_m, depth_m)
     return strokes
 
 
@@ -134,8 +137,8 @@ def model_parts(symbol: str | None, width_m: float, depth_m: float,
              if row is not None and row.ported_parts
              else symbol_geometry(symbol, width_m, depth_m, height_m,
                                   shower_enclosure=shower_enclosure)[1])
-    if air_handler_installation is not None and row is not None and row.installed_parts:
-        parts = row.installed_parts(air_handler_installation, width_m, depth_m, height_m)
+    if air_handler_installation is not None:
+        parts = installed_parts(parts, air_handler_installation, width_m, depth_m, height_m)
     if drain_trap is not None and row is not None and row.trapped_parts:
         parts = row.trapped_parts(drain_trap, width_m, depth_m, height_m)
     if shower_assembly is not None:

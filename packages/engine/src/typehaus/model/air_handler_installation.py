@@ -1,6 +1,7 @@
-"""Horizontal FLEXX installation setout, separate from manufacturer cabinet facts.
+"""A horizontal air handler's installation setout, separate from its cabinet's own facts.
 
-Every dimension is the house's selection: the engine ships no pan, rail or trap setout.
+Every dimension and limit is the house's selection: the engine ships no pan, rail or trap
+setout and no maker's minimum. The cabinet's size is the type's footprint and height.
 The cabinet datum is its low front bearing edge; points are cabinet-local inches.
 """
 
@@ -57,7 +58,27 @@ class DrainSetout(NamedTuple):
     vent_top: Point  # open vent end
 
 
+class AirHandlerLimits(HausModel):
+    """The least a maker's manual accepts, measured from the unit's drain connection."""
+
+    trap_drop: Length
+    seal_depth: Length
+    vent_rise: Length
+    cabinet_slope_in_per_ft: float
+    #: How much larger than the cabinet the pan is, overall, each way.
+    pan_extra: Length
+    source: str
+
+
 class AirHandlerInstallation(HausModel):
+    #: (along the front, up) station of each condensate connection on the level cabinet.
+    condensate_primary: tuple[Length, Length]
+    condensate_secondary: tuple[Length, Length] | None = None
+    limits: AirHandlerLimits
+    #: What the maker's drawings leave undimensioned, and what the delivered unit must show
+    #: before the installation is made up. Printed with every verdict.
+    connection_caveat: str
+    release_caveat: str
     pan_width: Length
     pan_depth: Length
     pan_height: Length
@@ -112,12 +133,24 @@ class AirHandlerInstallation(HausModel):
     def pitch_radians(self) -> float:
         return math.atan(self.cabinet_slope_in_per_ft / 12)
 
-    def pitched_point_in(self, point, cabinet_depth_in=21.25):
+    def pitched_point_in(self, point, cabinet_depth_in: float):
         x, y, z = point
         front = -cabinet_depth_in / 2
         cosine, sine = math.cos(self.pitch_radians), math.sin(self.pitch_radians)
         return (x, front + (y - front) * cosine - z * sine,
                 (y - front) * sine + z * cosine)
+
+    def primary_port_in(self, cabinet_depth_in: float) -> Point:
+        x, z = self.condensate_primary
+        return self.pitched_point_in((x.inches, -cabinet_depth_in / 2, z.inches),
+                                     cabinet_depth_in)
+
+    def secondary_port_in(self, cabinet_depth_in: float) -> Point | None:
+        if self.condensate_secondary is None:
+            return None
+        x, z = self.condensate_secondary
+        return self.pitched_point_in((x.inches, -cabinet_depth_in / 2, z.inches),
+                                     cabinet_depth_in)
 
     def drain_setout(self, port: Point) -> DrainSetout:
         """Adapter, 90, union, inlet tee, two-90 trap and outlet tee from ``port``."""

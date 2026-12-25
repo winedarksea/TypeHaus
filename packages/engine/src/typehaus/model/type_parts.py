@@ -105,6 +105,14 @@ def type_strokes(item: Any) -> tuple[Stroke, ...]:
         shower_enclosure=getattr(item, "shower_enclosure", None))
 
 
+def is_horizontal_air_handler(item: EquipmentType) -> bool:
+    """Laid flat over a pan: it states that installation, or its drawing says it owes one."""
+    if item.air_handler_installation is not None:
+        return True
+    row = symbol_row(model_symbol_for(item))
+    return row is not None and row.horizontal_air_handler
+
+
 def draws_ifc_parts(item: Any) -> bool:
     """Whether the IFC body is the type's parts, not the prism of its footprint: a spec builds
     it, the equipment names its own 3D symbol, or its symbol's row says so."""
@@ -112,7 +120,8 @@ def draws_ifc_parts(item: Any) -> bool:
             item.model_representation, "symbol", None):
         return True
     if any(getattr(item, spec, None) is not None for spec in
-           ("built_in_bench", "track_lighting", "curtain_track", "shower_assembly")):
+           ("built_in_bench", "track_lighting", "curtain_track", "shower_assembly",
+            "air_handler_installation")):
         return True
     row = symbol_row(model_symbol_for(item))
     return row is not None and row.ifc_parts
