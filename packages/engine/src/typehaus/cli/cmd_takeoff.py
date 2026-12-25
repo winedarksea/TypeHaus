@@ -220,7 +220,9 @@ def _takeoff(house: Path | None, as_json: bool, summary: bool, csv: Path | None,
         from typehaus.takeoff.costs import load_costs
         from typehaus.takeoff.estimate_csv import ESTIMATE_COLUMNS, estimate_rows
 
-        rows = estimate_rows(payload["cost_estimate"], load_costs(d))
+        with house_files():
+            costs = load_costs(d)
+        rows = estimate_rows(payload["cost_estimate"], costs)
         written = write_csv(csv, ESTIMATE_COLUMNS, rows)
         console.print(f"wrote {written} ({len(rows)} rows)", soft_wrap=True)
     if as_json:

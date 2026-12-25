@@ -144,7 +144,8 @@ def costs_import(
                       f"an estimate CSV[/red]", soft_wrap=True)
         raise typer.Exit(2)
 
-    state = load_costs(d)
+    with house_files():
+        state = load_costs(d)
     applied, stale, skipped = 0, [], 0
     for row in rows:
         slot = (row["section"], row["key"])
