@@ -15,12 +15,14 @@ from typehaus.engineering.soil import presumptive
 from typehaus.engineering.srw_tiers import _face
 from typehaus.model import (
     Assembly,
+    BarSpec,
     Footing,
     FoundationWall,
     Layer,
     LayerFunction,
     Material,
     Node,
+    ReinforcementSpec,
     ft,
     inch,
     pt,
@@ -84,10 +86,14 @@ def test_a_side_the_wall_runs_along_is_not_guessed_on_a_centred_footing() -> Non
     assert face is None and "retained_side" in basis
 
 
-@pytest.mark.parametrize(("side", "count"), [(None, 0), ("north", 0), ("east", 0), ("south", 1)])
-def test_a_side_opposite_the_exterior_face_is_reported(side, count) -> None:
-    """The wall runs east, so its exterior face, and the bars authored on it, are north."""
-    ctx, _ = _yard_context(retained_side=side)
+@pytest.mark.parametrize(("side", "face", "count"), [
+    (None, "exterior", 0), ("north", "exterior", 0), ("east", "exterior", 0),
+    ("south", "exterior", 1), ("south", None, 0)])
+def test_a_side_opposite_the_exterior_face_is_reported(side, face, count) -> None:
+    """The wall runs east, so its exterior face, and the bars authored on it, are north. A bare
+    pour with centred bars has nothing on the wrong face."""
+    bars = ReinforcementSpec(bars=(BarSpec(role="vertical", bar=5, spacing=inch(12), face=face),))
+    ctx, _ = _yard_context(retained_side=side, reinforcement=bars)
     findings = retained_side(SimpleNamespace(plan=ctx.plan, model=ctx.model))
     assert len(findings) == count
     for finding in findings:
