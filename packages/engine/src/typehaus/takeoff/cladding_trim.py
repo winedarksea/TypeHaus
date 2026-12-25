@@ -35,7 +35,11 @@ from typehaus.resolve.cladding_trim.members import split_stock_run
 from typehaus.resolve.cladding_trim.openings import WINDOW_HEAD_PRODUCT, is_window_head
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.roof_edge_geometry import roof_edge_runs
-from typehaus.resolve.roof_image_ii import image_ii_covering, wrapped_image_ii_edges
+from typehaus.resolve.roof_image_ii import (
+    image_ii_covering,
+    image_ii_ridge,
+    wrapped_image_ii_edges,
+)
 from typehaus.takeoff.drainage import leader_length_m
 from typehaus.takeoff.eave_rib_sealing import cartridge_orders, eave_run_sealing
 from typehaus.takeoff.stock_packing import boards_for
@@ -250,6 +254,11 @@ def _roof_edge_rows(model: ResolvedModel, rows: _Rows) -> None:
                 continue
             tag = f"{roof.tag}:{member.child_key}"
             if member.connection not in {"ridge:closed-cap", "ridge:vented-peak"}:
+                continue
+            if not image_ii_ridge(model, roof):
+                material = member.material or "unstated"
+                rows.add("roof", f"formed-ridge-cap-{material}", f"Formed ridge cap, {material}",
+                         None, count=1, length_m=member.length_m, tag=tag, unit="LF")
                 continue
             laps = _pieces(rows, IMAGE_II_RIDGE_COVER, "IMAGE_II_RIDGE_COVER", member.length_m,
                            tag, _RIDGE_LAP_IN, "specify pitch") - 1
