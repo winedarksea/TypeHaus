@@ -62,6 +62,16 @@ def test_member_pass_does_not_verify_missing_connection():
     assert cantilever_support_report(overloaded, 0.2, 0.25)["member_status"] == "FAIL"
 
 
+@pytest.mark.parametrize(("steel", "words"), [
+    ({}, "one #4 top bar per strip; 2 inch cover"),
+    ({"reinforcement_area_in2": 0.62, "reinforcement_diameter": inch(0.625),
+      "concrete_cover": inch(1.5)}, "2 #5 top bars per strip; 1.5 inch cover"),
+])
+def test_a_concrete_support_reports_the_steel_it_was_graded_with(steel, words):
+    result = cantilever_support_report(_catalog(support_kind="concrete_cantilever", **steel), 0.2, 0.25)
+    assert result["reinforcement"] == words
+
+
 def test_a_foam_bed_grades_bearing_and_owes_no_connection():
     """notes/french_door_catalog_installation.md §6, by hand: 300 / 5.5² + 70 / 144 psf
     = 10.403 psi against 40 / 3 = 13.333 psi."""
