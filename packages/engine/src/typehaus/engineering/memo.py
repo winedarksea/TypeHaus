@@ -36,7 +36,7 @@ def once(ctx: Any, key: Hashable, fn: Callable[[], _T]) -> _T:
         return fn()
     # By the fields' identity, not the context's: checks build equal contexts per finding.
     slot = (key, id(ctx.plan), id(ctx.model), id(ctx.preferences), ctx.soil_class,
-            id(ctx.soil_basis), id(ctx.bracing), ctx.seismic_design_category, ctx.irc_base)
+            id(ctx.soil_basis), id(ctx.bracing), ctx.seismic_design_category, ctx.irc_year)
     if slot not in memo:
         memo[slot] = (ctx, fn())  # holding ctx keeps those ids from being reused
     return memo[slot][1]

@@ -36,7 +36,6 @@ vertically; 2 sf where the wind pressure exceeds 30 psf.
 from __future__ import annotations
 
 import math
-import re
 from dataclasses import dataclass
 from typing import Any
 
@@ -108,20 +107,14 @@ TIE_DETAIL = ("W2.8 (3/16\") adjustable wire tie, 2 pintle legs, offset at most 
               "H&B HB-213-2X plate with 400H-2X hooks (adjustable slotted, TMS 402-22 Table 6)")
 
 
-def irc_edition(irc_base: str | None) -> int | None:
-    """The IRC year an ``irc_base`` names ("2018 IRC + MN amendments" -> 2018)."""
-    match = re.search(r"(\d{4})\s*IRC", irc_base or "")
-    return int(match.group(1)) if match else None
-
-
-def table_rows(irc_base: str | None) -> tuple[TieRow, ...] | None:
+def table_rows(irc_year: int | None) -> tuple[TieRow, ...] | None:
     """The edition's rows, or ``None`` for an edition this table is not transcribed for."""
-    return _ROWS.get(irc_edition(irc_base))
+    return _ROWS.get(irc_year) if irc_year is not None else None
 
 
-def covering_row(irc_base: str | None, reach_in: float) -> TieRow | None:
+def covering_row(irc_year: int | None, reach_in: float) -> TieRow | None:
     """The lightest row whose maximum reaches ``reach_in``; ``None`` past every row."""
-    return next((row for row in table_rows(irc_base) or ()
+    return next((row for row in table_rows(irc_year) or ()
                  if reach_in <= row.max_to_backing_in + 1e-6), None)
 
 
@@ -227,12 +220,12 @@ def tie_area_sf(pressure_psf: float | None) -> float:
     return TIE_AREA_SF
 
 
-def beyond_table(model: Any, irc_base: str | None) -> list[str]:
+def beyond_table(model: Any, irc_year: int | None) -> list[str]:
     """Every anchored wythe no row of the adopted edition covers (or that cannot be read)."""
     out = []
     for wythe in anchored_wythes(model):
         reach = measure(model, wythe)
-        if reach is None or covering_row(irc_base, reach.to_structure_in) is None:
+        if reach is None or covering_row(irc_year, reach.to_structure_in) is None:
             out.append(wythe.tag)
     return out
 

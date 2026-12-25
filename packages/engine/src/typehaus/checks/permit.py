@@ -169,6 +169,11 @@ def evaluate_permit_checklist(report: CheckReport,
     items = [_item_from_findings(spec.label, spec.check_ids, report.findings,
                                  blocking=spec.blocking, report=report)
              for spec in profile.permit_items]
+    if not any(spec.blocking for spec in profile.permit_items):
+        # With no requirement of its own to meet, the gate would open on a house nobody reviewed.
+        items.append(PermitChecklistItem(
+            "Permit checklist", Result.UNKNOWN,
+            f"profile {profile.name} lists no permit requirement that must pass", ()))
     items.append(_integrity_item(report.findings, profile.permit_check_ids()))
     return PermitChecklist(profile_name=profile.name, items=tuple(items))
 

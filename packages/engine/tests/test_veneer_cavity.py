@@ -18,10 +18,10 @@ _TO_STUDS_IN = 6.500
 _AIRSPACE_IN = 1.940
 
 
-def _grade(ctx, irc_base):
+def _grade(ctx, year):
     from typehaus.checks.structural.veneer_cavity import veneer_cavity_width
 
-    return veneer_cavity_width(replace(ctx, profile=replace(ctx.profile, irc_base=irc_base)))
+    return veneer_cavity_width(replace(ctx, profile=replace(ctx.profile, irc_year=year)))
 
 
 def test_the_brick_reads_six_and_a_half_inches_to_the_studs(catlin_brick_model_ro) -> None:
@@ -32,7 +32,7 @@ def test_the_brick_reads_six_and_a_half_inches_to_the_studs(catlin_brick_model_r
 
 
 def test_the_2024_w2_8_row_covers_it_and_prints_the_spacing(catlin_brick_ctx) -> None:
-    finding = _grade(catlin_brick_ctx, "2024 IRC")[0]
+    finding = _grade(catlin_brick_ctx, 2024)[0]
     assert finding.result is Result.PASS
     assert "W2.8" in finding.message and "6.625\" to the backing" in finding.message
     # ASD Zone 5 suction 19.9 psf (L7's mean roof height from adjacent ground: q_h 21.03) is
@@ -42,11 +42,11 @@ def test_the_2024_w2_8_row_covers_it_and_prints_the_spacing(catlin_brick_ctx) ->
 
 
 def test_the_2021_row_is_the_same_table(catlin_brick_ctx) -> None:
-    assert _grade(catlin_brick_ctx, "2021 IRC")[0].result is Result.PASS
+    assert _grade(catlin_brick_ctx, 2021)[0].result is Result.PASS
 
 
 def test_the_adopted_2018_table_hands_it_to_veneer_anchor(catlin_brick_ctx) -> None:
-    finding = _grade(catlin_brick_ctx, "2018 IRC + MN amendments")[0]
+    finding = _grade(catlin_brick_ctx, 2018)[0]
     assert finding.result is Result.UNKNOWN and finding.authority is Authority.ENGINEERED
     assert finding.engineering_item == "veneer_anchor/W-B-BRICK"
     assert "4.5\"" in finding.message
@@ -75,7 +75,7 @@ def test_every_tie_lands_on_a_stud_and_none_into_the_concrete_ends(catlin_brick_
 
 
 def test_the_layout_finding_passes_and_names_the_concrete_ends(catlin_brick_ctx) -> None:
-    layout = next(f for f in _grade(catlin_brick_ctx, "2024 IRC")
+    layout = next(f for f in _grade(catlin_brick_ctx, 2024)
                   if "stud stations" in f.message)
     assert layout.result is Result.PASS
     assert "none into the pour" in layout.message and "R703.8.4.1.1" in layout.message
@@ -85,7 +85,7 @@ def test_the_slotted_tie_takes_drag_and_wind_on_a_bond_break(catlin_brick_ctx) -
     """Owner, G8: a bond break at the base and an adjustable slotted tie (TMS 402-22 Table 6:
     3,000 lb/in, 200 lb allowable, 330 lb design; TN 3C Table 7's 2.5 p At). Wind 133.1 lb plus
     drag at a stated friction upper bound of 1.0 (49.3 lb over 65 ties) = 182.4 of 200: PASS."""
-    force = next(f for f in _grade(catlin_brick_ctx, "2024 IRC") if "bond break" in f.message)
+    force = next(f for f in _grade(catlin_brick_ctx, 2024) if "bond break" in f.message)
     assert force.result is Result.PASS
     msg = force.message
     assert "adjustable slotted tie, a READING of Hohmann & Barnard HB-213-2X" in msg

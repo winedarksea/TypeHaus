@@ -11,8 +11,21 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
+from typehaus.findings import HouseInputError
+from typehaus.model.nec import NEC
+
 if TYPE_CHECKING:  # pragma: no cover - a type-only edge, and the runtime import would cycle
     from typehaus.checks.code.mn_energy import PrescriptiveEnvelope
+
+
+#: The one edition of each code the rules, tables and calculations here are read from. A
+#: profile states its own in the fields of these names, and one that differs is refused.
+APPLIED_EDITIONS: dict[str, object] = {
+    "irc_year": 2018, "nec_edition": NEC.EDITION, "asce7_edition": "7-16"}
+
+
+class UnsupportedEdition(HouseInputError):
+    """A profile adopts an edition of a code that no rule here is read from."""
 
 
 @dataclass(frozen=True)
@@ -91,6 +104,11 @@ class JurisdictionProfile:
     effective_date: str
     irc_base: str
     coverage_statement: str
+    # The editions adopted, as the rules read them (:data:`APPLIED_EDITIONS`). ``irc_base``,
+    # ``nec_base`` and ``asce_edition`` are the words the cover prints for the same facts.
+    irc_year: int | None = None
+    nec_edition: str = ""
+    asce7_edition: str = ""
     # The NEC edition the electrical rules rest on, where it differs from the cycle
     # ``edition``/``irc_base`` name. Empty when the profile makes no electrical claim.
     nec_base: str = ""
@@ -145,6 +163,18 @@ class JurisdictionProfile:
     seal_certification: str | None = None
     # The rule under which the building official may approve a deferred submittal.
     deferral_rule: str = ""
+
+    def refuse_other_editions(self) -> JurisdictionProfile:
+        """This profile, or :class:`UnsupportedEdition`: a label may not claim a code whose
+        rules did not run. A code the profile does not name is not a claim."""
+        wrong = [f"{name} = {getattr(self, name)!r} (this engine applies {applied!r})"
+                 for name, applied in APPLIED_EDITIONS.items()
+                 if getattr(self, name) not in (None, "", applied)]
+        if wrong:
+            raise UnsupportedEdition(
+                f"jurisdiction profile {self.name!r} adopts a code edition this engine does "
+                f"not apply: {'; '.join(wrong)}")
+        return self
 
     def permit_check_ids(self) -> frozenset[str]:
         return frozenset(cid for item in self.permit_items for cid in item.check_ids)

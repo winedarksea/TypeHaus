@@ -23,12 +23,12 @@ def engineering_context(ctx) -> EngineeringContext:  # type: ignore[no-untyped-d
         return context
     from typehaus.checks.structural.bracing_surplus import surplus_reader
 
+    profile = getattr(ctx, "profile", None)
+    category = getattr(profile, "seismic_design_category", None)
     return EngineeringContext(plan=ctx.plan, model=ctx.model,
                               preferences=getattr(ctx, "preferences", None),
                               soil_class=getattr(ctx, "soil_class", None),
                               soil_basis=getattr(ctx, "soil_basis", None),
-                              bracing=surplus_reader(ctx.model),
-                              seismic_design_category=getattr(
-                                  getattr(ctx, "profile", None), "seismic_design_category",
-                                  None),
-                              irc_base=getattr(getattr(ctx, "profile", None), "irc_base", None))
+                              bracing=surplus_reader(ctx.model, category),
+                              seismic_design_category=category,
+                              irc_year=getattr(profile, "irc_year", None))

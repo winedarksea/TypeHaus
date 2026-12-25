@@ -16,6 +16,9 @@ light-frame wall on the building's exterior envelope.
 
 from __future__ import annotations
 
+from dataclasses import replace
+from typing import TYPE_CHECKING
+
 from typehaus.checks.structural.bracing_eval import evaluate_storey
 from typehaus.emit.draw._shared import PLAN_RESERVATION_SCALE
 from typehaus.emit.draw.braced_wall_linework import LevelDrawing
@@ -36,6 +39,9 @@ from typehaus.emit.draw.schedule_block import (
 from typehaus.resolve.braced_walls import resolved_braced_wall_panels
 from typehaus.resolve.model import ResolvedModel
 
+if TYPE_CHECKING:
+    from typehaus.checks.jurisdiction import JurisdictionProfile
+
 
 def has_braced_wall_content(model: ResolvedModel, storey: str) -> bool:
     """Does any storey on ``storey``'s level carry a line?"""
@@ -45,12 +51,17 @@ def has_braced_wall_content(model: ResolvedModel, storey: str) -> bool:
 def build_braced_wall_plan(model: ResolvedModel, storey: str,
                            metrics: BlockMetrics | None = None,
                            dimension_scale: float = PLAN_RESERVATION_SCALE,
-                           collect: list[ScheduleBlock] | None = None) -> Scene:
+                           collect: list[ScheduleBlock] | None = None,
+                           profile: JurisdictionProfile | None = None) -> Scene:
     """The level's braced lines, panels and hold-downs, with their schedules; with ``collect``
-    the plan alone, the blocks handed over.
+    the plan alone, the blocks handed over. ``profile`` holds the lines to its seismic category.
 
     ``model`` is the real one, never a level's relabelled copy."""
     lines = sheet_lines(model, storey)
+    if profile is not None:
+        lines = [s if s.evaluation is None else replace(
+            s, evaluation=s.evaluation.at_category(profile.seismic_design_category))
+            for s in lines]
     holds = hold_downs(model, storey, lines)
     b = SceneBuilder(name=f"braced-wall-{storey}", units="in")
     grid = grid_lines(model, storey, lines)

@@ -32,7 +32,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.checks.structural.bracing_eval import braced_lines, evaluate_line
+from typehaus.checks.structural.bracing_eval import braced_lines, evaluate_line, seismic_gap
 from typehaus.checks.structural.bracing_joints import (
     JOINTS_BLOCKED_METHODS,
     unblocked_joints_in,
@@ -46,7 +46,7 @@ from typehaus.checks.structural.bracing_tables import (
     MIN_RETURN_CORNER_IN,
     MIN_TWO_PANELS_OVER_FT,
 )
-from typehaus.findings import Finding, failed, not_applicable, passed
+from typehaus.findings import Finding, failed, not_applicable, passed, unknown
 from typehaus.hardware.catalog import allowable_for_model
 from typehaus.model.enums import ConnectorKind
 from typehaus.quantities import M_PER_IN
@@ -124,6 +124,8 @@ def braced_wall_panel_rules(ctx: CheckContext) -> list[Finding]:
                  "grade — `structural.braced_wall_panels` is where that absence is "
                  "reported", code="IRC R602.10.2")]
     if not findings:
+        if gap := seismic_gap(ctx.profile.seismic_design_category):
+            return [unknown(_ID, f"{graded} braced wall panel(s): {gap}", code="IRC R602.10")]
         words = garage_conditions(methods)
         return [passed(_ID, f"{graded} braced wall panel(s) meet R602.10.5's minimum "
                             f"length, R602.10.7's end conditions, R602.10.2.2's spacing and "

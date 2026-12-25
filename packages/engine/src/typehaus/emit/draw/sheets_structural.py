@@ -101,7 +101,7 @@ def structural_sheets(model: ResolvedModel, level_tags: list[str],
                                     storey_view(storey_tag, "braced wall plan"),
                                     f"bracing.{storey_tag}",
                                     schedule_plan_sheet(build_braced_wall_plan,
-                                                        storey=storey_tag,
+                                                        storey=storey_tag, profile=profile,
                                                         view=f"bracing.{storey_tag}"),
                                     north_arrow=True, keywords={"storey": storey_tag}))
 

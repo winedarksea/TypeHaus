@@ -26,6 +26,9 @@ MN_2020 = JurisdictionProfile(
     edition="Minnesota Residential Code 2020 (MN Rules 1309)",
     effective_date="2020-03-31",
     irc_base="2018 IRC + MN amendments",
+    irc_year=2018,
+    nec_edition=NEC.EDITION,
+    asce7_edition="7-16",
     # The electrical side is a SEPARATE cycle from the residential one and is now ahead of
     # it: Minnesota adopted the 2026 NEC effective 2026-08-17, so a permit filed on or after
     # that date is graded against 2026 while everything else here stays 2020/2018. One
@@ -915,7 +918,7 @@ def get_profile(name: str) -> JurisdictionProfile:
     Minnesota's code with nothing in the output saying so.
     """
     try:
-        return PROFILES[name]
+        return PROFILES[name].refuse_other_editions()
     except KeyError:
         known = ", ".join(sorted(PROFILES))
         raise UnknownProfile(

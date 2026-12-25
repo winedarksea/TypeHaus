@@ -25,7 +25,12 @@ Per-panel rules live in ``braced_wall_panels.py``; the table reads in
 from __future__ import annotations
 
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.checks.structural.bracing_eval import LineEvaluation, braced_lines, evaluate_line
+from typehaus.checks.structural.bracing_eval import (
+    LineEvaluation,
+    braced_lines,
+    evaluate_line,
+    seismic_gap,
+)
 from typehaus.checks.structural.bracing_tables import MAX_LINE_SPACING_FT
 from typehaus.findings import (
     Authority,
@@ -91,6 +96,9 @@ def braced_wall_line_spacing(ctx: CheckContext) -> list[Finding]:
                 _SPACING_ID,
                 "no storey in this building carries a wall on the exterior envelope, so "
                 "there is no braced wall line to space", code="IRC R602.10.1.3")]
+        if gap := seismic_gap(ctx.profile.seismic_design_category):
+            return [unknown(_SPACING_ID, f"{len(graded)} braced wall line(s): {gap}",
+                            code="IRC R602.10.1.3")]
         return [passed(_SPACING_ID,
                        f"{len(graded)} braced wall line(s) across "
                        f"{len(_storeys(ctx))} storey(s), none over "
@@ -176,7 +184,8 @@ def _graded(ctx: CheckContext, storey: str, line, lines, panels) -> Finding:
             (line.tag, *line.wall_tags), code="IRC R602.10.3",
             fix="author a BracedWallPanel per panel (wall_ref, start, width, R602.10.4 "
                 "method) in a `# haus: editable` file")
-    evaluation = evaluate_line(ctx.model, line, lines, panels)
+    evaluation = evaluate_line(ctx.model, line, lines, panels).at_category(
+        ctx.profile.seismic_design_category)
     if evaluation.required_ft is None:
         return unknown(
             _PANELS_ID,
@@ -218,16 +227,17 @@ def _infill_reason(ctx: CheckContext, storey: str, line) -> str:
     """The basement south line, and the reading that disagrees, printed on purpose.
 
     Decision #79 / #17: this is framed infill standing inside an R404 concrete box. The
-    storey's lateral system is the 8" concrete around it and the framed wall carries no
+    storey's lateral system is the concrete around it and the framed wall carries no
     storey shear to a foundation it is not part of. A reviewer who reads it the other way
     gets the arithmetic here rather than a blank.
     """
     other = evaluate_line(ctx.model, line, braced_lines(ctx.model, storey),
-                          resolved_braced_wall_panels(ctx.model, storey)[0])
+                          resolved_braced_wall_panels(ctx.model, storey)[0]).at_category(
+        ctx.profile.seismic_design_category)
     alternative = ("the other reading, first story of the stack, cannot be priced here: "
                    + "; ".join(other.gaps)) if other.required_ft is None else (
         f"read the other way — as the first story of the stack — it would need "
         f"{other.required_ft:.2f} ft on {line.length_ft:.1f} ft of line")
     return (f"{storey}: {line.tag} is framed infill in a concrete storey. The lateral "
-            f"system of this storey is the 8-inch R404 wall box around it, and a story with "
+            f"system of this storey is the R404 concrete box around it, and a story with "
             f"no braced-wall share to give asks this line for no length. {alternative}")

@@ -144,7 +144,7 @@ def foundation_open_items(model: ResolvedModel, profile: JurisdictionProfile | N
         items.append(OpenItem(f"Footings {mark_list(replaced)}: frost protection by soil "
                               "replacement needs acceptance.",
                               "Building official and engineer"))
-    return items + dig_order_items(model) + stone_items(model, used.irc_base)
+    return items + dig_order_items(model) + stone_items(model, used)
 
 
 def bare_slabs(model: ResolvedModel) -> list[str]:

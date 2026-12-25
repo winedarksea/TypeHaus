@@ -3,7 +3,7 @@
 **Subject.** Every anchored wythe (``veneer_ties.anchored_wythes``): masonry on its own air
 gap with no ``lateral_support``. None anywhere is N/A, from every wall examined.
 
-**The rule.** IRC R703.8.4 and Table R703.8.4(1), by the profile's ``irc_base``: the back
+**The rule.** IRC R703.8.4 and Table R703.8.4(1), by the profile's ``irc_year``: the back
 of the wythe stands at most the row's maximum off the backing (stud or concrete face), and
 at least 1" nominal off the sheathing or foam. R703.8.4.1 sets the tie spacing a PASS
 prints: 2.67 sf per tie (2 sf over 30 psf ASD wall pressure), 32" o.c. horizontally, 24"
@@ -78,15 +78,15 @@ def _grade(ctx: CheckContext, wythe: Any, pressure: float | None) -> Finding:
         return failed(_ID, f"{head}: under R703.8.4's {veneer_ties.MIN_AIRSPACE_IN:g}\" "
                            f"nominal airspace", tags, code=_CODE,
                       fix="move the wythe off the backing, or thin the backing's foam")
-    edition = ctx.profile.irc_base
-    rows = veneer_ties.table_rows(edition)
+    edition, year = ctx.profile.irc_base, ctx.profile.irc_year
+    rows = veneer_ties.table_rows(year)
     if rows is None:
         return unknown(_ID, f"{head}; Table R703.8.4(1) is not transcribed for "
                             f"{edition!r}", tags, code=_CODE)
-    row = veneer_ties.covering_row(edition, reach.to_structure_in)
+    row = veneer_ties.covering_row(year, reach.to_structure_in)
     if row is None:
         widest = rows[-1]
-        detail = veneer_ties.covering_row(f"{veneer_ties.DETAIL_EDITION} IRC",
+        detail = veneer_ties.covering_row(veneer_ties.DETAIL_EDITION,
                                           reach.to_structure_in)
         return engineered(
             ctx, _ID, f"veneer_anchor/{wythe.tag}",
