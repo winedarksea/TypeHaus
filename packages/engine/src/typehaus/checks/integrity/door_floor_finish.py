@@ -9,12 +9,12 @@ from __future__ import annotations
 
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, failed, not_applicable, passed
+from typehaus.quantities import M_PER_IN as _IN
 from typehaus.resolve.door_sizing import CASED_DOOR_DEFAULTS
 from typehaus.resolve.geometry import wall_frame
 from typehaus.resolve.walking_surface import surfaces_at
 
 _CID = "integrity.door_floor_finish"
-_IN = 0.0254
 _TOLERANCE_M = _IN / 16
 # Same level window as the plan read: a deck at the door, not a platform or a pad.
 _BELOW_M, _ABOVE_M = 0.01, 0.10

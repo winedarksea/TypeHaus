@@ -10,8 +10,9 @@ from __future__ import annotations
 from typehaus.checks._authoring import not_applicable, unknown
 from typehaus.findings import Finding
 from typehaus.model.enums import Service
+from typehaus.quantities import M_PER_FT
 
-_M_TO_FT = 3.280839895
+_M_TO_FT = 1 / M_PER_FT
 
 #: Plan length, in feet, under which a drain segment is a vertical drop rather than a leg
 #: with a grade. ``mep.drain_slope`` skips those (a stack holds no slope) and

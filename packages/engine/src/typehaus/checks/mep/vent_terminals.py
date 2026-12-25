@@ -31,9 +31,10 @@ from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
 from typehaus.jurisdictions.books import IMC
 from typehaus.model.enums import DuctSystem, EquipmentKind
+from typehaus.quantities import M_PER_FT as _FT
+from typehaus.quantities import M_PER_IN as _IN
 
 CID = "mep.vent_termination_clearance"
-_FT, _IN = 0.3048, 0.0254
 _COMBUSTION = frozenset({"natural_gas", "propane", "oil"})
 _TERMINAL_ABOVE_GRADE_IN = 12.0  # IFGC 503.8 items 2-3; IMC 401.4 / R403.5.11 for intakes
 _POWER_BESIDE_FT, _POWER_ABOVE_FT = 4.0, 1.0  # IFGC 503.8 item 2

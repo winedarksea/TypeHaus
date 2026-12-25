@@ -34,11 +34,11 @@ from typehaus.model.burial import (
 )
 from typehaus.model.nec import NEC, cite
 from typehaus.model.raceway_cables import wet_rated
+from typehaus.quantities import M_PER_IN as _IN
 from typehaus.resolve.conduit_reaches import Sample, build_site, samples
 
 BURIAL_CID = "mep.conduit_burial"
 UNDERGROUND_CID = "electrical.underground_raceway"
-_IN = 0.0254
 _CACHE: dict[int, tuple[object, dict]] = {}
 
 

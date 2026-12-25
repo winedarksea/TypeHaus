@@ -24,12 +24,12 @@ from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result, by_result
 from typehaus.jurisdictions.books import NEC as NEC_BOOK
 from typehaus.model.nec import NEC, cite
+from typehaus.quantities import M_PER_IN as _IN
 from typehaus.resolve.mep_envelopes import Prism, envelopes
 from typehaus.resolve.overlay import union_all
 from typehaus.resolve.panel_space import dedicated_spaces, floor_and_top, panels
 
 _WORK, _DEDICATED = "electrical.panel_working_space", "electrical.panel_dedicated_space"
-_IN = 0.0254
 _DEPTH_M, _WIDTH_M, _HEIGHT_M = 36 * _IN, 30 * _IN, 78 * _IN
 _STEP_M = 1 * _IN
 _SHRINK_M = 0.001  # contact is not intrusion

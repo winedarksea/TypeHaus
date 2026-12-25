@@ -48,11 +48,11 @@ from typehaus.engineering import item_id
 from typehaus.findings import Finding, Result
 from typehaus.model.floors import FloorSystem, Slab
 from typehaus.model.structure import Beam, GlazingPanel, Pad, Post, is_ledger
+from typehaus.quantities import M_PER_FT as _M_PER_FT
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.guard_lines import guard_lines
 from typehaus.resolve.model import ResolvedFloor
 
-_M_PER_FT = 0.3048
 # The tables are published at 12/16/24" o.c.; a FloorSystem that leaves JoistSpec.spacing
 # unset gets the solver's own default, which is the middle one.
 _DEFAULT_SPACING_IN = 16.0
@@ -63,8 +63,6 @@ _TOL_M = 1e-6
 # Half a sixteenth: R507.6 is published in feet-inches, so a span that measures at a
 # tabulated value is at it, not a hair past.
 _SPAN_TOL_FT = 1.0 / 384.0
-
-
 
 
 @dataclass(frozen=True)

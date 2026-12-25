@@ -13,10 +13,10 @@ from typehaus.checks._authoring import failed, not_applicable, passed, unknown
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.checks.structural._rafter_seat import IJOIST_SEAT_CODE_REF, ijoist_seat
 from typehaus.findings import Finding
+from typehaus.quantities import M_PER_IN as _IN
 from typehaus.resolve.framing.profiles import cross_section
 
 _CID = "structural.ijoist_birdsmouth"
-_IN = 0.0254
 
 
 @check(Tier.STRUCTURAL, _CID)

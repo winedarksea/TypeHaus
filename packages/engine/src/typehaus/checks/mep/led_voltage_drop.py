@@ -13,10 +13,10 @@ from typehaus.checks.mep.led_gear_access import driver_fed_lights, led_standard
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
 from typehaus.jurisdictions.books import NEC as NEC_BOOK
+from typehaus.quantities import M_PER_FT as _FT
 from typehaus.resolve.led_leads import lead_drop_pct
 
 _CID = "electrical.led_voltage_drop"
-_FT = 0.3048
 
 
 @check(Tier.ADVISORY, _CID, requires=NEC_BOOK)

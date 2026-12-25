@@ -31,11 +31,11 @@ from typehaus.checks.structural.foundation import _unbalanced_fill_ft, _wall_hei
 from typehaus.findings import Finding
 from typehaus.joints.wall_top import STATION_REACH_M, in_span
 from typehaus.jurisdictions.books import MINNESOTA
+from typehaus.quantities import M_PER_FT as _M_PER_FT
+from typehaus.quantities import M_PER_IN as _M_PER_IN
 
 _CID = "code.MN_1309_0404_wall_top"
 _CODE = "Minn. R. 1309.0404"
-_M_PER_IN = 0.0254
-_M_PER_FT = 0.3048
 
 #: NDS Table 2.3.2: lateral soil pressure is a permanent load.
 _CD_SOIL = 0.9

@@ -30,11 +30,11 @@ from typehaus.checks._authoring import structural_advisory
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.checks.structural._veneer import ungraded_masonry_cladding
 from typehaus.findings import Finding, Result, not_applicable, unknown
+from typehaus.quantities import M_PER_IN as _M_PER_IN
 from typehaus.veneer_ties import is_masonry_wythe
 
 _ID = "structural.masonry_movement_joint"
 _CODE = "BIA Technical Note 18A (2019) Eq. 1"
-_M_PER_IN = 0.0254
 #: TN 18A: "a minimum sealant depth of 1/4 in."
 MIN_SEAL_DEPTH_IN = 0.25
 _REACH_IN = 6.0  # how far past a wythe end a return is still "the thing it grows into"

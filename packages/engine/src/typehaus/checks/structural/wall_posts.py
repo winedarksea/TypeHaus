@@ -27,6 +27,7 @@ from typehaus.checks._authoring import failed, not_applicable, passed, unknown
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.model.floors import FloorSystem
+from typehaus.quantities import M_PER_IN as _IN
 from typehaus.resolve.framing.footprint import member_footprint
 from typehaus.resolve.framing.posts import post_bands, posts_by_wall
 from typehaus.resolve.framing.profiles import cross_section, post_outline
@@ -36,7 +37,6 @@ _CLEAR_CID = "structural.wall_post_opening_clearance"
 _BEAR_CID = "structural.wall_post_bearing"
 _CLEAR_CODE = "IRC R602.7"
 _BEAR_CODE = "IRC R301.1"
-_IN = 0.0254
 _PACK_KEY = re.compile(r"^(jack|king)-(\d+)-")
 _BEARING_MEMBERS = frozenset({"stud", "king", "jack", "corner"})
 # ``resolve/stacking``'s raw-axis tolerance: the same "is this that wall line" question.

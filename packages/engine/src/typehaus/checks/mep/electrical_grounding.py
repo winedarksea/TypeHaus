@@ -17,10 +17,10 @@ from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.jurisdictions.books import NEC as NEC_BOOK
 from typehaus.model.nec import NEC, cite
+from typehaus.quantities import M_PER_FT as _FT
+from typehaus.quantities import M_PER_IN as _IN
 from typehaus.resolve.grounding import ResolvedGrounding
 
-_FT = 0.3048
-_IN = 0.0254
 UFER_MIN_M = 20 * _FT
 ROD_MIN_M = 8 * _FT
 ROD_SPACING_M = 6 * _FT  # 250.53(A)(3), when no standard states one

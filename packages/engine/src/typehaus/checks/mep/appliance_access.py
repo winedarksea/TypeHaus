@@ -37,13 +37,13 @@ from typehaus.findings import Finding, Result
 from typehaus.jurisdictions.books import IMC
 from typehaus.model.enums import EquipmentKind, Occupancy
 from typehaus.model.refs import FollowRoof
+from typehaus.quantities import M_PER_FT as FT
+from typehaus.quantities import M_PER_IN as IN
 from typehaus.resolve.overlay import difference, intersection, union_all
 
 CID = "mep.attic_appliance_access"
 CODE = "IMC 2018 306.3"
 
-IN = 0.0254
-FT = 0.3048
 PASSAGE_H, PASSAGE_W = 30 * IN, 22 * IN
 TALL_H = 72 * IN
 MAX_LEN, MAX_LEN_TALL = 20 * FT, 50 * FT

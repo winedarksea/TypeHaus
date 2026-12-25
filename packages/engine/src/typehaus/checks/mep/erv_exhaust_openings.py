@@ -14,11 +14,11 @@ import math
 
 from typehaus.checks._authoring import failed, passed, unknown
 from typehaus.findings import Finding
+from typehaus.quantities import M_PER_FT as _FT
 
 CID, CODE = "mep.erv_outdoor_terminals", "IMC 501.3.1"
 #: IMC 501.3.1 item 3: exhaust outlet to an operable opening into a building.
 EXHAUST_TO_OPENING_FT = 3.0
-_FT = 0.3048
 
 
 def _opening_box(wall, opening):

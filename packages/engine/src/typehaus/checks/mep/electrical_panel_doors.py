@@ -23,9 +23,9 @@ from shapely.geometry import LineString
 
 from typehaus.findings import Finding, Result, by_result
 from typehaus.model.nec import NEC, cite
+from typehaus.quantities import M_PER_IN as _IN
 
 _CID = "electrical.panel_working_space"
-_IN = 0.0254
 _DEPTH_M, _HEIGHT_M, _ACCESS_M = 36 * _IN, 78 * _IN, 24 * _IN
 _TOL_M = 1e-4
 

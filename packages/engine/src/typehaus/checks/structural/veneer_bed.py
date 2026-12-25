@@ -39,11 +39,11 @@ from typehaus.checks.soil import site_soil_bearing_psf
 from typehaus.checks.structural._veneer import ungraded_masonry_cladding
 from typehaus.findings import Finding, failed, not_applicable, passed, unknown
 from typehaus.model.structure import FootingBedding
+from typehaus.quantities import M_PER_IN as _IN
 from typehaus.resolve.assembly_weight import KG_PER_M_TO_PLF, dead_load_plf
 
 _ID = "structural.veneer_bed_bearing"
 _CODE = "IRC R401.4.1, R403.1.1"
-_IN = 0.0254
 _Z_TOL_M = 0.05
 
 

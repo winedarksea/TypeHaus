@@ -22,10 +22,10 @@ from shapely.geometry import LineString, Polygon
 from typehaus.checks._authoring import failed, passed, unknown
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
+from typehaus.quantities import M_PER_FT as _FT
 from typehaus.resolve.envelope_geometry import _INTERIOR_PROBE_OFFSET_M, envelope_geometry
 
 _CID, _CODE = "code.R302_1_exterior_walls", "R302.1"
-_FT = 0.3048
 _WALL_FT, _OPENING_FT, _PROJECTION_FT = 5.0, 3.0, 2.0
 _MAX_OPENING_SHARE = 0.25
 _REACH_M = 1000.0

@@ -26,12 +26,12 @@ from typehaus.findings import Finding, Result
 from typehaus.jurisdictions.books import NEC as NEC_BOOK
 from typehaus.model.nec import NEC, cite
 from typehaus.model.nfpa780 import NFPA780
+from typehaus.quantities import M_PER_FT as _FT
+from typehaus.quantities import M_PER_IN as _IN
 
 SPD_CID = "grounding.spd_coordination"
 ENTRY_CID = "grounding.single_point_entry"
 LPS_CID = "grounding.lightning_ready"
-_FT = 0.3048
-_IN = 0.0254
 #: A PV DC SPD counts as at its box within this plan distance.
 _BESIDE_M = 2.0
 #: Power and data enter within this distance of the IBT (owner's stated goal).

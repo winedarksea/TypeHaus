@@ -65,6 +65,7 @@ from typehaus.joints.ridge_plate import is_steep_ijoist_roof
 from typehaus.joints.sills import anchored_sill_returns
 from typehaus.model.enums import ConnectorKind
 from typehaus.model.structure import Beam, Post
+from typehaus.quantities import M_PER_FT as _M_PER_FT
 from typehaus.resolve.assembly_material import structure_is_concrete
 from typehaus.resolve.ground_slabs import floor_bears_on
 from typehaus.takeoff.anchors import coil_strap_rows, mudsill_anchor_rows
@@ -83,7 +84,6 @@ _CHECK_ID = "structural.uplift_path_coverage"
 
 # No capacity kind here: ``uplift_capacity_items`` below says where that question went.
 #: Feet per metre, for the plan extents R802.11's span is read off.
-_M_PER_FT = 0.3048
 _CONFIG = DEFAULT_HARDWARE_TAKEOFF_CONFIG
 #: NW-D217 note 1's ties, limited to 3:12 or less on a roof I-joist.
 _LOW_SLOPE_TIES = frozenset({"H2.5A", "H2.5T", "RT7A", "RT8A"})

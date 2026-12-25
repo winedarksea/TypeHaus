@@ -26,11 +26,11 @@ from typehaus.findings import Finding, Result, not_applicable
 from typehaus.library.hardware.s5 import S5_N_IMAGE_II_24GA_DRAG
 from typehaus.model.enums import ConnectorKind
 from typehaus.model.structure import Connector
+from typehaus.quantities import M_PER_FT as _FT
 from typehaus.resolve.snow_retention_layout import snow_retention_layout
 from typehaus.resolve.step_drift import drifts_on
 
 CHECK_ID = "structural.snow_retention_capacity"
-_FT = 0.3048
 _SAME_PLANE_FT = 0.01
 _UNGRADED = ("ColorGard rail bending and end reactions (unequal clamp sharing) and the "
              "panel attachment to the deck are not graded: missing inputs (S-5! rail "

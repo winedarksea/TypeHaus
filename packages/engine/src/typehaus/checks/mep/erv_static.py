@@ -71,6 +71,8 @@ from typehaus.checks.mep.erv_static_terms import (
 from typehaus.checks.registry import CheckContext, Tier, check, shared
 from typehaus.findings import Finding
 from typehaus.model.enums import DuctSystem, EquipmentKind
+from typehaus.quantities import M_PER_FT
+from typehaus.quantities import M_PER_IN as _M_PER_IN
 from typehaus.resolve import duct_sizing
 
 #: Pascals per inch of water gauge. The two units in play, each the one its own source
@@ -92,7 +94,6 @@ _friction_factor = duct_sizing.friction_factor
 _SUPPLY_SIDE = frozenset({DuctSystem.SUPPLY.value, DuctSystem.OUTDOOR_AIR.value})
 _EXTRACT_SIDE = frozenset({DuctSystem.RETURN.value, DuctSystem.EXHAUST.value})
 
-_M_PER_IN = 0.0254
 
 # Old private names, kept for the oracle test and the network test.
 _equipment_kinds = equipment_kinds
@@ -102,7 +103,7 @@ _direct = direct_landings
 _interpolate = interpolate
 _product_for = product_for
 _type_for = type_for
-_M_TO_FT = 3.280839895013123
+_M_TO_FT = 1 / M_PER_FT
 
 
 class _Leg:

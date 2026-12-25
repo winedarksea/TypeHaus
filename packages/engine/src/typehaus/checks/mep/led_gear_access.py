@@ -23,6 +23,7 @@ from typehaus.findings import Finding, Result
 from typehaus.jurisdictions.books import NEC as NEC_BOOK
 from typehaus.model.led import COLOR_MODE_CHANNELS, LedStandard
 from typehaus.model.nec import NEC
+from typehaus.quantities import M_PER_IN as _IN
 from typehaus.resolve.placeables import placed_xy
 
 _ACCESS = "electrical.led_gear_access"
@@ -31,7 +32,6 @@ _GEAR = ("led_driver", "led_controller")
 # A hand through an opening reaches this far past its edge, to the nearest point of the body.
 REACH_M = 0.6
 _TOL_M = 0.005
-_IN = 0.0254
 _DC_V = 24.0
 
 

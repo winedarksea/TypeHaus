@@ -40,12 +40,12 @@ from typehaus.model.enums import Occupancy
 from typehaus.model.fixture_class import FixtureClass
 from typehaus.model.nec import NEC, mark
 from typehaus.model.placeable_symbols.symbol_classes import fixture_class
+from typehaus.quantities import M_PER_IN as _IN
 from typehaus.resolve import room_perimeter
 from typehaus.resolve.geometry import opening_center
 from typehaus.resolve.intervals import Interval, merge, subtract
 from typehaus.resolve.placeables import placed_xy
 
-_IN = 0.0254
 _REACH_M = 24 * _IN  # (C)(1)
 _MIN_SPACE_M = 12 * _IN  # (C)(1)
 _MAX_ABOVE_M = 20 * _IN  # (C)(3)

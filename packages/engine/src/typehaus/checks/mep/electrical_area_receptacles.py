@@ -35,10 +35,10 @@ from typehaus.model.enums import Occupancy
 from typehaus.model.fixture_class import LAUNDRY_MACHINES
 from typehaus.model.nec import NEC, cite
 from typehaus.model.placeable_symbols.symbol_classes import types_classed
+from typehaus.quantities import M_PER_FT as _FT
 from typehaus.resolve.placeables import placed_xy
 from typehaus.resolve.room_lookup import axis_polygon, axis_ring
 
-_FT = 0.3048
 _OUTDOOR_MAX_M = 6.5 * _FT  # (E)(1)
 _HALLWAY_MIN_M = 10 * _FT  # (H)
 _FOYER_MIN_M2 = 60 * _FT * _FT  # (I)

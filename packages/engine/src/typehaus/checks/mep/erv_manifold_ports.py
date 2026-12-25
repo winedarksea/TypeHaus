@@ -36,10 +36,9 @@ from typehaus.checks.mep._runs import vertex_z, vertex_zs
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.model.enums import EquipmentKind
+from typehaus.quantities import M_PER_IN as _M_PER_IN
 from typehaus.resolve.duct_sizing import effective_diameter_m
 from typehaus.resolve.mep_ports import PlacedPort, placed_ports
-
-_M_PER_IN = 0.0254
 
 #: How far from a dimensioned collar a radial's end may be and still be landing on it. One
 #: inch: a quarter of a 4" collar, so a run drawn at the collar's own station passes and a

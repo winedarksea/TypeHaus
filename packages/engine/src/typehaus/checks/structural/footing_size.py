@@ -37,11 +37,11 @@ from typehaus.checks.structural.footing_tables import (
 from typehaus.engineering.girder_footing import girder_footing_tags
 from typehaus.engineering.item import item_id
 from typehaus.findings import Finding
+from typehaus.quantities import M_PER_FT as _FT
+from typehaus.quantities import M_PER_IN as _IN
 
 _CID = "structural.footing_size"
 _CODE = "IRC R403.1.1, Table R403.1(1)"
-_IN = 0.0254
-_FT = 0.3048
 _TOL_IN = 1e-6
 #: How far over its storey's floor datum a wall may top out and still carry that floor.
 _AT_FLOOR_M = 0.3

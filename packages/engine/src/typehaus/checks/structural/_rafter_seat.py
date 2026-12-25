@@ -30,6 +30,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from typehaus.checks.structural._interference_geom import _Candidate, plan_angle_deg
+from typehaus.quantities import M_PER_IN as _IN
 
 ROOF_KINDS = frozenset({"rafter", "ridge_beam"})
 #: IRC R802.7.1 / NDS 4.4.3: an end notch is at most one-quarter of the member depth.
@@ -193,7 +194,6 @@ def seat_findings(ctx, seats: dict, check_id: str) -> list:
 #: TJ-4000 (Jul 2025) p.32 "Beveled Plate Requirements": 1 3/4" required bearing length.
 IJOIST_MIN_BEARING_M = 0.04445
 IJOIST_SEAT_CODE_REF = "TJ-4000 (Jul 2025) p.31 R5, p.29, p.32; APA D710A 10h"
-_IN = 0.0254
 _SEAT_TOL_M = 1e-5
 
 

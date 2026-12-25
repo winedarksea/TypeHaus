@@ -13,11 +13,11 @@ from __future__ import annotations
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, not_applicable, passed, recommendation, unknown
 from typehaus.model.enums import DoorOperation
+from typehaus.quantities import M_PER_IN as _IN
 from typehaus.resolve.door_product_spec import house_trim_standard
 from typehaus.resolve.door_undercut import realized_undercut
 
 _CID = "advisory.door_undercut"
-_IN = 0.0254
 _TOLERANCE_M = 0.0005
 _LEAF_OPERATIONS = (DoorOperation.SWING, DoorOperation.DOUBLE_SWING, DoorOperation.POCKET)
 

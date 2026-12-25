@@ -43,8 +43,7 @@ from typehaus.checks.structural._r404_table import (
 from typehaus.engineering import item_id
 from typehaus.findings import Finding, Result
 from typehaus.model.enums import LayerFunction
-
-_M_PER_FT = 0.3048
+from typehaus.quantities import M_PER_FT as _M_PER_FT
 
 # R404.1.1 and R404.4 both hinge on this number: below it a wall's backfill is not a
 # structural question at all, and Table R404.1.2(8) publishes no row under it either.

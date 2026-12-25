@@ -20,9 +20,8 @@ from typehaus.checks.structural.published import drift_reason, graded_against_pu
 from typehaus.engineering import item_id
 from typehaus.findings import Finding, Result
 from typehaus.model.enums import ConnectorKind
+from typehaus.quantities import M_PER_FT as _M_PER_FT
 from typehaus.resolve.framing.roof_ridge_closure import RIDGE_PLATE_CONNECTION
-
-_M_PER_FT = 0.3048
 
 # How far downslope of an eave sliding snow is assumed to land. A documented heuristic, not a
 # computed trajectory: a real one needs the slope, the surface friction, the snow density and
@@ -56,8 +55,6 @@ _RAFTER_SPAN_FT: dict[tuple[str, float], float] = {
     ("2x10", 24.0): 11.5,
     ("2x12", 24.0): 13.4,
 }
-
-
 
 
 # --- sliding snow ---------------------------------------------------------------------

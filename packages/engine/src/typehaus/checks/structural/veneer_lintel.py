@@ -33,10 +33,10 @@ from typehaus import veneer_ties
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.checks.structural._veneer import ungraded_masonry_cladding
 from typehaus.findings import Finding, failed, not_applicable, passed, unknown
+from typehaus.quantities import M_PER_IN as _IN
 
 _ID = "structural.veneer_lintel"
 _CODE = "IRC R703.8.3, R703.8.3.1, Table R703.8.3.1"
-_IN = 0.0254
 _ANGLE = re.compile(r"^L(\d+(?:\.\d+)?)x(\d+(?:\.\d+)?)x(\d+(?:\.\d+)?)$")
 MIN_BEARING_IN = 4.0
 #: Table R703.8.3.1, steel angles, "no story above" span (in): (long leg, short leg, thickness).

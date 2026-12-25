@@ -13,10 +13,10 @@ from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, defect
 from typehaus.jurisdictions.books import NEC as NEC_BOOK
 from typehaus.model.nec import NEC, mark
+from typehaus.quantities import M_PER_IN as _IN
 from typehaus.resolve import room_perimeter
 from typehaus.resolve.placeables import placed_xy
 
-_IN = 0.0254
 _NEAR_WALL_M = room_perimeter.NEAR_WALL_M
 _FIXED_CABINET_FLOOR_CONTACT_M = room_perimeter.FLOOR_CONTACT_M
 

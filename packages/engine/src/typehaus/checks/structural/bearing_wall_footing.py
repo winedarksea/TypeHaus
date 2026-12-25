@@ -32,11 +32,11 @@ from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.model.floors import FloorSystem
 from typehaus.model.structure import FoundationWall
+from typehaus.quantities import M_PER_IN as _IN
 from typehaus.resolve.framing.footprint import member_footprint
 
 _CID = "structural.bearing_wall_footing"
 _CODE = "IRC R403.1, R403.1.1"
-_IN = 0.0254
 # R403.1.1's face projection P, used only to flag a thin END margin.
 _PROJECTION_M = 2.0 * _IN
 # How far a bearing point may hang past the footing edge and still count as on it.

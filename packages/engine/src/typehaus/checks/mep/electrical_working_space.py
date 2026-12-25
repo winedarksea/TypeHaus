@@ -25,10 +25,10 @@ from typehaus.findings import Finding, Result
 from typehaus.jurisdictions.books import NEC as NEC_BOOK
 from typehaus.model.enums import DeviceKind
 from typehaus.model.nec import NEC, cite
+from typehaus.quantities import M_PER_IN as _IN
 
 _LIGHT_CID = "electrical.working_space_lighting"
 _OUT_CID = "electrical.outdoor_working_space"
-_IN = 0.0254
 _ABOVE_M = 72 * _IN
 _HEIGHT_M = 78 * _IN
 _SHRINK_M = 0.001

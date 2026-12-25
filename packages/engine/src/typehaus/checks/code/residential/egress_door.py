@@ -12,13 +12,13 @@ from typehaus.checks.code.residential._common import _fail, _pass, _unknown
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.model.enums import DoorOperation, Occupancy
+from typehaus.quantities import M_PER_IN as _IN
 from typehaus.quantities import inch
 
 _MIN_DOOR_CLEAR = inch(32)  # R311.2, read strictly: below 32" FAILs
 _MIN_DOOR_CLEAR_HEIGHT = inch(78)  # R311.2
 _SIDE_HINGED = (DoorOperation.SWING, DoorOperation.DOUBLE_SWING)
 _PROBE_M = 0.15
-_IN = 0.0254
 _EGRESS = "code.R311_1_egress_door"
 _WIDTH = "code.R311_door_width"
 _HEIGHT = "code.R311_2_door_height"

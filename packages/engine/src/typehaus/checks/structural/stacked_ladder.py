@@ -17,9 +17,9 @@ from typehaus.checks._authoring import structural_advisory as _advisory
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.checks.structural.slab_floors import no_floor_has
 from typehaus.findings import Finding, Result
+from typehaus.quantities import M_PER_IN as _IN
 
 _CID = "structural.stacked_line_ladder"
-_IN = 0.0254
 
 
 @check(Tier.STRUCTURAL, _CID)

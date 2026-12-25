@@ -31,6 +31,7 @@ from typehaus.checks._authoring import failed, not_applicable, passed, unknown
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.model.enums import StructuralRole
+from typehaus.quantities import M_PER_IN as _IN
 from typehaus.resolve.beam_bearings import beam_lines
 from typehaus.resolve.framing.footprint import member_footprint
 from typehaus.resolve.framing.load_studs import CENTRED_IN, DOUBLE_PLATE_IN
@@ -41,7 +42,6 @@ from typehaus.resolve.stacked_ladder import walls_over
 
 CID = "structural.point_load_on_plate"
 CODE = "IRC R602.3.2, R602.3.3"
-_IN = 0.0254
 _TRIMMER = re.compile(r"^trimmer-(?P<fo>.+)-(?P<side>\d+)-\d+$")
 _JACK = re.compile(r"^jack-(?P<idx>\d+)-(?P<side>[lr])")
 _LATERAL_M = 4 * _IN  # a stud this far off the load laterally is in another wall

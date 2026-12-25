@@ -3,9 +3,9 @@
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import failed, not_applicable, passed
 from typehaus.library.trim.catalog import PROFILES, SUPPLIES
+from typehaus.quantities import M_PER_IN as _INCH_M
 
 _CHECK = "integrity.cladding_trim_stock"
-_INCH_M = 0.0254
 
 
 @check(Tier.INTEGRITY, _CHECK)

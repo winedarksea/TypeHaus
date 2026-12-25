@@ -31,14 +31,13 @@ from typehaus.checks._authoring import not_applicable
 from typehaus.checks._authoring import structural_advisory as _advisory
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
+from typehaus.quantities import M_PER_FT as _M_PER_FT
 
 #: A cantilevered outlooker is conventionally held at or under its own backspan. This is a
 #: practice limit, not a code one — see the module docstring — and it is deliberately the
 #: LOOSER of the two figures in circulation (ladder framing is usually held near half this)
 #: so that what it catches is unarguable rather than merely unconventional.
 MAX_OUTLOOKER_CANTILEVER_RATIO = 1.0
-
-_M_PER_FT = 0.3048
 
 
 def _rake_members(ctx: CheckContext) -> list[tuple[str, float, object]]:

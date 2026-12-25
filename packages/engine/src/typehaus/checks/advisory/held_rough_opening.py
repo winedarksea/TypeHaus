@@ -9,9 +9,9 @@ from __future__ import annotations
 
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, not_applicable, recommendation
+from typehaus.quantities import M_PER_IN as _IN
 
 _CID = "advisory.held_rough_opening"
-_IN = 0.0254
 
 
 def _size(width_m: float, height_m: float) -> str:

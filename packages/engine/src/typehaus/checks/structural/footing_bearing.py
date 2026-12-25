@@ -15,10 +15,10 @@ from typehaus.checks._authoring import failed, not_applicable, passed, unknown
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.model.excavation import Excavation
+from typehaus.quantities import M_PER_IN as _IN
 from typehaus.resolve.excavation import hole_floor_at, zone_plans
 
 _CID, _CODE = "structural.footing_bearing", "IRC R403.1 / R401.4"
-_IN = 0.0254
 _TOL_M = 1.0 * _IN
 
 
