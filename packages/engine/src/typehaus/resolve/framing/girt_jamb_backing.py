@@ -85,20 +85,26 @@ def jamb_backing(frame: BandFrame, opening: ResolvedOpening, index: int,
     return out
 
 
+def _underside(rail: FramedMember, run: float) -> float:
+    """The bottom of a level or raked rail, ``run`` along it."""
+    rise = 0.0 if rail.z0_end_m is None else rail.z0_end_m - rail.z0_m
+    return rail.z0_m + rise * run / rail.length_m
+
+
 def head_backing(frame: BandFrame, blocks: list[FramedMember],
                  verticals: _Uprights) -> list[FramedMember]:
     """One cripple behind each block that stands over a flat header on bare sheathing."""
     rails = [m for m in frame.wall.members
-             if m.category in ("header", "plate", "blocking") and m.p0 != m.p1]
+             if m.category in ("header", "plate", "raked_plate", "blocking") and m.p0 != m.p1]
     out: dict[tuple[str, float], FramedMember] = {}
     for block in blocks:
         station = frame.station_of(block)
-        here = [m for m in rails
-                if 0.0 < station - frame.station_of(m) < m.length_m]
-        header = next((m for m in here if is_flat_header(m) and m.z1_m <= block.z0_m), None)
+        here = [(m, _underside(m, run)) for m in rails
+                if 0.0 < (run := station - frame.station_of(m)) < m.length_m]
+        header = next((m for m, _z in here if is_flat_header(m) and m.z1_m <= block.z0_m), None)
         if header is None or _on_upright(frame, block, verticals):
             continue
-        top = min((m.z0_m for m in here if m.z0_m >= header.z1_m - _TOL), default=0.0)
+        top = min((z for _m, z in here if z >= header.z1_m - _TOL), default=0.0)
         if block.z1_m > top or top - header.z1_m < MIN_STUD_LINE_M:
             continue
         point = add(header.p0, scale(frame.direction, station - frame.station_of(header)))

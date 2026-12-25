@@ -131,6 +131,29 @@ def test_a_block_over_a_flat_header_gets_the_one_cripple_it_needs():
     assert all((m.z0_m, m.z1_m) == (header.z1_m, plate) for m in cripples)
 
 
+def test_a_block_over_a_flat_header_in_a_gable_gets_a_cripple_up_to_the_raked_plate():
+    plan = girt_shell_plan()
+    plan = plan.with_elements("upper", tuple(
+        e.model_copy(update={"header_spec": "flat 2x6 nonbearing"}) if e.tag == "WIN-G" else e
+        for e in plan.elements["upper"]))
+    wall = resolve(plan)[0].wall("W-U-4a")
+    header = next(m for m in wall.members if m.category == "header")
+    plate = next(m for m in wall.members if m.child_key == "plate-raked-1")
+
+    def underside(member):
+        run = (_station(member, wall) - _station(plate, wall)) / plate.length_m
+        return plate.z0_m + run * (plate.z0_end_m - plate.z0_m)
+
+    lo, hi = _station(header, wall), _station(header, wall, 1)
+    over = {round(_station(b, wall), 6) for b in wall.members
+            if b.category == "truss_block" and b.child_key[8:11].isdigit()
+            and header.z1_m < b.z0_m and b.z1_m < underside(b) and lo < _station(b, wall) < hi}
+    cripples = [m for m in wall.members if m.child_key.startswith("cripple-girt-")]
+    assert over and over == {round(_station(m, wall), 6) for m in cripples}
+    assert all(m.z0_m == header.z1_m and m.z1_m == pytest.approx(underside(m))
+               for m in cripples)
+
+
 @pytest.mark.parametrize("sill_in", [48, 30])
 def test_a_small_framed_sleeve_has_wood_behind_its_jamb_blocks(sill_in):
     """7" in a clear bay. The end blocks bear on the rough sill and the head nailer; a course
