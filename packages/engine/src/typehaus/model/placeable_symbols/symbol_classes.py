@@ -1,6 +1,6 @@
-"""The class each drawing symbol stands for: the default where a type states none.
+"""What a type is: as it states, else as the symbol it draws with is registered.
 
-The one table. A house's own tub or vanity states ``fixture_class`` and needs no row here.
+A house's own tub or vanity states ``fixture_class`` and needs no row in ``registry.py``.
 """
 
 from __future__ import annotations
@@ -9,51 +9,27 @@ from collections.abc import Iterable
 from typing import Any
 
 from typehaus.model.fixture_class import FixtureClass
-
-SYMBOL_CLASSES: dict[str, FixtureClass] = {
-    **dict.fromkeys(("toilet", "toilet-wall-hung", "toto-ap-duofit"),
-                    FixtureClass.WATER_CLOSET),
-    **dict.fromkeys(("lavatory", "lavatory-wall-hung", "vanity", "solid-surface-vanity",
-                     "sektion-vanity", "sektion-vanity-indy", "drawer-vanity",
-                     "drawer-vanity-indy", "door-drawer-vanity", "havback-vanity",
-                     "havback-vanity-indy"), FixtureClass.LAVATORY),
-    **dict.fromkeys(("tub", "kohler-underscore-6032", "kohler-underscore-6036"),
-                    FixtureClass.BATHTUB),
-    "tub-shower": FixtureClass.TUB_SHOWER,
-    # A neo-angle pan's cut corner is a plan outline, not a drainage fact.
-    **dict.fromkeys(("shower", "shower-neo-angle", "swanstone-flex-3636"),
-                    FixtureClass.SHOWER),
-    **dict.fromkeys(("kitchen-sink", "kitchen-sink-undermount-single",
-                     "kitchen-sink-drop-in-single"), FixtureClass.KITCHEN_SINK),
-    "sunnersta-sink": FixtureClass.BAR_SINK,
-    "laundry-sink": FixtureClass.LAUNDRY_SINK,
-    "floor-drain": FixtureClass.FLOOR_DRAIN,
-    "hydrant": FixtureClass.HOSE_BIBB,
-    "woodford-y34ss": FixtureClass.YARD_HYDRANT,
-    "roman-tub-filler": FixtureClass.TUB_FILLER,
-    "washer": FixtureClass.CLOTHES_WASHER,
-    "dryer": FixtureClass.CLOTHES_DRYER,
-    "washer-dryer-stacked": FixtureClass.LAUNDRY_TOWER,
-    **dict.fromkeys(("dishwasher", "dishwasher-bar-handle"), FixtureClass.DISHWASHER),
-    **dict.fromkeys(("range", "front-control-range"), FixtureClass.RANGE),
-    **dict.fromkeys(("microwave", "countertop-microwave"), FixtureClass.MICROWAVE),
-    **dict.fromkeys(("refrigerator", "top-freezer-refrigerator"), FixtureClass.REFRIGERATOR),
-    **dict.fromkeys(("hood", "under-cabinet-hood", "broan-bwp1304ss-recirculating"),
-                    FixtureClass.RANGE_HOOD),
-    "liftmaster-87504-267-7ft": FixtureClass.GARAGE_DOOR_OPENER,
-}
+from typehaus.model.placeable_symbols.registry import symbol_row
 
 
-def fixture_class(product: Any) -> FixtureClass | None:
-    """What this type is: as it states, else as its plan (then its 3D) symbol is classed.
-
-    ``None`` where neither says, which a rule reports as UNKNOWN."""
-    stated = getattr(product, "fixture_class", None)
+def stated_or_drawn(product: Any, fact: str) -> Any:
+    """``fact`` as the type states it, else as its plan (then its 3D) symbol's row has it."""
+    stated = getattr(product, fact, None)
     if stated is not None:
         return stated
     representation = getattr(product, "model_representation", None)
-    return (SYMBOL_CLASSES.get(getattr(product, "plan_symbol", None) or "")
-            or SYMBOL_CLASSES.get(getattr(representation, "symbol", None) or ""))
+    for symbol in (getattr(product, "plan_symbol", None),
+                   getattr(representation, "symbol", None)):
+        row = symbol_row(symbol)
+        if row is not None and (value := getattr(row, fact)):
+            return value
+    return None
+
+
+def fixture_class(product: Any) -> FixtureClass | None:
+    """What this type is: ``None`` where neither it nor its symbol says, which a rule reports
+    as UNKNOWN."""
+    return stated_or_drawn(product, "fixture_class")
 
 
 def types_classed(library: Any, classes: Iterable[FixtureClass]) -> frozenset[str]:

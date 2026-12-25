@@ -4,17 +4,12 @@ Wall batts are display geometry of already billed cavity fill. Lower returns are
 construction and bill by their net horizontal area. No insulation carries the bath.
 """
 
-from math import cos, sin
-
 from shapely.geometry import Point, Polygon, box
 
 from typehaus.findings import Finding, Result, Severity
-from typehaus.model.placeable_symbols import _kohler_underscore_rect as rect_bath
 from typehaus.model.placeable_symbols import place_local
-from typehaus.model.placeable_symbols._kohler_underscore import (
-    SEGMENTS,
-    shell_half_axes_at,
-)
+from typehaus.model.placeable_symbols.registry import BathShell, symbol_row
+from typehaus.model.symbol_lookup import model_symbol_for
 from typehaus.resolve.geometry import wall_frame
 from typehaus.resolve.geometry_members import member_box
 from typehaus.resolve.model import ResolvedSolid
@@ -34,43 +29,23 @@ def _polygons(geometry):
     return []
 
 
-def _ellipse(rx, ry, center, rotation):
-    from math import pi
-
-    return Polygon(place_local([(rx*cos(2*pi*i/SEGMENTS), ry*sin(2*pi*i/SEGMENTS))
-                                for i in range(SEGMENTS)], center, rotation))
-
-
-def _rectangle(x0, x1, y0, y1, center, rotation):
-    return Polygon(place_local([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], center, rotation))
-
-
-def _oval_support(spec, width, tub):
-    return _ellipse(spec.support_width.meters/2, spec.support_depth.meters/2,
-                    tub.position, tub.rotation_degrees)
+def _bath_shell(product_type) -> BathShell:
+    """The drawn shell, or the whole footprint where the drawing states none."""
+    row = symbol_row(model_symbol_for(product_type))
+    if row is not None and row.bath_shell is not None:
+        return row.bath_shell
+    return BathShell(support=lambda support_width, support_depth, _width: _rectangle(
+                         support_width, support_depth),
+                     section=lambda _fraction, width, depth: _rectangle(width, depth))
 
 
-def _oval_shell(fraction, width, depth, tub):
-    rx, ry = shell_half_axes_at(fraction, width, depth)
-    return _ellipse(rx, ry, tub.position, tub.rotation_degrees)
+def _rectangle(width, depth):
+    x, y = width/2, depth/2
+    return (-x, -y), (x, -y), (x, y), (-x, y)
 
 
-def _rect_support(spec, width, tub):
-    cx = rect_bath.support_center_x(width)
-    hw, hd = spec.support_width.meters/2, spec.support_depth.meters/2
-    return _rectangle(cx-hw, cx+hw, -hd, hd, tub.position, tub.rotation_degrees)
-
-
-def _rect_shell(fraction, width, depth, tub):
-    return _rectangle(*rect_bath.shell_section(fraction, width, depth),
-                      tub.position, tub.rotation_degrees)
-
-
-# Drop-in bath symbols whose shell this module can clear: (support, shell section).
-_SHELLS = {
-    "kohler-underscore-6036": (_oval_support, _oval_shell),
-    "kohler-underscore-6032": (_rect_support, _rect_shell),
-}
+def _placed(ring, tub):
+    return Polygon(place_local(ring, tub.position, tub.rotation_degrees))
 
 
 def _emit(model, fixture, category, key, polygon, z0, z1, material, derived):
@@ -179,9 +154,7 @@ def _fit_enclosure(model, fixture, spec):
                          if item.tag == fixture.type_ref), None)
     if fixture_type is None:
         raise ValueError("Tub fixture type is unresolved")
-    if fixture_type.plan_symbol not in _SHELLS:
-        raise ValueError("Tub enclosure shell clearance requires a Kohler Underscore symbol")
-    support_of, shell_of = _SHELLS[fixture_type.plan_symbol]
+    bath = _bath_shell(fixture_type)
     width, depth = (dimension.meters for dimension in fixture_type.footprint)
     height = fixture_type.height.meters
     if spec.insulation_material_ref not in {m.tag for m in model.plan.library.materials}:
@@ -194,7 +167,8 @@ def _fit_enclosure(model, fixture, spec):
     seat_z = tub.z_m
     if abs(seat_z-floor_z-spec.mortar_bed_thickness.meters) > GEOMETRY_TOLERANCE_M:
         raise ValueError("Tub support seat must meet the mortar bed on the subfloor")
-    support = support_of(spec, width, tub)
+    support = _placed(bath.support(spec.support_width.meters, spec.support_depth.meters, width),
+                      tub)
     # This bottom-basin envelope is an explicit visualization assumption, not bearing design.
     _emit(model, tub, "tub_mortar_bed", "mortar-bed", support, floor_z,
           floor_z+spec.mortar_bed_thickness.meters,
@@ -228,7 +202,7 @@ def _fit_enclosure(model, fixture, spec):
     # Subtract the largest shell section within the entire return height. This conservative
     # trim avoids hidden shell penetration without approximating a taper as many thin slices.
     fraction = (top_z-tub.z_m)/height
-    shell = shell_of(fraction, width, depth, tub)
+    shell = _placed(bath.section(fraction, width, depth), tub)
     clearance = spec.shell_clearance.meters
     returns = union_all(strips).intersection(Polygon(deck.outline)).difference(
         union_all([support.buffer(clearance), shell.buffer(clearance)])).difference(

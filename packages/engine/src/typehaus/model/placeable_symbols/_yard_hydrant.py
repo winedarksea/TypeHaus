@@ -11,13 +11,6 @@ from typehaus.model.placeable_symbols._yard_hydrant_config import BREAKER_34HD, 
 from typehaus.quantities import M_PER_IN
 
 
-def hose_outlet(height_m: float, depth_m: float = Y34SS.depth * M_PER_IN
-                ) -> tuple[tuple[float, float, float], tuple[float, float, float]]:
-    """Connection at the nozzle thread tip, directed down toward the hose."""
-    return ((0.0, -Y34SS.nozzle_forward * depth_m / Y34SS.depth,
-             height_m * Y34SS.nozzle_height / Y34SS.height), (0.0, 0.0, -1.0))
-
-
 def _cylinder(center, diameter, length, *, axis=2, color="hydrant-orange") -> Part:
     return round_cylinder(tuple(v * M_PER_IN for v in center), diameter / 2 * M_PER_IN,
                           length * M_PER_IN, axis=axis, color=color)
@@ -67,7 +60,7 @@ def yard_hydrant(width: float, depth: float, height: float) -> Geometry:
     for a, b in zip(d.handle_loop, d.handle_loop[1:], strict=False):
         parts.append(_handle_bar((a[0], a[1] + shift), (b[0], b[1] + shift),
                                  d.handle_bar_diameter))
-    outlet, _ = hose_outlet(d.height * M_PER_IN)
+    outlet = (0.0, -d.nozzle_forward * M_PER_IN, d.nozzle_height * M_PER_IN)
     parts.append(hose_thread((0, -d.nozzle_forward, d.nozzle_height + d.nozzle_thread_length / 2),
                              d.hose_thread_diameter, d.hose_bore_diameter,
                              d.nozzle_thread_length))

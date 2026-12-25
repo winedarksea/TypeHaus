@@ -19,6 +19,7 @@ from typehaus.model.placeable_symbols._kohler_underscore import (
     _band,
 )
 from typehaus.model.placeable_symbols._mesh import mesh_part
+from typehaus.model.placeable_symbols.registry import BathShell
 
 OVERALL_WIDTH_IN = 60.0
 OVERALL_DEPTH_IN = 32.0
@@ -56,6 +57,19 @@ def support_center_x(width: float):
     """The basin bottom's centre, offset toward the drain end."""
     x0, x1, _ = _extents(0.0)
     return (x0 + x1) / 2 * width / OVERALL_WIDTH_IN
+
+
+def _box(x0, x1, y0, y1):
+    return (x0, y0), (x1, y0), (x1, y1), (x0, y1)
+
+
+def _support(support_width: float, support_depth: float, width: float):
+    cx, hw, hd = support_center_x(width), support_width/2, support_depth/2
+    return _box(cx-hw, cx+hw, -hd, hd)
+
+
+SHELL = BathShell(support=_support, section=lambda fraction, width, depth: _box(
+    *shell_section(fraction, width, depth)))
 
 
 def drain_x(width: float):

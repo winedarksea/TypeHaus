@@ -6,12 +6,12 @@ import ifcopenshell
 import pytest
 
 from typehaus.emit.gltf.canvas_objects import _add_canvas_parts
-from typehaus.emit.ifc.architectural import is_parts_fixture, is_parts_furniture
-from typehaus.emit.ifc.placeable_parts import parts_representation
+from typehaus.emit.ifc.placeable_parts import draws_ifc_parts, parts_representation
 from typehaus.model import FixtureType, Material, ModelRepresentation, inch
 from typehaus.model.canvas import _symbol_geometry
 from typehaus.model.placeable_symbols import model_parts
 from typehaus.model.placeable_symbols._lav_faucets import lav_faucet
+from typehaus.model.placeable_symbols.registry import symbol_row
 
 IN = .0254
 
@@ -91,7 +91,7 @@ def test_sunnersta_is_stainless_with_a_separate_open_white_frame():
     assert {"appliance-steel", "chrome", "faucet"} <= {p["color"] for p in sink}
     frame = model_parts("sunnersta-frame", 44.125*IN, 22*IN, 54.75*IN)
     assert max(p["size"][2] for p in frame if p["color"] == "appliance-steel") < IN
-    assert is_parts_furniture(SimpleNamespace(
+    assert draws_ifc_parts(SimpleNamespace(
         model_representation=ModelRepresentation(symbol="sunnersta-frame")))
 
 
@@ -126,4 +126,4 @@ def test_faucet_material_color_reaches_viewer_glb_and_ifc(finish, color):
                                      "drawer-vanity-indy", "havback-vanity", "havback-vanity-indy",
                                      "door-drawer-vanity", "sunnersta-sink"])
 def test_selected_vanities_export_their_geometry_in_ifc(symbol):
-    assert is_parts_fixture(symbol)
+    assert symbol_row(symbol).ifc_parts

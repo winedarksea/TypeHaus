@@ -42,30 +42,6 @@ from typehaus.resolve.room_paint import paint_standard, unroomed_coat
 from typehaus.resolve.topology import _added_thicknesses
 
 
-def is_parts_furniture(furniture_type: Any) -> bool:
-    """Whether the emitter draws this furniture from its generated parts, not a prism."""
-    from typehaus.model.symbol_lookup import model_symbol_for
-
-    symbol = model_symbol_for(furniture_type) or ""
-    return symbol.startswith("sektion-") or symbol in {
-        "sunnersta-frame", "solid-surface-access-leaf", "fixed-ladder", "fixed-ladder-flush",
-        "floor-hatch",
-        "pivoting-paper-holder", "towel-bar", "towel-hook",
-        "pivoting-paper-holder-chrome", "towel-bar-chrome", "towel-hook-chrome"}
-
-
-def is_parts_fixture(model_symbol: str | None) -> bool:
-    """Whether the emitter uses generated parts for this fixture or appliance."""
-    return model_symbol in {
-        "liftmaster-87504-267-7ft", "electric-hoist",
-        "plant-reservoir", "plant-irrigation-rack", "plant-leak-sensors",
-        "kohler-underscore-6036", "kohler-underscore-6032", "roman-tub-filler",
-        "solid-surface-vanity", "sektion-vanity", "sektion-vanity-indy",
-        "drawer-vanity", "drawer-vanity-indy", "door-drawer-vanity",
-        "havback-vanity", "havback-vanity-indy",
-        "kitchen-sink-drop-in-single", "sunnersta-sink", "swanstone-flex-3636", "toto-ap-duofit"}
-
-
 def _full_height_layers(wall: ResolvedWall) -> tuple[ResolvedLayer, ...]:
     """The depth-bearing layers that run the whole wall — the ones a layer set may hold.
 
@@ -599,6 +575,7 @@ def _emit_furniture(f: Any, body: Any, model: ResolvedModel, storeys: dict[str, 
         type_object.GlobalId = derive_child_guid(project_uuid, "furniture-types", tag)
         ll.ensure_pset(f, type_object, "TypeHaus_Identity", _type_identity(furniture_type))
         ifc_types[tag] = type_object
+    from typehaus.emit.ifc.placeable_parts import draws_ifc_parts, parts_representation
     from typehaus.model.symbol_lookup import model_symbol_for
     from typehaus.resolve.geometry_countertops import slab_hosts
 
@@ -618,14 +595,12 @@ def _emit_furniture(f: Any, body: Any, model: ResolvedModel, storeys: dict[str, 
             bookcase = getattr(furniture_type, "built_in_bookcase", None)
             bench = getattr(furniture_type, "built_in_bench", None)
             if bench is not None:
-                from typehaus.emit.ifc.placeable_parts import parts_representation
                 from typehaus.model.bench_parts import bench_parts
 
                 representation = parts_representation(
                     f, body, [part.geometry for part in bench_parts(bench)],
                     resolved.position, resolved.rotation_degrees, resolved.z_m)
             elif getattr(furniture_type, "curtain_track", None) is not None:
-                from typehaus.emit.ifc.placeable_parts import parts_representation
                 from typehaus.model.placeable_symbols._curtain_track import (
                     curtain_track_type_geometry,
                 )
@@ -635,8 +610,7 @@ def _emit_furniture(f: Any, body: Any, model: ResolvedModel, storeys: dict[str, 
                     f, body, curtain_track_type_geometry(furniture_type)[1],
                     resolved.position, resolved.rotation_degrees, resolved.z_m,
                     materials={m.tag: m for m in model.plan.library.materials})
-            elif is_parts_furniture(furniture_type):
-                from typehaus.emit.ifc.placeable_parts import parts_representation
+            elif draws_ifc_parts(furniture_type):
                 from typehaus.model.placeable_symbols import model_parts
 
                 representation = parts_representation(

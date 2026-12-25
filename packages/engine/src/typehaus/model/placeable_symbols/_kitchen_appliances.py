@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from typehaus.model.fixture_class import FixtureClass
 from typehaus.model.placeable_symbols._families import Builder, Geometry
 from typehaus.model.placeable_symbols._frame import (
     DETAIL_WEIGHT,
@@ -23,6 +24,7 @@ from typehaus.model.placeable_symbols._frame import (
 )
 from typehaus.model.placeable_symbols._mesh import mesh_part, outward
 from typehaus.model.placeable_symbols._sektion_fronts import round_bar
+from typehaus.model.placeable_symbols.registry import register_symbols
 
 STEEL, BLACK, DARK = "appliance-steel", "metal-black", "luminaire-housing"
 Span = tuple[float, float]
@@ -194,9 +196,9 @@ def bar_handle_dishwasher(width: float, depth: float, height: float) -> Geometry
     return tuple(strokes), tuple(parts)
 
 
-KITCHEN_APPLIANCE_SYMBOLS: dict[str, Builder] = {
-    "under-cabinet-hood": under_cabinet_hood,
-    "top-freezer-refrigerator": top_freezer_refrigerator(hinge="right"),
-    "front-control-range": front_control_range,
-    "dishwasher-bar-handle": bar_handle_dishwasher,
-}
+register_symbols({"under-cabinet-hood": under_cabinet_hood}, fixture_class=FixtureClass.RANGE_HOOD)
+register_symbols({"top-freezer-refrigerator": top_freezer_refrigerator(hinge="right")},
+                 fixture_class=FixtureClass.REFRIGERATOR)
+register_symbols({"front-control-range": front_control_range}, fixture_class=FixtureClass.RANGE)
+register_symbols({"dishwasher-bar-handle": bar_handle_dishwasher},
+                 fixture_class=FixtureClass.DISHWASHER)

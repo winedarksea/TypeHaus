@@ -14,7 +14,7 @@ import pytest
 
 from typehaus.emit.draw.lightingplan import build_lighting_plan, has_lighting_content
 from typehaus.emit.draw.scene import Polyline, Symbol, Text
-from typehaus.model.placeable_symbols import SYMBOL_NAMES
+from typehaus.model.placeable_symbols import symbol_names
 
 
 def test_the_sheet_index_carries_a_lighting_plan_per_level_plus_the_schedule(
@@ -56,7 +56,7 @@ def test_the_plan_emits_only_known_node_types_and_no_symbol_markers(catlin_model
         assert isinstance(node, (Polyline, Text)), type(node).__name__
     assert not [node for node in scene.nodes if isinstance(node, Symbol)]
     # And it did not quietly grow the symbol vocabulary to get its glyphs.
-    assert "recessed-can" in SYMBOL_NAMES
+    assert "recessed-can" in symbol_names()
 
 
 def test_fixtures_are_labelled_with_their_mark_not_their_tag(catlin_model):

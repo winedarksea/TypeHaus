@@ -26,7 +26,7 @@ from typehaus.model import (
     m,
     pt,
 )
-from typehaus.model.placeable_symbols import SYMBOL_NAMES
+from typehaus.model.placeable_symbols import symbol_names
 from typehaus.model.plan import PlanModel
 
 _PATH = Path("assets/placeables.json")
@@ -118,7 +118,7 @@ def _plan_symbol(value: object) -> str | None:
     """Unknown symbol names fail loudly: silently drawing nothing hides the typo forever."""
     if value is None:
         return None
-    if value not in SYMBOL_NAMES:
+    if value not in symbol_names():
         raise ValueError(f"unknown plan_symbol {value!r}")
     return str(value)
 

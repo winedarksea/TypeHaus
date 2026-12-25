@@ -59,8 +59,7 @@ from typehaus.model.placeable_symbols._sprig_sconce import sprig_sconce
 from typehaus.model.placeable_symbols._track_lighting import track_light
 from typehaus.model.placeable_symbols._vanity_lights import socketed_vanity_light
 from typehaus.model.placeable_symbols._wave_chandelier import wave_chandelier
-
-__all__ = ["LIGHTING_SYMBOLS"]
+from typehaus.model.placeable_symbols.registry import register_symbols
 
 # How thick a housing/trim ring is as a share of the fixture's smaller plan dimension. A
 # can's baffle trim really is about this proportion of its aperture at every size sold.
@@ -430,13 +429,9 @@ def suspended_linear_light(*, flat: bool = False) -> Builder:
     return build
 
 
-LIGHTING_SYMBOLS: dict[str, Builder] = {
+register_symbols({
     "track-light": track_light,
-    "flood-light": flood_light,
-    "recessed-can": recessed_can(),
     "panel-light": panel_light(),
-    LEVITON_9726_C_SYMBOL: leviton_9726_c,
-    LEVITON_9880_SYMBOL: leviton_9880,
     "sconce": sconce(throw="down"),
     "sconce-updown": sconce(throw="updown"),
     "sconce-spot": sconce(throw="spot"),
@@ -467,4 +462,10 @@ LIGHTING_SYMBOLS: dict[str, Builder] = {
     "suspended-linear-light": suspended_linear_light(),
     "suspended-flat-bar": suspended_linear_light(flat=True),
     "wave-chandelier": wave_chandelier(strips=5),
-}
+})
+register_symbols({
+    "flood-light": flood_light,
+    "recessed-can": recessed_can(),
+    LEVITON_9726_C_SYMBOL: leviton_9726_c,
+    LEVITON_9880_SYMBOL: leviton_9880,
+}, ifc_parts=True)

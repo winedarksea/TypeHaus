@@ -27,6 +27,7 @@ from typehaus.model.placeable_symbols._sektion_kitchen import (
     sektion_kitchen_corner_wall,
 )
 from typehaus.model.placeable_symbols._sektion_layout import SektionCabinetConfiguration
+from typehaus.model.placeable_symbols.registry import register_symbols
 from typehaus.quantities import inch
 
 LEG_IN = 4.5
@@ -129,9 +130,11 @@ VALLSTENA_SEKTION_CONFIGURATIONS = {
     "sektion-vallstena-kitchen-wall": SektionCabinetConfiguration(),
 }
 
-VALLSTENA_SEKTION_SYMBOLS = {
+SINK_BASE = "sektion-vallstena-kitchen-sink"
+register_symbols({
     **{name: sektion_kitchen_cabinet(config, VALLSTENA)
-       for name, config in VALLSTENA_SEKTION_CONFIGURATIONS.items()},
+       for name, config in VALLSTENA_SEKTION_CONFIGURATIONS.items()
+       if name != SINK_BASE},
     # The 15"-deep high cabinet is catalogued 15 1/2" deep over its doors.
     "sektion-vallstena-kitchen-tall-shallow": sektion_kitchen_cabinet(
         SektionCabinetConfiguration("tall", support_height_in=LEG_IN), VALLSTENA,
@@ -142,4 +145,7 @@ VALLSTENA_SEKTION_SYMBOLS = {
         sektion_kitchen_corner_wall, style=VALLSTENA),
     "sektion-vallstena-kitchen-filler": sektion_base_filler,
     "sektion-vallstena-kitchen-side-panel": sektion_base_side_panel,
-}
+}, ifc_parts=True)
+register_symbols({SINK_BASE: sektion_kitchen_cabinet(
+                      VALLSTENA_SEKTION_CONFIGURATIONS[SINK_BASE], VALLSTENA)},
+                 cuts_own_counter=True, ifc_parts=True)

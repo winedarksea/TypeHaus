@@ -50,6 +50,14 @@ def deck_height(height: float, faucet: str = "genta") -> float:
     return height - faucet_band(height, faucet)
 
 
+def cabinet_box(depth: float, height: float, faucet: str = "genta"
+                ) -> tuple[float, float, float]:
+    """The cabinet's (depth, bottom, top) as drawn, off the vanity's base."""
+    reach = CABINET_BOTTOM_IN + CABINET_HEIGHT_IN
+    unit = deck_height(height, faucet) / (reach + TOP_THICKNESS_IN)
+    return depth * CABINET_DEPTH_IN / REFERENCE_DEPTH_IN, CABINET_BOTTOM_IN * unit, reach * unit
+
+
 def solid_surface_vanity(width: float, depth: float, height: float, *,
                          fronts: tuple[float, ...] = (0.25, 0.375, 0.375),
                          bowl_count: int = 1, faucet: str = "genta",

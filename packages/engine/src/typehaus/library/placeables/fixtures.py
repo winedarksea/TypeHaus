@@ -314,6 +314,7 @@ WALL_HYDRANT = FixtureType(
     height=inch(Y34SS.height), plan_symbol="woodford-y34ss",
     basin=False,
     needs=frozenset({Service.WATER_COLD}),
+    hose_outlet=(inch(0), inch(-Y34SS.nozzle_forward), inch(Y34SS.nozzle_height)),
     # The inlet is the buried valve foot, one bury length below grade. APPROXIMATE because
     # a plan may draw the barrel as its supply's terminal standpipe (catlin does, and
     # `mep.hydrant_freeze_depth` exempts it), so the run ends on the upper barrel, not here.

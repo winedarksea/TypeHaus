@@ -79,7 +79,7 @@ def test_a_plated_device_stands_off_by_the_plate():
 
 def test_every_boxed_device_draws_a_symbol(catlin_model_ro):
     """A boxed device without a symbol draws the fallback prism over its own box."""
-    from typehaus.model.placeable_symbols import _REGISTRY
+    from typehaus.model.placeable_symbols import symbol_names
     from typehaus.model.symbol_lookup import model_symbol_for
     from typehaus.resolve.device_boxes import boxes_by_device
 
@@ -88,7 +88,7 @@ def test_every_boxed_device_draws_a_symbol(catlin_model_ro):
     boxes = boxes_by_device(catlin_model_ro)
     bare = [tag for tag, box in boxes.items()  # lights draw through the luminaire path
             if box.device_kinds[box.device_tags.index(tag)] not in ("light", "alarm")
-            and model_symbol_for(types.get(objs[tag].type_ref or "")) not in _REGISTRY]
+            and model_symbol_for(types.get(objs[tag].type_ref or "")) not in symbol_names()]
     assert not bare
 
 

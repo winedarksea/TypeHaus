@@ -8,6 +8,7 @@ from math import cos, pi, sin, sqrt
 
 from typehaus.model.placeable_symbols._frame import DETAIL_WEIGHT, box, circle, ellipse, rect
 from typehaus.model.placeable_symbols._mesh import mesh_part
+from typehaus.model.placeable_symbols.registry import BathShell
 
 OVERALL_WIDTH_IN = 59.6875
 OVERALL_DEPTH_IN = 35.75
@@ -37,6 +38,15 @@ def shell_half_axes_at(z_fraction: float, width: float, depth: float):
             depth * (BASIN_BOTTOM_DEPTH_IN + fraction *
                      (BASIN_TOP_DEPTH_IN - BASIN_BOTTOM_DEPTH_IN)) / OVERALL_DEPTH_IN / 2
             + thickness)
+
+
+def _oval(rx, ry):
+    return tuple((rx*cos(2*pi*i/SEGMENTS), ry*sin(2*pi*i/SEGMENTS)) for i in range(SEGMENTS))
+
+
+SHELL = BathShell(
+    support=lambda support_width, support_depth, width: _oval(support_width/2, support_depth/2),
+    section=lambda fraction, width, depth: _oval(*shell_half_axes_at(fraction, width, depth)))
 
 
 def _ring(rx, ry, z, rectangle=False):

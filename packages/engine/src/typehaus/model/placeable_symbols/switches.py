@@ -16,6 +16,7 @@ from dataclasses import dataclass
 
 from typehaus.model.placeable_symbols._device_face import FaceLayers, layers, pad, reveal_box, slab
 from typehaus.model.placeable_symbols._frame import box, rect
+from typehaus.model.placeable_symbols.registry import register_symbols
 
 
 @dataclass(frozen=True)
@@ -163,3 +164,4 @@ SWITCH_SYMBOLS = {
     "wall-switch-occupancy": _occupancy,  # paddle + sensor lens
     "wall-switch-timer": _timer,        # LEDs + buttons (timer, smart timer)
 }
+register_symbols(SWITCH_SYMBOLS, ifc_parts=True)

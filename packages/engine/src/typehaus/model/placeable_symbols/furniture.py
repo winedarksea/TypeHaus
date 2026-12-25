@@ -18,7 +18,6 @@ from typehaus.model.placeable_symbols._corner_bookcase import corner_bookcase
 from typehaus.model.placeable_symbols._curtain_rod import curtain_rod
 from typehaus.model.placeable_symbols._desk import drawer_desk
 from typehaus.model.placeable_symbols._families import (
-                                                        Builder,
                                                         Geometry,
                                                         bed,
                                                         besta,
@@ -104,10 +103,10 @@ from typehaus.model.placeable_symbols._wardrobe import (
                                                         wardrobe_corner_points,
                                                         wardrobe_sliding_pair,
 )
+from typehaus.model.placeable_symbols.registry import register_symbols
 from typehaus.quantities import inch
 
-__all__ = ["FURNITURE_SYMBOLS", "sectional_points", "sektion_corner_points",
-           "wardrobe_corner_points"]
+__all__ = ["sectional_points", "sektion_corner_points", "wardrobe_corner_points"]
 
 # The painted-casework pair, named once so a change of kitchen colour is a one-line edit.
 CABINET = "cabinet-cream"
@@ -121,18 +120,11 @@ def solid_surface_access_leaf(width: float, depth: float, height: float) -> Geom
     return ((rect(0, 0, width, depth, fill="solid-surface-white"),),
             (box(0, 0, 0, height, width, depth, "solid-surface-white"),))
 
-FURNITURE_SYMBOLS: dict[str, Builder] = {
-    "pivoting-paper-holder": pivoting_paper_holder,
-    "towel-bar": towel_bar,
-    "towel-hook": towel_hook,
-    "pivoting-paper-holder-chrome": partial(pivoting_paper_holder, color="metal"),
-    "towel-bar-chrome": partial(towel_bar, color="metal"),
-    "towel-hook-chrome": partial(towel_hook, color="metal"),
+register_symbols({
     "footrest": footrest,
     "curtain-rod": curtain_rod,
     "tapestry-rod-clips": tapestry_rod_clips,
     "cellular-blind": cellular_blind,
-    "solid-surface-access-leaf": solid_surface_access_leaf,
     # Seating. Seat count is what separates a sofa from a loveseat from an armchair.
     "sofa": seating(arms=True, seats=3),
     "loveseat": seating(arms=True, seats=2),
@@ -168,15 +160,6 @@ FURNITURE_SYMBOLS: dict[str, Builder] = {
     # keep open, and a fold-down leaf cannot have either and still fold.
     "wall-desk": slab(leg_inset_m=0.06, apron=True, modesty_panel=False, legs=False),
     # Casegoods, distinguished by their drawer grid.
-    "sektion-drawer-base": sektion_drawer_base(),
-    "sektion-tall-drawers": sektion_tall(DRAWER_INTERIOR),
-    "sektion-tall-open-lower": sektion_tall(OPEN_LOWER_INTERIOR),
-    "sektion-cover-panel": sektion_cover_panel,
-    "sektion-seat-base": sektion_seat_base,
-    "sektion-open-high": sektion_open_high,
-    "sektion-open-base": sektion_open_base,
-    "sektion-axstad-base": sektion_axstad_base,
-    "sektion-axstad-drawers": sektion_axstad_drawers,
     "seat-cushion": seat_cushion,
     "dresser": case(rows=3, cols=2),
     "chest": case(rows=5, cols=1),
@@ -234,16 +217,10 @@ FURNITURE_SYMBOLS: dict[str, Builder] = {
     # finished on site as one run, and the light cream is what puts the grey counter slab and
     # the stainless appliances in relief instead of losing them against a brown box.
     "base-cabinet": counter_case(body=CABINET, kick_color=CABINET_SHADE),
-    # The one base that is drawn hollow: its counter is cut and its carcass is a shell, so the
-    # sink dropped into it is visible rather than entombed. The hole is deliberately smaller
-    # than the sink — a drop-in's flange laps *over* the counter — which is what leaves real
-    # bearing all round instead of a hairline the two edges fight over.
-    "sink-base": counter_case(body=CABINET, kick_color=CABINET_SHADE, cutout=(0.83, 0.78)),
     # An L corner base (SEKTION carousel): drawn off ``sektion_corner_points``, the same ring
     # its catalog ``footprint_shape`` states.
     "corner-base": sektion_corner_base(),
     "corner-wall-cabinet": sektion_corner_wall,
-    "sektion-plinth-wall-base": sektion_plinth_wall_base,
     "wall-cabinet": case(
         rows=1, cols=2, pulls=True, color=CABINET, face_color=CABINET_SHADE,
         single_door_max_width_m=CABINET_SINGLE_DOOR_MAX_WIDTH_M),
@@ -274,4 +251,30 @@ FURNITURE_SYMBOLS: dict[str, Builder] = {
     "sauna-bench-tiered": sauna_bench(tiers=2),
     "sauna-recliner": sauna_recliner,
     "sauna-recliner-mattress": sauna_recliner_mattress,
-}
+})
+register_symbols({
+    "pivoting-paper-holder": pivoting_paper_holder,
+    "towel-bar": towel_bar,
+    "towel-hook": towel_hook,
+    "pivoting-paper-holder-chrome": partial(pivoting_paper_holder, color="metal"),
+    "towel-bar-chrome": partial(towel_bar, color="metal"),
+    "towel-hook-chrome": partial(towel_hook, color="metal"),
+    "solid-surface-access-leaf": solid_surface_access_leaf,
+    "sektion-drawer-base": sektion_drawer_base(),
+    "sektion-tall-drawers": sektion_tall(DRAWER_INTERIOR),
+    "sektion-tall-open-lower": sektion_tall(OPEN_LOWER_INTERIOR),
+    "sektion-cover-panel": sektion_cover_panel,
+    "sektion-seat-base": sektion_seat_base,
+    "sektion-open-high": sektion_open_high,
+    "sektion-open-base": sektion_open_base,
+    "sektion-axstad-base": sektion_axstad_base,
+    "sektion-axstad-drawers": sektion_axstad_drawers,
+    "sektion-plinth-wall-base": sektion_plinth_wall_base,
+}, ifc_parts=True)
+register_symbols({
+    # The one base that is drawn hollow: its counter is cut and its carcass is a shell, so the
+    # sink dropped into it is visible rather than entombed. The hole is deliberately smaller
+    # than the sink — a drop-in's flange laps *over* the counter — which is what leaves real
+    # bearing all round instead of a hairline the two edges fight over.
+    "sink-base": counter_case(body=CABINET, kick_color=CABINET_SHADE, cutout=(0.83, 0.78)),
+}, cuts_own_counter=True)

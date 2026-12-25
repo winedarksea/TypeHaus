@@ -16,14 +16,12 @@ import math
 import pytest
 
 from typehaus.model.placeable_symbols import (
-    _REGISTRY,
     PART_COLORS,
-    PENDING_SYMBOLS,
-    SYMBOL_NAMES,
     model_parts,
     part_hex,
     place_local,
     plan_symbol_strokes,
+    symbol_names,
 )
 
 TOLERANCE = 1e-9
@@ -34,9 +32,27 @@ TOLERANCE = 1e-9
 SIZES = [(0.30, 0.10, 0.04), (0.56, 0.41, 0.66), (1.02, 0.71, 0.91), (2.79, 2.16, 0.86)]
 
 
-def test_every_vocabulary_name_is_implemented_or_explicitly_pending() -> None:
-    assert set(_REGISTRY) | PENDING_SYMBOLS == set(SYMBOL_NAMES)
-    assert not (set(_REGISTRY) & PENDING_SYMBOLS)
+def test_a_registered_symbol_draws_everywhere_and_its_name_is_taken_once() -> None:
+    """One decorated builder reaches the plan, the parts and the IFC choice, with no list."""
+    from types import SimpleNamespace
+
+    from typehaus.emit.ifc.placeable_parts import draws_ifc_parts
+    from typehaus.model.placeable_symbols import registry
+    from typehaus.model.placeable_symbols._frame import box, rect
+
+    try:
+        @registry.register_symbol("probe-crate", ifc_parts=True)
+        def crate(width, depth, height):
+            return (rect(0, 0, width, depth),), (box(0, 0, 0, height, width, depth, "wood"),)
+
+        assert "probe-crate" in symbol_names()
+        assert plan_symbol_strokes("probe-crate", 1, 1)
+        assert model_parts("probe-crate", 1, 1, 1) == crate(1.0, 1.0, 1.0)[1]
+        assert draws_ifc_parts(SimpleNamespace(plan_symbol="probe-crate"))
+        with pytest.raises(ValueError, match="already registered"):
+            registry.register_symbols({"probe-crate": crate})
+    finally:
+        registry._ROWS.pop("probe-crate", None)
 
 
 def test_espresso_machine_has_front_dispensing_space_and_top_hopper() -> None:
@@ -114,10 +130,10 @@ def test_every_boxed_engine_device_type_has_a_model_symbol() -> None:
     boxed = [t for t in ALL_ELECTRICAL_DEVICE_TYPES if takes_box(stand_in(t), t)]
     assert len(boxed) >= 10
     for device_type in boxed:
-        assert model_symbol_for(device_type) in _REGISTRY, device_type.tag
+        assert model_symbol_for(device_type) in symbol_names(), device_type.tag
 
 
-@pytest.mark.parametrize("symbol", sorted(_REGISTRY))
+@pytest.mark.parametrize("symbol", sorted(symbol_names()))
 @pytest.mark.parametrize("size", SIZES)
 def test_strokes_stay_inside_the_declared_footprint(symbol: str, size: tuple) -> None:
     width, depth, _ = size
@@ -132,7 +148,7 @@ def test_strokes_stay_inside_the_declared_footprint(symbol: str, size: tuple) ->
             assert abs(y) <= depth / 2 + TOLERANCE, f"{symbol} stroke escapes depth"
 
 
-@pytest.mark.parametrize("symbol", sorted(_REGISTRY))
+@pytest.mark.parametrize("symbol", sorted(symbol_names()))
 @pytest.mark.parametrize("size", SIZES)
 def test_parts_stay_inside_the_declared_box_and_name_a_real_colour(
     symbol: str, size: tuple,
@@ -275,7 +291,7 @@ def test_electric_hoist_is_true_to_size_and_its_steel_stays_off_the_flanges() ->
         hoist.HOOK_OFFSET_IN)
 
 
-@pytest.mark.parametrize("symbol", sorted(_REGISTRY))
+@pytest.mark.parametrize("symbol", sorted(symbol_names()))
 def test_generation_is_pure_and_deterministic(symbol: str) -> None:
     first = plan_symbol_strokes(symbol, 1.2, 0.8), model_parts(symbol, 1.2, 0.8, 0.9)
     second = plan_symbol_strokes(symbol, 1.2, 0.8), model_parts(symbol, 1.2, 0.8, 0.9)
@@ -310,7 +326,7 @@ def test_cellular_blind_has_a_pleated_raised_shade_at_the_window_head() -> None:
     assert all(pleat["color"] == "casework-shadow" for pleat in pleats)
 
 
-@pytest.mark.parametrize("symbol", sorted(_REGISTRY))
+@pytest.mark.parametrize("symbol", sorted(symbol_names()))
 def test_the_plan_glyph_does_not_depend_on_the_objects_height(symbol: str) -> None:
     """``plan_symbol_strokes`` passes a nominal height; that has to be a no-op for strokes."""
     from typehaus.model.placeable_symbols import symbol_geometry
@@ -460,7 +476,7 @@ def test_a_box_part_carries_no_ring_and_a_ringed_part_carries_its_bounding_box()
     """``points`` is the optional half of the contract: every consumer may fall back to
     ``center``/``size``, so a ringed part has to state a bounding box that is actually its
     own. Asserted over the whole registry — a new ringed builder inherits it."""
-    for symbol in sorted(_REGISTRY):
+    for symbol in sorted(symbol_names()):
         for width, depth, height in SIZES:
             for part in model_parts(symbol, width, depth, height):
                 ring = part["points"]

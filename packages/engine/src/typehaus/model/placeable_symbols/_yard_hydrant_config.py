@@ -10,9 +10,6 @@ those illustrations and the 1.0625 OD hose thread; they are not shop dimensions.
 
 from dataclasses import dataclass
 
-YARD_HYDRANT_SYMBOL = "woodford-y34ss"
-VACUUM_BREAKER_PRODUCT = "Woodford-34HD-BR"
-
 
 @dataclass(frozen=True)
 class YardHydrantDimensions:

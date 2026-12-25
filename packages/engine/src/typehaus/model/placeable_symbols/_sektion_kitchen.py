@@ -33,6 +33,7 @@ from typehaus.model.placeable_symbols._sektion_layout import (
     SektionCabinetConfiguration,
     front_layout,
 )
+from typehaus.model.placeable_symbols.registry import register_symbols
 from typehaus.quantities import inch
 
 BASE_SUPPORT_M = inch(3.5).meters
@@ -324,9 +325,13 @@ KITCHEN_SEKTION_CONFIGURATIONS = {
     "sektion-axstad-kitchen-garage": SektionCabinetConfiguration(fronts="garage"),
 }
 
-KITCHEN_SEKTION_SYMBOLS = {
+SINK_BASE = "sektion-axstad-kitchen-sink"
+register_symbols({
     **{name: sektion_kitchen_cabinet(config)
-       for name, config in KITCHEN_SEKTION_CONFIGURATIONS.items()},
+       for name, config in KITCHEN_SEKTION_CONFIGURATIONS.items()
+       if name != SINK_BASE},
     "sektion-axstad-kitchen-corner-base": sektion_kitchen_corner_base,
     "sektion-axstad-kitchen-corner-wall": sektion_kitchen_corner_wall,
-}
+}, ifc_parts=True)
+register_symbols({SINK_BASE: sektion_kitchen_cabinet(KITCHEN_SEKTION_CONFIGURATIONS[SINK_BASE])},
+                 cuts_own_counter=True, ifc_parts=True)
