@@ -42,6 +42,8 @@ Quantities are the product; dollars are opt-in and live in each house's `prices.
 
 ## Design docs
 
+- [docs/subsystems/](docs/subsystems/): engine rules by subject
+- [docs/authoring-traps.md](docs/authoring-traps.md): mistakes a new house is likely to make
 - [plans/01-decisions.md](plans/01-decisions.md): numbered decision log
 - [plans/02-architecture.md](plans/02-architecture.md): architecture
 - [docs/plan-source.md](docs/plan-source.md): ids and the editable plan dialect
