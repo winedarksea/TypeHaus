@@ -501,9 +501,9 @@ GARAGE_PLACEABLES = [
     # City carts in the NE corner, east of D-G-OVERHEAD's jamb (x 26'-2"): backs on W-GF-E's
     # face, handles west, so each rolls straight out the door.
     Furniture(uid="ENQ35VXAD1", tag="FURN-G-CART-TRASH", type_ref="FURN-G-CART-64", room="RM-GARAGE",
-              position=pt(inch(335.125), inch(787.875)), rotation=deg(-90)),
+              position=pt(inch(335.125), inch(784)), rotation=deg(-90)),
     Furniture(uid="GGJA7VAM4J", tag="FURN-G-CART-RECYCLE", type_ref="FURN-G-CART-64", room="RM-GARAGE",
-              position=pt(inch(335.125), inch(764.875)), rotation=deg(-90)),
+              position=pt(inch(335.125), inch(761)), rotation=deg(-90)),
 ]
 # The beds are placed per room: BED1 and BED2 face north; BED3 faces east. The integration
 # assertion in test_catlin_source_alignment checks their clearances and door swings.
