@@ -56,5 +56,7 @@ def test_another_makers_soffit_receiver_hosts_a_run_too(catlin_model_ro, monkeyp
     model.light_runs = [replace(r, host_ref=None) for r in hosted]
     assert hosted and not trim_led.host_trim_runs(model)
     for before, after in zip(hosted, model.light_runs, strict=True):
-        assert after.host_ref == before.host_ref and after.path == pytest.approx(before.path)
+        assert after.host_ref == before.host_ref and len(after.path) == len(before.path)
+        for moved, point in zip(after.path, before.path, strict=True):
+            assert moved == pytest.approx(point)
         assert after.z_m == pytest.approx(before.z_m - 0.5 * M_PER_IN)

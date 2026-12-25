@@ -117,8 +117,10 @@ def test_a_wall_topping_out_under_the_post_clears_it(y0, result):
 
 
 def test_no_landing_posts_reports_unknown_rather_than_passing():
+    """Neither a stair nor the grade that would prove there is no need of one."""
     model = SimpleNamespace(stairs=[], solids=[], walls=[])
-    findings = landing_post_bearing(SimpleNamespace(model=model))
+    plan = SimpleNamespace(project=SimpleNamespace(site=SimpleNamespace(grade=None)))
+    findings = landing_post_bearing(SimpleNamespace(model=model, plan=plan))
     assert [finding.result for finding in findings] == [Result.UNKNOWN]
 
 

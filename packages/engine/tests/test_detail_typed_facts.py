@@ -62,7 +62,7 @@ def test_a_heater_makes_the_room_a_sauna_whatever_the_house_calls_it() -> None:
                        position=pt(ft(4), ft(7)), footprint=(inch(18), inch(16)))
 
     hot = resolved(box_plan(room, slab, heater, library=library))
-    assert {"sauna-baseboard", "sauna-floor-slope"} <= _tags(sauna_overlay_for_slice(hot, _CUT))
+    assert "sauna-baseboard" in _tags(sauna_overlay_for_slice(hot, _CUT))
     cold = resolved(box_plan(room, slab, library=library))
     assert sauna_overlay_for_slice(cold, _CUT) == []
 

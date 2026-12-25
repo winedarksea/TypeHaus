@@ -116,13 +116,13 @@ def test_the_wall_records_carry_the_apron_surcharge(catlin_plan) -> None:
     """Each court wall's record quotes its apron by name, with the gross sensitivity and the
     capped section's moved rows (re-pinned 2026-11-23 from the engine: overturning, e, q,
     stem and toe Mu on the three identical 52" aprons; W-SG-S has its own 4'-4" toe, and since
-    §15n its heel +6": overturning 3.55, e 0.093', q 746.9, toe 11,002)."""
+    §15n its heel +6": overturning 3.55, q 746.9, toe 11,002; e 0.186' is at 130 pcf, §7d.2)."""
     from typehaus.engineering import EngineeringResults
 
     rows = {
         "W-SG-E2": {"overturning": 2.3504, "e": 0.8519, "q": 1_341.5, "toe": 8_494.3},
         "W-SG-W2": {"overturning": 2.3504, "e": 0.8519, "q": 1_341.5, "toe": 8_494.3},
-        "W-SG-S": {"overturning": 3.5513, "e": 0.0935, "q": 746.94, "toe": 11_001.7},
+        "W-SG-S": {"overturning": 3.5513, "e": 0.1858, "q": 746.94, "toe": 11_001.7},
     }
     results = EngineeringResults(_ctx(catlin_plan))
     for wall, apron in _NOTE_APRON_SOURCE.items():

@@ -28,7 +28,7 @@ def _model(procurement: str):
     return SimpleNamespace(
         shelf_banks=[_bank(procurement)],
         window_stools=(), countertops=(), stairs=(), openings=(), panelings=(), walls=(),
-        solids=(), rooms=(),
+        solids=(), rooms=(), ceilings=(),
         canvas_objects=(),
         all_members=lambda: (),
         plan=SimpleNamespace(

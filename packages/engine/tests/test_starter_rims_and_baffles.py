@@ -7,6 +7,7 @@ import pytest
 from typehaus.checks.run import build_context
 from typehaus.emit.draw.detail_derive import derive_detail_slices
 from typehaus.emit.draw.details import build_detail
+from typehaus.emit.draw.place import drawn_place
 from typehaus.emit.draw.schedules.certificate_rim import rim_edges
 from typehaus.quantities import inch
 from typehaus.resolve.roof_vent_paths import baffle_gap_m
@@ -24,7 +25,8 @@ def _scene(model, key):
 
 
 def test_both_rims_are_credited_and_the_batt_is_drawn_inboard_of_the_foam(model):
-    assert {(e.storey, e.r, e.enough) for e in rim_edges(model)} == {
+    envelope = drawn_place(model).climate
+    assert {(e.storey, e.r, e.enough(envelope)) for e in rim_edges(model)} == {
         ("main", "R-25+3", True), ("upper", "R-25+3", True)}
     nodes = _scene(model, "storey_stack:rim:HOUSE_WALL_2X6_ISS_VINYL_S").nodes  # outside is low
 
