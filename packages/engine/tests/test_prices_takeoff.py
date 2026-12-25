@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from typehaus.cli.prices import PriceRange, estimate_costs, load_prices
+from typehaus.pricing.prices import PriceRange, estimate_costs, load_prices
 from _helpers import CATLIN, copy_house
 
 _SAMPLE = """\
@@ -212,7 +212,7 @@ def test_a_bom_table_no_plan_reads_surfaces_as_unpriced(tmp_path) -> None:
 
 def test_a_declared_view_is_not_reported_as_a_hole(tmp_path) -> None:
     """`electrical_devices` is the same objects [placeables] already prices per type."""
-    from typehaus.cli.prices import UNPRICED_VIEWS
+    from typehaus.pricing.prices import UNPRICED_VIEWS
 
     (tmp_path / "prices.toml").write_text(_SAMPLE)
     estimate = estimate_costs({
@@ -252,7 +252,7 @@ def test_every_catlin_bom_table_is_priced_declared_or_unpriced(
     named in UNPRICED_VIEWS, so it has to show up in `unpriced` — loud by default, which is
     the whole point of the sweep. Fixing it is a one-line decision, not a silent omission.
     """
-    from typehaus.cli.prices import ESTIMATE_PLANS, UNPRICED_VIEWS, estimate_costs
+    from typehaus.pricing.prices import ESTIMATE_PLANS, UNPRICED_VIEWS, estimate_costs
     from typehaus.takeoff import bill_of_materials
 
     bom = bill_of_materials(catlin_model)
@@ -314,7 +314,7 @@ def test_the_three_new_electrical_sections_join_their_tables(tmp_path) -> None:
 """)
     prices = load_prices(tmp_path)
     assert prices is not None
-    from typehaus.cli.prices import estimate_costs
+    from typehaus.pricing.prices import estimate_costs
 
     estimate = estimate_costs({
         "conductors": [{"poles": 1, "length_ft": 2_000.0},
@@ -369,7 +369,7 @@ def test_duct_prices_qualify_on_diameter_and_fall_back_through_shorter_keys() ->
     * the resolved key is *returned*, because ``unpriced`` and the CSV name what they
       looked up.
     """
-    from typehaus.cli.prices import candidate_keys, rate_for
+    from typehaus.pricing.prices import candidate_keys, rate_for
 
     assert candidate_keys("supply", ("semi_rigid", 3.0)) == [
         "supply:semi_rigid:3.0", "supply:semi_rigid", "supply"]

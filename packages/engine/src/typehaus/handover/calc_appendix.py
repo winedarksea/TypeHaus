@@ -5,10 +5,10 @@ kind's references, exclusions and table keys, and eleven of twelve cast columns 
 element tag and a few numbers to the first. The numbers are what an appendix is for, so
 this prints them side by side: the inputs and limit states as rows, the members as
 columns, and every per-member string (summary, citation, result, open input) once, with
-the numbers that vary collapsed through :mod:`typehaus.takeoff.calc_collapse`; "R4" is
+the numbers that vary collapsed through :mod:`typehaus.handover.calc_collapse`; "R4" is
 the family calculation's collapsed reference number.
 
-The per-member nine-section sheets (:mod:`typehaus.takeoff.calc_sheet`) are still written
+The per-member nine-section sheets (:mod:`typehaus.handover.calc_sheet`) are still written
 as diffable machine data; they stopped being printed. Every field they hold is here or on
 the family calculation (fingerprints, oracle notes, assumptions).
 """
@@ -19,10 +19,10 @@ from collections.abc import Sequence
 
 from typehaus.emit.md_writer import document, heading, table
 from typehaus.engineering.item import EngineeringRecord, LimitState
-from typehaus.takeoff.calc_collapse import collapse, collapsed_tables
-from typehaus.takeoff.calc_family import family_filename, ref_index
-from typehaus.takeoff.calc_labels import label, unit_text, value_text
-from typehaus.takeoff.calc_numfmt import num, ratio_text
+from typehaus.handover.calc_collapse import collapse, collapsed_tables
+from typehaus.handover.calc_family import family_filename, ref_index
+from typehaus.handover.calc_labels import label, unit_text, value_text
+from typehaus.handover.calc_numfmt import num, ratio_text
 
 #: Members per value table. Five columns of "4,947 / 285,893 = 0.017" is what a 5.5"
 #: measure holds beside the row labels without wrapping every cell.

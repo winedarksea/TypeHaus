@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 from shapely.geometry import Point, Polygon
 
-from typehaus.cli.price_file import load_prices
+from typehaus.pricing.price_file import load_prices
 from typehaus.resolve.mep_queries import wet_wall_occupancy
 from typehaus.takeoff.plumbing import fitting_takeoff
 from typehaus.takeoff.plumbing_specialties import install_parts_takeoff

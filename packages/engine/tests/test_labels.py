@@ -56,7 +56,7 @@ def test_the_plan_index_names_types_materials_and_assemblies(catlin_plan) -> Non
 
 
 def test_id_shaped_descriptions_only_ratchet_down(catlin_model_ro, catlin_areas) -> None:
-    from typehaus.cli.prices import estimate_costs, load_prices
+    from typehaus.pricing.prices import estimate_costs, load_prices
     from typehaus.takeoff.bom import bill_of_materials
 
     plan = catlin_model_ro.plan

@@ -63,7 +63,7 @@ document  = "notes/sg_lateral_2026-09-14.pdf"
 
 def test_an_absent_file_is_an_empty_register_not_an_error(tmp_path) -> None:
     """A house that has not been to an engineer behaves exactly as it did before this
-    existed — the same contract ``cli/price_file.py`` keeps for an absent prices.toml."""
+    existed — the same contract ``pricing/price_file.py`` keeps for an absent prices.toml."""
     register = load_register(tmp_path)
     assert register.signoffs == ()
     assert register.covering("retaining_wall/W-SG-E2") is None
@@ -242,7 +242,7 @@ def test_a_pin_over_a_no_calc_item_is_unpinnable_and_never_fresh(tmp_path) -> No
     ``fingerprint()`` directly, which nothing stops — came back ``FRESH``. A seal reporting
     itself current against a calculation that does not exist.
 
-    The three presentation layers (``cli/cmd_engineering``, ``takeoff/calc_sheet``, the IFC
+    The three presentation layers (``cli/cmd_engineering``, ``handover/calc_sheet``, the IFC
     Pset) each refused to MINT such a digest, and none of them could refuse one already in
     the file. The refusal is ``Freshness.UNPINNABLE`` now and lives on the enum, where the
     permit gate reads it too.

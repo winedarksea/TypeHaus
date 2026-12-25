@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import pytest
 
-from typehaus.cli.prices import ESTIMATE_PLANS
+from typehaus.pricing.prices import ESTIMATE_PLANS
 from typehaus.emit.trades import TRADES
 from typehaus.takeoff.space_summary import build_space_summary, gross_area_sf
 from typehaus.takeoff.cost_codes import KEY_PATTERNS, SECTION_CODES, cost_code
@@ -218,7 +218,7 @@ def test_no_catlin_solid_reaches_the_concrete_sub_unless_it_is_concrete(
         catlin_model, catlin_areas) -> None:
     """End to end, against the real house: every priced solid filed under the concrete trade
     is either a pour or a row that never said what it was made of."""
-    from typehaus.cli.prices import estimate_costs, load_prices
+    from typehaus.pricing.prices import estimate_costs, load_prices
     from typehaus.takeoff.bom import bill_of_materials
 
     prices = load_prices(catlin_model.plan.source_root)
@@ -281,7 +281,7 @@ def test_every_catlin_pour_reaches_the_concrete_sub(catlin_model, catlin_areas) 
     """The converse of ``test_no_catlin_solid_reaches_the_concrete_sub_unless_it_is_concrete``,
     end to end on the real house: a priced solid whose ``structure_material`` says concrete
     must be filed on the concrete trade, whatever its category calls it."""
-    from typehaus.cli.prices import estimate_costs, load_prices
+    from typehaus.pricing.prices import estimate_costs, load_prices
     from typehaus.takeoff.bom import bill_of_materials
 
     prices = load_prices(catlin_model.plan.source_root)
@@ -349,7 +349,7 @@ def test_an_envelope_layer_files_by_function_scope_and_material(row, trade) -> N
 
 def test_no_catlin_mep_placeable_bills_as_furniture(catlin_model, catlin_areas) -> None:
     """The audit finding: 105 ED/EQ/REG/FX rows, ~$87k, filed under furniture."""
-    from typehaus.cli.prices import estimate_costs, load_prices
+    from typehaus.pricing.prices import estimate_costs, load_prices
     from typehaus.takeoff.bom import bill_of_materials
 
     prices = load_prices(catlin_model.plan.source_root)
@@ -363,7 +363,7 @@ def test_no_catlin_mep_placeable_bills_as_furniture(catlin_model, catlin_areas) 
 
 
 def test_catlin_allowances_split_across_their_trades(catlin_model, catlin_areas) -> None:
-    from typehaus.cli.prices import estimate_costs, load_prices
+    from typehaus.pricing.prices import estimate_costs, load_prices
     from typehaus.takeoff.bom import bill_of_materials
 
     prices = load_prices(catlin_model.plan.source_root)

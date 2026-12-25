@@ -48,7 +48,7 @@ def takeoff(
     hardware, placeables, and radiant floor heat.
 
     If the house supplies a ``prices.toml`` (user-authored — Type:Haus ships none; see
-    :mod:`typehaus.cli.prices` for the format), the report adds a $ / $-range cost
+    :mod:`typehaus.pricing.prices` for the format), the report adds a $ / $-range cost
     estimate that is explicit about which rows it could not price.
     """
     payload = _takeoff(house, as_json, summary, csv, runs)
@@ -76,9 +76,9 @@ def _takeoff(house: Path | None, as_json: bool, summary: bool, csv: Path | None,
     import json
     from collections import Counter
 
-    from typehaus.cli.priced import priced_estimate
-    from typehaus.cli.prices import load_prices
     from typehaus.preferences import load_preferences
+    from typehaus.pricing.priced import priced_estimate
+    from typehaus.pricing.prices import load_prices
     from typehaus.takeoff import bill_of_materials
     from typehaus.takeoff.labels import LabelIndex
     from typehaus.takeoff.runs import run_schedule

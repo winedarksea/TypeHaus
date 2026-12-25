@@ -16,8 +16,8 @@ from __future__ import annotations
 
 import pytest
 
-from typehaus.cli.prices import estimate_costs, load_prices
 from typehaus.emit.trades import CONSTRUCTION_SEQUENCE, TRADE_PREDECESSORS, TRADES
+from typehaus.pricing.prices import estimate_costs, load_prices
 from typehaus.takeoff import bill_of_materials
 from typehaus.takeoff.tasks import BUILDING, build_work_items
 

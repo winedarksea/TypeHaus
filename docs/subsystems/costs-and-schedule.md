@@ -3,14 +3,14 @@
 Prices live in dated **price sheets** (decision #193, `docs/prices-toml-format.md`): shared ones in
 `prices/`, a house's own in `houses/<name>/prices/`, either's `private/` gitignored. To re-price,
 add a new sheet with its kind, date, place and seller; never edit an old number or put research in a
-comment. `cli/price_sheets.py` picks one per half (house before shared, sourced before `guess`,
+comment. `pricing/price_sheets.py` picks one per half (house before shared, sourced before `guess`,
 nearest place, newest by `[book] as_of`); each estimate row carries its `sources`.
 Dollars are opt-in: `houses/<name>/prices.toml` holds the choices (`[book]`, `[pins]`,
 `[basis]` / `[waste]` / `[contingency]` / `[markup]` / `[tax]`), `costs.toml` (what was
 actually paid), `tasks.toml` (work-package status). The engine ships no price data, ever.
 
-- `cli/price_file.py` owns the file format; `cli/prices.py` owns the join to the BOM.
-- `takeoff/cost_model.py` is the `net -> waste -> ordered -> contingency -> markup -> tax`
+- `pricing/price_file.py` owns the file format; `pricing/prices.py` owns the join to the BOM.
+- `pricing/cost_model.py` is the `net -> waste -> ordered -> contingency -> markup -> tax`
   ladder. A `merged` (installed, split unknown) subtotal is never divided.
 - **A trade is the smallest scope some house bids alone; a crew is the house's grouping**
   (decision #115): `[crews]` in `tasks.toml` joins trades for one sub or marks them

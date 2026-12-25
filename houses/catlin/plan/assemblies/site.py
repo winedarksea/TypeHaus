@@ -285,7 +285,7 @@ SUNKEN_GARDEN_COLUMN_12 = Assembly(
 # sunken-garden-face runs. It carried no assembly at all until 2026-09-03, which meant its
 # pour had nowhere to state a mix and ``structural_solids`` grouped it with every other
 # bare pour under one blended $/cy. Naming it costs nothing in the estimate — ``[concrete]``
-# keys on the solid CATEGORY qualified by assembly, and ``cli/prices.candidate_keys`` falls
+# keys on the solid CATEGORY qualified by assembly, and ``pricing/prices.candidate_keys`` falls
 # ``footing:FOOTING_25`` back to ``footing`` — and it is what lets the mix be said.
 #
 # No reinforcement, deliberately. These are plain strips under IRC Table R403.1, which is a

@@ -14,9 +14,9 @@ from _helpers import CATLIN, HOUSES, REPO_ROOT, copy_house
 from typer.testing import CliRunner
 
 from typehaus.cli.app import app
-from typehaus.cli.prices import ESTIMATE_PLANS
 from typehaus.emit.draw.view_index import view_index
 from typehaus.emit.trades import TRADES
+from typehaus.pricing.prices import ESTIMATE_PLANS
 from typehaus.takeoff.bid_package import build_bid_packages, is_mirrored
 from typehaus.takeoff.bid_recipes import RECIPES, SHAPES, _validate
 from typehaus.takeoff.bom import bill_of_materials

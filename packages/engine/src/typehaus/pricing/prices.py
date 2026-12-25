@@ -1,9 +1,9 @@
 """Pricing a bill of materials — the join, the roll-up, and what it refuses to guess.
 
-Split from :mod:`typehaus.cli.price_file`, which owns the *file format*: this module owns
+Split from :mod:`typehaus.pricing.price_file`, which owns the *file format*: this module owns
 the *join* between a ``prices.toml`` and a ``bill_of_materials`` payload, and the two change
 for different reasons. Everything the old single module exported is still importable from
-here, so ``from typehaus.cli.prices import ...`` keeps working for every caller.
+here, so ``from typehaus.pricing.prices import ...`` keeps working for every caller.
 """
 
 from __future__ import annotations
@@ -11,7 +11,7 @@ from __future__ import annotations
 from collections.abc import Iterable, Mapping
 from typing import Any
 
-from typehaus.cli.price_file import (  # noqa: F401  (re-exported: this is the public name)
+from typehaus.pricing.price_file import (  # noqa: F401  (re-exported: this is the public name)
     _SECTIONS,
     ALTERNATE_UNITS,
     BASES,
@@ -32,7 +32,7 @@ from typehaus.cli.price_file import (  # noqa: F401  (re-exported: this is the p
 )
 
 #: The re-export surface. ``price_file`` owns the file format and this module owns the join,
-#: but every existing caller says ``from typehaus.cli.prices import ...`` — naming the names
+#: but every existing caller says ``from typehaus.pricing.prices import ...`` — naming the names
 #: here keeps that path a declared contract rather than an implicit one.
 __all__ = [
     "ALTERNATE_UNITS", "BASES", "INSTALLED", "LABOUR", "MATERIAL", "PRICES_FILENAME",
@@ -501,7 +501,7 @@ def _driver_parts(spec: str) -> tuple[str, str, list[DriverFilter]]:
     The shape was validated at load (``price_file._driver``); this is the same grammar read
     for its parts, and a spec that reaches here has already matched it.
     """
-    from typehaus.cli.price_file import _DRIVER_GRAMMAR
+    from typehaus.pricing.price_file import _DRIVER_GRAMMAR
 
     match = _DRIVER_GRAMMAR.match(spec)
     assert match is not None, spec  # load-time validation is what makes this safe
@@ -639,7 +639,7 @@ def _unused_price_rows(prices, priced: Mapping[str, set[str]]) -> list[dict[str,
     """
     from dataclasses import fields as dataclass_fields
 
-    from typehaus.cli.price_file import _META_SECTIONS
+    from typehaus.pricing.price_file import _META_SECTIONS
 
     # A shared sheet serves many houses, so a row this one never uses is not a dead row.
     book = getattr(prices, "book", None)
@@ -728,7 +728,7 @@ def estimate_costs(bom: dict[str, Any], prices: Prices,
       merged when its price is ``installed`` with no declared split, and a merged number is
       **never divided**.
     - ``bid``: the ``net -> waste -> ordered -> contingency -> markup -> tax -> total``
-      ladder from :mod:`typehaus.takeoff.cost_model`, each stage its own reported line.
+      ladder from :mod:`typehaus.pricing.cost_model`, each stage its own reported line.
     - ``per_sf``: $/sf against the ``areas`` mapping the caller supplies (conditioned and
       gross, from ``takeoff/space_summary.build_space_summary``). Absent when ``areas`` is.
 
@@ -747,9 +747,7 @@ def estimate_costs(bom: dict[str, Any], prices: Prices,
     one level, or ``building``. Both are labels only.
     """
     labels = labels or EMPTY_LABELS
-    from typehaus.takeoff.cost_categories import CategoryFacts, category_of
-    from typehaus.takeoff.cost_codes import cost_code
-    from typehaus.takeoff.cost_model import (
+    from typehaus.pricing.cost_model import (
         apply_waste,
         buckets_as_dict,
         empty_buckets,
@@ -757,6 +755,8 @@ def estimate_costs(bom: dict[str, Any], prices: Prices,
         roll_up,
         split_by_basis,
     )
+    from typehaus.takeoff.cost_categories import CategoryFacts, category_of
+    from typehaus.takeoff.cost_codes import cost_code
     from typehaus.takeoff.tasks import row_level
     sections: dict[str, dict[str, Any]] = {}
     total = ZERO
@@ -953,7 +953,7 @@ def estimate_costs(bom: dict[str, Any], prices: Prices,
                "priced_elsewhere": priced_elsewhere,
                "unpriced": unpriced}
     if prices.book is not None:
-        from typehaus.takeoff.price_provenance import provenance
+        from typehaus.pricing.price_provenance import provenance
 
         payload["provenance"] = provenance(sections, prices.book)
     if areas:

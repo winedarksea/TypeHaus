@@ -22,8 +22,8 @@ The row's four lengths are the whole idea:
 be a bad route or it can be the only legal route; :mod:`typehaus.checks.mep.routing` is
 where the line gets drawn, with a threshold and an UNKNOWN band. Here it only sorts.
 
-Costs come from :func:`typehaus.cli.prices.rate_for` — the same join
-:func:`~typehaus.cli.prices.estimate_costs` uses, so a run's cost and the estimate line it
+Costs come from :func:`typehaus.pricing.prices.rate_for` — the same join
+:func:`~typehaus.pricing.prices.estimate_costs` uses, so a run's cost and the estimate line it
 rolls into cannot drift. ``[ducts]`` is qualified by material and would price a semi-rigid
 radial at the sheet-metal rate under any second, hand-rolled lookup.
 """
@@ -126,7 +126,7 @@ def _row(tag: str, uid: str, storey: str, system: str, kind: str, size_in: float
 def _price(prices: Any, section: str, key: object, qualifier: object,
            quantity_ft: float) -> dict[str, Any]:
     """The run's own $ line, or an explicit miss. Never a silent zero."""
-    from typehaus.cli.prices import rate_for
+    from typehaus.pricing.prices import rate_for
 
     resolved, rate = rate_for(prices, section, key, qualifier)
     if rate is None:
@@ -141,7 +141,7 @@ def run_schedule(model: ResolvedModel, prices: Any = None) -> list[dict[str, Any
 
     ``prices`` is optional and the house's own (decision #28); without it the rows carry
     every length and no dollars. With it, each row prices through the *same*
-    :func:`~typehaus.cli.prices.rate_for` join the estimate uses.
+    :func:`~typehaus.pricing.prices.rate_for` join the estimate uses.
 
     Sorted by ``ratio`` descending with ``developed_ft`` breaking ties, because the reader's
     question is "which run should I look at first" and the answer is the longest detour, not

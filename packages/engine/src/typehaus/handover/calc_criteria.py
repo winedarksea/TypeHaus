@@ -12,19 +12,19 @@ from typing import TYPE_CHECKING, Any
 
 from typehaus.emit.md_writer import document, heading, table
 from typehaus.engineering.item import Status
-from typehaus.takeoff.calc_criteria_loads import (
+from typehaus.handover.calc_criteria_loads import (
     deck_snow_block,
     gravity_block,
     seismic_text,
     wind_speed_source,
 )
-from typehaus.takeoff.calc_criteria_materials import materials_block
+from typehaus.handover.calc_criteria_materials import materials_block
 
 if TYPE_CHECKING:  # pragma: no cover — typing only
     from collections.abc import Sequence
 
     from typehaus.engineering.item import EngineeringRecord
-    from typehaus.takeoff.calc_package import PackageInputs
+    from typehaus.handover.calc_package import PackageInputs
 
 
 def _criteria(inputs: PackageInputs) -> str:

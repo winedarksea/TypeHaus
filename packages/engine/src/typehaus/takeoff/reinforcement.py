@@ -14,7 +14,7 @@ A pour that authors no reinforcement contributes nothing, and that is a *hole* r
 zero: ``checks/structural`` reports it.
 
 **Lengths carry their laps and hooks now**, so ``[waste]`` must not add them again —
-``cli/price_file.WASTE_IN_QUANTITY`` refuses a ``reinforcement`` waste factor. Chairs,
+``pricing/price_file.WASTE_IN_QUANTITY`` refuses a ``reinforcement`` waste factor. Chairs,
 bolsters and tie wire still ride inside the $/lb rate.
 """
 

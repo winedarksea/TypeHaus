@@ -1,6 +1,6 @@
 """The page furniture of ``calcs.pdf``: styles, tables, the cover and the title block.
 
-Split out of :mod:`typehaus.takeoff.calc_pdf` (which keeps the story, the pagination and
+Split out of :mod:`typehaus.handover.calc_pdf` (which keeps the story, the pagination and
 the document template) so both stay under the repo's 500-line ceiling.
 """
 
@@ -10,11 +10,11 @@ import re
 from collections.abc import Callable, Mapping
 from typing import TYPE_CHECKING
 
-from typehaus.takeoff.calc_markdown import CODE_PT, Table_, inline
-from typehaus.takeoff.calc_sheet import is_member_sheet
+from typehaus.handover.calc_markdown import CODE_PT, Table_, inline
+from typehaus.handover.calc_sheet import is_member_sheet
 
 if TYPE_CHECKING:
-    from typehaus.takeoff.calc_pdf import PdfInputs
+    from typehaus.handover.calc_pdf import PdfInputs
 
 #: Where the per-member data lives, and the title of the X series that says so.
 APPENDIX_DIR = "appendix/"
@@ -168,7 +168,7 @@ _KEY_VALUE = re.compile(r"^\*\*([^*]+?):\*\*\s*(.*)$")
 
 def key_value_run(blocks, start: int) -> list[tuple[str, str]]:  # type: ignore[no-untyped-def]
     """The run of ``**Key:** value`` paragraphs beginning at ``blocks[start]``."""
-    from typehaus.takeoff.calc_markdown import Paragraph_
+    from typehaus.handover.calc_markdown import Paragraph_
 
     pairs: list[tuple[str, str]] = []
     for block in blocks[start:]:

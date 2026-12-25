@@ -33,8 +33,8 @@ class TasksRequestError(ValueError):
 
 def build_tasks_payload(model: Any, house_dir: Path) -> dict[str, Any]:
     """Work packages for the resolved ``model``, each carrying its persisted status."""
-    from typehaus.cli.priced import priced_estimate
-    from typehaus.cli.prices import load_prices
+    from typehaus.pricing.priced import priced_estimate
+    from typehaus.pricing.prices import load_prices
     from typehaus.takeoff.bom import bill_of_materials
     from typehaus.takeoff.costs import load_costs
     from typehaus.takeoff.tasks import build_work_items

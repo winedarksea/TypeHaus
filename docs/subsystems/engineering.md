@@ -42,6 +42,8 @@ an item id `<kind>/<element-tag>` that a professional seal can cover (decision #
   draft approval is exactly what a permit-ready printoff is for. **sealed** = a licensed PE
   stamped it *and* the pinned fingerprint still matches the model. `haus print --sealed` is
   the second gate and it really does refuse.
+- `typehaus/handover/` prints the records (calc package, PDF, handoff bundle). It sits above `checks`
+  and `emit`; only `cli/` and `server/` import it.
 - `haus calcs` writes `out/calcs/` — cover, derived design criteria, item register, gap
   register, collapsed assumptions, one calculation per design FAMILY, and an appendix:
   `appendix/<kind>.md` (the per-member data as a table) over one nine-section sheet per

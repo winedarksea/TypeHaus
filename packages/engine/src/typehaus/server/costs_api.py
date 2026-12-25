@@ -40,7 +40,7 @@ def build_costs_payload(model: Any, house_dir: Path, *,
     The served route and the offline worker (``bootstrap.py``) both call this. A malformed
     hand-edited file raises, or with ``tolerate_bad_files`` reads as the empty state.
     """
-    from typehaus.cli.prices import load_prices
+    from typehaus.pricing.prices import load_prices
     from typehaus.takeoff.bom import bill_of_materials
     from typehaus.takeoff.product_labels import product_labels
     from typehaus.takeoff.space_summary import build_space_summary

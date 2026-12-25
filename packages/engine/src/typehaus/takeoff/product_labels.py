@@ -24,7 +24,7 @@ if TYPE_CHECKING:
 
 #: Estimate sections whose price key is a tag a ``product_ref`` hangs off, mapped to the
 #: ``Library`` catalogs that resolve it. Every name here must be a real section in
-#: ``cli.prices.ESTIMATE_PLANS`` (``tests/test_products.py`` proves it) and every key field
+#: ``pricing.prices.ESTIMATE_PLANS`` (``tests/test_products.py`` proves it) and every key field
 #: must be the one that plan declares — this is a second reading of the *same* join, not a
 #: parallel one.
 #:

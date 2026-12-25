@@ -1,6 +1,6 @@
 """Turning a net priced BOM into a bid number — waste, contingency, markup, tax, $/sf.
 
-Kept out of :mod:`typehaus.cli.prices`, which owns the *file format*, because this owns the
+Kept out of :mod:`typehaus.pricing.prices`, which owns the *file format*, because this owns the
 *arithmetic* and the two change for different reasons.
 
 The order is fixed and each stage is reported on its own line::
@@ -21,7 +21,7 @@ Two rules the whole design exists to protect:
   ``material`` subtotal only, and the payload says how much sat in ``merged`` where tax
   could not reach it.
 - **Never double-count waste.** Four sections are billed on an order quantity that already
-  carries it (:data:`typehaus.cli.prices.WASTE_IN_QUANTITY`); the loader refuses a
+  carries it (:data:`typehaus.pricing.prices.WASTE_IN_QUANTITY`); the loader refuses a
   price-side factor on those, so this module never has to decide.
 - **Waste is a material fact, not a labour one.** It never rides on declared labour — see
   :func:`apply_waste`. Without that rule waste and contingency stop being distinguishable,
@@ -33,13 +33,13 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any
 
-from typehaus.cli.prices import INSTALLED, LABOUR, MATERIAL, ZERO, PriceRange, waste_in_quantity
+from typehaus.pricing.prices import INSTALLED, LABOUR, MATERIAL, ZERO, PriceRange, waste_in_quantity
 
 
 def split_by_basis(cost: PriceRange, price: Any) -> dict[str, PriceRange]:
     """Route one row's cost into ``material`` / ``labour`` / ``merged``.
 
-    ``price`` is a :class:`typehaus.cli.prices.UnitPrice`; a plain ``PriceRange`` (an older
+    ``price`` is a :class:`typehaus.pricing.prices.UnitPrice`; a plain ``PriceRange`` (an older
     caller) is treated as material, which is what the file format's own default says.
     """
     buckets = {MATERIAL: ZERO, LABOUR: ZERO, "merged": ZERO}

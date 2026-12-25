@@ -16,11 +16,11 @@ from typing import TYPE_CHECKING, Any
 
 from typehaus.emit.md_writer import bullets, document, heading, table
 from typehaus.engineering.item import EngineeringRecord, Scope, Status
-from typehaus.takeoff.calc_criteria_loads import consumed, input_name
-from typehaus.takeoff.calc_criteria_materials import material_rows
+from typehaus.handover.calc_criteria_loads import consumed, input_name
+from typehaus.handover.calc_criteria_materials import material_rows
 
 if TYPE_CHECKING:  # pragma: no cover — typing only
-    from typehaus.takeoff.calc_package import PackageInputs
+    from typehaus.handover.calc_package import PackageInputs
 
 #: Owner cost-review trigger (decision 30). NOT an acceptance limit: the limit is 1.000.
 COST_REVIEW_TRIGGER = 0.85
@@ -260,7 +260,7 @@ def _short(text: str, limit: int = 110) -> str:
 def _family_rows(records: Sequence[EngineeringRecord]) -> list[list[Any]]:
     """Per family: each declared not-covered row and its owner (``NotCovered``, review E-01);
     families that have itemised nothing yet share one row."""
-    from typehaus.takeoff.calc_family import families, family_filename, not_covered
+    from typehaus.handover.calc_family import families, family_filename, not_covered
 
     pending: list[str] = []
     rows: list[list[Any]] = []
@@ -349,7 +349,7 @@ def _court_unconfirmed(inputs: PackageInputs) -> bool:
 
 def _owner_lines(inputs: PackageInputs) -> list[str]:
     """The stated bases the records rest on, each with the kinds that carry it."""
-    from typehaus.takeoff.calc_family import families, stated_bases
+    from typehaus.handover.calc_family import families, stated_bases
 
     by_basis: dict[object, list[str]] = {}
     for kind, group in families(list(inputs.records)).items():

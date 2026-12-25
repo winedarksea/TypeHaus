@@ -150,7 +150,7 @@ def test_a_duplicate_product_tag_is_the_same_hard_error_as_any_catalog(starter_d
 def test_every_product_ref_source_is_a_real_estimate_section() -> None:
     """``PRODUCT_REF_SOURCES`` is a second reading of ``ESTIMATE_PLANS``' join, not a
     parallel one — a section name that drifts would silently label nothing."""
-    from typehaus.cli.prices import ESTIMATE_PLANS
+    from typehaus.pricing.prices import ESTIMATE_PLANS
     from typehaus.takeoff.product_labels import PRODUCT_REF_SOURCES
 
     sections = {name for name, *_ in ESTIMATE_PLANS}
@@ -173,7 +173,7 @@ def test_product_labels_key_on_the_section_and_the_price_key(catlin_plan) -> Non
 def test_the_estimate_row_carries_the_specified_product_and_no_price_moves(
         catlin_plan, catlin_areas, catlin_model_ro) -> None:
     """The label rides along and changes nothing: same totals, same rows, one more field."""
-    from typehaus.cli.prices import estimate_costs, load_prices
+    from typehaus.pricing.prices import estimate_costs, load_prices
     from typehaus.takeoff import bill_of_materials
     from typehaus.takeoff.product_labels import product_labels
 
@@ -203,7 +203,7 @@ def test_hardware_reads_its_product_off_the_bom_row(
         catlin_model_ro) -> None:
     """``StructuralHardware`` already carries manufacturer + model, so the hardware section
     answers "which product is this line?" with no ``Product`` record and no map."""
-    from typehaus.cli.prices import estimate_costs, load_prices
+    from typehaus.pricing.prices import estimate_costs, load_prices
     from typehaus.takeoff import bill_of_materials
 
     model = catlin_model_ro

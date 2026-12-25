@@ -31,7 +31,7 @@ def catlin_engineering(catlin_ctx):
 
 def _inputs(ctx, item_ids, checklist):
     """The emitter's whole input, spelled once — ``cli/cmd_calcs.py``'s own shape."""
-    from typehaus.takeoff.calc_package import PackageInputs
+    from typehaus.handover.calc_package import PackageInputs
 
     return PackageInputs(
         house="catlin", model=ctx.model, item_ids=item_ids, results=ctx.engineering,
@@ -50,7 +50,7 @@ def test_a_screening_record_says_so_in_its_header_and_its_exclusions(catlin_ctx)
     that carries the difference, the way ``Freshness`` already carries the professional one.
     """
     from typehaus.engineering import EngineeringRegister
-    from typehaus.takeoff.calc_sheet import render_sheet
+    from typehaus.handover.calc_sheet import render_sheet
 
     record = catlin_ctx.engineering["retaining_wall/W-SG-E2"]
     assert record.status is Status.OK
@@ -91,7 +91,7 @@ def test_the_readme_states_where_the_permit_gate_stands(catlin_engineering) -> N
     The handoff must say where the draft gate stands while preserving the independent
     requirement for professional seals.
     """
-    from typehaus.takeoff.handoff import pe_readme
+    from typehaus.handover.handoff import pe_readme
 
     ctx, item_ids, checklist = catlin_engineering
     readme = pe_readme(house="catlin", generated="2026-09-20", engine_version="0",
@@ -125,7 +125,7 @@ def test_the_readme_names_every_open_blocking_item_when_the_gate_is_shut() -> No
     from types import SimpleNamespace
 
     from typehaus.findings import Result
-    from typehaus.takeoff.handoff import _gate_block
+    from typehaus.handover.handoff import _gate_block
 
     line = partial(SimpleNamespace, set_aside=0)
     items = [
@@ -156,7 +156,7 @@ def test_the_readme_claims_no_completeness_and_hands_back_the_deferrals(
     yours" was contradicted by `03-open-items.md`'s own designer column on 12 of catlin's
     items, which name the structural engineer of record — the person reading the page.
     """
-    from typehaus.takeoff.handoff import pe_readme
+    from typehaus.handover.handoff import pe_readme
 
     ctx, item_ids, checklist = catlin_engineering
     readme = pe_readme(house="catlin", generated="2026-09-18", engine_version="0",
@@ -172,7 +172,7 @@ def test_the_criteria_page_states_a_design_method_per_kind(catlin_engineering) -
     """One package, two methods. "Every capacity cited in this package is an ASD allowable"
     sat on the cover of a package whose every concrete item is LRFD — a reviewer taking it
     at face value compares a strength capacity against a service demand."""
-    from typehaus.takeoff.calc_criteria import _criteria as design_criteria
+    from typehaus.handover.calc_criteria import _criteria as design_criteria
 
     ctx, item_ids, checklist = catlin_engineering
     page = design_criteria(_inputs(ctx, item_ids, checklist))
@@ -188,7 +188,7 @@ def test_the_criteria_page_prints_the_design_snow_beside_the_ground_snow(
     """``_snow_block`` printed ``p_g`` and nothing else, on a house whose governing case is
     an authored drift the engine derives no part of. 50 psf on the cover beside records
     computed at 73.7 invites exactly one conclusion, and it is the wrong one."""
-    from typehaus.takeoff.calc_criteria import _criteria as design_criteria
+    from typehaus.handover.calc_criteria import _criteria as design_criteria
 
     ctx, item_ids, checklist = catlin_engineering
     page = design_criteria(_inputs(ctx, item_ids, checklist))
@@ -216,7 +216,7 @@ def test_every_front_matter_page_the_doc_lists_is_actually_written(page, catlin_
                                                                    ) -> None:
     """The doc's file listing omitted `05-scope-of-review.md`, which the package has been
     writing for as long as the listing has been wrong."""
-    from typehaus.takeoff.calc_package import calc_package
+    from typehaus.handover.calc_package import calc_package
 
     ctx, item_ids, checklist = catlin_engineering
     files = calc_package(_inputs(ctx, item_ids, checklist))
@@ -228,7 +228,7 @@ pytestmark = pytest.mark.slow
 def test_the_cover_states_what_is_true_and_names_both_editions(catlin_engineering) -> None:
     """The cover said "every ratio is within capacity" over items that carry INCOMPLETE and
     deferred states, and the loads edition was blank because the profile never carried one."""
-    from typehaus.takeoff.calc_package import calc_package
+    from typehaus.handover.calc_package import calc_package
 
     cover = calc_package(_inputs(*catlin_engineering))["00-cover.md"]
     assert "every ratio is within capacity" not in cover
@@ -238,7 +238,7 @@ def test_the_cover_states_what_is_true_and_names_both_editions(catlin_engineerin
 
 
 def test_the_summary_front_page_carries_what_a_reviewer_decides_on(catlin_engineering) -> None:
-    from typehaus.takeoff.calc_package import calc_package
+    from typehaus.handover.calc_package import calc_package
 
     page = calc_package(_inputs(*catlin_engineering))["00-summary.md"]
     for expected in ("## Criteria", "## Governing items", "## What changed since the last issue",
@@ -250,7 +250,7 @@ def test_the_summary_front_page_carries_what_a_reviewer_decides_on(catlin_engine
 def test_the_criteria_page_is_complete_and_reconciles_the_deck_snow(catlin_engineering) -> None:
     """Live, dead, guard, seismic, every material, and the deck snow comparison once,
     reconciled with the house input (owner decision 5)."""
-    from typehaus.takeoff.calc_criteria import _criteria
+    from typehaus.handover.calc_criteria import _criteria
 
     ctx = catlin_engineering[0]
     page = _criteria(_inputs(*catlin_engineering))
@@ -273,7 +273,7 @@ def test_the_criteria_page_is_complete_and_reconciles_the_deck_snow(catlin_engin
 def test_the_register_is_sorted_by_ratio_and_says_where(catlin_engineering) -> None:
     import re
 
-    from typehaus.takeoff.calc_package import calc_package
+    from typehaus.handover.calc_package import calc_package
 
     page = calc_package(_inputs(*catlin_engineering))["02-item-register.md"]
     assert "| Where |" in page and "| States |" in page
@@ -285,7 +285,7 @@ def test_the_register_is_sorted_by_ratio_and_says_where(catlin_engineering) -> N
 
 def test_a_changed_item_is_listed_against_the_previous_issue() -> None:
     from typehaus.engineering.item import EngineeringRecord, LimitState
-    from typehaus.takeoff.calc_summary import changes_since, parse_previous
+    from typehaus.handover.calc_summary import changes_since, parse_previous
 
     record = EngineeringRecord(
         item_id="deck_post/P-1", kind="deck_post", key="P-1", status=Status.OK,
@@ -304,7 +304,7 @@ def test_a_changed_item_is_listed_against_the_previous_issue() -> None:
 
 
 def test_the_cost_review_trigger_is_not_an_acceptance_limit() -> None:
-    from typehaus.takeoff.calc_summary import ratio_cell, trigger_note
+    from typehaus.handover.calc_summary import ratio_cell, trigger_note
 
     assert ratio_cell(0.85) == "**0.850**" and ratio_cell(0.849) == "0.849"
     assert "0.85" in trigger_note() and "1.000" in trigger_note()
@@ -315,8 +315,8 @@ def test_a_pdf_table_keeps_an_item_id_whole() -> None:
     """A code span is measured at the size it is drawn, so an id never breaks mid-token."""
     from reportlab.pdfbase.pdfmetrics import stringWidth
 
-    from typehaus.takeoff.calc_markdown import CODE_PT, Table_
-    from typehaus.takeoff.calc_pdf_layout import _styles, _table
+    from typehaus.handover.calc_markdown import CODE_PT, Table_
+    from typehaus.handover.calc_pdf_layout import _styles, _table
 
     item = "thermal_break_transfer/W-SG-ARCH"
     header = ("Item", "Where", "Elements", "Status", "Governing", "d/c", "States", "Seal",
@@ -336,9 +336,9 @@ def test_the_criteria_page_states_local_facts_only_from_the_place_and_the_site(
 
     from typehaus import wind
     from typehaus.jurisdictions import JurisdictionProfile
-    from typehaus.takeoff.calc_criteria import _wind_block
-    from typehaus.takeoff.calc_criteria_loads import gravity_block, seismic_text
-    from typehaus.takeoff.calc_criteria_materials import materials_block
+    from typehaus.handover.calc_criteria import _wind_block
+    from typehaus.handover.calc_criteria_loads import gravity_block, seismic_text
+    from typehaus.handover.calc_criteria_materials import materials_block
 
     inputs = _inputs(*catlin_engineering)
     plan = inputs.model.plan

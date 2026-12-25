@@ -12,8 +12,8 @@ from typehaus.checks import (
 )
 from typehaus.engineering import EngineeringRecord, LimitState, Quantity, Status, fingerprint
 from typehaus.engineering.register import EngineeringRegister, Signoff
+from typehaus.handover.calculation_report import calculation_report
 from typehaus.source import load_plan
-from typehaus.takeoff.calculation_report import calculation_report
 
 
 @pytest.fixture(scope="module")
@@ -42,7 +42,7 @@ def test_calculation_and_seal_states_survive_the_payload(context, monkeypatch, s
     ctx = replace(context, engineering={record.item_id: record}, engineering_register=register)
     report = CheckReport(findings=[], ran=(), engineering=ctx.engineering,
                          engineering_register=register)
-    monkeypatch.setattr("typehaus.takeoff.calculation_report.run_checks", lambda ctx: report)
+    monkeypatch.setattr("typehaus.handover.calculation_report.run_checks", lambda ctx: report)
     payload = calculation_report(ctx, "r1", "starter", generated="2026-10-05")
     sheet = payload["files"]["appendix/deck_post__P-1.md"]
     assert "Test basis" in sheet and "An authored assumption" in sheet
@@ -58,7 +58,7 @@ def test_calculation_and_seal_states_survive_the_payload(context, monkeypatch, s
 
 def test_a_house_without_engineered_items_still_has_front_matter(context, monkeypatch):
     ctx = replace(context, engineering={})
-    monkeypatch.setattr("typehaus.takeoff.calculation_report.run_checks", lambda ctx:
+    monkeypatch.setattr("typehaus.handover.calculation_report.run_checks", lambda ctx:
                         CheckReport(findings=[], ran=(), engineering={}))
     payload = calculation_report(ctx, "empty", "starter")
     assert payload["families"] == []

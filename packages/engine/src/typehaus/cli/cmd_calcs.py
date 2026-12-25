@@ -7,7 +7,7 @@ read in a terminal; a calculation package is forty-odd sheets somebody opens in 
 diffs against last week's, and sends to a licensed professional.
 
 Markdown is the source of truth. ``--pdf`` flattens the same sheets through
-``takeoff/calc_pdf`` for the file a seal actually binds to — a jurisdiction accepts no
+``handover/calc_pdf`` for the file a seal actually binds to — a jurisdiction accepts no
 Markdown — but the pagination there is derived from these files and never edited beside
 them. The permit set keeps S-603 as its engineering page; this is what stands behind it.
 
@@ -56,9 +56,9 @@ def calcs(
     """
     from typehaus._meta import engine_version
     from typehaus.cli.engineering_load import load_engineering, require_item
-    from typehaus.takeoff.calc_package import PackageInputs, calc_package
-    from typehaus.takeoff.calc_summary import read_previous
-    from typehaus.takeoff.handoff import MANIFEST, prune_unlisted, write_manifest
+    from typehaus.handover.calc_package import PackageInputs, calc_package
+    from typehaus.handover.calc_summary import read_previous
+    from typehaus.handover.handoff import MANIFEST, prune_unlisted, write_manifest
 
     load = load_engineering(house, profile)
     directory, ctx, item_ids = load.directory, load.ctx, load.item_ids
@@ -104,9 +104,9 @@ def calcs(
     console.print(f"wrote {root} ({len(files)} files, {len(item_ids)} engineered item(s))",
                   soft_wrap=True)
     if pdf:
-        # Markdown stays the source of truth — see ``takeoff/calc_pdf`` for why this
+        # Markdown stays the source of truth — see ``handover/calc_pdf`` for why this
         # exists at all, and ``docs/calc-package-format.md`` for why the markdown does.
-        from typehaus.takeoff.calc_pdf import PdfInputs, paginate, write_calc_pdf
+        from typehaus.handover.calc_pdf import PdfInputs, paginate, write_calc_pdf
 
         target = root.with_suffix(".pdf") if root.suffix else root.parent / "calcs.pdf"
         pages = write_calc_pdf(files, target, PdfInputs(

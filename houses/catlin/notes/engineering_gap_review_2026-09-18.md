@@ -224,7 +224,7 @@ member schedule, substitutions/units alongside equations, and linked constructio
 Keep the comprehensive machine data and historical notes as appendices.
 
 Evidence: [rendered S-22](../out/engineering-review-2026-09-18/catlin-pe-review-page34.png)
-and [calc_pdf.py](../../../packages/engine/src/typehaus/takeoff/calc_pdf.py).
+and [calc_pdf.py](../../../packages/engine/src/typehaus/handover/calc_pdf.py).
 
 ### 8a. Measured again on 2026-09-22, and closed
 
@@ -277,8 +277,8 @@ designed/accepted, and professionally reviewed. Make every exclusion an owned cl
 or an explicit justified exclusion. Generate the design criteria from the actual cases,
 and separate the current verified hand pass from the historical decision record.
 
-Evidence: [handoff.py](../../../packages/engine/src/typehaus/takeoff/handoff.py),
-[calc_criteria.py](../../../packages/engine/src/typehaus/takeoff/calc_criteria.py),
+Evidence: [handoff.py](../../../packages/engine/src/typehaus/handover/handoff.py),
+[calc_criteria.py](../../../packages/engine/src/typehaus/handover/calc_criteria.py),
 [sunken_garden_court_free_body.md](sunken_garden_court_free_body.md) §9.
 
 ### 10. Seal freshness does not capture all design changes, and external acceptance is unfinished

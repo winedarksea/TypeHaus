@@ -5,7 +5,6 @@ import pytest
 from _helpers import CATLIN
 from shapely.geometry import LineString, MultiPoint, Point, Polygon, box
 
-from typehaus.cli.price_file import load_prices
 from typehaus.emit.draw.detail_components.sauna_seating import sauna_benches
 from typehaus.model.placeable_symbols import place_local, symbol_geometry
 from typehaus.model.placeable_symbols._sauna_recliner import (
@@ -19,6 +18,7 @@ from typehaus.model.placeable_symbols._sauna_recliner import (
     _geometry,
     profile_height_in,
 )
+from typehaus.pricing.price_file import load_prices
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.room_floor import room_finished_floor_elevation
 from typehaus.takeoff.lighting import PSU_SIZING_FACTOR

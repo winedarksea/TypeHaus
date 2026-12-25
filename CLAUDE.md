@@ -39,7 +39,7 @@ design, not an engine rule); **naming a file runs all of it**, `--catlin` adds t
 ## Layout
 
 - `packages/engine/` — the `typehaus` package: `quantities` → `model` → `source` (load +
-  dialect) → `resolve` → `checks` / `takeoff` / `emit` / `server` / `cli`.
+  dialect) → `resolve` → `checks` / `takeoff` / `pricing` / `emit` → `handover` → `server` / `cli`.
 - `packages/engine/src/typehaus/library/` — the shared, reviewed catalog of assemblies,
   materials, and types. Plans still spell it `from library import ...`; the loader aliases
   the name. Promoting a house-local item into it follows `CONTRIBUTING.md`. `library/symbols`

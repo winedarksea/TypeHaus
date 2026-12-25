@@ -37,16 +37,16 @@ from typehaus.engineering.item import (
     sheet_spec,
 )
 from typehaus.engineering.register import EngineeringRegister
-from typehaus.takeoff.calc_collapse import (
+from typehaus.handover.calc_collapse import (
     Collapsed,
     RefIndex,
     collapse,
     reference_index,
     values_line,
 )
-from typehaus.takeoff.calc_numfmt import num, ratio_text
-from typehaus.takeoff.calc_sheet import SCOPE_LABEL, SEAL_LABEL, STATE_NAME
-from typehaus.takeoff.calc_worked import render_worked
+from typehaus.handover.calc_numfmt import num, ratio_text
+from typehaus.handover.calc_sheet import SCOPE_LABEL, SEAL_LABEL, STATE_NAME
+from typehaus.handover.calc_worked import render_worked
 
 #: Worst first, so a family's verdict is the first row of its own schedule.
 _STATUS_RANK: Mapping[Status, int] = {

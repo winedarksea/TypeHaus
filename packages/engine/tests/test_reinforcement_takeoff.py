@@ -156,7 +156,7 @@ def test_reinforcement_bills_as_material() -> None:
     """The $/lb is the bar, cut, bent and delivered, with chairs and wire, and NOT the
     placing. Placing stays in the [concrete]/[wall_structure] labour residuals (decision #86).
     """
-    from typehaus.cli.price_file import load_prices
+    from typehaus.pricing.price_file import load_prices
 
     prices = load_prices(CATLIN)
     assert prices is not None and prices.reinforcement
@@ -170,7 +170,7 @@ def test_pricing_reinforcement_against_an_inclusive_rate_is_a_hard_error() -> No
     either back to true and the file must refuse to load, naming both sides of the
     double-count: the priced table, and the rate that would still contain its steel.
     """
-    from typehaus.cli.price_file import load_prices
+    from typehaus.pricing.price_file import load_prices
 
     source = (CATLIN / "prices.toml").read_text()
     assert "concrete       = false" in source and "wall_structure = false" in source
@@ -199,7 +199,7 @@ def test_the_default_is_inclusive_so_an_old_price_file_keeps_its_meaning() -> No
     """Silence means "the rate still contains its rebar", because that was the only place it
     could live before this section existed. Defaulting the other way would let a file written
     last year start double-billing the day the new section got a price, silently."""
-    from typehaus.cli.price_file import rebar_is_inclusive
+    from typehaus.pricing.price_file import rebar_is_inclusive
 
     assert rebar_is_inclusive({}, "concrete") is True
     assert rebar_is_inclusive({"rebar_inclusive": {"concrete": False}}, "concrete") is False

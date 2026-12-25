@@ -35,7 +35,7 @@ _M_TO_FT = 3.280839895013123
 
 #: Scopes ``takeoff/envelope.py`` also bills by the SF: hung sheathing (its ``wall`` / ``roof``
 #: SHEATHING rows), a sheet-laid cladding panel and a room's own ceiling liner. The estimate
-#: prices the SF side and skips these (``cli/prices.py``).
+#: prices the SF side and skips these (``pricing/prices.py``).
 _ALSO_IN_ENVELOPE = frozenset({"exterior wall", "interior wall", "roof", "ceiling lining",
                                "cladding panel"})
 

@@ -79,8 +79,6 @@ The starter was graded as a made-up second place: 12" frost, seismic category D1
 
 The stated order is quantities, model, source, resolve, checks/takeoff/emit, server/cli. Today a function-level import hides most of the breaks. Do these in this order.
 
-- **Move the calc package and handoff writers out of `takeoff/`.** About 18 modules print engineering records, and 13 of them import emit or checks. A `typehaus/handover/` package fits. L `[x-layering-11]`
-- **Move the pricing engine out of `cli/`.** `cli/prices.py` (952 lines) and `price_file.py` (904) are imported by takeoff, the server and the IFC emitter. Move them to a `typehaus/pricing/` leaf. L `[cli-05]`
 - **Take the finish keys and trade rules out of `emit/`.** `resolve/geometry_build.py` and `geometry_roofs.py` import them, so resolve depends on drawing code. L `[resolve-4-08, emit-7-07]`
 - **Break the import ring in `engineering/`.** 22 modules on lateral loads and piers import each other through 49 function-level imports. Take the shared readers (tributary, column list, wind on a deck) out into modules that import nothing back. Do it before splitting the files below. L `[x-layering-12]`
 

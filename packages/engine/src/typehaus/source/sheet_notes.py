@@ -38,7 +38,7 @@ every condition its pattern spawns, so a line true of one wall must not print on
 Anything under ``## Sheet notes`` that is not under a recognised ``###`` subheading is a
 **parse problem**, surfaced as a check finding. It is never silently swallowed.
 
-This module is pure: text in, records out, no file I/O — the ``takeoff/calc_package.py``
+This module is pure: text in, records out, no file I/O — the ``handover/calc_package.py``
 discipline. The caller reads the file.
 """
 

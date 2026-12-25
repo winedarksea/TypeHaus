@@ -147,6 +147,16 @@ _UPSTREAM = {
                   "routing", "engineering"),
                  "only cli/ and server/ may import typehaus.schedule — a readiness state "
                  "is not a fact about the building"),
+    "handover": (("checks", "resolve", "takeoff", "emit", "source", "model",
+                  "engineering"),
+                 "only cli/ and server/ may import typehaus.handover — it prints what the "
+                 "packages below it computed"),
+    # Not leaves but the top: whatever a lower package needs of them belongs lower.
+    "cli": (("checks", "resolve", "takeoff", "emit", "source", "model", "engineering",
+             "handover", "pricing"),
+            "only server/ may import typehaus.cli — shared code sits below the commands"),
+    "server": (("handover", "pricing"),
+               "nothing the server prints with may import typehaus.server"),
 }
 
 

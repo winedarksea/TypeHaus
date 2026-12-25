@@ -157,7 +157,7 @@ def test_catlin_bills_the_fittings_its_drains_actually_turn_through(catlin_model
 
 def test_the_fitting_rows_are_priced_by_the_piece(catlin_model) -> None:
     """``pipe_fittings`` joins prices.toml on the fitting key and the count (ESTIMATE_PLANS)."""
-    from typehaus.cli.prices import ESTIMATE_PLANS
+    from typehaus.pricing.prices import ESTIMATE_PLANS
 
     plan = next(p for p in ESTIMATE_PLANS if p[0] == "pipe_fittings")
     assert plan == ("pipe_fittings", "pipe_fittings", "fitting", "count", "ea")
@@ -173,7 +173,7 @@ def test_the_catlin_estimate_does_not_double_bill_a_fitting(catlin_model) -> Non
     """
     from _helpers import CATLIN
 
-    from typehaus.cli.prices import load_prices
+    from typehaus.pricing.prices import load_prices
 
     prices = load_prices(CATLIN)
     assert prices is not None

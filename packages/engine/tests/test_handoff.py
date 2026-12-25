@@ -320,7 +320,7 @@ def test_the_command_is_registered(tmp_path):
 def test_a_long_key_plan_tag_list_continues_instead_of_leaving_the_page():
     from matplotlib.figure import Figure
 
-    from typehaus.takeoff import handoff_drawings as hd
+    from typehaus.handover import handoff_drawings as hd
 
     listed = [(f"BM-{i:03d}", ["beam"]) for i in range(300)]
     fig = Figure()

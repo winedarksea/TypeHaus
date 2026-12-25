@@ -72,7 +72,7 @@ seller, kind and place.
 
 ## Rows in `prices.toml` itself
 
-The section-by-section grammar, loaded by `typehaus.cli.price_file.load_prices`. The sections
+The section-by-section grammar, loaded by `typehaus.pricing.price_file.load_prices`. The sections
 and keys are the same in a sheet.
 
 Every section is optional, and in `prices.toml` every value is either a single number (an exact unit

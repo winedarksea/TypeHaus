@@ -17,7 +17,7 @@ So it gets a document of its own, and **the markdown files do not move**. Agents
 people keep reading them in place; this emitter assembles them into something a human can
 hand over, with a banner saying what it is not.
 
-Pure — ``{relative path: markdown}`` out, no file I/O, the ``takeoff/calc_package.py``
+Pure — ``{relative path: markdown}`` out, no file I/O, the ``handover/calc_package.py``
 discipline. The CLI does the only writing, and the output is byte-deterministic so the
 record is regenerated rather than maintained and a diff between two runs is a real change.
 """

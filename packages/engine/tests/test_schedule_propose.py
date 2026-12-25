@@ -9,7 +9,7 @@ from __future__ import annotations
 import tomllib
 from types import SimpleNamespace
 
-from typehaus.cli.prices import ZERO
+from typehaus.pricing.prices import ZERO
 from typehaus.schedule.propose import ARRIVAL_CONSTRAINTS, propose_all, propose_visits
 from typehaus.takeoff.tasks import WorkItem
 
