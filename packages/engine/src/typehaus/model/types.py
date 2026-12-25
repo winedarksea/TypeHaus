@@ -21,6 +21,7 @@ from typehaus.model.combustion_facts import CombustionFacts
 from typehaus.model.curtain_track import CurtainTrackSpec
 from typehaus.model.door_hardware import DoorHardwareItem, JambFraming
 from typehaus.model.doorway import DoorwayTreatment
+from typehaus.model.drain_trap import DrainTrapSetout
 from typehaus.model.electrical_facts import (
     DeviceElectricalFacts,
     EquipmentElectricalFacts,
@@ -685,11 +686,8 @@ class ApplianceType(FurnitureType, EvseElectricalFacts):
     needs: frozenset[Service] = frozenset()
     # As ``FixtureType.fixture_class``: a washer, a dishwasher, a range.
     fixture_class: FixtureClass | None = None
-    # A listed condensing (ductless) appliance — the heat-pump dryer that throws its moisture
-    # down a condensate line instead of out a wall. M1502.1 exempts exactly these from the
-    # whole of M1502, and there is no other way to tell one from a vented dryer: both are
-    # 28x40 boxes named "dryer" with a 240V port. False is the safe default — an unstated
-    # dryer is a vented dryer and owes the code a duct.
+    # A listed condensing (ductless) dryer, which M1502.1 exempts from the whole of M1502.
+    # False is the safe default: an unstated dryer is vented and owes the code a duct.
     ductless: bool = False
     # A solenoid or other fast-acting supply valve — the thing UPC 609.10 requires a
     # water-hammer arrestor for. A washer and a dishwasher both have one; a refrigerator's
@@ -705,6 +703,8 @@ class ApplianceType(FurnitureType, EvseElectricalFacts):
     # Factory door hinge side, seen from the front. Its swing zone is authored for it; an
     # `Appliance.door_hinge` on the other side mirrors the type's zones.
     door_hinge: Literal["left", "right"] | None = None
+    #: Where the house's trap arm meets a drawn trap. None draws the trap made up shortest.
+    drain_trap: DrainTrapSetout | None = None
     #: A ducted exhaust appliance's maximum rated airflow, cfm (a range hood): what MN 1346
     #: Table 501.4.1 takes 80% of. None on a recirculating hood or where unstated.
     exhaust_cfm: float | None = None

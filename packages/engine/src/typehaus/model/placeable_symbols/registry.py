@@ -52,6 +52,8 @@ class SymbolRow:
     bath_shell: BathShell | None = None
     #: (width, depth, height, ports) -> the parts, where the ports cut the drawn body.
     ported_parts: Callable[..., tuple[Part, ...]] | None = None
+    #: (drain trap set-out, width, depth, height) -> the parts with the trap at that set-out.
+    trapped_parts: Callable[..., tuple[Part, ...]] | None = None
     #: (air handler installation, width, depth) -> strokes added to the plan glyph.
     installed_strokes: Callable[..., tuple[Stroke, ...]] | None = None
     #: (air handler installation, width, depth, height) -> the parts as installed.

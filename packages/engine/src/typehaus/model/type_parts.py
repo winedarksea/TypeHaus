@@ -65,6 +65,7 @@ def type_parts(item: Any, *, slab_hosted: bool = False) -> tuple[Part, ...]:
         parts = model_parts(
             model_symbol_for(item), *size,
             air_handler_installation=getattr(item, "air_handler_installation", None),
+            drain_trap=getattr(item, "drain_trap", None),
             shower_assembly=getattr(item, "shower_assembly", None),
             shower_enclosure=getattr(item, "shower_enclosure", None),
             ports=getattr(item, "ports", ()),

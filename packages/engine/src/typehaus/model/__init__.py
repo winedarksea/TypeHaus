@@ -46,6 +46,7 @@ from typehaus.model.door_undercut import DoorUndercut
 from typehaus.model.doorway import DoorwayProductSpec, DoorwaySectionPart, DoorwayTreatment
 from typehaus.model.dormer import Dormer
 from typehaus.model.drain_column import DrainColumn
+from typehaus.model.drain_trap import DrainTrapSetout
 from typehaus.model.drywall import DrywallStandard, ShadowGapProfile, TerminationBead
 from typehaus.model.ducts import (
     DuctElbowRow,
@@ -447,13 +448,12 @@ for _name, _obj in (
     ("AirHandlerInstallation", AirHandlerInstallation), ("DrainFittings", DrainFittings),
     ("SegmentalWallSpec", SegmentalWallSpec), ("SrwDrainageZone", SrwDrainageZone),
     ("SrwChartSection", SrwChartSection), ("SrwDrain", SrwDrain),
-    ("EndRestraint", EndRestraint),
+    ("EndRestraint", EndRestraint), ("DrainTrapSetout", DrainTrapSetout),
     ("ShearPanelSpec", ShearPanelSpec), ("DiaphragmSpec", DiaphragmSpec),
     ("DiaphragmDelivery", DiaphragmDelivery), ("ReceivingLine", ReceivingLine),
     ("CollectorBlocking", CollectorBlocking), ("JointNailing", JointNailing),
     ("SpecifiedReaction", SpecifiedReaction), ("TrussAppliedLoad", TrussAppliedLoad),
-    ("TrussOrder", TrussOrder),
-    ("PanelEdgeBlocking", PanelEdgeBlocking),
+    ("TrussOrder", TrussOrder), ("PanelEdgeBlocking", PanelEdgeBlocking),
     ("HeadConnector", HeadConnector), ("InServiceMoisture", InServiceMoisture),
     ("ColumnTop", ColumnTop), ("ColumnReveal", ColumnReveal),
     ("Library", Library), ("PlanModel", PlanModel),
@@ -546,7 +546,7 @@ __all__ = [
     "SheathingNailing", "TrimFastening", "WindowInstallFastening", "ShearPanelSpec",
     "DiaphragmSpec", "DiaphragmDelivery", "ReceivingLine", "HeadConnector", "CollectorBlocking",
     "JointNailing", "PanelEdgeBlocking", "SpecifiedReaction", "TrussAppliedLoad", "TrussOrder",
-    "InServiceMoisture", "ColumnTop", "ColumnReveal",
+    "InServiceMoisture", "ColumnTop", "ColumnReveal", "DrainTrapSetout",
     "Embed", "outside_of", "inside_of", "layers", "from_node", "centered",
     "in_slab", "under_subfloor",
     "PipeRun", "PipeAccessory", "DrainCleanout", "SleevePenetration", "DuctRun", "DuctDrain",

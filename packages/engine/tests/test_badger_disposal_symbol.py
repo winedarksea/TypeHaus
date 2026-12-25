@@ -4,6 +4,7 @@ import numpy as np
 import pytest
 import trimesh
 
+from typehaus.model import DrainTrapSetout, inch
 from typehaus.model.placeable_symbols import model_parts
 
 
@@ -28,3 +29,20 @@ def test_disposal_curved_parts_are_closed_outward_solids(size, symbol):
                              axis=1) > 0)
         triangle_count += len(mesh["triangles"])
     assert triangle_count < 7000
+
+
+def test_the_trap_outlet_follows_the_houses_set_out():
+    size = (0.1603375, 0.1603375, 0.2921)
+
+    def outlet_top(setout):
+        parts = model_parts("badger-5-with-dearborn-p9703wbg", *size, drain_trap=setout)
+        nut = [p for p in parts if p.get("role") == "trap:dearborn-p9703wbg"][-1]
+        return nut["center"][2]
+
+    def setout(floor):
+        return DrainTrapSetout(arm_start_above_storey=inch(17), floor_buildup=floor,
+                               body_base_above_floor=inch(13))
+
+    assert outlet_top(setout(inch(1))) == pytest.approx(inch(3).meters)
+    assert outlet_top(setout(inch(0.5))) == pytest.approx(inch(3.5).meters)
+    assert 0 < outlet_top(None) < inch(3).meters

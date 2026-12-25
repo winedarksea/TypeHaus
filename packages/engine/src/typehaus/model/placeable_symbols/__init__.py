@@ -27,6 +27,7 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from typehaus.model.air_handler_installation import AirHandlerInstallation
+    from typehaus.model.drain_trap import DrainTrapSetout
     from typehaus.model.placeables import ServicePort
     from typehaus.model.shower_assembly import ShowerAssemblySpec
     from typehaus.model.shower_enclosure import ShowerEnclosure
@@ -125,6 +126,7 @@ def model_parts(symbol: str | None, width_m: float, depth_m: float,
                 material_refs: Mapping[str, str] | None = None,
                 ports: Sequence[ServicePort] = (),
                 air_handler_installation: AirHandlerInstallation | None = None,
+                drain_trap: DrainTrapSetout | None = None,
                 ) -> tuple[Part, ...]:
     """The generated 3D parts for ``symbol`` at a W×D×H size, in the local frame."""
     row = symbol_row(symbol)
@@ -134,6 +136,8 @@ def model_parts(symbol: str | None, width_m: float, depth_m: float,
                                   shower_enclosure=shower_enclosure)[1])
     if air_handler_installation is not None and row is not None and row.installed_parts:
         parts = row.installed_parts(air_handler_installation, width_m, depth_m, height_m)
+    if drain_trap is not None and row is not None and row.trapped_parts:
+        parts = row.trapped_parts(drain_trap, width_m, depth_m, height_m)
     if shower_assembly is not None:
         from typehaus.model.placeable_symbols._shower_hardware import shower_hardware_parts
 
