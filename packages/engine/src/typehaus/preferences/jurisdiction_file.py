@@ -47,12 +47,16 @@ def house_profile(house_dir: Path) -> HousePlace | None:
     if _shipped(name):
         raise _FILE.error("name", f"{name!r} is a shipped place; give this one its own name")
     lines = _permit_items(_FILE.rows(data, "permit_items", "[[permit_items]]"), base)
+    values = _FILE.values(JurisdictionProfile, _FILE.table(data, "values"), "[values]", _VALUES)
+    if base.frost_depth_in is not None and "frost_depth_in" in values:
+        # The adopted depth is a floor: a city may dig deeper, never shallower.
+        values["frost_depth_in"] = max(values["frost_depth_in"], base.frost_depth_in)
     ours = {check_id for line in lines for check_id in line.check_ids}
     return HousePlace(replace(
         base, name=name, climate=_climate(_FILE.table(data, "climate"), base.climate),
         permit_items=base.permit_items + lines,
         permit_exclusions=tuple(row for row in base.permit_exclusions if row[0] not in ours),
-        **_FILE.values(JurisdictionProfile, _FILE.table(data, "values"), "[values]", _VALUES),
+        **values,
     ), extends)
 
 

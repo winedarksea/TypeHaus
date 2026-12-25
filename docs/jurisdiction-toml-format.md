@@ -42,12 +42,16 @@ read from one edition of each code. `--profile` still picks a shipped place for 
 | What a state adopts or states: code editions, climate table, seismic category, weathering, regional frost depth, presumptive soil, citations, notice times, the seal's wording, the deferral rule, the checklist, the inspections | the state's folder in `typehaus/jurisdictions/`, as fields of its `JurisdictionProfile` |
 | What a city adds: lot limits (setbacks, coverage, height, paving), its own checklist lines, a frost depth it sets by ordinance | the city's file in `typehaus/jurisdictions/`, which extends the state's profile |
 | The same, for a place the engine does not ship | `houses/<name>/jurisdiction.toml` |
-| A fact about one lot: survey, zoning district, snow load, wind speed and exposure, soil report, true north, utilities | `Site`, in `plan/site.py` |
+| A fact about one lot: survey, zoning district, snow load, wind speed and exposure, soil report, frost depth, true north, utilities | `Site`, in `plan/site.py` |
 | What the owner wants beyond the code | `preferences.toml` |
 | Who to phone, and an extra inspection one office asks for | `inspections.toml` |
 
 The lot's own soil report wins over the place's presumptive soil. A field no profile states prints nothing and
 grades UNKNOWN; it never falls back to another state's.
+
+Frost depth is the exception to "the lot wins". `Site.frost_depth` and `[values] frost_depth_in` can
+each deepen the state's depth, and the deepest one governs: a shallower figure is read and has no
+effect. A place whose state adopts no depth uses what the site or the file states.
 
 To ship a place, add a module to `typehaus/jurisdictions/` that calls `register_profile`, and name it
 in `registry._PLACES` after the place it extends. A city's is `dataclasses.replace(STATE, name=...,

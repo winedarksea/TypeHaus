@@ -14,7 +14,11 @@ from __future__ import annotations
 
 from typehaus.checks._authoring import structural_advisory as _advisory
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.checks.soil import site_soil_bearing_psf, site_soil_class
+from typehaus.checks.soil import (
+    governing_frost_depth_in,
+    site_soil_bearing_psf,
+    site_soil_class,
+)
 from typehaus.checks.structural._mn_r404_cantilever_table import (
     MAX_BAR_CENTRE_IN,
     SOIL_COLUMN,
@@ -122,7 +126,7 @@ def _faults(ctx: CheckContext, well, thickness: float, cell) -> list[str]:
         out.append("a wall runs over 35' between corners (note i)")
     if cast.notch_ring is not None and returns > _NOTE_I_ONE_FT:
         out.append("a notched wall runs over 17' from its corner (note i)")
-    frost = getattr(ctx.profile, "frost_depth_in", None)
+    frost = governing_frost_depth_in(ctx.plan, ctx.profile)
     cover = under_slab + (cast.slab_thickness_m + cast.footing_depth_m) / _IN
     if frost is not None and cover < frost - _TOL:
         out.append(f"the footing bears {cover:.0f}\" below the court floor ({frost:.0f}\" frost)")

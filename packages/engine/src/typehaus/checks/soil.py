@@ -65,6 +65,16 @@ def site_soil_bearing_psf(
     return profile.soil_bearing_psf if profile is not None else None
 
 
+def governing_frost_depth_in(
+    plan: PlanModel, profile: JurisdictionProfile | None,
+) -> float | None:
+    """The deeper of the site's frost depth and the place's; None when neither states one."""
+    site = _site(plan)
+    stated = (site.frost_depth.inches if site is not None and site.frost_depth is not None
+              else None, profile.frost_depth_in if profile is not None else None)
+    return max((depth for depth in stated if depth is not None), default=None)
+
+
 def soil_bearing_basis(plan: PlanModel, profile: JurisdictionProfile | None) -> str:
     """Where :func:`site_soil_bearing_psf` came from, in a sheet's words."""
     site = _site(plan)

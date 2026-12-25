@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from typehaus.checks.soil import governing_frost_depth_in
 from typehaus.emit.draw.braced_wall_portal_bolts import house_bolt_items
 from typehaus.emit.draw.foundation_dig_order import dig_order_items
 from typehaus.emit.draw.foundation_marks import (
@@ -104,7 +105,7 @@ def foundation_open_items(model: ResolvedModel, profile: JurisdictionProfile | N
     from typehaus.emit.draw.foundation_frost_notes import frost_notes
 
     marks = foundation_marks(model)
-    depth = profile.frost_depth_in if profile is not None else None
+    depth = governing_frost_depth_in(model.plan, profile)
     replaced = frost_notes(model, depth, marks)[1] if depth is not None else []
     raised = {finding.check_id.rsplit(".", 1)[-1]: finding
               for finding in foundation_sheet_findings(model)}
