@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 import re
 from dataclasses import replace
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -42,7 +43,7 @@ from typehaus.takeoff.visit_state import VisitConstraint
 
 #: What the starter's own plan says of the state it was drawn for.
 _OWN_WORDS = (
-    ("preferences.toml", '"mn-2020"', f'"{TESTLAND.name}"'),
+    ("preferences.toml", '"mn-2020"', ""),
     ("plan/circuits.py", " (MN 1303.2402 subp. 6)", ""),
     ("plan/ducts.py", " (Minn. R. 1346)", ""),
     ("plan/window_wells.py", "; Minn. R. 1309.0404 Table R404.1.1(5)", ""),
@@ -55,6 +56,52 @@ def _elsewhere(text: str) -> list[str]:
             if ELSEWHERE.search(re.sub(r"\b[a-z_]+\.MN_\w+", "", line))]
 
 
+def _renamed(house: Path, place: str) -> None:
+    """The starter's copy at ``place``, without what its plan says of Minnesota."""
+    for name, was, now in _OWN_WORDS:
+        path = house / name
+        text = path.read_text()
+        assert was in text, name
+        path.write_text(text.replace(was, place if name == "preferences.toml" else now))
+
+
+@pytest.mark.slow
+def test_a_house_file_alone_takes_the_house_to_a_place_the_engine_does_not_ship(
+        starter_copy, tmp_path) -> None:
+    """``jurisdiction.toml`` over ``model-2018``: 18 in of frost, 25 psf of ground snow."""
+    import pypdf
+
+    from typehaus.emit.draw import write_permit_set
+
+    _renamed(starter_copy, '"piedmont"')
+    (starter_copy / "jurisdiction.toml").write_text(
+        'extends = "model-2018"\nname = "piedmont"\n\n[values]\nfrost_depth_in = 18\n')
+    site = starter_copy / "plan/site.py"
+    text = site.read_text()
+    assert "ground_snow_load_psf=50.0" in text
+    site.write_text(text.replace("ground_snow_load_psf=50.0", "ground_snow_load_psf=25.0"))
+
+    model, found = resolve(load_plan(starter_copy).plan)
+    preferences = load_preferences(starter_copy)
+    report = run_checks(build_context_from_model(model, found, starter_copy, None, preferences))
+    assert not _elsewhere("\n".join(
+        f"{f.check_id}: {f.message} | {f.code_ref} | {f.fix_hint}"
+        for f in (*report.findings, *report.suppressed)))
+    assert not _elsewhere("\n".join(report.not_run_lines()))
+    rafters = [f for f in report.findings if f.check_id == "structural.rafter_span"
+               and f.authority.value == "prescriptive"]
+    assert rafters and all(f.result is Result.PASS for f in rafters)
+    assert any("read for the site's 25 psf" in f.message for f in rafters)
+    assert any("18" in f.message and f.result is Result.PASS for f in report.findings
+               if f.check_id == "structural.frost_depth")
+
+    pdf = tmp_path / "set.pdf"
+    write_permit_set(model, pdf, preferences=preferences, house_dir=starter_copy,
+                     sets="full", report=report)
+    sheets = "\n".join(page.extract_text() for page in pypdf.PdfReader(pdf).pages)
+    assert "piedmont" in sheets and not _elsewhere(sheets)
+
+
 @pytest.mark.slow
 def test_no_finding_sheet_calculation_or_checklist_line_names_another_place(
         starter_copy, tmp_path) -> None:
@@ -63,11 +110,7 @@ def test_no_finding_sheet_calculation_or_checklist_line_names_another_place(
     from typehaus.cli.app import app
     from typehaus.emit.draw import write_permit_set
 
-    for name, was, now in _OWN_WORDS:
-        path = starter_copy / name
-        text = path.read_text()
-        assert was in text, name
-        path.write_text(text.replace(was, now))
+    _renamed(starter_copy, f'"{TESTLAND.name}"')
     with as_testland():
         loaded = load_plan(starter_copy)
         model, found = resolve(loaded.plan)
