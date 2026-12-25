@@ -16,6 +16,9 @@ UNKNOWN naming that gap; it is never graded against a number the code does not p
 A manufacturer's ledger table authored as ``Beam.published_span`` (``span`` = the maximum
 anchor o.c., ``member`` = the anchor model, ``carried_span`` = the joist span its column is
 for) closes it through ``published.graded_against_published`` and its drift guards.
+
+**A roof's ledger is not a deck's.** One that only roofs bear on takes the wall and face tests;
+its stock, depth and fasteners are R507's to rule for a deck alone, so they report UNKNOWN.
 """
 
 from __future__ import annotations
@@ -30,6 +33,7 @@ from typehaus.findings import Finding, Result, none_found, unknown
 from typehaus.model.elements import Wall
 from typehaus.model.enums import ConnectorKind
 from typehaus.model.floors import FloorSystem
+from typehaus.model.spatial import Roof
 from typehaus.model.structure import Beam, Connector, FoundationWall
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.assembly_material import assembly_structure_material, mineral_body
@@ -167,6 +171,9 @@ def _one(ctx: CheckContext, beam: Beam) -> Finding:
     elif gap_in > MAX_GAP_IN + 1e-6:
         problems.append(f"stands {gap_in:.2f}\" off {wall.tag}'s face, past DCA6's "
                         f"{MAX_GAP_IN:g}\"")
+    roofs = _roofs_only(ctx, beam)
+    if roofs:
+        return _roof_ledger(beam, wall.tag, roofs, problems, tags)
     if not _treated(ctx, beam):
         problems.append("is not preservative-treated (DCA6 Table 5 fn 5)")
     depth_in = cross_section(beam.size).depth_m / M_PER_IN
@@ -213,6 +220,26 @@ def _one(ctx: CheckContext, beam: Beam) -> Finding:
                      f"(DCA6 Table 5, {row})", tags, Result.PASS if ok else Result.FAIL,
                      code="IRC Table R507.9.1.3(1)",
                      fix_hint=None if ok else "add anchors to close the widest gap")
+
+
+def _roofs_only(ctx: CheckContext, beam: Beam) -> tuple[str, ...]:
+    """The roofs bearing on this ledger, empty where a floor does too or nothing does."""
+    carried = [e for e in ctx.plan.all_elements()
+               if (isinstance(e, Roof) and beam.tag in e.bearing_refs)
+               or (isinstance(e, FloorSystem) and beam.tag in (e.joists.bearing_refs or ()))]
+    return tuple(e.tag for e in carried) if all(isinstance(e, Roof) for e in carried) else ()
+
+
+def _roof_ledger(beam: Beam, wall: str, roofs: tuple[str, ...], problems: list[str],
+                 tags: tuple[str, str]) -> Finding:
+    what = f"ledger {beam.tag} on {wall} carries roof {', '.join(roofs)}"
+    if problems:
+        return _advisory(_CID, f"{what} and {'; '.join(problems)}", tags, Result.FAIL,
+                         fix_hint="set it against the wall face")
+    return unknown(_CID, f"{what}, not a deck, so the deck ledger rules (IRC R507.9) do not "
+                   "grade it, and nothing here reads its fasteners into the wall framing for "
+                   "the roof's snow and uplift", tags,
+                   fix="have the roof supplier or an engineer size those fasteners")
 
 
 def _published(ctx: CheckContext, beam: Beam, fasteners: list[Connector], widest_in: float,

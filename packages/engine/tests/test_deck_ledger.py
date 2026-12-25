@@ -7,6 +7,8 @@ applies, and the attachment is graded by its own check.
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import pytest
 from _helpers import check_context
 from _ledger_fixture import plan
@@ -24,7 +26,9 @@ from typehaus.hardware.catalog import allowable_for_model, hardware_by_model
 from typehaus.hardware.config import HangerDetectionRules
 from typehaus.joints.authored import hanger_part, hanger_specs
 from typehaus.joints.hung import hung_connections
+from typehaus.model.enums import RoofForm
 from typehaus.model.refs import PublishedSpan
+from typehaus.model.spatial import Pitch, Roof
 from typehaus.quantities import ft, inch
 
 
@@ -177,3 +181,22 @@ def test_ledger_anchors_are_not_sill_anchorage(ctx):
     from typehaus.emit.draw.foundation_schedule import _anchor_bolt_rows
 
     assert _anchor_bolt_rows(ctx.model) == []
+
+
+def test_a_ledger_only_a_roof_bears_on_takes_the_face_tests_and_no_deck_rule():
+    roof = Roof(uid="RF000000d1", tag="RF-P", form=RoofForm.SHED, pitch=Pitch(4, 12),
+                bearing_refs=("BM-LW", "BM-LE"), assembly="WOOD12")
+
+    def graded(gap_in, keep_deck=False):
+        built = check_context(plan(assembly="BEAM_SPF", ledger="2x12", spacing_in=None,
+                                   gap_in=gap_in), profile=None)
+        kept = [e for e in built.plan.storey_elements("main")
+                if keep_deck or e.tag != "FS-D"]
+        made = built.plan.with_elements("main", [*kept, roof])
+        return _by_tag(deck_ledger(replace(built, plan=made)), "BM-LW")
+
+    porch = graded(0.0)
+    assert porch.result is Result.UNKNOWN and "carries roof RF-P, not a deck" in porch.message
+    assert graded(1.0).result is Result.FAIL                    # it still has to bear on the wall
+    both = graded(0.0, keep_deck=True)                          # a deck hangs there too
+    assert both.result is Result.FAIL and "not preservative-treated" in both.message
