@@ -58,6 +58,9 @@ class PermitChecklistItem:
     # Failing or unknown findings the house suppresses on this line. Where nothing else is open
     # the line reads UNKNOWN and is not ``blocking``: it prints open, and never as passed.
     set_aside: int = 0
+    # The books, in words, that leave part of this line ungraded because the place does not
+    # adopt them, where nothing else is open. Reads UNKNOWN, prints open, and does not gate.
+    left_out: tuple[str, ...] = ()
     # Mirror PermitItemSpec.plain and .closed_by.
     plain: str = ""
     closed_by: str = ""
@@ -171,7 +174,8 @@ def evaluate_permit_checklist(report: CheckReport,
                               profile: JurisdictionProfile | str) -> PermitChecklist:
     """Turn the registry results into the profile's gate without hiding unknowns.
 
-    A suppressed finding keeps its line open without gating it (``findings.fold_set_aside``).
+    A suppressed finding keeps its line open without gating it (``findings.fold_set_aside``),
+    and so does a book the place does not adopt (``_only_left_out``).
     Advisory, building-science, and engineered-header results stay in the full report but
     do not make a false claim that a prescriptive permit review evaluated them.
 
@@ -187,14 +191,17 @@ def evaluate_permit_checklist(report: CheckReport,
 
         profile = get_profile(profile)
     items = [replace(_item_from_findings(spec.label, spec.check_ids, report,
-                                         blocking=spec.blocking),
+                                         blocking=spec.blocking, place=profile.name),
                      plain=spec.plain, closed_by=spec.closed_by)
              for spec in profile.permit_items if not _nothing_to_grade(spec, report)]
-    if not any(spec.blocking for spec in profile.permit_items):
+    skipped = {check_id for check_id, _book in report.not_run}
+    if not any(spec.blocking and not (spec.check_ids and set(spec.check_ids) <= skipped)
+               for spec in profile.permit_items):
         # With no requirement of its own to meet, the gate would open on a house nobody reviewed.
         items.append(PermitChecklistItem(
             "Permit checklist", Result.UNKNOWN,
-            f"profile {profile.name} lists no permit requirement that must pass", ()))
+            f"profile {profile.name} lists no permit requirement that must pass"
+            + (" and that its books let this engine grade" if skipped else ""), ()))
     items.append(replace(_other_errors_item(report, profile.permit_check_ids()),
                          plain="Design check: a part that does not fit, or a joint with no "
                                "detail"))
@@ -208,8 +215,25 @@ def _nothing_to_grade(spec: PermitItemSpec, report: CheckReport) -> bool:
                         for finding in (*report.findings, *report.suppressed)))
 
 
+def _only_left_out(check_ids: tuple[str, ...], every: list[Finding],
+                   report: CheckReport) -> bool:
+    """Is a book the place does not adopt the one reason this line is unanswered?
+
+    ``CheckReport.not_run`` is filled from the place's books alone, before a check is called; a
+    check that crashed, was not selected or is not registered is never in it. So every other
+    check on the line must have run, and what they found must pass with nothing set aside.
+    """
+    others = set(check_ids) - {check_id for check_id, _book in report.not_run}
+    if not others:
+        return not every
+    answered = set(report.ran) | {finding.check_id for finding in every}
+    return (others <= answered and bool(every)
+            and all(finding.result in GATE_OK for finding in every))
+
+
 def _item_from_findings(label: str, check_ids: tuple[str, ...], report: CheckReport,
-                        *, blocking: bool = True) -> PermitChecklistItem:
+                        *, blocking: bool = True, place: str = "this place",
+                        ) -> PermitChecklistItem:
     matched = [finding for finding in report.findings if finding.check_id in check_ids]
     suppressed = [finding for finding in report.suppressed if finding.check_id in check_ids]
     # A suppressed engineered item still wants its seal.
@@ -226,15 +250,20 @@ def _item_from_findings(label: str, check_ids: tuple[str, ...], report: CheckRep
     result, detail = fold.result, fold.detail
     held = blocking and not fold.only_set_aside
     left_out = [book for check_id, book in report.not_run if check_id in check_ids]
-    if left_out and result is not Result.FAIL:
+    books = tuple(TITLES[book] for book in dict.fromkeys(left_out))
+    open_only = bool(books) and _only_left_out(check_ids, every, report)
+    if books and result is not Result.FAIL:
         # Part of the line was never looked at, whatever the rest of it found.
-        why = (f"not checked: this place does not adopt "
-               f"{' or '.join(TITLES[book] for book in dict.fromkeys(left_out))}")
-        detail = f"{detail}; {why}" if every and result is Result.UNKNOWN else why
-        result, held = Result.UNKNOWN, blocking
+        why = f"not graded here: {place} does not adopt {' or '.join(books)}"
+        if not open_only:
+            also = detail if result is Result.UNKNOWN else "another check on it did not run"
+            why = f"{also}; {why}"
+        detail = why
+        result, held = Result.UNKNOWN, blocking and not open_only
     return PermitChecklistItem(label, result, detail, check_ids,
                                held, authority, items, seal,
-                               signoff, states, fold.set_aside)
+                               signoff, states, fold.set_aside,
+                               books if open_only else ())
 
 
 #: Worst-first. One stale item on a line of four makes the whole line stale, and an

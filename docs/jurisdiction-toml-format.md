@@ -16,8 +16,8 @@ soil, seismic category, climate table, weathering, ice barrier, seal wording and
 no statewide wind rule, radon rule, one-call law, state form or inspection list, and a file cannot
 state those. Snow and wind are the lot's, on `Site`.
 
-A checklist line whose rule is in no book the place adopts stays open, and a line that must pass then
-holds up `haus print`.
+A checklist line whose rule is in no book the place adopts prints open, in red, as "not graded here", and
+does not hold up `haus print`. Another failure or unknown on the same line still does.
 
 ```toml
 extends = "model-2018"           # a shipped place
@@ -89,7 +89,7 @@ books it adopts (`JurisdictionProfile.books`). `typehaus/jurisdictions/books.py`
   not run for that place.
 - **A rule that does not run is never a pass.** `haus check`, the viewer's findings and the
   calculation package's scope page each name it once a book, and its line on the permit checklist
-  stays open.
+  prints open, in red. That line does not block unless something else on it is open too.
 - **A model rule that a state only renumbers belongs to the model book.** The profile's `citations`
   give the state's words for it. A rule the state wrote or rewrote belongs to the state's book.
 - **A local value inside a model rule** is a field of `LocalRules`: the law that asks for a CO alarm in

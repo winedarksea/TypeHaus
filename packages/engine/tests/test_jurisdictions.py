@@ -9,11 +9,13 @@ import pytest
 from _helpers import HOUSES, copy_house
 
 from typehaus.checks import build_context
-from typehaus.checks.permit import evaluate_permit_checklist
-from typehaus.checks.registry import CheckReport
+from typehaus.checks.permit import PermitChecklist, evaluate_permit_checklist
+from typehaus.checks.registry import CheckReport, book_of
 from typehaus.checks.soil import frost_depth_basis, governing_frost_depth_in
+from typehaus.emit.draw.issue_status import open_items
 from typehaus.emit.draw.schedules.cover_data import code_rows
-from typehaus.findings import HouseInputError
+from typehaus.findings import HouseInputError, Result, passed
+from typehaus.findings import unknown as unknown_finding
 from typehaus.jurisdictions import (
     UnknownProfile,
     UnsupportedEdition,
@@ -21,6 +23,7 @@ from typehaus.jurisdictions import (
     register_profile,
 )
 from typehaus.jurisdictions.minnesota import MN_2020
+from typehaus.jurisdictions.model_2018 import MODEL_2018
 from typehaus.model.project import Site
 from typehaus.preferences import load_preferences, resolve_profile
 from typehaus.quantities import ft, inch
@@ -35,6 +38,54 @@ def test_a_checklist_with_nothing_that_must_pass_keeps_the_permit_gate_shut() ->
         assert not checklist.ok and not checklist.sealed
         assert "lists no permit requirement" in next(
             item.detail for item in checklist.items if item.label == "Permit checklist")
+
+
+def _reviewed(place, unknown=(), silent=(), aside=()) -> PermitChecklist:
+    """``place``'s checklist where every check its books hold passes, but for the ones named."""
+    ids = sorted({check for spec in place.permit_items for check in spec.check_ids})
+    skipped = tuple((i, book_of(i)) for i in ids if book_of(i) and book_of(i) not in place.books)
+    ran = [i for i in ids if i not in dict(skipped) and i not in silent]
+    return evaluate_permit_checklist(CheckReport(
+        findings=[finding(i, "said") for i in ran if i not in aside
+                  for finding in ((unknown_finding if i in unknown else passed),)],
+        suppressed=[unknown_finding(i, "said") for i in aside],
+        ran=tuple(ran), not_run=skipped), place)
+
+
+_DRAIN, _MIXED = "code.R405_1_foundation_drainage", "Foundation drainage and waterproofing"
+
+
+def test_a_line_only_an_unadopted_book_would_answer_prints_open_and_does_not_block() -> None:
+    checklist = _reviewed(MODEL_2018)
+    lines = {item.label: item for item in checklist.items}
+    assert checklist.ok and open_items(checklist).unresolved == ()
+    for label in ("Passive radon control system", _MIXED):
+        line = lines[label]
+        assert (line.result, line.blocking) == (Result.UNKNOWN, False)
+        assert line.detail == (
+            "not graded here: model-2018 does not adopt another state's own rules")
+        name = f"{line.name} ({line.detail})"
+        assert name in open_items(checklist).other and name in open_items(checklist).set_aside
+    assert not any(item.left_out for item in _reviewed(MN_2020).items)
+
+
+@pytest.mark.parametrize(("other", "said"), [
+    ({"unknown": (_DRAIN,)}, "said; not graded here"),
+    ({"silent": (_DRAIN,)}, "no evaluable model input; not graded here"),   # never ran
+    ({"aside": (_DRAIN,)}, "set aside by the house"),
+])
+def test_any_other_open_check_on_that_line_blocks_as_before(other, said) -> None:
+    checklist = _reviewed(MODEL_2018, **other)
+    line, = [item for item in checklist.items if item.label == _MIXED]
+    assert line.result is Result.UNKNOWN and line.blocking and not line.left_out
+    assert said in line.detail and not checklist.ok
+
+
+def test_a_place_whose_books_grade_no_blocking_line_keeps_the_gate_shut() -> None:
+    radon = tuple(spec for spec in MODEL_2018.permit_items if spec.label.startswith("Passive"))
+    checklist = _reviewed(replace(MODEL_2018, permit_items=radon))
+    assert not checklist.ok
+    assert "lists no permit requirement" in checklist.items[1].detail
 
 
 @pytest.mark.parametrize("field, value", [

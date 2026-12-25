@@ -100,6 +100,8 @@ def test_a_house_file_alone_takes_the_house_to_a_place_the_engine_does_not_ship(
                      sets="full", report=report)
     sheets = "\n".join(page.extract_text() for page in pypdf.PdfReader(pdf).pages)
     assert "piedmont" in sheets and not _elsewhere(sheets)
+    said = re.sub(r"\s+", " ", sheets)
+    assert "(not graded here: piedmont does not adopt another state's own rules)" in said
 
 
 @pytest.mark.slow
@@ -130,7 +132,9 @@ def test_no_finding_sheet_calculation_or_checklist_line_names_another_place(
         for spec in profile.permit_items:
             if any(book_of(check) == MINNESOTA for check in spec.check_ids):
                 assert lines[spec.label].result is Result.UNKNOWN, spec.label
-        assert lines["Passive radon control system"].blocking
+        radon = lines["Passive radon control system"]
+        assert radon.left_out and not radon.blocking
+        assert radon.detail.startswith(f"not graded here: {TESTLAND.name} does not adopt")
 
         pdf = tmp_path / "set.pdf"
         write_permit_set(model, pdf, preferences=preferences, house_dir=starter_copy,
