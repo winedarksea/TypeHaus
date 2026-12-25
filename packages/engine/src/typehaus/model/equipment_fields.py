@@ -1,55 +1,36 @@
-"""Which machines each single-purpose ``EquipmentType`` field is about.
+"""The ``EquipmentType`` fields that only some kinds of machine have read.
 
-The type is one flat record for every kind (``model/types.py``), so this is where an author
-sees which facts belong to a heat pump, a battery or a water heater. A field missing here says
-something about any machine. ``advisory.equipment_type_fields`` reports one set on another kind.
+The type is one flat record for every kind (``model/types.py``). A row's kinds are the ones its
+readers select by ``Equipment.kind``: a check, a calculation or a printed sheet, not a dump of
+the record (the takeoff's unit rows, the IFC property set). A field read whatever the kind has
+no row: a zone opens on any rated machine, a combustion rule on ``fuel``, an ESS on
+``storage_kwh``. ``advisory.equipment_type_fields`` reports a field on a kind outside its row.
 """
 
 from __future__ import annotations
 
 from typehaus.model.enums import EquipmentKind as K
 
-_COMPRESSOR = frozenset({K.HEAT_PUMP, K.INDOOR_HEAD, K.DUCTED_AIR_HANDLER, K.AIR_HANDLER})
-_BLOWER = frozenset({K.ERV, K.FAN, K.FURNACE, K.AIR_HANDLER, K.DUCTED_AIR_HANDLER})
-_AIR_BOX = frozenset({K.DUCT_MANIFOLD, K.PLENUM, K.MIXING_BOX})
-_BURNER = frozenset({K.FURNACE, K.WATER_HEATER, K.SPACE_HEATER, K.SAUNA_HEATER})
-#: One cabinet may hold both the cells and the inverter.
-_STORAGE = frozenset({K.BATTERY, K.INVERTER})
+#: The machines the energy certificate prints (``emit/draw/schedules/certificate._LISTED``).
+_CERTIFIED = frozenset({K.FURNACE, K.AIR_HANDLER, K.WATER_HEATER, K.ERV, K.HEAT_PUMP,
+                        K.INDOOR_HEAD, K.DUCTED_AIR_HANDLER, K.SPACE_HEATER})
+_VENTILATOR = frozenset({K.ERV})
+_INVERTER = frozenset({K.INVERTER})
 
 FIELD_KINDS: dict[str, frozenset[K]] = {
-    "heating_ratings": _COMPRESSOR,
-    "cooling_capacity_btuh": _COMPRESSOR,
-    "min_operating_temp_f": _COMPRESSOR,
-    "hspf2": _COMPRESSOR,
-    "seer2": _COMPRESSOR,
-    "refrigerant_limits": frozenset({K.HEAT_PUMP}),
-    "air_handler_installation": frozenset({K.AIR_HANDLER, K.DUCTED_AIR_HANDLER}),
-    "afue": frozenset({K.FURNACE}),
-    "venting": _BURNER,
-    "input_btuh": _BURNER,
-    "heating_output_btuh": _BURNER,
-    "vent_terminal_limits": _BURNER,
-    "vent_piping": _BURNER,
+    "hspf2": _CERTIFIED,
+    "seer2": _CERTIFIED,
+    "afue": _CERTIFIED,
+    "sensible_recovery_effectiveness": _CERTIFIED,
     "storage_gallons": frozenset({K.WATER_HEATER}),
-    "ventilation_cfm": frozenset({K.ERV}),
-    "sensible_recovery_effectiveness": frozenset({K.ERV}),
-    "latent_recovery_effectiveness": frozenset({K.ERV}),
-    "fan_curve": _BLOWER,
-    "fan_curve_max_static_in_wg": _BLOWER,
-    "duct_ports": _AIR_BOX,
-    "valved_outlets": frozenset({K.WATER_MANIFOLD}),
-    "storage_kwh": _STORAGE,
-    "ul_9540_listed": _STORAGE,
-    "battery_nominal_voltage_v": _STORAGE,
-    "battery_disconnect_all_ungrounded": _STORAGE,
-    "inverter_kw_continuous": _STORAGE,
-    "inverter_kw_surge": _STORAGE,
-    "inverter_idle_w": _STORAGE,
-    "inverter_efficiency": _STORAGE,
-    "pv_input_kw": _STORAGE,
-    "pcs_listed": _STORAGE,
-    "pcs_functions": _STORAGE,
-    "rsd_shutdown_scope": _STORAGE,
-    "standby_signals": _STORAGE,
+    "ventilation_cfm": _VENTILATOR,
+    "latent_recovery_effectiveness": _VENTILATOR,
+    "fan_curve": _VENTILATOR,
+    "fan_curve_max_static_in_wg": _VENTILATOR,
+    "ul_9540_listed": frozenset({K.BATTERY}),
+    "inverter_kw_surge": _INVERTER,
+    "inverter_idle_w": _INVERTER,
+    "inverter_efficiency": _INVERTER,
+    "pv_input_kw": _INVERTER,
     "spa_self_contained": frozenset({K.SPA}),
 }
