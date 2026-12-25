@@ -7,6 +7,8 @@ import tomllib
 from pathlib import Path
 from typing import Any
 
+from typehaus.takeoff.atomic import atomic_write_text
+
 
 def write_underlay_calibration(preferences_path: Path, body: dict[str, Any]) -> None:
     """Set one underlay table's calibration, line by line.
@@ -44,6 +46,6 @@ def write_underlay_calibration(preferences_path: Path, body: dict[str, Any]) -> 
             table[at] = f"{key} = {values[key]:.8g}{comment.group().rstrip() if comment else ''}\n"
         table[last + 1:last + 1] = missing
         lines[start:end] = table
-        preferences_path.write_text("".join(lines))
+        atomic_write_text(preferences_path, "".join(lines))
         return
     raise ValueError(f"configured underlay not found for {storey}: {path}")

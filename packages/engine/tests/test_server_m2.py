@@ -169,7 +169,11 @@ def test_checks_run_async_after_a_fast_edit(client):
     state._flush_writes()
 
 
-def test_underlay_calibration_rewrites_only_the_matching_toml_table(tmp_path: Path):
+def _full_disk(_fd):
+    raise OSError("disk full")
+
+
+def test_underlay_calibration_rewrites_only_the_matching_toml_table(tmp_path: Path, monkeypatch):
     from typehaus.server.underlay_calibration import write_underlay_calibration
 
     preferences = tmp_path / "preferences.toml"
@@ -182,10 +186,14 @@ def test_underlay_calibration_rewrites_only_the_matching_toml_table(tmp_path: Pa
         "origin_x_m = 1\norigin_y_m = 2\nwidth_m = 3\nheight_m = 4\n"
         "rotation_deg = 5\nopacity = 0.2\n"
     )
-    write_underlay_calibration(preferences, {
-        "path": "a.png", "storey": "main", "origin_x_m": 4, "origin_y_m": 5,
-        "width_m": 6, "height_m": 7, "rotation_deg": 8, "opacity": 0.15,
-    })
+    body = {"path": "a.png", "storey": "main", "origin_x_m": 4, "origin_y_m": 5,
+            "width_m": 6, "height_m": 7, "rotation_deg": 8, "opacity": 0.15}
+    before = preferences.read_text()
+    with monkeypatch.context() as patch, pytest.raises(OSError, match="disk full"):
+        patch.setattr("os.fsync", _full_disk)
+        write_underlay_calibration(preferences, body)
+    assert preferences.read_text() == before and list(tmp_path.iterdir()) == [preferences]
+    write_underlay_calibration(preferences, body)
     text = preferences.read_text()
     assert "wall_r = 40" in text and 'path = "b.png"' in text
     # Only the numbers it owns change, and one the table lacked is added to it.
