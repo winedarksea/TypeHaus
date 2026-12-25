@@ -21,6 +21,7 @@ from typehaus.emit.draw.lineweights import FAINT, PROFILE
 from typehaus.emit.draw.scene import Polyline, Scene, SceneBuilder, Symbol
 from typehaus.emit.draw.typography import TEXT_PT
 from typehaus.quantities import M_PER_IN
+from typehaus.resolve.duct_standard import liner_words
 from typehaus.resolve.geometry import rect_between
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.placeables import placed_xy
@@ -74,7 +75,7 @@ def is_hvac(element) -> bool:
         element.element_kind == "Equipment" and element.kind.value not in NOT_AIR)
 
 
-def duct_label(duct) -> str:
+def duct_label(duct, liner: str | None = None) -> str:
     """``6" RD SUPPLY``; a wrapped round adds the OD it occupies (M1-002: 8" read as 8")."""
     size = (f'{duct.diameter_m / M_PER_IN:.0f}" RD' if duct.diameter_m is not None
             else f'{duct.width_m / M_PER_IN:.0f}×{duct.depth_m / M_PER_IN:.0f}')
@@ -83,7 +84,7 @@ def duct_label(duct) -> str:
     if wrap:
         text += (f', {wrap / M_PER_IN:g}" WRAP = '
                  f'{(duct.diameter_m + 2 * wrap) / M_PER_IN:g}" OD')
-    return text
+    return f"{text}, {liner}" if liner else text
 
 
 def _wrap_m(duct) -> float | None:
@@ -122,7 +123,8 @@ def build_hvac_plan(model: ResolvedModel, storey: str) -> Scene:
                                closed=True, lineweight=FAINT, linetype="DASHED",
                                uid=duct.uid, tag=f"{duct.tag}-wrap{i}"))
         mid = duct.path[len(duct.path) // 2]
-        add_point_label(b, key=f"duct-{duct.uid}", text=duct_label(duct), target=_in(mid),
+        text = duct_label(duct, liner_words(model.plan, duct))
+        add_point_label(b, key=f"duct-{duct.uid}", text=text, target=_in(mid),
                         layer=layer, height_pt=TEXT_PT, priority=50, leader=True,
                         preferred_direction=(0.0, 1.0), avoid_obstacles=False)
         for x, y in duct.crossings:

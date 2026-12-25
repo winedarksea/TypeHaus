@@ -161,14 +161,14 @@ It is gone, and BED3 returns to System 1 directly:
   the return does not draw on the supply's own air. A locked balancing damper is at the
   boot. (It was a sidewall grille on `W-S-BW4` feeding a take-off on `DU-S-HP-RET` until
   the air handler moved to the attic the same day.)
-* `DU-S-HP-BED3-RET`: 12x6, up through `FO-A-HP1-BED3-RET` and south on the attic deck
+* `DU-S-HP-BED3-RET`: 12x6 sheet metal lined 1" (10x4 clear; owner, 2026-12-25), up through `FO-A-HP1-BED3-RET` and south on the attic deck
   (invert on the deck) into `EQ-S-ERV-MIX`'s north end.
 
 Balance, by hand:
 
     in   REG-S-HP-BED3             80 cfm
     out  REG-S-HP-BED3-RET         80 cfm   -> net 0: D-S-BED3 carries nothing
-    12x6 = 72 in^2 = 0.5 ft^2:     80 / 0.5 = 160 fpm
+    10x4 clear = 40 in^2 = 0.278 ft^2:  80 / 0.278 = 288 fpm (160 unlined)
     12x12 face = 1.0 ft^2:         80 fpm
     hall grille 288 in^2 = 2.0 ft^2 at 750 - 100 (ERV) - 80 - 80 - 35 = 455 cfm: 228 fpm (< 300)
 
@@ -176,7 +176,21 @@ Balance, by hand:
 BED3 keeps its fixed windows and gets ERV air through System 1's mixing box. With the
 fan off it has no extract, and no check asks a bedroom for one (BEDROOM is not a stale
 occupancy). **Sound:** the grille is about 3' of duct from the mixing box and a few feet
-from the blower. Lining the 12x6 is an open item.
+from the blower, which is why the run is lined.
+
+**The liner** (`DuctRun.lining`, billed by the foot): 1" Johns Manville LinacouSTIC RC-IG, R-4.2,
+6,000 fpm max (data sheet HVAC-485). 288 fpm is under the suite return's 480 and every other
+limit here, so the 12x6 is not enlarged and `FO-A-HP1-BED3-RET` stands. Static, by hand:
+
+    Dh = 4 x 40 / 28 = 5.71"; VP = (288/4005)^2 = 0.0052"
+    f = 0.052 (Colebrook, e = 0.01 ft: an assumed rough bound, the sheet publishes none)
+    friction 0.052 x (3.2 ft / 0.476 ft) x 0.0052 = 0.002"; fittings at an assumed sum C = 5: 0.026"
+    12x12x1 filter, clean, 0.32 x 80/300 = 0.085"; grille face 0.02", as the hall's
+    path total about 0.13"
+
+The hall path it parallels is 0.32" (face 0.02, filter 0.24, duct 0.06;
+`air_distribution_products.md` §5), so the boot damper still takes up about 0.2" and System 1's
+static budget does not move.
 
 ## Owner decisions 2026-11-12
 

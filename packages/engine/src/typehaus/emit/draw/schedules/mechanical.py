@@ -125,7 +125,7 @@ def duct_rows(model: ResolvedModel) -> tuple[tuple[str, ...], ...]:
     from typehaus.emit.draw.trade_sheet.duct_flow import air_of
     from typehaus.emit.draw.trade_sheet.duct_place import duct_place
     from typehaus.resolve.duct_sizing import rectangular_row
-    from typehaus.resolve.duct_standard import duct_standard
+    from typehaus.resolve.duct_standard import duct_standard, liner_words
     from typehaus.takeoff.hvac import duct_schedule
 
     standard, _ = duct_standard(model.plan)
@@ -144,7 +144,8 @@ def duct_rows(model: ResolvedModel) -> tuple[tuple[str, ...], ...]:
                      f"{row['length_ft']}",
                      f"{gauge.gauge} ga" if gauge is not None and gauge.gauge else _DASH,
                      str(row["material"] or _DASH).capitalize(), duct_place(model, duct),
-                     marks.plain(str(row["insulation"] or _DASH), {})))
+                     marks.plain("; ".join(filter(None, (
+                         row["insulation"], liner_words(model.plan, duct)))) or _DASH, {})))
     return tuple(sorted(rows, key=lambda r: marks.mark_key(r[0])))
 
 

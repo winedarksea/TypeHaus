@@ -11,8 +11,10 @@ import pytest
 from _box_plan import box_plan, box_shell, box_storey
 
 from typehaus.checks.mep.duct_insulation import _Cells, _steps, duct_insulation
+from typehaus.checks.mep.erv_static import _run_drop
 from typehaus.checks import run_from_model
 from typehaus.checks.registry import CheckContext, Tier
+from typehaus.emit.draw.hvacplan import duct_label
 from typehaus.findings import Result
 from typehaus.model import (
     DuctInsulationRow,
@@ -30,6 +32,8 @@ from typehaus.model import (
 )
 from typehaus.model.enums import DuctSystem
 from typehaus.resolve import resolve
+from typehaus.resolve.duct_standard import liner_words
+from typehaus.takeoff.mep import duct_insulation_takeoff
 
 _STANDARD = DuctStandard(
     uid="DS00000001", tag="DS-1", pressure_class_in_wg=1.0, seal_class="A",
@@ -93,12 +97,12 @@ def _findings(model=None):
 
 @pytest.mark.parametrize(("tag", "result", "words"), [
     ("DU-OA", Result.PASS, "R-3.3 + V"),
-    ("DU-EA-BARE", Result.FAIL, "is bare"),
+    ("DU-EA-BARE", Result.FAIL, "has no wrap"),
     ("DU-OA-INDOORS", Result.UNKNOWN, "never reaches the envelope"),
     ("DU-OUT", Result.FAIL, "no weatherproof barrier"),
     ("DU-GAR-OK", Result.PASS, "in unconditioned space (R-8 + V)"),
     ("DU-GAR-THIN", Result.FAIL, "R-3.3 < R-8"),
-    ("DU-GAR-BARE", Result.FAIL, "is bare"),
+    ("DU-GAR-BARE", Result.FAIL, "has no wrap"),
     ("DU-GAR-NOROW", Result.UNKNOWN, "no DuctStandard row"),
     ("DU-ATTIC", Result.UNKNOWN, "over a top ceiling"),
 ])
@@ -156,3 +160,33 @@ def test_catlin_verdicts_match_the_hand_grades(catlin_model_ro) -> None:
             assert "R-3.3 + V" in f.message
             length = float(f.message.split("meets ")[1].split(" ft")[0])
             assert 2.8 <= length <= 3.0, f.message
+
+
+def test_a_liner_is_billed_by_the_foot_and_needs_free_area():
+    _, model = _house()
+    bare = next(d for d in model.ducts if d.tag == "DU-EA-BARE")
+    lined = dataclasses.replace(model, ducts=[dataclasses.replace(bare, lining="R3V")])
+    row, = duct_insulation_takeoff(lined)
+    assert (row["spec"], row["tags"]) == ("R3V", ["DU-EA-BARE"])
+    assert row["length_ft"] == pytest.approx(bare.length_m / 0.3048, abs=0.05)
+    choked = _run("DU-CHOKED", DuctSystem.RETURN, ((10, 1), (15, 1))).model_copy(
+        update={"lining": "R8V", "diameter": inch(4)})  # 2" each side of a 4" duct
+    _, findings = resolve(box_plan(_STANDARD, choked))
+    assert any("no free area" in f.message for f in findings)
+
+
+def test_both_sheets_say_a_lined_duct_is_lined():
+    plan, model = _house()
+    bare = next(d for d in model.ducts if d.tag == "DU-EA-BARE")
+    lined = dataclasses.replace(bare, lining="R3V")
+    assert liner_words(plan, bare) is None and duct_label(bare) == '6" RD EXHAUST'
+    words = liner_words(plan, lined)
+    assert words == '1" LINED, 4" RD CLEAR'
+    assert duct_label(lined, words) == '6" RD EXHAUST, 1" LINED, 4" RD CLEAR'
+
+
+def test_the_erv_static_check_does_not_grade_a_lined_run():
+    _, model = _house()
+    bare = next(d for d in model.ducts if d.tag == "DU-EA-BARE")
+    leg = _run_drop(None, dataclasses.replace(bare, lining="R3V"), 0)
+    assert leg.drop_in_wg is None and leg.gap == "lined run: friction is not graded"

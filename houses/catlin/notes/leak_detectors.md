@@ -38,8 +38,9 @@ probe. Why this one:
 
 16 sensors. Instances are in `plan/smart_home.py` (basement, main, second) and
 `plan/electrical_attic.py` (attic). An `Alarm` has no product field, so the product is this
-table and `SMART_HOME_PRODUCTS`; unpriced in the estimate (~$160 retail; add a `[allowances]`
-row if the owner wants it counted). Positions are the nearest clear floor point to the
+table and `SMART_HOME_PRODUCTS`. The estimate counts them: 16 x `ED-T-LEAK-SNZB05P` in
+`[placeables]`, $192-352 material and $0-80 labour before tax, an estimate
+(`prices/2026-10-30-fixtures-1.toml`), so they take no `[allowances]` row. Positions are the nearest clear floor point to the
 fixture; shift on site to the lowest point of the floor.
 
 ## Not covered, on purpose

@@ -16,7 +16,8 @@ from typehaus.takeoff.finishes import floor_waste
 
 #: Interior trim kinds outside the finish carpenter's pack: the exterior door approach and
 #: casing go with the door, the toe sealant with the floor.
-_NOT_TRIM = ("exterior door approach", "exterior door casing", "base joint")
+_NOT_TRIM = ("exterior door approach", "exterior door casing", "exterior door coating",
+             "base joint")
 
 
 def carpentry_summary(inputs: SummaryInputs) -> list[SummaryTable]:

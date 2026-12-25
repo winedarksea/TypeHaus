@@ -1,0 +1,9 @@
+[sheet]
+kind = "guess"
+place = "US"
+
+[interior_trim]
+"foundation-coating-acrylic-tinted" = { material = { low = 0.15, high = 0.5 }, labour = { low = 2, high = 5 }, note = "Estimate. Tuff II over mesh on the 3/4 in open face of D-B-SUNKEN's tread bed, per LF, done with the curb's coat from the same pail." }
+
+[duct_insulation]
+"1\" fibrous glass duct liner (JM Linacoustic RC-IG), R-4.2" = { material = { low = 2, high = 5 }, labour = { low = 3, high = 8 }, note = "Estimate, not a quote. 1 in. coated liner, adhered and pinned in the shop on a 12 x 6 duct, per developed LF. The sheet metal bills in ducts." }
