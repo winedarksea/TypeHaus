@@ -6,7 +6,7 @@ from typehaus.checks._authoring import failed, not_applicable, passed, unknown
 from typehaus.checks.registry import Tier, check
 from typehaus.model.placeable_symbols import place_local
 from typehaus.model.placeable_symbols._shower_hardware import shower_hardware_parts
-from typehaus.resolve.ceilings import ceiling_faces, finished_ceiling_at
+from typehaus.resolve.ceilings import ceiling_faces, flat_board_at
 from typehaus.resolve.mep_sleeves import placed_port_point
 
 CHECK_ID = "mep.shower_assembly_alignment"
@@ -69,7 +69,7 @@ def shower_assembly_alignment(ctx):
             for xy in place_local([(x + sx * w / 2, y + sy * d / 2)
                                    for sx in (-1, 1) for sy in (-1, 1)],
                                   fixture.position, fixture.rotation_degrees):
-                ceiling = finished_ceiling_at(faces, fixture.storey, authored.room, xy)
+                ceiling = flat_board_at(faces, fixture.storey, authored.room, xy)
                 if ceiling is None:
                     from typehaus.resolve.roof_geometry import (
                         roof_height_at,

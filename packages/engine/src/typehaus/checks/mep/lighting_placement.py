@@ -43,7 +43,7 @@ from typehaus.model.enums import DoorOperation, LuminaireForm
 from typehaus.model.fixture_class import FixtureClass
 from typehaus.model.placeable_symbols.symbol_classes import types_classed
 from typehaus.quantities import M_PER_IN as _IN
-from typehaus.resolve.ceilings import ceiling_faces, finished_ceiling_at
+from typehaus.resolve.ceilings import ceiling_faces, flat_board_at
 from typehaus.resolve.geometry import wall_frame
 from typehaus.resolve.geometry_door_products import finish_faces
 from typehaus.resolve.room_floor import room_finished_floor_elevation
@@ -99,7 +99,7 @@ def _fixtures(ctx: CheckContext) -> list[_Fixture]:
         if run.room is None or len(run.path) < 2:
             continue
         zs = run.z_path_m or (run.z_m,)
-        ceiling = finished_ceiling_at(faces, run.storey, run.room, tuple(run.path[0]))
+        ceiling = flat_board_at(faces, run.storey, run.room, tuple(run.path[0]))
         if run.profile != "shadow_gap" and (
                 ceiling is None or ceiling - max(zs) > _RUN_CEILING_BAND_M):
             continue

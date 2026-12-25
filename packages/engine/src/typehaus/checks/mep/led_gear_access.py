@@ -60,14 +60,14 @@ def driver_fed_lights(plan) -> list:
 
 def concealment(model, obj, faces) -> tuple[str | None, float | None]:
     """(what hides the body, that plane's z), or (None, None) for an exposed body."""
-    from typehaus.resolve.ceilings import finished_ceiling_at
+    from typehaus.resolve.ceilings import flat_board_at
 
     mount = getattr(obj, "mount", None)
     if obj.attachment_wall and getattr(mount, "recessed_into_host_surface", False):
         return f"recessed in {obj.attachment_wall}", None
     if obj.body_z0_m is None:
         return None, None
-    plane = finished_ceiling_at(faces, obj.storey, None, obj.position)
+    plane = flat_board_at(faces, obj.storey, None, obj.position)
     if plane is not None and obj.body_z0_m >= plane - _TOL_M:
         return "the finished ceiling", plane
     point = Point(obj.position)

@@ -62,14 +62,14 @@ def _service(model: ResolvedModel, box: Any) -> str:
 def _ceiling_plane(model: ResolvedModel, box: Any, xy: tuple[float, float],
                    faces: list) -> float | None:
     """The room's finished ceiling over the drop; the storey default only where none covers it."""
-    from typehaus.resolve.ceilings import finished_ceiling_at
+    from typehaus.resolve.ceilings import flat_board_at
     from typehaus.resolve.room_floor import room_floor_elevation
 
     room = next((r for r in model.rooms if r.tag == box.room), None)
     storey = next((s for s in model.plan.storeys if s.tag == box.storey), None)
     if room is None or storey is None:
         return None
-    plane = finished_ceiling_at(faces, box.storey, box.room, xy)
+    plane = flat_board_at(faces, box.storey, box.room, xy)
     if plane is None:
         plane = room_floor_elevation(model, room) + storey.default_ceiling_height.meters
     return plane if plane > box.z1_m else None

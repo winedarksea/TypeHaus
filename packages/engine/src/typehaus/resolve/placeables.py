@@ -65,32 +65,25 @@ def resolve_placeables(plan: PlanModel, model: ResolvedModel) -> list[Finding]:
     # tag — a hundred placeables in the same room ask the same question.
     floor_by_room: dict[str, tuple[float, float]] = {}
     fall_rooms: dict[str, object] = {}
-    from typehaus.resolve.ceilings import ceiling_faces, finished_ceiling_at
-    from typehaus.resolve.sloped_ceiling import sloped_mount_face
+    from typehaus.resolve.ceilings import CeilingIndex, finished_ceiling_at
+    from typehaus.resolve.sloped_ceiling import unhung_mount_findings
 
-    faces = ceiling_faces(model)
-    stairs_by_tag = {stair.tag: stair for stair in model.stairs if stair.undersides}
-    overhead = None
+    ceilings = CeilingIndex(model)
 
-    def stair_board_over(xy: tuple[float, float], floor_z: float,
-                         served: str | None) -> float | None:
-        """Over an open well a ceiling mount hangs from the stair underside above it.
+    def ceiling_over(storey_tag: str, room_tag: str | None, xy: tuple[float, float],
+                     served: str | None) -> float | None:
+        """The face a ceiling mount hangs from.
 
         The underside of the stair the fixture serves (``serves_stair``) is the lid of what
         it lights, not its ceiling: probe again from that stair's walking surface.
         """
-        nonlocal overhead
-        if not stairs_by_tag:
-            return None
-        if overhead is None:
-            from typehaus.resolve.overhead import OverheadIndex
-
-            overhead = OverheadIndex(model)
-        hit = overhead.lowest_above(xy[0], xy[1], floor_z)
-        if hit is not None and hit.tag == served:
-            walk = _stair_walk_top(stairs_by_tag[served], xy, hit.z_m)
-            hit = None if walk is None else overhead.lowest_above(xy[0], xy[1], walk)
-        return hit.z_m if hit is not None and hit.tag in stairs_by_tag else None
+        found = finished_ceiling_at(ceilings, storey_tag, room_tag, xy)
+        if found.kind == "stair" and found.host.tag == served:
+            walk = _stair_walk_top(found.host, xy, found.z_m)
+            if walk is None:
+                return None
+            found = finished_ceiling_at(ceilings, storey_tag, room_tag, xy, above_m=walk)
+        return found.z_m
 
     dish_drains = {dish.drain_ref for slab in plan.elements_of_kind("Slab")
                    for dish in slab.drain_dishes}
@@ -154,15 +147,11 @@ def resolve_placeables(plan: PlanModel, model: ResolvedModel) -> list[Finding]:
             floor, structural_floor = floor + fall, structural_floor + fall
             ceiling = None
             if hung and mount.elevation is None:
-                ceiling = finished_ceiling_at(faces, storey.tag, explicit_room or resolved_room,
-                                              center)
+                ceiling = ceiling_over(storey.tag, explicit_room or resolved_room, center,
+                                       getattr(item, "serves_stair", None))
                 if ceiling is None:
-                    ceiling = stair_board_over(center, structural_floor,
-                                               getattr(item, "serves_stair", None))
-                if ceiling is None:
-                    ceiling, unhung = sloped_mount_face(
-                        model, item, explicit_room or resolved_room, center)
-                    findings.extend(unhung)
+                    findings.extend(unhung_mount_findings(
+                        model, item, explicit_room or resolved_room))
             mount_elevation = resolved_mount_elevation(
                 storey, item, floor_m=floor, structural_floor_m=structural_floor,
                 soffit_underside_m=_soffit_underside(model, item), ceiling_m=ceiling)
@@ -420,8 +409,7 @@ def resolved_mount_elevation(storey: object, item: object,
     ceiling plane, the same fix ``resolve/ceiling_over.py`` makes for room height.
     ``resolve_placeables`` passes it whenever the item names a modeled ``Soffit`` through
     ``soffit_ref``. Otherwise it passes ``ceiling_m``, the resolved finished ceiling over the
-    item (``ceilings.finished_ceiling_at``, or the slope of a room that follows its roof);
-    the storey default is the last fallback.
+    item (``ceilings.finished_ceiling_at``); the storey default is the last fallback.
     """
     mount = getattr(item, "mount", None)
     floor = storey.elevation.meters if floor_m is None else floor_m

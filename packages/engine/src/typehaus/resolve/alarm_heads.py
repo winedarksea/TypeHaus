@@ -21,7 +21,7 @@ from typehaus.resolve.ceiling_over import (
     ceiling_soffits,
     ceiling_underside_m,
 )
-from typehaus.resolve.ceilings import ceiling_faces, finished_ceiling_at
+from typehaus.resolve.ceilings import ceiling_faces, flat_board_at
 from typehaus.resolve.geometry_ir import GPart, GPrism, PartCatalogRef
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.placeable_refs import unknown_type_finding
@@ -124,7 +124,7 @@ def _ceiling_z(model: ResolvedModel, room_tag: str | None, storey_tag: str,
     if room is None:
         return None
     sloped = follow_roof_face_at(model, room_tag, xy)
-    ceiling = sloped[0] if sloped is not None else finished_ceiling_at(
+    ceiling = sloped[0] if sloped is not None else flat_board_at(
         ceiling_faces(model), storey_tag, room_tag, xy)
     point = Point(xy)
     if ceiling is None:
