@@ -90,27 +90,6 @@ def _notes_lines(model: ResolvedModel, derived: DerivedDetail,
     return notes.sheet_lines()
 
 
-def _load_markdown_notes(path) -> list[str]:
-    """Front-matter-stripped, sanitized note lines — **one string per logical bullet**.
-
-    Deliberately *not* wrapped. Wrapping here meant guessing a column count (42) that no
-    writer actually prints into, and then every writer re-joined the pieces and re-wrapped
-    them to its own width — ``pdf_writer._rewrap_notes`` existed for exactly that. Wrapping
-    once, at the writer, from the band it is printing into, is the whole of B6.
-
-    The *content* now comes from :mod:`typehaus.source.sheet_notes`: a file carrying a
-    ``## Sheet notes`` section prints that section and nothing else, and a file without one
-    falls back to its whole body, sanitized. Both paths go through the same sanitizer, so
-    markdown, repository paths and pytest ids no longer reach a sheet either way.
-
-    The name and signature are unchanged on purpose — G-002, ``detail_payload`` and
-    ``schedules/architectural.py`` all import this function, and ``list[str]`` keeps the
-    ``Scene`` IR exactly as it was.
-    """
-    return parse_sheet_notes(path.read_text(encoding="utf-8"),
-                             source=getattr(path, "name", "")).sheet_lines()
-
-
 def _frame(derived: DerivedDetail):
     """Return a (world_xy) -> (u_in, z_in) mapper for the detail's cut frame.
 

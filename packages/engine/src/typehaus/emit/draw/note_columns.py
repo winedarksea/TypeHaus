@@ -27,7 +27,7 @@ def _wrap_notes(lines, columns: int) -> list[str]:
     """Wrap ``Scene.notes`` to a print column of ``columns`` characters.
 
     ``Scene.notes`` is *logical* lines — one string per bullet or paragraph (→
-    ``details._load_markdown_notes``). Wrapping happens here, once, at the width actually
+    ``detail_annotations._notes_lines``). Wrapping happens here, once, at the width actually
     being printed into. Bullets keep a hanging indent so a wrapped continuation lines up
     under its own text rather than under the bullet.
     """

@@ -28,7 +28,6 @@ from typehaus.emit.draw.detail_annotations import (  # noqa: F401 — re-exporte
     _frame,
     _keyed_anchor,
     _keyed_note_nodes,
-    _load_markdown_notes,
     _notes_lines,
     _notes_path,
     _seed_nodes,
