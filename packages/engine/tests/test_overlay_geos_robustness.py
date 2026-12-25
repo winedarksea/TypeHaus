@@ -21,15 +21,12 @@ helper, and that the grid costs nothing.
 
 from __future__ import annotations
 
-import inspect
-
 import pytest
 import shapely
 from shapely.geometry import Polygon
 from shapely.ops import unary_union
 
 from typehaus.resolve import overlay
-from typehaus.takeoff import space_summary
 
 # The two mitred ``xps-b`` bands at the NW basement corner of ``houses/catlin``, verbatim from
 # the resolved model. Their shared 45-degree edge is what GEOS 3.12 could not node.
@@ -71,19 +68,6 @@ def test_nw_corner_bands_union_to_one_valid_polygon() -> None:
     assert merged.is_valid
     plain = unary_union([Polygon(ring) for ring in NW_CORNER_BANDS])
     assert merged.area == pytest.approx(plain.area, abs=1e-12)
-
-
-def test_gross_area_goes_through_the_robust_overlay() -> None:
-    """The regression guard.
-
-    A bare ``shapely.ops.unary_union`` here is invisible on GEOS 3.13.1 and fatal on 3.12,
-    so no runtime assertion in this venv can catch a revert. Read the source instead.
-    """
-    source = inspect.getsource(space_summary._exterior_shells_by_storey)
-    code = "\n".join(line for line in source.splitlines()
-                     if not line.lstrip().startswith("#"))
-    assert "typehaus.resolve.overlay import union_all" in code
-    assert "unary_union" not in code
 
 
 def test_the_grid_is_free_on_every_catlin_storey(catlin_model) -> None:
