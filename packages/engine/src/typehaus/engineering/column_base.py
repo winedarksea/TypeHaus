@@ -74,6 +74,7 @@ from __future__ import annotations
 
 import dataclasses
 
+from typehaus.engineering.context import EngineeringContext
 from typehaus.engineering.ground import column_ground_ft
 from typehaus.engineering.item import (
     EngineeringRecord,
@@ -90,7 +91,7 @@ from typehaus.engineering.pole_embedment import (
     band_straddle,
     verdict,
 )
-from typehaus.engineering.registry import EngineeringContext, calc, keys, oracled_by
+from typehaus.engineering.registry import calc, keys, oracled_by
 from typehaus.engineering.soil import presumptive, soil_is_presumed, soil_provenance_note
 from typehaus.engineering.spread_base import (
     REQUIRED_FS_OVERTURNING,

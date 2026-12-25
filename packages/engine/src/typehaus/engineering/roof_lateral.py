@@ -25,8 +25,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
+from typehaus.engineering.context import EngineeringContext
 from typehaus.engineering.memo import once
-from typehaus.engineering.registry import EngineeringContext
 
 _M_PER_FT = 0.3048
 

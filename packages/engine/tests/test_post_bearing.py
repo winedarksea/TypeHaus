@@ -169,8 +169,8 @@ def test_the_house_itself_no_longer_poses_this_question(catlin_plan, catlin_mode
     does not stand that way any more — without it, a reader could take the whole file for a
     description of the current building.
     """
+    from typehaus.engineering.context import EngineeringContext
     from typehaus.engineering.post_bearing import _posts_on_framing, compute
-    from typehaus.engineering.registry import EngineeringContext
 
     ctx = EngineeringContext(plan=catlin_plan, model=catlin_model_ro, soil_class="GM")
     assert _posts_on_framing(ctx) == []

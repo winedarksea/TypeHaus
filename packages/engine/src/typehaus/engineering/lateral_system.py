@@ -35,6 +35,7 @@ separate pass; ``tests/test_lateral_system_calcs.py`` reproduces it.
 from __future__ import annotations
 
 from typehaus.engineering import lateral_working as W
+from typehaus.engineering.context import EngineeringContext
 from typehaus.engineering.diaphragm_basis import (
     DIAPHRAGM_ASPECT_BLOCKED,
     DIAPHRAGM_ASPECT_UNBLOCKED,
@@ -54,7 +55,7 @@ from typehaus.engineering.lateral_anchorage import anchorage
 from typehaus.engineering.lateral_collectors import collector_rows, torsion_rows
 from typehaus.engineering.lateral_lines import panel_geometry_ft
 from typehaus.engineering.lateral_sheet import LABELS, NOT_COVERED, figure
-from typehaus.engineering.registry import EngineeringContext, calc, keys, oracled_by
+from typehaus.engineering.registry import calc, keys, oracled_by
 from typehaus.engineering.roof_lateral import panel_forces, roof_winds
 from typehaus.engineering.roof_moment import FrameCase, frame_cases_of
 from typehaus.engineering.torsion import Torsion, torsion_for

@@ -40,6 +40,7 @@ import math
 import re
 from typing import Any
 
+from typehaus.engineering.context import EngineeringContext
 from typehaus.engineering.item import (
     EngineeringRecord,
     Figure,
@@ -52,12 +53,7 @@ from typehaus.engineering.item import (
     item_id,
     num,
 )
-from typehaus.engineering.registry import (
-    EngineeringContext,
-    calc,
-    keys,
-    oracled_by,
-)
+from typehaus.engineering.registry import calc, keys, oracled_by
 from typehaus.engineering.roof_beam_glulam import glulam as _glulam
 from typehaus.engineering.roof_beam_glulam import glulam_section as _glulam_section
 

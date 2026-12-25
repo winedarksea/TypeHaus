@@ -39,6 +39,7 @@ import math
 from dataclasses import dataclass
 from typing import Any
 
+from typehaus.engineering.context import EngineeringContext
 from typehaus.engineering.item import (
     EngineeringRecord,
     LimitState,
@@ -47,7 +48,7 @@ from typehaus.engineering.item import (
     Status,
     item_id,
 )
-from typehaus.engineering.registry import EngineeringContext, calc, keys, oracled_by
+from typehaus.engineering.registry import calc, keys, oracled_by
 from typehaus.engineering.retaining_basis import PRESUMPTIVE_FC_PSI
 
 KIND = "steel_post"

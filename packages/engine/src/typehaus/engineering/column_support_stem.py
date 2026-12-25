@@ -16,9 +16,9 @@ from typehaus.engineering.column_stem import (
     spread_width_in,
     stem_states,
 )
+from typehaus.engineering.context import EngineeringContext
 from typehaus.engineering.item import LimitState, Quantity, Step, num
 from typehaus.engineering.pier_basis import _Pier
-from typehaus.engineering.registry import EngineeringContext
 from typehaus.engineering.retaining_basis import _BAR
 
 #: IRC R301.5 / Table R301.5 note f — the guard's concentrated load, lb.

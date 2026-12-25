@@ -18,55 +18,13 @@ from dataclasses import replace as _replace
 
 from typehaus.engineering import memo
 from typehaus.engineering.balcony_loads import planter_allowance
+from typehaus.engineering.context import EngineeringContext
 from typehaus.engineering.deck_snow import with_deck_snow
 from typehaus.engineering.house_bases import refuse_unknown_kinds, with_house_bases
 from typehaus.engineering.item import EngineeringRecord, Oracle, Status, item_id, no_calc
 from typehaus.engineering.seismic import with_seismic_case
 from typehaus.model.plan import PlanModel
 from typehaus.resolve.model import ResolvedModel
-
-
-@dataclass(frozen=True)
-class EngineeringContext:
-    """What every calculation is allowed to read.
-
-    The plan, the resolved model, and the house's preferences — the same three a check
-    gets, minus the jurisdiction profile. A calculation is against a *standard*, not against
-    a local amendment: ACI 318 does not change when the city does, and a calc that read the
-    profile would be a prescriptive check wearing engineering clothes.
-    """
-
-    plan: PlanModel
-    model: ResolvedModel
-    preferences: object = None
-    #: The site's declared soil group (IRC Table R405.1 symbol). A *site fact*, passed in as
-    #: a bare string rather than by handing the calc the jurisdiction profile it happens to
-    #: be stored on. The distinction is load-bearing: a calculation is against a standard,
-    #: and one that could read the profile would be a prescriptive check wearing engineering
-    #: clothes — ACI 318 and IBC 1806.2 do not change when the city does. ``None`` is never
-    #: defaulted around; a calc that needs it reports INCOMPLETE naming it.
-    soil_class: str | None = None
-    #: Where that class came from (``model/site.SoilBasis``), or ``None``. Provenance, never
-    #: arithmetic: no calculation branches on it, and every one that reads a code table row
-    #: off the class flags ``soil_presumed`` and prints the sentence. A site that has said
-    #: nothing is presumed.
-    soil_basis: object = None
-    #: ``wall tag -> BracingSurplus | None`` — what IRC R602.10 asks of the braced wall line
-    #: a wall stands on, and what its panels provide. Read by ``diaphragm_delivery`` to grade
-    #: a DELIVERED shear on the surplus alone. The arithmetic is ``checks``' (``bracing_eval``)
-    #: and this package may not import it, so ``checks/run.build_engineering`` hands a reader
-    #: in, as it hands the soil class in. ``None`` here makes those rows INCOMPLETE, by name.
-    bracing: object = None
-    #: The seismic design category the site is built to (IRC R301.2.2), or ``None``. A site
-    #: fact like the soil class; what a calc may do with it is EARN a NOT-APPLICABLE on a
-    #: provision that is seismic-only (SDPWS 4.2.5.2's drift limit), never branch arithmetic.
-    #: ``seismic.with_seismic_case`` reads it to hold a wind-only lateral record open.
-    seismic_design_category: str | None = None
-    #: The adopted IRC edition (the profile's ``irc_year``), or ``None``. A site fact like the
-    #: soil class: what it may do is KEY a deferral off the prescriptive table it adopts
-    #: (``veneer_anchor``), never branch a calculation's arithmetic.
-    irc_year: int | None = None
-
 
 #: ``kind`` -> the function that enumerates and computes every item of that kind.
 _CALCS: dict[str, Callable[[EngineeringContext], list[EngineeringRecord]]] = {}
@@ -130,18 +88,27 @@ def oracles_for(kind: str) -> tuple[Oracle, ...]:
     return _ORACLES.get(kind, ())
 
 
+#: ``kind`` -> the record of an item whose design somebody else owns (``deferred.Deferral``).
+_DEFERRED: dict[str, Callable[[str, EngineeringContext | None], EngineeringRecord]] = {}
+
+
+def deferred_to(
+        kind: str,
+        record: Callable[[str, EngineeringContext | None], EngineeringRecord]) -> None:
+    """Register who builds the record of a kind this engine hands to a designer."""
+    _DEFERRED[kind] = record
+
+
 def _no_calc(kind: str, key: str, ctx: EngineeringContext | None = None) -> EngineeringRecord:
     """A NO_CALC record for one item, carrying its kind's declared deferral when it has one.
 
     Without this, every uncomputed item reads "no calculation is registered for this kind",
     which names nobody. ``engineering/deferred.py`` is where a kind says who *does* own the
-    design; the import is local because that module registers keys onto this one.
+    design, and it registers here like a calculation does.
     """
-    from typehaus.engineering.deferred import DEFERRALS
-
-    deferral = DEFERRALS.get(kind)
+    deferral = _DEFERRED.get(kind)
     if deferral is not None:
-        return deferral.record(key, ctx)
+        return deferral(key, ctx)
     return no_calc(kind, key, oracle=_ORACLES.get(kind, ()))
 
 

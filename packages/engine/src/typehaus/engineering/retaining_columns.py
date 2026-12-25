@@ -15,8 +15,8 @@ import math
 from collections.abc import Iterable
 from dataclasses import replace
 
+from typehaus.engineering.context import EngineeringContext
 from typehaus.engineering.item import item_id
-from typehaus.engineering.registry import EngineeringContext
 from typehaus.engineering.retaining_basis import Surcharge, _geometry
 from typehaus.engineering.tier_surcharge import TierLoad
 from typehaus.wind import ASD_WIND_FACTOR

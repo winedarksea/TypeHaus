@@ -41,6 +41,7 @@ from typing import Any
 
 from typehaus.engineering import deck_tie_anchor as anchor
 from typehaus.engineering import deck_tie_working as W  # noqa: N812
+from typehaus.engineering.context import EngineeringContext
 from typehaus.engineering.deck_edge import guard_gap
 from typehaus.engineering.deck_tie_basis import (
     DeckWind,
@@ -62,7 +63,7 @@ from typehaus.engineering.item import (
     item_id,
 )
 from typehaus.engineering.owner_bases import vertical_heel_reading
-from typehaus.engineering.registry import EngineeringContext, calc, keys, oracled_by
+from typehaus.engineering.registry import calc, keys, oracled_by
 
 KIND = "deck_tie"
 BASIS = ("the tie part's published allowables with the linear interaction its document "

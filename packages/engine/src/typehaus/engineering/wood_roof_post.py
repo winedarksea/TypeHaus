@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from typehaus.engineering import wood_roof_post_working as WRP
+from typehaus.engineering.context import EngineeringContext
 from typehaus.engineering.item import (
     EngineeringRecord,
     LimitState,
@@ -19,7 +20,7 @@ from typehaus.engineering.item import (
     item_id,
 )
 from typehaus.engineering.nds import SAWN_C, column_stability, structural_stock
-from typehaus.engineering.registry import EngineeringContext, calc, keys, oracled_by
+from typehaus.engineering.registry import calc, keys, oracled_by
 from typehaus.engineering.retaining_basis import PRESUMPTIVE_FC_PSI
 
 KIND = "wood_roof_post"

@@ -13,10 +13,10 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from typehaus.engineering import base_spring as spring
+from typehaus.engineering.context import EngineeringContext
 from typehaus.engineering.ground import column_ground_ft
 from typehaus.engineering.item import Quantity
 from typehaus.engineering.pier_basis import _Pier
-from typehaus.engineering.registry import EngineeringContext
 from typehaus.engineering.soil import (
     MOTION_AT_ALLOWABLE_BAND_IN,
     presumptive,

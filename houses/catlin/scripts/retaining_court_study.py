@@ -18,7 +18,7 @@ def main() -> None:
 
     from typehaus.analytical.retaining_court_coupled import analyse_coupled
     from typehaus.cli.retaining_court_costs import price_variants
-    from typehaus.engineering.registry import EngineeringContext
+    from typehaus.engineering.context import EngineeringContext
     from typehaus.engineering.retaining_court.comparison import REFERENCE_LAYOUT
     from typehaus.engineering.retaining_court.inputs import CourtWallTags
     from typehaus.engineering.retaining_court.model_inputs import design_input_from_model

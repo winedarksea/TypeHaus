@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from _box_plan import WOOD, box_library, box_plan, box_project, resolved
 
-from typehaus.engineering.registry import EngineeringContext
+from typehaus.engineering.context import EngineeringContext
 from typehaus.model import (
     Assembly,
     Beam,

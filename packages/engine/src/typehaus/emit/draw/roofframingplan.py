@@ -320,7 +320,7 @@ def _drift_zone(b: SceneBuilder, model: ResolvedModel, frame: RoofFrame, prefere
 
 
 def drift_shape(model: ResolvedModel, frame: RoofFrame, preferences: object) -> Polygon | None:
-    from typehaus.engineering.registry import EngineeringContext
+    from typehaus.engineering.context import EngineeringContext
     from typehaus.engineering.truss_on_beam import drift_triangle
     from typehaus.resolve.step_drift import drifts_on
 

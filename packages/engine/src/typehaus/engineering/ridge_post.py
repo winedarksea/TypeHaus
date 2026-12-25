@@ -21,6 +21,7 @@ from __future__ import annotations
 import math
 from typing import Any
 
+from typehaus.engineering.context import EngineeringContext
 from typehaus.engineering.item import (
     EngineeringRecord,
     LimitState,
@@ -30,7 +31,7 @@ from typehaus.engineering.item import (
     item_id,
 )
 from typehaus.engineering.nds import column_stability, structural_stock
-from typehaus.engineering.registry import EngineeringContext, calc, keys, oracled_by
+from typehaus.engineering.registry import calc, keys, oracled_by
 from typehaus.loads import DERIVED_AT_GROUND_SNOW_PSF, ROOF_DEAD_PSF, ROOF_SNOW_PSF
 
 KIND = "ridge_post"

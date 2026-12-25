@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from typehaus.engineering.registry import EngineeringContext
+from typehaus.engineering.context import EngineeringContext
 from typehaus.engineering.retaining_basis import _base_interface
 from typehaus.engineering.soil import presumptive
 from typehaus.engineering.srw_chart import published_refusal

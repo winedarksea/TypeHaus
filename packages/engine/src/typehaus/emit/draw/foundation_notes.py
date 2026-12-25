@@ -126,7 +126,7 @@ def _fiber_notes(model: ResolvedModel, marks: FoundationMarks) -> list[str]:
 
 def _joint_notes(model: ResolvedModel, marks: FoundationMarks) -> list[str]:
     """Control joints are the crew's layout, inside limits; steps and equipment pads are small."""
-    from typehaus.engineering.registry import EngineeringContext
+    from typehaus.engineering.context import EngineeringContext
     from typehaus.engineering.thermal_break import strut_slab
 
     slabs = [slab for slab in slabs_on_grade(model)

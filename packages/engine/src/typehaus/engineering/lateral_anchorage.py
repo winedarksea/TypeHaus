@@ -5,8 +5,8 @@ Split from ``lateral_system`` to keep that module under 500 lines.
 
 from __future__ import annotations
 
+from typehaus.engineering.context import EngineeringContext
 from typehaus.engineering.item import LimitState, Quantity
-from typehaus.engineering.registry import EngineeringContext
 from typehaus.engineering.retaining_basis import PRESUMPTIVE_FC_PSI
 
 

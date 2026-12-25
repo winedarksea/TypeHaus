@@ -20,10 +20,10 @@ import math
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
+from typehaus.engineering.context import EngineeringContext
 from typehaus.engineering.deck_tributary import deck_post_tributaries
 from typehaus.engineering.deck_tributary import delivered_to_posts as _delivered_to_posts
 from typehaus.engineering.memo import once
-from typehaus.engineering.registry import EngineeringContext
 from typehaus.engineering.soil import CONCRETE_UNIT_WEIGHT_PCF
 from typehaus.resolve.framing.tables import section_of
 

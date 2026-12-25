@@ -32,8 +32,8 @@ import math
 from dataclasses import dataclass
 from typing import Any
 
+from typehaus.engineering.context import EngineeringContext
 from typehaus.engineering.deck_edge import ON_DECK_PLAN_TOLERANCE_FT, WallGuard
-from typehaus.engineering.registry import EngineeringContext
 
 _FT = 0.3048
 #: IRC R301.5 / Table R301.5 note f — the same 200 lb ``pier_basis`` puts on a column base.

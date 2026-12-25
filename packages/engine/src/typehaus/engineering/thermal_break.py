@@ -38,6 +38,7 @@ from typehaus.engineering import thermal_break_line as line
 from typehaus.engineering import thermal_break_path as path
 from typehaus.engineering import thermal_break_sheet as sheet
 from typehaus.engineering import thermal_break_winter as winter
+from typehaus.engineering.context import EngineeringContext
 from typehaus.engineering.item import (
     EngineeringRecord,
     LimitState,
@@ -47,7 +48,7 @@ from typehaus.engineering.item import (
     declare_sheet,
     item_id,
 )
-from typehaus.engineering.registry import EngineeringContext, calc, keys, oracled_by
+from typehaus.engineering.registry import calc, keys, oracled_by
 from typehaus.engineering.retaining_system import (
     footing_shortfalls,
     loop_free_bodies,

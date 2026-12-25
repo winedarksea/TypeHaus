@@ -27,6 +27,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field, replace
 from typing import Any
 
+from typehaus.engineering.context import EngineeringContext
 from typehaus.engineering.diaphragm_basis import Distribution, distribute
 from typehaus.engineering.lateral_lines import (
     column_lines,
@@ -35,7 +36,6 @@ from typehaus.engineering.lateral_lines import (
     receiving_lines,
 )
 from typehaus.engineering.memo import once
-from typehaus.engineering.registry import EngineeringContext
 from typehaus.engineering.torsion import column_forces_lb
 
 _M_PER_FT = 0.3048

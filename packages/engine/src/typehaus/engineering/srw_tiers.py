@@ -18,7 +18,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
-from typehaus.engineering.registry import EngineeringContext
+from typehaus.engineering.context import EngineeringContext
 
 #: Two walls are designed independently only if the clear offset is >= 2 x the lower height.
 TIER_FACTOR = 2.0

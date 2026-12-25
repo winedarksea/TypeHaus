@@ -30,8 +30,8 @@ _JOINT = ((2.0, 13_128.0, 38_943.0, 9_162.0), (2.5, 13_602.0, 41_363.0, 9_774.0)
 @pytest.fixture(scope="module")
 def corner(catlin_plan, catlin_model_ro):
     from typehaus.engineering import deck_post
+    from typehaus.engineering.context import EngineeringContext
     from typehaus.engineering.pier_basis import cast_piers
-    from typehaus.engineering.registry import EngineeringContext
 
     model = catlin_model_ro
     ctx = EngineeringContext(plan=catlin_plan, model=model, soil_class="GM")
@@ -72,8 +72,8 @@ def test_the_wall_top_joint_at_each_cover(
         catlin_plan, cover, comp, phi_bn, pull,
         catlin_model_ro) -> None:
     from typehaus.engineering import column_support
+    from typehaus.engineering.context import EngineeringContext
     from typehaus.engineering.pier_basis import cast_piers
-    from typehaus.engineering.registry import EngineeringContext
 
     model = catlin_model_ro
     ctx = EngineeringContext(plan=catlin_plan, model=model, soil_class="GM")

@@ -33,6 +33,7 @@ from typehaus.engineering import retaining_system_cases as cases
 from typehaus.engineering import retaining_system_rows as rows
 from typehaus.engineering import retaining_system_staged as staged
 from typehaus.engineering import retaining_system_working as W
+from typehaus.engineering.context import EngineeringContext
 from typehaus.engineering.house_bases import structural_input
 from typehaus.engineering.item import (
     EngineeringRecord,
@@ -44,12 +45,7 @@ from typehaus.engineering.item import (
     item_id,
 )
 from typehaus.engineering.memo import once
-from typehaus.engineering.registry import (
-    EngineeringContext,
-    calc,
-    keys,
-    oracled_by,
-)
+from typehaus.engineering.registry import calc, keys, oracled_by
 from typehaus.engineering.retaining_basis import (
     BASIS,
     REQUIRED_FS,

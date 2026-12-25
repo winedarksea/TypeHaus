@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from typehaus.engineering.registry import EngineeringContext
+from typehaus.engineering.context import EngineeringContext
 
 #: Walls this close in plan are joined: a tee's branch stops at the through wall's face.
 _JOINED_M = 0.1

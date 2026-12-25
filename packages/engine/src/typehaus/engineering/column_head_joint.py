@@ -41,6 +41,7 @@ from typehaus.engineering.column_head_geometry import (
     seat_centroid,
 )
 from typehaus.engineering.column_head_uplift import UpliftBuild
+from typehaus.engineering.context import EngineeringContext
 from typehaus.engineering.item import (
     EngineeringRecord,
     LimitState,
@@ -50,7 +51,7 @@ from typehaus.engineering.item import (
     declare_sheet,
     item_id,
 )
-from typehaus.engineering.registry import EngineeringContext, calc, keys, oracled_by
+from typehaus.engineering.registry import calc, keys, oracled_by
 
 KIND = "column_head_joint"
 BASIS = ("ACI 318-19 §22.5, §22.7.4, §22.8.3, Table R6.2.5; the head connector's published "

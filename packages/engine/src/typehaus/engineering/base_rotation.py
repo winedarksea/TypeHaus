@@ -38,6 +38,7 @@ from dataclasses import dataclass
 from typehaus.engineering import base_rotation_working as W
 from typehaus.engineering import base_spring as spring
 from typehaus.engineering.base_supports import PoleBase, WallBase, measured
+from typehaus.engineering.context import EngineeringContext
 from typehaus.engineering.item import (
     EngineeringRecord,
     LimitState,
@@ -48,7 +49,7 @@ from typehaus.engineering.item import (
     item_id,
 )
 from typehaus.engineering.pier_basis import _Pier, cast_piers
-from typehaus.engineering.registry import EngineeringContext, calc, keys, oracled_by
+from typehaus.engineering.registry import calc, keys, oracled_by
 from typehaus.engineering.soil import (
     MOTION_AT_ALLOWABLE_BAND_IN,
     MOTION_AT_ALLOWABLE_SENSITIVITY_IN,

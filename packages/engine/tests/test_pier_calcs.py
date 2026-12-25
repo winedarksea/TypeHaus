@@ -635,8 +635,8 @@ def test_the_deck_tributary_rule_is_single_sourced(catlin_model, catlin_plan) ->
     from _helpers import check_context
 
     from typehaus.checks.structural.deck import _decks, _tributaries_ft2
+    from typehaus.engineering.context import EngineeringContext
     from typehaus.engineering.pier_basis import _deck_tributaries
-    from typehaus.engineering.registry import EngineeringContext
 
     mine = _deck_tributaries(EngineeringContext(plan=catlin_plan, model=catlin_model))
 
@@ -1340,8 +1340,8 @@ def test_a_wall_on_a_beam_is_a_line_load_and_reaches_the_piers_under_it(catlin_m
     piers that actually carry the load with nothing, which is the failure this whole
     mechanism exists to correct.
     """
+    from typehaus.engineering.context import EngineeringContext
     from typehaus.engineering.pier_basis import cast_piers, wall_line_loads
-    from typehaus.engineering.registry import EngineeringContext
     from typehaus.resolve.assembly_weight import wall_line_plf
 
     model = catlin_model
@@ -1384,7 +1384,7 @@ def test_a_wall_that_states_no_weight_accounts_nothing(catlin_model,
     naming it, rather than quietly carrying a wall short one layer.
     """
     from typehaus.engineering import pier_basis
-    from typehaus.engineering.registry import EngineeringContext
+    from typehaus.engineering.context import EngineeringContext
 
     ctx = EngineeringContext(plan=catlin_plan, model=catlin_model, soil_class="GM")
     monkeypatch.setattr(pier_basis, "wall_line_loads", lambda _c: ({}, set()))

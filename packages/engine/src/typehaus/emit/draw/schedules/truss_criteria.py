@@ -62,7 +62,7 @@ def ordered_floor_trusses(model: ResolvedModel) -> list:
 
 
 def _context(model: ResolvedModel, preferences: object) -> Any:
-    from typehaus.engineering.registry import EngineeringContext
+    from typehaus.engineering.context import EngineeringContext
 
     return EngineeringContext(plan=model.plan, model=model, preferences=preferences)
 

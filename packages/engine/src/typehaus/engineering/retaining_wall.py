@@ -29,6 +29,7 @@ from dataclasses import replace
 
 from typehaus.engineering import retaining_sheet
 from typehaus.engineering import retaining_working as W
+from typehaus.engineering.context import EngineeringContext
 from typehaus.engineering.item import (
     EngineeringRecord,
     LimitState,
@@ -38,12 +39,7 @@ from typehaus.engineering.item import (
     declare_sheet,
     item_id,
 )
-from typehaus.engineering.registry import (
-    EngineeringContext,
-    calc,
-    keys,
-    oracled_by,
-)
+from typehaus.engineering.registry import calc, keys, oracled_by
 from typehaus.engineering.retaining_basis import (
     BASIS,
     REQUIRED_FS,

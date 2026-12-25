@@ -22,6 +22,7 @@ from __future__ import annotations
 from typing import Any
 
 from typehaus.engineering import glulam_beam_working as W
+from typehaus.engineering.context import EngineeringContext
 from typehaus.engineering.deck_tributary import beam_tributary_ft as _beam_tributary_ft
 from typehaus.engineering.deck_tributary import cantilevers_m
 from typehaus.engineering.deck_tributary import joist_span_ft as _joist_span_ft
@@ -44,7 +45,7 @@ from typehaus.engineering.item import (
     declare_sheet,
     item_id,
 )
-from typehaus.engineering.registry import EngineeringContext, calc, keys, oracled_by
+from typehaus.engineering.registry import calc, keys, oracled_by
 
 KIND = "glulam_beam"
 

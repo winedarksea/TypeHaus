@@ -9,8 +9,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
+from typehaus.engineering.context import EngineeringContext
 from typehaus.engineering.item import Step, num
-from typehaus.engineering.registry import EngineeringContext
 
 
 @dataclass(frozen=True)

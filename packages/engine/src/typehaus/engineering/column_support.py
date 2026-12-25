@@ -34,6 +34,7 @@ from typehaus.engineering.column_support_stem import (
     stem_rows,
 )
 from typehaus.engineering.column_support_working import CaseParams, Couple
+from typehaus.engineering.context import EngineeringContext
 from typehaus.engineering.item import (
     EngineeringRecord,
     LimitState,
@@ -45,7 +46,7 @@ from typehaus.engineering.item import (
     item_id,
 )
 from typehaus.engineering.pier_basis import _Pier, cast_piers
-from typehaus.engineering.registry import EngineeringContext, calc, keys, oracled_by
+from typehaus.engineering.registry import calc, keys, oracled_by
 from typehaus.engineering.retaining_basis import _BAR, PRESUMPTIVE_FC_PSI, REINFORCEMENT_FY_PSI
 from typehaus.wind import ASD_WIND_FACTOR
 
