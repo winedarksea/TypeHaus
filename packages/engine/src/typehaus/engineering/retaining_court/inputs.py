@@ -132,7 +132,7 @@ class CourtDesignInput:
 #: hand — the report's standalone path and the load benchmarks in
 #: ``tests/test_retaining_court_study.py``. **The model supersedes it**:
 #: ``model_inputs.design_input_from_model`` reads the yard from the site's own grade spots,
-#: and that is the path ``haus retaining-court-study`` takes. If the two ever disagree,
+#: and that is the path the study script (houses/catlin/scripts) takes. If the two ever disagree,
 #: ``tests/test_retaining_court_study.py`` says so and the model is right.
 CATLIN_ORDINARY_RETAINED_HEIGHT_FT = 5.786458333333333
 
