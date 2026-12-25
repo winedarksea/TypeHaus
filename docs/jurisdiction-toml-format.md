@@ -26,8 +26,8 @@ code_refs = ["River City Code 12.4"]
 |---|---|
 | top | `extends`, `name`; both required |
 | `[values]` | `effective_date`, `frost_depth_in`, `soil_bearing_psf`, `soil_class`, `seismic_design_category`, `weathering`, `ice_barrier`, `seal_certification`, `deferral_rule` |
-| `[climate]` | `ceiling_r`, `floor_r`, `basement_wall_r`, `slab_r`, `window_u_max`, `door_u_max`; all six when the place it extends has no climate table |
-| `[[permit_items]]` | `label` and `check_ids` required; `code_refs`; `blocking = false` prints the line without holding up the print; `when_found = true` leaves the line out where its checks find nothing to grade |
+| `[climate]` | `ceiling_r`, `floor_r`, `basement_wall_r`, `slab_r`, `window_u_max`, `door_u_max`; all six when the place it extends has no climate table. Also `zone`, `neighbour_zone`, `wall_u_max`, `ach50_max`, and the `code` and `table` the sheets cite |
+| `[[permit_items]]` | `label` and `check_ids` required; `code_refs`; `blocking = false` prints the line without holding up the print; `when_found = true` leaves the line out where its checks find nothing to grade; `plain`, the line in a homeowner's words; `closed_by`, who settles it and when |
 
 The file is refused, by name and key, when it holds an unknown key, a wrong type, a shipped place's
 name, a second line with a label the checklist already has, or a check id no check has. `name` and
@@ -39,7 +39,7 @@ read from one edition of each code. `--profile` still picks a shipped place for 
 
 | The value | Belongs in |
 |---|---|
-| What a state adopts or states: code editions, climate table, seismic category, statewide wind speed and its rule, the deck-load rule, weathering, regional frost depth, presumptive soil, citations, notice times, the seal's wording, the deferral rule, the checklist, the inspections | the state's folder in `typehaus/jurisdictions/`, as fields of its `JurisdictionProfile` |
+| What a state adopts or states: code books and editions, local rules by subject, the one-call law, its own forms, climate table, seismic category, statewide wind speed and its rule, the deck-load rule, weathering, regional frost depth, presumptive soil, citations, notice times, the seal's wording, the deferral rule, the checklist, the inspections | the state's folder in `typehaus/jurisdictions/`, as fields of its `JurisdictionProfile` |
 | What a city adds: lot limits (setbacks, coverage, height, paving), its own checklist lines, a frost depth it sets by ordinance | the city's file in `typehaus/jurisdictions/`, which extends the state's profile |
 | The same, for a place the engine does not ship | `houses/<name>/jurisdiction.toml` |
 | A fact about one lot: survey, zoning district, snow load, wind speed, exposure and topography, soil report, frost depth, true north, utilities | `Site`, in `plan/site.py` |
