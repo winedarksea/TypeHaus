@@ -44,6 +44,8 @@ from __future__ import annotations
 
 import ast
 import pathlib
+import subprocess
+import sys
 from functools import cache
 
 import pytest
@@ -265,3 +267,13 @@ def test_the_promoted_hardware_modules_are_where_they_say_they_are(module: str) 
              "plan_geometry": "plan_geometry"}[module]
     assert not (_SRC / "takeoff" / f"{stale}.py").exists(), (
         f"takeoff/{stale}.py is back — import typehaus.hardware.{module} instead")
+
+
+def test_a_plane_geometry_helper_does_not_load_the_resolver() -> None:
+    """``resolve/__init__`` and ``joints/__init__`` run before any submodule: eager there, a
+    lower layer borrowing one helper would import the whole pipeline and close a cycle."""
+    code = ("import sys, typehaus.resolve.overlay, typehaus.joints.model;"
+            "print([m for m in ('typehaus.resolve.pipeline', 'typehaus.resolve.model',"
+            " 'typehaus.joints.derive') if m in sys.modules])")
+    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True)
+    assert out.stdout.strip() == "[]"

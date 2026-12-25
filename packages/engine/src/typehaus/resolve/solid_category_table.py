@@ -7,7 +7,7 @@ the IFC export stayed byte-identical, and each one is now a one-field fix.
 
 from __future__ import annotations
 
-from typehaus.resolve.solid_categories import SolidCategory as C
+from typehaus.resolve.solid_category_row import SolidCategory as C
 
 _FOOTING = "IfcFooting"  # the former fallback; see the module docstring
 _COVER = "IfcCovering"
