@@ -34,6 +34,7 @@ from typehaus.model import (
     Occupancy,
     PlanModel,
     Room,
+    degF,
     ft,
     inch,
     pt,
