@@ -1,9 +1,8 @@
 """Wall backing: is there anything behind the thing that hangs on the wall?
 
-Three checks, and the split is the usual one — a ref that resolves to nothing is an ERROR,
-because a typo must not silently delete a band; whether a band *covers* what hangs in front
-of it, and whether its ends reach anything to nail to, are ADVISORY, because outside one case
-no residential code requires backing at all.
+Three checks: a ref that resolves to nothing is an ERROR, because a typo must not silently
+delete a band; whether a band *covers* what hangs in front of it, and whether its ends reach
+anything to nail to, are ADVISORY, because outside one case no code requires backing at all.
 
 **What the code actually says.** A handrail or guard carries IRC **Table R301.5**'s 200 lb
 concentrated load applied in any direction at any point along the top — adopted by Minnesota
@@ -13,9 +12,9 @@ behind it: ADA does not reach a private residence, the IRC sets no grab-bar load
 250 lb figure people quote is IBC 1607.7, whose one-and-two-family exception drops it back to
 the 200 lb handrail case. The best-written spec worth borrowing is California's CRC
 R328.1.1 — 2x8 nominal minimum, 32" to 39-1/4" above the floor, flush with the framing — and
-borrowing it is a house's decision, not this engine's.
-
-So the verdict here is ADVISORY and the message says whose number it is, not the code's.
+borrowing it is a house's decision, not this engine's. So an unbacked body is a recommendation
+in the house's name, except a machine or an electrical enclosure, a FAIL: its maker requires a
+solid fixing.
 
 **This check grades coverage, not capacity.** Whether a 3/4" plywood band carries a grab bar
 is an engineering question and belongs to a named register item (#65), not to a check that
@@ -239,7 +238,8 @@ def wall_backing_present(ctx: CheckContext) -> list[Finding]:
                 f"{body.tag} screws up into {cabinet}, which its top meets, not to {wall.tag}",
                 (*tags, cabinet)))
         else:
-            out.append(recommendation(
+            grade = defect if isinstance(body, (Equipment, ElectricalDevice)) else recommendation
+            out.append(grade(
                 "advisory.wall_backing_present",
                 f"{body.tag} hangs at {low / M_PER_IN:.0f}\" on {wall.tag} with no backing "
                 f"band behind it. Nothing in the IRC requires one; this is the irreversible "
