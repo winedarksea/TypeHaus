@@ -16,7 +16,6 @@ from shapely.geometry import Polygon
 from typehaus.checks.building_science.condensation_verdict import (
     EnvelopeVerdict,
     assess_layers,
-    r806_5_deferral_message,
 )
 from typehaus.checks.building_science.glaser import (  # re-exported: card/CLI/server import here
     CondensationAnalysis,
@@ -387,19 +386,6 @@ def _screen_finding(analysis: CondensationAnalysis, boundary: str) -> Finding:
                  f"{tightest.margin_pa:.0f} Pa below saturation"),
         element_tags=(analysis.assembly_tag,), result=Result.PASS,
     )
-
-
-def _r806_5_deferral(ctx: CheckContext, surface: EnvelopeSurface) -> Finding | None:
-    """The gate finding for a roof R806.5 hands to a code criterion instead — or None.
-
-    The rule is :func:`.condensation_verdict.r806_5_deferral_message`'s; this wraps it.
-    """
-    message = r806_5_deferral_message(
-        surface.layers, ctx.plan.library.resolve_assembly(surface.assembly_tag),
-        ctx.plan.library, is_roof=surface.is_roof, zone=climate_zone(ctx.profile))
-    if message is None:
-        return None
-    return not_applicable(CHECK_ID, message, (surface.assembly_tag,), code="R806.5")
 
 
 @check(Tier.BUILDING_SCIENCE, CHECK_ID)

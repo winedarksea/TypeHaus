@@ -469,7 +469,7 @@ def test_catlin_roof_answers_its_condensation_criterion_and_carries_the_r(
 
     So the gate must report NOT_APPLICABLE *naming the check that owns the verdict*, and
     that check must PASS. Either half alone would be a hole: an N/A with nothing behind it
-    is a silent pass, and the guard in ``condensation._r806_5_deferral`` is that it defers
+    is a silent pass, and the guard in ``r806_5_deferral_message`` is that it defers
     ONLY where the code check itself passes.
     """
     from typehaus.analysis import assembly_r_value
