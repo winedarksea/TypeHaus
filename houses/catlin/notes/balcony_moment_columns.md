@@ -136,8 +136,8 @@ beneath this structure, not from the site grade nine feet higher — the conserv
 and the physical one.
 
 **That ground has now moved twice, and on 2026-09-05 it came back up.**
-`balcony_wind.ground_below_ft` takes the lowest of the site's spot elevations, and the two
-over the court govern it. They read -9'-4" (stale by 1 7/16") until 2026-09-03, then
+`engineering/ground.ground_below_ft` takes the lowest ground under or beside the deck, and the
+court's floor governs it. They read -9'-4" (stale by 1 7/16") until 2026-09-03, then
 -9'-8 11/16" when the court fell 7 1/4" for the flood step at `D-B-SUNKEN`, and now
 **-9'-1 7/16"**: `court_step_down_in` went back to 0 and the court is flush with the
 basement floor plane again, so the whole court is one surface with a single riser at the

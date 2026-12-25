@@ -589,6 +589,22 @@ det 4,651.4`; `u0 = (1,205.63 + 192.901 x 9.11458)/(14,000 x 4,651.4) x 12 = 5.4
 = **0.80**, OK (was 0.81). The garden rows move in their fourth figure (R 6.609 → 6.556 front).
 
 
+## Addendum 2026-12-25 — the pole starts at the ground beside its pad
+
+`entry_column_base_fixity.md` §10: `PT-BW-RE` stands in 8.1667' with its head 9.2813' up, `PT-BW-RNE` in
+7.8333' with its head 9.6146' up (both were 8.3333' and 9.1146'). §10's presumed n_h, 14,000 lb/ft^4 on
+b = 1 ft, by the rigid-pile closed form, `tip = [18/D^2 + 48 h/D^3 + 36 h^2/D^4] / n_h`:
+
+```
+RE    (0.2699 + 0.8179 + 0.6972) / 13,997 x 12 = 1.5303e-3 in    k_th 197.375^2 / 1.5303e-3 = 2.5457e7
+      R 4.2037;  Pc 68,666 / (1 + 3/4.2037) = 40,070;  d 1/(1 - 7,522.07/30,052) = 1.3339   increment 0.334/0.40 = 0.835
+RNE   (0.2934 + 0.9601 + 0.8839) / 13,997 x 12 = 1.8324e-3 in    k_th 2.1260e7
+      R 3.5107;  Pc 37,026;  d 1/(1 - 7,522.07/27,769) = 1.3715                              increment 0.372/0.40 = 0.929
+```
+
+The code-anchored band (§3, stepped to the pad's width), from ΣH and ΣM on the pressure `n_h z b (u0 - th z)`
+summed over the depth by a script outside the engine: RE 1.3117 / 2.0504, RNE 1.3291 / 2.2336.
+
 ## The screen's weight
 
 The screen weighs 37.57 plf and each west chord receives 162.99 lb: `north_entry_piers.md` §2a. At that load the

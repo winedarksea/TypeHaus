@@ -23,22 +23,19 @@ from __future__ import annotations
 
 from typing import Any
 
+from typehaus.engineering.ground import column_ground_ft
+
 #: ACI 318-19 §2.3 / §14.3.3.1 plain-concrete pedestal definition, a conservative proxy only.
 PEDESTAL_RATIO = 3.0
 
 
-def grade_ft(ctx: Any) -> float | None:
-    grade = getattr(getattr(ctx.plan.project, "site", None), "grade", None)
-    return None if grade is None else float(grade.inches) / 12.0
-
-
 def exposed_ft(ctx: Any, tag: str) -> float | None:
-    """Pier top above ``Site.grade``, ft (0 if the top is buried); ``None`` if unresolved."""
+    """Pier top above the lowest ground beside it, ft (0 if buried); ``None`` if unresolved."""
     solid = ctx.model.by_tag(tag)
-    grade = grade_ft(ctx)
-    if solid is None or grade is None:
+    ground = column_ground_ft(ctx, tag)
+    if solid is None or ground is None:
         return None
-    return max(solid.z1_m / 0.3048 - grade, 0.0)
+    return max(solid.z1_m / 0.3048 - ground[0], 0.0)
 
 
 def is_footing_pier(ctx: Any, pier: Any) -> bool:

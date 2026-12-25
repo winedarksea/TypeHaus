@@ -13,6 +13,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from typehaus.engineering import base_spring as spring
+from typehaus.engineering.ground import column_ground_ft
 from typehaus.engineering.item import Quantity
 from typehaus.engineering.pier_basis import _Pier
 from typehaus.engineering.registry import EngineeringContext
@@ -64,13 +65,13 @@ class PoleBase:
         pad = ctx.plan.by_tag(getattr(post, "supported_by", "") or "")
         soil = presumptive(getattr(ctx, "soil_class", None),
                            basis=getattr(ctx, "soil_basis", None))
-        grade = getattr(getattr(ctx.plan.project, "site", None), "grade", None)
+        ground = column_ground_ft(ctx, pier.tag)
         bottom = getattr(pad, "bottom_elevation", None)
         thick = getattr(pad, "thickness", None) or getattr(pad, "depth", None)
         extents = pad_extents_ft(pad)
         missing = tuple(t for ok, t in (
             (soil is not None, "a declared soil class (Site/profile soil_class)"),
-            (grade is not None, "Site.grade — the pole is measured from it"),
+            (ground is not None, "Site.grade — the pole is measured from it"),
             (bottom is not None and thick is not None,
              "a bottom elevation and thickness on the pad this column stands on"),
             (extents is not None, "a resolvable plan outline on that pad"),
@@ -78,15 +79,16 @@ class PoleBase:
         tags = tuple(t for t in (pier.tag, getattr(pad, "tag", None)) if t)
         if missing:
             return cls(tags, (), (), 0.0, 0.0, None, missing, ())
-        grade_ft = float(grade.inches) / 12.0
+        grade_ft, grade_source = ground
         bottom_ft = float(bottom.inches) / 12.0
         shaft = grade_ft - (bottom_ft + float(thick.inches) / 12.0)
         total = grade_ft - bottom_ft
         if shaft <= 0.0:
-            # Grade at or below the pad top: no buried shaft for the soil to hold, and the
+            # Ground at or below the pad top: no buried shaft for the soil to hold, and the
             # 2x2 pole solve has no profile to integrate. Name it; never grade a guess.
             return cls(tags, (), (), 0.0, 0.0, None,
-                       (f"a buried shaft — Site.grade stands {-shaft:.2f}' below the pad top",),
+                       (f"a buried shaft — the lowest ground beside it ({grade_source}) stands "
+                        f"{-shaft:.2f}' below the pad top",),
                        ())
         b = pier.diameter_in / 12.0
         normal = {"x": extents[1], "y": extents[0]}.get(pier.base_axis or "", min(extents))

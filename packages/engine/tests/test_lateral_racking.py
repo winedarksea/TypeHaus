@@ -30,8 +30,7 @@ from typehaus.quantities import ft, inch, pt
 _SILENT_SITE = SimpleNamespace(design_wind_speed_mph=None, wind_exposure=None,
                                risk_category=None, grade=ft(-2, -10), spot_elevations=())
 _CATLIN_SITE = SimpleNamespace(design_wind_speed_mph=115.0, wind_exposure="B",
-                               risk_category="II", grade=ft(-2, -10),
-                               spot_elevations=(SimpleNamespace(elevation=ft(-9, -4)),))
+                               risk_category="II", grade=ft(-9, -4), spot_elevations=())
 
 
 def _brace(tag="KB-T-1", axis="y", connector="KBS1Z", spec=None) -> KneeBrace:
@@ -56,12 +55,9 @@ def _fascia() -> Fascia:
 
 def _ctx(elements, site=_CATLIN_SITE) -> SimpleNamespace:
     by_tag = {e.tag: e for e in elements}
-    return SimpleNamespace(
-        plan=SimpleNamespace(
-            project=SimpleNamespace(site=site),
-            all_elements=lambda: iter(elements),
-            by_tag=by_tag.get),
-        model=SimpleNamespace())
+    plan = SimpleNamespace(project=SimpleNamespace(site=site),
+                           all_elements=lambda: iter(elements), by_tag=by_tag.get)
+    return SimpleNamespace(plan=plan, model=SimpleNamespace(plan=plan, solids=(), rooms=()))
 
 
 def _of(findings, tag):

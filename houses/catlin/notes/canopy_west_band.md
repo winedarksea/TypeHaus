@@ -608,6 +608,25 @@ east 87.96 lb (0.195); the couple into RF-GARAGE 2,064.35 / 24 = 86.01 lb: W-G-W
 
 **The panel (§4a)** is the 7/16" ZIP's own row, 490 plf ASD, 0.388.
 
+## 11. 2026-12-25 amendment: p = 15.183 psf
+
+The wind height is taken from the ground at the canopy (`canopy_garage_diaphragm.md` §13), so p 16.6622 -> 15.183 psf
+and, with the 11-23 jackets, V = 958.34 lb. Rows linear in V (§3-§4, §6) take the new V; §5's are worked here.
+
+```
+§3b  P = 0.71808 x 958.34 = 688.16 lb       h = 958.34 / 2 = 479.17 lb       v = 0.51538 x 958.34 = 493.91 lb
+     slat end 688.16 / 1,042.27 = 0.660     centre post ties 479.17 x 1.929193/2.09375 = 441.51 lb (0.318)
+§3g  lateral 958.34/8 = 119.79, withdrawal 493.91/4 = 123.48, resultant 172.04 lb
+§4a  958.34 / 5.4375 = 176.25 plf (0.360)
+uplift      40 x (15.183 - 6.0) = 367.31 lb
+chord head  367.31 + 958.34 x 0.989583 / 4.979167 = 367.31 + 190.47 = 557.78 lb
+plate load  120.93 x 0.91121 = 110.20 lb
+base along  479.17 x 2.218750 / 7.692917 = 138.20 lb   (north_entry_piers.md §10q takes it into the landing)
+```
+
+West heads 0.793 -> **0.707**, west column 0.543 -> 0.515, bases 0.403 / 0.394 -> 0.357 / 0.349; east heads
+0.339 -> 0.293, bases 0.294 / 0.235 -> 0.258 / 0.204.
+
 ## Sources
 
 AWC SDPWS-2015 Table 4.3A, §4.2.5.2, §4.3.4; NDS 2018 §3.7, §3.10.3, §12.3.1, §12.4.1 and Supplement Tables 4B, 4D,

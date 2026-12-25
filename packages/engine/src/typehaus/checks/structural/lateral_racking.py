@@ -56,10 +56,10 @@ from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.checks.structural.braced_structures import BracedStructure, braced_structures
 from typehaus.engineering.balcony_wind import (
     Demand,
-    ground_below_ft,
     nearest,
     solid_bands,
 )
+from typehaus.engineering.ground import ground_below_ft, ring_about_m
 from typehaus.engineering.item import item_id
 from typehaus.findings import Finding, Result, not_applicable
 from typehaus.hardware.catalog import ROLE_KNEE_BRACE, allowable_for_model
@@ -162,7 +162,8 @@ def _grade_structure(ctx: CheckContext, structure: BracedStructure, posts,
                      basis) -> list[Finding]:
     """One braced structure on its own fascia, guard, height and braces."""
     braces = structure.braces
-    ground_ft = ground_below_ft(ctx.plan)
+    ground_ft, _ = ground_below_ft(ctx.model, ring_about_m(
+        [b.position.xy_m for b in braces]))
     fascia = nearest(ctx.plan, braces, Fascia)
     guard = nearest(ctx.plan, braces, Railing)
     # h is the height to the top of the whole appurtenance (§29.3 evaluates q at h). The

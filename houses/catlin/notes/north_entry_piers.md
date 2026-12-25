@@ -720,6 +720,14 @@ x d/3 (Table 1806.2 class 4, GM, presumptive); no §1806.3.4 doubling; the pad i
     PNE: shaft grade -2.833' to pad top -6.333' = 3.50'   d/c 2.59/3.50 = 0.74
 
 Graded in `structural.column_base` (`checks/structural/deck_piers.py`), PRESCRIPTIVE.
+**2026-12-25: the ground beside each pad** (`entry_column_base_fixity.md` §10), PE -3.000', PNE
+-3.333', and p 15.183 psf (`canopy_garage_diaphragm.md` §13), post half-drag 29.31 lb:
+
+    PE : exposed 0.1667 + 3.000 = 3.167'; drag 15.183 x 1.1667 x 3.167 = 56.09; P 85.40 lb
+         M = 29.31 x 3.167 + 56.09 x 1.583 = 181.6 lb-ft; h 2.127'; d 2.56 vs 8.953 - 3.000 = 5.95'  0.43
+    PNE: exposed 3.500' = 3.00 diameters of 14", at the pedestal limit; drag 62.00; P 91.30 lb
+         M = 29.31 x 3.5 + 62.00 x 1.75 = 211.1 lb-ft; h 2.312'; d 2.67 vs 6.333 - 3.333 = 3.00'     0.89
+
 **Bond breaker:** the top 42" of all six shafts are wrapped (two layers 6-mil poly, or a slip
 sleeve), closing §7's adfreeze and skin-friction items by detail (AN-BW-STRUCTURE).
 
@@ -841,17 +849,17 @@ Geometry, off the resolved roof (`RF-BW-CANOPY`, gable, ridge north-south, 4:12)
 | footprint | 26'-8" east-west x 6'-0" north-south, overhangs included | |
 | eave / ridge | resolved | +7.951' / +12.396' |
 | rise | 13.333' x 4/12 | 4.444' |
-| q_h datum | `balcony_wind.ground_below_ft`, the site's LOWEST spot | -9.12' |
+| q_h datum | the site's LOWEST spot (superseded 2026-12-25, below) | -9.12' |
 | z | 12.396 + 9.12 | 21.52' |
 | q_h | ASCE 7-16 Sec 26.10, V_ult 115, Exp B, RC II | 18.335 psf |
 | ASD pressure | 0.6 x 18.335 x 0.85 (G) x 1.80 (C_f) | **16.831 psf** |
 
-> **The q_h datum is the sunken garden court, half a house away and nine feet down, and
-> that is deliberate over-reading rather than a bug.** `ground_below_ft` takes the whole
-> site's minimum spot elevation. Against the canopy's own grade at -2'-10" it makes `z`
-> 21.5' instead of 10.8' and `q_h` 18.3 psf instead of about 16.4 — **12% conservative**, in
-> the one direction a demand may err. Exposed SHAFT length does not use it: that reads
-> `Site.grade`, because "how much column stands in the wind" has no safe direction.
+> **2026-12-25: both lengths run from the lowest ground beside the member**
+> (`engineering/ground.py`). The table above took the whole site's lowest spot, the court floor
+> on the other side of the house, for `z`, and `Site.grade` for the exposed shaft. Now `z` is from
+> the lowest ground beside the roof's footprint and the shaft from the lowest beside its own pad.
+> At the canopy that is -3'-4": z 14.98', the 15' floor, p 15.183 psf
+> (`canopy_garage_diaphragm.md` §13). The tables below keep the cast variant as first worked.
 
 Solid bands, per plan direction:
 
@@ -1373,6 +1381,12 @@ the HL43's E-W 0.574 is an OWNER-ACCEPTED reading OUTSIDE the published conditio
 figure's F1 bears along the grain, here the garage leg's lags bear across a vertical stud's
 grain, and that bearing may be materially lower than the row. ESR-2330 §4.1 scopes the
 DTT2 to dry interior service; the catalog sells it for deck lateral ties and it is graded wet.
+
+**10q. 2026-12-25: the canopy's share at p 15.183 psf** (`canopy_garage_diaphragm.md` §13). The
+panel share is 958.34 lb and the band push base share 138.20; the landing's own 90.35 lb was
+already on the 15' height floor. ΣFy 1,186.89; M = 958.34 (6.036458 - 7.877604) + 4.24 +
+138.20 (6.265625 - 7.877604) = -1,982.98; strap 593.45 + 1,982.98 x 1.841146 / 6.779637 =
+**1,131.97 lb / 1,414.0 = 0.801**, still governing. E-W and guard rows do not move.
 
 **The screen's chords carry no N-S.** The canopy's screen share runs SB-BW-BAND → top plate →
 MSTA49Z → W-G-W; `lateral_band._strapped_out` drops the chord overturning, base shear,

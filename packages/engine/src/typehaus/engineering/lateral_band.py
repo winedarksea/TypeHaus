@@ -372,19 +372,20 @@ def _pullout_rows(ctx, bases, piers, tension, states, missing) -> None:
     """Each chord's pier against the full chord tension, at ASCE 7-16 §2.4.1's 0.6D.
 
     Decision 15 (review C-1). Held down by the shaft, the doweled pad, the soil prism standing
-    on the pad's projection (grade to pad top, the low end of the unit-weight band), and the
-    post and wall dead the pier carries; never the roof or deck dead (the net roof uplift in
-    the tension already spends the roof's 0.6D). ``north_entry_piers.md`` §6d.
+    on the pad's projection (the lowest ground beside it to the pad top, the low end of the
+    unit-weight band), and the post and wall dead the pier carries; never the roof or deck dead
+    (the net roof uplift in the tension already spends the roof's 0.6D).
+    ``north_entry_piers.md`` §6d.
     """
-    from typehaus.engineering.footing_pier import grade_ft
+    from typehaus.engineering.ground import column_ground_ft
     from typehaus.engineering.soil import CONCRETE_UNIT_WEIGHT_PCF
     from typehaus.model.structure import Pad
 
-    grade = grade_ft(ctx)
     for tag in sorted({t for b in bases for t in b.connects if t in piers}):
         pier = piers[tag]
         pad = ctx.plan.by_tag(getattr(ctx.plan.by_tag(tag), "supported_by", "") or "")
-        if grade is None or not isinstance(pad, Pad) or pad.bottom_elevation is None:
+        ground = column_ground_ft(ctx, tag)
+        if ground is None or not isinstance(pad, Pad) or pad.bottom_elevation is None:
             missing.append(f"the pad under {tag} and Site.grade, for its pull-out row")
             continue
         area = _pad_area_ft2(pad)
@@ -392,14 +393,14 @@ def _pullout_rows(ctx, bases, piers, tension, states, missing) -> None:
         top = pad.bottom_elevation.inches / 12.0 + thick
         shaft_ft2 = pier.gross_area_in2 / 144.0
         pad_lb = area * thick * CONCRETE_UNIT_WEIGHT_PCF
-        prism_lb = max(area - shaft_ft2, 0.0) * max(grade - top, 0.0) * _PRISM_PCF
+        prism_lb = max(area - shaft_ft2, 0.0) * max(ground[0] - top, 0.0) * _PRISM_PCF
         held = pier.self_weight_lb + pad_lb + prism_lb + pier.carried_dead_lb \
             + pier.wall_dead_lb
         states.append(LimitState(
             f"{tag} pier pull-out under the tension chord", tension, 0.6 * held, "lb",
             f"0.6 x (shaft {pier.self_weight_lb:,.0f} + doweled pad {pad.tag} "
             f"{area:.2f} ft2 x {thick * 12:.0f}\" {pad_lb:,.0f} + soil over the pad "
-            f"{grade - top:.2f}' at {_PRISM_PCF:.0f} pcf {prism_lb:,.0f} + post "
+            f"{ground[0] - top:.2f}' at {_PRISM_PCF:.0f} pcf {prism_lb:,.0f} + post "
             f"{pier.carried_dead_lb:,.0f} + wall {pier.wall_dead_lb:,.0f}) lb, ASCE 7-16 "
             f"§2.4.1 0.6D + 0.6W; no deck or roof dead credited", **BW.cw(BW.NET_UPLIFT),
             working=BW.pullout(tension, pier.self_weight_lb, pad_lb, prism_lb,

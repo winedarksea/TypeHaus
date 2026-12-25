@@ -74,6 +74,7 @@ from __future__ import annotations
 
 import dataclasses
 
+from typehaus.engineering.ground import column_ground_ft
 from typehaus.engineering.item import (
     EngineeringRecord,
     LimitState,
@@ -179,11 +180,6 @@ def _pole_claim(ctx: EngineeringContext, pier: _Pier) -> tuple[str | None, str |
     return str(raw).strip(), None
 
 
-def _grade_ft(ctx: EngineeringContext) -> float | None:
-    grade = getattr(getattr(ctx.plan.project, "site", None), "grade", None)
-    return None if grade is None else float(grade.inches) / 12.0
-
-
 def _pad_of(ctx: EngineeringContext, pier: _Pier):  # type: ignore[no-untyped-def]
     """The ``Pad`` or ``Footing`` this column stands on, or ``None``."""
     from typehaus.model.structure import Footing, Pad
@@ -239,13 +235,13 @@ def _one(ctx: EngineeringContext, pier: _Pier) -> EngineeringRecord:
     tags = tuple(t for t in (pier.tag, getattr(pad, "tag", None)) if t)
     soil = presumptive(getattr(ctx, "soil_class", None),
                        basis=getattr(ctx, "soil_basis", None))
-    grade_ft = _grade_ft(ctx)
+    ground = column_ground_ft(ctx, pier.tag)
     shear = pier.base_shear
     plan = _pad_plan_ft(ctx, pad) if pad is not None else None
 
     missing = [text for ok, text in (
         (soil is not None, "a declared soil class (Site/profile soil_class)"),
-        (grade_ft is not None, "Site.grade — the embedment is measured from it"),
+        (ground is not None, "Site.grade — the embedment is measured from it"),
         (shear is not None,
          "a derived base shear for this column (engineering/pier_basis)"),
         (plan is not None, "a resolvable plan outline on the base this column stands on"),
@@ -257,7 +253,8 @@ def _one(ctx: EngineeringContext, pier: _Pier) -> EngineeringRecord:
             summary=f"{pier.tag}: the base-fixity check could not run",
             missing=tuple(missing), element_tags=tags)
 
-    assert soil is not None and grade_ft is not None and shear is not None and plan is not None
+    assert soil is not None and ground is not None and shear is not None and plan is not None
+    grade_ft, grade_source = ground
     shear_lb, arm_ft = shear
     least_ft, area_ft2 = plan
     base_top_ft = _base_top_ft(pad)
@@ -343,7 +340,7 @@ def _one(ctx: EngineeringContext, pier: _Pier) -> EngineeringRecord:
                     f"verdict turns on whether a 1/2\" lateral motion at grade harms what "
                     f"stands on it, which is a judgement about the structure and not about "
                     f"the soil")
-        notes.append(pole.note(grade_ft, base_top_ft, shaft_embedment_ft,
+        notes.append(pole.note(grade_ft, grade_source, base_top_ft, shaft_embedment_ft,
                                total_embedment_ft, plain, pivot))
 
     # --- the SPREAD or COMBINED base ----------------------------------------------------

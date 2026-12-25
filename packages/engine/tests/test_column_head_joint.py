@@ -91,24 +91,25 @@ def test_canopy_columns_reproduce_9b_9c_9e(catlin_cast_ctx):
     # columns 3/16" out behind the garage's 7/16" ZIP: the hand pass reads 333.80 with the
     # panel k held at 9,970.5 (G_a 11; canopy_garage_diaphragm.md §11), where the engine reads
     # 334.33, the same 0.16% over. The screen's 7/16" row doubles G_a to 22, stiffening the
-    # panel, which sheds 0.84 lb off each column: 333.49 (column shear 679.46).
-    for tag, e_w, shear in (("PT-BW-RE", 333.49, 679.46),
-                            ("PT-BW-RNE", 333.49, 679.46)):
+    # panel, which sheds 0.84 lb off each column: 333.49 (column shear 679.46). 2026-12-25 (§13):
+    # p 15.183 psf from the ground at the canopy, 304.90 lb and 379.16 / 0.6 = 631.9.
+    for tag, e_w, shear in (("PT-BW-RE", 304.90, 631.93),
+                            ("PT-BW-RNE", 304.90, 631.93)):
         record = _record(catlin_cast_ctx, tag)
         assert record.status == Status.OK
         lateral = _state(record, "connector lateral, wind")
         assert lateral.demand == pytest.approx(e_w, abs=0.05)
-        assert lateral.capacity == 1350.0 and lateral.ratio == pytest.approx(0.247, abs=1e-3)
-        assert _state(record, "connector uplift").demand == pytest.approx(426.44, abs=0.1)
+        assert lateral.capacity == 1350.0 and lateral.ratio == pytest.approx(0.226, abs=1e-3)
+        assert _state(record, "connector uplift").demand == pytest.approx(367.31, abs=0.1)
         assert _state(record, "connector uplift").capacity == 2560.0
         assert "the rated set" in _state(record, "connector uplift").citation
         assert _state(record, "column shear").demand == pytest.approx(shear, abs=0.1)
         # N-S head force 342.52 lb ASD with torsion, not the 142.27 k/Σk share (§9e).
         torsion = _state(record, "column torsion")
-        assert torsion.demand == pytest.approx(127.37, abs=0.02)  # 333.49 x 2.75/12 / 0.6
+        assert torsion.demand == pytest.approx(116.45, abs=0.02)  # 304.90 x 2.75/12 / 0.6
         assert _input(record, "torsion_lever") == pytest.approx(2.75)
         combined = _state(record, "connector combined")
-        assert combined.ratio == pytest.approx(0.414, abs=1e-3)
+        assert combined.ratio == pytest.approx(0.369, abs=1e-3)
         assert "§9 Limitations item 4" in combined.citation
         assert "combined_unity_unverified" not in {q.name for q in record.inputs}
     assert _input(_record(catlin_cast_ctx, "PT-BW-RE"), "seat_eccentricity") == pytest.approx(0.0)

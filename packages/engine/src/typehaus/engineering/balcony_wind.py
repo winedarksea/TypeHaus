@@ -192,20 +192,6 @@ def member_depth_ft(plan: PlanModel, tag: str) -> float | None:
         return None
 
 
-def ground_below_ft(plan: PlanModel) -> float:
-    """The elevation of the ground under this structure, in the project frame.
-
-    The sunken garden floor, not the site grade: this deck stands over an excavation, and
-    z in ASCE 7's K_z is height above the ground *there*. Taking the site grade would shorten
-    z by six feet and understate q_h, which is the wrong direction to be wrong in.
-    """
-    site = plan.project.site
-    candidates = [ft(spot.elevation) for spot in site.spot_elevations]
-    if site.grade is not None:
-        candidates.append(ft(site.grade))
-    return min(candidates) if candidates else 0.0
-
-
 #: Points a candidate's ``path`` needs before :func:`nearest` will consider it, by element
 #: kind. The default of 3 rejects a two-point run as a drip/flashing edge; a ``Railing`` is
 #: exempt because a guard is routinely one straight leg (see :func:`nearest`).

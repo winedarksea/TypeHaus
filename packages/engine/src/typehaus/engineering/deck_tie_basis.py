@@ -231,8 +231,9 @@ def deck_wind(ctx: EngineeringContext, deck: Any, anchors: list[Any]) -> DeckWin
     ``anchors`` are the posts the fascia and guard are found near. ``None`` where the deck
     has no guard or the site no wind basis — the same two gaps ``_base_moments`` stops on.
     """
-    from typehaus.engineering.balcony_wind import Demand, ground_below_ft, nearest
+    from typehaus.engineering.balcony_wind import Demand, nearest
     from typehaus.engineering.balcony_wind import ft as _bw_ft
+    from typehaus.engineering.ground import ground_below_ft
     from typehaus.model.structure import Beam, Railing
     from typehaus.model.trim import Fascia
     from typehaus.wind import velocity_pressure_psf, wind_basis
@@ -246,7 +247,9 @@ def deck_wind(ctx: EngineeringContext, deck: Any, anchors: list[Any]) -> DeckWin
     basis = wind_basis(ctx.plan.project.site)
     if guard is None or basis is None:
         return None
-    ground = ground_below_ft(ctx.plan)
+    # z in ASCE 7's K_z is height above the ground under THIS deck: a court it stands over,
+    # not a hole elsewhere on the lot.
+    ground, _ = ground_below_ft(ctx.model, [p.xy_m for p in deck.subfloor_outline or deck.outline])
     top = _bw_ft(guard.base_elevation) + _bw_ft(guard.height)
     q_h = velocity_pressure_psf(basis, top - ground)
     members = {t for t in deck.joists.bearing_refs or ()

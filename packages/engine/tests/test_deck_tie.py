@@ -53,14 +53,14 @@ def test_the_loads_reproduce_section_10b(catlin_ctx):
     # §10o (2026-11-18): the landing is 3.3177' wide and the seat beams 3.0511' long, the
     # column line 3/16" west behind the garage's 7/16" ZIP.
     assert _input(record, "y:FS-BW-FLOOR deck wind") == pytest.approx(90.355, abs=0.01)
-    assert _input(record, "y:W-BW-SCREEN panel share") == pytest.approx(1051.72, abs=0.1)
+    assert _input(record, "y:W-BW-SCREEN panel share") == pytest.approx(958.34, abs=0.1)
     canopy = catlin_ctx.engineering["lateral_system/RF-BW-CANOPY"]
     delivered = next(q.value for q in canopy.inputs if q.name == "delivered_shear_y")
     assert _input(record, "y:W-BW-SCREEN panel share") == pytest.approx(delivered)
 
 
 def test_the_verdicts_reproduce_section_10p(catlin_ctx):
-    """§10p: the screen's strap governs N-S at 0.876 (its share entering at the strap, the band
+    """§10p-q: the screen's strap governs N-S at 0.801 (its share entering at the strap, the band
     push base share at PT-BW-CNW, the
     canopy posts' jacketed drag); E-W is the HL43's at 0.574 — an owner-accepted reading
     outside the published condition."""
@@ -68,12 +68,12 @@ def test_the_verdicts_reproduce_section_10p(catlin_ctx):
     assert record.status is Status.OK
     assert record.governing.name == "tie interaction, N-S wind"
     ns = _state(record, "tie interaction, N-S wind")
-    assert ns.ratio == pytest.approx(0.8755, abs=5e-4)  # + the band push base share (M4)
+    assert ns.ratio == pytest.approx(0.8005, abs=5e-4)  # + the band push base share (M4)
     loads = {q.name: q.value for q in record.inputs}
     assert loads["y:PT-BW-CNW band push base share (W-BW-SCREEN's slats)"] == pytest.approx(
-        151.67, abs=0.1)
+        138.20, abs=0.1)
     # M9: what the ties deliver into each garage wall, for that wall's own record.
-    assert loads["delivered_along_W-G-W"] == pytest.approx(1237.97, abs=0.2)
+    assert loads["delivered_along_W-G-W"] == pytest.approx(1131.97, abs=0.2)
     assert loads["delivered_along_W-G-S"] == pytest.approx(580.32, abs=0.2)
     assert "W-BW-SCREEN at W-G-W" in ns.citation
     ew = _state(record, "tie interaction, E-W wind")

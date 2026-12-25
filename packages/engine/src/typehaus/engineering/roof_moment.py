@@ -160,6 +160,7 @@ def _roof_frames(ctx: EngineeringContext) -> RoofFrames:
 
     ** NO GUARD CASE. ** A roof header is not a guard, so the guard moment is 0.0.
     """
+    from typehaus.engineering.ground import column_ground_ft
     from typehaus.engineering.pier_basis import knee_braced
     from typehaus.engineering.roof_lateral import (
         bearing_beams,
@@ -198,7 +199,10 @@ def _roof_frames(ctx: EngineeringContext) -> RoofFrames:
             continue
 
         q_h = wind.q_h_psf
-        drag_bands = column_drag_bands(posts, columns, roof, wind.grade_ft)
+        # One ground for the frame, the lowest at any of its columns: the drag is averaged.
+        drag_bands = column_drag_bands(posts, columns, roof, min(
+            at[0] if (at := column_ground_ft(ctx, tag)) else wind.ground_ft
+            for tag in columns))
         exposed_ft = max((b.depth_ft for b in drag_bands), default=0.0)
 
         # ** TWO SHEARS AT TWO LEVER ARMS, NOT ONE AT THE WORSE OF THEM. ** The roof and
@@ -277,6 +281,7 @@ def _pinned_piers(ctx: EngineeringContext, posts: dict[str, Any],
     (``roof_lateral.PinnedPost``) and the pier adds its own drag over the length it stands
     out of grade, both as a cantilever off its pad top. No guard case.
     """
+    from typehaus.engineering.ground import column_ground_ft
     from typehaus.engineering.pier_basis import _round_size
     from typehaus.model.structure import Pad
     from typehaus.resolve.assembly_material import structure_is_concrete
@@ -294,7 +299,8 @@ def _pinned_piers(ctx: EngineeringContext, posts: dict[str, Any],
             continue
         height_ft = pier.height.inches / 12.0
         top_ft = (pad.bottom_elevation.inches + pad.thickness.inches) / 12.0 + height_ft
-        exposed_ft = min(max(top_ft - wind.grade_ft, 0.0), height_ft)
+        at = column_ground_ft(ctx, pier.tag)
+        exposed_ft = min(max(top_ft - (at[0] if at else wind.ground_ft), 0.0), height_ft)
         pier_drag = wind.pressure_psf * size[0] / 12.0 * exposed_ft
         shear = post.base_lb + pier_drag
         moment = post.base_lb * height_ft + pier_drag * (height_ft - exposed_ft / 2.0)

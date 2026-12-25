@@ -634,6 +634,56 @@ east chord plate   90.32 lb vs 450                                              
 
 The 264.0 of 1,051.72 / 6 + 88.75 keeps §11's couple; the couple term is 91.13, not 88.75.
 
+## 13. 2026-12-25 amendment: the wind height is from the ground at the canopy
+
+The height in K_z ran from the lowest spot on the whole site, the sunken court's floor at -9.12', which is on the
+other side of the house. It now runs from the lowest ground beside the canopy's own footprint
+(`engineering/ground.py`), the -3'-4" station: §2, §11 and §12 with one new pressure. The areas do not move.
+
+```
+z     ridge 11.6496' + 3.3333' = 14.983', under ASCE 7-16's 15' floor -> 15'
+      K_z = 2.01 (15/1200)^(2/7) = 0.57473    q_h = 0.00256 x 0.57473 x 0.85 x 115^2 = 16.539 psf
+      p = 0.6 x 16.539 x 0.85 x 1.80 = 15.183 psf                                       (was 16.6622; x 0.91121)
+      post head half  15.183 x 0.625 x 6.1771 / 2 = 29.308 lb
+E-W   37.429 x 15.183 = 568.27 + 2 x 29.308 = 626.89 lb          N-S  59.259 x 15.183 = 899.72 + 58.62 = 958.34 lb
+```
+
+Every row linear in the canopy's own shear moves by 0.91121:
+
+```
+§12x  M = 626.89 x 3.0812 = 1,931.5 lb-ft;  chord 1,931.5 / 23.46875 = 82.30 lb;  couple 53.04 lb, bound 83.04 lb
+      958.34 / 6 = 159.72 lb per plate;  nailers 159.72 + 83.04 = 242.76 lb;  west plate 41.15 + 159.72 = 200.87 lb
+§12b  T = 958.34 x 23.2604 / 32 = 696.6 lb
+§12c  M = 958.34 x 12.535 = 12,013 lb-ft;  F = 516.5 lb;  + 82.3 = 598.8 / 823.33 = 0.727      (was 0.798)
+      into the garage walls 12,013 / 24 = 500.6 lb each;  §4d 159.72 / 347.3 = 0.460
+§3e   W-G-S 626.89 / 17.299 = 36.24 plf;  W-G-E 507.83 / 21.008 = 24.17;  W-G-W 450.51 / 18.674 = 24.12
+```
+
+The landing's own wind was already on the 15' floor and does not move, so §12d is summed again
+(the strap's 1,132.0 lb is `north_entry_piers.md` §10q):
+
+```
+W-G-W  450.5 + 500.6 + 1,132.0 + 433.5 = 2,516.6 lb / 18.674 = 134.8 plf   0.738  (governs the record; was 0.797)
+W-G-E  507.8 + 500.6 + 78.9            = 1,087.3 lb / 21.008 =  51.8 plf   0.284
+W-G-S  626.9 + 580.3                   = 1,207.2 lb / 17.299 =  69.8 plf   0.382
+```
+
+**The cast variant (§7).** Both shafts take the lowest ground at either column, `PT-BW-RNE`'s -3.333': exposed
+7.1998 + 3.3333 = 10.5332', 15.183 x 10.5332 = 159.92 lb at a = 16.4479 - 5.2666 = 11.1813':
+
+```
+head  159.92 x 11.1813^2 x (49.3437 - 11.1813) / (2 x 16.4479^3) = 85.74 lb
+M0    159.92 x 11.1813 x (16.4479^2 - 11.1813^2) / (2 x 16.4479^2) = 480.9 lb-ft
+E-W   568.27 + 171.48 = 739.75 lb        N-S  899.72 + 171.48 = 1,071.20 lb
+x_V   (899.72 x 18 + 171.48 x 29.734375) / 1,071.20 = 19.8785;  M_t = 1,071.20 x (19.8785 - 11.9066) = 8,539.5 lb-ft
+column at the 9,970.5 lb/in panel   130.18 + 8,539.5 x 1,600.7 x 17.8278 / 1,393,335 = 305.08 lb
+       at the 7/16" ZIP panel the engine reads 304.90 (§11: the same shed)
+M     304.90 x 16.4479 + 480.9 = 5,496 lb-ft;   V 304.90 + (159.92 - 85.74) = 379.1 lb
+```
+
+**The steel variant (§5).** Its piers are 12" rounds, so at 3.167' and 3.500' out of the ground they stand past the
+3-diameter pedestal limit (`north_entry_piers.md` §6c) and take `deck_post` items of their own, axial 0.02.
+
 ## Sources
 
 - ASCE 7-16 §26.2, §29.3, §2.4.1.
