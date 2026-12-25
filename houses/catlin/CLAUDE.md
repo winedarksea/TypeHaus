@@ -2302,7 +2302,7 @@ alternatives that were rejected, and the engine bugs these rules dodge live in
     in [framing] as `partition:2x4`; [wall_structure] skips a stair-framed wall.
     `W-B-WELL-HEAD`, the stub under the deck south of the opening, is outside the stair and
     frames itself (`INT_2X4_PARTITION_HALF`). Its thickness must stay locked to
-    `resolve/stairs/common._WELL_PARTITION_THICKNESS_M` (4 1/2"). Its north end is open
+    `StairFramingStandard`'s `partition_stud` plus two `partition_face` (4 1/2"). Its north end is open
     (`open_end=True` on `N-B-CL-NE`) — the only honest way to model a partition dying
     mid-well; `integrity.wall_loop_open` reads it. Since 2026-11-20 that end is at y=32'-1 7/8",
     `P-M-STRWELL-S`'s north face: the stud layer wraps both well posts, the free end takes its
@@ -2939,8 +2939,8 @@ alternatives that were rejected, and the engine bugs these rules dodge live in
   the ℓ/600 row at 17'-0".)
 - `FT-B-S2`/`S3` cover below `SL-SG-FLOOR` is 8".
 - `plan/site.py`'s two garden spot elevations are -9'-1 7/16"; they are a structural input,
-  not drafting annotation — `engineering/balcony_wind.ground_below_ft` takes the site's
-  lowest spot and these two set it (h 22.7', q_h 18.6 psf, wind base moment 1,385 lb-ft; the
+  not drafting annotation — `engineering/ground.wind_ground_ft` takes the lowest
+  ground within 30 ft and these two set it (h 22.7', q_h 18.6 psf, wind base moment 1,385 lb-ft; the
   2,502 lb-ft guard case still governs). Move them only alongside
   `notes/balcony_moment_columns.md` and `test_pier_calcs`'s schedule.
 - `space_summary`'s interior-hole filter is an area-overlap test, not a single
@@ -3025,7 +3025,8 @@ alternatives that were rejected, and the engine bugs these rules dodge live in
   surcharge and the court's width. It was 22'-10" before FT-SG-S's toe grew (§12a), 24'-6"
   at the 19'-0" court, 23'-3" at 8'-0", and 23'-11" before the surcharge (2026-09-20).
 - Current stem/toe state: system FS **1.735** (d/c 0.865), stem flexure **0.866** (governs, by 0.001), toe
-  flexure **0.72** on W2/E2 and **0.74** on S (§12a), heel flexure **0.70**, stem length **9.1198'**. **The raised-garden
+  flexure **0.72** on W2/E2 and **0.74** on S (§12a), heel flexure **0.81** / **0.83** and heel
+  shear **0.58** / **0.68** (W2, E2 / S, at 130 pcf soil), stem length **9.1198'**. **The raised-garden
   apron's bearing is in every one of those** (2026-09-20, `engineering/tier_surcharge.py`,
   free body §4c): +69 plf of thrust per wall, NET of the soil the block displaces — taken
   gross the loop read **1.46 and did not clear** at the 19'-0" court, so netting is a

@@ -10,7 +10,6 @@ What is left from the December 2026 review of the whole repository, which asked 
 Ranked by what each gives a new house against its effort and risk. The items marked "decide" are asked again in section 2, with the choice.
 
 7. **Read the county frost zones.** S. A site or a `jurisdiction.toml` can state a deeper frost depth, and the deepest wins. The profile still holds 42" for all of Minnesota, because Minn. R. 1303.1600 and its county list are not in the repo. The review understands northern counties need 60", which is unread. `[x-jurisdiction-02]`
-8. **Let a retaining wall stand on clay or silt.** M. The code gives these soils cohesion in place of friction (IBC 1806.3.2). `engineering/soil.py` has the friction, zero, and no cohesion, so no free wall can pass sliding. Confirm the text, then use the lesser of 130 psf over the base and half the dead load. `[second-engineering-01]`
 
 ## 2. Your decisions
 
@@ -22,69 +21,35 @@ Each is a question with my recommendation. "Yes" to a whole group is a useful an
 
 ### Engineering
 
-- **What if nothing braces a cast column's head?** It is designed as held (k = 1) without checking. Recommend INCOMPLETE, naming the missing brace. M `[second-engineering-09]`
 
 ### Drawing and geometry rules
 
-- **Where are eave and gutter products chosen?** Details print fixed products and "not chosen" items nobody can clear. Recommend `RoofingStandard`. M `[emit-1-03, emit-2-02]`
-- **Where does the trap height of the disposer symbol come from?** It holds Catlin's floor build-up. Recommend a field on the appliance type. M `[model-1-01]`
 
 ### Smaller decisions
 
 Each line is the question, then the answer I recommend.
 
 #### Checks and the permit gate
-- Two checks and their limits exist only for one purchased air handler, keyed by its model symbol. → gating pan/trap on the type's air_handler_installation spec and keeping geometry by symbol. M `[checks-3-07]`
 
 #### Engineering calculations
-- The library's coupled retaining-court shell model hard-codes Catlin's upper-leg length, cross-member depth and concrete modulus. → decide with `engineering-2-13`. M `[engineering-1-12]`
-- Column embedment is measured from Site.grade while the wind height uses the lowest point anywhere on the site. → yes, use the lowest nearby ground; Catlin's records move. M `[engineering-1-10]`
-- The hold-down anchor row assumes a 5/8 x 10 in 304 stainless bolt whatever the hold-down is. → ShearPanelSpec, missing when absent. M `[engineering-2-12]`
-- The stacked-jamb take-down assumes Catlin's wall weight and rafter spacing. → keep 15 psf as a floor; read the spacing and snow. M `[engineering-2-09]`
 - A canopy joint passes only with an LSTA24, six outer nails per end, at 4.5 in inset. → defer until a house needs one. M `[engineering-2-10]`
-- The slat band and chord bearing rows assume Southern Pine posts and slats in wet service. → refuse (UNKNOWN) until a row is read. M `[engineering-2-11]`
-- Passive resistance on a buried toe is never credited: nothing ever sets toe_embedment_ft. → derive from ground_surface less any slab void. M `[second-engineering-06]`
-- Retaining stem flexure leaves out the base moment of a column standing on the wall top. → 1.6H + 1.0W (ASD/0.6), guard at 1.6L. S `[engineering-2-06]`
-- Footing one-way shear is computed for the toe only; a long heel is never checked in shear. → add the heel, at the stem face. S `[engineering-2-08]`
-- The retaining-court study is a Catlin design comparison inside the engine, and its veneer-beam section uses a 19 ft span literal whatever the model says. → move the study to a Catlin script, keep pure beam math. L `[engineering-2-13]`
-- Every spread_footing record prints Catlin's augered-bell story, and reads any square footing under a round post as a circle on that basis. → add a plan shape to `Footing`. M `[second-engineering-08]`
-- Gutter splash throw and toe clearance in the SRW chart check are Catlin's gutter and owner choice. → deriving throw from the gutter and making clearance a chart field. S `[engineering-3-07]`
-- Every pinned steel post is graded with Catlin's saddle: two 5/8 in bolts and 1/4 in plates. → a POST_CAP connector, INCOMPLETE without it. M `[engineering-3-05]`
 
 #### Drawings and exports
-- Diff mixes IFC round-trip diff, variant compare and a migration-equivalence harness that only tests use. → moving it to test support and making _size_delta/_bounds public. M `[small-1-10]`
-- Four functions each compute where a dimension's lettering sits, with three different label strings and widths. → one shared box; some lettering moves. M `[emit-1-07]`
-- detail_components/config.py still says its numbers come from catlin reference fixtures that are a drawing source, not a house input. → model-first, omit gasket/drain/break when unmodelled. M `[emit-1-12]`
-- The sauna floor slope and drain are drawn from constants in any sauna whose slab has no modelled dish. → draw only modelled fall/dish. S `[emit-1-11]`
 - Do garden walls and a sunken patio wall count toward a building's setback? The check counts them, and so does C-101's table for the patio wall; the drawn dimension runs to the building. Every house passes either way. `[emit-6-06]`
 
 #### Library, templates and Catlin's plan
 - Catlin's notes index covers only a fraction of the notes, so it no longer says which notes are oracles, design records or superseded. → cut to rules plus the drawing-content list. M `[catlin-1-03]`
 - Uncited notes and a retired note outside superseded/ make the note set hard to trust. → cite each note from the file that uses it, or delete it. S `[catlin-2-12]`
-- Full-depth wall-top blocking is authored station by station although the engine already knows where the rule applies. → derive with authored override, as a separate change. L `[catlin-2-06]`
-- Standing-seam stations, clamp columns, crown elevations and the PV layout are all derived by hand in params. → let a clamp name its roof seam first. L `[catlin-2-05]`
-- Params modules build on engine resolver internals because there is no public authoring helper API. → a small public module. M `[catlin-2-04]`
+- Full-depth wall-top blocking is authored station by station although the engine already knows where the rule applies. → derive with authored override, as a separate change. `authoring.block_station_offsets` now spaces them for a new house; on three of Catlin's four walls it gives other stations than the authored ones. L `[catlin-2-06]`
+- Clamp columns, crown elevations and the PV layout are derived by hand in params (the seam stations now come from the engine). → let a clamp name its roof seam first. L `[catlin-2-05]`
 - Door sill seat backers are positioned from rough-opening edges typed into params. → derive the station from the door ref. M `[catlin-2-07]`
-- The house guard post rhythm is copied twice into params because a surface railing needs one authored mount per resolved station. → yes, one default mount per railing. M `[catlin-2-02]`
-- The Leviton device types with drawing-derived geometry are stock parts that only Catlin can use. → yes, as an opt-in list. M `[catlin-4-07]`
 - The entry screen's 6x6 and end-nail structural checks run outside the check registry, so haus check, engineering and calcs never see them. → leave outside until a second case. L `[catlin-4-08]`
-- The SEKTION retail catalog (frame products, front and drawer SKUs, hardware tables) lives in Catlin, so the library's SEKTION ladder cannot be ordered by another house. → yes, as an opt-in list. M `[catlin-4-01]`
 - Catlin records a 1.75 gpm showerhead standard that nothing can grade because products and fixtures carry no flow rating. → not yet. M `[catlin-4-10]`
 
 #### Model, geometry and editing
-- The air-handler installation feature works for exactly one Gree cabinet, by symbol string and a hard-coded 21.25 in depth. → cabinet size and port stations on the EquipmentType; meanwhile report an ignored spec. M `[model-1-09]`
-- Which metal trim parts are drawn and billed is fixed by cladding finish names and Metal Sales SKUs, not by the material's trim kit. → let `Material.trim_kit` carry them, Metal Sales as the default. L `[resolve-1-04]`
-- Roof framing stock is fixed in the engine with no authored override. → a RoofFramingStandard with today's defaults; sizing the closure from plumb depth can be fixed independently. M `[resolve-3-08]`
 - Truss buck, tab and corner-box stock and the Swinburne pack dimensions are literals in the engine. → not until a second house needs it. M `[resolve-4-10]`
-- Every window in a clad wall is drawn with Catlin's 1 1/4" exterior casing in the dark trim tone, with no way for a house to say otherwise. → keep default, add authored override. M `[resolve-4-04]`
 - The resolver grades a connection by calling into engineering, making resolve and engineering import each other. → leaving unless the cycle bites. M `[resolve-4-07]`
 - The Metal Sales gutter sizing arithmetic is called by nothing but its own test. → leave in place until wanted; not to be deleted silently. S `[resolve-4-09]`
-- Any board-and-batten cladding with panel joints gets Metal Sales BBD75 trim geometry and constants. → moving transition and gaps to the Material, unknown otherwise. M `[resolve-6-09]`
-- Two derived members take a fixed product or section chosen for Catlin, with no way to override. → only the girt member; kdat is the model-wide default treated lumber. S `[resolve-6-10]`
-- Sizes of the derived corner trim, ridge cap and rake trim are module constants with no authored override. → optional fields on RoofingStandard with current defaults. M `[resolve-7-07]`
-- Stair construction stock is fixed in code, so a house cannot change landing joists, well partition or joist spacing. → one optional stair construction standard with current defaults. M `[resolve-8-06]`
-- The tub enclosure resolver works only for two Kohler bath symbols and defaults to that tub's support size. → rectangular fallback off the footprint, dimensions defaulted from the type. M `[resolve-8-04]`
-- A cast window well's stair notch is cut with a plan-axis bounding box, so it assumes an orthogonal wall. → defining them in the wall frame. S `[resolve-8-10]`
 - The editing macros live in source/ but work on resolved geometry, so the loader layer imports resolve in eight places. → a new `typehaus/edit` package. M `[x-layering-08]`
 
 #### Commands, routing and schedule
@@ -155,14 +120,7 @@ Split a file when other work opens it, not as a campaign. The seams are known:
 
 Checked, agreed and needing no decision. Each fix should leave output unchanged unless its line describes a wrong result.
 
-#### Engineering calculations
-- A deck's guard and fascia are chosen by nearest centroid, with a fallback to any storey. `engineering/balcony_wind.py` M `[engineering-1-11]`
-- Sway magnifier, EI and ACI's 57000*sqrt(f'c) are copied across column calculations. `engineering/base_rotation.py` M `[engineering-1-13]`
-- Column base axis, shear, arm and column count travel by module globals and by parsing prose. `engineering/deck_post.py` M `[engineering-1-09]`
-- Printed sheets and one load direction assume Catlin's compass orientation. `engineering/retaining_system_cases.py` M `[engineering-3-04]`
-
 #### Drawings and exports
-- Class-for-kind tables in the IFC diff are a hand mirror of the IFC emitter's. `diff/ifc_adapter.py` S `[small-1-07]`
 - Checklist wording, owner and subject live in emit tables keyed by the Minnesota profile's label strings. `emit/draw/issue_status.py` M `[emit-4-04]`
 - G-004 and the section assembly keys grade the envelope against MN zone 6 whatever the jurisdiction profile says. `emit/draw/schedules/energy.py` M `[emit-5-01]`
 - Resolve and takeoff import vocabulary modules that live in emit. `emit/trade_rules.py` M `[emit-7-07]`
@@ -260,10 +218,8 @@ No trial reached a permit print, because each still had open lines. None used pl
 
 ## 6. Library promotions and dormant features
 
-Catlin parts any house could use, not yet in `library/`. Each needs the source read again before it is shared.
+The Catlin parts any house could use are in `library/` (`docs/library-presets.md`).
 
-- Ready to move: Allan Block wall data `[catlin-2-08]`, column head and base joints `[catlin-2-09]`, round duct fittings, mastic, strap and lineset kit `[catlin-3-03]`, doorway transition builders `[catlin-3-05]`, pipe insulation rows `[catlin-4-06]`, a helper that gives generated elements a uid `[catlin-3-10]`.
-- Waiting on section 2: IKEA SEKTION parts `[catlin-4-01]`, Leviton devices `[catlin-4-07]`.
 
 Dormant features stay in the engine. These need a small test house, because neither house uses them:
 

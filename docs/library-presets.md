@@ -20,10 +20,23 @@ with `model_copy(update={...})`.
 | `GENERIC_CONSTRUCTION_RULES` | `construction_rules` | a treated sill where framing lands on concrete or block |
 | `SHOWER_ENCLOSED_TYPES` | `fixture_types` | the stock showers with a curtain or a glass door |
 | `TRACK_LUMINAIRES` and `TRACK_PRODUCTS` | `electrical_device_types`, `products` | track lights; take both or neither |
+| `LEVITON_PRODUCTS`, `LEVITON_DEVICE_TYPES`, `LEVITON_MATERIALS` | `products`, `electrical_device_types`, `materials` | Lever Edge receptacles and switches (`library.electrical_leviton`) |
+| `SEKTION_IKEA_PRODUCTS` | `products` | IKEA's own frames, fronts and hardware for SEKTION cabinets (`library.placeables.sektion_ikea`) |
+| `DUCT_ELBOW_3` to `_7`, `DUCT_MASTIC`, `DUCT_STRAP`, `LINESET_KIT` | `products` | stock round-duct and lineset parts |
 | `OPT_IN_FURNITURE_TYPES` and `OPT_IN_FURNITURE_PRODUCTS` | `furniture_types`, `products` | a puzzle table, chess table, porch lounge, sauna benches |
 
 `SILL_PARTS_SURESILL_ENDURA` is passed to one exterior door:
 `ExteriorDoorCatalogInstallation(**SILL_PARTS_SURESILL_ENDURA, ...)`.
+
+**Values passed to one element or standard:**
+
+| Preset | Goes on |
+|---|---|
+| `PBR_KIT`, `BBD_KIT`, `CORRUGATED_KIT` (`typehaus.model.cladding_trim`) | a metal panel's `Material.trim_kit`; a part a kit leaves out reads UNKNOWN |
+| `PIPE_SLEEVE_FIBERGLASS_HALF_IN`, `PIPE_SLEEVE_FIBERGLASS_1IN` | `PipeInsulationStandard.insulations` |
+| `z_bar`, `bevel_reducer`, `flush_edge` (`library.transitions.doorway`) | `Door.doorway`, where two floors meet |
+| `ab_gravity_wall(...)` (`library.segmental_walls`) | `FoundationWall.srw`, an Allan Block gravity wall; you state its compaction, drain and toe clearance |
+| `HETA20Z_PAIR_HEAD`, `CBSTQ66Z_HEAD` (`library.hardware`) | a cast column's head joint |
 
 No preset states a price, or a rating its maker does not publish. Paint, ducts, LEDs, boxes and
 backup power have no preset: author the standard. `houses/catlin` shows each in use.

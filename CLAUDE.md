@@ -243,6 +243,10 @@ design, not an engine rule); **naming a file runs all of it**, `--catlin` adds t
   `FoundationWall.retained_side` names the soil side (#217).
 - **Printed words** (decision #218): `((...))` is private and never prints; an outdoor floor prints its
   `printed_name` or use; an unstated local figure reads "to be confirmed".
+- **A calculation credits only what the model shows** (decision #219): head restraint, guards on the
+  deck's own sheet, ground within reach, stated bolts and `Material.stress_grade`; unstated is INCOMPLETE.
+- **`Material.trim_kit` has no fallback** (decision #221): `kit_part` is its one reader, an unnamed part is UNKNOWN.
+- **A house imports `typehaus.authoring`, never `typehaus.resolve`** (decision #222, a lint).
 - **An attached garage is a `level` storey of its own** (decision #171): beside its floor, not on
   it. R602.10 reads it as a one-story stack (`bracing_eval._stack_for`), a stem under only it is
   one story (`footing_size`). A line dying into the house wall has no corner return and takes a hold-down
