@@ -9,7 +9,8 @@ drifts the row to UNKNOWN rather than passing on a stale quotation.
 
 A stringer ledgered full length to a wall (``resolve/stairs/bearing.py``) does not span;
 only a flight whose every stringer is carried that way is exempt. A U-stair's free ends are
-graded beside the span (``stair_stringer_ends.py``). The hand check is
+graded beside the span (``stair_stringer_ends.py``), and landing stock lighter than the
+default, which no table here grades, reads UNKNOWN. The hand check is
 ``houses/catlin/notes/stair_stringer_basis.md``.
 """
 
@@ -23,6 +24,7 @@ from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.checks.structural.published import graded_against_published
 from typehaus.checks.structural.stair_stringer_ends import LSC_CODE, flight_ends
 from typehaus.findings import Finding, Result, not_applicable
+from typehaus.model.framing_standards import DEFAULT_STAIR_FRAMING, StairFramingStandard
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.model import FramedMember, ResolvedStair
@@ -109,10 +111,39 @@ def stair_stringer(ctx: CheckContext) -> list[Finding]:
                     CHECK_ID, f"{stair.tag} {flight} {word}: {end.text}", (stair.tag,),
                     {True: Result.PASS, False: Result.FAIL, None: Result.UNKNOWN}[end.ok],
                     "" if end.ok else _END_FIX, code=LSC_CODE))
+        out.extend(_light_landing(ctx, stair))
     if not out:
         return [_advisory(CHECK_ID, "N/A — no flight in this building has a raked stringer "
                           "carriage", (), Result.NOT_APPLICABLE)]
     return out
+
+
+def _light_landing(ctx: CheckContext, stair: ResolvedStair) -> list[Finding]:
+    """UNKNOWN for landing joists lighter or wider spaced than the default stock."""
+    stock = ctx.plan.standard(StairFramingStandard)
+    if stock is None:
+        return []
+    joists = [m for m in stair.members if m.category == "landing_framing"
+              and m.profile == stock.landing_member and "-joist-" in m.child_key]
+    if not joists:
+        return []
+    base = DEFAULT_STAIR_FRAMING
+    own, usual = (cross_section(s.landing_member) for s in (stock, base))
+    faults = []
+    if own.depth_m < usual.depth_m - 1e-6 or own.width_m < usual.width_m - 1e-6:
+        faults.append(f"lighter than {base.landing_member}")
+    # A box tier's joists stand at the tread's own spacing, not the standard's.
+    if (any(m.child_key.startswith("landing-joist-") for m in joists)
+            and stock.spacing.inches > base.spacing.inches + 1e-6):
+        faults.append(f"at {stock.spacing.inches:g}\" o.c., past {base.spacing.inches:g}\"")
+    if not faults:
+        return []
+    return [_advisory(
+        CHECK_ID, f"{stair.tag} landing: {stock.landing_member} joists spanning "
+        f"{max(map(_run_in, joists)) / 12:.2f}' are {' and '.join(faults)}, and no span table "
+        "here grades them", (stair.tag,), Result.UNKNOWN,
+        "size StairFramingStandard.landing_member and spacing for the stair's load, or leave "
+        "them at the default")]
 
 
 def _grade(stair: ResolvedStair, authored, flight: str,

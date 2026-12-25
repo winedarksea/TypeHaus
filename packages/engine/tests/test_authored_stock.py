@@ -7,6 +7,7 @@ from types import SimpleNamespace
 import pytest
 from _box_plan import STUD_WALL, WOOD, box_library, box_plan, box_roof, resolved
 
+from typehaus.checks.structural.stair_stringers import _light_landing
 from typehaus.model import (
     FormedRoofTrim,
     Layer,
@@ -81,6 +82,24 @@ def test_a_u_stair_is_framed_from_the_houses_stock() -> None:
     assert (joists, studs) == ({"2x10"}, {"2x6"})
     assert far == pytest.approx(2 * inch(36).meters + _well_partition_m(stock))
     assert _well_partition_m(stock) == pytest.approx(inch(6.75).meters)
+
+
+@pytest.mark.parametrize("stock, fault", [
+    ({}, None), ({"landing_member": "2x10"}, None), ({"spacing": inch(12)}, None),
+    ({"landing_member": "2x6"}, "2x6 joists spanning 3.19' are lighter than 2x8"),
+    ({"spacing": inch(24)}, "2x8 joists spanning 3.19' are at 24\" o.c."),
+])
+def test_landing_stock_lighter_than_the_default_is_unverified(stock, fault) -> None:
+    stair = Stair(tag="ST", from_storey="a", to_storey="b", width=inch(36),
+                  start=pt(inch(0), inch(0)), layout="u_split_landing")
+    standard = StairFramingStandard(tag="S", **stock)
+    members = _u_split_landing_members(stair, 0, 0, 0, 14, inch(7.5).meters, inch(10).meters,
+                                       inch(11).meters, inch(1).meters, inch(36).meters,
+                                       stock=standard)
+    ctx = SimpleNamespace(plan=SimpleNamespace(standard=lambda kind: standard))
+    found = _light_landing(ctx, SimpleNamespace(tag="ST", members=members))
+    assert [f.result.name for f in found] == (["UNKNOWN"] if fault else [])
+    assert not fault or fault in found[0].message
 
 
 def test_a_metal_roofs_formed_trim_is_the_houses() -> None:
