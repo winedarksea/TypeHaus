@@ -8,7 +8,7 @@ from dataclasses import replace
 from shapely.geometry import LineString, Point, box
 from shapely.geometry.base import BaseGeometry
 
-from typehaus.emit.draw.annotate import dim_text_box
+from typehaus.emit.draw.annotate import dim_label, dim_text_box
 from typehaus.emit.draw.detail_columns import (
     WINDOW_PAD_IN,
     Callout,
@@ -151,7 +151,7 @@ def _rise(node: ArchDimension, per: float) -> tuple[float, float]:
     zs = (node.p0[1], node.p1[1])
     if abs(zs[0] - zs[1]) <= abs(node.p0[0] - node.p1[0]):
         return min(zs), max(*zs, zs[0] + node.offset)
-    half = text_width(node.text or "", DIMENSION) / 2.0 * per
+    half = text_width(dim_label(node), DIMENSION) / 2.0 * per
     middle = sum(zs) / 2.0 + node.text_along
     return min(middle - half, *zs), max(middle + half, *zs)
 
@@ -162,7 +162,7 @@ def _reach(node: ArchDimension, per: float) -> tuple[float, float]:
     if abs(us[0] - us[1]) < abs(node.p0[1] - node.p1[1]):
         x = us[0] + node.offset
         return min(x - 0.22 * per, *us), max(x, *us)
-    half = text_width(node.text or "", DIMENSION) / 2.0 * per
+    half = text_width(dim_label(node), DIMENSION) / 2.0 * per
     middle = sum(us) / 2.0 + node.text_along
     return min(middle - half, *us), max(middle + half, *us)
 

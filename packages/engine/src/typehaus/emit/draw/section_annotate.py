@@ -15,6 +15,7 @@ from functools import partial
 from shapely.geometry import LineString, Point, box
 from shapely.geometry.base import BaseGeometry
 
+from typehaus.emit.draw.annotate import dim_label
 from typehaus.emit.draw.detail_components.stack_dimensions import dim_text
 from typehaus.emit.draw.foundation_marks import foundation_marks
 from typehaus.emit.draw.key_marks import lead_key, pitch_marks, slope_words
@@ -143,13 +144,13 @@ def dimension_box(paper: ClearPaper, node: IRNode):
             else Point(0.0, 1e9)
     (a, b), (c, d) = node.p0, node.p1
     if abs(c - a) < abs(d - b):   # upright: the string stands ``offset`` across, figure at left
-        half = paper.text_size(node.text or "", DIM_STRING_PT)[0] / 2.0
+        half = paper.text_size(dim_label(node), DIM_STRING_PT)[0] / 2.0
         x, mid = a + node.offset, (b + d) / 2.0 + node.text_along
         return box(x - paper.inches(0.2), min(b, d, mid - half), x, max(b, d, mid + half))
     up = (0.0, paper.inches(0.2))
     lo = (min(a, c), min(b, d) + min(0.0, node.offset))
     hi = (max(a, c), max(b, d) + up[1] + max(0.0, node.offset))
-    half = abs(node.text_along) + paper.text_size(node.text or "", DIM_STRING_PT)[0] / 2.0
+    half = abs(node.text_along) + paper.text_size(dim_label(node), DIM_STRING_PT)[0] / 2.0
     mid = (a + c) / 2.0
     return box(min(lo[0], mid - half), lo[1], max(hi[0], mid + half), hi[1])
 
