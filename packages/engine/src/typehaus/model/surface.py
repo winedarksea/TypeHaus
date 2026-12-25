@@ -29,7 +29,8 @@ class TileSurface(HausModel):
     joint_depth_in: float | None = None  # 0 for a printed joint
     repeat: tuple[int, int] = (2, 2)  # tiles per texture repeat, [cols, rows]
     inlay: Literal["gatsby"] | None = None  # a print the viewer draws
-    photo: str | None = None  # a product photo the viewer bundles, by key
+    # A product photo the viewer bundles (ui/src/three/tilePhotoCatalog.ts), by key.
+    photo: Literal["jume-onyx-blue", "lifeproof-limestone"] | None = None
 
 
 class MasonrySurface(HausModel):
