@@ -64,10 +64,10 @@ def test_a_lone_column_is_incomplete_and_a_held_one_names_its_holder() -> None:
     assert "what holds the head of PT-LONE" in lone.missing[0]
     text = " ".join((lone.summary, *lone.missing, *lone.notes))
     assert "braced bays" not in text and "k*lu/r 84.0" in text
-    held = next(r for r in compute(context(*column("HELD", 60.0, 30.0, within_wall="W-S")))
+    held = next(r for r in compute(context(*column("HELD", 60.0, 30.0, within_wall="W-1")))
                 if r.key == "PT-HELD")
     assert held.status is Status.OK
-    assert "held by W-S, the wall it stands in" in " ".join(held.notes)
+    assert "held by W-1, the wall it stands in" in " ".join(held.notes)
     assert "k*lu/r = 40.0" in " ".join(held.notes)
 
 

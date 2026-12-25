@@ -484,8 +484,11 @@ head held     k 1.0   k lu / r = 120 / 3.0         = 40     over the 34 floor of
 head free     k 2.1   k lu / r = 2.1 x 120 / 3.0   = 84     (k 2.0, the ideal value: 80), and a base moment
 ```
 
-What counts as holding it, read from the post up through its beams (`engineering/head_restraint.py`): the wall the
-post stands in, a beam that lands in a wall, a building floor on its beams, a deck tied to a wall, or a knee brace.
+What counts as holding it, read from the post up through its beams (`engineering/head_restraint.py`): a wall of the
+building, which is one joined into a run that closes a loop, where the post stands in it or a beam, floor or roof on
+the post reaches it; a deck tied to such a wall; or knee braces in BOTH plan directions, each on the frame that ties
+this head along it. A guard, a wall standing alone, a platform or roof on columns alone and a brace in one direction
+hold nothing.
 A post standing on the column, pinned at its foot, holds nothing.
 
 A deck standing on its cast columns alone is the other gap: with no guard on its own sheet more than 30" above
