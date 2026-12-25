@@ -74,6 +74,7 @@ def test_schedule_consumers_key_on_real_trades() -> None:
     assert {t for spec in MN_INSPECTIONS for t in spec.gates} <= TRADES
 
 
+@pytest.mark.catlin
 @pytest.mark.parametrize("section", ["envelope_layers", "wall_structure", "placeables",
                                      "edge_trim"])
 def test_no_catlin_row_in_a_fact_section_files_by_default_alone(catlin_model_ro, section) -> None:
@@ -91,6 +92,7 @@ def test_no_catlin_row_in_a_fact_section_files_by_default_alone(catlin_model_ro,
     assert not silent, [(section, row) for row in silent[:5]]
 
 
+@pytest.mark.catlin
 def test_catlin_site_files_validate_clean() -> None:
     result = subprocess.run([sys.executable, "-m", "typehaus.cli.app", "site", "validate",
                              str(CATLIN)], capture_output=True, text=True)

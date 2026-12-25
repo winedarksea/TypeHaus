@@ -333,6 +333,7 @@ def test_a_single_operation_door_ships_one_full_width_panel(starter_model):
     assert all(gltf["materials"][s.material_index]["alphaMode"] == "OPAQUE" for s in solids)
 
 
+@pytest.mark.catlin
 def test_catlin_plant_room_door_ships_translucent_glazing(catlin_model):
     opening = next(op for op in catlin_model.openings if op.tag == "D-S-PLANT")
     door_type = next(dt for dt in catlin_model.plan.library.door_types
@@ -349,6 +350,7 @@ def test_catlin_plant_room_door_ships_translucent_glazing(catlin_model):
 
 # --- trimless door -----------------------------------------------------------------------
 
+@pytest.mark.catlin
 def test_catlin_push_set_door_is_near_flush_on_its_push_side(catlin_model):
     """D-M-BED2 swings into RM-M-BED, hinged south, with its leaf set behind a 5/8" rebate at
     the LIVING-room face: no casing, the stop between the leaf and that face, and nothing

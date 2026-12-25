@@ -8,6 +8,8 @@ import pytest
 
 from typehaus.resolve.walking_surface import surfaces_at
 
+pytestmark = pytest.mark.catlin
+
 INCH_M = 0.0254
 FLUSH_TOLERANCE_IN = 1 / 16  # Catlin design target, notes/floor_heights.md
 

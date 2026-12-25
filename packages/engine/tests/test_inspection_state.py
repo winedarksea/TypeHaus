@@ -175,6 +175,7 @@ def test_bad_ops_raise() -> None:
                             {"op": "set_inspection", "id": "footing", "duration": 3})
 
 
+@pytest.mark.catlin
 def test_the_catlin_file_loads() -> None:
     """The reference house's own file is the format's first user."""
     from _helpers import CATLIN

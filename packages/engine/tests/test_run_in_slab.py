@@ -97,6 +97,7 @@ def test_a_clip_is_not_a_length_of_pipe_in_a_pour() -> None:
     assert MIN_EMBEDDED_M / M_PER_IN == pytest.approx(6.0)
 
 
+@pytest.mark.catlin
 def test_catlin_reports_exactly_the_one_it_has(catlin_ctx) -> None:
     """Pinned so a campaign that fixes one, or a geometry move that adds one, is visible."""
     # PR-SG-ARCH-OVERFLOW, the last, retired with the overflow's move to W1's heel (2026-09-23).

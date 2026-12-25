@@ -81,6 +81,7 @@ def test_a_boots_entry_is_derived_from_the_joint():
         "end", "side", "straight", "trunk"]
 
 
+@pytest.mark.catlin
 def test_catlin_terminals_all_meet_their_runs(catlin_model_ro):
     joints = terminal_joints(catlin_model_ro)
     bad = {tag: j.detail for tag, j in joints.items() if j.kind in (THROUGH, UNREACHED)}

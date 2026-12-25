@@ -10,6 +10,8 @@ from typehaus.resolve.overlay import union_all
 from typehaus.resolve.walking_surface import room_finish_at
 from typehaus.takeoff.finishes import floor_finish_rows
 
+pytestmark = pytest.mark.catlin
+
 _BATHING_FIXTURES = {
     "FX-B-BATH-SH": ("RM-B-BATH", -109.4375),
     "FX-M-BATH2-SH": ("RM-M-BATH2", 0.75),

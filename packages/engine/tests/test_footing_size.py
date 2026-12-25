@@ -28,6 +28,7 @@ def test_the_table_reads_like_the_hand_note(stories, soil, width_ft, expected):
         pytest.approx(expected)
 
 
+@pytest.mark.catlin
 def test_every_catlin_house_strip_meets_the_table(catlin_ctx):
     findings = [f for f in footing_size(catlin_ctx) if f.element_tags[0].startswith("FT-B-")]
     assert len(findings) == 21

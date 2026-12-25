@@ -26,6 +26,7 @@ def _parts(model, tag):
     return sorted(s.tag[len(tag) + 1:] for s in model.solids if s.tag.startswith(f"{tag}-"))
 
 
+@pytest.mark.catlin
 @pytest.mark.parametrize("tag", _RAILS)
 def test_each_basement_rail_returns_at_both_ends_on_one_mid_bracket(catlin_model_ro, tag):
     rail = catlin_model_ro.plan.by_tag(tag)
@@ -36,6 +37,7 @@ def test_each_basement_rail_returns_at_both_ends_on_one_mid_bracket(catlin_model
         "BRACKET2", "ENDPLATE1", "ENDPLATE2", "RETURN1", "RETURN2"]
 
 
+@pytest.mark.catlin
 @pytest.mark.parametrize("tag", _RAILS)
 def test_each_basement_rail_clears_its_wall_and_spans_under_a_metre(catlin_ctx, tag):
     rail = catlin_ctx.plan.by_tag(tag)
@@ -51,6 +53,7 @@ def test_each_basement_rail_clears_its_wall_and_spans_under_a_metre(catlin_ctx, 
     assert 1.2 < stations[-1] <= 2.4
 
 
+@pytest.mark.catlin
 def test_the_takeoff_counts_the_fittings_and_the_stock(catlin_model_ro):
     (row,) = [r for r in railing_takeoff(catlin_model_ro)
               if r["type"] == "RAILING-INT-TI-HANDRAIL-42"]
@@ -59,6 +62,7 @@ def test_the_takeoff_counts_the_fittings_and_the_stock(catlin_model_ro):
     assert (row["stock_count"], row["splice_count"]) == (4, 2)
 
 
+@pytest.mark.catlin
 def test_the_west_top_return_is_square_onto_the_corner_studs(catlin_model_ro):
     """Note §3: a stock elbow at y=26'-7 1/4", its whole flange on W-M-STRW's corner studs."""
     rail = catlin_model_ro.plan.by_tag("RL-M-HANDRAIL-W")
@@ -101,6 +105,7 @@ def test_the_note_r301_5_hand_calc():
         assert printed in text, printed
 
 
+@pytest.mark.catlin
 def test_the_backsplash_is_two_uncut_sheets_behind_the_range(catlin_model_ro):
     (band,) = [p for p in catlin_model_ro.panelings if p.tag == "WP-M-KIT-BACKSPLASH"]
     assert band.thickness_m == pytest.approx(0.004, abs=1e-9)  # hem + adhesive bed

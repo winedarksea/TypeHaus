@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import pytest
 import copy
 
 from typehaus.checks import run_from_model
@@ -17,6 +18,7 @@ def _model_with_site(catlin_model, **site_updates):
     return model
 
 
+@pytest.mark.catlin
 def test_catlin_site_setback_passes(catlin_model):
     report = run_from_model(catlin_model, [], tier=Tier.CODE, only="code.site_setback")
     matched = [f for f in report.findings if f.check_id == "code.site_setback"]
@@ -59,6 +61,7 @@ def test_no_parcel_is_unknown(catlin_model):
     assert matched and all(f.result.value == "unknown" for f in matched)
 
 
+@pytest.mark.catlin
 def test_catlin_foundation_grading_wants_6in_within_10ft(catlin_model):
     from typehaus.model.site import SpotElevation
     from typehaus.quantities import ft, inch, pt
@@ -108,6 +111,7 @@ def test_grading_unknown_without_spot_elevations(catlin_model):
     assert matched and all(f.result.value == "unknown" for f in matched)
 
 
+@pytest.mark.catlin
 def test_catlin_impervious_grading_passes(catlin_model):
     report = run_from_model(catlin_model, [], tier=Tier.CODE, only="code.R401_3_impervious")
     matched = [f for f in report.findings if f.check_id == "code.R401_3_impervious"]

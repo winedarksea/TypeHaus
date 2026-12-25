@@ -5,6 +5,8 @@ from shapely.geometry import Polygon
 
 from typehaus.model.placeable_symbols import symbol_geometry
 
+pytestmark = pytest.mark.catlin
+
 INCH = 0.0254
 EAST_FACE_X = 212.115 * INCH
 CABINETS = ("FURN-M-BED-DESK-CAB-S", "FURN-M-BED-DESK-CAB-N")

@@ -108,6 +108,7 @@ def test_a_stub_through_the_whole_sheet_is_graded(catlin_ctx) -> None:
                for f in riser_through_deck(catlin_ctx))
 
 
+@pytest.mark.catlin
 def test_catlin_is_pinned_so_a_campaign_can_see_itself(catlin_ctx) -> None:
     """47: 29 risers landing on a member, 18 clear of every member but over the 2" this
     house says a trade may drill. Pinned as two counts rather than a list so a campaign that

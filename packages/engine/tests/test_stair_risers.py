@@ -27,6 +27,7 @@ def _opened(stair):
     return replace(stair, members=tuple(m for m in stair.members if m.category != "riser"))
 
 
+@pytest.mark.catlin
 def test_catlin_closes_every_riser(catlin_model_ro):
     findings = open_risers(check_context(model=catlin_model_ro))
     # The spiral's treads close under R311.7.10.1's own check; nothing else may be N/A.

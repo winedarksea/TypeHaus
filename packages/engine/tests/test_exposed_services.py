@@ -160,6 +160,7 @@ def test_a_declaration_that_grades_nothing_says_so(catlin_model) -> None:
 
 # --- the reference house --------------------------------------------------------------------
 
+@pytest.mark.catlin
 def test_catlin_declares_its_two_rooms(catlin_model_ro) -> None:
     """The demonstration, pinned. Both rooms pass with their own sentence quoted, and the
     gym's names the run it is carrying — ``PR-B-COND``, which hangs in its open ceiling

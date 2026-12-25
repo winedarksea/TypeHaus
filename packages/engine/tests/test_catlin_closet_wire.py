@@ -7,6 +7,8 @@ from shapely.geometry import Polygon
 
 from typehaus.model.placeable_symbols import model_parts, place_local, plan_symbol_strokes
 
+pytestmark = pytest.mark.catlin
+
 INCH_M = 0.0254
 
 

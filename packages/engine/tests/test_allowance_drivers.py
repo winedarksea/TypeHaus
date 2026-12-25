@@ -298,6 +298,7 @@ _DRIVES_TO_ZERO: set[str] = {"finish-door-hardware-pocket-privacy", "finish-door
                              "finish-canopy-east-pvc-column-wrap"}
 
 
+@pytest.mark.catlin
 def test_catlin_drives_most_of_its_allowance_block(catlin_model, catlin_areas) -> None:
     """The house-side half of the change, and the one that would go stale silently. Every
     driven row has to resolve to a real quantity — an unresolvable one raises, so reaching

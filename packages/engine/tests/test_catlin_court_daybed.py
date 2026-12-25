@@ -13,6 +13,8 @@ from typehaus.takeoff.hangers import joist_hanger_rows
 from typehaus.takeoff.hardware import hardware_takeoff
 from typehaus.takeoff.placeables import placeables_takeoff
 
+pytestmark = pytest.mark.catlin
+
 BED = "FURN-SG-DAYBED"
 ANCHORS = ("HA-SG-DAYBED-SW", "HA-SG-DAYBED-SE", "HA-SG-DAYBED-NE", "HA-SG-DAYBED-NW")
 

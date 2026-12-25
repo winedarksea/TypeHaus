@@ -10,6 +10,7 @@ catlin is the second fixture: after the consolidation batch it must carry no twi
 
 from __future__ import annotations
 
+import pytest
 from types import SimpleNamespace
 
 from _helpers import failed_findings
@@ -102,6 +103,7 @@ def test_the_histogram_and_the_unreferenced_list_are_notes_not_failures():
     assert any("1 wall assemblies across 1 walls" in f.message for f in notes)
 
 
+@pytest.mark.catlin
 def test_catlin_carries_no_material_only_twin(catlin_plan):
 
     assert failed_findings(_findings(catlin_plan)) == []

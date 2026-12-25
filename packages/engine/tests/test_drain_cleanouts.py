@@ -148,6 +148,7 @@ def test_two_way_inside_the_wall_substitutes_for_the_upper_terminal():
         assert missing is not substitutes
 
 
+@pytest.mark.catlin
 def test_catlin_sewer_cleanout_is_inside_by_the_north_exit(catlin_model_ro):
     sewer = next(c for c in catlin_model_ro.drain_cleanouts if c.tag == "CO-B-SEWER")
     main = next(r for r in catlin_model_ro.pipe_runs if r.tag == "PR-B-MAIN-DRAIN")
@@ -156,6 +157,7 @@ def test_catlin_sewer_cleanout_is_inside_by_the_north_exit(catlin_model_ro):
     assert sewer.position[1] < ft(36).meters  # inside FT-B-N4
 
 
+@pytest.mark.catlin
 def test_catlin_cleanouts_have_plan_schedule_and_three_solids(catlin_model_ro):
     model = catlin_model_ro
     # No turn cleanouts on the slab branches since 2026-11-10 (BATH-TURN, SAUNA-TURN, STACK-BASE);

@@ -38,6 +38,7 @@ def test_eclisse_rough_opening_is_its_published_table():
         assert (ft(3) + pocket_run(ft(3), inch(ro))).inches == pytest.approx(74.5)
 
 
+@pytest.mark.catlin
 def test_catlin_pockets_frame_at_the_eclisse_rough_opening(catlin_model_ro):
     pockets = {op.tag: op for op in catlin_model_ro.openings if op.pocket_run_m}
     assert set(pockets) == {"D-M-LAUN", "D-M-PANTRY"}

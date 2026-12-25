@@ -17,6 +17,7 @@ SHOWER_TAGS = {"FX-B-BATH-SH", "FX-M-BATH2-SH", "FX-A-STUBATH-SH",
                "FX-S-BATH1-SH", "FX-S-SUITEBATH-TUBSH"}
 
 
+@pytest.mark.catlin
 def test_all_five_have_axial_connections_without_promoting_certainty(catlin_ctx):
     findings = shower_assembly_alignment(catlin_ctx)
     assert not [f for f in findings if f.result is Result.FAIL]
@@ -67,6 +68,7 @@ def test_controls_heads_and_handhelds_reach_viewer_and_ifc(catlin_model_ro, catl
                 assert point == pytest.approx(target)
 
 
+@pytest.mark.catlin
 def test_sauna_station_is_pan_centerline_and_thermo_uses_48_inches(catlin_model_ro):
     model = catlin_model_ro
     types = {t.tag: t for t in model.plan.library.fixture_types}

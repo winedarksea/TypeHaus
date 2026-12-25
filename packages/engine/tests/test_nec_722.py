@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import pytest
 from typehaus.checks import run_from_model
 from typehaus.checks.registry import Tier
 from typehaus.findings import Result
@@ -22,6 +23,7 @@ def test_article_722_numbering():
         assert getattr(NEC, name) == section, name
 
 
+@pytest.mark.catlin
 def test_catlins_limited_energy_runs_share_no_raceway_and_name_their_wet_gaps(catlin_model_ro):
     report = run_from_model(catlin_model_ro, [], tier=Tier.ADVISORY, only=_CID)
     found = [f for f in report.findings if f.check_id == _CID]

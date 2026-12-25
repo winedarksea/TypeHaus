@@ -46,6 +46,7 @@ def _with_run(model, index, run):
     return clone
 
 
+@pytest.mark.catlin
 def test_catlin_vents_all_pass_the_code_check(catlin_model_ro) -> None:
     """Note §3: nothing in this house drops or sags on its way to a terminal."""
     findings = _grade(catlin_model_ro)

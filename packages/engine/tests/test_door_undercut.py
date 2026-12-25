@@ -38,6 +38,7 @@ def test_undercut_rule_refuses_a_hung_gap_outside_its_range():
         DoorUndercut(hung=inch(1.75), minimum=inch(0.5), maximum=inch(0.75))
 
 
+@pytest.mark.catlin
 def test_every_catlin_leaf_hangs_within_the_range(catlin_ctx):
     from typehaus.checks.advisory.door_undercut import door_undercut
     from typehaus.findings import Result

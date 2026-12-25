@@ -29,6 +29,7 @@ def _by_stair(findings):
     return {f.message.split(":")[0]: f for f in findings}
 
 
+@pytest.mark.catlin
 def test_every_catlin_flight_is_walled_guarded_or_inside_its_own_well(ctx):
     """Every stair but the spiral adjudicated, all PASS, and each for its own reason.
 

@@ -70,6 +70,7 @@ def test_working_space_lighting_and_outdoor_zone(serviced_box):
     assert _by_tag(serviced_box, "electrical.outdoor_working_space") == {"MTR": "pass"}
 
 
+@pytest.mark.catlin
 def test_catlins_devices_and_working_spaces_hold_no_fail(catlin_model_ro):
     for check_id in ("spd_nominal_discharge", "outdoor_receptacle_wr", "panel_sccr",
                      "working_space_lighting", "outdoor_working_space"):

@@ -243,6 +243,7 @@ def test_mirrored_sheathing_bills_once_and_rips_still_bill(tmp_path) -> None:
     assert not estimate["unpriced"]
 
 
+@pytest.mark.catlin
 def test_every_catlin_bom_table_is_priced_declared_or_unpriced(
         catlin_model, catlin_areas) -> None:
     """The completeness guarantee, against the real house.
@@ -271,6 +272,7 @@ def test_every_catlin_bom_table_is_priced_declared_or_unpriced(
     assert "light_run_materials" not in listed
 
 
+@pytest.mark.catlin
 def test_every_catlin_hardware_part_reaches_a_price(catlin_model) -> None:
     """No connector may reach the BOM without a dollar figure in the house's price file.
 

@@ -11,6 +11,8 @@ from typehaus.resolve.mep_queries import wet_wall_occupancy
 from typehaus.takeoff.plumbing import fitting_takeoff
 from typehaus.takeoff.plumbing_specialties import install_parts_takeoff
 
+pytestmark = pytest.mark.catlin
+
 INCH = 0.0254
 
 

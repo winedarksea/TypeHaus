@@ -169,6 +169,7 @@ def test_breaker_ifc_and_gltf_preserve_resolved_mesh_instead_of_marker_box():
     assert valve.Representation.Representations[0].RepresentationType == "Tessellation"
 
 
+@pytest.mark.catlin
 def test_catlin_has_one_attached_breaker_with_retained_identity(catlin_model_ro):
     model = catlin_model_ro
     accessory, = [a for a in model.pipe_accessories if a.tag == "PA-G-HYD-VB"]
@@ -187,6 +188,7 @@ def test_catlin_has_one_attached_breaker_with_retained_identity(catlin_model_ro)
     assert solid.z1_m - solid.z0_m < 3 * M_PER_IN
 
 
+@pytest.mark.catlin
 def test_catlin_wall_hydrant_flange_meets_exterior_face_and_barrel_meets_feed(catlin_model_ro):
     from typehaus.model.placeable_symbols._wall_hydrant_config import MODEL_19
     from typehaus.resolve.mep_sleeves import placed_port_point

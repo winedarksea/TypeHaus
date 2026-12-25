@@ -14,6 +14,7 @@ same gap with the jambs taken away is the defect.
 
 from __future__ import annotations
 
+import pytest
 import uuid
 
 from _helpers import one_finding
@@ -184,6 +185,7 @@ def test_nothing_stacked_is_not_applicable_not_silence() -> None:
     assert [f.result for f in matched] == [Result.NOT_APPLICABLE]
 
 
+@pytest.mark.catlin
 def test_catlin_fireplace_stack_closes(catlin_model_ro) -> None:
     """The reference house, which is the panel this check was written from.
 

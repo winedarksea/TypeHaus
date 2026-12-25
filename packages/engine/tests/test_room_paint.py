@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import pytest
 from shapely.geometry import Polygon
 
 from typehaus.model.assembly import Layer
@@ -47,6 +48,7 @@ def test_rooms_that_disagree_paint_the_face_and_say_so(catlin_plan) -> None:
     assert [layer.material_ref for layer in stack] == ["latex-paint", "gwb"]
 
 
+@pytest.mark.catlin
 def test_catlin_paint_total(catlin_model_ro) -> None:
     """A band, not a figure: about 13,800 SF once the five rooms opt out (#113 split)."""
     rows = envelope_layer_takeoff(catlin_model_ro)

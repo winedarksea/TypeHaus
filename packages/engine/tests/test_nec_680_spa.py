@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import pytest
 from types import SimpleNamespace
 
 from typehaus.checks import run_from_model
@@ -14,6 +15,7 @@ _CID = "code.NEC_680_spa"
 _FT = 0.3048
 
 
+@pytest.mark.catlin
 def test_catlins_spa_circuit_is_graded_and_its_tub_is_not(catlin_model_ro):
     report = run_from_model(catlin_model_ro, [], tier=Tier.CODE, only=_CID)
     found = [f for f in report.findings if f.check_id == _CID]

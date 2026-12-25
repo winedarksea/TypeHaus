@@ -23,6 +23,7 @@ REGISTER = "REG-S-EXH3"
 DUCT = "DU-M-ERV-R-SUITEBATH"
 
 
+@pytest.mark.catlin
 def test_extract_identity_airflow_and_high_wall_mount(catlin_plan, catlin_model_ro):
     register = catlin_plan.by_tag(REGISTER)
     duct = catlin_plan.by_tag(DUCT)
@@ -44,6 +45,7 @@ def test_extract_identity_airflow_and_high_wall_mount(catlin_plan, catlin_model_
     assert obj.position[1] == pytest.approx(inch(196).meters)
 
 
+@pytest.mark.catlin
 def test_riser_meets_the_boot_bottom_inside_a_drawn_deck_hole(catlin_model_ro):
     model = catlin_model_ro
     duct = next(d for d in model.ducts if d.tag == DUCT)
@@ -68,6 +70,7 @@ def test_riser_meets_the_boot_bottom_inside_a_drawn_deck_hole(catlin_model_ro):
     assert len([c for c in model.ceilings if c.room_ref == "RM-M-CLOSET"]) == 1
 
 
+@pytest.mark.catlin
 def test_full_riser_clears_backing_studs_and_top_plates(catlin_model_ro):
     model = catlin_model_ro
     duct = next(d for d in model.ducts if d.tag == DUCT)

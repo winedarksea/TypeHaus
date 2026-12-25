@@ -43,6 +43,7 @@ def test_250_122_d_enlarges_the_egc_by_circular_mils():
     assert met.result.value == "pass" and "26.25 kcmil" in met.message
 
 
+@pytest.mark.catlin
 @pytest.mark.parametrize("cid", ["electrical.conductor_protection", "electrical.egc_size",
                                  "electrical.permissible_loads"])
 def test_catlins_conductors_and_loads_hold(catlin_model_ro, cid):

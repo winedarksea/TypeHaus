@@ -18,6 +18,8 @@ import pytest
 
 from typehaus.quantities import ft, inch
 
+pytestmark = pytest.mark.catlin
+
 TOL_M = 0.0254 / 2.0  # half an inch
 
 

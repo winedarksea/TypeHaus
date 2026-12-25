@@ -148,6 +148,7 @@ def _connectivity(model):
     return [f for f in report.findings if f.check_id == "mep.duct_connectivity"]
 
 
+@pytest.mark.catlin
 def test_no_duct_in_catlin_ends_on_nothing(catlin_model):
     findings = _connectivity(catlin_model)
     assert findings

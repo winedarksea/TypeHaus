@@ -13,6 +13,8 @@ from typehaus.model.placeable_symbols import model_parts
 from typehaus.quantities import M_PER_IN
 from typehaus.takeoff.placeables import placeables_takeoff
 
+pytestmark = pytest.mark.catlin
+
 
 @pytest.fixture(scope="module")
 def budget():

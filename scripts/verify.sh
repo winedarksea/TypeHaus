@@ -2,8 +2,9 @@
 # The short gate. Run it before every commit that touches the engine, the library, or a house.
 #
 # Usage: scripts/verify.sh [--full|--fast] [--baseline-dir DIR]
-#   (default)       short tests (no `slow`, no `starter`), catlin's strict check, ruff, UI
-#                   typecheck and geometry tests. The tests target two minutes.
+#   (default)       short tests (no `slow`, no `starter`; `catlin` only when houses/catlin
+#                   changed), catlin's strict check, ruff, UI typecheck and geometry tests.
+#                   The tests target two minutes.
 #   --fast          alias for the default short gate.
 #   --full          every test, both house check suites, builds, benchmark, Pyodide smoke,
 #                   and UI build.
@@ -51,9 +52,20 @@ echo "== engine tests =="
 # Flags come from [tool.pytest.ini_options] in the root pyproject (-n 6 --dist loadfile).
 #
 # Plain pytest is the default tier: it leaves out `slow` and `starter`, which run only here
-# under --full and before a release (→ tests/_suite_selection.py).
+# under --full and before a release (→ tests/_suite_selection.py). The `catlin` tier joins
+# when houses/catlin differs from the merge base with main, committed or not.
+catlin_changed() {
+  local base
+  base="$(git merge-base HEAD main 2>/dev/null || git rev-parse HEAD)"
+  [[ -n "$(git diff --name-only "$base" -- houses/catlin
+           git ls-files --others --exclude-standard -- houses/catlin)" ]]
+}
 if [[ "$FAST" == "1" ]]; then
-  $PY -m pytest packages/engine/tests
+  if catlin_changed; then
+    $PY -m pytest packages/engine/tests --catlin
+  else
+    $PY -m pytest packages/engine/tests
+  fi
 else
   $PY -m pytest packages/engine/tests --all-tests
 fi

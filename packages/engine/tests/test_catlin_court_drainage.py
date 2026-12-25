@@ -13,6 +13,8 @@ from shapely.ops import unary_union
 
 from typehaus.findings import Result
 
+pytestmark = pytest.mark.catlin
+
 _IN = 0.0254
 _FT = 0.3048
 _SF = _FT ** 2

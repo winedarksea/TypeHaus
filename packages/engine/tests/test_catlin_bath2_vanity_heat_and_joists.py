@@ -73,6 +73,7 @@ def _basin(model):
 
 # --- the vanity ------------------------------------------------------------------------
 
+@pytest.mark.catlin
 def test_the_vanity_is_one_basin_and_no_longer_a_kitchen_sink():
     """The whole point of the change. `FX-KITCHEN-SINK-33` is the library's DOUBLE-bowl
     kitchen sink; it drew two bowls on a bathroom plan and billed as a kitchen sink."""
@@ -88,6 +89,7 @@ def test_the_vanity_is_one_basin_and_no_longer_a_kitchen_sink():
     assert _element(plan, "main", "FX-M-KITCH-SINK").type_ref == "FX-KITCHEN-SINK-32-SINGLE"
 
 
+@pytest.mark.catlin
 def test_the_vanity_stands_on_the_floor_rather_than_hanging_on_the_wall():
     """The old instance carried `Mount(WALL, 27")` to drag a kitchen deck down to lavatory
     height. A vanity is a floor-standing cabinet; that mount would float the carcass 27"
@@ -97,6 +99,7 @@ def test_the_vanity_stands_on_the_floor_rather_than_hanging_on_the_wall():
     assert sink.mount.elevation is None
 
 
+@pytest.mark.catlin
 def test_the_counter_lands_at_thirty_six_inches():
     """The Genta envelope leaves the fabricated counter at exactly 36 inches."""
     import pytest
@@ -107,6 +110,7 @@ def test_the_counter_lands_at_thirty_six_inches():
     assert deck_height(vanity.height.meters) / M_PER_IN == pytest.approx(36)
 
 
+@pytest.mark.catlin
 @pytest.mark.slow
 def test_the_vanity_fits_the_west_wall_without_entering_the_toilets_clearance():
     """The cabinet's length is set by this, and the number it is set against was WRONG until 2026-09-06.
@@ -140,6 +144,7 @@ def test_the_vanity_fits_the_west_wall_without_entering_the_toilets_clearance():
     assert 4.5 < envelope_starts - vy1 < 5.5
 
 
+@pytest.mark.catlin
 def test_the_vanity_backs_onto_the_wall_face_and_the_room_reports_that_face():
     """A first cut of this cabinet was placed off the old axis-derived `Room.clear_face` and
     stood SIX INCHES inside W-M-W3's studs at 0 FAIL. The clear face is now the finish face,
@@ -154,6 +159,7 @@ def test_the_vanity_backs_onto_the_wall_face_and_the_room_reports_that_face():
     assert abs(back - face) < 0.05, "the cabinet is not on the finished wall face"
 
 
+@pytest.mark.catlin
 def test_the_vanity_has_a_receptacle_within_reach_of_the_basin():
     """NEC 210.52(D) / IRC E3901.6: a receptacle within 36" of the outside edge of each
     basin. ** THE ENGINE ENCODES NO E3901 RULE AT ALL **, so this is the only thing
@@ -172,6 +178,7 @@ def test_the_vanity_has_a_receptacle_within_reach_of_the_basin():
     assert outlet.type_ref == "ED-T-LEV-GFCI-GUIDE"
 
 
+@pytest.mark.catlin
 def test_the_vanity_clears_the_window_over_it():
     """WIN-M-BATH2's 3'-0" sill is the SAME plane as this 36" counter, so the two would
     collide if the cabinet ran north. It stops well short of the opening."""
@@ -192,6 +199,7 @@ def test_the_vanity_clears_the_window_over_it():
     assert 18.0 < (lo - vanity_north) / M_PER_IN < 22.0
 
 
+@pytest.mark.catlin
 def test_the_bathroom_door_swings_out_and_clears_the_vanity():
     """** THE CONSTRAINT THAT NEARLY COST THE VANITY ITS SIZE. ** D-M-BATH2's 30" opening
     runs x 2'-0 5/8"..4'-6 5/8" since 2026-09-09's lighter-touch jog realignment — the
@@ -229,6 +237,7 @@ def test_the_bathroom_door_swings_out_and_clears_the_vanity():
     assert blockers == []
 
 
+@pytest.mark.catlin
 def test_the_sink_base_carries_its_own_shelf():
     """The owner asked for drawer AND shelf space. Drawers have no vocabulary in the engine
     and live in the type's `source`; the shelf is the cabinet's own, priced with it."""
@@ -245,6 +254,7 @@ def test_the_sink_base_carries_its_own_shelf():
 
 # --- the radiant floor -----------------------------------------------------------------
 
+@pytest.mark.catlin
 def test_the_bathroom_has_no_heat_source_but_the_mat():
     """This is why the zone was GROWN rather than trimmed to match its old wattage. The
     only ducted air terminal in the room is an ERV EXHAUST, which takes heat out."""
@@ -256,6 +266,7 @@ def test_the_bathroom_has_no_heat_source_but_the_mat():
     assert terminals[0].kind.value == "exhaust"
 
 
+@pytest.mark.catlin
 def test_removed_shower_dryer_keeps_reusable_catalog_entries(catlin_plan):
     removed_tags = {
         "EQ-M-BATH2-STALL-FAN", "REG-M-BATH2-DRY-IN", "REG-M-BATH2-DRY-OUT",
@@ -273,6 +284,7 @@ def test_removed_shower_dryer_keeps_reusable_catalog_entries(catlin_plan):
             "PROD-AIR-SPOT-NOZZLE-4"} <= {item.tag for item in library.products}
 
 
+@pytest.mark.catlin
 def test_the_mat_is_a_real_cable_and_covers_the_zone_without_exceeding_it():
     """Heating cable is sold in fixed lengths and CANNOT be cut, so the rule is to buy the
     largest unit that does not exceed the heated area and park the surplus in a buffer
@@ -288,6 +300,7 @@ def test_the_mat_is_a_real_cable_and_covers_the_zone_without_exceeding_it():
     assert circuit.gfci                # NEC 424.44(G), mandatory for a bathroom floor cable
 
 
+@pytest.mark.catlin
 def test_the_mat_is_sized_to_the_room_with_no_headroom_left():
     """16.0 ft2 of cable delivers ~298 BTU/h at Schluter's 18.6 BTU/h/ft2 of floor surface
     (82 F floor, 72 F operative), against ~236 BTU/h of design load through one R-40.7 wall
@@ -316,6 +329,7 @@ def test_the_mat_is_sized_to_the_room_with_no_headroom_left():
     assert 1.0 < (16.0 * 18.6) / load < 1.40
 
 
+@pytest.mark.catlin
 def test_the_zone_holds_every_manufacturer_keepout():
     """Schluter's handbook, not invented numbers: 2" off walls and fixed cabinets, 7" off
     the water closet's drain centreline, and NEVER under a bathtub platform or a closed-toe
@@ -363,6 +377,7 @@ def _blocks_by_station(floor):
     return out
 
 
+@pytest.mark.catlin
 def test_the_filled_bath_is_answered_with_blocking_and_one_sister():
     """plans/TODO.md's 60 psf item. Four full-depth blocks and one sister ply."""
     model = _model()
@@ -377,6 +392,7 @@ def test_the_filled_bath_is_answered_with_blocking_and_one_sister():
     assert round(sisters[0].length_m / 0.3048, 2) == 17.79, "a sister must run the whole span"
 
 
+@pytest.mark.catlin
 def test_the_blocks_tile_the_bays_and_do_not_overlap_the_sister():
     """`_reinforcement_members` blocks to the joist line on BOTH sides of each entry, so two
     entries 16" apart would double-block the bay between them and a free-standing sister
@@ -411,6 +427,7 @@ def test_the_blocks_tile_the_bays_and_do_not_overlap_the_sister():
     assert bath[0][0] < 194.0 and bath[-1][1] > 254.0
 
 
+@pytest.mark.catlin
 def test_the_washtower_is_blocked_at_its_own_station_and_gets_no_second_sister():
     """FX-M-LAUNDRY stands at (143.25", 236.64"), whose nearest joist line is the same
     y=240" the bath sisters — and a sister runs the WHOLE joist, so the doubled line is
@@ -447,6 +464,7 @@ def test_the_washtower_is_blocked_at_its_own_station_and_gets_no_second_sister()
                      if y / M_PER_IN > 240.0) / M_PER_IN, 2) == 243.47
 
 
+@pytest.mark.catlin
 def test_the_sister_stays_clear_of_the_tub_drain():
     """It is on the 240" line rather than the 224" one for exactly this reason:
     PR-B-TUB2-DRAIN drops in the 224"..240" bay."""

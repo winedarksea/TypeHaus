@@ -44,6 +44,7 @@ def _centroid(polygon):
 # brick onto the porch, synthetically and in both directions.
 
 
+@pytest.mark.catlin
 def test_catlin_has_no_cladding_side_mismatch(catlin_plan) -> None:
     # `run(plan)` with NO house_dir, and not `catlin_check_report()`: an absent directory
     # means an empty `Preferences`, so a different suppression set and a different

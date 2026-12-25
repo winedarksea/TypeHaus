@@ -62,6 +62,7 @@ def test_the_engine_default_is_a_sixteenth(catlin_plan, catlin_model_ro) -> None
     assert all(f.severity is Severity.WARN for f in fails), "ADVISORY, not a permit blocker"
 
 
+@pytest.mark.catlin
 def test_catlin_authors_zero_and_is_clean(catlin_plan, catlin_model_ro) -> None:
     """The house's own number, with the argument in ``preferences.toml`` beside it: the
     basement head budget is spent and there is nothing to buy the margin with."""

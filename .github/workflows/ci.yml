@@ -11,6 +11,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - name: Install uv
         uses: astral-sh/setup-uv@v3
       - name: Set up Python 3.11
@@ -29,12 +31,17 @@ jobs:
       # blocker, so the step is gone rather than pinned green by a config that hides it.
       # `[tool.mypy] strict = true` stays in the root pyproject: run it locally, fix a
       # module at a time, and restore this step when the count reaches zero.
-      # PRs use the same short selection as `scripts/verify.sh`; manual and release runs
-      # exercise every module, including `slow` and `starter`.
+      # PRs use the same short selection as `scripts/verify.sh`, plus the `catlin` tier when
+      # they touch houses/catlin (HEAD^1 of the merge commit is the base); manual and release
+      # runs exercise every module, including `slow`, `starter` and `catlin`.
       - name: pytest
         run: |
           if [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
-            uv run pytest packages/engine/tests -q
+            if git diff --quiet HEAD^1 HEAD -- houses/catlin; then
+              uv run pytest packages/engine/tests -q
+            else
+              uv run pytest packages/engine/tests --catlin -q
+            fi
           else
             uv run pytest packages/engine/tests --all-tests -q
           fi

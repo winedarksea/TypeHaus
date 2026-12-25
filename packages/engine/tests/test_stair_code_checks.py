@@ -10,6 +10,7 @@ one that fails), so no rule can rot into always-pass or always-fail.
 
 from __future__ import annotations
 
+import pytest
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -176,6 +177,7 @@ def test_the_router_refuses_a_flights_headroom(catlin_ctx):
     assert mobility_of("stair") is Mobility.FIXED
 
 
+@pytest.mark.catlin
 def test_catlin_stair_headroom_is_measured_and_passes(catlin_ctx):
     findings = {f.message.split()[0]: f for f in stair_headroom(catlin_ctx)
                 if f.result is not Result.NOT_APPLICABLE}  # ST-S2A: code.R311_7_10_1_spiral_stair
@@ -205,6 +207,7 @@ def test_width_measures_the_tread_boards():
     assert [f.result for f in stair_width(narrow)] == [Result.FAIL]
 
 
+@pytest.mark.catlin
 def test_catlin_stair_widths_pass_at_or_above_the_minimum(catlin_ctx):
     findings = [f for f in stair_width(catlin_ctx) if f.result is not Result.NOT_APPLICABLE]
     # 2026-10-31: ST-M2S's fascia guards state their faces, so it reads its posts where they stand.
@@ -311,6 +314,7 @@ def test_landing_depth_measures_the_deck_member():
     assert [f.result for f in stair_landing_depth(shallow)] == [Result.FAIL]
 
 
+@pytest.mark.catlin
 def test_catlin_landings_pass_both_axes(catlin_ctx):
     findings = [f for f in stair_landing_depth(catlin_ctx)
                 if f.result is not Result.NOT_APPLICABLE]
@@ -320,6 +324,7 @@ def test_catlin_landings_pass_both_axes(catlin_ctx):
 
 
 # ------------------------------------------------------------------ handrails
+@pytest.mark.catlin
 def test_catlin_flights_have_graded_handrails(catlin_ctx):
     """Every 4+-riser stair carries authored, graded handrails: one wall-mounted rail per
     flight (two per U stair, one along the winder stair's straight flight), each raked
@@ -392,6 +397,7 @@ _PORCH_PIECES = ("RL-SG-PORCH", "RL-SG-PORCH-E-HOUSE", "RL-SG-PORCH-NE",
                  "RL-SG-PORCH-SE", "RL-SG-PORCH-W", "RL-SG-PORCH-W-HOUSE")
 
 
+@pytest.mark.catlin
 def test_catlin_guards_pass_the_four_inch_sphere_rule(catlin_ctx):
     """R312.1.3 measures all six authored guards: baluster infill at a 4" clear gap — the
     largest opening the sphere rule admits — flips the census from UNKNOWN to PASS. The
@@ -456,6 +462,7 @@ def _ctx_with_elements(ctx, keep):
     return SimpleNamespace(plan=plan, model=ctx.model, preferences=ctx.preferences)
 
 
+@pytest.mark.catlin
 def test_catlin_stair_wells_are_guarded(catlin_ctx):
     findings = stairwell_guard(catlin_ctx)
     assert {f.result for f in findings} == {Result.PASS}, [f.message for f in findings]

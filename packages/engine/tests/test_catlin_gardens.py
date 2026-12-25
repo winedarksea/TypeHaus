@@ -98,6 +98,7 @@ def test_driveway_quantities(catlin_model_ro) -> None:
     assert base["net_area_sqft"] == pytest.approx(218.4, abs=0.1)
 
 
+@pytest.mark.catlin
 def test_walk_a_clears_the_driveway_taper(catlin_plan) -> None:
     """notes/sidewalk_layout.md §2a: A is notched 1/2" off the taper, no lap anywhere."""
     driveway, landscape_walk = catlin_params("driveway", "landscape_walk")
@@ -109,6 +110,7 @@ def test_walk_a_clears_the_driveway_taper(catlin_plan) -> None:
     assert Polygon(landscape_walk.A).area - walk.area == pytest.approx(5.96, abs=0.01)
 
 
+@pytest.mark.catlin
 def test_every_pocket_is_on_the_grid(catlin_model_ro) -> None:
     """No hand-placed void: every pocket is on its leg's pocket line, clear of the edges.
 
@@ -138,6 +140,7 @@ def test_every_pocket_is_on_the_grid(catlin_model_ro) -> None:
                 assert a.distance(b) / 0.3048 >= 2.0, f"two {slab_tag} pockets are under 2' apart"
 
 
+@pytest.mark.catlin
 def test_the_walk_turns_the_corner_under_open_concrete(catlin_model_ro) -> None:
     """Leg A's pocket rows cross leg B's whole width; nothing may stand in B's walk.
 
@@ -160,6 +163,7 @@ def test_the_walk_turns_the_corner_under_open_concrete(catlin_model_ro) -> None:
     assert round(bx0 + 44.0 / 12, 3) in stations, "leg A's stations must carry B's column"
 
 
+@pytest.mark.catlin
 def test_the_east_garage_leader_drops_clear_of_both_walks(catlin_model_ro) -> None:
     """TR-G-LEADER-E goosenecks from the trough to the garage north wall, so its drop stands
     in walk A's 12" edge band and out of the A-to-B turn (plan/storeys/garage.py)."""
@@ -186,6 +190,7 @@ def test_the_east_garage_leader_drops_clear_of_both_walks(catlin_model_ro) -> No
             assert (low - walk) / 0.0254 >= 80.0
 
 
+@pytest.mark.catlin
 def test_planting_counts(catlin_model_ro) -> None:
     rear_bed = Counter(p.type_ref for p in catlin_model_ro.plants
                        if p.source_ref == "PB-S-GRID")
@@ -206,6 +211,7 @@ def test_planting_counts(catlin_model_ro) -> None:
     assert len(catlin_model_ro.plants) == 458
 
 
+@pytest.mark.catlin
 def test_basin_plants_are_centred_in_their_beds(catlin_model_ro) -> None:
     """A widened basin keeps its rows centred: the grid splits its slack between edges."""
     plan = catlin_model_ro.plan
@@ -221,6 +227,7 @@ def test_basin_plants_are_centred_in_their_beds(catlin_model_ro) -> None:
                 assert (min(vals) + max(vals)) / 2 == pytest.approx((lo + hi) / 2, abs=1e-6)
 
 
+@pytest.mark.catlin
 def test_the_terrace_is_filled_and_planted(catlin_model_ro) -> None:
     """PB-TER-*: 12" of soil over fill to the yard, one row of tomatoes, between the walls."""
     from shapely.geometry import Polygon

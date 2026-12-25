@@ -32,6 +32,7 @@ def _one(ctx):
 
 
 # ------------------------------------------------------------------ catlin, the real one
+@pytest.mark.catlin
 def test_catlins_eight_garage_footings_pass_on_stone(catlin_ctx) -> None:
     """The landed verdict, and the arithmetic that earns it.
 

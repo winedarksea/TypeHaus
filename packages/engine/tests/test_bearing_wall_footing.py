@@ -74,6 +74,7 @@ def test_without_the_extension_it_fails_on_every_bearing_member(catlin_plan) -> 
         assert key in gym.message
 
 
+@pytest.mark.catlin
 def test_catlin_reports_every_framed_bearing_wall_on_the_slab(catlin_findings) -> None:
     walls = {k: f for k, f in catlin_findings.items() if k.startswith("W-")}
     # W-B-CS2/CN2/CN joined on 2026-11-01: 2x6 on their footings, no longer pours (#112).

@@ -302,6 +302,7 @@ def test_catlin_panel_schedule_is_derived(catlin_model):
 _ACCEPTED_SPACING_GAPS: set[tuple[str, str]] = set()
 
 
+@pytest.mark.catlin
 def test_catlin_receptacle_spacing_separates_known_coverage_and_eave_review(catlin_model_ro):
     report = run_from_model(catlin_model_ro, [], tier=Tier.ADVISORY,
                             only="electrical.receptacle_spacing")
@@ -327,6 +328,7 @@ def test_catlin_receptacle_spacing_separates_known_coverage_and_eave_review(catl
             if t.startswith("CT-")} >= {"CT-M-KIT-N", "CT-M-KIT-E", "CT-M-LIV-E-N"}
 
 
+@pytest.mark.catlin
 def test_catlin_circuit_refs_reconcile(catlin_model):
     report = run_from_model(catlin_model, [], tier=Tier.ADVISORY, only="electrical.circuit_refs")
     findings = [f for f in report.findings if f.check_id == "electrical.circuit_refs"]
@@ -413,6 +415,7 @@ def test_conduit_emits_cable_carrier_segments(project, tmp_path: Path):
     assert all(s.PredefinedType == "CONDUITSEGMENT" and s.GlobalId for s in segments)
 
 
+@pytest.mark.catlin
 def test_catlin_conduit_trunks(catlin_model):
     from typehaus.takeoff import conduit_takeoff
 
@@ -559,6 +562,7 @@ def test_panel_spaces_unknown_without_declared_spaces():
     assert [f.result.value for f in findings] == ["unknown"]
 
 
+@pytest.mark.catlin
 def test_catlin_slot_map_is_complete_and_unique(catlin_model):
     """Every authored circuit holds a slot; positions never collide *within a panel*;
     columns are honest (2-pole pairs share a column because slot and slot+2 have the same
@@ -584,6 +588,7 @@ def test_catlin_slot_map_is_complete_and_unique(catlin_model):
     assert len(occupied) == sum(circuit.poles for circuit in circuits)
 
 
+@pytest.mark.catlin
 def test_catlin_panel_spaces_fits_the_54_space_enclosure(catlin_model):
     """A 42-space enclosure carrying a 52-space schedule would FAIL this check by design,
     with the last ten circuits past the bus; the panel is a 54-space unit (plan/mep.py),
@@ -699,6 +704,7 @@ def test_workshop_receptacles_keep_shared_geometry_in_gltf_and_ifc(
 
 # --- service load + load management ---------------------------------------------------
 
+@pytest.mark.catlin
 def test_catlin_service_load_finding_reflects_the_service_decision(catlin_model):
     """Catlin settled the open service-load question with a Class 320 service (2026-09-12),
     not with load management: it authors no `LoadManagement` at all, the credit is zero, and

@@ -40,6 +40,7 @@ def test_every_air_service_maps_to_its_own_duct_system():
 # --- mep.equipment_port_service ---------------------------------------------------------
 
 
+@pytest.mark.catlin
 def test_every_air_port_in_catlin_is_reached_or_explained(catlin_model):
     findings = _findings(catlin_model, "mep.equipment_port_service")
     assert findings, "the check must speak for a house with an ERV in it"
@@ -112,6 +113,7 @@ def test_a_reversible_casting_is_unknown_and_not_a_failure(catlin_model):
 # --- integrity.register_duct_ref --------------------------------------------------------
 
 
+@pytest.mark.catlin
 def test_catlin_registers_all_name_a_real_run(catlin_model):
     findings = _findings(catlin_model, "integrity.register_duct_ref")
     assert [f.result.value for f in findings] == ["pass"]
@@ -179,6 +181,7 @@ def test_the_soffit_check_no_longer_calls_a_tee_a_hanger_gap(catlin_model):
 # --- mep.duct_joist_bay_occupancy -------------------------------------------------------
 
 
+@pytest.mark.catlin
 def test_no_pair_of_bay_runs_in_catlin_exceeds_its_bay(catlin_model):
     findings = _findings(catlin_model, "mep.duct_joist_bay_occupancy", Tier.STRUCTURAL)
     assert findings

@@ -340,6 +340,7 @@ def test_electrical_plan_dxf_round_trips(catlin_model, tmp_path: Path):
     assert {"E-POWR-DEVC", "E-LITE"} <= names
 
 
+@pytest.mark.catlin
 def test_the_three_lighting_checks_pass_on_the_catlin_house(catlin_model):
     """``lighting_controls`` / ``wet_location`` / ``light_run_psu`` (→ checks/mep/lighting).
 
@@ -389,6 +390,7 @@ def test_a_fixture_with_no_switch_is_reported(catlin_model):
     assert [f.element_tags for f in failures] == [("ED-M-BED-CAN2",)]
 
 
+@pytest.mark.catlin
 def test_dark_sky_lighting_passes_on_the_catlin_house(catlin_model):
     """``advisory.dark_sky_lighting`` (→ checks/mep/lighting): the three exterior
     luminaires — the garage-door sconce, the porch flood, and the ceiling-hung porch fan

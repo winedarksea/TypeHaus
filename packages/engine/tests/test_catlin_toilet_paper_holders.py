@@ -34,6 +34,7 @@ def _envelope(holder, depth=6):
                                holder.position, holder.rotation_degrees))
 
 
+@pytest.mark.catlin
 def test_every_toilet_has_one_selected_holder_at_26_aff(catlin_plan, catlin_model_ro):
     holders = _holders(catlin_model_ro)
     assert len(holders) == 6
@@ -55,6 +56,7 @@ def test_every_toilet_has_one_selected_holder_at_26_aff(catlin_plan, catlin_mode
         assert (holder.z_m + 0.67 * IN - floor) / IN == pytest.approx(26)
 
 
+@pytest.mark.catlin
 def test_mounting_positions_are_referenced_to_actual_supports(catlin_model_ro):
     objects = {obj.tag: obj for obj in catlin_model_ro.canvas_objects}
     # BATH2's Carlyle II is TOTO's published 28 5/16" deep (geometry review 2026-10-31,
@@ -87,6 +89,7 @@ def test_mounting_positions_are_referenced_to_actual_supports(catlin_model_ro):
     assert holder.position[1] / IN - bowl[1] / IN == pytest.approx(3.0262, abs=1e-3)
 
 
+@pytest.mark.catlin
 def test_both_posts_have_exact_support_and_blocks_fill_stud_bays(catlin_ctx):
     findings = [f for f in wall_fixing_support(catlin_ctx)
                 if any(tag.endswith("-TP") for tag in f.element_tags)]
@@ -108,6 +111,7 @@ def test_both_posts_have_exact_support_and_blocks_fill_stud_bays(catlin_ctx):
     assert count == 5
 
 
+@pytest.mark.catlin
 def test_loaded_roll_and_upward_pivot_clear_bodies_and_door_swings(catlin_model_ro):
     walls = {wall.tag: wall for wall in catlin_model_ro.walls}
     for holder in _holders(catlin_model_ro):
@@ -128,6 +132,7 @@ def test_loaded_roll_and_upward_pivot_clear_bodies_and_door_swings(catlin_model_
                         holder.tag, door.tag)
 
 
+@pytest.mark.catlin
 def test_panel_is_raised_and_cabinet_pads_cover_both_post_stations(catlin_plan, catlin_model_ro):
     objects = {obj.tag: obj for obj in catlin_model_ro.canvas_objects}
     panel = catlin_plan.by_tag("FURN-S-BATH1-CH-AP")
@@ -154,6 +159,7 @@ def test_panel_is_raised_and_cabinet_pads_cover_both_post_stations(catlin_plan, 
                    - Polygon(vanity.footprint).bounds[side]) / IN == pytest.approx(0.75)
 
 
+@pytest.mark.catlin
 def test_new_blocks_do_not_intersect_routed_services(catlin_model_ro):
     from shapely.geometry import LineString, Point
 
@@ -190,6 +196,7 @@ def test_new_blocks_do_not_intersect_routed_services(catlin_model_ro):
                     member.parent_uid, member.child_key, tag)
 
 
+@pytest.mark.catlin
 def test_holders_and_pads_are_counted_and_keep_host_in_model_json(catlin_model_ro):
     rows = placeables_takeoff(catlin_model_ro)
     assert sum(row["count"] for row in rows if row["type"] in {"FT-MOEN-ALIGN-TP", "FT-MOEN-ALIGN-TP-CH"}) == 6
@@ -210,6 +217,7 @@ def test_host_reference_survives_source_writeback():
     assert "inch(112.875)" in result.source
 
 
+@pytest.mark.catlin
 def test_ifc_keeps_six_furnishing_occurrences_and_cabinet_support(catlin_ifc_path):
     import ifcopenshell
     from ifcopenshell.util.element import get_psets

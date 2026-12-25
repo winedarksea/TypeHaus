@@ -49,6 +49,7 @@ def _bounds_in(geometry):
     return tuple(v / M_PER_IN for v in geometry.bounds)
 
 
+@pytest.mark.catlin
 def test_cabinet_sits_in_the_rough_opening_flush_with_the_study_face(catlin_model_ro):
     door, door_type, parts = _door(catlin_model_ro)
     cabinet = unary_union([Polygon(solid.ring) for part in parts for solid in part.solids])
@@ -63,6 +64,7 @@ def test_cabinet_sits_in_the_rough_opening_flush_with_the_study_face(catlin_mode
     assert x1 - x0 == pytest.approx(door_type.bookcase_door.body_width.meters / M_PER_IN)
 
 
+@pytest.mark.catlin
 def test_house_oak_casing_laps_the_face_frame_on_the_study_face_only(catlin_model_ro):
     door, door_type, parts = _door(catlin_model_ro)
     casings = [c for c in catlin_model_ro.door_casings if c.opening_ref == "D-A-STUDY"]
@@ -86,6 +88,7 @@ def test_house_oak_casing_laps_the_face_frame_on_the_study_face_only(catlin_mode
     assert pieces["leg_left"].length_m / M_PER_IN == pytest.approx(78.0)
 
 
+@pytest.mark.catlin
 def test_one_infill_closes_the_east_leg_to_the_filler_in_the_casing_plane(catlin_model_ro):
     boards = _boards(catlin_model_ro)
     assert set(boards) == set(BOARD_BOUNDS_IN)
@@ -103,6 +106,7 @@ def test_one_infill_closes_the_east_leg_to_the_filler_in_the_casing_plane(catlin
     assert Polygon(infill.footprint).bounds[1] == pytest.approx(east_leg.bounds[1])
 
 
+@pytest.mark.catlin
 def test_infill_fits_the_study_without_overlapping_partitions_or_the_door(catlin_model_ro):
     model = catlin_model_ro
     door, _door_type, parts = _door(model)
@@ -123,6 +127,7 @@ def test_infill_fits_the_study_without_overlapping_partitions_or_the_door(catlin
             assert footprint.intersection(Polygon(peer.footprint)).area < 1e-10, peer.tag
 
 
+@pytest.mark.catlin
 def test_viewer_and_gltf_keep_the_oak_infill_with_its_actual_bounds(catlin_model_ro):
     model = catlin_model_ro
     boards = _boards(model)
@@ -176,6 +181,7 @@ def test_ifc_keeps_the_infill_board(catlin_model_ro, catlin_ifc_path):
         assert footprint.bounds == pytest.approx(Polygon(board.footprint).bounds)
 
 
+@pytest.mark.catlin
 def test_the_infill_is_counted_and_its_owner_stock_allowance_is_priced(catlin_model_ro):
     rows = {row["type"]: row for row in placeables_takeoff(catlin_model_ro)
             if row["type"].startswith("FT-A-STUDY-BRIDGE-")}
@@ -190,6 +196,7 @@ def test_the_infill_is_counted_and_its_owner_stock_allowance_is_priced(catlin_mo
     assert sum(shelf.count for shelf in shelves.shelves) == 12
 
 
+@pytest.mark.catlin
 def test_catlin_millwork_cuts_the_infill_from_four_quarter_oak(catlin_model_ro):
     rows = [row for row in hardwood_takeoff(catlin_model_ro) if row["use"] == "casework board"]
     assert {(row["finished_thickness_in"], row["finished_width_in"],

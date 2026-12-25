@@ -38,6 +38,7 @@ def test_no_envelope_component_is_left_unknown(catlin_model):
     assert not unknown, [(row.component, row.provided) for row in unknown]
 
 
+@pytest.mark.catlin
 def test_catlin_window_types_pass_u_factor(catlin_model):
     rows = evaluate_envelope(catlin_model, catlin_model.plan)
     window_rows = [row for row in rows if row.role == "window"]

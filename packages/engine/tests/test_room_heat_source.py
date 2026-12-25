@@ -182,6 +182,7 @@ def test_a_room_the_system_reaches_passes_without_any_temperature_arithmetic(
     assert "mep.heating_capacity" in living.message
 
 
+@pytest.mark.catlin
 def test_catlin_reports_no_fail_from_this_check(catlin_model_ro) -> None:
     findings = _findings(catlin_model_ro)
     assert [f.message for f in findings if f.result is Result.FAIL] == []

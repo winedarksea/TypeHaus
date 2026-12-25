@@ -133,6 +133,7 @@ def _report(model):
 
 # --- 1. the numbers -------------------------------------------------------------------------
 
+@pytest.mark.catlin
 def test_the_catlin_block_load_is_pinned(catlin_model_ro) -> None:
     """The only test that holds an absolute figure, and the only one that would have caught
     any of the six defects this file was written for.
@@ -171,6 +172,7 @@ def test_zone_glass_is_not_scaled_by_volume_share(catlin_model_ro) -> None:
     assert parts == pytest.approx(_report(catlin_model_ro).solar_btu_per_hour, rel=0.02)
 
 
+@pytest.mark.catlin
 def test_every_component_line_is_pinned_not_only_the_total(catlin_model_ro) -> None:
     """**The total was right to 1% while every one of its parts was wrong.** A sum is not
     coverage: five corrections of 0.5-2.0 kBtu/h each moved this house's heating figure by
@@ -197,6 +199,7 @@ def test_the_two_ground_coupled_components_carry_the_derived_ground_delta(
 
 # --- 2. the classifications -----------------------------------------------------------------
 
+@pytest.mark.catlin
 def test_the_envelope_wall_set_is_exactly_these_tags(catlin_model_ro) -> None:
     """A diff on this list is readable in review; a diff on a Btu/h number is not.
 

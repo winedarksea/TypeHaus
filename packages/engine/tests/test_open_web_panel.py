@@ -35,6 +35,7 @@ def test_a_TIER_is_not_a_sum() -> None:
     assert [len(tier) for tier in _tiers(side_by_side)] == [2]
 
 
+@pytest.mark.catlin
 def test_catlin_over_subscribed_openings_are_pinned(catlin_ctx) -> None:
     """TrimJoist J12's published openings (a 5" round per pocket, one run each) replaced the
     13" owner-basis rectangle, which reopened the level-2 lanes. The re-route closed every

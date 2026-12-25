@@ -20,6 +20,7 @@ from typehaus.model import Product
 from typehaus.source import load_plan
 
 
+@pytest.mark.catlin
 def test_catlin_tea_kettle_product_and_supply(catlin_plan):
     from typehaus.model import Appliance, Service
 
@@ -39,6 +40,7 @@ def test_catlin_tea_kettle_product_and_supply(catlin_plan):
     assert circuit.gfci
 
 
+@pytest.mark.catlin
 def test_catlin_rivelia_product_and_supply(catlin_plan):
     from typehaus.model import Appliance, Service
 
@@ -90,6 +92,7 @@ def test_the_washtower_type_resolves_to_its_brand_and_model(catlin_plan) -> None
     assert "WKHC252HBA" in appliance.name
 
 
+@pytest.mark.catlin
 def test_catlin_names_no_product_it_has_not_defined(catlin_check_report) -> None:
     """The reference house's own dangling-ref gate, run through the real check pipeline."""
     report = catlin_check_report()

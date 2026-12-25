@@ -188,6 +188,7 @@ def _catlin_profile():
     return MN_2020
 
 
+@pytest.mark.catlin
 def test_catlin_has_no_knee_brace_left_and_the_check_does_not_go_silent(catlin_findings):
     """The regression this file most needed guarding against, and it very nearly happened.
 
@@ -228,6 +229,7 @@ def test_catlin_has_no_knee_brace_left_and_the_check_does_not_go_silent(catlin_f
     del KneeBrace
 
 
+@pytest.mark.catlin
 def test_catlin_fails_only_where_the_ground_cannot_fix_the_base(catlin_findings,
                                                                catlin_base_findings):
     """PASS, not UNKNOWN, and that is a change worth reading twice.

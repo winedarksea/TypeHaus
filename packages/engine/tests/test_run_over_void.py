@@ -41,6 +41,7 @@ def test_the_check_is_actually_registered():
     assert "mep.run_over_void" in {cid for cid, _ in registered(Tier.ADVISORY)}
 
 
+@pytest.mark.catlin
 def test_catlin_has_no_run_spanning_a_void(findings):
     """The 0-FAIL gate. ``CheckReport.counts()`` counts a FAIL regardless of severity, so this
     ADVISORY check holds catlin to the same standard a code check would."""

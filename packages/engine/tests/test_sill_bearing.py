@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import pytest
 from typehaus.checks.structural.sill_bearing import problems
 from typehaus.resolve.sill_bearing import SillBearing, grade
 
@@ -29,6 +30,7 @@ def test_no_anchor_band_fails_a_bolted_sill():
     assert band is None and any("anchor band" in p for p in problems(sb, bolted=True))
 
 
+@pytest.mark.catlin
 def test_garage_sill_in_catlin(catlin_model_report):
     found = [f for f in catlin_model_report.findings
              if f.check_id == "structural.sill_bearing_on_core" and f.element_tags[0] == "W-G-W"]

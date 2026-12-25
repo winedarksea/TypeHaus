@@ -27,6 +27,7 @@ def _horizontal_coordinate(item, axis):
     return sum(value * direction for value, direction in zip(item.position, axis, strict=True))
 
 
+@pytest.mark.catlin
 def test_all_nine_mirrors_have_products_and_only_bath2_consumes_power(catlin_plan):
     types = {t.tag: t for t in catlin_plan.library.furniture_types}
     products = {p.tag: p for p in catlin_plan.library.products}
@@ -50,6 +51,7 @@ def test_all_nine_mirrors_have_products_and_only_bath2_consumes_power(catlin_pla
     assert products[types["FT-SUITEBATH-MIRROR-ESTERO"].product_ref].model
 
 
+@pytest.mark.catlin
 def test_mirror_and_light_centrelines_follow_the_basins_with_two_inches_between(catlin_model_ro):
     objects = {o.tag: o for o in catlin_model_ro.canvas_objects}
     for tag, (_, basin_tag, _) in MIRRORS.items():
@@ -74,6 +76,7 @@ def test_mirror_and_light_centrelines_follow_the_basins_with_two_inches_between(
     assert task.body_z0_m - halo.body_z1_m == pytest.approx(2 * IN)
 
 
+@pytest.mark.catlin
 def test_bath2_uses_full_line_voltage_and_its_integral_controls(catlin_plan):
     elements = {e.tag: e for e in catlin_plan.storey_elements("main")}
     types = {t.tag: t for t in catlin_plan.library.electrical_device_types}
@@ -100,6 +103,7 @@ def test_bath2_uses_full_line_voltage_and_its_integral_controls(catlin_plan):
     assert "R9 82" in types["ED-T-LT-MIRROR-DAY"].source
 
 
+@pytest.mark.catlin
 def test_mirror_glass_does_not_cover_switches_or_receptacle_plates(catlin_model_ro):
     model = catlin_model_ro
     objects = {o.tag: o for o in model.canvas_objects}
@@ -124,6 +128,7 @@ def test_mirror_glass_does_not_cover_switches_or_receptacle_plates(catlin_model_
         Polygon(objects["ED-M-BATH2-MIRROR-HALO"].footprint))
 
 
+@pytest.mark.catlin
 def test_actual_mounting_rails_and_boxes_have_backing(catlin_plan):
     elements = [e for s in catlin_plan.storeys for e in catlin_plan.storey_elements(s.tag)]
     backing = {e.tag: e for e in elements if e.element_kind == "WallBacking"}
@@ -138,6 +143,7 @@ def test_actual_mounting_rails_and_boxes_have_backing(catlin_plan):
         assert tag in backing
 
 
+@pytest.mark.catlin
 def test_attic_and_basement_lights_clear_the_low_overhead_surfaces(catlin_model_ro):
     model = catlin_model_ro
     objects = {o.tag: o for o in model.canvas_objects}
@@ -162,6 +168,7 @@ def test_plain_mirror_mesh_has_exposed_glass_and_no_electronics(shape):
     assert parts[1]["size"][0] < parts[0]["size"][0]
 
 
+@pytest.mark.catlin
 def test_mirror_support_bands_are_actually_emitted_under_the_roof(catlin_model_ro):
     from typehaus.resolve.framing.backing_panels import backing_bands
 
@@ -183,6 +190,7 @@ def test_mirror_support_bands_are_actually_emitted_under_the_roof(catlin_model_r
     assert abs(box_x - light.position[0]) + 2 * IN < 7.25 * IN / 2
 
 
+@pytest.mark.catlin
 def test_panel_counts_the_halo_load_once_on_its_plug_branch(catlin_model_ro):
     from typehaus.takeoff.electrical import panel_schedule
 

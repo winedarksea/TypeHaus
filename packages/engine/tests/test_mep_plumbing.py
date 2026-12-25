@@ -65,6 +65,7 @@ def test_floor_wc_drains_under_its_own_bowl(catlin_model):
     assert sleeve.offset_m == pytest.approx(0.0, abs=1e-9)
 
 
+@pytest.mark.catlin
 @pytest.mark.slow
 def test_catlin_sleeve_expectation_sources_agree(kitchen_sleeve_model):
     """On this house the three expectation sources are not in conflict, and that is the
@@ -266,6 +267,7 @@ def test_sleeve_rejected_when_inside_floor_opening():
     assert any(f.check_id == "integrity.sleeve_in_opening" for f in findings)
 
 
+@pytest.mark.catlin
 def test_drain_slope_pass_for_catlin_main_run(catlin_model):
     report = run_from_model(catlin_model, [], tier=Tier.CODE, only="mep.drain_slope")
     matched = [f for f in report.findings if f.check_id == "mep.drain_slope"]
@@ -387,6 +389,7 @@ def test_vent_termination_height_reads_the_roof_a_riser_stands_beside():
     assert [graded(33), graded(6), graded(33, outside_in=20)] == ["pass", "fail", "unknown"]
 
 
+@pytest.mark.catlin
 def test_catlin_vent_termination_height_passes(catlin_model):
     report = run_from_model(catlin_model, [], tier=Tier.ADVISORY,
                             only="mep.vent_termination_height")
@@ -394,6 +397,7 @@ def test_catlin_vent_termination_height_passes(catlin_model):
     assert matched and all(f.result.value == "pass" for f in matched)
 
 
+@pytest.mark.catlin
 def test_catlin_sleeve_alignment_is_clean(catlin_model):
     """The whole check, not just the offsets: ``mep.sleeve_alignment`` also fails a drain
     fixture standing over a structural slab with nothing serving it, which is how the
@@ -429,6 +433,7 @@ def test_basement_slab_fixtures_drain_through_their_own_slab_stub_ups(catlin_mod
         assert sleeve.offset_m == pytest.approx(0.0, abs=1e-9), tag
 
 
+@pytest.mark.catlin
 def test_catlin_wet_wall_depth_uses_documented_house_exceptions(catlin_model):
     """The plan documents two accepted wet-wall-depth exceptions in its preferences.
 
@@ -550,6 +555,7 @@ def test_washer_has_its_own_vented_standpipe_and_branch(catlin_model):
     assert 4 <= arm_length / M_PER_IN <= 60
 
 
+@pytest.mark.catlin
 def test_catlin_door_swings_are_clear_of_fixtures(catlin_plan, catlin_resolve_findings):
     """A RESOLVE-time finding (``resolve/placeables.py``), not a registered check: this
     once ran the registry with ``[]`` for resolve findings and so could never fail.
@@ -567,6 +573,7 @@ def test_catlin_door_swings_are_clear_of_fixtures(catlin_plan, catlin_resolve_fi
 # Every fixture in the house vents, and this test exists to keep it that way. A fixture
 # that drains is vented (Service.VENT alongside Service.DRAIN in `needs`), so a fixture
 # type that omits it silently passes an unvented design.
+@pytest.mark.catlin
 def test_catlin_fixtures_all_reach_a_vent_chase(catlin_model):
     report = run_from_model(catlin_model, [], tier=Tier.ADVISORY, only="mep.vent_reachability")
     matched = [f for f in report.findings if f.check_id == "mep.vent_reachability"]

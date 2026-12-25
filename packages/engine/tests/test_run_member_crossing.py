@@ -31,6 +31,7 @@ def _crown_in(message: str) -> float:
     return float(token)
 
 
+@pytest.mark.catlin
 def test_every_catlin_crossing_clears_its_z_WINDOW(catlin_plan, catlin_model_ro) -> None:
     """The 0-FAIL gate this check has always held: nothing in the reference house has its
     crown or its invert inside a member.

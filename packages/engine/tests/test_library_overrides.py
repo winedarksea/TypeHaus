@@ -33,6 +33,7 @@ def test_a_house_row_stands_in_for_the_library_row_of_its_tag():
         with_replacements([a, b], [c])
 
 
+@pytest.mark.catlin
 def test_catlin_waterproofing_names_bituthene(catlin_plan):
     label = product_labels(catlin_plan)[("envelope_layers", "waterproofing")]
     assert "Bituthene 3000" in label

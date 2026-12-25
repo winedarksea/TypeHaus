@@ -34,6 +34,7 @@ def test_a_placeholder_parcel_is_a_warn_severity_fail(catlin_model) -> None:
         assert finding.severity is Severity.WARN
 
 
+@pytest.mark.catlin
 def test_catlin_carries_no_error_severity_parcel_finding(catlin_model) -> None:
     """catlin's own site is the placeholder case, unmodified."""
     report = run_from_model(catlin_model, [], tier=Tier.CODE, only=_CID)

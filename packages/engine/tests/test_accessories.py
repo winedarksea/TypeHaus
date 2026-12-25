@@ -267,6 +267,7 @@ def test_knee_brace_member_carries_its_assembly_material(braced_model) -> None:
             == _hex_rgba("#f4f2ee"))
 
 
+@pytest.mark.catlin
 def test_catlin_closure_boards_are_a_pure_isolation_joint(catlin_model) -> None:
     """Four boards and nothing crossing them (2026-09-21, free body §11 basis 5).
 
@@ -378,6 +379,7 @@ def test_foam_length_overrides_the_bar_row_and_defaults_to_it(catlin_model) -> N
     assert _run_along_joint(denser) == pytest.approx(inch(84).meters)
 
 
+@pytest.mark.catlin
 def test_catlin_vent_routes_up_out_up_to_above_roof(catlin_model) -> None:
     from typehaus.resolve.roof_geometry import roof_height_at, roof_slope_factor
     from typehaus.resolve.roof_layer_setbacks import above_structure_layers
@@ -502,6 +504,7 @@ def test_vent_termination_derives_from_the_wall_the_riser_rides(catlin_model) ->
     assert roof_cleared_by(catlin_model, vent).tag == "RF-HOUSE"
 
 
+@pytest.mark.catlin
 def test_catlin_balcony_guard_stands_its_height_over_the_plank(catlin_model) -> None:
     """The guard's height (40 1/8", the stock 48" tube) is measured from the surface
     underfoot, not from the storey datum.
@@ -617,6 +620,7 @@ def _bay_pickets(model, tag):
     return bays
 
 
+@pytest.mark.catlin
 def test_catlin_balcony_guard_draws_its_balusters(catlin_model) -> None:
     """The defect this infill closes: ``RL-SG-BALCONY`` authored ``infill="balusters",
     baluster_spacing=4"`` and drew two horizontal bars with 40" of daylight between them,
@@ -639,6 +643,7 @@ def test_catlin_balcony_guard_draws_its_balusters(catlin_model) -> None:
             "...and its head stops under the top rail")
 
 
+@pytest.mark.catlin
 def test_catlin_balcony_pickets_reconcile_against_the_sphere_rule(catlin_model) -> None:
     """Per bay: every clear gap is at or under 4", AND one fewer picket would open one that
     is not. The second half is what a ``<=``-only assert cannot catch — an off-by-one that
@@ -688,6 +693,7 @@ def test_infill_never_lands_on_the_frame_category(catlin_model) -> None:
             if s.category in ("railing_infill", "railing_glass")]
 
 
+@pytest.mark.catlin
 def test_catlin_sump_sits_below_the_basement_slab(catlin_model) -> None:
     sumps = _solids(catlin_model, "sump")
     assert sorted(s.tag for s in sumps) == ["SM-B-RADON"]  # SM-B-SOUTH retired 2026-11-02

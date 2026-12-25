@@ -49,7 +49,7 @@ This document provides guidelines for agents working on the TypeHaus codebase.
   answers rather than more expensive ones: a call with an explicit `profile=`, a call with
   **no** `house_dir` (empty `Preferences`, so a different suppression set), and anything
   that mutates the context or the model.
-- **Tiers:** a run with no `-m` leaves out `slow` and `starter`; `--all-tests` (what
+- **Tiers:** a run with no `-m` leaves out `slow`, `starter` and `catlin`; `--all-tests` (what
   `scripts/verify.sh --full` passes) runs them, before a release. Naming a file runs all of
   it, so a targeted run never skips silently (`tests/_suite_selection.py`).
 - **The `slow` marker** goes on any test with a phase over 5 CPU-seconds: on the test when
@@ -66,6 +66,10 @@ This document provides guidelines for agents working on the TypeHaus codebase.
   reach `starter_dir`; take that fixture rather than `_helpers.STARTER`, or mark by hand
   (`pytest.param(..., marks=pytest.mark.starter)`). A test needing a red or empty house
   builds one from `houses/empty` in a `tmp_path`.
+- **The `catlin` marker:** for a test whose subject is Catlin's own design (tags, counts,
+  products, positions, "Catlin is clean"), so redesigning the house leaves the default run
+  green. An engine rule stays unmarked even on Catlin fixtures. `--catlin` adds the tier;
+  `verify.sh` and CI add it when `houses/catlin/` changed.
 - **Refactor When Useful:** Code base is not deployed in production. Breaking changes are fine when they add clear value.
 
 ## 4. House Design Guidelines

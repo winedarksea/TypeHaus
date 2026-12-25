@@ -44,6 +44,7 @@ def test_w_m_w1_stack_matches_the_hand_worked_note(catlin_model_ro, catlin_plan)
     assert bare.continuous_r == 0.0 and lav.continuous_r == pytest.approx(26.0, abs=1e-6)
 
 
+@pytest.mark.catlin
 def test_catlin_lav_runs_pass_and_hydrants_are_not_graded(catlin_ctx):
     findings = sf.supply_freeze_exposure(catlin_ctx)
     by_run = {f.element_tags[0]: f for f in findings}

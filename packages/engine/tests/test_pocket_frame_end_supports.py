@@ -173,6 +173,7 @@ def test_support_references_follow_renames_but_deletions_remain_detectable():
     assert not remap_ops_for(door, ReferenceRemap(deleted=frozenset({"W3"})))
 
 
+@pytest.mark.catlin
 def test_catlin_pantry_geometry_and_corner_members(catlin_plan, catlin_model_ro):
     door = catlin_plan.by_tag("D-M-PANTRY")
     opening = next(op for op in catlin_model_ro.openings if op.tag == door.tag)
@@ -216,6 +217,7 @@ def test_catlin_pantry_geometry_and_corner_members(catlin_plan, catlin_model_ro)
     ]
 
 
+@pytest.mark.catlin
 def test_catlin_pantry_lighting_and_shelves_stay_outside_the_cassette(catlin_plan):
     light = catlin_plan.by_tag("ED-M-PANTRY-LT")
     assert light.location.attachment.wall_ref == "W-M-C5B"

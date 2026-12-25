@@ -88,6 +88,7 @@ def test_a_drop_through_the_cap_is_a_crossing_and_the_leg_in_the_foam_is_not() -
     assert not fails, [f.message for f in fails]
 
 
+@pytest.mark.catlin
 def test_catlin_has_no_unsleeved_concrete_crossing(catlin_model_ro) -> None:
     """The gate this whole pass exists for."""
     findings = [f for f in run_from_model(catlin_model_ro, [], tier=Tier.CODE,

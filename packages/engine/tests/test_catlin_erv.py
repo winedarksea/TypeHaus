@@ -24,6 +24,7 @@ _FT = 0.3048
 
 # --- the machine -------------------------------------------------------------------------
 
+@pytest.mark.catlin
 def test_the_erv_is_the_broan_and_carries_the_cold_recovery_figure(catlin_plan) -> None:
     """SRE 0.65, not 0.75 and not 0.81. This is a -15 F design house, so the -13 F certified
     figure is the honest one for the block load — a *worse* number on purpose, and the
@@ -37,6 +38,7 @@ def test_the_erv_is_the_broan_and_carries_the_cold_recovery_figure(catlin_plan) 
     assert "TODO" not in (broan.source or "")
 
 
+@pytest.mark.catlin
 def test_the_erv_has_four_ports_including_the_outdoor_pair(catlin_plan) -> None:
     """An ERV with no intake and no discharge is not modeled, and until ``Service`` learned
     OUTDOOR_AIR/EXHAUST_AIR it could not be — plan/electrical.py said so in a comment."""
@@ -49,6 +51,7 @@ def test_the_erv_has_four_ports_including_the_outdoor_pair(catlin_plan) -> None:
             Service.OUTDOOR_AIR, Service.EXHAUST_AIR} <= services
 
 
+@pytest.mark.catlin
 def test_the_erv_names_a_condensate_drain(catlin_plan) -> None:
     """A cold-climate core makes water. It had nowhere to put it."""
     erv = next(e for e in catlin_plan.all_elements() if e.tag == "EQ-B-ERV")
@@ -59,6 +62,7 @@ def test_the_erv_names_a_condensate_drain(catlin_plan) -> None:
 # --- the terminal set ----------------------------------------------------------------------
 
 
+@pytest.mark.catlin
 def test_outdoor_terminals_use_the_specified_renewaire_hood_geometry(catlin_plan, catlin_model_ro):
     types = {item.tag: item for item in catlin_plan.library.equipment_types}
     for tag in ("EQ-M-ERV-HOOD-OA", "EQ-S-ERV-HOOD-EA"):
@@ -76,6 +80,7 @@ def test_outdoor_terminals_use_the_specified_renewaire_hood_geometry(catlin_plan
         assert outward_direction == pytest.approx(expected, abs=1e-9), tag
 
 
+@pytest.mark.catlin
 def test_the_two_deleted_terminals_stay_deleted(catlin_plan) -> None:
     """REG-S-RET2 (the suite extract) and DU-M-ERV-RET (the last rectangular trunk). The
     suite keeps its System 1 supply — that is a conditioned-air terminal, untouched — and
@@ -85,6 +90,7 @@ def test_the_two_deleted_terminals_stay_deleted(catlin_plan) -> None:
     assert "REG-S-HP-SUITE" in tags
 
 
+@pytest.mark.catlin
 def test_every_rectangular_erv_trunk_is_gone(catlin_plan) -> None:
     tags = {e.tag for e in catlin_plan.all_elements()}
     retired = {"DU-M-ERV-RET", "DU-M1-ERV-SUP", "DU-M1-ERV-RET", "DU-B-ERV-SUP",
@@ -93,6 +99,7 @@ def test_every_rectangular_erv_trunk_is_gone(catlin_plan) -> None:
     assert not (retired & tags), sorted(retired & tags)
 
 
+@pytest.mark.catlin
 def test_the_play_rooms_fresh_supply_survives_and_moved(catlin_plan) -> None:
     """RM-B-PLAY-N is windowless MEDIA space, legal under R303.1 Exception 2. The code asks
     only for an installed whole-house system, not a terminal in the room — the engine no
@@ -105,6 +112,7 @@ def test_the_play_rooms_fresh_supply_survives_and_moved(catlin_plan) -> None:
     assert reg.duct_ref == "DU-B-ERV-R-PLAY"
 
 
+@pytest.mark.catlin
 def test_the_workshop_terminal_is_a_stock_valve_low_over_the_bench(catlin_plan) -> None:
     """A stock extract valve 12" over the 34" bench tops; fume capture is the benchtop unit."""
     reg = next(e for e in catlin_plan.all_elements() if e.tag == "REG-B-RET1")
@@ -113,6 +121,7 @@ def test_the_workshop_terminal_is_a_stock_valve_low_over_the_bench(catlin_plan) 
     assert reg.kind is DuctSystem.RETURN
 
 
+@pytest.mark.catlin
 def test_every_ventilation_terminal_states_a_design_cfm(catlin_plan) -> None:
     """``code.R303_3_local_exhaust`` reads this off each bath terminal, and UNKNOWN is not a
     pass there. A transfer louver is the one exception: it moves air on pressure difference
@@ -126,6 +135,7 @@ def test_every_ventilation_terminal_states_a_design_cfm(catlin_plan) -> None:
     assert not missing, missing
 
 
+@pytest.mark.catlin
 def test_every_erv_radial_carries_exactly_its_registers_flow(catlin_plan) -> None:
     """Both read ``plan/erv_balance.py``; eight legs disagreed before it (C4 E4)."""
     ducts = {e.tag: e for e in catlin_plan.all_elements() if e.element_kind == "DuctRun"
@@ -159,6 +169,7 @@ _SHAFT_X = (6.625, 30.625)
 _SHAFT_Y = (399.25, 425.375)
 
 
+@pytest.mark.catlin
 def test_every_riser_stands_INSIDE_the_chase_with_its_whole_envelope(catlin_model) -> None:
     """Replaced on 2026-09-15, because the test this supersedes never tested the chase.
 
@@ -227,6 +238,7 @@ def test_every_riser_stands_INSIDE_the_chase_with_its_whole_envelope(catlin_mode
 _CLOSET_X = (0.625, 71.375)
 
 
+@pytest.mark.catlin
 def test_the_intake_riser_is_out_of_the_chase_and_in_the_closet(catlin_model) -> None:
     """``DU-ERV-OA`` comes down through its own hole in the mud closet, clear of the shaft.
 
@@ -259,6 +271,7 @@ def test_the_intake_riser_is_out_of_the_chase_and_in_the_closet(catlin_model) ->
         assert 342.5 + radius <= y <= 356.2 - radius, f"y {y:.2f} is on a joist flange"
 
 
+@pytest.mark.catlin
 def test_the_outdoor_pair_is_vapour_sealed_and_the_distribution_pair_is_not(catlin_model) -> None:
     by_tag = {d.tag: d for d in catlin_model.ducts}
     assert "vapour-sealed" in by_tag["DU-ERV-OA"].insulation
@@ -267,6 +280,7 @@ def test_the_outdoor_pair_is_vapour_sealed_and_the_distribution_pair_is_not(catl
     assert not by_tag["DU-ERV-RISER-EXH"].insulation
 
 
+@pytest.mark.catlin
 def test_the_intake_is_its_own_duct_system(catlin_model) -> None:
     """Filed as SUPPLY it would be counted as conditioned air delivered to a room by every
     ventilation check in the house."""
@@ -274,6 +288,7 @@ def test_the_intake_is_its_own_duct_system(catlin_model) -> None:
     assert [d.tag for d in oa] == ["DU-ERV-OA"]
 
 
+@pytest.mark.catlin
 def test_the_hoods_clear_the_code_separations(catlin_plan, catlin_model) -> None:
     """IMC 501.3.1 and 401.4 want 10 ft intake-to-exhaust, 10 ft from a plumbing vent or
     3 ft below it, and enough height to clear drifted snow.
@@ -286,6 +301,7 @@ def test_the_hoods_clear_the_code_separations(catlin_plan, catlin_model) -> None
         [f.message for f in findings if f.result is not Result.PASS]
 
 
+@pytest.mark.catlin
 def test_the_hoods_are_stacked_with_the_discharge_on_top(catlin_plan, catlin_model_ro) -> None:
     """The rule that governs the pair, replacing the north-gable mirror.
 
@@ -344,6 +360,7 @@ def test_the_hoods_are_stacked_with_the_discharge_on_top(catlin_plan, catlin_mod
 
 # --- the mixing box --------------------------------------------------------------------
 
+@pytest.mark.catlin
 def test_the_mixing_box_is_upstream_of_the_coil_and_the_strip_heater(catlin_model) -> None:
     """100 cfm of -15 F design outdoor air, half the house's fresh air, has to enter UPSTREAM
     of both the coil and the heat kit, or it reaches the rooms untempered. That is an airflow
@@ -384,6 +401,7 @@ def test_the_mixing_box_is_upstream_of_the_coil_and_the_strip_heater(catlin_mode
     assert getattr(plan["EQ-S-ERV-MIX"], "soffit_ref", None) is None
 
 
+@pytest.mark.catlin
 def test_the_fresh_feed_ends_in_the_mixing_box_on_the_attic_deck(catlin_model) -> None:
     """The feed crosses the FS-ATTIC bays and comes up through FO-A-ERV-HPFEED-E onto the
     deck, ending in EQ-S-ERV-MIX's south face near its floor (2026-11-11: no drop through
@@ -400,6 +418,7 @@ def test_the_fresh_feed_ends_in_the_mixing_box_on_the_attic_deck(catlin_model) -
 
 # --- the 2026-09-12 standard-parts redesign (plans/buildability.md BLD-08) -----------------
 
+@pytest.mark.catlin
 def test_every_radial_is_four_inch_galvanized_and_there_are_twenty(catlin_model) -> None:
     """The whole BLD-08 distribution decision, in one assertion.
 
@@ -417,6 +436,7 @@ def test_every_radial_is_four_inch_galvanized_and_there_are_twenty(catlin_model)
         assert duct.material == "galvanized", duct.tag
 
 
+@pytest.mark.catlin
 def test_every_trunk_riser_and_outdoor_leg_is_galvanized_at_its_stated_size(catlin_model) -> None:
     """Six inches everywhere except BOTH outdoor legs, which are eight as of 2026-09-15.
 
@@ -446,6 +466,7 @@ def test_every_trunk_riser_and_outdoor_leg_is_galvanized_at_its_stated_size(catl
         assert by_tag[tag].material == "galvanized", tag
 
 
+@pytest.mark.catlin
 def test_no_run_in_the_house_is_semi_rigid_any_more(catlin_model) -> None:
     """``DUCT-T-SEMIRIGID-4`` stays in the catalog for the first run that needs a flexible
     leg through a truss web, and for ``notes/erv_static_budget.md`` §6's comparison — but
@@ -453,6 +474,7 @@ def test_no_run_in_the_house_is_semi_rigid_any_more(catlin_model) -> None:
     assert [d.tag for d in catlin_model.ducts if d.material == "semi_rigid"] == []
 
 
+@pytest.mark.catlin
 def test_every_plenum_states_its_port_count_and_its_port_size(catlin_plan) -> None:
     """``duct_ports`` is what turns ``plan/mep_erv_l2.py``'s "full at 10 of 10" from prose into
     a verdict. ``port_diameter`` is what keeps the 6" trunk collar out of the census."""
@@ -469,6 +491,7 @@ def test_every_plenum_states_its_port_count_and_its_port_size(catlin_plan) -> No
         assert types[tag].port_diameter.meters == pytest.approx(6 * M_PER_IN), tag
 
 
+@pytest.mark.catlin
 def test_the_port_census_is_clean_and_is_graded_by_POSITION_on_level_two(
         catlin_model) -> None:
     """``EQ-M-ERV-MAN-EXH`` was "full at 10 of 10", and every "where could a new terminal

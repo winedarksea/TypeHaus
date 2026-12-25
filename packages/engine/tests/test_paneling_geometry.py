@@ -193,6 +193,7 @@ def test_band_thickness_comes_from_the_material_stock(bands):
                 "the acrylic panel has an explicit thickness"
 
 
+@pytest.mark.catlin
 def test_the_catlin_bands_are_the_ten_authored_ones(bands, catlin_model):
     """A guard on scope: the reference house authors exactly these, at these heights."""
     by_tag: dict[str, list] = {}
@@ -305,6 +306,7 @@ def test_the_catlin_bands_are_the_ten_authored_ones(bands, catlin_model):
         assert band.thickness_m == pytest.approx(0.25 * _IN, abs=1e-6)
 
 
+@pytest.mark.catlin
 def test_the_bands_still_bill_what_they_billed(bands):
     """Removing the north walnut reduces both its drawn and ordered area."""
     walnut = sum(b.area_m2 for b in bands if b.tag == "WP-M-STUDY-WAINSCOT") * _M2_TO_FT2
@@ -371,6 +373,7 @@ def test_a_span_on_a_wall_inside_its_room_needs_a_face(catlin_plan):
     assert any("WP-TEST-KNEE" in f.message and "W-M-TUBDK-S" in f.message for f in findings)
 
 
+@pytest.mark.catlin
 def test_suite_board_and_batten_is_continuous_and_matches_procurement(bands, catlin_model):
     from typehaus.resolve.geometry_millwork import base_run_prisms
     from typehaus.takeoff.hardwood import hardwood_takeoff
@@ -414,6 +417,7 @@ def test_suite_board_and_batten_is_continuous_and_matches_procurement(bands, cat
     assert any(r["material"] == "cherry-stool-5q" for r in milling)
 
 
+@pytest.mark.catlin
 def test_suite_receptacle_remains_in_a_clear_panel_bay(bands, catlin_model):
     from shapely.geometry import Point
 

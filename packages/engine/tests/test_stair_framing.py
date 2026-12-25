@@ -819,6 +819,7 @@ def test_paired_landings_share_the_far_edge(catlin_model, tag):
 
 
 # ------------------------------------------------------- 9b. dropped tread boards
+@pytest.mark.catlin
 def test_every_catlin_stair_has_uniform_risers(catlin_model):
     """The built risers, not the design number: ``riser_height_m`` is rise / count and can
     never disagree with itself, so only the generated members can show a stair you cannot

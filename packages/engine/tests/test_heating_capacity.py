@@ -378,6 +378,7 @@ def test_the_manual_s_cooling_ceiling_is_DERIVED_from_the_ratings_table() -> Non
 
 # --- catlin fixture -------------------------------------------------------------------
 
+@pytest.mark.catlin
 def test_catlin_zones_follow_the_authored_pairings(catlin_model) -> None:
     """Three Gree systems: one condenser per system, each zone the union of its indoor
     units' rooms. The unconditioned garage belongs to no zone."""
