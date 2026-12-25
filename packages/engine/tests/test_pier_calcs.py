@@ -1535,6 +1535,26 @@ def test_two_decks_on_one_column_stand_in_one_wind_and_share_one_guard_load():
         assert case.parts["wind_deck_arm_ft"] == pytest.approx(7.0)
 
 
+def test_a_column_is_graded_on_its_worst_moment_when_the_other_axis_has_more_shear():
+    """A guard on one side only. By hand, x: deck 500 lb at 7 ft and shaft 50 at 5: 550 lb and
+    3,750 lb-ft. y: deck 300 at 7, guard 180 at 12, shaft 50 at 5: 530 lb and 2,100 + 2,160 +
+    250 = 4,510 lb-ft. x's shear used to pick x, 760 lb-ft short. Each band at its worse:
+    500 + 180 + 50 = 730 lb and 3,500 + 2,160 + 250 = 5,910 lb-ft."""
+    from typehaus.engineering.deck_moment import DeckShare, base_case
+
+    def bands(deck, guard):
+        return {"deck": (deck, 7.0), "plank edge": (0.0, 7.0), "guard": (guard, 12.0),
+                "columns": (50.0, 5.0)}
+
+    case = base_case([DeckShare({"x": bands(500.0, 0.0), "y": bands(300.0, 180.0)}, 14.0,
+                                {"x": "x", "y": "y"})], 10.0)
+    assert case.wind_lb_ft == pytest.approx(5_910.0) and case.wind_axis == "y"
+    assert case.shear == pytest.approx((730.0, 5_910.0 / 730.0))
+    assert case.parts["wind_head_shear_lb"] == pytest.approx(680.0)
+    assert case.parts["wind_x_base"] == pytest.approx((3_750.0, 550.0))
+    assert case.parts["wind_y_base"] == pytest.approx((4_510.0, 530.0))
+
+
 def test_a_column_under_a_deck_and_a_roof_keeps_the_worse_of_each_axis():
     """The roof governs x, the deck y: naming the governing case alone left the other axis at 0,
     and a wall under the column bent about it saw no wind."""
