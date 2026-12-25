@@ -129,8 +129,10 @@ not midspan moment.
   notch that upper's back by the sheet's edge thickness.
 - **Clearances:** KGF3's plate edge is 2 1/16" clear of the south edge, and WIN-M-KIT-E is
   clear.
-- **Hood power:** the hood needs a 120 V box that is not modelled. Put it at >= 77" AFF,
-  behind the hood body and above the sheet.
+- **Hood power:** `ED-M-LIVING-KHOOD` at 79" AFF, 3" south of the hood's centre line, above the
+  sheet and behind the flue cover, on `CKT-RANGE-HOOD`. The hood is cord-and-plug, 120 V 2.6 A
+  ([Broan BWP1 install guide](https://broan-nutone.com/getmedia/6f4c8188-12ce-4dc9-9abd-39dc732a16f0/Installation-Guide-BWP1-BWP2.pdf?ext=.pdf)
+  p.4: outlet 11"-22" above the hood bottom, within 4" of centre; catalog sheet 88078B).
 - **Hem direction:** confirm which face the hems return to. Folded to the back, they stand
   the field ~5 mm off the wall, and the adhesive bed (MS-polymer, or a VHB stack) takes that.
 - **Combustibility:** induction range, noncombustible sheet; no clearance question arises.

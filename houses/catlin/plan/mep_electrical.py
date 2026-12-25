@@ -300,6 +300,17 @@ MAIN_DEVICES = [
                      location=Location(attachment=WallAttachment(
                          wall_ref="W-M-N1", face="left", distance_from_start=inch(75),
                          normal_gap=inch(0), rotation_offset=deg(-180)))),
+    # APPL-M-HOOD's cord-and-plug receptacle, above the titanium sheet and under the flue
+    # cover. Broan install guide (BWP1) p.4: 11"-22" over the hood's 66" bottom, within 4"
+    # of its centre line; a recessed "clock" box.
+    ElectricalDevice(uid="J87Z94QVEQ", tag="ED-M-LIVING-KHOOD", kind=DeviceKind.RECEPTACLE,
+                     type_ref="ED-T-LEV-DUPLEX-15", circuit="CKT-RANGE-HOOD",
+                     room="RM-M-LIVING",
+                     mount=Mount(kind=MountKind.WALL, elevation=inch(79),
+                                 recessed_into_host_surface=True),
+                     location=Location(attachment=WallAttachment(
+                         wall_ref="W-M-E1", face="left", distance_from_start=inch(369.375),
+                         normal_gap=inch(0), rotation_offset=deg(-180)))),
 ]
 
 # Re-snapped to the survey-aligned partitions (storeys/second.py): each light in its room's
