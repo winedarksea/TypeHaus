@@ -301,6 +301,8 @@ MATERIALS_METAL = [
     # Material overrides alone cannot change an assembly layer thickness.
     Material(tag="board-batten-24", name="Metal Sales BBD75-1212 board & batten panel, 12\" coverage, 24 ga., PVDF Linen White (81)",
              r_per_inch=0.0, density=7800.0, vapor_permeance_perms=0.0, hatch="metal",
+             # 2.00 psf: BBD75 Install Guide 10/2025 p. 13, section properties, 24 ga x 12".
+             areal_density_kg_m2=9.765,
              color="#6b7076", finish="board-and-batten", trim_kit=BBD_KIT,
              skin_family="standing-seam",
              published_cladding=PublishedCladdingLoad(
