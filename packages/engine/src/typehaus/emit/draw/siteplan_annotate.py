@@ -21,7 +21,6 @@ from typehaus.emit.draw._shared import to_in as _in
 from typehaus.emit.draw.lineweights import CUT, LIGHT, PROFILE
 from typehaus.emit.draw.scene import ArchDimension, NamedPoint, Polyline, SceneBuilder
 from typehaus.emit.draw.schedule_block import (
-    SCHEDULE_TEXT_HEIGHT_IN,
     BlockMetrics,
     NoteBlock,
     ScheduleBlock,
@@ -66,17 +65,6 @@ def emit_site_annotations(builder: SceneBuilder, model: ResolvedModel, site: Sit
     _emit_erosion_controls(builder, site, metrics, names)
     _emit_benchmark(builder, site, metrics, names)
     _emit_coverage_table(builder, model, site, metrics, collect)
-
-
-def _reading_angle(dx: float, dy: float) -> float:
-    """Text rotation that runs along a line and is never read upside down."""
-    angle = math.degrees(math.atan2(dy, dx))
-    return angle + 180.0 if angle > 90.0 or angle <= -90.0 else angle
-
-
-def _scaled(metrics: BlockMetrics, height_in: float) -> float:
-    """One of the constants above, at the parcel's drawing scale."""
-    return height_in * metrics.text_height / SCHEDULE_TEXT_HEIGHT_IN
 
 
 def _emit_parcel_and_setbacks(builder: SceneBuilder, model: ResolvedModel, site: Site,
