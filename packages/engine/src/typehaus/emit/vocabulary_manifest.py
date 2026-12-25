@@ -71,6 +71,7 @@ from typehaus.emit.trades import (
     TRADE_LABELS,
 )
 from typehaus.model.enums import LayerFunction
+from typehaus.resolve.solid_categories import SOLID_CATEGORIES
 from typehaus.takeoff.cost_categories import CATEGORY_LABEL
 
 
@@ -100,6 +101,8 @@ def build_vocabulary_manifest() -> dict[str, object]:
         "memberColors": palette_hex,
         "solidColors": palette_hex,
         "solidTrades": dict(SOLID_CATEGORY_TRADE),
+        "solidCategoryLabels": {name: row.label for name, row in SOLID_CATEGORIES.items()
+                                if row.label},
         # The trade vocabulary (emit/trades.py, emit/trade_rules.py): sequence order, chip
         # labels, the viewer's toggle groups, and the classification maps the viewer falls
         # back to when a model.json record carries no ``trades`` of its own.

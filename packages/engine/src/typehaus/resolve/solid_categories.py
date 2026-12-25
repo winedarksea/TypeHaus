@@ -17,6 +17,8 @@ from dataclasses import dataclass
 @dataclass(frozen=True)
 class SolidCategory:
     name: str
+    #: The reader's name for it; ``None``: the viewer opens out ``name``'s underscores.
+    label: str | None = None
     #: The viewer/BOM trade before any material override. ``None``: not in the solid trade
     #: table (a non-solid IR kind, or a category that takes the fallback trade).
     trade: str | None = None
