@@ -231,6 +231,11 @@ design, not an engine rule); **naming a file runs all of it**, `--catlin` adds t
   (`ResolvedModel.overframed_dormers`, S-001 truss criteria). A cold one (vented host soffit)
   is outside the envelope (`resolve/envelope_dormer.py`). Its walls (`roof_intersection.deck_walls`)
   stack on no wall and no floor plan draws them; its ridge stays under the host's (`integrity.dormer`).
+- **Ground facts** (decision #212): the deepest stated frost depth governs; a storey of footings only is
+  not a floor (`resolve/foundation_storeys.py`); ask `resolve/ground_slabs.py` for slabs on grade.
+- **A shape that would be framed wrongly is an ERROR** (decision #213), and **no engine table names a
+  house's product** (decision #214): facts sit on the `Material` or type, presets in
+  `docs/library-presets.md`.
 - **An attached garage is a `level` storey of its own** (decision #171): beside its floor, not on
   it. R602.10 reads it as a one-story stack (`bracing_eval._stack_for`), a stem under only it is
   one story (`footing_size`). A line dying into the house wall has no corner return and takes a hold-down
@@ -386,6 +391,9 @@ deliverable does not get restacked as a side effect.
 looser gate, and `scripts/verify.sh` does **not** use it on catlin: the reference house is
 held to a clean report, 0 FAIL. So is `houses/starter`; its one suppression is the placeholder
 parcel's survey line (`--no-suppress` shows it), which a new house closes with its survey.
+FAIL means something is wrong; ADVISORY means an owner may decline
+(decision #211: author with `defect` / `recommendation`, and a CODE or STRUCTURAL check always
+answers). A suppressed finding leaves its permit line open (#210).
 
 A printed sheet is composed of **views with stable ids** (decision #183, `docs/permit-prints.md`):
 cite `view_index(model).cite("schedule.doors")`, never a sheet number, and group sheets in

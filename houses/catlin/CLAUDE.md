@@ -1352,7 +1352,7 @@ alternatives that were rejected, and the engine bugs these rules dodge live in
   most of a base** is `variant_of` + `substitute` — the card prints "variant of X" and the
   shared layers track the base forever. A tag **nothing references** is deleted unless it is
   a named revert with a note (`EXT_2X6_SWINBURNE` is one). Stars curate the *permit* set and
-  are not a reason to keep a tag. `advisory.assembly_variety` FAILs a material-only twin and
+  are not a reason to keep a tag. `advisory.assembly_variety` flags a material-only twin and
   prints the inventory; catlin must stay clean.
   - The UI's assembly inspector **refuses to edit a variant's layers**
     (`source/assembly_ops.py`): duplicate first, and the duplicate is flat.

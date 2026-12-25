@@ -5,7 +5,8 @@ commands as `.venv/bin/haus <cmd> houses/catlin`. House-specific material is in
 [../houses/catlin/README.md](../houses/catlin/README.md); decisions are in [../plans/01-decisions.md](../plans/01-decisions.md).
 
 **New here? [new-house.md](new-house.md) takes you from `haus new` to a house that checks clean.**
-[plan-source.md](plan-source.md) has the rules for ids and editable plan files.
+[plan-source.md](plan-source.md) has the rules for ids and editable plan files, and
+[library-presets.md](library-presets.md) the ready-made standards a house can take.
 
 ## Quantities, bids, ordering, building
 

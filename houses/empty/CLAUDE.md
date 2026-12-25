@@ -12,7 +12,8 @@ rooms, a floor and life-safety items exist — that is the work, not a defect.
 - `plan/storeys/main.py` — `# haus: editable`: door/window types, `NODES`, `WALLS`,
   `OPENINGS`, `ROOMS`. The editor's wall and room tools append here.
 - `plan/placeables.py` — `MAIN_PLACEABLES`, the Place tool's target.
-- `plan/assemblies.py`, `plan/site.py` — editable library + site.
+- `plan/assemblies.py`, `plan/site.py` — editable library + site. `STANDARDS` holds the house's trim
+  and roofing; more presets are in the engine's `docs/library-presets.md`.
 
 ## Editable-dialect rules
 - Only imports from `typehaus.*` / `library.*`, named constants, and constructor calls with
