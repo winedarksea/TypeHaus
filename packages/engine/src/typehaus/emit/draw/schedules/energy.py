@@ -23,9 +23,7 @@ from typehaus.emit.draw.schedules.component_words import (
 )
 from typehaus.emit.draw.schedules.energy_items import AIR_LEAKAGE, INSULATION
 from typehaus.emit.draw.schedules.opening_facts import NONE, join_marks
-from typehaus.emit.draw.schedules.paged_tables import write_tables
 from typehaus.emit.draw.schedules.ventilation import (  # noqa: F401 — re-exported
-    _write_ventilation_sheet,
     ventilation_blocks,
 )
 from typehaus.emit.draw.view_index import view_index
@@ -125,11 +123,6 @@ def energy_blocks(model: ResolvedModel,
     return [*blocks, gaps] if gaps is not None else blocks
 
 
-def _write_energy_sheet(pdf, model: ResolvedModel, number: str, name: str,
-                        preferences: Preferences | None = None, *, page: int = 0) -> None:
-    write_tables(pdf, model, number, name, energy_blocks(model, preferences), page)
-
-
 _GLAZING_NOTES = (
     "Envelope wall: gross area above grade of the exterior walls around heated space, openings "
     "included. Walls around rooms that are not heated, and buried foundation, are not counted.",
@@ -165,5 +158,3 @@ def _air_leakage_rows(leakage) -> list[tuple[str, str]]:
         rows.append(("Design leakage", f"{leakage.cfm50:g} CFM at 50 Pa"))
     return [*rows, ("Design result", _LEAKAGE.get(leakage.result.value) or open_cell(AIR_LEAKAGE)),
             ("Tested result", "____________ ACH50, by the testing contractor")]
-
-

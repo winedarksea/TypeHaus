@@ -56,10 +56,14 @@ class _Capture:
 def test_schedules_print_without_overprint(catlin_model_ro):
     from typehaus.emit.draw.framingplan import build_framing_plan
     from typehaus.emit.draw.schedule_plan_sheet import schedule_plan_sheet
-    from typehaus.emit.draw.schedules.paged_tables import continuation_number, page_count
-    from typehaus.emit.draw.schedules.structural import _write_hardware_schedule, hardware_tables
+    from typehaus.emit.draw.schedules.paged_tables import (
+        continuation_number,
+        page_count,
+        write_tables,
+    )
+    from typehaus.emit.draw.schedules.structural import hardware_tables
     from typehaus.emit.draw.schedules.structural_notes import (
-        _write_structural_notes,
+        structural_note_blocks,
         structural_notes_pages,
     )
     from typehaus.emit.draw.sheet_writer import compose_sheet, set_paper
@@ -70,18 +74,16 @@ def test_schedules_print_without_overprint(catlin_model_ro):
     profile = get_profile("mn-2020")
     with set_paper(LEDGER):
         for page in range(page_count(hardware_tables(catlin_model_ro), LEDGER)):
-            _write_hardware_schedule(capture, catlin_model_ro, continuation_number("S-602", page),
-                                     "Connection hardware schedule", page=page)
-        from typehaus.emit.draw.schedules.stairs import (
-            stair_schedule_tables,
-            write_stair_schedule,
-        )
+            write_tables(capture, catlin_model_ro, continuation_number("S-602", page),
+                         "Connection hardware schedule", hardware_tables(catlin_model_ro), page)
+        from typehaus.emit.draw.schedules.stairs import stair_schedule_tables
         for page in range(page_count(stair_schedule_tables(catlin_model_ro), LEDGER)):
-            write_stair_schedule(capture, catlin_model_ro, continuation_number("A-605", page),
-                                 "Stair and guard schedule", page=page)
+            write_tables(capture, catlin_model_ro, continuation_number("A-605", page),
+                         "Stair and guard schedule", stair_schedule_tables(catlin_model_ro), page)
         for page in range(structural_notes_pages(catlin_model_ro, LEDGER, profile=profile)):
-            _write_structural_notes(capture, catlin_model_ro, continuation_number("S-001", page),
-                                    "General structural notes", profile=profile, page=page)
+            write_tables(capture, catlin_model_ro, continuation_number("S-001", page),
+                         "General structural notes",
+                         structural_note_blocks(catlin_model_ro, profile), page)
     with set_paper(ARCH_D):
         # S-101.1, the sheet whose MARK column printed over MARK: its schedule rows only —
         # plan labels crossing linework are a different drawing's business.

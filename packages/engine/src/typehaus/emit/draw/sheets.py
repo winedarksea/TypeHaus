@@ -31,7 +31,7 @@ from typehaus.emit.draw.house_layout import (
 from typehaus.emit.draw.open_item_places import place_items
 from typehaus.emit.draw.open_item_register import TITLE as REGISTER_TITLE
 from typehaus.emit.draw.open_item_register import VIEW as OPEN_ITEMS
-from typehaus.emit.draw.open_item_register import register_blocks, write_register
+from typehaus.emit.draw.open_item_register import register_blocks
 from typehaus.emit.draw.open_item_sources import open_item_register, register_sized
 from typehaus.emit.draw.paper import ARCH_D, composed_paper
 from typehaus.emit.draw.pdf_navigation import report_dead_references
@@ -40,21 +40,17 @@ from typehaus.emit.draw.plan_series import PlanSet
 from typehaus.emit.draw.print_report import built_scene, collect_issues, on_sheet, worst_first
 from typehaus.emit.draw.save_sheet import save_sheet
 from typehaus.emit.draw.schedules.architectural import (
-    _write_general_notes,
     _write_symbols_legend,
     general_notes_blocks,
     symbols_legend_tables,
 )
 from typehaus.emit.draw.schedules.compare import write_compare_sheet
 from typehaus.emit.draw.schedules.energy import (
-    _write_energy_sheet,
-    _write_ventilation_sheet,
     energy_blocks,
     ventilation_blocks,
 )
 from typehaus.emit.draw.schedules.paged_tables import page_count
 from typehaus.emit.draw.schedules.structural_notes import (
-    _write_structural_notes,
     structural_note_blocks,
 )
 from typehaus.emit.draw.sheet_bind import bound, index_bound, paged, run_on
@@ -255,27 +251,23 @@ def _general_sheets(model: ResolvedModel, profile: JurisdictionProfile | None,
 
     notes = {"profile": profile, "preferences": preferences, "house_dir": house_dir}
     return [
-        table_sheet("general.cover", COVER_TITLE, _write_cover),  # planned by add_cover
+        table_sheet("general.cover", COVER_TITLE, page=_write_cover),  # planned by add_cover
         table_sheet("general.notes", "General notes",
-                    partial(_write_general_notes, profile=profile),
                     partial(general_notes_blocks, profile=profile)),
         table_sheet("general.symbols", "Symbols, abbreviations and line weights",
-                    _write_symbols_legend,
+                    page=_write_symbols_legend,
                     pages=lambda: page_count(symbols_legend_tables(model), paper)),
         table_sheet("general.energy", "Energy compliance summary",
-                    partial(_write_energy_sheet, preferences=preferences),
                     partial(energy_blocks, preferences=preferences)),
         # Its own sheet: the MN Energy Code certificate is posted at the panel and read there.
         table_sheet("general.ventilation", "Ventilation and energy certificate",
-                    partial(_write_ventilation_sheet, preferences=preferences),
                     partial(ventilation_blocks, preferences=preferences)),
-        table_sheet(OPEN_ITEMS, REGISTER_TITLE, write_register, register_blocks),
+        table_sheet(OPEN_ITEMS, REGISTER_TITLE, register_blocks),
         drawing_sheet(DEFAULT_SHEETS["site.plan"], "Site plan", "site.plan",
                       site_sheet, north_arrow=True),
         # Unconditional: a house with nothing authored most needs a sheet saying what is and
         # is not known.
         table_sheet("notes.structural", "General structural notes",
-                    partial(_write_structural_notes, **notes),
                     partial(structural_note_blocks, **notes)),
     ]
 

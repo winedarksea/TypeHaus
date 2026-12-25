@@ -99,10 +99,11 @@ def drawing_sheet(number: str, title: str, view_id: str, scene: SceneFn, *,
     return SheetSpec(number, title, scene=scene, north_arrow=north_arrow, views=(view,), **spec)
 
 
-def table_sheet(view_id: str, title: str, page: PageFn, blocks: BlocksFn | None = None, *,
+def table_sheet(view_id: str, title: str, blocks: BlocksFn | None = None, *,
+                page: PageFn | None = None,
                 pages: Callable[[], int] | None = None, level: bool = True,
                 sized: BlocksFn | None = None, **spec: Any) -> SheetSpec:
-    """A table page and its continuation sheets. ``page`` writes ``blocks``."""
+    """A table page and its continuation sheets: ``blocks``, or a ``page`` that draws its own."""
     view = SheetView(view_id, title, blocks=blocks, level=level, sized=sized,
                      sets=spec.get("sets", BOTH_SETS))
     return SheetSpec(DEFAULT_SHEETS[view_id], title, page=page, pages=pages, views=(view,),

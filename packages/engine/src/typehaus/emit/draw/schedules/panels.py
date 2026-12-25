@@ -15,7 +15,6 @@ from typehaus.emit.draw.open_items import (
 )
 from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.schedules.component_words import join_words
-from typehaus.emit.draw.schedules.paged_tables import write_tables
 from typehaus.emit.draw.trade_sheet.marks import (
     DASH,
     circuit_example,
@@ -392,11 +391,6 @@ def has_runtime(model: ResolvedModel) -> bool:
     from typehaus.takeoff import backup_runtime_summary
 
     return bool(backup_runtime_summary(model).get("modeled"))
-
-
-def write_runtime_schedule(pdf, model: ResolvedModel, number: str, name: str, *,
-                           page: int = 0, preferences: Preferences | None = None) -> None:
-    write_tables(pdf, model, number, name, runtime_tables(model, preferences), page)
 
 
 def _sentence(text: str) -> str:

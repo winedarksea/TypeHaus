@@ -64,7 +64,8 @@ def test_hardware_schedule_renders_every_derived_row(catlin_model, tmp_path: Pat
     matplotlib.use("Agg")
     from matplotlib.backends.backend_pdf import PdfPages
 
-    from typehaus.emit.draw.schedules.structural import _write_hardware_schedule
+    from typehaus.emit.draw.schedules.hardware_schedule import hardware_tables
+    from typehaus.emit.draw.schedules.paged_tables import write_tables
     from typehaus.takeoff import hardware_takeoff
 
     hardware = hardware_takeoff(catlin_model)
@@ -75,5 +76,6 @@ def test_hardware_schedule_renders_every_derived_row(catlin_model, tmp_path: Pat
 
     out = tmp_path / "s104.pdf"
     with PdfPages(out) as pdf:
-        _write_hardware_schedule(pdf, catlin_model, "S-602", "Connection hardware schedule")
+        write_tables(pdf, catlin_model, "S-602", "Connection hardware schedule",
+                     hardware_tables(catlin_model))
     assert out.stat().st_size > 0

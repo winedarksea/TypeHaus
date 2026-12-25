@@ -14,6 +14,7 @@ from _helpers import CATLIN
 
 from typehaus.emit.draw.open_items import NOT_STATED
 from typehaus.emit.draw.schedule_block import NoteBlock
+from typehaus.emit.draw.schedules.paged_tables import write_tables
 from typehaus.emit.draw.schedules.structural_criteria import design_criteria_table
 from typehaus.emit.draw.schedules.structural_materials import (
     concrete_table,
@@ -21,7 +22,6 @@ from typehaus.emit.draw.schedules.structural_materials import (
     spacing_table,
 )
 from typehaus.emit.draw.schedules.structural_notes import (
-    _write_structural_notes,
     structural_note_blocks,
     structural_specifications,
 )
@@ -224,7 +224,7 @@ def test_the_sheet_composes_with_nothing_dropped(catlin_model_ro, profile, tmp_p
 
     out = tmp_path / "s001.pdf"
     with PdfPages(out) as pdf:
-        _write_structural_notes(pdf, catlin_model_ro, "S-001", "General structural notes",
-                                profile=profile)
+        write_tables(pdf, catlin_model_ro, "S-001", "General structural notes",
+                     structural_note_blocks(catlin_model_ro, profile))
     assert out.stat().st_size > 0
     plt.close("all")

@@ -18,7 +18,6 @@ from typehaus.emit.draw.plan_labels import room_name
 from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.schedules.component_words import level_order, us_spelling
 from typehaus.emit.draw.schedules.opening_facts import counted
-from typehaus.emit.draw.schedules.paged_tables import write_tables
 from typehaus.emit.draw.view_titles import storey_name
 from typehaus.resolve.model import ResolvedModel
 
@@ -149,8 +148,3 @@ def casework_tables(model: ResolvedModel) -> list[ScheduleTable]:
                       ("ROOM", "ITEM", "QTY", "WIDTH x DEPTH x HEIGHT", "BOTTOM", "TOP",
                        "COUNTERTOP"), casework_rows(model), (_HEIGHTS,)),
     ]
-
-
-def write_casework_schedule(pdf, model: ResolvedModel, number: str, name: str, *,
-                            page: int = 0) -> None:
-    write_tables(pdf, model, number, name, casework_tables(model), page)

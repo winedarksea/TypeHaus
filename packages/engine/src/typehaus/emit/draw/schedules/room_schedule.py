@@ -18,7 +18,6 @@ from typehaus.emit.draw.schedules.component_words import (
     us_spelling,
 )
 from typehaus.emit.draw.schedules.opening_facts import counted, product_name
-from typehaus.emit.draw.schedules.paged_tables import write_tables
 from typehaus.emit.draw.schedules.paint import has_paint_schedule, paint_mark
 from typehaus.emit.draw.typography import inches_fraction
 from typehaus.emit.draw.view_index import view_index
@@ -114,11 +113,6 @@ def _fixture_rows(model: ResolvedModel, order: dict) -> tuple[tuple[str, ...], .
     found.sort(key=lambda entry: (entry[0], entry[1]))
     return tuple((room, name, product, str(n), size)
                  for n, (room, name, product, size) in counted(row for _key, row in found))
-
-
-def _write_room_finish_schedule(pdf, model: ResolvedModel, number: str, name: str, *,
-                                page: int = 0) -> None:
-    write_tables(pdf, model, number, name, room_finish_tables(model), page)
 
 
 def _say(model: ResolvedModel, refs) -> str:

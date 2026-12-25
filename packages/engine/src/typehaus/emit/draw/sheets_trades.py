@@ -14,40 +14,31 @@ from typehaus.emit.draw.plan_enlarged import (
 from typehaus.emit.draw.plumbingplan import has_plumbing_content
 from typehaus.emit.draw.schedules.electrical import (
     _has_data_content,
-    _write_data_schedule,
-    _write_luminaire_schedule,
-    _write_panel_schedule,
     data_tables,
     lighting_tables,
-    panel_tables,
 )
 from typehaus.emit.draw.schedules.electrical_labels import (
     has_label_schedule,
     label_tables,
-    write_label_schedule,
 )
 from typehaus.emit.draw.schedules.grounding import (
     grounding_tables,
     has_grounding_schedule,
-    write_grounding_schedule,
 )
 from typehaus.emit.draw.schedules.mechanical import (
     duct_part_tables,
     has_mechanical_schedule,
     mechanical_tables,
-    write_duct_parts,
-    write_mechanical_schedule,
 )
 from typehaus.emit.draw.schedules.paged_tables import continuation_number
 from typehaus.emit.draw.schedules.panels import (
     has_runtime,
+    panel_tables,
     runtime_tables,
-    write_runtime_schedule,
 )
 from typehaus.emit.draw.schedules.plumbing import (
     has_plumbing_schedule,
     plumbing_tables,
-    write_plumbing_schedule,
 )
 from typehaus.emit.draw.sheet_sets import FULL_ONLY
 from typehaus.emit.draw.sheet_spec import SheetSpec, drawing_sheet, table_sheet
@@ -119,7 +110,6 @@ def trade_sheets(model: ResolvedModel, level_tags: list[str],
         # Stub heights off the fixture ports, and the lagged runs' insulation (M2-105).
         sheets.append(table_sheet("schedule.plumbing",
                                   "Plumbing rough-in and pipe insulation schedules",
-                                  write_plumbing_schedule,
                                   plumbing_tables,
                                   sets=FULL_ONLY))
 
@@ -129,11 +119,10 @@ def trade_sheets(model: ResolvedModel, level_tags: list[str],
     if has_mechanical_schedule(model):
         # Duct construction + duct/terminal schedules (#114), paged like S-602.
         sheets.append(table_sheet("schedule.ducts", "Duct and air terminal schedules",
-                                  write_mechanical_schedule,
                                   mechanical_tables))
         if duct_part_tables(model):
             sheets.append(table_sheet("schedule.duct_parts", "Duct parts and supports",
-                                      write_duct_parts, duct_part_tables, sets=FULL_ONLY))
+                                      duct_part_tables, sets=FULL_ONLY))
 
     electrical_storeys = [tag for tag in level_tags if has_electrical_content(at[tag], tag)]
     for index, storey_tag in enumerate(electrical_storeys, start=1):
@@ -153,38 +142,32 @@ def trade_sheets(model: ResolvedModel, level_tags: list[str],
 
     if model.plan.library.circuits:
         sheets.append(table_sheet("schedule.panel", "Panel schedule / service load",
-                                  _write_panel_schedule,
                                   panel_tables))
 
     if lighting_storeys:
         sheets.append(table_sheet("schedule.luminaires", "Luminaire schedule / lighting controls",
-                                  _write_luminaire_schedule,
                                   lighting_tables, level=False,
                                   sets=FULL_ONLY))
 
     if _has_data_content(model):
         sheets.append(table_sheet("schedule.data", "Data / low-voltage schedule",
-                                  _write_data_schedule,
                                   data_tables,
                                   sets=FULL_ONLY))
 
     if has_grounding_schedule(model):
         # Electrodes, bonds and the install notes (#123), paged like M-601.
         sheets.append(table_sheet("schedule.grounding", "Grounding and bonding schedules",
-                                  write_grounding_schedule,
                                   grounding_tables,
                                   sets=FULL_ONLY))
 
     if has_label_schedule(model):
         # The derived NEC labels and plaques (→ resolve/electrical_labels.py).
         sheets.append(table_sheet("schedule.labels", "Electrical label schedule",
-                                  write_label_schedule,
                                   label_tables,
                                   sets=FULL_ONLY))
 
     if has_runtime(model):
         sheets.append(table_sheet("schedule.backup", "Backup power runtime",
-                                  partial(write_runtime_schedule, preferences=preferences),
                                   partial(runtime_tables, preferences=preferences),
                                   sets=FULL_ONLY))
 

@@ -24,7 +24,6 @@ from typehaus.emit.draw.schedules.guard_schedule import (  # noqa: F401 — _rai
     stair_name,
 )
 from typehaus.emit.draw.schedules.opening_facts import NONE, counted
-from typehaus.emit.draw.schedules.paged_tables import write_tables
 from typehaus.emit.draw.schedules.stringer_rows import stringer_items, stringer_tables
 from typehaus.emit.draw.typography import clear_height
 from typehaus.emit.draw.view_index import view_index
@@ -227,9 +226,3 @@ def stair_schedule_tables(model: ResolvedModel) -> list[ScheduleBlock]:
 
 def has_stair_schedule(model: ResolvedModel) -> bool:
     return bool(model.stairs)
-
-
-def write_stair_schedule(pdf, model: ResolvedModel, number: str, name: str, *,
-                         page: int = 0) -> None:
-    """A-605 (and its continuations)."""
-    write_tables(pdf, model, number, name, stair_schedule_tables(model), page)

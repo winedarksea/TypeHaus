@@ -7,7 +7,6 @@ on an open question says so in the note, and an unauthored input prints as TO BE
 from __future__ import annotations
 
 from typehaus.emit.draw.schedule_block import ScheduleTable
-from typehaus.emit.draw.schedules.paged_tables import write_tables
 from typehaus.emit.draw.trade_sheet.marks import DASH, names_by_tag, plain
 from typehaus.resolve.model import ResolvedModel
 
@@ -40,8 +39,3 @@ def label_tables(model: ResolvedModel) -> list[ScheduleTable]:
                           label_rows(model), notes=(
                               "Quoted wording is the code's own. Unquoted wording states what "
                               "the label must say.",))]
-
-
-def write_label_schedule(pdf, model: ResolvedModel, number: str, name: str, *,
-                         page: int = 0) -> None:
-    write_tables(pdf, model, number, name, label_tables(model), page)

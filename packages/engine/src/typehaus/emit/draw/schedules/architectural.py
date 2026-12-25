@@ -6,10 +6,6 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
-from typehaus.emit.draw.schedules.energy import (  # noqa: F401 — re-exported
-    _write_energy_sheet,
-    _write_ventilation_sheet,
-)
 from typehaus.emit.draw.schedules.legend import (  # noqa: F401 — re-exported
     ABBREVIATIONS,
     _write_symbols_legend,
@@ -18,15 +14,9 @@ from typehaus.emit.draw.schedules.legend import (  # noqa: F401 — re-exported
 )
 from typehaus.emit.draw.schedules.openings import (  # noqa: F401 — re-exported
     HAND_LEGEND,
-    _write_opening_schedule,
-)
-from typehaus.emit.draw.schedules.paged_tables import write_tables
-from typehaus.emit.draw.schedules.room_schedule import (  # noqa: F401 — re-exported
-    _write_room_finish_schedule,
 )
 from typehaus.emit.draw.schedules.specifications import (  # noqa: F401 — re-exported
     MASTERFORMAT_DIVISIONS,
-    _write_specifications,
     specification_blocks,
     specification_sections,
 )
@@ -35,12 +25,6 @@ from typehaus.resolve.model import ResolvedModel
 
 if TYPE_CHECKING:  # pragma: no cover — annotations only
     from typehaus.jurisdictions import JurisdictionProfile
-
-
-def _write_general_notes(pdf, model: ResolvedModel, number: str, name: str,
-                         profile: JurisdictionProfile | None = None, *,
-                         page: int = 0) -> None:
-    write_tables(pdf, model, number, name, general_notes_blocks(model, profile), page)
 
 
 def general_notes_blocks(model: ResolvedModel, profile: JurisdictionProfile | None = None,

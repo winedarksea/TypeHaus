@@ -12,7 +12,6 @@ from __future__ import annotations
 
 from typehaus.emit.draw.open_items import open_items_table
 from typehaus.emit.draw.schedule_block import ScheduleTable
-from typehaus.emit.draw.schedules.paged_tables import write_tables
 from typehaus.emit.draw.schedules.rough_in import NONE, gaps, rough_in_items, stub_height
 from typehaus.emit.draw.trade_sheet.marks import (
     PIPE_WORDS,
@@ -183,8 +182,3 @@ def plumbing_tables(model: ResolvedModel) -> list[ScheduleTable]:
                                     lagged))
     gap = open_items_table(model, rough_in_items(model))
     return [*tables, *([gap] if gap is not None else [])]
-
-
-def write_plumbing_schedule(pdf, model: ResolvedModel, number: str, name: str, *,
-                            page: int = 0) -> None:
-    write_tables(pdf, model, number, name, plumbing_tables(model), page)

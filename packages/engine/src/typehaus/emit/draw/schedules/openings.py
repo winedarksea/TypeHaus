@@ -14,7 +14,6 @@ import re
 
 from typehaus.emit.draw.opening_level import basis_words, opening_level
 from typehaus.emit.draw.schedule_block import ScheduleBlock
-from typehaus.emit.draw.schedules.paged_tables import write_tables
 from typehaus.emit.draw.typography import feet_inches_8th, level_feet_inches
 from typehaus.model.enums import DoorOperation
 from typehaus.quantities import M_PER_IN
@@ -79,12 +78,6 @@ def measured(model: ResolvedModel, openings, columns: tuple[str, ...]) -> tuple[
     """``columns`` with what the heights in them are measured from."""
     floor = basis_words(model, openings).upper().replace("OR ", "OR\u00a0")
     return tuple(name.replace(" {floor}", f"\u00a0{floor}") for name in columns)
-
-
-def _write_opening_schedule(pdf, model: ResolvedModel, number: str, name: str,
-                            kinds: str = "all", *, page: int = 0) -> None:
-    """One page of A-601 / A-602; ``number`` is this page's own (``A-601.1``)."""
-    write_tables(pdf, model, number, name, opening_tables(model, kinds), page)
 
 
 def mark_key(mark: str | None) -> tuple:

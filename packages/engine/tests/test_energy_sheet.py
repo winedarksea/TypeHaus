@@ -157,9 +157,9 @@ def test_g004_states_the_compliance_path_and_the_air_leakage_target(catlin_model
     lettered fails here even while its code still exists.
     """
     from typehaus.checks.registry import Preferences
-    from typehaus.emit.draw.schedules.energy import _write_energy_sheet
+    from typehaus.emit.draw.schedules.energy import energy_blocks
 
-    printed = _sheet_text(_write_energy_sheet, catlin_model, "G-004",
+    printed = _sheet_text(energy_blocks, catlin_model, "G-004",
                           "Energy compliance summary", tmp_path)
     assert "PRESCRIPTIVE" in printed
     assert "MN 1322" in printed
@@ -176,11 +176,11 @@ def test_g005_worksheet_is_the_check_s_own_numbers(catlin_model, tmp_path):
     rate printed here and a rate graded by the check cannot disagree.
     """
     from typehaus.checks.code.mn_residential.whole_house_ventilation import whole_house_summary
-    from typehaus.emit.draw.schedules.energy import _write_ventilation_sheet
+    from typehaus.emit.draw.schedules.ventilation import ventilation_blocks
 
     vent = whole_house_summary(catlin_model, catlin_model.plan)
     assert vent is not None
-    printed = _sheet_text(_write_ventilation_sheet, catlin_model, "G-005",
+    printed = _sheet_text(ventilation_blocks, catlin_model, "G-005",
                           "Ventilation and energy certificate", tmp_path)
     assert f"{vent.total_rate_cfm:.0f} cfm" in printed
     assert f"{vent.continuous_rate_cfm:.0f} cfm" in printed
@@ -195,9 +195,9 @@ def test_g005_certificate_rules_its_field_blanks_and_names_radon(catlin_model, t
     filled them in would be forging them. And the radon cross-reference has to be on the
     sheet a reviewer reads for mechanical systems, not only on S-100.
     """
-    from typehaus.emit.draw.schedules.energy import _write_ventilation_sheet
+    from typehaus.emit.draw.schedules.ventilation import ventilation_blocks
 
-    printed = _sheet_text(_write_ventilation_sheet, catlin_model, "G-005",
+    printed = _sheet_text(ventilation_blocks, catlin_model, "G-005",
                           "Ventilation and energy certificate", tmp_path)
     assert "TO BE POSTED AT THE PANEL" in printed.replace(" | ", " ")
     assert "TESTED ENVELOPE LEAKAGE | ____________ ACH50" in printed
@@ -292,15 +292,16 @@ class _Capture:
         self.printed.extend(t.get_text() for t in fig.texts)
 
 
-def _sheet_text(writer, model, number: str, name: str, tmp_path) -> str:
+def _sheet_text(blocks, model, number: str, name: str, tmp_path) -> str:
     """Compose one table page and return everything it lettered."""
     from typehaus.checks.registry import Preferences
     from typehaus.emit.draw.paper import ARCH_D
+    from typehaus.emit.draw.schedules.paged_tables import write_tables
     from typehaus.emit.draw.sheet_writer import set_paper
 
     pdf = _Capture()
     with set_paper(ARCH_D):
-        writer(pdf, model, number, name, preferences=Preferences())
+        write_tables(pdf, model, number, name, blocks(model, preferences=Preferences()))
     return " | ".join(pdf.printed)
 
 

@@ -10,7 +10,6 @@ import re
 
 from typehaus.emit.draw.open_items import OpenItem, open_items_table
 from typehaus.emit.draw.schedule_block import ScheduleTable
-from typehaus.emit.draw.schedules.paged_tables import write_tables
 from typehaus.emit.draw.view_titles import sentence
 from typehaus.resolve.model import ResolvedModel
 
@@ -74,8 +73,3 @@ def paint_tables(model: ResolvedModel) -> list[ScheduleTable]:
 def _words(text: str) -> str:
     """Catalog text less a screen color code and a cataloguer's aside."""
     return sentence(re.sub(r"\s*\((?:#[0-9a-fA-F]{3,8}|TDS[^)]*)\)", "", text).strip())
-
-
-def write_paint_schedule(pdf, model: ResolvedModel, number: str, name: str, *,
-                         page: int = 0) -> None:
-    write_tables(pdf, model, number, name, paint_tables(model), page)

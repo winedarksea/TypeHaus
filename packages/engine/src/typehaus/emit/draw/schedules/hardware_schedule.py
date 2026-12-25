@@ -25,7 +25,6 @@ from typehaus.emit.draw.open_items import OpenItem, open_cell, open_items_table
 from typehaus.emit.draw.roof_framing_level import roof_sheet
 from typehaus.emit.draw.schedule_block import ScheduleBlock, ScheduleTable
 from typehaus.emit.draw.schedules.opening_facts import product_name, short_name
-from typehaus.emit.draw.schedules.paged_tables import write_tables
 from typehaus.emit.draw.structural_words import member_words
 from typehaus.emit.draw.view_index import view_index
 from typehaus.emit.draw.view_titles import roof_name, sentence
@@ -137,11 +136,6 @@ def fastener_takeoff(model: ResolvedModel) -> list[ScheduleBlock]:
         "Quantities have no waste added.",
         *((f"{guessed}: an estimate from the length of treated and exposed framing, not a "
            "count.",) if guessed else ())))] if rows else []
-
-
-def write_fastener_takeoff(pdf, model: ResolvedModel, number: str, name: str, *,
-                           page: int = 0) -> None:
-    write_tables(pdf, model, number, name, fastener_takeoff(model), page)
 
 
 def _table_notes() -> tuple[str, ...]:
@@ -376,4 +370,3 @@ def stiffener_table(model: ResolvedModel) -> ScheduleTable:
     return ScheduleTable("I-JOIST BEARING STIFFENERS (PAIRS)",
                          ("ROOF", "END", "RAFTER", "EACH PIECE", "MATERIAL", "CUT", "QTY"),
                          tuple((*key, f"{n:,}") for key, n in sorted(counts.items())))
-
