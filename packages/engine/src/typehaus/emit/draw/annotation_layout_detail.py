@@ -60,9 +60,9 @@ def as_captions(nodes: list) -> list:
 
 
 def _dim_label(node: ArchDimension) -> str:
-    from typehaus.emit.draw.plan_labels import feet_inches
+    from typehaus.emit.draw.typography import feet_inches_8th
 
-    return node.text or feet_inches(math.dist(node.p0, node.p1))
+    return node.text or feet_inches_8th(math.dist(node.p0, node.p1))
 
 
 def _vertical(node: ArchDimension) -> bool:

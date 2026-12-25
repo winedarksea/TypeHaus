@@ -24,9 +24,8 @@ from typehaus.emit.draw.lineweights import REFERENCE
 from typehaus.emit.draw.print_report import report
 from typehaus.emit.draw.roof_framing_level import TRUSS, RoofFrame, roof_framing_spec
 from typehaus.emit.draw.scene import ArchDimension, Hatch, NamedPoint, Polyline, SceneBuilder, Text
-from typehaus.emit.draw.structural_common import feet_inches
 from typehaus.emit.draw.structural_dimensions import LAYOUT_LAYER, chain_name, core_words, crosses
-from typehaus.emit.draw.typography import DIM_STRING_PT, model_in_per_pt
+from typehaus.emit.draw.typography import DIM_STRING_PT, made_ft_in_m, model_in_per_pt
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.framing.tables import DEFAULT_SPACING
 from typehaus.resolve.model import ResolvedModel, ResolvedWall
@@ -79,7 +78,7 @@ class Layout:
     def words(self) -> str:
         what = ", ".join(self.marks if len(self.marks) < 3 else [f"{n}ES" if n == "TRUSS"
                                                                  else f"{n}S" for n in self.nouns])
-        end = f" TO {feet_inches(abs(self.last - self.face))}" if self.ends else ""
+        end = f" TO {made_ft_in_m(abs(self.last - self.face))}" if self.ends else ""
         return f"{what} @ {round(self.spacing / M_PER_IN, 1):g}\" O.C.{end}"
 
 
@@ -316,7 +315,7 @@ def emit_layouts(b: SceneBuilder, found: SetOut, scale: float, box: Bounds,
 def _figure(layout: Layout, per_pt: float) -> tuple[float, float]:
     """``(middle, half width)`` of the figure: over its string, or outside a short one."""
     face, first = layout.face / M_PER_IN, layout.first / M_PER_IN
-    half = text_extent(feet_inches(abs(layout.first - layout.face)), DIM_STRING_PT)[0] / 2.0
+    half = text_extent(made_ft_in_m(abs(layout.first - layout.face)), DIM_STRING_PT)[0] / 2.0
     half = (half + _GAP_PT) * per_pt
     if abs(first - face) >= 2.0 * half:
         return (face + first) / 2.0, half
@@ -382,7 +381,7 @@ def layout_notes(model: ResolvedModel, found: SetOut) -> list[str]:
                         if any(la.ends for la in found.strings) else ""))
     for layout in found.strings:
         by_mark: dict[tuple[str, bool], list[float]] = {}
-        which = f" that ends at {feet_inches(abs(layout.last - layout.face))}" * layout.ends
+        which = f" that ends at {made_ft_in_m(abs(layout.last - layout.face))}" * layout.ends
         for mark, at in sorted(layout.off, key=lambda o: (o[0], abs(o[1] - layout.face))):
             known = by_mark.setdefault((mark, at > layout.face), [])
             if all(abs(at - k) > _ON_M / 4.0 for k in known):  # both slopes of one roof
@@ -414,7 +413,7 @@ def _from_face(model: ResolvedModel, stations: Sequence[float], axis: int, face:
                                 [s for s in stations if s >= face])):
         if some:
             some = sorted(some, key=lambda s: abs(s - face))
-            parts.append(f"{_and([feet_inches(abs(s - face)) for s in some])} {ways[way]}")
+            parts.append(f"{_and([made_ft_in_m(abs(s - face)) for s in some])} {ways[way]}")
     wall = ways[0 if side < 0 else 1]
     return f"{' and '.join(parts)} of the outside of the {wall} wall's {core.lower()}"
 

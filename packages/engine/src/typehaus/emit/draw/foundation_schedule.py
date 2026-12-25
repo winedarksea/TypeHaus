@@ -49,14 +49,12 @@ from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.structural_common import (
     M_TO_FT,
     elevation_text,
-    feet_inches,
-    inches,
-    inches_text,
     outline_area_m2,
     outline_bbox,
     outline_center,
     wall_length_m,
 )
+from typehaus.emit.draw.typography import inches_16th, inches_16th_m, made_ft_in_m
 from typehaus.model.assembly import Layer
 from typehaus.model.enums import ControlLayer, LayerFunction
 from typehaus.quantities import M_PER_IN
@@ -111,14 +109,14 @@ def _bearing_schedule(model: ResolvedModel, marks: FoundationMarks) -> ScheduleT
         x0, y0, x1, y1 = outline_bbox(sample.outline)
         if sample.category == "footing" and authored is not None:
             kind = "Continuous footing" if _is_under_wall(model, authored) else "Spread footing"
-            size = (f"{inches_text(authored.width.inches)} wide × "
-                    f"{inches_text(authored.depth.inches)} deep")
+            size = (f"{inches_16th(authored.width.inches)} wide × "
+                    f"{inches_16th(authored.depth.inches)} deep")
         else:
             kind = "Pad"
             # The solid runs down to the authored bottom; the pad's own depth is authored.
-            depth = (inches_text(authored.thickness.inches) if authored is not None
-                     else inches(sample.z1_m - sample.z0_m))
-            size = f"{feet_inches(x1 - x0)} × {feet_inches(y1 - y0)} × {depth} deep"
+            depth = (inches_16th(authored.thickness.inches) if authored is not None
+                     else inches_16th_m(sample.z1_m - sample.z0_m))
+            size = f"{made_ft_in_m(x1 - x0)} × {made_ft_in_m(y1 - y0)} × {depth} deep"
         rows.append((mark, kind, size, elevation_text(sample.z0_m),
                      " / ".join(sorted({_bearing_material(model, s) for s in solids})),
                      str(len(solids)), _carries(model, marks, solids)))
@@ -126,8 +124,8 @@ def _bearing_schedule(model: ResolvedModel, marks: FoundationMarks) -> ScheduleT
         element = model.plan.by_tag(beam.tag)
         section = cross_section(element.size)
         rows.append((marks.beam[beam.tag], "Grade beam",
-                     f"{inches_text(section.width_m / M_PER_IN)} wide × "
-                     f"{inches_text(section.depth_m / M_PER_IN)} deep",
+                     f"{inches_16th(section.width_m / M_PER_IN)} wide × "
+                     f"{inches_16th(section.depth_m / M_PER_IN)} deep",
                      elevation_text(beam.z0_m), mix_text(model, element.assembly), "1",
                      f"Top EL. {elevation_text(beam.z1_m)}"))
     return ScheduleTable(
@@ -194,7 +192,7 @@ def _layer_thickness(layer: Layer) -> str:
     if value < 0.25:
         return f"{value * 1000.0:.0f} mil"
     on_a_tape = abs(value * 16.0 - round(value * 16.0)) < 0.05
-    return inches_text(value) if on_a_tape else f'{value:.3g}"'
+    return inches_16th(value) if on_a_tape else f'{value:.3g}"'
 
 
 def _material_words(model: ResolvedModel, ref: str) -> str:
@@ -251,7 +249,7 @@ def _wall_schedule(model: ResolvedModel, marks: FoundationMarks) -> ScheduleTabl
     for mark, walls in sorted(grouped.items(), key=lambda item: mark_order(item[0])):
         sample = walls[0]
         run_ft = sum(wall_length_m(wall) for wall in walls) * M_TO_FT
-        rows.append((mark, inches(_structural_thickness_m(sample)),
+        rows.append((mark, inches_16th_m(_structural_thickness_m(sample)),
                      wall_construction(model, sample.assembly),
                      mix_text(model, sample.assembly) if is_cast(model, sample) else "—",
                      f"{run_ft:,.0f} LF", elevation_text(sample.z1_m),
@@ -277,7 +275,7 @@ def _bed_schedule(model: ResolvedModel, marks: FoundationMarks) -> ScheduleTable
         under = {marks.concrete[b.host] for b in beds if b.host in marks.concrete}
         course, liner, *rest = bed_extras(bed)
         text = ", ".join(filter(None, (liner, course, *rest)))
-        rows.append((mark, inches(bed.z1_m - bed.z0_m), bed.aggregate, mark_list(under),
+        rows.append((mark, inches_16th_m(bed.z1_m - bed.z0_m), bed.aggregate, mark_list(under),
                      _bed_drain(model, marks, beds), (text[:1].upper() + text[1:]) or "—"))
     return ScheduleTable(
         title="FOOTING BED SCHEDULE",
@@ -290,10 +288,10 @@ def bed_extras(bed: Any) -> tuple[str, str, str, str]:
     """What a bed has besides its drained stone, ``""`` for each it has not: the soakaway
     course under it, the liner, the edge foam, foam cast in."""
     return (
-        f"{inches(bed.z0_m - bed.stone_z0_m)} soakaway course below, not counted for frost"
+        f"{inches_16th_m(bed.z0_m - bed.stone_z0_m)} soakaway course below, not counted for frost"
         if bed.stone_z0_m < bed.z0_m else "",
         "nonwoven geotextile liner" if bed.geotextile else "",
-        f"{inches(bed.perimeter_insulation_m)} rigid foam at the perimeter"
+        f"{inches_16th_m(bed.perimeter_insulation_m)} rigid foam at the perimeter"
         if bed.perimeter_insulation_m is not None else "",
         "foam cast in the stone" if bed.cast_foam_in_aggregate else "")
 
@@ -310,7 +308,7 @@ def _bed_drain(model: ResolvedModel, marks: FoundationMarks, beds: list[Any]) ->
                  "daylight": "to daylight"}.get(kind, "")
     if not bed.drain_tile:
         return f"No pipe; stone drains {where}" if bed.in_drainage else "None"
-    size = (f"{inches(bed.drain_tile_spec.diameter_m)} drain tile"
+    size = (f"{inches_16th_m(bed.drain_tile_spec.diameter_m)} drain tile"
             if bed.drain_tile_spec is not None else "Drain tile")
     return f"{size} {where}".strip() if where else f"{size}, outlet is {item_ref(DRAIN_OUTLET)}"
 
@@ -366,7 +364,7 @@ def _slab_schedule(model: ResolvedModel, marks: FoundationMarks) -> ScheduleTabl
     for slab in slabs_on_grade(model):
         spec = getattr(model.plan.by_tag(slab.tag), "reinforcement", None)
         rows.append((
-            marks.slab[slab.tag], slab_use(model, slab), inches(slab.z1_m - slab.z0_m),
+            marks.slab[slab.tag], slab_use(model, slab), inches_16th_m(slab.z1_m - slab.z0_m),
             f"{_poured_area_m2(slab) * SQ_M_TO_SQ_FT:,.0f} SF", elevation_text(slab.z1_m),
             mix_text(model, slab.assembly), "See schedule" if spec is not None else
             FIBER_ONLY if slab.tag in fiber else open_cell(SLAB_STEEL),
@@ -406,8 +404,8 @@ def _sleeve_schedule(model: ResolvedModel, marks: FoundationMarks) -> ScheduleTa
                  if sleeve.axis == "horizontal" and sleeve.center_z_m is not None else "Vertical")
         rows.append((marks.sleeve[sleeve.tag],
                      _SERVES.get(sleeve.purpose, sleeve.purpose.replace("_", " ").capitalize()),
-                     inches(sleeve.sleeve_d_m), _sleeve_in(model, sleeve, marks),
-                     level, feet_inches(east), feet_inches(north)))
+                     inches_16th_m(sleeve.sleeve_d_m), _sleeve_in(model, sleeve, marks),
+                     level, made_ft_in_m(east), made_ft_in_m(north)))
     where = corner_words(model, [sleeve.center for sleeve in cast_sleeves(model)])
     return ScheduleTable(
         title="CAST-IN SLEEVE SCHEDULE",

@@ -9,9 +9,9 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from typehaus.emit.draw.open_items import OpenItem, item_ref
-from typehaus.emit.draw.plan_labels import inches_fraction
 from typehaus.emit.draw.schedules.component_words import join_words, material_name
 from typehaus.emit.draw.schedules.energy_items import RIM_JOIST
+from typehaus.emit.draw.typography import inches_fraction
 from typehaus.emit.draw.view_titles import sentence, storey_name
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.construction_rim import RIM_BATT, RIM_FOAM

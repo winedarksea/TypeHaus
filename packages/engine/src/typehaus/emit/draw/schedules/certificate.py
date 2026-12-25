@@ -42,7 +42,8 @@ from typehaus.emit.draw.schedules.unheated_heat import (
     unheated_heat_items,
     unheated_rooms,
 )
-from typehaus.emit.draw.structural_common import elevation_text, feet_inches
+from typehaus.emit.draw.structural_common import elevation_text
+from typehaus.emit.draw.typography import made_ft_in_m
 from typehaus.emit.draw.view_index import view_index
 from typehaus.emit.draw.view_titles import sentence
 from typehaus.model.enums import PipeSystem
@@ -334,7 +335,8 @@ def _radon_distance(model: ResolvedModel, risers) -> list[OpenItem]:
             continue
         opening = next(o for o in model.openings if o.tag == near[0])
         items.append(OpenItem(
-            f"Radon vent: it ends {feet_inches(near[1])} from {opening_type_marks(model)[near[0]]} "
+            f"Radon vent: it ends {made_ft_in_m(near[1])} from "
+            f"{opening_type_marks(model)[near[0]]} "
             f"({room_of(model, opening).lower()}). Minn. R. 1303.2402 subp. 5 asks for 10 feet "
             "from any window or other opening into heated space. Move the vent, or its end, to "
             "stand that far off.", "Designer", key=RADON_CLEAR))

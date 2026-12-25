@@ -27,7 +27,7 @@ that is not the ceiling.
 from __future__ import annotations
 
 import re
-from math import gcd, hypot
+from math import hypot
 
 from shapely.geometry import Point, Polygon
 from shapely.geometry import box as shapely_box
@@ -37,12 +37,10 @@ from typehaus.emit.draw._shared import to_in as _in
 from typehaus.emit.draw.scene import SceneBuilder, Text
 from typehaus.emit.draw.typography import (
     CHAR_ASPECT,
-    DIMENSION_DENOMINATOR,
     LINE_SPACING,
     ROOM_NAME_PT,
     TAG_PT,
     clear_height,
-    feet_inches_8th,
     model_in_per_pt,
 )
 from typehaus.quantities import M_PER_IN
@@ -78,27 +76,6 @@ LOW_HEAD_NOTE_SF = 5.0
 #: Fraction of a room's clear-face bbox a label line may span before it is dropped. A block
 #: wider than its room is not annotation, it is a caption lying across two partitions.
 BLOCK_FIT_FRACTION = 0.8
-
-
-def feet_inches(total_in: float, denominator: int = DIMENSION_DENOMINATOR) -> str:
-    """``106.56`` → ``8'-10 1/2"``. Drafting form, reduced fraction, no bare zero inches."""
-    return feet_inches_8th(total_in, denominator)
-
-
-def inches_fraction(value_in: float) -> str:
-    """``3.625`` → ``3 5/8"``; ``0.594`` → ``19/32"``. A thickness callout in drafting form.
-
-    Mil-scale layers (under 1/4") and values off the 1/32" grid keep their decimal: a 60 mil
-    membrane printed as 1/16" would state a product that does not exist (E2-005)."""
-    ticks = round(value_in * 32)
-    if value_in < 0.25 or abs(ticks / 32 - value_in) > 0.004:
-        return f'{value_in:.3g}"'
-    whole, fraction = divmod(ticks, 32)
-    if not fraction:
-        return f'{whole}"'
-    common = gcd(fraction, 32)
-    frac = f"{fraction // common}/{32 // common}"
-    return f'{whole} {frac}"' if whole else f'{frac}"'
 
 
 def room_display_name(tag: str) -> str:

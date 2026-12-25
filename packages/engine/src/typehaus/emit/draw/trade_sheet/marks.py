@@ -10,6 +10,7 @@ from collections.abc import Callable, Iterable, Mapping
 
 from typehaus.emit.draw.datum import model_at_level
 from typehaus.emit.draw.plan_labels import room_name
+from typehaus.emit.draw.typography import inches_16th
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
 
@@ -32,9 +33,7 @@ GEAR = ("junction_box", "disconnect", "meter", "spd")
 
 
 def pipe_size(metres: float) -> str:
-    from typehaus.emit.draw.plumbingplan import _nominal
-
-    return _nominal(metres / M_PER_IN)
+    return inches_16th(metres / M_PER_IN)
 
 
 def storey_order(model: ResolvedModel) -> dict[str, int]:

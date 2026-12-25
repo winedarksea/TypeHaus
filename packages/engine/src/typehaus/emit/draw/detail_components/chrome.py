@@ -14,8 +14,8 @@ from typehaus.emit.draw.detail_components.config import (
 )
 from typehaus.emit.draw.detail_components.geometry import rect_points
 from typehaus.emit.draw.lineweights import LIGHT
-from typehaus.emit.draw.plan_labels import inches_fraction
 from typehaus.emit.draw.scene import Hatch, IRNode, Polyline, Text
+from typehaus.emit.draw.typography import inches_fraction
 from typehaus.quantities import M_PER_IN
 
 

@@ -11,10 +11,10 @@ from types import SimpleNamespace
 from shapely.geometry import LineString, Polygon
 
 from typehaus.emit.draw.elevation import FACE_NAMES
-from typehaus.emit.draw.plan_labels import inches_fraction, room_name
+from typehaus.emit.draw.plan_labels import room_name
 from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.schedules.opening_facts import NONE, product_name, short_name
-from typehaus.emit.draw.typography import feet_inches_8th
+from typehaus.emit.draw.typography import feet_inches_8th, inches_fraction
 from typehaus.emit.draw.view_index import view_index
 from typehaus.emit.draw.view_titles import sentence, storey_name, tag_words
 from typehaus.quantities import M_PER_FT, M_PER_IN

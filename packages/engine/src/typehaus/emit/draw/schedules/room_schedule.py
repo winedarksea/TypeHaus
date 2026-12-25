@@ -9,7 +9,7 @@ from collections.abc import Iterator
 from typing import Any
 
 from typehaus.emit.draw.open_items import OpenItem, open_cell, open_items_table
-from typehaus.emit.draw.plan_labels import inches_fraction, room_name
+from typehaus.emit.draw.plan_labels import room_name
 from typehaus.emit.draw.schedule_block import ScheduleBlock, ScheduleTable
 from typehaus.emit.draw.schedules.component_words import (
     NONE,
@@ -20,6 +20,7 @@ from typehaus.emit.draw.schedules.component_words import (
 from typehaus.emit.draw.schedules.opening_facts import counted, product_name
 from typehaus.emit.draw.schedules.paged_tables import write_tables
 from typehaus.emit.draw.schedules.paint import has_paint_schedule, paint_mark
+from typehaus.emit.draw.typography import inches_fraction
 from typehaus.emit.draw.view_index import view_index
 from typehaus.emit.draw.view_titles import sentence, storey_name
 from typehaus.quantities import M_PER_IN

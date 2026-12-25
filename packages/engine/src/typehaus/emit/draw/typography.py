@@ -122,6 +122,46 @@ def feet_inches_m(metres: float, denominator: int = DIMENSION_DENOMINATOR) -> st
     return feet_inches_8th(metres / M_PER_IN, denominator)
 
 
+def made_ft_in_m(metres: float) -> str:
+    """``12'-6 1/4"``: to the eighth, or to the sixteenth a length was made to."""
+    total = metres / M_PER_IN
+    made_to_16ths = abs(total * 16.0 - round(total * 16.0)) < 0.02
+    return feet_inches_8th(total, 16) if made_to_16ths else feet_inches_8th(total)
+
+
+def inches_16th(total_in: float) -> str:
+    """Thickness notation to the sixteenth: ``8"`` / ``3 1/2"`` / ``5/16"``."""
+    ticks = round(total_in * 16)
+    whole, remainder = divmod(abs(ticks), 16)
+    sign = "-" if ticks < 0 else ""
+    if remainder == 0:
+        return f'{sign}{whole}"'
+    common = gcd(remainder, 16)
+    frac = f"{remainder // common}/{16 // common}"
+    return f'{sign}{whole} {frac}"' if whole else f'{sign}{frac}"'
+
+
+def inches_16th_m(metres: float) -> str:
+    """:func:`inches_16th` of a model length."""
+    return inches_16th(metres / M_PER_IN)
+
+
+def inches_fraction(value_in: float) -> str:
+    """``3.625`` → ``3 5/8"``; ``0.594`` → ``19/32"``. A thickness callout in drafting form.
+
+    Mil-scale layers (under 1/4") and values off the 1/32" grid keep their decimal: a 60 mil
+    membrane printed as 1/16" would state a product that does not exist (E2-005)."""
+    ticks = round(value_in * 32)
+    if value_in < 0.25 or abs(ticks / 32 - value_in) > 0.004:
+        return f'{value_in:.3g}"'
+    whole, fraction = divmod(ticks, 32)
+    if not fraction:
+        return f'{whole}"'
+    common = gcd(fraction, 32)
+    frac = f"{fraction // common}/{32 // common}"
+    return f'{whole} {frac}"' if whole else f'{frac}"'
+
+
 def level_difference(low_in: float, high_in: float) -> str:
     """The height between two levels as their printed figures give it, so a reader who takes one
     from the other gets the string beside them."""

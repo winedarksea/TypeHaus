@@ -8,7 +8,7 @@ from shapely.geometry import Polygon
 
 from typehaus.emit.draw.foundation_marks import footing_steps, foundation_marks
 from typehaus.emit.draw.open_items import OpenItem
-from typehaus.emit.draw.structural_common import inches_text
+from typehaus.emit.draw.typography import inches_16th
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel, ResolvedSolid
 
@@ -30,7 +30,7 @@ def dig_order_items(model: ResolvedModel) -> list[OpenItem]:
         if abs(ax * bx + ay * by) > _IN_LINE:
             continue
         drop = round((upper.z0_m - lower.z0_m) / M_PER_IN * 8.0) / 8.0
-        found[f"{marks[lower.tag]} is {inches_text(drop)} lower than {marks[upper.tag]}"] = None
+        found[f"{marks[lower.tag]} is {inches_16th(drop)} lower than {marks[upper.tag]}"] = None
     if not found:
         return []
     said = "; ".join(sorted(found))

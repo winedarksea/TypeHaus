@@ -15,9 +15,8 @@ from typing import NamedTuple
 
 from typehaus.emit.draw.annotate import LEGACY_IN_PER_PT, LabelSpec, dodge, place_column
 from typehaus.emit.draw.annotation_ladders import LadderRequest
-from typehaus.emit.draw.plan_labels import inches_fraction
 from typehaus.emit.draw.scene import Leader, NamedPoint
-from typehaus.emit.draw.typography import CHAR_ASPECT, TEXT_PT, model_in_per_pt
+from typehaus.emit.draw.typography import CHAR_ASPECT, TEXT_PT, inches_fraction, model_in_per_pt
 from typehaus.quantities import M_PER_IN
 
 # Vertical step between successive layer labels, **points**. A rung step is a property of

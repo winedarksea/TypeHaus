@@ -7,8 +7,8 @@ from collections.abc import Mapping
 from shapely.geometry import Polygon
 
 from typehaus.emit.draw.model_memo import memo
-from typehaus.emit.draw.structural_common import feet_inches
 from typehaus.emit.draw.structural_words import support_words
+from typehaus.emit.draw.typography import made_ft_in_m
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.beam_bearings import BeamLine, beam_lines
 from typehaus.resolve.framing.footprint import member_footprint
@@ -36,7 +36,7 @@ def end_bearings(model: ResolvedModel, beam, marks: Mapping[str, str]) -> str:
         on = " and ".join(dict.fromkeys(
             _named(support_words(model, ref, marks), ref in marks) for ref in bearing.refs))
         studs = _studs(model, line, bearing)
-        said.append(f"{_end(line, bearing)}: {feet_inches(bearing.length_m).removeprefix('0-')} "
+        said.append(f"{_end(line, bearing)}: {made_ft_in_m(bearing.length_m).removeprefix('0-')} "
                     f"on {on}" + (f", {studs} stud{'s' if studs > 1 else ''}" if studs else ""))
     return "\n".join(said)
 

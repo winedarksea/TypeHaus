@@ -23,13 +23,10 @@ from typehaus.emit.draw.roof_framing_schedule import bears_on, rise_in_12
 from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.schedules.hardware_schedule import inch_marks
 from typehaus.emit.draw.schedules.structural_criteria import CRITERIA
-from typehaus.emit.draw.structural_common import (
-    feet_inches,
-    truss_heel_note,
-    truss_snow,
-)
+from typehaus.emit.draw.structural_common import truss_heel_note, truss_snow
 from typehaus.emit.draw.structural_words import member_words, support_words
 from typehaus.emit.draw.truss_lines import line_key, truss_line_marks
+from typehaus.emit.draw.typography import made_ft_in_m
 from typehaus.emit.draw.view_titles import roof_name, sentence
 from typehaus.resolve.compass import facade_name
 from typehaus.resolve.framing.truss_sticks import GABLE_STUD_SPACING_M
@@ -148,7 +145,7 @@ def _requirements(ctx: Any, model: ResolvedModel, roof: Any, frame: RoofFrame,
     rows = [("Trusses", f"{len(trusses)}"
              + (f' at {statistics.median(gaps) / 0.0254:.0f}" o.c.' if gaps else "")
              + (f", slope {rise:.3g}:12" if rise is not None else "")
-             + f", span {feet_inches(trusses[0].length_m)} out to out, {heel.lower()}"
+             + f", span {made_ft_in_m(trusses[0].length_m)} out to out, {heel.lower()}"
              + (f". Bear on {on}." if on else "."))]
     if any(m.truss is not None and m.truss.gable for m in trusses):
         rows.append(("Gable end trusses", f'Verticals at {GABLE_STUD_SPACING_M / 0.0254:.0f}" '
@@ -302,7 +299,7 @@ def _floor_table(model: ResolvedModel, floor: Any) -> ScheduleTable:
     rows: list[Any] = [
         ("Trusses", f"{len(lines)} lines of {member_words(joists.member)}"
          + (f' at {spacing:g}" o.c.' if spacing else "")
-         + f", {feet_inches(span_in * 0.0254)} between bearing centers"),
+         + f", {made_ft_in_m(span_in * 0.0254)} between bearing centers"),
         ("Loads", f"{order.live_psf:g} psf live and {order.dead_psf:g} psf dead"),
         *((("Deflection", ", ".join(order.deflection)),) if order.deflection else ())]
     uniform = 0.0
@@ -356,7 +353,7 @@ def _line_reactions(loads: list, low: float, high: float) -> tuple[float, float,
         centre, each = (x0 + x1) / 2.0, load.load_lb / load.plies
         at_low += each * (high - centre) / (high - low)
         at_high += each * (centre - low) / (high - low)
-        a, b = (feet_inches((x - low) * 0.0254) for x in (x0, x1))
+        a, b = (made_ft_in_m((x - low) * 0.0254) for x in (x0, x1))
         parts.append(f"{load.load_lb:,.0f} lb " + (f"at {a}" if x0 == x1 else f"over {a} to {b}"))
     return at_low, at_high, parts
 

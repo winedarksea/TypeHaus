@@ -114,11 +114,11 @@ def undercut_text(sizing, spec) -> str:
     """``3/4" cut 3/8"``: the hung undercut and the site cut; ``—`` for an unhung leaf."""
     if sizing is None or sizing.undercut_m <= 0 or getattr(spec, "exterior", False):
         return "—"
-    from typehaus.emit.draw.structural_common import inches
+    from typehaus.emit.draw.typography import inches_16th_m
 
-    text = inches(sizing.undercut_m)
+    text = inches_16th_m(sizing.undercut_m)
     if sizing.leaf_cut_m > 1e-4:
-        text += f" cut {inches(sizing.leaf_cut_m)}"
+        text += f" cut {inches_16th_m(sizing.leaf_cut_m)}"
     return text + (" sealed" if getattr(spec, "bottom_seal", False) else "")
 
 

@@ -17,9 +17,9 @@ from shapely.geometry.base import BaseGeometry
 from typehaus.emit.draw.elevation_project import VisiblePiece, split_at_grade
 from typehaus.emit.draw.key_marks import KEY_HALF_IN, draw_key, lead_key
 from typehaus.emit.draw.open_items import BEFORE_ORDER, OpenItem
-from typehaus.emit.draw.plan_labels import feet_inches
 from typehaus.emit.draw.scene import Pt, SceneBuilder
 from typehaus.emit.draw.section_place import ClearPaper
+from typehaus.emit.draw.typography import feet_inches_8th
 from typehaus.emit.draw.view_titles import building_words, roof_name, sentence
 from typehaus.model.enums import EquipmentKind, PipeSystem
 from typehaus.quantities import M_PER_IN
@@ -231,7 +231,7 @@ def _terminal(model: ResolvedModel, piece: VisiblePiece, name: str) -> str:
         return name
     low = placed.body_z0_m if placed.body_z0_m is not None else placed.z_m
     high = (low - site_grade_elevation_m(model)) / M_PER_IN
-    return f"{name}: bottom {feet_inches(round(high))} above grade"
+    return f"{name}: bottom {feet_inches_8th(round(high))} above grade"
 
 
 def _apart(regions: list[BaseGeometry], drawn: ProjectedElevation) -> list[BaseGeometry]:
@@ -263,9 +263,9 @@ def _fitting(model: ResolvedModel, piece: VisiblePiece) -> str | None:
         if rail is None or rail.role == "handrail":
             return "Handrail" if rail is not None else None
         if rail.gate:
-            return f"Gate, {feet_inches(rail.height.inches)} high"
+            return f"Gate, {feet_inches_8th(rail.height.inches)} high"
         above = "stair nosings" if rail.serves_stair else "the deck"
-        return f"Guard, {feet_inches(rail.height.inches)} above {above}"
+        return f"Guard, {feet_inches_8th(rail.height.inches)} above {above}"
     return None
 
 

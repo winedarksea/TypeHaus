@@ -15,14 +15,7 @@ from typehaus.emit.draw._shared import PLAN_RESERVATION_SCALE
 from typehaus.emit.draw._shared import to_in as _in
 from typehaus.emit.draw.elevation import display_facing
 from typehaus.emit.draw.foundation_labels import add_label
-from typehaus.emit.draw.foundation_legend import (
-    KeyRow,
-    _line,
-    dot,
-    dots,
-    emit_legend,
-    key_place,
-)
+from typehaus.emit.draw.foundation_legend import KeyRow, _line, dot, dots, emit_legend, key_place
 from typehaus.emit.draw.framing_hardware import hardware_callouts, level_hardware
 from typehaus.emit.draw.framing_labels import (
     hardware_labels,
@@ -40,11 +33,7 @@ from typehaus.emit.draw.framing_layout import (
     set_out,
 )
 from typehaus.emit.draw.framing_levels import FramedLevel, framed_levels
-from typehaus.emit.draw.framing_openings import (
-    floor_openings,
-    opening_marks,
-    opening_schedule,
-)
+from typehaus.emit.draw.framing_openings import floor_openings, opening_marks, opening_schedule
 from typehaus.emit.draw.framing_schedule import (
     build_storey_framing_schedules,
     framing_open_items,
@@ -64,7 +53,6 @@ from typehaus.emit.draw.schedule_block import (
     emit_block_columns,
     metrics_for,
 )
-from typehaus.emit.draw.structural_common import feet_inches
 from typehaus.emit.draw.structural_dimensions import (
     BEARING,
     BEARING_WORDS,
@@ -77,7 +65,7 @@ from typehaus.emit.draw.structural_dimensions import (
     work_box,
 )
 from typehaus.emit.draw.truss_lines import truss_line_labels, with_truss_lines
-from typehaus.emit.draw.typography import model_in_per_pt
+from typehaus.emit.draw.typography import made_ft_in_m, model_in_per_pt
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel, ResolvedWall
 
@@ -206,7 +194,7 @@ def _beams_beside_posts(model: ResolvedModel, levels: Sequence[FramedLevel]) -> 
 
 def _beside_notes(model: ResolvedModel, levels: Sequence[FramedLevel]) -> list[str]:
     marks = levels[0].marks
-    return [f"{marks[beam.tag]} is centered {feet_inches(abs(off))} "
+    return [f"{marks[beam.tag]} is centered {made_ft_in_m(abs(off))} "
             f"{display_facing(model, (('west', 'east'), ('south', 'north'))[axis][off > 0.0])} "
             f"of the center of {marks[post.tag]}."
             for beam, post, axis, off in _beams_beside_posts(model, levels)]

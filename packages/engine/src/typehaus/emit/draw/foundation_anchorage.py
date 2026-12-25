@@ -8,7 +8,8 @@ from typehaus.emit.draw.braced_wall_portal_bolts import house_bolt_items
 from typehaus.emit.draw.foundation_marks import foundation_marks, foundation_walls, mark_list
 from typehaus.emit.draw.open_items import cited
 from typehaus.emit.draw.schedule_block import ScheduleTable
-from typehaus.emit.draw.structural_common import M_TO_FT, feet_inches, inches
+from typehaus.emit.draw.structural_common import M_TO_FT
+from typehaus.emit.draw.typography import inches_16th_m, made_ft_in_m
 from typehaus.joints.sill_ends import PlateAnchors, plate_anchors
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
@@ -37,7 +38,7 @@ def _least_note(model: ResolvedModel) -> str:
 
     note = "At least 2 anchors in every plate (IRC R403.1.6)"
     if joined_pieces(model, anchored_sill_returns(model, config.sill_plate_takeoff_category)):
-        note += (f". Do not cut a plate piece under {feet_inches(LEAST_TWO_ANCHOR_M)} long: run "
+        note += (f". Do not cut a plate piece under {made_ft_in_m(LEAST_TWO_ANCHOR_M)} long: run "
                  "the plate beside it on over it as one board")
     return note + "."
 
@@ -54,7 +55,7 @@ def _end_notes(model: ResolvedModel) -> list[str]:
     if _anchor_bolt_rows(model) or not _plates(model):
         return []
     return [f"From plate ends: as drawn, from each end of every plate piece. Keep an end anchor "
-            f"{inches(LEAST_END_M)} to {inches(MOST_END_M)} from the end (IRC "
+            f"{inches_16th_m(LEAST_END_M)} to {inches_16th_m(MOST_END_M)} from the end (IRC "
             "R403.1.6: at most 12\", at least 7 bolt diameters)."]
 
 
@@ -63,7 +64,7 @@ def _end_text(plates: list[PlateAnchors]) -> str:
     ends = [round(end / M_PER_IN * 8.0) / 8.0 for p in plates if not p.single for end in p.ends_m]
     if not ends:
         return "Middle of the plate"
-    least, most = (feet_inches(v * M_PER_IN) for v in (min(ends), max(ends)))
+    least, most = (made_ft_in_m(v * M_PER_IN) for v in (min(ends), max(ends)))
     return least if least == most else f"{least} to {most}"
 
 
@@ -133,7 +134,7 @@ def _mudsill_anchor_schedule_rows(model: ResolvedModel) -> list[tuple[str, ...]]
         part = hardware_for_role(plate.role, plan=model.plan).model
         plates.setdefault((plate.storey, place(plate.pour_tag), part), []).append(plate)
     marks = foundation_marks(model).concrete
-    pitch = f"{feet_inches(rules.mudsill_anchor_pitch_ft / M_TO_FT)} O.C."
+    pitch = f"{made_ft_in_m(rules.mudsill_anchor_pitch_ft / M_TO_FT)} O.C."
     return [(f"{where} {mark_list({marks[tag] for tag in pours if tag in marks})}".strip(),
              _part_text(part), pitch, _end_text(plates.get((storey, where, part), [])),
              str(len(pours)))

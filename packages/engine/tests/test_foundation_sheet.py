@@ -97,9 +97,9 @@ def test_s100_schedules_size_bearing_elevation_and_thickness(catlin_model):
         assert row[3].startswith("5,000 psi")
     assert all(row[1].endswith('"') and row[4].endswith("LF") for row in walls)
     slabs = tables["SLAB-ON-GRADE SCHEDULE"]
-    # Eighths are kept: a 3-1/2" slab is not rounded to 4", nor a 6-5/8" step to 7".
-    for tag, thick in (("SL-B-FLOOR", '3-1/2"'), ("SL-G-FLOOR", '3-1/2"'),
-                       ("SL-M-HP3PAD", '4"'), ("SL-BW-TIER1", '6-5/8"')):
+    # Eighths are kept: a 3 1/2" slab is not rounded to 4", nor a 6 5/8" step to 7".
+    for tag, thick in (("SL-B-FLOOR", '3 1/2"'), ("SL-G-FLOOR", '3 1/2"'),
+                       ("SL-M-HP3PAD", '4"'), ("SL-BW-TIER1", '6 5/8"')):
         assert slabs[marks.slab[tag]][2] == thick, tag
     # Foam wings, growing medium and framed decks are not pours.
     assert not {tag for tag in marks.slab
@@ -158,7 +158,7 @@ def test_s100_schedules_the_authored_reinforcement(catlin_model):
     rows = {row[1:] for row in table.rows}
     # No lap class is authored for the basement walls, so none is claimed.
     assert ('Vertical: #5 @ 41", interior face\nHorizontal: 3 rows of #4, interior face',
-            '1-1/4"', "Not stated") in rows
+            '1 1/4"', "Not stated") in rows
     assert ('Bottom, across: #5 @ 12"\nTop, across: #5 @ 12"\nBottom, lengthwise: #4 @ 18"',
             '3"', "Class B") in rows
     assert all("#" in row[1] or row[1].startswith("None") for row in table.rows)
@@ -186,7 +186,7 @@ def test_s100_says_which_walls_have_no_steel_and_prints_steel_stated_in_words(
     rows = reinforcement_schedule(starter_model).rows
     basement, garage = marks.wall["W-B-N"], marks.wall["W-GF-N"]
     assert (basement, 'Vertical: #6 @ 43", interior face\nHorizontal: 2 rows of #4, interior face',
-            '1-1/4"', "Not stated") in rows
+            '1 1/4"', "Not stated") in rows
     # A plain footing is allowed and says so; a plain wall is somebody's question.
     plain = next(row for row in rows if row[1] == "Not stated")
     assert basement not in plain[0].replace(",", " ").split() and garage in plain[0]
@@ -248,12 +248,12 @@ def test_s100_leaves_joints_to_the_crew_but_guards_the_slab_that_is_a_strut(
     assert "thrust" not in " | ".join(foundation_general_notes(starter_model, MN_2020))
 
 
-@pytest.mark.parametrize("value, text", [(0.3125, '5/16"'), (3.5, '3-1/2"'), (6.6, '6-5/8"'),
-                                         (12.0, '12"'), (-1.0625, '-1-1/16"')])
+@pytest.mark.parametrize("value, text", [(0.3125, '5/16"'), (3.5, '3 1/2"'), (6.6, '6 5/8"'),
+                                         (12.0, '12"'), (-1.0625, '-1 1/16"')])
 def test_inches_keep_their_sixteenths(value, text):
-    from typehaus.emit.draw.structural_common import inches_text
+    from typehaus.emit.draw.typography import inches_16th
 
-    assert inches_text(value) == text
+    assert inches_16th(value) == text
 
 
 def test_a_part_of_the_plan_never_drops_a_node_silently():

@@ -12,8 +12,8 @@ from typehaus.emit.draw.elevation import display_facing
 from typehaus.emit.draw.framing_labels import opening_use
 from typehaus.emit.draw.framing_levels import FramedLevel
 from typehaus.emit.draw.schedule_block import ScheduleTable
-from typehaus.emit.draw.structural_common import feet_inches
 from typehaus.emit.draw.structural_dimensions import bearing_stations
+from typehaus.emit.draw.typography import made_ft_in_m
 from typehaus.resolve.model import ResolvedModel, ResolvedWall
 
 _ORDINALS = ("2nd", "3rd", *(f"{n}th" for n in range(4, 40)))
@@ -57,7 +57,7 @@ def opening_schedule(model: ResolvedModel, levels: Sequence[FramedLevel],
     for opening in openings_in_order(model, levels):
         x0, y0, x1, y1 = _bounds(opening)
         rows.append((marks[opening.tag], opening_use(model, opening).capitalize(),
-                     f"{feet_inches(x1 - x0)} × {feet_inches(y1 - y0)}",
+                     f"{made_ft_in_m(x1 - x0)} × {made_ft_in_m(y1 - y0)}",
                      _from(across, x0, x1, west, east), _from(along, y0, y1, south, north),
                      framing.get(opening.tag) or "—"))
     axes = [f"{high[0]}-{low[0]}".upper() for low, high in ((west, east), (south, north))]
@@ -98,4 +98,4 @@ def _from(datums: Sequence[tuple[float, str]], lo: float, hi: float, low: str, h
         enumerate((lo, hi)))
     if gap < _ON_LINE_M:
         return f"0'-0\" from {name}"
-    return f"{feet_inches(gap)} {(high if edge > at else low)[0].upper()} of {name}"
+    return f"{made_ft_in_m(gap)} {(high if edge > at else low)[0].upper()} of {name}"

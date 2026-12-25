@@ -85,7 +85,7 @@ _EVERYWHERE = frozenset({roles.ROLE_STUD_PLATE_TIE, roles.ROLE_COIL_STRAP,
                          roles.ROLE_SLAB_PLATE_PIN})
 #: The twelve nails a double-bevel ridge plate detail names (Weyerhaeuser TJ-4000, R14/R14W);
 #: the strap's own row fills fourteen.
-_INSTALLED = {roles.ROLE_RIDGE_PLATE_STRAP: '(12) 10d, 0.148" x 1-1/2", 2-3/8" end distance'}
+_INSTALLED = {roles.ROLE_RIDGE_PLATE_STRAP: '(12) 10d, 0.148" x 1 1/2", 2 3/8" end distance'}
 _SOURCE = re.compile(r"\s*\((?:[^()]|\([^()]*\))*\b(?:ESR|[Ff]ootnote|Table|fn|p\.|§)"
                      r"(?:[^()]|\([^()]*\))*\)")
 

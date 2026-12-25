@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from typehaus.emit.draw.model_memo import memo
-from typehaus.emit.draw.typography import feet_inches_8th, level_feet_inches
+from typehaus.emit.draw.typography import inches_16th_m, level_feet_inches
 from typehaus.model.assembly import FramingSpec
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel, ResolvedRoof
@@ -21,35 +21,6 @@ if TYPE_CHECKING:
 
 M_TO_FT = 3.280839895013123
 IN_PER_FT = 12.0
-
-
-def feet_inches(meters: float) -> str:
-    """``12'-6 1/4"``: to the eighth, or to the sixteenth a length was made to."""
-    total = meters / M_PER_IN
-    made_to_16ths = abs(total * 16.0 - round(total * 16.0)) < 0.02
-    return feet_inches_8th(total, 16) if made_to_16ths else feet_inches_8th(total)
-
-
-def inches(meters: float) -> str:
-    """Thickness notation to the sixteenth, e.g. ``8"`` / ``3-1/2"`` / ``5/16"``."""
-    return inches_text(meters / M_PER_IN)
-
-
-SIXTEENTHS_PER_INCH = 16
-
-
-def inches_text(total_inches: float) -> str:
-    ticks = round(total_inches * SIXTEENTHS_PER_INCH)
-    whole, remainder = divmod(abs(ticks), SIXTEENTHS_PER_INCH)
-    sign = "-" if ticks < 0 else ""
-    if remainder == 0:
-        return f"{sign}{whole}\""
-    numerator, denominator = remainder, SIXTEENTHS_PER_INCH
-    while numerator % 2 == 0:
-        numerator //= 2
-        denominator //= 2
-    return f"{sign}{whole}-{numerator}/{denominator}\"" if whole else \
-        f"{sign}{numerator}/{denominator}\""
 
 
 def elevation_text(meters: float) -> str:
@@ -117,7 +88,7 @@ def truss_heel_note(spec: FramingSpec) -> str | None:
         return None
     if spec.heel_height is None:
         return "STANDARD HEEL"
-    return f"HEEL {inches(spec.heel_height.meters)} AT OUTSIDE FACE OF BEARING"
+    return f"HEEL {inches_16th_m(spec.heel_height.meters)} AT OUTSIDE FACE OF BEARING"
 
 
 def roof_snow_drift(model: ResolvedModel, roof: ResolvedRoof,

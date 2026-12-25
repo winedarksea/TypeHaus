@@ -16,7 +16,6 @@ from __future__ import annotations
 from typehaus.emit.draw import section_sheet_metal as sheet_metal
 from typehaus.emit.draw.lineweights import REFERENCE
 from typehaus.emit.draw.palette import aia_layer, library_hatch
-from typehaus.emit.draw.plan_labels import inches_fraction
 from typehaus.emit.draw.scene import Frame, Hatch, Polyline, Scene, SceneBuilder, Text
 from typehaus.emit.draw.section_cavity import (
     emit_roof_cavity,
@@ -45,6 +44,7 @@ from typehaus.emit.draw.section_members import (
     emit_framing_cuts,
 )
 from typehaus.emit.draw.section_rim import emit_rim_foam
+from typehaus.emit.draw.typography import inches_fraction
 from typehaus.model.views import Slice
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.coatings import is_coating
@@ -191,12 +191,7 @@ def build_annotated_section(model: ResolvedModel, view: Slice, frame: Frame | No
     )
     from typehaus.emit.draw.section_keys import block_lines, section_blocks, section_keys
     from typehaus.emit.draw.section_poche import present
-    from typehaus.emit.draw.section_stone import (
-        bed_depths,
-        course_lines,
-        drain_stone,
-        to_the_stone,
-    )
+    from typehaus.emit.draw.section_stone import bed_depths, course_lines, drain_stone, to_the_stone
 
     view = to_the_stone(model, view)
     plane = section_plane(view)

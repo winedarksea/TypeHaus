@@ -31,9 +31,9 @@ from typehaus.emit.draw.foundation_holds import hold_sheets
 from typehaus.emit.draw.hardware_marks import hardware_items, part_marks
 from typehaus.emit.draw.issue_status import LATERAL
 from typehaus.emit.draw.open_items import open_items_table
-from typehaus.emit.draw.plan_labels import feet_inches
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
 from typehaus.emit.draw.structural_words import fastener_words
+from typehaus.emit.draw.typography import feet_inches_8th
 from typehaus.emit.draw.view_index import view_index
 from typehaus.emit.draw.view_titles import roof_name, storey_name
 from typehaus.quantities import M_PER_IN
@@ -123,7 +123,7 @@ def line_result(s: SheetLine) -> str:
 
 
 def _length(meters: float) -> str:
-    return feet_inches(meters / M_PER_IN, 8).replace(" ", "\u00a0")
+    return feet_inches_8th(meters / M_PER_IN, 8).replace(" ", "\u00a0")
 
 
 _END = {"W": "west", "E": "east", "S": "south", "N": "north"}

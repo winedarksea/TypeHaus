@@ -17,19 +17,14 @@ from typehaus.emit.draw.roof_framing_level import (
     roof_framing_spec,
     roof_sheet,
 )
-from typehaus.emit.draw.roof_framing_schedule import (
-    bears_on,
-    ridge_cover_words,
-    rise_in_12,
-)
+from typehaus.emit.draw.roof_framing_schedule import bears_on, ridge_cover_words, rise_in_12
 from typehaus.emit.draw.site_metrics import SF_PER_M2
 from typehaus.emit.draw.structural_common import (
     drifted_design_snow_psf,
-    feet_inches,
     roof_snow_drift,
     truss_heel_note,
 )
-from typehaus.emit.draw.typography import level_feet_inches
+from typehaus.emit.draw.typography import level_feet_inches, made_ft_in_m
 from typehaus.emit.draw.view_index import view_index
 from typehaus.emit.draw.view_titles import roof_name, storey_name
 from typehaus.findings import Finding, Result, Severity
@@ -82,7 +77,7 @@ def _span_note(model: ResolvedModel, frame: RoofFrame, roof: ResolvedRoof) -> st
     if (read := rafter_table_read(model.plan, roof)) is None:
         return None
     span, row = read
-    return (f"{_rafter_marks(frame, roof)}: longest level span {feet_inches(span * M_PER_FT)}. "
+    return (f"{_rafter_marks(frame, roof)}: longest level span {made_ft_in_m(span * M_PER_FT)}. "
             f"Span table row: {row}.")
 
 

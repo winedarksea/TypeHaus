@@ -15,10 +15,7 @@ from shapely.geometry import LineString, Point, Polygon
 from typehaus.emit.draw._shared import PLAN_RESERVATION_SCALE
 from typehaus.emit.draw.foundation_cuts import emit_wall_cuts
 from typehaus.emit.draw.foundation_dimensions import foundation_tiers
-from typehaus.emit.draw.foundation_geometry import (
-    foundation_runs,
-    polygons,
-)
+from typehaus.emit.draw.foundation_geometry import foundation_runs, polygons
 from typehaus.emit.draw.foundation_holds import cast_holds
 from typehaus.emit.draw.foundation_labels import (
     LANE_PT,
@@ -35,12 +32,7 @@ from typehaus.emit.draw.foundation_legend import (
     key_rows,
     legend_size,
 )
-from typehaus.emit.draw.foundation_linework import (
-    plan_geometry,
-    standing_posts,
-    sumps,
-    tile_lines,
-)
+from typehaus.emit.draw.foundation_linework import plan_geometry, standing_posts, sumps, tile_lines
 from typehaus.emit.draw.foundation_locations import step_station
 from typehaus.emit.draw.foundation_marks import (
     FoundationMarks,
@@ -73,9 +65,9 @@ from typehaus.emit.draw.schedule_block import (
     emit_block_columns,
     metrics_for,
 )
-from typehaus.emit.draw.structural_common import elevation_text, inches
+from typehaus.emit.draw.structural_common import elevation_text
 from typehaus.emit.draw.structural_dimensions import drawn_box, emit_structural_tiers
-from typehaus.emit.draw.typography import DIM_STRING_PT, model_in_per_pt
+from typehaus.emit.draw.typography import DIM_STRING_PT, inches_16th_m, model_in_per_pt
 from typehaus.emit.draw.view_index import view_index
 from typehaus.model.mep import Sump
 from typehaus.quantities import M_PER_IN
@@ -203,7 +195,7 @@ def _labels(model: ResolvedModel, marks: FoundationMarks, part: Part, scale: flo
     for well in model.window_wells:
         shape = Polygon(well.inner_ring)
         if well.cast is not None and part.holds(shape.centroid.y):
-            slab = f"{inches(well.cast.slab_thickness_m)} SLAB, SEE NOTE"
+            slab = f"{inches_16th_m(well.cast.slab_thickness_m)} SLAB, SEE NOTE"
             out.append(area_label(f"foundation:court-{well.tag}", f"SUNKEN PATIO\n{slab}",
                                   "SUNKEN PATIO", shape, scale, within,
                                   [Polygon(r) for r in well.cast.opening_rings]))
@@ -220,7 +212,8 @@ def _labels(model: ResolvedModel, marks: FoundationMarks, part: Part, scale: flo
             out.append(point_label(
                 f"foundation:step-{index}",
                 "\n".join(filter(None, (
-                    f"STEP {inches(upper.z0_m - lower.z0_m)}", step_station(model, lower, upper),
+                    f"STEP {inches_16th_m(upper.z0_m - lower.z0_m)}",
+                    step_station(model, lower, upper),
                     f"{elevation_text(lower.z0_m)} TO", elevation_text(upper.z0_m)))), at,
                 0.2, scale, within, 47, _STEP_ANGLES))
     for hold in cast_holds(model):
@@ -284,7 +277,7 @@ def _slab_labels(model: ResolvedModel, marks: FoundationMarks, part: Part, scale
         if visible is None or not part.holds(visible.representative_point().y):
             continue
         mark = marks.slab[slab.tag]
-        long = (f"{mark} {slab_use(model, slab).upper()}\n{inches(slab.z1_m - slab.z0_m)} "
+        long = (f"{mark} {slab_use(model, slab).upper()}\n{inches_16th_m(slab.z1_m - slab.z0_m)} "
                 f"CONCRETE\nTOP EL. {elevation_text(slab.z1_m)}")
         taken = [Polygon(f.outline) for f in bearing_solids(model)
                  if Polygon(f.outline).intersects(visible)]
@@ -304,7 +297,7 @@ def _key(model: ResolvedModel, prefixes: set[str], *, sleeves: bool, tile: bool 
     """The key's rows; a flag is False where the plan it stands on draws none."""
     spec = next((bed.drain_tile_spec for bed in model.footing_beddings
                  if bed.drain_tile and bed.drain_tile_spec is not None), None)
-    size = f"{inches(spec.diameter_m)} drain tile" if spec is not None else "Drain tile"
+    size = f"{inches_16th_m(spec.diameter_m)} drain tile" if spec is not None else "Drain tile"
     cast = sum(1 for s in model.solids if s.category == "connector_embedded")
     return key_rows(
         prefixes, sleeves=sleeves,

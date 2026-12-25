@@ -17,8 +17,7 @@ from typehaus.emit.draw.framing_hardware import Callout
 from typehaus.emit.draw.framing_levels import FramedLevel, joist_label, scheduled_members
 from typehaus.emit.draw.lineweights import REFERENCE
 from typehaus.emit.draw.scene import Hatch, Polyline, SceneBuilder, Text
-from typehaus.emit.draw.structural_common import feet_inches
-from typehaus.emit.draw.typography import TAG_PT, model_in_per_pt
+from typehaus.emit.draw.typography import TAG_PT, made_ft_in_m, model_in_per_pt
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
 
@@ -44,7 +43,7 @@ def span_labels(b: SceneBuilder, level: FramedLevel, scale: float, within: Bound
     along = 0 if level.floor.direction == "x" else 1
     out = []
     for index, field in enumerate(_fields(joists, along)):
-        longest = feet_inches(max(m.length_m for m in field))
+        longest = made_ft_in_m(max(m.length_m for m in field))
         words = (f"{mark}: {joist_label(level.system)}", f"LONGEST {longest}")
         out.append(field_label(b, f"framing:span-{level.floor.tag}-{index}", words, field, along,
                                scale, within, blocked))

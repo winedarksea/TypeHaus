@@ -19,13 +19,7 @@ import math
 
 from typehaus.emit.draw._shared import to_in as _in
 from typehaus.emit.draw.lineweights import CUT, LIGHT, PROFILE
-from typehaus.emit.draw.scene import (
-    ArchDimension,
-    NamedPoint,
-    Polyline,
-    SceneBuilder,
-    Text,
-)
+from typehaus.emit.draw.scene import ArchDimension, NamedPoint, Polyline, SceneBuilder, Text
 from typehaus.emit.draw.schedule_block import (
     CHARACTER_WIDTH_RATIO,
     SCHEDULE_TEXT_HEIGHT_IN,
@@ -36,15 +30,10 @@ from typehaus.emit.draw.schedule_block import (
     block_origin_right_of,
     metrics_for,
 )
-from typehaus.emit.draw.site_metrics import (
-    FT_PER_M,
-    coverage_table,
-    lot_line_dimensions,
-)
+from typehaus.emit.draw.site_metrics import FT_PER_M, coverage_table, lot_line_dimensions
 from typehaus.emit.draw.siteplan_labels import add_line_label, add_point_label
 from typehaus.emit.draw.siteplan_topo import topography_notes
-from typehaus.emit.draw.structural_common import feet_inches
-from typehaus.emit.draw.typography import DIM_TEXT_PT, TEXT_PT
+from typehaus.emit.draw.typography import DIM_TEXT_PT, TEXT_PT, made_ft_in_m
 from typehaus.model.project import Site
 from typehaus.resolve.model import ResolvedModel
 
@@ -108,10 +97,10 @@ def _emit_parcel_and_setbacks(builder: SceneBuilder, model: ResolvedModel, site:
                              lineweight=PROFILE, linetype="DASHED"))
         nearest = _nearest_point_to_edge(footprint_pts, a, b)
         name = spec.label or f"EDGE {spec.edge}"
-        label = f"{name} SETBACK {feet_inches(spec.distance.meters)} REQ"
+        label = f"{name} SETBACK {made_ft_in_m(spec.distance.meters)} REQ"
         if nearest is not None:
             provided_m = math.dist(nearest, _project_onto_segment(nearest, a, b))
-            label += f" / {feet_inches(provided_m)} PROVIDED"
+            label += f" / {made_ft_in_m(provided_m)} PROVIDED"
         add_line_label(builder, key=f"setback-{spec.edge}", text=label,
                        start=_in(offset_a), end=_in(offset_b), layer="C-PROP-SETB",
                        height_pt=TEXT_PT, priority=90, preferred_side=1)
@@ -180,7 +169,7 @@ def _emit_easements(builder: SceneBuilder, site: Site, metrics: BlockMetrics) ->
                              layer=EASEMENT_LAYER, lineweight=PROFILE, linetype="DASHED"))
         label = f"{easement.kind.upper()} EASEMENT"
         if easement.width is not None:
-            label = f"{feet_inches(easement.width.meters)} {label}"
+            label = f"{made_ft_in_m(easement.width.meters)} {label}"
         if easement.description:
             label += f" ({easement.description})"
         cx = sum(p[0] for p in ring) / len(ring)

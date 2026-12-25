@@ -18,7 +18,8 @@ from typehaus.emit.draw.schedule_block import ScheduleBlock, ScheduleTable
 from typehaus.emit.draw.site_metrics import FT_PER_M, buildings, coverage_table
 from typehaus.emit.draw.siteplan_annotate import _nearest_point_to_edge, _project_onto_segment
 from typehaus.emit.draw.siteplan_topo import contours_shown
-from typehaus.emit.draw.structural_common import elevation_feet, feet_inches
+from typehaus.emit.draw.structural_common import elevation_feet
+from typehaus.emit.draw.typography import made_ft_in_m
 from typehaus.model.project import Site
 from typehaus.resolve.building_enclosures import foundation_enclosures
 from typehaus.resolve.compass import facade_name
@@ -109,8 +110,8 @@ def setback_rows(model: ResolvedModel, site: Site) -> list[tuple[str, ...]]:
         a, b, side = lot_edge(site, spec.edge)
         kept = kept_m(model, a, b)
         rows.append((f"{(spec.label or 'Yard').capitalize()}, {side}",
-                     feet_inches(spec.distance.meters),
-                     feet_inches(kept) if kept is not None else _DASH))
+                     made_ft_in_m(spec.distance.meters),
+                     made_ft_in_m(kept) if kept is not None else _DASH))
     return rows
 
 
@@ -121,7 +122,7 @@ def _kept_note(model: ResolvedModel, site: Site) -> str:
         a, b, side = lot_edge(site, spec.edge)
         if (found := nearest_yard_wall(model, a, b)) is not None:
             line = f"{spec.label.lower()} line" if spec.label else f"{side} lot line"
-            out += f" Yard walls stand {feet_inches(found[1])} from the {line}."
+            out += f" Yard walls stand {made_ft_in_m(found[1])} from the {line}."
     return out
 
 

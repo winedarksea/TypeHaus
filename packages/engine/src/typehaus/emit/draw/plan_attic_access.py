@@ -10,9 +10,9 @@ from __future__ import annotations
 from typehaus.emit.draw._shared import PLAN_RESERVATION_SCALE
 from typehaus.emit.draw._shared import to_in as _in
 from typehaus.emit.draw.lineweights import LIGHT
-from typehaus.emit.draw.plan_labels import _block_box, inches_fraction, line_pitch_m
+from typehaus.emit.draw.plan_labels import _block_box, line_pitch_m
 from typehaus.emit.draw.scene import Polyline, SceneBuilder, Text
-from typehaus.emit.draw.typography import TAG_PT
+from typehaus.emit.draw.typography import TAG_PT, inches_fraction
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
 

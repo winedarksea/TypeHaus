@@ -11,9 +11,8 @@ from typehaus.emit.draw.detail_components.config import ICE, LAYER
 from typehaus.emit.draw.detail_components.eave_labels import Anchor
 from typehaus.emit.draw.detail_components.stack_dimensions import dim
 from typehaus.emit.draw.lineweights import CUT_HEAVY, PROFILE
-from typehaus.emit.draw.plan_labels import inches_fraction
 from typehaus.emit.draw.scene import IRNode, Polyline
-from typehaus.emit.draw.typography import feet_inches_8th
+from typehaus.emit.draw.typography import feet_inches_8th, inches_fraction
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.framing.roof_gable import ROOF_TRUSS_CATEGORY
 from typehaus.resolve.ice_barrier import ice_barrier_of, ice_barrier_run

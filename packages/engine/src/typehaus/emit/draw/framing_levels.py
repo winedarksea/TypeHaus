@@ -10,8 +10,8 @@ from dataclasses import dataclass, field, replace
 
 from typehaus.emit.draw.datum import drawn_from
 from typehaus.emit.draw.model_memo import memo
-from typehaus.emit.draw.structural_common import feet_inches
 from typehaus.emit.draw.structural_words import member_words
+from typehaus.emit.draw.typography import made_ft_in_m
 from typehaus.model.enums import StructuralRole
 from typehaus.model.floors import FloorSystem
 from typehaus.resolve.framing.tables import DEFAULT_SPACING
@@ -147,7 +147,7 @@ def header_items(headers: Sequence[tuple]) -> Iterator[MarkItem]:
     """``"{wall}/{child key}"``: headers alike in size, length and jamb studs share a mark."""
     for wall, member, _opening in headers:
         yield (f"{wall.tag}/{member.child_key}", "H",
-               (member_words(member.profile), feet_inches(member.length_m),
+               (member_words(member.profile), made_ft_in_m(member.length_m),
                 jamb_studs(wall, member)))
 
 

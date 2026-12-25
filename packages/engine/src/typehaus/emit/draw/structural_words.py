@@ -7,7 +7,7 @@ import re
 from collections.abc import Iterable, Mapping
 from typing import TYPE_CHECKING
 
-from typehaus.emit.draw.structural_common import inches_text
+from typehaus.emit.draw.typography import inches_16th
 
 if TYPE_CHECKING:
     from typehaus.resolve.model import ResolvedModel
@@ -29,11 +29,11 @@ def member_words(profile: str) -> str:
     if match := _PAIR.match(body):
         a, b, rest = match.groups()
         nominal = "." not in a and "." not in b
-        size = f"{a}x{b}" if nominal else f"{inches_text(float(a))} x {inches_text(float(b))}"
+        size = f"{a}x{b}" if nominal else f"{inches_16th(float(a))} x {inches_16th(float(b))}"
         body = f"{size}{_shape(rest)}"
     elif match := _DEPTH.match(body):
         depth, rest = match.groups()
-        body = f"{inches_text(float(depth))}{_shape(' ' + rest)}"
+        body = f"{inches_16th(float(depth))}{_shape(' ' + rest)}"
     return f"{plies}{body}" + (f" {_STOCK.get(stock, stock)}" if stock else "")
 
 

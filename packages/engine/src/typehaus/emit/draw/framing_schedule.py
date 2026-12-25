@@ -21,7 +21,6 @@ from typehaus.emit.draw.framing_levels import (
 from typehaus.emit.draw.open_item_checks import size_item
 from typehaus.emit.draw.open_items import OpenItem, open_cell
 from typehaus.emit.draw.schedule_block import ScheduleTable
-from typehaus.emit.draw.structural_common import feet_inches
 from typehaus.emit.draw.structural_words import (
     counted,
     member_words,
@@ -29,6 +28,7 @@ from typehaus.emit.draw.structural_words import (
     support_words,
 )
 from typehaus.emit.draw.stud_stack_note import stud_stack_notes
+from typehaus.emit.draw.typography import made_ft_in_m
 from typehaus.emit.draw.view_index import view_index
 from typehaus.findings import Finding, Result, Severity
 from typehaus.resolve.model import ResolvedModel, ResolvedWall
@@ -75,7 +75,7 @@ def _member_schedule(levels: Sequence[FramedLevel]) -> ScheduleTable:
                 found.setdefault(mark, []).append(member)
                 where[mark] = _PLACE.get(category) or f'{joist_spacing_in(level.system):.0f}" o.c.'
         rows += [(mark, title.capitalize(), member_words(members[0].profile), where[mark],
-                  str(len(members)), feet_inches(max(m.length_m for m in members)))
+                  str(len(members)), made_ft_in_m(max(m.length_m for m in members)))
                  for mark, members in found.items()]
     return ScheduleTable(title="JOIST AND FLOOR FRAMING SCHEDULE",
                          columns=("MARK", "MEMBER", "SIZE", "SPACING OR PLACE", "PIECES",
@@ -95,7 +95,7 @@ def beam_post_schedule(model: ResolvedModel, marks: dict, beams: dict,
                        posts: dict) -> ScheduleTable:
     """``beams`` is ``{tag: (Beam, length m)}``, ``posts`` ``{tag: Post}``."""
     rows = [(marks[tag], "Ledger" if beam.ledger_on else "Beam", _material(model, beam),
-             feet_inches(span), beam_supports(model, beam, marks) or open_cell(_bears(marks[tag])))
+             made_ft_in_m(span), beam_supports(model, beam, marks) or open_cell(_bears(marks[tag])))
             for tag, (beam, span) in beams.items()]
     alike: dict[str, list] = {}   # cast columns of one kind share the foundation plan's mark
     for tag, post in posts.items():
@@ -106,7 +106,7 @@ def beam_post_schedule(model: ResolvedModel, marks: dict, beams: dict,
                               or open_cell(_bears(mark)) for p in found)
         rows.append((mark, "Post" if mark.startswith("PS") else "Cast column",
                      _material(model, found[0]),
-                     ", ".join(sorted({feet_inches(top - foot) for foot, top in spans})) or NONE,
+                     ", ".join(sorted({made_ft_in_m(top - foot) for foot, top in spans})) or NONE,
                      ", ".join(under)))
     return ScheduleTable(title="BEAM AND POST SCHEDULE",
                          columns=("MARK", "MEMBER", "SIZE", "LENGTH", "BEARS ON"),
@@ -161,7 +161,7 @@ def header_schedule(model: ResolvedModel, headers: Sequence[tuple], over: str,
     for mark, found in sorted(grouped.items(), key=lambda item: int(item[0][1:])):
         items = list(found.values())
         wall, member, _opening = items[0]
-        rows.append((mark, header_size(member), feet_inches(member.length_m),
+        rows.append((mark, header_size(member), made_ft_in_m(member.length_m),
                      end_words(model, wall, member), str(len(items)),
                      opening_words(model, [o for _w, _m, o in items])
                      + (" (in the floor edge)" if member.category == "sister_joist" else "")))
@@ -188,7 +188,7 @@ def _unmarked_headers(model: ResolvedModel, walls: Sequence[ResolvedWall],
             opening = member.opening_tag or opening_for_header(model, wall, member)
             alike.setdefault(key, []).append((member.length_m, opening))
     return [("No mark", size, " to ".join(dict.fromkeys(
-                (feet_inches(min(found)[0]), feet_inches(max(found)[0])))),
+                (made_ft_in_m(min(found)[0]), made_ft_in_m(max(found)[0])))),
              jambs, str(len(found)), _marks_over(model, [tag for _length, tag in found]))
             for (size, jambs), found in sorted(alike.items())]
 
@@ -305,7 +305,7 @@ def framing_open_items(model: ResolvedModel, levels: Sequence[FramedLevel]) -> l
     marks = {key: mark for level in levels for key, mark in level.marks.items()}
     raised = {f.check_id.rsplit(".", 1)[-1]: f for f in storey_framing_findings(model, levels)}
 
-    longest = {level.floor.tag: feet_inches(max(m.length_m for m in level.floor.members
+    longest = {level.floor.tag: made_ft_in_m(max(m.length_m for m in level.floor.members
                                                 if m.category == "joist"))
                for level in levels if any(m.category == "joist" for m in level.floor.members)}
 

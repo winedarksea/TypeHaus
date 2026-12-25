@@ -10,7 +10,7 @@ from typehaus.emit.draw.hardware_marks import hardware_items
 from typehaus.emit.draw.open_items import OpenItem, open_cell
 from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.schedules.hardware_schedule import scope_words
-from typehaus.emit.draw.structural_common import inches_text
+from typehaus.emit.draw.typography import inches_16th
 from typehaus.emit.draw.view_index import view_index
 from typehaus.emit.draw.view_titles import sentence
 from typehaus.resolve.concrete import concrete_spec_of
@@ -66,7 +66,7 @@ def concrete_table(model: ResolvedModel) -> ScheduleTable | None:
                " ".join(filter(None, (spec.exposure_f, spec.exposure_s, spec.exposure_w,
                                       spec.exposure_c))),
                spec.scm or "", spec.bar_coating or "",
-               inches_text(aggregate) if aggregate else "")
+               inches_16th(aggregate) if aggregate else "")
         drawn, other = grouped.setdefault(key, ({}, set()))
         if element.tag in known:
             sheet = places.get(element.tag, ("", ""))[0]
