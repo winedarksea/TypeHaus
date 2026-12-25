@@ -13,6 +13,7 @@ from typehaus.emit.draw.details import build_detail, derive_detail_slices
 from typehaus.findings import Result
 from typehaus.library.transitions import GENERIC_TRANSITIONS
 from typehaus.model import FoundationWall, Transition, Window, WindowType, from_node, ft
+from typehaus.model.patterns import first_match
 
 
 def _context(wall, stem, *transitions):
@@ -51,6 +52,12 @@ def test_library_walls_need_no_transition_of_the_house(wall, stem):
     details = derive_detail_slices(ctx.model)
     assert details or wall.role == "lining"  # a separation's joints are drawn on the wall behind
     assert all(build_detail(ctx.model, detail)[0].nodes for detail in details)
+
+
+def test_a_glazed_wall_meeting_a_framed_one_is_left_to_the_house():
+    """Its sill row once took every joint, so this one read as bound."""
+    key = "assembly_change:GLAZED_WALL_MULTIWALL_16MM|HOUSE_WALL_2X6_WITH_ZIPR"
+    assert first_match(GENERIC_TRANSITIONS, key) is None
 
 
 def test_a_house_row_ahead_of_the_catalog_is_no_mistake():

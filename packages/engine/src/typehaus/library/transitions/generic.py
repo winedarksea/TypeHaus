@@ -144,13 +144,18 @@ _ROWS = (
                condition_pattern="*_ICF*", overlay="basement-framed-wall",
                continuity=_GARAGE_SILL),
     # A glazed wall is one sheet in channels, with no control layer to hand off: its channel
-    # at a frame, at the roof, and (last) at whatever it stands on.
+    # at a frame, at the roof, and at what it stands on. A wall it runs into is the house's to
+    # bind.
     Transition(tag="TR-GEN-GLAZED-OPENING", title="Glazed wall opening",
                condition_pattern="opening_perimeter:*GLAZED_WALL_*"),
     Transition(tag="TR-GEN-GLAZED-EAVE", title="Glazed wall at the roof",
                condition_pattern="wall_roof:*GLAZED_WALL_*"),
-    Transition(tag="TR-GEN-GLAZED-SILL", title="Glazed wall sill",
-               condition_pattern="*GLAZED_WALL_*"),
+    Transition(tag="TR-GEN-GLAZED-FOUNDATION", title="Glazed wall on foundation",
+               condition_pattern="wall_foundation:*GLAZED_WALL_*"),
+    Transition(tag="TR-GEN-GLAZED-STACK", title="Glazed wall at a floor line",
+               condition_pattern="storey_stack:rim:*GLAZED_WALL_*"),
+    Transition(tag="TR-GEN-GLAZED-LEDGE", title="Glazed wall ledge",
+               condition_pattern="stack_width_change:*GLAZED_WALL_*"),
     Transition(tag="TR-GEN-RIDGE", title="Ridge", condition_pattern="roof_ridge:*"),
 )
 
