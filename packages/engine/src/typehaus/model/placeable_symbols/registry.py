@@ -30,6 +30,8 @@ class BathShell:
     support: Callable[[float, float, float], Ring]
     #: (height fraction, bath width, bath depth) -> the outer shell's section there.
     section: Callable[[float, float, float], Ring]
+    #: (bath width, bath depth) -> the basin bottom's (width, depth), the default support size.
+    bottom: Callable[[float, float], tuple[float, float]]
 
 
 @dataclass(frozen=True)

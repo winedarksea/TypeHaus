@@ -187,6 +187,18 @@ def test_a_bath_with_no_drawn_shell_clears_its_whole_footprint():
     bath = _bath_shell(SimpleNamespace(plan_symbol="acme-slipper"))
     assert Polygon(bath.section(0.2, 1.5, 0.8)).area == pytest.approx(1.2)
     assert Polygon(bath.support(1.0, 0.5, 1.5)).area == pytest.approx(0.5)
+    assert bath.bottom(1.5, 0.8) == (1.5, 0.8)
+
+
+def test_the_support_size_comes_from_the_drawn_shell_unless_stated():
+    from typehaus.model.placeable_symbols.registry import symbol_row
+
+    spec = TubEnclosureSpec(knee_wall_refs=("west", "south"), access_panel_refs=("panel",),
+                            deck_ref="deck")
+    assert spec.support_width is None and spec.support_depth is None
+    shell = symbol_row("kohler-underscore-6032").bath_shell
+    assert shell.bottom(inch(60).meters, inch(32).meters) == pytest.approx(
+        (inch(42).meters, inch(23.5).meters))
 
 
 def test_occupied_space_includes_the_rim_and_the_whole_framed_deck(catlin_model_ro):
