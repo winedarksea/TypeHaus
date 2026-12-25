@@ -88,7 +88,7 @@ MATERIALS = [
     # file. That is the strongest argument against the big-box route, which subs the cut to an
     # undisclosed shop you can neither inspect nor hold to a cantilevered overhang.
     Material(tag="quartz-counter", name="Engineered quartz countertop, 3 cm",
-             density=2400.0, hatch="masonry", color="#f2efe9", finish="polished",
+             density=2400.0, hatch="masonry", color="#f2efe9", finish="quartz-aggregate",
              product_ref="PROD-MSI-Q-QUARTZ-SPECKLED-WHITE", engineered_stone=True,
              # MSI quartz slabs run ~120 x 55 in. (slabwise.com MSI guide, read 2026-10-30;
              # MSI's own sheet publishes none for Frost White). Confirm the lot at order.
