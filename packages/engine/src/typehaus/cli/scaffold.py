@@ -21,6 +21,7 @@ class ScaffoldError(ValueError):
 
 TEMPLATES = ("starter", "empty", "catlin")
 DEFAULT_NAME = "My House"
+SKILLS = Path(".claude", "skills")
 
 
 def scaffold_house(directory: Path, name: str, template: str = "starter") -> list[Path]:
@@ -36,7 +37,9 @@ def scaffold_house(directory: Path, name: str, template: str = "starter") -> lis
             f"no houses/{template} found near {directory} or {Path.cwd()} — "
             "run `haus new` inside a checkout that ships the template houses"
         )
-    return _copy_template(source, directory, name)
+    # The starter's agent skills are the general ones, so every template takes them.
+    skills = (_find_template(directory, "starter") or source) / SKILLS
+    return _copy_template(source, directory, name) + _copy_tree(skills, directory / SKILLS)
 
 
 def _find_template(start: Path, template: str) -> Path | None:
@@ -58,6 +61,15 @@ def _find_template(start: Path, template: str) -> Path | None:
     return None
 
 
+def _copy_tree(source: Path, dest: Path) -> list[Path]:
+    """Copy a directory if the template has it, and list the files written."""
+    if not source.is_dir():
+        return []
+    shutil.copytree(source, dest, dirs_exist_ok=True,
+                    ignore=shutil.ignore_patterns("__pycache__"))
+    return sorted(p for p in dest.rglob("*") if p.is_file())
+
+
 def _copy_template(source: Path, directory: Path, name: str) -> list[Path]:
     """Copy the template's plan source verbatim, minting a fresh project uuid + name.
 
@@ -67,12 +79,9 @@ def _copy_template(source: Path, directory: Path, name: str) -> list[Path]:
     directory.mkdir(parents=True, exist_ok=True)
     written: list[Path] = []
     for rel in ("plan", "params", "notes"):
-        src = source / rel
-        if src.is_dir():
-            shutil.copytree(src, directory / rel, dirs_exist_ok=True,
-                            ignore=shutil.ignore_patterns("__pycache__"))
-            written.extend(sorted(p for p in (directory / rel).rglob("*") if p.is_file()))
-    for rel in ("brief.md", "preferences.toml", "jurisdiction.toml", "CLAUDE.md"):
+        written += _copy_tree(source / rel, directory / rel)
+    for rel in ("brief.md", "preferences.toml", "jurisdiction.toml", "variants.toml",
+                "CLAUDE.md"):
         src = source / rel
         if src.is_file():
             dest = directory / rel

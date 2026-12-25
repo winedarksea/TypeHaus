@@ -28,6 +28,8 @@ REQUIRED = (
     "typehaus/library/symbols/__init__.py",
     "typehaus/templates/starter/plan/manifest.py",
     "typehaus/templates/starter/preferences.toml",
+    "typehaus/templates/starter/variants.toml",
+    "typehaus/templates/starter/.claude/skills/add-room/SKILL.md",
     "typehaus/templates/starter/notes/starter_basis.md",
     "typehaus/templates/empty/plan/manifest.py",
     "typehaus/emit/draw/fonts/IBMPlexSans-Regular.ttf",

@@ -33,6 +33,15 @@ def test_default_scaffold_is_the_starter_house_verbatim(tmp_path: Path):
         if rel.name == "manifest.py":
             continue  # the project uuid is deliberately re-minted
         assert filecmp.cmp(source, copied, shallow=False), rel
+    assert (house / "variants.toml").is_file()
+
+
+@pytest.mark.parametrize("template", ["starter", "empty", "catlin"])
+def test_every_template_brings_the_general_agent_skills(tmp_path: Path, template: str):
+    created = scaffold_house(tmp_path / "h", "H", template=template)
+    skills = tmp_path / "h" / ".claude" / "skills"
+    assert sorted(p.name for p in skills.iterdir()) == ["add-room", "import-review"]
+    assert skills / "add-room" / "SKILL.md" in created
 
 
 def test_scaffolded_elements_all_have_uids(tmp_path: Path):

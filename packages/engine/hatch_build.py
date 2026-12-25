@@ -23,7 +23,8 @@ from hatchling.builders.hooks.plugin.interface import BuildHookInterface
 
 # Everything a scaffolded house needs: what `cli/scaffold._copy_template` copies, less the
 # `params/` neither template has. The plan cites `notes/` throughout.
-_TEMPLATE_PARTS = ("plan", "notes", "brief.md", "preferences.toml", "CLAUDE.md")
+_TEMPLATE_PARTS = ("plan", "notes", "brief.md", "preferences.toml", "jurisdiction.toml",
+                   "variants.toml", "CLAUDE.md", ".claude/skills")
 _TEMPLATES = ("starter", "empty")
 
 
