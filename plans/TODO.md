@@ -248,6 +248,7 @@ branch overlaps, ERV trunk/flex/ERV-R-BATH refusals, wall-hung port stub, WC arm
 - **The attic air handler has no price row** (`EQ-T-HP1-AH-INSTALLED`; the old type has one).
 - **Two ERV sleeves** (AO-M-ERV-OA, AO-S-ERV-EA): the girt screw misses their boards by 1/4". Turning the boards on edge fixes it but takes away the framing DU-ERV-OA's hanger is credited to. Give that hanger something real first. The sill cripples of W-M-S2 and W-S-S2 miss by the same 1/4".
 - **TB-SG-W1/E1 and the court's rim slab** share 1 1/4" at each corner: stop the board under the slab (its bearing feeds the sliding check) or the slab on the board.
+- Over ST-M2S's landing post the partition rim, the LVL and one joist overlap in the model.
 - About 220 sf of gypsum is billed through the joist band at storey lines (`notes/partition_top_deflection.md` §4).
 - **Court ladder:** the maker lists 10 steps and a side exit; the model has 9 rungs and a climb over the top (`plan/court_ladder_types.py`).
 - The theater ceiling's first reflection (y about 29'-4", bare gypsum) is untreated.
@@ -312,6 +313,7 @@ review's working files. The approved work is done; these are left.
 - A floor-opening trimmer that hangs in a beam bills no hanger (Catlin's BM-S-BATH-E, BM-S-HALL, BM-M-HALL). S
 - No check reads a stair head on a wall top against what stands on that top. M
 - No check grades a handrail support against the stud or block behind it. M
+- Stair landings: how a rim is fastened to its wall is not graded, a partition rim that butts a wall joist end-on (W-B-N2, W-M-N2) has no hanger, and `Stair.carriage='box'` tiers have none either. M
 - A stair stud or plate is still excused from the clash check, because stairs are laid out to the wall's axis, not its finished face. `checks/structural/interference.py`. M
 - A cast sleeve is a solid, not a hole in the pour. `resolve/mep_sleeves.py`. M
 - The interior-partition screw's published spacing is not graded; the engine has no out-of-plane load for a partition. S, low

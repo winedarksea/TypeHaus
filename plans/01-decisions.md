@@ -243,6 +243,7 @@ require explicit agreement, recorded by editing this file.
 | 234 | The library holds hardware and trim; a house may add its own | **2026-12-25** (owner). `Library.hardware` and `Library.trim_profiles` are used only where the plan names them. A name the library already has is refused. A hanger with no published load is UNKNOWN. |
 | 235 | Attic insulation on the ceiling empties the rafters | **2026-12-25** (owner). Only an insulated flat that follows the roof does so (`resolve/roof_lid.py`). A batt between storeys is sound control and is never the thermal layer. |
 | 236 | One list of open work | **2026-12-25** (owner). `plans/TODO.md` holds every open item or links the list that does; its first section names the four. A note, a comment or a study never holds the only copy. |
+| 237 | Stair landing joists hang on their rims | **2026-12-25** (owner). A U-stair's landing joist that ends on a rim is cut to the rim's near face and takes a concealed-flange hanger; a member deeper than its rim takes an L70Z angle in the corner. Hangers back to back on one rim stand 2" apart or more, and no bay exceeds the spacing. `structural.landing_rim_support` grades them; one with no published row is UNKNOWN. |
 
 ## Naming & rename-ease strategy
 
