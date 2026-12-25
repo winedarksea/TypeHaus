@@ -41,7 +41,7 @@ def emit_window_wells(b: SceneBuilder, model: ResolvedModel, storey: str) -> Non
                            tag=well.tag))
         cx = sum(p[0] for p in well.inner_ring) / len(well.inner_ring)
         cy = sum(p[1] for p in well.inner_ring) / len(well.inner_ring)
-        b.add(Text(anchor=_in((cx, cy)), content=f"{well.name.upper()} ({well.tag})",
+        b.add(Text(anchor=_in((cx, cy)), content=well.name.upper(),
                    height_pt=TEXT_PT, layer=_LAYER, align="center"))
 
 
