@@ -292,7 +292,7 @@ _BASE_ROWS: tuple[Material, ...] = (
     ),
     Material(
         tag="aluminum-extrusion",
-        trade="mechanical",  # an equipment stand, set with the unit on it
+        trade="openings",
         name="Extruded aluminium glazing bar / channel",
         r_per_inch=0.0007,
         density=2700.0,
@@ -300,6 +300,18 @@ _BASE_ROWS: tuple[Material, ...] = (
         hatch="metal",
         color="#b6bac0",
         source="mill-finish 6063-T5 extruded aluminium glazing trim",
+    ),
+    # The same extrusion as an outdoor unit's stand, set with the unit on it.
+    Material(
+        tag="equipment-stand-aluminum",
+        trade="mechanical",
+        name="Extruded aluminium equipment stand",
+        r_per_inch=0.0007,
+        density=2700.0,
+        permeability_perm_in=0.0,
+        hatch="metal",
+        color="#b6bac0",
+        source="mill-finish extruded aluminium, the properties of aluminum-extrusion",
     ),
     Material(
         tag="siding-303-mdo",

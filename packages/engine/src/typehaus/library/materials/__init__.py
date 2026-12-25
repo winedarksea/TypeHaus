@@ -95,6 +95,7 @@ _ORDER = (
     "polycarbonate-multiwall",
     "polycarbonate-solid",
     "aluminum-extrusion",
+    "equipment-stand-aluminum",
     "latex-paint",
     "gwb-primer",
     "silicate-wash-white",

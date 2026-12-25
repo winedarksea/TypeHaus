@@ -393,6 +393,6 @@ HP_PAD = Assembly(
 # (DiversiTech QSTD3000-class adjustable stand, 500 lb; snow and defrost-drain clearance).
 HP_STAND = Assembly(
     tag="HP_STAND_18",
-    layers=(Layer(name="hp-stand", material_ref="aluminum-extrusion", thickness=inch(2.0),
+    layers=(Layer(name="hp-stand", material_ref="equipment-stand-aluminum", thickness=inch(2.0),
                   function=LayerFunction.STRUCTURE),),
     source="Starter heat-pump ground stand: 18 in. legs, 2 in. square, anchored to SL-M-HP-PAD.")
