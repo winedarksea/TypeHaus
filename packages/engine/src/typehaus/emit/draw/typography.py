@@ -200,3 +200,9 @@ def and_list(words: Sequence[str], conjunction: str = "and") -> str:
     if len(words) < 2:
         return "".join(words)
     return f"{', '.join(words[:-1])} {conjunction} {words[-1]}"
+
+
+def feet_inches_whole(metres: float) -> str:
+    """Feet and whole inches: ``8'-0"``."""
+    inches = round(metres / M_PER_IN)
+    return f"{inches // 12}'-{inches % 12}\""
