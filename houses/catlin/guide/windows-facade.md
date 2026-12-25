@@ -112,6 +112,8 @@ one: a material is `Wall.layer_materials`; base or height is `Wall.base_elevatio
   East main: E1/E2 4'-0"/10'-8", `WIN-M-DINING-E` 18'-0", `WIN-M-KIT-E` 34'-0" (14", 3'-6" sill).
   All but KIT-E share a **2'-10" sill, 6'-10" head**. **Check `out/render/elev_east.png` before
   touching this row.** The fireplace group cannot move 32" (E1 would break the SE corner's bracing).
+  E1 is at 4'-0" to column with `WIN-S-STUDY3`, which moved there so `FO-A-STAIR`'s trimmer lands outside
+  its header span.
 - Kitchen: B12 + DW24 + SINK-36 + B18, no filler; the sink sits 5/8" east to centre under the window
   (`notes/kitchen_stock_cabinet_details.md`). `CT-M-KIT-N` and `-NE` are seamed: **do not merge** (no
   slab fits the L; `advisory.countertop_fabrication`).

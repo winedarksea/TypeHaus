@@ -88,7 +88,8 @@ B&B heads keep 58114XX (58720XX does not fit the window-first outie).
   `from_node("N-B-BRICK-W")`: move both offsets with it (`integrity.reveal_concentric`). **Do not anchor
   to `W-SG-W1`/`E1`.**
 - No EPS on the backup (membrane + 4" XPS; EPS would leave no cavity).
-- **`D-B-SUNKEN`'s approach** is one Trex tread on a 40 psi foam bed (owner; `support_kind="foam_bed"`):
-  nothing fastened to `W-SG-BRKBM`; its outlet under the brick option is an open UNKNOWN
+- **`D-B-SUNKEN`'s approach** is one Trex tread on a 60 psi foam bed (owner; `support_kind="foam_bed"`):
+  nothing fastened to `W-SG-BRKBM`. Default LP face: the nose drips onto `SL-SG-FLOOR` 0.77" in from its
+  edge (`drain_slab_ref`). Brick option: the slot drains down the joint, its outlet an open UNKNOWN
   (`notes/french_door_catalog_installation.md` §6; `integrity.doorway_assembly`).
 - A `Footing` has no polygon, so no check grades break continuity: verify gaps by eye.

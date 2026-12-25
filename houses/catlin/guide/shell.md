@@ -109,8 +109,8 @@ devices in `plan/electrical.py` (check by hand).
 ### Panels and trim
 
 - North and south walls: `board-batten-24`, **Metal Sales BBD75-1212**, 24 ga PVDF, 12" coverage,
-  concealed direct-fastened (`plan/assemblies/board_batten.py`); east and west `pbr-panel-24` /
-  `corrugated-panel-24`. **All metal on the property is 24 ga PVDF Linen White** (PVDF is 24 ga at
+  concealed direct-fastened (`plan/assemblies/board_batten.py`); east and west `pbr-panel-24`;
+  `corrugated-panel-24` is the garage and the entry screen. **All metal on the property is 24 ga PVDF Linen White** (PVDF is 24 ga at
   Metal Sales). The 26 ga tags stay at 0 SF as reverts; tags read the gauge. Revert = select the PBR
   assemblies on those walls.
 - Keep `skin_family="standing-seam"` on both panels (flush edge). `exposed_fastener` is absent on

@@ -45,7 +45,7 @@ After any spatial edit, render and look.
 | `guide/court.md` | anything tagged `SG`: the sunken garden court, its walls and drainage |
 | `guide/services.md` | water, electrical service and backup, washlets, the kitchen, gardens |
 | `guide/lighting.md` | luminaires, LED runs, switches, lamps |
-| `guide/engineering.md` | an engineered item, the canopy columns, a truss order |
+| `guide/engineering.md` | an engineered item, the lateral system, a truss order |
 | `guide/project-map.md` | a file you don't know: what it holds and why it is split that way |
 
 Traps any house hits: `docs/authoring-traps.md`. Notes index: `notes/README.md`.
@@ -64,7 +64,7 @@ Traps any house hits: `docs/authoring-traps.md`. Notes index: `notes/README.md`.
   needs an explicit `top_elevation`.
 - **Grade** is 2'-10" below the main floor. `SITE_GRADE` is in `params/foundations.py` and repeated in
   `plan/site.py`; `plan/manifest.py` asserts they agree. The soil class and n_h are **presumed**.
-- **The two canopy columns bear on one plane**: move them together (`guide/engineering.md`).
+- **The canopy stands on pinned gravity posts** (`guide/site-north-entry.md`).
 - **Nothing cantilevers at an exterior door**: each approach rests on house structure and the landing.
 - **Printed sheets** take builder's words; no model tag or check id (`docs/permit-prints.md`).
 - A suppression in `preferences.toml` states why; never silence a new FAIL to make a change pass.
