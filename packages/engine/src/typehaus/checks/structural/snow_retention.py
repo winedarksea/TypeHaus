@@ -4,7 +4,7 @@
 clamps hold the snow behind them. Demand is the 45-degree wedge upslope of the rail
 (MCA cold-climate guide, Fig. 12, as a screening boundary), widening into every coplanar
 roof the run continues onto, loaded with the house's authored balanced snow plus the
-roof-step drift triangle, and resolved downslope by sin(theta). Oracle:
+roof-step drift triangle where one reaches the roof, and resolved downslope by sin(theta). Oracle:
 ``houses/catlin/notes/s5_snow_retention_review.md`` "Final clamp check".
 
 Graded: the clamps' aggregate allowable, at ideal equal sharing. Named and NOT graded:
@@ -27,6 +27,7 @@ from typehaus.library.hardware.s5 import S5_N_IMAGE_II_24GA_DRAG
 from typehaus.model.enums import ConnectorKind
 from typehaus.model.structure import Connector
 from typehaus.resolve.snow_retention_layout import snow_retention_layout
+from typehaus.resolve.step_drift import drift_on
 
 CHECK_ID = "structural.snow_retention_capacity"
 _FT = 0.3048
@@ -117,14 +118,25 @@ def _coplanar_run(model, roof, along: int) -> tuple[float, float, list[str]]:
     return min(values) / _FT, max(values) / _FT, tags
 
 
-def _triangle(ctx: CheckContext, axis: DriftAxis | None, along: int) -> DriftTriangle | str:
+def _undrifted(ctx: CheckContext, roof) -> bool:
+    """Shown to take no roof-step drift: none derived on it, and none authored over it."""
+    return drift_on(ctx.model, roof.tag) is None and not any(
+        record.kind == "roof_beam" and roof.tag in record.element_tags
+        for record in records_of(ctx).values())
+
+
+def _triangle(ctx: CheckContext, roof, axis: DriftAxis | None,
+              along: int) -> DriftTriangle | str:
     structural = getattr(ctx.preferences, "structural", None)
     keys = ("roof_beam_balanced_snow_psf", "roof_beam_drift_surcharge_psf",
             "roof_beam_drift_width_ft")
-    values = [getattr(structural, key, None) for key in keys]
-    missing = [key for key, value in zip(keys, values, strict=True) if value is None]
+    level = axis is None and _undrifted(ctx, roof)
+    values = [getattr(structural, key, None) for key in (keys[:1] if level else keys)]
+    missing = [key for key, value in zip(keys, values, strict=False) if value is None]
     if missing:
         return f"preferences.toml [structural] {', '.join(missing)} not authored"
+    if level:
+        return DriftTriangle(float(values[0]), 0.0, 1.0, 1.0, 0.0)
     if axis is None:
         return "no authored roof-step drift reaches this roof (engineering/snow_drift)"
     if axis.axis != along:
@@ -141,7 +153,7 @@ def _grade(ctx: CheckContext, connector: Connector) -> Finding | None:
     along = 0 if layout.along[0] else 1
     cross = 1 - along
     tags = (connector.tag, roof.tag)
-    drift = _triangle(ctx, drift_axis(ctx.model, records_of(ctx), roof), along)
+    drift = _triangle(ctx, roof, drift_axis(ctx.model, records_of(ctx), roof), along)
     if isinstance(drift, str):
         return _unknown(CHECK_ID, f"{connector.tag}: {drift}", tags)
     across = [p[cross] for p in roof.footprint]
@@ -165,12 +177,13 @@ def _grade(ctx: CheckContext, connector: Connector) -> Finding | None:
     capacity = count * datum.allowable_lbf
     ratio = demand / capacity
     reach = f", running onto {', '.join(onto)}" if onto else ""
+    loaded, snow = (("drift-loaded ", f" + {drift.surcharge_psf:g} psf drift over "
+                     f"{drift.width_ft:g} ft") if drift.surcharge_psf else ("", ", no drift"))
     return _advisory(
         CHECK_ID,
-        f"{connector.tag}: drift-loaded 45-degree wedge{reach} carries {vertical:,.0f} lb "
-        f"({drift.balanced_psf:g} psf balanced + {drift.surcharge_psf:g} psf drift over "
-        f"{drift.width_ft:g} ft); downslope drag {demand:,.0f} lbf against {count} "
-        f"{datum.clamp_model} x {datum.allowable_lbf:g} lbf = {capacity:,.0f} lbf "
+        f"{connector.tag}: {loaded}45-degree wedge{reach} carries {vertical:,.0f} lb "
+        f"({drift.balanced_psf:g} psf balanced{snow}); downslope drag {demand:,.0f} lbf "
+        f"against {count} {datum.clamp_model} x {datum.allowable_lbf:g} lbf = {capacity:,.0f} lbf "
         f"({datum.panel}), d/c {ratio:.3f} at ideal sharing. {_UNGRADED}",
         tags, Result.PASS if ratio <= 1.0 else Result.FAIL,
         fix_hint=None if ratio <= 1.0 else
@@ -190,7 +203,7 @@ def _panel_gauge(ctx: CheckContext, roof) -> int | None:
 
 @check(Tier.STRUCTURAL, CHECK_ID)
 def snow_retention_capacity(ctx: CheckContext) -> list[Finding]:
-    """Do a snow-retention run's clamps hold the drift-loaded wedge behind them?"""
+    """Do a snow-retention run's clamps hold the snow wedge behind them?"""
     runs = [element for element in ctx.plan.all_elements()
             if isinstance(element, Connector) and element.kind is ConnectorKind.SNOW_GUARD
             and element.snow_retention is not None]
