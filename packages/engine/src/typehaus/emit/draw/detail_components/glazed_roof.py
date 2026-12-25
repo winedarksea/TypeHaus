@@ -30,7 +30,7 @@ from typehaus.emit.draw.detail_components.config import (
     GLAZED_ROOF as CFG,
 )
 from typehaus.emit.draw.detail_components.config import LAYER
-from typehaus.emit.draw.detail_components.geometry import rect_region
+from typehaus.emit.draw.detail_components.geometry import cut_of, rect_region
 from typehaus.emit.draw.lineweights import CUT, PROFILE
 from typehaus.emit.draw.scene import IRNode, Polyline
 from typehaus.model.structure import GlazingPanel
@@ -279,7 +279,5 @@ def glazed_roof_overlay_for_slice(model, view) -> list[IRNode]:
     """
     if view.crop is None or view.cut_origin is None:
         return []
-    direction = view.cut_direction or "x"
-    station = view.cut_origin.xy_m[1] if direction == "x" else view.cut_origin.xy_m[0]
-    crop = (view.crop[0].xy_m, view.crop[1].xy_m)
+    direction, station, crop = cut_of(view)
     return glazed_roof_components(model, direction, station, crop)

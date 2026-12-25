@@ -20,11 +20,30 @@ from __future__ import annotations
 
 import math
 
+from typehaus.emit.draw.detail_anchors import cut_frame
 from typehaus.emit.draw.detail_components.config import LAYER
 from typehaus.emit.draw.scene import Hatch, IRNode, Polyline
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.geometry_slice import CutPlane, ring_intervals
 from typehaus.resolve.solid_categories import in_slab_family
+
+
+def cut_of(view) -> tuple[str, float, tuple]:
+    """``(direction, station_m, crop_m)`` of an authored slice with a cut and a crop."""
+    direction, station = cut_frame(view)
+    return direction, station, (view.crop[0].xy_m, view.crop[1].xy_m)
+
+
+def in_crop(point, crop) -> bool:
+    """Whether a leader target (inches) lies inside the crop (metres): off-sheet, it is dropped."""
+    (cu0, cz0), (cu1, cz1) = crop
+    u, z = point[0] * M_PER_IN, point[1] * M_PER_IN
+    return min(cu0, cu1) <= u <= max(cu0, cu1) and min(cz0, cz1) <= z <= max(cz0, cz1)
+
+
+def cut_point(direction: str, station: float, u_m: float) -> tuple[float, float]:
+    """A plan point from the section's own frame: ``u`` across the cut, ``station`` along it."""
+    return (u_m, station) if direction == "x" else (station, u_m)
 
 
 def closed_region(points, tag: str, material: str | None, pattern: str | None,

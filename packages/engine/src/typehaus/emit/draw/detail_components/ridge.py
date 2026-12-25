@@ -22,6 +22,7 @@ from __future__ import annotations
 from typehaus.emit.draw.detail_components.config import RIDGE_HANGER, RIDGE_PLATE
 from typehaus.emit.draw.detail_components.geometry import (
     LAYER,
+    cut_of,
     flashing_nodes,
     path_from_steps,
 )
@@ -131,10 +132,8 @@ def ridge_overlay_for_slice(model, view) -> list[IRNode]:
     """
     if view.crop is None or view.cut_origin is None:
         return []
-    direction = view.cut_direction or "x"
-    station = view.cut_origin.xy_m[1] if direction == "x" else view.cut_origin.xy_m[0]
-    (cu0, _cz0), (cu1, _cz1) = view.crop[0].xy_m, view.crop[1].xy_m
-    crop = (view.crop[0].xy_m, view.crop[1].xy_m)
+    direction, station, crop = cut_of(view)
+    (cu0, _cz0), (cu1, _cz1) = crop
     nodes: list[IRNode] = []
     for roof in model.roofs:
         member = ridge_beam_member(roof)

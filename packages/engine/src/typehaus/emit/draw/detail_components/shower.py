@@ -29,10 +29,7 @@ from __future__ import annotations
 from itertools import pairwise
 
 from typehaus.emit.draw.detail_components import config as cfg
-from typehaus.emit.draw.detail_components.geometry import (
-    rect_region,
-    wall_cut_bounds_m,
-)
+from typehaus.emit.draw.detail_components.geometry import cut_of, rect_region, wall_cut_bounds_m
 from typehaus.emit.draw.detail_components.tub_shower import tub_shower_components
 from typehaus.emit.draw.lineweights import PROFILE
 from typehaus.emit.draw.scene import IRNode
@@ -217,7 +214,5 @@ def shower_overlay_for_slice(model, view) -> list[IRNode]:
     """
     if view.crop is None or view.cut_origin is None:
         return []
-    direction = view.cut_direction or "x"
-    station = view.cut_origin.xy_m[1] if direction == "x" else view.cut_origin.xy_m[0]
-    crop = (view.crop[0].xy_m, view.crop[1].xy_m)
+    direction, station, crop = cut_of(view)
     return shower_components(model, crop, direction, station)
