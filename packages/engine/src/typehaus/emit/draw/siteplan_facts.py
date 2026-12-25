@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 import re
 
-from shapely.geometry import LineString, Point, Polygon
+from shapely.geometry import LineString, Polygon
 
 from typehaus.emit.draw.open_items import (
     PROJECT_DATA,
@@ -22,12 +22,12 @@ from typehaus.emit.draw.trade_sheet.marks import names_by_tag, plain
 from typehaus.emit.draw.typography import made_ft_in_m
 from typehaus.jurisdictions.plain_words import SURVEY
 from typehaus.model.project import Site
-from typehaus.quantities import FT_PER_M
+from typehaus.quantities import FT_PER_M, M_PER_FT
 from typehaus.resolve.building_enclosures import foundation_enclosures
 from typehaus.resolve.compass import facade_name
 from typehaus.resolve.model import ResolvedModel
-from typehaus.resolve.overlay import union_all
 from typehaus.resolve.room_floor import room_finished_floor_elevation
+from typehaus.resolve.setbacks import yard_wall_points
 
 EROSION_WORDS = {"silt_fence": "Silt fence", "construction_entrance":
                  "Rock construction entrance", "inlet_protection": "Inlet protection"}
@@ -81,51 +81,43 @@ def lot_edge(site: Site, edge: int) -> tuple[tuple[float, float], tuple[float, f
     return a, b, COMPASS_WORDS[facade_name(((b[1] - a[1]) * out, (a[0] - b[0]) * out), site)]
 
 
-def yard_corners(model: ResolvedModel) -> list[tuple[float, float]]:
-    """The corners of every wall that stands clear of the buildings, at its face."""
-    built = union_all([b.footprint for b in buildings(model)]).buffer(0.3)
-    return [p for wall in model.walls for layer in wall.layers for p in layer.polygon
-            if not built.covers(LineString(wall.axis).centroid) and not built.covers(Point(p))]
-
-
 def nearest_yard_wall(model: ResolvedModel, a, b) -> tuple[tuple[float, float], float] | None:
-    """The yard wall's corner nearer the lot line ``a`` to ``b`` than any building is, and how far
-    off it stands."""
-    near = _nearest_point_to_edge(yard_corners(model), a, b)
+    """The yard wall's corner nearer the lot line ``a`` to ``b`` than any building is, or short
+    of the stated limit, and how far off it stands."""
+    near = _nearest_point_to_edge([p for _tag, p in yard_wall_points(model)], a, b)
     if near is None:
         return None
     away, kept = math.dist(near, _project_onto_segment(near, a, b)), kept_m(model, a, b)
-    return (near, away) if kept is None or away < kept - 0.01 else None
+    limit = _yard_limit_m(model.plan.project.site)
+    wanted = kept is None or away < kept - 0.01 or (limit is not None and away < limit)
+    return (near, away) if wanted else None
+
+
+def _yard_limit_m(site: Site) -> float | None:
+    limits = site.zoning_limits
+    if limits is None or limits.yard_wall_setback_ft is None:
+        return None
+    return limits.yard_wall_setback_ft * M_PER_FT
 
 
 def kept_m(model: ResolvedModel, a, b) -> float | None:
-    """The lot line ``a`` to ``b`` to the nearest building, a cast court's walls included (#191)."""
+    """The lot line ``a`` to ``b`` to the nearest building."""
     line = LineString([a, b])
-    built = [b.footprint for b in buildings(model)]
-    built += [Polygon(well.outer_ring) for well in model.window_wells if well.cast is not None]
-    return min((shape.distance(line) for shape in built), default=None)
+    return min((built.footprint.distance(line) for built in buildings(model)), default=None)
 
 
 def setback_rows(model: ResolvedModel, site: Site) -> list[tuple[str, ...]]:
-    rows = []
+    rows, yard, limit = [], [], _yard_limit_m(site)
     for spec in site.setbacks if len(site.parcel) >= 3 else ():
         a, b, side = lot_edge(site, spec.edge)
         kept = kept_m(model, a, b)
         rows.append((f"{(spec.label or 'Yard').capitalize()}, {side}",
                      made_ft_in_m(spec.distance.meters),
                      made_ft_in_m(kept) if kept is not None else _DASH))
-    return rows
-
-
-def _kept_note(model: ResolvedModel, site: Site) -> str:
-    """What the setbacks provided are measured to, and any yard wall that stands nearer."""
-    out = "Provided: lot line to the nearest building."
-    for spec in site.setbacks:
-        a, b, side = lot_edge(site, spec.edge)
         if (found := nearest_yard_wall(model, a, b)) is not None:
-            line = f"{spec.label.lower()} line" if spec.label else f"{side} lot line"
-            out += f" Yard walls stand {made_ft_in_m(found[1])} from the {line}."
-    return out
+            yard.append((f"Yard walls, {side}", "None stated" if limit is None
+                         else made_ft_in_m(limit), made_ft_in_m(found[1])))
+    return rows + yard
 
 
 def _elevations(model: ResolvedModel, site: Site) -> ScheduleTable | None:
@@ -181,7 +173,7 @@ def site_tables(model: ResolvedModel, site: Site) -> list[ScheduleBlock]:
     setbacks = setback_rows(model, site)
     if setbacks:
         tables.append(ScheduleTable("SETBACKS", ("Lot line", "Required", "Provided"), setbacks,
-                                    notes=(_kept_note(model, site),)))
+                                    notes=("Provided: from the lot line to what is named.",)))
     levels = _elevations(model, site)
     if levels is not None:
         tables.append(levels)

@@ -332,6 +332,9 @@ class ZoningLimits(HausModel):
     #: Driveway and parking paving: the lesser of the share of the lot and the area.
     max_paving_pct: float | None = None
     max_paving_ft2: float | None = None
+    #: A retaining wall's, fence's or cast court's own setback, from every lot line. Stated only
+    #: from the district's adopted text; None prints the distance with no limit.
+    yard_wall_setback_ft: float | None = None
 
 
 def _ring_to_points(ring: list, to_xy) -> tuple[Point2D, ...]:

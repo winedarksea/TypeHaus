@@ -15,7 +15,7 @@ from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.jurisdictions.books import ANY
 from typehaus.quantities import M_PER_IN
-from typehaus.resolve.setbacks import setback_points
+from typehaus.resolve.setbacks import setback_points, yard_wall_points
 
 # Setbacks are a *local zoning* requirement, not an IRC one — there is no section number to
 # cite, and citing one would be a fabrication. "local zoning" is the honest citation, and
@@ -74,8 +74,8 @@ def site_setback(ctx: CheckContext) -> list[Finding]:
     if not lot.is_valid:
         return [_unknown("code.site_setback", "the parcel ring crosses itself")]
     lot = lot.buffer(1e-6)
-    points = setback_points(ctx.model)
-    outside = tuple(sorted({tag for tag, p in points if not lot.covers(Point(p))}))
+    points, yard = setback_points(ctx.model), yard_wall_points(ctx.model)
+    outside = tuple(sorted({tag for tag, p in points + yard if not lot.covers(Point(p))}))
     if outside:
         out.append(_fail("code.site_setback", f"{', '.join(outside)} stands outside the "
                          "parcel", outside))
@@ -96,9 +96,25 @@ def site_setback(ctx: CheckContext) -> list[Finding]:
         else:
             out.append(_pass(
                 "code.site_setback", f"{label} setback ({spec.distance.inches / 12:.0f}') "
-                "satisfied by every wall",
+                "kept by every building",
             ))
+    limits = site.zoning_limits
+    if limits is not None and limits.yard_wall_setback_ft is not None and yard:
+        out.append(_yard_walls(yard, parcel, limits.yard_wall_setback_ft))
     return out
+
+
+def _yard_walls(yard, parcel, limit_ft: float) -> Finding:
+    """Retaining and yard walls against their own limit, from every lot line."""
+    from shapely.geometry import LineString, Point
+
+    ring = LineString([*parcel, parcel[0]])
+    near, tag = min((Point(p).distance(ring), tag) for tag, p in yard)
+    words = f"yard-wall setback ({limit_ft:g}')"
+    short_in = (limit_ft * 12.0) - near / M_PER_IN
+    if short_in > 1e-4:
+        return _fail("code.site_setback", f"{tag} is {short_in:.1f}\" short of the {words}", (tag,))
+    return _pass("code.site_setback", f"{words} kept by every retaining and yard wall")
 
 
 @check(Tier.CODE, "code.site_parcel_is_surveyed", requires=ANY)
