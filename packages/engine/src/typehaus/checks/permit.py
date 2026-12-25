@@ -82,11 +82,16 @@ class PermitChecklistItem:
         ``_authoring.engineered()`` already does by making its ``authored`` branch
         unreachable under ``Status.OVER``: an engineer's stamp can cover a calculation
         this engine cannot do, and it cannot cover one this engine did and failed.
+
+        Suppressing that failure does not make it sealable: an engineered line with a finding
+        set aside is not sealed either, though it does not hold the draft gate.
         """
         if self.result is Result.FAIL:
             return False
         if self.authority is not Authority.ENGINEERED:
             return True
+        if self.set_aside:
+            return False
         # ACCEPTED counts, and it is the only state besides FRESH that does: an outside
         # designer's sealed document, pinned to its own revision and digest, is what a
         # deferred item can ever have. Before it existed the documented deferral workflow
@@ -116,7 +121,8 @@ class PermitChecklist:
 
     @property
     def sealed(self) -> bool:
-        """The **final** gate: :attr:`ok`, *and* every engineered item FRESH-sealed.
+        """The **final** gate: :attr:`ok`, *and* every engineered item FRESH-sealed, with
+        nothing on it set aside.
 
         Strictly stronger than :attr:`ok`, and separate from it on purpose. ``haus print``
         goes on gating at :attr:`ok` — a draft approval is exactly what permits a
@@ -132,7 +138,8 @@ class PermitChecklist:
 
     @property
     def unsealed(self) -> tuple[PermitChecklistItem, ...]:
-        """Engineered items still waiting on a fresh professional seal."""
+        """Engineered items still waiting on a fresh professional seal, or on a finding the
+        house set aside."""
         return tuple(item for item in self.engineered if not item.sealed)
 
     @property

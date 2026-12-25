@@ -266,9 +266,11 @@ def print_sheets(
     # the one thing the submittal gate exists to prevent.
     if sealed and not checklist.sealed:
         console.print("[red]sealed print blocked: engineered requirements are not covered "
-                      "by a fresh professional seal[/red]")
+                      "by a fresh professional seal, or have a finding set aside[/red]")
         for item in checklist.unsealed:
             state = item.seal.value if item.seal is not None else "unsealed"
+            if item.set_aside:
+                state += f", {item.set_aside} set aside by the house"
             console.print(f"  {item.label}: {state}"
                           + (f" — {', '.join(item.engineering_items)}"
                              if item.engineering_items else ""))

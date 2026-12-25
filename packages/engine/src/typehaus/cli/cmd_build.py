@@ -378,7 +378,7 @@ def permit_check(
     if sealed and not checklist.sealed:
         console.print(
             f"[red]--sealed: {len(checklist.unsealed)} engineered item(s) carry no fresh "
-            f"professional seal: "
+            f"professional seal, or have a finding set aside: "
             f"{', '.join(item.label for item in checklist.unsealed)}[/red]")
         raise typer.Exit(1)
     raise typer.Exit(0 if checklist.ok else 1)

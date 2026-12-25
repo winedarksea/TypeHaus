@@ -430,9 +430,9 @@ def test_a_fresh_seal_over_a_failing_item_does_not_open_the_final_gate() -> None
     from typehaus.engineering.fingerprint import Freshness
     from typehaus.findings import Authority, Result
 
-    def line(result: Result) -> PermitChecklistItem:
+    def line(result: Result, **fields) -> PermitChecklistItem:
         return PermitChecklistItem(
-            label="Foundation walls", result=result, detail="",
+            label="Foundation walls", result=result, detail="", **fields,
             check_ids=("structural.foundation_unbalanced_fill",),
             authority=Authority.ENGINEERED,
             engineering_items=("retaining_wall/W-SG-E2",),
@@ -444,6 +444,10 @@ def test_a_fresh_seal_over_a_failing_item_does_not_open_the_final_gate() -> None
     # And the whole gate follows the line, so the FAIL cannot be stamped past.
     assert not PermitChecklist(profile_name="mn-2020", items=(line(Result.FAIL),)).sealed
     assert PermitChecklist(profile_name="mn-2020", items=(line(Result.PASS),)).sealed
+    # Suppressing it opens the draft gate and not this one.
+    aside = PermitChecklist(profile_name="mn-2020", items=(
+        line(Result.UNKNOWN, blocking=False, set_aside=1),))
+    assert aside.ok and not aside.sealed and aside.unsealed == aside.items
 
 
 def test_a_prescriptive_failure_is_not_sealed_either() -> None:
