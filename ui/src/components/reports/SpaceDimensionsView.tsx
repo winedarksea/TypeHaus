@@ -1,7 +1,8 @@
+import { formatFeet } from "../../model/format";
 import type { SpaceSummaryRow } from "../../model/types";
 import { ReaderEmpty, ReaderSection, ReaderShell, ReaderTable, useReader, type ReaderColumn } from "../ReaderShell";
 
-const formatMetersAsFeet = (meters: number) => `${(meters / 0.3048).toFixed(1)} ft`;
+const formatMetersAsFeet = (meters: number) => formatFeet(meters, " ft");
 const formatSquareFeet = (value: number) => value.toLocaleString(undefined, { maximumFractionDigits: 0 });
 
 const areaColumns: ReaderColumn<SpaceSummaryRow>[] = [
