@@ -17,7 +17,7 @@ strip times its length, shared among the posts it reaches.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
 from typehaus.engineering.deck_tributary import deck_post_tributaries
@@ -83,6 +83,8 @@ class _Pier:
     moment_basis: str
     footing_width_in: float
     footing_depth_in: float
+    #: ``Footing.plan_shape`` is "round": the width is a diameter (an augered bell).
+    footing_round: bool = field(default=False, kw_only=True)
     #: How deep a dowel can run into the concrete DIRECTLY under this column, inches: its
     #: own belled footing's depth, the ``Pad``'s thickness, or the resolved STEM HEIGHT of
     #: the ``FoundationWall`` it is doweled into. ``footing_depth_in`` cannot answer this: it
@@ -221,17 +223,9 @@ class _Pier:
 
     @property
     def bearing_area_ft2(self) -> float:
-        """**The BELL is round, and the resolved solid is a square.**
-
-        ``resolve/envelope.py::_resolve_footing`` draws a post-hosted footing as a square of
-        side ``width`` because that is the shape a `Ring` can carry cheaply, but
-        ``params/sunken_garden.py`` calls the very same number "bell diameter under the 12"
-        sonotube" — it is an augered shaft with a belled base, not a formed pad. Taking the
-        square would credit 27% more bearing area than exists (6.25 ft2 against 4.91 for a
-        30" bell), in the unconservative direction, so a round post's footing is read as the
-        circle it is.
-        """
-        if self.round_section:
+        """Square as drawn, or the circle ``Footing.plan_shape`` says it is: a 30" footing is
+        6.25 ft2 square and 4.91 ft2 round."""
+        if self.footing_round:
             return math.pi * (self.footing_width_in / 2.0) ** 2 / 144.0
         return (self.footing_width_in / 12.0) ** 2
 
@@ -1280,6 +1274,7 @@ def _cast_piers(ctx: EngineeringContext) -> list[_Pier]:
             **(case.parts if case else {}),
             footing_width_in=footing.width.inches if footing is not None else 0.0,
             footing_depth_in=footing.depth.inches if footing is not None else 0.0,
+            footing_round=footing is not None and footing.plan_shape == "round",
             base_thickness_in=base_thickness,
             base_kind=base_kind,
             pinned_head=pinned_on.get(post.tag),

@@ -195,12 +195,12 @@ class Footing(Element):
     """Strip/spread footing auto-following its parent's geometry (→ IfcFooting)."""
 
     under: str  # wall or post tag
-    width: Length
+    width: Length  # the diameter where ``plan_shape`` is "round"
     depth: Length
-    #: What the footing is MADE OF. "concrete" is every footing that has ever existed in
-    #: this engine and stays the default, so nothing moves.
-    #:
-    #: "crushed_stone" is 2024 IRC R403.5, which permits a consolidated crushed-stone
+    #: Under a post: a formed square, or a round one (an augered bell). Ignored under a wall.
+    plan_shape: Literal["square", "round"] = "square"
+    #: What the footing is MADE OF. "crushed_stone" is 2024 IRC R403.5, which
+    #: permits a consolidated crushed-stone
     #: footing under a NONRETAINING cast-in-place foundation complying with R404.1.3 — the
     #: stone itself specified by R403.4.1 and sized by Table R403.4. It is a discriminator
     #: on ``Footing`` rather than a new element class ON PURPOSE: a stone footing is still

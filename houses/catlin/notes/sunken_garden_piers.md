@@ -187,20 +187,20 @@ back to it — `_pier_bell_bottom_ft` is derived from the 42" rule and the court
 
 ## 3. Bearing — and the two places the model's shape is not the pier's
 
-### 3a. The bell is a CIRCLE and the resolved solid is a SQUARE
+### 3a. The bell is a CIRCLE, and the plan says so
 
-`resolve/envelope.py::_resolve_footing` draws a post-hosted footing as a square of side
-`width`, because that is what a `Ring` carries cheaply. But `params/sunken_garden.py` names
-the very same number **"bell diameter under the 12" sonotube"** — it is an augered shaft with
-a belled base, not a formed pad. The difference is not cosmetic:
+`Footing.plan_shape` is "square" (a formed footing) unless the plan says "round" (an augered
+bell, whose `width` is its diameter). Since 2026-12-25 the calculation, the drawing and the
+concrete takeoff all read it; before, the shape was taken from the COLUMN and a formed square
+under a round post was graded as a circle. The difference is not cosmetic:
 
 ```
 30" square  = 2.5 × 2.5     = 6.250 ft²
 30" circle  = π × 1.25²     = 4.909 ft²      27% less
 ```
 
-Reading the square would credit bearing area that does not exist, in the **unconservative**
-direction. The calculation reads the circle.
+These two are bells, so they are marked round: the square would credit bearing area that does
+not exist.
 
 ### 3b. The bells bear on the SITE's soil, not on a replacement section
 
@@ -653,6 +653,21 @@ PT-SG-FCOL  R = 18"
   b    = 2 x 17.196 = 34.39"    S_m = 34.39 x 100/6           = 573.2 in^3
   phi M_n = 0.60 x 5 x 70.711 x 573.2                        = 121,594 lb-in
                                                                  d/c 0.147   OK
+```
+
+### 5e-bis. The same sections on a formed SQUARE footing (2026-12-25)
+
+No Catlin pier: `PT-SG-COL`'s column (`P_u` 10.474 x 1,017.9 = 10,661 lb, 12" round, `s/2` 5.317") on a 36" x 36" x 12"
+footing in 5,000 psi, `h` 10". The strips beyond each cut are rectangles, so no segment formulas.
+
+```
+A    = 36^2 = 1,296 in2 = 9.0 ft2     q_u = 10,661 / 1,296            =  8.226 psi
+bearing   (7,295 + 1,350 - 990) / 9.0                                 =    851 psf
+punching  8.226 x (1,296 - 20.63^2 = 870.3)                           =  7,159 lb   vs  93,150
+one-way   8.226 x 36 x (18 - 15.317 = 2.683)                          =    795 lb
+          0.60 x 4/3 x 70.71 x 36 x 10                                = 20,365 lb
+flexure   8.226 x 36 x (18 - 5.317 = 12.683)^2 / 2                    = 23,818 lb-in
+          0.60 x 5 x 70.71 x 36 x 10^2 / 6                            = 127,280 lb-in
 ```
 
 ### 5f. What this says

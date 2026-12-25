@@ -113,12 +113,14 @@ def retired_bells(retired_columns):
                      library=box_library(materials=ALL_MATERIALS, assemblies=(_PIER_BASE_12,)))
     footings = [
         Footing(uid=f"ZZZF19{i}AAA", tag=f"FT-{tag[3:]}", under=tag, width=inch(36.0),
-                depth=inch(12.0), assembly="PIER_BASE_12", bottom_elevation=ft(-12.0))
+                depth=inch(12.0), plan_shape="round", assembly="PIER_BASE_12",
+                bottom_elevation=ft(-12.0))
         for i, tag in enumerate(sorted(retired_columns))]
     ctx = EngineeringContext(plan=bare.with_elements("main", footings), model=resolved(bare),
                              soil_class="GM")
     piers = {tag: dataclasses.replace(pier, footing_tag=f"FT-{tag[3:]}",
                                       footing_width_in=36.0, footing_depth_in=12.0,
+                                      footing_round=True,
                                       base_kind="footing", base_fc_psi=None,
                                       base_cover_in=None)
              for tag, pier in retired_columns.items()}

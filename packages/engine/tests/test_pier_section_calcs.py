@@ -22,6 +22,7 @@ The three assertions doing unusual work:
 
 from __future__ import annotations
 
+import dataclasses
 import math
 
 import pytest
@@ -161,8 +162,6 @@ def test_a_degenerate_one_way_section_is_published_and_not_omitted(
     is exactly the kind of silent loss it exists to catch — the next 30" bell on any house
     must still get a published state rather than a missing one.
     """
-    import dataclasses
-
     from typehaus.engineering.spread_footing import _section_states
 
     ctx, piers = retired_bells
@@ -240,3 +239,38 @@ def test_the_bell_carries_none_of_its_own_weight_into_these_states(tag, records)
     assert bearing.demand == pytest.approx(
         (service_lb + bell_weight_lb - displaced_lb) / area_ft2, rel=0.001)
     assert bearing.demand - service_lb / area_ft2 == pytest.approx(40.0, rel=0.001)
+
+
+def test_a_square_footing_is_graded_as_a_square(retired_bells) -> None:
+    """§5e-bis: the same column on a formed 36" square."""
+    from typehaus.engineering.spread_footing import _one
+
+    ctx, piers = retired_bells
+    record = _one(ctx, dataclasses.replace(piers["PT-SG-COL"], footing_round=False))
+    want = {"bearing": (851.0, 2000.0), "two-way (punching) shear": (7159.0, 93_150.0),
+            "one-way shear": (795.0, 20_365.0),
+            "flexure at the column face": (23_818.0, 127_280.0)}
+    for name, (demand, capacity) in want.items():
+        state = _state(record, name)
+        assert state.demand == pytest.approx(demand, rel=0.002), name
+        assert state.capacity == pytest.approx(capacity, rel=0.001), name
+
+
+@pytest.mark.parametrize(("shape", "area", "corners"), [("square", 6.25, 4), ("round", 4.909, 16)])
+def test_a_new_houses_footing_is_drawn_and_graded_in_one_shape(shape, area, corners) -> None:
+    from _yard_wall import yard_context
+
+    from typehaus.engineering import EngineeringResults
+    from typehaus.model import Footing, Post, ft, inch, pt
+
+    ctx, _ = yard_context(
+        Post(uid="PST0000001", tag="PT-1", position=pt(ft(40), ft(-20)), size="12 round",
+             assembly="RW", height=ft(4)),
+        Footing(uid="FPS0000001", tag="FT-1", under="PT-1", width=inch(30), depth=inch(12),
+                plan_shape=shape))
+    record = EngineeringResults(ctx)["spread_footing/PT-1"]
+    assert record.value("bearing_area") == pytest.approx(area, abs=0.001)
+    solid = next(s for s in ctx.model.solids if s.tag == "FT-1")
+    assert len(solid.outline) == corners
+    if shape == "square":
+        assert "bell" not in " ".join((record.summary, *record.notes)).lower()

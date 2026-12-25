@@ -6,10 +6,8 @@ discipline every calc module in this package is held to.
 
 These assertions are doing unusual work and are worth reading before changing:
 
-* :func:`test_the_bell_is_read_as_a_circle_not_the_resolved_square` pins a place where the
-  calculation deliberately **disagrees with the resolved model's geometry**, because the
-  resolver's square is a drawing convenience and the pier is round. Getting this wrong
-  credits 27% of bearing area that does not exist.
+* :func:`test_a_footing_is_as_round_as_the_plan_says`: a bell read as a square is credited
+  with 27% of bearing area that does not exist.
 * :func:`test_a_plain_cast_column_is_incomplete_and_says_why` pins an INCOMPLETE that must
   never become OK by the section getting bigger. The section is already twenty times what it
   needs; what is missing is reinforcement the model has nowhere to state.
@@ -26,7 +24,7 @@ These assertions are doing unusual work and are worth reading before changing:
 
 from __future__ import annotations
 
-import math
+import dataclasses
 
 import pytest
 from _helpers import CATLIN
@@ -446,30 +444,16 @@ def test_no_deck_borne_pillar_is_left_handing_a_share_to_nobody(catlin_plan, pie
         assert piers[tag].carried_dead_lb == 0.0, tag
 
 
-def test_the_bell_is_read_as_a_circle_not_the_resolved_square(retired_bells) -> None:
-    """§3a — the calculation disagrees with the resolved solid ON PURPOSE.
-
-    `resolve/envelope.py` draws a post-hosted footing as a SQUARE of side `width`, and
-    `params/sunken_garden.py` calls that same number a bell DIAMETER. Taking the square
-    credits 27% more bearing area than exists, in the unconservative direction.
-
-    ** RUNS ON the RECONSTRUCTED BELLS SINCE 2026-09-14 ** — catlin draws no
-    post-hosted footing solid any more, so the "and the resolved solid really is the bigger
-    square" half cannot be re-read off ``catlin_model``; the square is computed from the same
-    ``width`` the resolver would have taken. The disagreement itself is still live code in
-    ``pier_basis``, which is what is asserted.
-    """
+def test_a_footing_is_as_round_as_the_plan_says(retired_bells) -> None:
+    """§3a: a bell marked ``plan_shape="round"`` is a circle, and an unmarked one the square
+    it is drawn as, whatever the column above it."""
     _ctx, piers = retired_bells
-    # One diameter on both since 2026-09-10, so this now reads as two identical rows. Keep
-    # both: the point is that the CIRCLE is taken, and a single row could be satisfied by a
-    # square of some other bell.
-    for tag, dia_in in (("PT-SG-COL", 36.0), ("PT-SG-FCOL", 36.0)):
-        pier = piers[tag]
-        circle = math.pi * (dia_in / 2.0) ** 2 / 144.0
-        square = (dia_in / 12.0) ** 2
-        assert pier.bearing_area_ft2 == pytest.approx(circle, rel=1e-6)
+    for tag, pier in piers.items():
         assert pier.bearing_area_ft2 == pytest.approx(_ORACLE[tag]["bell_area_ft2"], abs=0.002)
-        assert pier.bearing_area_ft2 < square * 0.80
+        square = dataclasses.replace(pier, footing_width_in=30.0, footing_round=False)
+        assert square.bearing_area_ft2 == pytest.approx(6.25)
+        assert dataclasses.replace(square, footing_round=True).bearing_area_ft2 == pytest.approx(
+            4.909, abs=0.001)
 
 
 @pytest.fixture(scope="module")
@@ -1554,8 +1538,6 @@ def test_a_load_two_posts_up_reaches_the_pier_under_both(catlin_ctx, monkeypatch
     """A on B on C: C used to get B's share only. C carries A + B: 30 + 20 ft2, and two 6x6
     posts of 4 ft at 35 pcf, 2 x 0.2101 ft2 x 4 x 35 = 58.8 lb; a beam nothing weighs, bearing
     on A, is named on C as well."""
-    import dataclasses
-
     from typehaus import Beam, Post, ft
     from typehaus.engineering import pier_basis as pb
 
@@ -1590,8 +1572,6 @@ def test_a_load_two_posts_up_reaches_the_pier_under_both(catlin_ctx, monkeypatch
 
 def test_thinning_the_pad_under_a_fixed_column_stales_its_seal(piers) -> None:
     """Bending governs, so the ratio alone never saw the pour the dowels develop in."""
-    import dataclasses
-
     from typehaus.engineering import fingerprint
     from typehaus.engineering.deck_post import _one
 
