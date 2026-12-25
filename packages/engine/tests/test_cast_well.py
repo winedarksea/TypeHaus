@@ -207,3 +207,16 @@ def test_a_plastic_clay_refuses_the_assumption(starter, soil):
     site = plan.project.site.model_copy(update={"soil_class": soil})
     stated = plan.model_copy(update={"project": plan.project.model_copy(update={"site": site})})
     assert cast_well_assumption(stated, profile) == (2000.0, f"the soil is {soil}")
+
+
+def test_s001_says_a_soils_report_where_the_house_has_one(starter):
+    from typehaus.emit.draw.schedules.structural_criteria import design_criteria_table
+    from typehaus.model.site import SoilBasis
+
+    plan, model, profile = starter
+    report = SoilBasis(provenance="geotechnical", basis="test boring", source="test")
+    site = plan.project.site.model_copy(update={"soil_basis": report})
+    drawn = copy.copy(model)
+    drawn.plan = plan.model_copy(update={"project": plan.project.model_copy(update={"site": site})})
+    assert dict(design_criteria_table(drawn, profile).rows)["Soil class"] == "ML"
+    assert "no soils report" in dict(design_criteria_table(model, profile).rows)["Soil class"]

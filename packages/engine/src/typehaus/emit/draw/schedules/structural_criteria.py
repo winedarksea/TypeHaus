@@ -109,7 +109,7 @@ def _soil_class(model: ResolvedModel, profile: JurisdictionProfile | None) -> st
     if not name:
         return open_cell(CRITERIA)
     basis = site_soil_basis(model.plan, profile)
-    surveyed = basis is not None and basis.basis == "geotechnical"
+    surveyed = basis is not None and basis.provenance == "geotechnical"
     return name if surveyed else f"{name}, assumed; no soils report"
 
 
