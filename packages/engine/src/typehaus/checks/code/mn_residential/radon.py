@@ -11,6 +11,9 @@ What is gradeable from the model, and what is not:
   on a sump *connected to interior drain tile*: a tiled bed it names in ``inlet_refs``, under
   the heated slab, whose stone reaches the pit or is carried into it by a lead
   (``interior_tile_feeders``). Direct.
+* **Subpart 3, the tee in the gas-permeable layer** — the other collection point, for a slab
+  with no sump: ``VentRun.tee_under_slab`` names the slab, and the riser has to start under it,
+  in a course of at least 4" with a membrane over it (``sub_slab_tee_finding``).
 * **Subpart 5, the vent pipe** — that one exists, rises from the collection point, and
   terminates 12" above the roof. The 12" is *derived* by ``resolve/vent_termination.py``
   and already graded by ``mep.vent_termination_height``, so this rule asserts the system's
@@ -24,7 +27,7 @@ What is gradeable from the model, and what is not:
 
 Deliberately not graded, because the model carries no field for them and inventing one to
 hold a boolean nobody sets would be worse than saying so here: subpart 2's membrane laps,
-subpart 3's 10 ft of perforated pipe under the membrane, subpart 5's "Radon Gas Vent
+subpart 3's 10 ft of perforated pipe, subpart 5's "Radon Gas Vent
 System" labels, and the R-4 insulation on pipe in unconditioned space. Those are
 field-verified items on this house's sheets.
 """
@@ -42,7 +45,7 @@ from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.model.enums import PipeSystem
 from typehaus.model.mep import Sump, VentRun
-from typehaus.quantities import ft
+from typehaus.quantities import ft, inch
 from typehaus.resolve.geometry import opening_center
 from typehaus.resolve.vent_termination import exterior_riser_point
 
@@ -89,11 +92,13 @@ def radon_control_system(ctx: CheckContext) -> list[Finding]:
 
     for riser in risers:
         served = [s for s in sumps if s.vent_ref == riser.tag]
-        if not served:
+        if riser.tee_under_slab:
+            out.append(sub_slab_tee_finding(ctx, riser))
+        elif not served:
             out.append(_unknown(_CID, f"radon riser {riser.tag} names no collection point — "
-                                "no sump or sub-slab T fitting in the model feeds it, so "
-                                "subpart 3's connection cannot be traced", (riser.tag,),
-                                _CODE))
+                                "no radon sump feeds it and it names no slab its tee is under "
+                                "(VentRun.tee_under_slab), so subpart 3's connection cannot be "
+                                "traced", (riser.tag,), _CODE))
         for sump in served:
             feeders = interior_tile_feeders(ctx, sump)
             if sump.sealed_cover and feeders:
@@ -104,8 +109,7 @@ def radon_control_system(ctx: CheckContext) -> list[Finding]:
             elif sump.sealed_cover:
                 out.append(_unknown(_CID, f"{sump.tag} is sealed but no interior drain tile "
                                           f"under the slab is traced into it, so subpart "
-                                          f"4.E's connection is not shown; subpart 3's T "
-                                          f"in the gas-permeable layer is not modelled",
+                                          f"4.E's connection is not shown",
                                     (sump.tag,), _CODE))
             else:
                 out.append(_fail(_CID, f"{sump.tag} vents radon through an unsealed cover; "
@@ -116,6 +120,50 @@ def radon_control_system(ctx: CheckContext) -> list[Finding]:
         out.append(fan_power_finding(ctx, riser, _exterior_riser_point(riser)))
         out.extend(fan_space_findings(ctx, riser))
     return out
+
+
+#: Minn. R. 1303.2401's least depth of the gas-permeable layer.
+_GAS_COURSE = inch(4)
+
+
+def sub_slab_tee_finding(ctx: CheckContext, riser: VentRun) -> Finding:
+    """Subpart 3 — the riser starts in the stone under the slab it names, under a membrane."""
+    from shapely.geometry import Point, Polygon
+
+    from typehaus.model.assembly import LayerFunction
+    from typehaus.resolve.ground_slabs import slabs_on_grade
+
+    ref, tags = riser.tee_under_slab, (riser.tag, riser.tee_under_slab)
+    slab = next((s for s in slabs_on_grade(ctx.model) if s.tag == ref), None)
+    if slab is None:
+        return _fail(_CID, f"{riser.tag}'s tee_under_slab {ref} is no slab poured on the ground",
+                     tags, _CODE)
+    assembly = (ctx.plan.library.resolve_assembly(slab.assembly) if slab.assembly else None)
+    index = assembly.structure_index() if assembly is not None else None
+    if index is None:
+        return _unknown(_CID, f"{ref} names no assembly, so the gas-permeable layer {riser.tag}'s "
+                              "tee stands in is not shown (subpart 3)", tags, _CODE)
+    under = assembly.layers[index + 1:]
+    course = next((i for i, layer in enumerate(under) if layer.thickness >= _GAS_COURSE
+                   and layer.function is not LayerFunction.INSULATION), None)
+    if course is None:
+        return _fail(_CID, f"{ref} has no {_GAS_COURSE.inches:.0f}\" gas-permeable course under it "
+                           f"for {riser.tag}'s tee (1303.2401, subpart 3)", tags, _CODE)
+    if not any(layer.function is LayerFunction.MEMBRANE for layer in under[:course]):
+        return _fail(_CID, f"{ref} has no membrane over its gas-permeable course (subpart 2)",
+                     tags, _CODE)
+    if not Polygon(slab.outline).covers(Point(riser.chase_position.xy_m)):
+        return _fail(_CID, f"{riser.tag} rises outside {ref}, the slab its tee is said to be under",
+                     tags, _CODE)
+    bottom = slab.z0_m - sum(layer.thickness.meters for layer in under[:course + 1])
+    start = riser.start_elevation.meters
+    if not bottom - 1e-3 <= start <= slab.z0_m + 1e-3:
+        return _fail(_CID, f"{riser.tag} starts at {_ftin(start)}, outside the courses under "
+                           f"{ref} ({_ftin(bottom)} to {_ftin(slab.z0_m)}) that hold its tee",
+                     tags, _CODE)
+    return _pass(_CID, f"{riser.tag} starts at a tee in the {under[course].thickness.inches:.0f}\" "
+                       f"gas-permeable course under {ref}, below the membrane (subpart 3; its "
+                       "10 ft of perforated pipe is verified in the field)", _CODE)
 
 
 def interior_tile_feeders(ctx: CheckContext, sump: Sump) -> list[str]:

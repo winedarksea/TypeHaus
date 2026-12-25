@@ -8,6 +8,7 @@ from _helpers import check_context
 
 from typehaus.checks.building_science.energy_load import estimate_block_load
 from typehaus.checks.code.mn_residential.alarms import alarm_on_every_storey
+from typehaus.checks.code.mn_residential.radon import radon_control_system
 from typehaus.checks.structural.footing_size import footing_size
 from typehaus.checks.structural.uplift_path import _stack_and_sill_links
 from typehaus.findings import Result
@@ -21,10 +22,12 @@ from typehaus.model import (
     PlanModel,
     Room,
     Slab,
+    VentRun,
     ft,
     inch,
     pt,
 )
+from typehaus.model.enums import PipeSystem
 from typehaus.preferences import Preferences
 from typehaus.resolve.foundation_storeys import foundation_only_storeys
 
@@ -104,3 +107,21 @@ def test_the_slab_states_its_edge_insulation_and_gets_an_edge_loss():
         assert "slab_on_grade_edge" in {c.kind for c in told.components}
         assert not any("SL-1" in gap for gap in told.unknown_inputs)
     assert any("Slab.edge_insulation_r" in gap for gap in unstated.unknown_inputs)
+
+
+@pytest.mark.parametrize(("riser", "expected"), [
+    ({}, Result.PASS),
+    ({"tee_under_slab": None}, Result.UNKNOWN),            # no collection point is named
+    ({"start_elevation": ft(1)}, Result.FAIL),             # starts over the floor
+    ({"chase_position": pt(ft(30), ft(5))}, Result.FAIL),  # and beside the house
+    ({"tee_under_slab": "FT-1"}, Result.FAIL),
+])
+def test_a_radon_riser_may_start_at_a_tee_under_the_slab(riser, expected):
+    """MN 1303.2402 subp. 3: a house on a slab needs no sump."""
+    vent = VentRun(**{"uid": "VR00000001", "tag": "VR-1", "systems": (PipeSystem.RADON,),
+                      "diameter": inch(3), "chase_position": pt(ft(10), ft(7)),
+                      "start_elevation": inch(-8), "exit_elevation": ft(20),
+                      "exit_offset": pt(ft(0), ft(0)), "tee_under_slab": "SL-1", **riser})
+    found = radon_control_system(check_context(slab_house(vent)))
+    assert found[0].result is expected, found[0].message
+    assert "slab" in found[0].message or "SL-1" in found[0].message

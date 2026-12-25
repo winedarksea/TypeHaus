@@ -90,7 +90,8 @@ walls, doors, windows, fixtures and hardware come from `packages/engine/src/type
 Draw the frost walls (`FoundationWall`) and strips (`Footing`) either on `main`, with the walls' tops at
 the floor, or on a storey of their own below it. Both grade the same: a storey holding only
 foundation walls under 6'-8" is not counted as a floor. The floor is a `Slab` with `kind="pour"` on
-`main`.
+`main`. State its `edge_insulation_r` (0 for none), which the heating load needs. With no radon sump,
+the radon `VentRun` starts in the stone under the slab and names it in `tee_under_slab`.
 
 ## 5. Preferences
 
