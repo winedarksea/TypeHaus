@@ -83,8 +83,8 @@ for _dep in ("ifcopenshell", "pyproj"):
 for _sub in ("ifcopenshell.api", "ifcopenshell.guid"):
     sys.modules.setdefault(_sub, sys.modules["ifcopenshell"])
 
-# U9: the offline PWA now *edits* plan source too, via the pure-Python (ast) writeback backend
-# — no libcst. Selecting it before typehaus.source is imported means every mutation entry point
+# The offline edit path (dormant: the editor is view-only offline) writes plan source through the
+# pure-Python (ast) writeback backend, no libcst. Selecting it before typehaus.source is imported means every mutation entry point
 # (writeback, coordinator read helpers, import sync) routes to the libcst-free path. The libcst
 # stub above still lets the modules import; the py backend never calls into it.
 os.environ["TYPEHAUS_WRITEBACK"] = "py"

@@ -1,14 +1,14 @@
 import { bootMark } from "./bootMarks";
 import { decodeModel } from "./decodeModel";
 import type { EngineeringCalculations } from "./engineeringTypes";
-// The offline EngineClient (editing added in U9). Runs the engine in a pyodide Web
-// Worker; no server, no network after first load. Read/compute is fully supported — getModel
-// (findings ride on it), build, getArtifact("glb"). Editing (patchPlan/undo/redo) is served in-browser by
-// the pure-Python, libcst-free writeback backend, so the PWA is a real editor offline. Macros
-// (generative params/ logic) stay local-serve features. IFC export live-loads the packaged
-// extension tarball client-side (V6); until an ifcopenshell-wasm wheel is bundled it still
-// surfaces a clear "requires local install" degradation. This is the second implementation of
-// the same interface HttpEngineClient satisfies.
+// The offline EngineClient. Runs the engine in a pyodide Web Worker; no server, no network
+// after first load. The editor is view-only here: `canEnterEdit` (state/editMode.ts) is false
+// offline, so patchPlan/undo/redo are a dormant path, kept for when offline editing returns.
+// It folds ops through the pure-Python, libcst-free writeback backend into the in-tab files.
+// Macros (generative params/ logic) stay local-serve features. IFC export live-loads the
+// packaged extension tarball client-side (V6); until an ifcopenshell-wasm wheel is bundled it
+// still surfaces a clear "requires local install" degradation. This is the second
+// implementation of the same interface HttpEngineClient satisfies.
 
 import type { Model, RebarPayload } from "../model/types";
 import PyodideWorker from "./pyodide/worker?worker";

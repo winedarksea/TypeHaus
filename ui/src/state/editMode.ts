@@ -24,8 +24,8 @@ type EditInputs = Pick<StoreState, "editing"> & EngineInputs;
 export const EDIT_NEEDS_LOCAL = "Editing needs the local install: type-haus.com/#install";
 
 /**
- * Writes need the server (the in-browser engine journals nothing back to source) and a house
- * that builds: a broken one shows its last good model, which no longer matches the source.
+ * Writes need the server (the in-browser engine's edit path is dormant: it would reach only the
+ * tab's own files) and a house that builds: a broken one shows its last good model, which no longer matches the source.
  */
 export function canEnterEdit(state: EngineInputs): boolean {
   return !state.offline && state.engineReady && !state.buildFailure;
