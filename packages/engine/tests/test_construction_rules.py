@@ -346,8 +346,8 @@ def test_an_unscoped_ceiling_channel_rule_needs_an_authored_deck_outline(catlin_
 def test_the_sill_seal_picks_its_product_from_the_wall(catlin_model) -> None:
     """Peel-and-stick where the plate joint crosses the air barrier, plain foam elsewhere.
 
-    The predicate is a ``cladding`` layer on the framed wall's assembly — a weather skin
-    means an envelope wall means the sill is where the air barrier lands on the foundation.
+    The predicate is ``partition.faces_weather`` on the framed wall's assembly: an envelope
+    wall's sill is where the air barrier lands on the foundation.
     It is read off the *assembly* rather than the resolved members because sills resolve
     before framing (``takeoff/anchors._is_exterior_framed_wall`` asks the same question of a
     wall that has already been framed, and cannot be used here).

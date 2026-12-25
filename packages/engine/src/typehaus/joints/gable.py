@@ -45,6 +45,7 @@ from typehaus.planmath import point_in_ring
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.geometry_walls import wall_top_at
 from typehaus.resolve.model import ResolvedModel
+from typehaus.resolve.partition import faces_weather
 
 
 @dataclass(frozen=True)
@@ -87,8 +88,8 @@ class GableEnd:
 
 def _is_exterior_framed_wall(wall) -> bool:
     """A wall with a weather skin *and* studs. Same test ``stud_plate_tie_rows`` applies."""
-    return (any(layer.function == "cladding" for layer in wall.layers)
-            and any(member.category in ("stud", "king", "corner") for member in wall.members))
+    return faces_weather(wall) and any(
+        m.category in ("stud", "king", "corner") for m in wall.members)
 
 
 def _seated_gable_truss(roof, wall, along) -> str | None:

@@ -62,7 +62,10 @@ def site_setback(ctx: CheckContext) -> list[Finding]:
     site = ctx.plan.project.site
     parcel = [p.xy_m for p in site.parcel]
     if len(parcel) < 3 or not site.setbacks:
-        return [_unknown("code.site_setback", "site setbacks not modeled")]
+        missing = " and ".join([*(["Site.parcel"] if len(parcel) < 3 else []),
+                                *(["Site.setbacks"] if not site.setbacks else [])])
+        return [_unknown("code.site_setback", f"{missing} not stated: the zoning district's yards "
+                         "and the lot line each is measured from, a SetbackSpec per edge")]
     if not ctx.model.walls:
         return [_unknown("code.site_setback", "no wall is drawn to measure a setback to")]
 

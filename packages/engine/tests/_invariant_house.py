@@ -54,11 +54,11 @@ def _at(node: str, offset) -> OpeningPosition:
 
 def _gapped():
     base = catalog.HOUSE_WALL_2X6_WITH_ZIPR
-    stud, sheathing, furring, cladding = base.layers
     gap = Layer(name="vent-gap", material_ref="air-barrier", thickness=inch(0.5),
                 function=LayerFunction.AIRGAP)
-    return base.model_copy(update={"tag": GAPPED,
-                                   "layers": (stud, sheathing, gap, furring, cladding)})
+    behind = [layer.name for layer in base.layers].index("furring")
+    return base.model_copy(update={"tag": GAPPED, "layers": (
+        *base.layers[:behind], gap, *base.layers[behind:])})
 
 
 def invariant_library():

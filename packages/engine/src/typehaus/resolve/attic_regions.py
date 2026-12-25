@@ -100,7 +100,7 @@ def rafter_attics(model: ResolvedModel, storey: str,
         board = Polygon(ceiling.outline)
         if ceiling.z1_m is not None:
             flats.append((board, ceiling.z1_m))
-        elif (capped := _capped_flat(model, ceiling, roofs)) is not None:
+        elif (capped := capped_flat(model, ceiling, roofs)) is not None:
             flats.append((intersection(board, capped[0]), capped[1]))
     flats = [(board, z) for board, z in flats if not board.is_empty]
     out = []
@@ -112,7 +112,7 @@ def rafter_attics(model: ResolvedModel, storey: str,
     return out
 
 
-def _capped_flat(model: ResolvedModel, ceiling: Any,
+def capped_flat(model: ResolvedModel, ceiling: Any,
                  roofs: list[ResolvedRoof]) -> tuple[Any, float] | None:
     """``(where the flat hangs, its framing's bottom)`` under a ``flat_at`` cap, else None."""
     follows = getattr(model.plan.by_tag(ceiling.room_ref), "ceiling", None)
@@ -127,27 +127,34 @@ def _capped_flat(model: ResolvedModel, ceiling: Any,
     return roof_headroom_region(roof, face, depth), face + lining
 
 
-def flat_assembly_areas_m2(model: ResolvedModel) -> dict[str, float]:
-    """``FollowRoof.flat_assembly`` -> plan area its fill covers, closed over the partitions.
+def flat_pieces(model: ResolvedModel) -> dict[tuple[str, str, str], list[Any]]:
+    """``(FollowRoof.flat_assembly, storey, roof)`` -> the plan its fill covers, closed over the
+    partitions.
 
     A truss roof whose own assembly fills its bottom chords is left out: that fill is the one
     over the flat.
     """
-    boards: dict[tuple[str, str], list[Any]] = {}
+    boards: dict[tuple[str, str, str], list[Any]] = {}
     for ceiling in model.ceilings:
         follows = getattr(model.plan.by_tag(ceiling.room_ref), "ceiling", None)
         ref = getattr(follows, "flat_assembly", None)
-        capped = _capped_flat(model, ceiling, model.roofs) if ref else None
+        capped = capped_flat(model, ceiling, model.roofs) if ref else None
         if capped is None:
             continue
         roof = next(r for r in model.roofs if r.tag == follows.roof_ref)
         if roof_is_trussed(model, roof) and truss_fills(model, roof):
             continue
-        boards.setdefault((ref, ceiling.storey), []).append(
+        boards.setdefault((ref, ceiling.storey, roof.tag), []).append(
             intersection(Polygon(ceiling.outline), capped[0]))
+    return {key: [part for part, _ in _connected(faces, model.roofs)]
+            for key, faces in boards.items()}
+
+
+def flat_assembly_areas_m2(model: ResolvedModel) -> dict[str, float]:
+    """``FollowRoof.flat_assembly`` -> plan area its fill covers."""
     areas: dict[str, float] = {}
-    for (ref, _storey), faces in boards.items():
-        areas[ref] = areas.get(ref, 0.0) + sum(p.area for p, _ in _connected(faces, model.roofs))
+    for (ref, _storey, _roof), parts in flat_pieces(model).items():
+        areas[ref] = areas.get(ref, 0.0) + sum(part.area for part in parts)
     return areas
 
 

@@ -256,8 +256,10 @@ def hung_connections(model: ResolvedModel, rules: HangerDetectionRules) -> list:
                 seat_z_m=bottom_z,
                 slope_radians=math.atan2(other_bottom_z - bottom_z, run)))
     from typehaus.joints.column_hung import column_hung_connections
+    from typehaus.joints.roof_opening import roof_opening_hung_connections
 
-    return found + column_hung_connections(model, rules)
+    return (found + column_hung_connections(model, rules)
+            + roof_opening_hung_connections(model, rules))
 
 
 def _head_end(member) -> int:

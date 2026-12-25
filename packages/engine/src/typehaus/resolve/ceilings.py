@@ -420,7 +420,8 @@ def truss_ceiling_z_m(model: ResolvedModel, storey_tag: str, room: Any,
 
 def _no_deck_stack(model: ResolvedModel, storey_tag: str, room: Any,
                    face: Polygon) -> tuple[Stack, float | None]:
-    """The stack for a room with nothing decked over it — its own roof's lining, or none.
+    """The stack for a room with nothing decked over it — its own roof's lining, its flat's
+    (``FollowRoof.flat_assembly``) under a roof that has none, or none.
 
     The elevation is None only for a room following a sloped roof; a room ceilinged flat on
     a truss bottom chord still resolves the storey's own ceiling-height convention, which is
@@ -433,6 +434,10 @@ def _no_deck_stack(model: ResolvedModel, storey_tag: str, room: Any,
     assembly = plan.library.resolve_assembly(roof.assembly)
     default_lining = assembly.default_lining if assembly is not None else ()
     layers = tuple(room.ceiling_lining or default_lining)
+    if not layers and (flat := getattr(room.ceiling, "flat_assembly", None)):
+        # A cold roof lines nothing: the ceiling is its flat's own.
+        carried = plan.library.resolve_assembly(flat)
+        layers = tuple(carried.default_lining) if carried is not None else ()
     if not layers:
         return (), None
     if isinstance(room.ceiling, FollowRoof):

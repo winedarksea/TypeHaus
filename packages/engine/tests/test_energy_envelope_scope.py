@@ -450,13 +450,22 @@ def test_a_house_with_no_conditioned_room_says_so() -> None:
     zero, and the gaps are NAMED — an empty envelope must not read as a tight one."""
     from _helpers import HOUSES
 
+    from typehaus.quantities import degF
     from typehaus.resolve import resolve
     from typehaus.source import load_plan
 
     result = load_plan(HOUSES / "empty")
     assert result.plan is not None
+    # The template leaves the design temperatures to the lot, and that is the one gap named.
     model, _ = resolve(result.plan)
-    report = estimate_block_load(model, Preferences(ach50=1.0, window_u=0.25))
+    prefs = Preferences(ach50=1.0, window_u=0.25)
+    assert estimate_block_load(model, prefs).unknown_inputs == ("Site design temperatures",)
+    project = result.plan.project
+    site = project.site.model_copy(update={"design_temp_heating": degF(-15),
+                                           "design_temp_cooling": degF(90)})
+    model, _ = resolve(result.plan.model_copy(
+        update={"project": project.model_copy(update={"site": site})}))
+    report = estimate_block_load(model, prefs)
     assert report.heating_load_btu_per_hour == 0.0
     assert report.cooling_load_btu_per_hour == 0.0
     assert all(c.ua_btu_per_hour_f == 0.0 for c in report.components)

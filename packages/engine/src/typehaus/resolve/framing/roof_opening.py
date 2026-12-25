@@ -2,8 +2,9 @@
 
 The host's rafters through the hole are cut: a stub stays at the eave (the lookout the front
 wall carries) and a tail rafter runs from the header to the ridge. Each side takes trimmers
-and the top a header, doubled past a 4 ft header span. No hanger, framing anchor or ledger
-is derived, so the check FAILs a header past 6 ft or a tail past 12 ft. The dormer's own
+and the top a header, doubled past a 4 ft header span; one past 6 ft hangs
+(``joints/roof_opening.py``). No tail anchor or ledger is derived, so the check FAILs a tail
+past 12 ft. The dormer's own
 rafters stop at the host plane (valley jacks), the valley set lies on the host deck along
 each valley, and the dormer's ceiling joists bear on the cheek plates as its ties (decision
 10). ``structural.roof_opening_framing`` grades the members framed here. An ``overframed``
@@ -89,15 +90,20 @@ def _frame_host(roof: ResolvedRoof, dormer: str) -> tuple[ResolvedRoof, RoofOpen
     zone = (s_lo - plies * width, s_hi + plies * width)
     # a common, not the gable-end rafter a rake ladder drops
     template = max(rafters, key=lambda m: (m.z1_m, -abs(m.p0[station_ax] - s_lo)))
+    plumb = template.z1_m - template.z0_m
+    # The header runs along the hole's upslope edge, its plies stepping toward the ridge.
+    up = 1.0 if template.p1[span_ax] > template.p0[span_ax] else -1.0  # p0 is the eave
+    low_edge, high_edge = (a_lo, a_hi) if up > 0 else (a_hi, a_lo)
+    header_back = high_edge + up * plies * width
+    under_hole = plane.z_at(*_point(station_ax, s_lo, low_edge)) - plumb
     kept, cut, tails = [], [], []
-    header_back = a_hi + plies * width
     for member in roof.members:
         station = member.p0[station_ax]
         if member.category == "joist" and s_lo - width < station < s_hi + width:
-            trimmed = _cut(member, span_ax, header_back, None) if member.p0[span_ax] < a_hi \
-                else member
-            if trimmed is not None:
-                kept.append(trimmed)
+            if member.z1_m > under_hole:  # a joist wholly under the hole runs through
+                member = _upslope_of(member, span_ax, header_back, up)
+            if member is not None:
+                kept.append(member)
             continue
         if member not in rafters or not (zone[0] - width / 2 < station < zone[1] + width / 2):
             if not (_inside(member, station_ax, span_ax, (s_lo, s_hi), (a_lo, a_hi))):
@@ -106,12 +112,8 @@ def _frame_host(roof: ResolvedRoof, dormer: str) -> tuple[ResolvedRoof, RoofOpen
                     kept.append(member)
             continue
         if s_lo < station < s_hi:  # through the hole: an eave stub and a tail
-            if member.p0[span_ax] < a_lo:  # p0 is the eave
-                stub = _cut(member, span_ax, None, a_lo)
-                tail = _cut(member, span_ax, a_hi + plies * width, None)
-            else:
-                stub = _cut(member, span_ax, None, a_hi)
-                tail = _cut(member, span_ax, a_lo - plies * width, None)
+            stub = _cut(member, span_ax, None, low_edge)
+            tail = _cut(member, span_ax, header_back, None)
             if stub is not None:  # carried by the front wall: no ridge end
                 stub = replace(stub, connection="roof-opening:lookout")
             if tail is not None:  # its own stick: the pick contract needs a unique uid
@@ -131,9 +133,8 @@ def _frame_host(roof: ResolvedRoof, dormer: str) -> tuple[ResolvedRoof, RoofOpen
                 connection="roof-opening:trimmer"))
     headers = []
     for ply in range(plies):
-        a = a_hi + width / 2 + ply * width
+        a = high_edge + up * (width / 2 + ply * width)
         top = plane.z_at(*_point(station_ax, s_lo, a))
-        plumb = template.z1_m - template.z0_m
         headers.append(FramedMember(
             roof.uid, f"opening-{dormer}-header-{ply}", "header", template.profile,
             _point(station_ax, s_lo, a), _point(station_ax, s_hi, a), top - plumb, top,
@@ -176,6 +177,14 @@ def _at_station(member: FramedMember, station_ax: int, station: float) -> Framed
     def move(p):
         return (station, p[1]) if station_ax == 0 else (p[0], station)
     return replace(member, p0=move(member.p0), p1=move(member.p1))
+
+
+def _upslope_of(member: FramedMember, span_ax: int, a: float, up: float) -> FramedMember | None:
+    """The piece of a joist on the ridge side of span coordinate ``a``, however it is drawn."""
+    if up * (member.p0[span_ax] - a) >= 0 and up * (member.p1[span_ax] - a) >= 0:
+        return member
+    return (_cut(member, span_ax, a, None) if up * (member.p1[span_ax] - member.p0[span_ax]) > 0
+            else _cut(member, span_ax, None, a))
 
 
 def _cut(member: FramedMember, span_ax: int, start: float | None,

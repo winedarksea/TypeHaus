@@ -159,6 +159,33 @@ def anchored_wythes(model: Any) -> list[Any]:
     return sorted((w for w in model.walls if is_anchored_wythe(model, w)), key=lambda w: w.tag)
 
 
+def wall_it_stands_in(model: Any, wythe: Any) -> str | None:
+    """The framed wall whose studs this wythe's brick runs along inside. Outdoors is the left of
+    an open run, so a wythe drawn end for end lands indoors of its line."""
+    brick = Polygon(next(ly for ly in wythe.layers
+                         if ly.function == "structure" and ly.polygon).polygon)
+    (ax, ay), (bx, by) = wythe.axis
+    for wall in model.walls:
+        (cx, cy), (dx, dy) = wall.axis
+        dot = (bx - ax) * (dx - cx) + (by - ay) * (dy - cy)
+        if (wall.tag == wythe.tag or not wall.members
+                or min(wall.z1_m, wythe.z1_m) <= max(wall.z0_m, wythe.z0_m)
+                or abs(dot) < _PARALLEL * math.hypot(bx - ax, by - ay) * math.hypot(
+                    dx - cx, dy - cy)):
+            continue
+        for layer in wall.layers:
+            if layer.function == "structure" and not layer.is_cavity and layer.polygon:
+                studs = Polygon(layer.polygon)
+                if brick.intersection(studs).area > 0.1 * min(brick.area, studs.area):
+                    return wall.tag
+    return None
+
+
+#: What to do about a wythe that ``wall_it_stands_in`` finds.
+TURN_IT_ROUND = ("swap the wythe's start_node and end_node: outdoors is the left of its run "
+                 "(docs/authoring-traps.md)")
+
+
 def measure(model: Any, wythe: Any) -> WytheReach | None:
     """The wythe's tie reach and airspace, or ``None`` with nothing behind it to measure."""
     (ax, ay), (bx, by) = wythe.axis

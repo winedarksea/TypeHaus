@@ -31,6 +31,7 @@ from typehaus.model.floors import FloorSystem
 from typehaus.resolve.construction_ceiling import _room_clear_face, _room_storey
 from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.model import ResolvedConstructionReturn, ResolvedModel, ResolvedWall
+from typehaus.resolve.partition import faces_weather
 from typehaus.resolve.room_walls import bounding_walls
 
 # A floor band whose near face is within this of a wall's own base or top is a band that wall
@@ -56,7 +57,7 @@ def _weather_exposed(wall: ResolvedWall) -> bool:
     against, so foaming it would be a takeoff that invents work. Same test
     ``rim_band_air_seal`` applies before drawing anything.
     """
-    return any(layer.function == "cladding" for layer in wall.layers)
+    return faces_weather(wall)
 
 
 def _plan_floor_bands(model: ResolvedModel) -> list[tuple[FloorSystem, float, float]]:

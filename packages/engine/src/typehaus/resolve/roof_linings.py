@@ -11,7 +11,8 @@ the layer stacks while the viewer showed bare joists. This stage draws them.
   the heel, out to the plate's inside face, is the air-control fill solid.
 - **Sloped ceiling**: one ``ceiling`` solid per ``FollowRoof`` ceiling and per face no Room
   claims under the roof's ``default_lining`` (what ``takeoff/ceiling_areas.py`` bills), its
-  top on the rafter soffit, as deep as its boards plumb, folded at the ridge.
+  top on the rafter soffit, as deep as its boards plumb, folded at the ridge, and level under
+  its ceiling joists where ``FollowRoof.flat_at`` caps it.
 
 All ``derived``: billed off the stacks already, and the section cuts the roof's own bands.
 A truss roof's flat ceiling and attic fill are ``resolve/ceilings.py``'s.
@@ -27,6 +28,7 @@ from shapely.geometry import Polygon, box
 
 from typehaus.model.enums import ControlLayer
 from typehaus.model.refs import FollowRoof
+from typehaus.resolve.attic_regions import capped_flat
 from typehaus.resolve.ceiling_over import (
     ceiling_decks_over,
     finish_layer,
@@ -299,26 +301,31 @@ SLOPED_CEILING_CATEGORY = "ceiling"
 def _sloped_ceilings(model: ResolvedModel, roof: ResolvedRoof) -> list[ResolvedSolid]:
     plan = model.plan
     coatings = coating_tags(plan.library)
-    pieces = []  # (uid, tag, storey, polygon, layers)
+    pieces = []  # (uid, tag, storey, polygon, layers, (flat plan, its framing's bottom) | None)
     for ceiling in model.ceilings:
         room = plan.by_tag(ceiling.room_ref)
         if ceiling.z0_m is None and isinstance(getattr(room, "ceiling", None), FollowRoof) \
                 and room.ceiling.roof_ref == roof.tag and len(ceiling.outline) >= 3:
             pieces.append((ceiling.uid, ceiling.tag, ceiling.storey, Polygon(ceiling.outline),
-                           ceiling.layers))
+                           ceiling.layers, capped_flat(model, ceiling, [roof])))
     pieces += _unroomed(model, roof)
     soffit = _soffit(model, roof)
     plumb = roof_slope_factor(roof)
     solids = []
-    for uid, tag, storey, polygon, layers in pieces:
+    for uid, tag, storey, polygon, layers, flat in pieces:
         boards = tuple(layer for layer in layers if layer.material_ref not in coatings)
         deep = sum(layer_depth_m(plan.library, layer) for layer in boards) * plumb
         finish = finish_layer(boards)
         if deep <= _EPS or finish is None:
             continue
+        level = intersection(polygon, flat[0]) if flat is not None else Polygon()
         sheets = [polygon_sheet([list(part.exterior.coords)[:-1]],
                                 lambda x, y: (x, y, soffit(x, y)), (0.0, 0.0, -deep))
-                  for half in _halves(roof, polygon) for part in _simple(half)]
+                  for half in _halves(roof, difference(polygon, level) if flat else polygon)
+                  for part in _simple(half)]
+        sheets += [polygon_sheet([list(part.exterior.coords)[:-1]],
+                                 lambda x, y, z=flat[1]: (x, y, z), (0.0, 0.0, -deep / plumb))
+                   for part in (_simple(level) if flat else ())]
         if sheets:
             solids.append(_solid(uid, tag, storey, SLOPED_CEILING_CATEGORY, combine_sheets(sheets),
                                  finish.material_ref, roof.tag))
@@ -342,14 +349,14 @@ def _unroomed(model: ResolvedModel, roof: ResolvedRoof) -> list:
     for index, face in enumerate(faces, start=1):
         for nth, part in enumerate(_simple(difference(face, mass)), start=1):
             out.append((f"{roof.uid}-ceiling-{index}-{nth}", f"CEIL-{roof.tag}-{index}-{nth}",
-                        roof.storey, part, tuple(assembly.default_lining)))
+                        roof.storey, part, tuple(assembly.default_lining), None))
     return out
 
 
 def _halves(roof: ResolvedRoof, polygon: Polygon) -> list:
     """``polygon`` cut at the ridge, so each piece lies on one plane."""
     ridge = roof_ridge_coordinate(roof)
-    if ridge is None:
+    if ridge is None or polygon.is_empty:
         return [polygon]
     minx, miny, maxx, maxy = polygon.bounds
     if roof.ridge_direction == "x":

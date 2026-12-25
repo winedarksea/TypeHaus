@@ -52,6 +52,14 @@ def is_veneer(plan, asm: Assembly) -> bool:
         or (function is LayerFunction.FINISH and on_the_masonry(i)) for i, function in others)
 
 
+def is_brick_facing(plan, asm: Assembly | None) -> bool:
+    """A veneer that is a wall of its own: the frame it faces is another wall, so it sets no
+    floor's extent, no building's width and no structure of its own."""
+    return asm is not None and is_veneer(plan, asm) and all(
+        _bears_as_masonry(plan, layer) for layer in asm.layers
+        if layer.function is LayerFunction.STRUCTURE)
+
+
 def takes_sill(plan, asm: Assembly) -> bool:
     """Does framing over this wall land on a sill plate: a pour, or block that is no veneer?"""
     return _is_concrete(plan, asm) or (

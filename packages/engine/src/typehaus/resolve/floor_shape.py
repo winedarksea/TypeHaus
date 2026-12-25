@@ -9,12 +9,21 @@ from __future__ import annotations
 from shapely.geometry import LineString, Polygon, box
 
 from typehaus.findings import Finding, Result, Severity
+from typehaus.resolve.construction_assemblies import is_brick_facing
 from typehaus.resolve.floor_bearing_refs import _bearing_axis
 from typehaus.resolve.overlay import difference, union_all
 
 _SQ_FT = 0.3048 ** 2
 _JOIN_M = 0.01  # closes the hairline between two walls' layers at a corner
 _BESIDE_M = 0.6  # more than any wall's thickness: a bearing line this near a loop bounds it
+
+
+def storey_points(plan, walls, storey: str | None) -> list[tuple[float, float]]:
+    """The ends of every wall that bounds ``storey``'s deck: what a floor with no ``outline``
+    fills. A brick veneer stands outside the frame and is left out."""
+    return [p for wall in walls if wall.storey == storey
+            and not is_brick_facing(plan, plan.library.resolve_assembly(wall.assembly))
+            for p in wall.axis]
 
 
 def shape_findings(model, system, storey: str, along_x: bool, bearings: tuple[float, float],

@@ -1,9 +1,10 @@
 """A dormer: a small roof standing on walls that rise through a host roof (decision #160).
 
 The dormer's own ``Roof`` bears on its two ``cheek_walls``; its ``front_wall`` is the gable
-under it. Nothing about the junction is authored: ``resolve/roof_intersection.py`` cuts the
-host roof's plane where the dormer stands, clips the dormer's planes behind its valleys, and
-derives the valley, step-flashing and apron lines from plane and wall geometry.
+under it. A dormer's roof is a gable; a shed one is refused, since nothing frames it. The
+junction is not authored: ``resolve/roof_intersection.py`` cuts the host roof's plane where the
+dormer stands, clips the dormer's planes behind its valleys, and derives the valley,
+step-flashing and apron lines from plane and wall geometry.
 
 ``framing`` says how it is built. ``cut_in`` (rafter host) frames an R802.9 opening: the host
 rafters are cut, headed and trimmed. ``overframed`` sits the dormer on the host's deck, the

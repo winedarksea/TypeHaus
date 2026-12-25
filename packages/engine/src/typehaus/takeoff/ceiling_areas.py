@@ -18,9 +18,10 @@ from shapely.geometry import Polygon
 from typehaus.model.assembly import Layer
 from typehaus.model.refs import FollowRoof
 from typehaus.model.spatial import Roof
+from typehaus.resolve.attic_regions import capped_flat
 from typehaus.resolve.ceiling_over import ceiling_decks_over, ceiling_regions, room_roof_over
 from typehaus.resolve.model import ResolvedModel, ResolvedRoof
-from typehaus.resolve.overlay import difference
+from typehaus.resolve.overlay import difference, intersection
 from typehaus.resolve.roof_geometry import roof_is_trussed
 from typehaus.resolve.rooms import room_faces
 from typehaus.resolve.wall_faces import storey_wall_mass
@@ -85,11 +86,14 @@ def _slope(model: ResolvedModel, roof: ResolvedRoof | None) -> float:
 
 
 def ceiling_area_m2(model: ResolvedModel, ceiling) -> float:
-    """The ceiling's face: its plan outline, sloped where it follows a rafter roof."""
+    """The ceiling's face: its plan outline, sloped where it follows a rafter roof and level
+    where ``flat_at`` caps it."""
     area = abs(Polygon(ceiling.outline).area)
     room = model.plan.by_tag(ceiling.room_ref)
     if not isinstance(getattr(room, "ceiling", None), FollowRoof):
         return area
     source = room_roof_over(model, ceiling.storey, room, Polygon(ceiling.outline))
     roof = next((r for r in model.roofs if source is not None and r.tag == source.tag), None)
-    return area * _slope(model, roof)
+    flat = capped_flat(model, ceiling, model.roofs)
+    level = 0.0 if flat is None else intersection(Polygon(ceiling.outline), flat[0]).area
+    return (area - level) * _slope(model, roof) + level

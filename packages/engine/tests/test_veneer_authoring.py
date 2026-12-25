@@ -3,12 +3,23 @@
 from __future__ import annotations
 
 import pytest
-from _box_plan import STUD_WALL, WOOD, box_library, box_plan, box_project, box_roof, box_storey
+from _box_plan import (
+    STUD_WALL,
+    WOOD,
+    box_library,
+    box_plan,
+    box_project,
+    box_roof,
+    box_shell,
+    box_storey,
+    resolved,
+)
 from _helpers import check_context
 
 from typehaus import library as lib
 from typehaus import veneer_ties
 from typehaus.checks.integrity.transition_binding import condition_coverage
+from typehaus.checks.structural.masonry_interference import member_in_masonry
 from typehaus.checks.structural.masonry_joint import masonry_movement_joint
 from typehaus.checks.structural.siding import siding_attachment
 from typehaus.checks.structural.veneer_bed import veneer_bed_bearing
@@ -26,6 +37,8 @@ from typehaus.model import (
     LayerFunction,
     Material,
     Node,
+    Occupancy,
+    Room,
     RoughOpening,
     Wall,
     face,
@@ -34,9 +47,14 @@ from typehaus.model import (
     inch,
     pt,
 )
+from typehaus.resolve.conditioned_area import conditioned_floor_area
+from typehaus.resolve.floor_shape import storey_points
 
 STONE = Material(tag="split-face-stone", name="Split-face stone", mineral_body="masonry")
 BRICK = next(m for m in lib.ALL_MATERIALS if m.tag == "brick")
+#: The ZIP-R face of the box's backing wall, centred on its axis: half of 5/8" gypsum, 0.01"
+#: retarder, 5 1/2" studs and 1 1/2" ZIP-R.
+_FOAM_IN = -(0.625 + 0.01 + 5.5 + 1.5) / 2
 AIR = Layer(name="air", material_ref="air", thickness=inch(1), function=LayerFunction.AIRGAP)
 
 
@@ -91,7 +109,7 @@ def _ordinary_front(crawl, *, base=0.0):
     wythe = Wall(uid="WV00000001", tag="W-BRICK", start_node="N-V0", end_node="N-V1",
                  assembly="BRICK_VENEER_4", alignment=face("air-gap-int"), top=ft(8),
                  base_elevation=ft(base))
-    plan = box_plan(*_line("V", -3.8125, 19, 1), wythe, lib.VENEER_TIE_HB_213_2X,
+    plan = box_plan(*_line("V", _FOAM_IN, 19, 1), wythe, lib.VENEER_TIE_HB_213_2X,
                     box_roof(assembly="HOUSE_ROOF"), library=library,
                     project=box_project(design_wind_speed_mph=115.0, wind_exposure="B",
                                         risk_category="II"),
@@ -154,7 +172,7 @@ def test_the_library_brick_front_takes_its_ties_and_its_detail() -> None:
                           assemblies=(lib.HOUSE_WALL_2X6_ZIPR_VENEER_BACKING, lib.BRICK_VENEER_4,
                                       lib.HOUSE_ROOF))
     project = box_project(design_wind_speed_mph=115.0, wind_exposure="B", risk_category="II")
-    foam = inch(-3.8125)     # the ZIP-R face of the box wall, centred on its axis
+    foam = inch(_FOAM_IN)
     nodes = [Node(uid=f"NV0000000{i}", tag=f"N-V{i}", position=pt(x, foam), open_end=True)
              for i, x in enumerate((ft(19), ft(1)))]
     wythe = Wall(uid="WV00000001", tag="W-BRICK", start_node="N-V0", end_node="N-V1",
@@ -176,7 +194,7 @@ def test_a_brick_corner_on_its_foundation_is_bound_to_the_library_details() -> N
     library = box_library(materials=lib.ALL_MATERIALS, transitions=GENERIC_TRANSITIONS,
                           assemblies=(lib.HOUSE_WALL_2X6_ZIPR_VENEER_BACKING, lib.BRICK_VENEER_4,
                                       lib.FOUNDATION_WALL_12_INT))
-    foam = inch(-3.8125)
+    foam = inch(_FOAM_IN)
     corner = (pt(ft(19), foam), pt(foam, foam), pt(foam, ft(13)))
 
     def run(key, kind, assembly, **fields):
@@ -201,3 +219,75 @@ def test_a_brick_corner_on_its_foundation_is_bound_to_the_library_details() -> N
     assert condition_coverage(ctx) == []
     for detail in derive_detail_slices(ctx.model):
         assert build_detail(ctx.model, detail)[0].nodes
+
+
+def test_brick_past_the_corners_does_not_widen_the_floor() -> None:
+    """A floor with no ``outline`` fills the frame; the wythe running 4" past each side does not
+    count, in the joist field or in the width a header or footing table is read at."""
+    library = box_library(materials=lib.ALL_MATERIALS,
+                          assemblies=(lib.HOUSE_WALL_2X6_ZIPR_VENEER_BACKING, lib.BRICK_VENEER_4))
+    wythe = Wall(uid="WV00000001", tag="W-BRICK", start_node="N-V0", end_node="N-V1",
+                 assembly="BRICK_VENEER_4", alignment=face("air-gap-int"), top=ft(8))
+    model = resolved(box_plan(*_line("V", _FOAM_IN, 20 + 1 / 3, -1 / 3), wythe, floor=True,
+                              library=library, assembly="HOUSE_WALL_2X6_ZIPR_VENEER_BACKING"))
+    lines = {p[0] for m in model.floors[0].members if m.category == "joist" for p in (m.p0, m.p1)}
+    assert (min(lines), max(lines)) == pytest.approx((0.0, ft(20).meters))
+    assert min(p[1] for p in storey_points(model.plan, model.walls, "main")) == 0.0
+
+
+def test_brick_on_a_ledge_adds_no_floor_area() -> None:
+    """The wythe stands on the basement wall's own width, which is floor area; the brick is not."""
+    library = box_library(materials=lib.ALL_MATERIALS,
+                          assemblies=(lib.HOUSE_WALL_2X6_ZIPR_VENEER_BACKING, lib.BRICK_VENEER_4,
+                                      lib.FOUNDATION_WALL_12_INT))
+    wythe = Wall(uid="WV00000001", tag="W-BRICK", start_node="N-V0", end_node="N-V1",
+                 assembly="BRICK_VENEER_4", alignment=face("air-gap-int"), top=ft(8))
+
+    def area(*brick):
+        def room(key, storey):
+            return Room(uid=f"RM0000000{key}", tag=f"RM-{storey}", seed=pt(ft(10), ft(7)),
+                        occupancy=Occupancy.LIVING)
+        plan = box_plan(*brick, room(1, "main"), library=library, alignment=face("stud-ext"),
+                        assembly="HOUSE_WALL_2X6_ZIPR_VENEER_BACKING")
+        plan = plan.model_copy(update={"storeys": (box_storey("cellar", ft(-8)), *plan.storeys)})
+        nodes, walls = box_shell(wall_type=FoundationWall, key="F", prefix="F",
+                                 assembly="FOUNDATION_WALL_12_INT", top_elevation=ft(0),
+                                 bottom_elevation=ft(-8))
+        plan = plan.with_elements("cellar", (*nodes, *walls, room(2, "cellar")))
+        return [s.area_ft2 for s in conditioned_floor_area(resolved(plan)).storeys]
+    bare = area()
+    assert bare[1] == pytest.approx((240 + 3) * (168 + 3) / 144)  # to the ZIP-R, 1 1/2" out
+    assert area(*_line("V", -1.5, 19, 1), wythe) == pytest.approx(bare)
+
+
+def test_a_wythe_drawn_end_for_end_is_told_to_turn_round() -> None:
+    """Drawn the other way the brick stands in the studs; one finding, not one per stud."""
+    library = box_library(materials=lib.ALL_MATERIALS, transitions=GENERIC_TRANSITIONS,
+                          assemblies=(lib.HOUSE_WALL_2X6_ZIPR_VENEER_BACKING, lib.BRICK_VENEER_4))
+
+    def graded(*xs):
+        wythe = Wall(uid="WV00000001", tag="W-BRICK", start_node="N-V0", end_node="N-V1",
+                     assembly="BRICK_VENEER_4", alignment=face("air-gap-int"), top=ft(8))
+        ctx = check_context(box_plan(*_line("V", _FOAM_IN, *xs), wythe, library=library,
+                                     assembly="HOUSE_WALL_2X6_ZIPR_VENEER_BACKING"))
+        return member_in_masonry(ctx), veneer_cavity_width(ctx)[0]
+    ((buried,), cavity), ((clear,), measured) = graded(1, 19), graded(19, 1)
+    assert buried.result is cavity.result is Result.FAIL
+    assert "faces the wrong way" in buried.message and "start_node" in cavity.fix_hint
+    assert clear.result is Result.PASS and "backing W-1" in measured.message
+
+
+def test_the_wall_behind_the_brick_is_an_exterior_wall() -> None:
+    """Its cladding is another wall. Sheathing alone, as on a lined partition, is not enough."""
+    from typehaus.resolve.partition import faces_weather
+    from typehaus.takeoff.sheet_goods import sheet_goods_takeoff
+
+    backing = lib.HOUSE_WALL_2X6_ZIPR_VENEER_BACKING
+    lined = Assembly(tag="LINED", layers=tuple(
+        layer.model_copy(update={"control": frozenset()}) for layer in backing.layers))
+    assert faces_weather(backing)
+    assert not faces_weather(lined) and not faces_weather(lib.BRICK_VENEER_4)
+    library = box_library(materials=lib.ALL_MATERIALS, assemblies=(backing,))
+    model = resolved(box_plan(library=library, assembly=backing.tag))
+    assert {row["scope"] for row in sheet_goods_takeoff(model)
+            if row["material"] == "zip-r"} == {"exterior wall"}

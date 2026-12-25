@@ -23,6 +23,7 @@ from typehaus.loads import (
 )
 from typehaus.quantities import M_PER_FT
 from typehaus.resolve.assembly_weight import wall_line_plf
+from typehaus.resolve.floor_shape import storey_points
 
 _TOL_M = 0.0127
 #: A stud wall sheathed with gypsum both faces (ASCE 7-16 Table C3.1-1a: wood studs 4 psf at
@@ -78,7 +79,7 @@ def _level_tributary(index, tags: list[str], axis: int, c: float) -> float | Non
         # An outline-less deck fills its storey: the same fallback as ``LoadIndex._floor_width``.
         storey = index.storey_of.get(tag)
         coords = [p.xy_m[axis] for p in floor.outline] or [
-            p[axis] for wall in index.walls.values() if wall.storey == storey for p in wall.axis]
+            p[axis] for p in storey_points(index.plan, index.walls.values(), storey)]
         if not coords:
             return None
         lefts.append(max(0.0, c - min(coords)))

@@ -25,7 +25,7 @@ from typehaus.resolve.floor_openings import (
     opening_members,
     within_one_bay,
 )
-from typehaus.resolve.floor_shape import shape_findings
+from typehaus.resolve.floor_shape import shape_findings, storey_points
 from typehaus.resolve.floor_strongbacks import strongback_members
 from typehaus.resolve.floor_tilt import joist_lift, twisted
 from typehaus.resolve.framing.profiles import cross_section
@@ -102,11 +102,9 @@ def _resolve_floor(model: ResolvedModel, system: FloorSystem, storey, anchors=()
     if system.outline:
         perp_coords = [(p.xy_m[1] if along_x else p.xy_m[0]) for p in system.outline]
     else:
-        storey_walls = [w for w in model.walls if w.storey == storey.tag]
         perp_coords = [
             (p[1] if along_x else p[0])
-            for w in (storey_walls or [])
-            for p in w.axis
+            for p in storey_points(model.plan, model.walls, storey.tag)
         ] or [(p[1] if along_x else p[0]) for a in resolved_axes for p in a]
     perp0, perp1 = min(perp_coords), max(perp_coords)
 

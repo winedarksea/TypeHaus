@@ -31,14 +31,15 @@ _PREFS = SimpleNamespace(framing=SimpleNamespace(interference_tolerance_in=0.25)
 IN = inch(1).meters
 
 
-def _ctx(members=(), solids=(), walls=(), elements=(), library=None):
+def _ctx(members=(), solids=(), walls=(), elements=(), library=None, openings=()):
     elements = list(elements)
     plan = SimpleNamespace(storeys=(SimpleNamespace(tag="S"),),
                            storey_elements=lambda _storey: elements,
                            all_elements=lambda: elements, library=library,
                            by_tag=lambda t: next((e for e in elements if e.tag == t), None))
     model = SimpleNamespace(all_members=lambda: list(members), solids=list(solids),
-                            walls=list(walls), junctions=(), plan=plan)
+                            walls=list(walls), junctions=(), plan=plan,
+                            openings=openings)
     return SimpleNamespace(model=model, preferences=_PREFS, plan=plan)
 
 
@@ -199,6 +200,23 @@ def test_a_lintel_the_wythe_is_bedded_on_passes():
                            z0_m=1.2, z1_m=1.2 + 3.5 * IN)
     assert not failed_findings(member_in_masonry(_ctx(solids=[lintel], walls=[wall],
                                              library=_LIBRARY)))
+
+
+@pytest.mark.parametrize(("size", "soffit", "buried"), [
+    ("L3x3x0.25", 2.0, False),   # the angle on the opening's head
+    ("L3x3x0.25", 1.5, True),    # the same angle half way down the opening
+    ("2-2x8", 2.0, True),        # wood in the brick
+])
+def test_only_a_steel_angle_on_an_openings_head_is_its_lintel(size, soffit, buried):
+    lintel = ResolvedSolid(uid="BM-L", tag="BM-L", storey="S", category="beam",
+                           outline=[(-0.02, -0.6), (0.02, -0.6), (0.02, 0.6), (-0.02, 0.6)],
+                           z0_m=soffit, z1_m=soffit + 3 * IN)
+    beam = Beam(uid="BM1AAAAAAA", tag="BM-L", start_node="A", end_node="B", size=size)
+    window = SimpleNamespace(host_wall="W-BRICK", center_along_m=2.0, width_m=1.0, sill_m=1.0,
+                             height_m=1.0)
+    found = member_in_masonry(_ctx(solids=[lintel], walls=[_wythe()], elements=[beam],
+                                   library=_LIBRARY, openings=(window,)))
+    assert bool(failed_findings(found)) is buried
 
 
 def test_a_beam_pocket_is_cleared_only_when_the_beam_names_the_wall():

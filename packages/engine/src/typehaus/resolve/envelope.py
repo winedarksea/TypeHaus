@@ -40,6 +40,7 @@ from typehaus.resolve.post_order import posts_by_bearing
 from typehaus.resolve.rafter_seat import rafter_eave_z_m
 from typehaus.resolve.roof_bearing import roof_bearings
 from typehaus.resolve.roof_edge_geometry import skin_layers, skin_stand_ins
+from typehaus.resolve.roof_intersection import dormer_form_errors
 from typehaus.resolve.roof_layer_setbacks import deck_rise_m, layer_edge_setbacks
 from typehaus.resolve.slab_dish import dish_pieces
 from typehaus.resolve.slab_fall import fall_plane
@@ -486,8 +487,9 @@ def _resolve_footing(model: ResolvedModel, footing: Footing, storey: str) -> Res
 def _resolve_roof(
     model: ResolvedModel, roof: Roof, storey: str
 ) -> tuple[ResolvedRoof | None, list[Finding]]:
-    # A bearing is a wall OR a standalone Beam — a canopy over an open passage has no wall
-    # under it to name. See resolve/roof_bearing.py for what a bearing has to supply.
+    if refused := dormer_form_errors(model.plan, roof):
+        return None, refused
+    # A bearing is a wall or a standalone Beam (resolve/roof_bearing.py).
     bearings = roof_bearings(model, roof.bearing_refs)
     missing = [tag for tag, bearing in zip(roof.bearing_refs, bearings, strict=True)
                if bearing is None]
@@ -534,12 +536,10 @@ def _resolve_roof(
     # The bearing walls' outermost layer, for the cladding lap below.
     #
     # A bearing wall with no weather skin stands in for the wall it stacks on. Without that,
-    # a rafter plate laid flat on a deck — a story-and-a-half's whole eave — reports its own
+    # a rafter plate laid flat on a deck (a story-and-a-half's whole eave) reports its own
     # 5 1/2" structure band as the outermost layer, and the footprint SILENTLY COLLAPSES by
-    # the wall stack's outboard depth on both sides: the ridge drops, the rafter tails stop
-    # short of the cladding they are supposed to lap, and the storey below stands proud of
-    # its own roof. Everything downstream is then wrong by a plausible-looking amount, which
-    # is the worst way for geometry to be wrong.
+    # the wall stack's outboard depth on both sides: the ridge drops and the rafter tails stop
+    # short of the cladding they are supposed to lap.
     clad_walls: list[ResolvedWall] = []
     for bearing in walls:
         wall = bearing.wall

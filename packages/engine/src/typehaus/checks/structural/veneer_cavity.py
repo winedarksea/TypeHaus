@@ -80,6 +80,10 @@ def _detailed_to(tie: VeneerTieStandard | None, reach_in: float) -> str:
 def _grade(ctx: CheckContext, wythe: Any, pressure: float | None) -> Finding:
     tags = (wythe.tag,)
     reach = veneer_ties.measure(ctx.model, wythe)
+    if reach is None and (host := veneer_ties.wall_it_stands_in(ctx.model, wythe)):
+        return failed(_ID, f"{wythe.tag}'s brick stands in {host}'s studs, not outside them: the "
+                           "wythe faces the wrong way", (wythe.tag, host), code=_CODE,
+                      fix=veneer_ties.TURN_IT_ROUND)
     if reach is None:
         return unknown(_ID, f"{wythe.tag} has no backing wall behind its cavity to measure "
                             f"the tie reach to", tags, code=_CODE)

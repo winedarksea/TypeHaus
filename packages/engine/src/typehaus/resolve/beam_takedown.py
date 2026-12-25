@@ -32,6 +32,7 @@ from typehaus.model.structure import Post
 from typehaus.quantities import M_PER_FT
 from typehaus.resolve.assembly_weight import wall_line_plf
 from typehaus.resolve.beam_bearings import BeamLine, BeamSpan
+from typehaus.resolve.floor_shape import storey_points
 from typehaus.resolve.header_line_load import _roof_tributary
 from typehaus.resolve.header_loads import LoadIndex
 from typehaus.resolve.layout_lines import collinear_overlap
@@ -197,9 +198,8 @@ class BeamTakedown:
             if abs(offset) > _LINE_M:
                 s = sorted(line.station(p) for p in ends)
                 bearers.append((offset, s[0], s[1]))
-        outline = [p.xy_m for p in floor.outline] or [
-            p for w in self.model.walls if w.storey == self.index.storey_of.get(floor.tag)
-            for p in w.axis]
+        outline = [p.xy_m for p in floor.outline] or storey_points(
+            self.model.plan, self.model.walls, self.index.storey_of.get(floor.tag))
         deck = [p[across] - c for p in outline]
         extent = _clip((min(line.station(p) for p in outline),
                         max(line.station(p) for p in outline)), run)

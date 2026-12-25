@@ -38,7 +38,9 @@ stated. An advisory is a suggestion. `haus check` exits 0 when nothing fails.
 
 ## 3. Replace the example's facts
 
-The starter stands on a made-up lot in Minneapolis. Change these before you trust a result.
+The starter stands on a made-up lot in Minneapolis. Change these before you trust a result. The empty
+template leaves the lot's facts out, so their checks are UNKNOWN until you state them; its `lat`, `lon`,
+`elevation` and parcel are stand-ins.
 
 In `plan/site.py`:
 
@@ -100,6 +102,66 @@ the radon `VentRun` starts in the stone under the slab and names it in `tee_unde
 A `FloorSystem` is one rectangle: give each arm its own, with its own `outline`. Two roofs may not run
 through each other, since only a `Dormer` derives valleys: put one roof over both arms, or stop
 the lower roof at a taller wall. The build names a floor or a pair of roofs that breaks either rule.
+
+### A dormer
+
+Give the dormer a gable `Roof` of its own bearing on its two cheek walls, and a `Dormer` that joins it
+to the host. A shed dormer is not framed: the build refuses it. `framing="cut_in"` cuts host rafters,
+`"overframed"` stands on a truss roof's deck.
+
+### A brick front
+
+Two walls: a framed one with no cladding, and the brick, a wall of its own 1" in front. Outdoors is on
+the left of the brick wall's run, so a south front runs east to west. Its base stands on concrete: a
+12" basement wall whose top reaches out under the brick, or a footing. Name the tie with a
+`VeneerTieStandard` (the library has `VENEER_TIE_HB_213_2X`).
+
+```python
+Wall(tag="W-1S", start_node="N-1SW", end_node="N-1SE", alignment=face("stud-ext"),
+     assembly="HOUSE_WALL_2X6_ZIPR_VENEER_BACKING", top=ft(9))
+Node(tag="N-BR-E", position=pt(ft(24), inch(-1.5)), open_end=True)  # the face of the 1 1/2" ZIP-R
+Node(tag="N-BR-W", position=pt(ft(0), inch(-1.5)), open_end=True)
+Wall(tag="W-BRICK", start_node="N-BR-E", end_node="N-BR-W", assembly="BRICK_VENEER_4",
+     alignment=face("air-gap-int"), top=ft(9))
+```
+
+Cut the brick at each window and door, and carry the brick over it on a steel angle: soffit on the
+opening's head, 4" or more past each side, with a flashing strip on top. This is for a 30" x 48" window.
+
+```python
+RoughOpening(tag="O-BR-1", host="W-BRICK", position=from_node("N-BR-W", ft(4)),
+             width=inch(30), height=inch(48), sill_height=ft(3))
+Node(tag="N-L1-W", position=pt(inch(44), inch(-4.3)))
+Node(tag="N-L1-E", position=pt(inch(82), inch(-4.3)))
+Beam(tag="BM-L1", start_node="N-L1-W", end_node="N-L1-E", size="L3x3x0.25",
+     top_elevation=inch(87), engineering_note="hot-dip galvanized")  # the check reads the coating here
+Flashing(tag="FL-L1", kind=TrimKind.WRB_COUNTERFLASHING, host_ref="W-BRICK", material="epdm",
+         path=(pt(inch(44), inch(-4.3)), pt(inch(82), inch(-4.3))),
+         top_elevation=inch(87.0625), depth=inch(2), thickness=inch(0.04))
+```
+
+### A winder stair
+
+`winder_turn` draws the turn from the stair's `start`: the first number runs along the straight flight,
+the second across it. A turn of three winders has four `riser_lines`, foot first, each from the inside
+of the turn out. These sizes suit a 36" stair ([worked by hand](winder-stair-geometry.md)). The
+`FloorOpening` is as long as the turn and the treads together: here 48 1/4" and twelve at 10".
+
+```python
+TURN = WinderTurnSpec(
+    footprint=(pt(inch(0), inch(0)), pt(inch(0), inch(48.25)), pt(inch(48.25), inch(48.25)),
+               pt(inch(48.25), inch(12.25)), pt(inch(36), inch(12.25)), pt(inch(36), inch(0))),
+    inner_boundary=(pt(inch(36), inch(0)), pt(inch(36), inch(7.3125)), pt(inch(36), inch(12.25)),
+                    pt(inch(40.9375), inch(12.25)), pt(inch(48.25), inch(12.25))),
+    riser_lines=((pt(inch(36), inch(0)), pt(inch(0), inch(0))),
+                 (pt(inch(36), inch(7.3125)), pt(inch(0), inch(27.3125))),
+                 (pt(inch(40.9375), inch(12.25)), pt(inch(20.9375), inch(48.25))),
+                 (pt(inch(48.25), inch(12.25)), pt(inch(48.25), inch(48.25)))))
+Stair(tag="ST-MAIN", floor_opening="FO-STAIR", from_storey="main", to_storey="upper", width=ft(3),
+      layout="right_angle_winder", turn_direction="right", winder_count=3, winder_turn=TURN,
+      run_direction="x", run_reversed=True, start=pt(inch(264), inch(207.5)),
+      tread_thickness=inch(1), riser_thickness=inch(0.75))
+```
 
 ### A garage's fire board
 

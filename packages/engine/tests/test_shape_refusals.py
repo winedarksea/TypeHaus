@@ -9,9 +9,11 @@ from _box_plan import STUD_WALL, box_floor, box_library, box_plan, box_roof, box
 from typehaus.model import (
     Arch,
     Assembly,
+    Dormer,
     Layer,
     LayerFunction,
     Node,
+    RoofForm,
     RoughOpening,
     Wall,
     from_node,
@@ -51,6 +53,23 @@ def test_a_floor_with_no_outline_in_an_l_of_walls_is_refused():
                         "integrity.floor_outline")
     # Measured to the walls' faces, so a little under the 60 sf between their lines.
     assert "one FloorSystem per rectangle" in finding.message
+
+
+@pytest.mark.parametrize("bears_on", [("W-1", "W-3"), ("W-2", "W-4")])
+def test_a_shed_dormer_is_refused_once_whatever_it_bears_on(bears_on):
+    """Bearing it on its front asked for the cheeks; bearing it on the cheeks asked again."""
+    from _helpers import check_context
+
+    from typehaus.checks.registry import run_checks
+
+    shed = box_roof(uid="RF00000002", tag="RF-DM", form=RoofForm.SHED, bearing_refs=bears_on)
+    dormer = Dormer(uid="DM00000001", tag="DM", host_roof="RF", roof="RF-DM",
+                    front_wall=("W-1",), cheek_walls=("W-2", "W-4"))
+    plan = box_plan(box_roof(), shed, dormer)
+    model, findings = resolve(plan)
+    (finding,) = [f for f in findings if "RF-DM" in f.message]
+    assert finding.check_id == "integrity.dormer" and "gable only" in finding.message
+    assert not run_checks(check_context(model=model), only=("integrity.dormer",)).findings
 
 
 @pytest.mark.parametrize("ridge, crosses", [

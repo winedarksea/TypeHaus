@@ -37,7 +37,7 @@ from typehaus.resolve.model import ResolvedModel
 
 # One definition of "partition", shared with ``partition_top``/``roof_geometry``:
 # three passes ask this and a second answer would be a second definition.
-from typehaus.resolve.partition import is_clad as _is_clad
+from typehaus.resolve.partition import faces_weather
 from typehaus.resolve.topology import site_grade_elevation_m_from_plan
 
 # A storey line is a joist band. Anything deeper is a real void (a stairwell, a
@@ -127,7 +127,7 @@ def extend_walls_to_foundation(model: ResolvedModel) -> None:
     lines = lines_by_wall(model.layout_lines)
     dropped: set[str] = set()
     for upper in list(model.walls):
-        if upper.is_foundation or upper.tag in dropped or not _is_clad(upper):
+        if upper.is_foundation or upper.tag in dropped or not faces_weather(upper):
             continue
         authored = model.plan.by_tag(upper.tag)
         lower_tag = getattr(authored, "stacks_on", None)

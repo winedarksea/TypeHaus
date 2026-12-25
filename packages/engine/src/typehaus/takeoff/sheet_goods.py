@@ -18,6 +18,7 @@ from typehaus.resolve.geometry_prims import arch_haunches_m2, opening_hole_m2
 from typehaus.resolve.geometry_walls import cuts_layer
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.model_wall_skin import host_layer, skin_of
+from typehaus.resolve.partition import faces_weather
 from typehaus.resolve.roof_planes import layer_area_m2
 from typehaus.resolve.sheathing_corner import layer_run_m
 from typehaus.resolve.sheet_stock import (
@@ -88,8 +89,7 @@ def sheet_goods_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
         openings_by_wall[opening.host_wall].append(opening)
 
     for wall in model.walls:
-        scope = ("exterior wall" if any(layer.function == "cladding" for layer in wall.layers)
-                 else "interior wall")
+        scope = "exterior wall" if faces_weather(wall) else "interior wall"
         axis_run = length(sub(wall.axis[1], wall.axis[0]))
         height = ((wall.top_z0_m or wall.z1_m) + (wall.top_z1_m or wall.z1_m)) / 2 - wall.z0_m
         stated = dict(wall_sheathing(model.plan, wall))

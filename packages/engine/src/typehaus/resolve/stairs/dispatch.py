@@ -269,20 +269,23 @@ def _resolve_stair(
         # The paired decks consume one riser on arrival; a split landing also consumes
         # one between them. The destination deck consumes the final riser.
         flight_treads = max(0, risers - (2 if stair.layout == "u_level_landing" else 3))
-        lower_treads = (flight_treads + 1) // 2
-        straight_run = run - landing_depth_m
-        available_going = straight_run / lower_treads if lower_treads else 0.0
+        run_treads = (flight_treads + 1) // 2
+        turn, turn_run = "turn landing", landing_depth_m
+        available_going = (run - turn_run) / run_treads if run_treads else 0.0
     else:
+        turn, run_treads = "winder turn", straight_treads
         turn_run = winder_layout.riser_lines[-1][0][0] if winder_layout is not None else 0.0
-        straight_run = run - turn_run
-        available_going = straight_run / straight_treads if straight_treads else math.inf
+        available_going = (run - turn_run) / run_treads if run_treads else math.inf
     # A flight with no opening has no run budget to blow: nothing bounds it overhead, so its
     # footprint is whatever its own risers and going come to, derived below.
     if opening is not None and available_going + 1e-9 < going_m:
-        return None, [_error("integrity.stair_geometry", f"stair {stair.tag} needs {risers} "
-                             "risers but its opening only permits "
-                             f"{available_going / 0.0254:.1f}\" "
-                             f"going (needs {going_m / 0.0254:.1f}\")", stair.tag)]
+        needed = [f"{run_treads} treads at {going_m / 0.0254:.1f}\" going",
+                  *([f"its {turn}'s {turn_run / 0.0254:.1f}\""] if turn_run else [])]
+        return None, [_error(
+            "integrity.stair_geometry", f"stair {stair.tag} ({risers} risers) needs "
+            f"{(run_treads * going_m + turn_run) / 0.0254:.1f}\" along its run: "
+            f"{' plus '.join(needed)}. Its floor opening {opening.tag} is {run / 0.0254:.1f}\" "
+            f"in {stair.run_direction}", stair.tag)]
     riser = rise / risers
     if opening is not None and not _stair_fits_opening(
             stair, min(xs), max(xs), min(ys), max(ys), going_m, risers, landing_depth_m,

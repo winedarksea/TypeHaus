@@ -10,6 +10,7 @@ from __future__ import annotations
 import copy
 import math
 from dataclasses import replace
+from types import SimpleNamespace
 
 import pytest
 from _box_house import BOX_MAIN
@@ -64,14 +65,13 @@ _WALLS = f'''    Wall(tag="W-DM-F", start_node="N-DM-F1", end_node="N-DM-FC", {_
 ]'''
 
 
-@pytest.fixture(scope="module")
-def ctx(tmp_path_factory):
+def _box_with_dormer(tmp_path, nodes: str = _NODES):
     from typehaus.source.fmt import fmt_house
 
-    dst = copy_house(HOUSES / "empty", tmp_path_factory.mktemp("cut_in") / "box")
+    dst = copy_house(HOUSES / "empty", tmp_path / "box")
     main = BOX_MAIN.replace("from typehaus import (", "from typehaus import (Dormer, Pitch, "
                             "Roof, RoofForm, RoofingStandard, StructuralRole, ToRoof, face, ")
-    main = main.replace("ft(20))),\n]", "ft(20))),\n" + _NODES, 1)
+    main = main.replace("ft(20))),\n]", "ft(20))),\n" + nodes, 1)
     main = main.replace("top=ft(9)),\n]", "top=ft(9)),\n" + _WALLS, 1)
     (dst / "plan/storeys/main.py").write_text(main + _ROOFS)
     shared = dst / "plan/assemblies.py"  # this house states its own roofing standard
@@ -89,6 +89,11 @@ def ctx(tmp_path_factory):
     result = load_plan(dst)
     assert result.plan is not None, [f.message for f in result.findings]
     return check_context(plan=result.plan)
+
+
+@pytest.fixture(scope="module")
+def ctx(tmp_path_factory):
+    return _box_with_dormer(tmp_path_factory.mktemp("cut_in"))
 
 
 _IDS = ("integrity.dormer", "structural.roof_opening_framing",
@@ -141,6 +146,25 @@ def test_opening_is_framed_in_the_rafters(ctx) -> None:
     assert _hole(host, "DM-W")[1] is not None and _hole(host, "DM-OTHER") == (None, None)
 
 
+def test_the_header_stands_upslope_on_either_side_of_the_ridge(ctx, tmp_path) -> None:
+    """On the east slope the eave is the high coordinate; the header used to land there."""
+    from typehaus.resolve.framing.roof_opening import _hole
+
+    west = _NODES  # mirrored about the box's middle, x = 10'
+    east = _box_with_dormer(tmp_path, west.replace("ft(2)", "ft(18)")
+                            .replace("ft(6, 6)", "ft(13, 6)"))
+    for house, up in ((ctx, 1), (east, -1)):
+        host = _roof(house, "RF-MAIN")
+        xs = [p[0] for p in _hole(host, "DM-W")[1]]
+        edge = max(xs) if up > 0 else min(xs)
+        parts = {m.child_key: m for m in host.members}
+        assert up * (parts["opening-DM-W-header-0"].p0[0] - edge) == pytest.approx(0.75 * 0.0254)
+        back = edge + up * 3 * 0.0254  # past both plies
+        tails = [m for key, m in parts.items() if key.endswith("-tail")]
+        assert tails and all(m.p0[0] == pytest.approx(back) for m in tails)
+    assert len(_roof(east, "RF-MAIN").members) == len(_roof(ctx, "RF-MAIN").members)
+
+
 @pytest.mark.parametrize("cid", _IDS)
 def test_dormer_lines_pass(results, cid) -> None:
     assert results[cid] and {f.result for f in results[cid]} == {Result.PASS}, \
@@ -184,15 +208,43 @@ def test_unresolved_junction_is_unknown_naming_the_dormer(ctx) -> None:
         assert [(f.result, f.element_tags) for f in found] == [(Result.UNKNOWN, ("DM-W",))]
 
 
-def test_header_past_six_feet_fails_for_its_missing_hangers(ctx) -> None:
+def test_header_past_six_feet_hangs_at_each_end(ctx) -> None:
     from typehaus.checks.structural.roof_opening import roof_opening_framing
+    from typehaus.hardware.config import DEFAULT_HARDWARE_TAKEOFF_CONFIG as config
+    from typehaus.takeoff.hangers import joist_hanger_rows
+
+    def billed(model):
+        return [r["count"] for r in joist_hanger_rows(model, config.hanger_detection)
+                if r["size"] == "2-2x12"]
 
     host = _roof(ctx, "RF-MAIN")
     longer = tuple(replace(m, length_m=2.2) if m.category == "header" else m
                    for m in host.members)
     roofs = [replace(r, members=longer) if r.tag == "RF-MAIN" else r for r in ctx.model.roofs]
-    (found,) = roof_opening_framing(_with(ctx, roofs=roofs))
-    assert found.result is Result.FAIL and "hangers" in found.message
+    long = _with(ctx, roofs=roofs)
+    (found,) = roof_opening_framing(long)
+    assert found.result is Result.PASS and "a hanger at each end" in found.message
+    assert billed(ctx.model) == [] and sum(billed(long.model)) == 2
+
+
+def test_cheeks_on_the_rafters_are_not_graded_against_a_floor(ctx) -> None:
+    """R502.4 reads a floor's joists; a cheek brought down onto the deck is still graded."""
+    from typehaus.checks.structural.roof_opening import parallel_wall_support
+
+    cheeks = {"W-DM-S", "W-DM-N"}
+    storey = next(w.storey for w in ctx.model.walls if w.tag in cheeks)
+    joist = replace(_roof(ctx, "RF-MAIN").members[0], category="joist", p0=(0.0, 0.0),
+                    p1=(6.0, 0.0))
+    outline = ((-1.0, -1.0), (8.0, -1.0), (8.0, 8.0), (-1.0, 8.0))
+
+    def graded(joist_z1: float):
+        floor = SimpleNamespace(tag="FS-T", storey=storey, direction="x", deck_outline=outline,
+                                members=(replace(joist, z1_m=joist_z1),))
+        return {t: f.result for f in parallel_wall_support(_with(ctx, floors=[floor]))
+                for t in f.element_tags if t in cheeks}
+    base = next(w.z0_m for w in ctx.model.walls if w.tag in cheeks)
+    assert graded(base - 3.0) == dict.fromkeys(cheeks, Result.NOT_APPLICABLE)
+    assert graded(base - 0.03) == dict.fromkeys(cheeks, Result.FAIL)
 
 
 def test_dormer_adds_no_catchment_its_host_already_holds(ctx) -> None:

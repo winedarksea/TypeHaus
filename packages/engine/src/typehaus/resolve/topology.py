@@ -35,6 +35,7 @@ from typehaus.resolve.model import (
 )
 from typehaus.resolve.orientation import resolve_storey_windings, wall_outward_sign
 from typehaus.resolve.overlay import union_all
+from typehaus.resolve.partition import faces_weather
 from typehaus.resolve.room_paint import RoomPaint
 from typehaus.resolve.rooms import wall_lining_overrides
 from typehaus.resolve.sheathing_corner import butt_layers, course_band
@@ -403,9 +404,7 @@ def _through_pair(incidents: list[JunctionIncident],
 
 def _is_exterior_assembly(plan: PlanModel, assembly_tag: str) -> bool:
     assembly = plan.library.resolve_assembly(assembly_tag)
-    return bool(assembly and any(
-        layer.function is LayerFunction.CLADDING for layer in assembly.layers
-    ))
+    return assembly is not None and faces_weather(assembly)
 
 
 def _is_basic_mixed_tee(plan: PlanModel, through: list[JunctionIncident],

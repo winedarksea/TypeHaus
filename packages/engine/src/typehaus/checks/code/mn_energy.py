@@ -22,6 +22,7 @@ from typehaus.model.plan import PlanModel
 from typehaus.preferences import Preferences
 from typehaus.resolve.envelope_geometry import envelope_geometry
 from typehaus.resolve.model import ResolvedModel
+from typehaus.resolve.roof_lid import slope_share
 from typehaus.resolve.solid_categories import is_pour_slab
 
 
@@ -79,9 +80,11 @@ def evaluate_envelope(model: ResolvedModel, plan: PlanModel,
 
     geometry = envelope_geometry(model)
     for tag in sorted({roof.assembly for roof in model.roofs
-                       if geometry.is_envelope_roof(roof)[0]}):
+                       if geometry.is_envelope_roof(roof)[0]
+                       and slope_share(model, roof) > 0.0}):
         rows.append(_row_for_assembly(plan, tag, "roof", envelope, "ceiling_r"))
-    # A FollowRoof's flat part (a Cape's attic floor) is a ceiling of its own assembly.
+    # A FollowRoof's flat part (a Cape's attic floor) is a ceiling of its own assembly, and the
+    # only one where it closes every room under a cold attic's roof.
     for tag in _flat_ceiling_assemblies(model, plan, geometry):
         rows.append(_row_for_assembly(plan, tag, "roof", envelope, "ceiling_r"))
     # A wall with interior on both faces is a partition, whatever its assembly is named.

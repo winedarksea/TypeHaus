@@ -9,7 +9,7 @@ which is what back-vents it (CertainTeed CTS205), and where the Glaser walk stop
 
 from __future__ import annotations
 
-from typehaus.library.assemblies._layers import GWB_LINING_HALF
+from typehaus.library.assemblies._layers import GWB_LINING_HALF, SMART_RETARDER
 from typehaus.model import (
     Assembly,
     CavityFill,
@@ -99,10 +99,6 @@ HOUSE_WALL_2X4_CI_VINYL = Assembly(
 # zone 6 either way; the membrane keeps the wall drying inward past the ~1 perm panel.
 # INTELLO PLUS, not MemBrain: at "under 1 perm" dry, MemBrain left the stud/foam plane wet in
 # January's mean (the monthly Glaser gate); INTELLO's published 0.23 perm keeps it under 0.83.
-SMART_RETARDER = Layer(name="smart-vr", material_ref="intello-plus", thickness=inch(0.01),
-                       function=LayerFunction.MEMBRANE,
-                       control={ControlLayer.VAPOR, ControlLayer.AIR})
-
 HOUSE_WALL_2X6_ISS_VINYL = Assembly(
     tag="HOUSE_WALL_2X6_ISS_VINYL",
     label="2x6 @16\", R-20 unfaced batt, smart retarder, ZIP-R3, vinyl lap siding",

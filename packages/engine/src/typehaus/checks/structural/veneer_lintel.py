@@ -97,8 +97,11 @@ def _head_flashing(ctx: CheckContext, wythe: Any, top_z: float, lo: float, hi: f
     return None
 
 
-def _lintel(ctx: CheckContext, wythe: Any, opening: Any, head_z: float):
-    """The authored steel Beam over the opening: bearing past each jamb, soffit on the head."""
+def lintel_over(ctx: CheckContext, wythe: Any, opening: Any):
+    """The authored steel Beam over the opening, in the wall: soffit on the head, and how far it
+    runs past each jamb."""
+    head_z = wythe.z0_m + opening.sill_m + opening.height_m
+    bed = [Polygon(ly.polygon) for ly in wythe.layers if len(ly.polygon) >= 3]
     (ax, ay), (bx, by) = wythe.axis
     length = math.hypot(bx - ax, by - ay)
     u = ((bx - ax) / length, (by - ay) / length)
@@ -108,7 +111,8 @@ def _lintel(ctx: CheckContext, wythe: Any, opening: Any, head_z: float):
         element = ctx.plan.by_tag(solid.tag)
         if (solid.category != "beam" or element is None
                 or not _ANGLE.match(getattr(element, "size", "") or "")
-                or abs(solid.z0_m - head_z) > _HEAD_TOL_M):
+                or abs(solid.z0_m - head_z) > _HEAD_TOL_M
+                or not any(Polygon(solid.outline).intersects(layer) for layer in bed)):
             continue
         along = [(x - ax) * u[0] + (y - ay) * u[1] for x, y in solid.outline]
         if min(along) < hi and max(along) > lo:
@@ -126,8 +130,7 @@ def veneer_lintel(ctx: CheckContext) -> list[Finding]:
                                     f"{len(wythes)} wythes examined", code=_CODE)]
     for wythe, opening in openings:
         tags = (opening.tag, wythe.tag)
-        head_z = wythe.z0_m + opening.sill_m + opening.height_m
-        found = _lintel(ctx, wythe, opening, head_z)
+        found = lintel_over(ctx, wythe, opening)
         span_in = opening.width_m / _IN
         if found is None:
             out.append(failed(
@@ -162,7 +165,9 @@ def veneer_lintel(ctx: CheckContext) -> list[Finding]:
                               fix="a larger angle's row, or a lintel for the span"))
         elif sheet is None:
             out.append(unknown(_ID, f"{head}: no flashing run lies over the lintel (R703.8.5)",
-                               tags, code=_CODE))
+                               tags, code=_CODE,
+                               fix=f"author a Flashing run with host_ref {wythe.tag}, its top on "
+                                   f"{beam.tag}'s and as long as the angle"))
         elif flashing and "galvaniz" in (getattr(beam, "engineering_note", "") or "").lower() \
                 and strip is None:
             out.append(failed(_ID, f"{head}: stainless flashing {flashing} lies on a galvanized "
@@ -171,7 +176,9 @@ def veneer_lintel(ctx: CheckContext) -> list[Finding]:
         elif not _COATING.search(getattr(beam, "engineering_note", "") or ""):
             out.append(unknown(_ID, f"{head}: no corrosion protection is stated (R703.8.3: "
                                     f"rust-inhibitive paint, or galvanized or corrosion-"
-                                    f"resistant steel)", tags, code=_CODE))
+                                    f"resistant steel)", tags, code=_CODE,
+                               fix=f"say how {beam.tag} is coated in its Beam.engineering_note: "
+                                   "'galvanized', 'stainless' or 'corrosion-resistant'"))
         else:
             out.append(passed(
                 _ID, f"{head}: Table R703.8.3.1's {row[0][0]:g}x{row[0][1]:g}x{row[0][2]:g} "

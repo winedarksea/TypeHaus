@@ -63,13 +63,14 @@ def _hydrant_tags(ctx: CheckContext) -> set[str]:
 
 
 def _exterior_framed_walls(ctx: CheckContext) -> list:
-    """Walls with a framed bay and a CLADDING layer, a room on one side only."""
+    """Walls with a framed bay that face the weather, a room on one side only."""
+    from typehaus.resolve.partition import faces_weather
     from typehaus.resolve.room_openings import rooms_by_storey, wall_is_exterior
 
     index = rooms_by_storey(ctx.model)
     out = []
     for wall in ctx.model.walls:
-        if wall.is_foundation or not any(ly.function == "cladding" for ly in wall.layers):
+        if wall.is_foundation or not faces_weather(wall):
             continue
         frame = wall_frame(wall)
         if frame is not None and wall_is_exterior(ctx.model, wall, index):

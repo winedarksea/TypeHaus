@@ -33,6 +33,7 @@ from typehaus.findings import Finding, Result, Severity, not_applicable
 from typehaus.model.assembly import Assembly, Layer
 from typehaus.model.enums import ControlLayer, LayerFunction, Occupancy
 from typehaus.model.spatial import Room
+from typehaus.resolve.partition import faces_weather
 from typehaus.resolve.room_paint import paint_room, paint_stack_end, paint_standard
 from typehaus.resolve.room_walls import bounding_walls
 
@@ -264,7 +265,7 @@ def conditioned_envelope_surfaces(ctx: CheckContext) -> list[EnvelopeSurface]:
     for wall in ctx.model.walls:
         if wall.storey not in conditioned:
             continue
-        if not any(layer.function == "cladding" for layer in wall.layers):
+        if not faces_weather(wall):
             continue
         # A wall bounding a room run wet or humid contributes only that room's surface:
         # the house-wide walk of the same tag would be the analysis of an interior
@@ -309,13 +310,15 @@ def conditioned_envelope_assemblies(ctx: CheckContext) -> list[str]:
 
 
 def _unknown_finding(analysis: CondensationAnalysis, label: str, check_id: str) -> Finding:
+    stated = [name for name in analysis.unknown_materials if name.startswith("Site.")]
     return Finding(
         severity=Severity.WARN, check_id=check_id,
         message=(f"{label}: UNKNOWN — missing Glaser inputs: "
                  + ", ".join(analysis.unknown_materials)),
         element_tags=(analysis.assembly_tag,), result=Result.UNKNOWN,
-        fix_hint="author permeability_perm_in (perm-in) or vapor_permeance_perms (perms) with "
-                 "its ASTM E96 / manufacturer source on the named material",
+        fix_hint=(f"state {', '.join(stated)} for this lot in plan/site.py" if stated else
+                  "author permeability_perm_in (perm-in) or vapor_permeance_perms (perms) with "
+                  "its ASTM E96 / manufacturer source on the named material"),
     )
 
 

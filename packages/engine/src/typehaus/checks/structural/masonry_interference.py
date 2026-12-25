@@ -25,7 +25,8 @@ Cleared, each for a stated reason and never by guess:
   the standoff is the part that says one is there;
 * a concrete/masonry column or pier (its assembly is itself concrete or masonry);
 * a LINTEL: the masonry band starts at the beam's soffit (within tolerance), so the wythe is
-  bedded on it and a steel angle's leg rising in the bed joints is the detail.
+  bedded on it and a steel angle's leg rising in the bed joints is the detail; or the beam is
+  the steel angle on the head of an opening in the wall, which ``structural.veneer_lintel`` asks.
 
 WARN severity with a FAIL result, matching the sibling's advisory convention.
 """
@@ -34,9 +35,11 @@ from __future__ import annotations
 
 import math
 
+from typehaus import veneer_ties
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.checks.structural._interference_geom import _TOL_AREA, framing_candidates
 from typehaus.checks.structural.interference import _ENVELOPE_SKIN_KINDS, _JUNCTION_FRAMING
+from typehaus.checks.structural.veneer_lintel import lintel_over
 from typehaus.findings import Finding, Result, Severity, not_applicable
 from typehaus.model.enums import LayerFunction
 from typehaus.quantities import inch
@@ -150,6 +153,9 @@ def member_in_masonry(ctx: CheckContext) -> list[Finding]:
     cands = [c for c in framing_candidates(ctx.model)
              if c.kind not in _ENVELOPE_SKIN_KINDS and c.label not in mineral]
     tree = STRtree([c.poly for c in cands])
+    hosts = {wall.tag: wall for wall, *_ in subjects}
+    lintels = {(found[0].tag, o.host_wall) for o in ctx.model.openings
+               if (wall := hosts.get(o.host_wall)) and (found := lintel_over(ctx, wall, o))}
     worst: dict[tuple[str, str], tuple[float, float, str]] = {}
     for wall, name, poly, z0, z1 in subjects:
         for j in tree.query(poly):
@@ -179,12 +185,25 @@ def member_in_masonry(ctx: CheckContext) -> list[Finding]:
                     continue  # a pocket the beam declares
                 if abs(z0 - lo) <= tol_z:
                     continue  # a lintel: the wythe is bedded on this beam
+                if (c.label, wall.tag) in lintels:
+                    continue
             key = (c.label, wall.tag, c.parent)
             if inter.area > worst.get(key, (0.0, 0.0, ""))[0]:
                 worst[key] = (inter.area, overlap, f"{name} ({wall.assembly})")
+    turned = {wall.tag: host for wall in veneer_ties.anchored_wythes(ctx.model)
+              if any(key[1] == wall.tag for key in worst)
+              and (host := veneer_ties.wall_it_stands_in(ctx.model, wall))}
     owner = {el.uid: el.tag for el in plan.all_elements()} if plan is not None else {}
-    out = []
+    out = [Finding(
+        severity=Severity.WARN, check_id=_CHECK_ID, element_tags=(tag, host),
+        message=(f"[advisory, not engineering] {tag}'s brick stands in {host}'s studs, not outside "
+                 f"them: the wythe faces the wrong way, and "
+                 f"{sum(key[1] == tag for key in worst)} framing members are buried in it"),
+        fix_hint=veneer_ties.TURN_IT_ROUND, result=Result.FAIL)
+        for tag, host in sorted(turned.items())]
     for (label, wall_tag, parent), (area, overlap, layer) in sorted(worst.items()):
+        if wall_tag in turned:
+            continue
         own = owner.get(parent, parent)
         out.append(Finding(
             severity=Severity.WARN,

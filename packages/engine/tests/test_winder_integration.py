@@ -4,7 +4,7 @@ from dataclasses import replace
 
 import pytest
 from _helpers import check_context
-from _winder_house import EAST_FACE, WINDER_STAIR, winder_plan
+from _winder_house import EAST_FACE, HEAD, WINDER_STAIR, winder_plan
 from shapely.geometry import LineString, Polygon
 from shapely.ops import unary_union
 
@@ -228,6 +228,17 @@ def test_malformed_authored_turn_reports_an_integrity_finding():
         stair=WINDER_STAIR.model_copy(update={"winder_turn": bad})))
     assert not model.stairs
     assert any(f.check_id == "integrity.stair_winders" and "n + 1" in f.message for f in findings)
+
+
+def test_an_opening_too_short_for_the_turn_says_what_the_turn_takes():
+    """An opening the length of the straight flight alone; it used to blame the going."""
+    opening = winder_plan().by_tag("FO-W")
+    short = opening.model_copy(update={"outline": tuple(
+        pt(inch(min(p.x.inches, HEAD + 120)), p.y) for p in opening.outline)})
+    _model, findings = resolve(winder_plan(replace=(short,)))
+    (message,) = [f.message for f in findings if f.check_id == "integrity.stair_geometry"]
+    assert "12 treads at 10.0\" going plus its winder turn's 48.2\"" in message
+    assert "needs 168.2\" along its run" in message and "FO-W is 120.0\" in x" in message
 
 
 def test_stringer_attachment_is_hardware_and_is_not_ordered_as_lumber(model):
