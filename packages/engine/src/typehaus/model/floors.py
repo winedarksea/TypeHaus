@@ -310,7 +310,8 @@ class FloorSystem(Element):
     service: Literal["floor", "deck"] = "floor"
     # Optional explicit footprint. When given, the joist field is scoped to this outline's
     # perpendicular extent instead of the storey's whole wall bbox — needed for a deck that
-    # frames a freestanding sub-structure sharing a storey with the main building.
+    # frames a freestanding sub-structure sharing a storey with the main building. A rectangle:
+    # any other shape is refused (``integrity.floor_outline``).
     outline: tuple[Point2D, ...] = ()
     #: **The SHEET, where it is not the joist field.** ``outline`` scopes the framing and the
     #: subfloor follows it, bearing line to bearing line — which is right for a plywood deck

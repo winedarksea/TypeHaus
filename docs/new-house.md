@@ -93,6 +93,12 @@ foundation walls under 6'-8" is not counted as a floor. The floor is a `Slab` wi
 `main`. State its `edge_insulation_r` (0 for none), which the heating load needs. With no radon sump,
 the radon `VentRun` starts in the stone under the slab and names it in `tee_under_slab`.
 
+### An L-shaped house
+
+A `FloorSystem` is one rectangle: give each arm its own, with its own `outline`. Two roofs may not run
+through each other, since only a `Dormer` derives valleys: put one roof over both arms, or stop
+the lower roof at a taller wall. The build names a floor or a pair of roofs that breaks either rule.
+
 ## 5. Preferences
 
 Leave out a key to take the default. A misspelled key is an error.

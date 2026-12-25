@@ -1,0 +1,51 @@
+"""Shapes the engine would frame wrongly are refused: a notched floor, two roofs crossing."""
+
+from __future__ import annotations
+
+import pytest
+from _box_plan import box_floor, box_plan, box_roof
+
+from typehaus.model import Node, Wall, ft, pt
+from typehaus.resolve import resolve
+
+#: 20' x 14' with its 10' x 6' north-east corner missing.
+_NOTCHED = ((0, 0), (20, 0), (20, 8), (10, 8), (10, 14), (0, 14))
+
+
+def _found(plan, check_id):
+    return [f for f in resolve(plan)[1] if f.check_id == check_id]
+
+
+def test_a_floor_outline_that_is_not_a_rectangle_is_refused():
+    notched = tuple(pt(ft(x), ft(y)) for x, y in _NOTCHED)
+    whole = tuple(pt(ft(x), ft(y)) for x, y in ((0, 0), (20, 0), (20, 14), (0, 14)))
+    (finding,) = _found(box_plan(box_floor(outline=notched)), "integrity.floor_outline")
+    assert finding.severity.value == "error" and "60 sf" in finding.message
+    for outline in (whole, ()):
+        assert not _found(box_plan(box_floor(outline=outline)), "integrity.floor_outline")
+
+
+def test_a_floor_with_no_outline_in_an_l_of_walls_is_refused():
+    plan = box_plan()
+    nodes = [Node(uid=f"N10000000{i}", tag=f"N-{i}", position=pt(ft(x), ft(y)))
+             for i, (x, y) in enumerate(_NOTCHED, 1)]
+    walls = [Wall(uid=f"W10000000{i}", tag=f"W-{i}", start_node=f"N-{i}",
+                  end_node=f"N-{i % 6 + 1}", assembly="EXT", top=ft(9)) for i in range(1, 7)]
+    floor = box_floor()
+    floor = floor.model_copy(update={"joists": floor.joists.model_copy(
+        update={"bearing_refs": ("W-1", "W-5")})})
+    (finding,) = _found(plan.with_elements("main", (*nodes, *walls, floor)),
+                        "integrity.floor_outline")
+    # Measured to the walls' faces, so a little under the 60 sf between their lines.
+    assert "one FloorSystem per rectangle" in finding.message
+
+
+@pytest.mark.parametrize("ridge, crosses", [
+    ("y", True),   # the same walls' gable turned a quarter: valleys nobody frames
+    ("x", False),  # the same roof again: nothing passes through anything
+])
+def test_two_roofs_that_run_through_each_other_are_refused(ridge, crosses):
+    other = box_roof(uid="RF00000002", tag="RF-2", ridge_direction=ridge,
+                     bearing_refs=("W-2", "W-4") if ridge == "y" else ("W-1", "W-3"))
+    found = _found(box_plan(box_roof(), other), "integrity.roof_crossing")
+    assert [f.element_tags for f in found] == ([("RF", "RF-2")] if crosses else [])

@@ -122,7 +122,7 @@ def resolve(plan: PlanModel) -> tuple[ResolvedModel, list[Finding]]:
         # reads the plane, or every ToRoof wall rakes to a stale roof and stops a
         # heel-plus-chord short of it (a band of daylight at the gable).
         apply_truss_heel_lift(model)
-        apply_roof_planes(model)  # planes + dormer junctions, off the final elevations
+        findings.extend(apply_roof_planes(model))  # planes + dormer junctions, off final z
         apply_to_roof_wall_tops(model)
         findings.extend(ridge_crossing_findings(model))
         from typehaus.resolve.wall_abutment import apply_abutment_junctions

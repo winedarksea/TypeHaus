@@ -10,21 +10,26 @@ Runs once the roof elevations are final (after the truss heel lift). Every roof 
 * the host plane loses the dormer's enclosure: the clipped dormer planes inside the cheek
   walls' and front wall's outer faces. That hole's edges on the cheek faces are the
   SIDEWALL lines (step flashing) and on the front face the HEADWALL (apron).
+
+Any other two roofs that run through each other are refused (``integrity.roof_crossing``).
 """
 
 from __future__ import annotations
 
 import math
 from dataclasses import replace
+from itertools import combinations
 
 from shapely.geometry import LineString, Polygon
 
+from typehaus.findings import Finding, Result, Severity
 from typehaus.model.dormer import Dormer
 from typehaus.resolve.model import ResolvedModel, ResolvedRoof
 from typehaus.resolve.overlay import difference, intersection, union_all
 from typehaus.resolve.roof_planes import RoofJunction, RoofPlane, base_planes, clip_halfplane
 
 _EPS = 1e-6
+_CROSS_M2 = 0.05  # less than this above and below each other is a touch, not a crossing
 
 
 def dormers(plan) -> list[Dormer]:
@@ -37,11 +42,45 @@ def deck_walls(plan) -> frozenset[str]:
                      for tag in (*d.front_wall, *d.cheek_walls))
 
 
-def apply_roof_planes(model: ResolvedModel) -> None:
+def apply_roof_planes(model: ResolvedModel) -> list[Finding]:
     """Give every roof its planes, then cut each dormer into its host."""
     model.roofs = [replace(roof, planes=base_planes(roof)) for roof in model.roofs]
+    findings = _crossing_roofs(model)
     for dormer in dormers(model.plan):
         _apply_dormer(model, dormer)
+    return findings
+
+
+def _crossing_roofs(model: ResolvedModel) -> list[Finding]:
+    """Two roofs, neither a dormer of the other, whose surfaces pass through each other."""
+    joined = {frozenset((d.roof, d.host_roof)) for d in dormers(model.plan)}
+    return [Finding(
+        severity=Severity.ERROR, check_id="integrity.roof_crossing",
+        message=f"roofs {a.tag} and {b.tag} run through each other: only a Dormer joins two "
+                "roofs, so no valley is framed, flashed or counted here and both roofs are "
+                "drawn whole. Stop one roof at a wall the other stands against, or put one "
+                "roof over both parts",
+        element_tags=(a.tag, b.tag), result=Result.FAIL)
+        for a, b in combinations(model.roofs, 2)
+        if frozenset((a.tag, b.tag)) not in joined and _surfaces_cross(a, b)]
+
+
+def _surfaces_cross(a: ResolvedRoof, b: ResolvedRoof) -> bool:
+    """Whether ``a`` stands above ``b`` over part of their overlap and below it over another."""
+    above = below = 0.0
+    for p in a.planes:
+        for q in b.planes:
+            shared = intersection(Polygon(p.outline), Polygon(q.outline))
+            if shared.geom_type != "Polygon" or shared.area < _EPS:
+                continue
+            ring = list(shared.exterior.coords)[:-1]
+            over = clip_halfplane(
+                ring, lambda x, y, p=p, q=q: p.z_at(x, y) - q.z_at(x, y) - _EPS)
+            under = clip_halfplane(
+                ring, lambda x, y, p=p, q=q: q.z_at(x, y) - p.z_at(x, y) - _EPS)
+            above += Polygon(over).area if len(over) > 2 else 0.0
+            below += Polygon(under).area if len(under) > 2 else 0.0
+    return min(above, below) > _CROSS_M2
 
 
 def _roof(model: ResolvedModel, tag: str) -> tuple[int, ResolvedRoof] | tuple[None, None]:

@@ -18,6 +18,7 @@ RESOLVE_IDS = frozenset("""
     integrity.duct_standard integrity.duct_terminal_ref integrity.fixture_floor_finish
     integrity.floor_bearing integrity.floor_extra_line integrity.floor_heat_zone
     integrity.floor_line_move integrity.floor_opening_header_bearing integrity.floor_opening_shape
+    integrity.floor_outline
     integrity.floor_plane integrity.floor_strongback integrity.footing_bedding_host
     integrity.footing_bedding_soakaway integrity.footing_support integrity.frame_end_support
     integrity.french_drain_path integrity.gable_wall_ridge integrity.glazing_panel_base
@@ -39,7 +40,8 @@ RESOLVE_IDS = frozenset("""
     integrity.placeable_required_clearance_conflict integrity.placeable_room_mismatch
     integrity.post_within_wall_short integrity.rain_garden_geometry integrity.roof_assembly
     integrity.roofing_standard
-    integrity.roof_bearing integrity.roof_direction integrity.roof_extra_line
+    integrity.roof_bearing integrity.roof_crossing integrity.roof_direction
+    integrity.roof_extra_line
     integrity.roof_footprint integrity.roof_seam_clamp integrity.roof_truss_form
     integrity.room_paint_conflict integrity.room_paint_envelope integrity.room_seed_in_wall
     integrity.room_seed_shared integrity.room_unclaimed integrity.sheet_layout_standard
