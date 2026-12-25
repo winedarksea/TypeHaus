@@ -267,9 +267,10 @@ ROWS: tuple[C, ...] = (
     C("fireblock", trade="framing", ifc_class="IfcPlate", ifc_predefined="USERDEFINED",
       ifc_object_type="FIREBLOCK", material_refile="layer", billed_elsewhere=True),
     C("tub_batt", trade="insulation", ifc_class=_COVER, ifc_predefined="INSULATION",
-      finish_group="element", billed_elsewhere=True),
+      finish_group="element", billed_elsewhere=True, layer_group="insulation"),
     C("tub_insulation_return", trade="insulation", ifc_class=_COVER,
-      ifc_predefined="INSULATION", finish_group="element", billed_elsewhere=True),
+      ifc_predefined="INSULATION", finish_group="element", billed_elsewhere=True,
+      layer_group="insulation"),
     C("tub_mortar_bed", trade="plumbing", ifc_class="IfcBuildingElementPart",
       finish_group="element", billed_elsewhere=True),
     # Pours, and what is cast into them.

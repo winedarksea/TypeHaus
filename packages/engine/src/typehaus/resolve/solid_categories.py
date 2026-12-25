@@ -39,6 +39,9 @@ class SolidCategory:
     #: says it is not one), ``"layer"`` (the material's own trade, a slab base course) or
     #: ``"finish"`` (the material's trade when it names one, else ``trade``).
     material_refile: str | None = None
+    #: ``GPart.layer_group``, the viewer's visibility group; an insulation body is coloured by
+    #: its own material.
+    layer_group: str = "structure"
     #: A pour, for ``checks/structural/concrete_interference.py``.
     is_pour: bool = False
     #: ``"slab"`` for every category a ``Slab`` resolves to (``resolve/slab_kind.py``).
