@@ -9,6 +9,7 @@ from typehaus.checks._authoring import structural_advisory as _advisory
 from typehaus.checks.code.residential.stairless import one_level_reason
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result, Severity
+from typehaus.hardware.plan_geometry import point_in_ring
 from typehaus.quantities import inch
 from typehaus.resolve.model import FramedMember, ResolvedStair
 from typehaus.resolve.solid_categories import in_slab_family
@@ -41,20 +42,6 @@ def _landing_posts(stair: ResolvedStair) -> list[FramedMember]:
             if member.child_key.startswith(_LANDING_POST_PREFIX)]
 
 
-def _point_in_ring(point: tuple[float, float], ring) -> bool:
-    """Ray-cast point-in-polygon, so this module stays free of the geometry kernel."""
-    x, y = point
-    inside = False
-    count = len(ring)
-    for index in range(count):
-        (x0, y0), (x1, y1) = ring[index], ring[(index + 1) % count]
-        if (y0 > y) != (y1 > y):
-            crossing_x = x0 + (y - y0) * (x1 - x0) / (y1 - y0)
-            if x < crossing_x:
-                inside = not inside
-    return inside
-
-
 def _bearing_element_under(ctx: CheckContext, point: tuple[float, float],
                            base_z: float) -> str | None:
     """The tag of whatever carries a point load at ``point``/``base_z``, or ``None``.
@@ -69,7 +56,7 @@ def _bearing_element_under(ctx: CheckContext, point: tuple[float, float],
     for solid in ctx.model.solids:
         if ((solid.category in _BEARING_SOLID_CATEGORIES or in_slab_family(solid.category))
                 and abs(solid.z1_m - base_z) <= _BEARING_TOLERANCE_M
-                and _point_in_ring(point, solid.outline)):
+                and point_in_ring(point, solid.outline)):
             return solid.tag
     for wall in ctx.model.walls:
         if abs(wall.z1_m - base_z) > _BEARING_TOLERANCE_M:

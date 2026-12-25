@@ -14,7 +14,7 @@ from typehaus.findings import Finding, Result
 from typehaus.model.enums import DuctSystem
 from typehaus.model.fixture_class import DRYERS
 from typehaus.model.placeable_symbols.symbol_classes import types_classed
-from typehaus.resolve.room_lookup import axis_polygon, axis_ring
+from typehaus.resolve.room_lookup import room_owning
 
 # 504.8.4.1: 35 feet of developed length from the connection to the termination, less the
 # Table 504.8.4.1 row for a 4" mitered elbow: 2.5 feet per 45 degrees, 5 feet per 90.
@@ -112,12 +112,12 @@ def dryer_exhaust(ctx: CheckContext) -> list[Finding]:
 
         # 504.4: it terminates outdoors, not into another room.
         end = points[-1]
-        inside = _room_containing(ctx, run, end)
+        inside = room_owning(ctx.model, run.storey, end)
         if inside is not None:
             out.append(by_result(cid, Result.FAIL,
-                                 f"{run.tag} terminates inside {inside}; IMC 504.4 requires "
+                                 f"{run.tag} terminates inside {inside.tag}; IMC 504.4 requires "
                                  "termination to the outdoors",
-                                 (run.tag, inside), "IMC 504.4"))
+                                 (run.tag, inside.tag), "IMC 504.4"))
         else:
             out.append(by_result(cid, Result.PASS, f"{run.tag} terminates outside every "
                                  "resolved room face", (), "IMC 504.4"))
@@ -134,16 +134,3 @@ def _turn_degrees(a, b, c, math) -> float:
         return 0.0
     cosine = max(-1.0, min(1.0, (v1[0] * v2[0] + v1[1] * v2[1]) / (n1 * n2)))
     return math.degrees(math.acos(cosine))
-
-
-def _room_containing(ctx: CheckContext, run, point) -> str | None:
-    from shapely.geometry import Point
-
-    probe = Point(point)
-    storey = getattr(run, "storey", None)
-    for room in ctx.model.rooms:
-        if storey is not None and room.storey != storey:
-            continue
-        if len(axis_ring(room)) >= 3 and axis_polygon(room).covers(probe):
-            return room.tag
-    return None

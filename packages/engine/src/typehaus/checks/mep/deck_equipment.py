@@ -42,6 +42,7 @@ from typehaus.checks._authoring import not_applicable as _na
 from typehaus.checks._authoring import passed as _pass
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
+from typehaus.hardware.plan_geometry import point_in_ring
 from typehaus.model.floors import FloorSystem
 from typehaus.model.mep import Equipment, PipeRun
 from typehaus.model.structure import Beam, Connector
@@ -73,16 +74,6 @@ def _fail(msg: str, tags: tuple[str, ...], fix: str | None = None) -> Finding:
     permit set answers.
     """
     return defect(_CID, msg, tags, fix=fix)
-
-
-def _inside(point: tuple[float, float], ring: list[tuple[float, float]]) -> bool:
-    """Ray cast. The deck outlines here are rectangles, but nothing guarantees that."""
-    x, y = point
-    hit = False
-    for (x0, y0), (x1, y1) in zip(ring, ring[1:] + ring[:1], strict=True):
-        if (y0 > y) != (y1 > y) and x < (x1 - x0) * (y - y0) / (y1 - y0) + x0:
-            hit = not hit
-    return hit
 
 
 def _decks_by_storey(ctx: CheckContext) -> dict[str, list[FloorSystem]]:
@@ -136,7 +127,7 @@ def deck_equipment_support(ctx: CheckContext) -> list[Finding]:
         units = [e for e in ctx.plan.storey_elements(storey_tag) if isinstance(e, Equipment)]
         for unit in sorted(units, key=lambda e: e.tag):
             here = next((tag for tag, ring in outlines.items()
-                         if _inside(unit.position.xy_m, ring)), None)
+                         if point_in_ring(unit.position.xy_m, ring)), None)
             if here is None:
                 continue  # not on a deck — this rule is not about it
             out.extend(_grade_unit(unit, here, connectors, runs, beams, nodes,

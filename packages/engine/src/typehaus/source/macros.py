@@ -50,7 +50,6 @@ from typehaus.source.macros_geometry import (
     COLLINEAR_TOL,
     _collinear,
     _dist,
-    _point_in_polygon,
     _project_param,
 )
 from typehaus.source.macros_openings import (
@@ -113,7 +112,7 @@ __all__ = [
     "_destination_deck", "_dist", "_drain_follower_ops", "_find_node_near", "_follower_ops",
     "_meters", "_nodes", "_opening_param", "_opening_start_offset",
     "_opening_width", "_openings", "_pending_nodes", "_placeable", "_placeable_type",
-    "_point_expr", "_point_expr_m", "_point_in_polygon", "_project_param", "_rehost_along_wall",
+    "_point_expr", "_point_expr_m", "_project_param", "_rehost_along_wall",
     "_rooms", "_rooms_with_moved_boundaries", "_round_len", "_storey_above",
     "_validate_opening_station", "_wall_list", "_walls",
 ]
