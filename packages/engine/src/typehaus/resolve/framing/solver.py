@@ -631,8 +631,8 @@ def _append_plates(members: list[FramedMember], rw: ResolvedWall, member: str, p
             # course's endpoints would put a cut segment on the wrong slope.
             start_bottom = top_at_station(seg_start) - plate_h * (i + 1)
             end_bottom = top_at_station(seg_end) - plate_h * (i + 1)
-            # Set down under a rafter, the low end may reach the sole plate: cut it there.
-            if rw.rake_plate_drop_m and abs(start_bottom - end_bottom) >= 1e-9:
+            # The low end of a raked course may reach the sole plate: cut it there.
+            if abs(start_bottom - end_bottom) >= 1e-9:
                 clear = _clear_of_sole(seg_start, seg_end, start_bottom, end_bottom, z0 + plate_h)
                 if clear is None:
                     continue

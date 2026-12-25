@@ -89,6 +89,15 @@ def test_the_attic_plate_is_a_foot_below_the_deck_it_used_to_reach(catlin_model_
         11.875 * math.hypot(1.0, 0.5) + 0.75, abs=1e-6)
 
 
+def test_a_raked_partition_plate_is_cut_where_it_meets_its_sole(catlin_model_ro) -> None:
+    for tag in (*_ATTIC, "W-A-SN-EAST"):
+        members = catlin_model_ro.wall(tag).members
+        sole = max(m.z1_m for m in members if m.child_key.startswith("plate-bottom"))
+        for m in members:
+            if m.category == "raked_plate":
+                assert min(m.z0_m, m.z0_end_m) >= sole - 1e-9, (tag, m.child_key)
+
+
 def test_a_storey_line_partition_moves_its_plate_and_not_its_body(catlin_model_ro) -> None:
     """**The two-tops contract, as a test, so nobody re-collapses it.**
 
