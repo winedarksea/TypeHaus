@@ -71,6 +71,10 @@ class Material(HausModel):
     # brick, stone). Bearing, sills, anchors and veneer read it, never the tag, so a
     # house's own mix or brick states it. A finish that only looks like one leaves it unset.
     mineral_body: Literal["concrete", "masonry"] | None = None
+    # How far a laid wall of this unit moves unrestrained, per unit length (moisture, freezing
+    # and thermal): 0.0009 for clay brick (BIA Technical Note 18). A veneer's soft joints are
+    # sized off it; None is unread, so its joints are UNKNOWN.
+    masonry_movement: float | None = None
     # The pattern's own parameters, where the look is a product's (``model/surface.py``).
     surface: TileSurface | MasonrySurface | None = None
     # A perforated sheet's published holes: their diameter and the open fraction of the face

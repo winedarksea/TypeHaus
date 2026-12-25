@@ -39,12 +39,13 @@ import math
 from dataclasses import dataclass
 from typing import Any
 
+from typehaus.resolve.assembly_material import mineral_body
+
 _M_PER_IN = 0.0254
 _TOL_M = 1e-4
 #: How far behind a wythe's back a backing face may stand and still be what it is tied to.
 _REACH_IN = 12.0
 _PARALLEL = math.cos(math.radians(5.0))
-_MASONRY = ("brick", "block", "cmu", "stone")
 
 MIN_AIRSPACE_IN = 1.0
 TIE_AREA_SF = 2.67
@@ -132,16 +133,29 @@ class WytheReach:
     unbacked_in: float
 
 
-def is_masonry_wythe(wall: Any) -> bool:
+def _on_air_gap(wall: Any) -> bool:
+    return any(ly.function == "airgap" and ly.thickness_m > 0 for ly in wall.layers)
+
+
+def is_masonry_wythe(model: Any, wall: Any) -> bool:
     """A masonry structure layer on its own air space: a veneer, not the building's wall."""
-    structure = [ly for ly in wall.layers if ly.function == "structure" and ly.polygon]
-    return (bool(structure) and any(m in structure[0].material_ref for m in _MASONRY)
-            and any(ly.function == "airgap" and ly.thickness_m > 0 for ly in wall.layers))
+    structure = next((ly for ly in wall.layers if ly.function == "structure" and ly.polygon), None)
+    return (structure is not None and _on_air_gap(wall)
+            and mineral_body(model.plan, structure.material_ref) == "masonry")
 
 
 def is_anchored_wythe(model: Any, wall: Any) -> bool:
     authored = model.plan.by_tag(wall.tag)
-    return is_masonry_wythe(wall) and getattr(authored, "lateral_support", None) is None
+    return is_masonry_wythe(model, wall) and getattr(authored, "lateral_support", None) is None
+
+
+def masonry_clad_walls(model: Any) -> tuple[str, ...]:
+    """Walls carrying masonry as a CLADDING layer over an air gap. Nothing measures a veneer's
+    support, ties or lintels off a layer: it is drawn as a wythe, a wall of its own."""
+    return tuple(sorted(
+        w.tag for w in model.walls if _on_air_gap(w) and any(
+            ly.function == "cladding" and mineral_body(model.plan, ly.material_ref) == "masonry"
+            for ly in w.layers)))
 
 
 def anchored_wythes(model: Any) -> list[Any]:

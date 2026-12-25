@@ -36,6 +36,7 @@ from typing import Any
 from typehaus import veneer_tie_layout, veneer_ties, wind
 from typehaus.checks._authoring import engineered
 from typehaus.checks.registry import CheckContext, Tier, check
+from typehaus.checks.structural._veneer import ungraded_masonry_cladding
 from typehaus.findings import Finding, failed, not_applicable, passed, unknown
 
 _ID = "structural.veneer_cavity_width"
@@ -222,11 +223,11 @@ def _force(ctx: CheckContext, wythe: Any, pressure: float | None, lay: Any) -> F
 @check(Tier.CODE, _ID)
 def veneer_cavity_width(ctx: CheckContext) -> list[Finding]:
     wythes = veneer_ties.anchored_wythes(ctx.model)
+    out = ungraded_masonry_cladding(ctx, _ID, _CODE)
     if not wythes:
-        return [not_applicable(_ID, f"no masonry wythe stands on an air gap, of "
+        return out or [not_applicable(_ID, f"no masonry wythe stands on an air gap, of "
                                     f"{len(ctx.model.walls)} walls examined", code=_CODE)]
     pressure = _wall_pressure_psf(ctx)
-    out: list[Finding] = []
     for wythe in wythes:
         out.append(_grade(ctx, wythe, pressure))
         reach = veneer_ties.measure(ctx.model, wythe)

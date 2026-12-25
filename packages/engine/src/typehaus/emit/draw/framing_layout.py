@@ -150,7 +150,7 @@ def set_out(model: ResolvedModel, fields: Iterable[Field],
             walls: Iterable[ResolvedWall]) -> SetOut:
     """Every field as strings, as a list of centers or as lost; decks laid out alike share
     a string."""
-    faces = _outside_faces(model, [w for w in walls if not is_masonry_wythe(w)])
+    faces = _outside_faces(model, [w for w in walls if not is_masonry_wythe(model, w)])
     found: dict[tuple, Layout] = {}
     listed, lost = [], []
     for field in fields:

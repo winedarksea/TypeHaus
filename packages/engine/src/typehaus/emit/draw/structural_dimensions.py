@@ -156,7 +156,7 @@ def locating_tier(*axes: tuple[Sequence[float], dict[str, Sequence[float]]]) -> 
 
 def overall_tier(model: ResolvedModel, walls: Sequence[ResolvedWall]) -> Tier | None:
     """The face-to-face overall of ``walls`` (structure/sheathing faces), veneers left out."""
-    walls = [wall for wall in walls if not is_masonry_wythe(wall)] or list(walls)
+    walls = [wall for wall in walls if not is_masonry_wythe(model, wall)] or list(walls)
     bounds = wall_face_bounds(walls)
     if bounds is None:
         return None

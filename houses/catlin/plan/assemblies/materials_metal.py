@@ -384,6 +384,7 @@ MATERIALS_METAL = [
     Material(tag="white-brick", name="White face brick (grey mortar)", r_per_inch=0.20,
              density=1920.0, perm_rating=1.0, hatch="concrete", color="#e9e6df",
              finish="white-brick", mineral_body="masonry",
+             masonry_movement=0.0009,
              source="porch railing outer wythe — white brick, grey mortar (brief.md)"),
     # Glazed (fired-glaze) face brick in forest green — the sunken garden's south wall
     # veneer. Same clay unit, R-value and density as the red/white brick; only the finish
@@ -400,6 +401,7 @@ MATERIALS_METAL = [
     Material(tag="glazed-green-brick", name="Glazed forest-green face brick",
              r_per_inch=0.20, density=1920.0, perm_rating=1.0, hatch="concrete",
              color="#1b4332", finish="glazed-green-brick", mineral_body="masonry",
+             masonry_movement=0.0009,
              source="basement south veneer over the sunken garden until 2026-08-20 — glazed brick, 1\" airgap off the existing concrete wall; kept in the catalog as the revert target for the Ishtar scheme"),
     # RF-GARAGE's soffit, eaves and rakes, and its corner returns. White, so the overhang
     # does not read as a shadow; aluminium over cellular PVC as cheaper and more durable.
