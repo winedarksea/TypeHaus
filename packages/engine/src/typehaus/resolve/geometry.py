@@ -104,6 +104,12 @@ def project_onto_axis(point: Vec, origin: Vec, direction: Vec) -> float:
     return d[0] * direction[0] + d[1] * direction[1]
 
 
+def station_of(wall, xy: Vec) -> float:  # noqa: ANN001 — avoids an import cycle
+    """Distance of ``xy``'s foot along ``wall``'s axis from its start node."""
+    origin, tangent, _normal, _length = wall_frame(wall)
+    return project_onto_axis(xy, origin, tangent)
+
+
 def rect_between(p0: Vec, p1: Vec, left: float, right: float,
                  extend0: float = 0.0, extend1: float = 0.0) -> list[Vec]:
     """A rectangle band around the p0→p1 axis, from ``left`` to ``right`` offsets.

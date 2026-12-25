@@ -6,7 +6,6 @@ membrane or trim allowance. The water and mount planes come from the host's reso
 
 from __future__ import annotations
 
-import math
 from dataclasses import dataclass, replace
 
 from typehaus.model.project import Project
@@ -17,6 +16,7 @@ from typehaus.resolve.flashing_config import FLASHING, FlashingConfig
 from typehaus.resolve.flashing_solids import flashing_solid
 from typehaus.resolve.framing.truss_common import BUCK_THICKNESS_IN
 from typehaus.resolve.framing.truss_wall import truss_kind
+from typehaus.resolve.geometry import scale, wall_frame
 from typehaus.resolve.geometry_ir import GMesh
 from typehaus.resolve.geometry_openings import _exterior_face
 from typehaus.resolve.lining_openings import lined_openings
@@ -66,10 +66,8 @@ class OpeningFlashingFrame:
 
 def frame_axes(wall: ResolvedWall, sign: float):
     """``(origin, along, outward, extent)``: a frame's axes off the wall axis, ``sign`` outward."""
-    (x0, y0), (x1, y1) = wall.axis
-    span = math.hypot(x1 - x0, y1 - y0)
-    along = ((x1 - x0) / span, (y1 - y0) / span)
-    outward = (-along[1] * sign, along[0] * sign)
+    (x0, y0), along, left, _length = wall_frame(wall)
+    outward = scale(left, sign)
 
     def extent(layer) -> tuple[float, ...]:
         return tuple((x - x0) * outward[0] + (y - y0) * outward[1] for x, y in layer.polygon)

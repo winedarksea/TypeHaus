@@ -24,7 +24,7 @@ from typehaus.model.placeables import MountKind, ServicePort
 from typehaus.model.spatial import Appliance, Fixture
 from typehaus.resolve.assembly_material import is_cast_beam
 from typehaus.resolve.framing.carriers import backing_wall
-from typehaus.resolve.geometry import circle_outline, length, sub
+from typehaus.resolve.geometry import circle_outline, length, sub, wall_frame
 from typehaus.resolve.mep_concrete import is_concrete_host
 from typehaus.resolve.model import (
     ResolvedModel,
@@ -83,11 +83,9 @@ def _framed_envelope_band(wall, structure) -> Ring:
     from typehaus.resolve.overlay import union_all
 
     sheathing = next((ly for ly in wall.layers if ly.function == "sheathing"), None)
-    (x0, y0), (x1, y1) = wall.axis
-    norm = math.hypot(x1 - x0, y1 - y0)
-    if sheathing is None or norm < 1e-9:
+    _origin, _tangent, (nx, ny), axis_length = wall_frame(wall)
+    if sheathing is None or not axis_length:
         return ()
-    nx, ny = -(y1 - y0) / norm, (x1 - x0) / norm
 
     def offset(layer) -> float:
         c = Polygon(layer.polygon).centroid
@@ -255,11 +253,8 @@ def _sleeve_bore(model: ResolvedModel, sleeve: ResolvedSleeve,
     if sleeve.host_category in ("wall", "framed_wall"):
         wall = model.wall(sleeve.host_slab)
         if wall is not None:
-            (x0, y0), (x1, y1) = wall.axis
-            dx, dy = x1 - x0, y1 - y0
-            norm = math.hypot(dx, dy)
-            if norm > 1e-9:
-                direction = (-dy / norm, dx / norm)
+            _origin, _tangent, across, axis_length = wall_frame(wall)
+            direction = across if axis_length else None
     if direction is None:
         direction = _short_axis(footprint)
     if direction is None:
