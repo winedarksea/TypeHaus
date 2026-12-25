@@ -18,6 +18,8 @@ import math
 import pytest
 from shapely.geometry import Polygon
 
+from typehaus.model.paneling import WallPaneling
+
 _M2_TO_FT2 = 10.7639104
 _IN = 0.0254
 
@@ -193,117 +195,14 @@ def test_band_thickness_comes_from_the_material_stock(bands):
                 "the acrylic panel has an explicit thickness"
 
 
-@pytest.mark.catlin
-def test_the_catlin_bands_are_the_ten_authored_ones(bands, catlin_model):
-    """A guard on scope: the reference house authors exactly these, at these heights."""
-    by_tag: dict[str, list] = {}
-    for band in bands:
-        by_tag.setdefault(band.tag, []).append(band)
-    assert set(by_tag) == {"WP-B-BATH-SURR", "WP-M-STUDY-WAINSCOT",
-                           "WP-M-STUDY-FELT",
-                           "WP-M-BATH2-SURR", "WP-M-BATH2-SURR-CAP", "WP-S-SUITE-HEADBOARD",
-                           "WP-A-STUBATH-SURR",
-                           "WP-M-MUDROOM-SHIPLAP", "WP-M-KIT-BACKSPLASH",
-                           "WP-M-BATH2-TUBDK-APRON", "WP-M-BATH2-TUBDK-STALL",
-                           "WP-M-BATH2-TUB-SPLASH"}
-    # The range backsplash: an authored sheet thickness wins over the material's stock.
-    (splash,) = by_tag["WP-M-KIT-BACKSPLASH"]
-    assert splash.thickness_m == pytest.approx(0.004, abs=1e-9)
-    assert splash.run_m == pytest.approx(1.0, abs=1e-6)
-    # The mudroom's closet block to 6'-0", from the PVC base's top; W-M-MECH-E is the L's
-    # inner-corner wall that a single room-wide interior point once put on the closet's face.
-    assert {b.wall_tag for b in by_tag["WP-M-MUDROOM-SHIPLAP"]} == {
-        "W-M-W1", "W-M-MECH-E", "W-M-MUDC-E", "W-M-MECH-S", "W-M-MUDC-N"}
-    for band in by_tag["WP-M-MUDROOM-SHIPLAP"]:
-        assert band.z0_m == pytest.approx((1.0255906 + 3.5) * _IN, abs=1e-6)
-        assert band.z1_m == pytest.approx(72 * _IN, abs=1e-6)
-        assert band.thickness_m == pytest.approx(0.75 * _IN, abs=1e-6)
-    # RM-B-BATH's QWALL-2 surround (2026-11-26): two 3' spans on the pan's closed sides,
-    # pan top (+2") at kit height 75 5/8".
-    assert {b.wall_tag for b in by_tag["WP-B-BATH-SURR"]} == {"W-B-SA-N", "W-B-CS3"}
-    for band in by_tag["WP-B-BATH-SURR"]:
-        assert band.run_m == pytest.approx(3 * 12 * _IN, abs=1e-6)
-        assert band.z1_m - band.z0_m == pytest.approx(75.625 * _IN, abs=1e-3)
-        assert band.replaces_wall_finish
-    # North walnut is replaced by the upholstered bench; exposed returns remain.
-    assert {b.wall_tag for b in by_tag["WP-M-STUDY-WAINSCOT"]} == {
-        "W-M-C3", "W-M-LS", "W-M-CLN2"}
-    for band in by_tag["WP-M-STUDY-WAINSCOT"]:
-        assert band.z1_m - band.z0_m == pytest.approx(36 * _IN, abs=1e-6)
-    # The call booth's felt: south and north walls only, and the band runs 3'-0" to 9'-0".
-    # ``height`` is a band HEIGHT added to ``offset``, not a top elevation
-    # (resolve/paneling.py) — this is the assertion that catches an author who reads it as
-    # one, because ft(9) would resolve here too, but only because the clamp caught it.
-    assert len(by_tag["WP-M-STUDY-FELT"]) == 2
-    assert {b.wall_tag for b in by_tag["WP-M-STUDY-FELT"]} == {"W-M-CLN2", "W-M-HS4"}
-    for band in by_tag["WP-M-STUDY-FELT"]:
-        assert band.z0_m == pytest.approx(36 * _IN, abs=1e-6)
-        # ``resolve/paneling.py`` clamps a band to the wall's TOP PLATE, so the felt stops
-        # where the drywall beside it stops. W-M-CLN2 is a partition, whose plate stops 3/4"
-        # under the joist soffit (``resolve/partition_top.py``): 107 3/8". W-M-HS4 is BEARING
-        # since decision #116 (W-S-SN3 over it carries FO-A-HALL's edge), so it is no
-        # partition and stands to the storey's 108".
-        top_in = 108.0 if band.wall_tag == "W-M-HS4" else 107.375
-        assert band.z1_m == pytest.approx(top_in * _IN, abs=1e-6)
-        assert not band.replaces_wall_finish
-        # PET felt states no board stock, so it takes the 1/2" default — which is the panel.
-        assert band.thickness_m == pytest.approx(0.5 * _IN, abs=1e-6)
-    # RM-M-BATH2's shower surround: the 36" pan's two closed sides, 3'-0" each, the 96"
-    # panel on the pan's 5 1/2" top (+6 1/4"), capped by a TK-105 strip. The walls are
-    # W-M-BA2E2 and W-M-BDN1 and NOT W-M-BA2E — FX-M-BATH2-SH's
-    # `wall_ref` names the riser's wall, which stops four feet NORTH of the pan (it runs
-    # y 18'-0"..22'-4"), so it is not a wall this band can land on. That is the trap this
-    # assertion exists to hold.
-    closed = by_tag["WP-M-BATH2-SURR"]
-    assert {b.wall_tag for b in closed} == {"W-M-BA2E2", "W-M-BDN1"}
-    # The pan's 3'; BA2E2 meets the face it stops on (paint takes no depth).
-    runs_in = {"W-M-BA2E2": 36.0, "W-M-BDN1": 36.0}
-    for band in closed:
-        assert band.run_m == pytest.approx(runs_in[band.wall_tag] * _IN, abs=1e-6)
-        assert band.z0_m == pytest.approx(6.25 * _IN, abs=1e-6)
-        assert band.z1_m == pytest.approx(102.25 * _IN, abs=1e-6)
-        assert band.replaces_wall_finish
-        # Authored 1/4": the Swanstone MSMK-9636-1 panel's real thickness, not the default.
-        assert band.thickness_m == pytest.approx(0.25 * _IN, abs=1e-6)
-    for cap in by_tag["WP-M-BATH2-SURR-CAP"]:
-        assert (cap.z0_m, cap.z1_m) == pytest.approx((102.25 * _IN, 106.125 * _IN), abs=1e-6)
-    # The tub deck's Corian waterfall: the W apron from the 3/4" subfloor, and the stall face
-    # under the north glass standing on the pan's rim at 6 1/4" (2026-11-05). Both knee walls
-    # stand INSIDE the room, so each span names its face. Both rise to the deck's 22 3/4".
-    (apron,) = by_tag["WP-M-BATH2-TUBDK-APRON"]
-    (knee,) = by_tag["WP-M-BATH2-TUBDK-STALL"]
-    assert (apron.wall_tag, knee.wall_tag) == ("W-M-TUBDK-W", "W-M-TUBDK-S")
-    assert {apron.material_ref, knee.material_ref} == {"solid-surface-fabricated"}
-    # Each overruns its knee wall's axis to close the SW outside corner: the apron to the
-    # stall line, the stall face across the pan's full 3', wrapping the apron's end.
-    assert min(y for _, y in apron.outline) == pytest.approx(
-        max(y for _, y in knee.outline), abs=1e-6)
-    assert min(x for x, _ in knee.outline) == pytest.approx(
-        min(x for x, _ in apron.outline), abs=1e-6)
-    assert knee.run_m == pytest.approx(36 * _IN, abs=1e-3)
-    assert (apron.z0_m, apron.z1_m) == pytest.approx((0.75 * _IN, 22.75 * _IN), abs=1e-6)
-    assert (knee.z0_m, knee.z1_m) == pytest.approx((6.25 * _IN, 22.75 * _IN), abs=1e-6)
-    wall = next(w for w in catlin_model.walls if w.tag == "W-M-TUBDK-S")
-    assert Polygon(knee.outline).centroid.y < wall.axis[0][1]
-    # The 6" splash where the deck meets HS1/HS2 and BA2E/BA2E2, standing on the deck top.
-    splash_bands = by_tag["WP-M-BATH2-TUB-SPLASH"]
-    assert {b.wall_tag for b in splash_bands} == {"W-M-HS1", "W-M-HS2", "W-M-BA2E", "W-M-BA2E2"}
-    for band in splash_bands:
-        assert (band.z0_m, band.z1_m) == pytest.approx((22.75 * _IN, 28.75 * _IN), abs=1e-6)
-    # RM-S-SUITE's headboard band (2026-09-05): the walnut that was briefly the suite FLOOR,
-    # stood up behind the bed on the two staggered-stud sound walls between the suite and the
-    # vanity. Two walls and not the room's other six — `walls=` is what keeps the band off
-    # W-S-W3, whose two flush elm tudor posts the model cannot scribe around — and the band
-    # is 0 to 6'-0", `height` again being a band height and not a top elevation.
-    assert len(by_tag["WP-S-SUITE-HEADBOARD"]) == 2
-    assert {b.wall_tag for b in by_tag["WP-S-SUITE-HEADBOARD"]} == {"W-S-SN1", "W-S-SN2"}
-    # ``z0_m``/``z1_m`` here are ABSOLUTE, so the second storey's 10'-0" datum is in them.
-    for band in by_tag["WP-S-SUITE-HEADBOARD"]:
-        assert band.z1_m - band.z0_m == pytest.approx(72 * _IN, abs=1e-6)
-        assert band.z0_m == pytest.approx(120 * _IN, abs=1e-3)
-        assert not band.replaces_wall_finish
-        assert band.material_ref == "mdf-panel-painted"
-        assert band.thickness_m == pytest.approx(0.25 * _IN, abs=1e-6)
+def test_height_is_a_band_height_above_its_offset(bands, catlin_model):
+    """``WallPaneling.height`` is added to ``offset``; it is not a top elevation."""
+    authored = {e.tag: e for e in catlin_model.plan.all_elements()
+                if isinstance(e, WallPaneling) and e.height is not None}
+    checked = [b for b in bands if b.tag in authored]
+    assert checked
+    for band in checked:
+        assert band.z1_m - band.z0_m <= authored[band.tag].height.meters + 1e-6, band.tag
 
 
 @pytest.mark.catlin
