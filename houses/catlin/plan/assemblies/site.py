@@ -295,7 +295,7 @@ SUNKEN_GARDEN_COLUMN_12 = Assembly(
 # the 20x8 house strip in every way that matters: wider, deeper, reinforced top and bottom
 # (`_RETAINING_FOOTING_MAT` in params/sunken_garden.py), and poured from the EXPOSED mix
 # rather than the buried one because it is the same concrete, the same day, as the wall
-# standing on it. That last point is why `retaining_basis.footing_states` grades the footing
+# standing on it. That last point is why `retaining_states.footing_states` grades the footing
 # on the WALL's specified f'c: a wall and its footing are one pour sequence off one ticket,
 # and two mixes on one truck is not a thing that happens.
 # The sunken-garden court floor and the garage's exterior service-door landing. Both poured

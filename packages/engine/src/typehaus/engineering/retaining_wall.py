@@ -50,11 +50,10 @@ from typehaus.engineering.retaining_basis import (
     _Case,
     _Geometry,
     _geometry,
-    _limit_states,
     analyse,
-    material_inputs,
 )
 from typehaus.engineering.retaining_native import native_bearing
+from typehaus.engineering.retaining_states import _limit_states, material_inputs
 from typehaus.engineering.retaining_system import KIND as SYSTEM_KIND
 from typehaus.engineering.retaining_system import _loops, system_factors
 from typehaus.engineering.retaining_system_cases import soil_inputs as court_soil_inputs
@@ -395,11 +394,11 @@ def _one(ctx: EngineeringContext, wall,  # type: ignore[no-untyped-def]
         Quantity("allowable_bearing", base.allowable_bearing_psf, "psf", 1.0),
         Quantity("concrete_unit_weight", CONCRETE_UNIT_WEIGHT_PCF, "pcf", 1.0),
         # ** WHAT MAKES CHANGING THE CONCRETE OR THE STEEL STALE THIS WALL'S SEAL. ** f'c,
-        # the bars and the covers drive four capacities through `retaining_basis` and none
+        # the bars and the covers drive four capacities through `retaining_states` and none
         # of them was in this tuple until 2026-09-18 — so editing W-SG-E2's mix from 5,000
         # psi to 4,000 moved the capacities, left the status OK and left the hash unchanged.
         # Sliding governs there, so the ratio tripwire could not catch it either. See
-        # `retaining_basis.material_inputs`.
+        # `retaining_states.material_inputs`.
         *(Quantity(name, value, unit, tol)
           for name, value, unit, tol in material_inputs(geometry)),
         *native_inputs,

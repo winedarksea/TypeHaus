@@ -1068,7 +1068,7 @@ whether the concrete in the strip can carry the pressure it just computed. A **3
 under 1,307 psf is a flexural cantilever every bit as real as the stem, and it was
 unreinforced.
 
-Added to `engineering/retaining_basis.py::footing_states` on 2026-09-03. Same case as §4
+Added to `engineering/retaining_states.py::footing_states` on 2026-09-03. Same case as §4
 and §6 throughout — **at-rest, 110 pcf**, because grading the footing on a different load
 case from the stem it holds up would be two designs of one wall. And the same mix: f'c
 **5,000 psi**, `EXPOSED_MIX` (§3), so `√f'c = 70.711`.
