@@ -11,7 +11,7 @@ from shapely.geometry import box as polygon_box
 
 from typehaus.model.placeable_symbols._families import Geometry
 from typehaus.model.placeable_symbols._frame import box, circle, line, prism, rect
-from typehaus.model.placeable_symbols._mesh import mesh_part
+from typehaus.model.placeable_symbols._mesh import mesh_part, scale_part
 from typehaus.model.placeable_symbols._plant_primitives import slender_segment
 from typehaus.model.placeable_symbols._round_hardware import round_cylinder
 from typehaus.model.placeable_symbols.registry import register_symbol
@@ -95,33 +95,7 @@ def _scaled(parts, width, depth, height, nominal):
         depth / (nominal[1] * M_PER_IN),
         height / (nominal[2] * M_PER_IN),
     )
-    result = []
-    for part in parts:
-        part = {
-            **part,
-            "center": tuple(v * s for v, s in zip(part["center"], scale, strict=True)),
-            "size": tuple(v * s for v, s in zip(part["size"], scale, strict=True)),
-        }
-        if part["points"]:
-            part["points"] = tuple((x * scale[0], y * scale[1]) for x, y in part["points"])
-        if "mesh" in part:
-            mesh = part["mesh"]
-            normals = [
-                tuple(n / s for n, s in zip(normal, scale, strict=True))
-                for normal in mesh["normals"]
-            ]
-            part["mesh"] = {
-                **mesh,
-                "positions": tuple(
-                    tuple(v * s for v, s in zip(p, scale, strict=True)) for p in mesh["positions"]
-                ),
-                "normals": tuple(
-                    tuple(n / math.sqrt(sum(v * v for v in normal)) for n in normal)
-                    for normal in normals
-                ),
-            }
-        result.append(part)
-    return tuple(result)
+    return tuple(scale_part(part, scale) for part in parts)
 
 
 def _box(x, y, z0, z1, width, depth, color, role):

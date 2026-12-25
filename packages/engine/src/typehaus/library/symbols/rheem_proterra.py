@@ -13,6 +13,7 @@ import math
 
 from typehaus.model.placeable_symbols._families import Geometry
 from typehaus.model.placeable_symbols._frame import Part, box, circle, prism
+from typehaus.model.placeable_symbols._mesh import scale_part
 from typehaus.model.placeable_symbols._round_hardware import round_cylinder
 from typehaus.model.placeable_symbols.registry import register_symbol
 
@@ -65,22 +66,10 @@ def _radial_fitting(tip, *, color="brass") -> Part:
 
 
 def _scale_part(part: Part, scale: tuple[float, float, float]) -> Part:
-    if "mesh" in part:
-        mesh = part["mesh"]
-        positions = [tuple(value * factor for value, factor in zip(point, scale, strict=True))
-                     for point in mesh["positions"]]
-        normals = []
-        for normal in mesh["normals"]:
-            transformed = tuple(value / factor for value, factor in zip(normal, scale, strict=True))
-            magnitude = math.sqrt(sum(value * value for value in transformed))
-            normals.append(tuple(value / magnitude for value in transformed))
-        return _with_mesh(part, positions, normals)
-    return {**part,
-            "center": tuple(value * factor for value, factor in
-                            zip(part["center"], scale, strict=True)),
-            "size": tuple(value * factor for value, factor in
-                          zip(part["size"], scale, strict=True)),
-            "points": tuple((x * scale[0], y * scale[1]) for x, y in part["points"])}
+    scaled = scale_part(part, scale)
+    if "mesh" not in scaled:
+        return scaled
+    return _with_mesh(scaled, scaled["mesh"]["positions"], scaled["mesh"]["normals"])
 
 
 @register_symbol("rheem-proterra-plugin-80")

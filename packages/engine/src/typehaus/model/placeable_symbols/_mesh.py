@@ -56,3 +56,19 @@ def mesh_part(positions: list[Point3D], triangles: list[tuple[int, int, int]],
     return {"center": tuple((lo + hi) / 2 for lo, hi in zip(low, high, strict=True)),
             "size": tuple(hi - lo for lo, hi in zip(low, high, strict=True)), "color": color,
             "points": (), "shape": "mesh", "mesh": mesh}
+
+
+def scale_part(part: Part, scale: tuple[float, float, float]) -> Part:
+    """``part`` stretched about the origin; mesh normals take the inverse and are renormalised."""
+    def times(values):
+        return tuple(value * factor for value, factor in zip(values, scale, strict=True))
+
+    scaled = {**part, "center": times(part["center"]), "size": times(part["size"])}
+    if part["points"]:
+        scaled["points"] = tuple((x * scale[0], y * scale[1]) for x, y in part["points"])
+    if "mesh" in part:
+        mesh = part["mesh"]
+        normals = (tuple(v / f for v, f in zip(n, scale, strict=True)) for n in mesh["normals"])
+        scaled["mesh"] = {**mesh, "positions": tuple(map(times, mesh["positions"])),
+                          "normals": tuple(map(_unit, normals))}
+    return scaled

@@ -10,7 +10,7 @@ import math
 
 from typehaus.library.symbols.dearborn_trap import SHORTEST_OUTLET_IN, dearborn_trap_parts
 from typehaus.model.placeable_symbols._frame import box, circle
-from typehaus.model.placeable_symbols._mesh import mesh_part, outward
+from typehaus.model.placeable_symbols._mesh import mesh_part, outward, scale_part
 from typehaus.model.placeable_symbols._round_hardware import round_cylinder
 from typehaus.model.placeable_symbols.registry import register_symbol
 
@@ -109,19 +109,5 @@ def badger_disposal(width: float, depth: float, height: float, *,
         parts.extend(dearborn_trap_parts(trap_outlet_in))
     scale = (width / BODY_DIAMETER_IN, depth / BODY_DIAMETER_IN,
              height / ASSEMBLY_HEIGHT_IN)
-    scaled = []
-    for part in parts:
-        result = {**part,
-                  "center": tuple(v * s for v, s in zip(part["center"], scale, strict=True)),
-                  "size": tuple(v * s for v, s in zip(part["size"], scale, strict=True))}
-        if "mesh" in part:
-            mesh = part["mesh"]
-            normals = [tuple(v / s for v, s in zip(n, scale, strict=True))
-                       for n in mesh["normals"]]
-            result["mesh"] = {**mesh,
-                "positions": tuple(tuple(v * s for v, s in zip(p, scale, strict=True))
-                                   for p in mesh["positions"]),
-                "normals": tuple(tuple(v / math.sqrt(sum(c * c for c in n)) for v in n)
-                                 for n in normals)}
-        scaled.append(result)
-    return (circle(0, 0, min(width, depth) / 2),), tuple(scaled)
+    scaled = tuple(scale_part(part, scale) for part in parts)
+    return (circle(0, 0, min(width, depth) / 2),), scaled
