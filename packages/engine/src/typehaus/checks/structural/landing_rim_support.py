@@ -35,6 +35,8 @@ _WALL_CARRIED = ("framed-wall-ledger:", "concrete-wall-hanger:", "framed-wall-sp
 _PSF_TO_PA = 47.880259
 _N_PER_LB = 4.448222
 _TOL = 1e-4
+#: SD9112, the L70Z's screw in both legs (``connector_schedules``): #9 x 1 1/2".
+_ANGLE_SCREW_IN = 1.5
 _NEAR_M = 2 * M_PER_IN  # a stringer end this close to a member's depth bears on it
 
 
@@ -248,13 +250,12 @@ def _hung_finding(ctx, stair, member, connection, specs) -> tuple[float, str, Fi
     carrier = connection.carrier_tag.split(":")[-1]
     where = f"{stair.tag}:{member.child_key} on {carrier} ({part})"
     tags = (stair.tag,) if ":" in connection.carrier_tag else (stair.tag, carrier)
-    fits = role == ROLE_LANDING_EDGE_ANGLE or (
-        connection.member_profile.split(":")[0].strip() in item.fits_nominal)
-    if not fits or capacity is None:
-        why = "no published download" if fits else (
-            f"no row of this part is listed for a {connection.member_profile}")
-        return 0.0, part, _advisory(CHECK_ID, f"{where}: {why}", tags, Result.UNKNOWN,
-                                    "add the maker's row for this member to library/hardware")
+    misfit = _misfit(role, item, connection) or (
+        None if capacity is not None else
+        ("no published download", "add the maker's row for this member to library/hardware"))
+    if misfit:
+        return 0.0, part, _advisory(CHECK_ID, f"{where}: {misfit[0]}", tags, Result.UNKNOWN,
+                                    misfit[1])
     height, room = _part_height_in(role, part, connection, ctx.plan)
     if height > room + 1 / 8:
         return 0.0, part, _advisory(
@@ -268,6 +269,22 @@ def _hung_finding(ctx, stair, member, connection, specs) -> tuple[float, str, Fi
         f"(D+L {STAIR_DEAD_LOAD_PSF + STAIR_LIVE_LOAD_PSF:g} psf) "
         f"vs {capacity:.0f} lb floor (100), d/c {demand / capacity:.2f}",
         tags, result, code=f"Simpson C-C-2026 SPF/HF {source}")
+
+
+def _misfit(role: str, item, connection) -> tuple[str, str] | None:
+    """``(why, fix)`` where the part is not one the maker lists for these members."""
+    from typehaus.hardware.catalog import ROLE_LANDING_EDGE_ANGLE
+
+    if role != ROLE_LANDING_EDGE_ANGLE:
+        if connection.member_profile.split(":")[0].strip() in item.fits_nominal:
+            return None
+        return (f"no row of this part is listed for a {connection.member_profile}",
+                "add the maker's row for this member to library/hardware")
+    thin = min(connection.member_width_m, connection.carrier_width_m) / M_PER_IN
+    if thin >= _ANGLE_SCREW_IN - 1e-6:
+        return None
+    return (f"its screws are {_ANGLE_SCREW_IN:g}\" long and the thinner of joist and rim is "
+            f"{thin:.3g}\"", "use a joist and a rim as thick as the screws are long")
 
 
 def _part_height_in(role: str, part: str, connection, plan) -> tuple[float, float]:

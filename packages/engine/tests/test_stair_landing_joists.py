@@ -109,6 +109,17 @@ def test_a_joist_with_no_listed_hanger_is_unknown_and_a_loose_end_fails():
     assert [f.result for f in loose if "meets no rim" in f.message] == [Result.FAIL]
 
 
+@pytest.mark.parametrize("width, result", [("1.75", Result.PASS), ("1.25", Result.UNKNOWN)])
+def test_the_corner_angle_needs_wood_as_thick_as_its_screws(width, result):
+    """A 11 7/8" edge hangs below its 2x8 rim on an L70Z, whose SD9112 are 1 1/2" long."""
+    model, key = stair_house(), "landing-joist-lower-001"
+    joist = next(m for m in stair_of(model, "ST-LEVEL").members if m.child_key == key)
+    deep = _with_joist(model, key, profile=f"{width}x11.875 LVL",
+                       z0_m=joist.z1_m - 11.875 * M_PER_IN)
+    got = [f for f in _joist_findings(deep) if "L70Z" in f.message and key in f.message]
+    assert got and {f.result for f in got} == {result}, [f.message for f in got]
+
+
 @pytest.mark.catlin
 def test_catlins_landing_edges_match_the_hand_note(catlin_ctx):
     """Note section 8: the LVL's wall end on an L70Z, 303 and 351 lb; 2x8 ends on LUC26Z."""
