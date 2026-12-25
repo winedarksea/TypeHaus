@@ -34,8 +34,8 @@ lays the Figure 1 #4 bar. `structural.strap_hold_down_embedment` grades it; the 
 ## Dormers
 
 **A `Dormer` is `cut_in` or `overframed`** (`Dormer.framing`): `cut_in` frames an R802.9
-opening in a rafter host (`resolve/framing/roof_opening.py`; a truss host FAILs
-`integrity.dormer`). `overframed` stands on the host deck, the host unbroken
+opening in a rafter host (`resolve/framing/roof_opening.py`; a header past 6 ft takes a hanger
+at each end, `joints/roof_opening.py`; a truss host FAILs `integrity.dormer`). `overframed` stands on the host deck, the host unbroken
 (`resolve/framing/dormer_overframe.py`): the roofing takes the hole, the deck only a vent cut
 between two chords (`RoofPlane.deck_holes`, `ResolvedRoof.deck_area_m2`); cheek sole plates
 rake on the deck, the front wall's base is the deck top under its high edge (graded by

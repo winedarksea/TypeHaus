@@ -3,7 +3,8 @@
 * ``structural.roof_opening_framing`` grades the header and trimmer members framed for each
   ``RoofOpening`` (``resolve/framing/roof_opening.py``) against R802.9's own thresholds:
   doubled past a 4 ft header span (a single trimmer within 3 ft of its bearing), hangers
-  past 6 ft, tails over 12 ft on anchors or a ledger. No hanger or anchor is ever framed.
+  past 6 ft (``joints/roof_opening.py`` derives them), tails over 12 ft on anchors or a
+  ledger, which nothing frames.
   An ``overframed`` dormer cuts no host member: N/A.
 * ``structural.parallel_wall_support``: a BEARING wall running along a framed floor's joists
   stands on a wall below not authored NONBEARING, a beam or a footing, or on at least two
@@ -50,15 +51,20 @@ def roof_opening_framing(ctx: CheckContext) -> list[Finding]:
                               (), Result.NOT_APPLICABLE, code=_R802_9)]
         return [_advisory(_OPENING, "a roof plane has a hole with no framing record",
                           tuple(holes), Result.UNKNOWN, code=_R802_9)]
+    from typehaus.hardware.config import DEFAULT_HARDWARE_TAKEOFF_CONFIG
+    from typehaus.joints.roof_opening import roof_opening_hung_connections
+
     roofs = {roof.tag: roof for roof in ctx.model.roofs}
-    return out + [_grade_opening(r, roofs.get(r.host_roof)) for r in records]
+    hung = {c.carrier_tag for c in roof_opening_hung_connections(
+        ctx.model, DEFAULT_HARDWARE_TAKEOFF_CONFIG.hanger_detection)}
+    return out + [_grade_opening(r, roofs.get(r.host_roof), hung) for r in records]
 
 
 # IRC 2018 R802.9, read here and not from the framing stage.
 _DOUBLE_PAST_FT, _HANGER_PAST_FT, _ANCHOR_PAST_FT, _SINGLE_REACH_FT = 4.0, 6.0, 12.0, 3.0
 
 
-def _grade_opening(r, host) -> Finding:
+def _grade_opening(r, host, hung: set[str]) -> Finding:
     tags = (r.dormer, r.host_roof)
     members = host.members if host is not None else ()
 
@@ -80,17 +86,21 @@ def _grade_opening(r, host) -> Finding:
         if reach > _SINGLE_REACH_FT:
             miss.append(f"a single trimmer carries the header {reach:.1f} ft from its "
                         "bearing, past 3 ft")
-    if span > _HANGER_PAST_FT:
-        miss.append(f"a {span:.1f} ft header wants approved hangers and none is framed")
+    hangers = sum(any(f"{host.uid}:{m.child_key}" in hung for m in side) for side in sides)
+    if span > _HANGER_PAST_FT and hangers < 2:
+        miss.append(f"a {span:.1f} ft header wants an approved hanger at each end and "
+                    f"{hangers} is derived")
     if r.longest_tail_m / _FT > _ANCHOR_PAST_FT:
         miss.append(f"a {r.longest_tail_m / _FT:.1f} ft tail wants framing anchors or a "
                     "2x2 ledger and none is framed")
     if miss:
         return _advisory(_OPENING, f"{r.dormer} in {r.host_roof}: " + "; ".join(miss), tags,
                          Result.FAIL, code=_R802_9)
+    held = ("a hanger at each end" if span > _HANGER_PAST_FT
+            else "nailed (no hanger at or under 6 ft)")
     return _advisory(_OPENING, f"{r.dormer} in {r.host_roof}: {span:.1f} ft header, "
-                     f"{len(headers)}-ply header and {trimmer}-ply trimmers, nailed (no "
-                     f"hanger at or under 6 ft); tails to {r.longest_tail_m / _FT:.1f} ft",
+                     f"{len(headers)}-ply header and {trimmer}-ply trimmers, {held}; "
+                     f"tails to {r.longest_tail_m / _FT:.1f} ft",
                      tags, Result.PASS, code=_R802_9)
 
 
