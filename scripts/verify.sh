@@ -44,6 +44,29 @@ if [[ "$FAST" == "1" && -n "$BASELINE_DIR" ]]; then
   exit 2
 fi
 
+# Every FAIL stops the gate. `--exit-on none` lets the JSON assertion report all of them
+# together instead of stopping at the first.
+catlin_strict_check() {
+  local report
+  report="$(mktemp -t catlin-check)"
+  $HAUS check houses/catlin --json --exit-on none > "$report"
+  $PY - "$report" <<'PYEOF'
+import json, sys
+
+payload = json.load(open(sys.argv[1]))
+failures = {
+    (f["check_id"], tuple(sorted(f["element_tags"] or ())))
+    for f in payload["findings"] if f["result"] == "fail"
+}
+if failures:
+    sys.exit(f"catlin FAILs: {sorted(failures)}")
+print(f"{payload['pass']} pass, {payload['fail']} fail, "
+      f"{payload['unknown']} not evaluable, "
+      f"{payload['not_applicable']} not applicable")
+PYEOF
+  rm -f "$report"
+}
+
 # First because it takes a second: a lint failure should not wait behind the tests.
 echo "== ruff =="
 .venv/bin/ruff check packages/engine/src
@@ -85,23 +108,7 @@ fi
 
 if [[ "$FAST" == "1" ]]; then
   echo "== catlin strict house check =="
-  CATLIN_CHECK="$(mktemp -t catlin-check)"
-  $HAUS check houses/catlin --json --exit-on none > "$CATLIN_CHECK"
-  $PY - "$CATLIN_CHECK" <<'PYEOF'
-import json, sys
-
-payload = json.load(open(sys.argv[1]))
-failures = {
-    (f["check_id"], tuple(sorted(f["element_tags"] or ())))
-    for f in payload["findings"] if f["result"] == "fail"
-}
-if failures:
-    sys.exit(f"catlin FAILs: {sorted(failures)}")
-print(f"{payload['pass']} pass, {payload['fail']} fail, "
-      f"{payload['unknown']} not evaluable, "
-      f"{payload['not_applicable']} not applicable")
-PYEOF
-  rm -f "$CATLIN_CHECK"
+  catlin_strict_check
 else
   echo "== catlin house checks-as-tests =="
   TYPEHAUS_HOUSE=houses/catlin \
@@ -140,30 +147,7 @@ if [[ -n "$BASELINE_DIR" ]]; then
 fi
 
 echo "== haus check: catlin =="
-# Keep the check gate strict: every FAIL stops the build. `--exit-on none` lets the JSON
-# assertion report all failures together instead of stopping at the first one.
-#
-# It spent 2026-08-23 on the looser `--exit-on error` while three `structural.deck_beam_span`
-# advisories stood against BM-SG-BLW/BLC/BLE, and is back to the strict gate now that they
-# are fixed rather than accepted — the beams are three-ply KDAT 2x12 and clear IRC Table
-# R507.5(1) at the 10' joist-span row.
-CATLIN_CHECK="$(mktemp -t catlin-check)"
-$HAUS check houses/catlin --json --exit-on none > "$CATLIN_CHECK"
-$PY - "$CATLIN_CHECK" <<'PYEOF'
-import json, sys
-
-payload = json.load(open(sys.argv[1]))
-failures = {
-    (f["check_id"], tuple(sorted(f["element_tags"] or ())))
-    for f in payload["findings"] if f["result"] == "fail"
-}
-if failures:
-    sys.exit(f"catlin FAILs: {sorted(failures)}")
-print(f"{payload['pass']} pass, {payload['fail']} fail, "
-      f"{payload['unknown']} not evaluable, "
-      f"{payload['not_applicable']} not applicable")
-PYEOF
-rm -f "$CATLIN_CHECK"
+catlin_strict_check
 
 # `build` emits model.json + model.ifc + the vocabulary manifest, and nothing else: GLB
 # comes from `haus render`, the permit PDFs from `haus print`. The label here claimed all
