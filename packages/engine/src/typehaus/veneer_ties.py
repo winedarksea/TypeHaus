@@ -46,6 +46,7 @@ from typehaus.model.veneer_tie import VeneerTieStandard
 from typehaus.resolve.assembly_material import mineral_body
 from typehaus.resolve.construction_assemblies import is_veneer
 from typehaus.resolve.solid_categories import is_pour_category
+from typehaus.resolve.stacked_ladder import walls_over
 
 _M_PER_IN = 0.0254
 _TOL_M = 1e-4
@@ -55,6 +56,8 @@ _PARALLEL = math.cos(math.radians(5.0))
 
 #: How far a wythe's base may stand off its support's top or end (flashing, a bed joint).
 _SEAT_TOL_IN = 1.0
+#: The most a framed floor puts between a wall and the wall under it.
+_FLOOR_DEPTH_IN = 24.0
 
 MIN_AIRSPACE_IN = 1.0
 TIE_AREA_SF = 2.67
@@ -276,8 +279,9 @@ def base_flashing(model: Any, wythe: Any) -> tuple[list[str], float]:
 
 
 def shared_support(model: Any, wythe: Any, backings: tuple[str, ...]) -> tuple[str, ...]:
-    """The concrete or masonry whose top the wythe stands on AND the backing stands over, where
-    that covers the wythe's whole length; empty where the model does not show it.
+    """The concrete or masonry whose top both the wythe and the backing stand on, over the
+    wythe's whole length; empty where the model does not show it. The backing's base is at that
+    top, or a stack of walls, a floor's depth apart at most, carries it down there.
 
     Positive evidence only: a support under both cannot slide under one of them, so the ties
     take out-of-plane load alone (BIA TN 28, 2012, "Anchors": they "resist tension and
@@ -310,11 +314,33 @@ def shared_support(model: Any, wythe: Any, backings: tuple[str, ...]) -> tuple[s
         return out
 
     brick = centre(wythe)
-    behind = [(w, line) for w in model.walls if w.tag in backings
-              if (line := centre(w)) is not None]
+    behind = [w for w in model.walls if w.tag in backings]
     if brick is None or not behind:
         return ()
     tol = _SEAT_TOL_IN * _M_PER_IN
+
+    def shared(one: list, two: list) -> list[tuple[float, float]]:
+        cuts = [(max(a, c), min(b, d)) for a, b in one for c, d in two]
+        return [(a, b) for a, b in cuts if b > a]
+
+    def seated(wall: Any, tag: str, top: float, body: Polygon) -> list[tuple[float, float]]:
+        line = centre(wall)
+        if line is None:
+            return []
+        if abs(wall.z0_m - top) <= tol:
+            return over(line[0], body)
+        out: list[tuple[float, float]] = []
+        for lower in model.walls:
+            if (lower.z0_m >= wall.z0_m or lower.z1_m < top - tol
+                    or not -tol <= wall.z0_m - lower.z1_m <= _FLOOR_DEPTH_IN * _M_PER_IN
+                    or not any(w.tag == wall.tag
+                               for w, _run in walls_over(model.plan, model.walls, lower))):
+                continue
+            under = (over(line[0], body) if lower.tag == tag
+                     else seated(lower, tag, top, body))
+            out += shared([line[1:]], under)
+        return out
+
     bodies = [(s.tag, s.z1_m, Polygon(s.outline, s.voids)) for s in model.solids
               if is_pour_category(s.category) and len(s.outline) >= 3]
     bodies += [(w.tag, w.z1_m, Polygon(ly.polygon)) for w in model.walls
@@ -325,9 +351,8 @@ def shared_support(model: Any, wythe: Any, backings: tuple[str, ...]) -> tuple[s
     for tag, top, body in bodies:
         if abs(top - wythe.z0_m) > tol:
             continue
-        found = [(max(a, c), min(b, d)) for a, b in over(brick[0], body)
-                 for w, line in behind if w.z0_m >= top - tol for c, d in over(line[0], body)]
-        found = [(a, b) for a, b in found if b > a]
+        found = shared(over(brick[0], body),
+                       [span for w in behind for span in seated(w, tag, top, body)])
         if found:
             spans += found
             tags.append(tag)

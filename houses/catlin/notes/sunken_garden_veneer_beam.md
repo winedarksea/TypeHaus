@@ -1163,8 +1163,9 @@ references, read 2026-12-25:
   loading applied to the veneer" and Table 7 (2.5 p At at 3,000 lb/in). It has no base-friction term.
 
 So `structural.veneer_cavity_width` drops the drag where one concrete or masonry body lies under the
-middle of both the wythe and its backing for the wythe's whole length, and no thermal break carries
-that body. Anything else keeps it. This wythe stands on `W-SG-BRKBM`, which does not reach the house
+middle of both the wythe and its backing for the wythe's whole length, both stand on its top (the
+backing directly, or through a stack of walls no more than a floor apart), and no thermal break
+carries that body. Brick on a patio slab, its wall on a foundation of its own, keeps the drag. Anything else keeps it. This wythe stands on `W-SG-BRKBM`, which does not reach the house
 studs, so its 49.3 lb of drag and its 0.91 stay.
 
 By hand, the test's 18 ft front (115 mph, Exposure B, mean roof height 15 ft, Zone 5 at 10 sf):
