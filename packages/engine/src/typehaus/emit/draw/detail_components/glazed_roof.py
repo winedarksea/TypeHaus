@@ -33,7 +33,9 @@ from typehaus.emit.draw.detail_components.config import LAYER
 from typehaus.emit.draw.detail_components.geometry import rect_region
 from typehaus.emit.draw.lineweights import CUT, PROFILE
 from typehaus.emit.draw.scene import IRNode, Polyline
+from typehaus.model.structure import GlazingPanel
 from typehaus.quantities import M_PER_IN
+from typehaus.resolve.ownership import parent_uid
 
 _ALUMINUM = "aluminum-extrusion"
 
@@ -199,10 +201,16 @@ def _wedge_rise_in(model, direction: str, station: float) -> float:
     return rise
 
 
+def _is_roof_sheet(model, solid) -> bool:
+    """A ``GlazingPanel`` laid flat: the roof of the enclosure, not one of its walls."""
+    panel = model.plan.by_tag(solid.tag)
+    return isinstance(panel, GlazingPanel) and panel.plane == "horizontal"
+
+
 def glazed_roof_components(model, direction, station, crop) -> list[IRNode]:
     """The whole vocabulary, derived from what the cut actually crosses."""
     roof_panels = [item for item in _cut_solids(model, "glazing", direction, station, crop)
-                   if (item[0].assembly or "").endswith("ROOF_GLAZING")]
+                   if _is_roof_sheet(model, item[0])]
     if not roof_panels:
         return []
     crop_in = ((crop[0][0] / M_PER_IN, crop[0][1] / M_PER_IN),
@@ -229,13 +237,14 @@ def glazed_roof_components(model, direction, station, crop) -> list[IRNode]:
         nodes += shared_h_channel(u_edge, panel_underside, roof_sign, crop_in)
         nodes += gasketed_fastener(u_edge + roof_sign * 2.0, panel_top, crop_in)
 
-    # The sill U-channel is the assembly's only drainage path, so the detail draws it
+    # The weeping U-channel is the assembly's only drainage path, so the detail draws it
     # wherever the cut crosses one. Read off the resolved trim solid rather than offset
     # from the sheet: the sill sits at the deck surface, which the sheet passes on its way
     # down to the floor-beam soffit, so there is no fixed distance between the two to
     # hard-code.
+    weeping = {run.uid for run in model.plan.elements_of_kind("GlazingTrim") if run.weep_holes}
     for solid, u0, u1, _z0, z1 in _cut_solids(model, "glazing_trim", direction, station, crop):
-        if "-SILL-" not in solid.tag:
+        if parent_uid(solid.uid) not in weeping:
             continue
         nodes += weeping_u_channel((u0 + u1) / 2.0, z1, crop_in)
 

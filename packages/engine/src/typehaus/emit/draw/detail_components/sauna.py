@@ -42,6 +42,7 @@ from typehaus.emit.draw.scene import IRNode, Polyline
 from typehaus.emit.draw.section_cavity import opening_splits
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.geometry_slice import CutPlane, ring_intervals
+from typehaus.resolve.sauna_rooms import sauna_rooms, sauna_walls
 from typehaus.resolve.solid_categories import in_slab_family
 
 _TOE_IN = 12.0   #: a flush footing's toe past the liner it stands under
@@ -193,7 +194,7 @@ def _dished(model, floor) -> bool:
     """The sauna's own floor falls to a drain the model places."""
     from shapely.geometry import Point, Polygon
 
-    rooms = [Polygon(r.clear_face) for r in model.rooms if "sauna" in r.tag.lower()]
+    rooms = [Polygon(r.clear_face) for r in sauna_rooms(model)]
     return any(s.dish is not None and s.dish.slab_tag == floor.tag
                and any(room.contains(Point(s.dish.drain)) for room in rooms)
                for s in model.solids)
@@ -269,9 +270,5 @@ def sauna_overlay_for_slice(model, view) -> list[IRNode]:
     direction = view.cut_direction or "x"
     station = view.cut_origin.xy_m[1] if direction == "x" else view.cut_origin.xy_m[0]
     crop = (view.crop[0].xy_m, view.crop[1].xy_m)
-    sauna_walls = [w for w in model.walls
-                   if "SAUNA" in (w.assembly or "")
-                   and wall_in_frame(w, direction, station, crop)]
-    if not sauna_walls:
-        return []
-    return sauna_components(model, sauna_walls, crop, direction, station)
+    walls = [w for w in sauna_walls(model) if wall_in_frame(w, direction, station, crop)]
+    return sauna_components(model, walls, crop, direction, station) if walls else []
