@@ -1005,3 +1005,19 @@ def test_a_house_picks_the_part_that_serves_a_role():
     assert hardware_for_role(ROLE_HURRICANE_TIE, plan=picks) == treated
     with pytest.raises(LookupError, match="names no library item"):
         hardware_for_role(ROLE_HURRICANE_TIE, plan=house("X"))
+
+
+def test_a_hanger_pick_that_cannot_fit_the_member_is_refused_not_ignored() -> None:
+    from types import SimpleNamespace
+
+    from typehaus.hardware.catalog import ROLE_CONCEALED_FLANGE_HANGER, structural_hardware_catalog
+    from typehaus.joints.authored import hanger_part
+
+    sized = next(i for i in structural_hardware_catalog()
+                 if i.role == ROLE_CONCEALED_FLANGE_HANGER and i.fits_nominal)
+    house = SimpleNamespace(library=SimpleNamespace(
+        hardware_roles={ROLE_CONCEALED_FLANGE_HANGER: (sized.tag,)}))
+    end = SimpleNamespace(carrier_tag="C", member_floor="F", sloped=False,
+                          carrier_category="column", member_profile="4x99")
+    with pytest.raises(LookupError, match="picks no item that fits"):
+        hanger_part(end, {}, house)

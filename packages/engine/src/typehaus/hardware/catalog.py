@@ -232,7 +232,7 @@ EXPOSURE_DRY = "dry"
 EXPOSURE_TREATED = "treated"
 
 
-def _role_items(role: str, plan: Any) -> list[StructuralHardware]:
+def role_items(role: str, plan: Any) -> list[StructuralHardware]:
     """The items serving ``role``, narrowed to the house's ``Library.hardware_roles`` pick."""
     items = [item for item in structural_hardware_catalog() if item.role == role]
     library = getattr(plan, "library", None)
@@ -258,7 +258,7 @@ def hardware_for_role(role: str, *, exposure: str | None = None,
     argument changes nothing (that product answers for every exposure); where it holds more
     than one, omitting it is a LookupError rather than a silent pick of the cheaper part.
     """
-    items = _role_items(role, plan)
+    items = role_items(role, plan)
     if len(items) > 1 and exposure is not None:
         items = [item for item in items if item.exposure == exposure]
     if len(items) != 1:
@@ -374,7 +374,7 @@ def screw_for_required_length(role: str, required_length_in: float,
     enough — an under-length structural screw is a real failure, not a rounding decision.
     """
     candidates = [(length_in, item)
-                  for item in _role_items(role, plan)
+                  for item in role_items(role, plan)
                   for length_in in item.available_lengths_in
                   if length_in + 1e-9 >= required_length_in]
     if not candidates:
