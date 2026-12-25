@@ -20,7 +20,7 @@ from __future__ import annotations
 
 from typehaus.engineering.band_header import RIM_DEPTH_IN, RIM_THICKNESS_IN, SeatLoad
 from typehaus.engineering.item import LimitState, Quantity
-from typehaus.engineering.jamb_takedown import GABLE_ROOF_STRIP_FT, WALL_DEAD_PSF, seat_takedown
+from typehaus.engineering.jamb_takedown import seat_takedown
 from typehaus.library.rim_boards import MIN_BEARING_IN, TJ8000, rim_board
 from typehaus.resolve.band_headers import _frame
 from typehaus.resolve.framing.profiles import cross_section
@@ -143,12 +143,15 @@ def jamb_states(ctx, header, wall, floor, seated, end_reaction_lb, along, frame)
     for lo, hi, outer in ((header.pack_lo, header.ro_lo, header.pack_lo),
                           (header.ro_hi, header.pack_hi, header.pack_hi)):
         trib = (header.ro_hi - header.ro_lo) / 2 + (hi - lo)
-        terms, crossings = seat_takedown(ctx.plan, ctx.model, seated_wall,
-                                         _project(seated_wall, frame(outer)), along,
-                                         (lo, hi), trib)
+        terms, crossings, unknown = seat_takedown(ctx.plan, ctx.model, seated_wall,
+                                                  _project(seated_wall, frame(outer)), along,
+                                                  (lo, hi), trib)
+        missing += [m for m in unknown if m not in missing]
         total = sum(t.lb for t in terms)
         if best is None or total > best[0]:
             best = (total, hi - lo, terms, crossings, trib)
+    if missing:
+        return states, inputs, missing, notes
     total, seat, terms, crossings, trib = best
     seat_in = seat / _IN
     cap = min(SAWN_FC_PERP_PSI, RIM_BEARING_PSI)
@@ -200,9 +203,7 @@ def jamb_states(ctx, header, wall, floor, seated, end_reaction_lb, along, frame)
                 LimitState(f"{crossing.floor}'s edge rim, vertical load under the pack",
                            crossing.above_lb / (seat_in / 12.0), row.vertical_plf, "plf",
                            row.source)]
-    inputs += [Quantity("wall_dead", WALL_DEAD_PSF, "psf", 0.1),
-               Quantity("gable_roof_strip", GABLE_ROOF_STRIP_FT, "ft", 0.01),
-               Quantity("jamb_tributary", trib / _IN, "in", 0.01),
+    inputs += [Quantity("jamb_tributary", trib / _IN, "in", 0.01),
                Quantity("seat_load", total, "lb", 1.0)]
     notes.append("stacked jamb takedown on the governing seat: "
                  + "; ".join(f"{t.label} {t.lb:,.1f} lb" for t in terms))

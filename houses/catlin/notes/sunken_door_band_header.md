@@ -80,11 +80,27 @@ table's uniform-load condition and nothing more; its input is retained (see the 
 
 ## 5. The stacked jambs, and the jamb pack down to the foundation (F-09)
 
-**Takedown, per seat**, as before (stated 15 psf wall, 50 psf floors, the gable's roof strip over half a
-24" rafter spacing; `engineering/jamb_takedown.py`): L = 63.3125 / 2 + 6.0 = 37.65625" = 3.13802 ft
-and the west seat governs at **1,750.84 lb**, of which 1,213.62 lb is above `FS-S-EAST`. The header's own
-end reaction is **428.77 lb** (§3), so **2,179.6 lb** goes down through the band into the host
-wall's pack (it was 1,846.6 lb with the strip alone; the seats are the difference).
+**Takedown, per seat** (`engineering/jamb_takedown.py`): L = 63.3125 / 2 + 6.0 = 37.65625" = 3.13802 ft.
+Since 2026-12-25 the loads are the house's own, with floors under them:
+
+- **Wall**: the assembly's own weight, 15 psf at least. `EXT_2X6_BOARD_BATTEN` weighs 10.6 to 11.6 psf by
+  its layers, so the 15 stands.
+- **Roof**: 0.7 x C_t 1.0 x 50 psf ground snow = 35, + 15 dead = 50 psf, 50 at least.
+- **Gable strip**: half the 24" rafter spacing (12") **plus the 6 3/4" the roof runs out over the cladding**
+  = 18.75" = 1.5625 ft. The oversail was left out before; it adds 88.3 lb.
+
+| West seat | lb |
+|---|---|
+| `W-M-S2` 15 psf x 119.25" | 467.76 |
+| `FS-S-EAST` strip 5.3125" x 50 psf | 69.46 |
+| `W-S-S2` 15 psf x 119.25" | 467.76 |
+| `FS-ATTIC` strip 8.5625" x 50 psf | 111.96 |
+| `W-A-S3` 15 psf x 121.605" | 477.00 |
+| gable roof 50 psf x 1.5625 ft | 245.16 |
+| **total** | **1,839.10** |
+
+1,301.88 lb of it is above `FS-S-EAST`. The header's own end reaction is **428.77 lb** (§3), so
+**2,267.9 lb** goes down through the band into the host wall's pack.
 **2026-12-21:** the study void took FS-ATTIC's extra joist line at 9 1/2", so `W-S-S2`'s strip is
 8.5625" where it was 5.3125": 3.25 / 12 x 50 psf x 3.13802 = **+42.5 lb** (1,708.35 before).
 
@@ -93,21 +109,21 @@ p.5 note 2, ASTM D7672):
 
 | Interface | Demand | Capacity | d/c |
 |---|---|---|---|
-| `D-M-PORCH` pack on `W-M-S2`'s plate | 1,750.84 / (6 x 5.5) = 53.1 psi | 425 | 0.125 |
-| `W-M-S2`'s plate on the rim and its ply | 1,750.84 / (6 x 2.5) = 116.7 psi | min(425, 360) | 0.324 |
-| rim and ply on `W-B-S3-FR`'s plates | 2,179.6 / (6 x 2.5) = 145.3 psi | 360 | 0.404 |
-| rim, concentrated vertical load under the pack (TJ-8000 p.5; **the ply behind is not credited**) | 1,751 lb | 3,760 lb | 0.466 |
-| rim, vertical load under the pack (p.5) | 1,751 / 0.5 ft = 3,502 plf | 5,400 plf | **0.648** |
-| the pack's 4 studs on the plate under them (F-09) | 2,179.6 / (4 x 1.5 x 5.5) = 66.0 psi | 425 (the PT sill taken at SPF's value) | 0.155 |
-| `D-S-BALCONY` pack on `FS-S-EAST`'s edge rim | 1,213.62 lb: 0.323 concentrated, 2,427 plf **0.449** | 3,760 lb, 5,400 plf | |
+| `D-M-PORCH` pack on `W-M-S2`'s plate | 1,839.10 / (6 x 5.5) = 55.7 psi | 425 | 0.131 |
+| `W-M-S2`'s plate on the rim and its ply | 1,839.10 / (6 x 2.5) = 122.6 psi | min(425, 360) | 0.341 |
+| rim and ply on `W-B-S3-FR`'s plates | 2,267.9 / (6 x 2.5) = 151.2 psi | 360 | 0.420 |
+| rim, concentrated vertical load under the pack (TJ-8000 p.5; **the ply behind is not credited**) | 1,839 lb | 3,760 lb | 0.489 |
+| rim, vertical load under the pack (p.5) | 1,839 / 0.5 ft = 3,678 plf | 5,400 plf | **0.681** |
+| the pack's 4 studs on the plate under them (F-09) | 2,267.9 / (4 x 1.5 x 5.5) = 68.7 psi | 425 (the PT sill taken at SPF's value) | 0.162 |
+| `D-S-BALCONY` pack on `FS-S-EAST`'s edge rim | 1,301.88 lb: 0.346 concentrated, 2,604 plf **0.482** | 3,760 lb, 5,400 plf | |
 
 **IRC R602.7.5** (read on UpCodes, MN 2018, 2026-11-23): headers are supported at each end by one or more
 jack studs (provided: 2) and Table R602.7.5's full-height studs each end: for a header span up to 6 ft,
 **2 at less than 140 mph Exposure B, 1 at 115 mph or less Exposure B** (the site is V_ult 115, Exposure B:
 1; provided: 2 kings each end).
 
-**Governs: the rim under the pack, d/c 0.648** (it is 0.449 with a 1,214 lb pack on FS-S-EAST's rim; the
-rim over `D-B-SUNKEN` takes the whole 1,751 lb). It is a published table row, so it is a prescriptive
+**Governs: the rim under the pack, d/c 0.681** (it is 0.482 with a 1,302 lb pack on FS-S-EAST's rim; the
+rim over `D-B-SUNKEN` takes the whole 1,839 lb). It is a published table row, so it is a prescriptive
 read and not a seal. Under the 0.85 cost-review trigger (decision 30).
 
 ## The rim joint (TJ-8000 p.5), closed
