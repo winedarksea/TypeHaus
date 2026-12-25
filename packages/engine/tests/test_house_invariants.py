@@ -165,6 +165,21 @@ def test_a_screen_closes_every_rainscreen_base_and_nothing_else(model) -> None:
             assert rainscreen_cavity_m(wall.depth_layers()) is None, wall.tag
 
 
+def test_the_small_house_gives_the_zone_and_framing_rules_something_to_grade() -> None:
+    """Both loops above pass on an empty list, so the house built for them must fill it."""
+    model = invariant_model()
+    assert {z.tag for z in model.floor_heat if len(z.zone) >= 3} == {"FH-W", "FH-E"}
+    framed = [o for o in model.openings if framed_around(o)]
+    assert len(framed) == 3
+    for o in framed:
+        wall = next(w for w in model.walls if w.tag == o.host_wall)
+        head = wall.base_ref_z_m + o.sill_m + o.height_m
+        assert any(m.z0_m == pytest.approx(head, abs=1e-9) for m in wall.members
+                   if m.category == "header" or m.child_key.startswith("roughhead-")), o.tag
+        if not o.is_door and o.sill_m > 0.0:
+            assert any(m.category == "sill" for m in wall.members), o.tag
+
+
 def test_the_small_house_is_screened_where_its_cavities_begin() -> None:
     """Which walls, stated by hand: the five furred ground walls, not the face-fastened east
     wall, not the partition, and no stacked wall except the one over the unfurred east."""
