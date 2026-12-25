@@ -243,14 +243,12 @@ branch overlaps, ERV trunk/flex/ERV-R-BATH refusals, wall-hung port stub, WC arm
 ## Catlin: found with no list (2026-12-25)
 
 - **Beams without a published row** (`structural.floor_beam_span` UNKNOWN): BM-M-HALL (3.51 ft, 900 plf), BM-S-HALL (8.27 ft; its load is not derived because RB-HOUSE names it as a bearing), and BM-S-GALLERY and BM-S-NOOK-E, whose `bearing_refs` give no two supports. BM-S-BATH-E names only its north support, so its south end is not graded.
-- **HAVBÄCK 36 is graded as floor-standing**: give Catlin's two placements a wall mount, as the starter does, so their backing is checked.
-- **The kitchen hood has no 120 V box**: at 77" or more above the floor, behind the hood (`notes/titanium_handrail_backsplash.md`).
-- **The attic air handler has no price row** (`EQ-T-HP1-AH-INSTALLED`; the old type has one).
 - **Two ERV sleeves** (AO-M-ERV-OA, AO-S-ERV-EA): the girt screw misses their boards by 1/4". Turning the boards on edge fixes it but takes away the framing DU-ERV-OA's hanger is credited to. Give that hanger something real first. The sill cripples of W-M-S2 and W-S-S2 miss by the same 1/4".
 - **TB-SG-W1/E1 and the court's rim slab** share 1 1/4" at each corner: stop the board under the slab (its bearing feeds the sliding check) or the slab on the board.
 - Over ST-M2S's landing post the partition rim, the LVL and one joist overlap in the model.
+- **LED drivers (13 HLG-100H, and TRADFRI):** find a UL listing that says Listed Class 2, or swap them; until then `electrical.limited_energy_source` stays UNKNOWN.
+- The takeoff files the attic air handler under plumbing, not mechanical.
 - About 220 sf of gypsum is billed through the joist band at storey lines (`notes/partition_top_deflection.md` §4).
-- **Court ladder:** the maker lists 10 steps and a side exit; the model has 9 rungs and a climb over the top (`plan/court_ladder_types.py`).
 - The theater ceiling's first reflection (y about 29'-4", bare gypsum) is untreated.
 - For the sealing engineer: how `column_support` takes the bearing block. The other reading puts the dowels near 0.93, over the accepted 0.92 (`notes/engineering_review_2026-11-22.md`).
 - Three November reviews hold ideas nobody has ruled on: ease of [construction](../houses/catlin/notes/review_ease_of_construction_2026-11.md), [cleaning](../houses/catlin/notes/review_ease_of_cleaning_2026-11.md) and [repair](../houses/catlin/notes/review_ease_of_repair_2026-11.md).

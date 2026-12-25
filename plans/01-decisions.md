@@ -244,6 +244,8 @@ require explicit agreement, recorded by editing this file.
 | 235 | Attic insulation on the ceiling empties the rafters | **2026-12-25** (owner). Only an insulated flat that follows the roof does so (`resolve/roof_lid.py`). A batt between storeys is sound control and is never the thermal layer. |
 | 236 | One list of open work | **2026-12-25** (owner). `plans/TODO.md` holds every open item or links the list that does; its first section names the four. A note, a comment or a study never holds the only copy. |
 | 237 | Stair landing joists hang on their rims | **2026-12-25** (owner). A U-stair's landing joist that ends on a rim is cut to the rim's near face and takes a concealed-flange hanger; a member deeper than its rim takes an L70Z angle in the corner. Hangers back to back on one rim stand 2" apart or more, and no bay exceeds the spacing. `structural.landing_rim_support` grades them; one with no published row is UNKNOWN. |
+| 238 | A side-step ladder is left from the highest rung at or below the ground | **2026-12-25** (owner, amends #158). Rungs above it are hand holds. One side must be clear for the reach of a step, and a planting bed's open ground counts as the yard. Top and hatch exits still leave from the last rung. Catlin's court ladder is used as sold: ten rungs, off to the south. |
+| 239 | A device's limited-energy class is stated only from a listing | **2026-12-25**. `ElectricalDeviceType.limited_energy_class` replaces `class_2`. A maker's "Class 2" on a unit that is only UL Recognized leaves it unset, and the check UNKNOWN. |
 
 ## Naming & rename-ease strategy
 
