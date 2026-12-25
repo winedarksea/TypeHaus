@@ -140,11 +140,3 @@ def bench_parts(spec: BuiltInBenchSpec) -> tuple[BenchPart, ...]:
         (upper - lower) / math.cos(spec.recline_radians), width,
         "fabric across bench", "contoured removable lumbar insert; concealed height adjustment")
     return tuple(parts)
-
-
-def bench_canvas_parts(spec: BuiltInBenchSpec, materials: dict) -> list[dict]:
-    """Existing mesh wire format; no viewer-specific bench geometry is necessary."""
-    return [{**part.geometry, "color": materials[part.material_ref].color,
-             "material_ref": part.material_ref, "role": part.name,
-             "grain_axis": (0, 0, 1) if part.grain_direction == "vertical" else (1, 0, 0)}
-            for part in bench_parts(spec)]

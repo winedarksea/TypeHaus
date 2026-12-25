@@ -17,16 +17,15 @@ from typehaus.emit.gltf.palette import (
 )
 from typehaus.emit.gltf.scene import _SceneBuilder
 from typehaus.emit.trade_rules import CANVAS_DOMAIN_TRADE
-from typehaus.model.built_in_bookcase import built_in_bookcase_parts
 from typehaus.model.canvas import (
     MATERIAL_COLOR_ROLES,
     MATERIAL_WOOD_ROLES,
     canvas_object_types,
     wood_material,
 )
-from typehaus.model.placeable_symbols import PART_COLORS, lamp_role, model_parts, place_local
+from typehaus.model.placeable_symbols import PART_COLORS, lamp_role, place_local
 from typehaus.model.placeable_symbols._frame import is_counter_part
-from typehaus.model.symbol_lookup import model_symbol_for
+from typehaus.model.type_parts import type_parts
 from typehaus.resolve.geometry_countertops import countertop_prisms, slab_hosts
 from typehaus.resolve.geometry_ir import GMesh
 from typehaus.resolve.model import ResolvedCanvasObject, ResolvedModel
@@ -160,57 +159,13 @@ def _add_canvas_parts(mb: _MeshBuilder, item: ResolvedCanvasObject,
     mount = item.mount
     z_base = (item.body_z0_m if mount is not None and mount.kind.value == "floor"
               and mount.recessed_into_host_surface and item.body_z0_m is not None else item.z_m)
+    if product_type is None or getattr(product_type, "height", None) is None:
+        return False
+    parts = type_parts(product_type)
     # A type naming its wood takes that material's authored colour on its ``wood`` parts,
     # exactly as model/canvas._wood_part hands the viewer.
-    bench = getattr(product_type, "built_in_bench", None)
-    if bench is not None:
-        from typehaus.model.bench_parts import bench_parts
-        from typehaus.resolve.connector_geometry.mesh import transform_mesh
-
-        angle = math.radians(item.rotation_degrees)
-        for part in bench_parts(bench):
-            source = part.geometry["mesh"]
-            mesh = GMesh(positions=source["positions"], triangles=source["triangles"],
-                         normals=source["normals"])
-            placed = transform_mesh(mesh, (*item.position, item.z_m),
-                                    (math.cos(angle), math.sin(angle), 0),
-                                    (-math.sin(angle), math.cos(angle), 0))
-            mb.add_mesh(placed, srgb_material_color(materials[part.material_ref]))
-        return True
     wood = wood_material(product_type, materials)
     wood_color = _authored_material_color(wood) if wood is not None else None
-    bookcase = getattr(product_type, "built_in_bookcase", None)
-    if bookcase is not None:
-        for part in built_in_bookcase_parts(bookcase):
-            color = (_authored_material_color(materials[part.material_ref])
-                     if part.material_ref else wood_color or _color("furniture"))
-            mb.add_prism(place_local(part.outline, item.position, item.rotation_degrees),
-                         item.z_m + part.z0_m, item.z_m + part.z1_m,
-                         color)
-        return True
-    symbol = model_symbol_for(product_type)
-    footprint = getattr(product_type, "footprint", None)
-    height = getattr(product_type, "height", None)
-    track = getattr(product_type, "track_lighting", None)
-    if getattr(product_type, "curtain_track", None) is not None:
-        from typehaus.model.placeable_symbols._curtain_track import curtain_track_type_geometry
-
-        _, parts = curtain_track_type_geometry(product_type)  # needs no plan/model symbol
-    elif symbol is None or footprint is None or height is None:
-        return False
-    elif track is not None:
-        from typehaus.model.placeable_symbols._track_lighting import track_geometry
-
-        _, parts = track_geometry(track)
-    else:
-        width_m, depth_m = (part.meters for part in footprint)
-        parts = model_parts(symbol, width_m, depth_m, height.meters,
-                air_handler_installation=getattr(product_type, "air_handler_installation", None),
-                shower_assembly=getattr(product_type, "shower_assembly", None),
-                shower_enclosure=getattr(product_type, "shower_enclosure", None),
-                            ports=getattr(product_type, "ports", ()),
-                            material_refs=getattr(getattr(product_type, "model_representation",
-                                                          None), "material_refs", None))
     # Mirrors model/canvas._lamp: the generic ``lamp`` role becomes the type's CCT bin, so
     # a 4000K can exports the same shade the viewer draws.
     lamp = lamp_role(getattr(product_type, "cct_k", None))
@@ -221,7 +176,12 @@ def _add_canvas_parts(mb: _MeshBuilder, item: ResolvedCanvasObject,
         color = (wood_color if wood_color and part["color"] in MATERIAL_WOOD_ROLES
                  else PART_COLORS[lamp if part["color"] == "lamp" else part["color"]])
         material = materials.get(part.get("material_ref"))
-        if material is not None and (part["color"] == "faucet" or (
+        if part["shape"] == "board":
+            color = (_authored_material_color(material) if material is not None
+                     else wood_color or _color("furniture"))
+        elif part.get("material_coloured"):
+            color = srgb_material_color(material)
+        elif material is not None and (part["color"] == "faucet" or (
                 part["color"] in MATERIAL_COLOR_ROLES and material.color)):
             color = _authored_material_color(material)
         if "mesh" in part:

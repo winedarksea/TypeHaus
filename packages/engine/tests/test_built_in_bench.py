@@ -161,6 +161,7 @@ def test_ifc_preserves_every_shared_mesh(catlin_ifc_path, catlin_model_ro, bench
         for actual, point in zip(item.Coordinates.CoordList, expected, strict=True):
             assert actual == pytest.approx(point)
         assert len(item.CoordIndex) == len(mesh["triangles"])
+        assert item.StyledByItem[0].Styles[0].Name == part.material_ref
 
 
 def test_panel_exports_preserve_purchasing_grade_and_do_not_add_board_feet(

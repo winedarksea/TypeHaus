@@ -301,15 +301,12 @@ def _seats(ctx: CheckContext, carriers: list[Obstacle], z0: float) -> list[Polyg
 
 def _installation_seats(ctx, carriers, obj, product):
     """Internal support rails carry a case only when the pan itself bears on a surface."""
-    from typehaus.model.placeable_symbols import model_parts
+    from typehaus.model.type_parts import type_parts
 
     if (product is None or product.air_handler_installation is None
             or obj.body_z0_m is None or product.model_representation is None):
         return []
-    parts = model_parts(
-        product.model_representation.symbol,
-        *(v.meters for v in (*product.footprint, product.height)),
-        air_handler_installation=product.air_handler_installation)
+    parts = type_parts(product)
     pan = next(p for p in parts if p.get("role") == "flexx:emergency-pan-floor")
     bottom = obj.z_m + pan["center"][2] - pan["size"][2] / 2
     under = _seats(ctx, carriers, bottom)

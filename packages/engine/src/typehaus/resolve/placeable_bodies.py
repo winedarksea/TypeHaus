@@ -53,9 +53,8 @@ def installation_prisms(obj: ResolvedCanvasObject, product) -> list[tuple]:
     if spec is None or symbol is None or obj.z_m is None:
         return []
     from typehaus.library.symbols.flexx_installation import DRAIN_ROLES, PAN_ROLES
-    from typehaus.model.placeable_symbols import model_parts
-    parts = model_parts(symbol, *(v.meters for v in (*product.footprint, product.height)),
-                        air_handler_installation=spec)
+    from typehaus.model.type_parts import type_parts
+    parts = type_parts(product)
 
     def band(group):
         return (obj.z_m + min(p["center"][2] - p["size"][2] / 2 for p in group),

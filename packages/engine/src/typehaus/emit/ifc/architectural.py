@@ -26,7 +26,6 @@ from typehaus.emit.ifc.structural import _box_faces, _emit_framed_member
 from typehaus.emit.ifc.wall_coatings import emit_banded_coatings
 from typehaus.model.enums import DoorOperation
 from typehaus.model.ids import derive_child_guid, derive_guid
-from typehaus.model.placeable_symbols._frame import is_counter_part
 from typehaus.resolve.coatings import coating_tags
 from typehaus.resolve.envelope_geometry import envelope_geometry
 from typehaus.resolve.geometry import opening_center, rect_between
@@ -575,11 +574,11 @@ def _emit_furniture(f: Any, body: Any, model: ResolvedModel, storeys: dict[str, 
         type_object.GlobalId = derive_child_guid(project_uuid, "furniture-types", tag)
         ll.ensure_pset(f, type_object, "TypeHaus_Identity", _type_identity(furniture_type))
         ifc_types[tag] = type_object
-    from typehaus.emit.ifc.placeable_parts import draws_ifc_parts, parts_representation
-    from typehaus.model.symbol_lookup import model_symbol_for
+    from typehaus.emit.ifc.placeable_parts import ifc_parts, parts_representation
     from typehaus.resolve.geometry_countertops import slab_hosts
 
     hosted_countertops = slab_hosts(model)
+    materials = {material.tag: material for material in model.plan.library.materials}
     resolved_furniture = {item.uid: item for item in model.canvas_objects
                           if item.domain == "furniture"}
     for storey in model.plan.storeys:
@@ -592,53 +591,27 @@ def _emit_furniture(f: Any, body: Any, model: ResolvedModel, storeys: dict[str, 
                 continue
             element = ll.create_entity(f, "IfcFurniture", name=furniture.tag)
             element.GlobalId = derive_guid(project_uuid, furniture.uid)
-            bookcase = getattr(furniture_type, "built_in_bookcase", None)
-            bench = getattr(furniture_type, "built_in_bench", None)
-            if bench is not None:
-                from typehaus.model.bench_parts import bench_parts
-
+            parts = ifc_parts(furniture_type, slab_hosted=furniture.tag in hosted_countertops)
+            if parts is not None:
                 representation = parts_representation(
-                    f, body, [part.geometry for part in bench_parts(bench)],
-                    resolved.position, resolved.rotation_degrees, resolved.z_m)
-            elif getattr(furniture_type, "curtain_track", None) is not None:
-                from typehaus.model.placeable_symbols._curtain_track import (
-                    curtain_track_type_geometry,
-                )
-
-                # The rail and open stacks, not the closed-curtain envelope's full-drop box.
-                representation = parts_representation(
-                    f, body, curtain_track_type_geometry(furniture_type)[1],
-                    resolved.position, resolved.rotation_degrees, resolved.z_m,
-                    materials={m.tag: m for m in model.plan.library.materials})
-            elif draws_ifc_parts(furniture_type):
-                from typehaus.model.placeable_symbols import model_parts
-
-                representation = parts_representation(
-                    f, body, (part for part in model_parts(
-                        model_symbol_for(furniture_type),
-                        *(d.meters for d in furniture_type.footprint),
-                        furniture_type.height.meters,
-                        material_refs=furniture_type.model_representation.material_refs
-                        if furniture_type.model_representation else None)
-                        if furniture.tag not in hosted_countertops
-                        or not is_counter_part(part)),
-                    resolved.position, resolved.rotation_degrees, resolved.z_m)
-            elif bookcase is None:
+                    f, body, parts, resolved.position, resolved.rotation_degrees, resolved.z_m,
+                    materials=materials)
+            elif furniture_type.built_in_bookcase is None:
                 representation = ll.add_prism_from_profile(
                     f, body, resolved.footprint, furniture_type.height.meters, resolved.z_m
                 )
             else:
-                from typehaus.model.built_in_bookcase import built_in_bookcase_parts
                 from typehaus.model.placeable_symbols import place_local
+                from typehaus.model.type_parts import type_parts
 
                 # IFC keeps one installed furniture occurrence while its body preserves every
                 # board.  Consumers can select and schedule the run as one built-in item.
-                parts = built_in_bookcase_parts(bookcase)
                 solids = []
-                for part in parts:
-                    outline = place_local(part.outline, resolved.position,
-                                          resolved.rotation_degrees)
-                    solids.append((outline, part.z1_m - part.z0_m, resolved.z_m + part.z0_m))
+                for part in type_parts(furniture_type):
+                    z, half = part["center"][2], part["size"][2] / 2
+                    solids.append((place_local(part["points"], resolved.position,
+                                               resolved.rotation_degrees),
+                                   (z + half) - (z - half), resolved.z_m + (z - half)))
                 representation = _furniture_prism_representation(f, body, solids)
             ll.assign_representation(f, element, representation)
             ll.ensure_pset(f, element, PSET_SOURCE, {
@@ -707,10 +680,11 @@ def _type_identity(product_type: Any) -> dict[str, str]:
 def _emit_resolved_placeables(f: Any, body: Any, model: ResolvedModel, storeys: dict[str, Any],
                               project_uuid: Any) -> None:
     """Export resolved plumbing fixtures and appliances with semantic, stable identities."""
-    from typehaus.emit.ifc.placeable_parts import fixture_parts, parts_representation
+    from typehaus.emit.ifc.placeable_parts import ifc_parts, parts_representation
     from typehaus.resolve.geometry_countertops import slab_hosts
 
     hosted_countertops = slab_hosts(model)
+    materials = {material.tag: material for material in model.plan.library.materials}
     fixture_types = {item.tag: item for item in model.plan.library.fixture_types}
     appliance_types = {item.tag: item for item in model.plan.library.appliance_types}
     type_cache: dict[tuple[str, str], Any] = {}
@@ -735,11 +709,11 @@ def _emit_resolved_placeables(f: Any, body: Any, model: ResolvedModel, storeys: 
             type_cache[type_key] = type_object
         element = ll.create_entity(f, ifc_class, name=item.tag)
         element.GlobalId = derive_guid(project_uuid, item.uid)
-        parts = fixture_parts(product_type, item.tag, hosted_countertops)
+        parts = ifc_parts(product_type, slab_hosted=item.tag in hosted_countertops)
         if parts is not None:
             representation = parts_representation(
                 f, body, parts, item.position, item.rotation_degrees, item.z_m,
-                materials={material.tag: material for material in model.plan.library.materials})
+                materials=materials)
         else:
             representation = ll.add_prism_from_profile(
                 f, body, item.footprint, product_type.height.meters, item.z_m)

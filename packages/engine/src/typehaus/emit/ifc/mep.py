@@ -24,6 +24,7 @@ from typing import Any
 from typehaus._meta import PSET_SOURCE
 from typehaus.emit.ifc import lowlevel as ll
 from typehaus.emit.ifc.architectural import _emit_service_ports, _type_identity
+from typehaus.emit.ifc.placeable_parts import ifc_parts, parts_representation
 from typehaus.emit.trades import PIPE_ACCESSORY_CATEGORIES
 from typehaus.model.ids import derive_child_guid, derive_guid
 from typehaus.quantities import M_PER_IN
@@ -323,6 +324,7 @@ def _emit_registers_equipment_devices(f: Any, body: Any, model: ResolvedModel,
     }
     resolved = {item.uid: item for item in model.canvas_objects}
     boxes = boxes_by_device(model)
+    materials = {material.tag: material for material in model.plan.library.materials}
     type_cache: dict[tuple[str, str], Any] = {}
     for storey in model.plan.storeys:
         for element in model.plan.storey_elements(storey.tag):
@@ -343,14 +345,14 @@ def _emit_registers_equipment_devices(f: Any, body: Any, model: ResolvedModel,
                                 resolved_item,
                                 _placeable_ifc_type(f, type_cache, product_type, ifc_class,
                                                     type_class, project_uuid),
-                                ifc_class)
+                                materials, ifc_class)
             elif element.element_kind == "ElectricalDevice":
                 ifc_class, type_class = _device_ifc_classes(element.kind.value, product_type)
                 entity = _emit_device(
                     f, body, element, storey, storeys, project_uuid, product_type,
                     resolved_item,
                     _placeable_ifc_type(f, type_cache, product_type, ifc_class, type_class,
-                                        project_uuid), boxes.get(element.tag))
+                                        project_uuid), materials, boxes.get(element.tag))
                 if element.kind.value == "data_outlet":
                     data_devices.append(entity)
     return data_devices
@@ -431,7 +433,7 @@ def _equipment_ifc_classes(kind: str) -> tuple[str, str]:
 
 def _emit_equipment(f: Any, body: Any, equipment: Any, storey: Any, storeys: dict[str, Any],
                     project_uuid: Any, product_type: Any | None, resolved: Any | None,
-                    type_object: Any | None,
+                    type_object: Any | None, materials: dict[str, Any],
                     ifc_class: str = "IfcBuildingElementProxy") -> None:
     width, depth = (dim.meters for dim in equipment.footprint)
     x, y = resolved.position if resolved is not None else equipment.position.xy_m
@@ -440,17 +442,10 @@ def _emit_equipment(f: Any, body: Any, equipment: Any, storey: Any, storeys: dic
     z0 = resolved.z_m if resolved is not None else storey.elevation.meters
     element = ll.create_entity(f, ifc_class, name=equipment.tag)
     element.GlobalId = derive_guid(project_uuid, equipment.uid)
-    symbol = getattr(getattr(product_type, "model_representation", None), "symbol", None)
-    if symbol:
-        from typehaus.emit.ifc.placeable_parts import parts_representation
-        from typehaus.model.placeable_symbols import model_parts
-
-        parts = model_parts(symbol, product_type.footprint[0].meters,
-                            product_type.footprint[1].meters, height,
-                            air_handler_installation=product_type.air_handler_installation,
-                            ports=getattr(product_type, "ports", ()))
+    if parts := ifc_parts(product_type):
         representation = parts_representation(
-            f, body, parts, (x, y), float(_rotation_metadata(equipment, resolved)), z0)
+            f, body, parts, (x, y), float(_rotation_metadata(equipment, resolved)), z0,
+            materials=materials)
     else:
         representation = ll.add_prism_from_profile(f, body, outline, height, z0)
     ll.assign_representation(f, element, representation)
@@ -500,9 +495,7 @@ def _emit_equipment(f: Any, body: Any, equipment: Any, storey: Any, storeys: dic
 
 def _emit_device(f: Any, body: Any, device: Any, storey: Any, storeys: dict[str, Any],
                  project_uuid: Any, product_type: Any | None, resolved: Any | None,
-                 type_object: Any | None, box: Any | None = None) -> Any:
-    from typehaus.emit.ifc.placeable_parts import device_parts, parts_representation
-
+                 type_object: Any | None, materials: dict[str, Any], box: Any | None = None) -> Any:
     x, y = resolved.position if resolved is not None else device.position.xy_m
     # The box is its own IfcJunctionBox (the ``electrical_box`` solid); the device is only
     # the device: its own footprint from its mount z, not the canvas union with the box.
@@ -523,16 +516,10 @@ def _emit_device(f: Any, body: Any, device: Any, storey: Any, storeys: dict[str,
                   or ("VARISTOR" if device.kind.value == "spd" else None))
     if predefined and hasattr(element, "PredefinedType"):
         element.PredefinedType = predefined
-    track = getattr(product_type, "track_lighting", None)
-    if track is not None:
-        from typehaus.emit.ifc.track_lighting import track_representation
-
-        representation = track_representation(f, body, track, (x, y),
-                                               float(_rotation_metadata(device, resolved)), z0)
-    elif parts := device_parts(product_type):
+    if parts := ifc_parts(product_type):
         representation = parts_representation(
             f, body, parts, (x, y), float(_rotation_metadata(device, resolved)), z0,
-            frame=resolved.model_frame if resolved is not None else None)
+            materials=materials, frame=resolved.model_frame if resolved is not None else None)
     else:
         representation = ll.add_prism_from_profile(
             f, body, outline, product_type.height.meters if product_type is not None else 0.05, z0)
