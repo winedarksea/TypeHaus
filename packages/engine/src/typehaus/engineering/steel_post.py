@@ -259,7 +259,9 @@ def _one(ctx: EngineeringContext, post, wind) -> EngineeringRecord:  # type: ign
               Quantity("header_g", header_g, "", 0.01),
               Quantity("saddle_bolts", saddle.bolts, "", 1.0),
               Quantity("saddle_bolt_diameter_in", saddle.bolt_diameter.inches, "in", 0.001),
-              Quantity("saddle_plate_in", saddle.side_plate.inches, "in", 0.001)]
+              Quantity("saddle_bolt_yield_psi", saddle.bolt_yield_psi, "psi", 1.0),
+              Quantity("saddle_plate_in", saddle.side_plate.inches, "in", 0.001),
+              Quantity("saddle_plate_bearing_psi", saddle.plate_bearing_psi, "psi", 1.0)]
 
     anchor = round_pier_anchor(f"{post.tag} base", pier_size[0],
                                fc_psi(concrete_spec_for(ctx.plan, pier)) or PRESUMPTIVE_FC_PSI,

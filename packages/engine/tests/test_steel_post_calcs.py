@@ -133,3 +133,21 @@ def test_the_saddle_graded_is_the_one_stated(catlin_steel_ctx) -> None:
                        saddle=saddle.model_copy(update={"bolts": 3}))
     state = next(s for s in result.limit_states if s.name == "saddle bolts, uplift")
     assert state.capacity == pytest.approx(4774.9, rel=2e-3)
+
+
+@pytest.mark.parametrize("tag, field, part, value", [
+    ("CN-BW-SADDLE-RE", "saddle", "bolt_yield_psi", 46_000.0),
+    ("CN-BW-SADDLE-RE", "saddle", "plate_bearing_psi", 58_000.0),
+    ("CN-BW-SBASE-RE", "anchor", "threads_per_inch", 10.0),
+])
+def test_a_seal_goes_stale_when_a_stated_bolt_or_plate_property_changes(
+        catlin_steel_ctx, tag, field, part, value) -> None:
+    from typehaus.engineering import fingerprint
+
+    stated = getattr(catlin_steel_ctx.plan.by_tag(tag), field)
+    assert getattr(stated, part) != value
+    changed = _regraded(catlin_steel_ctx, tag, **{
+        field: stated.model_copy(update={part: value})})
+    as_stated = _regraded(catlin_steel_ctx, tag, **{field: stated})
+    assert fingerprint(changed) != fingerprint(as_stated)
+    assert any(part in q.name and q.value == value for q in changed.inputs)

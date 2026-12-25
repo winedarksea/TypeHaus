@@ -58,6 +58,7 @@ class Anchor:
     joint: str
     #: Nominal bolt diameter, inches.
     diameter_in: float
+    threads_per_inch: float
     #: Tensile stress area, in² (5/8"-11 UNC: 0.226).
     area_in2: float
     #: Specified tensile strength, psi, already capped at ``1.9 f_ya`` by the caller.
@@ -86,7 +87,7 @@ def round_pier_anchor(joint: str, pier_diameter_in: float, fc_psi: float,
     bearing = (math.sqrt(3.0) / 2.0 * across_flats_in ** 2
                - math.pi / 4.0 * diameter_in ** 2)
     return Anchor(
-        joint=joint, diameter_in=diameter_in,
+        joint=joint, diameter_in=diameter_in, threads_per_inch=bolt.threads_per_inch,
         # A_se = pi/4 (d - 0.9743/n)^2.
         area_in2=math.pi / 4.0 * (diameter_in - 0.9743 / bolt.threads_per_inch) ** 2,
         # §17.6.1.2 caps f_uta at 1.9 f_ya.
@@ -98,6 +99,7 @@ def round_pier_anchor(joint: str, pier_diameter_in: float, fc_psi: float,
 def anchor_inputs(joint: str, anchor: Anchor) -> tuple[Quantity, ...]:
     """The authored bolt, for the record that grades it."""
     return (Quantity(f"anchor_diameter_{joint}", anchor.diameter_in, "in", 0.001),
+            Quantity(f"anchor_threads_per_inch_{joint}", anchor.threads_per_inch, "", 0.1),
             Quantity(f"anchor_embedment_{joint}", anchor.h_ef_in, "in", 0.01),
             Quantity(f"anchor_f_uta_{joint}", anchor.f_uta_psi, "psi", 1.0))
 
