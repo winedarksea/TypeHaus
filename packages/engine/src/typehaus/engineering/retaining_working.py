@@ -19,9 +19,10 @@ SERVICE = ("D + H, service loads (IBC §1807.2.3: the safety factors take unfact
 STRENGTH = ("strength: 1.6H on the earth pressure and the soil column it holds (ASCE 7-16 "
             "§2.3.1, IBC 2018 §1605.2)", (("H", 1.6),))
 
-#: The heel's shear hangs a weight, not a lateral pressure, from the stem.
-STRENGTH_HEEL_SHEAR = ("strength: 1.2D on the soil and the concrete standing on the heel "
-                       "(ASCE 7-16 §2.3.1, IBC 2018 §1605.2)", (("D", 1.2),))
+#: The heel hangs a weight, not a lateral pressure, from the stem. With no live load on it
+#: 1.4D is always worse than 1.2D; both are worked on the sheet.
+STRENGTH_HEEL = ("strength: 1.4D on the soil and the concrete standing on the heel, worse than "
+                 "1.2D (ACI 318-19 Table 5.3.1, ASCE 7-16 §2.3.1)", (("D", 1.4),))
 
 #: The same with a cast column on the wall top: its wind (or guard load) at service, and at
 #: strength on the stem.

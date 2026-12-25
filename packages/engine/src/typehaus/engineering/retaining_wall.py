@@ -101,7 +101,8 @@ declare_sheet(KIND, **retaining_sheet.WALL_SHEET)
 #: every row reported at its own worse end of the soil-weight band.
 #: 9 -> 10 (2026-12-25): one-way shear by ACI 318-19 Table 22.5.5.1(c), no stirrups; the
 #: heel's shear demand at 1.2D.
-BASIS_VERSION = "10"
+#: 10 -> 11 (2026-12-25): the heel's shear and flexure at the worse of 1.2D and 1.4D.
+BASIS_VERSION = "11"
 
 
 def _grip(base) -> str:  # type: ignore[no-untyped-def]

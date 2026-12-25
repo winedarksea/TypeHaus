@@ -139,11 +139,11 @@ def test_passive_on_the_toe_adds_to_the_base_friction() -> None:
 
 
 def test_a_long_heel_is_graded_in_shear() -> None:
-    """§4A.4: 7,380 lb/ft on 5,258 of plain concrete, which no row read before 2026-12-25."""
+    """§4A.4: 8,610 lb/ft on 5,258 of plain concrete, which no row read before 2026-12-25."""
     geometry = _wall(9.0, 7.0, 1.0, stem_thickness_ft=1.0, toe_ft=1.0, heel_ft=5.0)
     case = analyse(geometry, presumptive("GM"), soil_pcf=120.0)
     heel = next(s for s in footing_states(geometry, case) if s.name == "heel one-way shear")
-    assert heel.demand == pytest.approx(7380.0)
+    assert heel.demand == pytest.approx(8610.0)
     assert heel.capacity == pytest.approx(5258.0, abs=1.0)
     assert not heel.ok
 

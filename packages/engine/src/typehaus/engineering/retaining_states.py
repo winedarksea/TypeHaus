@@ -31,9 +31,10 @@ from typehaus.wind import ASD_WIND_FACTOR
 #: "exposed to earth or weather" row a formed stem takes.
 _FOOTING_COVER_IN = 3.0
 
-#: ASCE 7-16 §2.3.1: the soil standing on the heel is a weight, not a lateral pressure, so the
-#: shear row takes it at 1.2D (owner, 2026-12-25). Heel flexure keeps the 1.6, conservative.
-_HEEL_DEAD_FACTOR = 1.2
+#: What stands on the heel is a weight, not a lateral pressure: 1.2D, and 1.4D with nothing
+#: else, the worse graded in shear and in flexure (owner, 2026-12-25). No live or snow load is
+#: modelled on the heel; one would join the 1.2 case at its own factor, never the 1.4.
+_HEEL_DEAD_FACTORS = (1.2, 1.4)
 
 #: ACI 318-19 §14.5.1.7 — a PLAIN footing cast against soil is computed on its thickness
 #: less 2". Capacity goes as h squared, so this is a sixth of a 12" strip given away before
@@ -92,8 +93,8 @@ def footing_states(geometry: _Geometry, case: _Case) -> tuple[LimitState, ...]:
 
     Same convention as :func:`stem_flexure` and for the same reason: the safety factors above
     are SERVICE-level per IBC §1807.2.3, and section strength is the separate question
-    §1605.2 governs, so only these rows are factored: ``EARTH_PRESSURE_LOAD_FACTOR``, and
-    ``_HEEL_DEAD_FACTOR`` on the heel's shear.
+    §1605.2 governs, so only these rows are factored: ``EARTH_PRESSURE_LOAD_FACTOR`` on the
+    toe, the worse of ``_HEEL_DEAD_FACTORS`` on the heel.
 
     **Two deliberate conservatisms, each of which removes a load-factor argument rather than
     winning one.**
@@ -146,7 +147,8 @@ def footing_states(geometry: _Geometry, case: _Case) -> tuple[LimitState, ...]:
     soil_on_heel = heel_ft * stem_height_ft * case.soil_pcf
     concrete_on_heel = heel_ft * depth_ft * CONCRETE_UNIT_WEIGHT_PCF
     heel_service = (soil_on_heel + concrete_on_heel) * heel_ft / 2.0
-    heel_demand = EARTH_PRESSURE_LOAD_FACTOR * heel_service
+    heel_factor = max(_HEEL_DEAD_FACTORS)
+    heel_demand = heel_factor * heel_service
 
     toe_bars = bar_for_roles(geometry.footing_reinforcement, ("bottom-x", "bottom-y"))
     heel_bars = bar_for_roles(geometry.footing_reinforcement, ("top-x", "top-y"))
@@ -164,7 +166,7 @@ def footing_states(geometry: _Geometry, case: _Case) -> tuple[LimitState, ...]:
     offset_ft = min(offset_ft, toe_ft)
     heel_shear_capacity, _, heel_shear_how, heel_shear_steps = _shear_capacity(
         h_in, fc_psi, heel_bars, cover_in, fc_note, at_face=True)
-    heel_shear = _HEEL_DEAD_FACTOR * (soil_on_heel + concrete_on_heel)
+    heel_shear = heel_factor * (soil_on_heel + concrete_on_heel)
     cut_ft = toe_ft - offset_ft
     q_cut = q_toe - slope * cut_ft
     shear_demand = toe_factor * 0.5 * (q_toe + q_cut) * cut_ft
@@ -198,9 +200,7 @@ def footing_states(geometry: _Geometry, case: _Case) -> tuple[LimitState, ...]:
              heel_service, "ft-lb/ft", "(W_soil + W_conc) b_heel / 2",
              f"({num(soil_on_heel)} + {num(concrete_on_heel)}) x {num(heel_ft)} / 2",
              "the upward soil pressure under the heel is dropped (conservative)"),
-        Step("M_u", "factored heel moment", heel_demand, "ft-lb/ft", "1.6 M_heel",
-             f"{EARTH_PRESSURE_LOAD_FACTOR:g} x {num(heel_service)}",
-             "IBC 2018 §1605.2 / ASCE 7-16 §2.3.1 on H"),
+        *_heel_cases("M_u", "factored heel moment", "M_heel", heel_service, "ft-lb/ft"),
         *heel_cap_steps)
     shear_steps = (
         *pressure_steps,
@@ -221,25 +221,35 @@ def footing_states(geometry: _Geometry, case: _Case) -> tuple[LimitState, ...]:
                    combination=toe_strength[0], combination_factors=toe_strength[1],
                    working=toe_steps),
         LimitState("heel flexure", heel_demand, heel_capacity, "ft-lb/ft",
-                   f"ACI 318-19 §13.2.7.1 at the stem face, strength design at 1.6H on a "
-                   f"{heel_ft:.2f}' heel carrying {stem_height_ft:.2f}' of soil at "
-                   f"{case.soil_pcf:.0f} pcf — {heel_how}, {fc_note}",
-                   combination=W.STRENGTH[0], combination_factors=W.STRENGTH[1],
+                   f"ACI 318-19 §13.2.7.1 at the stem face, strength design at "
+                   f"{heel_factor:g}D on a {heel_ft:.2f}' heel carrying {stem_height_ft:.2f}' "
+                   f"of soil at {case.soil_pcf:.0f} pcf — {heel_how}, {fc_note}",
+                   combination=W.STRENGTH_HEEL[0],
+                   combination_factors=W.STRENGTH_HEEL[1],
                    working=heel_steps),
         LimitState("footing one-way shear", shear_demand, shear_capacity, "lb/ft",
                    shear_how, combination=toe_strength[0], combination_factors=toe_strength[1],
                    working=shear_steps),
         LimitState("heel one-way shear", heel_shear, heel_shear_capacity, "lb/ft",
-                   heel_shear_how, combination=W.STRENGTH_HEEL_SHEAR[0],
-                   combination_factors=W.STRENGTH_HEEL_SHEAR[1],
-                   working=(*heel_load_steps, Step(
-                       "V_u", "factored shear per foot at the stem face", heel_shear, "lb/ft",
-                       "1.2 (W_soil + W_conc)", f"{_HEEL_DEAD_FACTOR:g} x "
-                       f"({num(soil_on_heel)} + {num(concrete_on_heel)})",
-                       "ASCE 7-16 §2.3.1: 1.2 on the soil's weight, a dead load here (the "
-                       "flexure row keeps 1.6); the upward pressure is dropped "
-                       "(conservative)"), *heel_shear_steps)),
+                   heel_shear_how, combination=W.STRENGTH_HEEL[0],
+                   combination_factors=W.STRENGTH_HEEL[1],
+                   working=(*heel_load_steps, *_heel_cases(
+                       "V_u", "factored shear per foot at the stem face", "(W_soil + W_conc)",
+                       soil_on_heel + concrete_on_heel, "lb/ft"), *heel_shear_steps)),
     )
+
+
+def _heel_cases(symbol: str, name: str, of: str, load: float, unit: str) -> tuple[Step, ...]:
+    """Both dead-load cases on the heel's ``load`` and the worse, which is the row's demand."""
+    cases = [(f"{symbol},{factor:g}D", factor) for factor in _HEEL_DEAD_FACTORS]
+    worst = max(cases, key=lambda case: case[1] * load)
+    return (*(Step(tag, f"{name}, {factor:g} on the weight", factor * load, unit,
+                   f"{factor:g} {of}", f"{factor:g} x {num(load)}",
+                   "ACI 318-19 Table 5.3.1 / ASCE 7-16 §2.3.1; a weight, so no 1.6H, and the "
+                   "upward pressure is dropped (conservative)") for tag, factor in cases),
+            Step(symbol, f"{name}: {worst[1]:g}D governs", worst[1] * load, unit,
+                 f"max({', '.join(tag for tag, _f in cases)})",
+                 f"max({', '.join(num(factor * load) for _t, factor in cases)})"))
 
 
 def _shear_capacity(h_in: float, fc_psi: float, bars: tuple[int, float] | None,

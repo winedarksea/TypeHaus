@@ -80,9 +80,9 @@ DESIGN_METHOD: dict[str, str] = {
     "deck_post": "LRFD (ACI 318-19 strength design, phi factors per Table 21.2.2)",
     "column_base": "ASD (IBC §1806.2 presumptive lateral bearing is an allowable)",
     "retaining_wall": "MIXED — LRFD for section strength (ACI 318-19 flexure and shear at "
-                      "1.6H, the heel's shear at 1.2D), ASD for stability (IBC §1807.2.3 "
-                      "safety factors on service loads). The two are different questions on "
-                      "one wall and the sheet labels each state.",
+                      "1.6H, the heel at the worse of 1.2D and 1.4D), ASD for stability "
+                      "(IBC §1807.2.3 safety factors on service loads). The two are "
+                      "different questions on one wall and the sheet labels each state.",
     "retaining_system": "ASD (IBC §1807.2.3 safety factors on service loads)",
     "post_bearing": "ASD (AWC NDS 2018 reference design values)",
     "glulam_beam": "ASD (AWC NDS 2018 reference design values x C_M, C_D, C_V)",
@@ -124,7 +124,7 @@ def design_method(kind: str, records: Sequence[EngineeringRecord]) -> str:
 
 LOAD_COMBINATIONS: dict[str, tuple[str, str]] = {
     "deck_post": ("1.2D + 1.6L", "ASCE 7-16 §2.3.1(2) / IBC 2018 §1605.2 Eq. 16-2"),
-    "retaining_wall": ("1.6H on the earth pressure, 1.2D on what stands on the heel in shear; "
+    "retaining_wall": ("1.6H on the earth pressure, the worse of 1.2D and 1.4D on the heel; "
                        "service loads, FS >= 1.5 (stability)",
                        "ASCE 7-16 §2.3.1(6) / IBC 2018 §1605.2; IBC §1807.2.3"),
     "retaining_system": ("service loads, FS >= 1.5", "IBC 2018 §1807.2.3"),

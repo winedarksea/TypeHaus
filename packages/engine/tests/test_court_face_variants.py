@@ -59,11 +59,11 @@ FINGERPRINTS = {
     # re-derived by the structure lane (§15n)
     "retaining_system/W-SG-ARCH": 'd1092f9c12dc2c8e',
     # re-derived by the structure lane (§15n)
-    "retaining_wall/W-SG-E2": '2025115db8d3f2f3',
+    "retaining_wall/W-SG-E2": '125406702e91dd5e',
     # re-derived by the structure lane (§15n)
-    "retaining_wall/W-SG-S": 'a7477b6f8ca25a5c',
+    "retaining_wall/W-SG-S": '5d1cea041225c431',
     # re-derived by the structure lane (§15n)
-    "retaining_wall/W-SG-W2": '6d62a55629aa6f3b',
+    "retaining_wall/W-SG-W2": '328cec8f875d404c',
     "roof_beam/BM-BW-RE": '57821a5ce10b91aa',
     "roof_beam/BM-BW-RW": '982414c673cd7a24',
     # re-derived by the structure lane (§15n)

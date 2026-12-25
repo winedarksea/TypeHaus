@@ -77,7 +77,7 @@ only the retired east side patio.
 - One footing type, `COURT_FOOTING_12`, 12" of `EXPOSED_MIX`. `SPEC.footing_width_in` is the one
   width: 7'-0" centred on the wall axis, zero offset, `#5 @ 12"` mat. **Never cut the heel** (a foot
   of heel costs four times the system FS of a foot of toe). `#4 @ 12"` fails flexure and the minimum.
-  **Keep the mat on `FT-SG-W1`/`E1`**: as plain concrete the heel is d/c 2.35, and nothing grades it.
+  **Keep the mat on `FT-SG-W1`/`E1`**: as plain concrete the heel is d/c 2.05, and nothing grades it.
 - **`FT-SG-S` is 8'-10"**: a 4'-4" toe (`SPEC.south_toe_extension_in`, `#5 @ 9"` bottom-x) and a 3'-6"
   heel (`south_heel_extension_in`, `#5 @ 9"` top-x). The toe squares the planted field and paves the
   shaded strip; the longer heel keeps the backfill rule comfortable when the crew slips (at

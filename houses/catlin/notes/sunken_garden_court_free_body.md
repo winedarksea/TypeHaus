@@ -1161,6 +1161,8 @@ cantilevers are the same length, and at this `e` they are carrying nearly the sa
 
 ### 7c. Heel flexure — and why the heel is the one term that must never be cut
 
+> The 1.6 on the heel here, in §7d.2 and in §7e is superseded by §7h: 1.4 on the weight alone.
+
 The mirror image, and the standard conservatism: the heel is designed for the **downward**
 soil column and concrete alone, with the upward bearing pressure under it dropped. The
 heel's job is to hold a column of earth down, and the pressure that would help is exactly
@@ -1232,7 +1234,7 @@ S, heel 3.5' (§15n): W = 3.5 x 9.1198 x 130 + 525               = 4,674.5 plf
    Mu = 1.6 x 4,674.5 x 1.75 = 13,089 / 15,707                     d/c 0.83
 ```
 
-Stem flexure (0.865) still governs all three. S's eccentricity also reads worse at 130 pcf
+Stem flexure (0.865) governed all three until §7h. S's eccentricity also reads worse at 130 pcf
 (0.126 against 0.063); its apron adds nothing there, being no heavier than the soil it displaces.
 
 ### 7e. The steel, and why it is the stem's bar
@@ -1315,8 +1317,8 @@ and Bentley's RAM help, not in the code book itself. §13.2.6.2 lets a shallow f
 
 **The heel's shear takes 1.2 on the soil's weight, not 1.6** (owner's ruling, 2026-12-25). The soil
 over the heel is a vertical dead load; the 1.6 belongs to the lateral pressure. Tekla's check of ACI's
-own retaining-wall example says the same (ACI's example uses 1.6). Heel flexure (§7c, §7d.2) keeps
-its 1.6, which is conservative.
+own retaining-wall example says the same (ACI's example uses 1.6). §7h then adds the 1.4D case, which
+is worse, and takes flexure the same way.
 
 ```
 strength        As        b d         ρw         ρw^(1/3)   8 ρw^(1/3) √5,000      φVc
@@ -1327,9 +1329,9 @@ house wall      0.8922    759.63    0.0011745    0.10551        59.68 psi     34
 
                           demand                                        d/c        was
 W2, E2 toe      4,215 (below)                 / 6,360                  0.663      0.381
-W2, E2 heel     1.2 x 4,006.7 = 4,808         / 6,360                  0.756      0.580
+W2, E2 heel     1.2 x 4,006.7 = 4,808         / 6,360                  0.756      0.580    (§7h: 0.882)
 S toe           4,208 (below)                 / 7,000                  0.601      0.381
-S heel          1.2 x 4,674.5 = 5,609         / 7,000                  0.801      0.676
+S heel          1.2 x 4,674.5 = 5,609         / 7,000                  0.801      0.676    (§7h: 0.935)
 stem, reported  4,080 (W2, E2)                / 6,759                  0.604      0.369
 house wall      2,016                         / 34,003                 0.059      0.025
 ```
@@ -1354,10 +1356,36 @@ V     = ½ (747.0 + 710.5) x 3.6093   = 2,630.3     Vu = 1.6 x 2,630.3          
 ```
 
 At §7's own 110 pcf case: toe 4,131 / 6,360 = 0.65; heel 1.2 x 3,459.5 = 4,151 / 6,360 = 0.65.
-Everything passes; stem flexure (0.865) still governs all three walls.
+Everything passes.
 
 §11.6.2's 0.0025 minimum is set off by **in-plane** shear, so §6's out-of-plane `0.5 φVc` test was not
 the right one. Nothing turns on it: the stem's 0.372 in²/ft clears 0.360 as well as 0.173.
+
+### 7h. The heel at the worse of 1.2D and 1.4D (2026-12-25)
+
+Owner's ruling, 2026-12-25: grade both cases, in shear and in flexure, and show the worse. What stands on
+the heel is soil and concrete, all dead load. ACI 318-19 Table 5.3.1 gives `1.4D` (Eq. 5.3.1a) and `1.2D`
+with the live loads at their own factors (5.3.1b, c); ASCE 7-16 §2.3.1 lists the same. No live or snow load
+is modelled on the heel, so 1.4D is always the worse. At 130 pcf (§7d.2):
+
+```
+W2, E2, heel 3.0'   W = 3.0 x 9.1198 x 130 + 450 = 3,556.7 + 450            = 4,006.7 lb/ft
+  shear     1.2 x 4,006.7 = 4,808 / 6,360   0.756      1.4 x 4,006.7 = 5,609 / 6,360     0.882  GOVERNS
+  M = 4,006.7 x 1.5 = 6,010.1 ft-lb/ft
+  flexure   1.2 x 6,010.1 = 7,212 / 11,865  0.608      1.4 x 6,010.1 = 8,414 / 11,865    0.709
+
+S, heel 3.5'        W = 3.5 x 9.1198 x 130 + 525 = 4,149.5 + 525            = 4,674.5 lb/ft
+  shear     1.2 x 4,674.5 = 5,609 / 7,000   0.801      1.4 x 4,674.5 = 6,544 / 7,000     0.935  GOVERNS
+  M = 4,674.5 x 1.75 = 8,180.4 ft-lb/ft
+  flexure   1.2 x 8,180.4 = 9,816 / 15,707  0.625      1.4 x 8,180.4 = 11,453 / 15,707   0.729
+```
+
+**Heel shear now governs all three walls**, over stem flexure's 0.865. At §7's 110 pcf case: shear
+1.4 x 3,459.5 = 4,843 / 6,360 = 0.76, flexure 1.4 x 5,189.3 = 7,265 / 11,865 = 0.61, and with no mat
+7,265 / 3,536 = 2.05.
+
+*Snow, not modelled on the heel.* 50 psf of ground snow over the whole heel at 1.6 joins the 1.2 case:
+W2, E2 4,808 + 1.6 x 150 = 5,048; S 5,609 + 1.6 x 175 = 5,889 lb/ft. Both stay under 1.4D's.
 
 ---
 
@@ -3827,7 +3855,7 @@ W = stem 1,368 + footing 8.833 x 150 = 1,325 + heel soil 3.5 x 9.12 x 110 = 3,51
 M_o = 3,072 x 10.12 / 3 + 27.52 x 5.42 = 10,513;  M_r = 5,852 + 6,612 + 24,870 = 37,334
 overturning 37,334 / 10,513 = 3.55 (3.04);  e = 8.833/2 − 26,821/6,204 = 0.093' (kern 1.472) 0.06 (0.22)
 heel  (3,511 + 525) x 1.75 x 1.6 = 11,301 vs #5 @ 9" phi Mn 15,707          0.720 (0.700 at @12")
-heel at 130 pcf  (4,149.5 + 525) x 1.75 x 1.6 = 13,089 / 15,707               0.833
+heel at 130 pcf  (4,149.5 + 525) x 1.75 x 1.6 = 13,089 / 15,707               0.833 (§7h: 0.729)
       (at #5 @ 12", phi Mn 11,865: 1.10, OVER — why the bar is heavier)
 toe   q 746.9 / 657.8 psf, M 6,876 x 1.6 = 11,002 / 15,707                   0.700 (0.738)
 native under the stone, 130 pcf: 6,842 / 12.333 x (1 + 6 x 0.1858 / 12.333) + 350 = 955 psf
@@ -3914,6 +3942,7 @@ out of it.
 
 - **ACI 318-19** — Table 20.5.1.3.1, Table 22.2.2.4.3, §11.6.1, §13.2.7.1, §14.5.2.1, §14.5.4
 - ACI 318-19 Table 22.5.5.1(c), §22.5.5.1.3, §13.2.6.2, §11.6.2 as given in StructurePoint DE-Cantilever-Retaining-Wall-ACI-19-spMats v10.50 §5 (<https://structurepoint.org/publication/pdf/DE-Cantilever-Retaining-Wall-ACI-19-spMats-v1050.pdf>), its wall-shear flow chart for §22.5.3.1 (<https://structurepoint.org/publication/pdf/Wall-Shear-Strength-by-Concrete-Flowchart-Equations-ACI-318-19.pdf>), Bentley RAM Structural System help "ACI 318-19", and LADBS PC/STR/Corr.Lst.34; Tekla Tedds 2026 verification example, RC cantilever retaining wall, note i (1.2 on the heel's soil) — §7g
+- ACI 318-19 Table 5.3.1 (Eq. 5.3.1a 1.4D, 5.3.1b 1.2D + 1.6L + 0.5Lr, 5.3.1c) as listed in StructurePoint DE-Special-Structural-Shear-Wall-Compressive-Stress-ACI-318-19-spColumn v10.10, Table 2 (<https://structurepoint.org/publication/pdf/DE-Special-Structural-Shear-Wall-Compressive-Stress-ACI-318-19-spColumn-v1010.pdf>) — §7h
 - **ASCE 7-16** — §2.3.1
 - ASTM A767, ASTM A780, ASTM C33, ASTM D422
 - ACI 347R-14 §4.2.2 (wall formula, C_c; capped at wh), ACI CODE-440.11-22 (§20.2.2.3 C_E 0.85, §24.6.2 0.30 f_fu sustained, §25.4.2.1/§25.4.2.4 development, Table 21.2.1 φ, Ch. 17 not addressed), ACI 318-19 §5.3.6 / ASCE 7-16 §2.3.4 (T at 1.0), ACI 318-19 §22.3, §22.5.5.1, ASTM C578 (types), ASTM D7957, ACI 306R-16 Table 3.1 (50 °F minimum as-placed, 12"-36"), AASHTO LRFD Table 3.12.2.1.1-1 (concrete, cold climate, 0-80 °F), MnDOT LRFD Bridge Design Manual §3.10.1, ICC-ES ESR-2555 Table 1 (MASA F2), IBC Table 1806.2, Baker & Swan (1966) *Climate of Minnesota Part IV*, Kusuda & Achenbach (1965) — §11
