@@ -13,11 +13,14 @@ falls 12 %, and every finding still reads perfectly. That bug happened during de
 the height assertion here is what would have caught it.
 """
 
+import copy
+from dataclasses import replace
 from types import SimpleNamespace
 
 import pytest
 from _box_plan import box_roof
 
+from typehaus.checks import run_from_model
 from typehaus.checks.structural.lateral_racking import (
     _brace_axial_per_unit_shear,
     lateral_racking,
@@ -424,3 +427,47 @@ def test_the_corner_columns_are_delegated_not_graded_here(catlin_findings,
         assert finding.engineering_item is None
         assert "§1806.3.4" in finding.message
         assert "1807.3.2.1" in (finding.code_ref or "")
+
+
+@pytest.mark.starter
+@pytest.mark.parametrize("height_in, rated, carries, result, words", [
+    (18, None, "EQ-M-HP-OD", "unknown", "rated_load_lb"),
+    (72, None, "EQ-M-HP-OD", "unknown", "rated_load_lb"),
+    (6, 500.0, "EQ-M-HP-OD", "unknown", "reaching"),
+    (18, 100.0, "EQ-M-HP-OD", "unknown", "not 100 lb"),
+    (18, 500.0, "EQ-M-HP-OD", "not_applicable", "rated 500 lb for its 171 lb"),
+])
+def test_a_stand_is_excused_only_where_the_plan_shows_it_carries_the_unit(
+        starter_model, height_in, rated, carries, result, words):
+    """The figures are made up: the starter states neither a rating nor a weight."""
+    from typehaus.model import Product
+
+    plan, library = starter_model.plan, starter_model.plan.library
+    stand = Product(tag="PRD-TEST-STAND", brand="Test", rated_load_lb=rated)
+    library = library.model_copy(update={
+        "products": (*library.products, stand),
+        "equipment_types": tuple(
+            t.model_copy(update={"weight_lb": 171.0})
+            if t.tag == "EQ-T-GOODMAN-GLZS5BA2410A" else t for t in library.equipment_types)})
+    elements = {key: tuple(e.model_copy(update={"product_ref": stand.tag, "carries": carries})
+                           if e.tag.startswith("PT-M-HP-L") else e for e in els)
+                for key, els in plan.elements.items()}
+    model = copy.copy(starter_model)
+    model.plan = plan.model_copy(update={"library": library, "elements": elements})
+    base = next(s for s in model.solids if s.tag == "PT-M-HP-L1").z0_m
+    model.solids = [replace(s, z1_m=base + height_in * 0.0254)
+                    if s.tag.startswith("PT-M-HP-L") else s for s in model.solids]
+    findings = run_from_model(model, [], only="structural.lateral_racking").findings
+    assert [f.result.value for f in findings] == [result]
+    assert words in findings[0].message
+
+
+@pytest.mark.starter
+def test_a_stand_leg_that_carries_nothing_real_is_an_error(starter_model):
+    plan = starter_model.plan
+    model = copy.copy(starter_model)
+    model.plan = plan.model_copy(update={"elements": {
+        key: tuple(e.model_copy(update={"carries": "EQ-NONE"}) if e.tag == "PT-M-HP-L1" else e
+                   for e in els) for key, els in plan.elements.items()}})
+    [bad] = run_from_model(model, [], only="integrity.unknown_product_ref").findings
+    assert bad.result.value == "fail" and "EQ-NONE" in bad.message

@@ -207,3 +207,36 @@ def test_a_slab_house_with_no_foundation_wall_is_graded_around_its_walls():
     assert verdicts("code.R401_3_impervious", datum) == ["not_applicable"]
     model.walls = []
     assert verdicts("code.R401_3_impervious", datum) == ["unknown"]
+
+
+def test_a_yard_wall_is_held_to_its_own_limit_not_the_buildings(starter_model):
+    """The starter's cast egress court stands forward of the house: no building, so the front
+    setback runs past it, and only a stated yard-wall limit judges it."""
+    from typehaus.emit.draw.siteplan_facts import setback_rows
+    from typehaus.model.site import ZoningLimits
+
+    site = starter_model.plan.project.site
+    front, *_, court = setback_rows(starter_model, site)
+    assert court[:2] == ("Yard walls, south", "None stated") and court[2] != front[2]
+
+    held = _model_with_site(starter_model, zoning_limits=ZoningLimits(yard_wall_setback_ft=30.0))
+    report = run_from_model(held, [], tier=Tier.CODE, only="code.site_setback")
+    failed = [f.message for f in report.findings if f.result.value == "fail"]
+    assert len(failed) == 1 and failed[0].startswith("WW-B-EGRESS") and "yard-wall" in failed[0]
+
+
+def test_a_walled_shed_with_no_roof_still_keeps_the_setback(starter_model):
+    """Nothing shows these walls are yard walls, so the main setback holds them."""
+    from dataclasses import replace
+
+    from typehaus.quantities import ft
+
+    # The front lot line is y = -35'; the shed stands 1' inside it.
+    ring = [(ft(x).meters, ft(y).meters) for x, y in ((0, -34), (10, -34), (10, -26), (0, -26))]
+    shed = [replace(starter_model.walls[0], tag=f"W-SHED-{i}", axis=(a, ring[(i + 1) % 4]))
+            for i, a in enumerate(ring)]
+    model = copy.copy(starter_model)
+    model.walls = [*starter_model.walls, *shed]
+    report = run_from_model(model, [], tier=Tier.CODE, only="code.site_setback")
+    [failed] = [f for f in report.findings if f.result.value == "fail"]
+    assert failed.message.startswith("wall W-SHED-") and '288.0" short of the FRONT' in failed.message

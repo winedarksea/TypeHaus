@@ -17,8 +17,6 @@ from typehaus.source import load_plan
 
 #: The checks still silent, by house. One that starts to answer comes off this list.
 _SPA = {"code.NEC_680_spa"}  # its permit line prints only where a spa is found
-#: UNKNOWN is the honest answer: nothing states what the posts of a heat-pump stand carry.
-_RACKING = {"structural.lateral_racking"}
 #: Rules about a wall, floor or roof: an empty plan does not show that none has the case.
 NEEDS_A_DRAWING = {f"structural.{name}" for name in (
     "floor_opening_header", "corner_style_matches_preference", "member_interference",
@@ -28,7 +26,7 @@ NEEDS_A_DRAWING = {f"structural.{name}" for name in (
     "deck_beam_cantilever", "deck_beam_span", "deck_post_size", "deck_post_bearing",
     "deck_footing_size", "deck_guard", "deck_ledger", "header_span", "wall_role_load",
     "flat_2x4_nonbearing_header")}
-SILENT = {"empty": _SPA, "starter": _SPA | _RACKING, "catlin": set()}
+SILENT = {"empty": _SPA, "starter": _SPA, "catlin": set()}
 
 
 @pytest.mark.parametrize("house", [

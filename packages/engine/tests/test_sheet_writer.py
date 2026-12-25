@@ -351,7 +351,7 @@ def _title_block_texts(model, number: str, seal=None) -> list[str]:
 
 
 def test_the_seal_box_is_reserved_and_never_drawn_in(catlin_model):
-    """`schedules/structural.py` puts it plainly: drawing a stamp would be forging one.
+    """`schedules/engineering_schedule.py` puts it plainly: drawing a stamp would be forging one.
 
     Minn. R. 1800.4200 subp. 3 puts the certification on each sheet a licensee is
     responsible for, and subp. 4's four lines are the instrument. So this asserts three

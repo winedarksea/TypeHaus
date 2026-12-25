@@ -388,7 +388,8 @@ DFU (UPC Table 702.1, each fixture counted on its own, no bath-group discount):
   (`mep.drain_slope_margin`).
 - **Rough-ins.** Each WC flange is 12" off its finished wall. No tub, shower or lav is picked,
   so their drains take the usual place the library's port gives (Bath 2's tub drains at its
-  right end, 8 1/4" off the east wall, after `assets/sterling-71370126-spec.pdf` p.2, where it is
+  right end, 8 1/4" off the east wall, after Sterling 71370126's
+  [spec sheet](https://resources.kohler.com/plumbing/sterling/pdf/71370126_spec.pdf) p.2, where it is
   off the studs; the lavs' 20" outlet has no source). The enlarged plans mark each `*`, to confirm.
 - **Arms.** WC arms are 3", the tub and shower arms 2" (the tub must be 2" for
   `mep.pipe_sizing`), lavs 1 1/2". Every arm is well inside Table 1002.2's lengths.
@@ -713,9 +714,10 @@ covered block well, which stays in the library as `BLOCK_WELL_STANDARD`.
   design. Both slab openings stay 8" off the walls for the same reason.
 - **At the notch** the wall stops at the stair's top step, so note e's 6" is not there. That stretch
   holds back less soil than the rest; note e keeps soil off framing, and nothing is framed on it.
-- **Open: soil.** Note f assumes 2,000 psf; this template presumes 1,500 until a soils report. By
+- **Soil.** Note f assumes 2,000 psf. The owner assumes it for this court's footing
+  (`Site.cast_well_soil_bearing_psf`, not a soils report); every other footing stays on 1,500. By
   hand the footing puts down (800 + 167 plf) / 1.667' = 580 psf, about 910 with the soil and stone
-  over its toes. `structural.cast_well_wall` stays UNKNOWN on it.
+  over its toes. `structural.cast_well_wall` passes on that assumption.
 - **Frost.** The court footing's bottom is 50 1/2" under the court floor (42" needed).
 - **Order of work.** Outside backfill and the stone inside rise **together**, and the slab goes in
   before the last of the outside fill: the table covers only the finished state.

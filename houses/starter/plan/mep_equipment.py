@@ -66,16 +66,20 @@ MAIN_EQUIPMENT = [
          top_elevation=inch(-22)),
     # The 18" stand: a leg under each cabinet corner, wedge-anchored to the pad.
     Post(uid="XHTCE1H1K7", tag="PT-M-HP-L1", position=pt(inch(398), inch(330)), size="2.0x2.0", height=inch(18),
-         supported_by="SL-M-HP-PAD", assembly="HP_STAND_18"),
+         supported_by="SL-M-HP-PAD", carries="EQ-M-HP-OD", product_ref="PROD-HP-STAND-QSTD3000",
+         assembly="HP_STAND_18"),
     Post(uid="D5PCDGJDPY", tag="PT-M-HP-L2", position=pt(inch(422), inch(330)), size="2.0x2.0", height=inch(18),
-         supported_by="SL-M-HP-PAD", assembly="HP_STAND_18"),
+         supported_by="SL-M-HP-PAD", carries="EQ-M-HP-OD", product_ref="PROD-HP-STAND-QSTD3000",
+         assembly="HP_STAND_18"),
     Post(uid="F9TS4D8149", tag="PT-M-HP-L3", position=pt(inch(398), inch(354)), size="2.0x2.0", height=inch(18),
-         supported_by="SL-M-HP-PAD", assembly="HP_STAND_18"),
+         supported_by="SL-M-HP-PAD", carries="EQ-M-HP-OD", product_ref="PROD-HP-STAND-QSTD3000",
+         assembly="HP_STAND_18"),
     Post(uid="JP745AS60E", tag="PT-M-HP-L4", position=pt(inch(422), inch(354)), size="2.0x2.0", height=inch(18),
-         supported_by="SL-M-HP-PAD", assembly="HP_STAND_18"),
+         supported_by="SL-M-HP-PAD", carries="EQ-M-HP-OD", product_ref="PROD-HP-STAND-QSTD3000",
+         assembly="HP_STAND_18"),
     # North yard behind the kitchen, under the WIC, clear of WW-B-EGRESS (x 28'-32') and the
-    # electrical lane's disconnect (x 31'-10"). On an 18" DiversiTech QSTD3000 stand (500 lb,
-    # the GLZS5 is 171 lb) over snow; defrost water falls on the pad's stone, no walk here.
+    # electrical lane's disconnect (x 31'-10"). On an 18" DiversiTech QSTD3000 stand (rating:
+    # plan/mep_types.HP_STAND_PRODUCT; unit weight: the library type's source) over snow; defrost water falls on the pad's stone, no walk here.
     # GLZS5 wants 10/10/18/20" clear: 10 1/2" off DS-NE behind it, 13 1/2" off the siding.
     Equipment(uid="2QGMAZTHQ9", tag="EQ-M-HP-OD", kind=EquipmentKind.HEAT_PUMP,
               position=pt(inch(410), inch(342)),

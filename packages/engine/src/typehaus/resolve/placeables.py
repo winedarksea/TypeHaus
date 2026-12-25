@@ -65,6 +65,7 @@ def resolve_placeables(plan: PlanModel, model: ResolvedModel) -> list[Finding]:
     # tag — a hundred placeables in the same room ask the same question.
     floor_by_room: dict[str, tuple[float, float]] = {}
     fall_rooms: dict[str, object] = {}
+    from typehaus.resolve.attic_regions import bare_chord_z
     from typehaus.resolve.ceilings import CeilingIndex, finished_ceiling_at
     from typehaus.resolve.sloped_ceiling import follow_roof_face_at, unhung_mount_findings
 
@@ -153,6 +154,8 @@ def resolve_placeables(plan: PlanModel, model: ResolvedModel) -> list[Finding]:
                 if ceiling is None:
                     findings.extend(unhung_mount_findings(
                         model, item, explicit_room or resolved_room))
+                    if explicit_room or resolved_room:
+                        ceiling = bare_chord_z(model, storey.tag, center)
             mount_elevation = resolved_mount_elevation(
                 storey, item, floor_m=floor, structural_floor_m=structural_floor,
                 soffit_underside_m=_soffit_underside(model, item), ceiling_m=ceiling)

@@ -14,6 +14,8 @@ from __future__ import annotations
 
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result, Severity
+from typehaus.model.mep import Equipment
+from typehaus.model.structure import Post
 
 # Every tag-keyed catalog on Library. Named explicitly rather than discovered, so adding a
 # catalog is a deliberate decision to cover (or not cover) it.
@@ -97,6 +99,20 @@ def unknown_product_ref(ctx: CheckContext) -> list[Finding]:
                 element_tags=(stair.tag,), result=Result.FAIL,
                 fix_hint=f"add Product(tag={ref!r}, ...) or correct the reference",
             ))
+    for post in ctx.plan.all_elements():
+        if not isinstance(post, Post):
+            continue
+        bad = []
+        if post.product_ref is not None and library.product(post.product_ref) is None:
+            bad.append(f"stand product names {post.product_ref!r}, which library.products does "
+                       "not define")
+        if post.carries is not None and not isinstance(ctx.plan.by_tag(post.carries), Equipment):
+            bad.append(f"carries names {post.carries!r}, which is no Equipment")
+        findings.extend(Finding(
+            severity=Severity.ERROR, check_id="integrity.unknown_product_ref",
+            message=f"{post.tag} {words}", element_tags=(post.tag,), result=Result.FAIL,
+            fix_hint="correct the reference",
+        ) for words in bad)
     # A product's accepted equals (#113) are references too.
     for product in library.products:
         for ref in product.equals:

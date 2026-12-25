@@ -81,6 +81,34 @@ def site_soil_bearing_psf(
     return profile.soil_bearing_psf if profile is not None else None
 
 
+def cast_well_assumption(
+    plan: PlanModel, profile: JurisdictionProfile | None,
+) -> tuple[float | None, str]:
+    """``(the owner's assumed psf for a cast window well's footing, why it does not apply)``.
+
+    A stated soil that is worse always wins: the site's own figure, a soils report's weaker
+    class, CL, MH or CH, or a lower figure from the house's own place file (or from the place
+    where no class is known, the only case its figure is read)."""
+    site = _site(plan)
+    assumed = site.cast_well_soil_bearing_psf if site is not None else None
+    if assumed is None:
+        return None, ""
+    if site.soil_bearing_psf is not None:
+        return assumed, f"the site states {site.soil_bearing_psf:,.0f} psf"
+    soil = (site_soil_class(plan, profile) or "").upper()
+    if soil in ("CL", "MH", "CH"):
+        return assumed, f"the soil is {soil}"
+    row = presumptive(soil, retained=False)
+    basis = site_soil_basis(plan, profile)
+    if basis is not None and basis.provenance == "geotechnical" and row is not None \
+            and row.allowable_bearing_psf < assumed:
+        return assumed, f"the soils report classes the ground {soil}"
+    place = profile.soil_bearing_psf if profile is not None else None
+    if place is not None and place < assumed and (profile.extends or not soil):
+        return assumed, f"{profile.name} states {place:,.0f} psf"
+    return assumed, ""
+
+
 def governing_frost_depth_in(
     plan: PlanModel, profile: JurisdictionProfile | None,
 ) -> float | None:

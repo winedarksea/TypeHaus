@@ -82,7 +82,7 @@ _library = Library(
     products=(*STARTER_FURNITURE_PRODUCTS, *handrail_types.HANDRAIL_PRODUCTS, NAMMARO_CHAISE_PRODUCT, TREX_ENHANCE_BASICS_PRODUCT,
               *GROUNDING_PRODUCTS, *ducts.DUCT_PRODUCTS, *lineset.LINESET_PRODUCTS,
               *attic_access.ATTIC_HATCH_PRODUCTS, *WINDOW_WELL_PRODUCTS, *window_types.WINDOW_PRODUCTS, basement_types.GRAB_BAR,
-              *siding_selection.SIDING_PRODUCTS, *mep_types.VANITY_PRODUCTS,
+              *siding_selection.SIDING_PRODUCTS, *mep_types.VANITY_PRODUCTS, mep_types.HP_STAND_PRODUCT,
               *lighting_types.LIGHTING_PRODUCTS, *kitchen_types.KITCHEN_PRODUCTS),
     fixture_types=mep_types.FIXTURE_TYPES,
     appliance_types=mep_types.APPLIANCE_TYPES,
