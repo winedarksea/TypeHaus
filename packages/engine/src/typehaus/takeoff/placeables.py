@@ -50,6 +50,8 @@ def placeables_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
                                  "name": getattr(product, "name", None) or None,
                                  "services": _services(product),
                                  "equipment_kind": _equipment_kind(model, item)}
+            if bid_trade := getattr(product, "bid_trade", None):
+                row["bid_trade"] = bid_trade
         row["count"] = int(row["count"]) + 1
         tags = row["tags"]
         assert isinstance(tags, list)

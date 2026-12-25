@@ -375,3 +375,11 @@ def test_catlin_allowances_split_across_their_trades(catlin_model, catlin_areas)
     assert by_key["finish-wall-tile-material"] == "tile"
     assert by_key["finish-floor-prep-and-self-levelling"] == "flooring"
     assert "earth" not in {t for k, t in by_key.items() if k.startswith("permits-")}
+
+
+def test_a_types_authored_bid_trade_wins_over_its_name() -> None:
+    from typehaus.takeoff.cost_facts import fact_trade
+
+    row = {"domain": "furniture", "name": "Sofa", "type": "T-1"}
+    assert fact_trade("placeables", row) == "furniture"
+    assert fact_trade("placeables", {**row, "bid_trade": "carpentry"}) == "carpentry"
