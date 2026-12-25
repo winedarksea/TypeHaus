@@ -263,8 +263,8 @@ def head_collector(uplift: float, share: int, up_allow: float, force: float, dir
 
 
 def strap_line(force: float, n: int, per_strap: float, capacity: float,
-               size: str) -> tuple[Step, ...]:
-    return (Step("F_sl", "E-W line reaction collected by the strap line", force, "lb",
+               size: str, way: str) -> tuple[Step, ...]:
+    return (Step("F_sl", f"{way} line reaction collected by the strap line", force, "lb",
                  source="the line's direct share with its torsional increment"),
             Step("n_sl", f"{size} ties in the line", n, ""),
             Step("T_sl", "load on one tie, along the joint", per_strap, "lb", "F_sl / n_sl",

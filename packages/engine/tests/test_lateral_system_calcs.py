@@ -487,3 +487,32 @@ def test_two_lines_on_one_station_with_nothing_across_are_a_mechanism() -> None:
     # exactly what the canopy has and is why its torsion row is a number rather than a red.
     stable = torsional_distribution("y", 1_000.0, 18.0, along, along)
     assert stable is not None and stable.stable
+
+
+@pytest.mark.parametrize("axis", ["x", "y"])
+def test_a_strap_line_is_graded_whichever_way_it_runs(axis) -> None:
+    """The same three ties and two columns, turned: 0.6 of 1,000 lb on the near column's line,
+    200 lb a tie. The north-south line used to return nothing at all."""
+    from types import SimpleNamespace as NS
+
+    from typehaus.engineering.lateral_collectors import _strap_line
+    from typehaus.model.enums import ConnectorKind
+
+    def at(along_ft, across_ft):
+        xy = (along_ft, across_ft) if axis == "x" else (across_ft, along_ft)
+        return NS(xy_m=tuple(v * 0.3048 for v in xy))
+
+    ties = [NS(tag=f"ST-{i}", kind=ConnectorKind.TENSION_TIE, connects=("RF", "RF-NEXT"),
+               size="MSTA49Z", position=at(4.0 * i, 20.0)) for i in range(3)]
+    named = {"RF": NS(tag="RF"), "NEAR": NS(position=at(0.0, 18.0)),
+             "FAR": NS(position=at(30.0, 0.0))}
+    ctx = NS(plan=NS(all_elements=lambda: ties, by_tag=named.get))
+    case = NS(axis=axis, column_tags=("FAR", "NEAR"), diaphragm_shear_lb=1_000.0,
+              columns_governing=NS(shares={"FAR": 0.4, "NEAR": 0.6}))
+    states, notes, inputs = [], [], []
+    _strap_line(ctx, NS(tag="RF"), [case], {}, states, notes, inputs)
+    (row,) = states
+    assert row.demand == pytest.approx(200.0) and inputs[0].value == pytest.approx(600.0)
+    way = "E-W" if axis == "x" else "N-S"
+    assert f"600 lb of {way} line reaction over 8.0'" in row.citation
+    assert notes[0].startswith(f"THE {way} COLLECTOR")

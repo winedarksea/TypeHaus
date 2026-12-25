@@ -200,16 +200,18 @@ def _strap_line(ctx: Any, roof: Any, cases: list[FrameCase], torsions: dict[str,
         return
     allowable = allowable_for_model(ties[0].size or "")
     capacity = allowable.uplift_lb if allowable is not None else None
-    xs = [t.position.xy_m[0] / _M_PER_FT for t in ties]
-    ys = [t.position.xy_m[1] / _M_PER_FT for t in ties]
-    length_ft = max(xs) - min(xs)
-    line_y = sum(ys) / len(ys)
-    case = next((c for c in cases if c.axis == "x"), None)
+    plan = [[t.position.xy_m[i] / _M_PER_FT for t in ties] for i in (0, 1)]
+    runs = [max(values) - min(values) for values in plan]
+    along = 0 if runs[0] >= runs[1] else 1       # the line is the way its own ties run
+    axis, way = ("x", "E-W") if along == 0 else ("y", "N-S")
+    length_ft = runs[along]
+    line_at = sum(plan[1 - along]) / len(ties)
+    case = next((c for c in cases if c.axis == axis), None)
     if case is None or length_ft <= 0.0:
         return
-    torsion = torsions.get("x")
+    torsion = torsions.get(axis)
     nearest = min(case.column_tags,
-                  key=lambda tag: abs(_column_station(ctx, tag) - line_y),
+                  key=lambda tag: abs(_column_station(ctx, tag, 1 - along) - line_at),
                   default=None)
     if nearest is None:
         return
@@ -220,25 +222,25 @@ def _strap_line(ctx: Any, roof: Any, cases: list[FrameCase], torsions: dict[str,
     inputs.append(Quantity("collector_strap_line_lb", force, "lb", 1.0))
     if allowable is None or capacity is None:
         notes.append(
-            f"THE E-W COLLECTOR AT THE {ties[0].tag.rsplit('-', 1)[0]} LINE IS NOT GRADED: "
+            f"THE {way} COLLECTOR AT THE {ties[0].tag.rsplit('-', 1)[0]} LINE IS NOT GRADED: "
             f"`{ties[0].size}` has no published allowable in this catalog.")
         return
     states.append(LimitState(
         f"{ties[0].size} strap line collector ({len(ties)} ties)", per_strap, capacity, "lb",
-        f"{allowable.citation.split(':')[0]}; {force:,.0f} lb of E-W line reaction over "
+        f"{allowable.citation.split(':')[0]}; {force:,.0f} lb of {way} line reaction over "
         f"{length_ft:.1f}' = {force / length_ft:.1f} plf, {per_strap:.1f} lb per tie. "
         f"THE FORCE RUNS ALONG THE JOINT, not across it: the tabulated value is the STEEL "
         f"strength and the nail group behind it is direction-independent for a fastener "
         f"under 1/4in (NDS 12.3). {allowable.fasteners}", **DW.cw(DW.WIND_ASD),
-        working=DW.strap_line(force, len(ties), per_strap, capacity, ties[0].size)))
+        working=DW.strap_line(force, len(ties), per_strap, capacity, ties[0].size, way)))
     notes.append(
-        f"THE E-W COLLECTOR AT THIS LINE CROSSES INTO {', '.join(others)}. No member of "
+        f"THE {way} COLLECTOR AT THIS LINE CROSSES INTO {', '.join(others)}. No member of "
         f"{roof.tag} stands on it, so the line reaction is collected by the "
         f"{len(ties)} {ties[0].size} tie(s) into the neighbouring roof's own frame — which "
         f"is the one direction in which this roof is not freestanding. Gravity still crosses "
         f"nowhere.")
 
 
-def _column_station(ctx: Any, tag: str) -> float:
+def _column_station(ctx: Any, tag: str, index: int) -> float:
     post = ctx.plan.by_tag(tag)
-    return post.position.xy_m[1] / _M_PER_FT if post is not None else 0.0
+    return post.position.xy_m[index] / _M_PER_FT if post is not None else 0.0
