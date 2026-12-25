@@ -354,3 +354,15 @@ def test_suite_purchased_paneling_and_trim_are_separately_priced(bom):
     prices = dataclasses.replace(load_prices(CATLIN), allowances={})
     priced = estimate_costs({"wood_surfaces": sheets, "interior_trim": rows}, prices, {})
     assert not priced["unpriced"]
+
+
+def test_a_species_finish_in_a_resolved_ceiling_is_on_the_order(catlin_model, monkeypatch):
+    """A deck's or roof's ceiling stack is read, not only a room's authored lining."""
+    sauna = next(c for c in catlin_model.ceilings if c.room_ref == "RM-B-SAUNA")
+    other = next(c for c in catlin_model.ceilings
+                 if not catlin_model.plan.by_tag(c.room_ref).ceiling_lining)
+    monkeypatch.setattr(catlin_model, "ceilings",
+                        [sauna, dataclasses.replace(other, layers=sauna.layers)])
+    rows = wood_surfaces_takeoff(catlin_model)
+    aspen = next(r for r in rows if r["material"] == "catlin-sauna-ceiling-shiplap")
+    assert {"RM-B-SAUNA", other.room_ref} <= set(aspen["tags"])
