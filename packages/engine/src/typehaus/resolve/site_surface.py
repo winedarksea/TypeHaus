@@ -19,7 +19,7 @@ from shapely.geometry import LineString, Point, Polygon, box
 
 from typehaus.resolve.geometry_ir import GMesh
 from typehaus.resolve.model import ResolvedModel
-from typehaus.resolve.overlay import difference, intersection, union_all
+from typehaus.resolve.overlay import difference, intersection, polygons, union_all
 from typehaus.resolve.site_earth import earth_plane_void_rings, site_grade_elevation_m
 from typehaus.resolve.solid_categories import is_pour_slab
 
@@ -160,23 +160,19 @@ def _cells(x0: float, y0: float, x1: float, y1: float) -> list[Polygon]:
             for j in range(ny) for i in range(nx)]
 
 
-def _polygons(geometry: Any) -> list[Polygon]:
-    return [g for g in getattr(geometry, "geoms", [geometry])
-            if g.geom_type == "Polygon" and g.area > _EPS]
-
-
 def _convex_pieces(geometry: Any) -> list[list[tuple[float, float]]]:
     """CCW convex rings tiling ``geometry``: a piece with a notch or hole is cut into strips
     at its own vertices, each strip a trapezoid."""
     out = []
-    for piece in _polygons(geometry):
+    for piece in polygons(geometry, _EPS):
         parts = [piece]
         if piece.interiors or piece.convex_hull.area - piece.area > _EPS:
             _x0, low, _x1, high = piece.bounds
             rings = [piece.exterior, *piece.interiors]
             xs = sorted({round(x, 6) for ring in rings for x, _y in ring.coords})
             parts = [part for a, b in zip(xs, xs[1:], strict=False)
-                     for part in _polygons(intersection(piece, box(a, low - 1, b, high + 1)))]
+                     for part in polygons(
+                         intersection(piece, box(a, low - 1, b, high + 1)), _EPS)]
         for part in parts:
             ring = list(part.exterior.coords)[:-1]
             out.append(ring if part.exterior.is_ccw else ring[::-1])

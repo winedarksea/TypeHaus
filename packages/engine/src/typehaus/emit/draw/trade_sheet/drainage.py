@@ -11,7 +11,7 @@ from typehaus.emit.draw.drainageplan import (
     _storey_solids,
     build_drainage_plan,
 )
-from typehaus.emit.draw.floor_sheet.canvas import NOTE, Canvas, polygons
+from typehaus.emit.draw.floor_sheet.canvas import NOTE, Canvas
 from typehaus.emit.draw.lineweights import CUT, PROFILE
 from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.trade_sheet import glyphs, marks
@@ -21,7 +21,7 @@ from typehaus.emit.draw.view_index import view_index
 from typehaus.emit.draw.view_titles import roof_name
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
-from typehaus.resolve.overlay import union_all
+from typehaus.resolve.overlay import polygons, union_all
 
 _WORDS = {"gutter": "Gutter", "downspout": "Downspout", "drain_tile": "Perforated drain pipe",
           "french_drain": "Stone trench", "sump": "Sump", "drywell": "Drywell",

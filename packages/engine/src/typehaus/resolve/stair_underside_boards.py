@@ -15,12 +15,12 @@ import math
 from dataclasses import dataclass
 from typing import Any
 
-from shapely.geometry import LineString, MultiPolygon, Polygon, box
+from shapely.geometry import LineString, Polygon, box
 
 from typehaus.resolve.framing.footprint import member_footprint
 from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.intervals import subtract
-from typehaus.resolve.overlay import difference, intersection, union_all
+from typehaus.resolve.overlay import difference, intersection, polygons, union_all
 from typehaus.resolve.stairs.stringer_ends import FOOT, HEAD
 
 # A wall this far past a flight's outer stringer face backs that side.
@@ -278,7 +278,7 @@ def clip(shape, clips, *, spans=()) -> list[Polygon]:
         shape = difference(shape, box(s0, z, s1, 1e3))
     for s0, s1 in spans:
         shape = difference(shape, box(s0, -1e3, s1, 1e3))
-    return [p for p in polygons(shape) if p.area > 1e-6]
+    return polygons(shape, 1e-6)
 
 
 def band(flight: Flight, thickness: float) -> tuple[Polygon, float, float]:
@@ -320,11 +320,3 @@ def _covered_length(spans) -> float:
             total += hi - lo
             cursor = hi
     return total
-
-
-def polygons(shape) -> list[Polygon]:
-    if isinstance(shape, Polygon):
-        return [] if shape.is_empty else [shape]
-    if isinstance(shape, MultiPolygon):
-        return list(shape.geoms)
-    return [g for g in getattr(shape, "geoms", ()) if isinstance(g, Polygon)]

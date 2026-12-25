@@ -9,9 +9,9 @@ from shapely.geometry.base import BaseGeometry
 
 from typehaus.emit.draw.lineweights import LIGHT, PROFILE
 from typehaus.emit.draw.scene import Hatch, IRNode, Polyline
-from typehaus.emit.draw.section_poche import _PATT, _RUNS, _SEAM_IN, Cut, _parts, _polygon
+from typehaus.emit.draw.section_poche import _PATT, _RUNS, _SEAM_IN, Cut, _polygon
 from typehaus.resolve.model import ResolvedModel
-from typehaus.resolve.overlay import intersection, union_all
+from typehaus.resolve.overlay import intersection, polygons, union_all
 from typehaus.resolve.solid_categories import SOLID_CATEGORIES
 
 _BIG_IN = 5.5      #: a duct or pipe under this is left to its own plans
@@ -34,7 +34,7 @@ def exposed(cut: Cut, model: ResolvedModel, runs: Iterable[Polyline],
                 ring.buffer(_SEAM_IN, join_style="mitre"))
     out: list[IRNode] = []
     # Slices, fittings and lengths are one duct: only the whole of it is small or closed off.
-    for name, ring in [(n, part) for n, found in rings.items() for part in _parts(
+    for name, ring in [(n, part) for n, found in rings.items() for part in polygons(
             union_all(found))]:
         shape = ring.buffer(-_SEAM_IN, join_style="mitre")
         if not isinstance(shape, Polygon) or shape.is_empty:
