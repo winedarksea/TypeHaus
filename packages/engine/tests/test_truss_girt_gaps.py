@@ -1,5 +1,5 @@
-"""Which holes the girts are framed round, and three known girt-framing bugs on
-``_girt_shell_house``: strict xfails until the engine is fixed."""
+"""Which holes the girts are framed round, and where a block could miss the studs, on
+``_girt_shell_house``: a facade seam, a door header, a small sleeve."""
 
 from __future__ import annotations
 
@@ -62,8 +62,6 @@ def test_a_bored_penetration_is_invisible_and_a_big_sleeve_is_framed():
         assert framed_around(hole) is expected, (size, named)
 
 
-@pytest.mark.xfail(strict=True, reason="truss_girts block grid vs furring.continuation_roles: "
-                   "wall-start studs leave blocks 56 in apart across a facade seam")
 def test_blocks_stay_on_module_across_a_seam_with_wall_start_studs():
     model, _ = resolve(girt_shell_plan(stud_origin="wall-start"))
     courses: dict[float, list[float]] = {}
@@ -74,7 +72,8 @@ def test_blocks_stay_on_module_across_a_seam_with_wall_start_studs():
     assert len(courses) > 2
     for stations in courses.values():
         row = sorted(stations)
-        assert max(b - a for a, b in zip(row, row[1:], strict=False)) <= 35.5 * IN + 1e-6
+        bays = [b - a for a, b in zip(row, row[1:], strict=False)]
+        assert max(bays) <= 35.5 * IN + 1e-6 and min(bays) >= 3.5 * IN - 1e-6
 
 
 @pytest.mark.xfail(strict=True, reason="truss_girts snap(): a block over a door header lands "

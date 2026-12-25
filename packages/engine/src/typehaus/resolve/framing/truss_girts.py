@@ -92,6 +92,7 @@ from typehaus.resolve.framing.furring import (  # noqa: F401 - re-exported by tr
 )
 from typehaus.resolve.framing.girt_sill_course import end_seat_sill_course, sill_on_base
 from typehaus.resolve.framing.girt_support_spacing import (
+    block_split_seams,
     complete_support_stations,
     land_free_ends,
 )
@@ -243,6 +244,8 @@ class GirtFrame(BandFrame):
         self.block_phase = block_phase
         self.continuations = continuations
         self.sill_course = None  # FramingSpec.sill_course, set by build()
+        #: Ends where the course continues but each wall starts its own stud grid.
+        self.split_seams = (False, False)
 
         #: The stock every piece here is cut from: a girt, a jamb post, a head course and a
         #: block are the outer band's own board turned four ways.
@@ -315,7 +318,8 @@ class GirtFrame(BandFrame):
     @classmethod
     def build(cls, plan: PlanModel, wall: ResolvedWall, inner: ResolvedLayer | None,
               outer: ResolvedLayer, line: object | None,
-              continuations: tuple[str | None, str | None]) -> GirtFrame | None:
+              continuations: tuple[str | None, str | None],
+              split_seams: tuple[bool, bool] = (False, False)) -> GirtFrame | None:
         _origin, _tangent, across, axis_length = wall_frame(wall)
         if axis_length <= _TOL:
             return None
@@ -350,6 +354,7 @@ class GirtFrame(BandFrame):
                                  wall.tag, spacing),
                     block_phase, continuations, run, girt.member)
         frame.sill_course = girt.sill_course
+        frame.split_seams = split_seams
         return frame
 
     # --- the field ---------------------------------------------------------------
@@ -416,12 +421,9 @@ class GirtFrame(BandFrame):
                     ) -> list[FramedMember]:
         """Blocks under a RAKED nailer, on the same module the field courses use.
 
-        Its own branch rather than a case inside :meth:`blocks`, because everything that
-        method does turns on a course having ONE elevation: it pairs the two tiers by
-        ``z0_m`` and hands the pair's segments to ``_by_elevation``. A rake has an
-        elevation per station, so a rake member read as a course pairs against whatever
-        else happens to start at the same number, and the pairing finding fires on a
-        mismatch that is not one.
+        Its own branch because :meth:`blocks` turns on a course having ONE elevation: it
+        pairs the two tiers by ``z0_m``. A rake has an elevation per station, so read as a
+        course it pairs against whatever else happens to start at the same number.
 
         What does carry over is the module (:meth:`_module`), each block's own ``z0`` read
         off the rake at its own station. The block is drawn square, as every other block is;
@@ -438,15 +440,8 @@ class GirtFrame(BandFrame):
                     continue
                 z_lo = member.z0_m
                 z_hi = member.z0_end_m if member.z0_end_m is not None else member.z0_m
-                half = self.stock_face / 2.0
-                spacing, phase = self._module(tier)
-                stations = _module_stations(
-                    seg_lo + half, seg_hi - half, spacing, self.stock_face,
-                    module=True, phase=phase,
-                    continuations=self._segment_continuations(seg_lo, seg_hi),
-                    seams=(0.0, self.run))
                 count = 0
-                for station in stations:
+                for station in self._run_stations(seg_lo, seg_hi, tier):
                     z0 = z_lo + (z_hi - z_lo) * (station - run_lo) / (run_hi - run_lo)
                     z0 -= self.stock_face
                     if self._in_void(station, z0, voids):
@@ -462,10 +457,8 @@ class GirtFrame(BandFrame):
                  voids: list[tuple[float, float, float, float]]) -> bool:
         """Whether a block at ``station``/``z0`` would stand in a rough opening.
 
-        Belt and braces: a girt band's field courses are already cut a jamb post's width
-        clear of every RO (``furring.opening_margin``), so no block placed inside one should
-        ever reach here. It is kept because the cost of being wrong is a 2x4 across the
-        glass, and because a house may yet author a girt band without that margin.
+        Belt and braces: field courses are already cut a jamb post's width clear of every RO
+        (``furring.opening_margin``), but the cost of being wrong is a 2x4 across the glass.
         """
         half = self.stock_face / 2.0
         lo, hi = station - half, station + half
@@ -555,11 +548,7 @@ class GirtFrame(BandFrame):
         """
         half = self.stock_face / 2.0
         spacing, phase = self._module(tier)
-        stations = _module_stations(
-            seg_lo + half, seg_hi - half, spacing, self.stock_face, module=True,
-            phase=phase,
-            continuations=self._segment_continuations(seg_lo, seg_hi),
-            seams=(0.0, self.run))
+        stations = self._run_stations(seg_lo, seg_hi, tier)
         if not stations:
             return stations
 
@@ -587,6 +576,17 @@ class GirtFrame(BandFrame):
         if end_butts:
             stations = [s for s in stations if abs(s - (seg_hi - half)) > 1e-9]
         return sorted(set(stations))
+
+    def _run_stations(self, seg_lo: float, seg_hi: float, tier: str) -> list[float]:
+        """One segment's module stations, its end blocks and its seam blocks."""
+        half = self.stock_face / 2.0
+        spacing, phase = self._module(tier)
+        roles = self._segment_continuations(seg_lo, seg_hi)
+        seams = (0.0, self.run)
+        stations = _module_stations(seg_lo + half, seg_hi - half, spacing, self.stock_face,
+                                    module=True, phase=phase, continuations=roles, seams=seams)
+        return block_split_seams(stations, seams=seams, roles=roles, split=self.split_seams,
+                                 face=self.stock_face)
 
     def _segment_continuations(self, seg_lo: float,
                                seg_hi: float) -> tuple[str | None, str | None]:
