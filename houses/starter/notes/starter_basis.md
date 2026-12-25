@@ -188,6 +188,9 @@ uplift 70 lb (R802.11 16" o.c., 7' span) on H2.5A.
 - **Pitch.** 9:12, not RF-MAIN's 8:12: the end rafter under the rake outlookers is dropped 3.5",
   leaving 3.11" of plumb depth at 8:12, so its 1.5" birdsmouth on the cheek plate passed
   R802.7.1's quarter-depth limit. At 9:12 it holds.
+- **Rafter span.** Cheek W-DM-W's outer face x = 184.84" to the ridge board's face, half of 1 1/2"
+  short of x = 216": (215.25 - 184.84) / 12 = 2.53 ft level (2'-6 3/8"), under the 9.1 ft of Table
+  R802.4.1's 2x6 at 16" row. The 12" tail spans nothing.
 - **Windows.** WT-2024-FIX: 12" sill + 24" + 2x6 header + plates = 44.5" against the 45.5"
   from the front base to the cheek plate. They light the attic only.
 

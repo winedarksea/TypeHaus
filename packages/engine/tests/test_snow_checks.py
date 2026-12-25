@@ -9,7 +9,7 @@ profile, so it can pin the landed behaviour but not the boundaries.
 from __future__ import annotations
 
 import pytest
-from _box_plan import box_library, box_plan, box_project, box_roof
+from _box_plan import STUD_WALL, box_library, box_plan, box_project, box_roof
 from _helpers import check_context
 
 from typehaus.checks.registry import CheckContext, Preferences
@@ -19,12 +19,14 @@ from typehaus.model import (
     Assembly,
     Connector,
     ConnectorKind,
+    FramingSpec,
     GlazingPanel,
     Layer,
     LayerFunction,
     Material,
     Pitch,
     PlanModel,
+    RoofForm,
     StructuralRole,
     face,
     ft,
@@ -146,6 +148,31 @@ def test_no_snow_nothing_slides() -> None:
 def test_rafter_span_unknown_without_a_ground_snow_load() -> None:
     findings = rafter_span(_context(_plan(ground_snow_psf=None)))
     assert [f.result for f in findings] == [Result.UNKNOWN]
+
+
+@pytest.mark.parametrize(("depth_in", "overhang_in", "form", "span_ft"), [
+    # Outer face of the 5 1/2" plate, 2 3/4" off its axis, to the ridge at half the depth.
+    (312, 0, "gable", (156 + 2.75) / 12),
+    (312, 20, "gable", (156 + 2.75) / 12),   # 14.7 ft with its tail, past the 14.1 ft row
+    (156, 20, "shed", (156 + 2 * 2.75) / 12),  # both tails left out
+])
+def test_a_rafter_spans_between_its_supports_and_not_out_to_the_eave(
+        depth_in, overhang_in, form, span_ft) -> None:
+    from typehaus.checks.structural.snow import _horizontal_span_ft
+    from typehaus.resolve import resolve
+
+    rafters = Assembly(tag="RAFTERS", layers=(Layer(
+        name="rafter", material_ref="wood", thickness=inch(9.25),
+        function=LayerFunction.STRUCTURE, framing=FramingSpec(member="2x10")),))
+    plan = box_plan(
+        box_roof(assembly="RAFTERS", overhang=inch(overhang_in), form=RoofForm(form)),
+        depth=inch(depth_in), library=box_library(assemblies=(STUD_WALL, rafters)),
+        project=box_project(ground_snow_load_psf=50.0))
+    model, _findings = resolve(plan)
+    (roof,) = model.roofs
+    framed = [m for m in roof.members if m.category == "rafter"]
+    assert _horizontal_span_ft(model, roof, framed) == pytest.approx(span_ft, abs=0.01)
+    assert [f.result for f in rafter_span(_context(plan))] == [Result.PASS]
 
 
 @pytest.mark.parametrize(("ground", "result", "said"), [

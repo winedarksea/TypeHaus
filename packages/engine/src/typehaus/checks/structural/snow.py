@@ -22,6 +22,7 @@ from typehaus.findings import Finding, Result
 from typehaus.model.enums import ConnectorKind
 from typehaus.quantities import M_PER_FT as _M_PER_FT
 from typehaus.resolve.framing.roof_ridge_closure import RIDGE_PLATE_CONNECTION
+from typehaus.resolve.roof_geometry import roof_bearing_walls
 from typehaus.resolve.roof_snow import ground_snow_psf, roof_load
 
 # How far downslope of an eave sliding snow is assumed to land. A documented heuristic, not a
@@ -193,6 +194,9 @@ def sliding_snow(ctx: CheckContext) -> list[Finding]:
 
 # --- rafter spans ---------------------------------------------------------------------
 
+#: A rafter this far past the end of a wall's axis still stands on it (a corner's depth).
+_SEAT_REACH_M = 0.3
+
 
 @check(Tier.STRUCTURAL, "structural.rafter_span")
 def rafter_span(ctx: CheckContext) -> list[Finding]:
@@ -247,15 +251,15 @@ def rafter_span(ctx: CheckContext) -> list[Finding]:
                 continue
             out.append(graded_against_published(
                 cid, f"roof {roof.tag}, framed with {profile}",
-                (roof.tag,), _horizontal_run_ft(roof, rafters),
+                (roof.tag,), _horizontal_span_ft(ctx.model, roof, rafters),
                 row, profile,
                 spacing_in=spacing_in, demand_psf=load.total_psf, lighter_spans_more=True,
                 high_end=_high_end(roof, rafters),
                 fix="author Roof.published_span with the manufacturer's span-table row for "
                     "this joist at this spacing, or leave the roof to an engineered design"))
             continue
-        # R802.4.1's spans are horizontal projections (Figure R802.4.1), as above.
-        span_ft = _horizontal_run_ft(roof, rafters)
+        # R802.4.1's spans are horizontal projections, as above.
+        span_ft = _horizontal_span_ft(ctx.model, roof, rafters)
         column = _snow_column(ground)
         if column is None:
             out.append(_unknown(
@@ -270,9 +274,9 @@ def rafter_span(ctx: CheckContext) -> list[Finding]:
         up = column > ground + 1e-6
         read = f"{column:.0f} psf, read for the site's {ground:g} psf" if up else \
             f"{ground:.0f} psf"
-        said = (f"roof {roof.tag} {profile} rafter span {span_ft:.1f}' (horizontal) "
-                f"{'is within' if within else 'exceeds'} the {allowable:.1f}' table limit "
-                f"at {spacing_in:.0f}\" o.c., SPF #2, Pg = {read}")
+        said = (f"roof {roof.tag} {profile} rafter span {span_ft:.1f}' (horizontal, "
+                f"between supports) {'is within' if within else 'exceeds'} the "
+                f"{allowable:.1f}' table limit at {spacing_in:.0f}\" o.c., SPF #2, Pg = {read}")
         if up and not within:
             out.append(_unknown(cid, f"{said}. That is the lightest column of IRC Table R802.4.1 "
                                      "held in this engine, and a lighter one allows more",
@@ -298,7 +302,7 @@ def rafter_table_read(plan, model, roof) -> tuple[float, str] | None:
         return None
     column = _snow_column(ground)
     profile, spacing = rafters[0].profile, round(_spacing_in(roof, rafters), 1)
-    span, limit = _horizontal_run_ft(roof, rafters), _RAFTER_SPAN_FT.get((profile, spacing))
+    span, limit = _horizontal_span_ft(model, roof, rafters), _RAFTER_SPAN_FT.get((profile, spacing))
     if limit is not None and column is None:
         return None
     words = (f"IRC Table R802.4.1, {profile} SPF No. 2 at {spacing:.0f}\" o.c., "
@@ -342,18 +346,37 @@ def _authored_row(ctx: CheckContext, tag: str):
     return getattr(source, "published_span", None)
 
 
-def _horizontal_run_ft(roof, rafters) -> float:
-    """The rafters' longest HORIZONTAL projection, which is what a span table is indexed by.
+def _horizontal_span_ft(model, roof, rafters) -> float:
+    """The longest rafter's HORIZONTAL span between supports, which a span table is indexed by.
 
-    ``member.length_m`` is the sloped length. At 6:12 that is 11.8% longer than the run, so
-    comparing it against a published horizontal span fails roofs the table passes — and the
-    error grows with the pitch, which is exactly backwards.
-
-    The run is measured across the slope axis: perpendicular to the ridge.
+    Not ``member.length_m``, the sloped length, which fails roofs the table passes, and not the
+    tail past the wall, which spans nothing. Measured across the slope from the outer face of
+    the plate or beam under the eave (longer than the clear span, so no credit is taken) to the
+    ridge or header at the top, or to the far face of a shed's high wall.
     """
     axis = 0 if roof.ridge_direction == "y" else 1
-    runs = [abs(member.p1[axis] - member.p0[axis]) for member in rafters]
-    return (max(runs) if runs else 0.0) / _M_PER_FT
+    bearings = roof_bearing_walls(model, roof)
+    return max((_span_m(roof, rafter, bearings, axis) for rafter in rafters),
+               default=0.0) / _M_PER_FT
+
+
+def _span_m(roof, rafter, bearings, axis: int) -> float:
+    low, run = rafter.p0[axis], abs(rafter.p1[axis] - rafter.p0[axis])
+    up = 1.0 if rafter.p1[axis] >= low else -1.0
+    station = rafter.p0[1 - axis]
+    seats = []  # the faces of each support under this rafter, as distances from its low end
+    for bearing in bearings:
+        along = sorted(point[1 - axis] for point in bearing.axis)
+        near, far = sorted(up * (face - low) for face in bearing.support_span(axis))
+        if along[0] - _SEAT_REACH_M <= station <= along[1] + _SEAT_REACH_M \
+                and near < run and far > 0.0:
+            seats.append((near, far))
+    if not seats:
+        return run
+    start, end = max(0.0, min(seats)[0]), run
+    if roof.form == "shed" and max(seats)[0] - min(seats)[0] > _SEAT_REACH_M:
+        end = min(run, max(seats)[1])
+    return end - start
 
 
 def _spacing_in(roof, rafters) -> float:
