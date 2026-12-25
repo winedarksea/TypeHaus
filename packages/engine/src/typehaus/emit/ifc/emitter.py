@@ -82,14 +82,14 @@ from typehaus.emit.ifc.structural import (
     _emit_solid,
     _emit_stair,
 )
-from typehaus.emit.trades import (
+from typehaus.model.enums import Service
+from typehaus.resolve.model import ResolvedModel
+from typehaus.resolve.model_wall_skin import skin_of
+from typehaus.vocabulary.trades import (
     DRAINAGE_CATEGORIES,
     PIPE_ACCESSORY_CATEGORIES,
     ROUTED_RUN_CATEGORIES,
 )
-from typehaus.model.enums import Service
-from typehaus.resolve.model import ResolvedModel
-from typehaus.resolve.model_wall_skin import skin_of
 
 #: ``emit_ifc`` is the whole public surface; the private names are re-exported because the
 #: IFC tests read the system/accessory tables through this module's historical import path.

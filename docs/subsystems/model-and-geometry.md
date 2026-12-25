@@ -45,6 +45,12 @@ Use these before writing another: `vec.py` (3D vectors), `resolve/geometry.py` (
 `wall_frame`, `station_of`, `nearest_on_segment`), `resolve/intervals.py` (`cut`, `subtract`),
 `resolve/overlay.py` (`union_all`, `polygons`), `hardware/plan_geometry.point_in_ring`.
 
+## Where the shared words live
+
+Trades, trade rules, finish keys, material families and the Markdown writer are `typehaus/vocabulary/`.
+It sits above resolve's records and below the bill, the schedule and the drawings; `resolve/geometry_build.py`
+stamps its keys on every part. `resolve` never imports `emit`.
+
 ## Slab.kind
 
 **`Slab.kind`** is `pour | deck | platform | band` (decision #81). Code that means concrete

@@ -233,7 +233,7 @@ def test_every_member_is_addressable_through_its_owner(model, geometry) -> None:
 def test_every_part_names_a_key_in_the_shared_vocabulary(geometry) -> None:
     """A `material_key` outside the vocabulary would reach the viewer with no material
     factory behind it — the silent-grey failure this vocabulary exists to prevent."""
-    from typehaus.emit.finishes import MATERIAL_KEYS
+    from typehaus.vocabulary.finishes import MATERIAL_KEYS
 
     keys = {p.material_key for e in geometry.elements for p in e.parts}
     assert keys <= MATERIAL_KEYS, sorted(keys - MATERIAL_KEYS)

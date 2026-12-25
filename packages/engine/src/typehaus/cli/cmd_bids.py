@@ -120,7 +120,7 @@ def bids(
     import json
 
     from typehaus.emit.csv_writer import write_csv
-    from typehaus.emit.trades import TRADES
+    from typehaus.vocabulary.trades import TRADES
 
     directory = _resolve_house(house)
     loaded, model, packages, crews, bom = _load(directory, priced)

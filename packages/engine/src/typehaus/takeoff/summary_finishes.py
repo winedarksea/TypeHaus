@@ -65,7 +65,7 @@ def room_finish_schedule(inputs: SummaryInputs) -> SummaryTable:
 
 
 def wall_tile(inputs: SummaryInputs) -> SummaryTable:
-    from typehaus.emit.trade_rules import material_trade, stated_trades
+    from typehaus.vocabulary.trade_rules import material_trade, stated_trades
 
     model = inputs.model
     materials = {m.tag: m for m in model.plan.library.materials}

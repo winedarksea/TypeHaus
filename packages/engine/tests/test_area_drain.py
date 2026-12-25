@@ -145,8 +145,8 @@ def test_reciprocity_and_consistency(drained):
 
 def test_takeoff_trade_and_ifc():
     from typehaus.emit.ifc.structural import _SOLID_IFC_CLASS
-    from typehaus.emit.trades import DRAINAGE_CATEGORIES
     from typehaus.takeoff.drainage import drainage_takeoff
+    from typehaus.vocabulary.trades import DRAINAGE_CATEGORIES
 
     # A second drain of the same product, so the riser row is a sum over two.
     second = _drain(uid="TSTAD00002", tag="AD-TEST-2", position=pt(ft(76), ft(12)))

@@ -13,12 +13,12 @@ from typehaus.emit.gltf.buffers import (
     _deindex_with_normals,
 )
 from typehaus.emit.gltf.mesh import _MeshBuilder
-from typehaus.emit.trades import TRADES
 from typehaus.model.placeable_symbols._frame import (
     PART_COLORS,
     PART_MATERIAL_NAMES,
     PART_SURFACE_PROPERTIES,
 )
+from typehaus.vocabulary.trades import TRADES
 
 # The selection-kind vocabulary the UI honours — mirrors ``SelectionKind`` in
 # ui/src/state/store.ts and the ``kind`` accepted by Panel3D.wholeHouseGlbAssignment. Held as

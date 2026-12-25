@@ -11,11 +11,11 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
-from typehaus.emit.md_writer import bullets, table
 from typehaus.engineering.item import EngineeringRecord, LimitState, sheet_spec
 from typehaus.handover.calc_collapse import RefIndex
 from typehaus.handover.calc_labels import label, unit_text, value_text
 from typehaus.handover.calc_numfmt import num, ratio_text
+from typehaus.vocabulary.md_writer import bullets, table
 
 
 def _signature(record: EngineeringRecord) -> tuple[str, ...]:

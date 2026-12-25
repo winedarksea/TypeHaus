@@ -1,6 +1,6 @@
 """Crews: which trades one sub bids together, and which the owner does (decision #115).
 
-A trade (``emit/trades.py``) is the smallest scope *some* house bids alone. Which trades a
+A trade (``vocabulary/trades.py``) is the smallest scope *some* house bids alone. Which trades a
 particular build hands one sub — roofing, siding and gutters to one envelope crew — and
 which the owner does is that house's judgement, authored in ``tasks.toml`` as
 ``[crews.<key>]``. A trade no crew names is its own crew, the way a package nobody splits
@@ -15,8 +15,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from typehaus.emit.trades import TRADE_LABELS, TRADES, sequence_rank
 from typehaus.takeoff.toml_text import toml_string
+from typehaus.vocabulary.trades import TRADE_LABELS, TRADES, sequence_rank
 
 CREW_FIELDS = ("label", "trades", "self_performed", "note")
 

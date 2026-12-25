@@ -13,7 +13,7 @@ from __future__ import annotations
 from typehaus.emit.draw.drainageplan import build_drainage_plan, has_drainage_content
 from typehaus.emit.draw.scene import Polyline
 from typehaus.emit.draw.siteplan import build_site_plan
-from typehaus.emit.trades import DRAINAGE_CATEGORIES
+from typehaus.vocabulary.trades import DRAINAGE_CATEGORIES
 
 
 def test_the_gate_opens_only_where_stormwater_lives(catlin_model):

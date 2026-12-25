@@ -27,8 +27,8 @@ def _unit_price(prices: Any, keys: list[str]) -> str:
 
 
 def _markdown(listing: dict[str, list[dict[str, Any]]], brand: str | None) -> str:
-    from typehaus.emit.md_writer import document, heading, table
     from typehaus.takeoff.order_list import ORDER_COLUMNS
+    from typehaus.vocabulary.md_writer import document, heading, table
 
     items, unresolved = listing["items"], listing["unresolved"]
     brands = sorted({item["brand"] for item in items})

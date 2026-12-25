@@ -75,8 +75,8 @@ def countertops(
     from typehaus.emit.csv_writer import write_csv
     from typehaus.emit.fabrication.stone_dxf import write_piece_dxf
     from typehaus.emit.fabrication.stone_pdf import write_stone_pdf
-    from typehaus.emit.md_writer import bullets, document, heading, kv_block, table
     from typehaus.takeoff.stone_pieces import FabricatedPiece, fabricated_pieces
+    from typehaus.vocabulary.md_writer import bullets, document, heading, kv_block, table
 
     directory = _resolve_house(house)
     _, model = load_model(directory)

@@ -12,7 +12,7 @@ table edit, :data:`TRADE_GROUPS`.
 
 ``ui/src/generated/vocabulary.json`` carries every table below (``emit/vocabulary_manifest``)
 and ``tests/test_trade_vocabulary.py`` pins the invariants. Per-category and per-row
-classification rules live in :mod:`typehaus.emit.trade_rules`.
+classification rules live in :mod:`typehaus.vocabulary.trade_rules`.
 """
 
 from __future__ import annotations
@@ -82,7 +82,7 @@ FALLBACK_TRADE = "concrete"
 
 #: Solid category -> trade, derived from the registry (``resolve/solid_category_table.py``).
 #: Material overrides (a cast column, a laid deck) are
-#: :func:`typehaus.emit.trade_rules.solid_trades`.
+#: :func:`typehaus.vocabulary.trade_rules.solid_trades`.
 SOLID_CATEGORY_TRADE: dict[str, str] = {
     row.name: row.trade for row in SOLID_CATEGORIES.values()
     if row.trade is not None and not row.non_solid}

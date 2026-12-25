@@ -9,9 +9,9 @@ from __future__ import annotations
 
 import pytest
 
-from typehaus.emit.finishes import LAYER_VISIBILITY_GROUPS, layer_visibility_group
 from typehaus.resolve import resolve
 from typehaus.source import load_plan
+from typehaus.vocabulary.finishes import LAYER_VISIBILITY_GROUPS, layer_visibility_group
 from _helpers import HOUSES
 
 

@@ -12,9 +12,9 @@ import math
 
 from typehaus.emit.gltf.geometry import _to_gltf
 from typehaus.emit.gltf.palette import _hex_rgba
-from typehaus.emit.trade_rules import solid_trades, stated_trades
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.plant_models import role_colors
+from typehaus.vocabulary.trade_rules import solid_trades, stated_trades
 
 SHADE_BASE = 0.7
 _KIND = "solid"

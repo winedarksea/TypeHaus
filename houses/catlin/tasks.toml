@@ -114,7 +114,7 @@ constraints = [
 # ** THE MEMBRANE IS A VISIT NOW (2026-09-12), AND IT STANDS BEFORE BACKFILL. **
 # Until today the below-grade waterproofing was filed on the SIDING trade — `takeoff/
 # envelope.py` scopes a foundation wall's layers as "foundation wall", which was not in
-# `emit/trade_rules._POUR_SCOPES` — so it collapsed into `task/walls/building`, which
+# `vocabulary/trade_rules._POUR_SCOPES` — so it collapsed into `task/walls/building`, which
 # depends on framing and the roof. The wall it goes on is buried weeks before either.
 # Its own arrival: one crew, one day on the wall, and the backfill follows it in the same
 # mobilisation. `insp/foundation_backfill` ("Waterproofing, drainage and backfill") is what

@@ -45,9 +45,9 @@ from typehaus.emit.draw.sheet_manifest import IndexEntry, index_entry
 from typehaus.emit.draw.sheet_spec import SheetSpec
 from typehaus.emit.draw.sheet_writer import recorded_scales, set_paper, set_seal_block
 from typehaus.emit.draw.title_block import seal_block_for
-from typehaus.emit.trades import TRADE_LABELS
 from typehaus.takeoff.framing_views import framing_left_out
 from typehaus.takeoff.trade_sheets import detail_trades, item_trades
+from typehaus.vocabulary.trades import TRADE_LABELS
 
 if TYPE_CHECKING:
     from typehaus.checks.permit import PermitChecklist

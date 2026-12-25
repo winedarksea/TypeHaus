@@ -2,7 +2,7 @@
 
 A milestone is the unit an owner-builder actually thinks in — "I need to be weathertight
 before November" — and it is the only grouping on the board coarse enough to answer "where
-am I". It is engine-generic: the slices are over ``emit.trades.CONSTRUCTION_SEQUENCE``, so
+am I". It is engine-generic: the slices are over ``vocabulary.trades.CONSTRUCTION_SEQUENCE``, so
 a jurisdiction contributes its inspections and nothing else.
 
 Deliberately no dates and no order beyond the trade order that already exists. A milestone
@@ -18,8 +18,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from typehaus.emit.trades import CONSTRUCTION_SEQUENCE
 from typehaus.schedule.model import Milestone
+from typehaus.vocabulary.trades import CONSTRUCTION_SEQUENCE
 
 #: ``(id, label, trades)`` in build order. The trade tuples partition
 #: ``CONSTRUCTION_SEQUENCE`` exactly — ``_validate`` below refuses anything else, so a new

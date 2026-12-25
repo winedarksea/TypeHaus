@@ -194,7 +194,7 @@ def _resolve_dowel(model: ResolvedModel, el: Dowel, storey: str) -> None:
 
 
 #: Connection hardware whose *product* is not a structural fastener, and which therefore
-#: neither labels nor routes like one (→ emit/trades.py). Everything else keeps the generic
+#: neither labels nor routes like one (→ vocabulary/trades.py). Everything else keeps the generic
 #: ``connector`` category: a hanger, a tie, a post base and a hold-down are all one family to
 #: a reader, and all of them ride the framing toggle.
 _CONNECTOR_CATEGORY = {
@@ -202,7 +202,7 @@ _CONNECTOR_CATEGORY = {
     ConnectorKind.STANDING_SEAM_CLAMP: "seam_clamp",
     # Named for the STRAP and the panel it penetrates, deliberately not for the pipe it
     # holds: a category starting "pipe_" means a ROUTED PIPE RUN everywhere else in the
-    # model (emit/trades.py keys the plumbing trade off that prefix), and a fixing filed
+    # model (vocabulary/trades.py keys the plumbing trade off that prefix), and a fixing filed
     # under it would render a bracket as plumbing.
     ConnectorKind.PIPE_STRAP: "panel_strap",
 }

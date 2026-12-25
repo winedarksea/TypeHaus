@@ -20,7 +20,7 @@ haus bids houses/catlin --trade openings --summary   # the trade's summary sched
 
 ## The Markdown package
 
-Rendered through `emit/md_writer`, byte-deterministic (no date; sorted throughout; rounding
+Rendered through `vocabulary/md_writer`, byte-deterministic (no date; sorted throughout; rounding
 happens in the builder), so two runs over one model produce identical bytes and the
 `MANIFEST.json` sha256s mean something.
 

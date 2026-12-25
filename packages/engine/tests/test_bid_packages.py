@@ -15,7 +15,6 @@ from typer.testing import CliRunner
 
 from typehaus.cli.app import app
 from typehaus.emit.draw.view_index import view_index
-from typehaus.emit.trades import TRADES
 from typehaus.pricing.prices import ESTIMATE_PLANS
 from typehaus.takeoff.bid_package import build_bid_packages, is_mirrored
 from typehaus.takeoff.bid_recipes import RECIPES, SHAPES, _validate
@@ -23,6 +22,7 @@ from typehaus.takeoff.bom import bill_of_materials
 from typehaus.takeoff.bom_walk import walk_bom
 from typehaus.takeoff.labels import LabelIndex
 from typehaus.takeoff.solid_sections import SOLID_SECTIONS
+from typehaus.vocabulary.trades import TRADES
 
 GOLDEN = REPO_ROOT / "packages" / "engine" / "tests" / "fixtures" / "bid_goldens" / "framing.md"
 runner = CliRunner()

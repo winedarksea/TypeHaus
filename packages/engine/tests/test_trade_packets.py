@@ -19,7 +19,6 @@ from typehaus.emit.draw.packet import (
     sheets_named,
 )
 from typehaus.emit.draw.view_index import DEFAULT_SHEETS, SERIES_SHEETS
-from typehaus.emit.trades import TRADES
 from typehaus.jurisdictions import get_profile
 from typehaus.takeoff.framing_views import NOT_MARKED, SAME_FRAMING, framing_left_out
 from typehaus.takeoff.trade_sheets import (
@@ -32,6 +31,7 @@ from typehaus.takeoff.trade_sheets import (
     selects,
     views_for,
 )
+from typehaus.vocabulary.trades import TRADES
 
 
 def test_every_trade_has_a_row_and_every_selector_names_a_view(catlin_sheet_index):

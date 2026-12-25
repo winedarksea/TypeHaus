@@ -22,7 +22,6 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 
-from typehaus.emit.md_writer import bullets, callout, document, heading, kv_block, table
 from typehaus.engineering.item import EngineeringRecord, Status
 from typehaus.engineering.register import EngineeringRegister
 from typehaus.handover.calc_appendix import render_appendix
@@ -44,6 +43,7 @@ from typehaus.handover.calc_summary import (
     render_summary,
     state_line,
 )
+from typehaus.vocabulary.md_writer import bullets, callout, document, heading, kv_block, table
 
 #: Printed on the cover, and meant to be read. A draft package is a working document; a set
 #: that leaves this repo without saying so can be mistaken for one somebody sealed.

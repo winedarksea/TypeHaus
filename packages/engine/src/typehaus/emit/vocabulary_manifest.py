@@ -11,9 +11,9 @@ The five tables:
   the two already agreed on every key they shared (``fascia``/``gutter``/``soffit``), because
   both were transcriptions of the one table below. The manifest makes that explicit instead
   of implicit: both ``memberColors`` and ``solidColors`` are the whole palette.
-* ``emit/trades.py`` ``SOLID_CATEGORY_TRADE`` <-> the mirror inlined in
+* ``vocabulary/trades.py`` ``SOLID_CATEGORY_TRADE`` <-> the mirror inlined in
   ``ui/src/three/solidMaterials.ts``.
-* ``emit/trades.py`` + ``emit/trade_rules.py`` (the trade vocabulary, groups, labels and the
+* ``vocabulary/trades.py`` + ``trade_rules.py`` (the trade vocabulary, groups, labels and the
   classification maps) <-> ``ui/src/model/tradeVisibility.ts``. The per-layer visibility
   groups this used to carry retired on 2026-09-12: a layer's function IS a trade now.
 * ``emit/draw/typography.py``'s sizing constants <-> ``ui/src/components/detailTypography.ts``
@@ -57,23 +57,23 @@ from typehaus.emit.draw.typography import (
 )
 from typehaus.emit.gltf.members import ROOF_SKIN_CATEGORIES
 from typehaus.emit.gltf.palette import _PALETTE
-from typehaus.emit.trade_rules import (
+from typehaus.model.enums import LayerFunction
+from typehaus.resolve.solid_categories import SOLID_CATEGORIES
+from typehaus.takeoff.cost_categories import CATEGORY_LABEL
+from typehaus.vocabulary.trade_rules import (
     CANVAS_DOMAIN_TRADE,
     LAYER_FUNCTION_TRADE,
     MEMBER_CATEGORY_TRADE,
     RECORD_FAMILY_TRADES,
     solid_trades,
 )
-from typehaus.emit.trades import (
+from typehaus.vocabulary.trades import (
     CONSTRUCTION_SEQUENCE,
     FALLBACK_TRADE,
     SOLID_CATEGORY_TRADE,
     TRADE_GROUPS,
     TRADE_LABELS,
 )
-from typehaus.model.enums import LayerFunction
-from typehaus.resolve.solid_categories import SOLID_CATEGORIES
-from typehaus.takeoff.cost_categories import CATEGORY_LABEL
 
 
 def _to_hex(rgba: tuple[float, float, float, float]) -> int:
@@ -108,7 +108,7 @@ def build_vocabulary_manifest() -> dict[str, object]:
                                           if row.metallic),
         # Members drawn as envelope skin or trim, not as sticks (emit/gltf/members.py).
         "roofSkinMemberCategories": sorted(ROOF_SKIN_CATEGORIES),
-        # The trade vocabulary (emit/trades.py, emit/trade_rules.py): sequence order, chip
+        # The trade vocabulary (vocabulary/trades.py, trade_rules.py): sequence order, chip
         # labels, the viewer's toggle groups, and the classification maps the viewer falls
         # back to when a model.json record carries no ``trades`` of its own.
         "trades": list(CONSTRUCTION_SEQUENCE),

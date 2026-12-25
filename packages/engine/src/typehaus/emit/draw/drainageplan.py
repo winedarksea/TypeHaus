@@ -18,8 +18,8 @@ from typehaus.emit.draw._shared import emit_ghost_walls
 from typehaus.emit.draw._shared import to_in as _in
 from typehaus.emit.draw.lineweights import PROFILE
 from typehaus.emit.draw.scene import Polyline, Scene, SceneBuilder, Text
-from typehaus.emit.trades import DRAINAGE_CATEGORIES
 from typehaus.resolve.model import ResolvedModel
+from typehaus.vocabulary.trades import DRAINAGE_CATEGORIES
 
 #: Solid category → (layer, linetype). Buried work (tile, trench, soakaway) is dashed;
 #: hung and surface work draws solid. All four layers are styled in both writers

@@ -89,7 +89,7 @@ def test_an_accessory_draws_a_solid_named_for_the_device_not_the_family(catlin_p
     heading, the ``structural_solids`` rollup, the palette. One "pipe_accessory" for the lot
     told a reader nothing: it is equally true of a shutoff, a backflow preventer and a can of
     foam. So the category is the kind."""
-    from typehaus.emit.trades import PIPE_ACCESSORY_CATEGORIES, solid_trade
+    from typehaus.vocabulary.trades import PIPE_ACCESSORY_CATEGORIES, solid_trade
 
     valve = PipeAccessory(
         uid="TSTPA00004", tag="PA-TEST-SOLID", kind=PipeAccessoryKind.MAIN_SHUTOFF,

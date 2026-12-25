@@ -12,7 +12,6 @@ from __future__ import annotations
 
 from typing import Any
 
-from typehaus.emit.trade_rules import layer_trade
 from typehaus.findings import Finding
 from typehaus.resolve.coatings import coating_skin_ring
 from typehaus.resolve.framing.profiles import cross_section
@@ -20,6 +19,7 @@ from typehaus.resolve.model import FramedMember
 from typehaus.server.model_json_mesh import mesh_json
 from typehaus.source.provenance import Provenance
 from typehaus.takeoff.labels import EMPTY_LABELS, lumber_label
+from typehaus.vocabulary.trade_rules import layer_trade
 
 
 def _provenance(prov: Provenance | None, tag: str) -> dict[str, Any] | None:

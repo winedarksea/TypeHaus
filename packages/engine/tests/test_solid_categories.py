@@ -4,12 +4,12 @@ from __future__ import annotations
 
 import pytest
 
-from typehaus.emit.trades import (
+from typehaus.resolve.solid_categories import SOLID_CATEGORIES, solid_category
+from typehaus.vocabulary.trades import (
     PIPE_ACCESSORY_CATEGORIES,
     ROUTED_RUN_CATEGORIES,
     TRADES,
 )
-from typehaus.resolve.solid_categories import SOLID_CATEGORIES, solid_category
 
 
 def _minted(model) -> set[str]:
@@ -52,7 +52,7 @@ def test_ifc_emit_raises_on_an_unregistered_or_classless_category():
 
 
 def test_non_solid_kinds_have_no_solid_trade():
-    from typehaus.emit.trades import SOLID_CATEGORY_TRADE
+    from typehaus.vocabulary.trades import SOLID_CATEGORY_TRADE
 
     non_solid = {row.name for row in SOLID_CATEGORIES.values() if row.non_solid}
     assert {"wall", "floor", "roof", "earth", "framing", "solar_panel"} <= non_solid

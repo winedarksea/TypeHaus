@@ -3586,7 +3586,7 @@ replace the lumber forms and the bedding tile, and serve as the sub-slab radon c
     now an `insp/foundation_backfill` item rather than an assumption.
   - **It was filed on the wrong trade and scheduled after the roof was on.**
     `takeoff/envelope.py` scopes a foundation wall's layers as `"foundation
-    wall"`, which was not in `emit/trade_rules._POUR_SCOPES`, so the membrane
+    wall"`, which was not in `vocabulary/trade_rules._POUR_SCOPES`, so the membrane
     fell through to `"siding"` — despite the comment one line above naming
     damp-proofing as what the `concrete` branch is for. Merged with the roof
     underlayment under one `air-barrier` key, `_one_trade_per_row` forced the

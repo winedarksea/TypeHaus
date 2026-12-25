@@ -2,7 +2,7 @@
 
 The table holds a volume for every resolved solid (a pour, a timber, a drywell, a pane of
 polycarbonate), so no single $/cy section can honestly be named for it. Each row files by
-material first, then by its category's trade (``emit/trade_rules.solid_trades``):
+material first, then by its category's trade (``vocabulary/trade_rules.solid_trades``):
 
 - ``concrete`` — cast concrete of any mix, or a concrete-trade category the model gave no material;
 - ``timber``   — engineered and treated structural lumber (:data:`TIMBER_MATERIALS`);
@@ -19,8 +19,8 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any
 
-from typehaus.emit.trade_rules import solid_trades
 from typehaus.resolve.assembly_material import assembly_structure_material, is_concrete
+from typehaus.vocabulary.trade_rules import solid_trades
 
 SOLID_SECTIONS = ("concrete", "timber", "site", "solids")
 
@@ -56,7 +56,7 @@ def row_section(row: Mapping[str, object]) -> str:
 #: On a row whose pour is not tagged ``concrete``; dropped from what is exported.
 _POUR = "is_pour"
 #: On a row whose material states its trade (``Material.trade``): ``{tag: trade}``, as
-#: ``emit/trade_rules`` reads it. Dropped from what is exported.
+#: ``vocabulary/trade_rules`` reads it. Dropped from what is exported.
 STATED_TRADE = "stated_trade"
 _UNEXPORTED = frozenset({_POUR, STATED_TRADE})
 

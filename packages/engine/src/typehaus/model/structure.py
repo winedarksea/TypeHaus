@@ -230,7 +230,7 @@ class Footing(Element):
 
     # What the strip is made of. Unset stays "plain concrete" — the resolved solid carries
     # no assembly, ``structural_solids_takeoff`` groups it bare and prices it out of
-    # ``emit/trades``' hardcoded category row, and nothing moves. That is right for most
+    # ``vocabulary/trades``' hardcoded category row, and nothing moves. That is right for most
     # footings and wrong for the one that matters: an insulated footing form (EPS faces
     # around a concrete core) is the FPSF answer to a shallow-cover condition.
     assembly: str | None = None

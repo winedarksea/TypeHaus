@@ -18,10 +18,10 @@ which ``tests/test_palette_parity.py`` checks in both directions.
 
 from __future__ import annotations
 
-from typehaus.emit.draw.palette import family_of
 from typehaus.model.layer_functions import LAYER_FUNCTIONS, values_where
 from typehaus.resolve.model import FramedMember
 from typehaus.resolve.solid_categories import categories_where
+from typehaus.vocabulary.material_family import family_of
 
 # Assembly layer functions: the bands a wall/roof/floor stack is built from.
 LAYER_KEYS = values_where(finish_key=True) | frozenset({"lining", "air_gap"})
@@ -44,7 +44,7 @@ ACCESSORY_KEYS = categories_where(finish_group="accessory") | frozenset({
     "door_hardware", "oak_bookcase",
 })
 
-# Material families, inferred from a material ref by `emit/draw/palette.family_of` (mirrored
+# Material families, inferred from a material ref by `material_family.family_of` (mirrored
 # in `ui/src/nordic/palette.ts::familyOf`). A part whose finish follows its *material* rather
 # than its role — a standing-seam closure band, a CMU veneer course — keys on one of these.
 FAMILY_KEYS = frozenset({
@@ -110,7 +110,7 @@ def member_material_key(member: FramedMember) -> str:
 # --- layer groups ------------------------------------------------------------------------
 # The band families a stack is built from, stamped on every ``GPart.layer_group`` of the
 # geometry IR. Engine-internal since 2026-09-12: the viewer toggles by TRADE
-# (``emit/trade_rules.layer_trade``), so nothing here is mirrored into the UI any more.
+# (``vocabulary/trade_rules.layer_trade``), so nothing here is mirrored into the UI any more.
 LAYER_VISIBILITY_GROUPS = (*dict.fromkeys(
     row.visibility_group for row in LAYER_FUNCTIONS.values() if row.visibility_group != "other"
 ), "other")

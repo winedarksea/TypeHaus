@@ -1,6 +1,6 @@
 """Work packages: stable ids, honest allocation, and an order somebody authored.
 
-There is no phase, stage or sequence concept in the model, and ``emit/trades.TRADES`` is a
+There is no phase, stage or sequence concept in the model, and ``vocabulary/trades.TRADES`` is a
 3D-viewer visibility axis with no ordering at all. Three properties carry the whole design:
 
 1. **Ids are stable.** ``derive_guid(project_uuid, "task/{trade}/{storey}")`` survives a
@@ -16,10 +16,10 @@ from __future__ import annotations
 
 import pytest
 
-from typehaus.emit.trades import CONSTRUCTION_SEQUENCE, TRADE_PREDECESSORS, TRADES
 from typehaus.pricing.prices import estimate_costs, load_prices
 from typehaus.takeoff import bill_of_materials
 from typehaus.takeoff.tasks import BUILDING, build_work_items
+from typehaus.vocabulary.trades import CONSTRUCTION_SEQUENCE, TRADE_PREDECESSORS, TRADES
 
 from _helpers import CATLIN
 

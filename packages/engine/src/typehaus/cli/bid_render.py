@@ -19,7 +19,7 @@ _OWNER = ("Owner-performed: the materials list for this scope, not a request for
 
 
 def _groups(package: Any, priced: bool, level: int) -> list[str]:
-    from typehaus.emit.md_writer import heading, table
+    from typehaus.vocabulary.md_writer import heading, table
 
     blocks: list[str] = []
     price_cols = ["unit low", "unit high", "total low", "total high"] if priced else []
@@ -40,7 +40,7 @@ def _groups(package: Any, priced: bool, level: int) -> list[str]:
 
 
 def _appendices(packages: list[Any]) -> list[str]:
-    from typehaus.emit.md_writer import bullets, heading, table
+    from typehaus.vocabulary.md_writer import bullets, heading, table
 
     blocks: list[str] = []
     tagged = [line for p in packages if p.recipe.tags_appendix for line in p.lines]
@@ -65,7 +65,7 @@ def _appendices(packages: list[Any]) -> list[str]:
 def package_markdown(package: Any, loaded: Any, priced: bool, note: str | None = None) -> str:
     """One trade's package as a request for quote; ``note`` is the house's crew note."""
     from typehaus import engine_version
-    from typehaus.emit.md_writer import callout, document, heading, kv_block
+    from typehaus.vocabulary.md_writer import callout, document, heading, kv_block
 
     return document(
         heading(f"{package.recipe.title} — {loaded.plan.project.name}"),
@@ -79,7 +79,7 @@ def package_markdown(package: Any, loaded: Any, priced: bool, note: str | None =
 def crew_markdown(crew: Any, packages: dict[str, Any], loaded: Any, priced: bool) -> str:
     """One crew's package: its trades' packages as parts of one document."""
     from typehaus import engine_version
-    from typehaus.emit.md_writer import callout, document, heading, kv_block
+    from typehaus.vocabulary.md_writer import callout, document, heading, kv_block
 
     parts = [packages[t] for t in crew.trades if t in packages]
     if len(parts) == 1 and not crew.self_performed:
@@ -103,8 +103,8 @@ def crew_markdown(crew: Any, packages: dict[str, Any], loaded: Any, priced: bool
 
 def summary_markdown(summary: Any, loaded: Any) -> str:
     from typehaus import engine_version
-    from typehaus.emit.md_writer import bullets, callout, document, heading, kv_block, table
-    from typehaus.emit.trades import TRADE_LABELS
+    from typehaus.vocabulary.md_writer import bullets, callout, document, heading, kv_block, table
+    from typehaus.vocabulary.trades import TRADE_LABELS
 
     blocks = [
         heading(f"{summary.title} — {loaded.plan.project.name}"),
@@ -125,7 +125,7 @@ def summary_markdown(summary: Any, loaded: Any) -> str:
 
 def readme(crews: dict[str, Any], packages: dict[str, Any], loaded: Any,
            summaries: dict[str, Any]) -> str:
-    from typehaus.emit.md_writer import document, heading, table
+    from typehaus.vocabulary.md_writer import document, heading, table
 
     return document(
         heading(f"Bid packages — {loaded.plan.project.name}"),

@@ -9,7 +9,6 @@ from __future__ import annotations
 
 from typing import Any
 
-from typehaus.emit.trade_rules import stated_trades
 from typehaus.hardware.config import (
     DEFAULT_HARDWARE_TAKEOFF_CONFIG,
     HardwareTakeoffConfig,
@@ -105,6 +104,7 @@ from typehaus.takeoff.wall_penetrations import wall_penetration_takeoff
 from typehaus.takeoff.wall_structure import wall_structure_takeoff
 from typehaus.takeoff.window_wells import window_well_takeoff
 from typehaus.takeoff.wood_surfaces import wood_surfaces_takeoff
+from typehaus.vocabulary.trade_rules import stated_trades
 
 
 def _part_price_keys(rows: list[dict[str, object]]) -> list[dict[str, object]]:

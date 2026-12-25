@@ -13,14 +13,6 @@ from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from typing import Any
 
-from typehaus.emit.trade_rules import material_trade
-from typehaus.emit.trades import (
-    DRAINAGE_CATEGORIES,
-    PIPE_ACCESSORY_CATEGORIES,
-    ROUTED_RUN_CATEGORIES,
-    TRADE_LABELS,
-    sequence_rank,
-)
 from typehaus.resolve.solid_categories import categories_where, is_pour_category
 from typehaus.takeoff.bid_recipes import Recipe, recipe_for, shape_for
 from typehaus.takeoff.bom_walk import BomRow, walk_bom
@@ -30,6 +22,14 @@ from typehaus.takeoff.labels import EMPTY_LABELS, LabelIndex, describe, lumber_l
 from typehaus.takeoff.lumber_order import stock_lines
 from typehaus.takeoff.solid_sections import SOLID_SECTIONS, STATED_TRADE
 from typehaus.takeoff.trade_sheets import detail_trades, views_for
+from typehaus.vocabulary.trade_rules import material_trade
+from typehaus.vocabulary.trades import (
+    DRAINAGE_CATEGORIES,
+    PIPE_ACCESSORY_CATEGORIES,
+    ROUTED_RUN_CATEGORIES,
+    TRADE_LABELS,
+    sequence_rank,
+)
 
 BUILDING = "building"
 

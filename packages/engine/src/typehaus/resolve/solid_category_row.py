@@ -23,7 +23,7 @@ class SolidCategory:
     ifc_object_type: str | None = None
     #: The exterior-elevation drawing family; ``None`` is not drawn.
     elevation_family: str | None = None
-    #: ``"element"`` / ``"accessory"`` in ``emit/finishes.py``'s key vocabulary, else ``None``.
+    #: ``"element"`` / ``"accessory"`` in ``vocabulary/finishes.py``'s keys, else ``None``.
     finish_group: str | None = None
     #: The product is billed in a dedicated BOM section; bid packages drop the solid's volume.
     billed_elsewhere: bool = False

@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
-from typehaus.emit.md_writer import table
+from typehaus.vocabulary.md_writer import table
 
 if TYPE_CHECKING:  # pragma: no cover — typing only
     from typehaus.handover.calc_package import PackageInputs

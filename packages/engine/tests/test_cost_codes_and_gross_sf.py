@@ -10,9 +10,9 @@ from __future__ import annotations
 import pytest
 
 from typehaus.pricing.prices import ESTIMATE_PLANS
-from typehaus.emit.trades import TRADES
-from typehaus.takeoff.space_summary import build_space_summary, gross_area_sf
 from typehaus.takeoff.cost_codes import KEY_PATTERNS, SECTION_CODES, cost_code
+from typehaus.takeoff.space_summary import build_space_summary, gross_area_sf
+from typehaus.vocabulary.trades import TRADES
 
 # Spaces that must never be billed as conditioned floor area
 # (memory: catlin-house-conditioned-sqft).
@@ -24,7 +24,7 @@ def test_every_estimate_section_has_a_default_code() -> None:
 
 
 def test_every_code_names_a_trade_the_viewer_actually_has() -> None:
-    """The trade column reuses ``emit/trades.TRADES`` rather than inventing a parallel
+    """The trade column reuses ``vocabulary/trades.TRADES`` rather than inventing a parallel
     vocabulary — that set is already shared with ui/src/state/vocabulary.ts and pinned by
     test_solid_trade_parity.py, and a second one would drift from it within a release."""
     named = {code.trade for code in SECTION_CODES.values()}
@@ -207,8 +207,8 @@ def test_the_footing_account_survives_the_derivation() -> None:
 def test_every_trade_a_solid_category_can_name_has_an_account() -> None:
     """The derivation is keyed on the trade table, so a solid category added there must not
     fall back to the concrete default just because nobody added an account for its trade."""
-    from typehaus.emit.trades import SOLID_CATEGORY_TRADE
     from typehaus.takeoff.cost_codes import _SOLID_TRADE_CODES
+    from typehaus.vocabulary.trades import SOLID_CATEGORY_TRADE
 
     # Concrete is absent on purpose: a pour falls through to the footing/flatwork rows.
     assert set(SOLID_CATEGORY_TRADE.values()) <= set(_SOLID_TRADE_CODES) | {"concrete"}
@@ -228,7 +228,7 @@ def test_no_catlin_solid_reaches_the_concrete_sub_unless_it_is_concrete(
     concrete_keys = {row["key"] for row in
                      estimate_costs(bom, prices, catlin_areas)["sections"]["concrete"]["rows"]
                      if row["trade"] == "concrete"}
-    from typehaus.emit.trade_rules import material_trade
+    from typehaus.vocabulary.trade_rules import material_trade
 
     for key in concrete_keys:
         category, _, assembly = key.partition(":")

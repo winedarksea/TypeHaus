@@ -128,7 +128,7 @@ function checkMigration() {
 
 // The primary-trade axis: an element answers to the FIRST trade in its set, so a body with
 // several trades can be isolated away by the one it files under. Order is load-bearing here
-// and the engine stamps it (emit/trade_rules.py:166).
+// and the engine stamps it (vocabulary/trade_rules.py:166).
 function checkPrimaryTradeVisible() {
   const all = allVisibleTrades();
   const foundation = ["concrete", "insulation"];

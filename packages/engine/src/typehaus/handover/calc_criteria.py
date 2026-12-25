@@ -10,7 +10,6 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
-from typehaus.emit.md_writer import document, heading, table
 from typehaus.engineering.item import Status
 from typehaus.handover.calc_criteria_loads import (
     deck_snow_block,
@@ -19,6 +18,7 @@ from typehaus.handover.calc_criteria_loads import (
     wind_speed_source,
 )
 from typehaus.handover.calc_criteria_materials import materials_block
+from typehaus.vocabulary.md_writer import document, heading, table
 
 if TYPE_CHECKING:  # pragma: no cover — typing only
     from collections.abc import Sequence

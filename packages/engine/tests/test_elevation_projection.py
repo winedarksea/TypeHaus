@@ -295,7 +295,7 @@ def _south_facade_tags(model) -> set[str]:
 
 
 def test_the_cladding_texture_reaches_the_face_fastened_panel(catlin_model):
-    """``pbr-panel-24`` matches none of ``palette.family_of``'s needles, so the catalog's
+    """``pbr-panel-24`` matches none of ``family_of``'s needles, so the catalog's
     own ``exposed_fastener`` flag is what says which module to draw."""
     scene = build_elevation(catlin_model, "south")
     south = _south_facade_tags(catlin_model)

@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import pytest
 
-from typehaus.emit.trades import CONSTRUCTION_SEQUENCE, TRADES
 from typehaus.schedule.milestones import (
     MILESTONE_IDS,
     MILESTONE_OF_TRADE,
@@ -13,6 +12,7 @@ from typehaus.schedule.milestones import (
     current_milestone,
     milestone_of_inspection,
 )
+from typehaus.vocabulary.trades import CONSTRUCTION_SEQUENCE, TRADES
 
 
 def test_the_slices_partition_the_trade_order_contiguously() -> None:

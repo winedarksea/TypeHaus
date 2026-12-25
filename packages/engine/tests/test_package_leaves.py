@@ -27,6 +27,9 @@ The rules themselves are unchanged, and each keeps the prose that justifies it:
 * **``joints`` locates a fact.** A joint is a connection of some role at some point; a BOM
   row, a ``Finding`` and a marker solid are three readings of that one fact. A locator that
   could see any of them would be tempted to answer differently for each.
+* **``vocabulary`` is the words the outputs share.** ``resolve`` stamps a trade and a finish
+  key on every part, and the bill and the schedule sort by the same trades. While those
+  tables sat in ``emit``, resolving a house loaded every drawing.
 * **``hardware`` is products and rules, not buildings.** What a Simpson part *is* — its
   role, its allowable, the report the number was read out of — lived in ``takeoff/`` while
   ``checks/structural``, ``emit/draw``, ``joints/`` and ``schedule/handoff`` already
@@ -79,7 +82,8 @@ _ALLOWED: dict[str, set[str]] = {
     "engineering": {"model", "resolve", "quantities", "wind", "wind_tables", "veneer_ties",
                     "loads", "engineering", "findings"},
     "schedule": {"model", "resolve", "quantities", "findings", "takeoff", "emit",
-                 "schedule", "hardware", "jurisdictions"},
+                 "schedule", "vocabulary", "hardware", "jurisdictions"},
+    "vocabulary": {"model", "resolve", "vocabulary"},
     "joints": {"model", "resolve", "quantities", "hardware", "joints"},
     #: ``library`` for the catalog items, the same split as ``Material`` /
     #: ``library/materials/``; nothing else under ``typehaus``.
@@ -151,6 +155,9 @@ _UPSTREAM = {
                   "engineering"),
                  "only cli/ and server/ may import typehaus.handover — it prints what the "
                  "packages below it computed"),
+    # Not a leaf either: what a lower package shares with the drawings is ``vocabulary``.
+    "emit": (("model", "source", "resolve", "engineering", "pricing"),
+             "typehaus.emit prints the resolved model; nothing below it may import it"),
     # Not leaves but the top: whatever a lower package needs of them belongs lower.
     "cli": (("checks", "resolve", "takeoff", "emit", "source", "model", "engineering",
              "handover", "pricing"),

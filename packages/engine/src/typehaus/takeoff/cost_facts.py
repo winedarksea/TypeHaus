@@ -13,15 +13,15 @@ import re
 from collections.abc import Mapping
 from typing import Any
 
-from typehaus.emit.trade_rules import (
+from typehaus.takeoff.solid_sections import STATED_TRADE
+from typehaus.vocabulary.trade_rules import (
     floor_trade,
     layer_trade,
     material_trade,
     member_types_trade,
     solid_trades,
 )
-from typehaus.emit.trades import TRADES
-from typehaus.takeoff.solid_sections import STATED_TRADE
+from typehaus.vocabulary.trades import TRADES
 
 _WET_SERVICES = frozenset({"water_hot", "water_cold", "drain", "gas"})
 _LINE_SERVICES = frozenset({"power_120", "power_240"})

@@ -12,13 +12,6 @@ from __future__ import annotations
 from dataclasses import asdict
 from typing import Any
 
-from typehaus.emit.trade_rules import (
-    RECORD_FAMILY_TRADES,
-    assembly_trades,
-    layer_trade,
-    resolved_solid_trades,
-    stated_trades,
-)
 from typehaus.model.floors import FloorOpening, FloorSystem
 from typehaus.model.spatial import Stair
 from typehaus.resolve.doorway import doorway_json
@@ -50,6 +43,13 @@ from typehaus.server.model_json_shared import (
     _surface_mesh_json,
 )
 from typehaus.source.provenance import Provenance
+from typehaus.vocabulary.trade_rules import (
+    RECORD_FAMILY_TRADES,
+    assembly_trades,
+    layer_trade,
+    resolved_solid_trades,
+    stated_trades,
+)
 
 
 def _layout_axis(model: ResolvedModel, wall_tag: str) -> list[list[float]] | None:

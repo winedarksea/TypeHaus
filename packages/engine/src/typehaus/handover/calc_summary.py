@@ -14,10 +14,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from typehaus.emit.md_writer import bullets, document, heading, table
 from typehaus.engineering.item import EngineeringRecord, Scope, Status
 from typehaus.handover.calc_criteria_loads import consumed, input_name
 from typehaus.handover.calc_criteria_materials import material_rows
+from typehaus.vocabulary.md_writer import bullets, document, heading, table
 
 if TYPE_CHECKING:  # pragma: no cover — typing only
     from typehaus.handover.calc_package import PackageInputs

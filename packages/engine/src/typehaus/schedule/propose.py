@@ -20,8 +20,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from typehaus.emit.trades import TRADES
 from typehaus.takeoff.toml_text import toml_string
+from typehaus.vocabulary.trades import TRADES
 
 #: Constraint labels worth proposing per trade. Judgement, authored once, and deliberately
 #: not derived: nothing in a geometry model says a crane needs booking.

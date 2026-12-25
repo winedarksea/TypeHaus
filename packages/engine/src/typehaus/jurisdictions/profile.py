@@ -67,7 +67,7 @@ class InspectionSpec:
     authority: str
     #: Inspections that must be resolved before this one is requested.
     after: tuple[str, ...] = ()
-    #: Trades (``emit.trades.TRADES``) that may not start until this passes.
+    #: Trades (``vocabulary.trades.TRADES``) that may not start until this passes.
     gates: tuple[str, ...] = ()
     #: Registry check ids whose findings must fold to PASS/N/A — same precedence as
     #: ``permit.py``: FAIL beats UNKNOWN beats all-N/A beats PASS.

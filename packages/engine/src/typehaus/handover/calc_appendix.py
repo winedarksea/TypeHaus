@@ -17,12 +17,12 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
-from typehaus.emit.md_writer import document, heading, table
 from typehaus.engineering.item import EngineeringRecord, LimitState
 from typehaus.handover.calc_collapse import collapse, collapsed_tables
 from typehaus.handover.calc_family import family_filename, ref_index
 from typehaus.handover.calc_labels import label, unit_text, value_text
 from typehaus.handover.calc_numfmt import num, ratio_text
+from typehaus.vocabulary.md_writer import document, heading, table
 
 #: Members per value table. Five columns of "4,947 / 285,893 = 0.017" is what a 5.5"
 #: measure holds beside the row labels without wrapping every cell.

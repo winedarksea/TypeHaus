@@ -16,7 +16,6 @@ from typehaus.emit.gltf.palette import (
     srgb_material_color,
 )
 from typehaus.emit.gltf.scene import _SceneBuilder
-from typehaus.emit.trade_rules import CANVAS_DOMAIN_TRADE
 from typehaus.model.canvas import (
     MATERIAL_COLOR_ROLES,
     MATERIAL_WOOD_ROLES,
@@ -31,10 +30,11 @@ from typehaus.resolve.geometry_ir import GMesh
 from typehaus.resolve.model import ResolvedCanvasObject, ResolvedModel
 from typehaus.resolve.suspension import suspension_draw
 from typehaus.takeoff.placeable_catalogs import PLACEABLE_CATALOGS
+from typehaus.vocabulary.trade_rules import CANVAS_DOMAIN_TRADE
 
 
 def _canvas_trade(domain: str) -> str:
-    """Route a resolved canvas object to its viewer trade by domain (→ emit/trade_rules)."""
+    """Route a resolved canvas object to its viewer trade by domain (→ vocabulary/trade_rules)."""
     return CANVAS_DOMAIN_TRADE.get(domain, "furniture")
 
 
