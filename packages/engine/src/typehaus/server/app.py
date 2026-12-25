@@ -11,6 +11,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import threading
+import tomllib
 from pathlib import Path
 from typing import Any
 
@@ -656,16 +657,13 @@ def _write_underlay_calibration(preferences_path: Path, body: dict[str, Any]) ->
     if values["width_m"] <= 0 or values["height_m"] <= 0 or not 0 < values["opacity"] <= 1:
         raise ValueError("underlay width/height must be positive and opacity must be in (0, 1]")
     lines = preferences_path.read_text().splitlines(keepends=True)
-    starts = [index for index, line in enumerate(lines) if line.strip() == "[[underlay]]"]
+    starts = [index for index, line in enumerate(lines)
+              if line.split("#")[0].strip() == "[[underlay]]"]
     for start in starts:
         end = next((index for index in range(start + 1, len(lines))
                     if lines[index].lstrip().startswith("[")), len(lines))
-        fields = {}
-        for line in lines[start + 1:end]:
-            if "=" not in line:
-                continue
-            key, value = line.split("=", 1)
-            fields[key.strip()] = value.strip().strip('"')
+        # TOML's own quoting and comments, as the preferences loader reads them.
+        fields = tomllib.loads("".join(lines[start:end]))["underlay"][0]
         if fields.get("path") != path or fields.get("storey") != storey:
             continue
         replacement = ["[[underlay]]\n", f'path = "{path}"\n', f'storey = "{storey}"\n']

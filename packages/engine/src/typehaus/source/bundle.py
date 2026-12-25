@@ -18,9 +18,12 @@ inside the archive.
 
 from __future__ import annotations
 
+import contextlib
 import json
+import re
 import shutil
 import time
+import tomllib
 import zipfile
 from dataclasses import dataclass
 from pathlib import Path
@@ -34,6 +37,7 @@ BUNDLED_UNDERLAY_DIR = "underlays"
 _EXCLUDE_DIRS = {"out", "__pycache__", ".git", ".pytest_cache", ".mypy_cache"}
 _EXCLUDE_SUFFIXES = {".pyc", ".pyo"}
 _EXCLUDE_NAMES = {".DS_Store"}
+_TOML_STRING = re.compile(r'"(?:\\.|[^"\\])*"|\'[^\']*\'')  # basic or literal
 
 
 @dataclass
@@ -92,39 +96,34 @@ def _external_underlay(house_dir: Path, raw_path: str) -> Path | None:
     return None
 
 
-def _underlay_paths(preferences_text: str) -> list[str]:
-    """Extract every ``path`` declared under an ``[[underlay]]`` table, in file order."""
-    paths: list[str] = []
-    in_underlay = False
-    for line in preferences_text.splitlines():
-        stripped = line.strip()
-        if stripped.startswith("["):
-            in_underlay = stripped == "[[underlay]]"
-            continue
-        if in_underlay and stripped.startswith("path") and "=" in stripped:
-            _, _, value = stripped.partition("=")
-            paths.append(value.strip().strip('"').strip("'"))
-    return paths
-
-
-def _rewrite_underlay_paths(preferences_text: str, mapping: dict[str, str]) -> str:
-    """Replace ``path = "old"`` lines inside ``[[underlay]]`` tables using ``mapping``."""
-    if not mapping:
-        return preferences_text
-    out: list[str] = []
+def _underlay_lines(preferences_text: str):
+    """``(line, path)`` per line; ``path`` is what an ``[[underlay]]`` line sets, else None."""
     in_underlay = False
     for line in preferences_text.splitlines(keepends=True):
         stripped = line.strip()
+        path = None
         if stripped.startswith("["):
-            in_underlay = stripped == "[[underlay]]"
-            out.append(line)
-            continue
-        if in_underlay and stripped.startswith("path") and "=" in stripped:
-            current = stripped.split("=", 1)[1].strip().strip('"').strip("'")
-            if current in mapping:
-                newline = "\n" if line.endswith("\n") else ""
-                out.append(f'path = "{mapping[current]}"{newline}')
-                continue
+            in_underlay = stripped.split("#")[0].strip() == "[[underlay]]"
+        elif in_underlay and stripped.startswith("path"):
+            with contextlib.suppress(tomllib.TOMLDecodeError):
+                path = tomllib.loads(stripped).get("path")  # TOML's own quoting and comments
+        yield line, path if isinstance(path, str) else None
+
+
+def _underlay_paths(preferences_text: str) -> list[str]:
+    """Every ``path`` declared under an ``[[underlay]]`` table, in file order."""
+    return [path for _line, path in _underlay_lines(preferences_text) if path is not None]
+
+
+def _rewrite_underlay_paths(preferences_text: str, mapping: dict[str, str]) -> str:
+    """Swap the quoted string of each ``[[underlay]]`` path in ``mapping``, keeping the line."""
+    if not mapping:
+        return preferences_text
+    out = []
+    for line, path in _underlay_lines(preferences_text):
+        if path in mapping:
+            quoted = f'"{mapping[path]}"'
+            line = _TOML_STRING.sub(lambda _, new=quoted: new, line, count=1)
         out.append(line)
     return "".join(out)
 

@@ -28,7 +28,7 @@ def _write_house_with_external_underlay(root: Path) -> Path:
     (house / "preferences.toml").write_text(
         "[units]\nsystem = \"imperial\"\n\n"
         "[[underlay]]\n"
-        'path = "../../reference_drawings/floor 1.png"\n'
+        'path = "../../reference_drawings/floor 1.png"  # the "scan"\n'
         'storey = "main"\n'
         "origin_x_m = 0.0\norigin_y_m = 0.0\n"
         "width_m = 10.0\nheight_m = 12.0\nopacity = 0.2\n"
