@@ -32,12 +32,16 @@ if TYPE_CHECKING:  # pragma: no cover - typing only
 CRITERIA, SITE_TABLE = "structure.criteria", "structure.r301_2"
 SURCHARGES = "structure.snow"
 #: IRC Table R301.2(1) columns nothing in the model or the profile carries.
-_UNREAD = "termite risk, flood hazard, air-freezing index and mean annual temperature"
+_UNREAD = ("termite risk", "flood hazard", "mean annual temperature")
 _GUARD_LB = 200.0
 
 
 def _site(model: ResolvedModel) -> Any:
     return getattr(getattr(model.plan, "project", None), "site", None)
+
+
+def _freezing_index(site: Any) -> float | None:
+    return getattr(site, "air_freezing_index_f_days", None)
 
 
 def _value(value: float | None, words: str) -> str:
@@ -70,6 +74,8 @@ def design_criteria_table(model: ResolvedModel, profile: JurisdictionProfile | N
             ("Seismic design category",
              getattr(profile, "seismic_design_category", None) or open_cell(CRITERIA)),
             ("Frost depth", _value(governing_frost_depth_in(model.plan, profile), '{:.0f}"')),
+            ("Air-freezing index", "To be confirmed" if (index := _freezing_index(site)) is None
+             else f"{index:,.0f} °F-days"),
             ("Soil bearing", open_cell(CRITERIA) if bearing is None else
              f"{bearing:,.0f} psf, {soil_bearing_basis(model.plan, profile)}"),
             ("Soil class", _soil_class(model, profile)),
@@ -184,8 +190,12 @@ def criteria_open_items(model: ResolvedModel, profile: JurisdictionProfile | Non
     if lacking:
         items.append(OpenItem(f"Design criteria not stated: {', '.join(lacking)}.", "Designer",
                               key=CRITERIA))
-    items.append(OpenItem(f"IRC Table R301.2(1) also asks for {_UNREAD}. They are not stated in "
-                          "this set.", "Designer and building department", key=SITE_TABLE))
+    unread = list(_UNREAD)
+    if _freezing_index(site) is None:
+        unread.insert(2, "air-freezing index")
+    items.append(OpenItem(f"IRC Table R301.2(1) also asks for {', '.join(unread[:-1])} and "
+                          f"{unread[-1]}. They are not stated in this set.",
+                          "Designer and building department", key=SITE_TABLE))
     if model.roofs:
         items.append(OpenItem(
             "Unbalanced and sliding snow are not worked out in this set (ASCE 7-16 Sections 7.6 "

@@ -92,6 +92,22 @@ def test_only_the_jurisdictions_own_columns_print(catlin_model_ro, profile):
     assert "building official's approval first (Minn. R. 1300.0130, subp. 9.B)" in items
 
 
+def test_the_air_freezing_index_prints_what_the_site_states(catlin_model_ro, profile):
+    from dataclasses import replace
+
+    from typehaus.emit.draw.schedules.structural_criteria import criteria_open_items
+
+    plan = catlin_model_ro.plan
+    site = plan.project.site.model_copy(update={"air_freezing_index_f_days": None})
+    bare = replace(catlin_model_ro, plan=plan.model_copy(update={
+        "project": plan.project.model_copy(update={"site": site})}))
+    for model, cell, asked in ((catlin_model_ro, "3,000 °F-days", False),
+                               (bare, "To be confirmed", True)):
+        assert dict(design_criteria_table(model, profile).rows)["Air-freezing index"] == cell
+        items = " ".join(item.text for item in criteria_open_items(model, profile))
+        assert ("air-freezing index" in items) is asked
+
+
 def test_a_late_truss_submittal_cites_the_house_s_own_rule(catlin_model_ro, profile):
     from dataclasses import replace
 
