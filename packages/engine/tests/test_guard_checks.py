@@ -206,6 +206,7 @@ def test_a_four_inch_cable_gap_clears_the_code_and_fails_the_trade_rule():
     assert [f.result for f in findings] == [Result.FAIL]
     assert "4\"" in findings[0].message and "R312.1.3" in findings[0].message
     assert findings[0].severity.value == "warn", "an advisory never blocks the permit gate"
+    assert "tighten the cable spacing" in findings[0].fix_hint
 
 
 def test_a_three_inch_cable_gap_passes():

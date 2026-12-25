@@ -16,8 +16,7 @@ from __future__ import annotations
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import (
     Finding,
-    Result,
-    Severity,
+    defect,
     not_applicable,
     passed,
     unknown,
@@ -68,13 +67,13 @@ def cable_guard_deflection(ctx: CheckContext) -> list[Finding]:
                                "baluster_spacing (the clear gap between cables)",
                                (guard.tag,)))
         elif guard.baluster_spacing.inches > allowed + 1e-9:
-            out.append(Finding(
-                severity=Severity.WARN, check_id=_CHECK_ID, result=Result.FAIL,
-                element_tags=(guard.tag,),
-                message=(f"{guard.tag} spaces its cables {guard.baluster_spacing.inches:.2f}\" "
-                         f"over a {span_ft:.1f}' post span; a tensioned cable deflects about "
-                         f"a quarter of its spacing under load, so trade practice is "
-                         f"{allowed:.2f}\" here even though R312.1.3 reads 4\""),
+            out.append(defect(
+                _CHECK_ID,
+                (f"{guard.tag} spaces its cables {guard.baluster_spacing.inches:.2f}\" "
+                 f"over a {span_ft:.1f}' post span; a tensioned cable deflects about "
+                 f"a quarter of its spacing under load, so trade practice is "
+                 f"{allowed:.2f}\" here even though R312.1.3 reads 4\""),
+                (guard.tag,),
                 fix=(f"tighten the cable spacing to {allowed:.2f}\" or add an intermediate "
                      "post to shorten the unsupported run")))
         else:
