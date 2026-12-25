@@ -182,6 +182,39 @@ def test_only_an_sdc_a_site_earns_the_seismic_statement(category, ectx) -> None:
         assert "SEISMIC, not graded" in notes and "SDC A" not in notes
 
 
+@pytest.mark.parametrize("category", ["B", "D1", None])
+def test_no_lateral_item_is_complete_without_its_seismic_case(category, ectx) -> None:
+    """Wind alone passes no lateral path outside category A; numbers and seals do not move."""
+    from typehaus.engineering import EngineeringResults, Status
+    from typehaus.engineering.fingerprint import fingerprint
+    from typehaus.engineering.seismic import LATERAL_KINDS
+
+    here = EngineeringResults(ectx)
+    there = EngineeringResults(dataclasses.replace(ectx, seismic_design_category=category))
+    seen = {}
+    for kind in (*sorted(LATERAL_KINDS), "deck_post"):
+        for record in (r for r in here.values() if r.kind == kind):
+            assert not any("the seismic case" in text for text in record.missing)
+            other = there[record.item_id]
+            seen.setdefault(kind, set()).add(other.status)
+            if other.status is Status.INCOMPLETE:
+                assert "the seismic case" in other.missing[-1]
+                assert str(category or "no seismic design category") in other.missing[-1]
+                assert other.limit_states == record.limit_states
+                assert fingerprint(other) == fingerprint(record)
+    assert seen["lateral_system"] == seen["base_rotation"] == {Status.INCOMPLETE}
+    assert Status.INCOMPLETE in seen["deck_post"]
+    assert all(Status.OK not in found for kind, found in seen.items() if kind != "deck_post")
+
+
+def test_a_lateral_item_over_on_wind_stays_over() -> None:
+    from typehaus.engineering.item import EngineeringRecord, Status
+    from typehaus.engineering.seismic import with_seismic_case
+
+    over = EngineeringRecord(item_id="deck_tie/D", kind="deck_tie", key="D", status=Status.OVER)
+    assert with_seismic_case(over, "D1") is over
+
+
 def test_the_keys_are_column_bases_plus_the_wall_borne_columns(catlin_cast_ctx, ectx) -> None:
     from typehaus.engineering import keys_of
 
