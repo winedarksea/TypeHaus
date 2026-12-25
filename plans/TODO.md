@@ -319,6 +319,7 @@ review's working files. The approved work is done; these are left.
 - A turn written beside a wall attachment is ignored in silence (`FURN-S-SUITEBATH-MIRROR`). `resolve/placeables.py`. S
 - Base trim follows the bevel where two walls mitre and draws 2" to 5" scraps. `resolve/interior_trim_base.py`. S, low
 - Garage and truss roofs have no reference clip setback; a shed rafter's high end has no seat cut; nails of two hangers that meet in one beam are not graded. S, low
+- An opening detail hatches everything but wood and glass as dark metal, foam and coatings included. `detail_components/opening_unit.py`. S
 - `Material.module_width` is not served, so the editor keeps panel pitches as constants. `ui/src/three/materials.ts`. S
 - Sauna membrane, shower backer, tile and recess sizes are drawn constants with no model field. M, low
 
