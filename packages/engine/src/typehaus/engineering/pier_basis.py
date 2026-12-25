@@ -897,7 +897,7 @@ def _base_moments(ctx: EngineeringContext) -> dict[str, BaseCase]:
     from typehaus.model.elements import Wall
     from typehaus.model.floors import FloorSystem
     from typehaus.model.structure import Beam, Post
-    from typehaus.resolve.assembly_material import assembly_structure_material
+    from typehaus.resolve.assembly_material import structure_is_concrete
     from typehaus.wind_tables import MAX_VERIFIED_CASE_AB
 
     posts = {e.tag: e for e in ctx.plan.all_elements() if isinstance(e, Post)}
@@ -919,8 +919,7 @@ def _base_moments(ctx: EngineeringContext) -> dict[str, BaseCase]:
             continue
         columns = sorted({t for beam in beams for t in beam.bearing_refs or ()
                           if t in posts
-                          and assembly_structure_material(
-                              ctx.plan, posts[t].assembly) == "concrete"})
+                          and structure_is_concrete(ctx.plan, posts[t].assembly)})
         if not columns:
             continue
         if knee_braced(ctx.plan, {*columns, *(b.tag for b in beams), deck.tag}):
@@ -1117,7 +1116,7 @@ def _cast_piers(ctx: EngineeringContext) -> list[_Pier]:
 
     Two gates, and both are load-bearing:
 
-    * **Concrete.** ``assembly_structure_material(plan, post.assembly) == "concrete"`` —
+    * **Concrete.** ``structure_is_concrete(plan, post.assembly)`` —
       verbatim the predicate ``checks/structural/uplift_path.py`` uses, and for the reason
       that ``size="12 round"`` is a SHAPE: a 12" round wood column is a perfectly ordinary
       thing and ACI 318 has nothing to say about it. This module had no material test at
@@ -1147,7 +1146,7 @@ def _cast_piers(ctx: EngineeringContext) -> list[_Pier]:
     bearing record for the same pad would be two authorities on one number.
     """
     from typehaus.model.structure import Footing, FoundationWall, Pad, Post
-    from typehaus.resolve.assembly_material import assembly_structure_material
+    from typehaus.resolve.assembly_material import structure_is_concrete
     from typehaus.resolve.concrete import concrete_spec_for, cover_for, fc_psi
 
     footings = {f.under: f for f in ctx.plan.all_elements()
@@ -1220,7 +1219,7 @@ def _cast_piers(ctx: EngineeringContext) -> list[_Pier]:
     for post in ctx.plan.all_elements():
         if not isinstance(post, Post) or post.height is None:
             continue
-        if assembly_structure_material(ctx.plan, post.assembly) != "concrete":
+        if not structure_is_concrete(ctx.plan, post.assembly):
             continue
         footing = footings.get(post.tag)
         on_pad = post.supported_by in pads if post.supported_by else False
@@ -1230,7 +1229,7 @@ def _cast_piers(ctx: EngineeringContext) -> list[_Pier]:
         on_wall = post.supported_by in walls if post.supported_by else False
         if footing is None and on_wall:
             wall = walls[post.supported_by]
-            if assembly_structure_material(ctx.plan, wall.assembly) == "concrete":
+            if structure_is_concrete(ctx.plan, wall.assembly):
                 footing = footings.get(wall.tag)
             else:
                 on_wall = False

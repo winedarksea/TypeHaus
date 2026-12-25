@@ -32,10 +32,10 @@ def pour_extents_in(ctx: EngineeringContext, wall_tag: str, pier: _Pier
     straight line (W-SG-W1 and W2 are one pour), so a 45 deg spread stops at the END of that
     chain, not at the wall element's own end. Positions are along the first wall's axis."""
     from typehaus.model.elements import Wall
-    from typehaus.resolve.assembly_material import assembly_structure_material
+    from typehaus.resolve.assembly_material import structure_is_concrete
 
     walls = {e.tag: e for e in ctx.plan.all_elements() if isinstance(e, Wall)
-             and assembly_structure_material(ctx.plan, e.assembly) == "concrete"}
+             and structure_is_concrete(ctx.plan, e.assembly)}
     first = walls.get(wall_tag)
     if first is None:
         return None

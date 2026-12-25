@@ -29,8 +29,9 @@ from typehaus.joints.authored import (
 from typehaus.model.enums import ConnectorKind
 from typehaus.model.structure import Beam, Post
 from typehaus.resolve.assembly_material import (
-    assembly_structure_material,
+    is_concrete,
     solid_material_ref,
+    structure_is_concrete,
 )
 from typehaus.resolve.model import ResolvedModel
 
@@ -61,7 +62,7 @@ def bears_on_concrete(model: ResolvedModel, post: Post) -> bool:
     """Is the thing this post declares it stands on a concrete pour?
 
     Asked of the *support*, through the same ``solid_material_ref`` /
-    ``assembly_structure_material`` pair the section hatch and the glTF palette use, so a
+    ``structure_is_concrete`` pair the section hatch and the glTF palette use, so a
     footing filed as concrete on the drawing is concrete here. A support with neither a
     solid nor a wall — catlin's case is ``FS-SG-PORCH``, the porch deck two balcony pillars
     stand on — is framing, and the answer is no.
@@ -71,11 +72,10 @@ def bears_on_concrete(model: ResolvedModel, post: Post) -> bool:
         return False
     for solid in model.solids:
         if solid.tag == support:
-            return solid_material_ref(model.plan, solid) == "concrete"
+            return is_concrete(model.plan, solid_material_ref(model.plan, solid))
     for wall in model.walls:
         if wall.tag == support:
-            return assembly_structure_material(
-                model.plan, getattr(wall, "assembly", None)) == "concrete"
+            return structure_is_concrete(model.plan, getattr(wall, "assembly", None))
     return False
 
 

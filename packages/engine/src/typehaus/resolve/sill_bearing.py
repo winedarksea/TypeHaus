@@ -11,6 +11,7 @@ import math
 from dataclasses import dataclass
 
 from typehaus.hardware.plan_geometry import centerline_endpoints
+from typehaus.resolve.assembly_material import is_concrete
 from typehaus.resolve.model import ResolvedConstructionReturn, ResolvedModel
 from typehaus.resolve.sill_alignment import outward_sign
 
@@ -73,7 +74,7 @@ def sill_bearing(model: ResolvedModel, ret: ResolvedConstructionReturn) -> SillB
     if lower is None or upper is None:
         return None
     core_layer = next((layer for layer in lower.layers
-                       if layer.material_ref == "concrete" and layer.polygon), None)
+                       if is_concrete(model.plan, layer.material_ref) and layer.polygon), None)
     stud_layer = next((layer for layer in upper.layers
                        if layer.function == "structure" and layer.polygon), None)
     if core_layer is None or stud_layer is None:

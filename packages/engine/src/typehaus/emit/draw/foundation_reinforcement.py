@@ -25,7 +25,7 @@ from typehaus.emit.draw.open_items import open_cell
 from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.structural_common import elevation_text, feet_inches, inches_text
 from typehaus.model.rebar import is_reinforced
-from typehaus.resolve.assembly_material import assembly_structure_material
+from typehaus.resolve.assembly_material import structure_is_concrete
 from typehaus.resolve.concrete import concrete_spec_of
 from typehaus.resolve.model import ResolvedModel
 
@@ -192,7 +192,7 @@ def plain_concrete_walls(model: ResolvedModel) -> set[str]:
     """Concrete foundation walls nothing states steel for, curbs whose fiber answers left out."""
     without = set(unreinforced(model)) - set(fiber_only_curbs(model))
     return {w.tag for w in foundation_walls(model) if w.tag in without
-            and assembly_structure_material(model.plan, w.assembly) == "concrete"}
+            and structure_is_concrete(model.plan, w.assembly)}
 
 
 def electrode_footings(model: ResolvedModel) -> list[tuple[str, Any]]:

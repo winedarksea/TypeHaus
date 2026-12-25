@@ -13,6 +13,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Literal
 
+from typehaus.resolve.assembly_material import is_concrete
+
 if TYPE_CHECKING:
     from typehaus.model.floors import Slab
     from typehaus.resolve.model import ResolvedModel
@@ -34,7 +36,7 @@ def has_concrete_layer(plan, assembly_tag: str | None) -> bool:
     if assembly is None:
         return True
     stack = list(assembly.default_lining) + list(assembly.layers)
-    return any(layer.material_ref == "concrete" for layer in stack)
+    return any(is_concrete(plan, layer.material_ref) for layer in stack)
 
 
 def _bbox(points) -> tuple[float, float, float, float]:

@@ -32,7 +32,7 @@ from typehaus.model.enums import ConnectorKind
 from typehaus.model.floors import FloorSystem
 from typehaus.model.structure import Beam, Connector, FoundationWall
 from typehaus.quantities import M_PER_IN
-from typehaus.resolve.assembly_material import assembly_structure_material
+from typehaus.resolve.assembly_material import assembly_structure_material, mineral_body
 from typehaus.resolve.framing.profiles import cross_section
 
 _CID = "structural.deck_ledger"
@@ -46,7 +46,6 @@ _JOIST_SPANS_FT = (6.0, 8.0, 10.0, 12.0, 14.0, 16.0, 18.0)
 LAG_SPACING_IN = (30.0, 23.0, 18.0, 15.0, 13.0, 11.0, 10.0)
 THROUGH_BOLT_SPACING_IN = (36.0, 36.0, 34.0, 29.0, 24.0, 21.0, 19.0)
 _FASTENER_KINDS = (ConnectorKind.ANCHOR_BOLT,)
-_CAST = ("concrete", "cmu", "masonry", "block")
 
 
 def _ledgers(ctx: CheckContext) -> list[Beam]:
@@ -65,8 +64,8 @@ def _treated(ctx: CheckContext, beam: Beam) -> bool:
 
 
 def _cast(ctx: CheckContext, wall: Wall) -> bool:
-    ref = (assembly_structure_material(ctx.plan, wall.assembly) or "").lower()
-    return isinstance(wall, FoundationWall) or any(word in ref for word in _CAST)
+    ref = assembly_structure_material(ctx.plan, wall.assembly)
+    return isinstance(wall, FoundationWall) or mineral_body(ctx.plan, ref) is not None
 
 
 def _face_gap_in(ctx: CheckContext, beam: Beam, wall_tag: str) -> tuple[float, float] | None:

@@ -67,6 +67,10 @@ class Material(HausModel):
     # from substrings in the tag, which cannot tell white brick from red. Recipes are defined
     # once per surface (ui/src/three/materials.ts MASONRY_STYLES, emit/gltf/emitter.py).
     finish: str | None = None
+    # The body this material makes: "concrete" is a pour, "masonry" is laid units (block,
+    # brick, stone). Bearing, sills, anchors and veneer read it, never the tag, so a
+    # house's own mix or brick states it. A finish that only looks like one leaves it unset.
+    mineral_body: Literal["concrete", "masonry"] | None = None
     # The pattern's own parameters, where the look is a product's (``model/surface.py``).
     surface: TileSurface | MasonrySurface | None = None
     # A perforated sheet's published holes: their diameter and the open fraction of the face

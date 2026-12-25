@@ -24,6 +24,7 @@ from typehaus.engineering.retaining_system_body import (
     spliced_walls,
 )
 from typehaus.engineering.soil import CONCRETE_UNIT_WEIGHT_PCF, SOIL_UNIT_WEIGHT_BAND_PCF
+from typehaus.resolve.assembly_material import is_concrete
 from typehaus.resolve.overlay import union_all
 
 _M = 0.3048
@@ -103,5 +104,5 @@ def _cast(ctx, wall) -> bool:  # type: ignore[no-untyped-def]
 
     assembly = ctx.plan.library.resolve_assembly(wall.assembly)
     return assembly is not None and any(
-        layer.function is LayerFunction.STRUCTURE and layer.material_ref == "concrete"
+        layer.function is LayerFunction.STRUCTURE and is_concrete(ctx.plan, layer.material_ref)
         for layer in assembly.layers)

@@ -97,7 +97,7 @@ def _find_foundation_foam_return(model: ResolvedModel, rule: ConstructionRule) \
     """Exterior foundation foam (XPS) turning an L corner for thermal continuity."""
     def predicate(own: Assembly, other: Assembly) -> bool:
         return (
-            _is_concrete(own) and _is_concrete(other)
+            _is_concrete(model.plan, own) and _is_concrete(model.plan, other)
             and bool(_exterior_thermal_layers(own))
         )
 
@@ -119,7 +119,7 @@ def _find_porch_masonry_return(model: ResolvedModel, rule: ConstructionRule) \
         -> Iterator[ResolvedConstructionReturn]:
     """The masonry guard/parapet's structural (CMU) leg returning around its corner."""
     def predicate(own: Assembly, other: Assembly) -> bool:
-        return _is_masonry(own) and _is_masonry(other)
+        return _is_masonry(model.plan, own) and _is_masonry(model.plan, other)
 
     def layer_of(asm: Assembly):
         return next((layer for layer in _stack(asm)
@@ -144,7 +144,7 @@ def _find_sauna_liner_return(model: ResolvedModel, rule: ConstructionRule) \
         return (
             _liner_layer(own) is not None
             and _framed_wood_layer(own) is not None
-            and _is_concrete(other)
+            and _is_concrete(model.plan, other)
         )
 
     def layer_of(asm: Assembly):

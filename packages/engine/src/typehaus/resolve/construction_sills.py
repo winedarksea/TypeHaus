@@ -123,7 +123,7 @@ def _unsplit_framed_on_concrete(model: ResolvedModel, rule: ConstructionRule) \
     flat_plate = cross_section(_SILL_PLATE_MEMBER)
     for lower in model.walls:
         lower_asm = model.plan.library.resolve_assembly(lower.assembly)
-        if lower_asm is None or not _is_concrete(lower_asm):
+        if lower_asm is None or not _is_concrete(model.plan, lower_asm):
             continue
         a0, a1 = lower.axis
         span = length(sub(a1, a0))
@@ -157,7 +157,7 @@ def _unsplit_framed_on_concrete(model: ResolvedModel, rule: ConstructionRule) \
                 upper_asm = model.plan.library.resolve_assembly(upper.assembly)
                 if upper_asm is None or _framed_wood_layer(upper_asm) is None:
                     continue
-                if _is_concrete(upper_asm):  # a concrete tier on concrete is not framed
+                if _is_concrete(model.plan, upper_asm):  # a concrete tier on concrete is not framed
                     continue
                 segment = _stack_overlap(lower, upper, LEAST_PLATE_M)
                 if segment is not None and _bears_on(lower, upper, segment):
@@ -300,7 +300,7 @@ def _framed_on_slab(model: ResolvedModel, rule: ConstructionRule,
     stacked_on_concrete = set()
     for wall in model.walls:
         lower_asm = model.plan.library.resolve_assembly(wall.assembly)
-        if lower_asm is not None and _is_concrete(lower_asm):
+        if lower_asm is not None and _is_concrete(model.plan, lower_asm):
             for other in model.walls:
                 if other is not wall and _stack_overlap(wall, other) is not None:
                     stacked_on_concrete.add(other.tag)
@@ -308,7 +308,7 @@ def _framed_on_slab(model: ResolvedModel, rule: ConstructionRule,
         if wall.tag in stacked_on_concrete or wall.is_foundation:
             continue
         asm = model.plan.library.resolve_assembly(wall.assembly)
-        if asm is None or _is_concrete(asm):
+        if asm is None or _is_concrete(model.plan, asm):
             continue
         bearing = _framed_wood_layer(asm)
         if bearing is None:
@@ -386,7 +386,7 @@ def _is_concrete_ref(model: ResolvedModel, assembly: str | None) -> bool:
     if assembly is None:
         return False
     asm = model.plan.library.resolve_assembly(assembly)
-    return asm is not None and _is_concrete(asm)
+    return asm is not None and _is_concrete(model.plan, asm)
 
 
 # The plate a joisted deck lands on where it bears on concrete. Laid *flat* — its bearing

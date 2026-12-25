@@ -12,6 +12,8 @@ duplicating the index rule is how the .glb and the IFC would drift.
 
 from __future__ import annotations
 
+from typing import Literal
+
 
 def assembly_structure_material(plan, assembly_tag: str | None) -> str | None:
     """The material ref of ``assembly_tag``'s STRUCTURE layer (first layer when none is
@@ -57,14 +59,33 @@ def solid_material_ref(plan, solid) -> str:
     return "concrete"
 
 
+def mineral_body(plan, material_ref: str | None) -> Literal["concrete", "masonry"] | None:
+    """The pour or masonry a material is (``Material.mineral_body``), ``None`` for neither.
+
+    ``concrete`` is also what a pour with no material of its own defaults to, so the bare ref
+    reads as a pour whether or not the house's catalog carries the row."""
+    if material_ref == "concrete":
+        return "concrete"
+    material = plan.library.material(material_ref) if material_ref else None
+    return material.mineral_body if material is not None else None
+
+
+def is_concrete(plan, material_ref: str | None) -> bool:
+    return mineral_body(plan, material_ref) == "concrete"
+
+
+def structure_is_concrete(plan, assembly_tag: str | None) -> bool:
+    """Is the assembly's STRUCTURE layer a pour: a cast column, wall or beam?"""
+    return is_concrete(plan, assembly_structure_material(plan, assembly_tag))
+
+
 def is_cast_beam(plan, element) -> bool:
     """A ``Beam`` poured in concrete — a grade beam or strut, not framing.
 
     Read off the assembly's STRUCTURE material, the same reduction that makes a sonotube
     ``Post`` a pour, so every consumer agrees on which beams are cast."""
     return (getattr(element, "element_kind", None) == "Beam"
-            and assembly_structure_material(plan, getattr(element, "assembly", None))
-            == "concrete")
+            and structure_is_concrete(plan, getattr(element, "assembly", None)))
 
 
 def is_flatwork(plan, element) -> bool:

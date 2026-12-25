@@ -15,6 +15,7 @@ MATERIALS: tuple[Material, ...] = (
         hatch="concrete",
         color="#a9a9a9",
         finish="cast-concrete",
+        mineral_body="concrete",
         source=f"{_UAF}: 'Concrete, 1:2:4 mix' 3.2 perm-in (1.25 perm at 4\")",
     ),
     Material(
@@ -33,6 +34,7 @@ MATERIALS: tuple[Material, ...] = (
         hatch="concrete",
         color="#b8b3ab",
         finish="cmu",
+        mineral_body="masonry",
         source="grouted 8 in. concrete masonry unit wythe; concrete masonry ~2-3 perm-in",
     ),
     Material(
@@ -54,6 +56,7 @@ MATERIALS: tuple[Material, ...] = (
         hatch="concrete",
         color="#a8a49c",
         finish="cmu",
+        mineral_body="masonry",
         source="dry-stacked segmental retaining-wall (SRW) unit, no mortar",
     ),
 )

@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from typehaus.model.assembly import Assembly
 from typehaus.model.enums import ControlLayer, LayerFunction
+from typehaus.resolve.assembly_material import is_concrete
 
 
 # --- assembly characterisation ------------------------------------------------
@@ -19,18 +20,18 @@ def _stack(asm: Assembly) -> list:
     return list(asm.default_lining) + list(asm.layers)
 
 
-def _is_concrete(asm: Assembly) -> bool:
-    return any(layer.material_ref == "concrete" for layer in _stack(asm))
+def _is_concrete(plan, asm: Assembly) -> bool:
+    return any(is_concrete(plan, layer.material_ref) for layer in _stack(asm))
 
 
-def _is_masonry(asm: Assembly) -> bool:
+def _is_masonry(plan, asm: Assembly) -> bool:
     """A true CMU/brick masonry wall — a unit-masonry layer that is not a concrete core.
 
     Excludes ICF (a concrete core that happens to carry a ``MasonrySpec`` for its unit
     take-off): that is a concrete foundation stem, billed by the foam return, not the
     masonry guard's corner return.
     """
-    return any(layer.masonry is not None and layer.material_ref != "concrete"
+    return any(layer.masonry is not None and not is_concrete(plan, layer.material_ref)
                for layer in _stack(asm))
 
 

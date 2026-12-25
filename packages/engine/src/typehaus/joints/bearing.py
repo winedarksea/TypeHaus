@@ -160,7 +160,7 @@ def _support(model: ResolvedModel, tag: str, fallback_half_width_m: float):
 
 def _wall_concrete(model: ResolvedModel, wall) -> bool:
     asm = model.plan.library.resolve_assembly(wall.assembly) if wall.assembly else None
-    return asm is not None and is_concrete_assembly(asm)
+    return asm is not None and is_concrete_assembly(model.plan, asm)
 
 
 def _wall_treated(model: ResolvedModel, wall) -> bool:

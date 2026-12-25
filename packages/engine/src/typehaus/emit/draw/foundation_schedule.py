@@ -61,7 +61,7 @@ from typehaus.emit.draw.structural_common import (
 from typehaus.model.assembly import Layer
 from typehaus.model.enums import ControlLayer, LayerFunction
 from typehaus.quantities import M_PER_IN
-from typehaus.resolve.assembly_material import assembly_structure_material
+from typehaus.resolve.assembly_material import structure_is_concrete
 from typehaus.resolve.concrete import concrete_spec_of
 from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.model import ResolvedModel, ResolvedSolid, ResolvedWall
@@ -173,7 +173,7 @@ def _structural_thickness_m(wall: ResolvedWall) -> float:
 
 
 def is_cast(model: ResolvedModel, wall: ResolvedWall) -> bool:
-    return assembly_structure_material(model.plan, wall.assembly) == "concrete"
+    return structure_is_concrete(model.plan, wall.assembly)
 
 
 def _purpose(layer: Layer) -> str:
