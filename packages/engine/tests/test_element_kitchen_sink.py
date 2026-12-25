@@ -156,6 +156,9 @@ def test_a_grid_axis_is_reported_as_drawn_by_nothing() -> None:
     [found] = [f for f in _report().findings if f.check_id == "advisory.grid_axis_not_drawn"]
     assert found.result is Result.ADVISORY and found.element_tags == ("GA-1",)
     assert "ZQ7" in found.message
+    bare = resolved(box_plan(box_roof()))
+    [none] = [f for f in run_from_model(bare, []).findings if f.check_id == found.check_id]
+    assert none.result is Result.NOT_APPLICABLE
 
 
 def test_a_roof_framing_standard_picks_the_outlooker_stock() -> None:

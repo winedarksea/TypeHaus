@@ -30,7 +30,7 @@ _GRID_CID = "advisory.grid_axis_not_drawn"
 
 @check(Tier.ADVISORY, _GRID_CID)
 def grid_axis_not_drawn(ctx: CheckContext) -> list[Finding]:
-    axes = ctx.model.plan.elements_of_kind("GridAxis")
+    axes = list(ctx.model.plan.elements_of_kind("GridAxis"))
     if not axes:
         return [not_applicable(_GRID_CID, "no grid line is authored")]
     return [recommendation(
