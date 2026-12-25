@@ -83,9 +83,8 @@ FREE_HEAD_K = 2.0
 
 #: The deliverable of the retired deferral, kept (plan rule 12): what is still a seal's.
 _NOT_GRADED = (
-    "NOT GRADED — what the retired deferral asked for and this record does not compute: the "
-    "FASTENER schedule is the connector's own (the nails of the HETA20Z row it quotes, "
-    "`AN-SG-HETA-TRIM`), and the strap pair's rotational stiffness is bounded as negligible "
+    "NOT GRADED: the FASTENER schedule is the connector's own (the nails of the published row "
+    "it quotes), and the strap pair's rotational stiffness is bounded as negligible "
     "against the column's own, so the head is the free head this analysis assumes. Wood "
     "crushing on the pack (NDS F_c-perp) belongs to the beam, not to this joint.")
 #: The design method of each row, declared (review B-11): the connector rows are ASD against
@@ -344,7 +343,8 @@ def _shear_state(pier: Any, fc: float, wind: float, guard: float, states: list[L
     if pier.base_shear is not None and guard == 0.0:
         base_wind = max(base_wind, pier.base_shear[0])
     v_u = max(base_wind * wind_factor, guard * guard_factor)
-    b_w, d = _shear_section(pier)
+    cage = cage_for(pier)
+    b_w, d = _shear_section(pier, cage)
     root = math.sqrt(fc)
     v_c = 2.0 * root * b_w * d
     inputs.append(Quantity("shear_u", v_u, "lb", 1.0))
@@ -356,7 +356,6 @@ def _shear_state(pier: Any, fc: float, wind: float, guard: float, states: list[L
         combination=W.STRENGTH_LATERAL[0], combination_factors=W.STRENGTH_LATERAL[1],
         working=W.shear(v_u, base_wind, wind_factor, guard, guard_factor, b_w, d, fc,
                         PHI_SHEAR_TORSION)))
-    cage = cage_for(pier)
     if cage is None:
         missing.append(f"a tied cage on {pier.tag} (Post.reinforcement) for A_v,min")
         return
@@ -372,11 +371,13 @@ def _shear_state(pier: Any, fc: float, wind: float, guard: float, states: list[L
                            _BAR[cage.tie_bar][0], fc, REINFORCEMENT_FY_PSI)))
 
 
-def _shear_section(pier: Any) -> tuple[float, float]:
+def _shear_section(pier: Any, cage: Any) -> tuple[float, float]:
+    """``(b_w, d)`` in inches. With no readable cage (INCOMPLETE below), #3 ties and #5 bars."""
     if pier.round_section:
         return pier.diameter_in, 0.8 * pier.diameter_in
     cover = pier.specified_cover_in if pier.specified_cover_in is not None else 1.5
-    return pier.diameter_in, pier.diameter_in - cover - 0.375 - 0.3125
+    tie, bar = (cage.tie_diameter_in, cage.bar_diameter_in) if cage else (0.375, 0.625)
+    return pier.diameter_in, pier.diameter_in - cover - tie - bar / 2.0
 
 
 def _frames(ctx: EngineeringContext, pier: Any) -> list[BeamFrame]:

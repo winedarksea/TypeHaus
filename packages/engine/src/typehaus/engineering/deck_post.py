@@ -966,7 +966,7 @@ def _moment_column(pier: _Pier, area: float, ratio: float, shape: str, demand: f
                    working=_lap_steps(cage, fc_psi, pier, lap, lap_available, lap_simplified,
                                       projection is not None)),
         # A dowel into a WALL develops in the stem, and `column_support/<wall>` grades that one
-        # state for all four columns; it is not printed twice (review B-08).
+        # state for every column on it; it is not printed twice (review B-08).
         *((anchorage,) if (pier.base_kind != "wall"
                            and (anchorage := _dowel_anchorage(pier, cage, fc_psi))) else ()),
     )
@@ -1004,15 +1004,12 @@ def _moment_column(pier: _Pier, area: float, ratio: float, shape: str, demand: f
         f"{ASD_WIND_FACTOR:.1f} in — and is divided back out to ASCE 7-16 §2.3.1's 1.0W: "
         f"{pier.wind_base_moment_lb_ft:,.0f} -> {wind_mu:,.0f} lb-ft. The guard's 200 lb is "
         f"a SERVICE concentrated load and takes {GUARD_LOAD_FACTOR:.1f}L: "
-        f"{pier.guard_base_moment_lb_ft:,.0f} -> {guard_mu:,.0f} lb-ft. Until 2026-09-11 "
-        f"both were compared at working stress against phi*Mn, which mixed two bases inside "
-        f"one P-M point; no column was re-sized by the correction.",
+        f"{pier.guard_base_moment_lb_ft:,.0f} -> {guard_mu:,.0f} lb-ft.",
         "LOAD COMBINATIONS: " + "; ".join(
             f"{case.label} -> Pu {case.axial_lb:,.0f} lb, Mu {mu:,.0f} lb-ft, phi*Mn "
             f"{case_phi_mn:,.0f} lb-ft, d/c {mu / case_phi_mn:.2f}"
             for case, mu, case_phi_mn, _phi, _delta, _sec, _sw in envelope) + ". "
-        f"{worst_case.label} governs. Until 2026-09-18 only 1.2D + 1.6L's axial was used, "
-        f"which credited this column with compression the governing case does not have.",
+        f"{worst_case.label} governs.",
         f"BENDING GOVERNS, and {which} governs the bending: {governing:,.0f} lb-ft against "
         f"phi*Mn {phi_mn:,.0f} lb-ft at this column's own axial load, d/c "
         f"{governing / phi_mn:.2f} before magnification and "
@@ -1028,7 +1025,7 @@ def _moment_column(pier: _Pier, area: float, ratio: float, shape: str, demand: f
         f"{'wall' if pier.shared_wall_footing else 'footing'} pour below and lapped into "
         f"the column's own cage. psi_e is 1.0 for GALVANIZED bar "
         f"(ACI 318-19 §25.4.2.5); it is epoxy coating that takes 1.2-1.5, and reading the "
-        f"epoxy row for a galvanized bar would lengthen every lap in this house by half.",
+        f"epoxy row for a galvanized bar would lengthen every lap by half.",
         (f"LOADS: this column carries its beam's STATICS reaction, not an equal split of the "
          f"strip (`balcony_loads`): deck dead {pier.deck_dead_effective_lb:,.0f} lb and live "
          f"{pier.deck_live_effective_lb:,.0f} lb, plus the planter's {pier.planter_lb:,.0f} lb of "
@@ -1038,7 +1035,7 @@ def _moment_column(pier: _Pier, area: float, ratio: float, shape: str, demand: f
          f"§4.3.3)."
          if pier.deck_dead_lb is not None else ""),
         ("DOWEL DEVELOPMENT into the wall is graded once, as `column_support/<wall>`'s "
-         "\"dowel development into the stem\" for all four columns, not repeated here."
+         "\"dowel development into the stem\", not repeated here."
          if pier.base_kind == "wall" else ""),
         (f"f'c IS THE {pier.specified_fc_psi:,.0f} psi THIS POUR SPECIFIES, read from the "
          f"``ConcreteSpec`` on its assembly. Every state above is computed on it, so this "

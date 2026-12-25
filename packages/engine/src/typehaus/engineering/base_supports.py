@@ -157,12 +157,13 @@ class PoleBase:
         "relationship is a LINEAR SECANT; a real p-y curve is stiffer at small load and "
         "softer near capacity, and a measured profile is what replaces it. (3) THE COUPLING: "
         "a flexible base makes these columns less rigid, so under the IBC §1604.4 "
-        "relative-rigidity split they would take LESS of the canopy's shear — conservative "
-        "for the column, UNCONSERVATIVE for W-BW-SCREEN and the deck, which `lateral_system` "
-        "grades at the share a rigid base assigned them. The split is deliberately not "
-        "re-run here. (4) §6.6.4.6.2's storey sum (a column magnified alone, as deck_post "
-        "does, is conservative for the weakest one), the sustained modulus under creep, "
-        "beta_ds (taken as deck_post's beta_dns, conservative for wind) and group effect.")
+        "relative-rigidity split they would take LESS of the shear they share — conservative "
+        "for the column, UNCONSERVATIVE for the other lines and the deck, which "
+        "`lateral_system` grades at the share a rigid base assigned them. The split is "
+        "deliberately not re-run here. (4) §6.6.4.6.2's storey sum (a column "
+        "magnified alone, as deck_post does, is conservative for the weakest one), the "
+        "sustained modulus under creep, beta_ds (taken as deck_post's beta_dns, conservative "
+        "for wind) and group effect.")
 
     def evidence(self, ctx: EngineeringContext, delta_in: float | None, column: _Column,
                  label: str) -> str:

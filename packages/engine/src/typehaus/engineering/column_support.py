@@ -314,6 +314,36 @@ def _column_states(ctx: EngineeringContext, pier: _Pier, wall_tag: str,
     return states
 
 
+#: Printed where a deck hangs off the wall and takes the soil's prop (`_porch_strut_rows`).
+_LATERAL_PATH = (
+    "WHAT CARRIES THE LATERAL LOAD: wind across the wall pushes every column, and any facing "
+    "stem that carries the deck's other end, the same way, so the floor between cannot prop one "
+    "against the other. The load goes to the ground through the stem as a cantilever from its "
+    "footing (the \"stem as a cantilever\" row: each column's M + V H over its spread, plus the "
+    "retained soil's PROPPED at-rest moment, against the wall's own bars), and the footing "
+    "takes the base shear. The soil is propped because it pushes the facing stems toward each "
+    "other, so the floor spanning between them takes each one's top reaction against the "
+    "other's: Table R404.1.2(8)'s standard top-support assumption. THE SOIL'S PROP IS "
+    "COMPRESSION: the stem presses on its ledger, the ledger on the joist ends, and the joists "
+    "carry it across as struts (the \"soil prop, joist end bearing\" row: direct bearing on the "
+    "ledger face, Fc-perp, the joist's buckling E_min' reported). The ledger's anchors, the "
+    "joist hangers and the plank carry NONE of it: the anchors keep the gravity shear the "
+    "deck-ledger check grades and would see tension only if the soil's thrust reversed. That "
+    "needs the floor framed before backfill and the two sides backfilled together: a one-sided "
+    "stage would load the far stem through the strut. No column prop rides it.")
+
+
+def _footprint_notes(piers: list[_Pier], stem_in: float | None) -> tuple[str, ...]:
+    """Only where a column is as wide as its stem: the row then reads 1.000, with no margin."""
+    flush = [p for p in piers if stem_in is not None and abs(p.diameter_in - stem_in) < 0.05]
+    if not flush:
+        return ()
+    return (f"FOOTPRINT: the {flush[0].diameter_in:g}\" column is flush with both faces of the "
+            f"{stem_in:g}\" stem ({', '.join(p.tag for p in flush)}), so the row reads 1.000 and "
+            f"allows no placement tolerance: a detailing row, not a margin. A column set "
+            f"off-centre overhangs a face by the offset, and none is accepted.",)
+
+
 def _one(ctx: EngineeringContext, wall_tag: str, piers: list[_Pier]) -> EngineeringRecord:
     missing: list[str] = []
     inputs: list[Quantity] = []
@@ -349,38 +379,16 @@ def _one(ctx: EngineeringContext, wall_tag: str, piers: list[_Pier]) -> Engineer
         "(ACI's intentional 1/4-in. amplitude); otherwise "
         "0.6λ. The couple's dowel tension is deducted from Avf, and no clamping from the "
         "axial load is credited.",
-        "THE STEM (review B-05 / D-R3, verifier 2026-11-23). Below the dowels the head moment "
-        "AND its shear's lever (M_u + V_u x over the embedment) are taken down the wall in "
-        "plain concrete over the column's width plus a 45 deg spread, stopped at the pour's ends "
-        "(W-SG-W1/W2 are one pour; the rear column stands 23\" from the north end). The "
-        "dowels, developed over the authored embedment, reinforce the head.",
-        "WHAT CARRIES THE E-W LATERAL: under E-W wind all four columns push BOTH stems the same "
-        "way, so the porch diaphragm cannot prop each stem against the other. The load goes to "
-        "the ground through the stems as cantilevers from their footings (the "
-        "\"stem as a cantilever\" row: each column's M + V H over its spread, plus the retained "
-        "soil's PROPPED at-rest moment, against the wall's own bars), and the footings take the "
-        "base shear (the court's sliding cases now read the balcony's E-W wind, 1,348 lb ASD, "
-        "live). The soil is propped because it pushes INWARD on both stems, opposite ways, so "
-        "the porch floor spanning between them takes each stem's top reaction against the "
-        "other's: that is Table R404.1.2(8)'s standard top-support assumption. THE SOIL'S PROP "
-        "IS COMPRESSION: each stem presses on its ledger, the ledger on the joist ends, and the "
-        "joists carry it across the porch as struts to the other ledger and stem (the "
-        "\"soil prop, joist end bearing\" row: direct bearing on the ledger face, Fc-perp, the "
-        "joist's buckling E_min' reported). The ledger's Titen HD anchors, the LUS210SS "
-        "fasteners and the plank carry NONE of it: the anchors keep the gravity shear the "
-        "Simpson letter L-A-THDSSLDGR23 grades (the deck-ledger anchor check) and would see "
-        "tension only if the soil's thrust reversed. That needs the porch framed before "
-        "backfill and "
-        "the two sides backfilled together (`AN-SG-BACKFILL` (b), L1's sequence): a one-sided "
-        "stage would load the far stem through the strut. No column prop rides it. A drawing "
-        "note, `AN-SG-LEDGER-DOWELS`, keeps the ledger's Titen HD anchors off the dowels.",
-        "FOOTPRINT: the 12\" round is flush with both faces of the 12\" stem, so the row reads "
-        "1.000 and allows no placement tolerance — a detailing row, not a margin. The column "
-        "form is set from the stem's own face lines (`AN-SG-PLACEMENTS`); a round set off-centre "
-        "overhangs a face by the offset, and none is accepted.",
+        "THE STEM. Below the dowels the head moment AND its shear's lever (M_u + V_u x over the "
+        "embedment) are taken down the wall in plain concrete over the column's width plus a "
+        "45 deg spread, stopped at the pour's ends"
+        + "".join(f"; {tag} stands {min(ends):.0f}\" from one" for tag, ends in extents.items())
+        + ". The dowels, developed over the authored embedment, reinforce the head.",
+        *((_LATERAL_PATH,) if any("soil prop" in s.name for s in states) else ()),
+        *_footprint_notes(piers, 2.0 * clear if clear is not None else None),
         "FOOTING under the column point, and the joint's torsion: the footing row above is "
         "the increment the column adds; the torque through the joint is `column_head_joint`'s "
-        "(about 3% of the cracking threshold) and rides the same shear-friction dowels.",
+        "and rides the same shear-friction dowels.",
     )
     over = any(not state.ok for state in states)
     status = Status.INCOMPLETE if missing else (Status.OVER if over else Status.OK)

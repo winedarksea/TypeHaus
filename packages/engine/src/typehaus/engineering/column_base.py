@@ -426,8 +426,8 @@ def _one(ctx: EngineeringContext, pier: _Pier) -> EngineeringRecord:
          if pole_basis is not None else
          "IBC §1806.3.4's doubling is NOT claimed wherever it would change the verdict. A "
          "1/2\" lateral motion at the ground surface is the price of it, and whether that "
-         "harms a canopy header and the standoff shims under it is a judgement about the "
-         "structure rather than a soil property."),
+         "harms what the column carries is a judgement about the structure rather than a "
+         "soil property."),
     ))
 
     if missing:

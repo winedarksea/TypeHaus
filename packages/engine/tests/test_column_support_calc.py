@@ -140,7 +140,7 @@ def test_each_stem_is_a_cantilever_under_e_w_wind_plus_the_retained_soil(results
         assert "cannot prop one against the other" in state.citation
         assert "PROPPED retained soil 1.6 x 60" in state.citation
         notes = " ".join(record.notes)
-        assert "WHAT CARRIES THE E-W LATERAL" in notes
+        assert "WHAT CARRIES THE LATERAL LOAD" in notes
         assert any("0.92" in basis.statement for basis in record.bases)  # owner acceptance
 
 

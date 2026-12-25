@@ -176,6 +176,18 @@ def _frame(start=(-43.0, 0.0), length=43.0, width=3.0):
     return BeamFrame(tag="BM", origin=start, u=(1.0, 0.0), length_in=length, width_in=width)
 
 
+def test_a_square_columns_depth_reads_its_own_bars():
+    """By hand, 12" less 2" cover, a #4 tie and half a #6: 12 - 2 - 0.5 - 0.375 = 9.125"."""
+    from types import SimpleNamespace
+
+    from typehaus.engineering.column_head_joint import _shear_section
+    from typehaus.engineering.deck_post import parse_cage
+
+    pier = SimpleNamespace(round_section=False, diameter_in=12.0, specified_cover_in=2.0)
+    cage = parse_cage('(4) #6 vertical, #4 ties @ 10" o.c.')
+    assert _shear_section(pier, cage) == pytest.approx((12.0, 9.125))
+
+
 def test_a_centred_square_plate_confines_at_2_42():
     assert confinement_ratio(_frame(start=(-20.0, 0.0), length=40.0), (0.0, 0.0), 3.5, 3.5,
                              6.0) == pytest.approx(2.4244, abs=1e-4)

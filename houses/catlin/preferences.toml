@@ -264,6 +264,23 @@ reopens_if = """the maker publishing a wet row, or a part's service condition au
 reference = "owner decision 17 (landing tie wet throughout); canopy exposure rule"
 
 [[stated_basis]]
+applies_to = ["column_support"]
+subject = "how the porch walls and their ledgers are built"
+statement = """W-SG-W1 and W-SG-E1 are backfilled together and only with the porch framed \
+  (`AN-SG-BACKFILL` (b)). The column forms are set from the stems' own face lines \
+  (`AN-SG-PLACEMENTS`). The ledgers' Titen HD anchors are kept off the dowels \
+  (`AN-SG-LEDGER-DOWELS`) and carry the gravity shear of Simpson letter L-A-THDSSLDGR23; the \
+  joists hang in LUS210SS."""
+reopens_if = "any of the three drawing notes changing"
+reference = "drawing notes AN-SG-BACKFILL, AN-SG-PLACEMENTS, AN-SG-LEDGER-DOWELS"
+
+[[stated_basis]]
+applies_to = ["column_head_joint"]
+subject = "head strap nailing"
+statement = "The balcony heads' HETA20Z straps are trimmed and nailed to `AN-SG-HETA-TRIM`."
+reference = "drawing note AN-SG-HETA-TRIM"
+
+[[stated_basis]]
 applies_to = ["retaining_system"]
 subject = "backfill sequence the court and the soil's strut rely on"
 statement = """(a) W-SG-W2, W-SG-S and W-SG-E2 are backfilled together, one 8 in lift at a time \
