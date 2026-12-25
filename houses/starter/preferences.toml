@@ -37,6 +37,11 @@ max_undrawn_deck_hole_in = 4.0
 # target, not UTILITY's 500 lx.
 "RM-Basement" = 200
 
+# What this house holds itself to beyond the code.
+[standards]
+garage_heat_alarm = true
+fortified_roof = true
+
 [checks]
 suppress = [
   # The template ships a placeholder parcel (site.py `parcel_basis="placeholder"`): there is
@@ -44,6 +49,11 @@ suppress = [
   # deletes this line. Nothing else is suppressed; `haus check --no-suppress` shows this alone.
   "code.site_parcel_is_surveyed",
 ]
+
+# Off this house's permit gate until somebody else's figure is in hand; still in `haus check`.
+# Delete the line when it is.
+[checks.staged]
+"electrical.panel_sccr" = "408.6 needs the utility's available fault current and the panel's marked rating"
 
 [acoustics]
 # advisory.acoustic_adjacency: a doorless wall between a bedroom and a noisy room or another

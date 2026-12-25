@@ -60,7 +60,7 @@ def build_context_from_model(
     """Compose checks and engineering over the caller's resolved snapshot, without resolving."""
     prefs = preferences or (load_preferences(house_dir) if house_dir else Preferences())
     jurisdiction = resolve_profile(prefs, profile)
-    if jurisdiction is prefs.place:
+    if prefs.place is not None and jurisdiction.name == prefs.place.name:
         _refuse_unknown_checks(jurisdiction)
     # The site's soil report wins over the jurisdiction's regional presumption.
     engineering, register = build_engineering(

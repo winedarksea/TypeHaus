@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
+from typehaus.checks.soil import governing_frost_depth_in
 from typehaus.emit.draw.elevation_annotate import grade_datum
 from typehaus.emit.draw.foundation_court_notes import court_notes
 from typehaus.emit.draw.foundation_frost_notes import frost_notes
@@ -58,13 +59,14 @@ _TIGHT_EXHAUST_M = 12 * 0.0254
 
 def foundation_general_notes(model: ResolvedModel,
                              profile: JurisdictionProfile | None = None) -> list[str]:
-    """The numbered notes: the frost depth is the jurisdiction's the cover sheet names."""
+    """The numbered notes: the frost depth is the one the cover sheet names."""
     marks = foundation_marks(model)
     notes = [_datum_note(model)]
-    if profile is not None and profile.frost_depth_in is not None:
-        notes.append(f"Bear every footing at least {profile.frost_depth_in:.0f}\" below the lowest "
+    frost_in = governing_frost_depth_in(model.plan, profile)
+    if profile is not None and frost_in is not None:
+        notes.append(f"Bear every footing at least {frost_in:.0f}\" below the lowest "
                      f"adjacent finished grade (IRC R403.1.4.1, {profile.edition}).")
-        notes.extend(frost_notes(model, profile.frost_depth_in, marks)[0])
+        notes.extend(frost_notes(model, frost_in, marks)[0])
     if steps := footing_steps(model):
         corner = corner_words(model, [at for *_solids, at in steps])
         notes.append("Step footings where the plan shows a step, at the distance given there from "

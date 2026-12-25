@@ -9,6 +9,7 @@ from __future__ import annotations
 import traceback
 from enum import Enum
 from pathlib import Path
+from typing import NamedTuple
 
 from pydantic import BaseModel, ConfigDict
 
@@ -238,3 +239,25 @@ def fold_results(matched: list[Finding]) -> tuple[Result, str]:
     if len(na) == len(matched):
         return Result.NOT_APPLICABLE, na[0].message
     return Result.PASS, f"{len(matched)} evaluated result(s) pass"
+
+
+class SetAsideFold(NamedTuple):
+    result: Result
+    detail: str
+    #: How many failing or unknown findings the house suppresses.
+    set_aside: int
+    #: Nothing else holds the line open: it reads UNKNOWN and does not gate.
+    only_set_aside: bool
+
+
+def fold_set_aside(matched: list[Finding], suppressed: list[Finding]) -> SetAsideFold:
+    """:func:`fold_results`, never answered while the house suppresses a FAIL or UNKNOWN."""
+    result, detail = fold_results(matched)
+    held = [f for f in suppressed if f.result not in GATE_OK]
+    if not held:
+        return SetAsideFold(result, detail, 0, False)
+    count = f"{len(held)} finding{'' if len(held) == 1 else 's'} set aside by the house"
+    if matched and result not in GATE_OK:
+        return SetAsideFold(result, f"{detail} (and {count})", len(held), False)
+    return SetAsideFold(Result.UNKNOWN, f"{count} ([checks] suppress): {held[0].message}",
+                        len(held), True)

@@ -32,6 +32,7 @@ from __future__ import annotations
 import math
 
 from typehaus.model.enums import BackupTier
+from typehaus.preferences import Preferences
 from typehaus.resolve.model import ResolvedModel
 from typehaus.takeoff.data import poe_watts_by_tag
 from typehaus.takeoff.electrical import (
@@ -53,7 +54,8 @@ DEPTH_OF_DISCHARGE = 0.90
 # sees a normal-incidence noon, and MN's strong-sun days in the season that matters for an
 # outage are short and cold. PVWatts-class annual averages for MN run ~3.5 kWh/kW/day for
 # a south-facing array; 3.0 is that number haircut for the E/W split. Estimate, not a
-# production model — no shading, soiling, snow, or hourly curve is modeled.
+# production model — no shading, soiling, snow, or hourly curve is modeled. A house elsewhere
+# states its own: ``[mep] pv_strong_day_kwh_per_kw`` / ``pv_december_day_kwh_per_kw``.
 STRONG_DAY_KWH_PER_KW = 3.0
 # The same strong day in December: PVWatts-class MN December yield is ~1.5-2 kWh/kW/day
 # south-facing, and a low-pitch E/W split loses more of it than of the summer figure. A
@@ -243,15 +245,15 @@ def _cycle(array_kw: float, kwh_per_kw: float, usable_kwh: float,
 
 def backup_runtime_summary(
     model: ResolvedModel,
+    preferences: Preferences | None = None,
     *,
     depth_of_discharge: float = DEPTH_OF_DISCHARGE,
-    strong_day_kwh_per_kw: float = STRONG_DAY_KWH_PER_KW,
-    winter_strong_day_kwh_per_kw: float = WINTER_STRONG_DAY_KWH_PER_KW,
 ) -> dict[str, object]:
     """Peak, autonomy, the two 48 h cycles and the darkness bridge for the backup microgrid.
 
     Returns ``{"modeled": False}`` when no ESS is placed and nothing is tiered, so every
-    consumer can skip the block rather than print zeros.
+    consumer can skip the block rather than print zeros. The solar yields are the house's
+    ``[mep]`` figures; without them the verdict says it stands on the engine's default.
     """
     placed = backup_equipment(model)
     tiers = {
@@ -313,8 +315,13 @@ def backup_runtime_summary(
     }
 
     array_kw = round(sum(panel.watts for panel in model.solar_panels) / 1000.0, 3)
-    cycle = _cycle(array_kw, strong_day_kwh_per_kw, usable_kwh, always_w, surplus_w)
-    winter = _cycle(array_kw, winter_strong_day_kwh_per_kw, usable_kwh, always_w, surplus_w)
+    stated = ((preferences.mep.pv_strong_day_kwh_per_kw,
+               preferences.mep.pv_december_day_kwh_per_kw) if preferences else (None, None))
+    summer_yield, winter_yield = (
+        default if value is None else value for value, default in
+        zip(stated, (STRONG_DAY_KWH_PER_KW, WINTER_STRONG_DAY_KWH_PER_KW), strict=True))
+    cycle = _cycle(array_kw, summer_yield, usable_kwh, always_w, surplus_w)
+    winter = _cycle(array_kw, winter_yield, usable_kwh, always_w, surplus_w)
 
     night_h = longest_night_hours(model.plan.project.site.lat)
     bridge_h = _HOURS_PER_DAY + night_h
@@ -332,6 +339,10 @@ def backup_runtime_summary(
     complete = (bool(tiers["always_on"]["complete"]) and bool(tiers["surplus"]["complete"])
                 and not undeclared_batteries and inverter_kw is not None
                 and not conversion["unknown"])
+    verdict = _verdict(complete, peak, autonomy, cycle, winter, bridge)
+    if array_kw and None in stated:
+        verdict += (f"; on a default solar yield, {summer_yield:g} kWh per kW on a strong summer "
+                    f"day and {winter_yield:g} in December, not this site's own")
     return {
         "modeled": True,
         "estimate": True,
@@ -347,7 +358,7 @@ def backup_runtime_summary(
         "cycle_48h": cycle,
         "cycle_48h_winter": winter,
         "darkness_bridge": bridge,
-        "verdict": _verdict(complete, peak, autonomy, cycle, winter, bridge),
+        "verdict": verdict,
     }
 
 

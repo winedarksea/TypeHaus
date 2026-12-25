@@ -14,6 +14,7 @@ from typing import Any
 from typehaus.preferences.jurisdiction_file import house_profile
 from typehaus.preferences.model import (
     FramingPreferences,
+    HouseStandards,
     MepPreferences,
     PlumbingPreferences,
     Preferences,
@@ -26,11 +27,12 @@ from typehaus.preferences.settings_file import SettingsFile
 
 _FILE = SettingsFile("preferences.toml")
 #: ``Preferences`` fields that are not ``[envelope]`` keys.
-_NOT_ENVELOPE = {"framing", "plumbing", "mep", "structural", "underlays", "print_options",
-                 "suppressed", "jurisdiction", "place", "min_partition_stc"}
+_NOT_ENVELOPE = {"framing", "plumbing", "mep", "structural", "standards", "underlays",
+                 "print_options", "suppressed", "staged", "jurisdiction", "place",
+                 "min_partition_stc"}
 #: ``[units]`` is a statement for the reader; the engine takes nothing from it.
 _TABLES = ("project", "envelope", "framing", "plumbing", "structural", "mep", "acoustics",
-           "checks", "print", "underlay", "units")
+           "standards", "checks", "print", "underlay", "units")
 _UNDERLAY_REQUIRED = ("path", "storey", "width_m", "height_m")
 _STAMP_KEYS = ("width_in", "height_in", "right_in", "bottom_in")
 
@@ -59,11 +61,13 @@ def _read(house_dir: Path) -> Preferences:
         **_FILE.values(Preferences, _FILE.table(data, "acoustics"), "[acoustics]",
                        {"min_partition_stc"}),
         suppressed=_suppressed(_FILE.table(data, "checks")),
+        staged=_staged(_FILE.table(data, "checks")),
         framing=_FILE.record(FramingPreferences, _FILE.table(data, "framing"), "[framing]"),
         plumbing=_FILE.record(PlumbingPreferences, _FILE.table(data, "plumbing"), "[plumbing]"),
         mep=_FILE.record(MepPreferences, _FILE.table(data, "mep"), "[mep]"),
         structural=_FILE.record(StructuralPreferences, _FILE.table(data, "structural"),
                                 "[structural]"),
+        standards=_FILE.record(HouseStandards, _FILE.table(data, "standards"), "[standards]"),
         underlays=tuple(_underlay(row, f"[[underlay]] entry {n}") for n, row
                         in enumerate(_FILE.rows(data, "underlay", "[[underlay]]"), start=1)),
         print_options=_print(_FILE.table(data, "print")),
@@ -71,8 +75,16 @@ def _read(house_dir: Path) -> Preferences:
 
 
 def _suppressed(table: Mapping[str, Any]) -> frozenset[str]:
-    _FILE.known(table, {"suppress"}, "[checks]")
+    _FILE.known(table, {"suppress", "staged"}, "[checks]")
     return _FILE.typed(table.get("suppress", []), frozenset[str], "[checks] suppress")
+
+
+def _staged(table: Mapping[str, Any]) -> dict[str, str]:
+    where, staged = "[checks.staged]", _FILE.table(table, "staged", "[checks] ")
+    reasons = {key: _FILE.typed(value, str, f"{where} {key!r}") for key, value in staged.items()}
+    if silent := sorted(key for key, reason in reasons.items() if not reason.strip()):
+        raise _FILE.error(where, f"say why beside {', '.join(silent)}")
+    return reasons
 
 
 def _underlay(row: Mapping[str, Any], where: str) -> ReferenceUnderlay:

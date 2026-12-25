@@ -17,13 +17,14 @@ from typehaus.checks.structural.bracing_tables import (
     HOLD_DOWN_FACTOR_METHODS,
     MIN_END_HOLDOWN_LB,
 )
+from typehaus.checks.structural.portal_frames import FIGURE, PORTAL
 from typehaus.checks.structural.sill_bearing import sill_anchor_notes
 from typehaus.emit.draw.braced_wall_garage import garage_notes
 from typehaus.emit.draw.braced_wall_marks import HoldDown, SheetLine, drawn_lines
 from typehaus.emit.draw.braced_wall_minimum import is_tight, minimum_words
 from typehaus.emit.draw.braced_wall_nailing import nailing_table
 from typehaus.emit.draw.braced_wall_open_items import braced_wall_open_items
-from typehaus.emit.draw.braced_wall_portals import FIGURE, PORTAL, portal_table
+from typehaus.emit.draw.braced_wall_portals import portal_table
 from typehaus.emit.draw.detail_strap import KEY as STRAP_KEY
 from typehaus.emit.draw.detail_strap import passes_floor
 from typehaus.emit.draw.foundation_holds import hold_sheets

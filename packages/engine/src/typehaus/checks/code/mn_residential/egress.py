@@ -18,7 +18,9 @@ from typehaus.checks.code.mn_residential._common import (
     _room_windows,
     _rooms_by_storey,
     _unknown,
+    _window_type,
     floor_offset_m,
+    opens,
 )
 from typehaus.checks.code.mn_residential.egress_door import designated_egress_doors
 from typehaus.checks.registry import CheckContext, Tier, check
@@ -36,12 +38,6 @@ _MAX_EGRESS_SILL = inch(44)
 _MIN_EGRESS_AREA_SF = 5.7  # R310.2.1
 GRADE_AREA_SF = 5.0  # ...at a grade-floor or below-grade opening
 _GRADE_FLOOR_SILL = inch(44)  # R202: a grade-floor sill is this near the ground beside it
-
-
-def _window_type(ctx: CheckContext, opening):
-    library = getattr(ctx.plan, "library", None)
-    types = library.window_types if library is not None else ()
-    return next((t for t in types if t.tag == opening.type_ref), None)
 
 
 def _net_clear_dimensions_m(opening, window_type=None) -> tuple[float, float] | None:
@@ -116,16 +112,21 @@ def meets_escape_sizes(ctx: CheckContext, opening) -> bool:
                            floor_offset_m=floor_offset_m(ctx, wall) if wall else 0.0)
 
 
+def is_escape_opening(ctx: CheckContext, opening) -> bool:
+    """Shown to open, and meeting R310.2.1's sizes."""
+    return bool(opens(ctx, opening)) and meets_escape_sizes(ctx, opening)
+
+
 def egress_window_rooms(ctx: CheckContext) -> dict[str, str]:
     """Window tag -> the sleeping room it is a compliant R310 escape opening for: every
-    exterior window of that room meeting R310.2.1, as ``egress_windows`` selects them."""
+    exterior window of that room that opens and meets R310.2.1."""
     out: dict[str, str] = {}
     sleeping = {occupancy.value for occupancy in SLEEPING_OCCUPANCIES}
     for room in ctx.model.rooms:
         if room.occupancy not in sleeping:
             continue
         for opening in _room_windows(ctx, room, Point, Polygon, exterior_only=True):
-            if meets_escape_sizes(ctx, opening):
+            if is_escape_opening(ctx, opening):
                 out.setdefault(opening.tag, room.tag)
     return out
 
@@ -151,7 +152,8 @@ def egress_windows(ctx: CheckContext) -> list[Finding]:
         # this bedroom's way out of a fire. See `_room_windows`.
         wins = _room_windows(ctx, resolved_room, Point, Polygon, exterior_only=True)
         best = next((op for op in sorted(wins, key=lambda op: not shown_to_pass(ctx, op))
-                     if meets_escape_sizes(ctx, op)), None)
+                     if is_escape_opening(ctx, op)), None)
+        untyped = [op for op in wins if opens(ctx, op) is None]
         small = too_small(ctx, [tag for tag, owner in escapes.items() if owner == room.tag])
         if small:   # no size of its own stated, and a sister window's shows it short
             out.append(_unknown("code.R310_egress", f"{room.tag}: no window's clear opening is "
@@ -160,6 +162,10 @@ def egress_windows(ctx: CheckContext) -> list[Finding]:
         elif best is not None:
             out.append(_pass("code.R310_egress",
                              f"{room.tag} has egress window {best.tag}", "R310.1"))
+        elif untyped:
+            out.append(_unknown("code.R310_egress", f"{room.tag}: " + "; ".join(
+                f"{op.tag}'s type {op.type_ref} is not in the library, so whether it opens is "
+                "unread" for op in untyped), (room.tag, *(op.tag for op in untyped)), "R310.1"))
         elif not wins:
             out.append(_fail("code.R310_egress",
                              f"sleeping room {room.tag} has no window on an exterior wall to "
@@ -167,6 +173,9 @@ def egress_windows(ctx: CheckContext) -> list[Finding]:
         else:
             dimensions = []
             for opening in wins:
+                if not opens(ctx, opening):
+                    dimensions.append(f"{opening.tag}: fixed, it does not open")
+                    continue
                 clear = _net_clear_dimensions_m(opening, _window_type(ctx, opening))
                 size = (f'{clear[0] / .0254:.2f}" × {clear[1] / .0254:.2f}" clear'
                         if clear is not None else "clear opening unresolved")

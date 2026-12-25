@@ -83,6 +83,7 @@ def _takeoff(house: Path | None, as_json: bool, summary: bool, csv: Path | None,
     from collections import Counter
 
     from typehaus.cli.prices import estimate_costs, load_prices
+    from typehaus.preferences import load_preferences
     from typehaus.resolve import resolve
     from typehaus.source import load_plan
     from typehaus.takeoff import bill_of_materials
@@ -98,13 +99,14 @@ def _takeoff(house: Path | None, as_json: bool, summary: bool, csv: Path | None,
         raise typer.Exit(1)
     with house_files():
         prices = load_prices(d)
+        preferences = load_preferences(d)
     model, findings = resolve(loaded.plan)
     if any(finding.severity is Severity.ERROR for finding in findings):
         _print_findings(findings)
         raise typer.Exit(1)
     framing = Counter(f"{member.category}:{member.profile}" for member in model.all_members()
                       if member.category != STRAP_CATEGORY)
-    bom = bill_of_materials(model)
+    bom = bill_of_materials(model, preferences=preferences)
     framing_bom = bom["framing"]
     framing_by_size = bom["framing_by_size"]
     radiant = bom["floor_heat"]

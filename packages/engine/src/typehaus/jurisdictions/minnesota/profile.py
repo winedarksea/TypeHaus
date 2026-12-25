@@ -83,16 +83,13 @@ MN_2020 = JurisdictionProfile(
         # not contain it, so it cannot be a line on THIS checklist without claiming the
         # reviewer will look it up in a book that does not have it.
         #
-        # It still runs, and it must. catlin's nine garage footings are authored as crushed
-        # stone against the edition Minnesota adopts in 2027, which is before this house is
-        # built; a retype that no rule anywhere can see is precisely the silent-at-0-FAIL
-        # failure this repo exists to catch. When the 2024 profile is written for real —
-        # the name "mn-2024" is still an alias of MN_2020 — this moves out of here and
-        # onto a PermitItemSpec under the foundation item.
+        # It still runs, and it must: a house may author crushed stone footings against the
+        # edition Minnesota adopts next, and a retype no rule can see is a silent failure. When
+        # the 2024 profile is written, this moves onto the foundation item.
         ("code.R403_5_crushed_stone_footings",
          "2024 IRC R403.5, a section this profile's 2018 IRC base does not contain; it runs "
-         "because the footings are authored against the edition MN adopts in 2027 and the "
-         "build starts after it, but it is not a 2020-cycle permit line"),
+         "for a house that authors crushed stone footings ahead of the adoption, but it is not "
+         "a 2020-cycle permit line"),
         ("mep.hydrant_freeze_depth",
          "a fixture-durability rule (a yard hydrant's own freeze protection), not a "
          "permit-plan review item; it stays in the full check report"),
@@ -102,21 +99,16 @@ MN_2020 = JurisdictionProfile(
         # subtraction only from above — so the premise is authored on the wall
         # (``Wall.min_threshold_step``) and the finding is the builder's, not the reviewer's.
         ("building_science.flood_step_threshold",
-         "a durability rule on an authored premise (this court ponds), not a code article: "
-         "no IRC section sets a minimum threshold height over standing water, so it stays "
-         "in the full check report rather than on the permit checklist"),
+         "a durability rule on an authored premise (the surface at a wall's foot ponds), not a "
+         "code article: no IRC section sets a minimum threshold height over standing water, so "
+         "it stays in the full check report rather than on the permit checklist"),
         ("mep.pocket_occupancy",
          "a coordination rule between trades, not a code article: a pocket-door cavity has "
          "no stud to fasten to and no depth to recess into, so nothing may be hosted in it. "
          "No IRC section states that and no plan reviewer checks it; it stays in the full "
          "check report, where the framer and the electrician both read it"),
-        ("electrical.panel_sccr",
-         "staged: 408.6 needs the utility's available fault current, and the backup panel "
-         "and enclosure have no published SCCR yet; joins the panelboard item when they do"),
-        ("electrical.spd_nominal_discharge",
-         "staged: ED-M-SPD's In is not published and CKT-SPD-BACKUP names no product; joins "
-         "the surge item when both are read off a label"),
-        ("code.NEC_680_spa",
-         "staged: 680.13/.22/.26 need the tub modelled; joins a permit item when it is"),
     ),
+    # 408.6 wants the utility's available fault current, 230.67(E) a figure off the arrester's
+    # label, and Article 680 a tub somebody has chosen.
+    stageable=("electrical.panel_sccr", "electrical.spd_nominal_discharge", "code.NEC_680_spa"),
 )

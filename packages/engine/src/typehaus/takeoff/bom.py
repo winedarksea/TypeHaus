@@ -13,6 +13,7 @@ from typehaus.hardware.config import (
     DEFAULT_HARDWARE_TAKEOFF_CONFIG,
     HardwareTakeoffConfig,
 )
+from typehaus.preferences import Preferences
 from typehaus.resolve.model import ResolvedModel
 from typehaus.takeoff.anchors import sill_gasket_rows
 from typehaus.takeoff.appliance_vents import appliance_vent_takeoff
@@ -113,6 +114,7 @@ def _part_price_keys(rows: list[dict[str, object]]) -> list[dict[str, object]]:
 def bill_of_materials(
     model: ResolvedModel,
     hardware_config: HardwareTakeoffConfig = DEFAULT_HARDWARE_TAKEOFF_CONFIG,
+    preferences: Preferences | None = None,
 ) -> dict:
     """Every BOM section for ``model``.
 
@@ -304,7 +306,7 @@ def bill_of_materials(
         # says whether the system as sized actually carries the house.
         "backup_power": {
             "components": backup_component_rows(model),
-            "runtime": backup_runtime_summary(model),
+            "runtime": backup_runtime_summary(model, preferences),
         },
         # The lighting program (→ takeoff/lighting.py): the E-602 schedule by mark, the
         # switch legs, the LED runs with their supplies sized against them, and the real

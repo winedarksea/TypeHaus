@@ -52,6 +52,9 @@ class Site(HausModel):
     # derived one). Minneapolis is 50 psf. The roof framing sheet prints the load case from
     # this; without it that sheet states no load case at all.
     ground_snow_load_psf: float | None = None
+    # Frost depth stated for this lot. The deeper of this and the place's governs, so it can
+    # raise the adopted depth and never lower it (``checks/soil.governing_frost_depth_in``).
+    frost_depth: Length | None = None
     # Design wind, the same kind of fact as the snow load above: a jurisdictional figure and
     # two site observations, not anything the model can derive.
     #

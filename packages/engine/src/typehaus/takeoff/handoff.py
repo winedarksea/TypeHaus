@@ -138,12 +138,16 @@ def _gate_block(checklist) -> list[str]:  # type: ignore[no-untyped-def]
     resolved = {Result.PASS, Result.NOT_APPLICABLE}
     blocking = [item for item in checklist.items if item.blocking]
     open_items = [item for item in blocking if item.result not in resolved]
+    aside = [f"- **{item.label}** — {item.detail}" for item in checklist.items if item.set_aside]
+    if aside:
+        aside = ["", "Open because the house set a finding aside:", "", *aside]
     if not open_items:
         return [
             f"**The draft gate is OPEN.** All {len(blocking)} blocking checklist items",
             "resolve on this engine's own calculations, against the "
             f"`{checklist.profile_name}` profile. What is left is the seal itself — see",
             "*How to hand the work back*.",
+            *aside,
         ]
     out = [
         f"**The draft gate is SHUT**, on {len(open_items)} of {len(blocking)} blocking",
@@ -153,7 +157,7 @@ def _gate_block(checklist) -> list[str]:  # type: ignore[no-untyped-def]
         "",
     ]
     out += [f"- **{item.label}** — {item.detail}" for item in open_items]
-    return out
+    return out + aside
 
 
 def manifest_table(digests: Mapping[str, str]) -> str:

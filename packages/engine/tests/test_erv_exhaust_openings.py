@@ -9,6 +9,7 @@ from _helpers import check_context
 from typehaus.checks.mep import erv_terminals
 from typehaus.checks.mep.erv_terminals import erv_outdoor_terminals
 from typehaus.findings import Result
+from typehaus.model import SpotElevation, ft, m, pt
 from typehaus.resolve.geometry import opening_center, wall_frame
 
 
@@ -58,3 +59,17 @@ def test_an_intake_near_a_plumbing_vent_must_stand_three_feet_below_it(
         found = erv_outdoor_terminals(check_context(catlin_plan, catlin_model_ro))
         said.append([f.code_ref for f in found if f.result is Result.FAIL])
     assert said == [["IMC 401.4"], []]
+
+
+def test_an_intake_stands_over_the_ground_at_its_hood(catlin_plan, catlin_model_ro) -> None:
+    """Ground a foot above the site plane at the hood leaves it under 36" of height."""
+    hood = erv_terminals._first_end(
+        next(d for d in catlin_model_ro.ducts if d.tag == "DU-ERV-OA"))
+    site = catlin_plan.project.site
+    bank = SpotElevation(position=pt(m(hood[0]), m(hood[1])), elevation=site.grade + ft(1))
+    plan = catlin_plan.model_copy(update={"project": catlin_plan.project.model_copy(
+        update={"site": site.model_copy(update={"spot_elevations": (bank,)})})})
+    found = erv_outdoor_terminals(
+        check_context(plan, dataclasses.replace(catlin_model_ro, plan=plan)))
+    (height,) = [f for f in found if "above grade" in f.message]
+    assert height.result is Result.FAIL and '34"' in height.message

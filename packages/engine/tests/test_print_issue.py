@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import pytest
 
 from typehaus.checks.permit import PermitChecklist, PermitChecklistItem
@@ -10,7 +12,7 @@ from typehaus.emit.draw.pdf_navigation import add_link, add_navigation, collect_
 from typehaus.emit.draw.pdf_reduce import reduce_pdf
 from typehaus.emit.draw.pdf_split import split_set
 from typehaus.engineering.fingerprint import Freshness
-from typehaus.findings import Authority, Result
+from typehaus.findings import Authority, Result, failed, passed
 
 INDEX = [("G-001", "Cover sheet"), ("A-101", "Main floor plan"), ("A-601", "Doors / windows")]
 
@@ -58,6 +60,65 @@ def test_a_stale_seal_shows_beside_an_unsealed_item():
     assert items.to_seal == ("Walls (seal out of date)",)
     assert "given before the design changed" in items.seal_note
     assert "No licensed engineer" not in items.seal_note
+
+
+def _checklist(findings, suppressed=()):
+    from typehaus.checks import evaluate_permit_checklist
+    from typehaus.checks.registry import CheckReport
+    from typehaus.jurisdictions import DEFAULT_PROFILE_NAME, PermitItemSpec, get_profile
+
+    profile = replace(get_profile(DEFAULT_PROFILE_NAME),
+                      permit_items=(PermitItemSpec("Stairs", ("code.stair",)),))
+    return evaluate_permit_checklist(
+        CheckReport(list(findings), suppressed=list(suppressed)), profile)
+
+
+def test_a_suppressed_finding_leaves_its_line_open_and_not_gating():
+    ok, bad = passed("code.stair", "fine", ("A",)), failed("code.stair", "steep", ("B",))
+    checklist = _checklist([ok], [bad])
+    line = checklist.items[0]
+    assert (line.result, line.blocking, line.set_aside) == (Result.UNKNOWN, False, 1)
+    assert line.detail.startswith("1 finding set aside by the house") and checklist.ok
+    items = open_items(checklist)
+    assert items.other == items.set_aside == ("Stairs: 1 result set aside",)
+    # An engineered one is listed once, with the items to seal, sealed or not.
+    for seal in (Freshness.UNSEALED, Freshness.FRESH):
+        wall = PermitChecklist("p", (replace(
+            _item("Walls", "retaining_wall/W-1", seal, Result.UNKNOWN), blocking=False,
+            set_aside=1),))
+        items = open_items(wall)
+        assert items.to_seal == items.set_aside == ("Walls: 1 result set aside",)
+        assert not items.other and not items.unresolved
+        assert "1 ITEM TO SEAL" in engineering_line(wall)
+    # What is still open beside it gates as before, and a suppressed PASS sets nothing aside.
+    assert not _checklist([bad], [bad]).ok
+    assert _checklist([ok], [ok]).items[0].result is Result.PASS
+
+
+def test_a_line_for_a_thing_the_house_lacks_is_not_listed():
+    from typehaus.checks import evaluate_permit_checklist
+    from typehaus.checks.registry import CheckReport
+    from typehaus.jurisdictions import DEFAULT_PROFILE_NAME, get_profile
+
+    def listed(**report) -> bool:
+        checklist = evaluate_permit_checklist(
+            CheckReport(**{"findings": [], **report}), get_profile(DEFAULT_PROFILE_NAME))
+        return "Spa or hot tub" in [item.label for item in checklist.items]
+
+    ran = ("code.NEC_680_spa",)
+    assert not listed(ran=ran)
+    assert listed()   # nobody looked: an open question, not an absent spa
+    assert listed(ran=ran, findings=[passed("code.NEC_680_spa", "on a GFCI")])
+
+
+def test_the_catch_all_line_names_every_check_with_an_error():
+    errors = [failed("integrity.beam", "floats"), failed("electrical.standby", "short"),
+              failed("electrical.standby", "short again")]
+    line = _checklist([passed("code.stair", "fine"), *errors]).items[-1]
+    assert line.result is Result.FAIL and line.blocking
+    assert line.detail == "electrical.standby, integrity.beam: floats (and 2 more)"
+    aside = _checklist([passed("code.stair", "fine")], errors).items[-1]
+    assert (aside.result, aside.blocking, aside.set_aside) == (Result.UNKNOWN, False, 3)
 
 
 def test_the_cover_repeats_the_title_blocks_engineering_line(catlin_model_ro, monkeypatch):

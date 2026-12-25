@@ -27,6 +27,7 @@ from typehaus.emit.draw.trade_sheet.marks import (
 )
 from typehaus.emit.draw.view_index import view_index
 from typehaus.model.nec import NEC
+from typehaus.preferences import Preferences
 from typehaus.resolve.model import ResolvedModel
 
 BACKUP, WIRE = "electrical.backup_inverter", "electrical.wire_sizes"
@@ -345,11 +346,12 @@ def _hours(hours: float | None) -> str:
         else f"{hours:.1f} h"
 
 
-def runtime_tables(model: ResolvedModel) -> list[ScheduleTable]:
+def runtime_tables(model: ResolvedModel, preferences: Preferences | None = None,
+                   ) -> list[ScheduleTable]:
     """E-606: the runtime ESTIMATE (→ takeoff/backup_calc.py), or nothing where none is modelled."""
     from typehaus.takeoff import backup_runtime_summary
 
-    runtime = backup_runtime_summary(model)
+    runtime = backup_runtime_summary(model, preferences)
     if not runtime.get("modeled"):
         return []
     autonomy, bridge, peak = runtime["autonomy"], runtime["darkness_bridge"], runtime["peak"]
@@ -393,8 +395,8 @@ def has_runtime(model: ResolvedModel) -> bool:
 
 
 def write_runtime_schedule(pdf, model: ResolvedModel, number: str, name: str, *,
-                           page: int = 0) -> None:
-    write_tables(pdf, model, number, name, runtime_tables(model), page)
+                           page: int = 0, preferences: Preferences | None = None) -> None:
+    write_tables(pdf, model, number, name, runtime_tables(model, preferences), page)
 
 
 def _sentence(text: str) -> str:

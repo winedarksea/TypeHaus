@@ -13,7 +13,8 @@ from typehaus.checks.structural._r602_sheathing_nailing import (
     PanelNailing,
     panel_nailing,
 )
-from typehaus.emit.draw.braced_wall_portals import PORTAL, portal_key
+from typehaus.checks.structural.portal_frames import PORTAL
+from typehaus.emit.draw.braced_wall_portals import portal_key
 from typehaus.emit.draw.open_items import OpenItem, open_cell
 from typehaus.emit.draw.plan_labels import inches_fraction
 from typehaus.emit.draw.schedule_block import ScheduleTable

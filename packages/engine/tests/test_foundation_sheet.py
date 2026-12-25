@@ -6,7 +6,9 @@ import re
 from dataclasses import replace
 
 import pytest
+from _helpers import check_context
 
+from typehaus.checks.structural.braced_wall_panels import braced_wall_panel_rules
 from typehaus.emit.draw.foundation_anchorage import anchorage_schedule
 from typehaus.emit.draw.foundation_marks import footing_steps, foundation_marks
 from typehaus.emit.draw.foundation_notes import foundation_general_notes, radon_control_notes
@@ -18,6 +20,7 @@ from typehaus.emit.draw.foundation_reinforcement import reinforcement_schedule
 from typehaus.emit.draw.foundation_schedule import build_foundation_schedules
 from typehaus.emit.draw.foundationplan import build_foundation_plan
 from typehaus.emit.draw.scene import Leader, Polyline, Text
+from typehaus.findings import Result
 from typehaus.jurisdictions.minnesota import MN_2020
 from typehaus.resolve.ground_slabs import slabs_on_grade
 
@@ -335,3 +338,10 @@ def test_portal_frame_bolts_are_asked_for_before_the_pour(starter_model):
     assert item.due == "Before the pour" and "two 1/2\" anchor bolts" in item.text
     marks = foundation_marks(portals)
     assert {marks.wall["W-GF-S1"], marks.wall["W-GF-S3"]} == set(re.findall(r"FW\d+", item.text))
+    # The check says it before any sheet is printed.
+    def bolts(model):
+        return [f for f in braced_wall_panel_rules(check_context(model=model))
+                if "anchor bolts" in f.message]
+    asked = bolts(portals)
+    assert len(asked) == 2 and {f.result for f in asked} == {Result.UNKNOWN}
+    assert not bolts(starter_model)

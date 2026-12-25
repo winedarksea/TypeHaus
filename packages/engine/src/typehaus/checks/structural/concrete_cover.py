@@ -18,6 +18,10 @@ from two authored facts and no measurements:
   non-zero F/S/W/C class is a wet or weathered pour (row 2); all-zero classes is a dry
   interior one (row 3).
 
+A cast ``Beam`` has no field for how its soffit is made: a grade beam poured on its bed takes
+row 1, a formed one row 2 or 3. Under 3" it is UNKNOWN unless it stands clear of the ground, the
+one measurement here, and it can only spare a beam the question.
+
 A pour with no ``ConcreteSpec`` is not graded here at all. That is not a hole — it is
 ``integrity.element_assembly`` and ``structural.concrete_mix_matches_exposure``'s subject,
 and two rules reporting one gap is how a fix gets counted twice.
@@ -36,20 +40,22 @@ from typing import Any
 
 from typehaus.checks._authoring import structural_advisory
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.findings import Finding, Result, not_applicable, passed
+from typehaus.findings import Finding, Result, not_applicable, passed, unknown
+from typehaus.resolve.assembly_material import is_cast_beam
 from typehaus.resolve.concrete import concrete_spec_for, cover_for
+from typehaus.resolve.site_surface import ground_surface
 
 #: ACI 318-19 Table 20.5.1.3.1, cast-in-place non-prestressed. Row 3 splits by member, which
-#: is why it is two entries: a wall or slab gets 3/4" where a column gets 1-1/2".
+#: is why it is two entries: a wall or slab gets 3/4" where a beam or column gets 1-1/2".
 _CAST_AGAINST_GROUND_IN = 3.0
 _EXPOSED_IN = {True: 2.0, False: 1.5}          # keyed on "bar is #6 or larger"
 _INTERIOR_SLAB_OR_WALL_IN = 0.75
-_INTERIOR_COLUMN_IN = 1.5
+_INTERIOR_BEAM_OR_COLUMN_IN = 1.5
 
 #: Kinds whose bottom is cast against and permanently in contact with ground by definition.
 _GROUND_CAST_KINDS = ("Footing", "Pad")
-#: Kinds graded as a column rather than as a slab or wall in row 3.
-_COLUMN_KINDS = ("Post",)
+#: Kinds row 3 does not grade as a slab or wall. A ``Beam`` here is a cast one.
+_BEAM_OR_COLUMN_KINDS = ("Post", "Beam")
 
 _WALL_KINDS = ("FoundationWall",)
 
@@ -61,7 +67,7 @@ def concrete_cover_meets_minimum(ctx: CheckContext) -> list[Finding]:
     """Every reinforced pour's authored cover, against ACI 318-19 Table 20.5.1.3.1."""
     subjects = []
     for element in ctx.plan.all_elements():
-        if element.element_kind not in _POUR_KINDS:
+        if element.element_kind not in _POUR_KINDS and not is_cast_beam(ctx.plan, element):
             continue
         schedule = getattr(element, "reinforcement", None)
         if schedule is None or not getattr(schedule, "bars", ()):
@@ -81,6 +87,7 @@ def concrete_cover_meets_minimum(ctx: CheckContext) -> list[Finding]:
             code="ACI 318-19 Table 20.5.1.3.1")]
 
     out: list[Finding] = []
+    unplaced = 0
     for element, schedule, spec in sorted(subjects, key=lambda row: row[0].tag):
         required, condition = _required_cover_in(element, spec, schedule)
         authored, source = cover_for(ctx.plan, element)
@@ -103,14 +110,36 @@ def concrete_cover_meets_minimum(ctx: CheckContext) -> list[Finding]:
                 (element.tag,), Result.FAIL,
                 f"raise the cover to {required:.2f}\", or restate the exposure classes if "
                 f"this pour is not the condition its mix declares"))
+        elif (element.element_kind == "Beam" and authored < _CAST_AGAINST_GROUND_IN - 1e-9
+              and not _clear_of_ground(ctx, element)):
+            unplaced += 1
+            out.append(unknown(
+                "structural.concrete_cover_meets_minimum",
+                f"{element.tag} is a cast beam not shown to stand clear of the ground, with "
+                f"{authored:.2f}\" clear cover; the model does not say whether its soffit is "
+                f"formed or cast on the soil, where ACI 318-19 Table 20.5.1.3.1 asks "
+                f"{_CAST_AGAINST_GROUND_IN:.2f}\"",
+                (element.tag,), code="ACI 318-19 Table 20.5.1.3.1",
+                fix="author 3\" of cover, or have the designer confirm the soffit is formed"))
 
-    if not any(f.result is Result.FAIL for f in out):
+    if unplaced < len(subjects) and not any(f.result is Result.FAIL for f in out):
         out.append(passed(
             "structural.concrete_cover_meets_minimum",
-            f"{len(subjects)} reinforced pour(s) specify clear cover at or above the ACI "
-            f"318-19 Table 20.5.1.3.1 minimum for their exposure and bar size",
+            f"{len(subjects) - unplaced} reinforced pour(s) specify clear cover at or above the "
+            f"ACI 318-19 Table 20.5.1.3.1 minimum for their exposure and bar size",
             code="ACI 318-19 Table 20.5.1.3.1"))
     return out
+
+
+def _clear_of_ground(ctx: CheckContext, element: Any) -> bool:
+    """Shown to stand above the highest ground beneath it, so no face is cast on soil."""
+    if ctx.plan.project.site.grade is None:
+        return False
+    solids = [s for s in ctx.model.solids if s.tag == element.tag and s.outline]
+    if not solids:
+        return False
+    ground = ground_surface(ctx.model)
+    return all(s.z0_m > ground.highest_along(s.outline) + 1e-6 for s in solids)
 
 
 def _required_cover_in(element: Any, spec: Any, schedule: Any) -> tuple[float, str]:
@@ -132,10 +161,11 @@ def _required_cover_in(element: Any, spec: Any, schedule: Any) -> tuple[float, s
             f"its mix declares class {declared}, so this pour is exposed to weather or in "
             f"contact with ground, and its largest bar is a #{largest}")
 
-    if element.element_kind in _COLUMN_KINDS:
-        return _INTERIOR_COLUMN_IN, (
-            "its mix declares no wet, salted or freezing exposure, and a column's primary "
-            "bar and ties take 1-1/2\" even dry")
+    if element.element_kind in _BEAM_OR_COLUMN_KINDS:
+        member = "beam" if element.element_kind == "Beam" else "column"
+        return _INTERIOR_BEAM_OR_COLUMN_IN, (
+            f"its mix declares no wet, salted or freezing exposure, and a {member}'s primary "
+            f"bar and ties take 1-1/2\" even dry")
     if interior_only:
         return _INTERIOR_SLAB_OR_WALL_IN, (
             "every bar sits behind the wall's INTERIOR face, which is neither weathered nor "

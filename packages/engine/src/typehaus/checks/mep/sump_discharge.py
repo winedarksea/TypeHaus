@@ -16,6 +16,7 @@ from typehaus.checks._authoring import advisory, not_applicable
 from typehaus.checks._authoring import failed as _fail
 from typehaus.checks._authoring import passed as _pass
 from typehaus.checks.registry import CheckContext, Tier, check
+from typehaus.checks.soil import governing_frost_depth_in
 from typehaus.findings import Finding, Result
 from typehaus.model.mep import Sump
 from typehaus.model.trim import Downspout
@@ -134,7 +135,7 @@ def _freeze(ctx: CheckContext, sump: Sump, receiver, tags) -> list[Finding]:
     cid = "drainage.pump_discharge"
     if not isinstance(receiver, Downspout) or receiver.extension is None:
         return []
-    frost_in = getattr(ctx.profile, "frost_depth_in", None)
+    frost_in = governing_frost_depth_in(ctx.model.plan, ctx.profile)
     grade = ctx.model.plan.project.site.grade
     if frost_in is None or grade is None:
         return []

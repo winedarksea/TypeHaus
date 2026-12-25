@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 from typehaus.checks.soil import (
+    governing_frost_depth_in,
     site_soil_basis,
     site_soil_bearing_psf,
     site_soil_class,
@@ -68,7 +69,7 @@ def design_criteria_table(model: ResolvedModel, profile: JurisdictionProfile | N
              f"Category {basis.risk_category}; topographic factor 1.0"),
             ("Seismic design category",
              getattr(profile, "seismic_design_category", None) or open_cell(CRITERIA)),
-            ("Frost depth", _value(getattr(profile, "frost_depth_in", None), '{:.0f}"')),
+            ("Frost depth", _value(governing_frost_depth_in(model.plan, profile), '{:.0f}"')),
             ("Soil bearing", open_cell(CRITERIA) if bearing is None else
              f"{bearing:,.0f} psf, {soil_bearing_basis(model.plan, profile)}"),
             ("Soil class", _soil_class(model, profile)),
@@ -174,7 +175,7 @@ def criteria_open_items(model: ResolvedModel, profile: JurisdictionProfile | Non
         ("ground snow load", getattr(site, "ground_snow_load_psf", None)),
         ("design wind", wind_basis(site) if site is not None else None),
         ("seismic design category", getattr(profile, "seismic_design_category", None)),
-        ("frost depth", getattr(profile, "frost_depth_in", None)),
+        ("frost depth", governing_frost_depth_in(model.plan, profile)),
         ("soil bearing value", site_soil_bearing_psf(model.plan, profile)),
         ("soil class", site_soil_class(model.plan, profile) or None),
         ("winter design temperature", _temp_f(getattr(site, "design_temp_heating", None))),

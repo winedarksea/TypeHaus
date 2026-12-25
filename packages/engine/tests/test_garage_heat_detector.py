@@ -19,6 +19,7 @@ from _helpers import check_context
 
 from typehaus.findings import Result
 from typehaus.model.enums import AlarmKind, Occupancy
+from typehaus.preferences import HouseStandards, Preferences
 
 
 def _alarms(model):
@@ -27,7 +28,8 @@ def _alarms(model):
 
 
 def _context(model):
-    return check_context(model=model)
+    return check_context(model=model, preferences=Preferences(
+        standards=HouseStandards(garage_heat_alarm=True)))
 
 
 # --- 1. the enum member and its one hard crash site ---------------------------------------
@@ -124,6 +126,9 @@ def test_the_heat_advisory_fails_when_the_detector_is_missing(catlin_model):
     failures = [f for f in findings if f.result is Result.FAIL]
     assert [f.element_tags for f in failures] == [("RM-GARAGE",)]
     assert "no heat detector" in failures[0].message
+    # A house that asks for none is not graded on one.
+    assert [f.result for f in garage_heat_alarm(check_context(
+        stripped, catlin_model))] == [Result.NOT_APPLICABLE]
 
 
 def test_a_heat_detector_does_not_satisfy_the_bedroom_smoke_rule(catlin_model):

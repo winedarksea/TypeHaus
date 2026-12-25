@@ -121,16 +121,18 @@ def test_the_readme_names_every_open_blocking_item_when_the_gate_is_shut() -> No
     rather than deleted with the house that used to exercise it: the wording is the whole
     point of the block, and a branch nobody runs is a branch that rots.
     """
+    from functools import partial
     from types import SimpleNamespace
 
     from typehaus.findings import Result
     from typehaus.takeoff.handoff import _gate_block
 
+    line = partial(SimpleNamespace, set_aside=0)
     items = [
-        SimpleNamespace(blocking=True, result=Result.PASS, label="Fine", detail="—"),
-        SimpleNamespace(blocking=True, result=Result.UNKNOWN,
-                        label="Fixed column base embedment", detail="a judgement is missing"),
-        SimpleNamespace(blocking=False, result=Result.FAIL, label="Advisory", detail="—"),
+        line(blocking=True, result=Result.PASS, label="Fine", detail="—"),
+        line(blocking=True, result=Result.UNKNOWN,
+             label="Fixed column base embedment", detail="a judgement is missing"),
+        line(blocking=False, result=Result.FAIL, label="Advisory", detail="—"),
     ]
     block = "\n".join(_gate_block(
         SimpleNamespace(items=items, profile_name="mn-2020")))
@@ -140,7 +142,7 @@ def test_the_readme_names_every_open_blocking_item_when_the_gate_is_shut() -> No
     assert "a stamp on this bundle does not open them" in block
 
     # And the OPEN branch, which catlin does not reach while its deck ledger is UNKNOWN.
-    passing = [SimpleNamespace(blocking=True, result=Result.PASS, label="Fine", detail="—")]
+    passing = [line(blocking=True, result=Result.PASS, label="Fine", detail="—")]
     opened = "\n".join(_gate_block(SimpleNamespace(items=passing, profile_name="mn-2020")))
     assert "**The draft gate is OPEN.**" in opened
     assert "What is left is the seal itself" in opened

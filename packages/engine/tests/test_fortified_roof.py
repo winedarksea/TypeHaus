@@ -7,6 +7,8 @@ what a FORTIFIED Roof designation on the house covers, and must never be graded.
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import pytest
 from _helpers import check_context
 
@@ -17,12 +19,14 @@ from typehaus.checks.structural.fortified_roof import (
     fortified_roof_sealed_deck,
 )
 from typehaus.findings import Result
+from typehaus.preferences import HouseStandards, Preferences
 from typehaus.quantities import inch
 
 
 @pytest.fixture(scope="module")
 def ctx(catlin_model, catlin_resolve_findings):
-    return check_context(model=catlin_model, profile=None,
+    return check_context(model=catlin_model, profile=None, preferences=Preferences(
+        standards=HouseStandards(fortified_roof=True)),
                          resolve_findings=catlin_resolve_findings)
 
 
@@ -46,6 +50,12 @@ def test_all_three_checks_are_registered_in_the_structural_tier() -> None:
     assert "structural.fortified_roof_sealed_deck_present" in ids
     assert "structural.fortified_roof_drip_edge_present" in ids
     assert "structural.fortified_roof_load_path" in ids
+
+
+def test_a_house_that_does_not_opt_in_is_not_graded(ctx) -> None:
+    house = replace(ctx, preferences=Preferences())
+    for rule in (fortified_roof_sealed_deck, fortified_roof_drip_edge, fortified_roof_load_path):
+        assert [f.result for f in rule(house)] == [Result.NOT_APPLICABLE]
 
 
 def test_every_finding_is_advisory_and_says_what_it_did_not_grade(

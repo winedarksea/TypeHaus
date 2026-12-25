@@ -301,7 +301,8 @@ def permit_check(
     if loaded.plan is None:
         _print_findings(loaded.findings)
         raise typer.Exit(1)
-    jurisdiction = resolve_profile(load_preferences(d), profile)
+    preferences = load_preferences(d)
+    jurisdiction = resolve_profile(preferences, profile)
     report = run(loaded.plan, d, profile=jurisdiction.name)
     checklist = evaluate_permit_checklist(report, jurisdiction)
     if as_json:
@@ -319,11 +320,13 @@ def permit_check(
                 "detail": item.detail,
                 "check_ids": list(item.check_ids),
                 "blocking": item.blocking,
+                "set_aside": item.set_aside,
                 "authority": item.authority.value,
                 "engineering_items": list(item.engineering_items),
                 "seal": item.seal.value if item.seal else None,
                 "signoff": item.signoff.id if item.signoff else None,
             } for item in checklist.items],
+            "staged": dict(preferences.staged),
         }))
     else:
         colors = {Result.PASS: "green", Result.FAIL: "red", Result.UNKNOWN: "yellow",
@@ -338,7 +341,7 @@ def permit_check(
             columns = ["Result", "Requirement", "Detail"] + (["Seal"] if seals else [])
             table = Table(*columns, title=title)
             for item in rows:
-                color = colors[item.result]
+                color = "red" if item.set_aside else colors[item.result]
                 cells = [f"[{color}]{item.result.value.upper()}[/{color}]",
                          item.label, item.detail]
                 if seals:
@@ -361,9 +364,13 @@ def permit_check(
         # real coverage statement, and burying it would repeat the drift the profile
         # mechanism exists to stop.
         review = [item for item in checklist.under_review
-                  if item.authority is not Authority.ENGINEERED]
+                  if item.authority is not Authority.ENGINEERED and not item.set_aside]
+        if held := [item for item in checklist.items if item.set_aside]:
+            _render(held, "Open — findings set aside by the house")
         if review:
             _render(review, "Under review — encoded, not gating")
+        for check_id, reason in preferences.staged.items():
+            console.print(f"Off this gate by the house: {check_id}, {reason}", markup=False)
         console.print(
             f"Checked against a declared subset of {jurisdiction.edition} only; local amendments, "
             "engineering, MEP, and energy review remain external."
@@ -371,7 +378,7 @@ def permit_check(
     if sealed and not checklist.sealed:
         console.print(
             f"[red]--sealed: {len(checklist.unsealed)} engineered item(s) carry no fresh "
-            f"professional seal: "
+            f"professional seal, or have a finding set aside: "
             f"{', '.join(item.label for item in checklist.unsealed)}[/red]")
         raise typer.Exit(1)
     raise typer.Exit(0 if checklist.ok else 1)

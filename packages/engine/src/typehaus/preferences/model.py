@@ -6,6 +6,7 @@ place's is its :class:`~typehaus.jurisdictions.JurisdictionProfile`, a lot's is 
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 
 from typehaus.jurisdictions import JurisdictionProfile
@@ -158,6 +159,11 @@ class MepPreferences:
     #: value or room tag (the tag wins); 0 drops a target. Over the check's own defaults.
     illuminance_lux: dict = field(default_factory=dict)
 
+    #: What each kW of this house's solar array yields on a strong day, summer and December,
+    #: for the backup runtime. None: the engine's estimate, and the report says so.
+    pv_strong_day_kwh_per_kw: float | None = None
+    pv_december_day_kwh_per_kw: float | None = None
+
     # --- advisory.luminaire_placement (checks/mep/lighting_placement.py) ---
     #: A ceiling luminaire standing over a body whose top is higher than this above its floor
     #: lights that top, not the work under it. 38" is a counter (36") plus its backsplash lip;
@@ -248,6 +254,16 @@ class StructuralPreferences:
     soil_subgrade_basis: str = ""
 
 
+@dataclass
+class HouseStandards:
+    """``[standards]``: what this owner holds the house to beyond the code. Off unless asked for."""
+
+    #: A heat alarm in each garage (``advisory.garage_heat_alarm``).
+    garage_heat_alarm: bool = False
+    #: The IBHS FORTIFIED Roof checklist (``structural.fortified_roof_*``).
+    fortified_roof: bool = False
+
+
 @dataclass(frozen=True)
 class PrintPreferences:
     """``[print]`` from ``preferences.toml`` — what the composed set says about itself.
@@ -336,6 +352,7 @@ class Preferences:
     plumbing: PlumbingPreferences = field(default_factory=PlumbingPreferences)
     mep: MepPreferences = field(default_factory=MepPreferences)
     structural: StructuralPreferences = field(default_factory=StructuralPreferences)
+    standards: HouseStandards = field(default_factory=HouseStandards)
     underlays: tuple[ReferenceUnderlay, ...] = ()
     print_options: PrintPreferences = field(default_factory=PrintPreferences)
     #: ``[checks] suppress`` from the house's ``preferences.toml``. Two forms, and the second
@@ -352,9 +369,15 @@ class Preferences:
     #:   building decision the check cannot see, and the right place to record it is beside
     #:   the reason, in the house's own file.
     #:
-    #: An entry of the second form never hides another element's finding, so the check goes on
-    #: grading the other twenty doors exactly as before.
+    #: An entry of the second form hides every finding of that check that NAMES the element, a
+    #: clash with a second element included; the check goes on grading the other twenty doors.
+    #:
+    #: Neither form passes a permit line: one with a FAIL or UNKNOWN suppressed prints open, with
+    #: the number set aside, and does not gate (``findings.fold_set_aside``).
     suppressed: frozenset[str] = frozenset()
+    #: ``[checks.staged]``: permit checks this house takes off its own gate, each with its reason.
+    #: The finding stays in ``haus check``. Only what the place's profile lists as ``stageable``.
+    staged: Mapping[str, str] = field(default_factory=dict)
     # `[project].jurisdiction` from preferences.toml: the house's own answer to "whose code
     # is this?". `None` means the house doesn't say, and the engine default applies.
     jurisdiction: str | None = None

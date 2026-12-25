@@ -1,4 +1,4 @@
-"""One feet-and-inches formatter for the MEP checks.
+"""The length formatters the checks share.
 
 A station a builder can find with a tape, not a float in metres. It was private to
 ``routing_members.py`` until ``run_interference`` started reporting stations too, and two
@@ -15,10 +15,15 @@ from __future__ import annotations
 from typehaus.quantities import M_PER_IN
 
 
+def inches(meters: float) -> str:
+    """``0.5`` m -> ``19.7"``."""
+    return f'{meters / M_PER_IN:.1f}"'
+
+
 def feet_inches(meters: float) -> str:
-    """``5.2`` m -> ``17'-0.8"``. Signed, one decimal inch."""
-    total_in = meters / M_PER_IN
+    """``5.2`` m -> ``17'-0.7"``. Signed, one decimal inch, rounded before it is split."""
+    total_in = round(meters / M_PER_IN, 1)
     sign = "-" if total_in < 0 else ""
     total_in = abs(total_in)
-    feet, inches = divmod(total_in, 12.0)
-    return f"{sign}{int(feet)}'-{inches:.1f}\""
+    feet, rest = divmod(total_in, 12.0)
+    return f"{sign}{int(feet)}'-{rest:.1f}\""

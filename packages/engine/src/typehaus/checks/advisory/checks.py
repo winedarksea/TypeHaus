@@ -12,28 +12,10 @@ from typehaus.findings import Finding
 from typehaus.model.patterns import first_match
 from typehaus.model.placeables import MountKind
 from typehaus.quantities import inch
-from typehaus.resolve.placeables import placed_xy
 
 # A red here is ``advisory_fail`` (WARN + FAIL, never a permit blocker); a fact the reader
 # should know, with nothing to fix, is ``passed`` — a fail count nobody can drive to zero
 # is a fail count nobody reads.
-
-
-@check(Tier.ADVISORY, "advisory.habitable_window")
-def habitable_room_window(ctx: CheckContext) -> list[Finding]:
-    """Habitable rooms should have an exterior window (natural light, R303)."""
-    from typehaus.model.enums import Occupancy
-
-    habitable = {Occupancy.BEDROOM, Occupancy.LIVING, Occupancy.KITCHEN,
-                 Occupancy.DINING, Occupancy.OFFICE, Occupancy.HOBBY}
-    out: list[Finding] = []
-    has_window = any(not op.is_door for op in ctx.model.openings)
-    for room in (e for e in ctx.plan.all_elements() if e.element_kind == "Room"):
-        if room.occupancy in habitable and not has_window:
-            out.append(advisory_fail("advisory.habitable_window",
-                                     f"habitable room {room.tag} appears to have no window — "
-                                     "consider natural light/ventilation", (room.tag,)))
-    return out
 
 
 @check(Tier.ADVISORY, "advisory.window_size_variety")
@@ -146,6 +128,8 @@ def fixture_room_unassigned(ctx: CheckContext) -> list[Finding]:
 
 _FIXED_STORAGE_HEAT_GAP_M = inch(2).meters
 _HEAT_GAP_TOLERANCE_M = 1e-9
+#: Two bodies that touch do not overlap.
+_ZONE_OVERLAP_M2 = 1e-6
 
 
 @check(Tier.ADVISORY, "advisory.floor_heat_fixture_keepout")
@@ -353,57 +337,38 @@ def fixture_overlap(ctx: CheckContext) -> list[Finding]:
 def clearance_overlap(ctx: CheckContext) -> list[Finding]:
     """Surface authored fixture/furniture use-zone conflicts in both CLI and canvas.
 
-    Clearances are intentionally a planning envelope, not a code-compliance calculation:
-    rotations and wall-side semantics remain authored decisions.  A bounding envelope catches
-    the high-value case—another placed object occupies a declared use zone—without quietly
-    asserting that every item has a universal code clearance.
+    A type's ``clearance`` is a planning envelope, not a code clearance. It turns with the
+    object, and its front is local -y, as every product type's is.
     """
-    from shapely.geometry import box
+    from shapely.affinity import rotate, translate
+    from shapely.geometry import Polygon, box
 
-    fixtures = {item.tag: item for item in ctx.plan.library.fixture_types}
-    furniture = {item.tag: item for item in ctx.plan.library.furniture_types}
-    placed: list[
-        tuple[str, object, tuple[float, float], tuple[float, float, float, float] | None]
-    ] = []
-    for storey in ctx.plan.storeys:
-        for element in ctx.plan.storey_elements(storey.tag):
-            if element.element_kind == "Fixture":
-                item = fixtures.get(element.type_ref)
-            elif element.element_kind == "Furniture":
-                item = furniture.get(element.type_ref)
-            else:
-                continue
-            if item is None or placed_xy(ctx.model, element) is None:
-                continue
-            footprint = tuple(value.meters for value in item.footprint)
-            clearance = (tuple(value.meters for value in item.clearance)
-                         if item.clearance is not None else None)
-            placed.append((storey.tag, element, footprint, clearance))
-
+    types = {("Fixture", item.tag): item for item in ctx.plan.library.fixture_types}
+    types |= {("Furniture", item.tag): item for item in ctx.plan.library.furniture_types}
+    placed = [(obj, Polygon(obj.footprint), types[obj.kind, obj.type_ref])
+              for obj in ctx.model.canvas_objects if (obj.kind, obj.type_ref) in types]
     out: list[Finding] = []
-    reported: set[tuple[str, str]] = set()
-    for storey, source, footprint, clearance in placed:
-        if clearance is None:
+    reported: set[tuple[str, ...]] = set()
+    for source, _shape, item in placed:
+        if item.clearance is None:
             continue
-        front, back, left, right = clearance
-        x, y = placed_xy(ctx.model, source)
-        zone = box(x - footprint[0] / 2 - left, y - footprint[1] / 2 - back,
-                   x + footprint[0] / 2 + right, y + footprint[1] / 2 + front)
-        for other_storey, other, other_footprint, _ in placed:
-            if other_storey != storey or other.uid == source.uid:
-                continue
-            ox, oy = placed_xy(ctx.model, other)
-            other_box = box(ox - other_footprint[0] / 2, oy - other_footprint[1] / 2,
-                            ox + other_footprint[0] / 2, oy + other_footprint[1] / 2)
+        front, back, left, right = (value.meters for value in item.clearance)
+        half_w, half_d = (value.meters / 2 for value in item.footprint)
+        zone = translate(rotate(box(-half_w - left, -half_d - front, half_w + right,
+                                    half_d + back), source.rotation_degrees, origin=(0, 0)),
+                         *source.position)
+        for other, shape, _item in placed:
             key = tuple(sorted((source.tag, other.tag)))
-            if zone.intersects(other_box) and key not in reported:
-                reported.add(key)
-                out.append(advisory_fail(
-                    "advisory.clearance_overlap",
-                    f"declared clearance for {source.tag} overlaps {other.tag}; "
-                    "review the use zone",
-                    key,
-                ))
+            if (other.uid == source.uid or other.storey != source.storey or key in reported
+                    or zone.intersection(shape).area <= _ZONE_OVERLAP_M2):
+                continue
+            reported.add(key)
+            out.append(advisory_fail(
+                "advisory.clearance_overlap",
+                f"declared clearance for {source.tag} overlaps {other.tag}; "
+                "review the use zone",
+                key,
+            ))
     return out
 
 

@@ -16,10 +16,12 @@ from __future__ import annotations
 
 import pytest
 import uuid
+from types import SimpleNamespace
 
 from _helpers import one_finding
 
 from typehaus.checks import run_from_model
+from typehaus.checks.integrity.wall_stack import _plane_key
 from typehaus.findings import Result
 from typehaus.model import (
     Assembly, Building, Layer, LayerFunction, Library, Material, Node, PlanModel, Project,
@@ -102,6 +104,13 @@ def _plan(*, jambs: bool = True, plinth_top=_PLINTH_TOP, head_base=_HEAD_BASE,
 
 def _finding(**kwargs):
     return one_finding(_plan(**kwargs), _CHECK_ID)
+
+
+def test_walls_mirrored_about_the_origin_stand_in_two_planes() -> None:
+    def key(x, *ys):
+        return _plane_key(SimpleNamespace(axis=[(x, y) for y in ys]))
+
+    assert key(3.0, 0.0, 4.0) == key(3.0, 4.0, 0.0) != key(-3.0, 0.0, 4.0)
 
 
 def test_the_firebox_is_an_earned_opening_not_a_slot() -> None:

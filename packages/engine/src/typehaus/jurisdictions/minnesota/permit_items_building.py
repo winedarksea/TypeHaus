@@ -212,6 +212,10 @@ BUILDING_ITEMS: tuple[PermitItemSpec, ...] = (
                     "electrical.outdoor_working_space"),
                    (cite(NEC.WORKING_SPACE), cite(NEC.DEDICATED_SPACE),
                     cite(NEC.WORKING_ILLUMINATION), cite(NEC.DEDICATED_SPACE_OUTDOOR))),
+    PermitItemSpec("Panel short-circuit current rating", ("electrical.panel_sccr",),
+                   (cite(NEC.SWITCHBOARD_SCCR),)),
+    PermitItemSpec("Spa or hot tub", ("code.NEC_680_spa",), (cite(NEC.SPA_GFCI),),
+                   when_found=True),
     # The energy storage system, as the adopted 2018 IRC R327 has it. The kWh caps and
     # detection are 2021 R328 and grade as advisories (energy_storage_anticipated.py).
     PermitItemSpec("Energy storage system",
@@ -255,7 +259,8 @@ BUILDING_ITEMS: tuple[PermitItemSpec, ...] = (
                    (cite(NEC.PV_BATHROOM), cite(NEC.PV_MAX_VOLTAGE_DWELLING),
                     cite(NEC.PV_DC_WIRING_BUILDING), cite(NEC.PV_EGC_SIZE),
                     cite(NEC.RAPID_SHUTDOWN_DWELLING))),
-    PermitItemSpec("Service surge protection", ("code.NEC_230_67_service_spd",),
+    PermitItemSpec("Service surge protection",
+                   ("code.NEC_230_67_service_spd", "electrical.spd_nominal_discharge"),
                    (cite(NEC.SERVICE_SPD),)),
     PermitItemSpec("Dryer exhaust", ("code.M1502_dryer_exhaust",), ("IMC 504",),
                    blocking=False),

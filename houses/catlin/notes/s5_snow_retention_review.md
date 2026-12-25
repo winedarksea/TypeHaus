@@ -173,6 +173,12 @@ upslope the wedge spans ℓ(t) = a − min(kt, c) to u(t) = b + kt.
 above): 3,452 lbf. **d/c = 3,181.87 / 3,452 = 0.922, PASS**, 270 lbf to spare,
 assuming the four share equally. No layout change.
 
+**Level wedge** (a roof no drift reaches: P = 0). Not this house. A 64" rail 16" below the
+ridge of a 96"-wide gable rising 1.0 m in 1.2192 m, clear of both rakes: slope 0.8202,
+k = 1.29335, sin θ = 0.8202/k = 0.63417; L = 5.3333 ft, T = 1.3333 ft.
+A = LT + kT² = 7.1111 + 2.2993 = 9.4104 sf; at B = 42 psf, V = **395.24 lb** and the drag
+395.24 × 0.63417 = **250.65 lbf**.
+
 **Still ungraded — missing inputs, named in the finding:** the ColorGard 2.0 rail's
 bending and support/end reactions (a continuous rail on four supports with
 cantilevers does not share equally, and the garage share arrives at the north end),

@@ -11,7 +11,11 @@ from dataclasses import dataclass
 from datetime import date
 from typing import TYPE_CHECKING, Any
 
-from typehaus.checks.soil import site_soil_bearing_psf, site_soil_class
+from typehaus.checks.soil import (
+    governing_frost_depth_in,
+    site_soil_bearing_psf,
+    site_soil_class,
+)
 from typehaus.emit.draw.issue_status import SURVEY
 from typehaus.emit.draw.open_items import (
     PROJECT_DATA,
@@ -178,8 +182,8 @@ def design_rows(model: ResolvedModel, profile: JurisdictionProfile) -> list[Row]
         f"Exposure {site.wind_exposure}" if site.wind_exposure else None)
     add("Risk category", site.risk_category)
     add("Seismic category", profile.seismic_design_category)
-    if profile.frost_depth_in is not None:
-        add("Frost depth", f"{profile.frost_depth_in:g} in below finished grade")
+    if (frost_in := governing_frost_depth_in(model.plan, profile)) is not None:
+        add("Frost depth", f"{frost_in:g} in below finished grade")
     bearing = site_soil_bearing_psf(model.plan, profile)
     source = "stated for this site" if site.soil_bearing_psf is not None else (
         "presumed from IRC Table R401.4.1")

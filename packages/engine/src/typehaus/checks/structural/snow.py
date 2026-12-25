@@ -12,6 +12,7 @@ leaves the rest where the sheet put it.
 from __future__ import annotations
 
 from typehaus.checks._authoring import engineered as _engineered
+from typehaus.checks._authoring import not_applicable
 from typehaus.checks._authoring import structural_advisory as _advisory
 from typehaus.checks._authoring import unknown as _unknown
 from typehaus.checks.registry import CheckContext, Tier, check
@@ -159,6 +160,8 @@ def sliding_snow(ctx: CheckContext) -> list[Finding]:
     if ground is None:
         return [_unknown(cid, "the site declares no ground_snow_load_psf, so there is no "
                               "snow case to screen for")]
+    if ground <= 0.0:
+        return [not_applicable(cid, "the site's ground snow load is zero, so no snow slides")]
 
     guarded = _snow_guard_tags(ctx)
     out: list[Finding] = []

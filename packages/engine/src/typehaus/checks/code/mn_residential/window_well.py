@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typehaus.checks._authoring import advisory, not_applicable, passed
 from typehaus.checks.code.mn_residential._common import _fail, _na, _pass, _unknown
-from typehaus.checks.code.mn_residential.egress_storey import _required_escape_openings
+from typehaus.checks.code.mn_residential.egress_openings import escape_openings
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
 from typehaus.quantities import inch
@@ -47,7 +47,8 @@ def window_well(ctx: CheckContext) -> list[Finding]:
     authored = {w.serves_opening: w for w in ctx.plan.all_elements() if isinstance(w, WindowWell)}
     records = {r.opening_tag: r for r in _records(ctx)}
     below = []
-    required = _required_escape_openings(ctx)
+    relied_on = escape_openings(ctx)
+    required = [opening for opening in ctx.model.openings if opening.tag in relied_on]
     if not required:
         return [_unknown(_WELL, "no opening is credited as an emergency escape, so none can be "
                          "placed against grade", (), code)]

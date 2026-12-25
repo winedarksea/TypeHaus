@@ -19,9 +19,9 @@ from typehaus.findings import (
     Finding,
     Result,
     Severity,
-    fold_results,
+    fold_set_aside,
 )
-from typehaus.jurisdictions import JurisdictionProfile
+from typehaus.jurisdictions import JurisdictionProfile, PermitItemSpec
 
 
 @dataclass(frozen=True)
@@ -54,6 +54,9 @@ class PermitChecklistItem:
     # Every distinct state behind ``seal``, for printed words only: the worst one hides a
     # stale seal beside an unsealed item. The gate reads ``seal``.
     seal_states: frozenset[Freshness] = frozenset()
+    # Failing or unknown findings the house suppresses on this line. Where nothing else is open
+    # the line reads UNKNOWN and is not ``blocking``: it prints open, and never as passed.
+    set_aside: int = 0
 
     @property
     def stale(self) -> bool:
@@ -79,11 +82,16 @@ class PermitChecklistItem:
         ``_authoring.engineered()`` already does by making its ``authored`` branch
         unreachable under ``Status.OVER``: an engineer's stamp can cover a calculation
         this engine cannot do, and it cannot cover one this engine did and failed.
+
+        Suppressing that failure does not make it sealable: an engineered line with a finding
+        set aside is not sealed either, though it does not hold the draft gate.
         """
         if self.result is Result.FAIL:
             return False
         if self.authority is not Authority.ENGINEERED:
             return True
+        if self.set_aside:
+            return False
         # ACCEPTED counts, and it is the only state besides FRESH that does: an outside
         # designer's sealed document, pinned to its own revision and digest, is what a
         # deferred item can ever have. Before it existed the documented deferral workflow
@@ -113,7 +121,8 @@ class PermitChecklist:
 
     @property
     def sealed(self) -> bool:
-        """The **final** gate: :attr:`ok`, *and* every engineered item FRESH-sealed.
+        """The **final** gate: :attr:`ok`, *and* every engineered item FRESH-sealed, with
+        nothing on it set aside.
 
         Strictly stronger than :attr:`ok`, and separate from it on purpose. ``haus print``
         goes on gating at :attr:`ok` — a draft approval is exactly what permits a
@@ -129,7 +138,8 @@ class PermitChecklist:
 
     @property
     def unsealed(self) -> tuple[PermitChecklistItem, ...]:
-        """Engineered items still waiting on a fresh professional seal."""
+        """Engineered items still waiting on a fresh professional seal, or on a finding the
+        house set aside."""
         return tuple(item for item in self.engineered if not item.sealed)
 
     @property
@@ -152,6 +162,7 @@ def evaluate_permit_checklist(report: CheckReport,
                               profile: JurisdictionProfile | str) -> PermitChecklist:
     """Turn the registry results into the profile's gate without hiding unknowns.
 
+    A suppressed finding keeps its line open without gating it (``findings.fold_set_aside``).
     Advisory, building-science, and engineered-header results stay in the full report but
     do not make a false claim that a prescriptive permit review evaluated them.
 
@@ -166,33 +177,42 @@ def evaluate_permit_checklist(report: CheckReport,
         from typehaus.jurisdictions import get_profile
 
         profile = get_profile(profile)
-    items = [_item_from_findings(spec.label, spec.check_ids, report.findings,
-                                 blocking=spec.blocking, report=report)
-             for spec in profile.permit_items]
+    items = [_item_from_findings(spec.label, spec.check_ids, report, blocking=spec.blocking)
+             for spec in profile.permit_items if not _nothing_to_grade(spec, report)]
     if not any(spec.blocking for spec in profile.permit_items):
         # With no requirement of its own to meet, the gate would open on a house nobody reviewed.
         items.append(PermitChecklistItem(
             "Permit checklist", Result.UNKNOWN,
             f"profile {profile.name} lists no permit requirement that must pass", ()))
-    items.append(_integrity_item(report.findings, profile.permit_check_ids()))
+    items.append(_other_errors_item(report, profile.permit_check_ids()))
     return PermitChecklist(profile_name=profile.name, items=tuple(items))
 
 
-def _item_from_findings(label: str, check_ids: tuple[str, ...], findings: list[Finding],
-                        *, blocking: bool = True,
-                        report: CheckReport | None = None) -> PermitChecklistItem:
-    matched = [finding for finding in findings if finding.check_id in check_ids]
+def _nothing_to_grade(spec: PermitItemSpec, report: CheckReport) -> bool:
+    """A ``when_found`` line whose checks all ran and found nothing to say."""
+    return (spec.when_found and set(spec.check_ids) <= set(report.ran)
+            and not any(finding.check_id in spec.check_ids
+                        for finding in (*report.findings, *report.suppressed)))
+
+
+def _item_from_findings(label: str, check_ids: tuple[str, ...], report: CheckReport,
+                        *, blocking: bool = True) -> PermitChecklistItem:
+    matched = [finding for finding in report.findings if finding.check_id in check_ids]
+    suppressed = [finding for finding in report.suppressed if finding.check_id in check_ids]
+    # A suppressed engineered item still wants its seal.
+    every = matched + suppressed
     authority = (Authority.ENGINEERED
-                 if any(x.authority is Authority.ENGINEERED for x in matched)
+                 if any(x.authority is Authority.ENGINEERED for x in every)
                  else Authority.PRESCRIPTIVE)
-    items = tuple(sorted({x.engineering_item for x in matched if x.engineering_item}))
+    items = tuple(sorted({x.engineering_item for x in every if x.engineering_item}))
     seal, signoff, states = _seal_state(items, report)
     # Precedence lives in ``findings.fold_results`` — the inspection board asks the same
     # question of the same registry, and two copies of it would be two definitions of what
     # a passing line is.
-    result, detail = fold_results(matched)
-    return PermitChecklistItem(label, result, detail, check_ids, blocking, authority,
-                               items, seal, signoff, states)
+    fold = fold_set_aside(matched, suppressed)
+    return PermitChecklistItem(label, fold.result, fold.detail, check_ids,
+                               blocking and not fold.only_set_aside, authority, items, seal,
+                               signoff, states, fold.set_aside)
 
 
 #: Worst-first. One stale item on a line of four makes the whole line stale, and an
@@ -203,10 +223,10 @@ _SEAL_ORDER = (Freshness.UNSEALED, Freshness.UNPINNABLE, Freshness.STALE,
                Freshness.UNPINNED, Freshness.ACCEPTED, Freshness.FRESH)
 
 
-def _seal_state(items: tuple[str, ...], report: CheckReport | None,
+def _seal_state(items: tuple[str, ...], report: CheckReport,
                 ) -> tuple[Freshness | None, Signoff | None, frozenset[Freshness]]:
     """How the seals on one permit line's engineering items stand right now."""
-    if not items or report is None:
+    if not items:
         return None, None, frozenset()
     register: EngineeringRegister = report.engineering_register
     states: list[Freshness] = []
@@ -225,9 +245,11 @@ def _seal_state(items: tuple[str, ...], report: CheckReport | None,
     return worst, (found if len(signoffs) == 1 else None), frozenset(states)
 
 
-def _integrity_item(findings: list[Finding],
-                    covered: frozenset[str] = frozenset()) -> PermitChecklistItem:
-    """The catch-all line: model errors that no other checklist item answers.
+OTHER_ERRORS = "Other model errors"
+
+
+def _other_errors_item(report: CheckReport, covered: frozenset[str]) -> PermitChecklistItem:
+    """The catch-all line: model errors, from any tier, that no other checklist item answers.
 
     ``covered`` matters more than it looks: sweeping up *every* ERROR-severity finding would
     double-count a check on a deliberately non-gating item — its ERROR-severity FAIL would
@@ -235,16 +257,22 @@ def _integrity_item(findings: list[Finding],
     block the gate anyway. A finding that already has a line of its own is reported there,
     once.
     """
-    relevant = [finding for finding in findings
+    def uncovered(findings: list[Finding]) -> list[Finding]:
+        return [finding for finding in findings
                 if finding.check_id not in covered
                 and (finding.severity is Severity.ERROR
                      or finding.check_id == "integrity.condition_coverage")]
-    if relevant:
-        return PermitChecklistItem(
-            "Resolved-model and transition integrity", Result.FAIL, relevant[0].message,
-            ("integrity.*",),
-        )
+
+    ids = ("integrity.*",)
+    if relevant := uncovered(report.findings):
+        named = ", ".join(sorted({finding.check_id for finding in relevant}))
+        return PermitChecklistItem(OTHER_ERRORS, Result.FAIL, f"{named}: {relevant[0].message}"
+                                   + (f" (and {len(relevant) - 1} more)" if relevant[1:] else ""),
+                                   ids)
+    fold = fold_set_aside([], uncovered(report.suppressed))
+    if fold.set_aside:
+        return PermitChecklistItem(OTHER_ERRORS, fold.result, fold.detail, ids, blocking=False,
+                                   set_aside=fold.set_aside)
     return PermitChecklistItem(
-        "Resolved-model and transition integrity", Result.PASS,
-        "no blocking model errors or uncovered boundary conditions", ("integrity.*",),
-    )
+        OTHER_ERRORS, Result.PASS,
+        "no blocking model errors or uncovered boundary conditions", ids)

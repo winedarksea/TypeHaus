@@ -24,9 +24,10 @@ concrete truck. It rides as ``attention`` beside the blockers instead.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from typing import Any
 
-from typehaus.findings import GATE_OK, Finding, Result, fold_results
+from typehaus.findings import GATE_OK, Finding, Result, fold_set_aside
 from typehaus.schedule.applicability import applicability
 from typehaus.schedule.graph import (
     INSPECTION_PREFIX as _INSPECTION_PREFIX,
@@ -60,14 +61,16 @@ _SETTLED = ("done", "verified")
 
 def inspection_readiness(specs: tuple[Any, ...], state: Any, visits: tuple[Visit, ...],
                          findings: list[Finding], model: Any,
-                         extra_ids: frozenset[str] = frozenset()
+                         extra_ids: frozenset[str] = frozenset(),
+                         set_aside: Sequence[Finding] = ()
                          ) -> tuple[InspectionReadiness, ...]:
     """Every inspection **instance**, in profile order, with what stands before each call.
 
     One spec can have several instances — catlin pours its footings twice and is inspected
     twice — so this walks the specs in order and, inside each, every instance key the house
     authored. The bare spec id is the default instance and always exists, even with nothing
-    authored against it.
+    authored against it. ``set_aside`` is what the house suppresses: as on the permit
+    checklist, it is printed as open and holds nothing.
     """
     by_id = {spec.id: spec for spec in specs}
     status_of = {visit.slug: visit.status for visit in visits}
@@ -83,13 +86,11 @@ def inspection_readiness(specs: tuple[Any, ...], state: Any, visits: tuple[Visit
         keys = tuple(dict.fromkeys((spec.id, *sorted(authored))))
         evidence = applicability(model, spec.applies_when) if model is not None else None
         matched = [f for cid in spec.check_ids for f in by_check.get(cid, [])]
-        result, detail = fold_results(matched) if spec.check_ids else (Result.PASS, "")
         for key in keys:
             entry = authored.get(key)
             if entry is None and key != spec.id:
                 continue
-            prerequisites = _prerequisites(spec, entry, records, status_of, result, detail,
-                                           matched)
+            prerequisites = _prerequisites(spec, entry, records, status_of, matched, set_aside)
             record = InspectionReadiness(
                 id=key, label=_instance_label(spec, key, entry), authority=spec.authority,
                 sequence=sequence, spec_id=spec.id,
@@ -124,8 +125,8 @@ def _instance_label(spec: Any, key: str, entry: Any) -> str:
 
 
 def _prerequisites(spec: Any, entry: Any, records: dict[str, list[InspectionReadiness]],
-                   status_of: dict[str, str], result: Result, detail: str,
-                   matched: list[Finding]) -> tuple[Prerequisite, ...]:
+                   status_of: dict[str, str], matched: list[Finding],
+                   set_aside: Sequence[Finding]) -> tuple[Prerequisite, ...]:
     out: list[Prerequisite] = []
     for after in spec.after:
         # A predecessor names a *spec*, so every instance of it has to stand aside: two
@@ -144,11 +145,12 @@ def _prerequisites(spec: Any, entry: Any, records: dict[str, list[InspectionRead
     # which of the three is the one standing between the owner and the phone call.
     for check_id in spec.check_ids:
         hits = [f for f in matched if f.check_id == check_id]
-        outcome, why = fold_results(hits) if hits else (Result.UNKNOWN, "no finding")
+        fold = fold_set_aside(hits, [f for f in set_aside if f.check_id == check_id])
+        why = fold.detail if hits or fold.set_aside else "no finding"
         out.append(Prerequisite(
             "check", check_id,
-            f"{check_id}: {'pass' if outcome in GATE_OK else f'{outcome.value} — {why}'}",
-            met=outcome in GATE_OK))
+            f"{check_id}: {'pass' if fold.result in GATE_OK else f'{fold.result.value} — {why}'}",
+            met=fold.result in GATE_OK or fold.only_set_aside))
     for label in spec.on_site:
         out.append(Prerequisite("on_site", None, label,
                                 met=label in (entry.checked if entry is not None else ())))
@@ -257,7 +259,7 @@ def visit_readiness(visits: tuple[Visit, ...],
 
 def make_ready(model: Any, work_items: Any, tasks_state: Any, inspections_state: Any,
                profile: Any, findings: list[Finding] | None = None,
-               costs_state: Any = None) -> Board:
+               costs_state: Any = None, *, set_aside: Sequence[Finding] = ()) -> Board:
     """The whole board, derived. The one entry point the CLI and the server share."""
     findings = list(findings or [])
     PROJECT_UUID["value"] = getattr(
@@ -272,7 +274,7 @@ def make_ready(model: Any, work_items: Any, tasks_state: Any, inspections_state:
                           in getattr(tasks_state, "entries", {}).items()})),
         model)
     inspections = inspection_readiness(specs, inspections_state, visits, findings, model,
-                                       frozenset(item.id for item in extras))
+                                       frozenset(item.id for item in extras), set_aside)
     readiness = visit_readiness(visits, inspections, findings)
     milestones = build_milestones(visits, inspections, milestone_table(tasks_state))
     errors = [f"dependency loop: {' -> '.join(loop)}"

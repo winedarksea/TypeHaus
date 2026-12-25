@@ -71,7 +71,7 @@ def _board(directory: Path) -> tuple[Any, Any, Any]:
                 if prices is not None else None)
     items = build_work_items(model, bom, estimate, costs)
     board = make_ready(model, items, tasks, inspections, ctx.profile,
-                       list(report.findings), costs)
+                       list(report.findings), costs, set_aside=report.suppressed)
     return model, board, items
 
 

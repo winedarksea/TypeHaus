@@ -9,6 +9,7 @@ from typehaus.checks._authoring import engineered as _engineered
 from typehaus.checks._authoring import not_applicable
 from typehaus.checks._authoring import structural_advisory as _advisory
 from typehaus.checks.registry import CheckContext, Tier, check
+from typehaus.checks.soil import governing_frost_depth_in
 from typehaus.engineering import item_id
 from typehaus.findings import Finding, Result, Severity
 from typehaus.model.enums import LayerFunction
@@ -259,10 +260,10 @@ def footing_frost_depth(ctx: CheckContext) -> list[Finding]:
     )
 
     cid = "structural.frost_depth"
-    minimum_in = ctx.profile.frost_depth_in
+    minimum_in = governing_frost_depth_in(ctx.plan, ctx.profile)
     if minimum_in is None:
         return [Finding(severity=Severity.WARN, check_id=cid,
-                        message="UNKNOWN — profile declares no frost depth",
+                        message="UNKNOWN — neither the site nor the profile states a frost depth",
                         result=Result.UNKNOWN)]
     supports = [solid for solid in ctx.model.solids
                 if solid.category in ("footing", "pad")]
@@ -309,7 +310,7 @@ def footing_frost_depth(ctx: CheckContext) -> list[Finding]:
             out.append(_advisory(
                 cid,
                 f"{solid.tag} has {cover_in:.0f}\"{where} against the "
-                f"{minimum_in:.0f}\" MN profile minimum, and bears on {bed.tag}, a "
+                f"{minimum_in:.0f}\" frost depth, and bears on {bed.tag}, a "
                 f"drained non-frost-susceptible section excavated to {section_in:.0f}\" "
                 f"below that same grade — the required depth is reached by soil "
                 f"replacement (ASCE 32, listed as a frost-protection method by IRC "
@@ -341,8 +342,8 @@ def footing_frost_depth(ctx: CheckContext) -> list[Finding]:
             out.append(_engineered(
                 ctx, cid, item_id("retaining_wall", host),
                 f"{solid.tag} carries {host} inside the {source_tag} excavation with "
-                f"{cover_in:.0f}\" of cover against the {minimum_in:.0f}\" MN profile "
-                f"minimum; a structure retaining the excavation it sits in is outside the "
+                f"{cover_in:.0f}\" of cover against the {minimum_in:.0f}\" frost "
+                f"depth; a structure retaining the excavation it sits in is outside the "
                 f"prescriptive path (IRC R404.4) and its frost protection belongs to that "
                 f"engineered design",
                 (solid.tag,) + ((source_tag,) if source_tag else ()),
@@ -361,7 +362,7 @@ def footing_frost_depth(ctx: CheckContext) -> list[Finding]:
             out.append(_advisory(
                 cid,
                 f"{solid.tag} has {cover_in:.0f}\"{where} against the "
-                f"{minimum_in:.0f}\" MN profile minimum, and is frost-protected by "
+                f"{minimum_in:.0f}\" frost depth, and is frost-protected by "
                 f"{', '.join(sorted(shielding))} — IRC R403.3, whose Table R403.3(1) "
                 f"R-values and B/C dimensions are the insulation assembly's own sourced "
                 f"citation, not this check's finding",
@@ -371,8 +372,8 @@ def footing_frost_depth(ctx: CheckContext) -> list[Finding]:
 
         out.append(_advisory(
             cid,
-            f"{solid.tag} base is {cover_in:.0f}\"{where}; {minimum_in:.0f}\" minimum is "
-            f"required by the MN profile"
+            f"{solid.tag} base is {cover_in:.0f}\"{where}; the frost depth is "
+            f"{minimum_in:.0f}\""
             + ("" if bare_m <= 0.0 else
                f"; {bare_m / 0.0254:.0f}\" of the length the excavation reaches has no "
                f"frost wing abutting it (R403.3)")

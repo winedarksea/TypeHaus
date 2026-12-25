@@ -20,9 +20,11 @@ meets or does not, and they are the ones a braced-wall inspection actually walks
 * **R602.10.9** — a panel is supported: something below stands under it in plan.
 * **R602.10.4.4** — every horizontal sheathing joint in a panel is blocked, unless its method
   is WSP or CS-WSP and the line took item 8's x2.00 (``bracing_joints.py``).
+* **Figure R602.10.6.4** — a counted CS-PF panel on concrete has its two anchor bolts
+  (``portal_frames.py``); one the model does not draw is UNKNOWN.
 
 R602.10.8's connection rules (rim joist or blocking along the panel, the fastening
-schedule), CS-PF's portal-frame geometry and CS-G's conditions are printed with the PASS, not
+schedule), the rest of CS-PF's portal frame and CS-G's conditions are printed with the PASS, not
 graded: nothing in this model carries a nail schedule, and a rule that cannot see its own
 input does not get to pass.
 """
@@ -46,6 +48,7 @@ from typehaus.checks.structural.bracing_tables import (
     MIN_RETURN_CORNER_IN,
     MIN_TWO_PANELS_OVER_FT,
 )
+from typehaus.checks.structural.portal_frames import portal_bolt_findings
 from typehaus.findings import Finding, failed, not_applicable, passed, unknown
 from typehaus.hardware.catalog import allowable_for_model
 from typehaus.model.enums import ConnectorKind
@@ -118,6 +121,9 @@ def braced_wall_panel_rules(ctx: CheckContext) -> list[Finding]:
             graded += len(mine)
             methods |= {p.method for p in mine}
             findings += line_findings(ctx.model, storey, line, lines, mine, panels)
+            counted = [g.panel for g in evaluate_line(ctx.model, line, lines, panels).panels
+                       if g.contributes_in > 0.0]
+            findings += portal_bolt_findings(_ID, ctx.model, storey, line, counted)
     if not graded and not findings:
         return [not_applicable(
             _ID, "no braced wall panel is authored in this plan, so there is no panel to "

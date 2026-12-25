@@ -44,6 +44,7 @@ from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
 from typehaus.model.enums import DuctSystem, EquipmentKind
 from typehaus.resolve.room_lookup import axis_polygon, axis_ring
+from typehaus.resolve.site_surface import ground_surface
 
 #: IMC 501.3.1 item 3 / ASHRAE 62.2-2019 §6.8: an outdoor-air intake stands at least 10 ft from
 #: any exhaust outlet. A manufacturer's manual may allow less for its own balanced pair —
@@ -238,8 +239,8 @@ def erv_outdoor_terminals(ctx: CheckContext) -> list[Finding]:
                              f"run is modeled, so there is no intake hood to locate",
                         tuple(v.tag for v in ventilators), code="IMC 401.4")]
     out: list[Finding] = []
-    grade = ctx.plan.project.site.grade
-    grade_m = grade.meters if grade is not None else None
+    # Finished grade where the hood stands: the ground may fall from the building to it.
+    ground = ground_surface(ctx.model) if ctx.plan.project.site.grade is not None else None
     discharges = [d for d in ctx.model.ducts
                   if d.system == DuctSystem.EXHAUST.value and _ends_outdoors(ctx, d)]
     vents, dryers = _plumbing_vent_terminals(ctx), _dryer_terminations(ctx)
@@ -289,12 +290,12 @@ def erv_outdoor_terminals(ctx: CheckContext) -> list[Finding]:
                          f"exhaust {tag}; {_INTAKE_TO_DRYER_FT:.0f}' is the minimum",
                     (intake.tag, tag), code="ASHRAE 62.2 §6.8"))
         out.extend(_intake_site_clearances(intake, hood, neighbours))
-        if grade_m is None:
+        if ground is None:
             out.append(unknown(cid, f"the site states no grade, so {intake.tag}'s hood "
                                     "height above it cannot be graded", (intake.tag,),
                                code="MN 1322 R403.5.11"))
             continue
-        above_ft = (hood[2] - grade_m) / 0.3048
+        above_ft = (hood[2] - ground.z_at(hood[0], hood[1])) / 0.3048
         if above_ft < _HOOD_ABOVE_GRADE_FT - 1e-6:
             out.append(advisory(
                 cid, f"{intake.tag}'s intake hood sits {above_ft * 12:.0f}\" above grade; "

@@ -69,12 +69,12 @@ class ProjectState:
     plan: PlanModel | None = None
     provenance: Provenance = field(default_factory=Provenance)
     findings: list[Finding] = field(default_factory=list)
-    # Load-time findings from the last source load, for the fast path to carry forward.
+    set_aside: list[Finding] = field(default_factory=list)  # what [checks] suppress took out
+    # Load-time findings from the last source load, for the fast path.
     _load_findings: list[Finding] = field(default_factory=list)
     _resolve_findings: list[Finding] = field(default_factory=list)
     ok: bool = False
-    # True between a resolve landing and its (async, Phase 3) check-tier job completing;
-    # `findings`/`ok` reflect resolve-time findings only for that window.
+    # True from a resolve to its check job: `findings`/`ok` hold only the resolver's until then.
     checks_pending: bool = False
     _checks_crashed: bool = False
     # As of the last rebuild or edit, so a bad save never breaks a GET /model.
@@ -238,15 +238,15 @@ class ProjectState:
             crashed = False
             try:
                 report = run_from_model(model, rfindings, self.house_dir)
-                findings, ok = report.findings, report.ok
+                findings, ok, set_aside = report.findings, report.ok, report.suppressed
             except BUILD_ERRORS as exc:
-                crashed, ok = True, False
+                crashed, ok, set_aside = True, False, []
                 findings = [*rfindings, failure_finding(self.house_dir, exc, "running the checks")]
             elapsed = (time.perf_counter() - t0) * 1000.0
             with self._lock:
                 stale = revision != self._revision and revision not in self._revision_aliases
                 if not stale:
-                    self.findings, self.ok = findings, ok
+                    self.findings, self.ok, self.set_aside = findings, ok, set_aside
                     self._checks_crashed = crashed
                     self.timings["run_checks"] = elapsed
                     self.checks_pending = False

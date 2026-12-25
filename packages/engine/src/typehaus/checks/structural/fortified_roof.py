@@ -15,11 +15,13 @@ are even modeled — and that is all three sub-checks below do:
   ``Flashing(kind=DRIP_FLASHING)`` or a derived formed drip edge (``EaveTrim.drip_edge``)?
   The standard wants both; a house that only trims its eaves is missing half the line item.
   A derived piece is graded on its geometry: its flange must run 2" onto the deck.
-* **continuous load path (Silver §5.5.1 / Gold §6.4-adjacent, surfaced here because the
-  owner asked for it even though it sits outside Roof-level scope)** — a re-labeling of
-  ``uplift_path``'s own roof-bearing findings. This does not re-derive coverage: it imports
-  the same findings that check already produced and reframes the roof-tagged subset under
+* **continuous load path (Silver §5.5.1 / Gold §6.4-adjacent, outside Roof-level scope)** — a
+  re-labeling of ``uplift_path``'s own roof-bearing findings. This does not re-derive coverage: it
+  imports the same findings that check already produced and reframes the roof-tagged subset under
   this checklist's own name, so there is exactly one source of truth for uplift coverage.
+
+The programme is voluntary, so a house opts in (``preferences.toml`` ``[standards]
+fortified_roof = true``); one that does not reads N/A.
 
 Scope is the conditioned envelope, the same slice
 ``building_science/condensation.py::conditioned_envelope_assemblies`` already draws for
@@ -38,7 +40,7 @@ from __future__ import annotations
 from typehaus.checks.building_science.condensation import conditioned_envelope_assemblies
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.checks.structural.uplift_path import uplift_path_coverage
-from typehaus.findings import Finding, Result, Severity
+from typehaus.findings import Finding, Result, Severity, not_applicable
 from typehaus.library.trim._image_ii import rake_deck_flange_in
 from typehaus.model.enums import ControlLayer, LayerFunction, RoofForm, TrimKind
 from typehaus.model.spatial import Roof
@@ -69,6 +71,14 @@ _MIN_SLOPE = 2.0 / 12.0
 _SLOPE_TOL = 1e-9
 
 
+def _not_asked(ctx: CheckContext, check_id: str) -> list[Finding]:
+    """The one N/A of a house that has not opted in; empty for one that has."""
+    if ctx.preferences.standards.fortified_roof:
+        return []
+    return [not_applicable(check_id, "the house does not ask for FORTIFIED Roof, a voluntary "
+                                     "programme ([standards] fortified_roof)")]
+
+
 def _conditioned_roofs(ctx: CheckContext):
     """Resolved roofs on the conditioned envelope, in ``ctx.model.roofs`` order.
 
@@ -93,6 +103,8 @@ def _source_roof(ctx: CheckContext, tag: str) -> Roof | None:
 
 @check(Tier.STRUCTURAL, _CHECK_SEALED_DECK)
 def fortified_roof_sealed_deck(ctx: CheckContext) -> list[Finding]:
+    if skipped := _not_asked(ctx, _CHECK_SEALED_DECK):
+        return skipped
     out: list[Finding] = []
     for roof in _conditioned_roofs(ctx):
         source = _source_roof(ctx, roof.tag)
@@ -239,6 +251,8 @@ def _eave_rake_sides(ridge_direction: str) -> tuple[frozenset[str], frozenset[st
 
 @check(Tier.STRUCTURAL, _CHECK_DRIP_EDGE)
 def fortified_roof_drip_edge(ctx: CheckContext) -> list[Finding]:
+    if skipped := _not_asked(ctx, _CHECK_DRIP_EDGE):
+        return skipped
     out: list[Finding] = []
     flashings = [e for e in ctx.plan.all_elements()
                  if isinstance(e, Flashing) and e.kind is TrimKind.DRIP_FLASHING]
@@ -320,6 +334,8 @@ def fortified_roof_load_path(ctx: CheckContext) -> list[Finding]:
     against its declared bearings, and a second opinion here would drift from it within a
     month exactly the way ``uplift_path``'s own docstring warns against for its own inputs.
     """
+    if skipped := _not_asked(ctx, _CHECK_LOAD_PATH):
+        return skipped
     roof_tags = {roof.tag for roof in ctx.model.roofs}
     return [_relabel(finding) for finding in uplift_path_coverage(ctx)
             if finding.element_tags[:1] and finding.element_tags[0] in roof_tags]

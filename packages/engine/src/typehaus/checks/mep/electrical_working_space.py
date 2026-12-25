@@ -10,7 +10,7 @@ UNKNOWN, since an adjacent source may light the space (the (D) allowance).
 room: the equipment's footprint from grade to 6 ft above its top holds no pipe, duct or
 ``Equipment`` body (structural overhangs are the exception and are not bodies), and the (A)
 zone in front, 36" x 30" (or its width) from grade to 6'-6", holds no other body or run,
-conduit excepted. Grade is the site's authored grade. The protection of the enclosure from
+conduit excepted. Grade is the finished grade at the equipment. The protection of the enclosure from
 contact, vehicles and spillage is a listing and siting judgement, not graded.
 """
 
@@ -97,7 +97,7 @@ def outdoor_working_space(ctx: CheckContext) -> list[Finding]:
     """110.26(E)(2): outdoor service equipment's dedicated space and (A) zone are clear."""
     from typehaus.checks.integrity.clear_zones import obstruction_prisms
     from typehaus.resolve.mep_envelopes import envelopes
-    from typehaus.resolve.site_earth import site_grade_elevation_m
+    from typehaus.resolve.site_surface import ground_surface
 
     code = cite(NEC.DEDICATED_SPACE_OUTDOOR, NEC.WORKING_SPACE)
     objects = {o.tag: o for o in ctx.model.canvas_objects}
@@ -108,7 +108,7 @@ def outdoor_working_space(ctx: CheckContext) -> list[Finding]:
     if not outdoor:
         return [by_result(_OUT_CID, Result.NOT_APPLICABLE, "no service equipment or panel "
                           "stands outdoors", (), code)]
-    grade = site_grade_elevation_m(ctx.model)
+    ground = ground_surface(ctx.model)
     runs = envelopes(ctx.model)
     conduits = {env.tag for env in runs if env.kind == "conduit"}
     candidates = [p for p in obstruction_prisms(ctx.model, runs) + _wall_prisms(ctx)
@@ -125,6 +125,7 @@ def outdoor_working_space(ctx: CheckContext) -> list[Finding]:
         skip = {device.tag, body.attachment_wall}
         top = body.body_z1_m
         footprint = Polygon(body.footprint).buffer(-_SHRINK_M, join_style=2)
+        grade = ground.z_at(footprint.centroid.x, footprint.centroid.y)
         dedicated = sorted({p.tag for p in foreign if p.tag not in skip
                             and _hits(footprint, grade + _SHRINK_M, top + _ABOVE_M, p)})
         z1 = max(grade + _HEIGHT_M, top)
