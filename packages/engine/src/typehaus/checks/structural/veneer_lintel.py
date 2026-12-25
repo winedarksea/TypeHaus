@@ -97,8 +97,11 @@ def _head_flashing(ctx: CheckContext, wythe: Any, top_z: float, lo: float, hi: f
     return None
 
 
-def _lintel(ctx: CheckContext, wythe: Any, opening: Any, head_z: float):
-    """The authored steel Beam over the opening: bearing past each jamb, soffit on the head."""
+def lintel_over(ctx: CheckContext, wythe: Any, opening: Any):
+    """The authored steel Beam over the opening, in the wall: soffit on the head, and how far it
+    runs past each jamb."""
+    head_z = wythe.z0_m + opening.sill_m + opening.height_m
+    bed = [Polygon(ly.polygon) for ly in wythe.layers if len(ly.polygon) >= 3]
     (ax, ay), (bx, by) = wythe.axis
     length = math.hypot(bx - ax, by - ay)
     u = ((bx - ax) / length, (by - ay) / length)
@@ -108,7 +111,8 @@ def _lintel(ctx: CheckContext, wythe: Any, opening: Any, head_z: float):
         element = ctx.plan.by_tag(solid.tag)
         if (solid.category != "beam" or element is None
                 or not _ANGLE.match(getattr(element, "size", "") or "")
-                or abs(solid.z0_m - head_z) > _HEAD_TOL_M):
+                or abs(solid.z0_m - head_z) > _HEAD_TOL_M
+                or not any(Polygon(solid.outline).intersects(layer) for layer in bed)):
             continue
         along = [(x - ax) * u[0] + (y - ay) * u[1] for x, y in solid.outline]
         if min(along) < hi and max(along) > lo:
@@ -126,8 +130,7 @@ def veneer_lintel(ctx: CheckContext) -> list[Finding]:
                                     f"{len(wythes)} wythes examined", code=_CODE)]
     for wythe, opening in openings:
         tags = (opening.tag, wythe.tag)
-        head_z = wythe.z0_m + opening.sill_m + opening.height_m
-        found = _lintel(ctx, wythe, opening, head_z)
+        found = lintel_over(ctx, wythe, opening)
         span_in = opening.width_m / _IN
         if found is None:
             out.append(failed(
