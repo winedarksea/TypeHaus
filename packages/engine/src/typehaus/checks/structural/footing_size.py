@@ -27,7 +27,7 @@ from __future__ import annotations
 
 from typehaus.checks._authoring import engineered, failed, not_applicable, passed, unknown
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.checks.soil import site_soil_bearing_psf
+from typehaus.checks.soil import expansive_soil, plastic_soil_words, site_soil_bearing_psf
 from typehaus.checks.structural._engineering import engineering_context
 from typehaus.checks.structural.footing_tables import (
     SNOW_BANDS_PSF,
@@ -108,9 +108,14 @@ def _house_width_ft(model, storey_tag: str) -> float | None:
 
 @check(Tier.STRUCTURAL, _CID)
 def footing_size(ctx: CheckContext) -> list[Finding]:
-    """Grade each plain concrete wall strip's W x T against Table R403.1(1)."""
+    """Grade each plain concrete wall strip's W x T against Table R403.1(1), and say what the
+    site's soil leaves open whatever stands on it."""
     if ctx.plan is None:
         return []
+    return [*_strips(ctx), *expansive_soil(ctx.plan, ctx.profile, _CID)]
+
+
+def _strips(ctx: CheckContext) -> list[Finding]:
     from typehaus.model.rebar import is_reinforced
     from typehaus.model.structure import Footing
     from typehaus.resolve.construction_sills import _is_concrete_ref
@@ -176,7 +181,7 @@ def footing_size(ctx: CheckContext) -> list[Finding]:
             continue
         read = (f"{row[0]} story{' plus basement' if row[1] == 'basement' else ', slab'}, "
                 f"{snow:g} psf snow, {soil:,.0f} psf soil, {width_ft:.1f}' house "
-                f"(footnote b)")
+                f"(footnote b){plastic_soil_words(ctx.plan, ctx.profile)}")
         said = f"{footing.tag} is {have_w:.2f}\" x {have_t:.2f}\" against {need_w:.1f}\" x " \
                f"{need_t:.1f}\" ({read})"
         if have_w + _TOL_IN < need_w or have_t + _TOL_IN < need_t:

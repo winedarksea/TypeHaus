@@ -3,6 +3,7 @@
 jurisdiction = "mn-2020"
 
 [envelope]
+# Placeholders, not limits: put in your windows' U-factor and your own blower-door target.
 window_u = 0.25
 ach50 = 1.0
 interior_setpoint_f = 70

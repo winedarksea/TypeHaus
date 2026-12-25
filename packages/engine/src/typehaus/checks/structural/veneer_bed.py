@@ -35,7 +35,7 @@ from typing import Any
 from shapely.geometry import Polygon
 
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.checks.soil import site_soil_bearing_psf
+from typehaus.checks.soil import plastic_soil_words, site_soil_bearing_psf
 from typehaus.checks.structural._veneer import ungraded_masonry_cladding
 from typehaus.findings import Finding, failed, not_applicable, passed, unknown
 from typehaus.model.structure import FootingBedding
@@ -141,7 +141,8 @@ def veneer_bed_bearing(ctx: CheckContext) -> list[Finding]:
                f"of {contact:g}\", the far edge lifts")
         text = (f"{head}, {how}; peak {peak_psf:,.0f} psf of the site's {soil:,.0f} psf "
                 f"({peak_psf / soil:.2f}); soil under the {bed.undercut.inches:g}\" stone at "
-                f"{avg_psf:,.0f} psf with no spread credited ({avg_psf / soil:.2f})")
+                f"{avg_psf:,.0f} psf with no spread credited ({avg_psf / soil:.2f})"
+                f"{plastic_soil_words(ctx.plan, ctx.profile)}")
         if peak_psf <= soil:
             out.append(passed(_ID, text, tags, code=_CODE))
         else:

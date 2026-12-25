@@ -14,6 +14,7 @@ the whole plausible range and reporting it is honest.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
 #: IBC Table 1806.2 soil classes, by the IRC Table R405.1 group symbols the model declares.
@@ -24,7 +25,26 @@ from dataclasses import dataclass
 _IBC_1806_2_CLASS: dict[str, int] = {
     "GW": 3, "GP": 3,
     "SW": 4, "SP": 4, "SM": 4, "SM-SC": 4, "SC": 4, "GM": 4, "GC": 4,
-    "ML": 5, "ML-CL": 5, "CL": 5,
+    "ML": 5, "ML-CL": 5, "CL": 5, "MH": 5, "CH": 5,
+}
+
+#: The groups whose shrinking and swelling this engine reads nothing for, and says so.
+_HIGHLY_PLASTIC = frozenset({"MH", "CH"})
+EXPANSIVE_NOT_GRADED = "highly plastic soil: whether it is expansive is not graded here"
+
+
+def expansive_words(soil_class: str | None) -> str:
+    """:data:`EXPANSIVE_NOT_GRADED` to follow a bearing reading on MH or CH, else ``""``."""
+    plastic = (soil_class or "").strip().upper() in _HIGHLY_PLASTIC
+    return f"; {EXPANSIVE_NOT_GRADED}" if plastic else ""
+
+
+#: Each group in Table 1806.2's own words (MH from Table 1610.1's), for a sheet to print.
+SOIL_GROUP_WORDS: dict[str, str] = {
+    "GW": "gravel", "GP": "gravel", "SW": "sand", "SP": "sand", "SM": "silty sand",
+    "SM-SC": "silty to clayey sand", "SC": "clayey sand", "GM": "silty gravel",
+    "GC": "clayey gravel", "ML": "silt", "ML-CL": "silt to clay", "CL": "clay",
+    "MH": "clayey silt", "CH": "highly plastic clay",
 }
 
 #: IBC Table 1806.2, by class: allowable vertical bearing (psf), lateral bearing below
@@ -47,7 +67,8 @@ COHESION_DEAD_LOAD_LIMIT = 0.5
 #: GM is 40 active, not the 45 the IRC R404.1.2 wall tables group it at; SM-SC, SC and the
 #: silts and clays are 100 at rest, not 60. Active presumes the wall can rotate enough to
 #: mobilise the active wedge; a free cantilever normally is designed active, and it is the
-#: more favourable of the two.
+#: more favourable of the two. MH and CH have no row to give: the table's note b reads
+#: "Unsuitable as backfill material" (read 2026-12-25).
 _IBC_1610_1: dict[str, tuple[float, float]] = {
     "GW": (30.0, 60.0), "GP": (30.0, 60.0), "SW": (30.0, 60.0), "SP": (30.0, 60.0),
     "GM": (40.0, 60.0), "GC": (45.0, 60.0), "SM": (45.0, 60.0),
@@ -55,7 +76,7 @@ _IBC_1610_1: dict[str, tuple[float, float]] = {
     "SC": (60.0, 100.0), "ML-CL": (60.0, 100.0), "CL": (60.0, 100.0),
 }
 
-#: The band, in pcf. 110 is a loose-to-medium silty gravel; 130 is well compacted. Not a
+#: The band, in pcf: loose to medium through well compacted (derived on silty gravel). Not a
 #: code value — see this module's docstring.
 SOIL_UNIT_WEIGHT_BAND_PCF: tuple[float, float] = (110.0, 130.0)
 
@@ -119,8 +140,10 @@ class PresumptiveSoil:
 
     @property
     def citation(self) -> str:
-        return (f"IBC Table 1610.1 and Table 1806.2 class {self.ibc_class} "
-                f"(presumptive, {self.soil_class})")
+        tables = "Table 1806.2" if math.isnan(self.active_efp_psf_per_ft) else (
+            "Table 1610.1 and Table 1806.2")
+        return (f"IBC {tables} class {self.ibc_class} "
+                f"(presumptive, {self.soil_class}){expansive_words(self.soil_class)}")
 
     def sliding_resistance(self, dead_load: float, contact_area: float) -> float:
         """Friction, or cohesion on the area in contact up to half the dead load."""
@@ -144,7 +167,8 @@ def contact_width_ft(width_ft: float, eccentricity_ft: float) -> float:
     return width_ft if e <= width_ft / 6.0 else max(0.0, 3.0 * (width_ft / 2.0 - e))
 
 
-def presumptive(soil_class: str | None, *, basis: object = None) -> PresumptiveSoil | None:
+def presumptive(soil_class: str | None, *, basis: object = None,
+                retained: bool = True) -> PresumptiveSoil | None:
     """The code tables' values for a declared group, or ``None`` if it declares none.
 
     ``None`` is never defaulted around: a calculation with no soil class reports INCOMPLETE
@@ -154,14 +178,18 @@ def presumptive(soil_class: str | None, *, basis: object = None) -> PresumptiveS
     ``basis`` is the site's :class:`~typehaus.model.site.SoilBasis`, keyword-only because it
     is provenance and never arithmetic: absent, the class is taken as presumed, which is the
     honest reading of a house that has said nothing about where its soil class came from.
+
+    ``retained=False`` is for a base that only stands on the ground: MH and CH bear, but Table
+    1610.1 gives them no pressure as backfill. Their pressures are then NaN, never a number.
     """
     if not soil_class:
         return None
     key = soil_class.strip().upper()
     ibc_class = _IBC_1806_2_CLASS.get(key)
     pressures = _IBC_1610_1.get(key)
-    if ibc_class is None or pressures is None:
+    if ibc_class is None or (pressures is None and retained):
         return None
+    pressures = pressures or (math.nan, math.nan)
     bearing, lateral, friction, cohesion = _IBC_1806_2[ibc_class]
     return PresumptiveSoil(
         soil_class=key, ibc_class=ibc_class,
@@ -172,6 +200,15 @@ def presumptive(soil_class: str | None, *, basis: object = None) -> PresumptiveS
         basis_source=getattr(basis, "source", None),
         basis_note=getattr(basis, "basis", None),
     )
+
+
+def missing_backfill(soil_class: str | None) -> str:
+    """What a retaining calculation lacks where :func:`presumptive` gives it no row."""
+    key = (soil_class or "").strip().upper()
+    if key in _IBC_1806_2_CLASS:
+        return (f"a backfill: IBC Table 1610.1 calls the site's {key} unsuitable as backfill, "
+                f"so what stands against the wall must be stated or replaced")
+    return "a declared soil class (Site/profile soil_class)"
 
 
 def soil_is_presumed(soil: PresumptiveSoil | None) -> bool:

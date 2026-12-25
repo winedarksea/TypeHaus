@@ -28,6 +28,7 @@ from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.model.enums import EquipmentKind
 from typehaus.quantities import inch
+from typehaus.resolve.assembly_material import mineral_body
 from typehaus.resolve.garage_separation import gypsum_grade
 
 # The owner's enclosure standard: 5/8" Type X on the closet's walls and lid (UL U305 wood
@@ -36,17 +37,11 @@ from typehaus.resolve.garage_separation import gypsum_grade
 _MIN_TYPE_X_MEMBRANE = inch(0.625)
 
 
-# Structural materials that are the enclosure by themselves. Read off the material's own
-# tag rather than the wall's, for the same reason ``gypsum_grade`` reads gypsum_type: a
-# house that spells its concrete differently should still be gradeable, and this list is
-# the honest minimum of what this engine can currently tell apart.
-_MASS_NONCOMBUSTIBLE_MATERIALS = frozenset({"concrete", "concrete-icf", "cmu"})
-
-
-def _is_mass_noncombustible(layer) -> bool:
+def _is_mass_noncombustible(plan, layer) -> bool:
+    """A pour or laid block is the enclosure by itself (``Material.mineral_body``)."""
     function = getattr(layer, "function", None)
     return (getattr(function, "value", function) == "structure"
-            and getattr(layer, "material_ref", None) in _MASS_NONCOMBUSTIBLE_MATERIALS)
+            and mineral_body(plan, getattr(layer, "material_ref", None)) is not None)
 
 
 def _type_x_m(ctx: CheckContext, layers) -> float:
@@ -168,7 +163,7 @@ def ess_enclosure(ctx: CheckContext) -> list[Finding]:
             continue
         thin = []
         for wall in bounding:
-            if any(_is_mass_noncombustible(layer) for layer in wall.layers):
+            if any(_is_mass_noncombustible(ctx.plan, layer) for layer in wall.layers):
                 continue
             type_x = _type_x_m(ctx, wall.layers)
             if type_x + 1e-9 < _MIN_TYPE_X_MEMBRANE.meters:

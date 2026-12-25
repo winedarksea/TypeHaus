@@ -109,7 +109,8 @@ def _footing_row(ctx: EngineeringContext, pier: _Pier, near_in: float, far_in: f
     ends."""
     from typehaus.engineering.soil import presumptive
 
-    soil = presumptive(getattr(ctx, "soil_class", None), basis=getattr(ctx, "soil_basis", None))
+    soil = presumptive(getattr(ctx, "soil_class", None), basis=getattr(ctx, "soil_basis", None),
+                       retained=False)
     if soil is None or not pier.footing_width_in:
         return None
     spread_in = spread_width_in(pier.diameter_in / 2.0, pier.base_thickness_in, near_in, far_in)

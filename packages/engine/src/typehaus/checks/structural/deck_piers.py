@@ -59,7 +59,7 @@ def pinned_pier_embedment(ctx: CheckContext) -> list[Finding]:
     poles = pinned_pier_poles(ectx)
     if not poles:
         return []
-    soil = presumptive(ectx.soil_class, basis=ectx.soil_basis)
+    soil = presumptive(ectx.soil_class, basis=ectx.soil_basis, retained=False)
     out: list[Finding] = []
     for tag, (shear, moment, basis) in sorted(poles.items()):
         pier = ctx.plan.by_tag(tag)

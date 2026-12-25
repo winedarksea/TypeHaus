@@ -33,7 +33,7 @@ def _load(directory: Path, priced: bool) -> tuple[Any, Any, dict[str, Any], dict
     from typehaus.pricing.priced import priced_estimate
     from typehaus.pricing.prices import load_prices
     from typehaus.takeoff.bid_package import build_bid_packages
-    from typehaus.takeoff.bom import bill_of_materials
+    from typehaus.takeoff.bom import house_bill
     from typehaus.takeoff.crews import crews_for
     from typehaus.takeoff.labels import LabelIndex
     from typehaus.takeoff.task_state import load_tasks
@@ -45,7 +45,7 @@ def _load(directory: Path, priced: bool) -> tuple[Any, Any, dict[str, Any], dict
         console.print("[red]--priced needs prices: this house has no prices.toml[/red]")
         raise typer.Exit(2)
     labels = LabelIndex.from_plan(model.plan)
-    bom = bill_of_materials(model)
+    bom = house_bill(model, directory)
     estimate = priced_estimate(bom, model, prices, labels=labels)
     sheets = build_sheet_index(model, load_preferences(directory), house_dir=directory)
     views = index_of(sheets, sheets)

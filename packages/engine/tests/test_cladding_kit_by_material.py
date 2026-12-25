@@ -14,6 +14,8 @@ from typehaus.checks.integrity.cladding_trim_coverage import (
 from typehaus.library.trim.catalog import PROFILES
 from typehaus.library.trim.kits import BBD_KIT, CORRUGATED_KIT, PBR_KIT
 from typehaus.model import (
+    Door,
+    DoorType,
     Layer,
     LayerFunction,
     Material,
@@ -31,7 +33,8 @@ from typehaus.resolve.cladding_trim.runs import metal_faces
 from typehaus.takeoff.cladding_trim import cladding_trim_takeoff
 
 
-def _plan(finish, thickness, kit=None, *, roof=False, elements=(), window_types=(), **layer):
+def _plan(finish, thickness, kit=None, *, roof=False, elements=(), window_types=(), door_types=(),
+          **layer):
     """The box clad (and roofed) in one metal panel."""
     panel = Material(tag="panel", name="Panel", r_per_inch=0, finish=finish, trim_kit=kit or {})
     skin = Layer(name="skin", material_ref="panel", thickness=thickness,
@@ -39,7 +42,7 @@ def _plan(finish, thickness, kit=None, *, roof=False, elements=(), window_types=
     wall = STUD_WALL.model_copy(update={"layers": (*STUD_WALL.layers, skin)})
     deck = wall.model_copy(update={"tag": "ROOF"})
     library = box_library(materials=(WOOD, panel), assemblies=(wall, deck),
-                          window_types=window_types)
+                          window_types=window_types, door_types=door_types)
     return box_plan(*((box_roof(assembly="ROOF"),) if roof else ()), *elements, library=library)
 
 
@@ -144,6 +147,23 @@ def test_a_panel_with_no_kit_is_drawn_bare_and_reported_once() -> None:
                           TrimCondition.OPENING_JAMB: "WINDOW_JAMB_CUSTOM"})
     assert not gaps
     assert drawn(model) == {"BBD_HEAD_TRIM", "WINDOW_JAMB_CUSTOM", "WINDOW_SILL_CUSTOM"}
+
+
+def test_a_kit_silent_at_doors_is_advice_that_names_the_kit() -> None:
+    door = Door(uid="DR00000001", tag="D-1", host="W-1", type_ref="DT",
+                position=from_node("N-1", ft(5)))
+
+    def advice(kit):
+        model = resolved(_plan("ribbed-panel", inch(1.25), kit, elements=(door,),
+                               door_types=(DoorType(tag="DT", width=ft(3), height=ft(7)),)))
+        return [f for f in cladding_trim_coverage(SimpleNamespace(model=model))
+                if "at a door" in f.message]
+
+    (finding,) = advice(PBR_KIT)
+    assert finding.result.name == "ADVISORY" and finding.element_tags == ("D-1",)
+    assert "panel's trim_kit names no part for door_head, door_jamb" in finding.message
+    assert not advice({**PBR_KIT, TrimCondition.DOOR_HEAD: "DOOR_HEAD_CUSTOM",
+                       TrimCondition.DOOR_JAMB: "CORRUGATED_JAMB"})
 
 
 @pytest.mark.parametrize("finish, thickness", [("corrugated", inch(0.875)), (None, inch(0.5))])

@@ -73,7 +73,7 @@ MATERIALS: tuple[Material, ...] = (
         density=1600.0,
         hatch="gravel",
         color="#a09a90",
-        finish="aggregate-sand",
+        finish="aggregate-stone",
         source="USGA putting-green construction, Table 2 gravel gradation.",
     ),
     Material(

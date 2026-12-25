@@ -180,3 +180,31 @@ def test_a_column_bends_only_the_stem_under_its_spread(monkeypatch, at_ft, sprea
     record = EngineeringResults(_column(monkeypatch, *at_ft))["retaining_wall/W-RW"]
     assert _state(record, "stem flexure").demand == pytest.approx(
         1500.0 + 25_000.0 * len(at_ft) / spread, abs=1.0)
+
+
+def test_a_plastic_silt_or_clay_bears_but_is_no_backfill() -> None:
+    """IBC Table 1806.2 puts MH and CH in class 5; Table 1610.1 gives them no pressure."""
+    for group in ("MH", "CH"):
+        assert presumptive(group) is None
+        ground = presumptive(group, retained=False)
+        assert (ground.allowable_bearing_psf, ground.cohesion_psf) == (1500.0, 130.0)
+        assert ground.at_rest_efp_psf_per_ft != ground.at_rest_efp_psf_per_ft  # NaN
+
+
+def test_a_retaining_wall_on_plastic_clay_asks_for_its_backfill() -> None:
+    (said,) = [m for m in _record(soil_class="CH").missing if "Table 1610.1" in m]
+    assert "CH unsuitable as backfill" in said and "replaced" in said
+    assert "a declared soil class (Site/profile soil_class)" in _record(soil_class=None).missing
+
+
+def test_a_wall_is_graded_at_the_lowest_station_standing_in_its_strip() -> None:
+    from shapely.geometry import box
+
+    from typehaus.resolve.site_earth import strip_grade_elevation_m
+
+    stations = tuple(SpotElevation(position=pt(ft(x), ft(0)), elevation=ft(z), kind="grade")
+                     for x, z in ((2, -1), (8, -3), (30, -6)))
+    model = SimpleNamespace(plan=SimpleNamespace(project=SimpleNamespace(
+        site=SimpleNamespace(grade=ft(0), spot_elevations=stations))))
+    low, source = strip_grade_elevation_m(model, box(0, -0.3, 3.0, 0.3), [])
+    assert low == pytest.approx(ft(-3).meters) and "8.0'" in source

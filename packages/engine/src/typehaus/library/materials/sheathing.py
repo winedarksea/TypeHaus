@@ -41,6 +41,8 @@ MATERIALS: tuple[Material, ...] = (
         name="ZIP System R-sheathing",
         sheet_stock=True,
         r_per_inch=4.0,
+        # 59 lb per 4x8 R-6 panel (R-3: 57 lb): Huber, R-sheathing Panel Weights and Quantities.
+        areal_density_kg_m2=9.0,
         vapor_permeance_perms=0.95,
         hatch="osb",
         color="#3f6d3a",

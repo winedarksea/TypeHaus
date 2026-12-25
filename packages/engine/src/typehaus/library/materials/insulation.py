@@ -11,6 +11,8 @@ MATERIALS: tuple[Material, ...] = (
         tag="polyiso",
         name="Polyisocyanurate CI",
         r_per_inch=5.6,
+        # 2.0 pcf overall, nominal (ASTM D1622): Rmax Thermasheath data sheet.
+        density=32.0,
         permeability_perm_in=1.0,
         hatch="rigid",
         color="#e8d64f",
@@ -48,6 +50,8 @@ MATERIALS: tuple[Material, ...] = (
         tag="fiberglass-r20-kraft",
         name="Fiberglass batt, R-20 kraft-faced, 5-1/2 in.",
         r_per_inch=20.0 / 5.5,
+        # 1.0 pcf, as `fiberglass-r13`.
+        density=16.0,
         permeability_perm_in=116.0,
         hatch="batt",
         color="#f3c6d0",
@@ -59,6 +63,8 @@ MATERIALS: tuple[Material, ...] = (
         tag="fiberglass-r20",
         name="Fiberglass batt, R-20 unfaced, 5-1/2 in.",
         r_per_inch=20.0 / 5.5,
+        # 1.0 pcf, as `fiberglass-r13`.
+        density=16.0,
         permeability_perm_in=116.0,
         hatch="batt",
         color="#f3c6d0",
@@ -71,6 +77,8 @@ MATERIALS: tuple[Material, ...] = (
         tag="zip-r3-foam",
         name="ZIP System R-sheathing R-3, polyiso layer (1/2 in.)",
         r_per_inch=6.0,
+        # 2.0 pcf, as `polyiso`.
+        density=32.0,
         vapor_permeance_perms=1.0,
         foam_plastic=True,
         hatch="rigid",
@@ -82,6 +90,8 @@ MATERIALS: tuple[Material, ...] = (
         tag="fiberglass-r13-kraft",
         name="Fiberglass batt, R-13 kraft-faced, 3-1/2 in.",
         r_per_inch=13.0 / 3.5,
+        # 1.0 pcf, as `fiberglass-r13`.
+        density=16.0,
         permeability_perm_in=116.0,
         hatch="batt",
         color="#f3c6d0",
@@ -92,6 +102,8 @@ MATERIALS: tuple[Material, ...] = (
         tag="mineral-wool",
         name="Mineral wool batt",
         r_per_inch=4.2,
+        # 2 pcf (ASTM C167): ROCKWOOL Comfortbatt, Canadian data sheet; the US one says over 1.8.
+        density=32.0,
         permeability_perm_in=116.0,
         hatch="batt",
         color="#c7c2bd",
@@ -122,6 +134,8 @@ MATERIALS: tuple[Material, ...] = (
         tag="icf-eps",
         name="ICF EPS form",
         r_per_inch=4.0,
+        # 1.5 pcf nominal, Type II: Intertek CCRR-1003 (BuildBlock).
+        density=24.0,
         permeability_perm_in=3.9,
         hatch="rigid",
         color="#f0f0e6",
@@ -133,6 +147,8 @@ MATERIALS: tuple[Material, ...] = (
         tag="eps",
         name="EPS rigid insulation",
         r_per_inch=4.0,
+        # 1.5 pcf nominal, Type II: Cellofoam EPS physical properties, 2022-01-10.
+        density=24.0,
         permeability_perm_in=3.9,
         hatch="rigid",
         color="#eef0f2",
@@ -144,6 +160,8 @@ MATERIALS: tuple[Material, ...] = (
         tag="xps",
         name="XPS rigid insulation",
         r_per_inch=5.0,
+        # 1.45 pcf minimum, Type IV: Owens Corning 10015702, the ASTM C578-23 table.
+        density=23.0,
         permeability_perm_in=1.2,
         hatch="rigid",
         color="#f2b8c6",
@@ -180,6 +198,8 @@ MATERIALS: tuple[Material, ...] = (
         tag="polyiso-foil",
         name="Foil-faced polyisocyanurate",
         r_per_inch=6.0,
+        # 2.0 pcf, as `polyiso`.
+        density=32.0,
         permeability_perm_in=0.03,
         hatch="rigid",
         color="#d9d2a8",
@@ -190,6 +210,8 @@ MATERIALS: tuple[Material, ...] = (
         tag="blown-fiberglass",
         name="Blown (loose-fill) fiberglass",
         r_per_inch=2.5,
+        # R-49 at 0.735 lb/sf and 16.5 in. = 0.53 pcf: Owens Corning AttiCat coverage chart.
+        density=8.6,
         permeability_perm_in=116.0,
         hatch="batt",
         color="#f6d9e1",
@@ -199,6 +221,8 @@ MATERIALS: tuple[Material, ...] = (
         tag="blown-cellulose",
         name="Blown (loose-fill) cellulose, attic",
         r_per_inch=60.0 / 17.3,
+        # 2.16 lb/sf at 17.3 in. = 1.5 pcf, the same card.
+        density=24.0,
         permeability_perm_in=75.0,
         hatch="batt",
         color="#c9b79c",
@@ -209,6 +233,8 @@ MATERIALS: tuple[Material, ...] = (
         tag="fiberglass-r19",
         name='Fiberglass batt, R-19 (6-1/4")',
         r_per_inch=3.04,
+        # 1.0 pcf, as `fiberglass-r13`.
+        density=16.0,
         permeability_perm_in=116.0,
         hatch="batt",
         color="#f3c6d0",
@@ -219,6 +245,8 @@ MATERIALS: tuple[Material, ...] = (
         tag="fiberglass-r38c-kraft",
         name="Fiberglass cathedral batt, R-38C kraft-faced, 10-1/4 in.",
         r_per_inch=38.0 / 10.25,
+        # 1.0 pcf, as `fiberglass-r13`.
+        density=16.0,
         permeability_perm_in=116.0,
         hatch="batt",
         color="#f3c6d0",
@@ -229,6 +257,8 @@ MATERIALS: tuple[Material, ...] = (
         tag="fiberglass-r30c",
         name='Fiberglass cathedral batt, R-30C compressed to 6-7/8"',
         r_per_inch=3.78,
+        # 1.0 pcf, as `fiberglass-r13`.
+        density=16.0,
         permeability_perm_in=116.0,
         hatch="batt",
         color="#f3c6d0",
@@ -258,6 +288,8 @@ MATERIALS: tuple[Material, ...] = (
         tag="polyiso-tsx-8500",
         name="Rmax TSX-8500, glass-reinforced foil-faced polyiso",
         r_per_inch=16.7 / 2.5,
+        # 2.0 pcf, as `polyiso`: the same maker.
+        density=32.0,
         permeability_perm_in=0.03,
         hatch="rigid",
         color="#c9c7c0",

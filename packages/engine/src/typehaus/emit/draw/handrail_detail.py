@@ -109,7 +109,7 @@ def _stair(b: SceneBuilder, model: ResolvedModel, rep, left: float, wall: float,
     for step in (1, 2):   # the flight climbing away from the cut
         _box(b, left, step * rise - thick, wall, step * rise, layer=_STRUCT, weight=REFERENCE)
     _box(b, left, 0.0, wall, rise - thick, layer=_STRUCT, weight=REFERENCE)
-    wood = "concrete" not in (treads[0].material or "")
+    wood = mineral_body(model.plan, treads[0].material) is None
     _fill(b, left, -thick, wall, 0.0, _WOOD if wood else _POUR)
     _box(b, left, -thick, wall, 0.0, layer=_STRUCT, weight=CUT)
     if any(m.category == "stringer" for m in stair.members):
@@ -213,7 +213,6 @@ def _wall_behind(model: ResolvedModel, railings) -> tuple[float | None, list]:
         sawn = framed and round(depth, 2) in (3.5, 5.5)
         words = f"2x{math.ceil(depth)} studs" if sawn else (
             name if name[:1].isdigit() else f"{inch_text(depth)} {name}")
-        stud = framed and "concrete" not in words and "block" not in words
-        bands.append((layer.function, words, depth, stud))
+        bands.append((layer.function, words, depth, framed))
         reached = off + depth
     return gap, bands

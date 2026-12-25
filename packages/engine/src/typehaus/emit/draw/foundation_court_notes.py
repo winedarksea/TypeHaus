@@ -3,8 +3,10 @@ stable until its floor is in, so the order of work is part of the drawing."""
 
 from __future__ import annotations
 
+import math
 from typing import Any
 
+from shapely.affinity import rotate
 from shapely.geometry import LineString, Polygon
 
 from typehaus.emit.draw.structural_common import elevation_text
@@ -19,13 +21,35 @@ def _size(metres: float) -> str:
     return f'{round(metres / M_PER_IN, 2):g}"' if metres > 1e-6 else "0"
 
 
+def _turn(inner: Any) -> float:
+    """Radians the court stands off the plan axes, by its longest side: 0 for a square house."""
+    ring = [*inner, inner[0]]
+    dx, dy = max(((b[0] - a[0], b[1] - a[1]) for a, b in zip(ring, ring[1:], strict=False)),
+                 key=lambda d: math.hypot(*d))
+    off = math.atan2(dy, dx)
+    off -= round(off / (math.pi / 2)) * math.pi / 2
+    return off if abs(off) > 1e-6 else 0.0
+
+
+def _bounds(ring: Any, turn: float) -> tuple[float, float, float, float]:
+    """The ring's extent along the court's own walls."""
+    shape = Polygon(ring)
+    return (rotate(shape, -turn, origin=(0, 0), use_radians=True) if turn else shape).bounds
+
+
+def _side_name(model: ResolvedModel, side: str, turn: float) -> str:
+    x, y = _SIDES[side]
+    c, s = math.cos(turn), math.sin(turn)
+    return facade_name((x * c - y * s, x * s + y * c), model.plan.project.site)
+
+
 def _place(model: ResolvedModel, ring: Any, inner: Any) -> str:
     """``40" x 12", 8" off the north wall and 32" off the west wall``: inside faces, true words."""
-    x0, y0, x1, y1 = Polygon(ring).bounds
-    a0, b0, a1, b1 = Polygon(inner).bounds
-    site = model.plan.project.site
+    turn = _turn(inner)
+    x0, y0, x1, y1 = _bounds(ring, turn)
+    a0, b0, a1, b1 = _bounds(inner, turn)
     offs = [("west", x0 - a0), ("east", a1 - x1)], [("south", y0 - b0), ("north", b1 - y1)]
-    words = [f"{_size(gap)} off the {facade_name(_SIDES[side], site)} wall"
+    words = [f"{_size(gap)} off the {_side_name(model, side, turn)} wall"
              for side, gap in (min(pair, key=lambda p: p[1]) for pair in offs)]
     return f"{_size(x1 - x0)} x {_size(y1 - y0)}, " + " and ".join(words)
 
@@ -33,19 +57,19 @@ def _place(model: ResolvedModel, ring: Any, inner: Any) -> str:
 def _notch(model: ResolvedModel, well: Any) -> str:
     """Where the wall is left low for the stair: width, side, sill, distance from a corner."""
     c = well.cast
-    x0, y0, x1, y1 = Polygon(c.notch_ring).bounds
-    a0, b0, a1, b1 = Polygon(well.inner_ring).bounds
-    site = model.plan.project.site
+    turn = _turn(well.inner_ring)
+    x0, y0, x1, y1 = _bounds(c.notch_ring, turn)
+    a0, b0, a1, b1 = _bounds(well.inner_ring, turn)
     if x0 >= a1 - 1e-6 or x1 <= a0 + 1e-6:  # in an east or west wall
         side, width = ("east" if x0 >= a1 - 1e-6 else "west"), y1 - y0
         corner, gap = min((("south", y0 - b0), ("north", b1 - y1)), key=lambda p: p[1])
     else:
         side, width = ("north" if y0 >= b1 - 1e-6 else "south"), x1 - x0
         corner, gap = min((("west", x0 - a0), ("east", a1 - x1)), key=lambda p: p[1])
-    corner_text = facade_name(_SIDES[corner], site)
+    corner_text = _side_name(model, corner, turn)
     where = (f"tight to the {corner_text} wall" if gap < 1e-3
              else f"{_size(gap)} off the {corner_text} wall")
-    return (f"Leave the {facade_name(_SIDES[side], site)} wall low for the stair: {_size(width)} "
+    return (f"Leave the {_side_name(model, side, turn)} wall low for the stair: {_size(width)} "
             f"wide, {where}, top of concrete {elevation_text(c.notch_sill_m)}.")
 
 

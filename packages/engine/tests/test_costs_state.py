@@ -12,6 +12,7 @@ from pathlib import Path
 
 import pytest
 
+from _box_plan import box_plan, resolved
 from _helpers import CATLIN
 from typehaus.pricing.prices import (ALLOWANCE_KEY_FIELD, ALLOWANCES, ESTIMATE_PLANS,
                                       PriceRange, _SECTIONS)
@@ -280,3 +281,24 @@ def test_payload_join_mirrors_estimate_plans(bom):
     assert payload["join"]["furnishings"]["bom_key"] == "placeables"
     assert payload["join"]["furnishings"]["in_total"] is False
     assert payload["join"]["placeables"]["in_total"] is True
+
+
+def test_every_served_bill_is_built_with_the_houses_preferences(tmp_path, monkeypatch) -> None:
+    from typehaus.server.costs_api import build_costs_payload
+    from typehaus.server.schedule_api import build_schedule_payload
+    from typehaus.server.tasks_api import build_tasks_payload
+
+    (tmp_path / "preferences.toml").write_text("[mep]\npv_december_day_kwh_per_kw = 0.5\n")
+    stop, seen = RuntimeError("billed"), []
+
+    def bill(model, hardware_config=None, preferences=None):
+        seen.append(preferences.mep.pv_december_day_kwh_per_kw)
+        raise stop
+
+    monkeypatch.setattr("typehaus.takeoff.bom.bill_of_materials", bill)
+    model = resolved(box_plan())
+    for build in (build_costs_payload, build_tasks_payload,
+                  lambda *args: build_schedule_payload(*args, [])):
+        with pytest.raises(RuntimeError, match="billed"):
+            build(model, tmp_path)
+    assert seen == [0.5] * 3

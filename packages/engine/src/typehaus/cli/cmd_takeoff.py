@@ -76,10 +76,9 @@ def _takeoff(house: Path | None, as_json: bool, summary: bool, csv: Path | None,
     import json
     from collections import Counter
 
-    from typehaus.preferences import load_preferences
     from typehaus.pricing.priced import priced_estimate
     from typehaus.pricing.prices import load_prices
-    from typehaus.takeoff import bill_of_materials
+    from typehaus.takeoff import house_bill
     from typehaus.takeoff.labels import LabelIndex
     from typehaus.takeoff.runs import run_schedule
     from typehaus.takeoff.solid_sections import exported
@@ -89,10 +88,9 @@ def _takeoff(house: Path | None, as_json: bool, summary: bool, csv: Path | None,
     _, model = load_model(d)
     with house_files():
         prices = load_prices(d)
-        preferences = load_preferences(d)
     framing = Counter(f"{member.category}:{member.profile}" for member in model.all_members()
                       if member.category != STRAP_CATEGORY)
-    bom = bill_of_materials(model, preferences=preferences)
+    bom = house_bill(model, d)
     framing_bom = bom["framing"]
     framing_by_size = bom["framing_by_size"]
     radiant = bom["floor_heat"]

@@ -244,3 +244,26 @@ def test_the_sheet_composes_with_nothing_dropped(catlin_model_ro, profile, tmp_p
                      structural_note_blocks(catlin_model_ro, profile))
     assert out.stat().st_size > 0
     plt.close("all")
+
+
+def test_a_foundation_wall_is_named_for_what_it_is_laid_or_poured_in():
+    """A house's own block, under a tag that names no material, is a block wall everywhere."""
+    from types import SimpleNamespace as NS
+
+    from typehaus.checks.advisory.energy_storage import _is_mass_noncombustible
+    from typehaus.emit.draw.structural_words import support_words
+    from typehaus.library.assemblies import FOUNDATION_WALL_8_INT, FOUNDATION_WALL_CMU_8
+    from typehaus.library.materials import ALL_MATERIALS
+    from typehaus.model.plan import Library
+
+    block = next(m for m in ALL_MATERIALS if m.tag == "cmu")
+    own = FOUNDATION_WALL_CMU_8.model_copy(update={"tag": "OWN", "layers": tuple(
+        la.model_copy(update={"material_ref": "split-face-8"}) if la.material_ref == "cmu" else la
+        for la in FOUNDATION_WALL_CMU_8.layers)})
+    plan = NS(library=Library(
+        materials=(*ALL_MATERIALS, block.model_copy(update={"tag": "split-face-8"})),
+        assemblies=(own, FOUNDATION_WALL_CMU_8, FOUNDATION_WALL_8_INT)))
+    said = [support_words(NS(plan=plan, wall=lambda _tag, a=a: NS(
+        is_foundation=True, assembly=a.tag)), "W", {}) for a in plan.library.assemblies]
+    assert said == ["Block wall", "Block wall", "Concrete wall"]
+    assert any(_is_mass_noncombustible(plan, layer) for layer in own.layers)

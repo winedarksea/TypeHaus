@@ -59,7 +59,7 @@ def write_packet_set(name: str, directory: Path, model: Any, preferences: Any, p
     from typehaus.emit.draw.sheets import build_sheet_index
     from typehaus.emit.draw.title_block import set_issue_id, set_issue_status
     from typehaus.takeoff.bid_package import build_bid_packages
-    from typehaus.takeoff.bom import bill_of_materials
+    from typehaus.takeoff.bom import house_bill
     from typehaus.takeoff.crews import crews_for
     from typehaus.takeoff.task_state import load_tasks
 
@@ -68,7 +68,7 @@ def write_packet_set(name: str, directory: Path, model: Any, preferences: Any, p
           collect_issues() as found):
         index = build_sheet_index(model, preferences, profile, paper=size,
                                   house_dir=directory, report=report)
-        packages = build_bid_packages(model, bill_of_materials(model),
+        packages = build_bid_packages(model, house_bill(model, directory),
                                       views=index_of(index, index))
         with house_files():
             authored = load_tasks(directory).crews

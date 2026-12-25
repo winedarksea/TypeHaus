@@ -28,14 +28,22 @@ from typehaus.source.ops import PatchOp, RawExpr
 WALL_REF_REACH_M = 0.6
 
 
+def _authored_point(item: object) -> tuple[float, float] | None:
+    """Its ``position`` or ``location.position``; None for one hosted on a wall."""
+    point = getattr(item, "position", None) or getattr(
+        getattr(item, "location", None), "position", None)
+    return point.xy_m if point is not None else None
+
+
 def _follower_ops(plan: PlanModel, storey: str, item: object,
                   new_xy: tuple[float, float]) -> tuple[list[PatchOp], list[Impact]]:
     """Ops that carry ``item``'s followers to ``new_xy``, and every impact of the free move."""
     ops, impacts = _drain_follower_ops(plan, storey, item, new_xy)
     wall_ref = getattr(item, "wall_ref", None)
-    if wall_ref and getattr(item, "position", None) is not None:
+    was = _authored_point(item)
+    if wall_ref and was is not None:
         axis = _wall_axis(plan, storey, wall_ref)
-        before = distance_point_to_segment(item.position.xy_m, *axis) if axis is not None else 0.0
+        before = distance_point_to_segment(was, *axis) if axis is not None else 0.0
         after = distance_point_to_segment(new_xy, *axis) if axis is not None else 0.0
         if after - before > WALL_REF_REACH_M:
             impacts.append(Impact(
@@ -109,7 +117,9 @@ def _convention_drain_point(plan: PlanModel, storey: str, item: object,
     if port is not None:
         from typehaus.model.placeables import MountKind
 
-        radians = math.radians(getattr(getattr(item, "rotation", None), "degrees", 0.0))
+        turn = getattr(item, "rotation", None) or getattr(
+            getattr(item, "location", None), "rotation", None)
+        radians = math.radians(getattr(turn, "degrees", 0.0))
         x, y = (v.meters for v in port.position[:2])
         point = (at_m[0] + x * math.cos(radians) - y * math.sin(radians),
                  at_m[1] + x * math.sin(radians) + y * math.cos(radians))
@@ -163,12 +173,13 @@ def _drain_follower_ops(plan: PlanModel, storey: str, item: object,
         return [], [Impact(item.tag, "carried",
                            f"{item.tag} authors its drain_position, so its drain stays put")]
 
-    if item.position is None:
+    was = _authored_point(item)
+    if was is None:
         # A hosted fixture's centre is derived from its wall face; a plan-only macro
         # cannot say where its drain was.
         return [], [Impact(item.tag, "needs_review",
                            f"{item.tag} left its wall; its drain followers stayed put")]
-    old_xy = _convention_drain_point(plan, storey, item, item.position.xy_m)
+    old_xy = _convention_drain_point(plan, storey, item, was)
     target_xy = _convention_drain_point(plan, storey, item, new_xy)
     if old_xy is None or target_xy is None:
         # No convention applies (unknown type, or a wall-drained unit naming no wall), so

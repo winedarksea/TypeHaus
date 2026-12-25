@@ -7,13 +7,14 @@ are produced together so a caller cannot render half a BOM.
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
 from typehaus.hardware.config import (
     DEFAULT_HARDWARE_TAKEOFF_CONFIG,
     HardwareTakeoffConfig,
 )
-from typehaus.preferences import Preferences, resolve_profile
+from typehaus.preferences import Preferences, load_preferences, resolve_profile
 from typehaus.resolve.model import ResolvedModel
 from typehaus.takeoff.anchors import sill_gasket_rows
 from typehaus.takeoff.appliance_vents import appliance_vent_takeoff
@@ -111,6 +112,12 @@ def _part_price_keys(rows: list[dict[str, object]]) -> list[dict[str, object]]:
     """``[duct_parts]`` price key: the product tag, else ``<kind>-<size>[-<branch>]``."""
     return [{**row, "price_key": row["product"] or "-".join(
         str(p) for p in (row["kind"], row["size"], row["branch"]) if p)} for row in rows]
+
+
+def house_bill(model: ResolvedModel, house_dir: Path) -> dict:
+    """:func:`bill_of_materials` with the settings in ``house_dir``: what every command, export
+    and served view of a house bills from. A refused settings file raises ``ValueError``."""
+    return bill_of_materials(model, preferences=load_preferences(house_dir))
 
 
 def bill_of_materials(

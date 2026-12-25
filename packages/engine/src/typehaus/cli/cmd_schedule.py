@@ -44,7 +44,7 @@ def _board(directory: Path) -> tuple[Any, Any, Any]:
     from typehaus.schedule.inspection_state import load_inspections
     from typehaus.schedule.readiness import make_ready
     from typehaus.source import load_plan
-    from typehaus.takeoff import bill_of_materials
+    from typehaus.takeoff import house_bill
     from typehaus.takeoff.costs import load_costs
     from typehaus.takeoff.task_state import load_tasks
     from typehaus.takeoff.tasks import build_work_items
@@ -59,7 +59,7 @@ def _board(directory: Path) -> tuple[Any, Any, Any]:
         raise typer.Exit(1)
     model = ctx.model
     report = run_checks(ctx)
-    bom = bill_of_materials(model)
+    bom = house_bill(model, directory)
     with house_files():
         prices = load_prices(directory)
         costs = load_costs(directory)

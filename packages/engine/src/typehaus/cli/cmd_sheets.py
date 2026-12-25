@@ -424,7 +424,7 @@ def _write_handoff_numbers(house: Path, model, handoff: Path) -> None:
     from typehaus.emit.csv_writer import write_csv
     from typehaus.pricing.priced import priced_estimate
     from typehaus.pricing.prices import load_prices
-    from typehaus.takeoff import bill_of_materials
+    from typehaus.takeoff import house_bill
     from typehaus.takeoff.costs import load_costs
     from typehaus.takeoff.estimate_csv import ESTIMATE_COLUMNS, estimate_rows
 
@@ -435,7 +435,7 @@ def _write_handoff_numbers(house: Path, model, handoff: Path) -> None:
         return
     if prices is None:
         return
-    estimate = priced_estimate(bill_of_materials(model), model, prices)
+    estimate = priced_estimate(house_bill(model, house), model, prices)
     (handoff / "estimate.json").write_text(json.dumps(estimate, indent=2, sort_keys=True))
     write_csv(handoff / "estimate.csv", ESTIMATE_COLUMNS,
               estimate_rows(estimate, load_costs(house)))

@@ -26,6 +26,7 @@ from typehaus.engineering.pier_basis import _Pier
 from typehaus.engineering.round_column_flexure import _pm_point, column_sway
 from typehaus.engineering.soil import (
     MOTION_AT_ALLOWABLE_BAND_IN,
+    missing_backfill,
     presumptive,
     soil_is_presumed,
 )
@@ -67,7 +68,7 @@ class PoleBase:
         post = ctx.plan.by_tag(pier.tag)
         pad = ctx.plan.by_tag(getattr(post, "supported_by", "") or "")
         soil = presumptive(getattr(ctx, "soil_class", None),
-                           basis=getattr(ctx, "soil_basis", None))
+                           basis=getattr(ctx, "soil_basis", None), retained=False)
         ground = column_ground_ft(ctx, pier.tag)
         bottom = getattr(pad, "bottom_elevation", None)
         thick = getattr(pad, "thickness", None) or getattr(pad, "depth", None)
@@ -228,7 +229,7 @@ class WallBase:
         width = getattr(footing, "width", None)
         held = getattr(wall, "lateral_support", None) == "top_and_bottom"
         missing = tuple(t for ok, t in (
-            (soil is not None, "a declared soil class (Site/profile soil_class)"),
+            (soil is not None, missing_backfill(getattr(ctx, "soil_class", None))),
             (thick is not None, "a STRUCTURE layer on the wall's assembly"),
             (top is not None and bot is not None, "top and bottom elevations on the wall"),
             (width is not None, "a width on the wall's strip footing"),

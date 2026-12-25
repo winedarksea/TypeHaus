@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 
-from typehaus.checks.integrity.cladding_kit_gaps import kit_gaps, unknown_parts
+from typehaus.checks.integrity.cladding_kit_gaps import door_kit_gaps, kit_gaps, unknown_parts
 from typehaus.checks.integrity.cladding_trim_runs import (
     along_extent,
     door_opening_trim,
@@ -280,4 +280,4 @@ def cladding_trim_coverage(ctx: CheckContext) -> list:
     return [*_window_like(ctx, pieces), *_doors(ctx, pieces), *_bases(ctx, pieces),
             *_corners_and_ends(ctx, pieces), *_roof_edges(ctx), *_wall_tops(ctx, pieces),
             *_panel_joints(ctx), *kit_gaps(model, COVERAGE),
-            *unknown_parts(model, COVERAGE)]
+            *door_kit_gaps(model, COVERAGE), *unknown_parts(model, COVERAGE)]

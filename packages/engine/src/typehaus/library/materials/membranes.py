@@ -14,6 +14,8 @@ MATERIALS: tuple[Material, ...] = (
         tag="air-barrier",
         name="Air/weather-resistive barrier",
         r_per_inch=0.0,
+        # 1.8 oz/yd2 basis weight (TAPPI T-410), the same HomeWrap sheet.
+        areal_density_kg_m2=0.061,
         vapor_permeance_perms=54.0,
         hatch="membrane",
         color="#4a4a4a",
@@ -52,6 +54,9 @@ MATERIALS: tuple[Material, ...] = (
         tag="waterproofing-spray",
         name="Below-grade waterproofing (40 mil polymer-modified asphalt, spray-applied)",
         r_per_inch=0.0,
+        # Tremco TUFF-N-DRI QC 90 data sheet: 60 mil wet, 8.2 lb/gal, 68% solids by weight = 1.0
+        # kg/m2 cured.
+        areal_density_kg_m2=1.0,
         hatch="membrane",
         color="#2a2726",
         source="Minn. R. 1309.0406 subp. 2 item 5, '40 mil polymer modified asphalt': a "
@@ -145,6 +150,8 @@ MATERIALS: tuple[Material, ...] = (
         tag="kraft-facing",
         name="Kraft facing (Class II vapour retarder) on the cavity batt",
         r_per_inch=0.0,
+        # 17.6 lb/1,000 sf: Johns Manville OEM kraft facing (JM_OEM_KFBI_DS), asphalt coat included.
+        areal_density_kg_m2=0.0859,
         vapor_permeance_perms=1.0,
         hatch="membrane",
         color="#b08a5a",
@@ -168,6 +175,8 @@ MATERIALS: tuple[Material, ...] = (
         tag="intello-plus",
         name="Smart vapour retarder membrane (pro clima INTELLO PLUS)",
         r_per_inch=0.0,
+        # 0.36 oz/sf (110 g/m2, EN 1849-2), INTELLO PLUS spec sheet.
+        areal_density_kg_m2=0.11,
         vapor_permeance_perms=0.23,
         hatch="membrane",
         color="#d8e4ea",
@@ -247,6 +256,8 @@ MATERIALS: tuple[Material, ...] = (
         tag="roof-underlayment-synthetic",
         name="Vapour-permeable synthetic roof underlayment",
         r_per_inch=0.0,
+        # 20 lb per 500 sf roll: Malarkey Secure Start Permeable data sheet, SKU 1035.
+        areal_density_kg_m2=0.195,
         vapor_permeance_perms=20.0,
         hatch="membrane",
         color="#3b3b3b",

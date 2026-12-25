@@ -13,6 +13,7 @@ from typehaus.emit.draw.details import build_detail, derive_detail_slices
 from typehaus.findings import Result
 from typehaus.library.transitions import GENERIC_TRANSITIONS
 from typehaus.model import FoundationWall, Transition, Window, WindowType, from_node, ft
+from typehaus.model.patterns import first_match
 
 
 def _context(wall, stem, *transitions):
@@ -41,12 +42,22 @@ def _findings(ctx):
     (lib.HOUSE_WALL_2X6_WITH_ZIPR, lib.FOUNDATION_WALL_CMU_8),
     (lib.DORMER_WALL_2X4_ZIP_VINYL, lib.GARAGE_ICF),
     (lib.GARAGE_ICF, lib.FOUNDATION_WALL_8_INT),
-), ids=("house on block", "garage on ICF", "ICF garage"))
+    (lib.GLAZED_WALL_MULTIWALL_16MM, lib.FOUNDATION_WALL_8_INT),
+    (lib.BRICK_VENEER_4, lib.FOUNDATION_WALL_8_INT),
+    (lib.GARAGE_SEPARATION_GWB_HALF, lib.FOUNDATION_WALL_8_INT),
+), ids=("house on block", "garage on ICF", "ICF garage", "glazed", "veneer", "separation"))
 def test_library_walls_need_no_transition_of_the_house(wall, stem):
     ctx = _context(wall, stem)
     assert [(f.result, f.message) for f in _findings(ctx) if f.result is not Result.PASS] == []
     details = derive_detail_slices(ctx.model)
-    assert details and all(build_detail(ctx.model, detail)[0].nodes for detail in details)
+    assert details or wall.role == "lining"  # a separation's joints are drawn on the wall behind
+    assert all(build_detail(ctx.model, detail)[0].nodes for detail in details)
+
+
+def test_a_glazed_wall_meeting_a_framed_one_is_left_to_the_house():
+    """Its sill row once took every joint, so this one read as bound."""
+    key = "assembly_change:GLAZED_WALL_MULTIWALL_16MM|HOUSE_WALL_2X6_WITH_ZIPR"
+    assert first_match(GENERIC_TRANSITIONS, key) is None
 
 
 def test_an_unbound_joint_says_how_a_house_assembly_gets_its_rows():

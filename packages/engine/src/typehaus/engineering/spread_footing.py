@@ -107,7 +107,7 @@ def compute(ctx: EngineeringContext) -> list[EngineeringRecord]:
 def _one(ctx: EngineeringContext, pier: _Pier) -> EngineeringRecord:
     tags = tuple(t for t in (pier.tag, pier.footing_tag) if t)
     soil = presumptive(getattr(ctx, "soil_class", None),
-                       basis=getattr(ctx, "soil_basis", None))
+                       basis=getattr(ctx, "soil_basis", None), retained=False)
     if soil is None:
         return EngineeringRecord(
             item_id=item_id(KIND, pier.tag), kind=KIND, key=pier.tag,

@@ -346,7 +346,10 @@ def strip_grade_elevation_m(
             continue
         if strip.intersection(polygon).area / strip.area >= _GRADE_STRIP_MIN_OVERLAP:
             lowest, governing = top_m, tag
-    station = nearest_grade_station(model, strip)
-    if station is not None and station[1] < lowest:
-        governing, lowest = station
+    # The nearest station however far, and every one standing in the strip: two at no distance
+    # tie, and the lower of them is the ground there.
+    for station in (nearest_grade_station(model, strip), *(
+            (label, z) for label, z, away in _lowered_stations(model, strip) if away <= 1e-9)):
+        if station is not None and station[1] < lowest:
+            governing, lowest = station
     return lowest, governing

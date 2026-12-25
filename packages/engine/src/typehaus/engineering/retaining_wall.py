@@ -61,6 +61,7 @@ from typehaus.engineering.retaining_system_cases import soil_stated_basis
 from typehaus.engineering.soil import (
     CONCRETE_UNIT_WEIGHT_PCF,
     SOIL_UNIT_WEIGHT_BAND_PCF,
+    missing_backfill,
     presumptive,
     soil_is_presumed,
     soil_provenance_note,
@@ -279,7 +280,7 @@ def _one(ctx: EngineeringContext, wall,  # type: ignore[no-untyped-def]
     soil = presumptive(getattr(ctx, "soil_class", None),
                        basis=getattr(ctx, "soil_basis", None))
     if soil is None:
-        missing.append("a declared soil class (Site/profile soil_class)")
+        missing.append(missing_backfill(getattr(ctx, "soil_class", None)))
 
     geometry, geometry_missing = _geometry(ctx, wall)
     missing.extend(geometry_missing)

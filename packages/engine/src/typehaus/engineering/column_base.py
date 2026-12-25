@@ -230,7 +230,7 @@ def _one(ctx: EngineeringContext, pier: _Pier) -> EngineeringRecord:
     pad = _pad_of(ctx, pier)
     tags = tuple(t for t in (pier.tag, getattr(pad, "tag", None)) if t)
     soil = presumptive(getattr(ctx, "soil_class", None),
-                       basis=getattr(ctx, "soil_basis", None))
+                       basis=getattr(ctx, "soil_basis", None), retained=False)
     ground = column_ground_ft(ctx, pier.tag)
     shear = pier.base_shear
     plan = _pad_plan_ft(ctx, pad) if pad is not None else None

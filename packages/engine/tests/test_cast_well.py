@@ -140,3 +140,22 @@ def test_the_notes_name_a_gate_only_where_one_is_modelled(starter):
                 e for e in plan.elements_of_kind(kind) if kind != "Railing"]))
     said = " ".join(court_notes(bare))
     assert "Sunken patio stair:" in said and "gate" not in said
+
+
+def test_a_turned_court_measures_along_its_own_walls():
+    """Turning the whole site moves no offset; a square court's words are the oracle."""
+    from shapely.affinity import rotate
+    from shapely.geometry import Polygon, box
+
+    from typehaus.emit.draw.foundation_court_notes import _place
+
+    def said(turn: float) -> str:
+        rings = [Polygon(rotate(shape, turn, origin=(0, 0)).exterior.coords[:-1])
+                 for shape in (box(0.2, 0.3, 0.7, 0.9), box(0, 0, 3, 2))]
+        model = SimpleNamespace(plan=SimpleNamespace(project=SimpleNamespace(
+            site=None)))
+        return _place(model, *(list(ring.exterior.coords[:-1]) for ring in rings))
+
+    square = said(0)
+    assert "off the W wall" in square and "off the S wall" in square
+    assert said(20) == square

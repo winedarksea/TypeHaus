@@ -48,6 +48,12 @@ def test_the_house_names_its_own_jurisdiction(house, command) -> None:
     assert "unknown jurisdiction profile 'wi-2024'" in _refusal(command, house)
 
 
+def test_the_places_coverage_statement_can_be_read(house) -> None:
+    result = CliRunner().invoke(app, ["permit-check", str(house), "--coverage"])
+    assert result.exit_code == 0 and result.output.startswith("mn-2020: ")
+    assert "hallway width" in " ".join(result.output.split())
+
+
 def _other_value(field, default):
     if "str" in field.type:
         return "other"
