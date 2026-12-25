@@ -1,4 +1,4 @@
-"""R310.1 for a basement storey, and the openings the whole house relies on to meet R310.1.
+"""R310.1 for a basement storey.
 
 ``egress.py`` holds the sleeping rooms' rule and R310.2.1's sizes."""
 
@@ -6,12 +6,9 @@ from __future__ import annotations
 
 from typing import Any
 
-from shapely.geometry import Point, Polygon
-
 from typehaus.checks.code.mn_residential._common import (
     _fail,
     _pass,
-    _room_windows,
     _rooms_by_storey,
     _storey_is_below_grade,
     _unknown,
@@ -22,7 +19,6 @@ from typehaus.checks.code.mn_residential.egress import meets_escape_sizes
 from typehaus.checks.code.mn_residential.egress_route import door_well_verdict
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
-from typehaus.model.enums import SLEEPING_OCCUPANCIES
 
 
 def storey_escape(ctx: CheckContext, storey, rooms_by_storey) -> tuple[Any, list]:
@@ -118,46 +114,3 @@ def basement_storey_egress(ctx: CheckContext) -> list[Finding]:
                              "opening meeting R310.2.1", (storey.tag, *sorted(room_tags)),
                              code))
     return out
-
-
-def _required_escape_openings(ctx: CheckContext) -> list:
-    """The openings this house *relies on* to satisfy R310.1 — nothing wider.
-
-    R310.2.3's subject is "the escape opening", and R310.1 says which openings those are:
-    the one serving each sleeping room, and the one serving a basement holding habitable
-    space. Screening every opening in the model on the R310.2.1 dimensions instead reads the
-    rule backwards — a 5'-wide arch in a freestanding garden wall and a segmental arch in a
-    brick veneer both clear 5.7 sf, and neither is anybody's way out of a bedroom.
-    """
-    credited: list = []
-    seen: set[str] = set()
-    for room in ctx.plan.all_elements():
-        if room.element_kind != "Room" or room.occupancy not in SLEEPING_OCCUPANCIES:
-            continue
-        resolved_room = next((item for item in ctx.model.rooms if item.tag == room.tag), None)
-        # Same `exterior_only=True` as `egress_windows` above, and it has to be: this list is
-        # "the openings R310.1 makes this house depend on", so a window the escape rule cannot
-        # credit is not one R310.2.3 should be sizing a well for either.
-        for opening in _room_windows(ctx, resolved_room, Point, Polygon, exterior_only=True):
-            if meets_escape_sizes(ctx, opening) and opening.tag not in seen:
-                seen.add(opening.tag)
-                credited.append(opening)
-                break
-    rooms_by_storey = _rooms_by_storey(ctx)
-    for storey in ctx.plan.storeys:
-        if _storey_is_below_grade(ctx, storey) is not True:
-            continue
-        if basement_rooms_needing_escape(ctx, storey) == []:
-            continue
-        for opening in ctx.model.openings:
-            wall = ctx.model.wall(opening.host_wall)
-            if wall is None or wall.storey != storey.tag:
-                continue
-            if not _wall_is_exterior(ctx, wall, rooms_by_storey):
-                continue
-            if opening.is_door or meets_escape_sizes(ctx, opening):
-                if opening.tag not in seen:
-                    seen.add(opening.tag)
-                    credited.append(opening)
-                break
-    return credited
