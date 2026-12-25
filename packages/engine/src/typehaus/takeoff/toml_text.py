@@ -1,4 +1,4 @@
-"""Values as TOML text, for every state file this package and ``schedule/`` rewrite."""
+"""TOML values both ways, for the state files this package and ``schedule/`` keep."""
 
 from __future__ import annotations
 
@@ -34,3 +34,10 @@ def toml_inline(fields: tuple[str, ...], values: Mapping[str, Any]) -> str:
              if (value := values.get(name)) is not None and value is not False
              and value not in ("", (), [])]
     return "{ " + ", ".join(parts) + " }"
+
+
+def read_strings(raw: Any, where: str, name: str) -> tuple[str, ...]:
+    """A field that must be an array, as strings."""
+    if isinstance(raw, str) or not isinstance(raw, (list, tuple)):
+        raise ValueError(f"{where}: {name!r} must be an array of strings")
+    return tuple(str(item) for item in raw)

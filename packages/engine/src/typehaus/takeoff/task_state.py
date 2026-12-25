@@ -23,10 +23,10 @@ from pathlib import Path
 from typing import Any
 
 from typehaus.takeoff.crews import Crew, crew_lines, load_crews
+from typehaus.takeoff.toml_text import toml_string
 from typehaus.takeoff.visit_state import (
     VisitsState,
     load_visits,
-    toml_string,
     visit_lines,
 )
 
