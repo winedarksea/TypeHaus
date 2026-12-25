@@ -54,7 +54,14 @@ _WASTE: dict[str, float] = {
 _DEFAULT_WASTE = 0.10
 
 
-def _order_area(net_ft2: float, waste: float) -> float:
+def waste_fraction(material, ref: str) -> float:
+    """The material's own ``floor_waste_fraction``, else the library tag's, else 10%."""
+    if material is not None and material.floor_waste_fraction is not None:
+        return material.floor_waste_fraction
+    return _WASTE.get(ref, _DEFAULT_WASTE)
+
+
+def order_area(net_ft2: float, waste: float) -> float:
     """Net area plus waste, rounded up to the whole square foot an estimator orders in."""
     return float(math.ceil(net_ft2 * (1.0 + waste) - 1e-9))
 
@@ -90,9 +97,7 @@ def floor_finish_rows(model: ResolvedModel) -> list[dict[str, object]]:
     for finish in sorted(key for key in areas if key != "\0unfinished"):
         net_ft2 = areas[finish] * _M2_TO_FT2
         material = materials.get(finish)
-        waste = (material.floor_waste_fraction
-                 if material is not None and material.floor_waste_fraction is not None
-                 else _WASTE.get(finish, _DEFAULT_WASTE))
+        waste = waste_fraction(material, finish)
         rows.append({
             "finish": finish,
             "material": material.name if material is not None else "UNKNOWN",
@@ -103,7 +108,7 @@ def floor_finish_rows(model: ResolvedModel) -> list[dict[str, object]]:
             "coating": bool(material is not None and material.coating),
             "net_area_sqft": round(net_ft2, 1),
             "waste_pct": round(waste * 100.0, 1),
-            "order_area_sqft": _order_area(net_ft2, waste),
+            "order_area_sqft": order_area(net_ft2, waste),
             "rooms": sorted(set(rooms_by_finish[finish])),
         })
         companion_refs = material.floor_companion_refs if material is not None else ()
@@ -117,7 +122,7 @@ def floor_finish_rows(model: ResolvedModel) -> list[dict[str, object]]:
                 "coating": False,
                 "net_area_sqft": round(net_ft2, 1),
                 "waste_pct": round(waste * 100.0, 1),
-                "order_area_sqft": _order_area(net_ft2, waste),
+                "order_area_sqft": order_area(net_ft2, waste),
                 "rooms": sorted(set(rooms_by_finish[finish])),
                 "under": finish,
             })

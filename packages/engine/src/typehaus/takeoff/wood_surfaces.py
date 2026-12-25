@@ -23,7 +23,6 @@ a banded liner rather than drifting apart on it.
 
 from __future__ import annotations
 
-import math
 from collections import defaultdict
 
 from typehaus.model.enums import LayerFunction
@@ -31,21 +30,10 @@ from typehaus.model.spatial import Room
 from typehaus.model.structure import Post
 from typehaus.resolve.geometry import length, sub
 from typehaus.resolve.model import ResolvedModel
+from typehaus.takeoff.finishes import order_area, waste_fraction
 
 _M2_TO_FT2 = 10.7639104
 _M_TO_FT = 3.280839895
-
-# Ordering allowances, matching ``finishes.py``: T&G and boards cut to a wall waste like
-# plank cut to a floor; tile carries breakage.
-_WASTE: dict[str, float] = {
-    "tile": 0.15,
-}
-_DEFAULT_WASTE = 0.10
-
-
-def _order_area(net_ft2: float, waste: float) -> float:
-    return float(math.ceil(net_ft2 * (1.0 + waste) - 1e-9))
-
 
 def wood_surfaces_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
     """One row per (species, material, kind): the species-split wood order."""
@@ -204,8 +192,8 @@ def _area_row(materials: dict, ref: str, area_m2: float, kind: str,
     """A square-foot row; board feet added when the material states its stock."""
     material = materials.get(ref)
     net_ft2 = area_m2 * _M2_TO_FT2
-    waste = _WASTE.get(ref, _DEFAULT_WASTE)
-    order = _order_area(net_ft2, waste)
+    waste = waste_fraction(material, ref)
+    order = order_area(net_ft2, waste)
     bf = (round(order * material.stock_bf_per_sqft, 1)
           if material is not None and material.stock_bf_per_sqft is not None else None)
     row: dict[str, object] = {
