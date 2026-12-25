@@ -37,6 +37,7 @@ from typehaus.resolve.blocking_parts import (
     crossing_runs,
     pass_through_box,
 )
+from typehaus.resolve.intervals import merge
 from typehaus.resolve.layout_lines import collinear_overlap
 from typehaus.resolve.model import FramedMember, ResolvedFloor, ResolvedModel
 
@@ -186,7 +187,7 @@ def _lines(model, floor: ResolvedFloor, joists, open_web: bool = False):
                 lowers[wall.tag] = wall
                 ups[upper.tag] = None
                 spans.append((min(coords), max(coords)))
-    return [(tuple(lowers.values()), tuple(ups), _merged(sorted(spans)))
+    return [(tuple(lowers.values()), tuple(ups), merge(spans, gap=1e-6))
             for lowers, ups, spans in groups.values()]
 
 
@@ -341,16 +342,6 @@ def _beam(model, c, z0, z1, axis_i, perp_i, plate) -> tuple[str, str] | None:
     if any(min(hi, plate[1]) - max(lo, plate[0]) >= MIN_BEARING_OVERLAP_M for lo, hi in spans):
         return "a beam or opening header", ""
     return None
-
-
-def _merged(spans):
-    out: list[tuple[float, float]] = []
-    for lo, hi in spans:
-        if out and lo <= out[-1][1] + 1e-6:
-            out[-1] = (out[-1][0], max(out[-1][1], hi))
-        else:
-            out.append((lo, hi))
-    return out
 
 
 def _taken(members, centre, width, gap, axis_i, perp_i) -> bool:

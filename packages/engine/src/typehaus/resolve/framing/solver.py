@@ -56,7 +56,6 @@ from typehaus.resolve.framing.openings import (
     framed_around,
     in_exclusion,
     jamb_pack_stations,
-    merge_spans,
     opening_exclusions,
     sole_plate_breaks,
 )
@@ -81,6 +80,7 @@ from typehaus.resolve.framing.tables import (
 )
 from typehaus.resolve.framing.terminal_bays import attach_terminal_spans
 from typehaus.resolve.geometry import add, length, normal, scale, sub, unit
+from typehaus.resolve.intervals import merge
 from typehaus.resolve.layout_lines import layout_phase, lines_by_wall
 from typehaus.resolve.model import FramedMember, ResolvedModel, ResolvedWall
 
@@ -601,7 +601,7 @@ def _append_plates(members: list[FramedMember], rw: ResolvedWall, member: str, p
 
     # One break list, two producers: an opening that drops below the framing base, and a
     # post standing in the stud line. Merged so an overlap cuts once.
-    breaks = merge_spans(sole_plate_breaks(openings)
+    breaks = merge(sole_plate_breaks(openings)
                           + [(centre - half, centre + half)
                              for centre, half in post_bands])
 
@@ -615,7 +615,7 @@ def _append_plates(members: list[FramedMember], rw: ResolvedWall, member: str, p
     # A full-height post interrupts the top courses too, but an opening below the framing
     # base does not — the top plate runs over a garage door — so the top courses take only
     # the posts that rise through them.
-    top_breaks = merge_spans([(centre - half, centre + half) for centre, half in
+    top_breaks = merge([(centre - half, centre + half) for centre, half in
                               (post_bands if post_top_bands is None else post_top_bands)])
     for i in range(top_plates):
         laps_back = top_plates > 1 and i == top_plates - 1

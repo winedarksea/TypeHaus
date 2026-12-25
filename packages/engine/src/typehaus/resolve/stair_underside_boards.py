@@ -19,6 +19,7 @@ from shapely.geometry import LineString, MultiPolygon, Polygon, box
 
 from typehaus.resolve.framing.footprint import member_footprint
 from typehaus.resolve.framing.profiles import cross_section
+from typehaus.resolve.intervals import subtract
 from typehaus.resolve.overlay import difference, intersection, union_all
 from typehaus.resolve.stairs.stringer_ends import FOOT, HEAD
 
@@ -304,22 +305,11 @@ def bottom_edges(flight: Flight, shape: Polygon, depth: float, c: float,
         if piece.is_empty or piece.geom_type != "LineString":
             continue
         (s0, z0), (s1, z1) = piece.coords[0], piece.coords[-1]
-        for lo, hi in _gaps(sorted((min(s0, s1), max(s0, s1))), spans):
+        for lo, hi in subtract(min(s0, s1), max(s0, s1), spans, shortest=1e-4):
             zl = z0 + (z1 - z0) * (lo - s0) / (s1 - s0)
             zh = z0 + (z1 - z0) * (hi - s0) / (s1 - s0)
             out.append(((*flight.frame.at(lo, c), zl), (*flight.frame.at(hi, c), zh)))
     return tuple(out)
-
-
-def _gaps(span, covered) -> list[tuple[float, float]]:
-    out, cursor = [], span[0]
-    for lo, hi in sorted(covered):
-        if lo > cursor:
-            out.append((cursor, min(lo, span[1])))
-        cursor = max(cursor, hi)
-    if cursor < span[1]:
-        out.append((cursor, span[1]))
-    return [(lo, hi) for lo, hi in out if hi - lo > 1e-4]
 
 
 def _covered_length(spans) -> float:

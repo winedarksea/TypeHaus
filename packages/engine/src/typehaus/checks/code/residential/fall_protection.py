@@ -76,7 +76,8 @@ def stairwell_guard(ctx: CheckContext) -> list[Finding]:
 
     from typehaus.model.floors import FloorOpening, FloorOpeningPurpose, FloorSystem
     from typehaus.resolve.floor_opening_pockets import pocket_closure_intervals
-    from typehaus.resolve.floor_openings import _rectangular_opening_box, _subtract_interval
+    from typehaus.resolve.floor_openings import _rectangular_opening_box
+    from typehaus.resolve.intervals import cut
 
     cid, code = "code.R312_1_guard", "R312.1"
     openings_by_tag = {e.tag: e for e in ctx.plan.all_elements()
@@ -131,10 +132,10 @@ def stairwell_guard(ctx: CheckContext) -> list[Finding]:
             # resolves into it.
             for start, end, tag in pocket_closure_intervals(
                     ctx.model, opening.tag, name, abs(along1 - along0)):
-                runs = _subtract_interval(runs, start, end)
+                runs = cut(runs, start, end)
                 used.add(tag)
             for start, end in carried_intervals(inner, well, p0, p1):
-                runs = _subtract_interval(runs, start, end)
+                runs = cut(runs, start, end)
             short_guards.extend(short)
             guarding_tags |= used
             # Stations are metres from ``p0``; the edges are authored low-to-high along

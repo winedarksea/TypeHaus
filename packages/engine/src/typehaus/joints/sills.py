@@ -33,6 +33,7 @@ from typehaus.model.braced_wall import BracedWallPanel
 from typehaus.model.enums import ConnectorKind
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.connector_geometry.ties import EMBEDDED_STRAPS
+from typehaus.resolve.intervals import cut
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.partition import bearing_ref_tags, is_clad, is_interior_partition
 from typehaus.resolve.sill_bearing import band_centre_ends, bolt_offset_m, on_masonry
@@ -389,20 +390,6 @@ def tie_plate_walls(model: ResolvedModel) -> list:
             and any(member.category == "stud" for member in wall.members)]
 
 
-def split_segments(segments, excluded_start, excluded_end):
-    """Subtract one opening interval from a set of along-wall segments."""
-    remaining = []
-    for start, end in segments:
-        if excluded_end <= start or excluded_start >= end:
-            remaining.append((start, end))
-        else:
-            if start < excluded_start:
-                remaining.append((start, excluded_start))
-            if excluded_end < end:
-                remaining.append((excluded_end, end))
-    return remaining
-
-
 def tie_plate_stations(model: ResolvedModel, rules: UpliftTieRules) -> list:
     """LTP4s along the bottom plate, excluding bodies that cross an opening.
 
@@ -433,7 +420,7 @@ def tie_plate_stations(model: ResolvedModel, rules: UpliftTieRules) -> list:
                 continue
             excluded_start = opening.center_along_m - opening.width_m / 2 - half_width_m
             excluded_end = opening.center_along_m + opening.width_m / 2 + half_width_m
-            usable_segments = split_segments(usable_segments, excluded_start, excluded_end)
+            usable_segments = cut(usable_segments, excluded_start, excluded_end)
         axis = axis_of(wall.axis[0], wall.axis[1])
         for segment_start, segment_end in usable_segments:
             segment_length = segment_end - segment_start

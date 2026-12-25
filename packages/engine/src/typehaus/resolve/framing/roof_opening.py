@@ -18,6 +18,7 @@ from dataclasses import dataclass, replace
 from typehaus.quantities import ft
 from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.framing.roof_gable import roof_framing_stock
+from typehaus.resolve.intervals import subtract
 from typehaus.resolve.model import FramedMember, ResolvedModel, ResolvedRoof
 from typehaus.resolve.roof_intersection import dormers
 
@@ -157,10 +158,7 @@ def _clear_trimmers(member, station_ax: int, bands) -> FramedMember | None:
         return member
     a0, a1 = member.p0[station_ax], member.p1[station_ax]
     lo, hi = min(a0, a1), max(a0, a1)
-    pieces = [(lo, hi)]
-    for b0, b1 in bands:
-        pieces = [q for p0, p1 in pieces
-                  for q in ((p0, min(p1, b0)), (max(p0, b1), p1)) if q[1] - q[0] > 1e-6]
+    pieces = subtract(lo, hi, bands, shortest=1e-6)
     if pieces == [(lo, hi)]:
         return member
     best = max(pieces, key=lambda q: q[1] - q[0], default=None)

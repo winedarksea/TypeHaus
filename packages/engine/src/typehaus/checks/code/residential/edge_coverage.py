@@ -105,8 +105,8 @@ def _uncovered_runs(p0, p1, closures, railings, stair_quads, *, gap_tol_m: float
     Runs at or under ``gap_tol_m`` are dropped: a corner lap or a resolution sliver is not
     an open side.
     """
-    from typehaus.resolve.floor_openings import _subtract_interval
     from typehaus.resolve.geometry import length, sub
+    from typehaus.resolve.intervals import cut
 
     run = length(sub(p1, p0))
     covered, short, used = _segment_cover_intervals(
@@ -114,7 +114,7 @@ def _uncovered_runs(p0, p1, closures, railings, stair_quads, *, gap_tol_m: float
         plane_tol_m=plane_tol_m, wall_face_tol_m=wall_face_tol_m)
     remaining = [(0.0, run)]
     for lo, hi in covered:
-        remaining = _subtract_interval(remaining, lo, hi)
+        remaining = cut(remaining, lo, hi)
     return [(lo, hi) for lo, hi in remaining if hi - lo > gap_tol_m], short, used
 
 

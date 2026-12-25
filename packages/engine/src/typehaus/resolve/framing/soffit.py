@@ -16,6 +16,7 @@ from typehaus.quantities import inch
 from typehaus.resolve.framing.soffit_support import coordinate_soffit_support
 from typehaus.resolve.framing.solver import _module_stations
 from typehaus.resolve.framing.tables import DEFAULT_SPACING, member_actual
+from typehaus.resolve.intervals import subtract
 from typehaus.resolve.model import FramedMember, ResolvedModel, ResolvedSoffit
 from typehaus.resolve.soffits import SOFFIT_LINING_THICKNESS
 
@@ -348,16 +349,7 @@ def _segments(low: float, high: float,
     """
     if not blocked:
         return [("", (low, high))]
-    spans: list[tuple[float, float]] = []
-    cursor = low
-    for cut_low, cut_high in sorted(blocked):
-        if cut_low - cursor > _RECT_TOLERANCE_M:
-            spans.append((cursor, min(cut_low, high)))
-        cursor = max(cursor, cut_high)
-        if cursor >= high:
-            break
-    if high - cursor > _RECT_TOLERANCE_M:
-        spans.append((cursor, high))
+    spans = subtract(low, high, blocked, _RECT_TOLERANCE_M)
     return [(chr(ord("a") + index), span) for index, span in enumerate(spans)]
 
 

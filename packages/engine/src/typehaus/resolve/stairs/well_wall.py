@@ -17,6 +17,7 @@ from typehaus.model.spatial import Stair
 from typehaus.resolve.framing.footprint import member_footprint
 from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.framing.solver import frames_as_members, structure_layer
+from typehaus.resolve.intervals import cut
 from typehaus.resolve.model import FramedMember, ResolvedModel
 from typehaus.resolve.stairs.common import _framing
 from typehaus.resolve.stairs.post_cuts import _authored_post_spans
@@ -24,20 +25,6 @@ from typehaus.resolve.stairs.post_cuts import _authored_post_spans
 _ON_LINE_M = 0.003  # a wall axis this close to the partition centreline is on it
 _MIN_STUD_M = 0.15  # a free height shorter than this takes no stud
 _TOL = 1e-4
-
-
-def _subtract(spans: list[tuple[float, float]], cut: tuple[float, float]
-              ) -> list[tuple[float, float]]:
-    out = []
-    for lo, hi in spans:
-        if cut[1] <= lo + _TOL or cut[0] >= hi - _TOL:
-            out.append((lo, hi))
-            continue
-        if cut[0] > lo + _TOL:
-            out.append((lo, cut[0]))
-        if cut[1] < hi - _TOL:
-            out.append((cut[1], hi))
-    return out
 
 
 def face_only(plan, assembly_tag: str) -> bool:
@@ -81,7 +68,7 @@ def frame_well_walls(model: ResolvedModel, stair: Stair,
         lo, hi = sorted((a[along], b[along]))
         lo, hi = max(lo, extent[0]), min(hi, extent[1])
         if hi - lo > _TOL:
-            spans += _subtract([(lo, hi)], framed)
+            spans += cut([(lo, hi)], *framed, _TOL)
     if not spans:
         return members
     # What crosses the stud plane, as (s_lo, s_hi, z_lo, z_hi).
@@ -105,7 +92,7 @@ def frame_well_walls(model: ResolvedModel, stair: Stair,
     def free_runs(lo: float, hi: float, z_lo: float, z_hi: float) -> list[tuple]:
         runs = [(lo, hi)]
         for o in blocked(lo, hi, z_lo, z_hi):
-            runs = _subtract(runs, (o[0], o[1]))
+            runs = cut(runs, o[0], o[1], _TOL)
         return runs
 
     def bays(lo: float, hi: float) -> list[tuple]:
@@ -115,7 +102,7 @@ def frame_well_walls(model: ResolvedModel, stair: Stair,
         for c_lo, c_hi in zip(edges, edges[1:], strict=False):
             heights = [(base_z + plate, top_z - plate)]
             for o in blocked(c_lo, c_hi, *heights[0]):
-                heights = _subtract(heights, (o[2], o[3]))
+                heights = cut(heights, o[2], o[3], _TOL)
             if not any(hi_z - lo_z >= _MIN_STUD_M for lo_z, hi_z in heights):
                 continue
             if out and abs(out[-1][1] - c_lo) < _TOL:
@@ -164,7 +151,7 @@ def frame_well_walls(model: ResolvedModel, stair: Stair,
                                              <= r[1] + _TOL for r in top_runs) else 0.0)
                 heights = [(z_lo, z_hi)]
                 for o in blocked(s - half, s + half, z_lo, z_hi):
-                    heights = _subtract(heights, (o[2], o[3]))
+                    heights = cut(heights, o[2], o[3], _TOL)
                 for h_lo, h_hi in heights:
                     if h_hi - h_lo < _MIN_STUD_M:
                         continue
