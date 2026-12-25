@@ -30,6 +30,18 @@ def test_a_vaulted_room_has_no_attic_over_it():
     assert finding.result is Result.NOT_APPLICABLE and "open to the rafters" in finding.message
 
 
+def test_a_ceiling_nobody_stated_is_not_a_vault():
+    """No lining, so no ceiling record: that is not evidence of a room open to the rafters."""
+    plan = _ranch(frame="rafter")
+    walls, roof, *rest = plan.library.assemblies
+    library = plan.library.model_copy(update={"assemblies": (
+        walls, roof.model_copy(update={"default_lining": ()}), *rest)})
+    model, _ = resolve(plan.model_copy(update={"library": library}))
+    assert not model.ceilings
+    [finding] = attic_access(check_context(model=model))
+    assert finding.result is Result.UNKNOWN and "RM-BED" in finding.message
+
+
 def test_a_flat_ceiling_under_rafters_needs_a_hatch():
     missing = _graded()
     assert missing.result is Result.FAIL and "no ceiling access" in missing.message

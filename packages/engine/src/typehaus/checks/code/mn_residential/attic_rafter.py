@@ -27,6 +27,7 @@ from typehaus.checks.code.mn_residential.attic_trussed import (
 )
 from typehaus.checks.registry import CheckContext
 from typehaus.findings import Finding
+from typehaus.model.refs import FollowRoof
 from typehaus.resolve.attic_regions import RafterAttic, rafter_attic_area_m2, rafter_attics
 from typehaus.resolve.model import ResolvedModel, ResolvedRoof
 from typehaus.resolve.model_attic_access import ResolvedAtticAccess
@@ -117,6 +118,15 @@ def _storey_is_the_attic(ctx: CheckContext, top, roofs: list[ResolvedRoof]) -> l
                if isinstance(e, FloorOpening) and e.purpose is FloorOpeningPurpose.HATCH
                and e.tag in attic_openings]
     if not hatches and _lived_in(ctx, top):
+        rooms, unshown = _not_shown_open(ctx, top, roofs)
+        if unshown or not rooms:
+            which = f"nothing says {', '.join(unshown)} follows the roof" if rooms else \
+                "it has no Room"
+            return [_unknown(_CID, f"{top.tag} has no flat ceiling drawn under its rafters and "
+                             f"{which}, so whether there is an attic over it is unread; author "
+                             "ceiling=FollowRoof(...) on a room open to the rafters, or a "
+                             "ceiling_lining on one with a flat ceiling", (top.tag, *unshown),
+                             _CODE)]
         return [_na(_CID, f"{top.tag} is open to the rafters of "
                     f"{', '.join(r.tag for r in roofs)}: no flat ceiling hangs under them, so "
                     "there is no attic to reach", (top.tag,), _CODE)]
@@ -124,6 +134,16 @@ def _storey_is_the_attic(ctx: CheckContext, top, roofs: list[ResolvedRoof]) -> l
         return [_fail(_CID, f"attic has {area_sf:.0f} sf at 30\" of height with no stair and "
                       "no hatch; R807.1 requires a 22\" x 30\" access", (top.tag,), _CODE)]
     return [_deck_hatch(hatch) for hatch in hatches]
+
+
+def _not_shown_open(ctx: CheckContext, top, roofs: list[ResolvedRoof]) -> tuple[int, list[str]]:
+    """``(rooms on the storey, those not stated to follow one of ``roofs`` with no flat)``."""
+    over = {roof.tag for roof in roofs}
+    rooms = [e for e in ctx.plan.storey_elements(top.tag) if e.element_kind == "Room"]
+    return len(rooms), sorted(
+        room.tag for room in rooms
+        if not (isinstance(room.ceiling, FollowRoof) and room.ceiling.flat_at is None
+                and room.ceiling.roof_ref in over))
 
 
 def _lived_in(ctx: CheckContext, top) -> bool:
