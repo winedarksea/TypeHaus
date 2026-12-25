@@ -1687,6 +1687,8 @@ export interface MaterialSpec {
   finish?: string | null;
   species?: string | null;
   wood_surface?: "natural-clear" | "unfinished" | "painted" | null;
+  /** How a solid-wood stock is milled ("shiplap", "T&G", …). */
+  milling_profile?: string | null;
   /** Purchasing grade/core for appearance plywood, separate from sawn stock. */
   panel_face_grade?: string | null;
   panel_core?: string | null;

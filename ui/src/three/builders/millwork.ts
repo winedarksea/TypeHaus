@@ -20,14 +20,13 @@ import { makeSurfaceMesh, standardMaterial } from "../surfaces";
 import { applyPieceGrainUv, boardBoxGeometry, pieceSeed, woodMaterialsForGeometry } from "../woodPiece";
 import type { Trade } from "../../state/vocabulary";
 import { registerSelectable } from "./registry";
-import { createFrostWhiteMaterial, FROST_WHITE_SURFACE, isKitchenFrostWhite } from "../quartzMaterial";
+import { createQuartzMaterial, isQuartzAggregate, QUARTZ_SURFACE } from "../quartzMaterial";
 import { applyWorldBoxUv } from "../worldBoxUv";
 
 /** The board recipe a material declares (or infers), for a solid-wood piece; else null. */
 export function boardStyleFor(ref: string | null | undefined,
   materials: readonly MaterialAppearance[] | undefined): PlankStyle | null {
-  const appearance = authoredAppearance(ref, materials);
-  return ref ? plankStyleOrNull(ref, appearance?.finish, appearance?.species) : null;
+  return ref ? plankStyleOrNull(ref, authoredAppearance(ref, materials)) : null;
 }
 
 export function buildWindowStool(parent: THREE.Group, stool: WindowStool, center: PlanCenter,
@@ -40,8 +39,8 @@ export function buildWindowStool(parent: THREE.Group, stool: WindowStool, center
   const firstChildIndex = parent.children.length;
   const color = materialColor(stool.material_ref, palette, materials);
   const style = boardStyleFor(stool.material_ref, materials);
-  const quartz = mode === "nordic" && isKitchenFrostWhite(stool, materials);
-  if (quartz) applyWorldBoxUv(geometry, center, FROST_WHITE_SURFACE.tileSizeM);
+  const quartz = mode === "nordic" && isQuartzAggregate(stool.material_ref, materials);
+  if (quartz) applyWorldBoxUv(geometry, center, QUARTZ_SURFACE.tileSizeM);
   if (style) {
     // The front edge, the longest, runs along the wall: that is the grain. Not outline[0] →
     // outline[1]: a rounded corner opens the ring with a chord of its arc.
@@ -49,7 +48,7 @@ export function buildWindowStool(parent: THREE.Group, stool: WindowStool, center
     applyPieceGrainUv(geometry, new THREE.Vector3(gx, 0, -gy),
       style, pieceSeed(stool.uid));
   }
-  const material = quartz ? createFrostWhiteMaterial() : style ? createPlankMaterial(mode, style, color, undefined,
+  const material = quartz ? createQuartzMaterial(color) : style ? createPlankMaterial(mode, style, color, undefined,
     authoredAppearance(stool.material_ref, materials)) : standardMaterial(color, mode);
   const mesh = makeSurfaceMesh(geometry, woodMaterialsForGeometry(material, geometry));
   mesh.userData.piece = `stool:${stool.uid}`;
@@ -137,13 +136,13 @@ export function buildCountertop(parent: THREE.Group, top: Countertop, center: Pl
   const firstChildIndex = parent.children.length;
   const color = materialColor(top.material_ref, palette, materials);
   const style = boardStyleFor(top.material_ref, materials);
-  const quartz = mode === "nordic" && isKitchenFrostWhite(top, materials);
-  const material = quartz ? createFrostWhiteMaterial() : style ? createPlankMaterial(mode, style, color, undefined, authoredAppearance(top.material_ref, materials)) : standardMaterial(color, mode);
+  const quartz = mode === "nordic" && isQuartzAggregate(top.material_ref, materials);
+  const material = quartz ? createQuartzMaterial(color) : style ? createPlankMaterial(mode, style, color, undefined, authoredAppearance(top.material_ref, materials)) : standardMaterial(color, mode);
   for (const [index, part] of top.parts.entries()) {
     const geometry = createPlanPrismGeometry(part.outline, top.z0_m, top.z1_m, part.holes,
       center);
     if (!geometry) continue;
-    if (quartz) applyWorldBoxUv(geometry, center, FROST_WHITE_SURFACE.tileSizeM);
+    if (quartz) applyWorldBoxUv(geometry, center, QUARTZ_SURFACE.tileSizeM);
     if (style) {
       const [gx, gy] = planLongAxis(part.outline);
       applyPieceGrainUv(geometry, new THREE.Vector3(gx, 0, -gy), style,

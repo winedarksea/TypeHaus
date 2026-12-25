@@ -16,29 +16,18 @@ const RECIPES: Readonly<Record<AggregateKind, Recipe>> = {
   sand: { tileM: 0.1, px: 256, count: 2600, minPx: 1.5, maxPx: 3.5, lo: 0.8, hi: 1 },
 };
 
-const STONE_REFS: ReadonlySet<string> = new Set([
-  "capillary-break-stone", "footing-crushed-stone", "mndot-class-5-base",
-]);
 const STONE_CATEGORIES: ReadonlySet<string> = new Set(["drain_column"]);
+const FINISH_KIND: Readonly<Record<string, AggregateKind>> = {
+  "aggregate-stone": "stone", "aggregate-sand": "sand",
+};
 
-/** Stone aggregate by material ref (or category). Sands are separate (`isSand`). */
-export function isAggregate(materialRef?: string | null, category?: string | null): boolean {
-  return STONE_REFS.has((materialRef ?? "").toLowerCase())
-    || STONE_CATEGORIES.has((category ?? "").toLowerCase());
-}
-
-/** `usga-*` sands and the rootzone mix. */
-export function isSand(materialRef?: string | null): boolean {
-  const ref = (materialRef ?? "").toLowerCase();
-  return ref.startsWith("usga-") || ref === "rootzone-sand";
-}
-
-/** Which speckle recipe a solid takes, or null for a plain fill. */
+/** Which speckle recipe a solid takes — by its material's authored `finish`, else its
+ *  category — or null for a plain fill. */
 export function aggregateKind(
-  materialRef?: string | null, category?: string | null,
+  finish?: string | null, category?: string | null,
 ): AggregateKind | null {
-  if (isSand(materialRef)) return "sand";
-  return isAggregate(materialRef, category) ? "stone" : null;
+  return FINISH_KIND[finish ?? ""]
+    ?? (STONE_CATEGORIES.has((category ?? "").toLowerCase()) ? "stone" : null);
 }
 
 // Small seeded PRNG: the tile is identical across reloads.

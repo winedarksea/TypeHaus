@@ -16,6 +16,7 @@ MATERIALS: tuple[Material, ...] = (
         density=1600.0,
         hatch="gravel",
         color="#8f8d88",
+        finish="aggregate-stone",
         source='IRC R506.2.2: a 4" base course of clean graded sand, gravel or crushed '
         'stone passing a 2" sieve under a slab-on-ground. #57 is the open-graded '
         "stone ACI 302.2R names for the capillary break; the point is the absence "
@@ -36,6 +37,7 @@ MATERIALS: tuple[Material, ...] = (
         density=1600.0,
         hatch="concrete",
         color="#7d7b76",
+        finish="aggregate-stone",
         source="2024 IRC R403.4.1: clean crushed stone free from organic, clayey or "
         "silty soils, angular in nature and meeting ASTM C33, maximum size not "
         "exceeding 1/2 inch and minimum not smaller than 1/16 inch, consolidated "
@@ -47,6 +49,7 @@ MATERIALS: tuple[Material, ...] = (
         density=1600.0,
         hatch="earth",
         color="#8b7a5e",
+        finish="aggregate-sand",
         source="USGA Recommendations for a Method of Putting Green Construction, Table 3/4.",
     ),
     Material(
@@ -55,6 +58,7 @@ MATERIALS: tuple[Material, ...] = (
         density=1600.0,
         hatch="earth",
         color="#b3a382",
+        finish="aggregate-sand",
         source="USGA putting-green construction, Table 2 intermediate layer.",
     ),
     Material(
@@ -63,6 +67,7 @@ MATERIALS: tuple[Material, ...] = (
         density=1600.0,
         hatch="gravel",
         color="#a09a90",
+        finish="aggregate-sand",
         source="USGA putting-green construction, Table 2 gravel gradation.",
     ),
     Material(
@@ -91,6 +96,7 @@ MATERIALS: tuple[Material, ...] = (
         density=2100.0,
         hatch="concrete",
         color="#9a958a",
+        finish="aggregate-stone",
         source="MnDOT Standard Specifications for Construction, Spec 3138, Class 5 aggregate base",
     ),
 )

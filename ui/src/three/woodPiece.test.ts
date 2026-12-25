@@ -37,7 +37,7 @@ function onOneBoard(geometry: THREE.BufferGeometry, label: string) {
 }
 
 export function runWoodPieceTests() {
-  assert(plankStyleOrNull("house-tread", "oak-board")?.key === "oak-board",
+  assert(plankStyleOrNull("house-tread", { finish: "oak-board" })?.key === "oak-board",
     "a declared oak-board recipe boards a house-local millwork material");
   assert(BOARD.jointFraction === 0 && BOARD.lengths.kind === "continuous",
     "a solid piece draws no joints and no end joints");

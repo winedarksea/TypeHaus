@@ -128,7 +128,7 @@ export function buildWall(
     // tan drywall. `ly.board_run` is derived by the engine from the furring behind the layer
     // (resolve/topology.py `_board_run`), so the boards land the way they are fastened.
     const plankStyle = !seam && !wash && !masonryStyle
-      ? plankStyleOrNull(ly.material, appearance?.finish, appearance?.species) : null;
+      ? plankStyleOrNull(ly.material, appearance) : null;
     // The coil white is the DEFAULT, not the only option. A metal panel that
     // declares a finish naming its own paint gets that paint; everything else keeps
     // 0xE8E8E2, which is what all five of the house's white skins author (their catalog

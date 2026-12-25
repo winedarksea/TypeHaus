@@ -80,8 +80,7 @@ export function buildSolid(parent: THREE.Group, solid: Solid, center: PlanCenter
   // authored "horizontal", which says nothing about which horizontal.
   const woodRef = solid.material ?? assemblyFaceMaterial(catalog, solid.assembly);
   const appearances = materials ?? catalog?.materials;
-  const plankStyle = plankStyleOrNull(woodRef, authoredAppearance(woodRef, appearances)?.finish,
-    authoredAppearance(woodRef, appearances)?.species);
+  const plankStyle = plankStyleOrNull(woodRef, authoredAppearance(woodRef, appearances));
   if (plankStyle && !solid.sweep) {
     if (plankStyle.key === "solid-board" || plankStyle.key === "oak-board") {
       const [gx, gy] = planLongAxis(solid.outline);
@@ -95,7 +94,8 @@ export function buildSolid(parent: THREE.Group, solid: Solid, center: PlanCenter
   const perforated = !plankStyle && !foam
     && isPerforatedFinish(authoredAppearance(woodRef, appearances)?.finish);
   if (perforated) applyPerforatedUv(geo, center);
-  const stoneKind = plankStyle || foam || perforated ? null : aggregateKindOfSolid(solid, woodRef);
+  const stoneKind = plankStyle || foam || perforated ? null : aggregateKindOfSolid(solid,
+    authoredAppearance(woodRef, appearances)?.finish);
   if (stoneKind) uvForAggregate(geo, center, stoneKind);
   const firstChildIndex = parent.children.length;
   const material =
@@ -206,7 +206,7 @@ export function buildFloor(parent: THREE.Group, floor: Floor, center: PlanCenter
     if (!geometry) return;
     const materialRef = floor.subfloor.material;
     const appearance = authoredAppearance(materialRef, materials);
-    const plankStyle = plankStyleOrNull(materialRef, appearance?.finish, appearance?.species);
+    const plankStyle = plankStyleOrNull(materialRef, appearance);
     if (plankStyle) {
       // Deck boards run perpendicular to their joists. `Floor.direction` is the joist span
       // axis, so this uses the existing material recipe without inventing a second finish.
@@ -310,7 +310,7 @@ function addFinishPlane(parent: THREE.Group, room: Room, finish: string,
   // cut-pile carpet takes tuft, sheen and roughness maps. Boards run along the room's long axis.
   const declared = authoredAppearance(finish, materials)?.finish;
   const surface = floorSurface(finish, declared);
-  const plankStyle = plankStyleOrNull(finish, declared);
+  const plankStyle = plankStyleOrNull(finish, authoredAppearance(finish, materials));
   const marble = !plankStyle && isVeinedMarble(declared);
   const tileStyle = tileStyleOrNull(declared);
   const plain = !plankStyle && !tileStyle && !marble;
@@ -375,8 +375,7 @@ export function buildPaneling(parent: THREE.Group, band: Paneling, center: PlanC
   // `pieces` is the band net of its openings — the gross outline runs across a door.
   const pieces = band.pieces ?? [{ outline: band.outline, z0_m: bandZ0, z1_m: band.z1_m }];
   const plankStyle = plankStyleOrNull(band.material_ref,
-    authoredAppearance(band.material_ref, materials)?.finish,
-    authoredAppearance(band.material_ref, materials)?.species);
+    authoredAppearance(band.material_ref, materials));
   const declaredFinish = authoredAppearance(band.material_ref, materials)?.finish;
   const marble = !plankStyle && isVeinedMarble(declaredFinish);
   const tileStyle = plankStyle || marble ? null : tileStyleOrNull(declaredFinish);
