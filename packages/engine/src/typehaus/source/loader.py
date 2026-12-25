@@ -370,6 +370,8 @@ def load_plan(
     if plan is not None:
         from typehaus.source.placeables import load_project_placeables
 
+        # Sheet notes and house-relative assets are read from here.
+        plan = plan.model_copy(update={"source_root": str(house_dir)})
         plan = load_project_placeables(house_dir, plan, findings)
     timings["import"] = (time.perf_counter() - t0) * 1000.0
 
