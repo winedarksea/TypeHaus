@@ -2509,10 +2509,10 @@ alternatives that were rejected, and the engine bugs these rules dodge live in
     material on ONE wall, appearance only — thickness/function/framing/banding stay the
     assembly's. A typo in either half is otherwise silent; `integrity.wall_layer_material`
     FAILs on an unknown layer name or material tag.
-  - Both renderers key metal-skin colour off the material's declared **`finish`**
-    (`FINISH_BASE` in `ui/src/nordic/palette.ts`, `_FINISH_BASE` in `emit/gltf/palette.py`,
-    kept in step BY HAND) — a bare `color=` attribute is the drawing-hatch tone, not the
-    paint, and is invisible to either renderer.
+  - Both renderers read a metal skin's colour from **`Material.paint_color`**; a bare `color=`
+    is the drawing-hatch tone, not the paint.
+  - Shared wall linings are rows in `plan/linings.py`; a door's sill package and a header's hole
+    chart are `OPENING_DATA` rows (decision #217).
   - The gable triangle above a wall comes for free: `resolve/roof_edge.py` builds the
     wall→roof closure from the host wall's own layers.
 - **The garage roof edge — fascia and ridge cap — is `metal-dark-exterior` (`METAL` in `plan/exterior_palette.py`), the
@@ -2899,7 +2899,7 @@ alternatives that were rejected, and the engine bugs these rules dodge live in
   It needs bar only if it becomes a tie, loses its bed, or is asked to bend.
 - **Backfill is a stage of the structure (`AN-SG-BACKFILL`, free body §13, §15e).** W2, S and
   E2 go up together in 8" lifts in turn, no one more than four lifts (2'-8") above another; the
-  engine grades 3'-0" (`retaining_system_staged.RULE_FT`, 2026-11-24): worst FS **1.787**,
+  engine grades 3'-0" (`preferences.toml` `retaining_backfill_step_ft`, 2026-11-24): worst FS **1.787**,
   crediting W1/E1's concrete (H/2 read 1.584; one lift past the rule 1.683). W1/E1 stand empty
   until the porch braces them (IRC R404.1.7). One side empty with two full is 1.32, the loop
   alone at the rule 1.53. `test_retaining_court` holds the numbers.

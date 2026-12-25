@@ -236,6 +236,13 @@ design, not an engine rule); **naming a file runs all of it**, `--catlin` adds t
 - **A shape that would be framed wrongly is an ERROR** (decision #213), and **no engine table names a
   house's product** (decision #214): facts sit on the `Material` or type, presets in
   `docs/library-presets.md`.
+- **An owner's judgement is stated, never assumed** (decision #215): `[structural]` keys and
+  `[[stated_basis]]` rows in `preferences.toml`. A value that changes what a record permits is one of its inputs.
+- **An open wall's outdoor side** (decision #216, `resolve/orientation.py`): a foundation run faces away
+  from the ground it bends round; every other open chain keeps the authored left.
+  `FoundationWall.retained_side` names the soil side (#217).
+- **Printed words** (decision #218): `((...))` is private and never prints; an outdoor floor prints its
+  `printed_name` or use; an unstated local figure reads "to be confirmed".
 - **An attached garage is a `level` storey of its own** (decision #171): beside its floor, not on
   it. R602.10 reads it as a one-story stack (`bracing_eval._stack_for`), a stem under only it is
   one story (`footing_size`). A line dying into the house wall has no corner return and takes a hold-down

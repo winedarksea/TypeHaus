@@ -9,7 +9,6 @@ What is left from the December 2026 review of the whole repository, which asked 
 
 Ranked by what each gives a new house against its effort and risk. The items marked "decide" are asked again in section 2, with the choice.
 
-4. **Take Catlin's engineering judgements out of the engine.** L, decide. "Decks carry no snow, because they are wind-swept" (`engineering/balcony_loads.py`), the stowed porch curtains, the 3 ft backfill rule and the canopy snow figure are engine constants. Any house with a deck or a retaining court gets a calculation that rests on them and prints them as its owner's words. This is the item most likely to give a new house a wrong structural answer. `[engineering-1-03, engineering-2-01, engineering-3-02, engineering-3-01, engineering-1-05]`
 7. **Read the county frost zones.** S. A site or a `jurisdiction.toml` can state a deeper frost depth, and the deepest wins. The profile still holds 42" for all of Minnesota, because Minn. R. 1303.1600 and its county list are not in the repo. The review understands northern counties need 60", which is unread. `[x-jurisdiction-02]`
 8. **Let a retaining wall stand on clay or silt.** M. The code gives these soils cohesion in place of friction (IBC 1806.3.2). `engineering/soil.py` has the friction, zero, and no cohesion, so no free wall can pass sliding. Confirm the text, then use the lesser of 130 psf over the base and half the dead load. `[second-engineering-01]`
 
@@ -20,31 +19,15 @@ Each is a question with my recommendation. "Yes" to a whole group is a useful an
 ### Other places and codes
 
 - **Which place comes second?** A house outside Minnesota is a goal (owner, 24 December 2026), and section 3 has the plan. It needs a real place to prove it. Recommend a state that uses the 2018 IRC with its own plumbing chapters, so that only the plumbing rules are new. A site's own frost depth wins over the profile's, with the source printed (section 1, item 7). `[trial-elsewhere-03, x-jurisdiction-03]`
-- **Where do St Paul's lot limits and Minnesota's figures live?** Coverage, height and paving limits, the frost index 3000 and the 115 mph wind citation print on any house. Recommend the house's site or preferences, with nothing printed when they are absent. M `[emit-6-01, emit-3-02, takeoff-1-06]`
-
-### Templates and library
-
-- **How does an editable file name a shared wall lining?** Catlin retypes them, because the dialect cannot import a sibling. Recommend named linings in `Library`. L `[catlin-4-03]`
 
 ### Engineering
 
-- **Where do an owner's stated bases live?** Recommend `engineering.toml` or preferences. With none, use the plain code basis and report ground snow above the live load as UNKNOWN. M `[engineering-1-03, engineering-2-01, engineering-3-02]`
-- **May the Catlin prose on calculation sheets be cut?** Sheets name Catlin's walls, notes and checks as if true of any house. Recommend deriving the facts and deleting the claims of verification. M `[engineering-1-05, engineering-3-01]`
 - **What if nothing braces a cast column's head?** It is designed as held (k = 1) without checking. Recommend INCOMPLETE, naming the missing brace. M `[second-engineering-09]`
-- **Which element says where the soil is?** A straight garden wall with an offset footing can never be graded. Recommend a plan word on the wall. M `[second-engineering-03]`
 
 ### Drawing and geometry rules
 
-- **Does an unset stair height mean the finished floor?** Today it means the joists, so a default stair always fails its end risers. Recommend yes. M `[trial-winder-05]`
-- **Is the top nosing built from the tread by default?** Recommend yes; at least name the missing field. S `[trial-winder-06]`
-- **Which side of an open run of walls is outdoors?** Rounding error decides today. Recommend a real test and one stated default. It would flip 11 starter garage walls, so those need a direction authored. S `[second-resolve-a-01]`
-- **What marks a sauna or a glazed roof?** Details switch on by names such as `SAUNA`. Recommend the room's use and the assembly's own facts. M `[emit-1-02]`
-- **Which colour does a painted metal panel show in 3D?** One with a declared finish is drawn white. Recommend a paint-colour field on `Material`. M `[emit-7-01]`
-- **What names a slab on a plan?** The sheet guesses from the model tag. Recommend its use (patio, landing), never the tag. M `[emit-3-04]`
 - **Where are eave and gutter products chosen?** Details print fixed products and "not chosen" items nobody can clear. Recommend `RoofingStandard`. M `[emit-1-03, emit-2-02]`
-- **Do authored plan notes print?** `Annotation` is accepted and never drawn. Recommend printing them after a look at Catlin's text. M `[model-2-01]`
 - **Where does the trap height of the disposer symbol come from?** It holds Catlin's floor build-up. Recommend a field on the appliance type. M `[model-1-01]`
-- **Where do the sunken-court notes come from?** They state a gate and bar laps the model may not have. Recommend fields on the cast well. M `[emit-3-03]`
 
 ### Smaller decisions
 
@@ -70,23 +53,10 @@ Each line is the question, then the answer I recommend.
 
 #### Drawings and exports
 - Diff mixes IFC round-trip diff, variant compare and a migration-equivalence harness that only tests use. → moving it to test support and making _size_delta/_bounds public. M `[small-1-10]`
-- Plan dimensions are struck to the sheathing face for every house through a module constant no house can change. → derive from authored alignment (decision 43). S `[emit-1-06]`
 - Four functions each compute where a dimension's lettering sits, with three different label strings and widths. → one shared box; some lettering moves. M `[emit-1-07]`
 - detail_components/config.py still says its numbers come from catlin reference fixtures that are a drawing source, not a house input. → model-first, omit gasket/drain/break when unmodelled. M `[emit-1-12]`
 - The sauna floor slope and drain are drawn from constants in any sauna whose slab has no modelled dish. → draw only modelled fall/dish. S `[emit-1-11]`
-- The floor sheet draws by running the older plan emitters into a throwaway scene and reading the shapes back. → split floorplan emitters into public geometry functions. M `[emit-3-08]`
-- Plan breaking and match lines are built twice, once for floor sheets and once for the foundation plan. → one finder with an axis parameter, y only until a house needs it. M `[emit-3-11]`
-- LED driver labels are shortened by splitting on '-LT-', a tag naming convention. → the schedule mark (decision 183). S `[emit-4-09]`
-- Two inch formatters print fractions two ways, and `feet_inches` takes metres in one module and inches in another. → one style in typography with unit-bearing names. M `[emit-4-07]`
-- Two roof plan drawings exist, each deriving overhangs and pitch its own way, and the Catlin tests exercise only the fallback. → one overhang function in resolve, keep the fallback. M `[emit-4-02]`
-- Section cut of a solid hatches by raw material ref, so most materials draw unhatched. → yes; accept the drawing change. S `[emit-5-13]`
-- Dormant: an authored Slice of kind PLAN or ELEVATION is accepted and drawn by nothing. → keep and warn. S `[x-dormant-09]`
-- `haus print`'s DXF plans still come from the old floor-plan builder, so they carry model tags the PDF sheets no longer print. → at least drop tag suffixes and share naming. M `[second-emit-04]`
-- IRC R312.1 planting-bed drop rule lives in emit, so haus check never reports it. → a check reading a resolve measurement. M `[emit-6-04]`
-- 'Setback provided' is derived three different ways. → building face plus wells, one resolve function. M `[emit-6-06]`
-- Two parallel C-101 site-plan drawings. → share the feature builders, a piece at a time. L `[emit-6-03]`
-- Printed-text cleaner silently drops any parenthetical mentioning owner, read, refused or proofread. → narrow to the check-record phrases now (proofread, 'read <date>', 'refused'). S `[emit-6-08]`
-- A material's trade is assigned by matching its tag against an engine glob list, with no way for a house to state it. → add `Material.trade`, read before the patterns. M `[emit-7-09]`
+- Do garden walls and a sunken patio wall count toward a building's setback? The check counts them, and so does C-101's table for the patio wall; the drawn dimension runs to the building. Every house passes either way. `[emit-6-06]`
 
 #### Library, templates and Catlin's plan
 - Catlin's notes index covers only a fraction of the notes, so it no longer says which notes are oracles, design records or superseded. → cut to rules plus the drawing-content list. M `[catlin-1-03]`
@@ -103,10 +73,6 @@ Each line is the question, then the answer I recommend.
 
 #### Model, geometry and editing
 - The air-handler installation feature works for exactly one Gree cabinet, by symbol string and a hard-coded 21.25 in depth. → cabinet size and port stations on the EquipmentType; meanwhile report an ignored spec. M `[model-1-09]`
-- Material has two permeance fields whose names do not say that one is per inch and one is per sheet. → rename it, keeping the old name as an alias. M `[model-1-14]`
-- Dowel's published-value fields promise an engineering row that no code computes. → keeping the fields and fixing the docstrings that promise an INCOMPLETE row. S `[model-2-05]`
-- EquipmentType is one flat record for heat pumps, ERVs, plenums, water manifolds, batteries, inverters and spas. → leaving the fields and grading fields that do not fit the kind. L `[model-2-14]`
-- Several authored fields are accepted and then ignored by every reader. → putting filter facts on the equipment schedule and removing the rest. M `[model-2-06]`
 - Which metal trim parts are drawn and billed is fixed by cladding finish names and Metal Sales SKUs, not by the material's trim kit. → let `Material.trim_kit` carry them, Metal Sales as the default. L `[resolve-1-04]`
 - Roof framing stock is fixed in the engine with no authored override. → a RoofFramingStandard with today's defaults; sizing the closure from plumb depth can be fixed independently. M `[resolve-3-08]`
 - Truss buck, tab and corner-box stock and the Swinburne pack dimensions are literals in the engine. → not until a second house needs it. M `[resolve-4-10]`
@@ -120,7 +86,6 @@ Each line is the question, then the answer I recommend.
 - The tub enclosure resolver works only for two Kohler bath symbols and defaults to that tub's support size. → rectangular fallback off the footprint, dimensions defaulted from the type. M `[resolve-8-04]`
 - A cast window well's stair notch is cut with a plan-axis bounding box, so it assumes an orthogonal wall. → defining them in the wall frame. S `[resolve-8-10]`
 - The editing macros live in source/ but work on resolved geometry, so the loader layer imports resolve in eight places. → a new `typehaus/edit` package. M `[x-layering-08]`
-- A placed machine's kind is guessed from words in its product name, oracled against Catlin. → an optional `kind` field, the words as fallback. M `[small-2-07]`
 
 #### Commands, routing and schedule
 - About 8,000 lines of routing geometry and search policy live in `cli/`. → move them to `routing/` in stages. L `[cli-11]`
@@ -144,7 +109,6 @@ Each line is the question, then the answer I recommend.
 - Two library reference files are still filed as plans. → the plans are gone; move `furniture_size_reference.md` and `wood-appearance.md` to `docs/`. S `[docsplans-18]`
 
 #### Editor and 3D view
-- Seven browser review harnesses are hard-wired to Catlin tags, coordinates and finishes. → delete settled ones, move the rest beside Catlin. M `[ui-2-02]`
 - Product tile and brick looks are hand-coded recipes in TypeScript, so a new tile size or colour needs a UI code change. → an optional Material surface spec, keeping generators and dormant glazes. L `[ui-3-05]`
 
 ## 3. Larger refactors
@@ -199,18 +163,9 @@ Checked, agreed and needing no decision. Each fix should leave output unchanged 
 
 #### Drawings and exports
 - Class-for-kind tables in the IFC diff are a hand mirror of the IFC emitter's. `diff/ifc_adapter.py` S `[small-1-07]`
-- Elevation cladding module widths are constants in emit keyed on finish names, not read off the material. `emit/draw/elevation_finish.py` M `[emit-2-03]`
-- Two floor-sheet modules find the board that lines a garage wall by different rules. `emit/draw/floor_sheet/wall_types.py` M `[emit-3-05]`
 - Checklist wording, owner and subject live in emit tables keyed by the Minnesota profile's label strings. `emit/draw/issue_status.py` M `[emit-4-04]`
-- The roof sheet imports private check functions and fakes a CheckContext to get vent areas and shingled roofs. `emit/draw/roof_tables.py` M `[emit-4-01]`
 - G-004 and the section assembly keys grade the envelope against MN zone 6 whatever the jurisdiction profile says. `emit/draw/schedules/energy.py` M `[emit-5-01]`
-- A-605 re-walks the stair headroom measurement that code.R311_7_2 makes, as a second copy of the loop. `emit/draw/schedules/stairs.py` M `[emit-5-02]`
-- Every schedule is registered twice, as a `write_*` page function and as its `*_tables` blocks, and the two can drift. `emit/draw/sheet_bind.py` M `[second-emit-05]`
 - Resolve and takeoff import vocabulary modules that live in emit. `emit/trade_rules.py` M `[emit-7-07]`
-
-#### Model, geometry and editing
-- Turning a type into 3D parts is re-decided in six places, each passing a different subset of the type's specs. `model/canvas.py` M `[model-1-08]`
-- A placeable's point and rotation can each be authored in two places, and one silently wins. `model/placeables.py` M `[model-2-07]`
 
 #### Tests
 - The battery and PV rules (R327, NEC 690.x, 705.30, the ess_* advisories) are tested only on Catlin's battery, array and panels. `tests/test_energy_storage.py` M `[tests-2-01]`
@@ -299,8 +254,6 @@ Three trials each built a house from the empty template and wrote down every sto
   1. The same jurisdiction fault. Fixed.
   2. A floor opening that is not a rectangle deleted the whole floor. Fixed.
   3. A stair flush against an off-centre wall failed its guard check. Fixed.
-  5. A stair with default heights always fails its end riser once floors have finishes. `[trial-winder-05]`
-  6. A default tread fails for a nosing material the message does not name. `[trial-winder-06]`
   7. Two room seeds in one space doubled its area. Fixed.
 
 No trial reached a permit print, because each still had open lines. None used plumbing, ducts or braced panels.
