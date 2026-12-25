@@ -7,11 +7,17 @@
   the walls above it. A stair bringing a ledger is a strip, half its width.
 * A beam landing on the line is a point at its landing's centre, from its own takedown.
 
-A floor opening, and an opening in a wall above, is read as if it were filled. Trimmers and
-jacks move that strip's load to the opening's edges, and the influence lines of a simple
-span's shear and moment are concave, so the strip bounds the points. Partitions crossing
-the beam are not counted: they stand on the joists. What this cannot walk (a post, a stair
-point, a cantilevered deck, joists along the line) returns the reason as a string.
+* A beam lying on its bearings throughout (a ridge plate) hands down what bears on it.
+* An opening that names the beam, its edge along the beam from support to support, has no
+  deck on its side: the joists it cuts bring the other side's half, and its trimmers land
+  past the span.
+
+Any other floor opening, and an opening in a wall above, is read as if it were filled.
+Trimmers and jacks move that strip's load to the opening's edges, and the influence lines of
+a simple span's shear and moment are concave, so the strip bounds the points. Partitions
+crossing the beam are not counted: they stand on the joists. What this cannot walk (a post, a
+stair point, a cantilevered deck, joists along the line) returns the reason as a string.
+Oracle: ``houses/catlin/notes/center_beams.md``.
 """
 
 from __future__ import annotations
@@ -138,12 +144,27 @@ class BeamTakedown:
 
     def _bearers(self, line, loads, axis, run, out) -> None:
         floors = {tag for load in loads if not load.point for tag in load.floors}
+        holes: dict[str, int] = {}
+        if axis is line.axis:
+            for load in loads:
+                if side := _hole_side(line, self.plan.by_tag(load.source)):
+                    holes[load.floor] = side
         for load in loads:
             element = self.plan.by_tag(load.source)
             if load.source in self.lines or load.source in self.index.beams:
-                self._landing(line, load.source, axis, run, out)
+                if (over := self._lies_along(line, load.source, run)) is not None:
+                    on_it = [*self.index.on_beams.get(load.source, ()),
+                             *self.index.on.get(load.source, ())]
+                    self._posts(load.source)
+                    self._bearers(line, on_it, self.lines[load.source].axis, over, out)
+                else:
+                    self._landing(line, load.source, axis, run, out)
             elif isinstance(element, FloorOpening):
-                if load.floor not in floors:
+                if load.floor in holes and load.floor not in floors:
+                    floors.add(load.floor)
+                    out.extend(self._floor(line, self.plan.by_tag(load.floor), run,
+                                           holes[load.floor]))
+                elif load.floor not in floors:
                     raise _Underivable(f"{load.source} hangs a trimmer on the line")
             elif isinstance(element, Stair):
                 ledger = load.footprint if load.strip else self._ledger(line, element)
@@ -157,9 +178,22 @@ class BeamTakedown:
                                     FLOOR_LIVE_LOAD_PSF * half, 0.0, load.source))
             else:
                 for tag in load.floors:
-                    out.extend(self._floor(line, self.plan.by_tag(tag), run))
+                    out.extend(self._floor(line, self.plan.by_tag(tag), run, holes.get(tag, 0)))
                 for tag in load.roofs:
                     out.append(self._roof(line, tag, run))
+
+    def _lies_along(self, line, tag, run) -> tuple[float, float] | None:
+        """Where beam ``tag`` runs along ``run`` on one unbroken line of walls: a plate."""
+        other = self.lines.get(tag)
+        if (other is None or len(other.bearings) != 1
+                or not all(ref in self.index.walls for ref in other.bearings[0].refs)):
+            return None
+        both = collinear_overlap(line.axis, other.axis, _LINE_M)
+        over = _clip(both, run) if both is not None else None
+        if over is None:
+            return None
+        on, ends = other.bearings[0], sorted(other.station(line.point(s)) for s in over)
+        return over if on.lo - _MIN_M <= ends[0] and ends[1] <= on.hi + _MIN_M else None
 
     def _ledger(self, line, stair) -> tuple:
         """The stair's ledger along this line: it names one wall and may run on past it."""
@@ -183,7 +217,8 @@ class BeamTakedown:
         feet = trib / M_PER_FT
         return Load(*run, ROOF_DEAD_PSF * feet, 0.0, load.variable_psf * feet, tag)
 
-    def _floor(self, line, floor: FloorSystem, run) -> list[Load]:
+    def _floor(self, line, floor: FloorSystem, run, hole: int = 0) -> list[Load]:
+        """``hole``: the side (+/-1) of the line that an opening leaves without deck."""
         across = 0 if floor.joists.direction == "x" else 1
         if _across(line, floor.tag) != across:
             raise _Underivable(f"{floor.tag}'s joists run along the line")
@@ -210,6 +245,8 @@ class BeamTakedown:
             mid = (lo + hi) / 2
             feet = 0.0
             for sign, reach in ((-1, -min(deck)), (1, max(deck))):
+                if sign == hole:
+                    continue
                 near = [abs(o) for o, a, b in bearers if o * sign > 0 and a <= mid <= b]
                 if near:
                     feet += min(near) / 2 / M_PER_FT
@@ -295,6 +332,23 @@ class BeamTakedown:
 
 class _Underivable(Exception):
     pass
+
+
+def _hole_side(line, opening) -> int:
+    """+/-1, the side of the line across the joists where ``opening`` leaves no deck beside
+    any of the beam's spans; 0 where its edge is not along them all."""
+    if not isinstance(opening, FloorOpening) or not line.spans():
+        return 0
+    across = _across(line, opening.tag)
+    offsets = [p.xy_m[across] - line.axis[0][across] for p in opening.outline]
+    side = 1 if sum(offsets) > 0 else -1
+    edge = [p.xy_m for p, off in zip(opening.outline, offsets, strict=True)
+            if abs(off) <= line.section.width_m / 2 + _LINE_M]
+    if len(edge) != 2 or min(o * side for o in offsets) < -_LINE_M:
+        return 0
+    lo, hi = sorted(line.station(p) for p in edge)
+    clear = all(lo <= s.left.hi + _MIN_M and hi >= s.right.lo - _MIN_M for s in line.spans())
+    return side if clear else 0
 
 
 def _across(line, tag: str) -> int:

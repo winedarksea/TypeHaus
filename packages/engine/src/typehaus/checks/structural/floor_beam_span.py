@@ -10,8 +10,8 @@ the grain of the plate or sill under it at the softest common species' Fc-perp.
 
 A beam lying on its bearings throughout has no span. No row, or a load the takedown cannot
 walk, is UNKNOWN. Deck beams, ledgers and ridge beams keep their own checks. Posts, beam
-hangers and the studs under an end are not graded here. Oracle:
-houses/starter/notes/starter_basis.md section 5.
+hangers (an end hung in an opening's trimmers) and the studs under an end are not graded here.
+Oracles: houses/starter/notes/starter_basis.md section 5, houses/catlin/notes/center_beams.md.
 """
 
 from __future__ import annotations
@@ -45,10 +45,12 @@ _TAIL_M = 6.0 * _IN  # past its last support by more is a cantilever, not "throu
 
 
 def floor_beams(plan) -> list[Beam]:
-    """Beams an interior floor's joists name as a bearing line."""
-    refs = {ref for e in plan.all_elements()
-            if isinstance(e, FloorSystem) and e.joists is not None and e.service != "deck"
-            for ref in e.joists.bearing_refs}
+    """Beams an interior floor's joists bear on: a bearing line, or an opening's edge."""
+    floors = [e for e in plan.all_elements()
+              if isinstance(e, FloorSystem) and e.joists is not None and e.service != "deck"]
+    refs = {ref for e in floors for ref in e.joists.bearing_refs}
+    refs.update(ref for e in floors for tag in e.openings
+                if (opening := plan.by_tag(tag)) is not None for ref in opening.bearing_refs)
     return [e for e in plan.all_elements()
             if isinstance(e, Beam) and e.tag in refs and e.ledger_on is None
             and not is_cast_beam(plan, e)]
@@ -104,10 +106,12 @@ def _grade(ctx: CheckContext, line: BeamLine, takedown: BeamTakedown) -> list[Fi
                 CID, what, tags, feet, beam.published_span, beam.size, demand, bearing_in=0.0))
         else:
             points = f"; with {', '.join(demand.points)}" if demand.points else ""
+            seats = [b.length_m / _IN for b in (span.left, span.right) if b.kind != "trimmer"]
             out.append(graded_against_published_line_load(
                 CID, what, tags, feet, beam.published_span, beam.size, demand.total_plf,
-                bearing_in=min(span.left.length_m, span.right.length_m) / _IN,
-                bearing_on="its supports", deflection_limit=_DEFLECTION,
+                bearing_in=min(seats, default=None),
+                bearing_on="its supports" if len(seats) == 2 else "the end not hung",
+                deflection_limit=_DEFLECTION,
                 live_plf=demand.live_plf, shear_lb=demand.shear_lb,
                 points=bool(demand.points),
                 load_basis=f"the uniform load of equal moment or deflection{points}"))
@@ -120,7 +124,7 @@ def _grade(ctx: CheckContext, line: BeamLine, takedown: BeamTakedown) -> list[Fi
 
 
 def _refs(bearing) -> str:
-    return "/".join(bearing.refs)
+    return "/".join(bearing.refs) + ("'s trimmers" if bearing.kind == "trimmer" else "")
 
 
 def _end(ctx: CheckContext, line: BeamLine, bearing, reaction_lb: float) -> Finding | None:

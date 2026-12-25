@@ -65374,6 +65374,30 @@
 8,
 "2902d6e507c1"
 ],
+"geometry/CSW147AAAA::framing/member:stud-load-0": [
+3.10515,
+5.718175,
+8,
+"2902d6e507c1"
+],
+"geometry/CSW147AAAA::framing/member:stud-load-1": [
+3.10515,
+5.718175,
+8,
+"2902d6e507c1"
+],
+"geometry/CSW147AAAA::framing/member:stud-load-2": [
+3.10515,
+5.718175,
+8,
+"2902d6e507c1"
+],
+"geometry/CSW147AAAA::framing/member:stud-load-3": [
+3.10515,
+5.718175,
+8,
+"2902d6e507c1"
+],
 "geometry/CSW148AAAA/layer:gwb-a": [
 3.048,
 5.775325,
@@ -121254,6 +121278,30 @@
 "51451d2d8a27"
 ],
 "member/CSW147AAAA/stud-007": [
+3.10515,
+5.718175,
+2,
+"51451d2d8a27"
+],
+"member/CSW147AAAA/stud-load-0": [
+3.10515,
+5.718175,
+2,
+"51451d2d8a27"
+],
+"member/CSW147AAAA/stud-load-1": [
+3.10515,
+5.718175,
+2,
+"51451d2d8a27"
+],
+"member/CSW147AAAA/stud-load-2": [
+3.10515,
+5.718175,
+2,
+"51451d2d8a27"
+],
+"member/CSW147AAAA/stud-load-3": [
 3.10515,
 5.718175,
 2,

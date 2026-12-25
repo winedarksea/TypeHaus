@@ -1195,12 +1195,9 @@ FLOOR_OPENINGS = [
 # written and is a flat rafter plate since 2026-08-29 — which takes even less thrust, so the
 # argument for the beam only got stronger.)
 #
-# Load, per foot: FS-ATTIC's 18' tributary (~990 plf) + RB-HOUSE's 18' tributary at the
-# site's Pf = 35 psf snow load (~900 plf, corrected 2026-08-01 from an under-counted
-# 810 plf/30 psf) + wall plate (~100 plf) = ~1,990 plf total. Over 8'-6": M = 18.0 ft-k,
-# V = 8.5 k. Three plies of 1.75x11.875 LVL give Sx = 123 in^3 (26.7 ft-k) and 62 in^2
-# shear area (11.8 k), deflecting 0.16" against L/360 = 0.28" — same section/ply count as
-# RB-HOUSE, one LVL depth on the job.
+# Load: 1,168 plf (0.50 of its row): the roof through the RB-HOUSE plate and W-A-C2B, and
+# FS-ATTIC from the east only, FO-A-HALL's hole being on the west (notes/center_beams.md).
+# Same section and ply count as BM-M-HALL, one LVL depth on the job.
 #
 # Bears on the ends of the walls it replaced (W-S-C2C/W-S-C4B), stacking to the footings.
 # Framed FLUSH (`top_elevation` at the attic joist datum) so the 9' ceiling stays unbroken
@@ -1209,7 +1206,13 @@ FLOOR_OPENINGS = [
 BEAMS = [
     Beam(uid="CSBM01AAAA", tag="BM-S-HALL", start_node="N-S-C2C", end_node="N-S-C3D",
          size="3-1.75x11.875 LVL", bearing_refs=("W-S-C2C", "W-S-C4B"),
-         assembly="BEAM_LVL", top_elevation=ft(20)),
+         assembly="BEAM_LVL", top_elevation=ft(20),
+         published_span=PublishedSpan(
+             source="Weyerhaeuser TJ-9000 (July 2026), Beam, Header and Column Specifier's Guide, p.9, Floor Load Tables (100% load duration), 2.0E Microllam LVL",
+             table="5-1/4\" (3-ply) x 11-7/8\", 9'-6\" span: Total Load 2,354 plf, Live Load L/360 2,170 plf",
+             member="3-1.75x11.875 LVL", span=ft(9, 6), capacity_plf=2354.0, live_capacity_plf=2170.0,
+             shear_lb=11850.0, min_bearing_in=1.75, deflection_limit="L/360",
+             condition="span centre to centre of bearing, read at the next tabulated span; total load at L/240, net of the beam's weight; shear is p.4's 3,950 lb a ply; end bearing is p.26's 1-3/4 in at 6,000 lb; dry use; plies fastened with two rows of 5 in SDW22 screws at 19.2 in o.c. (p.28: 565 plf either outside member); notes/center_beams.md")),
     # IUS2.37/11.88 at every hung end of FS-ATTIC in this beam: a level I-joist face-mount
     # for the TJI 230's 2-5/16" flange (not the roof's sloped LSSR). One spec, count derived.
     Connector(uid="XRKBVXHEYV", tag="CN-S-HGR-HALL", kind=ConnectorKind.JOIST_HANGER,
@@ -1316,7 +1319,7 @@ POSTS = [
     Post(uid="CSK904AAAA", tag="P-S-TUDOR2", position=pt(inch(3.625), ft(17, 5.5625)),
          size="6.25x6.25", height=ft(8, 8.25), supported_by="FS-S-WEST",
          within_wall="W-S-W3", assembly="ELM_TIMBER"),
-    # Squash block under BM-S-BATH-E's hung south end (2026-11-07). FO-A-HALL's trimmer
+    # Squash block under BM-S-BATH-E's south end (2026-11-07). FO-A-HALL's trimmer
     # bears on W-S-SN3 at x=10', but FS-S-WEST's trusses run parallel to that line (y=256/
     # 272), so nothing in the floor carried the ~570 lb point down to D-M-LAUN's strike king
     # and jack (x 118 1/2..121 1/2"). 4x4 between the trusses, W-M-HS3's top plate (108 1/8")

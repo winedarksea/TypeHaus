@@ -2094,14 +2094,9 @@ STAIR_HANDRAILS = [
 # — twin of BM-S-HALL one storey up. Per guide/floors.md, x=18' is a bearing line
 # footings-to-ridge; this LVL *is* that bearing line for its 4'-2" span, not a break in it.
 #
-# Load: the second floor's 18' tributary (~990 plf, FS-S-WEST/FS-S-EAST since 2026-08-21,
-# unchanged: both still span 18' either side of this line at the same depth) plus a point
-# load — BM-S-HALL above has no
-# centre wall either, so everything above (attic floor, RB-HOUSE, second-storey plate)
-# arrives as that beam's end reaction (~8.1 k) landing 8" north of this beam's own south
-# bearing. Over the 4'-2" clear span: M = 5.7 ft-k, V = 8.9 k. Three plies of 1.75x11.875
-# LVL give Sx = 123 in^3 (26.7 ft-k) and 62 in^2 shear area (11.8 k) — shear, not moment,
-# governs. Same section/ply count as BM-S-HALL and RB-HOUSE (one LVL depth on the job).
+# Load: the second floor's 18' tributary, 900 plf (0.21 of its row). BM-S-HALL's reaction
+# stands over this beam's lap on W-M-C3, not in its span; notes/center_beams.md works both.
+# Same section and ply count as BM-S-HALL (one LVL depth on the job).
 #
 # Bears on W-M-C3 at the south and overlaps W-M-C5 by 3" at the north, each stacking onto
 # W-B-CN and the footings. The north bearing overlap is along the beam axis into the wall's
@@ -2111,7 +2106,13 @@ STAIR_HANDRAILS = [
 BEAMS = [
     Beam(uid="CMBM01AAAA", tag="BM-M-HALL", start_node="N-M-C2", end_node="N-M-C3-BM-N",
          size="3-1.75x11.875 LVL", bearing_refs=("W-M-C3", "W-M-C5"),
-         assembly="BEAM_LVL", top_elevation=ft(10)),
+         assembly="BEAM_LVL", top_elevation=ft(10),
+         published_span=PublishedSpan(
+             source="Weyerhaeuser TJ-9000 (July 2026), Beam, Header and Column Specifier's Guide, p.9, Floor Load Tables (100% load duration), 2.0E Microllam LVL",
+             table="5-1/4\" (3-ply) x 11-7/8\", 6' span: Total Load 4,272 plf, which controls (Live Load L/360 starred)",
+             member="3-1.75x11.875 LVL", span=ft(6), capacity_plf=4272.0, live_capacity_plf=4272.0,
+             shear_lb=11850.0, min_bearing_in=1.5, deflection_limit="L/360",
+             condition="span centre to centre of bearing, read at the next tabulated span; total load at L/240, net of the beam's weight; shear is p.4's 3,950 lb a ply; end bearing is p.26's 1-1/2 in at 4,000 lb or less; dry use; plies fastened with two rows of 5 in SDW22 screws at 19.2 in o.c. (p.28: 565 plf either outside member); notes/center_beams.md")),
     # IUS2.37/11.88 at every hung end of FS-S-EAST in this beam: a level I-joist face-mount
     # for the TJI 230's 2-5/16" flange (not the roof's sloped LSSR). One spec, count derived.
     Connector(uid="F7KNJ3E7XT", tag="CN-M-HGR-HALL-E", kind=ConnectorKind.JOIST_HANGER,

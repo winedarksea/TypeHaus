@@ -77,15 +77,20 @@ SECOND_ELEMENTS = [
     # and its assemblies verbatim. (The ATTIC tees below DO need real splits; a junction solver is a
     # different consumer from a room polygonizer.)
     Node(uid="547NS6BXQJ", tag="N-S-BA-S", position=pt(ft(10), ft(22, 4))),
-    # bearing_refs names only the NORTH end: W-S-BA-E1B's end at N-S-BA1 (W-S-BD-N1B, which
-    # meets it there, is NONBEARING since 2026-11-06). The SOUTH end (~600 lb) hangs in the
-    # doubled trimmer closing FO-A-HALL's south edge; that trimmer bears on W-S-SN3 at x=10',
-    # so the reaction comes down W-M-HS3 onto D-M-LAUN's strike pack (notes/header_spans_r602_7.md
-    # §4); `resolve/header_loads.py` routes a hung beam end through its trimmer's bearing.
+    # The north end lies on W-S-BA-E1B's end at N-S-BA1 (W-S-BD-N1B, which meets it there, is
+    # NONBEARING since 2026-11-06). The south end lies on the north half of W-S-SN3's plate,
+    # where FO-A-HALL's trimmer butts it; the reaction (605 lb, notes/center_beams.md) comes
+    # down W-M-HS3 onto D-M-LAUN's strike pack (notes/header_spans_r602_7.md §4).
     Beam(uid="P77WQJ1MFM", tag="BM-S-BATH-E", start_node="N-S-BA-S", end_node="N-S-BA1",
          size="3-1.75x11.875 LVL",
-         bearing_refs=("W-S-BA-E1B",),
-         assembly="BEAM_LVL", top_elevation=ft(20)),
+         bearing_refs=("W-S-SN3", "W-S-BA-E1B"),
+         assembly="BEAM_LVL", top_elevation=ft(20),
+         published_span=PublishedSpan(
+             source="Weyerhaeuser TJ-9000 (July 2026), Beam, Header and Column Specifier's Guide, p.9, Floor Load Tables (100% load duration), 2.0E Microllam LVL",
+             table="5-1/4\" (3-ply) x 11-7/8\", 6' span: Total Load 4,272 plf, which controls (Live Load L/360 starred)",
+             member="3-1.75x11.875 LVL", span=ft(6), capacity_plf=4272.0, live_capacity_plf=4272.0,
+             shear_lb=11850.0, min_bearing_in=1.5, deflection_limit="L/360",
+             condition="span centre to centre of bearing, read at the next tabulated span; total load at L/240, net of the beam's weight; shear is p.4's 3,950 lb a ply; end bearing is p.26's 1-1/2 in at 4,000 lb or less; dry use; plies fastened with two rows of 5 in SDW22 screws at 19.2 in o.c. (p.28: 565 plf either outside member); notes/center_beams.md")),
     # IUS2.37/11.88 at every hung end of FS-ATTIC in this beam: a level I-joist face-mount
     # for the TJI 230's 2-5/16" flange (not the roof's sloped LSSR). One spec, count derived.
     Connector(uid="TBDEHJ6FCE", tag="CN-S-HGR-BATH-E", kind=ConnectorKind.JOIST_HANGER,
@@ -123,8 +128,7 @@ SECOND_ELEMENTS = [
 # a ref's axis/footprint run along and cover the edge), so it does not care whether W-S-SN3 is
 # itself BEARING; the wall's footprint covers y=22'-6 3/8" regardless, closing the miny edge and
 # saving a redundant header there. Do not read this as the same claim as BM-S-BATH-E's — they
-# cover two different edges of the same opening, and BM-S-BATH-E's own bearing_refs (above) does
-# NOT include W-S-SN3.
+# cover two different edges of the same opening.
 #
 # ** DO NOT ADD x=10' TO FS-ATTIC's joists.bearing_refs. ** That field is global to the deck:
 # resolve/floors.py builds ONE boundaries list and cuts EVERY joist line on the storey at every one

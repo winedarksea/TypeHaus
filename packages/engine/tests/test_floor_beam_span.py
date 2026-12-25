@@ -1,6 +1,7 @@
 """``structural.floor_beam_span`` - a floor beam's takedown against its published load row.
 
-The starter's numbers are hand-worked in ``houses/starter/notes/starter_basis.md`` §5.
+The starter's numbers are hand-worked in ``houses/starter/notes/starter_basis.md`` §5, Catlin's
+in ``houses/catlin/notes/center_beams.md``.
 """
 
 from __future__ import annotations
@@ -50,6 +51,33 @@ def test_a_row_passes_fails_and_is_missed(catlin_ctx):
     assert _hall(catlin_ctx, _row(member="2-1.75x11.875 LVL")).result is Result.UNKNOWN
     bare = _hall(catlin_ctx, None)
     assert bare.result is Result.UNKNOWN and "no published load row" in bare.message
+
+
+def test_catlin_beams_match_the_hand_takedown(catlin_ctx):
+    lines = {line.beam.tag: line for line in beam_lines(catlin_ctx.plan, catlin_ctx.model)}
+    takedown = BeamTakedown(catlin_ctx, lines)
+    hand = {"BM-M-HALL": (3.51, 900, 720, 1580), "BM-S-HALL": (8.27, 1168, 742, 4829),
+            "BM-S-BATH-E": (4.06, 282, 200, 572), "BM-S-GALLERY": (8.375, 79, 63, 389),
+            "BM-S-NOOK-E": (2.92, 70, 56, 105)}
+    for tag, (feet, total, live, shear) in hand.items():
+        (span,) = lines[tag].spans()
+        demand = takedown.demand(lines[tag])
+        assert span.length_m / _FT == pytest.approx(feet, abs=0.01), tag
+        assert (demand.total_plf, demand.live_plf, demand.shear_lb) == pytest.approx(
+            (total, live, shear), rel=0.01), tag
+        assert [f.result for f in _grade(catlin_ctx, lines[tag], takedown)][0] is Result.PASS, tag
+
+
+def test_a_ridge_that_spans_is_never_read_as_a_plate(catlin_ctx):
+    """RB-HOUSE hands the roof down only where one unbroken line of walls is under it: spanning
+    to a support over BM-S-HALL and past it, it is a load this does not size."""
+    lines = {line.beam.tag: line for line in beam_lines(catlin_ctx.plan, catlin_ctx.model)}
+    ridge = lines["RB-HOUSE"]
+    (on,) = ridge.bearings
+    ridge.bearings = (BeamBearing(on.refs, on.lo, on.lo + 0.1, "wall"),
+                      BeamBearing(on.refs, 25 * _FT, 25 * _FT + 0.1, "wall"))
+    loads = BeamTakedown(catlin_ctx, lines).loads(lines["BM-S-HALL"])
+    assert isinstance(loads, str) and "RB-HOUSE" in loads
 
 
 def test_a_tail_past_its_only_bearing_is_not_lying_throughout(catlin_ctx):
