@@ -632,8 +632,8 @@ class FixtureType(HausModel):
     # Where a hose screws on, opening down: (x, y, height off the base) in the type's frame.
     # A ``PipeAccessory.fixture_ref`` vacuum breaker mounts there; None takes no attachment.
     hose_outlet: tuple[Length, Length, Length] | None = None
-    # A yard hydrant's bury: grade to the valve foot, as the product is ordered. None is graded
-    # on the frost depth (``mep.hydrant_freeze_depth``).
+    # A yard hydrant's bury: grade to the valve foot, as the product is ordered. Graded with
+    # the frost depth, the deeper governing (``mep.hydrant_freeze_depth``).
     bury_depth: Length | None = None
     # A floor-standing vanity on a toe kick — see ``FurnitureType.toe_kick_depth``.
     toe_kick_depth: Length | None = None

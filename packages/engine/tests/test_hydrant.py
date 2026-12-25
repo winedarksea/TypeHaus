@@ -457,10 +457,17 @@ def test_a_shallow_supply_run_fails_the_freeze_depth_rule(catlin_model):
     (failure,) = not_passed(patched)
     assert "48\"" in failure.message and "72\"" in failure.message
 
-    library = patched.library
-    unstated = patched.model_copy(update={"library": library.model_copy(update={
-        "fixture_types": tuple(t.model_copy(update={"bury_depth": None})
-                               for t in library.fixture_types)})})
+    def stating(bury):
+        library = patched.library
+        return patched.model_copy(update={"library": library.model_copy(update={
+            "fixture_types": tuple(t.model_copy(update={"bury_depth": bury})
+                                   for t in library.fixture_types)})})
+
+    # A product made for less than the frost depth is still held to the frost depth.
+    (above_frost,) = not_passed(stating(ft(4)), replace(ctx.profile, frost_depth_in=60.0))
+    assert above_frost.result is Result.FAIL and '60" frost depth' in above_frost.message
+
+    unstated = stating(None)
     assert not not_passed(unstated)
     (gap,) = not_passed(unstated, replace(ctx.profile, frost_depth_in=None))
     assert gap.result is Result.UNKNOWN and "states no bury depth" in gap.message

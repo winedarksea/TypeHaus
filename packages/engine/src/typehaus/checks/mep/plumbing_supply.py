@@ -35,8 +35,8 @@ def hydrant_freeze_depth(ctx: CheckContext) -> list[Finding]:
 
     1. **Bury depth at the shutoff** — geometric, and a hard FAIL. The valve is at the deep
        end of the supply run; if that end is shallower than the bury the product is made for
-       (``FixtureType.bury_depth``, else the frost depth), the fixture is not frost-free: a
-       hydrant ordered with a 6' bury and installed at 4' is the defect.
+       (``FixtureType.bury_depth``) or than the frost depth, whichever is deeper, the fixture
+       is not frost-free: a hydrant ordered with a 6' bury and installed at 4' is the defect.
     2. **No high point along the run** — also geometric, also a FAIL. This is the failure
        people actually get: a supply routed up into the building and back down freezes at
        the high point even though both ends are deep. A run whose shallowest point is above
@@ -135,9 +135,9 @@ def hydrant_freeze_depth(ctx: CheckContext) -> list[Finding]:
             elif shallowest + 1e-9 < bury_m:
                 out.append(_fail(
                     cid, f"supply run {run.tag} rises to {shallowest / M_PER_IN:.0f}\" "
-                         f"below grade — above the {bury_m / M_PER_IN:.0f}\" bury "
-                         f"{hydrant.tag} needs. A supply line freezes at its high point, "
-                         "not at its ends",
+                         f"below grade at {hydrant.tag}, above the "
+                         f"{bury_m / M_PER_IN:.0f}\" {basis}. A supply line freezes at its "
+                         "high point, not at its ends",
                     (hydrant.tag, run.tag), code=_HYDRANT_CODE))
             else:
                 out.append(_pass(
@@ -196,11 +196,15 @@ def _indoors(ctx: CheckContext, xy, z: float) -> bool:
 
 
 def _bury_depth(ctx: CheckContext, fixture_type) -> tuple[float | None, str]:
-    """How deep the shutoff must sit, metres, and why: the product's bury, else frost."""
+    """How deep the shutoff must sit, metres, and why: the deeper of the product's bury and
+    the frost depth. One that is not stated is left out."""
+    known: list[tuple[float, str]] = []
     if fixture_type.bury_depth is not None:
-        return fixture_type.bury_depth.meters, "this fixture is specified for"
+        known.append((fixture_type.bury_depth.meters, "this fixture is specified for"))
     frost_in = governing_frost_depth_in(ctx.plan, ctx.profile)
-    return (None if frost_in is None else frost_in * M_PER_IN), "frost depth"
+    if frost_in is not None:
+        known.append((frost_in * M_PER_IN, "frost depth"))
+    return max(known, key=lambda row: row[0], default=(None, ""))
 
 
 def _hydrant_accessories(ctx: CheckContext, hydrant_tag: str) -> list:
