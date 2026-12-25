@@ -15,6 +15,8 @@ _LOWERED_CATEGORIES = frozenset({
     "tread", "winder", "landing", "stringer", "landing_framing", "stair_subdeck",
 })
 _WALKING_CATEGORIES = frozenset({"tread", "winder", "landing"})
+#: The arrival floor's own nosing among a flight's ``finish_parts``.
+HEAD_NOSING_KEY = "stairhead:nosing"
 
 
 def lower_stair_substrates(members: tuple[FramedMember, ...],
@@ -179,7 +181,7 @@ def stairhead_nosing_part(members: tuple[FramedMember, ...], material_ref: str,
     if not risers:
         return None
     head = max(risers, key=lambda m: m.z1_m)
-    return nosing_lip(head, "stairhead:nosing", material_ref, arrival_z, nosing_m, finish_m)
+    return nosing_lip(head, HEAD_NOSING_KEY, material_ref, arrival_z, nosing_m, finish_m)
 
 
 def set_tread_nosing_lines(members: tuple[FramedMember, ...]) -> tuple[FramedMember, ...]:
