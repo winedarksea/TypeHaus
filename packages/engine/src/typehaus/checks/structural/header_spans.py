@@ -3,8 +3,9 @@
 * ``structural.header_span`` — a sawn header in a BEARING wall up to 8' with no published
   row, read off Table R602.7(1)/(2) at the load ``resolve/header_loads.py`` derives: span
   (x 0.70 where cripples bear on it, note f) and NJ against what is framed.
-* ``structural.wall_role_load`` — a NONBEARING wall nothing may bear on; a header host whose
-  role is UNKNOWN; a BEARING host nothing derivable bears on.
+* ``structural.wall_role_load`` — a NONBEARING wall nothing may bear on; a header host or a
+  loaded wall whose role is UNKNOWN; a BEARING host nothing derivable bears on. A foundation
+  wall is graded by its own rules and owes no role.
 * ``structural.flat_2x4_nonbearing_header`` — the R602.7.4 flat nailer's limits, windows
   included, measured to the plate underside at the span's ends (a raked top's worst).
 
@@ -22,6 +23,7 @@ from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result, not_applicable, passed, unknown
 from typehaus.model.enums import StructuralRole
 from typehaus.model.framing_standards import built_up_size
+from typehaus.model.structure import FoundationWall
 from typehaus.resolve.framing.header_choice import (
     FLAT_HEADER_GAP_MAX_IN,
     PRESCRIPTIVE_SPAN_MAX_IN,
@@ -155,15 +157,24 @@ def wall_role_load(ctx: CheckContext) -> list[Finding]:
     out: list[Finding] = []
     light: list[str] = []  # NONBEARING, and nothing bears on it
     idle: list[str] = []  # BEARING with nothing on it, but no header rests on that reading
+    unstated = 0  # no role authored, and nothing asks for one
     for wall in ctx.model.walls:
         role = _role(ctx, wall.tag)
+        carried = index.condition(wall, 0.0, math.dist(*wall.axis))
         if role is StructuralRole.UNKNOWN:
             if wall.tag in hosts:
-                out.append(_advisory(_ROLE_CID, f"{wall.tag} hosts a header and its role is "
-                                     "UNKNOWN", (wall.tag,), Result.UNKNOWN,
-                                     "author Wall.structural_role", code=_R602_7))
+                why = "hosts a header"
+            elif isinstance(ctx.plan.by_tag(wall.tag), FoundationWall):
+                continue
+            elif carried.carries:
+                why = f"carries {carried.describe()}"
+            else:
+                unstated += 1
+                continue
+            out.append(_advisory(_ROLE_CID, f"{wall.tag} {why} and its role is UNKNOWN",
+                                 (wall.tag,), Result.UNKNOWN,
+                                 "author Wall.structural_role", code=_R602_7))
             continue
-        carried = index.condition(wall, 0.0, math.dist(*wall.axis))
         if not carried.carries:
             (light if role is StructuralRole.NONBEARING else idle).append(wall.tag)
         if role is StructuralRole.NONBEARING and carried.carries:
@@ -184,6 +195,8 @@ def wall_role_load(ctx: CheckContext) -> list[Finding]:
         return [not_applicable(_ROLE_CID, "no wall is NONBEARING and none hosts a header",
                                code=_R602_7)]
     note = f"; nothing derivable bears on {', '.join(idle)}, BEARING with no header" if idle else ""
+    if unstated:
+        note += f"; {unstated} wall(s) state no role, and nothing derivable bears on them"
     return [passed(_ROLE_CID, f"{len(light)} NONBEARING wall(s) carry nothing and every BEARING "
                    f"wall with a header carries a derived load{note}", code=_R602_7)]
 
