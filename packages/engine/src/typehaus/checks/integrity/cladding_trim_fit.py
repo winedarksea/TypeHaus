@@ -287,13 +287,14 @@ def _site_brake(ctx, pieces):
     model, sections = ctx.model, []
     for opening, wall in metal_wall_openings(model, kinds=("window", "rough_opening")):
         frame = opening_flashing_frame(model, wall)
-        products = {p.product for p in pieces if p.host_ref == opening.tag}
-        if frame is None or not products & {"WINDOW_JAMB_CUSTOM", "WINDOW_SILL_CUSTOM"}:
+        profiles = [PROFILES.get(p.product or "") for p in pieces if p.host_ref == opening.tag]
+        braked = {p.opening_part for p in profiles if p and p.custom and not p.section_in}
+        if frame is None or not braked & {"jamb", "sill"}:
             continue
         jamb, sill = window_profile_sections(frame, opening.window_seat or small_opening_seat())
-        if "WINDOW_JAMB_CUSTOM" in products:
+        if "jamb" in braked:
             sections.append((opening.tag, "jamb", jamb))
-        if "WINDOW_SILL_CUSTOM" in products:
+        if "sill" in braked:
             sections.append((opening.tag, "sill", sill))
     for opening, wall in metal_wall_openings(model, kinds=("door",)):
         frame = opening_flashing_frame(model, wall, opening)

@@ -400,8 +400,8 @@ def test_metal_wall_window_membrane_lies_behind_its_metal(catlin_model_ro):
         sill = wall.base_ref_z_m + opening.sill_m
         top = sill + opening.height_m - seat.head_drop_m
         # The garage head trim's back leg is stripped in over its metal, under the panel.
-        strip = (top + inch_m(head_trim_back_leg_in()) - FLASHING.head_strip_lap_m,
-                 top + inch_m(head_trim_back_leg_in()) + FLASHING.head_strip_lap_m)
+        strip = (top + inch_m(head_trim_back_leg_in(model, wall)) - FLASHING.head_strip_lap_m,
+                 top + inch_m(head_trim_back_leg_in(model, wall)) + FLASHING.head_strip_lap_m)
 
         def local(p, frame=frame):
             d = (p[0] - frame.origin[0], p[1] - frame.origin[1])

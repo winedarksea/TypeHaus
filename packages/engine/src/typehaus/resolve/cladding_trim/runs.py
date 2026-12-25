@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from typehaus.library.trim.metal_sales import TrimProfile
+from typehaus.library.trim.profile import TrimProfile
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.cladding_trim.members import split_stock_run
 from typehaus.resolve.cladding_trim.section import folded_section_mesh

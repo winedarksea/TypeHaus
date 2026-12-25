@@ -21,11 +21,13 @@ CAP_FACE_LEG_IN = 2.5
 CAP_HEAD_LAP_IN = 1.0
 
 
-def head_trim_back_leg_in() -> float:
-    """The window head trim's back-leg top above its seat, read off its catalog section."""
-    from typehaus.library.trim.metal_sales import OPENING_HEAD
+def head_trim_back_leg_in(model, wall) -> float:
+    """The wall's window head trim's back-leg top above its seat, off its catalog section."""
+    from typehaus.model.cladding_trim import TrimCondition
+    from typehaus.resolve.cladding_trim.openings import opening_trim
 
-    return max(z for _, z in OPENING_HEAD.section_in)
+    _key, profile = opening_trim(model, wall, TrimCondition.OPENING_HEAD)
+    return max(z for _, z in profile.section_in)
 
 
 @dataclass(frozen=True)
@@ -51,7 +53,7 @@ def head_cap(model, wall, opening, frame, cfg: FlashingConfig = FLASHING) -> Hea
         return None
     s0, s1, top = span
     head_trim_top = (wall.base_ref_z_m + opening.sill_m + opening.height_m - seat.head_drop_m
-                     + head_trim_back_leg_in() * M_PER_IN)
+                     + head_trim_back_leg_in(model, wall) * M_PER_IN)
     # The face leg laps over the head trim's back leg, itself on the course-face membrane;
     # the top beds on the course-top membrane. The upstand stands on bare foam, stripped in.
     from typehaus.resolve.metal_skin_profiles import SHEET_24_GA_M
@@ -67,7 +69,7 @@ def head_cap(model, wall, opening, frame, cfg: FlashingConfig = FLASHING) -> Hea
 
 def head_cap_solids(model, wall, opening, frame, material, cfg: FlashingConfig = FLASHING):
     """The cap swept from stock, with its 3/4" end dams, as billable trim."""
-    from typehaus.library.trim.metal_sales import OPENING_HEAD_CAP
+    from typehaus.library.trim.catalog import PROFILES
     from typehaus.resolve.opening_head_drip import swept_head_trim
 
     cap = head_cap(model, wall, opening, frame, cfg)
@@ -76,8 +78,8 @@ def head_cap_solids(model, wall, opening, frame, material, cfg: FlashingConfig =
     _, (mount, top), (water, high), _ = cap.points
     rise = cfg.head_end_dam_m
     dam = ((water, high), (mount, top), (mount, top + rise), (water, high + rise))
-    solids = swept_head_trim(wall, opening, frame, OPENING_HEAD_CAP, points=cap.points, dam=dam,
-                             start=cap.start, span=cap.span, product=CAP_PRODUCT,
+    solids = swept_head_trim(wall, opening, frame, PROFILES[CAP_PRODUCT], points=cap.points,
+                             dam=dam, start=cap.start, span=cap.span, product=CAP_PRODUCT,
                              material=material, uid=f"{opening.uid}-headcap",
                              tag=f"{opening.tag}-HEADCAP")
     # Its face leg bears on the girt plane, directly behind the pan.

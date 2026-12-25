@@ -250,7 +250,7 @@ def _block_findings(model: Any, standard: Any, mount: Any,
     if profile is not None and mount.head_closure is None:
         out.append(failed(_CID, f"{mount.tag}: no closure for its head on the {profile.key} "
                                 "panel", tags=tags,
-                          fix="name the panel's face closure (FACE_CLOSURE)"))
+                          fix="name the panel's closure (trim_kit, PANEL_TOP)"))
     if row is not None and row.screw_ref is not None and mount.backing is None:
         out.append(failed(_CID, f"{mount.tag}: its screws land in no girt course or stud",
                           tags=tags, fix="move the device so its block crosses a girt course"))

@@ -8,6 +8,7 @@ from typehaus.library.trim.profile import TrimProfile
 PROFILES = {**metal_sales.PROFILES, **lp_smartside.PROFILES, **vinyl.PROFILES,
             **generic.PROFILES}
 SUPPLIES = {**metal_sales.SUPPLIES, **vinyl.SUPPLIES}
+RIB_CLOSURES = metal_sales.RIB_CLOSURES
 
 
 def soffit_receiver(product: str | None) -> TrimProfile | None:

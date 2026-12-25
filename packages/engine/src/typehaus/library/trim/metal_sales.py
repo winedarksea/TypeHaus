@@ -17,7 +17,7 @@ from typehaus.library.trim._image_ii import (  # noqa: F401 -- re-exported
     IMAGE_II_Z_CLOSURE,
     OPEN_HEM_GAP_IN,
 )
-from typehaus.library.trim.profile import TrimProfile
+from typehaus.library.trim.profile import RibClosure, TrimProfile
 from typehaus.library.trim.profile import pvdf as _pvdf
 
 PBR_BASE = TrimProfile(
@@ -26,6 +26,7 @@ PBR_BASE = TrimProfile(
     section_in=((0, 2.625), (0, 0), (1.25, 0), (1.6919, -0.4419)),
     receiver_throat_in=1.25,
     closure="6460800",
+    closure_bed="butyl-tape",
     source="PBR Install Guide 4/2024 pp. 20, 69",
 )
 WIDE_OUTSIDE_CORNER = TrimProfile(
@@ -73,6 +74,9 @@ OPENING_HEAD = TrimProfile(
     _pvdf("58114XX"),
     section_in=((0, 2.5), (0, 0), (1.5, 0), (1.853553, -0.353553)),
     receiver_throat_in=1.5,
+    opening_part="head",
+    ends_panel=True,
+    pooled=True,
     # Also the BBD75 kit's window head: an accepted deviation, not a BBD75 row.
     source="PBR Install Guide 4/2024 pp. 20, 68-72. Not in the BBD75 Install Guide "
            "10/2025, which publishes only the trim-first 58720XX (p. 28); used on BBD75 "
@@ -87,6 +91,8 @@ BBD_HEAD_TRIM = TrimProfile(
     section_in=((0, 2.5), (0, 0), (1.1207, -0.0981), (1.1207, -2.5981), (-2.8793, -2.5981),
                 (-3.2329, -2.9517)),
     receiver_throat_in=1.125,
+    opening_part="head",
+    ends_panel=True,
     source="BBD75 Install Guide 10/2025 pp. 15, 28-29",
 )
 #: Window jamb sections are (along the wall, outward) from the rough-opening edge, as
@@ -97,16 +103,21 @@ PBR_WINDOW_JAMB = TrimProfile(
     _pvdf("58208XX"),
     section_in=((-1.0, 1.375), (0.0, 1.375), (0.0, 0.0), (3.125, 0.0)),
     receiver_throat_in=1.375,
+    opening_part="jamb",
+    pooled=True,
     source="PBR Install Guide 4/2024 pp. 21, 68",
 )
 WINDOW_JAMB_CUSTOM = TrimProfile(
     "Window jamb, custom brake",
     custom=True,
+    opening_part="jamb",
     source="Window-first outie detail, houses/catlin/notes/metal_trim_kit.md",
 )
 WINDOW_SILL_CUSTOM = TrimProfile(
     "Window sill cap, custom brake",
     custom=True,
+    opening_part="sill",
+    ends_panel=True,
     source="Window-first outie detail, houses/catlin/notes/metal_trim_kit.md",
 )
 BBD_PANEL_STARTER = TrimProfile(
@@ -127,12 +138,14 @@ OPENING_HEAD_CAP = TrimProfile(
 DOOR_HEAD_CUSTOM = TrimProfile(
     "Door head drip cap, custom brake",
     custom=True,
+    opening_part="door_head",
     source="Door head over casing, houses/catlin/notes/metal_trim_kit.md",
 )
 CORRUGATED_BASE = TrimProfile(
     "Corrugated 1.25 inch Base",
     section_in=PBR_BASE.section_in,
     receiver_throat_in=1.25,
+    ends_panel=True,
     source="7/8 inch Corrugated product manual 9/2011 p. P7/8-4",
 )
 CORRUGATED_OUTSIDE_CORNER = TrimProfile(
@@ -277,15 +290,11 @@ SUPPLIES = {
                                   "no Metal Sales part; into the buried 4 in PVC"),
 }
 
-#: The profile-matched closure behind a head or sill trim, by the panel's finish. Over a
-#: rainscreen, a panel end at a base or head sits on a perforated strip instead
-#: (``resolve/rainscreen_strips.py``), billed with the insect screens; sills stay closed.
-PANEL_CLOSURE = {"ribbed-panel": "6460800", "board-and-batten": "55548XX",
-                 "corrugated": "corrugated-closure"}
-
-#: The closure a flat member set on the panel face sits on (a mount block's head): each
-#: finish's panel-top closure, as its wall tops take it.
-FACE_CLOSURE = {"ribbed-panel": "6460800", "board-and-batten": "6411499",
-                "corrugated": "corrugated-outside-closure"}
+#: The closures a panel's cut top takes.
+RIB_CLOSURES = {
+    "6460800": RibClosure(),
+    "corrugated-outside-closure": RibClosure(),
+    "6411499": RibClosure(outside=True, bed="butyl-tape"),
+}
 
 PROFILES = {key: value for key, value in globals().copy().items() if isinstance(value, TrimProfile)}

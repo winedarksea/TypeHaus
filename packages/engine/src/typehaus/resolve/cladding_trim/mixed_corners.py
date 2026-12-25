@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from typehaus.library.trim.catalog import PROFILES
-from typehaus.library.trim.metal_sales import WIDE_OUTSIDE_CORNER
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.cladding_corner import _intersection
 from typehaus.resolve.cladding_trim.corner_closures import (
@@ -47,7 +46,7 @@ def _closure_top(model, wall, point, direction):
 
 def resolve_mixed_corners(model) -> None:
     materials = {material.tag: material for material in model.plan.library.materials}
-    profile = WIDE_OUTSIDE_CORNER
+    profile = PROFILES[_PROFILE_KEY]
     section = tuple((x * M_PER_IN, y * M_PER_IN) for x, y in profile.section_in)
     for junction, walls, faces in wide_corner_junctions(model):
         directions = tuple(incident.direction for incident in junction.incidents)

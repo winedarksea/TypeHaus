@@ -16,9 +16,9 @@ from typehaus.resolve.cladding_trim.band_joint import BAND_PANEL_BACKING_IN, wal
 from typehaus.resolve.cladding_trim.bands import band_spans
 from typehaus.resolve.cladding_trim.runs import covered_below, metal_faces
 from typehaus.resolve.framing.truss_girts import truss_girt_bands
+from typehaus.resolve.metal_skin_profiles import METAL_PANEL_FINISHES
 
 _CITE = "BBD75 Install Guide 10/2025 p. 40"
-_METAL = {"board-and-batten", "ribbed-panel", "corrugated"}
 #: A course is held back half a board from a corner or a post it butts.
 _END_ALLOWANCE_M = 1.0 * M_PER_IN
 _TOL = 1e-6
@@ -53,7 +53,7 @@ def _tops(model, face, faces, band_name):
 
 def panel_top_girts(ctx, rule: str) -> list:
     model = ctx.model
-    faces = list(metal_faces(model, _METAL))
+    faces = list(metal_faces(model, METAL_PANEL_FINISHES))
     backing = BAND_PANEL_BACKING_IN * M_PER_IN
     bare, checked = {}, 0
     for face in faces:

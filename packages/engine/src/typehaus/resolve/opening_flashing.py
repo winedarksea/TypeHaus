@@ -344,7 +344,7 @@ def opening_flashing_meshes(wall: ResolvedWall, opening: ResolvedOpening,
     # Strip the metal's upstand in to the water plane: the drip head's, or on a metal-wall
     # window the K6 cap's, whose bedding also covers the head course's face.
     strip = cfg.head_strip_lap_m
-    from typehaus.resolve.opening_head_cap import head_cap
+    from typehaus.resolve.opening_head_cap import head_cap, head_trim_back_leg_in
 
     cap = head_cap(model, wall, opening, frame, cfg) if model is not None else None
     metal_face = frame.water + cfg.sheet_m
@@ -353,11 +353,11 @@ def opening_flashing_meshes(wall: ResolvedWall, opening: ResolvedOpening,
         if courses:
             membrane.append(frame.leg(start, span, (frame.mount, head),
                                       (frame.mount, head_seat), thickness))
-    elif opening.window_seat and opening.window_seat.metal_trim:
+    elif model is not None and opening.window_seat and opening.window_seat.metal_trim:
         # No cavity (the garage): the catalog head's back leg is tied to the water plane.
         from typehaus.resolve.metal_skin_profiles import INCH_M, SHEET_24_GA_M
 
-        top = head - opening.window_seat.head_drop_m + 2.5 * INCH_M
+        top = head - opening.window_seat.head_drop_m + head_trim_back_leg_in(model, wall) * INCH_M
         start, span = lo - INCH_M, hi - lo + 2 * INCH_M
         metal_face = frame.mount + thickness + SHEET_24_GA_M  # back leg over its membrane
     membrane += [frame.leg(start, span, a, b, thickness) for a, b in (

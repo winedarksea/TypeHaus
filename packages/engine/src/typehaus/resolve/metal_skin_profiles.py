@@ -137,6 +137,8 @@ PANEL_PROFILES = {
     profile.key: profile
     for profile in (BBD75_PROFILE, PBR_PROFILE, CORRUGATED_PROFILE, IMAGE_II_16_PROFILE)
 }
+#: The wall panels trimmed by an exposed-fastener kit (standing seam is a roof's, clipped).
+METAL_PANEL_FINISHES = frozenset({"ribbed-panel", "board-and-batten", "corrugated"})
 PROFILE_DEPTH_LABELS = {
     "standing-seam": "1 inch",
     "board-and-batten": "3/4 inch",

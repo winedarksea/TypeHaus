@@ -16,7 +16,7 @@ from typehaus.library.trim._image_ii import (
     PROFILE_VENT_CLIPS_PER_PANEL,
     PROFILE_VENT_SCREWS_PER_CLIP,
 )
-from typehaus.library.trim.catalog import PROFILES, SUPPLIES
+from typehaus.library.trim.catalog import PROFILES, RIB_CLOSURES, SUPPLIES
 from typehaus.library.trim.metal_sales import (
     BOX_GUTTER_STRAP_SPACING_FT,
     IMAGE_II_EXTENDED_EAVE,
@@ -25,14 +25,14 @@ from typehaus.library.trim.metal_sales import (
     IMAGE_II_RAKE_CLEAT,
     IMAGE_II_RESIDENTIAL_RAKE,
     IMAGE_II_RIDGE_COVER,
-    PANEL_CLOSURE,
     RESIDENTIAL_RAKE_FACE_IN,
     TrimProfile,
 )
+from typehaus.model.cladding_trim import TrimCondition, kit_or_default
 from typehaus.model.trim import Downspout, Gutter
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.cladding_trim.members import split_stock_run
-from typehaus.resolve.cladding_trim.openings import WINDOW_HEAD_PRODUCT, is_window_head
+from typehaus.resolve.cladding_trim.openings import is_window_head
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.roof_edge_geometry import roof_edge_runs
 from typehaus.resolve.roof_image_ii import (
@@ -45,15 +45,6 @@ from typehaus.takeoff.eave_rib_sealing import cartridge_orders, eave_run_sealing
 from typehaus.takeoff.stock_packing import boards_for
 
 _FT = 0.3048
-#: Products whose joint to the frame or panel is sealed along the whole run (K7 joint).
-_SEALED = {"PBR_WINDOW_JAMB", "WINDOW_JAMB_CUSTOM", "WINDOW_SILL_CUSTOM", WINDOW_HEAD_PRODUCT,
-           "DOOR_HEAD_CUSTOM"}
-_CLOSED_BY_PANEL = {WINDOW_HEAD_PRODUCT, "WINDOW_SILL_CUSTOM", "CORRUGATED_BASE"}
-#: Straight window-kit cuts that combine from stock (metal_trim_kit.md, "Procurement may
-#: combine short cuts"), and joint battens; formed, lapped and closure pieces stay one stick
-#: per solid.
-_POOLED = {WINDOW_HEAD_PRODUCT, "PBR_WINDOW_JAMB", "LP_440_BATTEN_3_5", "VINYL_LINEAL",
-           "VINYL_SUPERCORNER"}
 #: Shear kerf per pooled cut, inches.
 _SHEAR_KERF_IN = 0.25
 _LAP_SEALANT_FT = 1.0
@@ -121,13 +112,13 @@ def _supply(rows: _Rows, part: str, length_m: float, tag: str, *, count: float =
 
 def _wall_trim_rows(model: ResolvedModel, rows: _Rows) -> None:
     plan = getattr(model, "plan", None)
-    finish = {m.tag: m.finish for m in plan.library.materials} if plan else {}
+    materials = {m.tag: m for m in plan.library.materials if m.finish} if plan else {}
     host_wall = {o.tag: o.host_wall for o in getattr(model, "openings", ())}
-    panel_finish = {}
+    panels = {}
     for wall in getattr(model, "walls", ()):
         for layer in wall.layers:
-            if layer.function == "cladding" and finish.get(layer.material_ref):
-                panel_finish[wall.tag] = finish[layer.material_ref]
+            if layer.function == "cladding" and layer.material_ref in materials:
+                panels[wall.tag] = materials[layer.material_ref]
     # A panel end on a perforated strip takes no closure; the strip bills with the screens.
     on_strip = {(s.host_ref, "head" if "-HEADSTRIP-" in s.tag else "base")
                 for s in model.solids
@@ -140,12 +131,12 @@ def _wall_trim_rows(model: ResolvedModel, rows: _Rows) -> None:
                 raise ValueError(f"{solid.tag}: isolation lacks installed length")
             _supply(rows, "epdm-isolation", solid.trim_length_m, solid.tag)
             continue
-        if solid.product in {"6460800", "6411499", "corrugated-outside-closure"}:
+        if solid.product in RIB_CLOSURES:
             if solid.trim_length_m is None or solid.trim_length_m <= 0:
                 raise ValueError(f"{solid.tag}: wall-top closure lacks installed length")
             _supply(rows, solid.product, solid.trim_length_m, solid.tag)
-            if solid.product == "6411499":
-                _supply(rows, "butyl-tape", solid.trim_length_m, solid.tag)
+            if bed := RIB_CLOSURES[solid.product].bed:
+                _supply(rows, bed, solid.trim_length_m, solid.tag)
             continue
         profile = PROFILES.get(solid.product or "")
         if profile is None or solid.trim_length_m is None or solid.trim_stock_length_in is None:
@@ -160,36 +151,34 @@ def _wall_trim_rows(model: ResolvedModel, rows: _Rows) -> None:
         if stock not in stock_lengths or length <= 0 or length > stock * M_PER_IN + 1e-9:
             raise ValueError(f"{solid.tag}: invalid cut or stock length")
         part = _part(profile, stock, solid.product)
-        pooled = solid.product in _POOLED
-        rows.add("trim", part, profile.name, stock, count=0 if pooled else 1, length_m=length,
-                 tag=solid.tag, unit="LF" if profile.custom else "ea")
-        if pooled:
+        rows.add("trim", part, profile.name, stock, count=0 if profile.pooled else 1,
+                 length_m=length, tag=solid.tag, unit="LF" if profile.custom else "ea")
+        if profile.pooled:
             rows.pool("trim", part, stock, length / M_PER_IN)
         if solid.product == "RAINSCREEN_BASE_Z":
             if solid.tag.rsplit("-", 1)[-1] != "1":
                 _supply(rows, "tube-sealant", _LAP_SEALANT_FT * _FT, solid.tag)
             continue
         host = getattr(solid, "host_ref", None)
-        panel = panel_finish.get(host_wall.get(host, host))
+        panel = panels.get(host_wall.get(host, host))
         closure = profile.closure
-        if closure is None and solid.product in _CLOSED_BY_PANEL:
-            closure = PANEL_CLOSURE.get(panel or "")
+        if closure is None and panel and profile.ends_panel:
+            closure = kit_or_default(panel, TrimCondition.PANEL_END)
         end = ("head" if is_window_head(solid.product)
                else "base" if solid.tag.startswith(f"TRIM-{host}-BASE-") else None)
-        closed = closure and solid.product not in {"BBD_C_CLOSURE"} \
-            and (host, end) not in on_strip
+        closed = closure and (host, end) not in on_strip
         if closed:
             _supply(rows, closure, length, solid.tag)
         if profile.sill_insert and "-TRIM-SILL" in solid.tag:
             _supply(rows, profile.sill_insert, length, solid.tag)
         suffix = solid.tag.rsplit("-", 1)[-1]
         lap_index = suffix.isdigit() and int(suffix) > 1
-        if solid.product in _SEALED:
+        if profile.opening_part:  # its joint to the frame or panel
             _supply(rows, "tube-sealant", length, solid.tag)
         if lap_index and profile.lap_sealant:
             _supply(rows, "tube-sealant", _LAP_SEALANT_FT * _FT, solid.tag)
-        if profile.name == "1.25 inch Base" and closed:
-            _supply(rows, "butyl-tape", length, solid.tag)  # beds the closure
+        if profile.closure_bed and closed:
+            _supply(rows, profile.closure_bed, length, solid.tag)
         role = profile.fastener_role.replace("_", "-")
         fasteners = ceil(length / M_PER_IN / profile.fastener_spacing_in) * profile.fastener_rows
         fasteners += profile.lap_fasteners if lap_index else 0
@@ -401,7 +390,7 @@ def _catalog_leader_rows(model: ResolvedModel, rows: _Rows) -> None:
 def cladding_trim_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
     """Group cut pieces by catalog part and purchased stock length, with their supplies.
 
-    A piece is ordered independently, except the straight window-kit cuts in ``_POOLED``,
+    A piece is ordered independently, except the straight cuts of a ``pooled`` profile,
     which are packed first-fit-decreasing into stock sticks.
     """
     rows = _Rows()
