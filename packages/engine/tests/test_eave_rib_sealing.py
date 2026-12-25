@@ -23,7 +23,7 @@ from typehaus.resolve.model_eave_sealing import (
     WRAPPED_EAVE,
     ResolvedEaveSealingRun,
 )
-from typehaus.takeoff.cladding_trim import _eave_sealing_rows, _Rows
+from typehaus.takeoff.cladding_trim import TrimRows, _eave_sealing_rows
 from typehaus.takeoff.eave_rib_sealing import CUBIC_IN_PER_FL_OZ, cartridge_orders, eave_run_sealing
 
 PITCH = PROFILE.pitch_m
@@ -188,7 +188,7 @@ def test_rounding_happens_once_on_the_pooled_volume() -> None:
 
 
 def test_the_estimate_adds_no_vent_closure_or_rivets() -> None:
-    rows = _Rows()
+    rows = TrimRows()
     _eave_sealing_rows(SimpleNamespace(eave_sealing_runs=[_run("a", 3, hem_m=2.0)]), rows)
     by_part = {row["part"]: row for row in rows.finish()}
     assert set(by_part) == {"64032XX", "eave-rib-plug", "eave-hem-bead", "6403899"}

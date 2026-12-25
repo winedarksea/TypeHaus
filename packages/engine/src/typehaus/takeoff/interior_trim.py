@@ -26,7 +26,7 @@ from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.model import ResolvedModel
 from typehaus.takeoff.doors import door_installation_rows
 
-_KIND = {"trim": "baseboard", "tile": "tile base", "integral_cove": "flash cove",
+BASE_KIND_WORDS = {"trim": "baseboard", "tile": "tile base", "integral_cove": "flash cove",
          "resilient_base": "resilient base"}
 _ITEM = {"tile": "tile-base", "integral_cove": "flash-cove", "resilient_base": "resilient-base"}
 
@@ -42,7 +42,7 @@ def interior_trim_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
     tags: dict[tuple, list[str]] = defaultdict(list)
     cuts: dict[tuple, list[dict]] = defaultdict(list)
     for run in model.base_runs:
-        key = (_KIND.get(run.kind, run.kind), run.room, run.material_ref,
+        key = (BASE_KIND_WORDS.get(run.kind, run.kind), run.room, run.material_ref,
                _ITEM.get(run.kind, run.material_ref))
         length[key] += run.length_m
         pieces[key] += 1

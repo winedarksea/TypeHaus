@@ -25,15 +25,15 @@ from typehaus.takeoff.service_load import DEFAULT_SERVICE_AMPS as DEFAULT_SERVIC
 from typehaus.takeoff.service_load import FIRST_8KVA as FIRST_8KVA
 from typehaus.takeoff.service_load import GENERAL_LIGHTING_VA_PER_FT2 as GENERAL_LIGHTING_VA_PER_FT2
 from typehaus.takeoff.service_load import REMAINDER_DEMAND_FACTOR as REMAINDER_DEMAND_FACTOR
-from typehaus.takeoff.service_load import _circuit_consumers as _circuit_consumers
 from typehaus.takeoff.service_load import _connected_va as _connected_va
+from typehaus.takeoff.service_load import circuit_consumers
 from typehaus.takeoff.service_load import load_management_credits as load_management_credits
 from typehaus.takeoff.service_load import service_load_summary as service_load_summary
 
 
 def panel_schedule(model: ResolvedModel) -> list[dict[str, object]]:
     """One row per authored circuit: breaker, poles, NEMA, protection, load, consumers."""
-    consumers = _circuit_consumers(model)
+    consumers = circuit_consumers(model)
     rows = []
     for circuit in model.plan.library.circuits:
         served = consumers.get(circuit.tag, [])

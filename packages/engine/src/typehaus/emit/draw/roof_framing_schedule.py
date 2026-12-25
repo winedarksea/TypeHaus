@@ -120,7 +120,7 @@ def ridge_cover_words(model: ResolvedModel, roof: ResolvedRoof) -> str | None:
 
     from typehaus.emit.draw.view_titles import roof_name
     from typehaus.resolve.roof_ridge_trim import END_CLOSURE_CONNECTION
-    from typehaus.takeoff.cladding_trim import _roof_edge_rows, _Rows, catalog_roof_edge
+    from typehaus.takeoff.cladding_trim import TrimRows, catalog_roof_edge, roof_edge_rows
 
     keys = {f"{roof.tag}:{m.child_key}" for m in roof.members
             if (m.category == "ridge_cap" and catalog_roof_edge(m))
@@ -129,8 +129,8 @@ def ridge_cover_words(model: ResolvedModel, roof: ResolvedRoof) -> str | None:
         return None
     one = copy(model)
     one.roofs = [roof]
-    taken = _Rows()
-    _roof_edge_rows(one, taken)
+    taken = TrimRows()
+    roof_edge_rows(one, taken)
     items = []
     for row in taken.finish():
         if keys & set(row["tags"]):

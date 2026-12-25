@@ -136,11 +136,11 @@ def _on_exterior_face(model) -> set[str]:
 def _base_finish(model, room) -> str:
     """Base and height from the room's derived ``base_runs``. A base the floor trade sets
     (resilient, tile, flash cove) is named by its kind."""
-    from typehaus.takeoff.interior_trim import _KIND
+    from typehaus.takeoff.interior_trim import BASE_KIND_WORDS
 
     names = sorted({f"{inches_fraction(round(run.height_m / M_PER_IN * 8) / 8)} "
                     + (material_name(model, run.material_ref) if run.kind == "trim"
-                       else _KIND.get(run.kind, run.kind))
+                       else BASE_KIND_WORDS.get(run.kind, run.kind))
                     for run in model.base_runs if run.room in (room.tag, room.uid)})
     return ", ".join(names) or NONE
 

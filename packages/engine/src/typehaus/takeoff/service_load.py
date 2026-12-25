@@ -44,7 +44,7 @@ MOTOR_ADDER = 0.25
 SERVICE_VOLTS = 240.0
 
 
-def _circuit_consumers(model: ResolvedModel) -> dict[str, list]:
+def circuit_consumers(model: ResolvedModel) -> dict[str, list]:
     by_circuit: dict[str, list] = {}
     for storey in model.plan.storeys:
         for element in model.plan.storey_elements(storey.tag):
@@ -99,14 +99,14 @@ def round_amps(amps: float) -> float:
 
 def _evse_unrated(model: ResolvedModel, circuit, consumers: list) -> bool:
     """An EV circuit with no authored nameplate load: 120.57 takes 7,200 VA."""
-    return (circuit.load_va is None and _bucket(model, circuit, consumers) == "ev"
+    return (circuit.load_va is None and circuit_bucket(model, circuit, consumers) == "ev"
             and not _listed_va(model, consumers))
 
 
 _HEAT_PUMP_KINDS = frozenset({"heat_pump", "indoor_head", "ducted_air_handler"})
 
 
-def _is_heat_pump(circuit, consumers: list) -> bool:
+def is_heat_pump(circuit, consumers: list) -> bool:
     """A circuit feeding the heat-pump system NEC 120.82(C)(1)-(3) selects among.
 
     Typed, not name-matched: an ``Equipment`` of an HVAC kind on the circuit is the modeled
@@ -173,7 +173,7 @@ def _is_resistance_heat(circuit, consumers: list) -> bool:
 DEFAULT_SERVICE_AMPS = 200.0
 
 
-def _bucket(model: ResolvedModel, circuit, consumers: list) -> str:
+def circuit_bucket(model: ResolvedModel, circuit, consumers: list) -> str:
     """Which NEC 120.82 term a circuit's connected load lands in.
 
     Split out of ``service_load_summary`` so the load-management credit can be taken in the
@@ -184,7 +184,7 @@ def _bucket(model: ResolvedModel, circuit, consumers: list) -> str:
     """
     if circuit.source:
         return "source"
-    if _is_heat_pump(circuit, consumers):
+    if is_heat_pump(circuit, consumers):
         return "heat_pump"
     if _is_resistance_heat(circuit, consumers):
         return "resistance_heat"
@@ -209,7 +209,7 @@ def _described_bucket(circuit) -> str | None:
 
 def _classed_by_words(circuit, consumers: list) -> bool:
     """Whether this circuit's 120.82 term came from its description."""
-    if circuit.load_class is not None or circuit.source or _is_heat_pump(circuit, consumers):
+    if circuit.load_class is not None or circuit.source or is_heat_pump(circuit, consumers):
         return False
     typed_heat = any(e.element_kind == "Equipment"
                      and getattr(getattr(e, "kind", None), "value", None) == "space_heater"
@@ -306,7 +306,7 @@ def load_management_credits(
     noncontrolled loads counts the group at its minimum operating current (120.7(C)(2)),
     not the setting.
     """
-    consumers = _circuit_consumers(model)
+    consumers = circuit_consumers(model)
     circuits = {c.tag: c for c in model.plan.library.circuits
                 if circuit_tags is None or c.tag in circuit_tags}
     out: list[dict[str, object]] = []
@@ -334,11 +334,10 @@ def load_management_credits(
         by_bucket: dict[str, float] = {}
         if excess and group_va > 0 and not refusal:
             for circuit in members:
-                va = _connected_va(model, circuit, consumers.get(circuit.tag, []))
-                share = excess * (va / group_va)
-                by_bucket[_bucket(model, circuit, consumers.get(circuit.tag, []))] = (
-                    by_bucket.get(_bucket(model, circuit, consumers.get(circuit.tag, [])), 0.0)
-                    + share)
+                on = consumers.get(circuit.tag, [])
+                share = excess * (_connected_va(model, circuit, on) / group_va)
+                bucket = circuit_bucket(model, circuit, on)
+                by_bucket[bucket] = by_bucket.get(bucket, 0.0) + share
         out.append({
             "tag": management.tag, "strategy": management.strategy,
             "listing": management.listing, "source": management.source,
@@ -399,10 +398,10 @@ def service_load_summary(
     (the rest count at connected VA) and (B)(2) counts only the subset's own, with no minimum.
     """
     floor_area_ft2 = nec_floor_area_ft2(model)
-    consumers = _circuit_consumers(model)
+    consumers = circuit_consumers(model)
     scope = [c for c in model.plan.library.circuits
              if circuit_tags is None or c.tag in circuit_tags]
-    buckets = {c.tag: _bucket(model, c, consumers.get(c.tag, [])) for c in scope}
+    buckets = {c.tag: circuit_bucket(model, c, consumers.get(c.tag, [])) for c in scope}
     if circuit_tags is not None:  # (B)(1)'s VA/ft2 covers only circuits in the floor area
         conditioned = {r.tag for r in model.rooms if r.conditioned}
         for c in scope:
@@ -516,3 +515,4 @@ def service_load_summary(
         "panel_rating_amps": panel_rating,
         "within_service": amps <= service_amps,
     }
+_bucket, _circuit_consumers = circuit_bucket, circuit_consumers  # checks/ still imports these

@@ -153,18 +153,18 @@ def _panel(model: ResolvedModel, tag: str, letter: str, names) -> ScheduleTable:
 
 def load_words(model: ResolvedModel, circuit, connected_va) -> str:
     """The VA cell: the load; else why there is none, or that the house does not state it."""
-    from typehaus.takeoff.service_load import _bucket, _circuit_consumers
+    from typehaus.takeoff.service_load import circuit_bucket, circuit_consumers
 
     if connected_va:
         return f"{connected_va:,.0f}"
-    served = memo(model, "circuit consumers", lambda: _circuit_consumers(model)).get(
+    served = memo(model, "circuit consumers", lambda: circuit_consumers(model)).get(
         circuit.tag, [])
     fed = [panel_letters(model)[e.tag] for e in served if e.tag in panel_letters(model)]
     if fed:
         return f"Panel {fed[0]}"
     if circuit.source or circuit.spd or circuit.load_va is not None:
         return DASH
-    if _bucket(model, circuit, served) in _GENERAL_BUCKETS:
+    if circuit_bucket(model, circuit, served) in _GENERAL_BUCKETS:
         return GENERAL
     kinds = [getattr(getattr(e, "kind", None), "value", "") for e in served]
     outlets = kinds and all(kind in _OUTLETS for kind in kinds) and (
@@ -307,12 +307,12 @@ def _unstated(model: ResolvedModel) -> tuple[list[tuple[str, bool]], list[str]]:
     from typehaus.emit.draw.trade_sheet.marks import equipment_marks, equipment_name
     from typehaus.takeoff import panel_schedule
     from typehaus.takeoff.service_load import (
-        _bucket,
-        _circuit_consumers,
-        _is_heat_pump,
+        circuit_bucket,
+        circuit_consumers,
+        is_heat_pump,
     )
 
-    served, marks = _circuit_consumers(model), circuit_marks(model)
+    served, marks = circuit_consumers(model), circuit_marks(model)
     circuits = {c.tag: c for c in model.plan.library.circuits}
     found: list[tuple[str, bool]] = []
     order = list(panel_letters(model))
@@ -321,9 +321,9 @@ def _unstated(model: ResolvedModel) -> tuple[list[tuple[str, bool]], list[str]]:
             circuits[row["circuit"]].slot or 999)):
         circuit = circuits[row["circuit"]]
         if load_words(model, circuit, row["connected_va"]) == NOT_STATED:
-            heats = _bucket(model, circuit, served.get(circuit.tag, [])) in _HEATING
+            heats = circuit_bucket(model, circuit, served.get(circuit.tag, [])) in _HEATING
             found.append((f"{marks[circuit.tag]} {circuit.description}", heats))
-    if any(_is_heat_pump(c, served.get(c.tag, [])) for c in circuits.values()):
+    if any(is_heat_pump(c, served.get(c.tag, [])) for c in circuits.values()):
         return found, []
     machine = equipment_marks(model)
     return found, [f"{machine[e.tag]} {equipment_name(model, e)}"

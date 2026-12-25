@@ -66,7 +66,7 @@ def catalog_roof_edge(member) -> bool:
                 and member.connection in {"ridge:closed-cap", "ridge:vented-peak"}))
 
 
-class _Rows:
+class TrimRows:
     def __init__(self) -> None:
         self.rows: dict[tuple, dict[str, object]] = {}
         self.cuts: dict[tuple, list[float]] = {}
@@ -103,13 +103,13 @@ def _part(profile: TrimProfile, stock: float, key: str) -> str:
     return matches[0] if matches else key
 
 
-def _supply(rows: _Rows, part: str, length_m: float, tag: str, *, count: float = 1.0) -> None:
+def _supply(rows: TrimRows, part: str, length_m: float, tag: str, *, count: float = 1.0) -> None:
     name, unit, _ = SUPPLIES[part]
     rows.add("supply", part, name, None, count=count, length_m=length_m if unit == "LF" else 0.0,
              tag=tag, unit=unit)
 
 
-def _wall_trim_rows(model: ResolvedModel, rows: _Rows) -> None:
+def _wall_trim_rows(model: ResolvedModel, rows: TrimRows) -> None:
     plan = getattr(model, "plan", None)
     materials = {m.tag: m for m in plan.library.materials if m.finish} if plan else {}
     host_wall = {o.tag: o.host_wall for o in getattr(model, "openings", ())}
@@ -215,7 +215,7 @@ def _eave_pieces(rows, length_m, tag, cleat: bool = True) -> None:
         _pieces(rows, IMAGE_II_OFFSET_CLEAT, "IMAGE_II_OFFSET_CLEAT", length_m, tag, 0.0)
 
 
-def _roof_edge_rows(model: ResolvedModel, rows: _Rows) -> None:
+def roof_edge_rows(model: ResolvedModel, rows: TrimRows) -> None:
     for roof in model.roofs:
         # A derived drip on a fascia edge: its face is graded against the stock rake leg.
         catalog = image_ii_covering(model, roof)
@@ -272,7 +272,7 @@ def _roof_edge_rows(model: ResolvedModel, rows: _Rows) -> None:
                 _supply(rows, "trim-pop-rivet", 0.0, tag, count=_END_CLOSURE_RIVETS)
 
 
-def _eave_sealing_rows(model: ResolvedModel, rows: _Rows) -> None:
+def _eave_sealing_rows(model: ResolvedModel, rows: TrimRows) -> None:
     """Labour by run, so allocation survives; sealant once, in whole pooled cartridges."""
     for run in eave_run_sealing(model):
         if run.terminations:
@@ -323,7 +323,7 @@ def _rake(rows, length_m, tag, face_in: float = RESIDENTIAL_RAKE_FACE_IN, *,
                  tag=tag)
 
 
-def _catalog_gutter_rows(model: ResolvedModel, rows: _Rows) -> None:
+def _catalog_gutter_rows(model: ResolvedModel, rows: TrimRows) -> None:
     """Catalog box gutters by part: the sticks, a lap bead per joint, end caps, straps, rivets.
 
     One left and one right end cap close each run, and straps hang at
@@ -363,7 +363,7 @@ def catalog_leader_strap_tags(plan) -> frozenset[str]:
         for ref in element.clamp_refs)
 
 
-def _catalog_leader_rows(model: ResolvedModel, rows: _Rows) -> None:
+def _catalog_leader_rows(model: ResolvedModel, rows: TrimRows) -> None:
     """Catalog leaders by part: the sticks, a 95 deg elbow pair per gooseneck, a strap at each
     authored strap station, and the adapter into a buried round extension."""
     plan = getattr(model, "plan", None)
@@ -393,11 +393,11 @@ def cladding_trim_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
     A piece is ordered independently, except the straight cuts of a ``pooled`` profile,
     which are packed first-fit-decreasing into stock sticks.
     """
-    rows = _Rows()
+    rows = TrimRows()
     _wall_trim_rows(model, rows)
     _catalog_gutter_rows(model, rows)
     _catalog_leader_rows(model, rows)
     if getattr(model, "roofs", None):
-        _roof_edge_rows(model, rows)
+        roof_edge_rows(model, rows)
         _eave_sealing_rows(model, rows)
     return rows.finish()
