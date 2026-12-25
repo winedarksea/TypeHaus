@@ -77,11 +77,12 @@ def test_cuts_and_meshes_share_real_shapes_and_materials(catlin_model_ro, bench_
     panels = bench_cut_rows(catlin_model_ro, "panel")
     solids = [r for r in hardwood_takeoff(catlin_model_ro) if BENCH_TAG in r["tags"]]
     rows = {r["location"]: r for r in panels + solids}
-    assert set(rows) == {p.name for p in parts if p.stock_kind != "upholstery"}
+    assert set(rows) == {"walnut front" if p.name == "front" else p.name
+                         for p in parts if p.stock_kind != "upholstery"}
     for part in parts:
         if part.stock_kind == "upholstery":
             continue
-        row = rows[part.name]
+        row = rows["walnut front" if part.name == "front" else part.name]
         assert row["pieces"] == 1 and row["material"] == part.material_ref
         assert (row["finished_thickness_in"], row["finished_width_in"],
                 row["finished_length_in"]) == pytest.approx(

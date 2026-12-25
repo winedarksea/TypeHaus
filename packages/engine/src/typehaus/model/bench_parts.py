@@ -83,8 +83,8 @@ def bench_parts(spec: BuiltInBenchSpec) -> tuple[BenchPart, ...]:
     front_note = ("horizontal-grain solid front; allow cross-grain movement in height; "
                   "slotted fixings and edge clearance; do not glue to plywood supports"
                   if spec.front_stock_kind == "solid wood"
-                  else "solid walnut edging on exposed edges")
-    add("walnut front", spec.front_stock_kind, spec.front_material_ref, -width / 2, width / 2,
+                  else "solid edging on exposed edges")
+    add("front", spec.front_stock_kind, spec.front_material_ref, -width / 2, width / 2,
         rectangle(front, front + panel, toe, deck - panel), panel, deck - panel - toe, width,
         "horizontal across bench", front_note)
     add("toe closure", "panel", spec.carcass_material_ref, -width / 2 + panel, width / 2 - panel,
