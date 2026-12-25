@@ -34,7 +34,7 @@
 # RM-S-BED3's ducted return (2026-11-11): 80 cfm, balancing its supply; it replaced the attic
 # ERV pickup DU-A-ERV-R-BED3. A 12x12 filter-back CEILING grille at (26'-5 1/2", 32'-8"), 6'-7"
 # from REG-S-HP-BED3 and clear of the bed and desk, in FS-ATTIC's y 384-400 bay; a 12x6 riser
-# up through the deck and 2' south on it into EQ-S-ERV-MIX's north face (160 fpm). It was a
+# up through the deck and 2' south on it into EQ-S-ERV-MIX's north face, lined 1" (288 fpm). It was a
 # sidewall grille over D-S-BED3, 15" from the supply, then a stub into SF-S-HP1's return;
 # both went with the air handler's move to the attic.
 
@@ -96,6 +96,7 @@ DUCTS_HVAC_BRANCHES_SECOND = [
             path=(pt(inch(317.5), inch(392)), pt(inch(317.5), inch(392)), pt(inch(317.5), inch(366))),
             elevations=(inch(111), inch(123.75), inch(123.75)),
             width=inch(12), depth=inch(6), routing=DuctRouting.EXPOSED,
+            lining='1" fibrous glass duct liner (JM Linacoustic RC-IG), R-4.2',
             material="galvanized", design_cfm=80),
     # The three attic floor boots stand 5"-15" over their trunks, so each is fed by a drawn 6" round
     # (2026-11-12; `mep.register_reach` found a boot neck with no duct under it). A stock take-off

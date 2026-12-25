@@ -30,6 +30,7 @@ from typehaus.model import (
 )
 from typehaus.model.enums import DuctSystem
 from typehaus.resolve import resolve
+from typehaus.takeoff.mep import duct_insulation_takeoff
 
 _STANDARD = DuctStandard(
     uid="DS00000001", tag="DS-1", pressure_class_in_wg=1.0, seal_class="A",
@@ -156,3 +157,16 @@ def test_catlin_verdicts_match_the_hand_grades(catlin_model_ro) -> None:
             assert "R-3.3 + V" in f.message
             length = float(f.message.split("meets ")[1].split(" ft")[0])
             assert 2.8 <= length <= 3.0, f.message
+
+
+def test_a_liner_is_billed_by_the_foot_and_needs_free_area():
+    _, model = _house()
+    bare = next(d for d in model.ducts if d.tag == "DU-EA-BARE")
+    lined = dataclasses.replace(model, ducts=[dataclasses.replace(bare, lining="R3V")])
+    row, = duct_insulation_takeoff(lined)
+    assert (row["spec"], row["tags"]) == ("R3V", ["DU-EA-BARE"])
+    assert row["length_ft"] == pytest.approx(bare.length_m / 0.3048, abs=0.05)
+    choked = _run("DU-CHOKED", DuctSystem.RETURN, ((10, 1), (15, 1))).model_copy(
+        update={"lining": "R8V", "diameter": inch(4)})  # 2" each side of a 4" duct
+    _, findings = resolve(box_plan(_STANDARD, choked))
+    assert any("no free area" in f.message for f in findings)

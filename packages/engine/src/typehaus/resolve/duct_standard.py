@@ -50,10 +50,17 @@ def _insulation(plan: Any, standard: DuctStandard) -> list[Finding]:
 
     out = []
     for run in plan.all_elements():
-        if isinstance(run, DuctRun) and run.insulation and standard.insulation(
-                run.insulation) is None:
-            out.append(_error((run.tag, standard.tag), f"duct {run.tag}'s insulation "
-                              f"{run.insulation!r} is no row of {standard.tag}.insulations"))
+        if not isinstance(run, DuctRun):
+            continue
+        for word, spec in (("insulation", run.insulation), ("lining", run.lining)):
+            if spec and standard.insulation(spec) is None:
+                out.append(_error((run.tag, standard.tag), f"duct {run.tag}'s {word} "
+                                  f"{spec!r} is no row of {standard.tag}.insulations"))
+        liner = standard.insulation(run.lining) if run.lining else None
+        sides = [s for s in (run.diameter, run.width, run.depth) if s is not None]
+        if liner and min(s.meters for s in sides) <= 2 * liner.thickness.meters:
+            out.append(_error((run.tag, standard.tag), f"duct {run.tag}'s lining leaves no "
+                              "free area in its section"))
     for row in standard.insulations:
         material = plan.library.material(row.material_ref) if row.material_ref else None
         if row.material_ref and material is None:

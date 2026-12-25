@@ -630,7 +630,7 @@ def duct_schedule(model: ResolvedModel) -> list[dict[str, object]]:
             "floor_ref": duct.floor_ref,
             "soffit_ref": duct.soffit_ref,
             "material": duct.material,
-            "insulation": duct.insulation,
+            "insulation": duct.insulation, "lining": duct.lining,
         })
     return sorted(rows, key=lambda row: str(row["tag"]))
 
