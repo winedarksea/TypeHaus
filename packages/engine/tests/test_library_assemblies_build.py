@@ -14,7 +14,6 @@ from _box_plan import box_library, box_plan, box_project, box_roof, box_storey, 
 import typehaus.library as catalog
 from typehaus.findings import Result
 from typehaus.library.assemblies import ALL_ASSEMBLIES
-from typehaus.library.decking import TREX_ENHANCE_BASICS_PRODUCT
 from typehaus.library.transitions import GENERIC_TRANSITIONS
 from typehaus.model import (
     Beam,
@@ -176,8 +175,7 @@ def _model():
     door = DoorType(tag="DT-36", width=ft(3), height=ft(6, 8))
     library = box_library(materials=catalog.ALL_MATERIALS, assemblies=ALL_ASSEMBLIES,
                           door_types=(door,), transitions=GENERIC_TRANSITIONS,
-                          construction_rules=catalog.GENERIC_CONSTRUCTION_RULES,
-                          products=(TREX_ENHANCE_BASICS_PRODUCT,))
+                          construction_rules=catalog.GENERIC_CONSTRUCTION_RULES)
     plan = PlanModel(project=box_project(), library=library, storeys=(box_storey(),))
     return resolved(plan.with_elements("main", _build()))
 
@@ -269,8 +267,7 @@ def _ceiling_fill(model) -> dict:
 def _capped(roof_assembly: str):
     """The 20' x 14' box in one room, its ceiling flat at 10' under an 8:12 gable."""
     follow = FollowRoof(roof_ref="RF", flat_at=ft(10), flat_assembly="CAPE_ATTIC_FLOOR")
-    library = box_library(materials=catalog.ALL_MATERIALS, assemblies=ALL_ASSEMBLIES,
-                          products=(TREX_ENHANCE_BASICS_PRODUCT,))
+    library = box_library(materials=catalog.ALL_MATERIALS, assemblies=ALL_ASSEMBLIES)
     return resolved(box_plan(
         box_roof(assembly=roof_assembly, pitch=Pitch(8, 12)),
         Room(uid="RM00000001", tag="RM-1", seed=pt(ft(10), ft(7)), occupancy=Occupancy.LIVING,
@@ -295,8 +292,7 @@ def test_house_roof_is_vented_when_authored_as_its_docstring_says() -> None:
                     soffit_thickness=inch(0.25), ridge_vent_nfva_in2_per_ft=18.0)
     room = Room(uid="RM00000001", tag="RM-1", seed=pt(ft(10), ft(7)), occupancy=Occupancy.LIVING,
                 ceiling=FollowRoof(roof_ref="RF"))
-    library = box_library(materials=catalog.ALL_MATERIALS, assemblies=ALL_ASSEMBLIES,
-                          products=(TREX_ENHANCE_BASICS_PRODUCT,))
+    library = box_library(materials=catalog.ALL_MATERIALS, assemblies=ALL_ASSEMBLIES)
     model = resolved(box_plan(box_roof(assembly="HOUSE_ROOF", eave_trim=trim), room,
                               library=library, assembly="HOUSE_WALL_2X6_WITH_ZIPR"))
     checks = ("code.R806_2_attic_ventilation", "code.R806_3_vent_space",

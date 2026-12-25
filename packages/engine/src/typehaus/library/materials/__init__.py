@@ -12,7 +12,7 @@ field unset so the Glaser walk reports UNKNOWN naming it (#32) instead of guessi
 
 from __future__ import annotations
 
-from typehaus.library.decking import TREX_ENHANCE_BASICS
+from typehaus.library.decking import TREX_ENHANCE_BASICS, TREX_ENHANCE_BASICS_PRODUCT
 from typehaus.library.materials import cladding as _cladding
 from typehaus.library.materials import concrete_masonry as _concrete_masonry
 from typehaus.library.materials import drywall_accessories as _drywall_accessories
@@ -25,7 +25,7 @@ from typehaus.library.materials import membranes as _membranes
 from typehaus.library.materials import roofing as _roofing
 from typehaus.library.materials import sheathing as _sheathing
 from typehaus.library.materials import site as _site
-from typehaus.model import Material
+from typehaus.model import Material, Product
 
 # Each category keeps its rows in catalog order. ``_ORDER`` is the catalog order as it stood
 # at the split, so every emitted listing reads as before; a row added since appends after
@@ -143,3 +143,6 @@ ALL_MATERIALS: tuple[Material, ...] = (
     tuple(_BY_TAG[t] for t in _ORDER)
     + tuple(m for m in _ALL if m.tag not in set(_ORDER))
 )
+#: The products those rows name. ``Library.product`` reads them after the house's own, so a
+#: house that takes ``ALL_MATERIALS`` need not list them.
+MATERIAL_PRODUCTS: tuple[Product, ...] = (TREX_ENHANCE_BASICS_PRODUCT,)

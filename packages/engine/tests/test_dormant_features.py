@@ -26,7 +26,6 @@ import typehaus.library as catalog
 from typehaus.checks import run_from_model
 from typehaus.findings import Result
 from typehaus.library.assemblies import ALL_ASSEMBLIES
-from typehaus.library.decking import TREX_ENHANCE_BASICS_PRODUCT
 from typehaus.library.transitions import GENERIC_TRANSITIONS
 from typehaus.model import (
     Arch,
@@ -61,7 +60,7 @@ _FRAMED = "HOUSE_WALL_2X6_WITH_ZIPR"
 
 def _library(**fields):
     return box_library(materials=catalog.ALL_MATERIALS, assemblies=ALL_ASSEMBLIES,
-                       transitions=GENERIC_TRANSITIONS, products=(TREX_ENHANCE_BASICS_PRODUCT,),
+                       transitions=GENERIC_TRANSITIONS,
                        construction_rules=catalog.GENERIC_CONSTRUCTION_RULES, **fields)
 
 

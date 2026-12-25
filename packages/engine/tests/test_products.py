@@ -16,7 +16,7 @@ from _helpers import CATLIN
 
 from typehaus.checks import build_context
 from typehaus.checks.integrity.catalog_tags import unknown_product_ref
-from typehaus.model import Product
+from typehaus.model import Library, Product
 from typehaus.source import load_plan
 
 
@@ -112,6 +112,21 @@ def test_a_dangling_product_ref_is_an_error(starter_dir: Path) -> None:
     assert findings[0].severity.value == "error"
     assert "PROD-NOT-A-THING" in findings[0].message
     assert "materials" in findings[0].message
+
+
+def test_a_house_taking_every_material_lists_no_product() -> None:
+    from types import SimpleNamespace
+
+    from typehaus.library.materials import ALL_MATERIALS
+
+    library = Library(materials=ALL_MATERIALS)
+    ctx = SimpleNamespace(plan=SimpleNamespace(library=library), model=SimpleNamespace(stairs=()))
+    assert unknown_product_ref(ctx) == []
+    # The house's own row under the same tag still wins.
+    ref = library.material("trex-enhance-basics").product_ref
+    chosen = Product(tag=ref, brand="Test")
+    assert library.product(ref).brand == "Trex"
+    assert Library(products=(chosen,)).product(ref) is chosen
 
 
 def test_a_resolvable_product_ref_is_silent(starter_dir: Path) -> None:
