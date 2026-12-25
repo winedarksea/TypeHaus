@@ -11,6 +11,7 @@ from _helpers import copy_house
 from shapely.geometry import Polygon
 
 from typehaus.checks.integrity.wall_mounts import wall_mount_on_face
+from typehaus.edit import macros
 from typehaus.model import (
     DeviceKind,
     ElectricalDevice,
@@ -24,7 +25,7 @@ from typehaus.model import (
 )
 from typehaus.resolve import resolve
 from typehaus.resolve.placeables import placed_xy
-from typehaus.source import load_plan, macros
+from typehaus.source import load_plan
 from typehaus.source.coordinator import ProjectCoordinator
 
 _HOSTED = Location(attachment=WallAttachment(wall_ref="W-1", face="left",

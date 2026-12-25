@@ -1,6 +1,6 @@
 """Wall topology macros: draw, rubber-band stretch, split, and heal.
 
-Split out of :mod:`typehaus.source.macros` along its ``# --- wall-draw``,
+Split out of :mod:`typehaus.edit.macros` along its ``# --- wall-draw``,
 ``# --- rubber-band stretch``, ``# --- split``, and ``# --- heal / merge`` bands. They share
 one subject — the node/wall graph — and one hazard: every one of them changes identity or
 connectivity, so they are the macros that emit a :class:`ReferenceRemap` and the ones whose
@@ -9,10 +9,7 @@ edits have to carry hosted openings, room seeds, and room contents along with th
 
 from __future__ import annotations
 
-from typehaus.model.plan import PlanModel
-from typehaus.model.remap import MutationResult
-from typehaus.resolve.room_lookup import axis_polygon, axis_ring
-from typehaus.source.macros_common import (
+from typehaus.edit.macros_common import (
     _PLACEABLE_KINDS,
     ROOM_BOUNDARY_NODE_TOLERANCE_M,
     SNAP_M,
@@ -29,8 +26,11 @@ from typehaus.source.macros_common import (
     _storey_file_hint,
     _walls,
 )
-from typehaus.source.macros_geometry import _project_param
-from typehaus.source.macros_split import heal_ops, split_wall_ops
+from typehaus.edit.macros_geometry import _project_param
+from typehaus.edit.macros_split import heal_ops, split_wall_ops
+from typehaus.edit.remap import MutationResult
+from typehaus.model.plan import PlanModel
+from typehaus.resolve.room_lookup import axis_polygon, axis_ring
 from typehaus.source.ops import PatchOp
 
 

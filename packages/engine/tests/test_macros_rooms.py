@@ -11,13 +11,14 @@ from pathlib import Path
 
 import pytest
 
+from typehaus.edit import macros
+from typehaus.edit.macros_graph import station_map
 from typehaus.model.ids import new_uid
 from typehaus.quantities import ft
 from typehaus.resolve import resolve
-from typehaus.source import load_plan, macros
+from typehaus.source import load_plan
 from typehaus.source.coordinator import ProjectCoordinator
 from typehaus.source.inmemory import apply_ops_to_plan
-from typehaus.source.macros_graph import station_map
 from typehaus.source.ops import PatchOp, RawExpr
 from _box_house import box_house
 

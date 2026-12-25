@@ -1,6 +1,6 @@
 """Opening, room, and stair placement macros — the builders that add something *hosted*.
 
-Split out of :mod:`typehaus.source.macros` along its own ``# --- opening / room placement``
+Split out of :mod:`typehaus.edit.macros` along its own ``# --- opening / room placement``
 band. Everything here shares one job: authoring an element whose
 position is stated against something else (a wall's start node, an enclosed area, the deck
 of the storey above), so the station validation and the host lookups stay in one file.
@@ -10,18 +10,7 @@ from __future__ import annotations
 
 import math
 
-from typehaus.hardware.plan_geometry import point_in_ring
-from typehaus.model.elements import Door, RoughOpening, Window
-from typehaus.model.enums import Occupancy
-from typehaus.model.floors import FloorOpening, FloorSystem, Slab
-from typehaus.model.plan import PlanModel
-from typehaus.model.refs import from_node
-from typehaus.model.remap import MutationResult
-from typehaus.model.spatial import Room, Stair
-from typehaus.quantities.length import ft, m
-from typehaus.quantities.point import pt
-from typehaus.resolve.opening_hand import words_unusable_on
-from typehaus.source.macros_common import (
+from typehaus.edit.macros_common import (
     XY,
     MacroError,
     _as_length,
@@ -30,7 +19,18 @@ from typehaus.source.macros_common import (
     _openings,
     _walls,
 )
-from typehaus.source.macros_graph import wall_axis
+from typehaus.edit.macros_graph import wall_axis
+from typehaus.edit.remap import MutationResult
+from typehaus.hardware.plan_geometry import point_in_ring
+from typehaus.model.elements import Door, RoughOpening, Window
+from typehaus.model.enums import Occupancy
+from typehaus.model.floors import FloorOpening, FloorSystem, Slab
+from typehaus.model.plan import PlanModel
+from typehaus.model.refs import from_node
+from typehaus.model.spatial import Room, Stair
+from typehaus.quantities.length import ft, m
+from typehaus.quantities.point import pt
+from typehaus.resolve.opening_hand import words_unusable_on
 from typehaus.source.ops import DELETE_FIELD, PatchOp, RawExpr
 from typehaus.source.serialize import element_add_op
 

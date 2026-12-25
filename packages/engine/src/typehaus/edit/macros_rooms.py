@@ -11,12 +11,7 @@ from dataclasses import replace
 
 from shapely.geometry import LineString, Point, Polygon, box
 
-from typehaus.model.enums import Occupancy
-from typehaus.model.plan import PlanModel
-from typehaus.model.remap import Impact, MutationResult, ReferenceRemap, remap_ops_for
-from typehaus.model.spatial import Room
-from typehaus.quantities.point import pt
-from typehaus.source.macros_common import (
+from typehaus.edit.macros_common import (
     _PLACEABLE_KINDS,
     ROOM_BOUNDARY_NODE_TOLERANCE_M,
     SNAP_M,
@@ -32,7 +27,7 @@ from typehaus.source.macros_common import (
     _storey_file_hint,
     _walls,
 )
-from typehaus.source.macros_graph import (
+from typehaus.edit.macros_graph import (
     GraphView,
     axis_length,
     degree,
@@ -41,7 +36,12 @@ from typehaus.source.macros_graph import (
     station_of,
     wall_axis,
 )
-from typehaus.source.macros_split import heal_ops, opening_span, split_wall_ops, uncovered_refs
+from typehaus.edit.macros_split import heal_ops, opening_span, split_wall_ops, uncovered_refs
+from typehaus.edit.remap import Impact, MutationResult, ReferenceRemap, remap_ops_for
+from typehaus.model.enums import Occupancy
+from typehaus.model.plan import PlanModel
+from typehaus.model.spatial import Room
+from typehaus.quantities.point import pt
 from typehaus.source.ops import PatchOp
 from typehaus.source.serialize import element_add_op
 

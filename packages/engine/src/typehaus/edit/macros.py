@@ -8,27 +8,27 @@ lives here (the "server owns all geometry" rule) — the client only sends scree
 :class:`~typehaus.model.plan.PlanModel`; new coordinates are emitted as :class:`RawExpr`
 ``pt(...)`` so no re-encoding round-trip can lose precision.
 
-Implementations live in sibling modules: :mod:`~typehaus.source.macros_common` (error
-type, tolerances, lookup and coordinate helpers), :mod:`~typehaus.source.macros_geometry`
-(pure plan-frame primitives), :mod:`~typehaus.source.macros_openings` (hosted placement —
-openings, rooms, stairs), :mod:`~typehaus.source.macros_placeables` (placeable editing +
-coupled drain followers), and :mod:`~typehaus.source.macros_walls` (draw, stretch, split,
+Implementations live in sibling modules: :mod:`~typehaus.edit.macros_common` (error
+type, tolerances, lookup and coordinate helpers), :mod:`~typehaus.edit.macros_geometry`
+(pure plan-frame primitives), :mod:`~typehaus.edit.macros_openings` (hosted placement —
+openings, rooms, stairs), :mod:`~typehaus.edit.macros_placeables` (placeable editing +
+coupled drain followers), and :mod:`~typehaus.edit.macros_walls` (draw, stretch, split,
 heal). This module is the one public door: the server's macro dispatch
-(``server/macros_api.py``) and every other caller import from ``typehaus.source.macros``.
+(``server/macros_api.py``) and every other caller import from ``typehaus.edit.macros``.
 """
 
 from __future__ import annotations
 
-from typehaus.source.macros_common import (
+from typehaus.edit.macros_common import (
     ROOM_BOUNDARY_NODE_TOLERANCE_M,
     ROTATION_SNAP_DEGREES,
     SNAP_M,
     XY,
     MacroError,
 )
-from typehaus.source.macros_duplicate import duplicate_canvas_object
-from typehaus.source.macros_geometry import COLLINEAR_TOL
-from typehaus.source.macros_openings import (
+from typehaus.edit.macros_duplicate import duplicate_canvas_object
+from typehaus.edit.macros_geometry import COLLINEAR_TOL
+from typehaus.edit.macros_openings import (
     move_opening,
     place_opening,
     place_room,
@@ -36,7 +36,7 @@ from typehaus.source.macros_openings import (
     place_stair,
     rehost_opening,
 )
-from typehaus.source.macros_placeables import (
+from typehaus.edit.macros_placeables import (
     _containing_room,
     assign_placeable_room,
     attach_placeable,
@@ -49,9 +49,9 @@ from typehaus.source.macros_placeables import (
     set_placeable_mount,
     slide_placeable,
 )
-from typehaus.source.macros_rooms import delete_wall, draw_room_rect
-from typehaus.source.macros_storeys import copy_storey_layout
-from typehaus.source.macros_walls import (
+from typehaus.edit.macros_rooms import delete_wall, draw_room_rect
+from typehaus.edit.macros_storeys import copy_storey_layout
+from typehaus.edit.macros_walls import (
     _rooms_with_moved_boundaries,
     draw_wall,
     heal_walls,

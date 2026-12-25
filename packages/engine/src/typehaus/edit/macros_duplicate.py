@@ -2,13 +2,7 @@
 
 from __future__ import annotations
 
-from typehaus.model.elements import Door, RoughOpening
-from typehaus.model.plan import PlanModel
-from typehaus.model.refs import from_node
-from typehaus.model.remap import MutationResult
-from typehaus.quantities.length import m
-from typehaus.quantities.point import pt
-from typehaus.source.macros_common import (
+from typehaus.edit.macros_common import (
     MacroError,
     _copy_tag,
     _nodes,
@@ -16,15 +10,21 @@ from typehaus.source.macros_common import (
     _placeable,
     _walls,
 )
-from typehaus.source.macros_followers import _wall_axis
-from typehaus.source.macros_geometry import _dist
-from typehaus.source.macros_openings import (
+from typehaus.edit.macros_followers import _wall_axis
+from typehaus.edit.macros_geometry import _dist
+from typehaus.edit.macros_openings import (
     _opening_start_offset,
     _opening_width,
     _validate_opening_station,
     place_opening,
 )
-from typehaus.source.macros_placeables import _containing_room, _slid
+from typehaus.edit.macros_placeables import _containing_room, _slid
+from typehaus.edit.remap import MutationResult
+from typehaus.model.elements import Door, RoughOpening
+from typehaus.model.plan import PlanModel
+from typehaus.model.refs import from_node
+from typehaus.quantities.length import m
+from typehaus.quantities.point import pt
 from typehaus.source.ops import RawExpr
 from typehaus.source.serialize import element_add_op
 

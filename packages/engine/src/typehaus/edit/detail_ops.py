@@ -11,12 +11,12 @@ from __future__ import annotations
 
 from typing import Any
 
+from typehaus.edit.macros import MacroError
+from typehaus.edit.remap import MutationResult
 from typehaus.model.plan import PlanModel
-from typehaus.model.remap import MutationResult
 from typehaus.model.views import DetailAnnotation
 from typehaus.quantities.length import m
 from typehaus.quantities.point import Point2D
-from typehaus.source.macros import MacroError
 from typehaus.source.serialize import element_add_op
 
 DETAILS_FILE = "plan/details.py"

@@ -126,7 +126,7 @@ def remap_ops_for(element: Element, remap: ReferenceRemap) -> list[PatchOp]:
 
 
 # --- built-in handlers -------------------------------------------------------
-# Registered here rather than beside each element class so `model/remap.py` is the single
+# Registered here rather than beside each element class so `edit/remap.py` is the single
 # audit point; the completeness test still enforces field coverage.
 
 def _register_builtins() -> None:
@@ -241,8 +241,8 @@ def _register_builtins() -> None:
 
 def _relocated(loc, att, wall: str, shift: float, flip: bool):
     """The ``location`` rewritten onto ``wall`` at the mapped station, as dialect source."""
+    from typehaus.edit.macros_common import _round_len
     from typehaus.quantities import deg
-    from typehaus.source.macros_common import _round_len
     from typehaus.source.ops import RawExpr
     from typehaus.source.serialize import value_source
 

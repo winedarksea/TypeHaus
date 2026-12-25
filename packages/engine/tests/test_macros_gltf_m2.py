@@ -16,13 +16,14 @@ from types import SimpleNamespace
 import pytest
 from _helpers import serve
 
+from typehaus.edit import macros
+from typehaus.edit.remap import ReferenceRemap, registered_ref_fields, remap_ops_for
 from typehaus.emit.gltf import emit_glb, emit_gltf_dict
 from typehaus.model.elements import RoughOpening
 from typehaus.model.refs import from_node
 from typehaus.quantities import ft, inch
-from typehaus.model.remap import ReferenceRemap, registered_ref_fields, remap_ops_for
 from typehaus.resolve import resolve
-from typehaus.source import load_plan, macros
+from typehaus.source import load_plan
 
 
 @pytest.fixture
@@ -147,8 +148,8 @@ _REF_VOCABULARY = {"wall_ref", "wall_refs", "host", "start_node", "end_node", "s
 def test_remap_registry_covers_reference_fields():
     """Decision #33: every ref-bearing field is carried by a handler or explicitly UNCOVERED
     (which ``delete_wall`` refuses on and split/heal report as ``needs_review``)."""
+    from typehaus.edit.remap import UNCOVERED
     from typehaus.model.registry import element_kinds
-    from typehaus.model.remap import UNCOVERED
 
     fields = registered_ref_fields()
     kinds = element_kinds()
@@ -793,8 +794,8 @@ def test_duplicate_missing_source_is_400(client):
 
 
 def test_add_material_lands_in_source(plan):
+    from typehaus.edit.assembly_ops import add_material
     from typehaus.model.materials import Material
-    from typehaus.source.assembly_ops import add_material
 
     result = add_material(plan, Material(tag="cork", name="Cork", r_per_inch=3.6))
     op = result.ops[0]

@@ -11,14 +11,14 @@ from __future__ import annotations
 
 import math
 
+from typehaus.edit.macros_common import _nodes, _point_expr_m, _walls
+from typehaus.edit.macros_geometry import _dist, _project_param
+from typehaus.edit.remap import Impact
 from typehaus.model.enums import Service
 from typehaus.model.plan import PlanModel
-from typehaus.model.remap import Impact
 from typehaus.model.spatial import Appliance, Fixture
 from typehaus.quantities.length import m
 from typehaus.resolve.mep import _PIPE_SLEEVE_SNAP_M
-from typehaus.source.macros_common import _nodes, _point_expr_m, _walls
-from typehaus.source.macros_geometry import _dist, _project_param
 from typehaus.source.ops import PatchOp, RawExpr
 
 # A move that takes an item this much farther from its ``wall_ref`` axis has left that wall.

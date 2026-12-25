@@ -1,6 +1,6 @@
 """Pure plan-frame geometry primitives for the macro layer — no PlanModel, no PatchOps.
 
-Split out of :mod:`typehaus.source.macros` so the macro modules that need a distance or a
+Split out of :mod:`typehaus.edit.macros` so the macro modules that need a distance or a
 projection share one implementation instead of three. Nothing here
 knows what a macro is; the only model import is for the two element types ``_collinear``
 reads. That is deliberate: these belong in ``resolve/geometry.py`` eventually, and keeping

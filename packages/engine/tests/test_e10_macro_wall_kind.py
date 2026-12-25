@@ -7,8 +7,8 @@ mint their own ops, so they have to read `element_kind` off the element they are
 
 from __future__ import annotations
 
-from typehaus.source.macros_rooms import delete_wall
-from typehaus.source.macros_split import split_wall_ops
+from typehaus.edit.macros_rooms import delete_wall
+from typehaus.edit.macros_split import split_wall_ops
 
 STOREY = "basement"
 

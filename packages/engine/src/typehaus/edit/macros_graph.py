@@ -9,10 +9,10 @@ from dataclasses import dataclass, field, replace
 
 from pydantic import BaseModel
 
+from typehaus.edit.macros_common import _nodes, _walls
+from typehaus.edit.remap import Impact, MutationResult, ReferenceRemap
 from typehaus.model.base import Element
 from typehaus.model.plan import PlanModel
-from typehaus.model.remap import Impact, MutationResult, ReferenceRemap
-from typehaus.source.macros_common import _nodes, _walls
 from typehaus.source.ops import PatchOp
 
 XYm = tuple[float, float]

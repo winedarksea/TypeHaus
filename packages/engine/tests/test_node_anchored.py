@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
+from typehaus.edit.macros import MacroError, move_nodes
 from typehaus.source import load_plan
-from typehaus.source.macros import MacroError, move_nodes
 from typehaus.source.ops import PatchOp
 from _helpers import copy_house
 

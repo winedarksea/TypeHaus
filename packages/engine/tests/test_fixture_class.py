@@ -126,7 +126,7 @@ def test_the_stated_class_outranks_the_symbol() -> None:
 _READS_THE_DRAWING = {
     "source/placeables.py": "loads the field",
     "source/placeable_import.py": "keeps the field across a re-import",
-    "source/macros_placeables.py": "guesses a kind for a UI drop from every word the type has",
+    "edit/macros_placeables.py": "guesses a kind for a UI drop from every word the type has",
     "resolve/fixture_units.py": "carries it as a label for the plumbing reader",
     "resolve/millwork.py": "a board must be DRAWN as one rectangular board",
     "checks/mep/electrical_spacing.py": "a fireplace, which no Equipment kind names",

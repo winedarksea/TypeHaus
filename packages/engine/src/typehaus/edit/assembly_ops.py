@@ -17,13 +17,13 @@ from __future__ import annotations
 
 from typing import Any
 
+from typehaus.edit.macros import MacroError
+from typehaus.edit.remap import MutationResult
 from typehaus.model.assembly import Assembly, Layer
 from typehaus.model.enums import LayerFunction
 from typehaus.model.materials import Material
 from typehaus.model.plan import PlanModel
-from typehaus.model.remap import MutationResult
 from typehaus.quantities.length import Length
-from typehaus.source.macros import MacroError
 from typehaus.source.ops import PatchOp, RawExpr
 from typehaus.source.serialize import element_add_op, value_source
 

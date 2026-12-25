@@ -1,6 +1,6 @@
 """Placeable editing macros: move, rotate, attach, mount, retype, place.
 
-Split out of :mod:`typehaus.source.macros` along its ``# --- shared placeable editing`` and
+Split out of :mod:`typehaus.edit.macros` along its ``# --- shared placeable editing`` and
 ``# --- coupled drain followers`` bands. The two belong together: a drag is not a scalar
 patch on one element, because a drained fixture carries a cast-in sleeve and a routed pipe
 run with it, and the code that decides what follows a move has to sit next to the move.
@@ -13,18 +13,7 @@ from __future__ import annotations
 
 import math
 
-from typehaus.model.elements import Wall
-from typehaus.model.enums import DeviceKind, DuctSystem, EquipmentKind, Service
-from typehaus.model.mep import ElectricalDevice, Equipment, Register
-from typehaus.model.placeables import Mount
-from typehaus.model.plan import PlanModel
-from typehaus.model.remap import Impact, MutationResult
-from typehaus.model.spatial import Appliance, Fixture, Furniture
-from typehaus.quantities import Length, deg
-from typehaus.quantities.length import ft, m
-from typehaus.quantities.point import pt
-from typehaus.resolve.room_lookup import axis_polygon, axis_ring
-from typehaus.source.macros_common import (
+from typehaus.edit.macros_common import (
     ROTATION_SNAP_DEGREES,
     XY,
     MacroError,
@@ -37,8 +26,19 @@ from typehaus.source.macros_common import (
     _resolved_rooms,
     _rooms,
 )
-from typehaus.source.macros_followers import _follower_ops, _wall_axis
-from typehaus.source.macros_geometry import _dist
+from typehaus.edit.macros_followers import _follower_ops, _wall_axis
+from typehaus.edit.macros_geometry import _dist
+from typehaus.edit.remap import Impact, MutationResult
+from typehaus.model.elements import Wall
+from typehaus.model.enums import DeviceKind, DuctSystem, EquipmentKind, Service
+from typehaus.model.mep import ElectricalDevice, Equipment, Register
+from typehaus.model.placeables import Mount
+from typehaus.model.plan import PlanModel
+from typehaus.model.spatial import Appliance, Fixture, Furniture
+from typehaus.quantities import Length, deg
+from typehaus.quantities.length import ft, m
+from typehaus.quantities.point import pt
+from typehaus.resolve.room_lookup import axis_polygon, axis_ring
 from typehaus.source.ops import DELETE_FIELD, PatchOp, RawExpr
 from typehaus.source.serialize import element_add_op, value_source
 

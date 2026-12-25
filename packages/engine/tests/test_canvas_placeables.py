@@ -11,6 +11,19 @@ from typehaus.resolve.room_floor import (
     room_floor_elevation,
 )
 
+from typehaus.edit.macros import (
+    _rooms_with_moved_boundaries,
+    assign_placeable_room,
+    attach_placeable,
+    detach_placeable,
+    duplicate_canvas_object,
+    move_nodes,
+    move_placeable,
+    place_placeable,
+    rehost_opening,
+    rotate_placeable,
+    set_placeable_mount,
+)
 from typehaus.model import (
     Appliance,
     ApplianceType,
@@ -54,19 +67,6 @@ from typehaus.resolve import resolve
 from typehaus.source.coordinator import ProjectCoordinator
 from typehaus.source.loader import load_plan
 from typehaus.source.ops import RawExpr
-from typehaus.source.macros import (
-    _rooms_with_moved_boundaries,
-    assign_placeable_room,
-    attach_placeable,
-    detach_placeable,
-    duplicate_canvas_object,
-    move_nodes,
-    move_placeable,
-    place_placeable,
-    rehost_opening,
-    rotate_placeable,
-    set_placeable_mount,
-)
 from _helpers import CATLIN, copy_house
 
 

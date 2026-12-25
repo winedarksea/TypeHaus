@@ -10,16 +10,7 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
-from typehaus.model.plan import PlanModel
-from typehaus.model.remap import (
-    Impact,
-    MutationResult,
-    ReferenceRemap,
-    registered_ref_fields,
-    remap_ops_for,
-)
-from typehaus.resolve.opening_hand import words_to_pin
-from typehaus.source.macros_common import (
+from typehaus.edit.macros_common import (
     _PLACEABLE_KINDS,
     MacroError,
     _nodes,
@@ -28,8 +19,8 @@ from typehaus.source.macros_common import (
     _round_len,
     _walls,
 )
-from typehaus.source.macros_geometry import _collinear
-from typehaus.source.macros_graph import (
+from typehaus.edit.macros_geometry import _collinear
+from typehaus.edit.macros_graph import (
     Axis,
     axis_length,
     references_to,
@@ -37,6 +28,15 @@ from typehaus.source.macros_graph import (
     station_of,
     wall_axis,
 )
+from typehaus.edit.remap import (
+    Impact,
+    MutationResult,
+    ReferenceRemap,
+    registered_ref_fields,
+    remap_ops_for,
+)
+from typehaus.model.plan import PlanModel
+from typehaus.resolve.opening_hand import words_to_pin
 from typehaus.source.ops import PatchOp, RawExpr
 from typehaus.source.serialize import value_source
 
@@ -48,7 +48,7 @@ _SEGMENT_SKIP = {"uid", "tag", "start_node", "end_node", "stacks_on"}
 
 def opening_span(plan: PlanModel, opening, wall, length: float) -> tuple[float, float] | None:
     """(near-jamb station, width) of an opening on ``wall``, or None if the type is missing."""
-    from typehaus.source.macros_openings import _opening_start_offset, _opening_width
+    from typehaus.edit.macros_openings import _opening_start_offset, _opening_width
 
     try:
         width = _opening_width(plan, opening)
