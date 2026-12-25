@@ -126,7 +126,7 @@ GFCI_WR_15 = device_type(
     "ED-T-LEV-GFCI-WR-15", "WR GFCI 15 A TR (GFWT1-W), 5980-UCL in-use cover, non-metallic "
     "gasketed box", GFWT1, footprint=(inch(3.63), inch(3.08)), height=inch(6.69),
     nema="5-15R", symbol="receptacle-gfci-in-use-cover-15a", rear_projection=inch(1.03),
-    device_box=False, weather_resistant=True, in_use_cover=True)
+    device_box=True, weather_resistant=True, in_use_cover=True)
 GFCI_DEADFRONT = device_type(
     "ED-T-LEV-GFCI-DF", "Blank-face GFCI 20 A, feed-through (GFRBF-W)", GFRBF,
     deadfront=True, **{**_GFCI20, "symbol": "receptacle-blank-gfci"})
