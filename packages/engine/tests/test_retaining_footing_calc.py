@@ -45,15 +45,10 @@ _FC_PSI = 5000.0
 
 _ORACLE = {
     "toe flexure": (8319.0, 11865.0),         # Mu, phi*Mn  ft-lb/ft, with #5 @ 12"
-    "heel flexure": (8303.0, 11865.0),
-    "footing one-way shear": (4131.0, 11057.0),  # lb/ft, reinforced branch at d
-    "heel one-way shear": (5535.0, 11057.0),     # §7d.1, at the stem face
+    "heel flexure": (7265.0, 11865.0),           # §7h: 1.4D
+    "footing one-way shear": (4131.0, 6360.0),   # lb/ft, §7g: ACI 318-19's no-stirrup Vc, at d
+    "heel one-way shear": (4843.0, 6360.0),      # §7h: 1.4D, at the stem face
 }
-# ** THE TWO FLEXURE ROWS NOW READ THE SAME NUMBER, AND THAT IS ARITHMETIC. ** The toe and
-# the heel are both 3'-0" cantilevers since the narrowing, and at e = 0.8005' the trapezoid
-# happens to load the toe within 16 ft-lb/ft of what the soil column loads the heel. They are
-# still two independent derivations off two different conventions (§7b drops the footing's
-# own weight, §7c drops the pressure under the heel) and must not be collapsed into one.
 #: §7b/§7c/§7d as the PLAIN section the house had before 2026-09-03.
 _PLAIN_CAPACITY = 3536.0
 _PLAIN_SHEAR = (3961.0, 6788.0)
@@ -117,6 +112,19 @@ def test_the_footing_states_reproduce_the_note(name, geometry_and_case) -> None:
     assert state.ok
 
 
+def test_shear_without_stirrups_matches_a_published_example() -> None:
+    """StructurePoint DE-Cantilever-Retaining-Wall-ACI-19 §5, d 13.5" so lambda_s bites.
+
+    Its 14.64 kip less its axial term, 3,078 / (6 x 192) x 12 x 13.5 = 433 lb, times phi 0.75.
+    """
+    from typehaus.engineering.one_way_shear import phi_vc_lb, size_effect
+
+    assert size_effect(13.5) == pytest.approx(0.92, abs=0.005)
+    assert phi_vc_lb(4500.0, 12.0, 13.5, 0.90) == pytest.approx(0.75 * (14640.0 - 433.0), rel=0.002)
+    # §22.5.3.1: sqrt(f'c) counts for 100 psi at most
+    assert phi_vc_lb(12000.0, 12.0, 13.5, 0.90) == phi_vc_lb(10000.0, 12.0, 13.5, 0.90)
+
+
 def test_a_footing_with_no_mat_is_five_times_over_as_plain_concrete(
         geometry_and_case) -> None:
     """§7b — the finding that produced this calculation, pinned on the CALCULATION.
@@ -144,7 +152,7 @@ def test_a_footing_with_no_mat_is_five_times_over_as_plain_concrete(
     assert not toe.ok
 
     heel = _state(footing_states(bare, case), "heel flexure")
-    assert heel.demand / heel.capacity == pytest.approx(2.35, rel=0.01)
+    assert heel.demand / heel.capacity == pytest.approx(2.05, rel=0.01)  # §7h: 7,265 / 3,536
     assert not heel.ok
 
     # SHEAR, by contrast, PASSES as plain once the real 5,000 psi mix is read (it was 1.04
@@ -213,7 +221,6 @@ def test_the_heel_takes_no_credit_for_the_pressure_under_it(geometry_and_case) -
     The heel's job is to hold a column of earth down, and the bearing pressure that would
     help is exactly the pressure that vanishes when the wall starts to rotate.
     """
-    from typehaus.engineering.retaining_basis import EARTH_PRESSURE_LOAD_FACTOR
     from typehaus.engineering.retaining_states import footing_states
     from typehaus.engineering.soil import CONCRETE_UNIT_WEIGHT_PCF
 
@@ -222,8 +229,7 @@ def test_the_heel_takes_no_credit_for_the_pressure_under_it(geometry_and_case) -
     down = (_HEEL_FT * stem_height_ft * case.soil_pcf
             + _HEEL_FT * _DEPTH_FT * CONCRETE_UNIT_WEIGHT_PCF)
     state = _state(footing_states(geometry, case), "heel flexure")
-    assert state.demand == pytest.approx(
-        EARTH_PRESSURE_LOAD_FACTOR * down * _HEEL_FT / 2.0, rel=0.002)
+    assert state.demand == pytest.approx(1.4 * down * _HEEL_FT / 2.0, rel=0.002)
 
 
 def test_every_retaining_wall_in_the_court_carries_the_mat(catlin_plan) -> None:
@@ -238,8 +244,8 @@ def test_every_retaining_wall_in_the_court_carries_the_mat(catlin_plan) -> None:
 
     Run, it does not pass. The HEEL is the row that settles it and it needs no assumption
     about the bracing at all — §7c's convention drops the upward pressure under the heel,
-    so the demand is soil and geometry alone: Mu 8,303 against a plain 12" strip's 3,536,
-    **d/c 2.35**. The mat is owed on these two whatever is assumed about the bracing.
+    so the demand is soil and geometry alone: Mu 7,265 against a plain 12" strip's 3,536,
+    **d/c 2.05**. The mat is owed on these two whatever is assumed about the bracing.
 
     **The BAR came down on 2026-09-10 and the mat did not.** All five strips narrowed
     96" -> 84" centred, which took 22% off the toe moment and brought `#5 @ 12"` from 0.90
@@ -269,7 +275,7 @@ def test_every_retaining_wall_in_the_court_carries_the_mat(catlin_plan) -> None:
 
     for braced in ("FT-SG-W1", "FT-SG-E1"):
         spec = footings[braced].reinforcement
-        assert spec is not None, f"{braced}'s plain heel is 2.35x over; it needs the mat"
+        assert spec is not None, f"{braced}'s plain heel is 2.05x over; it needs the mat"
         roles = {b.role: b for b in spec.bars}
         assert roles["bottom-x"].bar == 5
         assert roles["bottom-x"].spacing.inches == pytest.approx(12.0)

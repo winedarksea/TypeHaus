@@ -12,12 +12,13 @@ import math
 
 from typehaus.engineering import thermal_break_working as W
 from typehaus.engineering.item import LimitState, Quantity
+from typehaus.engineering.one_way_shear import CITATION, phi_vc_lb
 from typehaus.engineering.thermal_break_demand import integrate
 from typehaus.engineering.thermal_break_geometry import Board, z_extent
 
 REQUIRED_FS = 1.5
-#: ACI 318-19 Table 21.2.1 (shear) and Table 21.2.2 (tension-controlled flexure).
-PHI_SHEAR, PHI_FLEXURE = 0.75, 0.90
+#: ACI 318-19 Table 21.2.2, tension-controlled flexure.
+PHI_FLEXURE = 0.90
 #: ESR-2555's F2 is perpendicular to the plate — the direction a thrust into the wall takes.
 SILL_ANCHOR_DIRECTION = "lateral_f2_lb"
 _IN = 1.0 / 0.0254
@@ -112,16 +113,15 @@ def house_wall_rows(ctx, board: Board, patch: dict, states, missing, inputs) -> 
         working=W.wall_flexure(patch["on_wall"], patch["span"], patch["moment"], length, bar,
                                spacing, section.area_in2, section.diameter_in, cover, h, area,
                                d, REINFORCEMENT_FY_PSI, fc, a, phi_mn)))
-    vc = PHI_SHEAR * 2.0 * math.sqrt(fc) * length * d
+    vc = phi_vc_lb(fc, length, d, area)
     states.append(LimitState(
         "house wall shear", max(patch["bottom_reaction"], patch["top_reaction"]), vc, "lb",
-        f"one-way at the support, phi 0.75 x 2 sqrt(f'c) b d over the whole {length:.1f}\" "
-        f"(ACI 318-19 §22.5.5.1); no punching check: the patch runs support to support, so the "
-        f"panel spans one way",
+        f"one-way at the support over the whole {length:.1f}\", {CITATION}; no punching check: "
+        f"the patch runs support to support, so the panel spans one way",
         combination=W.THERMAL[0], combination_factors=W.THERMAL[1],
         working=W.wall_shear(patch["bottom_reaction"], patch["top_reaction"],
                              max(patch["bottom_reaction"], patch["top_reaction"]), fc, length,
-                             d, vc)))
+                             d, area)))
     _floor_line(ctx, board, patch, states, missing)
 
 

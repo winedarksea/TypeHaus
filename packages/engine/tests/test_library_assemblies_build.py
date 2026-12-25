@@ -278,11 +278,18 @@ def _capped(roof_assembly: str):
 
 
 def test_a_flat_ceiling_orders_its_insulation_once() -> None:
-    fill = _ceiling_fill(_capped("CAPE_ROOF_2X12_VENTED"))
+    cape = _capped("CAPE_ROOF_2X12_VENTED")
+    fill = _ceiling_fill(cape)
     # The finished slope is (11.25 + 3.75) x sqrt(1 + (8/12)^2) = 18.03" under the deck, so it
     # clears 10' for (177.29 - 138.03) / (8/12) = 58.9" each side of the ridge, over a room
     # 231.56" long: 189.4 sf, in the joist bays and again over them.
     assert fill["blown-fiberglass", 5.5] == fill["blown-fiberglass", 9.5] == 189.4
+    # Rafter batts only on the slopes below the flat: 168" - 2 x 58.9" = 50.2" of run on 20',
+    # 83.7 sf x sqrt(1 + (8/12)^2) = 100.6 sf (336.5 sf over the whole slope before).
+    assert fill["fiberglass-r38c-kraft", 9.75] == pytest.approx(100.6, abs=0.2)
+    # Drawn the same: no batt's top above the flat's 10' and the 11 1/4" rafter's plumb depth.
+    (batt,) = (s for s in cape.solids if s.tag.startswith("INSUL-RF"))
+    assert batt.z1_m < ft(10).meters + inch(11.25 * 1.2019 + 4).meters
     # A truss's own fill already lies over the flat.
     assert {material for material, _ in _ceiling_fill(_capped("HOUSE_ROOF_TRUSS_VENTED"))} \
         == {"blown-cellulose"}

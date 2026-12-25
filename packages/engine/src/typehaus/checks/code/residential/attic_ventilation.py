@@ -121,7 +121,7 @@ def vent_space(ctx: CheckContext) -> list[Finding]:
             out.append(_unknown(cid, f"{element.tag}: its assembly does not resolve, so its "
                                 "rafter bays are unread", (element.tag,), code))
             continue
-        bay = bay_vent(ctx.plan, resolved, trim)
+        bay = bay_vent(ctx.model, resolved, trim)
         if bay is None:
             continue  # no insulated rafter bays: the attic floor carries the insulation
         space_in = bay.space_m / 0.0254

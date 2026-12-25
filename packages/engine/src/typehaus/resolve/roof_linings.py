@@ -8,7 +8,8 @@ the layer stacks while the viewer showed bare joists. This stage draws them.
   flange faces, run to the heel, stacked from the soffit in the authored (interior ->
   exterior) order. Each bay is a section extruded across it: blocking and the plate cut it at
   their own height (the foam fills over an eave block), a gable wall to the deck in plan, and
-  the heel, out to the plate's inside face, is the air-control fill solid.
+  the heel, out to the plate's inside face, is the air-control fill solid. A bay stays empty
+  where the insulation lies on a flat ceiling under it (``roof_lid.unfilled_rafter_plan``).
 - **Sloped ceiling**: one ``ceiling`` solid per ``FollowRoof`` ceiling and per face no Room
   claims under the roof's ``default_lining`` (what ``takeoff/ceiling_areas.py`` bills), its
   top on the rafter soffit, as deep as its boards plumb, folded at the ridge, and level under
@@ -50,12 +51,14 @@ from typehaus.resolve.roof_geometry import (
     roof_structure_depth_m,
     roof_structure_framing,
 )
+from typehaus.resolve.roof_lid import unfilled_rafter_plan
 from typehaus.resolve.rooms import room_faces
 from typehaus.resolve.sheet_geometry import combine_sheets, polygon_sheet
 from typehaus.resolve.wall_faces import storey_wall_mass
 
 _EPS = 1e-6
 _IN_BAY = ("blocking", "ridge_beam")  # framing that stands in a rafter bay at part height
+_FULL_HEIGHT_M = 1000.0  # an obstacle that empties the bay at every height
 
 
 def resolve_roof_linings(model: ResolvedModel) -> None:
@@ -96,6 +99,8 @@ def _bay_fill(model: ResolvedModel, roof: ResolvedRoof) -> list[ResolvedSolid]:
     blocks = [(Polygon(ring), z0, z1) for m in roof.members if m.category in _IN_BAY
               for ring, z0, z1 in (member_footprint(m),) if len(ring) >= 3]
     blocks += _walls_in_bays(model, roof, soffit)
+    blocks += [(part, -_FULL_HEIGHT_M, _FULL_HEIGHT_M)
+               for part in polygons(unfilled_rafter_plan(model, roof))]
     sheets: dict[int, list] = {f[0]: [] for f in fills}
     for bay in _bays(roof, (band.framing.spacing or DEFAULT_SPACING).meters):
         for piece in _pieces(bay, blocks):

@@ -80,6 +80,7 @@ class FollowRoof(HausModel):
     ``flat_at`` caps it: a flat ceiling at that height above the storey datum (the
     ``Storey.default_ceiling_height`` convention) wherever the slope rises past it, hung on
     ceiling joists framed off ``flat_assembly`` (a Cape's sloped sides and flat middle).
+    Where ``flat_assembly`` is insulated, the rafters over the flat get no fill of their own.
     """
 
     roof_ref: str

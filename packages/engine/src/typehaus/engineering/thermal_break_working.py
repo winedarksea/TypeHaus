@@ -9,6 +9,7 @@ and the analytical export see one string per kind of load.
 from __future__ import annotations
 
 from typehaus.engineering.item import Step, num
+from typehaus.engineering.one_way_shear import shear_steps
 
 #: The break's thrust and the court's movement are self-straining (a temperature effect),
 #: load factor 1.0. T has no letter in the analytical export, so these carry no typed factors.
@@ -101,15 +102,13 @@ def wall_flexure(on_wall: float, span: float, moment: float, length: float, bar:
 
 
 def wall_shear(bottom: float, top: float, demand: float, fc: float, length: float, d: float,
-               capacity: float) -> tuple[Step, ...]:
+               area: float) -> tuple[Step, ...]:
     return (Step("V_bot", "reaction at the footing", bottom, "lb", source="statics"),
             Step("V_top", "reaction at the floor line", top, "lb", source="statics"),
             Step("V_u", "larger reaction", demand, "lb", "max(V_bot, V_top)",
                  f"max({num(bottom)}, {num(top)})"),
-            Step("phi Vc", "design one-way shear strength of the whole panel", capacity, "lb",
-                 "0.75 x 2 sqrt(f'c) L d",
-                 f"0.75 x 2 x sqrt({num(fc)}) x {num(length)} x {num(d)}",
-                 "ACI 318-19 §22.5.5.1"))
+            *shear_steps(fc, length, d, area, "lb",
+                         "design one-way shear strength of the whole panel, b its length"))
 
 
 def floor_line(top: float, band: float, demand: float, anchors: list, capacity: float

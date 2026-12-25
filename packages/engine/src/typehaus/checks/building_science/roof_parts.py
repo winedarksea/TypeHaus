@@ -5,9 +5,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from typehaus.checks.building_science.energy_scope import _M2_TO_FT2, _polygon_scope_fraction
-from typehaus.resolve.attic_regions import flat_pieces
 from typehaus.resolve.model import ResolvedModel, ResolvedRoof
-from typehaus.resolve.roof_lid import slope_share
+from typehaus.resolve.roof_lid import insulated_flats, slope_share
 from typehaus.resolve.roof_planes import own_plan_fraction
 
 
@@ -30,7 +29,7 @@ def roof_parts(model: ResolvedModel, roofs: list[ResolvedRoof],
         if area > 0.0 and (sloped := slope_share(model, roof)) > 0.0:
             out.append(RoofPart(roof, roof.assembly, area * sloped))
     by_tag = {roof.tag: roof for roof in roofs}
-    for (ref, storey, tag), pieces in flat_pieces(model).items():
+    for (ref, storey, tag), pieces in insulated_flats(model).items():
         area = sum(piece.area * _polygon_scope_fraction(piece.exterior.coords, storey, scope)
                    for piece in pieces)
         if tag in by_tag and area > 0.0:

@@ -1147,7 +1147,7 @@ _WALL_FOOTING_UID = {"W-SG-W1": "SGF102AAAA", "W-SG-E1": "SGF103AAAA",
 #
 #   plain phi*Mn on a 12" strip cast against soil (h-2 = 10", 5,000 psi)   3,536 ft-lb/ft
 #   toe 3'-0", as built     Mu  8,319-10,376   d/c 2.35-2.94   FAILS
-#   HEEL 3'-0", either way  Mu  8,303          d/c 2.35        FAILS
+#   HEEL 3'-0", either way  Mu  7,265          d/c 2.05        FAILS
 #
 # (The toe range brackets 0 to 2,000 plf of superstructure line load at the stem, and reads
 # the wall as a free cantilever — the conservative bound for the toe, since crediting the
@@ -1298,7 +1298,7 @@ _EXTENSIONS = {
 FOOTINGS = [
     Footing(uid=_WALL_FOOTING_UID[w.tag], tag=f"FT-{w.tag[2:]}", under=w.tag,
             # The porch strips took the retaining mat on 2026-09-10: their plain 3'-0" heel
-            # is 2.35x over as plain concrete. `_RETAINING` still keys `lateral_support` and
+            # is 2.05x over as plain concrete. `_RETAINING` still keys `lateral_support` and
             # the R404.4 engineered analysis.
             width=inch(_STRIP_BY_WALL.get(w.tag, _STRIP)[0]),
             offset=inch(_STRIP_BY_WALL.get(w.tag, _STRIP)[1]),

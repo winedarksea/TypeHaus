@@ -34,6 +34,7 @@ from typehaus.model.assembly import Assembly, Layer
 from typehaus.model.enums import ControlLayer, LayerFunction, Occupancy
 from typehaus.model.spatial import Room
 from typehaus.resolve.partition import faces_weather
+from typehaus.resolve.roof_lid import EMPTY_BAYS, built_assemblies, insulated_flats
 from typehaus.resolve.room_paint import paint_room, paint_stack_end, paint_standard
 from typehaus.resolve.room_walls import bounding_walls
 
@@ -92,6 +93,8 @@ class EnvelopeSurface:
     #: A roof surface, as against a wall. Only a roof can take the R806.5 path below, and
     #: only a roof carries a metal panel with nothing but the panel outboard of the deck.
     is_roof: bool = False
+    #: A roof as built where its rafters are empty (``roof_lid.built_assemblies``).
+    built: Assembly | None = None
 
 
 def _room_design_rh(room: Room) -> float | None:
@@ -243,14 +246,17 @@ def conditioned_envelope_surfaces(ctx: CheckContext) -> list[EnvelopeSurface]:
     seen: set[tuple[Any, ...]] = set()
 
     def _add(tag: str | None, room: Room | None = None,
-             wall_tag: str | None = None, *, is_roof: bool = False) -> None:
+             wall_tag: str | None = None, *, is_roof: bool = False,
+             built: Assembly | None = None) -> None:
         if tag is None:
             return
-        assembly = ctx.plan.library.resolve_assembly(tag)
+        assembly = built or ctx.plan.library.resolve_assembly(tag)
         if assembly is None or not _carries_thermal_control(assembly):
             return
         if room is None:
-            lining, rh, label, room_tag = tuple(assembly.default_lining), None, tag, None
+            empty = built is not None and built != ctx.plan.library.resolve_assembly(tag)
+            lining, rh, room_tag = tuple(assembly.default_lining), None, None
+            label = f"{tag}{EMPTY_BAYS}" if empty else tag
         else:
             lining = _effective_lining(ctx, wall_tag or "", room, assembly)
             rh = _room_design_rh(room)
@@ -260,7 +266,7 @@ def conditioned_envelope_surfaces(ctx: CheckContext) -> list[EnvelopeSurface]:
         if key in seen:
             return
         seen.add(key)
-        surfaces.append(EnvelopeSurface(tag, label, layers, room_tag, rh, is_roof))
+        surfaces.append(EnvelopeSurface(tag, label, layers, room_tag, rh, is_roof, built))
 
     for wall in ctx.model.walls:
         if wall.storey not in conditioned:
@@ -277,7 +283,12 @@ def conditioned_envelope_surfaces(ctx: CheckContext) -> list[EnvelopeSurface]:
             _add(wall.assembly, room, wall.tag)
     for roof in ctx.model.roofs:
         if getattr(roof, "storey", None) in conditioned:
-            _add(roof.assembly, is_roof=True)
+            for built in built_assemblies(ctx.model, roof):
+                _add(roof.assembly, is_roof=True, built=built)
+    # under an attic the insulated flat is the surface, with outdoor air over its fill
+    for ref, storey, _roof in insulated_flats(ctx.model):
+        if storey in conditioned:
+            _add(ref)
     return surfaces
 
 
@@ -432,7 +443,8 @@ def assess_surface(ctx: CheckContext, surface: EnvelopeSurface) -> EnvelopeVerdi
     """The one verdict for ``surface`` the check and the displays both read."""
     return assess_layers(
         surface.label, surface.layers,
-        ctx.plan.library.resolve_assembly(surface.assembly_tag), ctx.plan.library,
+        surface.built or ctx.plan.library.resolve_assembly(surface.assembly_tag),
+        ctx.plan.library,
         site=ctx.plan.project.site, preferences=ctx.preferences, is_roof=surface.is_roof,
         interior_relative_humidity=surface.interior_relative_humidity,
         zone=climate_zone(ctx.profile),

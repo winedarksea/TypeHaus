@@ -50,7 +50,9 @@ from typehaus.quantities import M_PER_IN
 from typehaus.resolve.coatings import is_coating
 from typehaus.resolve.geometry_slice import CutPlane, ring_intervals, slice_part
 from typehaus.resolve.model import ResolvedModel, ResolvedWall
+from typehaus.resolve.overlay import polygons
 from typehaus.resolve.roof_geometry import roof_plane_z
+from typehaus.resolve.roof_lid import unfilled_rafter_plan
 from typehaus.resolve.roof_linings import SLOPED_CEILING_CATEGORY
 from typehaus.resolve.slab_layers import FINISH_CATEGORY as SLAB_FINISH_CATEGORY
 from typehaus.resolve.solid_categories import in_slab_family, solid_category
@@ -454,7 +456,9 @@ def _emit_roof_cut(b, model, roof, plane: CutPlane, crop, joints=None,
 
     if asm is None:
         return
-    bands += emit_roof_cavity(b, roof, asm, plane, crop, model.plan.library)
+    empty = [span for part in polygons(unfilled_rafter_plan(model, roof))
+             for span in ring_intervals(tuple(part.exterior.coords), plane)]
+    bands += emit_roof_cavity(b, roof, asm, plane, crop, model.plan.library, empty)
     # No band of this roof reached the sheet: naming its layers would point at nothing.
     # Half the derived details are cut at a wall a long way from any roof.
     if detail and bands:
