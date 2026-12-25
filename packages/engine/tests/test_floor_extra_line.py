@@ -8,6 +8,8 @@ its tie into its neighbour's.
 
 from __future__ import annotations
 
+from _floor_opening_fixtures import joist_count, joists
+
 from typehaus.hardware.config import UpliftTieRules
 from typehaus.joints.bearing import bearing_connections
 from typehaus.model import (
@@ -32,7 +34,6 @@ from typehaus.model import (
     pt,
 )
 from typehaus.resolve import resolve
-from typehaus.takeoff.framing import framing_takeoff
 
 _SPF = Material(tag="spf", name="SPF framing", r_per_inch=1.25, permeability_perm_in=2.9)
 _EXT = Assembly(tag="EXT", layers=(
@@ -65,42 +66,33 @@ def _model(extra=(), reinforcements=()):
     return resolve(plan.with_elements("main", (*nodes, *beams, floor)))
 
 
-def _joists(model):
-    return [m for m in model.floors[0].members if m.category == "joist"]
-
-
-def _joist_count(model):
-    return sum(row["pieces"] for row in framing_takeoff(model)
-               if row["category"] == "joist" and row["profile"] == "2x8")
-
-
 def test_the_extra_line_is_a_full_span_joist_tied_and_billed():
     base, _ = _model()
     model, findings = _model([inch(102)])  # 8'-6": 6" off the 8'-0" regular line
     assert not [f for f in findings if f.severity.value == "error"]
-    extra = [m for m in _joists(model) if "-x00-" in m.child_key]
+    extra = [m for m in joists(model) if "-x00-" in m.child_key]
     assert len(extra) == 1
     (line,) = extra
     assert abs(line.p0[0] - inch(102).meters) < 1e-9
-    assert abs(line.length_m - _joists(base)[0].length_m) < 1e-9
+    assert abs(line.length_m - joists(base)[0].length_m) < 1e-9
     # its own tie at each bearing: two more than the field alone
     rules = UpliftTieRules()
     assert len(bearing_connections(model, rules)) == len(bearing_connections(base, rules)) + 2
-    assert _joist_count(model) == _joist_count(base) + 1
+    assert joist_count(model) == joist_count(base) + 1
 
 
 def test_the_regular_lines_keep_their_keys():
     base, _ = _model()
     model, _ = _model([inch(102)])
-    keys = {m.child_key for m in _joists(base)}
-    assert keys <= {m.child_key for m in _joists(model)}
+    keys = {m.child_key for m in joists(base)}
+    assert keys <= {m.child_key for m in joists(model)}
 
 
 def test_a_line_under_6_inches_from_a_regular_joist_is_refused():
     model, findings = _model([inch(100)])  # 4" off 8'-0"
     errors = [f for f in findings if f.check_id == "integrity.floor_extra_line"]
     assert len(errors) == 1 and "under the 6\"" in errors[0].message
-    assert not [m for m in _joists(model) if "-x" in m.child_key]
+    assert not [m for m in joists(model) if "-x" in m.child_key]
 
 
 def test_a_line_outside_the_field_is_refused():
@@ -129,4 +121,4 @@ def test_two_extra_lines_within_6_inches_of_each_other_are_refused():
         model, findings = _model(extra)
         errors = [f for f in findings if f.check_id == "integrity.floor_extra_line"]
         assert len(errors) == 1 and "from another extra line" in errors[0].message, extra
-        assert len([m for m in _joists(model) if "-x" in m.child_key]) == 1
+        assert len([m for m in joists(model) if "-x" in m.child_key]) == 1

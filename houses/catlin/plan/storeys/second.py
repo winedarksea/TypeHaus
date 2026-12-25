@@ -153,12 +153,12 @@ NODES = [
 ]
 
 # North/south walls below carry the board & batten `layer_materials=` override — see the
-# note above WALLS in plan/storeys/main.py, and the Material in plan/assemblies.py.
+# note above WALLS in plan/storeys/main.py, and the Material in plan/assemblies/materials_metal.py.
 WALLS = [
     # --- exterior loop (2x6, same stack as main) -------------------------------
     # The plant room's two exterior walls carry PLANT_EXT_2X6_HUMID, not EXT_2X6:
     # same stack outboard of the sheathing, a sealed PVC/membrane liner inboard of the
-    # studs (plan/assemblies.py, notes/plant_room.md). `alignment=face("sheathing-ext")` is
+    # studs (plan/assemblies/interior_wet.py, notes/plant_room.md). `alignment=face("sheathing-ext")` is
     # unchanged on purpose — the sheathing datum does not move (decision #43) and the liner
     # grows into the room, exactly as W-B-CS does for the sauna. `interior_room` is what
     # names which face the liner lands on; without it an asymmetric wall would take the
@@ -442,7 +442,7 @@ WALLS = [
     # halves of what is now one room was doing nothing but hiding the stair. The well head
     # is guarded by RL-S-STAIRHEAD instead, which stops at the flight's own throat.
     # ** THE x=10'-0" LINE IS A BEARING LINE SINCE 2026-08-29. ** FO-A-HALL opens the attic
-    # deck over the stair hall (plan/storeys/stair_hall_void.py), so these two segments now
+    # deck over the stair hall (plan/storeys/attic_studio.py), so these two segments now
     # carry the cut ends of the attic joists over y 26'-4"..36'-0" — a light load (a 10'
     # half-span of an 11 7/8" I-joist field, plus W-A-BA-E standing on them), which is what
     # "load bearing, slightly" means. It still has to be DECLARED: nothing in the model

@@ -490,17 +490,23 @@ def test_plumbing_takeoff_block_shape(catlin_model):
     json.dumps(block)  # the whole block must be JSON-serializable
 
 
-def test_reader_and_check_share_the_fixture_unit_derivation():
-    """The invariant that keeps the public page and the permit finding in agreement.
+def test_reader_and_check_share_the_fixture_unit_derivation(monkeypatch):
+    """The invariant that keeps the public page and the permit finding in agreement: the
+    takeoff block and ``mep.pipe_sizing`` both read ``takeoff.plumbing_calc``."""
+    from types import SimpleNamespace
 
-    Points at ``plumbing_dwv`` rather than ``plumbing``: the latter is now a re-export
-    facade, so reading *its* source proved nothing — the check that actually derives
-    fixture units is ``mep.pipe_sizing``, and that lives in the DWV band.
-    """
-    import inspect
+    from typehaus.checks.mep.plumbing_dwv import pipe_sizing
+    from typehaus.takeoff import plumbing, plumbing_calc
 
-    import typehaus.checks.mep.plumbing_dwv as checks
-    import typehaus.takeoff.plumbing as takeoff
+    assert plumbing.fixture_units is plumbing_calc.fixture_units
 
-    assert "takeoff.plumbing_calc" in inspect.getsource(checks)
-    assert "plumbing_calc" in inspect.getsource(takeoff)
+    class Read(Exception):
+        pass
+
+    def read(_plan):
+        raise Read
+
+    monkeypatch.setattr(plumbing_calc, "fixture_units", read)
+    with pytest.raises(Read):
+        pipe_sizing(SimpleNamespace(plan=None))
+

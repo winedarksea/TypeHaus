@@ -1,9 +1,8 @@
 # haus: editable
 # Catlin MEP — the ERV's catalog: the machine, its manifolds, its mixing box, its hoods.
 #
-# Split off plan/mep_erv.py (AGENTS.md's 500-line rule; that file is itself now five,
-# one per cavity) at the seam the rest of this house
-# already uses: type DEFINITIONS here, placed INSTANCES there. Nothing in this file is
+# Split off the ERV plan (AGENTS.md's 500-line rule; the rest is plan/mep_erv_*.py, one
+# per cavity) at the seam the rest of this house already uses: type DEFINITIONS here, placed INSTANCES there. Nothing in this file is
 # draggable, and the `# haus: editable` marker rides along only because the dialect linter
 # reads the whole plan package as one dialect — there is no element here to write back.
 #
@@ -115,7 +114,7 @@ EQUIPMENT_TYPES_ERV = (
     # catalogue nobody stocks.
     #
     # ** `duct_ports` AND `port_diameter` ARE WHAT MAKE "10 OF 10" A VERDICT. **
-    # plan/mep_erv.py has said "all TEN of its ports are spoken for" in prose since the
+    # The ERV plan said "all TEN of its ports are spoken for" in prose since the
     # level-2 layout was drawn. `mep.erv_manifold_ports` now counts the runs that actually
     # land in each box against the number it is fabricated with, so a twelfth radial cannot
     # be added to a ten-port plenum in silence.

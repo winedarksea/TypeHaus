@@ -289,7 +289,7 @@ WALLS = [
     # **The row, spelled out.** GM soil is 45 psf/ft (mn-2020 profile). The wall runs
     # -13 7/16" (the bearing seat) to -9'-1 7/16" (the slab), so it is **exactly 8'-0"** of
     # pour -> the 8' row, not the 10' row a 9'-4" wall rounds up to. Grade is at
-    # -2'-10" (params/site.py), so 6.29' of unbalanced fill -> the 7' row. Footnote f forbids
+    # -2'-10" (plan/site.py), so 6.29' of unbalanced fill -> the 7' row. Footnote f forbids
     # interpolating, so both round UP. At (45, 8', 7'): 12" reads NR, 10" reads NR, 8" reads
     # **#5 @ 41" o.c.**, which is where the nine 8" segments below sit. It was `#6 @ 48"` on
     # the 10' row; two feet of unsupported height is what a flat bearing seat bought, and it
@@ -381,7 +381,7 @@ WALLS = [
     # written for, and nothing like the nine feet of open court in between. So they buy about
     # 37 SF of panel over 16.83 LF instead of 106 SF of parge over a face that is under the
     # dirt. The court segments are not banded at all; they are bare XPS in a brick cavity.
-    # See plan/assemblies.py for the whole stucco retirement.
+    # See plan/assemblies/foundation.py for the whole stucco retirement.
 
     FoundationWall(uid="CBW101AAAA", tag="W-B-S1", start_node="N-B-SW",
                    end_node="N-B-S1", assembly="BASEMENT_8",
@@ -751,7 +751,7 @@ WALLS = [
     # ** RETYPED 2026-09-05 to the UNDERSTAIR variant. ** Same uid, same alignment, same
     # interior_room, same BEARING role — only the finish leaf changes, from 5/8" stair
     # plywood to 5/8" Type X, because this whole run walls the storage under the arriving
-    # flight and R302.7 wants gypsum on that side. See plan/assemblies.py for what it costs.
+    # flight and R302.7 wants gypsum on that side. See plan/assemblies/interior.py for what it costs.
     # The closet stopped being its own `Room` later the same day (ROOMS) and the check went
     # quiet with the label; the wall does NOT go back to plywood — see ROOMS for why.
     Wall(uid="1H4KR79N9M", tag="W-B-STR3", start_node="N-B-ESS-SE",
@@ -882,7 +882,7 @@ WALLS = [
     # `resolve/stairs/common.py` budgets 4 1/2" between ST-B2M's two flights and the stair
     # frames it (u_split.py, well_wall.py), so W-B-WELL fills a RESERVED VOID with faces: it
     # is not colliding with the stair, it is the thing the stair already made room for. STAIRWELL_PARTITION_4H is 4 1/2"
-    # exactly for that reason (plan/assemblies.py). It runs from N-B-BA-NE — the bathroom's
+    # exactly for that reason (plan/assemblies/interior.py). It runs from N-B-BA-NE — the bathroom's
     # north-east corner — north to N-B-CL-NE. Its hall face is flush with W-B-BA-E's
     # (that wall is aligned 1" west). Its north end is free (`open_end` on N-B-CL-NE), at
     # P-M-STRWELL-S's north face: the stud layer wraps both well posts (2026-11-16).

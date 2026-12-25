@@ -298,7 +298,8 @@ def test_catlin_bills_no_through_foam_screw_on_wall_or_roof(catlin_model) -> Non
     # ** 1127 -> 1131 ON 2026-09-12, AND IT IS THE WEST FACE'S 14" SILLS. ** The four WT-1424
     # units on that face (WIN-M-BATH1-W, WIN-M-MUD, WIN-S-VANITY-W, WIN-S-BATH-W) came off a
     # 4'-0" sill onto 3'-6" so the small family reads centred on the 27" family rather than
-    # hung from its head (houses/catlin/CLAUDE.md, Head lines). No opening was added, removed
+    # hung from its head (guide/windows-facade.md, Columns, rows, head lines).
+    # No opening was added, removed
     # or resized — but a 6" move re-phases which courses each RO crosses, and the courses pack
     # block stations against the jambs they cross, so four stations moving is +4. The same "a
     # station moved" arithmetic as every entry above, and the assertion tying this to the

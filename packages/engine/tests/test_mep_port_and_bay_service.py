@@ -11,15 +11,9 @@ soffit from reading as a hanger-gap conflict.
 from __future__ import annotations
 
 import pytest
+from _helpers import findings_of
 
-from typehaus.checks import run_from_model
-from typehaus.checks.registry import Tier
 from typehaus.model.enums import AIR_SERVICE_DUCT_SYSTEM, DuctSystem, Service
-
-
-def _findings(model, check_id, tier=Tier.INTEGRITY):
-    return [f for f in run_from_model(model, [], tier=tier, only=check_id).findings
-            if f.check_id == check_id]
 
 
 # --- the Service -> DuctSystem map ------------------------------------------------------
@@ -42,7 +36,7 @@ def test_every_air_service_maps_to_its_own_duct_system():
 
 @pytest.mark.catlin
 def test_every_air_port_in_catlin_is_reached_or_explained(catlin_model):
-    findings = _findings(catlin_model, "mep.equipment_port_service")
+    findings = findings_of(catlin_model, "mep.equipment_port_service")
     assert findings, "the check must speak for a house with an ERV in it"
     orphans = [f.message for f in findings if f.result.value == "fail"]
     assert not orphans, orphans
@@ -51,7 +45,7 @@ def test_every_air_port_in_catlin_is_reached_or_explained(catlin_model):
 def test_the_erv_is_reached_on_all_four_of_its_sides(catlin_model):
     """EQ-B-ERV is the regression this check exists for: it stood for a fortnight with four
     declared ports and no duct to either manifold, and every check in the engine passed."""
-    findings = _findings(catlin_model, "mep.equipment_port_service")
+    findings = findings_of(catlin_model, "mep.equipment_port_service")
     # All four of Broan's ports are dimensioned and every one has a run ending ON it
     # (2026-11-11, note §10.22): no service-level verdict is left for the machine.
     assert not [f for f in findings if f.element_tags == ("EQ-B-ERV",)]
@@ -69,7 +63,7 @@ def test_deleting_the_supply_trunk_orphans_the_manifold(catlin_model):
                  if not d.tag.startswith(("DU-B-ERV-SUP-TRUNK", "DU-B-ERV-R-",
                                           "DU-ERV-RISER-SUP")))
     stripped = catlin_model.__class__(**{**catlin_model.__dict__, "ducts": keep})
-    orphaned = [f.message for f in _findings(stripped, "mep.equipment_port_service")
+    orphaned = [f.message for f in findings_of(stripped, "mep.equipment_port_service")
                 if f.result.value == "fail"]
     assert any("EQ-B-ERV-MAN-SUP" in m for m in orphaned), orphaned
 
@@ -79,7 +73,7 @@ def test_the_discharge_hood_declares_the_direction_it_is_placed_in(catlin_model)
     borrow EQ-T-ERV-HOOD-6 — one casting, one row, OUTDOOR_AIR stated once — and could only
     read UNKNOWN. It is EQ-T-ERV-HOOD-8-EXH now (8" since 2026-10-31): a second catalog row at
     the same rate, declaring EXHAUST_AIR, which is the direction its damper is hung in."""
-    hood = [f for f in _findings(catlin_model, "mep.equipment_port_service")
+    hood = [f for f in findings_of(catlin_model, "mep.equipment_port_service")
             if f.element_tags == ("EQ-S-ERV-HOOD-EA",)]
     assert len(hood) == 1
     assert hood[0].result.value == "pass"
@@ -102,7 +96,7 @@ def test_a_reversible_casting_is_unknown_and_not_a_failure(catlin_model):
     reversed_casting = hood.model_copy(update={"type_ref": "EQ-T-ERV-HOOD-8"})
     plan = _plan_with(catlin_model.plan, hood.tag, reversed_casting)
     model = catlin_model.__class__(**{**catlin_model.__dict__, "plan": plan})
-    finding = [f for f in _findings(model, "mep.equipment_port_service")
+    finding = [f for f in findings_of(model, "mep.equipment_port_service")
                if f.element_tags == ("EQ-S-ERV-HOOD-EA",)]
     assert len(finding) == 1
     assert finding[0].result.value == "unknown"
@@ -115,7 +109,7 @@ def test_a_reversible_casting_is_unknown_and_not_a_failure(catlin_model):
 
 @pytest.mark.catlin
 def test_catlin_registers_all_name_a_real_run(catlin_model):
-    findings = _findings(catlin_model, "integrity.register_duct_ref")
+    findings = findings_of(catlin_model, "integrity.register_duct_ref")
     assert [f.result.value for f in findings] == ["pass"]
 
 
@@ -127,7 +121,7 @@ def test_a_typo_in_duct_ref_is_an_error_not_an_unserved_run(catlin_model):
     broken = register.model_copy(update={"duct_ref": register.duct_ref + "-TYPO"})
     plan = _plan_with(catlin_model.plan, register.tag, broken)
     model = catlin_model.__class__(**{**catlin_model.__dict__, "plan": plan})
-    bad = [f for f in _findings(model, "integrity.register_duct_ref")
+    bad = [f for f in findings_of(model, "integrity.register_duct_ref")
            if f.result.value == "fail"]
     assert len(bad) == 1
     assert broken.duct_ref in bad[0].message
@@ -183,7 +177,7 @@ def test_the_soffit_check_no_longer_calls_a_tee_a_hanger_gap(catlin_model):
 
 @pytest.mark.catlin
 def test_no_pair_of_bay_runs_in_catlin_exceeds_its_bay(catlin_model):
-    findings = _findings(catlin_model, "mep.duct_joist_bay_occupancy", Tier.STRUCTURAL)
+    findings = findings_of(catlin_model, "mep.duct_joist_bay_occupancy")
     assert findings
     over = [f.message for f in findings if f.result.value == "fail"]
     assert not over, over
@@ -199,8 +193,7 @@ def test_two_lanes_in_one_bay_are_SIDE_BY_SIDE_and_pass(catlin_model):
     other and UNKNOWN was the honest verdict. D1 authors each pair's own y instead:
     LAUNDRY and STUDY sit 4" apart in the 20'-8" bay, BED2 and KITCH in the 22'-0", and the
     check can now say what is left beside them rather than that it cannot tell."""
-    west = [f for f in _findings(catlin_model, "mep.duct_joist_bay_occupancy",
-                                 Tier.STRUCTURAL)
+    west = [f for f in findings_of(catlin_model, "mep.duct_joist_bay_occupancy")
             if f.element_tags == ("FS-S-WEST",)]
     assert len(west) == 1
     assert west[0].result.value == "pass", west[0].message
@@ -218,8 +211,7 @@ def test_crossing_runs_are_not_paired(catlin_model):
 
     Asserted on the ROOM the check reports rather than on an overlap it no longer prints:
     every width left is positive, and a crossing pair contributes none of them."""
-    west = next(f for f in _findings(catlin_model, "mep.duct_joist_bay_occupancy",
-                                     Tier.STRUCTURAL)
+    west = next(f for f in findings_of(catlin_model, "mep.duct_joist_bay_occupancy")
                 if f.element_tags == ("FS-S-WEST",))
     rooms = [chunk.split('" of ')[0].split()[-1]
              for chunk in west.message.split(" has ")[1:]]
@@ -235,7 +227,7 @@ def test_a_bay_the_pair_cannot_fit_fails(catlin_model):
                 if d.tag in {"DU-M-ERV-R-STUDY", "DU-M-ERV-R-LAUNDRY"} else d
                 for d in catlin_model.ducts)
     model = catlin_model.__class__(**{**catlin_model.__dict__, "ducts": fat})
-    west = next(f for f in _findings(model, "mep.duct_joist_bay_occupancy", Tier.STRUCTURAL)
+    west = next(f for f in findings_of(model, "mep.duct_joist_bay_occupancy")
                 if f.element_tags == ("FS-S-WEST",))
     assert west.result.value == "fail", west.message
 

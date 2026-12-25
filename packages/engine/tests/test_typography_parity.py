@@ -9,41 +9,22 @@ sync by comment.
 The TypeScript copy is gone: ``detailTypography.ts`` now imports
 ``ui/src/generated/vocabulary.json`` (generated from ``emit/draw/typography.py`` by
 ``emit/vocabulary_manifest.py``) for its eight sizing constants, so a value can no longer
-drift or be invented independently on the TypeScript side. What remains possible is the
-checked-in JSON going stale relative to ``typography.py``, which
-``test_the_checked_in_manifest_matches_a_fresh_build`` below catches.
+drift or be invented independently on the TypeScript side. A stale checked-in copy is
+``test_vocabulary_manifest.py``'s.
 
-The two tests below that are about *logic*, not data — ``modelInPerPt``/
+The two tests below are about *logic*, not data — ``modelInPerPt``/
 ``paperInPerModelIn``/``wrapColumnsFor`` are hand-written once per language on purpose — are
 untouched.
 """
 
 from __future__ import annotations
 
-import json
-
 import pytest
 from _helpers import REPO_ROOT
 
 from typehaus.emit.draw import typography
-from typehaus.emit.vocabulary_manifest import build_vocabulary_manifest
 
 TS = REPO_ROOT / "ui" / "src" / "components" / "detailTypography.ts"
-VOCABULARY_JSON = REPO_ROOT / "ui" / "src" / "generated" / "vocabulary.json"
-
-
-def test_the_checked_in_manifest_matches_a_fresh_build():
-    """ui/src/generated/vocabulary.json is checked into git and is what
-    ui/src/components/detailTypography.ts actually imports for its eight sizing constants —
-    there is no longer a second, independently authored TypeScript copy to compare against.
-    Regenerate the manifest in memory and diff it against the file on disk, to catch the
-    checked-in copy going stale relative to ``emit/draw/typography.py``."""
-    fresh = build_vocabulary_manifest()["typography"]
-    checked_in = json.loads(VOCABULARY_JSON.read_text())["typography"]
-    assert fresh == checked_in, (
-        "ui/src/generated/vocabulary.json is stale — regenerate it "
-        "(typehaus.emit.vocabulary_manifest.write_vocabulary_manifest) after this change to "
-        "emit/draw/typography.py")
 
 
 def test_the_conversions_agree_line_for_line():

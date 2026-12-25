@@ -2,9 +2,7 @@
 
 ``solidMaterials.ts`` imports ``ui/src/generated/vocabulary.json`` (generated from
 ``SOLID_CATEGORY_TRADE`` by ``emit/vocabulary_manifest.py``), so nothing on the TypeScript
-side can disagree with the table. What remains possible is the checked-in JSON going stale
-relative to ``SOLID_CATEGORY_TRADE``, which ``test_the_checked_in_manifest_matches_a_fresh_build``
-below catches.
+side can disagree with the table. A stale checked-in copy is ``test_vocabulary_manifest.py``'s.
 
 The bug this guards against: every ``ResolvedSolid`` handed to the ``concrete`` trade
 whatever its category, which files standalone ``Beam``/``Post`` solids away from the studs
@@ -15,11 +13,6 @@ Plumbing.
 
 from __future__ import annotations
 
-import json
-
-import pytest
-from _helpers import REPO_ROOT
-
 from typehaus.emit.trade_rules import solid_trades
 from typehaus.emit.trades import (
     DRAINAGE_CATEGORIES,
@@ -28,10 +21,7 @@ from typehaus.emit.trades import (
     TRADES,
     solid_trade,
 )
-from typehaus.emit.vocabulary_manifest import build_vocabulary_manifest
 from typehaus.resolve.assembly_material import solid_material_ref
-
-VOCABULARY_JSON = REPO_ROOT / "ui" / "src" / "generated" / "vocabulary.json"
 
 # Categories that ride the fallback on purpose, so "unclassified" stays a meaningful signal.
 # Keep the reasons in emit/trades.py, next to the table. Currently empty — what is left on
@@ -39,34 +29,10 @@ VOCABULARY_JSON = REPO_ROOT / "ui" / "src" / "generated" / "vocabulary.json"
 DELIBERATELY_UNCLASSIFIED: set[str] = set()
 
 
-@pytest.fixture(scope="module")
-def catlin_solid_categories(catlin_model_ro) -> set[str]:
-    return {solid.category.lower() for solid in catlin_model_ro.solids}
-
-
 def test_every_trade_in_the_table_is_one_the_ui_honours() -> None:
     unknown = sorted(set(SOLID_CATEGORY_TRADE.values()) - TRADES)
     assert not unknown, f"SOLID_CATEGORY_TRADE names trades the UI has no group for: {unknown}"
     assert FALLBACK_TRADE in TRADES
-
-
-def test_the_checked_in_manifest_matches_a_fresh_build() -> None:
-    """ui/src/generated/vocabulary.json is checked into git and is what
-    ui/src/three/solidMaterials.ts actually imports for ``SOLID_CATEGORY_TRADE`` — there is
-    no longer a second, independently authored TypeScript table to compare against.
-    Regenerate the manifest in memory and diff it against the file on disk, to catch the
-    checked-in copy going stale relative to ``SOLID_CATEGORY_TRADE``."""
-    fresh = build_vocabulary_manifest()
-    checked_in = json.loads(VOCABULARY_JSON.read_text())
-    for key in ("solidTrades", "solidTradeSets", "solidTradeFallback", "trades",
-                "tradeLabels", "tradeGroups", "layerFunctions", "layerFunctionTrades",
-                "canvasDomainTrades", "recordFamilyTrades", "solidCategoryLabels",
-                "metallicSolidCategories", "roofSkinMemberCategories"):
-        assert fresh[key] == checked_in[key], key
-    assert fresh["solidTrades"] == checked_in["solidTrades"], (
-        "ui/src/generated/vocabulary.json is stale — regenerate it "
-        "(typehaus.emit.vocabulary_manifest.write_vocabulary_manifest) after this change to "
-        "emit/trades.py")
 
 
 def test_every_emitted_solid_category_is_classified(catlin_solid_categories) -> None:

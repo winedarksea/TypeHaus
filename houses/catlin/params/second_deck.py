@@ -105,7 +105,7 @@ _JOIST_BEARING = inch(2.0)
 
 # The main floor's ceiling below both halves — 5/8" gypsum board, room side (and only
 # layer). The living room's resilient channel (``CR-LIVING-CEIL-RC`` in
-# ``plan/assemblies.py``) still bills separately as a ``ConstructionRule`` return.
+# ``plan/assemblies/``) still bills separately as a ``ConstructionRule`` return.
 _CEILING_GWB = (Layer(name="gwb-ceil", material_ref="gwb", thickness=inch(0.625),
                       function=LayerFunction.FINISH),)
 _CENTRE_X = ft(18)

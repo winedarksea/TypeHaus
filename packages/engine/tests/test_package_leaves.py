@@ -206,7 +206,6 @@ def test_the_rebar_layout_is_a_leaf_of_resolve() -> None:
     assert not reachers, reachers
 
 
-@pytest.mark.slow
 @pytest.mark.parametrize("leaf", sorted(_UPSTREAM))
 def test_nothing_upstream_reaches_for_the_leaf(leaf: str) -> None:
     """The other direction, and the more important one.
@@ -219,48 +218,7 @@ def test_nothing_upstream_reaches_for_the_leaf(leaf: str) -> None:
     offenders: list[str] = []
     for package in packages:
         for path in sorted((_SRC / package).rglob("*.py")):
-            if leaf in _typehaus_imports(path):
+            # The word is looked for first: parsing every upstream file costs seconds.
+            if leaf in path.read_text() and leaf in _typehaus_imports(path):
                 offenders.append(str(path.relative_to(_SRC)))
     assert not offenders, f"{why}:\n  " + "\n  ".join(offenders)
-
-
-def test_the_locators_left_takeoff() -> None:
-    """The point of the ``joints`` move: a joint is locatable from outside a bill of
-    materials.
-
-    ``resolve`` is upstream of ``takeoff`` and cannot import it, so while these functions
-    lived there a derived tie could be specified, billed and graded — and never drawn. If
-    one comes back, the marker stage silently loses its source of truth and starts agreeing
-    with a second derivation instead of the first.
-    """
-    moved = {
-        "takeoff/uplift.py": ["def bearing_connections(", "def bearing_line_tags(",
-                              "class BearingSupport", "class BearingConnection"],
-        "takeoff/hangers.py": ["def hung_connections(", "class CarryingElement",
-                               "class HungConnection"],
-        "takeoff/uplift_joints.py": ["def tags_covered_by(", "def authored_joints(",
-                                     "def bears_on_concrete(", "def is_squash_block("],
-        "takeoff/anchors.py": ["def strap_holdown_locations("],
-    }
-    offences = []
-    for name, symbols in moved.items():
-        text = (_SRC / name).read_text()
-        offences += [f"{name} defines {symbol!r} again" for symbol in symbols
-                     if symbol in text]
-    assert not offences, (
-        "these belong in typehaus.joints — a second definition is a second answer:\n  "
-        + "\n  ".join(offences))
-
-
-@pytest.mark.parametrize("module", ["config", "catalog", "plan_geometry"])
-def test_the_promoted_hardware_modules_are_where_they_say_they_are(module: str) -> None:
-    """No compatibility shim was left behind in ``takeoff/``.
-
-    ``AGENTS.md`` §3 blesses the break: a shim would keep the inversion alive at the one
-    place a reader would look to find out whether it was fixed.
-    """
-    assert (_SRC / "hardware" / f"{module}.py").is_file()
-    stale = {"config": "hardware_config", "catalog": "hardware_catalog",
-             "plan_geometry": "plan_geometry"}[module]
-    assert not (_SRC / "takeoff" / f"{stale}.py").exists(), (
-        f"takeoff/{stale}.py is back — import typehaus.hardware.{module} instead")

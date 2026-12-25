@@ -175,7 +175,7 @@ def test_two_decks_at_one_elevation_stay_one_ceiling(catlin_model) -> None:
 
     `RM-M-LIVING` spans both halves of the second floor's truss/I-joist split and
     `RM-B-WORKSHOP` both of the west basement's joisted bays. Both pairs are the same depth
-    carrying the same board, deliberately (`houses/catlin/CLAUDE.md`), so neither room
+    carrying the same board, deliberately, so neither room
     steps: every piece hangs at one elevation with one stack.
 
 Neither room keeps a single unsuffixed piece any more, and for the same reason in both

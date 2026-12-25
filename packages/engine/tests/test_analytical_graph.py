@@ -19,7 +19,7 @@ from __future__ import annotations
 import dataclasses
 
 import pytest
-from _helpers import CATLIN
+from _helpers import catlin_engineering_load
 
 from typehaus.analytical.build import build_analytical_model
 from typehaus.analytical.graph import NODE_SNAP_M, Fixity, LoadCaseKind
@@ -29,9 +29,7 @@ from typehaus.engineering.pier_basis import cast_piers
 
 @pytest.fixture(scope="module")
 def catlin_engineering():
-    from typehaus.cli.engineering_load import load_engineering
-
-    return load_engineering(CATLIN)
+    return catlin_engineering_load()
 
 
 @pytest.fixture(scope="module")

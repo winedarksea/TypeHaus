@@ -281,6 +281,14 @@ def test_the_front_matter_is_complete(package):
         "only thing on the cover that says which model this is a calculation for"
 
 
+def test_every_front_matter_file_has_a_page_prefix(package):
+    """A file the PDF's section list does not know would land in the item series."""
+    from typehaus.takeoff.calc_pdf import SECTIONS as PDF_SECTIONS
+
+    front = {name for name in package if "/" not in name} - {"README.md"}
+    assert front == {name for name, _, _ in PDF_SECTIONS}
+
+
 def test_every_sheet_carries_all_nine_sections(package):
     for name, text in package.items():
         if not is_member_sheet(name):

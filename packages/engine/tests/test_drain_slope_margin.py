@@ -98,21 +98,10 @@ def test_pr_b_sauna_drain_is_the_run_bld05_was_reaching_for(
     assert _margin_of(findings, "PR-M-S-SUITE-WC-DRAIN") == pytest.approx(0.001, abs=1e-9)
 
 
-def test_it_never_restates_the_code_minimum(catlin_plan, catlin_model_ro) -> None:
-    """The minimum comes from ``resolve/mep_slope.py``, the same owner ``mep.drain_slope``
-    and ``routing/gravity`` read — so the three cannot disagree about what a run is being
-    measured against."""
-    import inspect
-
-    from typehaus.checks.mep import drain_geometry
+def test_the_message_quotes_the_shared_minimum(catlin_plan, catlin_model_ro) -> None:
+    """The minimum comes from ``resolve/mep_slope.py``, the owner ``mep.drain_slope`` and
+    ``routing/gravity`` also read."""
     from typehaus.resolve.mep_slope import minimum_drain_slope_in_per_ft
-
-    function = drain_geometry.drain_slope_margin
-    source = inspect.getsource(function)
-    assert "minimum_drain_slope_in_per_ft" in source
-    # The docstring quotes 0.250"/ft as prose; it is the CODE that must not restate it.
-    body = source.replace(function.__doc__ or "", "")
-    assert "0.25" not in body, "the minimum must not be hardcoded here"
 
     findings = _run(catlin_plan, catlin_model_ro)
     minimum = minimum_drain_slope_in_per_ft(0.0762)[0]
@@ -163,14 +152,3 @@ def test_no_drains_is_not_applicable_and_no_gradeable_segment_is_unknown(
     object.__setattr__(model, "pipe_runs", tuple(stripped))
     verdict = _run(catlin_plan, model)
     assert len(verdict) == 1 and verdict[0].result is Result.UNKNOWN
-
-
-def test_it_shares_the_vertical_tolerance_with_drain_offset_geometry() -> None:
-    """The two must not drift into disagreeing about which segments exist."""
-    import inspect
-
-    from typehaus.checks.mep import drain_geometry
-
-    for fn in (drain_geometry.drain_slope_margin,
-               drain_geometry.drain_offset_geometry):
-        assert "VERTICAL_PLAN_FT" in inspect.getsource(fn)

@@ -10,23 +10,15 @@ neutral grey fallback.
 The second table is gone. ``members.ts`` now imports ``ui/src/generated/vocabulary.json`` —
 generated from ``_PALETTE`` by ``emit/vocabulary_manifest.py`` — directly, so a TypeScript
 table with its own typo or its own stale entry is no longer a thing that can exist. What is
-still possible is the checked-in JSON going stale relative to ``_PALETTE`` because nobody
-regenerated it; that is what ``test_the_checked_in_manifest_matches_a_fresh_build`` below
-catches, by rebuilding the manifest in memory and diffing it against the file on disk, rather
-than trusting either language's copy.
+still possible is the checked-in JSON going stale (``test_vocabulary_manifest.py``); here,
+every emitted member category has a colour.
 """
 
 from __future__ import annotations
 
-import json
-
 import pytest
 
 from typehaus.emit.gltf.emitter import _PALETTE
-from typehaus.emit.vocabulary_manifest import build_vocabulary_manifest
-from _helpers import REPO_ROOT
-
-VOCABULARY_JSON = REPO_ROOT / "ui" / "src" / "generated" / "vocabulary.json"
 
 
 @pytest.fixture(scope="module")
@@ -43,17 +35,3 @@ def test_every_emitted_member_category_has_an_engine_color(catlin_member_categor
     missing = sorted(c for c in catlin_member_categories
                      if c not in _PALETTE)
     assert not missing, f"_PALETTE (emit/gltf/palette.py) has no entry for: {missing}"
-
-
-def test_the_checked_in_manifest_matches_a_fresh_build() -> None:
-    """ui/src/generated/vocabulary.json is checked into git and is what
-    ui/src/three/members.ts actually imports — there is no longer a second, independently
-    authored TypeScript table to compare against. The only remaining drift is the checked-in
-    copy going stale relative to ``_PALETTE``, so regenerate the manifest in memory and diff
-    it against the file on disk rather than trusting either side."""
-    fresh = build_vocabulary_manifest()["memberColors"]
-    checked_in = json.loads(VOCABULARY_JSON.read_text())["memberColors"]
-    assert fresh == checked_in, (
-        "ui/src/generated/vocabulary.json is stale — regenerate it "
-        "(typehaus.emit.vocabulary_manifest.write_vocabulary_manifest) after this change to "
-        "emit/gltf/palette.py")

@@ -317,7 +317,7 @@ _CAPPED = dict(bottom_elevation=_CAPPED_BASE)
 # y -10'-6" closing the U against the court walls, retaining terrace fill to the south with the
 # balcony underside to the north, so layer 0 on them would land in the FILL. The reasoning, the
 # layer-0 face table and the substrate risk are all on `RETAINING_BLOCK_12_WASHED` in
-# plan/assemblies.py — read it before moving any of these five nodes.
+# plan/assemblies/site_hardscape.py — read it before moving any of these five nodes.
 #
 # Of the three, the SOUTH leg does most of the work: 28' of face pointing south over the yard,
 # where the east and west legs each catch half a day. All three are in scope; that is the order
