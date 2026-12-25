@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import vocabulary from "../generated/vocabulary.json";
 import type {
   Plumbing, PlumbingCastInRow, PlumbingCleanoutRow, PlumbingFittingRow, PlumbingFixtureRow, PlumbingPipeGroup,
   PlumbingRiserRun, PlumbingRunLoadRow,
@@ -15,20 +16,15 @@ import {
 // mep.pipe_sizing grades with — the reader and the finding cannot drift apart. Nothing is
 // recomputed here beyond a projection; a value the engine did not author reads "—".
 
-// Riser-diagram colors, mirroring the engine's per-system pipe solids
-// (emit/gltf/palette.py pipe_* and three/solidMaterials.ts — change one, change all).
-const SYSTEM_COLOR: Record<string, string> = {
-  drain: "#333338",
-  vent: "#8f8f88",
-  water_hot: "#cc4038",
-  water_cold: "#3366bf",
-  gas: "#d9bf33",
-  radon: "#8c9499",
-  sump_discharge: "#e6e6e0",
-  refrigerant: "#1f1f21",
-  flue: "#ebebe6",
-  combustion_air: "#dbe0e6",
-};
+// Riser colours are the 3D pipe solids' (generated from emit/gltf/palette.py), but for the
+// vent: 3D's near-white would vanish on a light page.
+const RISER_OVERRIDE: Record<string, string> = { vent: "#8f8f88" };
+
+function systemColor(system: string): string {
+  const rgb = (vocabulary.solidColors as Record<string, number>)[`pipe_${system}`];
+  return RISER_OVERRIDE[system]
+    ?? (rgb === undefined ? "#888" : `#${rgb.toString(16).padStart(6, "0")}`);
+}
 const SYSTEM_LABEL: Record<string, string> = {
   drain: "drain",
   vent: "vent",
@@ -110,7 +106,7 @@ function RiserSvg({ runs, onZoom, index }: {
       aria-label="Isometric plumbing riser diagram"
     >
       {projected.map(({ run, points, hasZ }) => {
-        const color = SYSTEM_COLOR[run.system] ?? "#888";
+        const color = systemColor(run.system);
         const d = points.map(([sx, sy], i) => `${i === 0 ? "M" : "L"}${sx.toFixed(3)},${sy.toFixed(3)}`).join(" ");
         const dim = hover !== null && hover !== run.tag;
         return (
@@ -215,8 +211,8 @@ export function PlumbingView() {
           <RiserSvg runs={riser} onZoom={jump} index={index} />
           <div className="reader-tag-cloud" aria-label="Riser legend">
             {systems.map((system) => (
-              <span key={system} className="reader-chip" style={{ borderColor: SYSTEM_COLOR[system] ?? "#888" }}>
-                <span style={{ color: SYSTEM_COLOR[system] ?? "#888" }}>●</span>{" "}
+              <span key={system} className="reader-chip" style={{ borderColor: systemColor(system) }}>
+                <span style={{ color: systemColor(system) }}>●</span>{" "}
                 {SYSTEM_LABEL[system] ?? system}
               </span>
             ))}
