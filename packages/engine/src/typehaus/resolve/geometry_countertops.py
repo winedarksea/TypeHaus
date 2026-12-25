@@ -1,9 +1,8 @@
 """Countertop slab prisms shared by the viewer (model.json), the GLB and the IFC.
 
-A slab is drawn in its own material. Explicit fixture cutouts replace a sink base's
-schematic centred counter and a seam-bonded vanity's deck; other basin hosts keep their own
-cut-out counter and the slab leaves their footprints clear. Every emitter consumes the same
-rings and holes.
+A slab is drawn in its own material. An explicit fixture cutout replaces a sink
+base's or a vanity's own counter; a basin host without one keeps its counter, and the slab
+leaves its footprint clear. Every emitter consumes the same rings and holes.
 """
 
 from __future__ import annotations
@@ -15,7 +14,6 @@ from shapely.geometry import Point, Polygon
 from typehaus.model.placeable_symbols.registry import symbol_row
 from typehaus.model.placeable_symbols.symbol_classes import stated_or_drawn
 from typehaus.model.symbol_lookup import model_symbol_for
-from typehaus.model.types import FurnitureType
 from typehaus.resolve.fillet import filleted_ring
 from typehaus.resolve.geometry_ir import GPrism
 from typehaus.resolve.model import ResolvedCountertop, ResolvedModel
@@ -44,14 +42,10 @@ def slab_hosts(model: ResolvedModel) -> dict[str, str]:
 
 
 def _keeps_own_counter(obj: Any, top: ResolvedCountertop, types: dict[str, Any]) -> bool:
-    product_type = types.get(obj.type_ref or "")
-    if not stated_or_drawn(product_type, "cuts_own_counter"):
+    """A counter cut round its own bowl stays, unless ``top`` declares an opening over it."""
+    if not stated_or_drawn(types.get(obj.type_ref or ""), "cuts_own_counter"):
         return False
-    # A placed opening hands the counter to the slab, where the deck's height is known: a
-    # cabinet's is its top, a basin's runs on to the spout unless its deck is stated.
-    if isinstance(product_type, FurnitureType) or counter_deck_m(product_type) is not None:
-        return not any(Polygon(ring).intersects(Polygon(obj.footprint)) for ring in top.cutouts)
-    return True
+    return not any(Polygon(ring).intersects(Polygon(obj.footprint)) for ring in top.cutouts)
 
 
 def counter_deck_m(product_type: Any) -> float | None:
