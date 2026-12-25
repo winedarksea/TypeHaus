@@ -9,7 +9,7 @@ bay, two bays less the broken stud, that again less a jack each side — because
 wide breaks more than one stud line and wants a wider header than the prescriptive table gives.
 A door is chosen by what has to pass through it. Run catlin's doors through the ladder and it
 reports ``D-B-PLAY``, ``D-B-SUNKEN`` and ``D-G-OVERHEAD`` (192",
-with a named engineered header) as exceeding a 30" limit: three FAILs the house must not act on,
+with a named engineered header) as exceeding a 30" limit: three findings nobody should act on,
 because narrowing a garage door to fit a stud module is not a thing anyone does.
 
 So this grades **position only**, and it grades it on one criterion: does the opening interrupt
@@ -20,28 +20,25 @@ narrower than the window check's test (which also fires on ``offset_from_ideal``
 a window's position is a facade decision with a right answer, and a door's is a circulation
 decision with a budget.
 
-The tier is STRUCTURAL and the severity WARN — advisory, matching the window check. **Not
-CODE**: no IRC section requires an opening to land on a stud module, so there is no citation to
-hang a ``PermitItemSpec`` on and nothing for ``tests/test_permit_coverage.py`` to demand.
+ADVISORY, like the window check: no IRC section requires an opening to land on a stud module,
+and one that misses costs a stud. So a miss is a recommendation, in three cases:
 
-Tri-state, and the third state is what makes it usable:
-
-* a legal station exists   -> **FAIL**, naming the nearest one in inches along the wall.
+* a legal station exists   -> it names the nearest one in inches along the wall.
 * every one would leave a braced panel beside the door under its R602.10.5 minimum, or no room
   for the studs between two openings -> **PASS**, saying which panel holds it.
-* none does                -> **UNKNOWN**, saying so and naming the three remedies.
+* none does                -> it says so and names the three remedies.
 
-The second case is not a technicality. Several catlin openings are in it — ``D-M-ENTRY`` (36" in a
+The last case is not a technicality. Several catlin openings are in it — ``D-M-ENTRY`` (36" in a
 48" wall), ``D-S-NCLOSET``, ``D-S-STUDY2`` — and
 for every one of them the answer "shift the RO" is wrong. The wall is too short to hold that
 leaf on the module with a jamb pack at each end, and the fix is the start node, the layout
-origin, or a narrower leaf. A check that said FAIL there would be sending somebody to look for
-a position that does not exist.
+origin, or a narrower leaf. Naming a station there would send somebody to look for a position
+that does not exist.
 """
 
 from __future__ import annotations
 
-from typehaus.checks._authoring import not_applicable, passed, unknown
+from typehaus.checks._authoring import not_applicable, passed, recommendation
 from typehaus.checks._authoring import structural_advisory as _advisory
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.checks.structural._stud_grid import (
@@ -94,7 +91,7 @@ def _barred(model, wall, opening, stations: list[float], pack_m: float) -> dict[
     return out
 
 
-@check(Tier.STRUCTURAL, _CID)
+@check(Tier.ADVISORY, _CID)
 def door_framing_module(ctx: CheckContext) -> list[Finding]:
     """Keep doors on their host wall's framing module, or say why one cannot be."""
     from typehaus.resolve.framing.stud_module import opening_stud_module
@@ -159,7 +156,7 @@ def door_framing_module(ctx: CheckContext) -> list[Finding]:
             where = (f"{wall.tag} lays out from layout line {origin} and reaches the module "
                      f"{phase / _IN_M:.1f}\" along itself")
         if station is None:
-            out.append(unknown(
+            out.append(recommendation(
                 _CID,
                 f"door {opening.tag} is off {wall.tag}'s stud module and cuts {cost} stud(s) "
                 f"more than it needs to, and NO position on this wall fixes it: at "
@@ -174,17 +171,17 @@ def door_framing_module(ctx: CheckContext) -> list[Finding]:
             ))
             continue
         delta = (station - opening.center_along_m) / _IN_M
-        out.append(_advisory(
+        out.append(recommendation(
             _CID,
             f"door {opening.tag} is {abs(delta):.1f}\" off {wall.tag}'s stud module and cuts "
             f"{module.interrupted} stud(s) where {module.minimum_interrupted} would do; "
             f"{where}",
-            (opening.tag, wall.tag), Result.FAIL,
-            fix_hint=(f"move its centre {delta:+.1f}\" to {station / _IN_M:.0f}\" along the "
-                      f"wall — that is a legal station, and the nearest one. Remember the "
-                      f"`from_node` offset is to the opening's near EDGE, so it becomes "
-                      f"{(station - opening.width_m / 2) / _IN_M:.2f}\" (centre {centre_in:.1f}"
-                      f"\" -> {station / _IN_M:.1f}\")"),
+            (opening.tag, wall.tag),
+            fix=(f"move its centre {delta:+.1f}\" to {station / _IN_M:.0f}\" along the "
+                 f"wall — that is a legal station, and the nearest one. Remember the "
+                 f"`from_node` offset is to the opening's near EDGE, so it becomes "
+                 f"{(station - opening.width_m / 2) / _IN_M:.2f}\" (centre {centre_in:.1f}"
+                 f"\" -> {station / _IN_M:.1f}\")"),
         ))
     if out:
         return out

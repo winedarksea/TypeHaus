@@ -5,12 +5,13 @@ The grid arithmetic itself lives in ``_stud_grid.py``, shared with
 :func:`_ro_caps`, the ladder that says how wide a rough opening may be before it breaks more
 than one stud. That ladder must not be shared — see the note at the top of ``door_module.py``
 for the four catlin doors it would falsely accuse.
+
+ADVISORY: the ladder and the module are the house's ``[framing]`` preferences, not code.
 """
 
 from __future__ import annotations
 
-from typehaus.checks._authoring import not_applicable, passed
-from typehaus.checks._authoring import structural_advisory as _advisory
+from typehaus.checks._authoring import not_applicable, passed, recommendation
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.checks.structural._stud_grid import (
     module_origin,
@@ -18,7 +19,7 @@ from typehaus.checks.structural._stud_grid import (
     structure_framing,
     wall_module,
 )
-from typehaus.findings import Finding, Result
+from typehaus.findings import Finding
 from typehaus.model.enums import StructuralRole
 
 
@@ -54,7 +55,7 @@ def _ro_caps(rules, module_in: float, stud_in: float) -> tuple[float, float, flo
     return shifted[0], shifted[1], shifted[2]
 
 
-@check(Tier.STRUCTURAL, "structural.window_framing_module")
+@check(Tier.ADVISORY, "structural.window_framing_module")
 def window_framing_module(ctx: CheckContext) -> list[Finding]:
     """Keep small openings and one-stud breaks on their host wall's framing module.
 
@@ -108,11 +109,11 @@ def window_framing_module(ctx: CheckContext) -> list[Finding]:
         break_note = module.describe()
         maximum = (bearing_in if role is StructuralRole.BEARING else nonbearing_in)
         if width_in > maximum + 1e-6:
-            out.append(_advisory(
+            out.append(recommendation(
                 "structural.window_framing_module",
                 f"window {opening.tag} RO {width_in:g}\" exceeds the {maximum:g}\" "
-                f"{role.value} framing limit ({break_note})", (opening.tag,), Result.FAIL,
-                fix_hint=(
+                f"{role.value} framing limit ({break_note})", (opening.tag,),
+                fix=(
                     f"keep RO <= {maximum:g}\" so the opening breaks ONE stud line on the "
                     f"{module_in:.0f}\" module this wall is framed on. The bearing cap is "
                     f"just the nonbearing one ({nonbearing_in:.0f}\") less a jack each "
@@ -145,15 +146,15 @@ def window_framing_module(ctx: CheckContext) -> list[Finding]:
                          f"and reaches the module {residue:.1f}\" along itself")
                 hint_tail = ("The grid here is the LINE's, shared with every wall on it, so "
                              "moving this segment's node moves nothing — shift the RO")
-            out.append(_advisory(
+            out.append(recommendation(
                 "structural.window_framing_module",
                 f"window {opening.tag} is {module.offset_from_ideal_m / 0.0254:.1f}\" off "
                 f"its {module.ideal_label} and {break_note}; {where}, so the legal "
                 f"stations along it are {residue:.1f}\" + n\u00d7{module_in:.0f}\"",
-                (opening.tag,), Result.FAIL,
-                fix_hint=(f"shift the RO centre onto its {module.ideal_label} so it "
-                          f"interrupts {module.minimum_interrupted} stud(s)"
-                          f"{header_free_hint}. {hint_tail}"),
+                (opening.tag,),
+                fix=(f"shift the RO centre onto its {module.ideal_label} so it "
+                     f"interrupts {module.minimum_interrupted} stud(s)"
+                     f"{header_free_hint}. {hint_tail}"),
             ))
     if out:
         return out
