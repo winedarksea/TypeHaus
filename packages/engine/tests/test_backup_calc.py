@@ -67,6 +67,18 @@ def test_the_small_house_figures_match_the_hand_arithmetic(house_summary):
     assert house_summary["verdict"].startswith("a strong December day")
 
 
+def test_the_darkness_bridge_is_a_day_and_the_longest_night_of_always_on(house_summary):
+    """At 44.9 N the solstice night is 15.22 h, so 39.22 h x 227.8 W = 8.93 kWh of 9.0."""
+    bridge = house_summary["darkness_bridge"]
+    assert bridge["longest_night_h"] == pytest.approx(15.22, abs=0.01)
+    assert bridge["bridge_hours"] == pytest.approx(39.22, abs=0.01)
+    assert bridge["required_kwh"] == pytest.approx(8.93, abs=0.01)
+    assert bridge["bridges"] is True
+    short = backup_runtime_summary(
+        backup_house(types=retyped("EQ-T-BATT", storage_kwh=9.0)), _yields())
+    assert short["darkness_bridge"]["bridges"] is False  # 8.1 kWh usable
+
+
 # --- the invariant: unknown, never zero -----------------------------------------------
 
 def test_a_circuit_without_a_duty_cycle_is_an_unknown_contributor(house_summary):
