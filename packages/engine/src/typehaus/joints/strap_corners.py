@@ -9,9 +9,9 @@ from __future__ import annotations
 
 import math
 
+from typehaus.hardware.connector_dimensions import EMBEDDED_STRAPS
 from typehaus.joints.model import axis_of
 from typehaus.quantities import M_PER_IN
-from typehaus.resolve.connector_geometry.ties import EMBEDDED_STRAPS
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.sill_bearing import stud_band
 

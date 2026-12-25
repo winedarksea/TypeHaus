@@ -98,7 +98,7 @@ def resolve_accessories(model: ResolvedModel) -> list[Finding]:
                     findings.extend(resolve_roof_seam_clamp(model, el, storey.tag))
                     continue
                 if el.roof_mount is not None:
-                    from typehaus.resolve.connector_geometry.ties import STRAPS
+                    from typehaus.hardware.connector_dimensions import STRAPS
 
                     roof = next((r for r in model.roofs if r.tag == el.roof_mount), None)
                     dimensions = STRAPS.get(el.size.upper().removesuffix("Z"))

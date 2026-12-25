@@ -7,115 +7,25 @@ top; cap z=0 is beam soffit; angle z=0/y=0 are the two inner bearing faces. See
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-
+from typehaus.hardware.connector_dimensions import (
+    ADJUSTABLE_BASE_DIMENSIONS,
+    ADJUSTABLE_CAP_DIMENSIONS,
+    COLUMN_BASE_DIMENSIONS,
+    COLUMN_CAP_DIMENSIONS,
+    END_CAP_DIMENSIONS,
+    HEAVY_ANGLES,
+    POST_CAP_DIMENSIONS,
+    STEEL_GAUGE_THICKNESS_IN,
+    AdjustableBaseDimensions,
+    AdjustableCapDimensions,
+    ColumnCapDimensions,
+    HeavyAngleDimensions,
+)
 from typehaus.resolve.connector_geometry.mesh import box_mesh, combine_meshes, plate_mesh
 from typehaus.resolve.geometry_ir import GMesh
 
-# Nominal sheet steel, before coating. Gauge minima in code reports are manufacturing
-# tolerances, not the intended thickness for a visual model.
-STEEL_GAUGE_THICKNESS_IN = {3: 0.2391, 7: 0.1793, 10: 0.1345, 12: 0.1046, 16: 0.0598, 18: 0.0478}
 POST_STANDOFF_IN = 1.0
 SIMPLIFIED_CORNER_CLIP_IN = 0.125
-
-
-@dataclass(frozen=True)
-class AdjustableBaseDimensions:
-    clear_width_in: float
-    length_in: float
-    height_in: float
-    standoff_gauge: int
-    strap_gauge: int
-
-
-# Simpson C-C-2026 pp. 76–77: W/L/H and separate Base/Strap gauge columns.
-ADJUSTABLE_BASE_DIMENSIONS = {
-    "ABU44": AdjustableBaseDimensions(3.5625, 3.0, 5.5, 16, 12),
-    "ABU44R": AdjustableBaseDimensions(4.0625, 3.0, 5.25, 16, 12),
-    "ABU66": AdjustableBaseDimensions(5.5, 5.0, 6.0625, 12, 10),
-    "ABU66R": AdjustableBaseDimensions(6.0625, 5.0, 5.8125, 12, 10),
-}
-
-
-@dataclass(frozen=True)
-class ColumnBaseDimensions:
-    clear_width_in: float
-    seat_length_in: float
-    strap_width_in: float
-    height_in: float
-    embedment_in: float
-    standoff_gauge: int = 12
-    strap_gauge: int = 10
-
-
-# CBSTQ66Z-SDS2: C-C-2026 p. 85 (W1/W2 5-1/2, 10 ga x 3 straps, H 8-3/4, D 6-7/8).
-COLUMN_BASE_DIMENSIONS = ColumnBaseDimensions(5.5, 5.5, 3.0, 8.75, 6.875)
-
-
-@dataclass(frozen=True)
-class ColumnCapDimensions:
-    beam_clear_width_in: float
-    post_clear_width_in: float
-    seat_length_in: float = 11.0
-    saddle_height_in: float = 7.0
-    post_strap_length_in: float = 8.5
-    post_strap_width_in: float = 2.5
-    gauge: int = 7
-
-
-# Simpson C-C-2026 pp. 98–99: W1 is the beam channel; W2 is the transverse post straps.
-COLUMN_CAP_DIMENSIONS = {
-    "CCQ44SDS2.5": ColumnCapDimensions(3.625, 3.625),
-    "CCQ46SDS2.5": ColumnCapDimensions(3.625, 5.5),
-    "CCQ66SDS2.5": ColumnCapDimensions(5.5, 5.5),
-    "CCQ4.625.50SDS": ColumnCapDimensions(4.625, 5.5),
-}
-
-
-@dataclass(frozen=True)
-class PostCapDimensions:
-    clear_width_in: float = 5.5
-    seat_length_in: float = 7.0
-    beam_leaf_height_in: float = 3.0
-    post_leaf_height_in: float = 1.625
-    post_leaf_width_in: float = 2.625
-    gauge: int = 16
-
-
-POST_CAP_DIMENSIONS = PostCapDimensions()  # C-C-2026 p. 97, PC6Z.
-
-
-@dataclass(frozen=True)
-class AdjustableCapDimensions:
-    nominal_post_width_in: float = 5.5
-    beam_leaf_length_in: float = 8.5
-    beam_leaf_height_in: float = 3.0
-    post_leaf_height_in: float = 2.5
-    post_return_in: float = 1.5
-    gauge: int = 18
-
-
-ADJUSTABLE_CAP_DIMENSIONS = AdjustableCapDimensions()  # C-C-2026 p. 94–95, AC6.
-END_CAP_DIMENSIONS = AdjustableCapDimensions(beam_leaf_length_in=6.5)  # ESR-2604 Table 3.
-
-
-@dataclass(frozen=True)
-class AngleDimensions:
-    length_in: float
-    horizontal_leg_in: float
-    vertical_leg_in: float
-    gauge: int
-
-
-# C-C-2026 pp. 313/315 (HL: C-C-2024 p. 303). L50's 5" is its longitudinal length, not
-# either leg width.
-ANGLE_DIMENSIONS = {
-    "L50": AngleDimensions(5.0, 2.375, 1.375, 16),
-    "HL33": AngleDimensions(2.5, 3.25, 3.25, 7),
-    "HL35": AngleDimensions(5.0, 3.25, 3.25, 7),
-    # C-C-2024 p. 303: 3 ga, 4-1/4" legs, 3" long.
-    "HL43": AngleDimensions(3.0, 4.25, 4.25, 3),
-}
 
 
 def _clipped_vertical_leaf(
@@ -265,7 +175,7 @@ def _adjustable_post_cap_mesh(
     return combine_meshes(*meshes)
 
 
-def _angle_mesh(dimensions: AngleDimensions) -> GMesh:
+def _angle_mesh(dimensions: HeavyAngleDimensions) -> GMesh:
     thickness = STEEL_GAUGE_THICKNESS_IN[dimensions.gauge]
     half_length = dimensions.length_in / 2.0
     return combine_meshes(
@@ -304,6 +214,6 @@ def base_cap_mesh(
             END_CAP_DIMENSIONS if end_cap else ADJUSTABLE_CAP_DIMENSIONS,
             end_cap=end_cap, member_width_in=member_width_in,
         )
-    if normalized in ANGLE_DIMENSIONS:
-        return _angle_mesh(ANGLE_DIMENSIONS[normalized])
+    if normalized in HEAVY_ANGLES:
+        return _angle_mesh(HEAVY_ANGLES[normalized])
     return None

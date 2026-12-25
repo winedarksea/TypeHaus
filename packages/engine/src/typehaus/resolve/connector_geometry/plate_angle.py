@@ -11,6 +11,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from typehaus.hardware.catalog import ROLE_SILL_TIE, ROLE_WALL_TOP_TIE
+from typehaus.hardware.connector_dimensions import FRAMING_ANGLES, STEEL_GAUGE_THICKNESS_IN
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.connector_geometry.mesh import box_mesh, combine_meshes, transform_mesh
 from typehaus.resolve.geometry_ir import GMesh
@@ -26,14 +27,12 @@ class PlateAngle:
 
 
 def plate_angle_dims(part: str) -> PlateAngle | None:
-    from typehaus.resolve.connector_geometry.ties import ANGLES, STEEL_THICKNESS_IN
-
     name = _ALIASES.get(part.strip().upper(), part.strip().upper())
     if name != "A35":
         return None
-    d = ANGLES[name]
+    d = FRAMING_ANGLES[name]
     return PlateAngle(d.leaf_width_in * M_PER_IN, d.height_in / 2.0 * M_PER_IN,
-                      STEEL_THICKNESS_IN[d.gauge] * M_PER_IN)
+                      STEEL_GAUGE_THICKNESS_IN[d.gauge] * M_PER_IN)
 
 
 def is_plate_angle(joint, part: str) -> bool:

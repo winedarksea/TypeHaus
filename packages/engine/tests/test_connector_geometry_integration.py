@@ -242,7 +242,8 @@ def test_embedded_strap_holdowns_are_cast_inside_a_core(catlin_model_ro):
     """Below the pour top every STHD vertex is in concrete, not EPS or past a wall end."""
     from shapely.geometry import Point, Polygon
 
-    from typehaus.resolve.connector_geometry.ties import EMBEDDED_STRAPS, strap_part
+    from typehaus.hardware.connector_dimensions import EMBEDDED_STRAPS
+    from typehaus.resolve.connector_geometry.ties import strap_part
 
     cores = [Polygon(layer.polygon).buffer(1e-6) for wall in catlin_model_ro.walls
              if wall.is_foundation for layer in wall.layers

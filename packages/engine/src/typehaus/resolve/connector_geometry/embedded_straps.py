@@ -14,6 +14,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from typehaus.hardware.connector_dimensions import EMBEDDED_STRAPS
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.geometry_ir import Vec2, Vec3
 
@@ -118,7 +119,7 @@ def strap_frame(index: ConnectorPlacementIndex, solid, part: str, references: Se
                 point: Vec2, z_m: float, x_axis: Vec3, y_axis: Vec3, derived: bool
                 ) -> tuple[Vec3, Vec3, float | None, float]:
     """An STHD's frame, recorded on ``model.embedded_straps``; unchanged with no core."""
-    from typehaus.resolve.connector_geometry.ties import EMBEDDED_STRAPS, SILHOUETTE, strap_part
+    from typehaus.resolve.connector_geometry.ties import SILHOUETTE, strap_part
 
     found = core_under(index, references, point, z_m, x_axis[:2], derived)
     if found is None:

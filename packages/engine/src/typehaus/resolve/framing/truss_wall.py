@@ -66,7 +66,9 @@ from typehaus.resolve.framing.furring import (
     framed_around,
     opening_margin,
 )
-from typehaus.resolve.framing.solver import continuation_roles
+from typehaus.resolve.framing.girt_jamb_backing import jamb_backing
+from typehaus.resolve.framing.girt_seams import SplitSeam, split_seams
+from typehaus.resolve.framing.solver import _structure_module_signature, continuation_roles
 from typehaus.resolve.framing.truss_common import (  # noqa: F401 - the package's public names
     BLOCK_CATEGORY,
     BUCK_CATEGORY,
@@ -107,10 +109,10 @@ from typehaus.resolve.model import (
     ResolvedWall,
 )
 
-#: What ``_girt_context`` hands back: ``wall_tag -> (layout line, continuation roles)``.
-#: Named because the pass threads it straight into ``frame_wall_girts``'s last two
-#: parameters and an unnamed nested callable type reads as noise at the call site.
-_GirtContext = Callable[[str], tuple[object | None, tuple[str | None, str | None]]]
+#: What ``_girt_context`` hands back:
+#: ``wall_tag -> (layout line, continuation roles, seams whose studs start again)``.
+_GirtContext = Callable[[str], tuple[object | None, tuple[str | None, str | None],
+                                     tuple[SplitSeam | None, SplitSeam | None]]]
 
 #: The package face. Everything a caller outside ``resolve/framing`` needs is importable from
 #: here whichever side of the truss_wall/truss_frame split it actually lives on, so the split
@@ -254,36 +256,40 @@ def _outrigger_layer_name(plan: PlanModel, assembly_tag: str | None) -> str | No
 
 
 def _girt_context(plan: PlanModel, model: ResolvedModel) -> _GirtContext:
-    """``wall_tag -> (layout line, continuation roles)`` for the girt bands, computed once.
+    """``wall_tag -> (layout line, continuation roles, split seams)`` for the girt bands.
 
-    A girt course runs THROUGH a collinear seam, and knowing which seams those are is a
-    whole-model reading (``solver.continuation_roles``) that would be wasteful to redo per
-    wall and wrong to skip: without it every tee in a facade puts a 3" notch in every course
+    A girt course runs THROUGH a collinear seam (``solver.continuation_roles``, read once
+    for the whole model): otherwise every tee in a facade puts a 3" notch in every course
     and doubles the block at the seam. The layout line comes along because the blocks land
-    on the STUD module, whose phase is a property of the line and not of the wall.
+    on the STUD module, phased from the line and not the wall. A seam is split where the
+    girts continue and the studs do not (they lay out from each wall's start).
     """
     from typehaus.resolve.layout_lines import lines_by_wall
 
     lines_for_wall = lines_by_wall(model.layout_lines)
     resolved_by_tag = {wall.tag: wall for wall in model.walls}
-    roles_by_layer: dict[str, dict[tuple[str, str], str]] = {}
+    by_layer: dict[str, tuple[dict[tuple[str, str], str], dict[tuple[str, str], SplitSeam]]] = {}
+    studs = continuation_roles(model, lambda tag: _structure_module_signature(
+        plan, resolved_by_tag.get(tag), lines_for_wall.get(tag)))
 
-    def roles_for(layer_name: str) -> dict[tuple[str, str], str]:
-        if layer_name not in roles_by_layer:
-            roles_by_layer[layer_name] = continuation_roles(
-                model, lambda tag: _furring_module_signature(
-                    plan, resolved_by_tag.get(tag), lines_for_wall.get(tag), layer_name))
-        return roles_by_layer[layer_name]
+    def reading(layer_name: str) -> tuple[dict[tuple[str, str], str],
+                                          dict[tuple[str, str], SplitSeam]]:
+        if layer_name not in by_layer:
+            roles = continuation_roles(model, lambda tag: _furring_module_signature(
+                plan, resolved_by_tag.get(tag), lines_for_wall.get(tag), layer_name))
+            by_layer[layer_name] = roles, split_seams(model, roles, studs, layer_name)
+        return by_layer[layer_name]
 
-    def context(wall_tag: str) -> tuple[object | None,
-                                        tuple[str | None, str | None]]:
+    def context(wall_tag: str) -> tuple[object | None, tuple[str | None, str | None],
+                                        tuple[SplitSeam | None, SplitSeam | None]]:
         wall = resolved_by_tag.get(wall_tag)
         bands = truss_girt_bands(plan, wall.assembly) if wall is not None else None
         if bands is None:
-            return lines_for_wall.get(wall_tag), (None, None)
-        roles = roles_for(bands[1].name)
-        return (lines_for_wall.get(wall_tag),
-                (roles.get((wall_tag, "start")), roles.get((wall_tag, "end"))))
+            return lines_for_wall.get(wall_tag), (None, None), (None, None)
+        roles, seams = reading(bands[1].name)
+        start, end = (wall_tag, "start"), (wall_tag, "end")
+        return (lines_for_wall.get(wall_tag), (roles.get(start), roles.get(end)),
+                (seams.get(start), seams.get(end)))
 
     return context
 
@@ -434,12 +440,8 @@ def girt_band_findings(plan: PlanModel, wall_tag: str,
                        assembly_tag: str | None) -> list[Finding]:
     """WARN for an assembly that asks for girts but does not describe a pair of them.
 
-    A girt wall is ONE girt band (the cladding nailer, on 4-1/2" blocks, in free air) or
-    TWO (an inner tier buried in the foam with the outer one screwed to it). Three or more
-    is not a wall type, and turning a band on edge or laying it vertically is the same
-    mistake spelled differently — ``integrity.assembly_layers`` already refuses
-    ``laid="edge"`` outright, and this catches the rest at the wall that uses it, where the
-    tag an owner can act on is in hand.
+    A girt wall is ONE band (the cladding nailer, on 4-1/2" blocks, in free air) or TWO (an
+    inner tier in the foam with the outer one screwed to it), horizontal and laid flat.
     """
     bands = _standoff_layers(plan, assembly_tag)
     if not bands or truss_girt_bands(plan, assembly_tag) is not None:
@@ -456,18 +458,14 @@ def girt_band_findings(plan: PlanModel, wall_tag: str,
                   'direction="horizontal" and the default laid="flat"'))]
 
 
-# --- the girt wall's per-wall entry point ---------------------------------------------
-
-
 def frame_wall_girts(plan: PlanModel, wall: ResolvedWall, openings: list[ResolvedOpening],
                      line: object | None,
                      continuations: tuple[str | None, str | None],
+                     seams: tuple[SplitSeam | None, SplitSeam | None] = (None, None),
                      ) -> tuple[tuple[FramedMember, ...], list[Finding]]:
     """Every catlin-truss piece on one wall: blocks, jamb posts, head/sill courses, bucks.
 
-    ``()`` if the wall is not a girt wall, or if any authored band failed to resolve a
-    polygon — a band mitred away to nothing at a corner frames nothing, and that is not an
-    error.
+    ``()`` if the wall is not a girt wall, or if a corner mitred an authored band away.
     """
     bands = truss_girt_bands(plan, wall.assembly)
     if bands is None:
@@ -477,7 +475,7 @@ def frame_wall_girts(plan: PlanModel, wall: ResolvedWall, openings: list[Resolve
     outer = resolved.get(bands[1].name)
     if outer is None or (bands[0] is not None and inner is None):
         return (), []
-    frame = GirtFrame.build(plan, wall, inner, outer, line, continuations)
+    frame = GirtFrame.build(plan, wall, inner, outer, line, continuations, seams)
     if frame is None:
         return (), []
 
@@ -525,18 +523,20 @@ def frame_wall_girts(plan: PlanModel, wall: ResolvedWall, openings: list[Resolve
                             op.center_along_m + op.width_m / 2.0 + margin))
     # The wall's own vertical framing, so a block near an opening lands on the stick that
     # is actually there rather than on the module station the opening displaced.
-    verticals = tuple(
+    verticals = [
         (frame.station_of(member), member.z0_m, member.z1_m)
-        for member in wall.members if member.category in STUDLIKE)
-    members, findings = frame.blocks(field, voids, butts, verticals)
-    members.extend(frame.rake_blocks(rakes, voids, verticals))
+        for member in wall.members if member.category in STUDLIKE]
+    members, findings = frame.blocks(field, voids, butts, tuple(verticals))
+    members.extend(frame.rake_blocks(rakes, voids, tuple(verticals)))
     elevations = course_elevations(wall, bands[1].framing, frame.stock_face)
-    # `index` still runs over EVERY opening, penetrations included, so a member's child_key
-    # keeps naming the same opening it always did — renumbering here would move every buck
-    # and jamb tag on any wall that gains a penetration.
+    # `index` runs over EVERY opening, penetrations included (see above).
     for index, opening in enumerate(openings):
         if not framed_around(opening, wall, band_name):
             continue
-        members.extend(frame.opening_frame(opening, index, elevations))
+        pieces = frame.opening_frame(opening, index, elevations)
+        members.extend(pieces)
+        backing = jamb_backing(frame, opening, index, pieces, verticals, voids)
+        members.extend(backing)  # and the next opening's blocks may bear on it
+        verticals.extend((frame.station_of(m), m.z0_m, m.z1_m) for m in backing)
         members.extend(frame.buck(opening, index))
     return tuple(members), findings

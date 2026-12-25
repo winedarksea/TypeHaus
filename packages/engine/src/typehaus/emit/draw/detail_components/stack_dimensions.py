@@ -52,7 +52,7 @@ def dim(p0, p1, offset: float, text: str | None = None,
 
 def footing_strings(model, wall, crop, direction: str, station: float,
                     note: bool = False, scale: float | None = None,
-                    whole: bool = False, stands_for=()) -> list[IRNode]:
+                    whole: bool = False, stands_for=(), printed: bool = False) -> list[IRNode]:
     """Footing width, depth and toes when it is in frame; else a size/bearing note (F5-011).
 
     ``stands_for``: every footing the drawing speaks for; where they differ it gives no figure.
@@ -104,19 +104,26 @@ def footing_strings(model, wall, crop, direction: str, station: float,
         return nodes
     if not note:
         return []
-    toe_text = " / ".join(dim_text(t) for t in toes if t > 0.5)
-    size = (f'FTG {dim_text(f_hi - f_lo)} x {dim_text(top - bottom)}'
-            + (f' · TOES {toe_text}' if toe_text else ''))
-    text = f'{size} · BRG EL. {_bearing(model, footing, stands_for)}'
-    if len({_strip_size(s) for s in (footing, *stands_for)}) > 1:
-        text = f'FTG SIZES AND BEARING LEVELS: SEE {_plan_sheet(model)}'
+    size = f"{dim_text(f_hi - f_lo)} x {dim_text(top - bottom)}"
+    toe_texts = [dim_text(t) for t in toes if t > 0.5]
+    level = _bearing(model, footing, stands_for)
+    sheet = _plan_sheet(model)
+    differ = len({_strip_size(s) for s in (footing, *stands_for)}) > 1
+    if printed:
+        text = (f"Footing sizes and bearing levels: see {sheet}." if differ else
+                f"Footing {size}" + (f", toes {' and '.join(toe_texts)}" if toe_texts else "")
+                + f", bearing level: {level or f'see {sheet}'}.")
+    else:
+        text = (f"FTG SIZES AND BEARING LEVELS: SEE {sheet}" if differ else
+                f"FTG {size}" + (f" · TOES {' / '.join(toe_texts)}" if toe_texts else "")
+                + f" · BRG EL. {level or f'SEE {sheet}'}")
     # Under the drawing, beside its caption: the wall stops above the footing in this view.
     return [Text(anchor=(min(cu0, cu1) / M_PER_IN, lo_z / M_PER_IN - 10.0), content=text,
                  height_pt=6.5, layer="A-ANNO-DIMS")]
 
 
-def _bearing(model, footing, stands_for) -> str:
-    """The one level all of them bear at, or where each is given."""
+def _bearing(model, footing, stands_for) -> str | None:
+    """The one level all of them bear at, if there is one."""
     from typehaus.emit.draw.foundation_marks import STEP_ELEVATION_TOLERANCE_M, footing_steps
 
     shown = {s.tag for s in (footing, *stands_for)}
@@ -124,7 +131,7 @@ def _bearing(model, footing, stands_for) -> str:
     if max(levels) - min(levels) <= STEP_ELEVATION_TOLERANCE_M and not any(
             {low.tag, up.tag} <= shown for low, up, _at in footing_steps(model)):
         return level_feet_inches(footing.z0_m / M_PER_IN)
-    return f"SEE {_plan_sheet(model)}"
+    return None
 
 
 def _plan_sheet(model) -> str:
@@ -193,7 +200,7 @@ def _toe_chain(stations: list[float], z: float, scale: float | None) -> list[IRN
 
 
 def band_strings(model, lower, junction_z_m: float, crop, direction: str,
-                 station: float) -> list[IRNode]:
+                 station: float, printed: bool = False) -> list[IRNode]:
     """The floor band at a rim, joists plus subfloor (F3-004), as a note under the drawing.
 
     A vertical string here lands on the layer ladder or the continuity column, whichever
@@ -205,17 +212,24 @@ def band_strings(model, lower, junction_z_m: float, crop, direction: str,
     z0, z1, floor = band
     deck = floor if floor.deck_outline and abs(floor.deck_z0_m - z1) < 0.01 else None
     top = deck.deck_z1_m if deck is not None else z1
-    text = f"FLOOR BAND {dim_text((top - z0) / M_PER_IN)}: {dim_text((z1 - z0) / M_PER_IN)} JOIST"
-    if deck is not None:
-        text += f" + {dim_text((top - z1) / M_PER_IN)} SUBFLOOR"
+    band_text, joist = dim_text((top - z0) / M_PER_IN), dim_text((z1 - z0) / M_PER_IN)
+    subfloor = dim_text((top - z1) / M_PER_IN) if deck is not None else None
+    if printed:
+        text = (f"Floor band {band_text}: {joist} joist"
+                + (f" and {subfloor} subfloor" if subfloor else "") + ".")
+    else:
+        text = (f"FLOOR BAND {band_text}: {joist} JOIST"
+                + (f" + {subfloor} SUBFLOOR" if subfloor else ""))
     (cu0, cz0), (cu1, cz1) = crop
     return [Text(anchor=(min(cu0, cu1) / M_PER_IN, min(cz0, cz1) / M_PER_IN - 10.0),
                  content=text, height_pt=6.5, layer="A-ANNO-DIMS")]
 
 
 def dimension_strings(model, derived, crop, direction, station,
-                      part: str | None = None) -> list[IRNode]:
+                      part: str | None = None, printed: bool = False) -> list[IRNode]:
     """Every string a derived detail carries, by junction kind.
+
+    ``printed``: a sheet's notes are sentences, a letter card's are drafting shorthand.
 
     An opening detail's crop holds the opening, not a junction: it takes the R.O. and the
     unit's own strings. Elsewhere: the floor band at a rim, and the footing (or its note)
@@ -227,7 +241,7 @@ def dimension_strings(model, derived, crop, direction, station,
     walls = condition_walls(model, derived.condition)
     if derived.condition.kind.value == "opening_perimeter":
         return opening_strings(model, derived, walls[0] if walls else None, crop,
-                               direction, station, part)
+                               direction, station, part, printed)
     framed = next((w for w in walls if not w.is_foundation), None)
     concrete = next((w for w in walls if w.is_foundation), None)
     # No CI / stud / XPS strings across a stack: the layer ladder names every one of those
@@ -236,11 +250,13 @@ def dimension_strings(model, derived, crop, direction, station,
     if derived.condition.kind.value == "storey_stack" and "rim" in derived.key.split(":"):
         lower = min(walls, key=lambda w: w.z0_m) if walls else None
         if lower is not None:
-            nodes += band_strings(model, lower, lower.z1_m, crop, direction, station)
+            nodes += band_strings(model, lower, lower.z1_m, crop, direction, station,
+                                  printed)
     footing_wall = concrete if concrete is not None else framed
     note = derived.condition.kind.value == "wall_foundation"
     nodes += footing_strings(model, footing_wall, crop, direction, station, note=note,
-                             stands_for=footings_of(model, derived) if note else ())
+                             stands_for=footings_of(model, derived) if note else (),
+                             printed=printed)
     return nodes
 
 

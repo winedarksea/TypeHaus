@@ -92,7 +92,7 @@ def _bounds(profiles, keys) -> tuple[float, float, float, float] | None:
             max(u for u, _z in pts), max(z for _u, z in pts))
 
 
-def _ro_range_note(model, derived, opening) -> list[str]:
+def _ro_range_note(model, derived, opening, printed: bool) -> list[str]:
     """O1-006: one detail stands for every opening keyed on it; say when they differ."""
     heights = sorted({round(o.height_m / M_PER_IN * 16) / 16
                       for o in key_peers(model, derived, opening)})
@@ -100,19 +100,28 @@ def _ro_range_note(model, derived, opening) -> list[str]:
         return []
     schedule = view_index(model).cite(
         "schedule.doors" if opening.is_door else "schedule.windows")
-    return [f"R.O. HEIGHTS IN THIS ASSEMBLY {dim_text(heights[0])}"
-            f" – {dim_text(heights[-1])}" + (f": SEE {schedule}" if schedule else "")]
+    low, high = dim_text(heights[0]), dim_text(heights[-1])
+    if printed:
+        return [f"Rough openings in this wall are {low} to {high} high"
+                + (f", see {schedule}." if schedule else ".")]
+    return [f"R.O. HEIGHTS IN THIS ASSEMBLY {low} – {high}"
+            + (f": SEE {schedule}" if schedule else "")]
 
 
-def _casing_note(model, opening) -> list[str]:
+def _casing_note(model, opening, printed: bool) -> list[str]:
     """The cut casing's stock and reveal, off its derived record and the TrimStandard."""
     casing = next((c for c in model.door_casings if c.opening_uid == opening.uid), None)
     standard = model.plan.standard(TrimStandard)
     if casing is None or standard is None:
         return []
-    return [f"CASING {dim_text(casing.thickness_m / M_PER_IN)} x "
-            f"{dim_text(casing.casing_width_m / M_PER_IN)} {casing.material_ref}, "
-            f"{dim_text(standard.reveal.meters / M_PER_IN)} REVEAL TO JAMB"]
+    size = (f"{dim_text(casing.thickness_m / M_PER_IN)} x "
+            f"{dim_text(casing.casing_width_m / M_PER_IN)}")
+    reveal = dim_text(standard.reveal.meters / M_PER_IN)
+    if printed:
+        stock = " ".join(w.upper() if w in ("pvc", "mdf", "pt") else w
+                         for w in casing.material_ref.split("-"))
+        return [f"Casing {size} {stock}, {reveal} reveal to the jamb."]
+    return [f"CASING {size} {casing.material_ref}, {reveal} REVEAL TO JAMB"]
 
 
 def _garage_casing_note(model, opening) -> list[str]:
@@ -158,7 +167,7 @@ def _under_notes(lines: list[str], crop) -> list[IRNode]:
 
 
 def opening_strings(model, derived, host, crop, direction: str, station: float,
-                    part: str | None = None) -> list[IRNode]:
+                    part: str | None = None, printed: bool = False) -> list[IRNode]:
     """R.O. outboard; frame and sill rise (window) or threshold (door) inboard.
 
     ``part`` is ``"head"``/``"sill"`` on an enlarged child, which takes only its own end.
@@ -189,7 +198,8 @@ def opening_strings(model, derived, host, crop, direction: str, station: float,
         ro = f"{dim_text(head - sill)} R.O."
         nodes.append(dim((out_u, sill), (out_u, head), 0.0, ro + _differs("height_m")))
         notes += [*cover_note(model, derived, opening),
-                  *_ro_range_note(model, derived, opening), *_casing_note(model, opening),
+                  *_ro_range_note(model, derived, opening, printed),
+                  *_casing_note(model, opening, printed),
                   *_garage_casing_note(model, opening),
                   *_exterior_reference(model, derived, opening)]
     if frame is not None and (opening.kind == "window" or part == "head"):
@@ -203,7 +213,7 @@ def opening_strings(model, derived, host, crop, direction: str, station: float,
     if opening.is_door and (part == "sill" or (part is None and not enlarged)):
         strings, said = _threshold_strings(
             opening, profiles, in_u, out_u, example_mark(model, derived, opening, _rises),
-            compact=part is None)
+            compact=part is None, printed=printed)
         nodes += strings
         notes += said
     return nodes + _under_notes(notes, crop)
@@ -277,7 +287,8 @@ def _rises(opening) -> tuple | None:
 
 
 def _threshold_strings(opening, profiles, in_u: float, out_u: float, whose: str = "",
-                       compact: bool = False) -> tuple[list[IRNode], list[str]]:
+                       compact: bool = False,
+                       printed: bool = False) -> tuple[list[IRNode], list[str]]:
     """O3-010: threshold top above the landing and above the finished floor inside, and
     (``compact``) the note naming them."""
     tops = [z for key, _m, points in profiles if "threshold" in key for _u, z in points]
@@ -298,12 +309,22 @@ def _threshold_strings(opening, profiles, in_u: float, out_u: float, whose: str 
     for floor, u in ((floors[0], out_u - step), (floors[-1], in_u)):
         finished = floor.deck_top_m / M_PER_IN + floor.finish_in
         if top - finished > 1.0 / 16.0:
-            where = "landing" if floor is floors[0] else "fin. floor"
+            landing = floor is floors[0]
             text = dim_text(top - finished)
-            said.append(f"{text} ABOVE {where.upper()}")
+            if printed:
+                said.append(f"{text} above the {'landing' if landing else 'finished floor'}")
+                label = f"{text} threshold above {'landing' if landing else 'floor'}"
+            else:
+                where = "landing" if landing else "fin. floor"
+                said.append(f"{text} ABOVE {where.upper()}")
+                label = f"{text} thr. above {where}"
             # At the whole-opening scale a 7" string holds only its number; the note says
             # what it measures (O3-108). An enlarged sill has room for the words.
             nodes.append(dim((u, finished), (u, top), 0.0, text, along=3.0) if compact else
-                         dim((u, finished), (u, top), 0.0, f"{text} thr. above {where}{whose}",
+                         dim((u, finished), (u, top), 0.0, label + whose,
                              along=5.0))
-    return nodes, ([f"THRESHOLD CREST {', '.join(said)}{whose}"] if compact and said else [])
+    if not (compact and said):
+        return nodes, []
+    crest_text = ", ".join(said) + whose
+    return nodes, [f"Threshold crest: {crest_text}." if printed else
+                   f"THRESHOLD CREST {crest_text}"]

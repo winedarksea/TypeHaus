@@ -4,6 +4,7 @@
 steel, rather than solid volume markers. All dimensions below are inches; the
 returned `GMesh` uses metres. Black is a presentation material, independent of
 the product's actual coating. The steel remains its nominal sheet thickness.
+The dimension rows and the gauge table are in `hardware/connector_dimensions.py`.
 
 The primary source is Simpson's [2026–2027 Wood Construction Connectors catalog,
 C-C-2026](https://www.strongtie.com/resources/literature/wood-construction-connectors-catalog),

@@ -10,6 +10,7 @@ from typing import cast
 from shapely.geometry import Point, Polygon
 
 from typehaus.hardware.catalog import ROLE_RIDGE_PLATE_STRAP, ROLE_RIDGE_TIE_STRAP
+from typehaus.hardware.connector_dimensions import HEAVY_ANGLES, STEEL_GAUGE_THICKNESS_IN
 from typehaus.joints.model import Joint
 from typehaus.model import Beam, Connector, Element, KneeBrace
 from typehaus.model.enums import ConnectorKind
@@ -449,12 +450,7 @@ def _body_at_joint(index: ConnectorPlacementIndex, solid: ResolvedSolid,
             # Paired angles on opposite block faces have their concrete legs outside.
             if sum((point[i] - centre[i]) * y_axis[i] for i in range(2)) < 0:
                 y_axis = cast(Vec3, tuple(-value for value in y_axis))
-            from typehaus.resolve.connector_geometry.bases_caps import (
-                ANGLE_DIMENSIONS,
-                STEEL_GAUGE_THICKNESS_IN,
-            )
-
-            dimensions = ANGLE_DIMENSIONS.get(part.removesuffix("HDG"))
+            dimensions = HEAVY_ANGLES.get(part.removesuffix("HDG"))
             if dimensions is not None:
                 thickness_m = STEEL_GAUGE_THICKNESS_IN[dimensions.gauge] * M_PER_IN
                 point = (point[0] + y_axis[0] * thickness_m,

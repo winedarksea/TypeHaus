@@ -20,15 +20,12 @@ from typehaus.hardware.catalog import (
     hardware_by_model,
     structural_hardware_catalog,
 )
+from typehaus.hardware.connector_dimensions import HEAVY_ANGLES, STEEL_GAUGE_THICKNESS_IN
 from typehaus.hardware.connector_fastening import connector_fastening
 from typehaus.model.enums import LayerFunction
 from typehaus.model.structure import Connector
 from typehaus.planmath import centerline_endpoints
 from typehaus.quantities import M_PER_IN
-from typehaus.resolve.connector_geometry.bases_caps import (
-    ANGLE_DIMENSIONS,
-    STEEL_GAUGE_THICKNESS_IN,
-)
 from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.model import ResolvedModel
 from typehaus.takeoff.hardware_row import hardware_row
@@ -148,7 +145,7 @@ def site_bolt_rows(model: ResolvedModel) -> list:
             if schedule is None or not schedule.site_bolts:
                 continue
             angle = hardware_by_model(connector.size)
-            dims = ANGLE_DIMENSIONS.get(connector.size.removesuffix("HDG"))
+            dims = HEAVY_ANGLES.get(connector.size.removesuffix("HDG"))
             steel_in = STEEL_GAUGE_THICKNESS_IN[dims.gauge] if dims else 0.0
             solid = solids.get(connector.tag)
             if solid is None and not any(model.wall(t) or t in solids for t in connector.connects):

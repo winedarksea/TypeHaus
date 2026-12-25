@@ -24,7 +24,10 @@ from dataclasses import dataclass, replace
 
 from typehaus.hardware.catalog import ROLE_MUDSILL_ANCHOR, ROLE_SILL_ANCHOR_BOLT
 from typehaus.hardware.config import FT_TO_M, SillPlateAnchorRules, UpliftTieRules
-from typehaus.hardware.connector_dimensions import LATERAL_TIE_PLATE_DIMENSIONS
+from typehaus.hardware.connector_dimensions import (
+    EMBEDDED_STRAPS,
+    LATERAL_TIE_PLATE_DIMENSIONS,
+)
 from typehaus.joints.model import axis_of
 from typehaus.joints.sill_spots import MOST_END_M, anchor_spots, board_span, pin_spots
 from typehaus.joints.strap_corners import placed as _placed
@@ -32,7 +35,6 @@ from typehaus.model.braced_wall import BracedWallPanel
 from typehaus.model.enums import ConnectorKind
 from typehaus.planmath import centerline_endpoints
 from typehaus.quantities import M_PER_IN
-from typehaus.resolve.connector_geometry.ties import EMBEDDED_STRAPS
 from typehaus.resolve.intervals import cut
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.partition import bearing_ref_tags, is_clad, is_interior_partition
