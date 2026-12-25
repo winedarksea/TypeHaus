@@ -7,7 +7,7 @@ Quantities are the product; dollars are opt-in and live in each house's `prices.
 ## Start here
 
 - [README.md](README.md): what it is, quickstart, UI start
-- [CLAUDE.md](CLAUDE.md): repo guide, commands, non-negotiables, geometry registries
+- [CLAUDE.md](CLAUDE.md): repo guide, commands, non-negotiables, subsystem index
 - [AGENTS.md](AGENTS.md): code principles (files under 500 lines)
 - [docs/README.md](docs/README.md): index of every doc
 - [docs/new-house.md](docs/new-house.md): start a new house, step by step
@@ -16,7 +16,7 @@ Quantities are the product; dollars are opt-in and live in each house's `prices.
 
 - [houses/catlin/README.md](houses/catlin/README.md): "ask it this" map: where assemblies, nailing schedules and notes live; which command gives counts, bids, orders, permit print
 - [houses/catlin/brief.md](houses/catlin/brief.md): design intent
-- [houses/catlin/CLAUDE.md](houses/catlin/CLAUDE.md): constraints that must stay true (large; grep by tag)
+- [houses/catlin/CLAUDE.md](houses/catlin/CLAUDE.md): house guide; [guide/](houses/catlin/guide/) holds the facts that must stay true (grep by tag)
 - [houses/catlin/DESIGN-LOG.md](houses/catlin/DESIGN-LOG.md): reasoning and rejected alternatives
 - [houses/catlin/notes/README.md](houses/catlin/notes/README.md): index of calculation and detail notes
 - [houses/catlin/prices.toml](houses/catlin/prices.toml): house-owned unit prices
