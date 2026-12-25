@@ -204,11 +204,16 @@ only above -40" as if buried. Now (`Wall.skin_overrun`, engine):
   coated curb; its open front face (3/4" x 61 13/16") takes the curb's Tuff II coat over mesh,
   1/8", held behind the tread's drip nose (the bed course is cut back 1/8"), drawn and billed from `bed_face_coating_material_ref`
   (`plan/french_door_installations.py`), 5.15 LF.
-- **Still open (owner).** TB-SG-W1/E1 (the footing-level
-  boards, y -6 to -4) top out flush with the rim slab, which runs over 1 1/4" of them at x 114
-  to 150 and 282 to 318: the model has slab and board in one volume (it draws as a pink sliver
-  at each corner). Either the board stops under the slab there (its bearing area feeds the
-  court sliding free body) or the slab stops on the board.
+- **The rim slab stops at the footing boards (owner, 2026-12-25).** TB-SG-W1/E1 (y -6 to -4)
+  keep their size, and no slab is poured over them. `FO-SG-TOE-N-W`/`-N-E` cut the rim out of
+  x 114 to 150 and 282 to 318 up to its own north edge at -4 3/4", so the net pour (110.1 sf,
+  1.19 cy, plain) ends at x 150 and 282; only `SL-SG-FLOOR`'s outline, which some checks read
+  without its voids, still spans the boards. `test_the_net_rim_laps_no_footing` pins it.
+- **Still open.** Beyond the toes' ends the board's top is the court's surface: bare foam 2" wide
+  and 36" long at each corner, MJ-SG-CURB lying 1/2" deep in the back 3/4" of it. It wants a cap.
+  D-B-SUNKEN's tread is over it at the east corner: the nose (y -5.52, x 225.1 to 286.9) drips
+  its last 4.9" onto TB-SG-E1, not onto concrete. `integrity.doorway_assembly` passes because
+  it reads the outline; with the outline cut back to the boards it FAILs.
 
 ## 3. Base and clearances (AI 2024, confirmed for panel)
 
