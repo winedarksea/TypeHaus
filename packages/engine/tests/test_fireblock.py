@@ -224,6 +224,7 @@ def test_a_lid_sits_on_ledgers_cut_round_the_runs_and_reads_as_floor():
     assert not any(s.deck_tag == "FS-SE" for s in surfaces_at(bare, centre))
 
 
+@pytest.mark.catlin
 @pytest.mark.slow
 def test_catlin_nw_chase_is_fireblocked_at_all_three_decks(catlin_ctx):
     # The bath1 tub drain's hole is sheeted too (2026-11-12); it is not the chase.

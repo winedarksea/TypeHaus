@@ -161,6 +161,7 @@ def test_not_applicable_is_earned() -> None:
         assert finding.result is Result.UNKNOWN, finding.message
 
 
+@pytest.mark.catlin
 def test_catlin(catlin_plan) -> None:
     """Catlin authors chromate, SCM fractions, chloride ceilings, a C150 I/II cement and the S1
     design bound (decision 25, 2026-11-22); only the aggregate reactivity is unsourced and

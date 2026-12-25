@@ -55,7 +55,9 @@ def pytest_addoption(parser) -> None:
                      help="run the autorouter-marked real searches "
                           "(after changing typehaus/routing/)")
     parser.addoption("--all-tests", action="store_true", default=False,
-                     help="run the slow and starter tiers too (the release gate)")
+                     help="run the slow, starter and catlin tiers too (the release gate)")
+    parser.addoption("--catlin", action="store_true", default=False,
+                     help="run the catlin design tier too (houses/catlin changed)")
     parser.addoption("--record-costs", action="store_true", default=False,
                      help="write CPU seconds per module to tests/data/module_costs.json "
                           "and list the slow tests")
@@ -68,8 +70,8 @@ def pytest_configure(config) -> None:
 
 def pytest_report_header(config) -> str | None:
     if selects_default_tier(config):
-        return ("tier: default; slow and starter tests run only in a file named here, "
-                "or with --all-tests")
+        return ("tier: default; slow, starter and catlin tests run only in a file named here, "
+                "or with --all-tests (--catlin adds catlin)")
     return None
 
 

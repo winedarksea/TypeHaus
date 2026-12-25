@@ -123,6 +123,7 @@ def test_a_wall_with_no_declared_soil_class_is_incomplete_not_guessed() -> None:
     assert presumptive("XX") is None
 
 
+@pytest.mark.catlin
 def test_catlin_grades_the_three_court_walls_through_their_base_restraint(
         catlin_plan, catlin_model_ro) -> None:
     """End to end, through the registry, on the landed house.

@@ -105,6 +105,7 @@ def test_jamb_foam_replaces_exact_clear_bay_area_and_blocks_at_anchors(hardware,
                 if member.category == "door_blocking"]) == 6
 
 
+@pytest.mark.catlin
 def test_catlin_hardware_scope_takeoff_and_finish(catlin_model_ro):
     model = catlin_model_ro
     expected = {"D-M-ENTRY", "D-M-PORCH", "D-B-SUNKEN", "D-S-BALCONY"}

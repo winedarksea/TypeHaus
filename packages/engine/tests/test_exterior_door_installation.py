@@ -19,6 +19,7 @@ from typehaus.takeoff.doors import door_hardware_rows, door_installation_rows
 from typehaus.takeoff.interior_trim import interior_trim_takeoff
 
 
+@pytest.mark.catlin
 @pytest.mark.parametrize("tag", ["D-M-ENTRY", "D-M-PORCH", "D-S-BALCONY"])
 def test_catlin_doors_have_structural_mount_and_independent_returns(catlin_model_ro, tag):
     model = catlin_model_ro
@@ -215,6 +216,7 @@ def test_finish_extension_uses_known_room_without_other_surface(known_side):
                for ring, holes in model.rooms[0].field_finish)
 
 
+@pytest.mark.catlin
 def test_catlin_garage_keeps_raised_service_support_and_overhead_operation(catlin_model_ro):
     service = next(o for o in catlin_model_ro.openings if o.tag == "D-G-SERVICE")
     overhead = next(o for o in catlin_model_ro.openings if o.tag == "D-G-OVERHEAD")

@@ -100,6 +100,7 @@ def test_claiming_no_class_at_all_is_silence() -> None:
     assert _mix_problems(_spec()) == []
 
 
+@pytest.mark.catlin
 def test_catlin_is_clean(catlin_plan) -> None:
     from typehaus.checks.structural.concrete_durability import concrete_mix_matches_exposure
 

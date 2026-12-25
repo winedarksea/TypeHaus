@@ -15,6 +15,7 @@ def _solid(model, tag):
     return next(s for s in model.solids if s.tag == tag)
 
 
+@pytest.mark.catlin
 def test_the_nook_post_stands_on_its_block_and_meets_the_beam(catlin_model_ro):
     post, block, beam = (_solid(catlin_model_ro, tag)
                          for tag in ("P-S-NOOK", "BM-M-NOOK-BLK", "BM-S-NOOK-E"))
@@ -22,6 +23,7 @@ def test_the_nook_post_stands_on_its_block_and_meets_the_beam(catlin_model_ro):
     assert post.z1_m == pytest.approx(beam.z0_m)
 
 
+@pytest.mark.catlin
 def test_the_spirals_base_plate_stands_inside_the_three_ply_pack(catlin_model_ro):
     stair = next(s for s in catlin_model_ro.stairs if s.tag == "ST-S2A")
     authored = catlin_model_ro.plan.by_tag("ST-S2A").spiral
@@ -39,6 +41,7 @@ def test_the_spirals_base_plate_stands_inside_the_three_ply_pack(catlin_model_ro
     assert Polygon(curb.footprint).buffer(0.01 * IN).covers(strip)
 
 
+@pytest.mark.catlin
 def test_the_hoist_hangs_from_the_added_rafter(catlin_model_ro):
     hoist = catlin_model_ro.plan.by_tag("APPL-A-HOIST")
     assert hoist.type_ref == ELECTRIC_HOIST_PA200.tag
@@ -56,6 +59,7 @@ def test_a_kit_with_no_recorded_rise_range_is_refused():
                         platform_sides=("east",))
 
 
+@pytest.mark.catlin
 def test_the_nook_post_is_on_the_floor_plan(catlin_model_ro):
     from typehaus.emit.draw.floorplan import build_floorplan
 

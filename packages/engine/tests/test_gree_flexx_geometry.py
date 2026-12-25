@@ -60,6 +60,7 @@ def test_visible_connection_markers_agree_with_declared_front_face_ports():
         assert part["center"][2] == pytest.approx(z)
 
 
+@pytest.mark.catlin
 def test_catlin_faces_front_service_space_south_and_supply_west(catlin_model_ro):
     """On RM-A-EAST-UNFIN's deck (2026-11-11): the front panel faces the open attic south,
     supply discharges west into EQ-A-HP1-SUP-BOX, return enters east from EQ-S-ERV-MIX."""
@@ -83,6 +84,7 @@ def test_catlin_faces_front_service_space_south_and_supply_west(catlin_model_ro)
     assert ports["supply"].x_m < obj.position[0]
 
 
+@pytest.mark.catlin
 def test_catlin_open_deck_install_stays_unknown_not_pass(catlin_plan, catlin_model_ro):
     """No enclosure to test against: the check asks for coordination rather than passing."""
     findings = air_handler_coordination(check_context(catlin_plan, catlin_model_ro))

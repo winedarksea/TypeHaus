@@ -40,6 +40,7 @@ def _solid_x_span(model, tag: str) -> tuple[float, float]:
     return min(xs), max(xs)
 
 
+@pytest.mark.catlin
 def test_shared_landing_covers_both_door_widths(catlin_model):
     from shapely.geometry import Polygon, box
 
@@ -54,6 +55,7 @@ def test_shared_landing_covers_both_door_widths(catlin_model):
         assert surface.buffer(1e-8).covers(patch), tag
 
 
+@pytest.mark.catlin
 def test_both_breezeway_doors_open_onto_the_deck_at_the_same_level(catlin_model):
     """`D-G-SERVICE` carries the same negative sill as `D-G-OVERHEAD` so both doors land
     at 0'-0" on the shared deck — the 22" step at the garage was resolved by gapping the ICF
@@ -87,6 +89,7 @@ SUNKEN_LANDING = "SL-SG-FLOOR"
 MAX_NONREQUIRED_STEP_DOWN_IN = 7.75
 
 
+@pytest.mark.catlin
 def test_patio_concrete_seat_is_lower_than_the_adjacent_curb(catlin_model):
     """The owner permits a formed recess to fit the installed catalog sill above the floor."""
     door = next(o for o in catlin_model.openings if o.tag == SUNKEN_DOOR)
@@ -97,6 +100,7 @@ def test_patio_concrete_seat_is_lower_than_the_adjacent_curb(catlin_model):
     assert door.doorway.exterior_placement.threshold_upper_z_m - floor.z1_m < 7.75 * INCH
 
 
+@pytest.mark.catlin
 def test_the_flood_threshold_stays_under_one_riser_of_step_down(catlin_model):
     """...and the threshold cannot grow, because R311.3.1 is half an inch away.
 
@@ -171,6 +175,7 @@ def test_the_landing_check_measures_the_step_the_curb_actually_makes(catlin_plan
     assert f"{expected:.1f}\"" in finding.message, finding.message
 
 
+@pytest.mark.catlin
 def test_the_patio_door_swings_clear_of_the_landing_it_steps_down_to(catlin_model_ro):
     """D-B-SUNKEN must swing IN, and it is R311.3.2 that says so — not taste.
 

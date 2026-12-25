@@ -33,6 +33,7 @@ SECOND_STORY_UI_PLACEMENTS = (
 
 
 # FT-SUITEBATH-SHELF-0730 went with the suite tub's rotation (2026-11-28).
+@pytest.mark.catlin
 @pytest.mark.parametrize("type_ref,shelf_count", [
     ("FT-BATH1-SHELF-1630", 5),
 ])
@@ -65,6 +66,7 @@ def test_bath_alcove_models_keep_locust_on_the_fronts(catlin_plan, type_ref, she
         assert min(overlap) <= 1e-12, (first.role, second.role)
 
 
+@pytest.mark.catlin
 @pytest.mark.parametrize(
     "tag,type_ref,room,position,rotation_degrees",
     SECOND_STORY_UI_PLACEMENTS,
@@ -81,6 +83,7 @@ def test_second_story_ui_placements_survive_resolution(
     assert placed.rotation_degrees == pytest.approx(rotation_degrees, abs=1e-9)
 
 
+@pytest.mark.catlin
 def test_bed1_resolves_as_a_twin_running_east_west(catlin_model_ro):
     bed = next(item for item in catlin_model_ro.canvas_objects if item.tag == "FURN-S-BED1")
     west, south, east, north = Polygon(bed.footprint).bounds
@@ -98,6 +101,7 @@ def test_moved_study_chairs_still_drag_with_the_table(catlin_model_ro):
     }
 
 
+@pytest.mark.catlin
 def test_study_chess_table_dimensions_and_takeoff(catlin_model_ro):
     table = next(item for item in catlin_model_ro.canvas_objects
                  if item.tag == "FURN-S-STUDY-TABLE")
@@ -116,6 +120,7 @@ def test_study_chess_table_dimensions_and_takeoff(catlin_model_ro):
     assert row["tags"] == [table.tag]
 
 
+@pytest.mark.catlin
 def test_study_corner_bookcase_fits_between_windows_and_preserves_chess_access(catlin_model_ro):
     from typehaus.model.placeable_symbols import model_parts, place_local
     from typehaus.resolve.geometry_millwork import window_stool_prism
@@ -171,6 +176,7 @@ def test_study_corner_bookcase_fits_between_windows_and_preserves_chess_access(c
     assert west - chair_east > inch(17).meters
 
 
+@pytest.mark.catlin
 def test_study_bookcase_product_takeoff_and_relocated_outlet(catlin_plan, catlin_model_ro):
     row = next(row for row in placeables_takeoff(catlin_model_ro)
                if row["type"] == "FT-STUDY-CORNER-BOOKCASE")
@@ -200,6 +206,7 @@ def test_study_bookcase_product_takeoff_and_relocated_outlet(catlin_plan, catlin
     assert source_outlet.mount.elevation.meters + inch(4).meters < window.sill_m
 
 
+@pytest.mark.catlin
 def test_deleted_study_rocker_and_duplicate_pot_reach_the_takeoff(catlin_model_ro):
     second_story_furniture = [
         item for item in catlin_model_ro.canvas_objects
@@ -224,6 +231,7 @@ def test_deleted_study_rocker_and_duplicate_pot_reach_the_takeoff(catlin_model_r
     assert "FURN-S-BED1" not in rows["FURN-QUEEN-BED"]["tags"]
 
 
+@pytest.mark.catlin
 @pytest.mark.parametrize("tag", ("ED-S-PLANT-TUBE1", "ED-S-PLANT-TUBE2"))
 def test_moved_grow_lights_keep_their_timer_and_ceiling_drop(catlin_plan, tag):
     light = catlin_plan.by_tag(tag)
@@ -233,6 +241,7 @@ def test_moved_grow_lights_keep_their_timer_and_ceiling_drop(catlin_plan, tag):
     assert light.mount.drop.meters == pytest.approx(ft(2, 3).meters)
 
 
+@pytest.mark.catlin
 @pytest.mark.parametrize("bedroom", ("BED1", "BED2"))
 def test_east_pax_frame_meets_corner_and_leaves_outlet_access(catlin_model_ro, bedroom):
     objects = {item.tag: item for item in catlin_model_ro.canvas_objects}
@@ -264,6 +273,7 @@ def test_east_pax_frame_meets_corner_and_leaves_outlet_access(catlin_model_ro, b
             assert shelf_polygon.intersection(Polygon(other.footprint)).area < 1e-9, other.tag
 
 
+@pytest.mark.catlin
 def test_east_pax_frames_are_counted_and_have_rail_backing(catlin_plan, catlin_model_ro):
     row = next(row for row in placeables_takeoff(catlin_model_ro)
                if row["type"] == "FURN-S-PAX-SHELF-20")
@@ -281,6 +291,7 @@ def test_east_pax_frames_are_counted_and_have_rail_backing(catlin_plan, catlin_m
                 >= attachment.distance_from_start.meters + half_width)
 
 
+@pytest.mark.catlin
 @pytest.mark.parametrize("bedroom", ("BED1", "BED2"))
 def test_expanded_pax_run_preserves_receptacle_spacing(catlin_ctx, bedroom):
     from typehaus.checks.mep.electrical_spacing import receptacle_spacing

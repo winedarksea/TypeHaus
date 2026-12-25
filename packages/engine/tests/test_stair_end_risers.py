@@ -75,6 +75,7 @@ def test_a_flight_stopping_at_the_joist_tops_fails(catlin_plan):
 
 
 # ------------------------------------------------------------- 2. the house as it stands
+@pytest.mark.catlin
 def test_every_catlin_flight_meets_its_floors(catlin_model):
     """All six flights, both ends, measured — no UNKNOWN and no FAIL.
 

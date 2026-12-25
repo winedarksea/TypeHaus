@@ -5,6 +5,7 @@ Paraphrase: docs/code-notes/nec-2026-paraphrase-411-230.md.
 
 from __future__ import annotations
 
+import pytest
 from typehaus.checks import run_from_model
 from typehaus.checks.registry import Tier
 from typehaus.model.nec import NEC
@@ -26,12 +27,14 @@ def _findings(model, check_id):
     return [f for f in report.findings if f.check_id == check_id]
 
 
+@pytest.mark.catlin
 def test_catlins_service_disconnect_is_outdoors_and_over_100_a(catlin_model_ro):
     found = _findings(catlin_model_ro, "electrical.service_disconnect_rules")
     assert [f.result.value for f in found] == ["pass", "pass"]
     assert "320 A" in found[1].message
 
 
+@pytest.mark.catlin
 def test_catlins_equipment_rooms_are_graded_for_210_70_c(catlin_model_ro):
     found = _findings(catlin_model_ro, "electrical.equipment_space_lighting")
     by_room = {f.element_tags[0]: f.result.value for f in found}

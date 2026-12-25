@@ -30,6 +30,7 @@ def test_hand_numbers(catlin_model_ro, tag, depth, count, projection, noses):
     assert all(p / _IN == pytest.approx(projection, abs=1e-3) for p in projections)
 
 
+@pytest.mark.catlin
 def test_catlin_passes(catlin_model_ro):
     findings = tread_depth(check_context(model=catlin_model_ro))
     assert findings and all(f.result in (Result.PASS, Result.NOT_APPLICABLE)
@@ -50,6 +51,7 @@ def test_a_landing_edge_without_its_nosing_fails(catlin_model_ro):
     assert finding.result is Result.FAIL and "R311.7.5.2.1" in finding.message
 
 
+@pytest.mark.catlin
 def test_catlin_stairheads_have_36_inches(catlin_model_ro):
     findings = stair_head_landing(check_context(model=catlin_model_ro))
     passed = {f.message.split()[0] for f in findings if f.result is Result.PASS}

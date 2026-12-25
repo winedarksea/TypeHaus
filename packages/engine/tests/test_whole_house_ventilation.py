@@ -32,6 +32,7 @@ def test_the_continuous_rate_is_half_the_total_with_a_forty_cfm_floor(catlin_mod
     assert summary.continuous_rate_cfm >= 40.0
 
 
+@pytest.mark.catlin
 def test_catlin_grades_the_delivered_flow_against_the_cfa_rate(catlin_model_ro) -> None:
     """4,824 sf of CFA to the structural face (`notes/conditioned_floor_area.md`) and five
     bedrooms ask 186.5 cfm (RM-A-STUDIO is a craft room since 2026-11-11); the ERV delivers

@@ -15,7 +15,7 @@ from typehaus.checks.mep.riser_through_deck import riser_through_deck
 from typehaus.checks.mep.run_interference import run_interference
 from typehaus.findings import Result
 
-pytestmark = pytest.mark.slow
+pytestmark = [pytest.mark.slow, pytest.mark.catlin]
 
 _WATCHED = re.compile(r"^DU-.*ERV|-VENT$|^VR-")
 

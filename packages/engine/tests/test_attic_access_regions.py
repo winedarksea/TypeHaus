@@ -5,11 +5,13 @@ The starter's readily-accessible case is in ``test_attic_access_trussed.py``, on
 
 from __future__ import annotations
 
+import pytest
 from typehaus.checks.code.mn_residential.attic_trussed import trussed_attic_access
 from typehaus.findings import Result
 from typehaus.resolve.attic_regions import trussed_roofs
 
 
+@pytest.mark.catlin
 def test_catlin_garage_attic_is_graded_and_the_canopy_is_na(catlin_model_ro) -> None:
     findings = trussed_attic_access(catlin_model_ro, "garage",
                                     trussed_roofs(catlin_model_ro, "garage"))

@@ -23,6 +23,7 @@ def _findings(model, check_id):
     return run_from_model(model, [], only=check_id).findings
 
 
+@pytest.mark.catlin
 def test_coffee_table_floor_box_placement_and_circuit(catlin_model_ro):
     model = catlin_model_ro
     objects = {item.tag: item for item in model.canvas_objects}

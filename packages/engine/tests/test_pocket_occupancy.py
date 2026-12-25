@@ -28,6 +28,7 @@ def test_the_check_is_registered() -> None:
     assert "mep.pocket_occupancy" in {cid for cid, _ in registered(Tier.CODE)}
 
 
+@pytest.mark.catlin
 def test_catlin_has_nothing_in_a_pocket(findings) -> None:
     assert findings
     fails = [f for f in findings if f.result is Result.FAIL]

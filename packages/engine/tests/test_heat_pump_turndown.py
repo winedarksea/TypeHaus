@@ -159,6 +159,7 @@ def test_the_load_falls_as_it_warms_and_the_ground_term_does_not_move(catlin_ctx
 
 # --- §2. the sizing factor, across the rows ---------------------------------------------------
 
+@pytest.mark.catlin
 def test_the_manual_s_verdict_on_all_three_catlin_systems(catlin_ctx) -> None:
     """§2's table. **The check that the audit was written to produce**, and the answer it
     gives is the one a scalar structurally could not: System 1 PASSes

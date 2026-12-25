@@ -11,6 +11,8 @@ from typehaus.takeoff.finishes import floor_finish_rows
 from typehaus.takeoff.product_labels import product_labels
 from typehaus.takeoff.task_state import load_tasks
 
+pytestmark = pytest.mark.catlin
+
 _BEDROOM_FINISH = "catlin-carpet-raised"
 _BEDROOM_CUSHION = "catlin-bedroom-carpet-pad"
 _BEDROOM_ROOMS = {"RM-M-BED", "RM-M-CLOSET", "RM-S-BED1", "RM-S-BED2", "RM-S-BED3"}

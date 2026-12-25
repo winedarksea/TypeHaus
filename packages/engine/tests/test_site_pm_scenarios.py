@@ -522,6 +522,7 @@ def test_migrate_never_promotes_done_to_verified(tmp_path: Path) -> None:
 
 # --- the reference house ---------------------------------------------------------------
 
+@pytest.mark.catlin
 @pytest.mark.skipif(not CATLIN.exists(), reason="the reference house is not in this tree")
 def test_catlin_has_a_ready_visit_and_a_reachable_excavation() -> None:
     """The headline: 40 visits, 40 blocked, 0 ready was the state this phase started in."""
@@ -545,6 +546,7 @@ def test_catlin_has_a_ready_visit_and_a_reachable_excavation() -> None:
     assert "task/concrete/building/flatwork" not in framing.depends_on
 
 
+@pytest.mark.catlin
 @pytest.mark.skipif(not CATLIN.exists(), reason="the reference house is not in this tree")
 def test_catlin_site_state_validates_clean() -> None:
     from typehaus.cli.cmd_schedule import _board as board_of
@@ -554,6 +556,7 @@ def test_catlin_site_state_validates_clean() -> None:
     assert errors == [], "the reference house is held to a clean site-state report"
 
 
+@pytest.mark.catlin
 @pytest.mark.skipif(not CATLIN.exists(), reason="the reference house is not in this tree")
 def test_catlin_authorities_are_saint_pauls_own() -> None:
     """Minn. Stat. 326B.36 subd. 1 and 6: the city runs its own three inspections."""
@@ -604,6 +607,7 @@ def test_the_truss_review_gates_the_order_and_the_board_still_has_ready_work() -
     assert len(review.on_site) == 4
 
 
+@pytest.mark.catlin
 def test_the_catlin_board_is_acyclic_with_the_truss_hold_on_it() -> None:
     """The one field that could deadlock this is ``[entries.truss_mep_review].requires``;
     the TOML comment warns against it and this is the guard behind the warning."""

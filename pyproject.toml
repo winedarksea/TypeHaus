@@ -64,8 +64,8 @@ addopts = "-q -n 6 --dist loadfile --no-loadscope-reorder -p no:cacheprovider"
 # --no-loadscope-reorder: xdist would start the modules with the MOST tests first and leave the
 # heavy ones until last; tests/_suite_selection.py orders them by recorded CPU instead.
 #
-# `slow` and `starter` run when a file is named, with `--all-tests`, and in
-# `scripts/verify.sh --full`. Mark a test `slow` when one of its phases passes 5 CPU-seconds
+# `slow`, `starter` and `catlin` run when a file is named, with `--all-tests`, and in
+# `scripts/verify.sh --full`; `catlin` also runs with `--catlin`. Mark a test `slow` when one of its phases passes 5 CPU-seconds
 # (`--record-costs` lists them): the module when its shared fixture is the cost, else the test.
 #
 # `starter` is applied for you to any test whose fixtures reach `starter_dir` (conftest.py);
@@ -74,6 +74,7 @@ addopts = "-q -n 6 --dist loadfile --no-loadscope-reorder -p no:cacheprovider"
 markers = [
   "slow: whole-house exports and comparisons, permit rendering, end-to-end CLI and server flows",
   "starter: builds, checks or edits houses/starter (the full Cape template); left out of the default run",
+  "catlin: grades the Catlin house's own design, not an engine rule; left out of the default run",
   "autorouter: real route searches on catlin; skipped unless --autorouter (run by hand after changing typehaus/routing/)",
 ]
 # Third-party noise only, not ours: FastAPI 0.141's own Body() on pydantic 2.13, and

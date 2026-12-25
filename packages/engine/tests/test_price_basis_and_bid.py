@@ -262,6 +262,7 @@ def test_estimate_costs_without_areas_reports_no_per_sf(tmp_path) -> None:
 
 # --- the reference house ------------------------------------------------------------------
 
+@pytest.mark.catlin
 def test_catlins_basis_table_covers_every_section(catlin_dir) -> None:
     """The same contract ``ESTIMATE_PLANS`` has against ``_SECTIONS``: a basis table that
     covers most sections is one whose gaps read as deliberate exceptions."""
@@ -440,6 +441,7 @@ def test_an_allowance_key_prefix_picks_its_trade() -> None:
     assert cost_code("allowances", "site-general-conditions").nahb == "9000"
 
 
+@pytest.mark.catlin
 def test_every_catlin_allowance_declares_its_trade(catlin_dir) -> None:
     """A key that falls through to the section default is an unclassified one — readable, but
     it will be scheduled as earthwork. The reference house should have none."""
@@ -452,6 +454,7 @@ def test_every_catlin_allowance_declares_its_trade(catlin_dir) -> None:
     assert not fell_through, f"unclassified allowance key(s): {fell_through}"
 
 
+@pytest.mark.catlin
 def test_catlin_does_not_pay_the_gc_twice(catlin_dir) -> None:
     """[markup] is deliberately zero AND general contractor overhead/profit is deliberately
     absent from [allowances]. Turning one on without noticing the other is the six-figure

@@ -46,6 +46,7 @@ def test_a_pipe_inside_the_fan_circle_fails_5d(catlin_ctx) -> None:
     assert found and "VR-M-STACK-4in-vent" in found[0].message  # the vent's 4" head
 
 
+@pytest.mark.catlin
 def test_catlin_passes_both_fan_subparts(catlin_ctx) -> None:
     found = radon_control_system(catlin_ctx)
     assert {f.result for f in found} == {Result.PASS}, [f.message for f in found]

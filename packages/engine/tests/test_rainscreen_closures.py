@@ -157,6 +157,7 @@ def _grade(model, part):
     return getattr(rainscreen_cavity, part)(model)
 
 
+@pytest.mark.catlin
 def test_cavity_grades_pass_catlin(catlin_model_ro):
     for part in ("_base", "_kdat", "_heads", "_band", "_panel_end_strips"):
         findings = _grade(catlin_model_ro, part)

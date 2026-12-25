@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import pytest
 import copy
 
 from typehaus.checks import run_from_model
@@ -13,6 +14,7 @@ def _findings(model):
     return [f for f in run_from_model(model, [], only=[_CID]).findings if f.check_id == _CID]
 
 
+@pytest.mark.catlin
 def test_catlin_16ft_door_makes_two_bays_each_served(catlin_model_ro):
     findings = _findings(catlin_model_ro)
     assert [f.result.value for f in findings] == ["pass", "pass"]

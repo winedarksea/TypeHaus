@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import pytest
 from typehaus.checks import run_from_model
 from typehaus.checks.mep.electrical_circuit_sizing import _allowed
 from typehaus.checks.mep.raceway_use import PVC_GROWTH_IN_PER_100FT_F
@@ -42,6 +43,7 @@ def test_every_feeder_panel_holds_an_spd(catlin_model_ro):
     assert len(found) == 4
 
 
+@pytest.mark.catlin
 def test_catlins_raceways_are_in_use_the_code_allows(catlin_model_ro):
     found = _findings(catlin_model_ro, "mep.raceway_use")
     assert [f.result.value for f in found] == ["pass"]
@@ -59,6 +61,7 @@ def test_table_210_21_b_3():
         (), (15,), (15, 20), (30,), (40, 50), (50,), (60,)]
 
 
+@pytest.mark.catlin
 def test_catlins_multi_receptacle_circuits_fit_the_table(catlin_model_ro):
     found = _findings(catlin_model_ro, "electrical.multi_receptacle_rating")
     assert not [f for f in found if f.result.value == "fail"]

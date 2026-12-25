@@ -150,6 +150,7 @@ def test_a_joint_is_pardoned_within_a_fittings_reach_and_no_further() -> None:
     assert not fails, "0.1 m is inside 3 x 0.05 m of the joint — that is the fitting"
 
 
+@pytest.mark.catlin
 def test_catlin_suite_stack_head_crossing_is_closed(catlin_ctx) -> None:
     """The measurement this check's per-joint exemption was made for: PR-A-STUBATH-DRAIN
     crossing PR-M-S-SUITE-WC-DRAIN two feet from the stack head they shared, 1.83" deep.

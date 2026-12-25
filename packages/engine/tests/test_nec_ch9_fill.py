@@ -65,6 +65,7 @@ def test_chapter_9_numbering():
         assert getattr(NEC, name) == section
 
 
+@pytest.mark.catlin
 def test_catlins_raceway_fill_grades_named_runs_and_says_what_is_missing(catlin_model_ro):
     report = run_from_model(catlin_model_ro, [], tier=Tier.ADVISORY, only="mep.raceway_fill")
     found = {f.element_tags[0]: f for f in report.findings

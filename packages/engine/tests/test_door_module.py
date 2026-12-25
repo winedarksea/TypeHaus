@@ -149,6 +149,7 @@ def test_a_wall_no_move_can_fix_is_unknown_not_fail(findings):
         assert "narrower leaf" in finding.fix_hint
 
 
+@pytest.mark.catlin
 def test_catlin_carries_exactly_one_decided_advisory(catlin_model):
     """With the house's own preferences loaded, the report is clean — and it is clean because
     each finding is suppressed BY TAG with its reason written beside it, not because the

@@ -51,6 +51,7 @@ def test_the_check_is_registered() -> None:
     assert "mep.run_through_opening" in [cid for cid, _ in registered(Tier.ADVISORY)]
 
 
+@pytest.mark.catlin
 def test_catlin_has_no_run_through_an_opening(findings) -> None:
     """The gate. Six defects were fixed to get here; a seventh must not land quietly."""
     assert findings

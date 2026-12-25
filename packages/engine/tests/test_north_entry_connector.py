@@ -6,6 +6,8 @@ from shapely.geometry import Polygon, box
 from typehaus import FloorSystem, ft, inch
 from typehaus.resolve.ceiling_over import decks_covering
 
+pytestmark = pytest.mark.catlin
+
 
 def test_the_old_concrete_and_glazed_connector_is_retired(catlin_plan):
     for tag in ("SL-G-STEP-0", *(f"{prefix}-BW-{i}" for prefix in ("PD", "PR", "PT")

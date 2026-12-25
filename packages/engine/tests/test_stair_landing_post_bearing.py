@@ -13,6 +13,7 @@ below are what prove the rule can fail at all, and that it fails for the right r
 
 from __future__ import annotations
 
+import pytest
 from types import SimpleNamespace
 
 from typehaus.checks.structural.stairs import landing_post_bearing
@@ -24,6 +25,7 @@ _DECK_Z = 0.0
 _POST_TOP_Z = 1.5
 
 
+@pytest.mark.catlin
 def test_catlin_landing_posts_all_land_on_something_bearing(catlin_model, catlin_ctx):
     ctx = catlin_ctx
     findings = landing_post_bearing(ctx)

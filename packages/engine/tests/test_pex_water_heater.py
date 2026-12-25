@@ -66,6 +66,7 @@ def _pex_branch(model, tag, distance_in, plan_off_in=0.0):
                    z_m=(z, z), z_start_m=z, z_end_m=z, length_m=0.9144, material="pex")
 
 
+@pytest.mark.catlin
 def test_catlin_passes_and_names_its_tap_runs(catlin_model_ro) -> None:
     findings = _run(catlin_model_ro)
     assert [f.result for f in findings] == [Result.PASS]

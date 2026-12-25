@@ -6,6 +6,8 @@ from shapely.ops import unary_union
 
 from typehaus.model.placeable_symbols import model_parts
 
+pytestmark = pytest.mark.catlin
+
 INCH = 0.0254
 SQFT = 0.3048 ** 2
 CABINET_TAGS = ("FURN-S-BATH1-CLOSET", "FURN-S-BATH1-CLOSET-C", "FURN-S-BATH1-CLOSET-E")

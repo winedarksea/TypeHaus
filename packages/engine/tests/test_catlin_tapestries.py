@@ -8,6 +8,8 @@ from _helpers import CATLIN
 from typehaus.model.placeable_symbols import model_parts
 from typehaus.quantities import M_PER_IN
 
+pytestmark = pytest.mark.catlin
+
 
 def test_opposed_tapestries_share_height_and_northing(catlin_model_ro):
     objects = {item.tag: item for item in catlin_model_ro.canvas_objects}

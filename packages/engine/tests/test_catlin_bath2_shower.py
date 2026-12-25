@@ -28,6 +28,7 @@ def _fixture(model):
     return next(obj for obj in model.canvas_objects if obj.tag == "FX-M-BATH2-SH")
 
 
+@pytest.mark.catlin
 def test_actual_finished_opening_and_outward_swing(catlin_model_ro):
     model = catlin_model_ro
     fixture = _fixture(model)
@@ -77,6 +78,7 @@ def test_actual_finished_opening_and_outward_swing(catlin_model_ro):
     assert dimensions.threshold_depth >= dimensions.minimum_flat_threshold
 
 
+@pytest.mark.catlin
 def test_pan_glass_datums_and_solid_surface_wire_material(catlin_model_ro):
     model = catlin_model_ro
     fixture = _fixture(model)
@@ -117,6 +119,7 @@ def test_pan_glass_datums_and_solid_surface_wire_material(catlin_model_ro):
     assert any(p.get("metalness") == 1 for p in wire["model_parts"])
 
 
+@pytest.mark.catlin
 def test_center_drain_and_pipe_top_follow_the_manufacturer_station(catlin_model_ro):
     model = catlin_model_ro
     fixture = _fixture(model)
@@ -130,6 +133,7 @@ def test_center_drain_and_pipe_top_follow_the_manufacturer_station(catlin_model_
     assert drain.z_m[1] == pytest.approx(floor.deck_z0_m - 3 * INCH)
 
 
+@pytest.mark.catlin
 def test_drain_bay_keeps_full_span_joists_and_the_basement_ceiling(catlin_model_ro):
     model = catlin_model_ro
     floor = next(floor for floor in model.floors if floor.tag == "FS-M-WEST")
@@ -158,6 +162,7 @@ def test_drain_bay_keeps_full_span_joists_and_the_basement_ceiling(catlin_model_
     assert cut.difference(ceilings).area < 1e-8
 
 
+@pytest.mark.catlin
 def test_cleanout_takeoff_stays_on_the_straight_trap_arm(catlin_model_ro):
     model = catlin_model_ro
     drain = next(run for run in model.pipe_runs if run.tag == "PR-B-SH2-DRAIN")
@@ -169,6 +174,7 @@ def test_cleanout_takeoff_stays_on_the_straight_trap_arm(catlin_model_ro):
     assert cleanout.fitting_elevation.meters + main_datum == pytest.approx(drain.z_m[2])
 
 
+@pytest.mark.catlin
 @pytest.mark.slow
 def test_center_drain_has_a_vented_sloped_connected_branch(catlin_check_report):
     findings = catlin_check_report().findings
@@ -188,6 +194,7 @@ def test_center_drain_has_a_vented_sloped_connected_branch(catlin_check_report):
                 and own.intersection(f.element_tags or ())]
 
 
+@pytest.mark.catlin
 def test_molded_pan_has_a_recessed_basin_and_published_threshold():
     dimensions = BATH2_SHOWER
     parts = model_parts("swanstone-flex-3636", dimensions.pan_width * INCH,

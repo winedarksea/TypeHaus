@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import pytest
 from types import SimpleNamespace
 
 from typehaus.model.refs import LayerMaterial
@@ -43,6 +44,7 @@ def test_no_override_or_other_layer_leaves_members_alone() -> None:
         assert stamp_stud_stock(members, rw, authored) is members
 
 
+@pytest.mark.catlin
 def test_catlin_main_bearing_walls_bill_lsl(catlin_model) -> None:
     by_wall: dict[str, set[str | None]] = {}
     for wall in catlin_model.walls:

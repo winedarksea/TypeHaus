@@ -63,6 +63,7 @@ def test_sizing_picks_the_smallest_row_that_clears_the_design_rate(catlin_model)
     assert "in. w.g./100 ft" in basis
 
 
+@pytest.mark.catlin
 def test_the_catlin_erv_trunk_is_undersized_and_the_engine_now_says_so(catlin_model):
     """The house's own ``erv_static_budget.md`` argument, reached from the sizing end.
 

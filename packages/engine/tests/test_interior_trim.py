@@ -396,6 +396,7 @@ def test_the_takeoff_reconciles_to_the_records(starter) -> None:
 
 # --- catlin: what the plan said to expect ---------------------------------------------------
 
+@pytest.mark.catlin
 def test_catlin_trimless_and_overhead_doors_take_no_casing(catlin_model_ro) -> None:
     cased = {c.opening_ref for c in catlin_model_ro.door_casings}
     assert cased.isdisjoint({"D-M-STUDY", "D-M-BED2", "D-G-OVERHEAD"})
@@ -432,6 +433,7 @@ def test_catlin_base_scope_follows_the_standard_and_the_floor(catlin_model_ro) -
     assert casing[("D-S-SUITE", "RM-S-HALL")] == "mdf-casing"
 
 
+@pytest.mark.catlin
 def test_catlin_bath2_base_butts_the_tub_deck_and_bills_its_toe_joint(catlin_model_ro) -> None:
     """No base inside the enclosed tub deck; the HS1 run ends on the apron's face."""
     from shapely.geometry import Polygon
@@ -451,6 +453,7 @@ def test_catlin_bath2_base_butts_the_tub_deck_and_bills_its_toe_joint(catlin_mod
     assert feet[("base joint", "RM-S-BATH1")] == feet[("baseboard", "RM-S-BATH1")]
 
 
+@pytest.mark.catlin
 def test_catlin_expected_clips(catlin_model_ro) -> None:
     clips = {(c.opening_ref, c.room): {(k.obstruction, k.dropped) for k in c.clips}
              for c in catlin_model_ro.door_casings if c.clips}

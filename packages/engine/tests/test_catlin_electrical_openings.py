@@ -21,6 +21,7 @@ _CORRECTED_DEVICES = {
 }
 
 
+@pytest.mark.catlin
 def test_corrected_devices_clear_openings_and_trim(catlin_ctx):
     findings = wall_device_opening(catlin_ctx)
     assert not [finding for finding in findings if finding.result == Result.FAIL]
@@ -48,6 +49,7 @@ def test_original_rc10_position_is_reported(catlin_ctx):
         body.tag, "D-M-BATH1", "W-M-BAE") for f in findings)
 
 
+@pytest.mark.catlin
 @pytest.mark.slow
 def test_corrected_rooms_keep_coverage_and_study_lighting(catlin_ctx):
     assert not [f for f in receptacle_spacing(catlin_ctx) if f.result == Result.FAIL]
@@ -58,6 +60,7 @@ def test_corrected_rooms_keep_coverage_and_study_lighting(catlin_ctx):
                 if f.message.startswith("RM-M-STUDY-CLOSET ")]
 
 
+@pytest.mark.catlin
 def test_attic_study_outlet_is_standard_15a_duplex(catlin_plan):
     outlet = next(element for element in catlin_plan.all_elements()
                   if element.tag == "ED-A-STAIR-RC1")
@@ -67,6 +70,7 @@ def test_attic_study_outlet_is_standard_15a_duplex(catlin_plan):
     assert outlet.location.attachment.wall_ref == "W-A-C1"
 
 
+@pytest.mark.catlin
 def test_study2_switch_box_and_plate_clear_passthrough(catlin_ctx):
     box = boxes_by_device(catlin_ctx.model)["ED-S-STUDY2-SW"]
     opening = next(o for o in catlin_ctx.model.openings if o.tag == "D-S-STUDY2")

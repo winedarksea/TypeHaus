@@ -21,6 +21,7 @@ vertical steel at all. The old table capped it at 7' and demanded an engineer.
 
 from __future__ import annotations
 
+import pytest
 from _box_plan import box_library, box_plan, box_project, box_storey
 
 from typehaus.checks.registry import CheckContext, Preferences
@@ -203,6 +204,7 @@ def test_identical_walls_aggregate_into_one_finding() -> None:
     assert "4 CONC12 wall(s)" in findings[0].message
 
 
+@pytest.mark.catlin
 def test_catlin_basement_passes_and_the_free_garden_walls_stay_engineered(catlin_model
                                                                           ) -> None:
     """The landed house.

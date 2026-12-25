@@ -10,6 +10,7 @@
 
 from __future__ import annotations
 
+import pytest
 from types import SimpleNamespace
 
 from _helpers import failed_findings
@@ -248,6 +249,7 @@ def test_a_beam_stopped_at_the_post_face_passes():
 
 
 # ------------------------------------------------------------------ catlin, pinned
+@pytest.mark.catlin
 def test_catlin_has_no_roof_seat_fails(catlin_ctx):
     """The five ridge-line bearing walls (W-A-C1/-C1B/-C2/-C2B/-C2M) used to rake to the
     deck plane, 363", standing 16" inside RB-HOUSE. They now stop at its 347" soffit
@@ -257,6 +259,7 @@ def test_catlin_has_no_roof_seat_fails(catlin_ctx):
     assert [f.element_tags[:2] for f in seats] == []
 
 
+@pytest.mark.catlin
 def test_catlin_has_no_framing_in_concrete(catlin_ctx):
     """ST-B2M's outer stringers sat half in W-B-CN until they were inset inside the stair
     width (``_stringer_offsets``). W-B-S2-FR/-S3-FR's open-end studs sit flush inside their
@@ -265,6 +268,7 @@ def test_catlin_has_no_framing_in_concrete(catlin_ctx):
     assert failed_findings(member_in_masonry(catlin_ctx)) == []
 
 
+@pytest.mark.catlin
 def test_catlin_has_no_post_base_clash(catlin_ctx):
     """PT-BW-W/-GW's seat beams stopped at the column's east face (2026-09-23); they used to
     run under the 6x6 inside the ABU66SS's 1 3/16" standoff."""

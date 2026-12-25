@@ -58,6 +58,7 @@ def test_invalid_openings_do_not_silently_draw_a_sealed_box(update):
                     ports=(port.model_copy(update=update),))
 
 
+@pytest.mark.catlin
 def test_catlin_has_eight_matching_design_openings_without_claiming_shop_approval(
     catlin_plan, catlin_model_ro,
 ):

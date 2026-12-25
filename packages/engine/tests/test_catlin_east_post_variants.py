@@ -16,7 +16,7 @@ from __future__ import annotations
 import pytest
 from _helpers import east_variant_house
 
-pytestmark = pytest.mark.slow
+pytestmark = [pytest.mark.slow, pytest.mark.catlin]
 
 # The four landing piers and the pinned piers under the east posts are footing piers, graded
 # prescriptively (decision 16): no register item in any variant.

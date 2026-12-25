@@ -18,6 +18,8 @@ from typehaus.model.placeable_symbols._flood_light import (
 )
 from typehaus.takeoff.lighting import luminaire_schedule
 
+pytestmark = pytest.mark.catlin
+
 FLOOD = "ED-M-PORCH-FLOOD"
 PORCH_LIGHTS = ("ED-M-PORCH-FAN", "ED-M-STAIR-LT")
 

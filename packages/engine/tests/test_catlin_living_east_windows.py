@@ -10,6 +10,8 @@ from shapely.geometry import Polygon
 from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.geometry_millwork import window_stool_prism
 
+pytestmark = pytest.mark.catlin
+
 INCH = 0.0254
 # North of AO-M-FIRE-NICHE's north king: E2's two packs, a king and R602.7's three jacks each
 # (two center-bearing floors, decision #116), and the dining triad's two, two jacks (Boise's

@@ -26,6 +26,7 @@ def _stair(model, tag):
     return next(stair for stair in model.stairs if stair.tag == tag)
 
 
+@pytest.mark.catlin
 def test_catlin_passes_both_rules(catlin_model):
     ctx = check_context(model=catlin_model)
     findings = stair_stringer(ctx) + stair_tread_span(ctx)

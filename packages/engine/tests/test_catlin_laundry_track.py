@@ -11,6 +11,8 @@ from typehaus.model.placeable_symbols import place_local
 from typehaus.model.placeable_symbols._track_lighting import head_direction, head_lens
 from typehaus.takeoff.lighting import lighting_controls
 
+pytestmark = pytest.mark.catlin
+
 INCH = 0.0254
 
 

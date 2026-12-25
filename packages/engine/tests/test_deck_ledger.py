@@ -147,6 +147,7 @@ def test_a_row_for_another_anchor_is_refused():
     assert "THD50600H6SS" in findings[0].message
 
 
+@pytest.mark.catlin
 def test_catlin_porch_ledgers_pass_on_simpsons_thdss_row(catlin_ctx):
     """Both porch ledgers sit on the court walls' faces, treated, with Type 316 Titen HDs at
     16" o.c. against L-A-THDSSLDGR23's 19" row for joists up to 18'."""

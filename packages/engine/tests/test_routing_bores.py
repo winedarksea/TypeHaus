@@ -62,6 +62,7 @@ def test_R602_6_1_reaches_exterior_and_bearing_walls_only(catlin_ctx) -> None:
     assert all("framed opening" in f.message for f in openings)
 
 
+@pytest.mark.catlin
 def test_catlin_bores_no_stud_past_its_limit_any_more(catlin_ctx) -> None:
     """The wet-wall retype closed every one of them on 2026-09-20.
 
@@ -97,6 +98,7 @@ def test_an_over_size_bore_names_the_member_the_limit_and_the_actual(catlin_ctx)
         assert finding.fix_hint
 
 
+@pytest.mark.catlin
 def test_catlin_has_no_current_penetrations_wider_than_a_stud(catlin_ctx) -> None:
     """The wide ERV routes that once met Catlin studs have moved; no live route crosses a
     stud with an opening-sized penetration. The threshold behavior is pinned independently

@@ -164,6 +164,7 @@ def test_exit_on_error_is_the_looser_gate(red_house) -> None:
         app, ["check", str(red_house), "--exit-on", ExitOn.error.value]).exit_code == 0
 
 
+@pytest.mark.catlin
 def test_catlin_has_no_unsuppressed_failures(catlin_json) -> None:
     """The moved WC drain clears its truss, and no other finding is left visible."""
     import json

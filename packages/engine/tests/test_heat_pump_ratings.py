@@ -195,6 +195,7 @@ def test_the_basis_names_both_sources_when_an_interpolation_spans_them() -> None
 
 # --- the house -------------------------------------------------------------------------------
 
+@pytest.mark.catlin
 def test_catlins_three_systems_all_carry_a_table_with_a_minimum(catlin_plan) -> None:
     """The Phase 3 data-gathering risk, closed. The plan that asked for these tables rated
     the Multi's minimum column as "may not exist publicly" — the highest risk of the three.

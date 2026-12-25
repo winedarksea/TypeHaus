@@ -290,6 +290,7 @@ def _paired(report, category: str):
     return [item for item in report.matched() if item.category == category]
 
 
+@pytest.mark.catlin
 def test_spatial_hierarchy_carries_every_reference_storey(equivalence):
     """Four buildings and nine storeys collapse onto five storeys — none of them lost."""
     missing = [item.key for item in equivalence.storeys
@@ -320,6 +321,7 @@ DECLARED_STOREY_ELEVATION_MOVES = {
 }
 
 
+@pytest.mark.catlin
 def test_storey_elevations_agree_where_both_models_state_one(reference_model, equivalence):
     """The reference stacks 9' floor to floor — read off its placements, not its labels.
 
@@ -357,6 +359,7 @@ def test_storey_elevations_agree_where_both_models_state_one(reference_model, eq
                        f"move — delete them: {stale}")
 
 
+@pytest.mark.catlin
 def test_every_reference_element_has_a_counterpart_or_a_declared_reason(equivalence):
     """Per-entity equivalence: nothing the old house had disappears unexplained."""
     unmatched = sorted(item.reference_name for item in equivalence.entities
@@ -369,6 +372,7 @@ def test_every_reference_element_has_a_counterpart_or_a_declared_reason(equivale
                        + ", ".join(stale))
 
 
+@pytest.mark.catlin
 def test_paired_walls_stay_on_their_reference_wall_lines(equivalence):
     """Every reference wall line that still exists is within a construction-scale move."""
     pairs = _paired(equivalence, "wall")
@@ -400,6 +404,7 @@ def test_paired_walls_stay_on_their_reference_wall_lines(equivalence):
                        f"tolerance — delete them: {stale}")
 
 
+@pytest.mark.catlin
 def test_house_walls_gain_layers_rather_than_lose_them(equivalence):
     """The reference drew 7 layer-walls per exterior wall; the resolved stack carries 7.
 
@@ -454,6 +459,7 @@ def test_house_walls_gain_layers_rather_than_lose_them(equivalence):
         if item.current_layer_count != expected.get(item.reference_name, 8)]
 
 
+@pytest.mark.catlin
 def test_house_footprint_still_measures_thirty_six_feet(reference_model, current_model):
     """The migration's headline dimension, measured on both models' own geometry.
 
@@ -472,6 +478,7 @@ def test_house_footprint_still_measures_thirty_six_feet(reference_model, current
         assert current_side == pytest.approx(reference_side, abs=0.4), storey
 
 
+@pytest.mark.catlin
 def test_framing_survives_as_aggregated_members_and_only_grows(reference_model,
                                                                current_model, equivalence):
     """The old model framed studs only; the new one also frames openings, corners and roofs.
@@ -523,6 +530,7 @@ def test_every_sweepable_framed_member_carries_real_geometry(current_ifc_path):
         f"/{len(members)} = {coverage:.4f}")
 
 
+@pytest.mark.catlin
 def test_the_categories_the_reference_modelled_are_all_still_modelled(equivalence):
     """No whole category of the old house vanishes from a storey it occupied."""
     emptied = [row.as_dict() for row in equivalence.census
@@ -534,6 +542,7 @@ def test_the_categories_the_reference_modelled_are_all_still_modelled(equivalenc
     assert not emptied, emptied
 
 
+@pytest.mark.catlin
 def test_reference_openings_are_modelled_at_least_as_richly(reference_model, current_model):
     """The old export carried three doors and no windows; the port is not allowed to regress."""
     for category in ("door", "window"):

@@ -10,6 +10,8 @@ from typehaus.emit.gltf.palette import _material_finish_color
 from typehaus.resolve.geometry_roofs import roof_parts
 from typehaus.takeoff.envelope import envelope_layer_takeoff
 
+pytestmark = pytest.mark.catlin
+
 
 @pytest.mark.parametrize("tag,deck_material,membrane_material,film_in", [
     ("RF-HOUSE", "cdx-plywood", "roof-adhered-butyl-ht", 0.030),

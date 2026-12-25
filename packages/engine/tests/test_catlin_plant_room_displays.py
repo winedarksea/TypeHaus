@@ -17,6 +17,7 @@ POT_TYPE = "FT-PLANT-ROOM-POT-3P5"
 BASKET_TYPE = "FT-PLANT-ROOM-HANGING-VINE-12"
 
 
+@pytest.mark.catlin
 def test_display_counts_and_grouping_reach_the_model_and_takeoff(catlin_model_ro):
     objects = catlin_model_ro.canvas_objects
     expected_counts = {STAND_TYPE: 4, POT_TYPE: 12, BASKET_TYPE: 2}
@@ -33,6 +34,7 @@ def test_display_counts_and_grouping_reach_the_model_and_takeoff(catlin_model_ro
         assert grouped == {stand, *(f"{stand}-POT-{level}" for level in range(1, 4))}
 
 
+@pytest.mark.catlin
 def test_stands_are_centered_on_the_desk_with_supported_separate_pots(catlin_model_ro):
     model = catlin_model_ro
     objects = {obj.tag: obj for obj in model.canvas_objects}
@@ -57,6 +59,7 @@ def test_stands_are_centered_on_the_desk_with_supported_separate_pots(catlin_mod
                 stand.z_m + tray["center"][2] + tray["size"][2] / 2)
 
 
+@pytest.mark.catlin
 def test_both_brackets_have_blocks_flush_to_studs_with_two_supported_ends(
     catlin_plan, catlin_model_ro,
 ):
@@ -96,6 +99,7 @@ def test_both_brackets_have_blocks_flush_to_studs_with_two_supported_ends(
             assert member.length_m == pytest.approx(inch(14.5).meters)
 
 
+@pytest.mark.catlin
 def test_baskets_meet_finished_ceiling_over_existing_joist(catlin_model_ro):
     model = catlin_model_ro
     room = next(room for room in model.rooms if room.tag == "RM-S-PLANT")
@@ -117,6 +121,7 @@ def test_baskets_meet_finished_ceiling_over_existing_joist(catlin_model_ro):
             inch(84).meters, abs=inch(0.5).meters)
 
 
+@pytest.mark.catlin
 def test_displays_clear_existing_bodies_in_three_dimensions(catlin_model_ro):
     objects = catlin_model_ro.canvas_objects
     displays = [obj for obj in objects if obj.type_ref in {STAND_TYPE, POT_TYPE, BASKET_TYPE}]

@@ -60,6 +60,7 @@ def test_the_glb_draws_each_equipment_once(model) -> None:
         assert uids.count(element.uid) <= 1, element.uid
 
 
+@pytest.mark.catlin
 def test_catlin_is_clear_and_carried(model) -> None:
     ctx = _ctx(model)
     for check in (placeable_interference, equipment_support):

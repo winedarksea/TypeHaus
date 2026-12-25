@@ -196,6 +196,7 @@ def test_bite_reads_a_clipped_end_as_the_clip() -> None:
 
 # --- catlin ---------------------------------------------------------------------------
 
+@pytest.mark.catlin
 @pytest.mark.slow
 def test_catlin_both_chase_risers_clear_w_m_mech_s_together(catlin_ctx) -> None:
     """Moved to y=33'-10 1/4" (2026-09-23): neither riser stands beside the partition."""
@@ -207,6 +208,7 @@ def test_catlin_both_chase_risers_clear_w_m_mech_s_together(catlin_ctx) -> None:
         assert (riser, "W-M-MECH-S") not in failing
 
 
+@pytest.mark.catlin
 @pytest.mark.slow
 def test_catlin_only_the_radon_pair_is_left_in_the_erv_trimmer_packs(catlin_ctx) -> None:
     """The risers and conduits cleared FO-M-ERV-OA's packs; the radon pair has no lane."""
@@ -218,6 +220,7 @@ def test_catlin_only_the_radon_pair_is_left_in_the_erv_trimmer_packs(catlin_ctx)
     assert all(run.startswith(("VR-M-STACK", "VR-M-RADON")) for run in runs)
 
 
+@pytest.mark.catlin
 @pytest.mark.slow
 def test_catlin_pr_b_lav1_drain_clears_the_flange(catlin_ctx) -> None:
     failing = [f for f in joist_flange.run_in_joist_flange(catlin_ctx)

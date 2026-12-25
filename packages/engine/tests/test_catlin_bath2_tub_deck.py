@@ -53,6 +53,7 @@ def _bounds(outline):
     return min(xs), max(xs), min(ys), max(ys)
 
 
+@pytest.mark.catlin
 def test_the_bath_is_the_kohler_drop_in_and_needs_power():
     """A drop-in with a heated shell, not the alcove allowance it replaced. `POWER_120` in
     `needs` is the load-bearing assertion: it is what makes a *bathtub* carry an electrical
@@ -75,6 +76,7 @@ def test_the_bath_is_the_kohler_drop_in_and_needs_power():
     assert "PROD-KOHLER-5713-W1-0" not in products
 
 
+@pytest.mark.catlin
 def test_the_rim_laps_the_west_knee_wall_and_meets_the_east_wall_at_an_eighth():
     """The rim laps W-M-TUBDK-W's top by no more than its lap past the published cutout,
     the wall still clears the modelled shell, and the east rim stands 1/8"-1/4" off
@@ -114,6 +116,7 @@ def test_the_rim_laps_the_west_knee_wall_and_meets_the_east_wall_at_an_eighth():
     assert (cutout[0] + cutout[1]) / 2 == pytest.approx((tub[0] + tub[1]) / 2)
 
 
+@pytest.mark.catlin
 def test_the_deck_and_the_shower_share_one_knee_wall():
     """W-M-TUBDK-S's south face and FX-M-BATH2-SH's north face are the same line. That is
     the integration; if these ever diverge the room has a slot of dead floor in it again."""
@@ -129,6 +132,7 @@ def test_the_deck_and_the_shower_share_one_knee_wall():
     assert west == pytest.approx(shower[0], abs=0.02)
 
 
+@pytest.mark.catlin
 def test_the_water_closet_backs_a_wall_with_its_code_clearance_clear():
     """Its 15"-a-side envelope (UPC 402.5, the section MN enforces) is bounded by W-M-W3 on one hand and the tub deck
     on the other, with about 11" to spare — so this is the assertion that catches the deck
@@ -157,6 +161,7 @@ def test_the_water_closet_backs_a_wall_with_its_code_clearance_clear():
     assert centre - 15.0 >= min(p[0] for p in room.clear_face) / M_PER_IN
 
 
+@pytest.mark.catlin
 def test_the_deck_cavity_is_mineral_wool_and_must_stay_that_way():
     """** THIS IS THE ONE THAT GUARDS THE MOISTURE DECISION. ** The cavity sits under the rim
     of a 72-gallon bath inside a sealed box reachable only through a 14x14 panel. A
@@ -182,6 +187,7 @@ def test_the_deck_cavity_is_mineral_wool_and_must_stay_that_way():
         assert "INT" in tag.split("_"), f"{tag} would be graded against MN Zone 6"
 
 
+@pytest.mark.catlin
 def test_the_deck_cap_is_plywood_over_blocking_and_the_bath_hole_is_cut_out_of_it():
     """The cap bills the plywood by the square foot only because the sheet is a SHEATHING
     layer over a STRUCTURE one; and the hole has to come out of that area or the estimate
@@ -209,6 +215,7 @@ def test_the_deck_cap_is_plywood_over_blocking_and_the_bath_hole_is_cut_out_of_i
     assert cut / 144 == pytest.approx(59.5 * 31.5 / 144)
 
 
+@pytest.mark.catlin
 def test_the_knee_walls_frame_and_stand_on_the_subfloor():
     """Real studs and plates, not a decorative mass — and their base is the subfloor at 3/4",
     not the storey datum, which is also where the bath's mortar bed lands."""
@@ -226,6 +233,7 @@ def test_the_knee_walls_frame_and_stand_on_the_subfloor():
         assert {m.profile for m in blocks} <= {"2x8"}, f"{tag} grew unexpected blocking"
 
 
+@pytest.mark.catlin
 def test_the_deck_does_not_carve_up_the_room():
     """The knee walls stop at the room's finished faces and so never reach the wall AXES the
     room resolver polygonizes. Reach them and RM-M-BATH2 loses ~20 sf of floor area to a
@@ -238,6 +246,7 @@ def test_the_deck_does_not_carve_up_the_room():
     assert 64.4 < room.area_m2 * 10.7639 < 65.4
 
 
+@pytest.mark.catlin
 def test_the_bask_heated_surface_has_its_dedicated_gfci_circuit_and_outlet():
     """Kohler's REQUIRED service: a dedicated 120 V 15 A Class A GFCI circuit with the
     outlet behind the bath. GFCI at the breaker rather than the device is not a stylistic
@@ -269,6 +278,7 @@ def test_the_bask_heated_surface_has_its_dedicated_gfci_circuit_and_outlet():
     assert py1 > (tub[2] + tub[3]) / 2 + 20 and y - py1 < 24
 
 
+@pytest.mark.catlin
 def test_the_drain_matches_the_bath_kohler_actually_specifies():
     """2" past the K-7272 Clearflo's 1 1/2" trap: UPC Table 703.2 gives 1 1/2" horizontal
     1 DFU and a bathtub is 2 (2026-11-10)."""
@@ -279,6 +289,7 @@ def test_the_drain_matches_the_bath_kohler_actually_specifies():
     assert run.serves == ("FX-M-BATH2-TUB",)
 
 
+@pytest.mark.catlin
 def test_the_filler_sits_on_the_foot_ledge_at_deck_height():
     """FX-M-BATH2-FILLER stands on the finished foot deck (22 3/4"), its hole line over the
     foot bay and its spout over the rim, inside the room."""
@@ -298,6 +309,7 @@ def test_the_filler_sits_on_the_foot_ledge_at_deck_height():
 pytestmark = pytest.mark.slow
 
 
+@pytest.mark.catlin
 def test_align_filler_is_centred_and_its_mounts_and_outlet_clear_the_rim(catlin_plan, catlin_model_ro):
     from shapely.geometry import Point
 

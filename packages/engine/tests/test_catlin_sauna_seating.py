@@ -24,6 +24,8 @@ from typehaus.resolve.room_floor import room_finished_floor_elevation
 from typehaus.takeoff.lighting import PSU_SIZING_FACTOR
 from typehaus.takeoff.placeables import placeables_takeoff
 
+pytestmark = pytest.mark.catlin
+
 BASE_TAGS = ("UPPER", "LOWER", "STEP")
 
 

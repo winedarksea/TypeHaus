@@ -13,6 +13,8 @@ from typehaus.library.symbols.sektion_corner_wall import sektion_corner_wall
 from typehaus.server.model_json import model_to_dict
 from typehaus.takeoff import placeables_takeoff
 
+pytestmark = pytest.mark.catlin
+
 INCH = 0.0254
 FINISH_TOLERANCE = 0.03125 * INCH
 CAP_IN = 0.75 + 7.0 / 25.4  # RM-M-LIVING's finished floor: Cotton Oak on the subfloor (#112)

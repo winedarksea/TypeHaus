@@ -6,6 +6,7 @@ from typehaus.emit.gltf.validate import validate_gltf
 from typehaus.resolve.model_wall_skin import skin_of
 
 
+@pytest.mark.catlin
 def test_band_is_a_panel_cut_with_backed_girt_courses(catlin_model_ro):
     """Lower panel stops 1" under the joint, upper hangs 1/4" over it (BBD75 p. 40)."""
     joint = 125.5 * .0254
@@ -31,6 +32,7 @@ def test_band_is_a_panel_cut_with_backed_girt_courses(catlin_model_ro):
                    for member in wall.members), wall.tag
 
 
+@pytest.mark.catlin
 def test_catlin_cladding_depths_supports_and_gable_meshes(catlin_model_ro):
     model = catlin_model_ro
     panel_walls = [wall for wall in model.walls
@@ -103,6 +105,7 @@ def test_catlin_profiled_export_is_valid_and_has_its_own_painted_material(catlin
     assert {'rubber', 'bbd-transition-trim'} <= seen
 
 
+@pytest.mark.catlin
 def test_garage_north_valleys_clear_the_head_lap_and_continue_through_the_gable(catlin_model_ro):
     model = catlin_model_ro
     wall = model.wall('W-G-N')

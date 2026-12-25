@@ -200,6 +200,7 @@ def test_210_52_e3_reaches_decks_within_4_in_of_the_dwelling(catlin_model_ro):
     assert all(f.result.value == "pass" for f in graded.values())
 
 
+@pytest.mark.catlin
 def test_230_70_a1_catlins_meter_main_is_outdoors(catlin_model_ro):
     report = run_from_model(catlin_model_ro, [], tier=Tier.ADVISORY,
                             only="electrical.service_disconnect_location")
@@ -293,6 +294,7 @@ def test_310_12a_is_the_83_percent_rule_over_table_310_16(rating, conductors):
             dwelling_service_conductor(rating, "al")) == conductors
 
 
+@pytest.mark.catlin
 def test_catlins_320a_service_sits_between_rows():
     from typehaus.model.ampacity import dwelling_service_conductor
 
@@ -327,6 +329,7 @@ def test_feeder_behind_a_200a_main_is_240_4b_permitted():
     assert STANDARD_OCPD_A[0] == 10 and STANDARD_OCPD_A[-1] == 6000
 
 
+@pytest.mark.catlin
 def test_catlins_ev_circuit_is_individual_and_at_125_percent(catlin_model_ro):
     report = run_from_model(catlin_model_ro, [], tier=Tier.ADVISORY,
                             only="electrical.evse_circuit")
@@ -338,6 +341,7 @@ def test_catlins_ev_circuit_is_individual_and_at_125_percent(catlin_model_ro):
     assert any(f.result.value == "not_applicable" for f in found)   # 625.54: hardwired
 
 
+@pytest.mark.catlin
 def test_catlins_heat_pump_disconnects_are_in_plan_sight(catlin_model_ro):
     report = run_from_model(catlin_model_ro, [], tier=Tier.ADVISORY,
                             only="electrical.hvac_disconnect")
@@ -378,6 +382,7 @@ def test_440_10_grades_a_stated_sccr_against_the_service(catlin_plan, catlin_mod
     assert sccr(equipment_types=eq, electrical_device_types=dev).result.value == "pass"
 
 
+@pytest.mark.catlin
 def test_catlins_space_heat_circuits_carry_125_percent_and_gfci(catlin_model_ro):
     report = run_from_model(catlin_model_ro, [], tier=Tier.ADVISORY,
                             only="electrical.space_heat_circuit")
@@ -474,6 +479,7 @@ def test_210_20_a_125_percent_constants_and_the_range_floor():
         == [15, 30, 30, None]
 
 
+@pytest.mark.catlin
 def test_catlins_storage_water_heater_is_a_continuous_load(catlin_model_ro):
     report = run_from_model(catlin_model_ro, [], tier=Tier.ADVISORY,
                             only="electrical.continuous_load_circuit")
@@ -485,6 +491,7 @@ def test_catlins_storage_water_heater_is_a_continuous_load(catlin_model_ro):
     assert any("CKT-WORKSHOP-240: 6.2 A noncontinuous + 125% of 4.2 A" in f.message for f in found)
 
 
+@pytest.mark.catlin
 def test_catlins_single_receptacles_meet_their_circuits(catlin_model_ro):
     report = run_from_model(catlin_model_ro, [], tier=Tier.ADVISORY,
                             only="electrical.single_receptacle_rating")
@@ -492,6 +499,7 @@ def test_catlins_single_receptacles_meet_their_circuits(catlin_model_ro):
     assert found and {f.result.value for f in found} == {"pass"}
 
 
+@pytest.mark.catlin
 def test_catlins_hvac_units_each_have_a_servicing_receptacle(catlin_model_ro):
     report = run_from_model(catlin_model_ro, [], tier=Tier.ADVISORY,
                             only="electrical.hvac_service_receptacle")
@@ -500,6 +508,7 @@ def test_catlins_hvac_units_each_have_a_servicing_receptacle(catlin_model_ro):
     assert all("outdoors" in f.message for f in found if f.element_tags[0].endswith("-OD"))
 
 
+@pytest.mark.catlin
 def test_catlins_laundry_track_is_behind_a_wall_from_the_hall_bath_tub(catlin_model_ro):
     report = run_from_model(catlin_model_ro, [], tier=Tier.ADVISORY,
                             only="electrical.bath_luminaire_zone")
@@ -544,6 +553,7 @@ def test_article_300_numbers_and_table_300_7_a_cells():
     assert cover_in(-1.2, -0.85) == pytest.approx(0.35 / 0.0254)
 
 
+@pytest.mark.catlin
 def test_catlins_buried_ev_and_v2h_legs_clear_18_in(catlin_model_ro):
     report = run_from_model(catlin_model_ro, [], tier=Tier.ADVISORY, only="mep.conduit_burial")
     found = {f.element_tags[0]: f for f in report.findings

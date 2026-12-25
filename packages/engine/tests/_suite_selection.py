@@ -1,7 +1,8 @@
 """Which tests a run takes, and which worker takes them (→ AGENTS.md §3).
 
-A run with no ``-m`` leaves out ``slow`` and ``starter``, except in a file named on the
-command line: naming a file runs all of it. ``--all-tests`` runs both tiers.
+A run with no ``-m`` leaves out ``slow``, ``starter`` and ``catlin``, except in a file named on
+the command line: naming a file runs all of it. ``--catlin`` adds that tier; ``--all-tests``
+runs all three.
 """
 
 from __future__ import annotations
@@ -13,7 +14,7 @@ from pathlib import Path
 
 _TESTS = Path(__file__).resolve().parent
 COSTS_PATH = _TESTS / "data" / "module_costs.json"
-RELEASE_TIER_MARKS = frozenset({"slow", "starter"})
+RELEASE_TIER_MARKS = frozenset({"slow", "starter", "catlin"})
 
 #: Session fixtures dear enough that their users share one worker, so each is built once
 #: rather than once per worker. First match wins. The number is the most CPU seconds a module
@@ -44,9 +45,12 @@ def deselect_release_tier(config, items) -> None:
     if not selects_default_tier(config):
         return
     named = _named_files(config)
+    left_out = RELEASE_TIER_MARKS - ({"catlin"} if config.getoption("--catlin") else set())
     kept, dropped = [], []
     for item in items:
-        release = RELEASE_TIER_MARKS.intersection(item.keywords)
+        # keywords, so a "starter" param id counts; catlin needs the marker itself.
+        release = (left_out - {"catlin"}).intersection(item.keywords) or (
+            "catlin" in left_out and item.get_closest_marker("catlin"))
         (dropped if release and item.path not in named else kept).append(item)
     if dropped:
         config.hook.pytest_deselected(items=dropped)

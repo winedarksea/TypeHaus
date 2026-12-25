@@ -505,6 +505,7 @@ def _corner_pack(model, junction, radius_m):
     return out
 
 
+@pytest.mark.catlin
 def test_every_framed_catlin_corner_carries_a_three_stud_pack(catlin_resolved):
     from shapely.geometry import Polygon
 
@@ -539,6 +540,7 @@ def test_every_framed_catlin_corner_carries_a_three_stud_pack(catlin_resolved):
                 assert a.intersection(b).area < 1e-5, junction.node_tag
 
 
+@pytest.mark.catlin
 def test_catlin_small_windows_have_no_header_and_keep_their_flanking_studs(catlin_resolved):
     walls = {wall.tag: wall for wall in catlin_resolved.walls}
     small = [o for o in catlin_resolved.openings

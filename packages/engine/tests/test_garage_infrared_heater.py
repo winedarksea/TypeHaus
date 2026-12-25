@@ -35,6 +35,7 @@ def test_radiant_bar_has_an_open_tilted_reflector_and_rear_standoff():
         [-5.95, 5.95])
 
 
+@pytest.mark.catlin
 def test_installed_heater_clears_ceiling_and_workbench(catlin_model_ro):
     model = catlin_model_ro
     objects = {obj.tag: obj for obj in model.canvas_objects}
@@ -63,6 +64,7 @@ def test_installed_heater_clears_ceiling_and_workbench(catlin_model_ro):
     assert not next(room for room in model.rooms if room.tag == heater.room).conditioned
 
 
+@pytest.mark.catlin
 @pytest.mark.parametrize("remove_backing", [False, True])
 def test_all_four_equipment_fixings_require_the_emitted_blocks(catlin_model_ro, remove_backing):
     model = catlin_model_ro
@@ -83,6 +85,7 @@ def test_all_four_equipment_fixings_require_the_emitted_blocks(catlin_model_ro, 
         assert len(bearing) == 1 and bearing[0].result.value == "pass", bearing
 
 
+@pytest.mark.catlin
 def test_the_room_is_described_one_way_and_the_foam_is_read(catlin_model_ro):
     from typehaus.emit.draw.schedules.unheated_heat import spot_words, unheated_heat_items
 

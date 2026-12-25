@@ -6,6 +6,8 @@ from shapely.geometry import Polygon
 from typehaus.quantities import inch
 from typehaus.takeoff.placeables import placeables_takeoff
 
+pytestmark = pytest.mark.catlin
+
 TABLE_TAG = "FURN-M-PUZZLE-COFFEE-TABLE"
 
 

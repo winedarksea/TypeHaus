@@ -73,6 +73,7 @@ def test_door_operation_rejects_an_unknown_value():
         DoorType(tag="DT-Z", width=ft(3), height=ft(6, 8), operation="barn")
 
 
+@pytest.mark.catlin
 def test_catlin_door_catalog_tags_state_operation_and_width(catlin_plan):
     types = {door_type.tag: door_type for door_type in catlin_plan.library.door_types}
     expected = {
@@ -751,6 +752,7 @@ def test_catlin_laundry_pocket_crosses_into_the_matching_section(catlin_model_ro
     assert "POCKET-FRAME-ECLISSE-2X6" not in frames  # no 2x6 pocket left in the house
 
 
+@pytest.mark.catlin
 def test_catlin_murphy_door_keeps_published_dimensions_and_hinge_clearance(catlin_model_ro):
     door_type = next(t for t in catlin_model_ro.plan.library.door_types
                      if t.tag == "DT-INT-BOOKCASE30")
@@ -770,6 +772,7 @@ def test_catlin_murphy_door_keeps_published_dimensions_and_hinge_clearance(catli
     assert casing_west_x - center_wall_east_face >= spec.hinge_side_clearance.meters
 
 
+@pytest.mark.catlin
 def test_catlin_exterior_bottom_components_wait_for_approved_sections(catlin_model_ro):
     """Read-only shared resolve: product identities survive while unapproved shapes stay absent."""
     types = {t.tag: t for t in catlin_model_ro.plan.library.door_types}

@@ -82,6 +82,7 @@ def test_the_hydrant_is_authored_in_an_editable_module(catlin_model):
     assert not provenance.is_editable("FX-HYDRANT-Y34SS")
 
 
+@pytest.mark.catlin
 def test_the_hydrant_is_on_the_garage_storey_at_the_authored_spot(catlin_model):
     hydrant = _hydrant(catlin_model)
     assert hydrant.room == "RM-GARAGE"
@@ -98,6 +99,7 @@ def test_the_hydrant_is_on_the_garage_storey_at_the_authored_spot(catlin_model):
     assert hydrant.wall_ref is None
 
 
+@pytest.mark.catlin
 def test_the_hydrant_stands_clear_of_everything_else_in_the_garage(catlin_model):
     """A working annulus around the handle, graded on the resolved bodies.
 
@@ -135,6 +137,7 @@ def test_the_supply_run_carries_the_hydrant(catlin_model):
     assert "FX-G-HYDRANT" in hydrant[0].serves
 
 
+@pytest.mark.catlin
 def test_the_supply_run_stays_six_feet_down_for_its_whole_length(catlin_model):
     """The number that matters, and the one that is easy to get wrong. PipeRun elevations
     resolve as `storey datum + authored`, so the same authored -6' on the basement's -9'
@@ -231,6 +234,7 @@ def test_the_whole_garage_stands_on_its_floor_not_on_the_stem_top(catlin_model):
         assert (by_tag[tag].z_m - grade) * _M_TO_FT == pytest.approx(7.5, abs=1e-6), tag
 
 
+@pytest.mark.catlin
 def test_the_pedestal_and_its_block_out_are_gone(catlin_model):
     """The hydrant uses the garage's own slab, not a separate pedestal (notes/garage_hydrant.md).
     Both pieces went together — a block-out sleeve whose host no longer exists is an orphan
@@ -243,6 +247,7 @@ def test_the_pedestal_and_its_block_out_are_gone(catlin_model):
     assert catlin_model.plan.by_tag("DRW-G-HYDRANT") is not None
 
 
+@pytest.mark.catlin
 def test_the_gravel_pit_is_the_only_drainage_path(catlin_model):
     """There is deliberately no floor drain — see notes/garage_hydrant.md. The Y34's head
     self-drains through a weep at its buried shutoff, into stone packed around the valve —
@@ -285,6 +290,7 @@ def test_the_gravel_pit_is_the_only_drainage_path(catlin_model):
                 if Service.DRAIN in types[f.type_ref].needs]
 
 
+@pytest.mark.catlin
 def test_the_hydrant_assembly_clears_the_footings(catlin_model):
     """The thing that put this fixture where it is, checked as geometry rather than as a
     position it happens to have.

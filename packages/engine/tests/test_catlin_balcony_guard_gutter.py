@@ -12,6 +12,8 @@ import pytest
 
 from typehaus.quantities import inch
 
+pytestmark = pytest.mark.catlin
+
 IN = inch(1).meters
 
 

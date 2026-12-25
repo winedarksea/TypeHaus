@@ -80,6 +80,7 @@ def test_a_board_laid_along_the_wall_is_not_graded():
     assert short_member_findings("W-X", (_horizontal("cripple", 2.0),)) == []
 
 
+@pytest.mark.catlin
 def test_catlin_frames_no_offcut_at_all(catlin_model):
     """The live house. It used to carry four — three 1 1/4"-class studs in the raked attic
     walls (``W-A-STU-N`` ``stud-000``, ``W-A-SN-EAST`` ``stud-004``, ``W-A-GC-S``

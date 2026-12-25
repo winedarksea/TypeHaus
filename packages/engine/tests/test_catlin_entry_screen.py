@@ -14,6 +14,7 @@ from typehaus.takeoff.envelope import (
 INCH = 0.0254
 
 
+@pytest.mark.catlin
 def test_mdos_keep_posts_exposed_and_west_structure_fixed(catlin_model_ro):
     wall = catlin_model_ro.wall("W-BW-SCREEN")
     layers = {layer.name: layer for layer in wall.layers}
@@ -40,6 +41,7 @@ def test_mdos_keep_posts_exposed_and_west_structure_fixed(catlin_model_ro):
 
 
 
+@pytest.mark.catlin
 def test_mdo_area_and_weight_use_the_same_bounded_regions(catlin_model_ro):
     from types import SimpleNamespace
 
@@ -57,6 +59,7 @@ def test_mdo_area_and_weight_use_the_same_bounded_regions(catlin_model_ro):
     assert weight == pytest.approx(35.6464, abs=0.02)
 
 
+@pytest.mark.catlin
 def test_normal_swing_reaches_exports_and_preserves_east_jamb(catlin_model_ro):
     from typehaus.server.model_json import model_to_dict
 
@@ -85,6 +88,7 @@ def _service_sweep(model, **overrides):
     return service_door_clearance(model, **overrides)
 
 
+@pytest.mark.catlin
 def test_stock_leaf_sweep_clears_hold_down_and_screen_with_required_margin(catlin_model_ro):
     """At the authored 87deg stop RL-G-SERVICE-RETURN2 governs.
 
@@ -108,6 +112,7 @@ def test_stock_leaf_sweep_clears_hold_down_and_screen_with_required_margin(catli
     assert any(result.obstacle.startswith("TR-BW-MDO-") for result in results)
 
 
+@pytest.mark.catlin
 @pytest.mark.parametrize("inset_in", [0.5, 1.0, 2.0])
 def test_stock_leaf_clears_across_the_hinge_inset_range(catlin_model_ro, inset_in):
     """The 1/2in pivot inset is the LOWER bound at the 87deg stop: the 32in leaf passes from
@@ -118,6 +123,7 @@ def test_stock_leaf_clears_across_the_hinge_inset_range(catlin_model_ro, inset_i
     assert min(result.clearance_m for result in results) / INCH >= 0.25
 
 
+@pytest.mark.catlin
 def test_a_90_degree_stop_meets_the_band(catlin_model_ro):
     """The lever strikes the slat band at 90 degrees; the leaf now clears the ties."""
     from houses.catlin.scripts.garage_service_door_clearance import clearance_results, service_door_envelope
@@ -128,6 +134,7 @@ def test_a_90_degree_stop_meets_the_band(catlin_model_ro):
     assert "SB-BW-BAND" in hit and "CN-BW-SCREEN-STRAP" not in hit
 
 
+@pytest.mark.catlin
 def test_a_flush_hinge_is_the_thinnest_margin(catlin_model_ro):
     """Flush, the lever passes the band (and the header over it) by 0.453": the cap's 0.328"
     retired with it, 2026-11-20. Under the 1/2" inset's margin, and still barred by the brick
@@ -139,6 +146,7 @@ def test_a_flush_hinge_is_the_thinnest_margin(catlin_model_ro):
     assert results[0].clearance_m / INCH == pytest.approx(0.453, abs=1e-3)
 
 
+@pytest.mark.catlin
 def test_the_hold_down_no_longer_bounds_the_leaf(catlin_model_ro):
     """34in leaf at the old x=83in hinge overlapped the garage-face STHD until 2026-11-20; the
     HTT4 stands in the stud bay east of the kings, so even that leaf clears it."""
@@ -170,6 +178,7 @@ def test_r311_2_grades_the_purchased_leaf_not_the_rough_opening(catlin_ctx):
         assert not [f for f in check(catlin_ctx) if "D-G-SERVICE" in f.message]
 
 
+@pytest.mark.catlin
 def test_service_door_takeoff_uses_mmi_32in_price(catlin_model_ro):
     from _helpers import CATLIN
 
@@ -226,6 +235,7 @@ def test_run_spans_reject_invalid_or_overlapping_slot_regions():
     assert _slot_findings("test", [panel("a", 0, 5), panel("b", 4, 8)])
 
 
+@pytest.mark.catlin
 def test_mdo_has_edge_supports_without_metal_rail_hardware(catlin_model_ro):
     tags = {element.tag for element in catlin_model_ro.plan.all_elements()}
     assert {f"TR-BW-MDO-NAILER-{i}" for i in (1, 2, 4, 6, 7)} <= tags
@@ -246,6 +256,7 @@ def _supplemental_bounds(model, tag):
                   max(point[axis] for point in vertices) / INCH) for axis in range(3))
 
 
+@pytest.mark.catlin
 def test_lower_timber_is_one_solid_6x6_and_backs_panel_edges(catlin_model_ro):
     model = catlin_model_ro
     wall = model.wall("W-BW-SCREEN")
@@ -267,6 +278,7 @@ def test_lower_timber_is_one_solid_6x6_and_backs_panel_edges(catlin_model_ro):
     assert model.plan.by_tag("TR-BW-MDO-TIMBER").host_ref == wall.tag
 
 
+@pytest.mark.catlin
 def test_timber_schedule_weights_and_stock_nesting_are_derived_once(catlin_plan):
     from houses.catlin.scripts.entry_screen_mdo_report import spec
 
@@ -284,6 +296,7 @@ def test_timber_schedule_weights_and_stock_nesting_are_derived_once(catlin_plan)
     assert effective_weight == pytest.approx(panel_weight + spec.SUPPORT_WEIGHT_LB + 2.16)
 
 
+@pytest.mark.catlin
 def test_local_timber_and_its_end_nails_are_graded(catlin_ctx):
     from houses.catlin.scripts.entry_screen_mdo_report import concentrated_sill_delta, local_timber_checks
 

@@ -8,6 +8,7 @@ over-360° section before it shows up anywhere else.
 
 from __future__ import annotations
 
+import pytest
 from _helpers import check_context
 
 from typehaus.checks.mep.conduit_bends import conduit_bend_total
@@ -23,6 +24,7 @@ from typehaus.resolve.conduit_pulls import (
 from typehaus.resolve.model import ResolvedConduitRun
 
 
+@pytest.mark.catlin
 def test_no_raceway_section_is_over_360_degrees(catlin_model_ro) -> None:
     over = [f.message for f in conduit_bend_total(check_context(model=catlin_model_ro))
             if f.message.startswith("ADVISORY — ")]
@@ -46,6 +48,7 @@ def test_each_authored_pull_point_is_graded(catlin_model_ro) -> None:
                    for s in mine), (tag, [s.total_deg for s in mine])
 
 
+@pytest.mark.catlin
 def test_every_room_is_inside_a_heating_zone(catlin_model_ro) -> None:
     """RM-M-PANTRY is EQ-M-HP2-LIVING's and RM-B-ESS is EQ-B-HP2-GYM's, both for load only
     (see ``test_heating_capacity.test_catlin_zone_loads_do_not_exceed_the_whole_house_load``)."""
@@ -83,6 +86,7 @@ def test_shared_boxes_and_branches_keep_their_rules() -> None:
     assert raceway_chains(branched) == [["A"], ["B"], ["C"]]
 
 
+@pytest.mark.catlin
 def test_catlin_pv_riser_chains_to_the_attic_run_with_its_three_sections(catlin_model_ro) -> None:
     """CD-B-PV-INV ends, the riser starts and CD-A-PV-EAST starts on one exact chase station:
     since CD-B-PV-INV was drawn inverter -> chase (2026-11-14) the three are one raceway."""

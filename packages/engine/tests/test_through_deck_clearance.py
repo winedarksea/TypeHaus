@@ -41,6 +41,7 @@ def _findings(report):
 # --- the blast radius -----------------------------------------------------------------
 
 
+@pytest.mark.catlin
 def test_catlin_through_deck_set_is_exactly_the_three_piers(catlin_model_ro) -> None:
     """Set equality across the whole house, not a membership test.
 
@@ -227,6 +228,7 @@ def test_the_frame_subtraction_is_what_makes_the_clearance_safe(catlin_model_ro)
 # --- the check ------------------------------------------------------------------------
 
 
+@pytest.mark.catlin
 @pytest.mark.slow
 def test_catlin_passes_with_the_five_eighths_it_was_left_by_a_sixteen_inch_module(
         catlin_check_report) -> None:

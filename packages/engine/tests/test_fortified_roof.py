@@ -71,6 +71,7 @@ def test_every_finding_is_advisory_and_says_what_it_did_not_grade(
                 assert "documentation facts this model does not carry" in finding.message
 
 
+@pytest.mark.catlin
 def test_catlin_reports_no_fail_across_all_three(sealed_deck, drip_edge, load_path) -> None:
     """The gate. ``scripts/verify.sh`` holds catlin to 0 FAIL across every check."""
     for findings in (sealed_deck, drip_edge, load_path):

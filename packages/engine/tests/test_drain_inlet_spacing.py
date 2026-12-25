@@ -42,6 +42,7 @@ def _stack(gap_in, *, rise_in=0.25):
     return SimpleNamespace(model=SimpleNamespace(pipe_runs=[barrel, low, high]))
 
 
+@pytest.mark.catlin
 def test_catlin_suite_stack_has_one_inlet_in_the_truss_band(catlin_ctx) -> None:
     """The combo + street tee pair is gone (2026-10-08): PR-A-STUBATH-DRAIN now ties into
     PR-M-S-SUITE-WC-DRAIN's horizontal leg, so the suite stack head takes one branch."""
@@ -50,6 +51,7 @@ def test_catlin_suite_stack_has_one_inlet_in_the_truss_band(catlin_ctx) -> None:
                 if "PR-A-STUBATH-DRAIN" in f.message and "PR-M-S-SUITE-WC-DRAIN" in f.message]
 
 
+@pytest.mark.catlin
 def test_catlin_carries_no_inlet_spacing_fail_or_unknown(catlin_ctx) -> None:
     assert {f.result.value for f in drain_inlet_spacing(catlin_ctx)} == {"pass"}
 

@@ -137,6 +137,7 @@ def test_a_vented_mat_over_a_nailbase_deck_does_not_steal_the_screw() -> None:
     assert (length_in, part_number) == (10.0, "SDWH191000DB")
 
 
+@pytest.mark.catlin
 def test_catlin_bills_no_through_foam_screw_on_wall_or_roof(catlin_model) -> None:
     """NEITHER the wall nor the roof takes a through-foam screw any more.
 
@@ -863,6 +864,7 @@ def test_the_canduit_ring_is_still_the_one_part_serving_the_pipe_clamp_role() ->
     assert ring.tag != strap.tag
 
 
+@pytest.mark.catlin
 def test_catlin_bills_panel_screws_on_the_house_and_garage_walls(catlin_model) -> None:
     """The house is PBR and the garage is 7/8" corrugated — both are exposed-fastener, both
     land on the same two SKUs (field screw, sidelap stitch), and both must appear here.

@@ -20,6 +20,7 @@ def return_bom(catlin_model_ro):
     return bill_of_materials(catlin_model_ro)
 
 
+@pytest.mark.catlin
 def test_catlin_returns_inherit_finishes_and_skip_other_liners(catlin_model_ro):
     model = catlin_model_ro
     assert len(model.window_returns) == 39

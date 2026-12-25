@@ -11,6 +11,8 @@ import pytest
 
 from typehaus.resolve.placeables import resolved_mount_elevation
 
+pytestmark = pytest.mark.catlin
+
 FT = 0.3048
 INCH = 0.0254
 

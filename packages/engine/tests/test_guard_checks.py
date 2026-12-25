@@ -34,6 +34,7 @@ from typehaus.quantities import inch
 GUARD_HEIGHT_M = inch(42).meters
 
 
+@pytest.mark.catlin
 def test_catlin_grades_one_guard_wall_and_it_is_not_masonry(catlin_ctx):
     """The house gained its first ``Wall.guard`` on 2026-09-10, and it is a light one.
 

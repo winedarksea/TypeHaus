@@ -13,6 +13,7 @@ condition for ``integrity.condition_coverage`` (the decision is on the record), 
 
 from __future__ import annotations
 
+import pytest
 from types import SimpleNamespace
 
 from typehaus.model.enums import ConditionKind
@@ -256,6 +257,7 @@ def test_suppressed_bindings_derive_no_detail_sheets(catlin_brick_model_ro):
     assert not {k for k in derived_keys if k.startswith("assembly_change:")}
 
 
+@pytest.mark.catlin
 def test_catlin_assembly_change_noise_is_gone(catlin_model_ro):
     """The 12 node-sharing false positives are down to the real in-plan changes.
 

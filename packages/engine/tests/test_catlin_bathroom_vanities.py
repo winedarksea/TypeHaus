@@ -21,6 +21,8 @@ from __future__ import annotations
 import pytest
 from shapely.geometry import Polygon, box
 
+pytestmark = pytest.mark.catlin
+
 IN = 0.0254
 
 # tag -> (type_ref, storey, backing wall, which face of it the cabinet stands on)

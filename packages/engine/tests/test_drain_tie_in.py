@@ -7,6 +7,7 @@ rooms missing from it — with no finding anywhere in the report.
 
 from __future__ import annotations
 
+import pytest
 from _helpers import check_context
 
 from typehaus.checks.mep.drain_tie_in import drain_tie_in
@@ -22,6 +23,7 @@ def _drains(model):
     return [r for r in model.pipe_runs if r.system == "drain"]
 
 
+@pytest.mark.catlin
 def test_catlin_is_clean(catlin_plan, catlin_model_ro) -> None:
     findings = drain_tie_in(check_context(plan=catlin_plan, model=catlin_model_ro))
     fails = [f for f in findings if f.result is Result.FAIL]

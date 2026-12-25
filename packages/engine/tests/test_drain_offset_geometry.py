@@ -38,6 +38,7 @@ def test_the_check_is_actually_registered() -> None:
     assert "mep.drain_offset_geometry" in {cid for cid, _ in registered(Tier.CODE)}
 
 
+@pytest.mark.catlin
 def test_catlin_has_no_drain_segment_drawn_as_a_diagonal(findings) -> None:
     """The gate, and the state the 4a fix put the house in."""
     fails = [f for f in findings if f.result is Result.FAIL]

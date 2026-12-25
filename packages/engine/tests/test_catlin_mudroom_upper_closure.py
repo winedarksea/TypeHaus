@@ -13,6 +13,7 @@ from typehaus.takeoff.envelope import wall_layer_net_area_m2, wall_net_areas_m2
 from typehaus.takeoff.framing import framing_takeoff
 
 
+@pytest.mark.catlin
 def test_only_the_mudroom_wall_uses_the_upper_closure(catlin_plan, catlin_model_ro):
     variant = "INT_2X6_BRG_MUDROOM_UPPER_GWB"
     assert [element.tag for element in catlin_plan.all_elements()
@@ -24,6 +25,7 @@ def test_only_the_mudroom_wall_uses_the_upper_closure(catlin_plan, catlin_model_
         assert not any(member.child_key.startswith("blocking-") for member in wall.members)
 
 
+@pytest.mark.catlin
 def test_upper_finish_is_on_the_mudroom_face_and_stops_at_the_ceiling(catlin_model_ro):
     wall = catlin_model_ro.wall("W-M-STRW")
     studs = next(layer for layer in wall.layers if layer.name == "stud")
@@ -61,6 +63,7 @@ def test_upper_finish_is_on_the_mudroom_face_and_stops_at_the_ceiling(catlin_mod
 _COURSES_IN = ((15, 16.5), (70.5, 72), (84, 85.5))
 
 
+@pytest.mark.catlin
 def test_oak_courses_fill_the_clear_stud_bays_and_bill_as_oak(catlin_model_ro):
     wall = catlin_model_ro.wall("W-M-STRW")
     blocks = [member for member in wall.members if member.child_key.startswith("blocking-")]
@@ -89,12 +92,14 @@ def test_oak_courses_fill_the_clear_stud_bays_and_bill_as_oak(catlin_model_ro):
         sum(block.length_m for block in blocks) / inch(12).meters, abs=0.1)
 
 
+@pytest.mark.catlin
 def test_the_sole_plate_alone_is_kdat(catlin_model_ro):
     plates = [m for m in catlin_model_ro.wall("W-M-STRW").members if m.category == "plate"]
     assert [m.material for m in plates if m.child_key == "plate-bottom"] == ["kdat"]
     assert all(m.material is None for m in plates if m.child_key.startswith("plate-top"))
 
 
+@pytest.mark.catlin
 def test_the_bench_sits_on_the_support_course_and_stands_proud(catlin_model_ro):
     wall = catlin_model_ro.wall("W-M-STRW")
     studs = next(layer for layer in wall.layers if layer.name == "stud")
@@ -105,6 +110,7 @@ def test_the_bench_sits_on_the_support_course_and_stands_proud(catlin_model_ro):
         inch(3.75).meters, abs=1e-6)
 
 
+@pytest.mark.catlin
 def test_the_mudroom_switches_are_on_mudc_e_and_clear_of_framing(catlin_plan, catlin_model_ro):
     from typehaus.resolve.framing.footprint import member_footprint as footprint
 

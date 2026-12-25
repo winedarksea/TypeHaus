@@ -9,6 +9,8 @@ from typehaus.resolve.roof_geometry import roof_slope_factor, roof_underside_at
 from typehaus.takeoff.electrical import panel_schedule
 from typehaus.takeoff.placeables import placeables_takeoff
 
+pytestmark = pytest.mark.catlin
+
 REMOVED = {
     "ED-A-EAST-RC5", "ED-A-EAST-RC7", "ED-A-STUDY-RC1", "ED-A-STUDY-RC2",
     "ED-A-STUDIO-RC8", "ED-A-STUDIO-RC9",

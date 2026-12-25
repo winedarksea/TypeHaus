@@ -74,6 +74,7 @@ GARAGE_OVERHANG_IN = 16.0
 DECK_RISE_FT = (11.875 * 1.25 ** 0.5 - 2.5 / 2.0 - 7.75 / 2.0) / 12.0
 
 
+@pytest.mark.catlin
 def test_floor_joist_counts_match_old_model(catlin_model):
     """Old: positions = size/spacing + 1 (both ends), two 18' spans per floor."""
     expected_positions = int(round(HOUSE_SIZE_FT * 12.0 / FRAMING_SPACING_IN)) + 1
@@ -130,6 +131,7 @@ def test_floor_joist_counts_match_old_model(catlin_model):
               if s == 10.063) == 5
 
 
+@pytest.mark.catlin
 def test_catlin_i_joists_and_frost_supports_pass_the_declared_structural_tables(
         catlin_check_report):
     report = catlin_check_report()
@@ -160,6 +162,7 @@ def test_catlin_i_joists_and_frost_supports_pass_the_declared_structural_tables(
     assert "OJ418S (18' stock) at 16\" o.c.: 18'-0\"" in by_tag["FS-M-NE"].message
 
 
+@pytest.mark.catlin
 def test_catlin_sunken_garden_decks_are_graded_and_the_guard_rule_resolves(
         catlin_plan, catlin_check_report):
     """Both freestanding sunken-garden walking surfaces carry ``service="deck"`` (IRC R507 /
@@ -185,6 +188,7 @@ def test_catlin_sunken_garden_decks_are_graded_and_the_guard_rule_resolves(
     assert "RL-SG-BALCONY" in balcony.element_tags
 
 
+@pytest.mark.catlin
 def test_catlin_fixtures_do_not_overlap_and_required_clearances_hold(catlin_check_report):
     """The ensuite de-overlap pass and the BATH2 wet-wall move leave every room's fixture
     footprints pairwise disjoint with each WC's REQUIRED clearance zone empty."""
@@ -193,6 +197,7 @@ def test_catlin_fixtures_do_not_overlap_and_required_clearances_hold(catlin_chec
     assert not findings, [f.message for f in findings]
 
 
+@pytest.mark.catlin
 def test_catlin_permit_checklist_opens_with_the_completed_canopy_attachments(catlin_check_report):
     from typehaus.checks import evaluate_permit_checklist
 
@@ -215,6 +220,7 @@ def test_catlin_permit_checklist_opens_with_the_completed_canopy_attachments(cat
     assert frost[0].result is Result.PASS
 
 
+@pytest.mark.catlin
 def test_site_plan_keeps_freestanding_roofs_and_foundation_supports_visible(catlin_model):
     from typehaus.emit.draw import build_site_plan
 
@@ -224,6 +230,7 @@ def test_site_plan_keeps_freestanding_roofs_and_foundation_supports_visible(catl
     assert any(getattr(node, "layer", None) == "A-SITE-FOUND" for node in scene.nodes)
 
 
+@pytest.mark.catlin
 def test_catlin_carries_no_reference_underlays():
     """The legacy floorplan pages are retired (preferences.toml).
 
@@ -236,6 +243,7 @@ def test_catlin_carries_no_reference_underlays():
     assert load_preferences(CATLIN_DIR).underlays == ()
 
 
+@pytest.mark.catlin
 def test_model_json_offers_catlin_no_underlays():
     fastapi_testclient = pytest.importorskip("fastapi.testclient")
     from typehaus.server.app import create_app
@@ -244,6 +252,7 @@ def test_model_json_offers_catlin_no_underlays():
         assert client.get("/model").json()["underlays"] == []
 
 
+@pytest.mark.catlin
 def test_centerline_bearing_wall_runs_full_length_on_both_framed_storeys(catlin_model):
     center_x = ft(GRID_FT).meters
     for storey in ("main", "second"):
@@ -310,6 +319,7 @@ def _cladding_lap(model) -> float:
     return wall.thickness_m
 
 
+@pytest.mark.catlin
 def test_roof_matches_old_pitch_knee_and_ridge(catlin_model):
     roof = next(r for r in catlin_model.roofs if r.tag == "RF-HOUSE")
     eave_ft = roof.eave_z_m / ft(1).meters
@@ -362,6 +372,7 @@ def test_roof_matches_old_pitch_knee_and_ridge(catlin_model):
     assert all(member.seat is not None for member in rafters)
 
 
+@pytest.mark.catlin
 def test_ridge_beam_member_and_condition(catlin_model):
     roof = next(r for r in catlin_model.roofs if r.tag == "RF-HOUSE")
     beams = [member for member in roof.members if member.category == "ridge_beam"]
@@ -442,6 +453,7 @@ def test_house_roof_bearing_datum_seat_cuts_and_layer_setbacks(catlin_model):
     assert garage.layer_edge_setbacks == ()
 
 
+@pytest.mark.catlin
 def test_catlin_roof_answers_its_condensation_criterion_and_carries_the_r(
         catlin_plan, catlin_check_report):
     """The hot roof must have an ANSWER on condensation — a code criterion, not a Glaser
@@ -682,6 +694,7 @@ def test_raked_gable_king_studs_match_roof_plane_at_own_station(catlin_model):
     assert checked == 2
 
 
+@pytest.mark.catlin
 def test_attic_follow_roof_rooms_pass_r305(catlin_model):
     report = run(catlin_model.plan, CATLIN_DIR, tier=None)
     findings = [finding for finding in report.findings
@@ -789,6 +802,7 @@ def test_catlin_window_openings_follow_their_walls_framing_module(catlin_check_r
     assert not findings, [finding.message for finding in findings]
 
 
+@pytest.mark.catlin
 def test_south_living_windows_stack_under_study_without_cutting_bracing(
         catlin_plan, catlin_model_ro, catlin_check_report):
     openings = {opening.tag: opening for opening in catlin_model_ro.openings}
@@ -828,6 +842,7 @@ def test_south_living_windows_stack_under_study_without_cutting_bracing(
                     "structural.braced_wall_panel_rules")]
 
 
+@pytest.mark.catlin
 def test_the_attic_south_juliet_pair_straddles_the_ridge_at_full_unclipped_height(
         catlin_model, catlin_check_report):
     """The gable peak's composition: two 27x64 casements symmetric about the x=18' ridge.
@@ -945,6 +960,7 @@ def _framing_offenders(report, tags):
             and any(tag in finding.message for tag in tags)]
 
 
+@pytest.mark.catlin
 def test_the_west_facade_stacks_five_two_storey_window_columns(catlin_model,
                                                                catlin_check_report):
     """Five exact lower columns and mirrored attic caps.
@@ -1027,6 +1043,7 @@ def test_the_west_facade_stacks_five_two_storey_window_columns(catlin_model,
     assert not _framing_offenders(catlin_check_report(), column_tags)
 
 
+@pytest.mark.catlin
 def test_the_east_second_storey_window_row_mirrors_about_the_house_centreline(
         catlin_model, catlin_check_report):
     """4'-0" / 13'-4" / 22'-8" / 32'-0" — both pairs mirrored about the 36'-0" face.
@@ -1055,6 +1072,7 @@ def test_the_east_second_storey_window_row_mirrors_about_the_house_centreline(
                                  ["WIN-S-STUDY3", "WIN-S-BED1", "WIN-S-BED2", "WIN-S-BED3"])
 
 
+@pytest.mark.catlin
 def test_every_catlin_boundary_condition_has_a_transition_binding(catlin_check_report):
     report = catlin_check_report()
     findings = [finding for finding in report.findings
@@ -1097,6 +1115,7 @@ def test_ci_thickness_bump_reflows_resolved_envelope_without_losing_transition_c
                     if finding.check_id == "integrity.condition_coverage"]
 
 
+@pytest.mark.catlin
 def test_catlin_has_required_smoke_co_alarm_coverage_and_json_symbols(
         tmp_path, catlin_plan, catlin_check_report):
     from typehaus.server.model_json import model_to_dict
@@ -1192,12 +1211,14 @@ def test_deck_slabs_render_on_their_storey_plans(catlin_model):
     assert not interior, [node.tag for node in interior]
 
 
+@pytest.mark.catlin
 def test_catlin_drain_fixtures_use_six_inch_wet_walls(catlin_check_report):
     report = catlin_check_report()
     findings = [finding for finding in report.findings if finding.check_id == "advisory.wet_wall_depth"]
     assert not findings, [finding.message for finding in findings]
 
 
+@pytest.mark.catlin
 def test_catlin_floor_heat_has_no_fixture_keepout_conflict(catlin_check_report):
     report = catlin_check_report()
     findings = [finding for finding in report.findings
@@ -1256,6 +1277,7 @@ def test_house_local_furniture_import_creates_a_type_and_placed_instance(
                for item in ifcopenshell.open(ifc).by_type("IfcFurnishingElement"))
 
 
+@pytest.mark.catlin
 def test_catlin_model_json_has_derived_space_dashboard_metrics(catlin_model):
     from typehaus.server.model_json import model_to_dict
 
@@ -1265,6 +1287,7 @@ def test_catlin_model_json_has_derived_space_dashboard_metrics(catlin_model):
     assert {row["storey"] for row in summary["storeys"]} >= {"basement", "main", "second"}
 
 
+@pytest.mark.catlin
 def test_catlin_bearing_view_has_continuous_house_load_path(catlin_model):
     bearing_tags = {wall.tag for wall in catlin_model.walls
                     if getattr(catlin_model.plan.by_tag(wall.tag), "structural_role", None)
@@ -1276,6 +1299,7 @@ def test_catlin_bearing_view_has_continuous_house_load_path(catlin_model):
     assert {"W-M-C1", "W-S-C1"} <= stacked
 
 
+@pytest.mark.catlin
 def test_catlin_floor_heat_zones_are_the_two_supplemental_ones(catlin_model):
     """Radiant floor is a comfort layer, not the heating system, and RM-B-SAUNA has none.
 
@@ -1293,6 +1317,7 @@ def test_catlin_floor_heat_zones_are_the_two_supplemental_ones(catlin_model):
     assert {zone.storey for zone in zones.values()} == {"main", "second"}
 
 
+@pytest.mark.catlin
 def test_catlin_is_all_electric_with_no_gas_appliance(catlin_model):
     """No furnace, no gas: heat is the minisplits plus the radiant floor zones.
 
@@ -1361,6 +1386,7 @@ _PERIMETER_ASSEMBLIES = _BURIED_ASSEMBLIES + _COURT_ASSEMBLIES
 _COURT_LP_ASSEMBLIES = ("EXT_2X6_LP_PANEL", "SAUNA_LINER_ON_EXT_2X6_LP")
 
 
+@pytest.mark.catlin
 def test_basement_walls_carry_two_exterior_xps_layers(catlin_model):
     """Every perimeter segment carries both 2" XPS layers in its resolved stack.
 
@@ -1401,6 +1427,7 @@ def test_basement_walls_carry_two_exterior_xps_layers(catlin_model):
             assert layer.thickness_m == pytest.approx(inch(2.0).meters)
 
 
+@pytest.mark.catlin
 def test_only_the_fireplace_perimeter_is_ten_inches(catlin_model):
     """10" is earned where the fireplace brick wythe stands on the pour beside a 2x6 wall
     (2026-11-05; 12" under the retired SL-M-DECK), and nowhere else. W-B-E1/E2 carry the
@@ -1440,6 +1467,7 @@ def test_only_the_fireplace_perimeter_is_ten_inches(catlin_model):
         assert source.vertical_reinforcement == '#5 @ 41" o.c.', tag
 
 
+@pytest.mark.catlin
 def test_the_brick_standoff_is_independent_of_the_pour(catlin_model):
     """Every perimeter assembly carries the library core's 4.06" tail outboard of the pour
     (0.06" waterproofing + 2 x 2" XPS), and it must survive a change of pour thickness — the
@@ -1465,6 +1493,7 @@ def test_the_brick_standoff_is_independent_of_the_pour(catlin_model):
             assert skin == [], tag
 
 
+@pytest.mark.catlin
 def test_the_brick_reveals_are_concentric_with_the_openings_they_reveal(catlin_brick_model):
     """``AO-B-BRICK-DOOR``/``-WIN`` are holes FOR ``D-B-SUNKEN``/``WIN-B-SAUNA``, not openings
     of their own, and nothing but this pin and ``integrity.reveal_concentric`` says so.
@@ -1492,6 +1521,7 @@ def test_the_brick_reveals_are_concentric_with_the_openings_they_reveal(catlin_b
         assert reveal.width_m == pytest.approx(opening.width_m, abs=1e-6), reveal_tag
 
 
+@pytest.mark.catlin
 def test_garage_is_freestanding_north_of_the_house_with_icf_stem(catlin_model):
     stem = [w for w in catlin_model.walls if w.tag.startswith("W-GF-")]
     # 8, not 4. One split is a door gap, in a stem that stops rather than running a
@@ -1550,6 +1580,7 @@ def test_garage_is_freestanding_north_of_the_house_with_icf_stem(catlin_model):
         ft(GARAGE_SIZE_FT).meters + 2 * inch(GARAGE_OVERHANG_IN).meters)
 
 
+@pytest.mark.catlin
 def test_garage_overhead_door_opens_from_the_slab_at_grade(catlin_model):
     """The one negative sill in the plan, and the thing that makes the garage drivable.
 
@@ -1629,6 +1660,7 @@ def test_garage_overhead_door_opens_from_the_slab_at_grade(catlin_model):
     assert legs[0].z0_m < plates[0].z1_m - ft(1.0).meters
 
 
+@pytest.mark.catlin
 def test_garage_base_skin_is_the_stem_band_alone_and_its_top_is_flashed(catlin_model):
     """The garage's base skin is ONE band on all four walls, and the Z at its top is the
     only thing standing between a rainscreen cavity and the foam.
@@ -1705,6 +1737,7 @@ def test_garage_base_skin_is_the_stem_band_alone_and_its_top_is_flashed(catlin_m
     assert {f.back_side for f in flashings} == {"left"}
 
 
+@pytest.mark.catlin
 def test_garage_service_door_opens_onto_the_breezeway_deck_not_the_slab(catlin_model):
     """D-G-SERVICE follows the *deck*, and D-G-OVERHEAD follows the *slab* — the whole shape
     of the lift at the garage.
@@ -1758,6 +1791,7 @@ def test_garage_service_door_opens_onto_the_breezeway_deck_not_the_slab(catlin_m
     assert {m.material for m in stair.members if m.category != "tread"} == {"kdat"}
 
 
+@pytest.mark.catlin
 def test_garage_wood_framing_uses_its_structure_layer_centerline(catlin_model):
     """Wood members must follow studs rather than the exterior ZIP-R datum axis."""
     # The NORTH side's stem splits into 2 piers at the overhead door (W-GF-N2 | W-GF-N;
@@ -1846,6 +1880,7 @@ def test_garage_wood_framing_uses_its_structure_layer_centerline(catlin_model):
                     assert offset == pytest.approx(center_offset, abs=1e-9)
 
 
+@pytest.mark.catlin
 def test_sunken_garden_structure_matches_redesign_spec(catlin_model):
     """Freestanding porch/balcony redesign: no north or front wall, two 12" side walls, a
     porch hung on two ledgers, a metal porch guard, four balcony columns + two balcony
@@ -1986,6 +2021,7 @@ def test_sunken_garden_structure_matches_redesign_spec(catlin_model):
                 if in_slab_family(s.category) and s.tag.startswith("SL-SG-DECK")]
 
 
+@pytest.mark.catlin
 def test_the_thermal_break_is_one_product_everywhere_it_is_stated(catlin_model, catlin_brick_model):
     """The court's break is one board, and **it cannot go on one purchase order today.**
 
@@ -2065,6 +2101,7 @@ def test_the_thermal_break_is_one_product_everywhere_it_is_stated(catlin_model, 
     assert f"{sunken_garden.THERMAL_BREAK_PSI:.0f} psi" in assembly.source
 
 
+@pytest.mark.catlin
 def test_nothing_crosses_the_closure(catlin_model):
     """A pure isolation joint since 2026-09-21 (free body §11 basis 5): no dowel, no bar.
 
@@ -2079,6 +2116,7 @@ def test_nothing_crosses_the_closure(catlin_model):
     assert len(boards) == 4
 
 
+@pytest.mark.catlin
 def test_the_veneer_beam_isolates_the_house_footing(catlin_brick_model):
     """W-B-BRICK's load and its cold both leave the house footing alone. The FACE matters.
 
@@ -2226,6 +2264,7 @@ def test_the_veneer_beam_isolates_the_house_footing(catlin_brick_model):
     assert brick.z0_m == pytest.approx(beam.z1_m, abs=1e-9), "wythe bears on the beam top"
 
 
+@pytest.mark.catlin
 def test_the_house_strip_footings_sit_under_the_walls_they_carry(catlin_model):
     """`FT-B-*` centres on the resolved section, not on the node line — where that helps.
 
@@ -2314,6 +2353,7 @@ def test_stack_width_change_resolves_on_the_side_wall_line(catlin_model):
     assert any("storey_stack" in k for k in keys)
 
 
+@pytest.mark.catlin
 def test_wall_and_room_counts_by_storey(catlin_model):
     """Coarse census — the port carries the whole program, not a subset."""
     by_storey: dict[str, int] = {}
@@ -2355,6 +2395,7 @@ def test_wall_and_room_counts_by_storey(catlin_model):
             "RM-A-STUBATH", "RM-A-POCKET", "RM-GARAGE"} <= rooms
 
 
+@pytest.mark.catlin
 def test_the_screen_skirt_is_one_sheet_with_the_panel_above_it(catlin_model):
     """`W-BW-SCREEN-SKIRT` is a SECOND ELEMENT for ONE physical sheet, so the two have to
     resolve co-planar and co-extensive or the corrugation steps at the joint.
@@ -2486,6 +2527,7 @@ def _wall_bodies_by_storey(model):
     return walls
 
 
+@pytest.mark.catlin
 def test_wall_referenced_fixtures_stand_against_a_finish_face_not_inside_the_studs(
         catlin_model):
     """Every fixture that names a wall stands on that wall's finish face and inside its
@@ -2568,6 +2610,7 @@ def test_floor_heat_zones_do_not_run_under_the_walls_that_bound_them(catlin_mode
     assert not offenders, offenders
 
 
+@pytest.mark.catlin
 def test_the_laundry_pocket_clears_the_bearing_corner_and_owns_its_wall(catlin_model):
     """D-M-LAUN's cavity crosses N-M-E3 into W-M-HS4, and that wall is spoken for.
 
@@ -2656,6 +2699,7 @@ def _off_module(stations) -> list[float]:
     return [s for s in stations if min(s % 16.0, 16.0 - s % 16.0) > 0.02]
 
 
+@pytest.mark.catlin
 @pytest.mark.parametrize("wall_tag", FACADE_WALLS)
 def test_each_facade_block_grid_is_one_grid_on_every_storey(catlin_model, wall_tag):
     """The screws that hold the cladding on, and so the line the eye reads off the street.
@@ -2720,6 +2764,7 @@ def test_each_facade_block_grid_is_one_grid_on_every_storey(catlin_model, wall_t
 _FRAMED_RUN_ENDS = {"W-M-S1": (118.0, 314.0)}
 
 
+@pytest.mark.catlin
 @pytest.mark.parametrize("wall_tag", FACADE_WALLS)
 def test_no_facade_stud_stands_off_the_module_except_at_a_corner(catlin_model, wall_tag):
     """Studs stack up a facade, and the seam studs were the last thing stopping them.
@@ -2785,6 +2830,7 @@ def _line_breaks(model, wall_tag: str) -> list[float]:
     return sorted(out)
 
 
+@pytest.mark.catlin
 def test_the_centreline_bearing_wall_is_one_stud_grid_on_every_storey(catlin_model):
     """The interior analogue of the facade tests above, on the wall that carries the ridge.
 
@@ -2950,6 +2996,7 @@ def test_upper_storey_studs_stand_over_studs(catlin_model):
         f"(expected at most 133/249); first offenders {orphans[:12]}")
 
 
+@pytest.mark.catlin
 def test_the_suite_tudor_posts_space_evenly_between_the_windows_over_studs(catlin_model):
     """P-S-TUDOR1/2 in W-S-W3 (storeys/second.py): equal gaps off SUITE1's and SUITE2's king
     faces, symmetric about the pair, each post clear of both jamb packs and over a

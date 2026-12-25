@@ -21,6 +21,7 @@ from typehaus.quantities import ft
 
 # ``catlin_plan`` is conftest's session fixture; this module shadowed it with an
 # identical module-scoped load.
+@pytest.mark.catlin
 def test_every_catlin_window_type_declares_a_modeled_operation(catlin_plan):
     window_types = catlin_plan.library.window_types
     assert window_types, "the catlin catalog must declare window types"
@@ -31,6 +32,7 @@ def test_every_catlin_window_type_declares_a_modeled_operation(catlin_plan):
         )
 
 
+@pytest.mark.catlin
 @pytest.mark.parametrize("fixed_tag, operable_tag", [
     ("WT-3660-FIX", "WT-3660"),
     ("WT-1424-FIX", "WT-1424"),
@@ -60,6 +62,7 @@ def test_catlin_carries_a_fixed_picture_unit_alongside_its_operable_twin(
     assert fixed.tempered == operable.tempered
 
 
+@pytest.mark.catlin
 def test_every_catlin_window_in_use_names_a_product_and_its_nfrc_row(catlin_plan):
     window_types = {wt.tag: wt for wt in catlin_plan.library.window_types}
     products = {p.tag for p in catlin_plan.library.products}
@@ -69,6 +72,7 @@ def test_every_catlin_window_in_use_names_a_product_and_its_nfrc_row(catlin_plan
         assert "NFRC " in (window_type.source or ""), window.tag
 
 
+@pytest.mark.catlin
 def test_catlin_picture_window_selection_preserves_the_operable_exceptions(catlin_plan):
     window_types = {
         window_type.tag: window_type for window_type in catlin_plan.library.window_types
@@ -126,6 +130,7 @@ EGRESS_WINDOWS = (
 )
 
 
+@pytest.mark.catlin
 def test_catlin_has_no_casements_and_the_escape_units_are_max_light(catlin_plan):
     # 2026-11-13: Andersen retired. A Drutex 27" tilt-turn nets ~18" clear; Max Light's 35 mm
     # faces net ~20.1" at 27 1/2" (estimated, fabricator's written figure pending).
@@ -142,6 +147,7 @@ def test_catlin_has_no_casements_and_the_escape_units_are_max_light(catlin_plan)
     assert not any(op is WindowOperation.AWNING for op in operations.values())
 
 
+@pytest.mark.catlin
 def test_every_catlin_product_window_authors_its_frame_face(catlin_plan):
     window_types = {wt.tag: wt for wt in catlin_plan.library.window_types}
     in_use = {e.type_ref for e in catlin_plan.all_elements() if isinstance(e, Window)}
@@ -181,6 +187,7 @@ def test_r310_grades_the_authored_net_clear_opening_not_the_rough_opening():
                                                                "net_clear_height": None}))
 
 
+@pytest.mark.catlin
 def test_catlin_escape_windows_are_graded_on_the_flashed_frame(catlin_model_ro):
     from typehaus.checks.code.mn_residential.egress import (
         _meets_r310_2_1,

@@ -35,6 +35,7 @@ def test_sprig_meshes_are_closed_with_consistent_outward_normals():
         assert mesh.volume > 0
 
 
+@pytest.mark.catlin
 def test_catlin_uses_the_sprig_for_both_switching_variants(catlin_plan):
     types = {item.tag: item for item in catlin_plan.library.electrical_device_types}
     for tag in ("ED-T-LT-SCONCE-SPOT", "ED-T-LT-SPOT-SW"):

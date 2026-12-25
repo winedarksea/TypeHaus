@@ -1,5 +1,6 @@
 """The call booth's solid desktops uses the walnut stock specified for its boards."""
 
+import pytest
 from types import SimpleNamespace
 
 from typehaus.emit.gltf.canvas_objects import _add_canvas_parts
@@ -8,6 +9,8 @@ from typehaus.emit.gltf.palette import _authored_material_color
 from typehaus.library.wood_appearance import NATURAL_WOOD_COLORS
 from typehaus.model.canvas import canvas_object_types
 from typehaus.model.placeable_symbols import PART_COLORS
+
+pytestmark = pytest.mark.catlin
 
 
 def test_study_boards_share_the_wainscot_walnut_in_viewer_and_glb(catlin_plan):

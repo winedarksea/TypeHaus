@@ -18,6 +18,8 @@ from typehaus.resolve.mep_envelopes import envelopes
 from typehaus.resolve.room_floor import room_finished_floor_elevation
 from typehaus.takeoff.placeables import placeables_takeoff
 
+pytestmark = pytest.mark.catlin
+
 HAND = "FT-MOEN-ALIGN-HAND-TOWEL"
 BATH = "FT-MOEN-ALIGN-BATH-TOWEL"
 HOOK = "FT-MOEN-ALIGN-TOWEL-HOOK"

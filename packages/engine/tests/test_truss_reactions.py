@@ -57,6 +57,7 @@ def _finding(ctx, tag):
                 if tag in f.element_tags and "supporting structure" not in f.message)
 
 
+@pytest.mark.catlin
 def test_catlin_specifies_reactions_and_the_component_is_unknown(ctx) -> None:
     """Decision 20: RF-GARAGE's heel closes (design 178 lb <= the 260 lb three-nail row); the
     canopy's 289 lb needs all five truss nails (UNKNOWN, no silent pass at 450); the component

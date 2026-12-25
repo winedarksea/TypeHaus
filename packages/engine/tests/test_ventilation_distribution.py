@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import pytest
 from types import SimpleNamespace
 
 
@@ -108,6 +109,7 @@ def test_unconditioned_room_needs_no_supply():
 _EXPECTED_UNSERVED: set[str] = {"RM-S-PLANT"}
 
 
+@pytest.mark.catlin
 def test_catlin_distribution_has_no_unserved_rooms(catlin_model):
     findings = _run(catlin_model)
     assert findings
@@ -135,6 +137,7 @@ def test_lavatory_only_vanity_is_not_a_bathroom(catlin_model):
         assert Result.PASS in result("RM-S-BATH1")
 
 
+@pytest.mark.catlin
 def test_catlin_covers_every_required_room(catlin_model):
     findings = _run(catlin_model)
     tags = {t for f in findings for t in f.element_tags}
@@ -145,6 +148,7 @@ def test_catlin_covers_every_required_room(catlin_model):
         assert required in tags, required
 
 
+@pytest.mark.catlin
 def test_catlin_count_sanity_reads_the_model(catlin_model):
     findings = _run(catlin_model)
     summary = [f for f in findings if not f.element_tags]
@@ -155,6 +159,7 @@ def test_catlin_count_sanity_reads_the_model(catlin_model):
     assert f"{supply} supply" in summary[0].message
 
 
+@pytest.mark.catlin
 def test_catlin_has_the_ensuite_exhaust_run(catlin_model):
     exhausts = [d for d in catlin_model.ducts if d.system == "exhaust"]
     assert exhausts, "the ensuite shower's EXHAUST run should resolve"

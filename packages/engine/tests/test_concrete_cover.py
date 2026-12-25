@@ -91,6 +91,7 @@ def test_neither_stated_is_None_and_not_a_default() -> None:
     assert cover_for(_Plan(ConcreteSpec(fc_psi=4000.0)), _Element("MIX")) == (None, None)
 
 
+@pytest.mark.catlin
 def test_catlins_retaining_stems_now_read_their_own_schedule(catlin_plan, catlin_model) -> None:
     """End to end on the real house: the 2" that used to be inert.
 
@@ -206,6 +207,7 @@ def test_not_applicable_is_earned() -> None:
     assert len(findings) == 1 and findings[0].result is Result.NOT_APPLICABLE
 
 
+@pytest.mark.catlin
 def test_catlin_is_clean(catlin_plan) -> None:
     class _Ctx:
         plan = catlin_plan
@@ -216,6 +218,7 @@ def test_catlin_is_clean(catlin_plan) -> None:
     assert any(f.result is Result.PASS for f in findings)
 
 
+@pytest.mark.catlin
 def test_the_third_inch_on_the_garden_stems_is_pinned(catlin_plan, catlin_model) -> None:
     """§6a of ``notes/sunken_garden_court_free_body.md``, both halves.
 

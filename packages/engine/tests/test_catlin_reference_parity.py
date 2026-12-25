@@ -110,6 +110,7 @@ def _dig(data: dict, path: str):
     return data
 
 
+@pytest.mark.catlin
 @pytest.mark.parametrize("fixture,path,target", WALL_PARITY,
                          ids=[f"{f}:{p}" for f, p, _ in WALL_PARITY])
 def test_layer_thickness_matches_the_reference(catlin_model, fixture, path, target):
@@ -127,6 +128,7 @@ def test_layer_thickness_matches_the_reference(catlin_model, fixture, path, targ
     )
 
 
+@pytest.mark.catlin
 def test_basement_exterior_insulation_matches_the_reference(catlin_model):
     """Two staggered layers of XPS on the foundation, not one thick one — seams matter."""
     params = _params("basementtoframedwalldetail")["basement_exterior"]
@@ -137,6 +139,7 @@ def test_basement_exterior_insulation_matches_the_reference(catlin_model):
         assert layer.thickness.inches == pytest.approx(float(params["xps_layer_in"]))
 
 
+@pytest.mark.catlin
 def test_basement_wall_layers_run_interior_to_exterior(catlin_model):
     # A fifth layer keeps bare foam from being the finish wherever the wall is not
     # backfilled: the two south segments whose foam is genuinely exposed take the same
@@ -152,6 +155,7 @@ def test_basement_wall_layers_run_interior_to_exterior(catlin_model):
         ]
 
 
+@pytest.mark.catlin
 def test_basement_exterior_xps_resolves_outboard_of_concrete(catlin_model):
     wall = next(w for w in catlin_model.walls if w.tag == "W-B-S1")
     average_y_by_layer = {
@@ -162,6 +166,7 @@ def test_basement_exterior_xps_resolves_outboard_of_concrete(catlin_model):
     assert average_y_by_layer["xps-b"] < average_y_by_layer["concrete"]
 
 
+@pytest.mark.catlin
 def test_framing_matches_the_reference(catlin_model):
     params = _params("houseframing")
     joist_depth = float(params["floor_joists"]["depth_in"])
@@ -213,6 +218,7 @@ _DEEP_FT_B = {t: 15.0 for t in ("FT-B-S1", "FT-B-S1W", "FT-B-S2", "FT-B-S3",
                                  "FT-B-S4", "FT-B-S4E")}
 
 
+@pytest.mark.catlin
 def test_house_footings_match_the_reference(catlin_model):
     """The reference's 20\"x8\" strip, re-sized to IRC Table R403.1(1): 25\" x 10\", and 15\"
     deep where ``_DEEP_FT_B`` says.
@@ -229,6 +235,7 @@ def test_house_footings_match_the_reference(catlin_model):
             _DEEP_FT_B.get(footing.tag, _STRIP_DEPTH_IN), abs=0.01), footing.tag
 
 
+@pytest.mark.catlin
 def test_house_footing_width_matches_the_table(catlin_model):
     footings = [e for e in catlin_model.plan.elements_of_kind("Footing")
                 if e.tag.startswith("FT-B-") and e.tag not in _NON_STRIP_FT_B]
@@ -237,6 +244,7 @@ def test_house_footing_width_matches_the_table(catlin_model):
         assert footing.width.inches == pytest.approx(_STRIP_WIDTH_IN, abs=1e-6), footing.tag
 
 
+@pytest.mark.catlin
 def test_footing_bedding_carries_the_reference_drainage_vocabulary(catlin_model):
     """The reference draws a geotextile-lined washed-stone bed with drain tile.
 
@@ -326,6 +334,7 @@ def test_every_reference_fixture_is_reachable():
     assert {p.stem for p in FIXTURES.glob("*.json")} >= expected
 
 
+@pytest.mark.catlin
 def test_the_wall_still_carries_four_inches_of_exterior_insulation(catlin_model):
     """The reference fixes 4" of CI outboard of the sheathing. The truss wall keeps it.
 

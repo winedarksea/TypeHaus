@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import pytest
 import math
 from types import SimpleNamespace
 
@@ -36,6 +37,7 @@ def test_each_label_follows_its_trigger(catlin_model_ro) -> None:
     assert labels["label/705.10/ED-M-METER"].also == ("702.7(A)(1)",)
 
 
+@pytest.mark.catlin
 def test_catlin_authors_no_offsite_servicer(catlin_model_ro) -> None:
     # () (owner, 2026-11-14): self-maintained PV/ESS. None would be UNKNOWN, never a default.
     findings = label_inputs(SimpleNamespace(model=catlin_model_ro))  # type: ignore[arg-type]

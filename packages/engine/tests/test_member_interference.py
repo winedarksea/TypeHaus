@@ -146,6 +146,7 @@ def test_balcony_knee_braces_are_not_a_clash(catlin_ctx):
     assert not brace_findings, [f.message for f in brace_findings]
 
 
+@pytest.mark.catlin
 def test_catlin_framing_interference_stays_near_zero(catlin_ctx):
     """Guards the ~2662 -> 0 cleanup (correct stud orientation, slope-aware z, intended
     corner/tee/bearing/stair joints), then the centreline exclusion-band fix that took the
@@ -172,6 +173,7 @@ def test_tudor_posts_within_their_wall_are_not_a_clash(catlin_ctx):
 _OPENING_FRAMING_KEYS = ("king-", "jack-", "header-", "sill-")
 
 
+@pytest.mark.catlin
 @pytest.mark.slow
 def test_catlin_window_member_overlaps_pinned_at_zero():
     """The residual window/member overlaps, pinned (plans/TODO.md "Windows: 8 residual").

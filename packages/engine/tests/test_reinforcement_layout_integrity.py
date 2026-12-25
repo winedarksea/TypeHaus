@@ -34,6 +34,7 @@ def _findings(plan, tag):
     return [f for f in reinforcement_layout(ctx) if tag in f.element_tags]
 
 
+@pytest.mark.catlin
 def test_catlin_is_clean(catlin_model_ro) -> None:
     ctx = check_context(model=catlin_model_ro)
     found = reinforcement_layout(ctx)

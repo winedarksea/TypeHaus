@@ -41,6 +41,7 @@ def test_the_check_is_registered_in_the_structural_tier() -> None:
     assert "structural.uplift_path_coverage" in {cid for cid, _ in registered(Tier.STRUCTURAL)}
 
 
+@pytest.mark.catlin
 def test_catlin_reports_no_break_in_the_load_path(findings) -> None:
     """The gate. ``scripts/verify.sh`` holds catlin to 0 FAIL across every check."""
     broken = [f.message for f in findings if f.result is Result.FAIL]
