@@ -555,6 +555,12 @@ suppress = [
 
 ]
 
+# Off this house's permit gate until the figure is in hand; each still reports in `haus check`.
+[checks.staged]
+"electrical.panel_sccr" = "408.6 needs the utility's available fault current, and the backup enclosure has no published SCCR"
+"electrical.spd_nominal_discharge" = "ED-M-SPD's In is not published"
+"code.NEC_680_spa" = "680.7(B)/(C) and 680.14 need the tub chosen; CKT-SPA is roughed in only"
+
 [acoustics]
 # advisory.acoustic_adjacency: a doorless wall between a bedroom and a noisy room (bath,
 # laundry, living, kitchen, mechanical) or another bedroom must cite at least this STC.

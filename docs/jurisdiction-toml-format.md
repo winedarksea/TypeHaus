@@ -27,7 +27,7 @@ code_refs = ["River City Code 12.4"]
 | top | `extends`, `name`; both required |
 | `[values]` | `effective_date`, `frost_depth_in`, `soil_bearing_psf`, `soil_class`, `seismic_design_category`, `weathering`, `ice_barrier`, `seal_certification`, `deferral_rule` |
 | `[climate]` | `ceiling_r`, `floor_r`, `basement_wall_r`, `slab_r`, `window_u_max`, `door_u_max`; all six when the place it extends has no climate table |
-| `[[permit_items]]` | `label` and `check_ids` required; `code_refs`; `blocking = false` prints the line without holding up the print |
+| `[[permit_items]]` | `label` and `check_ids` required; `code_refs`; `blocking = false` prints the line without holding up the print; `when_found = true` leaves the line out where its checks find nothing to grade |
 
 The file is refused, by name and key, when it holds an unknown key, a wrong type, a shipped place's
 name, a second line with a label the checklist already has, or a check id no check has. `name` and

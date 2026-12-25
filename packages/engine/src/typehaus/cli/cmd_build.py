@@ -301,7 +301,8 @@ def permit_check(
     if loaded.plan is None:
         _print_findings(loaded.findings)
         raise typer.Exit(1)
-    jurisdiction = resolve_profile(load_preferences(d), profile)
+    preferences = load_preferences(d)
+    jurisdiction = resolve_profile(preferences, profile)
     report = run(loaded.plan, d, profile=jurisdiction.name)
     checklist = evaluate_permit_checklist(report, jurisdiction)
     if as_json:
@@ -325,6 +326,7 @@ def permit_check(
                 "seal": item.seal.value if item.seal else None,
                 "signoff": item.signoff.id if item.signoff else None,
             } for item in checklist.items],
+            "staged": dict(preferences.staged),
         }))
     else:
         colors = {Result.PASS: "green", Result.FAIL: "red", Result.UNKNOWN: "yellow",
@@ -367,6 +369,8 @@ def permit_check(
             _render(held, "Open — findings set aside by the house")
         if review:
             _render(review, "Under review — encoded, not gating")
+        for check_id, reason in preferences.staged.items():
+            console.print(f"Off this gate by the house: {check_id}, {reason}", markup=False)
         console.print(
             f"Checked against a declared subset of {jurisdiction.edition} only; local amendments, "
             "engineering, MEP, and energy review remain external."

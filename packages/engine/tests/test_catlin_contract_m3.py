@@ -200,8 +200,10 @@ def test_catlin_fixtures_do_not_overlap_and_required_clearances_hold(catlin_chec
 @pytest.mark.catlin
 def test_catlin_permit_checklist_opens_with_the_completed_canopy_attachments(catlin_check_report):
     from typehaus.checks import evaluate_permit_checklist
+    from typehaus.preferences import load_preferences, resolve_profile
 
-    checklist = evaluate_permit_checklist(catlin_check_report(), "mn-2020")
+    profile = resolve_profile(load_preferences(CATLIN_DIR))
+    checklist = evaluate_permit_checklist(catlin_check_report(), profile)
     gating = [item for item in checklist.items if item.blocking]
     resolved = {Result.PASS, Result.NOT_APPLICABLE}
     # The one open line (2026-11-24): the court's LP panel on girts at 24", off ESR-1301's

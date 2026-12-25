@@ -86,6 +86,22 @@ def test_a_suppressed_finding_leaves_its_line_open_and_not_gating():
     assert _checklist([ok], [ok]).items[0].result is Result.PASS
 
 
+def test_a_line_for_a_thing_the_house_lacks_is_not_listed():
+    from typehaus.checks import evaluate_permit_checklist
+    from typehaus.checks.registry import CheckReport
+    from typehaus.jurisdictions import DEFAULT_PROFILE_NAME, get_profile
+
+    def listed(**report) -> bool:
+        checklist = evaluate_permit_checklist(
+            CheckReport(**{"findings": [], **report}), get_profile(DEFAULT_PROFILE_NAME))
+        return "Spa or hot tub" in [item.label for item in checklist.items]
+
+    ran = ("code.NEC_680_spa",)
+    assert not listed(ran=ran)
+    assert listed()   # nobody looked: an open question, not an absent spa
+    assert listed(ran=ran, findings=[passed("code.NEC_680_spa", "on a GFCI")])
+
+
 def test_the_catch_all_line_names_every_check_with_an_error():
     errors = [failed("integrity.beam", "floats"), failed("electrical.standby", "short"),
               failed("electrical.standby", "short again")]

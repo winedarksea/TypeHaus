@@ -6,6 +6,7 @@ place's is its :class:`~typehaus.jurisdictions.JurisdictionProfile`, a lot's is 
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 
 from typehaus.jurisdictions import JurisdictionProfile
@@ -358,6 +359,9 @@ class Preferences:
     #: Neither form passes a permit line: one with a FAIL or UNKNOWN suppressed prints open, with
     #: the number set aside, and does not gate (``findings.fold_set_aside``).
     suppressed: frozenset[str] = frozenset()
+    #: ``[checks.staged]``: permit checks this house takes off its own gate, each with its reason.
+    #: The finding stays in ``haus check``. Only what the place's profile lists as ``stageable``.
+    staged: Mapping[str, str] = field(default_factory=dict)
     # `[project].jurisdiction` from preferences.toml: the house's own answer to "whose code
     # is this?". `None` means the house doesn't say, and the engine default applies.
     jurisdiction: str | None = None

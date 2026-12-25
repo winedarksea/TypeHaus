@@ -21,7 +21,7 @@ from typehaus.findings import (
     Severity,
     fold_set_aside,
 )
-from typehaus.jurisdictions import JurisdictionProfile
+from typehaus.jurisdictions import JurisdictionProfile, PermitItemSpec
 
 
 @dataclass(frozen=True)
@@ -171,7 +171,7 @@ def evaluate_permit_checklist(report: CheckReport,
 
         profile = get_profile(profile)
     items = [_item_from_findings(spec.label, spec.check_ids, report, blocking=spec.blocking)
-             for spec in profile.permit_items]
+             for spec in profile.permit_items if not _nothing_to_grade(spec, report)]
     if not any(spec.blocking for spec in profile.permit_items):
         # With no requirement of its own to meet, the gate would open on a house nobody reviewed.
         items.append(PermitChecklistItem(
@@ -179,6 +179,13 @@ def evaluate_permit_checklist(report: CheckReport,
             f"profile {profile.name} lists no permit requirement that must pass", ()))
     items.append(_other_errors_item(report, profile.permit_check_ids()))
     return PermitChecklist(profile_name=profile.name, items=tuple(items))
+
+
+def _nothing_to_grade(spec: PermitItemSpec, report: CheckReport) -> bool:
+    """A ``when_found`` line whose checks all ran and found nothing to say."""
+    return (spec.when_found and set(spec.check_ids) <= set(report.ran)
+            and not any(finding.check_id in spec.check_ids
+                        for finding in (*report.findings, *report.suppressed)))
 
 
 def _item_from_findings(label: str, check_ids: tuple[str, ...], report: CheckReport,

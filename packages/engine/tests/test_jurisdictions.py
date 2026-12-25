@@ -90,6 +90,25 @@ def test_a_place_the_engine_cannot_use_is_refused(tmp_path, was, now, said) -> N
     assert said in str(exc.value)
 
 
+def test_a_house_stages_only_what_its_place_lets_it(tmp_path) -> None:
+    def staged(check_id: str, why: str = "the utility has not said"):
+        (tmp_path / "preferences.toml").write_text(f'[checks.staged]\n"{check_id}" = "{why}"')
+        return resolve_profile(load_preferences(tmp_path))
+
+    assert set(MN_2020.stageable) <= MN_2020.permit_check_ids()
+    house = staged("electrical.panel_sccr")
+    assert house.permit_check_ids() == MN_2020.permit_check_ids() - {"electrical.panel_sccr"}
+    assert house.permit_exclusions[-1] == ("electrical.panel_sccr", "the utility has not said")
+    # The line it alone answered goes with it; the surge line keeps its other check.
+    assert len(house.permit_items) == len(MN_2020.permit_items) - 1
+    assert len(staged("electrical.spd_nominal_discharge").permit_items) == len(
+        MN_2020.permit_items)
+    with pytest.raises(HouseInputError, match="code.R311_7_stair_geometry cannot be staged"):
+        staged("code.R311_7_stair_geometry")
+    with pytest.raises(HouseInputError, match="say why beside electrical.panel_sccr"):
+        staged("electrical.panel_sccr", "")
+
+
 def test_the_two_files_must_name_one_place(tmp_path) -> None:
     (tmp_path / "preferences.toml").write_text('[project]\njurisdiction = "mn-2024"')
     (tmp_path / "jurisdiction.toml").write_text(_PLACE)

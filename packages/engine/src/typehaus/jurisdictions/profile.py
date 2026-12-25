@@ -29,10 +29,13 @@ class PermitItemSpec:
     # are to brick the reference house's print pipeline or to leave the rule off the
     # checklist entirely, and the second is the drift this profile mechanism exists to stop.
     #
-    # An item flips to blocking in the commit that makes the house pass it. It is a staging
-    # lane, not a parking lot: `tests/test_permit_coverage.py` pins how many items may sit
-    # in it, so the count can only shrink.
+    # It is a staging lane, not a parking lot: `tests/test_permit_coverage.py` pins how many
+    # items may sit in it, so the count can only shrink. One house's missing datum is not a
+    # reason to stage a line here: see ``JurisdictionProfile.stageable``.
     blocking: bool = True
+    # The line is for a thing few houses have (a spa): where its checks ran and found none of it,
+    # it is not listed. Any other line nothing answered reads UNKNOWN.
+    when_found: bool = False
 
 
 @dataclass(frozen=True)
@@ -154,6 +157,10 @@ class JurisdictionProfile:
     # coverage test gates CODE-tier ids; a check from another tier may be listed here too,
     # to say out loud that it runs and is not a permit line.
     permit_exclusions: tuple[tuple[str, str], ...] = ()
+    # Checks on a line whose answer is somebody else's figure (the utility's, a maker's label).
+    # A house may take one of these, and no other, off its own gate, saying why
+    # (``preferences.toml`` ``[checks.staged]``).
+    stageable: tuple[str, ...] = ()
     # The prescriptive envelope table this jurisdiction's climate zone imposes. ``None``
     # means the profile states none, and the energy check reports UNKNOWN rather than
     # silently applying Minnesota's numbers.
