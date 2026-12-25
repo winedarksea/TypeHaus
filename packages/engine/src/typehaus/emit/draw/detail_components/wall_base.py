@@ -12,6 +12,8 @@ a change to the wall build-up moves the flashing with the plane it laps.
 
 from __future__ import annotations
 
+from shapely.geometry import Polygon
+
 from typehaus.emit.draw.detail_components.config import (
     BASEMENT_TO_FRAMED_WALL,
     FOUNDATION_FACE,
@@ -35,6 +37,7 @@ from typehaus.emit.draw.lineweights import PROFILE
 from typehaus.emit.draw.scene import IRNode
 from typehaus.model.cladding_trim import BBD_KIT, CORRUGATED_KIT, PBR_KIT, TrimCondition
 from typehaus.quantities import M_PER_IN
+from typehaus.resolve.construction_sills import COMPRESSED_SILL_GASKET_M
 from typehaus.resolve.geometry_slice import CutPlane, slice_solid
 from typehaus.resolve.model import ResolvedLayer, ResolvedWall
 from typehaus.resolve.rainscreen_closures import (
@@ -77,15 +80,14 @@ def basement_framed_wall(model, framed, concrete, crop, direction,
                                         junction_z)
     nodes += _resolved_base_trim(model, framed, direction, station)
 
-    # Sill gasket under the treated mudsill, sealing the stud line to the concrete — the
-    # authored ``FramingSpec.sill_gasket`` thickness when the assembly carries one, else
-    # the pinned reference. Both are the compressed, in-place joint (1/16"), not the roll.
+    # Sill gasket under the treated mudsill, sealing the stud line to the concrete: drawn
+    # only where the model holds one, at its compressed, in-place thickness.
     stud = outermost_with_function(intervals, "structure")
-    if stud is not None:
+    gasket_in = sill_gasket_in(model, framed)
+    if stud is not None and gasket_in is not None:
         # Filled with the no-overlay ``metal`` pattern rather than a hatch family: at 1/16"
         # any hatch collapses into a smear, but the fill is what carries the material colour
         # to the writers, and an outline alone reads as an empty gap in the drawing.
-        gasket_in = sill_gasket_in(model, framed)
         nodes += rect_region(stud[0], junction_z, stud[1], junction_z + gasket_in,
                              "sill-gasket", "rubber", "metal", lineweight=PROFILE)
 
@@ -206,13 +208,11 @@ def _z_flashing_and_screen(wall, intervals, is_outboard_high, out_sign,
     return nodes
 
 
-def sill_gasket_in(model, wall) -> float:
-    """The drawn sill-gasket thickness (inches) for this wall.
+def sill_gasket_in(model, wall) -> float | None:
+    """The sill-gasket thickness (inches) the model holds under this wall, else ``None``.
 
-    Prefers the authored ``FramingSpec.sill_gasket`` on the wall assembly's structure
-    layer — the model field that owns the fact — and falls back to the pinned reference
-    when no layer carries one. Both are the **compressed** thickness: what the joint
-    measures once the plate is bolted down, not the roll it came off.
+    ``FramingSpec.sill_gasket`` on the assembly's structure layer states it; a wall the
+    resolver laid a sill plate under has its compressed default.
     """
     assembly = model.plan.library.resolve_assembly(wall.assembly)
     if assembly is not None:
@@ -220,7 +220,22 @@ def sill_gasket_in(model, wall) -> float:
             spec = getattr(layer, "framing", None)
             if spec is not None and getattr(spec, "sill_gasket", None) is not None:
                 return spec.sill_gasket.meters / M_PER_IN
-    return BASEMENT_TO_FRAMED_WALL.sill_gasket_in
+    return COMPRESSED_SILL_GASKET_M / M_PER_IN if _gasket_under(model, wall) else None
+
+
+#: How far a sill plate may sit from a wall's foot and still be its own.
+_UNDER_WALL_M = 0.1
+
+
+def _gasket_under(model, wall) -> bool:
+    """A resolved sill-plate return (and so its gasket) lies under this wall; one run may
+    carry several walls while its tags name one."""
+    seats = [r for r in model.construction_returns
+             if r.kind == "bearing_plate" and abs(r.z0_m - wall.z0_m) <= _UNDER_WALL_M]
+    if not seats:
+        return False
+    body = [Polygon(la.polygon) for la in wall.layers if la.function == "structure"]
+    return any(Polygon(r.outline).intersection(b).area > 0.0 for r in seats for b in body)
 
 
 def thermal_break_spec(model, slab_solid):
@@ -232,11 +247,9 @@ def thermal_break_spec(model, slab_solid):
 def slab_thermal_break(model, wall, crop, direction, station) -> list[IRNode]:
     """Discrete rigid thermal break + polyurethane sealant cap at the slab→wall edge.
 
-    Its own labelled component, distinct from the roof→wall spray-foam wedge. Derived from
-    the resolved slab and wall face, drawn only when a slab edge is genuinely in frame.
-    The break's thickness and how far it runs down the slab edge prefer the authored
-    ``Slab.perimeter_thermal_break`` when the slab carries one; the pinned reference
-    (1" XPS, full slab depth, 1/2" sealant cap) is the fallback.
+    Its own labelled component, distinct from the roof→wall spray-foam wedge. Drawn only
+    where a slab edge is in frame and that slab states a ``perimeter_thermal_break``, at its
+    thickness and depth.
     """
     is_outboard_high = outboard_is_high(wall, direction, station)
     if is_outboard_high is None:
@@ -252,9 +265,10 @@ def slab_thermal_break(model, wall, crop, direction, station) -> list[IRNode]:
     face = inboard_face_m / M_PER_IN
     slab_top, slab_bottom = slab.z1_m / M_PER_IN, slab.z0_m / M_PER_IN
     spec = thermal_break_spec(model, slab)
-    thickness_in = (spec.thickness.meters / M_PER_IN if spec is not None
-                    else SLAB_EDGE.thermal_break_in)
-    if spec is not None and spec.depth is not None:
+    if spec is None:
+        return []
+    thickness_in = spec.thickness.meters / M_PER_IN
+    if spec.depth is not None:
         slab_bottom = max(slab_bottom, slab_top - spec.depth.meters / M_PER_IN)
     inner_edge = face + in_sign * thickness_in
     nodes = rect_region(face, slab_bottom, inner_edge, slab_top,
@@ -272,7 +286,6 @@ def slab_is_on_grade(model, slab) -> bool:
     slab's underside, means the "slab" is really a suspended deck over occupied space (the
     main-floor deck over the basement), and the on-grade vocabulary would be fiction there.
     """
-    from shapely.geometry import Polygon
 
     if len(slab.outline) < 3:
         return True
@@ -351,30 +364,6 @@ def _authored_protection_band(wall: ResolvedWall) -> ResolvedLayer | None:
     return None
 
 
-def _foam_is_already_covered(wall: ResolvedWall) -> bool:
-    """Whether a full-height layer stands outboard of the wall's outermost insulation.
-
-    A latent trap: ``site.grade`` is a single house-wide number, so a wall standing in an
-    excavated court (catlin's sunken-garden curbs are 5'-8" below grade) reads as deeply
-    buried even though its outboard face is bare foam inside a ventilated brick cavity. They
-    draw no protection board only because the derived branch's ``height_in`` comes out
-    negative and falls under ``min_exposed_height_in`` — not because this function knows
-    about the excavation. If this dispatch ever changes, or a curb like that is authored near
-    grade, the derived branch will happily draw protection board on a face nothing hits or
-    sees. The fix, when needed, is local grade, not a wider tolerance here.
-    """
-    layers = [ly for ly in wall.layers if not getattr(ly, "is_cavity", False)]
-    last_foam = max((index for index, ly in enumerate(layers)
-                     if ly.function == "insulation"), default=None)
-    if last_foam is None:
-        return False
-    # ``is_banded``, NOT the ``band_spec`` predicate the IFC emitter uses: this asks a
-    # different question. What is outboard of the outermost foam is the weather side, which
-    # ``layer_bands.clamp_to_plates`` never trims — so the two readings cannot diverge here,
-    # and what matters is whether the covering really reaches this station's elevation.
-    return any(not getattr(ly, "is_banded", False) for ly in layers[last_foam + 1:])
-
-
 def foam_protection_board(model, wall, crop, direction, station) -> list[IRNode]:
     """Protection board over foundation insulation wherever it surfaces above grade.
 
@@ -382,14 +371,11 @@ def foam_protection_board(model, wall, crop, direction, station) -> list[IRNode]
     damages it, so both the basement notes and the garage reference call for a coating or
     trim over the exposed height.
 
-    Where the assembly *models* the panel — an outboard layer with a ``Layer.extent`` off
-    the grade datum — its own resolved band and thickness are drawn, so the sheet and the
-    order are the same piece of material. Otherwise the band is derived, running from the
-    site grade to the top of the foundation wall on whichever side the outboard insulation
-    actually is; either way it draws nothing at all when no foam surfaces in frame.
+    Drawn only where the assembly models the panel — an outboard layer with a
+    ``Layer.extent`` off the grade datum — at its own resolved band and thickness, so the
+    sheet and the order are the same piece of material.
     """
-    site = model.plan.project.site
-    if site.grade is None or crop is None:
+    if crop is None:
         return []
     is_outboard_high = outboard_is_high(wall, direction, station)
     if is_outboard_high is None:
@@ -399,25 +385,14 @@ def foam_protection_board(model, wall, crop, direction, station) -> list[IRNode]
     if foam is None:
         return []
     (_cu0, cz0), (_cu1, cz1) = crop
-    wall_top = (wall.top_z1_m if wall.top_z1_m is not None else wall.z1_m)
     authored = _authored_protection_band(wall)
-    if authored is not None:
-        band_z0, band_z1 = authored.band(wall)
-        thickness_in = authored.thickness_m / M_PER_IN
-        panel = intervals.get(authored.name)
-        face_in = (face_of(panel, is_outboard_high, outer=False) if panel is not None
-                   else face_of(foam, is_outboard_high, outer=True))
-    elif _foam_is_already_covered(wall):
-        # Something full-height already stands outboard of the foam — catlin's south
-        # basement wall wears a parge coat over its whole nine feet, because the sunken
-        # garden exposes it over its whole nine feet. Drawing a protection board on top of
-        # that is a second skin over a face that has one, and an order for material nobody
-        # applies. The rule is "protect foam that surfaces *bare*", not "surfaces".
+    if authored is None:
         return []
-    else:
-        band_z0, band_z1 = site.grade.meters, wall_top
-        thickness_in = FOUNDATION_FACE.protection_board_in
-        face_in = face_of(foam, is_outboard_high, outer=True)
+    band_z0, band_z1 = authored.band(wall)
+    thickness_in = authored.thickness_m / M_PER_IN
+    panel = intervals.get(authored.name)
+    face_in = (face_of(panel, is_outboard_high, outer=False) if panel is not None
+               else face_of(foam, is_outboard_high, outer=True))
     exposed_top = min(band_z1, max(cz0, cz1))
     exposed_bottom = max(band_z0, min(cz0, cz1))
     height_in = (exposed_top - exposed_bottom) / M_PER_IN

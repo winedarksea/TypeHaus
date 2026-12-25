@@ -43,9 +43,8 @@ from typehaus.resolve.sill_join import join_short_pieces
 from typehaus.resolve.solid_categories import in_slab_family
 
 #: The compressed, in-place sill-seal thickness used when an assembly's ``FramingSpec``
-#: does not state one. Matches ``BasementToFramedWallConfig.sill_gasket_in`` — the drawing
-#: config states it in inches for the detail writer, and it is the same building fact.
-_COMPRESSED_SILL_GASKET_M = 0.0625 * 0.0254
+#: does not state one.
+COMPRESSED_SILL_GASKET_M = 0.0625 * 0.0254
 
 #: What a sill-seal *is*, for the BOM. Plain closed-cell foam sill seal on the walls whose
 #: plate joint is only a capillary and air break inside the envelope; a peel-and-stick
@@ -97,7 +96,7 @@ def _sill_gasket(asm, fallback_asm=None) -> tuple[str, float]:
         product = (SILL_GASKET_PEEL_STICK if _assembly_is_clad(graded)
                    else SILL_GASKET_FOAM)
     return product, (thickness if thickness is not None
-                     else _COMPRESSED_SILL_GASKET_M)
+                     else COMPRESSED_SILL_GASKET_M)
 
 
 # --- finders (one per applies_to predicate) -----------------------------------

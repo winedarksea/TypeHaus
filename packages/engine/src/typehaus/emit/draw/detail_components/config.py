@@ -8,10 +8,10 @@ came from, and changeable in one place.
 
 Two kinds of value live here, and the distinction matters:
 
-* **Building facts** — a 1/4" sill gasket, a 4" french drain, a 1" slab thermal break. These
-  are properties of the building that the model does not (yet) carry a field for. Each is
-  marked with the reference param that fixes it, and with the model field that should
-  eventually own it, so the constant can be deleted when the model grows one.
+* **Building facts** the model has no field for yet (the sauna's baseboard, the shower's
+  backer and tile). Each is marked with the reference param that fixes it. A fact the model
+  *can* carry — sill gasket, slab thermal break, drain, protection panel — is read from it
+  and left out when absent.
 * **Drawing conventions** — schematic sheet-metal thickness, gutter proportions, the
   distance a flashing leg stands off a face. These are properties of the *drawing* and
   correctly live in the view, exactly as a grade line or a soil hatch does.
@@ -75,12 +75,6 @@ SHEET_METAL = SheetMetalConfig()
 class BasementToFramedWallConfig:
     """The basement→framed-wall transition (``basement_to_framed_wall_detail_ifc.png``)."""
 
-    #: Building fact: 1/16" of *compressed* sill gasket under the treated mudsill. The
-    #: source detail's ``sill/gasket_in`` states 1/4", which is the uncompressed roll; what
-    #: this draws, and what a bearing seat is derived from, is the joint as built. Only the
-    #: fallback — ``FramingSpec.sill_gasket`` on the wall's structure layer wins when the
-    #: assembly states one, and states the same compressed dimension.
-    sill_gasket_in: float = 0.0625
     #: Spray-foam sealant bead at the outer end of the L-flashing.
     sealant_bead_in: float = 0.75
     sealant_bead_height_in: float = 0.9
@@ -105,10 +99,7 @@ BASEMENT_TO_FRAMED_WALL = BasementToFramedWallConfig()
 class SlabEdgeConfig:
     """The slab perimeter at a foundation wall (``basementconstruction.json`` ``slab``)."""
 
-    #: Building fact: 1" discrete XPS thermal break at the slab edge
-    #: (``slab/thermal_break_in``). Belongs on the slab's assembly as a perimeter-edge layer.
-    thermal_break_in: float = 1.0
-    #: Building fact: 1/2" polyurethane sealant cap over it (``slab/sealant_in``).
+    #: Drawing convention: the polyurethane sealant cap over a modelled thermal break.
     sealant_cap_in: float = 0.5
 
 
@@ -125,11 +116,6 @@ class FoundationFaceConfig:
     has to show the protection board wherever the foam surfaces.
     """
 
-    #: Thickness of the protection board / parge coat drawn over the exposed foam, when the
-    #: assembly does not model one. An assembly that authors the panel as a banded layer
-    #: (``Layer.extent``) supplies its own thickness and band, and that wins — the drawing
-    #: reads the resolved layer so the sheet and the order describe one piece of material.
-    protection_board_in: float = 0.5
     #: Minimum exposed height worth drawing — below this the band is a smear at detail scale.
     min_exposed_height_in: float = 1.5
 
@@ -243,31 +229,8 @@ SAUNA_BASEBOARD_IN = 6.0     # finish/baseboard_height_in
 SAUNA_FLASH_IN = 0.35        # finish/flashing_in
 SAUNA_MEMBRANE_IN = 0.25     # finish/membrane_in
 
-# Benches (``benches``) — the Law of Löyly: sit above the heater's stone line.
-SAUNA_BENCH_DEPTH_IN = 20.0
-SAUNA_BENCH_LOWER_TOP_IN = 18.0
-SAUNA_BENCH_UPPER_TOP_IN = 36.0
-SAUNA_BENCH_THK_IN = 1.5
-
-# Heater clearance envelope (``heater``).
-SAUNA_HEATER_W_IN = 10.0
-SAUNA_HEATER_H_IN = 18.0
-
-# Floor slope to drain (``sauna_floor_slope``): 1" fall over an 8' run.
-SAUNA_FLOOR_RISE_IN = 1.0
-SAUNA_FLOOR_RUN_IN = 96.0
-SAUNA_FLOOR_DRAIN_WIDTH_IN = 3.0
-SAUNA_FLOOR_DRAIN_DEPTH_IN = 1.0
-SAUNA_FLOOR_DRAIN_LIP_IN = 0.5
-
-# Structure above (``structure``).
-SAUNA_DROP_DEPTH_IN = 3.5
-SAUNA_DROP_GAP_IN = 1.0
-
 #: A room narrower than this is a degenerate cut, not a sauna interior.
 SAUNA_MIN_ROOM_WIDTH_IN = 12.0
-#: Fractions of the room width at which drop-ceiling hangers are drawn.
-SAUNA_HANGER_FRACTIONS = (0.2, 0.5, 0.8)
 
 
 # --- Opening perimeter --------------------------------------------------------

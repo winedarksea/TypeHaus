@@ -171,8 +171,8 @@ def build_below_grade_components(model, wall, crop, direction: str,
     # reach it, and a drain floating at the crop edge is worse than no drain.
     footing = footing_under(model, wall)
     bedding = bedding_for(model, footing)
-    if bedding is not None and not bedding.drain_tile:
-        return nodes  # a pipeless bed: its stone is the drain, and there is no pipe to draw
+    if bedding is None or not bedding.drain_tile:
+        return nodes  # no drain modelled (a pipeless bed's stone is the drain)
     spec = drain_tile_spec_for(model, footing)
     diameter_in = _spec_inches(spec, "diameter")
     rock_width_in = _spec_inches(spec, "rock_width") or PERIMETER_DRAIN.rock_width_in
