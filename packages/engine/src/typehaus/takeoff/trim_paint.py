@@ -75,6 +75,8 @@ def door_leaf_paint_rows(model: ResolvedModel) -> list[dict[str, object]]:
 def _jamb_face_area_m2(model: ResolvedModel, opening) -> float:
     """The inner faces of a stock jamb (legs to the finished floor, and head), which the
     wall-plane projection sees only as an edge. A hardwood flat jamb is not painted."""
+    from typehaus.takeoff.interior_trim import jamb_lengths_m
+
     sizing = getattr(opening, "sizing", None)
     if sizing is None or not sizing.jamb_depth_m:
         return 0.0
@@ -83,6 +85,5 @@ def _jamb_face_area_m2(model: ResolvedModel, opening) -> float:
                          if m.tag == sizing.jamb_material_ref), None)
         if material is None or material.wood_surface != "painted":
             return 0.0
-    width = sizing.rough_w_m - 2.0 * sizing.jamb_allowance_m
-    height = sizing.rough_h_m - sizing.jamb_allowance_m - sizing.floor_finish_m
-    return sizing.jamb_depth_m * max(width + 2.0 * height, 0.0)
+    leg, head = jamb_lengths_m(sizing)
+    return sizing.jamb_depth_m * max(head + 2.0 * leg, 0.0)
