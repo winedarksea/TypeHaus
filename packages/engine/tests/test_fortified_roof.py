@@ -143,6 +143,21 @@ def test_the_load_path_check_re_presents_uplift_paths_roof_findings() -> None:
                "load path" in f.message for f in findings)
 
 
+def test_every_finding_is_advisory_and_a_pass_says_what_it_did_not_grade() -> None:
+    """A PASS claims presence or flange length, never FORTIFIED compliance."""
+    houses = (_house(), _house(underlayment=False), _house(flange_in=1.0),
+              _house(flange_in=None, sides="SNW"))
+    rules = (fortified_roof_sealed_deck, fortified_roof_drip_edge, fortified_roof_load_path)
+    found = [f for house in houses for rule in rules for f in rule(house)]
+    assert all("[advisory, not engineering]" in f.message for f in found)
+    passed = [f for house in houses for rule in rules[:2] for f in rule(house)
+              if f.result is Result.PASS]
+    assert any("flange length graded" in f.message for f in passed)
+    assert any("presence only" in f.message for f in passed)
+    for f in passed:
+        assert "documentation facts this model does not carry" in " ".join(f.message.split())
+
+
 def test_all_three_checks_are_registered_in_the_structural_tier() -> None:
     ids = {cid for cid, _ in registered(Tier.STRUCTURAL)}
     assert {"structural.fortified_roof_sealed_deck_present",
