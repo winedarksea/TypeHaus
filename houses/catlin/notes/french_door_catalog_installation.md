@@ -231,7 +231,7 @@ crest **7.3"** since the outline rescale (2026-11-18; was 7.4"): R311.3.2 reads 
 - **Accepted (owner):** Trex publishes its boards on joists at 16" with air under them; laid
   continuously on foam is outside that install — a warranty exposure, not a code one.
 
-**Bearing, by hand** (`engineering/exterior_door_support.foam_bed_support_report`; reproduced
+**Bearing, by hand** (`resolve/exterior_door_support.foam_bed_support_report`; reproduced
 by `tests/test_exterior_door_catalog.py`). The 300 lb concentrated load is taken over a
 square of the tread's own width, which the plate makes good under the scalloped board, and the
 60 + 10 psf uniform load added on top (`exterior_door_sill_beam.md` §5):

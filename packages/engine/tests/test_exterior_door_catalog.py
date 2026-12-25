@@ -6,10 +6,6 @@ import pytest
 from shapely.geometry import Point, Polygon
 
 from typehaus import ExteriorDoorCatalogInstallation, inch
-from typehaus.engineering.exterior_door_support import (
-    cantilever_support_report,
-    foam_bed_support_report,
-)
 from typehaus.library.exterior_doors import SILL_PARTS_SURESILL_ENDURA
 from typehaus.resolve.doorway import doorway_json
 from typehaus.resolve.doorway_heights import installed_threshold_elevation
@@ -18,6 +14,10 @@ from typehaus.resolve.exterior_door_boundary import (
     exterior_door_boundary,
 )
 from typehaus.resolve.exterior_door_catalog import unsourced_parts
+from typehaus.resolve.exterior_door_support import (
+    cantilever_support_report,
+    foam_bed_support_report,
+)
 from typehaus.resolve.geometry import opening_center, wall_frame
 from typehaus.resolve.geometry_walls import layer_solids
 

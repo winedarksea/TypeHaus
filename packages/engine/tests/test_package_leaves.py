@@ -149,6 +149,9 @@ _UPSTREAM = {
                   "routing", "engineering"),
                  "only cli/ and server/ may import typehaus.schedule — a readiness state "
                  "is not a fact about the building"),
+    "engineering": (("model", "resolve", "source"),
+                    "a calculation reads the resolved model, so nothing below it may read a "
+                    "calculation back"),
 }
 
 

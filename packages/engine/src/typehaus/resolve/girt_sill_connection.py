@@ -6,27 +6,27 @@ is refused, its web is no screw target. The screw is graded on what ESR-1078 and
 NDS basis ask (``notes/exterior_door_sill_beam.md`` §3): plain shank across the clamped stack
 (the sheathing is nailed to the rim, ``catlin_truss_engineering.md`` §3.1), embedded thread
 and penetration in the wood contiguous from the rim's face, Table 5 spacing by each member's
-specific gravity; the share is ``engineering.exterior_door_support``'s spring beam, and the
-seat's rotation ``engineering.sill_seat_rotation``'s NDS 12.4.1 grade.
+specific gravity; the share is ``resolve.exterior_door_support``'s spring beam, and the
+seat's rotation ``resolve.sill_seat_rotation``'s NDS 12.4.1 grade.
 """
 
 from __future__ import annotations
 
 import math
 
-from typehaus.engineering.exterior_door_support import (
+from typehaus.hardware.catalog import screw_by_part_number
+from typehaus.resolve.exterior_door_support import (
     girt_course_connection_report,
     screw_force_matrix,
     screw_spacing_failures,
     sill_beam_report,
 )
-from typehaus.engineering.sill_seat_rotation import seat_rotation_report
-from typehaus.hardware.catalog import screw_by_part_number
 from typehaus.resolve.framing.girt_sill_course import sill_block_prefix
 from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.framing.truss_girts import OUTER, truss_girt_bands
 from typehaus.resolve.geometry import opening_center, wall_frame
 from typehaus.resolve.model import FramedMember
+from typehaus.resolve.sill_seat_rotation import seat_rotation_report
 
 _IN = 0.0254
 _TOL = _IN / 16

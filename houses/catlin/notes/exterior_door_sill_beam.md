@@ -1,8 +1,8 @@
 # Exterior door sill beam, joint cover and sunken tread (owner, 2026-11-17)
 
-Hand oracle for `engineering/exterior_door_support.py` (`sill_beam_report`,
+Hand oracle for `resolve/exterior_door_support.py` (`sill_beam_report`,
 `screw_spacing_failures`, `girt_course_connection_report`, `foam_bed_support_report`),
-`engineering/sill_seat_rotation.py`, `resolve/girt_sill_connection.py` and
+`resolve/sill_seat_rotation.py`, `resolve/girt_sill_connection.py` and
 `resolve/exterior_door_cover.py`. Review basis:
 the door sill and approach study. It replaces the girt sill course of
 `exterior_door_structural_mount.md` (3-screw end blocks, 41 TLOK10s).
