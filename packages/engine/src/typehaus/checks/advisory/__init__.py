@@ -22,4 +22,5 @@ from typehaus.checks.advisory import (  # noqa: F401 - registers checks
     interior_trim,
     plate_remnant,
     redundant_isolation,
+    slice_not_drawn,
 )
