@@ -124,7 +124,8 @@ def design_method(kind: str, records: Sequence[EngineeringRecord]) -> str:
 
 LOAD_COMBINATIONS: dict[str, tuple[str, str]] = {
     "deck_post": ("1.2D + 1.6L", "ASCE 7-16 §2.3.1(2) / IBC 2018 §1605.2 Eq. 16-2"),
-    "retaining_wall": ("1.6H (flexure and shear); service loads, FS >= 1.5 (stability)",
+    "retaining_wall": ("1.6H on the earth pressure, 1.2D on what stands on the heel in shear; "
+                       "service loads, FS >= 1.5 (stability)",
                        "ASCE 7-16 §2.3.1(6) / IBC 2018 §1605.2; IBC §1807.2.3"),
     "retaining_system": ("service loads, FS >= 1.5", "IBC 2018 §1807.2.3"),
     "post_bearing": ("D + L, allowable stress design",

@@ -126,6 +126,8 @@ def test_shear_without_stirrups_matches_a_published_example() -> None:
 
     assert size_effect(13.5) == pytest.approx(0.92, abs=0.005)
     assert phi_vc_lb(4500.0, 12.0, 13.5, 0.90) == pytest.approx(0.75 * (14640.0 - 433.0), rel=0.002)
+    # §22.5.3.1: sqrt(f'c) counts for 100 psi at most
+    assert phi_vc_lb(12000.0, 12.0, 13.5, 0.90) == phi_vc_lb(10000.0, 12.0, 13.5, 0.90)
 
 
 def test_a_footing_with_no_mat_is_five_times_over_as_plain_concrete(

@@ -1043,7 +1043,8 @@ c   = 0.438 / 0.80 = 0.547;  εt = 0.003 × (8.688 − 0.547)/0.547 = 0.045 > 0.
 * **§11.6.1 minimum**: 0.372 ≥ 0.173 in²/ft ✓. **§11.6.2**: with §4d's 50 plf strip,
   `Vu = 1.6 × (2,495 + 50) = 4,072 lb/ft` < `0.5 φVc = 5,529` ✓; 0.372 also clears the
   0.360 that would apply above that line, so the verdict still does not depend on it.
-* **§11.7.2.1 spacing**: 10" ≤ min(3h, 18") ✓. **One-way shear**: 4,072 / 11,057, d/c 0.37 ✓.
+* **§11.7.2.1 spacing**: 10" ≤ min(3h, 18") ✓. **One-way shear**: 4,072 / 11,057, d/c 0.37 ✓
+  (superseded by §7g: 4,080 / 6,759, 0.60).
 * **§6b hook**: ℓdh 7.11" < 7.875" ✓, unchanged — ψr 1.0 needs spacing ≥ 6db = 3.75", and 10"
   is wider. The bar, not the spacing, set the hook.
 * **What governs moves.** Stem flexure 0.866 now edges the base restraint's 0.865 (§12a) on
@@ -1306,10 +1307,11 @@ none, so row (c) applies:
 Vc  = 8 λs λ (ρw)^(1/3) √f'c b d      ρw = As / (b d)     λ 1.0, axial force left out
 λs  = √(2 / (1 + d/10)) ≤ 1           (§22.5.5.1.3; 1 for every d here, all under 10")
 φ   = 0.75                            (Table 21.2.1)
+√f'c ≤ 100 psi                        (§22.5.3.1; 70.7 here)
 ```
 
-Read in StructurePoint's worked cantilever retaining wall (§5) and Bentley's RAM help, not in the
-code book itself. §13.2.6.2 lets a shallow footing leave λs out; it is kept, and changes nothing here.
+Read in StructurePoint's worked cantilever retaining wall (§5), its wall-shear flow chart (the 100 psi)
+and Bentley's RAM help, not in the code book itself. §13.2.6.2 lets a shallow footing leave λs out; it is kept, and changes nothing here.
 
 **The heel's shear takes 1.2 on the soil's weight, not 1.6** (owner's ruling, 2026-12-25). The soil
 over the heel is a vertical dead load; the 1.6 belongs to the lateral pressure. Tekla's check of ACI's
@@ -1324,12 +1326,31 @@ strength        As        b d         ρw         ρw^(1/3)   8 ρw^(1/3) √5,0
 house wall      0.8922    759.63    0.0011745    0.10551        59.68 psi     34,003 lb    (118" x 6.4375", #5 @ 41")
 
                           demand                                        d/c        was
-W2, E2 toe      4,215 (the graded case)       / 6,360                  0.663      0.381
+W2, E2 toe      4,215 (below)                 / 6,360                  0.663      0.381
 W2, E2 heel     1.2 x 4,006.7 = 4,808         / 6,360                  0.756      0.580
-S toe           4,208 (the graded case)       / 7,000                  0.601      0.381
+S toe           4,208 (below)                 / 7,000                  0.601      0.381
 S heel          1.2 x 4,674.5 = 5,609         / 7,000                  0.801      0.676
 stem, reported  4,080 (W2, E2)                / 6,759                  0.604      0.369
 house wall      2,016                         / 34,003                 0.059      0.025
+```
+
+The two toe demands, at rest and 110 pcf, the end that is worse for the toe. §4d's steps with the apron
+strip as capped (§4e; §15n for S), cut at d = 8.6875" = 0.7240' from the stem face:
+
+```
+W2, E2    W = 5,427.5 plf    M_r = 25,015.3    M_o = 10,363.7 + 54.63 x 5.108 = 10,642.8 ft-lb/ft
+x̄ = 14,372.5 / 5,427.5 = 2.6481'    e = 3.5000 − 2.6481 = 0.8519'    6e/B = 0.73020
+q_toe = 775.36 x 1.73020 = 1,341.5    q_heel = 775.36 x 0.26980 = 209.2    slope = 1,132.3 / 7 = 161.76
+cut   = 3.0000 − 0.7240 = 2.2760'     q_cut  = 1,341.5 − 161.76 x 2.2760 = 973.3 psf
+V     = ½ (1,341.5 + 973.3) x 2.2760  = 2,634.2     Vu = 1.6 x 2,634.2               = 4,215 lb/ft
+
+S         W = 1,368.0 + 1,325.0 + 3,511.1 = 6,204.1 plf
+M_r = 1,325.0 x 4.4167 + 1,368.0 x 4.8333 + 3,511.1 x 7.0833                         = 37,334 ft-lb/ft
+M_o = 10,363.7 + 27.52 x 5.422 = 10,512.9
+x̄ = 26,821 / 6,204.1 = 4.3231'     e = 4.4167 − 4.3231 = 0.0936'     6e/B = 0.06358
+q_toe = 702.35 x 1.06358 = 747.0     q_heel = 702.35 x 0.93642 = 657.7     slope = 89.3 / 8.8333 = 10.11
+cut   = 4.3333 − 0.7240 = 3.6093'    q_cut  = 747.0 − 10.11 x 3.6093 = 710.5 psf
+V     = ½ (747.0 + 710.5) x 3.6093   = 2,630.3     Vu = 1.6 x 2,630.3                = 4,208 lb/ft
 ```
 
 At §7's own 110 pcf case: toe 4,131 / 6,360 = 0.65; heel 1.2 x 3,459.5 = 4,151 / 6,360 = 0.65.
@@ -1910,6 +1931,7 @@ flexure   M_u = 34,335 × 96 / 8 = 412,024 lb-in
 shear     V_u = 34,335 / 2 = 17,168 lb; φVc = 0.75 × 2 √5,000 × 106 × 6.4375 = 72,377 lb
                                                                            d/c 0.237   ✓
           (on the patch + 2d = 24.9" alone: φVc 16,985 lb, d/c 1.011 — the width matters)
+          SUPERSEDED by §7g, here and in every "/ 72,377" below: 34,003 lb on the 118" panel
 punching  retired: the loaded area runs support to support (96" of a 96" span), so no
           punching perimeter closes inside the panel; one-way shear at the supports is the check.
 floor line  top reaction 17,168 + the band's 4,806 = 21,974 lb into the sill line; W-B-S1's
@@ -2542,7 +2564,7 @@ So no board stress exceeds 3.5 psi, whatever E. Graded AT the cap:
 T      3.5 x 8,230.5 = 28,806.75 lb                                 (was 46,183 at E 525)
 board  3.5 / 15 (Type X, in series)                                 d/c 0.233 ✓
 stem   w = 3.5 x 12 = 42 lb/in, L 96": R 2,016, M = 42 x 96²/8 = 48,384 lb-in
-       flexure 48,384 / 276,299 0.175 ✓   shear 2,016 / 72,377 0.028 ✓   house XPS 3.5/15 0.233 ✓
+       flexure 48,384 / 276,299 0.175 ✓   shear 2,016 / 72,377 0.028 ✓ (§7g: 0.059)   house XPS 3.5/15 0.233 ✓
        floor line 2,016 + 3.5 x 12 x 13.4375 = 2,580.4 / 3,285       d/c 0.786 ✓ GOVERNS
 line   28,806.75 − 2 x 2,580.4 = 23,646 lb
 edge   bearing 23,646 / 151,200 0.156 ✓    1/3 rule 23,646 / 50,395  d/c 0.469 ✓
@@ -3010,6 +3032,9 @@ Mu    = 1.6 × 7,241.7                            = 11,587 ft-lb/ft
                                                  = 15,707 ft-lb/ft   d/c 0.738  ✓
 shear at d (cut 3.609'): q 695.0, Vu = 1.6 × ½(822.2 + 695.0) × 3.609 = 4,381 / 11,057  0.396
 ```
+
+> The shear line is superseded: §15n's longer heel moves the demand to 4,208 and §7g the strength to
+> 7,000 lb/ft, 0.60.
 
 `#5 @ 9"` bottom-x on FT-SG-S only: the same bar on the pour, toe back at the court's ~0.7.
 Heel flexure (0.70) is the soil column alone and does not move. **System sliding**:
@@ -3888,7 +3913,7 @@ section form after. A document is listed here only if a number in this note came
 out of it.
 
 - **ACI 318-19** — Table 20.5.1.3.1, Table 22.2.2.4.3, §11.6.1, §13.2.7.1, §14.5.2.1, §14.5.4
-- ACI 318-19 Table 22.5.5.1(c), §22.5.5.1.3, §13.2.6.2, §11.6.2 as given in StructurePoint DE-Cantilever-Retaining-Wall-ACI-19-spMats v10.50 §5 (<https://structurepoint.org/publication/pdf/DE-Cantilever-Retaining-Wall-ACI-19-spMats-v1050.pdf>), Bentley RAM Structural System help "ACI 318-19", and LADBS PC/STR/Corr.Lst.34; Tekla Tedds 2026 verification example, RC cantilever retaining wall, note i (1.2 on the heel's soil) — §7g
+- ACI 318-19 Table 22.5.5.1(c), §22.5.5.1.3, §13.2.6.2, §11.6.2 as given in StructurePoint DE-Cantilever-Retaining-Wall-ACI-19-spMats v10.50 §5 (<https://structurepoint.org/publication/pdf/DE-Cantilever-Retaining-Wall-ACI-19-spMats-v1050.pdf>), its wall-shear flow chart for §22.5.3.1 (<https://structurepoint.org/publication/pdf/Wall-Shear-Strength-by-Concrete-Flowchart-Equations-ACI-318-19.pdf>), Bentley RAM Structural System help "ACI 318-19", and LADBS PC/STR/Corr.Lst.34; Tekla Tedds 2026 verification example, RC cantilever retaining wall, note i (1.2 on the heel's soil) — §7g
 - **ASCE 7-16** — §2.3.1
 - ASTM A767, ASTM A780, ASTM C33, ASTM D422
 - ACI 347R-14 §4.2.2 (wall formula, C_c; capped at wh), ACI CODE-440.11-22 (§20.2.2.3 C_E 0.85, §24.6.2 0.30 f_fu sustained, §25.4.2.1/§25.4.2.4 development, Table 21.2.1 φ, Ch. 17 not addressed), ACI 318-19 §5.3.6 / ASCE 7-16 §2.3.4 (T at 1.0), ACI 318-19 §22.3, §22.5.5.1, ASTM C578 (types), ASTM D7957, ACI 306R-16 Table 3.1 (50 °F minimum as-placed, 12"-36"), AASHTO LRFD Table 3.12.2.1.1-1 (concrete, cold climate, 0-80 °F), MnDOT LRFD Bridge Design Manual §3.10.1, ICC-ES ESR-2555 Table 1 (MASA F2), IBC Table 1806.2, Baker & Swan (1966) *Climate of Minnesota Part IV*, Kusuda & Achenbach (1965) — §11
