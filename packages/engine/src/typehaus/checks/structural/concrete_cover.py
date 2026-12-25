@@ -37,19 +37,20 @@ from typing import Any
 from typehaus.checks._authoring import structural_advisory
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result, not_applicable, passed
+from typehaus.resolve.assembly_material import is_cast_beam
 from typehaus.resolve.concrete import concrete_spec_for, cover_for
 
 #: ACI 318-19 Table 20.5.1.3.1, cast-in-place non-prestressed. Row 3 splits by member, which
-#: is why it is two entries: a wall or slab gets 3/4" where a column gets 1-1/2".
+#: is why it is two entries: a wall or slab gets 3/4" where a beam or column gets 1-1/2".
 _CAST_AGAINST_GROUND_IN = 3.0
 _EXPOSED_IN = {True: 2.0, False: 1.5}          # keyed on "bar is #6 or larger"
 _INTERIOR_SLAB_OR_WALL_IN = 0.75
-_INTERIOR_COLUMN_IN = 1.5
+_INTERIOR_BEAM_OR_COLUMN_IN = 1.5
 
 #: Kinds whose bottom is cast against and permanently in contact with ground by definition.
 _GROUND_CAST_KINDS = ("Footing", "Pad")
-#: Kinds graded as a column rather than as a slab or wall in row 3.
-_COLUMN_KINDS = ("Post",)
+#: Kinds row 3 does not grade as a slab or wall. A ``Beam`` here is a cast one.
+_BEAM_OR_COLUMN_KINDS = ("Post", "Beam")
 
 _WALL_KINDS = ("FoundationWall",)
 
@@ -61,7 +62,7 @@ def concrete_cover_meets_minimum(ctx: CheckContext) -> list[Finding]:
     """Every reinforced pour's authored cover, against ACI 318-19 Table 20.5.1.3.1."""
     subjects = []
     for element in ctx.plan.all_elements():
-        if element.element_kind not in _POUR_KINDS:
+        if element.element_kind not in _POUR_KINDS and not is_cast_beam(ctx.plan, element):
             continue
         schedule = getattr(element, "reinforcement", None)
         if schedule is None or not getattr(schedule, "bars", ()):
@@ -132,10 +133,11 @@ def _required_cover_in(element: Any, spec: Any, schedule: Any) -> tuple[float, s
             f"its mix declares class {declared}, so this pour is exposed to weather or in "
             f"contact with ground, and its largest bar is a #{largest}")
 
-    if element.element_kind in _COLUMN_KINDS:
-        return _INTERIOR_COLUMN_IN, (
-            "its mix declares no wet, salted or freezing exposure, and a column's primary "
-            "bar and ties take 1-1/2\" even dry")
+    if element.element_kind in _BEAM_OR_COLUMN_KINDS:
+        member = "beam" if element.element_kind == "Beam" else "column"
+        return _INTERIOR_BEAM_OR_COLUMN_IN, (
+            f"its mix declares no wet, salted or freezing exposure, and a {member}'s primary "
+            f"bar and ties take 1-1/2\" even dry")
     if interior_only:
         return _INTERIOR_SLAB_OR_WALL_IN, (
             "every bar sits behind the wall's INTERIOR face, which is neither weathered nor "

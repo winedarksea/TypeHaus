@@ -183,6 +183,13 @@ def test_short_cover_is_a_fail_that_names_both_numbers() -> None:
     assert '1.50"' in fails[0].message and '2.00"' in fails[0].message
 
 
+def test_a_reinforced_cast_beam_is_graded_as_a_beam() -> None:
+    """Row 3 gives a beam 1-1/2", not the slab's 3/4"; a weathered one takes row 2."""
+    for spec, wanted in ((_DRY, "1.50"), (_WET, "2.00")):
+        (fail,) = _findings([_Pour("Beam", "BM-CAST", (6,), 0.75)], spec=spec)
+        assert fail.result is Result.FAIL and f'{wanted}" ACI' in fail.message
+
+
 def test_an_unstated_cover_fails_rather_than_defaulting() -> None:
     """The failure mode with no symptom. A reinforced pour that names no cover is not a pour
     at the minimum — it is the one dimension a placer sets by eye if nobody writes it down."""
