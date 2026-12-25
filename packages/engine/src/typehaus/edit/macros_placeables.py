@@ -43,6 +43,12 @@ from typehaus.source.ops import DELETE_FIELD, PatchOp, RawExpr
 from typehaus.source.serialize import element_add_op, value_source
 
 
+def _kept_turn(item) -> dict[str, object]:
+    """The ``rotation`` to write when ``location`` goes: the turn stated in it, if any."""
+    turn = getattr(getattr(item, "location", None), "rotation", None)
+    return {} if turn is None else {"rotation": RawExpr(turn.to_source())}
+
+
 def move_placeable(plan: PlanModel, storey: str, *, tag: str, position: XY,
                    rooms=None) -> MutationResult:
     """Move a free object, persisting the room containing its new footprint center.
@@ -61,9 +67,7 @@ def move_placeable(plan: PlanModel, storey: str, *, tag: str, position: XY,
         "position": _point_expr(position[0], position[1]), "location": DELETE_FIELD,
         "room": _containing_room(plan, storey, (x, y), rooms=rooms),
     }
-    turn = getattr(getattr(item, "location", None), "rotation", None)
-    if turn is not None:   # the location goes, its turn does not
-        fields["rotation"] = RawExpr(turn.to_source())
+    fields |= _kept_turn(item)
     ops = [PatchOp("update", item.element_kind, tag, fields)]
     followers, impacts = _follower_ops(plan, storey, item, (x, y))
     ops.extend(followers)
@@ -171,6 +175,7 @@ def detach_placeable(plan: PlanModel, storey: str, *, tag: str,
     xy = (_meters(position[0]), _meters(position[1]))
     fields["position"] = _point_expr(position[0], position[1])
     fields["room"] = _containing_room(plan, storey, xy, rooms=rooms)
+    fields |= _kept_turn(item)
     followers, impacts = _follower_ops(plan, storey, item, xy)
     # Detaching is the point here, so the dropped attachment is not news.
     impacts = [i for i in impacts if "attachment to" not in i.reason]
