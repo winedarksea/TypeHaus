@@ -390,29 +390,26 @@ def _emit_work_schedule(f: Any, ifc_project: Any, model: ResolvedModel,
                         house_dir: Any, element_entities: dict[str, Any]) -> None:
     """Derive the work packages and hand them to the sequence emitter.
 
-    ``house_dir`` supplies ``prices.toml``: without it the packages still emit, carrying
-    their elements and their order but no cost — which is the correct behaviour under
+    ``house_dir`` supplies the settings and ``prices.toml``: without it the packages still
+    emit, carrying their elements and their order but no cost — which is the correct behaviour under
     decision #28, where dollars are opt-in and user-supplied.
     """
     from typehaus.emit.ifc.sequence import emit_sequence
-    from typehaus.takeoff.bom import bill_of_materials
+    from typehaus.takeoff.bom import bill_of_materials, house_bill
     from typehaus.takeoff.tasks import build_work_items
 
     estimate = None
+    bom = bill_of_materials(model) if house_dir is None else house_bill(model, Path(house_dir))
     if house_dir is not None:
-        from pathlib import Path as _Path
-
         from typehaus.pricing.prices import estimate_costs, load_prices
 
         try:
-            prices = load_prices(_Path(house_dir))
+            prices = load_prices(Path(house_dir))
         except ValueError:
             prices = None  # a malformed prices.toml must not stop the IFC export
         if prices is not None:
             from typehaus.takeoff.space_summary import estimate_areas
 
-            estimate = estimate_costs(bill_of_materials(model), prices,
-                                      estimate_areas(model))
-    bom = bill_of_materials(model)
+            estimate = estimate_costs(bom, prices, estimate_areas(model))
     emit_sequence(f, ifc_project, model, build_work_items(model, bom, estimate),
                   element_entities)

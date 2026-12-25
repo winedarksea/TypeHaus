@@ -31,11 +31,11 @@ def _load_priced_model(
     """(model, bom, estimate|None, costs state) — the spine both commands share."""
     from typehaus.pricing.priced import priced_estimate
     from typehaus.pricing.prices import load_prices
-    from typehaus.takeoff import bill_of_materials
+    from typehaus.takeoff import house_bill
     from typehaus.takeoff.costs import load_costs
 
     _, model = load_model(directory)
-    bom = bill_of_materials(model)
+    bom = house_bill(model, directory)
     with house_files():
         prices = load_prices(directory)
         costs = load_costs(directory)

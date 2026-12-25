@@ -131,7 +131,7 @@ def test_reduced_and_site_page_packets_stand_side_by_side(
     index = [sheet for sheet in catlin_sheet_index()
              if any(view.id in keep for view in sheet.views)]
     monkeypatch.setattr("typehaus.emit.draw.sheets.build_sheet_index", lambda *a, **k: index)
-    monkeypatch.setattr("typehaus.takeoff.bom.bill_of_materials", lambda _model: {})
+    monkeypatch.setattr("typehaus.takeoff.bom.bill_of_materials", lambda _model, **_: {})
     monkeypatch.setattr("typehaus.takeoff.bid_package.build_bid_packages",
                         lambda *a, **k: {"countertops": SimpleNamespace(storeys=())})
     for field in (False, True):

@@ -33,21 +33,19 @@ class TasksRequestError(ValueError):
 
 def build_tasks_payload(model: Any, house_dir: Path) -> dict[str, Any]:
     """Work packages for the resolved ``model``, each carrying its persisted status."""
-    from typehaus.preferences import load_preferences
     from typehaus.pricing.priced import priced_estimate
     from typehaus.pricing.prices import load_prices
-    from typehaus.takeoff.bom import bill_of_materials
+    from typehaus.takeoff.bom import house_bill
     from typehaus.takeoff.costs import load_costs
     from typehaus.takeoff.tasks import build_work_items
 
     try:
-        preferences = load_preferences(house_dir)
+        bom = house_bill(model, house_dir)
         prices = load_prices(house_dir)
         costs = load_costs(house_dir)
         state = load_tasks(house_dir)
     except ValueError as exc:
         raise TasksRequestError(str(exc)) from exc
-    bom = bill_of_materials(model, preferences=preferences)
     estimate = priced_estimate(bom, model, prices)
     items = [item.as_dict() | {"status": state.status_of(item.slug),
                                "entry": (state.entries[item.slug].as_dict()

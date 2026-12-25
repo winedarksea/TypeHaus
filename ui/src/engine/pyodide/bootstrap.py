@@ -248,12 +248,11 @@ class OfflineEngine:
     def bom_json(self) -> dict[str, Any]:
         """The bill of materials, offline. Mirrors the served ``/bom`` endpoint so the
         browser reads the same one implementation either way."""
-        from typehaus.preferences import load_preferences
-        from typehaus.takeoff.bom import bill_of_materials
+        from typehaus.takeoff.bom import house_bill
 
         if self.model is None:
             return {}
-        return bill_of_materials(self.model, preferences=load_preferences(self.house_dir))
+        return house_bill(self.model, self.house_dir)
 
     def rebar_json(self) -> dict[str, Any]:
         """Every laid-out bar, offline. Mirrors the served ``GET /model/rebar``."""

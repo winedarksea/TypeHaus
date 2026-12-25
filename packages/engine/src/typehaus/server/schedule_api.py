@@ -49,7 +49,7 @@ def _board(model: Any, house_dir: Path, findings: list[Any],
     from typehaus.pricing.priced import priced_estimate
     from typehaus.pricing.prices import load_prices
     from typehaus.schedule.readiness import make_ready
-    from typehaus.takeoff.bom import bill_of_materials
+    from typehaus.takeoff.bom import house_bill
     from typehaus.takeoff.costs import load_costs
     from typehaus.takeoff.task_state import load_tasks
     from typehaus.takeoff.tasks import build_work_items
@@ -64,7 +64,7 @@ def _board(model: Any, house_dir: Path, findings: list[Any],
         profile = resolve_profile(preferences)  # an unknown jurisdiction is the house's input
     except ValueError as exc:
         raise ScheduleRequestError(str(exc)) from exc
-    bom = bill_of_materials(model, preferences=preferences)
+    bom = house_bill(model, house_dir)
     estimate = priced_estimate(bom, model, prices)
     items = build_work_items(model, bom, estimate, costs)
     board = make_ready(model, items, tasks, inspections, profile, list(findings), costs,

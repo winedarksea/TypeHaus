@@ -20,7 +20,7 @@ from typehaus.hardware.config import (
     HardwareTakeoffConfig,
 )
 from typehaus.takeoff.backup_calc import backup_runtime_summary
-from typehaus.takeoff.bom import bill_of_materials
+from typehaus.takeoff.bom import bill_of_materials, house_bill
 from typehaus.takeoff.data import data_device_schedule, data_raceway_takeoff, poe_budget
 from typehaus.takeoff.edge_trim import edge_trim_takeoff
 from typehaus.takeoff.electrical import (
@@ -70,6 +70,7 @@ __all__ = [
     "conduit_takeoff", "electrical_device_takeoff",
     "panel_schedule", "service_load_summary", "solar_takeoff",
     "bill_of_materials",
+    "house_bill",
     "construction_returns_takeoff",
     "edge_trim_takeoff",
     "member_protection_takeoff",
