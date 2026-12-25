@@ -16,6 +16,7 @@ from shapely.geometry import Polygon
 from typehaus.checks._authoring import not_applicable, passed
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, recommendation
+from typehaus.model.electrical import BoxStandard
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.box_members import box_members
 from typehaus.resolve.solid_categories import SOLID_CATEGORIES
@@ -135,8 +136,7 @@ def wall_plate_clearance(ctx: CheckContext) -> list[Finding]:
     if not plated:
         return [not_applicable(CLEAR_ID, "no device bank takes a wall plate")]
     others = [(b, Polygon(b.plate_footprint), _band(b, b.plate_size_m[1])) for b in plated]
-    standard = next((el for el in ctx.plan.all_elements()
-                     if el.element_kind == "BoxStandard"), None)
+    standard = ctx.plan.standard(BoxStandard)
     out: list[Finding] = []
     for box, _poly, band in others:
         hits = _clashes(ctx, box, list(box.plate_footprint), band, others)

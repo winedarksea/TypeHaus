@@ -19,6 +19,7 @@ from typehaus.checks.mep.framing_envelope import (
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result, failed, not_applicable, passed, unknown
 from typehaus.jurisdictions.books import NEC as NEC_BOOK
+from typehaus.model.electrical import BoxStandard
 from typehaus.model.nec import NEC, cite
 from typehaus.quantities import M_PER_IN
 
@@ -210,8 +211,7 @@ def ceiling_box_support(ctx: CheckContext) -> list[Finding]:
             == "ceiling_fan_light"}
     if not fans:
         return [not_applicable(SUPPORT_CID, "no ceiling-suspended fan in the house", code=code)]
-    standard = next((el for el in ctx.plan.all_elements() if el.element_kind == "BoxStandard"),
-                    None)
+    standard = ctx.plan.standard(BoxStandard)
     boxes = {b.device_tag: b for b in ctx.model.device_boxes if b.host == "ceiling"}
     out = []
     for tag in sorted(fans):
