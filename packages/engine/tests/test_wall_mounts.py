@@ -18,6 +18,7 @@ from typehaus.model import (
     Mount,
     MountKind,
     WallAttachment,
+    deg,
     inch,
     pt,
 )
@@ -37,6 +38,12 @@ def test_a_placeable_has_exactly_one_of_position_or_attachment() -> None:
     with pytest.raises(ValueError, match="not both"):
         ElectricalDevice(tag="ED-3", kind=DeviceKind.SWITCH, mount=wall,
                          position=pt(0, 0), location=_HOSTED)
+    for beside in ({"position": pt(0, 0), "location": Location(position=pt(1, 0))},
+                   {"location": _HOSTED.model_copy(update={"position": pt(1, 0)})},
+                   {"position": pt(0, 0), "rotation": deg(90),
+                    "location": Location(rotation=deg(0))}):
+        with pytest.raises(ValueError, match="ED-5: author .* not both"):
+            ElectricalDevice(tag="ED-5", kind=DeviceKind.SWITCH, mount=wall, **beside)
     with pytest.raises(ValueError, match="needs a `position`"):
         ElectricalDevice(tag="ED-4", kind=DeviceKind.SWITCH, mount=wall)
 
