@@ -19,17 +19,9 @@ Each is a question with my recommendation. "Yes" to a whole group is a useful an
 
 - **Which place comes second?** A house outside Minnesota is a goal (owner, 24 December 2026), and section 3 has the plan. It needs a real place to prove it. Recommend a state that uses the 2018 IRC with its own plumbing chapters, so that only the plumbing rules are new. A site's own frost depth wins over the profile's, with the source printed (section 1, item 7). `[trial-elsewhere-03, x-jurisdiction-03]`
 
-### Engineering
-
-
-### Drawing and geometry rules
-
-
 ### Smaller decisions
 
 Each line is the question, then the answer I recommend.
-
-#### Checks and the permit gate
 
 #### Engineering calculations
 - A canopy joint passes only with an LSTA24, six outer nails per end, at 4.5 in inset. → defer until a house needs one. M `[engineering-2-10]`
@@ -56,8 +48,6 @@ Each line is the question, then the answer I recommend.
 
 #### Tests
 - Heat-load and turndown tests pin Btu/h figures that follow Catlin's windows, rooms and equipment, with the change history kept in comments. → frozen fixture with its own worked note. L `[tests-2-03]`
-
-#### Documents
 
 #### Editor and 3D view
 - Product tile and brick looks are hand-coded recipes in TypeScript, so a new tile size or colour needs a UI code change. → an optional Material surface spec, keeping generators and dormant glazes. L `[ui-3-05]`
@@ -200,7 +190,6 @@ No trial reached a permit print, because each still had open lines. None used pl
 
 The Catlin parts any house could use are in `library/` (`docs/library-presets.md`).
 
-
 Dormant features stay in the engine. These need a small test house, because neither house uses them:
 
 - Winder stairs, which only resolve tests cover `[x-dormant-05]`; shed roofs; the ICF garage wall and its joints `[x-dormant-04]`; arched openings `[x-dormant-10]`; knee braces `[checks-6-09]`; gutter sizing `[resolve-4-09]`; plan and elevation slices `[x-dormant-09]`; the offline editing path `[ui-2-06]`; `GridAxis` and a few other element kinds `[x-dormant-08]`.
@@ -209,7 +198,6 @@ Dormant features stay in the engine. These need a small test house, because neit
 ## 7. Guide files
 
 Every session loads the root `CLAUDE.md` (46 KB). Reading any file under `houses/catlin/` also loads that house's guide (324 KB), which is most of a session's room before work starts. The starter's is 12 KB, the empty template's 1.4 KB.
-
 
 Do 1 now. Do 2 and 3 together, because each points into the other.
 
