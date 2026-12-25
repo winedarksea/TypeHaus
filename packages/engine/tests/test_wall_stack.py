@@ -15,17 +15,17 @@ same gap with the jambs taken away is the defect.
 from __future__ import annotations
 
 import pytest
-import uuid
 from types import SimpleNamespace
 
+from _box_plan import box_project, box_storey
 from _helpers import one_finding
 
 from typehaus.checks import run_from_model
 from typehaus.checks.integrity.wall_stack import _plane_key
 from typehaus.findings import Result
 from typehaus.model import (
-    Assembly, Building, Layer, LayerFunction, Library, Material, Node, PlanModel, Project,
-    Site, Storey, StructuralRole, Wall, degF, ft, inch, pt,
+    Assembly, Layer, LayerFunction, Library, Material, Node, PlanModel, StructuralRole, Wall,
+    ft, inch, pt,
 )
 from typehaus.resolve import resolve
 
@@ -43,15 +43,9 @@ _JAMB_W = inch(8)
 
 def _plan(*, jambs: bool = True, plinth_top=_PLINTH_TOP, head_base=_HEAD_BASE,
           second_storey: bool = False) -> PlanModel:
-    project = Project(
-        name="Stack", project_uuid=uuid.UUID("00000000-0000-4000-8000-0000000000d1"),
-        site=Site(lat=44.9, lon=-93.2, elevation=ft(830), design_temp_heating=degF(-15),
-                  design_temp_cooling=degF(90)), building=Building(name="Stack"))
-    storeys = [Storey(uid="STMAIN0001", tag="main", elevation=ft(0),
-                      default_ceiling_height=ft(9))]
+    storeys = [box_storey()]
     if second_storey:
-        storeys.append(Storey(uid="STUPPR0001", tag="upper", elevation=ft(10),
-                              default_ceiling_height=ft(9)))
+        storeys.append(box_storey("upper", elevation=ft(10)))
     wythe = Assembly(tag="WYTHE", layers=(
         Layer(name="brick", material_ref="brick", thickness=inch(3.625),
               function=LayerFunction.STRUCTURE),))
@@ -87,7 +81,7 @@ def _plan(*, jambs: bool = True, plinth_top=_PLINTH_TOP, head_base=_HEAD_BASE,
         elements.append(wall("W000000003", "W-JAMB-N", "N-JN-S", "N-JN-N",
                              _JAMB_BASE, _JAMB_TOP))
 
-    plan = PlanModel(project=project, library=Library(
+    plan = PlanModel(project=box_project(), library=Library(
         materials=(Material(tag="brick", name="Brick", r_per_inch=0.2),),
         assemblies=(wythe,)), storeys=tuple(storeys))
     plan = plan.with_elements("main", tuple(elements))

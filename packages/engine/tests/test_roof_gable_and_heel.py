@@ -11,16 +11,17 @@ from __future__ import annotations
 
 import itertools
 import math
-import uuid
 
 import pytest
 from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import unary_union
 
+from _box_plan import box_project, box_storey
+
 from typehaus.model import (
-    Assembly, Building, EaveGutter, EaveSoffit, EaveTrim, Fascia, FasciaBoard, FramingSpec,
-    Layer, LayerFunction, Library, Material, Node, PlanModel, Project, Roof, RoofForm, Site,
-    Storey, ToRoof, TrimKind, Wall, degF, ft, inch, pt,
+    Assembly, EaveGutter, EaveSoffit, EaveTrim, Fascia, FasciaBoard, FramingSpec, Layer,
+    LayerFunction, Library, Material, Node, PlanModel, Roof, RoofForm, ToRoof, TrimKind, Wall,
+    ft, inch, pt,
 )
 from typehaus.quantities import Pitch
 from typehaus.resolve import resolve
@@ -73,13 +74,7 @@ def _plan(*, gable_top=None, eave_trim=_EAVE_TRIM, extra_elements=(),
                                   chord_member=CHORD, web_member=CHORD)),
         *roof_layers,
     ))
-    project = Project(
-        name="Gable", project_uuid=uuid.UUID("00000000-0000-4000-8000-0000000000b2"),
-        site=Site(lat=44.9, lon=-93.2, elevation=ft(830), design_temp_heating=degF(-15),
-                  design_temp_cooling=degF(90)), building=Building(name="Gable"),
-    )
-    storey = Storey(uid="STMAIN0001", tag="main", elevation=ft(0),
-                    default_ceiling_height=ft(PLATE_TOP_FT))
+    storey = box_storey(ceiling=ft(PLATE_TOP_FT))
     nodes = (
         Node(uid="N000000001", tag="N-SW", position=pt(ft(0), ft(0))),
         Node(uid="N000000002", tag="N-SE", position=pt(ft(east_ft), ft(0))),
@@ -109,7 +104,7 @@ def _plan(*, gable_top=None, eave_trim=_EAVE_TRIM, extra_elements=(),
         materials=(Material(tag="wood", name="Wood", r_per_inch=1.2),),
         assemblies=(wall_assembly, roof_assembly),
     )
-    return PlanModel(project=project, library=library, storeys=(storey,)).with_elements(
+    return PlanModel(project=box_project(), library=library, storeys=(storey,)).with_elements(
         "main", [*nodes, *walls, roof, *extra_elements])
 
 
