@@ -107,21 +107,21 @@ def test_an_override_substitutes_the_material_and_nothing_else(tmp_path) -> None
     assert overridden.is_cavity == plain.is_cavity
 
 
-def test_an_override_naming_an_unknown_layer_is_an_error() -> None:
+def test_an_override_naming_an_unknown_layer_is_an_error(catlin_plan) -> None:
     from typehaus.checks.integrity.wall_layer_material import wall_layer_material
-    findings = _findings_for(layer="no-such-layer", material="spf")
+    findings = _findings_for(catlin_plan, layer="no-such-layer", material="spf")
     assert findings, "a typo in the layer name must not resolve silently"
     assert all(f.check_id == "integrity.wall_layer_material" for f in findings)
     assert "does not have" in findings[0].message
 
 
-def test_an_override_naming_an_unknown_material_is_an_error() -> None:
-    findings = _findings_for(layer="cladding", material="no-such-material")
+def test_an_override_naming_an_unknown_material_is_an_error(catlin_plan) -> None:
+    findings = _findings_for(catlin_plan, layer="cladding", material="no-such-material")
     assert findings, "a typo in the material tag must not resolve silently"
     assert "no entry for" in findings[0].message
 
 
-def _findings_for(*, layer: str, material: str):
+def _findings_for(plan, *, layer: str, material: str):
     """One synthetic wall with one override, run through the check alone.
 
     Built by hand rather than by mutating the catlin fixture: the check reads only the
@@ -130,11 +130,6 @@ def _findings_for(*, layer: str, material: str):
     from typehaus.checks.integrity.wall_layer_material import wall_layer_material
     from typehaus.checks.registry import CheckContext
     from typehaus.model import LayerMaterial, Wall
-    from typehaus.source import load_plan
-    from pathlib import Path
-
-    root = Path(__file__).resolve().parents[3]
-    plan = load_plan(root / "houses" / "catlin").plan
     wall = Wall(uid="TESTWALL01", tag="W-TEST", start_node="a", end_node="b",
                 assembly="GARAGE_WALL_2X6",
                 layer_materials=(LayerMaterial(layer=layer, material=material),))
