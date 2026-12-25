@@ -312,7 +312,7 @@ function addFinishPlane(parent: THREE.Group, room: Room, finish: string,
   const surface = floorSurface(finish, declared);
   const plankStyle = plankStyleOrNull(finish, authoredAppearance(finish, materials));
   const marble = !plankStyle && isVeinedMarble(declared);
-  const tileStyle = tileStyleOrNull(declared);
+  const tileStyle = tileStyleOrNull(authoredAppearance(finish, materials));
   const plain = !plankStyle && !tileStyle && !marble;
   const carpet = plain && isCarpetPile(declared);
   const loop = plain && isCarpetRefineStructural(declared);
@@ -378,7 +378,7 @@ export function buildPaneling(parent: THREE.Group, band: Paneling, center: PlanC
     authoredAppearance(band.material_ref, materials));
   const declaredFinish = authoredAppearance(band.material_ref, materials)?.finish;
   const marble = !plankStyle && isVeinedMarble(declaredFinish);
-  const tileStyle = plankStyle || marble ? null : tileStyleOrNull(declaredFinish);
+  const tileStyle = plankStyle || marble ? null : tileStyleOrNull(authoredAppearance(band.material_ref, materials));
   const material = plankStyle
     ? createPlankMaterial(mode, plankStyle, materialColor(band.material_ref, palette, materials),
       undefined, authoredAppearance(band.material_ref, materials))

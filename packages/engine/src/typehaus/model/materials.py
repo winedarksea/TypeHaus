@@ -10,6 +10,7 @@ from typehaus.model.paint import PaintSpec
 from typehaus.model.published_cladding import PublishedCladdingLoad
 from typehaus.model.registry import register_constructor
 from typehaus.model.roofing import ShingleSpec
+from typehaus.model.surface import MasonrySurface, TileSurface
 from typehaus.model.trim_fastening import TrimFastening
 from typehaus.quantities import Length
 
@@ -66,6 +67,8 @@ class Material(HausModel):
     # from substrings in the tag, which cannot tell white brick from red. Recipes are defined
     # once per surface (ui/src/three/materials.ts MASONRY_STYLES, emit/gltf/emitter.py).
     finish: str | None = None
+    # The pattern's own parameters, where the look is a product's (``model/surface.py``).
+    surface: TileSurface | MasonrySurface | None = None
     # A perforated sheet's published holes: their diameter and the open fraction of the face
     # (0..1). Insect-tightness and a vent's net free area read these, never a constant, so a
     # supplier's different sheet regrades without an engine change. None = unstated.

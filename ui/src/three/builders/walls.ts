@@ -121,8 +121,9 @@ export function buildWall(
     // SRW block and on the fireplace brick DO follow a module, declare `silicate-wash-block` /
     // `silicate-wash-brick`, and so go down the masonry path instead.
     const wash = !seam && isMineralWashFinish(appearance?.finish);
-    const masonryStyle = !seam && !wash && isMasonry(ly.material)
-      ? masonryStyleFor(ly.material, appearance?.finish) : null;
+    const masonryStyle = !seam && !wash
+      && (isMasonry(ly.material) || appearance?.surface?.kind === "masonry")
+      ? masonryStyleFor(ly.material, appearance?.finish, appearance?.surface) : null;
     // Wood boards get the same treatment for the same reason: the sauna's basswood T&G liner
     // and the study's walnut wainscot are boards, and a flat fill made a lined room read as
     // tan drywall. `ly.board_run` is derived by the engine from the furring behind the layer

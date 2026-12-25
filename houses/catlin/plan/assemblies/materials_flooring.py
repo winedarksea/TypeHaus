@@ -5,7 +5,7 @@ the slab). The tile mortar beds are design allowances; verify the installed plan
 with the selected tile and setter.
 """
 
-from typehaus import Material, inch
+from typehaus import Material, TileSurface, inch
 
 # The tile baths' base is the painted PVC board (owner 2026-10-29), not a cut-tile base.
 _TOE = ("Floor tile stops 1/4 inch off the wall; the PVC base sits on the tile over the gap, "
@@ -21,6 +21,10 @@ _RUBBER_COVE_4 = inch(4)
 MATERIALS_FLOORING = [
     Material(tag="catlin-plant-vinyl-raised", name="Plant-room sheet vinyl over SurePly",
              hatch="membrane", color="#e2e1e0", finish="tile-gatsby-grid",
+             surface=TileSurface(pattern="grid", size_in=(9, 9), joint_in=0.0625,
+                                 color="#f5f5f5", grout="#b0b1af", roughness=0.4,
+                                 variation="none", joint_roughness=0.4, joint_depth_in=0,
+                                 inlay="gatsby"),
              finish_thickness_in=0.370, floor_waste_fraction=0.12,
              floor_companion_refs=("catlin-plant-sureply",), base_detail="resilient_base",
              base_height=_RUBBER_COVE_4,
@@ -32,6 +36,10 @@ MATERIALS_FLOORING = [
                     'Beauflor Blacktex HD Canvas 109M; Mannington Platinum Tapestry 130451.'),
     Material(tag="catlin-vinyl-gatsby", name="Tarkett First Class Windsor Gatsby sheet vinyl",
              hatch="membrane", color="#e2e1e0", finish="tile-gatsby-grid",
+             surface=TileSurface(pattern="grid", size_in=(9, 9), joint_in=0.0625,
+                                 color="#f5f5f5", grout="#b0b1af", roughness=0.4,
+                                 variation="none", joint_roughness=0.4, joint_depth_in=0,
+                                 inlay="gatsby"),
              finish_thickness_in=0.120, base_detail="resilient_base",
              base_height=_RUBBER_COVE_4,
              base_joint_ref="catlin-base-toe-silicone",
@@ -88,6 +96,9 @@ MATERIALS_FLOORING = [
     Material(tag="catlin-tile-limestone",
              name="Lifeproof Limestone 12x24 matte, Biscuit grout",
              hatch="masonry", color="#cdbea9", finish="tile-limestone-grid",
+             surface=TileSurface(pattern="grid", size_in=(12, 24), joint_in=0.1875, repeat=(5, 2),
+                                 color="#cdbea9", grout="#b4a591", roughness=0.58, clearcoat=0,
+                                 variation="none", photo="lifeproof-limestone"),
              finish_thickness_in=0.75, floor_waste_fraction=0.15,
              base_joint_ref="catlin-base-toe-silicone",
              floor_companion_refs=("catlin-ditra-heat",),
@@ -101,6 +112,9 @@ MATERIALS_FLOORING = [
                     'mortar = 3/4 inch; verify thickness and beds. ' + _LARGE_FORMAT + _TOE),
     Material(tag="catlin-tile-kaleo-brick", name="Kaleo Brick terracotta, cream epoxy grout",
              hatch="masonry", color="#bc7658", finish="tile-kaleo-running-bond",
+             surface=TileSurface(pattern="running-bond", size_in=(14.17, 7.08), joint_in=0.125,
+                                 color="#bb7353", grout="#e8dab4", roughness=0.82,
+                                 variation="terracotta"),
              finish_thickness_in=0.75, floor_waste_fraction=0.15,
              base_joint_ref="catlin-base-toe-silicone",
              floor_companion_refs=("catlin-ditra-xl",), product_ref="PROD-IVY-KALEO-BRICK",
@@ -111,6 +125,9 @@ MATERIALS_FLOORING = [
     Material(tag="catlin-tile-jume-onyx-blue",
              name="Jume Onyx Blue 23.62x47.24 polished, platinum epoxy grout",
              hatch="masonry", color="#7894a9", finish="tile-onyx-jume-blue-grid",
+             surface=TileSurface(pattern="grid", size_in=(23.62, 47.24), joint_in=0.0625,
+                                 color="#7894a9", grout="#c8c9c8", roughness=0.16, variation="none",
+                                 photo="jume-onyx-blue"),
              finish_thickness_in=0.75, floor_waste_fraction=0.20,
              base_joint_ref="catlin-base-toe-silicone",
              floor_companion_refs=("tile-uncoupling-membrane",),

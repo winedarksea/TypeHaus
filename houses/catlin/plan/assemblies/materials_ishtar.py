@@ -3,6 +3,7 @@
 # Split out of plan/assemblies.py verbatim.
 from typehaus import (
     Material,
+    TileSurface,
 )
 
 
@@ -138,6 +139,9 @@ MATERIALS_ISHTAR = [
              name="Solid-surface shower wall panel, Swanstone Modern Subway, White",
              r_per_inch=0.0, density=1700.0, hatch="stone", color="#f4f4f2",
              finish="tile-swanstone-modern-subway", product_ref="PROD-SOLID-SURFACE-SHOWER",
+             surface=TileSurface(pattern="running-bond", size_in=(24, 6), joint_in=0.125,
+                                 color="#f4f4f2", grout="#f4f4f2", roughness=0.35,
+                                 variation="none", joint_roughness=0.45),
              source="RM-M-BATH2 shower surround, owner selection 2026-10-12, style and colour 2026-10-29: Swanstone MSMK-9636-1 Modern Subway (6x24 simulated tile relief) in White (.010), matching the SS-3636 base (plan/products_showering.py); confirm against a physical chip"),
     # WP-M-BATH2-SURR-CAP: a TK-105 strip across the panels' top edge (review I2-002).
     Material(tag="swanstone-trim-strip",

@@ -324,6 +324,7 @@ from typehaus.model.structure import (
     SrwDrainageZone,
     Wedge,
 )
+from typehaus.model.surface import MasonrySurface, TileSurface
 from typehaus.model.suspension import HangingSeatType, SuspensionAnchor
 from typehaus.model.track_lighting import TrackHeadProduct, TrackHeadSpec, TrackLightingSpec
 from typehaus.model.trim import (
@@ -521,6 +522,7 @@ __all__ = [
     "DoorTrim", "DoorUndercut", "StairSkirt", "TrimStandard", "TrimStock", "WindowStool",
     "DrywallStandard", "ShadowGapProfile", "TerminationBead", "PaintSpec", "PaintStandard",
     "RoofingStandard", "ShingleSpec", "Dormer",
+    "TileSurface", "MasonrySurface",
     "HeaderStandard", "SheetLayoutStandard",
     "Room", "Stair", "Roof", "GridAxis", "Annotation", "Fixture", "Furniture", "Appliance",
     "Alarm",

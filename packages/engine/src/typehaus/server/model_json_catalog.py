@@ -166,6 +166,7 @@ def _catalog(model: ResolvedModel, provenance: Provenance | None) -> dict[str, A
              "color": mat.color, "finish": mat.finish, "coating": mat.coating,
              "species": mat.species, "wood_surface": mat.wood_surface,
              "milling_profile": mat.milling_profile,
+             "surface": mat.surface.model_dump(mode="json") if mat.surface else None,
              "panel_face_grade": mat.panel_face_grade, "panel_core": mat.panel_core,
              "panel_veneer_species": mat.panel_veneer_species,
              "panel_nominal_thickness_in": mat.panel_nominal_thickness_in,
