@@ -20,6 +20,7 @@ from typehaus.emit.draw.framing_levels import (
 )
 from typehaus.emit.draw.open_item_checks import size_item
 from typehaus.emit.draw.open_items import OpenItem, open_cell
+from typehaus.emit.draw.place import house_preferences
 from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.structural_words import (
     counted,
@@ -344,12 +345,15 @@ def _ungraded_beams(model: ResolvedModel, marks: dict) -> tuple[list[str], list[
     """Marks of the beams ``structural.floor_beam_span`` cannot grade: no load row, no span."""
     from typehaus.checks.run import build_context_from_model
     from typehaus.checks.structural.floor_beam_span import floor_beam_span
+    from typehaus.resolve.beam_bearings import beam_lines
 
     no_row, no_span = [], []
-    for finding in floor_beam_span(build_context_from_model(model, [])):
-        mark = marks.get(finding.element_tags[0]) if finding.element_tags else None
-        if mark is not None and finding.result is Result.UNKNOWN:
-            (no_span if "give no two supports" in finding.message else no_row).append(mark)
+    ctx = build_context_from_model(model, [], preferences=house_preferences(model))
+    lines = {line.beam.tag: line for line in beam_lines(model.plan, model)}
+    for finding in floor_beam_span(ctx):
+        tag = finding.element_tags[0] if finding.element_tags else None
+        if (mark := marks.get(tag)) is not None and finding.result is Result.UNKNOWN:
+            (no_span if tag in lines and not lines[tag].spans() else no_row).append(mark)
     return sorted(set(no_row)), sorted(set(no_span))
 
 

@@ -37,7 +37,7 @@ from typehaus.emit.draw.foundation_reinforcement import (
 )
 from typehaus.emit.draw.foundation_stone import stone_items
 from typehaus.emit.draw.open_items import OpenItem
-from typehaus.emit.draw.place import by_rule, drawn_place
+from typehaus.emit.draw.place import by_rule, drawn_place, house_preferences
 from typehaus.findings import GATE_OK, Finding, Result, Severity
 from typehaus.model.enums import ControlLayer, LayerFunction
 from typehaus.resolve.assembly_material import (
@@ -78,7 +78,7 @@ def waterproofing_verdict(model: ResolvedModel) -> tuple[set[str] | None, set[st
 
     if model.plan.project.site.grade is None:
         return None, set()
-    ctx = build_context_from_model(model, [])
+    ctx = build_context_from_model(model, [], preferences=house_preferences(model))
     return ({wall.tag for wall in _retaining_walls(ctx)},
             {tag for finding in foundation_waterproofing(ctx)
              if finding.result not in GATE_OK for tag in finding.element_tags})

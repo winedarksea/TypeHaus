@@ -42,7 +42,7 @@ from typehaus.emit.draw.foundation_schedule import (
     under_slab_text,
 )
 from typehaus.emit.draw.open_items import open_cell
-from typehaus.emit.draw.place import by_rule, drawn_place
+from typehaus.emit.draw.place import by_rule, drawn_place, house_preferences
 from typehaus.emit.draw.structural_common import elevation_text
 from typehaus.emit.draw.typography import made_ft_in_m
 from typehaus.resolve.ground_slabs import slabs_on_grade
@@ -137,7 +137,8 @@ def _joint_notes(model: ResolvedModel, marks: FoundationMarks) -> list[str]:
     notes = [f"Control joints in slabs {mark_list(marks.slab[s.tag] for s in slabs)}: contractor's "
              f"layout. Space them no more than {made_ft_in_m(most)} apart in near-square panels, "
              "and start one at each inside corner. Cut one quarter of the slab's depth."]
-    strut = strut_slab(EngineeringContext(plan=model.plan, model=model, preferences=None))
+    strut = strut_slab(EngineeringContext(plan=model.plan, model=model,
+                                          preferences=house_preferences(model)))
     if strut in marks.slab:
         notes.append(f"Slab {marks.slab[strut]} carries the retaining walls' thrust from edge to "
                      "edge. Cut no joint in it deeper than one quarter, and put no full-depth or "
