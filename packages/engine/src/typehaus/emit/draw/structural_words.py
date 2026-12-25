@@ -7,8 +7,12 @@ import re
 from collections.abc import Iterable, Mapping
 from typing import TYPE_CHECKING
 
+from typehaus.emit.draw._shared import masonry_word
 from typehaus.emit.draw.typography import inches_16th
-from typehaus.resolve.assembly_material import structure_is_concrete
+from typehaus.resolve.assembly_material import (
+    assembly_structure_material,
+    structure_is_concrete,
+)
 
 if TYPE_CHECKING:
     from typehaus.resolve.model import ResolvedModel
@@ -60,7 +64,11 @@ def support_words(model: ResolvedModel, tag: str, marks: Mapping[str, str]) -> s
         return marks[tag]
     wall = model.wall(tag)
     if wall is not None:
-        return "Concrete wall" if wall.is_foundation else "Bearing wall"
+        if not wall.is_foundation:
+            return "Bearing wall"
+        body = masonry_word(model.plan,
+                            assembly_structure_material(model.plan, wall.assembly) or "")
+        return f"{(body or 'foundation').capitalize()} wall"
     element = model.plan.by_tag(tag)
     kind = getattr(element, "element_kind", "")
     if kind == "Beam":
