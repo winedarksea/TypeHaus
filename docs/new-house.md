@@ -38,7 +38,9 @@ stated. An advisory is a suggestion. `haus check` exits 0 when nothing fails.
 
 ## 3. Replace the example's facts
 
-The starter stands on a made-up lot in Minneapolis. Change these before you trust a result.
+The starter stands on a made-up lot in Minneapolis. Change these before you trust a result. The empty
+template leaves the lot's facts out, so their checks are UNKNOWN until you state them; its `lat`, `lon`,
+`elevation` and parcel are stand-ins.
 
 In `plan/site.py`:
 
