@@ -53,7 +53,7 @@ from typehaus.resolve.model import ResolvedModel, ResolvedWall
 from typehaus.resolve.roof_geometry import roof_plane_z
 from typehaus.resolve.roof_linings import SLOPED_CEILING_CATEGORY
 from typehaus.resolve.slab_layers import FINISH_CATEGORY as SLAB_FINISH_CATEGORY
-from typehaus.resolve.solid_categories import in_slab_family
+from typehaus.resolve.solid_categories import in_slab_family, solid_category
 
 # ``section.py`` is the name every caller — the CLI, the server, the detail package and the
 # tests — imports a cut from, so the pieces split out of it stay reachable here.
@@ -373,8 +373,8 @@ def _emit_solid_cut(b, model, solid, plane: CutPlane, crop) -> None:
     if element is None or (solid.category in ("window_return", "passage_return")
                            and is_coating(model.plan.library, solid.material)):
         return
-    tub_insulation = solid.category in {"tub_batt", "tub_insulation_return"}
-    layer = ("A-WALL-INSU" if tub_insulation else
+    insulation = solid_category(solid.category).layer_group == "insulation"
+    layer = ("A-WALL-INSU" if insulation else
              "A-WALL-FINI" if solid.category in ("window_return", "passage_return") else
              "S-FRAM" if solid.category in ("sill_plate", "sill_gasket") else
              "A-SLAB" if in_slab_family(solid.category) else "S-FNDN")
@@ -385,7 +385,7 @@ def _emit_solid_cut(b, model, solid, plane: CutPlane, crop) -> None:
                     else None)
         # An unresolved tag stays the pattern, so its fill still prints.
         pattern = library_hatch(model.plan.library, material,
-                                "insulation" if tub_insulation else None) or material
+                                "insulation" if insulation else None) or material
         for profile in slice_part(part, plane):
             band = profile_band(profile)
             if band is None:
