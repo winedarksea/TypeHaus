@@ -169,7 +169,8 @@ def test_neighbouring_connectors_need_their_heel_spacing() -> None:
 
 
 def test_an_unread_centre_post_is_a_missing_row_not_a_number() -> None:
-    from typehaus.engineering.lateral_band_slats import SlatBand, _centre_post
+    from typehaus.engineering.lateral_band_geometry import SlatBand
+    from typehaus.engineering.lateral_band_slats import _centre_post
     from typehaus.resolve.slat_braces import slat_layout
 
     el = _band(centre_post="4x4")
@@ -366,7 +367,8 @@ def test_type_one_capacity_is_a_joint_rating_and_preserves_type_two() -> None:
 
 
 def test_chord_push_uses_its_landing_and_empty_centre_has_zero_demand() -> None:
-    from typehaus.engineering.lateral_band_slats import SlatBand, _centre_post
+    from typehaus.engineering.lateral_band_geometry import SlatBand
+    from typehaus.engineering.lateral_band_slats import _centre_post
     from typehaus.resolve.slat_braces import slat_layout
 
     element = _single_band()
@@ -472,7 +474,8 @@ def test_corner_band_grades_as_an_interpolated_open_knee() -> None:
     and the compression brace's contact on the centre post."""
     from types import SimpleNamespace
 
-    from typehaus.engineering.lateral_band_slats import SlatBand, slat_rows
+    from typehaus.engineering.lateral_band_geometry import SlatBand
+    from typehaus.engineering.lateral_band_slats import slat_rows
     from typehaus.resolve.slat_braces import slat_layout
 
     element = _corner_band()

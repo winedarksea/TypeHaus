@@ -244,7 +244,7 @@ def line_force_lb(torsion: Torsion | None, tag: str, fallback: float) -> float:
 def column_forces_lb(ctx: Any, roof: Any, cases: list[FrameCase]) -> dict[str, dict[str, float]]:
     """``axis -> column tag -> lb`` at the roof plane: direct share plus torsional increment.
 
-    The ONE column force ``roof_moment``, ``lateral_system.column_head_reactions`` and the
+    The ONE column force ``roof_moment``, ``diaphragm_shares.column_head_reactions`` and the
     collector rows all read. A case whose torsion cannot be built keeps its ``k/Σk`` share.
     """
     out: dict[str, dict[str, float]] = {}

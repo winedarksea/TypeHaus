@@ -635,7 +635,7 @@ _veneer_beam_bottom = inch(-120.1875)
 # ** ONE STRUCT FOR ALL SIX COURT COLUMNS, AND THE CAGE IS A PART. ** The same four bars and
 # #3 ties @ 10" the string states. Both spellings are kept: the string prints on the drawing
 # and holds the prose the struct cannot (the coating ladder), the struct is what
-# `deck_post.cage_for` grades and what `takeoff/reinforcement.py` bills, and
+# `column_cage.cage_for` grades and what `takeoff/reinforcement.py` bills, and
 # `integrity.reinforcement_spec_agrees` raises an ERROR if they drift apart. A COUNT and not
 # a spacing, because ACI 318-19 §10.6.1.1 bounds a column's steel by 0.01Ag and §10.7.3.1(b)
 # sets its floor at four bars within circular ties, and neither question can be asked of a

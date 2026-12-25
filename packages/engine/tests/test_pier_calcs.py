@@ -603,7 +603,7 @@ def test_a_moment_column_cage_under_the_full_one_percent_is_over(piers) -> None:
 ])
 def test_parse_cage(spec, expected) -> None:
     """A count and a spacing are different specs, and only one of them is a column's."""
-    from typehaus.engineering.deck_post import parse_cage
+    from typehaus.engineering.column_cage import parse_cage
 
     cage = parse_cage(spec)
     if expected is None:
@@ -657,8 +657,8 @@ def test_the_deck_tributary_rule_is_single_sourced(catlin_model, catlin_plan) ->
 
     # post_bearing's beam load is the same strip at 50 psf; BR1 sits 7.333' behind BF1,
     # which is 0.667' in from the front of the 9.667' beam (analytical_model_basis §3c).
-    from typehaus.engineering.glulam_beam import DECK_TOTAL_LOAD_PSF
     from typehaus.engineering.post_bearing import _reaction_lb
+    from typehaus.loads import DECK_TOTAL_LOAD_PSF
 
     ectx = EngineeringContext(plan=catlin_plan, model=catlin_model)
     reaction, beams = _reaction_lb(ectx, catlin_plan.by_tag("PT-SG-BR1"))
@@ -840,7 +840,7 @@ def test_the_corner_column_is_graded_in_bending_and_it_checks_out(tag, results) 
     # factored Pu — two bases inside one P-M point. The guard's SERVICE 200 lb now takes
     # ASCE 7-16 §2.3.1's 1.6L and wind goes from 0.6W back to 1.0W. Nothing about the
     # structure moved and no column is re-sized: a sixth of phi*Mn is still a section
-    # nowhere near spent. See deck_post.STRENGTH_FROM_ASD_WIND.
+    # nowhere near spent. See deck_post_basis.STRENGTH_FROM_ASD_WIND.
     # 0.16 -> 0.17 on 2026-09-23: the guard's lever gained the 13 3/8" of deck (note §16).
     assert guard.demand / guard.capacity == pytest.approx(0.17, abs=0.01)
     assert guard.demand == pytest.approx(
@@ -866,7 +866,7 @@ def test_the_cantilever_uses_k_2_1_and_the_sway_threshold(tag, results) -> None:
     (Table R6.2.5, fixed base / free top, not the ideal 2.0) and the threshold is the SWAY
     limit of 22.
     """
-    from typehaus.engineering.deck_post import CANTILEVER_EFFECTIVE_LENGTH_FACTOR
+    from typehaus.engineering.round_column_flexure import CANTILEVER_EFFECTIVE_LENGTH_FACTOR
 
     assert CANTILEVER_EFFECTIVE_LENGTH_FACTOR == 2.1
     citation = next(s for s in results[f"deck_post/{tag}"].limit_states

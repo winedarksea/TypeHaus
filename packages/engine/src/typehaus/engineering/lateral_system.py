@@ -28,6 +28,9 @@ concrete anchorage is named and not claimed. Both are in the notes rather than i
 ``missing`` on purpose: an INCOMPLETE record would say the calculation could not run, and it
 ran — these are two states it does not reach, which is a different sentence.
 
+Reads ``deck_tie``'s records, one way (``diaphragm_walls``): what the landing's ties deliver
+into a receiving wall.
+
 **Oracle.** ``houses/catlin/notes/entry_column_base_fixity.md`` §7, hand-worked in a
 separate pass; ``tests/test_lateral_system_calcs.py`` reproduces it.
 """
@@ -42,6 +45,7 @@ from typehaus.engineering.diaphragm_basis import (
     chord_force_lb,
 )
 from typehaus.engineering.diaphragm_delivery import delivery_rows
+from typehaus.engineering.diaphragm_shares import _declared, panel_forces
 from typehaus.engineering.frame_cases import FrameCase
 from typehaus.engineering.item import (
     EngineeringRecord,
@@ -57,7 +61,7 @@ from typehaus.engineering.lateral_collectors import collector_rows, torsion_rows
 from typehaus.engineering.lateral_lines import panel_geometry_ft
 from typehaus.engineering.lateral_sheet import LABELS, NOT_COVERED, figure
 from typehaus.engineering.registry import calc, keys, oracled_by
-from typehaus.engineering.roof_lateral import panel_forces, roof_winds
+from typehaus.engineering.roof_lateral import roof_winds
 from typehaus.engineering.roof_moment import frame_cases_of
 from typehaus.engineering.torsion import Torsion, torsion_for
 
@@ -107,20 +111,6 @@ oracled_by(
 
 
 declare_sheet(KIND, not_covered=NOT_COVERED, labels=LABELS, figure=figure)
-
-
-def _declared(ctx: EngineeringContext) -> list[str]:
-    """Roof tags carrying a ``DiaphragmSpec`` — the ones that made the claim."""
-    from typehaus.model.spatial import Roof
-
-    roofs = [e for e in ctx.plan.all_elements()
-             if isinstance(e, Roof) and e.diaphragm is not None]
-    # A roof that only RECEIVES a neighbour's delivery is graded on the delivering roof's
-    # item — one design, one seal — and has no item of its own unless it delivers too.
-    receivers = {r.diaphragm.delivers_to.roof for r in roofs
-                 if r.diaphragm.delivers_to is not None}
-    return sorted(r.tag for r in roofs
-                  if r.tag not in receivers or r.diaphragm.delivers_to is not None)
 
 
 @keys(KIND)
@@ -381,24 +371,6 @@ def _panel(ctx: EngineeringContext, roof_tag: str, wall_tag: str,
     anchorage(ctx, wall, tension, worst, states, notes, missing, inputs)
 
 
-def column_head_reactions(ctx: EngineeringContext) -> dict[str, dict[str, float]]:
-    """``column tag -> {axis: ASD lb}`` — the diaphragm's share delivered to each column head.
-
-    The prop reaction ``column_head_joint`` grades the head connector against, exported
-    rather than back-solved (the ``frame_cases.BaseCase.shear`` doctrine). It is the column's
-    torsion-corrected share of the deck's shear (``FrameCase.column_forces_lb``), the same
-    number ``roof_moment`` puts at the roof plane; netting off the column's own drag reaction
-    would reduce it, and is not done. 
-    """
-    out: dict[str, dict[str, float]] = {}
-    for roof_tag in _declared(ctx):
-        for case in frame_cases_of(ctx, roof_tag):
-            for column, force in case.column_forces_lb.items():
-                here = out.setdefault(column, {})
-                here[case.axis] = max(here.get(case.axis, 0.0), force)
-    return out
-
-
 def _tags(tag: str, cases: list[FrameCase], forces: dict[str, dict[str, float]],
           extra: list[str]) -> tuple[str, ...]:
     panels = {t for here in forces.values() for t in here}
@@ -430,7 +402,7 @@ def _panel_boundary(ctx: EngineeringContext, roof_tag: str, wall_tag: str,
                     forces: dict[str, dict[str, float]], spec: object,
                     states: list[LimitState]) -> None:
     """The deck along a panel's line, at the envelope share (canopy note §4d)."""
-    from typehaus.engineering.lateral_band import collector_on
+    from typehaus.engineering.lateral_band_geometry import collector_on
     from typehaus.engineering.lateral_lines import _ends_ft, panel_geometry_ft
 
     wall = ctx.plan.by_tag(wall_tag)

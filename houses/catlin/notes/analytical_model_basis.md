@@ -29,7 +29,7 @@ solves to the numbers the calc sheets already carry.
 | PT-SG-BF2, BR2, COL, FCOL and every wood post on a base | **PINNED** — translations, plus twist about the post's own axis and roll about the plan axis of the beam it carries | A post base connector transfers shear and uplift and no moment; in-plane bending stays free, which is what makes it a pin. The twist and roll restraints stand in for the deck plane, which braces these columns and is carried in the graph as a line load rather than as members. Stated in the model's `assumptions`; the reaction moment about the braced axis comes back ~0 under gravity, which is the check on the claim. |
 | A beam end on a wall (BM-SG-BK*, FR* on W-SG-E1/W1) or on a beam seat | **PINNED** for bending, **held against roll** about the beam's axis | The beam sits on a plate; it can rotate in bending and cannot roll. Without the roll restraint a moment-released beam between two pins is a mechanism. |
 | A beam bearing on a post top | end released for bending | The beam bears on the post; the post top node sits ON the beam centreline (rigid-link convention, half a depth of eccentricity not modelled). |
-| The landing's deck ties (`deck_tie/FS-BW-FLOOR`), added 2026-09-21 | **DX + DY springs**, 190,919 lb/in each, nothing vertical, on a node split into the tied member: `BM-BW-FC`/`-FE` at their stem joints; the screen's `W-G-W` joint on `BM-BW-SCSILL`'s north end, the sill the screen stands on | Read off `deck_tie_basis.wall_ties` — the one derivation that also makes the four landing piers lean. Stiffness: NDS 2018 §11.3.6 load/slip `γ = 270,000 D^1.5` for a 1/2" dowel wood-to-metal, x 2 bolts. EQUAL at every joint, which is the claim `deck_tie` distributes by. Vertical free: the tie block stands 1/4" off the stem. |
+| The landing's deck ties (`deck_tie/FS-BW-FLOOR`), added 2026-09-21 | **DX + DY springs**, 190,919 lb/in each, nothing vertical, on a node split into the tied member: `BM-BW-FC`/`-FE` at their stem joints; the screen's `W-G-W` joint on `BM-BW-SCSILL`'s north end, the sill the screen stands on | Read off `deck_bracing.wall_ties` — the one derivation that also makes the four landing piers lean. Stiffness: NDS 2018 §11.3.6 load/slip `γ = 270,000 D^1.5` for a 1/2" dowel wood-to-metal, x 2 bolts. EQUAL at every joint, which is the claim `deck_tie` distributes by. Vertical free: the tie block stands 1/4" off the stem. |
 
 ## 2. Load cases — what each carries, and where the number comes from
 
@@ -266,7 +266,7 @@ the seat beams' (0.62–0.66) that feed it, which is the bound a hand reading ca
 ## Addendum 2026-10-13 — the stem ties retired; two joints, four springs (§1, §3e)
 
 The garage's interior landing went (the service door swings out), and `BM-BW-FC` and the stem
-tie with it. `deck_tie_basis.wall_ties` now returns two joints, so the graph carries **four**
+tie with it. `deck_bracing.wall_ties` now returns two joints, so the graph carries **four**
 springs, 190,919 lb/in each, at `N-BM-BW-FE:tie:W-G-S` (on FE's axis at its tip, y 43.146)
 and the sill's north end as before. Line 1 is now two **HL43HDG** with one 3/4" bolt per leg;
 at D = 3/4" `γ = 270,000 × 0.75^1.5 = 175,370 lb/in` per bolt, 1.84 times the 1/2" figure.

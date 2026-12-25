@@ -103,7 +103,7 @@ def test_the_wall_top_spring_reproduces_section_4() -> None:
 
 def test_the_rigid_bound_is_deck_posts_own_magnifier(ectx) -> None:
     """R → ∞ must return deck_post's δ, or this record is not citing deck_post's bound."""
-    from typehaus.engineering.deck_post import _sway_magnifier
+    from typehaus.engineering.round_column_flexure import _sway_magnifier
 
     for tag in _WORKED:
         pier, column, _points_ = _points(ectx, tag)

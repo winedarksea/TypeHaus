@@ -98,7 +98,7 @@ def _bearings(ctx: Any, beam: Any) -> tuple[float, float, float, float] | None:
 def glulam(ctx: Any, roof: Any, beam: Any, tributary_ft2: float,
            length_ft: float) -> EngineeringRecord:
     from typehaus.engineering.overhang_beam import envelope
-    from typehaus.engineering.roof_beam import BASIS, BASIS_VERSION, _design_load_psf
+    from typehaus.engineering.roof_beam_basis import BASIS, BASIS_VERSION, _design_load_psf
 
     width_in, depth_in = glulam_section(beam)  # type: ignore[misc]
     bearings = _bearings(ctx, beam)

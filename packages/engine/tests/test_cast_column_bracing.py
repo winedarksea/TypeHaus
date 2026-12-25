@@ -7,8 +7,8 @@ import pytest
 from _cast_deck_plan import cast_deck, column, context, guard, wall_ties
 
 from typehaus.engineering.balcony_wind import guard_band
+from typehaus.engineering.deck_bracing import deck_wind
 from typehaus.engineering.deck_edge import guards_on
-from typehaus.engineering.deck_tie_basis import deck_wind
 from typehaus.engineering.item import Status
 from typehaus.model import DeckLayer, FloorSystem, JoistSpec, Node, Wall, ft, inch, pt
 

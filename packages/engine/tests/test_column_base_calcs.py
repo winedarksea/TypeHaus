@@ -414,7 +414,7 @@ def test_no_verdict_flips_across_the_wider_pivot_band(tag) -> None:
 def test_the_pad_credit_is_refused_without_the_dowel_anchorage(catlin_cast_ctx, monkeypatch) -> None:
     """§6g: the pad is part of the pole only because the dowels develop in it. Over or
     ungraded, the credit is refused and the shaft is graded alone — never silently kept."""
-    from typehaus.engineering import deck_post
+    from typehaus.engineering import deck_post_basis
     from typehaus.engineering.column_base import _pad_of, _pole
     from typehaus.engineering.item import LimitState
     from typehaus.engineering.pier_basis import cast_piers
@@ -423,14 +423,14 @@ def test_the_pad_credit_is_refused_without_the_dowel_anchorage(catlin_cast_ctx, 
     pad = _pad_of(catlin_cast_ctx, pier)
     assert _pole(catlin_cast_ctx, pier, pad, 1.0).credited
 
-    monkeypatch.setattr(deck_post, "_dowel_anchorage", lambda *_a: LimitState(
+    monkeypatch.setattr(deck_post_basis, "_dowel_anchorage", lambda *_a: LimitState(
         "dowel anchorage into the base", 10.0, 8.0, "in", "stub"))
     refused = _pole(catlin_cast_ctx, pier, pad, 1.0)
     assert not refused.credited and "do not develop" in (refused.refusal or "")
     assert refused.needs(200.0, 4.54, _S1_PSF_PER_FT) == (
         required_embedment_ft(200.0, 4.54, 1.0, _S1_PSF_PER_FT),) * 2
 
-    monkeypatch.setattr(deck_post, "_dowel_anchorage", lambda *_a: None)
+    monkeypatch.setattr(deck_post_basis, "_dowel_anchorage", lambda *_a: None)
     assert "no dowel anchorage" in (_pole(catlin_cast_ctx, pier, pad, 1.0).refusal or "")
 
 

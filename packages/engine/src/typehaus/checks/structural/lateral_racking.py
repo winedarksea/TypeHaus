@@ -602,11 +602,11 @@ def _bears_on_a_wall(ctx: CheckContext, deck) -> bool:
     has nothing to add to it. Cheap and structural: a beam whose ``bearing_refs`` names a
     ``Wall`` is hung into masonry or concrete, which is a fixed support in both directions.
 
-    A deck TIED to a concrete wall is braced by it the same way; ``deck_tie_basis.wall_ties``
+    A deck TIED to a concrete wall is braced by it the same way; ``deck_bracing.wall_ties``
     is the one derivation ``pier_basis`` also reads, and ``structural.deck_tie`` grades it.
     """
     from typehaus.checks.structural._engineering import engineering_context
-    from typehaus.engineering.deck_tie_basis import wall_ties
+    from typehaus.engineering.deck_bracing import wall_ties
     from typehaus.model.elements import Wall
     from typehaus.model.structure import Beam
 

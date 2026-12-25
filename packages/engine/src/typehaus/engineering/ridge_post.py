@@ -13,6 +13,8 @@ stock reads anywhere from SPF's to DF-L's Fc, and that spread decides this check
 half plan depth to the eave tails (:func:`ridge_tributary_ft`), times half of each beam's
 post-to-post span, plus the post's own weight. One roof, one ridge load.
 
+Reads ``wood_roof_post``'s key list, one way: a post graded there is not graded twice.
+
 Oracle: ``houses/starter/notes/cape_basis.md`` §3; ``tests/test_ridge_post_calcs.py``.
 """
 

@@ -141,7 +141,7 @@ class BarSpec(HausModel):
     zone: Length | None = None
     #: Dowels only: the straight length cast into the pour BELOW the joint. ``None`` means
     #: the drawing does not say, and a column on a wall then cannot grade its development
-    #: (``deck_post._dowel_anchorage``) — a pad or footing is bounded by its own depth.
+    #: (``deck_post_basis._dowel_anchorage``) — a pad or footing is bounded by its own depth.
     embedment: Length | None = None
     #: Dowels only: how far the bar projects PAST the joint into the pour above, where it
     #: laps the row it carries. ``None`` means the drawing does not say, and the class B lap

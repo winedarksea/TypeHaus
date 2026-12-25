@@ -279,7 +279,7 @@ def test_a_bearing_inset_does_not_move_the_post(monkeypatch) -> None:
     takes P / 2. Read at the inset overhang, the first post took 0.375 P."""
     from types import SimpleNamespace as NS
 
-    from typehaus.engineering import roof_beam, roof_beam_glulam
+    from typehaus.engineering import roof_beam_basis, roof_beam_glulam
     from typehaus.quantities import ft
 
     def at(y):
@@ -288,7 +288,7 @@ def test_a_bearing_inset_does_not_move_the_post(monkeypatch) -> None:
     plan = {"S": at(0.0), "N": at(12.0), "P1": at(2.0), "P2": at(10.0)}
     seen = []
     placed = roof_beam_glulam._placed_post_reactions
-    monkeypatch.setattr(roof_beam, "_design_load_psf", lambda _c: (50.0, 10.0))
+    monkeypatch.setattr(roof_beam_basis, "_design_load_psf", lambda _c: (50.0, 10.0))
     monkeypatch.setattr(roof_beam_glulam, "beam_bearing", lambda *_a: (1.5, 5.5))
     monkeypatch.setattr(roof_beam_glulam, "truss_seats",
                         lambda *_a: [NS(station_ft=6.0, reaction_lb=1_000.0)])

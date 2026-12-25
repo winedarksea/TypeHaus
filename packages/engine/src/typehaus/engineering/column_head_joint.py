@@ -40,7 +40,7 @@ from typehaus.engineering.column_head_geometry import (
     relative_in,
     seat_centroid,
 )
-from typehaus.engineering.column_head_uplift import UpliftBuild
+from typehaus.engineering.column_head_uplift import _net_uplift_build
 from typehaus.engineering.context import EngineeringContext
 from typehaus.engineering.item import (
     EngineeringRecord,
@@ -114,7 +114,7 @@ def enumerate_heads(ctx: EngineeringContext) -> list[str]:
 
 @calc(KIND)
 def compute(ctx: EngineeringContext) -> list[EngineeringRecord]:
-    from typehaus.engineering.lateral_system import column_head_reactions
+    from typehaus.engineering.diaphragm_shares import column_head_reactions
     from typehaus.engineering.pier_basis import cast_piers
 
     piers = [pier for pier in cast_piers(ctx)
@@ -125,11 +125,8 @@ def compute(ctx: EngineeringContext) -> list[EngineeringRecord]:
 
 def _one(ctx: EngineeringContext, pier: Any, frame_forces: dict[str, float] | None
          ) -> EngineeringRecord:
-    from typehaus.engineering.deck_post import (
-        CANTILEVER_EFFECTIVE_LENGTH_FACTOR,
-        GUARD_LOAD_FACTOR,
-        STRENGTH_FROM_ASD_WIND,
-    )
+    from typehaus.engineering.deck_post_basis import GUARD_LOAD_FACTOR, STRENGTH_FROM_ASD_WIND
+    from typehaus.engineering.round_column_flexure import CANTILEVER_EFFECTIVE_LENGTH_FACTOR
 
     post = ctx.plan.by_tag(pier.tag)
     connector = getattr(post, "head_connector", None)
@@ -300,44 +297,10 @@ def _credit(connector: Any) -> str:
     return f"not raised for {connector.tie_count} parts"
 
 
-def _net_uplift(ctx: EngineeringContext, pier: Any, notes: list[str]) -> float | None:
-    """0.6D + 0.6W on the roof this column carries, ASD lb up; ``None`` with no roof. The
-    lateral kinds read this number; the sheet's build-up is :func:`_net_uplift_build`."""
-    built = _net_uplift_build(ctx, pier, notes)
-    return None if built is None else built[0]
-
-
-def _net_uplift_build(ctx: EngineeringContext, pier: Any, notes: list[str]
-                      ) -> tuple[float, UpliftBuild] | None:
-    """:func:`_net_uplift` with the surrogate's own numbers, for the sheet."""
-    from typehaus.engineering.column_head_uplift import roof_q_h, sealed_deck_uplift
-    from typehaus.engineering.pier_basis import design_roof_dead_psf
-    from typehaus.wind_tables import (
-        GUST_EFFECT_RIGID,
-        MAX_VERIFIED_CASE_AB,
-        asd_solid_band_psf,
-    )
-
-    if pier.roof_tributary_ft2 <= 0.0:
-        return sealed_deck_uplift(ctx, pier, notes)
-    q_h = roof_q_h(ctx, pier.tag)
-    if q_h is None:
-        return None
-    up = asd_solid_band_psf(q_h)
-    roof_dead = design_roof_dead_psf(ctx)
-    notes.append(
-        f"UPLIFT is the roof_moment surrogate spent on plan area: 0.6 x {q_h:.3f} x "
-        f"{GUST_EFFECT_RIGID} x {MAX_VERIFIED_CASE_AB} = {up:.3f} psf, a bound on any "
-        f"published free-roof C_N, less 0.6 x {roof_dead:g} psf of roof dead.")
-    net = (up - 0.6 * roof_dead) * pier.roof_tributary_ft2
-    return net, UpliftBuild("roof", "the roof's ridge", q_h, up, roof_dead,
-                            pier.roof_tributary_ft2, net)
-
-
 def _shear_state(pier: Any, fc: float, wind: float, guard: float, states: list[LimitState],
                  missing: list[str], inputs: list[Quantity], wind_factor: float,
                  guard_factor: float) -> None:
-    from typehaus.engineering.deck_post import cage_for
+    from typehaus.engineering.column_cage import cage_for
     from typehaus.engineering.retaining_basis import _BAR, REINFORCEMENT_FY_PSI
 
     base_wind = wind

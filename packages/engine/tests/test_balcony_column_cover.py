@@ -29,14 +29,14 @@ _JOINT = ((2.0, 13_128.0, 38_943.0, 9_162.0), (2.5, 13_602.0, 41_363.0, 9_774.0)
 
 @pytest.fixture(scope="module")
 def corner(catlin_plan, catlin_model_ro):
-    from typehaus.engineering import deck_post
+    from typehaus.engineering.column_cage import cage_for
     from typehaus.engineering.context import EngineeringContext
     from typehaus.engineering.pier_basis import cast_piers
 
     model = catlin_model_ro
     ctx = EngineeringContext(plan=catlin_plan, model=model, soil_class="GM")
     pier = next(p for p in cast_piers(ctx) if p.tag == "PT-SG-BF1")
-    return pier, deck_post.cage_for(pier)
+    return pier, cage_for(pier)
 
 
 def test_the_built_cover_is_two_inches(corner) -> None:
@@ -46,7 +46,7 @@ def test_the_built_cover_is_two_inches(corner) -> None:
 
 @pytest.mark.parametrize("cover,c,phi,phi_mn", _AT_PU)
 def test_the_pm_point_reproduces_the_hand_pass(corner, cover, c, phi, phi_mn) -> None:
-    from typehaus.engineering.deck_post import _pm_point
+    from typehaus.engineering.round_column_flexure import _pm_point
 
     pier, cage = corner
     got_mn, got_phi, got_c = _pm_point(pier, cage, cover, pier.factored_lb)

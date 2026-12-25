@@ -26,6 +26,8 @@ Absent → ``n_h = 2 S1 / δ_ref`` (IBC §1806.3.4 pairs twice the tabular later
 the motion at grade) and ``k_v = q_a / δ_ref``, run at both ends
 of ``soil.MOTION_AT_ALLOWABLE_BAND_IN``; the verdict publishes only where both agree.
 
+Reads ``column_base``'s key list, one way: the pad-borne columns graded here are that set.
+
 **Oracle.** ``houses/catlin/notes/column_base_rotation.md``, hand-worked in a separate pass;
 ``tests/test_base_rotation_calcs.py`` reproduces it.
 """

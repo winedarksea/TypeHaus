@@ -127,7 +127,7 @@ def _plate_load(ctx: EngineeringContext, case: _Case, header: Any, base_ft: floa
     chord, as a point load at the plate. Taken on the full solid face (the slats are ~50%
     open, so this is the conservative end).
     """
-    from typehaus.engineering.lateral_band import _beam_z_ft
+    from typehaus.engineering.lateral_band_geometry import _beam_z_ft
     from typehaus.engineering.lateral_lines import panel_chords_ft
 
     wall = case.wall
@@ -149,7 +149,7 @@ def _plate_load(ctx: EngineeringContext, case: _Case, header: Any, base_ft: floa
 def _one(ctx: EngineeringContext, case: _Case) -> EngineeringRecord:
     from typehaus.engineering.holdown_anchor import anchor_inputs, round_pier_anchor
     from typehaus.engineering.holdown_anchor import states as anchor_states
-    from typehaus.engineering.lateral_band_slats import band_for_wall
+    from typehaus.engineering.lateral_band_geometry import band_for_wall
     from typehaus.engineering.lateral_lines import panel_chords_ft, panel_runs_along
     from typehaus.engineering.pier_basis import (
         design_roof_dead_psf,

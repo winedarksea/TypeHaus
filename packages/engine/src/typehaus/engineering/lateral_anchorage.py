@@ -21,7 +21,7 @@ def anchorage(ctx: EngineeringContext, wall: object, tension_lb: float, shear_lb
     pier under it raises no row, because there is then no concrete to design, and a hold-down
     with no ``holdown_anchor`` stated is missing one.
     """
-    from typehaus.engineering.column_head_joint import _net_uplift
+    from typehaus.engineering.column_head_uplift import _net_uplift
     from typehaus.engineering.holdown_anchor import anchor_inputs, round_pier_anchor
     from typehaus.engineering.holdown_anchor import states as anchor_states
     from typehaus.engineering.pier_basis import cast_piers

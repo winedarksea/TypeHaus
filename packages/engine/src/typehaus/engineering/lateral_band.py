@@ -29,11 +29,16 @@ from typing import Any
 from typehaus.engineering import lateral_band_working as BW
 from typehaus.engineering.canopy_service import DRY_UNDER_ROOFING
 from typehaus.engineering.item import LimitState, Quantity
+from typehaus.engineering.lateral_band_geometry import (
+    _ON_LINE_FT,
+    _beam_z_ft,
+    _line,
+    _offset_and_station,
+    collector_on,
+)
 from typehaus.engineering.nds import fc_perp_of
 
 _M_PER_FT = 0.3048
-#: How far off the wall's line a strap or a collector may stand and still be ON it, ft.
-_ON_LINE_FT = 0.5
 #: A band shorter than this is a plate joint, not a band, ft.
 _GAP_FT = 1.0 / 12.0
 
@@ -43,40 +48,6 @@ class BandResult:
     """What the band rows found. ``handled`` means the hold-down was graded here."""
 
     handled: bool = False
-
-
-def _line(ctx: Any, wall: Any) -> tuple[tuple[float, float], tuple[float, float]] | None:
-    from typehaus.engineering.lateral_lines import _ends_ft
-
-    return _ends_ft(ctx, wall)
-
-
-def _offset_and_station(line, x: float, y: float) -> tuple[float, float]:
-    (x0, y0), (x1, y1) = line
-    length = math.hypot(x1 - x0, y1 - y0)
-    ux, uy = (x1 - x0) / length, (y1 - y0) / length
-    return abs((x - x0) * uy - (y - y0) * ux), (x - x0) * ux + (y - y0) * uy
-
-
-def collector_on(ctx: Any, spec: Any, line) -> Any | None:
-    """The DiaphragmSpec collector beam running along the wall's line, or ``None``."""
-    for tag in getattr(spec, "collector_refs", ()) or ():
-        beam = ctx.plan.by_tag(tag)
-        ends = [ctx.plan.by_tag(getattr(beam, n, "") or "") for n in ("start_node", "end_node")]
-        if beam is None or any(getattr(e, "position", None) is None for e in ends):
-            continue
-        offsets = [_offset_and_station(line, *(c / _M_PER_FT for c in e.position.xy_m))[0]
-                   for e in ends]
-        if max(offsets) <= _ON_LINE_FT:
-            return beam
-    return None
-
-
-def _beam_z_ft(beam: Any) -> tuple[float, float]:
-    from typehaus.resolve.framing.profiles import cross_section
-
-    top = float(beam.top_elevation.inches) / 12.0
-    return top - (cross_section(beam.size).depth_m or 0.0) / _M_PER_FT, top
 
 
 def band_rows(ctx: Any, roof_tag: str, wall: Any, spec: Any, shear_lb: float,
@@ -106,7 +77,8 @@ def band_rows(ctx: Any, roof_tag: str, wall: Any, spec: Any, shear_lb: float,
                 and z[1] >= soffit_ft:
             straps.append((el, a[1], b[1]))
     if not straps:
-        from typehaus.engineering.lateral_band_slats import slat_band_on, slat_rows
+        from typehaus.engineering.lateral_band_geometry import slat_band_on
+        from typehaus.engineering.lateral_band_slats import slat_rows
 
         band = slat_band_on(ctx, wall, line, panel_top_ft, soffit_ft, shear_lb)
         if band is not None:
@@ -189,7 +161,7 @@ def _strapped_out(ctx, wall, notes) -> bool:
     """A tension strap at the panel's top, along its line, into another wall: the shear
     leaves there and never reaches the chords' bases (G5, 2026-11-23). It is graded as a
     tie joint of the deck the panel stands on (``deck_tie``), with the panel's share in it."""
-    from typehaus.engineering.deck_tie import TENSION_TIE_ROLES
+    from typehaus.engineering.deck_bracing import TENSION_TIE_ROLES
     from typehaus.hardware.catalog import hardware_by_model
     from typehaus.model.elements import Wall
 
@@ -310,7 +282,7 @@ def _collector_clips(ctx, roof_tag, collector, shear_lb, states, missing, inputs
 
 def _holdown_rows(ctx, wall, spec, shear_lb, top_ft, states, notes, missing, inputs) -> bool:
     """Overturning over the FULL height — collector top to the chord bases — on the base."""
-    from typehaus.engineering.column_head_joint import _net_uplift
+    from typehaus.engineering.column_head_uplift import _net_uplift
     from typehaus.engineering.lateral_lines import panel_chords_ft
     from typehaus.engineering.pier_basis import cast_piers
     from typehaus.hardware.catalog import allowable_for_model, hardware_by_model

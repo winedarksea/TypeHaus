@@ -194,7 +194,7 @@ def _reaction_lb(ctx: EngineeringContext, post: Any) -> tuple[float | None, tupl
     cannot size, and it makes the record INCOMPLETE rather than quietly under-reporting.
     """
     from typehaus.engineering.deck_tributary import beam_tributary_ft
-    from typehaus.engineering.glulam_beam import DECK_TOTAL_LOAD_PSF
+    from typehaus.loads import DECK_TOTAL_LOAD_PSF
     from typehaus.model.floors import FloorSystem
     from typehaus.model.structure import Beam
 

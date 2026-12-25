@@ -10,7 +10,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from typehaus.engineering.context import EngineeringContext
-from typehaus.engineering.deck_tie_basis import Load, TieJoint
+from typehaus.engineering.deck_bracing import TieJoint
+from typehaus.engineering.deck_tie_basis import Load
 from typehaus.engineering.item import (
     EngineeringRecord,
     Figure,

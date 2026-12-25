@@ -44,7 +44,7 @@ def column_surcharges(ctx: EngineeringContext, walls: Iterable) -> dict[str, Sur
     The axial load, shear and moment are smeared over the wall's run for the rigid body's
     rows; the STEM takes the shear and moment over the columns' 45 degree spreads only.
     """
-    from typehaus.engineering.column_support import _shear_asd_lb
+    from typehaus.engineering.column_support_stem import _shear_asd_lb
     from typehaus.engineering.pier_basis import cast_piers
     from typehaus.model.structure import FoundationWall
 

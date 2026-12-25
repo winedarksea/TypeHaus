@@ -62,11 +62,7 @@ BASIS_VERSION = "5"
 
 #: IRC R507.1 / Table R301.5 — 40 psf live plus 10 psf dead, re-exported from
 #: ``typehaus/loads.py``. One definition since 2026-09-18; there were three.
-from typehaus.loads import (  # noqa: E402,F401  (DECK_TOTAL_LOAD_PSF is a re-export)
-    DECK_DEAD_LOAD_PSF,
-    DECK_LIVE_LOAD_PSF,
-    DECK_TOTAL_LOAD_PSF,
-)
+from typehaus.loads import DECK_DEAD_LOAD_PSF, DECK_LIVE_LOAD_PSF  # noqa: E402
 
 #: AWC NDS Table 2.3.2 — the load duration factor for occupancy live load on a floor or
 #: deck. Not 1.15 (snow) and emphatically not 1.6 (wind): a deck's governing case is people.

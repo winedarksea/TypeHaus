@@ -1017,7 +1017,7 @@ conservative bound; that axial pair is not graded (a few hundred pounds against 
 
 The joint's demand is the force the beam hands the head. Deck columns: the per-column storey
 shear, or IRC R301.5's 200 lb guard. Canopy columns: each column's share of the diaphragm's
-shear (`lateral_system.column_head_reactions`) **with its torsional increment**
+shear (`diaphragm_shares.column_head_reactions`) **with its torsional increment**
 (`north_entry_canopy_lateral.md` §8h, a relief never credited), **not netted** against the
 column's own drag reaction pushing the other way.
 

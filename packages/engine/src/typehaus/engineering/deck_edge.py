@@ -113,7 +113,7 @@ def guards_on(plan: Any, model: Any, deck: Any) -> list[Any]:
 
 def guard_gap(deck: Any, wind: Any) -> str | None:
     """What is missing where a deck needs a guard and none stands on its sheet: its 200 lb load
-    and the height the wind is read at. ``wind`` is that deck's ``deck_tie_basis.DeckWind``."""
+    and the height the wind is read at. ``wind`` is that deck's ``deck_bracing.DeckWind``."""
     height = wind.top_ft - wind.ground_ft
     if wind.guards or height <= GUARD_REQUIRED_ABOVE_FT:
         return None

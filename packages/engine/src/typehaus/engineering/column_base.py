@@ -450,7 +450,8 @@ def _pole(ctx: EngineeringContext, pier: _Pier, pad,  # type: ignore[no-untyped-
     dowels developed into the pad. ``deck_post``'s dowel anchorage state is what grades the
     second half; over or ungraded, the pad is refused and the shaft stands alone.
     """
-    from typehaus.engineering.deck_post import _dowel_anchorage, _fc_psi, cage_for
+    from typehaus.engineering.column_cage import _fc_psi, cage_for
+    from typehaus.engineering.deck_post_basis import _dowel_anchorage
 
     tag = getattr(pad, "tag", None) or "the base"
     thickness = pad_thickness_ft(pad)

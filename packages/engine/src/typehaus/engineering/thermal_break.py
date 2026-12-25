@@ -22,7 +22,8 @@ body. What is graded is what the boards and the house behind them must survive â
 
 Temperatures come from ``Site.concrete_service_temperature`` (a cited concrete range and a
 specified set floor), never design air. A row over its capacity makes the item OVER even
-while an input is still missing. An ESTIMATED modulus adds a sensitivity note on E.
+while an input is still missing. The court's loops and shortfalls are read off
+``retaining_system``, one way. An ESTIMATED modulus adds a sensitivity note on E.
 """
 
 from __future__ import annotations

@@ -136,7 +136,7 @@ def _head_collector(ctx: Any, case: FrameCase, torsion: Torsion | None, column_t
                     states: list[LimitState], notes: list[str],
                     inputs: list[Quantity]) -> None:
     """The collector's END CONNECTION at a cast column: the head tie's published interaction."""
-    from typehaus.engineering.column_head_joint import _net_uplift
+    from typehaus.engineering.column_head_uplift import _net_uplift
     from typehaus.engineering.pier_basis import cast_piers
 
     post = ctx.plan.by_tag(column_tag)

@@ -1,6 +1,6 @@
 """The north-entry landing's two tie joints and the screen's collector strap (G5, 2026-11-23).
 
-`engineering/deck_tie_basis.wall_ties` reads this hardware and DERIVES that `FS-BW-FLOOR` is
+`engineering/deck_bracing.wall_ties` reads this hardware and DERIVES that `FS-BW-FLOOR` is
 braced, so the four landing piers lean; `deck_tie/FS-BW-FLOOR` grades what the ties carry
 (notes/north_entry_piers.md §10p). Each part carries only the direction it is published for.
 

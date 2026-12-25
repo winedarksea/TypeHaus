@@ -31,7 +31,7 @@ def landing_deliveries(ctx: Any, axis: str
     ties put along and across it (``delivered_along_<wall>`` / ``delivered_across_<wall>``), and
     the mean station of its joints on the plan ``axis`` (where an across force enters)."""
     from typehaus.engineering import deck_tie
-    from typehaus.engineering.deck_tie_basis import wall_ties
+    from typehaus.engineering.deck_bracing import wall_ties
 
     along: dict[str, float] = {}
     across: dict[str, float] = {}
@@ -49,7 +49,7 @@ def landing_deliveries(ctx: Any, axis: str
 
 def wall_sum_rows(ctx: Any, rows: Any, lines: tuple, far_walls: list[Any], along: str) -> None:
     """The summed delivered shear and end tension for every receiving wall."""
-    from typehaus.engineering.diaphragm_delivery import _overturning, _surplus
+    from typehaus.engineering.receiving_wall import _overturning, _surplus
 
     land_along, land_across, land_at = landing_deliveries(ctx, along)
     # The far walls run across the joint and take the wind that crosses it.

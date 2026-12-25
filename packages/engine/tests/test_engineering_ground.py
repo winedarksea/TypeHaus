@@ -21,7 +21,7 @@ def test_a_low_station_off_the_edge_is_not_hidden_by_a_nearer_high_one() -> None
 def test_the_wind_reads_the_building_reach_and_the_embedment_the_frost_one() -> None:
     """The deck ends at x 50'. A -8' station 20' east lowers its wind height, not its piers;
     one past 30' lowers neither. The guard's top is 7' + 1 1/2" + 42" = 10.625'."""
-    from typehaus.engineering.deck_tie_basis import deck_wind
+    from typehaus.engineering.deck_bracing import deck_wind
 
     for x, ground in ((70.0, -8.0), (51.0 + ADJACENT_GROUND_FT, -0.1)):
         ctx = context(*cast_deck(), spots=((45.0, 4.0, -0.1), (x, 4.0, -8.0)))

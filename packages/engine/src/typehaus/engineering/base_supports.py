@@ -12,10 +12,18 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from typehaus.engineering import base_spring as spring
+from typehaus.engineering.column_cage import _cover_in, _fc_psi, cage_for
 from typehaus.engineering.context import EngineeringContext
+from typehaus.engineering.deck_post_basis import (
+    GUARD_LOAD_FACTOR,
+    STRENGTH_FROM_ASD_WIND,
+    _combinations,
+    _dowel_anchorage,
+)
 from typehaus.engineering.ground import column_ground_ft
 from typehaus.engineering.item import Quantity
 from typehaus.engineering.pier_basis import _Pier
+from typehaus.engineering.round_column_flexure import _pm_point, column_sway
 from typehaus.engineering.soil import (
     MOTION_AT_ALLOWABLE_BAND_IN,
     presumptive,
@@ -55,7 +63,6 @@ class PoleBase:
 
     @classmethod
     def build(cls, ctx: EngineeringContext, pier: _Pier) -> PoleBase:
-        from typehaus.engineering import deck_post as dp
 
         post = ctx.plan.by_tag(pier.tag)
         pad = ctx.plan.by_tag(getattr(post, "supported_by", "") or "")
@@ -88,8 +95,8 @@ class PoleBase:
                        ())
         b = pier.diameter_in / 12.0
         normal = {"x": extents[1], "y": extents[0]}.get(pier.base_axis or "", min(extents))
-        cage = dp.cage_for(pier)
-        anchor = dp._dowel_anchorage(pier, cage, dp._fc_psi(pier)) if cage else None
+        cage = cage_for(pier)
+        anchor = _dowel_anchorage(pier, cage, _fc_psi(pier)) if cage else None
         notes = []
         if anchor is not None and anchor.ok:
             profile = ((0.0, shaft, b), (shaft, total, min(extents)))
@@ -304,7 +311,7 @@ class _Case:
     pu_lb: float
     mu_lb_ft: float
     phi_mn_lb_ft: float
-    #: The combination's own letters and factors (``deck_post._Combination.factors``).
+    #: The combination's own letters and factors (``deck_post_basis._Combination.factors``).
     factors: tuple[tuple[str, float], ...] = ()
 
 
@@ -328,22 +335,21 @@ class _Column:
 
     @classmethod
     def of(cls, pier: _Pier) -> _Column | None:
-        from typehaus.engineering import deck_post as dp
 
-        cage = dp.cage_for(pier)
+        cage = cage_for(pier)
         if cage is None or pier.height_in <= 0.0 or pier.factored_lb <= 0.0:
             return None
         # `deck_post`'s own EI and P_c, so R -> inf returns its delta.
-        rigid = dp.column_sway(pier, pier.factored_lb)
-        wind_mu = pier.wind_base_moment_lb_ft * dp.STRENGTH_FROM_ASD_WIND
-        guard_mu = pier.guard_base_moment_lb_ft * dp.GUARD_LOAD_FACTOR
-        cover = dp._cover_in(pier)
+        rigid = column_sway(pier, pier.factored_lb)
+        wind_mu = pier.wind_base_moment_lb_ft * STRENGTH_FROM_ASD_WIND
+        guard_mu = pier.guard_base_moment_lb_ft * GUARD_LOAD_FACTOR
+        cover = _cover_in(pier)
         cases = tuple(_Case(c.label, c.axial_lb, c.moment_lb_ft,
-                            dp._pm_point(pier, cage, cover, c.axial_lb)[0], c.factors)
-                      for c in dp._combinations(pier, wind_mu, guard_mu) if c.moment_lb_ft > 0.0)
+                            _pm_point(pier, cage, cover, c.axial_lb)[0], c.factors)
+                      for c in _combinations(pier, wind_mu, guard_mu) if c.moment_lb_ft > 0.0)
         first = max(cases, key=lambda c: c.mu_lb_ft / c.phi_mn_lb_ft, default=None)
         mu = first.mu_lb_ft if first else max(wind_mu, guard_mu)
-        phi_mn = first.phi_mn_lb_ft if first else dp._pm_point(
+        phi_mn = first.phi_mn_lb_ft if first else _pm_point(
             pier, cage, cover, pier.factored_lb)[0]
         return cls(pier.height_in, rigid.stiffness, pier.factored_lb, mu, phi_mn,
                    rigid.critical, cases, rigid.fc, pier.diameter_in, rigid.sustained,

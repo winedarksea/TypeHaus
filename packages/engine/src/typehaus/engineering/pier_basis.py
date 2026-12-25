@@ -130,7 +130,7 @@ class _Pier:
     #: they share. Empty where no wall bears on anything this post carries.
     wall_load_basis: str = ""
     #: ``Post.vertical_reinforcement`` verbatim, or None for a plain section. Parsed by
-    #: ``deck_post.parse_cage``; a string that will not parse is read as NO steel, which is
+    #: ``column_cage.parse_cage``; a string that will not parse is read as NO steel, which is
     #: the conservative direction and one the record names rather than swallows.
     vertical_reinforcement: str | None = None
     #: Beams bearing on this pier (or on a post handed down to it) whose load NOTHING in
@@ -148,7 +148,7 @@ class _Pier:
     #: 3,000 psi: it is "this model does not say", and ``deck_post`` falls back to
     #: ``PRESUMPTIVE_FC_PSI`` and names which of the two every state was computed on.
     #: The cage, structured. **Where this is authored it GOVERNS** and
-    #: ``deck_post.parse_cage`` is not called at all — see ``deck_post.cage_for``.
+    #: ``column_cage.parse_cage`` is not called at all — see ``column_cage.cage_for``.
     reinforcement: object | None = None
     specified_fc_psi: float | None = None
     #: The clear cover this pier's assembly SPECIFIES, inches, or None. Cover sets the bar
@@ -840,9 +840,9 @@ def _base_moments(ctx: EngineeringContext) -> tuple[dict[str, BaseCase], dict[st
     larger.
     """
     from typehaus.engineering.balcony_wind import ft as _bw_ft
+    from typehaus.engineering.deck_bracing import deck_wind, wall_ties
     from typehaus.engineering.deck_edge import guard_gap
     from typehaus.engineering.deck_moment import DeckShare, base_case, worse_of
-    from typehaus.engineering.deck_tie_basis import deck_wind, wall_ties
     from typehaus.engineering.roof_moment import roof_base_moments
     from typehaus.model.elements import Wall
     from typehaus.model.floors import FloorSystem
@@ -876,7 +876,7 @@ def _base_moments(ctx: EngineeringContext) -> tuple[dict[str, BaseCase], dict[st
         if knee_braced(ctx.plan, {*columns, *(b.tag for b in beams), deck.tag}):
             continue
 
-        # Fascia, guards and q_h are this deck's own (`deck_edge`): `deck_tie_basis.deck_wind`,
+        # Fascia, guards and q_h are this deck's own (`deck_edge`): `deck_bracing.deck_wind`,
         # which this and the tie record both read.
         wind = deck_wind(ctx, deck)
         gap = ("a site wind basis and a resolved deck sheet" if wind is None

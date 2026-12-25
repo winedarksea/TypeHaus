@@ -10,19 +10,21 @@ Oracle: ``houses/catlin/notes/sunken_garden_piers.md`` §4h.
 
 from __future__ import annotations
 
-from typehaus.engineering.deck_post import (
+from typehaus.engineering.column_cage import _Cage
+from typehaus.engineering.deck_post_basis import (
     BASIS,
     BASIS_VERSION,
-    CANTILEVER_EFFECTIVE_LENGTH_FACTOR,
     KIND,
-    SWAY_SLENDERNESS_LIMIT,
-    _Cage,
     _detailing_states,
     _inputs,
-    column_sway,
 )
 from typehaus.engineering.item import EngineeringRecord, Status, item_id
 from typehaus.engineering.pier_basis import _Pier
+from typehaus.engineering.round_column_flexure import (
+    CANTILEVER_EFFECTIVE_LENGTH_FACTOR,
+    SWAY_SLENDERNESS_LIMIT,
+    column_sway,
+)
 
 
 def unbraced(pier: _Pier, area: float, ratio: float, shape: str, minimum_steel: float,

@@ -206,7 +206,7 @@ def test_the_landing_ties_are_springs_on_their_members(solved):
     """§1 / §3e: each deck_tie joint is a DX+DY spring on the member it ties, at NDS
     §11.3.6's slip modulus x 2 bolts, equal — the stiffness the record distributes by."""
     load, model, _, _ = solved
-    from typehaus.engineering.deck_tie_basis import wall_ties
+    from typehaus.engineering.deck_bracing import wall_ties
 
     ectx = load.ctx.engineering.context
     joints = wall_ties(ectx, ectx.plan.by_tag("FS-BW-FLOOR"))

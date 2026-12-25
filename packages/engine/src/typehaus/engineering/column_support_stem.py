@@ -17,9 +17,11 @@ from typehaus.engineering.column_stem import (
     stem_states,
 )
 from typehaus.engineering.context import EngineeringContext
+from typehaus.engineering.deck_post_basis import STRENGTH_FROM_ASD_WIND
 from typehaus.engineering.item import LimitState, Quantity, Step, num
 from typehaus.engineering.pier_basis import _Pier
 from typehaus.engineering.retaining_basis import _BAR
+from typehaus.engineering.round_column_flexure import _sway_magnifier
 
 #: IRC R301.5 / Table R301.5 note f — the guard's concentrated load, lb.
 GUARD_LOAD_LB = 200.0
@@ -185,7 +187,6 @@ def cantilever_row(ctx: EngineeringContext, wall_tag: str, piers: list[_Pier], f
     """The stem as the cantilever it is under the wind across it (``push_axis``): its columns'
     ``M + V H`` over the union of their spreads, plus the retained soil, against the wall's own
     bars on the earth face."""
-    from typehaus.engineering import deck_post as dp
     from typehaus.engineering.soil import presumptive
 
     wall = ctx.plan.by_tag(wall_tag)
@@ -213,11 +214,11 @@ def cantilever_row(ctx: EngineeringContext, wall_tag: str, piers: list[_Pier], f
         reach = pier.diameter_in / 2.0 + height
         spans.append((max(at - reach, 0.0), min(at + reach, near + far)))
         axial = 1.2 * pier.dead_unplanted_lb
-        delta = max(dp._sway_magnifier(pier, axial)[1], flexible(axial) if flexible else 1.0)
+        delta = max(_sway_magnifier(pier, axial)[1], flexible(axial) if flexible else 1.0)
         wind_moment, wind_shear = pier.wind_x_base if axis == "x" else pier.wind_y_base
-        mu = (wind_moment * dp.STRENGTH_FROM_ASD_WIND
+        mu = (wind_moment * STRENGTH_FROM_ASD_WIND
               + pier.guard_base_moment_lb_ft) * delta * 12.0
-        vu = wind_shear * dp.STRENGTH_FROM_ASD_WIND + GUARD_LOAD_LB
+        vu = wind_shear * STRENGTH_FROM_ASD_WIND + GUARD_LOAD_LB
         base = mu + vu * height
         total_moment += base
         parts.append(f"{pier.tag} M {mu / 12.0:,.0f} lb-ft + V {vu:,.0f} lb x "
@@ -394,3 +395,16 @@ def _porch_strut_rows(ctx: EngineeringContext, wall_tag: str, prop_lb_per_ft: fl
                  f"{num(per_joist)} / {num(width_in * depth_in)}"),
             Step("F_c,perp", "allowable compression perpendicular to grain, wet service",
                  grade.fc_perp_psi, "psi", source=grade.source.split(":")[0])))]
+
+
+def _shear_asd_lb(pier: _Pier) -> tuple[float, float]:
+    """``(wind, guard)`` ASD base shear, lb. The deck path builds the wind moment as
+    ``V x column height`` (``pier_basis._base_moments``), so that factorisation is exact; a
+    roof-borne column records its own shear and arm, which is read instead."""
+    guard = GUARD_LOAD_LB if pier.guard_base_moment_lb_ft > 0.0 else 0.0
+    if pier.wind_head_shear_lb:       # the bands' own total: the shaft's wind is below the head
+        return pier.wind_head_shear_lb + pier.wind_shaft_shear_lb, guard
+    if not guard and pier.base_shear is not None:
+        return pier.base_shear[0], 0.0
+    height_ft = pier.height_in / 12.0
+    return (pier.wind_base_moment_lb_ft / height_ft if height_ft else 0.0), guard

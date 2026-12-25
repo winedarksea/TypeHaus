@@ -298,7 +298,7 @@ def material_inputs(geometry: _Geometry) -> tuple[tuple[str, float, str, float |
 
     A bar number, a spacing and a cover are the same class of input: each is a term in
     :func:`reinforced_flexure`, and each can be edited in a plan file without any geometry
-    moving. ``deck_post._inputs`` is the shape copied here.
+    moving. ``deck_post_basis._inputs`` is the shape copied here.
 
     Missing is written as ``-1.0`` rather than omitted, so "no mat authored" and "a #5 mat"
     are different fingerprints — an omitted Quantity would make them the same.

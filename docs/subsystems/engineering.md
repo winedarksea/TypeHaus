@@ -20,6 +20,19 @@ an item id `<kind>/<element-tag>` that a professional seal can cover (decision #
   `wind` and **never `checks`**. Its output is an `EngineeringRecord` (demand, capacity,
   ratio, governing limit state, citation), not a `Finding` — `Finding` has nowhere to hold
   numbers. `checks/_authoring.engineered()` is the one bridge between them.
+- **Inside it, imports run one way** (`test_package_leaves.py` fails on a ring). Lowest first:
+  1. leaves: `item`, `memo`, `context` (`EngineeringContext`), and tables of values (`nds`,
+     `glulam_values`, `soil`);
+  2. readers, which return dataclasses or plain numbers and register nothing: `pier_basis` (the
+     cast columns), `deck_tributary`, `balcony_loads`, `deck_bracing` (what ties a deck, and its
+     wind), `roof_lateral`, `roof_moment`, `frame_cases`, `diaphragm_shares`, `head_restraint`,
+     `column_head_uplift`, `post_readings`, `column_cage`, `round_column_flexure`, and a
+     `<kind>_basis` for what other modules need of one calculation;
+  3. calculations, which register a record with `@calc`. One reads another only where it consumes
+     that one's record or key list, and its docstring says so ("Reads ..., one way");
+  4. `registry`, which holds what registered and imports no calculation, then `__init__`, whose
+     `_discover` loads every module, which is what registers them.
+  A number two calculations need belongs in a reader, not in the first one that wrote it.
 - **A published manufacturer table is a prescriptive read, not engineering.** A reviewer
   opens the document, finds the row, and the question is closed — nothing a seal adds to.
   Author a `PublishedSpan` on the element (source, the row in its own words, the member, the

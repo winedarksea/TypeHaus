@@ -47,6 +47,7 @@ import pathlib
 import subprocess
 import sys
 from functools import cache
+from graphlib import CycleError, TopologicalSorter
 
 import pytest
 
@@ -115,6 +116,7 @@ _EXCUSED: dict[str, set[str]] = {
     # These roof delivery and wood-post checks read the same published connector catalog;
     # a second local copy of a product's allowable would drift after a catalog revision.
     "engineering/diaphragm_delivery.py": {"hardware"},
+    "engineering/receiving_wall.py": {"hardware"},
     "engineering/wood_roof_post.py": {"library", "hardware"},
     "engineering/wood_roof_post_joints.py": {"hardware"},
     "engineering/open_front.py": {"hardware"},
@@ -184,6 +186,35 @@ def test_the_package_is_a_leaf(package: str) -> None:
     assert not offences, (
         f"typehaus.{package} is a leaf and may import only "
         f"{sorted(_ALLOWED[package])}:\n  " + "\n  ".join(offences))
+
+
+def test_the_engineering_modules_import_no_ring() -> None:
+    """Readers below, calculations above, the registry last (docs/subsystems/engineering.md).
+
+    A ring hides which calculation consumes which: one calculation may read another's records,
+    one way. A deferred import inside a function counts. ``engineering/__init__._discover`` loads
+    every module through ``importlib`` and so is not an edge here.
+    """
+    package = "typehaus.engineering"
+    root = _SRC / "engineering"
+    paths = {".".join((package, *path.relative_to(root).with_suffix("").parts)): path
+             for path in root.rglob("*.py")}
+    modules = {name.removesuffix(".__init__"): path for name, path in paths.items()}
+    graph: dict[str, set[str]] = {}
+    for name, path in modules.items():
+        reads = graph.setdefault(name, set())
+        for node in ast.walk(ast.parse(path.read_text(), filename=str(path))):
+            if isinstance(node, ast.ImportFrom) and node.module in modules:
+                submodules = {f"{node.module}.{alias.name}" for alias in node.names}
+                reads |= submodules & modules.keys()
+                if submodules - modules.keys():
+                    reads.add(node.module)
+            elif isinstance(node, ast.Import):
+                reads |= {alias.name for alias in node.names} & modules.keys()
+    try:
+        TopologicalSorter(graph).prepare()
+    except CycleError as ring:
+        pytest.fail("engineering imports a ring: " + " <- ".join(ring.args[1]))
 
 
 def test_the_rebar_layout_is_a_leaf_of_resolve() -> None:

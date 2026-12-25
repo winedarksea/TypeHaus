@@ -224,7 +224,7 @@ def test_the_summed_wall_rows_follow_the_joints_own_axis(axis, way, along_way, m
     the near wall takes 15/20 of it, whichever plan axis the joint runs along."""
     from types import SimpleNamespace as NS
 
-    from typehaus.engineering import deck_tie, deck_tie_basis, diaphragm_walls
+    from typehaus.engineering import deck_bracing, deck_tie, diaphragm_walls
     from typehaus.engineering.item import Quantity
 
     def at(station_ft, other_ft=0.0):
@@ -236,7 +236,7 @@ def test_the_summed_wall_rows_follow_the_joints_own_axis(axis, way, along_way, m
                                                              end_node="N1"),
                 "B": NS(tag="B", start_node="N2", end_node="N2"), "S": NS(tag="S")}
     monkeypatch.setattr(deck_tie, "_tied_decks", lambda ctx: ["deck"])
-    monkeypatch.setattr(deck_tie_basis, "wall_ties",
+    monkeypatch.setattr(deck_bracing, "wall_ties",
                         lambda ctx, deck: [NS(wall="S", x_ft=entry_x, y_ft=entry_y)])
     monkeypatch.setattr(deck_tie, "compute", lambda ctx: [
         NS(inputs=(Quantity("delivered_across_S", 400.0, "lb", 1.0),))])

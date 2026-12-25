@@ -10,8 +10,9 @@ from __future__ import annotations
 
 import pytest
 
+from typehaus.engineering.deck_bracing import TieJoint, wall_ties
 from typehaus.engineering.deck_tie import distribute
-from typehaus.engineering.deck_tie_basis import Load, TieJoint, wall_ties
+from typehaus.engineering.deck_tie_basis import Load
 from typehaus.engineering.item import Status
 
 _ITEM = "deck_tie/FS-BW-FLOOR"
