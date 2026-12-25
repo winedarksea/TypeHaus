@@ -114,9 +114,12 @@ def roof_labels(model, roof, clad_out: float, junction_z: float, out_sign: float
         material = model.plan.library.material(roofing.material_ref)
         entries.append(((clad_out - out_sign * 6.0, mid("cladding", 6.0)), material.name))
     if "airgap" in bands:
+        from typehaus.emit.draw.schedules.component_words import material_name
+
+        ref = next(layer.material_ref for layer, _, _ in above_structure_bands(model, roof)
+                   if layer.function.value == "airgap")
         entries.append(((clad_out - out_sign * 3.0, mid("airgap", 3.0)),
-                        "vent mat intake, insect screened — the roof's only outward "
-                        "drying path"))
+                        f"{material_name(model, ref)} intake"))
     return entries
 
 

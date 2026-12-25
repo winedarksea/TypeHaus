@@ -2,10 +2,7 @@
 
 from __future__ import annotations
 
-import math
-
-from typehaus.emit.draw._shared import _dimension_label
-from typehaus.emit.draw.annotate import DODGE_GAP_PT, model_in_per_pt, text_extent
+from typehaus.emit.draw.annotate import dim_text_box, is_upright, model_in_per_pt
 from typehaus.emit.draw.annotation_ladders import resolve_ladders
 from typehaus.emit.draw.annotation_layout import (
     AnnotationRequest,
@@ -81,16 +78,14 @@ def _obstacles(scene: Scene, request_uids: set[str], frame: Frame,
 def _dimension_ink(node: ArchDimension, scale: float,
                    ) -> tuple[tuple[tuple[float, float], tuple[float, float]], Bounds]:
     """The dimension line where it prints, and the box of its figure above or left of it."""
-    per_pt = model_in_per_pt(scale)
     (x0, y0), (x1, y1) = node.p0, node.p1
-    label = node.text or _dimension_label(math.hypot(x1 - x0, y1 - y0))
-    width, height = (v * per_pt for v in text_extent(label, node.height_pt))
-    gap = DODGE_GAP_PT * per_pt
-    if abs(x1 - x0) >= abs(y1 - y0):
-        y, middle = y0 + node.offset, (x0 + x1) / 2.0 + node.text_along
-        return ((x0, y), (x1, y)), (middle - width / 2, y, middle + width / 2, y + gap + height)
-    x, middle = x0 + node.offset, (y0 + y1) / 2.0 + node.text_along
-    return ((x, y0), (x, y1)), (x - gap - height, middle - width / 2, x, middle + width / 2)
+    if is_upright(node):
+        x = x0 + node.offset
+        line = ((x, y0), (x, y1))
+    else:
+        y = y0 + node.offset
+        line = ((x0, y), (x1, y))
+    return line, dim_text_box(node, node.offset, node.text_along, scale)
 
 
 def resolve_scene_annotations(scene: Scene, frame: Frame) -> Scene:

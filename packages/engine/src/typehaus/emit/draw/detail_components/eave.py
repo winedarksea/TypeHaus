@@ -76,7 +76,7 @@ def zero_overhang_eave(model, wall, crop, direction, station,
     entries = roof_labels(model, roof, clad_out, junction_z, out_sign, slope,
                           roofing=pieces is None)  # the pan-hem leader names the pan
     if pieces is not None:
-        entries += eave_piece_labels(pieces, compact=compact) + rib_plug_label(pieces)
+        entries += eave_piece_labels(model, pieces, compact=compact) + rib_plug_label(pieces)
         plug = pieces.rib_plug_outline(slope)
         if plug:
             nodes += closed_region(plug, "eave-rib-plug", None, None, lineweight=PROFILE)

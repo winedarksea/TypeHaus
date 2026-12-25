@@ -8,6 +8,7 @@ from dataclasses import replace
 from shapely.geometry import LineString, Point, box
 from shapely.geometry.base import BaseGeometry
 
+from typehaus.emit.draw.annotate import dim_label, dim_text_box
 from typehaus.emit.draw.detail_columns import (
     WINDOW_PAD_IN,
     Callout,
@@ -18,7 +19,7 @@ from typehaus.emit.draw.detail_columns import (
     lies,
     tallest,
 )
-from typehaus.emit.draw.detail_dims import settle, text_box
+from typehaus.emit.draw.detail_dims import settle
 from typehaus.emit.draw.detail_lines import UNIT
 from typehaus.emit.draw.detail_standing import LEVELS_IN, lettering
 from typehaus.emit.draw.keyed_notes import PRINT_RADIUS_IN
@@ -86,7 +87,7 @@ def with_columns(scene: Scene, callouts: list[Callout], crop, frame: Frame,
     unit = [ring for n in scene.nodes if isinstance(n, Polyline)
             and (n.tag or "").startswith((UNIT, _BUCK))
             and (ring := _polygon(n.points)) is not None]
-    strings = [box(*text_box(n, n.offset, n.text_along, frame.scale)).union(
+    strings = [box(*dim_text_box(n, n.offset, n.text_along, frame.scale)).union(
         LineString([n.p0, n.p1])).envelope for n in scene.nodes if isinstance(n, ArchDimension)]
     near, nodes = _beside(callouts, (u0, z0, u1, z1), (left, right), window,
                           union_all([solid, *unit]), earth, union_all(beyond), strings,
@@ -150,7 +151,7 @@ def _rise(node: ArchDimension, per: float) -> tuple[float, float]:
     zs = (node.p0[1], node.p1[1])
     if abs(zs[0] - zs[1]) <= abs(node.p0[0] - node.p1[0]):
         return min(zs), max(*zs, zs[0] + node.offset)
-    half = text_width(node.text or "", DIMENSION) / 2.0 * per
+    half = text_width(dim_label(node), DIMENSION) / 2.0 * per
     middle = sum(zs) / 2.0 + node.text_along
     return min(middle - half, *zs), max(middle + half, *zs)
 
@@ -161,7 +162,7 @@ def _reach(node: ArchDimension, per: float) -> tuple[float, float]:
     if abs(us[0] - us[1]) < abs(node.p0[1] - node.p1[1]):
         x = us[0] + node.offset
         return min(x - 0.22 * per, *us), max(x, *us)
-    half = text_width(node.text or "", DIMENSION) / 2.0 * per
+    half = text_width(dim_label(node), DIMENSION) / 2.0 * per
     middle = sum(us) / 2.0 + node.text_along
     return min(middle - half, *us), max(middle + half, *us)
 

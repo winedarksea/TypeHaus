@@ -70,7 +70,7 @@ def _plan(model: ResolvedModel, storey: str, scale: float) -> Canvas:
     features.emit_columns(canvas, model, storey)
     features.emit_guards(canvas, model, storey)
     features.emit_placeables(canvas, model, storey, decks)
-    if any(is_masonry_host(w) for w in cut_walls(model, storey)):
+    if any(is_masonry_host(model.plan, w) for w in cut_walls(model, storey)):
         machines = emit_equipment(canvas, model, storey)
         if sum(r.storey == storey for r in model.rooms) == 1:
             name_equipment(canvas, machines, model, storey)
@@ -189,7 +189,7 @@ def floor_page(fig: Any, ax: Any, house: ResolvedModel, storey: str, area: float
     text(ax, _SPANS, 5.86, "MAX. SPANS", BODY_HEAD, color=ACCENT, align="right")
     text(ax, RIGHT, 5.86, "SQ FT", BODY_HEAD, color=ACCENT, align="right")
     rule(ax, _KEY, RIGHT, 5.71)
-    basement = any(is_masonry_host(w) for w in cut_walls(model, storey))
+    basement = any(is_masonry_host(model.plan, w) for w in cut_walls(model, storey))
     pitch = min(0.30 if basement else 0.38, (5.71 - 1.51) / max(len(rooms), 1))
     if pitch < _MARK_IN:
         raise ValueError(f"Too many rooms on {storey} for the letter-size room key")

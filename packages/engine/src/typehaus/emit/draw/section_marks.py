@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING
 
 from shapely.geometry import LineString, Point, Polygon, box
 
-from typehaus.emit.draw.detail_dims import text_box
+from typehaus.emit.draw.annotate import dim_text_box
 from typehaus.emit.draw.key_marks import lead_key
 from typehaus.emit.draw.lineweights import REFERENCE
 from typehaus.emit.draw.model_memo import memo
@@ -86,10 +86,10 @@ def headroom_dimensions(model: ResolvedModel, plane: CutPlane, crop,
 
 
 def _clear(paper: ClearPaper, dim: ArchDimension) -> ArchDimension:
-    _x0, low, _x1, high = text_box(dim, 0.0, 0.0, paper.scale)
+    _x0, low, _x1, high = dim_text_box(dim, 0.0, 0.0, paper.scale)
     room = max((dim.p1[1] - dim.p0[1] - (high - low)) / 2.0, 0.0)
     slides = [room * k / _SLIDES for k in range(-_SLIDES, _SLIDES + 1)]
-    spots = {slide: box(*text_box(dim, 0.0, slide, paper.scale)) for slide in slides}
+    spots = {slide: box(*dim_text_box(dim, 0.0, slide, paper.scale)) for slide in slides}
     with paper.over_faint():
         free = [slide for slide in slides if paper.free(spots[slide])]
     if not free:

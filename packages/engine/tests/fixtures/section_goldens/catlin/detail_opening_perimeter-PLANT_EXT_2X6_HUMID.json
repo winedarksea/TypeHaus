@@ -3076,7 +3076,7 @@
       "height_pt": 9.5,
       "layer": "A-ANNO-DIMS",
       "text": "4'-6\" R.O.",
-      "text_along": -11.78,
+      "text_along": 0.0,
       "uid": null
     },
     {
@@ -3113,7 +3113,7 @@
       "height_pt": 9.5,
       "layer": "A-ANNO-DIMS",
       "text": "4'-4 13/16\" frame",
-      "text_along": -20.026,
+      "text_along": -15.518437499999997,
       "uid": null
     },
     {

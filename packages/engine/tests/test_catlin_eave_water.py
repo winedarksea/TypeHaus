@@ -327,7 +327,8 @@ def test_the_secondary_path_is_drawn_as_a_sealed_eave_with_no_exit(catlin_model_
 
     for _seam, pan in _seam_and_pan_cuts(catlin_model_ro):
         for compact in (False, True):
-            text = " ".join(label for _anchor, label in eave_piece_labels(pan, compact=compact))
+            labels = eave_piece_labels(catlin_model_ro, pan, compact=compact)
+            text = " ".join(label for _anchor, label in labels)
             assert "no outlet" in text and "64032XX bead in the hem" in text
             assert "6403899" in text and "out at the pan hem" not in text
 

@@ -183,7 +183,7 @@ def core_words(model: ResolvedModel, wall: ResolvedWall) -> str:
     """What a wall's structure is called on the job."""
     if structure_is_concrete(model.plan, wall.assembly):
         return "CONCRETE"
-    return "MASONRY" if is_masonry_host(wall) else "STUDS"
+    return "MASONRY" if is_masonry_host(model.plan, wall) else "STUDS"
 
 
 def emit_structural_tiers(b: SceneBuilder, tiers: Sequence[Tier | None],

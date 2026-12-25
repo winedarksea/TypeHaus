@@ -9,7 +9,6 @@ from typehaus.emit.draw.annotation_layout_detail import CAPTION_UID, CLAIM_ANCHO
 from typehaus.emit.draw.detail_anchors import (
     _find_layer,
     _wall_anchor,
-    dimension_box,
     into_crop,
     resolve_anchor,
 )
@@ -180,7 +179,7 @@ def _keyed_note_nodes(model: ResolvedModel, derived: DerivedDetail,
     detail* is silently skipped rather than reported: it is a note about a different cut of
     the same wall, not an authoring error.
     """
-    from typehaus.emit.draw.annotate import dodge, leader_box
+    from typehaus.emit.draw.annotate import dim_text_box, dodge, leader_box
     from typehaus.emit.draw.keyed_notes import bubble_extent, bubble_nodes, standoff
 
     notes = _sheet_note_set(model, derived)
@@ -195,7 +194,8 @@ def _keyed_note_nodes(model: ResolvedModel, derived: DerivedDetail,
     # straight through the continuity column it is supposed to be avoiding.
     reserved = [*(scene.nodes if scene is not None else ()), *(placed or [])]
     fixed = [leader_box(n, scale) for n in reserved if isinstance(n, Leader) and n.text]
-    fixed += [dimension_box(n, scale) for n in reserved if isinstance(n, ArchDimension)]
+    fixed += [dim_text_box(n, n.offset, n.text_along, scale) for n in reserved
+              if isinstance(n, ArchDimension)]
     nodes: list = []
     for note in anchored:
         point = _keyed_anchor(model, derived, frame, note)

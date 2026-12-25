@@ -9,9 +9,9 @@ Two scales live here, and the distinction is what keeps them from drawing in the
 * **Per wall** — ``sauna_liner_base``: the bottom 6" of the hot-side liner is fiber-cement
   baseboard rather than furring + T&G, flashed at its top, with the liquid floor membrane
   run up its face.
-* **Per room** — placed benches, heater body, sloped floor and finished ceiling. These read the
-  sauna's interior u-span between the innermost faces of the walls the cut crosses, plus the
-  floor slab and ceiling structure in frame, and draw once for the room.
+* **Per room** — placed benches, heater body and finished ceiling. These read the sauna's
+  interior u-span between the innermost faces of the walls the cut crosses, plus the floor slab
+  in frame, and draw once for the room.
 
 Both self-gate on their subject being genuinely cut, so a wall-top junction crop gets nothing
 while a floor-to-ceiling sauna section gets the full room.
@@ -20,13 +20,10 @@ while a floor-to-ceiling sauna section gets the full room.
 from __future__ import annotations
 
 from typehaus.emit.draw.detail_components import config as cfg
-from typehaus.emit.draw.detail_components.config import LAYER
 from typehaus.emit.draw.detail_components.geometry import (
-    closed_region,
     flashing_nodes,
     layer_intervals,
     path_from_steps,
-    rect_points,
     rect_region,
     slab_at_junction,
     wall_cut_bounds_m,
@@ -38,12 +35,10 @@ from typehaus.emit.draw.detail_components.sauna_seating import (
     sauna_heaters_in_cut,
 )
 from typehaus.emit.draw.lineweights import LIGHT, PROFILE
-from typehaus.emit.draw.scene import IRNode, Polyline
+from typehaus.emit.draw.scene import IRNode
 from typehaus.emit.draw.section_cavity import opening_splits
 from typehaus.quantities import M_PER_IN
-from typehaus.resolve.geometry_slice import CutPlane, ring_intervals
-from typehaus.resolve.sauna_rooms import sauna_rooms, sauna_walls
-from typehaus.resolve.solid_categories import in_slab_family
+from typehaus.resolve.sauna_rooms import sauna_walls
 
 _TOE_IN = 12.0   #: a flush footing's toe past the liner it stands under
 
@@ -116,111 +111,9 @@ def sauna_room_interval(walls, direction: str, station: float):
     return u_lo, u_hi
 
 
-def ceiling_underside_over(model, crop, direction, station, u_lo_in, u_hi_in):
-    """The elevation of whatever forms the sauna's ceiling, in metres, or ``None``.
-
-    Two structures can be over this room and the drop ceiling hangs the same way under
-    either: a concrete deck's soffit, or a framed floor's joist soffit. The room's own
-    detail note says it in as many words: "primary structure above may be joists or
-    concrete deck; hang drop framing accordingly".
-
-    Whichever is lowest wins, so a room straddling a boundary reads its own ceiling plane.
-    ``None`` only when nothing at all is over the room, and then the drop ceiling draws
-    nothing rather than guessing an elevation.
-    """
-    plane = CutPlane(axis=direction, station_m=station)
-    (_cu0, cz0), (_cu1, cz1) = crop
-    lo_z, hi_z = min(cz0, cz1), max(cz0, cz1)
-    mid_z = (lo_z + hi_z) / 2.0
-    best: float | None = None
-
-    def _consider(z0_m: float, ring) -> None:
-        nonlocal best
-        if not (mid_z < z0_m <= hi_z + 0.05):
-            return
-        for (a, b) in ring_intervals(ring, plane):
-            lo, hi = min(a, b) / M_PER_IN, max(a, b) / M_PER_IN
-            if lo <= u_hi_in and hi >= u_lo_in:
-                if best is None or z0_m < best:
-                    best = z0_m
-                return
-
-    for solid in model.solids:
-        if in_slab_family(solid.category):
-            _consider(solid.z0_m, solid.outline)
-    for floor in model.floors:
-        joists = [m for m in floor.members if m.category == "joist"]
-        if not joists:
-            continue
-        points = [p for m in joists for p in (m.p0, m.p1)]
-        x_lo, x_hi = min(p[0] for p in points), max(p[0] for p in points)
-        y_lo, y_hi = min(p[1] for p in points), max(p[1] for p in points)
-        ring = ((x_lo, y_lo), (x_hi, y_lo), (x_hi, y_hi), (x_lo, y_hi))
-        _consider(min(m.z0_m for m in joists), ring)
-    return best
-
-
-def sauna_heater_clearance(u_lo: float, _u_hi: float, floor_z: float) -> list[IRNode]:
-    """The heater's required clearance envelope against the room's low-u wall.
-
-    Drawn as an open dashed box, not a filled one: it is a keep-clear zone, not built fabric,
-    and filling it would read as a cabinet.
-    """
-    return [Polyline(points=rect_points(u_lo, floor_z, u_lo + cfg.SAUNA_HEATER_W_IN,
-                                        floor_z + cfg.SAUNA_HEATER_H_IN),
-                     layer=LAYER, closed=True, lineweight=PROFILE, linetype="DASHED",
-                     tag="detail-component:sauna-heater")]
-
-
-def sauna_floor_slope(u_lo: float, u_hi: float, floor_z: float) -> list[IRNode]:
-    """Sloped mortar screed over the floor slab: 1" fall over an 8' run, draining at high-u.
-
-    Drawn as the screed wedge plus the drain grate at the low point, so the fall to drain
-    reads at a glance rather than having to be inferred from a note.
-    """
-    width = u_hi - u_lo
-    rise = min(cfg.SAUNA_FLOOR_RISE_IN,
-               width / cfg.SAUNA_FLOOR_RUN_IN * cfg.SAUNA_FLOOR_RISE_IN)
-    nodes = closed_region(((u_lo, floor_z), (u_hi, floor_z), (u_lo, floor_z + rise)),
-                          "sauna-floor-slope", "sealant", None, lineweight=PROFILE)
-    nodes += rect_region(u_hi - cfg.SAUNA_FLOOR_DRAIN_WIDTH_IN,
-                         floor_z - cfg.SAUNA_FLOOR_DRAIN_DEPTH_IN, u_hi,
-                         floor_z + cfg.SAUNA_FLOOR_DRAIN_LIP_IN,
-                         "sauna-floor-drain", "metal-dark", "SOLID", lineweight=PROFILE)
-    return nodes
-
-
-def _dished(model, floor) -> bool:
-    """The sauna's own floor falls to a drain the model places."""
-    from shapely.geometry import Point, Polygon
-
-    rooms = [Polygon(r.clear_face) for r in sauna_rooms(model)]
-    return any(s.dish is not None and s.dish.slab_tag == floor.tag
-               and any(room.contains(Point(s.dish.drain)) for room in rooms)
-               for s in model.solids)
-
-
-def sauna_drop_ceiling(u_lo: float, u_hi: float,
-                       ceiling_underside_z: float) -> list[IRNode]:
-    """Suspended ceiling hung below the structural slab: a 3.5" panel with a 1" gap above.
-
-    The gap is the point — a sauna is heated by keeping the löyly under a low ceiling, and the
-    void above it is what lets the panel be an insulated liner rather than a finish on concrete.
-    """
-    z_top = ceiling_underside_z - cfg.SAUNA_DROP_GAP_IN
-    z_bottom = z_top - cfg.SAUNA_DROP_DEPTH_IN
-    nodes = rect_region(u_lo, z_bottom, u_hi, z_top,
-                        "sauna-drop-ceiling", "sauna-shiplap", "lumber", lineweight=PROFILE)
-    for fraction in cfg.SAUNA_HANGER_FRACTIONS:
-        u = u_lo + (u_hi - u_lo) * fraction
-        nodes.append(Polyline(points=((u, z_top), (u, ceiling_underside_z)),
-                              layer=LAYER, lineweight=LIGHT,
-                              tag="detail-component:sauna-ceiling-hanger"))
-    return nodes
-
-
 def build_sauna_room_components(model, walls, crop, direction, station) -> list[IRNode]:
-    """Per-room sauna vocabulary (benches, heater clearance, floor slope, drop ceiling)."""
+    """Per-room sauna vocabulary: the placed benches, heater and finished ceiling. The floor's
+    fall is cut as modelled."""
     interval = sauna_room_interval(walls, direction, station)
     if interval is None:
         return []
@@ -233,10 +126,7 @@ def build_sauna_room_components(model, walls, crop, direction, station) -> list[
                              (u_lo + u_hi) / 2.0 * M_PER_IN)
     if floor is None:
         return []
-    floor_z = floor.z1_m / M_PER_IN
     nodes: list[IRNode] = []
-    if not _dished(model, floor):   # a dish is cut as it is poured
-        nodes += sauna_floor_slope(u_lo, u_hi, floor_z)
     nodes += sauna_benches(model, direction, station)
     nodes += sauna_heaters_in_cut(model, direction, station)
     nodes += sauna_finished_ceilings_in_cut(model, direction, station)

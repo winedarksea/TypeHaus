@@ -21,7 +21,9 @@ from typehaus.emit.draw.scene import (
 from typehaus.emit.draw.typography import DIM_TEXT_PT, TEXT_PT, feet_inches_8th
 from typehaus.model.canvas import canvas_object_types
 from typehaus.model.placeable_symbols import place_local
+from typehaus.model.plan import PlanModel
 from typehaus.quantities import M_PER_IN
+from typehaus.resolve.assembly_material import mineral_body
 from typehaus.resolve.geometry import opening_center
 from typehaus.resolve.model import ResolvedModel, ResolvedWall
 
@@ -280,15 +282,20 @@ _MASONRY_WORDS = {"concrete": "concrete", "brick": "brick", "block": "block", "c
                   "stone": "stone"}
 
 
-def masonry_word(material_ref: str) -> str:
-    """``block`` for a CMU material; ``""`` for one that is not masonry."""
-    return next((word for part, word in _MASONRY_WORDS.items() if part in material_ref), "")
+def masonry_word(plan: PlanModel, material_ref: str) -> str:
+    """``block`` for a CMU material; ``""`` for one that is not masonry. ``mineral_body``
+    decides where stated; the tag only picks the unit's word."""
+    word = next((word for part, word in _MASONRY_WORDS.items() if part in material_ref), "")
+    body = mineral_body(plan, material_ref)
+    if body == "masonry":
+        return word if word not in ("", "concrete") else "block"
+    return body or word
 
 
-def is_masonry_host(wall: ResolvedWall) -> bool:
+def is_masonry_host(plan: PlanModel, wall: ResolvedWall) -> bool:
     """A cast-concrete or unit-masonry wall: its STRUCTURE layer is not framing."""
     return any(layer.function == "structure" and not layer.is_cavity
-               and masonry_word(layer.material_ref) for layer in wall.layers)
+               and masonry_word(plan, layer.material_ref) for layer in wall.layers)
 
 
 def _facade_stations(walls: list[ResolvedWall], model: ResolvedModel,
@@ -319,7 +326,7 @@ def _facade_stations(walls: list[ResolvedWall], model: ResolvedModel,
         if wall is None:
             continue
         center = opening_center(wall, op) or wall.axis[0]
-        if is_masonry_host(wall):
+        if is_masonry_host(model.plan, wall):
             # Masonry/concrete convention: dimension the opening's edges, not its centre.
             half = op.width_m / 2.0
             stations.extend((center[along] - half, center[along] + half))

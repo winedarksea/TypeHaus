@@ -6,6 +6,8 @@ TODO: "Plan lettering other than dimensions", "Openings in the basement's concre
 
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 from typehaus.emit.draw import build_floorplan
 from typehaus.emit.draw._shared import _facade_stations, is_masonry_host, masonry_word
 from typehaus.emit.draw.callouts import callout_nodes
@@ -21,8 +23,18 @@ from typehaus.emit.draw.typography import (
     feet_inches_8th,
     level_feet_inches,
 )
+from typehaus.emit.trade_rules import stated_trades
+from typehaus.model.materials import Material
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedLayer, ResolvedOpening, ResolvedWall
+from typehaus.takeoff.cost_facts import fact_trade
+from typehaus.takeoff.solid_sections import STATED_TRADE
+
+#: A house's own block, named for its face, not its body.
+_SPLIT_FACE = Material(tag="split-face-veneer-unit", name="Split face", mineral_body="masonry")
+_LIBRARY = SimpleNamespace(materials=[_SPLIT_FACE],
+                           material=lambda ref: {_SPLIT_FACE.tag: _SPLIT_FACE}.get(ref))
+_PLAN = SimpleNamespace(library=_LIBRARY)
 
 
 def _texts(scene, layer=None):
@@ -66,6 +78,8 @@ def _wall(material: str) -> ResolvedWall:
 
 
 class _Model:
+    plan = _PLAN
+
     def __init__(self, wall):
         self.openings = [ResolvedOpening(
             uid="O", tag="O-1", host_wall=wall.tag, type_ref=None, width_m=36 * M_PER_IN,
@@ -79,13 +93,21 @@ class _Model:
 def test_a_concrete_wall_opening_is_dimensioned_to_its_edges():
     half = 18 * M_PER_IN
     concrete, framed = _wall("concrete"), _wall("spf")
-    assert is_masonry_host(concrete) and not is_masonry_host(framed)
-    assert [masonry_word(ref) for ref in ("cast-concrete", "cmu", "brick-face", "field-stone",
-                                          "spf")] == ["concrete", "block", "brick", "stone", ""]
+    assert is_masonry_host(_PLAN, concrete) and not is_masonry_host(_PLAN, framed)
+    refs = ("cast-concrete", "cmu", "brick-face", "rubblestone", "spf")
+    assert [masonry_word(_PLAN, ref) for ref in refs] == [
+        "concrete", "block", "brick", "stone", ""]
     stations = _facade_stations([concrete], _Model(concrete), 0, 1, 0.0, 0.0, 6.0)
     assert [round(s, 6) for s in stations] == [0.0, round(3.0 - half, 6),
                                                round(3.0 + half, 6), 6.0]
     assert _facade_stations([framed], _Model(framed), 0, 1, 0.0, 0.0, 6.0) == [0.0, 3.0, 6.0]
+
+
+def test_a_house_named_block_is_masonry_on_the_drawing_and_on_the_bill():
+    assert masonry_word(_PLAN, _SPLIT_FACE.tag) == "block"
+    assert is_masonry_host(_PLAN, _wall(_SPLIT_FACE.tag))
+    row = {"material": _SPLIT_FACE.tag, STATED_TRADE: stated_trades(_LIBRARY)}
+    assert fact_trade("wall_structure", row) == "masonry"
 
 
 def test_a_tight_room_takes_its_short_label_before_a_smaller_size():

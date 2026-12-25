@@ -12,8 +12,10 @@ from collections import Counter
 from collections.abc import Iterable, Mapping
 from typing import TYPE_CHECKING
 
+from typehaus.emit.draw._shared import masonry_word
 from typehaus.emit.draw.plan_labels import room_display_name
 from typehaus.model.assembly import PartitionLayout
+from typehaus.resolve.assembly_material import mineral_body
 
 if TYPE_CHECKING:
     from typehaus.emit.draw.details import DerivedDetail
@@ -224,10 +226,13 @@ def _assembly_words(model, ref: str) -> str:
         return ""
     inches = core.thickness.inches
     depth = f'{round(inches, 1):g}"'
-    if any(word in core.material_ref for word in _POURED):
+    body = mineral_body(model.plan, core.material_ref)
+    # A stated body says concrete or block; a brick wythe keeps its nominal name.
+    word = masonry_word(model.plan, core.material_ref) if body else ""
+    if word in ("concrete", "block") or any(part in core.material_ref for part in _POURED):
         form = ("ICF" if any("icf" in la.material_ref for la in layers) else
-                next((name for word, name in _UNIT_WALLS if word in core.material_ref),
-                     "concrete"))
+                word or next((name for part, name in _UNIT_WALLS if part in core.material_ref),
+                             "concrete"))
         return f"{depth} {form} wall"
     name = f"{_NOMINAL.get(round(inches, 2), depth)} wall"
     cladding = next((la for la in reversed(layers) if la.function.value == "cladding"), None)

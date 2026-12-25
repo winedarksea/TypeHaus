@@ -3387,7 +3387,7 @@
         432.62743223770894,
         255.94524976018178
       ],
-      "text": "strip-in over both flanges, 9\"\nPROVISIONAL (width: GCP); 6403899\ndouble-bead tape on the strip-in, under\nthe pan",
+      "text": "strip-in over both flanges, 9\"\nPROVISIONAL (width: open); 6403899\ndouble-bead tape on the strip-in, under\nthe pan",
       "height": 1.6,
       "height_pt": 7.0,
       "layer": "A-ANNO-TEXT",
@@ -3556,13 +3556,13 @@
       },
       "at": [
         454.2500000000001,
-        209.17024976018183
+        210.25913864907074
       ],
       "to": [
         430.75000000000006,
         247.4166666666667
       ],
-      "text": "2x6 eave block on the plate; ccSPF over\nit",
+      "text": "2x6 eave block on the plate",
       "height": 1.6,
       "height_pt": 7.0,
       "layer": "A-ANNO-TEXT",
@@ -3581,7 +3581,7 @@
       },
       "at": [
         454.2500000000001,
-        204.52302753795962
+        206.7008053157374
       ],
       "to": [
         437.25,
@@ -3656,7 +3656,7 @@
       },
       "at": [
         446.9166666666668,
-        199.68136087129292
+        201.8591386490707
       ],
       "to": [
         434.0000000000001,
@@ -3673,7 +3673,7 @@
       "node": "text",
       "anchor": [
         413.68897637795277,
-        193.88910761154855
+        196.55577427821524
       ],
       "content": "TR-CATLIN-EAVE  ·  zero-overhang-eave",
       "height": 3.0,

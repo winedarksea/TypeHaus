@@ -100,7 +100,7 @@ def emit_walls(c: Canvas, model: ResolvedModel, storey: str) -> Polygon:
         body = solid[wall.tag] if gone is None else solid[wall.tag].difference(gone)
         pieces.append(body)
         c.fill(body, WALL_FILL)
-        masonry = is_masonry_host(wall)
+        masonry = is_masonry_host(model.plan, wall)
         if masonry or wall.tag in bearing:
             for layer in wall.layers:
                 if layer.function != "structure" or layer.is_cavity or len(layer.polygon) < 3:

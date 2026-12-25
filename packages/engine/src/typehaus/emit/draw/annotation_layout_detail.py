@@ -16,7 +16,14 @@ from shapely.geometry import LineString, Point
 from shapely.geometry import box as shapely_box
 from shapely.strtree import STRtree
 
-from typehaus.emit.draw.annotate import leader_box, model_in_per_pt, text_extent
+from typehaus.emit.draw.annotate import (
+    dim_label,
+    dim_text_box,
+    dim_text_size,
+    is_upright,
+    leader_box,
+    model_in_per_pt,
+)
 from typehaus.emit.draw.annotation_layout import (
     AnnotationRequest,
     BoxObstacle,
@@ -59,34 +66,20 @@ def as_captions(nodes: list) -> list:
             for i, n in enumerate(nodes)]
 
 
-def _dim_label(node: ArchDimension) -> str:
-    from typehaus.emit.draw.typography import feet_inches_8th
-
-    return node.text or feet_inches_8th(math.dist(node.p0, node.p1))
-
-
-def _vertical(node: ArchDimension) -> bool:
-    return abs(node.p1[0] - node.p0[0]) < abs(node.p1[1] - node.p0[1])
-
-
-def _dim_geometry(node: ArchDimension, offset: float, along: float, per_pt: float):
+def _dim_geometry(node: ArchDimension, offset: float, along: float, scale: float):
     """``(text centre, rotation, line)`` as ``pdf_writer._draw_dimension`` prints it."""
-    from typehaus.emit.draw.annotate import DODGE_GAP_PT
-
-    gap = DODGE_GAP_PT * per_pt
-    half = text_extent(_dim_label(node), node.height_pt)[1] * per_pt / 2.0
-    if _vertical(node):
+    u0, z0, u1, z1 = dim_text_box(node, offset, along, scale)
+    centre = ((u0 + u1) / 2.0, (z0 + z1) / 2.0)
+    if is_upright(node):
         x = node.p0[0] + offset
-        z = (node.p0[1] + node.p1[1]) / 2.0 + along
-        return (x - gap - half, z), 90.0, ((x, node.p0[1]), (x, node.p1[1]))
+        return centre, 90.0, ((x, node.p0[1]), (x, node.p1[1]))
     y = node.p0[1] + offset
-    u = (node.p0[0] + node.p1[0]) / 2.0 + along
-    return (u, y + gap + half), 0.0, ((node.p0[0], y), (node.p1[0], y))
+    return centre, 0.0, ((node.p0[0], y), (node.p1[0], y))
 
 
-def _dim_options(node: ArchDimension, per_pt: float) -> list[tuple[float, float]]:
+def _dim_options(node: ArchDimension, per_pt: float, scale: float) -> list[tuple[float, float]]:
     """``(offset, text_along)`` tries: as authored, slid along, outside the ends, stepped off."""
-    width = text_extent(_dim_label(node), node.height_pt)[0] * per_pt
+    width = dim_text_size(node, scale)[0]
     length = math.dist(node.p0, node.p1)
     clear = length / 2.0 + width / 2.0 + 2.0 * per_pt
     alongs = [node.text_along, node.text_along + width * 0.6, node.text_along - width * 0.6,
@@ -95,6 +88,20 @@ def _dim_options(node: ArchDimension, per_pt: float) -> list[tuple[float, float]
     offsets = [node.offset, node.offset - pitch, node.offset + pitch,
                node.offset - 2 * pitch, node.offset + 2 * pitch]
     return list(dict.fromkeys((o, a) for o in offsets for a in alongs))
+
+
+def _chain_steps(dims: list, offsets: list[float]) -> dict[int, float]:
+    """Strings authored on one line stay on one: where they parted, all take the furthest move."""
+    lines: dict = {}
+    for index, node in enumerate(dims):
+        axis = 0 if is_upright(node) else 1
+        lines.setdefault((axis, round(node.p0[axis] + node.offset, 3)), []).append(index)
+    steps = {}
+    for chain in lines.values():
+        moves = [offsets[i] - dims[i].offset for i in chain]
+        if len({round(move, 6) for move in moves}) > 1:
+            steps.update(dict.fromkeys(chain, max(moves, key=abs)))
+    return steps
 
 
 def _segment_hits_box(start, end, b, inset: float = 1e-6) -> bool:
@@ -294,27 +301,40 @@ def layout_detail(scene: Scene, frame: Frame) -> Scene:
                                else n.points[1:], strict=False)]
 
     # 1. Dimension strings, each kept on its own line.
-    options: dict = {}
-    requests = []
-    for index, node in enumerate(dims):
-        key = f"dim:{index}"
-        tries = _dim_options(node, per_pt)
-        cands = []
-        for offset, along in tries:
-            at, rotation, _line = _dim_geometry(node, offset, along, per_pt)
-            options[(key, round(at[0], 6), round(at[1], 6))] = (offset, along)
-            cands.append(Candidate(at, "center", rotation))
-        requests.append(AnnotationRequest(key, _dim_label(node), cands[0].at, tuple(cands),
-                                          height_pt=node.height_pt, priority=30))
-    placements = run(requests, ink_all) if requests else {}
-    for index, node in enumerate(dims):
-        placed = placements[f"dim:{index}"]
-        at = placed.candidate.at
-        offset, along = options[(f"dim:{index}", round(at[0], 6), round(at[1], 6))]
+    def strings(steps: dict[int, float]) -> list:
+        """``(offset, along, box)`` per string; ``steps`` holds one to a line's move."""
+        options: dict = {}
+        requests = []
+        for index, node in enumerate(dims):
+            key = f"dim:{index}"
+            cands = []
+            for offset, along in _dim_options(node, per_pt, scale):
+                if index in steps and offset - node.offset != steps[index]:
+                    continue
+                at, rotation, _line = _dim_geometry(node, offset, along, scale)
+                options[(key, round(at[0], 6), round(at[1], 6))] = (offset, along)
+                cands.append(Candidate(at, "center", rotation))
+            wide, tall = dim_text_size(node, scale)
+            requests.append(AnnotationRequest(key, dim_label(node), cands[0].at, tuple(cands),
+                                              height_pt=node.height_pt, priority=30,
+                                              extent_pt=(wide / per_pt, tall / per_pt)))
+        placements = run(requests, ink_all) if requests else {}
+        out = []
+        for index in range(len(dims)):
+            placed = placements[f"dim:{index}"]
+            at = placed.candidate.at
+            offset, along = options[(f"dim:{index}", round(at[0], 6), round(at[1], 6))]
+            out.append((offset, along, placed.box))
+        return out
+
+    chosen = strings({})
+    if steps := _chain_steps(dims, [offset for offset, _along, _box in chosen]):
+        chosen = strings(steps)
+    for node, (offset, along, taken) in zip(dims, chosen, strict=True):
         new = node.model_copy(update={"offset": offset, "text_along": along})
         replace[id(node)] = [new]
-        fixed_boxes.append(placed.box)
-        fixed_lines.append(_dim_geometry(new, offset, along, per_pt)[2])
+        fixed_boxes.append(taken)
+        fixed_lines.append(_dim_geometry(new, offset, along, scale)[2])
 
     # 2. A leader that overprints a ladder slides up or down its own column.
     requests = []

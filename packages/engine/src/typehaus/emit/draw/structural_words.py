@@ -8,6 +8,7 @@ from collections.abc import Iterable, Mapping
 from typing import TYPE_CHECKING
 
 from typehaus.emit.draw.typography import inches_16th
+from typehaus.resolve.assembly_material import structure_is_concrete
 
 if TYPE_CHECKING:
     from typehaus.resolve.model import ResolvedModel
@@ -65,7 +66,7 @@ def support_words(model: ResolvedModel, tag: str, marks: Mapping[str, str]) -> s
     if kind == "Beam":
         return f"{member_words(element.size)} beam"
     if kind == "Post":
-        if "concrete" in structure_words(model, element.assembly or "").lower():
+        if structure_is_concrete(model.plan, element.assembly):
             return f"{member_words(element.size)} concrete column"
         return f"{member_words(element.size)} post"
     return {"Footing": "Footing", "Pad": "Concrete pad", "Slab": "Concrete slab",

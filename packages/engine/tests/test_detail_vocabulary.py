@@ -373,18 +373,8 @@ def test_protection_board_starts_two_inches_below_grade(catlin_model):
 def test_buried_foundation_foam_gets_no_protection_board(catlin_model):
     """Buried foam gets no board — the backfill protects it.
 
-    The case that documents this rule is the sunken garden's curb, through a particular
-    door: ``foam_protection_board`` DOES fall to its derived branch here (there is no
-    covering layer to short it out), but the curb's top is at -102 3/16", 5'-8" below site
-    grade, so the derived ``height_in`` comes out negative — below
-    ``min_exposed_height_in`` — and the component returns nothing.
-
-    That is a thinner guarantee worth saying out loud: it rests on the negative-height gate
-    rather than on the foam being covered, and ``site.grade`` is a single house-wide number
-    that knows nothing about the excavation. If that dispatch ever changes, this wall would
-    draw protection board on a face inside a brick cavity.
-
-    (The perimeter stands 2'-6" out of the ground — see the test below.)"""
+    The case that documents this rule is the sunken garden's curb, which models no
+    protection layer. (The perimeter stands 2'-6" out of the ground — see the test below.)"""
     _derived, scene = _exact_detail_scene(
         catlin_model, "wall_foundation:EXT_2X6_LP_PANEL|GARDEN_CURB_6")
     assert "foam-protection-board" not in _component_tags(scene)
@@ -470,17 +460,13 @@ def test_sill_gasket_is_the_compressed_sixteenth(catlin_model):
     consumer draws the bolted-down joint, and the bearing seat is derived from the same
     compressed dimension (``params/main_deck.py``).
     """
-    from typehaus.emit.draw.detail_components import BASEMENT_TO_FRAMED_WALL
-
     uncompressed = float(_reference("basementtoframedwalldetail")["sill"]["gasket_in"])
     assert uncompressed == pytest.approx(0.25)
-    assert BASEMENT_TO_FRAMED_WALL.sill_gasket_in == pytest.approx(0.0625)
 
     _derived, scene = _detail_scene(catlin_model, "wall_foundation:BASEMENT_10")
     gasket = _component_nodes(scene, "sill-gasket")[0]
     height = (max(z for _u, z in gasket.points) - min(z for _u, z in gasket.points))
-    # EXT_2X6 authors the same 1/16" on its own FramingSpec, so the drawn joint and
-    # the config fallback agree — as they must, or the seat and the drawing disagree.
+    # EXT_2X6 authors 1/16" on its own FramingSpec, which the bearing seat derives from.
     assert height == pytest.approx(0.0625, abs=1e-6)
 
 
@@ -488,14 +474,13 @@ def test_slab_thermal_break_and_sealant_match_the_reference(catlin_model):
     from typehaus.emit.draw.detail_components import SLAB_EDGE
 
     slab = _reference("basementconstruction")["slab"]
-    assert SLAB_EDGE.thermal_break_in == pytest.approx(float(slab["thermal_break_in"]))
     assert SLAB_EDGE.sealant_cap_in == pytest.approx(float(slab["sealant_in"]))
 
     _derived, scene = _detail_scene(catlin_model, "wall_foundation:GARAGE_ICF_6")
     breaks = _component_nodes(scene, "thermal-break")
     assert breaks
     width = (max(u for u, _z in breaks[0].points) - min(u for u, _z in breaks[0].points))
-    assert width == pytest.approx(SLAB_EDGE.thermal_break_in, abs=1e-6)
+    assert width == pytest.approx(float(slab["thermal_break_in"]), abs=1e-6)
 
 
 def test_perimeter_drain_config_matches_the_reference(catlin_model):
@@ -907,19 +892,21 @@ def test_drain_tile_spec_reads_the_footing_bedding(catlin_model):
 
 
 def test_sill_gasket_prefers_the_authored_framing_spec():
-    """``FramingSpec.sill_gasket`` on the assembly's structure layer wins; absent, the
-    pinned reference (1/16" compressed) stands."""
+    """``FramingSpec.sill_gasket`` on the assembly's structure layer wins; absent, a resolved
+    sill plate gives the compressed 1/16", and with neither no gasket is drawn."""
     from types import SimpleNamespace
 
-    from typehaus.emit.draw.detail_components import BASEMENT_TO_FRAMED_WALL
     from typehaus.emit.draw.detail_components.wall_base import sill_gasket_in
     from typehaus.quantities import inch
 
-    def _model(assembly):
+    def _model(assembly, returns=()):
         library = SimpleNamespace(resolve_assembly=lambda _tag: assembly)
-        return SimpleNamespace(plan=SimpleNamespace(library=library))
+        return SimpleNamespace(plan=SimpleNamespace(library=library),
+                               construction_returns=returns)
 
-    wall = SimpleNamespace(assembly="STUB")
+    ring = ((0.0, 0.0), (1.0, 0.0), (1.0, 0.1), (0.0, 0.1))
+    wall = SimpleNamespace(assembly="STUB", z0_m=0.0,
+                           layers=(SimpleNamespace(function="structure", polygon=ring),))
     authored = SimpleNamespace(layers=(
         SimpleNamespace(framing=None),
         SimpleNamespace(framing=SimpleNamespace(sill_gasket=inch(0.5))),
@@ -927,10 +914,11 @@ def test_sill_gasket_prefers_the_authored_framing_spec():
     assert sill_gasket_in(_model(authored), wall) == pytest.approx(0.5)
 
     bare = SimpleNamespace(layers=(SimpleNamespace(framing=None),))
-    assert sill_gasket_in(_model(bare), wall) == pytest.approx(
-        BASEMENT_TO_FRAMED_WALL.sill_gasket_in)
-    assert sill_gasket_in(_model(None), wall) == pytest.approx(
-        BASEMENT_TO_FRAMED_WALL.sill_gasket_in)
+    # Nothing stated and no sill plate resolved under the wall: nothing is drawn.
+    assert sill_gasket_in(_model(bare), wall) is None
+    assert sill_gasket_in(_model(None), wall) is None
+    sill = SimpleNamespace(kind="bearing_plate", z0_m=0.0, outline=ring)
+    assert sill_gasket_in(_model(bare, (sill,)), wall) == pytest.approx(0.0625)
 
 
 def test_thermal_break_spec_reads_the_slab_source(catlin_model):
@@ -994,3 +982,90 @@ def test_no_glazing_line_spans_a_whole_detail_crop(catlin_model):
             assert height < span - 1e-6, (
                 f"{derived.key}: glazing line spans the whole crop"
             )
+
+
+def test_a_stated_hanger_and_strip_width_leave_no_open_item(catlin_model, monkeypatch):
+    """The eave's provisional words come from what the house has not stated."""
+    from typehaus.emit.draw.detail_holds import _items, _lettering
+    from typehaus.emit.draw.details import _overlay_components
+    from typehaus.model.roofing import RoofingStandard
+    from typehaus.quantities import inch
+
+    def said() -> set:
+        derived, _scene = _exact_detail_scene(catlin_model, "wall_roof:EXT_2X6|ROOF")
+        words = _lettering(_overlay_components(catlin_model, derived))
+        return {item.key for text in words for _match, item, _words in _items(text)}
+
+    hanger, strip = "detail.gutter_hanger", "detail.eave_strip"
+    assert {hanger, strip} <= said()
+    plan_cls = type(catlin_model.plan)
+    original = plan_cls.standard
+
+    def stated(plan, kind):
+        found = original(plan, kind)
+        if kind is not RoofingStandard:
+            return found
+        return found.model_copy(update={"gutter_hanger": "hidden-hanger",
+                                        "eave_strip_width": inch(9)})
+
+    monkeypatch.setattr(plan_cls, "standard", stated)
+    assert not {hanger, strip} & said()
+
+
+def test_an_unmodelled_thermal_break_drain_and_board_are_not_drawn(catlin_model_ro):
+    """The same junctions with the three facts taken off the model draw none of the three.
+    No house crop reaches a footing, so the drain is asked of a crop that does."""
+    from dataclasses import replace
+
+    from typehaus.emit.draw.detail_components.below_grade import (
+        bedding_for,
+        build_below_grade_components,
+        footing_under,
+    )
+
+    class Unstated:
+        """The plan, stating no edge break and no drain tile."""
+
+        def __init__(self, plan):
+            self._plan = plan
+
+        def __getattr__(self, name):
+            return getattr(self._plan, name)
+
+        def by_tag(self, tag):
+            found = self._plan.by_tag(tag)
+            if getattr(found, "perimeter_thermal_break", None) is None:
+                return found
+            return found.model_copy(update={"perimeter_thermal_break": None})
+
+        def elements_of_kind(self, kind):
+            found = self._plan.elements_of_kind(kind)
+            if kind != "FootingBedding":
+                return found
+            return [e.model_copy(update={"drain_tile": False}) for e in found]
+
+    model = catlin_model_ro
+    bare = replace(model, _tag_index={}, plan=Unstated(model.plan), walls=[
+        replace(w, layers=tuple(la for la in w.layers if not la.is_banded))
+        for w in model.walls])
+
+    def junctions(of):
+        keys = [d.key for d in derive_detail_slices(model)
+                if d.key.startswith("wall_foundation:GARAGE_ICF_6")]
+        return set().union(*(_component_tags(_exact_detail_scene(of, k)[1]) for k in keys))
+
+    def drain(of, wall, axis, station):
+        nodes = build_below_grade_components(of, wall, crop, axis, station)
+        return any(str(getattr(n, "tag", "")).endswith("french-drain") for n in nodes)
+
+    crop = ((-100.0, -100.0), (100.0, 100.0))
+    tiled = [w for w in model.walls
+             if (bed := bedding_for(model, footing_under(model, w))) and bed.drain_tile]
+    cut = next((w, axis, station) for w in tiled for axis, station in
+               (("x", (w.axis[0][0] + w.axis[1][0]) / 2), ("y", (w.axis[0][1] + w.axis[1][1]) / 2))
+               if drain(model, w, axis, station))
+
+    stated = {"thermal-break", "foam-protection-board"}
+    assert stated <= junctions(model)
+    assert not stated & junctions(bare)
+    assert not drain(bare, *cut)

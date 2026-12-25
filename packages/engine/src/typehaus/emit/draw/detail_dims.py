@@ -8,14 +8,18 @@ from collections.abc import Sequence
 from shapely.geometry import LineString, Polygon, box
 from shapely.geometry.base import BaseGeometry
 
-from typehaus.emit.draw.annotate import DODGE_GAP_PT, leader_box
+from typehaus.emit.draw.annotate import (
+    dim_text_box,
+    dim_text_size,
+    is_upright,
+    leader_box,
+)
 from typehaus.emit.draw.keyed_notes import KEY_LAYER
 from typehaus.emit.draw.scene import ArchDimension, IRNode, Leader, Polyline
 from typehaus.emit.draw.sheet_frame import view_scale
-from typehaus.emit.draw.sheet_style import DIMENSION, text_width
 from typehaus.emit.draw.typography import model_in_per_pt
 
-_LINE_PT = 12.0
+_LINE_PT = 12.0   #: one dimension line's step
 _WIDER = 1.35        #: text this much longer than its line still reads as centred on it
 _HIT, _CROSS, _OVER = 100.0, 60.0, 30.0   #: text on lettering, a line through text, two lines
 _STEP, _SLIDE, _INK = 12.0, 1.5, 4.0
@@ -41,7 +45,7 @@ def settle(dims: Sequence[ArchDimension], scale: float, labels: Sequence[IRNode]
         best = min(_tries(node, scale),
                    key=lambda t: _cost(node, t, scale, taken, others, [*leaders, *units], solid))
         own[index] = _line(node, best[0])
-        taken.append(box(*text_box(node, best[0], best[1], scale)))
+        taken.append(box(*dim_text_box(node, best[0], best[1], scale)))
         out.append(node.model_copy(update={"offset": best[0], "text_along": best[1]}))
     return out
 
@@ -50,37 +54,17 @@ def _within(line: LineString, solid: BaseGeometry) -> float:
     return line.intersection(solid).length / line.length if line.length else 0.0
 
 
-def _vertical(node: ArchDimension) -> bool:
-    return abs(node.p1[0] - node.p0[0]) < abs(node.p1[1] - node.p0[1])
-
-
 def _line(node: ArchDimension, offset: float) -> LineString:
-    if _vertical(node):
+    if is_upright(node):
         x = node.p0[0] + offset
         return LineString([(x, node.p0[1]), (x, node.p1[1])])
     y = node.p0[1] + offset
     return LineString([(node.p0[0], y), (node.p1[0], y)])
 
 
-def _width(node: ArchDimension, scale: float) -> float:
-    return (text_width(node.text or "", DIMENSION) * 12.0 / scale) + 4.0 * model_in_per_pt(scale)
-
-
-def text_box(node: ArchDimension, offset: float, along: float,
-             scale: float) -> tuple[float, float, float, float]:
-    """What the lettering covers, as the writer sets it: above, or left of an upright line."""
-    per_pt = model_in_per_pt(scale)
-    half, gap, tall = _width(node, scale) / 2.0, DODGE_GAP_PT * per_pt, _LINE_PT * per_pt
-    if _vertical(node):
-        x, z = node.p0[0] + offset, (node.p0[1] + node.p1[1]) / 2.0 + along
-        return (x - gap - tall, z - half, x - gap, z + half)
-    u, y = (node.p0[0] + node.p1[0]) / 2.0 + along, node.p0[1] + offset
-    return (u - half, y + gap, u + half, y + gap + tall)
-
-
 def _tries(node: ArchDimension, scale: float) -> list[tuple[float, float, float]]:
     """``(offset, along, what it costs before anything is in the way)``."""
-    width, length = _width(node, scale), math.dist(node.p0, node.p1)
+    width, length = dim_text_size(node, scale)[0], math.dist(node.p0, node.p1)
     alongs = []
     if width <= length * _WIDER:
         alongs.append((0.0, 0.0))
@@ -100,7 +84,7 @@ def _tries(node: ArchDimension, scale: float) -> list[tuple[float, float, float]
 
 def _cost(node, spot, scale: float, taken, others, crossed, solid) -> float:
     offset, along, cost = spot
-    text = box(*text_box(node, offset, along, scale))
+    text = box(*dim_text_box(node, offset, along, scale))
     line = _line(node, offset)
     cost += _HIT * sum(text.intersects(shape) for shape in taken)
     cost += _CROSS * sum(text.intersects(other) for other in (*others, *crossed))

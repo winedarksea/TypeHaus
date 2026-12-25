@@ -59,7 +59,7 @@ def test_an_eave_detail_does_not_point_at_a_rake():
 ])
 def test_no_level_line_strikes_a_height_figure(plates, lines) -> None:
     """An eave plate halfway up a one-storey house stands at its height figure's middle."""
-    from typehaus.emit.draw.detail_dims import text_box
+    from typehaus.emit.draw.annotate import dim_text_box as text_box
     from typehaus.emit.draw.scene import ArchDimension, Polyline, SceneBuilder
     from typehaus.emit.draw.section_levels import Rung, emit_ladder
     from typehaus.emit.draw.section_place import ClearPaper
@@ -78,3 +78,15 @@ def test_no_level_line_strikes_a_height_figure(plates, lines) -> None:
     assert {sum(p[0][1] == z for p in drawn) for z in plates} == lines
     assert not [p for p in drawn if z0 < p[0][1] < z1
                 and p[0][0] < u1 - 1e-6 and p[-1][0] > u0 + 1e-6]
+
+
+def test_a_measured_dimension_reserves_the_room_its_printed_figure_takes() -> None:
+    """Every layout pass boxes a dimension from the figure it prints, authored or measured."""
+    from typehaus.emit.draw.annotate import dim_label
+    from typehaus.emit.draw.annotate import dim_text_box as text_box
+    from typehaus.emit.draw.scene import ArchDimension, NamedPoint
+
+    ends = (NamedPoint(xy=(0.0, 0.0), name="W"), NamedPoint(xy=(24.0, 0.0), name="E"))
+    measured = ArchDimension(ends=ends, p0=(0.0, 0.0), p1=(24.0, 0.0), offset=6.0)
+    authored = measured.model_copy(update={"text": dim_label(measured)})
+    assert text_box(measured, 6.0, 0.0, 1.0) == text_box(authored, 6.0, 0.0, 1.0)

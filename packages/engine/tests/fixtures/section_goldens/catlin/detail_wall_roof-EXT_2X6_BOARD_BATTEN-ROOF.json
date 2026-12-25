@@ -2450,7 +2450,7 @@
         438.52612086912086,
         310.27655950878454
       ],
-      "text": "K1 stock rake 52126XX over the membrane\nat the deck edge",
+      "text": "Residential Rake 52126XX at the deck\nedge",
       "height": 1.6,
       "height_pt": 7.0,
       "layer": "A-ANNO-TEXT",
@@ -2469,13 +2469,13 @@
       },
       "at": [
         453.75000000000006,
-        298.1330443112628
+        299.2219332001517
       ],
       "to": [
         439.16909786027685,
         308.7040917006813
       ],
-      "text": "K2 rake leg 1\" below the wall head, over\nthe closure",
+      "text": "rake leg below the wall head",
       "height": 1.6,
       "height_pt": 7.0,
       "layer": "A-ANNO-TEXT",
@@ -2494,13 +2494,13 @@
       },
       "at": [
         453.75000000000006,
-        294.57471097792944
+        296.75248875570725
       ],
       "to": [
         428.7500000000001,
         308.02665361640504
       ],
-      "text": "K5 rake nailer on the raked top plate",
+      "text": "2x6 raked top plate",
       "height": 1.6,
       "height_pt": 7.0,
       "layer": "A-ANNO-TEXT",
@@ -2519,13 +2519,13 @@
       },
       "at": [
         453.75000000000006,
-        291.0163776445961
+        293.1941554223739
       ],
       "to": [
         438.37500000000006,
         307.52665361640504
       ],
-      "text": "K3 BBD75 slope-cut, Universal Closure\ntaped to it",
+      "text": "Metal Sales BBD75-1212 board & batten\npanel slope-cut at the rake",
       "height": 1.6,
       "height_pt": 7.0,
       "layer": "A-ANNO-TEXT",
@@ -2544,13 +2544,13 @@
       },
       "at": [
         453.75000000000006,
-        287.45804431126277
+        288.54693320015167
       ],
       "to": [
         434.00000000000006,
         306.52665361640504
       ],
-      "text": "K6 wall foam tight to the deck underside",
+      "text": "closed-cell spray polyurethane foam\ntight to the deck underside",
       "height": 1.6,
       "height_pt": 7.0,
       "layer": "A-ANNO-TEXT",
@@ -3581,14 +3581,12 @@
     "• Deck: 19/32\" CDX, 40/20, oversailing the gable to the girt face.",
     "• Butyl membrane 240 F, full field to the deck edge. 24 ga Image II, nail flange.",
     "• Wall: 2x6, 1/2\" ply, 4\" ccSPF, 1/2\" gap, KDAT girts, 3/4\" BBD75. No WRB.",
+    "• Rake: stock Residential Rake 52126XX over the membrane at the deck edge.",
+    "• Rake leg stops 1\" under the wall head and covers the closure.",
+    "• BBD75 slope-cut at the rake; Universal Closure 6411499 taped to it.",
     "• Rake foot sits on the Extended Eave leg; the rake sheds onto the eave.",
-    "",
-    "KEYED NOTES:",
-    "K1  Rake: stock Residential Rake 52126XX over the membrane at the deck edge.",
-    "K2  Rake leg stops 1\" under the wall head and covers the closure.",
-    "K3  BBD75 slope-cut at the rake; Universal Closure 6411499 taped to it.",
-    "K5  Rake nailer on the raked top plate closes the cladding's raked edge.",
-    "K6  Wall foam tight to the deck underside: closed-cell fill. No high-expansion foam."
+    "• Rake nailer on the raked top plate closes the cladding's raked edge.",
+    "• Wall foam tight to the deck underside: closed-cell fill. No high-expansion foam."
   ],
   "frame": {
     "paper": [

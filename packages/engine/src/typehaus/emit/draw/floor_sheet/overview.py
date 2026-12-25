@@ -77,7 +77,7 @@ def _draw(c: Canvas, house: ResolvedModel, model: ResolvedModel, storey: str, vi
     emit_room_names(c, model, storey, {}, small=True, building=poche, bare=True)
     shown = labels.emit_opening_marks(c, model, storey, set(), poche, spare=True) if whole else ()
     emit_room_names(c, model, storey, {}, small=False, building=poche, bare=True)
-    if not view.half and any(is_masonry_host(wall) for wall in cut_walls(model, storey)):
+    if not view.half and any(is_masonry_host(model.plan, w) for w in cut_walls(model, storey)):
         labels.emit_garage_below(c, model, storey, poche.convex_hull, cite=False)
     if whole:
         labels.emit_surface_names(c, model, storey, decks, spare=True)

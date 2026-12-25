@@ -1,8 +1,8 @@
 """The rake (a gable wall under the roof's edge): leaders only, over what the cut draws.
 
-The stock rake metal, the BBD75 wall head and the raked top plate are all resolved
-geometry, so the section already cuts them; this overlay names them (C7-E7). A piece the cut
-does not pass through gets no leader.
+The rake metal, the wall head and the raked top plate are all resolved geometry, so the
+section already cuts them; this overlay names them from the model (C7-E7). A piece the cut
+does not pass through gets no leader. House claims belong to the Transition's sheet notes.
 """
 
 from __future__ import annotations
@@ -14,9 +14,11 @@ from typehaus.emit.draw.detail_components.eave_labels import (
     member_anchor,
     roof_labels,
 )
+from typehaus.emit.draw.detail_components.eave_water import catalog_name
 from typehaus.emit.draw.detail_components.geometry import layer_intervals
 from typehaus.emit.draw.scene import IRNode
 from typehaus.emit.draw.typography import TEXT_PT
+from typehaus.library.trim._image_ii import IMAGE_II_RESIDENTIAL_RAKE
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.geometry_members import member_solid
 from typehaus.resolve.geometry_slice import CutPlane, slice_solid
@@ -34,16 +36,19 @@ def rake(model, wall, crop, direction, station, scale=None) -> list[IRNode]:
     at = (roof, direction, station, clad_out, junction_z)
     entries = roof_labels(model, roof, clad_out, junction_z, out_sign, slope, climbs=False) + [
         (member_anchor(*at, "drip_edge", _RAKE_LEG),
-         "K1 stock rake 52126XX over the membrane at the deck edge"),
+         f"{catalog_name(IMAGE_II_RESIDENTIAL_RAKE)} at the deck edge"),
         (_rake_leg_foot(roof, direction, station, clad_out, junction_z),
-         "K2 rake leg 1\" below the wall head, over the closure"),
-        (_band_head(wall, direction, station, junction_z, "cladding", 2.0),
-         "K3 BBD75 slope-cut, Universal Closure taped to it"),
-        (_wall_member_anchor(wall, direction, station, "raked_plate"),
-         "K5 rake nailer on the raked top plate"),
-        (_band_head(wall, direction, station, junction_z, "insulation", 3.0),
-         "K6 wall foam tight to the deck underside"),
+         "rake leg below the wall head"),
     ]
+    head = _band_head(model, wall, direction, station, junction_z, "cladding", 2.0)
+    if head is not None:
+        entries.append((head[0], f"{head[1]} slope-cut at the rake"))
+    plate = _wall_member(wall, direction, station, "raked_plate")
+    if plate is not None:
+        entries.append((plate[0], f"{plate[1]} raked top plate"))
+    foam = _band_head(model, wall, direction, station, junction_z, "insulation", 3.0)
+    if foam is not None:
+        entries.append((foam[0], f"{foam[1]} tight to the deck underside"))
     entries = [(target, text) for target, text in entries
                if target is not None and _in_crop(target, crop)]
     entries.sort(key=lambda entry: -entry[0][1])
@@ -70,25 +75,31 @@ def _rake_leg_foot(roof, direction, station, clad_out, junction_z) -> Anchor | N
     return min(points, key=lambda p: p[1]) if points else None
 
 
-def _wall_member_anchor(wall, direction, station, category: str) -> Anchor | None:
-    solids = [member_solid(m) for m in getattr(wall, "members", ()) if m.category == category]
+def _wall_member(wall, direction, station, category: str) -> tuple[Anchor, str] | None:
+    """The centre of the cut ``category`` members, and their section."""
+    members = [m for m in getattr(wall, "members", ()) if m.category == category]
+    solids = [member_solid(m) for m in members]
     points = _cut_points([s for s in solids if s is not None], direction, station)
     if not points:
         return None
     us = [u for u, _ in points]
     zs = [z for _, z in points]
-    return ((min(us) + max(us)) / 2.0, (min(zs) + max(zs)) / 2.0)
+    return ((min(us) + max(us)) / 2.0, (min(zs) + max(zs)) / 2.0), members[0].profile
 
 
-def _band_head(wall, direction, station, junction_z, function: str,
-               drop_in: float) -> Anchor | None:
-    """The wall's outermost ``function`` layer, ``drop_in`` under the roof at the wall."""
-    bands = [iv for iv in layer_intervals(wall, direction, station).values()
+def _band_head(model, wall, direction, station, junction_z, function: str,
+               drop_in: float) -> tuple[Anchor, str] | None:
+    """The wall's outermost ``function`` layer, ``drop_in`` under the roof at the wall,
+    and its material's name."""
+    bands = [(name, iv) for name, iv in layer_intervals(wall, direction, station).items()
              if iv[2] == function]
     if not bands:
         return None
-    lo, hi, _function = bands[-1]
-    return ((lo + hi) / 2.0, junction_z - drop_in)
+    from typehaus.emit.draw.schedules.component_words import material_name
+
+    name, (lo, hi, _function) = bands[-1]
+    ref = next(la.material_ref for la in wall.layers if la.name == name)
+    return ((lo + hi) / 2.0, junction_z - drop_in), material_name(model, ref)
 
 
 def _in_crop(point, crop) -> bool:
