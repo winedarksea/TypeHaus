@@ -163,7 +163,8 @@ WALLS = [
     # The split is SAFE for the two windows on this wall, and that is worth stating rather
     # than hoping: `EXT_2X6` sets `layout_origin="line"`, so the stud module runs
     # THROUGH the seam from the facade's own layout line — "moving a node no longer
-    # re-phases anything" (guide/windows-facade.md, Facade grid). Both keep their bay centres and take no
+    # re-phases anything" (guide/windows-facade.md, Facade grid). Both keep their bay centres and
+    # take no
     # header. `structural.window_framing_module` is re-run anyway.
     #
     # ** TAG AND UID STAY ON THE NORTH PIECE **, which preserves WIN-A-W-N's `host` and its

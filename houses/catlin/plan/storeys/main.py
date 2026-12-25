@@ -1398,7 +1398,8 @@ OPENINGS = [
     # 37 mm below the old rail. Dining's fixed stool retains 75 mm and meets the slab.
     # 2026-10-16: E1 and E2 moved one 16" module south with the fireplace, to 4'-0" and
     # 10'-8", still mirrored about the brick's y=88" with each RO 3 3/4" off it. The trio
-    # (ROs 2'-10 1/2"..11'-9 1/2") now sits on the LVP. E1 columns with WIN-S-STUDY3 again (2026-11-08):
+    # (ROs 2'-10 1/2"..11'-9 1/2") now sits on the LVP. E1 columns with WIN-S-STUDY3 again
+    # (2026-11-08):
     # STUDY3 sits at 4'-0" so FO-A-STAIR's trimmer lands outside its header span.
     Window(uid="CMX309AAAA", tag="WIN-M-LIV-E1", host="W-M-E1",
            type_ref="WT-2748-TT", position=from_node("N-M-SE", ft(2, 10.25)), hinge="north",

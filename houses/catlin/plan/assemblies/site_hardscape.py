@@ -128,7 +128,8 @@ BALCONY_DECK_ALUMINUM = Assembly(
 
 # The breezeway's four 6x6 posts. NOT POST_WHITE_PAINT: that assembly is white-painted and
 # is shared with the balcony pillars and the stairwell posts, which stay white
-# (guide/exterior-veneer.md, Exterior colour), so pointing these at it would either recolour six pillars or claim a
+# (guide/exterior-veneer.md, Exterior colour), so pointing these at it would either recolour six
+# pillars or claim a
 # paint finish nobody is applying. These are bare KDAT 6x6 with a clear water repellent —
 # the breezeway reads as structure, not as trim. 5.5" is the true 6x6 section, matching
 # POST_WHITE_PAINT's body.
