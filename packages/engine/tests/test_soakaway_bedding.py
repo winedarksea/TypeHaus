@@ -23,8 +23,8 @@ _CID = "integrity.footing_bedding_soakaway"
 
 
 @pytest.fixture(scope="module")
-def soak_model(catlin_plan):
-    model, findings = resolve(soak_plan(catlin_plan))
+def soak_model():
+    model, findings = resolve(soak_plan())
     errors = [f for f in findings if f.severity.value == "error"]
     assert not errors, [f.message for f in errors]
     return model
@@ -34,7 +34,6 @@ def _bed(model, tag):
     return next(b for b in model.footing_beddings if b.tag == tag)
 
 
-@pytest.mark.slow
 def test_the_course_hangs_below_the_drained_section(soak_model):
     bed = _bed(soak_model, "FB-TEST-SOAK")
     pad_bottom = PAD_BOTTOM_FT * 0.3048
@@ -47,7 +46,6 @@ def test_the_course_hangs_below_the_drained_section(soak_model):
     assert plain.soakaway_z0_m is None and plain.stone_z0_m == plain.z0_m
 
 
-@pytest.mark.slow
 def test_the_tile_stays_in_the_drained_section(soak_model):
     """The pipe is where it physically is: on the drained section's floor, not the course's."""
     bed = _bed(soak_model, "FB-TEST-SOAK")
@@ -79,13 +77,11 @@ def test_a_course_that_is_not_one_is_an_error(bed, fragment):
         inlet_refs=("FD-X",), overflow_ref="daylight"))
 
 
-@pytest.mark.slow
-def test_the_error_reaches_the_resolver(catlin_plan):
-    _, findings = resolve(soak_plan(catlin_plan, soak=soak_bed(soakaway_depth=inch(-1))))
+def test_the_error_reaches_the_resolver():
+    _, findings = resolve(soak_plan(soak=soak_bed(soakaway_depth=inch(-1))))
     assert any(f.check_id == _CID and f.severity.value == "error" for f in findings)
 
 
-@pytest.mark.slow
 def test_the_course_is_billed_as_stone(soak_model):
     from typehaus.takeoff.sitework import footing_bedding_takeoff
 
@@ -99,14 +95,13 @@ def test_the_course_is_billed_as_stone(soak_model):
     assert row["geotextile_sqft"] == pytest.approx(area_sf + 16.0 * 3.0, abs=0.2)
 
 
-@pytest.mark.slow
 def test_the_two_beds_are_one_body_of_stone(soak_model):
     from typehaus.resolve.drainage_network import stone_bodies
 
     assert stone_bodies(soak_model)["FB-TEST-PLAIN"] == {"FB-TEST-SOAK", "FB-TEST-PLAIN"}
 
 
-def test_the_course_is_never_frost_section(catlin_model):
+def test_the_course_is_never_frost_section(catlin_model_ro):
     """30" of drained section plus a 12" course does NOT pass a 42" frost depth.
 
     FT-SG-S has nothing but its section (see ``test_frost_depth_excavation``). Cut the
@@ -115,8 +110,8 @@ def test_the_course_is_never_frost_section(catlin_model):
     """
     from test_frost_depth_excavation import _frost_by_tag
 
-    model = copy.copy(catlin_model)
-    court_floor = next(s for s in catlin_model.solids if s.tag == "SL-SG-FLOOR").z1_m
+    model = copy.copy(catlin_model_ro)
+    court_floor = next(s for s in catlin_model_ro.solids if s.tag == "SL-SG-FLOOR").z1_m
 
     def shorten(bed):
         if bed.host != "FT-SG-S":
@@ -124,7 +119,7 @@ def test_the_course_is_never_frost_section(catlin_model):
         z0 = court_floor - 36 * _IN
         return dataclasses.replace(bed, z0_m=z0, soakaway_z0_m=z0 - 12 * _IN)
 
-    model.footing_beddings = [shorten(b) for b in catlin_model.footing_beddings]
+    model.footing_beddings = [shorten(b) for b in catlin_model_ro.footing_beddings]
     finding = _frost_by_tag(model)["FT-SG-S"]
     assert "ASCE 32" not in finding.message
     assert finding.result is not Result.PASS, finding.message
