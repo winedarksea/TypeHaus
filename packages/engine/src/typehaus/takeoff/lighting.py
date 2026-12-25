@@ -203,6 +203,7 @@ def lighting_controls(model: ResolvedModel) -> list[dict[str, object]]:
     shows *that* a leg exists and this table says exactly which.
     """
     types = luminaire_types(model.plan.library)
+    by_tag = device_types(model)
     devices = electrical_devices(model)
     switches = {element.tag: element for storey in model.plan.storeys
                 for element in model.plan.storey_elements(storey.tag)
@@ -226,7 +227,7 @@ def lighting_controls(model: ResolvedModel) -> list[dict[str, object]]:
             if switch is None:
                 controls.append("(missing)")
                 continue
-            switch_type = device_types.get(switch.type_ref or "")
+            switch_type = by_tag.get(switch.type_ref or "")
             controls.append(getattr(switch_type, "control", None) or "toggle")
             if circuit is not None and switch.circuit not in (None, circuit):
                 crossed.append(name)
