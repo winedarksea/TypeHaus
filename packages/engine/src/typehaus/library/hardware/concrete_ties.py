@@ -9,6 +9,7 @@ from typehaus.hardware.catalog import (
     StructuralHardware,
 )
 from typehaus.library.hardware._common import _SIMPSON
+from typehaus.model.refs import HeadConnector
 
 HGAM10_MASONRY_GUSSET = StructuralHardware(
     tag="simpson-hgam10-masonry-gusset-angle",
@@ -173,3 +174,28 @@ HETA20Z_1PLY_EMBEDDED_BEAM_ANCHOR = StructuralHardware(
                   "wrapped. Limitations §9 item 4: combined directions sum to under 1.0."),
     ),
 )
+
+#: Opt-in cast-in column-head joints quoted off the rows above. The stand-off pack under the
+#: beam is the house's: ``model_copy`` its ``bearing`` and plan size in.
+HETA20Z_PAIR_HEAD = HeadConnector(
+    tie="HETA20Z", tie_count=2, set_rated=True, uplift_lb=2560.0, lateral_lb=1350.0,
+    load_duration_factor=1.6,
+    source="Simpson Strong-Tie FL11473 Table 3, double HETA, concrete, 2- or 3-ply, SP: "
+           "uplift 2,560, F1 1,350, F2 1,430 lb for the pair; note 1 already +60% for wind",
+    interaction_rule="FL11473-R4 §9 Limitations item 4: (Design Uplift / Allowable Uplift) + "
+                     "(Lateral Parallel / Allowable) + (Lateral Perpendicular / Allowable) "
+                     "< 1.0, for more than one direction on a single connection")
+
+#: The lateral is Table 3's printed 1-ply cell, which its own note 6 disputes: the house
+#: that takes the row accepts that reading.
+HETA20Z_PAIR_HEAD_1_PLY = HeadConnector(
+    tie="HETA20Z-1PLY", tie_count=2, set_rated=True, uplift_lb=1920.0, lateral_lb=900.0,
+    load_duration_factor=1.6,
+    source="Simpson Strong-Tie FL11473 R6 (sealed 2023-10-17) p. 10 of 14, Table 3, double "
+           "HETA, concrete, 1-PLY columns, SP: uplift 1,920, F1 1,115, F2 900 lb for the pair, "
+           "10 nails 0.148x1-1/2 (5 per strap), straps wrapped over the beam top; note 1 "
+           "already +60% for wind; note 6 limits double-anchor lateral to 2-/3-ply while the "
+           "table prints 1-ply cells",
+    interaction_rule="FL11473 R6 §9 Limitations item 4: (Design Uplift / Allowable Uplift) + "
+                     "(Lateral Parallel / Allowable) + (Lateral Perpendicular / Allowable) "
+                     "< 1.0, for more than one direction on a single connection")
