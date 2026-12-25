@@ -27,6 +27,22 @@ def duct_standard(plan: Any) -> tuple[DuctStandard | None, list[Finding]]:
     return standard, findings
 
 
+def liner_words(plan: Any, duct: Any) -> str | None:
+    """``1" LINED, 10×4 CLEAR`` for a lined run, what both sheets print; None unlined."""
+    if not duct.lining:
+        return None
+    standard = plan.standard(DuctStandard)
+    row = standard.insulation(duct.lining) if standard is not None else None
+    if row is None:
+        return "LINED"
+    t = row.thickness.meters / M_PER_IN
+    sides = ((duct.diameter_m,) if duct.diameter_m is not None
+             else (duct.width_m, duct.depth_m))
+    clear = "×".join(f"{s / M_PER_IN - 2 * t:.3g}" for s in sides)
+    round_ = '" RD' if duct.diameter_m is not None else ""
+    return f'{t:g}" LINED, {clear}{round_} CLEAR'
+
+
 def _read(plan: Any) -> tuple[DuctStandard | None, list[Finding]]:
     standard = plan.standard(DuctStandard)
     if standard is None:

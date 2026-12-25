@@ -13,6 +13,7 @@ from _box_plan import box_plan, box_shell, box_storey
 from typehaus.checks.mep.duct_insulation import _Cells, _steps, duct_insulation
 from typehaus.checks import run_from_model
 from typehaus.checks.registry import CheckContext, Tier
+from typehaus.emit.draw.hvacplan import duct_label
 from typehaus.findings import Result
 from typehaus.model import (
     DuctInsulationRow,
@@ -30,6 +31,7 @@ from typehaus.model import (
 )
 from typehaus.model.enums import DuctSystem
 from typehaus.resolve import resolve
+from typehaus.resolve.duct_standard import liner_words
 from typehaus.takeoff.mep import duct_insulation_takeoff
 
 _STANDARD = DuctStandard(
@@ -170,3 +172,13 @@ def test_a_liner_is_billed_by_the_foot_and_needs_free_area():
         update={"lining": "R8V", "diameter": inch(4)})  # 2" each side of a 4" duct
     _, findings = resolve(box_plan(_STANDARD, choked))
     assert any("no free area" in f.message for f in findings)
+
+
+def test_both_sheets_say_a_lined_duct_is_lined():
+    plan, model = _house()
+    bare = next(d for d in model.ducts if d.tag == "DU-EA-BARE")
+    lined = dataclasses.replace(bare, lining="R3V")
+    assert liner_words(plan, bare) is None and duct_label(bare) == '6" RD EXHAUST'
+    words = liner_words(plan, lined)
+    assert words == '1" LINED, 4" RD CLEAR'
+    assert duct_label(lined, words) == '6" RD EXHAUST, 1" LINED, 4" RD CLEAR'
