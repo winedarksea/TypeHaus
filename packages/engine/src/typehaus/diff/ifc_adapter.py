@@ -21,6 +21,7 @@ from typehaus.diff.ifc_bounds import (
 )
 from typehaus.diff.model import DiffElem
 from typehaus.model.ids import derive_child_guid
+from typehaus.model.ifc_classes import PROXY, device_ifc_class, equipment_ifc_class
 from typehaus.resolve.box_members import member_footprint
 from typehaus.resolve.device_boxes import boxes_by_device
 from typehaus.resolve.geometry import (
@@ -127,25 +128,7 @@ def baseline_elems(model: ResolvedModel) -> list[DiffElem]:
         ))
     class_for_kind = {
         "furniture": "IfcFurniture", "plumbing": "IfcSanitaryTerminal",
-        "appliance": "IfcBuildingElementProxy",
-        "Register": "IfcAirTerminal", "Equipment": "IfcBuildingElementProxy",
-    }
-    # Mirrors emit/ifc/mep.py::_equipment_ifc_classes — HVAC equipment emits as a real
-    # IFC class, so it has to be read back as one here or every heat pump reads as a
-    # deletion on a round trip against our own IFC.
-    equipment_classes = {
-        "heat_pump": "IfcUnitaryEquipment", "indoor_head": "IfcUnitaryEquipment",
-        "ducted_air_handler": "IfcUnitaryEquipment",
-        "erv": "IfcAirToAirHeatRecovery", "fan": "IfcFan",
-    }
-    electrical_classes = {
-        "receptacle": "IfcOutlet", "gfci": "IfcOutlet", "receptacle_240": "IfcOutlet",
-        "switch": "IfcSwitchingDevice", "light": "IfcLightFixture",
-        "panel": "IfcElectricDistributionBoard",
-        "junction_box": "IfcJunctionBox", "meter": "IfcFlowMeter",
-        "disconnect": "IfcSwitchingDevice", "data_outlet": "IfcOutlet",
-        "spd": "IfcProtectiveDevice",
-        "led_driver": "IfcJunctionBox", "led_controller": "IfcController",
+        "appliance": PROXY, "Register": "IfcAirTerminal", "Equipment": PROXY,
     }
     device_types = {t.tag: t for t in model.plan.library.electrical_device_types}
     from typehaus.resolve.geometry_countertops import slab_hosts
@@ -163,17 +146,11 @@ def baseline_elems(model: ResolvedModel) -> list[DiffElem]:
         source = model.plan.by_tag(item.tag)
         source_kind = getattr(getattr(source, "kind", None), "value", "")
         if item.kind == "ElectricalDevice":
-            # The type's ``ifc_entity`` overrides the kind map on the way out
-            # (emit/ifc/mep.py::_device_ifc_classes), so it has to override it on the way back in
-            # too — otherwise every access point reads as a deletion on a round trip.
-            product_type = device_types.get(item.type_ref or "")
-            ifc_class = (getattr(product_type, "ifc_entity", None)
-                         or electrical_classes.get(source_kind, "IfcBuildingElementProxy"))
+            ifc_class = device_ifc_class(source_kind, device_types.get(item.type_ref or ""))
         elif item.kind == "Equipment":
-            ifc_class = equipment_classes.get(source_kind, "IfcBuildingElementProxy")
+            ifc_class = equipment_ifc_class(source_kind)
         else:
-            ifc_class = class_for_kind.get(
-                item.kind, class_for_kind.get(item.domain, "IfcBuildingElementProxy"))
+            ifc_class = class_for_kind.get(item.kind, class_for_kind.get(item.domain, PROXY))
         height = _placeable_height(model, item, source)
         # Recessed floor devices export their body below the mount plane. The resolved body
         # band is the same one the IFC emitter extrudes; using the mount elevation here
@@ -337,13 +314,16 @@ def _opening_frame_bounds(wall: ResolvedWall, opening: object) -> list[tuple[flo
             for x, y in ((-half_width, lo), (half_width, lo), (half_width, hi), (-half_width, hi))]
 
 
+def _product_type(model: ResolvedModel, type_ref: str | None) -> object | None:
+    library = model.plan.library
+    collections = (library.furniture_types, library.fixture_types, library.appliance_types,
+                   library.equipment_types, library.register_types,
+                   library.electrical_device_types)
+    return next((p for found in collections for p in found if p.tag == type_ref), None)
+
+
 def _placeable_height(model: ResolvedModel, item: object, source: object | None) -> float:
-    types = {product.tag: product for collection in (
-        model.plan.library.furniture_types, model.plan.library.fixture_types,
-        model.plan.library.appliance_types, model.plan.library.equipment_types,
-        model.plan.library.register_types, model.plan.library.electrical_device_types,
-    ) for product in collection}
-    product_type = types.get(item.type_ref)
+    product_type = _product_type(model, item.type_ref)
     if product_type is not None:
         return product_type.height.meters
     if item.kind == "Equipment":
@@ -352,13 +332,7 @@ def _placeable_height(model: ResolvedModel, item: object, source: object | None)
 
 
 def _type_ports(model: ResolvedModel, type_ref: str | None) -> str:
-    if type_ref is None:
-        return ""
-    products = (model.plan.library.furniture_types, model.plan.library.fixture_types,
-                model.plan.library.appliance_types, model.plan.library.equipment_types,
-                model.plan.library.register_types, model.plan.library.electrical_device_types)
-    product_type = next(
-        (item for collection in products for item in collection if item.tag == type_ref), None)
+    product_type = None if type_ref is None else _product_type(model, type_ref)
     if product_type is None:
         return ""
     return ";".join(sorted(

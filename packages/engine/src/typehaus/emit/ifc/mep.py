@@ -27,6 +27,7 @@ from typehaus.emit.ifc.architectural import _emit_service_ports, _type_identity
 from typehaus.emit.ifc.placeable_parts import ifc_parts, parts_representation
 from typehaus.emit.trades import PIPE_ACCESSORY_CATEGORIES
 from typehaus.model.ids import derive_child_guid, derive_guid
+from typehaus.model.ifc_classes import device_ifc_class, equipment_ifc_class
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.box_members import member_footprint
 from typehaus.resolve.device_boxes import boxes_by_device
@@ -405,30 +406,9 @@ def _rotation_metadata(element: Any, resolved: Any | None) -> str:
 
 
 def _equipment_ifc_classes(kind: str) -> tuple[str, str]:
-    """Map an ``EquipmentKind`` onto a real IFC class where one exists.
-
-    Split systems are ``IfcUnitaryEquipment`` — the IFC4 class for a packaged
-    heating/cooling unit, which is what a condenser, a wall head and a concealed ducted air
-    handler each are — an ERV is ``IfcAirToAirHeatRecovery`` and a FAN is ``IfcFan``.
-    Everything else (water
-    heaters, sauna heaters, resistance space heaters) has no better fit than the proxy it
-    already emitted as — including FURNACE and AIR_HANDLER, which are arguably unitary
-    equipment too but which nothing models yet; re-classing an element nobody authors would
-    churn the round-trip diff for no reader's benefit.
-
-    GUIDs are unaffected: ``derive_guid`` keys on the element uid, not the class, so a unit
-    that was a proxy in an earlier emit keeps its GlobalId across this change.
-
-    Mirrored by ``diff/ifc_adapter.py`` (``class_for_kind`` plus the external read list) —
-    change both together or the round-trip diff reads the class change as a deletion.
-    """
-    return {
-        "heat_pump": ("IfcUnitaryEquipment", "IfcUnitaryEquipmentType"),
-        "indoor_head": ("IfcUnitaryEquipment", "IfcUnitaryEquipmentType"),
-        "ducted_air_handler": ("IfcUnitaryEquipment", "IfcUnitaryEquipmentType"),
-        "erv": ("IfcAirToAirHeatRecovery", "IfcAirToAirHeatRecoveryType"),
-        "fan": ("IfcFan", "IfcFanType"),
-    }.get(kind, ("IfcBuildingElementProxy", "IfcBuildingElementProxyType"))
+    """The IFC entity pair for an ``EquipmentKind`` (``model/ifc_classes.py``)."""
+    entity = equipment_ifc_class(kind)
+    return entity, f"{entity}Type"
 
 
 def _emit_equipment(f: Any, body: Any, equipment: Any, storey: Any, storeys: dict[str, Any],
@@ -601,37 +581,11 @@ def _luminaire_photometry(product_type: Any) -> dict[str, Any]:
 
 
 def _device_ifc_classes(kind: str, product_type: Any | None = None) -> tuple[str, str]:
-    """The IFC entity pair for a device: its product type wins, else the kind map.
-
-    ``DeviceKind`` is the plan-symbol axis and is deliberately coarse — one ``DATA_OUTLET``
-    covers a patch enclosure, a wireless access point and a PoE camera, which share a glyph
-    and the E-COMM layer but are three different IFC entities landing in three different
-    Revit categories. Letting ``ElectricalDeviceType.ifc_entity`` override means the next
-    low-voltage product is one catalog entry rather than a patch to five engine maps."""
-    entity = getattr(product_type, "ifc_entity", None)
-    if entity:
-        type_entity = getattr(product_type, "ifc_type_entity", None) or f"{entity}Type"
-        return entity, type_entity
-    # Mirrored by diff/ifc_adapter.py (electrical_classes + the external read list) —
-    # change both together or the round-trip diff reads an edit as a deletion.
-    return {
-        "receptacle": ("IfcOutlet", "IfcOutletType"), "gfci": ("IfcOutlet", "IfcOutletType"),
-        "receptacle_240": ("IfcOutlet", "IfcOutletType"),
-        "switch": ("IfcSwitchingDevice", "IfcSwitchingDeviceType"),
-        "light": ("IfcLightFixture", "IfcLightFixtureType"),
-        "panel": ("IfcElectricDistributionBoard", "IfcElectricDistributionBoardType"),
-        "junction_box": ("IfcJunctionBox", "IfcJunctionBoxType"),
-        # IFC4 has no LED driver class: the driver rides its splice box, the controller
-        # is a controller.
-        "led_driver": ("IfcJunctionBox", "IfcJunctionBoxType"),
-        "led_controller": ("IfcController", "IfcControllerType"),
-        "meter": ("IfcFlowMeter", "IfcFlowMeterType"),
-        "disconnect": ("IfcSwitchingDevice", "IfcSwitchingDeviceType"),
-        "spd": ("IfcProtectiveDevice", "IfcProtectiveDeviceType"),
-        # Bare fallback for a low-voltage device whose type names no ``ifc_entity``: a data
-        # jack is an outlet. Access points and cameras override it on the type.
-        "data_outlet": ("IfcOutlet", "IfcOutletType"),
-    }.get(kind, ("IfcBuildingElementProxy", "IfcBuildingElementProxyType"))
+    """The IFC entity pair for a device: its product type wins, else the kind map."""
+    entity = device_ifc_class(kind, product_type)
+    override = (getattr(product_type, "ifc_type_entity", None)
+                if getattr(product_type, "ifc_entity", None) else None)
+    return entity, override or f"{entity}Type"
 
 
 def _rectangle(x: float, y: float, width: float, depth: float) -> list[tuple[float, float]]:
