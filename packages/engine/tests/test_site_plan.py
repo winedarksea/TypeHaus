@@ -414,9 +414,15 @@ def test_the_ground_storey_is_found_by_elevation_not_by_name():
     from typehaus.emit.draw.siteplan import _ground_storeys
     from typehaus.quantities import ft
 
-    levels = (("cellar", -9), ("ground", 0), ("chambers", 10), ("court", -9))
+    levels = (("cellar", -9), ("ground", 0), ("chambers", 10), ("court", -9), ("garden", 0))
+    homes = {"court": "court", "garden": "garden"}
     model = NS(
         plan=NS(project=NS(site=NS(grade=ft(-2))),
-                storeys=[NS(tag=tag, elevation=ft(z)) for tag, z in levels]),
-        rooms=[NS(storey=tag) for tag in ("cellar", "ground", "chambers")])
-    assert _ground_storeys(model) == {"cellar", "ground"}
+                storeys=[NS(tag=tag, elevation=ft(z)) for tag, z in levels],
+                building_of=lambda tag: homes.get(tag, "house"),
+                buildings=lambda: [NS(tag="house", kind="dwelling"),
+                                   NS(tag="court", kind="accessory"),
+                                   NS(tag="garden", kind="dwelling")]),
+        rooms=[NS(storey=tag) for tag in ("cellar", "ground", "chambers")], roofs=[])
+    # A dwelling with no room or roof still shows its walls; a roomless outbuilding does not.
+    assert _ground_storeys(model) == {"cellar", "ground", "garden"}

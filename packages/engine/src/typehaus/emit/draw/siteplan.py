@@ -103,12 +103,17 @@ _GROUND_FLOOR_OVER_GRADE_M = 1.5
 
 
 def _ground_storeys(model: ResolvedModel) -> set[str]:
-    """Storeys with rooms at or below the ground floor: basements and the floor at grade."""
-    grade = model.plan.project.site.grade
+    """Storeys at or below the ground floor that have rooms: basements and the floor at grade.
+    A dwelling with no room and no roof anywhere (a walled garden, a house not yet roomed)
+    counts them without."""
+    plan = model.plan
+    grade = plan.project.site.grade
     limit = (grade.meters if grade else 0.0) + _GROUND_FLOOR_OVER_GRADE_M
     roomed = {room.storey for room in model.rooms}
-    return {s.tag for s in model.plan.storeys
-            if s.tag in roomed and s.elevation.meters <= limit}
+    built = {plan.building_of(tag) for tag in roomed | {roof.storey for roof in model.roofs}}
+    bare = {b.tag for b in plan.buildings() if b.kind == "dwelling"} - built
+    return {s.tag for s in plan.storeys if s.elevation.meters <= limit
+            and (s.tag in roomed or plan.building_of(s.tag) in bare)}
 
 
 def _emit_roofs_or_wall_footprints(builder: SceneBuilder, model: ResolvedModel) -> None:
