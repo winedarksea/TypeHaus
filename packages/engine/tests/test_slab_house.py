@@ -6,6 +6,7 @@ import pytest
 from _box_plan import WOOD, box_library, box_project, box_shell, box_storey
 from _helpers import check_context
 
+from typehaus.checks.building_science.energy_load import estimate_block_load
 from typehaus.checks.code.mn_residential.alarms import alarm_on_every_storey
 from typehaus.checks.structural.footing_size import footing_size
 from typehaus.checks.structural.uplift_path import _stack_and_sill_links
@@ -24,6 +25,7 @@ from typehaus.model import (
     inch,
     pt,
 )
+from typehaus.preferences import Preferences
 from typehaus.resolve.foundation_storeys import foundation_only_storeys
 
 _SITE = {"grade": inch(-8), "ground_snow_load_psf": 50.0, "soil_class": "ML"}
@@ -87,3 +89,18 @@ def test_a_wall_tall_enough_for_a_basement_is_read_as_one():
     ctx = check_context(slab_house(wall_ft=8.0))
     assert not foundation_only_storeys(ctx.model)
     assert all("plus basement" in f.message for f in footing_size(ctx))
+
+
+def test_the_slab_states_its_edge_insulation_and_gets_an_edge_loss():
+    """90.1 Table A6.3's two rows: F-0.73 bare, F-0.54 at R-10, per foot of the 68' edge."""
+    def report(**slab):
+        return estimate_block_load(check_context(slab_house(slab=slab)).model, Preferences())
+
+    bare, insulated, unstated = (report(edge_insulation_r=0.0), report(edge_insulation_r=10.0),
+                                 report())
+    assert bare.heating_load_btu_per_hour - insulated.heating_load_btu_per_hour == \
+        pytest.approx(68 * (0.73 - 0.54) * (Preferences().interior_setpoint_f + 15))
+    for told in (bare, insulated):
+        assert "slab_on_grade_edge" in {c.kind for c in told.components}
+        assert not any("SL-1" in gap for gap in told.unknown_inputs)
+    assert any("Slab.edge_insulation_r" in gap for gap in unstated.unknown_inputs)

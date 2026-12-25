@@ -166,7 +166,8 @@ def slab_on_grade_f_factor(edge_r: float | None) -> tuple[float | None, str | No
     say. Only the two published constructions answer; anything between them is named.
     """
     if edge_r is None:
-        return None, "slab-edge insulation R-value (ASHRAE 90.1 Table A6.3 F-factor)"
+        return None, ("slab-edge insulation R-value (Slab.edge_insulation_r, 0 for none; "
+                      "ASHRAE 90.1 Table A6.3 F-factor)")
     for r_row, f_factor in _UNHEATED_SLAB_F_FACTORS:
         if abs(edge_r - r_row) < 0.5:
             return f_factor, None

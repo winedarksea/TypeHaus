@@ -554,10 +554,7 @@ def estimate_block_load(
         else:
             # A slab on grade loses heat around its EDGE, which is why every standard
             # publishes it as an F-factor per linear foot against outdoor design air — not
-            # as an area against soil. Nothing in this model carries slab-edge insulation
-            # as a number, so the F-factor is a named gap rather than an invented row.
-            # catlin has no slab on grade inside its envelope; this is here so the first
-            # house that does gets a gap instead of a ~2-10x understatement.
+            # as an area against soil. An edge the slab does not state is a named gap.
             perimeter_ft = _plan_perimeter_ft(slab_plan[slab.tag]) * slab_fraction[slab.tag]
             f_factor, gap = slab_on_grade_f_factor(_slab_edge_r(model, slab))
             if f_factor is None:
@@ -741,15 +738,9 @@ def _plan_perimeter_ft(outline) -> float:
 
 
 def _slab_edge_r(model: ResolvedModel, slab) -> float | None:
-    """R-value of the slab's EDGE insulation, or ``None`` where the model does not say.
-
-    Nothing in the IR carries a slab edge as its own surface: a ``Layer`` with
-    ``extent`` measured from ``GRADE`` is the closest thing, and it is a vertical band in
-    the *wall*, not a property of the slab. So this answers ``None`` today, deliberately —
-    the F-factor branch then names the gap rather than reading the slab's own R-value, which
-    is a horizontal resistance and answers a different question.
-    """
-    return None
+    """R-value of the slab's EDGE insulation as authored, or ``None`` where it is not stated.
+    Never the slab assembly's own R: that is a horizontal resistance, a different question."""
+    return getattr(model.plan.by_tag(slab.tag), "edge_insulation_r", None)
 
 
 def _assembly_r_value(model: ResolvedModel, tag: str, unknown: list[str]) -> float | None:
