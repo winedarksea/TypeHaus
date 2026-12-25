@@ -1,6 +1,8 @@
 """The P/M/E trade sheets of ``build_sheet_index`` (split out of ``sheets.py``)."""
 from __future__ import annotations
 
+from functools import partial
+
 from typehaus.emit.draw.drainageplan import has_drainage_content
 from typehaus.emit.draw.electricalplan import has_electrical_content
 from typehaus.emit.draw.hvacplan import has_hvac_content
@@ -57,6 +59,7 @@ from typehaus.emit.draw.trade_sheet.plumbing import PLUMBING, wet_groups
 from typehaus.emit.draw.trade_sheet.sheet import Trade, enlarged_sheet, trade_sheet, trade_views
 from typehaus.emit.draw.view_index import SERIES_SHEETS
 from typehaus.emit.draw.view_titles import storey_view
+from typehaus.preferences import Preferences
 from typehaus.resolve.model import ResolvedModel
 
 _PLANS = {"plumbing": "plumbing plan", "drainage": "storm drainage plan", "hvac": "HVAC plan",
@@ -83,7 +86,8 @@ def _level_plans(trade: Trade, index: int, storey_tag: str, level: ResolvedModel
 
 
 def trade_sheets(model: ResolvedModel, level_tags: list[str],
-                 at: dict[str, ResolvedModel], paper: tuple[float, float]) -> list[SheetSpec]:
+                 at: dict[str, ResolvedModel], paper: tuple[float, float],
+                 preferences: Preferences | None = None) -> list[SheetSpec]:
     """P-1xx/P-2xx/P-401/P-601, M-1xx/M-601, E-1xx/E-2xx and E-60x, in set order."""
     sheets: list[SheetSpec] = []
     plumbing_storeys = [tag for tag in level_tags if has_plumbing_content(at[tag], tag)]
@@ -180,6 +184,8 @@ def trade_sheets(model: ResolvedModel, level_tags: list[str],
 
     if has_runtime(model):
         sheets.append(table_sheet("schedule.backup", "Backup power runtime",
-                                  write_runtime_schedule, runtime_tables, sets=FULL_ONLY))
+                                  partial(write_runtime_schedule, preferences=preferences),
+                                  partial(runtime_tables, preferences=preferences),
+                                  sets=FULL_ONLY))
 
     return sheets

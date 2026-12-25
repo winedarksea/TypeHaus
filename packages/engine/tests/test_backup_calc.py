@@ -15,13 +15,20 @@ efficiency, a summer and a December 48 h cycle, the darkness bridge and the surp
 from __future__ import annotations
 
 import pytest
+from _helpers import CATLIN
 
+from typehaus.preferences import MepPreferences, Preferences, load_preferences
 from typehaus.takeoff.backup_calc import DEPTH_OF_DISCHARGE, backup_runtime_summary
 
 
 @pytest.fixture(scope="module")
 def summary(catlin_model):
-    return backup_runtime_summary(catlin_model)
+    return backup_runtime_summary(catlin_model, load_preferences(CATLIN))
+
+
+def _yields(summer=3.0, december=1.5):
+    return Preferences(mep=MepPreferences(pv_strong_day_kwh_per_kw=summer,
+                                          pv_december_day_kwh_per_kw=december))
 
 
 def _with_circuits(model, circuits):
@@ -155,7 +162,7 @@ def test_zero_storage_sustains_nothing(catlin_model):
                   for t in catlin_model.plan.library.equipment_types)
     library = catlin_model.plan.library.model_copy(update={"equipment_types": types})
     plan = catlin_model.plan.model_copy(update={"library": library})
-    result = backup_runtime_summary(_rebind(catlin_model, plan), strong_day_kwh_per_kw=50.0)
+    result = backup_runtime_summary(_rebind(catlin_model, plan), _yields(summer=50.0))
     assert result["cycle_48h"]["sustains_always_on"] is False
     assert result["darkness_bridge"]["bridges"] is False
     assert result["verdict"].startswith("no usable storage")
@@ -228,9 +235,12 @@ def test_an_authored_start_governs_the_surge(catlin_model, summary):
 def test_solar_input_scales_the_verdict(catlin_model, summary):
     """Solar yield is a parameter, not a rewrite: at 3.0 kWh/kW in December too, both seasons
     carry the always-on 48 h and the verdict is sufficient; at 1.8 summer fails (13.28 < 13.71)."""
-    sunny = backup_runtime_summary(catlin_model, winter_strong_day_kwh_per_kw=3.0)
+    sunny = backup_runtime_summary(catlin_model, _yields(december=3.0))
     assert sunny["cycle_48h_winter"]["sustains_always_on"] is True
     assert sunny["verdict"].startswith("sufficient")
-    dull = backup_runtime_summary(catlin_model, strong_day_kwh_per_kw=1.8)
+    dull = backup_runtime_summary(catlin_model, _yields(summer=1.8))
     assert dull["cycle_48h"]["sustains_always_on"] is False
     assert "add array, not battery" in dull["verdict"]
+    assert backup_runtime_summary(catlin_model)["verdict"] == (
+        f"{summary['verdict']}; the solar yield, 3 kWh per kW on a strong summer day and 1.5 in "
+        "December, is not stated for this site")

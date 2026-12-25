@@ -159,6 +159,11 @@ class MepPreferences:
     #: value or room tag (the tag wins); 0 drops a target. Over the check's own defaults.
     illuminance_lux: dict = field(default_factory=dict)
 
+    #: What each kW of this house's solar array yields on a strong day, summer and December,
+    #: for the backup runtime. None: the engine's estimate, and the report says so.
+    pv_strong_day_kwh_per_kw: float | None = None
+    pv_december_day_kwh_per_kw: float | None = None
+
     # --- advisory.luminaire_placement (checks/mep/lighting_placement.py) ---
     #: A ceiling luminaire standing over a body whose top is higher than this above its floor
     #: lights that top, not the work under it. 38" is a counter (36") plus its backsplash lip;

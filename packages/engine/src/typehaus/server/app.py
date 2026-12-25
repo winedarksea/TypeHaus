@@ -148,7 +148,7 @@ def create_app(house_dir: Path, ui_dist: Path | None = None, *,
 
         if state.model is None:
             return JSONResponse({"error": "model does not resolve"}, status_code=409)
-        return JSONResponse(bill_of_materials(state.model))
+        return JSONResponse(bill_of_materials(state.model, preferences=state.preferences))
 
     @app.get("/costs")
     def get_costs() -> Any:

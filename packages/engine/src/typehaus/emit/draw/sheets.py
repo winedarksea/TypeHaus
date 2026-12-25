@@ -297,7 +297,7 @@ def _level_sheets(model: ResolvedModel, preferences: Preferences | None,
     return [*structural_sheets(model, level_tags, at, paper, house_dir, report,
                                engineered=engineered, profile=profile, preferences=preferences),
             *architectural_sheets(model, level_tags, at, paper, listed),
-            *trade_sheets(model, level_tags, at, paper)]
+            *trade_sheets(model, level_tags, at, paper, preferences)]
 
 
 def _listed_details(model: ResolvedModel, listed: frozenset[str]) -> list[SheetView]:
