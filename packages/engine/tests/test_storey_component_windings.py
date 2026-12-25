@@ -9,8 +9,11 @@ inside-out; ``advisory.cladding_side_mismatch`` could only detect that after the
 
 from __future__ import annotations
 
+import pytest
+
 from typehaus.model import (
     Building,
+    FoundationWall,
     Library,
     Node,
     PlanModel,
@@ -103,6 +106,29 @@ def test_a_component_with_no_closed_loop_keeps_its_authored_geometry() -> None:
     assert windings.sign_for_wall(free_wall) == UNRECOVERABLE_WINDING_OUTWARD_SIGN
     assert windings.sign_for_wall(next(e for e in plan.storey_elements("ground")
                                        if e.tag == "BIG-W0")) == -1.0
+
+
+@pytest.mark.parametrize("shift", [0.0, 1e-10, 0.3048, 7.3152, -11.1])
+@pytest.mark.parametrize(("kind", "reverse", "sign"), [
+    ("FoundationWall", False, -1.0), ("FoundationWall", True, 1.0),  # outside the U either way
+    ("Wall", False, 1.0), ("Wall", True, 1.0),                       # the authored left
+])
+def test_an_open_chain_takes_its_side_from_a_rule_not_from_round_off(
+        shift: float, kind: str, reverse: bool, sign: float) -> None:
+    """Walking an open U out and back encloses about 1e-15 m2, of either sign."""
+    corners = [(0.0, 0.0), (7.3152, 0.0), (7.3152, 6.096), (0.0, 6.096)]
+    nodes = [Node(uid=f"u-n{i}", tag=f"U-N{i}", position=pt(m(x + shift), m(y + shift)))
+             for i, (x, y) in enumerate(corners)]
+    pairs = [(1, 0), (2, 1), (3, 2)] if reverse else [(0, 1), (1, 2), (2, 3)]
+    wall_type = FoundationWall if kind == "FoundationWall" else Wall
+    walls = [wall_type(uid=f"u-w{i}", tag=f"U-W{i}", start_node=f"U-N{a}", end_node=f"U-N{b}",
+                       assembly=_ASSEMBLY_REF) for i, (a, b) in enumerate(pairs)]
+
+    windings = resolve_storey_windings(_plan(*nodes, *walls), "ground")
+
+    assert windings.sign_for_wall(walls[0]) == sign
+    # Still not a closed loop: the retaining calculations refuse a heel side on 0 area.
+    assert set(windings.outer_loop_area_by_component_key.values()) == {0.0}
 
 
 def test_catlin_basement_structures_resolve_independently(catlin_model) -> None:
