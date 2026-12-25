@@ -236,9 +236,9 @@ def test_orderable_size_fields_reject_nonsense(update):
 
 
 def test_profiled_metal_windows_have_four_terminated_sides(catlin_model_ro):
-    from typehaus.model.cladding_trim import TrimCondition
-    from typehaus.resolve.cladding_trim.openings import opening_trim
-
+    # PBR ribs take the catalog jamb; BBD75 and corrugated keep the site-brake one.
+    jambs = {"pbr-panel-24": "PBR_WINDOW_JAMB", "board-batten-24": "WINDOW_JAMB_CUSTOM",
+             "corrugated-panel-24": "WINDOW_JAMB_CUSTOM"}
     windows = [opening for opening in catlin_model_ro.openings
                if opening.kind == "window" and opening.window_seat
                and opening.window_seat.metal_trim]
@@ -247,7 +247,8 @@ def test_profiled_metal_windows_have_four_terminated_sides(catlin_model_ro):
         pieces = [solid for solid in catlin_model_ro.solids
                   if solid.category == "cladding_trim" and solid.host_ref == opening.tag]
         wall = catlin_model_ro.wall(opening.host_wall)
-        jamb, _profile = opening_trim(catlin_model_ro, wall, TrimCondition.OPENING_JAMB)
+        (jamb,) = {jambs[layer.material_ref] for layer in wall.layers
+                   if layer.function == "cladding"}
         # A rainscreen cavity over the head takes the K6 cap (the garage has none).
         from typehaus.resolve.rainscreen_closures import rainscreen_band
 

@@ -133,10 +133,16 @@ def test_a_panel_with_no_kit_is_drawn_bare_and_reported_once() -> None:
     assert not [s for s in model.solids if s.category == "cladding_trim"]
     assert not cladding_trim_takeoff(model)
 
+    def drawn(model):
+        return {s.product for s in model.solids if s.host_ref == "WIN-1" and s.product}
+
     model, gaps = graded(PBR_KIT)
     assert not gaps
-    assert {"OPENING_HEAD", "PBR_WINDOW_JAMB", "WINDOW_SILL_CUSTOM"} <= {
-        s.product for s in model.solids if s.host_ref == "WIN-1"}
+    assert drawn(model) == {"OPENING_HEAD", "PBR_WINDOW_JAMB", "WINDOW_SILL_CUSTOM"}
+    model, gaps = graded({**PBR_KIT, TrimCondition.OPENING_HEAD: "BBD_HEAD_TRIM",
+                          TrimCondition.OPENING_JAMB: "WINDOW_JAMB_CUSTOM"})
+    assert not gaps
+    assert drawn(model) == {"BBD_HEAD_TRIM", "WINDOW_JAMB_CUSTOM", "WINDOW_SILL_CUSTOM"}
 
 
 @pytest.mark.parametrize("finish, thickness", [("corrugated", inch(0.875)), (None, inch(0.5))])
