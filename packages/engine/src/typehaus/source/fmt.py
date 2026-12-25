@@ -13,8 +13,10 @@ from pathlib import Path
 
 import libcst as cst
 
+from typehaus.findings import HouseInputError
 from typehaus.model.ids import new_uid
 from typehaus.model.registry import is_registered_element
+from typehaus.source.load_errors import source_syntax_finding
 from typehaus.source.loader import editable_files
 
 
@@ -67,12 +69,17 @@ def fmt_source(source: str) -> FmtResult:
 
 
 def fmt_house(house_dir: Path) -> dict[str, int]:
-    """Format every editable file in place; return {relpath: uids_added}."""
-    report: dict[str, int] = {}
+    """Format every editable file in place; return {relpath: uids_added}. A file that does not
+    parse is a :class:`HouseInputError` in the loader's words, and no file is written."""
+    results: dict[str, FmtResult] = {}
     for path in editable_files(house_dir):
-        result = fmt_source(path.read_text())
-        rel = path.relative_to(house_dir).as_posix()
-        report[rel] = result.uids_added
+        rel, source = path.relative_to(house_dir).as_posix(), path.read_text()
+        try:
+            results[rel] = fmt_source(source)
+        except cst.ParserSyntaxError as exc:
+            finding = source_syntax_finding(rel, source, exc.raw_line, exc.message)
+            raise HouseInputError(finding.render()) from exc
+    for rel, result in results.items():
         if result.uids_added:
-            path.write_text(result.source)
-    return report
+            (house_dir / rel).write_text(result.source)
+    return {rel: result.uids_added for rel, result in results.items()}

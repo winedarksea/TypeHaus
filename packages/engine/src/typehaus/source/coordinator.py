@@ -13,14 +13,18 @@ A patch is a *project* transaction, not a file write: one op set can touch a sto
 
 from __future__ import annotations
 
+import ast
 import os
 import threading
 from dataclasses import dataclass
 from pathlib import Path
 
+import libcst as cst
+
 from typehaus.findings import Severity
 from typehaus.source.dialect import lint_source
 from typehaus.source.journal import Journal
+from typehaus.source.load_errors import syntax_finding
 from typehaus.source.loader import _content_hash, editable_files
 from typehaus.source.ops import DELETE_FIELD, PatchOp, RawExpr
 from typehaus.source.writeback import (
@@ -150,7 +154,10 @@ class ProjectCoordinator:
     ) -> dict[Path, list[PatchOp]]:
         routed: dict[Path, list[PatchOp]] = {}
         for op in ops:
-            path = self._locate(op, files)
+            try:
+                path = self._locate(op, files)
+            except cst.ParserSyntaxError as exc:
+                raise self._half_typed(files, exc) from exc
             if path is None and op.op == "add" and op.hint_list is not None:
                 raise WritebackError(
                     f"no editable file declares a {op.hint_list} list to add "
@@ -164,6 +171,17 @@ class ProjectCoordinator:
                 )
             routed.setdefault(path, []).append(op)
         return routed
+
+    def _half_typed(self, files: dict[Path, str], exc: cst.ParserSyntaxError) -> WritebackError:
+        """The refusal for a file saved mid-edit, in the loader's words."""
+        for path, src in files.items():
+            try:
+                ast.parse(src)
+            except SyntaxError as found:
+                rel = path.relative_to(self.house_dir).as_posix()
+                return WritebackError(
+                    syntax_finding(rel, found.lineno or 1, found.msg).render())
+        return WritebackError(f"a plan file does not parse: {exc.message}")
 
     def _locate(self, op: PatchOp, files: dict[Path, str]) -> Path | None:
         if op.hint_file is not None:
