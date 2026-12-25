@@ -7,7 +7,6 @@ import re
 from collections import Counter, defaultdict
 from functools import lru_cache
 
-from typehaus.resolve.assembly_material import assembly_structure_material
 from typehaus.resolve.framing.profiles import _RE_PANEL, cross_section
 from typehaus.resolve.geometry import polygon_area
 from typehaus.resolve.geometry_ir import signed_volume
@@ -19,6 +18,7 @@ from typehaus.resolve.sweep import sweep_length_m
 from typehaus.takeoff.fabrication import FABRICATED_SHAPES
 from typehaus.takeoff.labels import _fraction_in
 from typehaus.takeoff.sheet_rips import rip_stock
+from typehaus.takeoff.solid_sections import structure_facts
 from typehaus.takeoff.steel import steel_member_tags
 
 _M2_TO_FT2 = 10.7639104167
@@ -436,8 +436,7 @@ def structural_solids_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
             # joists); "beam"/"column" cover LVL girders and 12" sonotube piers alike.
             # ``None`` for a solid with no assembly — that is "unknown", not "not concrete".
             row = groups[key] = {"category": solid.category, "assembly": solid.assembly,
-                                 "structure_material": assembly_structure_material(
-                                     model.plan, solid.assembly),
+                                 **structure_facts(model.plan, solid.assembly),
                                  "count": 0, "plan_area_sqft": 0.0, "volume_cuft": 0.0,
                                  "tags": []}
         if solid.uid in soffits:

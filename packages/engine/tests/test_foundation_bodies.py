@@ -8,12 +8,14 @@ import pytest
 from _box_plan import STUD_WALL, WOOD, box_library, box_plan, box_shell, box_storey, resolved
 
 from typehaus.checks.code.mn_residential.foundation_protection import foundation_anchorage
+from typehaus.emit.draw.view_index import view_index
 from typehaus.hardware.config import DEFAULT_HARDWARE_TAKEOFF_CONFIG as CONFIG
 from typehaus.joints.posts import bears_on_concrete
 from typehaus.library import GENERIC_CONSTRUCTION_RULES
 from typehaus.library.materials import ALL_MATERIALS
 from typehaus.model import (
     Assembly,
+    Footing,
     FoundationWall,
     Layer,
     LayerFunction,
@@ -25,7 +27,13 @@ from typehaus.model import (
     pt,
 )
 from typehaus.resolve.construction_assemblies import takes_sill
+from typehaus.resolve.geometry_build import _solid_geometry
+from typehaus.takeoff import bill_of_materials
 from typehaus.takeoff.anchors import mudsill_anchor_rows, strap_holdown_rows
+from typehaus.takeoff.bid_package import build_bid_packages
+from typehaus.takeoff.bom_walk import walk_bom
+from typehaus.takeoff.cost_codes import cost_code
+from typehaus.takeoff.solid_sections import exported
 from typehaus.veneer_ties import anchored_wythes
 
 
@@ -54,6 +62,27 @@ def test_a_house_mix_takes_the_sill_and_the_post_base():
     model = _on_stem(MIX, pad, post)
     assert len(model.construction_returns) == 4
     assert bears_on_concrete(model, post)
+
+
+def test_a_footing_and_a_column_of_a_house_mix_are_bid_as_concrete_by_the_yard():
+    footing = Footing(uid="FTG0000001", tag="FT-1", under="W-F1", assembly="STEM",
+                      width=inch(16), depth=inch(8))
+    column = Post(uid="PST0000001", tag="PT-1", position=pt(ft(5), ft(5)), size="12 round",
+                  height=ft(3), assembly="STEM")
+    model = _on_stem(MIX, footing, column)
+    for solid in model.solids:
+        if solid.tag in ("FT-1", "PT-1"):
+            assert _solid_geometry(solid, model.plan).trades[0] == "concrete"
+    bom = bill_of_materials(model)
+    rows = {item.key: item for item in walk_bom(bom) if item.key in ("footing", "column")}
+    assert set(rows) == {"footing", "column"}
+    package = build_bid_packages(model, bom, views=view_index(model))["concrete"]
+    lines = {line.key.split(":")[0]: line for line in package.lines}
+    for key, item in rows.items():
+        assert item.section == "concrete" and item.row["structure_material"] == MIX.tag
+        assert cost_code(item.section, key, material=item.material).trade == "concrete"
+        assert lines[key].unit == "cy" and lines[key].quantity > 0
+    assert all("is_pour" not in row for row in exported(bom["structural_solids"]))
 
 
 def _stock(tag: str) -> Material:

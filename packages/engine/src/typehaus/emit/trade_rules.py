@@ -205,7 +205,8 @@ _FINISH_BY_MATERIAL = categories_where(material_refile="finish")
 
 def solid_trades(category: str | None, material: str | None = None) -> tuple[str, ...]:
     """The trade set of a resolved solid: its category, overridden by a material that
-    positively says otherwise. A row with no material has said nothing."""
+    positively says otherwise. A row with no material has said nothing. A pour's ``material``
+    is ``"concrete"`` whatever its tag (``resolve/assembly_material.trade_material``)."""
     key = (category or "").strip().lower()
     trade = solid_trade(key)
     mat = (material or "").strip().lower()

@@ -30,7 +30,7 @@ from typehaus.emit.finishes import (
     normalize,
 )
 from typehaus.emit.trade_rules import assembly_trades, layer_trades, solid_trades
-from typehaus.resolve.assembly_material import solid_material_ref
+from typehaus.resolve.assembly_material import solid_material_ref, solid_trade_material
 from typehaus.resolve.cladding_trim.corner_closures import clear_of_closures, corner_closures
 from typehaus.resolve.geometry_ir import (
     ElementGeometry,
@@ -158,7 +158,7 @@ def _solid_geometry(solid: ResolvedSolid, plan) -> ElementGeometry:
     if solid.body_mesh is not None:
         return ElementGeometry(
             uid=solid.uid, kind=solid.category,
-            trades=solid_trades(solid.category, solid_material_ref(plan, solid)),
+            trades=solid_trades(solid.category, solid_trade_material(plan, solid)),
             parts=(GPart(key="body", solids=(solid.body_mesh,),
                          material_key=normalize(solid.category), layer_group="structure",
                          # A cut pour is hatched by its material; other meshes stay unnamed.
@@ -170,7 +170,7 @@ def _solid_geometry(solid: ResolvedSolid, plan) -> ElementGeometry:
 
         return ElementGeometry(
             uid=solid.uid, kind=solid.category,
-            trades=solid_trades(solid.category, solid_material_ref(plan, solid)),
+            trades=solid_trades(solid.category, solid_trade_material(plan, solid)),
             parts=(GPart(key="body", solids=(solid_mesh(solid),),
                          material_key=normalize(solid.category), layer_group="structure",
                          catalog=PartCatalogRef(material_ref=solid_material_ref(plan, solid),
@@ -181,7 +181,7 @@ def _solid_geometry(solid: ResolvedSolid, plan) -> ElementGeometry:
         if boxes:
             return ElementGeometry(
                 uid=solid.uid, kind=solid.category,
-                trades=solid_trades(solid.category, solid_material_ref(plan, solid)),
+                trades=solid_trades(solid.category, solid_trade_material(plan, solid)),
                 parts=(GPart(key="body", solids=boxes,
                              material_key=normalize(solid.category),
                              layer_group="structure",
@@ -193,7 +193,7 @@ def _solid_geometry(solid: ResolvedSolid, plan) -> ElementGeometry:
                    voids=tuple(solid.voids))
     return ElementGeometry(
         uid=solid.uid, kind=solid.category,
-        trades=solid_trades(solid.category, solid_material_ref(plan, solid)),
+        trades=solid_trades(solid.category, solid_trade_material(plan, solid)),
         parts=(GPart(key="body", solids=(prism,),
                      material_key=(layer_material_key(solid.material, "insulation")
                                    if solid.category in {"tub_batt", "tub_insulation_return"}

@@ -4,7 +4,7 @@ The table holds a volume for every resolved solid (a pour, a timber, a drywell, 
 polycarbonate), so no single $/cy section can honestly be named for it. Each row files by
 material first, then by its category's trade (``emit/trade_rules.solid_trades``):
 
-- ``concrete`` — cast concrete, or a concrete-trade category the model gave no material;
+- ``concrete`` — cast concrete of any mix, or a concrete-trade category the model gave no material;
 - ``timber``   — engineered and treated structural lumber (:data:`TIMBER_MATERIALS`);
 - ``site``     — stormwater, planting and aggregate: the excavator's and landscaper's;
 - ``solids``   — everything else: glazing, elm, aluminium, composite, soffits, screens.
@@ -16,9 +16,10 @@ or sheet goods elsewhere too, so a bare-category rate would double-count it.
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 
 from typehaus.emit.trade_rules import solid_trades
+from typehaus.resolve.assembly_material import assembly_structure_material, is_concrete
 
 SOLID_SECTIONS = ("concrete", "timber", "site", "solids")
 
@@ -46,4 +47,25 @@ def bare_key_prices(section: str, material: str | None) -> bool:
 
 
 def row_section(row: Mapping[str, object]) -> str:
-    return solid_section(row.get("category"), row.get("structure_material"))  # type: ignore[arg-type]
+    return solid_section(row.get("category"), row_trade_material(row))  # type: ignore[arg-type]
+
+
+#: On a row whose pour is not tagged ``concrete``; dropped from what is exported.
+_POUR = "is_pour"
+
+
+def structure_facts(plan, assembly: str | None) -> dict[str, object]:
+    """A row's ``structure_material``, and that it is a pour where the tag does not say so."""
+    ref = assembly_structure_material(plan, assembly)
+    pour = ref != "concrete" and is_concrete(plan, ref)
+    return {"structure_material": ref, **({_POUR: True} if pour else {})}
+
+
+def row_trade_material(row: Mapping[str, object]) -> str | None:
+    """What the row is made of for its section, trade and unit: ``concrete`` for any pour."""
+    return "concrete" if row.get(_POUR) else row.get("structure_material")  # type: ignore[return-value]
+
+
+def exported(rows: Iterable[Mapping[str, object]]) -> list[dict[str, object]]:
+    """The rows as a report or an API prints them."""
+    return [{key: value for key, value in row.items() if key != _POUR} for row in rows]

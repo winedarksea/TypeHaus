@@ -74,6 +74,15 @@ def is_concrete(plan, material_ref: str | None) -> bool:
     return mineral_body(plan, material_ref) == "concrete"
 
 
+def trade_material(plan, material_ref: str | None) -> str | None:
+    """The ref ``emit/trade_rules.solid_trades`` reads: ``concrete`` for a pour of any tag."""
+    return "concrete" if is_concrete(plan, material_ref) else material_ref
+
+
+def solid_trade_material(plan, solid) -> str | None:
+    return trade_material(plan, solid_material_ref(plan, solid))
+
+
 def structure_is_concrete(plan, assembly_tag: str | None) -> bool:
     """Is the assembly's STRUCTURE layer a pour: a cast column, wall or beam?"""
     return is_concrete(plan, assembly_structure_material(plan, assembly_tag))
