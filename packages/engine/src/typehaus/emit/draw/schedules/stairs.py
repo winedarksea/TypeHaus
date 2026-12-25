@@ -59,33 +59,21 @@ def least_headroom(model: ResolvedModel, stair, overhead,
     """The worst plumb clearance over the walking line, what sets it and the point it stands on:
     the samples, index and run clearances ``code.R311_7_2_stair_headroom`` grades, ``here``."""
     from typehaus.checks.code.mn_residential.spiral_headroom import measure_headroom
-    from typehaus.checks.code.mn_residential.stairs import _walk_samples
-    from typehaus.resolve.stair_headroom import run_clearances
-    from typehaus.resolve.stairs.walkline import (
-        flight_walklines,
-        headroom_stations,
-        walkline_z_at,
-    )
+    from typehaus.resolve.stair_headroom import run_clearances, worst_headroom
+    from typehaus.resolve.stairs.walkline import flight_walklines, walkline_z_at
 
     if stair.spiral is not None:
         low = min(measure_headroom(model, stair).clearances,
                   key=lambda c: c.height_m, default=None)
         return None if low is None else (low.height_m, low.under, None)
-    worst: tuple[float, str, tuple[float, float, float]] | None = None
-    lines = flight_walklines(stair)
-    for stations in headroom_stations(stair).values():
-        for x, y, z in _walk_samples(stations):
-            if not here(x, y):
-                continue
-            lowest = overhead.lowest_above(x, y, z)
-            if lowest is not None and (worst is None or lowest.z_m - z < worst[0]):
-                worst = (lowest.z_m - z, lowest.tag, (x, y, z))
-    for tag, (clearance, (x, y)) in memo(
-            model, ("run clearances", stair.tag), lambda: run_clearances(model, stair)).items():
-        if here(x, y) and (worst is None or clearance < worst[0]):
-            foot = walkline_z_at(lines, (x, y), _LATERAL_M)
-            worst = (clearance, tag, (x, y, foot) if foot is not None else None)
-    return worst
+    runs = memo(model, ("run clearances", stair.tag), lambda: run_clearances(model, stair))
+    worst, _covered = worst_headroom(stair, overhead, runs, here)
+    if worst is None:
+        return None
+    clearance, tag, (x, y), foot = worst
+    if foot is None:
+        foot = walkline_z_at(flight_walklines(stair), (x, y), _LATERAL_M)
+    return clearance, tag, (x, y, foot) if foot is not None else None
 
 
 _LATERAL_M = 1.5   #: across a flight from its walking line, at most

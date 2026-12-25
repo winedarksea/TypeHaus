@@ -7,8 +7,6 @@ is what caught a stretched first riser that authored rise and riser count agreed
 
 from __future__ import annotations
 
-import math
-
 from typehaus.checks.code.mn_residential._common import (
     _fail,
     _na,
@@ -28,10 +26,9 @@ from typehaus.findings import Finding, not_applicable
 from typehaus.quantities import inch
 from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.overhead import OverheadIndex
-from typehaus.resolve.stair_headroom import STAIR_HEADROOM, run_clearances
+from typehaus.resolve.stair_headroom import STAIR_HEADROOM, run_clearances, worst_headroom
 from typehaus.resolve.stairs.walkline import (
     flight_stations,
-    headroom_stations,
     intermediate_step_elevations,
     level_landing_is_complete,
 )
@@ -45,8 +42,6 @@ _MIN_HANDRAIL_RISERS = 4  # R311.7.8: required on flights with four or more rise
 # Plumb-clearance sampling along the sloped nosing line: plan step between samples, and
 # where across the flight each station is probed (both edges + centre — the worst point
 # under a raking well header is at one side, not the middle).
-_HEADROOM_SAMPLE_STEP_M = 0.05
-_HEADROOM_LATERAL_FRACTIONS = (0.0, 0.5, 1.0)
 
 
 @check(Tier.CODE, "code.R311_7_stair_geometry")
@@ -113,21 +108,6 @@ def stair_geometry(ctx: CheckContext) -> list[Finding]:
 _flight_stations = flight_stations
 
 
-def _walk_samples(stations):
-    """Points ``(x, y, z)`` densely covering the sloped walking line between stations."""
-    for (a0, b0, z0), (a1, b1, z1) in zip(stations, stations[1:], strict=False):
-        span = max(math.hypot(a1[0] - a0[0], a1[1] - a0[1]),
-                   math.hypot(b1[0] - b0[0], b1[1] - b0[1]))
-        steps = max(1, math.ceil(span / _HEADROOM_SAMPLE_STEP_M))
-        for step in range(steps + 1):
-            t = step / steps
-            ax, ay = a0[0] + (a1[0] - a0[0]) * t, a0[1] + (a1[1] - a0[1]) * t
-            bx, by = b0[0] + (b1[0] - b0[0]) * t, b0[1] + (b1[1] - b0[1]) * t
-            z = z0 + (z1 - z0) * t
-            for u in _HEADROOM_LATERAL_FRACTIONS:
-                yield (ax + (bx - ax) * u, ay + (by - ay) * u, z)
-
-
 @check(Tier.CODE, "code.R311_7_2_stair_headroom")
 def stair_headroom(ctx: CheckContext) -> list[Finding]:
     """Measure the plumb clearance from the sloped nosing line to the structure above.
@@ -165,22 +145,9 @@ def stair_headroom(ctx: CheckContext) -> list[Finding]:
         if getattr(stair, "spiral", None) is not None:
             out.append(spiral_na(cid, stair, code))
             continue
-        worst: tuple[float, tuple[float, float], str] | None = None
-        covered = False  # anything at all standing over the walk in plan
-        for stations in headroom_stations(stair).values():
-            for x, y, z in _walk_samples(stations):
-                covered = covered or overhead.covers(x, y)
-                lowest = overhead.lowest_above(x, y, z)
-                if lowest is None:
-                    continue
-                clearance = lowest.z_m - z
-                if worst is None or clearance < worst[0]:
-                    worst = (clearance, (x, y), lowest.tag)
         # Runs feed the measurement but never ``covered``: a duct is not a sky.
         runs = run_clearances(ctx.model, stair)
-        for run_tag, (clearance, xy) in runs.items():
-            if worst is None or clearance < worst[0]:
-                worst = (clearance, xy, run_tag)
+        worst, covered = worst_headroom(stair, overhead, runs)
         if worst is None:
             if not covered and overhead.has_roof:
                 out.append(not_applicable(
@@ -192,7 +159,7 @@ def stair_headroom(ctx: CheckContext) -> list[Finding]:
                                 "the walking line (floors, roofs, soffits)",
                                 (stair.tag,), code))
             continue
-        clearance, (x, y), tag = worst
+        clearance, tag, (x, y), _foot = worst
         where = (f"{clearance / .3048:.2f}' plumb under {tag} at "
                  f"({x / .3048:.1f}', {y / .3048:.1f}')")
         if clearance >= _MIN_STAIR_HEADROOM.meters - 1e-9:
