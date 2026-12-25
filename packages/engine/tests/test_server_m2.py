@@ -175,7 +175,7 @@ def test_underlay_calibration_rewrites_only_the_matching_toml_table(tmp_path: Pa
     preferences = tmp_path / "preferences.toml"
     preferences.write_text(
         "[envelope]\nwall_r = 40\n\n"
-        "[[underlay]]\npath = \"a.png\"\nstorey = \"main\"\n"
+        "[[underlay]]  # scan\npath = \"a.png\"  # scan\nstorey = \"main\"\n"
         "origin_x_m = 0\norigin_y_m = 0\nwidth_m = 10\nheight_m = 10\n"
         "rotation_deg = 0\nopacity = 0.25\n\n"
         "[[underlay]]\npath = \"b.png\"\nstorey = \"second\"\n"

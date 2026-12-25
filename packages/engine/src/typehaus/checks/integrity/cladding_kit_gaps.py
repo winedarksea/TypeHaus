@@ -17,7 +17,7 @@ from typehaus.resolve.cladding_trim.openings import SMALL_PENETRATION_M
 from typehaus.resolve.cladding_trim.runs import covered_below, metal_faces
 from typehaus.resolve.cladding_trim.wall_tops import exposed_wall_top_edges
 
-_LIBRARY_KITS = "PBR_KIT, BBD_KIT or CORRUGATED_KIT in typehaus.model.cladding_trim"
+_LIBRARY_KITS = "PBR_KIT, BBD_KIT or CORRUGATED_KIT in typehaus.library.trim.kits"
 _WINDOW = (TrimCondition.OPENING_HEAD, TrimCondition.OPENING_JAMB, TrimCondition.OPENING_SILL,
            TrimCondition.PANEL_END)
 

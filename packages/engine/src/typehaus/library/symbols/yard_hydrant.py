@@ -8,6 +8,7 @@ from typehaus.model.placeable_symbols._families import Geometry
 from typehaus.model.placeable_symbols._frame import Part, circle, line, rect
 from typehaus.model.placeable_symbols._hose_hardware import hose_thread
 from typehaus.model.placeable_symbols._hydrant_hardware import side_profile
+from typehaus.model.placeable_symbols._mesh import scale_part
 from typehaus.model.placeable_symbols._round_hardware import round_cylinder
 from typehaus.model.placeable_symbols.registry import register_symbol
 from typehaus.quantities import M_PER_IN
@@ -72,24 +73,10 @@ def yard_hydrant(width: float, depth: float, height: float) -> Geometry:
                     d.nozzle_forward * M_PER_IN, fill="hydrant-orange"),
                line((0, 0), (0, d.handle_loop[4][0] * M_PER_IN)),
                circle(0, outlet[1], d.hose_thread_diameter * M_PER_IN / 2))
-    scaled_parts = []
-    for part in parts:
-        mesh = part["mesh"]
-        positions = tuple(tuple(v * s for v, s in zip(p, scale, strict=True))
-                          for p in mesh["positions"])
-        normals = []
-        for normal in mesh["normals"]:
-            inverse_scaled = tuple(v / s for v, s in zip(normal, scale, strict=True))
-            magnitude = math.sqrt(sum(v * v for v in inverse_scaled))
-            normals.append(tuple(v / magnitude for v in inverse_scaled))
-        scaled_parts.append({**part,
-            "center": tuple(v * s for v, s in zip(part["center"], scale, strict=True)),
-            "size": tuple(v * s for v, s in zip(part["size"], scale, strict=True)),
-            "mesh": {**mesh, "positions": positions, "normals": tuple(normals)}})
     scaled_strokes = tuple({**stroke, "points": tuple((x * scale[0], y * scale[1])
                                                       for x, y in stroke["points"])}
                            for stroke in strokes)
-    return scaled_strokes, tuple(scaled_parts)
+    return scaled_strokes, tuple(scale_part(part, scale) for part in parts)
 
 
 def vacuum_breaker_parts() -> tuple[Part, ...]:

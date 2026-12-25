@@ -107,10 +107,10 @@ packages = ["src/typehaus"]
 # works without node. `scripts/package_ui.py` stages it there.
 artifacts = ["src/typehaus/server/static/**"]
 
-# The `haus new` starter template is staged by `hatch_build.py`, which resolves it in the
-# monorepo (../../houses/starter) or in an extracted sdist (houses/starter) — a static
+# The `haus new` templates are staged into both artifacts by `hatch_build.py`, which resolves
+# them in the monorepo (../../houses) or in an extracted sdist (houses/) — a static
 # force-include is right in one layout and a build failure in the other.
-[tool.hatch.build.targets.wheel.hooks.custom]
+[tool.hatch.build.hooks.custom]
 path = "hatch_build.py"
 
 # PyPI gets both artifacts, and an sdist that cannot rebuild an equivalent wheel is a trap:
@@ -119,16 +119,3 @@ path = "hatch_build.py"
 [tool.hatch.build.targets.sdist]
 include = ["src/typehaus", "tests", "README.md", "LICENSE", "pyproject.toml", "hatch_build.py"]
 artifacts = ["src/typehaus/server/static/**"]
-
-[tool.hatch.build.targets.sdist.force-include]
-"../../houses/starter/plan" = "houses/starter/plan"
-"../../houses/starter/notes" = "houses/starter/notes"
-"../../houses/starter/brief.md" = "houses/starter/brief.md"
-"../../houses/starter/preferences.toml" = "houses/starter/preferences.toml"
-"../../houses/starter/CLAUDE.md" = "houses/starter/CLAUDE.md"
-"../../houses/starter/variants.toml" = "houses/starter/variants.toml"
-"../../houses/starter/.claude/skills" = "houses/starter/.claude/skills"
-"../../houses/empty/plan" = "houses/empty/plan"
-"../../houses/empty/brief.md" = "houses/empty/brief.md"
-"../../houses/empty/preferences.toml" = "houses/empty/preferences.toml"
-"../../houses/empty/CLAUDE.md" = "houses/empty/CLAUDE.md"

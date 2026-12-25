@@ -103,11 +103,14 @@ def edit_assembly_layers(
         seen.add(name)
         if plan.library.material(material) is None:
             raise MacroError(f"unknown material {material!r}")
+        thickness = _layer_thickness(spec["thickness"])
+        if thickness.meters < 0.0:
+            raise MacroError(f"layer {name!r} has a negative thickness")
         base = prior.get(name)
         built.append(Layer(
             name=name,
             material_ref=material,
-            thickness=_layer_thickness(spec["thickness"]),
+            thickness=thickness,
             function=function,
             framing=base.framing if base is not None else None,
             masonry=base.masonry if base is not None else None,

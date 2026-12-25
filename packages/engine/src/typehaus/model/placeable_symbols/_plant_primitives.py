@@ -5,23 +5,12 @@ from __future__ import annotations
 import math
 
 from typehaus.model.placeable_symbols._frame import Part
-from typehaus.model.placeable_symbols._mesh import mesh_part, outward
+from typehaus.model.placeable_symbols._mesh import _cross, _unit, mesh_part, outward
 
 Point3D = tuple[float, float, float]
 ROUND_SEGMENTS = 16
 LEAF_FOLD_SHARE = 0.12
 LEAF_THICKNESS_M = 0.002
-
-
-def _unit(vector: Point3D) -> Point3D:
-    magnitude = math.sqrt(sum(value * value for value in vector))
-    return tuple(value / magnitude for value in vector)
-
-
-def _cross(first: Point3D, second: Point3D) -> Point3D:
-    return (first[1] * second[2] - first[2] * second[1],
-            first[2] * second[0] - first[0] * second[2],
-            first[0] * second[1] - first[1] * second[0])
 
 
 def tapered_pot(radius: float, bottom: float, top: float, color: str) -> Part:

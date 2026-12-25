@@ -8,6 +8,7 @@ Facts read 2026-10-30 off the manufacturer pages named in each ``source``.
 
 from typehaus import (
     ApplianceType,
+    DeviceKind,
     ElectricalDeviceType,
     Product,
     Service,
@@ -157,7 +158,7 @@ DEVICE_TYPES = (
         footprint=(mm(48), mm(23)), height=mm(133),
         model_representation=ModelRepresentation(symbol="reolink-d340p-doorbell"),
         product_ref=REOLINK_DOORBELL.tag, poe_watts=12.95, source=REOLINK_DOORBELL.source,
-        **_CAMERA),
+        **_CAMERA, kind=DeviceKind.DATA_OUTLET),
     # Product photo orientation: 202 mm high, 151 mm wide, 125 mm deep.
     # PoE+: the only port on ED-B-NET-PATCH's switch that needs 802.3at.
     ElectricalDeviceType(
@@ -165,25 +166,27 @@ DEVICE_TYPES = (
         footprint=(mm(151), mm(125)), height=mm(202),
         model_representation=ModelRepresentation(symbol="reolink-omvi-3i-ceiling"),
         product_ref=REOLINK_OMVI_3I.tag, poe_watts=20.0, source=REOLINK_OMVI_3I.source,
-        **_CAMERA),
+        **_CAMERA, kind=DeviceKind.DATA_OUTLET),
     # Body 195 x 56 mm in plan; the depth carries the mount bracket under a beam soffit.
     ElectricalDeviceType(
         tag="ED-T-CAM-WIDE", name="PoE 180-degree camera (Reolink Duo 3 PoE)",
         footprint=(inch(7.75), inch(3.5)), height=inch(4.25),
-        product_ref=REOLINK_DUO3.tag, poe_watts=12.0, source=REOLINK_DUO3.source, **_CAMERA),
+        product_ref=REOLINK_DUO3.tag, poe_watts=12.0, source=REOLINK_DUO3.source, **_CAMERA,
+        kind=DeviceKind.DATA_OUTLET),
     # --- controls --------------------------------------------------------------------------
     # 24 VAC from EQ-S-HP1-AH's control board, Class 2: no branch circuit, no port, no box.
     ElectricalDeviceType(
         tag="ED-T-HP-STAT", name="Heat-pump thermostat, 24 VAC, Matter (Aqara W200)",
         model_representation=ModelRepresentation(symbol="thermostat"),
         footprint=(inch(3.94), inch(0.875)), height=inch(3.94), needs=frozenset(), ports=(),
-        device_box=False, product_ref=AQARA_W200.tag, source=AQARA_W200.source),
+        device_box=False, product_ref=AQARA_W200.tag, source=AQARA_W200.source,
+        kind=DeviceKind.SWITCH),
     # Replaces the library ED-T-FLOOR-STAT on all three zones; line voltage, own GFCI.
     ElectricalDeviceType(
         tag="ED-T-FLOOR-STAT-WARMUP", name="Floor-heat thermostat, 120 V, Matter, GFCI (7iE)",
         model_representation=ModelRepresentation(symbol="thermostat"),
         footprint=(inch(4.5), inch(0.875)), height=inch(3.5), ports=_P120,
-        product_ref=WARMUP_7IE.tag, source=WARMUP_7IE.source),
+        product_ref=WARMUP_7IE.tag, source=WARMUP_7IE.source, kind=DeviceKind.SWITCH),
     # The relay rides in its own listed 4" box, so the type is the box: no derived box.
     ElectricalDeviceType(
         tag="ED-T-ALARM-RELAY-SMOKE", name="Smoke interconnect relay, 4\" box (Kidde SM120X)",

@@ -11,6 +11,7 @@ from typehaus import (
                       Product,
                       ProductPart,
                       Assembly,
+                      EquipmentKind,
                       EquipmentType,
                       Layer,
                       PortCertainty,
@@ -208,7 +209,8 @@ HPWH = EquipmentType(
 PVC_TERMINAL = EquipmentType(
     tag="EQ-T-PVC-TERMINAL-2", name="2 in. PVC sidewall vent terminal",
     footprint=(inch(3), inch(4)), height=inch(3), plan_symbol="register",
-    source="Drawn envelope of a 2 in. Sch 40 PVC coupling with screen; no rating.")
+    source="Drawn envelope of a 2 in. Sch 40 PVC coupling with screen; no rating.",
+    kind=EquipmentKind.VENT_TERMINAL)
 
 # The furnace's side-return box (filter rack): the return trunk drops into its top, the ERV's
 # fresh air into its top beside it, and a 16 x 8 neck feeds the blower compartment.
@@ -218,7 +220,8 @@ RETURN_BOX = EquipmentType(
     ports=(ServicePort(tag="return", service=Service.RETURN_AIR, position=(ft(0), ft(0), inch(22))),
            ServicePort(tag="fresh", service=Service.SUPPLY_AIR, position=(ft(0), ft(0), inch(22))),
            ServicePort(tag="neck", service=Service.RETURN_AIR, position=(ft(0), ft(0), inch(11)))),
-    source="Shop-made galvanized return box with a 1 in. filter slot, mastic-sealed.")
+    source="Shop-made galvanized return box with a 1 in. filter slot, mastic-sealed.",
+    kind=EquipmentKind.MIXING_BOX)
 
 
 

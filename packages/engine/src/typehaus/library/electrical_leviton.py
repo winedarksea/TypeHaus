@@ -11,6 +11,7 @@ depth (NEC 314.24(B)); unauthored where no drawing states it.
 from __future__ import annotations
 
 from typehaus.model import (
+    DeviceKind,
     ElectricalDeviceType,
     Material,
     ModelRepresentation,
@@ -135,10 +136,10 @@ USBC = device_type("ED-T-LEV-USBC", "Duplex with 60 W USB-C PD (T5836-W), deep b
                    rear_projection=inch(1.50))
 SURGE = device_type("ED-T-LEV-SURGE", "Surge duplex 20 A TR (T5380-W)", T5380, nema="5-20R",
                     footprint=(inch(1.29), inch(0.12)), height=inch(2.72),
-                    rear_projection=inch(1.19))
+                    rear_projection=inch(1.19), kind=DeviceKind.RECEPTACLE)
 # T6525: no Leviton drawing; face assumed Lever Edge, rear not stated.
 GUIDE = device_type("ED-T-LEV-GUIDE", "Guide-light duplex 15 A TR (T6525-W)", T6525,
-                    nema="5-15R")
+                    nema="5-15R", kind=DeviceKind.RECEPTACLE)
 GFCI_GUIDE = device_type("ED-T-LEV-GFCI-GUIDE", "GFCI 20 A TR, dusk guide light (GFNL2-W)",
                          GFNL2, nema="5-20R", **_GFCI20)
 # Rear scaled off the drawing (0.82"), so not authored.
@@ -147,11 +148,11 @@ SINGLE_520 = device_type("ED-T-LEV-SINGLE-520", "Single 5-20R TR, smooth face (T
 # A round T5461 beside a Decora E5825: Mulberry 32442, single + Decora (standard size).
 COMBINED_620 = device_type(
     "ED-T-LEV-620-DUPLEX", "2-gang: 6-20R (T5461-W) beside a 5-20R duplex (E5825-W)", T5461,
-    **_COMBINED)
+    **_COMBINED, kind=DeviceKind.RECEPTACLE_240)
 COMBINED_620_FLUSH = device_type(
     "ED-T-LEV-620-FLUSH",
     "2-gang: 6-20R (T5461-W) beside a 5-20R duplex (E5825-W), flush in drywall", T5461,
-    **_COMBINED)
+    **_COMBINED, kind=DeviceKind.RECEPTACLE_240)
 QUAD_520 = device_type(
     "ED-T-LEV-QUAD-520", "2-gang: two TR 5-20R duplexes (E5825-W)", E5825,
     footprint=(inch(3.10), inch(0.05)), nema="5-20R", symbol="receptacle-quad", gangs=2,
@@ -163,11 +164,13 @@ SINGLE_620 = device_type("ED-T-LEV-620", "Single 6-20R, 240 V only (T5461-W)", T
 RANGE_1450 = device_type(
     "ED-T-LEV-RANGE-1450", "Range receptacle 14-50R (1450R)", R1450, ports=P240,
     footprint=(inch(2.43), inch(0.45)), height=inch(2.43), nema="14-50R",
-    symbol="receptacle-round-50", colour=_BLACK, plate="integral", rear_projection=inch(1.80))
+    symbol="receptacle-round-50", colour=_BLACK, plate="integral", rear_projection=inch(1.80),
+                                                                     kind=DeviceKind.RECEPTACLE_240)
 DRYER_1430 = device_type(
     "ED-T-LEV-DRYER-1430", "Dryer receptacle 14-30R (278)", R278, ports=P240,
     footprint=(inch(2.10), inch(0.42)), height=inch(2.10), nema="14-30R", load_va=5000,
-    symbol="receptacle-round-30", colour=_BLACK, plate="integral", rear_projection=inch(1.90))
+    symbol="receptacle-round-30", colour=_BLACK, plate="integral", rear_projection=inch(1.90),
+                                                                  kind=DeviceKind.RECEPTACLE_240)
 
 LEVITON_RECEPTACLE_TYPES = (
     DUPLEX_20, DUPLEX_20_RECESSED, DUPLEX_20_HANDY, DUPLEX_15, GFCI_20, GFCI_15, GFCI_ALARM,
@@ -196,7 +199,8 @@ ODS10 = product("ODS10-IDW", "PIR occupancy sensor, 10 A, LED-rated, no neutral"
 RF_COMPANION = ElectricalDeviceType(
     tag="ED-T-LEV-RF-COMPANION", name="Wire-free RF companion (DAWSC-1BW)",
     footprint=(inch(1.75), inch(0.6)), height=inch(2.9), needs=frozenset(), ports=(),
-    device_box=False, control="smart", product_ref=DAWSC.tag, source=DAWSC.source)
+    device_box=False, control="smart", product_ref=DAWSC.tag, source=DAWSC.source,
+    kind=DeviceKind.SWITCH)
 SWITCH_1P = device_type("ED-T-LEV-SW1", "Lever Edge single-pole switch (E5601-W)", E5601,
                         symbol="wall-switch-rocker", rear_projection=inch(1.01))
 SWITCH_3W = device_type("ED-T-LEV-SW3", "Lever Edge 3-way switch (E5603-W)", E5603,
@@ -212,7 +216,7 @@ OCCUPANCY_PIR = device_type(
 OCCUPANCY_NO_NEUTRAL = device_type(
     "ED-T-LEV-OCC-PANTRY", "PIR-only occupancy sensor, no neutral (ODS10-IDW)", ODS10,
     symbol="wall-switch-occupancy", footprint=(inch(1.30), inch(0.23)), control="occupancy",
-    rear_projection=inch(1.35))
+    rear_projection=inch(1.35), kind=DeviceKind.SWITCH)
 
 LEVITON_SWITCH_TYPES = (RF_COMPANION, SWITCH_1P, SWITCH_3W, MATTER_SWITCH, OCCUPANCY_PIR,
                         OCCUPANCY_NO_NEUTRAL)

@@ -6,7 +6,7 @@ from typehaus import (
     PublishedCladdingLoad,
     inch,
 )
-from typehaus.model.cladding_trim import BBD_KIT
+from typehaus.library.trim.kits import BBD_KIT
 
 
 MATERIALS_METAL = [

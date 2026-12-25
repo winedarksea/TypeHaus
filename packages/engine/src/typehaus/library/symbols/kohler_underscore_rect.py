@@ -9,13 +9,14 @@ from math import cos, pi, sin
 from typehaus.library.symbols.kohler_underscore import (
     BASIN_BOTTOM_Z_IN,
     DRAIN_RADIUS_IN,
-    DRAIN_SEGMENTS,
     OVERFLOW_BELOW_RIM_IN,
     OVERFLOW_WIDTH_IN,
     RIM_THICKNESS_IN,
     SEGMENTS,
     SHELL_THICKNESS_IN,
     _band,
+    _drain_disc,
+    _one_shell,
 )
 from typehaus.model.fixture_class import FixtureClass
 from typehaus.model.placeable_symbols._frame import DETAIL_WEIGHT, box, circle, rect
@@ -116,35 +117,9 @@ def kohler_underscore_rect(width, depth, height):
         if not upward:
             triangles = [(a, c, b) for a, b, c in triangles]
         parts.append(mesh_part(vertices, triangles, "porcelain"))
-    vertices, triangles, normals = [], [], []
-    for part in parts:
-        mesh = part["mesh"]
-        offset = len(vertices)
-        vertices.extend(mesh["positions"])
-        normals.extend(mesh["normals"])
-        triangles.extend(tuple(offset + i for i in triangle) for triangle in mesh["triangles"])
-    bounds = [(min(p[i] for p in vertices), max(p[i] for p in vertices)) for i in range(3)]
-    shell = {"center": tuple((lo + hi) / 2 for lo, hi in bounds),
-             "size": tuple(hi - lo for lo, hi in bounds), "color": "porcelain",
-             "points": (), "shape": "mesh",
-             "mesh": {"positions": tuple(vertices), "triangles": tuple(triangles),
-                      "normals": tuple(normals)}}
-    parts = [shell]
     dx = drain_x(width)
     radius = DRAIN_RADIUS_IN * sx
-    angles = [2 * pi * i / DRAIN_SEGMENTS for i in range(DRAIN_SEGMENTS)]
-    ring = [(dx + radius * cos(a), radius * sin(a)) for a in angles]
-    drain_vertices = [(x, y, z) for z in (bottom_z, bottom_z + thickness / 4) for x, y in ring]
-    drain_triangles = []
-    for index in range(DRAIN_SEGMENTS):
-        following = (index + 1) % DRAIN_SEGMENTS
-        drain_triangles.extend(((index, following, following + DRAIN_SEGMENTS),
-                                (index, following + DRAIN_SEGMENTS, index + DRAIN_SEGMENTS)))
-    for index in range(1, DRAIN_SEGMENTS - 1):
-        drain_triangles.extend(((0, index + 1, index),
-                                (DRAIN_SEGMENTS, DRAIN_SEGMENTS + index,
-                                 DRAIN_SEGMENTS + index + 1)))
-    parts.append(mesh_part(drain_vertices, drain_triangles, "metal"))
+    parts = [_one_shell(parts), _drain_disc(dx, radius, bottom_z, bottom_z + thickness / 4)]
     # The slotted overflow sits on the drain end wall, just under the rim.
     overflow_z = height - OVERFLOW_BELOW_RIM_IN * sz
     fraction = (overflow_z - bottom_z) / (height - bottom_z)

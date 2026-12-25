@@ -5,13 +5,13 @@ from __future__ import annotations
 import math
 
 from typehaus.library.materials._common import _UAF
-from typehaus.model import Material
-from typehaus.model.cladding_trim import (
+from typehaus.library.trim.kits import (
     CORRUGATED_KIT,
     FIBER_CEMENT_KIT,
     PBR_KIT,
     VINYL_SIDING_KIT,
 )
+from typehaus.model import Material
 from typehaus.quantities import inch, mm
 
 _BASE_ROWS: tuple[Material, ...] = (

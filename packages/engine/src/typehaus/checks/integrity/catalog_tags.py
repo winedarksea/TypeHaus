@@ -251,7 +251,8 @@ def register_duct_ref(ctx: CheckContext) -> list[Finding]:
             severity=Severity.WARN,
             check_id="integrity.register_duct_ref",
             message=(f"every register naming a duct names one of the {len(runs)} DuctRuns in "
-                     "this plan, and every register without one is a passive TRANSFER louver"),
+                     "this plan, and every register without one is a passive TRANSFER louver"
+                     if runs else "this plan has no DuctRun, and no register names one"),
             element_tags=(),
             result=Result.PASS,
         ))

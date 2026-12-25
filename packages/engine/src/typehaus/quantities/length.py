@@ -142,22 +142,24 @@ class Length:
 
     # --- parsing -------------------------------------------------------------
     _PARSE = re.compile(
-        r"""^\s*(?:(?P<ft>-?\d+(?:\.\d+)?)\s*')?\s*
-             -?\s*(?:(?P<in>\d+(?:\.\d+)?)?\s*(?:(?P<num>\d+)\s*/\s*(?P<den>\d+))?\s*")?\s*$""",
+        r"""^\s*(?:(?P<ft>\d+(?:\.\d+)?)\s*')?\s*
+             (?:(?P<in>\d+(?:\.\d+)?)?\s*(?:(?P<num>\d+)\s*/\s*(?P<den>\d+))?\s*")?\s*$""",
         re.VERBOSE,
     )
 
     @classmethod
     def parse(cls, text: str) -> Length:
-        """Parse UI/field input like ``12'-6 1/2\"`` or ``48\"`` or ``3ft``."""
+        """Parse UI/field input like ``12'-6 1/2\"`` or ``48\"``; a leading minus negates it all."""
         t = text.strip()
+        sign = -1.0 if t.startswith("-") else 1.0
+        t = t.removeprefix("-").lstrip()
         m = cls._PARSE.match(t.replace("-", " ") if "'" in t else t)
         if m and (m.group("ft") or m.group("in") or m.group("num")):
             feet = float(m.group("ft") or 0)
             inches = float(m.group("in") or 0)
             if m.group("num"):
                 inches += float(m.group("num")) / float(m.group("den"))
-            return ft(feet, inches)
+            return ft(sign * feet + 0.0, sign * inches + 0.0)  # + 0.0 drops a -0
         raise ValueError(f"cannot parse length: {text!r}")
 
     @classmethod

@@ -62,9 +62,9 @@ def _board(model: Any, house_dir: Path, findings: list[Any],
         tasks = load_tasks(house_dir) if tasks_state is None else tasks_state
         inspections = (load_inspections(house_dir) if inspections_state is None
                        else inspections_state)
+        profile = resolve_profile(preferences)  # an unknown jurisdiction is the house's input
     except ValueError as exc:
         raise ScheduleRequestError(str(exc)) from exc
-    profile = resolve_profile(preferences)
     bom = bill_of_materials(model)
     estimate = (estimate_costs(bom, prices, estimate_areas(model),
                                product_labels(model.plan))

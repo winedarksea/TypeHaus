@@ -121,7 +121,7 @@ devices in `plan/electrical.py` (check by hand).
 - **Panels max 20'**: gables joint with Transition Trim at +10'-5½" (`BBD_BAND_JOINT`), over the
   balcony (`TR-SG-BAND-W/E`, braked longer). It cannot go below ~123.5" nor move without the upper
   limit (`integrity.cladding_trim_fit`). PBR and corrugated run to 45'.
-- **Trim is a derived kit**: a material's `trim_kit` (`model/cladding_trim.py`) names profiles per
+- **Trim is a derived kit**: a material's `trim_kit` (`library/trim/kits.py`) names profiles per
   condition, swept by `resolve/cladding_trim/`; `TR-G-STEMZ-*` stays authored. Darks come from
   `plan/exterior_palette.py`. `takeoff/cladding_trim.py` bills; prices are estimates.
 - Garage ridge is the vented peak (52131XX over Profile Vent 6441899 on 6540000 clips); its NFA is the

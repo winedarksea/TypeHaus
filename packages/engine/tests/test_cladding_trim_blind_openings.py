@@ -8,7 +8,7 @@ import pytest
 from typehaus.checks.integrity.cladding_trim_coverage import _bases, _window_like
 from typehaus.checks.integrity.cladding_trim_runs import metal_wall_openings
 from typehaus.findings import Result
-from typehaus.model.cladding_trim import PBR_KIT
+from typehaus.library.trim.kits import PBR_KIT
 from typehaus.resolve.cladding_trim.base import resolve_base_trim
 from typehaus.resolve.cladding_trim.openings import (
     opening_cuts_profiled_metal_cladding,

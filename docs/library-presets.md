@@ -32,7 +32,7 @@ with `model_copy(update={...})`.
 
 | Preset | Goes on |
 |---|---|
-| `PBR_KIT`, `BBD_KIT`, `CORRUGATED_KIT` (`typehaus.model.cladding_trim`) | a metal panel's `Material.trim_kit`; a part a kit leaves out reads UNKNOWN |
+| `PBR_KIT`, `BBD_KIT`, `CORRUGATED_KIT` (`typehaus.library.trim.kits`) | a metal panel's `Material.trim_kit`; a part a kit leaves out reads UNKNOWN |
 | `PIPE_SLEEVE_FIBERGLASS_HALF_IN`, `PIPE_SLEEVE_FIBERGLASS_1IN` | `PipeInsulationStandard.insulations` |
 | `z_bar`, `bevel_reducer`, `flush_edge` (`library.transitions.doorway`) | `Door.doorway`, where two floors meet |
 | `ab_gravity_wall(...)` (`library.segmental_walls`) | `FoundationWall.srw`, an Allan Block gravity wall; you state its compaction, drain and toe clearance |

@@ -5,6 +5,12 @@ from typehaus.model.bench_parts import bench_parts
 from typehaus.quantities import M_PER_IN
 
 
+def _with_species(material, noun: str) -> str:
+    """``noun`` named for the material's wood, or bare where it states none."""
+    species = material.species or material.panel_veneer_species
+    return f"{species} {noun}" if species else noun
+
+
 def bench_cut_rows(model, stock_kind: str, max_board_width_in=None) -> list[dict]:
     from typehaus.takeoff.hardwood import _piece_row
 
@@ -36,9 +42,14 @@ def bench_cut_rows(model, stock_kind: str, max_board_width_in=None) -> list[dict
                        "panel_area_sqft": round(width * length / 144, 4),
                        "finish": material.finish, "material_source": material.source,
                        "also_in_placeables": True}
-            row.update(location=part.name, stock_kind=stock_kind,
-                       grain_direction=part.grain_direction, shape_note=part.shape_note)
+            location, note = part.name, part.shape_note
+            if part.name == "front":
+                location = _with_species(material, "front")
+                edging = materials[product.built_in_bench.trim_material_ref]
+                note = note.replace("solid edging", "solid " + _with_species(edging, "edging"))
+            row.update(location=location, stock_kind=stock_kind,
+                       grain_direction=part.grain_direction, shape_note=note)
             row["stock_note"] = "; ".join(filter(None, (row.get("stock_note"),
-                                                         part.shape_note, material.source)))
+                                                         note, material.source)))
             rows.append(row)
     return rows

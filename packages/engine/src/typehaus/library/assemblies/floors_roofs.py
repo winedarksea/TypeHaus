@@ -36,5 +36,3 @@ HOUSE_ROOF = Assembly(
               function=LayerFunction.FINISH),
     ),
 )
-
-STARTER_FLOOR = {"subfloor": "plywood-subfloor", "joist": "11.875 I-joist"}

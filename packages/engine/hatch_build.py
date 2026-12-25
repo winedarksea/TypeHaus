@@ -11,6 +11,9 @@ template is two levels up; in an extracted sdist it sits beside `pyproject.toml`
 path is right in one layout and a hard build failure in the other, so a wheel built from the
 published sdist would not match the wheel built from the repo. This hook looks in both.
 
+The same staging serves the sdist, so the two cannot list different parts. A maker's PDF is
+left out of both: a template cites it, and it is not ours to publish.
+
 `starter` and `empty`: the catlin reference house is a checkout-only template.
 """
 
@@ -45,9 +48,18 @@ class StarterTemplateHook(BuildHookInterface):  # type: ignore[type-arg]
 
     def initialize(self, version: str, build_data: dict[str, Any]) -> None:
         forced = build_data.setdefault("force_include", {})
+        prefix = "houses" if self.target_name == "sdist" else "typehaus/templates"
         for template in _TEMPLATES:
             root = _template_root(Path(self.root), template)
             for part in _TEMPLATE_PARTS:
-                source = root / part
-                if source.exists():
-                    forced[str(source)] = f"typehaus/templates/{template}/{part}"
+                for source in _staged_files(root / part):
+                    relative = source.relative_to(root).as_posix()
+                    forced[str(source)] = f"{prefix}/{template}/{relative}"
+
+
+def _staged_files(part: Path) -> list[Path]:
+    """The files of one template part that ship; a part the template lacks has none."""
+    found = sorted(part.rglob("*")) if part.is_dir() else [part]
+    return [p for p in found
+            if p.is_file() and p.suffix != ".pdf" and p.name != ".DS_Store"
+            and "__pycache__" not in p.parts]

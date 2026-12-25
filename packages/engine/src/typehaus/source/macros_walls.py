@@ -9,7 +9,6 @@ edits have to carry hosted openings, room seeds, and room contents along with th
 
 from __future__ import annotations
 
-from typehaus.model.elements import Wall
 from typehaus.model.plan import PlanModel
 from typehaus.model.remap import MutationResult
 from typehaus.resolve.room_lookup import axis_polygon, axis_ring
@@ -30,8 +29,8 @@ from typehaus.source.macros_common import (
     _storey_file_hint,
     _walls,
 )
-from typehaus.source.macros_geometry import _dist, _project_param
-from typehaus.source.macros_split import heal_ops, rehost_along_wall, split_wall_ops
+from typehaus.source.macros_geometry import _project_param
+from typehaus.source.macros_split import heal_ops, split_wall_ops
 from typehaus.source.ops import PatchOp
 
 
@@ -81,14 +80,6 @@ def draw_wall(
                        {"start_node": a, "end_node": b, "assembly": assembly},
                        hint_file=hint_file, hint_list=wall_list, storey=storey))
     return MutationResult(ops=ops)
-
-
-def _pending_nodes(plan: PlanModel, storey: str, minted: list[str]) -> list:
-    class _T:
-        def __init__(self, tag: str) -> None:
-            self.tag = tag
-
-    return [*_nodes(plan, storey), *(_T(t) for t in minted)]
 
 
 def _wall_list(plan: PlanModel, storey: str) -> str | None:
@@ -190,28 +181,6 @@ def split_wall(plan: PlanModel, storey: str, wall_tag: str, at: XY) -> MutationR
     minted: set[str] = set()
     return split_wall_ops(plan, storey, wall, t, _next_plan_tag(plan, "N-", minted),
                           _next_plan_tag(plan, "W-", minted))
-
-
-_rehost_along_wall = rehost_along_wall
-
-
-def _opening_param(el: object, wall: Wall, plan: PlanModel, storey: str) -> float | None:
-    """Fractional position (0..1) of an opening along its host wall, if determinable."""
-    pos = getattr(el, "position", None)
-    if pos is None or getattr(pos, "mode", None) != "from_node":
-        return 0.5 if pos is not None else None  # centered → keeps a-side
-    by_tag = {nd.tag: nd for nd in _nodes(plan, storey)}
-    a, b = by_tag.get(wall.start_node), by_tag.get(wall.end_node)
-    anchor = by_tag.get(pos.node or wall.start_node)
-    if a is None or b is None or anchor is None or pos.offset is None:
-        return None
-    length = _dist(a.position.xy_m, b.position.xy_m)
-    if length == 0:
-        return None
-    base = 0.0 if anchor.tag == wall.start_node else 1.0
-    frac = pos.offset.meters / length
-    return base + frac if base == 0.0 else base - frac
-
 
 
 # --- heal / merge ------------------------------------------------------------

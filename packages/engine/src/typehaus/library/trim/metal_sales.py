@@ -109,13 +109,13 @@ PBR_WINDOW_JAMB = TrimProfile(
 )
 WINDOW_JAMB_CUSTOM = TrimProfile(
     "Window jamb, custom brake",
-    custom=True,
+    custom=True, maker="custom brake",
     opening_part="jamb",
     source="Window-first outie detail, houses/catlin/notes/metal_trim_kit.md",
 )
 WINDOW_SILL_CUSTOM = TrimProfile(
     "Window sill cap, custom brake",
-    custom=True,
+    custom=True, maker="custom brake",
     opening_part="sill",
     ends_panel=True,
     source="Window-first outie detail, houses/catlin/notes/metal_trim_kit.md",
@@ -132,12 +132,12 @@ BBD_PANEL_STARTER = TrimProfile(
 #: head course, a 2-1/2" (or longer, to lap 58114XX by 1") face leg, 3/4" end dams; 6.6-7" girth.
 OPENING_HEAD_CAP = TrimProfile(
     "Window head cap (K6), custom brake",
-    custom=True,
+    custom=True, maker="custom brake",
     source="Drained head over the outie window, houses/catlin/notes/opening_flashing_spec.md §4",
 )
 DOOR_HEAD_CUSTOM = TrimProfile(
     "Door head drip cap, custom brake",
-    custom=True,
+    custom=True, maker="custom brake",
     opening_part="door_head",
     source="Door head over casing, houses/catlin/notes/metal_trim_kit.md",
 )
