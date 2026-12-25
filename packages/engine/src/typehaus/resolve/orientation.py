@@ -288,8 +288,30 @@ def storey_outward_sign(plan: PlanModel, storey_tag: str,
     return resolve_storey_windings(plan, storey_tag).sign_for_component(component_key)
 
 
+def _dormer_sign(plan: PlanModel, wall, storey_tag: str) -> float | None:
+    """A dormer's own walls face away from its middle, whichever way each one is drawn."""
+    named = next(({*d.front_wall, *d.cheek_walls} for d in plan.elements_of_kind("Dormer")
+                  if wall.tag in (*d.front_wall, *d.cheek_walls)), None)
+    if named is None:
+        return None
+    nodes = {e.tag: e.position.xy_m for e in plan.storey_elements(storey_tag)
+             if e.element_kind == "Node"}
+    corners = [nodes[tag] for tag in sorted(
+        {tag for w in _walls(plan, storey_tag) if w.tag in named
+         for tag in (w.start_node, w.end_node)}) if tag in nodes]
+    start, end = nodes.get(wall.start_node), nodes.get(wall.end_node)
+    if start is None or end is None or start == end:
+        return None
+    xs, ys = zip(*corners, strict=True)
+    middle = ((min(xs) + max(xs)) / 2.0, (min(ys) + max(ys)) / 2.0)
+    n, toward = normal(unit(sub(end, start))), sub(middle, start)
+    side = toward[0] * n[0] + toward[1] * n[1]
+    return None if abs(side) < 1e-6 else -math.copysign(1.0, side)
+
+
 def wall_outward_sign(plan: PlanModel, wall, storey_tag: str, component_sign: float) -> float:
-    """The outward sign for one wall: its authored ``interior_room``, else ``component_sign``.
+    """The outward sign for one wall: its authored ``interior_room``, its dormer, else
+    ``component_sign``.
 
     ``resolve_wall_geometry`` places layer 0 (the assembly's interior face) on the
     ``-component_sign * normal(start→end)`` side. When the wall names an ``interior_room``,
@@ -302,7 +324,8 @@ def wall_outward_sign(plan: PlanModel, wall, storey_tag: str, component_sign: fl
     """
     room_tag = getattr(wall, "interior_room", None)
     if not room_tag:
-        return component_sign
+        dormer_sign = _dormer_sign(plan, wall, storey_tag)
+        return component_sign if dormer_sign is None else dormer_sign
     room = next(
         (e for e in plan.storey_elements(storey_tag)
          if e.element_kind == "Room" and e.tag == room_tag),

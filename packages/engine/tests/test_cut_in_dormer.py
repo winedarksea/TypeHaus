@@ -8,6 +8,7 @@ are vinyl-sided, so the cheeks take a roof-line J where they meet the shingles.
 from __future__ import annotations
 
 import copy
+import math
 from dataclasses import replace
 
 import pytest
@@ -149,6 +150,15 @@ def test_dormer_lines_pass(results, cid) -> None:
 def test_step_flashing_records_why_no_kickout(results) -> None:
     steps = [f for f in results["code.R903_2_1_wall_roof_flashing"] if "step" in f.message]
     assert len(steps) == 2 and all("no kickout" in f.message for f in steps)
+
+
+def test_every_dormer_wall_faces_outdoors_however_it_is_drawn(ctx) -> None:
+    """The front runs clockwise and both cheeks against it; the cladding is outside on all."""
+    middle = (4.25 * 0.3048, 10.0 * 0.3048)
+    for wall in (w for w in ctx.model.walls if w.tag.startswith("W-DM-")):
+        def off(layer, wall=wall):
+            return min(math.dist(middle, p) for p in layer.polygon)
+        assert off(wall.layers[-1]) > off(wall.layers[0]), wall.tag
 
 
 def test_cheek_roof_line_j_clears_the_host_roofing(ctx) -> None:
