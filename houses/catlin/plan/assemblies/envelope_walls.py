@@ -56,6 +56,7 @@ from ..framing_standards import WALL_SHEATHING_NAILING
 # grid.
 EXT_2X6 = Assembly(
     tag="EXT_2X6",
+    role="exterior_wall",
     rainscreen_base_flashing=RainscreenBaseFlashing(material="metal-flat-sheet"),
     layers=(
         # Four-stud outside corners: the thermal objection APA/BASC raise against a solid
@@ -312,6 +313,7 @@ RAFTER_PLATE = Assembly(
 # Do not read the card's R-40.4 as "still on target".
 EXT_2X6_SWINBURNE = Assembly(
     tag="EXT_2X6_SWINBURNE",
+    role="exterior_wall",
     layers=(
         Layer(name="stud", material_ref="spf", thickness=inch(5.5),
               function=LayerFunction.STRUCTURE,
@@ -358,6 +360,7 @@ EXT_2X6_SWINBURNE = Assembly(
 
 GARAGE_WALL_2X6 = Assembly(
     tag="GARAGE_WALL_2X6",
+    role="unheated_wall",
     layers=(
         # Zip-R replaced with 7/16" taped ZIP + 2" ccSPF; nail strip replaced with corrugated.
         #

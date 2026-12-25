@@ -90,6 +90,16 @@ Door(tag="D-210", host="W-240", type_ref="DT-INT-SWING30",
 The full rules are in [plan-source.md](plan-source.md). Stock
 walls, doors, windows, fixtures and hardware come from `packages/engine/src/typehaus/library/`.
 
+### A wall of your own
+
+An `Assembly` you write for a wall says what the wall is in `role`: `exterior_wall`, `unheated_wall` (a
+garage, a cold dormer), `partition`, `foundation_wall`, `frost_wall` (under an unheated wall), `icf_wall`,
+`glazed_wall`, `veneer` or `lining`. The library's walls state theirs. The stock joint details
+(`GENERIC_TRANSITIONS`) bind by role, never by the wall's name, and a wall that states none is reported
+until it does. A `Transition` of your own goes ahead of them; its `condition_pattern` may name a tag
+(`"opening_perimeter:MY_WALL"`) or a role (`"opening_perimeter:@partition"`). Bare block with an air gap
+reads as a veneer unless its role says it is the wall.
+
 ### A house on a slab
 
 Draw the frost walls (`FoundationWall`) and strips (`Footing`) either on `main`, with the walls' tops at

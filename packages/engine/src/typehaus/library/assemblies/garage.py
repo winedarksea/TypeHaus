@@ -73,6 +73,7 @@ GARAGE_SLAB_4_STONE4 = Assembly(
 
 GARAGE_FROST_WALL_8 = Assembly(
     tag="GARAGE_FROST_WALL_8",
+    role="frost_wall",
     layers=(
         Layer(name="concrete", material_ref="concrete", thickness=inch(8.0),
               function=LayerFunction.STRUCTURE, concrete=SALTED_EXTERIOR_MIX),

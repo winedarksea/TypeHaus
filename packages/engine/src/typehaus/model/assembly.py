@@ -586,7 +586,13 @@ class Assembly(HausModel):
     # so the foundation sheet's slab schedule leaves it to the site plan.
     # "lining" is a membrane fastened to another assembly's face (the R302.6 gypsum on a
     # dwelling wall's garage side, decision #171): no structure, it stops against the frame.
-    role: Literal["enclosure", "band", "flatwork", "lining"] = "enclosure"
+    # The rest say which wall it is. A Transition row binds a joint by them ("@partition",
+    # ``model/patterns.py``), and masonry with an air gap is a "veneer" or it is not:
+    # "exterior_wall" encloses the heated house, "unheated_wall" a garage or cold dormer,
+    # "foundation_wall" stands under the house, "frost_wall" under an unheated wall.
+    role: Literal["enclosure", "band", "flatwork", "lining", "exterior_wall", "unheated_wall",
+                  "partition", "foundation_wall", "frost_wall", "icf_wall", "glazed_wall",
+                  "veneer"] = "enclosure"
     source: str | None = None
 
     def depth_layers(self) -> tuple[Layer, ...]:

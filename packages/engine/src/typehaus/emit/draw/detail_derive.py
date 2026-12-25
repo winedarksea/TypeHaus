@@ -56,8 +56,8 @@ class DerivedDetail:
 def _matched_transition(model: ResolvedModel, cond: BoundaryCondition, key: str | None = None):
     """The binding of a detail key, falling back to its condition's own key: a qualified
     opening key (``opening_kind_key``) takes its assembly's transition unless one names it."""
-    transitions = model.plan.library.transitions
-    return (key and first_match(transitions, key)) or first_match(transitions, cond.key)
+    library = model.plan.library
+    return (key and first_match(library, key)) or first_match(library, cond.key)
 
 
 def _host_wall(model: ResolvedModel, cond: BoundaryCondition):

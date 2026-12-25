@@ -15,6 +15,7 @@ import pytest
 
 
 from typehaus.emit.draw.details import derive_detail_slices, detail_index
+from typehaus.model.plan import Library
 from typehaus.source import load_plan
 from typehaus.source.coordinator import ProjectCoordinator
 from typehaus.source.ops import PatchOp
@@ -163,7 +164,7 @@ def test_stale_override_keys_are_reported(catlin_model_ro):
     # A renamed assembly leaves an override addressing a key nothing derives any more —
     # that has to surface, or the primary set silently re-curates itself.
     def messages(*overrides):
-        library = SimpleNamespace(transitions=overrides)
+        library = Library(transitions=overrides)
         stub = SimpleNamespace(plan=SimpleNamespace(library=library), model=ctx.model)
         return [f.message for f in condition_star_override(stub)]
 

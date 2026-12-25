@@ -117,6 +117,9 @@ def test_a_veneer_on_its_airspace_takes_no_sill():
     stud = Layer(name="stud", material_ref="wood", thickness=inch(5.5),
                  function=LayerFunction.STRUCTURE)
     assert not takes_sill(plan, Assembly(tag="D", layers=(stud, gap, wythe)))
+    # Stated, the role decides: bare block on an air gap is the wall, brick with no gap a facing.
+    assert takes_sill(plan, Assembly(tag="E", layers=(gap, wythe), role="exterior_wall"))
+    assert not takes_sill(plan, Assembly(tag="F", layers=(wythe,), role="veneer"))
 
 
 @pytest.mark.parametrize(("skin", "function"), [

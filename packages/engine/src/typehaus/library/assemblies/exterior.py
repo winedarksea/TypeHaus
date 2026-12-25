@@ -21,6 +21,7 @@ from typehaus.model import (
 # 2x4 wall with 1" continuous exterior insulation.
 HOUSE_WALL_2X4_WITH_CI = Assembly(
     tag="HOUSE_WALL_2X4_WITH_CI",
+    role="exterior_wall",
     layers=(
         Layer(name="stud", material_ref="spf", thickness=inch(3.5),
               function=LayerFunction.STRUCTURE, framing=FramingSpec(member="2x4"),
@@ -53,6 +54,7 @@ HOUSE_WALL_2X4_WITH_CI = Assembly(
 # membrane is Class II as tested and specified by being drawn.
 HOUSE_WALL_2X6_WITH_ZIPR = Assembly(
     tag="HOUSE_WALL_2X6_WITH_ZIPR",
+    role="exterior_wall",
     layers=(
         SMART_RETARDER,
         Layer(name="stud", material_ref="spf", thickness=inch(5.5),
@@ -82,6 +84,7 @@ HOUSE_WALL_2X6_WITH_ZIPR = Assembly(
 # the tie.
 HOUSE_WALL_2X6_ZIPR_VENEER_BACKING = Assembly(
     tag="HOUSE_WALL_2X6_ZIPR_VENEER_BACKING",
+    role="exterior_wall",
     label="2x6 @16\", smart retarder, mineral wool, 1-1/2\" ZIP-R, backing for a masonry veneer",
     layers=HOUSE_WALL_2X6_WITH_ZIPR.layers[:3],
     default_lining=GWB_LINING,
@@ -89,6 +92,7 @@ HOUSE_WALL_2X6_ZIPR_VENEER_BACKING = Assembly(
 )
 BRICK_VENEER_4 = Assembly(
     tag="BRICK_VENEER_4",
+    role="veneer",
     label="3-5/8\" face brick wythe on a 1\" drained airspace",
     layers=(
         Layer(name="air-gap", material_ref="air-barrier", thickness=inch(1.0),
@@ -102,6 +106,7 @@ BRICK_VENEER_4 = Assembly(
 # ICF garage foundation/wall — layered solid + arithmetic unit takeoff (#23).
 GARAGE_ICF = Assembly(
     tag="GARAGE_ICF",
+    role="icf_wall",
     layers=(
         Layer(name="eps-ext", material_ref="icf-eps", thickness=inch(2.625),
               function=LayerFunction.INSULATION, control={ControlLayer.THERMAL}),
@@ -126,6 +131,7 @@ GARAGE_ICF = Assembly(
 # allows is authoring a ``PublishedSpan``, not this tag.
 GLAZED_WALL_MULTIWALL_16MM = Assembly(
     tag="GLAZED_WALL_MULTIWALL_16MM",
+    role="glazed_wall",
     label="16mm multiwall polycarbonate glazed wall",
     layers=(
         Layer(name="glazing", material_ref="polycarbonate-multiwall", thickness=inch(0.63),

@@ -56,17 +56,19 @@ def test_library_walls_need_no_transition_of_the_house(wall, stem):
 
 def test_a_glazed_wall_meeting_a_framed_one_is_left_to_the_house():
     """Its sill row once took every joint, so this one read as bound."""
+    library = box_library(transitions=GENERIC_TRANSITIONS, assemblies=(
+        lib.GLAZED_WALL_MULTIWALL_16MM, lib.HOUSE_WALL_2X6_WITH_ZIPR))
     key = "assembly_change:GLAZED_WALL_MULTIWALL_16MM|HOUSE_WALL_2X6_WITH_ZIPR"
-    assert first_match(GENERIC_TRANSITIONS, key) is None
+    assert first_match(library, key) is None
 
 
 def test_an_unbound_joint_says_how_a_house_assembly_gets_its_rows():
-    """A house's own wall is bound by the start of its tag; the finding names the choices."""
+    """A house's own wall is bound by its role, whatever its tag; the finding says so."""
     own = lib.HOUSE_WALL_2X6_WITH_ZIPR.model_copy(update={"tag": "WALL_OF_MY_OWN"})
-    (found, *_rest) = condition_coverage(_context(own, lib.FOUNDATION_WALL_CMU_8))
-    assert "HOUSE_WALL_*" in found.fix_hint and "condition_pattern" in found.fix_hint
-    renamed = own.model_copy(update={"tag": "HOUSE_WALL_OF_MY_OWN"})
-    assert condition_coverage(_context(renamed, lib.FOUNDATION_WALL_CMU_8)) == []
+    assert condition_coverage(_context(own, lib.FOUNDATION_WALL_CMU_8)) == []
+    unstated = own.model_copy(update={"tag": "HOUSE_WALL_OF_MY_OWN", "role": "enclosure"})
+    (found, *_rest) = condition_coverage(_context(unstated, lib.FOUNDATION_WALL_CMU_8))
+    assert "Assembly.role" in found.fix_hint and "condition_pattern" in found.fix_hint
 
 
 def test_a_house_row_ahead_of_the_catalog_is_no_mistake():
