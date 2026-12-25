@@ -228,10 +228,14 @@ export function runRoomFloorTests() {
 
   // --- 5. each part draws from its own served top ----------------------------------------
 
-  const split = build(withField(room("lvp"), [
-    { outline: room("lvp").clear_face, holes: [], top_m: 2.5 }]));
+  const split = build(withField(room("oak"), [
+    { outline: room("oak").clear_face, holes: [], top_m: 2.5 }]));
   assert(Math.abs(new THREE.Box3().setFromObject(split.group).max.y - 2.5) < 1e-6,
     "A part on a lowered slab draws at its own height, not the room's or the storey's");
+
+  const unstated = new THREE.Box3().setFromObject(build(room("tile")).group);
+  assert(Math.abs(unstated.min.y - 3) < 1e-6 && unstated.max.y > 3.01,
+    "A covering with no stated thickness lies on the deck it is served at, not in it");
 
   // --- 6. in-room finish zones: the field is CUT, not covered ---------------------------
   //
