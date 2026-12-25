@@ -18,7 +18,18 @@ from _box_plan import (
     box_storey,
     resolved,
 )
+from _helpers import check_context
 
+from typehaus.checks.building_science.condensation import (
+    assess_surface,
+    conditioned_envelope_surfaces,
+)
+from typehaus.checks.building_science.roof_parts import roof_parts
+from typehaus.checks.code.mn_energy import evaluate_envelope
+from typehaus.checks.code.unvented_roof import unvented_roof_insulation
+from typehaus.emit.draw.detail_layers import layer_callouts
+from typehaus.emit.draw.section import build_section
+from typehaus.emit.draw.section_cuts import _slice
 from typehaus.library import ALL_MATERIALS
 from typehaus.library.assemblies import ALL_ASSEMBLIES
 from typehaus.model import (
@@ -36,7 +47,7 @@ from typehaus.model import (
     pt,
 )
 from typehaus.quantities import Pitch
-from typehaus.resolve.roof_lid import rafter_fill_share, slope_share
+from typehaus.resolve.roof_lid import built_assemblies, rafter_fill_share, slope_share
 from typehaus.takeoff.envelope import envelope_layer_takeoff
 from typehaus.takeoff.sheet_goods import sheet_goods_takeoff
 
@@ -127,3 +138,51 @@ def test_rafters_over_sound_batts_alone_keep_theirs() -> None:
     # The east half, which has only sound batts under its floor, and the strip along the west
     # half's eaves where the finished slope is still below its flat.
     assert rafter_fill_share(model, roof) == pytest.approx(0.53, abs=0.01)
+
+
+#: A flat of bare joists: it closes the room and insulates nothing.
+_BARE = FollowRoof(roof_ref="RF", flat_at=ft(9), flat_assembly="EXT")
+
+
+def _two_flats(other: FollowRoof):
+    """Two bedrooms upstairs under one roof: the west flat insulated, the east ``other``."""
+    model = _house(_room(2, 30), _room(4, 30, other), deck=_WHOLE,
+                   assembly="CAPE_ROOF_2X12_VENTED")
+    return model, next(r for r in model.roofs if r.tag == "RF")
+
+
+def _leader(model, x_ft: float):
+    """The rafters' label on a section across the ridge."""
+    scene = build_section(model, _slice(9, "X", "y", ft(x_ft).meters))
+    (found,) = [c for c in layer_callouts(model, scene.nodes, None) if "rafters" in c.text]
+    return found
+
+
+def test_every_reader_empties_the_rafters_only_over_the_insulated_flat() -> None:
+    model, roof = _two_flats(_BARE)
+    # The east half keeps its fill, and the strip along the west eaves below its flat.
+    assert rafter_fill_share(model, roof) == pytest.approx(0.53, abs=0.01)
+    (batts,) = [s for s in model.solids if s.tag.startswith("INSUL-RF")]
+    assert max(x for x, _y in batts.outline) > ft(39).meters
+    west, east = _leader(model, 10), _leader(model, 30)
+    assert "batt" in west.text and "batt" in east.text
+    assert west.shape.area < 0.2 * east.shape.area  # the west label points at the eaves alone
+    # the rafters are the east room's lid, its bare flat nobody's
+    lids = {"CAPE_ROOF_2X12_VENTED", "CAPE_ATTIC_FLOOR"}
+    assert {r.component for r in evaluate_envelope(model, model.plan, None)
+            if r.role == "roof"} == lids
+    assert {p.assembly for p in roof_parts(model, [roof], None)} == lids
+
+
+def test_every_reader_empties_a_roof_its_insulated_flats_close() -> None:
+    model, roof = _two_flats(_FLAT)
+    assert rafter_fill_share(model, roof) == 0.0
+    (built,) = built_assemblies(model, roof)
+    assert not any(layer.cavity_fills for layer in built.layers)
+    assert not [s for s in model.solids if s.tag.startswith("INSUL-RF")]
+    assert "batt" not in _leader(model, 30).text
+    ctx = check_context(model=model, profile="mn-2020")
+    walked = {s.assembly_tag: assess_surface(ctx, s) for s in conditioned_envelope_surfaces(ctx)}
+    assert "CAPE_ATTIC_FLOOR" in walked and "CAPE_ROOF_2X12_VENTED" not in walked
+    (finding,) = unvented_roof_insulation(ctx)  # this roof has no vent, and now no foam either
+    assert finding.result.value == "fail" and "over an insulated flat" in finding.message

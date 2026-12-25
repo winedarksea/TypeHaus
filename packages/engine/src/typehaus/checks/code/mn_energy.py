@@ -22,7 +22,7 @@ from typehaus.model.plan import PlanModel
 from typehaus.preferences import Preferences
 from typehaus.resolve.envelope_geometry import envelope_geometry
 from typehaus.resolve.model import ResolvedModel
-from typehaus.resolve.roof_lid import slope_share
+from typehaus.resolve.roof_lid import insulated_flats, slope_share
 from typehaus.resolve.solid_categories import is_pour_slab
 
 
@@ -168,9 +168,10 @@ def _flat_ceiling_assemblies(model: ResolvedModel, plan: PlanModel, geometry) ->
     from typehaus.model.refs import FollowRoof
 
     envelope_roofs = {roof.tag for roof in model.roofs if geometry.is_envelope_roof(roof)[0]}
+    insulated = {ref for ref, _storey, _roof in insulated_flats(model)}
     return sorted({room.ceiling.flat_assembly for room in plan.all_elements()
                    if isinstance(getattr(room, "ceiling", None), FollowRoof)
-                   and room.ceiling.flat_assembly
+                   and room.ceiling.flat_assembly in insulated
                    and room.ceiling.roof_ref in envelope_roofs})
 
 

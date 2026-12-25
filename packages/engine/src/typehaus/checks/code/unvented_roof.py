@@ -64,7 +64,7 @@ from typehaus.jurisdictions import JurisdictionProfile
 from typehaus.model.assembly import Assembly, Layer
 from typehaus.model.enums import LayerFunction
 from typehaus.model.plan import Library
-from typehaus.resolve.roof_lid import rafter_fill_share
+from typehaus.resolve.roof_lid import EMPTY_BAYS, built_assemblies
 
 CHECK_ID = "code.R806_5_unvented_roof"
 CODE = "R806.5"
@@ -248,12 +248,14 @@ def unvented_roof_insulation(ctx: CheckContext) -> list[Finding]:
     conditioned = {storey.tag for storey in ctx.plan.storeys
                    if _storey_is_conditioned(ctx.plan, storey.tag)}
     vented = _vented_roof_tags(ctx)
-    graded: dict[tuple[str, bool], list[str]] = {}
+    graded: dict[tuple[str, bool], tuple[Assembly | None, list[str]]] = {}
     for roof in ctx.model.roofs:
         if getattr(roof, "storey", None) not in conditioned or roof.tag in vented:
             continue
-        graded.setdefault((roof.assembly, rafter_fill_share(ctx.model, roof) > 0.0),
-                          []).append(roof.tag)
+        for built in built_assemblies(ctx.model, roof) or (None,):
+            empty = built is not None and built != ctx.plan.library.resolve_assembly(
+                roof.assembly)
+            graded.setdefault((roof.assembly, empty), (built, []))[1].append(roof.tag)
     if not graded:
         return [_na(CHECK_ID, "no unvented roof bounds conditioned space: the roofs that do are "
                     "vented, so R806.2 governs them", (), CODE)
@@ -262,18 +264,15 @@ def unvented_roof_insulation(ctx: CheckContext) -> list[Finding]:
                     "interior side for R806.5 to govern", (), CODE)]
 
     out: list[Finding] = []
-    for (assembly_tag, filled), roof_tags in graded.items():
-        assembly = ctx.plan.library.resolve_assembly(assembly_tag)
+    for (assembly_tag, empty), (assembly, roof_tags) in graded.items():
         tags = tuple(roof_tags)
         if assembly is None:
             out.append(_unknown(CHECK_ID, f"roof assembly {assembly_tag!r} does not resolve",
                                 tags, CODE))
             continue
-        if not filled:  # its insulation lies on the flat ceiling below (resolve/roof_lid)
-            assembly = assembly.model_copy(update={"layers": tuple(
-                layer.model_copy(update={"cavity": None}) for layer in assembly.layers)})
         result = r806_5_compliance(assembly, ctx.plan.library, climate_zone(ctx.profile))
-        out.append(_finding(assembly_tag, tags, result, ctx.profile))
+        label = f"{assembly_tag}{EMPTY_BAYS}" if empty else assembly_tag
+        out.append(_finding(label, tags, result, ctx.profile))
     return out
 
 

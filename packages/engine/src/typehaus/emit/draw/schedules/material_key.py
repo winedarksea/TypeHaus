@@ -68,13 +68,13 @@ def material_samples(model: ResolvedModel) -> list[tuple[str, Sample]]:
 
 def _cut_materials(model: ResolvedModel) -> Iterator[str]:
     """Every solid layer of the walls, roofs and floors standing in the house, and its pours."""
+    from typehaus.resolve.roof_lid import built_assemblies
     from typehaus.resolve.slab_layers import CATEGORY
     from typehaus.resolve.solid_categories import is_pour_category
 
-    refs = {item.assembly for item in (*model.walls, *model.roofs, *model.solids)
-            if item.assembly}
-    for ref in refs:
-        assembly = model.plan.library.resolve_assembly(ref)
+    refs = {item.assembly for item in (*model.walls, *model.solids) if item.assembly}
+    stacks = [model.plan.library.resolve_assembly(ref) for ref in refs]
+    for assembly in (*stacks, *(b for roof in model.roofs for b in built_assemblies(model, roof))):
         for layer in getattr(assembly, "layers", ()):
             if layer.function is not LayerFunction.AIRGAP:
                 yield layer.material_ref

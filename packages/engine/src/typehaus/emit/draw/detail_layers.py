@@ -23,6 +23,7 @@ from typehaus.emit.draw.section_poche import Cut, _polygon
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.overlay import union_all
+from typehaus.resolve.roof_lid import built_assemblies
 from typehaus.resolve.solid_categories import is_pour_slab
 
 _MIN_IN2 = 1.0          #: a sliver at the crop's edge is not named
@@ -136,7 +137,8 @@ def _clear_of(shape, floors):
 
 
 def _rafters(model, nodes: list[IRNode]):
-    """Each roof's framing and what fills its bays, off the members and fills drawn."""
+    """Each roof's framing and what fills its bays, off the members and fills drawn: a fill
+    this cut does not show is not named (rafters over an insulated flat have none)."""
     for roof in model.roofs:
         layer = next((la for la in _layers(model, roof.assembly)
                       if la.function.value == "structure"), None)
@@ -148,11 +150,16 @@ def _rafters(model, nodes: list[IRNode]):
                       or (isinstance(node, Polyline) and node.closed
                           and re.fullmatch(r"(rafter|truss)-\d+", node.tag or "")))
                  and (ring := _polygon(getattr(node, "points", None) or node.boundary))]
-        filled = any(isinstance(node, Hatch) and getattr(node, "uid", None) == roof.uid
-                     and node.material in fills for node in nodes)
+        filled = {node.material for node in nodes if isinstance(node, Hatch)
+                  and getattr(node, "uid", None) == roof.uid and node.material in fills}
         long = [ring for ring in rings if _span(ring) > _STICK_IN]
         if long or filled:
-            words = _layer_words(model, layer, "rafters")
+            words = _layer_words(model, layer.model_copy(update={"cavity": tuple(
+                f for f in layer.cavity_fills if f.material_ref in filled)}), "rafters")
+            if filled and len(built_assemblies(model, roof)) > 1:  # aim at a bay that is filled
+                rings = [ring for node in nodes if isinstance(node, Hatch)
+                         and node.uid == roof.uid and node.material in filled
+                         and (ring := _polygon(node.boundary))]
             if words:
                 yield _tidy(words), union_all(rings)
         elif rings:   # one stick cut across: it, not the roof
