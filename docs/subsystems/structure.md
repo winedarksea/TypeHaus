@@ -107,3 +107,10 @@ Braced-wall lines are graded on wind alone in seismic categories A to C and read
 ## Framing standards
 
 Roof and stair stock come from `RoofFramingStandard` (outlookers, barge, valley plate, ties, stiffeners, ridge closure) and `StairFramingStandard` (landing joists, spacing, well partition); a house that authors none takes the defaults.
+
+## Fixed-base columns
+
+A cast column's P-M check is an envelope over ASCE 7-16 §2.3.1's five combinations, each at its own
+axial load: below the balance point compression raises moment capacity, so grading the wind moment at
+another case's axial credits compression it does not have. The dowels' anchorage into the pad is
+graded beside the lap (`engineering/deck_post.py`).
