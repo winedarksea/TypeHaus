@@ -268,8 +268,6 @@ _project = Project(
     number="CAT-2026-001",
     owner="Colin Catlin",
     preparer="Colin Catlin (owner-drawn, Type:Haus)",
-    # The start position the model is reviewed from.
-    default_view_pan=(1.0, 1.0),
     # Every derived window/door head flashing is brake-formed from the cladding maker's
     # trim kit in the house's one exterior dark, and bills inside the panel's $/SF
     # (owner, 2026-10-16; notes/opening_flashing_spec.md §4). Steel, so it may bear on the

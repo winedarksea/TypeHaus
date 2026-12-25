@@ -29,6 +29,8 @@ export const WHEEL_MAX_STEP_PX = 90;
 export const WHEEL_DOLLY_SENSITIVITY = 0.0016;
 export const MIN_DOLLY_RADIUS_M = 0.8;
 export const MAX_DOLLY_RADIUS_M = 400;
+// Closer than this, a zoom step stops shrinking with the orbit distance and becomes a walk.
+export const WALK_RADIUS_M = 2;
 /** Normalize one wheel event to a clamped pixel delta (see WHEEL_* constants). */
 export function normalizedWheelDeltaPx(deltaY: number, deltaMode: number): number {
   const pixels = deltaMode === 1 ? deltaY * WHEEL_LINE_HEIGHT_PX : deltaY;
@@ -44,16 +46,16 @@ export function clampDollyRadius(radius: number): number {
 }
 
 /**
- * The dolly distance for a two-finger pinch: the radius the gesture opened at, scaled by how
- * much the span between the fingers has changed. Fingers apart is a wider span is a closer
- * camera, so the ratio inverts.
- *
- * Anchored on the opening span rather than integrated move-by-move, which is what makes the
- * view follow the fingers exactly — and makes a gesture that returns to where it began return
- * the zoom with it, instead of accumulating drift.
+ * One zoom step, by a factor on the orbit distance (< 1 is closer): the metres the camera
+ * travels (positive = forward) and the orbit distance it ends at. Past WALK_RADIUS_M this is
+ * `radius * factor`. At the near clamp the camera still travels, so the caller moves the target
+ * ahead of it by `travel - (radius - next)`: a zoom in always goes forward. In and out use the
+ * same step size, so a jittering pinch does not creep.
  */
-export function pinchDollyRadius(startRadius: number, startSpan: number, span: number): number {
-  return clampDollyRadius((startRadius * Math.max(1, startSpan)) / Math.max(1, span));
+export function dollyStep(radius: number, factor: number): { travel: number; radius: number } {
+  const wanted = Math.max(radius, WALK_RADIUS_M) * (1 - factor);
+  const next = clampDollyRadius(radius - wanted);
+  return { travel: wanted > 0 ? wanted : radius - next, radius: next };
 }
 
 /**

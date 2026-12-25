@@ -5,8 +5,8 @@ import { compassBearingScreenDirection } from "./Panel3D";
 import { BUTTON_DOLLY_FACTOR } from "./ZoomControls";
 import { solidCategoryLabel } from "../model/solidLabels";
 import {
-  clampDollyRadius, frameRadiusForBounds, MAX_DOLLY_RADIUS_M,
-  MIN_DOLLY_RADIUS_M, normalizedWheelDeltaPx, pinchDollyRadius, VIEW_FIT_MIN_RADIUS_M,
+  clampDollyRadius, dollyStep, frameRadiusForBounds, MAX_DOLLY_RADIUS_M,
+  MIN_DOLLY_RADIUS_M, normalizedWheelDeltaPx, VIEW_FIT_MIN_RADIUS_M, WALK_RADIUS_M,
   VIEW_FIT_POLAR_ANGLE, WHEEL_MAX_STEP_PX,
 } from "../three/cameraFraming";
 import { wholeHouseGlbAssignment } from "../three/wholeHouseGlb";
@@ -902,15 +902,18 @@ export function runViewFramingTests() {
   assert(clampDollyRadius(12 * BUTTON_DOLLY_FACTOR) > 12 && BUTTON_DOLLY_FACTOR > 1,
     "A zoom-out press moves the camera further away");
 
-  // Pinch: the span between the fingers maps to the dolly inversely, anchored on the span the
-  // gesture opened at rather than integrated per move.
-  assert(pinchDollyRadius(20, 100, 200) === 10, "Fingers twice as far apart halve the distance");
-  assert(pinchDollyRadius(20, 200, 100) === 40, "Fingers half as far apart double it");
-  assert(pinchDollyRadius(20, 100, 100) === 20, "A span back at its opening value restores the zoom");
-  assert(pinchDollyRadius(20, 100, 0) === MAX_DOLLY_RADIUS_M,
-    "A degenerate span cannot produce a non-finite dolly distance");
-  assert(pinchDollyRadius(MIN_DOLLY_RADIUS_M, 100, 400) === MIN_DOLLY_RADIUS_M,
-    "Pinch honours the same near clamp the wheel does");
+  // A zoom step: the plain factor from a distance, a walk up close that never stops going forward.
+  const far = dollyStep(20, 0.5);
+  assert(far.radius === 10 && far.travel === 10, "From a distance a step scales the orbit distance");
+  const near = dollyStep(MIN_DOLLY_RADIUS_M, 0.9);
+  assert(near.radius === MIN_DOLLY_RADIUS_M && Math.abs(near.travel - WALK_RADIUS_M * 0.1) < 1e-9,
+    "At the near clamp a zoom in still moves the camera forward");
+  const jitterIn = dollyStep(MIN_DOLLY_RADIUS_M, 200 / 201);
+  const jitterOut = dollyStep(jitterIn.radius, 201 / 200);
+  assert(Math.abs(jitterIn.travel + jitterOut.travel) < 1e-3, "A jittering pinch does not creep");
+  const outermost = dollyStep(MAX_DOLLY_RADIUS_M, 1.3);
+  assert(outermost.travel === 0 && outermost.radius === MAX_DOLLY_RADIUS_M,
+    "Zooming out stops at the far clamp");
 
   // Picking has to honour the same visibility the renderer does, or a hidden trade keeps
   // intercepting clicks aimed at whatever it was hiding.

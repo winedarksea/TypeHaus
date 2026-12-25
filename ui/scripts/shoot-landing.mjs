@@ -160,31 +160,31 @@ const SHOTS = [
   ...["light", "dark"].map((theme) => ({
     name: `hero-${theme}`, house: "catlin", theme, viewport: [1440, 810], query: "?mode=split",
     pose: HERO, hide: CLEAN_EDITOR, ready3d: true,
-    camera: [{ orbit: [0.35, 0.22] }, { zoom: 0.6 }, { pan: [365, 215] }],
+    camera: [{ orbit: [0.35, 0.22] }, { zoom: 0.68 }, { pan: [50, -102] }],
     outputs: [[`hero-${theme}.webp`, 1440, 810, 180], [`hero-${theme}@2x.webp`, 2880, 1620, 380]],
   })),
   {
     name: "catlin-3d", house: "catlin", viewport: [1600, 1000], query: "?mode=3d",
     pose: EXTERIOR, hide: isolate(PANEL_3D), ready3d: true,
-    camera: [{ orbit: [-0.05, 0.22] }, { zoom: 0.48 }, { pan: [480, 450] }],
+    camera: [{ orbit: [-0.05, 0.22] }, { zoom: 0.63 }, { pan: [90, -52] }],
     outputs: [["catlin-3d.webp", 1600, 1000, 220]],
   },
   {
     name: "og", house: "catlin", viewport: [1200, 630], query: "?mode=3d",
     pose: EXTERIOR, hide: isolate(PANEL_3D), ready3d: true,
-    camera: [{ orbit: [-0.05, 0.22] }, { zoom: 0.48 }, { pan: [360, 283] }],
+    camera: [{ orbit: [-0.05, 0.22] }, { zoom: 0.63 }, { pan: [103, -41] }],
     outputs: [["og.png", 1200, 630, 900]],
   },
   {
     name: "catlin-framing", house: "catlin", viewport: [1600, 1000], query: "?preset=framer",
     pose: FRAMING, hide: isolate(PANEL_3D), ready3d: true,
-    camera: [{ orbit: [0.3, 0.2] }, { zoom: 0.52 }, { pan: [600, 375] }],
+    camera: [{ orbit: [0.3, 0.2] }, { zoom: 0.59 }, { pan: [174, -71] }],
     outputs: [["catlin-framing.webp", 1600, 1000, 220]],
   },
   {
     name: "starter-3d", house: "starter", viewport: [1600, 1000], query: "?mode=3d",
     pose: EXTERIOR, hide: isolate(PANEL_3D), ready3d: true,
-    camera: [{ orbit: [0.28, 0.32] }, { zoom: 0.43 }, { pan: [-90, -20] }],
+    camera: [{ orbit: [0.28, 0.32] }, { zoom: 0.42 }, { pan: [-175, -12] }],
     outputs: [["starter-3d.webp", 1600, 1000, 220]],
   },
   {
