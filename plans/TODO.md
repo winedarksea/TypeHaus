@@ -256,7 +256,6 @@ branch overlaps, ERV trunk/flex/ERV-R-BATH refusals, wall-hung port stub, WC arm
 
 ## Starter
 
-- The two garage-door joint rows repeat what the library now gives by role; delete them. S
 - Vinyl siding: lineal depth against the 3 1/2" stick, the coil line and the chip colours (`houses/starter/notes/vinyl_siding.md`).
 - ORRSJÖN tops and sink pages are unread, and the lavatory's 20" outlet has no source (`houses/starter/plan/mep_types.py`).
 - The court stair's anchors into concrete are unconfirmed (`houses/starter/notes/starter_basis.md`).
