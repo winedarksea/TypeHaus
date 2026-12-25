@@ -40,6 +40,10 @@ echo "== ruff =="
 echo "== pytest =="
 "$VPY" -m pytest packages/engine/tests --all-tests -q
 
+echo "== house checks =="
+"$VHAUS" check houses/starter
+"$VHAUS" check houses/catlin
+
 echo "== checks-as-tests on the starter house =="
 TYPEHAUS_HOUSE=houses/starter "$VPY" -m pytest -p no:typehaus_checks \
   packages/engine/src/typehaus/checks/pytest_plugin.py -q

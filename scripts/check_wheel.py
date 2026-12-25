@@ -6,7 +6,9 @@ no license text. Every house plan does `from library import ...`, so that wheel 
 engine that could not load or scaffold a single house — and nothing in the source tree could
 see it, because from a checkout every one of those paths resolves anyway.
 
-Usage: python scripts/check_wheel.py dist/typehaus-*.whl
+Usage: python scripts/check_wheel.py [--require-ui] dist/typehaus-*.whl
+
+``--require-ui`` also fails a wheel without the editor, which a published one must carry.
 """
 
 from __future__ import annotations
@@ -16,7 +18,8 @@ import zipfile
 from pathlib import Path
 
 # Paths that must exist inside the wheel. The UI is checked separately: it is staged by
-# `scripts/package_ui.py` and a wheel built without that step is still a valid engine.
+# `scripts/package_ui.py` and a wheel built without that step is still a valid engine, so
+# only `--require-ui` asks for it.
 REQUIRED = (
     "typehaus/library/__init__.py",
     "typehaus/library/placeables/__init__.py",
@@ -31,7 +34,7 @@ REQUIRED = (
 )
 
 
-def main(path: Path) -> int:
+def main(path: Path, *, require_ui: bool = False) -> int:
     names = zipfile.ZipFile(path).namelist()
     problems: list[str] = []
 
@@ -53,6 +56,8 @@ def main(path: Path) -> int:
         print(f"packaged UI: {len(ui)} files")
     else:
         print("packaged UI: absent (run scripts/package_ui.py before building to ship it)")
+        if require_ui:
+            problems.append("no packaged UI (typehaus/server/static/index.html)")
 
     if problems:
         for p in problems:
@@ -63,7 +68,8 @@ def main(path: Path) -> int:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
+    args = [a for a in sys.argv[1:] if a != "--require-ui"]
+    if len(args) != 1:
         print(__doc__, file=sys.stderr)
         raise SystemExit(2)
-    raise SystemExit(main(Path(sys.argv[1])))
+    raise SystemExit(main(Path(args[0]), require_ui="--require-ui" in sys.argv))
