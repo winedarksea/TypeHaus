@@ -180,6 +180,14 @@ def test_catlin_grades_the_three_court_walls_through_their_base_restraint(
         # the free-cantilever branch never computed.
         for name in ("overturning", "bearing", "eccentricity", "stem flexure"):
             assert by_name[name].ok, (tag, name, by_name[name])
+        # Each row at its own worse end of the 110-130 pcf band (free body §7d.2).
+        shear, moment = (7479.0, 13089.0) if tag == "W-SG-S" else (6411.0, 9616.0)
+        assert by_name["heel one-way shear"].demand == pytest.approx(shear, abs=1.0)
+        assert by_name["heel flexure"].demand == pytest.approx(moment, abs=1.0)
+        assert by_name["heel flexure"].citation.endswith("soil at 130 pcf")
+        assert "pcf" not in by_name["overturning"].citation
+        assert any("130 pcf for" in note and "110 pcf for the rest" in note
+                   for note in record.notes)
         # 3 -> 4 on 2026-09-18: the MATERIAL inputs joined the fingerprint. The arithmetic
         # did not move — every number asserted above is unchanged — but what a seal is
         # pinned against did, which is the same class of change and takes the same bump.

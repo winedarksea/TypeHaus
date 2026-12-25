@@ -1214,6 +1214,24 @@ Vu        = 1.6 x 3,459.5                                        = 5,535   lb/ft
                                                                     d/c = 0.50  ✓
 ```
 
+### 7d.2 The heel's rows are printed at 130 pcf (2026-12-25)
+
+Heavy soil loads the heel more and light soil holds the base down less, so no one end of the
+110-130 pcf band is the worse for every row. The record prints each row at its own worse end and
+says which. At 130 pcf (§7c and §7d.1 above are the 110 pcf end), with §7e's mats:
+
+```
+W2, E2, heel 3.0':  W = 3.0 x 9.1198 x 130 + 450                = 4,006.7 plf
+   Vu = 1.6 x 4,006.7        = 6,411 / 11,057                      d/c 0.58
+   Mu = 1.6 x 4,006.7 x 1.5  = 9,616 / 11,865                      d/c 0.81
+S, heel 3.5' (§15n): W = 3.5 x 9.1198 x 130 + 525               = 4,674.5 plf
+   Vu = 1.6 x 4,674.5        = 7,479 / 11,057                      d/c 0.68
+   Mu = 1.6 x 4,674.5 x 1.75 = 13,089 / 15,707                     d/c 0.83
+```
+
+Stem flexure (0.866) still governs all three. S's eccentricity also reads worse at 130 pcf
+(0.126 against 0.063); its apron adds nothing there, being no heavier than the soil it displaces.
+
 ### 7e. The steel, and why it is the stem's bar
 
 `#5 @ 12" o.c.`, both faces, 3" cover. It was `#6 @ 10"` — deliberately the stem's own bar —

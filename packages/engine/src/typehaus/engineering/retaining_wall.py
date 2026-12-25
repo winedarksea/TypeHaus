@@ -25,6 +25,8 @@ row is told. `_Geometry` and `analyse` are re-exported here under their old name
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 from typehaus.engineering import retaining_sheet
 from typehaus.engineering import retaining_working as W
 from typehaus.engineering.item import (
@@ -97,7 +99,8 @@ declare_sheet(KIND, **retaining_sheet.WALL_SHEET)
 #: 7 -> 8 (2026-11-23, review A1-09): a ``bearing on the native under the stone`` state, the
 #: footing's pressure spread through the bed at 2:1 on the class-4 native; three new inputs.
 #: 8 -> 9 (2026-12-25): a ``heel one-way shear`` state; a column's shear and strength-level
-#: moment on the stem; cohesion on clay and silt; passive where the model shows toe soil.
+#: moment on the stem; cohesion on clay and silt; passive where the model shows toe soil;
+#: every row reported at its own worse end of the soil-weight band.
 BASIS_VERSION = "9"
 
 
@@ -237,6 +240,22 @@ def _restate(states: tuple, system: tuple[float, float, float, str] | None) -> t
         for state in states)
 
 
+def _each_at_its_worse_end(at_low, at_high, low: float, high: float):  # type: ignore[no-untyped-def]
+    """``(rows, note)``: every row at the end of the soil-weight band that is worse for it.
+    Light soil holds the base down less; heavy soil loads the heel more."""
+    rows, heavy = [], []
+    for light, dense in zip(at_low, at_high, strict=True):
+        if dense.ratio > light.ratio + 1e-9:
+            rows.append(replace(dense, citation=f"{dense.citation}; soil at {high:.0f} pcf"))
+            heavy.append(dense.name)
+        else:
+            rows.append(light)
+    return tuple(rows), (
+        f"Each row is printed at the soil weight that is worse for it: {high:.0f} pcf for "
+        f"{', '.join(heavy)}; {low:.0f} pcf for the rest." if heavy else
+        f"Every row is printed at {low:.0f} pcf, the worse end for all of them.")
+
+
 def _one(ctx: EngineeringContext, wall,  # type: ignore[no-untyped-def]
          system: tuple[float, float, float, str] | None = None,
          surcharge: Surcharge | None = None,
@@ -295,6 +314,7 @@ def _one(ctx: EngineeringContext, wall,  # type: ignore[no-untyped-def]
                              if base is not soil else (None, ()))
     if native is not None:
         states_low, states_high = (*states_low, native), (*states_high, native)
+    states, ends_note = _each_at_its_worse_end(states_low, states_high, low, high)
     over_low = any(not state.ok for state in states_low)
     over_high = any(not state.ok for state in states_high)
 
@@ -359,7 +379,7 @@ def _one(ctx: EngineeringContext, wall,  # type: ignore[no-untyped-def]
         "check. Passive resistance on the toe is neglected unless an embedment is derived.",
         f"Soil unit weight is a band, not a value ({low:.0f}-{high:.0f} pcf): no code table "
         f"publishes one. Both ends are run; sliding moves by "
-        f"{abs(upper.fs_sliding - lower.fs_sliding):.2f} across it.",
+        f"{abs(upper.fs_sliding - lower.fs_sliding):.2f} across it. {ends_note}",
     ) + ((
         f"PASSIVE RESISTANCE is credited on {geometry.toe_embedment_ft:.2f}' of soil over the "
         f"toe, at {soil.lateral_bearing_psf_per_ft:.0f} psf/ft (IBC Table 1806.2, added to the "
@@ -392,15 +412,14 @@ def _one(ctx: EngineeringContext, wall,  # type: ignore[no-untyped-def]
             basis_version=BASIS_VERSION, basis=BASIS, status=Status.INCOMPLETE,
             summary=(f"{tag}: the verdict turns on the soil unit weight — it checks at "
                      f"{high:.0f} pcf and does not at {low:.0f} pcf"),
-            inputs=inputs, limit_states=states_low,
+            inputs=inputs, limit_states=states,
             missing=("a measured soil unit weight (no code table publishes one, and this "
                      "wall's answer depends on it)",),
             notes=notes, element_tags=(tag,), bases=bases,
         )
 
-    # Report the conservative end. Both ends agree on the verdict, so this is the honest
-    # margin rather than the flattering one.
-    governing = max(states_low, key=lambda state: state.ratio)
+    # Both ends agree on the verdict, and each row stands at its own worse end.
+    governing = max(states, key=lambda state: state.ratio)
     return EngineeringRecord(
         item_id=item_id(KIND, tag), kind=KIND, key=tag,
         basis_version=BASIS_VERSION, basis=BASIS,
@@ -413,6 +432,6 @@ def _one(ctx: EngineeringContext, wall,  # type: ignore[no-untyped-def]
                  f"{1.0 / governing.ratio * REQUIRED_FS:.2f}"
                  if governing.is_safety_factor else
                  f"{tag}: {governing.name} governs"),
-        inputs=inputs, limit_states=states_low, notes=notes, element_tags=(tag,),
+        inputs=inputs, limit_states=states, notes=notes, element_tags=(tag,),
         bases=bases,
     )
