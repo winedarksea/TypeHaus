@@ -36,7 +36,7 @@ from typehaus.engineering.nds import column_stability, structural_stock
 from typehaus.engineering.post_readings import ridge_beams
 from typehaus.engineering.registry import calc, keys, oracled_by
 from typehaus.loads import ROOF_DEAD_PSF
-from typehaus.resolve.roof_snow import NO_GROUND_SNOW, roof_load
+from typehaus.resolve.roof_snow import roof_load
 
 KIND = "ridge_post"
 #: 1: the kind as introduced, 2026-12-19.
@@ -133,7 +133,8 @@ def _one(ctx: EngineeringContext, tag: str, pairs: list[tuple[Any, Any]]) -> Eng
     least_in = min(width_in, depth_in)
     solid = next((s for s in ctx.model.solids if s.category == "column" and s.tag == tag), None)
     spans = [_span_ft(ctx, beam) for _roof, beam in pairs]
-    load = roof_load(ctx.plan)
+    loads = [roof_load(ctx.plan, ctx.model, roof) for roof, _beam in pairs]
+    unloaded = "; ".join(dict.fromkeys(load for load in loads if isinstance(load, str)))
     others = _other_beams(ctx, tag, {beam.tag for _roof, beam in pairs})
     missing = [text for ok, text in (
         (row is not None, f"a species and grade that NDS Table 4D is read for here: "
@@ -144,22 +145,23 @@ def _one(ctx: EngineeringContext, tag: str, pairs: list[tuple[Any, Any]]) -> Eng
         (solid is not None, "a resolved column solid for the post's height"),
         (all(s is not None for s in spans), "two bearing posts on every ridge beam it carries"),
         (not others, f"the load {', '.join(others)} brings: only a ridge beam's is worked here"),
-        (load is not None, f"a roof load: {NO_GROUND_SNOW}"),
+        (not unloaded, f"a roof load: {unloaded}"),
     ) if not ok]
     if missing:
         return EngineeringRecord(item_id=ident, kind=KIND, key=tag, basis_version=BASIS_VERSION,
                                  basis=BASIS, status=Status.INCOMPLETE,
                                  summary=f"{tag}: the ridge post could not be graded",
                                  missing=tuple(missing), element_tags=tags)
-    assert row is not None and solid is not None and load is not None
+    assert row is not None and solid is not None
     fc, emin, row_name = row
     length_in = (solid.z1_m - solid.z0_m) / _IN
     area = width_in * depth_in
     density_pcf = (getattr(material, "density", None) or 0.0) * _KG_M3_TO_PCF
     own_lb = density_pcf * area / 144.0 * length_in / 12.0
     shares = []
-    for (roof, beam), span in zip(pairs, spans, strict=True):
-        plf = load.total_psf * ridge_tributary_ft(roof)
+    load = max(loads, key=lambda each: each.variable_psf)
+    for (roof, beam), span, each in zip(pairs, spans, loads, strict=True):
+        plf = each.total_psf * ridge_tributary_ft(roof)
         shares.append((beam.tag, plf, span, plf * span / 2.0))
     axial = sum(s[3] for s in shares) + own_lb
     fc_star = fc * CD_SNOW

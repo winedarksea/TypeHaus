@@ -19,7 +19,7 @@ from typehaus.model.structure import Beam, Post
 from typehaus.quantities import M_PER_FT as _FT
 from typehaus.quantities import M_PER_IN as _IN
 from typehaus.resolve.framing.profiles import cross_section
-from typehaus.resolve.roof_snow import NO_GROUND_SNOW, roof_load
+from typehaus.resolve.roof_snow import roof_load
 
 from .published_line_load import graded_against_published_line_load
 
@@ -74,11 +74,11 @@ def _grade(ctx: CheckContext, roof, beam: Beam) -> Finding:
     span_ft = hypot(x1 - x0, y1 - y0) / _FT
     bearing_in = min(cross_section(p.size).width_m for p in posts) / _IN
     trib = ridge_tributary_ft(roof)
-    load = roof_load(ctx.plan)
-    demand: float | str = NO_GROUND_SNOW if load is None else load.total_psf * trib
+    load = roof_load(ctx.plan, ctx.model, roof)
+    demand: float | str = load if isinstance(load, str) else load.total_psf * trib
     return graded_against_published_line_load(
         _CID, f"ridge beam {beam.tag} under {roof.tag}", tags, span_ft, beam.published_span,
         beam.size, demand, bearing_in=bearing_in, bearing_on="its posts",
         deflection_limit=_DEFLECTION,
         load_basis=(f"D {ROOF_DEAD_PSF:g} + {load.words} x {trib:.2f}' to the eave tails"
-                    if load is not None else ""))
+                    if not isinstance(load, str) else ""))

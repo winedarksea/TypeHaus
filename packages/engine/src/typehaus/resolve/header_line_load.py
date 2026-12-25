@@ -22,7 +22,7 @@ from typehaus.loads import (
 )
 from typehaus.quantities import M_PER_FT
 from typehaus.resolve.assembly_weight import wall_line_plf
-from typehaus.resolve.roof_snow import NO_GROUND_SNOW, RoofLoad, roof_load
+from typehaus.resolve.roof_snow import RoofLoad, roof_load
 
 _TOL_M = 0.0127
 #: A stud wall sheathed with gypsum both faces (ASCE 7-16 Table C3.1-1a: wood studs 4 psf at
@@ -111,13 +111,14 @@ def header_line_load(ctx, index, wall, condition, span=None) -> HeaderLineLoad |
     c = wall.axis[0][axis]
     dead = live = snow = 0.0
     parts: list[str] = []
-    usual = roof_load(index.plan)
-    if condition.roofs and usual is None:
-        return NO_GROUND_SNOW
     for tag in condition.roofs:
         trib = _roof_tributary(index, tag, axis, c)
         if trib is None:
             return f"{tag} has no tributary to this wall's line"
+        usual = roof_load(index.plan, index.model,
+                          next(r for r in index.model.roofs if r.tag == tag))
+        if isinstance(usual, str):
+            return usual
         feet = trib / M_PER_FT
         dead += feet * ROOF_DEAD_PSF
         psf, note = _roof_snow(index, tag, wall, span, usual)

@@ -82,9 +82,9 @@ def header_within_prescriptive(ctx: CheckContext) -> list[Finding]:
             spec,
             # ** THE LOAD BASIS THE ROW IS INDEXED AT HAS TO BE ANSWERED, AND THIS CHECK
             # CANNOT TELL ROOF FROM FLOOR. ** So it answers with the LARGER of the two
-            # (`_wide_header_demand_psf`), the safe direction on an allowable, and with
-            # NOTHING where the site states no ground snow: an unverified guard is UNKNOWN,
-            # not a silent PASS (2026-09-18).
+            # (`_wide_header_demand_psf`), the safe direction on an allowable, and with the
+            # REASON where there is no roof load: an unverified guard is UNKNOWN, not a
+            # silent PASS (2026-09-18).
             demand_psf=_wide_header_demand_psf(ctx),
             structure_width_ft=_structure_width_ft(ctx, op, index, published),
             bearing_in=_jack_bearing_in(ctx, op),
@@ -147,11 +147,11 @@ def _line_load_read(ctx, op, index, spec, published, span_ft: float) -> Finding:
                    f"plf: {load.basis}")
 
 
-def _wide_header_demand_psf(ctx: CheckContext) -> float | None:
+def _wide_header_demand_psf(ctx: CheckContext) -> float | str:
     """The uniform load a header read is compared against where the check cannot tell roof from
-    floor: the larger. ``None`` where the site states no ground snow."""
+    floor, nor which roof: the larger, off the plan's worst roof. Else why there is none."""
     from typehaus.loads import FLOOR_TOTAL_LOAD_PSF
     from typehaus.resolve.roof_snow import roof_load
 
-    load = roof_load(ctx.plan)
-    return None if load is None else max(load.total_psf, FLOOR_TOTAL_LOAD_PSF)
+    load = roof_load(ctx.plan, ctx.model)
+    return load if isinstance(load, str) else max(load.total_psf, FLOOR_TOTAL_LOAD_PSF)

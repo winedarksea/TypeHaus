@@ -33,7 +33,7 @@ from typehaus.resolve.beam_bearings import BeamLine, BeamSpan
 from typehaus.resolve.header_line_load import _roof_tributary
 from typehaus.resolve.header_loads import LoadIndex
 from typehaus.resolve.layout_lines import collinear_overlap
-from typehaus.resolve.roof_snow import NO_GROUND_SNOW, roof_load
+from typehaus.resolve.roof_snow import roof_load
 
 _IN = 0.0254
 _LINE_M = 2.0 * _IN  # a wall whose axis is this near the beam's stands on it
@@ -172,13 +172,14 @@ class BeamTakedown:
         return ()
 
     def _roof(self, line, tag, run) -> Load:
-        load = roof_load(self.plan)
-        if load is None:
-            raise _Underivable(NO_GROUND_SNOW)
         axis = _across(line, tag)
         trib = _roof_tributary(self.index, tag, axis, line.axis[0][axis])
         if trib is None:
             raise _Underivable(f"{tag} has no tributary to this line")
+        roof = next(r for r in self.model.roofs if r.tag == tag)
+        load = roof_load(self.plan, self.model, roof)
+        if isinstance(load, str):
+            raise _Underivable(load)
         feet = trib / M_PER_FT
         return Load(*run, ROOF_DEAD_PSF * feet, 0.0, load.variable_psf * feet, tag)
 

@@ -59,7 +59,7 @@ def graded_against_published(
     *,
     spacing_in: float | None = None,
     carried_span_ft: float | None = None,
-    demand_psf: float | None = None,
+    demand_psf: float | str | None = None,
     service_condition: str | None = None,
     species_grade: str | None = None,
     treatment: str | None = None,
@@ -71,7 +71,9 @@ def graded_against_published(
     structure_width_ft: float | None = None,
     fix: str | None = None,
 ) -> Finding:
-    """One member, graded against the row authored on it. Always returns exactly one finding."""
+    """One member, graded against the row authored on it. Always returns exactly one finding.
+
+    ``demand_psf`` is the derived load, or the reason there is none."""
     if published is None:
         return structural_advisory(
             cid, f"{subject} spans {span_ft:.1f}' and no published table row is authored "
@@ -199,7 +201,7 @@ def _capacity_drift(published: PublishedCapacity, member: str | None,
 
 def drift_reason(published: PublishedSpan, member: str | None, *,
                  spacing_in: float | None = None, carried_span_ft: float | None = None,
-                 demand_psf: float | None = None, service_condition: str | None = None,
+                 demand_psf: float | str | None = None, service_condition: str | None = None,
                  species_grade: str | None = None, treatment: str | None = None,
                  bearing_in: float | None = None, deflection_limit: str | None = None,
                  loads_both_sides: bool | None = None,
@@ -218,7 +220,7 @@ def drift_reason(published: PublishedSpan, member: str | None, *,
 
 
 def _drift(published: PublishedSpan, member: str | None, spacing_in: float | None,
-           carried_span_ft: float | None, demand_psf: float | None, *,
+           carried_span_ft: float | None, demand_psf: float | str | None, *,
            service_condition: str | None = None, species_grade: str | None = None,
            treatment: str | None = None, bearing_in: float | None = None,
            deflection_limit: str | None = None,
@@ -266,7 +268,11 @@ def _drift(published: PublishedSpan, member: str | None, spacing_in: float | Non
                 f"width and the building is {structure_width_ft:.2f}' wide")
     if published.load_psf is not None and demand_psf is None:
         return _unanswered("a load basis", f"{published.load_psf:g} psf")
-    if (demand_psf is not None and published.load_psf is not None
+    if isinstance(demand_psf, str):
+        if published.load_psf is not None:
+            return (f"the row is published at {published.load_psf:g} psf and this member's load "
+                    f"is not known: {demand_psf}")
+    elif (demand_psf is not None and published.load_psf is not None
             and demand_psf > published.load_psf + 0.01):
         return (f"the row is published at {published.load_psf:g} psf and this check "
                 f"computes {demand_psf:.1f} psf")

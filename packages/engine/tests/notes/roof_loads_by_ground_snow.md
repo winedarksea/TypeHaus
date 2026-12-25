@@ -6,6 +6,10 @@ Total = max(0.7 × p_g, 20) + 15 psf of plan. 0.7 p_g is ASCE 7-16 eq. 7.3-1 wit
 C_e = C_t = I_s = 1.0; 20 psf is IRC R301.6's roof live load; 15 psf is the dead load.
 ASCE 7-16 §7.3's low-slope minimum is not applied: the repository does not hold its text.
 
+An unheated roof has C_t = 1.2 (Table 7.3-2, as `roof_snow.SNOW_CT_UNHEATED` holds it): at 60 psf
+that is 0.7 × 1.2 × 60 + 15 = 65.4 psf, not 57. The read has C_t = 1.0, so such a roof is UNKNOWN
+at any ground snow but 50 psf.
+
 | p_g | 0.7 p_g | variable | total |
 |---|---|---|---|
 | 25 | 17.5 | 20 (roof live) | 35 |

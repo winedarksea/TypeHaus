@@ -208,7 +208,6 @@ def rafter_span(ctx: CheckContext) -> list[Finding]:
                               "table applies")]
 
     out: list[Finding] = []
-    load = roof_load(ctx.plan)
     for roof in ctx.model.roofs:
         rafters = [member for member in roof.members if member.category == "rafter"]
         if not rafters:
@@ -220,6 +219,10 @@ def rafter_span(ctx: CheckContext) -> list[Finding]:
                 ctx, cid, item_id("rafter", roof.tag),
                 f"roof {roof.tag} resolves no rafters (trussed, or framed on a ridge beam)",
                 (roof.tag,), code="IRC R802.4"))
+            continue
+        load = roof_load(ctx.plan, ctx.model, roof)
+        if isinstance(load, str):
+            out.append(_unknown(cid, f"roof {roof.tag}: {load}", (roof.tag,)))
             continue
         profile = rafters[0].profile
         spacing_in = round(_spacing_in(roof, rafters), 1)
@@ -237,7 +240,7 @@ def rafter_span(ctx: CheckContext) -> list[Finding]:
                 cid, f"roof {roof.tag}, framed with {profile}",
                 (roof.tag,), _horizontal_run_ft(roof, rafters),
                 _authored_row(ctx, roof.tag), profile,
-                spacing_in=spacing_in, demand_psf=load.total_psf if load is not None else None,
+                spacing_in=spacing_in, demand_psf=load.total_psf,
                 high_end=_high_end(roof, rafters),
                 fix="author Roof.published_span with the manufacturer's span-table row for "
                     "this joist at this spacing, or leave the roof to an engineered design"))
@@ -277,12 +280,12 @@ def _snow_column(ground_psf: float) -> float | None:
     return next((c for c in _RAFTER_SNOW_COLUMNS_PSF if ground_psf <= c + 1e-6), None)
 
 
-def rafter_table_read(plan, roof) -> tuple[float, str] | None:
+def rafter_table_read(plan, model, roof) -> tuple[float, str] | None:
     """(longest horizontal span ft, the table row in its words) of a roof whose rafters
     ``rafter_span`` passes, for a sheet to print."""
     rafters = [member for member in roof.members if member.category == "rafter"]
-    ground, load = ground_snow_psf(plan), roof_load(plan)
-    if not rafters or ground is None or load is None:
+    ground, load = ground_snow_psf(plan), roof_load(plan, model, roof)
+    if not rafters or ground is None or isinstance(load, str):
         return None
     column = _snow_column(ground)
     profile, spacing = rafters[0].profile, round(_spacing_in(roof, rafters), 1)

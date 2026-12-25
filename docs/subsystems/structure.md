@@ -4,11 +4,13 @@ Read before you change this subject. Decision numbers point to `plans/01-decisio
 
 ## Roof load
 
-`resolve/roof_snow.roof_load(plan)` is the one uniform roof load: 0.7 x the site's ground snow, or
+`resolve/roof_snow.roof_load(plan, model, roof)` is the one uniform roof load: 0.7 x the site's ground snow, or
 the 20 psf roof live load where that is more, plus 15 psf dead. Rafters, ridges, ridge posts,
 headers and beams read it. The sawn rafter table is read at the next heavier ground-snow column
 held (`checks/structural/snow.py`): a pass there holds, a miss is UNKNOWN, and so is a site past
-the last column. ASCE 7-16 §7.3's low-slope minimum is not held and not applied.
+the last column. The thermal factor is 1.0, so a roof over unheated space is UNKNOWN at any ground
+snow but 50 psf; a reader that cannot tell the roof passes none and gets the plan's worst. ASCE
+7-16 §7.3's low-slope minimum is not held and not applied.
 
 ## Wall headers
 
