@@ -153,6 +153,18 @@ def test_a_deck_in_snow_is_incomplete_until_the_house_says_why() -> None:
     assert "owner" not in deck_basis_text(_deck_ctx(**snows))
 
 
+def test_a_glulam_that_lifts_off_a_bearing_says_what_closes_it(catlin_ctx, monkeypatch) -> None:
+    from typehaus.engineering import balcony_loads
+    from typehaus.engineering.glulam_beam import compute
+    from typehaus.engineering.item import Status
+
+    monkeypatch.setattr(balcony_loads, "least_reactions", lambda *_: (-723.0, 500.0))
+    record = compute(catlin_ctx.engineering.context)[0]
+    assert record.status is Status.INCOMPLETE
+    for words in ("723 lb", "is not read here", "shorten that overhang", "have the engineer"):
+        assert words in record.missing[0]
+
+
 def test_every_record_under_a_decks_gravity_load_answers_for_its_snow(monkeypatch) -> None:
     """Each kind that reads the 40 + 10 psf, or a column's share of it, and only where it does."""
     from types import SimpleNamespace as NS

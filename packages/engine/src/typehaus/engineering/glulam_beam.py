@@ -402,8 +402,9 @@ def _one(ctx: EngineeringContext, tag: str, beam: Any, deck: Any) -> Engineering
     quarter_in = span_ft * 12.0 / 4.0
     least = min(zip(least_reactions(a_ft, span_ft, b_ft, tributary_ft), (low, high), strict=True))
     lifts = () if least[0] >= 0.0 else (
-        f"a tie at {least[1]} for the {-least[0]:,.0f} lb of net uplift live load on the "
-        f"opposite overhang puts there, which no row grades",)
+        f"a design for the {-least[0]:,.0f} lb of net uplift that live load on the opposite "
+        f"overhang puts at {least[1]}. A hold-down there is not read here, even one with a "
+        f"published uplift value: shorten that overhang, or have the engineer design the tie",)
     past_in = max(cantilevers_m(deck)) / 0.0254
     joists_past = f"; the joists run {past_in:.0f}\" past the beams (R507.6.1)" if past_in else ""
     neg_moment = (DECK_DEAD_LOAD_PSF + DECK_LIVE_LOAD_PSF) * tributary_ft * b_ft ** 2 / 2.0
