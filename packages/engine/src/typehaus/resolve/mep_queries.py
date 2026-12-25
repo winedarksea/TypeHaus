@@ -19,12 +19,13 @@ the spelling they were written with. New callers should import from ``mep_concre
 
 from __future__ import annotations
 
-from typehaus.model.enums import DuctRouting
+from typehaus.model.enums import DuctRouting, LayerFunction
 from typehaus.quantities import M_PER_IN, inch
 from typehaus.resolve.bay_edges import BayEdge, bay_edges, edges_over
 from typehaus.resolve.bay_edges import faces as edge_faces
 from typehaus.resolve.bay_edges import stations as edge_stations
 from typehaus.resolve.framing.profiles import cross_section
+from typehaus.resolve.framing.tables import DEFAULT_SPACING
 from typehaus.resolve.geometry import length, sub
 from typehaus.resolve.mep_concrete import (  # noqa: F401  (re-exported: see the note above)
     _CONCRETE_SOLID_CATEGORIES,
@@ -53,7 +54,6 @@ _JOIST_BREADTH_FALLBACK_M = inch(1.5).meters
 #: (``EDGE_RIM_PREFIX``), laid on the field's outermost line: it bounds the end bay.
 _BAY_EDGE_CATEGORIES = ("joist", "trimmer", "sister_joist")
 _PIPE_CAVITY_CLEARANCE_M = inch(0.25).meters  # boring/annular allowance inside a stud bay
-_STUD_BAY_TRAVEL_M = inch(16).meters  # one standard bay: horizontal in-wall travel note
 
 
 def wet_wall_occupancy(run: ResolvedPipeRun, model: ResolvedModel) -> list[dict]:
@@ -112,9 +112,9 @@ def wet_wall_occupancy(run: ResolvedPipeRun, model: ResolvedModel) -> list[dict]
                         message=(f"{run.tag} segment {i} drop {lo:.2f}–{hi:.2f}m exceeds "
                                  f"{wall_tag}'s extent {wall.z0_m:.2f}–{wall.z1_m:.2f}m")))
         else:
-            layout = _wall_layout(model, wall)
+            layout, stud_bay_m = _stud_layout(model, wall)
             travel = length(sub(seg[0], seg[1]))
-            if layout != "staggered" and travel > _STUD_BAY_TRAVEL_M + 1e-9:
+            if layout != "staggered" and travel > stud_bay_m + 1e-9:
                 problems.append(dict(
                     kind="long_horizontal", segment=i, wall=wall_tag,
                     message=(f"{run.tag} segment {i} runs {travel / 0.3048:.1f}' "
@@ -123,16 +123,14 @@ def wet_wall_occupancy(run: ResolvedPipeRun, model: ResolvedModel) -> list[dict]
     return problems
 
 
-def _wall_layout(model: ResolvedModel, wall) -> str:
-    """The wall's partition layout ("single" | "staggered" | "double") off its assembly."""
+def _stud_layout(model: ResolvedModel, wall) -> tuple[str, float]:
+    """The wall's stud layout ("single" | "staggered" | "double") and spacing, metres."""
     assembly = model.plan.library.assembly(wall.assembly)
-    if assembly is None:
-        return "single"
-    for layer in assembly.layers:
-        spec = getattr(layer, "framing", None)
-        if spec is not None and getattr(spec, "layout", None) is not None:
-            return spec.layout.value
-    return "single"
+    spec = next((layer.framing for layer in (assembly.layers if assembly else ())
+                 if layer.function is LayerFunction.STRUCTURE and layer.framing is not None), None)
+    if spec is None:
+        return "single", DEFAULT_SPACING.meters
+    return spec.layout.value, (spec.spacing or DEFAULT_SPACING).meters
 
 
 def conduit_vertical_profile(run: ResolvedConduitRun) -> tuple[Ring, list[float]] | None:
