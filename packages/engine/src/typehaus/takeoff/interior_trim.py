@@ -21,11 +21,11 @@ from __future__ import annotations
 
 from collections import defaultdict
 
+from typehaus.quantities import M_PER_FT
 from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.model import ResolvedModel
 from typehaus.takeoff.doors import door_installation_rows
 
-_FT = 0.3048
 _KIND = {"trim": "baseboard", "tile": "tile base", "integral_cove": "flash cove",
          "resilient_base": "resilient base"}
 _ITEM = {"tile": "tile-base", "integral_cove": "flash-cove", "resilient_base": "resilient-base"}
@@ -89,7 +89,7 @@ def interior_trim_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
         "kind": kind, "room": room, "material": material, "item": item,
         "description": f"{kind.capitalize()}, {names.get(material, material)}"
                        + (f" — {room}" if room else ""),
-        "length_ft": round(length[key] / _FT, 2),
+        "length_ft": round(length[key] / M_PER_FT, 2),
         "pieces": pieces[key],
         "inside_corners": inside[key], "outside_corners": outside[key],
         # Plan elements — the room, and each cased door — so a row lands on its storey's

@@ -12,9 +12,9 @@ from __future__ import annotations
 import math
 from typing import Any
 
+from typehaus.quantities import M_PER_FT, SF_PER_M2
+
 _CY = 1.30795062
-_SF = 10.7639104
-_FT = 0.3048
 _SCREW_PITCH_M = 16 * 0.0254
 
 
@@ -38,12 +38,13 @@ def _cast_rows(w: Any, tag: list[str]) -> list[dict[str, Any]]:
              "one pour with the basement walls"),
         _row("court footing concrete", c.footing_m3 * _CY, "cy", None, tag,
              "one pour with the basement footings"),
-        _row("court wall forms", c.form_m2 * _SF, "SF", None, tag, "both faces"),
-        _row("court vertical bar", c.vertical_bar_m / _FT, "LF", f"#{c.vertical_bar}", tag,
+        _row("court wall forms", c.form_m2 * SF_PER_M2, "SF", None, tag, "both faces"),
+        _row("court vertical bar", c.vertical_bar_m / M_PER_FT, "LF", f"#{c.vertical_bar}", tag,
              f'{c.vertical_spacing_m / 0.0254:g}" o.c., near the soil face'),
-        _row("court horizontal bar", c.horizontal_bar_m / _FT, "LF", f"#{c.horizontal_bar}", tag,
+        _row("court horizontal bar", c.horizontal_bar_m / M_PER_FT, "LF",
+             f"#{c.horizontal_bar}", tag,
              f"{c.horizontal_rows} rows, with corner laps and legs into the house wall"),
-        *(_row("window opening bar", metres / _FT, "LF", f"#{bars[1]}", tag, where)
+        *(_row("window opening bar", metres / M_PER_FT, "LF", f"#{bars[1]}", tag, where)
           for bars, metres, where in (
               (c.lintel_bars, c.lintel_bar_m, "over the window, in the basement wall"),
               (c.jamb_bars, c.jamb_bar_m, "each side of the window, full height")) if bars),
@@ -89,11 +90,11 @@ def window_well_takeoff(model: Any) -> list[dict[str, Any]]:
             rows.append(_row("well drain-column stone", w.drain_column_m3 * _CY, "cy", None, tag,
                              "down the wall face to the footing"))
         if standard is not None and standard.fabric_material_ref and w.fabric_m2:
-            rows.append(_row("well filter fabric", w.fabric_m2 * _SF, "SF",
+            rows.append(_row("well filter fabric", w.fabric_m2 * SF_PER_M2, "SF",
                              standard.fabric_material_ref, tag, "soil sides only"))
         if w.cover_product_ref:
             rows.append(_row("well cover", 1, "ea", w.cover_product_ref, tag,
-                             f"{w.cover_area_m2 * _SF:.1f} sf"))
+                             f"{w.cover_area_m2 * SF_PER_M2:.1f} sf"))
         if w.ladder_rungs:
             rows.append(_row("well ladder", 1, "ea", w.ladder_product_ref, tag,
                              f"{w.ladder_rungs} rungs"))
@@ -104,11 +105,12 @@ def window_well_takeoff(model: Any) -> list[dict[str, Any]]:
         hosts = sorted({s.host_ref for s in bucks if s.host_ref})
         length = sum(s.trim_length_m or 0.0 for s in bucks)
         screws = sum(max(2, math.ceil((s.trim_length_m or 0.0) / _SCREW_PITCH_M)) for s in bucks)
-        rows.append(_row("window buck", length / _FT, "LF", bucks[0].material, hosts,
+        rows.append(_row("window buck", length / M_PER_FT, "LF", bucks[0].material, hosts,
                          "treated 2x, cast in"))
         rows.append(_row("buck masonry screw", screws, "ea", bucks[0].product, hosts))
     bars = [s for s in model.solids if s.category == "opening_termination_bar"]
     if bars:
-        rows.append(_row("head termination bar", sum(s.trim_length_m or 0.0 for s in bars) / _FT,
-                         "LF", bars[0].product, sorted({s.host_ref for s in bars if s.host_ref})))
+        rows.append(_row("head termination bar",
+                         sum(s.trim_length_m or 0.0 for s in bars) / M_PER_FT, "LF",
+                         bars[0].product, sorted({s.host_ref for s in bars if s.host_ref})))
     return rows

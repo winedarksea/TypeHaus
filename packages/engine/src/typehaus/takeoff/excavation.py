@@ -10,10 +10,10 @@ places — while ``drain-column-stone`` is the stone as delivered; price them th
 
 from __future__ import annotations
 
+from typehaus.quantities import SF_PER_M2
 from typehaus.resolve.model import ResolvedModel
 
 _M3_TO_CY = 1.30795062
-_M2_TO_FT2 = 10.7639104
 
 
 def _row(item: str, quantity: float, unit: str, basis: str, **extra: object) -> dict[str, object]:
@@ -46,6 +46,6 @@ def excavation_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
         rows.append(_row("drain-column-stone", volume * _M3_TO_CY, "cy", "placed in the wall",
                          aggregate=aggregate, columns=count))
         if fabric > 0.0:
-            rows.append(_row("drain-column-geotextile", fabric * _M2_TO_FT2, "SF",
+            rows.append(_row("drain-column-geotextile", fabric * SF_PER_M2, "SF",
                              "soil face and top", aggregate=aggregate, columns=count))
     return rows

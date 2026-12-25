@@ -29,13 +29,13 @@ from typehaus.loads import (
 from typehaus.model.floors import FloorOpening, FloorSystem
 from typehaus.model.spatial import Stair
 from typehaus.model.structure import Post
+from typehaus.quantities import M_PER_FT
 from typehaus.resolve.assembly_weight import wall_line_plf
 from typehaus.resolve.beam_bearings import BeamLine, BeamSpan
 from typehaus.resolve.header_line_load import _roof_tributary
 from typehaus.resolve.header_loads import LoadIndex
 from typehaus.resolve.layout_lines import collinear_overlap
 
-_FT = 0.3048
 _IN = 0.0254
 _LINE_M = 2.0 * _IN  # a wall whose axis is this near the beam's stands on it
 _EDGE_M = 6.0 * _IN  # deck past its last bearing line by less is its own rim
@@ -152,7 +152,7 @@ class BeamTakedown:
                 stations = [line.station(p) for p in ledger]
                 hit = _clip((min(stations), max(stations)), run)
                 if hit is not None:
-                    half = element.width.meters / _FT / 2
+                    half = element.width.meters / M_PER_FT / 2
                     out.append(Load(*hit, FLOOR_DEAD_LOAD_PSF * half,
                                     FLOOR_LIVE_LOAD_PSF * half, 0.0, load.source))
             else:
@@ -180,7 +180,7 @@ class BeamTakedown:
         trib = _roof_tributary(self.index, tag, axis, line.axis[0][axis])
         if trib is None:
             raise _Underivable(f"{tag} has no tributary to this line")
-        feet = trib / _FT
+        feet = trib / M_PER_FT
         return Load(*run, ROOF_DEAD_PSF * feet, 0.0, ROOF_SNOW_PSF * feet, tag)
 
     def _floor(self, line, floor: FloorSystem, run) -> list[Load]:
@@ -213,10 +213,10 @@ class BeamTakedown:
             for sign, reach in ((-1, -min(deck)), (1, max(deck))):
                 near = [abs(o) for o, a, b in bearers if o * sign > 0 and a <= mid <= b]
                 if near:
-                    feet += min(near) / 2 / _FT
+                    feet += min(near) / 2 / M_PER_FT
                 elif reach > _EDGE_M:
                     raise _Underivable(
-                        f"{floor.tag} runs {reach / _FT:.1f}' past the line to no bearing")
+                        f"{floor.tag} runs {reach / M_PER_FT:.1f}' past the line to no bearing")
             if out and abs(out[-1].dead - feet * FLOOR_DEAD_LOAD_PSF) < 1.0:  # a wall's axis jog
                 heavy = max(out[-1].dead / FLOOR_DEAD_LOAD_PSF, feet)
                 out[-1] = replace(out[-1], hi=hi, dead=heavy * FLOOR_DEAD_LOAD_PSF,
@@ -261,7 +261,7 @@ class BeamTakedown:
         span = spans[index]
         over = max(span.left.lo, line.length_m - span.right.hi)
         if over > _EDGE_M:
-            return f"{tag} runs {over / _FT:.1f}' past its last support"
+            return f"{tag} runs {over / M_PER_FT:.1f}' past its last support"
         return span
 
     def reaction_parts(self, line: BeamLine, index: int = 0):
@@ -291,7 +291,7 @@ class BeamTakedown:
                               for combo in TOTAL_COMBOS) for end in ends)
         return SpanDemand(total, live, max(shears), reactions,
                           tuple(f"{x.what} {max(x.of(f) for f in TOTAL_COMBOS):,.0f} lb at "
-                                f"{(x.lo - span.lo) / _FT:.1f}'" for x in inside))
+                                f"{(x.lo - span.lo) / M_PER_FT:.1f}'" for x in inside))
 
 
 class _Underivable(Exception):
@@ -321,7 +321,7 @@ def _reaction(load: Load, w: float, span: BeamSpan, right: bool) -> float:
     if load.point:
         return w * share(load.lo)
     cuts = sorted({load.lo, load.hi, *(s for s in (span.lo, span.hi) if load.lo < s < load.hi)})
-    return sum(w * (b - a) / _FT * (share(a) + share(b)) / 2
+    return sum(w * (b - a) / M_PER_FT * (share(a) + share(b)) / 2
                for a, b in zip(cuts, cuts[1:], strict=False))
 
 
@@ -331,11 +331,11 @@ def _inside(loads, span: BeamSpan):
         lo, hi = max(x.lo, span.lo), min(x.hi, span.hi)
         if x.point and not span.lo < x.lo < span.hi or hi < lo:
             continue
-        yield (lo - span.lo) / _FT, (hi - span.lo) / _FT, x
+        yield (lo - span.lo) / M_PER_FT, (hi - span.lo) / M_PER_FT, x
 
 
 def _end_shears(loads, factors, span: BeamSpan) -> tuple[float, float]:
-    length = span.length_m / _FT
+    length = span.length_m / M_PER_FT
     left = right = 0.0
     for a, b, x in _inside(loads, span):
         w = x.of(factors) * (1.0 if x.point else b - a)
@@ -346,7 +346,7 @@ def _end_shears(loads, factors, span: BeamSpan) -> tuple[float, float]:
 
 def _equivalent_plf(loads, factors, span: BeamSpan) -> float:
     """The uniform load with the same greatest moment or deflection, whichever is more."""
-    length = span.length_m / _FT
+    length = span.length_m / M_PER_FT
     left, _right = _end_shears(loads, factors, span)
     inside = [(a, b, x.of(factors), x.point) for a, b, x in _inside(loads, span)]
     h = length / _STEPS

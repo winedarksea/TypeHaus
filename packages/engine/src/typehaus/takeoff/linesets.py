@@ -10,7 +10,8 @@ from __future__ import annotations
 from fractions import Fraction
 from typing import Any
 
-_M_TO_FT = 3.280839895
+from typehaus.quantities import FT_PER_M
+
 _M_PER_IN = 0.0254
 
 
@@ -24,7 +25,7 @@ def tube_size_text(od_m: float) -> str:
 
 
 def _ft(value_m: float | None) -> float | None:
-    return None if value_m is None else round(value_m * _M_TO_FT, 1)
+    return None if value_m is None else round(value_m * FT_PER_M, 1)
 
 
 def lineset_takeoff(model: Any) -> list[dict[str, Any]]:

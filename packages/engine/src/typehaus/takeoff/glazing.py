@@ -18,12 +18,11 @@ from typehaus.hardware.catalog import (
     ROLE_GLAZING_PANEL_FASTENER,
     hardware_for_role,
 )
+from typehaus.quantities import FT_PER_M, SF_PER_M2
 from typehaus.resolve.geometry import polygon_area
 from typehaus.resolve.model import ResolvedModel
 from typehaus.takeoff.hardware_row import hardware_row
 
-_M2_TO_FT2 = 10.7639104167
-_M_TO_FT = 3.280839895013123
 _SHEET_AREA_FT2 = 32.0  # 4'x8', the stock multiwall/sheet-good size
 
 # Fixing spacing along a panel's perimeter. Multiwall polycarbonate is fixed through
@@ -80,7 +79,7 @@ def glazing_panel_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
     rows: list[dict[str, object]] = []
     for key in sorted(groups):
         row = groups[key]
-        area_ft2 = float(row["area_m2"]) * _M2_TO_FT2
+        area_ft2 = float(row["area_m2"]) * SF_PER_M2
         rows.append({
             "assembly": row["assembly"],
             "panels": int(row["panels"]),
@@ -131,7 +130,7 @@ def glazing_trim_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
     return [
         {"category": row["category"], "profile": row["profile"], "material": row["material"],
          "count": int(row["count"]),
-         "length_ft": round(float(row["length_m"]) * _M_TO_FT, 1),
+         "length_ft": round(float(row["length_m"]) * FT_PER_M, 1),
          "weep_holes": row["weep_holes"], "tags": sorted(row["tags"])}
         for row in (runs[key] for key in sorted(runs, key=lambda k: (k[0], k[1], k[2])))
     ]
@@ -143,7 +142,7 @@ def glazing_fastener_rows(model: ResolvedModel) -> list:
     if not panels:
         return []
     spacing_ft = GLAZING_FASTENER_SPACING_IN / 12.0
-    count = sum(math.ceil(_panel_perimeter_m(panel) * _M_TO_FT / spacing_ft - 1e-9)
+    count = sum(math.ceil(_panel_perimeter_m(panel) * FT_PER_M / spacing_ft - 1e-9)
                 for panel in panels)
     item = hardware_for_role(ROLE_GLAZING_PANEL_FASTENER, plan=model.plan)
     return [hardware_row(

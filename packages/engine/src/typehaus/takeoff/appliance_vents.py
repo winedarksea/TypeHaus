@@ -8,9 +8,9 @@ from __future__ import annotations
 
 from typing import Any
 
+from typehaus.quantities import FT_PER_M
 from typehaus.resolve.appliance_vents import equivalent_elbows, support_count
 
-_M_TO_FT = 3.280839895
 _M_PER_IN = 0.0254
 
 
@@ -27,9 +27,9 @@ def appliance_vent_takeoff(model: Any) -> list[dict[str, Any]]:
             "appliance": vent.appliance_tag, "system": vent.system,
             "runs": list(vent.runs),
             "diameter_in": round(vent.diameter_m / _M_PER_IN, 3),
-            "developed_ft": round(vent.developed_m * _M_TO_FT, 1),
+            "developed_ft": round(vent.developed_m * FT_PER_M, 1),
             "elbows": equivalent_elbows(vent, getattr(piping, "pair_of_45s_is_one_90", None)),
-            "outdoor_ft": round(vent.outdoor_m * _M_TO_FT, 1),
+            "outdoor_ft": round(vent.outdoor_m * FT_PER_M, 1),
             "supports": support_count(vent, spacing),  # None: spacing unread
         })
     return rows

@@ -6,10 +6,9 @@ The wall's own finish rows stop at the rough opening; the beads bill in ``drywal
 
 from collections import defaultdict
 
+from typehaus.quantities import SF_PER_M2
 from typehaus.resolve.drywall_led import drywall_standard
 from typehaus.resolve.model import ResolvedModel
-
-_M2_TO_FT2 = 10.7639104167
 
 
 def passage_return_finish_rows(model: ResolvedModel) -> list[dict[str, object]]:
@@ -21,5 +20,5 @@ def passage_return_finish_rows(model: ResolvedModel) -> list[dict[str, object]]:
             areas[(material, thickness)] += face.return_area_m2
     return [{"scope": "passage return", "function": "finish", "material": material,
              "thickness_in": round(thickness / 0.0254, 3),
-             "net_area_sqft": round(area * _M2_TO_FT2, 1), "also_in_sheet_goods": False}
+             "net_area_sqft": round(area * SF_PER_M2, 1), "also_in_sheet_goods": False}
             for (material, thickness), area in sorted(areas.items())]

@@ -30,7 +30,7 @@ from typehaus.library.trim.metal_sales import (
 )
 from typehaus.model.cladding_trim import TrimCondition
 from typehaus.model.trim import Downspout, Gutter
-from typehaus.quantities import M_PER_IN
+from typehaus.quantities import M_PER_FT, M_PER_IN
 from typehaus.resolve.cladding_trim.members import split_stock_run
 from typehaus.resolve.cladding_trim.openings import is_window_head
 from typehaus.resolve.model import ResolvedModel
@@ -44,7 +44,6 @@ from typehaus.takeoff.drainage import leader_length_m
 from typehaus.takeoff.eave_rib_sealing import cartridge_orders, eave_run_sealing
 from typehaus.takeoff.stock_packing import boards_for
 
-_FT = 0.3048
 #: Shear kerf per pooled cut, inches.
 _SHEAR_KERF_IN = 0.25
 _LAP_SEALANT_FT = 1.0
@@ -77,7 +76,7 @@ class _Rows:
             "kind": kind, "part": str(part), "profile": profile, "stock_length_in": stock,
             "count": 0.0, "cut_length_ft": 0.0, "unit": unit, "tags": [], "note": note})
         row["count"] = float(row["count"]) + count
-        row["cut_length_ft"] = float(row["cut_length_ft"]) + length_m / _FT
+        row["cut_length_ft"] = float(row["cut_length_ft"]) + length_m / M_PER_FT
         row["tags"].append(tag)
 
     def pool(self, kind, part, stock, length_in: float) -> None:
@@ -157,7 +156,7 @@ def _wall_trim_rows(model: ResolvedModel, rows: _Rows) -> None:
             rows.pool("trim", part, stock, length / M_PER_IN)
         if solid.product == "RAINSCREEN_BASE_Z":
             if solid.tag.rsplit("-", 1)[-1] != "1":
-                _supply(rows, "tube-sealant", _LAP_SEALANT_FT * _FT, solid.tag)
+                _supply(rows, "tube-sealant", _LAP_SEALANT_FT * M_PER_FT, solid.tag)
             continue
         host = getattr(solid, "host_ref", None)
         panel = panels.get(host_wall.get(host, host))
@@ -176,7 +175,7 @@ def _wall_trim_rows(model: ResolvedModel, rows: _Rows) -> None:
         if profile.opening_part:  # its joint to the frame or panel
             _supply(rows, "tube-sealant", length, solid.tag)
         if lap_index and profile.lap_sealant:
-            _supply(rows, "tube-sealant", _LAP_SEALANT_FT * _FT, solid.tag)
+            _supply(rows, "tube-sealant", _LAP_SEALANT_FT * M_PER_FT, solid.tag)
         if profile.closure_bed and closed:
             _supply(rows, profile.closure_bed, length, solid.tag)
         role = profile.fastener_role.replace("_", "-")
@@ -263,7 +262,7 @@ def _roof_edge_rows(model: ResolvedModel, rows: _Rows) -> None:
                 _supply(rows, "trim-pop-rivet", 0.0, tag, count=clips)
             _supply(rows, "6403899", 4 * member.length_m, tag)
             if laps:
-                _supply(rows, "tube-sealant", 2 * laps * _LAP_SEALANT_FT * _FT, tag)
+                _supply(rows, "tube-sealant", 2 * laps * _LAP_SEALANT_FT * M_PER_FT, tag)
                 _supply(rows, "trim-pop-rivet", 0.0, tag, count=2 * laps)
         for member in roof.members:
             if member.connection == "ridge:end-closure":
@@ -320,7 +319,8 @@ def _rake(rows, length_m, tag, face_in: float = RESIDENTIAL_RAKE_FACE_IN, *,
     if barge:
         rows.add("roof", _part(IMAGE_II_FLAT_CLEAT, 122.0, "IMAGE_II_FLAT_CLEAT"),
                  IMAGE_II_FLAT_CLEAT.name, None,
-                 count=ceil(length_m / _FT / _FLAT_CLEAT_SPACING_FT) + 1, length_m=0.0, tag=tag)
+                 count=ceil(length_m / M_PER_FT / _FLAT_CLEAT_SPACING_FT) + 1, length_m=0.0,
+                 tag=tag)
 
 
 def _catalog_gutter_rows(model: ResolvedModel, rows: _Rows) -> None:
@@ -346,11 +346,11 @@ def _catalog_gutter_rows(model: ResolvedModel, rows: _Rows) -> None:
                 rows.add("trim", _part(profile, stock_in, element.product), profile.name,
                          stock_in, count=1, length_m=end - start, tag=element.tag)
             if len(pieces) > 1:
-                _supply(rows, "tube-sealant", _LAP_SEALANT_FT * _FT * (len(pieces) - 1),
+                _supply(rows, "tube-sealant", _LAP_SEALANT_FT * M_PER_FT * (len(pieces) - 1),
                         element.tag)
             _supply(rows, "58081XX", 0.0, element.tag)
             _supply(rows, "58082XX", 0.0, element.tag)
-            straps = ceil(length_m / _FT / BOX_GUTTER_STRAP_SPACING_FT) + 1
+            straps = ceil(length_m / M_PER_FT / BOX_GUTTER_STRAP_SPACING_FT) + 1
             _supply(rows, "58092XX", 0.0, element.tag, count=straps)
             _supply(rows, "trim-pop-rivet", 0.0, element.tag, count=straps)
 

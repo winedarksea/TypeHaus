@@ -17,7 +17,7 @@ from shapely.geometry import Point, Polygon
 from typehaus.model.enums import LayerFunction
 from typehaus.model.roofing import FormedRoofTrim, RoofingStandard
 from typehaus.model.trim import EaveSoffit
-from typehaus.quantities import inch
+from typehaus.quantities import M_PER_FT, inch
 from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.framing.roof_gable import ROOF_TRUSS_CATEGORY
 from typehaus.resolve.framing.tables import DEFAULT_SPACING
@@ -30,7 +30,6 @@ _EDGE_REACH_M = inch(12).meters  # a soffit's path may run this far outside the 
 _LEAST_BAY_M = inch(6).meters  # closer trusses are a pair, not a bay
 _IN2_PER_SF = 144.0
 _M_PER_IN = 0.0254
-_M_PER_FT = 0.3048
 
 
 @dataclass(frozen=True)
@@ -132,7 +131,7 @@ def bay_vent(plan, roof, trim) -> BayVent | None:
     filled = sum((f.thickness or layer.thickness).meters for f in layer.cavity_fills)
     spacing = (layer.framing.spacing or DEFAULT_SPACING).meters
     soffit = soffit_nfa_in2_per_ft(plan, roof, trim) if trim is not None else None
-    share = None if soffit is None else soffit * spacing / _M_PER_FT
+    share = None if soffit is None else soffit * spacing / M_PER_FT
     standard = roofing_standard(plan)
     cap = None if standard is None else standard.baffle_nfa_in2_per_bay
     intake = share if cap is None or share is None else min(share, cap)

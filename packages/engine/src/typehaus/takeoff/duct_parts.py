@@ -9,9 +9,8 @@ from __future__ import annotations
 
 import math
 
+from typehaus.quantities import M_PER_FT
 from typehaus.resolve.model import ResolvedModel
-
-_FT = 0.3048
 
 
 def duct_part_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
@@ -29,7 +28,7 @@ def duct_part_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
             if not product else "", "count": 0, "length_ft": 0.0, "tags": set()})
         row["count"] = int(row["count"]) + 1  # type: ignore[call-overload]
         if part.kind == "flex" and part.length_m:
-            row["length_ft"] = round(float(row["length_ft"]) + part.length_m / _FT, 2)  # type: ignore[arg-type]
+            row["length_ft"] = round(float(row["length_ft"]) + part.length_m / M_PER_FT, 2)  # type: ignore[arg-type]
         row["tags"].add(part.run_tag)  # type: ignore[union-attr]
     return [{**row, "tags": sorted(row["tags"])}  # type: ignore[call-overload]
             for _, row in sorted(rows.items())]
@@ -45,7 +44,7 @@ def duct_support_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
                                     "size": support.size, "count": 0, "drop_ft": 0.0,
                                     "unhung": 0, "tags": set()})
         row["count"] = int(row["count"]) + 1  # type: ignore[call-overload]
-        row["drop_ft"] = round(float(row["drop_ft"]) + support.drop_m / _FT, 1)  # type: ignore[arg-type]
+        row["drop_ft"] = round(float(row["drop_ft"]) + support.drop_m / M_PER_FT, 1)  # type: ignore[arg-type]
         if support.hangs_from is None:
             row["unhung"] = int(row["unhung"]) + 1  # type: ignore[call-overload]
         row["tags"].add(support.run_tag)  # type: ignore[union-attr]
@@ -71,7 +70,7 @@ def seam_lengths_m(model: ResolvedModel) -> tuple[float, float]:
     from typehaus.resolve.mep_fittings import FAMILY_DUCT, fitting_records
 
     standard, _ = duct_standard(model.plan)
-    stick = standard.joint_length.meters if standard is not None else 5 * _FT
+    stick = standard.joint_length.meters if standard is not None else 5 * M_PER_FT
     girth = {}
     longitudinal = transverse = 0.0
     for duct in model.ducts:
@@ -102,15 +101,15 @@ def duct_sealing_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
     longitudinal, transverse = seam_lengths_m(model)
     rows = []
     if standard.sealant_product_ref:
-        lf = transverse / _FT
+        lf = transverse / M_PER_FT
         cover = standard.sealant_coverage_lf
         rows.append({"product": standard.sealant_product_ref, "use": "transverse joints",
                      "seam_ft": round(lf, 1), "unit": standard.sealant_unit,
                      "count": math.ceil(lf / cover) if cover else None})
     if standard.tape_product_ref:
-        lf = longitudinal / _FT
+        lf = longitudinal / M_PER_FT
         roll = standard.tape_roll_length
         rows.append({"product": standard.tape_product_ref, "use": "longitudinal seams",
                      "seam_ft": round(lf, 1), "unit": "roll",
-                     "count": math.ceil(lf / (roll.meters / _FT)) if roll else None})
+                     "count": math.ceil(lf / (roll.meters / M_PER_FT)) if roll else None})
     return rows

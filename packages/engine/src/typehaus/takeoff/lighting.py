@@ -22,6 +22,7 @@ from typehaus.model.mep import ElectricalDevice
 from typehaus.model.nec import NEC
 from typehaus.model.placeables import Mount
 from typehaus.model.types import ElectricalDeviceType, LuminaireType
+from typehaus.quantities import FT_PER_M, SF_PER_M2
 from typehaus.resolve.model import ResolvedLightRun, ResolvedModel
 from typehaus.takeoff.lighting_supplies import (
     PSU_SIZING_FACTOR,
@@ -32,9 +33,6 @@ from typehaus.takeoff.lighting_supplies import (
     supplied_loads,
 )
 
-_M_TO_FT = 3.280839895013123
-_M2_TO_FT2 = 10.7639104167
-
 
 def nec_floor_area_ft2(model: ResolvedModel) -> float:
     """NEC 120.5(C) floor area: outside dimensions, the one CFA the set prints (G-001),
@@ -44,7 +42,7 @@ def nec_floor_area_ft2(model: ResolvedModel) -> float:
     area_m2 = conditioned_floor_area(model).area_m2
     if area_m2 <= 1e-6:
         area_m2 = sum(room.area_m2 for room in model.rooms if room.conditioned)
-    return area_m2 * _M2_TO_FT2
+    return area_m2 * SF_PER_M2
 
 # Mirrors ``takeoff/service_load.GENERAL_LIGHTING_VA_PER_FT2``. Restated rather than imported
 # so this module can be read on its own; the parity is pinned by the takeoff test.
@@ -116,7 +114,7 @@ def _run_watts(run: ResolvedLightRun, product: ElectricalDeviceType | None) -> f
     not a length, so every caller reads ``ResolvedLightRun.length_m``.
     """
     watts_per_ft = getattr(product, "watts_per_ft", None) or 0.0
-    return watts_per_ft * getattr(run, "length_m", 0.0) * _M_TO_FT
+    return watts_per_ft * getattr(run, "length_m", 0.0) * FT_PER_M
 
 
 def line_voltage_run_va(model: ResolvedModel) -> dict[str, float]:
@@ -151,7 +149,7 @@ def luminaire_schedule(model: ResolvedModel) -> list[dict[str, object]]:
         rooms.setdefault(element.type_ref, set()).add(element.room or "(unassigned)")
     run_feet: dict[str, float] = {}
     for run in model.light_runs:
-        run_feet[run.type_ref] = run_feet.get(run.type_ref, 0.0) + run.length_m * _M_TO_FT
+        run_feet[run.type_ref] = run_feet.get(run.type_ref, 0.0) + run.length_m * FT_PER_M
         rooms.setdefault(run.type_ref, set()).add(run.room or "(unassigned)")
 
     mount_by_type: dict[str, set[str]] = {}
@@ -260,7 +258,7 @@ def light_run_takeoff(model: ResolvedModel) -> dict[str, object]:
 
     for run in sorted(model.light_runs, key=lambda item: item.tag):
         product = types.get(run.type_ref)
-        length_ft = run.length_m * _M_TO_FT
+        length_ft = run.length_m * FT_PER_M
         watts = _run_watts(run, product)
         runs.append({
             "tag": run.tag, "type": run.type_ref,
@@ -338,7 +336,7 @@ def light_run_materials(model: ResolvedModel) -> list[dict[str, object]]:
         strip = getattr(product, "strip", None)
         row = totals.setdefault(run.type_ref, {})
         counts[run.type_ref] = counts.get(run.type_ref, 0) + 1
-        run_ft = run.length_m * _M_TO_FT
+        run_ft = run.length_m * FT_PER_M
 
         def add(item: str, qty: float, row=row) -> None:
             row[item] = row.get(item, 0.0) + qty
@@ -353,7 +351,7 @@ def light_run_materials(model: ResolvedModel) -> list[dict[str, object]]:
         if run.profile != "surface":
             continue
         channel = channels.get(run.channel_ref or "")
-        stick = channel.stick_length.meters * _M_TO_FT if channel and channel.stick_length else 0
+        stick = channel.stick_length.meters * FT_PER_M if channel and channel.stick_length else 0
         bought = math.ceil(run_ft / stick - 1e-6) * stick if stick else run_ft
         if not run.modules_m:
             add("channel", bought)
@@ -367,7 +365,7 @@ def light_run_materials(model: ResolvedModel) -> list[dict[str, object]]:
         row = totals.setdefault(lead.type_ref, {})
         if lead.awg is not None:
             row[f"lead_{lead.awg}awg"] = row.get(f"lead_{lead.awg}awg", 0.0) + \
-                lead.length_m * _M_TO_FT
+                lead.length_m * FT_PER_M
         if lead.leg == "feed":
             row["tape_connector"] = row.get("tape_connector", 0.0) + 1
 
@@ -384,7 +382,7 @@ def light_run_materials(model: ResolvedModel) -> list[dict[str, object]]:
                 "quantity": round(qty, 1) if unit == "LF" else int(qty),
                 "runs": counts.get(tag, 0)}
             if item == "tape" and strip is not None and strip.reel_length:
-                row["reels"] = math.ceil(qty / (strip.reel_length.meters * _M_TO_FT) - 1e-6)
+                row["reels"] = math.ceil(qty / (strip.reel_length.meters * FT_PER_M) - 1e-6)
             named = _part_name(model, channels.get(strip.channel_ref or "") if strip else None,
                                item)
             if named:

@@ -15,10 +15,10 @@ import math
 
 from shapely.geometry import Polygon
 
+from typehaus.quantities import FT_PER_M
 from typehaus.resolve.model import ResolvedModel
 from typehaus.takeoff.placeable_catalogs import placeable_types
 
-_M_TO_FT = 3.280839895013123
 # Frames closer than this share one run of rail or toe kick (a sealed 1/8" joint does).
 _RUN_TOUCH_TOLERANCE_M = 0.0127
 
@@ -102,7 +102,7 @@ def placeables_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
         stock = getattr(getattr(product, "stock_length", None), "meters", None)
         if stock is not None:
             groups[key]["count"] = _sticks(pieces, stock)
-        groups[key]["length_ft"] = round(sum(length for _, length in pieces) * _M_TO_FT, 2)
+        groups[key]["length_ft"] = round(sum(length for _, length in pieces) * FT_PER_M, 2)
     return [{**groups[key], "tags": sorted(groups[key]["tags"])} for key in sorted(groups)]
 
 
@@ -150,5 +150,5 @@ def floor_heat_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
     Kept in the BOM payload so every consumer (CLI, server, pricing) reads the same rows.
     """
     return [{"tag": zone.tag, "storey": zone.storey, "system": zone.system,
-             "wire_length_ft": round(zone.wire_length_m * _M_TO_FT, 1)}
+             "wire_length_ft": round(zone.wire_length_m * FT_PER_M, 1)}
             for zone in model.floor_heat]

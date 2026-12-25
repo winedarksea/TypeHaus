@@ -14,11 +14,10 @@ import math
 from dataclasses import dataclass
 from typing import Any
 
-from typehaus.quantities import M_PER_IN
+from typehaus.quantities import M_PER_FT, M_PER_IN
 from typehaus.resolve.geometry import polygon_area
 from typehaus.resolve.geometry_ir import GMesh
 
-_M_PER_FT = 0.3048
 _EPS = 1e-12
 
 
@@ -82,7 +81,7 @@ def build_dish(slab_uid: str, slab_tag: str, drain: tuple[float, float],
     surface = DishSurface(slab_uid, slab_tag, drain, tuple(ring), 0.0)
     h_max = max(surface._edge(i)[2] for i in range(count))
     return DishSurface(slab_uid, slab_tag, drain, tuple(ring),
-                       rate_in_per_ft * M_PER_IN / _M_PER_FT * h_max)
+                       rate_in_per_ft * M_PER_IN / M_PER_FT * h_max)
 
 
 def dish_mesh(solid: Any) -> GMesh:

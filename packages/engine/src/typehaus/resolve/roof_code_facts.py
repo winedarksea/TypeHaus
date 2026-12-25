@@ -7,6 +7,7 @@ from typehaus.library.trim._image_ii import PROFILE_VENT_NFA_IN2_PER_FT
 from typehaus.model.enums import LayerFunction
 from typehaus.model.spatial import Roof
 from typehaus.model.trim import EaveTrim
+from typehaus.quantities import M_PER_FT
 from typehaus.resolve.roof_edge_geometry import roof_ridge_run
 from typehaus.resolve.roof_geometry import roof_bearing_footprint
 from typehaus.resolve.roof_shingle_ridge import shingle_ridge_layout
@@ -19,7 +20,6 @@ from typehaus.resolve.roof_vent_paths import (
 
 VENT_RATIO = 1 / 150.0            #: R806.2 default
 BALANCED_VENT_RATIO = 1 / 300.0   #: R806.2 exception 2, with balanced upper/lower distribution
-_M_PER_FT = 0.3048
 _PROFILE_VENT = "ridge:profile-vent"  # resolve/roof_ridge_trim.py, the RDM p. 41 vented peak
 
 
@@ -74,14 +74,14 @@ def vent_areas(model, pairs, soffits) -> tuple[float, float, list[tuple[str, str
     unrated: list[tuple[str, str]] = []
     for roof, trim in pairs:
         soffit_ft = sum(m.length_m for m in roof.members
-                        if m.connection == VENTED_SOFFIT) / _M_PER_FT
+                        if m.connection == VENTED_SOFFIT) / M_PER_FT
         if soffit_ft > 0:
             soffit = soffit_nfa_in2_per_ft(model.plan, roof, trim)
             # A path's NFA is its narrowest element: where a rafter bay carries the air, the
             # baffle's per-bay rating caps the soffit's share (resolve/roof_vent_paths).
             bay = bay_vent(model.plan, roof, trim)
             if soffit is not None and bay is not None and bay.intake_in2 is not None:
-                soffit = min(soffit, bay.intake_in2 / (bay.spacing_m / _M_PER_FT))
+                soffit = min(soffit, bay.intake_in2 / (bay.spacing_m / M_PER_FT))
             if soffit is None:
                 unrated.append((roof.tag, "soffit net free area"))
             else:
@@ -97,12 +97,12 @@ def vent_areas(model, pairs, soffits) -> tuple[float, float, list[tuple[str, str
             elif layout is not None and layout.undimensioned:
                 unrated.append((roof.tag, "ridge vent slot dimensions"))
             else:
-                exhaust += rating * _ridge_over_attic_m(model, roof, ridge, layout) / _M_PER_FT
+                exhaust += rating * _ridge_over_attic_m(model, roof, ridge, layout) / M_PER_FT
     for soffit in soffits:
         if soffit.net_free_area_in2_per_ft is None:
             unrated.append((soffit.tag, "net free area"))
         else:
-            intake += soffit.net_free_area_in2_per_ft * _run_length_m(soffit) / _M_PER_FT
+            intake += soffit.net_free_area_in2_per_ft * _run_length_m(soffit) / M_PER_FT
     return intake, exhaust, unrated
 
 

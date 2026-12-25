@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from typing import Any
 
-_FT = 0.3048
+from typehaus.quantities import M_PER_FT
 
 
 def equipment_hanger_takeoff(model: Any) -> list[dict[str, object]]:
@@ -16,7 +16,7 @@ def equipment_hanger_takeoff(model: Any) -> list[dict[str, object]]:
         row = rows.setdefault((item, product), {"item": item, "product": product, "count": 0,
                                                 "length_ft": 0.0, "tags": set()})
         row["count"] += count
-        row["length_ft"] = round(row["length_ft"] + length_m / _FT, 2)
+        row["length_ft"] = round(row["length_ft"] + length_m / M_PER_FT, 2)
         row["tags"].add(tag)
 
     struts: set[tuple[str, int]] = set()

@@ -31,6 +31,7 @@ from shapely.geometry import Polygon
 
 from typehaus.model.enums import LayerFunction, TrimKind
 from typehaus.model.layer_functions import LAYER_FUNCTIONS
+from typehaus.quantities import FT_PER_M, SF_PER_M2
 from typehaus.resolve.coatings import coating_tags
 from typehaus.resolve.face_extent import face_run_m
 from typehaus.resolve.geometry import length, polygon_area, sub, wall_frame
@@ -45,9 +46,6 @@ from typehaus.resolve.sheathing_corner import layer_run_m
 from typehaus.resolve.solid_categories import in_slab_family
 from typehaus.takeoff.ceiling_areas import ceiling_pieces
 from typehaus.takeoff.coating_areas import ceiling_coating_areas, covered_paneling_m2
-
-_M2_TO_FT2 = 10.7639104
-_M_TO_FT = 3.280839895
 
 # Layer functions that are a purchased covering with an area. STRUCTURE is deliberately
 # absent and is *not* unbilled: a framed structure layer bills as members in `framing`, and
@@ -397,7 +395,7 @@ def envelope_layer_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
     rows: list[dict[str, object]] = [
         {"scope": scope, "function": function, "material": material,
          "thickness_in": round(thickness / 0.0254, 3),
-         "net_area_sqft": round(area * _M2_TO_FT2, 1),
+         "net_area_sqft": round(area * SF_PER_M2, 1),
          # Sheathing is the one function `sheet_goods_takeoff` also bills, in sheets. Flagged
          # so a caller summing both sections knows where the overlap is — but only for the
          # scopes that section actually walks. It walks walls, roofs and floor systems; it
@@ -409,7 +407,7 @@ def envelope_layer_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
         for (scope, function, material, thickness), area in sorted(areas.items())
     ]
     rows += [{"scope": scope, "function": LayerFunction.FINISH.value, "material": material,
-              "thickness_in": 0.0, "net_area_sqft": round(area * _M2_TO_FT2, 1),
+              "thickness_in": 0.0, "net_area_sqft": round(area * SF_PER_M2, 1),
               "also_in_sheet_goods": False}
              for (scope, material), area in sorted(ceiling_coating_areas(model).items())
              if area > 0.0]
@@ -444,7 +442,7 @@ def bug_screen_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
         row["tags"].add(solid.host_ref or solid.tag)
     return [{"kind": row["kind"], "category": row["category"], "material": row["material"],
              "count": int(row["count"]),
-             "length_ft": round(float(row["length_m"]) * _M_TO_FT, 1),
-             "unit": "LF", "quantity": round(float(row["length_m"]) * _M_TO_FT, 1),
+             "length_ft": round(float(row["length_m"]) * FT_PER_M, 1),
+             "unit": "LF", "quantity": round(float(row["length_m"]) * FT_PER_M, 1),
              "tags": sorted(row["tags"])}
             for row in (rows[key] for key in sorted(rows))]

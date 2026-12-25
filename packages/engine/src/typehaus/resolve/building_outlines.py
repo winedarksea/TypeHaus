@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from typehaus.quantities import SF_PER_M2
 from typehaus.resolve.model import ResolvedModel
 
-SF_PER_M2 = 10.763910416709722
 OPEN_ROOF = "OPEN-SIDED ROOF"
 # Walls of adjoining structures standing this close read as one building.
 _ABUT_M = 0.3

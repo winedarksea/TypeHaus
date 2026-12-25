@@ -15,6 +15,7 @@ from typing import Any
 
 from shapely.geometry import Polygon, box
 
+from typehaus.quantities import M_PER_FT
 from typehaus.resolve.geometry import polygon_area
 from typehaus.resolve.geometry_ir import GMesh
 from typehaus.resolve.model import ResolvedModel, ResolvedSolid
@@ -22,7 +23,6 @@ from typehaus.resolve.model_window_well import ResolvedCastWell, ResolvedWindowW
 from typehaus.resolve.overlay import difference, intersection, polygons
 
 _IN = 0.0254
-_FT = 0.3048
 _EPS = 1e-6
 _CLEAR_M = 36 * _IN  # R310.2.3's projection and width
 _LAP_M = 24 * _IN  # the takeoff's lap where the row states none
@@ -203,7 +203,7 @@ def resolve_cast_well(model: ResolvedModel, storey: str, well: Any, standard: An
     slab_t = spec.slab_thickness.meters
     if not base_z < slab_z - slab_t < rim_z or slab_t < 0:
         return None, "its slab does not fall between the footing and the wall top"
-    rise = spec.slab_fall_in_per_ft * _IN / _FT
+    rise = spec.slab_fall_in_per_ft * _IN / M_PER_FT
     outer_ring = court.ring(court.outer)
     grade = ground.highest_along(outer_ring)
 

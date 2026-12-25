@@ -59,6 +59,7 @@ from typehaus.joints.bearing import bearing_connections, continuous_bearing_memb
 from typehaus.joints.gable import gable_end_ties
 from typehaus.joints.ridge_plate import ridge_plate_screws
 from typehaus.joints.sills import tie_plate_stations, tie_plate_walls
+from typehaus.quantities import FT_PER_M
 from typehaus.resolve.model import ResolvedModel
 from typehaus.takeoff.hardware_row import hardware_row
 from typehaus.takeoff.uplift_joints import (
@@ -66,8 +67,6 @@ from typehaus.takeoff.uplift_joints import (
     post_base_rows,
     post_beam_strap_rows,
 )
-
-_M_TO_FT = 3.280839895013123
 
 
 def _exposure(connection) -> str:
@@ -183,7 +182,7 @@ def continuous_bearing_tie_rows(model: ResolvedModel, rules: UpliftTieRules) -> 
         entry = groups.setdefault((run.category, run.profile),
                                   {"count": 0, "runs": Counter()})
         entry["count"] += len(run.stations_m)
-        entry["runs"][f"{run.length_m * _M_TO_FT:.4g}'"] += 1
+        entry["runs"][f"{run.length_m * FT_PER_M:.4g}'"] += 1
     if not groups:
         return []
 
@@ -243,13 +242,13 @@ def lateral_tie_plate_rows(model: ResolvedModel, rules: UpliftTieRules) -> list:
     item = hardware_for_role(ROLE_LATERAL_TIE_PLATE, plan=model.plan)
     return [hardware_row(
         item, scope="wall on floor band", count=int(sum(by_storey.values())),
-        by_storey=dict(sorted(by_storey.items())), length_ft=total_length_m * _M_TO_FT,
+        by_storey=dict(sorted(by_storey.items())), length_ft=total_length_m * FT_PER_M,
         basis=(f"{rules.tie_plate_pitch_ft:g} ft o.c. (nominal min "
                f"{rules.minimum_tie_plates_per_wall} per solid segment, bodies clear openings) "
                f"along the bottom plate of "
                f"{walls} framed walls standing on a framed floor band (a wall on concrete "
                f"is a sill and is anchored by its mudsill anchors instead), "
-               f"{total_length_m * _M_TO_FT:.1f} LF"))]
+               f"{total_length_m * FT_PER_M:.1f} LF"))]
 
 
 # --- rule 5: the gable end -----------------------------------------------------------

@@ -19,10 +19,11 @@ import math
 from dataclasses import dataclass
 from typing import Any
 
+from typehaus.quantities import M_PER_FT
+
 #: Ohms per 1000 ft, one conductor (NEC Chapter 9 Table 8, stranded uncoated copper, 75 C).
 OHMS_PER_KFT = {18: 7.95, 16: 4.99, 14: 3.14, 12: 1.98, 10: 1.24}
 DC_V = 24.0
-_FT = 0.3048
 _CAVITY_M = 0.05  # a lead rides this far above the plane it crosses
 
 
@@ -46,7 +47,7 @@ class ResolvedLedLead:
 
 def wire_drop_pct(current_a: float, length_m: float, awg: int) -> float:
     """Out-and-back resistive drop of a two-wire DC lead, % of 24 V."""
-    ohms = 2.0 * OHMS_PER_KFT[awg] * (length_m / _FT) / 1000.0
+    ohms = 2.0 * OHMS_PER_KFT[awg] * (length_m / M_PER_FT) / 1000.0
     return 100.0 * current_a * ohms / DC_V
 
 
@@ -114,7 +115,7 @@ def derive_led_leads(model: Any) -> None:
         if source is None:
             continue
         gear, obj = source
-        watts = (getattr(product, "watts_per_ft", None) or 0.0) * run.length_m / _FT
+        watts = (getattr(product, "watts_per_ft", None) or 0.0) * run.length_m / M_PER_FT
         ends = {"start": (*run.path[0], run.vertex_z()[0]),
                 "end": (*run.path[-1], run.vertex_z()[-1])}
         element = model.plan.by_tag(run.tag)

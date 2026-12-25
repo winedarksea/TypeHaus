@@ -30,7 +30,6 @@ from typehaus.takeoff.service_load import _connected_va as _connected_va
 from typehaus.takeoff.service_load import load_management_credits as load_management_credits
 from typehaus.takeoff.service_load import service_load_summary as service_load_summary
 
-_M2_TO_FT2 = 10.7639104167
 
 def panel_schedule(model: ResolvedModel) -> list[dict[str, object]]:
     """One row per authored circuit: breaker, poles, NEMA, protection, load, consumers."""

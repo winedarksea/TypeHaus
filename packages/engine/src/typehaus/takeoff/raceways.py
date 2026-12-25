@@ -7,11 +7,9 @@ raceway gained a material, fittings and named circuits.
 from __future__ import annotations
 
 from typehaus.model.circuit_neutral import conductors_per_circuit, neutral_by_circuit
-from typehaus.quantities import M_PER_IN
+from typehaus.quantities import FT_PER_M, M_PER_IN
 from typehaus.resolve.conduit_fittings import conduit_parts
 from typehaus.resolve.model import ResolvedConduitRun, ResolvedModel
-
-_FT_PER_M = 3.280839895013123
 
 
 def conduit_price_key(material: str, trade_size_in: float) -> str:
@@ -49,7 +47,7 @@ def conduit_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
     return [
         {"size": row["size"], "material": row["material"],
          "trade_size_in": row["trade_size_in"], "runs": int(row["runs"]),
-         "length_ft": round(float(row["length_m"]) * _FT_PER_M, 1),
+         "length_ft": round(float(row["length_m"]) * FT_PER_M, 1),
          "tags": sorted(row["tags"])}
         for row in (groups[key] for key in sorted(groups))
     ]
@@ -112,7 +110,7 @@ def _named_rows(model: ResolvedModel, runs: list[ResolvedConduitRun],
         if per is None:
             continue
         # A circuit pulled panel -> box -> device is one pull: 10 ft of make-up, not 20.
-        pull_ft = (sum(run.length_m for run in carrying) * _FT_PER_M
+        pull_ft = (sum(run.length_m for run in carrying) * FT_PER_M
                    + _MAKEUP_ALLOWANCE_FT / 2 * _terminations(carrying))
         row = groups.setdefault(circuit.poles, {
             "poles": circuit.poles, "circuits": 0, "conductors_per_circuit": per,
@@ -145,7 +143,7 @@ def conductor_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
     estimated = [run for run in trunks if not run.circuits]
     neutral = neutral_by_circuit(model.plan)
     rows = _named_rows(model, named, neutral)
-    total_ft = sum(run.length_m * _FT_PER_M for run in estimated)
+    total_ft = sum(run.length_m * FT_PER_M for run in estimated)
     if total_ft <= 0.0:
         return rows
     # A named circuit is billed exactly above, so the estimate leaves it out.

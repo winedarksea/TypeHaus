@@ -5,9 +5,8 @@ A fabricated frame cut from a countertop material bills there instead (``counter
 
 from collections import defaultdict
 
+from typehaus.quantities import SF_PER_M2
 from typehaus.resolve.model import ResolvedModel
-
-_M2_TO_FT2 = 10.7639104167
 
 
 def window_return_finish_rows(model: ResolvedModel) -> list[dict[str, object]]:
@@ -21,5 +20,5 @@ def window_return_finish_rows(model: ResolvedModel) -> list[dict[str, object]]:
             areas[(layer.material_ref, layer.thickness_m)] += layer.area_m2
     return [{"scope": "window return", "function": "finish", "material": material,
              "thickness_in": round(thickness / 0.0254, 3),
-             "net_area_sqft": round(area * _M2_TO_FT2, 1), "also_in_sheet_goods": False}
+             "net_area_sqft": round(area * SF_PER_M2, 1), "also_in_sheet_goods": False}
             for (material, thickness), area in sorted(areas.items())]

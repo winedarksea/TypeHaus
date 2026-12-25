@@ -11,6 +11,7 @@ from math import ceil
 
 from shapely.geometry import LineString, Polygon
 
+from typehaus.quantities import M_PER_FT
 from typehaus.resolve.exterior_door_cover import add_cover
 from typehaus.resolve.exterior_door_sections import DoorSectionBuilder
 from typehaus.resolve.framing.girt_sill_course import ripped_top_fall
@@ -18,7 +19,6 @@ from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.geometry import opening_center, wall_frame
 
 _IN = 0.0254
-_FT = 0.3048
 _TOL = _IN / 32
 _LANDING_MEMBERS = ("joist", "sister_joist", "rim", "band", "blocking", "ledger")
 #: How far out from the sheathing a landing member is looked for.
@@ -240,7 +240,7 @@ def bridge_installation(model, wall, opening, placement, layout, clad):
         pan_outlet = support.girt_face
         course = next(m for m in wall.members if m.child_key == support.girt_key)
         fall = ripped_top_fall(course)
-        slope = fall / (support.girt_face - support.girt_inner) * _FT
+        slope = fall / (support.girt_face - support.girt_inner) * M_PER_FT
         sill = _sill_course_spec(model, wall)
         least = sill.pan_min_fall_per_ft.meters if sill is not None else None
         if least is not None and slope < least - _TOL / 12:

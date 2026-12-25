@@ -18,6 +18,7 @@ import math
 
 from typehaus.model.elements import Wall
 from typehaus.model.structure import Railing
+from typehaus.quantities import FT_PER_M, SF_PER_M2
 from typehaus.resolve.model import ResolvedModel, ResolvedSolid
 from typehaus.resolve.ownership import children_of
 from typehaus.resolve.railings.guard_line import guard_post_stations
@@ -30,9 +31,6 @@ from typehaus.resolve.railings.parts import (
 )
 from typehaus.resolve.sweep import sweep_length_m
 from typehaus.takeoff.measures import path_length_m
-
-_M_TO_FT = 3.280839895013123
-_M2_TO_SQFT = 10.763910416709722
 
 #: The key an untyped railing groups under, and what lands in the emitted ``type`` — so the
 #: reader's key and the estimator's price-match key are the same string.
@@ -56,7 +54,7 @@ def _path_length_ft(railing: Railing) -> float:
     where the true sloped run is reported.
     """
     points = [point.xy_m for point in railing.path]
-    return path_length_m(points) * _M_TO_FT
+    return path_length_m(points) * FT_PER_M
 
 
 def _centroid(outline) -> tuple[float, float]:
@@ -110,14 +108,14 @@ def _top_rail_length_ft(model: ResolvedModel, tag: str) -> float:
     lengths = [sweep_length_m(solid.sweep) for solid in _by_part(model, tag, "RAIL")
                if solid.sweep is not None]
     if lengths:
-        return max(lengths) * _M_TO_FT
+        return max(lengths) * FT_PER_M
     stations = _stations(model, tag)
     total = 0.0
     # strict=False: same offset-by-one walk, one leg per gap between stations.
     for a, b in zip(stations, stations[1:], strict=False):
         (ax, ay), (bx, by) = _centroid(a.outline), _centroid(b.outline)
         total += math.hypot(math.dist((ax, ay), (bx, by)), b.z0_m - a.z0_m)
-    return total * _M_TO_FT
+    return total * FT_PER_M
 
 
 def _hardware_quantities(model: ResolvedModel, element: Railing) -> dict[str, object]:
@@ -133,7 +131,7 @@ def _hardware_quantities(model: ResolvedModel, element: Railing) -> dict[str, ob
     product = railing_type(model.plan.library, element)
     if product is not None and product.stock_length is not None:
         run_ft = _top_rail_length_ft(model, element.tag)
-        sticks = max(1, math.ceil(run_ft / (product.stock_length.meters * _M_TO_FT) - 1e-9))
+        sticks = max(1, math.ceil(run_ft / (product.stock_length.meters * FT_PER_M) - 1e-9))
         out["stock_count"] = sticks
         out["splice_count"] = sticks - 1
     return out
@@ -165,7 +163,7 @@ def _infill_quantities(model: ResolvedModel, element: Railing) -> dict[str, obje
         area = sum(_plan_run_m(s.outline) * (s.z1_m - s.z0_m) for s in solids)
         bays = max(len(guard_post_stations(model.plan.library, element)) - 1, 0)
         return {"panel_count": bays if solids else 0,
-                "panel_area_sqft": round(area * _M2_TO_SQFT, 1)}
+                "panel_area_sqft": round(area * SF_PER_M2, 1)}
     return {}
 
 
@@ -238,7 +236,7 @@ def _accumulate_guard_wall(model: ResolvedModel, groups: dict, element: Wall,
         "tags": [],
     })
     (ax, ay), (bx, by) = wall.axis
-    run_ft = math.dist((ax, ay), (bx, by)) * _M_TO_FT
+    run_ft = math.dist((ax, ay), (bx, by)) * FT_PER_M
     row["count"] = int(row["count"]) + 1
     row["length_ft"] = float(row["length_ft"]) + run_ft
     row["top_rail_length_ft"] = float(row["top_rail_length_ft"]) + run_ft
