@@ -1079,7 +1079,7 @@
           71.60500000000002
         ]
       ],
-      "pattern": "gwb",
+      "pattern": "gypsum",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
@@ -1135,7 +1135,7 @@
           72.00000000000001
         ]
       ],
-      "pattern": "gwb",
+      "pattern": "gypsum",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
@@ -1191,7 +1191,7 @@
           38.22674868766405
         ]
       ],
-      "pattern": "gwb",
+      "pattern": "gypsum",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",

@@ -1021,7 +1021,7 @@
           -13.374999999999998
         ]
       ],
-      "pattern": "sill-seal",
+      "pattern": "membrane",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
@@ -1078,7 +1078,7 @@
           -11.875
         ]
       ],
-      "pattern": "pt-syp",
+      "pattern": "lumber",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
@@ -1930,7 +1930,7 @@
           -11.875
         ]
       ],
-      "pattern": "gwb",
+      "pattern": "gypsum",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
@@ -1986,7 +1986,7 @@
           -48.00000000000001
         ]
       ],
-      "pattern": "capillary-break-stone",
+      "pattern": "gravel",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
@@ -2043,7 +2043,7 @@
           -48.00000000000001
         ]
       ],
-      "pattern": "capillary-break-stone",
+      "pattern": "gravel",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",

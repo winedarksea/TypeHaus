@@ -1108,7 +1108,7 @@
           -0.7499999999999999
         ]
       ],
-      "pattern": "metal-flat-sheet",
+      "pattern": "metal",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
@@ -1241,7 +1241,7 @@
           -11.875
         ]
       ],
-      "pattern": "catlin-sauna-ceiling-shiplap",
+      "pattern": "lumber",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",

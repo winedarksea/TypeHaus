@@ -1437,7 +1437,7 @@
           201.10500000000002
         ]
       ],
-      "pattern": "solid-surface-fabricated",
+      "pattern": "stone",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
@@ -1494,7 +1494,7 @@
           201.5
         ]
       ],
-      "pattern": "solid-surface-fabricated",
+      "pattern": "stone",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
@@ -1551,7 +1551,7 @@
           150.53033923884516
         ]
       ],
-      "pattern": "pvc-panel",
+      "pattern": "rigid",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
@@ -1608,7 +1608,7 @@
           150.53033923884516
         ]
       ],
-      "pattern": "spf",
+      "pattern": "lumber",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
@@ -1664,7 +1664,7 @@
           150.53033923884516
         ]
       ],
-      "pattern": "humid-room-membrane",
+      "pattern": "membrane",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
@@ -1721,7 +1721,7 @@
           150.53033923884516
         ]
       ],
-      "pattern": "gwb",
+      "pattern": "gypsum",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",

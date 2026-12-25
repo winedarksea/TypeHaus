@@ -367,10 +367,6 @@ def _emit_solid_cut(b, model, solid, plane: CutPlane, crop) -> None:
     straight through it), and the material is the resolver's ``catalog.material_ref``
     instead of a blanket "concrete". Sheet metal in a cut through an Image II eave skips this
     for ``section_sheet_metal``'s filled, lap-ordered pass.
-
-    ** OPEN, 2026-09-15: THE PATTERN HERE IS THE RAW MATERIAL REF. ** ``ir._hatch_defs``
-    publishes seven names, so any other tag draws UNHATCHED. ``palette.detail_hatch`` fixes it
-    (two lines) but moves 212 golden fields (spf -> lumber, ...): a drawing change of its own.
     """
     element = model.geometry.by_uid(solid.uid)
     # A return's paint skin is a viewer's film, never a cut solid (resolve/coatings.py).
@@ -387,8 +383,9 @@ def _emit_solid_cut(b, model, solid, plane: CutPlane, crop) -> None:
     for part in element.parts:
         material = (part.catalog.material_ref if part.catalog is not None and not backfill
                     else None)
-        pattern = (library_hatch(model.plan.library, material, "insulation")
-                   if tub_insulation else material)
+        # An unresolved tag stays the pattern, so its fill still prints.
+        pattern = library_hatch(model.plan.library, material,
+                                "insulation" if tub_insulation else None) or material
         for profile in slice_part(part, plane):
             band = profile_band(profile)
             if band is None:

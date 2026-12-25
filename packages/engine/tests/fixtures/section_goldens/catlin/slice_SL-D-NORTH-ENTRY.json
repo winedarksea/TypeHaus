@@ -585,7 +585,7 @@
           -0.94
         ]
       ],
-      "pattern": "kdat",
+      "pattern": "lumber",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
@@ -641,7 +641,7 @@
           88.0
         ]
       ],
-      "pattern": "glulam-treated-df",
+      "pattern": "lumber",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
@@ -698,7 +698,7 @@
           88.0
         ]
       ],
-      "pattern": "glulam-treated-df",
+      "pattern": "lumber",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
@@ -755,7 +755,7 @@
           -0.94
         ]
       ],
-      "pattern": "kdat",
+      "pattern": "lumber",
       "scale": 1.0,
       "angle": 0.0,
       "layer": "A-WALL-PATT",
