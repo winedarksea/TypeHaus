@@ -17,7 +17,6 @@ from typehaus.emit.draw.detail_components.eave_labels import (
 from typehaus.emit.draw.detail_components.eave_water import catalog_name
 from typehaus.emit.draw.detail_components.geometry import layer_intervals
 from typehaus.emit.draw.scene import IRNode
-from typehaus.emit.draw.schedules.component_words import material_name
 from typehaus.emit.draw.typography import TEXT_PT
 from typehaus.library.trim._image_ii import IMAGE_II_RESIDENTIAL_RAKE
 from typehaus.quantities import M_PER_IN
@@ -96,6 +95,8 @@ def _band_head(model, wall, direction, station, junction_z, function: str,
              if iv[2] == function]
     if not bands:
         return None
+    from typehaus.emit.draw.schedules.component_words import material_name
+
     name, (lo, hi, _function) = bands[-1]
     ref = next(la.material_ref for la in wall.layers if la.name == name)
     return ((lo + hi) / 2.0, junction_z - drop_in), material_name(model, ref)

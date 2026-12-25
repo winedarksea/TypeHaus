@@ -13,7 +13,6 @@ from typehaus.emit.draw.detail_components.config import LAYER
 from typehaus.emit.draw.detail_components.geometry import flashing_nodes, rect_points
 from typehaus.emit.draw.lineweights import LIGHT, PROFILE
 from typehaus.emit.draw.scene import IRNode, Polyline
-from typehaus.emit.draw.schedules.component_words import material_name
 from typehaus.emit.draw.section_clip import clip_rect, clip_segment
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.framing.profiles import cross_section
@@ -208,6 +207,8 @@ def _hanger(model, clad_out, out_sign, direction, station, girt, girt_outer, cro
                              "hanger-screw", crop_in)
     where = (f"into the {girt.profile} eave girt" if reaches
              else "short of the eave girt (no common depth)")
+    from typehaus.emit.draw.schedules.component_words import material_name
+
     standard = roofing_standard(model.plan)
     chosen = "" if standard is None else standard.gutter_hanger
     name = (f"gutter hanger: {material_name(model, chosen)}" if chosen

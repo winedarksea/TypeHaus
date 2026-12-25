@@ -11,7 +11,6 @@ import math
 
 from typehaus.emit.draw.annotate import LabelSpec, dodge, place_column, wrap_label
 from typehaus.emit.draw.scene import IRNode, Leader, NamedPoint
-from typehaus.emit.draw.schedules.component_words import material_name
 from typehaus.emit.draw.typography import TEXT_PT
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.geometry_members import member_solid
@@ -115,6 +114,8 @@ def roof_labels(model, roof, clad_out: float, junction_z: float, out_sign: float
         material = model.plan.library.material(roofing.material_ref)
         entries.append(((clad_out - out_sign * 6.0, mid("cladding", 6.0)), material.name))
     if "airgap" in bands:
+        from typehaus.emit.draw.schedules.component_words import material_name
+
         ref = next(layer.material_ref for layer, _, _ in above_structure_bands(model, roof)
                    if layer.function.value == "airgap")
         entries.append(((clad_out - out_sign * 3.0, mid("airgap", 3.0)),
