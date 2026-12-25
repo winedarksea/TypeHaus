@@ -95,9 +95,9 @@ def _spot(y: float, z: float, kind: str = "grade") -> dict:
         SpotElevation(position=pt(ft(40), ft(y)), elevation=ft(z), kind=kind),)}
 
 
-def _floor(y0: float, y1: float, top: float) -> Slab:
+def _floor(y0: float, y1: float, top: float, uid="SLB0000001", tag="SL-YARD") -> Slab:
     ring = tuple(pt(ft(x), ft(y)) for x, y in ((28, y0), (52, y0), (52, y1), (28, y1)))
-    return Slab(uid="SLB0000001", tag="SL-YARD", outline=ring, thickness=inch(4),
+    return Slab(uid=uid, tag=tag, outline=ring, thickness=inch(4),
                 top_elevation=ft(top), assembly="RW")
 
 
@@ -113,6 +113,19 @@ def _floor(y0: float, y1: float, top: float) -> Slab:
 def test_the_soil_over_the_toe_is_what_the_model_shows(site, floors, cover) -> None:
     """§4A.3. The wall's base is at -6', its toe reaches 2' south of the axis."""
     record = _record(*floors, retained_side="north", site=site)
+    assert record.value("toe_embedment") == pytest.approx(cover, abs=0.005)
+
+
+@pytest.mark.parametrize(("site", "extra", "cover"), [
+    ({"grade": ft(0)}, (), 2 / 3),                      # a slab on grade is the ground
+    (_spot(-20, -25), (), 0.0),                         # the ground falls away under it
+    ({"grade": ft(0)}, (Post(uid="PST0000009", tag="PT-9", position=pt(ft(40), ft(-8)),
+                             size="6x6", supported_by="FT-RW", height=inch(8)),), 0.0),   # a post
+    ({"grade": ft(0)}, (_floor(-10, 0, -5.6, uid="SLB0000002", tag="SL-LOW"),), 1 / 15),
+])
+def test_a_landing_that_hangs_over_the_toe_buries_nothing(site, extra, cover) -> None:
+    """§4A.3: a slab topping out at -5'-0", 4" thick, over the toe of the wall based at -6'."""
+    record = _record(_floor(-10, 0, -5), *extra, retained_side="north", site=site)
     assert record.value("toe_embedment") == pytest.approx(cover, abs=0.005)
 
 

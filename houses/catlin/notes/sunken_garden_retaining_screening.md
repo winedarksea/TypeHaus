@@ -243,8 +243,8 @@ soil, so the two are the same there.)
 
 `F = grip on the base + S1 d^2 / 2` (§1806.3.1). `S1` is the site soil's lateral bearing in Table
 1806.2 (150 psf/ft for GM), and `d` is the soil above the footing's **top**: the footing's own
-depth is left out. `d` is read only off a surface the model shows on the low side (a poured floor
-over the toe, or a grade station in front of the wall within 10') and stops at whatever is dug
+depth is left out. `d` is read only off a surface the model shows on the low side (a slab on grade over
+the toe with nothing modelled below it, or a grade station in front of the wall within 10') and stops at whatever is dug
 near it. `Site.grade` alone is one level for both sides of the wall, so it gives nothing.
 **Catlin's court walls stay at 0**: the footing's top is the court floor.
 
