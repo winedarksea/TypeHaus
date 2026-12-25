@@ -17,7 +17,6 @@ from shapely.geometry import Polygon, box
 
 from typehaus.emit.draw._shared import PLAN_RESERVATION_SCALE, to_in
 from typehaus.emit.draw.datum import model_at_level
-from typehaus.emit.draw.floorplan import build_floorplan
 from typehaus.emit.draw.plan_marks import BUBBLE_RADIUS_IN, MARK_LAYER
 from typehaus.emit.draw.scene import (
     ArchDimension,
@@ -96,29 +95,22 @@ def room_group(level: str, rooms, paper: tuple[float, float]) -> RoomGroup | Non
 
 
 def enlarged_plan_scene(model: ResolvedModel, group: RoomGroup,
-                        paper: tuple[float, float], build: Build | None = None,
-                        setout: bool = False) -> Scene:
+                        paper: tuple[float, float], build: Build) -> Scene:
     """The level plan cropped to ``group`` and framed at ``ENLARGED_PLAN_SCALE``.
 
-    ``build(level_model, level)`` is the plan being enlarged: the floor plan by default,
-    the HVAC plan for a mechanical room (its equipment and ducts are what overprint).
-    ``setout`` adds the fixture setout strings (``plan_setout``, I2-005/006): a bath.
+    ``build(level_model, level)`` is the plan being enlarged: the HVAC plan for a mechanical
+    room (its equipment and ducts are what overprint).
     """
     from typehaus.emit.draw.sheet_writer import viewport_box
 
     held = view_scale()
     scale, label = held or ENLARGED_PLAN_SCALE
     level = model_at_level(model, group.level)
-    scene = (build(level, group.level) if build is not None
-             else build_floorplan(level, group.level, dimension_scale=scale))
+    scene = build(level, group.level)
     u0, z0, u1, z1 = group.box
     crop = (u0 - _MARGIN_IN, z0 - _MARGIN_IN, u1 + _MARGIN_IN, z1 + _MARGIN_IN)
     nodes = tuple(_rescale_bubble(node, PLAN_RESERVATION_SCALE / scale)
                   for node in scene.nodes if _inside(node, crop))
-    if setout:
-        from typehaus.emit.draw.plan_setout import setout_nodes
-
-        nodes += tuple(setout_nodes(level, group.rooms))
     kept_uids = {getattr(node, "uid", None) for node in nodes}
     requests = tuple(req for req in scene.annotation_requests
                      if getattr(req, "uid", None) in kept_uids
@@ -134,14 +126,15 @@ def enlarged_plan_scene(model: ResolvedModel, group: RoomGroup,
 
 def enlarged_plan_sheet(model: ResolvedModel, group: RoomGroup,
                         build: Build | None = None, setout: bool = False) -> Scene:
-    """The A-4xx ``SceneFn``: :func:`enlarged_plan_scene` on the set's paper."""
+    """The A-4xx ``SceneFn`` on the set's paper. ``setout`` (a bath, with no ``build``) is drawn
+    by ``plan_enlarged_sheet``; otherwise :func:`enlarged_plan_scene` enlarges ``build``."""
     from typehaus.emit.draw.sheet_writer import current_paper
 
     if setout or _no_ducts(model, group, build):
         from typehaus.emit.draw.plan_enlarged_sheet import enlarged_scene
 
         return enlarged_scene(model, group, current_paper())
-    return enlarged_plan_scene(model, group, current_paper(), build, setout)
+    return enlarged_plan_scene(model, group, current_paper(), build)
 
 
 def _no_ducts(model: ResolvedModel, group: RoomGroup, build: Build | None) -> bool:
