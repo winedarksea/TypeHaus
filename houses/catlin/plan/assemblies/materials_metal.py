@@ -26,7 +26,7 @@ MATERIALS_METAL = [
     # continuous skin with the garage roof at the closure edge.
     Material(tag="standing-seam-nailstrip-26-green", name="Nail-strip standing-seam steel, 26 ga., Classic Green",
              r_per_inch=0.0, density=7800.0, vapor_permeance_perms=0.0, hatch="metal",
-             color="#2f5233", finish="classic-green-seam",
+             color="#2f5233", paint_color="#2f5233",
              skin_family="standing-seam",
              source="26 ga. PVDF-coated steel, nail-strip seam profile, Western States Metal Roofing \"Classic Green\" (westernstatesmetalroofing.com/classic-green) — an accent colourway for the garage's overhead-door (east) wall only; every other garage wall stays standing-seam-nailstrip-26 white"),
     # `pbr-panel-26` — 26 ga, EXPOSED-FASTENER PBR. ** RETIRED 2026-09-14 and kept at 0 SF
@@ -89,7 +89,7 @@ MATERIALS_METAL = [
     Material(tag="standing-seam-linen-white",
              name="Metal Sales Image II Striated 16 in, 24 ga, 70% PVDF Kynar 500 Linen White (81), direct-fastened through nail flange",
              r_per_inch=0.0, density=7800.0, vapor_permeance_perms=0.0, hatch="metal",
-             color="#6b7076",
+             color="#6b7076", paint_color="#e8e8e2",
              skin_family="standing-seam",
              finish="standing-seam", roof_ridge_trim_profile="IMAGE_II_RIDGE_COVER",
              roof_edge_trim_kit="IMAGE_II", solar_absorptance=0.27,
@@ -99,7 +99,7 @@ MATERIALS_METAL = [
     Material(tag="standing-seam-image-ii-garage",
              name="Metal Sales Image II Striated 16 in, 24 ga, PVDF Linen White (81)",
              r_per_inch=0.0, density=7800.0, vapor_permeance_perms=0.0, hatch="metal",
-             color="#6b7076", skin_family="standing-seam", finish="standing-seam",
+             color="#6b7076", paint_color="#e8e8e2", skin_family="standing-seam", finish="standing-seam",
              roof_ridge_trim_profile="IMAGE_II_RIDGE_COVER", roof_edge_trim_kit="IMAGE_II",
              solar_absorptance=0.27,
              fastener_coverage_in=16.0, panel_fastener_part="8243100", panel_fastener_pitch_in=12.0,
@@ -111,7 +111,7 @@ MATERIALS_METAL = [
     Material(tag="standing-seam-image-ii-garage-vented",
              name="Metal Sales Image II Striated 16 in, 24 ga PVDF Linen White (81), vented ridge",
              r_per_inch=0.0, density=7800.0, vapor_permeance_perms=0.0, hatch="metal",
-             color="#6b7076", skin_family="standing-seam", finish="standing-seam",
+             color="#6b7076", paint_color="#e8e8e2", skin_family="standing-seam", finish="standing-seam",
              roof_ridge_trim_profile="IMAGE_II_VENTED_PEAK", roof_edge_trim_kit="IMAGE_II",
              solar_absorptance=0.27,
              fastener_coverage_in=16.0, panel_fastener_part="8243100", panel_fastener_pitch_in=12.0,
@@ -291,7 +291,7 @@ MATERIALS_METAL = [
     #
     # BBD75 Transition Trim at the panel's horizontal joints (`Layer.joint_trim_material_ref`).
     # Linen White like the panel it joins, not an exterior dark (owner, 2026-10-31); the hex is
-    # the panel's rendered white (`_SEAM_BASE`), not the `board-batten-24` swatch.
+    # the panel's `paint_color`, not the `board-batten-24` swatch.
     Material(tag="bbd-transition-trim",
              name="Metal Sales BBD75 Transition Trim 55536XX, 24 ga PVDF Linen White (81)",
              r_per_inch=0.0, density=7800.0, vapor_permeance_perms=0.0, hatch="metal",
@@ -303,7 +303,7 @@ MATERIALS_METAL = [
              r_per_inch=0.0, density=7800.0, vapor_permeance_perms=0.0, hatch="metal",
              # 2.00 psf: BBD75 Install Guide 10/2025 p. 13, section properties, 24 ga x 12".
              areal_density_kg_m2=9.765,
-             color="#6b7076", finish="board-and-batten", trim_kit=BBD_KIT,
+             color="#6b7076", paint_color="#e8e8e2", finish="board-and-batten", trim_kit=BBD_KIT,
              skin_family="standing-seam",
              published_cladding=PublishedCladdingLoad(
                  source="Metal Sales BBD75 Install Guide 10/2025 p.13",

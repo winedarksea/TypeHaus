@@ -61,6 +61,7 @@ _BASE_ROWS: tuple[Material, ...] = (
         vapor_permeance_perms=0.0,
         hatch="metal",
         color="#6b7076",
+        paint_color="#e8e8e2",
         skin_family="standing-seam",
         source=f'{_UAF}: metal foil at 0.001" reads 0 perm; continuous sheet steel is '
         "vapour-impermeable. Normally installed over a vented rainscreen, which "
@@ -99,6 +100,7 @@ _BASE_ROWS: tuple[Material, ...] = (
         # is made of, and a dead load taken off it reads a sheet of solid steel.
         areal_density_kg_m2=3.9,
         color="#6b7076",
+        paint_color="#e8e8e2",
         finish="corrugated",
         skin_family="standing-seam",
         exposed_fastener=True,

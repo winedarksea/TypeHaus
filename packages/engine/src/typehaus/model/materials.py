@@ -68,6 +68,10 @@ class Material(HausModel):
     # Presentation: hatch/color key into the Nordic palette.
     hatch: str | None = None
     color: str | None = None
+    # The colour of the finished face, ``#rrggbb``, where ``color`` is only the drawing's tone
+    # (a painted coil hatched as metal). The 3D emitters and the viewer read it first; None
+    # leaves them ``color``, or the neutral coil white on a metal panel ``finish``.
+    paint_color: str | None = None
     # Presentation: the named 3D finish recipe (coursing module, mortar colour, jitter) this
     # material renders with — "brick", "white-brick", "cmu", "standing-seam". Authoring it is
     # how a material *declares* its appearance; without it the renderers fall back to guessing

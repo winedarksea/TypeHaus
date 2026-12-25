@@ -372,53 +372,23 @@ def _hex_rgba(hex_str: str) -> tuple[float, float, float, float]:
 #
 # A house material's own colourway (a brick blend, a trim coil) is its authored ``color``,
 # read through ``authored_colors``; no house tag is keyed here (decision #57).
-# ``_FINISH_BASE`` is keyed by the engine's finish vocabulary (model/materials.py
-# ``Material.finish``, mirrored by MASONRY_STYLES in ui/src/three/materials.ts). A resolved
-# layer carries only its material *ref*, not the authored Material, so the ref is matched
-# against that vocabulary by name first — an exact, spelling-independent hit for any material
-# whose tag is its finish — and only then falls back to the substring guesswork below.
-_SEAM_BASE = "#e8e8e2"          # Panel3D.tsx createStandingSeamMaterial base (0xE8E8E2)
+# Colours for a material nobody described: a tag that is itself a finish name, and a metal
+# panel that declares its profile but not its paint (``Material.paint_color``). A colourway is
+# the material's own; none belongs here. Mirrored in ui/src/nordic/palette.ts.
+_SEAM_BASE = "#e8e8e2"          # palette.ts COIL_WHITE
 _CMU_BASE = "#9c988f"           # materials.ts CMU_STYLE.base
 _WHITE_BRICK_BASE = "#e9e6df"   # materials.ts WHITE_BRICK_STYLE.base
-# Glen-Gery Columbia Roman Maximus brick — materials.ts
-# ROMAN_MAXIMUS_BRICK_STYLE.base and ROMAN_MAXIMUS_SOLDIER_STYLE.base. The off-white
-# colourway of the Roman Maximus unit; the `finish` key names the UNIT GEOMETRY, so a colour
-# swap moves this value and nothing else — and standing the units on end moved the key
-# ("roman-maximus-soldier") without moving the colour, which is why both keys share it.
-_ROMAN_MAXIMUS_BRICK_BASE = "#e4ddc9"
-# The garage's east (overhead-door) wall accent coil — Western States Metal
-# Roofing "Classic Green", materials.ts CLASSIC_GREEN_SEAM_BASE. A second colourway of the
-# same 26 ga. nail-strip panel, so it keeps the seam profile and only the paint differs.
-_CLASSIC_GREEN_SEAM_BASE = "#2f5233"
-
 
 _FINISH_BASE: dict[str, str] = {
-    "standing-seam": _SEAM_BASE,
-    # The exposed-fastener PBR panel is the SAME white as the seamed skin — one paint, five
-    # specifications — so it shares the base and differs only in its normal map. Its own
-    # entry rather than a shared key, because this table is matched exactly and a finish
-    # with no row falls to the "metal" family blue-grey.
-    "ribbed-panel": _SEAM_BASE,
-    # The garage's 7/8" corrugated panel — the same coil white a third time, on a third
-    # profile. Mirrors FINISH_BASE in ui/src/nordic/palette.ts.
-    "corrugated": _SEAM_BASE,
-    # The house's north/south board & batten panel — the same coil white a fourth time,
-    # on a fourth profile. Mirrors FINISH_BASE in ui/src/nordic/palette.ts.
-    "board-and-batten": _SEAM_BASE,
     "cmu": _CMU_BASE,
-    "roman-maximus-brick": _ROMAN_MAXIMUS_BRICK_BASE,
-    "roman-maximus-soldier": _ROMAN_MAXIMUS_BRICK_BASE,
-    "classic-green-seam": _CLASSIC_GREEN_SEAM_BASE,
-    # Cellular PVC trim (the garage SOFFIT; its fascia went to formed metal)
-    # is factory-white, not the "siding" family's
-    # blue-grey the substring guess falls to. Same white as post-paint-white — both are
-    # painted trim, just different substrates.
+    # Cellular PVC trim is factory-white, not the "siding" family's blue-grey the substring
+    # guess falls to. Same white as post-paint-white: both are painted trim.
     "pvc-cellular": "#f4f2ee",
 }
 
 
-# The `Material.finish` values that mean "one of the house's white steel wall skins". The
-# declaration side of `_is_standing_seam` below, which can only guess from a tag.
+# The `Material.finish` values that mean a painted metal panel. The declaration side of
+# `_is_standing_seam` below, which can only guess from a tag.
 _METAL_PANEL_FINISHES = frozenset(
     {"standing-seam", "ribbed-panel", "corrugated", "board-and-batten"})
 
@@ -442,10 +412,16 @@ def _is_white_brick(material_ref: str | None) -> bool:
     return "white" in s or "limewash" in s or "whitewash" in s
 
 
+def _face_color(material: object) -> tuple[float, float, float, float]:
+    """The colour a material states for its face: its paint, else its drawing colour."""
+    return _hex_rgba(getattr(material, "paint_color", None)
+                     or material_color(getattr(material, "hatch", None),
+                                       getattr(material, "color", None)))
+
+
 def srgb_material_color(material: object) -> tuple[float, float, float, float]:
     """Linear glTF factors for explicitly sRGB material-driven assemblies."""
-    color = _hex_rgba(material_color(getattr(material, "hatch", None),
-                                     getattr(material, "color", None)))
+    color = _face_color(material)
 
     def linear(channel: float) -> float:
         return channel / 12.92 if channel <= 0.04045 else ((channel + 0.055) / 1.055) ** 2.4
@@ -459,74 +435,47 @@ def _authored_material_color(material: object) -> tuple[float, float, float, flo
     Keep the legacy non-wood palette separate: converting it here would change unrelated
     finishes. All wood paths (including furniture) must use this same conversion.
     """
-    color = _hex_rgba(material_color(getattr(material, "hatch", None),
-                                     getattr(material, "color", None)))
+    color = _face_color(material)
     if getattr(material, "species", None) not in NATURAL_WOOD_COLORS:
         return color
     return srgb_material_color(material)
 
 
 def authored_colors(model: ResolvedModel) -> dict[str, object]:
-    """The catalog materials that state their own colour, keyed by tag.
+    """The catalog materials that state their own colour or paint, keyed by tag.
 
     The ``authored`` argument of :func:`_material_finish_color` — built once per export and
     threaded through the wall/roof layer colouring, because a resolved layer carries only its
     material *ref* and cannot reach the catalog on its own.
     """
-    return {m.tag: m for m in model.plan.library.materials if m.color}
+    return {m.tag: m for m in model.plan.library.materials if m.color or m.paint_color}
 
 
 def _material_finish_color(material_ref: str | None,
                            function: str,
                            authored: dict | None = None) -> tuple[float, float, float, float]:
-    """Colour a material by its named finish, else its authored catalog colour, else its
-    family + finish classification, mirroring the viewer's materialColor
-    (ui/src/nordic/palette.ts: FINISH_BASE → authored ``color`` → family inference — keep
-    the precedence in step). ``function`` is the lowercased layer function string
-    ("cladding", …), used for the standing-seam test and as the fallback palette key when no
-    family is recognised. ``authored`` is the :func:`authored_colors` dict; without it this
-    guessed a family for every layer, so an authored wall-paint colour reached the viewer
-    but never the .glb."""
-    named = _FINISH_BASE.get((material_ref or "").lower())
-    if named is not None:
-        return _hex_rgba(named)
+    """Colour a material by the paint it states, else its named finish, else its authored
+    catalog colour, else its family, mirroring the viewer's ``materialColor``
+    (ui/src/nordic/palette.ts; keep the precedence in step). ``function`` is the lowercased
+    layer function string ("cladding", …), used for the standing-seam test and as the fallback
+    palette key when no family is recognised. ``authored`` is the :func:`authored_colors` dict;
+    without it only the ref can be read."""
     material = authored.get(material_ref or "") if authored else None
-    declared = (getattr(material, "finish", None) or "").lower()
-    # A cladding layer that reads as one of the house's metal skins is painted the coil
-    # white BEFORE its authored ``color`` is consulted. All five skins author
-    # ``color="#6b7076"`` — that is the *drawing* hatch tone `material_color` pairs with
-    # hatch="metal", not the paint — while the viewer paints every one of them 0xE8E8E2
-    # (`createStandingSeamMaterial`'s base). Reading the authored value first made the .glb
-    # disagree with the live viewer about the whole house's cladding, which is the one thing
-    # `glb-emitter-parity` exists to prevent.
-    #
-    # The skin is DECLARED first and guessed second, the same precedence
-    # `ui/src/three/builders/walls.ts` takes: `pbr-panel-26` declares
-    # ``finish="ribbed-panel"`` and deliberately keeps "seam" out of its tag, so the
-    # substring test below cannot see it.
-    #
-    # **The DECLARED finish is consulted HERE, inside the skin branch, and not before it.**
-    # `walls.ts` reads `finishBaseColor(appearance.finish)` only on the `seam` branch; every
-    # other layer goes through `materialColor` (ref + authored colour, never the finish). A
-    # finish is a SPEC, not a colourway: checking it outside this branch would collapse every
-    # material sharing one — `cmu-8`, `cmu-12` and `retaining-block` all declare
-    # `finish="cmu"` but author three different greys. Scoped here, `pbr-panel-26` still gets
-    # the coil white on a cladding layer (its finish is in `_METAL_PANEL_FINISHES`), the green
-    # coil still gets its green (its tag carries "seam", matching "classic-green-seam"), and
-    # everything else keeps what it authored.
-    #
-    # **The DECLARED half is not gated on ``function``; the GUESS is.** A material that
-    # authors ``finish="corrugated"`` has said what it is, and it is the same coil-white sheet
-    # whether an assembly files it as cladding or as its one structural layer.
-    # ``ENTRY_SCREEN_SKIRT`` is the second kind — a self-supporting skin whose single layer IS
-    # the element, the shape ``integrity.assembly_layers`` forces on it — and under a blanket
-    # cladding gate it fell through to its authored ``color``, which for all five skins is the
-    # drawing hatch tone, so the skirt exported slate grey beside the white wall it continues.
-    # ``_is_standing_seam`` keeps the gate: a substring test on the ref cannot tell a rib from
-    # a fold. Mirrors ``ui/src/three/builders/walls.ts`` — keep the two in step.
-    declared_skin = declared in _METAL_PANEL_FINISHES
-    if declared_skin or (function == "cladding" and _is_standing_seam(material_ref)):
-        return _hex_rgba(_FINISH_BASE.get(declared, _SEAM_BASE))
+    if getattr(material, "paint_color", None):
+        return _face_color(material)
+    ref = (material_ref or "").lower()
+    if ref in _FINISH_BASE:
+        return _hex_rgba(_FINISH_BASE[ref])
+    # A metal panel that states no paint is the neutral coil white, not its ``color``: that is
+    # the tone it is hatched in. The skin is DECLARED first and guessed second, as
+    # ui/src/three/builders/walls.ts takes it. Only the GUESS is gated on cladding: a declared
+    # panel is the same sheet as an assembly's one structural layer (a self-supporting skirt),
+    # while a substring of the ref cannot tell a rib from a fold. A ``finish`` is otherwise a
+    # SPEC, not a colour: two CMUs share one and author different greys.
+    declared = (getattr(material, "finish", None) or ref).lower()
+    if declared in _METAL_PANEL_FINISHES or (
+            function == "cladding" and _is_standing_seam(material_ref)):
+        return _hex_rgba(_SEAM_BASE)
     if material is not None:
         return _authored_material_color(material)
     if family_of(material_ref) == "masonry":
@@ -580,7 +529,7 @@ def _solid_color(model: ResolvedModel, solid) -> tuple[float, float, float, floa
         return _hex_rgba(named)
     if solid.material:
         authored = next((m for m in model.plan.library.materials
-                         if m.tag == solid.material and m.color), None)
+                         if m.tag == solid.material and (m.color or m.paint_color)), None)
         if authored is not None:
             return _authored_material_color(authored)
     # Which layer speaks for an assembly is ``assembly_material``'s rule, not a second copy

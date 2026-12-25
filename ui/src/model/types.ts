@@ -1684,10 +1684,10 @@ export interface MaterialSpec {
   density: number | null;
   // Freeform provenance for the numbers above — a URL, a standard, or "generic assumption".
   source?: string | null;
-  // Authored appearance (server/model_json.py). `color` is the material's own hex; `finish`
-  // names its 3D recipe ("brick" | "white-brick" | "cmu" | ...). Both are optional: a material
-  // that authors neither falls back to the family inferred from its tag (nordic/palette.ts).
+  // Authored appearance, read as nordic/palette.ts says: `paint_color` (a coil, where `color`
+  // is only its drawing tone), `color`, then the family its tag implies. `finish`: 3D recipe.
   color?: string | null;
+  paint_color?: string | null;
   finish?: string | null;
   species?: string | null;
   wood_surface?: "natural-clear" | "unfinished" | "painted" | null;
