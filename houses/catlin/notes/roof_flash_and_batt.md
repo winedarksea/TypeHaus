@@ -101,7 +101,7 @@ name.
 Glaser method has no outward flux to distribute and equilibrates every plane inboard of that
 panel to the full INTERIOR vapour pressure by construction — it reports ~100% RH at the deck
 for *any* unvented metal roof, at any foam thickness, however it is designed.
-`houses/catlin/CLAUDE.md` recorded exactly that, and the old assembly bought its margin by
+The house guide of the time recorded exactly that, and the old assembly bought its margin by
 leaving 5.6" of bay deliberately unfilled as a drying path. That is why
 `checks/building_science/condensation.py::_r806_5_deferral` reports NOT_APPLICABLE here, and
 why the criterion below is the one that governs.

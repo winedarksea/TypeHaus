@@ -10,7 +10,7 @@ by `tests/test_erv_static_oracle.py`.
 BLD-08 pass; `notes/system1_return_path.md` — the *other* air system's return path, which
 shares none of this machine's duct.
 **What is asked of the reviewer:** redo §6's two column sums and §10.4/§10.6's additions, and
-check that 200.0 delivered (§10.22) against R403.5's 188.0 (4,900 sf CFA, five bedrooms, §10.23) holds. Both of §7's 8" upsizes are now bought, so there
+check that 200.0 delivered (§10.22) against R403.5's 186.5 (4,824 sf CFA, five bedrooms, `conditioned_floor_area.md`) holds. Both of §7's 8" upsizes are now bought, so there
 is no cheap lever left in this note — what remains is `DU-ERV-RISER-EXH`, which is 58 % of the
 governing column on its own. The friction arithmetic in §2–§5 is ordinary Darcy–Weisbach and
 is offered for checking, not for deciding.
@@ -20,12 +20,13 @@ is offered for checking, not for deciding.
 > the structural face (owner, 2026-10-31; `notes/conditioned_floor_area.md`), and
 > `code.N1103_6_whole_house_ventilation` grades the delivered 203.9 against it: +0.9 cfm.
 > Every 2026-09/-10 figure below is the pre-hood reading, and every "205" below is the old
-> centreline-area target.
+> centreline-area target. **Since 2026-12-21 the requirement is 186.5 cfm** (4,824 sf, five bedrooms);
+> every "203.0" and "188.0" below is as it stood when written.
 
 > ⚠ **`ventilation_cfm = 210` IS A DESIGN INTENT, NOT A PROMISE THE CURVE CAN KEEP.** 210 is
 > the model-name number and it is the curve's value at 0.2 in. w.g. No duct system this size
 > lands under 0.2 in. w.g., so the delivered figure will always read short of 210. What
-> governs is MN 1322 R403.5's **203.0 cfm** (§10.6), which `code.N1103_6_whole_house_ventilation`
+> governs is MN 1322 R403.5's **186.5 cfm** (`conditioned_floor_area.md`), which `code.N1103_6_whole_house_ventilation`
 > grades against the delivered figure. `mep.erv_static_budget` reports the shortfall against 210 as UNKNOWN and never as
 > a FAIL, for exactly that reason — see §8.
 
@@ -1913,8 +1914,8 @@ it. `SP-M-ERV-OA-SEAL` / `SP-S-ERV-EA-SEAL` carry the detail and bill it.
 - Broan **AI Series installation manual** — quarterly filter and intake-hood inspection,
   unit-door access, and low-airflow troubleshooting (W22/W32).
 - HVI **Certified Products Directory**, HVI ID 2004940 — 206 cfm net supply at 0.4 in. w.g.
-- Minnesota Rules **1322** (MN amendments to IRC Ch. 11), R403.5 — the 188.0 cfm whole-house
-  rate this building requires on 4,900 sf of CFA and five bedrooms (§10.23), graded against the delivered flow
+- Minnesota Rules **1322** (MN amendments to IRC Ch. 11), R403.5 — the 186.5 cfm whole-house
+  rate this building requires on 4,824 sf of CFA and five bedrooms (`conditioned_floor_area.md`), graded against the delivered flow
   by `code.N1103_6_whole_house_ventilation`.
 - RenewAire **Hoods and Dampers** sheet (renewaire.com, 2025-09) — FA8 supply/exhaust and BD8
   pressure-drop charts (§10.1).

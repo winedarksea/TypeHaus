@@ -71,8 +71,8 @@ UA from the assemblies:
 | **envelope** | | | **10.91** |
 | interior partitions to 70 F rooms (C1 81 sf at U 0.04, PS1/PS2 162 sf at 0.06) | 243 | | 12.96 |
 
-The wall U is the house's honest R-37.9 (`EXT_2X6` with girt screws counted, CLAUDE.md
-"Shell"), taking no credit for the liner's PVC and air gap or for mineral wool over fibreglass;
+The wall U is the house's honest R-37.9 (`EXT_2X6` with girt screws counted, `guide/shell.md`,
+"Foam and water"), taking no credit for the liner's PVC and air gap or for mineral wool over fibreglass;
 both only lower it.
 
 At design (75 F in, -15 F out, dT 90):

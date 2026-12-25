@@ -136,7 +136,7 @@ NODES = [
     # bay centre at 31'-0 7/8" and no longer stacks on WIN-M-MUD, which stays at 31'-4"
     # because it is centred on FURN-M-MUD-BENCH's aisle. The west face now stacks four
     # exact columns farther south; this constrained service group remains a 3 1/8"
-    # near-column (houses/catlin/CLAUDE.md, Facade rules). It also takes 3 1/8" out
+    # near-column (guide/windows-facade.md, Facade grid). It also takes 3 1/8" out
     # of the standing room in front of the shaft. With FX-S-BATH1-WC centred under the
     # window (2026-10-02), its required clearance ends at y=391", 3 1/2" off the chase face.
     Node(uid="CSN035AAAA", tag="N-S-CH1", position=pt(ft(3, 1.5), ft(33, 0.875))),
@@ -260,7 +260,7 @@ WALLS = [
     # somewhere: both of its ends are TEES — W-S-CLN runs west at y=12'-5" and W-S-SBS runs
     # west at y=15'-11" — so the offset is absorbed at two inside corners of the suite and
     # no face steps in the open. C2 and C2C stay as they are and are recorded as accepted
-    # gaps in houses/catlin/CLAUDE.md.
+    # gaps in guide/shell.md, Partitions and sound.
     #
     # The centreline bearing line is unaffected: the alignment holds the studs on x=18'-0"
     # exactly as W-M-C1's does downstairs, which is what
@@ -741,7 +741,7 @@ OPENINGS = [
     Window(uid="T84MSZYSVQ", tag="WIN-S-PLANT4", host="W-S-S1", type_ref="WT-3048-HP",
            position=from_node("N-S-SW", ft(13, 5)), sill_height=ft(2, 8)),    # x 14'-8"
     # The plant room's west window is on W-S-W4, a bearing wall, so it takes the 27" bearing
-    # type, not the 30" south-glazing one ("resize windows to fit the grid", CLAUDE.md).
+    # type, not the 30" south-glazing one ("resize windows to the grid", guide/windows-facade.md).
     # 27x54 on a 2'-3 1/2" sill since 2026-10-21, matching the suite pair's egress retype
     # and their 6'-9 1/2" head line. Moved one 16" bay south with
     # WIN-M-BED-W1 on 2026-10-04 for bedroom symmetry, retaining the exact column.
@@ -757,8 +757,8 @@ OPENINGS = [
     # 54"; a 24"-tall unit at a 3'-6" sill spans 42"..66" — the SAME 4'-6" midline, exactly.
     # At the old 4'-0" sill it shared the 6'-0" head and sat 6" high of that centre, which is
     # what left a deep blank sill under each small unit. So these four 14" leaves are a
-    # deliberate exception to the west face's 6'-0" head line (houses/catlin/CLAUDE.md, Head
-    # lines): they head at 5'-6" and hold 4'-6" instead. The 27" units did NOT move.
+    # deliberate exception to the west face's 6'-0" head line (guide/windows-facade.md,
+    # head lines): they head at 5'-6" and hold 4'-6" instead. The 27" units did NOT move.
     # 1'-3" off N-S-W1 since 2026-08-29, the twin of WIN-M-BATH1-W's identical compensation
     # one storey down: N-S-W1 moved 2" north with the y=26'-6" line, and a `from_node` offset
     # rides its node. Left at 1'-1" the unit slid 2" north with it and
@@ -786,8 +786,8 @@ OPENINGS = [
     # 54"; a 24"-tall unit at a 3'-6" sill spans 42"..66" — the SAME 4'-6" midline, exactly.
     # At the old 4'-0" sill it shared the 6'-0" head and sat 6" high of that centre, which is
     # what left a deep blank sill under each small unit. So these four 14" leaves are a
-    # deliberate exception to the west face's 6'-0" head line (houses/catlin/CLAUDE.md, Head
-    # lines): they head at 5'-6" and hold 4'-6" instead. The 27" units did NOT move.
+    # deliberate exception to the west face's 6'-0" head line (guide/windows-facade.md,
+    # head lines): they head at 5'-6" and hold 4'-6" instead. The 27" units did NOT move.
     Window(uid="CSX312AAAA", tag="WIN-S-BATH-W", host="W-S-W1", type_ref="WT-1424-FIX-T",
            position=from_node("N-S-CH3", ft(1, 1.875)), sill_height=ft(3, 6)),
     # ** MOVED 29'-4" -> 24'-0" ON 2026-09-06, AND THE THREE-STOREY COLUMN IS SPENT. **
@@ -818,7 +818,7 @@ OPENINGS = [
     # top course at 116 1/2" on both W-S-N1 and W-S-N2. A 48"-tall unit cannot put BOTH its
     # sill datum (sill less the 3 1/2" stock face) and its head on a course: the head wants
     # a 24" sill or a 48" one, the sill datum wants 27 1/2" or 51 1/2", and the two sets
-    # never meet. So neither half of CLAUDE.md's NEW-OPENING RULE is reachable here, and
+    # never meet. So neither half of guide/shell.md's new-opening rule is reachable here, and
     # the next best thing is to be CLEAR of every course rather than near one. That band is
     # 2'-10 1/2" .. 3'-5"; a sill in it casts no sliver at all, which nets the same board
     # count as an exact hit that drags a sliver along with it (both 4'-0" and 2'-3 1/2" do
@@ -835,7 +835,7 @@ OPENINGS = [
     # which is 4" over the east row's 7'-0"; this pair
     # deliberately heads higher than anything else on the storey.
     #
-    # (The prose here and in CLAUDE.md claimed a 3'-0" sill and a 6'-0" head until
+    # (The prose here and in the house guide claimed a 3'-0" sill and a 6'-0" head until
     # 2026-09-10. Commit 5487fd79 had raised both north sills ft(3) -> ft(3, 6) in a silent
     # hunk, putting the head at 6'-6"; nothing was updated to match. That is a doc
     # correction, not a move — the move is the one above it.)
@@ -1188,7 +1188,7 @@ FLOOR_OPENINGS = [
                  )),
 ]
 
-# The beam that lets the centre line be open. Per CLAUDE.md, x=18' is a
+# The beam that lets the centre line be open. Per guide/floors.md, x=18' is a
 # bearing line footings-to-ridge, and opening it *without a beam* would dump ~1.5 klf of
 # ridge thrust into the attic eave line rated for ~0.1 klf; this LVL is that bearing line
 # for its 8'-6", and W-A-C2 lands on it. (That eave line was a 5'-0" knee wall when this was

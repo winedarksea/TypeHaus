@@ -91,7 +91,7 @@ Reported as UNKNOWN: "sits 36" above the drained section's bottom".
 
 ## 6. What is NOT graded here
 
-Rain (the 1.7x ponding ratio covers it, `CLAUDE.md`). The wall-face inflow through the
+Rain (the 1.7x ponding ratio covers it, `guide/court.md`, "Drainage"). The wall-face inflow through the
 dimpleboard. The melt rate against the 4" riser's capacity. Ice in the basin. The sump's pumped
 volume. A frozen upper course. The water table, which nobody has measured. The house court-face
 beds' seepage (FB-B-S1..S4, through FD-B-S-LEAD-W/E into W2/E2 since 2026-11-02): it arrives

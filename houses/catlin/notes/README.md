@@ -156,8 +156,8 @@ No plan file, test, check or other note names these. They are kept as records; c
 element it decided, or leave it here.
 
 `bath2_swap_review.md` · `laundry_track_lighting.md` · `living_floor_outlet.md` ·
-`review_ease_of_construction_2026-11.md` · `review_ease_of_repair_2026-11.md` · `sauna_controls.md` ·
-`wall_sconce_geometry.md`
+`dry_fire_route_comparison.md` · `review_ease_of_construction_2026-11.md` · `review_ease_of_repair_2026-11.md` · `sauna_controls.md` ·
+`wall_sconce_geometry.md` · `wall_sheathing_advantech.md`
 
 ## Superseded
 

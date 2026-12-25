@@ -480,7 +480,7 @@ WALLS = [
     # Split at N-M-MECH3, where RM-M-MECH's east wall tees into the north wall
     # (2026-07-28, MEP shaft closet). W-M-N3B carries the actual NW building corner —
     # its four-stud pack now comes from the assembly's own ``corner_style``, not a
-    # per-wall override (2026-08-25, see houses/catlin/CLAUDE.md's corner section).
+    # per-wall override (2026-08-25, see guide/shell.md, Corners and sheets).
     Wall(uid="CMW107AAAA", tag="W-M-N3", start_node="N-M-N2", end_node="N-M-MECH3",
          layer_materials=(LayerMaterial(layer="stud", material="lsl"),),
          assembly="EXT_2X6_BOARD_BATTEN",
@@ -572,7 +572,7 @@ WALLS = [
     # --- stair / storage block --------------------------------------------------
     # W-M-STRW carries the cut second-floor joists and stacks over the basement
     # stair wall — footings -> W-B-STR -> W-M-STRW -> W-S-BA-E1B -> attic joists, one
-    # continuous bearing path (CLAUDE.md). It ends at N-M-STRJ as an L with W-M-STOS2;
+    # continuous bearing path (guide/floors.md). It ends at N-M-STRJ as an L with W-M-STOS2;
     # the former W-M-STRW2 stub is removed to clear the hallway. This wall owns the
     # corner (STOS2 is a gapped partition), so its double top plate runs to STOS2's
     # south face and seats FO-S-STAIR's short header without moving the opening.
@@ -1341,8 +1341,8 @@ OPENINGS = [
     # 54"; a 24"-tall unit at a 3'-6" sill spans 42"..66" — the SAME 4'-6" midline, exactly.
     # At the old 4'-0" sill it shared the 6'-0" head and sat 6" high of that centre, which is
     # what left a deep blank sill under each small unit. So these four 14" leaves are a
-    # deliberate exception to the west face's 6'-0" head line (houses/catlin/CLAUDE.md, Head
-    # lines): they head at 5'-6" and hold 4'-6" instead. The 27" units did NOT move.
+    # deliberate exception to the west face's 6'-0" head line (guide/windows-facade.md,
+    # head lines): they head at 5'-6" and hold 4'-6" instead. The 27" units did NOT move.
     # 1'-3" off N-M-W1 since 2026-08-29, restoring y=25'-3" after that node moved 2" north
     # with the y=26'-6" line — same compensation, same reason, as the WIN-M-MUD-W note below.
     # Operable since 2026-10-31 (Max Light tilt-turn): a second ventilation path beside
@@ -1360,8 +1360,8 @@ OPENINGS = [
     # 54"; a 24"-tall unit at a 3'-6" sill spans 42"..66" — the SAME 4'-6" midline, exactly.
     # At the old 4'-0" sill it shared the 6'-0" head and sat 6" high of that centre, which is
     # what left a deep blank sill under each small unit. So these four 14" leaves are a
-    # deliberate exception to the west face's 6'-0" head line (houses/catlin/CLAUDE.md, Head
-    # lines): they head at 5'-6" and hold 4'-6" instead. The 27" units did NOT move.
+    # deliberate exception to the west face's 6'-0" head line (guide/windows-facade.md,
+    # head lines): they head at 5'-6" and hold 4'-6" instead. The 27" units did NOT move.
     #
     # It stopped columning with WIN-S-BATH-W on 2026-08-21 and stays here anyway: the bench
     # centreline is what fixes this window, and N-M-MECH1 is on 33'-4" where it has always
@@ -1398,7 +1398,9 @@ OPENINGS = [
     # 37 mm below the old rail. Dining's fixed stool retains 75 mm and meets the slab.
     # 2026-10-16: E1 and E2 moved one 16" module south with the fireplace, to 4'-0" and
     # 10'-8", still mirrored about the brick's y=88" with each RO 3 3/4" off it. The trio
-    # (ROs 2'-10 1/2"..11'-9 1/2") now sits on the LVP. E1 columns with WIN-S-STUDY3 again (2026-11-08).
+    # (ROs 2'-10 1/2"..11'-9 1/2") now sits on the LVP. E1 columns with WIN-S-STUDY3 again
+    # (2026-11-08):
+    # STUDY3 sits at 4'-0" so FO-A-STAIR's trimmer lands outside its header span.
     Window(uid="CMX309AAAA", tag="WIN-M-LIV-E1", host="W-M-E1",
            type_ref="WT-2748-TT", position=from_node("N-M-SE", ft(2, 10.25)), hinge="north",
            sill_height=ft(2, 10.28125)),
@@ -2089,7 +2091,7 @@ STAIR_HANDRAILS = [
 ]
 
 # The beam that lets the main-storey centre line be open between hall and living room
-# — twin of BM-S-HALL one storey up. Per CLAUDE.md, x=18' is a bearing line
+# — twin of BM-S-HALL one storey up. Per guide/floors.md, x=18' is a bearing line
 # footings-to-ridge; this LVL *is* that bearing line for its 4'-2" span, not a break in it.
 #
 # Load: the second floor's 18' tributary (~990 plf, FS-S-WEST/FS-S-EAST since 2026-08-21,

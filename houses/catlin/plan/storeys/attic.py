@@ -163,7 +163,8 @@ WALLS = [
     # The split is SAFE for the two windows on this wall, and that is worth stating rather
     # than hoping: `EXT_2X6` sets `layout_origin="line"`, so the stud module runs
     # THROUGH the seam from the facade's own layout line — "moving a node no longer
-    # re-phases anything", as CLAUDE.md puts it. Both keep their bay centres and take no
+    # re-phases anything" (guide/windows-facade.md, Facade grid). Both keep their bay centres and
+    # take no
     # header. `structural.window_framing_module` is re-run anyway.
     #
     # ** TAG AND UID STAY ON THE NORTH PIECE **, which preserves WIN-A-W-N's `host` and its
@@ -299,7 +300,7 @@ OPENINGS = [
          position=from_node("N-A-C2", inch(6.25)), hinge="west", swing="north",
          doorway=D_A_STUDY_OAK_NOSING),
     # South gable, FOUR openings west→east: S2, JUL-W, JUL-E, S3 — mirror-symmetric about
-    # the ridge (CLAUDE.md's "gables read symmetric" rule).
+    # the ridge (guide/windows-facade.md, Gables).
     #
     # ** REBUILT 2026-08-29 FOR THE 6:12 RAKE. ** The gable carried six until this pass: a
     # corner pair (WIN-A-S1/S4, WT-1424 at x 3'-4"/32'-8"), a WT-1448 flanker pair at

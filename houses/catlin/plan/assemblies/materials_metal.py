@@ -126,7 +126,8 @@ MATERIALS_METAL = [
     # the three seam profiles) — `corrugated-panel-26` one gauge heavier, ordered here in
     # Linen White, on GARAGE_WALL_2X6, ENTRY_SCREEN_WALL's west face and its skirt. Same gauge reasoning as
     # `pbr-panel-24` above, and the entry screen moves WITH the garage
-    # because CLAUDE.md records that its west face must stay in the same plane and the same
+    # because guide/site-north-entry.md (Screen) records that its west face must stay in the same
+    # plane and the same
     # reading as the garage panel.
     #
     # ** 34-2/3" wall coverage, not the library row's 32". ** The Metal Sales 7/8"
