@@ -206,7 +206,6 @@ def test_the_rebar_layout_is_a_leaf_of_resolve() -> None:
     assert not reachers, reachers
 
 
-@pytest.mark.slow
 @pytest.mark.parametrize("leaf", sorted(_UPSTREAM))
 def test_nothing_upstream_reaches_for_the_leaf(leaf: str) -> None:
     """The other direction, and the more important one.
@@ -219,6 +218,7 @@ def test_nothing_upstream_reaches_for_the_leaf(leaf: str) -> None:
     offenders: list[str] = []
     for package in packages:
         for path in sorted((_SRC / package).rglob("*.py")):
-            if leaf in _typehaus_imports(path):
+            # The word is looked for first: parsing every upstream file costs seconds.
+            if leaf in path.read_text() and leaf in _typehaus_imports(path):
                 offenders.append(str(path.relative_to(_SRC)))
     assert not offenders, f"{why}:\n  " + "\n  ".join(offenders)

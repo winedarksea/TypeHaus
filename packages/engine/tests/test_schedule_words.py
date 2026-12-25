@@ -7,9 +7,11 @@ from __future__ import annotations
 
 import re
 from collections.abc import Iterator
+from pathlib import Path
 
 import pytest
 
+from typehaus.emit.draw import open_items
 from typehaus.emit.draw.foundation_notes import foundation_general_notes
 from typehaus.emit.draw.open_item_register import count_line, numbered
 from typehaus.emit.draw.open_items import DUE, OpenItem
@@ -143,6 +145,12 @@ def test_due_says_one_of_five_things():
     assert OpenItem("x", "Engineer, before the pour").due == "Before the pour"
     with pytest.raises(ValueError, match="open item due"):
         OpenItem("x", "Engineer, before lunch")
+    # A hold no test house prints would raise in someone's `haus print`, so read them all.
+    # A task page's "Phase: ..., before siding" says when its job is, not who closes what.
+    said = {f"Before {due}" for path in Path(open_items.__file__).parent.rglob("*.py")
+            for due in re.findall(r'"(?!Phase: )[^"\n]*[A-Za-z], before ([a-z -]+)"[,)}]',
+                                  path.read_text())}
+    assert said and said <= set(DUE)
 
 
 def test_the_cover_counts_what_the_register_lists(house):
