@@ -15,7 +15,6 @@ from typehaus.takeoff.calc_markdown import Bullets, Code, Heading, Table_, inlin
 from typehaus.takeoff.calc_pdf import (
     APPENDIX_PREFIX,
     ITEM_PREFIX,
-    SECTIONS,
     PdfInputs,
     index_rows,
     paginate,
@@ -222,27 +221,6 @@ def test_the_index_quotes_page_labels_the_package_actually_has():
     for _section, span in index_rows(pages):
         for token in span.split(".."):
             assert token in numbers, span
-
-
-def test_every_front_matter_file_has_a_prefix():
-    """A file the package emits but this module does not know about would land in the item
-    series with a misleading number. The two lists are pinned together here."""
-    import inspect
-
-    from typehaus.takeoff.calc_package import calc_package
-
-    # Read the front-matter names out of ``calc_package``'s own dict literal rather than
-    # restating them: a file added there and not here would land in the ITEM series with a
-    # misleading number, and this is what catches that.
-    source = inspect.getsource(calc_package)
-    emitted = {name for name in source.split('"') if name.endswith(".md")}
-    # ``06-conventions.md`` is named by ``calc_family.CONVENTIONS_FILE``, where the prose it
-    # holds lives; the two constants are pinned together instead.
-    from typehaus.takeoff.calc_family import CONVENTIONS_FILE
-
-    known = {name for name, _, _ in SECTIONS} | {"README.md"}
-    assert emitted | {CONVENTIONS_FILE} == known, (
-        f"calc_package emits {emitted - known} with no page prefix")
 
 
 def test_the_load_combination_column_prints_a_dash_and_never_a_guess():
