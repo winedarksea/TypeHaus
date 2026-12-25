@@ -70,7 +70,8 @@ def _copy_template(source: Path, directory: Path, name: str) -> list[Path]:
         src = source / rel
         if src.is_dir():
             shutil.copytree(src, directory / rel, dirs_exist_ok=True,
-                            ignore=shutil.ignore_patterns("__pycache__"))
+                            # A retired design's engine oracle notes stay with the tests.
+                            ignore=shutil.ignore_patterns("__pycache__", "cape_*.md"))
             written.extend(sorted(p for p in (directory / rel).rglob("*") if p.is_file()))
     for rel in ("brief.md", "preferences.toml", "jurisdiction.toml", "CLAUDE.md"):
         src = source / rel

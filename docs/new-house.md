@@ -61,8 +61,7 @@ In `preferences.toml`:
 - `[checks] suppress` hides one result: that the lot is not surveyed. Delete the line once
   `parcel_basis` is `"survey"`.
 
-In `notes/`, delete `cape_basis.md` and `cape_open_reads.md`, which describe an older design. The
-others explain numbers in the plan: rework a section when you change what it describes, and delete
+The notes in `notes/` explain numbers in the plan: rework a section when you change what it describes, and delete
 `garage_reads.md` or `rain_gardens.md` if you remove the garage or the gardens. Then rewrite
 `brief.md`, and cut from `CLAUDE.md` what is no longer true.
 
