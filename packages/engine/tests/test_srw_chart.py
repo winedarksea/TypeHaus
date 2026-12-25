@@ -4,7 +4,7 @@
 AB Table 1.3 (12° AB Stones, level, clay 27°): 3'-6" exposed, cap included. Each leg's exposure
 is its authored top less the nearest grade station: 40" south/west/east (-3'-4"), 36" west
 return (-3'-0"), 37" east return (-3'-1"); every one is under 42". W-RG-EAST fitted when the
-runnel was shortened onto its bracket and a river-rock splash pad took the landing ~1.8' off its
+runnel was shortened onto its bracket and a river-rock splash pad took the landing ~1.9' off its
 toe (owner, 2026-11-24).
 """
 
@@ -65,10 +65,10 @@ def test_the_east_return_carries_the_runnel_on_its_cap_and_still_fits(ctx) -> No
 
 
 def test_the_toe_is_graded_on_where_the_water_lands(ctx) -> None:
-    """The runnel's lip is 1'-0" off W-RG-EAST's face; the water lands THROW_FT (0.8', by hand,
-    note §10) past it, 1.8' off the toe, on the river-rock pad: that passes (>= 1'-6" and
-    protected). A lip 0'-4" off lands 1.1' out and FAILs; one 5'-0" off lands 5.8' out, past
-    the pad, and FAILs for want of one."""
+    """The runnel's lip is 1'-0" off W-RG-EAST's face; the water lands 0.9' (note §10)
+    past it, 1.9' off the toe, on the river-rock pad: that passes (>= 1'-6" and protected). A
+    lip 0'-4" off lands 1.3' out and FAILs; one 5'-0" off lands 5.9' out, past the pad, and
+    FAILs for want of one."""
     import dataclasses
 
     from typehaus import ft, pt
@@ -91,11 +91,30 @@ def test_the_toe_is_graded_on_where_the_water_lands(ctx) -> None:
     name = "water landed clear of the toe"
     assert _sheet(ctx, east)[name].ok is True
     too_near = _sheet(dataclasses.replace(ctx, plan=_Moved(ctx.plan, face + 1.0 / 3.0)), east)
-    assert too_near[name].ok is False and "1.1' off the toe" in too_near[name].drawn
+    assert too_near[name].ok is False and "1.3' off the toe" in too_near[name].drawn
     bare = _sheet(dataclasses.replace(ctx, plan=_Moved(ctx.plan, face + 5.0)), east)
     assert bare[name].ok is False and "on no splash pad" in bare[name].drawn
     assert graded_wall(dataclasses.replace(ctx, plan=_Moved(ctx.plan, face + 5.0)),
                        east).result is Result.FAIL
+
+
+def test_the_throw_is_the_channels_speed_over_its_fall(ctx) -> None:
+    """§10: 17 gpm in a 4" x 3" channel at 1/4 in/ft runs 0.645" deep at 2.11 ft/s; 38" of fall."""
+    from typehaus.engineering.srw_chart import _pads, channel_velocity_fps, throw_ft
+
+    assert channel_velocity_fps(17.0, 4.0, 3.0, 0.25) == pytest.approx(2.11, abs=0.005)
+    runnel, pads = ctx.plan.by_tag("TR-SG-RUNNEL"), _pads(ctx)
+    assert throw_ft(ctx, runnel, pads) == pytest.approx(0.94, abs=0.005)
+    silent = runnel.model_copy(update={"design_flow_gpm": None})
+    assert throw_ft(ctx, silent, pads) == 0.0       # it drops at the lip
+
+
+def test_water_near_the_toe_needs_the_houses_own_clearance(ctx) -> None:
+    wall = ctx.plan.by_tag("W-RG-EAST")
+    chart = wall.srw.chart.model_copy(update={"toe_clearance": None})
+    unstated = wall.model_copy(update={"srw": wall.srw.model_copy(update={"chart": chart})})
+    condition = _sheet(ctx, unstated)["water landed clear of the toe"]
+    assert condition.ok is None and "toe_clearance" in condition.drawn
 
 
 def test_a_wall_with_no_chart_row_is_unknown_not_silent(ctx) -> None:

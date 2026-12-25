@@ -43,6 +43,9 @@ class SrwChartSection(HausModel):
     founding_compaction_pct: float
     lift: Length
     drain: SrwDrain | None = None
+    #: How far off the toe roof water must land (the house's own rule: no maker publishes one).
+    #: ``None`` with water landing near the toe leaves that condition unanswered.
+    toe_clearance: Length | None = None
     #: Run of capstone one adhesive tube covers (the tube's label, the house's own number);
     #: ``None`` = the adhesive is not billed.
     cap_adhesive_coverage: Length | None = None

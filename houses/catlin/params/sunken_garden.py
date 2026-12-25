@@ -3092,7 +3092,7 @@ BALCONY_LEADER = Downspout(
 # Seated on the cap (rim +3"; the cap top is the court datum), closed at its west end clear of
 # PT-SG-BF3, falling 1/4 in/ft east along the return to the corner block, south 1'-6" along
 # W-RG-EAST's cap, then east through a bracketed 12" scupper past its yard face and no further
-# (nothing unsupported, owner 2026-11-24). The water lands ~0.8' past the lip, ~1.8' off the
+# (nothing unsupported, owner 2026-11-24). The water lands ~0.9' past the lip, ~1.9' off the
 # toe, on FURN-SG-SPLASH-PAD (plan/landscape.py), a river-rock pad that spreads it onto the
 # lawn: the AB Table 2.1 "extra precautions" (`structural.srw_gravity_chart`). Lets go 3'-0"
 # south of
@@ -3108,7 +3108,8 @@ _RUNNEL_PATH = (pt(ft(27, 7), ft(_RUNNEL_Y)), pt(ft(31), ft(_RUNNEL_Y)),
 BALCONY_RUNNEL = Gutter(
     uid="41MPFYS8T8", tag="TR-SG-RUNNEL", kind=TrimKind.GUTTER, path=_RUNNEL_PATH,
     top_elevation=_ret_top + inch(3), depth=inch(3), thickness=inch(4),
-    material="metal-dark-kstyle", slope="1/4 in/ft east to the spout")
+    material="metal-dark-kstyle", slope="1/4 in/ft east to the spout",
+    design_flow_gpm=17.0, fall_in_per_ft=0.25)
 
 # ** THE SLOT IS GONE, AND SO IS ITS PUBLISHED CONTRACT (2026-09-12). ** For nine days the
 # raised garden's two returns were derived from a `BALCONY_LEADER_SLOT_FT` exported here, so

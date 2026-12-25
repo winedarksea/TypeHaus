@@ -557,16 +557,19 @@ of the face and 1.5' south of the runnel line (x 32'-0".. 36'-0"). W-RG-EAST dro
 capstone like the others, so all five legs read the same row, and the three parallel aprons are
 identical to the court.
 
-**Where the water lands (assumption).** The throw is not modelled; the check adds
-`THROW_FT = 0.80'` to a free-ended gutter's lip along its last leg. By hand: 17 gpm design in
-the 4" x 3" channel at 1/4 in/ft, Manning n 0.012: depth 0.645", v = Q/A = 2.11 ft/s; fall from
-the channel floor (0'-0") to the pad (about -3'-2"), 2.33 ft with the pad's 2" proud, t =
-sqrt(2h/g) = 0.38 s, throw 0.80 ft. Lip 1'-0" off the face + 0.8' = **1.8' off the toe**.
+**Where the water lands.** Since 2026-12-25 the check derives it from the gutter
+(`Gutter.design_flow_gpm`, `fall_in_per_ft`) and the drop under its lip; a run that states
+neither drops at the lip. By hand: 17 gpm in the 4" x 3" channel at 1/4 in/ft, Manning n 0.012:
+depth 0.645", v = Q/A = (17 / 448.83) / (0.3333 x 0.05377) = 2.11 ft/s. The channel floor is at
+0'-0" and the pad's top at -3'-2", so h = 38" = 3.167 ft, t = sqrt(2 x 3.167 / 32.2) = 0.4435 s,
+throw = 2.11 x 0.4435 = **0.94 ft** (0.80 until now, worked at a 28" fall the pad no longer has).
+Lip 1'-0" off the face + 0.94' = **1.9' off the toe**.
 
 **The condition is a house clearance, not AB's.** AB Table 2.1 (p.16) says only "When moisture
 is present, extra precautions may be required". The pad is that precaution, so
 `water landed clear of the toe` requires every free-ended gutter lip or leader foot landing on
-the yard side within 10' of a leg to land **>= 1'-6" off the toe AND on a ground-level pad (an
+the yard side within 10' of a leg to land **>= 1'-6" off the toe (the house's
+`SrwChartSection.toe_clearance`) AND on a ground-level pad (an
 object <= 4" proud)**. The reviewer's 3'-0" (A2-F8) was not AB's number and is dropped. Not
 modelled: the pad's scour performance. The balcony returns' landing is on the retained side and
 is not graded against them.
