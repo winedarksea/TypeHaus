@@ -4,11 +4,12 @@ from __future__ import annotations
 
 import math
 
-from shapely.geometry import Polygon
+from shapely.geometry import MultiPoint, Point, Polygon
 
 from typehaus.checks.code.residential.stair_winders import winder_measurements
 from typehaus.emit.draw.scene import ArchDimension, NamedPoint, Polyline, SceneBuilder, Text
 from typehaus.emit.draw.section_clip import clip_polygon
+from typehaus.model.floors import FloorSystem
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.geometry_members import member_solid
 from typehaus.resolve.geometry_slice import CutPlane, slice_solid
@@ -22,6 +23,39 @@ def _tape(length_m: float) -> str:
         return f'{whole}"'
     common = math.gcd(fraction, 16)
     return f'{whole} {fraction // common}/{16 // common}"'
+
+
+def _material_words(model, ref: str | None) -> str:
+    material = model.plan.library.material(ref) if ref else None
+    return material.name.upper() if material else "MATERIAL TO BE CONFIRMED"
+
+
+def _floor_reinforced(model, stair) -> bool:
+    """Whether the floor under the boxes carries a joist reinforcement at the turn."""
+    foot = MultiPoint([p for m in stair.members if m.category == "stair_subdeck"
+                       for p in m.plan_outline]).convex_hull.buffer(6 * M_PER_IN)
+    return any(foot.covers(Point(r.at.xy_m))
+               for floor in model.plan.storey_elements(model.plan.by_tag(stair.tag).from_storey)
+               if isinstance(floor, FloorSystem) for r in floor.reinforcements)
+
+
+def _construction_notes(model, stair) -> tuple[str, str]:
+    """What the model states the winder is built of; nothing it does not."""
+    authored = model.plan.by_tag(stair.tag)
+    spec = authored.winder_framing
+    tread = next(m for m in stair.members if m.category == "winder")
+    plies = {1: "SINGLE", 2: "DOUBLE", 3: "TRIPLE"}.get(
+        spec.departing_rim_plies, f"{spec.departing_rim_plies}-PLY")
+    stock = (f"TREADS {_tape(tread.z1_m - tread.z0_m)} THICK, "
+             f"{_material_words(model, tread.material)}; "
+             f"SUBDECK {_tape(spec.subdeck_thickness.meters)}, "
+             f"{_material_words(model, spec.subdeck_material)}; "
+             f"RIPPED {spec.rim_profile}; SUPPORTS ≤{_tape(spec.support_spacing.meters)}; "
+             f"{plies} DEPARTING RIM")
+    first = "FIRST BOX / NEWEL BEAR" if any(
+        m.category == "newel" for m in stair.members) else "FIRST BOX BEARS"
+    floor = "REINFORCED FLOOR" if _floor_reinforced(model, stair) else "THE FLOOR"
+    return stock, f"UPPER BOXES BEAR ON THE SUBDECK BELOW; {first} ON {floor}"
 
 
 def emit_winder_framing(builder, stair, transform=lambda p: tuple(v / M_PER_IN for v in p),
@@ -88,8 +122,9 @@ def build_winder_detail(model, stair_tag):
         b.add(ArchDimension(kind="aligned", ends=(NamedPoint(xy=p0), NamedPoint(xy=p1)),
                             p0=p0, p1=p1, offset=3,
                             text=f'TREAD {index + 1}: {_tape(measured.walkline_depths_m[index])}'))
-    b.add(Text(anchor=(0, extent + 6), content="FINISHED OAK TREADS / 12-INCH WALKLINE",
-               height=2))
+    covering = model.plan.by_tag(stair.tag).finish_material or winders[0].material
+    b.add(Text(anchor=(0, extent + 6), height=2, content=(
+        f"FINISHED TREADS: {_material_words(model, covering)} / 12-INCH WALKLINE")))
     b.add(Text(anchor=(0, -8), content=f"TREADS 1 TO {len(winders)}, AT THE WALKLINE: " + ", ".join(
         _tape(v) for v in measured.walkline_depths_m), height=1.5))
     b.add(Text(anchor=(0, -12), content="MINIMUM CLEAR DEPTH: " + ", ".join(
@@ -99,7 +134,7 @@ def build_winder_detail(model, stair_tag):
                   0 if tier == 0 else -pitch - 12)
         emit_winder_framing(b, stair, lambda p, offset=offset: local(p, offset), tier)
         b.add(Text(anchor=(offset[0], offset[1] + extent + 6),
-                   content=f"BOX {tier + 1}: RIMS / BLOCKING / PLYWOOD SEAM", height=2))
+                   content=f"BOX {tier + 1}: RIMS / BLOCKING / SUBDECK SEAM", height=2))
     # The section uses the shared 3D member solids, including the straight-stringer seat.
     final = layout.riser_lines[-1]
     midpoint = tuple((a + c) / 2 for a, c in zip(*final, strict=True))
@@ -122,8 +157,6 @@ def build_winder_detail(model, stair_tag):
                                             for u, z in ring), closed=True, layer="S-FRAM"))
     b.add(Text(anchor=(pitch * 2 - 24, -8), content="DEPARTING RIM / STRINGER CONNECTION",
                height=2))
-    b.add(Text(anchor=(0, -pitch - 30), content='1" OAK; 3/4" STRUCTURAL PLYWOOD; '
-               'RIPPED 2x8; SUPPORTS ≤16"; DOUBLE DEPARTING RIM', height=1.5))
-    b.add(Text(anchor=(0, -pitch - 34), content="UPPER BOXES BEAR ON PLYWOOD; "
-               "FIRST BOX / NEWEL BEAR ON REINFORCED FLOOR", height=1.5))
+    for row, note in enumerate(_construction_notes(model, stair)):
+        b.add(Text(anchor=(0, -pitch - 30 - 4 * row), content=note, height=1.5))
     return b.build()
