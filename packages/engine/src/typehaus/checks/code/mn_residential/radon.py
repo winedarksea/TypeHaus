@@ -12,8 +12,9 @@ What is gradeable from the model, and what is not:
   the heated slab, whose stone reaches the pit or is carried into it by a lead
   (``interior_tile_feeders``). Direct.
 * **Subpart 3, the tee in the gas-permeable layer** — the other collection point, for a slab
-  with no sump: ``VentRun.tee_under_slab`` names the slab, and the riser has to start under it,
-  in a course of at least 4" with a membrane over it (``sub_slab_tee_finding``).
+  with no sump: ``VentRun.tee_under_slab`` names the slab, which has to be a floor of the
+  dwelling, and the riser has to start under it, in a course of at least 4" of a material
+  stated ``gas_permeable``, with a membrane over it (``sub_slab_tee_finding``).
 * **Subpart 5, the vent pipe** — that one exists, rises from the collection point, and
   terminates 12" above the roof. The 12" is *derived* by ``resolve/vent_termination.py``
   and already graded by ``mep.vent_termination_height``, so this rule asserts the system's
@@ -122,7 +123,8 @@ def radon_control_system(ctx: CheckContext) -> list[Finding]:
     return out
 
 
-#: Minn. R. 1303.2401's least depth of the gas-permeable layer.
+#: Minn. R. 1303.2401's least depth of the gas-permeable layer, clean aggregate
+#: (``docs/code-notes/mn-irc-2018-cape-paraphrase.md``, "Radon").
 _GAS_COURSE = inch(4)
 
 
@@ -131,6 +133,7 @@ def sub_slab_tee_finding(ctx: CheckContext, riser: VentRun) -> Finding:
     from shapely.geometry import Point, Polygon
 
     from typehaus.model.assembly import LayerFunction
+    from typehaus.resolve.envelope_geometry import envelope_geometry
     from typehaus.resolve.ground_slabs import slabs_on_grade
 
     ref, tags = riser.tee_under_slab, (riser.tag, riser.tee_under_slab)
@@ -138,14 +141,25 @@ def sub_slab_tee_finding(ctx: CheckContext, riser: VentRun) -> Finding:
     if slab is None:
         return _fail(_CID, f"{riser.tag}'s tee_under_slab {ref} is no slab poured on the ground",
                      tags, _CODE)
+    if not envelope_geometry(ctx.model).is_envelope_slab(slab)[0]:
+        return _fail(_CID, f"{ref}, the slab {riser.tag}'s tee is under, is not the floor of "
+                           "conditioned space, so no gas is drawn from under the dwelling "
+                           "(subpart 3)", tags, _CODE)
     assembly = (ctx.plan.library.resolve_assembly(slab.assembly) if slab.assembly else None)
     index = assembly.structure_index() if assembly is not None else None
     if index is None:
         return _unknown(_CID, f"{ref} names no assembly, so the gas-permeable layer {riser.tag}'s "
                               "tee stands in is not shown (subpart 3)", tags, _CODE)
     under = assembly.layers[index + 1:]
-    course = next((i for i, layer in enumerate(under) if layer.thickness >= _GAS_COURSE
-                   and layer.function is not LayerFunction.INSULATION), None)
+    known = {m.tag: m.gas_permeable for m in ctx.plan.library.materials}
+    deep = [(i, layer.material_ref) for i, layer in enumerate(under)
+            if layer.thickness >= _GAS_COURSE and layer.function is not LayerFunction.INSULATION]
+    course = next((i for i, material in deep if known.get(material)), None)
+    unstated = sorted({material for _i, material in deep if known.get(material) is None})
+    if course is None and unstated:
+        return _unknown(_CID, f"whether {', '.join(unstated)} under {ref} is clean aggregate that "
+                              "passes soil gas is not stated (Material.gas_permeable; "
+                              "1303.2401)", tags, _CODE)
     if course is None:
         return _fail(_CID, f"{ref} has no {_GAS_COURSE.inches:.0f}\" gas-permeable course under it "
                            f"for {riser.tag}'s tee (1303.2401, subpart 3)", tags, _CODE)
