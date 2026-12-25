@@ -7,7 +7,6 @@ import re
 
 from shapely.geometry import LineString, Point, Polygon
 
-from typehaus.emit.draw.issue_status import SURVEY
 from typehaus.emit.draw.open_items import (
     PROJECT_DATA,
     open_cell,
@@ -21,6 +20,7 @@ from typehaus.emit.draw.siteplan_topo import contours_shown
 from typehaus.emit.draw.structural_common import elevation_feet
 from typehaus.emit.draw.trade_sheet.marks import names_by_tag, plain
 from typehaus.emit.draw.typography import made_ft_in_m
+from typehaus.jurisdictions.plain_words import SURVEY
 from typehaus.model.project import Site
 from typehaus.resolve.building_enclosures import foundation_enclosures
 from typehaus.resolve.compass import facade_name

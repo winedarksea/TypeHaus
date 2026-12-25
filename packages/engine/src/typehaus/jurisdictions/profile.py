@@ -40,6 +40,10 @@ class PermitItemSpec:
     # The line is for a thing few houses have (a spa): where its checks ran and found none of it,
     # it is not listed. Any other line nothing answered reads UNKNOWN.
     when_found: bool = False
+    # The line in the words a homeowner or inspector uses, where the label is not in them.
+    plain: str = ""
+    # Who settles the line, and when, where it is not the designer before the permit.
+    closed_by: str = ""
 
 
 @dataclass(frozen=True)

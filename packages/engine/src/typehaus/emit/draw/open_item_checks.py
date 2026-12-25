@@ -9,16 +9,10 @@ from __future__ import annotations
 from collections.abc import Iterator, Sequence
 from typing import TYPE_CHECKING
 
-from typehaus.emit.draw.issue_status import (
-    HEADERS,
-    SHEATHING,
-    SURVEY,
-    TRUSS_DESIGN,
-    open_items,
-    truss_design_item,
-)
+from typehaus.emit.draw.issue_status import OpenItems, open_items, truss_design_item
 from typehaus.emit.draw.open_item_subjects import OTHER
 from typehaus.emit.draw.open_items import OpenItem
+from typehaus.jurisdictions.plain_words import HEADERS, SHEATHING, TRUSS_DESIGN
 
 if TYPE_CHECKING:
     from typehaus.checks.registry import CheckReport
@@ -28,21 +22,6 @@ if TYPE_CHECKING:
 
 COVER, ENGINEERING = "general.cover", "schedule.engineering"
 
-#: The lines another trade closes, by the cover's name for each: who, and when. The rest are
-#: the designer's, before permit.
-_CLOSED_BY = {
-    SURVEY: "Land surveyor",
-    "Truss uplift reactions and hold-down connections": "Truss supplier and engineer",
-    "Grounding electrode: inspector to accept its contact with earth":
-        "Electrician and inspector, before the pour",
-    "Heat pump lines: confirm lengths and ports on the units delivered":
-        "Mechanical contractor, before rough-in",
-    "Concrete mix: supplier's aggregate and chloride records":
-        "Ready-mix supplier, before the pour",
-    "Handrail: bracket spacing from the maker": "Rail supplier, before ordering",
-    "Slab fill deeper than 24 in: building official's approval":
-        "Building official, before the pour",
-}
 _SIZES = ("Headers and beams with no published span table row on file: {}. State what each one "
           "carries, and the table row or the engineer's size that covers it.")
 _NOT_SHOWN = "{subject}. Not yet shown to meet the code: {{}}."
@@ -73,18 +52,19 @@ def checklist_items(model: ResolvedModel, report: CheckReport,
             f"{name}. Needs the maker's design and seal.", "Truss supplier", key=name)
     for name in (*lists.unresolved, *lists.other):
         yield COVER, (_said_in_full(model, report, name)
-                      or _line(name, lists.subjects.get(name, OTHER), name in lists.unresolved))
+                      or _line(name, lists))
 
 
-def _line(name: str, subject: str, blocking: bool) -> OpenItem:
-    who = _CLOSED_BY.get(name, "Designer")
-    rest = "Not yet shown to meet the code." if ":" not in name and name not in _CLOSED_BY else (
-        "Not settled yet." if blocking else "" if ":" in name else "To be confirmed.")
+def _line(name: str, lists: OpenItems) -> OpenItem:
+    who = lists.closed_by.get(name, "")
+    rest = "Not yet shown to meet the code." if ":" not in name and not who else (
+        "Not settled yet." if name in lists.unresolved
+        else "" if ":" in name else "To be confirmed.")
     text = f"{name}. {rest}".rstrip()
-    if name in _CLOSED_BY or ":" in name or name == HEADERS:
-        return OpenItem(text, who, key=name, broad=True, row=name)
-    whole = _NOT_SHOWN.format(subject=subject)
-    return OpenItem(text, who, key=name, broad=True, row=whole, names=(_lower(name),),
+    if who or ":" in name or name == HEADERS:
+        return OpenItem(text, who or "Designer", key=name, broad=True, row=name)
+    whole = _NOT_SHOWN.format(subject=lists.subjects.get(name, OTHER))
+    return OpenItem(text, "Designer", key=name, broad=True, row=whole, names=(_lower(name),),
                     whole=whole)
 
 

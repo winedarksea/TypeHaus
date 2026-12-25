@@ -4,12 +4,12 @@ from __future__ import annotations
 
 from shapely.geometry import LineString, Polygon
 
-from typehaus.emit.draw.issue_status import SURVEY
 from typehaus.emit.draw.open_items import PROJECT_DATA, OpenItem, house_address
 from typehaus.emit.draw.schedules.component_words import join_words
 from typehaus.emit.draw.site_metrics import OPEN_ROOF, buildings, lot_area_ft2
 from typehaus.emit.draw.siteplan_beds import drop_items
 from typehaus.emit.draw.siteplan_facts import DRIVE, lot_edge, unnamed
+from typehaus.jurisdictions.plain_words import SURVEY
 from typehaus.model.project import Site
 from typehaus.resolve.model import ResolvedModel
 

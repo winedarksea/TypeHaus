@@ -8,7 +8,7 @@ on no line of it — and a second jurisdiction would have meant an `if profile =
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from typehaus.checks.registry import CheckReport
 from typehaus.engineering.fingerprint import SETTLED, Freshness
@@ -58,6 +58,14 @@ class PermitChecklistItem:
     # Failing or unknown findings the house suppresses on this line. Where nothing else is open
     # the line reads UNKNOWN and is not ``blocking``: it prints open, and never as passed.
     set_aside: int = 0
+    # Mirror PermitItemSpec.plain and .closed_by.
+    plain: str = ""
+    closed_by: str = ""
+
+    @property
+    def name(self) -> str:
+        """The line as a sheet prints it."""
+        return self.plain or self.label
 
     @property
     def stale(self) -> bool:
@@ -178,14 +186,18 @@ def evaluate_permit_checklist(report: CheckReport,
         from typehaus.jurisdictions import get_profile
 
         profile = get_profile(profile)
-    items = [_item_from_findings(spec.label, spec.check_ids, report, blocking=spec.blocking)
+    items = [replace(_item_from_findings(spec.label, spec.check_ids, report,
+                                         blocking=spec.blocking),
+                     plain=spec.plain, closed_by=spec.closed_by)
              for spec in profile.permit_items if not _nothing_to_grade(spec, report)]
     if not any(spec.blocking for spec in profile.permit_items):
         # With no requirement of its own to meet, the gate would open on a house nobody reviewed.
         items.append(PermitChecklistItem(
             "Permit checklist", Result.UNKNOWN,
             f"profile {profile.name} lists no permit requirement that must pass", ()))
-    items.append(_other_errors_item(report, profile.permit_check_ids()))
+    items.append(replace(_other_errors_item(report, profile.permit_check_ids()),
+                         plain="Design check: a part that does not fit, or a joint with no "
+                               "detail"))
     return PermitChecklist(profile_name=profile.name, items=tuple(items))
 
 

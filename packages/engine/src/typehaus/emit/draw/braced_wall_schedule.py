@@ -29,13 +29,13 @@ from typehaus.emit.draw.detail_strap import KEY as STRAP_KEY
 from typehaus.emit.draw.detail_strap import passes_floor
 from typehaus.emit.draw.foundation_holds import hold_sheets
 from typehaus.emit.draw.hardware_marks import hardware_items, part_marks
-from typehaus.emit.draw.issue_status import LATERAL
 from typehaus.emit.draw.open_items import open_items_table
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock, ScheduleTable
 from typehaus.emit.draw.structural_words import fastener_words
 from typehaus.emit.draw.typography import feet_inches_8th
 from typehaus.emit.draw.view_index import view_index
 from typehaus.emit.draw.view_titles import roof_name, storey_name
+from typehaus.jurisdictions.plain_words import LATERAL
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.braced_walls import (
     KIND_ENGINEERED,

@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING
 from typehaus.emit.draw.open_item_subjects import subject_of
 from typehaus.emit.draw.open_items import OpenItem
 from typehaus.findings import GATE_OK, NO_FINDINGS, Authority
+from typehaus.jurisdictions.plain_words import BRACING, LATERAL, SURVEY, TRUSS_DESIGN
 
 if TYPE_CHECKING:
     from typehaus.checks.permit import PermitChecklist, PermitChecklistItem
@@ -23,51 +24,6 @@ COVER = "G-001"
 
 #: Engineering kinds a component maker designs and seals.
 _MAKER_KINDS = frozenset({"rafter"})
-
-SURVEY_LABEL = "Certified parcel survey"
-
-#: Checklist labels in the words a homeowner or inspector uses. A label not here prints as is.
-_PLAIN = {
-    "Retaining walls outside the prescriptive path": "Retaining walls",
-    "Deck and porch posts and their footings": "Deck and porch posts, with their footings",
-    "Deck beams outside the beam span table": "Deck beams outside the code span table",
-    "Wall bracing — braced wall lines, panels and end conditions":
-        "Wall bracing: braced lines, panels and their ends",
-    "Freestanding deck lateral resistance": "Sway resistance of the freestanding deck",
-    "Roof diaphragm and shear panel load path": "Wind path through the roof deck to the walls",
-    "Column reactions on a foundation wall top": "Columns bearing on foundation walls",
-    "Fixed column base rotation (stiffness and sway)": "Fixed column bases, stiffness and sway",
-    "Deck lateral tie to a concrete wall": "Deck ties to the concrete wall",
-    "Cast column head joint (connector, shear, torsion)": "Connections at concrete column heads",
-    "KDAT roof post (column, cap, base, anchor)": "Treated wood roof posts, caps and bases",
-    "Isolation joint between separately founded pours":
-        "Isolation joint between separate foundations",
-    "Strip footing width and thickness": "Footings under point loads",
-    "Roof framing outside the rafter span table": "Truss design and layout drawings",
-    "Uplift connection capacity": "Truss uplift reactions and hold-down connections",
-    SURVEY_LABEL: "Certified survey of the lot",
-    "Electrode earth contact and rod resistance":
-        "Grounding electrode: inspector to accept its contact with earth",
-    "Refrigerant linesets": "Heat pump lines: confirm lengths and ports on the units delivered",
-    "Concrete materials for the exposure class":
-        "Concrete mix: supplier's aggregate and chloride records",
-    "Headers up to 8' (IRC R602.7 tables) and wall roles":
-        "Headers and beams: a published span table row for each size",
-    "Wall sheathing joints on framing": "Wall sheathing: backing at some panel joints",
-    "Stair handrails": "Handrail: bracket spacing from the maker",
-    "Other model errors": "Design check: a part that does not fit, or a joint with no detail",
-    "Fill under floor slabs": "Slab fill deeper than 24 in: building official's approval",
-}
-
-
-#: Those a drawing also lists, or ``open_item_checks`` says in full, under the cover's own names.
-SURVEY = _PLAIN[SURVEY_LABEL]
-HEADERS = _PLAIN["Headers up to 8' (IRC R602.7 tables) and wall roles"]
-SHEATHING = _PLAIN["Wall sheathing joints on framing"]
-#: The roof-deck-and-shear-wall calculation, by one name on every sheet.
-LATERAL = _PLAIN["Roof diaphragm and shear panel load path"]
-BRACING = _PLAIN["Wall bracing — braced wall lines, panels and end conditions"]
-TRUSS_DESIGN = _PLAIN["Roof framing outside the rafter span table"]
 
 
 def deferral_words(profile: JurisdictionProfile | None) -> str:
@@ -95,11 +51,13 @@ class OpenItems:
     seal_note: str = ""                 #: how the seals behind ``to_seal`` stand
     #: The subject each name belongs to (``open_item_subjects``).
     subjects: Mapping[str, str] = field(default_factory=dict, compare=False, repr=False)
+    #: Who closes a line, by its plain name, where it is not the designer before permit.
+    closed_by: Mapping[str, str] = field(default_factory=dict, compare=False, repr=False)
 
 
 def _plain(item: PermitChecklistItem, model: ResolvedModel | None = None) -> str:
     """The line's name; with a ``model``, of the part that waits on a seal and no more."""
-    name = _PLAIN.get(item.label, item.label)
+    name = item.name
     if model is not None and name in (BRACING, LATERAL):
         name = _under_roofs(name, item, model)
     if item.set_aside and name != SURVEY:   # the survey line already says what is missing
@@ -158,8 +116,8 @@ def open_items(checklist: PermitChecklist, *, surveyed: bool = True,
                and item.result not in GATE_OK
                and item.authority is not Authority.ENGINEERED]   # those are in ``unsealed``
     other = [_plain(i) for i in settled if not i.blocking]
-    if not surveyed and _PLAIN[SURVEY_LABEL] not in other:
-        other.insert(0, _PLAIN[SURVEY_LABEL])
+    if not surveyed and SURVEY not in other:
+        other.insert(0, SURVEY)
     to_seal = [i for i in unsealed if not _by_maker(i)]
     return OpenItems(
         to_seal=tuple(_plain(i, model) for i in to_seal), seal_note=_seal_note(to_seal),
@@ -169,7 +127,9 @@ def open_items(checklist: PermitChecklist, *, surveyed: bool = True,
         other=tuple(other), set_aside=tuple(dict.fromkeys(
             name for i in checklist.items if i.set_aside
             for name in (_plain(i), _plain(i, model)))),
-        subjects={_plain(i): subject_of(i.check_ids) for i in checklist.items})
+        subjects={_plain(i): subject_of(i.check_ids) for i in checklist.items},
+        closed_by={SURVEY: "Land surveyor",
+                   **{i.name: i.closed_by for i in checklist.items if i.closed_by}})
 
 
 def engineering_line(checklist: PermitChecklist, *, sealed_print: bool = False) -> str:
