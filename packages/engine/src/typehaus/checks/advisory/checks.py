@@ -19,23 +19,6 @@ from typehaus.resolve.placeables import placed_xy
 # is a fail count nobody reads.
 
 
-@check(Tier.ADVISORY, "advisory.habitable_window")
-def habitable_room_window(ctx: CheckContext) -> list[Finding]:
-    """Habitable rooms should have an exterior window (natural light, R303)."""
-    from typehaus.model.enums import Occupancy
-
-    habitable = {Occupancy.BEDROOM, Occupancy.LIVING, Occupancy.KITCHEN,
-                 Occupancy.DINING, Occupancy.OFFICE, Occupancy.HOBBY}
-    out: list[Finding] = []
-    has_window = any(not op.is_door for op in ctx.model.openings)
-    for room in (e for e in ctx.plan.all_elements() if e.element_kind == "Room"):
-        if room.occupancy in habitable and not has_window:
-            out.append(advisory_fail("advisory.habitable_window",
-                                     f"habitable room {room.tag} appears to have no window — "
-                                     "consider natural light/ventilation", (room.tag,)))
-    return out
-
-
 @check(Tier.ADVISORY, "advisory.window_size_variety")
 def window_size_variety(ctx: CheckContext) -> list[Finding]:
     """Fewer unique window sizes = cheaper ordering (reported as a fact with a histogram)."""

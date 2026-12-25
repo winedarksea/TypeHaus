@@ -1,8 +1,6 @@
 """R303 light and ventilation, R303.3 local exhaust (R403.5 is in `whole_house_ventilation`).
 
-Three rules a plan reviewer asks about on every set and none of which were encoded. The
-closest thing that existed was ``advisory.habitable_window``, which reports natural light as
-a suggestion — the same requirement, non-gating, and without the openable-area half.
+Three rules a plan reviewer asks about on every set.
 """
 
 from __future__ import annotations
