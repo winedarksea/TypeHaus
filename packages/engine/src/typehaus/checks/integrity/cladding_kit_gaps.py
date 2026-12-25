@@ -1,8 +1,8 @@
 """The trim a metal wall panel's kit leaves unnamed where the building needs it.
 
 An unnamed part is drawn and billed nowhere (decision #214), so it is reported here, once a
-material, as is a part the trim catalog does not hold. A kit naming no door trim keeps its
-doors off the kit and is not reported.
+material, as is a part the trim catalog does not hold. A door's head and jamb are advice: a
+door may be flashed and cased off the kit.
 """
 
 from __future__ import annotations
@@ -10,7 +10,7 @@ from __future__ import annotations
 from collections import defaultdict
 
 from typehaus.checks.integrity.cladding_trim_runs import metal_wall_openings
-from typehaus.findings import unknown
+from typehaus.findings import recommendation, unknown
 from typehaus.library.trim.catalog import PROFILES, kit_part, soffit_receiver
 from typehaus.model.cladding_trim import METAL_PANEL_FINISHES, TrimCondition
 from typehaus.resolve.cladding_trim.openings import SMALL_PENETRATION_M
@@ -73,6 +73,27 @@ def kit_gaps(model, check_id: str) -> list:
                 check_id, f"{ref}'s trim_kit names no part for "
                 f"{', '.join(c.value for c in lacks)}, so none is drawn or billed; name each "
                 f"one, or take a library kit ({_LIBRARY_KITS})", tuple(walls)))
+    return findings
+
+
+def door_kit_gaps(model, check_id: str) -> list:
+    """One recommendation for each panel whose kit leaves a door's head or jamb unnamed."""
+    kits = {m.tag: m.trim_kit for m in model.plan.library.materials
+            if m.finish in METAL_PANEL_FINISHES}
+    doors = defaultdict(set)
+    for opening, wall in metal_wall_openings(model, ("door",)):
+        for ref in {layer.material_ref for layer in wall.layers
+                    if layer.function == "cladding" and layer.material_ref in kits}:
+            doors[ref].add(opening.tag)
+    findings = []
+    for ref, tags in sorted(doors.items()):
+        lacks = [c.value for c in (TrimCondition.DOOR_HEAD, TrimCondition.DOOR_JAMB)
+                 if not kits[ref].get(c)]
+        if lacks:
+            findings.append(recommendation(
+                check_id, f"{ref}'s trim_kit names no part for {', '.join(lacks)}, so the "
+                "panel's edge at a door is drawn and billed bare", tuple(sorted(tags)),
+                fix="name each one in the kit, or order that trim with the door"))
     return findings
 
 
