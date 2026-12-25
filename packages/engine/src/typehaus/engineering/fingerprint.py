@@ -51,7 +51,7 @@ class Freshness(Enum):
     #:
     #: ** THIS EXISTS BECAUSE A PIN OVER A ``NO_CALC`` ITEM READ ``FRESH``. ** The three
     #: presentation layers each refused to *mint* such a digest (``cli/cmd_engineering``,
-    #: ``takeoff/calc_sheet``, the IFC Pset) but ``EngineeringRegister.freshness`` had no
+    #: ``handover/calc_sheet``, the IFC Pset) but ``EngineeringRegister.freshness`` had no
     #: ``Status`` test at all, so a digest arrived at any other way — pasted, carried over
     #: from a version where the kind DID compute, or minted by a caller of ``fingerprint()``
     #: directly — matched the same empty hash and came back fresh. A refusal that lives only
@@ -83,7 +83,7 @@ SETTLED = frozenset({Freshness.FRESH, Freshness.ACCEPTED})
 def pinnable(record: EngineeringRecord) -> bool:
     """Whether a fingerprint over this record means anything.
 
-    One predicate, three readers: ``cli/cmd_engineering``, ``takeoff/calc_sheet`` and the
+    One predicate, three readers: ``cli/cmd_engineering``, ``handover/calc_sheet`` and the
     IFC Pset each decided this for themselves, and one of them read ``record.inputs`` while
     the others read ``record.status`` — which is the same answer today and need not stay so.
     ``EngineeringRegister.freshness`` reads it too, which is the hole this closed.

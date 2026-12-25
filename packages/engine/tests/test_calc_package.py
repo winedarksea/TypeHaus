@@ -31,9 +31,9 @@ from typehaus.engineering.fingerprint import fingerprint
 from typehaus.engineering.item import Status
 from typehaus.engineering.registry import oracles_for
 from typehaus.findings import Result
-from typehaus.takeoff.calc_family import CONVENTIONS_FILE, appendix_filename, family_filename
-from typehaus.takeoff.calc_package import PackageInputs, calc_package
-from typehaus.takeoff.calc_sheet import UNPINNED_TEXT, is_member_sheet, sheet_filename
+from typehaus.handover.calc_family import CONVENTIONS_FILE, appendix_filename, family_filename
+from typehaus.handover.calc_package import PackageInputs, calc_package
+from typehaus.handover.calc_sheet import UNPINNED_TEXT, is_member_sheet, sheet_filename
 
 #: Every section a finished sheet carries, in order. A sheet missing one of these is not a
 #: calculation sheet — it is a table with a title.
@@ -510,7 +510,7 @@ def test_collapsing_an_assumption_drops_nothing(package, catlin_engineering):
     reconstructed from its template and its values, the page is a summary rather than the
     record, and no reviewer could disagree with it usefully.
     """
-    from typehaus.takeoff.calc_collapse import collapse, expand
+    from typehaus.handover.calc_collapse import collapse, expand
 
     ctx, item_ids, _ = catlin_engineering
     by_kind: dict[str, list[tuple[str, str]]] = {}
@@ -556,7 +556,7 @@ pytestmark = pytest.mark.slow
 
 def test_every_citation_has_a_collapsed_family_reference(catlin_engineering):
     """Review E-11: near-duplicate citations collapse to one R-number, and none is lost."""
-    from typehaus.takeoff.calc_family import families, ref_index
+    from typehaus.handover.calc_family import families, ref_index
 
     ctx, item_ids, _ = catlin_engineering
     for kind, records in families([ctx.engineering[i] for i in item_ids]).items():

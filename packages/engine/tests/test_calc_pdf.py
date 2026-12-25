@@ -11,8 +11,8 @@ from __future__ import annotations
 import pytest
 
 
-from typehaus.takeoff.calc_markdown import Bullets, Code, Heading, Table_, inline, parse
-from typehaus.takeoff.calc_pdf import (
+from typehaus.handover.calc_markdown import Bullets, Code, Heading, Table_, inline, parse
+from typehaus.handover.calc_pdf import (
     APPENDIX_PREFIX,
     ITEM_PREFIX,
     SECTIONS,
@@ -22,7 +22,7 @@ from typehaus.takeoff.calc_pdf import (
     pdf_sources,
     sheet_order,
 )
-from typehaus.takeoff.calc_pdf_layout import MARGIN_L, MARGIN_R, PAGE, WIDE_MARGIN_R
+from typehaus.handover.calc_pdf_layout import MARGIN_L, MARGIN_R, PAGE, WIDE_MARGIN_R
 
 FILES = {
     "README.md": "# repo navigation, not package content\n",
@@ -156,7 +156,7 @@ def test_the_right_margin_is_wide_enough_to_check_arithmetic_in():
 
 def test_the_catlin_package_renders(catlin_model_ro, tmp_path):
     """End to end on the real package, and it must stay honest."""
-    from typehaus.takeoff.calc_pdf import write_calc_pdf
+    from typehaus.handover.calc_pdf import write_calc_pdf
 
     out = tmp_path / "calcs.pdf"
     write_calc_pdf(FILES, out, PdfInputs(house="H", generated="2026-09-06",
@@ -172,7 +172,7 @@ def test_the_pdf_is_byte_deterministic(tmp_path):
     determinism test excluded. ``rl_config.invariant`` fixes the producer, the dates and the
     document id; this is what says it stayed fixed.
     """
-    from typehaus.takeoff.calc_pdf import write_calc_pdf
+    from typehaus.handover.calc_pdf import write_calc_pdf
 
     inputs = PdfInputs(house="H", generated="2026-09-06", engine_version="0.1",
                        content_hash="abc123")
@@ -199,7 +199,7 @@ def test_the_index_lists_every_section_and_is_never_cut_off():
 def test_a_long_package_does_not_lose_index_rows(tmp_path):
     """The failure mode is only visible at scale, so it is provoked rather than waited for:
     forty item sheets, and every one of them has to reach the index."""
-    from typehaus.takeoff.calc_pdf import write_calc_pdf
+    from typehaus.handover.calc_pdf import write_calc_pdf
 
     files = dict(FILES)
     for i in range(40):
@@ -229,7 +229,7 @@ def test_every_front_matter_file_has_a_prefix():
     series with a misleading number. The two lists are pinned together here."""
     import inspect
 
-    from typehaus.takeoff.calc_package import calc_package
+    from typehaus.handover.calc_package import calc_package
 
     # Read the front-matter names out of ``calc_package``'s own dict literal rather than
     # restating them: a file added there and not here would land in the ITEM series with a
@@ -238,7 +238,7 @@ def test_every_front_matter_file_has_a_prefix():
     emitted = {name for name in source.split('"') if name.endswith(".md")}
     # ``06-conventions.md`` is named by ``calc_family.CONVENTIONS_FILE``, where the prose it
     # holds lives; the two constants are pinned together instead.
-    from typehaus.takeoff.calc_family import CONVENTIONS_FILE
+    from typehaus.handover.calc_family import CONVENTIONS_FILE
 
     known = {name for name, _, _ in SECTIONS} | {"README.md"}
     assert emitted | {CONVENTIONS_FILE} == known, (
@@ -279,8 +279,8 @@ def test_the_measure_is_wide_enough_to_read_and_narrow_enough_to_check_beside():
 
 def _measured(files, inputs=None):
     """Every flowable in the story, wrapped at the real frame width it will be laid in."""
-    from typehaus.takeoff.calc_pdf import _Layout, _story, index_rows, paginate
-    from typehaus.takeoff.calc_pdf_layout import MARGIN_L, _styles
+    from typehaus.handover.calc_pdf import _Layout, _story, index_rows, paginate
+    from typehaus.handover.calc_pdf_layout import MARGIN_L, _styles
 
     inputs = inputs or _INPUTS
     width = (PAGE[0] - MARGIN_L - MARGIN_R) * 72
@@ -323,7 +323,7 @@ def test_a_table_too_wide_for_the_frame_is_squeezed_rather_than_overhanging():
 def test_the_real_catlin_package_never_overhangs_the_frame(catlin_ctx):
     """The fixture tables are short; catlin's citations are 400 characters and real."""
     from typehaus.checks import evaluate_permit_checklist, run_checks
-    from typehaus.takeoff.calc_package import PackageInputs, calc_package
+    from typehaus.handover.calc_package import PackageInputs, calc_package
 
     report = run_checks(catlin_ctx)
     named = {f.engineering_item for f in report.findings if f.engineering_item}
@@ -351,7 +351,7 @@ def test_an_overflowing_table_takes_it_out_of_the_wide_columns_only():
     that needed 18 points lost the same share as a prose column with 200 to spare — and
     only the narrow columns were narrow enough to break.
     """
-    from typehaus.takeoff.calc_pdf_layout import _water_fill
+    from typehaus.handover.calc_pdf_layout import _water_fill
 
     # One column wants far more than its share; the rest are small and must not move.
     widths = [10.0, 12.0, 8.0, 400.0]
@@ -369,8 +369,8 @@ def test_a_narrow_header_keeps_its_own_word_in_a_crowded_table():
     """Asserted through the real table builder, which is where the defect actually lived."""
     from reportlab.pdfbase.pdfmetrics import stringWidth
 
-    from typehaus.takeoff.calc_markdown import parse
-    from typehaus.takeoff.calc_pdf_layout import MARGIN_L, _styles, _table
+    from typehaus.handover.calc_markdown import parse
+    from typehaus.handover.calc_pdf_layout import MARGIN_L, _styles, _table
 
     header = "| Item | Elements | Local | Governing | d/c | Seal | Independently checked |"
     rule = "|" + "---|" * 7
@@ -451,7 +451,7 @@ def test_the_index_and_the_item_tags_are_internal_links():
 def test_the_pdf_carries_real_link_annotations(tmp_path):
     """The story is not the file: reportlab only writes a /Link annotation for a
     destination it resolved, so the bytes are what says the links work."""
-    from typehaus.takeoff.calc_pdf import write_calc_pdf
+    from typehaus.handover.calc_pdf import write_calc_pdf
 
     out = write_calc_pdf(APPENDIX_FILES, tmp_path / "linked.pdf", _INPUTS)
     assert out.read_bytes().count(b"/Link") >= 5
@@ -470,7 +470,7 @@ def test_no_boilerplate_line_is_printed_twice(catlin_ctx):
     import re
 
     from typehaus.checks import evaluate_permit_checklist, run_checks
-    from typehaus.takeoff.calc_package import PackageInputs, calc_package
+    from typehaus.handover.calc_package import PackageInputs, calc_package
 
     report = run_checks(catlin_ctx)
     named = {f.engineering_item for f in report.findings if f.engineering_item}
@@ -519,7 +519,7 @@ def test_the_package_stays_inside_its_page_budget(catlin_ctx):
     E-02), printed once per template; the ceiling rose with it.
     """
     from typehaus.checks import evaluate_permit_checklist, run_checks
-    from typehaus.takeoff.calc_package import PackageInputs, calc_package
+    from typehaus.handover.calc_package import PackageInputs, calc_package
 
     report = run_checks(catlin_ctx)
     named = {f.engineering_item for f in report.findings if f.engineering_item}
@@ -549,7 +549,7 @@ def test_the_cli_offers_the_appendix_flag_on_both_deliverables():
 def test_the_pdf_with_the_appendix_is_byte_deterministic_too(tmp_path):
     """The link labels ("X-3") are read off a previous pass, so the fixed-point loop is a
     second thing that has to settle — and the handoff manifest rests on it settling."""
-    from typehaus.takeoff.calc_pdf import write_calc_pdf
+    from typehaus.handover.calc_pdf import write_calc_pdf
 
     inputs = PdfInputs(house="H", generated="2026-09-22", engine_version="0.1",
                        content_hash="abc123", include_appendix=True)

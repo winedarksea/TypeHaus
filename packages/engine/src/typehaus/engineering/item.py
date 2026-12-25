@@ -31,7 +31,7 @@ def num(value: float, sig: int = 4) -> str:
     """``value`` to at least ``sig`` significant figures, comma-grouped, never an exponent.
 
     Here, in the leaf, so a calc module can format the numbers in its own working the same
-    way the sheets format everything else (``takeoff/calc_numfmt`` re-exports it).
+    way the sheets format everything else (``handover/calc_numfmt`` re-exports it).
     """
     if not math.isfinite(value):
         return str(value)

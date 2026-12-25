@@ -127,7 +127,7 @@ def bids(
     columns = (*BID_COLUMNS, *(PRICE_COLUMNS if priced else ()))
 
     if all_trades:
-        from typehaus.takeoff.handoff import write_manifest
+        from typehaus.handover.handoff import write_manifest
 
         out.mkdir(parents=True, exist_ok=True)
         files: list[str] = []

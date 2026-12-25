@@ -66,9 +66,9 @@ def handoff(
     from typehaus._meta import engine_version
     from typehaus.cli.engineering_load import load_engineering
     from typehaus.engineering.scaffold import SealDefaults, scaffold_external, scaffold_register
-    from typehaus.takeoff.calc_package import PackageInputs, calc_package
-    from typehaus.takeoff.calc_summary import read_previous
-    from typehaus.takeoff.handoff import (
+    from typehaus.handover.calc_package import PackageInputs, calc_package
+    from typehaus.handover.calc_summary import read_previous
+    from typehaus.handover.handoff import (
         cited_notes,
         pe_readme,
         sha256_file,
@@ -113,7 +113,7 @@ def handoff(
         written.append(_write_text(root / "calcs" / relative, text, root))
 
     if pdf:
-        from typehaus.takeoff.calc_pdf import PdfInputs, write_calc_pdf
+        from typehaus.handover.calc_pdf import PdfInputs, write_calc_pdf
 
         write_calc_pdf(files, root / "calcs.pdf", PdfInputs(
             house=load.ctx.model.plan.project.name or directory.name,
@@ -145,7 +145,7 @@ def handoff(
     sheet_ids: list[str] = []
     key_ids: list[str] = []
     if drawings:
-        from typehaus.takeoff.handoff_drawings import write_key_plan, write_structural_sheets
+        from typehaus.handover.handoff_drawings import write_key_plan, write_structural_sheets
 
         sheet_ids = write_structural_sheets(
             load.ctx.model, load.ctx.preferences, load.ctx.profile, directory, load.report,
@@ -155,7 +155,7 @@ def handoff(
         written.append("drawings/key_plan.pdf")
 
     # --- the owner's review evidence, byte for byte --------------------------------------
-    from typehaus.takeoff.handoff_drawings import evidence_files
+    from typehaus.handover.handoff_drawings import evidence_files
 
     evidence = evidence_files(directory)
     for relative, source in evidence:

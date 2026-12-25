@@ -242,7 +242,7 @@ def test_a_pin_over_a_no_calc_item_is_unpinnable_and_never_fresh(tmp_path) -> No
     ``fingerprint()`` directly, which nothing stops — came back ``FRESH``. A seal reporting
     itself current against a calculation that does not exist.
 
-    The three presentation layers (``cli/cmd_engineering``, ``takeoff/calc_sheet``, the IFC
+    The three presentation layers (``cli/cmd_engineering``, ``handover/calc_sheet``, the IFC
     Pset) each refused to MINT such a digest, and none of them could refuse one already in
     the file. The refusal is ``Freshness.UNPINNABLE`` now and lives on the enum, where the
     permit gate reads it too.

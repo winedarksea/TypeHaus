@@ -1,6 +1,6 @@
 """Markdown -> Platypus flowables. The one place this repo parses its own calc markdown.
 
-Kept apart from :mod:`typehaus.takeoff.calc_pdf` because the two answer different questions:
+Kept apart from :mod:`typehaus.handover.calc_pdf` because the two answer different questions:
 this one is "what is on the page", that one is "where does the page go and what is stamped
 around it". Splitting them is also what makes the parser testable without building a PDF.
 
@@ -10,7 +10,7 @@ printed a table's pipes literally, truncated every line at ``COLUMNS + 24`` char
 the overflow was dropped silently), and had no notion of a paragraph. The restriction was
 not matplotlib's text engine so much as the absence of any layout model at all.
 
-The dialect is deliberately narrow — exactly what ``takeoff/markdown.py`` emits: ATX
+The dialect is deliberately narrow — exactly what ``emit/md_writer.py`` emits: ATX
 headings, paragraphs, ``-`` bullets, pipe tables with a separator row, fenced code, ``---``
 rules, and ``**bold**`` / ``` `code` ``` inline. Anything else passes through as text
 rather than being guessed at.
@@ -31,7 +31,7 @@ _BULLET = re.compile(r"^(\s*)[-*•]\s+(.*)$")
 _TABLE_SEP = re.compile(r"^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$")
 _BOLD = re.compile(r"\*\*(.+?)\*\*")
 _CODE = re.compile(r"`([^`]+)`")
-#: ``_like this_`` — ``takeoff/markdown.py``'s italic, used for the "nothing is missing"
+#: ``_like this_`` — ``emit/md_writer.py``'s italic, used for the "nothing is missing"
 #: line on every complete sheet. Underscore-delimited only, and bounded by non-word
 #: characters, because a bare ``*`` is a bullet and ``snake_case_names`` are everywhere in
 #: a calc sheet: matching those would italicise half of every element tag.

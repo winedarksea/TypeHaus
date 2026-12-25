@@ -21,9 +21,9 @@ from typehaus.emit.md_writer import bullets, callout, document, heading, kv_bloc
 from typehaus.engineering.fingerprint import Freshness, fingerprint
 from typehaus.engineering.item import EngineeringRecord, Scope, Status, sheet_spec
 from typehaus.engineering.register import EngineeringRegister, Signoff
-from typehaus.takeoff.calc_labels import label, unit_text, value_text
-from typehaus.takeoff.calc_numfmt import num, ratio_text
-from typehaus.takeoff.calc_summary import STATE_NAME
+from typehaus.handover.calc_labels import label, unit_text, value_text
+from typehaus.handover.calc_numfmt import num, ratio_text
+from typehaus.handover.calc_summary import STATE_NAME
 
 __all__ = ["SCOPE_LABEL", "SEAL_LABEL", "STATE_NAME", "STATUS_LABEL", "UNPINNED_TEXT",
            "is_member_sheet", "render_sheet", "sheet_filename"]

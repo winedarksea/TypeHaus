@@ -145,6 +145,10 @@ _UPSTREAM = {
                   "routing", "engineering"),
                  "only cli/ and server/ may import typehaus.schedule — a readiness state "
                  "is not a fact about the building"),
+    "handover": (("checks", "resolve", "takeoff", "emit", "source", "model",
+                  "engineering"),
+                 "only cli/ and server/ may import typehaus.handover — it prints what the "
+                 "packages below it computed"),
 }
 
 

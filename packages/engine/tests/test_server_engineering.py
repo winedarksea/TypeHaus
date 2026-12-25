@@ -67,7 +67,7 @@ def test_a_revision_change_during_calculation_does_not_mix_snapshots(client, mon
         state.model = None
         assert ctx.model is original
         return {"revision": revision, "files": {}, "families": []}
-    monkeypatch.setattr("typehaus.takeoff.calculation_report.calculation_report", calculate)
+    monkeypatch.setattr("typehaus.handover.calculation_report.calculation_report", calculate)
     assert http.get("/reports/engineering").json()["revision"] == "r1"
 
 
@@ -89,7 +89,7 @@ def test_cached_package_refreshes_with_preferences_and_signoffs(client, monkeypa
         calls.append(ctx)
         return {"revision": revision, "files": {}, "families": []}
 
-    monkeypatch.setattr("typehaus.takeoff.calculation_report.calculation_report", calculate)
+    monkeypatch.setattr("typehaus.handover.calculation_report.calculation_report", calculate)
     assert http.get("/reports/engineering").status_code == 200
     assert http.get("/reports/engineering").status_code == 200
     assert len(calls) == 1

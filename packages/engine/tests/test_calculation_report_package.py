@@ -5,8 +5,8 @@ import pytest
 from typehaus._meta import engine_version
 from typehaus.checks import evaluate_permit_checklist
 from typehaus.engineering.discovery import engineering_item_ids
-from typehaus.takeoff.calc_package import PackageInputs, calc_package
-from typehaus.takeoff.calculation_report import calculation_report
+from typehaus.handover.calc_package import PackageInputs, calc_package
+from typehaus.handover.calculation_report import calculation_report
 
 # Measured at ~33 s for the full report plus both package renders; quick states live separately.
 pytestmark = pytest.mark.slow
@@ -17,7 +17,7 @@ def test_report_is_the_same_package_and_lists_every_page(
 ):
     context = catlin_ctx
     report = catlin_check_report()
-    monkeypatch.setattr("typehaus.takeoff.calculation_report.run_checks", lambda ctx: report)
+    monkeypatch.setattr("typehaus.handover.calculation_report.run_checks", lambda ctx: report)
     actual = calculation_report(context, "live-revision", "catlin", generated="2026-10-05")
     expected = calc_package(PackageInputs(
         house="catlin", model=context.model,

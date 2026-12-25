@@ -213,7 +213,7 @@ check that the member's own supplier has not already answered the question.
 
 ## The PDF
 
-`haus calcs --pdf` flattens the same sheets through `takeoff/calc_pdf.py` (page furniture in
+`haus calcs --pdf` flattens the same sheets through `handover/calc_pdf.py` (page furniture in
 `calc_pdf_layout.py`) and writes `out/calcs.pdf`: a cover, then the markdown paginated at a
 fixed measure, page-anchored so a reviewer's note on page 14 stays on page 14. The cover's
 index and every item tag in the register are **internal links**, and a file named in a code
@@ -240,7 +240,7 @@ run did not produce, which is how the folder stays a statement about the current
 sheet for an item the house no longer has reads as a calculation somebody did.
 
 `haus calcs --item` writes one sheet plus the front matter and prunes nothing — "absent
-now" there means "not asked for". The helpers are in `takeoff/handoff.py`, shared with
+now" there means "not asked for". The helpers are in `handover/handoff.py`, shared with
 `haus handoff`.
 
 The permit set keeps its engineering register, on S-603 or with the connection hardware on
