@@ -55,6 +55,7 @@ from typehaus.resolve.platform import (
     extend_walls_to_foundation,
     extend_walls_to_platform,
 )
+from typehaus.resolve.railings.column_ends import trim_column_ends
 from typehaus.resolve.roof_edge import resolve_roof_edges
 from typehaus.resolve.roof_geometry import apply_to_roof_wall_tops, apply_truss_heel_lift
 from typehaus.resolve.roof_intersection import apply_roof_planes
@@ -82,10 +83,8 @@ def _resolve_walls(plan: PlanModel, model: ResolvedModel, findings: list[Finding
     its openings, before any framing. The build and the drag preview both run this one list."""
     _stage = partial(_timed, model)
     with _stage("layout_lines"):
-        # Before anything is resolved, and derived from the authored plan alone: a wall's
-        # line is what resolves its LINE_BASE/LINE_TOP bands and phases its stud module, so
-        # it has to exist before ``resolve_storey_walls`` runs rather than twelve stages
-        # later beside ``stack_edges`` (→ resolve/layout_lines.py).
+        # First, off the authored plan alone: a wall's line resolves its LINE_BASE/LINE_TOP
+        # bands and phases its stud module (→ resolve/layout_lines.py).
         model.layout_lines = resolve_layout_lines(plan)
         lines_for_wall = lines_by_wall(model.layout_lines)
 
@@ -138,6 +137,7 @@ def _resolve_walls(plan: PlanModel, model: ResolvedModel, findings: list[Finding
 
 def resolve(plan: PlanModel) -> tuple[ResolvedModel, list[Finding]]:
     """Resolve a validated plan into the IR. Returns (model, resolve-time findings)."""
+    plan = trim_column_ends(plan)
     model = ResolvedModel(plan=plan)
     findings: list[Finding] = [*duplicate_standard_findings(plan), *named_ref_findings(plan)]
 

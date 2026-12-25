@@ -236,3 +236,23 @@ def test_a_guard_ending_on_another_guards_post_draws_none_there():
     assert "POST1" in _tags(model, "RL-C")
     assert [f.check_id for f in model.railing_findings] == [
         "geometry.railing_shared_post_missing"]
+
+
+def test_a_guard_drawn_to_a_columns_centre_stops_on_its_near_face():
+    from test_roof_eave_blocking import _plan
+
+    from typehaus.model import Post
+    from typehaus.resolve import resolve
+
+    column = Post(uid="PT00000001", tag="PT", position=pt(ft(10), ft(-5)), size="6x6",
+                  height=ft(8))
+    path = (pt(ft(4), ft(-5)), pt(ft(10), ft(-5)))
+    guards = [railing("RL-COL", path=path, mount="surface", end_post_ref="PT"),
+              railing("RL-OPEN", path=path, mount="surface")]
+    plan = _plan(eave_blocking=None)
+    model, _ = resolve(plan.with_elements(
+        "main", [*plan.storey_elements("main"), column, *guards]))
+    ends = {tag: [p.xy_m for p in model.plan.by_tag(tag).path] for tag in ("RL-COL", "RL-OPEN")}
+    assert ends["RL-OPEN"] == [p.xy_m for p in path]
+    assert ends["RL-COL"][0] == path[0].xy_m
+    assert ends["RL-COL"][1] == pytest.approx((ft(10).meters - inch(2.75).meters, ft(-5).meters))

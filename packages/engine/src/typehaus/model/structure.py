@@ -1029,7 +1029,7 @@ class Railing(Element):
     fascia_bracket_drop: Length | None = None
     # Tag of another railing whose post stands at this end: this one draws no post there and
     # its rails terminate on that one (one post, one base). Its end must be on that station.
-    # Or a structural ``Post``: the path ends on its face and a bracket per rail fixes there.
+    # Or a structural ``Post``: a path drawn into it is cut at its face; a bracket per rail there.
     start_post_ref: str | None = None
     end_post_ref: str | None = None
     # Neither preserves generic surface posts. One bearing for every station, or one per
