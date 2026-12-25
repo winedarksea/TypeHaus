@@ -3,6 +3,9 @@
 The oracle is ``houses/catlin/notes/catlin_truss_engineering.md`` §2 (h above the lowest
 ground) and §3 (the screw, read off ICC-ES ESR-1078 Tables 1A/2/3), hand-worked 2026-11-22.
 
+Rules are graded on ``_girt_house`` (the note's 32" x 24" crossing); numbers that depend on
+Catlin's height and walls are marked ``catlin``.
+
 Since 2026-11-22 the girt screw is a **published read**, not an engineering item
 (``girt_screw/W-A-N1`` is retired, owner decision 21). The ablations assert UNKNOWN, not a
 FAIL: a row that stops describing the wall is silent about it rather than damning, while a
@@ -11,9 +14,9 @@ measured shortfall (thread standing in the stack, demand past the row) is a FAIL
 
 from __future__ import annotations
 
-
 import pytest
-from _helpers import CATLIN
+from _girt_house import girt_house
+from _helpers import check_context
 
 from typehaus.findings import Result
 
@@ -61,43 +64,20 @@ def findings(catlin_ctx):
     return _girt(catlin_ctx)
 
 
-def _variant(tmp_path, edit):
-    """catlin with one edit to ``plan/assemblies/envelope_walls.py``, as a check context."""
-    from _helpers import copy_house
-
-    from typehaus.checks.run import build_context
-    from typehaus.source import load_plan
-
-    house = copy_house(CATLIN, tmp_path / "house")
-    source = house / "plan" / "assemblies" / "envelope_walls.py"
-    text = source.read_text()
-    source.write_text(edit(text))
-    loaded = load_plan(house)
-    assert loaded.plan is not None, [f.message for f in loaded.findings]
-    return build_context(loaded.plan, house)[0]
+_CACHE: dict = {}
 
 
-def _drifted(ctx, *, material_ref=None, **framing):
-    """``catlin_ctx`` with every block-standoff girt band's authored fields changed.
+def _box(**house):
+    """The check context of :func:`girt_house`, built once per edit."""
+    key = tuple(sorted(house.items()))
+    if key not in _CACHE:
+        _CACHE[key] = check_context(*girt_house(**house))
+    return _CACHE[key]
 
-    The check reads the screw off the plan's assembly, so the resolved walls can stay;
-    ``_variant`` below proves the whole path from source once.
-    """
-    import dataclasses
 
-    def edited(layer):
-        if layer.framing is None or layer.framing.standoff != "block":
-            return layer
-        return layer.model_copy(update={
-            "framing": layer.framing.model_copy(update=framing),
-            **({"material_ref": material_ref} if material_ref else {})})
-
-    library = ctx.plan.library
-    plan = ctx.plan.model_copy(update={"library": library.model_copy(update={
-        "assemblies": tuple(a.model_copy(update={"layers": tuple(map(edited, a.layers))})
-                            for a in library.assemblies)})})
-    assert plan.library.assemblies != library.assemblies, "no block-standoff girt band"
-    return dataclasses.replace(ctx, plan=plan)
+def _only(**house):
+    [finding] = _girt(_box(**house))
+    return finding
 
 
 # --- scope, and the retirement ------------------------------------------------------------
@@ -111,6 +91,7 @@ def _spf(findings):
     return _group(findings, "W-A-N1")          # attic: SPF studs
 
 
+@pytest.mark.catlin
 def test_the_spf_and_lsl_walls_are_two_reads(findings):
     """SPF studs read ESR-1078 Table 2; the main storey's LSL, outside §3.2, reads NDS 12.2.2.1
     at ESR-1387's equivalent SG (below). Neither is UNKNOWN, neither is an engineering item.
@@ -125,7 +106,26 @@ def test_the_spf_and_lsl_walls_are_two_reads(findings):
     assert len(spf.element_tags) == _SPF_WALLS and len(lsl.element_tags) == _LSL_WALLS
 
 
-def test_lsl_withdrawal_is_the_nds_equation_at_esr_1387s_edge_sg(findings):
+def test_an_spf_box_passes_on_the_reports_rows():
+    finding = _only()
+    assert finding.result is Result.PASS and finding.engineering_item is None
+    assert finding.element_tags == ("W-1", "W-2", "W-3", "W-4")
+    assert '32" x 24" crossing' in finding.message
+    assert f"= {_ORACLE['withdrawal_lb']:.0f} lb (d/c" in finding.message
+    assert f"= {_ORACLE['pull_through_lb']:.0f} lb (d/c" in finding.message
+    assert "D + 0.6W, ASCE 7-16 §2.4.1(5)" in finding.message
+    assert "Governing: head pull-through" in finding.message
+
+
+def test_an_lsl_stud_reads_the_nds_equation_instead():
+    finding = _only(stud="lsl")
+    assert finding.result is Result.PASS
+    assert "NDS 12.2.2.1" in finding.message and "installed in edge" in finding.message
+    assert f"= {_ORACLE['lsl_withdrawal_lb']:.0f} lb (d/c" in finding.message
+    assert "Table 2 withdrawal" not in finding.message
+
+
+def test_lsl_withdrawal_is_the_nds_equation_at_esr_1387s_edge_sg():
     """ESR-1387 Table 2: TimberStrand LSL nails and screws, withdrawal, installed in edge 0.42.
     NDS 12.2.2.1 W = 2850 G^2 D = 2850 x 0.42^2 x 0.189 = 95.02 lb/in; x 1.5" x C_D 1.6 = 228.05."""
     from typehaus.checks.structural import girt_fastening_table as table
@@ -133,6 +133,10 @@ def test_lsl_withdrawal_is_the_nds_equation_at_esr_1387s_edge_sg(findings):
     assert table.LSL_WITHDRAWAL_EDGE_SG == 0.42
     assert table.nds_wood_screw_withdrawal_per_in(0.42, 0.189) == pytest.approx(
         _ORACLE["nds_w_per_in"], abs=0.01)
+
+
+@pytest.mark.catlin
+def test_the_lsl_walls_reproduce_the_note(findings):
     text = _group(findings, "W-M-S1").message
     assert "NDS 12.2.2.1" in text and "ESR-1387" in text and "installed in edge" in text
     wd = f"= {_ORACLE['lsl_withdrawal_lb']:.0f} lb (d/c {_ORACLE['lsl_withdrawal_ratio']:.3f})"
@@ -143,28 +147,29 @@ def test_lsl_withdrawal_is_the_nds_equation_at_esr_1387s_edge_sg(findings):
     assert "Governing: head pull-through" in text
 
 
-def test_another_engineered_wood_has_no_published_route_and_is_unknown(catlin_ctx):
+def test_another_engineered_wood_has_no_published_route_and_is_unknown():
     """LVL and PSL are not in ESR-1078 §3.2 and nothing here reads them: refused, not passed."""
     import dataclasses
 
     from typehaus.checks.structural.girt_fastening import _crossings, _drift
 
-    crossing = next(c for c in _crossings(catlin_ctx) if c.stud_material == "lsl")
+    crossing = _crossings(_box(stud="lsl"))[0]
     for tag in ("lvl", "psl"):
         reason = _drift(dataclasses.replace(crossing, stud_material=tag), 1.5)
         assert reason is not None and "engineered wood product" in reason and "§3.2" in reason
     assert _drift(crossing, 1.5) is None
 
 
-def test_the_item_left_the_register(catlin_ctx):
+def test_the_item_left_the_register():
     from typehaus.engineering import registered_kinds
 
     assert "girt_screw" not in registered_kinds()
-    assert not any(item.startswith("girt_screw/") for item in catlin_ctx.engineering)
+    assert not any(item.startswith("girt_screw/") for item in _box().engineering)
 
 
 # --- the demand, against the note ---------------------------------------------------------
 
+@pytest.mark.catlin
 def test_the_demand_is_the_panels_suction_times_continuity(catlin_model_ro):
     from typehaus import wind
     from typehaus.checks.structural import girt_fastening_table as table
@@ -187,7 +192,7 @@ def test_the_demand_is_the_panels_suction_times_continuity(catlin_model_ro):
     assert abs(table.PANEL_CONTINUITY - 8 / 7) < 1e-12
 
 
-def test_gravity_pries_the_screw(catlin_model_ro):
+def test_gravity_pries_the_screw():
     """§3.5a by hand: 11.237 lb hung off the sheathing, 64.21 in-lb over 1.75" = 36.69 lb."""
     from typehaus.checks.structural import girt_fastening_table as table
 
@@ -212,6 +217,7 @@ def test_nds_12_4_1_combines_lateral_and_withdrawal():
     assert table.combined_allowable_lb(408.0, 201.6, 0.0) == pytest.approx(201.6)
 
 
+@pytest.mark.catlin
 def test_the_finding_prints_the_combination_and_the_ratios(findings):
     text = _spf(findings).message
     assert f"{_ORACLE['tension_lb']:.1f} lb of screw tension" in text
@@ -240,7 +246,7 @@ def test_thread_bookkeeping_matches_the_note():
     assert table.plain_shank_in(8.0, 3.0) < 6.0
 
 
-def test_the_rows_are_the_reports(findings):
+def test_the_rows_are_the_reports():
     from typehaus.checks.structural import girt_fastening_table as table
 
     assert table.row_at(table.WITHDRAWAL_LB_PER_IN, 0.42) == 170.0
@@ -258,62 +264,48 @@ def test_the_rows_are_the_reports(findings):
 
 # --- the refusals ---------------------------------------------------------------------------
 
-def _all_unknown(ctx, fragment):
-    """The edit reaches every EXT_2X6 wall, so the SPF group (W-A-N1) is among the findings
-    that name the drift; the plant room's own band (``interior_wet.py``) still reads."""
-    out = _girt(ctx)
-    bad = [f for f in out if f.result is Result.UNKNOWN and fragment in f.message]
-    assert bad, [f.message for f in out]
-    assert any("W-A-N1" in f.element_tags for f in bad)
-
-
-def test_a_screw_whose_thread_stands_in_the_stack_fails(catlin_ctx):
+def test_a_screw_whose_thread_stands_in_the_stack_fails():
     """The SDWS's own 3" thread: 5" of plain shank against a 6" stack, 1" of thread in it.
 
     A measured fact about the building, graded before the report rows are compared.
     """
-    ctx = _drifted(catlin_ctx, standoff_fastener_thread_in=3.0)
-    bad = [f for f in _girt(ctx) if f.result is Result.FAIL]
-    assert bad and "1\" of thread stands inside it" in bad[0].message
+    finding = _only(standoff_fastener_thread_in=3.0)
+    assert finding.result is Result.FAIL and "1\" of thread stands inside it" in finding.message
 
 
-@pytest.mark.parametrize(("drift", "said"), [
+@pytest.mark.parametrize(("house", "said"), [
     ({"standoff_fastener_pull_through_lb": 260.0}, "exceeds Table 3's 200"),
     ({"standoff_fastener_withdrawal_lb_per_in": 220.0}, "exceeds Table 2's 170"),
     # Table 3 at SG 0.42 is 110 lb; the authored 200 is the SG 0.55 row.
-    ({"material_ref": "spf"}, "exceeds Table 3's 110"),
+    ({"girt": "spf"}, "exceeds Table 3's 110"),
     ({"standoff_fastener_part": "HLGM8"}, "not a TimberLOK"),
     ({"standoff_fastener_source": "IAPMO UES ER-192"}, "does not name ICC-ES ESR-1078"),
 ], ids=["pull-through", "withdrawal", "girt-in-spf", "another-part", "another-report"])
-def test_a_row_that_no_longer_describes_the_wall_is_unknown(catlin_ctx, drift, said):
-    _all_unknown(_drifted(catlin_ctx, **drift), said)
+def test_a_row_that_no_longer_describes_the_wall_is_unknown(house, said):
+    finding = _only(**house)
+    assert finding.result is Result.UNKNOWN and said in finding.message, finding.message
 
 
-def test_a_shorter_timberlok_cannot_clamp_the_stack(catlin_ctx):
+def test_a_shorter_timberlok_cannot_clamp_the_stack():
     """TLOK06 is a real TimberLOK (Table 1A) but 6" less its 2" thread is 4" of shank against
     a 6" stack: 2" of thread stands in it. A fact, so FAIL, whatever the rows say."""
-    ctx = _drifted(catlin_ctx, standoff_fastener_part="TLOK06", standoff_fastener_length_in=6.0)
-    bad = [f for f in _girt(ctx) if f.result is Result.FAIL]
-    assert bad and "jacks the girt off the block" in bad[0].message
+    finding = _only(standoff_fastener_part="TLOK06", standoff_fastener_length_in=6.0)
+    assert finding.result is Result.FAIL and "jacks the girt off the block" in finding.message
 
 
-def test_a_girt_band_with_no_screw_authored_is_unknown_and_names_every_field(catlin_ctx):
+def test_a_girt_band_with_no_screw_authored_is_unknown_and_names_every_field():
     from typehaus.model import FramingSpec
 
     bare = {name: field.get_default() for name, field in FramingSpec.model_fields.items()
             if name.startswith("standoff_fastener")}
-    out = _girt(_drifted(catlin_ctx, **bare))
-    assert out[0].result is Result.UNKNOWN
-    assert "standoff_fastener_withdrawal_lb_per_in" in out[0].message
+    finding = _only(**bare)
+    assert finding.result is Result.UNKNOWN
+    assert "standoff_fastener_withdrawal_lb_per_in" in finding.message
 
 
-@pytest.mark.slow
-def test_a_wider_course_fails_from_the_source(tmp_path):
+def test_a_wider_course_fails():
     """Demand is computed each run: widen the course to 48" and pull-through is past 200 lb."""
-    def edit(text: str) -> str:
-        old = 'spacing=inch(24), layout_origin="line"'
-        assert old in text
-        return text.replace(old, 'spacing=inch(48), layout_origin="line"', 1)
+    from typehaus.model import inch
 
-    bad = [f for f in _girt(_variant(tmp_path, edit)) if f.result is Result.FAIL]
-    assert bad and "past its published row" in bad[0].message
+    finding = _only(spacing=inch(48))
+    assert finding.result is Result.FAIL and "past its published row" in finding.message
