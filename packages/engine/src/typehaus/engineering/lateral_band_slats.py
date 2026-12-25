@@ -27,6 +27,7 @@ from typing import Any
 from typehaus.engineering import lateral_band_working as BW
 from typehaus.engineering.canopy_service import WET_CM
 from typehaus.engineering.item import LimitState, Quantity
+from typehaus.engineering.nds import column_stability
 from typehaus.engineering.wood_roof_post import EMIN_WET_PSI, FC_WET_PSI
 
 _M_PER_FT = 0.3048
@@ -243,10 +244,7 @@ def _slat_buckling(el, lay, p, states, missing, sb) -> None:
     d_in, b_in = section.width_m * _IN_PER_M, section.depth_m * _IN_PER_M
     length_in = max(s.length for s in lay.slats if s.braced) * _IN_PER_M
     fc_star = fc_psi * fc_cm * CD_WIND
-    fce = 0.822 * emin_psi * emin_cm / (length_in / d_in) ** 2
-    ratio = fce / fc_star
-    term = (1.0 + ratio) / 1.6
-    cp = term - math.sqrt(term ** 2 - ratio / 0.8)
+    fce, cp = column_stability(length_in, d_in, fc_star, emin_psi * emin_cm)
     states.append(LimitState(
         f"{el.tag} slat buckling", p, fc_star * cp * d_in * b_in, "lb",
         f"NDS §3.7, the longest braced slat {length_in:.2f}\" about its {d_in:g}\" face, l/d "

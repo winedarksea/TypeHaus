@@ -29,7 +29,7 @@ from typehaus.engineering.item import (
     Status,
     item_id,
 )
-from typehaus.engineering.nds import structural_stock
+from typehaus.engineering.nds import column_stability, structural_stock
 from typehaus.engineering.registry import EngineeringContext, calc, keys, oracled_by
 from typehaus.loads import DERIVED_AT_GROUND_SNOW_PSF, ROOF_DEAD_PSF, ROOF_SNOW_PSF
 
@@ -49,7 +49,6 @@ TIMBER_DRY = {
 #: Table 4D's size class: 5" x 5" nominal and larger (4.5" dressed).
 MIN_TIMBER_IN = 4.5
 CD_SNOW = 1.15
-SAWN_C = 0.8
 SLENDERNESS_LIMIT = 50.0
 _FT = 0.3048
 _IN = 0.0254
@@ -62,16 +61,6 @@ def ridge_tributary_ft(roof: Any) -> float:
     axis = 1 if roof.ridge_direction == "x" else 0
     values = [p[axis] for p in roof.footprint]
     return (max(values) - min(values)) / 2.0 / _FT
-
-
-def column_stability(length_in: float, least_in: float, fc_star_psi: float,
-                     emin_psi: float) -> tuple[float, float]:
-    """NDS §3.7.1.5: ``(F_cE, C_P)``, K_e = 1.0 pinned head and foot."""
-    fce = 0.822 * emin_psi / (length_in / least_in) ** 2
-    ratio = fce / fc_star_psi
-    term = (1.0 + ratio) / (2.0 * SAWN_C)
-    cp = term - math.sqrt(term ** 2 - ratio / SAWN_C)
-    return fce, cp
 
 
 def ridge_beams(ctx: EngineeringContext) -> list[tuple[Any, Any]]:

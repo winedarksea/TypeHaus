@@ -5,9 +5,10 @@ import pytest
 
 
 def test_wet_southern_pine_column_stability() -> None:
-    from typehaus.engineering.wood_roof_post import column_stability
+    from typehaus.engineering.nds import column_stability
+    from typehaus.engineering.wood_roof_post import EMIN_WET_PSI, SIDE_IN
 
-    fce, cp = column_stability(74.125, 525.0 * 1.15)
+    fce, cp = column_stability(74.125, SIDE_IN, 525.0 * 1.15, EMIN_WET_PSI)
     assert fce == pytest.approx(1990, rel=0.001)
     assert cp == pytest.approx(0.927, abs=0.001)
     assert 525.0 * 1.15 * cp * 5.5 ** 2 == pytest.approx(16937, rel=0.002)

@@ -5,7 +5,6 @@ Oracle: houses/catlin/notes/canopy_garage_diaphragm.md §5a.
 
 from __future__ import annotations
 
-import math
 from dataclasses import dataclass
 from typing import Any
 
@@ -19,7 +18,7 @@ from typehaus.engineering.item import (
     declare_sheet,
     item_id,
 )
-from typehaus.engineering.nds import structural_stock
+from typehaus.engineering.nds import SAWN_C, column_stability, structural_stock
 from typehaus.engineering.registry import EngineeringContext, calc, keys, oracled_by
 from typehaus.engineering.retaining_basis import PRESUMPTIVE_FC_PSI
 
@@ -47,19 +46,8 @@ EMIN_WET_PSI = 440_000.0
 TIMBER_WET = {"Southern Pine No. 2": (FC_WET_PSI, FB_WET_PSI, EMIN_WET_PSI)}
 CD_SNOW = 1.15
 CD_WIND = 1.60
-SAWN_C = 0.8
 SLENDERNESS_LIMIT = 50.0
 R507_4_HEIGHT_FT = 14.0
-
-
-def column_stability(length_in: float, fc_star_psi: float,
-                     emin_psi: float = EMIN_WET_PSI) -> tuple[float, float]:
-    """NDS §3.7.1.5: (FcE, Cp), K = 1 at pinned head and foot."""
-    fce = 0.822 * emin_psi / (length_in / SIDE_IN) ** 2
-    ratio = fce / fc_star_psi
-    term = (1.0 + ratio) / (2.0 * SAWN_C)
-    cp = term - math.sqrt(term ** 2 - ratio / SAWN_C)
-    return fce, cp
 
 
 @dataclass(frozen=True)
@@ -223,7 +211,7 @@ def _one(ctx: EngineeringContext, case: _Case) -> EngineeringRecord:
     roof_dead = design_roof_dead_psf(ctx)
     axial = trib * (roof_dead + snow) + weight_plf * case.length_ft
     fc_star = fc_wet * CD_SNOW
-    fce, cp = column_stability(length_in, fc_star, emin_wet)
+    fce, cp = column_stability(length_in, SIDE_IN, fc_star, emin_wet)
     fc_prime = fc_star * cp
     fc_actual = axial / area
     drag_plf = case.pressure_psf * case.drag_ft

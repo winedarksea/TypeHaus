@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from typehaus.engineering.ridge_post import CD_SNOW, TIMBER_DRY, column_stability
+from typehaus.engineering.nds import column_stability
+from typehaus.engineering.ridge_post import CD_SNOW, TIMBER_DRY
 
 
 def test_column_stability_matches_the_note() -> None:
