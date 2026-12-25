@@ -855,5 +855,9 @@ def test_a_legal_wet_vent_ends_the_arm_and_an_undersized_one_is_walked_past():
     assert arm == pytest.approx(5.0) and what == "a vent tee"
     assert len(notes) == 1 and notes[0].startswith("C rejected as a wet vent")
     assert "3\" it needs for 6 DFU" in notes[0]
+    # Minnesota's Plumbing Board reads the size over the whole length; elsewhere it is open.
+    from typehaus.checks.mep.trap_arm import _without_the_reading
+    (said,), open_reading = _without_the_reading(notes)
+    assert open_reading and "PB0225" in notes[0] and "PB0225" not in said
     # Nothing else to end on: no arm at all.
     assert _wet_layout(1.5)([(2, 1, 0)])[0] is None

@@ -1,4 +1,4 @@
-"""Minnesota UPC 707.4 sanitary cleanout locations and 707.9 access."""
+"""UPC 707.4 (→ ``resolve/cleanout_rules``) sanitary cleanout locations and 707.9 access."""
 
 from __future__ import annotations
 

@@ -3,8 +3,8 @@
 The 2018 UPC's own 408.5, which Minn. R. 4714.0050 adopts (4714.0408 amends only 408.7, and
 1309.0010 subp. 3.D strikes IRC ch. 25-33, so P2708.1 does not apply there): shower doors
 open to leave at least 22 in. unobstructed. No outward-swing sentence was found in the UPC
-(the IRC's), and no clear space in front of a shower: UPC 402.5 names water closets and bidets only. So
-the opening is graded (FAIL) and the front zone is a recommendation. Notes:
+(the IRC's), and no clear space in front of a shower: UPC 402.5 names water closets and bidets
+only. So the opening is graded (FAIL) and the front zone is a recommendation. Notes:
 ``docs/local-code-notes/mn-upc-shower-door-paraphrase.md``.
 
 The opening a leaf gives at ``a`` degrees is ``leaf_width * (1 - cos a)``: its lateral gap to
