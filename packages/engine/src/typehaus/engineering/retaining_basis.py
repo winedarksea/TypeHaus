@@ -164,6 +164,10 @@ class _Case:
     overturning_moment: float
     bearing_psf: float
     eccentricity_ft: float
+    #: The load and eccentricity ``bearing_psf`` was built from: the two above, or with the
+    #: columns' live load where that presses harder.
+    bearing_load_plf: float
+    bearing_eccentricity_ft: float
     #: The column standing on this wall top, or None where nothing does — which is the
     #: ordinary case and catlin's, on every wall this module currently has in scope.
     surcharge: Surcharge | None = None
@@ -192,15 +196,13 @@ class Surcharge:
     (``deck_post``) and, before this, landed nowhere underneath it.
 
     Everything here is **per lineal foot of wall**, because that is the free body the rest
-    of this module works in. A point load on a wall top does not really smear, and saying
-    so is the honest caveat: the smeared value understates the local bearing pressure
-    directly under the column and overstates it everywhere else. It is a screening term on
-    a screening calculation, and a real design puts a pilaster or a spread base under the
-    point. ``arm_ft`` is the column's distance from the TOE, the same datum every moment in
-    this module is taken about.
+    of this module works in. The smeared value understates the bearing pressure directly
+    under the column and overstates it everywhere else. ``arm_ft`` is
+    the column's distance from the TOE, the datum of every moment in this module.
     """
 
-    #: Service axial delivered to the wall top, lb per lineal foot of wall.
+    #: DEAD axial delivered to the wall top, lb per lineal foot of wall: what holds the wall
+    #: down (IBC §1807.2.3 sets a variable load that helps to zero).
     axial_plf: float
     #: Base moment from the column, lb-ft per lineal foot. Taken as ALWAYS overturning:
     #: wind reverses, so the sign that helps in one direction hurts in the other, and a
@@ -220,6 +222,17 @@ class Surcharge:
     #: The same surcharge's service moment at the stem base, ft-lb/ft — read on the stem's
     #: own face, which is further from the load than the heel's virtual back.
     stem_moment_plf: float = 0.0
+    #: The columns' LIVE axial (floor, snow), added to the bearing pressure where that is worse.
+    live_plf: float = 0.0
+    #: The columns' ASD base shear at the wall top, in the case ``moment_plf`` is taken from.
+    shear_plf: float = 0.0
+    #: The columns' STRENGTH-level moment at the stem's base (1.0W, or 1.6L on a guard),
+    #: ``M + V h``, per foot of the stem they spread over.
+    stem_strength_plf: float = 0.0
+
+    @property
+    def has_columns(self) -> bool:
+        return any((self.axial_plf, self.live_plf, self.moment_plf, self.shear_plf))
 
 
 def analyse(geometry: _Geometry, soil: PresumptiveSoil, *, at_rest: bool = False,
@@ -245,14 +258,15 @@ def analyse(geometry: _Geometry, soil: PresumptiveSoil, *, at_rest: bool = False
     # lateral surcharge at its own arm.
     earth = 0.5 * efp * height * height
     lateral = surcharge.lateral_plf if surcharge else 0.0
-    thrust = earth + lateral
-    # A fixed-base column's own base moment is delivered INTO the wall top and is taken as
-    # overturning whichever way it points: wind reverses, so the sign that would help in
-    # one direction hurts in the other, and a screening calculation takes the one that
-    # hurts. It is not a thrust, so it does not enter the SLIDING demand.
+    shear = surcharge.shear_plf if surcharge else 0.0
+    thrust = earth + lateral + shear
+    # A fixed-base column's base moment and shear are delivered INTO the wall top and are
+    # taken as overturning whichever way they point: wind reverses. The moment is not a
+    # thrust, so only the shear enters the SLIDING demand.
     m_earth = earth * height / 3.0
     m_lateral = lateral * (surcharge.lateral_arm_ft if surcharge else 0.0)
-    m_column = abs(surcharge.moment_plf if surcharge else 0.0)
+    m_column = (abs(surcharge.moment_plf if surcharge else 0.0)
+                + shear * (geometry.stem_height_ft + geometry.footing_depth_ft))
     overturning = m_earth + m_lateral + m_column
 
     # Dead load only. IBC Table 1806.2 footnote a applies the friction coefficient to the
@@ -264,9 +278,8 @@ def analyse(geometry: _Geometry, soil: PresumptiveSoil, *, at_rest: bool = False
     # footing centred on its stem throws away half of.
     # Only up to the soil's own top: a stem may stand above what it retains.
     on_heel = geometry.heel_ft * geometry.soil_on_heel_ft * soil_pcf
-    # A column on the wall top is vertical load like any other: it presses the footing
-    # down, so it helps friction and it helps the restoring moment. Its own BASE MOMENT
-    # does not — that is added to the overturning side below.
+    # A column's dead load presses the footing down, so it helps friction and the
+    # restoring moment.
     column = surcharge.axial_plf if surcharge else 0.0
     weight = stem + footing + on_heel + column
 
@@ -278,10 +291,19 @@ def analyse(geometry: _Geometry, soil: PresumptiveSoil, *, at_rest: bool = False
 
     # Resultant location, eccentricity from the footing's centre, and the trapezoidal
     # bearing pressure at the toe.
-    arm = (resisting - overturning) / weight if weight else 0.0
-    eccentricity = geometry.footing_width_ft / 2.0 - arm
-    bearing = (weight / geometry.footing_width_ft
-               * (1.0 + 6.0 * eccentricity / geometry.footing_width_ft))
+    def toe_pressure(live: float) -> tuple[float, float, float]:
+        load = weight + live
+        restoring = resisting + live * (surcharge.arm_ft if surcharge else 0.0)
+        e = geometry.footing_width_ft / 2.0 - (
+            (restoring - overturning) / load if load else 0.0)
+        return (load / geometry.footing_width_ft
+                * (1.0 + 6.0 * e / geometry.footing_width_ft)), load, e
+
+    bearing, bearing_load, bearing_e = toe_pressure(0.0)
+    eccentricity = bearing_e
+    if surcharge is not None and surcharge.live_plf > 0.0:
+        bearing, bearing_load, bearing_e = max(
+            (bearing, bearing_load, bearing_e), toe_pressure(surcharge.live_plf))
 
     # IBC §1806.3.1 lets the lateral bearing add to the sliding resistance.
     passive = 0.5 * soil.lateral_bearing_psf_per_ft * geometry.toe_embedment_ft ** 2
@@ -294,9 +316,10 @@ def analyse(geometry: _Geometry, soil: PresumptiveSoil, *, at_rest: bool = False
         thrust_plf=thrust, weight_plf=weight, resistance_plf=resistance,
         resisting_moment=resisting, overturning_moment=overturning,
         bearing_psf=bearing, eccentricity_ft=eccentricity,
+        bearing_load_plf=bearing_load, bearing_eccentricity_ft=bearing_e,
         surcharge=surcharge,
-        terms=dict(earth=earth, lateral=lateral, stem=stem, footing=footing, heel=on_heel,
-                   column=column, passive=passive, contact=contact,
+        terms=dict(earth=earth, lateral=lateral, shear=shear, stem=stem, footing=footing,
+                   heel=on_heel, column=column, passive=passive, contact=contact,
                    m_earth=m_earth, m_lateral=m_lateral, m_column=m_column,
                    r_footing=r_footing, r_stem=r_stem, r_heel=r_heel, r_column=r_column),
     )
@@ -360,7 +383,8 @@ def _stem_section(geometry: _Geometry, case: _Case, fc_psi: float | None = None
       the number is carried only to say how far outside;
     * reinforced, ACI 318-19 §22.3 — ``Mn = As fy (d - a/2)``, ``a = As fy / (0.85 f'c b)``,
       ``phi = 0.90`` for the tension-controlled section this is (checked below);
-    * demand ``Mu = 1.6 M``, IBC 2018 §1605.2 / ASCE 7-16 §2.3.1 on H.
+    * demand ``Mu = 1.6 M``, IBC 2018 §1605.2 / ASCE 7-16 §2.3.1 on H, plus a column's own
+      moment and shear at strength level (1.0W, or 1.6L on a guard) where one stands on it.
 
     **This is the one row in the module that is factored, and that is deliberate.** IBC 2018
     §1807.2.3 is explicit that the FS 1.5 against sliding and overturning is a SERVICE-level
@@ -376,7 +400,9 @@ def _stem_section(geometry: _Geometry, case: _Case, fc_psi: float | None = None
     stem_ft = geometry.retained_height_ft - geometry.footing_depth_ft
     service = (0.5 * case.efp_psf_per_ft * stem_ft ** 2 * stem_ft / 3.0
                + (case.surcharge.stem_moment_plf if case.surcharge else 0.0))
-    demand = EARTH_PRESSURE_LOAD_FACTOR * service
+    # 1.6H on the soil with 1.0W (or the guard's 1.6L) on the columns' M + V h.
+    column = case.surcharge.stem_strength_plf if case.surcharge else 0.0
+    demand = EARTH_PRESSURE_LOAD_FACTOR * service + column
     moment_steps = W.stem_moment(case, stem_ft, service, demand, EARTH_PRESSURE_LOAD_FACTOR)
 
     b_in = 12.0

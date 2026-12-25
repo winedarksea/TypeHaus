@@ -322,14 +322,15 @@ def test_catlins_own_columns_stand_on_walls_this_module_does_not_enumerate(
     by ``column_support/<tag>`` (``engineering/column_support.py``), reported by
     ``structural.column_on_wall_support``; the wall's own surcharge is not. If this
     assertion ever flips, the surcharge becomes live on a real wall and
-    ``_column_surcharges`` is what runs.
+    ``column_surcharges`` is what runs.
     """
     from typehaus.engineering import EngineeringContext
-    from typehaus.engineering.retaining_wall import _column_surcharges
+    from typehaus.engineering.retaining_columns import column_surcharges
+    from typehaus.engineering.retaining_wall import _retaining_walls
 
     model = catlin_model_ro
     ctx = EngineeringContext(plan=catlin_plan, model=model, soil_class="GM")
-    assert _column_surcharges(ctx) == {}
+    assert column_surcharges(ctx, _retaining_walls(ctx)) == {}
 
     from typehaus.engineering.column_support import column_support_keys
     assert column_support_keys(ctx) == ["W-SG-E1", "W-SG-W1"]

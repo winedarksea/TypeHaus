@@ -5,6 +5,8 @@ Oracle: ``houses/catlin/notes/sunken_garden_retaining_screening.md`` §4A.
 
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 import pytest
 from _yard_wall import yard_context
 
@@ -16,6 +18,7 @@ from typehaus.engineering.retaining_system_body import Body, Prism
 from typehaus.engineering.soil import contact_width_ft, presumptive
 from typehaus.model import (
     BarSpec,
+    Post,
     ReinforcementSpec,
     Slab,
     SpotElevation,
@@ -130,3 +133,37 @@ def test_a_long_heel_is_graded_in_shear() -> None:
     assert heel.demand == pytest.approx(9840.0)
     assert heel.capacity == pytest.approx(5258.0, abs=1.0)
     assert not heel.ok
+
+
+def _column(monkeypatch, *at_ft: float):
+    """Case A's wall with a 12" cast column at each ``at_ft`` along its 20' run."""
+    from typehaus.engineering import pier_basis
+
+    posts = [Post(uid=f"PST000000{i}", tag=f"PT-{i}", position=pt(ft(30 + x), ft(0)),
+                  size="12 round", supported_by="W-RW", assembly="RW", height=ft(9))
+             for i, x in enumerate(at_ft)]
+    ctx, _ = yard_context(*posts, soil_class="ML", width=ft(10), bottom_elevation=ft(-5),
+                          footing=MAT)
+    monkeypatch.setattr(pier_basis, "cast_piers", lambda _ctx: [SimpleNamespace(
+        tag=p.tag, diameter_in=12.0, height_in=108.0, dead_unplanted_lb=6000.0,
+        service_lb=14_000.0, wind_base_moment_lb_ft=10_000.0, guard_base_moment_lb_ft=2000.0,
+        wind_head_shear_lb=1000.0, wind_shaft_shear_lb=0.0, base_shear=None,
+        deck_live_effective_lb=0.0) for p in posts])
+    return ctx
+
+
+def test_a_column_on_the_wall_brings_its_shear_and_its_live_load(monkeypatch) -> None:
+    """§4A.5."""
+    record = EngineeringResults(_column(monkeypatch, 10.0))["retaining_wall/W-RW"]
+    assert _state(record, "sliding").capacity == pytest.approx(1300 / 860, abs=0.005)
+    assert _state(record, "overturning").capacity == pytest.approx(12.88, abs=0.02)
+    assert _state(record, "bearing").demand == pytest.approx(261.2, abs=0.5)
+    assert _state(record, "stem flexure").demand == pytest.approx(3772.7, abs=1.0)
+
+
+@pytest.mark.parametrize(("at_ft", "spread"), [
+    ((10.0,), 11.0), ((18.0,), 7.5), ((8.0, 12.0), 15.0), ((3.0, 17.0), 17.0)])
+def test_a_column_bends_only_the_stem_under_its_spread(monkeypatch, at_ft, spread) -> None:
+    record = EngineeringResults(_column(monkeypatch, *at_ft))["retaining_wall/W-RW"]
+    assert _state(record, "stem flexure").demand == pytest.approx(
+        1500.0 + 25_000.0 * len(at_ft) / spread, abs=1.0)

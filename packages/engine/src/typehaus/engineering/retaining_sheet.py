@@ -51,8 +51,12 @@ _WALL_LABELS = PrefixLabels({
     **SOIL_LABELS,
     "system_demand": "resultant thrust on the whole court body",
     "system_capacity": "base friction of the whole court body",
-    "column_axial": "service axial of the columns on the wall top, per foot",
-    "column_base_moment": "base moment of those columns, per foot",
+    "column_axial": "dead load of the columns on the wall top, per foot",
+    "column_live": "live load of those columns, per foot",
+    "column_base_shear": "base shear of those columns, per foot (ASD)",
+    "column_base_moment": "base moment of those columns, per foot (ASD)",
+    "column_stem_strength_moment": "strength-level moment of those columns at the stem base, "
+                                   "per foot of their spread",
     "bed_thickness": "thickness of the washed-stone bed under the footing",
     "stone_unit_weight": "unit weight of the washed stone in the bed",
     "native_allowable_bearing": "allowable bearing of the native soil under the bed "

@@ -52,6 +52,7 @@ from typehaus.engineering.retaining_basis import (
     _geometry,
     analyse,
 )
+from typehaus.engineering.retaining_columns import column_surcharges, with_tier
 from typehaus.engineering.retaining_native import native_bearing
 from typehaus.engineering.retaining_states import _limit_states, material_inputs
 from typehaus.engineering.retaining_system import KIND as SYSTEM_KIND
@@ -202,98 +203,13 @@ def compute(ctx: EngineeringContext) -> list[EngineeringRecord]:
         for member in members:
             systems[member.tag] = (capacity / demand if demand else float("inf"),
                                    demand, capacity, item_id(SYSTEM_KIND, ref))
-    columns = _column_surcharges(ctx)
+    columns = column_surcharges(ctx, _retaining_walls(ctx))
     # The apron's surcharge is NET of the soil it displaces, so it differs across the band.
     tiers = {pcf: court_surcharges(ctx, pcf) for pcf in SOIL_UNIT_WEIGHT_BAND_PCF}
     return [_one(ctx, wall, systems.get(wall.tag), columns.get(wall.tag),
                  {pcf: (loads.get(wall.tag), gaps.get(wall.tag, []))
                   for pcf, (loads, gaps) in tiers.items()})
             for wall in _retaining_walls(ctx)]
-
-
-def _with_tier(column: Surcharge | None, tier: TierLoad | None) -> Surcharge | None:
-    """The column's surcharge with the apron's lateral terms laid on it, or either alone."""
-    if tier is None:
-        return column
-    if column is None:
-        return tier.surcharge
-    lateral = tier.surcharge
-    return Surcharge(axial_plf=column.axial_plf, moment_plf=column.moment_plf,
-                     arm_ft=column.arm_ft, source=f"{column.source}, {lateral.source}",
-                     lateral_plf=lateral.lateral_plf, lateral_arm_ft=lateral.lateral_arm_ft,
-                     stem_moment_plf=lateral.stem_moment_plf)
-
-
-def _column_surcharges(ctx: EngineeringContext) -> dict[str, Surcharge]:
-    """``wall tag -> Surcharge``: the cast columns standing on each wall's top.
-
-    ** THE REVIEWER'S FINDING 6, AND THE MECHANISM IS THE ONE ``_restate`` ALREADY USES. **
-    ``retaining_basis.analyse`` took dead load only — stem, footing, soil on the heel — and
-    there was no surcharge term anywhere in this package. A fixed-base column standing on a
-    wall top delivers a service axial load AND its own base moment, both computed by
-    ``deck_post`` on the column, and neither reached the concrete underneath it.
-    ``EngineeringContext`` deliberately cannot read another calc's record, so this imports
-    the other module's *function* and re-derives, the same way ``_loops`` and
-    ``system_factors`` are imported from ``retaining_system`` above. The values are published
-    as fingerprinted ``Quantity`` inputs and cited as ``via deck_post/<tag>``, so moving a
-    column stales this wall's seal.
-
-    ** ON CATLIN THIS RESOLVES TO NOTHING TODAY, AND THAT IS A REAL GAP RATHER THAN A
-    QUIET PASS. ** The four balcony corner columns stand on ``W-SG-W1`` and ``W-SG-E1``,
-    which declare ``lateral_support="top_and_bottom"`` and are therefore basement walls
-    graded prescriptively on IRC Table R404.1.2(8) — out of :func:`_retaining_walls`'
-    scope, and that table has no surcharge column at all. Their strip footings collect no
-    engineered bearing record either, because ``spread_footing`` scopes off
-    ``shared_wall_footing`` on the argument that a wall footing "already has an authority
-    — ``structural.foundation_unbalanced_fill`` against ``retaining_wall/<tag>``", and for
-    these two walls that record does not exist. The wall-top JOINT is graded by
-    ``column_support/<wall>`` (``engineering/column_support.py``); the wall's own
-    surcharge and footing bearing are not. This function is what makes the
-    machinery correct the day one of those walls comes into scope.
-    """
-    from typehaus.engineering.pier_basis import cast_piers
-    from typehaus.model.structure import FoundationWall
-
-    walls = {w.tag: w for w in _retaining_walls(ctx)}
-    runs = {tag: _wall_run_ft(ctx, wall) for tag, wall in walls.items()}
-    out: dict[str, Surcharge] = {}
-    for pier in cast_piers(ctx):
-        post = ctx.plan.by_tag(pier.tag)
-        wall = ctx.plan.by_tag(getattr(post, "supported_by", None) or "")
-        if not isinstance(wall, FoundationWall) or wall.tag not in walls:
-            continue
-        run_ft = runs.get(wall.tag) or 0.0
-        if run_ft <= 0.0:
-            continue
-        geometry, _ = _geometry(ctx, wall)
-        if geometry is None:
-            continue
-        governing = max(pier.wind_base_moment_lb_ft, pier.guard_base_moment_lb_ft)
-        previous = out.get(wall.tag)
-        # A column sits on the stem, so its axis is the stem's own axis: toe + half the
-        # stem. Two columns on one wall are summed — they are both standing on it.
-        arm_ft = geometry.toe_ft + geometry.stem_thickness_ft / 2.0
-        out[wall.tag] = Surcharge(
-            axial_plf=(previous.axial_plf if previous else 0.0) + pier.service_lb / run_ft,
-            moment_plf=(previous.moment_plf if previous else 0.0) + governing / run_ft,
-            arm_ft=arm_ft,
-            source=(f"{previous.source}, " if previous else "")
-                   + item_id("deck_post", pier.tag))
-    return out
-
-
-def _wall_run_ft(ctx: EngineeringContext, wall) -> float | None:  # type: ignore[no-untyped-def]
-    """The wall's plan length, for smearing a point load over it. ``None`` when unknown."""
-    import math
-
-    from typehaus.engineering.pier_basis import _node_positions
-
-    nodes = _node_positions(ctx)
-    start, end = nodes.get(wall.start_node), nodes.get(wall.end_node)
-    if start is None or end is None:
-        return None
-    return math.dist(start, end) / 0.3048
-
 
 
 def _restate(states: tuple, system: tuple[float, float, float, str] | None) -> tuple:
@@ -369,9 +285,9 @@ def _one(ctx: EngineeringContext, wall,  # type: ignore[no-untyped-def]
     low, high = SOIL_UNIT_WEIGHT_BAND_PCF
     tier_low = tiers.get(low, (None, []))[0]
     lower = analyse(geometry, soil, at_rest=restrained, soil_pcf=low, base=base,
-                    surcharge=_with_tier(surcharge, tier_low))
+                    surcharge=with_tier(surcharge, tier_low))
     upper = analyse(geometry, soil, at_rest=restrained, soil_pcf=high, base=base,
-                    surcharge=_with_tier(surcharge, tiers.get(high, (None, []))[0]))
+                    surcharge=with_tier(surcharge, tiers.get(high, (None, []))[0]))
     states_low = _restate(_limit_states(lower, geometry, soil, base), system)
     states_high = _restate(_limit_states(upper, geometry, soil, base), system)
     # Bearing on the native under the stone bed (A1-09): the worse end of the band governs.
@@ -426,7 +342,10 @@ def _one(ctx: EngineeringContext, wall,  # type: ignore[no-untyped-def]
         # What makes MOVING A COLUMN stale this wall's seal. Same argument as the two
         # above: a number this record depends on that does not live on this element.
         Quantity("column_axial", surcharge.axial_plf, "plf", 1.0),
+        Quantity("column_live", surcharge.live_plf, "plf", 1.0),
+        Quantity("column_base_shear", surcharge.shear_plf, "plf", 1.0),
         Quantity("column_base_moment", surcharge.moment_plf, "lb-ft/ft", 1.0),
+        Quantity("column_stem_strength_moment", surcharge.stem_strength_plf, "lb-ft/ft", 1.0),
     ) if surcharge is not None else ()) + (tier_low.inputs if tier_low is not None else ())
     notes = (
         "SCREENING on presumptive code values, not a design: "
@@ -447,14 +366,14 @@ def _one(ctx: EngineeringContext, wall,  # type: ignore[no-untyped-def]
         f"sliding resistance under §1806.3.1). That soil must be compacted backfill and must "
         f"stay: digging it out later takes the credit away.",
     ) if geometry.toe_embedment_ft and not restrained else ()) + ((
-        f"COLUMN SURCHARGE: {surcharge.axial_plf:,.0f} plf of service axial and "
-        f"{surcharge.moment_plf:,.0f} lb-ft/ft of base moment stand on this wall's top, "
-        f"from {surcharge.source}. The axial helps — it presses the footing down, so it "
-        f"enters the weight, the friction and the restoring moment at the stem axis "
-        f"{surcharge.arm_ft:.2f}' from the toe. The MOMENT is taken as overturning "
-        f"whichever way it points, because wind reverses. Both are SMEARED over the "
-        f"wall's run: a point load does not really smear, so the local bearing directly "
-        f"under the column is understated and a real design puts a pilaster there.",
+        f"COLUMNS ON THE WALL TOP ({surcharge.source}): {surcharge.axial_plf:,.0f} plf dead "
+        f"and {surcharge.live_plf:,.0f} plf live, {surcharge.shear_plf:,.0f} plf of base shear "
+        f"and {surcharge.moment_plf:,.0f} lb-ft/ft of base moment (ASD). Only the dead load "
+        f"holds the wall down; the live load is added to the bearing pressure where that is "
+        f"worse. The shear pushes the wall and, with the moment, turns it over whichever way "
+        f"the wind blows. These are SMEARED over the wall's run, so the bearing directly under "
+        f"a column is understated; `column_support` reads that point. The stem takes the shear "
+        f"and moment at strength level over the columns' 45 degree spreads only.",
     ) if surcharge is not None else ()) + ((
         f"BASE RESTRAINT: this wall does not resist sliding alone. Its base is held in a "
         f"closed loop of cast concrete and the whole court is graded as one free body by "

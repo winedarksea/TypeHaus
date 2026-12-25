@@ -38,12 +38,12 @@ def native_bearing(ctx, wall, geometry, cases, soil):  # type: ignore[no-untyped
     spread = b + z
 
     def pressure(case) -> float:  # type: ignore[no-untyped-def]
-        e = abs(case.eccentricity_ft)
-        return case.weight_plf / spread * (1.0 + 6.0 * e / spread) + STONE_PCF * z
+        e = abs(case.bearing_eccentricity_ft)
+        return case.bearing_load_plf / spread * (1.0 + 6.0 * e / spread) + STONE_PCF * z
 
     case = max(cases, key=pressure)
-    e = abs(case.eccentricity_ft)
-    footing_q = case.weight_plf / spread * (1.0 + 6.0 * e / spread)
+    e = abs(case.bearing_eccentricity_ft)
+    footing_q = case.bearing_load_plf / spread * (1.0 + 6.0 * e / spread)
     stone_q = STONE_PCF * z
     q = pressure(case)
     allowed = soil.allowable_bearing_psf
@@ -55,13 +55,13 @@ def native_bearing(ctx, wall, geometry, cases, soil):  # type: ignore[no-untyped
              spread, "ft", "B + z", f"{num(b)} + {num(z)}",
              "2 vertical : 1 horizontal each side (an engineering approximation)"),
         Step("W", f"weight per foot at the footing, soil at {num(case.soil_pcf)} pcf "
-             "(the worse end of the band)", case.weight_plf, "plf",
+             "(the worse end of the band)", case.bearing_load_plf, "plf",
              source="the sliding row's weight"),
         Step("e", "eccentricity of the resultant, kept as at the footing", e, "ft",
              source="the bearing row"),
         Step("q_f", "footing load's pressure on the native", footing_q, "psf",
              "W / B_z (1 + 6 e / B_z)",
-             f"{num(case.weight_plf)} / {num(spread)} x (1 + 6 x {num(e)} / {num(spread)})"),
+             f"{num(case.bearing_load_plf)} / {num(spread)} x (1 + 6 x {num(e)} / {num(spread)})"),
         Step("q_s", "weight of the stone above the native", stone_q, "psf", "100 pcf x z",
              f"{num(STONE_PCF)} x {num(z)}", "the library's #57 density"),
         Step("q", "pressure on the native at the bed's bottom", q, "psf", "q_f + q_s",

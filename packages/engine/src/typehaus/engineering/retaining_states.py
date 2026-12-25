@@ -23,6 +23,7 @@ from typehaus.engineering.retaining_basis import (
     parse_reinforcement,
 )
 from typehaus.engineering.soil import CONCRETE_UNIT_WEIGHT_PCF, PresumptiveSoil
+from typehaus.wind import ASD_WIND_FACTOR
 
 #: ACI 318-19 Table 20.5.1.3.1(a) — concrete cast against and permanently in contact with
 #: ground. A strip footing is poured into a trench, so this is its condition and not the
@@ -42,7 +43,10 @@ def _limit_states(case: _Case, geometry: _Geometry, soil: PresumptiveSoil,
     base = base or soil
     flexure_demand, flexure_capacity, flexure_how, flexure_steps = _stem_section(
         geometry, case)
-    service = dict(combination=W.SERVICE[0], combination_factors=W.SERVICE[1])
+    columns = case.surcharge is not None and case.surcharge.has_columns
+    combined = W.SERVICE_COLUMN if columns else W.SERVICE
+    strength = W.STRENGTH_COLUMN if columns else W.STRENGTH
+    service = dict(combination=combined[0], combination_factors=combined[1])
     return (
         LimitState("sliding", REQUIRED_FS, case.fs_sliding, "", "IRC R404.4",
                    is_safety_factor=True, working=W.sliding(case, geometry, base), **service),
@@ -62,8 +66,9 @@ def _limit_states(case: _Case, geometry: _Geometry, soil: PresumptiveSoil,
         # rigid body; this is the only row that asks whether the concrete can carry the
         # moment the soil puts in it, and it is the row a base restraint does not help.
         LimitState("stem flexure", flexure_demand, flexure_capacity, "ft-lb/ft",
-                   f"ACI 318 strength design at 1.6H — {flexure_how}",
-                   combination=W.STRENGTH[0], combination_factors=W.STRENGTH[1],
+                   f"ACI 318 strength design at 1.6H{' + 1.0W' if columns else ''} — "
+                   f"{flexure_how}",
+                   combination=strength[0], combination_factors=strength[1],
                    working=flexure_steps),
         # The FOOTING as a section, which is the other half of the same omission the row
         # above closed for the stem: a 4'-0" toe under a thousand-odd psf is a cantilever,
@@ -115,15 +120,20 @@ def footing_states(geometry: _Geometry, case: _Case) -> tuple[LimitState, ...]:
     # The trapezoid, toe end first. ``case.bearing_psf`` is q at the TOE; the heel end
     # follows from the same eccentricity with the sign flipped.
     q_toe = case.bearing_psf
-    q_heel = (case.weight_plf / width_ft
-              * (1.0 - 6.0 * case.eccentricity_ft / width_ft))
+    q_heel = (case.bearing_load_plf / width_ft
+              * (1.0 - 6.0 * case.bearing_eccentricity_ft / width_ft))
     slope = (q_toe - q_heel) / width_ft            # psf per foot, falling toward the heel
 
     # --- toe: cantilever about the front face of the stem, upward pressure only ----------
     q_face = q_toe - slope * toe_ft
     toe_service = (q_face * toe_ft * toe_ft / 2.0
                    + 0.5 * (q_toe - q_face) * toe_ft * (2.0 * toe_ft / 3.0))
-    toe_demand = EARTH_PRESSURE_LOAD_FACTOR * toe_service
+    # A column's wind is in this pressure at ASD level: 1.0W is ASD / 0.6, just over 1.6H.
+    columns = case.surcharge is not None and case.surcharge.has_columns
+    toe_factor = (max(EARTH_PRESSURE_LOAD_FACTOR, 1.0 / ASD_WIND_FACTOR) if columns
+                  else EARTH_PRESSURE_LOAD_FACTOR)
+    toe_strength = W.STRENGTH_COLUMN if columns else W.STRENGTH
+    toe_demand = toe_factor * toe_service
 
     # --- heel: the soil column and the concrete over it, bearing pressure dropped --------
     stem_height_ft = geometry.retained_height_ft - depth_ft
@@ -151,12 +161,12 @@ def footing_states(geometry: _Geometry, case: _Case) -> tuple[LimitState, ...]:
     heel_shear = EARTH_PRESSURE_LOAD_FACTOR * (soil_on_heel + concrete_on_heel)
     cut_ft = toe_ft - offset_ft
     q_cut = q_toe - slope * cut_ft
-    shear_demand = EARTH_PRESSURE_LOAD_FACTOR * 0.5 * (q_toe + q_cut) * cut_ft
+    shear_demand = toe_factor * 0.5 * (q_toe + q_cut) * cut_ft
     pressure_steps = (
         Step("q_toe", "soil pressure at the toe", q_toe, "psf", source="the bearing row"),
         Step("q_heel", "soil pressure at the heel end", q_heel, "psf",
-             "W / B (1 - 6 e / B)", f"{num(case.weight_plf)} / {num(width_ft)} x (1 - 6 x "
-             f"{num(case.eccentricity_ft)} / {num(width_ft)})"),
+             "W / B (1 - 6 e / B)", f"{num(case.bearing_load_plf)} / {num(width_ft)} x "
+             f"(1 - 6 x {num(case.bearing_eccentricity_ft)} / {num(width_ft)})"),
         Step("slope", "fall of pressure toward the heel", slope, "psf/ft",
              "(q_toe - q_heel) / B", f"({num(q_toe)} - {num(q_heel)}) / {num(width_ft)}"))
     toe_steps = (
@@ -167,8 +177,8 @@ def footing_states(geometry: _Geometry, case: _Case) -> tuple[LimitState, ...]:
              "ft-lb/ft", "q_face b^2 / 2 + (q_toe - q_face) b^2 / 3",
              f"{num(q_face)} x {num(toe_ft)}^2 / 2 + ({num(q_toe)} - {num(q_face)}) x "
              f"{num(toe_ft)}^2 / 3", "the footing's own weight is dropped (conservative)"),
-        Step("M_u", "factored toe moment, 1.6 on the earth side", toe_demand, "ft-lb/ft",
-             "1.6 M_toe", f"{EARTH_PRESSURE_LOAD_FACTOR:g} x {num(toe_service)}",
+        Step("M_u", f"factored toe moment, {toe_factor:.3g} on the earth side", toe_demand,
+             "ft-lb/ft", f"{toe_factor:.3g} M_toe", f"{toe_factor:.3g} x {num(toe_service)}",
              "IBC 2018 §1605.2 / ASCE 7-16 §2.3.1 on H"),
         *toe_cap_steps)
     heel_load_steps = (
@@ -194,15 +204,15 @@ def footing_states(geometry: _Geometry, case: _Case) -> tuple[LimitState, ...]:
         Step("q_cut", "pressure at the critical section", q_cut, "psf",
              "q_toe - slope (b_toe - x_cut)", f"{num(q_toe)} - {num(slope)} x {num(cut_ft)}"),
         Step("V_u", "factored shear per foot at the critical section", shear_demand, "lb/ft",
-             "1.6 (q_toe + q_cut) (b_toe - x_cut) / 2",
-             f"1.6 x ({num(q_toe)} + {num(q_cut)}) x {num(cut_ft)} / 2"),
+             f"{toe_factor:.3g} (q_toe + q_cut) (b_toe - x_cut) / 2",
+             f"{toe_factor:.3g} x ({num(q_toe)} + {num(q_cut)}) x {num(cut_ft)} / 2"),
         *shear_cap_steps)
 
     return (
         LimitState("toe flexure", toe_demand, toe_capacity, "ft-lb/ft",
                    f"ACI 318-19 §13.2.7.1 at the stem face, strength design at 1.6H over a "
                    f"{toe_ft:.2f}' toe — {toe_how}, {fc_note}",
-                   combination=W.STRENGTH[0], combination_factors=W.STRENGTH[1],
+                   combination=toe_strength[0], combination_factors=toe_strength[1],
                    working=toe_steps),
         LimitState("heel flexure", heel_demand, heel_capacity, "ft-lb/ft",
                    f"ACI 318-19 §13.2.7.1 at the stem face, strength design at 1.6H on a "
@@ -211,7 +221,7 @@ def footing_states(geometry: _Geometry, case: _Case) -> tuple[LimitState, ...]:
                    combination=W.STRENGTH[0], combination_factors=W.STRENGTH[1],
                    working=heel_steps),
         LimitState("footing one-way shear", shear_demand, shear_capacity, "lb/ft",
-                   shear_how, combination=W.STRENGTH[0], combination_factors=W.STRENGTH[1],
+                   shear_how, combination=toe_strength[0], combination_factors=toe_strength[1],
                    working=shear_steps),
         LimitState("heel one-way shear", heel_shear, heel_shear_capacity, "lb/ft",
                    heel_shear_how, combination=W.STRENGTH[0],

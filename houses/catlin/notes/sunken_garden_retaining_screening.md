@@ -272,6 +272,37 @@ Vu  = 1.6 x (5 x 9 x 120 + 5 x 1 x 150) = 1.6 x 6,150                    = 9,840
                                                                    d/c = 1.87, over
 ```
 
+### 4A.5 Cast columns standing on the wall's top
+
+A column hands the wall its dead and live load, its base moment `M` and its base shear `V`. Wind
+reverses, so `M` and `V` are always taken toward the low side. The shear is a thrust, and turns the
+footing through the wall's whole height `H`. Live load only adds to the bearing pressure, and only
+where that is worse: §1807.2.3 sets a variable load that helps to zero.
+
+Case A's wall, 20'-0" long, with one 12" column at mid-length: dead 6,000 lb, live 8,000 lb, wind
+`M = 10,000 ft-lb` and `V = 1,000 lb` (ASD), guard `M = 2,000 ft-lb` and `V = 200 lb`. Wind governs.
+Per foot over the run: 300 and 400 plf, 500 ft-lb/ft, 50 plf, all `4.6667 + 0.3333 = 5.0'` from the toe.
+
+```
+T   = 810 + 50                                  =    860 plf
+M_o = 1,620 + 500 + 50 x 6                      =  2,420 ft-lb/ft
+W   = 4,567 + 300 = 4,867 plf      M_r = 29,678 + 300 x 5 = 31,178 ft-lb/ft
+FS sliding = 1,300 / 860 = 1.51                 FS overturning = 31,178 / 2,420 = 12.9
+q_toe, dead only:  x = 28,758 / 4,867 = 5.909'  e = -0.909'  486.7 x (1 - 0.545) = 221 psf
+q_toe, with live:  x = 30,758 / 5,267 = 5.840'  e = -0.840'  526.7 x (1 - 0.504) = 261 psf  governs
+```
+
+The stem bends at strength level (ASCE 7-16 §2.3.1: 1.6H + 1.0W, with 1.0W = ASD / 0.6; a guard
+takes 1.6L) over the column's 45 degree spread, `1 + 2 x 5 = 11.0'`, cut at the end of the pour:
+
+```
+wind   (10,000 + 1,000 x 5) / 0.6 = 25,000     guard  1.6 x (2,000 + 200 x 5) = 4,800
+Mu  = 1.6 x 45 x 5^3 / 6 + 25,000 / 11.0 = 1,500 + 2,273                 = 3,773 ft-lb/ft
+```
+
+The footing's toe takes 1 / 0.6 = 1.67 in place of 1.6 on a wall that carries a column, because the
+column's wind is in its pressure at ASD level.
+
 ---
 
 ## 5. What this note does NOT do
