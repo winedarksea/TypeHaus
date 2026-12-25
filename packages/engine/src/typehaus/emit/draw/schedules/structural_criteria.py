@@ -64,7 +64,9 @@ def design_criteria_table(model: ResolvedModel, profile: JurisdictionProfile | N
     site = _site(model)
     basis = wind_basis(site) if site is not None else None
     bearing = site_soil_bearing_psf(model.plan, profile)
-    rows = [("Building code", ", ".join(
+    enforced = f"{profile.enforced_code}; checked against the " if (
+        profile and profile.enforced_code) else ""
+    rows = [("Building code", enforced + ", ".join(
         t for t in (getattr(profile, "edition", ""),
                     (getattr(profile, "irc_base", "") or "").replace("+", "with")) if t)
              or open_cell(CRITERIA)),

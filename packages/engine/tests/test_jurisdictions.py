@@ -11,7 +11,8 @@ from _helpers import HOUSES, copy_house
 from typehaus.checks import build_context
 from typehaus.checks.permit import evaluate_permit_checklist
 from typehaus.checks.registry import CheckReport
-from typehaus.checks.soil import governing_frost_depth_in
+from typehaus.checks.soil import frost_depth_basis, governing_frost_depth_in
+from typehaus.emit.draw.schedules.cover_data import code_rows
 from typehaus.findings import HouseInputError
 from typehaus.jurisdictions import (
     UnknownProfile,
@@ -75,17 +76,66 @@ def test_a_house_extends_a_place_with_values_and_checklist_lines(tmp_path) -> No
     assert resolve_profile(preferences, "mn-2020") is MN_2020
 
 
+def _place(tmp_path, text: str):
+    (tmp_path / "jurisdiction.toml").write_text(text)
+    return resolve_profile(load_preferences(tmp_path))
+
+
+def test_a_place_outside_every_shipped_one_states_its_own_values(tmp_path) -> None:
+    """Hand-read: a shallow frost depth stands, dropped books are gone, and the cover says
+    whose code is enforced and that the difference is unread."""
+    place = _place(tmp_path, """
+extends = "model-2018"
+name = "piedmont"
+enforced_code = "2021 Piedmont Residential Code"
+books = ["irc-2018", "imc-2018", "iecc-2012"]
+[values]
+frost_depth_in = 18
+""")
+    assert (place.frost_depth_in, place.frost_depth_note, place.irc_year) == (18, "", 2018)
+    assert not place.adopts("upc-2018") and not place.adopts("nec-2026")
+    assert not place.nec_edition and not place.nec_base
+    assert (place.climate, place.seismic_design_category, place.soil_bearing_psf,
+            place.seal_certification, place.locate, place.forms) == (None,) * 5 + ((),)
+    cover = {row.label: row.value for row in code_rows(place)}
+    assert cover["Place"] == "piedmont"
+    assert cover["Building code"] == "2021 Piedmont Residential Code"
+    assert cover["Checked"] == (
+        "Checked against the 2018 International Residential Code; piedmont enforces the 2021 "
+        "Piedmont Residential Code; the differences have not been examined.")
+    assert "Place" not in {row.label for row in code_rows(MN_2020)}
+
+
+def test_a_moved_climate_zone_states_every_limit(tmp_path) -> None:
+    limits = ("ceiling_r = 49\nfloor_r = 19\nbasement_wall_r = 10\nslab_r = 10\n"
+              "window_u_max = 0.35\ndoor_u_max = 0.35\nwall_u_max = 0.06\n")
+    moved = _PLACE.replace("window_u_max = 0.25\n", 'zone = "4A"\n' + limits)
+    with pytest.raises(HouseInputError, match="zone '4A' is not mn-2020's zone 6.*ach50_max"):
+        _place(tmp_path, moved)
+    climate = _place(tmp_path, moved.replace("[[", "ach50_max = 3\n[[", 1)).climate
+    assert (climate.zone, climate.neighbour_zone, climate.wall_options) == ("4A", "", ())
+    same = _PLACE.replace("window_u_max", 'zone = "6"\nwindow_u_max')
+    assert _place(tmp_path, same).climate.neighbour_zone == "7"
+
+
 def test_the_deepest_stated_frost_depth_governs(tmp_path) -> None:
     (tmp_path / "preferences.toml").write_text("")
-    (tmp_path / "jurisdiction.toml").write_text(
-        _PLACE.replace("frost_depth_in = 50", "frost_depth_in = 12"))
-    assert resolve_profile(load_preferences(tmp_path)).frost_depth_in == 42
+    shallow = _place(tmp_path, _PLACE.replace("frost_depth_in = 50", "frost_depth_in = 12"))
+    assert shallow.frost_depth_in == 42
+
+    def plan(site_in):
+        return SimpleNamespace(project=SimpleNamespace(site=Site(
+            lat=45, lon=-93, elevation=ft(0),
+            frost_depth=None if site_in is None else inch(site_in))))
 
     def governing(site_in, profile):
-        site = Site(lat=45, lon=-93, elevation=ft(0),
-                    frost_depth=None if site_in is None else inch(site_in))
-        return governing_frost_depth_in(
-            SimpleNamespace(project=SimpleNamespace(site=site)), profile)
+        return governing_frost_depth_in(plan(site_in), profile)
+
+    said = frost_depth_basis(plan(18), shallow)
+    assert said.startswith("mn-2020's; the 12\" in jurisdiction.toml was read")
+    assert "the site's 18\" was read" in said
+    assert "mn-2020's 42\" is shallower" in frost_depth_basis(plan(60), MN_2020)
+    assert frost_depth_basis(plan(None), MN_2020) == frost_depth_basis(plan(42), MN_2020) == ""
 
     none_stated = replace(MN_2020, frost_depth_in=None)
     assert [governing(d, MN_2020) for d in (None, 12, 60)] == [42, 42, pytest.approx(60)]
@@ -100,6 +150,9 @@ def test_the_deepest_stated_frost_depth_governs(tmp_path) -> None:
     ('"C"', "3", "[values] seismic_design_category: expected a string"),
     ('extends = "mn-2020"', "", "missing extends"),
     ('extends = "mn-2020"', 'extends = "wi"', "extends: unknown jurisdiction profile 'wi'"),
+    ('extends = "mn-2020"', 'extends = "wi"', "defines: mn-2020, model-2018. A house anywhere"),
+    ("[values]", 'books = ["irc-2018", "ipc-2018"]\n[values]',
+     "books: ipc-2018 cannot be added; keep any of irc-2018, imc-2018"),
     ('name = "river-city"', 'name = "mn-2020"', "name: 'mn-2020' is a shipped place"),
     ('label = "Tree preservation"', f'label = "{MN_2020.permit_items[0].label}"',
      "[[permit_items]] entry 1: the checklist already has a line"),

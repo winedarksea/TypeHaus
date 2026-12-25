@@ -206,6 +206,8 @@ def _cover(inputs: PackageInputs) -> str:
         kv_block([
             ("House", inputs.house),
             ("Jurisdiction", jurisdiction),
+            *([("Code basis", caveat)] if (caveat := getattr(profile, "code_caveat", ""))
+              else []),
             ("Loads standard", asce or "see the design criteria"),
             ("Generated", inputs.generated),
             ("Software version", inputs.engine_version or "unknown"),

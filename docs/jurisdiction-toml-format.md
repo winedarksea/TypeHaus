@@ -2,19 +2,42 @@
 
 `preferences.toml` names one of the engine's places in `[project] jurisdiction`. A house in a city or
 county the engine does not ship adds `houses/<name>/jurisdiction.toml`, which extends a shipped place
-with its own values and checklist lines. It cannot add, change or switch off a rule: a rule is code.
+with its own values and checklist lines. It cannot add or change a rule: a rule is code.
+
+Two places can be extended:
+
+| Place | For |
+|---|---|
+| `mn-2020` | a city or county in Minnesota: the state's books, values, checklist and inspections |
+| `model-2018` | anywhere else: the model codes alone (2018 IRC, IMC and UPC, 2026 NEC, 2012 IECC), with no local value |
+
+What `model-2018` leaves out prints nothing and grades UNKNOWN until the file states it: frost depth,
+soil, seismic category, climate table, weathering, ice barrier, seal wording and deferral rule. It has
+no statewide wind rule, radon rule, one-call law, state form or inspection list, and a file cannot
+state those. Snow and wind are the lot's, on `Site`.
+
+A checklist line whose rule is in no book the place adopts stays open, and a line that must pass then
+holds up `haus print`.
 
 ```toml
-extends = "mn-2020"              # a shipped place
-name = "mn-2020 river-city"      # what every report and sheet calls this one
+extends = "model-2018"           # a shipped place
+name = "river-county"            # what every report and sheet calls this one
+enforced_code = "2021 State Residential Code"   # the place's own code, by name
+books = ["irc-2018", "imc-2018", "nec-2026", "iecc-2012"]   # the ones it keeps: no UPC here
 
 [values]                         # any of these; the rest come from the place it extends
-frost_depth_in = 50
+frost_depth_in = 18
 soil_bearing_psf = 2000
 seismic_design_category = "B"
 
-[climate]                        # any of the prescriptive envelope limits
-window_u_max = 0.28
+[climate]                        # the place's prescriptive envelope table; made-up figures here
+zone = "4A"
+ceiling_r = 40
+floor_r = 20
+basement_wall_r = 10
+slab_r = 10
+window_u_max = 0.33
+door_u_max = 0.33
 
 [[permit_items]]                 # one more line on the permit checklist
 label = "Tree preservation"
@@ -24,16 +47,18 @@ code_refs = ["River City Code 12.4"]
 
 | Table | Keys |
 |---|---|
-| top | `extends`, `name`; both required |
+| top | `extends`, `name`; both required. `enforced_code`, the code the place enforces where it is not the edition the rules are read from. `books`, the base's books the place keeps; it cannot add one |
 | `[values]` | `effective_date`, `frost_depth_in`, `soil_bearing_psf`, `soil_class`, `seismic_design_category`, `weathering`, `ice_barrier`, `seal_certification`, `deferral_rule` |
-| `[climate]` | `ceiling_r`, `floor_r`, `basement_wall_r`, `slab_r`, `window_u_max`, `door_u_max`; all six when the place it extends has no climate table. Also `zone`, `neighbour_zone`, `wall_u_max`, `ach50_max`, and the `code` and `table` the sheets cite |
+| `[climate]` | `ceiling_r`, `floor_r`, `basement_wall_r`, `slab_r`, `window_u_max`, `door_u_max`; all six when the place it extends has no climate table. Also `zone`, `neighbour_zone`, `wall_u_max`, `ach50_max`, and the `code` and `table` the sheets cite. A `zone` other than the base's needs all six, `wall_u_max` and `ach50_max` beside it |
 | `[[permit_items]]` | `label` and `check_ids` required; `code_refs`; `blocking = false` prints the line without holding up the print; `when_found = true` leaves the line out where its checks find nothing to grade; `plain`, the line in a homeowner's words; `closed_by`, who settles it and when |
 
 The file is refused, by name and key, when it holds an unknown key, a wrong type, a shipped place's
 name, a second line with a label the checklist already has, or a check id no check has. `name` and
 `[project] jurisdiction` must agree when `preferences.toml` states one: write either this `name` or the
 place it extends, or leave the key out. The code editions are not values here, because the rules are
-read from one edition of each code. `--profile` still picks a shipped place for one run.
+read from one edition of each code. `enforced_code` is words only: the cover, the calculation package
+and `haus permit-check` print "checked against the 2018 International Residential Code; river-county
+enforces the 2021 State Residential Code; the differences have not been examined". `--profile` still picks a shipped place for one run.
 
 ## Where a local value belongs
 
@@ -51,7 +76,8 @@ grades UNKNOWN; it never falls back to another state's.
 
 Frost depth is the exception to "the lot wins". `Site.frost_depth` and `[values] frost_depth_in` can
 each deepen the state's depth, and the deepest one governs: a shallower figure is read and has no
-effect. A place whose state adopts no depth uses what the site or the file states.
+effect, and the frost finding says so. On `model-2018`, which adopts no depth, the figure the file or
+the site states governs, however shallow.
 
 ## The books
 
@@ -82,10 +108,10 @@ Add a Python module to `typehaus/jurisdictions/` beside `minnesota/`, and name i
 (`LocateRule`), checklist and inspections. A city's is `dataclasses.replace(STATE, name=..., ...)`.
 
 `jurisdiction.toml` cannot do this. It states the values in the table above for a place that extends
-a shipped one. Books, editions, citations, local rules, the one-call law and the inspections are read
-from Python only.
+a shipped one, and may leave a book off. Editions, citations, local rules, the one-call law and the
+inspections are read from Python only.
 
-`tests/test_testland.py` moves the starter to Testland, a made-up place that adopts the model books
-alone, and fails on any line that names Minnesota. It reads the findings, checklist, permit set,
-calculations, handoff bundle, bill, one bid package, schedule and inspections; its docstring lists
-what it does not read. Run it after adding a rule or a printed line that cites a code.
+`tests/test_testland.py` moves the starter to Testland, `model-2018` with made-up values, and fails on
+any line that names Minnesota. It reads the findings, checklist, permit set, calculations, handoff
+bundle, bill, one bid package, schedule and inspections; its docstring lists what it does not read.
+Run it after adding a rule or a printed line that cites a code.

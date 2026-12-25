@@ -35,7 +35,7 @@ def general_notes_blocks(model: ResolvedModel, profile: JurisdictionProfile | No
     views = view_index(model)
     framing = views.series("framing", "roof_framing")
     foundation = views.series("foundation.plan")
-    code = profile.edition if profile else "code named on the cover"
+    code = profile.code_name if profile else "code named on the cover"
     blocks: list[ScheduleBlock] = [
         NoteBlock("CODE", (
             f"Build to the {code} and the local amendments of the building department.",

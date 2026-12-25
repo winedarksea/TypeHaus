@@ -58,9 +58,10 @@ In `plan/site.py`:
 
 In `preferences.toml`:
 
-- `[project] jurisdiction` names the code. `mn-2020` (Minnesota) is the only one so far. A city or
-  county with its own values adds [jurisdiction.toml](jurisdiction-toml-format.md). A house in another
-  state can still use the engine, but its code results are Minnesota's.
+- `[project] jurisdiction` names the code. `mn-2020` (Minnesota) is the starter's. A city or county
+  with its own values adds [jurisdiction.toml](jurisdiction-toml-format.md). A house in another state
+  adds the same file with `extends = "model-2018"`, the model codes alone, states its place's values
+  there, and sets or deletes this key to match.
 - `[checks] suppress` hides one result: that the lot is not surveyed. Delete the line once
   `parcel_basis` is `"survey"`.
 

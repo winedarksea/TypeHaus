@@ -114,7 +114,7 @@ def calcs(
             generated=generation_date(),
             engine_version=engine_version(),
             content_hash=loaded.content_hash,
-            code_edition=ctx.profile.edition,
+            code_edition=ctx.profile.code_caveat or ctx.profile.edition,
             asce_edition=getattr(ctx.profile, "asce_edition", ""),
             scope=f"Structural calculations for {len(item_ids)} engineered requirement(s) "
                   f"outside the prescriptive tables.",

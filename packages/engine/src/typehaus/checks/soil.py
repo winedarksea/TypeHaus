@@ -75,6 +75,23 @@ def governing_frost_depth_in(
     return max((depth for depth in stated if depth is not None), default=None)
 
 
+def frost_depth_basis(plan: PlanModel, profile: JurisdictionProfile | None) -> str:
+    """Whose depth :func:`governing_frost_depth_in` is, where the site's or the house's file
+    states another; ``""`` where there is one figure only."""
+    site = _site(plan)
+    own = site.frost_depth.inches if site is not None and site.frost_depth is not None else None
+    if profile is None or profile.frost_depth_in is None:
+        return ""
+    place = profile.frost_depth_in
+    if own is not None and own > place:
+        return f"the site's; {profile.name}'s {place:g}\" is shallower"
+    whose = [profile.frost_depth_note] if profile.frost_depth_note else []
+    if own is not None and own < place:
+        whose.append(f"{'' if whose else profile.name + chr(39) + 's; '}the site's {own:g}\" was "
+                     "read and is shallower, so it does not govern")
+    return "; ".join(whose)
+
+
 def soil_bearing_basis(plan: PlanModel, profile: JurisdictionProfile | None) -> str:
     """Where :func:`site_soil_bearing_psf` came from, in a sheet's words."""
     site = _site(plan)

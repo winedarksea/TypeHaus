@@ -28,7 +28,7 @@ commands as `.venv/bin/haus <cmd> houses/catlin`. House-specific material is in
 | Doc | What it covers |
 |---|---|
 | [mn-permit-guide.md](mn-permit-guide.md) | `haus permit-check` / `print`: the declared MN subset, trade packets, handoff sequence |
-| [jurisdiction-toml-format.md](jurisdiction-toml-format.md) | `jurisdiction.toml`: a city or county the engine does not ship, and where each kind of local value belongs |
+| [jurisdiction-toml-format.md](jurisdiction-toml-format.md) | `jurisdiction.toml`: a city, county or state the engine does not ship, and where each kind of local value belongs |
 | [permit-prints.md](permit-prints.md) | How the drawing set is composed: views, sheet grouping, field prints, look rules |
 | [permit_needs.md](permit_needs.md) | What a standard residential permit packet contains (background) |
 | [review-exports.md](review-exports.md) | `haus render` SVG / PNG / PSD and the shared review-layer stack |

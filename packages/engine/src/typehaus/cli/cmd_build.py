@@ -381,6 +381,8 @@ def permit_check(
             f"Checked against a declared subset of {jurisdiction.edition} only; local amendments, "
             "engineering, MEP, and energy review remain external."
         )
+        if jurisdiction.code_caveat:
+            console.print(jurisdiction.code_caveat, markup=False)
     if sealed and not checklist.sealed:
         console.print(
             f"[red]--sealed: {len(checklist.unsealed)} engineered item(s) carry no fresh "
