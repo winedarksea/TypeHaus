@@ -1,7 +1,7 @@
 """Declared permit-submittal gate (M3 WP3.8).
 
 The checklist itself is *not* here: it is declared by the jurisdiction profile
-(:mod:`typehaus.checks.jurisdiction`), and this module only turns registry results into it.
+(:mod:`typehaus.jurisdictions`), and this module only turns registry results into it.
 While the list lived here it drifted from the registry — two registered R401.3 checks were
 on no line of it — and a second jurisdiction would have meant an `if profile == ...` here.
 """
@@ -10,7 +10,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from typehaus.checks.jurisdiction import JurisdictionProfile
 from typehaus.checks.registry import CheckReport
 from typehaus.engineering.fingerprint import SETTLED, Freshness
 from typehaus.engineering.register import EngineeringRegister, Signoff
@@ -22,6 +21,7 @@ from typehaus.findings import (
     Severity,
     fold_results,
 )
+from typehaus.jurisdictions import JurisdictionProfile
 
 
 @dataclass(frozen=True)
@@ -163,7 +163,7 @@ def evaluate_permit_checklist(report: CheckReport,
     takes the looser view (UNKNOWN passes) for the day-to-day inner loop; see its docstring.
     """
     if isinstance(profile, str):
-        from typehaus.checks.code.mn_residential.profile import get_profile
+        from typehaus.jurisdictions import get_profile
 
         profile = get_profile(profile)
     items = [_item_from_findings(spec.label, spec.check_ids, report.findings,

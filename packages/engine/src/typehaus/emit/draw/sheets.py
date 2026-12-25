@@ -115,8 +115,8 @@ __all__ = [
 ]
 
 if TYPE_CHECKING:
-    from typehaus.checks.jurisdiction import JurisdictionProfile
     from typehaus.checks.registry import CheckReport, Preferences
+    from typehaus.jurisdictions import JurisdictionProfile
 
 
 def build_sheet_index(model: ResolvedModel,

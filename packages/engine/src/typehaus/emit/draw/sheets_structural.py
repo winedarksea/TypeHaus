@@ -44,8 +44,8 @@ from typehaus.resolve.model import ResolvedModel
 from typehaus.takeoff import hardware_takeoff
 
 if TYPE_CHECKING:
-    from typehaus.checks.jurisdiction import JurisdictionProfile
     from typehaus.checks.registry import CheckReport, Preferences
+    from typehaus.jurisdictions import JurisdictionProfile
 
 
 def structural_sheets(model: ResolvedModel, level_tags: list[str],

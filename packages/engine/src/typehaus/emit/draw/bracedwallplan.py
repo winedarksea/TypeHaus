@@ -40,7 +40,7 @@ from typehaus.resolve.braced_walls import resolved_braced_wall_panels
 from typehaus.resolve.model import ResolvedModel
 
 if TYPE_CHECKING:
-    from typehaus.checks.jurisdiction import JurisdictionProfile
+    from typehaus.jurisdictions import JurisdictionProfile
 
 
 def has_braced_wall_content(model: ResolvedModel, storey: str) -> bool:

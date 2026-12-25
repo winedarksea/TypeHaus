@@ -17,7 +17,7 @@ from typehaus.resolve.concrete import concrete_spec_of
 from typehaus.resolve.model import ResolvedModel
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
-    from typehaus.checks.jurisdiction import JurisdictionProfile
+    from typehaus.jurisdictions import JurisdictionProfile
 
 _BARS = {"hdg-a767": "Galvanized, ASTM A767", "black": "Uncoated", "epoxy": "Epoxy-coated"}
 #: IRC R403.1.3 hooks the wall's vertical bars into the footing in these categories only.

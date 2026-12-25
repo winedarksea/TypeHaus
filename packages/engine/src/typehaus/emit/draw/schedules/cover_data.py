@@ -27,7 +27,7 @@ from typehaus.model.enums import SLEEPING_OCCUPANCIES
 from typehaus.quantities import M_PER_IN
 
 if TYPE_CHECKING:  # pragma: no cover — annotations only
-    from typehaus.checks.jurisdiction import JurisdictionProfile
+    from typehaus.jurisdictions import JurisdictionProfile
     from typehaus.resolve.model import ResolvedModel
 
 NOT_STATED = "not stated"

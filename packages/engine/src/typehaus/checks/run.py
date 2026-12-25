@@ -6,8 +6,6 @@ from collections.abc import Iterable
 from dataclasses import replace
 from pathlib import Path
 
-from typehaus.checks.code.mn_residential.profile import DEFAULT_PROFILE_NAME, get_profile
-from typehaus.checks.jurisdiction import JurisdictionProfile
 from typehaus.checks.preferences_file import load_preferences
 from typehaus.checks.registry import (
     CheckContext,
@@ -24,6 +22,7 @@ from typehaus.engineering import (
     load_register,
 )
 from typehaus.findings import Finding
+from typehaus.jurisdictions import DEFAULT_PROFILE_NAME, JurisdictionProfile, get_profile
 from typehaus.model.plan import PlanModel
 from typehaus.resolve import ResolvedModel, resolve
 

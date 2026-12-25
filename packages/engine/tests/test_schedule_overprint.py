@@ -54,7 +54,6 @@ class _Capture:
 
 
 def test_schedules_print_without_overprint(catlin_model_ro):
-    from typehaus.checks.code.mn_residential.profile import get_profile
     from typehaus.emit.draw.framingplan import build_framing_plan
     from typehaus.emit.draw.schedule_plan_sheet import schedule_plan_sheet
     from typehaus.emit.draw.schedules.paged_tables import continuation_number, page_count
@@ -65,6 +64,7 @@ def test_schedules_print_without_overprint(catlin_model_ro):
     )
     from typehaus.emit.draw.sheet_writer import compose_sheet, set_paper
     from typehaus.emit.draw.sheets import SheetSpec
+    from typehaus.jurisdictions import get_profile
 
     capture = _Capture()
     profile = get_profile("mn-2020")

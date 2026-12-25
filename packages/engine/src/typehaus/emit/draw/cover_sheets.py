@@ -46,8 +46,8 @@ from typehaus.emit.draw.view_index import view_index
 if TYPE_CHECKING:
     from pathlib import Path
 
-    from typehaus.checks.jurisdiction import JurisdictionProfile
     from typehaus.checks.registry import CheckReport, Preferences
+    from typehaus.jurisdictions import JurisdictionProfile
     from typehaus.resolve.model import ResolvedModel
 
 COVER_TITLE = "Cover sheet"

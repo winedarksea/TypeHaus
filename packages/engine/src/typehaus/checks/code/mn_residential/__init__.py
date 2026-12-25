@@ -55,6 +55,3 @@ from typehaus.checks.code.mn_residential import (  # noqa: F401 - registers chec
     whole_house_ventilation,
     window_well,
 )
-from typehaus.checks.code.mn_residential.profile import MN_2020, PROFILES, get_profile
-
-__all__ = ["MN_2020", "PROFILES", "get_profile"]

@@ -15,8 +15,8 @@ from __future__ import annotations
 import pytest
 
 from typehaus.checks.code.mn_residential.crushed_stone_footings import crushed_stone_footings
-from typehaus.checks.code.mn_residential.profile import MN_2020
 from typehaus.findings import Result
+from typehaus.jurisdictions.minnesota import MN_2020
 from typehaus.model import CrushedStoneSpec
 from typehaus.quantities import inch
 

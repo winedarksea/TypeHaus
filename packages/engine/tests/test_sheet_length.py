@@ -11,12 +11,12 @@ from copy import copy
 
 import pytest
 
-from typehaus.checks.code.mn_residential.profile import MN_2020
 from typehaus.checks.registry import CheckContext, Preferences
 from typehaus.checks.structural.braced_wall import braced_wall_panels
 from typehaus.checks.structural.braced_wall_panels import braced_wall_panel_rules
 from typehaus.checks.structural.bracing_eval import evaluate_storey
 from typehaus.findings import Result
+from typehaus.jurisdictions.minnesota import MN_2020
 from typehaus.model.assembly import Layer
 from typehaus.model.braced_wall import BracedWallPanel
 from typehaus.model.enums import LayerFunction

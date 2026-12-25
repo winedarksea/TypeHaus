@@ -74,7 +74,7 @@ def test_inspections_lists_the_profiles_own_list_plus_the_houses_extra(house: Pa
 
     payload = json.loads(result.stdout)
     records = payload["inspections"]
-    from typehaus.checks.code.mn_residential.inspections import MN_INSPECTIONS
+    from typehaus.jurisdictions.minnesota import MN_INSPECTIONS
 
     # + girt_screws, truss_mep_review, break_blockouts_stripped, frost_soil_replacement
     assert len(records) == len(MN_INSPECTIONS) + 4

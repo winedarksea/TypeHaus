@@ -15,7 +15,6 @@ Three things are pinned here:
 
 from __future__ import annotations
 
-from typehaus.checks.code.mn_residential.profile import MN_2020
 from typehaus.checks.registry import CheckContext, Preferences
 from typehaus.checks.structural.partition_fasteners import (
     _CHECK_ID,
@@ -23,6 +22,7 @@ from typehaus.checks.structural.partition_fasteners import (
 )
 from typehaus.findings import Result
 from typehaus.hardware.config import DEFAULT_HARDWARE_TAKEOFF_CONFIG as CONFIG
+from typehaus.jurisdictions.minnesota import MN_2020
 from typehaus.model.refs import PublishedSpan
 from typehaus.quantities import ft, inch
 from typehaus.resolve.framing.profiles import cross_section

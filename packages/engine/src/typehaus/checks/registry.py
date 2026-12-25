@@ -15,16 +15,13 @@ from enum import Enum
 from typing import Any, TypeVar
 
 from typehaus.checks.crash import crash_finding
-
-# JurisdictionProfile lived here before it grew into its own module; it is still imported
-# from this one by existing call sites, so the name stays bound here deliberately.
-from typehaus.checks.jurisdiction import JurisdictionProfile, PermitItemSpec  # noqa: F401
 from typehaus.checks.print_layout import SheetLayout
 from typehaus.engineering import memo
 from typehaus.engineering.item import EngineeringRecord
 from typehaus.engineering.register import EngineeringRegister
 from typehaus.engineering.registry import NO_ENGINEERING
 from typehaus.findings import Authority, Finding, Result, Severity
+from typehaus.jurisdictions import JurisdictionProfile
 from typehaus.model.plan import PlanModel
 from typehaus.resolve.model import ResolvedModel
 
@@ -447,7 +444,7 @@ class CheckReport:
     findings: list[Finding]
     # The check ids that actually ran. A check emitting zero findings is otherwise
     # indistinguishable from one that never ran at all, so no coverage claim built on
-    # `findings` alone can be honest (→ checks/jurisdiction.py).
+    # `findings` alone can be honest (→ typehaus/jurisdictions).
     ran: tuple[str, ...] = ()
     # Carried through from the context so the *final* permit gate can be evaluated from a
     # report alone. A finding says "this rests on engineered design"; only the register can

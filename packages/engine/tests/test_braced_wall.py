@@ -17,7 +17,6 @@ from types import SimpleNamespace
 
 import pytest
 
-from typehaus.checks.code.mn_residential.profile import MN_2020
 from typehaus.checks.registry import CheckContext, Preferences
 from typehaus.checks.structural.braced_wall import (
     braced_wall_line_spacing,
@@ -36,6 +35,7 @@ from typehaus.emit.draw.braced_wall_marks import line_marks
 from typehaus.emit.draw.bracedwallplan import build_braced_wall_plan, has_braced_wall_content
 from typehaus.emit.draw.scene import Polyline, Text
 from typehaus.findings import Result
+from typehaus.jurisdictions.minnesota import MN_2020
 from typehaus.model.braced_wall import BracedWallPanel
 from typehaus.quantities import inch
 from typehaus.resolve.braced_walls import (

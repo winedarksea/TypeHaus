@@ -21,9 +21,9 @@ from typehaus.emit.draw.open_item_subjects import OTHER
 from typehaus.emit.draw.open_items import OpenItem
 
 if TYPE_CHECKING:
-    from typehaus.checks.jurisdiction import JurisdictionProfile
     from typehaus.checks.registry import CheckReport
     from typehaus.findings import Finding
+    from typehaus.jurisdictions import JurisdictionProfile
     from typehaus.resolve.model import ResolvedModel
 
 COVER, ENGINEERING = "general.cover", "schedule.engineering"

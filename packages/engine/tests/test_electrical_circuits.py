@@ -977,9 +977,9 @@ def test_a_combination_receptacle_counts_by_its_125v_half():
     Pinned on the predicate: since 2026 210.52(A)(2)(1) the counter run it serves is no
     longer wall space, so no room verdict hangs on it.
     """
-    from typehaus.checks.code.mn_residential.profile import MN_2020
     from typehaus.checks.mep.electrical import _counts_as_a_125v_receptacle
     from typehaus.checks.registry import CheckContext, Preferences
+    from typehaus.jurisdictions.minnesota import MN_2020
 
     plan = load_plan(CATLIN_DIR).plan
     kettle = next(e for e in plan.storey_elements("main") if e.tag == "ED-M-LIVING-KET1")
@@ -1017,7 +1017,7 @@ def test_wall_space_stops_at_a_run_of_counterless_fixed_cabinet():
     the type stops being fixed cabinetry. That is the behaviour 210.52(A)(2)(1) describes, and unlike a room
     verdict it cannot be made vacuous by adding a receptacle somewhere else.
     """
-    from typehaus.checks.code.mn_residential.profile import MN_2020
+    from typehaus.jurisdictions.minnesota import MN_2020
     from shapely.geometry import LineString
 
     from typehaus.checks.mep.electrical_spacing import _fixed_cabinet_intervals, _merged_intervals
@@ -1074,9 +1074,9 @@ def test_a_cabinet_behind_the_wall_does_not_break_this_rooms_wall_space(catlin_p
 
     from shapely.geometry import LineString, Point
 
-    from typehaus.checks.code.mn_residential.profile import MN_2020
     from typehaus.checks.mep.electrical_spacing import _fixed_cabinet_intervals
     from typehaus.checks.registry import CheckContext, Preferences
+    from typehaus.jurisdictions.minnesota import MN_2020
 
     plan, model = catlin_plan, catlin_model_ro
     assert _room_result(model, "RM-M-BED") == "pass"

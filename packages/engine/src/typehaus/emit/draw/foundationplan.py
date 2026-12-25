@@ -84,7 +84,7 @@ from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.solid_categories import in_slab_family
 
 if TYPE_CHECKING:
-    from typehaus.checks.jurisdiction import JurisdictionProfile
+    from typehaus.jurisdictions import JurisdictionProfile
 
 _ABREAST_M = 6.0 * M_PER_IN
 _BLOCK_ORDER = ("FOOTING AND PAD", "LOCATIONS", "WALL SCHEDULE", "REINFORCEMENT", "HOLD-DOWNS",

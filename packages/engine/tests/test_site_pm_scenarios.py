@@ -16,8 +16,8 @@ from pathlib import Path
 import pytest
 
 
-from typehaus.checks.jurisdiction import InspectionSpec, JurisdictionProfile
 from typehaus.cli.prices import ZERO
+from typehaus.jurisdictions import InspectionSpec, JurisdictionProfile
 from typehaus.schedule.graph import find_cycles
 from typehaus.schedule.inspection_state import (
     Attempt,

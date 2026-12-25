@@ -12,7 +12,6 @@ import matplotlib.pyplot as plt
 import pytest
 from _helpers import CATLIN
 
-from typehaus.checks.code.mn_residential.profile import get_profile
 from typehaus.emit.draw.open_items import NOT_STATED
 from typehaus.emit.draw.schedule_block import NoteBlock
 from typehaus.emit.draw.schedules.structural_criteria import design_criteria_table
@@ -28,6 +27,7 @@ from typehaus.emit.draw.schedules.structural_notes import (
 )
 from typehaus.emit.draw.schedules.wood_framing import wood_table
 from typehaus.emit.draw.sheets import build_sheet_index
+from typehaus.jurisdictions import get_profile
 
 
 @pytest.fixture(scope="module")

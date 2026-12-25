@@ -9,23 +9,6 @@ statement a claim rather than a hope.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING
-
-from typehaus.findings import HouseInputError
-from typehaus.model.nec import NEC
-
-if TYPE_CHECKING:  # pragma: no cover - a type-only edge, and the runtime import would cycle
-    from typehaus.checks.code.mn_energy import PrescriptiveEnvelope
-
-
-#: The one edition of each code the rules, tables and calculations here are read from. A
-#: profile states its own in the fields of these names, and one that differs is refused.
-APPLIED_EDITIONS: dict[str, object] = {
-    "irc_year": 2018, "nec_edition": NEC.EDITION, "asce7_edition": "7-16"}
-
-
-class UnsupportedEdition(HouseInputError):
-    """A profile adopts an edition of a code that no rule here is read from."""
 
 
 @dataclass(frozen=True)
@@ -96,15 +79,35 @@ class InspectionSpec:
 
 
 @dataclass(frozen=True)
+class PrescriptiveEnvelope:
+    """The prescriptive envelope of one climate zone, off the adopted energy code's own table."""
+
+    ceiling_r: float
+    floor_r: float
+    basement_wall_r: float
+    slab_r: float
+    window_u_max: float
+    # Often the window's number and not a second one: IRC Table N1102.1.2 carries ONE
+    # fenestration U-factor for climate zone 6 and R202 makes a glazed door fenestration, so a
+    # French or sliding leaf is graded on the window limit. What remains is R402.3.4's
+    # exemption for ONE side-hinged opaque door of 24 sf or less, which is why an opaque
+    # exterior leaf that states nothing is not reported as a gap.
+    door_u_max: float
+
+
+@dataclass(frozen=True)
 class JurisdictionProfile:
-    """A versioned code profile."""
+    """A versioned code profile: what one place adopts, states and asks for.
+
+    A fact about one LOT is ``Site``'s, never this one's. A city is its state's profile with a
+    few fields replaced (``dataclasses.replace``)."""
 
     name: str
     edition: str
     effective_date: str
     irc_base: str
     coverage_statement: str
-    # The editions adopted, as the rules read them (:data:`APPLIED_EDITIONS`). ``irc_base``,
+    # The editions adopted, as the rules read them (``registry.APPLIED_EDITIONS``). ``irc_base``,
     # ``nec_base`` and ``asce_edition`` are the words the cover prints for the same facts.
     irc_year: int | None = None
     nec_edition: str = ""
@@ -163,18 +166,6 @@ class JurisdictionProfile:
     seal_certification: str | None = None
     # The rule under which the building official may approve a deferred submittal.
     deferral_rule: str = ""
-
-    def refuse_other_editions(self) -> JurisdictionProfile:
-        """This profile, or :class:`UnsupportedEdition`: a label may not claim a code whose
-        rules did not run. A code the profile does not name is not a claim."""
-        wrong = [f"{name} = {getattr(self, name)!r} (this engine applies {applied!r})"
-                 for name, applied in APPLIED_EDITIONS.items()
-                 if getattr(self, name) not in (None, "", applied)]
-        if wrong:
-            raise UnsupportedEdition(
-                f"jurisdiction profile {self.name!r} adopts a code edition this engine does "
-                f"not apply: {'; '.join(wrong)}")
-        return self
 
     def permit_check_ids(self) -> frozenset[str]:
         return frozenset(cid for item in self.permit_items for cid in item.check_ids)

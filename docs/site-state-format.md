@@ -248,7 +248,7 @@ inspection covers, established from positive evidence in the model). It is a tab
 who made it.
 
 The profile's own list is data on `JurisdictionProfile.inspections`
-(`checks/jurisdiction.InspectionSpec`); `[[extra]]` is for what a house or an AHJ adds.
+(`jurisdictions/profile.InspectionSpec`); `[[extra]]` is for what a house or an AHJ adds.
 catlin carries one: the girt-screw hold before the foam goes on, with `authority = "owner"`
 — a hold the owner placed on themselves is not an AHJ visit, and giving it a phone number
 would be a lie.

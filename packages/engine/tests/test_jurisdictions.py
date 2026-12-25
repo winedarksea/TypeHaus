@@ -6,10 +6,15 @@ from dataclasses import replace
 
 import pytest
 
-from typehaus.checks.code.mn_residential.profile import MN_2020
-from typehaus.checks.jurisdiction import UnsupportedEdition
 from typehaus.checks.permit import evaluate_permit_checklist
 from typehaus.checks.registry import CheckReport
+from typehaus.jurisdictions import (
+    UnknownProfile,
+    UnsupportedEdition,
+    get_profile,
+    register_profile,
+)
+from typehaus.jurisdictions.minnesota import MN_2020
 
 
 def test_a_checklist_with_nothing_that_must_pass_keeps_the_permit_gate_shut() -> None:
@@ -26,5 +31,6 @@ def test_a_checklist_with_nothing_that_must_pass_keeps_the_permit_gate_shut() ->
     ("nec_edition", "2023 NEC"), ("irc_year", 2021), ("asce7_edition", "7-22")])
 def test_a_profile_naming_an_edition_no_rule_is_read_from_is_refused(field, value) -> None:
     with pytest.raises(UnsupportedEdition, match=f"{field}.*{value}"):
-        replace(MN_2020, **{field: value}).refuse_other_editions()
-    assert MN_2020.refuse_other_editions() is MN_2020
+        register_profile(replace(MN_2020, name="elsewhere", **{field: value}))
+    with pytest.raises(UnknownProfile):
+        get_profile("elsewhere")

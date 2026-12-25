@@ -1,5 +1,5 @@
 [project]
-# Whose code this house is checked against (checks/code/mn_residential/profile.py).
+# Whose code this house is checked against (packages/engine/src/typehaus/jurisdictions).
 jurisdiction = "mn-2020"
 
 [envelope]

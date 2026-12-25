@@ -21,10 +21,10 @@ vertical steel at all. The old table capped it at 7' and demanded an engineer.
 
 from __future__ import annotations
 
-from typehaus.checks.jurisdiction import JurisdictionProfile
 from typehaus.checks.registry import CheckContext, Preferences
 from typehaus.checks.structural.foundation import foundation_unbalanced_fill
 from typehaus.findings import Authority, Result
+from typehaus.jurisdictions import JurisdictionProfile
 from typehaus.model import (
     Assembly,
     Building,
@@ -256,7 +256,7 @@ def test_catlin_basement_passes_and_the_free_garden_walls_stay_engineered(catlin
     whether the porch deck braces their head. A third UNKNOWN — W-SG-ARCH, 16" and so off
     the table's thickest published section — went with the wall.
     """
-    from typehaus.checks.code.mn_residential.profile import MN_2020
+    from typehaus.jurisdictions.minnesota import MN_2020
 
     ctx = CheckContext(plan=catlin_model.plan, model=catlin_model,
                        preferences=Preferences(), profile=MN_2020)

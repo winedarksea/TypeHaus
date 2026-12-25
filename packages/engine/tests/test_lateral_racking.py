@@ -183,7 +183,7 @@ def _catlin_preferences():
 
 
 def _catlin_profile():
-    from typehaus.checks.code.mn_residential.profile import MN_2020
+    from typehaus.jurisdictions.minnesota import MN_2020
 
     return MN_2020
 

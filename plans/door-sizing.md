@@ -253,7 +253,7 @@ says so.
   a step over 1.5" FAILs falsely. Rewrite the branch to read the flag, and cite 1309.0311
   in the code comment.
 - Register `code.R311_1_egress_door` on the permit checklist in
-  `checks/code/mn_residential/profile.py`, beside the R311.2 line.
+  `jurisdictions/minnesota/permit_items_building.py`, beside the R311.2 line.
 - Oracle note: `houses/catlin/notes/egress_door_clear_width.md` quotes the Arch 1.29–1.30
   rows for D-M-ENTRY (33-5/16" clear, 79-1/4" high: PASS) and hand-works the
   2-11/16" fallback for a 3/0 to the same figure, so the estimate is checked against

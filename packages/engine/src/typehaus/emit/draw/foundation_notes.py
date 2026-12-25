@@ -46,7 +46,7 @@ from typehaus.emit.draw.structural_common import elevation_text, feet_inches
 from typehaus.resolve.model import ResolvedModel
 
 if TYPE_CHECKING:
-    from typehaus.checks.jurisdiction import JurisdictionProfile
+    from typehaus.jurisdictions import JurisdictionProfile
 
 
 _NO_FEET = "0'-"
@@ -59,7 +59,7 @@ _TIGHT_EXHAUST_M = 12 * 0.0254
 def foundation_general_notes(model: ResolvedModel,
                              profile: JurisdictionProfile | None = None) -> list[str]:
     """The numbered notes: the frost depth is the jurisdiction's the cover sheet names."""
-    from typehaus.checks.code.mn_residential.profile import DEFAULT_PROFILE_NAME, get_profile
+    from typehaus.jurisdictions import DEFAULT_PROFILE_NAME, get_profile
 
     if profile is None:
         profile = get_profile(DEFAULT_PROFILE_NAME)

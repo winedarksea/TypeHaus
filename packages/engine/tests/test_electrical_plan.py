@@ -382,9 +382,9 @@ def test_the_three_lighting_checks_pass_on_the_catlin_house(catlin_model):
 
 def test_a_fixture_with_no_switch_is_reported(catlin_model):
     """The check has to actually fire — one that only ever passes proves nothing."""
-    from typehaus.checks.code.mn_residential.profile import MN_2020
     from typehaus.checks.mep.lighting import lighting_controls
     from typehaus.checks.registry import CheckContext, Preferences
+    from typehaus.jurisdictions.minnesota import MN_2020
 
     def context(plan):
         return CheckContext(plan=plan, model=catlin_model, preferences=Preferences(),
@@ -418,9 +418,9 @@ def test_dark_sky_lighting_passes_on_the_catlin_house(catlin_model):
 def test_an_unshielded_cool_exterior_luminaire_is_reported(catlin_model):
     """Retype the garage-door light to the 4000K, unshielded shop light: both dark-sky
     gradings fail on that one fixture — no cutoff, and over the CCT ceiling."""
-    from typehaus.checks.code.mn_residential.profile import MN_2020
     from typehaus.checks.mep.lighting import dark_sky_lighting
     from typehaus.checks.registry import CheckContext, Preferences
+    from typehaus.jurisdictions.minnesota import MN_2020
 
     device = catlin_model.plan.by_tag("ED-G-EXT-LT-E")
     broken = device.model_copy(update={"type_ref": "ED-T-LT-SHOP4"})
@@ -470,9 +470,9 @@ def test_an_island_with_no_receptacle_is_reported(catlin_model):
     """
     from dataclasses import replace
 
-    from typehaus.checks.code.mn_residential.profile import MN_2020
     from typehaus.checks.mep.electrical_island import island_receptacle
     from typehaus.checks.registry import CheckContext, Preferences
+    from typehaus.jurisdictions.minnesota import MN_2020
 
     shift_x = -4 * 0.3048
     moved = [

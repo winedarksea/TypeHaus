@@ -11,7 +11,7 @@ from typehaus.emit.draw.structural_common import inches_text
 from typehaus.resolve.model import ResolvedModel
 
 if TYPE_CHECKING:
-    from typehaus.checks.jurisdiction import JurisdictionProfile
+    from typehaus.jurisdictions import JurisdictionProfile
 
 _NO_STONE = "footing.stone"
 _ACCEPT = "footing.stone.accept"

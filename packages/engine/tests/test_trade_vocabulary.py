@@ -60,7 +60,7 @@ def test_cost_codes_and_the_vocabulary_agree() -> None:
 
 
 def test_schedule_consumers_key_on_real_trades() -> None:
-    from typehaus.checks.code.mn_residential.inspections import MN_INSPECTIONS
+    from typehaus.jurisdictions.minnesota import MN_INSPECTIONS
     from typehaus.schedule.handoff import _BY_TRADE
     from typehaus.schedule.milestones import MILESTONE_OF_TRADE
     from typehaus.schedule.propose import DEFAULT_CONSTRAINTS, FAMILY_ORDER

@@ -9,10 +9,10 @@ from types import SimpleNamespace
 
 import pytest
 
-from typehaus.checks.code.mn_residential.profile import get_profile
 from typehaus.checks.mep.drain_cleanouts import drain_cleanouts, required_cleanout_locations
 from typehaus.emit.draw.plumbingplan import build_plumbing_plan
 from typehaus.emit.draw.scene import Symbol, Text
+from typehaus.jurisdictions import get_profile
 from typehaus.quantities import ft
 from typehaus.resolve.model import ResolvedDrainCleanout, ResolvedPipeRun
 from typehaus.takeoff.plumbing import plumbing_takeoff

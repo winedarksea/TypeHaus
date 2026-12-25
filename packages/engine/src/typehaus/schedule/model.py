@@ -35,7 +35,7 @@ VISIT_READINESS = ("ready", "blocked", "in_progress", "done", "verified")
 INSPECTION_READINESS = ("passed", "failed", "scheduled", "requested", "ready",
                         "not_ready", "not_applicable", "waived")
 
-#: Authorities an :class:`~typehaus.checks.jurisdiction.InspectionSpec` may name.
+#: Authorities an :class:`~typehaus.jurisdictions.InspectionSpec` may name.
 AUTHORITIES = ("building", "electrical", "plumbing", "mechanical", "report", "owner")
 
 

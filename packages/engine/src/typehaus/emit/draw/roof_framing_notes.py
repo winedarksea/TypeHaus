@@ -41,7 +41,7 @@ from typehaus.wind import wind_basis
 
 def submittal_rule() -> str:
     """The rule a later truss submittal waits on, in brackets after a space; "" for none."""
-    from typehaus.checks.code.mn_residential.profile import DEFAULT_PROFILE_NAME, get_profile
+    from typehaus.jurisdictions import DEFAULT_PROFILE_NAME, get_profile
 
     rule = get_profile(DEFAULT_PROFILE_NAME).deferral_rule
     return f" ({rule})" if rule else ""

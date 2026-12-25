@@ -72,7 +72,7 @@ TRUSS_DESIGN = _PLAIN["Roof framing outside the rafter span table"]
 
 def truss_design_item() -> OpenItem:
     """The truss drawings nobody has yet, as every sheet and the register say it."""
-    from typehaus.checks.code.mn_residential.profile import DEFAULT_PROFILE_NAME, get_profile
+    from typehaus.jurisdictions import DEFAULT_PROFILE_NAME, get_profile
 
     rule = get_profile(DEFAULT_PROFILE_NAME).deferral_rule
     return OpenItem(

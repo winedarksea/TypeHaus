@@ -18,7 +18,7 @@ IN = 0.0254
 
 @pytest.fixture(scope="module")
 def starter(starter_dir):
-    from typehaus.checks.code.mn_residential.profile import get_profile
+    from typehaus.jurisdictions import get_profile
     from typehaus.resolve import resolve
     from typehaus.source import load_plan
 
