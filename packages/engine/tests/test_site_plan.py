@@ -164,7 +164,13 @@ def _fully_annotated(catlin_model):
     exercised here against a site that carries one of everything rather than waiting on
     ``houses/catlin`` to grow a driveway.
     """
-    from typehaus.model.site import Benchmark, Easement, ErosionControl, StreetFrontage
+    from typehaus.model.site import (
+        Benchmark,
+        Easement,
+        ErosionControl,
+        StreetFrontage,
+        ZoningLimits,
+    )
     from typehaus.quantities import ft, pt
 
     easement = Easement(kind="utility", width=ft(6),
@@ -177,6 +183,7 @@ def _fully_annotated(catlin_model):
     return _with_site(
         catlin_model,
         zoning_district="RL",
+        zoning_limits=ZoningLimits(max_lot_coverage_pct=40.0, max_height_ft=35.0),
         parcel_basis="placeholder",
         easements=(easement,),
         erosion_controls=(fence, entrance),
@@ -226,7 +233,7 @@ def test_the_zoning_table_prints_the_district_maximum(catlin_model):
     rows = [line for line in _texts(build_site_plan(_fully_annotated(catlin_model)),
                                     "C-ANNO-TABL")
             if line.startswith(("BUILDING COVERAGE", "BUILDING HEIGHT"))]
-    assert any("40% MAX" in row for row in rows)  # RL, St Paul Ord. 23-43
+    assert any("40% MAX" in row for row in rows)  # the authored limit
     assert any("35' MAX" in row for row in rows)
 
 

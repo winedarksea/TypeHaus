@@ -25,6 +25,7 @@ from typehaus.model.site import (
     StreetFrontage,
     SubgradeModulus,
     UtilityLine,
+    ZoningLimits,
 )
 from typehaus.quantities import Angle, Length, Point2D, Temperature, deg
 
@@ -128,6 +129,7 @@ class Site(HausModel):
     pin: str | None = None  # county parcel identification number
     legal_description: str | None = None
     zoning_district: str | None = None  # St Paul post-Ord. 23-43: "RL" | "H1" | "H2"
+    zoning_limits: ZoningLimits | None = None   # None: no limit is printed
     # Where the parcel ring came from. ``None`` means nobody has said, which is a different
     # and worse answer than an honest "placeholder": the drawing then cannot mark itself.
     # ``"survey"`` is the only value a permit set may print without a caveat, and it earns

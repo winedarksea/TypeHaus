@@ -71,6 +71,7 @@ from typehaus import (
     SubgradeModulus,
     UtilityKind,
     UtilityLine,
+    ZoningLimits,
     deg,
     degF,
     ft,
@@ -244,6 +245,11 @@ SITE = Site(
     # empty row on the cover is a gap a reviewer can see, a made-up parcel number is not.
     address="LOT TBD - Saint Paul, Ramsey County, MN",
     zoning_district="H1",
+    # Saint Paul Ord. 23-43: H1 coverage and height; accessory heights 63.501(d); driveway and
+    # parking paving the lesser of 15% of the lot and 1,000 sf.
+    zoning_limits=ZoningLimits(max_lot_coverage_pct=45.0, max_height_ft=35.0,
+                               accessory_max_height_ft=18.0, accessory_max_height_flat_ft=15.0,
+                               max_paving_pct=15.0, max_paving_ft2=1000.0),
     # The one field that makes every dimension on C-101 honest. "plat" says the owner has
     # STATED the lot's dimensions (50' x 133') off a record, and that nobody has certified
     # them: `code.site_parcel_is_surveyed` reports UNKNOWN, not PASS. It becomes "survey"

@@ -282,6 +282,7 @@ from typehaus.model.site import (
     StreetFrontage,
     SubgradeModulus,
     UtilityLine,
+    ZoningLimits,
     load_basemap_geojson,
 )
 from typehaus.model.slab_fall import DrainDish, SlabFall
@@ -567,7 +568,7 @@ __all__ = [
     "SpotElevation", "ImperviousSurface",
     "WindowWell", "WindowWellStandard", "CastWellSpec", "WellConstructionRow", "WellCoverRow",
     "WellLadderRow", "WellNotch", "VeneerTieStandard",
-    "UtilityLine",
+    "UtilityLine", "ZoningLimits",
     "Easement", "ErosionControl", "StreetFrontage", "Benchmark",
     "Contour", "Basemap", "load_basemap_geojson",
     "LayerFunction", "LayerDatum", "ControlLayer", "JunctionPolicy", "Occupancy",

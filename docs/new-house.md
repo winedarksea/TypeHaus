@@ -54,6 +54,7 @@ In `plan/site.py`:
 | `soil_class`, `soil_bearing_psf` | the soils report, or the code's lowest class if there is none |
 | `air_freezing_index_f_days` | the design index, only where a footing needs R403.3 frost insulation |
 | `address`, `pin`, `zoning_district` | what the title block prints |
+| `zoning_limits` | the district's coverage, height and paving caps; unstated ones print no limit |
 
 In `preferences.toml`:
 
