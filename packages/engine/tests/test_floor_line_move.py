@@ -39,7 +39,7 @@ from typehaus.model import (
 )
 from typehaus.resolve import resolve
 
-_SPF = Material(tag="spf", name="SPF framing", r_per_inch=1.25, perm_rating=2.9)
+_SPF = Material(tag="spf", name="SPF framing", r_per_inch=1.25, permeability_perm_in=2.9)
 _EXT = Assembly(tag="EXT", layers=(
     Layer(name="stud", material_ref="spf", thickness=inch(5.5),
           function=LayerFunction.STRUCTURE),))

@@ -59,11 +59,12 @@ _NORMALS = (
 # the below-grade ΔT and not only to the condensation gate.
 _MSP_MONTHLY_MEANS_F = tuple(normal.temp_f for normal in _NORMALS)
 
-_GYPSUM = Material(tag="gwb", name="Gypsum board", r_per_inch=0.9, perm_rating=18.8)
-_STUD = Material(tag="spf", name="SPF framing", r_per_inch=1.25, perm_rating=2.9)
-_WOOL = Material(tag="wool", name="Mineral wool", r_per_inch=4.2, perm_rating=116.0)
-_PLYWOOD = Material(tag="ply", name="Structural plywood", r_per_inch=1.25, perm_rating=0.30)
-_EPS = Material(tag="eps", name="EPS rigid insulation", r_per_inch=4.0, perm_rating=3.9)
+_GYPSUM = Material(tag="gwb", name="Gypsum board", r_per_inch=0.9, permeability_perm_in=18.8)
+_STUD = Material(tag="spf", name="SPF framing", r_per_inch=1.25, permeability_perm_in=2.9)
+_WOOL = Material(tag="wool", name="Mineral wool", r_per_inch=4.2, permeability_perm_in=116.0)
+_PLYWOOD = Material(tag="ply", name="Structural plywood", r_per_inch=1.25,
+                    permeability_perm_in=0.30)
+_EPS = Material(tag="eps", name="EPS rigid insulation", r_per_inch=4.0, permeability_perm_in=3.9)
 _LIBRARY = Library(materials=(_GYPSUM, _STUD, _WOOL, _PLYWOOD, _EPS))
 
 
@@ -281,5 +282,5 @@ def test_library_walls_earn_a_real_permeance_verdict() -> None:
                                         preferences=Preferences())
         assert gate is not None and gate.analysis.known
     fiber_cement = next(m for m in ALL_MATERIALS if m.tag == "fiber-cement")
-    assert fiber_cement.perm_rating is None
+    assert fiber_cement.permeability_perm_in is None
     assert fiber_cement.vapor_permeance_perms is None

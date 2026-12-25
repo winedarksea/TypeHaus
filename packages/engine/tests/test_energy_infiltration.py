@@ -60,10 +60,10 @@ _HEATING_DELTA = _SETPOINT_F - _DESIGN_F  # 85 F
 _M3_TO_FT3 = 35.31466672148859
 
 _MATERIALS = (
-    Material(tag="gwb", name="Gypsum board", r_per_inch=0.9, perm_rating=18.8),
-    Material(tag="spf", name="SPF framing", r_per_inch=1.25, perm_rating=2.9),
-    Material(tag="wool", name="Mineral wool", r_per_inch=4.2, perm_rating=116.0),
-    Material(tag="ply", name="Structural plywood", r_per_inch=1.25, perm_rating=0.30),
+    Material(tag="gwb", name="Gypsum board", r_per_inch=0.9, permeability_perm_in=18.8),
+    Material(tag="spf", name="SPF framing", r_per_inch=1.25, permeability_perm_in=2.9),
+    Material(tag="wool", name="Mineral wool", r_per_inch=4.2, permeability_perm_in=116.0),
+    Material(tag="ply", name="Structural plywood", r_per_inch=1.25, permeability_perm_in=0.30),
 )
 
 _ASSEMBLY = Assembly(tag="EXT", layers=(

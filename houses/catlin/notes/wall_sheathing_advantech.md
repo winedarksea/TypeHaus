@@ -87,7 +87,7 @@ What a swap touches:
   gone: new horizontal joints, `structural.sheathing_edge_support` and `bracing_eval` item 8
   (horizontal blocking, now x2.00) will react, and `sheet_goods` sheet counts change. Assume
   this is where any new `haus check` findings come from.
-- **Material tag.** Needs a new `advantech-sheathing` Material (Structural I OSB, `perm_rating`
+- **Material tag.** Needs a new `advantech-sheathing` Material (Structural I OSB, `permeability_perm_in`
   or `vapor_permeance_perms` authored from the APA OSB row since Huber publishes none,
   `specific_gravity` 0.44 lateral) in `packages/engine/src/typehaus/library/materials/sheathing.py`
   (and its `__init__.py` list near line 124), or house-local in

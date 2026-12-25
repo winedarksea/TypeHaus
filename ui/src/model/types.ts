@@ -1674,10 +1674,10 @@ export interface MaterialSpec {
   r_per_inch: number | null;
   // Water-vapour *permeability* — US perm-inch, so it scales with layer depth. For bulk
   // materials (foam, mineral wool, lumber, concrete).
-  perm_rating: number | null;
+  permeability_perm_in: number | null;
   // Water-vapour *permeance* of the finished product — US perms, thickness-independent, from
   // its ASTM E96 rating (housewrap, metal cladding, foil facers, composite sheathing). Takes
-  // precedence over `perm_rating`; `0` is a real vapour barrier, distinct from `null`
+  // precedence over `permeability_perm_in`; `0` is a real vapour barrier, distinct from `null`
   // ("not authored" → report UNKNOWN, never substitute). Resolve the two through
   // `vaporPermeanceAt` (model/vapor.ts), which mirrors Material.vapor_permeance_at.
   vapor_permeance_perms?: number | null;

@@ -13,7 +13,7 @@ export function runProfiledMetalSkinTests(): void {
     [[0, 1, 2]], [[0, -1, 0], [0, -1, 0], [0, -1, 0]]);
   for (const finish of ["board-and-batten", "ribbed-panel", "corrugated", "standing-seam"]) {
     const materials = [{ tag: "panel", name: "Painted panel", color: "#6b7076", finish,
-      r_per_inch: null, perm_rating: null, density: null }];
+      r_per_inch: null, permeability_perm_in: null, density: null }];
     const wall = {
       uid: "wall", tag: "W", kind: "Wall", axis: [[0, 0], [1, 0]],
       z0_m: 0, z1_m: 1, members: [],

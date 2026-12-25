@@ -34,7 +34,7 @@ MATERIALS_HARDWOOD = [
     # The WALLS: basswood, made up from one more owner log. The ceiling is aspen (below).
     Material(tag="catlin-sauna-shiplap",
              name="Basswood/aspen shiplap sauna liner (4/4), site-milled",
-             r_per_inch=1.3, perm_rating=20.0, hatch="lumber", color="#e5dcc4",
+             r_per_inch=1.3, permeability_perm_in=20.0, hatch="lumber", color="#e5dcc4",
              finish="shiplap", species="basswood", wood_surface="unfinished", stock_bf_per_sqft=1.1,
              nominal_quarters=4, milling_profile="shiplap", requires_custom_milling=True,
              source="Catlin site-milled sauna wall liner: owner basswood, made up from one more owner basswood or aspen log (notes/wood_supply.md). Unfinished."),
@@ -42,7 +42,7 @@ MATERIALS_HARDWOOD = [
     # resin-free and a classic sauna board; dry to 8-10% MC, 5 1/2" face.
     Material(tag="catlin-sauna-ceiling-shiplap",
              name="Aspen shiplap sauna ceiling liner (4/4), site-milled",
-             r_per_inch=1.3, perm_rating=20.0, hatch="lumber", color="#e3d6bd",
+             r_per_inch=1.3, permeability_perm_in=20.0, hatch="lumber", color="#e3d6bd",
              finish="shiplap", species="aspen", wood_surface="unfinished", stock_bf_per_sqft=1.1,
              nominal_quarters=4, milling_profile="shiplap", requires_custom_milling=True,
              source="Catlin site-milled sauna ceiling liner: owner aspen, made up from one more owner log (notes/wood_supply.md). Dried to 8-10% MC, 5 1/2\" face over 5\" coverage, unfinished."),

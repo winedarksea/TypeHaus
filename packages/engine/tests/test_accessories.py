@@ -136,7 +136,7 @@ def _braced_frame(*, plane_offset=None, foot_lap=None):
     from typehaus.resolve import resolve
 
     materials = (
-        Material(tag="spf", name="SPF framing", r_per_inch=1.25, perm_rating=2.9),
+        Material(tag="spf", name="SPF framing", r_per_inch=1.25, permeability_perm_in=2.9),
         Material(tag="post-paint-white", name="White-painted post", r_per_inch=1.25),
     )
     assemblies = (

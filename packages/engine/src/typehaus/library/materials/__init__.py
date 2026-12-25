@@ -1,6 +1,6 @@
 """The shared material catalog, in part ported from ifcplot/assemblies.py.
 
-Water-vapour ratings follow the two-field split on ``Material``: ``perm_rating`` is
+Water-vapour ratings follow the two-field split on ``Material``: ``permeability_perm_in`` is
 permeability in US perm-inch for bulk substances, ``vapor_permeance_perms`` is the
 thickness-independent ASTM E96 permeance of a finished sheet. Every value below cites the
 published test or manufacturer datasheet it came from, per CONTRIBUTING §3. Where the

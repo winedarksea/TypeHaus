@@ -43,7 +43,7 @@ from typehaus.model import (
     pt,
 )
 
-_MATERIALS = (Material(tag="spf", name="SPF framing", r_per_inch=1.25, perm_rating=2.9),)
+_MATERIALS = (Material(tag="spf", name="SPF framing", r_per_inch=1.25, permeability_perm_in=2.9),)
 _ASSEMBLY = Assembly(tag="EXT", layers=(
     Layer(name="stud", material_ref="spf", thickness=inch(5.5),
           function=LayerFunction.STRUCTURE),

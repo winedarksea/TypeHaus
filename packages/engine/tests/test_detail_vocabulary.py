@@ -82,10 +82,10 @@ def _component_nodes(scene, name: str):
 # Catlin has no such stack (the garage ICF is aligned flush), and the shelf recipe still
 # has to be covered, so this is the model it is covered against.
 _STEP_MATERIALS = (
-    Material(tag="concrete", name="Concrete", r_per_inch=0.08, perm_rating=3.2),
-    Material(tag="spf", name="SPF", r_per_inch=1.25, perm_rating=20.0),
-    Material(tag="osb", name="OSB", r_per_inch=1.0, perm_rating=2.0),
-    Material(tag="siding", name="Siding", r_per_inch=0.1, perm_rating=50.0),
+    Material(tag="concrete", name="Concrete", r_per_inch=0.08, permeability_perm_in=3.2),
+    Material(tag="spf", name="SPF", r_per_inch=1.25, permeability_perm_in=20.0),
+    Material(tag="osb", name="OSB", r_per_inch=1.0, permeability_perm_in=2.0),
+    Material(tag="siding", name="Siding", r_per_inch=0.1, permeability_perm_in=50.0),
 )
 _STEP_STEM = Assembly(tag="STEP_STEM", layers=(
     Layer(name="concrete", material_ref="concrete", thickness=inch(12.0),

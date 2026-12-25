@@ -11,7 +11,7 @@ MATERIALS: tuple[Material, ...] = (
         name="SPF No. 2 & Btr framing lumber",
         r_per_inch=1.25,
         density=460.0,
-        perm_rating=2.9,
+        permeability_perm_in=2.9,
         hatch="lumber",
         color="#d8c9a6",
         # NDS 2018 Table 12.3.3A, "Spruce-Pine-Fir". The stud is the MAIN member every
@@ -67,7 +67,7 @@ MATERIALS: tuple[Material, ...] = (
         name="KDAT southern yellow pine No. 2 (treated exterior framing)",
         r_per_inch=0.95,
         density=600.0,
-        perm_rating=2.9,
+        permeability_perm_in=2.9,
         hatch="lumber",
         color="#bfa06a",
         preservative_treated=True,
@@ -88,7 +88,7 @@ MATERIALS: tuple[Material, ...] = (
         name="Pressure-treated southern yellow pine No. 2 (sill plate)",
         r_per_inch=0.95,
         density=600.0,
-        perm_rating=2.9,
+        permeability_perm_in=2.9,
         hatch="lumber",
         color="#b3ad82",
         preservative_treated=True,
@@ -102,7 +102,7 @@ MATERIALS: tuple[Material, ...] = (
     # member with published engineered values, not sawn stock built up in plies, and a
     # takeoff that priced it as 2x KDAT would under-bill it by half.
     #
-    # NO ``perm_rating``: none is published for a treated glulam lay-up, and this member
+    # NO ``permeability_perm_in``: none is published for a treated glulam lay-up, and this member
     # never sits in a vapour stack (Glaser reports UNKNOWN rather than a guess).
     Material(
         tag="glulam-treated",
@@ -143,7 +143,7 @@ MATERIALS: tuple[Material, ...] = (
         name="25 ga. steel C-stud",
         r_per_inch=0.0,
         density=7850.0,
-        perm_rating=120.0,
+        permeability_perm_in=120.0,
         hatch="metal",
         color="#91979d",
         source=f"{_UAF}: 'Air, still' 120 perm-in — the vapour path through a spaced "
@@ -155,7 +155,7 @@ MATERIALS: tuple[Material, ...] = (
         name="Mild steel, black powder coat",
         r_per_inch=0.0,
         density=7850.0,
-        perm_rating=0.0,
+        permeability_perm_in=0.0,
         hatch="metal",
         color="#232426",
         source="Colour is a display black, not a maker's chip",
@@ -166,7 +166,7 @@ MATERIALS: tuple[Material, ...] = (
         name="Weathering steel sheet, A606-4, unpainted",
         r_per_inch=0.0,
         density=7850.0,
-        perm_rating=0.0,
+        permeability_perm_in=0.0,
         hatch="metal",
         color="#8a4b2d",
         source="Colour is a display rust, not a maker's chip",
@@ -177,7 +177,7 @@ MATERIALS: tuple[Material, ...] = (
         r_per_inch=1.00,
         density=530.0,
         specific_gravity=0.50,
-        perm_rating=2.9,
+        permeability_perm_in=2.9,
         hatch="lumber",
         color="#d9b077",
         finish="clear-satin-hardwax-oil",
@@ -194,7 +194,7 @@ MATERIALS: tuple[Material, ...] = (
         # A bearing wall's plate where SPF crushes: NDS 2018 Supplement Table 4A, Douglas
         # Fir-Larch No. 2, Fc-perp 625 psi (SPF 425); Table 12.3.3A specific gravity 0.50.
         specific_gravity=0.50,
-        perm_rating=2.9,
+        permeability_perm_in=2.9,
         hatch="lumber",
         color="#d4b98f",
         source="NDS 2018 Supplement Table 4A Douglas Fir-Larch No. 2 (Fc-perp 625 psi); "

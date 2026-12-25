@@ -330,7 +330,7 @@ def test_project_serializes_the_active_clearance_code_profile(catlin_payload):
 def test_catalog_materials_carry_both_vapour_fields_and_their_source(catlin_payload):
     """Both permeance fields must cross the UI boundary, and they are not interchangeable.
 
-    ``perm_rating`` is perm-*inch* (scales with depth); ``vapor_permeance_perms`` is the
+    ``permeability_perm_in`` is perm-*inch* (scales with depth); ``vapor_permeance_perms`` is the
     finished product's ASTM E96 permeance and wins outright. A consumer given only the first
     would divide a whole-sheet rating by a thickness and invent a number nobody measured —
     which is precisely what ``Material.vapor_permeance_at`` refuses to do. Catlin authors
@@ -340,7 +340,7 @@ def test_catalog_materials_carry_both_vapour_fields_and_their_source(catlin_payl
     materials = {m["tag"]: m for m in catlin_payload["catalog"]["materials"]}
     assert materials, "the catalog must publish its materials"
     for material in materials.values():
-        assert {"perm_rating", "vapor_permeance_perms", "source"} <= material.keys()
+        assert {"permeability_perm_in", "vapor_permeance_perms", "source"} <= material.keys()
 
     sheet_rated = {tag: m["vapor_permeance_perms"] for tag, m in materials.items()
                    if m["vapor_permeance_perms"] is not None}

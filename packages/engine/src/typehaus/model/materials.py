@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import Literal
 
+from pydantic import AliasChoices, Field
+
 from typehaus.model.base import HausModel
 from typehaus.model.cladding_trim import TrimCondition
 from typehaus.model.paint import PaintSpec
@@ -27,12 +29,14 @@ class Material(HausModel):
     # (grain/(ft²·h·inHg·in)). The Glaser walk divides it by the layer thickness.
     # Author this for bulk materials whose vapour resistance scales with depth (foam,
     # mineral wool, lumber, concrete). Sheet goods use ``vapor_permeance_perms`` instead.
-    perm_rating: float | None = None
+    # ``perm_rating`` is its old name, still read.
+    permeability_perm_in: float | None = Field(
+        default=None, validation_alias=AliasChoices("permeability_perm_in", "perm_rating"))
     # Water-vapour *permeance* of the product as installed — US perms, thickness-independent.
     # Author this where the published ASTM E96 rating belongs to the finished sheet rather
     # than to a depth of substance (housewrap, metal cladding, foil facers, composite
     # sheathing panels): dividing such a rating by a nominal thickness would invent a number
-    # the test never measured. Takes precedence over ``perm_rating`` when both are present.
+    # the test never measured. Takes precedence over ``permeability_perm_in`` when both are present.
     # ``0.0`` is meaningful and distinct from ``None``: a true vapour barrier, not missing data.
     vapor_permeance_perms: float | None = None
     density: float | None = None  # kg/m³ (thermal mass / dead load headroom)
@@ -356,9 +360,10 @@ class Material(HausModel):
         """
         if self.vapor_permeance_perms is not None:
             return self.vapor_permeance_perms
-        if self.perm_rating is None or self.perm_rating <= 0.0 or thickness_inches <= 0.0:
+        permeability = self.permeability_perm_in
+        if permeability is None or permeability <= 0.0 or thickness_inches <= 0.0:
             return None
-        return self.perm_rating / thickness_inches
+        return permeability / thickness_inches
 
 
 register_constructor("Material", Material)

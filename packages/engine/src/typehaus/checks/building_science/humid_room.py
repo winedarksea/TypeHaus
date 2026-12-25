@@ -204,7 +204,7 @@ def humid_room_liner(ctx: CheckContext) -> list[Finding]:
                 f"{surface.room_tag}/{surface.wall_tag}: the air+vapour layer(s) "
                 f"({', '.join(unknown_materials)}) carry no permeance",
                 tags,
-                fix="author perm_rating (perm-in) or vapor_permeance_perms (perms) with "
+                fix="author permeability_perm_in (perm-in) or vapor_permeance_perms (perms) with "
                     "its ASTM E96 source — a liner nobody measured is not a Class I layer",
             ))
         elif best_perms <= _CLASS_I_PERMS:

@@ -314,7 +314,7 @@ def _unknown_finding(analysis: CondensationAnalysis, label: str, check_id: str) 
         message=(f"{label}: UNKNOWN — missing Glaser inputs: "
                  + ", ".join(analysis.unknown_materials)),
         element_tags=(analysis.assembly_tag,), result=Result.UNKNOWN,
-        fix_hint="author perm_rating (perm-in) or vapor_permeance_perms (perms) with "
+        fix_hint="author permeability_perm_in (perm-in) or vapor_permeance_perms (perms) with "
                  "its ASTM E96 / manufacturer source on the named material",
     )
 

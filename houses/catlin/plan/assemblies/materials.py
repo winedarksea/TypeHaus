@@ -348,7 +348,7 @@ MATERIALS = [
     # W-M-STRW's stair-face leaf, which is also the back of the mudroom coat nooks. Overlay on
     # both faces because both are painted. Plywood-series thermal/vapour numbers.
     Material(tag="mdo-plywood-interior", name='1/2" MDO plywood, two-sided overlay, painted white',
-             r_per_inch=1.25, density=610.0, perm_rating=0.30, hatch="lumber", color="#f2f0ea",
+             r_per_inch=1.25, density=610.0, permeability_perm_in=0.30, hatch="lumber", color="#f2f0ea",
              finish="satin-enamel",
              source="1/2 in. medium density overlay plywood, overlay both faces (MDO 2S), interior paint grade. Resin-fibre face takes paint without grain telegraphing and holds hook screws. Seal edges, prime and paint both faces with the same white scrubbable enamel as the mudroom shiplap (#f2f0ea) before hanging."),
     *MATERIALS_ENTRY_SCREEN,

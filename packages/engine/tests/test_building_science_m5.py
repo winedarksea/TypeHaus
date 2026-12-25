@@ -38,11 +38,12 @@ from typehaus.resolve import resolve
 _HEATING_DESIGN_F = -15.0
 
 # Sourced properties, spelled here so the expected planes below are hand-checkable.
-_GYPSUM = Material(tag="gwb", name="Gypsum board", r_per_inch=0.9, perm_rating=18.8)
-_STUD = Material(tag="spf", name="SPF framing", r_per_inch=1.25, perm_rating=2.9)
-_WOOL = Material(tag="wool", name="Mineral wool", r_per_inch=4.2, perm_rating=116.0)
-_PLYWOOD = Material(tag="ply", name="Structural plywood", r_per_inch=1.25, perm_rating=0.30)
-_EPS = Material(tag="eps", name="EPS rigid insulation", r_per_inch=4.0, perm_rating=3.9)
+_GYPSUM = Material(tag="gwb", name="Gypsum board", r_per_inch=0.9, permeability_perm_in=18.8)
+_STUD = Material(tag="spf", name="SPF framing", r_per_inch=1.25, permeability_perm_in=2.9)
+_WOOL = Material(tag="wool", name="Mineral wool", r_per_inch=4.2, permeability_perm_in=116.0)
+_PLYWOOD = Material(tag="ply", name="Structural plywood", r_per_inch=1.25,
+                    permeability_perm_in=0.30)
+_EPS = Material(tag="eps", name="EPS rigid insulation", r_per_inch=4.0, permeability_perm_in=3.9)
 _STEEL = Material(tag="steel", name="Sheet steel", r_per_inch=0.0, vapor_permeance_perms=0.0)
 
 _WALL_MATERIALS = (_GYPSUM, _STUD, _WOOL, _PLYWOOD, _EPS, _STEEL)
@@ -63,9 +64,10 @@ def _framed_wall_layers(*outboard: Layer) -> tuple[Layer, ...]:
 
 
 def test_glaser_reports_crossing_and_missing_perm() -> None:
+    # ``perm_rating`` is the field's old name, still read.
     wool = Material(tag="wool", name="Mineral wool", r_per_inch=4.0, perm_rating=116.0)
     vapor_closed = Material(tag="barrier", name="Vapor closed membrane", r_per_inch=1.0,
-                            perm_rating=0.1)
+                            permeability_perm_in=0.1)
     assembly = Assembly(tag="RISK", layers=(
         Layer(name="cavity insulation", material_ref="wool", thickness=inch(5.5),
               function=LayerFunction.INSULATION),
@@ -78,7 +80,7 @@ def test_glaser_reports_crossing_and_missing_perm() -> None:
     assert risk.crossing_layer == "cavity insulation"
     assert risk.crossing_fraction is not None
 
-    unknown_material = vapor_closed.model_copy(update={"perm_rating": None})
+    unknown_material = vapor_closed.model_copy(update={"permeability_perm_in": None})
     unknown = analyze_assembly(assembly, Library(materials=(wool, unknown_material)),
                                heating_design_temp_f=_HEATING_DESIGN_F,
                                preferences=Preferences())
@@ -125,7 +127,7 @@ def test_exterior_insulation_and_drier_air_clear_the_dew_point() -> None:
 def test_missing_permeance_reports_unknown_naming_the_material() -> None:
     """One unsourced material anywhere in the stack must surface as UNKNOWN naming it,
     not as a profile computed from a substituted default (#32)."""
-    unsourced = _PLYWOOD.model_copy(update={"perm_rating": None, "name": "Unrated panel"})
+    unsourced = _PLYWOOD.model_copy(update={"permeability_perm_in": None, "name": "Unrated panel"})
     assembly = Assembly(tag="GAP", layers=_framed_wall_layers())
     analysis = analyze_assembly(
         assembly, Library(materials=(_GYPSUM, _STUD, _WOOL, unsourced, _EPS)),
@@ -139,7 +141,7 @@ def test_missing_permeance_reports_unknown_naming_the_material() -> None:
 
 def test_missing_cavity_fill_permeance_names_the_fill_not_the_stud() -> None:
     """The bay is the path the walk uses, so an unsourced *fill* is the missing input."""
-    unsourced_fill = _WOOL.model_copy(update={"perm_rating": None, "name": "Unrated batt"})
+    unsourced_fill = _WOOL.model_copy(update={"permeability_perm_in": None, "name": "Unrated batt"})
     assembly = Assembly(tag="GAP-FILL", layers=_framed_wall_layers())
     analysis = analyze_assembly(
         assembly, Library(materials=(_GYPSUM, _STUD, unsourced_fill, _PLYWOOD)),
@@ -282,7 +284,7 @@ def test_interior_continuous_insulation_can_be_the_warm_side_retarder() -> None:
     credited as a warm-side retarder.
     """
     foil = Material(tag="foil-polyiso", name="Foil-faced polyisocyanurate",
-                    r_per_inch=6.0, perm_rating=0.03)
+                    r_per_inch=6.0, permeability_perm_in=0.03)
     library = Library(materials=(*_WALL_MATERIALS, foil))
     board = Layer(name="foil-polyiso", material_ref="foil-polyiso", thickness=inch(2.0),
                   function=LayerFunction.INSULATION)
@@ -327,7 +329,7 @@ def test_warm_side_paint_raises_the_stud_plane_margin() -> None:
 
 
 def _envelope_plan() -> PlanModel:
-    material = Material(tag="wool", name="Mineral wool", r_per_inch=4.0, perm_rating=116.0)
+    material = Material(tag="wool", name="Mineral wool", r_per_inch=4.0, permeability_perm_in=116.0)
     # Cladding is what marks a wall as the above-grade envelope for both the block load
     # and the condensation scoping, so an exterior-wall fixture has to carry one.
     assembly = Assembly(tag="EXT", layers=(

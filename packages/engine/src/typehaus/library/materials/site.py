@@ -74,7 +74,7 @@ MATERIALS: tuple[Material, ...] = (
     Material(
         tag="geotextile-separation",
         name="Non-woven geotextile separation fabric",
-        perm_rating=100.0,
+        permeability_perm_in=100.0,
         hatch="membrane",
         color="#9a9a8c",
         source="AASHTO M288 Class 2 non-woven geotextile.",

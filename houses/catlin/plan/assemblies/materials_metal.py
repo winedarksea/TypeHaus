@@ -382,7 +382,7 @@ MATERIALS_METAL = [
     # unit and R-value as the red brick; only the finish differs, and `finish` names the
     # recipe explicitly so no renderer has to infer "white" from the tag spelling.
     Material(tag="white-brick", name="White face brick (grey mortar)", r_per_inch=0.20,
-             density=1920.0, perm_rating=1.0, hatch="concrete", color="#e9e6df",
+             density=1920.0, permeability_perm_in=1.0, hatch="concrete", color="#e9e6df",
              finish="white-brick", mineral_body="masonry",
              masonry_movement=0.0009,
              source="porch railing outer wythe — white brick, grey mortar (brief.md)"),
@@ -399,7 +399,7 @@ MATERIALS_METAL = [
     # BASEMENT_BRICK_VENEER — the Material, its MasonryStyle and its _FINISH_BASE entry are
     # all still there. Do not delete it to tidy up.
     Material(tag="glazed-green-brick", name="Glazed forest-green face brick",
-             r_per_inch=0.20, density=1920.0, perm_rating=1.0, hatch="concrete",
+             r_per_inch=0.20, density=1920.0, permeability_perm_in=1.0, hatch="concrete",
              color="#1b4332", finish="glazed-green-brick", mineral_body="masonry",
              masonry_movement=0.0009,
              source="basement south veneer over the sunken garden until 2026-08-20 — glazed brick, 1\" airgap off the existing concrete wall; kept in the catalog as the revert target for the Ishtar scheme"),

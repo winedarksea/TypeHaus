@@ -88,7 +88,7 @@ def mixed_deck_plan(*, slab: Slab | None = None, wall_tops_in: dict[str, float] 
     """``slab`` replaces the deck; ``wall_tops_in`` re-tops named pours (inches)."""
     library = Library(
         materials=(
-            Material(tag="concrete", name="Concrete", r_per_inch=0.08, perm_rating=3.2),
+            Material(tag="concrete", name="Concrete", r_per_inch=0.08, permeability_perm_in=3.2),
             Material(tag="eps-deck-form", name="BuildDeck EPS deck form", r_per_inch=4.0),
             Material(tag="gwb", name="Gypsum", r_per_inch=0.9),
             Material(tag="plywood", name="Plywood", r_per_inch=1.25),

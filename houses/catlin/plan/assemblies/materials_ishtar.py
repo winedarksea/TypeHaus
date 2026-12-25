@@ -28,7 +28,7 @@ MATERIALS_ISHTAR = [
     # plan/exterior_palette.py). Author under the tone you
     # want to see, and re-check against `haus render --view elevation`.
     Material(tag="glazed-lapis-brick", name="Glazed lapis-blue face brick",
-             r_per_inch=0.20, density=1920.0, perm_rating=1.0, hatch="concrete",
+             r_per_inch=0.20, density=1920.0, permeability_perm_in=1.0, hatch="concrete",
              color="#10386a", finish="glazed-lapis-brick", mineral_body="masonry",
              masonry_movement=0.0009,
              source="basement south veneer, the Ishtar field (2026-08-20 to 2026-09-04) — glazed brick, 1\" airgap off the existing concrete wall; RETIRED when the wall went to one flat unglazed field, kept in the catalog as the revert target"),
@@ -37,7 +37,7 @@ MATERIALS_ISHTAR = [
     # mason laying two colours to a line rather than one. That is a price fact, not a
     # rendering one — see [wall_structure] in prices.toml.
     Material(tag="glazed-gold-brick", name="Glazed golden-yellow face brick",
-             r_per_inch=0.20, density=1920.0, perm_rating=1.0, hatch="concrete",
+             r_per_inch=0.20, density=1920.0, permeability_perm_in=1.0, hatch="concrete",
              color="#c08a12", finish="glazed-gold-brick", mineral_body="masonry",
              masonry_movement=0.0009,
              source="basement south veneer, the Ishtar register bands (2026-08-20 to 2026-09-04) — glazed brick, 1\" airgap off the existing concrete wall; RETIRED with the lapis field, kept in the catalog as the revert target"),
@@ -58,7 +58,7 @@ MATERIALS_ISHTAR = [
     # glaze, and at 129 SF with nothing to contrast against that reads as a printed sheet.
     # See ui/src/three/materials.ts, kept in step by hand.
     Material(tag="brown-brick", name="Brown face brick (unglazed)",
-             r_per_inch=0.20, density=1920.0, perm_rating=1.0, hatch="concrete",
+             r_per_inch=0.20, density=1920.0, permeability_perm_in=1.0, hatch="concrete",
              color="#a07c5c", finish="brown-brick", mineral_body="masonry",
              masonry_movement=0.0009,
              source="basement south veneer over the sunken garden — the Ishtar plinth 2026-08-20, the whole field since 2026-09-04; standard unglazed ASTM C216 Grade SW face brick, no special order"),
@@ -95,7 +95,7 @@ MATERIALS_ISHTAR = [
     # A metallic PVDF is a two-coat mica/pearl system, so it reads differently by viewing
     # angle in a way a flat albedo cannot express — this hex is the mid-tone of that range.
     Material(tag="metal-copper-penny", name="Copper Penny PVDF-coated formed metal trim",
-             r_per_inch=0.0, density=7850.0, perm_rating=0.0, hatch="metal",
+             r_per_inch=0.0, density=7850.0, permeability_perm_in=0.0, hatch="metal",
              color="#8a4f2a",
              source="garage vented ridge cap + eave/rake fascia, 2026-08-26 to 2026-09-08 only — \"Copper Penny\" PVDF/Kynar metallic (mica) coil over 24 ga. steel, the standard trade colour for a copper look without copper's cost or its runoff staining; brake-formed, and on the fascia lapped over a 2x6 spf sub-fascia nailer. A metallic is angle-dependent and this hex is the mid-tone, so a physical chip governs"),
     # `metal-fascia-regal-blue` — Western States "Regal Blue"
@@ -106,7 +106,7 @@ MATERIALS_ISHTAR = [
     # blue again is a one-word `material=` swap on the FasciaBoard rather than a
     # re-derivation. The substrate argument above is what must NOT be reverted with it.
     Material(tag="metal-fascia-regal-blue", name="Regal Blue PVDF-coated formed metal fascia",
-             r_per_inch=0.0, density=7850.0, perm_rating=0.0, hatch="metal",
+             r_per_inch=0.0, density=7850.0, permeability_perm_in=0.0, hatch="metal",
              color="#1e3a5c",
              source="garage eave + rake fascia weather face, 2026-08-26 only — Western States Metal Roofing \"Regal Blue\", PVDF/Kynar over 24 ga. steel; the manufacturer publishes no hex (its own page warns the on-screen swatch differs from the panel), so this value is an approximation and a physical chip governs"),
     # WP-A-STUBATH-SURR's panel (RM-M-BATH2's until 2026-10-12, when it took
@@ -206,9 +206,9 @@ MATERIALS_ISHTAR = [
     # so the band's WIDTH is what had to be defensible, not its midpoint. That is the whole
     # reason a class band is admissible here and a made-up product figure would not be.
     #
-    # ``vapor_permeance_perms`` and NOT ``perm_rating``: ``Material.vapor_permeance_at``
-    # divides a perm_rating by thickness, and at 1/8" that would invent a number no test
-    # measured. ``perm_rating=0.0`` is worse than useless - it is inert, reads as "not
+    # ``vapor_permeance_perms`` and NOT ``permeability_perm_in``: ``Material.vapor_permeance_at``
+    # divides a permeability_perm_in by thickness, and at 1/8" that would invent a number no test
+    # measured. ``permeability_perm_in=0.0`` is worse than useless - it is inert, reads as "not
     # authored", and this is the opposite of a barrier.
     # **UNREFERENCED since 2026-09-04. The named alternate**, on the `glazed-green-brick`
     # convention: an aluminium-faced 1/2" rigid protection board, the other half of the
@@ -218,7 +218,7 @@ MATERIALS_ISHTAR = [
     #
     # ** AND IT IS WHY THE COATING WAS TAKEN. ** Both vapour fields are UNSET here, and that
     # was the finding rather than a gap - the same conclusion library/materials/ reached
-    # for `pvc-panel` and `fiber-cement`. ``perm_rating=0.0`` is not usable: perm_rating is a
+    # for `pvc-panel` and `fiber-cement`. ``permeability_perm_in=0.0`` is not usable: permeability_perm_in is a
     # *permeability* (perms per inch), ``Material.vapor_permeance_at`` treats 0.0 there as
     # "not authored", so the field would be inert. The published ASHRAE aluminium-foil
     # permeance (0.05 perm, dry cup) is the wrong number too: it is the *facer sheet*'s
@@ -243,7 +243,7 @@ MATERIALS_ISHTAR = [
     # 2026-09-12 because this assembly names the PAINT as its structure layer and the paint
     # said nothing about the wood under it.
     Material(tag="post-paint-white", name="White-painted PT lumber", r_per_inch=1.24,
-             density=500.0, perm_rating=1.0, hatch="lumber", color="#f4f2ee",
+             density=500.0, permeability_perm_in=1.0, hatch="lumber", color="#f4f2ee",
              preservative_treated=True,
              source="balcony 6x6 pillars, exterior white paint; painted softwood ~1 perm-in"),
     # The two CENTRE balcony pillars only, and the species is the whole point of the tag.
@@ -256,11 +256,11 @@ MATERIALS_ISHTAR = [
     # business on. Denser and therefore slightly less insulating than the SPF it replaces,
     # which matters to nothing here — an open-air pillar is in no envelope assembly.
     Material(tag="post-df-paint-white", name="White-painted DF-L (SG 0.50)", r_per_inch=1.00,
-             density=530.0, perm_rating=1.0, hatch="lumber", color="#f4f2ee",
+             density=530.0, permeability_perm_in=1.0, hatch="lumber", color="#f4f2ee",
              source="balcony centre 6x6 pillars PT-SG-BR2/BF2, exterior white paint over Douglas Fir-Larch specified at specific gravity 0.50 so the SG >= 0.50 clause is met at both ends — ESR-2604 §3.2.2 for the CCQ46SDS2.5 cap above, ESR-2105 §3.5.2 and ESR-3096 §3.2.2 for the MSTA12Z strap and L50Z angles at the base below; painted softwood ~1 perm-in"),
     # P-S-NOOK, the one interior framing post left exposed: spf with paint on it.
     Material(tag="post-spf-paint-white", name="White-painted SPF post", r_per_inch=1.25,
-             density=460.0, perm_rating=2.9, hatch="lumber", color="#f4f2ee", specific_gravity=0.42,
+             density=460.0, permeability_perm_in=2.9, hatch="lumber", color="#f4f2ee", specific_gravity=0.42,
              source="library `spf`, primed and two coats of trim enamel"),
     # retaining-block (raised garden outer face), polycarbonate-multiwall (breezeway
     # glazing) and aluminum-extrusion (breezeway glazing trim) were promoted to

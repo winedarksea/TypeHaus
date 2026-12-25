@@ -154,7 +154,7 @@ DOOR_INSTALLATION_MATERIALS = (
              source="Where a door approach rests on its landing deck: free to slide the 1/4 in "
                     "reserved house/landing movement, never fastened across the joint."),
     Material(tag="xps-drainage-board", name="XPS drainage board, 2 in, grooved, filter-fabric faced",
-             r_per_inch=5.0, perm_rating=1.1, hatch="rigid", color="#c9a3ad", foam_plastic=True,
+             r_per_inch=5.0, permeability_perm_in=1.1, hatch="rigid", color="#c9a3ad", foam_plastic=True,
              source="ASTM C578 XPS with vertical drainage channels and a bonded filter fabric; "
                     "replaces W-SG-BRKBM's isolation board under D-B-SUNKEN's drain slot, foot "
                     "on FB-SG-BRKBM's stone (owner 2026-11-13). Product not selected."),
