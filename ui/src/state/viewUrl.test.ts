@@ -8,7 +8,9 @@ function assert(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);
 }
 
-const model = { storeys: [{ tag: "basement" }, { tag: "main" }] } as unknown as Model;
+const model = {
+  storeys: [{ tag: "basement", elevation_m: -2.7 }, { tag: "main", elevation_m: 0 }],
+} as unknown as Model;
 
 function snapshot(over: Partial<ViewSnapshot> = {}): ViewSnapshot {
   return {
@@ -20,6 +22,11 @@ function snapshot(over: Partial<ViewSnapshot> = {}): ViewSnapshot {
 
 export function runViewUrlTests(): void {
   assert(viewParamsFor(snapshot()) === "", "the default view prints nothing");
+  const noMain = {
+    storeys: [{ tag: "basement", elevation_m: -2.7 }, { tag: "ground", elevation_m: 0.15 }],
+  } as unknown as Model;
+  assert(viewParamsFor(snapshot({ model: noMain, activeStorey: "ground" })) === "",
+    "with no 'main' tag the storey at grade is the default");
 
   const view = snapshot({
     viewMode: "3d", threeMode: "schematic", hiddenLevels: ["basement", "@roof"],

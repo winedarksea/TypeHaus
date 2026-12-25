@@ -2,10 +2,9 @@
 // function, leaf, bottom, closer, and the pocket kit or bypass set. Bare `.kv` siblings, like
 // ProductRows, so they land in the opening's open block.
 import { Fragment } from "react";
+import { M_PER_IN } from "../model/geometry";
 import { productFor } from "../model/products";
 import type { Catalog, DoorSizing, DoorTypeSpec } from "../model/types";
-
-const M_PER_IN = 0.0254;
 
 /** Inches to the nearest 1/16" ("1 3/8\""). */
 export function formatInches(meters: number): string {

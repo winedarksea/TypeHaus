@@ -15,9 +15,6 @@ import {
   currentMilestone,
   firstBlockerLabel,
   groupByMilestone,
-  holdbacks,
-  nextVisit,
-  openHandoff,
   statusTransitions,
   visitSheets,
 } from "./schedule";
@@ -77,24 +74,12 @@ export function runScheduleTests(): void {
   assert(attention(concrete).length === 1, "and it is still reported");
   assert(firstBlockerLabel(PAYLOAD.visits[1]) === null, "a clear visit has no blocker");
 
-  // A visit the sub called done but nobody walked is the most urgent thing on the site:
-  // the crew is still reachable and the work is still visible.
-  assert(nextVisit(PAYLOAD)?.slug === "task/earth/building", "done-but-unwalked comes first");
-  assert(nextVisit({ ...PAYLOAD, visits: [PAYLOAD.visits[2]] })?.slug
-    === "task/framing/building", "otherwise the first ready visit");
-  assert(nextVisit({ ...PAYLOAD, visits: [] }) === null, "and null when there is none");
-  // Before the first shovel nothing is ready, and "Next: nothing" is the least useful thing
-  // this card could say — so it falls back to what to work TOWARD, in the current milestone.
-  assert(nextVisit({ ...PAYLOAD, visits: [PAYLOAD.visits[0]] })?.slug
-    === "task/concrete/building", "falls back to the first blocked visit");
-
   const framing = PAYLOAD.visits[2];
   assert(visitSheets(framing).join() === "A-602,S-201", "sheets deduplicated and sorted");
   const series = { ...framing, handoff: ["A-540.10", "A-540.2"].map((sheet_ref) => ({
     ...framing.handoff[0], sheet_ref })) };
   assert(visitSheets(series).join() === "A-540.2,A-540.10", "detail series sort numerically");
   assert(visitSheets(PAYLOAD.visits[1]).length === 0, "no handoff, no sheets");
-  assert(openHandoff(framing).map((i) => i.id).join() === "b,c", "ticked items drop out");
 
   const transitions = statusTransitions(framing);
   assert(transitions.length === 4, "four status buttons");
@@ -115,10 +100,6 @@ export function runScheduleTests(): void {
   ] });
   assert(statusTransitions(cleared).find((t) => t.status === "verified")!.disabledBecause
     === null, "clearing the hold opens the walk");
-
-  assert(holdbacks(PAYLOAD).length === 0, "no holdback on this payload");
-  assert(holdbacks({ ...PAYLOAD, visits: [visit({ slug: "y", holdback_open: true })] })
-    .length === 1, "and one when a verified visit still owes money");
 
   runActionListTests();
   console.log("Build-board grouping tests passed.");

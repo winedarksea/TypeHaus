@@ -129,9 +129,3 @@ export function applyLapSidingUv(
 ): void {
   applyMasonryWallUv(geo, wallAxis, center, lapSidingTileSizeM(), baseZM);
 }
-
-export function disposeLapSidingTextures(): void {
-  cache?.colorMap.dispose();
-  cache?.normalMap.dispose();
-  cache = null;
-}

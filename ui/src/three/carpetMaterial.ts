@@ -121,9 +121,3 @@ export function createCarpetMaterial(
 export function applyCarpetUv(geometry: THREE.BufferGeometry, center: PlanCenter): void {
   applyWorldBoxUv(geometry, center, CARPET_TILE_M);
 }
-
-/** Drop the shared carpet maps — only for teardown in tests/hot reload. */
-export function disposeCarpetTextures(): void {
-  if (carpetMaps) Object.values(carpetMaps).forEach(map => map.dispose());
-  carpetMaps = null;
-}

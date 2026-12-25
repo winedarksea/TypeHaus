@@ -5,7 +5,7 @@
 // would need host rewrites. The hash keeps its one job (the surface, → route.ts). Every value
 // is validated and an unknown one is dropped, so a stale link degrades to the default view.
 import type { Model } from "../model/types";
-import { levels3dOf, levelsOf } from "../model/levels";
+import { defaultStorey, levels3dOf, levelsOf } from "../model/levels";
 import { GROUP_KEYS, SORT_KEYS, type GroupKey, type SortKey } from "../model/estimateGroups";
 import { REPORTS } from "../components/shell/navigationConfig";
 import { DEFAULT_ESTIMATE_VIEW, type EstimateViewState } from "./readerView";
@@ -138,11 +138,6 @@ export interface ViewSnapshot {
   documentsTab?: DocumentsTab;
   documentsSelection?: { sheet: string | null; note: string | null };
   model: Model | null;
-}
-
-/** What store.reload picks when nothing is chosen, so it need not be printed. */
-function defaultStorey(model: Pick<Model, "storeys"> | null): string | null {
-  return model?.storeys.find((s) => s.tag === "main")?.tag ?? model?.storeys[0]?.tag ?? null;
 }
 
 /** The query string (no `?`) naming `state`, defaults omitted. */

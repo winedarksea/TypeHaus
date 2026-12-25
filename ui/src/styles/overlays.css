@@ -230,11 +230,6 @@
 }
 
 /* Command palette (Phase 4). */
-.cmdk-trigger {
-  font-size: 12px;
-  letter-spacing: 0.04em;
-  opacity: 0.85;
-}
 .cmdk-backdrop {
   position: fixed;
   inset: 0;

@@ -2,6 +2,7 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import { useStore } from "../state/store";
 import type { DoorTypeSpec, Model, Opening, Stair } from "../model/types";
 import { formatFtIn, openingHostWall, openingStartFromCenter } from "../model/geometry";
+import { formatSf, SF_PER_M2 } from "../model/format";
 import { DetailViewer } from "./DetailViewer";
 import { StairDesigner, UnbuiltStair } from "./StairDesigner";
 import { appliedStairTag } from "../model/stairSelection";
@@ -188,14 +189,13 @@ function SelectionInspector({
   if (kind === "room") {
     const r = model.rooms.find((x) => x.uid === uid);
     if (!r) return null;
-    const sf = (r.area_m2 * 10.7639).toFixed(0);
     // A room's floor is not always one finish. Zones cut their own area out of the field, so
     // the field row reads NET of them — otherwise the panel says "lvp" over a room where 411
     // of 766 sf is polished concrete. `source_ref` names the slab a derived zone came from,
     // which is the answer to "why is this band different".
     const zones = r.finish_zones ?? [];
-    const zoneSf = zones.reduce((total, zone) => total + zone.area_m2, 0) * 10.7639;
-    const fieldSf = Math.max(r.area_m2 * 10.7639 - zoneSf, 0);
+    const zoneSf = zones.reduce((total, zone) => total + zone.area_m2, 0) * SF_PER_M2;
+    const fieldSf = Math.max(r.area_m2 * SF_PER_M2 - zoneSf, 0);
     return (
       <div>
         <h3>Room · {r.tag}</h3>
@@ -203,13 +203,13 @@ function SelectionInspector({
           <span className="k">Occupancy</span>
           <span>{r.occupancy}</span>
           <span className="k">Area</span>
-          <span>{sf} sf</span>
+          <span>{formatSf(r.area_m2)}</span>
           {/* A raked room is two areas: the floor that gets built, and the part of it with
               5'-0" over it. Only shown where a roof actually takes some away. */}
           {r.head_limited_area_m2 != null && r.area_m2 - r.head_limited_area_m2 > 0.5 && (
             <>
               <span className="k">Over 5'-0" head</span>
-              <span>{(r.head_limited_area_m2 * 10.7639).toFixed(0)} sf</span>
+              <span>{formatSf(r.head_limited_area_m2)}</span>
             </>
           )}
           <span className="k">Conditioned</span>
@@ -223,7 +223,7 @@ function SelectionInspector({
             <Fragment key={`${zone.material_ref}-${index}`}>
               <span className="k">↳ zone</span>
               <span>
-                {zone.material_ref} · {(zone.area_m2 * 10.7639).toFixed(0)} sf
+                {zone.material_ref} · {formatSf(zone.area_m2)}
                 {zone.source_ref ? ` · from ${zone.source_ref}` : ""}
               </span>
             </Fragment>
@@ -384,10 +384,4 @@ function StairInspector({ model, stair }: { model: Model; stair: Stair }) {
     <EditFields><StairDesigner model={model} focus={stair} /></EditFields>
     <Provenance p={stair.provenance} />
   </div>;
-}
-
-export function storeyRise(model: Model, stair: Stair): number {
-  const from = model.storeys.find((storey) => storey.tag === stair.storey);
-  const to = model.storeys.find((storey) => storey.tag === stair.to_storey);
-  return from && to ? to.elevation_m - from.elevation_m : 0;
 }

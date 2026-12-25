@@ -6,6 +6,7 @@
 import type { Model, Opening, Vec2, Wall } from "./types";
 
 export const M_PER_FT = 0.3048;
+export const M_PER_IN = 0.0254;
 
 export function metersToFeet(m: number): number {
   return m / M_PER_FT;

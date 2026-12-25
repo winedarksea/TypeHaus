@@ -156,11 +156,3 @@ export function woodMapsSettled(): Promise<void> {
   if (inFlight === 0) return Promise.resolve();
   return new Promise(resolve => settleWaiters.push(resolve));
 }
-
-/** Drop the process-wide wood maps — only for teardown in tests/hot reload. */
-export function disposeWoodTextures(): void {
-  for (const { colorMap, normalMap, roughnessMap } of cache.values()) {
-    colorMap.dispose(); normalMap.dispose(); roughnessMap.dispose();
-  }
-  cache.clear();
-}

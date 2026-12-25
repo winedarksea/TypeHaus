@@ -38,6 +38,17 @@ export function levelsOf(model: Model): Level[] {
     .map((s) => ({ key: s.tag, elevation_m: s.elevation_m, storeys: [s.tag] }));
 }
 
+/** What opens when nothing is chosen: the level nearest grade, by its primary storey. No tag
+ *  is assumed, so a house naming its ground floor otherwise still opens on it. */
+export function defaultStorey(model: Model | null): string | null {
+  if (!model) return null;
+  let best: Level | undefined;
+  for (const level of levelsOf(model)) {
+    if (!best || Math.abs(level.elevation_m) < Math.abs(best.elevation_m)) best = level;
+  }
+  return best?.key ?? null;
+}
+
 /** Every storey the canvas draws when `activeStorey` is picked — the whole datum.
  *
  *  `null` means "no storey filter", which the slice already reads as show-everything. A tag

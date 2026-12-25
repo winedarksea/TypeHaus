@@ -275,12 +275,6 @@ export function applyStandingSeamWallUv(
   geometry.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
 }
 
-/** Drop the process-wide normal maps — only for teardown in tests/hot reload. */
-export function disposeStandingSeamTextures(): void {
-  for (const texture of sharedNormalMaps.values()) texture.dispose();
-  sharedNormalMaps.clear();
-}
-
 // ── Masonry (brick / CMU / stone veneer) ──────────────────────────────────────────────
 // Like the standing-seam finish above, the coursing + recessed mortar + per-unit colour
 // variation are carried by shared procedural maps (colour + normal), world-scaled so units
@@ -842,22 +836,6 @@ export function isMineralWashFinish(finish: string | null | undefined): boolean 
   return finish === "silicate-wash";
 }
 
-/** Drop the shared wash tile — only for teardown in tests/hot reload. */
-export function disposeMineralWashTextures(): void {
-  washMaps?.colorMap.dispose();
-  washMaps?.roughnessMap.dispose();
-  washMaps = null;
-}
-
-/** Drop the process-wide masonry maps — only for teardown in tests/hot reload. */
-export function disposeMasonryTextures(): void {
-  for (const { colorMap, normalMap } of masonryMapCache.values()) {
-    colorMap.dispose();
-    normalMap.dispose();
-  }
-  masonryMapCache.clear();
-}
-
 // ── Perforated metal (insect screens) ─────────────────────────────────────────────────
 // One cached grayscale dot tile (dark holes on white) multiplied over the material colour, so
 // every screen shares a single texture. World-scaled UVs keep the pitch constant on every
@@ -912,10 +890,4 @@ export function applyPerforatedMap(material: THREE.MeshStandardMaterial): boolea
   material.map = map;
   material.needsUpdate = true;
   return true;
-}
-
-/** Drop the shared hole tile — only for teardown in tests/hot reload. */
-export function disposePerforatedTexture(): void {
-  sharedPerforatedMap?.dispose();
-  sharedPerforatedMap = null;
 }

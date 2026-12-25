@@ -267,28 +267,12 @@ class OfflineEngine:
         worker's house snapshot carries prices.toml/costs.toml when the house has them, so
         the offline view shows the same join/estimate/check-off state. Read-only: edits go
         through the server (``PyodideEngineClient.patchCosts`` rejects)."""
-        from typehaus.cli.prices import load_prices
-        from typehaus.takeoff.space_summary import build_space_summary
-        from typehaus.takeoff.bom import bill_of_materials
-        from typehaus.takeoff.costs import CostsState, costs_payload, load_costs
-        from typehaus.takeoff.product_labels import product_labels
-        from typehaus.takeoff.tasks import level_index
+        from typehaus.server.costs_api import build_costs_payload
 
         if self.model is None:
             return {}
-        try:
-            prices = load_prices(self.house_dir)
-            state = load_costs(self.house_dir)
-        except ValueError:
-            # A malformed hand-edited file degrades to the empty state offline; the server
-            # path is where the loud 400 with the offending key lives.
-            prices, state = None, CostsState()
-        # Same $/sf denominators as the served path (server/costs_api.py) — the offline
-        # surface must not show a different estimate from the same house.
-        summary = build_space_summary(self.model)["overall"]
-        areas = {"conditioned": summary["conditioned_sf"], "gross": summary["gross_sf"]}
-        return costs_payload(bill_of_materials(self.model), prices, state, areas,
-                             product_labels(self.model.plan), level_index(self.model))
+        # Offline has nowhere to show the server's 400, so a malformed file reads as empty.
+        return build_costs_payload(self.model, self.house_dir, tolerate_bad_files=True)
 
     def detail_index(self) -> list[dict[str, Any]]:
         from typehaus.emit.draw.details import detail_index

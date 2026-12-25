@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import json
+import runpy
 from pathlib import Path
 
 import pytest
-from _helpers import CATLIN, copy_house
+from _helpers import CATLIN, REPO_ROOT, copy_house
 
 
 def test_get_costs_serves_the_full_payload(catlin_client):
@@ -14,6 +16,31 @@ def test_get_costs_serves_the_full_payload(catlin_client):
                             "stale", "totals"}
     assert "framing" in payload["join"]
     assert payload["stale"] == []
+
+
+def test_the_offline_worker_serves_the_same_costs_payload(
+        catlin_client, catlin_house, catlin_model_ro, monkeypatch):
+    # Real modules first, so bootstrap.py installs no wasm stubs over them.
+    import ifcopenshell.api  # noqa: F401
+    import ifcopenshell.guid  # noqa: F401
+    import libcst  # noqa: F401
+    import pyproj  # noqa: F401
+
+    monkeypatch.setenv("TYPEHAUS_WRITEBACK", "libcst")  # restored after bootstrap sets it
+    bootstrap = REPO_ROOT / "ui/src/engine/pyodide/bootstrap.py"
+    engine = runpy.run_path(str(bootstrap))["OfflineEngine"]()
+    engine.house_dir, engine.model = catlin_house, catlin_model_ro
+
+    def offline() -> dict:
+        return json.loads(json.dumps(engine.costs_json()))
+
+    assert offline() == catlin_client.get("/costs").json()
+
+    # A malformed hand-edited file: the server answers 400, offline reads the empty state.
+    (catlin_house / "costs.toml").write_text("not toml [")
+    assert catlin_client.get("/costs").status_code == 400
+    assert offline()["prices_loaded"] is False
+    assert not any(offline()["entries"].values())
 
 
 def test_put_costs_round_trips_and_persists(catlin_client, catlin_house):

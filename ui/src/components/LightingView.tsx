@@ -9,6 +9,7 @@ import type {
 import {
   ReaderEmpty, ReaderFilter, ReaderSection, ReaderShell, ReaderTable, TagCell, useReader,
 } from "./ReaderShell";
+import { DASH, num } from "../model/format";
 
 // "Lighting" — the on-screen twin of the E-602 permit sheet, beside Circuits rather than
 // inside it. Both read model.json's `electrical` block, which is the engine take-off
@@ -18,14 +19,6 @@ import {
 // The split is not arbitrary. Circuits answers "does this house fit its service"; this
 // answers "what hangs where, what colour is it, and can I turn it off" — and the second
 // question is asked by someone who does not care about breaker poles.
-
-const DASH = "—";
-
-function num(value: number | null, suffix = "", digits = 0): string {
-  return value === null || value === undefined ? DASH : `${value.toLocaleString(undefined, {
-    minimumFractionDigits: digits, maximumFractionDigits: digits,
-  })}${suffix}`;
-}
 
 // A wet/damp listing is the one column here that is a compliance fact rather than a
 // preference, so it gets a chip and the rest stay plain text.
