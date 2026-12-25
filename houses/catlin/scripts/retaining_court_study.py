@@ -1,24 +1,22 @@
-"""Generate the coordinated retaining-court (closed-loop retaining system) study."""
+"""Write the coordinated retaining-court study: layout, engineering, sizing and cost.
+
+    .venv/bin/python houses/catlin/scripts/retaining_court_study.py [--out DIR]
+"""
 
 from __future__ import annotations
 
+import argparse
 from pathlib import Path
 
-import typer
 
-from typehaus.cli._shared import app, console
-
-
-@app.command("retaining-court-study")
-def retaining_court_study(
-    house: Path | None = typer.Argument(None, help="House directory (default: cwd)"),
-    out: Path | None = typer.Option(
-        None, "--out", help="Output directory (default: <house>/out/retaining-court-study)."),
-) -> None:
-    """Write the layout, engineering, sizing and cost comparison."""
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--house", type=Path, default=Path(__file__).resolve().parents[1])
+    parser.add_argument("--out", type=Path,
+                        help="default: <house>/out/retaining-court-study")
+    args = parser.parse_args()
 
     from typehaus.analytical.retaining_court_coupled import analyse_coupled
-    from typehaus.cli._shared import _resolve_house
     from typehaus.cli.retaining_court_costs import price_variants
     from typehaus.engineering.registry import EngineeringContext
     from typehaus.engineering.retaining_court.comparison import REFERENCE_LAYOUT
@@ -28,8 +26,8 @@ def retaining_court_study(
     from typehaus.resolve import resolve
     from typehaus.source import load_plan
 
-    root = _resolve_house(house)
-    output = out.resolve() if out is not None else root / "out" / "retaining-court-study"
+    root = args.house.resolve()
+    output = args.out.resolve() if args.out else root / "out" / "retaining-court-study"
 
     # ** THIS COMMAND RESOLVED THE HOUSE AND THEN NEVER OPENED IT, UNTIL 2026-09-14. **
     # ``write_study`` ran off ``default_design_input()``'s literals, which disagreed with the
@@ -38,10 +36,10 @@ def retaining_court_study(
     # the engineering register reads; what cannot be derived is printed as a gap.
     result = load_plan(root)
     if result.plan is None:
-        console.print("[red]the house does not load; the study needs the resolved model[/]")
+        print("the house does not load; the study needs the resolved model")
         for finding in result.findings[:10]:
-            console.print(f"  {finding.message}")
-        raise typer.Exit(1)
+            print(f"  {finding.message}")
+        raise SystemExit(1)
     model, _ = resolve(result.plan)
     design, fell_back = design_input_from_model(
         EngineeringContext(plan=result.plan, model=model))
@@ -50,15 +48,15 @@ def retaining_court_study(
                          costs=priced.lines if priced else None,
                          cost_source=priced.source if priced else None,
                          allowances=priced.allowances if priced else ())
-    console.print(f"wrote {report} and five coordinated SVG sections")
+    print(f"wrote {report} and five coordinated SVG sections")
     if priced is None:
-        console.print("[yellow]no prices.toml: every layout is reported unpriced[/]")
+        print("no prices.toml: every layout is reported unpriced")
     if fell_back:
-        console.print(f"[yellow]{len(fell_back)} input(s) kept a literal basis:[/]")
+        print(f"{len(fell_back)} input(s) kept a literal basis:")
         for item in fell_back:
-            console.print(f"  {item}")
+            print(f"  {item}")
     else:
-        console.print("every geometric input was read from the resolved model")
+        print("every geometric input was read from the resolved model")
 
     # ** THE COUPLED FIVE-WALL SHELL MODEL HAD NO CALLER UNTIL 2026-09-18. **
     # ``analyse_coupled`` builds all five walls, their footings, the soil springs and the
@@ -71,15 +69,15 @@ def retaining_court_study(
     tie = design.geometry.walls.tie != CourtWallTags().tie
     coupled = analyse_coupled(design, REFERENCE_LAYOUT, include_veneer_tie=tie)
     if coupled.successful:
-        console.print(
+        print(
             f"coupled five-wall solve: vertical equilibrium error "
             f"{coupled.equilibrium_error:.2%}, maximum translation "
             f"{coupled.maximum_translation_in:.3f} in")
     else:
-        console.print("[yellow]the coupled five-wall solve is refused:[/]")
+        print("the coupled five-wall solve is refused:")
         for item in coupled.unresolved:
-            console.print(f"  {item}")
+            print(f"  {item}")
 
 
-# The command's old name, kept as a hidden alias.
-app.command("sunken-garden-study", hidden=True)(retaining_court_study)
+if __name__ == "__main__":
+    main()
