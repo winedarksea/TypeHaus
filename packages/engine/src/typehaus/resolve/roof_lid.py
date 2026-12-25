@@ -2,7 +2,9 @@
 
 A ``FollowRoof(flat_assembly=...)`` closes its room below a cold attic; the rest of the heated
 plan, on any storey, is lidded by the rafters: a room that follows the roof, and heated space
-with no deck over it, whether or not a Room claims it.
+with no deck over it, whether or not a Room claims it. Rafters over an insulated flat get no
+fill of their own: the attic insulation lies on the ceiling (owner, 2026-12-25). A floor deck
+between storeys is never read here, so its sound batts are never the thermal layer.
 """
 
 from __future__ import annotations
@@ -11,13 +13,15 @@ from typing import Any
 
 from shapely.geometry import Polygon
 
+from typehaus.model.enums import LayerFunction
 from typehaus.model.refs import FollowRoof
-from typehaus.resolve.attic_regions import flat_pieces
+from typehaus.resolve.attic_regions import _BRIDGE_M, capped_flat, flat_pieces
 from typehaus.resolve.ceiling_over import ceiling_decks_over, deck_void_face
 from typehaus.resolve.conditioned_area import conditioned_floor_area
 from typehaus.resolve.envelope_geometry import _wall_body
 from typehaus.resolve.model import ResolvedModel, ResolvedRoof
 from typehaus.resolve.overlay import difference, intersection, union_all
+from typehaus.resolve.roof_geometry import roof_bearing_footprint, roof_is_trussed
 
 #: The strip where a flat meets the notched rafters at the plate, and a share of the plan too
 #: small to be a sloped ceiling.
@@ -51,6 +55,45 @@ def slope_share(model: ResolvedModel, roof: ResolvedRoof) -> float:
         return 1.0
     left = union_all(sloped).area / under.area
     return left if left > _SLIVER else 0.0
+
+
+def unfilled_rafter_plan(model: ResolvedModel, roof: ResolvedRoof) -> Any:
+    """The plan where ``roof``'s rafters stay empty: over each insulated flat, out across the
+    walls round it, and the whole roof where the flats close every heated room."""
+    flats, others, storeys = [], [], set()
+    for ceiling in model.ceilings if not roof_is_trussed(model, roof) else ():
+        if len(ceiling.outline) < 3:
+            continue
+        follows = getattr(model.plan.by_tag(ceiling.room_ref), "ceiling", None)
+        flat = (capped_flat(model, ceiling, [roof])
+                if _insulated(model, getattr(follows, "flat_assembly", None)) else None)
+        board = Polygon(ceiling.outline)
+        if flat is None:
+            others.append((ceiling.storey, board))
+        else:
+            storeys.add(ceiling.storey)
+            flats.append(intersection(board.buffer(_BRIDGE_M, join_style=2), flat[0]))
+    if not flats:
+        return Polygon()
+    if slope_share(model, roof) == 0.0:
+        return Polygon(roof.footprint)
+    beside = [board for storey, board in others if storey in storeys]
+    return difference(union_all(flats), union_all(beside))
+
+
+def rafter_fill_share(model: ResolvedModel, roof: ResolvedRoof) -> float:
+    """The share of the bearing plan whose rafter bays carry their assembly's fill."""
+    empty, footprint = unfilled_rafter_plan(model, roof), roof_bearing_footprint(model, roof)
+    if empty.is_empty or footprint is None:
+        return 1.0
+    whole = Polygon(footprint)
+    return difference(whole, empty).area / whole.area
+
+
+def _insulated(model: ResolvedModel, ref: str | None) -> bool:
+    assembly = model.plan.library.resolve_assembly(ref) if ref else None
+    return any(layer.cavity_fills or layer.function is LayerFunction.INSULATION
+               for layer in getattr(assembly, "layers", ()))
 
 
 def _lidded(model: ResolvedModel, roof: ResolvedRoof, storey: str, level: dict[str, float]) -> Any:

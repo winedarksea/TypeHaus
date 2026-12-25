@@ -119,13 +119,19 @@ def ridge_nfa_in2_per_ft(plan, trim) -> float | None:
     return None if standard is None else standard.ridge_vent_nfa_in2_per_ft
 
 
-def bay_vent(plan, roof, trim) -> BayVent | None:
+def bay_vent(model, roof, trim) -> BayVent | None:
     """The vent path through one rafter bay, or ``None`` for a roof with no filled rafter bays."""
+    from typehaus.resolve.roof_lid import rafter_fill_share
+
+    plan = model.plan
     assembly = plan.library.resolve_assembly(roof.assembly) if roof.assembly else None
     layer = next((lay for lay in getattr(assembly, "layers", ())
                   if lay.function is LayerFunction.STRUCTURE and lay.framing is not None), None)
     # A truss's fill lies on its bottom chord in an attic void, not in a rafter bay.
     if layer is None or not layer.cavity_fills or layer.framing.roof_frame == "truss":
+        return None
+    # Insulation on the flat ceiling below leaves the rafters an open attic.
+    if rafter_fill_share(model, roof) <= 0.0:
         return None
     depth = layer.thickness.meters
     filled = sum((f.thickness or layer.thickness).meters for f in layer.cavity_fills)
