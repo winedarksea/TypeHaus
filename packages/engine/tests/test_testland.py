@@ -1,0 +1,101 @@
+"""A house moved to a place that adopts the model codes alone says nothing of Minnesota."""
+
+from __future__ import annotations
+
+import re
+from dataclasses import replace
+
+import pytest
+from fixtures.testland import ELSEWHERE, TESTLAND, testland
+from typer.testing import CliRunner
+
+from typehaus.checks import evaluate_permit_checklist
+from typehaus.checks.registry import CheckReport, book_of, run_checks
+from typehaus.checks.run import build_context_from_model
+from typehaus.findings import Result
+from typehaus.jurisdictions.books import MINNESOTA
+from typehaus.jurisdictions.minnesota import MN_2020
+from typehaus.preferences import load_preferences, resolve_profile
+from typehaus.resolve import resolve
+from typehaus.schedule.locates import locate_dates
+from typehaus.source import load_plan
+from typehaus.takeoff.visit_state import VisitConstraint
+
+#: What the starter's own plan says of the state it was drawn for.
+_OWN_WORDS = (
+    ("preferences.toml", '"mn-2020"', f'"{TESTLAND.name}"'),
+    ("plan/circuits.py", " (MN 1303.2402 subp. 6)", ""),
+    ("plan/ducts.py", " (Minn. R. 1346)", ""),
+    ("plan/window_wells.py", "; Minn. R. 1309.0404 Table R404.1.1(5)", ""),
+)
+
+
+def _elsewhere(text: str) -> list[str]:
+    """The lines naming another place. A check's id is a name, not a citation."""
+    return [line for line in text.splitlines()
+            if ELSEWHERE.search(re.sub(r"\b[a-z_]+\.MN_\w+", "", line))]
+
+
+@pytest.mark.slow
+def test_no_finding_sheet_calculation_or_checklist_line_names_another_place(
+        starter_copy, tmp_path) -> None:
+    import pypdf
+
+    from typehaus.cli.app import app
+    from typehaus.emit.draw import write_permit_set
+
+    for name, was, now in _OWN_WORDS:
+        path = starter_copy / name
+        text = path.read_text()
+        assert was in text, name
+        path.write_text(text.replace(was, now))
+    with testland():
+        model, found = resolve(load_plan(starter_copy).plan)
+        preferences = load_preferences(starter_copy)
+        report = run_checks(build_context_from_model(
+            model, found, starter_copy, None, preferences))
+        assert not _elsewhere("\n".join(
+            f"{f.check_id}: {f.message} | {f.code_ref} | {f.fix_hint}"
+            for f in (*report.findings, *report.suppressed)))
+        assert not _elsewhere("\n".join(report.not_run_lines()))
+
+        profile = resolve_profile(preferences)
+        assert profile.name == TESTLAND.name
+        lines = {item.label: item for item in evaluate_permit_checklist(report, profile).items}
+        assert not _elsewhere("\n".join(f"{i.label}: {i.detail}" for i in lines.values()))
+        # A rule of a book the place does not adopt never passes for it.
+        for spec in profile.permit_items:
+            if any(book_of(check) == MINNESOTA for check in spec.check_ids):
+                assert lines[spec.label].result is Result.UNKNOWN, spec.label
+        assert lines["Passive radon control system"].blocking
+
+        pdf = tmp_path / "set.pdf"
+        write_permit_set(model, pdf, preferences=preferences, house_dir=starter_copy,
+                         sets="full", report=report)
+        sheets = "\n".join(page.extract_text() for page in pypdf.PdfReader(pdf).pages)
+        assert not _elsewhere(sheets)
+        assert TESTLAND.climate.table in sheets and "R-43" in sheets
+
+        ran = CliRunner().invoke(app, ["calcs", str(starter_copy), "--out", str(tmp_path / "c")])
+        assert ran.exit_code == 0, ran.output
+        sums = "\n".join(p.read_text() for p in sorted((tmp_path / "c").rglob("*.md")))
+        assert sums and not _elsewhere(sums)
+
+
+def test_a_book_not_adopted_is_said_once_with_every_rule_it_left_out() -> None:
+    line, = CheckReport(findings=[], not_run=[("code.a", MINNESOTA), ("code.b", MINNESOTA)]
+                        ).not_run_lines()
+    assert "code.a" in line and "code.b" in line and not _elsewhere(line)
+
+
+def test_a_place_with_no_locate_law_dates_no_ticket() -> None:
+    hold = VisitConstraint(label="locate", kind="locate", start="2026-05-04")
+    assert TESTLAND.locate is None
+    assert locate_dates(hold, TESTLAND.locate)[:2] == (None, None)
+    assert all(locate_dates(hold, MN_2020.locate)[:2])
+
+
+def test_citations_are_the_place_s_own() -> None:
+    assert MN_2020.cite("UPC 402.5: 15 in") == "UPC 402.5 (Minn. R. 4714.0050): 15 in"
+    assert TESTLAND.cite("UPC 402.5: 15 in") == "UPC 402.5: 15 in"
+    assert replace(TESTLAND, citations=(("UPC", "Code"),)).cite("UPC 402.5") == "Code 402.5"
