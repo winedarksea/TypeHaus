@@ -12,10 +12,11 @@ the book they come from, never under a 2018 section number they do not have.
 
 from __future__ import annotations
 
+from typehaus.checks import _ess
 from typehaus.checks._authoring import defect
 from typehaus.checks._authoring import passed as _pass
 from typehaus.checks._authoring import unknown as _unknown
-from typehaus.checks.advisory.energy_storage import _batteries, _not_graded
+from typehaus.checks.advisory.energy_storage import _not_graded
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.model.enums import AlarmKind, Occupancy
@@ -28,23 +29,18 @@ _MAX_KWH_GARAGE = 80.0
 _GARAGE_OCCUPANCIES = frozenset({Occupancy.GARAGE.value})
 
 
-def _type_of(ctx: CheckContext, element):
-    return next((t for t in ctx.plan.library.equipment_types
-                 if t.tag == element.type_ref), None)
-
-
 @check(Tier.ADVISORY, "advisory.ess_capacity")
 def ess_capacity(ctx: CheckContext) -> list[Finding]:
     """2021 IRC R328.5 — 20 kWh per unit; 40 kWh aggregate indoors, 80 kWh in a garage."""
     cid, code = "advisory.ess_capacity", "2021 IRC R328.5"
-    batteries = _batteries(ctx)
+    batteries = _ess.batteries(ctx)
     if (na := _not_graded(ctx, cid, batteries)) is not None:
         return [na]
     occupancy = {room.tag: room.occupancy for room in ctx.model.rooms}
     out: list[Finding] = []
     totals = {"indoor": [0.0, []], "garage": [0.0, []]}
     for battery in batteries:
-        product = _type_of(ctx, battery)
+        product = _ess.equipment_type(ctx, battery)
         kwh = getattr(product, "storage_kwh", None) if product is not None else None
         if kwh is None:
             out.append(_unknown(cid, f"{battery.tag} declares no `storage_kwh`, so neither "
@@ -89,7 +85,7 @@ def ess_detection(ctx: CheckContext) -> list[Finding]:
     proximity allowance: a head outside the enclosure senses the wrong room.
     """
     cid, code = "advisory.ess_detection", "2021 IRC R328.7"
-    batteries = _batteries(ctx)
+    batteries = _ess.batteries(ctx)
     if (na := _not_graded(ctx, cid, batteries)) is not None:
         return [na]
     alarms = [element for element in ctx.plan.all_elements()

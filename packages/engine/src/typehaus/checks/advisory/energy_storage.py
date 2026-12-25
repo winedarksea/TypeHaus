@@ -19,6 +19,7 @@ REQUIRED zone authored off the maker's manual (``integrity.placeable_required_cl
 
 from __future__ import annotations
 
+from typehaus.checks import _ess
 from typehaus.checks._authoring import defect
 from typehaus.checks._authoring import not_applicable as _na
 from typehaus.checks._authoring import passed as _pass
@@ -109,12 +110,6 @@ _NO_ESS = ("no energy storage system is placed in this house, so there is no bat
            "enclosure or separation zone to grade")
 
 
-def _batteries(ctx: CheckContext) -> list:
-    return [element for element in ctx.plan.all_elements()
-            if element.element_kind == "Equipment"
-            and getattr(element, "kind", None) is EquipmentKind.BATTERY]
-
-
 def _not_graded(ctx: CheckContext, cid: str, batteries: list) -> Finding | None:
     """Why this house owes the four advisory ESS rules nothing, or None where it does."""
     if not batteries:
@@ -144,7 +139,7 @@ def ess_enclosure(ctx: CheckContext) -> list[Finding]:
     from shapely.geometry import LineString, Polygon
 
     cid = "advisory.ess_enclosure"
-    batteries = _batteries(ctx)
+    batteries = _ess.batteries(ctx)
     if (na := _not_graded(ctx, cid, batteries)) is not None:
         return [na]
     rooms = {room.tag: room for room in ctx.model.rooms}
@@ -234,7 +229,7 @@ def ess_clearance(ctx: CheckContext) -> list[Finding]:
     from shapely.geometry import Polygon
 
     cid = "advisory.ess_clearance"
-    batteries = _batteries(ctx)
+    batteries = _ess.batteries(ctx)
     if (na := _not_graded(ctx, cid, batteries)) is not None:
         return [na]
     canvas = {obj.tag: obj for obj in ctx.model.canvas_objects}
