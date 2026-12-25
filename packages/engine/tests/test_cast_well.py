@@ -3,6 +3,7 @@ the derived record, and the Minn. R. 1309.0404 table read off it."""
 
 from __future__ import annotations
 
+import copy
 from dataclasses import replace
 from types import SimpleNamespace
 
@@ -164,3 +165,45 @@ def test_a_turned_court_measures_along_its_own_walls():
     square = said(0)
     assert "off the W wall" in square and "off the S wall" in square
     assert said(20) == square
+
+
+@pytest.mark.parametrize("site_says, place_says, why", [
+    ({"soil_bearing_psf": 1500.0}, {}, "the site states 1,500 psf"),
+    ({"soil_class": "CL"}, {}, "the soil is CL"),
+    ({"soil_class": "ML", "soil_basis": "geotechnical"}, {}, "soils report"),
+    ({}, {"extends": "mn-2020", "name": "river-county", "soil_bearing_psf": 1500.0},
+     "river-county states 1,500 psf"),
+])
+def test_a_stated_worse_soil_beats_the_owners_assumption(starter, well, site_says, place_says,
+                                                         why):
+    from typehaus.emit.draw.schedules.structural_criteria import design_criteria_table
+    from typehaus.model.site import SoilBasis
+
+    plan, model, profile = starter
+    if "soil_basis" in site_says:
+        site_says = {**site_says, "soil_basis": SoilBasis(
+            provenance="geotechnical", basis="test boring", source="test")}
+    site = plan.project.site.model_copy(update=site_says)
+    stated = plan.model_copy(update={"project": plan.project.model_copy(update={"site": site})})
+    place = replace(profile, **place_says)
+    finding = cast_well_wall(_ctx((stated, model, place), well))[1]
+    assert finding.result is not Result.PASS and "not applied" in finding.message
+    assert why in finding.message
+
+    def bearing_row(plan_, profile_):
+        drawn = copy.copy(model)
+        drawn.plan = plan_
+        return dict(design_criteria_table(drawn, profile_).rows)["Soil bearing"]
+
+    assert "egress court" not in bearing_row(stated, place)
+    assert "2,000 psf under the egress court footing" in bearing_row(plan, profile)
+
+
+@pytest.mark.parametrize("soil", ["MH", "CH"])
+def test_a_plastic_clay_refuses_the_assumption(starter, soil):
+    from typehaus.checks.soil import cast_well_assumption
+
+    plan, _model, profile = starter
+    site = plan.project.site.model_copy(update={"soil_class": soil})
+    stated = plan.model_copy(update={"project": plan.project.model_copy(update={"site": site})})
+    assert cast_well_assumption(stated, profile) == (2000.0, f"the soil is {soil}")

@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any
 
 from typehaus.checks.soil import (
+    cast_well_assumption,
     governing_frost_depth_in,
     site_soil_basis,
     site_soil_bearing_psf,
@@ -80,7 +81,8 @@ def design_criteria_table(model: ResolvedModel, profile: JurisdictionProfile | N
             ("Air-freezing index", "To be confirmed" if (index := _freezing_index(site)) is None
              else f"{index:,.0f} °F-days"),
             ("Soil bearing", open_cell(CRITERIA) if bearing is None else
-             f"{bearing:,.0f} psf, {soil_bearing_basis(model.plan, profile)}"),
+             f"{bearing:,.0f} psf, {soil_bearing_basis(model.plan, profile)}"
+             + _court_bearing(model, profile)),
             ("Soil class", _soil_class(model, profile)),
             ("Outdoor design temperature",
              f"Winter {_value(_temp_f(getattr(site, 'design_temp_heating', None)), '{:g} °F')}; "
@@ -91,6 +93,15 @@ def design_criteria_table(model: ResolvedModel, profile: JurisdictionProfile | N
         rows.append(("Ice barrier under roofing", barrier))
     return ScheduleTable("DESIGN CRITERIA, IRC TABLE R301.2(1)", ("ITEM", "DESIGN VALUE"),
                          tuple(rows))
+
+
+def _court_bearing(model: ResolvedModel, profile: JurisdictionProfile | None) -> str:
+    """The owner's other bearing figure, beside the presumed one, where it is what a cast
+    window well's footing rests on."""
+    assumed, refused = cast_well_assumption(model.plan, profile)
+    if assumed is None or refused or not any(w.cast is not None for w in model.window_wells):
+        return ""
+    return f"; {assumed:,.0f} psf under the egress court footing, the owner's assumption"
 
 
 def _soil_class(model: ResolvedModel, profile: JurisdictionProfile | None) -> str:
