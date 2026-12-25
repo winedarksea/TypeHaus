@@ -19,7 +19,6 @@ from shapely.geometry import Polygon, box
 
 from typehaus.library.trim._image_ii import IMAGE_II_RESIDENTIAL_RAKE, IMAGE_II_RIDGE_COVER
 from typehaus.library.trim.profile import TrimProfile
-from typehaus.model.enums import LayerFunction
 from typehaus.model.spatial import Roof
 from typehaus.model.trim import EaveTrim
 from typehaus.quantities import M_PER_IN, inch
@@ -36,7 +35,7 @@ from typehaus.resolve.roof_edge_geometry import (
     roof_slope,
 )
 from typehaus.resolve.roof_image_ii_eave import LAP_GAP_M, eave_stack
-from typehaus.resolve.roof_layer_setbacks import above_structure_layers
+from typehaus.resolve.roof_layer_setbacks import roof_stack
 from typehaus.resolve.roof_panel_trim import panel_profile_for_layer
 
 #: The roofing material's marker for the Image II eave and rake kit (``roof_edge_trim_kit``).
@@ -53,16 +52,6 @@ CONNECTION_STRIP = "roof:eave-strip-in"
 RAKE_BELOW_HEAD_M = inch(1.0).meters
 
 
-def _roofing(model: ResolvedModel, roof: ResolvedRoof):
-    """(layers above the structure, roofing layer, roofing material) for ``roof``."""
-    assembly = model.plan.library.resolve_assembly(roof.assembly) if roof.assembly else None
-    layers = above_structure_layers(assembly)
-    cladding = next((layer for layer in reversed(layers)
-                     if layer.function is LayerFunction.CLADDING), None)
-    material = model.plan.library.material(cladding.material_ref) if cladding else None
-    return layers, cladding, material
-
-
 def _eave_trim(model: ResolvedModel, roof: ResolvedRoof) -> EaveTrim | None:
     element = model.plan.by_tag(roof.tag)
     return element.eave_trim if isinstance(element, Roof) else None
@@ -70,13 +59,13 @@ def _eave_trim(model: ResolvedModel, roof: ResolvedRoof) -> EaveTrim | None:
 
 def roof_edge_kit(model: ResolvedModel, roof: ResolvedRoof) -> str | None:
     """The roofing material's declared edge-trim kit, if any."""
-    _, _, material = _roofing(model, roof)
+    _, _, material = roof_stack(model, roof)
     return material.roof_edge_trim_kit if material is not None else None
 
 
 def image_ii_ridge(model: ResolvedModel, roof: ResolvedRoof) -> bool:
     """Whether an Image II ridge cover (closed or vented peak) stands on the roof's ribs."""
-    _, cladding, material = _roofing(model, roof)
+    _, cladding, material = roof_stack(model, roof)
     if panel_profile_for_layer(model, cladding) is None:
         return False
     kit = material.roof_ridge_trim_profile if material is not None else None
@@ -195,7 +184,7 @@ def image_ii_members(model: ResolvedModel, roof: ResolvedRoof) -> tuple[FramedMe
     if not edges:
         return ()
     abutted = abutted_run_keys(model, roof)
-    layers, cladding, _ = _roofing(model, roof)
+    layers, cladding, _ = roof_stack(model, roof)
     element = model.plan.by_tag(roof.tag)
     coil = getattr(element, "edge_trim_material", None) or cladding.material_ref
     stack = eave_stack(model, roof)

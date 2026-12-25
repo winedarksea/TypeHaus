@@ -161,10 +161,9 @@ def _roof_foam_underside(model, roof: ResolvedRoof, direction: str, station: flo
     the wedge's top edge and the bands' tops are answers to one question rather than two.
     """
     from typehaus.resolve.roof_edge_geometry import mating_faces, roof_slope
-    from typehaus.resolve.roof_layer_setbacks import above_structure_layers
+    from typehaus.resolve.roof_layer_setbacks import roof_stack
 
-    assembly = model.plan.library.resolve_assembly(roof.assembly) if roof.assembly else None
-    layers = above_structure_layers(assembly)
+    layers = roof_stack(model, roof).layers
     if not layers:
         return None
     faces = mating_faces(layers)

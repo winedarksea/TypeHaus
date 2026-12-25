@@ -53,7 +53,7 @@ from typehaus.resolve.roof_edge_geometry import (
     skin_layers,
 )
 from typehaus.resolve.roof_image_ii import image_ii_members, wrapped_image_ii_edges
-from typehaus.resolve.roof_layer_setbacks import above_structure_layers
+from typehaus.resolve.roof_layer_setbacks import roof_stack
 from typehaus.resolve.roof_panel_trim import (
     panel_profile_for_layer,
     rake_panel_trim,
@@ -100,14 +100,14 @@ def _eave_trim_members(
     # the band above — the roofing itself on a deck-and-metal roof, or the roof foam (where
     # the edge-cladding band takes over) on a layered one. Without the rise the sheathing
     # edge shows as a raw strip between the fascia top and the roofing.
-    assembly = model.plan.library.resolve_assembly(roof.assembly) if roof.assembly else None
-    layers = above_structure_layers(assembly)
+    layers, roofing, _material = roof_stack(model, roof)
     slope_factor = math.hypot(1.0, roof_slope(roof))
     fascia_rise = mating_faces(layers).foam_under * slope_factor if layers else 0.0
     # A wrapped edge takes its drip edge in place of the corner trim (_corner_trim_members).
     drip = None
     if trim.drip_edge is not None and not continuous_skin_cladding(model, roof, walls):
-        drip = (layers, slope_factor, _edge_trim_material(element, _roofing_material(layers)))
+        panels = roofing.material_ref if roofing is not None else None
+        drip = (layers, slope_factor, _edge_trim_material(element, panels))
     members: list[FramedMember] = []
     catalog = wrapped_image_ii_edges(model, roof)
     abutted = abutted_run_keys(model, roof)
@@ -126,12 +126,6 @@ def _eave_trim_members(
         run_drip = None if run.edge_name in catalog else drip
         members.extend(_edge_trim(roof, trims[run.key], run, soffits, fascia_rise, run_drip))
     return tuple(members)
-
-
-def _roofing_material(layers) -> str | None:
-    roofing = next((layer for layer in reversed(layers)
-                    if layer.function is LayerFunction.CLADDING), None)
-    return roofing.material_ref if roofing is not None else None
 
 
 def _edge_trim(
@@ -250,12 +244,7 @@ def _edge_cladding_members(
     stops under the roofing, so the two runs of standing seam are continuous. It sits flush
     with the roofing's outer edge, which laps over it — no coplanar faces to fight.
     """
-    assembly = model.plan.library.resolve_assembly(roof.assembly) if roof.assembly else None
-    layers = above_structure_layers(assembly)
-    if not layers:
-        return ()
-    cladding = next((layer for layer in reversed(layers)
-                     if layer.function is LayerFunction.CLADDING), None)
+    layers, cladding, _material = roof_stack(model, roof)
     if cladding is None:
         return ()
     # Runs the Image II catalog closes, or a neighbouring roof continues across, take no band.
