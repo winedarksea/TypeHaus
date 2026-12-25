@@ -4,9 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from typehaus.cli.prices import Prices, estimate_costs
 from typehaus.emit.draw.view_index import view_index
 from typehaus.emit.gltf.emitter import emit_gltf_dict
+from typehaus.pricing.prices import Prices, estimate_costs
 from typehaus.resolve.solid_categories import solid_category
 from typehaus.server.model_json import model_to_dict
 from typehaus.takeoff.bid_package import build_bid_packages

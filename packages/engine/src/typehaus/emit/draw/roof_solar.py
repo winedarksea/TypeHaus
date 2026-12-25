@@ -7,7 +7,7 @@ import math
 from shapely.geometry import MultiPoint, Polygon
 
 from typehaus.emit.draw._shared import to_in
-from typehaus.emit.draw.floor_sheet.canvas import NOTE, TAG, Canvas, polygons
+from typehaus.emit.draw.floor_sheet.canvas import NOTE, TAG, Canvas
 from typehaus.emit.draw.floor_sheet.labels import _grid, _stack, _stack_size
 from typehaus.emit.draw.floor_sheet.outdoor import leader
 from typehaus.emit.draw.lineweights import PROFILE, REFERENCE
@@ -16,7 +16,7 @@ from typehaus.emit.draw.siteplan_dims import dimension
 from typehaus.emit.draw.typography import feet_inches_8th
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel, ResolvedRoof
-from typehaus.resolve.overlay import union_all
+from typehaus.resolve.overlay import polygons, union_all
 
 SOLAR, PV_FILL = "A-ROOF-SOLR", "#e4e4e4"
 _LEAST_IN = 1.0

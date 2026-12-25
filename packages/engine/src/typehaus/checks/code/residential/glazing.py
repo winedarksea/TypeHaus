@@ -19,6 +19,7 @@ from typehaus.findings import Finding, not_applicable
 from typehaus.model.enums import Occupancy
 from typehaus.quantities import inch
 from typehaus.resolve.geometry import opening_center
+from typehaus.resolve.geometry_door_products import finish_faces
 from typehaus.resolve.ownership import children_of
 
 _ARC_OF_DOOR = inch(24)  # R308.4.2: within a 24" arc of either vertical door edge
@@ -171,9 +172,11 @@ def _hazard_reasons(ctx, opening, wall, storey, window_type, wall_doors, storey_
         point = opening_center(wall, opening)
         if point is not None:
             centre = point_type(*point)
+            # To the farther face from the axis: a face-aligned wall is not centred on it.
+            faces = finish_faces(wall) or (-wall.thickness_m / 2.0, wall.thickness_m / 2.0)
+            reach = max(map(abs, faces)) + 0.15
             for room, poly in storey_rooms:
-                if (room.occupancy in _WET_OCCUPANCIES
-                        and poly.distance(centre) <= wall.thickness_m / 2.0 + 0.15):
+                if room.occupancy in _WET_OCCUPANCIES and poly.distance(centre) <= reach:
                     reasons.append(("R308.4.5", f"a wet location ({room.tag}) with its sill "
                                     f"{sill / .0254:.0f}\" above the floor"))
                     break

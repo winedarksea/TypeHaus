@@ -40,12 +40,12 @@ from typehaus.model.enums import Occupancy
 from typehaus.model.fixture_class import FixtureClass
 from typehaus.model.nec import NEC, mark
 from typehaus.model.placeable_symbols.symbol_classes import fixture_class
+from typehaus.quantities import M_PER_IN as _IN
 from typehaus.resolve import room_perimeter
 from typehaus.resolve.geometry import opening_center
 from typehaus.resolve.intervals import Interval, merge, subtract
 from typehaus.resolve.placeables import placed_xy
 
-_IN = 0.0254
 _REACH_M = 24 * _IN  # (C)(1)
 _MIN_SPACE_M = 12 * _IN  # (C)(1)
 _MAX_ABOVE_M = 20 * _IN  # (C)(3)
@@ -198,7 +198,7 @@ def counter_findings(ctx: CheckContext, cid: str) -> list[Finding]:
     """NEC 210.52(C)(1), (C)(3) and (C)(4) over every kitchen-area countertop."""
     from shapely.geometry import Point, Polygon
 
-    from typehaus.checks.mep.electrical import _counts_toward_210_52
+    from typehaus.checks.mep.electrical import counts_toward_210_52
     from typehaus.resolve.geometry_countertops import countertop_top_z
     from typehaus.resolve.overlay import union_all
 
@@ -267,7 +267,7 @@ def counter_findings(ctx: CheckContext, cid: str) -> list[Finding]:
         stations: list[float] = []
         reasons: list[tuple[float, str]] = []
         for element, obj, s, top, _ in nearby:
-            if not _counts_toward_210_52(ctx, element):
+            if not counts_toward_210_52(ctx, element):
                 continue
             if obj.z_m < top - 1e-3:
                 reasons.append((s, f"{obj.tag} is below the counter"))

@@ -15,13 +15,13 @@ indoor floor (a room holds it) or 24 in. above outdoor grade.
 from __future__ import annotations
 
 from typehaus.checks._authoring import failed, not_applicable, passed, recommendation, unknown
+from typehaus.checks.mep.electrical import CONTINUOUS_FACTOR, RECEPTACLE_KIND_VALUES
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.jurisdictions.books import NEC as NEC_BOOK
 from typehaus.model.nec import NEC, cite
 
 _CID = "electrical.evse_circuit"
-_RECEPTACLES = frozenset({"receptacle", "gfci", "receptacle_240"})
 _HOLSTER_MIN_INDOORS_IN = 18.0  # 625.50
 _HOLSTER_MIN_OUTDOORS_IN = 24.0
 
@@ -29,7 +29,7 @@ _HOLSTER_MIN_OUTDOORS_IN = 24.0
 @check(Tier.ADVISORY, _CID, requires=NEC_BOOK)
 def evse_circuit(ctx: CheckContext) -> list[Finding]:
     """Each EV circuit: individual (625.40), 125% of the charger (625.41), 625.43(C), 625.54."""
-    from typehaus.takeoff.service_load import _bucket
+    from typehaus.takeoff.service_load import circuit_bucket
 
     consumers: dict[str, list] = {}
     for element in ctx.plan.all_elements():
@@ -37,7 +37,7 @@ def evse_circuit(ctx: CheckContext) -> list[Finding]:
         if circuit:
             consumers.setdefault(circuit, []).append(element)
     ev = [c for c in ctx.plan.library.circuits
-          if not c.source and _bucket(ctx.model, c, consumers.get(c.tag, [])) == "ev"]
+          if not c.source and circuit_bucket(ctx.model, c, consumers.get(c.tag, [])) == "ev"]
     if not ev:
         return [not_applicable(_CID, "no EV circuit is authored",
                                code=cite(NEC.EVSE_CIRCUIT))]
@@ -58,12 +58,12 @@ def evse_circuit(ctx: CheckContext) -> list[Finding]:
                                tags, code=cite(NEC.EVSE_CONTINUOUS)))
         else:
             amps = circuit.load_va / (240.0 if circuit.poles == 2 else 120.0)
-            need = 1.25 * amps
+            need = CONTINUOUS_FACTOR * amps
             verb = passed if circuit.breaker_amps + 1e-9 >= need else failed
             out.append(verb(_CID, f"{circuit.tag}: {amps:.1f} A charger x 125% = {need:.1f} A "
                                   f"against a {circuit.breaker_amps} A breaker", tags,
                             code=cite(NEC.EVSE_CONTINUOUS)))
-        if any(e.kind.value in _RECEPTACLES for e in on if hasattr(e, "kind")):
+        if any(e.kind.value in RECEPTACLE_KIND_VALUES for e in on if hasattr(e, "kind")):
             ok = circuit.gfci or all(getattr(e, "gfci_ref", None) for e in on)
             out.append((passed if ok else failed)(
                 _CID, f"{circuit.tag}'s EV receptacle {'is' if ok else 'is not'} GFCI-protected",

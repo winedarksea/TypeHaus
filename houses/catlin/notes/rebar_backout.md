@@ -578,7 +578,7 @@ the model has nowhere to state it, or states it in a form nothing can read.
    It is also moot for dollars while the flag below stands: `[reinforcement]` in
    `prices.toml` is deliberately empty and `[rebar_inclusive]` sets `concrete = true`, so
    every `$/cy` rate absorbs its own steel. Pricing that table while the flag stands is a
-   hard error in `cli/price_file.py`, by design. The two column rows in `prices.toml`
+   hard error in `pricing/price_file.py`, by design. The two column rows in `prices.toml`
    point back here.
 5. **`PD-SG-COL`/`FCOL` bells and the four breezeway pads** state no reinforcement. All six
    now name `PIER_BASE_12` and so have a mix, but no steel: the bells are graded as
@@ -636,7 +636,7 @@ Then, and only then, the cut itself — in ONE commit, per the standing conditio
   doctrine `[hardware]` already uses — the labour to drive a screw is inside the `[framing]`
   labour rate;
 - flip `[rebar_inclusive] concrete` and `wall_structure` to `false` in the same commit.
-  Until they are, `cli/price_file._check_rebar_not_double_billed` **refuses to load a
+  Until they are, `pricing/price_file._check_rebar_not_double_billed` **refuses to load a
   priced `[reinforcement]` table at all** — the standing condition is enforced now, not
   merely written down.
 

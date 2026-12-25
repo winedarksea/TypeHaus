@@ -10,20 +10,15 @@ from shapely.geometry import Polygon
 from typehaus.emit.draw.foundation_geometry import (
     Pt,
     Run,
-    concrete_polygon,
     foundation_runs,
     structure_box,
     structures,
 )
-from typehaus.emit.draw.foundation_marks import (
-    FoundationMarks,
-    bearing_solids,
-    cast_columns,
-    foundation_walls,
-)
+from typehaus.emit.draw.foundation_marks import FoundationMarks, bearing_solids, cast_columns
 from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.structural_dimensions import core_words
 from typehaus.emit.draw.typography import made_ft_in_m
+from typehaus.resolve.foundation_walls import concrete_polygon, foundation_walls
 from typehaus.resolve.ground_slabs import slabs_on_grade
 from typehaus.resolve.model import ResolvedModel, ResolvedSolid, ResolvedWall
 

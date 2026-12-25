@@ -13,6 +13,7 @@ from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import failed, not_applicable, passed, unknown
 from typehaus.library.trim._image_ii import IMAGE_II_RESIDENTIAL_RAKE
 from typehaus.library.trim.catalog import PROFILES, soffit_receiver
+from typehaus.model.enums import LayerFunction
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.cladding_trim.openings import (
     brake_girth_and_bends,
@@ -216,7 +217,12 @@ def _rake_faces(ctx):
         if not members:
             continue
         layers = above_structure_layers(model.plan.library.resolve_assembly(roof.assembly))
-        roofing = next(layer for layer in layers if layer.name == "roofing")
+        roofing = next((layer for layer in reversed(layers)
+                        if layer.function is LayerFunction.CLADDING), None)
+        if roofing is None:
+            findings.append(unknown(FIT, f"{roof.tag} has no roofing layer over its structure",
+                                    (roof.tag,)))
+            continue
         stack_in = roofing.thickness.meters * math.hypot(1.0, roof_slope(roof)) / M_PER_IN
         required_in = stack_in + RAKE_BELOW_HEAD_M / M_PER_IN
         rakes.append((roof.tag, len(members), required_in))

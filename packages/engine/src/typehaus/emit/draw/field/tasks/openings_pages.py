@@ -22,6 +22,7 @@ from typehaus.emit.draw.scene import Text
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock
 from typehaus.emit.draw.schedules.opening_facts import facade, join_marks
 from typehaus.emit.draw.sheet_geometry import content_box
+from typehaus.emit.draw.typography import and_list
 from typehaus.emit.draw.view_index import view_index
 from typehaus.emit.draw.view_titles import storey_name
 
@@ -298,9 +299,7 @@ def _kinds(zone: Zone) -> str:
 
 def _faces(places: Sequence[str]) -> str:
     names = [p.lower() for p in places]
-    if len(names) == 1:
-        return f"{names[0]} wall"
-    return f"{', '.join(names[:-1])} and {names[-1]} walls"
+    return f"{and_list(names)} wall{'s' if len(names) > 1 else ''}"
 
 
 def _parts(zones: Sequence[Zone]) -> Iterator[tuple[Zone, str]]:

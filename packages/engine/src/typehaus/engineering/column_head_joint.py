@@ -339,9 +339,7 @@ def _shear_state(pier: Any, fc: float, wind: float, guard: float, states: list[L
     from typehaus.engineering.deck_post import cage_for
     from typehaus.engineering.retaining_basis import _BAR, REINFORCEMENT_FY_PSI
 
-    base_wind = wind
-    if pier.base_shear is not None and guard == 0.0:
-        base_wind = max(base_wind, pier.base_shear[0])
+    base_wind = max([wind, *(force for force, _ in pier.wind_shears)])
     v_u = max(base_wind * wind_factor, guard * guard_factor)
     cage = cage_for(pier)
     b_w, d = _shear_section(pier, cage)

@@ -31,11 +31,11 @@ from typehaus.library.member_grades import MEMBER_GRADES
 from typehaus.loads import FLOOR_DEAD_LOAD_PSF, FLOOR_LIVE_LOAD_PSF
 from typehaus.model.floors import FloorSystem
 from typehaus.model.suspension import HangingSeatType, SuspensionAnchor, suspension_anchors
+from typehaus.quantities import M_PER_IN as _IN
 from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.room_lookup import room_owning
 
 CID = "structural.suspension_anchor"
-_IN = 0.0254
 #: Deflection under the hung load alone. Owner-tunable later; a swinging seat should not
 #: crack the ceiling it hangs through.
 DEFLECTION_LIMIT = 480

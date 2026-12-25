@@ -31,6 +31,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
 from typehaus.quantities import M_PER_IN
+from typehaus.resolve.geometry import wall_frame
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from typehaus.resolve.model import ResolvedModel
@@ -362,8 +363,6 @@ def opening_prisms(model: ResolvedModel, *, erode_m: float = OPENING_EDGE_M
     would need a reading of hinge side and hand; a route through a closed door's buck is
     already refused by the buck itself.
     """
-    import math
-
     from shapely.geometry import Polygon
 
     from typehaus.resolve.opening_void import void_band
@@ -374,12 +373,9 @@ def opening_prisms(model: ResolvedModel, *, erode_m: float = OPENING_EDGE_M
         wall = walls.get(opening.host_wall)
         if wall is None or len(wall.axis) < 2:
             continue
-        (ax, ay), (bx, by) = wall.axis[0], wall.axis[-1]
-        length = math.dist((ax, ay), (bx, by))
+        (ax, ay), (ux, uy), (nx, ny), length = wall_frame(wall)
         if length <= 0:
             continue
-        ux, uy = (bx - ax) / length, (by - ay) / length
-        nx, ny = -uy, ux
         half = opening.width_m / 2.0 - erode_m  # the jambs forgive; a face is a real hole
         near, far = opening.center_along_m - half, opening.center_along_m + half
         # Off the layers, not the axis: a face-aligned wall stands to one side of it.

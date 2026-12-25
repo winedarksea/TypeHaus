@@ -572,3 +572,13 @@ def test_a_line_short_for_wind_fails_in_every_seismic_category(catlin_model_ro):
     _tag, provided, required = read(walls[line])
     assert provided < required
     assert read(walls["BWL-W-A-N1"]) is None
+
+
+def test_a_house_local_panel_takes_the_span_rated_nail_row():
+    from typehaus.checks.structural._r602_sheathing_nailing import _span_rated_panel
+    from typehaus.model import Material
+
+    assert _span_rated_panel(Material(tag="my-osb", name="OSB", structural_panel=True))
+    assert not _span_rated_panel(Material(tag="t111", name="Siding", structural_panel=True,
+                                          siding_panel=True))
+    assert not _span_rated_panel(None)

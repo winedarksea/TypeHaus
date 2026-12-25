@@ -51,7 +51,7 @@ from typehaus.resolve.roof_geometry import (
     roof_structure_plumb_depth_m,
 )
 from typehaus.resolve.roof_image_ii_eave import wrapped_eave_head_cap_w
-from typehaus.resolve.roof_layer_setbacks import above_structure_layers
+from typehaus.resolve.roof_layer_setbacks import roof_stack
 from typehaus.resolve.roof_shingle_ridge import ridge_slot_planes
 from typehaus.resolve.roof_trim import roof_trim_members
 from typehaus.resolve.sheathing_corner import mitred_courses
@@ -306,13 +306,12 @@ def _closure_members(
     # below it: tile the corner off the band's mitre, or its square is nobody's.
     walls = tuple(mitred_courses(model, wall) for wall in walls)
     structure_depth = roof_structure_plumb_depth_m(model, roof)
-    assembly = model.plan.library.resolve_assembly(roof.assembly) if roof.assembly else None
     element = model.plan.by_tag(roof.tag)
     overhang = getattr(element, "overhang", None)
     # Where the roof runs past the wall, its soffit closes the gap and the skin stops at the
     # structure's underside. Where it is flush — the golden detail's condition, and RF-HOUSE's
     # — there is no soffit and the skin continues up into the layer stack itself.
-    layers = above_structure_layers(assembly)
+    layers = roof_stack(model, roof).layers
     mating = (mating_faces(layers)
               if layers and (overhang is None or overhang.meters <= CLOSURE_TOLERANCE_M)
               else None)

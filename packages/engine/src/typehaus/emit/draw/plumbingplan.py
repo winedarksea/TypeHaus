@@ -18,7 +18,7 @@ from typehaus.emit.draw.annotation_requests import add_line_label, add_point_lab
 from typehaus.emit.draw.lineweights import LIGHT, PROFILE
 from typehaus.emit.draw.scene import Polyline, Scene, SceneBuilder, Symbol
 from typehaus.emit.draw.typography import MIN_PT, inches_16th
-from typehaus.quantities import M_PER_IN
+from typehaus.quantities import FT_PER_M, M_PER_IN
 from typehaus.resolve.ceiling_over import ceiling_decks_over
 from typehaus.resolve.mep_envelopes import insulation_thickness_m
 from typehaus.resolve.model import ResolvedModel
@@ -100,7 +100,7 @@ def _governing_grade(run) -> float | None:
     grades = []
     pairs = zip(run.path, run.path[1:], run.z_m, run.z_m[1:], strict=False)
     for (x0, y0), (x1, y1), z0, z1 in pairs:
-        plan_ft = math.hypot(x1 - x0, y1 - y0) * 3.280839895
+        plan_ft = math.hypot(x1 - x0, y1 - y0) * FT_PER_M
         if plan_ft > 1.0:
             grades.append(abs(z0 - z1) / M_PER_IN / plan_ft)
     return min(grades) if grades else None

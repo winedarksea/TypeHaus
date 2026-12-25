@@ -51,9 +51,9 @@ from typehaus.checks.structural._stud_grid import (
 )
 from typehaus.checks.structural.bracing_eval import evaluate_storey
 from typehaus.findings import Finding, Result
+from typehaus.quantities import M_PER_IN as _IN_M
 from typehaus.resolve.braced_walls import line_openings
 
-_IN_M = 0.0254
 _CID = "structural.door_framing_module"
 
 

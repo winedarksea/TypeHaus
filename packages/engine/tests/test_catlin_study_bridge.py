@@ -8,13 +8,13 @@ import pytest
 from shapely.geometry import Polygon
 from shapely.ops import unary_union
 
-from typehaus.cli.price_file import load_prices
 from typehaus.emit.gltf.canvas_objects import _add_canvas_objects
 from typehaus.emit.gltf.palette import _authored_material_color
 from typehaus.emit.gltf.scene import _SceneBuilder
 from typehaus.model.canvas import canvas_object_types
 from typehaus.model.ids import derive_guid
 from typehaus.model.millwork import MillworkStandard
+from typehaus.pricing.price_file import load_prices
 from typehaus.quantities import M_PER_IN, inch
 from typehaus.resolve.geometry_openings import opening_parts
 from typehaus.resolve.millwork import _validate_board_furniture_scope

@@ -29,7 +29,7 @@ from typehaus.checks.soil import site_soil_bearing_psf
 from typehaus.checks.structural.deck_piers import footing_pier_finding
 from typehaus.checks.structural.deck_tables import (
     DECK_DEAD_LOAD_PSF,
-    DECK_TABLE_LIVE_PSF,
+    DECK_LIVE_LOAD_PSF,
     DECK_TOTAL_LOAD_PSF,
     GUARD_MIN_HEIGHT_IN,
     GUARD_REQUIRED_ABOVE_IN,
@@ -48,11 +48,12 @@ from typehaus.engineering import item_id
 from typehaus.findings import Finding, Result
 from typehaus.model.floors import FloorSystem, Slab
 from typehaus.model.structure import Beam, GlazingPanel, Pad, Post, is_ledger
+from typehaus.quantities import M_PER_FT as _M_PER_FT
 from typehaus.quantities import M_PER_IN
+from typehaus.resolve.geometry import polygon_area
 from typehaus.resolve.guard_lines import guard_lines
 from typehaus.resolve.model import ResolvedFloor
 
-_M_PER_FT = 0.3048
 # The tables are published at 12/16/24" o.c.; a FloorSystem that leaves JoistSpec.spacing
 # unset gets the solver's own default, which is the middle one.
 _DEFAULT_SPACING_IN = 16.0
@@ -63,8 +64,6 @@ _TOL_M = 1e-6
 # Half a sixteenth: R507.6 is published in feet-inches, so a span that measures at a
 # tabulated value is at it, not a hair past.
 _SPAN_TOL_FT = 1.0 / 384.0
-
-
 
 
 @dataclass(frozen=True)
@@ -147,15 +146,7 @@ class _Deck:
         ring = [p.xy_m for p in self.authored.outline]
         if len(ring) < 3:
             return None
-        return abs(_shoelace(ring)) / (_M_PER_FT ** 2)
-
-
-def _shoelace(ring: list[tuple[float, float]]) -> float:
-    total = 0.0
-    for i, (x0, y0) in enumerate(ring):
-        x1, y1 = ring[(i + 1) % len(ring)]
-        total += x0 * y1 - x1 * y0
-    return total / 2.0
+        return abs(polygon_area(ring)) / (_M_PER_FT ** 2)
 
 
 def _no_deck(ctx: CheckContext, cid: str, code: str | None = None) -> list[Finding]:
@@ -203,16 +194,17 @@ def deck_joist_span(ctx: CheckContext) -> list[Finding]:
                                 f"no IRC Table R507.6 {row} row for {member} at "
                                 f"{deck.spacing_in:.0f}\" o.c.", (deck.tag,)))
             continue
-        if snow is not None and snow > DECK_TABLE_LIVE_PSF:
+        # R507.6 is read at this live load, and snow is not concurrent with it.
+        if snow is not None and snow > DECK_LIVE_LOAD_PSF:
             out.append(_unknown("structural.deck_joist_span",
                                 f"deck {deck.tag}: IRC Table R507.6 is "
-                                f"{DECK_TABLE_LIVE_PSF:.0f}+{DECK_DEAD_LOAD_PSF:.0f} psf; "
+                                f"{DECK_LIVE_LOAD_PSF:.0f}+{DECK_DEAD_LOAD_PSF:.0f} psf; "
                                 f"design snow {snow:g} psf is past it", (deck.tag,)))
             continue
         allowable, tabulated = limit
         at = (f"{tabulated:.0f}\" o.c." if abs(tabulated - deck.spacing_in) < 1e-9
               else f"the {tabulated:.0f}\" o.c. row (framed at {deck.spacing_in:.0f}\")")
-        load = (f"{DECK_TABLE_LIVE_PSF:.0f} psf live governs over {snow:g} psf snow"
+        load = (f"{DECK_LIVE_LOAD_PSF:.0f} psf live governs over {snow:g} psf snow"
                 if snow is not None else "snow not examined")
         # The limit is published to the inch; a span measured at it is at it.
         if span_ft > allowable + _SPAN_TOL_FT:
@@ -994,7 +986,7 @@ def deck_footing_size(ctx: CheckContext) -> list[Finding]:
             out.append(_not_a_pad(ctx, named, post, bearing, chain))
             continue
         pad = bearing
-        area_ft2 = abs(_shoelace([p.xy_m for p in pad.outline])) / (_M_PER_FT ** 2)
+        area_ft2 = abs(polygon_area([p.xy_m for p in pad.outline])) / (_M_PER_FT ** 2)
         thickness_in = pad.thickness.inches
         self_ft2 = _self_weight_ft2(ctx, post, pad, area_ft2)
         required = max(required_footing_area_ft2(tributary + self_ft2, soil_psf), minimum)

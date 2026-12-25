@@ -13,20 +13,10 @@ from typehaus.model.symbol_lookup import model_symbol_for
 from typehaus.resolve.geometry import wall_frame
 from typehaus.resolve.geometry_members import member_box
 from typehaus.resolve.model import ResolvedSolid
-from typehaus.resolve.overlay import union_all
+from typehaus.resolve.overlay import polygons, union_all
 
 GEOMETRY_TOLERANCE_M = 1e-7
 ENCLOSURE_CATEGORIES = frozenset({"tub_batt", "tub_insulation_return", "tub_mortar_bed"})
-
-
-def _polygons(geometry):
-    if geometry.is_empty:
-        return []
-    if geometry.geom_type == "Polygon":
-        return [geometry]
-    if geometry.geom_type in {"MultiPolygon", "GeometryCollection"}:
-        return [part for item in geometry.geoms for part in _polygons(item)]
-    return []
 
 
 def _bath_shell(product_type) -> BathShell:
@@ -50,7 +40,7 @@ def _placed(ring, tub):
 
 
 def _emit(model, fixture, category, key, polygon, z0, z1, material, derived):
-    for index, piece in enumerate(sorted(_polygons(polygon), key=lambda p: p.bounds)):
+    for index, piece in enumerate(sorted(polygons(polygon), key=lambda p: p.bounds)):
         if piece.area <= GEOMETRY_TOLERANCE_M**2 or z1-z0 <= GEOMETRY_TOLERANCE_M:
             continue
         model.solids.append(ResolvedSolid(

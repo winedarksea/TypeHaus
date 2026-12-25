@@ -36,9 +36,6 @@ _FOAM_ROWS = {0.5: ('2 1/2"', 4.0), 1.0: ('3"', 4.0), 1.5: ('3 1/2"', 3.0), 2.0:
 _FOAM_PENETRATION_IN = 1.5
 #: The report's foam layers, by library material.
 _REPORT_FOAM = frozenset({"zip-r3-foam"})
-#: Panels Table R602.3(3) lists by span rating; a finished-face siding panel is not one.
-_SPAN_RATED = frozenset({"cdx", "cdx-plywood", "osb", "plywood", "struct-1-plywood",
-                         "zip-sheathing"})
 _FIR = ("douglas", "dfl", "df-l")
 _FACE_TOL_IN = 0.02
 _SPACING_IN = 16.0        #: what the framing solver lays an unspaced wall at
@@ -102,9 +99,15 @@ def _as_cited(model, own: PanelNailing, facts: dict, spacing: float) -> PanelNai
     return replace(own, span_rating=row.span_rating, penetration_in=row.penetration_in)
 
 
+def _span_rated_panel(material) -> bool:
+    """A panel Table R602.3(3) lists by span rating; a finished-face siding panel is not one."""
+    return bool(getattr(material, "structural_panel", False)
+                and not getattr(material, "siding_panel", False))
+
+
 def _span_rated(model, facts: dict, spacing: float) -> PanelNailing:
     basis = wind_basis(model.plan.project.site)
-    if facts["material_ref"] not in _SPAN_RATED:
+    if not _span_rated_panel(model.plan.library.material(facts["material_ref"])):
         return PanelNailing(**facts, gap="no nailing table read covers this panel")
     if basis is None:
         return PanelNailing(**facts, gap="the site has no design wind speed and exposure")

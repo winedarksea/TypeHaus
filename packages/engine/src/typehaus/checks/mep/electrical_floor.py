@@ -11,11 +11,11 @@ from typehaus.model.nec import NEC, cite
 
 
 def _floor_receptacles(ctx: CheckContext) -> list:
-    from typehaus.checks.mep.electrical import _counts_as_a_125v_receptacle
+    from typehaus.checks.mep.electrical import counts_as_a_125v_receptacle
 
     return [element for element in ctx.plan.all_elements()
             if element.element_kind == "ElectricalDevice"
-            and _counts_as_a_125v_receptacle(ctx, element)
+            and counts_as_a_125v_receptacle(ctx, element)
             and element.mount is not None and element.mount.kind.value == "floor"]
 
 

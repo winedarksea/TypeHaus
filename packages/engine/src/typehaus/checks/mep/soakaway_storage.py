@@ -22,6 +22,8 @@ from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
 from typehaus.model.stormwater import AreaDrain
 from typehaus.model.structure import FootingBedding
+from typehaus.quantities import M_PER_FT as _FT
+from typehaus.quantities import M_PER_IN as _IN
 from typehaus.resolve.drainage_network import EdgeKind, build_network, stone_bodies
 from typehaus.resolve.overlay import union_all
 
@@ -31,8 +33,6 @@ from typehaus.resolve.overlay import union_all
 DESIGN_MELT_HOURS = 48.0
 #: Water, lb/cf: a snow load in psf over this is a depth of water in feet.
 WATER_PCF = 62.4
-_IN = 0.0254
-_FT = 0.3048
 _CF = _FT ** 3
 
 

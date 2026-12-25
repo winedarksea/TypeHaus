@@ -6,6 +6,7 @@ from collections.abc import Sequence
 
 from typehaus.emit.draw.pen_styles import _LAYER_STYLE
 from typehaus.emit.draw.scene import Hatch, IRNode, Polyline, Pt, Scene
+from typehaus.resolve.geometry import polygon_area
 
 #: The AIA layers a wall's own cut sandwich is filed on — ``_shared.FUNCTION_LAYER`` and
 #: ``palette.aia_layer``, which are the same table read from two sides: structure, sheathing,
@@ -42,12 +43,7 @@ def _ring_ccw(points: Sequence[Pt]) -> list[Pt]:
     wall band would punch a hole in the poché instead of merging into it. Normalising every
     ring to one direction is what makes "fill them all" mean union.
     """
-    twice_area = 0.0
-    count = len(points)
-    for index in range(count):
-        (x0, y0), (x1, y1) = points[index], points[(index + 1) % count]
-        twice_area += x0 * y1 - x1 * y0
-    return list(points) if twice_area >= 0.0 else list(reversed(points))
+    return list(points) if polygon_area(points) >= 0.0 else list(reversed(points))
 
 
 class _WallPoche:

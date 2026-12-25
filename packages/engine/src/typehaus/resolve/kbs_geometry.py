@@ -12,6 +12,7 @@ import math
 from dataclasses import dataclass
 
 from typehaus.resolve.geometry_ir import GMesh, Vec3
+from typehaus.vec import add3, cross3
 
 
 @dataclass(frozen=True)
@@ -33,15 +34,6 @@ def kbs_heel_spacing(config: KBSGeometryConfig = KBS_GEOMETRY) -> float:
     return config.leg_length_m + config.flange_width_m * math.sqrt(2.0)
 
 
-def _add(a: Vec3, b: Vec3, factor: float = 1.0) -> Vec3:
-    return tuple(x + factor * y for x, y in zip(a, b, strict=True))
-
-
-def _cross(a: Vec3, b: Vec3) -> Vec3:
-    return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2],
-            a[0] * b[1] - a[1] * b[0])
-
-
 def kbs_mesh(heel: Vec3, support_axis: Vec3, support_face_axis: Vec3,
              brace_axis: Vec3, brace_face_axis: Vec3, inward_axis: Vec3,
              config: KBSGeometryConfig = KBS_GEOMETRY) -> GMesh:
@@ -60,7 +52,7 @@ def kbs_mesh(heel: Vec3, support_axis: Vec3, support_face_axis: Vec3,
             (brace_axis, inward_axis, tuple(-n for n in brace_face_axis))):
         cell_length = config.leg_length_m / config.holes_per_flange
         for hole in range(config.holes_per_flange):
-            origin = _add(heel, along, hole * cell_length)
+            origin = add3(heel, along, hole * cell_length)
             _perforated_cell(positions, triangles, origin, along, across, normal,
                              cell_length, config)
     return GMesh(positions=tuple(positions), triangles=tuple(triangles))
@@ -88,7 +80,7 @@ def _perforated_cell(positions, triangles, origin, along, across, normal,
     for thickness in (0.0, config.steel_thickness_m):
         for ring in (outer, inner):
             for x, y in ring:
-                positions.append(_add(_add(_add(origin, along, x), across, y),
+                positions.append(add3(add3(add3(origin, along, x), across, y),
                                       normal, thickness))
     for j in range(count):
         k = (j + 1) % count
@@ -100,5 +92,5 @@ def _perforated_cell(positions, triangles, origin, along, across, normal,
         for a, b, c, d in quads:
             triangles.extend(((base + a, base + b, base + c),
                               (base + a, base + c, base + d)))
-    if sum(a * b for a, b in zip(_cross(along, across), normal, strict=True)) < 0.0:
+    if sum(a * b for a, b in zip(cross3(along, across), normal, strict=True)) < 0.0:
         triangles[triangle_start:] = [(a, c, b) for a, b, c in triangles[triangle_start:]]

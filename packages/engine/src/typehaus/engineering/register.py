@@ -17,7 +17,7 @@ Why a file rather than fields on the elements. Four reasons, and the last one is
    mechanism is false.** Nothing pins a seal against ``content_hash``; see
    ``fingerprint.py``, which rejected hashing the model on purpose.)
 
-Conventions follow ``cli/price_file.py``: an absent file is ``None``, not an error, so a
+Conventions follow ``pricing/price_file.py``: an absent file is ``None``, not an error, so a
 house that has not been to an engineer behaves exactly as it did before this existed; a
 malformed one raises ``ValueError`` naming the key, and nothing is ever silently defaulted.
 
@@ -28,16 +28,12 @@ contents would be a worse lie than not carrying one.
 
 from __future__ import annotations
 
+import tomllib
 from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 from typing import Any
-
-try:  # tomllib is stdlib on 3.11+, the engine's floor
-    import tomllib
-except ModuleNotFoundError:  # pragma: no cover - exercised on <3.11 only
-    import tomli as tomllib  # type: ignore[no-redef,import-not-found]
 
 from typehaus.engineering.fingerprint import Freshness, fingerprint, pinnable
 from typehaus.engineering.item import EngineeringRecord

@@ -55,7 +55,7 @@ def test_every_shared_row_declares_where_it_really_bills(rows):
 
 def test_the_schedule_is_declared_unpriced(rows):
     """It reaches the BOM but never the estimate — the fabrication labour is an allowance."""
-    from typehaus.cli.prices import UNPRICED_VIEWS
+    from typehaus.pricing.prices import UNPRICED_VIEWS
 
     assert "hardwood" in UNPRICED_VIEWS
     assert rows, "catlin resolves hardwood; the waiver is not covering an empty section"

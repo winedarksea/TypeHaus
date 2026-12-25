@@ -2,7 +2,7 @@
 
 A family sheet (`calcs/<kind>.md`) has to let a PE check every number with a calculator,
 without opening the code (2026-11-22 review, E §6B #1). Everything below is data on the
-records or declared beside the kind; the renderers (`takeoff/calc_family.py`,
+records or declared beside the kind; the renderers (`handover/calc_family.py`,
 `calc_worked.py`, `calc_sheet.py`, `calc_appendix.py`) print it the same way for every kind.
 None of it is hashed, so filling it in stales no seal and needs no `BASIS_VERSION` bump.
 
@@ -80,7 +80,7 @@ prints a "Load combinations used" table under each worked member.
 
 Each input in the symbol table prints a meaning. Precedence: `Quantity(label=...)`, then
 `declare_sheet(KIND, labels={"name": "meaning"})`, then the shared dictionary in
-`takeoff/calc_labels.py` (add only names that mean the same thing in every kind). A flag
+`handover/calc_labels.py` (add only names that mean the same thing in every kind). A flag
 (`unit="-"` or a name ending `_presumed`) prints as yes/no.
 
 ### 4. What the calculation does not cover: `NotCovered`

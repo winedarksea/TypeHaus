@@ -25,7 +25,6 @@ from typehaus.emit.draw.foundation_marks import (
     drain_kind,
     footing_steps,
     foundation_marks,
-    foundation_walls,
     grade_beams,
     mark_list,
     mark_order,
@@ -36,7 +35,6 @@ from typehaus.emit.draw.foundation_reinforcement import (
     FIBER_ONLY,
     SLAB_BASE,
     SLAB_STEEL,
-    _cover_text,
     column_reinforcement_schedule,
     fiber_only_slabs,
     is_stone_footing,
@@ -47,9 +45,7 @@ from typehaus.emit.draw.foundation_views import WHOLE, Part
 from typehaus.emit.draw.open_items import item_ref, open_cell
 from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.structural_common import (
-    M_TO_FT,
     elevation_text,
-    outline_area_m2,
     outline_bbox,
     outline_center,
     wall_length_m,
@@ -57,22 +53,23 @@ from typehaus.emit.draw.structural_common import (
 from typehaus.emit.draw.typography import inches_16th, inches_16th_m, made_ft_in_m
 from typehaus.model.assembly import Layer
 from typehaus.model.enums import ControlLayer, LayerFunction
-from typehaus.quantities import M_PER_IN
+from typehaus.quantities import FT_PER_M, M_PER_IN, SF_PER_M2
 from typehaus.resolve.assembly_material import structure_is_concrete
 from typehaus.resolve.concrete import concrete_spec_of
+from typehaus.resolve.foundation_walls import foundation_walls
 from typehaus.resolve.framing.profiles import cross_section
+from typehaus.resolve.geometry import polygon_area
 from typehaus.resolve.ground_slabs import slabs_on_grade
 from typehaus.resolve.model import ResolvedModel, ResolvedSolid, ResolvedWall
 from typehaus.resolve.overlay import difference, union_all
 
 __all__ = [
-    "FoundationMarks", "_anchor_bolt_rows", "_cover_text", "anchorage_schedule",
+    "FoundationMarks", "_anchor_bolt_rows", "anchorage_schedule",
     "bearing_solids", "build_foundation_schedules", "column_reinforcement_schedule",
     "footing_steps", "foundation_marks", "foundation_walls", "reinforcement_schedule",
     "slab_use",
 ]
 
-SQ_M_TO_SQ_FT = 10.763910416709722
 
 
 def build_foundation_schedules(model: ResolvedModel, part: Part = WHOLE) -> list[ScheduleTable]:
@@ -248,7 +245,7 @@ def _wall_schedule(model: ResolvedModel, marks: FoundationMarks) -> ScheduleTabl
     rows: list[tuple[str, ...]] = []
     for mark, walls in sorted(grouped.items(), key=lambda item: mark_order(item[0])):
         sample = walls[0]
-        run_ft = sum(wall_length_m(wall) for wall in walls) * M_TO_FT
+        run_ft = sum(wall_length_m(wall) for wall in walls) * FT_PER_M
         rows.append((mark, inches_16th_m(_structural_thickness_m(sample)),
                      wall_construction(model, sample.assembly),
                      mix_text(model, sample.assembly) if is_cast(model, sample) else "—",
@@ -319,7 +316,7 @@ def _bed_drain(model: ResolvedModel, marks: FoundationMarks, beds: list[Any]) ->
 def _poured_area_m2(slab: ResolvedSolid) -> float:
     """The concrete's own plan area: the outline less its voids."""
     if not slab.voids:
-        return outline_area_m2(slab.outline)
+        return abs(polygon_area(slab.outline))
     return float(difference(Polygon(slab.outline),
                             union_all([Polygon(ring) for ring in slab.voids])).area)
 
@@ -365,7 +362,7 @@ def _slab_schedule(model: ResolvedModel, marks: FoundationMarks) -> ScheduleTabl
         spec = getattr(model.plan.by_tag(slab.tag), "reinforcement", None)
         rows.append((
             marks.slab[slab.tag], slab_use(model, slab), inches_16th_m(slab.z1_m - slab.z0_m),
-            f"{_poured_area_m2(slab) * SQ_M_TO_SQ_FT:,.0f} SF", elevation_text(slab.z1_m),
+            f"{_poured_area_m2(slab) * SF_PER_M2:,.0f} SF", elevation_text(slab.z1_m),
             mix_text(model, slab.assembly), "See schedule" if spec is not None else
             FIBER_ONLY if slab.tag in fiber else open_cell(SLAB_STEEL),
             under_slab_text(model, slab) or open_cell(SLAB_BASE),

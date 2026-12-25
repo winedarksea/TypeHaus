@@ -5,12 +5,7 @@ from __future__ import annotations
 from shapely.geometry import LineString, Polygon
 
 from typehaus.emit.draw._shared import to_in as _in
-from typehaus.emit.draw.foundation_geometry import (
-    concrete_polygon,
-    court_walls,
-    merged,
-    polygons,
-)
+from typehaus.emit.draw.foundation_geometry import court_walls, merged
 from typehaus.emit.draw.foundation_holds import cast_holds
 from typehaus.emit.draw.foundation_legend import (
     CONCRETE_FILL,
@@ -23,7 +18,6 @@ from typehaus.emit.draw.foundation_marks import (
     bearing_solids,
     cast_columns,
     cast_sleeves,
-    foundation_walls,
     grade_beams,
 )
 from typehaus.emit.draw.foundation_openings import emit_formed_openings
@@ -32,9 +26,10 @@ from typehaus.emit.draw.lineweights import CUT, FAINT, LIGHT, PROFILE
 from typehaus.emit.draw.scene import Hatch, Polyline, Scene, SceneBuilder, Symbol
 from typehaus.emit.draw.typography import model_in_per_pt
 from typehaus.quantities import M_PER_IN
+from typehaus.resolve.foundation_walls import concrete_polygon, foundation_walls
 from typehaus.resolve.ground_slabs import slabs_on_grade
 from typehaus.resolve.model import ResolvedModel
-from typehaus.resolve.overlay import union_all
+from typehaus.resolve.overlay import polygons, union_all
 
 #: Drain tile runs on the footing's edge; it is drawn this far off so both lines read.
 _TILE_OFFSET_M = 5.0 * M_PER_IN

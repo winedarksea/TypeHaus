@@ -3,7 +3,7 @@
 Heating and air-conditioning equipment (outdoor heat pumps, ducted air handlers, indoor heads)
 has a 125 V, 15/20 A receptacle at an accessible location within 25 ft, on the same level, and
 not on the load side of the equipment's branch-circuit disconnect. Read here as a counting
-receptacle (``_counts_as_a_125v_receptacle``, unswitched) that is:
+receptacle (``counts_as_a_125v_receptacle``, unswitched) that is:
 
 * on the unit's storey, and on its side of the envelope: an outdoor unit (inside no room) takes
   an outdoor receptacle, an indoor one a receptacle indoors with no wall across the straight
@@ -25,7 +25,7 @@ which is for buildings other than dwellings. The evaporative-cooler exception do
 from __future__ import annotations
 
 from typehaus.checks._authoring import failed, not_applicable, passed, unknown
-from typehaus.checks.mep.electrical import _counts_as_a_125v_receptacle
+from typehaus.checks.mep.electrical import counts_as_a_125v_receptacle
 from typehaus.checks.mep.electrical_spa_geometry import _separated, _walls
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
@@ -65,7 +65,7 @@ def hvac_service_receptacle(ctx: CheckContext) -> list[Finding]:
 
     receptacles = [e for e in ctx.plan.all_elements() if e.element_kind == "ElectricalDevice"
                    and e.tag in objects and not getattr(e, "controlled_by", ())
-                   and _counts_as_a_125v_receptacle(ctx, e)]
+                   and counts_as_a_125v_receptacle(ctx, e)]
     out: list[Finding] = []
     for unit in sorted(units, key=lambda e: e.tag):
         uobj = objects.get(unit.tag)

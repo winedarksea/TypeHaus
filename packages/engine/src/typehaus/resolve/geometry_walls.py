@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import math
 
-from typehaus.resolve.geometry import wall_frame
+from typehaus.resolve.geometry import polygon_area, wall_frame
 from typehaus.resolve.geometry_ir import GBox, GMesh, GPrism, GSolid, Vec3
 from typehaus.resolve.geometry_prims import (
     _arch_soffit_sample,
@@ -89,8 +89,7 @@ def _prism(ring, z0: float, z1: float, top_at, bottom_at=None) -> GSolid:
     whose bottom ring rides that plane."""
     ring_t = tuple((float(x), float(y)) for x, y in ring)
     if bottom_at is not None:
-        if sum(ax * by - bx * ay for (ax, ay), (bx, by)
-               in zip(ring_t, ring_t[1:] + ring_t[:1], strict=True)) < 0:
+        if polygon_area(ring_t) < 0:
             ring_t = ring_t[::-1]  # counter-clockwise, so the caps face out
         tops = [z1 if top_at is None else top_at(x, y) for x, y in ring_t]
         return GBox(corners_bottom=tuple((x, y, min(bottom_at(x, y), t))

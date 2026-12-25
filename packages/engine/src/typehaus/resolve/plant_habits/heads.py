@@ -7,13 +7,10 @@ from collections.abc import Callable
 
 from typehaus.resolve.plant_habits.parts import daisy, polar, tangent, unit
 from typehaus.resolve.plant_models import MeshBuilder, Vec3, _frame
+from typehaus.vec import add3
 
 _TAU = 2.0 * math.pi
 _GOLDEN = math.pi * (3.0 - math.sqrt(5.0))
-
-
-def _add(p: Vec3, d: Vec3, k: float = 1.0) -> Vec3:
-    return (p[0] + d[0] * k, p[1] + d[1] * k, p[2] + d[2] * k)
 
 
 def _leaf(mesh: MeshBuilder, base: Vec3, a: float, tilt: float, length: float,
@@ -58,7 +55,7 @@ def _umbel(mesh: MeshBuilder, at: Vec3, r: float) -> None:
             k = r * share * rng.uniform(0.9, 1.1)
             x, y, z = polar(k, spin + _TAU * i / 6, lift * r)
             points.append((at[0] + x, at[1] + y, at[2] + z))
-    points.append(_add(at, (0.0, 0.0, 0.65 * r)))
+    points.append(add3(at, (0.0, 0.0, 0.65 * r)))
     tris: list[tuple[int, int, int]] = [(0, i + 1, i) for i in range(1, 5)]
     for i in range(6):
         j = (i + 1) % 6
@@ -91,13 +88,13 @@ def swamp_milkweed(mesh: MeshBuilder) -> None:
                 tilt = rng.uniform(0.35, 0.65)
                 d = (math.cos(b) * math.cos(tilt), math.sin(b) * math.cos(tilt), math.sin(tilt))
                 # Blades twisted half upright, so they show from the side too.
-                across = unit(_add(tangent(b), (0.0, 0.0, 0.8)))
+                across = unit(add3(tangent(b), (0.0, 0.0, 0.8)))
                 mesh.lozenge("foliage", along(t), d, across, rng.uniform(5.2, 6.0), 2.0)
         _umbel(mesh, head, rng.uniform(2.8, 3.1))
         if n in forked:
             fork = along(0.8)
             b = a + rng.choice((-1.0, 1.0)) * rng.uniform(1.2, 1.8)
-            tip = _add(polar(rng.uniform(3.8, 4.6), b, rng.uniform(3.5, 5.5)), fork)
+            tip = add3(polar(rng.uniform(3.8, 4.6), b, rng.uniform(3.5, 5.5)), fork)
             mesh.tube("stem", fork, tip, 0.3, 0.22, sides=3)
             _umbel(mesh, tip, rng.uniform(2.3, 2.6))
 
@@ -116,9 +113,9 @@ def black_eyed_susan(mesh: MeshBuilder) -> None:
         base = polar(8.0 * flat * rng.uniform(0.75, 1.0), a, 0.5 + 12.0 * up)
         tilt = -0.05 + 1.0 * up + rng.uniform(-0.2, 0.3)
         along = (math.cos(a) * math.cos(tilt), math.sin(a) * math.cos(tilt), math.sin(tilt))
-        tip = _add(base, along, rng.uniform(5.5, 7.5))
-        side = _add(tangent(a + rng.uniform(-0.6, 0.6)), (0.0, 0.0, 0.45))
-        mesh.add("foliage", [_add(base, side, -2.2), tip, _add(base, side, 2.2)],
+        tip = add3(base, along, rng.uniform(5.5, 7.5))
+        side = add3(tangent(a + rng.uniform(-0.6, 0.6)), (0.0, 0.0, 0.45))
+        mesh.add("foliage", [add3(base, side, -2.2), tip, add3(base, side, 2.2)],
                  [(0, 1, 2)], two_sided=True)
     count = 15
     spin = rng.uniform(0.0, _TAU)
@@ -134,7 +131,7 @@ def black_eyed_susan(mesh: MeshBuilder) -> None:
         if i % 2 == 0:
             root = polar(r * 0.5, a, 7.0)
             u, _ = _frame(axis)
-            mesh.add("stem", [_add(root, u, -0.45), _add(root, u, 0.45), _add(head, axis, -0.2)],
+            mesh.add("stem", [add3(root, u, -0.45), add3(root, u, 0.45), add3(head, axis, -0.2)],
                      [(0, 1, 2)], two_sided=True)
         daisy(mesh, head, axis, rng.uniform(1.8, 2.05), rays=7, cone=0.36, droop=0.22)
 
@@ -195,8 +192,8 @@ def dome_aster(mesh: MeshBuilder) -> None:
         a = spin + _TAU * i / 16 + rng.uniform(-0.15, 0.15)
         base = polar(rx * 0.93, a, rng.uniform(0.2, 1.5))
         tip = polar(rx + rng.uniform(1.0, 2.0), a, rng.uniform(0.0, 0.8))
-        side = _add(tangent(a), (0.0, 0.0, 0.5))
-        mesh.add("foliage", [_add(base, side, -1.3), tip, _add(base, side, 1.3)],
+        side = add3(tangent(a), (0.0, 0.0, 0.5))
+        mesh.add("foliage", [add3(base, side, -1.3), tip, add3(base, side, 1.3)],
                  [(0, 1, 2)], two_sided=True)
 
 

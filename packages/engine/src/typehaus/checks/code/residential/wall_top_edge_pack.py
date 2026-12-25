@@ -27,10 +27,10 @@ from __future__ import annotations
 import math
 
 from typehaus.joints.wall_top import along_wall
+from typehaus.quantities import M_PER_FT as _M_PER_FT
+from typehaus.quantities import M_PER_IN as _M_PER_IN
 from typehaus.resolve.framing.profiles import cross_section
 
-_M_PER_IN = 0.0254
-_M_PER_FT = 0.3048
 #: NDS Table 2.3.2: soil pressure is a permanent load, C_D 0.9.
 _CD = 0.9
 #: How far from the wall face the pack's ply may stand: footnote f's three joist spaces.

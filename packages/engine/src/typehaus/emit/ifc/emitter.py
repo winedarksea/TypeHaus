@@ -400,7 +400,7 @@ def _emit_work_schedule(f: Any, ifc_project: Any, model: ResolvedModel,
     if house_dir is not None:
         from pathlib import Path as _Path
 
-        from typehaus.cli.prices import estimate_costs, load_prices
+        from typehaus.pricing.prices import estimate_costs, load_prices
 
         try:
             prices = load_prices(_Path(house_dir))

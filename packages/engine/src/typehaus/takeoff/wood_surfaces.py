@@ -27,13 +27,12 @@ from collections import defaultdict
 
 from typehaus.model.enums import LayerFunction
 from typehaus.model.structure import Post
+from typehaus.quantities import FT_PER_M, SF_PER_M2
 from typehaus.resolve.geometry import length, sub
 from typehaus.resolve.model import ResolvedModel
 from typehaus.takeoff.ceiling_areas import ceiling_area_m2, unroomed_ceilings
 from typehaus.takeoff.finishes import floor_waste, order_area
 
-_M2_TO_FT2 = 10.7639104
-_M_TO_FT = 3.280839895
 
 def _ceilings(model: ResolvedModel):
     """``(storey, room or None, layers, area)`` of each ceiling face, as ``ceiling_pieces``
@@ -141,7 +140,7 @@ def wood_surfaces_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
             solid = solids.get(element.tag)
             if solid is None:
                 continue
-            cut_ft = (solid.z1_m - solid.z0_m) * _M_TO_FT
+            cut_ft = (solid.z1_m - solid.z0_m) * FT_PER_M
             key = (material.tag, element.size)
             group = timber.setdefault(key, {
                 "species": material.species, "material": material.tag,
@@ -198,7 +197,7 @@ def _area_row(materials: dict, ref: str, area_m2: float, kind: str,
               where: list[str], also: dict[str, object] | None = None) -> dict[str, object]:
     """A square-foot row; board feet added when the material states its stock."""
     material = materials.get(ref)
-    net_ft2 = area_m2 * _M2_TO_FT2
+    net_ft2 = area_m2 * SF_PER_M2
     waste = floor_waste(material)
     order = order_area(net_ft2, waste)
     bf = (round(order * material.stock_bf_per_sqft, 1)

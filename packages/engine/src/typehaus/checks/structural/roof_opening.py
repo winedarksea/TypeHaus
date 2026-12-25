@@ -16,11 +16,11 @@ from typehaus.checks._authoring import structural_advisory as _advisory
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
 from typehaus.model.enums import StructuralRole
+from typehaus.quantities import M_PER_FT as _FT
 from typehaus.resolve.roof_intersection import dormers
 
 _OPENING, _PARALLEL = "structural.roof_opening_framing", "structural.parallel_wall_support"
 _R802_9, _R502_4 = "IRC R802.9", "IRC R502.4"
-_FT = 0.3048
 _TOL_M, _REACH_M = 0.0254, 0.6  # a support's top: at the wall base, through a deck below it
 _PLIES = {"joist", "sister_joist", "rim"}
 

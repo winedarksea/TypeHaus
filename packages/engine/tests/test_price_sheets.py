@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
-from typehaus.cli.price_file import load_prices
-from typehaus.cli.prices import estimate_costs
+from typehaus.pricing.price_file import load_prices
+from typehaus.pricing.prices import estimate_costs
 from typehaus.resolve import resolve
 from typehaus.source import load_plan
 from typehaus.takeoff import bill_of_materials

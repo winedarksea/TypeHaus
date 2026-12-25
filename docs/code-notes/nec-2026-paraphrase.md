@@ -315,7 +315,7 @@ can't be on the heater's circuit.
   - `code.NEC_210_52_E3_balcony_receptacles`: (E)(3), qualifying by the 4 in. distance
     with no door test.
   - `code.NEC_210_52_G_garage_receptacles`: (G)(1).
-  - `_counts_toward_210_52` applies the switched and 5½ ft exclusions; (E) keeps its own
+  - `counts_toward_210_52` applies the switched and 5½ ft exclusions; (E) keeps its own
     6½ ft.
   - (A)(2): a roof-to-floor rafter plate under 5'-0" of head is not wall space (owner's reading
     2026-11-14: that floor is not habitable floor area per IRC R304.3); AHJ confirmation item. A

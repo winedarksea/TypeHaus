@@ -16,15 +16,13 @@ from typehaus.resolve.connector_geometry.mesh import combine_meshes
 from typehaus.resolve.duct_mesh import (
     _FACETS,
     Section,
-    _add,
-    _dot,
-    _unit,
     loft,
     parse_section,
     prism,
 )
 from typehaus.resolve.geometry_ir import GMesh, Vec3
 from typehaus.resolve.sweep import leg_frame
+from typehaus.vec import add3, cross3, direction3, dot3
 
 #: A round main's saddle stops this fraction of its radius from the silhouette.
 _SADDLE_MAX = 0.98
@@ -43,10 +41,10 @@ def run_at(model: Any, tag: str, point: Vec3) -> tuple[Any, Vec3 | None]:
         if n2 < 1e-12:
             continue
         t = max(0.0, min(1.0, sum((point[i] - a[i]) * ab[i] for i in range(3)) / n2))
-        gap = math.dist(point, _add(a, ab, t))
+        gap = math.dist(point, add3(a, ab, t))
         if best is None or gap < best[0]:
             best = (gap, ab)
-    return duct, _unit(best[1]) if best else None
+    return duct, direction3(best[1]) if best else None
 
 
 def surface_offset(model: Any, part: Any, axis: Vec3) -> float:
@@ -58,8 +56,8 @@ def surface_offset(model: Any, part: Any, axis: Vec3) -> float:
     if section.is_round:
         return section.width / 2.0
     right, up = leg_frame(direction)
-    ar = abs(_dot(axis, right))
-    au = abs(_dot(axis, up))
+    ar = abs(dot3(axis, right))
+    au = abs(dot3(axis, up))
     reach = (section.width / 2.0 / ar if ar > 1e-9 else math.inf,
              section.depth / 2.0 / au if au > 1e-9 else math.inf)
     return min(reach) if min(reach) < math.inf else 0.0
@@ -78,7 +76,7 @@ def collar_length(model: Any, part: Any) -> float:
 
 def takeoff_branch_start(model: Any, part: Any) -> float:
     """Distance from ``part.point`` along ``part.axis`` to the collar's outer end."""
-    axis = _unit(part.axis)
+    axis = direction3(part.axis)
     if axis is None:
         return 0.0
     return surface_offset(model, part, axis) + collar_length(model, part)
@@ -104,26 +102,25 @@ def flange_mesh(origin: Vec3, axis: Vec3, branch: Section, main: Section | None,
     right, up = leg_frame(axis)
     radius = main.width / 2.0 if main is not None and main.is_round else None
     across = None
-    if radius is not None and run is not None and abs(_dot(axis, run)) < 0.2:
-        across = _unit((axis[1] * run[2] - axis[2] * run[1], axis[2] * run[0] - axis[0] * run[2],
-                        axis[0] * run[1] - axis[1] * run[0]))
+    if radius is not None and run is not None and abs(dot3(axis, run)) < 0.2:
+        across = direction3(cross3(axis, run))
     bottom, top = [], []
     for u, v in _outline(branch, across is not None):
-        p = _add(_add(origin, right, u), up, v)
+        p = add3(add3(origin, right, u), up, v)
         dip = 0.0
         if across is not None and radius is not None:
-            lateral = min(abs(_dot(tuple(p[i] - origin[i] for i in range(3)), across)),
+            lateral = min(abs(dot3(tuple(p[i] - origin[i] for i in range(3)), across)),
                           radius * _SADDLE_MAX)
             dip = math.sqrt(radius ** 2 - lateral ** 2) - radius
-        base = _add(p, axis, dip)
+        base = add3(p, axis, dip)
         bottom.append(base)
-        top.append(_add(base, axis, FLANGE_T_M))
+        top.append(add3(base, axis, FLANGE_T_M))
     return prism(bottom, top)
 
 
 def takeoff_mesh(model: Any, part: Any, axis: Vec3, branch: Section) -> GMesh:
     """The collar tube plus its flange, for a ``takeoff`` / ``tee`` / ``drain_tee`` record."""
-    start = _add(part.point, axis, surface_offset(model, part, axis))
+    start = add3(part.point, axis, surface_offset(model, part, axis))
     _, run = run_at(model, part.run_tag, part.point)
     tube = loft(start, axis, branch, branch, collar_length(model, part))
     return combine_meshes(tube, flange_mesh(start, axis, branch, parse_section(part.size), run))

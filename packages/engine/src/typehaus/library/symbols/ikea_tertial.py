@@ -23,6 +23,7 @@ from typehaus.model.placeable_symbols._families import Geometry
 from typehaus.model.placeable_symbols._frame import Part, box, polygon
 from typehaus.model.placeable_symbols._mesh import mesh_part, outward
 from typehaus.model.placeable_symbols.registry import register_symbol
+from typehaus.vec import cross3, unit3
 
 Vec = tuple[float, float, float]  # (x, s, z) in cm; s runs forward from the clamp's back edge
 Pt = tuple[float, float]
@@ -43,15 +44,6 @@ CIRCLE = tuple((math.cos(math.tau * i / SIDES), math.sin(math.tau * i / SIDES))
 RECT = ((1, 1), (-1, 1), (-1, -1), (1, -1))
 
 
-def _cross(a: Vec, b: Vec) -> Vec:
-    return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
-
-
-def _unit(v: Vec) -> Vec:
-    n = math.sqrt(sum(c * c for c in v))
-    return (v[0] / n, v[1] / n, v[2] / n)
-
-
 def _at(origin: Vec, direction: Vec, t: float) -> Vec:
     return tuple(o + d * t for o, d in zip(origin, direction, strict=True))  # type: ignore[return-value]
 
@@ -59,11 +51,11 @@ def _at(origin: Vec, direction: Vec, t: float) -> Vec:
 def _tube(a: Vec, b: Vec, rx: float, ry: float, color: str, *, ring=CIRCLE,
           ribs: int = 0) -> Raw:
     """A closed straight tube a->b; ``ribs`` alternates the radius so it reads as a coil."""
-    axis = _unit(tuple(q - p for p, q in zip(a, b, strict=True)))  # type: ignore[arg-type]
+    axis = unit3(tuple(q - p for p, q in zip(a, b, strict=True)))  # type: ignore[arg-type]
     ref = (1.0, 0.0, 0.0) if abs(axis[0]) < .9 else (0.0, 1.0, 0.0)
     dot = sum(r * c for r, c in zip(ref, axis, strict=True))
-    e1 = _unit(tuple(r - c * dot for r, c in zip(ref, axis, strict=True)))  # type: ignore[arg-type]
-    e2 = _cross(axis, e1)
+    e1 = unit3(tuple(r - c * dot for r, c in zip(ref, axis, strict=True)))  # type: ignore[arg-type]
+    e2 = cross3(axis, e1)
     stations = [k / (2 * ribs) for k in range(2 * ribs + 1)] if ribs else [0.0, 1.0]
     n, positions, triangles = len(ring), [], []
     for k, t in enumerate(stations):

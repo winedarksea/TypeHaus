@@ -32,9 +32,9 @@ from typehaus.jurisdictions.books import NEC as NEC_BOOK
 from typehaus.model.ampacity import ampacity, termination_column
 from typehaus.model.enums import DeviceKind
 from typehaus.model.nec import NEC, cite
+from typehaus.quantities import M_PER_FT as _FT
 
 _CID = "electrical.hvac_disconnect"
-_FT = 0.3048
 _KINDS = frozenset({"heat_pump", "ducted_air_handler"})
 _DISCONNECT_MARGIN = 1.15  # 440.12(A)(1)
 
@@ -134,7 +134,6 @@ def _nameplates(ctx: CheckContext, circuits: set[str]) -> dict[str, tuple[str, o
         if held is None or (mca is not None and (held_mca is None or mca > held_mca)):
             out[e.circuit] = (e.tag, kind)
     return out
-
 
 
 def conductor_ampacity(circuit) -> int | None:

@@ -10,10 +10,13 @@ matters: a rule that cannot evaluate reports UNKNOWN with the reason (#32), neve
 
 from __future__ import annotations
 
+import math
+
 from typehaus.checks._authoring import failed, not_applicable, passed, unknown
 from typehaus.checks.registry import CheckContext
 from typehaus.findings import Finding
 from typehaus.model.enums import Occupancy, WindowOperation
+from typehaus.quantities import inch
 from typehaus.resolve.building_enclosures import foundation_enclosures
 from typehaus.resolve.room_openings import room_windows, rooms_by_storey, wall_is_exterior
 
@@ -29,6 +32,12 @@ HABITABLE_OCCUPANCIES = frozenset({
 
 #: Square feet per square metre. Findings are read by people who think in feet.
 SF_PER_M2 = 10.7639
+#: R304.1 / R305.1: the least floor a habitable room has.
+MIN_HABITABLE_AREA_M2 = 70.0 / SF_PER_M2
+#: R311.7.6: a landing's least depth in the direction of travel.
+MIN_STAIR_LANDING_DEPTH = inch(36)
+#: R311.7.5.1: the tallest riser.
+MAX_STAIR_RISER = inch(7.75)
 
 
 # Thin, signature-preserving adapters over ``checks._authoring``: every call site in this
@@ -95,6 +104,17 @@ def opens(ctx: CheckContext, opening) -> bool | None:
     return None if spec is None else spec.operation is not WindowOperation.FIXED
 
 
+def arrival_nosing(stations):
+    """``(a, b, travel, z)`` of the top nosing on a flight's or walking route's stations:
+    its two ends, the unit plan direction the climb arrives in (None where the last two
+    stations coincide), and its elevation."""
+    (a0, b0, _z0), (a, b, z) = stations[-2], stations[-1]
+    dx = (a[0] + b[0] - a0[0] - b0[0]) / 2.0
+    dy = (a[1] + b[1] - a0[1] - b0[1]) / 2.0
+    run = math.hypot(dx, dy)
+    return a, b, None if run < 1e-9 else (dx / run, dy / run), z
+
+
 def _rooms_by_storey(ctx: CheckContext) -> dict[str, list]:
     return rooms_by_storey(ctx.model)
 
@@ -118,12 +138,6 @@ def floor_offset_m(ctx: CheckContext, wall) -> float:
 def _foundation_enclosures(ctx: CheckContext) -> list:
     """Every foundation-wall enclosure a building stands in, largest first."""
     return foundation_enclosures(ctx.model)
-
-
-def _foundation_footprint(ctx: CheckContext):
-    """Largest foundation-wall enclosure (the primary building), or None if unavailable."""
-    enclosures = _foundation_enclosures(ctx)
-    return enclosures[0] if enclosures else None
 
 
 # The below-grade margin lives in `resolve/finished_area.BELOW_GRADE_MARGIN_M`.

@@ -30,13 +30,13 @@ from typehaus.findings import Finding
 from typehaus.model.enums import AlarmKind, DuctSystem, LuminaireForm
 from typehaus.model.fixture_class import BATHING
 from typehaus.model.placeable_symbols.symbol_classes import types_classed
+from typehaus.quantities import M_PER_FT as _FT
 from typehaus.resolve.alarms import alarm_xy
 from typehaus.resolve.geometry import opening_center
 from typehaus.resolve.overlay import union_all
 from typehaus.resolve.room_openings import room_doors
 
 _CID = "code.R314_alarm_offsets"
-_FT = 0.3048
 _THREE_FT, _PHOTO_FT, _ION_FT = 3.0, 6.0, 20.0
 _SMOKE = (AlarmKind.SMOKE, AlarmKind.COMBO)
 _EXCEPTION = ("Move the head, or record that this is the only spot R314.3 leaves for it — "

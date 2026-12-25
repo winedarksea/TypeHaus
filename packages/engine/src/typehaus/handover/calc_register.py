@@ -1,6 +1,6 @@
 """The register, open-items and scope pages of the calculation package (``02``, ``03``, ``05``).
 
-Split out of :mod:`typehaus.takeoff.calc_package` (500-line ceiling). All three read the
+Split out of :mod:`typehaus.handover.calc_package` (500-line ceiling). All three read the
 records and the seal register; none computes anything.
 """
 
@@ -11,10 +11,10 @@ from typing import TYPE_CHECKING
 from typehaus.emit.md_writer import bullets, callout, document, heading, table
 from typehaus.engineering.deferred import DEFERRALS
 from typehaus.engineering.item import Status
-from typehaus.takeoff.calc_summary import STATE_NAME, ratio_cell, trigger_note
+from typehaus.handover.calc_summary import STATE_NAME, ratio_cell, trigger_note
 
 if TYPE_CHECKING:  # pragma: no cover — typing only
-    from typehaus.takeoff.calc_package import PackageInputs
+    from typehaus.handover.calc_package import PackageInputs
 
 
 def presumed_inputs(record) -> list[str]:  # type: ignore[no-untyped-def]
@@ -26,7 +26,7 @@ def presumed_inputs(record) -> list[str]:  # type: ignore[no-untyped-def]
 
 def _locations(inputs: PackageInputs) -> dict:
     """``item id -> Location`` on the key plan's grid; empty when the model cannot place it."""
-    from typehaus.takeoff.handoff_drawings import item_locations
+    from typehaus.handover.handoff_drawings import item_locations
 
     try:
         return item_locations(inputs.model, list(inputs.records))

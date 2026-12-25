@@ -22,10 +22,9 @@ from typehaus.emit.draw.schedules.paint import has_paint_schedule, paint_mark
 from typehaus.emit.draw.typography import inches_fraction
 from typehaus.emit.draw.view_index import view_index
 from typehaus.emit.draw.view_titles import sentence, storey_name
-from typehaus.quantities import M_PER_IN
+from typehaus.quantities import M_PER_IN, SF_PER_M2
 from typehaus.resolve.model import ResolvedModel
 
-_SF_PER_M2 = 10.7639
 _OUTDOORS = "Outside"
 PRODUCTS = "finishes.products"   #: the open item of fixtures nobody has picked
 _COAT_IN = 0.03   #: a ceiling layer thinner than this is a coat, not a board
@@ -54,7 +53,7 @@ def room_finish_tables(model: ResolvedModel) -> list[ScheduleBlock]:
         rows.append((room_name(model, room.tag), storey_name(room.storey or ""),
                      _say(model, [room.floor_finish] if room.floor_finish else []),
                      _base_finish(model, room), walls, wall_paint, ceiling, ceiling_paint,
-                     f"{room.area_m2 * _SF_PER_M2:,.0f}"))
+                     f"{room.area_m2 * SF_PER_M2:,.0f}"))
     fixtures = _fixture_rows(model, order)
     gaps = open_items_table(model, _unchosen(model))
     index = view_index(model)
@@ -137,11 +136,11 @@ def _on_exterior_face(model) -> set[str]:
 def _base_finish(model, room) -> str:
     """Base and height from the room's derived ``base_runs``. A base the floor trade sets
     (resilient, tile, flash cove) is named by its kind."""
-    from typehaus.takeoff.interior_trim import _KIND
+    from typehaus.takeoff.interior_trim import BASE_KIND_WORDS
 
     names = sorted({f"{inches_fraction(round(run.height_m / M_PER_IN * 8) / 8)} "
                     + (material_name(model, run.material_ref) if run.kind == "trim"
-                       else _KIND.get(run.kind, run.kind))
+                       else BASE_KIND_WORDS.get(run.kind, run.kind))
                     for run in model.base_runs if run.room in (room.tag, room.uid)})
     return ", ".join(names) or NONE
 

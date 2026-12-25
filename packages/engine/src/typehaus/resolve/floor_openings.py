@@ -27,6 +27,7 @@ from typehaus.resolve.floor_opening_packs import sill_borne_run
 from typehaus.resolve.floor_opening_support import OpeningHeaderRun, edge_header_runs
 from typehaus.resolve.framing.profiles import cross_section, is_sawn_lumber
 from typehaus.resolve.framing.tables import ENGINEERED_LVL, header_size
+from typehaus.resolve.intervals import cut, subtract
 from typehaus.resolve.model import FramedMember, ResolvedModel
 
 # One LVL ply. A floor-opening header hangs *inside* the joist band, so the deck fixes its
@@ -142,14 +143,13 @@ class OpeningFrame:
                             if run.start_m - self.line_half_width - 1e-9 <= perp
                             <= run.end_m + self.line_half_width + 1e-9), default=0.0)
                        if self.plies else 0.0 for runs in self.header_runs]
-            return _subtract_interval(segments, self.axis0 - reaches[0],
-                                      self.axis1 + reaches[1])
+            return cut(segments, self.axis0 - reaches[0], self.axis1 + reaches[1])
         if not self.plies:
             return segments
         reach = self.trim_band + self.line_half_width
         if self.perp0 - reach - 1e-9 < perp < self.perp1 + reach + 1e-9:
             run = self.runs[0 if perp < (self.perp0 + self.perp1) / 2.0 else 1]
-            return _subtract_interval(segments, *run)
+            return cut(segments, *run)
         return segments
 
 
@@ -357,20 +357,6 @@ def _rectangular_opening_box(opening: FloorOpening) -> tuple[float, float, float
     return min(xs), max(xs), min(ys), max(ys)
 
 
-def _subtract_interval(intervals: list[tuple[float, float]], cut0: float,
-                       cut1: float) -> list[tuple[float, float]]:
-    out: list[tuple[float, float]] = []
-    for start, end in intervals:
-        if cut1 <= start or cut0 >= end:
-            out.append((start, end))
-            continue
-        if start < cut0:
-            out.append((start, min(end, cut0)))
-        if cut1 < end:
-            out.append((max(start, cut1), end))
-    return out
-
-
 def _edge_carriers(model: ResolvedModel, opening: FloorOpening,
                    p0: tuple[float, float], p1: tuple[float, float]) -> tuple:
     """The declared bearing walls under an opening edge: ``(line, axis lo, axis hi, reach
@@ -454,13 +440,8 @@ def clip_blocks_at_trimmers(members: list, along_x: bool) -> list:
             continue
         a, b = sorted((member.p0[perp], member.p1[perp]))
         station = member.p0[1 - perp]
-        pieces = [(a, b)]
-        for c0, c1, lo, hi in packs:
-            if not lo <= station <= hi:
-                continue
-            pieces = [part for x0, x1 in pieces
-                      for part in ((x0, min(x1, c0)), (max(x0, c1), x1))
-                      if part[1] - part[0] > 1e-3]
+        pieces = subtract(a, b, [(c0, c1) for c0, c1, lo, hi in packs if lo <= station <= hi],
+                          shortest=1e-3)
         for n, (x0, x1) in enumerate(pieces):
             p0 = (station, x0) if along_x else (x0, station)
             p1 = (station, x1) if along_x else (x1, station)

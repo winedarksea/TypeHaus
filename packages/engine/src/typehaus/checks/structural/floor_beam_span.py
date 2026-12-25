@@ -28,6 +28,8 @@ from typehaus.engineering.post_bearing import SAWN_FC_PERP_PSI
 from typehaus.findings import Finding, Result
 from typehaus.model.floors import FloorSystem
 from typehaus.model.structure import Beam
+from typehaus.quantities import M_PER_FT as _FT
+from typehaus.quantities import M_PER_IN as _IN
 from typehaus.resolve.assembly_material import is_cast_beam
 from typehaus.resolve.beam_bearings import BeamLine, beam_lines
 from typehaus.resolve.beam_takedown import BeamTakedown
@@ -37,8 +39,6 @@ from .published_line_load import graded_against_published_line_load
 CID = "structural.floor_beam_span"
 _CODE = "AWC NDS 2018 §3.10.2"
 _DEFLECTION = "L/360"  # IRC Table R301.7, floors
-_IN = 0.0254
-_FT = 0.3048
 _SEAT_IN = 0.125
 _SILL_IN = 1.5
 _TAIL_M = 6.0 * _IN  # past its last support by more is a cantilever, not "throughout"

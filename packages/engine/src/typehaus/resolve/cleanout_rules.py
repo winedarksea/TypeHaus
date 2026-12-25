@@ -15,21 +15,20 @@ from shapely.geometry import Point, Polygon
 
 from typehaus.model.fixture_class import SINKS, FixtureClass
 from typehaus.model.placeable_symbols.symbol_classes import classes_by_tag
-from typehaus.quantities import M_PER_IN
+from typehaus.quantities import M_PER_FT, M_PER_IN
 from typehaus.resolve.mep_tie_ins import drain_tie_in_records, drain_tie_ins
 from typehaus.resolve.overlay import union_all
 
-_FT_M = 0.3048
-_SHORT_LINE_M = 5 * _FT_M
-_SPACING_M = 100 * _FT_M
+_SHORT_LINE_M = 5 * M_PER_FT
+_SPACING_M = 100 * M_PER_FT
 _TURN_LIMIT_DEG = 135.0
-_LOCATION_TOLERANCE_M = 1 * _FT_M
-_TERMINAL_TOLERANCE_M = 4 * _FT_M
+_LOCATION_TOLERANCE_M = 1 * M_PER_FT
+_TERMINAL_TOLERANCE_M = 4 * M_PER_FT
 # The building drain's authored end stands outside the wall; an inside cleanout is "near"
 # the connection within this reach of it.
-_INSIDE_WALL_REACH_M = 4 * _FT_M
+_INSIDE_WALL_REACH_M = 4 * M_PER_FT
 # A room's finish face plus this is outside its wall.
-_WALL_M = 1 * _FT_M
+_WALL_M = 1 * M_PER_FT
 # A one-fifth bend is within 72 degrees of vertical, or at least tan(18) rise/run.
 _MIN_VERTICAL_SLOPE = math.tan(math.radians(18))
 

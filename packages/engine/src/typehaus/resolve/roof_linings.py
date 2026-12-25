@@ -39,7 +39,7 @@ from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.framing.tables import DEFAULT_SPACING
 from typehaus.resolve.geometry_ir import GMesh
 from typehaus.resolve.model import ResolvedModel, ResolvedRoof, ResolvedSolid
-from typehaus.resolve.overlay import difference, intersection, union_all
+from typehaus.resolve.overlay import difference, intersection, polygons, union_all
 from typehaus.resolve.roof_geometry import (
     roof_height_at,
     roof_is_trussed,
@@ -101,7 +101,7 @@ def _bay_fill(model: ResolvedModel, roof: ResolvedRoof) -> list[ResolvedSolid]:
                 _plan_sheets(piece, fills, soffit, plumb, sheets)
                 continue
             for index, region in _sections(piece, fills, air, soffit, depth * plumb, plumb):
-                sheets[index].extend(_extrude(piece, part) for part in _parts(region))
+                sheets[index].extend(_extrude(piece, part) for part in polygons(region, 1e-7))
     return [_solid(f"{roof.uid}-bay-fill-{index}", f"INSUL-{roof.tag}-{index}", roof.storey,
                    "insulation", combine_sheets(sheets[index]), fill.material_ref, roof.tag)
             for index, fill, _o, _t in fills if sheets[index]]
@@ -230,14 +230,6 @@ def _plan_sheets(part: Polygon, fills, soffit, plumb: float, sheets: dict) -> No
         sheets[index].append(polygon_sheet(
             [list(part.exterior.coords)[:-1]],
             lambda x, y, lift=lift: (x, y, soffit(x, y) + lift), (0.0, 0.0, thickness * plumb)))
-
-
-def _parts(geometry) -> list[Polygon]:
-    if isinstance(geometry, Polygon):
-        geoms = [geometry]
-    else:
-        geoms = [g for g in getattr(geometry, "geoms", ()) if isinstance(g, Polygon)]
-    return [g for g in geoms if g.area > 1e-7]
 
 
 def _walls_in_bays(model: ResolvedModel, roof: ResolvedRoof, soffit: Callable) -> list:

@@ -15,7 +15,7 @@ from _uplift_house import connector, uplift_house, uplift_plan
 
 from typehaus.hardware.config import DEFAULT_HARDWARE_TAKEOFF_CONFIG as CONFIG
 from typehaus.hardware.config import UpliftTieRules
-from typehaus.joints import derived_joints
+from typehaus.joints.derive import derived_joints
 from typehaus.joints.posts import is_squash_block
 from typehaus.model import ConnectorKind
 from typehaus.takeoff.anchors import coil_strap_rows

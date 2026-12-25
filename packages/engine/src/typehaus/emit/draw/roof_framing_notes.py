@@ -18,7 +18,6 @@ from typehaus.emit.draw.roof_framing_level import (
     roof_sheet,
 )
 from typehaus.emit.draw.roof_framing_schedule import bears_on, ridge_cover_words, rise_in_12
-from typehaus.emit.draw.site_metrics import SF_PER_M2
 from typehaus.emit.draw.structural_common import (
     drifted_design_snow_psf,
     roof_snow_drift,
@@ -28,7 +27,7 @@ from typehaus.emit.draw.typography import level_feet_inches, made_ft_in_m
 from typehaus.emit.draw.view_index import view_index
 from typehaus.emit.draw.view_titles import roof_name, storey_name
 from typehaus.findings import Finding, Result, Severity
-from typehaus.quantities import M_PER_FT, M_PER_IN
+from typehaus.quantities import M_PER_FT, M_PER_IN, SF_PER_M2
 from typehaus.resolve.model import ResolvedModel, ResolvedRoof
 from typehaus.resolve.roof_intersection import dormers
 from typehaus.resolve.roof_snow import SNOW_CT_HEATED, flat_roof_snow_psf, roof_snow_thermal_factor

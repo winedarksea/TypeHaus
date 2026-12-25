@@ -19,23 +19,24 @@ import math
 
 from typehaus.emit.draw._shared import to_in as _in
 from typehaus.emit.draw.lineweights import CUT, LIGHT, PROFILE
-from typehaus.emit.draw.scene import ArchDimension, NamedPoint, Polyline, SceneBuilder, Text
+from typehaus.emit.draw.scene import ArchDimension, NamedPoint, Polyline, SceneBuilder
 from typehaus.emit.draw.schedule_block import (
-    CHARACTER_WIDTH_RATIO,
-    SCHEDULE_TEXT_HEIGHT_IN,
     BlockMetrics,
     NoteBlock,
     ScheduleBlock,
     ScheduleTable,
     block_origin_right_of,
+    emit_note_block,
+    emit_schedule_table,
     metrics_for,
 )
-from typehaus.emit.draw.site_metrics import FT_PER_M, coverage_table, lot_line_dimensions
+from typehaus.emit.draw.site_metrics import coverage_table, lot_line_dimensions
 from typehaus.emit.draw.siteplan_labels import add_line_label, add_point_label
 from typehaus.emit.draw.siteplan_topo import topography_notes
 from typehaus.emit.draw.trade_sheet.marks import names_by_tag, plain
 from typehaus.emit.draw.typography import DIM_TEXT_PT, TEXT_PT, made_ft_in_m
 from typehaus.model.project import Site
+from typehaus.quantities import FT_PER_M
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.setbacks import setback_points
 
@@ -64,17 +65,6 @@ def emit_site_annotations(builder: SceneBuilder, model: ResolvedModel, site: Sit
     _emit_erosion_controls(builder, site, metrics, names)
     _emit_benchmark(builder, site, metrics, names)
     _emit_coverage_table(builder, model, site, metrics, collect)
-
-
-def _reading_angle(dx: float, dy: float) -> float:
-    """Text rotation that runs along a line and is never read upside down."""
-    angle = math.degrees(math.atan2(dy, dx))
-    return angle + 180.0 if angle > 90.0 or angle <= -90.0 else angle
-
-
-def _scaled(metrics: BlockMetrics, height_in: float) -> float:
-    """One of the constants above, at the parcel's drawing scale."""
-    return height_in * metrics.text_height / SCHEDULE_TEXT_HEIGHT_IN
 
 
 def _emit_parcel_and_setbacks(builder: SceneBuilder, model: ResolvedModel, site: Site,
@@ -275,6 +265,9 @@ def _survey_notes(site: Site) -> list[str]:
     return notes
 
 
+_NOTE_WRAP_COLUMNS = 72
+
+
 def _emit_coverage_table(builder: SceneBuilder, model: ResolvedModel, site: Site,
                          metrics: BlockMetrics,
                          collect: list[ScheduleBlock] | None) -> None:
@@ -294,72 +287,11 @@ def _emit_coverage_table(builder: SceneBuilder, model: ResolvedModel, site: Site
         collect += [table, NoteBlock("SITE PLAN NOTES", notes)]
         return
     x0, y0 = block_origin_right_of(parcel, metrics)
-    y = _emit_table(builder, table, (x0, y0), metrics)
-    _emit_notes(builder, "SITE PLAN NOTES", notes,
-                (x0, y - metrics.block_gap), metrics)
-
-
-# ``schedule_block`` owns the same rhythm on A-sheets, but its emitters hard-code the
-# architectural annotation layers; a civil sheet's table rules belong on C-ANNO-TABL. The
-# metrics and the monospace padding convention are shared, so only the two draw loops and
-# the layer names live here.
-def _emit_table(builder: SceneBuilder, table: ScheduleTable, origin: tuple[float, float],
-                metrics: BlockMetrics) -> float:
-    x0, y0 = origin
-    if not table.rows:
-        return y0
-    widths = [max([len(column)] + [len(row[i]) for row in table.rows if i < len(row)])
-              for i, column in enumerate(table.columns)]
-    lines = [_pad(table.columns, widths)] + [_pad(row, widths) for row in table.rows]
-    rule_width = max(len(line) for line in lines) * metrics.text_height * CHARACTER_WIDTH_RATIO
-
-    builder.add(Text(anchor=(x0, y0), content=table.title, height=metrics.title_height,
-                     layer=TABLE_LAYER))
-    row_y = y0 - metrics.title_pitch
-    builder.add(Text(anchor=(x0, row_y), content=lines[0], height=metrics.text_height,
-                     layer=TABLE_LAYER))
-    row_y -= metrics.row_pitch / 2.0
-    _rule(builder, x0, row_y, rule_width)
-    for line in lines[1:]:
-        row_y -= metrics.row_pitch
-        builder.add(Text(anchor=(x0, row_y), content=line, height=metrics.text_height,
-                         layer=TABLE_LAYER))
-    bottom = row_y - metrics.row_pitch / 2.0
-    _rule(builder, x0, bottom, rule_width)
-    return bottom
-
-
-_NOTE_WRAP_COLUMNS = 72
-
-
-def _emit_notes(builder: SceneBuilder, title: str, notes: list[str],
-                origin: tuple[float, float], metrics: BlockMetrics) -> float:
-    import textwrap
-
-    x0, y0 = origin
-    if not notes:
-        return y0
-    builder.add(Text(anchor=(x0, y0), content=title, height=metrics.title_height,
-                     layer=TABLE_LAYER))
-    row_y = y0 - metrics.title_pitch
-    for index, note in enumerate(notes, start=1):
-        lead = f"{index}. "
-        for line in textwrap.wrap(note, _NOTE_WRAP_COLUMNS) or [""]:
-            builder.add(Text(anchor=(x0, row_y), content=lead + line,
-                             height=metrics.text_height, layer=TABLE_LAYER))
-            lead = " " * len(lead)
-            row_y -= metrics.row_pitch
-    return row_y
-
-
-def _pad(cells: tuple[str, ...], widths: list[int]) -> str:
-    padded = [cell.ljust(width) for cell, width in zip(cells, widths, strict=False)]
-    return "  ".join(padded).rstrip()
-
-
-def _rule(builder: SceneBuilder, x0: float, y: float, width: float) -> None:
-    builder.add(Polyline(points=((x0, y), (x0 + width, y)), layer=TABLE_LAYER,
-                         lineweight=LIGHT))
+    # A civil sheet's table and notes stay on C-ANNO-TABL.
+    y = emit_schedule_table(builder, table, (x0, y0), metrics, layer=TABLE_LAYER,
+                            rule_to_widest=True)
+    emit_note_block(builder, "SITE PLAN NOTES", notes, (x0, y - metrics.block_gap), metrics,
+                    layer=TABLE_LAYER, wrap=_NOTE_WRAP_COLUMNS)
 
 
 def _offset_edge(a: tuple[float, float], b: tuple[float, float],

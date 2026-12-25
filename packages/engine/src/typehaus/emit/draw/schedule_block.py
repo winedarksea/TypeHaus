@@ -185,47 +185,52 @@ def metrics_at_scale(scale: float, text_pt: float) -> BlockMetrics:
 
 
 def emit_schedule_table(b: SceneBuilder, table: ScheduleTable, origin: tuple[float, float],
-                        metrics: BlockMetrics) -> float:
+                        metrics: BlockMetrics, *, layer: str | None = None,
+                        rule_to_widest: bool = False) -> float:
     """Draw one schedule table with its top-left at ``origin``; return its bottom y.
 
     Returning the bottom lets a sheet stack several blocks without any caller re-measuring
     text — the same "the writer never re-measures" contract the rest of the IR follows.
+    ``layer`` puts the whole table on one layer; ``rule_to_widest`` rules under the longest row.
     """
     x0, y0 = origin
     if not table.rows:
         return y0
     widths = _column_widths(table)
     header = _pad_row(table.columns, widths)
-    rule_width = len(header) * metrics.text_height * CHARACTER_WIDTH_RATIO
+    ruled = [header, *(_pad_row(row, widths) for row in table.rows)] if rule_to_widest else [header]
+    rule_width = max(map(len, ruled)) * metrics.text_height * CHARACTER_WIDTH_RATIO
+    text_layer, grid_layer = layer or SCHEDULE_TEXT_LAYER, layer or SCHEDULE_GRID_LAYER
 
     b.add(Text(anchor=(x0, y0), content=table.title, height=metrics.title_height,
-               layer=SCHEDULE_TEXT_LAYER))
+               layer=text_layer))
     row_y = y0 - metrics.title_pitch
     b.add(Text(anchor=(x0, row_y), content=header, height=metrics.text_height,
-               layer=SCHEDULE_TEXT_LAYER))
+               layer=text_layer))
     row_y -= metrics.row_pitch / 2.0
-    _rule(b, x0, row_y, rule_width)
+    _rule(b, x0, row_y, rule_width, grid_layer)
     for row in table.rows:
         row_y -= metrics.row_pitch
         b.add(Text(anchor=(x0, row_y), content=_pad_row(row, widths),
-                   height=metrics.text_height, layer=SCHEDULE_TEXT_LAYER))
+                   height=metrics.text_height, layer=text_layer))
     bottom_y = row_y - metrics.row_pitch / 2.0
-    _rule(b, x0, bottom_y, rule_width)
+    _rule(b, x0, bottom_y, rule_width, grid_layer)
     return bottom_y
 
 
 def emit_note_block(b: SceneBuilder, title: str, notes: list[str],
-                    origin: tuple[float, float], metrics: BlockMetrics) -> float:
+                    origin: tuple[float, float], metrics: BlockMetrics, *,
+                    layer: str = SCHEDULE_TEXT_LAYER, wrap: int = NOTE_WRAP_COLUMNS) -> float:
     """Draw a titled, numbered list of general notes; return its bottom y."""
     x0, y0 = origin
     if not notes:
         return y0
     b.add(Text(anchor=(x0, y0), content=title, height=metrics.title_height,
-               layer=SCHEDULE_TEXT_LAYER))
+               layer=layer))
     row_y = y0 - metrics.title_pitch
-    for line in _note_lines(notes):
+    for line in _note_lines(notes, wrap):
         b.add(Text(anchor=(x0, row_y), content=line, height=metrics.text_height,
-                   layer=SCHEDULE_TEXT_LAYER))
+                   layer=layer))
         row_y -= metrics.row_pitch
     return row_y
 
@@ -366,12 +371,12 @@ def _split_score(split: tuple[tuple[int, ...], ...], extents: Sequence[tuple[flo
     return max(span_u / aspect, span_z)
 
 
-def _note_lines(notes: Sequence[str]) -> list[str]:
+def _note_lines(notes: Sequence[str], columns: int = NOTE_WRAP_COLUMNS) -> list[str]:
     """The numbered, wrapped lines ``emit_note_block`` draws for ``notes``."""
     lines: list[str] = []
     for index, note in enumerate(notes, start=1):
         lead = f"{index}. "
-        for line in textwrap.wrap(note, NOTE_WRAP_COLUMNS) or [""]:
+        for line in textwrap.wrap(note, columns) or [""]:
             lines.append(lead + line)
             lead = " " * len(lead)
     return lines
@@ -407,6 +412,6 @@ def _pad_row(cells: tuple[str, ...] | str, widths: list[int]) -> str:
     return gap.join(padded).rstrip()
 
 
-def _rule(b: SceneBuilder, x0: float, y: float, width: float) -> None:
-    b.add(Polyline(points=((x0, y), (x0 + width, y)), layer=SCHEDULE_GRID_LAYER,
+def _rule(b: SceneBuilder, x0: float, y: float, width: float, layer: str) -> None:
+    b.add(Polyline(points=((x0, y), (x0 + width, y)), layer=layer,
                    lineweight=LIGHT))

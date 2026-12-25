@@ -12,7 +12,7 @@ from typehaus.emit.draw.model_memo import memo
 from typehaus.hardware import roles
 
 if TYPE_CHECKING:
-    from typehaus.joints import Joint
+    from typehaus.joints.model import Joint
     from typehaus.resolve.model import ResolvedModel
 
 HANGER, BASE, ANCHOR, TIE, FASTENER = "HG", "BC", "AN", "TS", "FS"

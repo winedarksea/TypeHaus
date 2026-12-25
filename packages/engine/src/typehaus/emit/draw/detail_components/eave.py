@@ -26,7 +26,10 @@ from typehaus.emit.draw.detail_components.eave_water import (
 )
 from typehaus.emit.draw.detail_components.geometry import (
     closed_region,
+    cut_of,
+    cut_point,
     face_of,
+    in_crop,
     layer_intervals,
     outboard_is_high,
     outermost_with_function,
@@ -86,25 +89,12 @@ def zero_overhang_eave(model, wall, crop, direction, station,
                                         "gutter"), "gutter"))
     entries += provisional_hanger(support_labels, compact)
     entries = [(target, text) for target, text in entries
-               if target is not None and _in_crop(target, crop)]
+               if target is not None and in_crop(target, crop)]
     # Top to bottom by what they point at, so the leaders fan out instead of crossing.
     entries.sort(key=lambda entry: -entry[0][1])
     # One and a half lines a row: the Image II eave carries a dozen leaders at 3/4" scale.
     nodes += eave_labels(entries, clad_out, junction_z, out_sign, scale, step_pt=1.5 * TEXT_PT)
     return nodes
-
-
-def _in_crop(point, crop) -> bool:
-    """Whether a leader target (inches) lies inside the crop (metres): off-sheet, it is dropped."""
-    (cu0, cz0), (cu1, cz1) = crop
-    u, z = point[0] * M_PER_IN, point[1] * M_PER_IN
-    return min(cu0, cu1) <= u <= max(cu0, cu1) and min(cz0, cz1) <= z <= max(cz0, cz1)
-
-
-def _cut_point(direction: str, station: float, u_in: float) -> tuple[float, float]:
-    """A plan point from the section's own frame: ``u`` across the cut, ``station`` along it."""
-    u_m = u_in * M_PER_IN
-    return (u_m, station) if direction == "x" else (station, u_m)
 
 
 def _roof_over(model, direction: str, station: float, clad_out_in: float):
@@ -115,7 +105,7 @@ def _roof_over(model, direction: str, station: float, clad_out_in: float):
     answer is a rounding coin-flip. Where roofs overlap the highest wins, which is the one
     the eave is under.
     """
-    point = _cut_point(direction, station, clad_out_in)
+    point = cut_point(direction, station, clad_out_in * M_PER_IN)
     tolerance = 1.0 * M_PER_IN
     covering = []
     for roof in model.roofs:
@@ -138,7 +128,8 @@ def _junction_z_in(roof, wall, direction: str, station: float, clad_out_in: floa
     no eave to detail anyway, falls back to its plate.
     """
     if roof is not None:
-        return roof_height_at(roof, _cut_point(direction, station, clad_out_in)) / M_PER_IN
+        point = cut_point(direction, station, clad_out_in * M_PER_IN)
+        return roof_height_at(roof, point) / M_PER_IN
     return (wall.top_z1_m if wall.top_z1_m is not None else wall.z1_m) / M_PER_IN
 
 
@@ -183,9 +174,7 @@ def eave_overlay_for_slice(model, view, scale=None) -> list[IRNode]:
     """
     if view.crop is None or view.cut_origin is None:
         return []
-    direction = view.cut_direction or "x"
-    station = view.cut_origin.xy_m[1] if direction == "x" else view.cut_origin.xy_m[0]
-    crop = (view.crop[0].xy_m, view.crop[1].xy_m)
+    direction, station, crop = cut_of(view)
     (cu0, cz0), (cu1, cz1) = crop
     for wall in model.walls:
         frame = eave_frame(model, wall, direction, station)

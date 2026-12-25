@@ -23,7 +23,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
-from shapely.geometry import GeometryCollection, MultiPolygon, Polygon
+from shapely.geometry import Polygon
 
 from typehaus.model.assembly import Layer
 from typehaus.model.enums import FloorOpeningPurpose, LayerFunction
@@ -35,7 +35,7 @@ from typehaus.resolve.coatings import layer_depth_m
 from typehaus.resolve.construction_geometry import _EPS
 from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.model import ResolvedModel
-from typehaus.resolve.overlay import difference, intersection, union_all
+from typehaus.resolve.overlay import difference, intersection, polygons, union_all
 
 _HOLE_TOLERANCE_M2 = 1e-6
 
@@ -293,13 +293,7 @@ def polygon_parts(geometry: Any) -> list[Polygon]:
     line that grazes a hole's edge returns the polygons *and* the degenerate edge itself,
     and dropping the whole collection loses a real piece of ceiling with it.
     """
-    if isinstance(geometry, Polygon):
-        return [geometry] if geometry.area > _MIN_REGION_M2 else []
-    if isinstance(geometry, MultiPolygon):
-        return [part for part in geometry.geoms if part.area > _MIN_REGION_M2]
-    if isinstance(geometry, GeometryCollection):
-        return [part for member in geometry.geoms for part in polygon_parts(member)]
-    return []
+    return polygons(geometry, _MIN_REGION_M2)
 
 
 def wall_fill_face(walls: Sequence[Any], z_m: float) -> Polygon | None:

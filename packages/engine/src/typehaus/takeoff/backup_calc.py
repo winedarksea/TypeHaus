@@ -35,13 +35,8 @@ from typehaus.model.enums import BackupTier
 from typehaus.preferences import Preferences
 from typehaus.resolve.model import ResolvedModel
 from typehaus.takeoff.data import poe_watts_by_tag
-from typehaus.takeoff.electrical import (
-    _circuit_consumers,
-    backup_equipment,
-)
-from typehaus.takeoff.electrical import (
-    _connected_va as _va,
-)
+from typehaus.takeoff.electrical import _connected_va as _va
+from typehaus.takeoff.electrical import backup_equipment, circuit_consumers
 
 # Usable fraction of nameplate battery energy. LFP packs are commonly cycled to ~90% DoD;
 # the remaining 10% is the reserve the BMS keeps back. Authored here rather than on the
@@ -107,7 +102,7 @@ def _poe_shed(circuit, poe_watts: dict[str, float | None]) -> tuple[float, list[
 
 
 def _tier_rows(model: ResolvedModel, tier: BackupTier) -> list[dict[str, object]]:
-    consumers = _circuit_consumers(model)
+    consumers = circuit_consumers(model)
     poe_watts = poe_watts_by_tag(model)
     rows: list[dict[str, object]] = []
     for circuit in model.plan.library.circuits:

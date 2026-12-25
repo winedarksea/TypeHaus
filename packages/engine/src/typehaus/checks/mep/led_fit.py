@@ -3,7 +3,8 @@
 A surface run's tape must fit its channel's inner width and depth; a shadow-gap run's tape
 must fit the reveal's clear width; a rigid-bar run must take at least one module. A run
 whose type states no ``LedStrip`` (or a surface run with neither channel nor modules) is
-UNKNOWN: the section is the generic placeholder, not the product.
+UNKNOWN: the section is the generic placeholder, not the product. A type with no strip
+that states a line voltage is a complete luminaire, outside this rule.
 """
 
 from __future__ import annotations
@@ -32,8 +33,13 @@ def light_run_fit(ctx: CheckContext) -> list[Finding]:
     def fail(msg: str, *tags: str) -> None:
         out.append(defect(_CID, msg, tags))
 
+    mains = 0
     for run in runs:
-        strip = getattr(types.get(run.type_ref), "strip", None)
+        product = types.get(run.type_ref)
+        strip = getattr(product, "strip", None)
+        if strip is None and _stated_mains(product):
+            mains += 1  # a complete 120 V luminaire: no tape to fit in anything
+            continue
         if strip is None:
             out.append(unknown(_CID, f"{run.tag}: {run.type_ref} states no LedStrip, so its "
                                      "tape width is unread", (run.tag,)))
@@ -75,4 +81,13 @@ def light_run_fit(ctx: CheckContext) -> list[Finding]:
                                  "is the generic placeholder", (run.tag,)))
     if fitted and not any(f.result is Result.FAIL for f in out):
         out.append(passed(_CID, f"{fitted} runs' tape fits its channel, reveal or modules"))
+    if mains and not out:
+        out.append(not_applicable(_CID, f"all {mains} light runs are line-voltage luminaires: "
+                                        "no tape or module to fit"))
     return out
+
+
+def _stated_mains(product) -> bool:
+    """The type states a line voltage itself; the field's 120 default is not a statement."""
+    return (product is not None and "voltage" in getattr(product, "model_fields_set", ())
+            and product.voltage >= 100)

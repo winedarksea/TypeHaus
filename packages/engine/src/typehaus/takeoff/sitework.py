@@ -11,12 +11,11 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import TypedDict
 
-from typehaus.quantities import M_PER_IN
+from typehaus.quantities import FT_PER_M, M_PER_IN, SF_PER_M2
+from typehaus.resolve.geometry import polygon_area
 from typehaus.resolve.model import ResolvedFootingBedding, ResolvedModel
 
-_M_TO_FT = 3.280839895
 _M3_TO_CY = 1.30795062
-_M2_TO_FT2 = 10.7639104
 
 
 _DrainTileKey = tuple[bool, float, str, bool, str]
@@ -28,17 +27,6 @@ class _BeddingTotals(TypedDict):
     tile_m: float
     count: int
     tags: list[str]
-
-
-def _ring_area(ring: Sequence[tuple[float, float]]) -> float:
-    """Shoelace area of a closed ring, unsigned."""
-    if len(ring) < 3:
-        return 0.0
-    total = 0.0
-    # The ring against its own rotation-by-one: the same length, always.
-    for (x0, y0), (x1, y1) in zip(ring, list(ring[1:]) + [ring[0]], strict=True):
-        total += x0 * y1 - x1 * y0
-    return abs(total) / 2.0
 
 
 def _ring_perimeter(ring: Sequence[tuple[float, float]]) -> float:
@@ -60,7 +48,7 @@ def footing_bedding_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
     """
     groups: dict[tuple[str, bool, _DrainTileKey], _BeddingTotals] = {}
     for bedding in model.footing_beddings:
-        area = _ring_area(bedding.outline)
+        area = abs(polygon_area(bedding.outline))
         depth = max(bedding.z1_m - bedding.stone_z0_m, 0.0)  # the flood course is stone too
         perimeter = _ring_perimeter(bedding.outline)
         key = (bedding.aggregate, bedding.geotextile, _tile_key(bedding))
@@ -84,9 +72,9 @@ def footing_bedding_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
             "beddings": int(entry["count"]),
             "volume_cubic_yards": round(float(entry["volume_m3"]) * _M3_TO_CY, 2),
             "geotextile": geotextile,
-            "geotextile_sqft": round(float(entry["fabric_m2"]) * _M2_TO_FT2, 1),
+            "geotextile_sqft": round(float(entry["fabric_m2"]) * SF_PER_M2, 1),
             "drain_tile": has_tile,
-            "drain_tile_ft": round(float(entry["tile_m"]) * _M_TO_FT, 1),
+            "drain_tile_ft": round(float(entry["tile_m"]) * FT_PER_M, 1),
             # What is actually being ordered. A row that says only "1,240 ft of drain tile"
             # cannot be priced or bought: 4" sock-wrapped HDPE to daylight and 6" bare pipe
             # to a sump are two deliveries, and grouping them together said they were one.

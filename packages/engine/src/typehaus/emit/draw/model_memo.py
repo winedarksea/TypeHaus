@@ -19,7 +19,8 @@ def memo(model: ResolvedModel, key: Hashable, make: Callable[[], Any]) -> Any:
     here = id(model)
     kept = _KEPT.get(here)
     if kept is None or kept[0]() is not model or kept[1] != signature:
-        kept = (weakref.ref(model, lambda _ref: _KEPT.pop(here, None)), signature, {})
+        # Bound as a default: at interpreter exit the module global is already gone.
+        kept = (weakref.ref(model, lambda _ref, store=_KEPT: store.pop(here, None)), signature, {})
         _KEPT[here] = kept
     if key not in kept[2]:
         kept[2][key] = make()

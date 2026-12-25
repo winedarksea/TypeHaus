@@ -15,6 +15,7 @@ from typehaus.emit.draw.trade_sheet.marks import (
     names_by_tag,
     plain,
 )
+from typehaus.emit.draw.typography import feet_inches_whole
 from typehaus.model.nec import NEC, cite
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
@@ -27,11 +28,6 @@ _COATING = {"hdg-a767": "galvanized", "epoxy": "epoxy-coated", "black": ""}
 def has_grounding_schedule(model: ResolvedModel) -> bool:
     g = getattr(model, "grounding", None)
     return g is not None and bool(g.electrodes or g.bonds)
-
-
-def _ft_in(metres: float) -> str:
-    inches = round(metres / M_PER_IN)
-    return f"{inches // 12}'-{inches % 12}\""
 
 
 def _footings(model: ResolvedModel, tags) -> str:
@@ -57,7 +53,7 @@ def electrode_rows(model: ResolvedModel) -> tuple[tuple[str, ...], ...]:
         use = "Lightning protection" if el.use == "lps_terminal" else "Grounding electrode"
         if el.kind == "concrete_encased":
             bar = f"#{el.bar} {_COATING.get(el.coating or '', el.coating or '')}".strip()
-            length = f"{_ft_in(el.length_m)} of {bar} bar" if el.length_m and el.bar \
+            length = f"{feet_inches_whole(el.length_m)} of {bar} bar" if el.length_m and el.bar \
                 else "no qualifying bar"
             basis = [_footings(model, el.footings)]
             if el.earth_contact == "ahj":
@@ -69,7 +65,7 @@ def electrode_rows(model: ResolvedModel) -> tuple[tuple[str, ...], ...]:
             where = plain(". ".join(p[:1].upper() + p[1:] for p in basis if p),
                           names_by_tag(model))
         else:
-            length = _ft_in(el.length_m) if el.length_m else DASH
+            length = feet_inches_whole(el.length_m) if el.length_m else DASH
             where = f"Top at elevation {feet_inches_signed(el.z_top_m)}"
         rows.append((marks[el.tag], _KIND.get(el.kind, el.kind), use, length, where))
     return tuple(rows)
@@ -99,7 +95,7 @@ def grounding_notes(model: ResolvedModel) -> tuple[str, ...]:
         f"({cite(NEC.LIGHTNING_BOND)}): no resistors, diodes, capacitors or other devices "
         "between grounding systems.",
         "Electrode system and rods: " + cite(NEC.ELECTRODE_SYSTEM, NEC.ROD_INSTALLATION)
-        + (f"; rods at least {_ft_in(spacing)} apart." if spacing else "."),
+        + (f"; rods at least {feet_inches_whole(spacing)} apart." if spacing else "."),
         "Grounding electrode conductor, intersystem bonding termination and water pipe bond: "
         + cite(NEC.GEC_SIZE, NEC.GEC_INSTALLATION, NEC.INTERSYSTEM_BONDING, NEC.WATER_PIPE_BOND)
         + ".",

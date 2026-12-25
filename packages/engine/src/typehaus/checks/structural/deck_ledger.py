@@ -24,7 +24,7 @@ import math
 
 from typehaus.checks._authoring import structural_advisory as _advisory
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.checks.structural.deck_tables import DECK_DEAD_LOAD_PSF, DECK_TABLE_LIVE_PSF
+from typehaus.checks.structural.deck_tables import DECK_DEAD_LOAD_PSF, DECK_LIVE_LOAD_PSF
 from typehaus.checks.structural.published import graded_against_published
 from typehaus.findings import Finding, Result, none_found, unknown
 from typehaus.model.elements import Wall
@@ -221,7 +221,7 @@ def _published(ctx: CheckContext, beam: Beam, fasteners: list[Connector], widest
     models = sorted({c.size for c in fasteners})
     prefs = getattr(ctx, "preferences", None)
     snow = getattr(getattr(prefs, "structural", None), "deck_snow_psf", None) or 0.0
-    demand_psf = max(DECK_TABLE_LIVE_PSF, snow) + DECK_DEAD_LOAD_PSF
+    demand_psf = max(DECK_LIVE_LOAD_PSF, snow) + DECK_DEAD_LOAD_PSF
     return graded_against_published(
         _CID, f"ledger {beam.tag}'s widest anchor gap ({len(fasteners)} anchors)", tags,
         widest_in / 12.0, beam.published_span, " + ".join(models),

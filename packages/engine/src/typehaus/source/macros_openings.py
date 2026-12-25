@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import math
 
+from typehaus.hardware.plan_geometry import point_in_ring
 from typehaus.model.elements import Door, RoughOpening, Window
 from typehaus.model.enums import Occupancy
 from typehaus.model.floors import FloorOpening, FloorSystem, Slab
@@ -29,7 +30,6 @@ from typehaus.source.macros_common import (
     _openings,
     _walls,
 )
-from typehaus.source.macros_geometry import _point_in_polygon
 from typehaus.source.macros_graph import wall_axis
 from typehaus.source.ops import DELETE_FIELD, PatchOp, RawExpr
 from typehaus.source.serialize import element_add_op
@@ -230,7 +230,7 @@ def _destination_deck(plan: PlanModel, storey: str, seed: tuple[float, float]):
     decks = [e for e in plan.storey_elements(storey) if isinstance(e, (Slab, FloorSystem))]
     for deck in decks:
         outline = getattr(deck, "outline", None)
-        if outline and _point_in_polygon(seed, [p.xy_m for p in outline]):
+        if outline and point_in_ring(seed, [p.xy_m for p in outline]):
             return deck
     # A FloorSystem carries no outline to test; if the storey has a single deck, use it.
     return decks[0] if len(decks) == 1 else None

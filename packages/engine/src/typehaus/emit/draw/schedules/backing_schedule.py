@@ -11,9 +11,8 @@ from __future__ import annotations
 import re
 
 from typehaus.emit.draw.schedule_block import ScheduleTable
+from typehaus.quantities import FT_PER_M
 from typehaus.resolve.model import ResolvedModel
-
-_M_TO_FT = 1.0 / 0.3048
 
 #: Use classes read off the band's authored ``purpose`` words, first match wins. A reading
 #: aid only: ``WallBacking`` has no structured use field, so this is generic carpentry words,
@@ -62,7 +61,7 @@ def backing_table(model: ResolvedModel) -> ScheduleTable:
             row["bands"] += 1
             row["walls"].add(wall.tag)
             row["pieces"] += len(pieces)
-            row["lf"] += sum(m.length_m for m in pieces) * _M_TO_FT
+            row["lf"] += sum(m.length_m for m in pieces) * FT_PER_M
     rows = [(size_words(profile)[0], sentence(material_name(model, material)),
              sentence(use.lower()).replace("Towel / tp", "Towel, toilet paper"),
              str(row["bands"]), str(len(row["walls"])),

@@ -15,12 +15,11 @@ from typehaus.emit.draw.typography import feet_inches_8th
 from typehaus.model.enums import SLEEPING_OCCUPANCIES, RoofForm
 from typehaus.model.project import Site
 from typehaus.model.site import ZoningLimits
-from typehaus.quantities import M_PER_IN, Point2D
+from typehaus.quantities import FT_PER_M, M_PER_IN, SF_PER_M2, Point2D
 from typehaus.resolve import compass
-from typehaus.resolve.building_outlines import OPEN_ROOF, SF_PER_M2, Building, buildings
+from typehaus.resolve.building_outlines import OPEN_ROOF, Building, buildings
+from typehaus.resolve.geometry import polygon_area
 from typehaus.resolve.model import ResolvedModel
-
-FT_PER_M = 3.280839895013123
 
 # Paving that counts against the driveway/parking cap, as opposed to total impervious area.
 _PAVING_KINDS = ("driveway", "pad")
@@ -34,14 +33,7 @@ OVER_LIMIT = ", EXCEEDED"
 
 def _ring_area_ft2(points: tuple[Point2D, ...]) -> float:
     """Shoelace area of a plan ring, in square feet. Sign-free — a ring is a ring."""
-    verts = [p.xy_m for p in points]
-    if len(verts) < 3:
-        return 0.0
-    twice = 0.0
-    for i, (x0, y0) in enumerate(verts):
-        x1, y1 = verts[(i + 1) % len(verts)]
-        twice += x0 * y1 - x1 * y0
-    return abs(twice) / 2.0 * SF_PER_M2
+    return abs(polygon_area([p.xy_m for p in points])) * SF_PER_M2
 
 
 def lot_area_ft2(site: Site) -> float | None:

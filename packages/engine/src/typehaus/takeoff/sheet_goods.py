@@ -12,6 +12,7 @@ from collections import defaultdict
 from typehaus.model.enums import LayerFunction
 from typehaus.model.floors import FloorSystem
 from typehaus.model.sheet_layout import SheetLayoutStandard
+from typehaus.quantities import FT_PER_M, SF_PER_M2
 from typehaus.resolve.geometry import length, polygon_area, sub
 from typehaus.resolve.geometry_walls import cuts_layer
 from typehaus.resolve.model import ResolvedModel
@@ -30,12 +31,9 @@ from typehaus.takeoff.ceiling_framing import ceiling_lining_members
 from typehaus.takeoff.sheet_packing import pack_pieces
 from typehaus.takeoff.sheet_rips import rip_sheet_rows, rip_stock
 
-_M2_TO_FT2 = 10.7639104167
-_M_TO_FT = 3.280839895013123
-
 #: Scopes ``takeoff/envelope.py`` also bills by the SF: hung sheathing (its ``wall`` / ``roof``
 #: SHEATHING rows), a sheet-laid cladding panel and a room's own ceiling liner. The estimate
-#: prices the SF side and skips these (``cli/prices.py``).
+#: prices the SF side and skips these (``pricing/prices.py``).
 _ALSO_IN_ENVELOPE = frozenset({"exterior wall", "interior wall", "roof", "ceiling lining",
                                "cladding panel"})
 
@@ -186,14 +184,14 @@ def sheet_goods_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
         scope, material, thickness, sheet = key
         row = {"scope": scope, "material": material,
                "thickness_in": round(thickness / 0.0254, 3),
-               "net_area_sqft": round(area * _M2_TO_FT2, 1),
+               "net_area_sqft": round(area * SF_PER_M2, 1),
                "sheet": sheet_label(order_sheet_length_in(sheet)),
-               "sheets": sheets_for(area * _M2_TO_FT2, order_sheet_length_in(sheet)),
+               "sheets": sheets_for(area * SF_PER_M2, order_sheet_length_in(sheet)),
                "also_in_envelope_layers": scope in _ALSO_IN_ENVELOPE}
         if laid.get(key):
             packed = pack_layouts(laid[key], standard)
             row["sheets"] = packed.sheets + (sheets_for(
-                unlaid[key] * _M2_TO_FT2, order_sheet_length_in(sheet)) if unlaid[key] else 0)
+                unlaid[key] * SF_PER_M2, order_sheet_length_in(sheet)) if unlaid[key] else 0)
             row["rips"] = packed.rips
         rows.append(row)
     # The panel-profile MEMBERS — a window buck, a web stiffener, a plywood furring rip. Every
@@ -202,7 +200,7 @@ def sheet_goods_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
     # STICKS of a profile no lumber yard has ever stocked. ``framing_takeoff`` drops exactly
     # this set, so nothing is billed twice.
     materials = {material.tag: material for material in model.plan.library.materials}
-    rips = [(member, stock, member.length_m * _M_TO_FT)
+    rips = [(member, stock, member.length_m * FT_PER_M)
             for member in (*model.all_members(), *ceiling_lining_members(model))
             if member.category != "stair_subdeck"
             and (stock := rip_stock(member.profile, materials.get(member.material))) is not None]

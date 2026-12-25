@@ -85,12 +85,12 @@ def compare_variants_command(
     """Build two declared variants and report every delta between them.
 
     If the house supplies a ``prices.toml`` (user-authored — see
-    :mod:`typehaus.cli.prices` for the format; none is ever shipped), the framing-takeoff
+    :mod:`typehaus.pricing.prices` for the format; none is ever shipped), the framing-takeoff
     table gains an estimated Δ $ column, honest about ranges and unpriced sizes.
     """
-    from typehaus.cli.prices import load_prices
     from typehaus.diff.compare import compare_variants
     from typehaus.diff.variants import find_variant
+    from typehaus.pricing.prices import load_prices
 
     directory = _house(house)
     specs = _declared(directory)

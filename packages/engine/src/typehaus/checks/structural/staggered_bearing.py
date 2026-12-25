@@ -9,11 +9,11 @@ Table text: MN Residential Code (IRC 2018) R602.3(5), up.codes, read 2026-12-21.
 from __future__ import annotations
 
 from typehaus.model.enums import LayerFunction
+from typehaus.quantities import M_PER_FT as _FT
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.framing.profiles import cross_section
 
 CODE = "IRC Table R602.3(5), R602.3.2"
-_FT = 0.3048
 _DEFAULT_SPACING_IN = 16.0
 #: Bearing columns: unsupported height ft, then the largest o.c. inches under (roof only,
 #: one floor + roof, two floors + roof, one floor only). None is the table's dash.

@@ -38,9 +38,9 @@ def _board(directory: Path) -> tuple[Any, Any, Any]:
     """``(model, board, work items)`` — the spine both commands share."""
     from typehaus.checks.registry import run_checks
     from typehaus.checks.run import build_context
-    from typehaus.cli.priced import priced_estimate
-    from typehaus.cli.prices import load_prices
     from typehaus.findings import Severity
+    from typehaus.pricing.priced import priced_estimate
+    from typehaus.pricing.prices import load_prices
     from typehaus.schedule.inspection_state import load_inspections
     from typehaus.schedule.readiness import make_ready
     from typehaus.source import load_plan

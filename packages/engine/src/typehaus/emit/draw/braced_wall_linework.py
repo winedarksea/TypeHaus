@@ -9,10 +9,12 @@ from collections.abc import Sequence
 from shapely.geometry import LineString, Point, Polygon, box
 
 from typehaus.emit.draw._shared import _dimension_label, to_in
+from typehaus.emit.draw._shared import ring as outline_of
 from typehaus.emit.draw.annotate import text_extent
 from typehaus.emit.draw.braced_wall_marks import HoldDown, SheetLine
 from typehaus.emit.draw.dimension_rows import dimension_offsets, snap_chain
 from typehaus.emit.draw.foundation_legend import SOLID_FILL, triangle
+from typehaus.emit.draw.framing_walls import opening_hole
 from typehaus.emit.draw.lineweights import CUT, LIGHT, PROFILE, REFERENCE
 from typehaus.emit.draw.plan_labels import room_name
 from typehaus.emit.draw.scene import (
@@ -27,9 +29,8 @@ from typehaus.emit.draw.structural_dimensions import outside_words
 from typehaus.emit.draw.typography import ROOM_NAME_PT, TAG_PT, model_in_per_pt
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.braced_walls import KIND_ENGINEERED, is_service_penetration
-from typehaus.resolve.geometry import opening_center, wall_frame
 from typehaus.resolve.model import ResolvedModel
-from typehaus.resolve.overlay import difference, intersection, union_all
+from typehaus.resolve.overlay import difference, intersection, polygons, union_all
 
 BWL_LAYER = "S-WALL-BRCE"
 CONTEXT_LAYER = "S-WALL-CNTX"
@@ -73,23 +74,24 @@ class LevelDrawing:
                 continue
             shape = union_all([Polygon(la.polygon) for la in wall.layers if len(la.polygon) > 2])
             holes = [h for op in self.model.openings if op.host_wall == wall.tag
-                     and not is_service_penetration(op) and (h := _hole(wall, op)) is not None]
+                     and not is_service_penetration(op)
+                     and (h := opening_hole(wall, op)) is not None]
             pieces = difference(shape, union_all(holes)) if holes else shape
-            cut[wall.tag in on_line] += _polygons(pieces)
+            cut[wall.tag in on_line] += polygons(pieces, 1e-5)
             if wall.tag in on_line:
                 for hole in holes:
-                    for ring in _polygons(intersection(shape, hole)):
-                        self.openings.append(ring)
-                        self.b.add(Polyline(points=_ring(ring), layer=CONTEXT_LAYER, closed=True,
-                                            lineweight=REFERENCE))
-        for shape in _polygons(difference(union_all(cut[False]), union_all(cut[True]))
-                               if cut[False] else None):
+                    for gap in polygons(intersection(shape, hole), 1e-5):
+                        self.openings.append(gap)
+                        self.b.add(Polyline(points=outline_of(gap), layer=CONTEXT_LAYER,
+                                            closed=True, lineweight=REFERENCE))
+        for shape in polygons(difference(union_all(cut[False]), union_all(cut[True]))
+                              if cut[False] else None, 1e-5):
             self._outline(shape, CONTEXT_LAYER, LIGHT)
         self.solids, self.partitions = cut[True], cut[False]
         for shape in cut[True]:
-            self.b.add(Hatch(boundary=_ring(shape), pattern="SOLID", fill=WALL_FILL,
+            self.b.add(Hatch(boundary=outline_of(shape), pattern="SOLID", fill=WALL_FILL,
                              layer="A-WALL"))
-        for shape in _polygons(union_all(cut[True]) if cut[True] else None):
+        for shape in polygons(union_all(cut[True]) if cut[True] else None, 1e-5):
             self._outline(shape, "A-WALL", PROFILE)
 
     def _outline(self, shape: Polygon, layer: str, weight: float) -> None:
@@ -358,28 +360,6 @@ class LevelDrawing:
                     lineweight=LIGHT if s in self.grid else CUT))
                 self.b.add(Text(anchor=to_in(at), content=s.mark, height_pt=ROOM_NAME_PT,
                                 layer=BWL_LAYER, align="center"))
-
-
-def _hole(wall, opening) -> Polygon | None:
-    """The opening through its wall, wider than any wall is thick."""
-    centre = opening_center(wall, opening)
-    if centre is None:
-        return None
-    _origin, (tx, ty), _normal, _length = wall_frame(wall)
-    half = opening.width_m / 2.0
-    return LineString([(centre[0] - tx * half, centre[1] - ty * half),
-                       (centre[0] + tx * half, centre[1] + ty * half)]).buffer(1.0, cap_style=2)
-
-
-def _polygons(shape) -> list[Polygon]:
-    if shape is None or shape.is_empty:
-        return []
-    return [g for g in getattr(shape, "geoms", (shape,)) if isinstance(g, Polygon)
-            and g.area > 1e-5]
-
-
-def _ring(shape: Polygon) -> tuple[tuple[float, float], ...]:
-    return tuple(to_in(p) for p in shape.exterior.coords[:-1])
 
 
 __all__ = ["BWL_LAYER", "LevelDrawing"]

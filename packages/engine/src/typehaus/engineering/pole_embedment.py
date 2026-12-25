@@ -24,10 +24,28 @@ solve returns the code's own number bit for bit. γ scales only the credit.
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 from dataclasses import dataclass
 
 #: The two pivot ratios Eq. 18-1 implies: its ``4.36`` term, and its ``2.34`` term.
 PIVOT_RATIO_BAND = (4.0 / 4.36, math.sqrt(6.0 / (3.0 * 2.34)))
+
+
+def _fixed_point(step: Callable[[float], float], depth: float, passes: int) -> float:
+    """The depth ``step`` returns unchanged. Iterating settles for a tall ``h``; near ``h = 0``
+    each pass overshoots (``d -> C/d`` never settles), so what has not settled is bisected."""
+    for _ in range(passes):
+        nxt = step(depth)
+        if abs(nxt - depth) < 1e-9:
+            return nxt
+        depth = nxt
+    low, high = 0.0, 1.0
+    while step(high) > high:
+        low, high = high, 2.0 * high
+    while high - low > 1e-9:
+        middle = 0.5 * (low + high)
+        low, high = (middle, high) if step(middle) > middle else (low, middle)
+    return high
 
 
 def required_embedment_ft(shear_lb: float, height_ft: float, diameter_ft: float,
@@ -40,15 +58,12 @@ def required_embedment_ft(shear_lb: float, height_ft: float, diameter_ft: float,
     """
     if shear_lb <= 0.0 or diameter_ft <= 0.0 or lateral_psf_per_ft <= 0.0:
         return 0.0
-    depth = 1.0
-    for _ in range(60):
+    def step(depth: float) -> float:
         s1 = lateral_psf_per_ft * depth / 3.0
         a = 2.34 * shear_lb / (s1 * diameter_ft)
-        nxt = 0.5 * a * (1.0 + math.sqrt(1.0 + 4.36 * max(height_ft, 0.0) / a))
-        if abs(nxt - depth) < 1e-9:
-            return nxt
-        depth = nxt
-    return depth
+        return 0.5 * a * (1.0 + math.sqrt(1.0 + 4.36 * max(height_ft, 0.0) / a))
+
+    return _fixed_point(step, 1.0, 60)
 
 
 def effective_width_ft(depth_ft: float, shaft_ft: float, pad_ft: float, pad_thickness_ft: float,
@@ -78,14 +93,12 @@ def required_embedment_stepped_ft(shear_lb: float, height_ft: float, shaft_ft: f
     The pad keeps the bottom ``t`` of whatever depth is tried, so ``b_eff`` moves with ``d``
     and the pair is iterated; each pass is the unmodified code formula.
     """
-    depth = required_embedment_ft(shear_lb, height_ft, shaft_ft, lateral_psf_per_ft)
-    for _ in range(200):
+    def step(depth: float) -> float:
         width = effective_width_ft(depth, shaft_ft, pad_ft, pad_thickness_ft, pivot_ratio)
-        nxt = required_embedment_ft(shear_lb, height_ft, width, lateral_psf_per_ft)
-        if abs(nxt - depth) < 1e-9:
-            return nxt
-        depth = nxt
-    return depth
+        return required_embedment_ft(shear_lb, height_ft, width, lateral_psf_per_ft)
+
+    alone = required_embedment_ft(shear_lb, height_ft, shaft_ft, lateral_psf_per_ft)
+    return _fixed_point(step, alone, 200)
 
 
 @dataclass(frozen=True)

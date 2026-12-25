@@ -21,6 +21,7 @@ from typehaus.emit.draw.scene import Polyline, Text
 from typehaus.emit.draw.schedule_block import NoteBlock, ScheduleBlock
 from typehaus.emit.draw.sheet_geometry import Rect, content_box
 from typehaus.emit.draw.sheet_spec import SheetSpec
+from typehaus.emit.draw.typography import and_list
 
 _LOG = logging.getLogger(__name__)
 
@@ -168,6 +169,4 @@ def _round(boxes: Sequence[Rect]) -> Rect:
 
 
 def _lines(lines: Sequence[str]) -> str:
-    if len(lines) == 1:
-        return f"line {lines[0]}"
-    return f"lines {', '.join(lines[:-1])} and {lines[-1]}"
+    return f"line{'s' if len(lines) > 1 else ''} {and_list(lines)}"

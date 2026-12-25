@@ -13,13 +13,12 @@ from typing import TYPE_CHECKING
 from typehaus.emit.draw.model_memo import memo
 from typehaus.emit.draw.typography import inches_16th_m, level_feet_inches
 from typehaus.model.assembly import FramingSpec
-from typehaus.quantities import M_PER_IN
+from typehaus.quantities import FT_PER_M, M_PER_IN
 from typehaus.resolve.model import ResolvedModel, ResolvedRoof
 
 if TYPE_CHECKING:
     from typehaus.engineering.snow_drift import DriftReach
 
-M_TO_FT = 3.280839895013123
 IN_PER_FT = 12.0
 
 
@@ -31,7 +30,7 @@ def elevation_text(meters: float) -> str:
 def elevation_feet(meters: float) -> str:
     """Elevation in decimal feet off the project datum (the zero floor level, not grade):
     the site plan's surveying convention."""
-    return f"{meters * M_TO_FT:+.2f}'"
+    return f"{meters * FT_PER_M:+.2f}'"
 
 
 def outline_center(outline) -> tuple[float, float]:
@@ -57,20 +56,6 @@ def point_in_bbox(point: tuple[float, float],
     return box[0] <= point[0] <= box[2] and box[1] <= point[1] <= box[3]
 
 
-def outline_area_m2(outline) -> float:
-    """Shoelace area of a plan ring (rings are simple, → resolve.model.Ring)."""
-    if len(outline) < 3:
-        return 0.0
-    total = 0.0
-    for index, (x0, y0) in enumerate(outline):
-        x1, y1 = outline[(index + 1) % len(outline)]
-        total += x0 * y1 - x1 * y0
-    return abs(total) / 2.0
-
-
-def wall_center(wall) -> tuple[float, float]:
-    (x0, y0), (x1, y1) = wall.axis
-    return (x0 + x1) / 2.0, (y0 + y1) / 2.0
 
 
 def wall_length_m(wall) -> float:

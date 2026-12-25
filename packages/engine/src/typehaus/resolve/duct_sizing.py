@@ -28,9 +28,10 @@ the largest row silently, and never an interpolated bore nobody stocks.
 from __future__ import annotations
 
 import math
-from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import Any
+
+from typehaus.quantities import FT_PER_M
 
 #: Kinematic viscosity of dry air at 70 F, ft^2/s. Air properties enter only through the
 #: Reynolds number, and a static budget is a room-temperature calculation — see the note in
@@ -48,7 +49,6 @@ MIN_TURBULENT_RE = 4000.0
 #: the value ``[mep.routing] duct_friction_in_wg_per_100ft`` overrides.
 DEFAULT_FRICTION_IN_WG_PER_100FT = 0.08
 
-_M_TO_FT = 3.280839895013123
 
 
 def friction_factor(reynolds: float, relative_roughness: float) -> float:
@@ -71,13 +71,13 @@ def leg_drop_in_wg(cfm: float, bore_m: float, roughness_m: float,
     to ``developed_m`` before calling, because an equivalent length is a reading off the
     product's own sheet and not something this can derive.
     """
-    bore_ft = bore_m * _M_TO_FT
+    bore_ft = bore_m * FT_PER_M
     area_ft2 = math.pi * bore_ft * bore_ft / 4.0
     velocity_fpm = cfm / area_ft2
     velocity_pressure = (velocity_fpm / 4005.0) ** 2
     reynolds = (velocity_fpm / 60.0) * bore_ft / NU_FT2_S
-    factor = friction_factor(reynolds, roughness_m * _M_TO_FT / bore_ft)
-    return factor * (developed_m * _M_TO_FT / bore_ft) * velocity_pressure
+    factor = friction_factor(reynolds, roughness_m * FT_PER_M / bore_ft)
+    return factor * (developed_m * FT_PER_M / bore_ft) * velocity_pressure
 
 
 def equivalent_diameter_m(width_m: float, depth_m: float) -> float:
@@ -100,11 +100,11 @@ def effective_diameter_m(run: Any) -> float | None:
 
 def friction_rate_in_wg_per_100ft(cfm: float, bore_m: float, roughness_m: float) -> float:
     """The pressure gradient this flow makes in this bore — the equal-friction criterion."""
-    return leg_drop_in_wg(cfm, bore_m, roughness_m, 100.0 / _M_TO_FT)
+    return leg_drop_in_wg(cfm, bore_m, roughness_m, 100.0 / FT_PER_M)
 
 
 def velocity_fpm(cfm: float, bore_m: float) -> float:
-    bore_ft = bore_m * _M_TO_FT
+    bore_ft = bore_m * FT_PER_M
     return cfm / (math.pi * bore_ft * bore_ft / 4.0)
 
 
@@ -179,14 +179,6 @@ def friction_rate_from_preferences(table: dict[str, Any]) -> float:
     except (TypeError, ValueError):
         return DEFAULT_FRICTION_IN_WG_PER_100FT
     return rate if rate > 0 else DEFAULT_FRICTION_IN_WG_PER_100FT
-
-
-def candidate_summary(library: Any, material: str | None = None) -> Iterable[str]:
-    """One line per stocked row, for ``--explain``'s sizing table."""
-    from typehaus.quantities import M_PER_IN
-    for row in _rows(library, material):
-        yield (f'{row.nominal_diameter.meters / M_PER_IN:>5.3g}" {row.material:<12} '
-               f'bore {row.bore_diameter.meters / M_PER_IN:.3g}"')
 
 
 def rectangular_row(library: Any, material: str | None, width_m: float,

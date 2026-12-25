@@ -43,11 +43,10 @@ from typehaus.emit.draw.typography import (
     clear_height,
     model_in_per_pt,
 )
-from typehaus.quantities import M_PER_IN
+from typehaus.quantities import M_PER_IN, SF_PER_M2
 from typehaus.resolve.model import ResolvedCeiling, ResolvedModel, ResolvedRoom, Ring
 from typehaus.resolve.room_floor import room_finished_floor_elevation
 
-SF_PER_M2 = 10.7639
 ROOM_LAYER = "A-AREA-IDEN"
 
 def block_pitch_m(scale: float = PLAN_RESERVATION_SCALE) -> float:

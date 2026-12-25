@@ -34,10 +34,10 @@ from typehaus.emit.draw.plan_attic_access import emit_attic_accesses
 from typehaus.emit.draw.scene import Polyline, Scene, SceneBuilder, Text
 from typehaus.model.electrical import luminaire_types
 from typehaus.model.placeable_symbols import place_local, plan_symbol_strokes
+from typehaus.quantities import FT_PER_M
+from typehaus.resolve.geometry import sub, unit
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.placeables import placed_xy
-
-_M_TO_FT = 3.280839895013123
 
 # What a switch reads as on a plan. The subscript convention is the drafting one: a plain
 # S is a single pole, S with a letter is that letter's kind of control.
@@ -125,7 +125,7 @@ def build_lighting_plan(model: ResolvedModel, storey: str) -> Scene:
         mark = getattr(types.get(run.type_ref), "type_mark", None) or run.type_ref
         mid = run.path[len(run.path) // 2]
         b.add(Text(anchor=_in((mid[0] + 0.15, mid[1] + 0.15)),
-                   content=mark + "  " + f"{run.length_m * _M_TO_FT:.1f}" + " LF",
+                   content=mark + "  " + f"{run.length_m * FT_PER_M:.1f}" + " LF",
                    height=2.0, layer="E-LITE-COVE"))
         positions[run.tag] = mid
         _emit_light_run_ticks(b, run)
@@ -194,25 +194,16 @@ def _emit_light_run_ticks(b: SceneBuilder, run) -> None:
     for index, point in enumerate(path):
         directions = []
         if index > 0:
-            directions.append(_unit(_sub(point, path[index - 1])))
+            directions.append(unit(sub(point, path[index - 1])))
         if index < len(path) - 1:
-            directions.append(_unit(_sub(path[index + 1], point)))
+            directions.append(unit(sub(path[index + 1], point)))
         dx = sum(d[0] for d in directions)
         dy = sum(d[1] for d in directions)
-        direction = _unit((dx, dy)) if (dx, dy) != (0.0, 0.0) else directions[0]
+        direction = unit((dx, dy)) if (dx, dy) != (0.0, 0.0) else directions[0]
         nx, ny = -direction[1], direction[0]
         a = (point[0] - nx * _TICK_HALF_LEN_M, point[1] - ny * _TICK_HALF_LEN_M)
         b_pt = (point[0] + nx * _TICK_HALF_LEN_M, point[1] + ny * _TICK_HALF_LEN_M)
         b.add(Polyline(points=(_in(a), _in(b_pt)), layer="E-LITE-COVE", lineweight=PROFILE))
-
-
-def _sub(a: tuple[float, float], c: tuple[float, float]) -> tuple[float, float]:
-    return (a[0] - c[0], a[1] - c[1])
-
-
-def _unit(a: tuple[float, float]) -> tuple[float, float]:
-    n = math.hypot(a[0], a[1])
-    return (a[0] / n, a[1] / n) if n > 1e-12 else (0.0, 0.0)
 
 
 def _emit_led_leads(b: SceneBuilder, model: ResolvedModel, storey: str,

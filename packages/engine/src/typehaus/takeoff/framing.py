@@ -309,7 +309,7 @@ def framing_bom_by_size(model: ResolvedModel) -> list[dict[str, object]]:
     ``material`` splits the row only where the model actually knows one — a KDAT 2x4
     outrigger against an SPF 2x4 stud. Everything the model calls plain lumber carries
     ``None`` and lands in the single row it always did. The price join reads it as a
-    qualifier (``cli/prices.QUALIFIED_KEY_FIELD``), so a house that says nothing about
+    qualifier (``pricing/prices.QUALIFIED_KEY_FIELD``), so a house that says nothing about
     material still prices ``2x4`` at one rate and nothing changes for it.
 
     ``stock`` merges the member types' sticks by length, each naming the ``types`` cut from

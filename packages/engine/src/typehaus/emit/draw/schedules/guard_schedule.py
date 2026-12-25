@@ -14,7 +14,7 @@ from typehaus.emit.draw.elevation import FACE_NAMES
 from typehaus.emit.draw.plan_labels import room_name
 from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.schedules.opening_facts import NONE, product_name, short_name
-from typehaus.emit.draw.typography import feet_inches_8th, inches_fraction
+from typehaus.emit.draw.typography import and_list, feet_inches_8th, inches_fraction
 from typehaus.emit.draw.view_index import view_index
 from typehaus.emit.draw.view_titles import sentence, storey_name, tag_words
 from typehaus.quantities import M_PER_FT, M_PER_IN
@@ -122,7 +122,7 @@ def _listed(sides: Iterable[str]) -> str:
     names = [s for s in _SIDES if s in sides]
     if not names:
         return NONE
-    return sentence(" and ".join([", ".join(names[:-1]), names[-1]] if len(names) > 1 else names))
+    return sentence(and_list(names))
 
 
 def _rail_faces(model: ResolvedModel, railing) -> tuple[float, float | None, float]:
@@ -149,12 +149,12 @@ def _rail_faces(model: ResolvedModel, railing) -> tuple[float, float | None, flo
 
 
 def _largest_opening(model: ResolvedModel, railing, guards) -> float | None:
-    from typehaus.checks.code.residential.fall_protection import _largest_drawn_opening_m
+    from typehaus.checks.code.residential.fall_protection import largest_drawn_opening_m
 
     guard = guards.get(railing.tag)
     if guard is None or railing.infill in (None, "panel") or railing.role == "handrail":
         return None
-    return _largest_drawn_opening_m(SimpleNamespace(model=model, plan=model.plan), guard)
+    return largest_drawn_opening_m(SimpleNamespace(model=model, plan=model.plan), guard)
 
 
 def guard_rows(model: ResolvedModel) -> tuple[tuple[str, ...], ...]:

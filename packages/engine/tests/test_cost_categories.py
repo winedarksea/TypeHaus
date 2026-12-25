@@ -9,7 +9,7 @@ from __future__ import annotations
 import pytest
 from _helpers import CATLIN
 
-from typehaus.cli.prices import estimate_costs, load_prices
+from typehaus.pricing.prices import estimate_costs, load_prices
 from typehaus.takeoff.cost_categories import CategoryFacts, category_of
 from typehaus.takeoff.tasks import level_index
 

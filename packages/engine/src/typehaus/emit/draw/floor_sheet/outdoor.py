@@ -6,7 +6,7 @@ from collections.abc import Sequence
 
 from shapely.geometry import LineString, Point, Polygon, box
 
-from typehaus.emit.draw._shared import to_in, wall_face_bounds
+from typehaus.emit.draw._shared import room_faces, to_in, wall_face_bounds
 from typehaus.emit.draw.elevation_annotate import feet_inches_signed
 from typehaus.emit.draw.floor_sheet.canvas import HARD, NOTE, TAG, Canvas
 from typehaus.emit.draw.floor_sheet.walls import cut_walls, floor_z
@@ -56,8 +56,7 @@ def emit_outdoor_sizes(c: Canvas, model: ResolvedModel, storey: str,
         if shape.area >= _LEAST_SF * 144.0 and c.holds(shape.centroid.coords[0]) \
                 and not any(o.distance(shape) < 2.0 for o, _flight in shapes):
             shapes.append((shape, False))
-    rooms = [Polygon([to_in(p) for p in r.clear_face]).buffer(0) for r in model.rooms
-             if r.storey == storey and len(r.clear_face) >= 3]
+    rooms = [face.buffer(0) for _room, face in room_faces(model, storey)]
     for stair in model.stairs:
         if storey not in (stair.storey, stair.to_storey) or len(stair.outline) < 3:
             continue

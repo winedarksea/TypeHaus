@@ -31,13 +31,13 @@ from typehaus.emit.draw.schedules.ventilation import (  # noqa: F401 — re-expo
     ventilation_blocks,
 )
 from typehaus.emit.draw.view_index import view_index
+from typehaus.quantities import SF_PER_M2
 from typehaus.resolve.model import ResolvedModel
 
 if TYPE_CHECKING:  # pragma: no cover — annotations only
     from typehaus.jurisdictions import JurisdictionProfile
     from typehaus.preferences import Preferences
 
-_SF_PER_M2 = 10.763910416709722
 
 _RESULTS = {"pass": "Meets", "fail": "DOES NOT MEET", "unknown": "Open",
             "n/a": "Not required"}
@@ -169,7 +169,7 @@ def _glazing_rows(wwr) -> list[tuple[str, str, str, str]]:
              item.gross_wall_area_m2, item.ratio) for item in wwr["per_facade"]]
     rows.append(("Whole house", sum(r[1] for r in rows), sum(r[2] for r in rows),
                  wwr["overall"]))
-    return [(name, f"{glass * _SF_PER_M2:,.0f} SF", f"{wall * _SF_PER_M2:,.0f} SF",
+    return [(name, f"{glass * SF_PER_M2:,.0f} SF", f"{wall * SF_PER_M2:,.0f} SF",
              f"{ratio:.1%}") for name, glass, wall, ratio in rows]
 
 

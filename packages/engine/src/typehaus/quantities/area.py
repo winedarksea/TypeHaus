@@ -5,13 +5,12 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any, cast, final
 
 from typehaus.quantities._base import UnitSystem, pydantic_quantity_schema
-from typehaus.quantities.length import M_PER_FT
+from typehaus.quantities.length import SF_PER_M2
 
 if TYPE_CHECKING:
     from pydantic import GetCoreSchemaHandler
     from pydantic_core import CoreSchema
 
-_SQFT_PER_SQM = 1.0 / (M_PER_FT * M_PER_FT)
 
 
 @final
@@ -27,7 +26,7 @@ class Area:
 
     @property
     def sq_ft(self) -> float:
-        return self._m2 * _SQFT_PER_SQM
+        return self._m2 * SF_PER_M2
 
     def __add__(self, other: Area) -> Area:
         return Area(self._m2 + other._m2)
@@ -70,7 +69,7 @@ class Area:
 
 
 def sqft(x: float) -> Area:
-    return Area(x / _SQFT_PER_SQM)
+    return Area(x / SF_PER_M2)
 
 
 def sqm(x: float) -> Area:

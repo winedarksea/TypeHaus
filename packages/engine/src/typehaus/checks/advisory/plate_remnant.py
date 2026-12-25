@@ -15,9 +15,9 @@ import math
 from typehaus.checks.mep.routing_bores import _crossings, plate_ties, standing_beside
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, not_applicable, passed, recommendation
+from typehaus.quantities import M_PER_IN as _IN
 
 _CID = "advisory.plate_remnant"
-_IN = 0.0254
 MIN_REMNANT_IN = 0.75
 
 

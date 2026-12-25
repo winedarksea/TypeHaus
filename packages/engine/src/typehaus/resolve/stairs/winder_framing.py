@@ -8,6 +8,7 @@ from shapely.geometry import LineString, Polygon
 
 from typehaus.model.spatial import Stair
 from typehaus.resolve.framing.profiles import cross_section
+from typehaus.resolve.geometry import polygon_area
 from typehaus.resolve.model import FramedMember
 from typehaus.resolve.overlay import difference, intersection
 from typehaus.resolve.stairs.winder_geometry import (
@@ -22,12 +23,10 @@ from typehaus.resolve.stairs.winder_geometry import (
 
 def _inward_edges(polygon: Polygon):
     ring = polygon_ring(polygon)
-    signed = sum(a[0] * b[1] - b[0] * a[1]
-                 for a, b in zip(ring, (*ring[1:], ring[0]), strict=True))
+    sign = 1 if polygon_area(ring) > 0 else -1
     edges = []
     for a, b in zip(ring, (*ring[1:], ring[0]), strict=True):
         length = math.dist(a, b)
-        sign = 1 if signed > 0 else -1
         normal = (-(b[1] - a[1]) / length * sign, (b[0] - a[0]) / length * sign)
         edges.append(((a, b), normal))
     return edges

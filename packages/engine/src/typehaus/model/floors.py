@@ -331,7 +331,7 @@ class FloorSystem(Element):
     #: Empty means the sheet is the joist field, which is every other deck in the house.
     #:
     #: **Bound it against the framing you are asking it to reach.**
-    #: ``preferences.toml [framing] bearing_plan_tolerance_in`` (8" by default) is how far
+    #: ``UpliftTieRules.bearing_plan_tolerance_in`` (hardware/config.py, 8") is how far
     #: ``structural.uplift_path`` will look for a member's tie; a sheet oversailing further
     #: than that finds neither a derived tie nor a hanger and FAILs every member under it.
     #: ``structural.subfloor_oversail`` grades exactly that.

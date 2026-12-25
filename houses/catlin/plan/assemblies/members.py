@@ -87,7 +87,7 @@ ELM_TIMBER = Assembly(
 # 2x6 rafter the same colour, and the estimate billed 1.06 cy of engineered lumber
 # through a $/cy row sitting in the CONCRETE table because that was the only table
 # `structural_solids` reached. Authoring the assembly is what makes `structure_material`
-# well-defined per group — see cli/prices.MATERIAL_ONLY, which can now say "this section
+# well-defined per group — see pricing/prices.MATERIAL_ONLY, which can now say "this section
 # bills wood" instead of only "this section bills concrete".
 #
 # The LAYER THICKNESS here is one ply, not the built-up width, and that is deliberate: the

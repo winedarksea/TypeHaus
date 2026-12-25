@@ -24,7 +24,7 @@ import pytest
 from _box_plan import box_plan, resolved
 
 from typehaus.hardware.config import DEFAULT_HARDWARE_TAKEOFF_CONFIG as CONFIG
-from typehaus.joints import derived_joints
+from typehaus.joints.derive import derived_joints
 from typehaus.joints.derive import COVERED_ROLES
 from typehaus.model.enums import StructuralRole
 from typehaus.resolve.model import ResolvedConstructionReturn

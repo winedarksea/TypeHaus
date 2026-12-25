@@ -26,6 +26,7 @@ from typehaus.checks._authoring import not_applicable as _na
 from typehaus.checks._authoring import passed as _pass
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
+from typehaus.quantities import M_PER_IN as _IN
 from typehaus.resolve.geometry import length, rect_between, sub
 
 CID = "mep.plaster_in_depth"
@@ -33,7 +34,6 @@ CID = "mep.plaster_in_depth"
 TOUCH_M = 0.0015875
 #: Shared plan area under this is an abutment, not a clash (the framing checks' figure).
 MIN_AREA_M2 = 1e-4
-_IN = 0.0254
 
 
 def _legs(run) -> list[tuple[Polygon, float]]:

@@ -37,6 +37,7 @@ from typehaus.emit.draw.sheet_style import (
 )
 from typehaus.emit.draw.sheet_writer import schedule_sheet
 from typehaus.emit.draw.title_block import Stack, issue_lines, print_date
+from typehaus.emit.draw.typography import and_list
 
 if TYPE_CHECKING:  # pragma: no cover — annotations only
     from typehaus.emit.draw.cover_sheets import CoverPlan
@@ -125,7 +126,7 @@ def _runs(numbers: list[int]) -> str:
             spans.append([n])
     said = [part for span in spans for part in
             ([f"{span[0]} to {span[-1]}"] if len(span) > 2 else map(str, span))]
-    return " and ".join(filter(None, (", ".join(said[:-1]), said[-1])))
+    return and_list(said)
 
 
 def _seal_lines(plan: CoverPlan) -> list[str]:

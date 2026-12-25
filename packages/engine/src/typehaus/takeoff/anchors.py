@@ -47,12 +47,10 @@ from typehaus.joints.sills import (
 )
 from typehaus.model.enums import ConnectorKind
 from typehaus.model.structure import Connector, KneeBrace
-from typehaus.quantities import M_PER_IN
+from typehaus.quantities import FT_PER_M, M_PER_IN
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.sill_bearing import on_masonry
 from typehaus.takeoff.hardware_row import hardware_row
-
-_M_TO_FT = 3.280839895013123
 
 #: Parts set wet in the pour. The concrete crew places them, so their rows say where.
 _CAST_IN_ROLES = frozenset({ROLE_MUDSILL_ANCHOR, ROLE_SILL_ANCHOR_BOLT,
@@ -106,11 +104,11 @@ def mudsill_anchor_rows(model: ResolvedModel, rules: SillPlateAnchorRules,
             else "concrete and block"
         rows.append(hardware_row(
             item, scope=f"sill plate on {on}", count=int(sum(by_storey.values())),
-            by_storey=dict(sorted(by_storey.items())), length_ft=total_length_m * _M_TO_FT,
+            by_storey=dict(sorted(by_storey.items())), length_ft=total_length_m * FT_PER_M,
             tags=_pours(runs),
             basis=(f"{rules.mudsill_anchor_pitch_ft:g} ft o.c. (min "
                    f"{rules.minimum_anchors_per_run} per plate run) over "
-                   f"{len(runs)} sill runs totalling {total_length_m * _M_TO_FT:.1f} LF"
+                   f"{len(runs)} sill runs totalling {total_length_m * FT_PER_M:.1f} LF"
                    + (f"; {short} run(s) too short for two take one" if short else "") + why)))
         if block:
             rows[-1]["source"] = _BOLT_ON_BLOCK
@@ -130,10 +128,10 @@ def partition_pin_rows(model: ResolvedModel, rules: SillPlateAnchorRules,
         hardware_for_role(ROLE_SLAB_PLATE_PIN, plan=model.plan),
         scope="partition plate on slab",
         count=int(sum(by_storey.values())), by_storey=dict(sorted(by_storey.items())),
-        length_ft=total_length_m * _M_TO_FT, tags=_pours(returns),
+        length_ft=total_length_m * FT_PER_M, tags=_pours(returns),
         basis=(f"{rules.partition_pin_pitch_in:g} in o.c. (min "
                f"{rules.minimum_anchors_per_run} per plate run) over {len(returns)} "
-               f"partition runs totalling {total_length_m * _M_TO_FT:.1f} LF"))]
+               f"partition runs totalling {total_length_m * FT_PER_M:.1f} LF"))]
 
 
 def sill_gasket_rows(model: ResolvedModel) -> list[dict[str, object]]:
@@ -158,7 +156,7 @@ def sill_gasket_rows(model: ResolvedModel) -> list[dict[str, object]]:
         runs.setdefault(key, []).append(ret.length_m)
     return [
         {"product": product, "thickness_in": thickness_in, "count": len(lengths),
-         "length_ft": round(sum(lengths) * _M_TO_FT, 1)}
+         "length_ft": round(sum(lengths) * FT_PER_M, 1)}
         for (product, thickness_in), lengths in sorted(runs.items())
     ]
 
@@ -273,7 +271,7 @@ def coil_strap_rows(model: ResolvedModel, rules: WallTieRules) -> list:
 
     if not straps:
         return []
-    total_ft = sum(straps) * _M_TO_FT
+    total_ft = sum(straps) * FT_PER_M
     coils = int(math.ceil(total_ft / rules.coil_strap_coil_length_ft))
     item = hardware_for_role(ROLE_COIL_STRAP, plan=model.plan)
     # Coiled strapping is ordered by the coil, so the purchasable count *is* the coil count;
@@ -285,7 +283,7 @@ def coil_strap_rows(model: ResolvedModel, rules: WallTieRules) -> list:
                f"{rules.wall_strap_pitch_ft:g} ft o.c. (min "
                f"{rules.minimum_straps_per_wall} per wall); floor band + "
                f"{rules.coil_strap_lap_in:g} in lap each side, up to "
-               f"{max(straps) * _M_TO_FT:.2f} ft each; "
+               f"{max(straps) * FT_PER_M:.2f} ft each; "
                f"{total_ft:.1f} LF cut from {rules.coil_strap_coil_length_ft:g} ft coils"))]
 
 

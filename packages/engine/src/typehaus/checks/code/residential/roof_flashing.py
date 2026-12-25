@@ -12,12 +12,12 @@ from __future__ import annotations
 from typehaus.checks._authoring import failed, not_applicable, passed, unknown
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
+from typehaus.quantities import M_PER_IN as _IN
 from typehaus.resolve.roof_flashing import roof_flashings
 from typehaus.resolve.roof_intersection import dormers
 from typehaus.resolve.roof_vent_paths import roofing_standard
 
 _VALLEY, _WALL = "code.R905_2_8_2_valley_lining", "code.R903_2_1_wall_roof_flashing"
-_IN = 0.0254
 # IRC 2018 Table R905.2.8.2, minimum thickness in inches where the table gives one.
 VALLEY_METAL_MIN_IN = {
     "copper": 0.0216, "lead_coated_copper": 0.0216, "high_yield_copper": 0.0162,

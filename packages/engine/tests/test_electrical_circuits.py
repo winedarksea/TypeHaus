@@ -978,7 +978,7 @@ def test_a_combination_receptacle_counts_by_its_125v_half():
     Pinned on the predicate: since 2026 210.52(A)(2)(1) the counter run it serves is no
     longer wall space, so no room verdict hangs on it.
     """
-    from typehaus.checks.mep.electrical import _counts_as_a_125v_receptacle
+    from typehaus.checks.mep.electrical import counts_as_a_125v_receptacle
     from typehaus.checks.registry import CheckContext, Preferences
     from typehaus.jurisdictions.minnesota import MN_2020
 
@@ -989,7 +989,7 @@ def test_a_combination_receptacle_counts_by_its_125v_half():
 
     def counts(p, device) -> bool:
         ctx = CheckContext(plan=p, model=None, preferences=Preferences(), profile=MN_2020)
-        return _counts_as_a_125v_receptacle(ctx, device)
+        return counts_as_a_125v_receptacle(ctx, device)
 
     assert counts(plan, kettle) and counts(plan, plain)
     library = plan.library
@@ -1144,10 +1144,10 @@ def test_an_unstated_load_says_so_beside_every_total():
 def test_an_authored_load_class_wins_over_the_description():
     """A dryer described with its laundry room would drop into the laundry allowance."""
     from typehaus.model import Circuit
-    from typehaus.takeoff.service_load import _bucket, _classed_by_words
+    from typehaus.takeoff.service_load import _classed_by_words, circuit_bucket
 
     dryer = Circuit(uid="CKTDRYERXX", tag="CKT-DRYER", panel_ref="ED-PANEL", breaker_amps=30,
                     poles=2, load_va=5000, description="Electric dryer, laundry room")
-    assert _bucket(None, dryer, []) == "laundry" and _classed_by_words(dryer, [])
+    assert circuit_bucket(None, dryer, []) == "laundry" and _classed_by_words(dryer, [])
     stated = dryer.model_copy(update={"load_class": "appliance"})
-    assert _bucket(None, stated, []) == "appliance" and not _classed_by_words(stated, [])
+    assert circuit_bucket(None, stated, []) == "appliance" and not _classed_by_words(stated, [])

@@ -22,13 +22,12 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
-from typehaus.quantities import M_PER_IN
+from typehaus.quantities import M_PER_FT, M_PER_IN
 from typehaus.resolve.conduit_pulls import raceway_chains
 from typehaus.resolve.mep_fittings import FAMILY_RACEWAY, polyline_fittings
 from typehaus.resolve.mep_queries import conduit_vertical_profile
 from typehaus.resolve.model import ResolvedConduitRun, ResolvedModel
 
-_M_PER_FT = 0.3048
 #: Stick length by material, ft; None is a coil (no couplings).
 STICK_FT = {"emt": 10.0, "pvc": 10.0, "ent": None}
 #: (within ft of a termination, then every ft) by material.
@@ -100,9 +99,9 @@ def _section_lengths_ft(points: list[tuple[float, float, float]], pulls: tuple[i
         if not vertical_only or rise > _VERTICAL_RATIO * plan:
             run += math.dist(a, b)
         if i in cuts:
-            out.append(run / _M_PER_FT)
+            out.append(run / M_PER_FT)
             run = 0.0
-    out.append(run / _M_PER_FT)
+    out.append(run / M_PER_FT)
     return out
 
 

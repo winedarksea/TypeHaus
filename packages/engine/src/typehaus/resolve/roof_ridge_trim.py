@@ -13,7 +13,7 @@ from typehaus.resolve.metal_skin_profiles import SHEET_24_GA_M
 from typehaus.resolve.model import FramedMember, ResolvedModel, ResolvedRoof
 from typehaus.resolve.roof_edge_geometry import abutted_run_keys, roof_ridge_run, roof_slope
 from typehaus.resolve.roof_image_ii import edge_member, image_ii_cover_ring, thickened_ring
-from typehaus.resolve.roof_layer_setbacks import above_structure_layers
+from typehaus.resolve.roof_layer_setbacks import roof_stack
 from typehaus.resolve.roof_panel_trim import (
     CLOSURE_FLANGE_M,
     panel_profile_for_layer,
@@ -70,13 +70,10 @@ def ridge_vent_members(model: ResolvedModel, roof: ResolvedRoof) -> tuple[Framed
         return shingle_ridge_members(model, roof, layout)
     element = model.plan.by_tag(roof.tag)
     trim = element.eave_trim if isinstance(element, Roof) else None
-    assembly = model.plan.library.resolve_assembly(roof.assembly) if roof.assembly else None
-    layers = above_structure_layers(assembly)
+    layers, cladding, roof_material = roof_stack(model, roof)
     vented_attic = trim is not None and trim.soffit_vented
     vented_over_deck = any(
         layer.function in (LayerFunction.AIRGAP, LayerFunction.FURRING) for layer in layers)
-    cladding = next((layer for layer in reversed(layers)
-                     if layer.function is LayerFunction.CLADDING), None)
     if not (vented_attic or vented_over_deck or cladding is not None):
         return ()
     # The cap sits on the roofing's top surface at the peak: the stack is offset
@@ -94,7 +91,6 @@ def ridge_vent_members(model: ResolvedModel, roof: ResolvedRoof) -> tuple[Framed
     formed = formed_roof_trim(model.plan)
     # The plane falls away from the peak, so the cap's underside is set by its outer edges.
     bottom = z0 - formed.ridge_half_width.meters * slope
-    roof_material = model.plan.library.material(cladding.material_ref) if cladding else None
     shingled = getattr(roof_material, "shingle", None) is not None
     top = z0 + (_SHINGLE_CAP_STAND if shingled else formed.ridge_stand).meters
     profile = panel_profile_for_layer(model, cladding)

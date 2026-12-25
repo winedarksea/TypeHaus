@@ -24,6 +24,7 @@ from typehaus.findings import Finding, Result, none_found, not_applicable, passe
 from typehaus.model.enums import StructuralRole
 from typehaus.model.framing_standards import built_up_size
 from typehaus.model.structure import FoundationWall
+from typehaus.quantities import M_PER_IN as _IN
 from typehaus.resolve.framing.header_choice import (
     FLAT_HEADER_GAP_MAX_IN,
     PRESCRIPTIVE_SPAN_MAX_IN,
@@ -34,7 +35,6 @@ from typehaus.resolve.framing.header_choice import (
 from typehaus.resolve.framing.header_tables import TableCondition, row_for
 from typehaus.resolve.header_loads import LoadIndex
 
-_IN = 0.0254
 _FLAT = re.compile(r"^2x\d+$")
 _SPAN_CID = "structural.header_span"
 _ROLE_CID = "structural.wall_role_load"

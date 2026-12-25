@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 from typehaus.model.electrical import luminaire_types
+from typehaus.quantities import FT_PER_M
 
 # The house's continuous-load sizing margin applies to the combined DC demand.
 PSU_SIZING_FACTOR = 1.25
-METERS_TO_FEET = 3.280839895013123
 
 
 def rated_output_w(product) -> float | None:
@@ -37,7 +37,7 @@ def supplied_loads(model):
     for run in model.light_runs:
         if run.psu_ref:
             product = types.get(run.type_ref)
-            length_ft = run.length_m * METERS_TO_FEET
+            length_ft = run.length_m * FT_PER_M
             watts = (product.watts_per_ft or 0.0) * length_ft if product is not None else 0.0
             yield run.psu_ref, run.tag, "run", watts, length_ft
 

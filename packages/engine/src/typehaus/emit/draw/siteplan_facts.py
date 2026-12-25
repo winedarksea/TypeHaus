@@ -14,7 +14,7 @@ from typehaus.emit.draw.open_items import (
 )
 from typehaus.emit.draw.opening_level import COMPASS_WORDS, garage_floor
 from typehaus.emit.draw.schedule_block import ScheduleBlock, ScheduleTable
-from typehaus.emit.draw.site_metrics import FT_PER_M, buildings, coverage_table
+from typehaus.emit.draw.site_metrics import buildings, coverage_table
 from typehaus.emit.draw.siteplan_annotate import _nearest_point_to_edge, _project_onto_segment
 from typehaus.emit.draw.siteplan_topo import contours_shown
 from typehaus.emit.draw.structural_common import elevation_feet
@@ -22,6 +22,7 @@ from typehaus.emit.draw.trade_sheet.marks import names_by_tag, plain
 from typehaus.emit.draw.typography import made_ft_in_m
 from typehaus.jurisdictions.plain_words import SURVEY
 from typehaus.model.project import Site
+from typehaus.quantities import FT_PER_M
 from typehaus.resolve.building_enclosures import foundation_enclosures
 from typehaus.resolve.compass import facade_name
 from typehaus.resolve.model import ResolvedModel

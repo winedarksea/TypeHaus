@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING
 from shapely.geometry import LineString, Polygon
 
 from typehaus.emit.draw.callouts import TYPICAL_KEYS
+from typehaus.emit.draw.typography import and_list
 from typehaus.model.enums import Occupancy
 
 if TYPE_CHECKING:
@@ -25,6 +26,7 @@ _SAID = {"wall on foundation": "Sill at foundation", "rim band": "Floor line",
          "unheated wall eave": "{place} eave"}
 _BESIDE_M = 0.3     #: a room's own wall, from the room's edge
 _COMPASS = ("north", "east", "south", "west")
+_METALS = ("steel", "aluminum")
 
 
 def detail_titles(model: ResolvedModel, details: Iterable[DerivedDetail]) -> dict:
@@ -154,9 +156,7 @@ def _faces(model, details) -> dict[str, set[str]]:
 
 def _walls(faces: set[str]) -> str:
     names = [n for n in _COMPASS if n in faces]
-    if len(names) == 1:
-        return f"{names[0]} wall"
-    return f"{', '.join(names[:-1])} and {names[-1]} walls"
+    return f"{and_list(names)} wall{'s' if len(names) > 1 else ''}"
 
 
 def _with_siding(model, whole, heads: dict[str, str], outer: set[str]) -> dict[str, str]:
@@ -164,7 +164,7 @@ def _with_siding(model, whole, heads: dict[str, str], outer: set[str]) -> dict[s
     out = dict(heads)
     for head in set(heads.values()):
         alike = [d for d in whole if heads[d.key] == head and d.key in outer]
-        words = {d.key: _short(_siding(model, d)) for d in alike}
+        words = {d.key: short_siding(_siding(model, d)) for d in alike}
         if len(set(words.values())) > 1 and all(words.values()):
             out |= {key: f"{head}, {word}" for key, word in words.items()}
     return out
@@ -177,11 +177,11 @@ def _siding(model, derived) -> str:
                  for la in reversed(_layers(model, ref)) if la.function.value == "cladding"), "")
 
 
-def _short(siding: str) -> str:
+def short_siding(siding: str) -> str:
     """``PBR exposed-fastener steel panel`` -> ``steel panel``; three words stand."""
     words = siding.split()
     if len(words) > 3:
-        words = [next((w for w in words if w in ("steel", "aluminum")), words[0]), words[-1]]
+        words = [next((w for w in words if w in _METALS), words[0]), words[-1]]
     return " ".join(words)
 
 

@@ -16,7 +16,7 @@ a porch or deck (the engine's reading; the code gives no size).
 from __future__ import annotations
 
 from typehaus.checks._authoring import by_result
-from typehaus.checks.mep.electrical import _counts_toward_210_52
+from typehaus.checks.mep.electrical import counts_toward_210_52
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
 from typehaus.jurisdictions.books import NEC as NEC_BOOK
@@ -42,9 +42,10 @@ def _dwelling_storeys(ctx: CheckContext) -> set[str]:
 @check(Tier.CODE, _CID, requires=NEC_BOOK)
 def balcony_deck_porch_receptacles(ctx: CheckContext) -> list[Finding]:
     """Each balcony, deck or porch within 4 in. of the dwelling has a counting receptacle."""
-    from shapely.geometry import LineString, Point, Polygon
+    from shapely.geometry import Point, Polygon
 
     from typehaus.resolve.overlay import union_all
+    from typehaus.resolve.wall_faces import wall_body
 
     model = ctx.model
     dwelling = _dwelling_storeys(ctx)
@@ -52,8 +53,9 @@ def balcony_deck_porch_receptacles(ctx: CheckContext) -> list[Finding]:
     for room in model.rooms:
         if len(axis_ring(room)) >= 3:
             rooms.setdefault(room.storey, []).append(axis_polygon(room))
-    walls = [LineString(w.axis).buffer(w.thickness_m / 2.0, cap_style=2)
-             for w in model.walls if w.storey in dwelling and len(w.axis) >= 2]
+    # The body, not axis +/- thickness/2: a face-aligned wall stands to one side of its axis.
+    walls = [body for w in model.walls if w.storey in dwelling
+             if not (body := wall_body(w, w.z0_m, w.z1_m)).is_empty]
     if not walls:
         return [by_result(_CID, Result.NOT_APPLICABLE, "no dwelling walls resolve", (), _CODE)]
     shell = union_all(walls)
@@ -82,7 +84,7 @@ def balcony_deck_porch_receptacles(ctx: CheckContext) -> list[Finding]:
         serving = []
         for element in ctx.plan.all_elements():
             if (element.element_kind != "ElectricalDevice"
-                    or not _counts_toward_210_52(ctx, element, height_limit=False)):
+                    or not counts_toward_210_52(ctx, element, height_limit=False)):
                 continue
             xy, obj = placed_xy(model, element), objects.get(element.tag)
             if xy is None or obj is None or obj.z_m is None:

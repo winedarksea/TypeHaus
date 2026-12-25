@@ -26,11 +26,11 @@ from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.jurisdictions.books import NEC as NEC_BOOK
 from typehaus.model.nec import NEC, cite
+from typehaus.quantities import M_PER_IN as _IN
 from typehaus.resolve.pipe_sections import raceway_outside_diameter_m
 
 DAMAGE_CID = "mep.raceway_physical_damage"
 CONDENSATION_CID = "mep.raceway_condensation"
-_IN = 0.0254
 ROOF_DECK_CLEAR_IN = 1.5
 _NEAR_ROOF_IN = 60.0  # only runs within 5 ft of a roof plane are worth a line
 

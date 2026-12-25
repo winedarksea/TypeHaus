@@ -22,9 +22,8 @@ import math
 from collections import defaultdict
 
 from typehaus.model.materials import Material
+from typehaus.quantities import SF_PER_M2
 from typehaus.resolve.model import ResolvedModel
-
-_M2_TO_FT2 = 10.7639104
 
 # Ordering waste of a finish cut to a room, where its ``Material`` states none.
 _DEFAULT_WASTE = 0.10
@@ -71,7 +70,7 @@ def floor_finish_rows(model: ResolvedModel) -> list[dict[str, object]]:
 
     rows: list[dict[str, object]] = []
     for finish in sorted(key for key in areas if key != "\0unfinished"):
-        net_ft2 = areas[finish] * _M2_TO_FT2
+        net_ft2 = areas[finish] * SF_PER_M2
         material = materials.get(finish)
         waste = floor_waste(material)
         rows.append({
@@ -109,7 +108,7 @@ def floor_finish_rows(model: ResolvedModel) -> list[dict[str, object]]:
             "material": "UNKNOWN",
             "known": False,
             "coating": False,
-            "net_area_sqft": round(areas["\0unfinished"] * _M2_TO_FT2, 1),
+            "net_area_sqft": round(areas["\0unfinished"] * SF_PER_M2, 1),
             "waste_pct": 0.0,
             "order_area_sqft": 0.0,
             "rooms": sorted(set(unfinished)),

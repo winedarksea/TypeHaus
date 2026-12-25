@@ -14,10 +14,10 @@ import math
 from dataclasses import dataclass
 from typing import Any
 
-from typehaus.quantities import M_PER_IN
+from typehaus.quantities import M_PER_FT, M_PER_IN
+from typehaus.resolve.geometry import polygon_area
 from typehaus.resolve.geometry_ir import GMesh
 
-_M_PER_FT = 0.3048
 _EPS = 1e-12
 
 
@@ -64,7 +64,7 @@ class DishSurface:
 def build_dish(slab_uid: str, slab_tag: str, drain: tuple[float, float],
                ring: list[tuple[float, float]], rate_in_per_ft: float) -> DishSurface:
     """The dish over ``ring`` to ``drain``; refuses a rim not star-shaped from the drain."""
-    if _signed_area(ring) < 0:
+    if polygon_area(ring) < 0:
         ring = ring[::-1]
     count = len(ring)
     turned = 0.0
@@ -81,7 +81,7 @@ def build_dish(slab_uid: str, slab_tag: str, drain: tuple[float, float],
     surface = DishSurface(slab_uid, slab_tag, drain, tuple(ring), 0.0)
     h_max = max(surface._edge(i)[2] for i in range(count))
     return DishSurface(slab_uid, slab_tag, drain, tuple(ring),
-                       rate_in_per_ft * M_PER_IN / _M_PER_FT * h_max)
+                       rate_in_per_ft * M_PER_IN / M_PER_FT * h_max)
 
 
 def dish_mesh(solid: Any) -> GMesh:
@@ -133,11 +133,6 @@ def lowest_lift_along(model: Any, solid: Any, a: tuple[float, float],
             points += [p for g in getattr(cross, "geoms", (cross,)) for p in g.coords]
         low = min(low, *(dish.lift(x, y) for x, y in points)) if points else low
     return low
-
-
-def _signed_area(ring) -> float:
-    return sum(a[0] * b[1] - b[0] * a[1]
-               for a, b in zip(ring, list(ring[1:]) + list(ring[:1]), strict=True)) / 2
 
 
 def dish_pieces(model: Any, element: Any, solids: list[Any]) -> tuple[list[Any], list[Any]]:

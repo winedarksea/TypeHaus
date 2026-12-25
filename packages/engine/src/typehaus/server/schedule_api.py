@@ -45,9 +45,9 @@ def _board(model: Any, house_dir: Path, findings: list[Any],
     the dependency rules would then call dangling.
     """
 
-    from typehaus.cli.priced import priced_estimate
-    from typehaus.cli.prices import load_prices
     from typehaus.preferences import load_preferences, resolve_profile
+    from typehaus.pricing.priced import priced_estimate
+    from typehaus.pricing.prices import load_prices
     from typehaus.schedule.readiness import make_ready
     from typehaus.takeoff.bom import bill_of_materials
     from typehaus.takeoff.costs import load_costs

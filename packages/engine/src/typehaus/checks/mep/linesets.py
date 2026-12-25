@@ -17,12 +17,12 @@ from typehaus.checks._authoring import failed, not_applicable, passed, unknown
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.jurisdictions.books import IMC
+from typehaus.quantities import M_PER_FT as _FT
 from typehaus.resolve.linesets import lineset_standard
 
 _LIMITS = "mep.lineset_limits"
 _REACH = "mep.lineset_reach"
 _CODE = "IMC 2018 304.1 (manufacturer's instructions)"
-_FT = 0.3048
 
 
 def _ft(value_m: float) -> str:

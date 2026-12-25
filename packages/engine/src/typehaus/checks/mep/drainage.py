@@ -33,11 +33,6 @@ def _is_receiver(element) -> bool:
     return isinstance(element, AreaDrain)
 
 
-def _elements(ctx: CheckContext):
-    for storey in ctx.model.plan.storeys:
-        yield from ctx.model.plan.storey_elements(storey.tag)
-
-
 def _gutter_hosts(ctx: CheckContext) -> dict[str, object]:
     """Everything a ``Downspout.gutter_ref`` may legitimately name.
 
@@ -46,7 +41,7 @@ def _gutter_hosts(ctx: CheckContext) -> dict[str, object]:
     under a derived channel can only name the roof it hangs from.
     """
     hosts: dict[str, object] = {}
-    for element in _elements(ctx):
+    for element in ctx.model.plan.all_elements():
         if isinstance(element, Gutter):
             hosts[element.tag] = element
         eave_trim = getattr(element, "eave_trim", None)
@@ -61,7 +56,7 @@ def _gutter_runs(ctx: CheckContext):
     A derived ``EaveGutter`` has no tag of its own — it is a spec inside ``Roof.eave_trim``
     — so it reports under the roof that carries it, which is also what a leader must name.
     """
-    for element in _elements(ctx):
+    for element in ctx.model.plan.all_elements():
         if isinstance(element, Gutter):
             yield element.tag, element
         eave_trim = getattr(element, "eave_trim", None)
@@ -75,7 +70,7 @@ def downspout_ref(ctx: CheckContext) -> list[Finding]:
     """Every gutter falls to a leader that exists, and every leader hangs off a real gutter."""
     cid = "drainage.downspout_ref"
     out: list[Finding] = []
-    leaders = {element.tag: element for element in _elements(ctx)
+    leaders = {element.tag: element for element in ctx.model.plan.all_elements()
                if isinstance(element, Downspout)}
     hosts = _gutter_hosts(ctx)
 
@@ -120,9 +115,10 @@ def discharge_consistency(ctx: CheckContext) -> list[Finding]:
     """
     cid = "drainage.discharge_consistency"
     out: list[Finding] = []
-    sumps = {element.tag: element for element in _elements(ctx) if isinstance(element, Sump)}
+    sumps = {element.tag: element for element in ctx.model.plan.all_elements()
+             if isinstance(element, Sump)}
     receivers = dict(sumps)
-    for element in _elements(ctx):
+    for element in ctx.model.plan.all_elements():
         if isinstance(element, (Drywell, FrenchDrain, RainGarden)) or _is_receiver(element):
             receivers[element.tag] = element
     circuits = {circuit.tag for circuit in ctx.model.plan.library.circuits}
@@ -155,7 +151,7 @@ def discharge_consistency(ctx: CheckContext) -> list[Finding]:
                 cid, f"{owner_tag} discharges to {text!r}, which no element declares",
                 (owner_tag,)))
 
-    for element in _elements(ctx):
+    for element in ctx.model.plan.all_elements():
         claims += len(getattr(element, "inlet_refs", ()) or ())
         if isinstance(element, FootingBedding):
             if element.drain_tile_spec is not None:

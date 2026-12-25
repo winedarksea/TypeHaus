@@ -128,46 +128,6 @@ def _at_scale(candidate: Candidate, scale: float | None) -> Candidate:
                      leader=candidate.leader)
 
 
-def point_candidates(target: Pt, *, offset_pt: float, scale: float | None,
-                     preferred: Pt | None = None) -> tuple[Candidate, ...]:
-    """Eight nearby positions in stable reading order, optionally led by ``preferred``."""
-    offset = offset_pt * model_in_per_pt(scale)
-    x, y = target
-    out = []
-    if preferred is not None:
-        out.append(Candidate(preferred, "left" if preferred[0] >= x else "right"))
-    out.extend((
-        Candidate((x + offset, y + offset), "left"),
-        Candidate((x + offset, y), "left"),
-        Candidate((x + offset, y - offset), "left"),
-        Candidate((x - offset, y + offset), "right"),
-        Candidate((x - offset, y), "right"),
-        Candidate((x - offset, y - offset), "right"),
-        Candidate((x, y + offset), "center"),
-        Candidate((x, y - offset), "center"),
-    ))
-    return tuple(dict.fromkeys(out))
-
-
-def line_candidates(start: Pt, end: Pt, *, offset_pt: float, scale: float | None,
-                    outward: int = 1) -> tuple[Candidate, ...]:
-    """Positions along a line at three stations and on either normal side."""
-    dx, dy = end[0] - start[0], end[1] - start[1]
-    run = math.hypot(dx, dy) or 1.0
-    nx, ny = -dy / run, dx / run
-    angle = math.degrees(math.atan2(dy, dx))
-    if angle > 90.0 or angle <= -90.0:
-        angle += 180.0
-    offset = offset_pt * model_in_per_pt(scale)
-    out = []
-    for side in (outward, -outward):
-        for fraction in (0.5, 0.3, 0.7):
-            point = (start[0] + dx * fraction + nx * offset * side,
-                     start[1] + dy * fraction + ny * offset * side)
-            out.append(Candidate(point, "center", angle))
-    return tuple(out)
-
-
 def _overlap(a: Bounds, b: Bounds) -> bool:
     """Closed bounding boxes touch: necessary for any two shapes to intersect."""
     return a[0] <= b[2] and b[0] <= a[2] and a[1] <= b[3] and b[1] <= a[3]

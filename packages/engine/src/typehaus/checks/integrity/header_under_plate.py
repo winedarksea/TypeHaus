@@ -11,10 +11,10 @@ from __future__ import annotations
 from typehaus.checks._authoring import failed
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
+from typehaus.quantities import M_PER_IN as _IN
 
 _CHECK_ID = "integrity.header_under_plate"
 _TOL_M = 1e-4
-_IN = 0.0254
 
 
 def _along(axis, point) -> float:

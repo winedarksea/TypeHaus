@@ -10,15 +10,15 @@ from __future__ import annotations
 import math
 from typing import TYPE_CHECKING, Any
 
+from typehaus.resolve.geometry import wall_frame
+
 if TYPE_CHECKING:
     from typehaus.resolve.model import ResolvedModel
 
 
 def _mirrored(ring, wall, center_along_m: float) -> list[tuple[float, float]]:
     """``ring`` reflected across the line normal to ``wall`` at ``center_along_m``."""
-    (sx, sy), (ex, ey) = wall.axis
-    run = ((ex - sx) ** 2 + (ey - sy) ** 2) ** 0.5 or 1.0
-    tx, ty = (ex - sx) / run, (ey - sy) / run
+    (sx, sy), (tx, ty), _normal, _length = wall_frame(wall)
     cx, cy = sx + tx * center_along_m, sy + ty * center_along_m
     out = []
     for x, y in ring:

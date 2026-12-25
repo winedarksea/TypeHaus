@@ -5,7 +5,7 @@
   Only the SPDs those sections require are graded (a voluntary branch-circuit SPD is not).
 * ``electrical.outdoor_receptacle_wr`` — 406.9(A)(1)(c)/(B)(1)(d): an outdoor 125/250 V
   nonlocking receptacle is listed weather-resistant; (B)(1)(a)-(b): in a wet location its
-  hood is an extra-duty in-use cover. Outdoors is "in no room" (``electrical_code._room_of``);
+  hood is an extra-duty in-use cover. Outdoors is "in no room" (``electrical_code.room_of``);
   the model cannot say damp from wet, so a WR one without an in-use cover is UNKNOWN. Indoor
   damp rooms (a plant room) are not located by the model and are not graded.
 * ``electrical.controlled_receptacle`` — 406.11(D): a receptacle a smart relay, occupancy
@@ -18,6 +18,7 @@
 from __future__ import annotations
 
 from typehaus.checks._authoring import by_result
+from typehaus.checks.mep.electrical import RECEPTACLE_KINDS, rooms_by_storey
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
 from typehaus.jurisdictions.books import NEC as NEC_BOOK
@@ -31,8 +32,6 @@ _SCCR_CID = "electrical.panel_sccr"
 _MIN_IN_KA = 10.0
 # ``ElectricalDeviceType.control`` values that switch a load with no hand on the switch.
 _AUTOMATIC = frozenset({"smart", "occupancy", "timer"})
-_RECEPTACLES = frozenset({DeviceKind.RECEPTACLE, DeviceKind.RECEPTACLE_GFCI,
-                          DeviceKind.RECEPTACLE_240})
 
 
 def _types(ctx: CheckContext) -> dict:
@@ -104,24 +103,20 @@ def _outdoor_receptacles(ctx: CheckContext) -> list:
     """Receptacles whose host face or point looks into no resolved room."""
     from shapely.geometry import Point
 
-    from typehaus.checks.mep.electrical_code import _room_of
+    from typehaus.checks.mep.electrical import room_of
     from typehaus.resolve.placeables import placed_xy
-    from typehaus.resolve.room_lookup import axis_polygon, axis_ring
 
-    rooms: dict[str, list] = {}
-    for room in ctx.model.rooms:
-        if len(axis_ring(room)) >= 3:
-            rooms.setdefault(room.storey, []).append((room, axis_polygon(room)))
+    rooms = rooms_by_storey(ctx)
     by_tag = {room.tag: room for room in ctx.model.rooms}
     out = []
     for storey in ctx.plan.storeys:
         for device in ctx.plan.storey_elements(storey.tag):
-            if device.element_kind != "ElectricalDevice" or device.kind not in _RECEPTACLES:
+            if device.element_kind != "ElectricalDevice" or device.kind not in RECEPTACLE_KINDS:
                 continue
             xy = placed_xy(ctx.model, device)
             if xy is None:
                 continue
-            if _room_of(ctx.model, device, Point(xy), rooms.get(storey.tag, ()), by_tag) is None:
+            if room_of(ctx.model, device, Point(xy), rooms.get(storey.tag, ()), by_tag) is None:
                 out.append(device)
     return sorted(out, key=lambda d: d.tag)
 
@@ -171,7 +166,7 @@ def controlled_receptacle(ctx: CheckContext) -> list[Finding]:
     devices = {e.tag: e for e in _devices(ctx)}
     out: list[Finding] = []
     for device in sorted(devices.values(), key=lambda d: d.tag):
-        if device.kind not in _RECEPTACLES:
+        if device.kind not in RECEPTACLE_KINDS:
             continue
         auto = sorted(s for s in device.controlled_by
                       if getattr(types.get(getattr(devices.get(s), "type_ref", None) or ""),

@@ -84,9 +84,8 @@ def portal_frames(model: ResolvedModel, line: BracedWallLine,
 
 
 def plate_facts(model: ResolvedModel) -> PlateFacts:
-    from typehaus.emit.draw.foundation_geometry import concrete_polygon
-    from typehaus.emit.draw.foundation_marks import foundation_walls
     from typehaus.joints.sills import mudsill_anchor_stations
+    from typehaus.resolve.foundation_walls import concrete_polygon, foundation_walls
     from typehaus.resolve.ground_slabs import slabs_on_grade
 
     config = DEFAULT_HARDWARE_TAKEOFF_CONFIG

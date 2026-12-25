@@ -15,7 +15,7 @@ from typehaus.emit.draw.detail_components.eave_labels import (
     roof_labels,
 )
 from typehaus.emit.draw.detail_components.eave_water import catalog_name
-from typehaus.emit.draw.detail_components.geometry import layer_intervals
+from typehaus.emit.draw.detail_components.geometry import in_crop, layer_intervals
 from typehaus.emit.draw.scene import IRNode
 from typehaus.emit.draw.typography import TEXT_PT
 from typehaus.library.trim._image_ii import IMAGE_II_RESIDENTIAL_RAKE
@@ -50,7 +50,7 @@ def rake(model, wall, crop, direction, station, scale=None) -> list[IRNode]:
     if foam is not None:
         entries.append((foam[0], f"{foam[1]} tight to the deck underside"))
     entries = [(target, text) for target, text in entries
-               if target is not None and _in_crop(target, crop)]
+               if target is not None and in_crop(target, crop)]
     entries.sort(key=lambda entry: -entry[0][1])
     return eave_labels(entries, clad_out, junction_z, out_sign, scale, step_pt=1.5 * TEXT_PT)
 
@@ -100,9 +100,3 @@ def _band_head(model, wall, direction, station, junction_z, function: str,
     name, (lo, hi, _function) = bands[-1]
     ref = next(la.material_ref for la in wall.layers if la.name == name)
     return ((lo + hi) / 2.0, junction_z - drop_in), material_name(model, ref)
-
-
-def _in_crop(point, crop) -> bool:
-    (cu0, cz0), (cu1, cz1) = crop
-    u, z = point[0] * M_PER_IN, point[1] * M_PER_IN
-    return min(cu0, cu1) <= u <= max(cu0, cu1) and min(cz0, cz1) <= z <= max(cz0, cz1)

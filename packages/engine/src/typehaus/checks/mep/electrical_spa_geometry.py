@@ -17,9 +17,9 @@ from typehaus.checks.registry import CheckContext
 from typehaus.findings import Finding, Result
 from typehaus.model.enums import DeviceKind
 from typehaus.model.nec import NEC, cite
+from typehaus.quantities import M_PER_FT as _FT
 
 _CID = "code.NEC_680_spa"
-_FT = 0.3048
 _5FT, _6FT, _10FT, _20FT = 5 * _FT, 6 * _FT, 10 * _FT, 20 * _FT
 _REQUIRED_RECEPTACLE_MAX_AFF_M = 6.5 * _FT  # 680.22(A)(1): 6 ft 6 in. above the serving surface
 _OVER_WATER_M = 12 * _FT  # 680.22(B)(1)

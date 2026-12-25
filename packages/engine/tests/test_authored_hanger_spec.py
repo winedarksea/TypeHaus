@@ -7,7 +7,7 @@ from collections import Counter
 import pytest
 from typehaus.hardware.catalog import hardware_by_model
 from typehaus.hardware.config import DEFAULT_HARDWARE_TAKEOFF_CONFIG as CONFIG
-from typehaus.joints import derived_joints
+from typehaus.joints.derive import derived_joints
 from typehaus.joints.authored import authored_hanger_item
 from typehaus.joints.hung import hung_connections
 from typehaus.model.structure import Connector

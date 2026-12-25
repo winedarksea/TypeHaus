@@ -18,7 +18,7 @@ from typehaus.model.enums import LayerFunction
 from typehaus.quantities import inch
 from typehaus.resolve.model import ResolvedModel, ResolvedRoof, ResolvedWall
 from typehaus.resolve.roof_geometry import roof_height_at
-from typehaus.resolve.roof_layer_setbacks import above_structure_layers
+from typehaus.resolve.roof_layer_setbacks import roof_stack
 
 # Under this the wall already meets the roof — a sliver band is a rounding artifact, not
 # construction. Also the tolerance for "this wall sits under this roof".
@@ -387,10 +387,7 @@ def continuous_skin_cladding(
     overhang = getattr(element, "overhang", None)
     if overhang is not None and overhang.meters > CLOSURE_TOLERANCE_M:
         return False
-    assembly = model.plan.library.resolve_assembly(roof.assembly) if roof.assembly else None
-    layers = above_structure_layers(assembly)
-    roofing = next((layer for layer in reversed(layers)
-                    if layer.function is LayerFunction.CLADDING), None)
+    roofing = roof_stack(model, roof).cladding
     if roofing is None:
         return False
     materials = set()

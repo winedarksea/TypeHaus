@@ -54,6 +54,7 @@ from typehaus.resolve.roof_geometry import (
     roof_underside_depth_m,
 )
 from typehaus.resolve.sloped_ceiling import follow_roof_face_at
+from typehaus.vec import cross3, unit3
 
 Vec3 = tuple[float, float, float]
 _DOWN: Vec3 = (0.0, 0.0, -1.0)
@@ -285,9 +286,9 @@ class _Stage:
                 mount: tuple[str, list, str | None, Furring | None]) -> tuple[Vec3, Vec3]:
         width, height, depth = (part.meters for part in row.box_size)
         axis = face.axis
-        tangent = _unit((-axis[1], axis[0], 0.0)) if math.hypot(axis[0], axis[1]) > 1e-9 \
+        tangent = unit3((-axis[1], axis[0], 0.0)) if math.hypot(axis[0], axis[1]) > 1e-9 \
             else (1.0, 0.0, 0.0)
-        up = _cross(tangent, axis)
+        up = cross3(tangent, axis)
         mesh = box_mesh((xy[0], xy[1], face.z), tangent, axis, up=up, width=width,
                         height=height, depth=depth, shape=row.shape, mounting=mounting,
                         cover_rise=row.cover_rise.meters)
@@ -361,12 +362,3 @@ def _slope_axis(roof: Any, xy: tuple[float, float]) -> Vec3:
     fy = (roof_height_at(roof, (x, y + h)) - roof_height_at(roof, (x, y - h))) / (2 * h)
     norm = math.sqrt(fx * fx + fy * fy + 1.0)
     return (fx / norm, fy / norm, -1.0 / norm)
-
-
-def _unit(v: Vec3) -> Vec3:
-    norm = math.sqrt(sum(c * c for c in v))
-    return (v[0] / norm, v[1] / norm, v[2] / norm)
-
-
-def _cross(a: Vec3, b: Vec3) -> Vec3:
-    return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])

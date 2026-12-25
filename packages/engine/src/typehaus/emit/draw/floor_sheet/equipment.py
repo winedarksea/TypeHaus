@@ -10,7 +10,7 @@ import math
 
 from shapely.geometry import Point, Polygon
 
-from typehaus.emit.draw._shared import to_in
+from typehaus.emit.draw._shared import room_faces, to_in
 from typehaus.emit.draw.floor_sheet.canvas import HARD, NOTE, Canvas
 from typehaus.emit.draw.floor_sheet.features import FIXTURE
 from typehaus.emit.draw.floor_sheet.labels import _grid
@@ -63,8 +63,8 @@ def name_equipment(c: Canvas, drawn: list[tuple[str, Polygon]], model: ResolvedM
                    storey: str) -> None:
     """Inside the outline where the words fit; panels side by side are named once, and what a
     room is named for not at all."""
-    rooms = [(room_name(model, r.tag).split(), Polygon([to_in(p) for p in r.clear_face]).buffer(0))
-             for r in model.rooms if r.storey == storey and len(r.clear_face) >= 3]
+    rooms = [(room_name(model, r.tag).split(), face.buffer(0))
+             for r, face in room_faces(model, storey)]
     named: list[tuple[str, Polygon]] = []
     for name, shape in drawn:
         own = next((found for found in rooms if found[1].contains(shape.centroid)), ([], None))

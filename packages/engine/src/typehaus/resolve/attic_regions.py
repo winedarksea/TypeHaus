@@ -17,7 +17,7 @@ from shapely.geometry import Polygon
 from typehaus.resolve.coatings import layer_depth_m
 from typehaus.resolve.framing.profiles import truss_chord_depth_m
 from typehaus.resolve.model import ResolvedModel, ResolvedRoof
-from typehaus.resolve.overlay import difference, intersection, union_all
+from typehaus.resolve.overlay import difference, intersection, polygons, union_all
 from typehaus.resolve.roof_geometry import (
     roof_headroom_region,
     roof_is_trussed,
@@ -50,14 +50,6 @@ def attic_floor_z(model: ResolvedModel, roof: ResolvedRoof) -> float | None:
     return roof.bearing_z_m + truss_chord_depth_m(spec)
 
 
-def _parts(geometry: Any) -> list[Any]:
-    if geometry.is_empty:
-        return []
-    if isinstance(geometry, Polygon):
-        return [geometry]
-    return [g for g in getattr(geometry, "geoms", ()) if isinstance(g, Polygon)]
-
-
 def attic_regions(model: ResolvedModel, storey: str) -> list[AtticRegion]:
     """Each connected attic over ``storey``'s ceilings, with the trussed roofs over it."""
     roofs = trussed_roofs(model, storey)
@@ -75,7 +67,7 @@ def _connected(boards: list[Any], roofs: list[ResolvedRoof],
         .buffer(-_BRIDGE_M, join_style=2)
     under = intersection(closed, union_all([Polygon(r.footprint) for r in roofs]))
     out = []
-    for part in _parts(under):
+    for part in polygons(under):
         if part.area < _MIN_REGION_M2:
             continue
         over = tuple(r.tag for r in roofs

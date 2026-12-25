@@ -17,6 +17,7 @@ from __future__ import annotations
 
 from typehaus.checks._authoring import failed as _fail
 from typehaus.checks._authoring import passed as _pass
+from typehaus.checks.mep._runs import vertex_zs
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.resolve.framing.pockets import pocket_segments
@@ -103,7 +104,7 @@ def pocket_occupancy(ctx: CheckContext) -> list[Finding]:
         pocket_wall = ctx.model.wall(wall_tag)
 
         for run in ctx.model.pipe_runs:
-            z = run.z_m if run.z_m and len(run.z_m) == len(run.path) else None
+            z = vertex_zs(run)
             for index in range(len(run.path) - 1):
                 if z is not None and (min(z[index], z[index + 1]) > high
                                       or max(z[index], z[index + 1]) < low):
@@ -116,7 +117,7 @@ def pocket_occupancy(ctx: CheckContext) -> list[Finding]:
         for duct in ctx.model.ducts:
             if duct.storey != pocket_wall.storey:
                 continue
-            elevations = duct.z_m if duct.z_m and len(duct.z_m) == len(duct.path) else None
+            elevations = vertex_zs(duct)
             vertical_radius = duct.depth_m / 2.0
             horizontal_radius = duct.width_m / 2.0
             for index in range(len(duct.path) - 1):

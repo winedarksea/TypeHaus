@@ -44,6 +44,8 @@ from __future__ import annotations
 
 import ast
 import pathlib
+import subprocess
+import sys
 from functools import cache
 
 import pytest
@@ -71,7 +73,7 @@ _ALLOWED: dict[str, set[str]] = {
     # stopped existing in three hand-synchronised copies.
     "analytical": {"model", "resolve", "quantities", "engineering", "wind", "wind_tables",
                    "loads", "findings", "analytical"},
-    "routing": {"model", "resolve", "quantities", "routing"},
+    "routing": {"model", "resolve", "quantities", "vec", "routing"},
     # ``veneer_ties`` (2026-11-04) is the same class: IRC Table R703.8.4(1) and the wythe's
     # measured reach, read by ``structural.veneer_cavity_width`` and the ``veneer_anchor`` keys.
     "engineering": {"model", "resolve", "quantities", "wind", "wind_tables", "veneer_ties",
@@ -145,6 +147,16 @@ _UPSTREAM = {
                   "routing", "engineering"),
                  "only cli/ and server/ may import typehaus.schedule — a readiness state "
                  "is not a fact about the building"),
+    "handover": (("checks", "resolve", "takeoff", "emit", "source", "model",
+                  "engineering"),
+                 "only cli/ and server/ may import typehaus.handover — it prints what the "
+                 "packages below it computed"),
+    # Not leaves but the top: whatever a lower package needs of them belongs lower.
+    "cli": (("checks", "resolve", "takeoff", "emit", "source", "model", "engineering",
+             "handover", "pricing"),
+            "only server/ may import typehaus.cli — shared code sits below the commands"),
+    "server": (("handover", "pricing"),
+               "nothing the server prints with may import typehaus.server"),
 }
 
 
@@ -195,7 +207,8 @@ def test_the_rebar_layout_is_a_leaf_of_resolve() -> None:
     root = _SRC / "resolve" / "rebar"
     offences = [f"{path.relative_to(_SRC)} imports typehaus.{top}"
                 for path in sorted(root.rglob("*.py"))
-                for top in sorted(_typehaus_imports(path) - {"model", "quantities", "resolve"})]
+                for top in sorted(_typehaus_imports(path)
+                                      - {"model", "quantities", "resolve", "vec"})]
     assert not offences, "\n  ".join(offences)
     reachers = []
     for path in sorted((_SRC / "resolve").rglob("*.py")):

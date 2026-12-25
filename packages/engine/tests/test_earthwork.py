@@ -11,7 +11,7 @@ import pytest
 from _helpers import CATLIN
 from shapely.geometry import Point, Polygon, box
 
-from typehaus.cli.price_file import load_prices
+from typehaus.pricing.price_file import load_prices
 from typehaus.resolve.excavation_slices import Hole, levels, slice_hole
 from typehaus.takeoff.excavation import excavation_takeoff
 

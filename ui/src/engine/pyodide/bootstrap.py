@@ -236,7 +236,7 @@ class OfflineEngine:
 
     def engineering_calculations(self) -> dict[str, Any]:
         from typehaus.checks import build_context_from_model
-        from typehaus.takeoff.calculation_report import CalculationReportCache
+        from typehaus.handover.calculation_report import CalculationReportCache
 
         if self.model is None or self.house_dir is None:
             raise ValueError("model does not resolve")

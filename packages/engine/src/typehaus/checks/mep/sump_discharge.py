@@ -20,9 +20,9 @@ from typehaus.checks.soil import governing_frost_depth_in
 from typehaus.findings import Finding, Result
 from typehaus.model.mep import Sump
 from typehaus.model.trim import Downspout
+from typehaus.quantities import M_PER_IN as _IN
 from typehaus.resolve.drainage_network import DAYLIGHT
 
-_IN = 0.0254
 #: A line's end may land this far outside a leader's own radius — the wye's reach.
 LEADER_SLACK_M = 6.0 * _IN
 #: Rounding a line's profile may not count as a re-rise.

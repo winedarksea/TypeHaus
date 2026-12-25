@@ -17,6 +17,7 @@ split, the panel label (424.47) and the placement rules. A sauna heater is not i
 from __future__ import annotations
 
 from typehaus.checks._authoring import failed, not_applicable, passed, unknown
+from typehaus.checks.mep.electrical import CONTINUOUS_FACTOR
 from typehaus.checks.mep.electrical_spa_geometry import _separated, _walls
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
@@ -63,8 +64,9 @@ def space_heat_circuit(ctx: CheckContext) -> list[Finding]:
                                code=cite(NEC.SPACE_HEAT_CONTINUOUS)))
         else:
             amps = circuit.load_va / (240.0 if circuit.poles == 2 else 120.0)
-            verb = passed if circuit.breaker_amps + 1e-9 >= 1.25 * amps else failed
-            out.append(verb(_CID, f"{name}: {amps:.1f} A x 125% = {1.25 * amps:.1f} A against a "
+            verb = passed if circuit.breaker_amps + 1e-9 >= CONTINUOUS_FACTOR * amps else failed
+            out.append(verb(_CID, f"{name}: {amps:.1f} A x 125% = "
+                                  f"{CONTINUOUS_FACTOR * amps:.1f} A against a "
                                   f"{circuit.breaker_amps} A breaker ({', '.join(on)})", tags,
                             code=cite(NEC.SPACE_HEAT_CONTINUOUS)))
         out.append(_disconnect(ctx, circuit, on, name in cables))

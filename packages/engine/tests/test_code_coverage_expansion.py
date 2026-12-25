@@ -614,6 +614,7 @@ def test_a_window_s_sill_is_read_from_the_floor_not_the_wall_base():
                                   host_wall="W-1", width_m=1.22, height_m=1.22,
                                   sill_m=inch(sill_in).meters, center_along_m=1.0)
         wall = SimpleNamespace(tag="W-1", storey="main", thickness_m=0.2,
+                               depth_layers=lambda: [],
                                axis=[(0.0, 0.0), (3.0, 0.0)], base_ref_z_m=inch(base_in).meters)
         return SimpleNamespace(
             plan=SimpleNamespace(
@@ -651,6 +652,7 @@ def test_safety_glazing_near_a_stair_measures_the_bottom_edge_over_the_TREAD():
                              (0.0, 0.3), (0.9, 0.3), tread_z_m - 0.04, tread_z_m, 0.9)
         stair = SimpleNamespace(tag="ST-1", members=(tread,))
         wall = SimpleNamespace(tag="W-1", storey="main", thickness_m=0.14, base_ref_z_m=0.0,
+                               depth_layers=lambda: [],
                                axis=[(0.0, 0.0), (3.0, 0.0)])
         return SimpleNamespace(
             plan=SimpleNamespace(
@@ -740,7 +742,7 @@ def test_dryer_exhaust_passes_a_short_run_and_fails_a_long_one():
         if turns:
             path.append(pt(ft(length_ft), ft(10)))
         run = SimpleNamespace(element_kind="DuctRun", tag="DR-DRYER",
-                              system=DuctSystem.DRYER, path=tuple(path), storey="main")
+                              system=DuctSystem.DRYER, path=tuple(path))
         dryer = SimpleNamespace(element_kind="Appliance", tag="AP-DRYER",
                                 type_ref="AT-DRYER")
         return SimpleNamespace(
@@ -793,7 +795,7 @@ def test_dryer_exhaust_charges_elbows_against_the_length_budget():
 
     def _ctx(path):
         run = SimpleNamespace(element_kind="DuctRun", tag="DR-DRYER",
-                              system=DuctSystem.DRYER, path=tuple(path), storey="main")
+                              system=DuctSystem.DRYER, path=tuple(path))
         return SimpleNamespace(
             plan=SimpleNamespace(all_elements=lambda: [run],
                                  library=SimpleNamespace(fixture_types=[], appliance_types=[])),

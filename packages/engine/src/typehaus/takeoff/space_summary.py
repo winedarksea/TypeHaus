@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from typehaus.quantities import SF_PER_M2
 from typehaus.resolve.model import ResolvedModel
 
 # The solid categories that ARE a surface someone stands on or that covers a void. A
@@ -32,9 +33,9 @@ def build_space_summary(model: ResolvedModel) -> dict[str, object]:
     rows: dict[str, dict[str, float]] = {}
     for room in model.rooms:
         row = rows.setdefault(room.storey, _empty_row())
-        area = room.area_m2 * 10.7639
+        area = room.area_m2 * SF_PER_M2
         usable = (room.head_limited_area_m2 if room.head_limited_area_m2 is not None
-                  else room.area_m2) * 10.7639
+                  else room.area_m2) * SF_PER_M2
         row["usable_sf"] += usable
         row["low_head_sf"] += max(area - usable, 0.0)
         row["conditioned_sf" if room.conditioned else "unconditioned_sf"] += area
@@ -49,7 +50,7 @@ def build_space_summary(model: ResolvedModel) -> dict[str, object]:
             furniture_type = furniture_types.get(furniture.type_ref)
             if furniture_type is not None and furniture_type.storage:
                 width, depth = (dimension.meters for dimension in furniture_type.footprint)
-                row["storage_sf"] += width * depth * 10.7639
+                row["storage_sf"] += width * depth * SF_PER_M2
     storeys = [
         {"storey": tag, **_rounded(row), "storage_ratio": _ratio(row)}
         for tag, row in sorted(rows.items())
@@ -215,7 +216,7 @@ def gross_area_sf(model: ResolvedModel) -> dict[str, object]:
     energy code grades, and gross is what a builder means by "$/sf". None of them was gross
     before this, so a $/sf figure had no honest denominator at all.
     """
-    out = {storey: round(sum(shell.area for shell in shells) * 10.7639, 1)
+    out = {storey: round(sum(shell.area for shell in shells) * SF_PER_M2, 1)
            for storey, shells in _exterior_shells_by_storey(model).items()}
     return {"storeys": out, "overall": round(sum(out.values()), 1)}
 

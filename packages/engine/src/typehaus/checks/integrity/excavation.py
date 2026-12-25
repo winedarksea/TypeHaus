@@ -13,11 +13,11 @@ from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.model.excavation import Excavation
 from typehaus.model.structure import FootingBedding
+from typehaus.quantities import M_PER_FT as _FT
 from typehaus.resolve.excavation import top_of_cut
 
 _CHECK_ID = "integrity.excavation"
 _TOL_M = 1e-4
-_FT = 0.3048
 
 
 def _inch(length) -> str:

@@ -59,8 +59,8 @@ def test_the_rate_cut_is_taken(rows) -> None:
     """
     import tomllib
 
-    from typehaus.cli.price_file import load_prices, rebar_is_inclusive
-    from typehaus.cli.prices import rate_for
+    from typehaus.pricing.price_file import load_prices, rebar_is_inclusive
+    from typehaus.pricing.prices import rate_for
 
     note = (CATLIN / "notes" / "rebar_backout.md").read_text()
     assert "## 3. The rate cut — OPEN since 2026-10-11" in note

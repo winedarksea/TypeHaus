@@ -11,6 +11,8 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 
+from typehaus.resolve.geometry import polygon_area
+
 Point = tuple[float, float]
 
 
@@ -34,18 +36,12 @@ class Fillet:
         return self.radius_m < self.requested_m - 1e-9
 
 
-def signed_area(ring: tuple[Point, ...] | list[Point]) -> float:
-    """Shoelace area; positive for a counter-clockwise ring."""
-    return 0.5 * sum(x0 * y1 - x1 * y0 for (x0, y0), (x1, y1)
-                     in zip(ring, [*ring[1:], ring[0]], strict=True))
-
-
 def vertex_is_convex(ring, index: int) -> bool:
     """True when the ring turns the same way as its winding at ``index``."""
     prev, here, nxt = ring[index - 1], ring[index], ring[(index + 1) % len(ring)]
     cross = ((here[0] - prev[0]) * (nxt[1] - here[1])
              - (here[1] - prev[1]) * (nxt[0] - here[0]))
-    return cross * signed_area(ring) > 0.0
+    return cross * polygon_area(ring) > 0.0
 
 
 def _corner(ring, index: int):

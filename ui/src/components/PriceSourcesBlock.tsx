@@ -1,5 +1,5 @@
 // What the estimate's prices rest on: dollars by kind of source and by age. The engine
-// counts them (takeoff/price_provenance.py); this only prints.
+// counts them (pricing/price_provenance.py); this only prints.
 
 import type { EngineEstimate } from "../engine/EngineClient";
 import type { EnginePriceTally } from "../engine/priceSources";

@@ -32,6 +32,7 @@ from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.model.electrical import luminaire_types
 from typehaus.model.enums import DeviceKind, LuminaireForm, Occupancy
+from typehaus.quantities import M_PER_FT as _M_PER_FT
 from typehaus.resolve.overlay import intersection
 
 #: Default average-lux targets by room use (IES residential task ranges, rounded). A house
@@ -45,7 +46,6 @@ DEFAULT_TARGET_LUX: dict[Occupancy, float] = {
     Occupancy.MECHANICAL: 200.0,
     Occupancy.GARAGE: 200.0,
 }
-_M_PER_FT = 0.3048
 _OPEN_SHARE = 0.5
 _SF_PER_M2 = 10.7639
 

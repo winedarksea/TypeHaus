@@ -17,6 +17,7 @@ from typehaus.checks.code.residential._common import (
 )
 from typehaus.checks.placeable_bodies import placeable_bodies
 from typehaus.findings import Finding
+from typehaus.quantities import M_PER_IN as _IN
 from typehaus.quantities import inch
 from typehaus.resolve.attic_regions import attic_regions, region_area_at_height_m2
 from typehaus.resolve.model import ResolvedModel, ResolvedRoof
@@ -27,7 +28,6 @@ _MIN_HEIGHT = inch(30).meters  # R807.1 applicability, and the headroom above th
 _MIN_SHORT, _MIN_LONG = inch(22).meters, inch(30).meters  # R807.1 rough opening
 _MIN_BODY_M = inch(6).meters  # a fixture lower than this (a floor drain) holds no ladder off
 _OVERLAP_M2 = 1e-4
-_IN = 0.0254
 
 
 def trussed_attic_access(model: ResolvedModel, storey: str,

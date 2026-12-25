@@ -18,7 +18,7 @@ from __future__ import annotations
 
 from typehaus.model.fixture_class import HYDRANTS
 from typehaus.model.placeable_symbols.symbol_classes import fixture_class
-from typehaus.quantities import M_PER_IN
+from typehaus.quantities import FT_PER_M, M_PER_IN
 from typehaus.resolve.mep_fittings import (
     FAMILY_PIPE,
     MIN_FITTING_TURN_DEG,
@@ -34,8 +34,6 @@ from typehaus.takeoff.plumbing_calc import (
     required_supply_size_in,
 )
 
-_M_TO_FT = 3.280839895
-
 
 def riser_runs(model: ResolvedModel) -> list[dict[str, object]]:
     """Raw routed geometry per run — the reader projects it, never re-derives it."""
@@ -49,7 +47,7 @@ def riser_runs(model: ResolvedModel) -> list[dict[str, object]]:
         rows.append({
             "tag": run.tag, "uid": run.uid, "storey": run.storey, "system": run.system,
             "diameter_in": round(run.diameter_m / M_PER_IN, 2), "material": run.material,
-            "length_ft": round(run.length_m * _M_TO_FT, 1),
+            "length_ft": round(run.length_m * FT_PER_M, 1),
             "serves": list(run.serves),
             "wall_refs": [w for w in run.wall_refs if w is not None],
             "vertices": vertices,
@@ -179,9 +177,9 @@ def cast_in_list(model: ResolvedModel) -> list[dict[str, object]]:
     return [{
         "tag": s.tag, "uid": s.uid, "storey": s.storey, "host": s.host_slab,
         "host_category": s.host_category, "axis": s.axis, "purpose": s.purpose,
-        "x_ft": round(s.center[0] * _M_TO_FT, 2),
-        "y_ft": round(s.center[1] * _M_TO_FT, 2),
-        "center_z_ft": (round(s.center_z_m * _M_TO_FT, 2)
+        "x_ft": round(s.center[0] * FT_PER_M, 2),
+        "y_ft": round(s.center[1] * FT_PER_M, 2),
+        "center_z_ft": (round(s.center_z_m * FT_PER_M, 2)
                         if s.center_z_m is not None else None),
         "pipe_in": round(s.pipe_d_m / M_PER_IN, 2),
         "sleeve_in": round(s.sleeve_d_m / M_PER_IN, 2),
@@ -232,7 +230,7 @@ def pipe_takeoff_by_material(model: ResolvedModel) -> list[dict[str, object]]:
         entry["tags"].append(run.tag)
     return [{"system": system, "material": material, "finish": finish,
              "diameter_in": diameter, "runs": int(entry["runs"]),
-             "length_ft": round(float(entry["length_m"]) * _M_TO_FT, 1),
+             "length_ft": round(float(entry["length_m"]) * FT_PER_M, 1),
              "tags": sorted(entry["tags"])}
             for (system, material, finish, diameter), entry in sorted(groups.items())]
 

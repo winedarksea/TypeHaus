@@ -15,8 +15,7 @@ from typehaus.emit.draw._shared import to_in as _in
 from typehaus.emit.draw.annotation_requests import add_point_label
 from typehaus.emit.draw.lineweights import PROFILE
 from typehaus.emit.draw.scene import Polyline, SceneBuilder, Text
-from typehaus.emit.draw.typography import MIN_PT
-from typehaus.quantities import M_PER_IN
+from typehaus.emit.draw.typography import MIN_PT, feet_inches_whole
 
 LAYER = "E-GRND"
 #: Tag offsets tried outward from a point, in multiples of the point offset: a crowded
@@ -34,11 +33,6 @@ def _grounding(model):
     return g if g is not None and (g.electrodes or g.bonds) else None
 
 
-def _ft_in(metres: float) -> str:
-    inches = round(metres / M_PER_IN)
-    return f"{inches // 12}'-{inches % 12}\""
-
-
 def bond_label(bond) -> str:
     metal = "AL" if bond.material == "aluminum" else "CU"
     skin = "" if bond.bare else " INSUL"
@@ -48,11 +42,12 @@ def bond_label(bond) -> str:
 def electrode_label(el) -> str:
     base = el.tag.removeprefix("GE-")
     if el.kind == "concrete_encased":
-        bar = f"{_ft_in(el.length_m)} #{el.bar} BAR" if el.length_m else "NO QUALIFYING BAR"
+        bar = (f"{feet_inches_whole(el.length_m)} #{el.bar} BAR" if el.length_m
+               else "NO QUALIFYING BAR")
         return f"{base} {bar}"
     if el.use == "lps_terminal":
         return f"{base} LPS TERMINAL"
-    return f"{base} ROD" + (f" {_ft_in(el.length_m)}" if el.length_m else "")
+    return f"{base} ROD" + (f" {feet_inches_whole(el.length_m)}" if el.length_m else "")
 
 
 def rod_glyph(b: SceneBuilder, xy_m, *, layer: str = LAYER, lps: bool = False,

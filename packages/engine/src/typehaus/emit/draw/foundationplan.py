@@ -15,7 +15,7 @@ from shapely.geometry import LineString, Point, Polygon
 from typehaus.emit.draw._shared import PLAN_RESERVATION_SCALE
 from typehaus.emit.draw.foundation_cuts import emit_wall_cuts
 from typehaus.emit.draw.foundation_dimensions import foundation_tiers
-from typehaus.emit.draw.foundation_geometry import foundation_runs, polygons
+from typehaus.emit.draw.foundation_geometry import foundation_runs
 from typehaus.emit.draw.foundation_holds import cast_holds
 from typehaus.emit.draw.foundation_labels import (
     LANE_PT,
@@ -74,6 +74,7 @@ from typehaus.model.mep import Sump
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.ground_slabs import slabs_on_grade
 from typehaus.resolve.model import ResolvedModel
+from typehaus.resolve.overlay import polygons
 from typehaus.resolve.solid_categories import in_slab_family
 
 if TYPE_CHECKING:

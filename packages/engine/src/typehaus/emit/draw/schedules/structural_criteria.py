@@ -19,6 +19,7 @@ from typehaus.emit.draw.structural_common import (
     truss_snow,
 )
 from typehaus.emit.draw.structural_words import member_words
+from typehaus.emit.draw.typography import and_list
 from typehaus.emit.draw.view_titles import roof_name
 from typehaus.resolve.model import ResolvedModel, ResolvedRoof
 from typehaus.resolve.roof_snow import flat_roof_snow_psf, roof_snow_thermal_factor
@@ -55,7 +56,7 @@ def _temp_f(temperature: Any) -> float | None:
 
 def _names(model: ResolvedModel, roofs: list[ResolvedRoof]) -> str:
     words = [roof_name(model, r.tag).lower() for r in roofs]
-    return " and ".join([", ".join(words[:-1]), words[-1]] if len(words) > 1 else words)
+    return and_list(words)
 
 
 def design_criteria_table(model: ResolvedModel, profile: JurisdictionProfile | None,
@@ -144,13 +145,14 @@ def _drift_words(model: ResolvedModel, roof: ResolvedRoof, preferences: object) 
 
 def live_load_table(model: ResolvedModel) -> ScheduleTable:
     """The uniform loads the framing tables and calculations were read at."""
-    from typehaus.checks.structural.stair_stringers import _DEAD_PSF, _LIVE_PSF
     from typehaus.loads import (
         DECK_DEAD_LOAD_PSF,
         DECK_LIVE_LOAD_PSF,
         FLOOR_DEAD_LOAD_PSF,
         FLOOR_LIVE_LOAD_PSF,
     )
+    from typehaus.loads import STAIR_DEAD_LOAD_PSF as DEAD_PSF
+    from typehaus.loads import STAIR_LIVE_LOAD_PSF as LIVE_PSF
 
     rows = [("Floors, every room", f"{FLOOR_LIVE_LOAD_PSF:.0f} psf", _floor_dead(
         model, FLOOR_DEAD_LOAD_PSF))]
@@ -158,7 +160,7 @@ def live_load_table(model: ResolvedModel) -> ScheduleTable:
         rows.append(("Decks and balconies", f"{DECK_LIVE_LOAD_PSF:.0f} psf",
                      f"{DECK_DEAD_LOAD_PSF:.0f} psf"))
     if model.stairs:
-        rows.append(("Stairs", f"{_LIVE_PSF:.0f} psf", f"{_DEAD_PSF:.0f} psf"))
+        rows.append(("Stairs", f"{LIVE_PSF:.0f} psf", f"{DEAD_PSF:.0f} psf"))
     if model.plan.elements_of_kind("Railing"):
         rows.append(("Guards and handrails", f"{_GUARD_LB:.0f} lb at any point on top", "—"))
     return ScheduleTable("FLOOR, DECK AND STAIR LOADS, IRC TABLE R301.5",
@@ -193,8 +195,8 @@ def criteria_open_items(model: ResolvedModel, profile: JurisdictionProfile | Non
     unread = list(_UNREAD)
     if _freezing_index(site) is None:
         unread.insert(2, "air-freezing index")
-    items.append(OpenItem(f"IRC Table R301.2(1) also asks for {', '.join(unread[:-1])} and "
-                          f"{unread[-1]}. They are not stated in this set.",
+    items.append(OpenItem(f"IRC Table R301.2(1) also asks for {and_list(unread)}. "
+                          f"They are not stated in this set.",
                           "Designer and building department", key=SITE_TABLE))
     if model.roofs:
         items.append(OpenItem(

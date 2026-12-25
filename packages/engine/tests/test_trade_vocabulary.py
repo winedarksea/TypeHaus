@@ -113,7 +113,7 @@ def test_an_unknown_stated_trade_is_an_error() -> None:
 def test_no_catlin_row_in_a_fact_section_files_by_default_alone(catlin_model_ro, section) -> None:
     """The rule that classifies these sections must answer for every row the reference
     house produces; a row falling to the section default is a fact nobody read."""
-    from typehaus.cli.prices import ESTIMATE_PLANS
+    from typehaus.pricing.prices import ESTIMATE_PLANS
     from typehaus.takeoff.bom import bill_of_materials
     from typehaus.takeoff.cost_codes import _fact_code
 

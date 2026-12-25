@@ -160,10 +160,6 @@ def set_seal_block(block: SealBlock | None) -> Iterator[None]:
         _SEAL.reset(token)
 
 
-def seal_block() -> SealBlock | None:
-    return _SEAL.get()
-
-
 def seal_block_for(profile, house_dir) -> SealBlock:
     """The seal cell every S-sheet and the cover carry, for one set being written.
 

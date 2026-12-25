@@ -29,8 +29,8 @@ def _load_priced_model(
     directory: Path,
 ) -> tuple[Any, dict[str, Any], dict[str, Any] | None, Any]:
     """(model, bom, estimate|None, costs state) — the spine both commands share."""
-    from typehaus.cli.priced import priced_estimate
-    from typehaus.cli.prices import load_prices
+    from typehaus.pricing.priced import priced_estimate
+    from typehaus.pricing.prices import load_prices
     from typehaus.takeoff import bill_of_materials
     from typehaus.takeoff.costs import load_costs
 

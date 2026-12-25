@@ -17,17 +17,15 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from typehaus.preferences import Preferences
-from typehaus.quantities import M_PER_IN
+from typehaus.quantities import FT_PER_M, M_PER_IN, SF_PER_M2
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.room_lookup import axis_polygon
 from typehaus.takeoff.heat_pump_capacity import capacity_at
 from typehaus.takeoff.heating_verdict import zone_verdict
 
-_M_TO_FT = 3.280839895
 # Electric resistance heat converts at the physical constant — no efficiency term to apply.
 _W_TO_BTUH = 3.412141633
 #: Square feet per square metre. Room heat is reported to people who think in feet.
-_M2_TO_FT2 = 10.76391041671
 
 # The indoor halves of a split system: both pair back to a condenser and neither carries a
 # rating of its own that a zone should be sized against.
@@ -440,7 +438,7 @@ def room_heat_sources(model: ResolvedModel,
             continue
         # The floor cannot deliver more than the cable draws, and cannot deliver the
         # cable's whole draw over more floor than is actually heated. Both bounds bind.
-        delivered = Polygon(zone_geom.zone).area * _M2_TO_FT2 * element.delivered_btuh_per_ft2
+        delivered = Polygon(zone_geom.zone).area * SF_PER_M2 * element.delivered_btuh_per_ft2
         if element.watts is not None:
             delivered = min(delivered, element.watts * _W_TO_BTUH)
         radiant_output.setdefault(host, []).append((element.tag, delivered))
@@ -459,7 +457,7 @@ def room_heat_sources(model: ResolvedModel,
                   if tag not in radiant_tags]
         out.append(RoomHeat(
             room=room.tag, occupancy=room.occupancy, storey=room.storey,
-            area_ft2=room.area_m2 * _M2_TO_FT2,
+            area_ft2=room.area_m2 * SF_PER_M2,
             reached_by=tuple(sorted(reach.get(room.tag, ()))),
             zone_tag=zone.equipment_tag if zone is not None else None,
             zone_margin_btuh=zone.heating_margin_btuh if zone is not None else None,
@@ -623,7 +621,7 @@ def duct_schedule(model: ResolvedModel) -> list[dict[str, object]]:
             "tag": duct.tag, "uid": duct.uid, "storey": duct.storey,
             "system": duct.system, "routing": duct.routing,
             "terminal": duct.tag in registered,
-            "length_ft": round(duct.length_m * _M_TO_FT, 1),
+            "length_ft": round(duct.length_m * FT_PER_M, 1),
             "width_in": round(duct.width_m / M_PER_IN, 2),
             "depth_in": round(duct.depth_m / M_PER_IN, 2),
             "diameter_in": (round(duct.diameter_m / M_PER_IN, 2)

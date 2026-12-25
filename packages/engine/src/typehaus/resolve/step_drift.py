@@ -15,10 +15,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from typehaus.quantities import M_PER_FT
 from typehaus.resolve.geometry import wall_frame
 from typehaus.resolve.roof_snow import flat_roof_snow_psf, roof_snow_thermal_factor
 
-_FT = 0.3048
 _MIN_FETCH_FT = 25.0
 _WINDWARD = 0.75
 _EXEMPT = 0.2  # h_c / h_b under this: no drift
@@ -51,7 +51,7 @@ class StepDrift:
 
     def distance_ft(self, point) -> float:
         return ((point[0] - self.origin[0]) * self.normal[0]
-                + (point[1] - self.origin[1]) * self.normal[1]) / _FT
+                + (point[1] - self.origin[1]) * self.normal[1]) / M_PER_FT
 
     def surcharge_psf(self, point) -> float:
         """The surcharge over the balanced snow at a plan point (m)."""
@@ -136,11 +136,12 @@ def _drift(model, roof, walls, origin, normal, ground: float) -> StepDrift | Non
     balanced = flat_roof_snow_psf(ground, roof_snow_thermal_factor(model, roof))
     density = snow_density_pcf(ground)
     depth = balanced / density
-    clear = (min(_top(upper, p, normal) - p[2] for p in ends) / _FT) - depth
+    clear = (min(_top(upper, p, normal) - p[2] for p in ends) / M_PER_FT) - depth
     if clear <= 0.0 or clear / depth < _EXEMPT:
         return None
     u0, u1 = _span(upper.footprint, normal)
-    cases = [("leeward", (u1 - u0) / _FT, 1.0), ("windward", (hi - here) / _FT, _WINDWARD)]
+    cases = [("leeward", (u1 - u0) / M_PER_FT, 1.0),
+             ("windward", (hi - here) / M_PER_FT, _WINDWARD)]
     case, fetch, full = max(((name, fetch, share * drift_height_ft(fetch, ground))
                              for name, fetch, share in cases), key=lambda c: c[2])
     if full <= 0.0:

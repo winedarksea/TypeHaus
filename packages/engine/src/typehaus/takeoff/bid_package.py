@@ -305,7 +305,7 @@ def build_bid_packages(model: Any, bom: Mapping[str, Any], *,
         for row in estimate.get("sections", {}).get("allowances", {}).get("rows", []):
             by_trade.setdefault(str(row.get("trade") or "general"), {})
 
-    from typehaus.cli.prices import ESTIMATE_PLANS
+    from typehaus.pricing.prices import ESTIMATE_PLANS
 
     estimate_order = {plan[0]: i for i, plan in enumerate(ESTIMATE_PLANS)}
     named = detail_trades(model)

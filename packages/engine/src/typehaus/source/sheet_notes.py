@@ -38,7 +38,7 @@ every condition its pattern spawns, so a line true of one wall must not print on
 Anything under ``## Sheet notes`` that is not under a recognised ``###`` subheading is a
 **parse problem**, surfaced as a check finding. It is never silently swallowed.
 
-This module is pure: text in, records out, no file I/O — the ``takeoff/calc_package.py``
+This module is pure: text in, records out, no file I/O — the ``handover/calc_package.py``
 discipline. The caller reads the file.
 """
 
@@ -288,9 +288,8 @@ def _budget_problems(general: list[SheetNote], keyed: list[SheetNote],
 def legacy_notes(text: str) -> list[str]:
     """The unmigrated path: the whole body as bullets, sanitized and hard-wraps rejoined.
 
-    Same shape the old ``details._load_markdown_notes`` returned — a ``NOTES:`` header then
-    one string per bullet — but with markdown, paths, test ids and typographic characters
-    gone, and with a sentence the source wrapped at column 100 put back together.
+    A ``NOTES:`` header then one string per bullet, with markdown, paths, test ids and typographic
+    characters gone, and with a sentence the source wrapped at column 100 put back together.
     """
     body = _split_frontmatter(text.splitlines())
     out = ["NOTES:"]

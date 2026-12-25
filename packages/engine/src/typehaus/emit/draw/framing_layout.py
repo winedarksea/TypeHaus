@@ -25,7 +25,7 @@ from typehaus.emit.draw.print_report import report
 from typehaus.emit.draw.roof_framing_level import TRUSS, RoofFrame, roof_framing_spec
 from typehaus.emit.draw.scene import ArchDimension, Hatch, NamedPoint, Polyline, SceneBuilder, Text
 from typehaus.emit.draw.structural_dimensions import LAYOUT_LAYER, chain_name, core_words, crosses
-from typehaus.emit.draw.typography import DIM_STRING_PT, made_ft_in_m, model_in_per_pt
+from typehaus.emit.draw.typography import DIM_STRING_PT, and_list, made_ft_in_m, model_in_per_pt
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.framing.tables import DEFAULT_SPACING
 from typehaus.resolve.model import ResolvedModel, ResolvedWall
@@ -413,10 +413,6 @@ def _from_face(model: ResolvedModel, stations: Sequence[float], axis: int, face:
                                 [s for s in stations if s >= face])):
         if some:
             some = sorted(some, key=lambda s: abs(s - face))
-            parts.append(f"{_and([made_ft_in_m(abs(s - face)) for s in some])} {ways[way]}")
+            parts.append(f"{and_list([made_ft_in_m(abs(s - face)) for s in some])} {ways[way]}")
     wall = ways[0 if side < 0 else 1]
     return f"{' and '.join(parts)} of the outside of the {wall} wall's {core.lower()}"
-
-
-def _and(words: Sequence[str]) -> str:
-    return " and ".join(filter(None, (", ".join(words[:-1]), words[-1])))

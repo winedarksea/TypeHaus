@@ -20,10 +20,8 @@ from typehaus.resolve.boot_solids import COLLAR_LENGTH_M, boot_mesh
 from typehaus.resolve.connector_geometry.mesh import combine_meshes, plate_mesh, transform_mesh
 from typehaus.resolve.duct_mesh import (  # noqa: F401 - re-exported for older callers
     Section,
-    _add,
     _box,
     _ring,
-    _unit,
     loft,
     parse_section,
     prism,
@@ -34,6 +32,7 @@ from typehaus.resolve.model_ducts import ResolvedDuctPart, ResolvedDuctSupport
 from typehaus.resolve.sweep import leg_frame
 from typehaus.resolve.takeoff_solids import run_at as _run_at
 from typehaus.resolve.takeoff_solids import takeoff_mesh
+from typehaus.vec import add3, direction3
 
 MIN_DROP_M = 0.5 * M_PER_IN
 STRAP_WIDTH_M, STRAP_THICKNESS_M = 1.0 * M_PER_IN, M_PER_IN / 32.0
@@ -119,7 +118,7 @@ def _turned_reducer(model: ResolvedModel, part: ResolvedDuctPart, big: Section,
 
 def _part_mesh(model: ResolvedModel, part: ResolvedDuctPart,
                siblings: list[ResolvedDuctPart]) -> GMesh | None:
-    axis = _unit(part.axis)
+    axis = direction3(part.axis)
     size, branch = parse_section(part.size), parse_section(part.branch)
     if axis is None or size is None:
         return None
@@ -144,31 +143,31 @@ def _part_mesh(model: ResolvedModel, part: ResolvedDuctPart,
                 gap = sum((away[i] - near[i]) * axis[i] for i in range(3))
                 if gap > 0.25 * M_PER_IN:  # the runs stop short: the reducer fills the gap
                     return loft(near, axis, *ends, gap, far=away)
-                return loft(near, axis, *ends, length, far=_add(away, axis, length))
+                return loft(near, axis, *ends, length, far=add3(away, axis, length))
         return loft(part.point, axis, *ends, length)
     if part.kind in ("collar_damper", "damper"):
         # A collar starts at its plenum; an in-line body is centred on its station.
         body = COLLAR_LENGTH_M if part.kind == "collar_damper" else (
             part.length_m or size.larger)
-        start = part.point if part.kind == "collar_damper" else _add(part.point, axis,
+        start = part.point if part.kind == "collar_damper" else add3(part.point, axis,
                                                                       -body / 2.0)
         collar = loft(start, axis, size, size, body)
         right, up = leg_frame(axis)
-        mid = _add(start, axis, body / 2.0)
+        mid = add3(start, axis, body / 2.0)
         out = size.width / 2.0 + HANDLE_STANDOFF_M + HANDLE_M[2] / 2.0
         along, around, thick = HANDLE_M
-        return combine_meshes(collar, _box(_add(mid, right, out), (axis, up, right),
+        return combine_meshes(collar, _box(add3(mid, right, out), (axis, up, right),
                                            (along, around, thick)))
     if part.kind == "boot":
         return boot_mesh(model, part, size, branch)
     if part.kind == "cap":  # a lid over the end, its axis pointing into the run
-        return loft(_add(part.point, axis, -CAP_LENGTH_M / 2.0), axis, size, size,
+        return loft(add3(part.point, axis, -CAP_LENGTH_M / 2.0), axis, size, size,
                     CAP_LENGTH_M)
     # flex / connector: a sleeve of the run's section, clear of a transition at the same port
     behind = sum(_transition_length(s) for s in siblings
                  if s.kind == "transition" and s.run_tag == part.run_tag
                  and s.port == part.port and s.point == part.point)
-    return loft(_add(part.point, axis, behind), axis, size, size,
+    return loft(add3(part.point, axis, behind), axis, size, size,
                 part.length_m or size.larger)
 
 
@@ -176,7 +175,7 @@ def _support_mesh(model: ResolvedModel, hanger: ResolvedDuctSupport) -> GMesh | 
     duct, direction = _run_at(model, hanger.run_tag, hanger.point)
     if duct is None:
         return None
-    flat = _unit((direction[0], direction[1], 0.0)) if direction else None
+    flat = direction3((direction[0], direction[1], 0.0)) if direction else None
     run = flat or (1.0, 0.0, 0.0)
     across = (run[1], -run[0], 0.0)
     half_w, half_d = duct.width_m / 2.0, duct.depth_m / 2.0
@@ -202,7 +201,7 @@ def _support_mesh(model: ResolvedModel, hanger: ResolvedDuctSupport) -> GMesh | 
         u = tuple((a, half_d if z == top else z) for a, z in u)
     plate = plate_mesh(tuple((a / M_PER_IN, 0.0, z / M_PER_IN) for a, z in u),
                        (0.0, width / M_PER_IN, 0.0))
-    shifted = transform_mesh(plate, origin_m=_add(hanger.point, run, -width / 2.0),
+    shifted = transform_mesh(plate, origin_m=add3(hanger.point, run, -width / 2.0),
                              x_axis=across, y_axis=run, z_axis=(0.0, 0.0, 1.0))
     if not hanger.sleeper_m:
         return shifted
@@ -212,7 +211,7 @@ def _support_mesh(model: ResolvedModel, hanger: ResolvedDuctSupport) -> GMesh | 
         (-half_w, z0), (half_w, z0), (half_w, z0 + hanger.sleeper_m),
         (-half_w, z0 + hanger.sleeper_m))), (0.0, SLEEPER_LENGTH_M / M_PER_IN, 0.0))
     return combine_meshes(shifted, transform_mesh(
-        block, origin_m=_add(hanger.point, run, -SLEEPER_LENGTH_M / 2.0),
+        block, origin_m=add3(hanger.point, run, -SLEEPER_LENGTH_M / 2.0),
         x_axis=across, y_axis=run, z_axis=(0.0, 0.0, 1.0)))
 
 

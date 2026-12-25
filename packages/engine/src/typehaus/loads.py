@@ -47,6 +47,10 @@ FLOOR_LIVE_LOAD_PSF = 40.0
 FLOOR_DEAD_LOAD_PSF = 10.0
 FLOOR_TOTAL_LOAD_PSF = FLOOR_LIVE_LOAD_PSF + FLOOR_DEAD_LOAD_PSF
 
+#: IRC Table R301.5 stairs; dead = 1 1/2" oak treads, the carriage and a gypsum soffit.
+STAIR_LIVE_LOAD_PSF = 40.0
+STAIR_DEAD_LOAD_PSF = 12.0
+
 #: What a header past IRC R602.7's table is compared against when the check cannot tell
 #: whether it carries roof or floor: the LARGER of the two, which is the safe direction.
 WIDE_HEADER_LOAD_PSF = max(ROOF_TOTAL_LOAD_PSF, FLOOR_TOTAL_LOAD_PSF)

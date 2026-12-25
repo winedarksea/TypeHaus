@@ -18,13 +18,11 @@ import math
 from shapely.geometry import Polygon
 
 from typehaus.model.spatial import Stair
+from typehaus.quantities import FT_PER_M, SF_PER_M2
 from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.model import ResolvedModel, ResolvedStair
 from typehaus.resolve.room_lookup import axis_polygon, axis_ring
 from typehaus.takeoff.labels import _fraction_in
-
-_M_TO_FT = 3.280839895
-_M2_TO_FT2 = 10.7639104
 
 # The walking surfaces a stair buys as finish goods, and what each is ordered as.
 _TREAD_CATEGORIES = ("tread", "winder")
@@ -208,18 +206,18 @@ def stair_finish_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
             "has_nosing": stair.nosing_depth_m > 0.0,
             "treads": len(treads),
             "tread_run_in": round(stair.tread_depth_m / 0.0254, 2),
-            "tread_lf": round(tread_lf * _M_TO_FT, 1),
+            "tread_lf": round(tread_lf * FT_PER_M, 1),
             "tread_material": getattr(authored, "tread_material", None)
                               or getattr(authored, "material", None),
-            "tread_area_sqft": round(tread_area * _M2_TO_FT2, 1),
-            "widest_tread_ft": round(widest * _M_TO_FT, 2),
+            "tread_area_sqft": round(tread_area * SF_PER_M2, 1),
+            "widest_tread_ft": round(widest * FT_PER_M, 2),
             "risers": len(risers),
             "riser_height_in": round(stair.riser_height_m / 0.0254, 2),
-            "riser_lf": round(sum(m.length_m for m in risers) * _M_TO_FT, 1),
+            "riser_lf": round(sum(m.length_m for m in risers) * FT_PER_M, 1),
             "landing_decks": len(landings),
-            "landing_area_sqft": round(landing_area * _M2_TO_FT2, 1),
+            "landing_area_sqft": round(landing_area * SF_PER_M2, 1),
             # Nosings on landing and floor edges (R311.7.5.3): the resolved lips' run.
             "lip_lf": round(sum(_lip_length_m(p) for p in stair.finish_parts
-                                if p.role == "landing-nosing") * _M_TO_FT, 1),
+                                if p.role == "landing-nosing") * FT_PER_M, 1),
         })
     return rows

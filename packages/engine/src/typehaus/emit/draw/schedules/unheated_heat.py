@@ -10,7 +10,7 @@ from typehaus.emit.draw.plan_labels import room_name
 from typehaus.emit.draw.schedules.energy_items import UNHEATED
 from typehaus.emit.draw.view_titles import sentence
 from typehaus.model.enums import LayerFunction
-from typehaus.resolve.conditioned_area import SF_PER_M2
+from typehaus.quantities import SF_PER_M2
 from typehaus.resolve.model import ResolvedModel
 
 _BTUH_PER_SF, _W_PER_BTUH = 3.4, 1.0 / 3.412142

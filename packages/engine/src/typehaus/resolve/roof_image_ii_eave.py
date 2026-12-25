@@ -29,7 +29,7 @@ from typehaus.model.enums import LayerFunction
 from typehaus.quantities import M_PER_IN, inch
 from typehaus.resolve.metal_skin_profiles import SHEET_24_GA_M, _inset_section
 from typehaus.resolve.roof_edge_geometry import EdgeRun, mating_faces, roof_slope
-from typehaus.resolve.roof_layer_setbacks import above_structure_layers
+from typehaus.resolve.roof_layer_setbacks import roof_stack
 from typehaus.resolve.roof_vent_paths import roofing_standard
 
 #: Clearance between stacked sheets, so no two share a face (and the viewer never z-fights).
@@ -253,8 +253,7 @@ def eave_stack(model, roof) -> EaveStack | None:
 
     if not image_ii_covering(model, roof):
         return None
-    assembly = model.plan.library.resolve_assembly(roof.assembly) if roof.assembly else None
-    layers = above_structure_layers(assembly)
+    layers = roof_stack(model, roof).layers
     membranes = [layer for layer in layers if layer.function is LayerFunction.MEMBRANE]
     strip = membranes[-1] if membranes else None
     return EaveStack(
@@ -301,8 +300,7 @@ def eave_deck_bearing(model, roof, run: EdgeRun) -> EaveBearing | None:
     stack = eave_stack(model, roof)
     if stack is None:
         return None
-    assembly = model.plan.library.resolve_assembly(roof.assembly) if roof.assembly else None
-    layers = above_structure_layers(assembly)
+    layers = roof_stack(model, roof).layers
     deck = next((layer for layer in layers if layer.function is LayerFunction.SHEATHING), None)
     deck_t = deck.thickness.meters if deck else 0.0
     section = stack.eave_section()
@@ -375,8 +373,7 @@ def _deck_corner(model, roof, run: EdgeRun, stack: EaveStack) -> tuple[float, fl
     from typehaus.resolve.roof_drip_edge import deck_edge_m
     from typehaus.resolve.roof_geometry import roof_plane_z, roof_slope_coordinate
 
-    assembly = model.plan.library.resolve_assembly(roof.assembly) if roof.assembly else None
-    layers = above_structure_layers(assembly)
+    layers = roof_stack(model, roof).layers
     under_w = 0.0
     for layer in layers:
         if layer.function is LayerFunction.SHEATHING:

@@ -12,10 +12,10 @@ from typehaus.checks.code.residential._common import _fail, _na, _pass, _unknown
 from typehaus.checks.code.residential.egress_openings import escape_openings
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result
+from typehaus.quantities import M_PER_IN as _IN
 from typehaus.quantities import inch
 
 _SF = 0.3048 ** 2
-_IN = 0.0254
 _MIN_AREA_SF = 9.0
 _MIN_DIMENSION_M = inch(36).meters
 _LADDER_DEPTH_M = inch(44).meters

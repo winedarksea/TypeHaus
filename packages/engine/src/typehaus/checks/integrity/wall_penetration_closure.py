@@ -25,6 +25,7 @@ from typehaus.checks._authoring import failed, not_applicable, passed, unknown
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.quantities import M_PER_IN
+from typehaus.resolve.geometry import station_of
 
 _CID = "integrity.wall_penetration_closure"
 _TOL_M = 1e-3
@@ -157,7 +158,7 @@ def _boot_block_findings(model: Any, block: Any, pen: Any, flats: _FlatCache,
 
 
 def _closure_half_width(model: Any, pen: Any) -> float | None:
-    from typehaus.resolve.mount_blocks import penetration_standard, station_of
+    from typehaus.resolve.mount_blocks import penetration_standard
 
     if pen.closure in ("boot", "strut_boot") and pen.boot_base_m:
         return pen.boot_base_m[0] / 2
@@ -175,7 +176,6 @@ def _closure_half_width(model: Any, pen: Any) -> float | None:
 
 def _girt_hit(wall: Any, station: float, z: float, r: float) -> str | None:
     from typehaus.resolve.framing.furring import STRAPPING_CATEGORY
-    from typehaus.resolve.mount_blocks import station_of
 
     for m in wall.members:
         if m.category != STRAPPING_CATEGORY:

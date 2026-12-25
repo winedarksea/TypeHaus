@@ -11,8 +11,7 @@ import math
 from typing import Any
 
 from typehaus.model.structure import Post
-
-_FT = 0.3048
+from typehaus.quantities import M_PER_FT
 
 
 def column_trim_takeoff(model: Any) -> list[dict[str, Any]]:
@@ -42,6 +41,6 @@ def column_trim_takeoff(model: Any) -> list[dict[str, Any]]:
         per = row.pop("per_piece_m")
         length = row.pop("length_m")
         row["count"] = math.ceil(length / per - 1e-9) if per else 0
-        row["length_ft"] = round(length / _FT, 2)
+        row["length_ft"] = round(length / M_PER_FT, 2)
         out.append({**row, "tags": sorted(row["tags"])})
     return out

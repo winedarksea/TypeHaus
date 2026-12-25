@@ -10,10 +10,10 @@ from typehaus.checks._authoring import failed, not_applicable, passed, unknown
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.model.enums import DoorOperation
+from typehaus.quantities import M_PER_IN as _IN
 from typehaus.resolve.geometry_bypass_doors import sliding_door_dimensions
 
 _CID = "integrity.bypass_door_fit"
-_IN = 0.0254
 _TOL_M = 1e-5
 
 

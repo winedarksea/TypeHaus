@@ -27,15 +27,11 @@ compare a house against itself.
 
 from __future__ import annotations
 
+import tomllib
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING
-
-try:  # tomllib is stdlib on 3.11+; the engine still supports 3.9
-    import tomllib
-except ModuleNotFoundError:  # pragma: no cover - exercised on <3.11 only
-    import tomli as tomllib  # type: ignore[no-redef]
 
 from typehaus.findings import HouseInputError
 from typehaus.quantities import inch

@@ -119,8 +119,7 @@ def _house_part(footprint, garages):
 
 def _on_the_lawn(model: ResolvedModel) -> int:
     """How many downspout drains, their pieces joined, end at nothing that takes their water."""
-    from typehaus.emit.draw.floor_sheet.canvas import polygons
-    from typehaus.resolve.overlay import union_all
+    from typehaus.resolve.overlay import polygons, union_all
 
     shapes = [(s.category, Polygon(s.outline)) for s in model.solids if len(s.outline) >= 3]
     takes = [shape for category, shape in shapes if category in _RECEIVERS]

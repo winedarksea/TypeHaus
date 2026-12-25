@@ -340,7 +340,7 @@ def test_an_unresolvable_paneling_material_reports_unknown(catlin_model) -> None
 
 def test_suite_purchased_paneling_and_trim_are_separately_priced(bom):
 
-    from typehaus.cli.prices import estimate_costs, load_prices
+    from typehaus.pricing.prices import estimate_costs, load_prices
 
     sheets = [r for r in bom["wood_surfaces"] if r["material"] == "mdf-panel-painted"]
     assert len(sheets) == 1

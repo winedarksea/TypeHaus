@@ -14,7 +14,7 @@ A pour that authors no reinforcement contributes nothing, and that is a *hole* r
 zero: ``checks/structural`` reports it.
 
 **Lengths carry their laps and hooks now**, so ``[waste]`` must not add them again —
-``cli/price_file.WASTE_IN_QUANTITY`` refuses a ``reinforcement`` waste factor. Chairs,
+``pricing/price_file.WASTE_IN_QUANTITY`` refuses a ``reinforcement`` waste factor. Chairs,
 bolsters and tie wire still ride inside the $/lb rate.
 """
 
@@ -23,8 +23,7 @@ from __future__ import annotations
 from typing import Any
 
 from typehaus.model.rebar import BARS
-
-_M_TO_FT = 1.0 / 0.3048
+from typehaus.quantities import FT_PER_M
 
 
 def reinforcement_takeoff(model: Any) -> list[dict[str, object]]:
@@ -82,10 +81,10 @@ def reinforcement_by_host(model: Any) -> list[dict[str, object]]:
 
 
 def _accumulate(row: dict[str, Any], bar: Any) -> None:
-    row["length_ft"] += bar.cut_length_m * _M_TO_FT
-    row["placed_length_ft"] += bar.placed_length_m * _M_TO_FT
-    row["lap_length_ft"] += bar.lap_length_m * _M_TO_FT
-    row["hook_length_ft"] += bar.hook_length_m * _M_TO_FT
+    row["length_ft"] += bar.cut_length_m * FT_PER_M
+    row["placed_length_ft"] += bar.placed_length_m * FT_PER_M
+    row["lap_length_ft"] += bar.lap_length_m * FT_PER_M
+    row["hook_length_ft"] += bar.hook_length_m * FT_PER_M
     row["pieces"] += 1
 
 

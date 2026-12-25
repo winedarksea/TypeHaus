@@ -1,6 +1,6 @@
 """What an estimate's prices rest on: dollars by kind and age, and the rows to look at.
 
-Reads the ``sources`` each priced row carries (``cli/price_sheets.py``). Dollars cover the
+Reads the ``sources`` each priced row carries (``pricing/price_sheets.py``). Dollars cover the
 construction total only, so the shares add up to the number printed above them.
 """
 
@@ -11,7 +11,7 @@ from datetime import date as Date
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
-    from typehaus.cli.price_sheets import PriceBook
+    from typehaus.pricing.price_sheets import PriceBook
 
 #: A ``prices.toml`` row says nothing about where it came from.
 UNSOURCED = "unsourced"

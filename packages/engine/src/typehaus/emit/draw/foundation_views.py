@@ -10,11 +10,8 @@ from dataclasses import dataclass
 
 from shapely.geometry import LineString, Polygon, box
 
-from typehaus.emit.draw.foundation_geometry import concrete_polygon, structures
-from typehaus.emit.draw.foundation_marks import (
-    bearing_solids,
-    foundation_walls,
-)
+from typehaus.emit.draw.foundation_geometry import structures
+from typehaus.emit.draw.foundation_marks import bearing_solids
 from typehaus.emit.draw.key_plan import (
     KeyPart,
     KeyPlan,
@@ -37,6 +34,7 @@ from typehaus.emit.draw.scene import (
 from typehaus.emit.draw.sheet_geometry import viewport_box
 from typehaus.emit.draw.view_index import view_index
 from typehaus.quantities import M_PER_IN
+from typehaus.resolve.foundation_walls import concrete_polygon, foundation_walls
 from typehaus.resolve.ground_slabs import slabs_on_grade
 from typehaus.resolve.model import ResolvedModel
 

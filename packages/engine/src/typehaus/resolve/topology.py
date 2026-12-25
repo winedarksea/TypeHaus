@@ -19,7 +19,7 @@ from typehaus.findings import Finding, Result, Severity
 from typehaus.model.enums import LayerFunction
 from typehaus.model.plan import PlanModel
 from typehaus.resolve.coatings import coating_tags, restore_coatings, strip_coatings
-from typehaus.resolve.geometry import length, polygon_area, rect_between, sub, unit
+from typehaus.resolve.geometry import cross, dot, length, polygon_area, rect_between, sub, unit
 from typehaus.resolve.layer_bands import (
     band_datums,
     band_ends_on_wall,
@@ -372,16 +372,8 @@ def _wall_total_thickness(plan: PlanModel, wall) -> float:
                in _added_thicknesses(stack, coating_tags(plan.library)))
 
 
-def _cross(a: tuple[float, float], b: tuple[float, float]) -> float:
-    return a[0] * b[1] - a[1] * b[0]
-
-
-def _dot(a: tuple[float, float], b: tuple[float, float]) -> float:
-    return a[0] * b[0] + a[1] * b[1]
-
-
 def _opposite(a: tuple[float, float], b: tuple[float, float]) -> bool:
-    return abs(_cross(a, b)) <= _COLLINEAR_CROSS_TOLERANCE and _dot(a, b) < 0.0
+    return abs(cross(a, b)) <= _COLLINEAR_CROSS_TOLERANCE and dot(a, b) < 0.0
 
 
 def _through_pair(incidents: list[JunctionIncident],

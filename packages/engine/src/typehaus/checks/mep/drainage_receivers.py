@@ -10,11 +10,6 @@ from typehaus.checks.registry import CheckContext
 from typehaus.model.mep import Sump
 from typehaus.model.structure import Drywell, FrenchDrain
 
-
-def _elements(ctx: CheckContext):
-    for storey in ctx.model.plan.storeys:
-        yield from ctx.model.plan.storey_elements(storey.tag)
-
 #: How far above a receiver's own inlet a discharging invert may sit and still be read as
 #: arriving in it. Two inches — a pipe let into the top course of stone, and a survey
 #: tolerance. Anything more and the run ends in undisturbed ground: catlin's field lateral
@@ -46,7 +41,7 @@ def receiver_footprints(ctx: CheckContext) -> dict[str, tuple[object, float, flo
     """
     from shapely.geometry import Polygon
 
-    wanted = {e.tag for e in _elements(ctx) if isinstance(e, (Drywell, Sump))}
+    wanted = {e.tag for e in ctx.model.plan.all_elements() if isinstance(e, (Drywell, Sump))}
     out: dict[str, tuple[object, float, float]] = {}
     for solid in ctx.model.solids:
         if solid.tag in wanted and solid.tag not in out and len(solid.outline) >= 3:
@@ -123,7 +118,7 @@ def lead_serves(ctx: CheckContext, body: frozenset, target: str, footprint,
     """A run (other than ``via``) picks up from this body and ends in ``target``."""
     from shapely.geometry import Point as ShapelyPoint
 
-    for lead in _elements(ctx):
+    for lead in ctx.model.plan.all_elements():
         if not isinstance(lead, FrenchDrain) or (via is not None and lead.tag == via.tag):
             continue
         if lead.discharge_ref != target or not run_starts_in(lead, ctx, body):
@@ -145,7 +140,7 @@ def area_drain_arrivals(ctx: CheckContext, network) -> tuple[int, list]:
     from typehaus.resolve.drainage_network import EdgeKind
 
     cid = "drainage.outfall_connection"
-    drains = {e.tag: e for e in _elements(ctx) if isinstance(e, AreaDrain)}
+    drains = {e.tag: e for e in ctx.model.plan.all_elements() if isinstance(e, AreaDrain)}
     footprints = receiver_footprints(ctx)
     out = []
     for edge in network.edges:

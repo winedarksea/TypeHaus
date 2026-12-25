@@ -1,6 +1,6 @@
 """Design-criteria blocks for gravity loads, seismic and the deck snow basis.
 
-Split out of :mod:`typehaus.takeoff.calc_criteria` (500-line ceiling). The numbers are read off
+Split out of :mod:`typehaus.handover.calc_criteria` (500-line ceiling). The numbers are read off
 the inputs the calculations consumed; only the clause each is cited from is written here, and a
 place's own rule comes from its profile.
 """
@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING, Any
 from typehaus.emit.md_writer import table
 
 if TYPE_CHECKING:  # pragma: no cover — typing only
-    from typehaus.takeoff.calc_package import PackageInputs
+    from typehaus.handover.calc_package import PackageInputs
 
 
 def input_name(name: str) -> str:

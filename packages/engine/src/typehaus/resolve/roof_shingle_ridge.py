@@ -15,14 +15,13 @@ from dataclasses import dataclass
 
 from shapely.geometry import Point, Polygon
 
-from typehaus.model.enums import LayerFunction
 from typehaus.model.spatial import Roof
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.framing.profiles import panel_profile
 from typehaus.resolve.model import FramedMember, ResolvedModel, ResolvedRoof
 from typehaus.resolve.roof_edge_geometry import RidgeRun, roof_ridge_run, roof_slope
 from typehaus.resolve.roof_geometry import roof_bearing_footprint, roof_height_at
-from typehaus.resolve.roof_layer_setbacks import above_structure_layers
+from typehaus.resolve.roof_layer_setbacks import roof_stack
 from typehaus.resolve.roof_vent_paths import roofing_standard
 
 VENT_CONNECTION = "ridge:vent-body"
@@ -45,14 +44,6 @@ class RidgeLayout:
     undimensioned: bool = False
 
 
-def _cladding_material(model: ResolvedModel, roof: ResolvedRoof):
-    assembly = model.plan.library.resolve_assembly(roof.assembly) if roof.assembly else None
-    layers = above_structure_layers(assembly)
-    layer = next((lay for lay in reversed(layers) if lay.function is LayerFunction.CLADDING), None)
-    material = model.plan.library.material(layer.material_ref) if layer is not None else None
-    return layers, (material if getattr(material, "shingle", None) else None)
-
-
 def _dies_into_roof(model: ResolvedModel, roof: ResolvedRoof, point) -> bool:
     return any(Point(point).distance(Polygon(other.footprint)) <= _EPS_M
                and abs(roof_height_at(other, point) - roof.ridge_z_m) <= _LEVEL_M
@@ -72,7 +63,7 @@ def _end_wall_insets(model, roof, ridge, length: float) -> tuple[float, float]:
 def shingle_ridge_layout(model: ResolvedModel, roof: ResolvedRoof) -> RidgeLayout | None:
     """The ridge's slot and vent stations, or None where the roof is not a shingle gable."""
     ridge = roof_ridge_run(roof)
-    if ridge is None or _cladding_material(model, roof)[1] is None:
+    if ridge is None or not getattr(roof_stack(model, roof).material, "shingle", None):
         return None
     standard = roofing_standard(model.plan)
     if standard is None:
@@ -149,7 +140,7 @@ def shingle_ridge_members(model: ResolvedModel, roof: ResolvedRoof,
                                 and standard.ridge_cap_exposure
                                 and standard.ridge_cap_ply_thickness):
         return ()
-    layers, _ = _cladding_material(model, roof)
+    layers = roof_stack(model, roof).layers
     slope = abs(roof_slope(roof))
     factor = math.hypot(1.0, slope)
     z0 = layout.ridge.z_m + sum(lay.thickness.meters for lay in layers) * factor

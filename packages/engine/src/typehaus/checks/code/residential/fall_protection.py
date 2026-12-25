@@ -76,7 +76,8 @@ def stairwell_guard(ctx: CheckContext) -> list[Finding]:
 
     from typehaus.model.floors import FloorOpening, FloorOpeningPurpose, FloorSystem
     from typehaus.resolve.floor_opening_pockets import pocket_closure_intervals
-    from typehaus.resolve.floor_openings import _rectangular_opening_box, _subtract_interval
+    from typehaus.resolve.floor_openings import _rectangular_opening_box
+    from typehaus.resolve.intervals import cut
 
     cid, code = "code.R312_1_guard", "R312.1"
     openings_by_tag = {e.tag: e for e in ctx.plan.all_elements()
@@ -131,10 +132,10 @@ def stairwell_guard(ctx: CheckContext) -> list[Finding]:
             # resolves into it.
             for start, end, tag in pocket_closure_intervals(
                     ctx.model, opening.tag, name, abs(along1 - along0)):
-                runs = _subtract_interval(runs, start, end)
+                runs = cut(runs, start, end)
                 used.add(tag)
             for start, end in carried_intervals(inner, well, p0, p1):
-                runs = _subtract_interval(runs, start, end)
+                runs = cut(runs, start, end)
             short_guards.extend(short)
             guarding_tags |= used
             # Stations are metres from ``p0``; the edges are authored low-to-high along
@@ -451,7 +452,7 @@ def guard_opening_limit(ctx: CheckContext) -> list[Finding]:
 
 
 def _grade_guard(ctx: CheckContext, guard, cid: str, code: str) -> Finding:
-    drawn = _largest_drawn_opening_m(ctx, guard)
+    drawn = largest_drawn_opening_m(ctx, guard)
     if guard.infill is None:
         return _unknown(cid, f"{guard.tag} states no infill, so the 4\" sphere test "
                         "has nothing to measure", (guard.tag,), code)
@@ -516,7 +517,7 @@ def _largest_screen_opening_m(ctx: CheckContext, guard) -> float | None:
     return max(max(gaps), 0.0)
 
 
-def _largest_drawn_opening_m(ctx: CheckContext, guard) -> float | None:
+def largest_drawn_opening_m(ctx: CheckContext, guard) -> float | None:
     """The widest clear gap between adjacent infill solids, over every bay of the guard.
 
     Measured in two directions because the two styles open in different ones: pickets leave

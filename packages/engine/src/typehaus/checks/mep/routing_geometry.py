@@ -14,8 +14,9 @@ from __future__ import annotations
 from typing import Any
 
 from typehaus.checks.registry import CheckContext
+from typehaus.quantities import M_PER_FT
 
-M_TO_FT = 3.280839895013123
+M_TO_FT = 1 / M_PER_FT
 
 
 def wall_cover(ctx: CheckContext, storeys: set[str]) -> Any:

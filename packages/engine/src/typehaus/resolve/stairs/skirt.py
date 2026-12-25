@@ -21,6 +21,7 @@ from typehaus.findings import element_error as _error
 from typehaus.model.spatial import Stair
 from typehaus.resolve.framing.footprint import member_footprint
 from typehaus.resolve.framing.profiles import cross_section
+from typehaus.resolve.intervals import merge, subtract
 from typehaus.resolve.model import FramedMember, ResolvedModel
 from typehaus.resolve.overlay import difference, intersection
 from typehaus.resolve.stairs.common import _ascent, _framing, _well_partition_m
@@ -134,7 +135,8 @@ def skirted_edges(model: ResolvedModel, stair: Stair,
             walls = _wall_intervals(model, stair.from_storey, probe)
             partition = _partition_intervals(members, probe, partition_m)
             run = functools.partial(_shared, (first, head))
-            best = max(_merge([iv[:2] for iv in walls + partition]), key=run, default=None)
+            best = max(merge((iv[:2] for iv in walls + partition), _MERGE_GAP_M),
+                       key=run, default=None)
             if best is None or run(best) < _MIN_BACKED_FRACTION * (head - first):
                 continue
             # The board is scribed to the finish face backing most of the flight: an
@@ -142,9 +144,10 @@ def skirted_edges(model: ResolvedModel, stair: Stair,
             within = [iv for iv in walls or partition if best[0] <= iv[0] and iv[1] <= best[1]]
             face = max(within or partition, key=run)[2]
             out.append(replace(probe, treads=tuple(t.child_key for t in treads),
-                               backing=best, face=face, above_arrival=tuple(_merge(
-                                   iv[:2] for iv in
-                                   _wall_intervals(model, stair.to_storey, probe)))))
+                               backing=best, face=face, above_arrival=tuple(merge(
+                                   (iv[:2] for iv in
+                                    _wall_intervals(model, stair.to_storey, probe)),
+                                   _MERGE_GAP_M))))
     return out
 
 
@@ -203,17 +206,6 @@ def _opening_interval(outline, edge: SkirtedEdge) -> tuple[float, float] | None:
                 and abs(a[cross] - edge.edge) <= _FACE_ON_EDGE_M):
             return tuple(sorted((edge.along(a), edge.along(b))))
     return None
-
-
-def _merge(intervals):
-    """Overlapping ``(lo, hi)`` intervals joined."""
-    out: list[tuple[float, float]] = []
-    for lo, hi in sorted(intervals):
-        if out and lo <= out[-1][1] + _MERGE_GAP_M:
-            out[-1] = (out[-1][0], max(out[-1][1], hi))
-        else:
-            out.append((lo, hi))
-    return out
 
 
 def inset_for_skirts(members: tuple[FramedMember, ...], edges: tuple[SkirtedEdge, ...],
@@ -292,7 +284,8 @@ def skirt_members(stair: Stair, plan: SkirtPlan | None, members: tuple[FramedMem
         if edge.opening is not None and plan.deck_underside_m is not None:
             # The well edge backs only where the board stands in the deck's depth.
             above = s_nose + (plan.deck_underside_m - z_nose + drop) / slope
-            merged = _merge([backing, (max(edge.opening[0], above), edge.opening[1])])
+            merged = merge([backing, (max(edge.opening[0], above), edge.opening[1])],
+                           _MERGE_GAP_M)
             backing = next(iv for iv in merged if iv[0] <= backing[0] <= iv[1])
         s0, s1 = max(toe, backing[0]), min(head, backing[1])
         if s1 - s0 <= 1e-6:
@@ -304,7 +297,7 @@ def skirt_members(stair: Stair, plan: SkirtPlan | None, members: tuple[FramedMem
             box(s0, foot_z, s1, ceiling))
         if abs(last.z1_m + finish_m + riser - arrival_z) < 1e-4:
             # No ear above the arrival floor where no wall continues the face up there.
-            for lo, hi in _gaps((s0, s1), edge.above_arrival):
+            for lo, hi in subtract(s0, s1, edge.above_arrival):
                 board = difference(board, box(lo, arrival_z, hi, ceiling))
         if not isinstance(board, Polygon) or board.is_empty:
             raise ValueError(f"stair {stair.tag}: a skirt cut leaves no single board")
@@ -314,17 +307,6 @@ def skirt_members(stair: Stair, plan: SkirtPlan | None, members: tuple[FramedMem
 
 def _line(s_ref: float, z_ref: float, slope: float):
     return lambda s: z_ref + (s - s_ref) * slope
-
-
-def _gaps(span: tuple[float, float], covered) -> list[tuple[float, float]]:
-    out, cursor = [], span[0]
-    for lo, hi in covered:
-        if lo > cursor:
-            out.append((cursor, min(lo, span[1])))
-        cursor = max(cursor, hi)
-    if cursor < span[1]:
-        out.append((cursor, span[1]))
-    return [(lo, hi) for lo, hi in out if hi - lo > 1e-9]
 
 
 def _name(tread_key: str) -> str:

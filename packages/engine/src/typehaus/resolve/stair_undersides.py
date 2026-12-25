@@ -22,7 +22,7 @@ from typehaus.resolve import stair_underside_boards as geo
 from typehaus.resolve.coatings import coating_tags
 from typehaus.resolve.framing.footprint import member_footprint
 from typehaus.resolve.model import FramedMember, ResolvedModel, ResolvedStair, StairUnderside
-from typehaus.resolve.overlay import difference, intersection, union_all
+from typehaus.resolve.overlay import difference, intersection, polygons, union_all
 from typehaus.resolve.room_lookup import room_owning
 from typehaus.resolve.room_paint import (
     DEFAULT_PAINT,
@@ -104,13 +104,13 @@ def _rectangles(shape, guide: Polygon) -> list[Polygon]:
     length = math.dist(a, b)
     frame = geo.Frame(a, ((b[0] - a[0]) / length, (b[1] - a[1]) / length),
                       (-(b[1] - a[1]) / length, (b[0] - a[0]) / length))
-    parts = geo.polygons(shape)
+    parts = polygons(shape)
     ss = sorted({round(frame.s_of(c), 6) for p in parts
                  for ring in (p.exterior, *p.interiors) for c in ring.coords})
     slabs: list[list] = []
     for s0, s1 in zip(ss, ss[1:], strict=False):
         cut = intersection(shape, frame.rect(s0, s1, -1e3, 1e3))
-        for piece in geo.polygons(cut):
+        for piece in polygons(cut):
             ends = [[frame.c_of(c) for c in piece.exterior.coords
                      if abs(frame.s_of(c) - s) < 1e-6] for s in (s0, s1)]
             if not all(ends):
@@ -244,7 +244,7 @@ def _landing_board(landing: geo.Landing, t: float, ceilings, standing, grow=None
     # Each obstacle is notched as its bounding rectangle in the board's frame.
     notches = [geo.aligned_rect(part, landing.polygon)
                for footprint in _in_plane(standing, u - t, u)
-               for part in geo.polygons(_opened(intersection(shape, footprint)))]
+               for part in polygons(_opened(intersection(shape, footprint)))]
     if notches:
         shape = difference(shape, union_all(notches))
     pieces = [landing.polygon] if shape is landing.polygon \
@@ -290,7 +290,7 @@ def _steps(lands: list[geo.Landing], t: float, standing, members):
                 frame = geo.Frame(start, (ux, uy), (uy, -ux))
             reach = frame.rect(0.0, length, -geo.LANDING_MEETS_M, geo.LANDING_MEETS_M)
             face = max([frame.c_of(c) for fp in _framing(members, low.name)
-                        for part in geo.polygons(intersection(fp, reach))
+                        for part in polygons(intersection(fp, reach))
                         for c in part.exterior.coords], default=0.0)
             face = max(face, 0.0)
             for into, name, c1 in ((grow, low.name, face), (cut, high.name, face + t)):

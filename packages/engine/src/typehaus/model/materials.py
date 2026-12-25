@@ -119,6 +119,8 @@ class Material(HausModel):
     # A wood structural panel (OSB, plywood, APA Rated Siding): sheathing that supports the
     # WSP bracing method (``resolve/braced_walls.py``). A house-local panel states it too.
     structural_panel: bool = False
+    # A panel with a finished weather face (APA Rated Siding): no R602.3(3) sheathing row.
+    siding_panel: bool = False
     # Bought as a 4x8 sheet: a ``panel`` member of it is ripped and ordered by the sheet
     # (``takeoff/sheet_rips.py``). Coil, foam and sticks wear ``panel`` too and stay lineal.
     sheet_stock: bool = False

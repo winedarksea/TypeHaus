@@ -155,7 +155,7 @@ def rip_sheet_rows(
     are the same product as the wall sheathing and the labour is nothing like it.
 
     Rows carry exactly the field set ``sheet_goods_takeoff`` emits, so the price join
-    (``cli/prices.ESTIMATE_PLANS``: key ``material``, quantity ``sheets``) reads them
+    (``pricing/prices.ESTIMATE_PLANS``: key ``material``, quantity ``sheets``) reads them
     with no change. Sheets are summed as FRACTIONS across the rip widths inside one row and
     rounded up once — a framer ripping a 6" buck strip and a 4" stiffener strip off the same
     3/8" sheet is what actually happens, and rounding each width up on its own would order a

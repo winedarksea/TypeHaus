@@ -28,12 +28,12 @@ from typehaus.emit.draw.truss_lines import line_key, truss_line_marks
 from typehaus.emit.draw.typography import made_ft_in_m
 from typehaus.emit.draw.view_titles import roof_name, sentence
 from typehaus.jurisdictions.plain_words import TRUSS_DESIGN
+from typehaus.quantities import M_PER_FT
 from typehaus.resolve.compass import facade_name
 from typehaus.resolve.framing.truss_sticks import GABLE_STUD_SPACING_M
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.roof_snow import flat_roof_snow_psf, roof_snow_thermal_factor
 
-_FT = 0.3048
 _TRUSS = "roof_truss"
 
 
@@ -262,7 +262,7 @@ def _dormers(model: ResolvedModel, roof: Any, dead: float, mark_of: Any,
     for item in getattr(model, "overframed_dormers", ()):
         if item.host_roof != roof.tag or not item.members:
             continue
-        area_sf = item.plan_area_m2 / _FT ** 2
+        area_sf = item.plan_area_m2 / M_PER_FT ** 2
         at = sorted(order.index(k) + 1 for k in item.members if k in order)
         side = _side(model, (-1.0, 0.0) if roof.ridge_direction == "x" else (0.0, -1.0))
         which = (f"truss {at[0]}" if len(at) == 1 else f"trusses {at[0]} to {at[-1]}"
@@ -270,8 +270,8 @@ def _dormers(model: ResolvedModel, roof: Any, dead: float, mark_of: Any,
         out.append(("Dormer framed on the roof",
                     f"Stands on {which}. Its roof is {area_sf:.0f} sq ft at {dead:g} psf dead and "
                     f"{flat:.0f} psf snow, {area_sf * (dead + flat):,.0f} lb, on its side walls "
-                    f"and valley plates. {item.wall_length_m / _FT:.1f} ft of side and front wall "
-                    "add their own weight, which is not worked out here. Nail sole and valley "
+                    f"and valley plates. {item.wall_length_m / M_PER_FT:.1f} ft of side and front "
+                    "wall add their own weight, which is not worked out here. Nail sole and valley "
                     "plates through the deck into the top chords. Cut one deck vent between two "
                     "top chords."))
     return out

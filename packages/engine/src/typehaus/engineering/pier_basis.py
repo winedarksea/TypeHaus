@@ -196,6 +196,7 @@ class _Pier:
     #: The ``(ASD shear lb, arm above the column base ft)`` the larger base moment was built
     #: from, and the plan axis it acts along (``roof_moment.BaseCase``).
     base_shear: tuple[float, float] | None = None
+    wind_shears: tuple[tuple[float, float], ...] = ()  #: ``BaseCase.wind_shears``
     base_axis: str | None = None
     #: ``BaseCase.wind_axis`` / ``shear_takers``: the axis ``wind_base_moment_lb_ft`` is on,
     #: and how many cast columns shared that wind between them.
@@ -1268,6 +1269,7 @@ def _cast_piers(ctx: EngineeringContext) -> list[_Pier]:
             guard_base_moment_lb_ft=case.guard_lb_ft if case else 0.0,
             moment_basis=case.basis if case else "",
             base_shear=case.shear if case else None,
+            wind_shears=case.wind_shears if case else (),
             base_axis=case.axis if case else None,
             wind_axis=case.wind_axis if case else None,
             shear_takers=case.shear_takers if case else None,
