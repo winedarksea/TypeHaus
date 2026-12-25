@@ -1,15 +1,75 @@
 """``structural.point_load_on_plate`` - IRC R602.3.2 / R602.3.3.
 
-Catlin's numbers are the hand-worked ones in ``houses/catlin/notes/point_load_on_plate.md``.
+The check runs on two stacked boxes: an upper bearing wall with a door under a roof, whose
+header jack packs land on the lower wall's plate. Catlin's numbers, in the ``catlin`` tier,
+are the hand-worked ones in ``houses/catlin/notes/point_load_on_plate.md``.
 """
 
 from __future__ import annotations
 
+import dataclasses
+
 import pytest
+from _box_plan import box_floor, box_library, box_plan, box_roof, box_shell, box_storey
+from _helpers import check_context
 
 from typehaus.checks.structural.point_load_on_plate import CID, grade, point_load_on_plate
 from typehaus.findings import Result
+from typehaus.library import ALL_DOOR_TYPES
+from typehaus.model import Door, JoistSpec, from_node, ft, inch
+from typehaus.model.enums import StructuralRole
 from typehaus.resolve.framing.load_studs import place_load_studs
+
+
+def _stacked(door_at):
+    """``check_context`` of two stacked boxes; ``D-U`` sits ``door_at`` along the upper wall."""
+    bearing = {"structural_role": StructuralRole.BEARING}
+    library = box_library(door_types=ALL_DOOR_TYPES)
+    plan = box_plan(library=library, each={"W-1": bearing, "W-3": bearing})
+    nodes, walls = box_shell(key="U", prefix="U", each={
+        f"W-U{i}": {"stacks_on": f"W-{i}", **(bearing if i in (1, 3) else {})}
+        for i in range(1, 5)})
+    plan = plan.model_copy(update={"storeys": (*plan.storeys,
+                                               box_storey("upper", elevation=ft(10)))})
+    door = Door(uid="D000000001", tag="D-U", host="W-U1", type_ref="DT-INT-SWING36",
+                position=from_node("N-U1", door_at))
+    deck = box_floor(tag="FS-U",
+                     joists=JoistSpec(direction="y", bearing_refs=("W-1", "W-3")))
+    roof = box_roof(bearing_refs=("W-U1", "W-U3"))
+    return check_context(plan.with_elements("upper", (*nodes, *walls, door, deck, roof)))
+
+
+def _load_studs(ctx):
+    return [m for m in ctx.model.wall("W-1").members if m.child_key.startswith("stud-load-")]
+
+
+def _without_load_studs(ctx):
+    index, wall = next((i, w) for i, w in enumerate(ctx.model.walls) if w.tag == "W-1")
+    ctx.model.walls[index] = dataclasses.replace(wall, members=tuple(
+        m for m in wall.members if not m.child_key.startswith("stud-load-")))
+    return ctx
+
+
+def test_a_jack_pack_past_reach_takes_a_derived_stud_and_passes():
+    ctx = _stacked(inch(33))
+    assert len(_load_studs(ctx)) == 1
+    [finding] = point_load_on_plate(ctx)
+    assert finding.result is Result.PASS and "2 point load(s)" in finding.message
+
+
+def test_without_the_derived_stud_the_same_pack_is_unknown():
+    """8.0" off the nearest stud on a double plate: past R602.3.3's 5"."""
+    findings = point_load_on_plate(_without_load_studs(_stacked(inch(33))))
+    [unknown] = [f for f in findings if f.result is Result.UNKNOWN]
+    assert '8.0" from W-1' in unknown.message
+    assert unknown.element_tags == ("D-U", "W-U1", "W-1")
+
+
+def test_a_pack_within_five_inches_needs_no_stud():
+    ctx = _stacked(inch(30))
+    assert not _load_studs(ctx)
+    [finding] = point_load_on_plate(ctx)
+    assert finding.result is Result.PASS and '5.0")' in finding.message
 
 
 def test_the_grading_rule_by_gap_and_plate_count():
@@ -20,6 +80,7 @@ def test_the_grading_rule_by_gap_and_plate_count():
     assert grade(2.4, 1, False)[0] == "unknown"  # a header pack there has no code row
 
 
+@pytest.mark.catlin
 def test_catlin_hand_numbers(catlin_ctx):
     found = [f for f in point_load_on_plate(catlin_ctx) if f.check_id == CID]
     assert not [f for f in found if f.result in (Result.FAIL, Result.UNKNOWN)]
@@ -46,6 +107,7 @@ def test_a_blocked_station_takes_the_nearest_admissible_one():
     assert place_load_studs([(72.0, 1.0)], [(72.0, 6.0)], [64.0, 80.0], t) == []
 
 
+@pytest.mark.catlin
 def test_a_beam_landing_takes_its_studs_and_is_graded(catlin_ctx):
     # BM-M-HALL lands 3" on W-M-C5's end, along the wall: its king was past the lap.
     wall = next(w for w in catlin_ctx.model.walls if w.tag == "W-M-C5")
