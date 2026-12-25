@@ -20,6 +20,7 @@ from typehaus.library import (
     PLANT_MATERIALS,
     PLANT_TYPES,
     RAILING_PRODUCTS,
+    SHOWER_ENCLOSED_TYPES,
     STARTER_APPLIANCE_TYPES,
     STARTER_CASEWORK_TYPES,
     STARTER_FIXTURE_TYPES,
@@ -30,7 +31,7 @@ from typehaus.library import (
     with_house_rows,
 )
 from typehaus.library.lighting import LUMINAIRE_CLASSES
-from typehaus.library.track_lighting import MAGNETIC_TRACK_PRODUCTS, STANDARD_TRACK_PRODUCTS
+from typehaus.library.track_lighting import TRACK_LUMINAIRES, TRACK_PRODUCTS
 from typehaus.library.transitions import GENERIC_TRANSITIONS
 
 from plan import assemblies, placeables, site
@@ -53,11 +54,12 @@ _library = Library(
     door_types=with_house_rows(ALL_DOOR_TYPES, main.DOOR_TYPES),
     window_types=with_house_rows(WINDOW_TYPES_16_INCH_MODULE, main.WINDOW_TYPES),
     railing_types=ALL_RAILING_TYPES,
-    electrical_device_types=(*ALL_ELECTRICAL_DEVICE_TYPES, *LUMINAIRE_CLASSES),
+    electrical_device_types=(*ALL_ELECTRICAL_DEVICE_TYPES, *LUMINAIRE_CLASSES,
+                             *TRACK_LUMINAIRES),
     furniture_types=(*STARTER_FURNITURE_TYPES, *STARTER_CASEWORK_TYPES),
     products=(*STARTER_FURNITURE_PRODUCTS, *RAILING_PRODUCTS, TREX_ENHANCE_BASICS_PRODUCT,
-              *MAGNETIC_TRACK_PRODUCTS, *STANDARD_TRACK_PRODUCTS),
-    fixture_types=tuple(STARTER_FIXTURE_TYPES),
+              *TRACK_PRODUCTS),
+    fixture_types=(*STARTER_FIXTURE_TYPES, *SHOWER_ENCLOSED_TYPES),
     appliance_types=tuple(STARTER_APPLIANCE_TYPES),
     equipment_types=ALL_VENTILATION_EQUIPMENT_TYPES,
     register_types=ALL_REGISTER_TYPES,

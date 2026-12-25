@@ -172,3 +172,10 @@ STANDARD_TRACK_PRODUCTS = (
     _product("PROD-WAC-H-2010-930-WT", "WAC", "H-2010-930-WT",
              "Silo X10 integral-driver head, 10W / 790lm / fixed 3000K", WAC_HEAD_SOURCE),
 )
+
+#: The two orderable tracks and every product they name: list both tuples or neither.
+TRACK_LUMINAIRES = (
+    track_luminaire("ED-T-LT-TRACK-MAGNETIC", magnetic_track_spec()),
+    track_luminaire("ED-T-LT-TRACK-H120", standard_track_spec()),
+)
+TRACK_PRODUCTS = (*MAGNETIC_TRACK_PRODUCTS, *STANDARD_TRACK_PRODUCTS)

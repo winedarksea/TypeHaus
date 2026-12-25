@@ -3,7 +3,8 @@
 A house's schedule letter and its chosen product are its own business: it takes a class with
 ``luminaire_class(tag).model_copy(update={"type_mark": ..., "product_ref": ...})``. None of
 these is in any catalog tuple a house includes by default, so a house that copies one keeps
-the tag without a duplicate. ``hinkley_karlie`` is the one product row here (decision #180).
+the tag without a duplicate. ``hinkley_karlie`` is the one product row here (decision #180);
+the branded tracks are ``library/track_lighting.py``'s, listed with their products.
 """
 
 from __future__ import annotations
@@ -14,11 +15,6 @@ from typehaus.library.symbols.leviton_9880 import (
     LEVITON_9880_SYMBOL,
     MOUNTING_BAND_IN,
 )
-from typehaus.library.track_lighting import (
-    magnetic_track_spec,
-    standard_track_spec,
-    track_luminaire,
-)
 from typehaus.model import LuminaireType, ModelRepresentation, Product
 
 _POWER_120 = (ServicePort(tag="power", service=Service.POWER_120,
@@ -26,8 +22,6 @@ _POWER_120 = (ServicePort(tag="power", service=Service.POWER_120,
 _SOURCE = "Commodity luminaire class; photometry and wattage are the class's typical values."
 
 LUMINAIRE_CLASSES: tuple[LuminaireType, ...] = (
-    track_luminaire("ED-T-LT-TRACK-MAGNETIC", magnetic_track_spec()),
-    track_luminaire("ED-T-LT-TRACK-H120", standard_track_spec()),
     LuminaireType(
         tag="ED-T-LT-CAN4-4000",
         name='4" recessed can, 4000K, white regressed trim',

@@ -21,12 +21,14 @@ from typehaus.model import (
     PortCertainty,
     Service,
     ServicePort,
+    ShowerEnclosure,
     ft,
     inch,
     m,
     pt,
 )
 from typehaus.model.placeable_symbols._wall_hydrant_config import MODEL_19
+from typehaus.quantities import Length
 
 REFERENCE = "Residential planning allowance; final fixture selection by owner."
 
@@ -166,6 +168,29 @@ SHOWER_60X32 = FixtureType(
     ports=_drain(-18.75, 0.75, 0.0, 2.0, True,
                  "Nominal: Kohler Rely K-8459 spec sheet (6-10-2024), left drain 11 1/4\" from "
                  "the end and 15 1/4\" from the back wall. Confirm on the base bought."),
+)
+
+
+def _enclosed(base: FixtureType, kind: str, words: str,
+              enclosure: ShowerEnclosure) -> FixtureType:
+    return base.model_copy(update={"tag": f"{base.tag}-{kind}", "name": f"{base.name}, {words}",
+                                   "shower_enclosure": enclosure})
+
+
+def _curtain(base: FixtureType, clear: Length) -> FixtureType:
+    return _enclosed(base, "CURTAIN", "curtain", ShowerEnclosure(
+        kind="curtain", entry_edge="-y", clear_opening=clear))
+
+
+# The same units with what closes them: the bare rows above name no enclosure, so their door
+# clearance is UNKNOWN until a house picks. Openings are the alcove less its returns, and the
+# glass door is a nominal 26" leaf beside a fixed strip: read both off the door bought. Opt-in.
+SHOWER_ENCLOSED_TYPES = (
+    _curtain(TUB_SHOWER, inch(57)), _curtain(TUB_SHOWER_RIGHT, inch(57)),
+    _curtain(SHOWER, inch(33)), _curtain(SHOWER_60X32, inch(57)),
+    _enclosed(SHOWER, "GLASS", "hinged glass door", ShowerEnclosure(
+        kind="hinged", entry_edge="-y", clear_opening=inch(25), leaf_width=inch(26),
+        hinge="left", hinge_inset=inch(1.5))),
 )
 # A drop-in sink's bowls hang below its deck, so the mount elevation puts that deck at the
 # standard 36" counter height rather than leaving the fixture sitting on the floor. The

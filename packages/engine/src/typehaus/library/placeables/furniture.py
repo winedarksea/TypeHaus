@@ -19,7 +19,6 @@ from typehaus.library.placeables._zones import (
 from typehaus.library.placeables.cantilever_chair import (
     CANTILEVER_CHAIR,
     CANTILEVER_CHAIR_PRODUCT,
-    CANTILEVER_CHAIR_TAG,
 )
 from typehaus.library.placeables.hanging_seats import HAMMOCK_CHAIR_MEDIUM, HANGING_DAYBED_TWIN
 from typehaus.model import (
@@ -27,7 +26,6 @@ from typehaus.model import (
     FurnitureType,
     Mount,
     MountKind,
-    Product,
     ft,
     inch,
     m,
@@ -144,57 +142,6 @@ SOFA_84_SEAT_BAND = FurnitureType(
         ft(7), ft(2, 11), ft(2, 6), "walk path in front of seating",
         inset=_SOFA_84_SEAT_BAND_INSET,
     ),),
-)
-
-PUZZLE_COFFEE_TABLE_WIDTH = inch(44.5)
-PUZZLE_COFFEE_TABLE_DEPTH = inch(23.8)
-SOFA_TO_COFFEE_TABLE_GAP = inch(18)
-SOFA_SEAT_BAND_INSET = 0.72
-
-PUZZLE_COFFEE_TABLE_PRODUCT = Product(
-    tag="PROD-LIFT-TOP-PUZZLE-COFFEE-TABLE", brand="Breakwater Bay",
-    sku="W120117949", name="Lift-top coffee table with removable puzzle tray, brown",
-    url="https://www.wayfair.com/furniture/pdp/breakwater-bay-lift-top-coffee-table-with-removable-puzzle-tray-modern-wood-center-table-with-hidden-storage-power-strip-for-living-room-brown-w120117949.html",
-    source="Product reference listings, read 2026-10-05. Also sold as GOUUN, Amazon "
-           "ASIN B0HFJ5VTC3: https://www.amazon.com/Coffee-Table-Storage-Puzzle-Tray/dp/B0HFJ5VTC3?th=1",
-)
-
-PUZZLE_COFFEE_TABLE = FurnitureType(
-    tag="FT-LIVING-PUZZLE-COFFEE-TABLE",
-    name='Lift-top puzzle coffee table, 44.5" x 23.8", brown',
-    footprint=(PUZZLE_COFFEE_TABLE_WIDTH, PUZZLE_COFFEE_TABLE_DEPTH),
-    height=inch(18.3), storage=True, plan_symbol="coffee-table",
-    product_ref=PUZZLE_COFFEE_TABLE_PRODUCT.tag,
-    source="Wayfair W120117949 / Amazon B0HFJ5VTC3, read 2026-10-05: brown engineered "
-           "wood, lift top with removable felt-lined puzzle tray stowed underneath, "
-           "concealed divided storage and built-in power strip. Closed dimensions "
-           "44.5 W x 23.8 D x 18.3 H in.; lifted height 23.6 in. per owner. Geometry "
-           "shows the closed table; horizontal lift travel is not specified.",
-)
-
-# This gap serves seated access to the table; circulation goes around the sitting group.
-# Keep the shared 30-inch walk-lane type intact for sofas without a coffee table.
-SOFA_WITH_PUZZLE_COFFEE_TABLE = SOFA_84_SEAT_BAND.model_copy(update={
-    "tag": "FT-LIVING-SOFA-84-TABLE-GAP",
-    "name": "Standard sofa (puzzle-table seating gap)",
-    "source": "18-inch seated access gap to the puzzle "
-              "coffee table across the approximately 60 1/2-inch seat span.",
-    "clearances": (front_zone(
-        *SOFA_84_SEAT_BAND.footprint, SOFA_TO_COFFEE_TABLE_GAP,
-        "seated access in front of sofa", inset=SOFA_SEAT_BAND_INSET,
-    ),),
-})
-
-
-# A named outdoor lounge chair specified to the manufacturer's dimensions, not a plan average.
-PORCH_LOUNGE_27 = FurnitureType(
-    tag="FT-PORCH-LOUNGE-27", name="Porch lounge chair (Loll Lollygagger)",
-    footprint=(inch(27), inch(29.5)), height=inch(29.5), plan_symbol="armchair",
-    source=("Loll Designs Lollygagger Lounge Chair, LL-LC-LL-CG; manufacturer cutsheet "
-            "27\" W x 29 1/2\" D x 29 1/2\" H, seat 21 1/2\" x 17\" at 11 3/4\", "
-            "arm 18 1/2\", 37 lbs, recycled HDPE with aluminium inserts and 304 stainless "
-            "bolts, rated to stay outdoors year-round. lolldesigns.com/products/"
-            "lollygagger-outdoor-lounge-chair"),
 )
 
 # --- Bedroom ----------------------------------------------------------------------------
@@ -324,16 +271,6 @@ TWO_PERSON_DINING_TABLE = FurnitureType(
     clearances=(surround_zone(ft(3), ft(3), ft(3), "chair-use zone",
                               occupant_types=(DINING_CHAIR_TAG,)),),
 )
-CHESS_TABLE_315 = FurnitureType(
-    tag="FURN-CHESS-TABLE-315", name="Chessboard side table with piece-storage drawer",
-    footprint=(inch(31.5), inch(27.75)), height=inch(27.5),
-    plan_symbol="chess-table", storage=True,
-    source=("Owner-specified: 31 1/2 x 27 3/4 in. top, 2 1/4 in. thick, "
-            "27 1/2 in. overall height; side table with one drawer for chess pieces "
-            "and an 8 x 8 chessboard pattern on top. Board size and joinery are illustrative."),
-    clearances=(surround_zone(inch(31.5), inch(27.75), ft(3), "chess chair and drawer access",
-                              occupant_types=(DINING_CHAIR_TAG, CANTILEVER_CHAIR_TAG)),),
-)
 # No pull-out zone of its own: a dining chair lives inside the table's chair-use zone by
 # definition, and giving it a second one only reports the set conflicting with itself.
 DINING_CHAIR = FurnitureType(
@@ -410,70 +347,8 @@ BILLY_BOOKCASE_31 = FurnitureType(
             "wall per manufacturer. https://www.ikea.com/us/en/p/billy-bookcase-white-00263850/"),
 )
 
-# --- Sauna --------------------------------------------------------------------------------
-#
-# Not "furniture" the way a sofa is — sauna benches are site-built joinery, scribed to the
-# room and made from the same low-conductivity stock as the wall liner (basswood/aspen, see
-# the ``sauna-shiplap`` material). They are catalogued here anyway because they are placed,
-# counted and dragged like every other free-standing object, and because the two dimensions
-# that matter are the same two a catalog carries: the run and the depth.
-#
-# Heights are the Law of Löyly, not an ergonomic average: the upper bench at 36" is the one
-# that has to sit level with the top of the heater stones, and the foot bench at 18" is the
-# step to it. The ``sauna-bench-tiered`` symbol derives the lower tier at half the declared
-# height, so those two numbers stay locked together at any size.
-#
-# No ``clearances``: a walk-path zone in front of a bench is meaningless in a room this
-# small, where the opposite bench and the heater are *supposed* to be within arm's reach.
-SAUNA_BENCH_TIERED_102 = FurnitureType(
-    tag="FURN-SAUNA-BENCH-2T-102", name="Two-tier sauna bench, 8'-6\"",
-    footprint=(ft(8, 6), ft(3, 6)), height=ft(3), plan_symbol="sauna-bench-tiered",
-    source=("Law of Löyly two-tier bench: upper 36\", lower 18\" "
-            "(notes/sauna_shower_basement_detail.md)"),
-)
-# The 5'-0" sibling, added 2026-09-05 for catlin's shrunk basement sauna: an 8'-4" square
-# room whose north wall gives up its east 3'-0" to a shower pan has 5'-3 15/16" of unbroken
-# face left, and the 8'-6" carcass above does not fit it. Same tiers, same symbol.
-SAUNA_BENCH_TIERED_60 = FurnitureType(
-    tag="FURN-SAUNA-BENCH-2T-60", name="Two-tier sauna bench, 5'-0\"",
-    footprint=(ft(5), ft(3, 6)), height=ft(3), plan_symbol="sauna-bench-tiered",
-    source=("Law of Löyly two-tier bench: upper 36\", lower 18\" "
-            "(notes/sauna_shower_basement_detail.md)"),
-)
-# The 4'-0" sibling, added 2026-09-22: the same room 1'-0" narrower leaves the north wall
-# 4'-3 15/16" of face beside the shower pan.
-SAUNA_BENCH_TIERED_48 = FurnitureType(
-    tag="FURN-SAUNA-BENCH-2T-48", name="Two-tier sauna bench, 4'-0\"",
-    footprint=(ft(4), ft(3, 6)), height=ft(3), plan_symbol="sauna-bench-tiered",
-    source=("Law of Löyly two-tier bench: upper 36\", lower 18\" "
-            "(notes/sauna_shower_basement_detail.md)"),
-)
-SAUNA_BENCH_54 = FurnitureType(
-    tag="FURN-SAUNA-BENCH-54", name='Sauna foot bench, 4\'-6"',
-    footprint=(ft(4, 6), ft(1, 8)), height=ft(1, 6), plan_symbol="sauna-bench",
-    source="Law of Löyly lower bench, 18\" (notes/sauna_shower_basement_detail.md)",
-)
-# The 4'-0" sibling, added 2026-09-05: the run of south liner a heater's junction box and a
-# foot bench leave between them is 4'-7 15/16", and the 4'-6" carcass above wants all but
-# 1 15/16" of it. Same height, same depth, same symbol — the 54" bench cut short, not a new
-# article.
-SAUNA_BENCH_48 = FurnitureType(
-    tag="FURN-SAUNA-BENCH-48", name='Sauna foot bench, 4\'-0"',
-    footprint=(ft(4), ft(1, 8)), height=ft(1, 6), plan_symbol="sauna-bench",
-    source="Law of Löyly lower bench, 18\" (notes/sauna_shower_basement_detail.md)",
-)
+# --- Garage and entry ---------------------------------------------------------------------
 
-# The 3'-0" sibling, added 2026-09-22: the south liner run between the west foot bench and
-# the heater's junction box shrank to 3'-7 7/8" with the room.
-SAUNA_BENCH_36 = FurnitureType(
-    tag="FURN-SAUNA-BENCH-36", name='Sauna foot bench, 3\'-0"',
-    footprint=(ft(3), ft(1, 8)), height=ft(1, 6), plan_symbol="sauna-bench",
-    source="Law of Löyly lower bench, 18\" (notes/sauna_shower_basement_detail.md)",
-)
-
-# A workbench and a shoe-changing bench are generic furniture, not house-specific joinery:
-# both were authored in catlin's own catalog only because nothing shared existed. (The
-# mudroom *closets* stay house-local — their footprints are fitted to specific walls.)
 WORKBENCH_60 = FurnitureType(
     tag="FURN-G-WORKBENCH",
     name="Garage workbench, 60 x 30 x 34 in",
@@ -483,7 +358,7 @@ WORKBENCH_60 = FurnitureType(
     source="Standard garage workbench, 60 x 30 x 34 in",
 )
 # `sauna-bench` is reused as the plan symbol: a platform against the +y wall is exactly this
-# bench's shape at rotation 90. 18" seat height matches the sauna foot bench.
+# bench's shape at rotation 90.
 MUDROOM_BENCH_36 = FurnitureType(
     tag="FURN-M-MUD-BENCH",
     name="Mudroom bench, 36 x 18 in",
@@ -505,24 +380,22 @@ CLOSET_PEG_RAIL_42 = FurnitureType(
     source="Solid-oak 42 in backplate with six rounded, projecting oak knobs.",
 )
 
+# General stock. Pieces sized to one room or one product are ``furniture_opt_in.py``'s.
 STARTER_FURNITURE_TYPES = (
     STANDARD_SOFA, LOVESEAT, SECTIONAL, ARMCHAIR, ROCKING_CHAIR, POTTED_PLANT, COFFEE_TABLE,
-    PUZZLE_COFFEE_TABLE, SOFA_WITH_PUZZLE_COFFEE_TABLE,
     FIDDLE_LEAF_FIG, END_TABLE, MEDIA_CONSOLE,
     TV_65, TV_98, TV_65_WALL, TV_98_WALL,
-    DINING_8_OPEN_CORNERS, SOFA_84_SEAT_BAND, PORCH_LOUNGE_27,
+    DINING_8_OPEN_CORNERS, SOFA_84_SEAT_BAND,
     QUEEN_BED, KING_BED, FULL_BED, TWIN_BED, DRESSER, HEMNES_DRESSER_63,
     CHEST, WARDROBE_48, NIGHTSTAND, NARROW_NIGHTSTAND,
     SIX_SEAT_DINING_TABLE, EIGHT_SEAT_DINING_TABLE, ROUND_DINING_TABLE,
-    TWO_PERSON_DINING_TABLE, CHESS_TABLE_315, DINING_CHAIR, CANTILEVER_CHAIR,
+    TWO_PERSON_DINING_TABLE, DINING_CHAIR, CANTILEVER_CHAIR,
     HAMMOCK_CHAIR_MEDIUM,
     HANGING_DAYBED_TWIN,
     WRITING_DESK, WRITING_DESK_42, HEMNES_DESK_61, MITTZON_SIT_STAND_DESK_47,
     OFFICE_CHAIR, DESK_CHAIR, BOOKCASE, HEMNES_BOOKCASE_35, BILLY_BOOKCASE_31,
-    SAUNA_BENCH_TIERED_102, SAUNA_BENCH_TIERED_60, SAUNA_BENCH_TIERED_48,
-    SAUNA_BENCH_54, SAUNA_BENCH_48, SAUNA_BENCH_36,
     WORKBENCH_60, MUDROOM_BENCH_36, CLOSET_PEG_RAIL_42,
 )
 
 # Include these identities wherever STARTER_FURNITURE_TYPES supplies the catalog.
-STARTER_FURNITURE_PRODUCTS = (PUZZLE_COFFEE_TABLE_PRODUCT, CANTILEVER_CHAIR_PRODUCT)
+STARTER_FURNITURE_PRODUCTS = (CANTILEVER_CHAIR_PRODUCT,)
