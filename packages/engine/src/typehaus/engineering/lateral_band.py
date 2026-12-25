@@ -35,10 +35,10 @@ _M_PER_FT = 0.3048
 _ON_LINE_FT = 0.5
 #: A band shorter than this is a plate joint, not a band, ft.
 _GAP_FT = 1.0 / 12.0
-#: Post material -> (Fc-perp psi, wet C_M): NDS 2018 Supplement Table 4D, Southern Pine No. 2
-#: timbers, and NDS Table 4.3.8 — the chord post the plates bear on is graded wet like the rest
-#: of it. A material with no row here is reported, never read as Southern Pine.
-POST_FC_PERP = {"kdat": (375.0, 0.67)}
+#: ``Material.stress_grade`` -> (Fc-perp psi, wet C_M): NDS 2018 Supplement Table 4D timbers and
+#: NDS Table 4.3.8 — the chord post the plates bear on is graded wet like the rest of it. A
+#: grade with no row here is reported, never read as Southern Pine.
+POST_FC_PERP = {"Southern Pine No. 2": (375.0, 0.67)}
 
 
 @dataclass
@@ -59,11 +59,14 @@ def fc_perp_of(ctx: Any, tag: str, assembly: str | None,
     """``POST_FC_PERP`` for the timber ``tag``'s assembly names, or ``None`` and the gap."""
     from typehaus.resolve.assembly_material import assembly_structure_material
 
-    material = assembly_structure_material(ctx.plan, assembly)
-    row = POST_FC_PERP.get(material or "")
+    ref = assembly_structure_material(ctx.plan, assembly)
+    material = ctx.plan.library.material(ref) if ref else None
+    grade = getattr(material, "stress_grade", None)
+    row = POST_FC_PERP.get(grade or "")
     if row is None:
-        text = (f"wet NDS design values for {tag}'s species and grade (its assembly names "
-                f"{material or 'none'}; known here: {', '.join(POST_FC_PERP)})")
+        stated = grade or f"{ref or 'no material'}, which states no stress_grade"
+        text = (f"wet NDS design values for {tag}'s species and grade (it is {stated}; known "
+                f"here: {', '.join(POST_FC_PERP)})")
         if text not in missing:
             missing.append(text)
     return row

@@ -485,7 +485,9 @@ def test_corner_band_grades_as_an_interpolated_open_knee() -> None:
     kdat = SimpleNamespace(layers=(SimpleNamespace(material_ref="kdat"),),
                            structure_index=lambda: 0)
     ctx = SimpleNamespace(plan=SimpleNamespace(
-        library=SimpleNamespace(resolve_assembly=lambda tag: kdat)))
+        library=SimpleNamespace(
+            resolve_assembly=lambda tag: kdat,
+            material=lambda ref: SimpleNamespace(stress_grade="Southern Pine No. 2"))))
     wall = SimpleNamespace(tag="W", shear_panel=SimpleNamespace(chord_refs=()))
     slat_rows(ctx, wall, SimpleNamespace(tag="HEADER"),
               band, states, notes, missing, inputs)

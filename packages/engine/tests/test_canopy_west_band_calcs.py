@@ -156,6 +156,29 @@ def test_a_band_or_chord_of_another_species_is_not_graded_as_southern_pine(
     assert not any(s.name.startswith("SB-BW-BAND") for s in found.limit_states)
 
 
+def test_the_chords_wood_is_what_its_material_states_whatever_its_tag() -> None:
+    from types import SimpleNamespace
+
+    from typehaus.engineering.lateral_band import fc_perp_of
+    from typehaus.library import ALL_MATERIALS
+
+    def read(tag, grade):
+        assembly = SimpleNamespace(layers=(SimpleNamespace(material_ref=tag),),
+                                   structure_index=lambda: 0)
+        library = SimpleNamespace(resolve_assembly=lambda _: assembly,
+                                  material=lambda _: SimpleNamespace(stress_grade=grade))
+        missing: list[str] = []
+        ctx = SimpleNamespace(plan=SimpleNamespace(library=library))
+        return fc_perp_of(ctx, "PT-1", "POST", missing), missing
+
+    kdat = next(m for m in ALL_MATERIALS if m.tag == "kdat")
+    assert read("my-treated-pine", kdat.stress_grade) == ((375.0, 0.67), [])
+    row, (gap,) = read("kdat", "Hem-Fir No. 2")
+    assert row is None and "PT-1" in gap and "it is Hem-Fir No. 2" in gap
+    row, (gap,) = read("my-post", None)
+    assert row is None and "my-post, which states no stress_grade" in gap
+
+
 def test_the_corner_band_is_graded_on_the_interpolated_open_knee(record) -> None:
     """§3b/§5d: the WET DF/SP column (C-C-2026 p. 324), 1,042.3 lb at 45.868°, 0.660 (§11);
     nothing about the corner left INCOMPLETE."""

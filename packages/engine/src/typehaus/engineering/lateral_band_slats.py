@@ -32,8 +32,8 @@ from typehaus.engineering.wood_roof_post import EMIN_WET_PSI, FC_WET_PSI
 _M_PER_FT = 0.3048
 _IN_PER_M = 1.0 / 0.0254
 _TABLE_4B = "Table 4B SP No. 2"
-#: AWC NDS 2018 Supplement, Southern Pine No. 2 (``lateral_band.POST_FC_PERP`` says which
-#: material that is, and a band of any other is reported): ``profile -> (Fc, E_min, wet C_M on Fc,
+#: AWC NDS 2018 Supplement, Southern Pine No. 2 (a band whose ``Material.stress_grade``
+#: is any other is reported by ``lateral_band.fc_perp_of``): ``profile -> (Fc, E_min, wet C_M on Fc,
 #: wet C_M on E_min, row)``. The slats stand in the weather. Table 4B's 2"-4" thick rows
 #: (2"-4" or 5"-6" wide) take its wet factors; Table 4D publishes the timbers' wet row
 #: outright, so a 6x6 takes none on top.
