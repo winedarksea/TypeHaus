@@ -2,31 +2,31 @@
 
 from __future__ import annotations
 
+from _stair_house import stair_house
+
 from typehaus.takeoff.sheet_goods import sheet_goods_takeoff
 from typehaus.takeoff.stairs import stair_tread_takeoff
 
 
-def test_no_stair_surface_is_a_sheet_good(catlin_model_ro) -> None:
-    """The oak flights once ordered "4 sheets 4x8" of tread stock through the framing RFQ."""
-    assert not [row for row in sheet_goods_takeoff(catlin_model_ro)
-                if str(row["material"]).startswith("oak")]
+def test_no_stair_surface_is_a_sheet_good() -> None:
+    """Oak flights once ordered "4 sheets 4x8" of tread stock through the framing RFQ."""
+    assert not [row for row in sheet_goods_takeoff(stair_house())
+                if str(row["material"]).startswith(("tread-oak", "riser-oak", "floor-oak"))]
 
 
-def test_the_oak_flights_bill_owner_furnished_pieces(catlin_model_ro) -> None:
-    rows = stair_tread_takeoff(catlin_model_ro)
-    count = {use: sum(r["pieces"] for r in rows
-                      if r["use"] == use and str(r["material"]).startswith("oak"))
+def test_the_oak_flight_bills_owner_furnished_pieces() -> None:
+    rows = stair_tread_takeoff(stair_house())
+    oak = [r for r in rows if "oak" in str(r["material"])]
+    count = {use: sum(r["pieces"] for r in oak if r["use"] == use)
              for use in ("tread", "winder", "landing")}
     assert count == {"tread": 14, "winder": 0, "landing": 2}
-    oak = [r for r in rows if str(r["material"]).startswith("oak")]
-    assert {r["stair"] for r in oak} == {"ST-M2S"}
+    assert {r["stair"] for r in oak} == {"ST-LEVEL"}
     assert all(r["supply"] == "owner-milled" for r in oak)
     # The carpeted flight's only finish pieces are its bought ply risers, never oak.
-    b2m = [r for r in rows if r["stair"] == "ST-B2M"]
-    assert {(r["use"], r["material"], r["supply"]) for r in b2m} == {
+    split = [r for r in rows if r["stair"] == "ST-SPLIT"]
+    assert {(r["use"], r["material"], r["supply"]) for r in split} == {
         ("riser", "plywood-subfloor", "purchased")}
-    # 15 risers; the landing riser is cut round both well posts into two pieces.
-    assert sum(r["pieces"] for r in b2m) == 16
-    # The landing field is the floor oak, 3/4" — its nosing is a millwork detail.
+    assert sum(r["pieces"] for r in split) == 16
+    # The landing field is the floor oak, 3/4"; its nosing is a millwork detail.
     [landing] = [r for r in rows if r["use"] == "landing"]
-    assert (landing["material"], landing["thickness_in"]) == ("oak-floor-custom", 0.75)
+    assert (landing["material"], landing["thickness_in"]) == ("floor-oak", 0.75)
