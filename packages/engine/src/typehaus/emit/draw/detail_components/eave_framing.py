@@ -45,6 +45,16 @@ def _nearest(members, direction: str, station_in: float):
     return min(members, key=gap) if members else None
 
 
+def _girt_screw_words(model) -> str:
+    """The screws the take-off buys for the girt's standoffs, and how many each takes."""
+    from typehaus.hardware.config import DEFAULT_HARDWARE_TAKEOFF_CONFIG
+    from typehaus.takeoff.eave_fasteners import EAVE_GIRT_BLOCK_SCREWS, eave_screw_rows
+
+    rows = eave_screw_rows(model, DEFAULT_HARDWARE_TAKEOFF_CONFIG.exterior_insulation_fasteners)
+    parts = sorted({r["part_number"] for r in rows if r["scope"] == "eave gutter girt standoffs"})
+    return f"{EAVE_GIRT_BLOCK_SCREWS} {'/'.join(parts) or 'screws'} per standoff into the block"
+
+
 def _hidden(points, tag: str, closed: bool = False) -> Polyline:
     return Polyline(points=tuple(points), layer=LAYER, closed=closed, lineweight=LIGHT,
                     linetype="HIDDEN", tag=f"detail-component:{tag}")
@@ -86,7 +96,7 @@ def eave_gutter_support(model, clad_out: float, out_sign: float, direction: str,
     b0, b1, *_ = _span(block, direction)
     bz0, bz1 = block.z0_m / M_PER_IN, block.z1_m / M_PER_IN
     entries.append((((b0 + b1) / 2.0, (bz0 + 2.0 * bz1) / 3.0),
-                    f"{block.profile} eave block on the plate; ccSPF over it"))
+                    f"{block.profile} eave block on the plate"))
     g0, g1, *_ = _span(girt, direction)
     gz0, gz1 = girt.z0_m / M_PER_IN, girt.z1_m / M_PER_IN
     girt_outer = g1 if out_sign > 0 else g0
@@ -106,7 +116,7 @@ def eave_gutter_support(model, clad_out: float, out_sign: float, direction: str,
         for z in (sz1 - _SCREW_INSET_IN, sz0 + _SCREW_INSET_IN):
             nodes += _hidden_clipped(((girt_outer, z), (block_inner, z)), "tlok08", crop_in)
         entries.append((((s0 + s1) / 2.0, sz1 - _SCREW_INSET_IN),
-                        "2 TLOK08 per standoff into the block"))
+                        _girt_screw_words(model)))
 
     hanger = _hanger(model, clad_out, out_sign, direction, station, girt, girt_outer, crop_in)
     if hanger is not None:

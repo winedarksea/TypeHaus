@@ -27,7 +27,7 @@ _HEM_BEAD = f"continuous {_SEALANT} bead in the hem"
 _TAPE = f"{IMAGE_II_EAVE_SEALING.tape_part} double-bead tape on the strip-in, under the pan"
 
 
-def _catalog(profile: TrimProfile) -> str:
+def catalog_name(profile: TrimProfile) -> str:
     parts = sorted({number for *_rest, number in profile.part_numbers})
     return f"{profile.name} {'/'.join(parts)}"
 
@@ -53,10 +53,10 @@ def eave_piece_labels(pieces: EaveCut, compact: bool = False) -> list:
     names the hook with the pan hem round it and the gutter back with the face over it, and
     hangs water paths 1 and 3 on those two leaders, where each path ends.
     """
-    eave = _catalog(IMAGE_II_EXTENDED_EAVE)
+    eave = catalog_name(IMAGE_II_EXTENDED_EAVE)
     part = IMAGE_II_EXTENDED_EAVE.part_numbers[0][-1]
     gutter = _gutter_profile(pieces.gutter_product)
-    gutter_name = _catalog(gutter) if gutter is not None else "box gutter"
+    gutter_name = catalog_name(gutter) if gutter is not None else "box gutter"
     strip = (pieces.strip_in(), f"strip-in over both flanges, {_STRIP_NOTE}")
     flange = (pieces.gutter_flange(), f"{gutter_name}: flange UNDER the eave leg")
     water_1, water_2, water_3 = _water_paths(pieces)
