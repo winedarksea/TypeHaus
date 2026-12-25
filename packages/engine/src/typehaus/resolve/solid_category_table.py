@@ -34,18 +34,19 @@ def _accessory(kind: str, label: str | None = None, trade: str | None = "plumbin
 
 
 def _trim(name: str, trade: str, ifc: str | None = _COVER, elevation: str | None = "trim",
-          finish: str | None = "accessory", label: str | None = None) -> C:
+          finish: str | None = "accessory", label: str | None = None,
+          metallic: bool = False) -> C:
     return C(name, trade=trade, ifc_class=ifc, elevation_family=elevation,
-             finish_group=finish, billed_elsewhere=True, label=label)
+             finish_group=finish, billed_elsewhere=True, label=label, metallic=metallic)
 
 
 def _drain(name: str, ifc: str, predefined: str, object_type: str | None = None,
            elevation: str | None = None, trade: str = "drainage",
-           label: str | None = None) -> C:
+           label: str | None = None, metallic: bool = False) -> C:
     """Stormwater: IFC groups exactly these into ``IfcDistributionSystem/STORMWATER``."""
     return C(name, trade=trade, ifc_class=ifc, ifc_predefined=predefined,
              ifc_object_type=object_type, elevation_family=elevation,
-             finish_group="accessory", billed_elsewhere=True, label=label)
+             finish_group="accessory", billed_elsewhere=True, label=label, metallic=metallic)
 
 
 ROWS: tuple[C, ...] = (
@@ -153,8 +154,8 @@ ROWS: tuple[C, ...] = (
     _trim("glazing", "openings", ifc=_FOOTING, elevation="glaz"),
     _trim("glazing_trim", "openings", ifc=_FOOTING, elevation="sash"),
     # Roof edge trim and what fastens into the standing seam.
-    _trim("flashing", "roofing"),
-    _trim("opening_head_flashing", "siding"),
+    _trim("flashing", "roofing", metallic=True),
+    _trim("opening_head_flashing", "siding", metallic=True),
     C("cladding_trim", trade="siding", ifc_class=_COVER, ifc_predefined="USERDEFINED",
       ifc_object_type="FLASHING",
       elevation_family="trim", finish_group="accessory", billed_elsewhere=True),
@@ -164,26 +165,26 @@ ROWS: tuple[C, ...] = (
     _trim("opening_buck", "openings", ifc="IfcMember", elevation=None, label="Window buck"),
     _trim("opening_termination_bar", "openings", elevation=None, label="Termination bar"),
     C("ridge_cap", trade="roofing", ifc_class=_FOOTING, finish_group="accessory"),
-    _trim("snow_guard", "roofing", ifc=_ACC),
+    _trim("snow_guard", "roofing", ifc=_ACC, metallic=True),
     # A 3" clip is a dot at 1/4"=1'-0": real, visible, and not drawn in elevation.
-    _trim("seam_clamp", "roofing", ifc=_ACC, elevation=None),
-    _trim("panel_strap", "roofing", ifc=_ACC, elevation=None),
+    _trim("seam_clamp", "roofing", ifc=_ACC, elevation=None, metallic=True),
+    _trim("panel_strap", "roofing", ifc=_ACC, elevation=None, metallic=True),
     # The siding contractor's trim.
     _trim("fascia", "siding"),
     _trim("eave_soffit", "siding"),
-    _trim("wall_corner", "siding"),
-    _trim("beam_cap", "siding"),
+    _trim("wall_corner", "siding", metallic=True),
+    _trim("beam_cap", "siding", metallic=True),
     # Perforated aluminium behind the trim: a covering like the trim it sits in, hidden in
     # elevation.
     C("bug_screen", trade="siding", ifc_class=_COVER, ifc_predefined="USERDEFINED",
       ifc_object_type="INSECTSCREEN", finish_group="accessory", billed_elsewhere=True,
-      label="Insect screen"),
+      label="Insect screen", metallic=True),
     _trim("screen_slat", "siding", ifc=_FOOTING, elevation=None, finish=None),
     _trim("movement_joint", "masonry"),  # a brick wythe's sealant end joint
     _trim("sealant_joint", "siding"),  # a sealant joint on a slab or an isolation board
     # Stormwater, gutter to daylight.
-    _drain("gutter", _PIPE, "GUTTER", elevation="trim", trade="gutters"),
-    _drain("downspout", _PIPE, "RIGIDSEGMENT", elevation="trim", trade="gutters"),
+    _drain("gutter", _PIPE, "GUTTER", elevation="trim", trade="gutters", metallic=True),
+    _drain("downspout", _PIPE, "RIGIDSEGMENT", elevation="trim", trade="gutters", metallic=True),
     _drain("sump", _CHAMBER, "SUMP", label="Sump pit"),
     _drain("drain_tile", _PIPE, "FLEXIBLESEGMENT"),
     _drain("french_drain", _CHAMBER, "TRENCH"),
@@ -302,8 +303,8 @@ ROWS: tuple[C, ...] = (
       finish_group="accessory"),
     # Guards and handrails. Infill exports as part of its railing (diff/semantic.py has no
     # IfcPlate row, so a lite exported that way would vanish from the census).
-    _trim("railing", "stairs", ifc="IfcRailing", elevation="rail"),
-    _trim("railing_infill", "stairs", ifc="IfcRailing", elevation="rail"),
+    _trim("railing", "stairs", ifc="IfcRailing", elevation="rail", metallic=True),
+    _trim("railing_infill", "stairs", ifc="IfcRailing", elevation="rail", metallic=True),
     _trim("railing_glass", "stairs", ifc="IfcRailing", elevation=None),
     # A spiral kit's parts (resolve/stairs/spiral_solids.py), billed whole in [stair_kits].
     C("spiral_stair_column", trade="stairs", ifc_class="IfcColumn", finish_group="element",
@@ -314,11 +315,11 @@ ROWS: tuple[C, ...] = (
     # Structural hardware rides with the members it joins. The carved-off families stay
     # FRAMING deliberately: this decides the viewer's container, the cost code decides who
     # is quoted (takeoff/cost_codes.py).
-    _trim("connector", "framing", ifc="IfcMechanicalFastener", elevation=None),
+    _trim("connector", "framing", ifc="IfcMechanicalFastener", elevation=None, metallic=True),
     _trim("connector_embedded", "framing", ifc=_FOOTING, elevation=None, finish=None,
-      label="Cast-in connector"),
+      label="Cast-in connector", metallic=True),
     _trim("connector_hanger", "framing", ifc=_FOOTING, elevation=None, finish=None,
-      label="Joist hanger"),
+      label="Joist hanger", metallic=True),
     # Geometry-IR kinds that are not ResolvedSolid categories.
     C("wall", elevation_family="body", non_solid=True, collision=_HARD),
     # A wall's skin above its plate (resolve/model_wall_skin.py): drawn as its wall.

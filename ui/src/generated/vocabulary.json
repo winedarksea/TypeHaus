@@ -389,6 +389,23 @@
     "window_well_stone": 10393996,
     "window_well_wall": 11051932
   },
+  "metallicSolidCategories": [
+    "beam_cap",
+    "bug_screen",
+    "connector",
+    "connector_embedded",
+    "connector_hanger",
+    "downspout",
+    "flashing",
+    "gutter",
+    "opening_head_flashing",
+    "panel_strap",
+    "railing",
+    "railing_infill",
+    "seam_clamp",
+    "snow_guard",
+    "wall_corner"
+  ],
   "recordFamilyTrades": {
     "baseboard": [
       "carpentry"
@@ -434,6 +451,24 @@
       "framing"
     ]
   },
+  "roofSkinMemberCategories": [
+    "air_gap",
+    "airgap",
+    "cladding",
+    "corner_trim",
+    "drip_edge",
+    "finish",
+    "furring",
+    "gutter",
+    "insulation",
+    "lining",
+    "membrane",
+    "ridge_cap",
+    "ridge_closure",
+    "roof_panel_hem",
+    "sheathing",
+    "soffit"
+  ],
   "solidCategoryLabels": {
     "attic_access": "Attic access hatch",
     "backfill_cap": "Backfill cap (clay)",
