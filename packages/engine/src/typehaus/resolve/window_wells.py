@@ -114,7 +114,10 @@ def resolve_window_wells(model: ResolvedModel) -> list[Finding]:
         if problem:
             findings.append(Finding(severity=Severity.WARN, check_id=_CHECK,
                                     message=f"{well.tag} derives no geometry: {problem}",
-                                    element_tags=(well.tag,)))
+                                    element_tags=(well.tag,),
+                                    fix_hint=None if standard is not None else
+                                    "list library BLOCK_WELL_STANDARD (a covered block well "
+                                    "with its ladder), or author a WindowWellStandard"))
             continue
         record, why = _resolve(model, storey, well, standard, row, opening, wall, ground)
         if record is None:

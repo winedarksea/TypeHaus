@@ -98,7 +98,7 @@ WINDOW_WELL_LADDER = WellLadderRow(product_ref="PROD-WELL-LADDER",
 
 #: The starter's first escape well, whole: set it on a plan in place of the cast court.
 BLOCK_WELL_STANDARD = WindowWellStandard(
-    tag="WINDOW-WELL-STANDARD", rows=WINDOW_WELL_ROWS, default="segmental_block",
+    uid="F9F0V6VFHD", tag="WINDOW-WELL-STANDARD", rows=WINDOW_WELL_ROWS, default="segmental_block",
     rim_above_grade=inch(2), floor_below_sill=inch(4), bed_depth=inch(12),
     side_clearance=inch(6),
     cover=WINDOW_WELL_COVER.model_copy(update={"slope": 0.1}), ladder=WINDOW_WELL_LADDER,

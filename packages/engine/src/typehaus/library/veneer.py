@@ -7,7 +7,7 @@ from typehaus.model import VeneerTieStandard
 #: A stud-mounted plate and hook for a deep cavity over exterior foam. Set it on a plan with a
 #: masonry wythe; the plate's length follows the foam.
 VENEER_TIE_HB_213_2X = VeneerTieStandard(
-    tag="VENEER-TIE-STANDARD", kind="adjustable_slotted",
+    uid="XQSE48Y6YY", tag="VENEER-TIE-STANDARD", kind="adjustable_slotted",
     reading="a READING of Hohmann & Barnard HB-213-2X adjustable veneer anchor (H&B's sheet does "
             "not use the word slotted; its own test is over 200 lbf at the 1 1/4\" maximum offset)",
     detail_irc_year=2024,

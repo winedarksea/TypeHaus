@@ -98,9 +98,11 @@ def test_empty_template_loads_and_accepts_a_room(tmp_path: Path):
     house = tmp_path / "blank"
     scaffold_house(house, "Blank", template="empty")
     base = load_plan(house)
-    assert base.ok, [f.message for f in base.findings if f.severity.value == "error"]
+    assert base.findings == []
     assert [s.tag for s in base.plan.storeys] == ["main"]
-    assert list(base.plan.storey_elements("main")) == []
+    # Nothing drawn: only the library's trim and shingle standards, listed in assemblies.py.
+    assert {e.element_kind for e in base.plan.storey_elements("main")} == {
+        "TrimStandard", "RoofingStandard"}
 
     state = ProjectState.open(house)
     state.apply_macro({"macro": "draw_room_rect", "storey": "main", "a": [0.0, 0.0],

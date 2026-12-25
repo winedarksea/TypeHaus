@@ -81,5 +81,5 @@ _storeys = (
 
 PLAN = PlanModel(project=_project, library=_library, storeys=_storeys).with_elements(
     "main",
-    [*main.NODES, *main.WALLS, *main.OPENINGS, *main.ROOMS, *placeables.MAIN_PLACEABLES],
+    [*assemblies.STANDARDS, *main.NODES, *main.WALLS, *main.OPENINGS, *main.ROOMS, *placeables.MAIN_PLACEABLES],
 )
