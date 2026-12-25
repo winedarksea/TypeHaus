@@ -49,7 +49,8 @@ def _stand_reading(ctx: CheckContext, tag: str, legs: list[Post]) -> tuple[str, 
         missing.append(f"the weight_lb of {tag}'s type")
     if rated is not None and weight is not None and rated < weight:
         missing.append(f"a stand rated for {weight:g} lb, not {rated:g} lb")
-    said = "" if missing else f"{tag} on stand {ref}, rated {rated:g} lb for its {weight:g} lb"
+    said = "" if missing else (
+        f"{tag} on stand {ref}, rated {rated:g} lb for its {weight:g} lb, anchorage not graded")
     return said, missing
 
 

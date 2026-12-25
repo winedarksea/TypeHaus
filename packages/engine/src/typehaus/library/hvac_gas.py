@@ -154,7 +154,7 @@ GOODMAN_GLZS5BA2410A = EquipmentType(
     name="Goodman GLZS5BA2410A R-32 heat pump, 2 ton",
     footprint=(inch(29), inch(29)), height=inch(39.5), plan_symbol="heat-pump-outdoor",
     fuel="electric", seer2=15.2, min_circuit_ampacity_a=13.8, max_overcurrent_a=20,
-    utilization_connection="fastened",
+    utilization_connection="fastened", weight_lb=171,
     heating_ratings=tuple(HeatPumpRating(
         outdoor_db_f=t, minimum_btuh=btuh, rated_btuh=btuh, maximum_btuh=btuh,
         return_db_f=70.0, basis=RatingBasis.MANUFACTURER, citation=_GLZS5_CITE)
@@ -173,7 +173,10 @@ GOODMAN_GLZS5BA2410A = EquipmentType(
     source=("Goodman GLZS5BA2410A: 24,000 Btu/h nominal, SEER2 15.2, single-stage, 29 x 29 x "
             "39 1/2 in., MCA 13.8 A / MOCP 20 A, 3/8 + 3/4 in. valves; airflow clearances "
             "10/10/18/20 in., 60 in. overhead. " + _GLZS5_SPEC + ". HSPF2 and the rated "
-            "sensible cooling are UNREAD, so cooling_capacity_btuh is not stated."),
+            "sensible cooling are UNREAD, so cooling_capacity_btuh is not stated. Equipment "
+            "weight 171 lb (186 shipping): Goodman SS-GLZS5B-R32 p.3, "
+            "https://www.goodmanmfg.com/docs/librariesprovider6/default-document-library/"
+            "ss-glzs5b-r32.pdf (read 2026-12-25)."),
 )
 
 # Upflow cased A-coil, 17 1/2 in.: for a B (17 1/2) furnace, or an A (14) one, since
