@@ -218,7 +218,10 @@ def _unit(a: tuple[float, float]) -> tuple[float, float]:
 def _emit_led_leads(b: SceneBuilder, model: ResolvedModel, storey: str,
                     device_positions: dict) -> None:
     """The derived 24 V leads (→ resolve/led_leads.py) in plan, gear to feed, each labelled
-    with its gauge; every driver and controller boxed and tagged once."""
+    with its gauge; every driver and controller boxed and marked once."""
+    from typehaus.emit.draw.trade_sheet.marks import led_gear_marks
+
+    marks = led_gear_marks(model)
     gear: dict[str, str] = {}
     for lead in model.led_leads:
         if lead.storey != storey:
@@ -257,7 +260,7 @@ def _emit_led_leads(b: SceneBuilder, model: ResolvedModel, storey: str,
                        layer="E-LITE-COVE", lineweight=PROFILE, closed=True))
         if len(bank) == 1:
             tag, kind, _ = bank[0]
-            text = f"{kind} {tag.split('-LT-')[-1] if '-LT-' in tag else tag}"
+            text = marks.get(tag, kind)
         else:
             kinds = [kind for _, kind, _ in bank]
             text = " / ".join(f"{k} x{kinds.count(k)}" for k in ("DRV", "CTRL") if k in kinds)
