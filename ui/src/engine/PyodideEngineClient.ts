@@ -1,5 +1,6 @@
 import { bootMark } from "./bootMarks";
 import { decodeModel } from "./decodeModel";
+import { rebaseHouseAssets } from "./houseAssets";
 import type { EngineeringCalculations } from "./engineeringTypes";
 // The offline EngineClient (editing added in U9). Runs the engine in a pyodide Web
 // Worker; no server, no network after first load. Read/compute is fully supported — getModel
@@ -166,7 +167,8 @@ export class PyodideEngineClient implements EngineClient {
     const t0 = performance.now();
     const bytes = await this.call<Uint8Array>("model");
     bootMark("modelFetch", performance.now() - t0);
-    return decodeModel(bytes);
+    return rebaseHouseAssets(decodeModel(bytes),
+      this.sheetsBase && new URL("../asset/", this.sheetsBase).href);
   }
 
   async getEngineeringCalculations(): Promise<EngineeringCalculations> {

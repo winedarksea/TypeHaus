@@ -144,6 +144,9 @@ class ModelRepresentation(HausModel):
     symbol: str | None = None
     # Generated part role -> catalog material tag; the builder never names house materials.
     material_refs: dict[str, str] = Field(default_factory=dict)
+    # House image painted on a hanging's ``tapestry`` face, under ``assets/placeables/``. None
+    # draws its flat colour.
+    artwork: str | None = None
 
 
 class WallAttachment(HausModel):

@@ -1,4 +1,6 @@
 import bundlerSource from "../../scripts/house-files.mjs?raw";
+import type { Model } from "../model/types";
+import { rebaseHouseAssets } from "./houseAssets";
 import { TEXT_EXT } from "./openHouse";
 
 function assert(condition: unknown, message: string): asserts condition {
@@ -29,4 +31,12 @@ export function runOpenHouseTests() {
       `A picked house must load .${extension} — plan modules open these by path at import time`);
   }
   assert(!TEXT_EXT.test("out/model.glb"), "Binary build output is never plan source");
+
+  // Offline, a type's artwork is read beside its bundled house; a picked folder has none.
+  const artworkAt = (base: string | null) => rebaseHouseAssets({ catalog: { canvas_object_types: [
+    { artwork: "/asset/assets/placeables/a.png" }] } } as unknown as Model, base)
+    .catalog?.canvas_object_types?.[0].artwork;
+  assert(artworkAt("https://x.test/app/houses/h/asset/")
+    === "https://x.test/app/houses/h/asset/assets/placeables/a.png", "Artwork sits beside its house");
+  assert(artworkAt(null) === null, "A house with no image folder draws the flat colour");
 }

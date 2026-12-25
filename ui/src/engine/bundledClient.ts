@@ -1,5 +1,6 @@
 import type { Model } from "../model/types";
 import { houseAssetDir } from "./bundledHouses.mjs";
+import { rebaseHouseAssets } from "./houseAssets";
 import { loadModelSnapshot } from "./modelSnapshot";
 import { loadBundledHouse } from "./openHouse";
 import { PyodideEngineClient } from "./PyodideEngineClient";
@@ -12,7 +13,8 @@ export function createBundledClient(
   const sheets = new URL(`${houseAssetDir(houseId)}/sheets/`, document.baseURI).href;
   const client = new PyodideEngineClient(loadBundledHouse(houseId), sheets);
   if (onSnapshot) {
-    void loadModelSnapshot(houseId).then((model) => onSnapshot(model, client)).catch(() => undefined);
+    void loadModelSnapshot(houseId).then((model) => onSnapshot(
+      rebaseHouseAssets(model, new URL("../asset/", sheets).href), client)).catch(() => undefined);
   }
   return client;
 }

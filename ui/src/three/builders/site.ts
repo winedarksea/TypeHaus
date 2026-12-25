@@ -165,7 +165,7 @@ export function buildCanvasObject(
     const base = mount?.kind === "floor" && mount.recessed_into_host_surface
       ? elevation - height : elevation;
     return buildCanvasObjectParts(parent, item, parts, center, mode, base, picks, byUid,
-      materials, meshes, shared);
+      materials, meshes, shared, type?.artwork);
   }
   const color = item.domain === "electrical" ? 0xd69e2e
     : item.domain === "plumbing" ? 0x4299e1 : item.domain === "mechanical" ? 0x718096 : palette.member.wood;
@@ -298,6 +298,7 @@ export function buildCanvasObjectParts(
   catalog?: readonly MaterialAppearance[],
   meshes: readonly PackedMesh[] = [],
   shared?: PartGeometries,
+  artwork?: string | null,
 ): THREE.Object3D {
   const group = new THREE.Group();
   const materials = new Map<string, THREE.Material>();
@@ -309,7 +310,7 @@ export function buildCanvasObjectParts(
     const key = `${part.role === "tapestry" ? "tapestry" : ""}|${board ? board.key : ""}|${part.material_ref}|${part.color}|${opacity}|${part.metalness}|${part.roughness}`;
     let material = materials.get(key);
     if (!material) {
-      material = (isTapestry(part.role) && mode === "nordic" ? createTapestryMaterial(item.type) : null)
+      material = (isTapestry(part.role) && mode === "nordic" ? createTapestryMaterial(artwork) : null)
         ?? (board ? createPlankMaterial(mode, board, part.color, part.roughness,
         authoredAppearance(part.material_ref, catalog))
         : marble ? createMarbleMaterial(mode, part.color, 0.3)

@@ -18,7 +18,7 @@
 
 import { BUNDLED_HOUSES, HOUSES_DIR, houseAssetDir } from "../src/engine/bundledHouses.mjs";
 import { PUBLIC_WITHHELD, houseFiles } from "./house-files.mjs";
-import { statSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, statSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, resolve, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFileSync } from "node:child_process";
@@ -52,6 +52,18 @@ function bundle({ id, required }) {
   const outFile = join(outDir, "house.json");
   mkdirSync(outDir, { recursive: true });
   writeFileSync(outFile, JSON.stringify(files));
+
+  // The images `haus serve` answers at /asset/ (ui/src/engine/houseAssets.ts re-bases them here).
+  const images = join("assets", "placeables");
+  if (statSync(join(houseDir, images), { throwIfNoEntry: false })) {
+    const outImages = join(outDir, "asset", images);
+    mkdirSync(outImages, { recursive: true });
+    for (const name of readdirSync(join(houseDir, images))) {
+      if (/\.(png|jpe?g|webp)$/i.test(name)) {
+        copyFileSync(join(houseDir, images, name), join(outImages, name));
+      }
+    }
+  }
   console.log(`[pwa] wrote ${outFile} (${Object.keys(files).length} files)`
     + (IS_PUBLIC ? ` — public build, ${PUBLIC_WITHHELD.join(", ")} withheld` : ""));
 
