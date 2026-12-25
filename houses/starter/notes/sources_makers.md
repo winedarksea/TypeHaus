@@ -61,7 +61,7 @@ https://www.buildsite.com/pdf/owenscorning/Raft-R-mate-Attic-Rafter-Vents-Produc
 
 > ⚠ **For P3.** At 2x12 @ 16 in. (decision 8) each bay takes a half vent, whose NFA nobody
 > has published. Also, a 2x12 is 11¼ in. deep, while R-38C (10¼ in.) plus a 1½ in. channel
-> is 11¾ in., so the batt is compressed about ½ in. Hand-work both in `cape_basis.md` before
+> is 11¾ in., so the batt is compressed about ½ in. Hand-work both in `starter_basis.md` before
 > encoding decision 19.
 
 ## Sheathing: Huber ZIP System (7/16 in., non-R)
@@ -310,7 +310,7 @@ https://www.buildsite.com/pdf/owenscorning/Raft-R-mate-Attic-Rafter-Vents-Produc
 - **Superseded 2026-12-19:** the starter uses Brentwood AccuVent (Original, ACBP11754),
   1.5" deep x 14.5" x 41" for 16" o.c., "Airflow 15.5 sq/in" — READ,
   https://www.brentwoodindustries.com/product-categories/accuvent. The half Raft-R-Mate left
-  intake at 0.93x the ridge (`cape_basis.md` §6).
+  intake at 0.93x the ridge.
 
 **2. Shingle ridge vent, slot and caps** (decision 175) — chosen: **GAF Cobra Snow Country Advanced**
 (12 in. caps), over OC ProEdge. Kept GAF: it is the 18 in²/LF the house already read, with a snow
@@ -463,7 +463,7 @@ https://forms.iapmo.org/email_marketing/codespotlight/2018/aug16.htm
   accordance with Section 608.5".
 - Reading: the tank trigger is the closed system (meter or PRV check), not the heater; the T&P
   drain is 608.5 as amended by MN 4714.0608 (18" of the floor, air gap). This closes the open
-  half of item 7 in `cape_open_reads.md`. It is a training-manual reproduction, not the
+  half of the expansion-tank question. It is a training-manual reproduction, not the
   published code page; the edition is 2018 UPC.
 
 **10. Apron flashing legs** — READ. Owens Corning Roofing Install Manual (2018-era; the copy

@@ -167,11 +167,11 @@ wants R-60 at the edge, 18.5".
 UpCodes 2026-11-05 by the repo): 50 psf ground snow, **2 stories + basement**, 1,500 psf soil
 (`site.py`, `soil_class="ML"`): **25" x 7"** for the 32-ft basis width; footnote b for a 26-ft
 house: 3 steps of 2 ft below 32 ft = -6" W, -3" T (T not under 6") = **19" x 6"**. The Cape was
-already read as 2 stories over the footing (main + upper, `cape_basis.md` §3 "20" against 19""),
+already read as 2 stories over the footing (main + upper, 20" against 19"),
 so the perimeter **20" x 8" strip stays**: no change. FT-B-STR-S (40" x 18") carries the girder
 line and is graded by `girder_footing`; its load rises with the new upper-storey roof/walls and
 the study moves it: re-run in P5. Ground snow 50 psf is the table's column; the roof snow is
-0.7 x 50 = 35 psf (Minn. R. 1309.0301 fn, per `cape_basis.md` §3).
+0.7 x 50 = 35 psf (Minn. R. 1309.0301 fn).
 
 **R602.10 bracing and insulated sheathing** (HUB 3021 rev 02/12/2025 ZIP-R manual,
 https://huberwood.com/uploads/documents/technical/ZIP-System-R-sheathing-Installation-Manual.pdf,
@@ -199,13 +199,13 @@ hand read.
 Source: https://www.revisor.mn.gov/rules/1322.0403/ (read 2026-12-19).
 - Total (cfm) = 0.02 x conditioned sf + 15 x (bedrooms + 1). Continuous = total / 2, minimum
   40 cfm (R403.5.3).
-- **CFA** (basement in, stair wells deducted per storey, as `cape_basis.md` §10): 936 + 902.1 +
+- **CFA** (basement in, stair wells deducted per storey): 936 + 902.1 +
   900.8 = **2,739 sf** (gross 3 x 936 = 2,808). The two-storey box has the same wells.
 - Bedrooms: 3 upstairs + flex = **4**.
 - **Total = 0.02 x 2,739 + 15 x 5 = 54.8 + 75 = 129.8, so 130 cfm** (131 at 2,808 sf).
   **Continuous = 65 cfm.**
 
-**B130E65RT reconciliation.** The maker data, as recorded in `cape_basis.md` §11 /
+**B130E65RT reconciliation.** The maker data, as recorded in
 `sources_makers.md` (not re-read today): 131 cfm at 0.2" w.g., 119 cfm at 0.4". The model sets
 `ventilation_cfm=115.0` (`mep_types.py:45`), the old 4-person-less value. The new need (130) is
 above the 0.4" delivered flow (119) and equals the 0.2" flow only at 130 = ~0.217". **The 115 is
@@ -413,7 +413,7 @@ mounted at the maker's height (not read).
 
 ## 11. Cape-notes §9 flags
 
-**(a) Rim insulation.** `cape_basis.md` §9: rim band at ~R-13 vs R-20 passes only through the UA
+**(a) Rim insulation.** The rim band at ~R-13 vs R-20 passes only through the UA
 trade-off. **What the model carries:** 2" FROTH-PAK at the main-deck band over the basement
 (`CR-RIM-FOAM`, a `ConstructionRule` of kind `blocking`, takeoff category `rim-spray-foam`,
 `site.py` neighbours in `assemblies.py`). **Does the heat-loss read it:** no. `grep` of
