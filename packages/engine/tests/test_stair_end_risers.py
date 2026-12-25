@@ -17,16 +17,30 @@ from __future__ import annotations
 import pytest
 
 from typehaus.checks.code.mn_residential.stair_end_risers import stair_end_risers
+from typehaus.checks.code.mn_residential.stair_nosings import tread_depth
 from typehaus.checks.code.mn_residential.stairs import stair_geometry
 from typehaus.checks.structural.stairs import stair_riser_uniformity
 from typehaus.findings import Result
-from typehaus.quantities import inch
+from typehaus.library import ALL_MATERIALS
+from typehaus.model import (
+    DeckLayer,
+    FloorOpening,
+    FloorOpeningPurpose,
+    Occupancy,
+    PlanModel,
+    Room,
+    Slab,
+    Stair,
+)
+from typehaus.quantities import ft, inch, pt
+from typehaus.resolve import resolve
 from typehaus.resolve.walking_surface import (
     deck_owning_opening,
     room_finish_at,
     surfaces_at,
 )
 
+from _box_plan import WOOD, box_floor, box_library, box_plan, box_shell, box_storey
 from _helpers import check_context
 
 _FT = 0.3048
@@ -182,3 +196,62 @@ def test_hardscape_counts_as_a_surface_a_flight_foots_on(catlin_model):
     finding = _by_tag(stair_end_risers(check_context(model=catlin_model)), "ST-BW-ENTRY")
     assert finding.result is Result.PASS
     assert "off SL-WK-C" in finding.message
+
+
+# ------------------------------------------------------ a flight that states no elevations
+def _default_flight(**stair) -> PlanModel:
+    """A basement slab, a joisted main floor under 3/4" oak, and one flight between them."""
+    nodes, walls = box_shell(key="B", prefix="B", top=ft(8))
+    outline = (pt(ft(2), ft(5)), pt(ft(15), ft(5)), pt(ft(15), ft(8, 6)), pt(ft(2), ft(8, 6)))
+    plan = box_plan(
+        FloorOpening(uid="FO00000001", tag="FO-1", purpose=FloorOpeningPurpose.STAIR,
+                     outline=outline),
+        box_floor(subfloor=DeckLayer(material_ref="wood", thickness=inch(0.75)),
+                  openings=("FO-1",)),
+        Room(uid="RM00000001", tag="RM-1", seed=pt(ft(1), ft(1)), occupancy=Occupancy.LIVING,
+             floor_finish="oak"),
+        Stair(uid="SR00000001", tag="S-1", floor_opening="FO-1", from_storey="cellar",
+              to_storey="main", width=ft(3), start=pt(ft(2), ft(5, 3)),
+              riser_thickness=inch(0.75), **stair),
+        library=box_library(materials=(WOOD, *ALL_MATERIALS)))
+    cellar = (*nodes, *walls, Slab(
+        uid="SL00000001", tag="SL-1", outline=tuple(n.position for n in nodes),
+        thickness=inch(4), assembly="EXT"))
+    return plan.model_copy(update={
+        "storeys": (box_storey("cellar", ft(-9), ft(8)), *plan.storeys),
+        "elements": {"cellar": cellar, **plan.elements}})
+
+
+def test_a_flight_with_no_elevations_climbs_finished_floor_to_finished_floor():
+    ctx = check_context(plan=_default_flight(tread_material="oak"))
+    (stair,) = ctx.model.stairs
+    assert stair.base_elevation_m / _IN == pytest.approx(-108.0)  # the bare slab
+    assert stair.arrival_elevation_m / _IN == pytest.approx(1.5)  # 3/4" sheet, 3/4" oak
+    assert [f.result for f in stair_end_risers(ctx)] == [Result.PASS]
+    # The arrival floor's nosing is the flight's own tread stock, so the last tread is as
+    # deep as the rest.
+    assert [f.result for f in tread_depth(ctx)] == [Result.PASS]
+
+
+def test_an_authored_rise_still_wins():
+    ctx = check_context(plan=_default_flight(
+        base_elevation=ft(-9), top_elevation=inch(0)))
+    (stair,) = ctx.model.stairs
+    assert (stair.base_elevation_m, stair.arrival_elevation_m) == (
+        pytest.approx(-9 * _FT), pytest.approx(0.0))
+
+
+def test_a_flight_with_no_known_tread_stock_names_the_field_to_author():
+    (finding,) = tread_depth(check_context(plan=_default_flight()))
+    assert finding.result is Result.FAIL and "head_nosing_material" in finding.message
+
+
+def test_a_winder_derives_the_elevations_its_house_authors():
+    """``ST-W`` states 121.5" and 241.5": 3/4" sheet and 3/4" oak on the 10' and 20' joists."""
+    from _winder_house import WINDER_STAIR, winder_plan
+
+    authored, derived = (resolve(winder_plan(stair=stair))[0].stairs[0] for stair in (
+        WINDER_STAIR, WINDER_STAIR.model_copy(update={
+            "base_elevation": None, "top_elevation": None})))
+    assert derived.members == authored.members
+    assert derived.arrival_elevation_m == authored.arrival_elevation_m

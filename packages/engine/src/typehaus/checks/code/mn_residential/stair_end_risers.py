@@ -5,17 +5,17 @@ Split out of ``stairs.py`` unchanged but for a spiral's own 9 1/2" cap (R311.7.1
 
 from __future__ import annotations
 
-import math
-
-from shapely.geometry import Polygon
-
 from typehaus.checks.code.mn_residential._common import _fail, _pass, _unknown
 from typehaus.checks.code.mn_residential.stairless import no_stairs
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, not_applicable
 from typehaus.quantities import inch
 from typehaus.resolve.stairs.foot import foot_point
-from typehaus.resolve.stairs.walkline import finished_step_elevation
+from typehaus.resolve.stairs.walkline import (
+    WALKING_CATEGORIES,
+    ascent_probes,
+    finished_step_elevation,
+)
 
 _MAX_STAIR_RISER = inch(7.75)
 _MAX_SPIRAL_RISER = inch(9.5)  # R311.7.10.1
@@ -23,63 +23,12 @@ _MAX_SPIRAL_RISER = inch(9.5)  # R311.7.10.1
 # may exceed 7 3/4". Both limits are measured between WALKING SURFACES, which is the whole
 # difficulty — see ``stair_end_risers``.
 _MAX_RISER_VARIATION = inch(0.375)
-#: Categories whose top face is a surface a foot lands on, ascending order aside.
-_WALKING_CATEGORIES = frozenset({"tread", "winder", "landing"})
-
-
-#: How far off the flight to step, as fractions of a going. One probe is not enough in
-#: either direction: a short step lands on a narrow threshold and a long one clears it. The
-#: outermost reach is bounded by the code rather than by taste — R311.7.6 puts a landing at
-#: least 36" deep in the direction of travel at both ends of a flight, so anything found
-#: within that of the nosing IS this flight's landing and not some other floor. Two goings
-#: is 20"-22" here, comfortably inside it, and the elevation band below is what actually
-#: keeps a surface at the wrong level out.
-#:
-#: ST-SG-PORCH is why the long reaches exist: it heads onto 12" of W-SG-E1's wall top,
-#: decked flush with the porch plank beside it and deliberately NOT MODELLED (3 sf of trim
-#: over concrete with nothing to frame — params/sunken_garden.py). Probing only one going
-#: out lands in that gap and reports UNKNOWN about a surface that is continuous underfoot.
-_PROBE_FRACTIONS = (0.35, 0.6, 1.0, 1.5, 2.0)
 #: How far a candidate surface may sit from where a riser off the end tread would put it
 #: before it is judged to be a different surface entirely rather than a mis-met one. Two
 #: risers: generous enough that a flight landing a whole riser out is still MEASURED (and
 #: fails), tight enough that the slab 2'-10" under a garage flight is not mistaken for the
 #: bridge deck it actually arrives on.
 _END_SURFACE_BAND_RISERS = 2.0
-
-
-def _ascent_probes(stair, at_top: bool) -> list[tuple[float, float]]:
-    """Plan points stepping off the flight at the foot or the head.
-
-    The floor a flight springs from and the floor it arrives at are both beyond the
-    flight's own footprint, and neither can be found by probing a tread. The head is inside
-    the flight's own well, a hole in the very deck being looked for; the foot of an upper
-    flight in a stacked well (catlin's ST-M2S) stands over the well of the flight below it.
-    """
-    walking = sorted((member for member in stair.members
-                      if member.category in _WALKING_CATEGORIES),
-                     key=lambda member: member.z1_m)
-    if len(walking) < 2:
-        return []
-
-    def centre(member):
-        if member.plan_outline:
-            middle = Polygon(member.plan_outline).centroid
-            return middle.x, middle.y
-        return ((member.p0[0] + member.p1[0]) / 2.0, (member.p0[1] + member.p1[1]) / 2.0)
-
-    near, inboard = (walking[-1], walking[-2]) if at_top else (walking[0], walking[1])
-    x0, y0 = centre(near)
-    x1, y1 = centre(inboard)
-    # ``inboard`` is the neighbour INSIDE the run at either end, so ``near - inboard``
-    # always points off the flight — up-and-out at the head, down-and-out at the foot.
-    dx, dy = x0 - x1, y0 - y1
-    span = math.hypot(dx, dy)
-    if span < 1e-9:
-        return []
-    step = max(span, stair.going_depth_m)
-    return [(x0 + dx / span * step * f, y0 + dy / span * step * f)
-            for f in _PROBE_FRACTIONS]
 
 
 @check(Tier.CODE, "code.R311_7_5_1_stair_end_risers")
@@ -112,7 +61,12 @@ def stair_end_risers(ctx: CheckContext) -> list[Finding]:
     flight with fewer than two walking surfaces, which has no riser to measure.
     """
     from typehaus.checks.code.mn_residential.stair_arrival import head_threshold
-    from typehaus.resolve.walking_surface import deck_owning_opening, room_finish_at
+    from typehaus.resolve.walking_surface import (
+        deck_owning_opening,
+        finish_depth_in,
+        own_finish,
+        room_finish_at,
+    )
     from typehaus.resolve.walking_surface import surfaces_at as _surfaces_at
 
     cid, code = "code.R311_7_5_1_stair_end_risers", "R311.7.5.1"
@@ -121,7 +75,7 @@ def stair_end_risers(ctx: CheckContext) -> list[Finding]:
     out: list[Finding] = []
     for stair in ctx.model.stairs:
         walking = sorted(finished_step_elevation(stair, member) for member in stair.members
-                         if member.category in _WALKING_CATEGORIES)
+                         if member.category in WALKING_CATEGORIES)
         if len(walking) < 2:
             out.append(not_applicable(cid, f"{stair.tag} resolves fewer than two walking "
                                        "surfaces, so it has no riser to measure",
@@ -139,7 +93,7 @@ def stair_end_risers(ctx: CheckContext) -> list[Finding]:
             storey = stair.to_storey if at_top else stair.storey
             end_tread = walking[-1] if at_top else walking[0]
             wanted = end_tread + (stair.riser_height_m if at_top else -stair.riser_height_m)
-            probes = _ascent_probes(stair, at_top)
+            probes = ascent_probes(stair.members, stair.going_depth_m, at_top)
             if not probes:
                 gap = f"{stair.tag} has no run direction to step off at the {label}"
                 break
@@ -157,12 +111,15 @@ def stair_end_risers(ctx: CheckContext) -> list[Finding]:
                     if at_top and opening_tag else None)
             if deck is not None:
                 deck_tag, deck_top = deck
+                own = own_finish(ctx.model, deck_tag)  # outranks the room's, as in surfaces_at
                 # The well's own deck is the arrival, but its FINISH belongs to the room the
                 # flight steps out into — read at the probes, since a Room's axis cell is
                 # not cut by a floor opening.
                 for probe in probes:
                     room_tag, finish_ref, finish_in = room_finish_at(
                         ctx.model, storey, probe)
+                    if own is not None:
+                        finish_ref, finish_in = own, finish_depth_in(ctx.model, own)
                     candidates.append((deck_tag, deck_top, room_tag, finish_ref, finish_in))
                     if room_tag is not None:
                         break

@@ -14,7 +14,7 @@ from typehaus.quantities import Length, Point2D, inch
 
 @register_element
 class Stair(Element):
-    """Rise derived from storey elevations; geometry is selected by ``layout``."""
+    """Rise derived from the two finished floors it joins; geometry is selected by ``layout``."""
 
     # The hole the flight comes up through, in the storey above. ``None`` for a run that
     # does not pass through a floor at all — a step-down within one storey, of which the
@@ -28,11 +28,11 @@ class Stair(Element):
     floor_opening: str | None = None
     from_storey: str
     to_storey: str
-    # Explicit absolute elevations, for a flight whose rise is not the gap between two
-    # storey data. Authored together or not at all: ``base_elevation`` is the walking
+    # Explicit absolute elevations, for a flight whose ends are not the two storeys' finished
+    # floors. Authored together or not at all: ``base_elevation`` is the walking
     # surface the flight springs from and ``top_elevation`` the one it arrives at, both in
-    # the project frame, exactly as a storey elevation is. Unset — the ordinary case — the
-    # rise stays ``to_storey.elevation - from_storey.elevation`` and nothing moves.
+    # the project frame, exactly as a storey elevation is. Unset — the ordinary case — each
+    # end is the finished floor there: deck, subfloor and covering (``resolve/stairs/ends``).
     base_elevation: Length | None = None
     top_elevation: Length | None = None
     # The pour the foot stands on, in place of ``base_elevation``: the base is derived from
@@ -59,8 +59,9 @@ class Stair(Element):
     underside_thickness: Length = inch(5 / 8)
     underside_unpainted: bool = False  # taped, no coat (``Room.unpainted``'s spelling)
     # The nosing at the arrival floor's edge (R311.7.5.3 counts it): a lip over the head
-    # riser, tread-deep, projecting the flight's nosing. ``None`` falls back to the house
-    # ``MillworkStandard``'s tread stock for a flight it scopes, else no stairhead nosing.
+    # riser, tread-deep, projecting the flight's nosing. ``None`` falls back to
+    # ``tread_material`` (an uncovered tread's), then the house ``MillworkStandard``'s tread
+    # stock for a flight it scopes, else no stairhead nosing.
     head_nosing_material: str | None = None
     # Maximum support spacing, evenly divided across the width (per flight on a U; the
     # straight flight on a winder), including both edge stringers. None retains two edge

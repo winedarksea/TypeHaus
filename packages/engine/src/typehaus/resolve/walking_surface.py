@@ -84,7 +84,7 @@ class FloorSurface:
         return self.deck_top_m + self.finish_in * 0.0254
 
 
-def _finish_depth(model: ResolvedModel, finish_ref: str | None) -> float | None:
+def finish_depth_in(model: ResolvedModel, finish_ref: str | None) -> float | None:
     """Inches a ``floor_finish`` tag adds, ``0.0`` for a coating, ``None`` if unstated."""
     if finish_ref is None:
         return 0.0
@@ -177,15 +177,15 @@ def surfaces_at(model: ResolvedModel,
         # RM-M-LIVING is the case: it is authored LVP and spans a wood bay and a coated
         # concrete band, and its centroid lands on the band. Taking the room's finish there
         # stood the plank on top of the cap and lifted the floor 6 mm.
-        own = _own_finish(model, tag)
+        own = own_finish(model, tag)
         if own is not None:
-            finish_ref, finish_in = own, _finish_depth(model, own)
+            finish_ref, finish_in = own, finish_depth_in(model, own)
         out.append(FloorSurface(deck_tag=tag, deck_top_m=top, room_tag=room_tag,
                                 finish_ref=finish_ref, finish_in=finish_in))
     return out
 
 
-def _own_finish(model: ResolvedModel, deck_tag: str) -> str | None:
+def own_finish(model: ResolvedModel, deck_tag: str) -> str | None:
     """The ``floor_finish`` a ``FloorSystem``/``Slab`` states for itself, if any."""
     by_tag = getattr(model.plan, "by_tag", None)
     element = by_tag(deck_tag) if by_tag is not None else None
@@ -220,7 +220,7 @@ def room_finish_at(model: ResolvedModel, storey: str, point: tuple[float, float]
             if excluded and not any(material.tag == ref and material.coating
                                     for material in model.plan.library.materials):
                 return room.tag, None, 0.0
-            return room.tag, ref, _finish_depth(model, ref)
+            return room.tag, ref, finish_depth_in(model, ref)
     return None, None, 0.0
 
 

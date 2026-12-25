@@ -11,6 +11,8 @@ from __future__ import annotations
 import math
 from dataclasses import replace
 
+from shapely.geometry import Polygon
+
 from typehaus.findings import Finding
 from typehaus.findings import element_error as _error
 from typehaus.model.floors import FloorOpening, FloorSystem, Slab
@@ -31,6 +33,7 @@ from typehaus.resolve.stairs.common import (
     _landing_deck,
     _tread_thickness,
 )
+from typehaus.resolve.stairs.ends import finished_ends
 from typehaus.resolve.stairs.finish import (
     landing_nosing_parts,
     lower_stair_substrates,
@@ -53,6 +56,7 @@ from typehaus.resolve.stairs.straight_ends import carry_straight_ends
 from typehaus.resolve.stairs.stringer_cuts import cut_stringer_profiles
 from typehaus.resolve.stairs.stringer_ends import carry_stringer_ends
 from typehaus.resolve.stairs.u_split import _u_split_landing_members
+from typehaus.resolve.stairs.walkline import ascent_probes
 from typehaus.resolve.stairs.well_wall import frame_well_walls
 from typehaus.resolve.stairs.winder import (
     _winder_stair_members,
@@ -158,6 +162,9 @@ def _resolve_stair(
             return None, [_error("integrity.stair_opening", f"stair {stair.tag} opening has "
                                  "no usable outline", stair.tag)]
         if stair.layout == "spiral":
+            if not explicit:
+                middle = Polygon(outline).centroid
+                z0, z_top = finished_ends(model, stair, [middle.coords[0]], [middle.coords[0]])
             return resolve_spiral_stair(stair, opening, z0, z_top)
         xs, ys = [point[0] for point in outline], [point[1] for point in outline]
         along_x = stair.run_direction == "x"
@@ -215,7 +222,33 @@ def _resolve_stair(
         return None, [_error("integrity.stair_geometry", f"stair {stair.tag} has "
                              f"{going_m / 0.0254:.1f}\" going; IRC R311.7 requires 10\"",
                              stair.tag)]
-    risers = math.ceil(rise / _MAX_RISER_M - 1e-9)  # an exact multiple is not one more
+    if opening is not None:
+        origin_x, origin_y = min(xs), min(ys)
+    else:
+        # ``start`` is required without an opening — the guard above returns an integrity
+        # error when it is missing — but that is two branches back from here.
+        assert stair.start is not None
+        origin_x, origin_y = stair.start.xy_m
+    # Unset reserves one stair width for a U's turn landing (in the run direction); an authored
+    # value is honoured down to the IRC R311.7.6 direction-of-travel minimum (see
+    # ``_MIN_LANDING_DEPTH_M``), which is 36" and *not* the stair width.
+    landing_depth_m = (max(stair.landing_depth.meters, _MIN_LANDING_DEPTH_M)
+                       if stair.landing_depth is not None else stair.width.meters)
+    if not explicit:
+        # Laid out once between the storey elevations, only to find the floor at each end.
+        count = _riser_count(rise)
+        try:
+            draft = _stair_members(stair, origin_x, origin_y, z0, count, rise / count, going_m,
+                                   physical_tread_m, nosing_m, landing_depth_m)
+        except ValueError:  # the winder checks below say what is wrong
+            draft = ()
+        z0, z_top = finished_ends(model, stair, ascent_probes(draft, going_m, False),
+                                  ascent_probes(draft, going_m, True))
+        rise = z_top - z0
+        if rise <= 0:
+            return None, [_error("integrity.stair_rise", f"stair {stair.tag} does not rise to "
+                                 "its destination's finished floor", stair.tag)]
+    risers = _riser_count(rise)
     treads = max(0, risers - 1)
     straight_treads = treads - stair.winder_count
     winder_layout = None
@@ -227,11 +260,6 @@ def _resolve_stair(
         except ValueError as exc:
             return None, [_error("integrity.stair_winders", f"stair {stair.tag}: {exc}",
                                  stair.tag)]
-    # Turn-landing depth (in the run direction) for the U-stair. Unset reserves one stair
-    # width; an authored value is honoured down to the IRC R311.7.6 direction-of-travel
-    # minimum (see ``_MIN_LANDING_DEPTH_M``), which is 36" and *not* the stair width.
-    landing_depth_m = (max(stair.landing_depth.meters, _MIN_LANDING_DEPTH_M)
-                       if stair.landing_depth is not None else stair.width.meters)
     # A winder turn consumes a square whose side is the stair width. The remaining treads
     # must still meet the 10 in. minimum on their straight walking line.
     if stair.layout in {"u_split_landing", "u_level_landing"}:
@@ -257,13 +285,6 @@ def _resolve_stair(
             stair, min(xs), max(xs), min(ys), max(ys), going_m, risers, landing_depth_m):
         return None, [_error("integrity.stair_opening", f"stair {stair.tag} extends outside "
                              f"floor opening {opening.tag!r}", stair.tag)]
-    if opening is not None:
-        origin_x, origin_y = min(xs), min(ys)
-    else:
-        # ``start`` is required without an opening — the guard above returns an integrity
-        # error when it is missing — but that is two branches back from here.
-        assert stair.start is not None
-        origin_x, origin_y = stair.start.xy_m
     support_floor_m = winder_supporting_floor(model, stair, z0) if winder_layout else z0
     try:
         members = _stair_members(stair, origin_x, origin_y, z0, risers, riser,
@@ -340,6 +361,10 @@ def _resolve_stair(
                          finish_parts=finish_parts,
                          winder_turn=(resolved_winder_layout(stair, origin_x, origin_y, nosing_m)
                                       if winder_layout is not None else None)), skirt_findings
+
+
+def _riser_count(rise_m: float) -> int:
+    return math.ceil(rise_m / _MAX_RISER_M - 1e-9)  # an exact multiple is not one more
 
 
 def _flight_footprint(stair: Stair, going_m: float, risers: int) -> list[tuple[float, float]]:
