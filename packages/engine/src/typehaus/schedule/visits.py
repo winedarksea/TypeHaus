@@ -23,17 +23,12 @@ from __future__ import annotations
 from datetime import date
 from typing import Any
 
+from typehaus.model.ids import derive_guid
 from typehaus.schedule.graph import implied_gates
 from typehaus.schedule.milestones import MILESTONE_OF_TRADE
 from typehaus.schedule.model import Constraint, Visit
 from typehaus.takeoff.costs import entries_for_key
 from typehaus.takeoff.visit_state import VisitEntry, package_of
-
-#: Set once per :func:`~typehaus.schedule.readiness.make_ready` call. ``WorkItem`` carries
-#: its derived GlobalId but not the project uuid it came from, and threading a parameter
-#: through for one value would put the project's identity in five signatures that have no
-#: other use for it.
-PROJECT_UUID: dict[str, Any] = {"value": None}
 
 
 def _matches(tag: str, patterns: tuple[str, ...]) -> bool:
@@ -76,15 +71,10 @@ def _unpaid(rows: tuple[tuple[str, str], ...], costs_entries: Any) -> bool:
     return False
 
 
-def _guid(slug: str) -> str:
-    from typehaus.model.ids import derive_guid
-
-    return derive_guid(PROJECT_UUID["value"], slug)
-
-
 def visit_from(item: Any, slug: str, entry: VisitEntry, depends_on: tuple[str, ...], *,
                implicit: bool, costs_entries: Any,
                claimed: frozenset[str] = frozenset(),
+               project_uuid: Any = None,
                holidays: frozenset[date] = frozenset()) -> Visit:
     """``claimed``: rows a sibling visit names, which a visit naming none leaves to it."""
     rows = tuple(row for row in item.rows
@@ -98,7 +88,7 @@ def visit_from(item: Any, slug: str, entry: VisitEntry, depends_on: tuple[str, .
     # billed but unpaid. Before that there is nothing to hold back.
     holdback = bool(status == "verified" and _unpaid(rows, costs_entries))
     return Visit(
-        slug=slug, id=_guid(slug), package=package_of(slug),
+        slug=slug, id=derive_guid(project_uuid, slug), package=package_of(slug),
         label=entry.label or item.title, trade=item.trade, storey=item.storey,
         milestone=entry.milestone or MILESTONE_OF_TRADE.get(item.trade, ""),
         status=status, scheduled=entry.scheduled, assignee=entry.assignee,
@@ -118,11 +108,12 @@ def visit_from(item: Any, slug: str, entry: VisitEntry, depends_on: tuple[str, .
 
 
 def standalone_visit(slug: str, entry: VisitEntry,
-                     holidays: frozenset[date] = frozenset()) -> Visit:
+                     holidays: frozenset[date] = frozenset(),
+                     project_uuid: Any = None) -> Visit:
     """``site/<label>``: no package, no BOM rows, no element tags — and still an arrival."""
     trade = entry.trade or ""
     return Visit(
-        slug=slug, id=_guid(slug), package=slug,
+        slug=slug, id=derive_guid(project_uuid, slug), package=slug,
         label=entry.label or slug.split("/", 1)[-1].replace("-", " ").capitalize(),
         trade=trade, storey=entry.storey or "building",
         milestone=entry.milestone or MILESTONE_OF_TRADE.get(trade, "preconstruction"),
@@ -143,6 +134,7 @@ def standalone_visit(slug: str, entry: VisitEntry,
 def build_visits(work_items: Any, visits_state: Any, specs: tuple[Any, ...],
                  costs_entries: Any = None,
                  package_status: Any = None,
+                 project_uuid: Any = None,
                  holidays: frozenset[date] = frozenset()) -> tuple[Visit, ...]:
     """One :class:`Visit` per authored visit, one per unsplit package, plus the standalones.
 
@@ -165,7 +157,7 @@ def build_visits(work_items: Any, visits_state: Any, specs: tuple[Any, ...],
             out.append(visit_from(item, item.slug,
                                   VisitEntry(status=statuses.get(item.slug, "todo")),
                                   depends, implicit=True, costs_entries=costs_entries,
-                                  holidays=holidays))
+                                  project_uuid=project_uuid, holidays=holidays))
             continue
         # A visit naming neither rows nor tags takes what its siblings leave, so one row can
         # be split out of a package without listing every other row it holds.
@@ -175,11 +167,11 @@ def build_visits(work_items: Any, visits_state: Any, specs: tuple[Any, ...],
             out.append(visit_from(item, slug, entry,
                                   tuple(entry.depends_on) or tuple(item.depends_on),
                                   implicit=False, costs_entries=costs_entries,
-                                  holidays=holidays,
+                                  project_uuid=project_uuid, holidays=holidays,
                                   claimed=claimed if not entry.element_tags else frozenset()))
     for slug, entry in sorted((visits_state.standalone if visits_state is not None
                                else {}).items()):
-        out.append(standalone_visit(slug, entry, holidays))
+        out.append(standalone_visit(slug, entry, holidays, project_uuid))
     return tuple(out)
 
 

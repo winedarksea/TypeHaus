@@ -52,7 +52,7 @@ from typehaus.schedule.model import (
     VisitReadiness,
 )
 from typehaus.schedule.timing import Calendar
-from typehaus.schedule.visits import PROJECT_UUID, build_visits, mark_handoff_drift
+from typehaus.schedule.visits import build_visits, mark_handoff_drift
 
 #: A visit is under way — enough for an inspection that ``requires`` it to be callable.
 _UNDER_WAY = ("in_progress", "done", "verified")
@@ -263,7 +263,7 @@ def make_ready(model: Any, work_items: Any, tasks_state: Any, inspections_state:
                costs_state: Any = None, *, set_aside: Sequence[Finding] = ()) -> Board:
     """The whole board, derived. The one entry point the CLI and the server share."""
     findings = list(findings or [])
-    PROJECT_UUID["value"] = getattr(
+    project_uuid = getattr(
         getattr(getattr(model, "plan", None), "project", None), "project_uuid", None)
     extras = tuple(inspections_state.extra) if inspections_state is not None else ()
     specs = tuple(profile.inspections) + tuple(item.as_spec() for item in extras)
@@ -273,6 +273,7 @@ def make_ready(model: Any, work_items: Any, tasks_state: Any, inspections_state:
             build_visits(work_items, visits_state, specs, costs_state,
                          {slug: entry.status for slug, entry
                           in getattr(tasks_state, "entries", {}).items()},
+                         project_uuid=project_uuid,
                          holidays=Calendar.of(tasks_state).holidays)),
         model)
     inspections = inspection_readiness(specs, inspections_state, visits, findings, model,
