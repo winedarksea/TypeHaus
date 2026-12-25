@@ -2,7 +2,8 @@
 
 One section, three kinds of row: ``trim`` (a catalog piece or a custom cut, by part and
 stock length), ``supply`` (closure, tape, sealant and fasteners, by the foot or each) and
-``roof`` (Image II eave, rake and ridge pieces counted from the roofs' derived edge runs).
+``roof`` (eave, rake and ridge pieces counted from the roofs' derived edge runs: Image II
+catalog parts where the roofing names that kit, else formed drip edge by the foot).
 Every row carries ``count`` and ``length_ft``; a price in ``ea`` reads ``count`` and one in
 ``LF`` reads ``length_ft`` (``ALTERNATE_UNITS``).
 """
@@ -34,7 +35,7 @@ from typehaus.resolve.cladding_trim.members import split_stock_run
 from typehaus.resolve.cladding_trim.openings import WINDOW_HEAD_PRODUCT, is_window_head
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.roof_edge_geometry import roof_edge_runs
-from typehaus.resolve.roof_image_ii import wrapped_image_ii_edges
+from typehaus.resolve.roof_image_ii import image_ii_covering, wrapped_image_ii_edges
 from typehaus.takeoff.drainage import leader_length_m
 from typehaus.takeoff.eave_rib_sealing import cartridge_orders, eave_run_sealing
 from typehaus.takeoff.stock_packing import boards_for
@@ -225,9 +226,12 @@ def _eave_pieces(rows, length_m, tag, cleat: bool = True) -> None:
 def _roof_edge_rows(model: ResolvedModel, rows: _Rows) -> None:
     for roof in model.roofs:
         # A derived drip on a fascia edge: its face is graded against the stock rake leg.
+        catalog = image_ii_covering(model, roof)
         for run, face in _runs(roof, "-drip-edge-face"):
             tag = f"{roof.tag}:{run}"
-            if run.startswith("eave"):
+            if not catalog:
+                _formed_drip(rows, run, face, tag)
+            elif run.startswith("eave"):
                 _eave_pieces(rows, face.length_m, tag)
             else:
                 _rake(rows, face.length_m, tag, roof_face_in(face), barge=True)
@@ -296,12 +300,23 @@ def _has_barge(model: ResolvedModel, roof, key: str) -> bool:
     return run.edge_name not in wrapped_image_ii_edges(model, roof)
 
 
+def _formed_drip(rows, run: str, face, tag: str) -> None:
+    """A drip edge on a roofing that names no catalog kit: bent from coil, billed by the foot."""
+    where = "eave" if run.startswith("eave") else "rake"
+    material = face.material or "unstated"
+    rows.add("roof", f"formed-drip-edge-{where}-{material}",
+             f"Formed {where} drip edge, {material}", None, count=1, length_m=face.length_m,
+             tag=tag, unit="LF")
+
+
 def _rake(rows, length_m, tag, face_in: float = RESIDENTIAL_RAKE_FACE_IN, *,
           barge: bool) -> None:
-    """A stock Residential Rake 52126XX and its cleats; no catalog rake takes a deeper face."""
+    """A stock Residential Rake 52126XX and its cleats; a face past its leg bills by the foot."""
     if face_in > RESIDENTIAL_RAKE_FACE_IN + 1e-6:
-        raise ValueError(f"{tag}: a {face_in:.3f} in rake face is past the stock 2-5/8 in leg "
-                         "and no catalog piece covers it")
+        rows.add("roof", f"custom-rake-edge-{face_in:.3f}in",
+                 f"Custom rake edge, {face_in:.3f} in face (stock leg is 2-5/8 in)", None,
+                 count=1, length_m=length_m, tag=tag, unit="LF")
+        return
     _pieces(rows, IMAGE_II_RESIDENTIAL_RAKE, "IMAGE_II_RESIDENTIAL_RAKE", length_m, tag, 1.0)
     _pieces(rows, IMAGE_II_RAKE_CLEAT, "IMAGE_II_RAKE_CLEAT", length_m, tag, 0.0)
     if barge:

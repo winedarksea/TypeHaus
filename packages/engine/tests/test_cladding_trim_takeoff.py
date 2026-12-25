@@ -26,3 +26,12 @@ def test_inventory_rejects_missing_stock_metadata():
                                                     trim_stock_length_in=None, tag="missing")])
     with pytest.raises(ValueError, match="missing"):
         cladding_trim_takeoff(model)
+
+
+def test_a_rake_face_past_the_stock_leg_is_a_row_not_a_crash():
+    from typehaus.takeoff.cladding_trim import _rake, _Rows
+
+    rows = _Rows()
+    _rake(rows, 3.0, "RF:rake-lo-0", 3.0, barge=True)
+    [row] = rows.finish()
+    assert row["part"].startswith("custom-rake-edge") and row["unit"] == "LF"
