@@ -20,15 +20,11 @@ Conventions, so that a reader comparing rows compares like with like:
 * moments are taken about the **toe**, per lineal foot of wall;
 * a safety factor is carried as ``required / achieved`` so that, like every strength ratio
   beside it, **> 1 is over**;
-* **passive resistance on the toe is neglected** unless the model can establish the toe's
-  embedment. It is the standard conservative treatment, and on the catlin court walls it is
-  not a conservatism at all: **the toe is buried 0"**. The footing top IS the court floor
-  (2026-09-05), and the rim slab carries an ``FO-SG-TOE-*`` void over each strip, so nothing
-  laps the toe and there is no soil to mobilise. ``toe_embedment_ft = 0.0`` is therefore the
-  correct value rather than a safe one. (This bullet read "buried 6 1/2", contributes under
-  1%" until 2026-09-10; it had been stale since the footings rose, and it is exactly the kind
-  of sentence a later reader would "correct" in the UNSAFE direction by restoring a passive
-  term that has nothing to push against.)
+* **passive resistance on the toe is neglected** unless the model shows soil over it
+  (``toe_cover.py``). A court wall whose footing's top is the court floor has none: nothing
+  laps the toe and there is no soil to push against. The pressure is the site soil's
+  (Table 1806.2 lateral bearing), never the stone bed's, and only the depth above the
+  footing's top counts.
 * **the wall stands ON its footing.** ``FoundationWall.bottom_elevation`` is the wall's own
   underside, which ``resolve/envelope.py::_resolve_footing`` makes the footing's TOP. So the
   stem is the wall's full height, and ``H`` for the free body is that height **plus** the
@@ -51,6 +47,7 @@ from typehaus.engineering.soil import (
     aggregate_bed,
     contact_width_ft,
 )
+from typehaus.engineering.toe_cover import toe_cover_ft
 from typehaus.model.enums import LayerFunction
 from typehaus.model.rebar import BARS
 from typehaus.resolve.concrete import (
@@ -111,8 +108,8 @@ class _Geometry:
     toe_ft: float
     heel_ft: float
     retained_height_ft: float
-    #: Depth of soil in front of the toe, where the model establishes one. Neglected (0.0)
-    #: otherwise — see the module docstring.
+    #: Depth of soil over the toe, above the footing's top, where the model shows one.
+    #: Neglected (0.0) otherwise — see the module docstring.
     toe_embedment_ft: float = 0.0
     #: ``FoundationWall.vertical_reinforcement`` verbatim, or None for a plain section.
     #: Parsed by :func:`stem_flexure`; an unparseable string is treated as no steel, which
@@ -233,7 +230,7 @@ def analyse(geometry: _Geometry, soil: PresumptiveSoil, *, at_rest: bool = False
 
     ``soil`` is the **retained** material — it sets the pressure on the stem. ``base`` is
     what the footing actually **bears on**, and it sets the friction (or a clay's or silt's
-    cohesion), the passive term and the allowable bearing. They are usually the same; a
+    cohesion) and the allowable bearing. They are usually the same; a
     footing on a stone bed slides on the stone, not on the soil behind the wall.
     Defaults to ``soil`` so a wall bearing on its own subgrade needs no second argument.
 
@@ -287,7 +284,7 @@ def analyse(geometry: _Geometry, soil: PresumptiveSoil, *, at_rest: bool = False
                * (1.0 + 6.0 * eccentricity / geometry.footing_width_ft))
 
     # IBC §1806.3.1 lets the lateral bearing add to the sliding resistance.
-    passive = 0.5 * base.lateral_bearing_psf_per_ft * geometry.toe_embedment_ft ** 2
+    passive = 0.5 * soil.lateral_bearing_psf_per_ft * geometry.toe_embedment_ft ** 2
     contact = contact_width_ft(geometry.footing_width_ft, eccentricity)
     resistance = base.sliding_resistance(weight, contact) + passive
 
@@ -606,6 +603,7 @@ def _geometry(ctx: EngineeringContext, wall) -> tuple[_Geometry | None, list[str
         footing_depth_ft=depth_ft,
         toe_ft=toe_ft,
         heel_ft=heel_ft,
+        toe_embedment_ft=toe_cover_ft(ctx, wall, toe_ft, thickness_ft),
         vertical_reinforcement=getattr(wall, "vertical_reinforcement", None),
         stem_reinforcement=getattr(wall, "reinforcement", None),
         footing_reinforcement=getattr(footing, "reinforcement", None),

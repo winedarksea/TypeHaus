@@ -65,12 +65,28 @@ def sliding(case, geom, base) -> tuple[Step, ...]:  # type: ignore[no-untyped-de
 
 
 def _base_resistance(case, geom, base) -> tuple[Step, ...]:  # type: ignore[no-untyped-def]
+    """The soil's own grip on the base, after any passive term it is added to."""
     passive = case.terms["passive"]
+    if passive:
+        d = geom.toe_embedment_ft
+        s1 = 2.0 * passive / d ** 2
+        return (Step("d_toe", "soil over the toe, above the footing's top", d, "ft",
+                     source="the ground the model shows in front of the wall"),
+                Step("S_1", "lateral bearing of that soil", s1, "psf/ft",
+                     source="IBC Table 1806.2, the site's class"),
+                Step("P_p", "passive resistance on the toe", passive, "plf", "S_1 d_toe^2 / 2",
+                     f"{num(s1)} x {num(d)}^2 / 2",
+                     "IBC §1806.3.1 lets it add to the sliding resistance"),
+                *_grip_steps(case, geom, base, passive, "sliding resistance"))
+    return _grip_steps(case, geom, base, 0.0, "sliding resistance (passive neglected)")
+
+
+def _grip_steps(case, geom, base, passive: float, name: str) -> tuple[Step, ...]:  # type: ignore[no-untyped-def]
     if not base.cohesion_psf:
         mu = base.friction_coefficient
         return (Step("mu", "friction between footing and bed", mu, "",
                      source="IBC Table 1806.2 class of the bearing material"),
-                Step("F", "sliding resistance (passive neglected)", case.resistance_plf, "plf",
+                Step("F", name, case.resistance_plf, "plf",
                      "mu W + passive", f"{num(mu)} x {num(case.weight_plf)} + {num(passive)}"))
     b, contact = geom.footing_width_ft, case.terms["contact"]
     return (
@@ -79,7 +95,7 @@ def _base_resistance(case, geom, base) -> tuple[Step, ...]:  # type: ignore[no-u
         Step("B_c", "width of the footing in contact with the soil", contact, "ft",
              "B, or 3 (B / 2 - |e|) outside the middle third",
              f"B {num(b)}, e {num(case.eccentricity_ft)}", "the eccentricity row"),
-        Step("F", "sliding resistance (passive neglected)", case.resistance_plf, "plf",
+        Step("F", name, case.resistance_plf, "plf",
              "min(c B_c, W / 2) + passive",
              f"min({num(base.cohesion_psf)} x {num(contact)}, {num(case.weight_plf)} / 2) + "
              f"{num(passive)}", "IBC §1806.3.2: not over one-half the dead load"))

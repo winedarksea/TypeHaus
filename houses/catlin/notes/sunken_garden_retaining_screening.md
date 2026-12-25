@@ -239,6 +239,28 @@ Only the soil stands on the heel. Case A's stem made 6'-0" tall and still holdin
 `W_heel = 4.6667 x 5 x 110 = 2,567 plf`, not `x 6 = 3,080`. (Catlin's court walls end at their
 soil, so the two are the same there.)
 
+### 4A.3 Soil over the toe: passive resistance
+
+`F = grip on the base + S1 d^2 / 2` (§1806.3.1). `S1` is the site soil's lateral bearing in Table
+1806.2 (150 psf/ft for GM), and `d` is the soil above the footing's **top**: the footing's own
+depth is left out. `d` is read only off a surface the model shows on the low side (a poured floor
+over the toe, or a grade station in front of the wall within 10') and stops at whatever is dug
+near it. `Site.grade` alone is one level for both sides of the wall, so it gives nothing.
+**Catlin's court walls stay at 0**: the footing's top is the court floor.
+
+GM (active 40), soil 110 pcf. An 8" stem 6'-0" tall holding 5'-0" on a centred 4'-0" x 1'-0"
+footing (toe = heel = 1.6667'), base at -6'-0". The ground in front is at -4'-0", so `d = 2.0'`.
+
+```
+T   = 40 x 6^2 / 2                                         = 720 plf
+W   = 0.6667 x 6 x 150 + 4 x 150 + 1.6667 x 5 x 110        = 600 + 600 + 917 = 2,117 plf
+P_p = 150 x 2^2 / 2                                        = 300 plf
+F   = 0.25 x 2,117 + 300 = 529 + 300                       = 829 plf
+FS  = 829 / 720 = 1.15      (0.73 without the soil)
+```
+
+With a floor dug to -5'-0" just beyond the toe, `d = 1.0'` and `P_p = 75 plf`.
+
 ---
 
 ## 5. What this note does NOT do

@@ -13,7 +13,15 @@ from typehaus.engineering.item import Status
 from typehaus.engineering.retaining_basis import _Geometry, analyse
 from typehaus.engineering.retaining_system_body import Body, Prism
 from typehaus.engineering.soil import contact_width_ft, presumptive
-from typehaus.model import BarSpec, ReinforcementSpec, ft, inch
+from typehaus.model import (
+    BarSpec,
+    ReinforcementSpec,
+    Slab,
+    SpotElevation,
+    ft,
+    inch,
+    pt,
+)
 
 #: #5 at 8" top and bottom, so the footing strip is not what the sliding cases turn on.
 MAT = {"reinforcement": ReinforcementSpec(bars=tuple(
@@ -28,8 +36,8 @@ def _wall(stem_ft: float, footing_ft: float, depth_ft: float, **fields) -> _Geom
         "heel_ft": each_side, "retained_height_ft": stem_ft + depth_ft, **fields})
 
 
-def _record(**fields):
-    ctx, _ = yard_context(**fields)
+def _record(*extra, **fields):
+    ctx, _ = yard_context(*extra, **fields)
     return EngineeringResults(ctx)["retaining_wall/W-RW"]
 
 
@@ -76,3 +84,38 @@ def test_only_the_retained_soil_stands_on_the_heel() -> None:
     case = analyse(_wall(6.0, 10.0, 1.0, retained_height_ft=6.0), presumptive("ML"),
                    soil_pcf=110.0)
     assert case.terms["heel"] == pytest.approx(2566.7, abs=0.1)
+
+
+def _spot(y: float, z: float, kind: str = "grade") -> dict:
+    return {"grade": ft(0), "spot_elevations": (
+        SpotElevation(position=pt(ft(40), ft(y)), elevation=ft(z), kind=kind),)}
+
+
+def _floor(y0: float, y1: float, top: float) -> Slab:
+    ring = tuple(pt(ft(x), ft(y)) for x, y in ((28, y0), (52, y0), (52, y1), (28, y1)))
+    return Slab(uid="SLB0000001", tag="SL-YARD", outline=ring, thickness=inch(4),
+                top_elevation=ft(top), assembly="RW")
+
+
+@pytest.mark.parametrize(("site", "floors", "cover"), [
+    (_spot(-6, -4), (), 2.0),                           # the ground in front of the toe
+    ({"grade": ft(0)}, (), 0.0),                        # one level for both sides: no reading
+    (_spot(6, -2), (), 0.0),                            # the retained side
+    (_spot(-20, -4), (), 0.0),                          # too far to be the ground over the toe
+    (_spot(-6, -4, "structure"), (), 0.0),
+    (_spot(-6, -4), (_floor(-10, -4, -5),), 1.0),       # dug beside the toe
+    (_spot(-6, -4), (_floor(-10, 0, -5),), 2 / 3),      # a floor over it: soil to its underside
+])
+def test_the_soil_over_the_toe_is_what_the_model_shows(site, floors, cover) -> None:
+    """§4A.3. The wall's base is at -6', its toe reaches 2' south of the axis."""
+    record = _record(*floors, retained_side="north", site=site)
+    assert record.value("toe_embedment") == pytest.approx(cover, abs=0.005)
+
+
+def test_passive_on_the_toe_adds_to_the_base_friction() -> None:
+    """§4A.3: 529 plf of friction and 300 plf of passive on 720 plf."""
+    record = _record(retained_side="north", site=_spot(-6, -4))
+    sliding = _state(record, "sliding")
+    assert sliding.capacity == pytest.approx(829.2 / 720.0, abs=0.002)
+    assert {s.symbol: s.value for s in sliding.working}["P_p"] == pytest.approx(300.0)
+    assert any("must stay" in note for note in record.notes)

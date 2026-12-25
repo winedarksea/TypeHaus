@@ -389,6 +389,8 @@ def _one(ctx: EngineeringContext, wall,  # type: ignore[no-untyped-def]
         Quantity("toe", geometry.toe_ft, "ft", 0.01),
         Quantity("heel", geometry.heel_ft, "ft", 0.01),
         Quantity("toe_embedment", geometry.toe_embedment_ft, "ft", 0.01),
+        *((Quantity("toe_lateral_bearing", soil.lateral_bearing_psf_per_ft, "psf/ft", 1.0),)
+          if geometry.toe_embedment_ft else ()),
         # The EFP the rows grade at: at-rest for a base-restrained wall, active otherwise.
         Quantity("at_rest_efp" if restrained else "active_efp",
                  soil.at_rest_efp_psf_per_ft if restrained else soil.active_efp_psf_per_ft,
@@ -438,6 +440,11 @@ def _one(ctx: EngineeringContext, wall,  # type: ignore[no-untyped-def]
         f"publishes one. Both ends are run; sliding moves by "
         f"{abs(upper.fs_sliding - lower.fs_sliding):.2f} across it.",
     ) + ((
+        f"PASSIVE RESISTANCE is credited on {geometry.toe_embedment_ft:.2f}' of soil over the "
+        f"toe, at {soil.lateral_bearing_psf_per_ft:.0f} psf/ft (IBC Table 1806.2, added to the "
+        f"sliding resistance under §1806.3.1). That soil must be compacted backfill and must "
+        f"stay: digging it out later takes the credit away.",
+    ) if geometry.toe_embedment_ft and not restrained else ()) + ((
         f"COLUMN SURCHARGE: {surcharge.axial_plf:,.0f} plf of service axial and "
         f"{surcharge.moment_plf:,.0f} lb-ft/ft of base moment stand on this wall's top, "
         f"from {surcharge.source}. The axial helps — it presses the footing down, so it "
