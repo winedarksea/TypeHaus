@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING
 
 from shapely.geometry import LineString, Polygon, box
 
-from typehaus.emit.draw._shared import PLAN_RESERVATION_SCALE
+from typehaus.emit.draw._shared import PLAN_RESERVATION_SCALE, polygons, ring
 from typehaus.emit.draw._shared import to_in as _in
 from typehaus.emit.draw.braced_wall_minimum import emit_panel_minimums
 from typehaus.emit.draw.foundation_labels import Bounds, Label, add_label
@@ -30,7 +30,7 @@ from typehaus.emit.draw.framing_schedule import (
     hardware_schedule,
     header_schedule,
 )
-from typehaus.emit.draw.framing_walls import emit_walls, polygons, ring, wall_rows
+from typehaus.emit.draw.framing_walls import emit_walls, wall_rows
 from typehaus.emit.draw.lineweights import CUT, LIGHT, PROFILE
 from typehaus.emit.draw.open_items import open_items_table
 from typehaus.emit.draw.plan_details import emit_plan_details, roof_details
@@ -303,7 +303,7 @@ def _drift_zone(b: SceneBuilder, model: ResolvedModel, frame: RoofFrame, prefere
                 scale: float, within: Bounds) -> list[Label]:
     """The plan reach of the snow drift, outlined across every roof it runs over."""
     zone = drift_shape(model, frame, preferences)
-    pieces = polygons(zone)
+    pieces = polygons(zone, 1e-5)
     for piece in pieces:
         b.add(Polyline(points=ring(piece), layer=_DRIFT_LAYER, closed=True, lineweight=PROFILE,
                        linetype="DASHED"))

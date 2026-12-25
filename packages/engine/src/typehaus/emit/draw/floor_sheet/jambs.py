@@ -10,8 +10,8 @@ from dataclasses import dataclass, replace
 
 from shapely.geometry import LineString, Point, Polygon, box
 
-from typehaus.emit.draw._shared import to_in
-from typehaus.emit.draw.floor_sheet.canvas import HARD, TAG, Box, Canvas, polygons
+from typehaus.emit.draw._shared import polygons, to_in
+from typehaus.emit.draw.floor_sheet.canvas import HARD, TAG, Box, Canvas
 from typehaus.emit.draw.floor_sheet.outdoor import leader
 from typehaus.emit.draw.floor_sheet.wall_stations import framing, free_ends
 from typehaus.emit.draw.floor_sheet.walls import cut_walls, cuts_through, wall_shape

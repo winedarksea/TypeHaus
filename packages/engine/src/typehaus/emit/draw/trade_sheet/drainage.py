@@ -4,14 +4,14 @@ from __future__ import annotations
 
 from shapely.geometry import LineString, Polygon
 
-from typehaus.emit.draw._shared import to_in
+from typehaus.emit.draw._shared import polygons, to_in
 from typehaus.emit.draw.drainageplan import (
     _CATEGORY_STYLE,
     _derived_gutter_members,
     _storey_solids,
     build_drainage_plan,
 )
-from typehaus.emit.draw.floor_sheet.canvas import NOTE, Canvas, polygons
+from typehaus.emit.draw.floor_sheet.canvas import NOTE, Canvas
 from typehaus.emit.draw.lineweights import CUT, PROFILE
 from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.trade_sheet import glyphs, marks

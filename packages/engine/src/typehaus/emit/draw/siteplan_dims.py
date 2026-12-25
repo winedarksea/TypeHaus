@@ -7,7 +7,8 @@ import math
 from shapely.geometry import LineString
 from shapely.ops import nearest_points
 
-from typehaus.emit.draw.floor_sheet.canvas import NOTE, TAG, Canvas, polygons
+from typehaus.emit.draw._shared import polygons
+from typehaus.emit.draw.floor_sheet.canvas import NOTE, TAG, Canvas
 from typehaus.emit.draw.lineweights import LIGHT, PROFILE
 from typehaus.emit.draw.site_metrics import OPEN_ROOF, buildings
 from typehaus.emit.draw.siteplan_annotate import (

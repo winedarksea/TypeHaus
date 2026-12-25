@@ -13,10 +13,10 @@ from typing import Any
 
 from shapely.geometry import LineString, Point, Polygon, box
 
-from typehaus.emit.draw._shared import to_in
+from typehaus.emit.draw._shared import polygons, to_in
 from typehaus.emit.draw.elevation_annotate import feet_inches_signed
 from typehaus.emit.draw.floor_sheet import dims
-from typehaus.emit.draw.floor_sheet.canvas import NAME, NOTE, TAG, Canvas, polygons
+from typehaus.emit.draw.floor_sheet.canvas import NAME, NOTE, TAG, Canvas
 from typehaus.emit.draw.floor_sheet.labels import _grid, _stack, _stack_size
 from typehaus.emit.draw.floor_sheet.outdoor import leader
 from typehaus.emit.draw.floor_sheet.walls import wall_shape

@@ -7,6 +7,7 @@ from dataclasses import dataclass, replace
 from shapely.geometry import Point, Polygon
 from shapely.geometry.base import BaseGeometry
 
+from typehaus.emit.draw._shared import polygons
 from typehaus.emit.draw.foundation_marks import (
     FoundationMarks,
     bearing_solids,
@@ -30,11 +31,6 @@ def concrete_polygon(wall: ResolvedWall) -> BaseGeometry:
     if not rings:
         rings = [layer.polygon for layer in wall.layers if len(layer.polygon) > 2]
     return union_all([Polygon(ring) for ring in rings])
-
-
-def polygons(shape: BaseGeometry) -> list[Polygon]:
-    return [part for part in getattr(shape, "geoms", (shape,))
-            if isinstance(part, Polygon) and not part.is_empty]
 
 
 def merged(shapes: list[BaseGeometry]) -> list[Polygon]:

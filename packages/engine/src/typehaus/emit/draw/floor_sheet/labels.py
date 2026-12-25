@@ -8,8 +8,8 @@ from collections.abc import Mapping
 from shapely import prepare
 from shapely.geometry import LineString, Point, Polygon, box
 
-from typehaus.emit.draw._shared import to_in
-from typehaus.emit.draw.floor_sheet.canvas import HARD, NAME, NOTE, TAG, Canvas, pill, polygons
+from typehaus.emit.draw._shared import polygons, room_faces, to_in
+from typehaus.emit.draw.floor_sheet.canvas import HARD, NAME, NOTE, TAG, Canvas, pill
 from typehaus.emit.draw.floor_sheet.names import surface_name
 from typehaus.emit.draw.floor_sheet.outdoor import floor_level, leader
 from typehaus.emit.draw.floor_sheet.walls import cut_walls, cuts_through, opening_box, wall_shape
@@ -47,8 +47,7 @@ def emit_voids(c: Canvas, model: ResolvedModel, storey: str, poche: Polygon) -> 
     """
     b = SceneBuilder(name="voids")
     segments = emit_floor_opening_rings(b, model, storey)
-    rooms = [Polygon([to_in(p) for p in r.clear_face]).buffer(0.1) for r in model.rooms
-             if r.storey == storey and len(r.clear_face) >= 3]
+    rooms = [face.buffer(0.1) for _room, face in room_faces(model, storey)]
     covers = [poche, *(Polygon([to_in(p) for p in o.footprint]).buffer(0)
                        for o in model.canvas_objects
                        if o.storey == storey and o.domain == "plumbing" and len(o.footprint) >= 3)]
@@ -127,8 +126,7 @@ def emit_ladders(c: Canvas, model: ResolvedModel, storey: str) -> None:
 def emit_garage_below(c: Canvas, model: ResolvedModel, storey: str, hull: Polygon,
                       cite: bool = True) -> None:
     """A garage's stem walls enclose no room on the storey under it: say what they are."""
-    own = [Polygon([to_in(p) for p in r.clear_face]).buffer(0) for r in model.rooms
-           if r.storey == storey and len(r.clear_face) >= 3]
+    own = [face.buffer(0) for _room, face in room_faces(model, storey)]
     for room in model.rooms:
         if room.storey == storey or str(room.occupancy) != "garage" or len(room.clear_face) < 3:
             continue
@@ -273,8 +271,7 @@ def _escape(c: Canvas, at, size, along, out, said: str) -> None:
 
 def _outside(model, storey, wall, at, normal, across) -> int:
     """+1 or -1 for the side of ``wall`` with no room on it, 0 between two rooms or none."""
-    rooms = [Polygon([to_in(p) for p in r.clear_face]).buffer(0) for r in model.rooms
-             if r.storey == storey and len(r.clear_face) >= 3]
+    rooms = [face.buffer(0) for _room, face in room_faces(model, storey)]
     probe = [any(r.contains(Point(at[0] + normal[0] * d, at[1] + normal[1] * d)) for r in rooms)
              for d in (max(across) + 4.0, min(across) - 4.0)]
     if probe[0] == probe[1]:

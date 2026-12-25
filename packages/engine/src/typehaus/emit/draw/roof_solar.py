@@ -6,8 +6,8 @@ import math
 
 from shapely.geometry import MultiPoint, Polygon
 
-from typehaus.emit.draw._shared import to_in
-from typehaus.emit.draw.floor_sheet.canvas import NOTE, TAG, Canvas, polygons
+from typehaus.emit.draw._shared import polygons, to_in
+from typehaus.emit.draw.floor_sheet.canvas import NOTE, TAG, Canvas
 from typehaus.emit.draw.floor_sheet.labels import _grid, _stack, _stack_size
 from typehaus.emit.draw.floor_sheet.outdoor import leader
 from typehaus.emit.draw.lineweights import PROFILE, REFERENCE

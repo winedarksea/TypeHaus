@@ -4,13 +4,9 @@ from __future__ import annotations
 
 from shapely.geometry import LineString, Polygon
 
+from typehaus.emit.draw._shared import polygons
 from typehaus.emit.draw._shared import to_in as _in
-from typehaus.emit.draw.foundation_geometry import (
-    concrete_polygon,
-    court_walls,
-    merged,
-    polygons,
-)
+from typehaus.emit.draw.foundation_geometry import concrete_polygon, court_walls, merged
 from typehaus.emit.draw.foundation_holds import cast_holds
 from typehaus.emit.draw.foundation_legend import (
     CONCRETE_FILL,

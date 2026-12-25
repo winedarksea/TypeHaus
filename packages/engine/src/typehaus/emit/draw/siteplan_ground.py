@@ -6,7 +6,8 @@ import math
 
 from shapely.geometry import LineString, Polygon
 
-from typehaus.emit.draw.floor_sheet.canvas import NOTE, Canvas, polygons
+from typehaus.emit.draw._shared import polygons
+from typehaus.emit.draw.floor_sheet.canvas import NOTE, Canvas
 from typehaus.emit.draw.lineweights import CUT, LIGHT, PROFILE, REFERENCE
 from typehaus.emit.draw.siteplan_beds import pocket_points
 from typehaus.emit.draw.siteplan_frame import ring_in, shape_in, to_in

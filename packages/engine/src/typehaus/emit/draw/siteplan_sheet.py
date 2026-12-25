@@ -10,7 +10,8 @@ import math
 from shapely.geometry import LineString, Point, Polygon
 from shapely.geometry.base import BaseGeometry
 
-from typehaus.emit.draw.floor_sheet.canvas import NAME, NOTE, TAG, Canvas, polygons
+from typehaus.emit.draw._shared import polygons
+from typehaus.emit.draw.floor_sheet.canvas import NAME, NOTE, TAG, Canvas
 from typehaus.emit.draw.lineweights import CUT, LIGHT, PROFILE, REFERENCE
 from typehaus.emit.draw.open_items import item_ref
 from typehaus.emit.draw.site_metrics import OPEN_ROOF, buildings, lot_line_dimensions

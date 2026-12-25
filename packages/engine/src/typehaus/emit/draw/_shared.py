@@ -7,6 +7,8 @@ per → 20's original scope).
 
 from __future__ import annotations
 
+from shapely.geometry import Polygon
+
 from typehaus.emit.draw.dimension_rows import dimension_offsets, snap_chain
 from typehaus.emit.draw.lineweights import CUT, FAINT, LIGHT, PROFILE, REFERENCE
 from typehaus.emit.draw.scene import (
@@ -25,7 +27,7 @@ from typehaus.model.plan import PlanModel
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.assembly_material import mineral_body
 from typehaus.resolve.geometry import opening_center
-from typehaus.resolve.model import ResolvedModel, ResolvedWall
+from typehaus.resolve.model import ResolvedModel, ResolvedRoom, ResolvedWall
 
 #: The scale a plan's annotation *reserves room at*, in ``typography``'s paper-inches-per-
 #: model-foot form. Lettering is a printed size, so the model-space room a label needs is a
@@ -75,6 +77,25 @@ HATCH_PATTERN = {
 
 def to_in(p: tuple[float, float]) -> tuple[float, float]:
     return (p[0] / M_PER_IN, p[1] / M_PER_IN)
+
+
+def polygons(shape, min_area: float | None = None) -> list[Polygon]:
+    """The polygons of a shape, empty ones and any no bigger than ``min_area`` left out."""
+    if shape is None:
+        return []
+    return [p for p in getattr(shape, "geoms", (shape,)) if isinstance(p, Polygon)
+            and not p.is_empty and (min_area is None or p.area > min_area)]
+
+
+def ring(shape: Polygon) -> tuple[tuple[float, float], ...]:
+    """A polygon's exterior in plan inches, open."""
+    return tuple(to_in(p) for p in shape.exterior.coords[:-1])
+
+
+def room_faces(model: ResolvedModel, storey: str) -> list[tuple[ResolvedRoom, Polygon]]:
+    """Each room of a storey with its finish face as a polygon in plan inches."""
+    return [(r, Polygon([to_in(p) for p in r.clear_face])) for r in model.rooms
+            if r.storey == storey and len(r.clear_face) >= 3]
 
 
 def emit_wall(

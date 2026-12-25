@@ -8,9 +8,9 @@ from __future__ import annotations
 
 from shapely.geometry import Polygon
 
-from typehaus.emit.draw._shared import is_masonry_host, to_in
+from typehaus.emit.draw._shared import is_masonry_host, polygons, to_in
 from typehaus.emit.draw.door_symbols import DOOR_OVERHEAD, door_symbol_geometry
-from typehaus.emit.draw.floor_sheet.canvas import HARD, Canvas, polygons
+from typehaus.emit.draw.floor_sheet.canvas import HARD, Canvas
 from typehaus.emit.draw.floorplan import door_symbol, wall_angle
 from typehaus.emit.draw.lineweights import CUT, LIGHT, PROFILE, REFERENCE
 from typehaus.emit.draw.plan_dimensions import bearing_wall_tags

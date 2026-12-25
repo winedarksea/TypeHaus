@@ -14,6 +14,7 @@ from dataclasses import dataclass, replace
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.strtree import STRtree
 
+from typehaus.emit.draw._shared import polygons
 from typehaus.emit.draw.lineweights import LIGHT
 from typehaus.emit.draw.print_report import DimensionKind, Finding, Kind, emit
 from typehaus.emit.draw.scene import Hatch, IRNode, Polyline, Text
@@ -205,11 +206,6 @@ class Canvas:
                              linetype=ink.linetype) for part in _lines(shape)
                     if part.length > 0.01]
         return [*out, *self._texts]
-
-
-def polygons(shape) -> list[Polygon]:
-    return [p for p in getattr(shape, "geoms", (shape,))
-            if isinstance(p, Polygon) and not p.is_empty]
 
 
 def _lines(shape) -> list[LineString]:

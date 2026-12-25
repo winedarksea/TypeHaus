@@ -6,8 +6,8 @@ from dataclasses import dataclass
 
 from shapely.geometry import LineString, Polygon, box
 
-from typehaus.emit.draw._shared import to_in
-from typehaus.emit.draw.floor_sheet.canvas import HARD, NAME, NOTE, Canvas, Pt, polygons
+from typehaus.emit.draw._shared import polygons, to_in
+from typehaus.emit.draw.floor_sheet.canvas import HARD, NAME, NOTE, Canvas, Pt
 from typehaus.emit.draw.floor_sheet.ceiling_lines import HEADS_IN, headroom_area
 from typehaus.emit.draw.floor_sheet.equipment import BODY
 from typehaus.emit.draw.floor_sheet.labels import _grid, _largest, _stack, _stack_size
