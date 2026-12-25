@@ -6,7 +6,7 @@ import math
 from dataclasses import dataclass
 
 from typehaus.checks.registry import CheckContext, Tier, check
-from typehaus.findings import Finding, Result, Severity
+from typehaus.findings import Finding, recommendation
 from typehaus.resolve import compass
 from typehaus.resolve.envelope_geometry import carries_a_weather_skin
 from typehaus.resolve.model import ResolvedModel, ResolvedWall
@@ -112,11 +112,9 @@ def _adequate_south_overhang(ctx: CheckContext) -> bool:
 def window_to_wall_ratio(ctx: CheckContext) -> list[Finding]:
     south = next(item for item in analyze_wwr(ctx.model) if item.facade == "S")
     if south.ratio > ctx.preferences.south_wwr_threshold and not _adequate_south_overhang(ctx):
-        return [Finding(
-            severity=Severity.WARN, check_id="building_science.window_to_wall_ratio",
-            message=(f"south glazing is {south.ratio:.0%} of gross wall area, above the "
-                     f"{ctx.preferences.south_wwr_threshold:.0%} advisory threshold without "
-                     "adequate eave coverage"),
-            result=Result.FAIL,
-        )]
+        return [recommendation(
+            "building_science.window_to_wall_ratio",
+            f"south glazing is {south.ratio:.0%} of gross wall area, above the "
+            f"{ctx.preferences.south_wwr_threshold:.0%} advisory threshold without "
+            "adequate eave coverage")]
     return []

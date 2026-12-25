@@ -13,7 +13,7 @@ from __future__ import annotations
 import pytest
 from types import SimpleNamespace
 
-from _helpers import failed_findings
+from _helpers import recommendations
 
 from typehaus.checks.advisory.assembly_variety import assembly_variety
 from typehaus.findings import Result
@@ -62,20 +62,20 @@ def _findings(plan: PlanModel):
 
 def test_two_material_only_twins_fire():
     """Same stack, different stud species — the MUDROOM/STAIRWALL case that started this."""
-    fails = failed_findings(_findings(_plan(
+    found = recommendations(_findings(_plan(
         Assembly(tag="A_INT", layers=(_stud("spf"),)),
         Assembly(tag="B_INT", layers=(_stud("df-select-s4s"),)),
     )))
-    assert len(fails) == 1
-    assert "A_INT" in fails[0].message and "B_INT" in fails[0].message
-    assert "Wall.layer_materials" in fails[0].message
+    assert len(found) == 1
+    assert "A_INT" in found[0].message and "B_INT" in found[0].message
+    assert "Wall.layer_materials" in found[0].message
 
 
 def test_a_real_stack_difference_is_not_a_twin():
     """A leaf the other does not have is a different wall, and keeps its own tag."""
     gwb = Layer(name="gwb-x", material_ref="gwb-x", thickness=inch(0.625),
                 function=LayerFunction.FINISH)
-    assert failed_findings(_findings(_plan(
+    assert recommendations(_findings(_plan(
         Assembly(tag="A_INT", layers=(_stud("spf"),)),
         Assembly(tag="B_INT", layers=(_stud("spf"), gwb)),
     ))) == []
@@ -89,7 +89,7 @@ def test_a_variant_is_compared_as_the_wall_it_builds():
     twin = Assembly(tag="B_INT", variant_of="A_INT", substitute=(
         Substitution(span=layers("stud", "stud"),
                      replacement=(_stud("df-select-s4s"),)),))
-    assert len(failed_findings(_findings(_plan(base, twin)))) == 1
+    assert len(recommendations(_findings(_plan(base, twin)))) == 1
 
 
 def test_the_histogram_and_the_unreferenced_list_are_notes_not_failures():
@@ -106,4 +106,4 @@ def test_the_histogram_and_the_unreferenced_list_are_notes_not_failures():
 @pytest.mark.catlin
 def test_catlin_carries_no_material_only_twin(catlin_plan):
 
-    assert failed_findings(_findings(catlin_plan)) == []
+    assert recommendations(_findings(catlin_plan)) == []

@@ -65,7 +65,7 @@ def test_same_bay_pair_is_a_nonblocking_warning_with_pair_tags():
                           _device("E-2", "right", 0.25, DeviceKind.SWITCH)]))
     assert len(findings) == 1
     finding = findings[0]
-    assert finding.result is Result.FAIL
+    assert finding.result is Result.ADVISORY
     assert finding.severity is Severity.WARN
     assert finding.element_tags == ("W-1", "E-1", "E-2")
     assert "2.0 in." in finding.message
@@ -81,10 +81,10 @@ def test_one_module_offset_and_different_bays_pass_in_16_and_24_in_grids():
 def test_shifted_phase_does_not_exempt_an_offset_shorter_than_one_module():
     findings = _run(_ctx([_device("E-1", "left", 0.10),
                           _device("E-2", "right", 0.10 + 0.30)], phase=0.20))
-    assert findings[0].result is Result.FAIL
+    assert findings[0].result is Result.ADVISORY
 
 
-def test_same_face_or_unselected_wall_does_not_produce_pair_failure():
+def test_same_face_or_unselected_wall_does_not_produce_a_pair():
     same_face = _run(_ctx([_device("E-1", "left", 0.1),
                            _device("E-2", "left", 0.12)]))
     unselected = _run(_ctx([_device("E-1", "left", 0.1),
@@ -103,7 +103,7 @@ def test_staggered_wall_warns_without_claiming_bay_isolation():
     for layout in (PartitionLayout.STAGGERED, PartitionLayout.DOUBLE):
         findings = _run(_ctx([_device("E-1", "left", 0.10),
                               _device("E-2", "right", 0.20)], layout=layout))
-        assert findings[0].result is Result.FAIL
+        assert findings[0].result is Result.ADVISORY
         assert "does not establish cavity isolation" in findings[0].message
 
 

@@ -6,7 +6,7 @@ individually suppressible in preferences.toml.
 
 from __future__ import annotations
 
-from typehaus.checks._authoring import defect, passed
+from typehaus.checks._authoring import defect, passed, recommendation
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.model.patterns import first_match
@@ -101,7 +101,8 @@ def wet_wall_depth(ctx: CheckContext) -> list[Finding]:
         structure = next((layer for layer in wall.layers if layer.function == "structure"), None)
         if structure is None or structure.thickness_m + 1e-9 < required:
             actual = structure.thickness_m / 0.0254 if structure is not None else 0.0
-            out.append(defect(
+            # An allowance to plan by; mep.wet_wall_occupancy grades the pipe really in the wall.
+            out.append(recommendation(
                 "advisory.wet_wall_depth",
                 f"drain fixture {fixture.tag} uses {fixture.wall_ref} with "
                 f"{actual:.1f}\" structure; "
@@ -362,7 +363,7 @@ def clearance_overlap(ctx: CheckContext) -> list[Finding]:
                     or zone.intersection(shape).area <= _ZONE_OVERLAP_M2):
                 continue
             reported.add(key)
-            out.append(defect(
+            out.append(recommendation(
                 "advisory.clearance_overlap",
                 f"declared clearance for {source.tag} overlaps {other.tag}; "
                 "review the use zone",

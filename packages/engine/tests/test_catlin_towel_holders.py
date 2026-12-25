@@ -171,7 +171,7 @@ def test_all_wall_posts_have_support_and_new_courses_fill_their_bays(catlin_ctx)
     general_findings = [f for f in wall_backing_present(catlin_ctx)
                         if any("TOWEL" in tag for tag in f.element_tags)]
     assert len(general_findings) == 19  # 16 hardware items and 3 internal pads.
-    assert all(f.result.value != "fail" for f in general_findings)
+    assert all(f.result.value not in ("fail", "advisory") for f in general_findings)
     bands = backing_bands(catlin_ctx.plan)
     emitted = []
     for wall in catlin_ctx.model.walls:

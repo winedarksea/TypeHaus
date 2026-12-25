@@ -39,7 +39,7 @@ def _by_wall(findings):
 
 
 def test_grades_doorless_sleeping_walls_against_the_target():
-    assert _by_wall(acoustic_adjacency(_ctx())) == {"W-1": Result.PASS, "W-2": Result.FAIL}
+    assert _by_wall(acoustic_adjacency(_ctx())) == {"W-1": Result.PASS, "W-2": Result.ADVISORY}
 
 
 def test_a_door_between_the_pair_takes_the_wall_out():
