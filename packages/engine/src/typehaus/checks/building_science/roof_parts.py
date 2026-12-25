@@ -5,8 +5,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from typehaus.checks.building_science.energy_scope import _M2_TO_FT2, _polygon_scope_fraction
-from typehaus.resolve.attic_regions import flat_pieces, slope_share
+from typehaus.resolve.attic_regions import flat_pieces
 from typehaus.resolve.model import ResolvedModel, ResolvedRoof
+from typehaus.resolve.roof_lid import slope_share
 from typehaus.resolve.roof_planes import own_plan_fraction
 
 

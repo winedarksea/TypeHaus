@@ -29,10 +29,6 @@ from typehaus.resolve.roof_geometry import (
 _BRIDGE_M = 0.15
 #: Under this much ceiling, a roof hangs none: a lapped footprint edge over a wall top.
 _MIN_REGION_M2 = 0.1
-#: The strip where a flat meets the notched rafters at the plate, and a share of the plan too
-#: small to be a sloped ceiling.
-_EDGE_M = 0.1
-_SLIVER = 0.01
 
 
 @dataclass(frozen=True)
@@ -160,22 +156,6 @@ def flat_assembly_areas_m2(model: ResolvedModel) -> dict[str, float]:
     for (ref, _storey, _roof), parts in flat_pieces(model).items():
         areas[ref] = areas.get(ref, 0.0) + sum(part.area for part in parts)
     return areas
-
-
-def slope_share(model: ResolvedModel, roof: ResolvedRoof) -> float:
-    """How much of the heated plan under ``roof`` has the roof itself for its lid: 1.0 with no
-    ``flat_assembly`` under it, 0.0 over a cold attic whose flat ceiling closes every room."""
-    flats = [part for (_ref, storey, _roof), parts in flat_pieces(model).items()
-             if storey == roof.storey for part in parts]
-    heated = [Polygon(r.clear_face) for r in model.rooms
-              if r.storey == roof.storey and r.conditioned and len(r.clear_face) >= 3]
-    if not flats or not heated:
-        return 1.0
-    under = intersection(union_all(heated), Polygon(roof.footprint))
-    if under.is_empty:
-        return 1.0
-    left = difference(under, union_all(flats).buffer(_EDGE_M, join_style=2)).area / under.area
-    return left if left > _SLIVER else 0.0
 
 
 def rafter_attic_area_m2(model: ResolvedModel, attic: RafterAttic, height_m: float) -> float:

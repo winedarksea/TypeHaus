@@ -20,9 +20,9 @@ from typehaus.findings import Finding, Result, Severity
 from typehaus.jurisdictions import PrescriptiveEnvelope
 from typehaus.model.plan import PlanModel
 from typehaus.preferences import Preferences
-from typehaus.resolve.attic_regions import slope_share
 from typehaus.resolve.envelope_geometry import envelope_geometry
 from typehaus.resolve.model import ResolvedModel
+from typehaus.resolve.roof_lid import slope_share
 from typehaus.resolve.solid_categories import is_pour_slab
 
 
