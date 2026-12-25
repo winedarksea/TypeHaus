@@ -1,210 +1,160 @@
 # Library cleanup: open work
 
-What is left from the December 2026 review of the whole repository, which asked one question: how easy is it to start a new house from this engine? 70 reviewers reported 711 findings, and each was checked against the code. What was fixed is in the git history and not here. **Delete an item when it is done.**
+What is left of the December 2026 review, which asked one question: how easy is it to start a new house from this engine? The review and six trial houses found about 750 things. What was fixed is in the git history and not here. **Delete an item when it is done.**
 
-- Paths are under `packages/engine/src/typehaus/` unless they start with `houses/`, `ui/`, `docs/`, `plans/`, `scripts/`, `tests/` (the engine's) or a root file.
+- Paths are under `packages/engine/src/typehaus/` unless they start with `houses/`, `ui/`, `docs/`, `plans/`, `packages/` or `scripts/`.
 - Size: **S** under about 100 changed lines, **M** under about 400, **L** more.
+- "Low" at the end of a line means it was reported and not proved again.
 
-## 1. Do first
+## 1. Your decisions
 
-Ranked by what each gives a new house against its effort and risk. The items marked "decide" are asked again in section 2, with the choice.
+Each line is the question, then what I recommend.
 
-7. **Read the county frost zones.** S. A site or a `jurisdiction.toml` can state a deeper frost depth, and the deepest wins. The profile still holds 42" for all of Minnesota, because Minn. R. 1303.1600 and its county list are not in the repo. The review understands northern counties need 60", which is unread. `[x-jurisdiction-02]`
+### Structural
 
-## 2. Your decisions
+1. **Concrete shear.** The retaining-wall and thermal-break sheets cite ACI 318-19 but use Vc = 2√f'c, which that edition keeps for members with stirrups. By the 318-19 formula Catlin's court toe is at 0.63 to 0.66. Its heel is at 1.01 to 1.07 with 1.6 on the soil's weight, and 0.76 to 0.80 with 1.2 as dead load. → use the 318-19 formula with 1.2D, and tell the engineer. `engineering/retaining_states.py`, `retaining_working.py`, `thermal_break_house.py`, `thermal_break_working.py`. M
+2. **Snow on unheated roofs.** Sheet S-001 and the drift code count the thermal factor of 1.2; the rafter, ridge and header checks count 1.0. Honouring it takes Catlin's garage roof from 50 to 57 psf. The overhead door's header row (55 psf) and D-M-LAUN's (52 psf) then no longer cover the load, and Catlin's print gate shuts. → do it, after finding a header row read at 57 psf or more. It is written, on branch `lane-7L-ct`. Until then an unheated roof is graded only at 50 psf ground snow. S
+3. **A girt block over a door header can stand on bare sheathing.** Catlin's W-M-E1 over the fire niche has two, at station 96 in. → move them to wood; the engine fix moves Catlin. `resolve/framing/truss_girts.py`, expected failure in `test_truss_girt_gaps.py`. M
+4. **Catlin's I-joist end rafters share space with the gable studs.** The interference check pardons it. → frame them as sawn rafters now are; it moves the house. M
+5. **Two Catlin attic partitions** (W-A-STU-N, W-A-SN-EAST): the lower raked plate runs 3/4" into the sole plate. → drop the `rake_plate_drop_m` condition in `solver._append_plates`; each plate gets 1 1/2" shorter. S
+6. **Rafter batts above an insulated flat ceiling** are ordered as well as the flat's own. Which is meant? M
+7. A canopy joint passes only with one strap and one nail pattern (LSTA24). → wait until a house needs another. `engineering/joint_attachment.py`. M `[engineering-2-10]`
 
-Each is a question with my recommendation. "Yes" to a whole group is a useful answer.
+### Catlin and the starter
 
-### Other places and codes
+8. **Catlin girt walls.** Blocks above flat headers on W-M-S2, W-S-S2 and W-S-N1 have no wood within 13 to 17", so they need a cripple or blocking. The end blocks at two ERV sleeves (AO-M-ERV-OA, AO-S-ERV-EA) miss the screw by 1/4"; turning the sill and head flat fixes that. M
+9. Three things still overlap a wall, and each move makes a new clash: the study bench and desk leaf (1.2" each) and the garage workbench (2.2"). S
+10. Catlin's 15 A outdoor GFCI type states no device box; its 20 A twin does. Intended? `houses/catlin/plan/device_types.py`. S
+11. The starter's garage has no ceiling, so six lights hang 7.6" below the truss chords. → hang them on the chord by rule. S
+12. The starter's cast egress well needs 2,000 psf soil and the site presumes 1,500, so the escape line prints open. S
+13. The starter's heat-pump stand legs state no load, so racking has no answer. It needs a relation from post to equipment. M
+14. Three hand derivations in Catlin's plan: door sill backers (M `[catlin-2-07]`), clamp columns, crown elevations and the PV layout (L `[catlin-2-05]`), wall-top blocking (L `[catlin-2-06]`). → derive each, with an override, when that file is next open.
+15. The entry screen's 6x6 and nail checks sit outside the check registry. → leave until a second case. L `[catlin-4-08]`
 
-- **Which place comes second?** A house outside Minnesota is a goal (owner, 24 December 2026), and section 3 has the plan. It needs a real place to prove it. Recommend a state that uses the 2018 IRC with its own plumbing chapters, so that only the plumbing rules are new. A site's own frost depth wins over the profile's, with the source printed (section 1, item 7). `[trial-elsewhere-03, x-jurisdiction-03]`
+### How the plan says things
 
-### Smaller decisions
+Each of these is a new field, so it is yours to name.
 
-Each line is the question, then the answer I recommend.
+16. **What a wall or roof assembly is.** Joint details are still matched to an assembly by its tag's prefix, and a bare block wall with an air gap reads as a veneer. → one `role` or `family` field on `Assembly` ends both. M
+17. **A lintel's coating** is read from `Beam.engineering_note`, which also puts the beam on the engineering list. → a field of its own. S
+18. **A makeup-air opening** has no element, so the check can only advise. → a `Register` on outdoor air with a type and the exhaust it serves. M
+19. **A backfill other than the site's soil**, and a soils report's word on expansive clay. A house on MH or CH clay cannot close its footing line until the plan can state these. M
+20. A house cannot add a hanger or connector of its own; it needs a library row. M
+21. A house cannot define its own trim profile, so another maker's kit is drawn bare. M
 
-#### Engineering calculations
-- A canopy joint passes only with an LSTA24, six outer nails per end, at 4.5 in inset. → defer until a house needs one. M `[engineering-2-10]`
+### Scope
 
-#### Drawings and exports
-- Do garden walls and a sunken patio wall count toward a building's setback? The check counts them, and so does C-101's table for the patio wall; the drawn dimension runs to the building. Every house passes either way. `[emit-6-06]`
+22. **Which real place comes second?** → a 2018 IRC state with its own plumbing chapters. A house can now extend `model-2018` and state its own values; a state's own rules still need a Python profile. L `[x-jurisdiction-03]`
+23. Do garden walls and a sunken patio wall count toward a setback? The table counts the patio wall; the drawn dimension runs to the building. Every house passes either way. S `[emit-6-06]`
+24. Tile, brick and panel looks are recipes in TypeScript. → an optional surface spec on `Material`. L `[ui-3-05]`
+25. Not until a second house needs them: truss buck and pack sizes as fields (M `[resolve-4-10]`), IKEA family words out of the order list (S `[takeoff-2-14]`), a flow rate to grade the 1.75 gpm shower standard (M `[catlin-4-10]`).
+26. **Delete or keep?** `emit/ifc/track_lighting.py` (nothing imports it); `emit/draw/schedules/structural.py` (the same); `packages/engine/tests/_equivalence.py` with its test and `fixtures/catlin_reference/*.ifc.gz`; `houses/catlin/plan/sektion_hardware.py` (a bare re-export); `plans/starter-cape-catlin-fallout.md` once it is empty. And should the Sterling maker's PDF in `houses/starter/notes/assets/` stay in the repo? S
 
-#### Library, templates and Catlin's plan
-- Full-depth wall-top blocking is authored station by station although the engine already knows where the rule applies. → derive with authored override, as a separate change. `authoring.block_station_offsets` now spaces them for a new house; on three of Catlin's four walls it gives other stations than the authored ones. L `[catlin-2-06]`
-- Clamp columns, crown elevations and the PV layout are derived by hand in params (the seam stations now come from the engine). → let a clamp name its roof seam first. L `[catlin-2-05]`
-- Door sill seat backers are positioned from rough-opening edges typed into params. → derive the station from the door ref. M `[catlin-2-07]`
-- The entry screen's 6x6 and end-nail structural checks run outside the check registry, so haus check, engineering and calcs never see them. → leave outside until a second case. L `[catlin-4-08]`
-- Catlin records a 1.75 gpm showerhead standard that nothing can grade because products and fixtures carry no flow rating. → not yet. M `[catlin-4-10]`
+## 2. Wrong or missing answers
 
-#### Model, geometry and editing
-- Truss buck, tab and corner-box stock and the Swinburne pack dimensions are literals in the engine. → not until a second house needs it. M `[resolve-4-10]`
-- The resolver grades a connection by calling into engineering, making resolve and engineering import each other. → leaving unless the cycle bites. M `[resolve-4-07]`
-- The Metal Sales gutter sizing arithmetic is called by nothing but its own test. → leave in place until wanted; not to be deleted silently. S `[resolve-4-09]`
-- The editing macros live in source/ but work on resolved geometry, so the loader layer imports resolve in eight places. → a new `typehaus/edit` package. M `[x-layering-08]`
+### Loads and structure
+- A published header row that states no load passes at any ground snow. `checks/structural/published.py`. S
+- Header and ridge rows run past their span read FAIL even where the row is for a heavier load than the site's; rafter rows read UNKNOWN there. S
+- A header's roof load stops at the wall and leaves out the eave tail (one eighth of it on a 7 ft roof with a 1 ft tail). `resolve/header_line_load.py`. S
+- A wall layer with no weight falls back to 10 psf without a word. `resolve/header_line_load.py`. S
+- A roof ledger's fasteners have no check, so a porch roof on a ledger leaves "Deck ledgers" open. A rafter's bearing length on a beam is not graded. M
+- A cut-in dormer whose front wall stands mid-slope gets no lower header. `resolve/framing/roof_opening.py`. M
+- A sloped 2x rafter on a single 2x ledger gets a hanger that the seat check then fails. S
+- Thermal-break joint row: friction "mobilised" leaves out the graded snow, wind and retained-water cases. `engineering/retaining_system_cases.py`. S
+- A free wall's stone bed sliding on the clay under it is not graded. `engineering/retaining_system*.py`. M, low
+- Staged backfill with unequal heights: some allowed stages are never searched. `engineering/retaining_system_staged.py`. M, low
+- A column touched by a free-standing wall is treated as shear-walled, so it reads INCOMPLETE. `engineering/pier_basis.py`, `roof_moment.py`. S
+- A court column's cantilever row assumes propped soil. `engineering/column_support.py`. S, low
+- A crawl wall on the same storey as the wall above makes no stack edge, so the uplift path has no link there. M, low
+- Veneer tie rows are fixed at 24", so a windy site fails 16" stud walls that closer rows would pass. `veneer_ties.py`. M
+- Lateral racking takes the plan's lowest ground for every braced structure. Conservative. S, low
+- Several checks answer N/A on an empty house from absence alone (jamb pack, point load, header, floor beam, footing size, braced wall). M, low
 
-#### Commands, routing and schedule
-- About 8,000 lines of routing geometry and search policy live in `cli/`. → move them to `routing/` in stages. L `[cli-11]`
-- The order list hard-codes IKEA family words and panel symbol names in the engine. → wait until a second retailer system appears. S `[takeoff-2-14]`
+### Envelope, energy and rooms
+- A room that follows a roof from a storey below it gets no ceiling lining, and its flat is measured from two different floors. `resolve/ceiling_over.py`, `attic_regions.py`. M
+- The vapor-retarder check gives no credit for the foam in ZIP-R sheathing. S
+- A one-storey house on a crawl space has its footings graded against the basement row. Conservative. S, low
+- R807.1: a storey with one lined ceiling is graded on that one, whatever the other rooms say. S, low
+- Outside corners are drawn only for known trim kits. `resolve/cladding_trim/edges.py`. M
+- There is no library crawl-floor assembly, and a block foundation gets no derived corner hold-down. M, low
 
-#### Tests
-- Heat-load and turndown tests pin Btu/h figures that follow Catlin's windows, rooms and equipment, with the change history kept in comments. → frozen fixture with its own worked note. L `[tests-2-03]`
+### Mechanical, electrical, take-off
+- A circuit with two loads, one of them unstated, counts as stated. `takeoff/unstated_loads.py`. S
+- A priced estimate CSV leaves out rows that have no price, so a half-priced house exports a short bill in silence. `pricing/`. S
+- Alarm, leak and freeze devices have no kind, so placing one from the catalog makes a receptacle. `model/enums.py`. M
+- The library has no generic heat-pump water heater, ERV, heat-pump dryer or range hood; a new house copies them from the starter. Two heat-pump registers are missing from the list of all registers. S
+- An inspection board still counts a check from a book the place does not adopt as unmet. `schedule/readiness.py`. S
 
-#### Editor and 3D view
-- Product tile and brick looks are hand-coded recipes in TypeScript, so a new tile size or colour needs a UI code change. → an optional Material surface spec, keeping generators and dormant glazes. L `[ui-3-05]`
+## 3. Messages and drawings a person reads badly
 
-## 3. Larger refactors
+- An unmet recommendation reads UNKNOWN, "not answered": `checks/advisory/interior_trim.py`, `closet_door_access.py`, and swing conflicts from `resolve/placeables.py`. Others read PASS (vent grade margin, heat-pump turndown, tread span). S
+- `mep.fixture_port_connection` prints raw metres. S
+- A bill lists every placeable as unpriced twice, and counts fabricated members as unpriced though the cut list has them. S
+- A record names a function by a module it left. `engineering/column_head_joint.py`. S
+- Winder messages say "oak" and "plywood" whatever was built. `checks/structural/stair_winders.py`. S, low
+- A roofless garden in a sitework building is not on the site plan. `emit/draw/siteplan.py`. S
+- An equipment pad whose unit is on another storey is labelled "PAD". `emit/draw/floor_sheet/names.py`. S, low
+- Window casing has a fixed dark colour. `resolve/geometry_openings.py`. S
+- Opened from a folder in the browser, tapestries are flat and `/asset/` pictures are missing. `model/canvas.py`. M, low
+- Moving an item off its wall drops the turn the wall gave it. `edit/macros_placeables.py`. S
+- The retaining-court study prints Catlin's wall and decision names. `engineering/retaining_court/`. M
+- `library/decking.py` names a colour that Catlin's notes say the library leaves open. S
 
-Each is one planned piece of work, not a clean-up commit. Unless an item says otherwise, none changes output, and the gate is the same for all: model, checks, takeoff, calcs and sheets identical before and after. Line counts were measured on 24 December 2026.
+## 4. Larger work, put off on purpose
 
-#### Work that makes a new house easier
-- **Test engine rules on small houses.** Receptacle and lighting rules, stair surfaces, girt walls, uplift ties, structural advisories and runs in finished rooms are proven only by editing Catlin by tag. A Catlin edit breaks them, and a new house is not protected by them. Build one shared box house (about a dozen modules hand-build one today), then move one rule family at a time, keeping one Catlin smoke test each. L each `[tests-2-02, tests-3-01, tests-3-02, tests-3-03, tests-2-06, tests-3-05, tests-1-02, tests-1-04]`
-- **One answer to "what ceiling is over this point".** Five rules in resolve answer it (`ceilings`, `ceiling_boxes`, `alarm_heads`, `drywall_trims`, `placeables`), which is how the starter's CO alarm came to sit on the floor. Make `ceilings.finished_ceiling_at` the only one. Expect a few heights to move by a board's thickness; each needs a look. L `[second-resolve-b-06]`
-- **Give each placeable kind its own fields.** `FurnitureType` is the base of every placeable type, so an appliance accepts a bookcase and a curtain track. Make a small base type and move the special fields down. It touches the plan format, so do it after `model-2-06` (fields nobody reads). L `[model-2-09]`
+### New framing
+The engine refuses these with a message that says what to draw instead.
+- Shed dormers; roofs over an L-shaped plan; floors that are not rectangles.
 
-#### Work that lets a house be in another place
-The starter was graded as a made-up second place: 12" frost, seismic category D1, no climate table. All 524 checks still ran, only two changed their verdict, and 188 of 1,696 findings still named Minnesota. Printed under a second profile, 14 of 39 permit pages did too. Do these in order; Minnesota's output stays identical throughout.
-5. **Prove it with a test place, then a real one.** Keep the made-up profile as a test: no finding or sheet may name Minnesota. The largest new content is plumbing, because Minnesota uses the UPC, which 20 check files cite, and many states use the IRC's own chapters or the IPC. A newer IRC edition needs its own tables and is separate work. L `[x-jurisdiction-03, x-jurisdiction-07]`
+### Code in the wrong place or copied
+None changes output.
+- `FurnitureType` is the base of every placeable type, so an appliance accepts a curtain track. L `[model-2-09]`
+- The model imports the resolver (bench, canvas, site, plenum). M
+- Schedule and take-off import drawing modules; take-off and pricing import each other; the server imports the CLI's scaffold. M
+- Roof truss, dormer and uplift facts are worked out in a drawing schedule. `emit/draw/schedules/truss_criteria.py`. M
+- About 4,300 lines of route code are still in `cli/`. L
+- Tube, sweep, loft and hull code is rewritten per product symbol. L `[model-1-10]`
+- Path length and segment clamp are still copied at about 40 places. M
+- The shower base module holds Catlin's set-out. `library/symbols/swanstone_flex_config.py`. S
 
-#### Work that puts code in the right layer
+### Files far over 500 lines
+Split one when other work opens it, not as a campaign.
+- **Resolve:** `model.py` 2,008; `framing/solver.py` 1,202 (take its shared geometry out first); `topology.py` 1,011; `pipeline.py` 890; `envelope.py` 877; `framing/truss_girts.py` 763.
+- **Model:** `types.py` 1,312; `structure.py` 1,202; `enums.py` 712.
+- **Checks and engineering:** `structural/deck.py` 1,307; `pier_basis.py` 1,253; `energy_load.py` 809, one function of about 400.
+- **Pricing:** `prices.py` 967; `price_file.py` 960.
+- **Editor:** `ui/src/model/types.ts` 2,305 is a hand copy of `model.json`, better generated; `Panel3D.tsx` 993; `materials.ts` 893.
+- **Catlin:** `params/sunken_garden.py` 3,316. Its order of evaluation is fixed, so move text only.
 
-The stated order is quantities, model, source, resolve, checks/takeoff/emit, server/cli. Today a function-level import hides most of the breaks. Do these in this order.
+## 5. Code text nobody has read
 
-- **Take the finish keys and trade rules out of `emit/`.** `resolve/geometry_build.py` and `geometry_roofs.py` import them, so resolve depends on drawing code. L `[resolve-4-08, emit-7-07]`
-- **Break the import ring in `engineering/`.** 22 modules on lateral loads and piers import each other through 49 function-level imports. Take the shared readers (tributary, column list, wind on a deck) out into modules that import nothing back. Do it before splitting the files below. L `[x-layering-12]`
+The engine leaves these open or cites the section alone.
+- **Frost depth by county**, Minn. R. 1303.1600. The profile holds 42" for the whole state; the review understands the north needs 60". A house can state its own. S `[x-jurisdiction-02]`
+- Minn. R. 1303.2401 on sand with matting or an engineered radon layer. S
+- IRC Table R802.4.1's columns other than 50 psf ground snow. A sawn rafter past 50 psf is UNKNOWN. S
+- ASCE 7-16 7.3's least snow on a low roof, and 7.6.1's slope limits. S
+- What the code asks of footings on expansive soil. S
+- ASHRAE 90.1 heated-slab factors, and rows for R-5 and R-15 edges. S
+- IRC R602.10 for detached houses in seismic category C; the starter's note paraphrases it. S
+- Model UPC Table 702.1 with note 2, 707.4 exception 3 and 906.1; Table 703.2 was read second-hand. S
+- Published values in general were read for logic, not checked against their sources. L
 
-#### Files far over 500 lines
+## 6. Tests and tools
 
-Split a file when other work opens it, not as a campaign. The seams are known:
+- Stair and run rules are still tested by editing Catlin: stringer cuts, treads, skirts, landings, risers; runs in finished rooms, through openings and across members. L
+- Heat-load and turndown tests pin Catlin's figures and need a hand-worked note. L `[tests-2-03]`
+- Two `--autorouter` tests failed before this work: `test_catlin_cold_trunk_lays_inside_the_gate_with_no_refusal`, `test_manifold_proposes_one_route_per_outlet`. M
+- `test_failed_async_writeback_fires_the_callback` failed once: two loads in one process. S
+- No test fails when these break: the condensate rule's "something stands below" branch; one of the two tests for masonry without a cavity; the girt jamb-end restore. S
 
-- **Resolve.** `model.py` 2,005 (records by family, a re-export at the old path) `[resolve-5-09]`; `framing/solver.py` 1,170 (it is also a private geometry library for a dozen modules; take that out first) `[resolve-3-05]`; `topology.py` 1,015 `[resolve-8-07]`; `pipeline.py` 925 `[resolve-6-06]`; `envelope.py` 878 `[resolve-2-07]`; `framing/truss_girts.py` 762 `[resolve-4-05]`; `geometry_openings.py` 490, one function of 320 `[resolve-4-06]`.
-- **Engineering.** `deck_post.py` 1,365 `[engineering-1-14]`; `pier_basis.py` 1,305 `[engineering-2-14]`; `retaining_basis.py` 939 `[engineering-2-15]`.
-- **Checks.** `structural/deck.py` 1,315 `[checks-5-08]`; `building_science/energy_load.py` 820, one function of about 400 `[checks-1-12]`; `structural/uplift_path.py` 721 and `lateral_racking.py` 675 `[checks-6-12]`.
-- **Model.** `types.py` 1,300 and `structure.py` 1,188 `[model-2-10]`; `enums.py` 712, `mep.py` 667, `assembly.py` 662 `[model-1-16]`.
-- **Drawings and editor.** The glTF and IFC emitters are single long functions `[emit-7-12]`; `ui/src/model/types.ts` 2,263 is a hand copy of `model.json`, better generated from the engine `[ui-2-07]`; `Panel3D.tsx` 1,011, about 750 in one closure `[ui-1-07]`; `materials.ts` 922 `[ui-3-09]`.
-- **Catlin.** `params/sunken_garden.py` 3,356, by court part. Its order of evaluation is fixed, so move text only `[catlin-3-12]`.
+## 7. The trial houses
 
-#### Smaller themes
-- **Connector dimensions are data in code.** Four resolver files hold tables with three gauge tables between them. Move them to `hardware/`. L `[resolve-1-07]`
-- **Shared mesh helpers.** Tube, sweep, loft and hull code is rewritten per product symbol. L `[model-1-10]`
-- **Detail wording.** `emit/draw/detail_words.py` rewrites the engine's own recipe text with patterns. Write the plain words in the recipes. L `[emit-2-08]`
+Six houses were drawn from the empty template by someone who knew only the docs: a ranch on a slab, a house in another state and a two-storey house, each twice. The faults they hit are fixed or listed above.
 
-## 4. Ready to fix
-
-Checked, agreed and needing no decision. Each fix should leave output unchanged unless its line describes a wrong result.
-
-#### Drawings and exports
-- Resolve and takeoff import vocabulary modules that live in emit. `emit/trade_rules.py` M `[emit-7-07]`
-
-#### Tests
-- The battery and PV rules (R327, NEC 690.x, 705.30, the ess_* advisories) are tested only on Catlin's battery, array and panels. `tests/test_energy_storage.py` M `[tests-2-01]`
-- Penetration closure and mount blocks (PenetrationStandard) are tested only on Catlin's metal walls. `tests/test_wall_penetrations.py` M `[tests-3-06]`
-
-#### Small items
-
-About a hundred and sixty clean-ups under 100 lines each. Do them when a file is open for other work.
-
-- **Checks and the permit gate**
-  - Wrong, misleading or too narrow: Roof-clearance integrity check reports UNKNOWN, not N/A, for a house with no rails or runs yet (`roof_clearance.py`); A house with no structured cabling gets an UNKNOWN for data reachability (`data.py`); The WARN-severity FAIL helper is redefined in six modules (`lighting.py`); Braced-wall infill message asserts an 8-inch foundation wall box whatever the walls are (`braced_wall.py`); A veneer tie past the adopted table tells every jurisdiction to wait for Minnesota's code, and the force text describes Catlin's sunken court (`veneer_cavity.py`).
-  - Copied code: Two small energy storage helpers, the square-foot factor and a wall length function are each written several times (`energy_storage.py`); The 70 sf habitable area and 7-3/4" riser limits are copied across check modules (`rules.py`); The top-nosing position and travel direction is derived separately in four stair rules (`stair_arrival.py`); The same small electrical and MEP helpers and code limits are copied between files (`electrical_garage.py`); 'Elevation of a run's end, if it has one per vertex' is rewritten at every duct reader (`erv_landings.py`); Floor, deck, slab and stair design loads are re-declared per check instead of read from loads.py (`deck_tables.py`).
-  - Dead code: An unused private helper and a moved-module shim with no importers remain (`_common.py`).
-  - Layering and file size: profile.py is 922 lines: a changelog paragraph, a permit table and the profile in one literal (`profile.py`); Check modules re-declare the inch conversion instead of importing quantities.M_PER_IN (`roofing.py`); Assembly-stack integrity rules make checks.py exceed the file limit (`checks.py`); The sheet-note check imports its parser from the drawing emitter (`sheet_notes.py`); MEP checks borrow private helpers from each other and from the Minnesota residential package (`electrical_code.py`); The bearing-wall footing check imports slab classification from the drawing emitter (`bearing_wall_footing.py`).
-- **Engineering calculations**
-  - Wrong, misleading or too narrow: Meshed wall pressures are labelled active_efp even when the at-rest value was used (`shells.py`); Rim-header jamb rows name the ends west/east and count studs on the first end only (`band_header_seats.py`); The square-column shear depth assumes #3 ties and #5 bars (`column_head_joint.py`); Engine change history is printed into engineer-facing record notes (`deck_post.py`); The concrete approach-support report prints a fixed reinforcement string (`exterior_door_support.py`); The strap-line collector row handles only an E-W line (`lateral_collectors.py`); The SRW chart sheet calls the soil 'stated' when the house gives no soil basis (`srw_chart.py`); Stem drying shrinkage always assumes a 12 in wall (`thermal_break_demand.py`).
-  - Copied code: Shell meshing helpers and the plate band-average are written twice (`shells.py`); Pad plan and thickness reading is repeated three times across the two column-base modules (`column_base.py`); post_bearing omits the planter that the beam record carries, though it claims the two demands are the same number (`post_bearing.py`); The NDS column stability factor is written out four times (`ridge_post.py`); The 'footingless walls' predicate is copied three times (`veneer_beam.py`).
-  - Dead code: members._point_to_segment is never called (`members.py`).
-  - Layering and file size: Resolve imports from the engineering package, against the stated layer order (`exterior_door_support.py`).
-- **Drawings and exports**
-  - Wrong, misleading or too narrow: Tomllib fallbacks still claim the engine supports Python 3.9 (`variants.py`); Diaphragm panel-edge block note says 'on both slopes' for any roof form (`diaphragm_notes.py`); Sheet builders run code checks themselves, with a preference-less context, to decide what to print (`framing_schedule.py`); Roof truss loads, dormer loads and uplift status are engineering arithmetic in a schedule module (`truss_criteria.py`); Review site plan draws wall footprints only for storeys named basement, main or garage (`siteplan.py`); The winder detail prints one construction (oak, plywood, ripped 2x8, double rim) as fixed text for any winder stair (`winder_detail.py`); IFC rebar is always labelled ASTM A615 Gr. 60 whatever the bar coating or material is (`reinforcement.py`); IFC stair coverings are all associated with the first finish part's material (`structural.py`).
-  - Copied code: The view-to-cut unpacking and the crop test are copied across the detail overlays (`ridge.py`); The 'a, b and c' list joiner is written again in four drawing modules (`detail_names.py`); Siding-name shortening is written twice, in the caption titles and in the sheet titles (`detail_names.py`); The polygons-of-a-shape helper and room-outline boilerplate are rewritten across the drawing modules (`framing_walls.py`); Several printed statements and notes fetch the default profile by name instead of the house's profile (`issue_status.py`); Square-foot and foot conversions are re-declared per drawing module at two precisions (`plan_labels.py`); Feet-inch and inch formatters are written again per module, one pair byte for byte (`grounding.py`); Duplicate schedule-table and note-block writers in the site plan (`siteplan_annotate.py`); Hand-rolled weakref cache duplicates model_memo (`duct_place.py`); The list of placeable type collections is copied between an emitter and a resolve module (`canvas_objects.py`); The IFC class maps for equipment and electrical devices are kept in two modules by comment (`mep.py`).
-  - Dead code: Dead annotation and notes helpers remain beside their replacements (`annotation_layout.py`); The sauna drop-ceiling and heater-clearance drawings and several sauna constants are exported but never called (`sauna.py`); The frameless title-block and legend path of the derived detail cannot run (`details.py`); The enlarged-plan floor-plan path and its setout branch are unreachable (`plan_enlarged.py`); section_labels.finished_floor_tier has no caller (`section_labels.py`); _storey_elevation has no caller (`sheet_spec.py`); Unused helpers _reading_angle and _scaled (`siteplan_annotate.py`); Unreferenced module-level names: wall_center, shape_at, seal_block getter (`structural_common.py`).
-  - Layering and file size: A check and the schedule package import from emit for plain model queries (`foundation_marks.py`); Schedule modules import private helpers and constants from checks and takeoff to compute what they print (`certificate_rim.py`).
-- **Library, templates and Catlin's plan**
-  - Wrong, misleading or too narrow: Cast-in head and base joint records (HeadConnector presets) are quoted in the house though they are pure catalog facts (`column_heads.py`); Ending a guard on a column face is computed in the house; the engine wants the path drawn to the face (`porch_guards.py`); The raised-garden module header describes the pre-capstone wall: -4'-0" base with 8" buried, where the walls are -4'-4" with 12" (`raised_garden.py`); Sunken-garden spec still carries fields and comments for the retired porch piers and frost wings (`sunken_garden.py`); ALL_ASSEMBLIES silently omits the four garage assemblies (`library/assemblies/__init__.py`); Custom-brake trim profiles are served to the UI with maker 'Metal Sales' (`profile.py`).
-  - Copied code: The court's params copy the engine's guard post-station walk, and the reason given no longer holds (`sunken_garden.py`); Fiberglass pipe-insulation rows are retyped in each house, identically in Catlin and the starter (`pipe_insulation.py`); Clamped point-to-segment distance is written about twenty times although hardware/plan_geometry already exports it (`plan_geometry.py`); update-door-product-fixtures.py now rewrites the shared door fixture with values its own pinning test rejects (`update-door-product-fixtures.py`); verify.sh holds the same catlin strict-check heredoc twice, and --full also runs catlin's checks-as-tests (`verify.sh`).
-  - Dead code: Storey-file and config comments point at modules that no longer exist (`second.py`); STARTER_FLOOR is an untyped dict nothing reads (`floors_roofs.py`).
-  - Layering and file size: Resolve uses joints' plain record types, but joints/__init__ imports the derivation, which imports resolve, so the two packages form a cycle (`joints/__init__.py`); Two catalog modules are over the 500-line limit (`furniture.py`).
-- **Model, geometry and editing**
-  - Wrong, misleading or too narrow: The bench cut list calls the front 'walnut' whatever material the house chose (`bench_parts.py`); The vent hood is painted the colour of Catlin's north facade and a house cannot change it (`_erv_wall_hood.py`); A colliding derived connector marker uid crashes the resolve instead of reporting a finding (`connector_markers.py`); The exterior door threshold cap is always drawn in a composite-deck material (`exterior_door_sill.py`); The girt-band warning printed to any house calls the system a 'catlin truss' (`truss_wall.py`); Tub batt and insulation-return solids get their layer group from category names hardcoded in the geometry builder (`geometry_build.py`); About twenty ResolvedModel collections are typed list or list[Any], so readers cannot tell what they hold (`model.py`); ResolvedModel.by_tag silently returns None for about twenty tagged collections (`model.py`); A trailing TOML comment makes house export miss an underlay (`bundle.py`).
-  - Copied code: Every placeable symbol name is hand-written twice, in the registry and again in SYMBOL_NAMES (`model/placeable_symbols/__init__.py`); The rectangular Kohler tub copies the oval tub's shell, drain and mesh-merge code (`_kohler_underscore_rect.py`); About fifteen product symbols each write their own nominal-size-to-type scaling, including the normal transform (`_rheem_proterra.py`); Closed-cylinder and rigid-rotate mesh code is written several times (`_track_lighting.py`); Every placeable element class repeats the same placement fields and validator (`spatial.py`); 3D vector helpers are copied across resolve, routing, solids3d and model, with four different behaviours for a zero vector (`duct_mesh.py`); Interval merge and subtraction are re-implemented beside resolve/intervals.py (`openings.py`); Ring area and point-in-ring are hand-written about thirty times with no shared plan-geometry home (`geometry.py`); Point-to-segment projection and plan rotation are each written several times (`mep_soffit.py`); Wall-axis frame maths is re-derived in many resolve modules although geometry.wall_frame exists (`mount_blocks.py`); The drag preview keeps a second hand-copied stage list that has already drifted from the build (`pipeline.py`); The assembly to above-structure layers to roofing layer and material lookup is written out about ten times (`roof_image_ii.py`); Span merge and gap helpers are written again beside framing.openings.merge_spans (`skirt.py`); 'The polygons of this shapely result' is written about twenty times with four different area floors and recursion rules (`wall_column.py`); Three hand-written reference scans give delete, retype and wall delete different answers (`macros_placeables.py`).
-  - Dead code: Some functions and a fallback in the duct, door and drainage code have no caller or cannot run (`duct_sizing.py`); placed_collars and mount_blocks._xy have no callers (`mep_ports.py`); placeables._degrees is never called (`placeables.py`); Wall macros keep three dead helpers, and macros.py re-exports about thirty private names (`macros_walls.py`).
-  - Layering and file size: Cladding trim kits hold manufacturer SKUs and part numbers inside the model package (`cladding_trim.py`); Model modules import resolve and source, which sit above them (`remap.py`); Importing any resolve helper runs the whole resolver and catalog because resolve/__init__ imports the pipeline (`resolve/__init__.py`); placeables.py is 764 lines, with a 200-line resolve_placeables and two conflict checks inside the resolver (`placeables.py`); Resolve imports the joints package for a pure interval-splitting helper (`sill_door_cuts.py`); server/app.py holds site, cost and underlay routes inline in a 558-line create_app (`app.py`); loader.py is 692 lines holding four separable jobs (`loader.py`).
-- **Commands, routing and schedule**
-  - Wrong, misleading or too narrow: `haus print3d` on a house with nothing to print says `max() arg is an empty sequence` (`cmd_print3d.py`); `haus new` drops the starter's variants.toml (`scaffold.py`); Members, floors and the space carry undeclared attributes set from outside and read with getattr (`members.py`); Two test-only `crossing_admissible` rules in the trade adapters are not the rule the router applies (`duct.py`); The one-call locate rules are Minnesota statute constants applied to every house's schedule (`locates.py`); The visit GUID namespace is a mutable module global set by make_ready (`visits.py`); Three engine comments still say `engineering/girt_screw.py` grades the girt screw, a module removed on 2026-11-22 (`fasteners.py`); The handoff key-plan table has no page break, so a long tag list runs off the page (`handoff_drawings.py`); The wood species takeoff measures ceilings differently from the other ceiling takeoffs (`wood_surfaces.py`).
-  - Copied code: `haus takeoff --json` re-lists every BOM key by hand (`cmd_takeoff.py`); Priced estimate and work items are assembled by hand at seven sites with different arguments (`cmd_tasks.py`); Several route-changing prices are constants outside `[mep.routing]` and are not printed by `--explain` (`cost.py`); The gravity and pressure searches carry byte-identical heuristics and repeated axis tables (`gravity_search.py`); Site-state TOML writing and loading is split between schedule and takeoff with duplicated writers (`inspection_toml.py`); Several small takeoff helpers are copied between modules (`drainage.py`); The radiant and floor-heat room attribution walk is written twice in hvac.py (`hvac.py`); Door jamb leg and head geometry is computed separately in three takeoffs (`interior_trim.py`); The list of placeable type catalogs is written out in at least five places (`placeables.py`); Polyline length is re-typed at about thirty sites under eight helper names (`runs.py`).
-  - Dead code: Four routing helpers have no caller, and `RoutingSpace.crossings` is computed and never read (`graph.py`); BomRow.bare_key has no reader and finish_run_m is an old alias kept only for tests (`bom_walk.py`); SECTION_LABELS has no user and has already drifted from the estimate sections (`labels.py`).
-  - Layering and file size: `hard_prisms` is one 276-line function holding ten obstacle classes in a file at the 500-line limit (`obstacles.py`); hvac.py (773 lines) and visit_state.py (536 lines) are over the 500-line limit (`hvac.py`); hvac.py imports checks.registry at runtime while the checks package imports hvac (`hvac.py`).
-- **Tests**
-  - Wrong, misleading or too narrow: Two tests assert on the source text of engine functions, which blocks splitting them (`test_drain_slope_margin.py`); test_joint_row_parity recomputes the whole joint derivation and hardware takeoff once per role (`test_joint_row_parity.py`); Four tests assert on source text or file names and block refactoring without proving behaviour (`test_overlay_geos_robustness.py`).
-  - Copied code: Three analytical modules each rebuild Catlin's engineering load, about 100 CPU-s (`test_analytical_graph.py`); The closed-solid mesh assertion for product symbols is repeated per product module (`test_selected_wall_sconces.py`); Writeback behaviour tests copy and load all of Catlin where the starter or box house would prove the same thing (`test_server_writeback_loud.py`); Three rules are asserted against source text, which blocks refactoring without proving behaviour (`test_sheet_writer.py`); About a dozen modules each hand-build the same synthetic box house (Project, Site, Storey, four nodes, four walls) with a private magic uuid (`test_soffit_opening.py`); Four modules each rebuild the whole vocabulary manifest to check one key of the same checked-in file, and two share an identical fixture (`test_solid_palette_parity.py`).
-  - Layering and file size: Small helpers are re-written per module, and one test module imports another's (`test_floor_line_move.py`).
-- **Documents**
-  - Wrong, misleading or too narrow: The Catlin project map states wrong file sizes and file counts (`houses/catlin/CLAUDE.md`); A vitest cache file under a root node_modules/ is committed (`results.json`); Two different decisions are both numbered 130 (`01-decisions.md`).
-  - Copied code: Several decisions are contradicted by the code or a later entry without saying so (`01-decisions.md`).
-- **Editor and 3D view**
-  - Wrong, misleading or too narrow: The default storey is chosen by the literal tag 'main' in three places (`viewUrl.ts`).
-  - Copied code: Unit conversion and number formatting are retyped in each inspector and reader (`Inspector.tsx`); The plumbing riser keeps a third copy of the pipe colours and it has drifted on vent (`PlumbingView.tsx`); HttpEngineClient repeats the same fetch, check and parse block for about twenty routes (`HttpEngineClient.ts`); The offline bootstrap re-implements the server's cost payload line for line (`bootstrap.py`); The metal-panel material choice and its coil-white default are written three times (`walls.ts`).
-  - Dead code: StoreyRise is exported from Inspector.tsx and used nowhere (`Inspector.tsx`); Some exports in the site and palette modules are used only by tests or by nothing (`schedule.ts`); Unused exports remain: every texture dispose helper with no caller, plus fbm2 and rectBetween (`planGeometry.ts`).
-
-#### Noticed while fixing
-
-Seen while fixing other things and not put through the review, so check each before acting.
-
-- **A wrong or missing answer.**
-  - `Length.parse` loses a leading minus sign on some spellings.
-  - A misspelled key drops an allowance silently in `balcony_loads.py:86`, and `routing/cost.py:258` ignores unknown keys.
-  - `engineering/pier_basis.py` leaves out wind on one axis when the roof moment governs; the court wind and glulam roof beam assume the wind axes are east-west and north-south.
-  - `mn_energy` grades window and door types on unheated spaces; `electrical.light_run_fit` is UNKNOWN for a line-voltage bar.
-  - The bath luminaire zone does not start at a tub-shower's rim (`mep.bath_luminaire_zone`).
-  - Half a wall's thickness about its axis is still used for its face in `stairs.py:82`, `electrical_outdoor.py:54` and `glazing.py:173`.
-- **Errors a person sees badly.** `server/schedule_api.py:65` answers 500 for an unknown jurisdiction; `cli/packets.py:30,72` crash on a bad `tasks.toml`; `catalog_tags.py:197` prints "one of the 0 DuctRuns"; `labels.py:364` says "Metal-wall block" on lap siding; `schedule/propose.py:248` prints an emoji.
-- **Rules that are lists of names.** `_r602_sheathing_nailing.py:36`; `cladding_trim_fit.py:227`; three bathing-symbol sets (`alarm_offsets.py:40`, `shower_door.py:33`, `room_area.py:37`).
-- **Standards.** `unmodeled.py` does not list `LedStandard` or `LinesetStandard`; `device_banks.py:138` and `electrical_ceiling.py:212` still take the first `BoxStandard` rather than refuse a second.
-- **Comments and preferences.** `floors.py:331` and `subfloor_oversail.py:10` cite a preference that does not exist.
-- **Tests and tools.** Two `--autorouter` tests failed before this work too: `test_catlin_cold_trunk_lays_inside_the_gate_with_no_refusal` and `test_manifold_proposes_one_route_per_outlet`. `route_scorecard.py:82` forks a worker pool that can crash and then wait for ever on a Mac; use `spawn`.
-- **New houses.** The starter's `variants.toml` is not copied, its whole `CLAUDE.md` is, and one Sterling PDF ships in the wheel. An unlined garage takes the storey's default ceiling height.
-- **Catlin.** The solar array's lean is no longer needed and it could move about 4.7 in. up the roof (`params/solar.py:82`). The guide still says an 18 in. ridge setback at line 399 (now 22.7 in.) and a header bearing of 0.326 at lines 94 and 507 (now 0.333).
-
-## 5. What the new-house trials hit
-
-Three trials each built a house from the empty template and wrote down every stop, in order. Items without "fixed" are still open; the decisions behind them are in section 2.
-
-- **A one-storey ranch on a slab.**
-  1. A room under a flat truss ceiling had no ceiling height, which blocks a one-storey permit print. Fixed.
-  4. The library's primed ceiling billed as 26 sheets of primer. Fixed.
-  6. A slab drawn to the outline over a stem wall failed every bearing wall. Fixed.
-  7. The uplift check named the wrong missing input. Fixed.
-  11. A vented truss roof was called unvented, with no hint where venting is stated. Fixed.
-- **A house in another state, on a crawl space.**
-  1. `haus check` always graded against Minnesota. Fixed.
-  2. A rafter roof on the template's own roof assembly crashed the build. Fixed.
-  10. `haus fmt` skipped `uid=""` while the error said to run it. Fixed.
-- **A two-storey house with a winder stair and brick veneer.**
-  1. The same jurisdiction fault. Fixed.
-  2. A floor opening that is not a rectangle deleted the whole floor. Fixed.
-  3. A stair flush against an off-centre wall failed its guard check. Fixed.
-  7. Two room seeds in one space doubled its area. Fixed.
-
-No trial reached a permit print, because each still had open lines. None used plumbing, ducts or braced panels.
-
-## 6. Library promotions and dormant features
-
-The Catlin parts any house could use are in `library/` (`docs/library-presets.md`).
-
-Dormant features stay in the engine. These need a small test house, because neither house uses them:
-
-- Winder stairs, which only resolve tests cover `[x-dormant-05]`; shed roofs; the ICF garage wall and its joints `[x-dormant-04]`; arched openings `[x-dormant-10]`; knee braces `[checks-6-09]`; gutter sizing `[resolve-4-09]`; plan and elevation slices `[x-dormant-09]`; the offline editing path `[ui-2-06]`; `GridAxis` and a few other element kinds `[x-dormant-08]`.
-- About 30 of the library's 62 assemblies are in neither house, and 15 have no test. One test that builds a box house from each would cover them. `[x-dormant-07]`
-
-## 7. Guide files
-
-Every session loads the root `CLAUDE.md` (46 KB). Reading any file under `houses/catlin/` also loads that house's guide (324 KB), which is most of a session's room before work starts. The starter's is 12 KB, the empty template's 1.4 KB.
-
-Do 1 now. Do 2 and 3 together, because each points into the other.
+**None has reached a clean permit set.** In the second round the shell, roof, rooms, electrical, bracing and take-off worked, and most quantities agreed with hand sums. What stopped each was plumbing and ducts: every position is typed by hand, and one move brings the next clash. That is the next thing to make easier for a new house. L
 
 ## 8. Not examined
 
-- **Code and product tables were not checked against their sources.** Reviewers read logic, not published values.
-- Reviewers read most code with its comments removed, so stale comments are mostly unreviewed.
-- Most of Catlin's engineering notes were only searched by script. Its placement files, `prices.toml` and `tasks.toml` were searched, not read.
-- One-product symbol modules, UI styles, UI tests and most of about 850 engine test modules were sampled.
-- Not exercised: writing through the server with two clients, printing under a second jurisdiction, masonry foundations, track lighting, and the editor on a trial house.
+- Most of Catlin's engineering notes, its placement files, `prices.toml` and `tasks.toml` were searched, not read.
+- One-product symbols, UI styles, UI tests and most engine tests were sampled.
+- Not exercised: two people editing through the server at once, masonry foundations, track lighting, and the editor on a trial house.

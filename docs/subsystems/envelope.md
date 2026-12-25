@@ -120,3 +120,7 @@ Exterior casing is `TrimStandard.window_casing`; `WindowType.exterior_casing` be
 - `VeneerTieStandard`: the tie a masonry wythe is graded on (its TMS 402 row, the IRC detail, friction on the flashing).
 - `RoofingStandard.gutter_hanger` and `eave_strip_width`: the eave's two bought choices; unstated stays open on the detail.
 - `TrimStandard.window_casing` is a `WindowCasing`; `HORIZONTAL_JOINT` and `METAL_PANEL_FINISHES` are in `model/cladding_trim.py`.
+
+## Girt blocks
+
+A girt block's screw needs wood behind the sheathing. Where a facade runs through a node and each wall starts its own studs, one block on one wall's end stud carries the course (`resolve/framing/girt_seams.py`). A small framed sleeve's end blocks stand on its uprights. A block over a door header can still land between cripples (`plans/library-cleanup.md`, 3).

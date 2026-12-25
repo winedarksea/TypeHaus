@@ -45,7 +45,8 @@ design, not an engine rule); **naming a file runs all of it**, `--catlin` adds t
   the name. Promoting a house-local item into it follows `CONTRIBUTING.md`. `library/symbols`
   holds the product drawings (`@register_symbol`); an edit there needs a server restart.
 - `jurisdictions/` (places as data) and `preferences/` (a house's settings) are leaves below
-  `checks`. Where a local value belongs: `docs/jurisdiction-toml-format.md` (decision #207).
+  `checks`. Where a local value belongs: `docs/jurisdiction-toml-format.md` (decision #207); a house
+  in a place the engine does not ship extends `model-2018` (#228).
   A check names its code book, `@check(requires=)`, and runs only where the place adopts it (#223).
 - `houses/catlin/` — the reference house (see its own `CLAUDE.md`); `houses/starter/` — the
   `haus new` template.

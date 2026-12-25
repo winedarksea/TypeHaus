@@ -121,7 +121,7 @@ _EXCUSED: dict[str, set[str]] = {
     # a second local copy of a product's allowable would drift after a catalog revision.
     "engineering/diaphragm_delivery.py": {"hardware"},
     "engineering/receiving_wall.py": {"hardware"},
-    "engineering/wood_roof_post.py": {"library", "hardware"},
+    "engineering/wood_roof_post.py": {"hardware"},
     "engineering/wood_roof_post_joints.py": {"hardware"},
     "engineering/open_front.py": {"hardware"},
     # The canopy band: straps, clips and bases on their published rows; the coil-strap rows
@@ -139,9 +139,6 @@ _EXCUSED: dict[str, set[str]] = {
     # this package would be a second definition of what the dialect accepts, drifting from
     # the one the loader actually enforces.
     "routing/proposal.py": {"source"},
-    # The one plan-frame point-to-segment distance, pure maths kept in a leaf.
-    "routing/drive/route_cleanouts.py": {"hardware"},
-    "routing/drive/route_roots.py": {"hardware"},
     "schedule/model.py": set(),
     "schedule/inspection_state.py": set(),
     "schedule/milestones.py": set(),
