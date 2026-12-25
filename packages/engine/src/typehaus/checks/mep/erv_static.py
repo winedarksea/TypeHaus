@@ -155,6 +155,8 @@ def _duct_drop(ctx: CheckContext, duct, elbows: int) -> _Leg:
 
 def _run_drop(ctx: CheckContext, duct, elbows: int) -> _Leg:
     """Darcy-Weisbach over developed length plus the elbows' equivalent length."""
+    if duct.lining:  # no sourced liner roughness, and the bore is not the section
+        return _Leg(duct.tag, None, "lined run: friction is not graded")
     diameter_m = getattr(duct, "diameter_m", None)
     if diameter_m is None and duct.material is not None:
         return _rect_drop(ctx, duct, elbows)
@@ -186,7 +188,7 @@ def _stretch_drop(ctx: CheckContext, duct, nodes: list, trunks: list
     from typehaus.checks.mep.erv_segments import run_length, station, stretches
 
     spans = stretches(ctx, duct, nodes, nodes.index(("T", duct.tag)), trunks)
-    if not spans:
+    if not spans or duct.lining:
         return None
     diameter_m = getattr(duct, "diameter_m", None)
     if diameter_m is not None:

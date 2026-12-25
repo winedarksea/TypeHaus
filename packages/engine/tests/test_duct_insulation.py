@@ -11,6 +11,7 @@ import pytest
 from _box_plan import box_plan, box_shell, box_storey
 
 from typehaus.checks.mep.duct_insulation import _Cells, _steps, duct_insulation
+from typehaus.checks.mep.erv_static import _run_drop
 from typehaus.checks import run_from_model
 from typehaus.checks.registry import CheckContext, Tier
 from typehaus.emit.draw.hvacplan import duct_label
@@ -182,3 +183,10 @@ def test_both_sheets_say_a_lined_duct_is_lined():
     words = liner_words(plan, lined)
     assert words == '1" LINED, 4" RD CLEAR'
     assert duct_label(lined, words) == '6" RD EXHAUST, 1" LINED, 4" RD CLEAR'
+
+
+def test_the_erv_static_check_does_not_grade_a_lined_run():
+    _, model = _house()
+    bare = next(d for d in model.ducts if d.tag == "DU-EA-BARE")
+    leg = _run_drop(None, dataclasses.replace(bare, lining="R3V"), 0)
+    assert leg.drop_in_wg is None and leg.gap == "lined run: friction is not graded"
