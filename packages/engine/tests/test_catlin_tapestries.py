@@ -3,6 +3,7 @@
 import math
 
 import pytest
+from _helpers import CATLIN
 
 from typehaus.model.placeable_symbols import model_parts
 from typehaus.quantities import M_PER_IN
@@ -26,16 +27,13 @@ def test_opposed_tapestries_share_height_and_northing(catlin_model_ro):
 
 
 def test_each_tapestry_type_names_its_own_house_image(catlin_plan):
-    from pathlib import Path
-
     from typehaus.model.canvas import canvas_object_types
 
     types = {t["tag"]: t for t in canvas_object_types(catlin_plan, parts_for=set())}
     served = [types[tag]["artwork"] for tag in ("FT-TAPESTRY-DRAGON-80X60",
                                                "FT-TAPESTRY-HUNT-80X60")]
     assert len(set(served)) == 2
-    house = Path(__file__).resolve().parents[3] / "houses/catlin"
-    assert all((house / url.removeprefix("/asset/")).is_file() for url in served)
+    assert all((CATLIN / url.removeprefix("/asset/")).is_file() for url in served)
     assert sum("artwork" in t for t in types.values()) == 2
 
 
