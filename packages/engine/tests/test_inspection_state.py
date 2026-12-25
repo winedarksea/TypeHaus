@@ -177,10 +177,9 @@ def test_bad_ops_raise() -> None:
 
 def test_the_catlin_file_loads() -> None:
     """The reference house's own file is the format's first user."""
-    from pathlib import Path
+    from _helpers import CATLIN
 
-    root = Path(__file__).resolve().parents[3]
-    state = load_inspections(root / "houses" / "catlin")
+    state = load_inspections(CATLIN)
     assert "building" in state.authorities
     # Saint Paul runs its own electrical inspections on its own number.
     assert state.authorities["electrical"].phone == "651-266-9003"

@@ -151,23 +151,37 @@ def _spelled_paths(tree: ast.AST) -> list[int]:
         return (isinstance(node, ast.Constant) and isinstance(node.value, str)
                 and (node.value == prefix or node.value.startswith(prefix + "/")))
 
-    def repo(node) -> bool:
-        return any(isinstance(n, ast.Name) and (n.id == "__file__" or n.id.lower()
-                   in {"repo", "repo_root", "_root", "houses"}) for n in ast.walk(node))
+    def repo(node, names) -> bool:
+        return any(isinstance(n, ast.Name) and (n.id == "__file__" or n.id in names
+                   or n.id.lower() in {"repo", "repo_root", "_root", "houses"})
+                   for n in ast.walk(node))
 
     lines = []
-    for node in ast.walk(tree):
+
+    def visit(node: ast.AST, names: set[str]) -> None:
+        if isinstance(node, (ast.Module, ast.FunctionDef, ast.AsyncFunctionDef)):
+            # A name assigned from ``__file__`` is the repo; a local rebinding (a tmp
+            # sandbox) shadows it.
+            scope = node.body if isinstance(node, ast.Module) else ast.walk(node)
+            for stmt in scope:
+                if isinstance(stmt, ast.Assign):
+                    bound = {t.id for t in stmt.targets if isinstance(t, ast.Name)}
+                    names = names | bound if repo(stmt.value, names) else names - bound
         if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) \
                 and node.func.id == "Path" and node.args and const(node.args[0], "houses/catlin"):
             lines.append(node.lineno)
         elif isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div):
             left, right = node.left, node.right
-            if (const(right, "houses/catlin") and repo(left)) or (
+            if (const(right, "houses/catlin") and repo(left, names)) or (
                     const(right, "catlin") and (
                         (isinstance(left, ast.Name) and left.id == "HOUSES")
                         or (isinstance(left, ast.BinOp) and const(left.right, "houses")
-                            and repo(left.left)))):
+                            and repo(left.left, names)))):
                 lines.append(node.lineno)
+        for child in ast.iter_child_nodes(node):
+            visit(child, names)
+
+    visit(tree, set())
     return lines
 
 

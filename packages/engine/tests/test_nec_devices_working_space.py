@@ -34,8 +34,8 @@ def _by_tag(model, check_id, tier=Tier.CODE):
 
 @pytest.fixture(scope="module")
 def serviced_box():
-    """A panel with two SPD circuits, a light in its room, and a meter outdoors."""
-    types = (dtype("T-PNL", height=inch(39.37)), dtype("T-MTR", height=inch(20)), dtype("T-L"),
+    """A panel with two SPD circuits and a service SPD beside it, a light, and a meter outdoors."""
+    types = (dtype("T-PNL", height=inch(39.37)), dtype("T-MTR", height=inch(20), service_amps=200), dtype("T-L"),
              dtype("T-SPD", spd_class="2", spd_nominal_discharge_ka=10),
              dtype("T-SPD-UNPUBLISHED", spd_class="2"),
              dtype("T-RC", weather_resistant=True, in_use_cover=True))
@@ -48,6 +48,8 @@ def serviced_box():
     return resolved(box_plan(
         room("RM-1", 10, 7), light,
         wall_device("PNL", "W-1", 5, kind=DeviceKind.PANEL, type_ref="T-PNL", elevation=inch(30)),
+        wall_device("SPD-SVC", "W-1", 11, kind=DeviceKind.SPD, type_ref="T-SPD-UNPUBLISHED",
+                    elevation=inch(48)),
         wall_device("MTR", "W-1", 12, face="right", kind=DeviceKind.METER, type_ref="T-MTR",
                     elevation=inch(48)),
         wall_device("RC-OUT", "W-3", 5, face="right", type_ref="T-RC"),
@@ -56,7 +58,7 @@ def serviced_box():
 
 def test_device_facts(serviced_box):
     assert _by_tag(serviced_box, "electrical.spd_nominal_discharge") == {
-        "CKT-SPD": "pass", "CKT-SPD-2": "unknown"}
+        "CKT-SPD": "pass", "CKT-SPD-2": "unknown", "SPD-SVC": "unknown"}
     assert _by_tag(serviced_box, "electrical.outdoor_receptacle_wr") == {"RC-OUT": "pass"}
     assert _by_tag(serviced_box, "electrical.controlled_receptacle", Tier.ADVISORY) == {
         "": "not_applicable"}
