@@ -281,8 +281,8 @@ AMBIENT_LUMINAIRE_TYPES = (
     # ~$2,900 of tape for 73.5 LF; this is an off-the-shelf IP67 COB tape in a generic
     # 1/2" aluminium U-channel with a clear cover, each run split in two halves, each half on
     # its own HLG-100H (PSU-96-WE) INDOORS behind a GL-C-208M. No fixture listing is claimed:
-    # the tape is cheap to swap, and the listed part is the driver (UL 8750; its sheet states
-    # no Class 2 — see PSU-96-WE).
+    # the tape is cheap to swap, and the listed part is the driver (UL 8750, Class 2 — see
+    # PSU-96-WE).
     #
     # ** damp_rated AND wet_rated ARE IP67, NOT A UL WET LISTING. ** Every run is under a
     # soffit, aperture down, in a closed channel; the gable run is the wet one (NEC 410.10).
@@ -425,7 +425,7 @@ LIGHTING_DEVICE_TYPES = (
                          # Diode DI-ODX spec sheet (diodeled.com, read 2026-11-14): "Class 2 ...
                          # Yes" for ODX24V60W, cULus E499308, UL 1310 / UL 8750; isolation not stated.
                          supply_listing="cULus E499308, ANSI/UL 1310 power unit, UL 8750",
-                         class_2=True,
+                         limited_energy_class="2",
                          source="Diode LED DI-ODX-24V60W-J (the -J version: driver in its own listed "
                                 "junction box, 7.40 L x 3.74 W x 1.59 H in, OMNIDRIVE X spec sheet "
                                 "mechanical diagrams pp. 3-4, read 2026-11-16; "
@@ -440,9 +440,9 @@ LIGHTING_DEVICE_TYPES = (
                          model_representation=ModelRepresentation(symbol="diode-odx-j"),
                          load_va=200.0, output_voltage=24, ports=_POWER_120,
                          product_ref="PROD-DIODE-OMNIDRIVE-X",
-                         # Same sheet: "Class 2 ... No" for ODX24V200WJ (only 30/60/96 W are).
+                         # Same sheet: "Class 2 ... No" for ODX24V200WJ (only 30/60/96 W are),
+                         # so no limited_energy_class.
                          supply_listing="cULus E499308, ANSI/UL 1310 power unit",
-                         class_2=False,
                          source="Diode LED OMNIDRIVE X ODX-24V200W-J, 200 W: 10.24 L x 4.13 W "
                                 "x 1.77 H in (spec sheet pp. 3-4, read 2026-11-16). Same "
                                 "family as the 60 W; see that entry for the no-minimum-load "
@@ -463,12 +463,12 @@ LIGHTING_DEVICE_TYPES = (
                          parts=(ProductPart(role="fitting", product_ref="PROD-RACO-232"),
                                 ProductPart(role="fitting", product_ref="PROD-RACO-752"),
                                 ProductPart(role="fitting", product_ref="PROD-CORD-GRIP-GENERIC")),
-                         # The sheet states no Class 2 (its "class I" is the earthed housing);
-                         # I/P-O/P 3.75 kVAC withstand and 100 Mohm isolation are its isolation.
+                         # Features list "Class 2 power unit" (HLG-100H-SPEC 2026-07-24 p.1;
+                         # its "class I" is the earthed housing). I/P-O/P 3.75 kVAC withstand and 100 Mohm isolation are its isolation.
                          supply_listing="UL 8750 (type HL), CSA C22.2 No. 250.0-08",
-                         isolating_secondary=True,
+                         isolating_secondary=True, limited_energy_class="2",
                          source="Mean Well HLG-100H-24A (HLG-100H-SPEC 2025-04-10, case 994A): "
-                                "no Class 2 stated, 96 W, 24 V / 4 A, IP65, UL 8750, 220 "
+                                "Class 2 power unit (2026-07-24 sheet), 96 W, 24 V / 4 A, IP65, UL 8750, 220 "
                                 "(196 body + two 12 mm ears) x 68 x 38.8 mm, Vo/Io pots at the "
                                 "DC end, not dimmable. A-type: SJOW 17 AWG cable leads (AC "
                                 "and DC), nothing encloses the AC side (the junction-box option "

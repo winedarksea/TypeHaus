@@ -76,11 +76,13 @@ def test_411_listing_rows(catlin_plan, catlin_model_ro):
                 for f in light_run_psu(check_context(plan, catlin_model_ro))
                 if "411." in (f.code_ref or "")}
 
-    # Catlin: the 200 W Diode and the HLG-100H are not shown Class 2 on their sheets.
+    # Catlin: the 60 W Diode and HLG-100H are Class 2; the TRADFRI states nothing.
     found = [f for f in light_run_psu(check_context(catlin_plan, catlin_model_ro))
              if NEC.LOW_VOLTAGE_LIGHTING_CONCEALED in (f.code_ref or "")]
-    assert found[0].result.value == "unknown" and "ED-T-LT-PSU-96-WE" in found[0].message
-    listed = _with_device_types(catlin_plan, {"supply_listing": "UL 8750", "class_2": True,
+    assert found[0].result.value == "unknown" and "ED-T-LT-PSU-TRADFRI-30" in found[0].message
+    assert "ED-T-LT-PSU-96-WE" not in found[0].message
+    listed = _with_device_types(catlin_plan, {"supply_listing": "UL 8750",
+                                              "limited_energy_class": "2",
                                               "isolating_secondary": True})
     assert rows(listed) == {"411.2": "pass", "411.6(A)": "pass", "411.7(B)": "pass"}
     assert rows(_with_device_types(listed, {"isolating_secondary": False}))["411.7(B)"] == "fail"

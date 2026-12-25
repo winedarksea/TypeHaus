@@ -226,17 +226,12 @@ Tests: `test_nec_followup.py`. Constants: `typehaus.model.nec.NEC`.
   Class 2 or 3. Sources in (A)(3) and (A)(4) carry a label of the maximum voltage and rated current
   per conductor for each connection point (one label if all points are rated alike). The
   informational note ties that rated current to 722.140(B).
-- **Catlin.** 411.6(A) (concealed low-voltage lighting wiring) and the PoE bundle arithmetic
-  rest on the sources being Class 2. The model records no listing or Class 2 mark:
-  `ElectricalDeviceType` has `output_voltage` and `load_va` only, so 721.30(A) and the (C) label
-  are not graded. **One field would do it**: a `limited_energy_class` (`"2"`/`"3"`/`None`) beside
-  `output_voltage`; a check could then grade (A) from it and derive the (C) label (voltage, and
-  amperes per conductor as `load_va / output_voltage`). Cheap but not built; owner question 11(d).
-  Two things the data shows: the 200 W driver (`ED-T-LT-PSU-200`, catalog-only, no instance) is
-  above the ~100 VA a Class 2 source holds to (Chapter 9 Table 11 unread), so it could not be the
-  Class 2 source 411.6(A) names; and 721.30(B) cannot be violated in the model, since `psu_ref`
-  (on a device or a `LightRun`) names one supply, so no load is fed by two supplies. A supply
-  feeding several loads is not paralleled outputs.
+- **Engine:** `electrical.limited_energy_source` (ADVISORY) grades (A) from each placed supply
+  type's `limited_energy_class` (`"2"`/`"3"`/unset) and `supply_listing`, and derives the (C)
+  label (class, volts, amperes per conductor as `rated_output_w / output_voltage`). Unset types
+  make one unevaluable row (Catlin: the TRADFRI). 721.30(B) cannot be violated: `psu_ref` names one supply.
+  Catlin: the 60 W Diode and HLG-100H-24A are Class 2; the 200 W Diode ("Class 2: No" on its
+  sheet, above the ~100 VA of Chapter 9 Table 11, unread) is catalog-only and unset.
 
 ## Raceway articles (all numbered .24 for bends and .30 for support in the 2026 print)
 

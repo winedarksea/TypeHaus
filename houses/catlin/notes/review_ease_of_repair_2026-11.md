@@ -124,6 +124,8 @@ re-run, including the 30 ft 14 AWG lounge cove lead in the cavity above the stud
 (`notes/led_construction.md`). A non-Class-2 secondary needs Chapter 3 wiring methods and
 accessible splices. Read the current Mean Well sheet and the UL card. If it is not Class 2,
 consider the Class 2 HLG-variant or a Class 2-listed 96 W driver. 13 units are affected.
+*Answered 2026-12-25: Mean Well HLG-100H-SPEC 2026-07-24 p.1 lists "Class 2 power unit"; the
+record states it.*
 
 **R-9. Buy spares at purchase, same lot.** About 45 fixtures are integrated LED (no lamp to
 change); for those, the whole fixture is the spare, and the colour bin drifts between lots.
