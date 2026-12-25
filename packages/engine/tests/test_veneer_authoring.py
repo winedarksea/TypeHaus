@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from _box_plan import STUD_WALL, WOOD, box_library, box_plan, box_project, box_roof
+from _box_plan import STUD_WALL, WOOD, box_library, box_plan, box_project, box_roof, box_storey
 from _helpers import check_context
 
 from typehaus import library as lib
@@ -13,10 +13,12 @@ from typehaus.checks.structural.siding import siding_attachment
 from typehaus.checks.structural.veneer_bed import veneer_bed_bearing
 from typehaus.checks.structural.veneer_cavity import veneer_cavity_width
 from typehaus.checks.structural.veneer_lintel import veneer_lintel
+from typehaus.emit.draw.details import build_detail, derive_detail_slices
 from typehaus.findings import Result
 from typehaus.library.transitions import GENERIC_TRANSITIONS
 from typehaus.model import (
     Assembly,
+    FoundationWall,
     FramingSpec,
     Layer,
     LayerFunction,
@@ -100,3 +102,35 @@ def test_the_library_brick_front_takes_its_ties_and_its_detail() -> None:
     assert "structure 2.500\", airspace 1.000\"" in reach.message
     assert "opening_perimeter:BRICK_VENEER_4" in {c.key for c in ctx.model.conditions}
     assert condition_coverage(ctx) == []
+
+
+def test_a_brick_corner_on_its_foundation_is_bound_to_the_library_details() -> None:
+    """A wythe turning a corner, on a foundation wall of its own and stacked at a floor line."""
+    library = box_library(materials=lib.ALL_MATERIALS, transitions=GENERIC_TRANSITIONS,
+                          assemblies=(lib.HOUSE_WALL_2X6_ZIPR_VENEER_BACKING, lib.BRICK_VENEER_4,
+                                      lib.FOUNDATION_WALL_12_INT))
+    foam = inch(-3.8125)
+    corner = (pt(ft(19), foam), pt(foam, foam), pt(foam, ft(13)))
+
+    def run(key, kind, assembly, **fields):
+        nodes = [Node(uid=f"N{key}0000000{i}", tag=f"N-{key}{i}", position=at, open_end=i != 1)
+                 for i, at in enumerate(corner)]
+        return [*nodes, *(kind(uid=f"W{key}0000000{i}", tag=f"W-{key}{i}", assembly=assembly,
+                               start_node=f"N-{key}{i}", end_node=f"N-{key}{i + 1}", **fields)
+                          for i in (0, 1))]
+
+    wythe = {"assembly": "BRICK_VENEER_4", "alignment": face("air-gap-int"), "top": ft(8)}
+    plan = box_plan(*run("V", Wall, **wythe), library=library,
+                    assembly="HOUSE_WALL_2X6_ZIPR_VENEER_BACKING")
+    plan = plan.model_copy(update={"storeys": (
+        box_storey("crawl", ft(-4)), *plan.storeys, box_storey("upper", ft(9)))})
+    plan = plan.with_elements("crawl", run("L", FoundationWall, "FOUNDATION_WALL_12_INT",
+                                           top_elevation=ft(0), bottom_elevation=ft(-4)))
+    ctx = check_context(plan.with_elements("upper", run("U", Wall, **wythe)))
+    assert {c.key for c in ctx.model.conditions if "BRICK" in c.key} == {
+        "storey_stack:rim:BRICK_VENEER_4",
+        *(f"{kind}:BRICK_VENEER_4|FOUNDATION_WALL_12_INT"
+          for kind in ("storey_stack:rim", "wall_foundation", "stack_width_change"))}
+    assert condition_coverage(ctx) == []
+    for detail in derive_detail_slices(ctx.model):
+        assert build_detail(ctx.model, detail)[0].nodes

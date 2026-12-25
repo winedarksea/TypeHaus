@@ -71,6 +71,14 @@ _ROWS = (
     Transition(tag="TR-GEN-STACK-SHELF", title="Stack shelf",
                condition_pattern="stack_width_change:*HOUSE_WALL_*",
                overlay="stack-width-shelf", continuity=RIM),
+    # A veneer wythe on its foundation ledge, or carried up past a floor line. It stands outside
+    # the control layers, so nothing hands off here; its base flashing is a ``Flashing``.
+    Transition(tag="TR-GEN-VENEER-FOUNDATION", title="Veneer on foundation",
+               condition_pattern="wall_foundation:BRICK_VENEER_*"),
+    Transition(tag="TR-GEN-VENEER-STACK", title="Veneer at a floor line",
+               condition_pattern="storey_stack:rim:BRICK_VENEER_*"),
+    Transition(tag="TR-GEN-VENEER-LEDGE", title="Veneer ledge",
+               condition_pattern="stack_width_change:BRICK_VENEER_*"),
     # Every partition-only junction: its opening, floor-line stack, width change and
     # in-line assembly change. `*:INT_*` needs INT first, so a pair is all partitions.
     Transition(tag="TR-GEN-INTERIOR", title="Interior partition",
