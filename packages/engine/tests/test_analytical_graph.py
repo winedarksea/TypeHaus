@@ -17,23 +17,21 @@ expensive part, and this module asks the same model a dozen questions.
 from __future__ import annotations
 
 import dataclasses
-from pathlib import Path
 
 import pytest
+from _helpers import CATLIN
 
 from typehaus.analytical.build import build_analytical_model
 from typehaus.analytical.graph import NODE_SNAP_M, Fixity, LoadCaseKind
 from typehaus.analytical.loads import PLF_TO_N_M
 from typehaus.engineering.pier_basis import cast_piers
 
-_HOUSE = Path(__file__).resolve().parents[3] / "houses" / "catlin"
-
 
 @pytest.fixture(scope="module")
 def catlin_engineering():
     from typehaus.cli.engineering_load import load_engineering
 
-    return load_engineering(_HOUSE)
+    return load_engineering(CATLIN)
 
 
 @pytest.fixture(scope="module")

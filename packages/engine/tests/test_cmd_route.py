@@ -13,22 +13,20 @@ checked the output would pass on a version that wrote the file as well.
 from __future__ import annotations
 
 import hashlib
-import pathlib
 import re
 
 import pytest
+from _helpers import CATLIN
 from typer.testing import CliRunner
 
 from typehaus.cli.app import app
 
 pytestmark = pytest.mark.slow
 
-_CATLIN = pathlib.Path(__file__).resolve().parents[3] / "houses" / "catlin"
-
 
 def _plan_digest() -> dict[str, str]:
-    return {str(p.relative_to(_CATLIN)): hashlib.sha256(p.read_bytes()).hexdigest()
-            for p in sorted((_CATLIN / "plan").rglob("*.py"))}
+    return {str(p.relative_to(CATLIN)): hashlib.sha256(p.read_bytes()).hexdigest()
+            for p in sorted((CATLIN / "plan").rglob("*.py"))}
 
 
 @pytest.fixture(scope="module")
@@ -38,7 +36,7 @@ def runner() -> CliRunner:
 
 def test_a_fixture_proposal_prints_source_and_writes_nothing(runner) -> None:
     before = _plan_digest()
-    result = runner.invoke(app, ["route", str(_CATLIN),
+    result = runner.invoke(app, ["route", str(CATLIN),
                                  "--fixture", "FX-A-STUBATH-WC"])
     assert result.exit_code == 0, result.output
     # A vented fixture says so and still gets its drain proposed (no vent search).
@@ -55,7 +53,7 @@ def test_explain_prints_the_terms_the_route_was_chosen_on(runner) -> None:
     # terminal), nor PR-B-KITCH-DRAIN since 2026-11-18 (9291b7894: FS-M-NE's north edge
     # truss became a flush LSL rim, and the search lost the under-slab lane it used to find;
     # it now refuses at W-B-N4). Any drain that routes will do; this one is cheap.
-    result = runner.invoke(app, ["route", str(_CATLIN), "--fixture",
+    result = runner.invoke(app, ["route", str(CATLIN), "--fixture",
                                  "FX-A-STUBATH-WC", "--explain"])
     assert result.exit_code == 0, result.output
     assert "travel_in" in result.output
@@ -63,10 +61,10 @@ def test_explain_prints_the_terms_the_route_was_chosen_on(runner) -> None:
 
 
 def test_exactly_one_selector_is_required(runner) -> None:
-    both = runner.invoke(app, ["route", str(_CATLIN), "--fixture", "FX-A-STUBATH-WC",
+    both = runner.invoke(app, ["route", str(CATLIN), "--fixture", "FX-A-STUBATH-WC",
                                "--unconnected"])
     assert both.exit_code == 2
-    neither = runner.invoke(app, ["route", str(_CATLIN)])
+    neither = runner.invoke(app, ["route", str(CATLIN)])
     assert neither.exit_code == 2
 
 
@@ -74,13 +72,13 @@ def test_unconnected_reads_the_check_rather_than_re_deriving_it(runner) -> None:
     """The architecture in one command. What is wrong with the house is a FINDING, and the
     router is aimed at findings — catlin's are all fixed, so this reports nothing to do
     rather than proposing branches for fixtures that already have them."""
-    result = runner.invoke(app, ["route", str(_CATLIN), "--unconnected"])
+    result = runner.invoke(app, ["route", str(CATLIN), "--unconnected"])
     assert result.exit_code == 0, result.output
     assert "mep.fixture_drain_reach" in result.output
 
 
 def test_a_bad_via_is_refused_rather_than_guessed(runner) -> None:
-    result = runner.invoke(app, ["route", str(_CATLIN), "--fixture",
+    result = runner.invoke(app, ["route", str(CATLIN), "--fixture",
                                  "FX-A-STUBATH-WC", "--via", "nonsense"])
     assert result.exit_code != 0
 
@@ -93,7 +91,7 @@ def test_an_unknown_run_is_refused_rather_than_crashing(runner) -> None:
     instead of printing the reason, which is the one failure mode this whole CLI is
     written against — "reported, never approximated".
     """
-    result = runner.invoke(app, ["route", str(_CATLIN), "--run", "PR-NOT-A-RUN"])
+    result = runner.invoke(app, ["route", str(CATLIN), "--run", "PR-NOT-A-RUN"])
     assert result.exit_code == 1, result.output
     assert "not a run in this model" in result.output
     assert "Traceback" not in result.output
@@ -116,7 +114,7 @@ def test_the_tree_mode_routes_each_branch_at_its_own_derived_size(runner) -> Non
     so the test pins only that one is named.
     """
     before = _plan_digest()
-    result = runner.invoke(app, ["route", str(_CATLIN),
+    result = runner.invoke(app, ["route", str(CATLIN),
                                  "--tree", "PR-M-S-SUITE-DRAIN", "--explain"])
     assert result.exit_code == 0, result.output  # the lavatory is proposed
     assert '3 branch sizes (3", 2", 1.25")' in result.output
@@ -143,7 +141,7 @@ def test_a_tree_branch_ties_at_the_stack_and_not_at_its_basement_leg(runner) -> 
     """
     # The stack also serves FX-M-BATH1-LAV on main (mep_drainage.py), so the second-floor
     # group is routed on its own with --level, as the refusal asks.
-    result = runner.invoke(app, ["route", str(_CATLIN), "--tree", "PR-M-S-BATH1-DRAIN",
+    result = runner.invoke(app, ["route", str(CATLIN), "--tree", "PR-M-S-BATH1-DRAIN",
                                  "--level", "second", "--explain"])
     slacks = [float(line.split('"')[0].split()[-1])
               for line in result.output.splitlines() if "of head to spare" in line]
@@ -162,7 +160,7 @@ def test_a_tree_terminal_short_of_head_is_reported_with_the_number(runner) -> No
     stands on the stack's own column, so a lower rung (`mep_tree_ripup_basis.md` §6) would
     only duplicate the stack and is not offered.
     """
-    result = runner.invoke(app, ["route", str(_CATLIN), "--tree", "PR-B-WC1-DRAIN"])
+    result = runner.invoke(app, ["route", str(CATLIN), "--tree", "PR-B-WC1-DRAIN"])
     assert result.exit_code == 1, result.output
     assert "of head" in result.output
     assert "PROPOSED" not in result.output
@@ -177,7 +175,7 @@ def test_a_branch_is_sized_from_its_own_drainage_load(runner) -> None:
     `plumbing_calc.MINIMUM_DRAIN_IN_BY_SYMBOL` carries it, so the proposal comes out at the
     size the house itself authors.
     """
-    result = runner.invoke(app, ["route", str(_CATLIN),
+    result = runner.invoke(app, ["route", str(CATLIN),
                                  "--fixture", "FX-A-STUBATH-WC"])
     assert result.exit_code == 0, result.output
     assert "diameter=inch(3)" in result.output
@@ -191,7 +189,7 @@ def test_a_duct_run_is_routed_rather_than_called_not_a_run(runner) -> None:
     multi-level lattice, and prints `routing=`/`floor_ref=` read back out of the corridors
     the winning legs actually rode rather than asserted.
     """
-    result = runner.invoke(app, ["route", str(_CATLIN), "--run", "DU-S-HP-SOUTH",
+    result = runner.invoke(app, ["route", str(CATLIN), "--run", "DU-S-HP-SOUTH",
                                  "--margin", "2"])
     assert result.exit_code == 0, result.output
     assert "DuctRun(tag=" in result.output
@@ -208,7 +206,7 @@ def test_a_congested_terminal_is_refused_with_the_tags_that_block_it(runner) -> 
     between "move something" and "give up". (`CD-B-PV-INV` was the example until 2026-09-23,
     `CD-M-DATA-PORCH` until 2026-11-03, `FX-S-SUITEBATH-LAV` until 2026-11-05.)
     """
-    result = runner.invoke(app, ["route", str(_CATLIN), "--fixture", "FX-S-BATH1-WC",
+    result = runner.invoke(app, ["route", str(CATLIN), "--fixture", "FX-S-BATH1-WC",
                                  "--margin", "2"])
     assert result.exit_code == 1, result.output
     assert "lattice nodes are reachable" in result.output
@@ -219,7 +217,7 @@ def test_a_congested_terminal_is_refused_with_the_tags_that_block_it(runner) -> 
 def test_timing_reports_where_the_time_went_even_on_a_refusal(runner) -> None:
     """The measurement Phase 7 is gated on, and a refusal is exactly the case whose
     build-space and lattice counts say why."""
-    result = runner.invoke(app, ["route", str(_CATLIN), "--run", "CD-B-PV-INV",
+    result = runner.invoke(app, ["route", str(CATLIN), "--run", "CD-B-PV-INV",
                                  "--margin", "2", "--timing"])
     assert "build-space" in result.output
     assert "build-graph" in result.output
@@ -230,7 +228,7 @@ def test_explain_prints_the_weights_the_route_was_actually_priced_at(runner) -> 
     """`cost_from_preferences` existed and nothing called it, so every route was priced at
     the module defaults while `--explain` printed a breakdown from a table the house had
     never been asked about."""
-    result = runner.invoke(app, ["route", str(_CATLIN), "--fixture",
+    result = runner.invoke(app, ["route", str(CATLIN), "--fixture",
                                  "FX-A-STUBATH-WC", "--explain"])
     assert result.exit_code == 0, result.output
     assert "weights:" in result.output
@@ -238,7 +236,7 @@ def test_explain_prints_the_weights_the_route_was_actually_priced_at(runner) -> 
 
 
 def test_alternatives_reports_distinct_lanes_found(runner) -> None:
-    result = runner.invoke(app, ["route", str(_CATLIN), "--fixture",
+    result = runner.invoke(app, ["route", str(CATLIN), "--fixture",
                                  "FX-A-STUBATH-WC", "--alternatives", "3"])
     assert result.exit_code == 0, result.output
     assert ("1 distinct route(s) found" in result.output
@@ -246,7 +244,7 @@ def test_alternatives_reports_distinct_lanes_found(runner) -> None:
 
 
 def test_alternatives_is_refused_with_tree_rather_than_multiplying_trees(runner) -> None:
-    result = runner.invoke(app, ["route", str(_CATLIN), "--tree",
+    result = runner.invoke(app, ["route", str(CATLIN), "--tree",
                                  "PR-M-S-SUITE-DRAIN", "--alternatives", "3"])
     assert result.exit_code == 2, result.output
 
@@ -254,7 +252,7 @@ def test_alternatives_is_refused_with_tree_rather_than_multiplying_trees(runner)
 def test_an_unknown_level_is_refused_rather_than_silently_ignored(runner) -> None:
     """`--level` was implemented as a validation and nothing else: it checked the storey
     name and then changed no part of the lattice."""
-    result = runner.invoke(app, ["route", str(_CATLIN), "--fixture",
+    result = runner.invoke(app, ["route", str(CATLIN), "--fixture",
                                  "FX-A-STUBATH-WC", "--level", "not-a-storey"])
     assert result.exit_code == 2, result.output
 
@@ -275,7 +273,7 @@ def test_json_emits_the_proposal_and_its_evaluation_together(runner) -> None:
     """
     import json
 
-    result = runner.invoke(app, ["route", str(_CATLIN), "--fixture",
+    result = runner.invoke(app, ["route", str(CATLIN), "--fixture",
                                  "FX-A-STUBATH-WC", "--json"])
     assert result.exit_code == 0, result.output
     payload = json.loads(result.output)
@@ -304,7 +302,7 @@ def test_a_campaign_lays_many_runs_against_one_occupancy_and_writes_no_plan(runn
     conflicts, and what a campaign owes is an accurate account of which ones.
     """
     before = _plan_digest()
-    result = runner.invoke(app, ["route", str(_CATLIN), "--house",
+    result = runner.invoke(app, ["route", str(CATLIN), "--house",
                                  "--trades", "drain", "--storey", "basement"])
     # Exit 1 is the honest code here: something was refused, and a script should find out.
     assert result.exit_code in (0, 1), result.output
@@ -320,7 +318,7 @@ def test_a_campaign_writes_its_report_and_its_source_only_where_it_is_told(
 
     before = _plan_digest()
     out = tmp_path / "route"
-    result = runner.invoke(app, ["route", str(_CATLIN), "--house",
+    result = runner.invoke(app, ["route", str(CATLIN), "--house",
                                  "--trades", "drain", "--storey", "basement",
                                  "--out", str(out)])
     assert result.exit_code in (0, 1), result.output
@@ -334,13 +332,13 @@ def test_a_campaign_writes_its_report_and_its_source_only_where_it_is_told(
 
 def test_a_campaign_refuses_a_trade_it_does_not_lay_with_the_list(runner) -> None:
     """A typo empties a campaign silently; a refusal that names the five does not."""
-    result = runner.invoke(app, ["route", str(_CATLIN), "--house", "--trades", "plumbing"])
+    result = runner.invoke(app, ["route", str(CATLIN), "--house", "--trades", "plumbing"])
     assert result.exit_code == 2
     assert "is not a trade this campaign lays" in result.output
 
 
 def test_house_is_exclusive_with_the_single_target_selectors(runner) -> None:
-    result = runner.invoke(app, ["route", str(_CATLIN), "--house",
+    result = runner.invoke(app, ["route", str(CATLIN), "--house",
                                  "--run", "PR-B-KITCH-DRAIN"])
     assert result.exit_code == 2
     assert "exactly one of" in result.output
@@ -350,7 +348,7 @@ def test_house_is_exclusive_with_the_single_target_selectors(runner) -> None:
 
 def test_the_space_view_classifies_instead_of_routing_and_writes_no_plan(runner) -> None:
     before = _plan_digest()
-    result = runner.invoke(app, ["route", str(_CATLIN), "--space", "PR-B-KITCH-DRAIN"])
+    result = runner.invoke(app, ["route", str(CATLIN), "--space", "PR-B-KITCH-DRAIN"])
     assert result.exit_code == 0, result.output
     assert "classified region(s)" in result.output
     assert "PROPOSED" not in result.output, "--space reports a space, it does not propose"
@@ -360,7 +358,7 @@ def test_the_space_view_classifies_instead_of_routing_and_writes_no_plan(runner)
 def test_the_space_view_json_carries_the_classes_and_the_levels(runner) -> None:
     import json
 
-    result = runner.invoke(app, ["route", str(_CATLIN), "--space", "PR-B-KITCH-DRAIN",
+    result = runner.invoke(app, ["route", str(CATLIN), "--space", "PR-B-KITCH-DRAIN",
                                  "--json"])
     assert result.exit_code == 0, result.output
     payload = json.loads(result.output)
@@ -373,7 +371,7 @@ def test_the_space_view_json_carries_the_classes_and_the_levels(runner) -> None:
 def test_the_space_view_writes_one_overlay_per_level(runner, tmp_path) -> None:
     """A plan is one elevation; stacking eleven into one picture is a picture of nothing."""
     out = tmp_path / "space"
-    result = runner.invoke(app, ["route", str(_CATLIN), "--space", "PR-B-KITCH-DRAIN",
+    result = runner.invoke(app, ["route", str(CATLIN), "--space", "PR-B-KITCH-DRAIN",
                                  "--out", str(out)])
     assert result.exit_code == 0, result.output
     svgs = sorted(out.glob("*.svg"))
@@ -387,7 +385,7 @@ def test_a_vent_may_be_proposed_into_a_SIBLING_and_not_only_its_own_chase(runner
     Two branch vents on a common vent is ordinary IRC P3104 work, and the router could not
     propose it. The goal set is now every sibling vent landing on the same station."""
     before = _plan_digest()
-    result = runner.invoke(app, ["route", str(_CATLIN), "--run", "PR-S-BATH1-VENT"])
+    result = runner.invoke(app, ["route", str(CATLIN), "--run", "PR-S-BATH1-VENT"])
     # Exit 1: this particular vent turns out to be AT its goal already, so there is nothing
     # to paste (see the test below). What must not appear is the old structural refusal.
     assert "nothing downstream of it is derivable" not in result.output
@@ -403,7 +401,7 @@ def test_a_route_that_is_already_AT_its_goal_is_a_finding_and_not_a_paste(
     onto PR-A-STUBATH-VENT (2026-11-06) the copy puts back its old stack-bound path."""
     from _helpers import copy_house
 
-    house = copy_house(_CATLIN, tmp_path / "catlin")
+    house = copy_house(CATLIN, tmp_path / "catlin")
     venting = house / "plan" / "mep_venting.py"
     text = venting.read_text()
     now = ("path=(pt(ft(5), ft(26, 8)), pt(ft(3, 4), ft(26, 8)),\n"
@@ -422,27 +420,24 @@ def test_a_vent_is_still_refused_as_a_TREE_main_with_a_reason(runner) -> None:
     inverts, a fall profile — and none of that describes a vent. The refusal is the honest
     answer until that path exists; what it must NOT do is return the wrong tuple shape,
     which every early return in ``_propose_tree`` did while the success path returned four."""
-    result = runner.invoke(app, ["route", str(_CATLIN), "--tree", "PR-S-SUITEBATH-VENT"])
+    result = runner.invoke(app, ["route", str(CATLIN), "--tree", "PR-S-SUITEBATH-VENT"])
     assert result.exit_code == 1, result.output
     assert "not a drain run in this model" in result.output
 
 
-def _endpoints(tag: str, mode: str):
+def _endpoints(tag: str, mode: str, model):
     """The endpoint record one target hands the search, with its refusals."""
     from typehaus.cli.route_support import _endpoints as build
-    from typehaus.resolve import resolve
-    from typehaus.source import load_plan
 
-    model, _ = resolve(load_plan(_CATLIN).plan)
     problems: list[str] = []
     return build(model, tag, mode, problems), problems, model
 
 
-def test_a_supply_branch_ties_onto_its_trunk_rather_than_a_vent_chase() -> None:
+def test_a_supply_branch_ties_onto_its_trunk_rather_than_a_vent_chase(catlin_model_ro) -> None:
     """Until 2026-09-19 a supply run fell through to `_vent_siblings`, which takes
     `path[-1]` as the root and matches on ENDPOINTS. Supply is the mirror: the tee is
     `path[0]` and it sits on a SEGMENT, which no endpoint tolerance can find."""
-    ends, problems, model = _endpoints("PR-B-CW-BATH1", "run")
+    ends, problems, model = _endpoints("PR-B-CW-BATH1", "run", catlin_model_ro)
     assert ends is not None, problems
     assert ends.falls is False
     assert ends.tie_is_the_goal is True
@@ -459,18 +454,18 @@ def test_a_supply_proposal_lands_on_the_trunks_LINE_not_its_endpoint(runner) -> 
     before = _plan_digest()
     # PR-B-CW-SAUNA tees mid-leg on PR-B-CW-TRUNK (the hot branches leave a header's ports
     # since 2026-11-04, so none of them tees on a line any more).
-    result = runner.invoke(app, ["route", str(_CATLIN), "--run", "PR-B-CW-SAUNA"])
+    result = runner.invoke(app, ["route", str(CATLIN), "--run", "PR-B-CW-SAUNA"])
     assert result.exit_code == 0, result.output
     assert "PR-B-CW-SAUNA-PROPOSED" in result.output
     assert _plan_digest() == before
 
 
-def test_a_trunk_leaving_an_equipment_port_roots_on_the_port() -> None:
+def test_a_trunk_leaving_an_equipment_port_roots_on_the_port(catlin_model_ro) -> None:
     """`PR-B-HW-TRUNK` leaves EQ-B-WH's hot tap: its root is that port, and the branches
     teeing off it may be touched (their tees ride on its line) and are named after."""
     from typehaus.resolve.mep_ports import placed_ports
 
-    ends, problems, model = _endpoints("PR-B-HW-TRUNK", "run")
+    ends, problems, model = _endpoints("PR-B-HW-TRUNK", "run", catlin_model_ro)
     assert ends is not None, problems
     port = next(p for p in placed_ports(model)
                 if (p.equipment_tag, p.port_tag) == ("EQ-B-WH", "hot"))
@@ -481,13 +476,13 @@ def test_a_trunk_leaving_an_equipment_port_roots_on_the_port() -> None:
     assert ends.after_paste and "PR-B-HW-SUITE" in ends.after_paste[0]
 
 
-def test_an_unplaceable_equipment_port_still_refuses(monkeypatch) -> None:
+def test_an_unplaceable_equipment_port_still_refuses(monkeypatch, catlin_model_ro) -> None:
     """A record naming a port `placed_ports` cannot find has no point to root on."""
     from typehaus.cli.route_roots import _supply_trunk
     from typehaus.resolve import mep_tie_ins
     from typehaus.resolve.mep_tie_ins import SupplyTieIn
 
-    _ends, _problems, model = _endpoints("PR-B-HW-TRUNK", "run")
+    _ends, _problems, model = _endpoints("PR-B-HW-TRUNK", "run", catlin_model_ro)
     run = next(r for r in model.pipe_runs if r.tag == "PR-B-HW-TRUNK")
     fake = SupplyTieIn(run.tag, None, True, "equipment_port", run.path[0], 0.0,
                        port="EQ-NOWHERE.hot")
@@ -497,15 +492,13 @@ def test_an_unplaceable_equipment_port_still_refuses(monkeypatch) -> None:
     assert "EQ-NOWHERE.hot, an equipment port that could not be placed" in problems[0]
 
 
-def test_a_port_rooted_trunk_proposal_starts_on_the_port(runner) -> None:
+def test_a_port_rooted_trunk_proposal_starts_on_the_port(runner, catlin_model_ro) -> None:
     import json
 
-    from typehaus.resolve import resolve
     from typehaus.resolve.mep_ports import placed_ports
-    from typehaus.source import load_plan
 
     before = _plan_digest()
-    result = runner.invoke(app, ["route", str(_CATLIN), "--run", "PR-B-HW-TRUNK", "--json"])
+    result = runner.invoke(app, ["route", str(CATLIN), "--run", "PR-B-HW-TRUNK", "--json"])
     assert result.exit_code == 0, result.output
     # Diagnostics, when present, precede the JSON; with none, JSON starts at byte zero.
     output = result.output.lstrip()
@@ -515,7 +508,7 @@ def test_a_port_rooted_trunk_proposal_starts_on_the_port(runner) -> None:
         output = output[json_start + 1:]
     proposal = json.JSONDecoder().raw_decode(output)[0]["proposals"][0]
     assert proposal["tag"] == "PR-B-HW-TRUNK-PROPOSED"
-    model, _ = resolve(load_plan(_CATLIN).plan)
+    model = catlin_model_ro
     port = next(p for p in placed_ports(model)
                 if (p.equipment_tag, p.port_tag) == ("EQ-B-WH", "hot"))
     # `points_m` is project-frame; the source is what carries the storey datum.
@@ -534,7 +527,7 @@ def test_a_port_rooted_trunk_proposal_starts_on_the_port(runner) -> None:
     ("PR-M-CW-PLANT-STUB", "passes under its first vertex but 10.0\" above it"),
 ])
 def test_a_parentless_supply_run_refuses_naming_which_cause(runner, tag, fragment) -> None:
-    result = runner.invoke(app, ["route", str(_CATLIN), "--run", tag])
+    result = runner.invoke(app, ["route", str(CATLIN), "--run", tag])
     printed = " ".join(result.output.split())
     assert fragment in printed, result.output
     assert "chase" not in printed
@@ -562,11 +555,11 @@ def test_manifold_selects_exactly_the_branches_on_its_outlets(runner) -> None:
     from typehaus.cli.cmd_route_house import manifold_branches
     from typehaus.cli.route_support import _load
 
-    _directory, model = _load(_CATLIN)
+    _directory, model = _load(CATLIN)
     assert manifold_branches(model, "EQ-B-HW-HEADER") == {
         "PR-B-HW-BATH1", "PR-B-HW-WASH", "PR-B-HW-BATH", "PR-B-BATH2-SH-HW",
         "PR-B-FILLER-HW", "PR-B-HW-KITCH", "PR-B-HW-SAUNA", "PR-B-HW-BATH2"}
-    refused = runner.invoke(app, ["route", str(_CATLIN), "--manifold", "EQ-B-WH-NOPE"])
+    refused = runner.invoke(app, ["route", str(CATLIN), "--manifold", "EQ-B-WH-NOPE"])
     assert refused.exit_code == 2
 
 
@@ -574,7 +567,7 @@ def test_manifold_selects_exactly_the_branches_on_its_outlets(runner) -> None:
 def test_manifold_proposes_one_route_per_outlet(runner, tmp_path) -> None:
     import json
 
-    result = runner.invoke(app, ["route", str(_CATLIN), "--manifold", "EQ-B-HW-HEADER",
+    result = runner.invoke(app, ["route", str(CATLIN), "--manifold", "EQ-B-HW-HEADER",
                                  "--json", "--summary", "--out", str(tmp_path)])
     assert result.exit_code == 0, result.output
     report = json.loads((tmp_path / "report.json").read_text())

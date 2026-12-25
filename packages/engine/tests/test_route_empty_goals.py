@@ -8,9 +8,9 @@ prints a structured refusal naming the fixture.
 
 from __future__ import annotations
 
-import pathlib
 
 import pytest
+from _helpers import CATLIN
 from typer.testing import CliRunner
 
 from typehaus.cli.app import app
@@ -19,8 +19,6 @@ from typehaus.routing.graph import Graph, Node
 from typehaus.routing.gravity_search import GravityProblem, GravityRefusal, sloped_route
 from typehaus.routing.search import shortest_route
 from typehaus.routing.space import RoutingSpace
-
-_CATLIN = pathlib.Path(__file__).resolve().parents[3] / "houses" / "catlin"
 
 
 def _two_nodes() -> tuple[Graph, RoutingSpace]:
@@ -46,7 +44,7 @@ def test_a_fully_spaced_out_stack_exits_1_with_a_refusal_naming_the_fixture(
     import typehaus.cli.route_roots as roots
 
     monkeypatch.setattr(roots, "_spaced_goals", lambda model, graph, goals, ends, report: set())
-    result = CliRunner().invoke(app, ["route", str(_CATLIN), "--fixture",
+    result = CliRunner().invoke(app, ["route", str(CATLIN), "--fixture",
                                       "FX-A-STUBATH-WC"])
     assert result.exit_code == 1
     assert not isinstance(result.exception, ValueError)

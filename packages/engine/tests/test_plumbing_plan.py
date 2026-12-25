@@ -4,21 +4,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import pytest
 
 from typehaus.emit.draw.plumbingplan import build_plumbing_plan, has_plumbing_content, run_label
 from typehaus.emit.draw.scene import Polyline, Symbol, Text
-from typehaus.resolve import resolve
-from typehaus.source import load_plan
-
-
-@pytest.fixture(scope="module")
-def starter_model(starter_dir: Path):
-    result = load_plan(starter_dir)
-    model, findings = resolve(result.plan)
-    errors = [f for f in findings if f.severity.value == "error"]
-    assert not errors, errors
-    return model
 
 
 def test_starter_basement_carries_plumbing(starter_model):

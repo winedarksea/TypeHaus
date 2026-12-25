@@ -14,17 +14,6 @@ from typehaus.emit.draw.elevation import annotate_elevation, build_elevation
 from typehaus.emit.draw.lineweights import CUT_HEAVY
 from typehaus.emit.draw.scene import ArchDimension, Polyline, Symbol, Text
 from typehaus.quantities import M_PER_IN
-from typehaus.resolve import resolve
-from typehaus.source import load_plan
-
-
-@pytest.fixture(scope="module")
-def starter_model(starter_dir: Path):
-    result = load_plan(starter_dir)
-    model, findings = resolve(result.plan)
-    errors = [f for f in findings if f.severity.value == "error"]
-    assert not errors, errors
-    return model
 
 
 def _grade_profile(scene) -> Polyline:

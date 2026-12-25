@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import pytest
+from _box_plan import resolved
+from _helpers import check_context
+from _nec_box import room, two_room_plan, wall_device
 from shapely.geometry import Polygon
 
 from typehaus.checks.code.mn_residential.profile import MN_2020
@@ -43,11 +46,13 @@ def test_stair_light_switched_at_one_level_only_fails(catlin_model_ro):
     assert "main no switch" in findings["ST-M2S"].message
 
 
-def test_a_receptacle_on_the_walls_other_face_serves_no_wall_space(catlin_model_ro):
-    """Without ED-B-PLAY-N-RC6/RC7, RM-B-PLAY-N's south wall has only the gym's receptacles
-    on W-B-CE's other face, which no longer count for it."""
-    findings = receptacle_spacing(_context(
-        catlin_model_ro, "basement",
-        lambda es: [e for e in es if e.tag not in ("ED-B-PLAY-N-RC6", "ED-B-PLAY-N-RC7")]))
-    play = [f for f in findings if f.element_tags == ("RM-B-PLAY-N",)]
-    assert [f.result.value for f in play] == ["fail"]
+@pytest.mark.parametrize(("face", "result"), [("right", "pass"), ("left", "fail")])
+def test_a_receptacle_on_the_walls_other_face_serves_no_wall_space(face, result):
+    """``W-P``'s two receptacles serve the east room from its own face and not from the west."""
+    model = resolved(two_room_plan(
+        room("RM-W", 5, 7), room("RM-E", 15, 7),
+        wall_device("RC-1", "W-1b", 5), wall_device("RC-2", "W-2", 7),
+        wall_device("RC-3", "W-3a", 5), wall_device("RC-4", "W-P", 4, face=face),
+        wall_device("RC-5", "W-P", 10, face=face)))
+    findings = receptacle_spacing(check_context(model=model, profile=MN_2020))
+    assert [f.result.value for f in findings if f.element_tags == ("RM-E",)] == [result]

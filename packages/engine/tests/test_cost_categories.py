@@ -7,6 +7,7 @@ the rows land where a reader would look for them, and that splitting by level lo
 from __future__ import annotations
 
 import pytest
+from _helpers import CATLIN
 
 from typehaus.cli.prices import estimate_costs, load_prices
 from typehaus.takeoff.cost_categories import CategoryFacts, category_of
@@ -15,11 +16,10 @@ from typehaus.takeoff.tasks import level_index
 
 @pytest.fixture(scope="module")
 def estimate(catlin_model_ro, catlin_areas):
-    from pathlib import Path
 
     from typehaus.takeoff import bill_of_materials
 
-    prices = load_prices(Path("houses/catlin"))
+    prices = load_prices(CATLIN)
     return estimate_costs(bill_of_materials(catlin_model_ro), prices, catlin_areas,
                           level_of=level_index(catlin_model_ro))
 

@@ -80,7 +80,7 @@ def test_normal_swing_reaches_exports_and_preserves_east_jamb(catlin_model_ro):
 
 
 def _service_sweep(model, **overrides):
-    from scripts.garage_service_door_clearance import service_door_clearance
+    from houses.catlin.scripts.garage_service_door_clearance import service_door_clearance
 
     return service_door_clearance(model, **overrides)
 
@@ -120,7 +120,7 @@ def test_stock_leaf_clears_across_the_hinge_inset_range(catlin_model_ro, inset_i
 
 def test_a_90_degree_stop_meets_the_band(catlin_model_ro):
     """The lever strikes the slat band at 90 degrees; the leaf now clears the ties."""
-    from scripts.garage_service_door_clearance import clearance_results, service_door_envelope
+    from houses.catlin.scripts.garage_service_door_clearance import clearance_results, service_door_envelope
 
     door = next(o for o in catlin_model_ro.openings if o.tag == "D-G-SERVICE")
     results = clearance_results(catlin_model_ro, door, 90, service_door_envelope())
@@ -268,7 +268,7 @@ def test_lower_timber_is_one_solid_6x6_and_backs_panel_edges(catlin_model_ro):
 
 
 def test_timber_schedule_weights_and_stock_nesting_are_derived_once(catlin_plan):
-    from scripts.entry_screen_mdo_report import spec
+    from houses.catlin.scripts.entry_screen_mdo_report import spec
 
     assert [(row["profile"], row["cuts"], row["boards"]) for row in spec.PURCHASING] == [
         ("2x4", 5, 3), ("6x6", 1, 1)]
@@ -285,7 +285,7 @@ def test_timber_schedule_weights_and_stock_nesting_are_derived_once(catlin_plan)
 
 
 def test_local_timber_and_its_end_nails_are_graded(catlin_ctx):
-    from scripts.entry_screen_mdo_report import concentrated_sill_delta, local_timber_checks
+    from houses.catlin.scripts.entry_screen_mdo_report import concentrated_sill_delta, local_timber_checks
 
     from typehaus.engineering.roof_lateral import roof_winds
 

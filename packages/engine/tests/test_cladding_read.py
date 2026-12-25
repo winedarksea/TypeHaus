@@ -15,9 +15,9 @@ silent about it rather than damning (``published._cladding_drift``).
 
 from __future__ import annotations
 
-from pathlib import Path
 
 import pytest
+from _helpers import CATLIN
 
 from typehaus.findings import Result, Severity
 
@@ -58,8 +58,6 @@ _BOARD_BATTEN_WALLS = {
 }
 _FOOTNOTE = "does not address web crippling, fasteners, support material or load testing"
 
-_CATLIN = Path(__file__).resolve().parents[3] / "houses" / "catlin"
-
 
 def _metal(findings):
     """The metal oracle's findings; the LP court face (ESR row) is in test_cladding_ultimate_row."""
@@ -88,7 +86,7 @@ def _variant(tmp_path, edit):
     from typehaus.checks.run import build_context
     from typehaus.source import load_plan
 
-    house = copy_house(_CATLIN, tmp_path / "house")
+    house = copy_house(CATLIN, tmp_path / "house")
     source = house / "plan" / "assemblies" / "materials_metal.py"
     source.write_text(edit(source.read_text()))
     loaded = load_plan(house)

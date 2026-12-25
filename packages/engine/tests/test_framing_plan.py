@@ -8,17 +8,6 @@ import pytest
 
 from typehaus.emit.draw.framingplan import build_framing_plan
 from typehaus.emit.draw.scene import Hatch, Polyline, Text
-from typehaus.resolve import resolve
-from typehaus.source import load_plan
-
-
-@pytest.fixture(scope="module")
-def starter_model(starter_dir: Path):
-    result = load_plan(starter_dir)
-    model, findings = resolve(result.plan)
-    errors = [f for f in findings if f.severity.value == "error"]
-    assert not errors, errors
-    return model
 
 
 def test_starter_wires_floor_system(starter_model):

@@ -31,7 +31,7 @@ _OUTLET = ft(PAD_BOTTOM_FT) - inch(30)   # mid-course
 
 
 def _slab() -> Slab:
-    return Slab(uid="TSTADSL001", tag="SL-TEST-AD", assembly="GARDEN_COURT_SLAB",
+    return Slab(uid="TSTADSL001", tag="SL-TEST-AD", assembly="SLAB",
                 thickness=inch(4), top_elevation=ft(_SLAB_TOP_FT),
                 outline=(pt(ft(70), ft(10)), pt(ft(78), ft(10)),
                          pt(ft(78), ft(14)), pt(ft(70), ft(14))))
@@ -47,15 +47,15 @@ def _drain(**update) -> AreaDrain:
     return drain.model_copy(update=update)
 
 
-def _plan(catlin_plan, drain=None):
+def _plan(drain=None, extra=()):
     soak = soak_bed(inlet_refs=("FB-TEST-PLAIN", "FD-TEST-SOAK", "AD-TEST"))
-    return soak_plan(catlin_plan, soak=soak,
-                     extra=(_slab(), drain if drain is not None else _drain()))
+    return soak_plan(soak=soak,
+                     extra=(_slab(), drain if drain is not None else _drain(), *extra))
 
 
 @pytest.fixture(scope="module")
-def drained(catlin_plan):
-    plan = _plan(catlin_plan)
+def drained():
+    plan = _plan()
     model, findings = resolve(plan)
     assert not [f for f in findings if f.severity.value == "error"], [
         f.message for f in findings if f.severity.value == "error"]
@@ -102,8 +102,8 @@ def test_the_basin_voids_its_host_slab(drained):
     (_drain(outlet_diameter=inch(12)), "integrity.area_drain_geometry"),
     (_drain(outlet_invert=ft(_SLAB_TOP_FT)), "integrity.area_drain_geometry"),
 ])
-def test_a_drain_that_cannot_be_built_is_an_error(catlin_plan, drain, cid):
-    _, findings = resolve(_plan(catlin_plan, drain))
+def test_a_drain_that_cannot_be_built_is_an_error(drain, cid):
+    _, findings = resolve(_plan(drain))
     assert any(f.check_id == cid and f.severity.value == "error" for f in findings)
 
 
@@ -123,36 +123,39 @@ def _arrival(plan, model):
             if "AD-TEST" in f.element_tags and f.result is Result.FAIL]
 
 
-def test_the_riser_arrives_in_the_stone(drained, catlin_plan):
+def test_the_riser_arrives_in_the_stone(drained):
     assert not _arrival(*drained)
     # Let go 12" under the course's floor: undisturbed ground.
-    deep = _plan(catlin_plan, _drain(outlet_invert=ft(PAD_BOTTOM_FT) - inch(48)))
+    deep = _plan(_drain(outlet_invert=ft(PAD_BOTTOM_FT) - inch(48)))
     assert _arrival(deep, drained[1])
 
 
-def test_reciprocity_and_consistency(drained, catlin_plan):
+def test_reciprocity_and_consistency(drained):
     assert not [f for f in inlet_reciprocity(check_context(model=drained[1]))
                 if "AD-TEST" in f.element_tags]
     assert not [f for f in discharge_consistency(check_context(model=drained[1]))
                 if "AD-TEST" in f.element_tags]
-    orphan = soak_plan(catlin_plan, extra=(_slab(), _drain()))
+    orphan = soak_plan(extra=(_slab(), _drain()))
     assert [f for f in inlet_reciprocity(_ctx(orphan, drained[1]))
             if "AD-TEST" in f.element_tags and f.result is Result.FAIL]
-    lost = _plan(catlin_plan, _drain(discharge_ref="FB-NOWHERE"))
+    lost = _plan(_drain(discharge_ref="FB-NOWHERE"))
     assert [f for f in discharge_consistency(_ctx(lost, drained[1]))
             if "AD-TEST" in f.element_tags and f.result is Result.FAIL]
 
 
-def test_takeoff_trade_and_ifc(drained):
+def test_takeoff_trade_and_ifc():
     from typehaus.emit.ifc.structural import _SOLID_IFC_CLASS
     from typehaus.emit.trades import DRAINAGE_CATEGORIES
     from typehaus.takeoff.drainage import drainage_takeoff
 
-    rows = {r["category"]: r for r in drainage_takeoff(drained[1])
+    # A second drain of the same product, so the riser row is a sum over two.
+    second = _drain(uid="TSTAD00002", tag="AD-TEST-2", position=pt(ft(76), ft(12)))
+    model, _ = resolve(_plan(extra=(second,)))
+    rows = {r["category"]: r for r in drainage_takeoff(model)
             if "AD-TEST" in r["tags"]}
-    assert rows["area_drain"]["count"] == 1 and rows["area_drain"]["product"] == "NDS 1200"
-    # Off each drain's RESOLVED riser (catlin's AD-SG-COURT shares the row).
-    risers = {s.tag: s for s in drained[1].solids if s.category == "area_drain_riser"}
+    assert rows["area_drain"]["count"] == 2 and rows["area_drain"]["product"] == "NDS 1200"
+    # Off each drain's RESOLVED riser.
+    risers = {s.tag: s for s in model.solids if s.category == "area_drain_riser"}
     assert (risers["AD-TEST-RISER"].z1_m - risers["AD-TEST-RISER"].z0_m) / 0.3048 == \
         pytest.approx((PAD_BOTTOM_FT + 1.5 - 1.0) - (PAD_BOTTOM_FT - 2.5))
     row = rows["area_drain_riser"]
@@ -201,5 +204,3 @@ def test_basin_and_riser_are_hollow_and_grate_has_real_openings(drained):
              for x, y in riser.outline]
     assert radii == pytest.approx([2 * _IN] * len(radii))
 
-
-pytestmark = pytest.mark.slow

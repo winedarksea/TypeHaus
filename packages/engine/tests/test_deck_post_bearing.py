@@ -102,7 +102,7 @@ def test_only_the_belled_piers_remain_engineered(findings) -> None:
     from the other direction** — the question is no longer "did the right ones stay?" but
     "has one come back?". The calculation did not go with them: ``engineering/
     spread_footing.py`` still ships and is still oracled, against piers ``conftest``'s
-    ``catlin_retired_bells`` reconstructs.
+    ``retired_bells`` reconstructs.
     """
     # ** NONE SINCE 2026-09-14, AND THE EMPTY SET IS THE RESULT, NOT A BROKEN TEST. **
     engineered = {f.element_tags[1] for f in findings

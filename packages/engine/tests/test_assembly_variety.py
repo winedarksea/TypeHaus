@@ -10,8 +10,9 @@ catlin is the second fixture: after the consolidation batch it must carry no twi
 
 from __future__ import annotations
 
-from pathlib import Path
 from types import SimpleNamespace
+
+from _helpers import failed_findings
 
 from typehaus.checks.advisory.assembly_variety import assembly_variety
 from typehaus.findings import Result
@@ -30,8 +31,6 @@ from typehaus.model import (
     inch,
 )
 from typehaus.model import Building
-
-HOUSE = Path(__file__).resolve().parents[3] / "houses" / "catlin"
 
 
 def _stud(material: str) -> Layer:
@@ -60,13 +59,9 @@ def _findings(plan: PlanModel):
     return assembly_variety(SimpleNamespace(plan=plan))  # type: ignore[arg-type]
 
 
-def _fails(findings):
-    return [f for f in findings if f.result is Result.FAIL]
-
-
 def test_two_material_only_twins_fire():
     """Same stack, different stud species — the MUDROOM/STAIRWALL case that started this."""
-    fails = _fails(_findings(_plan(
+    fails = failed_findings(_findings(_plan(
         Assembly(tag="A_INT", layers=(_stud("spf"),)),
         Assembly(tag="B_INT", layers=(_stud("df-select-s4s"),)),
     )))
@@ -79,7 +74,7 @@ def test_a_real_stack_difference_is_not_a_twin():
     """A leaf the other does not have is a different wall, and keeps its own tag."""
     gwb = Layer(name="gwb-x", material_ref="gwb-x", thickness=inch(0.625),
                 function=LayerFunction.FINISH)
-    assert _fails(_findings(_plan(
+    assert failed_findings(_findings(_plan(
         Assembly(tag="A_INT", layers=(_stud("spf"),)),
         Assembly(tag="B_INT", layers=(_stud("spf"), gwb)),
     ))) == []
@@ -93,7 +88,7 @@ def test_a_variant_is_compared_as_the_wall_it_builds():
     twin = Assembly(tag="B_INT", variant_of="A_INT", substitute=(
         Substitution(span=layers("stud", "stud"),
                      replacement=(_stud("df-select-s4s"),)),))
-    assert len(_fails(_findings(_plan(base, twin)))) == 1
+    assert len(failed_findings(_findings(_plan(base, twin)))) == 1
 
 
 def test_the_histogram_and_the_unreferenced_list_are_notes_not_failures():
@@ -107,7 +102,6 @@ def test_the_histogram_and_the_unreferenced_list_are_notes_not_failures():
     assert any("1 wall assemblies across 1 walls" in f.message for f in notes)
 
 
-def test_catlin_carries_no_material_only_twin():
-    from typehaus.source.loader import load_plan
+def test_catlin_carries_no_material_only_twin(catlin_plan):
 
-    assert _fails(_findings(load_plan(HOUSE).plan)) == []
+    assert failed_findings(_findings(catlin_plan)) == []

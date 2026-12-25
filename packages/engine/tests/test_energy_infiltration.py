@@ -22,34 +22,7 @@ and not in the ventilation ones.
 from __future__ import annotations
 
 import pytest
-
-from typehaus.checks.registry import Preferences
-from typehaus.energy import estimate_block_load
-from typehaus.model import (
-    Assembly,
-    Building,
-    CavityFill,
-    Equipment,
-    EquipmentKind,
-    EquipmentType,
-    Layer,
-    LayerFunction,
-    Library,
-    Material,
-    Node,
-    Occupancy,
-    PlanModel,
-    Project,
-    Room,
-    Site,
-    Storey,
-    Wall,
-    degF,
-    ft,
-    inch,
-    pt,
-)
-from typehaus.resolve import resolve
+from _box_plan import box_library, box_plan, box_project
 
 from typehaus.checks.building_science.energy_load import (
     _COOLING_DESIGN_INFILTRATION_UPLIFT as _COOLING_UPLIFT,
@@ -58,6 +31,26 @@ from typehaus.checks.building_science.energy_load import (
     _HEATING_DESIGN_INFILTRATION_UPLIFT as _HEATING_UPLIFT,
 )
 from typehaus.checks.building_science.energy_load import altitude_correction_factor
+from typehaus.checks.registry import Preferences
+from typehaus.energy import estimate_block_load
+from typehaus.model import (
+    Assembly,
+    CavityFill,
+    Equipment,
+    EquipmentKind,
+    EquipmentType,
+    Layer,
+    LayerFunction,
+    Material,
+    Occupancy,
+    PlanModel,
+    Room,
+    degF,
+    ft,
+    inch,
+    pt,
+)
+from typehaus.resolve import resolve
 
 # 1.08 at sea level, corrected for this fixture's 830 ft site (→ 1.048).
 _AIR = 1.08 * altitude_correction_factor(830.0)
@@ -87,28 +80,12 @@ _ASSEMBLY = Assembly(tag="EXT", layers=(
 
 def _plan(equipment_types=(), equipment=()) -> PlanModel:
     """One clad 20'x14' room, 9' ceiling — enough envelope to have a volume."""
-    library = Library(materials=_MATERIALS, assemblies=(_ASSEMBLY,),
-                      equipment_types=tuple(equipment_types))
-    project = Project(name="AIR", project_uuid="00000000-0000-4000-8000-0000000000a1",
-                      site=Site(lat=44.9, lon=-93.2, elevation=ft(830),
-                                design_temp_heating=degF(_DESIGN_F),
-                                design_temp_cooling=degF(90)),
-                      building=Building(name="AIR"))
-    storeys = (Storey(uid="ST00000a01", tag="main", elevation=ft(0),
-                      default_ceiling_height=ft(9)),)
-    plan = PlanModel(project=project, library=library, storeys=storeys)
-    nodes = tuple(
-        Node(uid=f"N100000{i:03d}", tag=f"N-{i}", position=position)
-        for i, position in enumerate((
-            pt(ft(0), ft(0)), pt(ft(20), ft(0)), pt(ft(20), ft(14)), pt(ft(0), ft(14)),
-        ), 1))
-    walls = tuple(
-        Wall(uid=f"W100000{i:03d}", tag=f"W-{i}", start_node=f"N-{start}",
-             end_node=f"N-{end}", assembly="EXT", top=ft(9))
-        for i, (start, end) in enumerate(((1, 2), (2, 3), (3, 4), (4, 1)), 1))
+    library = box_library(materials=_MATERIALS, assemblies=(_ASSEMBLY,),
+                          equipment_types=tuple(equipment_types))
     room = Room(uid="RM00000a01", tag="RM-MAIN", seed=pt(ft(10), ft(7)),
                 occupancy=Occupancy.LIVING)
-    return plan.with_elements("main", (*nodes, *walls, room, *equipment))
+    return box_plan(room, *equipment, library=library,
+                    project=box_project(design_temp_heating=degF(_DESIGN_F)))
 
 
 def _resolved(plan: PlanModel):

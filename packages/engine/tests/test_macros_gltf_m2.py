@@ -14,6 +14,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+from _helpers import serve
 
 from typehaus.emit.gltf import emit_glb, emit_gltf_dict
 from typehaus.model.elements import RoughOpening
@@ -22,7 +23,6 @@ from typehaus.quantities import ft, inch
 from typehaus.model.remap import ReferenceRemap, registered_ref_fields, remap_ops_for
 from typehaus.resolve import resolve
 from typehaus.source import load_plan, macros
-from _helpers import copy_house
 
 
 @pytest.fixture
@@ -33,19 +33,9 @@ def plan(starter_dir: Path):
 
 
 @pytest.fixture
-def house(tmp_path: Path, starter_dir: Path) -> Path:
-    dst = tmp_path / "starter"
-    copy_house(starter_dir, dst)
-    return dst
-
-
-@pytest.fixture
-def client(house: Path):
-    fastapi_testclient = pytest.importorskip("fastapi.testclient")
-    from typehaus.server.app import create_app
-
-    with fastapi_testclient.TestClient(create_app(house)) as c:
-        yield c, house
+def client(starter_copy: Path):
+    with serve(starter_copy) as c:
+        yield c, starter_copy
 
 
 # --- wall-draw ---------------------------------------------------------------
@@ -863,14 +853,11 @@ def test_sync_model_imports_is_idempotent_and_reversible():
 
 
 @pytest.mark.slow
-def test_a_generated_furniture_massing_is_one_node_of_several_materials() -> None:
+def test_a_generated_furniture_massing_is_one_node_of_several_materials(catlin_model_ro) -> None:
     """A symbol's parts must not fragment the export's per-object identity: the emitter buckets
     triangles by colour inside one ``_MeshBuilder``, so a sofa is several materials on a single
     ``furniture|canvas_object|<uid>`` node — the same thing the viewer builds as one group."""
-    house = Path(__file__).resolve().parents[3] / "houses" / "catlin"
-    result = load_plan(house)
-    assert result.plan is not None
-    model, _ = resolve(result.plan)
+    model = catlin_model_ro
     # The sitting-circle sofa keeps its identity when its clearance-specific type changes.
     sofa = next(item for item in model.canvas_objects if item.tag == "FURN-M-SOFA")
     gltf, _blob = emit_gltf_dict(model)

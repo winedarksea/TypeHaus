@@ -7,28 +7,22 @@ import re
 from pathlib import Path
 
 import pytest
-from _helpers import copy_house
 from typer.testing import CliRunner
 
 from typehaus.cli.app import app
 
 
-@pytest.fixture
-def house(tmp_path: Path, starter_dir: Path) -> Path:
-    return copy_house(starter_dir, tmp_path / "starter")
-
-
-def test_no_baseline_is_null_not_zero_changes(house: Path) -> None:
-    result = CliRunner().invoke(app, ["review", "changes", str(house), "--json"])
+def test_no_baseline_is_null_not_zero_changes(starter_copy: Path) -> None:
+    result = CliRunner().invoke(app, ["review", "changes", str(starter_copy), "--json"])
     assert result.exit_code == 1
     assert json.loads(result.output) == {"baseline": None}
 
 
-def test_mark_then_move_a_wall_reports_old_and_new_footprints(house: Path) -> None:
+def test_mark_then_move_a_wall_reports_old_and_new_footprints(starter_copy: Path) -> None:
     testclient = pytest.importorskip("fastapi.testclient")
     from typehaus.server.app import create_app
 
-    with testclient.TestClient(create_app(house)) as client:
+    with testclient.TestClient(create_app(starter_copy)) as client:
         assert client.get("/review/changes").json() == {"baseline": None}
         head = client.post("/review/baseline", json={"label": "before"}).json()["baseline"]
         assert head["label"] == "before" and head["findings_complete"]
@@ -38,7 +32,7 @@ def test_mark_then_move_a_wall_reports_old_and_new_footprints(house: Path) -> No
         unchanged = client.get("/review/changes").json()
         assert unchanged["changes"] == [] and not unchanged["source_changed"]
 
-        storey = house / "plan" / "storeys" / "main.py"
+        storey = starter_copy / "plan" / "storeys" / "main.py"
         # W-102 runs N-2 -> N-3: push both nodes 2 ft east, wherever the template puts them.
         storey.write_text(re.sub(r'(tag="N-[23]", position=pt\(ft\()(\d+)',
                                  lambda m: f"{m[1]}{int(m[2]) + 2}", storey.read_text()))

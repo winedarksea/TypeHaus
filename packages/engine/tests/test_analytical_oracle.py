@@ -10,9 +10,9 @@ verified), applied to a model instead of a number.
 from __future__ import annotations
 
 import math
-from pathlib import Path
 
 import pytest
+from _helpers import CATLIN
 
 from typehaus.analytical.build import build_analytical_model
 from typehaus.analytical.graph import Fixity, LoadCaseKind
@@ -20,7 +20,6 @@ from typehaus.analytical.solve import solve
 from typehaus.cli.engineering_load import load_engineering
 from typehaus.engineering.pier_basis import cast_piers
 
-HOUSE = Path(__file__).resolve().parents[3] / "houses" / "catlin"
 N_TO_LB = 1 / 4.4482216152605
 NM_TO_LB_FT = N_TO_LB / 0.3048
 PLF_TO_N_M = 4.4482216152605 / 0.3048
@@ -31,7 +30,7 @@ BALCONY = ("PT-SG-BF1", "PT-SG-BF3", "PT-SG-BR1", "PT-SG-BR3")
 
 @pytest.fixture(scope="module")
 def solved():
-    load = load_engineering(HOUSE)
+    load = load_engineering(CATLIN)
     model = build_analytical_model(load.ctx)
     result = solve(model)
     piers = {p.tag: p for p in cast_piers(load.ctx)}

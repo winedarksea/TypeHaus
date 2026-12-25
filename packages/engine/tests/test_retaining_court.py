@@ -18,6 +18,7 @@ verification that has never been shown to fail is not a verification; it is a co
 from __future__ import annotations
 
 import pytest
+from _helpers import CATLIN
 
 from typehaus.engineering.item import Status
 from typehaus.engineering.retaining_system import KIND
@@ -431,13 +432,12 @@ def test_nothing_bears_under_the_strut_between_its_ends(catlin_model) -> None:
 # --------------------------------------------------------------------------------------
 
 def _mutated(tmp_path, replacements):
-    from pathlib import Path
 
     from _helpers import copy_house
 
     from typehaus.source import load_plan
 
-    catlin = Path(__file__).resolve().parents[3] / "houses" / "catlin"
+    catlin = CATLIN
     house = copy_house(catlin, tmp_path / "house")
     source = house / "params" / "sunken_garden.py"
     text = source.read_text()

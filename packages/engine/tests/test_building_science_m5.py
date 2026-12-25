@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from _box_plan import box_library, box_plan
+
 from typehaus.analysis import assembly_r_value
 from typehaus.checks.building_science.condensation import analyze_assembly, glaser_layers
 from typehaus.checks.building_science.glaser import (
@@ -14,24 +16,17 @@ from typehaus.checks.registry import Preferences
 from typehaus.energy import estimate_block_load
 from typehaus.model import (
     Assembly,
-    Building,
     CavityFill,
     Layer,
     LayerFunction,
     Library,
     Material,
-    Node,
     Occupancy,
     PlanModel,
-    Project,
     Room,
-    Site,
-    Storey,
-    Wall,
     Window,
     WindowType,
     centered,
-    degF,
     ft,
     inch,
     pt,
@@ -341,26 +336,13 @@ def _envelope_plan() -> PlanModel:
         Layer(name="siding", material_ref="ply", thickness=inch(0.5),
               function=LayerFunction.CLADDING),
     ))
-    library = Library(materials=(material, _PLYWOOD), assemblies=(assembly,), window_types=(
+    library = box_library(materials=(material, _PLYWOOD), assemblies=(assembly,), window_types=(
         WindowType(tag="W", width=ft(4), height=ft(4), u_factor=u_us(0.25), shgc=0.4),
     ))
-    project = Project(name="M5", project_uuid="00000000-0000-4000-8000-000000000005",
-                      site=Site(lat=44.9, lon=-93.2, elevation=ft(830),
-                                design_temp_heating=degF(-15), design_temp_cooling=degF(90)),
-                      building=Building(name="M5"))
-    storey = Storey(uid="ST00000005", tag="s1", elevation=ft(0), default_ceiling_height=ft(9))
-    nodes = tuple(Node(uid=f"N{i:09d}", tag=f"N-{i}", position=position) for i, position in enumerate((
-        pt(ft(0), ft(0)), pt(ft(20), ft(0)), pt(ft(20), ft(14)), pt(ft(0), ft(14)),
-    ), 1))
-    walls = tuple(Wall(uid=f"W{i:09d}", tag=f"W-{i}", start_node=f"N-{start}",
-                       end_node=f"N-{end}", assembly="EXT", top=ft(9))
-                  for i, (start, end) in enumerate(((1, 2), (2, 3), (3, 4), (4, 1)), 1))
     window = Window(uid="WN0000005", tag="WIN-1", host="W-1", type_ref="W",
                     position=centered(), sill_height=ft(3))
     room = Room(uid="RM00000005", tag="RM-1", seed=pt(ft(10), ft(7)), occupancy=Occupancy.LIVING)
-    return PlanModel(project=project, library=library, storeys=(storey,)).with_elements(
-        "s1", (*nodes, *walls, window, room)
-    )
+    return box_plan(window, room, library=library)
 
 
 def test_wwr_and_energy_use_resolved_opening_area() -> None:

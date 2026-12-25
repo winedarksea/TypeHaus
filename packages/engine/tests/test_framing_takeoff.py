@@ -18,7 +18,7 @@ from typehaus.takeoff.framing import _bucket_cut_lengths
 from typehaus.takeoff.steel import steel_members_takeoff
 from typehaus.takeoff.sheet_rips import rip_stock
 
-from _helpers import frames_structure
+from _helpers import CATLIN, frames_structure
 
 # Walking-surface materials that bill somewhere other than the lumber order.
 _NOT_LUMBER = {"composite-deck", "trex-enhance-basics", "concrete", "oak-tread", "oak-floor-custom", "oak-riser",
@@ -598,13 +598,12 @@ def test_the_cli_payload_forwards_every_bom_section(catlin_model) -> None:
     invisible to the estimate and to `haus variants compare`. lighting_controls was dropped
     that way for the entire life of the lighting program."""
     import json
-    from pathlib import Path
 
     from typer.testing import CliRunner
 
     from typehaus.cli.app import app
 
-    house = Path(__file__).resolve().parents[3] / "houses" / "catlin"
+    house = CATLIN
     result = CliRunner().invoke(app, ["takeoff", str(house), "--json"])
     assert result.exit_code == 0, result.output
     payload = json.loads(result.stdout)

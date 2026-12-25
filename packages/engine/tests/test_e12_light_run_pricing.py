@@ -6,21 +6,19 @@ and the two runs anybody cared about were reached by a driven ``[allowances]`` r
 Those rows are gone; this is what replaced them.
 """
 
-from pathlib import Path
 
 import pytest
+from _helpers import CATLIN
 
 from typehaus.cli.price_file import _SECTIONS, ALTERNATE_UNITS, load_prices
 from typehaus.cli.prices import ESTIMATE_PLANS, QUALIFIED_KEY_FIELD, estimate_costs
 from typehaus.takeoff.bom import bill_of_materials
 from typehaus.takeoff.cost_codes import SECTION_CODES
 
-HOUSE = Path(__file__).resolve().parents[3] / "houses" / "catlin"
-
 
 @pytest.fixture(scope="module")
 def catlin_estimate(catlin_model, catlin_areas):
-    prices = load_prices(HOUSE)
+    prices = load_prices(CATLIN)
     assert prices is not None
     # ``areas`` because catlin drives an allowance off ``space_summary.gross_sf``; nothing
     # in this section reads it.

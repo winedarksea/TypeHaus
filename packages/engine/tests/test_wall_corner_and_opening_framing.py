@@ -11,10 +11,10 @@ from __future__ import annotations
 
 import math
 import uuid
-from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+from _box_plan import box_plan
 
 from typehaus.model import (
     Assembly, Building, Library, Material, Node, PlanModel, Project, Site, Storey, Wall,
@@ -30,7 +30,6 @@ from typehaus.resolve.framing.solver import _framing_axis, frame_wall
 from typehaus.resolve.framing.stud_module import opening_stud_module
 from typehaus.resolve.geometry import sub, unit
 from typehaus.resolve.model import ResolvedLayer, ResolvedWall
-
 
 _STUD_THICKNESS = inch(1.5).meters
 _STUD_DEPTH = inch(3.5).meters
@@ -399,29 +398,7 @@ def test_stud_module_describes_the_awkward_case_with_its_offset():
 # --------------------------------------------------- per-end corner-style integration
 def _box_plan(**wall_fields) -> PlanModel:
     """A bare 20x14 box of framed walls — four L corners, ``wall_fields`` on every wall."""
-    ext = Assembly(tag="EXT", layers=(
-        Layer(name="stud", material_ref="wood", thickness=inch(5.5),
-              function=LayerFunction.STRUCTURE, framing=FramingSpec(member="2x6")),
-    ))
-    project = Project(
-        name="Corners", project_uuid=uuid.UUID("00000000-0000-4000-8000-0000000000c4"),
-        site=Site(lat=44.9, lon=-93.2, elevation=ft(830), design_temp_heating=degF(-15),
-                  design_temp_cooling=degF(90)), building=Building(name="Corners"))
-    main = Storey(uid="STMAIN00C4", tag="main", elevation=ft(0),
-                  default_ceiling_height=ft(9))
-    nodes = tuple(
-        Node(uid=f"NC4{i:07d}", tag=f"N-{i}", position=position)
-        for i, position in enumerate((
-            pt(ft(0), ft(0)), pt(ft(20), ft(0)), pt(ft(20), ft(14)), pt(ft(0), ft(14)),
-        ), 1))
-    walls = tuple(
-        Wall(uid=f"WC4{i:07d}", tag=f"W-{i}", start_node=f"N-{start}",
-             end_node=f"N-{end}", assembly="EXT", top=ft(9), **wall_fields)
-        for i, (start, end) in enumerate(((1, 2), (2, 3), (3, 4), (4, 1)), 1))
-    plan = PlanModel(project=project, library=Library(
-        materials=(Material(tag="wood", name="Wood", r_per_inch=1.25),),
-        assemblies=(ext,)), storeys=(main,))
-    return plan.with_elements("main", (*nodes, *walls))
+    return box_plan(**wall_fields)
 
 
 def test_authored_per_end_corner_style_reaches_the_framing_solver():

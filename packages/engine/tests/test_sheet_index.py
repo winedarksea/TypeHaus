@@ -2,30 +2,17 @@
 
 from __future__ import annotations
 
-from pathlib import Path
-
 import pytest
 from _helpers import CATLIN as CATLIN_DIR
 
 from typehaus.checks import load_preferences
 from typehaus.emit.draw.paper import ARCH_D
 from typehaus.emit.draw.sheets import build_sheet_index
-from typehaus.resolve import resolve
-from typehaus.source import load_plan
 
 # ``slow`` (→ pyproject.toml, AGENTS.md §3): the permit-set PDF: 37 s to render and diff
 # the whole sheet index. `scripts/verify.sh --fast` deselects it; the full gate still
 # runs it.
 pytestmark = pytest.mark.slow
-
-
-@pytest.fixture(scope="module")
-def starter_model(starter_dir: Path):
-    result = load_plan(starter_dir)
-    model, findings = resolve(result.plan)
-    errors = [f for f in findings if f.severity.value == "error"]
-    assert not errors, errors
-    return model
 
 
 def test_sheet_numbers_are_unique(catlin_sheet_index):

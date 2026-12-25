@@ -8,7 +8,7 @@ and that the freeze-depth rule can actually fail.
 from __future__ import annotations
 
 import pytest
-from _helpers import check_context
+from _helpers import CATLIN, check_context
 
 from typehaus.findings import Result
 from typehaus.model.enums import PipeSystem, Service
@@ -68,12 +68,11 @@ def test_the_hydrant_is_authored_in_an_editable_module(catlin_model):
     """Fixtures are UI-movable, so authoring one in a non-editable module is a hard build
     error (loader.uneditable_movable_element). That is exactly why the type and the instance
     are split: fixture_types.py uses frozenset and cannot be editable."""
-    from pathlib import Path
 
     from typehaus.source import load_plan
 
     provenance = load_plan(
-        Path(__file__).resolve().parents[3] / "houses" / "catlin").provenance
+        CATLIN).provenance
     location = provenance.location("FX-G-HYDRANT")
     assert location is not None
     assert location.file.endswith("fixtures.py"), location.file

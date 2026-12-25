@@ -7,6 +7,7 @@ import zipfile
 from pathlib import Path
 
 import pytest
+from _helpers import CATLIN
 
 from typehaus.source.bundle import (
     MANIFEST_NAME,
@@ -151,13 +152,12 @@ def test_import_refuses_nonempty_destination_without_force(tmp_path: Path) -> No
 
 
 @pytest.mark.slow
-def test_catlin_round_trip_builds_identically(tmp_path: Path) -> None:
+def test_catlin_round_trip_builds_identically(tmp_path: Path, catlin_plan) -> None:
     """Export the real house, import to a fresh dir, and confirm it resolves the same."""
     from typehaus.resolve import resolve
     from typehaus.source import load_plan
 
-    repo_root = Path(__file__).resolve().parents[3]
-    catlin = repo_root / "houses" / "catlin"
+    catlin = CATLIN
     if not catlin.is_dir():
         pytest.skip("catlin house not present in this checkout")
 
@@ -171,10 +171,9 @@ def test_catlin_round_trip_builds_identically(tmp_path: Path) -> None:
     result = import_house(export.archive, dest)
     assert result.ok, (result.missing_underlays, result.missing_assets)
 
-    baseline = load_plan(catlin)
     imported = load_plan(dest)
-    assert baseline.plan is not None and imported.plan is not None
-    base_model, base_findings = resolve(baseline.plan)
+    assert imported.plan is not None
+    base_model, base_findings = resolve(catlin_plan)
     imp_model, imp_findings = resolve(imported.plan)
     base_errors = [f for f in base_findings if f.severity.value == "error"]
     imp_errors = [f for f in imp_findings if f.severity.value == "error"]

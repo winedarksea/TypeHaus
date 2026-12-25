@@ -1,8 +1,8 @@
 """Six usable holders, real fixing targets, and a furnishing handoff to the trades."""
 
-from pathlib import Path
 
 import pytest
+from _helpers import CATLIN
 from shapely.geometry import Polygon
 
 from typehaus.checks.advisory.backing import floating_band_ends
@@ -202,7 +202,7 @@ def test_holders_and_pads_are_counted_and_keep_host_in_model_json(catlin_model_r
 
 
 def test_host_reference_survives_source_writeback():
-    source_path = Path(__file__).resolve().parents[3] / "houses/catlin/plan/bath_accessories.py"
+    source_path = CATLIN / "plan/bath_accessories.py"
     result = apply_ops_to_source(source_path.read_text(), [PatchOp(
         "update", "Furniture", "FURN-B-BATH-TP",
         {"position": RawExpr("pt(inch(186.83), inch(112.875))")})])

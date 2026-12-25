@@ -8,27 +8,12 @@ sizing a header off a typo. The Door instance's spec wins over its DoorType's.
 
 from __future__ import annotations
 
-import uuid
 from types import SimpleNamespace
 
 import pytest
+from _box_plan import box_library, box_plan
 
-from typehaus.model import (
-    Assembly,
-    Building,
-    Library,
-    Material,
-    Node,
-    PlanModel,
-    Project,
-    Site,
-    Storey,
-    Wall,
-    degF,
-    ft,
-    inch,
-    pt,
-)
+from typehaus.model import PlanModel, ft, inch
 from typehaus.model.assembly import FramingSpec, Layer
 from typehaus.model.elements import Door
 from typehaus.model.enums import DoorOperation, LayerFunction
@@ -132,33 +117,11 @@ def test_an_unparseable_spec_falls_back_to_the_table():
 # ------------------------------------------------------------------ plan integration
 def _door_plan(type_spec: str | None, door_spec: str | None) -> PlanModel:
     """A bare 20x14 box with one 3 ft door on W-1, header specs as given."""
-    ext = Assembly(tag="EXT", layers=(
-        Layer(name="stud", material_ref="wood", thickness=inch(5.5),
-              function=LayerFunction.STRUCTURE, framing=FramingSpec(member="2x6")),
-    ))
-    project = Project(
-        name="Header", project_uuid=uuid.UUID("00000000-0000-4000-8000-0000000000d5"),
-        site=Site(lat=44.9, lon=-93.2, elevation=ft(830), design_temp_heating=degF(-15),
-                  design_temp_cooling=degF(90)), building=Building(name="Header"))
-    main = Storey(uid="STMAIN00D5", tag="main", elevation=ft(0),
-                  default_ceiling_height=ft(9))
-    nodes = tuple(
-        Node(uid=f"ND5{i:07d}", tag=f"N-{i}", position=position)
-        for i, position in enumerate((
-            pt(ft(0), ft(0)), pt(ft(20), ft(0)), pt(ft(20), ft(14)), pt(ft(0), ft(14)),
-        ), 1))
-    walls = tuple(
-        Wall(uid=f"WD5{i:07d}", tag=f"W-{i}", start_node=f"N-{start}",
-             end_node=f"N-{end}", assembly="EXT", top=ft(9))
-        for i, (start, end) in enumerate(((1, 2), (2, 3), (3, 4), (4, 1)), 1))
     door = Door(uid="DD50000001", tag="D-1", host="W-1", type_ref="DT-36",
                 position=from_node("N-1", ft(8)), header_spec=door_spec)
-    plan = PlanModel(project=project, library=Library(
-        materials=(Material(tag="wood", name="Wood", r_per_inch=1.25),),
-        assemblies=(ext,),
-        door_types=(DoorType(tag="DT-36", width=ft(3), height=ft(6, 8),
-                             header_spec=type_spec),)), storeys=(main,))
-    return plan.with_elements("main", (*nodes, *walls, door))
+    library = box_library(door_types=(DoorType(tag="DT-36", width=ft(3), height=ft(6, 8),
+                                               header_spec=type_spec),))
+    return box_plan(door, library=library)
 
 
 def _resolved_header(plan: PlanModel):

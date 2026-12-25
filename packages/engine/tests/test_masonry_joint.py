@@ -8,13 +8,12 @@ silicone and the wythe runs x 114.5"..317.5", a 203.0" run.
 
 from __future__ import annotations
 
-from pathlib import Path
 
 import pytest
+from _helpers import CATLIN
 
 from typehaus.findings import Result
 
-_CATLIN = Path(__file__).resolve().parents[3] / "houses" / "catlin"
 _JOINTS = "params/court_face.py"
 
 #: §6k, by hand.
@@ -45,7 +44,7 @@ def _variant(tmp_path, edit):
 
     from typehaus.checks.run import build_context
 
-    house = copy_house(_CATLIN, tmp_path / "house")
+    house = copy_house(CATLIN, tmp_path / "house")
     source = house / _JOINTS
     source.write_text(edit(source.read_text()))
     return build_context(court_face_brick_plan(house), house)[0]

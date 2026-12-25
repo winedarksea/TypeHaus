@@ -1,12 +1,15 @@
-"""A soakaway bed, a plain bed abutting it and a lateral into it, spliced onto catlin.
+"""A soakaway bed, a plain bed abutting it and a lateral into it, on a bare basement storey.
 
-Shared by the soakaway tests. Two 4'x4' pads side by side in open yard east of the house:
+Shared by the soakaway tests. Two 4'x4' pads side by side:
 PD-TEST-SOAK carries a 24" drained section over a 12" flood course; PD-TEST-PLAIN's bed
 abuts it and drains into it; FD-TEST-SOAK lets go inside the soakaway bed's stone.
 """
 
 from __future__ import annotations
 
+from _box_plan import box_library, box_project, box_storey
+
+from typehaus.model import Assembly, Layer, LayerFunction, Material, PlanModel
 from typehaus.model.structure import DrainTile, FootingBedding, FrenchDrain, Pad
 from typehaus.quantities import ft, inch, pt
 
@@ -51,11 +54,22 @@ def lateral(**update) -> FrenchDrain:
     return run.model_copy(update=update)
 
 
-def soak_plan(catlin_plan, *, soak=None, plain=None, run=None, extra=()):
-    elements = (_pad("PD-TEST-SOAK", "TSTSOAKP01", X0_FT),
-                _pad("PD-TEST-PLAIN", "TSTSOAKP02", X0_FT + 4),
-                soak if soak is not None else soak_bed(),
-                plain if plain is not None else plain_bed(),
-                run if run is not None else lateral(), *extra)
-    return catlin_plan.with_elements(
-        "basement", (*catlin_plan.storey_elements("basement"), *elements))
+def _site_plan(elements) -> PlanModel:
+    """Nothing but the storey: a 50 psf snow site and the slab an area drain sits in."""
+    slab = Assembly(tag="SLAB", layers=(Layer(
+        name="concrete", material_ref="concrete", thickness=inch(4),
+        function=LayerFunction.STRUCTURE),))
+    plan = PlanModel(
+        project=box_project(ground_snow_load_psf=50.0, grade=ft(0)),
+        library=box_library(materials=(Material(tag="concrete", name="Concrete",
+                                                r_per_inch=0.08),), assemblies=(slab,)),
+        storeys=(box_storey("basement", elevation=ft(-9)),))
+    return plan.with_elements("basement", elements)
+
+
+def soak_plan(*, soak=None, plain=None, run=None, extra=()):
+    return _site_plan((_pad("PD-TEST-SOAK", "TSTSOAKP01", X0_FT),
+                       _pad("PD-TEST-PLAIN", "TSTSOAKP02", X0_FT + 4),
+                       soak if soak is not None else soak_bed(),
+                       plain if plain is not None else plain_bed(),
+                       run if run is not None else lateral(), *extra))

@@ -181,9 +181,8 @@ def test_profiled_clearances_rotate_and_report_physical_encroachments() -> None:
             if item.check_id == "integrity.placeable_recommended_clearance_conflict"] == ["warn"]
 
 
-def test_door_swing_and_framing_bumper_share_the_resolved_overlay_contract() -> None:
-    house = Path(__file__).resolve().parents[3] / "houses" / "catlin"
-    plan = load_plan(house).plan
+def test_door_swing_and_framing_bumper_share_the_resolved_overlay_contract(catlin_plan) -> None:
+    plan = catlin_plan
     assert plan is not None
     initial, _ = resolve(plan)
     original = next(item for item in initial.openings if item.is_door and item.swing_clearance)
@@ -254,7 +253,7 @@ def test_duplicate_placeable_uses_a_fresh_tag_and_offset_position() -> None:
 
 
 def test_catlin_furniture_palette_operation_writes_and_reloads(tmp_path: Path) -> None:
-    source_house = Path(__file__).resolve().parents[3] / "houses" / "catlin"
+    source_house = CATLIN
     house = tmp_path / "catlin"
     copy_house(source_house, house)
     assets = house / "assets"
@@ -287,9 +286,8 @@ def test_catlin_furniture_palette_operation_writes_and_reloads(tmp_path: Path) -
                if item.element_kind == "Appliance")
 
 
-def test_catlin_mep_starter_instances_use_the_shared_typed_catalog() -> None:
-    house = Path(__file__).resolve().parents[3] / "houses" / "catlin"
-    plan = load_plan(house).plan
+def test_catlin_mep_starter_instances_use_the_shared_typed_catalog(catlin_plan) -> None:
+    plan = catlin_plan
     assert plan is not None
     catalog = {item["tag"]: item for item in canvas_object_types(plan)}
     assert catalog["REG-T-ERV-SUP"]["ports"] == [{"tag": "supply", "service": "supply_air"}]
@@ -299,7 +297,7 @@ def test_catlin_mep_starter_instances_use_the_shared_typed_catalog() -> None:
                if item.element_kind in typed)
 
 
-def test_opening_rehost_updates_host_and_topology_position_atomically() -> None:
+def test_opening_rehost_updates_host_and_topology_position_atomically(catlin_plan) -> None:
     plan = PlanModel(
         project=Project(name="test", project_uuid="00000000-0000-0000-0000-000000000001",
                         building=Building(name="test"), site=Site(lat=0, lon=0, elevation=m(0))),
@@ -316,8 +314,7 @@ def test_opening_rehost_updates_host_and_topology_position_atomically() -> None:
     op = rehost_opening(plan, "main", tag="D-1", host="W-2", along=1.0).ops[0]
     assert op.fields["host"] == "W-2"
     assert 'from_node("N-3"' in op.fields["position"].expr
-    house = Path(__file__).resolve().parents[3] / "houses" / "catlin"
-    loaded = load_plan(house).plan
+    loaded = catlin_plan
     assert loaded is not None
     model, _ = resolve(loaded)
     opening = next(item for item in resolved_canvas_objects(model) if item["kind"] == "door")
@@ -372,7 +369,7 @@ def test_a_wall_mounted_type_left_on_the_floor_is_reported() -> None:
         "DROPPED": 0.0, "HUNG": 0.6604}
 
 
-def test_catlin_ceiling_lights_resolve_to_their_authored_mount_height() -> None:
+def test_catlin_ceiling_lights_resolve_to_their_authored_mount_height(catlin_plan) -> None:
     """Lights used to resolve to the floor: ``mount_height`` was a second, unread field.
 
     The generic ``ED-T-LIGHT`` this once read is retired — every fixture is a real
@@ -380,8 +377,7 @@ def test_catlin_ceiling_lights_resolve_to_their_authored_mount_height() -> None:
     are pinned instead: a recessed can sits on the ceiling plane, a hanging fixture sits
     its stated drop below it, and a stated elevation wins outright (the attic's cathedral).
     """
-    house = Path(__file__).resolve().parents[3] / "houses" / "catlin"
-    plan = load_plan(house).plan
+    plan = catlin_plan
     model, _ = resolve(plan)
     storey_elevation = {storey.tag: storey.elevation.meters for storey in plan.storeys}
     by_tag = {item.tag: item for item in model.canvas_objects}
@@ -462,15 +458,14 @@ def test_catlin_ceiling_lights_resolve_to_their_authored_mount_height() -> None:
         room_finished_floor_elevation(model, living) + inch(48).meters)
 
 
-def test_placeable_drag_updates_the_explicit_containing_room_assignment() -> None:
-    house = Path(__file__).resolve().parents[3] / "houses" / "catlin"
-    plan = load_plan(house).plan
+def test_placeable_drag_updates_the_explicit_containing_room_assignment(catlin_plan) -> None:
+    plan = catlin_plan
     assert plan is not None
     op = move_placeable(plan, "main", tag="FX-M-BATH1-WC", position=(0.6096, 7.3152)).ops[0]
     assert op.fields["room"] == "RM-M-BATH1"
 
 
-def test_dragging_a_floor_drained_wc_carries_its_sleeve_and_drain_run() -> None:
+def test_dragging_a_floor_drained_wc_carries_its_sleeve_and_drain_run(catlin_plan) -> None:
     """The flange is not a symbol: a cast-in sleeve and a routed drop sit under it.
 
     FX-B-BATH-WC drains under its own bowl (no ``drain_position`` override, no hot-water
@@ -483,8 +478,7 @@ def test_dragging_a_floor_drained_wc_carries_its_sleeve_and_drain_run() -> None:
     Read on the basement's WC, since the main floor's own WC lost its cast sleeve when the
     deck overhaul framed it.
     """
-    house = Path(__file__).resolve().parents[3] / "houses" / "catlin"
-    plan = load_plan(house).plan
+    plan = catlin_plan
     assert plan is not None
     fixture = next(item for item in plan.storey_elements("basement")
                    if item.tag == "FX-B-BATH-WC")
@@ -522,14 +516,13 @@ def test_dragging_a_floor_drained_wc_carries_its_sleeve_and_drain_run() -> None:
     assert "PR-B-BATH-WC-VENT" in joined and "left as routed" in joined
 
 
-def test_an_authored_drain_position_pins_the_drain_while_the_fixture_moves() -> None:
+def test_an_authored_drain_position_pins_the_drain_while_the_fixture_moves(catlin_plan) -> None:
     """``drain_position`` is the author saying where the waste leaves, independently of the
     fixture — FX-B-BATH-SH authors one at its grate, which PR-B-SAUNA-DRAIN's first two
     vertices already sit on. Moving the pan says nothing about that outlet, so the macro emits
     its one op and drags no pipe or sleeve with it. (FX-B-BATH-LAV carried this test until
     the 2026-10-24 lavatory selection drained it from its product's own port instead.)"""
-    house = Path(__file__).resolve().parents[3] / "houses" / "catlin"
-    plan = load_plan(house).plan
+    plan = catlin_plan
     assert plan is not None
     shower = plan.by_tag("FX-B-BATH-SH")
     assert shower.drain_position is not None
@@ -579,15 +572,14 @@ def _expr_path(value: object) -> list[tuple[float, float]]:
     return [point.xy_m for point in points]
 
 
-def test_mount_height_edit_preserves_the_rest_of_the_authored_mount() -> None:
+def test_mount_height_edit_preserves_the_rest_of_the_authored_mount(catlin_plan) -> None:
     """Raising a sconce must not quietly turn it into a floor-standing, non-recessed object.
 
     ``kind``, ``drop`` and ``recessed_into_host_surface`` are authored intent that a height
     edit is not allowed to drop — the recessed flag in particular decides whether the object
     obstructs a neighbour's clear floor space.
     """
-    house = Path(__file__).resolve().parents[3] / "houses" / "catlin"
-    plan = load_plan(house).plan
+    plan = catlin_plan
     assert plan is not None
 
     sconce = set_placeable_mount(plan, "basement", tag="ED-B-WORKSHOP-SW", elevation="6'").ops[0]
@@ -650,9 +642,8 @@ def test_fixture_dragged_clear_of_every_room_writes_source_that_still_loads(tmp_
     assert moved.room is None
 
 
-def test_resolved_attachment_preserves_the_authored_wall_face() -> None:
-    house = Path(__file__).resolve().parents[3] / "houses" / "catlin"
-    plan = load_plan(house).plan
+def test_resolved_attachment_preserves_the_authored_wall_face(catlin_plan) -> None:
+    plan = catlin_plan
     assert plan is not None
     furniture_type = FurnitureType(tag="F-ATTACHED", name="Attached shelf", footprint=(m(.6), m(.2)), height=m(.3))
     attached = Furniture(uid="ATTACHED001", tag="F-ATTACHED-1", type_ref="F-ATTACHED",
@@ -668,9 +659,8 @@ def test_resolved_attachment_preserves_the_authored_wall_face() -> None:
     assert record["attachment"] == {"wall": "W-M-BAE", "face": "right"}
 
 
-def test_only_rooms_with_complete_moved_boundary_translate_with_contents() -> None:
-    house = Path(__file__).resolve().parents[3] / "houses" / "catlin"
-    plan = load_plan(house).plan
+def test_only_rooms_with_complete_moved_boundary_translate_with_contents(catlin_plan) -> None:
+    plan = catlin_plan
     assert plan is not None
     movable = {item.tag for item in plan.storey_elements("main") if item.element_kind == "Node" and
                not getattr(item, "anchored", False)}
@@ -714,9 +704,8 @@ def test_generated_symbol_geometry_rides_the_canvas_type_contract() -> None:
         <= ft(7).meters / 2 + 1e-9
 
 
-def test_catlin_furnished_rooms_resolve_against_the_shared_starter_catalog() -> None:
-    house = Path(__file__).resolve().parents[3] / "houses" / "catlin"
-    plan = load_plan(house).plan
+def test_catlin_furnished_rooms_resolve_against_the_shared_starter_catalog(catlin_plan) -> None:
+    plan = catlin_plan
     assert plan is not None
     model, findings = resolve(plan)
     assert not [item for item in findings if item.severity.value == "error"
@@ -736,14 +725,13 @@ def test_catlin_furnished_rooms_resolve_against_the_shared_starter_catalog() -> 
     assert symbols["FX-LAV-24"] and symbols["EQ-T-BROAN-B210E75RT"] and symbols["ED-T-PANEL"]
 
 
-def test_a_door_leaf_passes_over_a_flush_body_in_its_sweep() -> None:
+def test_a_door_leaf_passes_over_a_flush_body_in_its_sweep(catlin_plan) -> None:
     """The sweep is a plan polygon, but a leaf is a solid: below the head it is stopped by
     the same bodies a clear floor space is, and by no others. A recessed floor register lying
     flush in the sweep — the catlin D-A-STUDY / REG-A-HP-EAST case — stops nothing, so the
     check now shares ``clear_floor_space_obstruction`` instead of testing plan overlap alone.
     """
-    house = Path(__file__).resolve().parents[3] / "houses" / "catlin"
-    plan = load_plan(house).plan
+    plan = catlin_plan
     assert plan is not None
     initial, _ = resolve(plan)
     original = next(item for item in initial.openings if item.is_door and item.swing_clearance)

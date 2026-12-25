@@ -16,12 +16,11 @@ from __future__ import annotations
 import math
 
 import pytest
+from _routing_lattice import hand_lattice
 
 from typehaus.quantities import M_PER_IN
 from typehaus.routing.cost import RouteCost
-from typehaus.routing.graph import Graph, Node
 from typehaus.routing.search import shortest_route
-from typehaus.routing.space import RoutingSpace
 
 
 def _in(metres: float) -> float:
@@ -218,47 +217,13 @@ def test_a_three_inch_pipe_fits_the_crossing_window_only_in_a_band(
 
 # --- §4 the escape graph ---------------------------------------------------------------
 
-def _lattice() -> tuple[Graph, RoutingSpace]:
-    """§4's world, built by hand: 3x3 at 24", the centre node absent, every edge 24" long.
-
-    The graph is constructed rather than derived from `build_graph` on purpose — §4 is a
-    statement about the SEARCH, and handing it the lattice is what makes the expansion
-    table checkable without a house in the way.
-    """
-    step = 24.0 * M_PER_IN
-    coords = [(i * step, j * step) for j in range(3) for i in range(3)]
-    coords.pop(4)  # the blocked centre node, E, is removed and its id never used
-    nodes = [Node(index=k, x=x, y=y, z=0.0) for k, (x, y) in enumerate(coords)]
-
-    cost = RouteCost(bend_in=24.0, corridor_discount_per_ft=0.0)
-    space = RoutingSpace(radius_m=0.0, clearance_m=0.0, cost=cost, hard=[], soft=[],
-                         corridors=[], bbox=(0.0, 0.0, 2 * step, 2 * step),
-                         storeys=("main",))
-    graph = Graph(nodes=nodes)
-    for a in nodes:
-        for b in nodes:
-            if b.index <= a.index:
-                continue
-            dx, dy = abs(b.x - a.x), abs(b.y - a.y)
-            if not (math.isclose(dx + dy, step, rel_tol=1e-9)):
-                continue
-            axis = "x" if dx > dy else "y"
-            graph.edges.setdefault(a.index, {}).setdefault(axis, []).append(b.index)
-            graph.edges.setdefault(b.index, {}).setdefault(axis, []).append(a.index)
-            graph.weights[(a.index, b.index)] = 24.0
-            graph.weights[(b.index, a.index)] = 24.0
-            graph.terms[(a.index, b.index)] = {"travel_in": 24.0}
-            graph.terms[(b.index, a.index)] = {"travel_in": 24.0}
-    return graph, space
-
-
 def test_the_escape_graph_expansion_matches_the_note() -> None:
     """§4's table, line for line: eight pops, cost 120, one bend, A -> D -> G -> H -> I.
 
     Both tie-breaks are exercised. Steps 5-6 turn on the node id (F's 4 before H's 6);
     step 8 turns on the axis (`+x` before `+y` for two states of the same node at the same
     f). Without either, A* is non-deterministic and the note could not pin it."""
-    graph, space = _lattice()
+    graph, space = hand_lattice()
     route = shortest_route(graph, space, start=0, goals={7})
     assert route is not None
     assert route.cost == pytest.approx(120.0, abs=1e-9)
@@ -271,7 +236,7 @@ def test_going_round_the_obstacle_costs_two_bends_not_four() -> None:
     """The reason candidate lines come from OFFSET obstacle edges rather than a uniform
     grid: there are no nodes to hug, so the cheap route is the L and not the staircase.
     Four bends would cost 96 more than one, and the found route takes one."""
-    graph, space = _lattice()
+    graph, space = hand_lattice()
     route = shortest_route(graph, space, start=0, goals={7})
     assert route is not None
     assert route.cost < 96.0 + 4 * space.cost.bend_in
@@ -281,7 +246,7 @@ def test_the_heuristic_never_over_estimates() -> None:
     """Admissibility, asserted rather than argued. Every penalty is additive and
     non-negative and the one discount is capped, so Manhattan x `heuristic_floor()` is a
     lower bound on the true remaining cost from every node the search touches."""
-    graph, space = _lattice()
+    graph, space = hand_lattice()
     route = shortest_route(graph, space, start=0, goals={7})
     assert route is not None
     goal = graph.nodes[7]

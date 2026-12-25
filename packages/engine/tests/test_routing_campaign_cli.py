@@ -8,6 +8,7 @@ policy without a search and always runs.
 from __future__ import annotations
 
 import pytest
+from _helpers import CATLIN
 
 pytestmark = pytest.mark.autorouter
 
@@ -24,7 +25,6 @@ def test_the_supply_slot_in_trade_order_is_no_longer_decorative(request) -> None
     place as an obstacle (~1 min; the whole storey is ~7). Driven through the CLI rather
     than `run_campaign`, because the campaign runs no search of its own — what was broken
     was the ENDPOINTS, which is the parameter."""
-    import pathlib
 
     from typer.testing import CliRunner
 
@@ -37,7 +37,7 @@ def test_the_supply_slot_in_trade_order_is_no_longer_decorative(request) -> None
     locked = [t.tag for t in scope if t.tag not in tees and t.tag != _REFUSED]
     assert tees and _REFUSED in {t.tag for t in scope}
 
-    catlin = pathlib.Path(__file__).resolve().parents[3] / "houses" / "catlin"
+    catlin = CATLIN
     result = CliRunner().invoke(app, [
         "route", str(catlin), "--house", "--trades", "supply", "--storey", "main",
         *(arg for tag in locked for arg in ("--locked", tag))])

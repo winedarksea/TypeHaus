@@ -10,8 +10,9 @@ which is how it drifted, so this module is the enforcement: pure AST, no engine 
 of milliseconds, deliberately NOT ``slow``.
 
 The rule is about FORM, not about intent, and that is what makes the legitimate exceptions
-fall out for free: it flags ``load_plan(CATLIN)`` where the argument is literally that name.
-A ``copy_house`` sandbox passes a local (``load_plan(dst)``) and is never flagged; so is
+fall out for free: it flags ``load_plan(CATLIN)``, or the same through an alias of that name,
+and a path to the house spelled out again, which is how a load used to slip past. A
+``copy_house`` sandbox passes a local (``load_plan(dst)``) and is never flagged; so is
 every mutated variant. What is left over is a short list of files that really do need their
 own load, and each one says why.
 """
@@ -67,6 +68,8 @@ _BUDGET: dict[str, tuple[int, str]] = {
     "test_ifc_structural_enrichment.py": (
         2, "emits an IFC at a NON-default LOD with engineering enrichment; the shared "
            "catlin_ifc_path is the framed default and is a different file"),
+    "test_hydrant.py": (
+        1, "reads `result.provenance` off the LoadResult, which catlin_plan discards"),
     "test_model_json.py": (
         1, "reads `result.provenance` off the LoadResult, which catlin_plan discards"),
     "test_member_interference.py": (
@@ -95,33 +98,92 @@ def _modules() -> list[pathlib.Path]:
     return sorted(p for p in _TESTS.glob("*.py") if p.name != pathlib.Path(__file__).name)
 
 
-def _catlin_loads(tree: ast.AST) -> list[ast.Call]:
-    """Every ``load_plan(CATLIN)`` / ``load_plan(CATLIN_DIR)`` call in a module.
-
-    Form-based on purpose: the argument must be one of the two names ``_helpers`` exports.
-    A sandbox's ``load_plan(dst)`` names a local and is not this.
-    """
-    return [node for node in ast.walk(tree)
-            if isinstance(node, ast.Call)
-            and isinstance(node.func, ast.Name) and node.func.id == "load_plan"
-            and node.args
-            and isinstance(node.args[0], ast.Name) and node.args[0].id in _CATLIN_NAMES]
+def _catlin_names(tree: ast.AST) -> set[str]:
+    """``CATLIN`` / ``CATLIN_DIR`` plus module-level and imported aliases of them."""
+    names = set(_CATLIN_NAMES)
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom) and node.module == "_helpers":
+            names |= {a.asname for a in node.names if a.name in _CATLIN_NAMES and a.asname}
+    return names
 
 
-def _is_catlin_load(node: ast.expr) -> bool:
+def _load_calls(tree: ast.AST) -> list[ast.Call]:
+    """Every ``load_plan(<catlin>)``: by name, alias, ``str()`` of one, or a local bound to it."""
+    found = []
+
+    def visit(node: ast.AST, names: set[str]) -> None:
+        if isinstance(node, (ast.Module, ast.FunctionDef, ast.AsyncFunctionDef)):
+            # A module binds only at top level; a function's locals stay its own.
+            scope = node.body if isinstance(node, ast.Module) else ast.walk(node)
+            names = names | {t.id for stmt in scope if isinstance(stmt, ast.Assign)
+                             and isinstance(stmt.value, ast.Name) and stmt.value.id in names
+                             for t in stmt.targets if isinstance(t, ast.Name)}
+        if _is_load_of(node, names):
+            found.append(node)
+        for child in ast.iter_child_nodes(node):
+            visit(child, names)
+
+    visit(tree, _catlin_names(tree))
+    return found
+
+
+def _is_load_of(node: ast.AST, names: set[str]) -> bool:
+    if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+            and node.func.id == "load_plan" and node.args):
+        return False
+    arg = node.args[0]
+    if isinstance(arg, ast.Call) and isinstance(arg.func, ast.Name) and arg.func.id == "str":
+        arg = arg.args[0]
+    return isinstance(arg, ast.Name) and arg.id in names
+
+
+def _is_catlin_load(node: ast.expr, names: set[str]) -> bool:
     """``load_plan(CATLIN)``, or ``.plan`` / ``.findings`` read off one."""
     if isinstance(node, ast.Attribute):
         node = node.value
-    return (isinstance(node, ast.Call)
-            and isinstance(node.func, ast.Name) and node.func.id == "load_plan"
-            and bool(node.args)
-            and isinstance(node.args[0], ast.Name) and node.args[0].id in _CATLIN_NAMES)
+    return _is_load_of(node, names)
+
+
+def _spelled_paths(tree: ast.AST) -> list[int]:
+    """Lines that build the repo's catlin path by hand: ``<repo> / "houses" / "catlin"``,
+    ``HOUSES / "catlin"`` or ``Path("houses/catlin")``. A tmp-dir sandbox is not the repo."""
+    def const(node, prefix):
+        return (isinstance(node, ast.Constant) and isinstance(node.value, str)
+                and (node.value == prefix or node.value.startswith(prefix + "/")))
+
+    def repo(node) -> bool:
+        return any(isinstance(n, ast.Name) and (n.id == "__file__" or n.id.lower()
+                   in {"repo", "repo_root", "_root", "houses"}) for n in ast.walk(node))
+
+    lines = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) \
+                and node.func.id == "Path" and node.args and const(node.args[0], "houses/catlin"):
+            lines.append(node.lineno)
+        elif isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div):
+            left, right = node.left, node.right
+            if (const(right, "houses/catlin") and repo(left)) or (
+                    const(right, "catlin") and (
+                        (isinstance(left, ast.Name) and left.id == "HOUSES")
+                        or (isinstance(left, ast.BinOp) and const(left.right, "houses")
+                            and repo(left.left)))):
+                lines.append(node.lineno)
+    return lines
+
+
+@pytest.mark.parametrize("path", _modules(), ids=lambda p: p.name)
+def test_no_module_spells_the_reference_house_path(path: pathlib.Path) -> None:
+    if path.name == "_helpers.py":
+        return  # the one definition
+    assert not _spelled_paths(_tree(path)), (
+        f"{path.name} spells the catlin path at lines {_spelled_paths(_tree(path))}; import "
+        f"``CATLIN`` from _helpers, so the load budget can see what reads the house")
 
 
 @pytest.mark.parametrize("path", _modules(), ids=lambda p: p.name)
 def test_no_module_loads_the_reference_house_beyond_its_budget(path: pathlib.Path) -> None:
     budget, _why = _BUDGET.get(path.name, (0, ""))
-    found = _catlin_loads(_tree(path))
+    found = _load_calls(_tree(path))
     assert len(found) <= budget, (
         f"{path.name} loads the real catlin {len(found)} times (budget {budget}). A load + "
         f"resolve + run on this house is ~20 s and does not get cheaper on a repeat — take "
@@ -145,12 +207,13 @@ def test_the_expensive_composition_is_never_built_on_a_fresh_load(path: pathlib.
     if path.name in _BUDGET:
         pytest.skip(f"{path.name} holds a budget: {_BUDGET[path.name][1]}")
     offences: list[str] = []
+    names = _catlin_names(_tree(path))
     for node in ast.walk(_tree(path)):
         if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Name)):
             continue
         name = node.func.id
         if name in _INSTEAD and name != "load_plan" and node.args \
-                and _is_catlin_load(node.args[0]):
+                and _is_catlin_load(node.args[0], names):
             offences.append(
                 f"line {node.lineno}: {name}(load_plan(CATLIN)…) "
                 f"— take `{_INSTEAD[name]}` instead")
@@ -171,7 +234,7 @@ def test_the_budget_table_is_not_stale() -> None:
         if not path.is_file():
             stale.append(f"{name}: no such module — drop the entry")
             continue
-        found = len(_catlin_loads(_tree(path)))
+        found = len(_load_calls(_tree(path)))
         if found < budget:
             stale.append(f"{name}: budget {budget}, actual {found} — lower it to {found}")
         assert why, f"{name}: every entry states its reason"

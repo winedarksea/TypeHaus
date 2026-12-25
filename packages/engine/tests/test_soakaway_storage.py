@@ -2,7 +2,7 @@
 
 Synthetic, on ``_soakaway_plan`` + ``test_area_drain``'s slab and grate: a 4'x4' course 12"
 deep at 0.40 voids is 6.40 cf; 0.06 in/hr for 48 h over 16 sf is 3.84 cf; 10.24 cf in all.
-Catlin's 50 psf ground snow over a 12 sf catchment is 50 / 62.4 x 12 = 9.62 cf.
+The site's 50 psf ground snow over a 12 sf catchment is 50 / 62.4 x 12 = 9.62 cf.
 The catlin reproduction of ``notes/court_soakaway_storage.md`` is ``test_catlin_court_drainage``.
 """
 
@@ -20,11 +20,11 @@ from typehaus.resolve import resolve
 _CATCHMENT = (pt(ft(70), ft(10)), pt(ft(74), ft(10)), pt(ft(74), ft(13)), pt(ft(70), ft(13)))
 
 
-def _findings(catlin_plan, **soak):
+def _findings(**soak):
     from _helpers import check_context
 
     bed = soak_bed(inlet_refs=("FB-TEST-PLAIN", "FD-TEST-SOAK", "AD-TEST"), **soak)
-    plan = soak_plan(catlin_plan, soak=bed,
+    plan = soak_plan(soak=bed,
                      extra=(_slab(), _drain(catchment=_CATCHMENT)))
     model, found = resolve(plan)
     assert not [f for f in found if f.severity.value == "error"]
@@ -33,8 +33,8 @@ def _findings(catlin_plan, **soak):
 
 
 @pytest.fixture(scope="module")
-def graded(catlin_plan):
-    return _findings(catlin_plan)
+def graded():
+    return _findings()
 
 
 def test_the_course_holds_the_melt(graded):
@@ -45,24 +45,22 @@ def test_the_course_holds_the_melt(graded):
         assert term in storage.message, (term, storage.message)
 
 
-def test_a_shallower_course_fails(catlin_plan):
-    storage = _findings(catlin_plan, soakaway_depth=inch(6))[0]
+def test_a_shallower_course_fails():
+    storage = _findings(soakaway_depth=inch(6))[0]
     assert storage.result is Result.FAIL, storage.message   # 3.20 + 3.84 < 9.62
 
 
 @pytest.mark.parametrize("unstated", ["void_ratio", "infiltration_in_per_hr"])
-def test_an_unstated_term_is_unknown(catlin_plan, unstated):
-    storage = _findings(catlin_plan, **{unstated: None})[0]
+def test_an_unstated_term_is_unknown(unstated):
+    storage = _findings(**{unstated: None})[0]
     assert storage.result is Result.UNKNOWN and unstated in storage.message
 
 
-def test_a_lip_inside_the_drained_section_is_named(graded, catlin_plan):
+def test_a_lip_inside_the_drained_section_is_named(graded):
     """The lip 6" under the pad sits 18" above the 24" drained section's bottom."""
     lip = graded[1]
     assert lip.result is Result.UNKNOWN
     assert "18\" above" in lip.message and "floods before relief" in lip.message
-    low = _findings(catlin_plan, overflow_invert=ft(PAD_BOTTOM_FT) - inch(30))[1]
+    low = _findings(overflow_invert=ft(PAD_BOTTOM_FT) - inch(30))[1]
     assert low.result is Result.PASS
 
-
-pytestmark = pytest.mark.slow

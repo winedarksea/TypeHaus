@@ -72,15 +72,6 @@ VOLUME_TOLERANCE = (0.01, 1e-7)
 GROWTH_TOLERANCE = (0.10, 0.001)
 
 
-@pytest.fixture(scope="module")
-def starter_model(starter_dir):
-    from typehaus.resolve import resolve
-    from typehaus.source import load_plan
-
-    model, _ = resolve(load_plan(starter_dir).plan)
-    return model
-
-
 @pytest.fixture(scope="module",
                 params=["catlin", pytest.param("starter", marks=pytest.mark.starter)])
 def house_model(request, catlin_model_ro):

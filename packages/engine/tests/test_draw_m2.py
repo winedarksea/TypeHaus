@@ -91,20 +91,19 @@ def test_every_plan_label_is_a_printed_size(scene: Scene):
     assert not unsized, unsized
 
 
-def test_the_architectural_plan_leaves_the_trade_devices_to_their_own_sheets() -> None:
+def test_the_architectural_plan_leaves_the_trade_devices_to_their_own_sheets(catlin_model_ro) -> None:
     """No ``E-POWR`` / ``M-EQPT`` content on A-1xx (→ ``ARCHITECTURAL_DOMAINS``). Electrical
     devices, mechanical registers and floor heat belong on E-10x/M-10x via
     ``_shared.emit_floor_heat``, not on the architectural plan.
     """
-    house = Path(__file__).resolve().parents[3] / "houses" / "catlin"
-    model, _ = resolve(load_plan(house).plan)
+    model = catlin_model_ro
     for storey in ("main", "second", "basement"):
         layers = build_floorplan(model, storey).by_layer()
         assert "E-POWR" not in layers and "M-EQPT" not in layers, storey
         assert "A-FLR-HEAT" not in layers, storey
 
 
-def test_every_hinged_door_hangs_on_the_same_jamb_in_the_model_and_the_drawing():
+def test_every_hinged_door_hangs_on_the_same_jamb_in_the_model_and_the_drawing(catlin_model_ro):
     """** THE GUARD THAT WAS MISSING FOR A YEAR. ** `resolve/pipeline.py` computes the leaf
     sweep that `integrity.door_swing_conflict` defends; `emit/draw/floorplan.py` draws the
     leaf a builder reads. Until 2026-09-09 they disagreed about WHICH JAMB an unflipped door
@@ -120,8 +119,7 @@ def test_every_hinged_door_hangs_on_the_same_jamb_in_the_model_and_the_drawing()
     half-width leaf, so the two are not comparable here. That gap is real and is not this
     test's business.
     """
-    house = Path(__file__).resolve().parents[3] / "houses" / "catlin"
-    catlin, _ = resolve(load_plan(house).plan)
+    catlin = catlin_model_ro
     in_m = 0.0254
 
     drawn: dict[str, tuple[float, float]] = {}
@@ -217,13 +215,12 @@ def test_render_plan_draws_the_storey_reference_underlay(model, tmp_path: Path):
     assert same.read_bytes() == plain.read_bytes()
 
 
-def test_emit_fixtures_draws_the_generated_glyph_as_plain_polylines() -> None:
+def test_emit_fixtures_draws_the_generated_glyph_as_plain_polylines(catlin_model_ro) -> None:
     """The whole point of generating geometry in the engine: PDF and DXF need no new ``Symbol``
     branch, because a sofa arrives as more polylines on the layer the outline already used."""
     from typehaus.emit.draw import build_floorplan
 
-    house = Path(__file__).resolve().parents[3] / "houses" / "catlin"
-    model, _ = resolve(load_plan(house).plan)
+    model = catlin_model_ro
     furniture = [node for node in build_floorplan(model, "main").by_layer()["A-FURN"]
                  if isinstance(node, Polyline)]
 
@@ -241,7 +238,7 @@ def test_emit_fixtures_draws_the_generated_glyph_as_plain_polylines() -> None:
     assert max(abs(y - center[1]) for _, y in inches) < 60
 
 
-def test_room_blocks_say_name_area_and_ceiling_height() -> None:
+def test_room_blocks_say_name_area_and_ceiling_height(catlin_model_ro) -> None:
     """A room label states name, area and ceiling height. 8'-10" is what the main
     floor's 9'-0" nominal resolves to under 5/8" gypsum on resilient channel on the second
     floor's deck (``ResolvedCeiling`` carries it per deck region), measured off the finished
@@ -253,8 +250,7 @@ def test_room_blocks_say_name_area_and_ceiling_height() -> None:
     """
     from typehaus.emit.draw.plan_labels import room_display_name
 
-    house = Path(__file__).resolve().parents[3] / "houses" / "catlin"
-    model, _ = resolve(load_plan(house).plan)
+    model = catlin_model_ro
     printed = [node.content for node in build_floorplan(model, "main").nodes
                if isinstance(node, Text) and node.layer == "A-AREA-IDEN"]
     assert room_display_name("RM-M-LIVING") == "LIVING"
@@ -281,10 +277,9 @@ def test_a_room_over_two_ceiling_planes_labels_both() -> None:
         'CLG 7\'-11 3/8" / 297 SF', 'CLG 8\'-0 7/8" / 195 SF']
 
 
-def test_a_follow_roof_ceiling_states_that_rather_than_a_number() -> None:
+def test_a_follow_roof_ceiling_states_that_rather_than_a_number(catlin_model_ro) -> None:
     """The whole attic is ``FollowRoof``: ``z0_m`` is None and there is no plane to print."""
-    house = Path(__file__).resolve().parents[3] / "houses" / "catlin"
-    model, _ = resolve(load_plan(house).plan)
+    model = catlin_model_ro
     printed = {node.content for node in build_floorplan(model, "attic").nodes
                if isinstance(node, Text) and node.layer == "A-AREA-IDEN"}
     assert "CLG FOLLOWS ROOF" in printed

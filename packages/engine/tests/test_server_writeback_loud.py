@@ -25,19 +25,9 @@ from typehaus.source.writeback import WritebackError
 from _helpers import CATLIN, copy_house
 
 
-
 def _framed_wall(state) -> str:
     """A ``Wall`` (not a ``FoundationWall``): the op below names the ``Wall`` kind."""
     return next(e.tag for e in state.plan.all_elements() if e.element_kind == "Wall")
-
-
-@pytest.fixture
-def uneditable_house(tmp_path: Path) -> Path:
-    dst = tmp_path / "catlin"
-    copy_house(CATLIN, dst)
-    mep = dst / "plan" / "mep_hvac.py"  # authors EQ-B-WH, a UI-movable placeable
-    mep.write_text(mep.read_text().replace("# haus: editable\n", "", 1))
-    return dst
 
 
 def test_edit_to_uneditable_file_raises_synchronously(uneditable_house: Path) -> None:

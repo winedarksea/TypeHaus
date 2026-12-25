@@ -6,34 +6,23 @@ south and north walls and the plumb cut is each wall's stud exterior face.
 
 from __future__ import annotations
 
-import uuid
-
 import pytest
+from _box_plan import box_library, box_plan, box_roof
 
 from typehaus.model import (
     Assembly,
-    Building,
     FramingSpec,
     Layer,
     LayerFunction,
-    Library,
-    Material,
-    Node,
     PlanModel,
-    Project,
     Roof,
     RoofForm,
-    Site,
-    Storey,
     ToRoof,
-    Wall,
-    degF,
     ft,
     inch,
     m,
     pt,
 )
-from typehaus.quantities import Pitch
 from typehaus.resolve import resolve
 from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.framing.rafter_runs import rafter_runs
@@ -56,36 +45,11 @@ def _plan(*, eave_blocking: str | None, overhang=None, frame: str = "rafter") ->
         Layer(name="structure", material_ref="wood", thickness=inch(11.875),
               function=LayerFunction.STRUCTURE, framing=framing),
     ))
-    project = Project(
-        name="Eave", project_uuid=uuid.UUID("00000000-0000-4000-8000-0000000000e1"),
-        site=Site(lat=44.9, lon=-93.2, elevation=ft(830), design_temp_heating=degF(-15),
-                  design_temp_cooling=degF(90)), building=Building(name="Eave"),
-    )
-    storey = Storey(uid="STMAIN0001", tag="main", elevation=ft(0),
-                    default_ceiling_height=ft(PLATE_TOP_FT))
-    nodes = (
-        Node(uid="N000000001", tag="N-SW", position=pt(ft(0), ft(0))),
-        Node(uid="N000000002", tag="N-SE", position=pt(ft(20), ft(0))),
-        Node(uid="N000000003", tag="N-NE", position=pt(ft(20), ft(14))),
-        Node(uid="N000000004", tag="N-NW", position=pt(ft(0), ft(14))),
-    )
-    walls = (
-        Wall(uid="W000000001", tag="W-S", start_node="N-SW", end_node="N-SE",
-             assembly="EXT", top=ft(PLATE_TOP_FT)),
-        Wall(uid="W000000002", tag="W-E", start_node="N-SE", end_node="N-NE",
-             assembly="EXT", top=ToRoof(roof_ref="RF")),
-        Wall(uid="W000000003", tag="W-N", start_node="N-NE", end_node="N-NW",
-             assembly="EXT", top=ft(PLATE_TOP_FT)),
-        Wall(uid="W000000004", tag="W-W", start_node="N-NW", end_node="N-SW",
-             assembly="EXT", top=ToRoof(roof_ref="RF")),
-    )
-    roof = Roof(uid="RF00000001", tag="RF", form=RoofForm.GABLE, pitch=Pitch(6, 12),
-                bearing_refs=("W-S", "W-N"), assembly="ROOF", overhang=overhang or ft(0),
-                ridge_direction="x", eave_blocking=eave_blocking)
-    library = Library(materials=(Material(tag="wood", name="Wood", r_per_inch=1.2),),
-                      assemblies=(wall_assembly, roof_assembly))
-    return PlanModel(project=project, library=library, storeys=(storey,)).with_elements(
-        "main", [*nodes, *walls, roof])
+    gable = {"top": ToRoof(roof_ref="RF")}
+    roof = box_roof(compass=True, assembly="ROOF", overhang=overhang or ft(0),
+                    eave_blocking=eave_blocking)
+    return box_plan(roof, library=box_library(assemblies=(wall_assembly, roof_assembly)),
+                    compass=True, top=ft(PLATE_TOP_FT), each={"W-E": gable, "W-W": gable})
 
 
 def _category(model, category):

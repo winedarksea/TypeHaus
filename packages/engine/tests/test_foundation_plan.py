@@ -10,18 +10,7 @@ import pytest
 from typehaus.emit.draw.foundationplan import build_foundation_plan, has_foundation_content
 from typehaus.emit.draw.scene import Polyline, Text
 from typehaus.quantities import inch
-from typehaus.resolve import resolve
 from typehaus.resolve.drainage_network import drainage_evidence
-from typehaus.source import load_plan
-
-
-@pytest.fixture(scope="module")
-def starter_model(starter_dir: Path):
-    result = load_plan(starter_dir)
-    model, findings = resolve(result.plan)
-    errors = [f for f in findings if f.severity.value == "error"]
-    assert not errors, errors
-    return model
 
 
 def test_catlin_has_foundation_content(catlin_model):

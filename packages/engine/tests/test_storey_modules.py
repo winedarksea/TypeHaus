@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from _helpers import HOUSES, copy_house
+from _helpers import HOUSES, copy_house, serve
 from typer.testing import CliRunner
 
 from typehaus.findings import Severity
@@ -14,22 +14,14 @@ from typehaus.source.loader import load_plan
 from typehaus.source.storey_modules import discover, render_storey_module
 
 
-@pytest.fixture
-def house(tmp_path: Path, starter_dir: Path) -> Path:
-    return copy_house(starter_dir, tmp_path / "starter")
-
-
 def _serve(house: Path):
-    testclient = pytest.importorskip("fastapi.testclient")
-    from typehaus.server.app import create_app
-
-    with testclient.TestClient(create_app(house)) as c:
+    with serve(house) as c:
         yield c, house
 
 
 @pytest.fixture
-def client(house: Path):
-    yield from _serve(house)
+def client(starter_copy: Path):
+    yield from _serve(starter_copy)
 
 
 @pytest.fixture
@@ -38,24 +30,24 @@ def project_client(tmp_path: Path):
     yield from _serve(copy_house(HOUSES / "empty", tmp_path / "empty"))
 
 
-def _write_module(house: Path, tag: str, uid: str = "STATTCAAAA", stem: str | None = None):
-    path = house / "plan" / "storeys" / f"{stem or tag}.py"
+def _write_module(starter_copy: Path, tag: str, uid: str = "STATTCAAAA", stem: str | None = None):
+    path = starter_copy / "plan" / "storeys" / f"{stem or tag}.py"
     path.write_text(render_storey_module(tag, "ft(18)", "ft(8)", uid))
     return path
 
 
-def test_rendered_module_is_discovered_and_loads(house: Path) -> None:
-    path = _write_module(house, "attic")
-    assert discover(house) == [path]  # basement/main/upper.py are wired, not discovered
-    result = load_plan(house)
+def test_rendered_module_is_discovered_and_loads(starter_copy: Path) -> None:
+    path = _write_module(starter_copy, "attic")
+    assert discover(starter_copy) == [path]  # basement/main/upper.py are wired, not discovered
+    result = load_plan(starter_copy)
     assert result.ok, [f.message for f in result.findings if f.severity is Severity.ERROR]
     assert [s.tag for s in result.plan.storeys] == ["basement", "main", "upper", "garage", "attic"]
     assert result.plan.storey_elements("attic") == ()
 
 
-def test_duplicate_storey_tag_is_a_load_error(house: Path) -> None:
-    _write_module(house, "upper", uid="STDUPEAAAA", stem="upper_again")
-    result = load_plan(house)
+def test_duplicate_storey_tag_is_a_load_error(starter_copy: Path) -> None:
+    _write_module(starter_copy, "upper", uid="STDUPEAAAA", stem="upper_again")
+    result = load_plan(starter_copy)
     assert any(f.check_id == "loader.storey_duplicate" and f.severity is Severity.ERROR
                for f in result.findings)
 
@@ -123,11 +115,11 @@ def test_copy_from_copies_the_wall_graph_with_fresh_tags(client) -> None:
                 if isinstance(e, Wall)]) == len(main)
 
 
-def test_haus_build_accepts_a_discovered_storey(house: Path) -> None:
+def test_haus_build_accepts_a_discovered_storey(starter_copy: Path) -> None:
     from typehaus.cli.app import app
 
-    _write_module(house, "attic")
-    result = CliRunner().invoke(app, ["build", str(house)])
+    _write_module(starter_copy, "attic")
+    result = CliRunner().invoke(app, ["build", str(starter_copy)])
     assert result.exit_code == 0, result.output
 
 
@@ -181,6 +173,6 @@ def test_post_project_new_will_not_write_outside_the_house_root(
     assert (house.parent / "next-door" / "plan" / "manifest.py").is_file()
 
 
-def _assembly(house: Path) -> str:
-    return next(e.assembly for e in load_plan(house).plan.storey_elements("main")
+def _assembly(starter_copy: Path) -> str:
+    return next(e.assembly for e in load_plan(starter_copy).plan.storey_elements("main")
                 if isinstance(e, Wall))

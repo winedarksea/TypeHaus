@@ -9,9 +9,9 @@ reported UNKNOWN, which the evaluation blamed on the proposal.
 
 from __future__ import annotations
 
-import pathlib
 
 import pytest
+from _helpers import CATLIN
 
 from typehaus.cli.route_eval import (
     GRADED_PREFIXES,
@@ -23,8 +23,6 @@ from typehaus.cli.route_eval import (
 from typehaus.routing.proposal import RouteProposal
 
 pytestmark = pytest.mark.slow
-
-_CATLIN = pathlib.Path(__file__).resolve().parents[3] / "houses" / "catlin"
 
 
 def _wc_branch() -> RouteProposal:
@@ -54,7 +52,7 @@ def test_the_candidate_plan_builds_and_holds_the_proposed_run(catlin_model_ro) -
 def test_an_evaluation_reports_a_diff_and_not_the_house_s_own_report(catlin_model_ro) -> None:
     """Catlin is not clean in the MEP set and is not required to be. What matters about a
     proposal is what it CHANGES; a finding the house already carries is not its fault."""
-    reports = evaluate_proposals(_CATLIN, catlin_model_ro, [_wc_branch()])
+    reports = evaluate_proposals(CATLIN, catlin_model_ro, [_wc_branch()])
     assert len(reports) == 1
     assert reports[0].refused is None, reports[0].refused
     assert all(f.check_id.startswith(GRADED_PREFIXES) or f.severity.value == "error"
@@ -70,7 +68,7 @@ def test_a_duct_routed_exposed_says_the_occupancy_checks_have_nothing_to_grade(
                          points=[(5.8, 4.3, 2.5), (3.8, 4.3, 2.5)],
                          diameter_m=0.0, width_m=0.254, depth_m=0.2032,
                          system="supply", routing="exposed")
-    reports = evaluate_proposals(_CATLIN, catlin_model_ro, [duct])
+    reports = evaluate_proposals(CATLIN, catlin_model_ro, [duct])
     assert any("EXPOSED" in note for note in reports[0].coverage), reports[0].coverage
 
 
@@ -120,7 +118,7 @@ def test_an_empty_campaign_is_refused_rather_than_graded_as_clean(catlin_model_r
     """Nothing laid is not a network that passes; it is no network."""
     from typehaus.cli.route_eval import evaluate_network
 
-    result = evaluate_network(_CATLIN, catlin_model_ro, [])
+    result = evaluate_network(CATLIN, catlin_model_ro, [])
     assert result.refused and "no network to grade" in result.refused
 
 
@@ -134,7 +132,7 @@ def test_the_network_evaluation_grades_the_set_and_not_the_lanes(catlin_model_ro
     """
     from typehaus.cli.route_eval import evaluate_network
 
-    result = evaluate_network(_CATLIN, catlin_model_ro, [_wc_branch()])
+    result = evaluate_network(CATLIN, catlin_model_ro, [_wc_branch()])
     assert result.refused is None, result.refused
     assert result.tag == "campaign"
     assert all(f.check_id.startswith(GRADED_PREFIXES) or f.severity.value == "error"
@@ -154,7 +152,7 @@ def test_a_clash_the_house_SUPPRESSES_is_still_a_new_fail_for_a_proposal(
     raceway = RouteProposal(tag="CD-X-CLASH-PROPOSED", kind="conduit",
                             points=[(mx - dx, my - dy, z), (mx + dx, my + dy, z)],
                             diameter_m=0.75 * 0.0254, system="")
-    report, = evaluate_proposals(_CATLIN, catlin_model_ro, [raceway])
+    report, = evaluate_proposals(CATLIN, catlin_model_ro, [raceway])
     assert report.refused is None, report.refused
     assert any(f.check_id == "mep.run_interference" and f.result.value == "fail"
                and set(f.element_tags) == {"CD-X-CLASH-PROPOSED", "DU-ERV-RISER-SUP"}

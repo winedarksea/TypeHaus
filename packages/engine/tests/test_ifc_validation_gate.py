@@ -19,7 +19,7 @@ from pathlib import Path
 import ifcopenshell
 import ifcopenshell.validate
 import pytest
-from _helpers import HOUSES
+from _helpers import CATLIN, HOUSES
 from ifctester import ids, reporter
 
 from typehaus.emit.ifc import emit_ifc
@@ -107,13 +107,9 @@ def test_the_baseline_is_a_valid_ids_document() -> None:
 # what a plan reviewer opens.
 
 @pytest.fixture(scope="module")
-def scheduled_ifc(tmp_path_factory) -> Path:
+def scheduled_ifc(tmp_path_factory, catlin_model_ro) -> Path:
     out = tmp_path_factory.mktemp("ifc-schedule") / "catlin-schedule.ifc"
-    house = HOUSES / "catlin"
-    result = load_plan(house)
-    assert result.plan is not None, [f.message for f in result.findings]
-    model, _findings = resolve(result.plan)
-    return emit_ifc(model, out, lod="core", sequence=True, house_dir=house)
+    return emit_ifc(catlin_model_ro, out, lod="core", sequence=True, house_dir=CATLIN)
 
 
 def test_the_scheduled_ifc_still_passes_express_rules(scheduled_ifc: Path) -> None:

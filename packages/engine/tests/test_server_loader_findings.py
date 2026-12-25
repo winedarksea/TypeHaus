@@ -10,8 +10,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from _helpers import CATLIN, copy_house
-
+from _helpers import CATLIN, serve
 
 
 def _loader_errors(findings: list[dict]) -> list[dict]:
@@ -19,21 +18,8 @@ def _loader_errors(findings: list[dict]) -> list[dict]:
 
 
 @pytest.fixture
-def uneditable_house(tmp_path: Path) -> Path:
-    dst = tmp_path / "catlin"
-    copy_house(CATLIN, dst)
-    # mep_hvac.py, not plan/mep.py: mep.py holds only aggregator lists, no element, no header.
-    mep = dst / "plan" / "mep_hvac.py"
-    mep.write_text(mep.read_text().replace("# haus: editable\n", "", 1))
-    return dst
-
-
-@pytest.fixture
 def client(uneditable_house: Path):
-    fastapi_testclient = pytest.importorskip("fastapi.testclient")
-    from typehaus.server.app import create_app
-
-    with fastapi_testclient.TestClient(create_app(uneditable_house)) as c:
+    with serve(uneditable_house) as c:
         yield c, uneditable_house
 
 

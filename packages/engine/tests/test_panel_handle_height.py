@@ -2,26 +2,21 @@
 
 from __future__ import annotations
 
-import copy
+import pytest
+from _box_plan import box_library, box_plan, resolved
+from _nec_box import dtype, wall_device
 
 from typehaus.checks import run_from_model
-from typehaus.model import Mount, MountKind, inch
+from typehaus.model import DeviceKind, inch
 
 _CID = "electrical.panel_handle_height"
 
 
-def _results(model) -> dict[str, str]:
-    return {f.element_tags[0]: f.result.value
-            for f in run_from_model(model, [], only=[_CID]).findings if f.check_id == _CID}
-
-
-def test_catlin_panel_tops_hold_79_inches_and_a_raised_one_fails(catlin_model_ro):
-    assert _results(catlin_model_ro) == dict.fromkeys(
-        ("ED-B-BACKUP-ENCL", "ED-B-BACKUP-PANEL", "ED-B-PANEL", "ED-B-PANEL-2",
-         "ED-G-PANEL"), "pass")  # ED-G-PANEL: the garage subpanel
-    plan = catlin_model_ro.plan
-    raised = [e.model_copy(update={"mount": Mount(kind=MountKind.WALL, elevation=inch(60))})
-              if e.tag == "ED-B-PANEL" else e for e in plan.storey_elements("basement")]
-    model = copy.copy(catlin_model_ro)
-    model.plan = plan.with_elements("basement", raised)
-    assert _results(model)["ED-B-PANEL"] == "fail"  # 60" + 39.37" can = 99.4"
+@pytest.mark.parametrize(("elevation_in", "result"), [(30, "pass"), (60, "fail")])
+def test_a_panel_top_over_79_inches_fails(elevation_in, result):
+    panel = wall_device("PNL", "W-1", 5, kind=DeviceKind.PANEL, type_ref="T-PNL",
+                        elevation=inch(elevation_in))  # 60" + a 39.37" can = 99.4"
+    model = resolved(box_plan(panel, library=box_library(
+        electrical_device_types=(dtype("T-PNL", height=inch(39.37)),))))
+    findings = run_from_model(model, [], only=[_CID]).findings
+    assert [f.result.value for f in findings if f.check_id == _CID] == [result]

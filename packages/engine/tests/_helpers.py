@@ -13,6 +13,8 @@ import shutil
 import tempfile
 from pathlib import Path
 
+import pytest
+
 REPO_ROOT = Path(__file__).resolve().parents[3]
 HOUSES = REPO_ROOT / "houses"
 STARTER = HOUSES / "starter"
@@ -206,3 +208,42 @@ def fail_identities(report) -> set[tuple[str, tuple[str, ...]]]:
 
     return {(f.check_id, tuple(sorted(f.element_tags or ())))
             for f in report.findings if f.result is Result.FAIL}
+
+
+@contextlib.contextmanager
+def serve(house: Path):
+    """A ``TestClient`` on the app serving ``house``."""
+    testclient = pytest.importorskip("fastapi.testclient")
+    from typehaus.server.app import create_app
+
+    with testclient.TestClient(create_app(house)) as client:
+        yield client
+
+
+def failed_findings(findings) -> list:
+    from typehaus.findings import Result
+
+    return [f for f in findings if f.result is Result.FAIL]
+
+
+def one_finding(plan, check_id: str):
+    """Resolve ``plan`` and return the single finding ``check_id`` makes on it."""
+    from typehaus.checks import run_from_model
+    from typehaus.resolve import resolve
+
+    model, resolve_findings = resolve(plan)
+    matched = [f for f in run_from_model(model, resolve_findings, only=check_id).findings
+               if f.check_id == check_id]
+    assert len(matched) == 1, [f.message for f in matched]
+    return matched[0]
+
+
+def work_item(trade, storey="building", rows=(("concrete", "footing"),),
+              tags=("FT-B-E2",), depends_on=()):
+    """A takeoff ``WorkItem`` with no estimate, for schedule tests."""
+    from typehaus.takeoff.cost_model import ZERO
+    from typehaus.takeoff.tasks import WorkItem
+
+    return WorkItem(id=f"id/{trade}/{storey}", slug=f"task/{trade}/{storey}", trade=trade,
+                    storey=storey, cost_code="", rows=tuple(rows),
+                    element_tags=tuple(tags), estimate=ZERO, depends_on=tuple(depends_on))

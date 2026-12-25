@@ -5,6 +5,7 @@ from dataclasses import replace
 from types import SimpleNamespace
 
 import pytest
+from _helpers import CATLIN
 
 from typehaus import (
     Assembly,
@@ -201,9 +202,8 @@ def test_catlin_run_and_quantities_agree(catlin_model_ro):
 
 
 def test_snow_clamps_are_priced_separately_from_pv_allowance():
-    from pathlib import Path
 
-    prices = load_prices(Path("houses/catlin"))
+    prices = load_prices(CATLIN)
     bom = {"hardware": [
         {"part_number": "S-5-N", "scope": "snow-retention run", "count": 4},
         {"part_number": "S-5-N", "scope": "carried-mount", "count": 72},

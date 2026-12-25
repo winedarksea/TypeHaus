@@ -15,6 +15,7 @@ always meant.
 from __future__ import annotations
 
 import pytest
+from _box_plan import box_library, box_project, box_shell, box_storey
 
 from typehaus.checks.mep.hvac import cooling_capacity, heating_capacity
 from typehaus.checks.registry import CheckContext, Preferences
@@ -22,7 +23,6 @@ from typehaus.energy import estimate_block_load
 from typehaus.findings import Result
 from typehaus.model import (
     Assembly,
-    Building,
     CavityFill,
     Equipment,
     EquipmentKind,
@@ -30,17 +30,10 @@ from typehaus.model import (
     HeatPumpRating,
     Layer,
     LayerFunction,
-    Library,
     Material,
-    Node,
     Occupancy,
     PlanModel,
-    Project,
     Room,
-    Site,
-    Storey,
-    Wall,
-    degF,
     ft,
     inch,
     pt,
@@ -77,30 +70,12 @@ _UPPER_ROOM = "RM-upper"
 def _plan(equipment_types: tuple[EquipmentType, ...],
           equipment: tuple[Equipment, ...] = ()) -> PlanModel:
     """Two conditioned storeys of the same clad shell, side by side, one room each."""
-    library = Library(materials=_MATERIALS, assemblies=(_ASSEMBLY,),
-                      equipment_types=equipment_types)
-    project = Project(name="HC", project_uuid="00000000-0000-4000-8000-0000000000c4",
-                      site=Site(lat=44.9, lon=-93.2, elevation=ft(830),
-                                design_temp_heating=degF(-15),
-                                design_temp_cooling=degF(90)),
-                      building=Building(name="HC"))
-    storeys = (Storey(uid="ST00000h01", tag="lower", elevation=ft(0),
-                      default_ceiling_height=ft(9)),
-               Storey(uid="ST00000h02", tag="upper", elevation=ft(0),
-                      default_ceiling_height=ft(9)))
-    plan = PlanModel(project=project, library=library, storeys=storeys)
+    library = box_library(materials=_MATERIALS, assemblies=(_ASSEMBLY,),
+                          equipment_types=equipment_types)
+    storeys = (box_storey("lower"), box_storey("upper"))
+    plan = PlanModel(project=box_project(), library=library, storeys=storeys)
     for index, (tag, origin) in enumerate((("lower", 0.0), ("upper", 40.0)), 1):
-        nodes = tuple(
-            Node(uid=f"N{index}{i:08d}", tag=f"N-{tag}-{i}", position=position)
-            for i, position in enumerate((
-                pt(ft(origin), ft(0)), pt(ft(origin + 20), ft(0)),
-                pt(ft(origin + 20), ft(14)), pt(ft(origin), ft(14)),
-            ), 1))
-        walls = tuple(
-            Wall(uid=f"W{index}{i:08d}", tag=f"W-{tag}-{i}",
-                 start_node=f"N-{tag}-{start}", end_node=f"N-{tag}-{end}",
-                 assembly="EXT", top=ft(9))
-            for i, (start, end) in enumerate(((1, 2), (2, 3), (3, 4), (4, 1)), 1))
+        nodes, walls = box_shell(x=ft(origin), key=str(index), prefix=f"{tag}-")
         room = Room(uid=f"RM00000h{index:02d}", tag=f"RM-{tag}",
                     seed=pt(ft(origin + 10), ft(7)), occupancy=Occupancy.LIVING)
         # The equipment for a storey is whatever names one of its rooms; the fixtures below

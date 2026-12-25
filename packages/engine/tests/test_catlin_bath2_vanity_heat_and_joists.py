@@ -15,13 +15,11 @@ from __future__ import annotations
 
 
 from itertools import pairwise
-from pathlib import Path
 
 import pytest
 from shapely.geometry import Polygon, box
 
 
-CATLIN_DIR = Path(__file__).resolve().parents[3] / "houses" / "catlin"
 M_PER_IN = 0.0254
 
 

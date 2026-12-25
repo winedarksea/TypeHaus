@@ -9,7 +9,7 @@ profile, so it can pin the landed behaviour but not the boundaries.
 from __future__ import annotations
 
 import pytest
-
+from _box_plan import box_library, box_plan, box_project, box_roof
 from _helpers import check_context
 
 from typehaus.checks.registry import CheckContext, Preferences
@@ -17,25 +17,15 @@ from typehaus.checks.structural.snow import rafter_span, sliding_snow
 from typehaus.findings import Authority, Result
 from typehaus.model import (
     Assembly,
-    Building,
     Connector,
     ConnectorKind,
     GlazingPanel,
     Layer,
     LayerFunction,
-    Library,
     Material,
-    Node,
     Pitch,
     PlanModel,
-    Project,
-    Roof,
-    RoofForm,
-    Site,
-    Storey,
     StructuralRole,
-    Wall,
-    degF,
     face,
     ft,
     inch,
@@ -65,36 +55,10 @@ def _plan(*, ground_snow_psf: float | None = 50.0, canopy_top_ft: float | None =
     The ridge runs in x, so the roof sheds north and south; the canopy sits just south of the
     footprint, which is the geometry the check is looking for.
     """
-    library = Library(materials=_MATERIALS, assemblies=(_ASSEMBLY, _ROOF_ASSEMBLY))
-    project = Project(name="SNOW", project_uuid="00000000-0000-4000-8000-0000000000f1",
-                      site=Site(lat=44.9, lon=-93.2, elevation=ft(830),
-                                design_temp_heating=degF(-15), design_temp_cooling=degF(90),
-                                ground_snow_load_psf=ground_snow_psf),
-                      building=Building(name="SNOW"))
-    storey = Storey(uid="ST000000s1", tag="main", elevation=ft(0),
-                    default_ceiling_height=ft(9))
-    plan = PlanModel(project=project, library=library, storeys=(storey,))
-    nodes = (
-        Node(uid="N000000s01", tag="N-SW", position=pt(ft(0), ft(0))),
-        Node(uid="N000000s02", tag="N-SE", position=pt(ft(20), ft(0))),
-        Node(uid="N000000s03", tag="N-NE", position=pt(ft(20), ft(14))),
-        Node(uid="N000000s04", tag="N-NW", position=pt(ft(0), ft(14))),
-    )
-    walls = (
-        Wall(uid="W000000s01", tag="W-S", start_node="N-SW", end_node="N-SE",
-             assembly="EXT", alignment=face("sheathing-ext"), top=ft(9),
-             structural_role=StructuralRole.BEARING),
-        Wall(uid="W000000s02", tag="W-E", start_node="N-SE", end_node="N-NE",
-             assembly="EXT", alignment=face("sheathing-ext"), top=ft(9)),
-        Wall(uid="W000000s03", tag="W-N", start_node="N-NE", end_node="N-NW",
-             assembly="EXT", alignment=face("sheathing-ext"), top=ft(9),
-             structural_role=StructuralRole.BEARING),
-        Wall(uid="W000000s04", tag="W-W", start_node="N-NW", end_node="N-SW",
-             assembly="EXT", alignment=face("sheathing-ext"), top=ft(9)),
-    )
-    roof = Roof(uid="R000000s01", tag="RF-TEST", form=RoofForm.GABLE, pitch=Pitch(4, 12),
-                bearing_refs=("W-S", "W-N"), assembly="ROOF", overhang=ft(1),
-                ridge_direction="x")
+    library = box_library(materials=_MATERIALS, assemblies=(_ASSEMBLY, _ROOF_ASSEMBLY))
+    bearing = {"structural_role": StructuralRole.BEARING}
+    roof = box_roof(compass=True, uid="R000000s01", tag="RF-TEST", pitch=Pitch(4, 12),
+                    assembly="ROOF")
     canopy = ()
     if canopy_top_ft is not None:
         canopy = (GlazingPanel(
@@ -102,7 +66,10 @@ def _plan(*, ground_snow_psf: float | None = 50.0, canopy_top_ft: float | None =
             outline=(pt(ft(4), ft(-4)), pt(ft(12), ft(-4)),
                      pt(ft(12), ft(-1)), pt(ft(4), ft(-1))),
             thickness=inch(0.625), top_elevation=ft(canopy_top_ft), plane="horizontal"),)
-    return plan.with_elements("main", (*nodes, *walls, roof, *canopy, *extras))
+    return box_plan(roof, *canopy, *extras, library=library,
+                    project=box_project(ground_snow_load_psf=ground_snow_psf),
+                    compass=True, alignment=face("sheathing-ext"),
+                    each={"W-S": bearing, "W-N": bearing})
 
 
 def _context(plan: PlanModel) -> CheckContext:

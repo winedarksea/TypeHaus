@@ -38,6 +38,12 @@ jobs:
           else
             uv run pytest packages/engine/tests --all-tests -q
           fi
+      # Both houses are held to 0 FAIL on every run, pull requests included: `haus check`
+      # exits 1 on any FAIL, and takes seconds beside the tests.
+      - name: Check the starter house
+        run: uv run haus check houses/starter
+      - name: Check the Catlin house
+        run: uv run haus check houses/catlin
       # -p no:typehaus_checks: the file is ALSO the `typehaus_checks` pytest11 entry point,
       # so naming it as an argument double-loads it and pytest 9.x rejects the second
       # parametrize. Same flag as scripts/verify.sh and scripts/ci_local.sh.
@@ -191,6 +197,9 @@ jobs:
         run: |
           python -m pip install --upgrade build
           python -m build packages/engine --outdir dist
+      # The wheel being uploaded, not the `engine` job's UI-less one.
+      - name: Assert the wheel holds the catalog, templates and editor
+        run: python scripts/check_wheel.py --require-ui dist/*.whl
       - name: Publish to PyPI
         uses: pypa/gh-action-pypi-publish@release/v1
         with:

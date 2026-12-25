@@ -14,13 +14,12 @@ Uses catlin's real ``prices.toml``; there is precedent for house-specific price 
 
 from __future__ import annotations
 
-from pathlib import Path
 
 import pytest
+from _helpers import CATLIN
 
 from typehaus.takeoff.reinforcement import reinforcement_takeoff
 
-_CATLIN = Path(__file__).resolve().parents[3] / "houses" / "catlin"
 
 #: §1 of the note, as laid out (decision #75, 2026-09-17): (pieces, weight lb), keyed
 #: (scope, bar, coating). Cut lengths — placed + laps + hooks — by counted piece. Three of the
@@ -149,12 +148,12 @@ def test_the_rate_cut_is_taken(rows) -> None:
     from typehaus.cli.price_file import load_prices, rebar_is_inclusive
     from typehaus.cli.prices import rate_for
 
-    note = (_CATLIN / "notes" / "rebar_backout.md").read_text()
+    note = (CATLIN / "notes" / "rebar_backout.md").read_text()
     assert "## 3. The rate cut — OPEN since 2026-10-11" in note
-    data = tomllib.loads((_CATLIN / "prices.toml").read_text())
+    data = tomllib.loads((CATLIN / "prices.toml").read_text())
     assert not rebar_is_inclusive(data, "concrete")
     assert not rebar_is_inclusive(data, "wall_structure")
-    prices = load_prices(_CATLIN)
+    prices = load_prices(CATLIN)
     assert prices is not None and prices.reinforcement
     billed = {(r["bar"], r["coating"]) for r in rows}
     # All A767 since the deck's black cap left (#112); the loop below is the guard that

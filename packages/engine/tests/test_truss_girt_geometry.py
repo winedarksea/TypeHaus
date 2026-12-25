@@ -5,7 +5,7 @@ tiers of flat horizontal 2x4 girts, each course bearing on 3-1/2" blocks at the 
 It is a different *kind* of geometry problem from the pack it replaced — that one was
 chirality and collision in plan, this one is pairing and continuity in elevation — so it gets
 its own module rather than a branch inside `test_truss_wall_geometry.py`, which now runs the
-retired frame on a synthetic fixture (`conftest.swinburne_model`).
+retired frame on a synthetic fixture (`_retired_fixtures.swinburne_model`).
 
 Five claims, each of which is a build fact somebody would otherwise find on site:
 
@@ -212,7 +212,7 @@ def test_the_house_has_girt_walls_at_all(catlin_model):
     assert len(walls) >= 30, "catlin's main/second/attic exterior walls are all girt walls"
     assert not [w for w in catlin_model.walls
                 if truss_kind(catlin_model.plan, w.assembly) == "outrigger"], (
-        "the Swinburne pack is retired on this house — it lives on conftest.swinburne_model")
+        "the Swinburne pack is retired on this house — it lives on _retired_fixtures.swinburne_model")
 
 
 # --- the blocks are on the stud module -----------------------------------------------

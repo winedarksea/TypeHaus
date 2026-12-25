@@ -14,7 +14,7 @@ import pytest
 from typer.testing import CliRunner
 
 from typehaus.cli.prices import PriceRange, estimate_costs, load_prices
-from _helpers import copy_house
+from _helpers import CATLIN, copy_house
 
 _SAMPLE = """\
 [framing]
@@ -255,7 +255,7 @@ def test_every_catlin_bom_table_is_priced_declared_or_unpriced(
     from typehaus.takeoff import bill_of_materials
 
     bom = bill_of_materials(catlin_model)
-    prices = load_prices(Path("houses/catlin"))
+    prices = load_prices(CATLIN)
     estimate = estimate_costs(bom, prices, catlin_areas)
     read = {bom_key for _, bom_key, *_ in ESTIMATE_PLANS}
     listed = {row["section"] for row in estimate["unpriced"]}
@@ -285,7 +285,7 @@ def test_every_catlin_hardware_part_reaches_a_price(catlin_model) -> None:
     """
     from typehaus.takeoff.hardware import hardware_takeoff
 
-    prices = load_prices(Path("houses/catlin"))
+    prices = load_prices(CATLIN)
     missing = sorted({str(row["part_number"]) for row in hardware_takeoff(catlin_model)
                       if row["count"] and str(row["part_number"]) not in prices.hardware})
     assert not missing, (

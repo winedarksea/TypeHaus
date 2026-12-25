@@ -8,6 +8,7 @@ its skip rule, and the strap/coupling/conductor counts on known runs.
 from __future__ import annotations
 
 import pytest
+from _helpers import CATLIN
 
 from typehaus.checks.mep.electrical_boxes import required_volume_in3
 from typehaus.model.circuit_neutral import neutral_by_circuit
@@ -98,13 +99,12 @@ def test_parts_and_conductors_on_known_runs(catlin_model_ro):
 
 def test_a_raceway_fed_box_takes_the_bracketed_twin_and_bills_no_labour(catlin_model_ro):
     """RACO 232 on concrete; its TS-bracket twin RACO 235 in a cavity, labour 0 (#149)."""
-    from pathlib import Path
 
     from typehaus.cli.price_file import load_prices
     from typehaus.cli.prices import rate_for
     from typehaus.takeoff.device_boxes import device_box_takeoff
 
-    prices = load_prices(Path(__file__).parents[3] / "houses" / "catlin")
+    prices = load_prices(CATLIN)
     rows = {(r["product"], r["mounting"]): r for r in device_box_takeoff(catlin_model_ro)}
     surface = rate_for(prices, "electrical_boxes", "PROD-RACO-232", "surface")
     raceway = rate_for(prices, "electrical_boxes", "PROD-RACO-235", "flush_raceway")

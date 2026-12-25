@@ -3,7 +3,7 @@ from dataclasses import replace
 from types import SimpleNamespace
 
 import pytest
-from scripts.garage_service_door_clearance import (
+from houses.catlin.scripts.garage_service_door_clearance import (
     SwingEnvelope,
     assembly_components,
     clearance_results,

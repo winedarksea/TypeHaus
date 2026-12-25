@@ -11,13 +11,11 @@ import shutil
 from pathlib import Path
 
 import pytest
-
-from _helpers import copy_house
+from _helpers import CATLIN, copy_house, serve
 from typer.testing import CliRunner
 
 from typehaus.cli.app import app
 
-CATLIN = Path(__file__).resolve().parents[3] / "houses" / "catlin"
 
 
 @pytest.fixture(scope="module")
@@ -30,10 +28,7 @@ def house(tmp_path_factory) -> Path:
 
 @pytest.fixture
 def client(house: Path):
-    fastapi_testclient = pytest.importorskip("fastapi.testclient")
-    from typehaus.server.app import create_app
-
-    with fastapi_testclient.TestClient(create_app(house)) as c:
+    with serve(house) as c:
         yield c
 
 
