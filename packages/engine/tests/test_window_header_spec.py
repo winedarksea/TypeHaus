@@ -6,32 +6,14 @@ the manufacturer's row that sizes it; then `structural.header_prescriptive` grad
 
 from __future__ import annotations
 
-import uuid
-
 import pytest
+from _box_plan import box_library, box_plan, box_project
 
 from typehaus.checks.registry import CheckContext, Preferences
 from typehaus.checks.structural.header_prescriptive import header_within_prescriptive
 from typehaus.findings import Authority, Result
-from typehaus.model import (
-    Assembly,
-    Building,
-    Library,
-    Material,
-    Node,
-    PlanModel,
-    Project,
-    Site,
-    Storey,
-    Wall,
-    degF,
-    ft,
-    inch,
-    pt,
-)
-from typehaus.model.assembly import FramingSpec, Layer
+from typehaus.model import PlanModel, ft, inch
 from typehaus.model.elements import Window
-from typehaus.model.enums import LayerFunction
 from typehaus.model.refs import PublishedSpan, from_node
 from typehaus.model.types import WindowType
 from typehaus.resolve import resolve
@@ -44,35 +26,13 @@ _ROW = PublishedSpan(
 
 def _plan(spec: str | None, row: PublishedSpan | None) -> PlanModel:
     """A bare 20x14 box with one 63" window on W-1."""
-    ext = Assembly(tag="EXT", layers=(
-        Layer(name="stud", material_ref="wood", thickness=inch(5.5),
-              function=LayerFunction.STRUCTURE, framing=FramingSpec(member="2x6")),
-    ))
-    project = Project(
-        name="WinHeader", project_uuid=uuid.UUID("00000000-0000-4000-8000-0000000000e6"),
-        site=Site(lat=44.9, lon=-93.2, elevation=ft(830), design_temp_heating=degF(-15),
-                  design_temp_cooling=degF(90), ground_snow_load_psf=50.0),
-        building=Building(name="WinHeader"))
-    main = Storey(uid="STMAIN00E6", tag="main", elevation=ft(0),
-                  default_ceiling_height=ft(9))
-    nodes = tuple(
-        Node(uid=f"NE6{i:07d}", tag=f"N-{i}", position=position)
-        for i, position in enumerate((
-            pt(ft(0), ft(0)), pt(ft(20), ft(0)), pt(ft(20), ft(14)), pt(ft(0), ft(14)),
-        ), 1))
-    walls = tuple(
-        Wall(uid=f"WE6{i:07d}", tag=f"W-{i}", start_node=f"N-{start}",
-             end_node=f"N-{end}", assembly="EXT", top=ft(9))
-        for i, (start, end) in enumerate(((1, 2), (2, 3), (3, 4), (4, 1)), 1))
     window = Window(uid="WE60000001", tag="WIN-1", host="W-1", type_ref="WT-63",
                     position=from_node("N-1", ft(8)), sill_height=ft(2, 10),
                     header_spec=spec, published_span=row)
-    plan = PlanModel(project=project, library=Library(
-        materials=(Material(tag="wood", name="Wood", r_per_inch=1.25),),
-        assemblies=(ext,),
-        window_types=(WindowType(tag="WT-63", width=inch(63), height=inch(48)),)),
-        storeys=(main,))
-    return plan.with_elements("main", (*nodes, *walls, window))
+    library = box_library(window_types=(WindowType(tag="WT-63", width=inch(63),
+                                                   height=inch(48)),))
+    return box_plan(window, library=library,
+                    project=box_project(ground_snow_load_psf=50.0))
 
 
 def _resolve(plan: PlanModel):

@@ -18,7 +18,7 @@ which is ``_band``'s closed bound rather than a post out on an overhang.
 from __future__ import annotations
 
 import pytest
-
+from _box_plan import box_library, box_plan
 from _helpers import check_context
 
 from typehaus.checks.registry import CheckContext, Preferences, Tier, registered
@@ -26,7 +26,6 @@ from typehaus.checks.structural.cantilever import cantilever_point_load
 from typehaus.findings import Result
 from typehaus.model import (
     Assembly,
-    Building,
     Connector,
     ConnectorKind,
     DeckLayer,
@@ -35,22 +34,14 @@ from typehaus.model import (
     JoistSpec,
     Layer,
     LayerFunction,
-    Library,
     Material,
-    Node,
     PlanModel,
     Post,
-    Project,
-    Site,
-    Storey,
     StructuralRole,
-    Wall,
-    degF,
     ft,
     inch,
     pt,
 )
-from typehaus.resolve import resolve
 
 _MATERIALS = (Material(tag="spf", name="SPF framing", r_per_inch=1.25, perm_rating=2.9),)
 _ASSEMBLY = Assembly(tag="EXT", layers=(
@@ -69,30 +60,7 @@ _SPACING_IN = 16.0
 
 def _plan(*, overhang_in: float = _OVERHANG_IN, posts=(), reinforcements=(),
           extras=()) -> PlanModel:
-    library = Library(materials=_MATERIALS, assemblies=(_ASSEMBLY,))
-    project = Project(name="CANT", project_uuid="00000000-0000-4000-8000-0000000000c1",
-                      site=Site(lat=44.9, lon=-93.2, elevation=ft(830),
-                                design_temp_heating=degF(-15), design_temp_cooling=degF(90)),
-                      building=Building(name="CANT"))
-    storey = Storey(uid="ST000000c1", tag="main", elevation=ft(0),
-                    default_ceiling_height=ft(9))
-    plan = PlanModel(project=project, library=library, storeys=(storey,))
-    nodes = (
-        Node(uid="N000000c01", tag="N-SW", position=pt(ft(0), ft(0))),
-        Node(uid="N000000c02", tag="N-SE", position=pt(ft(16), ft(0))),
-        Node(uid="N000000c03", tag="N-NE", position=pt(ft(16), ft(_SPAN_FT))),
-        Node(uid="N000000c04", tag="N-NW", position=pt(ft(0), ft(_SPAN_FT))),
-    )
-    walls = (
-        Wall(uid="W000000c01", tag="W-S", start_node="N-SW", end_node="N-SE",
-             assembly="EXT", top=ft(9), structural_role=StructuralRole.BEARING),
-        Wall(uid="W000000c02", tag="W-E", start_node="N-SE", end_node="N-NE",
-             assembly="EXT", top=ft(9)),
-        Wall(uid="W000000c03", tag="W-N", start_node="N-NE", end_node="N-NW",
-             assembly="EXT", top=ft(9), structural_role=StructuralRole.BEARING),
-        Wall(uid="W000000c04", tag="W-W", start_node="N-NW", end_node="N-SW",
-             assembly="EXT", top=ft(9)),
-    )
+    bearing = {"structural_role": StructuralRole.BEARING}
     floor = FloorSystem(
         uid="FS000000c1", tag="FS-T",
         joists=JoistSpec(member="2x8", spacing=inch(_SPACING_IN), direction="y",
@@ -102,7 +70,10 @@ def _plan(*, overhang_in: float = _OVERHANG_IN, posts=(), reinforcements=(),
         subfloor=DeckLayer(material_ref="spf", thickness=inch(0.75)),
         service="deck",
     )
-    return plan.with_elements("main", (*nodes, *walls, floor, *posts, *extras))
+    return box_plan(floor, *posts, *extras,
+                    library=box_library(materials=_MATERIALS, assemblies=(_ASSEMBLY,)),
+                    width=ft(16), depth=ft(_SPAN_FT), compass=True,
+                    each={"W-S": bearing, "W-N": bearing})
 
 
 def _context(plan: PlanModel) -> CheckContext:

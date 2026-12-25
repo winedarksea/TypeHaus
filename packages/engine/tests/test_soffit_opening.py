@@ -20,17 +20,13 @@ These tests pin the three things authoring an opening now buys:
 
 from __future__ import annotations
 
-import uuid
-
 import pytest
+from _box_plan import box_plan
 
 from typehaus.checks import run_from_model
 from typehaus.checks.registry import Tier
 from typehaus.findings import Result
-from typehaus.model import (
-    Assembly, Building, FramingSpec, Layer, LayerFunction, Library, Material, Node,
-    PlanModel, Project, Site, Soffit, SoffitOpening, Storey, Wall, degF, ft, inch, pt,
-)
+from typehaus.model import FramingSpec, PlanModel, Soffit, SoffitOpening, ft, inch, pt
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve import resolve
 from typehaus.resolve.framing.soffit import (
@@ -52,33 +48,9 @@ _FRAMING = FramingSpec(member="2x4", plate_member="2x2", spacing=inch(16))
 
 
 def _plan(openings: tuple[SoffitOpening, ...]) -> PlanModel:
-    assembly = Assembly(tag="EXT", layers=(
-        Layer(name="stud", material_ref="wood", thickness=inch(5.5),
-              function=LayerFunction.STRUCTURE, framing=FramingSpec(member="2x6")),
-    ))
-    project = Project(
-        name="SoffitOpening", project_uuid=uuid.UUID("00000000-0000-4000-8000-0000000000b3"),
-        site=Site(lat=44.9, lon=-93.2, elevation=ft(830), design_temp_heating=degF(-15),
-                  design_temp_cooling=degF(90)), building=Building(name="SoffitOpening"),
-    )
-    main = Storey(uid="STMAIN0001", tag="main", elevation=ft(0), default_ceiling_height=ft(9))
-    nodes = tuple(
-        Node(uid=f"N{i:09d}", tag=f"N-{i}", position=position)
-        for i, position in enumerate((
-            pt(ft(0), ft(0)), pt(ft(20), ft(0)), pt(ft(20), ft(14)), pt(ft(0), ft(14)),
-        ), 1)
-    )
-    walls = tuple(
-        Wall(uid=f"W{i:09d}", tag=f"W-{i}", start_node=f"N-{start}", end_node=f"N-{end}",
-             assembly="EXT", top=ft(9))
-        for i, (start, end) in enumerate(((1, 2), (2, 3), (3, 4), (4, 1)), 1)
-    )
     soffit = Soffit(uid="SF00000001", tag="SF-1", outline=_OUTLINE, drop=inch(21),
                     framing=_FRAMING, openings=openings)
-    plan = PlanModel(project=project, library=Library(
-        materials=(Material(tag="wood", name="Wood", r_per_inch=1.25),),
-        assemblies=(assembly,)), storeys=(main,))
-    return plan.with_elements("main", (*nodes, *walls, soffit))
+    return box_plan(soffit)
 
 
 def _framed(openings: tuple[SoffitOpening, ...] = ()):

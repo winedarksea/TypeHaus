@@ -21,29 +21,13 @@ vertical steel at all. The old table capped it at 7' and demanded an engineer.
 
 from __future__ import annotations
 
+from _box_plan import box_library, box_plan, box_project, box_storey
+
 from typehaus.checks.jurisdiction import JurisdictionProfile
 from typehaus.checks.registry import CheckContext, Preferences
 from typehaus.checks.structural.foundation import foundation_unbalanced_fill
 from typehaus.findings import Authority, Result
-from typehaus.model import (
-    Assembly,
-    Building,
-    FoundationWall,
-    Layer,
-    LayerFunction,
-    Library,
-    Material,
-    Node,
-    PlanModel,
-    Project,
-    Site,
-    Storey,
-    degF,
-    face,
-    ft,
-    inch,
-    pt,
-)
+from typehaus.model import Assembly, FoundationWall, Layer, LayerFunction, Material, face, ft, inch
 from typehaus.resolve import resolve
 
 _CONCRETE = Material(tag="concrete", name="Concrete", r_per_inch=0.08, perm_rating=3.2)
@@ -66,35 +50,12 @@ def _context(*, thickness_in: float = 12.0, bottom_ft: float = -9.0,
              soil_class: str | None = "GM", **wall_kwargs) -> CheckContext:
     """One 20' foundation wall from grade (0) down to ``bottom_ft``."""
     assembly = _assembly(thickness_in)
-    library = Library(materials=(_CONCRETE,), assemblies=(assembly,))
-    project = Project(name="FND", project_uuid="00000000-0000-4000-8000-0000000000f5",
-                      site=Site(lat=44.9, lon=-93.2, elevation=ft(830), grade=ft(0),
-                                design_temp_heating=degF(-15), design_temp_cooling=degF(90)),
-                      building=Building(name="FND"))
-    storey = Storey(uid="ST000000f1", tag="basement", elevation=ft(-9),
-                    default_ceiling_height=ft(9))
-    plan = PlanModel(project=project, library=library, storeys=(storey,))
-    nodes = (
-        Node(uid="N000000f01", tag="N-SW", position=pt(ft(0), ft(0))),
-        Node(uid="N000000f02", tag="N-SE", position=pt(ft(20), ft(0))),
-        Node(uid="N000000f03", tag="N-NE", position=pt(ft(20), ft(14))),
-        Node(uid="N000000f04", tag="N-NW", position=pt(ft(0), ft(14))),
-    )
-    walls = (
-        FoundationWall(uid="F000000f01", tag="W-F-S", start_node="N-SW", end_node="N-SE",
-                       assembly=assembly.tag, alignment=face("concrete-ext"),
-                       top_elevation=ft(0), bottom_elevation=ft(bottom_ft), **wall_kwargs),
-        FoundationWall(uid="F000000f02", tag="W-F-E", start_node="N-SE", end_node="N-NE",
-                       assembly=assembly.tag, alignment=face("concrete-ext"),
-                       top_elevation=ft(0), bottom_elevation=ft(bottom_ft), **wall_kwargs),
-        FoundationWall(uid="F000000f03", tag="W-F-N", start_node="N-NE", end_node="N-NW",
-                       assembly=assembly.tag, alignment=face("concrete-ext"),
-                       top_elevation=ft(0), bottom_elevation=ft(bottom_ft), **wall_kwargs),
-        FoundationWall(uid="F000000f04", tag="W-F-W", start_node="N-NW", end_node="N-SW",
-                       assembly=assembly.tag, alignment=face("concrete-ext"),
-                       top_elevation=ft(0), bottom_elevation=ft(bottom_ft), **wall_kwargs),
-    )
-    plan = plan.with_elements("basement", (*nodes, *walls))
+    plan = box_plan(
+        library=box_library(materials=(_CONCRETE,), assemblies=(assembly,)),
+        project=box_project(grade=ft(0)), storey=box_storey("basement", elevation=ft(-9)),
+        compass=True, prefix="F-", wall_type=FoundationWall, assembly=assembly.tag,
+        alignment=face("concrete-ext"), top_elevation=ft(0), bottom_elevation=ft(bottom_ft),
+        **wall_kwargs)
     model, findings = resolve(plan)
     assert not [f for f in findings if f.severity.value == "error"], findings
     return CheckContext(plan=plan, model=model, preferences=Preferences(),

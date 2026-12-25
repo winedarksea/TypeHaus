@@ -1,6 +1,8 @@
 """Small room fixture for electrical wall-spacing regressions."""
 
-from typehaus.model import Library, PlanModel, Storey, pt
+from _box_plan import box_shell, box_storey
+
+from typehaus.model import Library, PlanModel, pt
 
 
 def room_plan(project, devices=()):
@@ -11,10 +13,8 @@ def room_plan(project, devices=()):
         Layer,
         LayerFunction,
         Material,
-        Node,
         Occupancy,
         Room,
-        Wall,
         ft,
         inch,
     )
@@ -28,15 +28,8 @@ def room_plan(project, devices=()):
             default_lining=(Layer(name="gwb", material_ref="gwb", thickness=inch(0.625),
                                   function=LayerFunction.FINISH),)),),
     )
-    storey = Storey(uid="ST00000001", tag="s1", elevation=ft(0), default_ceiling_height=ft(9))
-    nodes = [Node(uid=f"N{i:09d}", tag=f"N-{i}", position=p) for i, p in enumerate(
-        [pt(ft(0), ft(0)), pt(ft(20), ft(0)), pt(ft(20), ft(14)), pt(ft(0), ft(14))], 1)]
-    walls = [Wall(uid=f"W{i:09d}", tag=f"W-{i}", start_node=f"N-{a}", end_node=f"N-{b}",
-                  assembly="EXT", top=ft(9))
-             for i, (a, b) in enumerate([(1, 2), (2, 3), (3, 4), (4, 1)], 1)]
+    nodes, walls = box_shell(depth=ft(14))
     room = Room(uid="RM00000001", tag="RM-1", seed=pt(ft(10), ft(7)),
                 occupancy=Occupancy.LIVING)
-    return (PlanModel(project=project, library=lib, storeys=(storey,))
+    return (PlanModel(project=project, library=lib, storeys=(box_storey("s1"),))
             .with_elements("s1", [*nodes, *walls, room, *devices]))
-
-

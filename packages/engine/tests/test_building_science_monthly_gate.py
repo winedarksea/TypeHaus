@@ -11,7 +11,7 @@ from __future__ import annotations
 import dataclasses
 
 import pytest
-
+from _box_plan import box_library, box_project, box_shell, box_storey
 from _helpers import check_context
 
 from typehaus.checks.building_science.condensation import (
@@ -30,22 +30,15 @@ from typehaus.energy import estimate_block_load
 from typehaus.findings import Result
 from typehaus.model import (
     Assembly,
-    Building,
     CavityFill,
     Layer,
     LayerFunction,
     Library,
     Material,
     MonthlyNormal,
-    Node,
     Occupancy,
     PlanModel,
-    Project,
     Room,
-    Site,
-    Storey,
-    Wall,
-    degF,
     ft,
     inch,
     pt,
@@ -134,40 +127,21 @@ def _plan(*, monthly_normals=(), soil_temp_f=None, second_storey_conditioned=Non
         Layer(name="siding", material_ref="ply", thickness=inch(0.5),
               function=LayerFunction.CLADDING),
     )
-    library = Library(materials=(_GYPSUM, _STUD, _WOOL, _PLYWOOD, _EPS),
-                      assemblies=(assembly,))
-    project = Project(name="BS", project_uuid="00000000-0000-4000-8000-0000000000b5",
-                      site=Site(lat=44.9, lon=-93.2, elevation=ft(830),
-                                design_temp_heating=degF(-15), design_temp_cooling=degF(90),
-                                monthly_normals=monthly_normals, soil_temp_f=soil_temp_f,
-                                ground_surface_amplitude_f=ground_surface_amplitude_f,
-                                grade=grade),
-                      building=Building(name="BS"))
-    storeys = [Storey(uid="ST000000b1", tag="s1", elevation=ft(0),
-                      default_ceiling_height=ft(9))]
-    plan = PlanModel(project=project, library=library, storeys=tuple(storeys))
+    library = box_library(materials=(_GYPSUM, _STUD, _WOOL, _PLYWOOD, _EPS),
+                          assemblies=(assembly,))
+    project = box_project(monthly_normals=monthly_normals, soil_temp_f=soil_temp_f,
+                          ground_surface_amplitude_f=ground_surface_amplitude_f, grade=grade)
+    plan = PlanModel(project=project, library=library, storeys=(box_storey("s1"),))
 
     def _shell(storey_tag: str, index: int, origin_ft: float, room: Room) -> tuple:
-        nodes = tuple(
-            Node(uid=f"N{index}{i:08d}", tag=f"N-{storey_tag}-{i}", position=position)
-            for i, position in enumerate((
-                pt(ft(origin_ft), ft(0)), pt(ft(origin_ft + 20), ft(0)),
-                pt(ft(origin_ft + 20), ft(14)), pt(ft(origin_ft), ft(14)),
-            ), 1))
-        walls = tuple(
-            Wall(uid=f"W{index}{i:08d}", tag=f"W-{storey_tag}-{i}",
-                 start_node=f"N-{storey_tag}-{start}", end_node=f"N-{storey_tag}-{end}",
-                 assembly="EXT", top=ft(9))
-            for i, (start, end) in enumerate(((1, 2), (2, 3), (3, 4), (4, 1)), 1))
+        nodes, walls = box_shell(x=ft(origin_ft), key=str(index), prefix=f"{storey_tag}-")
         return (*nodes, *walls, room)
 
     plan = plan.with_elements("s1", _shell("s1", 1, 0.0, Room(
         uid="RM000000b1", tag="RM-1", seed=pt(ft(10), ft(7)), occupancy=Occupancy.LIVING)))
     if second_storey_conditioned is not None:
-        storey2 = Storey(uid="ST000000b2", tag="s2", elevation=ft(0),
-                         default_ceiling_height=ft(9))
         plan = PlanModel(project=project, library=library,
-                         storeys=(*plan.storeys, storey2),
+                         storeys=(*plan.storeys, box_storey("s2")),
                          elements=plan.elements)
         plan = plan.with_elements("s2", _shell("s2", 2, 40.0, Room(
             uid="RM000000b2", tag="RM-2", seed=pt(ft(50), ft(7)),

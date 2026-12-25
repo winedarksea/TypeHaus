@@ -7,33 +7,13 @@ principles so the arithmetic can be read without the whole house in the way.
 
 from __future__ import annotations
 
-import uuid
-
 import pytest
+from _box_plan import box_plan
 
 from typehaus.checks import run_from_model
 from typehaus.checks.registry import Tier
 from typehaus.findings import Result
-from typehaus.model import (
-    Assembly,
-    Building,
-    FramingSpec,
-    Layer,
-    LayerFunction,
-    Library,
-    Material,
-    Node,
-    PlanModel,
-    Project,
-    Site,
-    Soffit,
-    Storey,
-    Wall,
-    degF,
-    ft,
-    inch,
-    pt,
-)
+from typehaus.model import FramingSpec, PlanModel, Soffit, ft, inch, pt
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve import resolve
 from typehaus.resolve.framing.soffit import soffit_clear_section
@@ -54,33 +34,8 @@ _OUTLINE = (pt(ft(4), ft(1)), pt(inch(48 + 77), ft(1)),
 
 
 def _plan(framing: FramingSpec) -> PlanModel:
-    assembly = Assembly(tag="EXT", layers=(
-        Layer(name="stud", material_ref="wood", thickness=inch(5.5),
-              function=LayerFunction.STRUCTURE, framing=FramingSpec(member="2x6")),
-    ))
-    project = Project(
-        name="SoffitSpan", project_uuid=uuid.UUID("00000000-0000-4000-8000-0000000000b2"),
-        site=Site(lat=44.9, lon=-93.2, elevation=ft(830), design_temp_heating=degF(-15),
-                  design_temp_cooling=degF(90)), building=Building(name="SoffitSpan"),
-    )
-    main = Storey(uid="STMAIN0001", tag="main", elevation=ft(0), default_ceiling_height=ft(9))
-    nodes = tuple(
-        Node(uid=f"N{i:09d}", tag=f"N-{i}", position=position)
-        for i, position in enumerate((
-            pt(ft(0), ft(0)), pt(ft(20), ft(0)), pt(ft(20), ft(14)), pt(ft(0), ft(14)),
-        ), 1)
-    )
-    walls = tuple(
-        Wall(uid=f"W{i:09d}", tag=f"W-{i}", start_node=f"N-{start}", end_node=f"N-{end}",
-             assembly="EXT", top=ft(9))
-        for i, (start, end) in enumerate(((1, 2), (2, 3), (3, 4), (4, 1)), 1)
-    )
-    soffit = Soffit(uid="SF00000001", tag="SF-1", outline=_OUTLINE, drop=inch(21),
-                    framing=framing)
-    plan = PlanModel(project=project, library=Library(
-        materials=(Material(tag="wood", name="Wood", r_per_inch=1.25),), assemblies=(assembly,)),
-                     storeys=(main,))
-    return plan.with_elements("main", (*nodes, *walls, soffit))
+    return box_plan(Soffit(uid="SF00000001", tag="SF-1", outline=_OUTLINE, drop=inch(21),
+                           framing=framing))
 
 
 def _graded(framing: FramingSpec):
