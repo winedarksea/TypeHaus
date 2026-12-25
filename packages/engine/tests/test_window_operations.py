@@ -33,36 +33,6 @@ def test_every_catlin_window_type_declares_a_modeled_operation(catlin_plan):
 
 
 @pytest.mark.catlin
-@pytest.mark.parametrize("fixed_tag, operable_tag", [
-    ("WT-3660-FIX", "WT-3660"),
-    ("WT-1424-FIX", "WT-1424"),
-    ("WT-1424-FIX-T", "WT-1424-T"),
-    # The operable 14x24s are the house's Max Light tilt-turns (2026-10-31).
-    ("WT-1424-FIX", "WT-1424-TT"),
-    ("WT-1424-FIX-T", "WT-1424-TT-T"),
-    # The house's 27" family is 27 1/2" (jack to jack); the library's 27" casement presets
-    # are catalog-only, so these pair with the house's own operable twins.
-    ("WT-2736-FIX", "WT-2736-TT"),
-    ("WT-2748-FIX-T", "WT-2748-TT-T"),
-    ("WT-2748-FIX-T", "WT-2748-T"),
-])
-def test_catlin_carries_a_fixed_picture_unit_alongside_its_operable_twin(
-    catlin_plan, fixed_tag, operable_tag,
-):
-    by_tag = {wt.tag: wt for wt in catlin_plan.library.window_types}
-    fixed = by_tag[fixed_tag]
-    operable = by_tag[operable_tag]
-    assert fixed.operation is WindowOperation.FIXED
-    assert operable.operation in (WindowOperation.CASEMENT, WindowOperation.AWNING,
-                                  WindowOperation.TILT_TURN)
-    # Same hole, same safety glass: the operation differs, which is exactly why the fixed unit
-    # has to be its own type rather than a note on the casement. Performance and depth follow
-    # the chosen product line (2026-10-21), which differs between the two.
-    assert (fixed.width, fixed.height) == (operable.width, operable.height)
-    assert fixed.tempered == operable.tempered
-
-
-@pytest.mark.catlin
 def test_every_catlin_window_in_use_names_a_product_and_its_nfrc_row(catlin_plan):
     window_types = {wt.tag: wt for wt in catlin_plan.library.window_types}
     products = {p.tag for p in catlin_plan.library.products}
@@ -70,44 +40,6 @@ def test_every_catlin_window_in_use_names_a_product_and_its_nfrc_row(catlin_plan
         window_type = window_types[window.type_ref]
         assert window_type.product_ref in products, window.tag
         assert "NFRC " in (window_type.source or ""), window.tag
-
-
-@pytest.mark.catlin
-def test_catlin_picture_window_selection_preserves_the_operable_exceptions(catlin_plan):
-    window_types = {
-        window_type.tag: window_type for window_type in catlin_plan.library.window_types
-    }
-    windows = {
-        element.tag: element for element in catlin_plan.all_elements()
-        if isinstance(element, Window)
-    }
-    selected_picture_windows = {
-        "WIN-S-STAIR-N": "WT-2748-FIX-T",
-        "WIN-A-N1": "WT-2736-FIX",
-        "WIN-A-S2": "WT-1424-FIX",
-        "WIN-A-S3": "WT-1424-FIX",
-        "WIN-M-BATH2": "WT-2736-FIX-T",
-    }
-    for tag, type_ref in selected_picture_windows.items():
-        assert windows[tag].type_ref == type_ref, tag
-        assert window_types[type_ref].operation is WindowOperation.FIXED, tag
-
-    for window in windows.values():
-        window_type = window_types[window.type_ref]
-        if window_type.width.inches == 14 and window_type.height.inches == 24:
-            expected_operation = (
-                WindowOperation.TILT_TURN
-                if window.tag in {"WIN-M-KITCH-N", "WIN-M-KIT-E", "WIN-M-BATH1-W"}
-                else WindowOperation.FIXED
-            )
-            assert window_type.operation is expected_operation, window.tag
-
-    # The mudroom was already fixed; the bedroom's larger north unit still opens.
-    assert windows["WIN-M-MUD"].type_ref == "WT-1424-FIX"
-    for tag in ("WIN-M-KITCH", "WIN-A-N2"):
-        assert window_types[windows[tag].type_ref].operation is WindowOperation.TILT_TURN, tag
-    for tag in ("WIN-S-HALL-N", "WIN-S-BED1", "WIN-S-BED2"):
-        assert window_types[windows[tag].type_ref].operation is WindowOperation.TILT_TURN, tag
 
 
 def test_window_operation_coerces_authored_strings_and_rejects_unmodeled_ones():

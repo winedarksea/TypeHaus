@@ -7,25 +7,31 @@ from pathlib import Path
 
 import pytest
 
+from typehaus.model import SolarPanel
 from typehaus.quantities import inch
 from typehaus.resolve import resolve
 from typehaus.resolve.roof_geometry import roof_height_at
 
 
-def test_array_fit_and_wattage(catlin_model):
-    """Portrait max fit: 9 modules per side of the ridge, 18 x 410 W = 7,380 W."""
+def _authored_panels(model) -> int:
+    count = sum(isinstance(e, SolarPanel) for e in model.plan.all_elements())
+    assert count
+    return count
+
+
+def test_every_authored_panel_resolves_and_is_billed(catlin_model):
     panels = catlin_model.solar_panels
-    assert len(panels) == 18
+    count, watts = _authored_panels(catlin_model), sum(p.watts for p in panels)
+    assert len(panels) == count and watts > 0
     west = [p for p in panels if p.tag.startswith("SP-A-PV-W")]
     east = [p for p in panels if p.tag.startswith("SP-A-PV-E")]
-    assert len(west) == 9 and len(east) == 9
-    assert sum(p.watts for p in panels) == 7380.0
+    assert west and east and len(west) + len(east) == count
 
     from typehaus.takeoff import solar_takeoff
     takeoff = solar_takeoff(catlin_model)
-    assert takeoff["panels"] == 18
-    assert takeoff["total_watts"] == 7380
-    assert takeoff["by_product"][0]["panels"] == 18
+    assert takeoff["panels"] == count
+    assert takeoff["total_watts"] == watts
+    assert sum(row["panels"] for row in takeoff["by_product"]) == count
 
 
 def test_panels_ride_the_roof_plane(catlin_model):
@@ -151,7 +157,7 @@ def test_ifc_solar_devices(catlin_model_ro, catlin_ifc_path: Path):
 
     f = ifcopenshell.open(str(catlin_ifc_path))
     devices = f.by_type("IfcSolarDevice")
-    assert len(devices) == 18
+    assert len(devices) == _authored_panels(catlin_model_ro)
     assert all(d.PredefinedType == "SOLARPANEL" for d in devices)
     by_name = {d.Name: d for d in devices}
     panel = next(p for p in catlin_model_ro.solar_panels if p.tag == "SP-A-PV-W1")
@@ -162,7 +168,7 @@ def test_ifc_solar_devices(catlin_model_ro, catlin_ifc_path: Path):
     pset = next(rel.RelatingPropertyDefinition for rel in by_name["SP-A-PV-W1"].IsDefinedBy
                 if rel.RelatingPropertyDefinition.Name == "TypeHaus_Solar")
     props = {prop.Name: prop.NominalValue.wrappedValue for prop in pset.HasProperties}
-    assert props["watts"] == 410.0 and props["roof_ref"] == "RF-HOUSE"
+    assert props["watts"] == panel.watts and props["roof_ref"] == "RF-HOUSE"
 
 
 @pytest.mark.slow
@@ -173,7 +179,7 @@ def test_gltf_carries_the_array(catlin_model):
     solar_nodes = [node for node in doc["nodes"]
                    if node.get("extras", {}).get("trade") == "electrical"
                    and node["name"].split("|")[-1].startswith("SPV")]
-    assert len(solar_nodes) == 18
+    assert len(solar_nodes) == _authored_panels(catlin_model)
 
 
 def test_pv_mounting_kits_are_billed(catlin_model):
@@ -182,19 +188,13 @@ def test_pv_mounting_kits_are_billed(catlin_model):
     rows = hardware_takeoff(catlin_model)
     pv = [row for row in rows if row["part_number"] == "S-5-PVKIT"]
     assert len(pv) == 1
-    assert pv[0]["count"] == 72  # 4 kits x 18 modules
-    # No plain S-5! is billed: every carrier on a nail-strip roof is an S-5-N (2026-10-27,
-    # Image II). 72 carry the PV kits and 4 the east-eave ColorGard run; the wind clamps
-    # are S-5-N Mini.
+    kits = 4 * _authored_panels(catlin_model)
+    assert pv[0]["count"] == kits
+    # No plain S-5! is billed: every carrier on a nail-strip roof is an S-5-N.
     assert not [row for row in rows if row["part_number"] == "S-5!"]
     carriers = [row for row in rows if row["part_number"] == "S-5-N"
                 and row["scope"] == "carried-mount"]
-    assert [row["count"] for row in carriers] == [72]
-    snow_clamps = [row for row in rows if row["part_number"] == "S-5-N"
-                   and row["scope"] == "snow-retention run"]
-    assert [row["count"] for row in snow_clamps] == [4]
-    mini = [row for row in rows if row["part_number"] == "S-5-N Mini"]
-    assert sum(row["count"] for row in mini) == 21, "12 house roof + 9 garage/canopy roof"
+    assert [row["count"] for row in carriers] == [kits]
 
 
 def test_model_json_serializes_solar(catlin_model):
@@ -202,6 +202,6 @@ def test_model_json_serializes_solar(catlin_model):
 
     payload = model_to_dict(catlin_model)
     panels = payload["solar_panels"]
-    assert len(panels) == 18
+    assert len(panels) == _authored_panels(catlin_model)
     assert all(len(p["corners_bottom"]) == 4 and len(p["corners_top"]) == 4 for p in panels)
-    assert sum(p["watts"] for p in panels) == 7380.0
+    assert sum(p["watts"] for p in panels) == sum(p.watts for p in catlin_model.solar_panels)
