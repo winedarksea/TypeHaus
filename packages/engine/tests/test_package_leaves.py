@@ -71,7 +71,7 @@ _ALLOWED: dict[str, set[str]] = {
     # stopped existing in three hand-synchronised copies.
     "analytical": {"model", "resolve", "quantities", "engineering", "wind", "wind_tables",
                    "loads", "findings", "analytical"},
-    "routing": {"model", "resolve", "quantities", "routing"},
+    "routing": {"model", "resolve", "quantities", "vec", "routing"},
     # ``veneer_ties`` (2026-11-04) is the same class: IRC Table R703.8.4(1) and the wythe's
     # measured reach, read by ``structural.veneer_cavity_width`` and the ``veneer_anchor`` keys.
     "engineering": {"model", "resolve", "quantities", "wind", "wind_tables", "veneer_ties",

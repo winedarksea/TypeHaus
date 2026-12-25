@@ -32,6 +32,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from typehaus.resolve.geometry_ir import Ring3, Vec2, Vec3
+from typehaus.vec import ZERO3, cross3, direction3, dot3, length3, sub3
 
 if TYPE_CHECKING:  # the IR carries the sweep, so the reference stays type-only
     from typehaus.resolve.model import SolidSweep
@@ -87,29 +88,8 @@ def angle_profile(leg_u: float, leg_v: float, thickness: float) -> tuple[Vec2, .
             (-hu + thickness, -hv + thickness), (-hu + thickness, hv), (-hu, hv))
 
 
-def _sub3(a: Vec3, b: Vec3) -> Vec3:
-    return (a[0] - b[0], a[1] - b[1], a[2] - b[2])
-
-
-def _dot3(a: Vec3, b: Vec3) -> float:
-    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
-
-
-def _cross3(a: Vec3, b: Vec3) -> Vec3:
-    return (a[1] * b[2] - a[2] * b[1],
-            a[2] * b[0] - a[0] * b[2],
-            a[0] * b[1] - a[1] * b[0])
-
-
-def _norm3(a: Vec3) -> float:
-    return math.sqrt(_dot3(a, a))
-
-
 def _unit3(a: Vec3) -> Vec3:
-    n = _norm3(a)
-    if n < 1e-15:
-        return (0.0, 0.0, 0.0)
-    return (a[0] / n, a[1] / n, a[2] / n)
+    return direction3(a, 1e-15) or ZERO3
 
 
 def clean_path(path: tuple[Vec3, ...] | list[Vec3]) -> tuple[Vec3, ...]:
@@ -117,7 +97,7 @@ def clean_path(path: tuple[Vec3, ...] | list[Vec3]) -> tuple[Vec3, ...]:
     out: list[Vec3] = []
     for point in path:
         point = (float(point[0]), float(point[1]), float(point[2]))
-        if out and _norm3(_sub3(point, out[-1])) <= _EPS_M:
+        if out and length3(sub3(point, out[-1])) <= _EPS_M:
             continue
         out.append(point)
     return tuple(out)
@@ -126,18 +106,18 @@ def clean_path(path: tuple[Vec3, ...] | list[Vec3]) -> tuple[Vec3, ...]:
 def leg_frame(direction: Vec3, vertical_up: Vec3 | None = None) -> tuple[Vec3, Vec3]:
     """``(right, up)`` for a leg running along ``direction`` — see the module docstring."""
     d = _unit3(direction)
-    up = _sub3((0.0, 0.0, 1.0), (d[0] * d[2], d[1] * d[2], d[2] * d[2]))
-    if _norm3(up) < 1e-9:  # a vertical leg: world +Z has no perpendicular component
+    up = sub3((0.0, 0.0, 1.0), (d[0] * d[2], d[1] * d[2], d[2] * d[2]))
+    if length3(up) < 1e-9:  # a vertical leg: world +Z has no perpendicular component
         up = (0.0, 0.0, 0.0)
         if vertical_up is not None:
-            k = _dot3(vertical_up, d)
-            up = _sub3(vertical_up, (d[0] * k, d[1] * k, d[2] * k))
+            k = dot3(vertical_up, d)
+            up = sub3(vertical_up, (d[0] * k, d[1] * k, d[2] * k))
             if d[2] < 0.0:
                 up = (-up[0], -up[1], -up[2])
-        if _norm3(up) < 1e-9:  # no carried up, or one parallel to the leg
-            up = _sub3((0.0, 1.0, 0.0), (d[0] * d[1], d[1] * d[1], d[2] * d[1]))
+        if length3(up) < 1e-9:  # no carried up, or one parallel to the leg
+            up = sub3((0.0, 1.0, 0.0), (d[0] * d[1], d[1] * d[1], d[2] * d[1]))
     up = _unit3(up)
-    return _cross3(up, d), up
+    return cross3(up, d), up
 
 
 def carried_up(path: tuple[Vec3, ...] | list[Vec3]) -> Vec3 | None:
@@ -149,7 +129,7 @@ def carried_up(path: tuple[Vec3, ...] | list[Vec3]) -> Vec3 | None:
     vector serves every riser of a run only while their neighbours share ``h``.
     """
     pts = clean_path(path)
-    dirs = [_unit3(_sub3(pts[i + 1], pts[i])) for i in range(len(pts) - 1)]
+    dirs = [_unit3(sub3(pts[i + 1], pts[i])) for i in range(len(pts) - 1)]
     vertical = [math.hypot(d[0], d[1]) < 1e-9 for d in dirs]
     for i, is_vertical in enumerate(vertical):
         if not is_vertical:
@@ -173,13 +153,13 @@ def _ring_at(vertex: Vec3, direction: Vec3, right: Vec3, up: Vec3,
     vertex slide their own ring onto the *same* plane from frames that share world +Z, the
     two rings land on the same points and the tube closes.
     """
-    denominator = _dot3(direction, plane_normal)
+    denominator = dot3(direction, plane_normal)
     points: list[Vec3] = []
     for u, v in profile:
         offset = (right[0] * u + up[0] * v,
                   right[1] * u + up[1] * v,
                   right[2] * u + up[2] * v)
-        t = 0.0 if abs(denominator) < 1e-9 else -_dot3(offset, plane_normal) / denominator
+        t = 0.0 if abs(denominator) < 1e-9 else -dot3(offset, plane_normal) / denominator
         points.append((vertex[0] + offset[0] + direction[0] * t,
                        vertex[1] + offset[1] + direction[1] * t,
                        vertex[2] + offset[2] + direction[2] * t))
@@ -236,14 +216,14 @@ def sweep_legs(sweep: SolidSweep) -> list[tuple[Ring3, Ring3]]:
     profile = tuple(sweep.profile)
     if len(path) < 2 or len(profile) < 3:
         return []
-    dirs = [_unit3(_sub3(path[i + 1], path[i])) for i in range(len(path) - 1)]
+    dirs = [_unit3(sub3(path[i + 1], path[i])) for i in range(len(path) - 1)]
     vertical_up = getattr(sweep, "vertical_up", None)
     frames = [leg_frame(d, vertical_up) for d in dirs]
     normals: list[Vec3] = [dirs[0]]
     cos_limit = math.cos(math.radians(MAX_MITER_DEG))
     for i in range(1, len(dirs)):
         previous, current = dirs[i - 1], dirs[i]
-        if _dot3(previous, current) >= cos_limit:
+        if dot3(previous, current) >= cos_limit:
             normals.append(_unit3((previous[0] + current[0], previous[1] + current[1],
                                    previous[2] + current[2])))
         else:
@@ -252,8 +232,8 @@ def sweep_legs(sweep: SolidSweep) -> list[tuple[Ring3, Ring3]]:
     legs: list[tuple[Ring3, Ring3]] = []
     for i, direction in enumerate(dirs):
         right, up = frames[i]
-        start_normal = normals[i] if _norm3(normals[i]) > 1e-9 else direction
-        end_normal = normals[i + 1] if _norm3(normals[i + 1]) > 1e-9 else direction
+        start_normal = normals[i] if length3(normals[i]) > 1e-9 else direction
+        end_normal = normals[i + 1] if length3(normals[i + 1]) > 1e-9 else direction
         legs.append((_ring_at(path[i], direction, right, up, profile, start_normal),
                      _ring_at(path[i + 1], direction, right, up, profile, end_normal)))
     return legs
@@ -291,8 +271,8 @@ def sweep_leg_axes(sweep: SolidSweep) -> list[tuple[Vec3, Vec3, Vec3, float]]:
     path = clean_path(sweep.path)
     out: list[tuple[Vec3, Vec3, Vec3, float]] = []
     for i in range(len(path) - 1):
-        delta = _sub3(path[i + 1], path[i])
-        run = _norm3(delta)
+        delta = sub3(path[i + 1], path[i])
+        run = length3(delta)
         if run < _EPS_M:
             continue
         direction = _unit3(delta)
@@ -304,7 +284,7 @@ def sweep_leg_axes(sweep: SolidSweep) -> list[tuple[Vec3, Vec3, Vec3, float]]:
 def sweep_length_m(sweep: SolidSweep) -> float:
     """Developed 3D length of the run — what a rail or a pipe is actually billed by."""
     path = clean_path(sweep.path)
-    return sum(_norm3(_sub3(path[i + 1], path[i])) for i in range(len(path) - 1))
+    return sum(length3(sub3(path[i + 1], path[i])) for i in range(len(path) - 1))
 
 
 def sweep_z_extent(sweep: SolidSweep) -> tuple[float, float]:
@@ -412,9 +392,9 @@ def path_turns(points: tuple[Vec3, ...] | list[Vec3]) -> list[Turn]:
     path = clean_path(points)
     turns: list[Turn] = []
     for i in range(1, len(path) - 1):
-        before = _unit3(_sub3(path[i], path[i - 1]))
-        after = _unit3(_sub3(path[i + 1], path[i]))
-        angle = math.degrees(math.acos(max(-1.0, min(1.0, _dot3(before, after)))))
+        before = _unit3(sub3(path[i], path[i - 1]))
+        after = _unit3(sub3(path[i + 1], path[i]))
+        angle = math.degrees(math.acos(max(-1.0, min(1.0, dot3(before, after)))))
         pa = math.hypot(before[0], before[1])
         pb = math.hypot(after[0], after[1])
         if pa < 1e-9 or pb < 1e-9:

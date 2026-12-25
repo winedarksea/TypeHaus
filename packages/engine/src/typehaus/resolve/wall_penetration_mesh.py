@@ -23,6 +23,7 @@ from typehaus.quantities import M_PER_IN
 from typehaus.resolve.connector_geometry.mesh import combine_meshes
 from typehaus.resolve.duct_mesh import prism
 from typehaus.resolve.geometry_ir import GMesh
+from typehaus.vec import ZERO3, cross3, direction3, dot3
 
 Vec3 = tuple[float, float, float]
 _FACETS = 20
@@ -171,8 +172,8 @@ def cover_mesh(points: list[Vec3], size: float) -> GMesh | None:
     parts = []
     for k, (a, b, d, length) in enumerate(legs):
         u = (0.0, 0.0, 1.0) if abs(d[2]) < 0.9 else (1.0, 0.0, 0.0)
-        u = _unit(_cross(_cross(d, u), d))
-        v = _cross(d, u)
+        u = direction3(cross3(cross3(d, u), d)) or ZERO3
+        v = cross3(d, u)
         ring = [tuple(u[i] * z + v[i] * s for i in range(3))
                 for s, z in _eased(-half, half, -half, half, size * 0.18)]
         before = legs[k - 1][2] if k else d
@@ -185,27 +186,14 @@ def cover_mesh(points: list[Vec3], size: float) -> GMesh | None:
 def _mitred(end: Vec3, ring: list[Vec3], d: Vec3, other: Vec3, length: float) -> list[Vec3]:
     """``ring`` at ``end``, each corner slid along ``d`` onto the plane halving the bend."""
     plane = tuple(d[i] + other[i] for i in range(3))
-    along = _dot(d, plane)
+    along = dot3(d, plane)
     out = []
     for offset in ring:
         # A near-reversal has no mitre; a leg gives up at most half its length to one.
-        slide = -_dot(offset, plane) / along if along > 0.1 else 0.0
+        slide = -dot3(offset, plane) / along if along > 0.1 else 0.0
         slide = max(-length / 2, min(length / 2, slide))
         out.append(tuple(end[i] + offset[i] + d[i] * slide for i in range(3)))
     return out
-
-
-def _dot(a: Vec3, b: Vec3) -> float:
-    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
-
-
-def _cross(a: Vec3, b: Vec3) -> Vec3:
-    return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
-
-
-def _unit(a: Vec3) -> Vec3:
-    m = math.sqrt(sum(v * v for v in a)) or 1.0
-    return tuple(v / m for v in a)
 
 
 def strap_mesh(frame: Frame, s: float, n_centre: float, z: float, radius: float,

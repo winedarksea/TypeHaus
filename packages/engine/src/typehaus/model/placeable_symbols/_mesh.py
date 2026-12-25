@@ -2,24 +2,11 @@
 
 from __future__ import annotations
 
-import math
-
 import numpy as np
 
 from typehaus.model.placeable_symbols._frame import Part, PartMesh
 
 Point3D = tuple[float, float, float]
-
-
-def _unit(vector: Point3D) -> Point3D:
-    magnitude = math.sqrt(sum(value * value for value in vector))
-    return tuple(value / magnitude for value in vector)
-
-
-def _cross(first: Point3D, second: Point3D) -> Point3D:
-    return (first[1] * second[2] - first[2] * second[1],
-            first[2] * second[0] - first[0] * second[2],
-            first[0] * second[1] - first[1] * second[0])
 
 
 def outward(positions, triangles) -> list[tuple[int, int, int]]:

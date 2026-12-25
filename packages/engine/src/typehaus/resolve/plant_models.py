@@ -20,6 +20,8 @@ import math
 import random
 from dataclasses import dataclass, field
 
+from typehaus.vec import cross3, unit3
+
 Vec3 = tuple[float, float, float]
 
 VARIANTS = 3
@@ -211,21 +213,17 @@ def _frame(axis: Vec3) -> tuple[Vec3, Vec3]:
     length = math.sqrt(sum(c * c for c in axis)) or 1.0
     a = (axis[0] / length, axis[1] / length, axis[2] / length)
     helper = (0.0, 0.0, 1.0) if abs(a[2]) < 0.9 else (1.0, 0.0, 0.0)
-    u = _cross(helper, a)
+    u = cross3(helper, a)
     lu = math.sqrt(sum(c * c for c in u))
     u = (u[0] / lu, u[1] / lu, u[2] / lu)
-    return u, _cross(a, u)
-
-
-def _cross(a: Vec3, b: Vec3) -> Vec3:
-    return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+    return u, cross3(a, u)
 
 
 def icosphere(subdivisions: int) -> tuple[list[Vec3], list[tuple[int, int, int]]]:
     t = (1.0 + math.sqrt(5.0)) / 2.0
     raw = [(-1, t, 0), (1, t, 0), (-1, -t, 0), (1, -t, 0), (0, -1, t), (0, 1, t),
            (0, -1, -t), (0, 1, -t), (t, 0, -1), (t, 0, 1), (-t, 0, -1), (-t, 0, 1)]
-    points = [_unit(p) for p in raw]
+    points = [unit3(p) for p in raw]
     tris = [(0, 11, 5), (0, 5, 1), (0, 1, 7), (0, 7, 10), (0, 10, 11), (1, 5, 9), (5, 11, 4),
             (11, 10, 2), (10, 7, 6), (7, 1, 8), (3, 9, 4), (3, 4, 2), (3, 2, 6), (3, 6, 8),
             (3, 8, 9), (4, 9, 5), (2, 4, 11), (6, 2, 10), (8, 6, 7), (9, 8, 1)]
@@ -236,7 +234,7 @@ def icosphere(subdivisions: int) -> tuple[list[Vec3], list[tuple[int, int, int]]
             key = (min(i, j), max(i, j))
             if key not in cache:
                 a, b = points[i], points[j]
-                points.append(_unit(((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2)))
+                points.append(unit3(((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2)))
                 cache[key] = len(points) - 1
             return cache[key]
 
@@ -244,11 +242,6 @@ def icosphere(subdivisions: int) -> tuple[list[Vec3], list[tuple[int, int, int]]
                 for t in ((a, mid(a, b), mid(c, a)), (b, mid(b, c), mid(a, b)),
                           (c, mid(c, a), mid(b, c)), (mid(a, b), mid(b, c), mid(c, a)))]
     return points, tris
-
-
-def _unit(p) -> Vec3:
-    length = math.sqrt(sum(c * c for c in p))
-    return (p[0] / length, p[1] / length, p[2] / length)
 
 
 # --- the catalog's colours --------------------------------------------------------------------

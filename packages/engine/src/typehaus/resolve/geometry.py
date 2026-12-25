@@ -19,6 +19,14 @@ def scale(a: Vec, k: float) -> Vec:
     return (a[0] * k, a[1] * k)
 
 
+def dot(a: Vec, b: Vec) -> float:
+    return a[0] * b[0] + a[1] * b[1]
+
+
+def cross(a: Vec, b: Vec) -> float:
+    return a[0] * b[1] - a[1] * b[0]
+
+
 def length(a: Vec) -> float:
     return math.hypot(a[0], a[1])
 

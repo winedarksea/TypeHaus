@@ -32,6 +32,7 @@ from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.geometry_ir import GMesh
 from typehaus.resolve.geometry_members import member_box
 from typehaus.resolve.model import ResolvedSolid
+from typehaus.vec import cross3
 
 Point = tuple[float, float]
 Vec3 = tuple[float, float, float]
@@ -312,7 +313,7 @@ def ceiling_fit(support: BoxSupport, members: list[Any], host: str, origin: Vec3
         fault = _range_fault(support, span, f"{furring.name} strips")
         along = _in_plane((1.0, 0.0, 0.0), axis)
         mesh = None if fault else spanning_bar(
-            _at(origin, (up, support.offset.meters)), along, _cross(up, along), up,
+            _at(origin, (up, support.offset.meters)), along, cross3(up, along), up,
             -clear / 2, clear / 2, w, t, support.profile)
         return SupportFit(kind, product, on, span, fault=fault, mesh=mesh)
     if kind == "member_under":
@@ -321,7 +322,7 @@ def ceiling_fit(support: BoxSupport, members: list[Any], host: str, origin: Vec3
         if under is None:
             return SupportFit(kind, product, fault=f"no member of {host} over the box")
         m = _in_plane(_member_dir(members, under), axis)
-        across = _cross(m, up)
+        across = cross3(m, up)
         length = support.length.meters if support.length else width
         mesh = block(_at(origin, (axis, t / 2)), (m, across, up), (length / 2, w / 2, t / 2))
         return SupportFit(kind, product, (f"{host}/{under}",), mesh=mesh)
@@ -477,7 +478,3 @@ def _in_plane(v: Vec3, axis: Vec3) -> Vec3:
 
 def _at(origin: Vec3, *terms: tuple[Vec3, float]) -> Vec3:
     return tuple(origin[i] + sum(v[i] * k for v, k in terms) for i in range(3))
-
-
-def _cross(a: Vec3, b: Vec3) -> Vec3:
-    return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])

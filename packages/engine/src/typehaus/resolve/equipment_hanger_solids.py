@@ -3,7 +3,6 @@
 
 from __future__ import annotations
 
-import math
 from typing import Any
 
 from typehaus.resolve.duct_part_solids import ROD_DIAMETER_M, Section, _box, _solid, loft
@@ -12,6 +11,7 @@ from typehaus.resolve.equipment_hangers import (
     STRUT_SECTION_M,
     ResolvedEquipmentHanger,
 )
+from typehaus.resolve.geometry import unit
 
 CATEGORY = "equipment_hanger"
 _UP = (0.0, 0.0, 1.0)
@@ -35,7 +35,7 @@ def hanger_solids(model: Any, rods: list[ResolvedEquipmentHanger]) -> None:
                 CATEGORY, _bridge_mesh(rod), rod.strut_product_ref, tag))
     for (tag, strut), pair in sorted(struts.items()):
         a, b = pair[0].point, pair[-1].point
-        across = _unit(b[0] - a[0], b[1] - a[1])
+        across = unit((b[0] - a[0], b[1] - a[1]))
         centre = ((a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0,
                   pair[0].strut_top_z_m - STRUT_SECTION_M / 2.0)
         mesh = _box(centre, ((*across, 0.0), (-across[1], across[0], 0.0), _UP),
@@ -46,15 +46,10 @@ def hanger_solids(model: Any, rods: list[ResolvedEquipmentHanger]) -> None:
                                    pair[0].strut_product_ref, tag))
 
 
-def _unit(dx: float, dy: float) -> tuple[float, float]:
-    length = math.hypot(dx, dy) or 1.0
-    return dx / length, dy / length
-
-
 def _bridge_mesh(rod: ResolvedEquipmentHanger):
     """The bridge strut on (or under) the two joists' bottom flanges, through the rod."""
     (x0, y0), (x1, y1) = rod.bridge_ends
-    along = _unit(x1 - x0, y1 - y0)
+    along = unit((x1 - x0, y1 - y0))
     centre = ((x0 + x1) / 2.0, (y0 + y1) / 2.0, rod.bridge_z_m + STRUT_SECTION_M / 2.0)
     return _box(centre, ((*along, 0.0), (-along[1], along[0], 0.0), _UP),
                 (rod.bridge_length_m, STRUT_SECTION_M, STRUT_SECTION_M))

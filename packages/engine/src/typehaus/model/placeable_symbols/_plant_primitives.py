@@ -6,22 +6,12 @@ import math
 
 from typehaus.model.placeable_symbols._frame import Part
 from typehaus.model.placeable_symbols._mesh import mesh_part, outward
+from typehaus.vec import cross3, unit3
 
 Point3D = tuple[float, float, float]
 ROUND_SEGMENTS = 16
 LEAF_FOLD_SHARE = 0.12
 LEAF_THICKNESS_M = 0.002
-
-
-def _unit(vector: Point3D) -> Point3D:
-    magnitude = math.sqrt(sum(value * value for value in vector))
-    return tuple(value / magnitude for value in vector)
-
-
-def _cross(first: Point3D, second: Point3D) -> Point3D:
-    return (first[1] * second[2] - first[2] * second[1],
-            first[2] * second[0] - first[0] * second[2],
-            first[0] * second[1] - first[1] * second[0])
 
 
 def tapered_pot(radius: float, bottom: float, top: float, color: str) -> Part:
@@ -45,10 +35,10 @@ def tapered_pot(radius: float, bottom: float, top: float, color: str) -> Part:
 
 def slender_segment(start: Point3D, end: Point3D, radius: float, color: str) -> Part:
     """A round stem or cord along a 3D segment, rather than its bounding box."""
-    direction = _unit(tuple(end[i] - start[i] for i in range(3)))
+    direction = unit3(tuple(end[i] - start[i] for i in range(3)))
     reference = (0.0, 0.0, 1.0) if abs(direction[2]) < 0.9 else (1.0, 0.0, 0.0)
-    across = _unit(_cross(direction, reference))
-    other = _cross(direction, across)
+    across = unit3(cross3(direction, reference))
+    other = cross3(direction, across)
     positions = [tuple(point[i] + radius * (
         across[i] * math.cos(2 * math.pi * segment / ROUND_SEGMENTS)
         + other[i] * math.sin(2 * math.pi * segment / ROUND_SEGMENTS)) for i in range(3))
@@ -92,4 +82,3 @@ def leaf_blade(rim: list[Point3D], midrib: Point3D, color: str = "foliage") -> P
     triangles = [(edge, count, (edge + 1) % count) for edge in range(count)]
     triangles += [(edge, (edge + 1) % count, count + 1) for edge in range(count)]
     return mesh_part(positions, outward(positions, triangles), color)
-

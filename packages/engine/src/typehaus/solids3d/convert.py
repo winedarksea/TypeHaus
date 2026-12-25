@@ -26,6 +26,7 @@ from typehaus.resolve.geometry_ir import (
     signed_volume,
 )
 from typehaus.solids3d import require_manifold3d
+from typehaus.vec import cross3, dot3, unit3
 
 #: The draped earth's skin: a surface has no depth, this only closes the mesh.
 SKIN_M = 0.005
@@ -162,9 +163,9 @@ def _cap_triangles(ring: Sequence[Vec3]) -> list[tuple[int, int, int]]:
         return []
     n = [c / length for c in normal]
     helper = (1.0, 0.0, 0.0) if abs(n[0]) < 0.9 else (0.0, 1.0, 0.0)
-    u = _unit(_cross(n, helper))
-    v = _cross(n, u)
-    flat = np.array([[_dot(p, u), _dot(p, v)] for p in ring], dtype=np.float64)
+    u = unit3(cross3(n, helper))
+    v = cross3(n, u)
+    flat = np.array([[dot3(p, u), dot3(p, v)] for p in ring], dtype=np.float64)
     # Newell's normal makes the projected ring CCW in (u, v), which is what triangulate wants.
     return [tuple(int(i) for i in tri) for tri in m3d.triangulate([flat])]
 
@@ -177,16 +178,3 @@ def _newell(ring: Sequence[Vec3]) -> Vec3:
         y += (az - bz) * (ax + bx)
         z += (ax - bx) * (ay + by)
     return (x, y, z)
-
-
-def _cross(a, b) -> Vec3:
-    return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
-
-
-def _dot(a, b) -> float:
-    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
-
-
-def _unit(a) -> Vec3:
-    length = math.sqrt(_dot(a, a))
-    return (a[0] / length, a[1] / length, a[2] / length)

@@ -37,6 +37,7 @@ from typehaus.resolve.sweep import (
     sweep_plan_silhouette,
     sweep_z_extent,
 )
+from typehaus.vec import add3, direction3
 
 Vec3 = tuple[float, float, float]
 
@@ -116,30 +117,30 @@ def _arcs(pts: Sequence[Vec3], records: Sequence[Any], standard: Any) -> list[El
 def _part_intervals(model: Any, duct: Any, pts: Sequence[Vec3], cum: Sequence[float],
                     parts: Sequence[Any], necked: set[str]) -> list[Occupied]:
     from typehaus.resolve.boot_solids import boot_inlet_point
-    from typehaus.resolve.duct_mesh import _add, _unit, parse_section
+    from typehaus.resolve.duct_mesh import parse_section
 
     out: list[Occupied] = []
     total = cum[-1]
     for part in parts:
         if part.integral:
             continue
-        axis = _unit(part.axis)
+        axis = direction3(part.axis)
         if axis is None:
             continue
         s0 = station_of(pts, cum, part.point)
         if part.kind in _TRIMS_BRANCH and part.other == duct.tag:
-            s1 = station_of(pts, cum, _add(part.point, axis, _branch_start(model, part, axis)))
+            s1 = station_of(pts, cum, add3(part.point, axis, _branch_start(model, part, axis)))
         elif part.run_tag != duct.tag:
             continue
         elif part.kind == "collar_damper":
             from typehaus.resolve.boot_solids import COLLAR_LENGTH_M
 
-            s1 = station_of(pts, cum, _add(part.point, axis, COLLAR_LENGTH_M))
+            s1 = station_of(pts, cum, add3(part.point, axis, COLLAR_LENGTH_M))
         elif part.kind == "damper":
             size = parse_section(part.size)
             half = (part.length_m or (size.larger if size else 0.0)) / 2.0
-            s0 = station_of(pts, cum, _add(part.point, axis, -half))
-            s1 = station_of(pts, cum, _add(part.point, axis, half))
+            s0 = station_of(pts, cum, add3(part.point, axis, -half))
+            s1 = station_of(pts, cum, add3(part.point, axis, half))
         elif part.kind == "boot" and part.joint != "side" and part.other not in necked:
             s1 = station_of(pts, cum, boot_inlet_point(part))
             s0 = total if s0 > total / 2.0 else 0.0  # from the run's end it stands at
