@@ -30,6 +30,7 @@ from typehaus.model import (
 )
 from typehaus.model.enums import PipeSystem
 from typehaus.preferences import Preferences
+from typehaus.resolve.envelope_geometry import envelope_geometry
 from typehaus.resolve.foundation_storeys import foundation_only_storeys
 
 _SITE = {"grade": inch(-8), "ground_snow_load_psf": 50.0, "soil_class": "ML"}
@@ -100,6 +101,15 @@ def test_a_floor_over_a_crawl_space_is_a_band_the_walls_must_be_strapped_across(
     (band,) = [link for link in _stack_and_sill_links(check_context(crawl_house()))
                if "floor bands" in link.name]
     assert band.name.startswith("the 4 ") and band.hardware is None  # a break: it FAILs
+
+
+@pytest.mark.parametrize("own_storey", [True, False])
+def test_a_garage_slab_against_a_crawl_space_wall_does_not_fill_the_crawl_space(own_storey):
+    ctx = check_context(crawl_house(own_storey=own_storey))
+    assert all("plus basement" in f.message for f in footing_size(ctx))
+    if not own_storey:  # filed with the room over it, the wall is still envelope
+        bounds = envelope_geometry(ctx.model).bounds_conditioned_space
+        assert all(bounds(ctx.model.wall(f"W-F{i}")) for i in range(1, 5))
 
 
 def test_a_wall_tall_enough_for_a_basement_is_read_as_one():

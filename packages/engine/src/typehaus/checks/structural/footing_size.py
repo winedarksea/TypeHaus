@@ -12,9 +12,9 @@ read against :mod:`footing_tables`, at:
   a storage attic, not a living floor, and it may not be extrapolated. More than three is
   outside the table (UNKNOWN).
 * **foundation** — "slab on grade" where a pour on the ground meets the wall at its top and
-  none at its foot (and, but for a garage's stem, the wall is too low for a basement and its
-  storey is none); or where nothing stands over it, at one story. Else "plus basement", the
-  heaviest row, so a crawl space is graded conservatively.
+  none at its foot, with no framed floor bearing on it (and, but for a garage's stem, the
+  wall is too low for a basement and its storey is none); or where nothing stands over it, at
+  one story. Else "plus basement", the heaviest row: a crawl space is graded conservatively.
 * **snow** — ``Site.ground_snow_load_psf``; **soil** — ``checks/soil.site_soil_bearing_psf``;
   **house width** — the short side of the footing storey's wall axes (footnote b).
 
@@ -164,7 +164,7 @@ def footing_size(ctx: CheckContext) -> list[Finding]:
             out.append(unknown(_CID, f"{footing.tag}: {why}, so Table R403.1(1) cannot be "
                                "read", tags, code=_CODE))
             continue
-        slab = (not stories or (garage and slab_at_top(wall, pours))
+        slab = (not stories or (garage and slab_at_top(ctx.model, wall, pours))
                 or stem_under_slab(ctx.model, wall, pours))
         row = (stories or 1, "slab" if slab else "basement")
         need_w, need_t = required_footing_in(*row, snow, soil, width_ft)

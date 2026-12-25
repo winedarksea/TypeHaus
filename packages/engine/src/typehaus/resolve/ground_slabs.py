@@ -90,14 +90,16 @@ def floor_bears_on(model: ResolvedModel, wall: ResolvedWall) -> bool:
     return False
 
 
-def slab_at_top(wall: ResolvedWall, pours: list[ResolvedSolid]) -> bool:
+def slab_at_top(model: ResolvedModel, wall: ResolvedWall, pours: list[ResolvedSolid]) -> bool:
     """Does one of ``pours`` (:func:`slabs_on_grade`) meet the wall at its top, and none at
-    its foot?"""
+    its foot, with no framed floor bearing on it? A garage slab against a crawl-space wall
+    fills one side only."""
     # Flat ends: a floor the wall runs into end-on is not beside it.
     strip = LineString(wall.axis).buffer(wall.thickness_m + _EDGE_JOINT_M, cap_style="flat")
     beside = [pour.z1_m for pour in pours if len(pour.outline) >= 3
               and Polygon(pour.outline).intersection(strip).area > 1e-4]
-    return bool(beside) and min(beside) > (wall.z0_m + wall.z1_m) / 2.0
+    return (bool(beside) and min(beside) > (wall.z0_m + wall.z1_m) / 2.0
+            and not floor_bears_on(model, wall))
 
 
 def basement_storey(model: ResolvedModel, tag: str) -> bool:
@@ -112,5 +114,5 @@ def stem_under_slab(model: ResolvedModel, wall: ResolvedWall,
                     pours: list[ResolvedSolid]) -> bool:
     """A frost wall under a slab on grade: too low for a basement, on a storey that is none,
     with the ground filled up to the floor at its top. No room is behind it."""
-    return (too_low_for_basement(wall) and slab_at_top(wall, pours)
+    return (too_low_for_basement(wall) and slab_at_top(model, wall, pours)
             and not basement_storey(model, wall.storey))
