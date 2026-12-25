@@ -265,6 +265,8 @@ def _emit_slabs(b: SceneBuilder, model: ResolvedModel, storey: str,
     of this drawing. Reading ``model.floors`` beside ``model.solids`` is what keeps that a
     modelling change rather than a silent regression in the 2D set.
     """
+    from typehaus.emit.draw.floor_sheet.names import surface_name
+
     seen_outlines: set[tuple[tuple[float, float], ...]] = set()
     boxes: list[tuple[float, float, float, float]] = []
     rooms = [Polygon(room.clear_face) for room in model.rooms
@@ -286,9 +288,10 @@ def _emit_slabs(b: SceneBuilder, model: ResolvedModel, storey: str,
         # the balcony, the breezeway deck, a landing pad at a threshold.
         if any(room.contains(Point(cx, cy)) for room in rooms):
             return
-        b.add(Text(anchor=_in((cx, cy)), content=_surface_name(tag), height_pt=TEXT_PT,
+        name = surface_name(model, tag, Polygon([_in(p) for p in outline]), storey)
+        b.add(Text(anchor=_in((cx, cy)), content=name, height_pt=TEXT_PT,
                    layer="A-SLAB", align="center"))
-        boxes.append(_block_box((cx, cy), [(_surface_name(tag), TEXT_PT)], scale))
+        boxes.append(_block_box((cx, cy), [(name, TEXT_PT)], scale))
 
     # Flatwork (walks, drives) is site work: C-101 draws it, and a drive running to the lot
     # line would otherwise set this sheet's extent and drop its scale.
@@ -324,23 +327,8 @@ def _emit_grade_beams(b: SceneBuilder, model: ResolvedModel, storey: str) -> Non
                        uid=solid.uid, tag=solid.tag))
         cx = sum(p[0] for p in solid.outline) / len(solid.outline)
         cy = sum(p[1] for p in solid.outline) / len(solid.outline)
-        b.add(Text(anchor=_in((cx, cy)), content=f"GRADE BEAM ({solid.tag}), BELOW",
+        b.add(Text(anchor=_in((cx, cy)), content="GRADE BEAM, BELOW",
                    height_pt=TEXT_PT, layer="A-SLAB", align="center"))
-
-
-def _surface_name(tag: str) -> str:
-    """``FS-SG-PORCH`` → ``PORCH``; ``SL-G-STEP-0`` → ``STEP 0``.
-
-    Same derivation ``plan_labels.room_display_name`` makes, and for the same reason: the
-    element prefix and the storey/structure code are authoring vocabulary, and what belongs
-    on the drawing is the surface's name.
-    """
-    parts = tag.split("-")
-    if parts and parts[0] in {"SL", "FS"}:
-        parts = parts[1:]
-    if len(parts) > 1 and len(parts[0]) <= 2 and parts[0].isalpha():
-        parts = parts[1:]
-    return " ".join(parts) if parts else tag
 
 
 #: Share of a deck's area that must lie under rooms before it counts as an interior floor.

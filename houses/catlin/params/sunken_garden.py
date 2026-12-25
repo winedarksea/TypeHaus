@@ -2629,7 +2629,7 @@ _BALCONY_FLANK_STATIONS = [
 
 # --- joist framing under the two decks (rendered members beneath the surface slabs) ---
 PORCH_JOISTS = FloorSystem(
-    uid="SGFS01AAAA", tag="FS-SG-PORCH",
+    uid="SGFS01AAAA", tag="FS-SG-PORCH", printed_name="Porch",
     # East-west, ledger to ledger, hung at both ends: no beam, no cantilever, no opening. The
     # south edge member is a JOIST now, not a band, so there is no rim for `rim_material` to
     # paint and none is authored.
@@ -2708,7 +2708,7 @@ GARDEN_FLOOD_SUPPORT_ELEVATION = (
 # cantilevers, by the joists' perpendicular extent — _x_ax_w - 6" to _x_ax_e + 6" by the
 # balcony's front plane to _y_in_n.
 BALCONY_JOISTS = FloorSystem(
-    uid="SGFS02AAAA", tag="FS-SG-BALCONY",
+    uid="SGFS02AAAA", tag="FS-SG-BALCONY", printed_name="Balcony",
     # ** THE FIELD FOLLOWS THE BEAMS, AND SO DOES THE DECK. ** BM-SG-BLW/BLE tilt
     # (`_balcony_beam_rise`); `resolve/floor_tilt.py` seats each joist on them at its own
     # station — level E-W, a ~1/4" step per 12" line — and the plank is the plane over those
