@@ -6,7 +6,8 @@ from the highest grade to the slab's top (note e), and every table-wide note but
 anchored: nothing is framed on these walls). Note e's 6" of wall over grade keeps soil off
 what stands on it; at a stair notch the wall stops at the step instead, holding less soil.
 A condition that misses a note FAILs; no floor slab, a soil in no column, or bearing under
-note f's 2,000 psf that nobody has measured is UNKNOWN.
+note f's 2,000 psf that nobody has measured or assumed
+(``Site.cast_well_soil_bearing_psf``) is UNKNOWN.
 Hand check: ``houses/starter/notes/starter_basis.md``.
 """
 
@@ -80,14 +81,21 @@ def _grade(ctx: CheckContext, well) -> list[Finding]:
     if faults:
         return [finding(f"{size} ({where}): " + "; ".join(faults), Result.FAIL)]
     out = [finding(f"{size}, {steel} against {needs} ({where})", Result.PASS)]
-    bearing = site_soil_bearing_psf(ctx.plan, ctx.profile)
-    if bearing is None or bearing < _NOTE_F_PSF:
-        stated = ctx.plan.project.site.soil_bearing_psf is not None
+    site = ctx.plan.project.site
+    stated = site.soil_bearing_psf is not None
+    assumed = None if stated else site.cast_well_soil_bearing_psf
+    bearing = assumed or site_soil_bearing_psf(ctx.plan, ctx.profile)
+    if assumed is not None and assumed >= _NOTE_F_PSF:
+        out.append(finding(
+            f"note f's 20\" x 8\" footing: {assumed:,.0f} psf soil is the owner's assumption for "
+            "this footing, not a soils report", Result.PASS))
+    elif bearing is None or bearing < _NOTE_F_PSF:
         out.append(finding(
             "note f sets the 20\" x 8\" footing on 2,000 psf soil; this site "
-            + (f"is stated at {bearing:,.0f}" if stated else
+            + (f"is stated at {bearing:,.0f}" if stated or assumed is not None else
                f"presumes {bearing:,.0f} until a soils report says otherwise" if bearing
-               else "states no bearing value"), Result.FAIL if stated else Result.UNKNOWN))
+               else "states no bearing value"), Result.FAIL if stated or assumed is not None
+            else Result.UNKNOWN))
     return out
 
 

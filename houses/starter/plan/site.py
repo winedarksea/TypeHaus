@@ -53,6 +53,8 @@ SITE = Site(
     # No soils report: presume IRC Table R401.4.1's lowest row (CL, ML, MH, CH: 1,500 psf), not
     # the profile's metro GM (2,000). ML keeps R404's 45 psf/ft column. A real site replaces it.
     soil_class="ML",
+    # Owner's assumption, not a soils report: the cast egress court's footing only (note f).
+    cast_well_soil_bearing_psf=2000.0,
     parcel_basis="placeholder",
     # Edge 0 (y=-35') is the street line.
     parcel=(pt(ft(-22), ft(-35)), pt(ft(78), ft(-35)), pt(ft(78), ft(70)),

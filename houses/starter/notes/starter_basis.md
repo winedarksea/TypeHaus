@@ -713,9 +713,10 @@ covered block well, which stays in the library as `BLOCK_WELL_STANDARD`.
   design. Both slab openings stay 8" off the walls for the same reason.
 - **At the notch** the wall stops at the stair's top step, so note e's 6" is not there. That stretch
   holds back less soil than the rest; note e keeps soil off framing, and nothing is framed on it.
-- **Open: soil.** Note f assumes 2,000 psf; this template presumes 1,500 until a soils report. By
+- **Soil.** Note f assumes 2,000 psf. The owner assumes it for this court's footing
+  (`Site.cast_well_soil_bearing_psf`, not a soils report); every other footing stays on 1,500. By
   hand the footing puts down (800 + 167 plf) / 1.667' = 580 psf, about 910 with the soil and stone
-  over its toes. `structural.cast_well_wall` stays UNKNOWN on it.
+  over its toes. `structural.cast_well_wall` passes on that assumption.
 - **Frost.** The court footing's bottom is 50 1/2" under the court floor (42" needed).
 - **Order of work.** Outside backfill and the stone inside rise **together**, and the slab goes in
   before the last of the outside fill: the table covers only the finished state.

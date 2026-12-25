@@ -55,13 +55,18 @@ def test_the_court_is_poured_with_the_basement(starter, well):
 
 
 def test_the_table_row(starter, well):
-    """8 in. wall, 5' x 4' row, ML: #4 @ 56 needed, #4 @ 40 drawn. Soil bearing stays open."""
+    """8 in. wall, 5' x 4' row, ML: #4 @ 56 needed, #4 @ 40 drawn. Note f is the owner's word."""
     (_t, height, fill), cells = row_for(8.0, 57.5 / 12, 42.9 / 12)
     assert (height, fill) == (5, 4)
     assert cells[1][:2] == (4, 56)
     passed, bearing = cast_well_wall(_ctx(starter, well))
     assert passed.result is Result.PASS and "#4 @ 40\"" in passed.message
-    assert bearing.result is Result.UNKNOWN and "2,000 psf" in bearing.message
+    assert bearing.result is Result.PASS and "owner's assumption" in bearing.message
+    plan, model, profile = starter
+    site = plan.project.site.model_copy(update={"cast_well_soil_bearing_psf": None})
+    silent = plan.model_copy(update={"project": plan.project.model_copy(update={"site": site})})
+    open_ = cast_well_wall(_ctx((silent, model, profile), well))[1]
+    assert open_.result is Result.UNKNOWN and "2,000 psf" in open_.message
 
 
 @pytest.mark.parametrize("change, expected, words", [
