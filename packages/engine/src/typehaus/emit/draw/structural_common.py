@@ -67,11 +67,6 @@ def outline_area_m2(outline) -> float:
     return abs(total) / 2.0
 
 
-def wall_center(wall) -> tuple[float, float]:
-    (x0, y0), (x1, y1) = wall.axis
-    return (x0 + x1) / 2.0, (y0 + y1) / 2.0
-
-
 def wall_length_m(wall) -> float:
     (x0, y0), (x1, y1) = wall.axis
     return ((x1 - x0) ** 2 + (y1 - y0) ** 2) ** 0.5
