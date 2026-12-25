@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
+from typehaus.model.enums import PipeSystem
 from typehaus.resolve.device_boxes import takes_box
 from typehaus.resolve.model import ResolvedModel
 from typehaus.takeoff.roofing import shingled_roofs
@@ -22,10 +23,25 @@ def _boxed_devices(model: ResolvedModel) -> int:
                if item.element_kind in ("ElectricalDevice", "Alarm"))
 
 
+def _driver_fed_runs(model: ResolvedModel) -> int:
+    types = {item.tag: item for item in model.plan.library.electrical_device_types}
+    return sum(run.psu_ref is not None
+               and not getattr(getattr(types.get(run.type_ref), "strip", None),
+                               "system_cords", False)
+               for run in model.light_runs)
+
+
+def _linesets(model: ResolvedModel) -> int:
+    return sum(run.element_kind == "PipeRun" and run.system is PipeSystem.REFRIGERANT
+               for run in model.plan.all_elements())
+
+
 #: (the standard's ``element_kind``, what it bills, how many things in this house need it).
 _STANDARDS: tuple[tuple[str, str, Callable[[ResolvedModel], int]], ...] = (
     ("BoxStandard", "device boxes and wall plates", _boxed_devices),
     ("DuctStandard", "duct fittings, hangers and sealant", lambda m: len(m.ducts)),
+    ("LedStandard", "LED driver leads and tape connectors", _driver_fed_runs),
+    ("LinesetStandard", "refrigerant linesets and their kits", _linesets),
     ("PaintStandard", "door and trim paint",
      lambda m: len(painted_doors(m)) or len(painted_trim(m))),
     ("RoofingStandard", "ice barrier, starter strip, ridge vent, caps, nails and flashing",
