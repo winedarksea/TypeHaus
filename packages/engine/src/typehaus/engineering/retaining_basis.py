@@ -49,6 +49,7 @@ from typehaus.engineering.soil import (
     SOIL_UNIT_WEIGHT_BAND_PCF,
     PresumptiveSoil,
     aggregate_bed,
+    contact_width_ft,
 )
 from typehaus.model.enums import LayerFunction
 from typehaus.model.rebar import BARS
@@ -226,11 +227,10 @@ def analyse(geometry: _Geometry, soil: PresumptiveSoil, *, at_rest: bool = False
     """One load case, per lineal foot, moments about the toe.
 
     ``soil`` is the **retained** material — it sets the pressure on the stem. ``base`` is
-    what the footing actually **bears on**, and it sets the friction, the passive term and
-    the allowable bearing. They are usually the same and here they are not: these footings
-    sit on 42" of replacement stone, and sliding happens at that interface, not against the
-    silty gravel behind the wall. Defaults to ``soil`` so a wall bearing on its own subgrade
-    needs no second argument.
+    what the footing actually **bears on**, and it sets the friction (or a clay's or silt's
+    cohesion), the passive term and the allowable bearing. They are usually the same; a
+    footing on a stone bed slides on the stone, not on the soil behind the wall.
+    Defaults to ``soil`` so a wall bearing on its own subgrade needs no second argument.
 
     Kept a free function taking plain numbers so the oracle test can drive it straight from
     the hand calc's own table without building a model.
@@ -267,9 +267,6 @@ def analyse(geometry: _Geometry, soil: PresumptiveSoil, *, at_rest: bool = False
     column = surcharge.axial_plf if surcharge else 0.0
     weight = stem + footing + on_heel + column
 
-    passive = 0.5 * base.lateral_bearing_psf_per_ft * geometry.toe_embedment_ft ** 2
-    resistance = base.friction_coefficient * weight + passive
-
     r_footing = footing * geometry.footing_width_ft / 2.0
     r_stem = stem * (geometry.toe_ft + geometry.stem_thickness_ft / 2.0)
     r_heel = on_heel * (geometry.footing_width_ft - geometry.heel_ft / 2.0)
@@ -283,6 +280,11 @@ def analyse(geometry: _Geometry, soil: PresumptiveSoil, *, at_rest: bool = False
     bearing = (weight / geometry.footing_width_ft
                * (1.0 + 6.0 * eccentricity / geometry.footing_width_ft))
 
+    # IBC §1806.3.1 lets the lateral bearing add to the sliding resistance.
+    passive = 0.5 * base.lateral_bearing_psf_per_ft * geometry.toe_embedment_ft ** 2
+    contact = contact_width_ft(geometry.footing_width_ft, eccentricity)
+    resistance = base.sliding_resistance(weight, contact) + passive
+
     return _Case(
         label=("at-rest" if at_rest else "active") + f" {efp:.0f} psf/ft, soil {soil_pcf:.0f} pcf",
         efp_psf_per_ft=efp, soil_pcf=soil_pcf,
@@ -291,9 +293,9 @@ def analyse(geometry: _Geometry, soil: PresumptiveSoil, *, at_rest: bool = False
         bearing_psf=bearing, eccentricity_ft=eccentricity,
         surcharge=surcharge,
         terms=dict(earth=earth, lateral=lateral, stem=stem, footing=footing, heel=on_heel,
-                   column=column, passive=passive, m_earth=m_earth, m_lateral=m_lateral,
-                   m_column=m_column, r_footing=r_footing, r_stem=r_stem, r_heel=r_heel,
-                   r_column=r_column),
+                   column=column, passive=passive, contact=contact,
+                   m_earth=m_earth, m_lateral=m_lateral, m_column=m_column,
+                   r_footing=r_footing, r_stem=r_stem, r_heel=r_heel, r_column=r_column),
     )
 
 

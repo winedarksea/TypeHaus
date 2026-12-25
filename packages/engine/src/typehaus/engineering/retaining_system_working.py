@@ -79,13 +79,22 @@ def sliding_steps(body, water, fs: float) -> tuple[Step, ...]:  # type: ignore[n
         body.weight(water), "lb", "sum of the body's parts",
         " + ".join(f"{k} {num(v)}" for k, v in parts.items()),
         "volumes read off the resolved solids; concrete 150 pcf, stone 100 pcf"))
-    out += [Step("mu", f"friction on the {body.label}", body.friction, "",
-                 source="the court's soil basis, section 6"),
-            Step("F", "base friction", body.friction * body.weight(water), "lb", "mu N'",
-                 f"{num(body.friction)} x {num(body.weight(water))}"),
-            Step("FS_req", "safety factor required", REQUIRED_FS, "", source="IRC R404.4"),
+    weight = body.weight(water)
+    if body.cohesion_psf:
+        out += [Step("c", f"cohesion on the {body.label}", body.cohesion_psf, "psf",
+                     source="IBC Table 1806.2 class 5, note b"),
+                Step("A", "plan area sliding on the plane", body.contact_sf, "sf"),
+                Step("F", "base resistance", body.resistance(water), "lb", "min(c A, N' / 2)",
+                     f"min({num(body.cohesion_psf)} x {num(body.contact_sf)}, {num(weight)} / 2)",
+                     "IBC §1806.3.2: not over one-half the dead load")]
+    else:
+        out += [Step("mu", f"friction on the {body.label}", body.friction, "",
+                     source="the court's soil basis, section 6"),
+                Step("F", "base friction", body.resistance(water), "lb", "mu N'",
+                     f"{num(body.friction)} x {num(weight)}")]
+    out += [Step("FS_req", "safety factor required", REQUIRED_FS, "", source="IRC R404.4"),
             Step("FS", "safety factor against sliding", fs, "", "F / H",
-                 f"{num(body.friction * body.weight(water))} / {num(body.resultant(water))}")]
+                 f"{num(body.resistance(water))} / {num(body.resultant(water))}")]
     return tuple(out)
 
 

@@ -28,13 +28,19 @@ _IBC_1806_2_CLASS: dict[str, int] = {
 }
 
 #: IBC Table 1806.2, by class: allowable vertical bearing (psf), lateral bearing below
-#: natural grade (psf per foot of depth), and the coefficient of friction its footnote a
-#: applies **to the dead load**.
-_IBC_1806_2: dict[int, tuple[float, float, float]] = {
-    3: (3000.0, 200.0, 0.35),
-    4: (2000.0, 150.0, 0.25),
-    5: (1500.0, 100.0, 0.0),   # class 5 carries cohesion instead of friction (130 psf)
+#: natural grade (psf per foot of depth), the coefficient of friction its footnote a applies
+#: **to the dead load**, and the cohesion (psf) its footnote b applies to the contact area.
+#: A class has friction or cohesion, never both. Read on UpCodes, 2020 Minnesota Building
+#: Code (IBC 2018 ch. 18; Minn. R. 1305 amends 1805 and 1809 only), 2026-12-25.
+_IBC_1806_2: dict[int, tuple[float, float, float, float]] = {
+    3: (3000.0, 200.0, 0.35, 0.0),
+    4: (2000.0, 150.0, 0.25, 0.0),
+    5: (1500.0, 100.0, 0.0, 130.0),
 }
+
+#: IBC §1806.3.2: on clay and silt "the lateral sliding resistance shall not exceed one-half
+#: the dead load".
+COHESION_DEAD_LOAD_LIMIT = 0.5
 
 #: IBC Table 1610.1 equivalent-fluid lateral pressures, psf per foot of depth: (active,
 #: at-rest), row for row off the code text (up.codes/s/soil-lateral-loads, read 2026-09-21).
@@ -101,6 +107,8 @@ class PresumptiveSoil:
     allowable_bearing_psf: float
     lateral_bearing_psf_per_ft: float
     friction_coefficient: float
+    #: Table 1806.2's cohesion, class 5 only (its friction is then 0).
+    cohesion_psf: float = 0.0
     #: Where the CLASS came from — ``"presumed"`` (read regionally, off a survey or a
     #: profile) or ``"geotechnical"`` (an investigation on this parcel). The table values
     #: above are presumptive either way; what moves is whether the row was picked for the
@@ -113,6 +121,27 @@ class PresumptiveSoil:
     def citation(self) -> str:
         return (f"IBC Table 1610.1 and Table 1806.2 class {self.ibc_class} "
                 f"(presumptive, {self.soil_class})")
+
+    def sliding_resistance(self, dead_load: float, contact_area: float) -> float:
+        """Friction, or cohesion on the area in contact up to half the dead load."""
+        return sliding_resistance(self.friction_coefficient, self.cohesion_psf, dead_load,
+                                  contact_area)
+
+
+def sliding_resistance(friction: float, cohesion_psf: float, dead_load: float,
+                       contact_area: float) -> float:
+    """IBC Table 1806.2 footnotes a and b with §1806.3.2; ``dead_load`` and ``contact_area``
+    per foot of wall, or both for a whole body."""
+    dead = max(0.0, dead_load)
+    return friction * dead_load + min(cohesion_psf * max(0.0, contact_area),
+                                      COHESION_DEAD_LOAD_LIMIT * dead)
+
+
+def contact_width_ft(width_ft: float, eccentricity_ft: float) -> float:
+    """The part of a base still in contact: all of it inside the middle third, else the
+    ``3 (B/2 - e)`` a linear pressure with no tension leaves."""
+    e = abs(eccentricity_ft)
+    return width_ft if e <= width_ft / 6.0 else max(0.0, 3.0 * (width_ft / 2.0 - e))
 
 
 def presumptive(soil_class: str | None, *, basis: object = None) -> PresumptiveSoil | None:
@@ -133,12 +162,12 @@ def presumptive(soil_class: str | None, *, basis: object = None) -> PresumptiveS
     pressures = _IBC_1610_1.get(key)
     if ibc_class is None or pressures is None:
         return None
-    bearing, lateral, friction = _IBC_1806_2[ibc_class]
+    bearing, lateral, friction, cohesion = _IBC_1806_2[ibc_class]
     return PresumptiveSoil(
         soil_class=key, ibc_class=ibc_class,
         active_efp_psf_per_ft=pressures[0], at_rest_efp_psf_per_ft=pressures[1],
         allowable_bearing_psf=bearing, lateral_bearing_psf_per_ft=lateral,
-        friction_coefficient=friction,
+        friction_coefficient=friction, cohesion_psf=cohesion,
         provenance=str(getattr(basis, "provenance", None) or "presumed"),
         basis_source=getattr(basis, "source", None),
         basis_note=getattr(basis, "basis", None),
@@ -166,8 +195,9 @@ def soil_provenance_note(soil: PresumptiveSoil | None) -> str:
     if soil_is_presumed(soil):
         return (f"THE SOIL IS PRESUMED, NOT MEASURED: the class {soil.soil_class} is read "
                 f"regionally{where}, and every value taken from it (EFP, allowable "
-                f"bearing, lateral bearing, friction) is a published code table row for "
-                f"that presumption. It grades every record built on it as DRAFT; an "
+                f"bearing, lateral bearing, "
+                f"{'cohesion' if soil.cohesion_psf else 'friction'}) is a published code "
+                f"table row for that presumption. It grades every record built on it as DRAFT; an "
                 f"investigation on this parcel confirms or replaces the class, and the gap "
                 f"register keeps that open until it does.")
     return (f"THE SOIL CLASS IS ESTABLISHED: {soil.soil_class} from a geotechnical "
@@ -197,7 +227,7 @@ def aggregate_bed() -> PresumptiveSoil:
     the stem, which is a different material on a different face, so a caller must keep
     taking them from the site's own class.
     """
-    bearing, lateral, friction = _IBC_1806_2[AGGREGATE_BEARING_CLASS]
+    bearing, lateral, friction, _ = _IBC_1806_2[AGGREGATE_BEARING_CLASS]
     return PresumptiveSoil(
         soil_class="GP (washed crushed stone bed)", ibc_class=AGGREGATE_BEARING_CLASS,
         # Never used from this object — see the docstring. Carried as zero so that a caller

@@ -4,9 +4,9 @@ One drawing-backed set, each case naming its plane, the body that moves and what
 
 * **footing plane** (concrete on the stone bed, mu 0.35, IBC Table 1806.2 class 3): the cast
   loop with every spliced wall and the retaining heels' soil (``retaining_system_body``);
-* **deep plane** (stone and native on native at the soakaway course's bottom, mu 0.25, class
-  4): the same body plus the beds and the native core they enclose. No frontal resistance
-  against the house is credited, and no passive.
+* **deep plane** (stone and native on native at the soakaway course's bottom, class 4 mu 0.25,
+  or class 5 cohesion up to half the weight): the same body plus the beds and the native
+  core they enclose. No frontal resistance against the house is credited, and no passive.
 
 Water: **perched** at H/2 over the footing top on the retained side, the drain column taken as
 blocked and the bed still draining (no uplift; the water thrust unbalanced); **retained
@@ -197,6 +197,7 @@ class Graded:
 def grade(ctx, ref: str, walls: list, built_by_pcf: dict, soil) -> tuple[Graded | None, list[str]]:  # type: ignore[no-untyped-def]
     """Every case at both ends of the band; each row reports its worse end."""
     bed_mu, native_mu, _state, _basis = design_friction(ctx, soil)
+    native_c = native_cohesion(ctx, soil)
     fs: dict[str, list[tuple[float, float, Body, Water]]] = {c.key: [] for c in CASES}
     missing: list[str] = []
     dry: dict[float, tuple[float, float]] = {}
@@ -214,7 +215,7 @@ def grade(ctx, ref: str, walls: list, built_by_pcf: dict, soil) -> tuple[Graded 
         if body is None:
             return None, missing
         deep, gap = deep_plane_body(ctx, body, friction=native_mu,
-                                    native_pcf=pcf)
+                                    native_pcf=pcf, cohesion_psf=native_c)
         missing.extend(gap)
         levels, gap = waters(ctx, body)
         missing.extend(gap)
@@ -277,8 +278,11 @@ def grade(ctx, ref: str, walls: list, built_by_pcf: dict, soil) -> tuple[Graded 
 def _how(case: Case, body: Body, water: Water, pcf: float) -> str:
     where = "both sides, uplift" if water.both_sides else "retained side, bed draining"
     level = ("none" if water.level_ft is None else f"{water.level_ft * 12:.2f}\" ({where})")
-    return (f"IRC R404.4 — {body.label} at {body.plane_ft * 12:.2f}\", mu {body.friction:.2f}"
-            f": {body.friction:.2f} x N' {body.weight(water):,.0f} lb / H "
+    grip = (f"cohesion {body.cohesion_psf:.0f} psf: min({body.cohesion_psf:.0f} x "
+            f"{body.contact_sf:,.0f} sf, N' {body.weight(water):,.0f} lb / 2)"
+            if body.cohesion_psf else
+            f"mu {body.friction:.2f}: {body.friction:.2f} x N' {body.weight(water):,.0f} lb")
+    return (f"IRC R404.4 — {body.label} at {body.plane_ft * 12:.2f}\", {grip} / H "
             f"{body.resultant(water):,.0f} lb at {pcf:.0f} pcf"
             + (f" ({SATURATED_PCF_FOR_THRUST:.0f} pcf saturated below water, for the thrust)"
                if water.level_ft is not None else "") + f"; water {level}"
@@ -323,6 +327,12 @@ def design_friction(ctx, soil) -> tuple[float, float, str, str]:  # type: ignore
         "PRESUMPTIVE IBC Table 1806.2: class 3 on the stone, the site's class on the native")
 
 
+def native_cohesion(ctx, soil) -> float:  # type: ignore[no-untyped-def]
+    """The native's Table 1806.2 cohesion, only where the plane grades on that table: a
+    stated phi' replaces it."""
+    return soil.cohesion_psf if design_friction(ctx, soil)[2] == "presumptive" else 0.0
+
+
 def restraint_friction(ctx, soil) -> float:  # type: ignore[no-untyped-def]
     """The bed friction an UNFAVOURABLE (restraint) row grades at: the confirmed report
     value, else the specified ``bed_friction_max``, else the design friction itself."""
@@ -355,6 +365,8 @@ def soil_inputs(ctx, soil) -> tuple[Quantity, ...]:  # type: ignore[no-untyped-d
             Quantity("bed_friction", basis["bed_friction"], "", 0.001),
             Quantity("restraint_friction", basis["restraint_friction"], "", 0.001),
             Quantity("native_friction", basis["native_friction"], "", 0.001),
+            *((Quantity("native_cohesion", cohesion, "psf", 1.0),)
+              if (cohesion := native_cohesion(ctx, soil)) else ()),
             Quantity("soil_confirmed",
                      1.0 if getattr(site, "confirmed_soil", None) is not None else 0.0,
                      "-", 0.5))

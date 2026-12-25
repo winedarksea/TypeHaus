@@ -39,6 +39,7 @@ class PrefixLabels(dict):
 
 SOIL_LABELS = {
     "bed_friction": "design friction of concrete on the washed-stone bed",
+    "native_cohesion": "cohesion of the native clay or silt at the bed bottom",
     "restraint_friction": "upper bed friction for the rows that friction hurts",
     "native_friction": "friction of the native soil at the bed bottom, tan phi'",
     "soil_confirmed": "soil parameters confirmed by a site report",

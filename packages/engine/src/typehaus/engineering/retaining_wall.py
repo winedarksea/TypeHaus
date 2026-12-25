@@ -98,6 +98,13 @@ declare_sheet(KIND, **retaining_sheet.WALL_SHEET)
 BASIS_VERSION = "8"
 
 
+def _grip(base) -> str:  # type: ignore[no-untyped-def]
+    if base.cohesion_psf:
+        return (f"cohesion {base.cohesion_psf:.0f} psf on the area in contact, not over half "
+                f"the dead load (IBC §1806.3.2)")
+    return f"friction {base.friction_coefficient:.2f}"
+
+
 def _drainage_note(ctx: EngineeringContext, wall) -> str:  # type: ignore[no-untyped-def]
     """The no-hydrostatic-case caveat, and WHAT it is resting on.
 
@@ -390,7 +397,10 @@ def _one(ctx: EngineeringContext, wall,  # type: ignore[no-untyped-def]
         # A restrained wall's sliding is the court's, on the court's soil basis (incl. the
         # specified/confirmed soil); a free one slides on its own base.
         *(court_soil_inputs(ctx, soil) if restrained else
-          (Quantity("friction_coefficient", base.friction_coefficient, "", 0.01),)),
+          (Quantity("friction_coefficient", base.friction_coefficient, "", 0.01),
+           # Clay and silt only, so a wall on sand or gravel keeps its fingerprint.
+           *((Quantity("cohesion", base.cohesion_psf, "psf", 1.0),)
+             if base.cohesion_psf else ()))),
         Quantity("allowable_bearing", base.allowable_bearing_psf, "psf", 1.0),
         Quantity("concrete_unit_weight", CONCRETE_UNIT_WEIGHT_PCF, "pcf", 1.0),
         # ** WHAT MAKES CHANGING THE CONCRETE OR THE STEEL STALE THIS WALL'S SEAL. ** f'c,
@@ -419,7 +429,7 @@ def _one(ctx: EngineeringContext, wall,  # type: ignore[no-untyped-def]
         f"{soil.citation}.",
         soil_provenance_note(soil),
         f"Retained soil: {soil.soil_class}. Base bears on: {base.soil_class} "
-        f"(friction {base.friction_coefficient:.2f}, allowable "
+        f"({_grip(base)}, allowable "
         f"{base.allowable_bearing_psf:,.0f} psf).",
         _drainage_note(ctx, wall),
         "No seismic increment, no reinforcement design, no global-stability or settlement "

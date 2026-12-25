@@ -57,16 +57,31 @@ def _weights(case, geom) -> tuple[Step, ...]:  # type: ignore[no-untyped-def]
 
 
 def sliding(case, geom, base) -> tuple[Step, ...]:  # type: ignore[no-untyped-def]
-    mu = base.friction_coefficient
-    return (*_thrust(case, geom), *_weights(case, geom),
-            Step("mu", "friction between footing and bed", mu, "",
-                 source="IBC Table 1806.2 class of the bearing material"),
-            Step("F", "sliding resistance (passive neglected)", case.resistance_plf, "plf",
-                 "mu W + passive", f"{num(mu)} x {num(case.weight_plf)} + "
-                 f"{num(case.terms['passive'])}"),
+    return (*_thrust(case, geom), *_weights(case, geom), *_base_resistance(case, geom, base),
             Step("FS_req", "safety factor required", REQUIRED_FS, "", source="IRC R404.4"),
             Step("FS", "safety factor against sliding", case.fs_sliding, "", "F / T",
                  f"{num(case.resistance_plf)} / {num(case.thrust_plf)}"))
+
+
+def _base_resistance(case, geom, base) -> tuple[Step, ...]:  # type: ignore[no-untyped-def]
+    passive = case.terms["passive"]
+    if not base.cohesion_psf:
+        mu = base.friction_coefficient
+        return (Step("mu", "friction between footing and bed", mu, "",
+                     source="IBC Table 1806.2 class of the bearing material"),
+                Step("F", "sliding resistance (passive neglected)", case.resistance_plf, "plf",
+                     "mu W + passive", f"{num(mu)} x {num(case.weight_plf)} + {num(passive)}"))
+    b, contact = geom.footing_width_ft, case.terms["contact"]
+    return (
+        Step("c", "cohesion between footing and clay or silt", base.cohesion_psf, "psf",
+             source=f"IBC Table 1806.2 class {base.ibc_class}, note b; the class has no friction"),
+        Step("B_c", "width of the footing in contact with the soil", contact, "ft",
+             "B, or 3 (B / 2 - |e|) outside the middle third",
+             f"B {num(b)}, e {num(case.eccentricity_ft)}", "the eccentricity row"),
+        Step("F", "sliding resistance (passive neglected)", case.resistance_plf, "plf",
+             "min(c B_c, W / 2) + passive",
+             f"min({num(base.cohesion_psf)} x {num(contact)}, {num(case.weight_plf)} / 2) + "
+             f"{num(passive)}", "IBC §1806.3.2: not over one-half the dead load"))
 
 
 def base_restraint(system) -> tuple[Step, ...]:  # type: ignore[no-untyped-def]

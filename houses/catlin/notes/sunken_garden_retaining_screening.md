@@ -190,6 +190,51 @@ they need is a base.
 
 ---
 
+## 4A. Hand cases for terms this court does not use (2026-12-25)
+
+`retaining_wall` also grades walls on other soils and with other loads. Each case below is worked
+by hand, per foot of wall, and pinned in `tests/test_retaining_hand_cases.py`. None of them is a
+Catlin wall, and none moves a number above.
+
+### 4A.1 Clay or silt under the footing: cohesion, not friction
+
+Text read on UpCodes, 2020 Minnesota Building Code (IBC 2018 chapter 18, which Minn. R. chapter
+1305 amends only at 1805 and 1809), 2026-12-25:
+
+- Table 1806.2 row 5 (CL, ML, MH, CH): no friction coefficient, cohesion 130 psf. Note b: the
+  cohesion is "multiplied by the contact area, as limited by Section 1806.3.2".
+- §1806.3.2: on those soils "the lateral sliding resistance shall not exceed one-half the dead
+  load". §1806.3.1 lets it combine with lateral bearing.
+
+So `F = min(130 B_c, W / 2) + passive`. `B_c` is the width in contact: `B` with the resultant in
+the middle third, else `3 (B/2 - |e|)`.
+
+**Case A, the cohesion governs.** ML (active 45), soil 110 pcf. An 8" stem 5'-0" tall on a 10'-0" x
+1'-0" footing, centred (toe = heel = 4.667'), holding 5'-0".
+
+```
+H = 5 + 1 = 6.0'                    T   = 45 x 6^2 / 2              =   810 plf
+W_stem = 0.6667 x 5 x 150 =   500   W_ftg = 10 x 1 x 150 = 1,500    W_heel = 4.6667 x 5 x 110 = 2,567
+W   = 4,567 plf                     M_o = 810 x 6 / 3               = 1,620 ft-lb/ft
+M_r = 1,500 x 5 + 500 x 5 + 2,567 x (10 - 2.3333)                   = 29,678 ft-lb/ft
+x   = (29,678 - 1,620) / 4,567 = 6.144'    e = 5 - 6.144 = -1.144'  (B/6 = 1.667', so B_c = B)
+F   = min(130 x 10 = 1,300,  4,567 / 2 = 2,283)                     = 1,300 plf
+FS  = 1,300 / 810                                                   = 1.60   (required 1.5)
+```
+
+**Case B, half the dead load governs.** The same 8" stem 2'-0" tall on a 4'-0" x 8" footing.
+
+```
+H = 2.6667'   T = 45 x 2.6667^2 / 2 = 160 plf
+W = 0.6667 x 2 x 150 + 4 x 0.6667 x 150 + 1.6667 x 2 x 110 = 200 + 400 + 366.7 = 966.7 plf
+F = min(130 x 4 = 520,  966.7 / 2 = 483.3) = 483.3 plf      FS = 3.02
+```
+
+**A whole body** (`retaining_system`'s deep plane on clay): 100,000 lb over 500 sf slides at
+`min(130 x 500 = 65,000, 100,000 / 2 = 50,000) = 50,000 lb`; over 300 sf, `39,000 lb`.
+
+---
+
 ## 5. What this note does NOT do
 
 - **No drainage or hydrostatic design.** Every number above presumes the drainage behind

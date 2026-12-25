@@ -26,7 +26,11 @@ from dataclasses import dataclass, field
 
 from shapely.geometry import Polygon
 
-from typehaus.engineering.soil import CONCRETE_UNIT_WEIGHT_PCF, SOIL_UNIT_WEIGHT_BAND_PCF
+from typehaus.engineering.soil import (
+    CONCRETE_UNIT_WEIGHT_PCF,
+    SOIL_UNIT_WEIGHT_BAND_PCF,
+    sliding_resistance,
+)
 from typehaus.resolve.overlay import union_all
 
 _M = 0.3048
@@ -105,6 +109,14 @@ class Body:
     soil_pcf: float
     #: Tags of the spliced walls and their footings: in the body by their concrete only.
     spliced: frozenset[str] = frozenset()
+    #: A clay's or silt's cohesion on the plane, over the plan area sliding on it.
+    cohesion_psf: float = 0.0
+    contact_sf: float = 0.0
+
+    def resistance(self, water: Water = DRY) -> float:
+        """Friction, or cohesion up to half the weight on the plane (IBC §1806.3.2)."""
+        return sliding_resistance(self.friction, self.cohesion_psf, self.weight(water),
+                                  self.contact_sf)
 
     def weight(self, water: Water = DRY) -> float:
         level = water.level_ft if water.both_sides else None
@@ -148,7 +160,7 @@ class Body:
 
     def fs(self, water: Water = DRY) -> float:
         demand = self.resultant(water)
-        return self.friction * self.weight(water) / demand if demand else float("inf")
+        return self.resistance(water) / demand if demand else float("inf")
 
     def weight_on(self, footprint, water: Water = DRY) -> float:  # type: ignore[no-untyped-def]
         """The share of the body's weight standing on ``footprint`` (plan, ft)."""
@@ -322,8 +334,8 @@ def _width(poly, axis) -> float:  # type: ignore[no-untyped-def]
     return max(proj) - min(proj)
 
 
-def deep_plane_body(ctx, body: Body, *, friction: float, native_pcf: float  # type: ignore[no-untyped-def]
-                    ) -> tuple[Body | None, list[str]]:
+def deep_plane_body(ctx, body: Body, *, friction: float, native_pcf: float,  # type: ignore[no-untyped-def]
+                    cohesion_psf: float = 0.0) -> tuple[Body | None, list[str]]:
     """``body`` plus the beds under it and the native core they enclose, on the deep plane.
 
     The plane is the deepest bed bottom under the loop (the soakaway course). Everything
@@ -374,7 +386,7 @@ def deep_plane_body(ctx, body: Body, *, friction: float, native_pcf: float  # ty
     pushes = tuple(Push(p.tag, p.direction, _width(hull, _axis_of(p.direction)), p.top_ft,
                         p.efp, p.lateral_plf) for p in body.pushes)
     return Body("deep plane", plane, friction, tuple(prisms), pushes, native_pcf,
-                body.spliced), []
+                body.spliced, cohesion_psf, hull.area), []
 
 
 def _axis_of(direction: tuple[float, float]):  # type: ignore[no-untyped-def]
