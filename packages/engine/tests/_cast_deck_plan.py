@@ -25,6 +25,7 @@ from typehaus.model import (
     Pad,
     Post,
     Railing,
+    SpotElevation,
     ft,
     inch,
     pt,
@@ -81,11 +82,14 @@ def wall_ties() -> tuple:
                            connects=(f"BM-{name}", "W-2")) for name, y in (("S", 0), ("N", 8)))
 
 
-def context(*elements, **fields) -> EngineeringContext:
+def context(*elements, spots: tuple = (), **fields) -> EngineeringContext:
+    """``spots``: ``(x ft, y ft, elevation ft)`` grade stations."""
     library = box_library(
         materials=(WOOD, Material(tag="concrete", name="Concrete", r_per_inch=0.08)),
         assemblies=(*box_library().assemblies, CAST))
     project = box_project(grade=ft(0), design_wind_speed_mph=115.0, wind_exposure="B",
-                          risk_category="II")
+                          risk_category="II", spot_elevations=tuple(
+                              SpotElevation(position=pt(ft(x), ft(y)), elevation=ft(z))
+                              for x, y, z in spots))
     plan = box_plan(*elements, library=library, project=project)
     return EngineeringContext(plan=plan, model=resolved(plan), **{"soil_class": "GM", **fields})
