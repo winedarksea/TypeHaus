@@ -291,6 +291,7 @@ BUILDING_ITEMS: tuple[PermitItemSpec, ...] = (
     # and 507.14-507.23, leaving 507.5 standing). The id spells Minn. R. 4714.0608,
     # which rewrites 608.5 (renamed from `code.P2804_...` 2026-09-23).
     PermitItemSpec("Water-heater relief and pan", ("code.MN_4714_0608_water_heater_relief",
+                                                   "code.UPC_507_5_water_heater_pan",
                                                    "mep.pex_water_heater_clearance"),
                    ("MN Plumbing Code (ch. 4714) 608.5",
                     "MN Plumbing Code (ch. 4714) 507.5",

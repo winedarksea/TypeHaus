@@ -36,17 +36,16 @@ _MAX_TERMINATION = inch(18)
 _FLOOR_TOL_M = inch(1).meters  # a slab's fall across a heater's own footprint
 _RISE_TOLERANCE_M = 0.005  # 5 mm of routing noise is not a trap
 
-#: The two citations, spelled as the rest of the plumbing checks spell ch. 4714.
+#: Minnesota's own 608.5, and the model code's pan rule, which Minnesota keeps.
 _DISCHARGE = "MN Plumbing Code (ch. 4714) 608.5"
-_PAN = "MN Plumbing Code (ch. 4714) 507.5"
+_PAN = "UPC 2018 507.5"
 
 
 @check(Tier.CODE, "code.MN_4714_0608_water_heater_relief", requires=MINNESOTA)
 def water_heater_relief(ctx: CheckContext) -> list[Finding]:
     """UPC 608.5 — every water heater's relief valve discharges through an unobstructed pipe."""
     cid, code = "code.MN_4714_0608_water_heater_relief", _DISCHARGE
-    heaters = [e for e in ctx.plan.all_elements()
-               if e.element_kind == "Equipment" and e.kind is EquipmentKind.WATER_HEATER]
+    heaters = _heaters(ctx)
     if not heaters:
         return [by_result(cid, Result.UNKNOWN, "no water heater is modeled", (), code)]
     runs = {r.tag: r for r in ctx.model.pipe_runs}
@@ -101,11 +100,22 @@ def water_heater_relief(ctx: CheckContext) -> list[Finding]:
                                  f"{above_floor / .0254:.0f}\" above the floor; Minn. R. "
                                  "4714.0608 (UPC 608.5(3)) requires an air gap within 18\" "
                                  "of the floor", (heater.tag, ref), _DISCHARGE))
+    return out
 
-        # UPC 507.5: a pan wherever a leak damages what is below. A heater standing on a slab
-        # has nothing below it to damage, which is why this is conditional rather than
-        # universal — and it is the one part of the rule that needs the building, not the
-        # appliance.
+
+@check(Tier.CODE, "code.UPC_507_5_water_heater_pan", requires=UPC)
+def water_heater_pan(ctx: CheckContext) -> list[Finding]:
+    """UPC 507.5 — a pan wherever a leak damages what is below.
+
+    A heater standing on a slab has nothing below it to damage: the one part of the rule that
+    needs the building, not the appliance.
+    """
+    cid = "code.UPC_507_5_water_heater_pan"
+    heaters = _heaters(ctx)
+    if not heaters:
+        return [by_result(cid, Result.UNKNOWN, "no water heater is modeled", (), _PAN)]
+    out: list[Finding] = []
+    for heater in heaters:
         if _stands_on_slab(ctx, heater):
             out.append(by_result(cid, Result.PASS,
                                  f"{heater.tag} stands on a slab — UPC 507.5 requires no pan",
@@ -119,6 +129,11 @@ def water_heater_relief(ctx: CheckContext) -> list[Finding]:
                                  "UPC 507.5 requires one where a leak causes damage",
                                  (heater.tag,), _PAN))
     return out
+
+
+def _heaters(ctx: CheckContext) -> list:
+    return [e for e in ctx.plan.all_elements()
+            if e.element_kind == "Equipment" and e.kind is EquipmentKind.WATER_HEATER]
 
 
 def _storey_of(ctx: CheckContext, tag: str) -> str | None:
@@ -182,8 +197,7 @@ def pex_water_heater_clearance(ctx: CheckContext) -> list[Finding]:
     from typehaus.resolve.mep_ports import placed_ports
 
     cid = "mep.pex_water_heater_clearance"
-    heaters = [e.tag for e in ctx.plan.all_elements()
-               if e.element_kind == "Equipment" and e.kind is EquipmentKind.WATER_HEATER]
+    heaters = [e.tag for e in _heaters(ctx)]
     runs = [r for r in ctx.model.pipe_runs if r.system in _WATER and len(r.path) >= 2]
     if not heaters:
         # N/A is earned only by a house with no hot water at all; hot piping and no heater
