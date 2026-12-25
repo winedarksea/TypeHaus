@@ -134,6 +134,10 @@ over the toe counts only where the model shows cover (decision #220, `engineerin
 Read `engineering.md` too. A trussed roof is the supplier's design: a `rafter/*` item deferred to them,
 with `structural.truss_reactions` and `Roof.published_reactions` for the reactions.
 
+An I-joist roof frames no end joist at a flush rake whose gable wall's raked plates reach the deck
+(`resolve/framing/roof_gable_edge.py`): the deck is nailed into the plate, which laps the eave wall,
+and the gable ties go stud to plate (`ROLE_GABLE_PLATE_TIE`). Any other rake keeps its end rafter.
+
 ## Stated engineering keys
 
 Beside `deck_snow_excluded`, `[structural]` takes `retaining_perched_snow_excluded`,

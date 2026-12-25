@@ -7,7 +7,7 @@ import pytest
 from _helpers import assert_wire_mesh
 
 from typehaus.findings import Result
-from typehaus.hardware.catalog import ROLE_EMBEDDED_STRAP_HOLDOWN
+from typehaus.hardware.catalog import ROLE_EMBEDDED_STRAP_HOLDOWN, ROLE_GABLE_PLATE_TIE
 from typehaus.hardware.config import DEFAULT_HARDWARE_TAKEOFF_CONFIG
 from typehaus.joints.derive import derived_joints
 from typehaus.joints.markers import MARKER_RULES
@@ -65,8 +65,9 @@ def test_hanger_seats_use_carried_member_ends_and_face_into_them(catlin_model_ro
     solids = {solid.uid: solid for solid in _simpson_solids(catlin_model_ro)}
     tested = []
     for joint in derived_joints(catlin_model_ro, DEFAULT_HARDWARE_TAKEOFF_CONFIG):
-        # A corner STHD carries outward_xy too, but hangs no member.
-        if joint.outward_xy is None or joint.role == ROLE_EMBEDDED_STRAP_HOLDOWN \
+        # A corner STHD and a gable's plate tie carry outward_xy too, but hang no member.
+        if joint.outward_xy is None \
+                or joint.role in (ROLE_EMBEDDED_STRAP_HOLDOWN, ROLE_GABLE_PLATE_TIE) \
                 or marker_uid(joint.key) not in solids:
             continue
         member = index.members[joint.carried_member_key]
@@ -97,7 +98,7 @@ def test_opposite_ridge_ties_have_separate_markers(catlin_model_ro):
     joints = [joint for joint in derived_joints(catlin_model_ro, DEFAULT_HARDWARE_TAKEOFF_CONFIG)
               if joint.part == "H8"]
     markers = {solid.uid for solid in catlin_model_ro.solids if solid.product == "H8"}
-    assert len(joints) == len({joint.key for joint in joints}) == len(markers) == 80
+    assert len(joints) == len({joint.key for joint in joints}) == len(markers) == 72
 
 
 def test_canopy_joint_straps_follow_the_roof_and_cross_the_garage_joint(catlin_model_ro):

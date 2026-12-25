@@ -8,13 +8,15 @@ from dataclasses import dataclass
 from typehaus.hardware.catalog import ROLE_HURRICANE_TIE, ROLE_IJOIST_ROOF_TIE
 from typehaus.hardware.config import UpliftTieRules
 from typehaus.resolve.framing.profiles import cross_section
-from typehaus.resolve.framing.roof_ridge_closure import RIDGE_PLATE_CONNECTION
+from typehaus.resolve.framing.roof_ridge_closure import (
+    RIDGE_CLOSURE_CONNECTION,
+    RIDGE_PLATE_CONNECTION,
+)
 from typehaus.resolve.model import FramedMember, ResolvedModel, ResolvedRoof
 from typehaus.resolve.roof_geometry import roof_slope_factor
 
 #: NW-D217 note 1 limits the H2.5A family on a roof I-joist to this rise in 12.
 H25A_IJOIST_MAX_RISE_IN_12 = 3.0
-_STATION_TOL_M = 1e-3
 
 
 def is_steep_ijoist_roof(roof: ResolvedRoof, profile: str) -> bool:
@@ -47,7 +49,7 @@ def ridge_plate_of(roof: ResolvedRoof) -> FramedMember | None:
 
 @dataclass(frozen=True)
 class RidgePlateScrews:
-    """The screws holding one ridge plate down, counted by the bays between joist stations."""
+    """The screws holding one ridge plate down, counted by its bays: a closure block fills each."""
 
     profile: str
     bays: int
@@ -60,9 +62,6 @@ def ridge_plate_screws(model: ResolvedModel, rules: UpliftTieRules) -> list[Ridg
         plate = ridge_plate_of(roof)
         if plate is None:
             continue
-        axis = 0 if roof.ridge_direction == "x" else 1
-        stations = sorted({round(m.p1[axis] / _STATION_TOL_M)
-                           for m in roof.members if m.category == "rafter"})
-        bays = max(len(stations) - 1, 0)
+        bays = sum(m.connection == RIDGE_CLOSURE_CONNECTION for m in roof.members)
         found.append(RidgePlateScrews(plate.profile, bays, bays * rules.ridge_plate_screws_per_bay))
     return found

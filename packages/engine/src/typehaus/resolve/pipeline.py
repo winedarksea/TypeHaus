@@ -152,19 +152,19 @@ def resolve(plan: PlanModel) -> tuple[ResolvedModel, list[Finding]]:
 
         apply_girt_starter_rise(model)
         findings.extend(frame_model(plan, model))
+        from typehaus.resolve.framing.roof_gable_edge import lap_rake_toes
         from typehaus.resolve.framing.sill_plate import treat_pour_sole_plates
-
-        treat_pour_sole_plates(model)  # a wall on a pour frames its treated sill
         from typehaus.resolve.jamb_fill import resolve_jamb_fills
 
+        treat_pour_sole_plates(model)  # a wall on a pour frames its treated sill
+        lap_rake_toes(model)  # a gable that carries its roof's edge reaches the eave corner
         resolve_jamb_fills(model)
         # Strapping over whatever the wall turned out to be: a separate pass because a
         # FURRING layer frames its own grid in its own band even when the wall behind it
         # is a pour, and `frame_wall` returns early for those (→ framing/furring.py).
         findings.extend(frame_furring(plan, model))
-        # The intermittent truss that carries an on-edge outrigger band: blocks, tabs, the
-        # opening ladder and the outie-window buck. Strictly after `frame_furring`, which is
-        # what frames the outriggers this pass hangs everything off (→ framing/truss_wall.py).
+        # The intermittent truss that carries an on-edge outrigger band. Strictly after
+        # `frame_furring`, whose outriggers this pass hangs off (→ framing/truss_wall.py).
         findings.extend(frame_truss_walls(plan, model))
         # Soffit ladders hang off records the envelope stage already created.
         resolve_soffit_contacts(model)

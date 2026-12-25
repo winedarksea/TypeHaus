@@ -18,14 +18,9 @@ birdsmouth", which is why catlin's attic partitions stood 11 7/8" inside their r
   pocket in a gable wall). A ridge passing through a wall, or sunk into a partition that
   runs along under it, has no seat at all.
 
-* **gable end rafter** — a rafter running ALONG a wall (under 30° in plan) whose framed
-  top is raked to the SAME deck plane as the rafter's top. That is the resolver's gable
-  convention, not a clash: ``roof_geometry.apply_to_roof_wall_tops`` rakes a gable to the
-  deck its sheathing reaches, and ``framing/roof.py`` sets the end rafter "fully inside the
-  gable wall plane". What it stands for is the end rafter bearing on the gable's raked top
-  plate (IRC Table R602.3(1), rafter to top plate). A rafter along a wall at any other
-  height, or across one, still takes the seat rule. Only an I-joist roof still shares that
-  volume: under a sawn end rafter the plates stop at its underside (``rake_plate_drop_m``).
+A gable's end rafter needs no clause. A sawn one has the wall's framing stop at its underside
+(``roof_rakes.rake_plate_drop_m``); an I-joist roof frames none over a gable whose plates run up
+to the deck (``framing/roof_gable_edge``).
 """
 
 from __future__ import annotations
@@ -76,24 +71,6 @@ def _sample_points(inter) -> list[tuple[float, float]]:
     return pts
 
 
-def _raked_top_at(top, pt) -> float | None:
-    """A raked wall's framed top at plan ``pt``, or None past its axis ends (a gable split
-    at its apex: that point is its colinear neighbour's to grade)."""
-    (a, b), z0, z1 = top
-    dx, dy = b[0] - a[0], b[1] - a[1]
-    run2 = dx * dx + dy * dy
-    t = 0.0 if run2 < 1e-18 else ((pt[0] - a[0]) * dx + (pt[1] - a[1]) * dy) / run2
-    if t < -1e-6 or t > 1 + 1e-6:
-        return None
-    return z0 + (z1 - z0) * min(1.0, max(0.0, t))
-
-
-def _on_raked_plate(top, roof, inter, tol_z: float) -> bool:
-    tops = [(_raked_top_at(top, pt), pt) for pt in _sample_points(inter)]
-    tops = [(z, pt) for z, pt in tops if z is not None]
-    return bool(tops) and all(abs(z - roof.zband_at(pt)[1]) <= tol_z for z, pt in tops)
-
-
 def grade_seat(roof: _Candidate, wall: _Candidate, inter, walls: WallReadings,
                tol_z: float) -> SeatVerdict:
     """Grade one roof-member vs wall-top contact that shares volume."""
@@ -108,9 +85,6 @@ def grade_seat(roof: _Candidate, wall: _Candidate, inter, walls: WallReadings,
         return SeatVerdict(False, roof, wall, reason=(
             "the ridge beam has no end pocketed in this wall, and a beam sunk into a wall "
             "top has no seat"))
-    top = walls.raked_tops.get(wall.parent)
-    if not crosses and top is not None and _on_raked_plate(top, roof, inter, tol_z):
-        return SeatVerdict(True, roof, wall, reason="gable end rafter on its raked plate")
     depth, roof_depth, bears = 0.0, float("inf"), True
     for pt in _sample_points(inter):
         r_lo, r_hi = roof.zband_at(pt)
@@ -133,7 +107,6 @@ def grade_seat(roof: _Candidate, wall: _Candidate, inter, walls: WallReadings,
 class WallReadings:
     axes: dict  # uid -> plan axis
     polys: dict  # uid -> plan footprint
-    raked_tops: dict  # uid -> (axis, top z at start, top z at end), raked walls only
     #: (roof uid, beam tag) for each beam a roof names in ``bearing_refs``
     roof_beams: frozenset = frozenset()
 
@@ -151,19 +124,15 @@ def wall_readings(model) -> WallReadings:
     beams = {el.tag for el in elements if isinstance(el, Beam)}
     roof_beams = frozenset((el.uid, ref) for el in elements if isinstance(el, Roof)
                            for ref in el.bearing_refs if ref in beams)
-    axes, polys, tops = {}, {}, {}
+    axes, polys = {}, {}
     for wall in getattr(model, "walls", ()) or ():
         axes[wall.uid] = wall.axis
-        z0, z1 = getattr(wall, "top_z0_m", None), getattr(wall, "top_z1_m", None)
-        if z0 is not None and z1 is not None and abs(z0 - z1) > 1e-6:
-            drop = getattr(wall, "rake_plate_drop_m", 0.0)  # framing under a rake ladder
-            tops[wall.uid] = (wall.axis, z0 - drop, z1 - drop)
         rings = [Polygon(ly.polygon) for ly in wall.layers
                  if not ly.is_cavity and len(ly.polygon) >= 3]
         rings = [r for r in rings if r.is_valid and r.area > 0]
         if rings:
             polys[wall.uid] = union_all(rings)
-    return WallReadings(axes, polys, tops, roof_beams)
+    return WallReadings(axes, polys, roof_beams)
 
 
 def record_failed_seat(seats: dict, verdict: SeatVerdict) -> None:

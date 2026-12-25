@@ -45,6 +45,7 @@ from dataclasses import dataclass
 from typehaus.checks._authoring import engineered as _engineered
 from typehaus.checks._authoring import not_applicable
 from typehaus.checks.registry import CheckContext, Tier, check
+from typehaus.checks.structural._gable_joint import gable_joint
 from typehaus.checks.structural.published import graded_against_published_capacity
 from typehaus.findings import Finding, Result, Severity
 from typehaus.hardware.config import DEFAULT_HARDWARE_TAKEOFF_CONFIG
@@ -494,12 +495,8 @@ def _gable_links(ctx: CheckContext) -> list:
             links.append(Link(f"gable-end wall {end.wall_tag} to {end.roof_tag}", tags,
                               "an authored Connector naming it"))
             continue
-        ties = len(end.stations_m)
-        links.append(Link(
-            f"gable-end wall {end.wall_tag} to {end.roof_tag} over "
-            f"{end.length_m * 3.28084:.1f} ft of top plate",
-            tags, (f"{ties} derived LTP4 tying {end.gable_truss}" if end.gable_truss
-                   else f"{ties} derived gable-end ties") if ties else None))
+        name, hardware, gap = gable_joint(ctx.model, end)
+        links.append(Link(name, tags, hardware, not_evaluable=gap))
     return links
 
 

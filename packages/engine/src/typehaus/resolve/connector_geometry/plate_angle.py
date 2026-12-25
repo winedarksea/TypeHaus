@@ -4,7 +4,8 @@ The A35 as a joist-to-sill or block-to-sill tie (C-C-2026 A35 installation "jois
 the strip's width runs along the face, and its length folds half up the face and half
 across the sill top. ``ties._angle_tie`` keeps the upright post-to-beam frame the authored
 angles use. Heights come from the sill return under the tie, never from authored values.
-A landing's edge angle stands upright instead, in the corner of its joist and rim.
+A landing's edge angle stands upright instead, in the corner of its joist and rim. A gable
+that carries its roof's deck edge takes an angle down each tied stud from the raked plates.
 """
 
 from __future__ import annotations
@@ -12,6 +13,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from typehaus.hardware.catalog import (
+    ROLE_GABLE_PLATE_TIE,
     ROLE_LANDING_EDGE_ANGLE,
     ROLE_SILL_TIE,
     ROLE_WALL_TOP_TIE,
@@ -45,7 +47,7 @@ def plate_angle_dims(part: str) -> PlateAngle | None:
 
 
 def is_plate_angle(joint, part: str) -> bool:
-    return joint.role == ROLE_LANDING_EDGE_ANGLE or (
+    return joint.role in (ROLE_LANDING_EDGE_ANGLE, ROLE_GABLE_PLATE_TIE) or (
         joint.role in (ROLE_WALL_TOP_TIE, ROLE_SILL_TIE) and plate_angle_dims(part) is not None)
 
 
@@ -101,6 +103,8 @@ def plate_angle_body(index, joint) -> GMesh | None:
 
     if joint.role == ROLE_LANDING_EDGE_ANGLE:
         return _edge_angle_body(index, joint)
+    if joint.role == ROLE_GABLE_PLATE_TIE:
+        return _gable_angle_body(index, joint)
     dims = plate_angle_dims(joint.part)
     wall = index.model.wall(joint.members[0]) if joint.members else None
     floor = index.hosts.get(joint.members[1]) if len(joint.members) > 1 else None
@@ -120,6 +124,23 @@ def plate_angle_body(index, joint) -> GMesh | None:
     probe = (centre[0] + inward[0] * dims.leg_m / 2, centre[1] + inward[1] * dims.leg_m / 2)
     z_m = sill_top_z(index.model, probe, top, _returns(index))
     return plate_angle_mesh(dims, centre, inward, joint.z_m if z_m is None else z_m)
+
+
+def _gable_angle_body(index, joint) -> GMesh | None:
+    """The angle hung under the raked plates: its heel across the stud's face, on their line."""
+    wall = index.model.wall(joint.members[0])
+    plate = next((m for m in wall.members if m.category == "raked_plate"), None)
+    dims = FRAMING_ANGLES.get(joint.part.removesuffix("Z"))
+    if plate is None or dims is None:
+        return None
+    w, leg, t = dims.height_in, dims.leaf_width_in, STEEL_GAUGE_THICKNESS_IN[dims.gauge]
+    body = combine_meshes(box_mesh((-w / 2, 0.0, 0.0), (w / 2, leg, t)),
+                          box_mesh((-w / 2, 0.0, t), (w / 2, t, leg)))
+    nx, ny = joint.outward_xy
+    off = (plate.p0[0] - joint.point[0]) * -ny + (plate.p0[1] - joint.point[1]) * nx
+    return transform_mesh(
+        body, origin_m=(joint.point[0] - ny * off, joint.point[1] + nx * off, joint.seat_z_m),
+        x_axis=(-ny, nx, 0.0), y_axis=(nx, ny, 0.0), z_axis=(0.0, 0.0, -1.0))
 
 
 def _edge_angle_body(index, joint) -> GMesh | None:

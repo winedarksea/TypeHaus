@@ -180,5 +180,5 @@ def spacing_table(model: ResolvedModel) -> ScheduleTable | None:
 
 
 #: Structural roles whose take-off basis is a spacing rule, not a count.
-_SPACED = frozenset({"gable_end_tie", "lateral_tie_plate", "mudsill_anchor", "sill_anchor_bolt",
-                     "slab_plate_pin", "coil_strap"})
+_SPACED = frozenset({"gable_end_tie", "gable_plate_tie", "lateral_tie_plate", "mudsill_anchor",
+                     "sill_anchor_bolt", "slab_plate_pin", "coil_strap"})

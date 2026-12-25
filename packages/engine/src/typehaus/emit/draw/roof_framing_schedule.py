@@ -41,6 +41,7 @@ _TYPICAL = {
     roles.ROLE_HURRICANE_TIE: "Typical: each truss or rafter bearing on a wall",
     roles.ROLE_RIDGE_PLATE_STRAP: "Typical: each rafter pair, over the ridge",
     roles.ROLE_GABLE_END_TIE: "Typical: gable wall studs to the end rafter",
+    roles.ROLE_GABLE_PLATE_TIE: "Typical: gable wall studs to the raked plate",
 }
 #: Fasteners and block ties the take-off counts by the run: its scope, the member that takes
 #: them, and where they go.

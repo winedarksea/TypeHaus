@@ -27,6 +27,8 @@ ROLE_PARTITION_DEFLECTION_SCREW = "partition_deflection_screw"
 # for a joint whose governing load is lateral. The gable end is the classic wind failure in
 # a house that has everything else tied, which is exactly why it gets its own leg.
 ROLE_GABLE_END_TIE = "gable_end_tie"
+# The same tie where the gable carries the deck edge itself: stud to its own raked plates.
+ROLE_GABLE_PLATE_TIE = "gable_plate_tie"
 # A roof block's end angle is a different joint from a gable-wall tie, even where
 # both use LS30. Keep their located populations and ordering counts independent.
 ROLE_DIAPHRAGM_BLOCKING_END_TIE = "diaphragm_blocking_end_tie"

@@ -340,21 +340,17 @@ def test_roof_matches_old_pitch_knee_and_ridge(catlin_model):
     rise_over_run = (roof.ridge_z_m - roof.eave_z_m) / ((max(xs) - min(xs)) / 2)
     assert rise_over_run == pytest.approx(6.0 / 12.0)
     rafters = [member for member in roof.members if member.category == "rafter"]
-    # 19 station lines at 24" o.c. over two gable planes: stations span the bearing walls'
-    # 36' extent (not the cladding-lapped footprint), with the end stations inset half a
-    # member width so end rafters sit fully inside the gable wall planes.
+    # 17 station lines at 24" o.c. over two gable planes, inside the bearing walls' 36' extent.
+    # Each gable's raked plate carries the deck edge, so no joist stands in the end lines.
     #
     # At 24" o.c. the cheapest TJI in the line does not carry the 18'-0" HORIZONTAL span, so
-    # the roof is a TJI 230 — and it is the FLANGE that this test's end-inset reads, which is
-    # why the profile string matters and is not decoration: a bare "11.875 I-joist" guesses a
-    # 2 1/2" flange from the depth alone, and a named series states its real 2 5/16".
+    # the roof is a TJI 230.
     # + the study hoist's added line at y=36", both slopes.
-    assert len(rafters) == 40
+    assert len(rafters) == 36
     assert {member.profile for member in rafters} == {"11.875 TJI 230"}
-    flange_half = cross_section("11.875 TJI 230").width_m / 2.0
     stations = sorted({round(member.p0[1], 6) for member in rafters})
-    assert stations[0] == pytest.approx(flange_half, abs=1e-6)
-    assert stations[-1] == pytest.approx(ft(HOUSE_SIZE_FT).meters - flange_half, abs=1e-6)
+    assert stations[0] == pytest.approx(ft(2).meters, abs=1e-6)
+    assert stations[-1] == pytest.approx(ft(HOUSE_SIZE_FT - 2).meters, abs=1e-6)
     # The rafter sinks only the birdsmouth below the plate top — never its full depth.
     plate_top = ft(ATTIC_ELEV_FT + PLATE_FT).meters
     birdsmouth = inch(2.5 / 2.0).meters  # the 2 1/2" seat at 6:12 (#109)

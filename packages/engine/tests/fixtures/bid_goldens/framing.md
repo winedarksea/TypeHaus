@@ -33,7 +33,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | 11 7/8" TJI 230, 8' (11.875 TJI 230) | 31 | pc | blocking, joist, sister joist | 248 LF | building |
 | 11 7/8" TJI 230, 10' (11.875 TJI 230) | 19 | pc | joist | 190 LF | building |
 | 11 7/8" TJI 230, 20' (11.875 TJI 230) | 95 | pc | joist, sister joist | 1900 LF | building |
-| 11 7/8" TJI 230, 22' (11.875 TJI 230) | 40 | pc | rafter | 880 LF | building |
+| 11 7/8" TJI 230, 22' (11.875 TJI 230) | 36 | pc | rafter | 792 LF | building |
 | 11 7/8" floor truss, 8' (11.875 floor truss) | 1 | ea | joist | 8 LF | building |
 | 11 7/8" floor truss, 10' (11.875 floor truss) | 4 | ea | trimmer | 40 LF | building |
 | 11 7/8" floor truss, 12' (11.875 floor truss) | 5 | ea | joist | 60 LF | building |
@@ -123,7 +123,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | LP SmartSide 38 Series 3/8" Brushed Smooth primed panel siding, 4x8, vertical, 3/8" cladding panel (lp-smartside-smooth-panel:cladding panel) | 5 | sheets 4x8 | 5 sheets 4x8 over 86.4 SF net | building |
 | 3/4" plywood subfloor, 3/4" fireblock (plywood-subfloor:fireblock) | 1 | sheets 4x8 | 1 sheets 4x8 over 10.6 SF net | building |
 | 3/4" plywood subfloor, 3/4" subfloor (plywood-subfloor:subfloor) | 110 | sheets 4x8 | 110 sheets 4x8 over 3488.7 SF net | building |
-| Structural 1 plywood, 7/8" bearing stiffener rip (struct-1-plywood:bearing stiffener rip) | 3 | sheets 4x8 | 3 sheets 4x8 over 74.7 SF net | building |
+| Structural 1 plywood, 7/8" bearing stiffener rip (struct-1-plywood:bearing stiffener rip) | 3 | sheets 4x8 | 3 sheets 4x8 over 67.2 SF net | building |
 | Structural 1 plywood, 3/8" buck rip (struct-1-plywood:buck rip) | 19 | sheets 4x8 | 19 sheets 4x8 over 463.5 SF net | building |
 | Structural 1 plywood, 1/2" ceiling furring rip (struct-1-plywood:ceiling furring rip) | 1 | sheets 4x8 | 1 sheets 4x8 over 13.9 SF net | building |
 | Structural 1 plywood, 1/2" interior wall (struct-1-plywood:interior wall) | 2 | sheets 4x8 | 2 sheets 4x8 over 27.4 SF net | building |
@@ -169,7 +169,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | H2.5A hurricane/seismic tie (H2.5A:roof truss bearing) | 22 | ea |  | building |
 | H2.5ASS stainless hurricane/seismic tie (H2.5ASS:modeled connector) | 10 | ea |  | building |
 | H2.5AZ ZMAX hurricane/seismic tie (H2.5AZ:joist bearing) | 8 | ea |  | building |
-| H8 hurricane tie, roof I-joist through a web stiffener (H8:rafter bearing) | 80 | ea |  | building |
+| H8 hurricane tie, roof I-joist through a web stiffener (H8:rafter bearing) | 72 | ea |  | building |
 | HETA20Z embedded truss anchor (ZMAX), installed in pairs (HETA20Z:modeled connector) | 12 | ea |  | building |
 | HHUS410 face-mount hanger, 2-ply 1-3/4" LVL (HHUS410:hung framing) | 1 | ea |  | building |
 | HHUS410 face-mount hanger, 2-ply 1-3/4" LVL (HHUS410:hung framing) | 1 | ea |  | building |
@@ -194,14 +194,14 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | L70Z reinforcing angle, 7 in (ZMAX), landing edge to rim (L70Z:hung framing) | 1 | ea |  | building |
 | L70Z reinforcing angle, 7 in (ZMAX), landing edge to rim (L70Z:hung framing) | 1 | ea |  | building |
 | 3/4 in HDG hex lag screw with washer (LAG-34X5-HDG:connector site bolts) | 2 | ea |  | building |
-| LS30 skewable angle, gable-end stud to rafter (LS30:gable end wall) | 22 | ea |  | building |
+| LS30 skewable angle, gable-end stud to raked plate (LS30:gable raked plate) | 22 | ea |  | building |
 | LS30Z skewable angle, diaphragm blocking end (LS30Z:diaphragm blocking end angles) | 32 | ea |  | building |
 | LSCZ adjustable stair-stringer connector (ZMAX) (LSCZ:hung framing) | 2 | ea |  | building |
 | LSCZ adjustable stair-stringer connector (ZMAX) (LSCZ:hung framing) | 2 | ea |  | building |
 | LSCZ adjustable stair-stringer connector (ZMAX) (LSCZ:hung framing) | 2 | ea |  | building |
 | LSCZ adjustable stair-stringer connector (ZMAX) (LSCZ:hung framing) | 2 | ea |  | building |
 | LSCZ adjustable stair-stringer connector (ZMAX) (LSCZ:hung framing) | 6 | ea |  | building |
-| LSTA18 strap tie, joist to joist over a beveled ridge plate (LSTA18:roof ridge) | 20 | ea |  | building |
+| LSTA18 strap tie, joist to joist over a beveled ridge plate (LSTA18:roof ridge) | 18 | ea |  | building |
 | LSTA24 twist-free strap tie, rafter to rafter over the ridge (LSTA24:modeled connector) | 6 | ea |  | building |
 | LTP4 lateral tie plate, gable-end truss to top plate (LTP4:gable end wall) | 2 | ea |  | building |
 | LTP4 lateral tie plate (LTP4:modeled connector) | 7 | ea |  | building |
@@ -252,7 +252,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | SDWS Timber Screw (0.220 in shank), ridge plate to wall top plates (SDWS22600DB:ridge plate) | 38 | ea |  | building |
 | SDWS Timber Screw (0.220 in shank), stringer through spacer to stud (SDWS22600DB:stair stringer spacers) | 8 | ea |  | building |
 | SP4Z stud plate tie (2x4, ZMAX) (SP4Z:framed exterior wall) | 6 | ea |  | building |
-| SP6 stud plate tie (2x6) (SP6:framed exterior wall) | 340 | ea |  | building |
+| SP6 stud plate tie (2x6) (SP6:framed exterior wall) | 342 | ea |  | building |
 | 3/8 in Type 316 stainless through-bolt with nut and washer (SS316-BOLT-38:modeled connector) | 4 | ea |  | building |
 | 3-1/2 in square 316 stainless beam standoff shim pack, 1/2 in to 1 in (SS316-SHIM-35:modeled connector) | 13 | ea |  | building |
 | SCNR ring-shank connector nail, 0.148in x 3in, Type 316 (SSA10D:connector fasteners) | 192 | ea |  | building |
@@ -534,7 +534,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | L70Z reinforcing angle, 7 in (ZMAX), landing edge to rim (L70Z:hung framing) | — |
 | L70Z reinforcing angle, 7 in (ZMAX), landing edge to rim (L70Z:hung framing) | — |
 | 3/4 in HDG hex lag screw with washer (LAG-34X5-HDG:connector site bolts) | — |
-| LS30 skewable angle, gable-end stud to rafter (LS30:gable end wall) | — |
+| LS30 skewable angle, gable-end stud to raked plate (LS30:gable raked plate) | — |
 | LS30Z skewable angle, diaphragm blocking end (LS30Z:diaphragm blocking end angles) | — |
 | LSCZ adjustable stair-stringer connector (ZMAX) (LSCZ:hung framing) | — |
 | LSCZ adjustable stair-stringer connector (ZMAX) (LSCZ:hung framing) | — |

@@ -51,6 +51,17 @@ and printed the eave's gutter-flange continuity, which does not exist here (C7-E
   through to the rake's outer face, so the rake sheds onto the eave
   (`roof_wall_eave_detail.md`).
 - The cavity is closed by the deck oversail, as at the eaves (`metal_trim_kit.md`).
+- Deck edge: the gable's double raked 2x6 plate carries it, and no joist stands in the wall
+  (owner, 2026-12-25; `resolve/framing/roof_gable_edge.py`).
+  - End bay: first joist line 24.00" less half a 2-5/16" flange less the studs' inner face at
+    6.00" = 24.00 - 1.16 - 6.00 = 16.84" clear, under the field bay's 24.00 - 2.31 = 21.69".
+  - Nails: RSRS-01 at 4" o.c. into the plate, as at every support (`fortified_roof_cert.md`).
+    2.375" less the 19/32" deck = 1.78" into 3.00" of plate.
+  - Load on the wall: half the end bay, 16.84 / 2 = 8.4", plus the plate and the deck past it.
+    The end joist put the same strip on the same studs, so the wall's load does not rise.
+  - Eave corner: where the eave wall runs through, the raked plates run 5-1/2" on over it to its
+    outer face and stand on a 2x6 there, 243.75" to 253.15".
+  - LS30 ties: stud face to the raked plate's underside, in place of the joist's flange.
 - Rake nailer and its blocks: `catlin_truss_engineering.md` (gable framing).
 - Roof stack, membrane and foam: as `roof_wall_eave_detail.md`, which carries the
   arithmetic and the R806.5 path.

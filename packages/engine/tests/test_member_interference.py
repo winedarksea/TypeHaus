@@ -444,7 +444,7 @@ def test_a_rafter_seats_on_the_beam_its_roof_bears_on_and_on_no_other():
                           2.0 + 1.0 / 3 + inch(notch_in).meters,
                           seg=((1.0 + width / 2, -1.0), (1.0 + width / 2, 1.0)),
                           kind="beam", parent="BM-1")
-        walls = WallReadings({}, {}, {}, bearings)
+        walls = WallReadings({}, {}, bearings)
         pair = roof_and_bearing(beam, rafter, frozenset(), walls)
         return pair and grade_seat(*pair, rafter.poly.intersection(beam.poly), walls, 0.006)
 

@@ -46,6 +46,7 @@ from typehaus.resolve.framing.roof_gable import (
     roof_framing_stock,
     truss_member,
 )
+from typehaus.resolve.framing.roof_gable_edge import edge_overhang_m, gable_edges, on_gable
 from typehaus.resolve.framing.roof_lines import EXTRA_RAFTER_KEY, extra_rafter_lines
 from typehaus.resolve.framing.roof_opening import frame_roof_openings
 from typehaus.resolve.framing.roof_rakes import rafter_rakes
@@ -102,7 +103,8 @@ def frame_roofs(model: ResolvedModel) -> list[Finding]:
                 continue
             framed.append(replace(roof, members=_frame_trusses(model, roof, spec)))
             continue
-        rafters, line_findings = _roof_rafters(model, roof)
+        gables = gable_edges(model, roof)
+        rafters, line_findings = _roof_rafters(model, roof, gables)
         findings.extend(line_findings)
         beams, beam_findings = _resolve_ridge_beams(model, roof)
         findings.extend(beam_findings)
@@ -119,10 +121,10 @@ def frame_roofs(model: ResolvedModel) -> list[Finding]:
         rafters = tuple(replace(r, connection=connection) for r in rafters)
         stock = roof_framing_stock(model.plan)
         rafters, rakes = rafter_rakes(roof, rafters, stock)
-        blocks = eave_blocking(roof, element.eave_blocking if element else None, rafters,
+        blocks = eave_blocking(roof, element.eave_blocking if element else None, rafters, gables,
                                _eave_plumb_cuts(model, roof), _bearing_plate_top(model, roof))
         if seat == "bearing":
-            blocks += _segment_closures(model, roof, rafters, beams, stock.ridge_closure_member)
+            blocks += _segment_closures(model, roof, rafters, beams, stock, gables)
             findings += _shallow_closure(roof, blocks, stock.ridge_closure_member)
         members = (rafters + bearing_stiffeners(rafters, beam_member is not None, stock) + blocks
                    + beams + rakes + ceiling_joists(model, roof, rafters))
@@ -132,15 +134,16 @@ def frame_roofs(model: ResolvedModel) -> list[Finding]:
     return findings + ridge_boards(model)  # after the openings: a dormer's ties are framed there
 
 
-def _segment_closures(model, roof, rafters, beams, stock: str) -> tuple[FramedMember, ...]:
+def _segment_closures(model, roof, rafters, beams, stock, gables) -> tuple[FramedMember, ...]:
     """Ridge closures per beam segment, over the rafters that land on that segment."""
     axis = 0 if roof.ridge_direction == "x" else 1
     out: list[FramedMember] = []
     for index, beam in enumerate(beams):
         lo, hi = sorted((beam.p0[axis], beam.p1[axis]))
         own = tuple(r for r in rafters if lo - 1e-6 <= r.p1[axis] <= hi + 1e-6)
+        ends = tuple(g for g in gables if lo - 1e-6 <= g.end <= hi + 1e-6)
         for block in ridge_closures(roof, own, beam, roof_structure_plumb_depth_m(model, roof),
-                                    _pitch(roof), stock):
+                                    _pitch(roof), stock.ridge_closure_member, ends):
             out.append(block if index == 0 else replace(
                 block, child_key=f"{block.child_key}-s{index}"))
     return tuple(out)
@@ -170,7 +173,7 @@ def _roof_element(model: ResolvedModel, roof: ResolvedRoof) -> Roof | None:
 
 # --- rafter mode -------------------------------------------------------------------------
 
-def _roof_rafters(model: ResolvedModel, roof: ResolvedRoof
+def _roof_rafters(model: ResolvedModel, roof: ResolvedRoof, gables
                   ) -> tuple[tuple[FramedMember, ...], list[Finding]]:
     assembly = model.plan.library.resolve_assembly(roof.assembly)
     if assembly is None:
@@ -191,8 +194,7 @@ def _roof_rafters(model: ResolvedModel, roof: ResolvedRoof
     positions = [min(along_high, along_low + index * spacing) for index in range(count + 1)]
     if positions[-1] < along_high - 1e-9:
         positions.append(along_high)
-    # End rafters sit fully inside the gable wall plane: inset the end stations by half
-    # the member width off the bearing extent.
+    # End rafters sit fully inside the bearing extent: inset by half the member's width.
     half_width = cross_section(profile).width_m / 2.0
     if len(positions) >= 2 and along_high - along_low > 2.0 * half_width:
         positions[0] = along_low + half_width
@@ -205,6 +207,8 @@ def _roof_rafters(model: ResolvedModel, roof: ResolvedRoof
     # perpendicular depth and the birdsmouth notch is real (decision #109).
     plumb = depth * roof_slope_factor(roof)
     for index, run in enumerate(rafter_runs(roof, positions, _eave_plumb_cuts(model, roof))):
+        if index < regular and on_gable(gables, roof, run.foot, run.head, half_width):
+            continue
         length = math.hypot(run.head[0] - run.foot[0], run.head[1] - run.foot[1],
                             run.head_z_m - run.foot_z_m)
         members.append(FramedMember(
@@ -228,8 +232,6 @@ def _eave_plumb_cuts(model: ResolvedModel, roof: ResolvedRoof) -> tuple[float | 
         return (None, None)
     span_ax = 1 if roof.ridge_direction == "x" else 0
     eave_edges = ("south", "north") if roof.ridge_direction == "x" else ("west", "east")
-    overhangs = {edge.lower(): value.meters for edge, value in element.edge_overhangs}
-    default = element.overhang.meters if element.overhang is not None else 0.0
     # Only a WALL has a stud face to plumb-cut to. A canopy header is a beam: its eave
     # tail stops at the footprint edge, which is where a zero-overhang beam-borne eave
     # genuinely ends — there is no cladding standing proud of it to lap.
@@ -240,7 +242,7 @@ def _eave_plumb_cuts(model: ResolvedModel, roof: ResolvedRoof) -> tuple[float | 
     cuts: list[float | None] = []
     for edge_name, bound, outer in ((eave_edges[0], min(coords), min),
                                     (eave_edges[1], max(coords), max)):
-        if overhangs.get(edge_name, default) > 0.01:
+        if edge_overhang_m(element, edge_name) > 0.01:
             cuts.append(None)
             continue
         wall = min(walls, key=lambda w: abs(w.axis[0][span_ax] - bound))

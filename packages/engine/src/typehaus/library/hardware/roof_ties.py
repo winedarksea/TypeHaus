@@ -5,10 +5,13 @@ Split out of the former ``library/hardware.py``; see the package docstring.
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 from typehaus.hardware.catalog import (
     EXPOSURE_DRY,
     EXPOSURE_TREATED,
     ROLE_GABLE_END_TIE,
+    ROLE_GABLE_PLATE_TIE,
     ROLE_GABLE_TRUSS_ANCHOR,
     ROLE_HURRICANE_TIE,
     ROLE_IJOIST_ROOF_TIE,
@@ -252,6 +255,19 @@ LS30_GABLE_END_TIE = StructuralHardware(
                   "must be constrained against rotation when a single LS is used per "
                   "connection"),
     ),
+)
+
+#: The same angle where the gable carries an I-joist roof's deck edge and no rafter is over it.
+#: The deck's own nails into the raked plate take the load on from there.
+LS30_GABLE_PLATE_TIE = replace(
+    LS30_GABLE_END_TIE,
+    tag="simpson-ls30-gable-plate-tie",
+    name="LS30 skewable angle, gable-end stud to raked plate",
+    role=ROLE_GABLE_PLATE_TIE,
+    source="Simpson Strong-Tie LS30 skewable angle, 18 ga, 3-3/8 in long, 2-1/4 in legs, "
+           "field-bent 0-135 degrees (once). One leg on the 5-1/2 in face of a gable-end "
+           "stud, the other bent to the underside of the wall's raked top plates, whose upper "
+           "face the roof deck is nailed into. Lateral: the wall's out-of-plane reaction.",
 )
 
 LTP4_GABLE_TRUSS_ANCHOR = StructuralHardware(
