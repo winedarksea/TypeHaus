@@ -235,6 +235,9 @@ def finished_ceiling_at(index: CeilingIndex, storey_tag: str, room_tag: str | No
         lower(CeilingOver(hit.z_m, "stair", None, stair))
     if best.kind != "none":
         return best
+    room = model.plan.by_tag(room_tag) if room_tag else None
+    if isinstance(getattr(room, "ceiling", None), FollowRoof):
+        return best  # its named roof gave no face, and another roof is not its ceiling
     roof = next((r for r in model.roofs if r.tag == hit.tag), None)
     z = None if roof is None else lined_roof_z(model, roof, xy)
     return best if z is None else CeilingOver(z, "roof", None, roof)
