@@ -13,8 +13,7 @@ from pathlib import Path
 
 import typer
 
-from typehaus.cli._shared import _print_findings, _resolve_house, app, console
-from typehaus.findings import Severity
+from typehaus.cli._shared import _resolve_house, app, console, load_model
 
 #: The mill's column set: what to cut, how many, to what finished size, from what stock,
 #: with what profile — and whether it can come off one board.
@@ -120,19 +119,10 @@ def millwork(
     """
     import json
 
-    from typehaus.resolve import resolve
-    from typehaus.source import load_plan
     from typehaus.takeoff.hardwood import hardwood_takeoff
 
     directory = _resolve_house(house)
-    loaded = load_plan(directory)
-    if loaded.plan is None:
-        _print_findings(loaded.findings)
-        raise typer.Exit(1)
-    model, findings = resolve(loaded.plan)
-    if any(finding.severity is Severity.ERROR for finding in findings):
-        _print_findings(findings)
-        raise typer.Exit(1)
+    _, model = load_model(directory)
     from typehaus.takeoff.bench_millwork import bench_cut_rows
     from typehaus.takeoff.panel_stock import panel_order_rows
 

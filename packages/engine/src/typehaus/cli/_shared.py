@@ -17,6 +17,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from enum import StrEnum
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import typer
 from rich.console import Console
@@ -30,6 +31,10 @@ from typehaus._meta import (  # noqa: F401 - shared CLI export
     generation_date,
 )
 from typehaus.findings import HouseInputError, Result, Severity
+
+if TYPE_CHECKING:  # pragma: no cover - typing only
+    from typehaus.resolve.model import ResolvedModel
+    from typehaus.source.loader import LoadResult
 
 console = Console()
 
@@ -103,6 +108,22 @@ def house_files() -> Iterator[None]:
 
 def _resolve_house(house: Path | None) -> Path:
     return (house or Path.cwd()).resolve()
+
+
+def load_model(directory: Path) -> tuple[LoadResult, ResolvedModel]:
+    """Load and resolve a house; a plan that does not load or resolve prints why and exits 1."""
+    from typehaus.resolve import resolve
+    from typehaus.source import load_plan
+
+    loaded = load_plan(directory)
+    if loaded.plan is None:
+        _print_findings(loaded.findings)
+        raise typer.Exit(1)
+    model, findings = resolve(loaded.plan)
+    if any(finding.severity is Severity.ERROR for finding in findings):
+        _print_findings(findings)
+        raise typer.Exit(1)
+    return loaded, model
 
 
 def _detail(el: object) -> str:

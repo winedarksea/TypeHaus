@@ -14,15 +14,8 @@ from typing import Any
 
 import typer
 
-from typehaus.cli._shared import (
-    _print_findings,
-    _resolve_house,
-    app,
-    console,
-    house_files,
-)
+from typehaus.cli._shared import _resolve_house, app, console, house_files, load_model
 from typehaus.cli.bid_render import crew_markdown, package_markdown, readme, summary_markdown
-from typehaus.findings import Severity
 
 #: The CSV column set. Unpriced by default; ``--priced`` appends the four price columns.
 BID_COLUMNS = ("trade", "group", "section", "key", "description", "quantity", "unit",
@@ -38,8 +31,6 @@ def _load(directory: Path, priced: bool) -> tuple[Any, Any, dict[str, Any], dict
     from typehaus.emit.draw.house_layout import index_of
     from typehaus.emit.draw.sheets import build_sheet_index
     from typehaus.preferences import load_preferences
-    from typehaus.resolve import resolve
-    from typehaus.source import load_plan
     from typehaus.takeoff.bid_package import build_bid_packages
     from typehaus.takeoff.bom import bill_of_materials
     from typehaus.takeoff.crews import crews_for
@@ -48,22 +39,15 @@ def _load(directory: Path, priced: bool) -> tuple[Any, Any, dict[str, Any], dict
     from typehaus.takeoff.space_summary import estimate_areas
     from typehaus.takeoff.task_state import load_tasks
 
-    loaded = load_plan(directory)
-    if loaded.plan is None:
-        _print_findings(loaded.findings)
-        raise typer.Exit(1)
-    model, findings = resolve(loaded.plan)
-    if any(finding.severity is Severity.ERROR for finding in findings):
-        _print_findings(findings)
-        raise typer.Exit(1)
+    loaded, model = load_model(directory)
     with house_files():
         prices, crews = load_prices(directory), load_tasks(directory).crews
     if priced and prices is None:
         console.print("[red]--priced needs prices: this house has no prices.toml[/red]")
         raise typer.Exit(2)
-    labels = LabelIndex.from_plan(loaded.plan)
+    labels = LabelIndex.from_plan(model.plan)
     bom = bill_of_materials(model)
-    estimate = (estimate_costs(bom, prices, estimate_areas(model), product_labels(loaded.plan),
+    estimate = (estimate_costs(bom, prices, estimate_areas(model), product_labels(model.plan),
                                labels) if prices is not None else None)
     sheets = build_sheet_index(model, load_preferences(directory), house_dir=directory)
     views = index_of(sheets, sheets)

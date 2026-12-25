@@ -10,8 +10,7 @@ from pathlib import Path
 
 import typer
 
-from typehaus.cli._shared import _print_findings, _resolve_house, app, console
-from typehaus.findings import Severity
+from typehaus.cli._shared import _resolve_house, app, console, load_model
 
 
 def _kinds(value: str | None) -> frozenset[str]:
@@ -60,8 +59,6 @@ def print3d(
     import time
 
     from typehaus.print3d.policy import PrintSettings
-    from typehaus.resolve import resolve
-    from typehaus.source import load_plan
 
     try:
         from typehaus.solids3d import require_manifold3d
@@ -76,14 +73,7 @@ def print3d(
 
     started = time.perf_counter()
     directory = _resolve_house(house)
-    loaded = load_plan(directory)
-    if loaded.plan is None:
-        _print_findings(loaded.findings)
-        raise typer.Exit(1)
-    model, findings = resolve(loaded.plan)
-    if any(finding.severity is Severity.ERROR for finding in findings):
-        _print_findings(findings)
-        raise typer.Exit(1)
+    _, model = load_model(directory)
     resolved = time.perf_counter() - started
     settings = PrintSettings(
         bed_mm=_bed(bed), margin_mm=margin_mm, nozzle_mm=nozzle, min_feature_mm=min_feature_mm,

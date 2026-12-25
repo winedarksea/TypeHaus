@@ -10,13 +10,7 @@ from pathlib import Path
 
 import typer
 
-from typehaus.cli._shared import (
-    _print_findings,
-    _resolve_house,
-    app,
-    console,
-    house_files,
-)
+from typehaus.cli._shared import _resolve_house, app, console, house_files, load_model
 from typehaus.cli.takeoff_report import (
     _print_basis,
     _print_bid_ladder,
@@ -30,7 +24,6 @@ from typehaus.cli.takeoff_report import (
     _unpriced_note,
     print_price_gaps,
 )
-from typehaus.findings import Severity
 from typehaus.model.nec import NEC
 from typehaus.resolve.strap_braces import STRAP_CATEGORY
 
@@ -84,8 +77,6 @@ def _takeoff(house: Path | None, as_json: bool, summary: bool, csv: Path | None,
     from collections import Counter
 
     from typehaus.cli.prices import estimate_costs, load_prices
-    from typehaus.resolve import resolve
-    from typehaus.source import load_plan
     from typehaus.takeoff import bill_of_materials
     from typehaus.takeoff.labels import LabelIndex
     from typehaus.takeoff.product_labels import product_labels
@@ -93,16 +84,9 @@ def _takeoff(house: Path | None, as_json: bool, summary: bool, csv: Path | None,
     from typehaus.takeoff.tasks import level_index
 
     d = _resolve_house(house)
-    loaded = load_plan(d)
-    if loaded.plan is None:
-        _print_findings(loaded.findings)
-        raise typer.Exit(1)
+    _, model = load_model(d)
     with house_files():
         prices = load_prices(d)
-    model, findings = resolve(loaded.plan)
-    if any(finding.severity is Severity.ERROR for finding in findings):
-        _print_findings(findings)
-        raise typer.Exit(1)
     framing = Counter(f"{member.category}:{member.profile}" for member in model.all_members()
                       if member.category != STRAP_CATEGORY)
     bom = bill_of_materials(model)
@@ -219,8 +203,8 @@ def _takeoff(house: Path | None, as_json: bool, summary: bool, csv: Path | None,
         space_summary = build_space_summary(model)["overall"]
         areas = estimate_areas(model)
         payload["cost_estimate"] = estimate_costs(bom, prices, areas,
-                                                  product_labels(loaded.plan),
-                                                  LabelIndex.from_plan(loaded.plan),
+                                                  product_labels(model.plan),
+                                                  LabelIndex.from_plan(model.plan),
                                                   level_of=level_index(model))
         payload["space_summary"] = space_summary
     if csv is not None:

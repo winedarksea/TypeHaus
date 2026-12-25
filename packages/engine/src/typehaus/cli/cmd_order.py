@@ -11,14 +11,7 @@ from typing import Any
 
 import typer
 
-from typehaus.cli._shared import (
-    _print_findings,
-    _resolve_house,
-    app,
-    console,
-    house_files,
-)
-from typehaus.findings import Severity
+from typehaus.cli._shared import _resolve_house, app, console, house_files, load_model
 
 
 def _unit_price(prices: Any, keys: list[str]) -> str:
@@ -69,19 +62,10 @@ def order(
     import json
 
     from typehaus.cli.price_file import load_prices
-    from typehaus.resolve import resolve
-    from typehaus.source import load_plan
     from typehaus.takeoff.order_list import ORDER_COLUMNS, order_list
 
     directory = _resolve_house(house)
-    loaded = load_plan(directory)
-    if loaded.plan is None:
-        _print_findings(loaded.findings)
-        raise typer.Exit(1)
-    model, findings = resolve(loaded.plan)
-    if any(finding.severity is Severity.ERROR for finding in findings):
-        _print_findings(findings)
-        raise typer.Exit(1)
+    _, model = load_model(directory)
     listing = order_list(model, brand)
     with house_files():
         prices = load_prices(directory)

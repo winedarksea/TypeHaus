@@ -11,8 +11,7 @@ from pathlib import Path
 
 import typer
 
-from typehaus.cli._shared import _print_findings, _resolve_house, app, console
-from typehaus.findings import Severity
+from typehaus.cli._shared import _resolve_house, app, console, load_model
 
 PIECE_COLUMNS = ("tag", "kind", "material", "product", "thickness_in", "length_in",
                  "depth_in", "gross_area_sqft", "profile", "finished_edge_in",
@@ -77,19 +76,10 @@ def countertops(
     from typehaus.emit.fabrication.stone_dxf import write_piece_dxf
     from typehaus.emit.fabrication.stone_pdf import write_stone_pdf
     from typehaus.emit.md_writer import bullets, document, heading, kv_block, table
-    from typehaus.resolve import resolve
-    from typehaus.source import load_plan
     from typehaus.takeoff.stone_pieces import FabricatedPiece, fabricated_pieces
 
     directory = _resolve_house(house)
-    loaded = load_plan(directory)
-    if loaded.plan is None:
-        _print_findings(loaded.findings)
-        raise typer.Exit(1)
-    model, findings = resolve(loaded.plan)
-    if any(finding.severity is Severity.ERROR for finding in findings):
-        _print_findings(findings)
-        raise typer.Exit(1)
+    _, model = load_model(directory)
 
     pieces = fabricated_pieces(model, material)
     if not pieces:

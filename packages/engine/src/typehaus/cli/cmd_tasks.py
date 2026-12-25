@@ -14,14 +14,7 @@ from typing import Any
 
 import typer
 
-from typehaus.cli._shared import (
-    _print_findings,
-    _resolve_house,
-    app,
-    console,
-    house_files,
-)
-from typehaus.findings import Severity
+from typehaus.cli._shared import _resolve_house, app, console, house_files, load_model
 
 #: The work-item column set, chosen so the common PM tools import it unmodified: ``id`` and
 #: ``title`` are the two every one of them requires, ``status`` maps to a Trello list or an
@@ -37,20 +30,11 @@ def _load_priced_model(
 ) -> tuple[Any, dict[str, Any], dict[str, Any] | None, Any]:
     """(model, bom, estimate|None, costs state) — the spine both commands share."""
     from typehaus.cli.prices import estimate_costs, load_prices
-    from typehaus.resolve import resolve
-    from typehaus.source import load_plan
     from typehaus.takeoff import bill_of_materials
     from typehaus.takeoff.costs import load_costs
     from typehaus.takeoff.product_labels import product_labels
 
-    loaded = load_plan(directory)
-    if loaded.plan is None:
-        _print_findings(loaded.findings)
-        raise typer.Exit(1)
-    model, findings = resolve(loaded.plan)
-    if any(finding.severity is Severity.ERROR for finding in findings):
-        _print_findings(findings)
-        raise typer.Exit(1)
+    _, model = load_model(directory)
     bom = bill_of_materials(model)
     with house_files():
         prices = load_prices(directory)
@@ -61,7 +45,7 @@ def _load_priced_model(
     from typehaus.takeoff.space_summary import estimate_areas
 
     estimate = (estimate_costs(bom, prices, estimate_areas(model),
-                               product_labels(loaded.plan))
+                               product_labels(model.plan))
                 if prices is not None else None)
     return model, bom, estimate, costs
 
