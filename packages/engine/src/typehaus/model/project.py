@@ -67,6 +67,10 @@ class Site(HausModel):
     # ASCE 7-16 §26.7.3 surface-roughness exposure, determined per site (IRC R301.2.1.4
     # defers to it). B = suburban/wooded, C = open terrain, D = open water.
     wind_exposure: Literal["B", "C", "D"] | None = None
+    # "flat": none of the three topographic conditions of ASCE 7-16 §26.8.1 is met here, so K_zt
+    # is 1.0. Every calculation uses 1.0; unstated, the calculation package prints it as still
+    # to be confirmed.
+    topography: Literal["flat"] | None = None
     # ASCE 7-16 Table 1.5-1 / IBC Table 1604.5. A dwelling is II. The category selects which
     # wind map is read (return period), so it belongs beside the speed, not apart from it.
     risk_category: Literal["I", "II", "III", "IV"] | None = None

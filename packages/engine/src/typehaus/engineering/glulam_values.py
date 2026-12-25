@@ -24,13 +24,17 @@ class GlulamValues:
     volume_x: float
     #: Tension parallel to grain; ``None`` where no reader has needed it.
     ft: float | None = None
+    #: The layup in words, as the design-criteria page prints it.
+    source: str = ""
 
 
 #: Southern pine, balanced layup (ANSI A190.1 / APA EWS): the combination Anthony Power
 #: Preserved and Boise Cascade both stock in a treated beam.
-SP_24F_V5M1 = GlulamValues("24F-V5M1/SP", 2_400.0, 300.0, 740.0, 1_800_000.0, 20.0)
+SP_24F_V5M1 = GlulamValues("24F-V5M1/SP", 2_400.0, 300.0, 740.0, 1_800_000.0, 20.0,
+                           source="24F-V5M1/SP glulam, southern pine (ANSI A190.1 / APA EWS)")
 #: Douglas fir: Rosboro Treated X-Beam's layup.
-DF_24F_V4 = GlulamValues("24F-V4 DF", 2_400.0, 265.0, 650.0, 1_800_000.0, 10.0, ft=1_100.0)
+DF_24F_V4 = GlulamValues("24F-V4 DF", 2_400.0, 265.0, 650.0, 1_800_000.0, 10.0, ft=1_100.0,
+                         source="24F-V4 glulam, Douglas fir (NDS Supplement Table 5A)")
 
 BY_MATERIAL = {"glulam-treated": SP_24F_V5M1, "glulam-treated-df": DF_24F_V4}
 

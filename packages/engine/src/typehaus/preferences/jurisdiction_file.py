@@ -51,6 +51,9 @@ def house_profile(house_dir: Path) -> HousePlace | None:
     if base.frost_depth_in is not None and "frost_depth_in" in values:
         # The adopted depth is a floor: a city may dig deeper, never shallower.
         values["frost_depth_in"] = max(values["frost_depth_in"], base.frost_depth_in)
+    if values.get("seismic_design_category", base.seismic_design_category) \
+            != base.seismic_design_category:
+        values["seismic_basis"] = ""  # the state's reason is for the state's category
     ours = {check_id for line in lines for check_id in line.check_ids}
     return HousePlace(replace(
         base, name=name, climate=_climate(_FILE.table(data, "climate"), base.climate),

@@ -70,6 +70,7 @@ def test_a_house_extends_a_place_with_values_and_checklist_lines(tmp_path) -> No
     assert place.permit_items[:-1] == MN_2020.permit_items
     assert place.permit_items[-1].label == "Tree preservation"
     assert place.deferral_rule == MN_2020.deferral_rule
+    assert not place.seismic_basis  # the state's reason is for the state's category
     assert resolve_profile(preferences, "river-city") is place
     assert resolve_profile(preferences, "mn-2020") is MN_2020
 

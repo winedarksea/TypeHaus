@@ -39,10 +39,10 @@ read from one edition of each code. `--profile` still picks a shipped place for 
 
 | The value | Belongs in |
 |---|---|
-| What a state adopts or states: code editions, climate table, seismic category, weathering, regional frost depth, presumptive soil, citations, notice times, the seal's wording, the deferral rule, the checklist, the inspections | the state's folder in `typehaus/jurisdictions/`, as fields of its `JurisdictionProfile` |
+| What a state adopts or states: code editions, climate table, seismic category, statewide wind speed and its rule, the deck-load rule, weathering, regional frost depth, presumptive soil, citations, notice times, the seal's wording, the deferral rule, the checklist, the inspections | the state's folder in `typehaus/jurisdictions/`, as fields of its `JurisdictionProfile` |
 | What a city adds: lot limits (setbacks, coverage, height, paving), its own checklist lines, a frost depth it sets by ordinance | the city's file in `typehaus/jurisdictions/`, which extends the state's profile |
 | The same, for a place the engine does not ship | `houses/<name>/jurisdiction.toml` |
-| A fact about one lot: survey, zoning district, snow load, wind speed and exposure, soil report, frost depth, true north, utilities | `Site`, in `plan/site.py` |
+| A fact about one lot: survey, zoning district, snow load, wind speed, exposure and topography, soil report, frost depth, true north, utilities | `Site`, in `plan/site.py` |
 | What the owner wants beyond the code | `preferences.toml` |
 | Who to phone, and an extra inspection one office asks for | `inspections.toml` |
 

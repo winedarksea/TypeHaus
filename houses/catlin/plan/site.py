@@ -234,6 +234,8 @@ SITE = Site(
     # choosing to be conservative is not a second site record; when a calculation reads
     # `wind_exposure` it gets B, and a note that wants C says so in its own arithmetic.
     wind_exposure="B",
+    # A flat suburban parcel: notes/board_batten_girt_span.md, the K_zt line (§26.8.2).
+    topography="flat",
     # A single-family dwelling: ASCE 7-16 Table 1.5-1 / IBC Table 1604.5 Risk Category II,
     # which is the map V_ult above is read from.
     risk_category="II",

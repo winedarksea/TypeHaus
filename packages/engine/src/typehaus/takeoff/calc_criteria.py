@@ -12,7 +12,12 @@ from typing import TYPE_CHECKING, Any
 
 from typehaus.emit.md_writer import document, heading, table
 from typehaus.engineering.item import Status
-from typehaus.takeoff.calc_criteria_loads import deck_snow_block, gravity_block, seismic_text
+from typehaus.takeoff.calc_criteria_loads import (
+    deck_snow_block,
+    gravity_block,
+    seismic_text,
+    wind_speed_source,
+)
 from typehaus.takeoff.calc_criteria_materials import materials_block
 
 if TYPE_CHECKING:  # pragma: no cover — typing only
@@ -175,19 +180,23 @@ def _wind_block(wind: Any, site: Any, inputs: PackageInputs) -> str:
         return ("This model carries no complete wind basis (a speed, an exposure and a risk "
                 "category are all required). Every wind-driven item reports it as a missing "
                 "input rather than assuming one.")
+    # A placeholder parcel is nobody's lot, so nothing read off its surroundings is settled.
+    lot = getattr(site, "parcel_basis", None) != "placeholder"
     h = wind.mean_roof_height_ft(inputs.model)
     heights = [] if h is None else [round(float(h), 2)]
     rows = [
         ["V_ult, basic wind speed", basis.speed_mph, "mph",
-         "ASCE 7-16 Fig. 26.5-1 via MN Rules 1309.0301 (115 mph statewide)"],
-        ["Exposure category", basis.exposure, "", "ASCE 7-16 §26.7.3 — surface roughness "
-         "determined for this site"],
+         wind_speed_source(basis.speed_mph, inputs)],
+        ["Exposure category", basis.exposure, "", "ASCE 7-16 §26.7.3 — surface roughness " + (
+            "determined for this site" if lot else "assumed; to be confirmed for the real lot")],
         ["Risk category", basis.risk_category, "", "ASCE 7-16 Table 1.5-1 — a dwelling is II"],
         ["K_d, directionality", wind.K_D_BUILDINGS, "", "ASCE 7-16 Table 26.6-1"],
-        ["K_zt, topographic factor", wind.K_ZT_FLAT, "", "ASCE 7-16 §26.8.2 — none of the "
-         "three conditions of §26.8.1 is met"],
-        ["K_e, ground elevation factor", 1.0, "", "ASCE 7-16 §26.9 — permitted at all "
-         "elevations; the conservative side of a 3 % effect at this site"],
+        ["K_zt, topographic factor", wind.K_ZT_FLAT, "", "ASCE 7-16 §26.8.2 — " + (
+            "none of the three conditions of §26.8.1 is met"
+            if lot and getattr(site, "topography", None) == "flat" else
+            "taken as flat ground; to be confirmed against the three conditions of §26.8.1")],
+        ["K_e, ground elevation factor", 1.0, "",
+         "ASCE 7-16 §26.9 — permitted at all elevations"],
         # ** THE OLD WORDING WAS "every capacity cited in this package is an ASD allowable",
         # AND IT WAS FLATLY FALSE. ** Every concrete item in this package is LRFD —
         # `PHI_COMPRESSION_TIED` 0.65, `phi` 0.90 on a tension-controlled section, demands
