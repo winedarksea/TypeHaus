@@ -249,3 +249,6 @@ houses/*/studies/
 /plans/permit-print-review-2026-12-24.md
 /plans/permit-print-studies-2026-12-24.pdf
 /plans/starter-A601-layout-study-2026-12-24.pdf
+
+# A root node_modules/ (a stray vitest cache); ui/.gitignore covers ui/.
+/node_modules/
