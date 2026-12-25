@@ -45,5 +45,4 @@ def _basis(spec, thread_in):
     return (f"per end seat as resolved: {spec.seat_rows} staggered rows of "
             f"{spec.screws_per_row}, through the {spec.course_stock} sill beam + seat stack "
             f"+ sheathing into the floor's LSL edge rim and its backer ({thread_in:g} in "
-            "thread); "
-            "notes/exterior_door_sill_beam.md")
+            f"thread); {spec.source}")
