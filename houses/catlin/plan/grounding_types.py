@@ -4,7 +4,7 @@ NOT editable: types are never written back by a UI drag. Products marked "select
 pending" name the listing a part must carry, not a SKU; the electrician picks the part.
 """
 
-from typehaus import ElectricalDeviceType, Product, inch
+from typehaus import DeviceKind, ElectricalDeviceType, Product, inch
 from typehaus.model import ModelRepresentation
 
 _SRC = "notes/grounding_bonding.md (2026-11-10)"
@@ -77,7 +77,7 @@ GROUNDING_DEVICE_TYPES = (
                          ports=(),
                          model_representation=ModelRepresentation(symbol="siemens-fs140"),
                          # Close-nippled to the meter-main: rides its strut (#142).
-                         exterior_mount="strut"),
+                         exterior_mount="strut", kind=DeviceKind.SPD),
     ElectricalDeviceType(tag="ED-T-SPD-PV", name="PV DC SPD, 600 VDC",
                          product_ref=SPD_PV.tag, spd_class="pv_dc", surge_ka=57,
                          source=_MNSPD_SRC, footprint=(inch(3.527), inch(3.527)),
@@ -100,7 +100,8 @@ GROUNDING_DEVICE_TYPES = (
                          # IBTB spec sheet: 4 L x 2.01 W x 1.41 in overall, wall-mounted flat.
                          footprint=(inch(4), inch(1.41)),
                          height=inch(2.01), needs=frozenset(), ports=(), source=_SRC,
-                         model_representation=ModelRepresentation(symbol="nvent-erico-ibtb")),
+                         model_representation=ModelRepresentation(symbol="nvent-erico-ibtb"),
+        kind=DeviceKind.JUNCTION_BOX),
     ElectricalDeviceType(tag="ED-T-DATA-ENTRY", name="NEMA 3R comms entrance box, blank cover",
                          footprint=(inch(8), inch(4)), height=inch(8), needs=frozenset(),
                          ports=(), source=_SRC,

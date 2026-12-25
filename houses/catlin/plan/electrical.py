@@ -95,7 +95,8 @@ DEVICE_TYPES = (
                           load_va=9600, plan_symbol="junction-box",
                           footprint=(inch(4), inch(4)), height=inch(4),
                           ports=(ServicePort(tag="power", service=Service.POWER_240,
-                                             position=(ft(0), ft(0), ft(0))),)),
+                                             position=(ft(0), ft(0), ft(0))),),
+        kind=DeviceKind.JUNCTION_BOX),
     # The backup subsystem's physical presence: one DIN-rail enclosure beside the panel
     # (Shelly Pro 4PM relays, 24V PSUs, DIN UPS). The component list is derived by the
     # backup takeoff from the backup-flagged circuits; only the enclosure is modeled.
@@ -122,7 +123,8 @@ DEVICE_TYPES = (
                           footprint=(inch(6), inch(6)), height=inch(4),
                           plan_symbol="junction-box",
                           ports=(ServicePort(tag="power", service=Service.POWER_240,
-                                             position=(ft(0), ft(0), ft(0))),)),
+                                             position=(ft(0), ft(0), ft(0))),),
+        kind=DeviceKind.JUNCTION_BOX),
     # Radiant-floor thermostat: line-voltage control for the mat's cold lead. `DeviceKind`
     # has no THERMOSTAT member (would fall through the IFC map to IfcBuildingElementProxy);
     # SWITCH maps to IfcSwitchingDevice, which is what this really is.

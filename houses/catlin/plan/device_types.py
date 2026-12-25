@@ -8,7 +8,7 @@ written back by a UI drag). Each type names its Leviton/Lutron ``Product``; the 
 
 from functools import partial
 
-from typehaus import ElectricalDeviceType, Product, inch
+from typehaus import DeviceKind, ElectricalDeviceType, Product, inch
 from typehaus.library import electrical_leviton as lev
 from typehaus.model import ModelRepresentation
 
@@ -108,13 +108,14 @@ SWITCH_TYPES = (
         tag="ED-T-RSD-INIT", name="PV rapid-shutdown initiator, NEMA 4X rotary (IMO ESS-RSD01)",
         footprint=(inch(3.875), inch(4.25)), height=inch(7.125), needs=frozenset(), ports=(),
         model_representation=ModelRepresentation(symbol="imo-ess-rsd01"),
-        device_box=False, rsd_initiator=True, product_ref=RSD_INIT.tag, source=RSD_INIT.source),
+        device_box=False, rsd_initiator=True, product_ref=RSD_INIT.tag, source=RSD_INIT.source,
+        kind=DeviceKind.JUNCTION_BOX),
     _mine(lev.SWITCH_1P),
     _mine(lev.SWITCH_3W),
     _dev("ED-T-HBL-SW1", "HBL extra-heavy-duty toggle, single-pole (HBL1221BK)", HBL1221,
-         **_HBL_TOGGLE),
+         **_HBL_TOGGLE, kind=DeviceKind.SWITCH),
     _dev("ED-T-HBL-SW3", "HBL extra-heavy-duty toggle, 3-way (HBL1223BK)", HBL1223,
-         **_HBL_TOGGLE),
+         **_HBL_TOGGLE, kind=DeviceKind.SWITCH),
     # Diva paddle projection is not published (0.10" assumed); Claro plate is 0.30".
     _dev("ED-T-LUT-DIVA", "Lutron Diva dimmer (DVCL-153P), Claro plate", DIVA,
          symbol="wall-switch-dimmer", footprint=(inch(1.29), inch(0.10)), control="dimmer",
@@ -129,10 +130,12 @@ SWITCH_TYPES = (
                "south half"),
     # The MA-T51MNB sheet's 1 1/8" rear is not authored until the wired part is confirmed.
     _dev("ED-T-LUT-COUNTDOWN", "Lutron Maestro countdown timer (MA-T51)", MAT51,
-         symbol="wall-switch-timer", footprint=(inch(1.29), inch(0.06)), control="timer"),
+         symbol="wall-switch-timer", footprint=(inch(1.29), inch(0.06)), control="timer",
+         kind=DeviceKind.SWITCH),
     # ZEN32 face and projection unpublished (1.16" total depth only).
     _dev("ED-T-ZOOZ-ZEN32", "Scene keypad, 5 buttons (Zooz ZEN32)", ZEN32,
-         symbol="wall-switch-keypad", footprint=(inch(1.29), inch(0.10)), control="smart"),
+         symbol="wall-switch-keypad", footprint=(inch(1.29), inch(0.10)), control="smart",
+         kind=DeviceKind.SWITCH),
 )
 
 DEVICE_TYPES = (*RECEPTACLE_TYPES, *SWITCH_TYPES, *DISCONNECT_TYPES)
