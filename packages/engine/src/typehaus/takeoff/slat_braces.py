@@ -21,18 +21,18 @@ from typehaus.resolve.model import ResolvedModel
 from typehaus.takeoff.hardware_row import hardware_row
 
 
-def _knee_brace_item(model: str, connectors_per_end: int):
+def _knee_brace_item(model: str, connectors_per_end: int, plan):
     """The catalog record for ``model`` in its authored knee-brace connection type."""
     role = ROLE_KNEE_BRACE_EQUAL_WIDTH if connectors_per_end == 2 else ROLE_KNEE_BRACE
-    return next((item for item in structural_hardware_catalog()
+    return next((item for item in structural_hardware_catalog(plan)
                  if item.model == model and item.role == role),
-                hardware_by_model(model))
+                hardware_by_model(model, plan))
 
 
-def _family_source(part: str) -> str | None:
+def _family_source(part: str, plan) -> str | None:
     """The source of the family a part is a length rung of (SDWS22400DB of ``SDWS22___DB``).
     Only the source: the family's ROLE is another joint's (through-foam), not this one."""
-    family = next((item for item in structural_hardware_catalog()
+    family = next((item for item in structural_hardware_catalog(plan)
                    if part in (getattr(item, "part_number_by_length_in", None) or {}).values()),
                   None)
     return family.source if family is not None else None
@@ -66,8 +66,9 @@ def slat_brace_rows(model: ResolvedModel) -> list:
                 tags.setdefault(key, []).append(el.tag)
     rows = []
     for (part, scope, connectors_per_end), count in sorted(counts.items()):
-        item = (_knee_brace_item(part, connectors_per_end) if scope == "slat brace connector"
-                else hardware_by_model(part))
+        item = (_knee_brace_item(part, connectors_per_end, model.plan)
+                if scope == "slat brace connector"
+                else hardware_by_model(part, model.plan))
         rule = {"slat brace connector": f"{connectors_per_end} at each end of every braced slat",
                 "slat brace infill screw": "the authored count at each end of a screwed slat",
                 "slat brace plate screw": "the authored count through each of two plates",
@@ -78,6 +79,6 @@ def slat_brace_rows(model: ResolvedModel) -> list:
                            tags=element_tags,
                            basis=f"{rule} ({', '.join(element_tags)})")
         if item is None:
-            row["source"] = _family_source(part)
+            row["source"] = _family_source(part, model.plan)
         rows.append(row)
     return rows

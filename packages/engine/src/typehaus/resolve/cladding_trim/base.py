@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typehaus.library.trim.catalog import PROFILES
+from typehaus.library.trim.catalog import trim_profiles
 from typehaus.model.cladding_trim import TrimCondition
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.cladding_trim.corner_closures import corner_end_cuts
@@ -80,6 +80,6 @@ def base_leg_depth_m(model, wall, layer, faces: list | None = None) -> float:
 def resolve_base_trim(model) -> None:
     """Sweep the kit's base trim under each stack of panels, broken at floor-level openings."""
     for face, key, span, lo, hi, z, depth in list(base_trim_spans(model)):
-        add_horizontal_run(model, face, PROFILES[key], key,
+        add_horizontal_run(model, face, trim_profiles(model.plan)[key], key,
                            f"TRIM-{face.wall.tag}-BASE-S{span}", lo, hi, z, depth=depth,
                            under_skin=True)

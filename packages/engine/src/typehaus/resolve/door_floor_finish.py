@@ -167,7 +167,7 @@ def size_door(plan, el, wall, standard, finishes: DoorFloorFinish, sill_m: float
         # A family with no kit at this width raises in the takeoff; frame it at 2W + 1".
         try:
             kit = pocket_frame_kit(door_type.pocket_frame, round(door_type.width.inches),
-                                   pocket_wall_is_deep(getattr(wall, "layers", ())))
+                                   pocket_wall_is_deep(getattr(wall, "layers", ())), plan=plan)
         except LookupError:
             kit = None
     # The finish is probed at the opening's centre, which needs its width; the width never

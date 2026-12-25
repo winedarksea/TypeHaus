@@ -12,7 +12,7 @@ from typehaus.emit.draw.typography import inches_fraction
 from typehaus.library.trim import metal_sales
 from typehaus.library.trim._image_ii import IMAGE_II_EXTENDED_EAVE
 from typehaus.library.trim.image_ii_eave_sealing import IMAGE_II_EAVE_SEALING
-from typehaus.library.trim.profile import TrimProfile
+from typehaus.model.trim_profile import TrimProfile
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.roof_image_ii_eave import eave_strip_width_m
 from typehaus.resolve.roof_vent_paths import roofing_standard

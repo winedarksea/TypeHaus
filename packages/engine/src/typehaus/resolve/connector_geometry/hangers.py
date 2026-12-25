@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from math import cos, isclose, sin
 
+from typehaus.hardware.catalog import house_hanger
 from typehaus.hardware.connector_dimensions import SHEET_THICKNESS_IN
 from typehaus.hardware.hanger_dimensions import (
     HHUS410_DIMENSIONS,
@@ -292,14 +293,22 @@ def _selected(part: str, member_width_in: float | None, member_depth_in: float |
 
 
 def hanger_dimensions(part: str, *, member_width_in: float | None = None,
-                      member_depth_in: float | None = None) -> HangerDimensions | None:
-    """The catalog row a designation resolves to (W, H, B, gauge), or ``None``."""
-    return _selected(part, member_width_in, member_depth_in)[1]
+                      member_depth_in: float | None = None,
+                      plan=None) -> HangerDimensions | None:
+    """The row a designation resolves to (W, H, B, gauge), the house's own first, or ``None``."""
+    own = house_hanger(part, plan)
+    return own.hanger if own is not None else _selected(
+        part, member_width_in, member_depth_in)[1]
 
 
 def has_seat(part: str) -> bool:
     """False for the stringer connector: one flat strap with no side walls to fit between."""
     return _selected(part, None, None)[0] != "lsc"
+
+
+def house_hanger_mesh(dimensions: HangerDimensions) -> GMesh:
+    """A house's own face-mount hanger, drawn as the plain folded body its envelope gives."""
+    return _folded_hanger(dimensions)
 
 
 def hanger_mesh(part: str, *, member_width_in: float | None = None,

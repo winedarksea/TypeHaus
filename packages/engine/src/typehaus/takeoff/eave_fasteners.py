@@ -82,7 +82,7 @@ def eave_screw_rows(model: ResolvedModel, rules: ExteriorInsulationFastenerRules
     ):
         if not blocks:
             break
-        item, length_in, _thread = screw_by_part_number(part)
+        item, length_in, _thread = screw_by_part_number(part, model.plan)
         by_storey = {storey: count * per_block for storey, count in sorted(blocks.items())}
         rows.append(hardware_row(
             item, scope=scope, count=sum(by_storey.values()), part_number=part,

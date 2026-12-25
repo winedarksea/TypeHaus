@@ -2,7 +2,7 @@
 
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import failed, not_applicable, passed
-from typehaus.library.trim.catalog import PROFILES, SUPPLIES
+from typehaus.library.trim.catalog import SUPPLIES, trim_profiles
 from typehaus.quantities import M_PER_IN as _INCH_M
 
 _CHECK = "integrity.cladding_trim_stock"
@@ -20,7 +20,7 @@ def cladding_trim_stock(ctx: CheckContext) -> list:
                 findings.append(failed(_CHECK, f"{piece.tag} has no installed supply length",
                                        (piece.tag,)))
             continue
-        profile = PROFILES.get(piece.product or "")
+        profile = trim_profiles(ctx.plan).get(piece.product or "")
         stock = piece.trim_stock_length_in
         length = piece.trim_length_m
         stock_lengths = profile.stock_lengths_in if profile else ()

@@ -13,8 +13,9 @@ from dataclasses import dataclass, field
 from typing import Any
 
 # The ROLE_* keys live in ``roles``; every caller still imports them from here.
+from typehaus.hardware.hanger_dimensions import HangerDimensions
 from typehaus.hardware.roles import *  # noqa: F403
-from typehaus.hardware.roles import ROLE_POCKET_DOOR_FRAME_KIT
+from typehaus.hardware.roles import HANGER_ROLES, ROLE_POCKET_DOOR_FRAME_KIT
 
 
 @dataclass(frozen=True)
@@ -189,21 +190,35 @@ class StructuralHardware:
     bolt_diameter_in: float | None = None
     bolts_per_leg: int | None = None
     bolt_from_heel_in: float | None = None
+    #: A house's own face-mount hanger states its envelope here: it is drawn from it and its
+    #: seat is checked against it. The library's are in ``hanger_dimensions``.
+    hanger: HangerDimensions | None = None
 
     @property
     def available_lengths_in(self) -> tuple:
         return tuple(sorted(self.part_number_by_length_in))
 
 
-def structural_hardware_catalog() -> tuple:
-    """The shared ``library/hardware/`` catalog.
+def house_hardware(plan: Any) -> tuple:
+    """The parts the house defines for itself (``Library.hardware``)."""
+    return tuple(getattr(getattr(plan, "library", None), "hardware", ()) or ())
+
+
+def house_hanger(part: str, plan: Any) -> StructuralHardware | None:
+    """The hanger the house defines for itself under the model a joint names."""
+    return next((item for item in house_hardware(plan) if item.role in HANGER_ROLES
+                 and item.model.upper() == part.strip().upper()), None)
+
+
+def structural_hardware_catalog(plan: Any = None) -> tuple:
+    """The shared ``library/hardware/`` catalog, then ``plan``'s own parts.
 
     Imported lazily: the engine package must import without the repo-root ``library``
     package on ``sys.path`` (the plan loader puts it there when a house is loaded).
     """
     from typehaus.library.hardware import STRUCTURAL_HARDWARE
 
-    return STRUCTURAL_HARDWARE
+    return (*STRUCTURAL_HARDWARE, *house_hardware(plan))
 
 
 def hardware_capacity_records() -> tuple:
@@ -233,15 +248,18 @@ EXPOSURE_TREATED = "treated"
 
 
 def role_items(role: str, plan: Any) -> list[StructuralHardware]:
-    """The items serving ``role``, narrowed to the house's ``Library.hardware_roles`` pick."""
-    items = [item for item in structural_hardware_catalog() if item.role == role]
+    """The items serving ``role``, narrowed to the house's ``Library.hardware_roles`` pick.
+
+    A part the house defines serves a role only where it is picked there: defining one never
+    moves a joint that nobody pointed at it."""
     library = getattr(plan, "library", None)
     chosen = (getattr(library, "hardware_roles", None) or {}).get(role)
     if not chosen:
-        return items
-    items = [item for item in items if item.tag in chosen]
+        return [item for item in structural_hardware_catalog() if item.role == role]
+    items = [item for item in structural_hardware_catalog(plan)
+             if item.role == role and item.tag in chosen]
     if not items:
-        raise LookupError(f"hardware_roles[{role!r}] names no library item of that role: "
+        raise LookupError(f"hardware_roles[{role!r}] names no item of that role: "
                           f"{list(chosen)}")
     return items
 
@@ -274,7 +292,10 @@ def sized_hanger_model(item: StructuralHardware, profile: str) -> str:
     dimensional-lumber ply (an I-joist, a 3-ply) stays the family name — no guessed size.
 
     A 2x12 takes the 2x10 part: Simpson C-C-2017 p. 127 lists LUS210 under the 2x12 joist
-    size (H 7-13/16", over the 60% of depth a face-mount wants) and there is no LUS212."""
+    size (H 7-13/16", over the 60% of depth a face-mount wants) and there is no LUS212.
+    A part that states its own envelope is one size already."""
+    if item.hanger is not None:
+        return item.model
     match = re.fullmatch(r"2x(4|6|8|10|12)", profile.split(":")[0].strip())
     if match is None:
         return item.model
@@ -283,12 +304,11 @@ def sized_hanger_model(item: StructuralHardware, profile: str) -> str:
     return f"{family}2{size}{'Z' if coated else ''}"
 
 
-def hardware_for_role_and_nominal(role: str, nominal: str, *,
+def hardware_for_role_and_nominal(role: str, nominal: str, *, plan: Any = None,
                                   exposure: str | None = None) -> StructuralHardware:
     """The catalog item serving ``role`` for a nominal member size (e.g. a 2x6 stud), keyed on
     ``exposure`` the way :func:`hardware_for_role` is where one size comes in two coatings."""
-    items = [item for item in structural_hardware_catalog()
-             if item.role == role and nominal in item.fits_nominal]
+    items = [item for item in role_items(role, plan) if nominal in item.fits_nominal]
     if len(items) > 1 and exposure is not None:
         items = [item for item in items if item.exposure == exposure]
     if len(items) != 1:
@@ -297,7 +317,8 @@ def hardware_for_role_and_nominal(role: str, nominal: str, *,
     return items[0]
 
 
-def pocket_frame_kit(family: str | None, width_in: int, deep_wall: bool) -> StructuralHardware:
+def pocket_frame_kit(family: str | None, width_in: int, deep_wall: bool,
+                     plan: Any = None) -> StructuralHardware:
     """The frame kit a pocket door of ``width_in`` is bought with.
 
     ``family`` is ``DoorType.pocket_frame``. ``None`` is the commodity ladder, where only the
@@ -307,10 +328,10 @@ def pocket_frame_kit(family: str | None, width_in: int, deep_wall: bool) -> Stru
     base = f"{family}-{width_in}" if family else str(width_in)
     deep = deep_wall and (family is not None or width_in == 36)
     return hardware_for_role_and_nominal(ROLE_POCKET_DOOR_FRAME_KIT,
-                                         f"{base}-2x6" if deep else base)
+                                         f"{base}-2x6" if deep else base, plan=plan)
 
 
-def hardware_by_model(model: str) -> StructuralHardware | None:
+def hardware_by_model(model: str, plan: Any = None) -> StructuralHardware | None:
     """Look a catalog item up by the part designation a plan authored (``Connector.size``).
 
     A plan may author a specific size within a family ("LUS210" of the LUS family), so an
@@ -329,16 +350,17 @@ def hardware_by_model(model: str) -> StructuralHardware | None:
     H2.5ASS both carry their carbon twin's values, granted by Simpson letter L-F-SSNAILS. The
     caption argument above is what keeps them here, and it never depended on the capacity.
     """
-    catalog = structural_hardware_catalog()
-    exact = next((item for item in (*catalog, *hardware_capacity_records())
+    exact = next((item for item in (*structural_hardware_catalog(plan),
+                                    *hardware_capacity_records())
                   if item.model == model), None)
     if exact is not None:
         return exact
-    family = [item for item in catalog if model.startswith(item.model)]
+    family = [item for item in structural_hardware_catalog() if model.startswith(item.model)]
     return max(family, key=lambda item: len(item.model)) if family else None
 
 
-def allowable_for_model(model: str, *, role: str | None = None) -> AllowableLoads | None:
+def allowable_for_model(model: str, plan: Any = None, *,
+                        role: str | None = None) -> AllowableLoads | None:
     """The published allowables for an EXACT part designation, or ``None``.
 
     ``role`` disambiguates a part catalogued for more than one joint. The KBS1Z is the case:
@@ -357,7 +379,7 @@ def allowable_for_model(model: str, *, role: str | None = None) -> AllowableLoad
     galvanised steel and its Table 2 lists no stainless model at all. A near-miss on a part
     number is exactly how an unevaluated connector acquires a capacity.
     """
-    records = [item for item in (*structural_hardware_catalog(), *hardware_capacity_records())
+    records = [item for item in (*structural_hardware_catalog(plan), *hardware_capacity_records())
                if item.model == model]
     if role is not None:
         for item in records:
@@ -383,7 +405,7 @@ def screw_for_required_length(role: str, required_length_in: float,
     return item, length_in, item.part_number_by_length_in[length_in]
 
 
-def screw_by_part_number(part_number: str) -> tuple:
+def screw_by_part_number(part_number: str, plan: Any = None) -> tuple:
     """The catalogued screw a house AUTHORED, by part number.
 
     Returns ``(item, length_in, thread_in)``; ``thread_in`` is ``None`` where the record's
@@ -395,7 +417,7 @@ def screw_by_part_number(part_number: str) -> tuple:
     one is the case where an engineering record already picked the screw, and the takeoff's
     job is to bill exactly that and not re-derive a different one.
     """
-    for item in structural_hardware_catalog():
+    for item in structural_hardware_catalog(plan):
         for length_in, catalogued in item.part_number_by_length_in.items():
             if catalogued == part_number:
                 return item, length_in, item.thread_length_in_by_length_in.get(length_in)

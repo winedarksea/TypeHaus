@@ -305,7 +305,7 @@ def _hold_downs(model: ResolvedModel, storey: str, lines: list[SheetLine]) -> li
         order = (at is None, len(lines) if line is None else lines.index(line),
                  0.0 if line is None or at is None
                  else line.from_start(*[line.line.station_m(at)] * 2))
-        load, strap = allowable_for_model(part), straps.get(tag)
+        load, strap = allowable_for_model(part, model.plan), straps.get(tag)
         found.append((order, tag, HoldDown(
             "", tag, part, at, line, panel if tag in credited else "",
             "" if tag in credited else _uncounted(model, line, at, panel, load),

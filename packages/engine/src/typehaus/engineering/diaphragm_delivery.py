@@ -151,7 +151,7 @@ def delivery_rows(ctx: Any, element: Any, resolved_roof: Any, wind: Any,
                                 _direction(along))))
     _straps(ctx, rows, joints, v_along, v_across, along, joint_at, joint_len,
             resultants.get(along), element)
-    _clips(rows, clips, v_along, along)
+    _clips(ctx, rows, clips, v_along, along)
 
     # ** THE RECEIVING LINES. ** Along the joint the boundary walls take it directly; across
     # it the receiving roof carries it to the walls parallel to it, by the lever rule.
@@ -216,7 +216,7 @@ def _straps(ctx: Any, rows: DeliveryRows, joints: list[Any], v_along: float, v_a
     )
     from typehaus.hardware.catalog import allowable_for_model
 
-    allowable = allowable_for_model(joints[0].size or "")
+    allowable = allowable_for_model(joints[0].size or "", ctx.plan)
     capacity = installed_strap_capacity(element.diaphragm.delivers_to,
                                        getattr(allowable, "uplift_lb", None))
     if allowable is None or capacity is None:
@@ -261,7 +261,8 @@ def _straps(ctx: Any, rows: DeliveryRows, joints: list[Any], v_along: float, v_a
                           parts=(v_across / n, worst, chord_bound))
 
 
-def _clips(rows: DeliveryRows, clips: list[Any], v_along: float, along: str) -> None:
+def _clips(ctx: Any, rows: DeliveryRows, clips: list[Any], v_along: float,
+           along: str) -> None:
     from typehaus.hardware.catalog import allowable_for_model
 
     if not clips:
@@ -269,7 +270,7 @@ def _clips(rows: DeliveryRows, clips: list[Any], v_along: float, along: str) -> 
                           "wall is the only path from the joint into the wall, and it is not "
                           "graded")
         return
-    allowable = allowable_for_model(clips[0].size or "")
+    allowable = allowable_for_model(clips[0].size or "", ctx.plan)
     values = [v for v in (getattr(allowable, "lateral_f1_lb", None),
                           getattr(allowable, "lateral_f2_lb", None)) if v]
     if allowable is None or not values:

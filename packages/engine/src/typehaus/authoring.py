@@ -4,14 +4,16 @@ A house imports these names from here, never from ``typehaus.resolve`` (a lint h
 resolver can be refactored without breaking a house. Add a name when a house needs it.
 """
 
+from typehaus.hardware.catalog import AllowableLoads, StructuralHardware
 from typehaus.hardware.connector_dimensions import (
     COLUMN_BASE_DIMENSIONS,
     SHEET_THICKNESS_IN,
     STEEL_GAUGE_THICKNESS_IN,
 )
-from typehaus.hardware.hanger_dimensions import LUS_DIMENSIONS
+from typehaus.hardware.hanger_dimensions import LUS_DIMENSIONS, HangerDimensions
 from typehaus.joints.wall_top import block_station_offsets
 from typehaus.model.ids import derived_uid
+from typehaus.model.trim_profile import TrimProfile
 from typehaus.resolve.accessories import seam_clamp_half_length_m
 from typehaus.resolve.framing.profiles import cross_section, post_outline
 from typehaus.resolve.metal_skin_profiles import SHEET_24_GA_M
@@ -29,7 +31,11 @@ __all__ = [
     "SHEET_24_GA_M",
     "SHEET_THICKNESS_IN",
     "STEEL_GAUGE_THICKNESS_IN",
+    "AllowableLoads",
     "EaveStack",
+    "HangerDimensions",
+    "StructuralHardware",
+    "TrimProfile",
     "block_station_offsets",
     "cross_section",
     "derived_uid",

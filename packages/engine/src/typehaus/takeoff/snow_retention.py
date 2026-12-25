@@ -30,8 +30,8 @@ def snow_retention_rows(model: ResolvedModel) -> list[HardwareRow]:
             for part, count, basis in counts:
                 if count:
                     rows.append(hardware_row(
-                        hardware_by_model(part), scope="snow-retention run", count=count,
-                        part_number=part, length_ft=length_ft if part in (
+                        hardware_by_model(part, model.plan), scope="snow-retention run",
+                        count=count, part_number=part, length_ft=length_ft if part in (
                             CROSSMEMBER.model, COLORSTRIP.model) else None,
                         by_storey={storey.tag: count}, tags=[connector.tag],
                         basis=(f"{connector.tag}: {basis}; provisional, "

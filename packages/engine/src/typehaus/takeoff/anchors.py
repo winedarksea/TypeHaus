@@ -171,7 +171,7 @@ def strap_holdown_rows(model: ResolvedModel, rules: SillPlateAnchorRules,
     by_size = Counter(strap_holdown_model(model, station)
                       for station in strap_holdown_stations(model, rules, sill_category))
     return [hardware_row(
-        hardware_by_model(size)
+        hardware_by_model(size, model.plan)
         or hardware_for_role(ROLE_EMBEDDED_STRAP_HOLDOWN, plan=model.plan),
         scope="sill plate on concrete", count=count, tags=_pours(returns),
         basis=(f"{rules.holdowns_per_run_end} per exterior foundation corner; "
@@ -209,7 +209,8 @@ def stud_plate_tie_rows(model: ResolvedModel, rules: WallTieRules) -> list:
     rows = []
     for profile, exposure in sorted(by_profile):
         by_storey = by_profile[(profile, exposure)]
-        item = hardware_for_role_and_nominal(ROLE_STUD_PLATE_TIE, profile, exposure=exposure)
+        item = hardware_for_role_and_nominal(ROLE_STUD_PLATE_TIE, profile, exposure=exposure,
+                                             plan=model.plan)
         rows.append(hardware_row(
             item, scope="framed exterior wall", count=int(sum(by_storey.values())),
             size=profile, by_storey=dict(sorted(by_storey.items())),
@@ -396,7 +397,7 @@ def authored_connector_rows(model: ResolvedModel) -> list:
             continue  # a per-joint hanger spec: joist_hanger_rows bills every hung end
         groups[(element.kind.value, element.size)] += 1
         where.setdefault((element.kind.value, element.size), []).extend(element.connects)
-        item = hardware_by_model(element.size)
+        item = hardware_by_model(element.size, model.plan)
         if item is not None and item.requires_role is not None:
             # Keyed by (carrier role, requiring part) so the basis text can name what asked
             # for the carrier. Two different parts riding the same clamp — a CanDuit ring and
@@ -406,7 +407,7 @@ def authored_connector_rows(model: ResolvedModel) -> list:
 
     rows = []
     for (kind, size), count in sorted(groups.items()):
-        item = hardware_by_model(size)
+        item = hardware_by_model(size, model.plan)
         row = hardware_row(
             item, scope="modeled connector", count=count, part_number=size,
             # Where a cast-in part goes, so the concrete crew's list says which pour.

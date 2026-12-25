@@ -194,7 +194,7 @@ class Capacity:
     angle: bool
 
 
-def capacity(joint: TieJoint) -> Capacity | str:
+def capacity(joint: TieJoint, plan: Any = None) -> Capacity | str:
     """The joint's capacity, or the reason there is none."""
     from typehaus.hardware.catalog import (
         ROLE_HEAVY_ANGLE,
@@ -203,7 +203,8 @@ def capacity(joint: TieJoint) -> Capacity | str:
         hardware_by_model,
     )
 
-    item, allow = hardware_by_model(joint.model), allowable_for_model(joint.model)
+    item = hardware_by_model(joint.model, plan)
+    allow = allowable_for_model(joint.model, plan)
     if item is None or allow is None:
         return f"published allowables for `{joint.model}` at {joint.member}/{joint.wall}"
     n, cd = len(joint.parts), allow.load_duration_factor or 1.0
@@ -246,10 +247,10 @@ def capacity(joint: TieJoint) -> Capacity | str:
                     f"part each (fn 6), C_M {c_m:g} ({wet})", cite, True)
 
 
-def _role(joint: TieJoint) -> str | None:
+def _role(joint: TieJoint, plan: Any) -> str | None:
     from typehaus.hardware.catalog import hardware_by_model
 
-    item = hardware_by_model(joint.model)
+    item = hardware_by_model(joint.model, plan)
     return item.role if item is not None else None
 
 
@@ -323,7 +324,7 @@ def _one(ctx: EngineeringContext, deck: Any) -> EngineeringRecord:
     missing: list[str] = []
     states: list[LimitState] = []
     inputs: list[Quantity] = []
-    caps = [capacity(j) for j in joints]
+    caps = [capacity(j, ctx.plan) for j in joints]
     missing += [c for c in caps if isinstance(c, str)]
     # Only the house can accept a reading outside the catalog's own figure.
     heel_up = [j for j, c in zip(joints, caps, strict=True)

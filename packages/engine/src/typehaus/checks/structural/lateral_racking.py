@@ -178,13 +178,13 @@ def _grade_structure(ctx: CheckContext, structure: BracedStructure, posts,
         demand = Demand(axis=axis, q_h_psf=q_h, height_ft=height_ft,
                         bands=solid_bands(ctx.plan, axis, member_tags, fascia),
                         members=here)
-        out.extend(_grade_direction(demand, structure.name, posts, basis, roofs))
+        out.extend(_grade_direction(demand, structure.name, posts, basis, ctx.plan, roofs))
 
     out.extend(_grade_unbraced_posts(structure, posts))
     return out
 
 
-def _grade_direction(demand: Demand, name: str, posts, basis, roofs=()) -> list[Finding]:
+def _grade_direction(demand: Demand, name: str, posts, basis, plan, roofs=()) -> list[Finding]:
     """Demand-to-capacity for every brace resisting wind along one axis."""
     axis_name = "E-W" if demand.axis == "x" else "N-S"
     tags = tuple(sorted(b.tag for b in demand.members))
@@ -206,12 +206,12 @@ def _grade_direction(demand: Demand, name: str, posts, basis, roofs=()) -> list[
     out: list[Finding] = []
     for brace in sorted(demand.members, key=lambda b: b.tag):
         out.append(_grade_brace(brace, demand, f"{axis_name} wind on {name}", band_text, posts,
-                                basis))
+                                basis, plan))
     return out
 
 
 def _grade_brace(brace: KneeBrace, demand: Demand, wind: str, band_text: str,
-                 posts, basis) -> Finding:
+                 posts, basis, plan) -> Finding:
     """One brace: shear share -> axial force -> connector allowable -> critical C_f."""
     tags = (brace.tag, *brace.connects)
 
@@ -240,7 +240,7 @@ def _grade_brace(brace: KneeBrace, demand: Demand, wind: str, band_text: str,
     # By role as well as by model: the KBS1Z is catalogued twice, once as a beam-to-post
     # cap and once as a knee-brace stabilizer, and the two carry different rows of
     # ER-280 Table 7. This joint is a knee brace, so it must read the knee-brace row.
-    allowable = allowable_for_model(brace.connector, role=ROLE_KNEE_BRACE)
+    allowable = allowable_for_model(brace.connector, plan, role=ROLE_KNEE_BRACE)
     capacity = allowable.lateral_f1_lb if allowable is not None else None
     species = allowable.species if allowable is not None else None
 

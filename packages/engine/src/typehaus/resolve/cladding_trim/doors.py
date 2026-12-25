@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-from typehaus.library.trim.catalog import PROFILES
+from typehaus.library.trim.catalog import trim_profiles
 from typehaus.model.cladding_trim import TrimCondition
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.cladding_trim.members import split_stock_run
@@ -57,7 +57,7 @@ def add_door_trim(model, wall, opening, frame, cfg, material) -> bool:
     for side, station, inward in (("LEFT", lo - casing, -1.0), ("RIGHT", hi + casing, 1.0)):
         if jamb_key is None:
             break
-        add_vertical_run(model, face, PROFILES[jamb_key], jamb_key,
+        add_vertical_run(model, face, trim_profiles(model.plan)[jamb_key], jamb_key,
                          f"{opening.tag}-TRIM-JAMB-{side}", station, max(sill, face.z0),
                          head + casing, inward, host_ref=opening.tag)
     _add_head(model, wall, opening, frame, cfg, material, head_key)
@@ -65,7 +65,7 @@ def add_door_trim(model, wall, opening, frame, cfg, material) -> bool:
 
 
 def _add_head(model, wall, opening, frame, cfg, material, key):
-    profile = PROFILES[key]
+    profile = trim_profiles(model.plan)[key]
     head = head_flashing_section(wall, opening, frame, cfg)
     for index, (start, end, stock) in enumerate(split_stock_run(
             head.span, tuple(v * M_PER_IN for v in profile.stock_lengths_in),

@@ -205,6 +205,32 @@ Register(tag="REG-MAKEUP", kind=DuctSystem.OUTDOOR_AIR, type_ref="REG-T-MAKEUP",
 
 A powered one also states `design_cfm`, which must match the hood's.
 
+### A hanger, connector or trim of your own
+
+Use the shared library's first; a part another house could buy belongs there
+([CONTRIBUTING.md](../CONTRIBUTING.md), "Promotion flow"). For one it does not hold, state the record in
+your own `Library` and name it where it is used:
+
+```python
+from typehaus.authoring import AllowableLoads, HangerDimensions, StructuralHardware, TrimProfile
+
+LIBRARY = Library(
+    ...,
+    hardware=(StructuralHardware(
+        tag="house-forged-hanger", name="Forged 2x12 hanger", role="face_mount_joist_hanger",
+        manufacturer="...", model="FORGED-212", source="the maker's drawing",
+        hanger=HangerDimensions(1.5625, 8.0, 2.0, 14, 1.0),   # seat W, H, B; gauge; face flange
+        allowable=AllowableLoads(download_lb=..., citation="...")),),
+    trim_profiles={"SHOP_JOINT": TrimProfile(name="Shop joint flashing", maker="...", ...)},
+)
+```
+
+A part is used only where the plan names it: a `Connector.size` gives its `model`, `hardware_roles` picks its
+`tag` for a whole role, and a material's `trim_kit` names a profile's key. The roles are in
+`typehaus/hardware/roles.py`. A name the shared library already has is refused. A hanger with no published
+download reads UNKNOWN in `structural.hanger_seat_fit` until you state its load and where you read it, and
+one with no `hanger` envelope is neither drawn to size nor checked for fit.
+
 ## 5. Preferences
 
 Leave out a key to take the default. A misspelled key is an error.

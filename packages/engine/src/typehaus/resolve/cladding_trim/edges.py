@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 
-from typehaus.library.trim.catalog import PROFILES
+from typehaus.library.trim.catalog import trim_profiles
 from typehaus.model.cladding_trim import TrimCondition
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.cladding_corner import _intersection
@@ -58,7 +58,7 @@ def resolve_corrugated_corners(model) -> None:
 
 def _resolve_corners(model, key, *, continuous_only) -> None:
     materials = {material.tag: material for material in model.plan.library.materials}
-    profile = PROFILES[key]
+    profile = trim_profiles(model.plan)[key]
     section = tuple((x * M_PER_IN, y * M_PER_IN) for x, y in profile.section_in)
     stem = "corrugated-corner" if key == _KEY else key.lower().replace("_", "-")
     for junction in model.junctions:

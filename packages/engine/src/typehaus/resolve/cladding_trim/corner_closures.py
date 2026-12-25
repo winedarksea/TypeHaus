@@ -10,7 +10,7 @@ import math
 from collections import defaultdict
 from dataclasses import dataclass
 
-from typehaus.library.trim.catalog import PROFILES, kit_part
+from typehaus.library.trim.catalog import PROFILES, kit_part, trim_profiles
 from typehaus.model.cladding_trim import CORNER_PROFILE_BY_KIT_PAIR, TrimCondition
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.cladding_trim.edges import _corner_face
@@ -40,23 +40,23 @@ class CornerClosure:
     inward: float
 
 
-def closure_key(materials, layer) -> str | None:
-    return kit_part(materials.get(layer.material_ref), TrimCondition.CORNER_CLOSURE)
+def closure_key(materials, layer, plan) -> str | None:
+    return kit_part(materials.get(layer.material_ref), TrimCondition.CORNER_CLOSURE, plan)
 
 
-def closure_shape(key: str) -> tuple[float, float]:
+def closure_shape(key: str, plan) -> tuple[float, float]:
     """(depth, web-to-lip) of a closure profile in metres, read off its section."""
-    section = PROFILES[key].section_in
+    section = trim_profiles(plan)[key].section_in
     depth = max(y for _, y in section)
     web = max(x for x, _ in section)
     return depth * M_PER_IN, (web - min(x for x, y in section if y == depth)) * M_PER_IN
 
 
-def _kit(wall, materials):
+def _kit(wall, materials, plan):
     for layer in wall.layers:
         material = materials.get(layer.material_ref)
         if layer.function == "cladding" and material:
-            key = kit_part(material, TrimCondition.OUTSIDE_CORNER)
+            key = kit_part(material, TrimCondition.OUTSIDE_CORNER, plan)
             if key:
                 return key
     return None
@@ -81,7 +81,7 @@ def wide_corner_junctions(model):
         walls = tuple(model.wall(incident.wall_tag) for incident in junction.incidents)
         if any(wall is None for wall in walls):
             continue
-        keys = tuple(_kit(wall, materials) for wall in walls)
+        keys = tuple(_kit(wall, materials, model.plan) for wall in walls)
         if any(key is None for key in keys):
             continue
         chosen = keys[0] if keys[0] == keys[1] else CORNER_PROFILE_BY_KIT_PAIR.get(frozenset(keys))
@@ -98,8 +98,8 @@ def wide_corner_junctions(model):
                 or sum(a * b for a, b in zip(normal_b, first.direction, strict=True)) >= -_TOL):
             continue
         faces = tuple(
-            (layer, normal, back_plane(layer, normal) + closure_shape(key)[0])
-            if (key := closure_key(materials, layer)) else (layer, normal, offset)
+            (layer, normal, back_plane(layer, normal) + closure_shape(key, model.plan)[0])
+            if (key := closure_key(materials, layer, model.plan)) else (layer, normal, offset)
             for layer, normal, offset in faces)
         groups[tuple(round(value, 6) for value in junction.point)].append((junction, walls, faces))
     return [min(records, key=lambda r: min(wall.z0_m for wall in r[1]))
@@ -124,10 +124,10 @@ def corner_closures(model) -> list[CornerClosure]:
     out = []
     for junction, _walls, faces in wide_corner_junctions(model):
         for index, (layer, _normal, _offset) in enumerate(faces):
-            key = closure_key(materials, layer)
+            key = closure_key(materials, layer, model.plan)
             if key is None:
                 continue
-            depth, lip = closure_shape(key)
+            depth, lip = closure_shape(key, model.plan)
             other_layer, other_normal, _ = faces[1 - index]
             other_back = back_plane(other_layer, other_normal)
             for wall, side_layer in corner_side_walls(model, junction.point, layer.material_ref):

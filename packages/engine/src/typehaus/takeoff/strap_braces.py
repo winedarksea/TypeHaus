@@ -37,7 +37,7 @@ def strap_brace_rows(model: ResolvedModel, rules: WallTieRules) -> list:
         by_storey = Counter(storey for storey, _ in group)
         total_ft = sum(lengths[el.tag] for _, el in group) * FT_PER_M
         tags = [el.tag for _, el in group]
-        item = hardware_by_model(product)
+        item = hardware_by_model(product, model.plan)
         coils = (math.ceil(total_ft / rules.coil_strap_coil_length_ft)
                  if item is not None and item.unit == "coil" else None)
         cut = f" from {rules.coil_strap_coil_length_ft:g} ft coils" if coils else ""

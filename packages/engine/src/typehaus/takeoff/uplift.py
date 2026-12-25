@@ -109,7 +109,7 @@ def bearing_uplift_tie_rows(model: ResolvedModel, rules: UpliftTieRules,
             groups.items()):
         by_storey, supports = entry["by_storey"], entry["supports"]
         if sill_tie:
-            item = hardware_by_model(sill_tie)
+            item = hardware_by_model(sill_tie, model.plan)
             note = " — joist to concrete-wall sill" + (
                 f", {wall_top} (listed capacity against the Table R404.1(1) top-of-wall "
                 "reaction)" if wall_top else "")
@@ -146,7 +146,7 @@ def wall_top_station_tie_rows(model: ResolvedModel, wall_top: str = "") -> list:
         walls = entry["walls"]
         per = sorted({n for stations in walls.values() for n in stations.values()})
         row = hardware_row(
-            hardware_by_model(part), scope="wall-top blocking station",
+            hardware_by_model(part, model.plan), scope="wall-top blocking station",
             count=int(sum(entry["by_storey"].values())),
             by_storey=dict(sorted(entry["by_storey"].items())),
             basis=(f"{'/'.join(map(str, per))} per "

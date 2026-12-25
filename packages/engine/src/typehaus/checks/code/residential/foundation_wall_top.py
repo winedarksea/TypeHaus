@@ -67,11 +67,11 @@ def _species_factor(profile: str) -> float:
     return _LVL_FACTOR if profile.split()[-1:] == ["LVL"] else _SPF_FACTOR
 
 
-def tie_capacity_lb(model: str, profile: str) -> tuple[float | None, str]:
+def tie_capacity_lb(model: str, profile: str, plan) -> tuple[float | None, str]:
     """One tie's sustained lateral allowable onto ``profile``, and why it is None."""
     from typehaus.hardware.catalog import hardware_by_model
 
-    item = hardware_by_model(model)
+    item = hardware_by_model(model, plan)
     loads = getattr(item, "allowable", None)
     if item is None or loads is None:
         return None, f"{model} is not in the hardware catalog with published allowables"
@@ -92,7 +92,7 @@ def _floor_spacing_m(ctx: CheckContext) -> dict:
 
 
 def _perpendicular(connections, reaction_plf, spacing_by_floor,
-                   returns=()) -> tuple[list, list]:
+                   plan, returns=()) -> tuple[list, list]:
     """``(ok lines, short lines)`` for the seated ends on one wall, per floor; ends packed
     closer than a tie's slot are graded as one pack (``joints/sill_packs``). ``returns``:
     return walls' faces along this wall, which hold its top like a tied end."""
@@ -105,15 +105,16 @@ def _perpendicular(connections, reaction_plf, spacing_by_floor,
             packs.setdefault(tuple(round(v, 4) for v in c.pack_extent_m), []).append(c)
     ok = []
     for ends in packs.values():
-        line, fits = _pack_line(ends, connections, reaction_plf, spacing_by_floor, returns)
+        line, fits = _pack_line(ends, connections, reaction_plf, spacing_by_floor, plan,
+                                returns)
         (ok if fits else short).append(line)
     more_ok, more_short = _per_floor([c for c in connections if c.pack_members <= 1],
-                                     reaction_plf, spacing_by_floor)
+                                     reaction_plf, spacing_by_floor, plan)
     return ok + more_ok, short + more_short
 
 
 def _pack_line(ends, connections, reaction_plf, spacing_by_floor,
-               returns=()) -> tuple[str, bool]:
+               plan, returns=()) -> tuple[str, bool]:
     """One pack: 400 plf over midpoint-to-midpoint to the ends (or return walls) beside it."""
     i = 0 if ends[0].axis == "x" else 1
     mine = {id(c) for c in ends}
@@ -126,18 +127,18 @@ def _pack_line(ends, connections, reaction_plf, spacing_by_floor,
     demand = reaction_plf * trib / _M_PER_FT
     count = sum(c.sill_ties for c in ends)
     tie = next(c.sill_tie for c in ends if c.sill_tie)
-    each = min((tie_capacity_lb(tie, c.member_profile)[0] or 0.0) for c in ends)
+    each = min((tie_capacity_lb(tie, c.member_profile, plan)[0] or 0.0) for c in ends)
     floors = "/".join(sorted({c.assembly_tag for c in ends}))
     head = (f"{floors} pack of {len(ends)} ends at {(at[0] + at[-1]) / 2 / _M_PER_FT:.1f} ft "
             f"(closer than a tie's slot, {demand:.0f} lb over {trib / _M_PER_IN:.1f}\")")
     if not each:
-        return f"{head}: UNKNOWN — {tie_capacity_lb(tie, ends[0].member_profile)[1]}", False
+        return f"{head}: UNKNOWN — {tie_capacity_lb(tie, ends[0].member_profile, plan)[1]}", False
     return (f"{head}: {count} {tie} on its outer faces x {each:.0f} lb = {count * each:.0f} "
             f"lb, d/c {demand / (count * each):.2f}" if count else f"{head}: no tie fits",
             count * each >= demand - 1e-6)
 
 
-def _per_floor(connections, reaction_plf, spacing_by_floor) -> tuple[list, list]:
+def _per_floor(connections, reaction_plf, spacing_by_floor, plan) -> tuple[list, list]:
     """``(ok lines, short lines)`` for the lone and sistered ends, per floor."""
     by_floor: dict = {}
     for c in connections:
@@ -152,7 +153,7 @@ def _per_floor(connections, reaction_plf, spacing_by_floor) -> tuple[list, list]
         if not tie:
             short.append(f"{head}: no JoistSpec.sill_tie, so toe-nails only")
             continue
-        each, why = tie_capacity_lb(tie, profile)
+        each, why = tie_capacity_lb(tie, profile, plan)
         if each is None:
             return ok, short + [f"{head}: UNKNOWN — {why}"]
         line = (f"{head}: {count} {tie} x {each:.0f} lb = {count * each:.0f} lb, "
@@ -217,7 +218,7 @@ def _parallel(ctx, run, reaction_plf, blocking_in, connectors, anchors) -> tuple
                                 "so they cannot be nailed to the sill as laid; a design"]
         capacity = 0.0
         for _xy, part, _under in mine:
-            each, why = tie_capacity_lb(part, profile)
+            each, why = tie_capacity_lb(part, profile, ctx.plan)
             if each is None:
                 return [], short + [f"{where}: UNKNOWN — {why}"]
             capacity += each
@@ -283,7 +284,7 @@ def foundation_wall_top(ctx: CheckContext) -> list[Finding]:
                                       "Table R404.1(1); the restraint is a design", (tag,), _CODE))
             continue
         (row_h, row_b), (reaction, _bolt, blocking) = row
-        ok, short = _perpendicular(seats.get(tag, ()), reaction, spacing,
+        ok, short = _perpendicular(seats.get(tag, ()), reaction, spacing, ctx.plan,
                                    _return_faces(ctx.model, tag, walls))
         resolved = ctx.model.wall(tag)
         on_wall = [along_wall(resolved, a.point_m) for a in anchors]

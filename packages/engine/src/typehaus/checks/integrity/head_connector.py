@@ -42,7 +42,7 @@ def head_connector_agrees(ctx: CheckContext) -> list[Finding]:
         head = getattr(post, "head_connector", None)
         if head is None:
             continue
-        allowable = allowable_for_model(head.tie)
+        allowable = allowable_for_model(head.tie, ctx.plan)
         if allowable is None:
             findings.append(_finding(
                 post.tag, f"{post.tag}'s head_connector quotes {head.tie!r}, which has no "
@@ -60,7 +60,7 @@ def head_connector_agrees(ctx: CheckContext) -> list[Finding]:
                     post.tag, f"{post.tag}'s head_connector.{field} is {quoted!r} but the "
                               f"catalog's {head.tie} row publishes {published!r}",
                     "re-read the row and quote the catalog's value, or correct the catalog"))
-        if head.bearing and hardware_by_model(head.bearing) is None:
+        if head.bearing and hardware_by_model(head.bearing, ctx.plan) is None:
             findings.append(_finding(
                 post.tag, f"{post.tag}'s head_connector names bearing part {head.bearing!r}, "
                           "which the hardware catalog does not hold",

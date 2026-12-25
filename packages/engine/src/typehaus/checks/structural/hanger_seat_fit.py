@@ -15,6 +15,9 @@ Two populations, one rule: authored hangers (the carried beam named first in ``c
 measured off its resolved solid) and derived hanger joints (their own member width). A
 designation with no dimensioned catalog row is UNKNOWN, never passed. A stringer connector
 (LSC) is a flat strap with no seat width; ``structural.stair_stringer`` grades its fit.
+
+A hanger the house defines for itself (``Library.hardware``) is graded the same way, and is
+UNKNOWN until its record states a published download.
 """
 
 from __future__ import annotations
@@ -70,16 +73,29 @@ def _authored(model) -> list[_Hanger]:
 
 
 def _derived(model) -> list[_Hanger]:
+    from typehaus.hardware.catalog import house_hanger
     from typehaus.hardware.config import DEFAULT_HARDWARE_TAKEOFF_CONFIG
     from typehaus.joints.derive import derived_joints
     from typehaus.resolve.connector_geometry.placement import HANGER_PREFIXES
+
+    def is_hanger(part: str) -> bool:
+        return (part.upper().startswith(HANGER_PREFIXES)
+                or house_hanger(part, model.plan) is not None)
 
     return [(f"{joint.part} at {'/'.join(joint.members)}", joint.part,
              joint.member_width_m / M_PER_IN if joint.member_width_m else None,
              joint.height_m / M_PER_IN if joint.height_m else None, tuple(joint.members))
             for joint in derived_joints(model, DEFAULT_HARDWARE_TAKEOFF_CONFIG)
-            if joint.part.upper().startswith(HANGER_PREFIXES)
-            and joint.outward_xy is not None]
+            if is_hanger(joint.part) and joint.outward_xy is not None]
+
+
+def _unrated(plan, parts: set[str]) -> list[str]:
+    """The house's own hangers in use whose record states no download."""
+    from typehaus.hardware.catalog import house_hanger
+
+    own = {item.model: item for part in parts if (item := house_hanger(part, plan)) is not None}
+    return sorted(model for model, item in own.items()
+                  if item.allowable is None or item.allowable.download_lb is None)
 
 
 @check(Tier.STRUCTURAL, _CHECK_ID)
@@ -97,7 +113,7 @@ def hanger_seat_fit(ctx: CheckContext) -> list[Finding]:
     fit: list[str] = []
     unknown: list[str] = []
     for label, part, width, depth, tags in hangers:
-        row = hanger_dimensions(part, member_width_in=width, member_depth_in=depth)
+        row = hanger_dimensions(part, member_width_in=width, member_depth_in=depth, plan=ctx.plan)
         if row is None or width is None:
             unknown.append(f"{label} ({part})")
             continue
@@ -123,5 +139,12 @@ def hanger_seat_fit(ctx: CheckContext) -> list[Finding]:
             severity=Severity.WARN, check_id=_CHECK_ID, result=Result.UNKNOWN,
             message=(f"{len(unknown)} hanger(s) have no dimensioned catalog row or no "
                      f"measured member: {', '.join(sorted(unknown)[:6])}"),
-            fix_hint="add the part's W/H/B to hardware/hanger_dimensions.py"))
+            fix_hint="add the part's W/H/B to hardware/hanger_dimensions.py, or to the house's "
+                     "own part as StructuralHardware.hanger"))
+    if unrated := _unrated(ctx.plan, {part for _label, part, *_rest in hangers}):
+        out.append(Finding(
+            severity=Severity.WARN, check_id=_CHECK_ID, result=Result.UNKNOWN,
+            message=f"the house's own hanger(s) state no published download: {', '.join(unrated)}",
+            fix_hint="read the maker's load into its StructuralHardware.allowable, with its "
+                     "citation, or name a hanger from the shared library"))
     return out

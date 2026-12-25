@@ -61,6 +61,11 @@ ROLE_CONCRETE_FACE_MOUNT_HANGER = "concrete_face_mount_hanger"
 # A sawn member hung on a narrow carrier's face (a 4x4 post): the flanges turn in, inside the
 # seat width, so the part fits a face no wider than the member (LUC, C-C-2026 p. 110).
 ROLE_CONCEALED_FLANGE_HANGER = "concealed_flange_hanger"
+#: The roles whose part is a seat for a joist, rafter or beam end.
+HANGER_ROLES = frozenset({
+    ROLE_SLOPED_JOIST_HANGER, ROLE_FACE_MOUNT_JOIST_HANGER, ROLE_IJOIST_FACE_MOUNT_HANGER,
+    ROLE_FLOOR_TRUSS_HANGER, ROLE_SCL_FACE_MOUNT_HANGER, ROLE_CONCRETE_FACE_MOUNT_HANGER,
+    ROLE_CONCEALED_FLANGE_HANGER})
 ROLE_KNEE_BRACE = "knee_brace"
 ROLE_KNEE_BRACE_EQUAL_WIDTH = "knee_brace_equal_width"
 ROLE_BRACE_THROUGH_BOLT = "brace_through_bolt"

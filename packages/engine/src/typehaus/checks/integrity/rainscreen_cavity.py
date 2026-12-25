@@ -258,7 +258,7 @@ def _heads(model):
     for wall in model.walls:
         for opening, s0, s1, _z in opening_head_spans(model, wall):
             head = {s.product for s in model.solids if s.host_ref == opening.tag
-                    and (is_window_head(s.product)
+                    and (is_window_head(s.product, model.plan)
                          or s.product in ("DOOR_HEAD_CUSTOM", DRIP_HEAD_PRODUCT))}
             if not head:
                 bare.append(opening.tag)  # a catalog unit's head (a hold point), or no kit
@@ -266,7 +266,7 @@ def _heads(model):
             frame = opening_flashing_frame(model, wall, opening)
             tag, d = opening.tag, frame.along
             before = len(findings)
-            if any(map(is_window_head, head)):
+            if any(is_window_head(product, model.plan) for product in head):
                 caps = _mine(model, tag, {CAP_PRODUCT})
                 cap = head_cap(model, wall, opening, frame)
                 lo, hi = (frame.point(s, 0, 0) for s in (s0, s1))

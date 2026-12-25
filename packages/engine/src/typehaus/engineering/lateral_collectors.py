@@ -198,7 +198,7 @@ def _strap_line(ctx: Any, roof: Any, cases: list[FrameCase], torsions: dict[str,
             and len(getattr(e, "connects", ()) or ()) > 1]
     if not ties:
         return
-    allowable = allowable_for_model(ties[0].size or "")
+    allowable = allowable_for_model(ties[0].size or "", ctx.plan)
     capacity = allowable.uplift_lb if allowable is not None else None
     plan = [[t.position.xy_m[i] / _M_PER_FT for t in ties] for i in (0, 1)]
     runs = [max(values) - min(values) for values in plan]

@@ -14,7 +14,7 @@ from dataclasses import replace
 
 from shapely.geometry import Point, Polygon
 
-from typehaus.library.trim.catalog import PROFILES
+from typehaus.library.trim.catalog import trim_profiles
 from typehaus.model.cladding_trim import TrimCondition
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.cladding_trim.runs import (
@@ -97,7 +97,7 @@ def resolve_roof_line_trim(model) -> None:
     clearance = ROOF_LINE_CLEARANCE_IN * M_PER_IN
     laid: dict[tuple[str, str], int] = {}  # a cut face is several pieces of one wall
     for face, key in list(kit_faces(model, TrimCondition.ROOF_LINE)):
-        profile, depth = PROFILES[key], hem_depth(face)
+        profile, depth = trim_profiles(model.plan)[key], hem_depth(face)
         section = _section_m(profile)
         for roof in model.roofs:
             for s0, z0, s1, z1 in roof_line_spans(model, face, roof):
@@ -149,6 +149,6 @@ def _resolve_abutment_ends(model) -> None:
                     continue
                 top = min(face.z1, roofing_top_at(model, roof, face.xy(end)))
                 if top - face.z0 > _STEP_M:
-                    add_vertical_run(model, face, PROFILES[key], key,
+                    add_vertical_run(model, face, trim_profiles(model.plan)[key], key,
                                      f"{face.wall.tag}-ABUT-END-{side}", end, face.z0, top,
                                      inward, depth=hem_depth(face), host_ref=roof.tag)

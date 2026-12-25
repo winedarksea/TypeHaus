@@ -167,7 +167,7 @@ def _strapped_out(ctx, wall, notes) -> bool:
 
     for el in ctx.plan.all_elements():
         connects = getattr(el, "connects", ()) or ()
-        item = hardware_by_model(getattr(el, "size", "") or "")
+        item = hardware_by_model(getattr(el, "size", "") or "", ctx.plan)
         if wall.tag not in connects or item is None or item.role not in TENSION_TIE_ROLES:
             continue
         others = [t for t in connects if t != wall.tag and isinstance(ctx.plan.by_tag(t), Wall)]
@@ -254,7 +254,7 @@ def _collector_clips(ctx, roof_tag, collector, shear_lb, states, missing, inputs
              and getattr(el, "size", None)]
     rated = []
     for clip in clips:
-        allow = allowable_for_model(clip.size)
+        allow = allowable_for_model(clip.size, ctx.plan)
         values = [v for v in (getattr(allow, "lateral_f1_lb", None),
                               getattr(allow, "lateral_f2_lb", None)) if v]
         if values:
@@ -296,7 +296,7 @@ def _holdown_rows(ctx, wall, spec, shear_lb, top_ft, states, notes, missing, inp
              if getattr(el, "kind", None) is ConnectorKind.POST_BASE
              and set(spec.chord_refs) & set(getattr(el, "connects", ()) or ())
              and getattr(el, "size", None) == spec.holdown]
-    allow = allowable_for_model(spec.holdown)
+    allow = allowable_for_model(spec.holdown, ctx.plan)
     if len(bases) != 2 or allow is None or allow.uplift_lb is None:
         missing.append(f"the hold-down {spec.holdown} authored under both chords of "
                        f"{wall.tag} with a published uplift")
@@ -330,7 +330,7 @@ def _holdown_rows(ctx, wall, spec, shear_lb, top_ft, states, notes, missing, inp
             **BW.cw(BW.WIND_ASD), working=BW.base_shear(shear_lb, lateral, spec.holdown, along)))
     _pullout_rows(ctx, bases, piers, tension, states, missing)
     _pad_bearing_rows(ctx, bases, piers, shear_lb * height / lever, states, missing, inputs)
-    item = hardware_by_model(spec.holdown)
+    item = hardware_by_model(spec.holdown, ctx.plan)
     if getattr(item, "anchorage_in_rating", False):
         notes.append(f"{spec.holdown} is cast in and its uplift row is measured through the "
                      f"concrete (cracked), so no separate anchor and no ACI 318 Ch. 17 row "

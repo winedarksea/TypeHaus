@@ -76,7 +76,7 @@ def strap_point(ctx: EngineeringContext, wall_tag: str) -> tuple[float, float] |
     for el in ctx.plan.all_elements():
         if not isinstance(el, Connector) or wall_tag not in el.connects:
             continue
-        item = hardware_by_model(el.size or "")
+        item = hardware_by_model(el.size or "", ctx.plan)
         if item is not None and item.role in TENSION_TIE_ROLES and any(
                 t != wall_tag and isinstance(ctx.plan.by_tag(t), Wall) for t in el.connects):
             return _xy_ft(el.position)

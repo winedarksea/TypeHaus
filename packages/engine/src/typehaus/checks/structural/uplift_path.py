@@ -339,7 +339,7 @@ def _post_links(ctx: CheckContext) -> list:
     order, and this says out loud what it could not — a post with no declared bearing, and a
     concrete column no wood base fits.
     """
-    stocked = catalogued_post_sizes()
+    stocked = catalogued_post_sizes(ctx.plan)
     # Two kinds satisfy "this post is held down to what it stands on", and the second is not
     # a variant of the first. An ``EQUIPMENT_ANCHOR`` is a gasketed lag through a deck rather
     # than a formed stirrup, and it exists precisely because a bracket is the wrong part

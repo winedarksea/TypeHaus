@@ -28,7 +28,7 @@ def _unkitted_faces(model):
         layer = wall.layers[-1] if wall.layers else None
         material = materials.get(layer.material_ref) if layer is not None else None
         kit = material.trim_kit if material is not None else None
-        if kit and kit_part(material, TrimCondition.ROOF_LINE) is None and (
+        if kit and kit_part(material, TrimCondition.ROOF_LINE, model.plan) is None and (
                 face := cladding_face(wall, layer)) is not None:
             yield face
 

@@ -359,7 +359,7 @@ def _block_screw_choice(framing, required_in: float, clamped_in: float,
             ROLE_EXTERIOR_INSULATION_SCREW, required_in, plan=plan)
         thread_in = item.thread_length_in_by_length_in.get(length_in)
     else:
-        item, length_in, thread_in = screw_by_part_number(part)
+        item, length_in, thread_in = screw_by_part_number(part, plan)
         part_number = part
         if length_in + 1e-9 < required_in:
             raise LookupError(

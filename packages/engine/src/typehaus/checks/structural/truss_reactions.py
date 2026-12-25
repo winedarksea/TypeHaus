@@ -55,7 +55,7 @@ def truss_reactions(ctx: CheckContext) -> list[Finding]:
         element = ctx.plan.by_tag(roof.tag)
         rows = tuple(getattr(element, "published_reactions", ()) or ())
         specified = tuple(getattr(element, "specified_reactions", ()) or ())
-        out.extend(_specified_finding(roof, row) for row in specified)
+        out.extend(_specified_finding(ctx, roof, row) for row in specified)
         if not rows:
             out.append(_awaiting(roof, specified))
             continue
@@ -88,7 +88,7 @@ def _summary(specified: tuple) -> str:
                      for row in specified)
 
 
-def _specified_finding(roof, row) -> Finding:
+def _specified_finding(ctx, roof, row) -> Finding:
     """The heel tie against the specified uplift — supporting structure closed, or not yet.
 
     ** NO SILENT PASS AT THE SPECIFIED NUMBER. ** ``capacity_lb`` is the catalog row for the
@@ -99,7 +99,7 @@ def _specified_finding(roof, row) -> Finding:
     """
     from typehaus.hardware.catalog import allowable_for_model
 
-    allowable = allowable_for_model(row.connector or "")
+    allowable = allowable_for_model(row.connector or "", ctx.plan)
     catalog = getattr(allowable, "uplift_lb", None)
     subject = (f"{roof.tag} supporting structure, {row.member} on {row.bearing}: the "
                f"{row.connector} heel tie, specified {row.uplift_lb:,.0f} lb ({row.basis})")

@@ -50,11 +50,7 @@ class FootedPanel(NamedTuple):
     panel: ResolvedPanel
     under: tuple[str, ...]    #: the foundation walls and slabs under its wall
     drawn: Counter            #: product -> how many the model sets in its plate
-
-    @property
-    def bolted(self) -> bool:
-        return sum(n for part, n in self.drawn.items() if getattr(
-            hardware_by_model(part), "role", None) == ROLE_SILL_ANCHOR_BOLT) >= _BOLTS
+    bolted: bool              #: enough of them are sill anchor bolts
 
 
 class PlateFacts(NamedTuple):
@@ -104,8 +100,10 @@ def footed_panels(model: ResolvedModel, frames: Sequence[PortalFrame],
     for frame in frames:
         for panel in frame.panels:
             if under := _under(frame, panel, facts):
-                out[panel.tags] = FootedPanel(frame.line, panel, under,
-                                              _drawn(model, frame, panel, facts))
+                drawn = _drawn(model, frame, panel, facts)
+                bolts = sum(n for part, n in drawn.items() if getattr(
+                    hardware_by_model(part, model.plan), "role", None) == ROLE_SILL_ANCHOR_BOLT)
+                out[panel.tags] = FootedPanel(frame.line, panel, under, drawn, bolts >= _BOLTS)
     return list(out.values())
 
 

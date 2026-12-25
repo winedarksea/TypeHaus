@@ -45,11 +45,11 @@ def tags_covered_by(model: ResolvedModel, kinds: frozenset) -> set:
 
 
 
-def _cast_in(size: str | None) -> bool:
+def _cast_in(size: str | None, plan) -> bool:
     """A cast-in base (``StructuralHardware.anchorage_in_rating``) brings its own anchorage."""
     from typehaus.hardware.catalog import hardware_by_model
 
-    item = hardware_by_model(size or "") if size else None
+    item = hardware_by_model(size or "", plan) if size else None
     return bool(getattr(item, "anchorage_in_rating", False))
 
 
@@ -57,7 +57,7 @@ def cast_in_post_tags(model: ResolvedModel) -> set:
     """Tags named by an authored POST_BASE that is itself cast in: it buys no separate bolt,
     and unlike ``anchored=False`` it still develops uplift (through its own rating)."""
     return {tag for element in authored_connectors(model)
-            if element.kind is ConnectorKind.POST_BASE and _cast_in(element.size)
+            if element.kind is ConnectorKind.POST_BASE and _cast_in(element.size, model.plan)
             for tag in element.connects}
 
 
@@ -129,11 +129,11 @@ def hanger_part(connection, specs: dict[tuple[str, str], str], plan=None):
 
     authored = specs.get((connection.carrier_tag, connection.member_floor))
     if authored is not None and not connection.sloped:
-        item = authored_hanger_item(authored, connection.member_profile)
+        item = authored_hanger_item(authored, connection.member_profile, plan)
         if item is None:
             raise LookupError(f"authored hanger {authored!r} on {connection.carrier_tag} x "
                               f"{connection.member_floor} is not in the hardware catalog")
-        swapped = item is not hardware_by_model(authored)
+        swapped = item is not hardware_by_model(authored, plan)
         return item.role, item, item.model if swapped else authored
     if connection.carrier_category == "column":
         # A post face is no wider than the hanger's flanges: the concealed-flange part.
@@ -209,7 +209,7 @@ def _refuse_pick(role: str, profile: str) -> None:
                       "to the pick or remove the role")
 
 
-def authored_hanger_item(authored: str, profile: str):
+def authored_hanger_item(authored: str, profile: str, plan=None):
     """The part an authored hanger spec puts on a member of ``profile``.
 
     The spec names the part for the field's own member. A line built up past it (a
@@ -222,7 +222,7 @@ def authored_hanger_item(authored: str, profile: str):
         structural_hardware_catalog,
     )
 
-    item = hardware_by_model(authored)
+    item = hardware_by_model(authored, plan)
     nominal = profile.split(":")[0].strip()
     if item is None or not item.fits_nominal or nominal in item.fits_nominal:
         return item

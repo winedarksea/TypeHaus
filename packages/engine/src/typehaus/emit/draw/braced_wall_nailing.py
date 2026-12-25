@@ -68,11 +68,11 @@ def _sheet(model: ResolvedModel, n: PanelNailing) -> str:
     return f"{inches_fraction(n.thickness_in)} {name}{rated}"
 
 
-def _nail(n: PanelNailing) -> str:
+def _nail(n: PanelNailing, plan) -> str:
     """An authored nail as the catalog sizes it; a table's in the table's own words."""
     if n.nail:
         return n.nail
-    item = hardware_by_model(n.part)
+    item = hardware_by_model(n.part, plan)
     name = item.name if item is not None else n.part
     size = re.search(r"([\d.]+) ?in x ([\d.]+) ?in", name)
     penny = re.search(r"\b\d+d common\b", name)
@@ -102,7 +102,7 @@ def nailing_table(model: ResolvedModel, lines: Sequence[SheetLine]) -> ScheduleT
         elif n.gap:
             rows.append((*head, open_cell(_gap_key(method, n)), "", "", ""))
         else:
-            rows.append((*head, _nail(n), f'{n.edge_in:g}"', f'{n.field_in:g}"',
+            rows.append((*head, _nail(n, model.plan), f'{n.edge_in:g}"', f'{n.field_in:g}"',
                          n.source.replace("IRC 2018", "IRC")))
     if not rows:
         return None

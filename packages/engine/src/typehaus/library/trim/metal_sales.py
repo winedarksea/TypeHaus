@@ -17,8 +17,9 @@ from typehaus.library.trim._image_ii import (  # noqa: F401 -- re-exported
     IMAGE_II_Z_CLOSURE,
     OPEN_HEM_GAP_IN,
 )
-from typehaus.library.trim.profile import RibClosure, TrimProfile
+from typehaus.library.trim.profile import RibClosure
 from typehaus.library.trim.profile import pvdf as _pvdf
+from typehaus.model.trim_profile import TrimProfile
 
 PBR_BASE = TrimProfile(
     "1.25 inch Base",

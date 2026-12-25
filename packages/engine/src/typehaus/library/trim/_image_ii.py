@@ -8,7 +8,8 @@ the others are placed as drawn. Dimensions are checked by ``test_image_ii_roof_p
 
 import math
 
-from typehaus.library.trim.profile import TrimProfile, pvdf
+from typehaus.library.trim.profile import pvdf
+from typehaus.model.trim_profile import TrimProfile
 
 #: 24 ga base steel, the sheet every piece here is formed from (``SHEET_24_GA_M`` in resolve).
 SHEET_24_GA_IN = 0.0239
