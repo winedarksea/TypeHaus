@@ -33,6 +33,7 @@ from typehaus.emit.draw.schedule_block import (
 from typehaus.emit.draw.site_metrics import FT_PER_M, coverage_table, lot_line_dimensions
 from typehaus.emit.draw.siteplan_labels import add_line_label, add_point_label
 from typehaus.emit.draw.siteplan_topo import topography_notes
+from typehaus.emit.draw.trade_sheet.marks import names_by_tag, plain
 from typehaus.emit.draw.typography import DIM_TEXT_PT, TEXT_PT, made_ft_in_m
 from typehaus.model.project import Site
 from typehaus.resolve.model import ResolvedModel
@@ -55,12 +56,13 @@ def emit_site_annotations(builder: SceneBuilder, model: ResolvedModel, site: Sit
     With ``collect`` the zoning table and notes are handed over, not drawn.
     """
     metrics = metrics_for([_in(p.xy_m) for p in site.parcel])
+    names = names_by_tag(model)
     _emit_parcel_and_setbacks(builder, model, site, metrics)
     _emit_lot_line_dimensions(builder, site, metrics)
     _emit_streets(builder, site, metrics)
-    _emit_easements(builder, site, metrics)
-    _emit_erosion_controls(builder, site, metrics)
-    _emit_benchmark(builder, site, metrics)
+    _emit_easements(builder, site, metrics, names)
+    _emit_erosion_controls(builder, site, metrics, names)
+    _emit_benchmark(builder, site, metrics, names)
     _emit_coverage_table(builder, model, site, metrics, collect)
 
 
@@ -155,7 +157,8 @@ def _emit_streets(builder: SceneBuilder, site: Site, metrics: BlockMetrics) -> N
                        priority=80, preferred_side=-1)
 
 
-def _emit_easements(builder: SceneBuilder, site: Site, metrics: BlockMetrics) -> None:
+def _emit_easements(builder: SceneBuilder, site: Site, metrics: BlockMetrics,
+                    names) -> None:
     """Hatch-free dashed ring per recorded easement, labelled with its instrument.
 
     An easement is the one area on a site plan nothing may be built over, so it is drawn
@@ -171,8 +174,8 @@ def _emit_easements(builder: SceneBuilder, site: Site, metrics: BlockMetrics) ->
         label = f"{easement.kind.upper()} EASEMENT"
         if easement.width is not None:
             label = f"{made_ft_in_m(easement.width.meters)} {label}"
-        if easement.description:
-            label += f" ({easement.description})"
+        if said := plain(easement.description or "", names):
+            label += f" ({said})"
         cx = sum(p[0] for p in ring) / len(ring)
         cy = sum(p[1] for p in ring) / len(ring)
         add_point_label(builder, key=f"easement-{easement_index}",
@@ -190,15 +193,16 @@ _EROSION_LABELS = {
 }
 
 
-def _emit_erosion_controls(builder: SceneBuilder, site: Site, metrics: BlockMetrics) -> None:
+def _emit_erosion_controls(builder: SceneBuilder, site: Site, metrics: BlockMetrics,
+                           names) -> None:
     """Silt fence, rock entrance and inlet protection, each drawn as what it is."""
     for control_index, control in enumerate(site.erosion_controls):
         path = [p.xy_m for p in control.path]
         if not path:
             continue
         label = _EROSION_LABELS.get(control.kind, control.kind.upper().replace("_", " "))
-        if control.description:
-            label += f" — {control.description.upper()}"
+        if said := plain(control.description or "", names):
+            label += f" — {said.upper()}"
         if len(path) >= 2:
             builder.add(Polyline(points=tuple(_in(p) for p in path), layer=EROSION_LAYER,
                                  lineweight=PROFILE, linetype="DASHED"))
@@ -223,7 +227,8 @@ def _emit_erosion_controls(builder: SceneBuilder, site: Site, metrics: BlockMetr
                         height_pt=TEXT_PT, priority=60)
 
 
-def _emit_benchmark(builder: SceneBuilder, site: Site, metrics: BlockMetrics) -> None:
+def _emit_benchmark(builder: SceneBuilder, site: Site, metrics: BlockMetrics,
+                    names) -> None:
     """The physical point every elevation on the set is recovered from."""
     benchmark = site.benchmark
     if benchmark is None:
@@ -234,8 +239,8 @@ def _emit_benchmark(builder: SceneBuilder, site: Site, metrics: BlockMetrics) ->
                          layer=BENCHMARK_LAYER, lineweight=PROFILE))
     elevation_ft = benchmark.elevation.meters * FT_PER_M
     label = f"BENCHMARK EL. {elevation_ft:+.2f}'"
-    if benchmark.description:
-        label += f" — {benchmark.description.upper()}"
+    if said := plain(benchmark.description or "", names):
+        label += f" — {said.upper()}"
     add_point_label(builder, key="benchmark", text=label, target=(x, y),
                     layer=BENCHMARK_LAYER, height_pt=TEXT_PT, priority=85)
 

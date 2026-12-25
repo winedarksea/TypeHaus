@@ -257,6 +257,22 @@ def test_erosion_control_street_easement_and_benchmark_read(catlin_model):
     assert any("BENCHMARK EL." in t for t in _texts(scene, "C-ANNO-BMRK"))
 
 
+def test_a_site_description_keeps_its_private_remark_off_the_sheet(catlin_model):
+    model = _fully_annotated(catlin_model)
+    site = model.plan.project.site
+    model = _with_site(model, **{
+        "easements": tuple(e.model_copy(update={"description": "DOC 1 ((call them))"})
+                           for e in site.easements),
+        "erosion_controls": tuple(c.model_copy(update={"description": "staked ((call them))"})
+                                  for c in site.erosion_controls),
+        "benchmark": site.benchmark.model_copy(update={"description": "nut ((call them))"}),
+    })
+    scene = build_site_plan(model)
+    said = [t for layer in ("C-EROS", "C-PROP-EASE", "C-ANNO-BMRK") for t in _texts(scene, layer)]
+    assert any("DOC 1" in t for t in said) and any("STAKED" in t for t in said)
+    assert not any("CALL THEM" in t.upper() for t in said)
+
+
 def test_the_table_sits_clear_of_the_lot_it_describes(catlin_model):
     from typehaus.emit.draw.scene import Text
 

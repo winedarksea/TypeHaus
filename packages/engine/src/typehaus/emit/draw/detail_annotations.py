@@ -17,6 +17,7 @@ from typehaus.emit.draw.detail_crop import junction_z as junction_plane_z
 from typehaus.emit.draw.detail_crop import wall_u_extent
 from typehaus.emit.draw.detail_derive import DerivedDetail, _condition_opening, _host_wall
 from typehaus.emit.draw.scene import ArchDimension, Leader, NamedPoint, Scene, Text
+from typehaus.emit.draw.trade_sheet.marks import names_by_tag, plain
 from typehaus.emit.draw.typography import TEXT_PT
 from typehaus.findings import Finding
 from typehaus.quantities import M_PER_IN
@@ -139,6 +140,7 @@ def _annotation_nodes(model: ResolvedModel, derived: DerivedDetail, scene: Scene
     nodes: list = []
     frame = _frame(derived)
     if authored:
+        names = names_by_tag(model)
         for ann in authored:
             point, err = resolve_anchor(model, frame, ann.anchor_uid, ann.anchor_face)
             if err is not None:
@@ -148,9 +150,9 @@ def _annotation_nodes(model: ResolvedModel, derived: DerivedDetail, scene: Scene
             at = (point[0] + ox, point[1] + oy)
             if ann.kind == "leader":
                 nodes.append(Leader(anchor=_point_anchor(point), at=at, to=point,
-                                    text=ann.text, uid=ann.uid or None))
+                                    text=plain(ann.text, names), uid=ann.uid or None))
             else:
-                nodes.append(Text(anchor=at, content=ann.text, height=1.5,
+                nodes.append(Text(anchor=at, content=plain(ann.text, names), height=1.5,
                                   layer="A-ANNO-TEXT", uid=ann.uid or None))
             if err is not None:
                 nodes.append(Text(anchor=at, content="⚠ anchor?", height=1.5,

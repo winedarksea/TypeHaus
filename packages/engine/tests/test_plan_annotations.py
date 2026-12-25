@@ -23,3 +23,15 @@ def test_a_note_prints_only_where_it_opts_in(catlin_model_ro):
     said = _words(model, storey)
     assert "note 1" in said and "note 0" not in said
     assert "note 1" not in _words(catlin_model_ro, storey)
+
+
+def test_a_note_prints_neither_a_private_remark_nor_a_model_tag(catlin_model_ro):
+    plan = catlin_model_ro.plan
+    room = catlin_model_ro.rooms[0]
+    note = Annotation(uid="NOTE000009", tag="AN-T-9", position=pt(ft(2), ft(2)), on_plan=True,
+                      text=f"see {room.tag} ((ask the owner))")
+    model = copy.copy(catlin_model_ro)
+    model.plan = plan.with_elements(room.storey, (*plan.elements[room.storey], note))
+    said = " ".join(_words(model, room.storey))
+    assert "see " in said
+    assert room.tag not in said and "ask the owner" not in said
