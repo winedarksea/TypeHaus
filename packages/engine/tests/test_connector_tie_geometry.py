@@ -6,7 +6,8 @@ import math
 
 import pytest
 
-from typehaus.resolve.connector_geometry.ties import STEEL_THICKNESS_IN, tie_mesh
+from typehaus.hardware.connector_dimensions import STEEL_GAUGE_THICKNESS_IN
+from typehaus.resolve.connector_geometry.ties import tie_mesh
 
 
 def _bounds_in(mesh):
@@ -33,7 +34,7 @@ def test_vertical_datums_follow_manufacturer_drawing(part, lower, upper):
 def test_framing_angles_have_thin_perpendicular_leaves(part, width, height):
     mesh = tie_mesh(part)
     bounds = _bounds_in(mesh)
-    thickness = STEEL_THICKNESS_IN[18]
+    thickness = STEEL_GAUGE_THICKNESS_IN[18]
     assert bounds[0] == pytest.approx((-thickness, width))
     assert bounds[1] == pytest.approx((-thickness, width))
     assert bounds[2] == pytest.approx((0.0, height))
@@ -72,7 +73,7 @@ def test_flat_straps_have_published_width_length_and_gauge(part, length, gauge):
     mesh = tie_mesh(part, strap_length_in=length)
     assert _bounds_in(mesh)[0] == pytest.approx((-0.625, 0.625))
     assert _bounds_in(mesh)[1] == pytest.approx((-length / 2.0, length / 2.0))
-    assert _bounds_in(mesh)[2] == pytest.approx((0.0, STEEL_THICKNESS_IN[gauge]))
+    assert _bounds_in(mesh)[2] == pytest.approx((0.0, STEEL_GAUGE_THICKNESS_IN[gauge]))
 
 
 def test_ridge_strap_follows_both_slopes_preserving_developed_length():
@@ -107,8 +108,8 @@ def test_unsized_holdown_is_explicit_sthd14_display_representative():
 def test_masa_has_two_separate_wrapped_nailing_legs_and_embedded_spoon():
     mesh = tie_mesh("MASA", member_depth_in=2.5)
     bounds = _bounds_in(mesh)
-    assert bounds[2] == pytest.approx((-3.375, 2.5 + STEEL_THICKNESS_IN[16]))
-    assert bounds[1] == pytest.approx((-STEEL_THICKNESS_IN[16], 4.0))
+    assert bounds[2] == pytest.approx((-3.375, 2.5 + STEEL_GAUGE_THICKNESS_IN[16]))
+    assert bounds[1] == pytest.approx((-STEEL_GAUGE_THICKNESS_IN[16], 4.0))
     nailing_points = [point for point in mesh.positions if point[2] > 0.5 * 0.0254]
     assert all(abs(point[0]) >= 0.75 * 0.0254 - 1e-12 for point in nailing_points)
     assert max(point[1] / 0.0254 for point in nailing_points) == pytest.approx(1.75)
@@ -143,15 +144,15 @@ def test_dtt_seat_has_open_anchor_hole_and_steel_around_it():
 ])
 def test_stud_plate_tie_wraps_full_plate_width(part, opening, length):
     mesh = tie_mesh(part)
-    assert _bounds_in(mesh)[1] == pytest.approx((-opening / 2.0 - STEEL_THICKNESS_IN[20],
-                                               opening / 2.0 + STEEL_THICKNESS_IN[20]))
-    assert _bounds_in(mesh)[2] == pytest.approx((-length, STEEL_THICKNESS_IN[20]))
+    assert _bounds_in(mesh)[1] == pytest.approx((-opening / 2.0 - STEEL_GAUGE_THICKNESS_IN[20],
+                                               opening / 2.0 + STEEL_GAUGE_THICKNESS_IN[20]))
+    assert _bounds_in(mesh)[2] == pytest.approx((-length, STEEL_GAUGE_THICKNESS_IN[20]))
 
 
 def test_lateral_plate_is_a_thin_notched_plate_at_published_size():
     bounds = _bounds_in(tie_mesh("LTP4"))
     assert bounds[0] == pytest.approx((-1.5, 1.5))
-    assert bounds[1] == pytest.approx((-STEEL_THICKNESS_IN[20], 0.0))
+    assert bounds[1] == pytest.approx((-STEEL_GAUGE_THICKNESS_IN[20], 0.0))
     assert bounds[2] == pytest.approx((-2.125, 2.125))
 
 

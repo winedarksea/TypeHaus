@@ -10,7 +10,16 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass, replace
 
-from typehaus.hardware.connector_dimensions import LATERAL_TIE_PLATE_DIMENSIONS
+from typehaus.hardware.connector_dimensions import (
+    EMBEDDED_STRAPS,
+    FRAMING_ANGLES,
+    HURRICANE_TIES,
+    LATERAL_TIE_PLATE_DIMENSIONS,
+    STEEL_GAUGE_THICKNESS_IN,
+    STRAPS,
+    STUD_TIES,
+    StrapDimensions,
+)
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.connector_geometry.mesh import (
     box_mesh,
@@ -20,76 +29,6 @@ from typehaus.resolve.connector_geometry.mesh import (
 )
 from typehaus.resolve.geometry_ir import GMesh
 from typehaus.resolve.kbs_geometry import kbs_mesh
-
-# Nominal Manufacturers' Standard Gauge sheet thicknesses; coating is not modelled.
-STEEL_THICKNESS_IN = {12: 0.1046, 14: 0.0747, 16: 0.0598, 18: 0.0478, 20: 0.0359}
-
-
-@dataclass(frozen=True)
-class HurricaneTieDimensions:
-    leaf_width_in: float
-    upper_height_in: float
-    lower_height_in: float
-    gauge: int = 18
-    opening_width_in: float = 0.0
-    return_depth_in: float = 0.0
-
-
-HURRICANE_TIES = {
-    "H2.5A": HurricaneTieDimensions(1.375, 3.8125, 2.1875),
-    "H10A": HurricaneTieDimensions(5.0, 3.5, 2.75,
-                                   opening_width_in=1.5625, return_depth_in=1.1875),
-}
-
-
-@dataclass(frozen=True)
-class AngleDimensions:
-    leaf_width_in: float
-    height_in: float
-    gauge: int
-
-
-ANGLES = {
-    "A35": AngleDimensions(1.4375, 4.5, 18),
-    "LS30": AngleDimensions(2.25, 3.375, 18),
-    "HGAM10": AngleDimensions(3.0, 3.0, 14),
-}
-
-
-@dataclass(frozen=True)
-class StrapDimensions:
-    width_in: float
-    length_in: float
-    gauge: int
-
-
-STRAPS = {
-    "LSTA18": StrapDimensions(1.25, 18.0, 20),
-    "LSTA24": StrapDimensions(1.25, 24.0, 20),
-    "MSTA12": StrapDimensions(1.25, 12.0, 18),
-    "MSTA49": StrapDimensions(1.25, 49.0, 18),
-    "CS16": StrapDimensions(1.25, 0.0, 16),
-    "MSTC52": StrapDimensions(3.0, 52.0, 16),
-}
-
-
-@dataclass(frozen=True)
-class EmbeddedStrapDimensions:
-    width_in: float
-    exposed_height_in: float
-    embedment_depth_in: float
-    gauge: int
-    spoon_projection_in: float
-
-
-EMBEDDED_STRAPS = {
-    "STHD14": EmbeddedStrapDimensions(3.0, 26.125, 14.0, 12, 5.0),
-    "STHD14RJ": EmbeddedStrapDimensions(3.0, 39.625, 14.0, 12, 5.0),
-    "STHD10": EmbeddedStrapDimensions(3.0, 24.625, 10.0, 12, 5.0),
-    "STHD10RJ": EmbeddedStrapDimensions(3.0, 38.125, 10.0, 12, 5.0),
-    "HETA20": EmbeddedStrapDimensions(1.125, 16.0, 4.0, 16, 1.0),
-}
-
 
 _COATING_ALIASES = {"H2.5AZ": "H2.5A", "H2.5ASS": "H2.5A", "H10ASS": "H10A", "A35Z": "A35",
                     "A35SS": "A35", "LS30Z": "LS30", "MSTA12Z": "MSTA12", "MSTA49Z": "MSTA49",
@@ -139,7 +78,6 @@ class TieSilhouetteConfig:
 
 
 SILHOUETTE = TieSilhouetteConfig()
-STUD_TIES = {"SP4": (3.5625, 7.25), "SP6": (5.5625, 7.75)}
 LATERAL_PLATE_WIDTH_IN = LATERAL_TIE_PLATE_DIMENSIONS.width_in
 LATERAL_PLATE_HEIGHT_IN = LATERAL_TIE_PLATE_DIMENSIONS.height_in
 
@@ -152,7 +90,7 @@ def _xz_leaf(profile_in: tuple[tuple[float, float], ...], thickness_in: float,
 
 def _hurricane_tie(part: str) -> GMesh:
     dimensions = HURRICANE_TIES[part]
-    thickness = STEEL_THICKNESS_IN[dimensions.gauge]
+    thickness = STEEL_GAUGE_THICKNESS_IN[dimensions.gauge]
     width = dimensions.leaf_width_in
     upper_height, lower_height = dimensions.upper_height_in, dimensions.lower_height_in
     clip = SILHOUETTE.corner_clip_in
@@ -192,7 +130,7 @@ def _flat_or_ridge_strap(dimensions: StrapDimensions, slope_radians: float,
     """A flat strap, or one folded over a ridge: level across ``crest_width_in`` (the beam
     top) and down both slopes, the developed length unchanged."""
     half_width, half_length = dimensions.width_in / 2.0, dimensions.length_in / 2.0
-    thickness = STEEL_THICKNESS_IN[dimensions.gauge]
+    thickness = STEEL_GAUGE_THICKNESS_IN[dimensions.gauge]
     slope = abs(slope_radians)
     cosine, sine = math.cos(slope), math.sin(slope)
     half_crest = min(max(crest_width_in, 0.0), dimensions.length_in) / 2.0 if slope else 0.0
@@ -214,8 +152,8 @@ def _flat_or_ridge_strap(dimensions: StrapDimensions, slope_radians: float,
 
 
 def _angle_tie(part: str) -> GMesh:
-    dimensions = ANGLES[part]
-    thickness = STEEL_THICKNESS_IN[dimensions.gauge]
+    dimensions = FRAMING_ANGLES[part]
+    thickness = STEEL_GAUGE_THICKNESS_IN[dimensions.gauge]
     width, height = dimensions.leaf_width_in, dimensions.height_in
     if part == "HGAM10":
         half_width = SILHOUETTE.masonry_angle_width_in / 2.0
@@ -247,7 +185,7 @@ def _lateral_tie_plate() -> GMesh:
                            (width / 2.0 - inset, z0 + 3.0 * spacing / 4.0)))
     right_edge.append((width / 2.0 - inset, height / 2.0))
     left_edge = [(-x, z) for x, z in reversed(right_edge)]
-    return _xz_leaf(tuple(right_edge + left_edge), STEEL_THICKNESS_IN[20])
+    return _xz_leaf(tuple(right_edge + left_edge), STEEL_GAUGE_THICKNESS_IN[20])
 
 
 def _embedded_strap(part: str, trimmed_exposed_in: float | None = None,
@@ -259,7 +197,7 @@ def _embedded_strap(part: str, trimmed_exposed_in: float | None = None,
     if spoon_projection_in and 0.0 < spoon_projection_in < dimensions.spoon_projection_in:
         # Bent short to stay in a narrow core.
         dimensions = replace(dimensions, spoon_projection_in=spoon_projection_in)
-    thickness = STEEL_THICKNESS_IN[dimensions.gauge]
+    thickness = STEEL_GAUGE_THICKNESS_IN[dimensions.gauge]
     half_width = dimensions.width_in / 2.0
     depth, projection = dimensions.embedment_depth_in, dimensions.spoon_projection_in
     if part == "HETA20":
@@ -297,7 +235,7 @@ def _embedded_strap(part: str, trimmed_exposed_in: float | None = None,
 
 
 def _mudsill_anchor(sill_height_in: float) -> GMesh:
-    config, thickness = SILHOUETTE, STEEL_THICKNESS_IN[16]
+    config, thickness = SILHOUETTE, STEEL_GAUGE_THICKNESS_IN[16]
     half_width = config.masa_width_in / 2.0
     horizontal_nailing_leg = config.masa_nailing_leg_length_in - sill_height_in
     if not 0.0 < sill_height_in < config.masa_nailing_leg_length_in:
@@ -323,7 +261,7 @@ def _mudsill_anchor(sill_height_in: float) -> GMesh:
 
 
 def _tension_tie_seat() -> GMesh:
-    config, thickness = SILHOUETTE, STEEL_THICKNESS_IN[14]
+    config, thickness = SILHOUETTE, STEEL_GAUGE_THICKNESS_IN[14]
     half_width = config.tension_tie_seat_width_in / 2.0
     half_depth = config.tension_tie_seat_depth_in / 2.0
     radius = config.tension_tie_bolt_hole_diameter_in / 2.0
@@ -348,7 +286,7 @@ def _tension_tie_seat() -> GMesh:
 
 
 def _tension_tie() -> GMesh:
-    config, thickness = SILHOUETTE, STEEL_THICKNESS_IN[14]
+    config, thickness = SILHOUETTE, STEEL_GAUGE_THICKNESS_IN[14]
     half_width = config.tension_tie_upper_width_in / 2.0
     half_seat = config.tension_tie_seat_width_in / 2.0
     half_slot = config.tension_tie_slot_width_in / 2.0
@@ -370,7 +308,7 @@ def _tension_tie() -> GMesh:
 
 def _stud_plate_tie(part: str) -> GMesh:
     opening_width, length = STUD_TIES[part]
-    thickness = STEEL_THICKNESS_IN[20]
+    thickness = STEEL_GAUGE_THICKNESS_IN[20]
     half_leaf = SILHOUETTE.stud_tie_leaf_width_in / 2.0
     half_opening = opening_width / 2.0
     bridge = box_mesh((-half_leaf, -half_opening, 0.0), (half_leaf, half_opening, thickness))
@@ -382,7 +320,7 @@ def _stud_plate_tie(part: str) -> GMesh:
 
 
 def _knee_brace() -> GMesh:
-    config, thickness = SILHOUETTE, STEEL_THICKNESS_IN[12]
+    config, thickness = SILHOUETTE, STEEL_GAUGE_THICKNESS_IN[12]
     half_width, length = config.knee_brace_width_in / 2.0, config.knee_brace_leg_length_in
     first = box_mesh((-half_width, -length, -thickness), (half_width, 0.0, 0.0))
     second = box_mesh((-half_width, 0.0, -thickness), (half_width, length, 0.0))
@@ -425,7 +363,7 @@ def tie_mesh(part: str, *, member_width_in: float | None = None,
         if normalized in ("LSTA18", "LSTA24"):
             return _flat_or_ridge_strap(dimensions, slope_radians, member_width_in or 0.0)
         return _flat_or_ridge_strap(dimensions, 0.0)
-    if normalized in ANGLES:
+    if normalized in FRAMING_ANGLES:
         return _angle_tie(normalized)
     if normalized == "LTP4":
         return _lateral_tie_plate()

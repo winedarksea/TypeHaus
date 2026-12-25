@@ -118,5 +118,5 @@ def hanger_seat_fit(ctx: CheckContext) -> list[Finding]:
             severity=Severity.WARN, check_id=_CHECK_ID, result=Result.UNKNOWN,
             message=(f"{len(unknown)} hanger(s) have no dimensioned catalog row or no "
                      f"measured member: {', '.join(sorted(unknown)[:6])}"),
-            fix_hint="add the part's W/H/B to resolve/connector_geometry/hangers.py"))
+            fix_hint="add the part's W/H/B to hardware/hanger_dimensions.py"))
     return out

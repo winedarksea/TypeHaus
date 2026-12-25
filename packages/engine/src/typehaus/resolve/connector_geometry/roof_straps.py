@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import math
 
+from typehaus.hardware.connector_dimensions import STEEL_GAUGE_THICKNESS_IN, STRAPS
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.connector_geometry.mesh import combine_meshes, plate_mesh
-from typehaus.resolve.connector_geometry.ties import STEEL_THICKNESS_IN, STRAPS
 from typehaus.resolve.geometry_ir import GMesh, Vec2
 from typehaus.resolve.model import ResolvedRoof
 from typehaus.resolve.roof_geometry import (
@@ -33,7 +33,7 @@ def roof_strap_mesh(roof: ResolvedRoof, point: Vec2, part: str) -> GMesh:
     ridge = roof_ridge_coordinate(roof)
     if ridge is not None and stations[0] < ridge < stations[1]:
         stations.insert(1, ridge)
-    thickness = STEEL_THICKNESS_IN[dimensions.gauge]
+    thickness = STEEL_GAUGE_THICKNESS_IN[dimensions.gauge]
     along = point[0] if roof.ridge_direction == "x" else point[1]
 
     def vertex(across: float, run: float) -> tuple[float, float, float]:

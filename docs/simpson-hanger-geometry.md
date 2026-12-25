@@ -10,7 +10,7 @@ Dimensions were read on 2026-10-04 from Simpson's current
 [Wood Construction Connectors catalog C-C-2026](https://www.strongtie.com/resources/literature/wood-construction-connectors-catalog),
 [downloadable PDF](https://ssttoolbox.widen.net/content/orplhjaqw1/pdf/C-C-2026.pdf).
 Printed and PDF page numbers match. The table below lists the principal authored parts;
-the Python dimension records include the additional published sizes.
+the records in `hardware/hanger_dimensions.py` include the additional published sizes.
 
 | Part | Clear W | H | B or A | Gauge | Pages |
 | --- | ---: | ---: | ---: | ---: | --- |
