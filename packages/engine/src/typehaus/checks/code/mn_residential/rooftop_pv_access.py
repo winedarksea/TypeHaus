@@ -52,10 +52,6 @@ def _shoelace(ring) -> float:
                    for i in range(n))) / 2.0
 
 
-def _inches(m: float) -> str:
-    return f"{m / M_PER_IN:.1f}\""
-
-
 def _modules(roof, panels, a: int, c: int, ridge_c: float) -> list[_Module]:
     out = []
     for p in panels:

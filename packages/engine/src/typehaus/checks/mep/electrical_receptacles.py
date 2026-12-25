@@ -18,6 +18,7 @@ from __future__ import annotations
 from typing import Any
 
 from typehaus.checks._authoring import by_result
+from typehaus.checks.mep._format import inches
 from typehaus.checks.mep.electrical_code import (
     _pierces_a_wall,
     _room_of,
@@ -147,7 +148,7 @@ def _grade_basin(cid, code, basin, label, bowl, carcass, basin_room, devices, en
         if where is None:
             out.append(by_result(
                 cid, Result.UNKNOWN,
-                f"{obj.tag} is {_inches(distance)} from {basin.tag} and stands over "
+                f"{obj.tag} is {inches(distance)} from {basin.tag} and stands over "
                 f"neither a wall nor open floor, so {NEC.BATHROOM_RECEPTACLE}'s cabinet-face "
                 "branch governs — and the basin countertop height it is measured from is not "
                 "modeled", (basin.tag, obj.tag), code,
@@ -160,7 +161,7 @@ def _grade_basin(cid, code, basin, label, bowl, carcass, basin_room, devices, en
     if best is not None and best[2]:
         out.append(by_result(
             cid, Result.PASS,
-            f"{label} is served by {best[1].tag} at {_inches(best[0])}{edge} "
+            f"{label} is served by {best[1].tag} at {inches(best[0])}{edge} "
             f"({best[2]})", (), code))
     elif best is None:
         out.append(by_result(cid, Result.FAIL, _fail_message(label, rejected),
@@ -170,17 +171,13 @@ def _grade_basin(cid, code, basin, label, bowl, carcass, basin_room, devices, en
     return out
 
 
-def _inches(metres: float) -> str:
-    return f'{metres / 0.0254:.1f}"'
-
-
 def _fail_message(label: str, rejected: list[tuple[float, str, str]]) -> str:
     head = (f"{label} has no receptacle within 36\" of its edge that counts toward "
             f"{NEC.BATHROOM_RECEPTACLE}")
     if not rejected:
         return f"{head} — no 125V receptacle is within reach at all"
     near = sorted(rejected)
-    detail = "; ".join(f"{tag} at {_inches(d)} {why}" for d, tag, why in near[:3])
+    detail = "; ".join(f"{tag} at {inches(d)} {why}" for d, tag, why in near[:3])
     return f"{head} — {detail}"
 
 
