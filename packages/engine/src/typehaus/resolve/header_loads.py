@@ -37,6 +37,7 @@ from dataclasses import dataclass, field
 from typehaus.model.floors import FloorOpening, FloorSystem
 from typehaus.model.spatial import Roof, Stair
 from typehaus.model.structure import Beam
+from typehaus.resolve.floor_shape import storey_points
 from typehaus.resolve.layout_lines import collinear_overlap
 from typehaus.resolve.mep_bore_scope import outdoor_wall_tags
 from typehaus.resolve.stacked_ladder import ladder_note, walls_over
@@ -301,8 +302,7 @@ class LoadIndex:
                     and el.joists.direction == floor.joists.direction):
                 coords += [p.xy_m[axis] for p in el.outline]
         if not coords:
-            coords = [p[axis] for wall in self.walls.values() if wall.storey == storey
-                      for p in wall.axis]
+            coords = [p[axis] for p in storey_points(self.plan, self.walls.values(), storey)]
         return max(coords) - min(coords) if coords else None
 
     # --- walk ------------------------------------------------------------------------

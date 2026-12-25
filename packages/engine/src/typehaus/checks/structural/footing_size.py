@@ -39,6 +39,7 @@ from typehaus.engineering.item import item_id
 from typehaus.findings import Finding
 from typehaus.quantities import M_PER_FT as _FT
 from typehaus.quantities import M_PER_IN as _IN
+from typehaus.resolve.floor_shape import storey_points
 
 _CID = "structural.footing_size"
 _CODE = "IRC R403.1.1, Table R403.1(1)"
@@ -84,7 +85,7 @@ def _level_storey_only(model, plan, wall) -> bool:
 def _house_width_ft(model, storey_tag: str) -> float | None:
     from shapely.geometry import MultiPoint
 
-    points = [p for w in model.walls if w.storey == storey_tag for p in w.axis]
+    points = storey_points(model.plan, model.walls, storey_tag)
     hull = MultiPoint(points).convex_hull if len(points) >= 3 else None
     if hull is None or hull.geom_type != "Polygon":
         return None

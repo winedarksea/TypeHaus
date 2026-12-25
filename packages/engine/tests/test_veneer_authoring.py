@@ -3,7 +3,16 @@
 from __future__ import annotations
 
 import pytest
-from _box_plan import STUD_WALL, WOOD, box_library, box_plan, box_project, box_roof, box_storey
+from _box_plan import (
+    STUD_WALL,
+    WOOD,
+    box_library,
+    box_plan,
+    box_project,
+    box_roof,
+    box_storey,
+    resolved,
+)
 from _helpers import check_context
 
 from typehaus import library as lib
@@ -34,6 +43,7 @@ from typehaus.model import (
     inch,
     pt,
 )
+from typehaus.resolve.floor_shape import storey_points
 
 STONE = Material(tag="split-face-stone", name="Split-face stone", mineral_body="masonry")
 BRICK = next(m for m in lib.ALL_MATERIALS if m.tag == "brick")
@@ -201,3 +211,17 @@ def test_a_brick_corner_on_its_foundation_is_bound_to_the_library_details() -> N
     assert condition_coverage(ctx) == []
     for detail in derive_detail_slices(ctx.model):
         assert build_detail(ctx.model, detail)[0].nodes
+
+
+def test_brick_past_the_corners_does_not_widen_the_floor() -> None:
+    """A floor with no ``outline`` fills the frame; the wythe running 4" past each side does not
+    count, in the joist field or in the width a header or footing table is read at."""
+    library = box_library(materials=lib.ALL_MATERIALS,
+                          assemblies=(lib.HOUSE_WALL_2X6_ZIPR_VENEER_BACKING, lib.BRICK_VENEER_4))
+    wythe = Wall(uid="WV00000001", tag="W-BRICK", start_node="N-V0", end_node="N-V1",
+                 assembly="BRICK_VENEER_4", alignment=face("air-gap-int"), top=ft(8))
+    model = resolved(box_plan(*_line("V", -3.8125, 20 + 1 / 3, -1 / 3), wythe, floor=True,
+                              library=library, assembly="HOUSE_WALL_2X6_ZIPR_VENEER_BACKING"))
+    lines = {p[0] for m in model.floors[0].members if m.category == "joist" for p in (m.p0, m.p1)}
+    assert (min(lines), max(lines)) == pytest.approx((0.0, ft(20).meters))
+    assert min(p[1] for p in storey_points(model.plan, model.walls, "main")) == 0.0
