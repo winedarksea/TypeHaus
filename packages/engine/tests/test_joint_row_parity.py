@@ -23,7 +23,7 @@ from collections import Counter
 import pytest
 
 from typehaus.hardware.config import DEFAULT_HARDWARE_TAKEOFF_CONFIG as CONFIG
-from typehaus.joints import derived_joints
+from typehaus.joints.derive import derived_joints
 from typehaus.joints.derive import COVERED_ROLES
 from typehaus.takeoff.hardware import hardware_takeoff
 

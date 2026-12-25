@@ -41,7 +41,7 @@ def resolve_connector_markers(model: ResolvedModel) -> list[Finding]:
     ``typehaus.joints`` reads ``resolve.model``.
     """
     from typehaus.hardware.config import DEFAULT_HARDWARE_TAKEOFF_CONFIG
-    from typehaus.joints import derived_joints
+    from typehaus.joints.derive import derived_joints
     from typehaus.resolve.roof_level import roof_of_member_key
 
     findings: list[Finding] = []

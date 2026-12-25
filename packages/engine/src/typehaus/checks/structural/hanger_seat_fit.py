@@ -65,7 +65,7 @@ def _authored(model) -> list[_Hanger]:
 
 def _derived(model) -> list[_Hanger]:
     from typehaus.hardware.config import DEFAULT_HARDWARE_TAKEOFF_CONFIG
-    from typehaus.joints import derived_joints
+    from typehaus.joints.derive import derived_joints
     from typehaus.resolve.connector_geometry.placement import HANGER_PREFIXES
 
     return [(f"{joint.part} at {'/'.join(joint.members)}", joint.part,
