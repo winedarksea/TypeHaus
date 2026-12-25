@@ -73,6 +73,32 @@ def test_a_layer_that_is_not_the_panels_depth_is_drawn_flat_and_reported(
     assert not model.roofs[0].layer_surface_meshes
 
 
+def test_a_roof_panel_drawn_flat_has_no_rib_trim() -> None:
+    """Rake turn-ups, ridge closures and eave rib ends all stand on the ribs."""
+    def rib_trim(thickness, **kit):
+        # Sheathed and flush-edged, so wall and roof read as one skin with a rake turn-up.
+        plan = _plan("standing-seam", thickness,
+                     elements=(box_roof(assembly="ROOF", overhang=ft(0)),))
+        ply = Layer(name="ply", material_ref=WOOD.tag, thickness=inch(0.5),
+                    function=LayerFunction.SHEATHING)
+        library = plan.library.model_copy(update={
+            "materials": (WOOD, plan.library.material("panel").model_copy(update=kit)),
+            "assemblies": tuple(a.model_copy(update={"layers": (*a.layers[:-1], ply, a.layers[-1])})
+                                for a in plan.library.assemblies)})
+        model, _ = resolve(plan.model_copy(update={"library": library}))
+        members = model.roofs[0].members
+        return ([m for m in members if "-panel-rake-" in m.child_key],
+                [m for m in members if m.category == "ridge_closure"], model.eave_sealing_runs,
+                [row for row in cladding_trim_takeoff(model) if row["part"] == "58603XX"])
+
+    image_ii = {"roof_edge_trim_kit": "IMAGE_II",
+                "roof_ridge_trim_profile": "IMAGE_II_RIDGE_COVER"}
+    assert rib_trim(inch(1))[0]
+    assert all(rib_trim(inch(1), **image_ii)[1:])
+    for kit in ({}, image_ii):
+        assert rib_trim(inch(0.5), **kit) == ([], [], [], [])
+
+
 def test_a_window_takes_the_panels_kit_and_a_silent_kit_is_reported() -> None:
     sides = (TrimCondition.OPENING_HEAD, TrimCondition.OPENING_JAMB, TrimCondition.OPENING_SILL)
 

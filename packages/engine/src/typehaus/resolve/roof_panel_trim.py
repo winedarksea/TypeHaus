@@ -11,7 +11,7 @@ import math
 from typehaus.model.roofing import FormedRoofTrim
 from typehaus.quantities import inch
 from typehaus.resolve.framing.profiles import panel_profile
-from typehaus.resolve.metal_skin_profiles import PANEL_PROFILES
+from typehaus.resolve.metal_skin_profiles import PANEL_PROFILES, depth_mismatch
 from typehaus.resolve.model import FramedMember
 from typehaus.resolve.roof_edge_geometry import mitred_span, roof_edge_runs
 from typehaus.resolve.roof_geometry import roof_plane_z, roof_slope_factor
@@ -21,10 +21,12 @@ CLOSURE_FLANGE_M = inch(0.5).meters
 
 
 def panel_profile_for_layer(model, cladding):
-    if cladding is None:
+    """The panel's profile, or None for a layer drawn flat (``depth_mismatch``)."""
+    material = model.plan.library.material(cladding.material_ref) if cladding else None
+    profile = PANEL_PROFILES.get(material.finish) if material else None
+    if profile and depth_mismatch("", cladding.name, cladding.thickness.meters, profile):
         return None
-    material = model.plan.library.material(cladding.material_ref)
-    return PANEL_PROFILES.get(material.finish) if material else None
+    return profile
 
 
 def _edge_setbacks(roof, cladding) -> dict:

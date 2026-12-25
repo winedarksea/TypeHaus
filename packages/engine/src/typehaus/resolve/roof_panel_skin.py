@@ -24,6 +24,16 @@ from typehaus.resolve.surface_clipping import clip_faces, cross, dot, mesh_from_
 
 
 def profiled_roof_layers(roof, model):
+    """The layers drawn as folded panels: a panel of the wrong thickness is flat, with no ribs."""
+    return (entry for entry in _panel_layers(roof, model) if _mismatch(roof, entry) is None)
+
+
+def _mismatch(roof, entry) -> Finding | None:
+    layer, _, _, profile = entry
+    return depth_mismatch(roof.tag, layer.name, layer.thickness.meters, profile)
+
+
+def _panel_layers(roof, model):
     assembly = model.plan.library.resolve_assembly(roof.assembly) if roof.assembly else None
     setbacks = {entry["layer"]: entry for entry in roof.layer_edge_setbacks}
     finishes = {material.tag: material.finish for material in model.plan.library.materials}
@@ -175,11 +185,9 @@ def resolve_profiled_roof_surfaces(model) -> list[Finding]:
     for index, roof in enumerate(model.roofs):
         meshes = []
         hems = ()
+        wrong = (_mismatch(roof, entry) for entry in _panel_layers(roof, model))
+        findings.extend(finding for finding in wrong if finding is not None)
         for layer, base, rect, profile in profiled_roof_layers(roof, model):
-            wrong = depth_mismatch(roof.tag, layer.name, layer.thickness.meters, profile)
-            if wrong is not None:
-                findings.append(wrong)
-                continue
             anchor = seam_anchor(model, roof)
             meshes.append((layer.name, roof_profile_mesh(roof, rect, base, profile, anchor)))
             if profile.key == "standing-seam":
