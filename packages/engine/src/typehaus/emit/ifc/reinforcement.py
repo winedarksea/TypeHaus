@@ -46,6 +46,9 @@ _ROLE = {
     "dowels": "ANCHORING",
 }
 
+#: ``ConcreteSpec.bar_coating`` values that name another bar material.
+_BAR_SPEC = {"stainless": "ASTM A955", "gfrp": "ASTM D7957"}
+
 
 def emit_reinforcement(f: Any, model: Any, element_entities: dict[str, Any]) -> int:
     """Write the bars and aggregate each to its host. Returns how many were written."""
@@ -86,11 +89,13 @@ def _emit_bar(f: Any, model: Any, host: Any, row: dict[str, Any], suffix: str = 
     # BarLength is the TOTAL cut length of this role in this host, which is what the BOM
     # bills and what a placer orders. IFC4 does not require it to be one stick.
     bar.BarLength = length_m
-    bar.SteelGrade = "ASTM A615 Gr. 60"
+    # A galvanized or epoxy coating goes on A615 steel; stainless and GFRP are other bars.
+    grade = _BAR_SPEC.get(str(row["coating"]), "ASTM A615 Gr. 60")
+    bar.SteelGrade = grade
 
     ll.ensure_pset(f, bar, "Pset_ReinforcingBarCommon", {
         "Reference": str(row["bar"]),
-        "SteelGrade": "ASTM A615 Gr. 60",
+        "SteelGrade": grade,
         "NominalDiameter": diameter_m,
         "CrossSectionArea": float(row["area_in2"]) * _IN_TO_M * _IN_TO_M,
         "BarLength": length_m,
