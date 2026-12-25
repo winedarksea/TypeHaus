@@ -431,9 +431,8 @@ class TrussFrame(BandFrame):
                 faces.append(near_face)
                 continue
             if gap is not None and gap < FILLER_LIMIT.meters:
-                # Plies of the same stock, laminated to that member's face and running TOWARD
-                # the jamb until what is left is inside a flange's bearing. Never ripped to
-                # fit: the remainder is a shim. Two plies close a 4" gap to 1".
+                # Plies of the same stock, laminated to that member's face toward the jamb,
+                # never ripped to fit: the remainder is a shim (two plies: 4" gap to 1").
                 toward = 1.0 if jamb > near_face else -1.0
                 plies = max(1, math.ceil((gap - FLANGE_BEARING.meters)
                                          / self.outrigger_width - _TOL))

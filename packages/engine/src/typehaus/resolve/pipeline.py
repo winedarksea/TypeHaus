@@ -119,9 +119,7 @@ def resolve(plan: PlanModel) -> tuple[ResolvedModel, list[Finding]]:
         extend_walls_to_foundation(model)
     with _stage("envelope"):
         findings.extend(resolve_envelope_geometry(model))
-        # A truss roof's deck rises by its raised heel; establish that *before* anything
-        # reads the plane, or every ToRoof wall rakes to a stale roof and stops a
-        # heel-plus-chord short of it (a band of daylight at the gable).
+        # A truss roof's deck rises by its raised heel, *before* anything reads the plane.
         apply_truss_heel_lift(model)
         findings.extend(apply_roof_planes(model))  # planes + dormer junctions, off final z
         apply_to_roof_wall_tops(model)

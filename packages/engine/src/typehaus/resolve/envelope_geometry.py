@@ -425,20 +425,15 @@ def _build(model: ResolvedModel) -> EnvelopeGeometry:
             conditioned_faces.setdefault(room.storey, []).append(Polygon(room.clear_face))
             conditioned_cells.setdefault(room.storey, []).append(axis_polygon(room))
     bodies_by_storey: dict[str, list[object]] = {}
-    body_by_uid: dict[str, object] = {}
-    for wall in model.walls:
-        body = _wall_body(wall)
-        if body is None or body.is_empty:
-            continue
-        body_by_uid[wall.uid] = body
+    body_by_uid = {wall.uid: body for wall in model.walls
+                   if (body := _wall_body(wall)) is not None and not body.is_empty}
     bounding: set[str] = set()
     for wall in model.walls:
         body = body_by_uid.get(wall.uid)
         near = conditioned_cells.get(wall.storey, ())
         if body is None or not near:
             continue
-        # Distances per room polygon rather than over a union: min() answers the question
-        # and an overlay of every room would be a lot of GEOS work to get there.
+        # Distances per room polygon: a union of every room is GEOS work for one minimum.
         if any(body.distance(face) <= _ENVELOPE_ADJACENCY_TOLERANCE_M
                and not (wall.is_foundation and _end_only(body, face)) for face in near):
             bounding.add(wall.uid)
