@@ -35,6 +35,7 @@ from typehaus.emit.draw.door_symbols import (
 )
 from typehaus.emit.draw.lineweights import LIGHT, PROFILE
 from typehaus.emit.draw.plan_alarms import _alarm_glyph_boxes, _emit_alarms
+from typehaus.emit.draw.plan_annotations import plan_notes
 from typehaus.emit.draw.plan_attic_access import emit_attic_accesses
 from typehaus.emit.draw.plan_dimensions import emit_interior_dimension_chains
 from typehaus.emit.draw.plan_labels import _block_box, emit_room_blocks
@@ -125,7 +126,15 @@ def build_floorplan(model: ResolvedModel, storey: str, *,
     emit_facade_dimension_strings(b, model, walls, offset=facade, scale=dimension_scale)
     emit_interior_dimension_chains(b, walls, offset=interior, scale=dimension_scale, model=model)
     emit_bbox_dimension_chain(b, walls, offset=-overall, reference="face")
+    _emit_notes(b, model, storey)
     return b.build()
+
+
+def _emit_notes(b: SceneBuilder, model: ResolvedModel, storey: str) -> None:
+    for tag, at, lines, end in plan_notes(model, storey):
+        if end is not None:
+            b.add(Polyline(points=(at, end), layer="A-ANNO-TEXT", lineweight=LIGHT, tag=tag))
+        b.add(Text(anchor=at, content="\n".join(lines), height_pt=TEXT_PT, layer="A-ANNO-TEXT"))
 
 
 def _placeable_boxes(model: ResolvedModel,

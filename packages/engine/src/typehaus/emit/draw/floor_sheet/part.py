@@ -62,6 +62,7 @@ from typehaus.emit.draw.key_plan import (
 from typehaus.emit.draw.lineweights import REFERENCE
 from typehaus.emit.draw.model_memo import memo
 from typehaus.emit.draw.paper import ARCH_SCALES
+from typehaus.emit.draw.plan_annotations import emit_plan_notes
 from typehaus.emit.draw.schedules.opening_facts import escape_words
 from typehaus.emit.draw.sheet_geometry import viewport_box
 from typehaus.emit.draw.typography import feet_inches_8th
@@ -222,6 +223,7 @@ def draw_part(house: ResolvedModel, storey: str, scale: float, view: StoreyView,
     rings, chases = labels.emit_voids(c, model, storey, poche)
     labels.emit_overhead_hatches(c, model, storey)
     features.emit_stair_plan(c, model, storey, rings)
+    emit_plan_notes(c, model, storey)
     alarms = labels.emit_alarms(c, model, storey)
     enlarged = enlarged_refs(house, storey)
     cut = emit_room_names(c, model, storey, enlarged, small=True, building=poche)

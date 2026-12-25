@@ -225,7 +225,7 @@ class Roof(Element):
 
 @register_element
 class GridAxis(Element):
-    """A structural grid line (drawn once, placed per Slice)."""
+    """A structural grid line. Recorded only: no drawing reads it yet."""
 
     position: Point2D
     direction: str  # "x" | "y"
@@ -234,11 +234,12 @@ class GridAxis(Element):
 
 @register_element
 class Annotation(Element):
-    """A shared annotation anchored once, placed per Slice."""
+    """A note anchored once. A record, printed on its storey's floor plan where ``on_plan``."""
 
     position: Point2D
     text: str
     leader_to: Point2D | None = None
+    on_plan: bool = False
 
 
 @register_element
