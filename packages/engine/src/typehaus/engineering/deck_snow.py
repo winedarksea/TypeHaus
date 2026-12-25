@@ -1,0 +1,133 @@
+"""Snow on a deck: no member here carries it, so past the live load a house has to say why.
+
+Every deck member is graded at IRC Table R301.5's 40 psf live and 10 psf dead. Snow is not taken
+with the live load, so up to 40 psf the live load governs. Above that the record is INCOMPLETE
+until the house states its basis (``preferences.toml [structural] deck_snow_excluded``), which
+then prints as the owner's own statement.
+"""
+
+from __future__ import annotations
+
+from dataclasses import replace
+
+from typehaus.engineering.house_bases import structural_input
+from typehaus.engineering.item import (
+    BasisKind,
+    EngineeringRecord,
+    NotCovered,
+    StatedBasis,
+    Status,
+)
+from typehaus.loads import DECK_DEAD_LOAD_PSF, DECK_LIVE_LOAD_PSF
+
+#: Kinds graded per cast column: a deck member only where that column carries deck.
+_COLUMN_KINDS = frozenset({"deck_post", "spread_footing", "column_base", "column_support",
+                           "column_head_joint", "base_rotation"})
+#: Kinds graded on a deck's own beam.
+_BEAM_KINDS = frozenset({"glulam_beam"})
+
+LOADS = (f"{DECK_LIVE_LOAD_PSF:g} psf live + {DECK_DEAD_LOAD_PSF:g} psf dead (IRC Table R301.5)")
+_NO_PATH = "no snow load path is built into the joists, beams, columns or stems"
+
+UNGRADED = NotCovered(
+    "snow on the deck, drift included",
+    f"the {DECK_LIVE_LOAD_PSF:g} psf live load is taken to govern and {_NO_PATH}; a drift "
+    f"against a taller wall or roof is not derived",
+    "the sealing engineer", "accepting the live load as governing")
+EXCLUDED = NotCovered(
+    "snow on the deck, balanced or drifted",
+    f"the house's stated basis carries none (section 6); {_NO_PATH}",
+    "the owner (stated basis)", "the owner's decision stands unless the basis is revisited")
+
+
+def deck_snow(ctx: object) -> tuple[float | None, str]:
+    """``(psf, where from)``: the house's own deck snow, the larger where it states two, else
+    the ground snow."""
+    stated = [(float(value), f"preferences.toml [structural] {name}")
+              for name in ("deck_snow_psf", "deck_balanced_snow_psf")
+              if (value := structural_input(ctx, name)) is not None]
+    if stated:
+        return max(stated)
+    site = getattr(getattr(getattr(ctx, "plan", None), "project", None), "site", None)
+    ground = getattr(site, "ground_snow_load_psf", None)
+    return (None if ground is None else float(ground)), "Site.ground_snow_load_psf"
+
+
+def snow_gap(ctx: object) -> str | None:
+    """What a deck member still needs before its live load can stand for its snow."""
+    if structural_input(ctx, "deck_snow_excluded"):
+        return None
+    psf, where = deck_snow(ctx)
+    if psf is None:
+        return ("Site.ground_snow_load_psf, to compare the snow on the deck with its "
+                f"{DECK_LIVE_LOAD_PSF:g} psf live load")
+    if psf <= DECK_LIVE_LOAD_PSF:
+        return None
+    return (f"the snow on the deck: {psf:g} psf ({where}) is over the {DECK_LIVE_LOAD_PSF:g} psf "
+            f"live load graded here and {_NO_PATH}. State why the deck carries none "
+            f"(preferences.toml [structural] deck_snow_excluded) or have it designed for the snow")
+
+
+def snow_basis(ctx: object) -> StatedBasis | None:
+    """The house's reason its decks carry no snow, as the basis it is."""
+    reason = structural_input(ctx, "deck_snow_excluded")
+    if not reason:
+        return None
+    return StatedBasis(
+        BasisKind.OWNER_BASIS, "deck loads, no snow", str(reason),
+        reopens_if=f"snow on the decks, balanced or drifted, is not graded: {_NO_PATH}",
+        reference="preferences.toml [structural] deck_snow_excluded; balanced snow compared "
+                  "on 01-design-criteria.md")
+
+
+def carries_deck(record: EngineeringRecord, ctx: object) -> bool:
+    if record.kind in _BEAM_KINDS:
+        return True
+    if record.kind not in _COLUMN_KINDS:
+        return False
+    from typehaus.engineering.pier_basis import cast_piers
+
+    mine = {record.key, *record.element_tags}
+    return any(pier.tag in mine and pier.deck_live_effective_lb > 0.0
+               for pier in cast_piers(ctx))  # type: ignore[arg-type]
+
+
+def with_deck_snow(record: EngineeringRecord, ctx: object) -> EngineeringRecord:
+    """``record`` with its snow basis, or INCOMPLETE naming the one it needs. One already over
+    on its live load stays OVER."""
+    if record.status is Status.NO_CALC or not carries_deck(record, ctx):
+        return record
+    basis, gap = snow_basis(ctx), snow_gap(ctx)
+    record = replace(
+        record, bases=(*((basis,) if basis else ()), *record.bases),
+        not_covered=(*record.not_covered, EXCLUDED if basis else UNGRADED))
+    if gap is None:
+        return record
+    return replace(record, missing=(*record.missing, gap), status=(
+        Status.OVER if record.status is Status.OVER else Status.INCOMPLETE))
+
+
+def deck_basis_text(ctx: object) -> str:
+    """The criteria page's deck paragraph: the loads, the balanced snow the house compared them
+    with, what the joist table was read at, and its own words where it excludes snow."""
+    text = f"Deck members are graded at {LOADS}; {_NO_PATH}."
+    balanced = structural_input(ctx, "deck_balanced_snow_psf")
+    if balanced is not None:
+        side = "above" if balanced > DECK_LIVE_LOAD_PSF else "not above"
+        text += (f" Comparison only, applied to no member: ASCE 7-16 §7.3 balanced flat-roof "
+                 f"snow at the site's ground snow would be {balanced:g} psf, {side} the "
+                 f"{DECK_LIVE_LOAD_PSF:g} psf live load.")
+    screen = structural_input(ctx, "deck_snow_psf")
+    if screen is not None:
+        governs = ("under the table's {0:g} psf live, so the live load governs there" if
+                   screen <= DECK_LIVE_LOAD_PSF else "past the table's {0:g} psf live"
+                   ).format(DECK_LIVE_LOAD_PSF)
+        text += (f" (The joist-span table screen, IRC Table R507.6, reads a {screen:g} psf "
+                 f"figure from the house's preferences: it is {governs}. It is a screen, not a "
+                 f"design snow.)")
+    reason = structural_input(ctx, "deck_snow_excluded")
+    if reason:
+        text += f" The owner's stated basis: {reason}"
+    elif gap := snow_gap(ctx):
+        text += f" OPEN: {gap}."
+    return text

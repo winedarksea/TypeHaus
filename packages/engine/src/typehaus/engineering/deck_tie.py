@@ -50,6 +50,7 @@ from typehaus.engineering.deck_tie_basis import (
     wall_ties,
 )
 from typehaus.engineering.deck_tie_working import Distribution, Governing
+from typehaus.engineering.house_bases import structural_input
 from typehaus.engineering.item import (
     EngineeringRecord,
     LimitState,
@@ -59,6 +60,7 @@ from typehaus.engineering.item import (
     declare_sheet,
     item_id,
 )
+from typehaus.engineering.owner_bases import vertical_heel_reading
 from typehaus.engineering.registry import EngineeringContext, calc, keys, oracled_by
 
 KIND = "deck_tie"
@@ -227,11 +229,11 @@ def capacity(joint: TieJoint) -> Capacity | str:
         return f"one heel direction for the parts at {joint.member}/{joint.wall}"
     f1, up = allow.lateral_f1_lb * c_m, allow.uplift_lb * c_m
     if joint.heel_axis is None:
-        # OWNER-ACCEPTED READING (2026-11-23): installed heel-vertical, the force along the
-        # wall lies in the wall leg's plane — the catalog's F1 case, except that the wall
-        # member's grain is vertical, not parallel to the load as in the figure. One part
-        # per sense (fn 6: parts on both sides, lateral not doubled). Across the wall it is
-        # given no capacity: that direction is a tension tie's.
+        # Installed heel-vertical, the force along the wall lies in the wall leg's plane —
+        # the catalog's F1 case, except that the wall member's grain is vertical, not parallel
+        # to the load as in the figure, so the house has to accept it (`_one`). One part per
+        # sense (fn 6: parts on both sides, lateral not doubled). Across the wall it is given
+        # no capacity: that direction is a tension tie's.
         return Capacity(f1, 0.0, cd,
                         f"heel vertical: F1 along the wall, one part per sense — an "
                         f"owner-accepted reading outside the published condition (the "
@@ -321,6 +323,15 @@ def _one(ctx: EngineeringContext, deck: Any) -> EngineeringRecord:
     inputs: list[Quantity] = []
     caps = [capacity(j) for j in joints]
     missing += [c for c in caps if isinstance(c, str)]
+    # Only the house can accept a reading outside the catalog's own figure.
+    heel_up = [j for j, c in zip(joints, caps, strict=True)
+               if isinstance(c, Capacity) and c.angle and j.heel_axis is None]
+    accepted = structural_input(ctx, "vertical_heel_tie_accepted")
+    if not accepted:
+        missing += [f"a published allowable for `{j.model}` installed heel vertical at "
+                    f"{j.member}/{j.wall}, or the house's reason for reading its F1 there "
+                    f"(preferences.toml [structural] vertical_heel_tie_accepted)"
+                    for j in heel_up]
 
     anchors = [ctx.plan.by_tag(t) for t in sorted(_bearing_posts(ctx, deck))]
     wind: DeckWind | None = deck_wind(ctx, deck, anchors) if anchors else None
@@ -382,6 +393,12 @@ def _one(ctx: EngineeringContext, deck: Any) -> EngineeringRecord:
               f"§11.3.3 / Table 11.3.3): a service-condition judgement the engineer of "
               f"record confirms. Basis: {j.service_basis}"
               for j in joints if j.service_condition == "dry"]
+    if any("(wet)" in c.how for c in good):
+        notes.append(
+            f"WET SERVICE at every angle and tension tie the model does not author dry: "
+            f"C_M {WET_SERVICE_CM:g} (NDS 2018 §11.3.3 / Table 11.3.3) on the dry catalog row. "
+            f"Where a part's evaluation report is scoped to in-service MC <= 19%, the wet value "
+            f"is a reading outside the report.")
     status = (Status.INCOMPLETE if missing
               else Status.OVER if any(not s.ok for s in states) else Status.OK)
     graded = [s for s in states if not s.is_detailing]
@@ -390,11 +407,8 @@ def _one(ctx: EngineeringContext, deck: Any) -> EngineeringRecord:
                f"{', '.join(sorted({j.wall for j in joints}))}"
                + (f" — {worst_state.name} governs at {worst_state.ratio:.2f}"
                   if worst_state else ""))
-    from typehaus.engineering.owner_bases import CANOPY_SERVICE, HL43_EAST_WEST
-
-    reads_hl43 = any(c.angle and j.heel_axis is None for j, c in zip(joints, good, strict=False))
     return _record(ident, deck.tag, tags, status, states, inputs, missing, summary, notes,
-                   (CANOPY_SERVICE, *((HL43_EAST_WEST,) if reads_hl43 else ())))
+                   (vertical_heel_reading(str(accepted)),) if heel_up else ())
 
 
 def _concrete_states(ctx: EngineeringContext, joints: list[TieJoint], caps: list[Capacity],

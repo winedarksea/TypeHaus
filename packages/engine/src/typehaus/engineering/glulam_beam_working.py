@@ -121,9 +121,6 @@ LABELS = {
 }
 
 NOT_COVERED = (
-    NotCovered("snow on the deck", "the Minnesota deck basis is adopted (owner's stated "
-               "basis, section 6); no snow path is built", "the owner (stated basis)",
-               "the owner's decision stands unless the basis is revisited"),
     NotCovered("lateral-torsional stability over the unbraced overhang",
                "C_L is not computed (no E_min is held); the assumptions give the margin "
                "the negative moment leaves", "the sealing engineer",

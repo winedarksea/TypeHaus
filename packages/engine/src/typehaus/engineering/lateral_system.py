@@ -54,7 +54,6 @@ from typehaus.engineering.lateral_anchorage import anchorage
 from typehaus.engineering.lateral_collectors import collector_rows, torsion_rows
 from typehaus.engineering.lateral_lines import panel_geometry_ft
 from typehaus.engineering.lateral_sheet import LABELS, NOT_COVERED, figure
-from typehaus.engineering.owner_bases import LSTA24_DRY, SDPWS_4_2A_READ
 from typehaus.engineering.registry import EngineeringContext, calc, keys, oracled_by
 from typehaus.engineering.roof_lateral import panel_forces, roof_winds
 from typehaus.engineering.roof_moment import FrameCase, frame_cases_of
@@ -105,8 +104,7 @@ oracled_by(
 )
 
 
-declare_sheet(KIND, not_covered=NOT_COVERED, bases=(SDPWS_4_2A_READ, LSTA24_DRY),
-              labels=LABELS, figure=figure)
+declare_sheet(KIND, not_covered=NOT_COVERED, labels=LABELS, figure=figure)
 
 
 def _declared(ctx: EngineeringContext) -> list[str]:

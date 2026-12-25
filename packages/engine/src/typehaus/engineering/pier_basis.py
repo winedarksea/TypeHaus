@@ -935,7 +935,7 @@ def _base_moments(ctx: EngineeringContext) -> dict[str, BaseCase]:
         # The deck's own bands (fascia, beams) and what stands on it that they omit — the
         # guard with its posts, the column shafts, the plank edge and the porch's closed
         # plank edge (review B-06) — each at its own lever, per axis. The porch curtains are NOT a
-        # band: they are stowed in high wind (owner basis, `balcony_loads.CURTAIN_OWNER_BASIS`).
+        # band: they are stowed in high wind (a house states so in `[[stated_basis]]`).
         from typehaus.engineering.balcony_wind import (
             Demand,
             column_bands,

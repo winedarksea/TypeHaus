@@ -138,8 +138,8 @@ def test_guard_columns_grade_the_guard_at_cd_one(catlin_cast_ctx):
         assert combined.ratio == pytest.approx(
             0.460 if tag.startswith("PT-SG-BF") else 0.533, abs=2e-3)
         notes = " ".join(record.notes)
-        assert "OWNER BASIS, no internal pressure" in notes and "stowed" in notes
-        assert "SEALED" in " ".join(record.notes)
+        assert "NO INTERNAL PRESSURE" in notes and "SEALED" in notes
+        assert any("stowed" in basis.statement for basis in record.bases)
     sg = _record(catlin_cast_ctx, "PT-SG-BR1")
     # 203.6 lb ASD / 0.6 = 339.4 lb at strength (the guard's 320 lb is smaller), x the 1.75"
     # beam-face lever / 12.

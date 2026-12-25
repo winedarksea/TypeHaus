@@ -82,6 +82,28 @@ def test_the_verdicts_reproduce_section_10p(catlin_ctx):
     assert _state(record, "tie interaction, guard").ratio == pytest.approx(0.4422, abs=5e-4)
 
 
+def test_a_heel_up_angle_waits_on_the_house_that_accepts_it(catlin_ctx):
+    """The catalog shows no such grain: a house that has not said it reads the row there gets
+    INCOMPLETE. And a basis on a calculation nobody runs is refused, not dropped."""
+    from dataclasses import replace
+
+    from typehaus.engineering import EngineeringResults
+    from typehaus.findings import HouseInputError
+
+    ectx = catlin_ctx.engineering.context
+    prefs = ectx.preferences
+    silent = replace(ectx, preferences=replace(
+        prefs, stated_bases=(), structural=replace(prefs.structural,
+                                                   vertical_heel_tie_accepted=None)))
+    record = EngineeringResults(silent)[_ITEM]
+    assert record.status is Status.INCOMPLETE and record.bases == ()
+    assert "vertical_heel_tie_accepted" in record.missing[0]
+
+    stray = replace(prefs.stated_bases[0], applies_to=("glulam_beams",))
+    with pytest.raises(HouseInputError, match="glulam_beams"):
+        EngineeringResults(replace(ectx, preferences=replace(prefs, stated_bases=(stray,))))[_ITEM]
+
+
 def test_no_tie_lands_on_concrete_since_the_stem_tie_retired(catlin_ctx):
     """§10h: the stem anchors (§10e) went with the carriers; no anchor row is graded."""
     record = catlin_ctx.engineering[_ITEM]

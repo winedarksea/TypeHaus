@@ -19,7 +19,6 @@ from typehaus.engineering.item import (
     declare_sheet,
     item_id,
 )
-from typehaus.engineering.owner_bases import DESIGN_SNOW_DRIFT
 from typehaus.engineering.registry import EngineeringContext, calc, keys, oracled_by
 from typehaus.engineering.retaining_basis import PRESUMPTIVE_FC_PSI
 
@@ -332,8 +331,7 @@ def _one(ctx: EngineeringContext, case: _Case) -> EngineeringRecord:
                "itself is graded on the WET row."))
 
 
-declare_sheet(KIND, not_covered=WRP.NOT_COVERED, bases=(DESIGN_SNOW_DRIFT,),
-              labels=WRP.LABELS, figure=WRP.figure)
+declare_sheet(KIND, not_covered=WRP.NOT_COVERED, labels=WRP.LABELS, figure=WRP.figure)
 
 
 def _beam_axis(ctx: EngineeringContext, beam: Any) -> str:

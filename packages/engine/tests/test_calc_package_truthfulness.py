@@ -260,10 +260,10 @@ def test_the_criteria_page_is_complete_and_reconciles_the_deck_snow(catlin_engin
                      "## 6. Codes and standards, by kind", "Soil parameters (retaining court)",
                      "NOT YET CONFIRMED"):
         assert expected in page, expected
-    # One source for the deck basis wording: the balcony records' own function.
+    # One source for the deck basis wording: the module that holds the records open on it.
     from types import SimpleNamespace
 
-    from typehaus.engineering.balcony_loads import deck_basis_text
+    from typehaus.engineering.deck_snow import deck_basis_text
 
     assert deck_basis_text(SimpleNamespace(preferences=ctx.preferences)) in page
     assert page.count("Minnesota deck basis as adopted") == 1, "the basis prints once"

@@ -1035,7 +1035,7 @@ def _moment_column(pier: _Pier, area: float, ratio: float, shape: str, demand: f
          f"saturated dead weight where one stands over the beam. Every combination runs with "
          f"the planter on and off (the lower axial is the threat below the balance point), "
          f"and two more run with the floor live load absent and only the guard on (ASCE 7-16 "
-         f"§4.3.3). The owner's deck-snow and curtain bases are in §6 of the sheet."
+         f"§4.3.3)."
          if pier.deck_dead_lb is not None else ""),
         ("DOWEL DEVELOPMENT into the wall is graded once, as `column_support/<wall>`'s "
          "\"dowel development into the stem\" for all four columns, not repeated here."
@@ -1079,14 +1079,7 @@ def _moment_column(pier: _Pier, area: float, ratio: float, shape: str, demand: f
             Quantity("cover", cover_in, "in", 0.125),
             *W.joint_inputs(pier, entry, cage.bar),
         ),
-        limit_states=states, notes=notes, element_tags=(pier.tag,),
-        bases=_bases() if pier.deck_dead_lb is not None else ())
-
-
-def _bases() -> tuple:
-    from typehaus.engineering.owner_bases import CURTAINS, DECK_SNOW
-
-    return (DECK_SNOW, CURTAINS)
+        limit_states=states, notes=notes, element_tags=(pier.tag,))
 
 
 #: ACI 318-19 §20.5.1.3(a) — cast against and permanently in contact with ground is 3"; a

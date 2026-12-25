@@ -32,7 +32,6 @@ import math
 from typing import Any
 
 from typehaus.engineering import column_head_working as W
-from typehaus.engineering.balcony_loads import CURTAIN_OWNER_BASIS
 from typehaus.engineering.column_head_geometry import (
     BeamFrame,
     beam_frame,
@@ -204,7 +203,7 @@ def _one(ctx: EngineeringContext, pier: Any, frame_forces: dict[str, float] | No
         item_id=ident, kind=KIND, key=pier.tag, basis_version=BASIS_VERSION, basis=BASIS,
         status=Status.OVER if any(not s.ok for s in states) else Status.OK,
         inputs=tuple(inputs), limit_states=tuple(states), notes=tuple(notes),
-        element_tags=(pier.tag,), bases=_bases(connector, notes))
+        element_tags=(pier.tag,), bases=_bases(connector))
     governing = record.governing
     summary = (f"{pier.tag}: head joint — {governing.name} governs at {governing.ratio:.2f}"
                if governing is not None else f"{pier.tag}: head joint")
@@ -213,12 +212,11 @@ def _one(ctx: EngineeringContext, pier: Any, frame_forces: dict[str, float] | No
     return replace(record, summary=summary)
 
 
-def _bases(connector: Any, notes: list[str]) -> tuple:
-    from typehaus.engineering.owner_bases import CURTAINS, connector_reading
+def _bases(connector: Any) -> tuple:
+    from typehaus.engineering.owner_bases import connector_reading
 
     reading = connector_reading(connector.tie, connector.source) if connector else None
-    curtains = any(CURTAIN_OWNER_BASIS in note for note in notes)
-    return tuple(b for b in (reading, CURTAINS if curtains else None) if b is not None)
+    return () if reading is None else (reading,)
 
 
 def _presumptive_fc() -> float:

@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 
 from typehaus.jurisdictions import JurisdictionProfile
 from typehaus.preferences.print_layout import SheetLayout
+from typehaus.preferences.stated_basis import HouseBasis
 
 
 @dataclass
@@ -235,6 +236,14 @@ class StructuralPreferences:
     #: ASCE 7-16 §7.3 balanced flat-roof snow, psf, printed once beside the deck's authored
     #: basis so a reader sees what 40 live + 10 dead without snow is compared against.
     deck_balanced_snow_psf: float | None = None
+    # --- what the house states and a calculation otherwise grades or asks for. ``None`` is
+    # "not stated": the worse case is graded, or the record is INCOMPLETE naming the key.
+    #: Why this house's decks carry no snow load (``engineering/deck_snow.py``). No snow load
+    #: path is built into a deck member, so snow over the 40 psf live load needs this.
+    deck_snow_excluded: str | None = None
+    #: Why an angle installed heel-vertical may be read at its catalog F1 along the wall, a
+    #: direction the catalog does not show on that grain (``engineering/deck_tie.py``).
+    vertical_heel_tie_accepted: str | None = None
     #: Modulus of subgrade reaction under a retaining wall's mat, pci, and the same number
     #: lying on its side for the buried face. **Only the analytical SHELL export reads
     #: these** (``analytical/shells.py``): a shell model of a retaining wall is a wall on
@@ -357,6 +366,9 @@ class Preferences:
     structural: StructuralPreferences = field(default_factory=StructuralPreferences)
     standards: HouseStandards = field(default_factory=HouseStandards)
     underlays: tuple[ReferenceUnderlay, ...] = ()
+    #: ``[[stated_basis]]``: what this house's owner decided or accepted, printed on the
+    #: calculations it reaches (→ ``preferences/stated_basis.py``).
+    stated_bases: tuple[HouseBasis, ...] = ()
     print_options: PrintPreferences = field(default_factory=PrintPreferences)
     #: ``[checks] suppress`` from the house's ``preferences.toml``. Two forms, and the second
     #: is the one that makes the list usable without blinding a check:

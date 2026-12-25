@@ -223,14 +223,7 @@ oracled_by(
 )
 
 
-def _sheet() -> None:
-    from typehaus.engineering.owner_bases import CURTAINS, DECK_SNOW, OVERHANGS
-
-    declare_sheet(KIND, not_covered=W.NOT_COVERED, bases=(DECK_SNOW, CURTAINS, OVERHANGS),
-                  labels=W.LABELS, figure=W.figure)
-
-
-_sheet()
+declare_sheet(KIND, not_covered=W.NOT_COVERED, labels=W.LABELS, figure=W.figure)
 
 
 def _glulam_deck_beams(ctx: EngineeringContext) -> dict[str, tuple[Any, Any]]:

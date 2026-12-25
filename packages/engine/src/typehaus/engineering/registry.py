@@ -17,6 +17,8 @@ from dataclasses import dataclass, field
 from dataclasses import replace as _replace
 
 from typehaus.engineering import memo
+from typehaus.engineering.deck_snow import with_deck_snow
+from typehaus.engineering.house_bases import refuse_unknown_kinds, with_house_bases
 from typehaus.engineering.item import EngineeringRecord, Oracle, Status, item_id, no_calc
 from typehaus.engineering.seismic import with_seismic_case
 from typehaus.model.plan import PlanModel
@@ -188,6 +190,8 @@ class EngineeringResults(Mapping[str, EngineeringRecord]):
     def _run(self, kind: str) -> None:
         if kind in self._done:
             return
+        if not self._done:
+            refuse_unknown_kinds(self.context, registered_kinds())
         self._done.add(kind)
         for key in _KEYS.get(kind, lambda _ctx: [])(self.context):
             self._records.setdefault(item_id(kind, key), _no_calc(kind, key, self.context))
@@ -196,8 +200,10 @@ class EngineeringResults(Mapping[str, EngineeringRecord]):
             for record in _CALCS.get(kind, lambda _ctx: [])(self.context):
                 if stamp and not record.oracle:
                     record = _replace(record, oracle=stamp)
-                self._records[record.item_id] = with_seismic_case(
-                    record, self.context.seismic_design_category)
+                record = with_deck_snow(
+                    with_seismic_case(record, self.context.seismic_design_category),
+                    self.context)
+                self._records[record.item_id] = with_house_bases(record, self.context)
 
     def _resolve_all(self) -> None:
         for kind in registered_kinds():

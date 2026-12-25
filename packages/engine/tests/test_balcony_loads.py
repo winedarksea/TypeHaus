@@ -12,7 +12,6 @@ import pytest
 from typehaus.engineering.balcony_loads import (
     PlanterAllowance,
     beam_reactions,
-    deck_basis_text,
 )
 from typehaus.engineering.column_stem import (
     StemDemand,
@@ -89,12 +88,35 @@ def test_the_stem_rows_are_the_note_22_hand_numbers() -> None:
         == pytest.approx(5_340.0, rel=0.001)
 
 
-def test_the_deck_basis_is_stated_once_with_the_balanced_snow_comparison() -> None:
+def _deck_ctx(**structural):
     from types import SimpleNamespace
 
-    ctx = SimpleNamespace(preferences=SimpleNamespace(structural=SimpleNamespace(
-        deck_snow_psf=35.0, deck_balanced_snow_psf=42.0)))
+    return SimpleNamespace(plan=None, preferences=SimpleNamespace(
+        structural=SimpleNamespace(**structural), stated_bases=()))
+
+
+def test_a_deck_past_its_live_load_in_snow_is_incomplete_until_the_house_says_why() -> None:
+    """The engine excludes no snow on anyone's behalf: 42 psf over the 40 live is a missing
+    input, and the exclusion is the house's own words when it states one."""
+    from typehaus.engineering.deck_snow import deck_basis_text, with_deck_snow
+    from typehaus.engineering.item import EngineeringRecord, LimitState, Status
+
+    beam = EngineeringRecord(
+        item_id="glulam_beam/B-1", kind="glulam_beam", key="B-1", status=Status.OK,
+        limit_states=(LimitState("bending", 9, 10, "psi", "x"),))
+    snows = {"deck_snow_psf": 35.0, "deck_balanced_snow_psf": 42.0}
+
+    silent = with_deck_snow(beam, _deck_ctx(**snows))
+    assert silent.status is Status.INCOMPLETE and silent.bases == ()
+    assert "42 psf" in silent.missing[0] and "deck_snow_excluded" in silent.missing[0]
+    assert with_deck_snow(beam, _deck_ctx()).status is Status.INCOMPLETE      # no snow stated
+    assert with_deck_snow(beam, _deck_ctx(deck_snow_psf=35.0)).status is Status.OK
+
+    reason = "Elevated and wind-swept."
+    ctx = _deck_ctx(**snows, deck_snow_excluded=reason)
+    stated = with_deck_snow(beam, ctx)
+    assert stated.status is Status.OK and [b.statement for b in stated.bases] == [reason]
     text = deck_basis_text(ctx)
-    for fragment in ("40 psf live + 10 psf dead", "no snow, no drift", "42 psf",
-                     "35 psf", "wind-swept", "owner"):
+    for fragment in ("40 psf live + 10 psf dead", "42 psf", "35 psf", reason):
         assert fragment in text
+    assert "owner" not in deck_basis_text(_deck_ctx(**snows))

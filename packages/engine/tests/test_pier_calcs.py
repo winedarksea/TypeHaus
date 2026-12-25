@@ -1520,11 +1520,9 @@ def test_the_glulam_record_reads_the_authored_seat_and_the_house_planter(catlin_
     assert bearing.demand == pytest.approx(270.9, abs=0.1)          # 3,319 lb / (3.5 x 3.5)
     assert bearing.ratio == pytest.approx(0.624, abs=0.001) and record.governing is bearing
     notes = " ".join(record.notes)
-    # The deck basis is a stated basis now (printed in section 6), not a note.
-    from typehaus.engineering.item import sheet_spec
-
-    bases = " ".join(b.statement for b in sheet_spec(record.kind).bases)
-    assert "no snow, no drift" in bases
+    # What the house decided is its own statement, on the record and never on the kind.
+    bases = " ".join(b.statement for b in record.bases)
+    assert "no snow, no drift" in bases and "stowed above the curtain" in bases
     assert "OVERHANGS: 8\" past PT-SG-BF1" in notes and "9\" past the beams" in notes
     assert "decision" not in notes and "12\" o.c." in notes
 

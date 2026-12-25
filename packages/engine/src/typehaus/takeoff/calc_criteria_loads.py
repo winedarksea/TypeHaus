@@ -72,14 +72,15 @@ def seismic_text(inputs: PackageInputs) -> str:
 
 
 def deck_snow_block(site: Any, inputs: PackageInputs) -> str:
-    """The balcony-deck snow basis. One source: ``engineering.balcony_loads.deck_basis_text``,
-    the same wording the balcony records carry (adopted Minnesota basis, balanced comparison,
-    reconciliation with the house's deck snow input, the owner's reasoning)."""
+    """What the deck members carry for snow, where this package grades one. One source:
+    ``engineering.deck_snow``, which holds the records open on the same question."""
     from types import SimpleNamespace
 
-    from typehaus.engineering.balcony_loads import deck_basis_text
+    from typehaus.engineering.deck_snow import carries_deck, deck_basis_text
 
-    preferences = getattr(inputs, "preferences", None)
-    if preferences is None:
+    plan = getattr(inputs.model, "plan", None)
+    ctx = SimpleNamespace(plan=plan, model=inputs.model, soil_class=None, soil_basis=None,
+                          preferences=getattr(inputs, "preferences", None))
+    if not any(carries_deck(record, ctx) for record in inputs.records):
         return ""
-    return "**Deck snow.** " + deck_basis_text(SimpleNamespace(preferences=preferences))
+    return "**Deck snow.** " + deck_basis_text(ctx)
