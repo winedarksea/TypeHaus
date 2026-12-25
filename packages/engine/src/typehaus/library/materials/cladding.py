@@ -377,6 +377,8 @@ _BASE_ROWS: tuple[Material, ...] = (
 _BY_TAG = {m.tag: m for m in _BASE_ROWS}
 _SEAM = _BY_TAG["standing-seam"]
 _CORRUGATED = _BY_TAG["corrugated-panel-26"]
+_KG_M2_PER_PSF = 4.88243
+# PBR weights: Metal Sales PBR-Panel Install Guide 4/2024, section properties.
 _PBR = {
     "finish": "ribbed-panel", "exposed_fastener": True, "module_width": inch(36),
 }
@@ -401,12 +403,14 @@ _VARIANTS: tuple[Material, ...] = (
                   "`standing-seam`"}),
     _SEAM.model_copy(update={
         "tag": "pbr-panel-26", "name": "PBR exposed-fastener steel panel, 26 ga.", **_PBR,
+        "areal_density_kg_m2": 0.84 * _KG_M2_PER_PSF,
         "source": "Metal Sales PBR-Panel Condensed Technical Reference (1/2026): 26 ga. "
                   "PVDF-coated steel purlin-bearing-rib wall panel, 36\" net coverage, "
                   "1-1/4\" major ribs at 12\" o.c., face-fastened with gasketed screws; "
                   "236 psf outward at 2'-0\" (wall table)"}),
     _SEAM.model_copy(update={
         "tag": "pbr-panel-24", "name": "PBR exposed-fastener steel panel, 24 ga.", **_PBR,
+        "areal_density_kg_m2": 1.09 * _KG_M2_PER_PSF,
         "trim_kit": PBR_KIT,
         "source": "Metal Sales PBR-Panel Condensed Technical Reference (1/2026): 24 ga. "
                   "PVDF-coated steel purlin-bearing-rib wall panel, 36\" net coverage, "
