@@ -30,6 +30,7 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
 from typehaus.quantities import M_PER_IN
+from typehaus.routing.corridors import is_skew
 from typehaus.routing.floor_bars import bore_ok, floor_bars
 from typehaus.routing.holes import ijoist_bores_ok, web_refused
 
@@ -333,8 +334,8 @@ def _wall(wall: Any, bearing: bool) -> _Wall | None:
     if len(wall.axis) < 2 or not wall.members:
         return None
     (ax, ay), (bx, by) = wall.axis[0], wall.axis[-1]
-    if min(abs(bx - ax), abs(by - ay)) > 1e-6:
-        return None  # raked or angled: no rectilinear lane rides it
+    if is_skew(wall):
+        return None  # disclosed by ``corridors.skew_wall_notice``
     axis = "x" if abs(bx - ax) >= abs(by - ay) else "y"
     structure = next((ly for ly in wall.layers if ly.function == "structure"), None)
     if structure is None or len(structure.polygon) < 3:

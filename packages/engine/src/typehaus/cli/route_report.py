@@ -87,8 +87,10 @@ def report_proposals(model: Any, directory: Path, proposals: list[tuple[Any, str
                      explain: bool, as_json: bool, summary: bool,
                      out_dir: Path | None) -> None:
     from typehaus.cli.route_eval import as_dict, render_reports
+    from typehaus.routing.corridors import skew_wall_notice
 
-    report_notices = [*notices, *(f"timing: {line}" for line in clock or ())]
+    report_notices = [*skew_wall_notice(model), *notices,
+                      *(f"timing: {line}" for line in clock or ())]
     if explain:
         report_notices.extend(cost.table())
     if as_json or out_dir is not None:
