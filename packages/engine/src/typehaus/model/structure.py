@@ -726,14 +726,15 @@ class Dowel(Element):
     #: side of it and no check anywhere that grades a thermal break for continuity.
     foam_length: Length | None = None
     foam_psi: float = 40.0  # XPS compressive rating
-    #: XPS compressive modulus, psi, off the board's datasheet. None -> the thermal-movement
-    #: row of ``thermal_break_transfer`` is INCOMPLETE naming it.
+    #: XPS compressive modulus, psi, off the board's datasheet. This and the bar's values
+    #: below are a record for the engineer: no check grades a doweled joint
+    #: (``thermal_break_transfer`` reads an ``IsolationBoard``).
     foam_modulus_psi: float | None = None
     #: The board's datasheet, named — the rating and modulus come off it.
     foam_source: str | None = None
     #: The GFRP bar's published values, per bar at ``diameter`` (ASTM D7957 datasheet):
     #: transverse shear (ASTM D7617) and guaranteed tensile load, lb, and tensile modulus,
-    #: psi. ``bar_source`` names the document. None -> the dowel reserve is INCOMPLETE.
+    #: psi. ``bar_source`` names the document.
     bar_shear_lb: float | None = None
     bar_tensile_lb: float | None = None
     bar_modulus_psi: float | None = None
