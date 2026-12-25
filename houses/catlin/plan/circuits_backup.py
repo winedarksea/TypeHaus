@@ -101,7 +101,7 @@ BACKUP_CIRCUITS = (
     # which no battery carries; on battery it is surplus heat only. 0.4: a modulating head
     # holding the stair runs most of the time at a fraction of maximum. start_va = load_va:
     # an inverter compressor has no inrush. 2-pole, so a relay-driven contactor switches it
-    # (takeoff/electrical.py::RELAY_CHANNEL_AMPS); HA's own command to the unit goes first.
+    # (plan/backup_gear.py); HA's own command to the unit goes first.
     # Class A 2-pole GFCI for 210.8(F), as CKT-HP1 says; in the backup panel's own line.
     Circuit(uid="CKT010AAAA", tag="CKT-HP3", slot=1, panel_ref=_BACKUP_PANEL,
             breaker_amps=15, poles=2, gfci=True, backup_tier=BackupTier.SURPLUS, load_va=1850,

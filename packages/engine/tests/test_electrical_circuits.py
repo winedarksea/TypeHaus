@@ -261,6 +261,13 @@ def test_catlin_panel_schedule_is_derived(catlin_model):
     components = {row["component"]: row["count"] for row in backup_component_rows(catlin_model)}
     assert components["Shelly Pro 4PM 4-channel DIN relay"] == 1
     assert components["DIN contactor (relay-driven)"] == 1
+    assert components["DIN-rail 24V UPS module"] == 1
+    # A house that states no BackupStandard is billed no relay, supply or UPS.
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(type(catlin_model.plan), "standard", lambda self, cls: None)
+        unstated = {row["component"] for row in backup_component_rows(catlin_model)}
+    assert not unstated & {"Shelly Pro 4PM 4-channel DIN relay", "DIN contactor (relay-driven)",
+                           "24V DIN-rail power supply", "DIN-rail 24V UPS module"}
     # The source circuit is a source, and the schedule says so rather than leaving a reader
     # to infer it from a zero.
     assert rows["CKT-ESS-GRID"]["source"] and not rows["CKT-ESS-GRID"]["backup"]

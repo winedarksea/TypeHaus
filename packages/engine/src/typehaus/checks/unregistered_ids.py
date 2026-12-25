@@ -8,6 +8,7 @@ from __future__ import annotations
 #: Raised while the model resolves, before any check runs.
 RESOLVE_IDS = frozenset("""
     electrical.ceiling_box_decoupling integrity.area_drain_geometry integrity.area_drain_host
+    integrity.backup_standard
     integrity.beam_nodes integrity.blind_opening_depth integrity.box_standard
     integrity.ceiling_mount integrity.conduit_run_path integrity.connector_roof_mount
     integrity.construction_rule integrity.countertop_cutout integrity.countertop_ref
