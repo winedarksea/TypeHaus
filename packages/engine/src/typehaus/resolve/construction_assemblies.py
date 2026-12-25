@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from typehaus.model.assembly import Assembly
 from typehaus.model.enums import ControlLayer, LayerFunction
-from typehaus.resolve.assembly_material import is_concrete
+from typehaus.resolve.assembly_material import is_concrete, mineral_body
 
 
 # --- assembly characterisation ------------------------------------------------
@@ -22,6 +22,20 @@ def _stack(asm: Assembly) -> list:
 
 def _is_concrete(plan, asm: Assembly) -> bool:
     return any(is_concrete(plan, layer.material_ref) for layer in _stack(asm))
+
+
+def is_veneer(plan, layers) -> bool:
+    """A masonry structure layer standing off its own air space: tied back, it carries nothing."""
+    return (any(layer.function is LayerFunction.AIRGAP for layer in layers)
+            and any(layer.function is LayerFunction.STRUCTURE
+                    and mineral_body(plan, layer.material_ref) == "masonry" for layer in layers))
+
+
+def takes_sill(plan, asm: Assembly) -> bool:
+    """Does framing over this wall land on a sill plate: a pour, or block that is no veneer?"""
+    return _is_concrete(plan, asm) or (not is_veneer(plan, asm.layers) and any(
+        layer.function is LayerFunction.STRUCTURE
+        and mineral_body(plan, layer.material_ref) == "masonry" for layer in asm.layers))
 
 
 def _is_masonry(plan, asm: Assembly) -> bool:

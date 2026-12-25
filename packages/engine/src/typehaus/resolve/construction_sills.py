@@ -15,7 +15,11 @@ from collections.abc import Iterator
 
 from typehaus.model.assembly import ConstructionRule
 from typehaus.model.floors import FloorSystem
-from typehaus.resolve.construction_assemblies import _framed_wood_layer, _is_concrete
+from typehaus.resolve.construction_assemblies import (
+    _framed_wood_layer,
+    _is_concrete,
+    takes_sill,
+)
 from typehaus.resolve.construction_geometry import (
     _EPS,
     _MIN_STACK_OVERLAP_M,
@@ -101,7 +105,7 @@ def _sill_gasket(asm, fallback_asm=None) -> tuple[str, float]:
 # geometry/placement; ``apply_construction_rules`` owns the solid + book-keeping.
 def _unsplit_framed_on_concrete(model: ResolvedModel, rule: ConstructionRule) \
         -> Iterator[ResolvedConstructionReturn]:
-    """PT sill on top of a concrete wall — for the framed wall AND for the joists.
+    """PT sill on top of a concrete or block wall — for the framed wall AND for the joists.
 
     **One board, one return.** The framed wall above and the floor beside it land on the same
     plate: the wall's own 2x6 mudsill runs the length of the pour and the I-joists and their
@@ -123,7 +127,7 @@ def _unsplit_framed_on_concrete(model: ResolvedModel, rule: ConstructionRule) \
     flat_plate = cross_section(_SILL_PLATE_MEMBER)
     for lower in model.walls:
         lower_asm = model.plan.library.resolve_assembly(lower.assembly)
-        if lower_asm is None or not _is_concrete(model.plan, lower_asm):
+        if lower_asm is None or not takes_sill(model.plan, lower_asm):
             continue
         a0, a1 = lower.axis
         span = length(sub(a1, a0))
@@ -300,7 +304,7 @@ def _framed_on_slab(model: ResolvedModel, rule: ConstructionRule,
     stacked_on_concrete = set()
     for wall in model.walls:
         lower_asm = model.plan.library.resolve_assembly(wall.assembly)
-        if lower_asm is not None and _is_concrete(model.plan, lower_asm):
+        if lower_asm is not None and takes_sill(model.plan, lower_asm):
             for other in model.walls:
                 if other is not wall and _stack_overlap(wall, other) is not None:
                     stacked_on_concrete.add(other.tag)

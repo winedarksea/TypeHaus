@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
-import pytest
 from _box_plan import STUD_WALL, WOOD, box_library, box_plan, box_shell, box_storey, resolved
+
+from typehaus.hardware.config import DEFAULT_HARDWARE_TAKEOFF_CONFIG as CONFIG
 from typehaus.joints.posts import bears_on_concrete
+from typehaus.library.materials import ALL_MATERIALS
 from typehaus.model import (
     Assembly,
     ConstructionRule,
@@ -18,6 +20,8 @@ from typehaus.model import (
     inch,
     pt,
 )
+from typehaus.resolve.construction_assemblies import takes_sill
+from typehaus.takeoff.anchors import mudsill_anchor_rows, strap_holdown_rows
 
 SILL = ConstructionRule(tag="CR-SILL", applies_to="wall:framed_on_concrete",
                         kind="bearing_plate", dimension=inch(1.5),
@@ -49,3 +53,25 @@ def test_a_house_mix_takes_the_sill_and_the_post_base():
     model = _on_stem(MIX, pad, post)
     assert len(model.construction_returns) == 4
     assert bears_on_concrete(model, post)
+
+
+def _stock(tag: str) -> Material:
+    return next(m for m in ALL_MATERIALS if m.tag == tag)
+
+
+def test_a_block_wall_takes_the_sill_on_grouted_bolts_and_no_cast_in_strap():
+    model = _on_stem(_stock("cmu"))
+    assert len(model.construction_returns) == 4
+    rules, sill = CONFIG.sill_plate_anchors, CONFIG.sill_plate_takeoff_category
+    (row,) = mudsill_anchor_rows(model, rules, sill)
+    assert "cast-in" not in row["basis"] and "grouted into a cell" in row["basis"]
+    assert strap_holdown_rows(model, rules, sill) == []
+
+
+def test_a_veneer_on_its_airspace_takes_no_sill():
+    plan = box_plan(library=box_library(materials=(WOOD, _stock("brick"))))
+    wythe = Layer(name="brick", material_ref="brick", thickness=inch(3.625),
+                  function=LayerFunction.STRUCTURE)
+    gap = Layer(name="gap", material_ref="air", thickness=inch(1), function=LayerFunction.AIRGAP)
+    assert takes_sill(plan, Assembly(tag="A", layers=(wythe,)))
+    assert not takes_sill(plan, Assembly(tag="B", layers=(gap, wythe)))

@@ -21,7 +21,12 @@ from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.hardware.catalog import ROLE_SILL_ANCHOR_BOLT
 from typehaus.joints.sills import sill_anchor_role
-from typehaus.resolve.sill_bearing import MIN_BEARING_FRACTION, SillBearing, sill_bearing
+from typehaus.resolve.sill_bearing import (
+    MIN_BEARING_FRACTION,
+    SillBearing,
+    on_masonry,
+    sill_bearing,
+)
 
 _CID = "structural.sill_bearing_on_core"
 _CODE = "IRC R403.1.6"
@@ -68,7 +73,7 @@ def sill_bearing_on_core(ctx: CheckContext) -> list[Finding]:
     out: list[Finding] = []
     for tag, runs in sorted(by_wall.items()):
         worst = min(runs, key=lambda item: item[1].fraction)[1]
-        bolted = any(sill_anchor_role(ret) == ROLE_SILL_ANCHOR_BOLT for ret, _ in runs)
+        bolted = any(sill_anchor_role(ctx.model, ret) == ROLE_SILL_ANCHOR_BOLT for ret, _ in runs)
         tags = (tag, *sorted({r.element_tags[0] for r, _ in runs}))
         bad = sorted({p for _, sb in runs for p in problems(sb, bolted)})
         if bad:
@@ -99,21 +104,23 @@ def sill_anchor_notes(model, storeys: Iterable[str],
     for ret in model.construction_returns:
         if ret.kind != "bearing_plate" or ret.storey not in storeys:
             continue
-        if sill_anchor_role(ret) != ROLE_SILL_ANCHOR_BOLT:
+        if sill_anchor_role(model, ret) != ROLE_SILL_ANCHOR_BOLT:
             others = True
             continue
         sb = sill_bearing(model, ret)
         if sb is None or sb.band is None:
             continue
-        wall = ret.element_tags[1]
+        wall, block = ret.element_tags[1], on_masonry(model, ret)
+        body = "block" if block else "concrete"
+        grouted = " Grout each bolt into its cell." if block else ""
         sills.setdefault(
             f"{_frac(sb.sill_in)} pressure-treated plate, flush with the outside face of the "
-            f"studs, {_frac(sb.on_core_in)} of it on the concrete.", set()).add(wall)
+            f"studs, {_frac(sb.on_core_in)} of it on the {body}.", set()).add(wall)
         bolts.setdefault(
             f"1/2\" bolts with 3\" x 3\" plate washers, {_frac(sb.band[0])} to "
             f"{_frac(sb.band[1])} in from the plate's outside edge (aim for "
             f"{_frac(sb.nominal_in)}). That keeps them in the middle third of the plate and in "
-            "the concrete (IRC R403.1.6).", set()).add(wall)
+            f"the {body} (IRC R403.1.6).{grouted}", set()).add(wall)
         # Only a sill wider than its studs stands in a strap leaf's way.
         if sb.sill_in > sb.stud_in + _EPS and (ret.element_tags[0], wall) in straps:
             notched.add(wall)

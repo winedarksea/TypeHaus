@@ -49,6 +49,7 @@ from typehaus.model.enums import ConnectorKind
 from typehaus.model.structure import Connector, KneeBrace
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
+from typehaus.resolve.sill_bearing import on_masonry
 from typehaus.takeoff.hardware_row import hardware_row
 
 _M_TO_FT = 3.280839895013123
@@ -81,16 +82,20 @@ def mudsill_anchor_rows(model: ResolvedModel, rules: SillPlateAnchorRules,
     stations = mudsill_anchor_stations(model, rules, sill_category)
     rows = []
     for role in (ROLE_MUDSILL_ANCHOR, ROLE_SILL_ANCHOR_BOLT):
-        runs = [ret for ret in returns if sill_anchor_role(ret) == role]
+        runs = [ret for ret in returns if sill_anchor_role(model, ret) == role]
         by_storey: Counter = Counter(st.storey for st in stations if st.role == role)
         if not runs or not by_storey:
             continue
         total_length_m = sum(ret.length_m for ret in runs)
         short = len(one_anchor_pieces(model, runs))
         item = hardware_for_role(role)
+        block = [ret for ret in runs if on_masonry(model, ret)]
         why = ("" if role == ROLE_MUDSILL_ANCHOR else
                "; the plate is wider than ESR-2555's 2x4/2x6 sills, so cast-in bolts with "
-               "3x3 plate washers, in the plate's middle third and the core")
+               "3x3 plate washers, in the plate's middle third and the core"
+               if not block else
+               f"; {len(block)} run(s) lie on block, where each bolt with its 3x3 plate washer "
+               "is grouted into a cell")
         rows.append(hardware_row(
             item, scope="sill plate on concrete", count=int(sum(by_storey.values())),
             by_storey=dict(sorted(by_storey.items())), length_ft=total_length_m * _M_TO_FT,

@@ -11,7 +11,11 @@ import math
 from dataclasses import dataclass
 
 from typehaus.hardware.plan_geometry import centerline_endpoints
-from typehaus.resolve.assembly_material import is_concrete
+from typehaus.resolve.assembly_material import (
+    assembly_structure_material,
+    is_concrete,
+    mineral_body,
+)
 from typehaus.resolve.model import ResolvedConstructionReturn, ResolvedModel
 from typehaus.resolve.sill_alignment import outward_sign
 
@@ -65,6 +69,13 @@ def _offsets(points, n, origin) -> tuple[float, float]:
     return min(offs), max(offs)
 
 
+def on_masonry(model: ResolvedModel, ret: ResolvedConstructionReturn) -> bool:
+    """Does this sill lie on a block wall, whose anchors are bolts grouted into its cells?"""
+    wall = model.wall(ret.element_tags[0]) if ret.element_tags else None
+    return wall is not None and mineral_body(
+        model.plan, assembly_structure_material(model.plan, wall.assembly)) == "masonry"
+
+
 def sill_bearing(model: ResolvedModel, ret: ResolvedConstructionReturn) -> SillBearing | None:
     """The cross-section of a framed-wall sill on its concrete wall; None where it has none."""
     walls = {w.tag: w for w in model.walls}
@@ -74,7 +85,9 @@ def sill_bearing(model: ResolvedModel, ret: ResolvedConstructionReturn) -> SillB
     if lower is None or upper is None:
         return None
     core_layer = next((layer for layer in lower.layers
-                       if is_concrete(model.plan, layer.material_ref) and layer.polygon), None)
+                       if layer.polygon
+                       and (is_concrete(model.plan, layer.material_ref)
+                            or on_masonry(model, ret) and layer.function == "structure")), None)
     stud_layer = next((layer for layer in upper.layers
                        if layer.function == "structure" and layer.polygon), None)
     if core_layer is None or stud_layer is None:

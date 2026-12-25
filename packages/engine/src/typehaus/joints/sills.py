@@ -35,7 +35,7 @@ from typehaus.quantities import M_PER_IN
 from typehaus.resolve.connector_geometry.ties import EMBEDDED_STRAPS
 from typehaus.resolve.model import ResolvedModel
 from typehaus.resolve.partition import bearing_ref_tags, is_clad, is_interior_partition
-from typehaus.resolve.sill_bearing import band_centre_ends, bolt_offset_m
+from typehaus.resolve.sill_bearing import band_centre_ends, bolt_offset_m, on_masonry
 
 #: A derived STHD draws as the STHD14 (``tie_mesh``'s representative).
 _STRAP_HALF_WIDTH_M = EMBEDDED_STRAPS["STHD14"].width_in / 2.0 * M_PER_IN
@@ -111,12 +111,15 @@ def pinned_partition_returns(model: ResolvedModel, category: str) -> list:
     return _split_returns(model, category)[1]
 
 
-#: MASAZ (ESR-2555) is published for 2x4 and 2x6 sills; a wider plate takes cast-in bolts.
+#: MASAZ (ESR-2555) is nailed to a form board and published for 2x4 and 2x6 sills; a wider
+#: plate, or one on block, takes bolts.
 _MASA_MAX_SILL_M = 5.625 * M_PER_IN
 
 
-def sill_anchor_role(ret) -> str:
-    return ROLE_MUDSILL_ANCHOR if ret.thickness_m <= _MASA_MAX_SILL_M else ROLE_SILL_ANCHOR_BOLT
+def sill_anchor_role(model: ResolvedModel, ret) -> str:
+    if ret.thickness_m > _MASA_MAX_SILL_M or on_masonry(model, ret):
+        return ROLE_SILL_ANCHOR_BOLT
+    return ROLE_MUDSILL_ANCHOR
 
 
 def _stations_on(returns: list, spots: Callable[[float], list[float]], model=None) -> list:
@@ -125,7 +128,7 @@ def _stations_on(returns: list, spots: Callable[[float], list[float]], model=Non
     for ret in returns:
         start, end = centerline_endpoints(list(ret.outline))
         axis = axis_of(start, end)
-        role = sill_anchor_role(ret) if model is not None else ROLE_MUDSILL_ANCHOR
+        role = sill_anchor_role(model, ret) if model is not None else ROLE_MUDSILL_ANCHOR
         # A bolt sits in the plate's middle third and the core, not on its centreline.
         off = bolt_offset_m(model, ret) if role == ROLE_SILL_ANCHOR_BOLT else 0.0
         nx, ny = (-(end[1] - start[1]) / ret.length_m * off,
@@ -278,9 +281,11 @@ def partition_pin_stations(model: ResolvedModel, rules: SillPlateAnchorRules,
 
 
 def _exterior_corner_runs(model: ResolvedModel, sill_category: str) -> list:
-    """Anchored sill runs on a foundation wall under a clad (envelope) wall."""
+    """Anchored sill runs on a poured foundation wall under a clad (envelope) wall.
+
+    ESR-2920 publishes the cast-in strap in concrete only, so a block corner derives none."""
     return [ret for ret in anchored_sill_returns(model, sill_category)
-            if _on_foundation_wall(model, ret)
+            if _on_foundation_wall(model, ret) and not on_masonry(model, ret)
             and (upper := _upper_wall(model, ret)) is not None and is_clad(upper)]
 
 

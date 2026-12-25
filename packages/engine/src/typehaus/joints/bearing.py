@@ -36,7 +36,7 @@ from typehaus.joints.ridge_plate import ridge_plate_of, ridge_seat_point, roof_t
 from typehaus.model.enums import ConnectorKind
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.assembly_material import assembly_structure_material
-from typehaus.resolve.construction_assemblies import _is_concrete as is_concrete_assembly
+from typehaus.resolve.construction_assemblies import takes_sill
 from typehaus.resolve.floor_opening_packs import member_on_wall_top
 from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.model import ResolvedModel, ResolvedRoof
@@ -75,7 +75,7 @@ class BearingSupport:
     #: A wall, not a beam. A floor joist on a wall plate is toe-nailed (IRC Table R602.3(1))
     #: and held down by the wall above it; only a joist on a beam takes a tie.
     wall: bool = False
-    #: A concrete wall: the member seats on its PT sill return, which is the plate a
+    #: A concrete or block wall: the member seats on its PT sill return, which is the plate a
     #: ``JoistSpec.sill_tie`` ties to (Minn. R. 1309.0404).
     sill: bool = False
     #: A beveled ridge plate: both joists of a pair land on it at one station, one tie each.
@@ -141,7 +141,7 @@ def _support(model: ResolvedModel, tag: str, fallback_half_width_m: float):
         return BearingSupport(tag=tag, p0=wall.axis[0], p1=wall.axis[1], top_z_m=top,
                               half_width_m=wall.thickness_m / 2.0,
                               treated=_wall_treated(model, wall), wall=True,
-                              sill=_wall_concrete(model, wall))
+                              sill=_wall_takes_sill(model, wall))
     for solid in model.solids:
         if solid.tag != tag or solid.category != "beam":
             continue
@@ -158,15 +158,15 @@ def _support(model: ResolvedModel, tag: str, fallback_half_width_m: float):
     return None
 
 
-def _wall_concrete(model: ResolvedModel, wall) -> bool:
+def _wall_takes_sill(model: ResolvedModel, wall) -> bool:
     asm = model.plan.library.resolve_assembly(wall.assembly) if wall.assembly else None
-    return asm is not None and is_concrete_assembly(model.plan, asm)
+    return asm is not None and takes_sill(model.plan, asm)
 
 
 def _wall_treated(model: ResolvedModel, wall) -> bool:
-    """A concrete wall seats its members on the sill return, a PT plate on the pour (IRC
+    """A concrete or block wall seats its members on the sill return, a PT plate (IRC
     R317.1 item 2), so that is the wood a tie screws into."""
-    return _wall_concrete(model, wall) or is_treated(model, wall.assembly)
+    return _wall_takes_sill(model, wall) or is_treated(model, wall.assembly)
 
 
 def is_treated(model: ResolvedModel, assembly_tag: str | None,
@@ -218,7 +218,7 @@ def _bearing_line(model: ResolvedModel, declared: BearingSupport,
         line.append(BearingSupport(tag=wall.tag, p0=wall.axis[0], p1=wall.axis[1],
                                    top_z_m=top, half_width_m=wall.thickness_m / 2.0,
                                    treated=_wall_treated(model, wall), wall=True,
-                                   sill=_wall_concrete(model, wall)))
+                                   sill=_wall_takes_sill(model, wall)))
     return line
 
 
