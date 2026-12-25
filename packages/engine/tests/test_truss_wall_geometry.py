@@ -343,3 +343,36 @@ def test_the_frame_reads_the_band_the_same_way_the_check_does(swinburne_model):
     assert frame is not None
     outrigger = next(m for m in _by_category(wall, "strapping") if m.material == "kdat")
     assert frame.station_of(outrigger) == pytest.approx(_station(outrigger, wall), abs=1e-6)
+
+
+@pytest.mark.parametrize("member", ["2x4", "2x6"])
+@pytest.mark.parametrize("laid", ["edge", "flat"])
+def test_every_piece_in_the_band_is_the_bands_own_stock(swinburne_model, member, laid):
+    """Posts, courses, blocks, fillers and ladders were 2x4 whatever the band was authored as."""
+    from _box_plan import resolved
+
+    from typehaus.model import FramingSpec, inch
+    from typehaus.resolve.framing.profiles import cross_section
+
+    plan = swinburne_model.plan
+    (assembly,) = plan.library.assemblies
+    layers = {layer.name: layer for layer in assembly.layers}
+    girt = laid == "flat"
+    layers["outrigger"] = layers["outrigger"].model_copy(update={
+        "thickness": inch(1.5 if girt else float(member[2:]) - 0.5), "cavity": None,
+        "framing": FramingSpec(member=member, spacing=inch(24), direction="horizontal",
+                               laid="flat", standoff="block") if girt else
+        layers["outrigger"].framing.model_copy(update={"member": member})})
+    model = resolved(plan.model_copy(update={"library": plan.library.model_copy(update={
+        "assemblies": (assembly.model_copy(update={"layers": tuple(layers.values())}),)})}))
+    wall = model.wall("W-S")
+    # A Swinburne block is a flat 2x4 on the sheathing whatever stands on it.
+    kinds = ("strapping", "truss_blocking", "truss_block") if girt else (
+        "strapping", "truss_blocking", "truss_filler")
+    pieces = [m for kind in kinds for m in _by_category(wall, kind)]
+    assert {m.profile.split("-", 1)[-1] if m.profile[1] == "-" else m.profile
+            for m in pieces} == {member}
+    if girt:
+        face = cross_section(member).depth_m
+        heads = [m for m in _by_category(wall, "truss_blocking") if "-head-" in m.child_key]
+        assert heads and all(m.z1_m - m.z0_m == pytest.approx(face) for m in heads)

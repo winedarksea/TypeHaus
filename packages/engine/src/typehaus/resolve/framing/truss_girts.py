@@ -116,10 +116,6 @@ from typehaus.resolve.model import (
     ResolvedWall,
 )
 
-#: The stock every piece here is cut from. One string, because the whole design is 2x4 flat:
-#: a girt, a jamb post, a head course and a block are the same board turned four ways.
-GIRT_MEMBER = "2x4"
-
 #: Categories the framing solver emits as a vertical stick a block's screw can land in. A
 #: block "over a stud" may equally land on a king, a jack, a cripple or a corner post — the
 #: same 1-1/2" of wood in the same plane — and reading only ``stud`` would report every block
@@ -225,7 +221,8 @@ class GirtFrame(BandFrame):
                  outer: ResolvedLayer, sheathing_face: float,
                  structure_material: str | None, spacing: float, phase: float,
                  block_phase: float,
-                 continuations: tuple[str | None, str | None], run: float) -> None:
+                 continuations: tuple[str | None, str | None], run: float,
+                 member: str) -> None:
         super().__init__(wall, origin, direction, across, first, last,
                          outer.thickness_m, run)
         self.inner_name = inner.name if inner is not None else None
@@ -246,7 +243,10 @@ class GirtFrame(BandFrame):
         self.continuations = continuations
         self.sill_course = None  # FramingSpec.sill_course, set by build()
 
-        section = cross_section(GIRT_MEMBER)
+        #: The stock every piece here is cut from: a girt, a jamb post, a head course and a
+        #: block are the outer band's own board turned four ways.
+        self.member = member
+        section = cross_section(member)
         #: 1-1/2" — a girt's thickness through the wall, and one block ply's depth.
         self.stock_thickness = section.width_m
         #: 3-1/2" — a course's height on the wall, a post's width along it, and a block's
@@ -275,16 +275,13 @@ class GirtFrame(BandFrame):
         self.block_thickness = {tier: thicknesses[tier] for tier in self.tiers}
         self.block_depths = {tier: band_ins[tier] - self.block_thickness[tier] / 2.0
                              for tier in self.tiers}
-        # The block is a STACK of flat 2x4 offcuts, so its profile is a ply count and not a
-        # new size: three loose 3-1/2" x 3-1/2" x 1-1/2" pieces dropped on the sheathing and
-        # clamped by the girt screw, never tacked. Derived from the depth the stack leaves
-        # rather than named, so an assembly that moves the girt out moves the ply count with
-        # it and the BOM cannot disagree with the geometry.
+        # The block is a STACK of flat offcuts, loose on the sheathing and clamped by the girt
+        # screw, so its profile is a ply count, derived from the depth the stack leaves.
         self.block_plies = {tier: max(1, int(round(self.block_thickness[tier]
                                                    / self.stock_thickness)))
                             for tier in self.tiers}
         self.block_profiles = {
-            tier: (GIRT_MEMBER if plies == 1 else f"{plies}-{GIRT_MEMBER}")
+            tier: (member if plies == 1 else f"{plies}-{member}")
             for tier, plies in self.block_plies.items()}
         self.band_mids = {INNER: self.inner_mid, OUTER: self.band_mid}
         self.band_names = {INNER: self.inner_name, OUTER: self.outer_name}
@@ -330,6 +327,10 @@ class GirtFrame(BandFrame):
             return None
         direction = unit(sub(end, start))
         first, last = band_extent(outer.polygon, start, direction, run)
+        bands = truss_girt_bands(plan, wall.assembly)
+        if bands is None or bands[1].framing is None:
+            return None
+        girt = bands[1].framing
         spec = _structure_spec(plan, wall.assembly)
         spacing = (getattr(spec, "spacing", None) or DEFAULT_SPACING).meters
         block_spacing = spacing if inner is not None else spacing * 2.0
@@ -340,15 +341,14 @@ class GirtFrame(BandFrame):
         if sheathing_face is None:
             # No resolved SHEATHING band inboard of the girt (an unsheathed girt wall):
             # frame one ply of block rather than refusing outright.
-            sheathing_face = band_in - cross_section(GIRT_MEMBER).width_m
+            sheathing_face = band_in - cross_section(girt.member).width_m
         frame = cls(wall, start, direction, turned, first, last, inner, outer,
                     sheathing_face, assembly_structure_material(plan, wall.assembly),
                     spacing,
                     layout_phase(spec, cast("ResolvedLayoutLine | None", line),
                                  wall.tag, spacing),
-                    block_phase, continuations, run)
-        bands = truss_girt_bands(plan, wall.assembly)
-        frame.sill_course = bands[1].framing.sill_course if bands else None
+                    block_phase, continuations, run, girt.member)
+        frame.sill_course = girt.sill_course
         return frame
 
     # --- the field ---------------------------------------------------------------
@@ -667,7 +667,7 @@ class GirtFrame(BandFrame):
                 point = self.point(station, self.band_mids[tier])
                 out.append(FramedMember(
                     self.wall.uid, f"{JAMB_PREFIX}{band}-{index:03d}-{side}",
-                    STRAPPING_CATEGORY, GIRT_MEMBER, point, point,
+                    STRAPPING_CATEGORY, self.member, point, point,
                     foot, head_z + self.stock_face,
                     head_z + self.stock_face - foot,
                     orient=self.across, material=self.band_materials[tier]))
@@ -689,7 +689,7 @@ class GirtFrame(BandFrame):
                     continue
                 out.append(FramedMember(
                     self.wall.uid, f"ladder-{name}-{band}-{index:03d}",
-                    LADDER_CATEGORY, GIRT_MEMBER,
+                    LADDER_CATEGORY, self.member,
                     self.point(jambs[0], self.band_mids[tier]),
                     self.point(jambs[1], self.band_mids[tier]),
                     z0, z0 + self.stock_face, jambs[1] - jambs[0],

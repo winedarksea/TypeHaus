@@ -97,10 +97,9 @@ _TOL = 1e-9
 class TrussFrame(BandFrame):
     """The plan frame of one truss wall's outrigger band, and the pieces measured off it.
 
-    Holding it as an object rather than threading eight floats through six functions: every
-    piece here is placed by the same two numbers — a station along the wall and a depth out
-    from the sheathing — and they are worth deriving once. The datum itself, and the two
-    pieces that do not care which frame placed them, are ``truss_common.BandFrame``.
+    Every piece here is placed by the same two numbers — a station along the wall and a
+    depth out from the sheathing. The datum itself, and the two pieces that do not care
+    which frame placed them, are ``truss_common.BandFrame``.
     """
 
     strapping_category = "strapping"
@@ -108,17 +107,17 @@ class TrussFrame(BandFrame):
     def __init__(self, wall: ResolvedWall, origin: Vec, direction: Vec, across: Vec,
                  first: float, last: float, band_depth: float,
                  block_material: str | None, band_material: str,
-                 run: float = 0.0) -> None:
+                 run: float, member: str) -> None:
         super().__init__(wall, origin, direction, across, first, last, band_depth, run)
         self.block_material = block_material
         self.band_material = band_material
-        self.outrigger_width = cross_section("2x4").width_m
+        self.member = member  # the band's own stock: outriggers, fillers and ladders
+        self.outrigger_width = cross_section(member).width_m
         self.block_face = cross_section("2x4").depth_m
         self.block_depth = cross_section("2x4").width_m
         self.tab_thickness = inch(TAB_THICKNESS_IN).meters
         self.truss_depth = self.block_depth + band_depth
-        # The buck lines the RO from the sheathing face out to the truss plane: 1-1/2" of
-        # block plus the 3-1/2" band, so 5" on this wall.
+        # The buck lines the RO from the sheathing face out to the truss plane.
         self.buck_depth = self.truss_depth
         self.buck_centre = self.band_in - self.block_depth + self.truss_depth / 2.0
 
@@ -138,9 +137,12 @@ class TrussFrame(BandFrame):
             return None
         across = turned
         first, last = band_extent(band.polygon, start, direction, run)
+        member = next(layer.framing.member for layer in
+                      plan.library.resolve_assembly(wall.assembly).layers
+                      if layer.name == band.name and layer.framing is not None)
         return cls(wall, start, direction, across, first, last, band.thickness_m,
                    assembly_structure_material(plan, wall.assembly), band.material_ref,
-                   run=run)
+                   run=run, member=member)
 
     # --- the corner box --------------------------------------------------------------
     def corner_box(self, at_start: bool, neighbour_band_polygon) -> FramedMember | None:
@@ -429,10 +431,9 @@ class TrussFrame(BandFrame):
                 faces.append(near_face)
                 continue
             if gap is not None and gap < FILLER_LIMIT.meters:
-                # One or more plies of the same 2x4, laminated to that member's face and
-                # running TOWARD the jamb, until what is left is inside a flange's bearing.
-                # Not a ripped-to-fit piece: a filler is stock nailed on, and the remainder
-                # is the shim it always is on a job. Two plies close a 4" gap to 1".
+                # Plies of the same stock, laminated to that member's face and running TOWARD
+                # the jamb until what is left is inside a flange's bearing. Never ripped to
+                # fit: the remainder is a shim. Two plies close a 4" gap to 1".
                 toward = 1.0 if jamb > near_face else -1.0
                 plies = max(1, math.ceil((gap - FLANGE_BEARING.meters)
                                          / self.outrigger_width - _TOL))
@@ -440,7 +441,7 @@ class TrussFrame(BandFrame):
                 point = self.point(near_face + toward * width / 2.0, self.band_mid)
                 fillers.append(FramedMember(
                     self.wall.uid, f"filler-{index:03d}-{side}", FILLER_CATEGORY,
-                    "2x4" if plies == 1 else f"{plies}-2x4",
+                    self.member if plies == 1 else f"{plies}-{self.member}",
                     point, point, z_sill, z_head, z_head - z_sill,
                     orient=self.direction, material=self.band_material))
                 faces.append(near_face + toward * width)
@@ -456,7 +457,7 @@ class TrussFrame(BandFrame):
             point = self.point(station, self.band_mid)
             added.append((FramedMember(
                 self.wall.uid, f"{JAMB_PREFIX}{index:03d}-{side}",
-                self.strapping_category, "2x4", point, point,
+                self.strapping_category, self.member, point, point,
                 self.wall.z0_m, z_head, z_head - self.wall.z0_m,
                 orient=self.direction, material=self.band_material), outward))
         return (min(faces), max(faces)), added, fillers
@@ -487,7 +488,7 @@ class TrussFrame(BandFrame):
             return []
         z_sill = self.wall.base_ref_z_m + opening.sill_m
         z_head = z_sill + opening.height_m
-        profile = "2-2x4" if b - a > DOUBLE_HEADER_SPAN.meters else "2x4"
+        profile = f"2-{self.member}" if b - a > DOUBLE_HEADER_SPAN.meters else self.member
         thickness = cross_section(profile).width_m
         out: list[FramedMember] = []
         for name, z0 in (("head", z_head), ("sill", z_sill - thickness)):
