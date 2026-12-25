@@ -123,6 +123,9 @@ the row states rather than hides:
 the oracle for that function and for the single centred bolt `steel_post.py` uses to bound a steel post's pair
 from below. The arithmetic is worked on a 12" round pier (`PIER_CONCRETE_12`, f'c 5,000 psi).
 
+The bolt is the house's to state (`ShearPanelSpec.holdown_anchor` under a panel, `Connector.anchor` under a post
+base); a record with none stated is INCOMPLETE.
+
 **The embedment, derived rather than assumed.** 10" of bolt, less the projection above the pour (7 ga base plate
 0.179" + washer 0.134" + heavy hex nut 0.609" + two threads 0.18", call it 1 1/2" with the adjustment the ABU
 wants), less the embedded nut's own thickness 0.609": **h_ef = 7.891"**. f'c = 5,000 psi, **cracked**, condition B

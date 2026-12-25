@@ -341,6 +341,10 @@ H1-1b drag    w = 16.661 x 4/12 = 5.554 plf, M = wL²/8 = 26.49 lb-ft
               3.423/84.79/2 + 0.02649/11.70 = 0.0202 + 0.0023 = 0.022   (D + S with the full 0.6W: a bound)
 ```
 
+The saddle's bolts and plates and the base's bolt are read from the variant's own connectors (`Connector.saddle`,
+`Connector.anchor`, `params/east_posts.py`); with either unstated the record is INCOMPLETE. Three bolts instead of
+two would be 3 x 1,591.6 = 4,774.9 lb.
+
 **The saddle: two 5/8" HDG through-bolts, NDS 2018 §12.3.1, double shear, steel side plates**, main member
 `BM-BW-RE` (5-1/2" 24F-V4 DF glulam, l_m 5.5", G 0.50), side plates 1/4" (F_es 87,000 psi), F_yb 45,000 psi. Uplift
 is perpendicular to the header's grain:

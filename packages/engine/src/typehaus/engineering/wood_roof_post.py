@@ -148,7 +148,7 @@ def _plate_load(ctx: EngineeringContext, case: _Case, header: Any, base_ft: floa
 
 
 def _one(ctx: EngineeringContext, case: _Case) -> EngineeringRecord:
-    from typehaus.engineering.holdown_anchor import round_pier_anchor
+    from typehaus.engineering.holdown_anchor import anchor_inputs, round_pier_anchor
     from typehaus.engineering.holdown_anchor import states as anchor_states
     from typehaus.engineering.lateral_band_slats import band_for_wall
     from typehaus.engineering.lateral_lines import panel_chords_ft, panel_runs_along
@@ -289,11 +289,18 @@ def _one(ctx: EngineeringContext, case: _Case) -> EngineeringRecord:
     states += joint_rows(ctx, case.tag, beam_axis, demands, missing)
     base_item = hardware_by_model(base.size or "")
     pier_fc = fc_psi(concrete_spec_for(ctx.plan, pier)) or PRESUMPTIVE_FC_PSI
-    if not getattr(base_item, "anchorage_in_rating", False):
-        anchor = round_pier_anchor(f"{case.tag} base", pier_size[0], pier_fc)
+    anchored: tuple[Quantity, ...] = ()
+    if getattr(base_item, "anchorage_in_rating", False):
+        pass
+    elif base.anchor is None:
+        missing.append(f"the bolt cast in under {base.tag} (Connector.anchor): its diameter, "
+                       f"length and grade; {base.size}'s own rating leaves it out")
+    else:
+        anchor = round_pier_anchor(f"{case.tag} base", pier_size[0], pier_fc, base.anchor)
         states += anchor_states(anchor, uplift, own_half,
                                 f"net 0.6D + 0.6W uplift {uplift:.1f} lb",
                                 f"own post drag {own_half:.1f} lb")
+        anchored = anchor_inputs(base.tag, anchor)
     if missing:
         return _incomplete(case.tag, tags, missing)
     governing = max((s for s in states if not s.is_detailing),
@@ -313,7 +320,7 @@ def _one(ctx: EngineeringContext, case: _Case) -> EngineeringRecord:
                 Quantity("plate_load_lb", plate, "lb", 1.0),
                 Quantity("band_push_lb", push, "lb", 1.0),
                 Quantity("band_push_base_lb", push_base, "lb", 1.0),
-                Quantity("band_push_height_ft", push_height_ft, "ft", 0.001)),
+                Quantity("band_push_height_ft", push_height_ft, "ft", 0.001), *anchored),
         limit_states=tuple(states), element_tags=tags,
         notes=(("The wrap is a nonstructural finish. It needs an open, drained base and "
                 "an inspectable/removable panel; it contributes no column capacity."

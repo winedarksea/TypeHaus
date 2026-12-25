@@ -9,6 +9,7 @@ from typehaus.model.column_top import ColumnTop
 from typehaus.model.drain_column import DrainColumn
 from typehaus.model.elements import PlanSide, Wall
 from typehaus.model.enums import ConnectorKind, RailingKind
+from typehaus.model.post_joints import BoltedSaddle, CastInAnchor
 from typehaus.model.rebar import ReinforcementSpec
 from typehaus.model.refs import FaceRef, HeadConnector, InServiceMoisture, PublishedSpan
 from typehaus.model.registry import register_constructor, register_element
@@ -842,11 +843,10 @@ class Connector(Element):
     #: stops billing the bolt and ``checks/structural/uplift_path`` stops reporting an uplift
     #: path that is not there.
     #:
-    #: It is a real configuration and not a shortcut: a 5/8" x 10" cast-in bolt cannot live
-    #: in a 3-1/2" slab, so a base on a slab-on-grade either drags a thickening along to
-    #: house the bolt or gives up the ratings the bolt buys. Only set it where the demand is
-    #: gravity — catlin's PT-BW-IC/-IE carry a landing inside a garage, where uplift is nil.
+    #: Only where the demand is gravity (a 3-1/2" slab has no depth for the bolt).
     anchored: bool = True
+    anchor: CastInAnchor | None = None  #: the bolt under a POST_BASE; ``None`` = not stated
+    saddle: BoltedSaddle | None = None  #: a POST_CAP's bolts, where no report rates the part
     #: Authored in-service moisture; ``None`` reads as wet on an exterior tie (``deck_tie``).
     service: InServiceMoisture | None = None
 

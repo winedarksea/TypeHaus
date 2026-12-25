@@ -44,7 +44,8 @@ def test_e7_the_wall_is_nonslender() -> None:
 
 def test_the_saddle_bolt_yield_modes_match_the_note() -> None:
     """NDS §12.3.1 double shear, steel side plates, perpendicular to grain: III_s governs."""
-    z, modes = bolt_double_shear_lb(0.625, 5.5, 0.25, 0.50, perpendicular=True)
+    z, modes = bolt_double_shear_lb(0.625, 5.5, 0.25, 0.50, perpendicular=True,
+                                    fes_psi=87_000.0, fyb_psi=45_000.0)
     assert modes["I_m"] == pytest.approx(1941.6, abs=0.5)
     assert modes["I_s"] == pytest.approx(5437.5, abs=0.5)
     assert modes["III_s"] == pytest.approx(1421.1, abs=0.5)
@@ -88,24 +89,47 @@ def test_active_kdat_east_posts_are_wood_not_steel(catlin_ctx) -> None:
             "CBSTQ66Z-SDS2 base, uplift + lateral along the beam"}
 
 
-def test_an_unpublished_section_is_incomplete_not_guessed(catlin_steel_ctx) -> None:
+def _regraded(catlin_steel_ctx, tag, **update):
+    """``steel_post/PT-BW-RE`` with one element of the plan changed."""
     from dataclasses import replace
 
     from typehaus.engineering.roof_lateral import roof_winds
     from typehaus.engineering.steel_post import _one
 
     ctx = catlin_steel_ctx.engineering.context
-    post = next(p for p in roof_winds(ctx)["RF-BW-CANOPY"].pinned if p.tag == "PT-BW-RE")
     wind = roof_winds(ctx)["RF-BW-CANOPY"]
-    element = ctx.plan.by_tag("PT-BW-RE").model_copy(update={"size": "HSS5x5x0.3125"})
+    post = next(p for p in wind.pinned if p.tag == "PT-BW-RE")
+    element = ctx.plan.by_tag(tag).model_copy(update=update)
 
     class _Plan:
-        def by_tag(self, tag):
-            return element if tag == "PT-BW-RE" else ctx.plan.by_tag(tag)
+        def by_tag(self, wanted):
+            return element if wanted == tag else ctx.plan.by_tag(wanted)
+
+        def all_elements(self):
+            return [element if e.tag == tag else e for e in ctx.plan.all_elements()]
 
         def __getattr__(self, name):
             return getattr(ctx.plan, name)
 
-    result = _one(replace(ctx, plan=_Plan()), post, wind)
-    assert result.status is Status.INCOMPLETE
-    assert any("HSS5x5x0.3125" in text for text in result.missing)
+    return _one(replace(ctx, plan=_Plan()), post, wind)
+
+
+@pytest.mark.parametrize("tag, update, names", [
+    ("PT-BW-RE", {"size": "HSS5x5x0.3125"}, "HSS5x5x0.3125"),
+    ("CN-BW-SADDLE-RE", {"saddle": None}, "states `saddle`"),
+    ("CN-BW-SBASE-RE", {"anchor": None}, "states `anchor`"),
+])
+def test_what_the_house_does_not_state_is_missing_not_guessed(
+        catlin_steel_ctx, tag, update, names) -> None:
+    result = _regraded(catlin_steel_ctx, tag, **update)
+    assert result.status is Status.INCOMPLETE and not result.limit_states
+    assert len(result.missing) == 1 and names in result.missing[0]
+
+
+def test_the_saddle_graded_is_the_one_stated(catlin_steel_ctx) -> None:
+    """§5: III_s 1,421.1 lb x 1.6 x 0.7 a bolt, so three bolts are 4,774.9 lb and not 3,183.3."""
+    saddle = catlin_steel_ctx.plan.by_tag("CN-BW-SADDLE-RE").saddle
+    result = _regraded(catlin_steel_ctx, "CN-BW-SADDLE-RE",
+                       saddle=saddle.model_copy(update={"bolts": 3}))
+    state = next(s for s in result.limit_states if s.name == "saddle bolts, uplift")
+    assert state.capacity == pytest.approx(4774.9, rel=2e-3)

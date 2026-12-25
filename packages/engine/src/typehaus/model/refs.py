@@ -17,6 +17,7 @@ from typehaus.model.diaphragm import DiaphragmDelivery as DiaphragmDelivery
 from typehaus.model.diaphragm import DiaphragmSpec as DiaphragmSpec
 from typehaus.model.diaphragm import ReceivingLine as ReceivingLine
 from typehaus.model.layer_extent import LayerExtent
+from typehaus.model.post_joints import CastInAnchor
 
 # Re-exported, not defined here: refs.py is at the 500-line limit, so ``PublishedHole``
 # lives in ``refs_holes.py`` and every reader still imports it from the one place the
@@ -409,6 +410,8 @@ class ShearPanelSpec(HausModel):
     #: ``None`` is not "no hold-down needed": it is a claim the overturning state must earn,
     #: and it cannot be earned without a number.
     holdown: str | None = None
+    #: The bolt cast in under it, where its own report leaves that bolt out.
+    holdown_anchor: CastInAnchor | None = None
     #: SDPWS Table 4.3.4's maximum height-to-width ratio for this construction.
     aspect_ratio_limit: float = 3.5
 

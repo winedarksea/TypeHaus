@@ -354,6 +354,35 @@ def test_only_the_declared_canopy_has_a_lateral_system_item(catlin_ctx) -> None:
         f"{KIND}/RF-BW-CANOPY"}
 
 
+def _ab_058_10_ss():
+    """§8f's bolt: 5/8" x 10", 304 stainless read as ASTM A193 Gr. B8 Cl. 1."""
+    from typehaus.model import CastInAnchor, inch
+
+    return CastInAnchor(diameter=inch(0.625), length=inch(10), projection=inch(1.5),
+                        threads_per_inch=11, grade="ASTM A193 Gr. B8 Cl. 1",
+                        tensile_psi=75_000.0, yield_psi=30_000.0)
+
+
+@pytest.mark.parametrize("stated", [True, False])
+def test_a_holdowns_bolt_is_the_panels_own_or_missing(catlin_ctx, stated) -> None:
+    """§8f on `W-BW-SCREEN`'s 14" pier: the bolt graded is the one stated, and none is assumed."""
+    from typehaus.engineering.lateral_anchorage import anchorage
+
+    wall = catlin_ctx.plan.by_tag("W-BW-SCREEN")
+    spec = wall.shear_panel.model_copy(update={
+        "holdown": "ABU66SS", "holdown_anchor": _ab_058_10_ss() if stated else None})
+    states, notes, missing, inputs = [], [], [], []
+    anchorage(catlin_ctx.engineering.context, wall.model_copy(update={"shear_panel": spec}),
+              1_000.0, 500.0, states, notes, missing, inputs)
+    if not stated:
+        assert not states and len(missing) == 1 and "ShearPanelSpec.holdown_anchor" in missing[0]
+        return
+    assert not missing and len(states) == 3 and "5/8" not in notes[0]
+    values = {q.name: q.value for q in inputs}
+    assert values["anchor_diameter_W-BW-SCREEN"] == pytest.approx(0.625)
+    assert values["anchor_f_uta_W-BW-SCREEN"] == pytest.approx(57_000.0)
+
+
 def test_the_holdown_anchor_is_edge_limited_and_that_is_the_calculation() -> None:
     """§8f. A 5/8" x 10" bolt at the centre of a 12" round pier, ACI 318-19 Ch. 17.
 
@@ -370,7 +399,7 @@ def test_the_holdown_anchor_is_edge_limited_and_that_is_the_calculation() -> Non
         steel_tension,
     )
 
-    anchor = round_pier_anchor("PT-BW-GW", 12.0, 5_000.0)
+    anchor = round_pier_anchor("PT-BW-GW", 12.0, 5_000.0, _ab_058_10_ss())
     assert anchor.h_ef_in == pytest.approx(7.89, abs=0.02), "derived, not assumed"
     assert anchor.c_a_in == pytest.approx(6.0, abs=1e-9)
     capacity, ratio, how = breakout_tension(anchor)

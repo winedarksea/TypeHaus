@@ -373,7 +373,7 @@ def _panel(ctx: EngineeringContext, roof_tag: str, wall_tag: str,
         f"{allowable.citation.split(':')[0]}. The row above is the overturning couple ALONE, "
         f"because that is the panel's own limit state; the anchor rows add the column's net "
         f"roof uplift, which crosses the same bolt in the same gust.")
-    anchorage(ctx, wall, tension, worst, states, notes, inputs)
+    anchorage(ctx, wall, tension, worst, states, notes, missing, inputs)
 
 
 def column_head_reactions(ctx: EngineeringContext) -> dict[str, dict[str, float]]:
