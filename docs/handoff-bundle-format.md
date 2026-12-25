@@ -44,7 +44,7 @@ report or a re-drawn sheet is a changed hash. The PDFs carry no creation date, w
 keeps them byte-deterministic.
 
 `out/handoff-architect/` is a different bundle for a different reader — drawings, DXFs and
-the decision log, written by `haus print --handoff`. Two bundles, two folders, deliberately:
+the house's `decisions.md`, written by `haus print --handoff`. Two bundles, two folders, deliberately:
 one folder holding whichever ran last is how somebody sends the wrong thing.
 
 ## Byte-determinism, and why the manifest depends on it

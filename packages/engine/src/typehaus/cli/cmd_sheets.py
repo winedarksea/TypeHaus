@@ -380,7 +380,7 @@ def _write_handoff_bundle(house: Path, model, preferences, profile, paper, repor
 
     # `out/handoff-architect/`, not `out/handoff/`: renamed 2026-09-11 when `haus handoff`
     # took the plain name for the ENGINEER'S bundle. Two different bundles for two different
-    # readers — this one is drawings, DXFs and the decision log for an architect; that one is
+    # readers — this one is drawings, DXFs and the house's notes for an architect; that one is
     # calculations, notes and the models for a PE — and one folder holding whichever ran last
     # is how somebody sends the wrong thing.
     handoff = house / "out" / "handoff-architect"
@@ -394,8 +394,7 @@ def _write_handoff_bundle(house: Path, model, preferences, profile, paper, repor
     write_plan_dxfs(model, handoff / "dxfs")
     write_model_json(model, handoff / "model.json")
     for source, destination in ((house / "brief.md", handoff / "brief.md"),
-                                (house.parent.parent / "plans" / "01-decisions.md",
-                                 handoff / "decision_log.md")):
+                                (house / "decisions.md", handoff / "decision_log.md")):
         if source.exists():
             shutil.copy2(source, destination)
     try:
