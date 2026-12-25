@@ -8,6 +8,8 @@ from typehaus.resolve.exterior_door_bridge import (
     gap_landing_conflicts,
     slip_pad_bearing,
 )
+from typehaus.takeoff.cost_codes import cost_code
+from typehaus.takeoff.doors import door_installation_rows
 
 _IN = 0.0254
 
@@ -133,6 +135,17 @@ def test_foam_bed_nose_drips_onto_the_rim_slab(catlin_model_ro):
     assert report["drain_slab_nose_clear_in"] == pytest.approx(0.77, abs=0.02)
     assert report["drain_slab_drop_in"] > 3
     assert report["sheet_lap_under_pan_in"] == pytest.approx(2.0)
+    # The bed's open front face is coated, drawn and billed (``bed_face_coating_material_ref``).
+    coat, = (s for s in doorway.exterior_placement.sections if s.name == "foam-bed-face-coating")
+    assert coat.material_ref == "foundation-coating-acrylic-tinted" and coat.purchase == "site"
+    billed, = (r for r in door_installation_rows(catlin_model_ro)
+               if "foam-bed-face-coating" in r["description"])
+    assert cost_code("interior_trim", billed["item"], row=billed).trade == "paint"
+    assert billed["item"] == coat.material_ref and billed["length_ft"] * 12 == pytest.approx(
+        coat.span_m / _IN)
+    tread, = (s for s in doorway.exterior_placement.sections if s.name == "approach-tread")
+    nose = max(abs(x) for x, _ in tread.polygon_m)
+    assert max(abs(x) for x, _ in coat.polygon_m) == pytest.approx(nose)
     assert not any("names no outlet" in u for u in doorway.unknown)
 
 

@@ -110,9 +110,8 @@ def test_the_hydrant_stands_clear_of_everything_else_in_the_garage(catlin_model)
     needs is plan clearance in both axes: room to swing a hose onto the spout and to get a
     hand on the handle, from whatever else the corner is asked to hold.
 
-    12" is the number. The bench came back beside ST-G-SERVICE on 2026-10-30 and is now the
-    nearest placeable with the old 6-inch marker. The narrower product envelope makes
-    ED-G-LT3 the nearest peer; both remain over 24 inches clear.
+    12" is the number. The bench went one stud bay north when it cleared the stem wall, so
+    ED-G-LT1, the shop tube 8' up, is the nearest peer; both stay over 24 inches clear.
     """
     from shapely.geometry import Polygon
 
@@ -124,7 +123,7 @@ def test_the_hydrant_stands_clear_of_everything_else_in_the_garage(catlin_model)
     assert tight, "the garage resolves no other placeable to grade against"
     assert min(tight.values()) >= 12, sorted(tight.items(), key=lambda kv: kv[1])[:3]
     # Named so a future move reads as a decision (ED-G-LT3's tube became a lampholder, 2026-11-24).
-    assert min(tight, key=tight.get) == "FURN-G-WORKBENCH"
+    assert min(tight, key=tight.get) == "ED-G-LT1"
     assert tight["FURN-G-WORKBENCH"] >= 24.0
 
 

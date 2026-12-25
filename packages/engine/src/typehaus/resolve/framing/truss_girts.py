@@ -95,7 +95,10 @@ from typehaus.resolve.framing.girt_sill_course import end_seat_sill_course, sill
 from typehaus.resolve.framing.girt_support_spacing import (
     complete_support_stations,
     land_free_ends,
+    onto_wood,
+    rail_reader,
 )
+from typehaus.resolve.framing.posts import post_bands, posts_by_wall
 from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.framing.solver import band_axis
 from typehaus.resolve.framing.tables import DEFAULT_SPACING
@@ -240,6 +243,7 @@ class GirtFrame(BandFrame):
         self.continuations = continuations
         self.sill_course = None  # FramingSpec.sill_course, set by build()
         self.split_seams: tuple[SplitSeam | None, SplitSeam | None] = (None, None)
+        self.posts: tuple[tuple[float, float], ...] = ()  # posts in the stud line, by build()
 
         #: The stock every piece here is cut from: a girt, a jamb post, a head course and a
         #: block are the outer band's own board turned four ways.
@@ -350,6 +354,7 @@ class GirtFrame(BandFrame):
                     block_phase, continuations, run, girt.member)
         frame.sill_course = girt.sill_course
         frame.split_seams = split_seams
+        frame.posts = post_bands(posts_by_wall(plan).get(wall.tag, ()), wall.axis[0], direction)
         return frame
 
     # --- the field ---------------------------------------------------------------
@@ -364,15 +369,14 @@ class GirtFrame(BandFrame):
         TWO-tier wall they are paired by elevation — the two bands carry the same spec, so
         their courses are at the same elevations and in the same segments — and a pair whose
         halves disagree about how many segments they are in is reported rather than guessed
-        at, because that is a girt that stops somewhere its partner does not and the blocks
-        would be the last place to notice. A one-tier wall has nothing to pair and says so
-        by having one tier, not by a special case here.
+        at: that is a girt that stops somewhere its partner does not.
 
         The module is :meth:`_module`: every other stud on the one-tier wall, and on the
         two-tier one the stud module with the outer tier half a bay off it.
         """
         courses = {tier: _by_elevation(members, self.station_of)
                    for tier, members in field.items()}
+        behind = rail_reader(self.wall.members, self.station_of, self.stock_face, self.posts)
         out: list[FramedMember] = []
         findings: list[Finding] = []
         elevations = sorted({z for tier in self.tiers for z in courses.get(tier, {})})
@@ -389,6 +393,13 @@ class GirtFrame(BandFrame):
                                 for station in self._block_stations(seg_lo, seg_hi, tier,
                                                                     butts)
                                 if not self._in_void(station, segment.z0_m, voids)]
+                    if len(self.tiers) == 1:  # two tiers stand off the studs on purpose
+                        stations = onto_wood(
+                            stations, bay=self.spacing, limit=self.block_spacing + self.stock_face,
+                            face=self.stock_face, lap=self.stock_thickness / 2.0,
+                            verticals=verticals, z0=segment.z0_m, behind=behind,
+                            bounds=(seg_lo, seg_hi), in_void=lambda station,
+                            z0=segment.z0_m: self._in_void(station, z0, voids))
                     # A course end inside the band (a rake cut it) is free; band ends land
                     # on corner posts outside this wall's members, jambs on their posts.
                     free = (seg_lo > self.first + self.stock_thickness
@@ -466,19 +477,15 @@ class GirtFrame(BandFrame):
              bounds: tuple[float, float] | None = None) -> float:
         """``station`` moved onto the wall's actual vertical member there, if there is one.
 
-        The blocks lay out on the STUD module, and away from an opening that is exactly
-        where the studs are — the module station and the stud station are the same station
-        by construction. **Near an opening they part company**, and the design's central
-        claim goes with them if nothing does this. ``opening_exclusions`` drops the module
-        stud inside a rough opening's king/jack pack, and the cripples above the head and
-        below the sill are then laid out on the OPENING's own rhythm, not the wall's: on
-        W-M-S2 they stand at 26", 42" and 58" while the module is at 24", 40" and 56". A
-        3-1/2" block centred on the module there laps a 1-1/2" cripple by half an inch, and
-        its 5" screw — driven at the block's centre — misses the wood altogether.
+        The blocks lay out on the STUD module, and away from an opening that is where the
+        studs are. **Near an opening they part company**: ``opening_exclusions`` drops the
+        module stud inside a king/jack pack, and the cripples above the head and below the
+        sill keep the OPENING's own rhythm. On W-M-S2 they stand at 26", 42" and 58" while
+        the module is at 24", 40" and 56", so a 3-1/2" block on the module laps a cripple by
+        half an inch and its screw, driven at the block's centre, misses the wood.
 
         So a block whose module station does not already cover the nearest stick moves onto
-        it — **a small correction, never a relocation**. Three bounds keep it that way, and
-        each of them is a bug this would otherwise be:
+        it — **a small correction**; ``onto_wood`` takes the block that laps nothing. Bounds:
 
         * **at most one board's width** (3-1/2"). A block-2 is deliberately half a bay off
           the studs, so a reach of half a bay would pull every one of them back onto the
@@ -488,14 +495,12 @@ class GirtFrame(BandFrame):
           move onto and no reason to move; and the lowest course of a wall runs opposite the
           floor band, a foot below the nearest cripple;
         * **never into a rough opening.** A jack stands ON the RO edge, so snapping onto one
-          would put half a block across the glass — which is what the field course was held
-          3-1/2" clear of the opening to prevent in the first place;
+          would put half a block across the glass;
         * **never past the end of the course it carries.** ``bounds`` is that segment, and
           without it the end block of a short raked stub at an attic gable slid onto the
           corner post beyond it and stood half its width out in the air past the girt.
 
-        Returns ``station`` unchanged whenever the module is right, which is the field of
-        every wall and most of the wall beside every opening.
+        Returns ``station`` unchanged whenever the module is right.
         """
         if not verticals:
             return station
@@ -701,13 +706,9 @@ class GirtFrame(BandFrame):
                 # and under the sill on the cripples below the rough sill — ordinary wall,
                 # not the void: nothing here is inside the opening, only above and below it.
                 #
-                # Module stations ONLY — the mandatory end block ``_module_stations`` frames
-                # at each end of a run is dropped, and for the same reason the field course's
-                # is dropped where it butts a post (see ``_block_stations``): there is no
-                # stud 1-3/4" inside a rough opening's edge. What carries this course's ends
-                # is the two jamb posts it runs between, each of them blocked at this very
-                # elevation. A course too narrow to contain a module station is a 14" RO,
-                # spanning post to post inside the 16" the design is sized for anyway.
+                # Module stations ONLY: no end block, there is no stud 1-3/4" inside a rough
+                # opening's edge (see ``_block_stations``). The two jamb posts, each blocked
+                # at this elevation, carry the course's ends.
                 spacing, phase = self._module(tier)
                 half = self.stock_face / 2.0
                 span = (jambs[0] + half, jambs[1] - half)
@@ -728,12 +729,10 @@ def _sheathing_face(wall: ResolvedWall, across: Vec, band_in: float) -> float | 
     The block's back, and therefore its ply count, its depth and — with the girt's own
     outboard face — the buck's width. Read off the resolved stack rather than derived from
     the band above it: the depth between the sheathing and the girt is 4-1/2" of
-    foam-and-air, not 1-1/2" of wood, and a frame that assumed one ply would put the girt
-    inside the foam without saying so.
+    foam-and-air, not 1-1/2" of wood.
 
     ``band_in`` bounds the search to sheathing that is actually BEHIND the girt: an assembly
-    is free to carry a second sheet outboard of the furring, and a block measured back to
-    that one would be inside out.
+    is free to carry a second sheet outboard of the furring.
     """
     faces = [mean_offset(layer, across) + layer.thickness_m / 2.0
              for layer in wall.layers

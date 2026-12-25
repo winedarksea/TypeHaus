@@ -54,7 +54,8 @@ def quantity(row: dict) -> str:
     for key, unit in (("sheets_to_order", "sheets"), ("pieces", "pcs"),
                       ("coverage_sqft", "sq ft")):
         if number(row.get(key)):
-            return f"{number(row.get(key))} {unit}"
+            count = number(row.get(key))
+            return f"{count} {'sheet' if (count, unit) == ('1', 'sheets') else unit}"
     return ""
 
 

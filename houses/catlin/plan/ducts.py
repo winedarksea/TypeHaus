@@ -168,6 +168,10 @@ DUCT_STANDARD = [
                               vapour_retarder=True, material_ref="elastomeric-sheet",
                               product_ref="PROD-AIR-ELASTOMERIC-1IN",
                               source="Armacell AP Armaflex sheet datasheet (cdn.bakerdist.com/armacell_aps_en_ss.pdf): k 0.25, R-4.2 per inch; closed-cell, its own vapour retarder (notes/air_distribution_products.md s.9)"),
+            # Inside the section (`DuctRun.lining`): DU-S-HP-BED3-RET, notes/system1_return_path.md.
+            DuctInsulationRow(spec='1" fibrous glass duct liner (JM Linacoustic RC-IG), R-4.2',
+                              thickness=inch(1), r_value=4.2,
+                              source="Johns Manville LinacouSTIC RC-IG data sheet HVAC-485 (08/22/24), jm.com: 1 in. R-4.2, ASTM C1071 Type I, 6,000 fpm max"),
         ),
         citations=("IMC 2018 603 (Minn. R. 1346)", "IMC 2018 Table 603.4 (Minn. R. 1346.0050)",
                    "SMACNA HVAC DCS 1995"),

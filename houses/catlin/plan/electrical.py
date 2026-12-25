@@ -1013,8 +1013,9 @@ SECOND_EQUIPMENT = []
 # move less the 7/8" wall depth), W-G-W's 7/8".
 #
 # ** OWNER, 2026-10-30: SIMPLER AND CHEAPER. ** The bench, its heater and the 6-20R moved from
-# the north end of W-G-W to the south end, beside ST-G-SERVICE, 8'-10" of cable from the
-# feeder's stub-up at x 16'-0" instead of 20'+. Everything else sits on the south wall.
+# the north end of W-G-W to the south end, near ST-G-SERVICE and the feeder's stub-up at
+# x 16'-0" (one stud bay further north since the bench cleared the stem wall). Everything else
+# sits on the south wall.
 #
 # ** EVSE HARDWIRED. ** The Grizzl-E Smart's manual documents removing the 14-50P for a
 # hardwired install. With no receptacle, NEC 210.8(A)(2) and 625.54 do not reach it and the
@@ -1029,18 +1030,18 @@ SECOND_EQUIPMENT = []
 # ** ONE FEEDER, ONE SUBPANEL (owner, 2026-11-14). ** Every garage circuit, the EV's too, is
 # in ED-G-PANEL (plan/circuits_garage.py), fed by CKT-GAR-FEEDER up through the slab beside it.
 GARAGE_DEVICES = [
-    # Bench group, W-G-W, 48" AFF over the 34" bench, mid-bay either side of the heater.
+    # Bench group, W-G-W, 48" AFF over the 34" bench, 14" either side of the heater's centre.
     ElectricalDevice(uid="RKGTAV787W", tag="ED-G-RC-W", kind=DeviceKind.RECEPTACLE,
                      type_ref="ED-T-LEV-DUPLEX-20", circuit="CKT-RC-GARAGE",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(48)), room="RM-GARAGE",
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-G-W", face="left", distance_from_start=inch(166),
+                         wall_ref="W-G-W", face="left", distance_from_start=inch(142),
                          normal_gap=inch(0), rotation_offset=deg(-180)))),
     ElectricalDevice(uid="CEE008AAAA", tag="ED-G-RC-240", kind=DeviceKind.RECEPTACLE_240,
                      type_ref="ED-T-LEV-620", circuit="CKT-GAR-240",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(48)), room="RM-GARAGE",
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-G-W", face="left", distance_from_start=inch(204),
+                         wall_ref="W-G-W", face="left", distance_from_start=inch(170),
                          normal_gap=inch(0), rotation_offset=deg(-180)))),
     ElectricalDevice(uid="CEE009AAAA", tag="ED-G-EV-1450", kind=DeviceKind.JUNCTION_BOX,
                      type_ref="ED-T-EVSE-JB", circuit="CKT-EV-1450",
@@ -1073,7 +1074,7 @@ GARAGE_DEVICES = [
                      type_ref="ED-T-LEV-DUPLEX-20", circuit="CKT-GAR-HEAT", room="RM-GARAGE",
                      mount=Mount(kind=MountKind.WALL, elevation=inch(90)),
                      location=Location(attachment=WallAttachment(
-                         wall_ref="W-G-W", face="left", distance_from_start=inch(156),
+                         wall_ref="W-G-W", face="left", distance_from_start=inch(132),
                          normal_gap=inch(0), rotation_offset=deg(-180)))),
 ]
 
@@ -1088,7 +1089,7 @@ GARAGE_EQUIPMENT = [
               room="RM-GARAGE", type_ref="EQ-T-GARAGE-HEATER", circuit="CKT-GAR-HEAT",
               mount=Mount(kind=MountKind.WALL, elevation=ft(8)),
               location=Location(attachment=WallAttachment(
-                  wall_ref="W-G-W", face="left", distance_from_start=inch(180),
+                  wall_ref="W-G-W", face="left", distance_from_start=inch(156),
                   normal_gap=inch(0), rotation_offset=deg(-180)))),
 ]
 

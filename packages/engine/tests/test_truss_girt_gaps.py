@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 from dataclasses import replace
+from types import SimpleNamespace
 
 import pytest
 from _girt_shell_house import _at, girt_shell, girt_shell_plan
@@ -16,8 +17,11 @@ from test_truss_girt_geometry import (
     _tier,
 )
 
+from typehaus.checks.structural.girt_block_backing import girt_block_backing
+from typehaus.findings import Result
 from typehaus.model import RoughOpening, inch
 from typehaus.resolve import resolve
+from typehaus.resolve.framing.girt_jamb_backing import head_backing
 from typehaus.resolve.framing.openings import framed_around
 
 
@@ -99,8 +103,6 @@ def test_one_block_carries_each_course_at_a_seam_with_wall_start_studs(hole):
     assert len(field) > 2
 
 
-@pytest.mark.xfail(strict=True, reason="truss_girts snap(): a block over a door header lands "
-                   "between cripples and laps no wood")
 @pytest.mark.parametrize("offset_in", [28, 36, 52])
 def test_every_field_block_over_a_door_header_laps_wood(offset_in):
     model, _ = resolve(girt_shell_plan(seated_in=offset_in))
@@ -112,6 +114,77 @@ def test_every_field_block_over_a_door_header_laps_wood(offset_in):
     assert blocks
     assert not [b.child_key for b in blocks
                 if _lap(b, wall) <= 0 and not _on_a_horizontal(b, wall)]
+
+
+def _flat_door(**main):
+    plan = girt_shell_plan(seated_in=36, **main)
+    return plan.with_elements("main", tuple(
+        e.model_copy(update={"header_spec": "flat 2x6 nonbearing"}) if e.tag == "D-SEATED" else e
+        for e in plan.elements["main"]))
+
+
+def test_a_block_over_a_flat_header_gets_the_one_cripple_it_needs():
+    """R602.7.4 leaves the head open: only a girt block there asks for wood."""
+    wall = resolve(_flat_door())[0].wall("W-1b")
+    header = next(m for m in wall.members if m.category == "header")
+    lo, hi = _station(header, wall), _station(header, wall, 1)
+    over = [b for b in wall.members if b.category == "truss_block" and b.z0_m > header.z1_m
+            and lo < _station(b, wall) < hi and not _on_a_horizontal(b, wall)]
+    cripples = [m for m in wall.members if m.category == "cripple" and m.z0_m >= header.z1_m - 1e-9]
+    assert over and {round(_station(b, wall), 6) for b in over} == {
+        round(_station(m, wall), 6) for m in cripples}
+    assert len(cripples) == len({m.p0 for m in cripples})
+    plate = min(m.z0_m for m in wall.members if m.category == "plate" and m.z0_m > header.z1_m)
+    assert all((m.z0_m, m.z1_m) == (header.z1_m, plate) for m in cripples)
+
+
+def test_a_block_over_a_flat_header_in_a_gable_gets_a_cripple_up_to_the_raked_plate():
+    plan = girt_shell_plan()
+    plan = plan.with_elements("upper", tuple(
+        e.model_copy(update={"header_spec": "flat 2x6 nonbearing"}) if e.tag == "WIN-G" else e
+        for e in plan.elements["upper"]))
+    wall = resolve(plan)[0].wall("W-U-4a")
+    header = next(m for m in wall.members if m.category == "header")
+    plate = next(m for m in wall.members if m.child_key == "plate-raked-1")
+
+    def underside(member):
+        run = (_station(member, wall) - _station(plate, wall)) / plate.length_m
+        return plate.z0_m + run * (plate.z0_end_m - plate.z0_m)
+
+    lo, hi = _station(header, wall), _station(header, wall, 1)
+    over = {round(_station(b, wall), 6) for b in wall.members
+            if b.category == "truss_block" and b.child_key[8:11].isdigit()
+            and header.z1_m < b.z0_m and b.z1_m < underside(b) and lo < _station(b, wall) < hi}
+    cripples = [m for m in wall.members if m.child_key.startswith("cripple-girt-")]
+    assert over and over == {round(_station(m, wall), 6) for m in cripples}
+    assert all(m.z0_m == header.z1_m and m.z1_m == pytest.approx(underside(m))
+               for m in cripples)
+
+
+@pytest.mark.parametrize("sill_in, bare", [(88, ()), (86, ("40.0 in", "72.0 in"))])
+def test_a_block_over_a_flat_header_that_gets_no_cripple_is_a_finding(sill_in, bare):
+    """A sleeve over the door brings a board across the bay. At 88" that board backs the course
+    over it. At 86" the course passes above it, where nothing can carry a cripple."""
+    sleeve = _hole("RO-OVER", "W-1b", "N-P1", 49, width=5, height=7 if not bare else 5,
+                   sill=sill_in)
+    model, _ = resolve(_flat_door(extra=(sleeve,)))
+    assert not [m for m in model.wall("W-1b").members if m.child_key.startswith("cripple-girt-")]
+    finding, = girt_block_backing(SimpleNamespace(model=model))
+    assert finding.result is (Result.FAIL if bare else Result.PASS)
+    assert all(f"station {at}, 96.0 in up" in finding.message for at in bare)
+
+
+def test_a_cripple_does_not_cross_a_hole():
+    wall = resolve(_flat_door())[0].wall("W-1b")
+    pieces = [m for m in wall.members if m.category == "truss_block"]
+    frame = SimpleNamespace(
+        wall=replace(wall, members=tuple(m for m in wall.members if m.category != "cripple")),
+        direction=(1.0, 0.0), station_of=lambda m: _station(m, wall))
+    first, second = head_backing(frame, pieces, [], [])
+    at = _station(first, wall)
+    hole = (at - 0.05, at + 0.05, first.z0_m + 0.1, first.z0_m + 0.2)
+    left, = head_backing(frame, pieces, [], [hole])
+    assert left.p0 == second.p0
 
 
 @pytest.mark.parametrize("sill_in", [48, 30])

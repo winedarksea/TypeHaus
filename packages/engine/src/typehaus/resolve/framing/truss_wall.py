@@ -66,7 +66,7 @@ from typehaus.resolve.framing.furring import (
     framed_around,
     opening_margin,
 )
-from typehaus.resolve.framing.girt_jamb_backing import jamb_backing
+from typehaus.resolve.framing.girt_jamb_backing import head_backing, jamb_backing
 from typehaus.resolve.framing.girt_seams import SplitSeam, split_seams
 from typehaus.resolve.framing.solver import _structure_module_signature, continuation_roles
 from typehaus.resolve.framing.truss_common import (  # noqa: F401 - the package's public names
@@ -480,11 +480,8 @@ def frame_wall_girts(plan: PlanModel, wall: ResolvedWall, openings: list[Resolve
         return (), []
 
     # A band's members are its field courses AND, on a raked wall, the one nailer along the
-    # rake. They are separated here rather than inside the frame because the difference is
-    # not a property of the block pass: a field course has one elevation — and, on a two-band
-    # wall, pairs with its partner at that elevation — while a rake has an elevation per
-    # station. Read as a course, a rake would pair against whatever shares its ``p0``
-    # elevation.
+    # rake: a field course has one elevation (and on a two-band wall pairs with its partner
+    # there), a rake one per station.
     field: dict[str, list[FramedMember]] = {}
     rakes: dict[str, list[FramedMember]] = {}
     tiers = ((INNER, inner.name),) if inner is not None else ()
@@ -495,12 +492,8 @@ def frame_wall_girts(plan: PlanModel, wall: ResolvedWall, openings: list[Resolve
         field[tier] = [m for m in members_of if not m.child_key.startswith(rake)]
         rakes[tier] = [m for m in members_of if m.child_key.startswith(rake)]
     # A bored PENETRATION is invisible to this whole pass — not a void, not a butt, not a
-    # frame, not a buck (``furring.frames_the_cladding``). It is drilled through the cladding
-    # after the rainscreen stands, wherever its escutcheon lands, and if a block is behind it
-    # the plumber drills the block. Carrying it here instead framed a 3/8" buck and three
-    # 3-ply blocks around a 2 1/2" hole, reverted this wall's block module from every-other
-    # stud to every stud, and stretched a girt bay to 37". The girt field a wall resolves is
-    # therefore exactly what it was before the hole was modelled, which is the point.
+    # frame, not a buck. It is drilled through the cladding after the rainscreen stands, and
+    # if a block is behind it the plumber drills the block.
     # A BLIND recess (``RoughOpening.depth``) is the same case one layer further in: its
     # back is inboard of this band, so a firebox pocket takes studs out and nothing else.
     # ``openings`` itself is NOT filtered — the enumerate below keys every member's
@@ -514,9 +507,8 @@ def frame_wall_girts(plan: PlanModel, wall: ResolvedWall, openings: list[Resolve
               wall.base_ref_z_m + op.sill_m + op.height_m)
              for op in clad]
     # Where a field course stops against an opening's jamb post rather than in open wall —
-    # the post's outer face, which is the RO edge plus exactly the margin the field is held
-    # back by (``furring.opening_margin``). Read from the same function the courses were cut
-    # with, so the two cannot drift apart by a sixteenth and quietly reinstate the end block.
+    # the post's outer face: the RO edge plus the margin the field is held back by, read from
+    # the function the courses were cut with.
     margin = opening_margin(bands[1].framing)
     butts = tuple(x for op in clad
                   for x in (op.center_along_m - op.width_m / 2.0 - margin,
@@ -539,4 +531,5 @@ def frame_wall_girts(plan: PlanModel, wall: ResolvedWall, openings: list[Resolve
         members.extend(backing)  # and the next opening's blocks may bear on it
         verticals.extend((frame.station_of(m), m.z0_m, m.z1_m) for m in backing)
         members.extend(frame.buck(opening, index))
+    members.extend(head_backing(frame, members, verticals, voids))
     return tuple(members), findings

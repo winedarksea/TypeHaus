@@ -299,10 +299,10 @@ class DuctRun(Element):
     #: the solver is the same one.
     slope_in_per_ft: float | None = None
     material: str | None = None  # "galv" | "semi_rigid" | "flex" — takeoff grouping
-    # The duct insulation spec, billed by the foot, exactly as ``PipeRun.insulation`` is.
-    # ``None`` means bare, which for an outdoor-air duct through conditioned space is what
-    # sweats all winter.
+    # ``DuctStandard.insulations`` specs, billed by the foot: a wrap outside (None: bare) and a
+    # liner inside. The section stays the sheet metal's; a liner takes 2 x its thickness off it.
     insulation: str | None = None  # e.g. 'R-8 wrap, vapour-sealed'
+    lining: str | None = None
     # The airflow this run is *intended* to carry, for the duct schedule and the HVAC sheet.
     # Documentation, not a solved quantity: there is no airflow solver here, and inventing
     # one from the section would be exactly the kind of guess this model refuses to make.

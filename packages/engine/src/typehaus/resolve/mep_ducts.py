@@ -278,7 +278,7 @@ def resolve_duct_run(model: ResolvedModel, duct: DuctRun, storey,
         floor_ref=duct.floor_ref, crossings=crossings, conflicts=conflicts,
         depth_ok=depth_ok, design_cfm=duct.design_cfm, diameter_m=diameter_m,
         z_m=tuple(z), length_m=developed, material=duct.material,
-        insulation=duct.insulation, soffit_ref=duct.soffit_ref,
+        insulation=duct.insulation, lining=duct.lining, soffit_ref=duct.soffit_ref,
         adjustable_points=adjustable,
     ))
     return findings

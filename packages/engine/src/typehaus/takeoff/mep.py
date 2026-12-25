@@ -208,7 +208,7 @@ def duct_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
 
 
 def duct_insulation_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
-    """Lineal feet of duct insulation, by spec and section — the pipe rule, one trade over.
+    """Lineal feet of duct wrap and liner, by spec and section — the pipe rule, one trade over.
 
     An uninsulated outdoor-air duct through conditioned space sweats all winter, so the
     wrap on the ERV's intake and discharge is not a finish, it is the thing that keeps the
@@ -216,10 +216,8 @@ def duct_insulation_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
     follows the duct through its risers and there is nothing else it could be.
     """
     specs: dict[tuple[str, float, float, float], dict[str, object]] = {}
-    for duct in model.ducts:
-        if not duct.insulation:
-            continue
-        key = (duct.insulation,
+    for duct, spec in ((d, s) for d in model.ducts for s in (d.insulation, d.lining) if s):
+        key = (spec,
                round(duct.diameter_m / M_PER_IN, 2) if duct.diameter_m is not None else 0.0,
                round(duct.width_m / M_PER_IN, 2), round(duct.depth_m / M_PER_IN, 2))
         entry = specs.setdefault(key, {"length_m": 0.0, "count": 0, "tags": []})

@@ -1746,11 +1746,11 @@ class ResolvedDuct:
     # derives one z from its joist bay, its soffit or the storey datum, so a consumer never
     # has to re-derive it.
     z_m: tuple[float, ...] = ()
-    # Developed length — plan run plus every rise. The BOM bills this; the plan-only sum it
-    # replaced billed a four-storey riser as the zero length it projects to.
+    # Developed length, plan run plus every rise: what the BOM bills.
     length_m: float = 0.0
     material: str | None = None
     insulation: str | None = None
+    lining: str | None = None
     soffit_ref: str | None = None
     #: (x, y, z) of each turn ``DuctRun.adjustable_elbows`` makes with the adjustable elbow.
     adjustable_points: tuple[tuple[float, float, float], ...] = ()

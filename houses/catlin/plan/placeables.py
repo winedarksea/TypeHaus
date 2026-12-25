@@ -299,11 +299,11 @@ MAIN_PLACEABLES = [
     # Fitted to current RM-M-STUDY-CLOSET gypsum/wainscot faces. See notes/study_booth.md.
     # North has no walnut behind the upholstered back; retain 1/16 inch rear/end scribes.
     Furniture(uid="AZ3GY4JQFH", tag="FURN-M-STUDY-BENCH", type_ref="FT-STUDY-BENCH",
-              room="RM-M-STUDY-CLOSET", position=pt(inch(189.5), inch(256.277571)), rotation=deg(0)),
+              room="RM-M-STUDY-CLOSET", position=pt(inch(188.5), inch(256.277571)), rotation=deg(0)),
     Furniture(uid="90JCARB5PG", tag="FURN-M-STUDY-DESK", type_ref="FT-STUDY-DESK",
               room="RM-M-STUDY-CLOSET", position=pt(inch(179.5625), inch(228.0625)), rotation=deg(180)),
     Furniture(uid="SBR4CFX5EH", tag="FURN-M-STUDY-DESK-LEAF", type_ref="FT-STUDY-DESK-LEAF",
-              room="RM-M-STUDY-CLOSET", position=pt(inch(204), inch(228.0625)), rotation=deg(180)),
+              room="RM-M-STUDY-CLOSET", position=pt(inch(203), inch(228.0625)), rotation=deg(180)),
     Furniture(uid="SBF00TREST", tag="FURN-M-STUDY-FOOTREST", type_ref="FT-STUDY-FOOTREST",
               room="RM-M-STUDY-CLOSET", position=pt(inch(180), inch(232.5)), rotation=deg(180)),
 
@@ -494,10 +494,11 @@ MAIN_PLACEABLES = [
 ]
 GARAGE_PLACEABLES = [
     # The 60"-wide work surface runs along the west wall directly below the infrared
-    # heater lamp. Rotation 90° turns the 30" depth into the wall-to-room dimension. Moved to
-    # the stair end 2026-10-30 (centre y 52'-2 5/8", 2'-2" north of the stair foot).
+    # heater lamp. Rotation 90° turns the 30" depth into the wall-to-room dimension. Its back is
+    # 1/8" off W-GF-W's stem face, west of the door's opening; centre y 54'-2 5/8", one stud bay
+    # north of its 2026-10-30 place so the hydrant keeps its 24".
     Furniture(uid="CGF601AAAA", tag="FURN-G-WORKBENCH", type_ref="FURN-G-WORKBENCH",
-              room="RM-GARAGE", position=pt(m(2.449983), m(15.91628)), rotation=deg(90)),
+              room="RM-GARAGE", position=pt(inch(98.75), m(16.52588)), rotation=deg(90)),
     # City carts in the NE corner, east of D-G-OVERHEAD's jamb (x 26'-2"): backs on W-GF-E's
     # face, handles west, so each rolls straight out the door.
     Furniture(uid="ENQ35VXAD1", tag="FURN-G-CART-TRASH", type_ref="FURN-G-CART-64", room="RM-GARAGE",

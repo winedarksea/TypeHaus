@@ -200,9 +200,11 @@ only above -40" as if buried. Now (`Wall.skin_overrun`, engine):
   curbs, Grade P traffic seal over rod, between the caps. **33.0 LF, ESTIMATE $396-825** at the
   movement-joint rate (`prices.toml` `sealant_joint`); it may overlap the envelope sealant
   allowance.
-- **Still open (owner).** (1) D-B-SUNKEN's 60 psi XPS tread bed stands proud of the coated curb
-  with its front face open; it wants the curb's Tuff II coat (or a Trex fascia) over that
-  face, and the door installation has no field for either. (2) TB-SG-W1/E1 (the footing-level
+- **Tread bed face (owner, 2026-12-25).** D-B-SUNKEN's 60 psi XPS tread bed stands proud of the
+  coated curb; its open front face (3/4" x 61 13/16") takes the curb's Tuff II coat over mesh,
+  1/8", held behind the tread's drip nose (the bed course is cut back 1/8"), drawn and billed from `bed_face_coating_material_ref`
+  (`plan/french_door_installations.py`), 5.15 LF.
+- **Still open (owner).** TB-SG-W1/E1 (the footing-level
   boards, y -6 to -4) top out flush with the rim slab, which runs over 1 1/4" of them at x 114
   to 150 and 282 to 318: the model has slab and board in one volume (it draws as a pink sliver
   at each corner). Either the board stops under the slab there (its bearing area feeds the
