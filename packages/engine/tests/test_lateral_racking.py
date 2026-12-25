@@ -130,6 +130,23 @@ def test_a_rated_connector_reports_a_critical_force_coefficient():
     assert "C_f" in findings[0].message
 
 
+def test_two_braced_decks_are_two_structures():
+    """Each is pushed on its own fascia by its own braces, and says which it is."""
+    east = pt(ft(68), ft(-2.5))
+    other = [
+        _brace(tag="KB-T-2").model_copy(update={
+            "position": east, "connects": ("PT-T-2", "BM-T-2")}),
+        _post().model_copy(update={"tag": "PT-T-2", "position": east}),
+        _fascia().model_copy(update={"tag": "TR-T-FASCIA-2", "depth": inch(18), "path": tuple(
+            pt(p.x + ft(60), p.y) for p in _fascia().path)})]
+    alone = _of(lateral_racking(_ctx([_brace(), _post(), _fascia()])), "KB-T-1")
+    findings = lateral_racking(_ctx([_brace(), _post(), _fascia(), *other]))
+    assert [f.message for f in _of(findings, "KB-T-1")] == [f.message for f in alone]
+    (second,) = _of(findings, "KB-T-2")
+    assert "wind on the frame at PT-T-2" in second.message
+    assert "TR-T-FASCIA-2" in second.message and "by 1 brace(s)" in second.message
+
+
 def test_an_authored_engineering_spec_is_the_one_thing_that_passes():
     """Verbatim ``FoundationWall.engineering_spec``'s contract, and the only route to PASS."""
     spec = "Lateral design by J. Doe PE, MN #12345, sheet S2.1, 2026-09-15"

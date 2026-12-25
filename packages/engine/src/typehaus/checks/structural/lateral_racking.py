@@ -53,6 +53,7 @@ import math
 
 from typehaus.checks._authoring import engineered, passed, structural_advisory
 from typehaus.checks.registry import CheckContext, Tier, check
+from typehaus.checks.structural.braced_structures import BracedStructure, braced_structures
 from typehaus.engineering.balcony_wind import (
     Demand,
     ground_below_ft,
@@ -150,8 +151,18 @@ def lateral_racking(ctx: CheckContext) -> list[Finding]:
             tags, Result.UNKNOWN,
             "author Site.design_wind_speed_mph, wind_exposure and risk_category")]
 
-    ground_ft = ground_below_ft(ctx.plan)
     posts = {e.tag: e for e in ctx.plan.all_elements() if isinstance(e, Post)}
+    out: list[Finding] = [*moment_findings]
+    for structure in braced_structures(ctx.plan):
+        out.extend(_grade_structure(ctx, structure, posts, basis))
+    return out
+
+
+def _grade_structure(ctx: CheckContext, structure: BracedStructure, posts,
+                     basis) -> list[Finding]:
+    """One braced structure on its own fascia, guard, height and braces."""
+    braces = structure.braces
+    ground_ft = ground_below_ft(ctx.plan)
     fascia = nearest(ctx.plan, braces, Fascia)
     guard = nearest(ctx.plan, braces, Railing)
     # h is the height to the top of the whole appurtenance (§29.3 evaluates q at h). The
@@ -163,7 +174,7 @@ def lateral_racking(ctx: CheckContext) -> list[Finding]:
     height_ft = top_ft - ground_ft
     q_h = velocity_pressure_psf(basis, height_ft)
 
-    out: list[Finding] = [*moment_findings]
+    out: list[Finding] = []
     for axis in ("x", "y"):
         here = tuple(b for b in braces if b.axis == axis)
         if not here:
@@ -173,19 +184,19 @@ def lateral_racking(ctx: CheckContext) -> list[Finding]:
         demand = Demand(axis=axis, q_h_psf=q_h, height_ft=height_ft,
                         bands=solid_bands(ctx.plan, axis, member_tags, fascia),
                         members=here)
-        out.extend(_grade_direction(demand, posts, basis))
+        out.extend(_grade_direction(demand, structure.name, posts, basis))
 
-    out.extend(_grade_unbraced_posts(ctx, braces, posts))
+    out.extend(_grade_unbraced_posts(structure, posts))
     return out
 
 
-def _grade_direction(demand: Demand, posts, basis) -> list[Finding]:
+def _grade_direction(demand: Demand, name: str, posts, basis) -> list[Finding]:
     """Demand-to-capacity for every brace resisting wind along one axis."""
     axis_name = "E-W" if demand.axis == "x" else "N-S"
     tags = tuple(sorted(b.tag for b in demand.members))
     if demand.area_sf <= 0:
         return [structural_advisory(
-            _CID, f"{axis_name} bracing: no solid projected area could be derived from the "
+            _CID, f"{name}, {axis_name} bracing: no solid projected area could be derived from the "
                   f"modelled fascia and rail/beam bands, so no wind demand is computable",
             tags, Result.UNKNOWN,
             "check that the deck's Fascia and the members the braces connect to resolve")]
@@ -194,11 +205,12 @@ def _grade_direction(demand: Demand, posts, basis) -> list[Finding]:
                           f"= {b.area_sf:.1f} sf ({b.source})" for b in demand.bands)
     out: list[Finding] = []
     for brace in sorted(demand.members, key=lambda b: b.tag):
-        out.append(_grade_brace(brace, demand, axis_name, band_text, posts, basis))
+        out.append(_grade_brace(brace, demand, f"{axis_name} wind on {name}", band_text, posts,
+                                basis))
     return out
 
 
-def _grade_brace(brace: KneeBrace, demand: Demand, axis_name: str, band_text: str,
+def _grade_brace(brace: KneeBrace, demand: Demand, wind: str, band_text: str,
                  posts, basis) -> Finding:
     """One brace: shear share -> axial force -> connector allowable -> critical C_f."""
     tags = (brace.tag, *brace.connects)
@@ -232,7 +244,7 @@ def _grade_brace(brace: KneeBrace, demand: Demand, axis_name: str, band_text: st
     capacity = allowable.lateral_f1_lb if allowable is not None else None
     species = allowable.species if allowable is not None else None
 
-    common = (f"{axis_name} wind on the balcony: q_h {demand.q_h_psf:.1f} psf at "
+    common = (f"{wind}: q_h {demand.q_h_psf:.1f} psf at "
               f"{demand.height_ft:.1f}' above the ground beneath ({basis.describe()}, "
               f"K_zt 1.0, G {GUST_EFFECT_RIGID}); solid area {demand.area_sf:.1f} sf "
               f"[{band_text}]; ASCE 7-16 §29.3 F = q_h G C_f A_s at 0.6 W (§2.4.1), shared "
@@ -628,7 +640,7 @@ def _deck_bearing_posts(ctx: CheckContext, deck) -> set[str]:
     return out
 
 
-def _grade_unbraced_posts(ctx: CheckContext, braces, posts) -> list[Finding]:
+def _grade_unbraced_posts(structure: BracedStructure, posts) -> list[Finding]:
     """The posts carrying no brace at all — a real question, not a formality.
 
     ``plans/TODO.md`` has carried "do not author bracing here" for the two centre pillars
@@ -637,7 +649,7 @@ def _grade_unbraced_posts(ctx: CheckContext, braces, posts) -> list[Finding]:
     says they take no share in this calculation's distribution, and leaves the decision where
     the TODO leaves it — with the consultant, not with the model.
     """
-    braced = {t for brace in braces for t in brace.connects}
+    braced = {t for brace in structure.braces for t in brace.connects}
     # The shortest braced post sets the bar. Below roughly half of it a "post" is not a
     # storey column at all — catlin's eight ``PT-SG-HP*`` are 18"-tall aluminium stand legs
     # under the two heat pumps, standing on their own pad beside the porch and answering to
@@ -647,29 +659,17 @@ def _grade_unbraced_posts(ctx: CheckContext, braces, posts) -> list[Finding]:
                       if t in posts and getattr(posts[t], "height", None) is not None]
     floor = 0.5 * min(braced_heights) if braced_heights else 0.0
     lonely = sorted(tag for tag, post in posts.items()
-                    if tag not in braced and _shares_a_bearing(post, braces)
+                    if tag not in braced and tag in structure.tags
                     and getattr(post, "height", None) is not None
                     and _ft(post.height) >= floor)
     if not lonely:
         return []
     return [structural_advisory(
         _CID,
-        f"{len(lonely)} post(s) in the braced structure carry no knee brace "
+        f"{len(lonely)} post(s) of {structure.name} carry no knee brace "
         f"({', '.join(lonely)}): they are leaning columns, and every pound of shear "
         f"distributed above was given to the braced bays on the assumption that the deck "
         f"and the continuous brace rails collect it and deliver it there. That assumption "
         f"is a diaphragm claim this model does not check",
         tuple(lonely), Result.UNKNOWN,
         "have the lateral consultant confirm the collector path, or brace these posts too")]
-
-
-def _shares_a_bearing(post, braces) -> bool:
-    """Is this post part of the same braced structure as the braces? Same plan neighbourhood."""
-    if not braces:
-        return False
-    xs = [b.position.xy_m[0] for b in braces]
-    ys = [b.position.xy_m[1] for b in braces]
-    px, py = post.position.xy_m
-    pad = 2.0  # metres of slack around the braced footprint
-    return (min(xs) - pad <= px <= max(xs) + pad
-            and min(ys) - pad <= py <= max(ys) + pad)
