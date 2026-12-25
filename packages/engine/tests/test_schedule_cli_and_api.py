@@ -235,3 +235,11 @@ def test_set_task_still_works_beside_set_visit(client, house: Path) -> None:
     assert '[entries."task/earth/building"]' in text
     assert '[visits."task/concrete/building/footings"]' in text
 pytestmark = pytest.mark.slow
+
+
+def test_an_unknown_jurisdiction_is_a_refused_request_not_a_crash(tmp_path) -> None:
+    from typehaus.server.schedule_api import ScheduleRequestError, build_schedule_payload
+
+    (tmp_path / "preferences.toml").write_text('[project]\njurisdiction = "nowhere-1900"\n')
+    with pytest.raises(ScheduleRequestError, match="unknown jurisdiction profile"):
+        build_schedule_payload(None, tmp_path, [])
