@@ -76,11 +76,11 @@ def _takeoff(house: Path | None, as_json: bool, summary: bool, csv: Path | None,
     import json
     from collections import Counter
 
-    from typehaus.cli.prices import estimate_costs, load_prices
+    from typehaus.cli.priced import priced_estimate
+    from typehaus.cli.prices import load_prices
     from typehaus.preferences import load_preferences
     from typehaus.takeoff import bill_of_materials
     from typehaus.takeoff.labels import LabelIndex
-    from typehaus.takeoff.product_labels import product_labels
     from typehaus.takeoff.runs import run_schedule
     from typehaus.takeoff.solid_sections import exported
     from typehaus.takeoff.tasks import level_index
@@ -116,14 +116,12 @@ def _takeoff(house: Path | None, as_json: bool, summary: bool, csv: Path | None,
         # $/sf needs a denominator, and the only honest ones are the space summary's:
         # conditioned area is what the energy code grades, gross is what a builder means
         # by "$/sf". Both come from the model, neither from a constant.
-        from typehaus.takeoff.space_summary import build_space_summary, estimate_areas
+        from typehaus.takeoff.space_summary import build_space_summary
 
         space_summary = build_space_summary(model)["overall"]
-        areas = estimate_areas(model)
-        payload["cost_estimate"] = estimate_costs(bom, prices, areas,
-                                                  product_labels(model.plan),
-                                                  LabelIndex.from_plan(model.plan),
-                                                  level_of=level_index(model))
+        payload["cost_estimate"] = priced_estimate(bom, model, prices,
+                                                   labels=LabelIndex.from_plan(model.plan),
+                                                   level_of=level_index(model))
         payload["space_summary"] = space_summary
     if csv is not None:
         if prices is None:

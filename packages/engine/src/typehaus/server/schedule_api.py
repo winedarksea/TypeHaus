@@ -45,13 +45,12 @@ def _board(model: Any, house_dir: Path, findings: list[Any],
     the dependency rules would then call dangling.
     """
 
-    from typehaus.cli.prices import estimate_costs, load_prices
+    from typehaus.cli.priced import priced_estimate
+    from typehaus.cli.prices import load_prices
     from typehaus.preferences import load_preferences, resolve_profile
     from typehaus.schedule.readiness import make_ready
     from typehaus.takeoff.bom import bill_of_materials
     from typehaus.takeoff.costs import load_costs
-    from typehaus.takeoff.product_labels import product_labels
-    from typehaus.takeoff.space_summary import estimate_areas
     from typehaus.takeoff.task_state import load_tasks
     from typehaus.takeoff.tasks import build_work_items
 
@@ -66,9 +65,7 @@ def _board(model: Any, house_dir: Path, findings: list[Any],
         raise ScheduleRequestError(str(exc)) from exc
     profile = resolve_profile(preferences)
     bom = bill_of_materials(model)
-    estimate = (estimate_costs(bom, prices, estimate_areas(model),
-                               product_labels(model.plan))
-                if prices is not None else None)
+    estimate = priced_estimate(bom, model, prices)
     items = build_work_items(model, bom, estimate, costs)
     board = make_ready(model, items, tasks, inspections, profile, list(findings), costs,
                        set_aside=set_aside)
