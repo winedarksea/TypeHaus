@@ -28,16 +28,12 @@ contents would be a worse lie than not carrying one.
 
 from __future__ import annotations
 
+import tomllib
 from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 from typing import Any
-
-try:  # tomllib is stdlib on 3.11+, the engine's floor
-    import tomllib
-except ModuleNotFoundError:  # pragma: no cover - exercised on <3.11 only
-    import tomli as tomllib  # type: ignore[no-redef,import-not-found]
 
 from typehaus.engineering.fingerprint import Freshness, fingerprint, pinnable
 from typehaus.engineering.item import EngineeringRecord
