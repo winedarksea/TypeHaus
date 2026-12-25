@@ -447,7 +447,7 @@ INT_2X6_BRG_HALF_DFL = Assembly(
 # Author one here and every stud interpenetrates its generated twin —
 # `structural.member_interference` said so, twelve times, on the first build.
 #
-# The board-and-stud core stays locked to `_WELL_PARTITION_THICKNESS_M`; the finish
+# The board-and-stud core stays locked to `StairFramingStandard` (2x4, 1/2" faces); the finish
 # adds the standard 0.01 in. latex film per face:
 # INT_2X4_PARTITION is 4 3/4" on its 5/8" leaves and would push 1/8" into each inner
 # stringer. 1/2" gwb is already precedented in the library.

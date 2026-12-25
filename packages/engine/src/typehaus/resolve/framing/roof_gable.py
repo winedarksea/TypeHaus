@@ -20,6 +20,7 @@ import math
 from dataclasses import dataclass
 
 from typehaus.model.assembly import FramingSpec
+from typehaus.model.framing_standards import DEFAULT_ROOF_FRAMING, RoofFramingStandard
 from typehaus.model.spatial import Roof
 from typehaus.quantities import inch
 from typehaus.resolve.framing.profiles import (
@@ -39,12 +40,6 @@ from typehaus.resolve.model import (
 from typehaus.resolve.roof_bearing import resolved_bearings
 from typehaus.resolve.roof_geometry import bearing_outside_face
 
-# 2x4 outlookers on edge at 24" o.c. carry the rake overhang; the gable truss drops by
-# their depth so they pass over it and the deck stays planar.
-OUTLOOKER_PROFILE = "2x4"
-OUTLOOKER_SPACING = inch(24)
-# Outlookers bear on the first interior truss, so the back-span is one truss bay.
-BARGE_RAFTER_PROFILE = "2x6"
 # ** BELOW THIS A RAKE IS BUILT CLOSE, NOT LADDERED, AND 1/2" WAS THE WRONG LINE. **
 # A gable end at or under this projection is flush (#29) — no outlookers, no barge rafter and
 # no drop. The bound is not "zero": it is the point where the roof deck stops being able to
@@ -79,6 +74,10 @@ _TOL_M = 1e-6
 #: drop trusses here emit. Consumers that used to name ``top_chord``/``bottom_chord``/
 #: ``truss_web``/``truss_heel`` name this instead.
 ROOF_TRUSS_CATEGORY = "roof_truss"
+
+
+def roof_framing_stock(plan) -> RoofFramingStandard:
+    return plan.standard(RoofFramingStandard) or DEFAULT_ROOF_FRAMING
 
 
 @dataclass(frozen=True)
@@ -120,6 +119,9 @@ class TrussLayout:
     #: ``Roof.gable_ends``. A False end takes a field truss, and if its station is off the
     #: spacing module it takes no truss at all — see ``build_truss_layout``.
     gable_ends: tuple[bool, bool] = (True, True)
+    #: The rake ladder's stock. The gable truss drops by the outlookers' depth so they pass
+    #: over it; they bear on the first interior truss, so the back-span is one truss bay.
+    stock: RoofFramingStandard = DEFAULT_ROOF_FRAMING
 
     @property
     def span_mid(self) -> float:
@@ -250,7 +252,7 @@ def build_truss_layout(
         chord_depth_m=truss_chord_depth_m(spec),
         heel_m=truss_heel_height_m(spec, element.pitch),
         positions=tuple(positions),
-        gable_ends=gable_ends,
+        gable_ends=gable_ends, stock=roof_framing_stock(model.plan),
     )
 
 
@@ -312,7 +314,8 @@ def gable_end_members(layout: TrussLayout, index: int, key: str) -> tuple[Framed
     outward = -1.0 if index == 0 else 1.0
     rake_edge = layout.rake_lo if index == 0 else layout.rake_hi
     overhang = abs(rake_edge - station)
-    drop = cross_section(OUTLOOKER_PROFILE).depth_m if overhang > _FLUSH_RAKE_TOLERANCE_M else 0.0
+    drop = (cross_section(layout.stock.outlooker_member).depth_m
+            if overhang > _FLUSH_RAKE_TOLERANCE_M else 0.0)
     # Truss stations come from the bearing walls' axes, which lie on the sheathing plane.
     # An interior truss straddles its station, but the gable truss's *outboard face* is that
     # plane — it is what the gable sheathing lands on — so it sits half a chord inboard.
@@ -340,20 +343,21 @@ def _outlookers(
     """
     back_span = abs(layout.positions[1] - layout.positions[0]) if len(layout.positions) > 1 else 0.0
     inboard = pos - outward * back_span
-    spacing = OUTLOOKER_SPACING.meters
+    spacing = layout.stock.outlooker_spacing.meters
     count = int((layout.foot_hi - layout.foot_lo) / spacing)
     spans = [layout.foot_lo + step * spacing for step in range(count + 1)]
     if spans[-1] < layout.foot_hi - 1e-9:
         spans.append(layout.foot_hi)
     # The end outlookers sit inside the eave line, their outer faces on it.
-    half = cross_section(OUTLOOKER_PROFILE).width_m / 2.0
+    half = cross_section(layout.stock.outlooker_member).width_m / 2.0
     spans[0] += half
     spans[-1] -= half
     members: list[FramedMember] = []
     for step, span in enumerate(spans):
         top = layout.plane_z(span)
         members.append(FramedMember(
-            layout.roof_uid, f"{key}-outlooker-{step:03d}", "outlooker", OUTLOOKER_PROFILE,
+            layout.roof_uid, f"{key}-outlooker-{step:03d}", "outlooker",
+            layout.stock.outlooker_member,
             layout.plan_pt(inboard, span), layout.plan_pt(rake_edge, span),
             top - drop, top, abs(rake_edge - inboard),
             connection="rake:outlooker-over-drop-truss",
@@ -368,13 +372,14 @@ def _barge_rafters(
 
     Its outer face is the deck edge, so it stays under the deck and behind the fascia wrap.
     """
-    section = cross_section(BARGE_RAFTER_PROFILE)
+    profile = layout.stock.barge_member
+    section = cross_section(profile)
     depth = section.depth_m
     rake_edge -= outward * section.width_m / 2.0
     apex = layout.plan_pt(rake_edge, layout.span_mid)
     rise = layout.ridge_z_m - layout.eave_z_m
     return tuple(FramedMember(
-        layout.roof_uid, f"{key}-barge-{side}", "barge_rafter", BARGE_RAFTER_PROFILE,
+        layout.roof_uid, f"{key}-barge-{side}", "barge_rafter", profile,
         layout.plan_pt(rake_edge, foot), apex,
         layout.eave_z_m - depth, layout.eave_z_m, math.hypot(layout.span_mid - foot, rise),
         z0_end_m=layout.ridge_z_m - depth, z1_end_m=layout.ridge_z_m,

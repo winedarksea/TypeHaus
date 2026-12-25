@@ -16,6 +16,7 @@ import math
 from dataclasses import replace
 from functools import lru_cache
 
+from typehaus.findings import Finding
 from typehaus.resolve.cladding_trim.corner_closures import clear_of_closures, corner_closures
 from typehaus.resolve.geometry_ir import GMesh
 from typehaus.resolve.geometry_members import member_box
@@ -39,6 +40,7 @@ from typehaus.resolve.metal_skin_profiles import (  # noqa: F401 — compatibili
     MetalSkinProfile,
     _inset_section,
     _section_ribbon_faces,
+    depth_mismatch,
 )
 from typehaus.resolve.panel_support import panel_support_clearance_m
 from typehaus.resolve.roof_geometry import roof_plane_z, roof_slope_coordinate
@@ -287,8 +289,11 @@ def _fold(footprints, height_regions, holes, section, sheet_thickness_m, pitch_m
     return mesh_from_faces(pieces, world, ux * ny - uy * nx < 0)
 
 
-def resolve_profiled_metal_surfaces(model) -> None:
-    """Attach declared panel-profile meshes after openings, bands and roof closures resolve."""
+def resolve_profiled_metal_surfaces(model) -> list[Finding]:
+    """Attach declared panel-profile meshes after openings, bands and roof closures resolve.
+
+    A layer whose thickness is not its panel's depth keeps its flat solid (``depth_mismatch``)."""
+    findings: list[Finding] = []
     finishes = {material.tag: material.finish for material in model.plan.library.materials}
     from typehaus.resolve.panel_flats import layout_datums
 
@@ -303,31 +308,33 @@ def resolve_profiled_metal_surfaces(model) -> None:
         return PANEL_PROFILES.get(finishes.get(ref))
 
     def joint_segments(wall, layer, profile, z0, z1):
-        """(bottom, top) panel runs: the lower stops 1" under a band, the upper hangs 1/4" over.
+        """(bottom, top) panel runs, broken at each joint the material's kit details.
 
         The bottom is raised onto the base strip over a screened base."""
-        from typehaus.quantities import M_PER_IN
+        from typehaus.resolve.cladding_trim.band_joint import band_joint
         from typehaus.resolve.rainscreen_closures import panel_bottom_z
-        from typehaus.resolve.rainscreen_strips import BAND_PANEL_GAP_IN, BAND_UPPER_GAP_IN
 
-        layer_name = layer.name
         z0 = max(z0, panel_bottom_z(model, wall, layer))
         assembly = model.plan.library.resolve_assembly(wall.assembly) if wall.assembly else None
-        authored = next((layer for layer in assembly.layers if layer.name == layer_name), None) \
+        authored = next((ly for ly in assembly.layers if ly.name == layer.name), None) \
             if assembly else None
-        joints = (authored.panel_joint_elevations if authored is not None
-                  and profile.key == "board-and-batten" else ())
+        detail = band_joint(model.plan, layer.material_ref)
+        joints = authored.panel_joint_elevations if authored is not None and detail else ()
         segments, bottom = [], z0
         for joint in sorted({j.meters for j in joints if z0 < j.meters < z1}):
-            segments.append((bottom, joint - BAND_PANEL_GAP_IN * M_PER_IN))
-            bottom = joint + BAND_UPPER_GAP_IN * M_PER_IN
+            segments.append((bottom, detail.panel_top(joint)))
+            bottom = joint + detail.gap_above_m
         return [*segments, (bottom, z1)]
 
     for i, wall in enumerate(model.walls):
         layers = []
         for layer in wall.layers:
             profile = profile_for(layer.material_ref)
-            if profile is not None and not layer.is_cavity:
+            wrong = (depth_mismatch(wall.tag, layer.name, layer.thickness_m, profile)
+                     if profile is not None and not layer.is_cavity else None)
+            if wrong is not None:
+                findings.append(wrong)
+            elif profile is not None and not layer.is_cavity:
                 z0, z1 = layer.band(wall)
                 clearance = panel_support_clearance_m(model, wall, layer)
                 support_clearances[wall.uid, layer.material_ref] = clearance
@@ -352,7 +359,9 @@ def resolve_profiled_metal_surfaces(model) -> None:
         member, roof = ext.member, roofs[ext.roof_tag]
         wall = walls.get(ext.wall_uid)
         profile = profile_for(member.material)
-        if wall and ext.function == "cladding" and profile is not None:
+        # No clearance means the wall's own layer is drawn flat, and so is its skin above.
+        if (wall and ext.function == "cladding" and profile is not None
+                and (wall.uid, member.material) in support_clearances):
             box = member_box(member)
             if box is None:
                 raise ValueError(f"{member.child_key}: invalid cladding closure")
@@ -387,6 +396,7 @@ def resolve_profiled_metal_surfaces(model) -> None:
             ) for bottom, top in segments])
             model.wall_skin_extensions[i] = replace(
                 ext, member=replace(member, surface_mesh=mesh))
+    return findings
 
 
 def _deck_cut_at(model, roof, member) -> tuple:

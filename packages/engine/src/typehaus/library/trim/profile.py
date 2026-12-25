@@ -17,11 +17,24 @@ class TrimProfile:
     hem_notch_in: float = 0.0
     #: A ``SUPPLIES`` part billed by the LF of this profile (a panel closure, a lineal's starter).
     closure: str | None = None
+    #: The ``SUPPLIES`` part that beds ``closure``, by the same LF.
+    closure_bed: str | None = None
+    #: The opening side it trims (``head``, ``jamb``, ``sill``, ``door_head``): sealed along
+    #: its run. A jamb or sill with no ``section_in`` is braked to the opening's reveal.
+    opening_part: str | None = None
+    #: The wall panel ends on it, closed by the panel's own ``TrimCondition.PANEL_END`` part.
+    ends_panel: bool = False
+    #: Straight cuts that combine from stock; others are one stick per piece.
+    pooled: bool = False
     #: Face width in the wall plane where it is wider than the first outboard leg (a lineal);
     #: a head run reaches this far past each jamb.
     face_in: float | None = None
     #: A ``SUPPLIES`` part held in the channel where this profile runs under a sill.
     sill_insert: str | None = None
+    #: A horizontal joint's trim: how far the lower panel stops under the seat (the cavity's
+    #: outlet slot) and the upper panel hangs over it. None where the maker's detail is unread.
+    panel_gap_below_in: float | None = None
+    panel_gap_above_in: float | None = None
     fastener_role: str = "trim_stitch_screw"
     fastener_spacing_in: float = 12.0
     fastener_rows: int = 1
@@ -32,6 +45,16 @@ class TrimProfile:
     source: str = ""
     custom: bool = False
     maker: str = "Metal Sales"
+
+
+@dataclass(frozen=True)
+class RibClosure:
+    """A ``SUPPLIES`` closure cut to the panel's ribs at a wall top."""
+
+    #: Between the ribs on the weather face; else in the rib voids behind the sheet.
+    outside: bool = False
+    #: The ``SUPPLIES`` part that beds it, by the same LF.
+    bed: str | None = None
 
 
 def pvdf(number: str, length: float = 122.0) -> tuple[tuple[int, str, float, str], ...]:

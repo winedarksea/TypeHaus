@@ -3,6 +3,7 @@
 import math
 from dataclasses import dataclass
 
+from typehaus.findings import Finding, defect
 from typehaus.resolve.surface_clipping import CLIP_TOLERANCE_M
 
 
@@ -142,6 +143,19 @@ PROFILE_DEPTH_LABELS = {
     "ribbed-panel": "1-1/4 inch",
     "corrugated": "7/8 inch",
 }
+
+
+def depth_mismatch(owner: str, layer_name: str, thickness_m: float,
+                   profile: MetalSkinProfile) -> Finding | None:
+    """A layer that is not as thick as its panel is deep: it is drawn flat, and says so."""
+    if abs(thickness_m - profile.depth_m) <= PROFILE_DEPTH_TOLERANCE_M:
+        return None
+    deep = PROFILE_DEPTH_LABELS.get(profile.key, f"{profile.depth_m:.6f} m")
+    return defect(
+        "integrity.panel_profile_depth",
+        f"{owner} layer {layer_name} is {thickness_m / INCH_M:.3g} inch thick, and its "
+        f"{profile.key} panel is {deep} deep: the panel is drawn flat, with no ribs",
+        (owner,), fix=f"set the layer's thickness to the panel's {deep}")
 
 
 def _section_ribbon_faces(a, b, inner_a, inner_b, z0, z1):

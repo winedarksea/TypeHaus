@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import failed, not_applicable, passed, unknown
+from typehaus.library.trim.catalog import kit_part
 from typehaus.model.cladding_trim import TrimCondition
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.cladding_trim.roof_line import roof_line_spans, roofing_top_at
@@ -27,7 +28,7 @@ def _unkitted_faces(model):
         layer = wall.layers[-1] if wall.layers else None
         material = materials.get(layer.material_ref) if layer is not None else None
         kit = material.trim_kit if material is not None else None
-        if kit and TrimCondition.ROOF_LINE not in kit and (
+        if kit and kit_part(material, TrimCondition.ROOF_LINE) is None and (
                 face := cladding_face(wall, layer)) is not None:
             yield face
 

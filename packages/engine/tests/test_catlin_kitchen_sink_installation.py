@@ -45,7 +45,7 @@ def test_disposal_has_exportable_geometry_at_the_sink_drain(catlin_model_ro):
     assert outlet_xy == pytest.approx((disposal.position[0] - 5 * INCH,
                                       disposal.position[1]))
     parts = model_parts(model_symbol_for(product), *(v.meters for v in product.footprint),
-                        product.height.meters)
+                        product.height.meters, drain_trap=product.drain_trap)
     trap_parts = [part for part in parts if part.get("role") == "trap:dearborn-p9703wbg"]
     assert len(trap_parts) == 4  # J-bend, inlet nut, union nut and outlet adapter.
     trap = trap_parts[0]["mesh"]

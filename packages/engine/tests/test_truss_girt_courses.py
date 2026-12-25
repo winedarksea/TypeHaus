@@ -79,9 +79,7 @@ def _band_members(wall, model, rake: bool):
 
 def _joint_levels(wall) -> set[float]:
     """Joint-backing courses derived from the BBD75 band: deliberate off-module exceptions."""
-    from typehaus.resolve.rainscreen_strips import band_girt_bottom
-
-    return {round(band_girt_bottom(joint), 9) for joint in wall.panel_joints_m}
+    return {round(z, 9) for z in wall.panel_joint_girts_m}
 
 
 def test_the_courses_are_one_module_from_the_base_through_the_rake(catlin_model):

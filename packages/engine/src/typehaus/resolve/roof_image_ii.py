@@ -37,6 +37,7 @@ from typehaus.resolve.roof_edge_geometry import (
 )
 from typehaus.resolve.roof_image_ii_eave import LAP_GAP_M, eave_stack
 from typehaus.resolve.roof_layer_setbacks import above_structure_layers
+from typehaus.resolve.roof_panel_trim import panel_profile_for_layer
 
 #: The roofing material's marker for the Image II eave and rake kit (``roof_edge_trim_kit``).
 IMAGE_II_KIT = "IMAGE_II"
@@ -74,8 +75,10 @@ def roof_edge_kit(model: ResolvedModel, roof: ResolvedRoof) -> str | None:
 
 
 def image_ii_ridge(model: ResolvedModel, roof: ResolvedRoof) -> bool:
-    """Whether the roofing names an Image II ridge cover (closed or vented peak)."""
-    _, _, material = _roofing(model, roof)
+    """Whether an Image II ridge cover (closed or vented peak) stands on the roof's ribs."""
+    _, cladding, material = _roofing(model, roof)
+    if panel_profile_for_layer(model, cladding) is None:
+        return False
     kit = material.roof_ridge_trim_profile if material is not None else None
     return kit is not None and kit.startswith("IMAGE_II")
 

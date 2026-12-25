@@ -17,12 +17,11 @@ from dataclasses import dataclass, replace
 
 from typehaus.quantities import ft
 from typehaus.resolve.framing.profiles import cross_section
+from typehaus.resolve.framing.roof_gable import roof_framing_stock
 from typehaus.resolve.model import FramedMember, ResolvedModel, ResolvedRoof
 from typehaus.resolve.roof_intersection import dormers
 
 _FOUR_FT = ft(4).meters
-VALLEY_PLATE_PROFILE = "2x6"  # laid flat on the deck (house standard)
-_CEILING_TIE_PROFILE = "2x6"
 _MIN_HEEL_M = 0.038  # a cut end keeps 1 1/2" of depth on the valley plate (house standard)
 
 
@@ -228,7 +227,7 @@ def _frame_dormer(model: ResolvedModel, roof: ResolvedRoof, dormer) -> ResolvedR
     def host(x, y):
         return a * x + b * y + c + deck + (abs(a) + abs(b)) * width / 2
 
-    seat = cross_section(VALLEY_PLATE_PROFILE).width_m
+    seat = cross_section(roof_framing_stock(model.plan).valley_plate_member).width_m
 
     def on_set(x, y):  # the valley set's top: the host deck plus its plate
         return host(x, y) + seat
@@ -339,7 +338,8 @@ def _valley_plates(model: ResolvedModel, roof: ResolvedRoof, dormer, jacks) -> l
         return []
     a, b, c = roof.clip_planes[0]
     deck = _deck_m(model, dormer.host_roof, math.hypot(1.0, a, b))
-    section = cross_section(VALLEY_PLATE_PROFILE)
+    profile = roof_framing_stock(model.plan).valley_plate_member
+    section = cross_section(profile)
     thick, half = section.width_m, section.depth_m / 2
     station_ax = 0 if roof.ridge_direction == "x" else 1
     span_ax = 1 - station_ax
@@ -384,7 +384,7 @@ def _valley_plates(model: ResolvedModel, roof: ResolvedRoof, dormer, jacks) -> l
         ring = ((-half, drop - tilt * half), (half, drop + tilt * half),
                 (half, drop + tilt * half + thick), (-half, drop - tilt * half + thick))
         out.append(FramedMember(
-            roof.uid, f"valley-plate-{index}", "plate", VALLEY_PLATE_PROFILE, (x0, y0), (x1, y1),
+            roof.uid, f"valley-plate-{index}", "plate", profile, (x0, y0), (x1, y1),
             z0 + deck - drop, z0 + deck + drop + thick, length,
             z0_end_m=z1 + deck - drop, z1_end_m=z1 + deck + drop + thick,
             connection="valley-set:plate", section_ring=ring))
@@ -413,13 +413,14 @@ def _ceiling_ties(model: ResolvedModel, roof: ResolvedRoof, dormer,
     # the rake outlookers over the gable end: a tie at plate height would cross their tails
     blocked += [(min(m.p0[station_ax], m.p1[station_ax]), max(m.p0[station_ax], m.p1[station_ax]))
                 for m in roof.members if m.category == "outlooker"]
-    tie_half = cross_section(_CEILING_TIE_PROFILE).width_m / 2
+    profile = roof_framing_stock(model.plan).dormer_tie_member
+    tie = cross_section(profile)
+    tie_half = tie.width_m / 2
     ends = [(min(w.axis[0][station_ax], w.axis[1][station_ax]),
              max(w.axis[0][station_ax], w.axis[1][station_ax])) for w in cheeks]
     plate = min(w.plate_top_z_m if w.plate_top_z_m is not None else w.z1_m for w in cheeks)
-    depth = cross_section(_CEILING_TIE_PROFILE).depth_m
-    offset = (cross_section(rafters[0].profile).width_m
-              + cross_section(_CEILING_TIE_PROFILE).width_m) / 2
+    depth = tie.depth_m
+    offset = (cross_section(rafters[0].profile).width_m + tie.width_m) / 2
     out = []
     for station in sorted({round(m.p0[station_ax], 6) for m in rafters if m.seat is not None}):
         value = station + offset
@@ -432,6 +433,6 @@ def _ceiling_ties(model: ResolvedModel, roof: ResolvedRoof, dormer,
                 continue
         p0, p1 = _point(station_ax, value, lo), _point(station_ax, value, hi)
         out.append(FramedMember(roof.uid, f"ceiling-tie-{len(out):03d}", "joist",
-                                _CEILING_TIE_PROFILE, p0, p1, plate, plate + depth, hi - lo,
+                                profile, p0, p1, plate, plate + depth, hi - lo,
                                 connection="dormer:ceiling-tie"))
     return out

@@ -17,6 +17,7 @@ LP_440_BATTEN_3_5 = TrimProfile(
     section_in=((0.0, 0.0), (3.5, 0.0), (3.5, 0.675), (0.0, 0.675)),
     min_lap_in=0.0,
     fastener_rows=0,
+    pooled=True,
     source="LP SmartSide Product Catalog 2025 p.43 (440 Series Brushed Smooth, PID 46000); "
            "ESR-1301 (2026-02) s.4.3; LP panel application instructions LPZB0512 (2024-04-26) p.2",
     maker="LP",

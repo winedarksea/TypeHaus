@@ -1,15 +1,16 @@
-"""Horizontal FLEXX installation setout, separate from manufacturer cabinet facts.
+"""A horizontal air handler's installation setout, separate from its cabinet's own facts.
 
-Every dimension is the house's selection: the engine ships no pan, rail or trap setout.
+Every dimension and limit is the house's selection: the engine ships no pan, rail or trap
+setout and no maker's minimum. The cabinet's size is the type's footprint and height.
 The cabinet datum is its low front bearing edge; points are cabinet-local inches.
 """
 
 import math
 from typing import NamedTuple
 
-from pydantic import model_validator
+from pydantic import Field, field_validator, model_validator
 
-from typehaus.model.base import HausModel
+from typehaus.model.base import HausModel, positive
 from typehaus.quantities import Length
 
 Point = tuple[float, float, float]
@@ -57,7 +58,30 @@ class DrainSetout(NamedTuple):
     vent_top: Point  # open vent end
 
 
+class AirHandlerLimits(HausModel):
+    """The least a maker's manual accepts, measured from the unit's drain connection."""
+
+    trap_drop: Length
+    seal_depth: Length
+    vent_rise: Length
+    cabinet_slope_in_per_ft: float = Field(ge=0)
+    #: How much larger than the cabinet the pan is, overall, each way.
+    pan_extra: Length
+    source: str
+
+    _positive = field_validator("trap_drop", "seal_depth", "vent_rise", "pan_extra")(positive)
+
+
 class AirHandlerInstallation(HausModel):
+    #: (along the front, up) station of each condensate connection on the level cabinet.
+    #: None is not stated: a type with no primary station draws no trap.
+    condensate_primary: tuple[Length, Length] | None = None
+    condensate_secondary: tuple[Length, Length] | None = None
+    limits: AirHandlerLimits | None = None
+    #: What the maker's drawings leave undimensioned, and what the delivered unit must show
+    #: before the installation is made up. Printed with every verdict.
+    connection_caveat: str | None = None
+    release_caveat: str | None = None
     pan_width: Length
     pan_depth: Length
     pan_height: Length
@@ -112,12 +136,26 @@ class AirHandlerInstallation(HausModel):
     def pitch_radians(self) -> float:
         return math.atan(self.cabinet_slope_in_per_ft / 12)
 
-    def pitched_point_in(self, point, cabinet_depth_in=21.25):
+    def pitched_point_in(self, point, cabinet_depth_in: float):
         x, y, z = point
         front = -cabinet_depth_in / 2
         cosine, sine = math.cos(self.pitch_radians), math.sin(self.pitch_radians)
         return (x, front + (y - front) * cosine - z * sine,
                 (y - front) * sine + z * cosine)
+
+    def _front_port_in(self, station, cabinet_depth_in: float) -> Point | None:
+        if station is None:
+            return None
+        x, z = station
+        return self.pitched_point_in((x.inches, -cabinet_depth_in / 2, z.inches),
+                                     cabinet_depth_in)
+
+    def secondary_port_in(self, cabinet_depth_in: float) -> Point | None:
+        return self._front_port_in(self.condensate_secondary, cabinet_depth_in)
+
+    def primary_setout(self, cabinet_depth_in: float) -> DrainSetout | None:
+        port = self._front_port_in(self.condensate_primary, cabinet_depth_in)
+        return None if port is None else self.drain_setout(port)
 
     def drain_setout(self, port: Point) -> DrainSetout:
         """Adapter, 90, union, inlet tee, two-90 trap and outlet tee from ``port``."""

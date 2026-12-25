@@ -1,9 +1,13 @@
-"""BBD75 horizontal joint trim: one Transition Trim along each authored panel joint."""
+"""Horizontal joint trim: the material kit's own profile along each authored panel joint."""
 
 from __future__ import annotations
 
-from typehaus.library.trim.metal_sales import BBD_TRANSITION
 from typehaus.quantities import M_PER_IN
+from typehaus.resolve.cladding_trim.band_joint import (
+    authored_joints_m,
+    band_joint,
+    wall_band_joint,
+)
 from typehaus.resolve.cladding_trim.corner_closures import closures_for
 from typehaus.resolve.cladding_trim.members import split_stock_run
 from typehaus.resolve.cladding_trim.runs import cladding_face, subtract_spans
@@ -11,7 +15,6 @@ from typehaus.resolve.cladding_trim.section import folded_section_mesh
 from typehaus.resolve.metal_skin_profiles import SHEET_24_GA_M
 from typehaus.resolve.model import ResolvedSolid
 
-_PRODUCT = "BBD_TRANSITION"
 #: A band's end short of a corner C-Closure's return: under the 1/8" insect limit.
 CLOSURE_GAP_M = M_PER_IN / 16
 #: How near a joint an authored wall flashing's back leg must sit to stand in for the trim.
@@ -19,32 +22,25 @@ FLASHING_JOINT_TOL_M = M_PER_IN / 2
 
 
 def band_spans(model, wall) -> list[tuple[float, float, float]]:
-    """``(joint z, s0, s1)`` along a BBD75 band, in the cladding face's stations.
+    """``(joint z, s0, s1)`` along a panel joint, in the cladding face's stations.
 
     Read off the assembly's authored ``panel_joint_elevations``. An opening framed through the
-    Transition Trim's height is left out: its own head detail governs there. At a corner
+    trim's height is left out: its own head detail governs there. At a corner
     C-Closure the band stops 1/16" short of its return, the end under the corner's leg.
     """
     if not wall.assembly:
         return []
-    assembly = model.plan.library.resolve_assembly(wall.assembly)
-    finishes = {m.tag: m.finish for m in model.plan.library.materials}
-    authored = {layer.name: layer for layer in assembly.layers} if assembly else {}
-    legs = [z * M_PER_IN for _, z in BBD_TRANSITION.section_in]
     course = _course_depth(model, wall)
     spans = []
     for layer in wall.layers:
-        spec = authored.get(layer.name)
-        if (layer.function != "cladding" or spec is None
-                or finishes.get(layer.material_ref) != "board-and-batten"):
+        detail = band_joint(model.plan, layer.material_ref)
+        if layer.function != "cladding" or detail is None:
             continue
+        legs = [z * M_PER_IN for _, z in detail.profile.section_in]
         face = cladding_face(wall, layer)
         if face is None:
             continue
-        z0, z1 = layer.band(wall)
-        for joint in sorted({j.meters for j in spec.panel_joint_elevations}):
-            if not z0 < joint < z1:
-                continue
+        for joint in authored_joints_m(model.plan, wall, layer):
             low, high = joint + min(legs), joint + max(legs)
             cuts = [(a - course, b + course) for opening, a, b in face.openings(model)
                     if wall.base_ref_z_m + opening.sill_m - course < high
@@ -89,7 +85,7 @@ def trim_spans(model, wall) -> list[tuple[float, float, float]]:
     spans = band_spans(model, wall)
     if not spans:
         return spans
-    lap = BBD_TRANSITION.min_lap_in * M_PER_IN
+    lap = wall_band_joint(model.plan, wall).profile.min_lap_in * M_PER_IN
     out = []
     for joint, lo, hi in spans:
         cuts = [(a, b) for _run, a, b in stand_ins(model, wall, joint)]
@@ -112,14 +108,15 @@ def _course_depth(model, wall) -> float:
 
 
 def resolve_band_trim(model) -> None:
-    """Sweep the Transition Trim along every band span of a board-and-batten cladding layer."""
-    profile = BBD_TRANSITION
-    section = tuple((x * M_PER_IN, y * M_PER_IN) for x, y in profile.section_in)
-    stock = tuple(v * M_PER_IN for v in profile.stock_lengths_in)
+    """Sweep each cladding's joint trim along its band spans."""
     for wall in model.walls:
         spans = trim_spans(model, wall)
         if not spans:
             continue
+        detail = wall_band_joint(model.plan, wall)
+        profile = detail.profile
+        section = tuple((x * M_PER_IN, y * M_PER_IN) for x, y in profile.section_in)
+        stock = tuple(v * M_PER_IN for v in profile.stock_lengths_in)
         layer = next(ly for ly in wall.layers if ly.function == "cladding")
         face = cladding_face(wall, layer)
         spec = next(ly for ly in model.plan.library.resolve_assembly(wall.assembly).layers
@@ -143,7 +140,7 @@ def resolve_band_trim(model) -> None:
                     # The trim's own finish: the panel's ref would paint it the panel's.
                     z0_m=min(zs), z1_m=max(zs),
                     material=spec.joint_trim_material_ref or layer.material_ref,
-                    product=_PRODUCT, body_mesh=mesh, host_ref=wall.tag,
+                    product=detail.product, body_mesh=mesh, host_ref=wall.tag,
                     trim_length_m=end - start,
                     trim_stock_length_in=round(length / M_PER_IN, 6)))
                 index += 1

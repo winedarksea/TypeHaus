@@ -18,7 +18,7 @@
 # 14.050" / 8.135"), so a single authored depth would be wrong for three of them and would
 # go wrong again the first time a foam lift or a girt depth moved.
 
-from typehaus import ft, inch
+from typehaus import ft, inch, mm
 from typehaus.model import (
     DoorTrim,
     DoorUndercut,
@@ -31,6 +31,7 @@ from typehaus.model import (
     StairSkirt,
     TrimStandard,
     TrimStock,
+    WindowCasing,
 )
 
 # The one declaration. Scope is EXT_2X6 alone — 34 of the 41 windows are in scope:
@@ -103,6 +104,8 @@ MILLWORK = [
     #     on their own (unconditioned / no floor finish).
     TrimStandard(
         uid="KXZVF6Z652", tag="TRIM-STANDARD",
+        # The dark flat trim the siding returns into at a window.
+        window_casing=WindowCasing(width=mm(32), depth=mm(19)),
         material_ref="mdf-casing",
         base_material_ref="pine-fj-base",
         room_trims=(

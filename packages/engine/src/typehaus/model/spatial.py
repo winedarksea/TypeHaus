@@ -17,6 +17,7 @@ from typehaus.model.enums import (
     RoofForm,
 )
 from typehaus.model.floors import FinishZone
+from typehaus.model.framing_standards import stock_size
 from typehaus.model.placeables import Location, Mount, require_placed_or_hosted
 from typehaus.model.refs import (
     DiaphragmSpec,
@@ -229,6 +230,9 @@ class Roof(Element):
     # member profile ("2x6"). It stands on the plate against the sheathing and restrains each
     # rafter at its bearing. ``None`` = no blocking.
     eave_blocking: str | None = None
+    # The flat girt a gutter hangs from, screwed through standoffs into that blocking. A 2x6 gives
+    # the gutter's couple 5 1/2" between two screws.
+    eave_girt_member: str = "2x6"
     # Extra rafter pairs at these ridge-axis coordinates (project frame), in the field's own
     # member, seats and ties: backing for a load hung between two stations. A gable rafter
     # roof only, 6" or more off every other line (``integrity.roof_extra_line``).
@@ -239,6 +243,11 @@ class Roof(Element):
     # so no load may be shared through it and whatever line is directly loaded takes the
     # whole. See ``model/refs.DiaphragmSpec``.
     diaphragm: DiaphragmSpec | None = None
+
+    @field_validator("eave_girt_member")
+    @classmethod
+    def _stock(cls, value: str) -> str:
+        return stock_size(value)
 
 
 @register_element

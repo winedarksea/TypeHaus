@@ -47,7 +47,9 @@ def _oval(rx, ry):
 
 SHELL = BathShell(
     support=lambda support_width, support_depth, width: _oval(support_width/2, support_depth/2),
-    section=lambda fraction, width, depth: _oval(*shell_half_axes_at(fraction, width, depth)))
+    section=lambda fraction, width, depth: _oval(*shell_half_axes_at(fraction, width, depth)),
+    bottom=lambda width, depth: (width * BASIN_BOTTOM_WIDTH_IN / OVERALL_WIDTH_IN,
+                                 depth * BASIN_BOTTOM_DEPTH_IN / OVERALL_DEPTH_IN))
 
 
 def _ring(rx, ry, z, rectangle=False):

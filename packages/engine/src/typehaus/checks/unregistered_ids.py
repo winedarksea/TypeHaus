@@ -36,6 +36,7 @@ RESOLVE_IDS = frozenset("""
     integrity.millwork_board_stock integrity.millwork_standard integrity.opening_hand
     integrity.opening_node integrity.orphan_opening integrity.orphan_wall_attachment
     integrity.pad_outline integrity.paint_standard integrity.paneling_ref
+    integrity.panel_profile_depth
     integrity.penetration_standard
     integrity.pipe_accessory_attachment integrity.pipe_accessory_elevation
     integrity.pipe_accessory_host integrity.pipe_accessory_placement integrity.pipe_run_elevations
@@ -43,7 +44,7 @@ RESOLVE_IDS = frozenset("""
     integrity.placeable_mount integrity.placeable_recommended_clearance_conflict
     integrity.placeable_required_clearance_conflict integrity.placeable_room_mismatch
     integrity.post_within_wall_short integrity.rain_garden_geometry integrity.roof_assembly
-    integrity.roofing_standard
+    integrity.roof_framing_standard integrity.roofing_standard integrity.veneer_tie_standard
     integrity.roof_bearing integrity.roof_crossing integrity.roof_direction
     integrity.roof_extra_line
     integrity.roof_footprint integrity.roof_seam_clamp integrity.roof_truss_form
@@ -55,7 +56,8 @@ RESOLVE_IDS = frozenset("""
     integrity.sleeve_host integrity.sleeve_in_opening integrity.snow_retention_layout
     integrity.soffit_channel integrity.soffit_elevation integrity.soffit_outline
     integrity.soffit_width integrity.solar_roof_ref integrity.stack_ambiguous
-    integrity.stair_bearing integrity.stair_finish integrity.stair_geometry integrity.stair_layout
+    integrity.stair_bearing integrity.stair_finish integrity.stair_framing_standard
+    integrity.stair_geometry integrity.stair_layout
     integrity.stair_nosing integrity.stair_opening integrity.stair_rise integrity.stair_skirt
     integrity.stair_spiral integrity.stair_storey integrity.stair_turn integrity.stair_width
     integrity.stair_winder_framing integrity.stair_winders integrity.strap_brace_unresolved

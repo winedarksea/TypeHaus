@@ -2,6 +2,9 @@
 
 from enum import Enum
 
+#: The wall panels trimmed by an exposed-fastener kit (standing seam is a roof's, clipped).
+METAL_PANEL_FINISHES = frozenset({"ribbed-panel", "board-and-batten", "corrugated"})
+
 
 class TrimCondition(str, Enum):
     BASE = "base"
@@ -22,6 +25,10 @@ class TrimCondition(str, Enum):
     #: Where a roof meets the cladding face below its top (sidewall, headwall): a receiver
     #: held clear of the roofing (``resolve/cladding_trim/roof_line.py``).
     ROOF_LINE = "roof_line"
+    #: The rib closure behind a window head or sill, where the panel ends on it.
+    PANEL_END = "panel_end"
+    #: The rib closure on a cut panel top over a soffit receiver, and behind a flat block.
+    PANEL_TOP = "panel_top"
 
 
 # At dissimilar exterior faces one corner covers both panels; it must be
@@ -30,12 +37,25 @@ CORNER_PROFILE_BY_KIT_PAIR = {
     frozenset(("WIDE_OUTSIDE_CORNER", "CORRUGATED_OUTSIDE_CORNER")): "WIDE_OUTSIDE_CORNER",
 }
 
+#: A window-first opening: the stock head, and a jamb and sill braked to the reveal.
+_WINDOW_FIRST = {
+    TrimCondition.OPENING_HEAD: "OPENING_HEAD",
+    TrimCondition.OPENING_JAMB: "WINDOW_JAMB_CUSTOM",
+    TrimCondition.OPENING_SILL: "WINDOW_SILL_CUSTOM",
+}
 PBR_KIT = {
+    **_WINDOW_FIRST,
+    TrimCondition.OPENING_JAMB: "PBR_WINDOW_JAMB",
+    TrimCondition.PANEL_END: "6460800",
+    TrimCondition.PANEL_TOP: "6460800",
     TrimCondition.OUTSIDE_CORNER: "WIDE_OUTSIDE_CORNER",
     TrimCondition.BASE: "PBR_BASE",
     TrimCondition.EAVE_TOP: "6460800",
 }
 BBD_KIT = {
+    **_WINDOW_FIRST,
+    TrimCondition.PANEL_END: "55548XX",
+    TrimCondition.PANEL_TOP: "6411499",
     TrimCondition.OUTSIDE_CORNER: "WIDE_OUTSIDE_CORNER",
     TrimCondition.CORNER_CLOSURE: "BBD_C_CLOSURE",
     TrimCondition.BASE: "BBD_BASE",
@@ -50,6 +70,9 @@ FIBER_CEMENT_KIT = {
     TrimCondition.DOOR_HEAD: "OPENING_HEAD_DRIP_FLASHING",
 }
 CORRUGATED_KIT = {
+    **_WINDOW_FIRST,
+    TrimCondition.PANEL_END: "corrugated-closure",
+    TrimCondition.PANEL_TOP: "corrugated-outside-closure",
     TrimCondition.OUTSIDE_CORNER: "CORRUGATED_OUTSIDE_CORNER",
     TrimCondition.BASE: "CORRUGATED_BASE",
     TrimCondition.EAVE_TOP: "CORRUGATED_SILL_TO_SOFFIT",

@@ -419,10 +419,8 @@ def course_elevations(rw: ResolvedWall, spec: Any, face: float, *,
             elevations.append(top)
     extras = [extra.meters for extra in getattr(spec, "additional_course_elevations", ())]
     if getattr(spec, "standoff", None) == "block":
-        # A BBD75 band's girt is derived from its panel joint, never authored.
-        from typehaus.resolve.rainscreen_strips import band_girt_bottom
-
-        extras += [band_girt_bottom(joint) for joint in getattr(rw, "panel_joints_m", ())]
+        # A panel joint's girt is derived from the joint, never authored.
+        extras += getattr(rw, "panel_joint_girts_m", ())
     for station in extras:
         if base - 1e-9 <= station and station + face <= top_high + 1e-9:
             # A joint needs backing at its exact elevation; a nearby regular course is

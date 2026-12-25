@@ -24,15 +24,14 @@ from typehaus.resolve.roof_shingle_ridge import (
     shingle_ridge_layout,
     shingle_ridge_members,
 )
+from typehaus.resolve.roof_vent_paths import formed_roof_trim
 
 #: The material key for the RDM p. 41 vented peak under a 7 in ridge cover (both slopes).
 VENTED_PEAK_KIT = "IMAGE_II_VENTED_PEAK"
 PROFILE_VENT_CONNECTION = "ridge:profile-vent"
 END_CLOSURE_CONNECTION = "ridge:end-closure"
 
-_RIDGE_CAP_HALF_WIDTH_IN = 6.0
-_RIDGE_CAP_STAND_IN = 2.0
-_SHINGLE_CAP_STAND_IN = 1.0  # vent and cap shingles, where no RoofingStandard gives the maker's
+_SHINGLE_CAP_STAND = inch(1)  # vent and cap shingles, where no RoofingStandard gives the maker's
 _IMAGE_II_RIDGE_SLOPE_LENGTH_IN = 7.0
 
 # --- vented ridge cap --------------------------------------------------------------------
@@ -92,20 +91,21 @@ def ridge_vent_members(model: ResolvedModel, roof: ResolvedRoof) -> tuple[Framed
     # is part of the same outline the rake trim draws, and a light cap inside a dark edge reads
     # as a mistake rather than as a choice.
     material = getattr(element, "edge_trim_material", None) or material
+    formed = formed_roof_trim(model.plan)
     # The plane falls away from the peak, so the cap's underside is set by its outer edges.
-    bottom = z0 - inch(_RIDGE_CAP_HALF_WIDTH_IN).meters * slope
+    bottom = z0 - formed.ridge_half_width.meters * slope
     roof_material = model.plan.library.material(cladding.material_ref) if cladding else None
     shingled = getattr(roof_material, "shingle", None) is not None
-    top = z0 + inch(_SHINGLE_CAP_STAND_IN if shingled else _RIDGE_CAP_STAND_IN).meters
+    top = z0 + (_SHINGLE_CAP_STAND if shingled else formed.ridge_stand).meters
     profile = panel_profile_for_layer(model, cladding)
     ridge_kit = roof_material.roof_ridge_trim_profile if roof_material else None
     vented_peak = ridge_kit == VENTED_PEAK_KIT
     connection = "ridge:vented-cap" if vented_attic or vented_over_deck else "ridge:closed-cap"
     closures = ()
     cap_ring = None
-    width_in = 2.0 * _RIDGE_CAP_HALF_WIDTH_IN
+    width_in = 2.0 * formed.ridge_half_width.inches
     if profile and (vented_peak or not (vented_attic or vented_over_deck)):
-        half = inch(_RIDGE_CAP_HALF_WIDTH_IN).meters
+        half = formed.ridge_half_width.meters
         image_ii_cover = ridge_kit in ("IMAGE_II_RIDGE_COVER", VENTED_PEAK_KIT)
         if image_ii_cover:
             half = inch(_IMAGE_II_RIDGE_SLOPE_LENGTH_IN).meters / slope_factor
@@ -137,7 +137,7 @@ def ridge_vent_members(model: ResolvedModel, roof: ResolvedRoof) -> tuple[Framed
             width_in = 2.0 * half / M_PER_IN
     closed = cap_ring is not None
     if cap_ring is None:  # follows the pitch, as every ridge piece does
-        cap_ring = ridge_chevron(inch(_RIDGE_CAP_HALF_WIDTH_IN).meters, slope, top - z0)
+        cap_ring = ridge_chevron(formed.ridge_half_width.meters, slope, top - z0)
     cap = FramedMember(
         parent_uid=roof.uid, child_key="ridge-vent-cap", category="ridge_cap",
         profile=panel_profile(width_in, (top - bottom) / M_PER_IN),

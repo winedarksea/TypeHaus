@@ -46,6 +46,7 @@ from library.placeables.appliances import (
 from typehaus.library.placeables._zones import door_swing_zone
 from typehaus.model import (
     ApplianceType,
+    DrainTrapSetout,
     ModelRepresentation,
     PortCertainty,
     Service,
@@ -381,6 +382,9 @@ BADGER_5 = DISPOSAL.model_copy(update={
     "tag": "APPL-ISE-BADGER5", "name": "InSinkErator Badger 5 disposer, 1/2 HP",
     "footprint": (inch(6.3125), inch(6.3125)), "height": inch(11.5),
     "model_representation": ModelRepresentation(symbol="badger-5-with-dearborn-p9703wbg"),
+    # PR-M-KITCH-TRAP-ARM's start, over RM-M-LIVING's resolved floor buildup.
+    "drain_trap": DrainTrapSetout(arm_start_above_storey=inch(17.104166667),
+                                  floor_buildup=mm(26.05), body_base_above_floor=inch(13.319)),
     "ports": (ServicePort(tag="power", service=Service.POWER_120, position=(ft(0), ft(0), ft(0))),
               # Side discharge, elbow turned west to the Dearborn trap (notes/
               # kitchen_sink_installation.md s3): 6 1/2 in. under a stainless sink bottom.

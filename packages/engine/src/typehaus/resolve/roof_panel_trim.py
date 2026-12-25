@@ -8,25 +8,25 @@ https://www.metalsales.us.com/wp-content/uploads/2020/03/Image-II-Pocket-Install
 
 import math
 
+from typehaus.model.roofing import FormedRoofTrim
 from typehaus.quantities import inch
 from typehaus.resolve.framing.profiles import panel_profile
-from typehaus.resolve.metal_skin_profiles import PANEL_PROFILES
+from typehaus.resolve.metal_skin_profiles import PANEL_PROFILES, depth_mismatch
 from typehaus.resolve.model import FramedMember
 from typehaus.resolve.roof_edge_geometry import mitred_span, roof_edge_runs
 from typehaus.resolve.roof_geometry import roof_plane_z, roof_slope_factor
 from typehaus.resolve.trim_bands import formed_edge_bands
 
-RAKE_LAP_M = inch(1.25).meters
-RAKE_LEG_M = inch(4).meters
-RIDGE_HALF_WIDTH_M = inch(6).meters
 CLOSURE_FLANGE_M = inch(0.5).meters
 
 
 def panel_profile_for_layer(model, cladding):
-    if cladding is None:
+    """The panel's profile, or None for a layer drawn flat (``depth_mismatch``)."""
+    material = model.plan.library.material(cladding.material_ref) if cladding else None
+    profile = PANEL_PROFILES.get(material.finish) if material else None
+    if profile and depth_mismatch("", cladding.name, cladding.thickness.meters, profile):
         return None
-    material = model.plan.library.material(cladding.material_ref)
-    return PANEL_PROFILES.get(material.finish) if material else None
+    return profile
 
 
 def _edge_setbacks(roof, cladding) -> dict:
@@ -34,12 +34,14 @@ def _edge_setbacks(roof, cladding) -> dict:
     return next((e for e in roof.layer_edge_setbacks if e["layer"] == cladding.name), {})
 
 
-def rake_panel_trim(roof, profile, base, material, cladding, *, skip=frozenset()):
+def rake_panel_trim(roof, profile, base, material, cladding, formed: FormedRoofTrim, *,
+                    skip=frozenset()):
     """The drip stays underneath; a separate crown-height rake covers the turned-up pan.
 
     ``skip`` holds the run keys a catalog piece or a neighbouring roof already closes.
     """
     members = []
+    lap, leg = formed.edge_lap.meters, formed.edge_leg.meters
     factor = roof_slope_factor(roof)
     top = (base + profile.depth_m) * factor
     sheet = profile.sheet_thickness_m
@@ -48,14 +50,14 @@ def rake_panel_trim(roof, profile, base, material, cladding, *, skip=frozenset()
         if run.is_eave or run.key in skip:
             continue
         outer = -float(entry.get(run.edge_name, 0.0))
-        span = mitred_span(run, -outer - RAKE_LAP_M, -outer + RAKE_LAP_M)
+        span = mitred_span(run, -outer - lap, -outer + lap)
         if span is None:
             continue
-        bands = formed_edge_bands(2 * RAKE_LAP_M, RAKE_LEG_M, sheet)
+        bands = formed_edge_bands(2 * lap, leg, sheet)
         # A field-turned panel edge, under the cap's inboard lap (guide p. 26).
-        bands = (*bands, ("turnup", RAKE_LAP_M - sheet, sheet, profile.depth_m * factor, 0.0))
+        bands = (*bands, ("turnup", lap - sheet, sheet, profile.depth_m * factor, 0.0))
         for key, offset, width, bottom_drop, top_drop in bands:
-            center = outer - RAKE_LAP_M + offset + width / 2
+            center = outer - lap + offset + width / 2
             p0 = tuple(span.p0[i] + run.normal[i] * center for i in range(2))
             p1 = tuple(span.p1[i] + run.normal[i] * center for i in range(2))
             members.append(
@@ -93,7 +95,7 @@ def _battered(profile) -> tuple[tuple[float, float], ...]:
 
 
 def ridge_panel_closures(roof, profile, base, material, cladding, *,
-                         offset_m=RIDGE_HALF_WIDTH_M, anchor=None):
+                         offset_m, anchor=None):
     """Profile-cut Z web in every pan; the crown flange seats the closed cap."""
     from typehaus.resolve.geometry_roofs import layer_inset_rect
 

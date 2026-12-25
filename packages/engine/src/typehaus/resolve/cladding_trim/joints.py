@@ -10,7 +10,7 @@ door is battened only above the door's head trim. Material is the layer's
 
 from __future__ import annotations
 
-from typehaus.library.trim.catalog import PROFILES
+from typehaus.library.trim.catalog import PROFILES, kit_part
 from typehaus.model.cladding_trim import TrimCondition
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.cladding_trim.members import split_stock_run
@@ -25,8 +25,8 @@ def joint_profile(model, layout) -> str | None:
     """The kit's joint batten for a cladding layout's material, or None."""
     if layout.function != "cladding":
         return None
-    material = model.plan.library.material(layout.material_ref)
-    return material.trim_kit.get(TrimCondition.VERTICAL_JOINT) if material else None
+    return kit_part(model.plan.library.material(layout.material_ref),
+                    TrimCondition.VERTICAL_JOINT)
 
 
 def _station_span(solid, d) -> tuple[float, float]:

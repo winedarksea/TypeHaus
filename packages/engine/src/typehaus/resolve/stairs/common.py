@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 from typing import TYPE_CHECKING
 
+from typehaus.model.framing_standards import DEFAULT_STAIR_FRAMING, StairFramingStandard
 from typehaus.quantities import inch
 from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.model import FramedMember
@@ -27,22 +28,23 @@ _MAX_NOSING_DEPTH_M = inch(1.25).meters
 _MIN_LANDING_DEPTH_M = 36.0 * 0.0254
 _TREAD_THICKNESS_IN = 1.5  # a 1.5" tread/deck board
 _TREAD_THICKNESS_M = inch(_TREAD_THICKNESS_IN).meters
-_LANDING_JOIST_PROFILE = "2x8"
-_FRAMING_SPACING_M = 0.4064  # 16" o.c.
 # Two members closer than one 2x ply's thickness are one member, not two — see
 # ``_grid_positions``. Below this they would interpenetrate rather than sit side by side.
 _MIN_MEMBER_PITCH_M = inch(1.5).meters
 # Below this a stair member only clips a wall's end; it does not bear on it.
 _MIN_SHARED_RUN_M = 0.10
-# A U-stair's well partition is real construction between the two flights — 2x4 studs
-# finished both faces — so it consumes cross-run space. Without a budget for it, the
-# partition studs would run straight through both inner stringers, and "the well is N
-# wide" would mean two different things depending on whether you measured the flights
-# or the finished faces.
-_WELL_PARTITION_STUD_IN = 3.5
-_WELL_PARTITION_FINISH_IN = 0.5  # gwb, each face
-_WELL_PARTITION_THICKNESS_M = inch(
-    _WELL_PARTITION_STUD_IN + 2 * _WELL_PARTITION_FINISH_IN).meters
+
+
+def _framing(plan) -> StairFramingStandard:
+    return plan.standard(StairFramingStandard) or DEFAULT_STAIR_FRAMING
+
+
+def _well_partition_m(stock: StairFramingStandard) -> float:
+    """What holds a U-stair's two lanes apart: the well partition's studs, boarded both faces.
+
+    Without a budget for it the studs would run straight through both inner stringers.
+    """
+    return cross_section(stock.partition_stud).depth_m + 2 * stock.partition_face.meters
 
 
 def _millwork_standard(model):

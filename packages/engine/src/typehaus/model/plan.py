@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Iterable, Iterator
 from typing import TypeVar
 
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from typehaus.model.assembly import Assembly, ConstructionRule
 from typehaus.model.base import Element, HausModel
@@ -15,8 +15,10 @@ from typehaus.model.joist_holes import JoistHoleChart
 from typehaus.model.landscape import PlantType
 from typehaus.model.library_rows import NamedLining, OpeningData
 from typehaus.model.materials import Material
+from typehaus.model.placeable_symbols.registry import symbol_row
 from typehaus.model.product import Product
 from typehaus.model.project import Building, Project, Storey
+from typehaus.model.symbol_lookup import model_symbol_for
 from typehaus.model.types import (
     ApplianceType,
     DoorType,
@@ -73,6 +75,20 @@ class Library(HausModel):
     construction_rules: tuple[ConstructionRule, ...] = ()
     # Illustrative planting (``model/landscape.py``); counted, never priced.
     plant_types: tuple[PlantType, ...] = ()
+
+    @model_validator(mode="after")
+    def _drain_traps_make_up(self):
+        """Read here, not on the type: a type made with ``model_copy`` skips its validators."""
+        for item in self.appliance_types:
+            row = symbol_row(model_symbol_for(item)) if item.drain_trap else None
+            if row is None or row.lowest_trap_outlet_in is None:
+                continue
+            outlet, lowest = item.drain_trap.outlet_above_base_in, row.lowest_trap_outlet_in
+            if outlet < lowest - 1e-9:
+                raise ValueError(f"{item.tag}.drain_trap puts the trap outlet {outlet:.3g} in over "
+                                 f"the body's base; {row.name} makes up no lower than "
+                                 f"{lowest:.3g} in")
+        return self
 
     def assembly(self, tag: str) -> Assembly | None:
         return next((a for a in self.assemblies if a.tag == tag), None)

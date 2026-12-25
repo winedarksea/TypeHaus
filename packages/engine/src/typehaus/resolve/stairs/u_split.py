@@ -4,13 +4,11 @@ from __future__ import annotations
 
 import math
 
+from typehaus.model.framing_standards import DEFAULT_STAIR_FRAMING, StairFramingStandard
 from typehaus.model.spatial import Stair
 from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.model import FramedMember
 from typehaus.resolve.stairs.common import (
-    _FRAMING_SPACING_M,
-    _LANDING_JOIST_PROFILE,
-    _WELL_PARTITION_THICKNESS_M,
     _grid_positions,
     _notch_z,
     _riser_member,
@@ -19,6 +17,7 @@ from typehaus.resolve.stairs.common import (
     _tread_board_profile,
     _tread_risers,
     _tread_thickness,
+    _well_partition_m,
     head_board,
     plumb_depth,
 )
@@ -30,7 +29,9 @@ def _u_split_landing_members(stair: Stair, minx: float, miny: float, z0: float,
                              landing_depth_m: float,
                              head_z: float | None = None,
                              finish_m: float = 0.0,
-                             lined_head: bool = False) -> tuple[FramedMember, ...]:
+                             lined_head: bool = False,
+                             stock: StairFramingStandard = DEFAULT_STAIR_FRAMING,
+                             ) -> tuple[FramedMember, ...]:
     """Generate two parallel flights joined by paired half-width landings.
 
     Split landings spend one riser crossing between the decks; level landings spend none.
@@ -58,8 +59,9 @@ def _u_split_landing_members(stair: Stair, minx: float, miny: float, z0: float,
     start_x, start_y = stair.start.xy_m if stair.start is not None else (minx, miny)
     start = start_x if along_x else start_y
     lane0 = start_y if along_x else start_x
-    partition_centre = lane0 + width + _WELL_PARTITION_THICKNESS_M / 2.0
-    lane1 = lane0 + width + _WELL_PARTITION_THICKNESS_M
+    partition_m = _well_partition_m(stock)
+    partition_centre = lane0 + width + partition_m / 2.0
+    lane1 = lane0 + width + partition_m
     # The two half-landings, each running from its own flight lane to the partition
     # centreline (the bearing a framer frames into, so no unsupported strip of well is left
     # between them). Which one the *lower* flight walks onto is the stair's handedness.
@@ -166,14 +168,14 @@ def _u_split_landing_members(stair: Stair, minx: float, miny: float, z0: float,
     out.extend(_landing_platform(stair, "lower", at, flight_len + board,
                                  landing_depth_m - board,
                                  *lower_half, lower_landing_z, thickness,
-                                 partition_centre))
+                                 partition_centre, stock))
     # The two half-landings stay FLUSH at the far end of the well — that is what makes the
     # 180° crossing work and keeps the opening budget unchanged — so the upper half simply
     # gets one going deeper when the flights carry different tread counts.
     out.extend(_landing_platform(stair, "upper", at, board + upper_flight_len,
                                  flight_len + landing_depth_m - upper_flight_len - board,
                                  *upper_half, upper_landing_z, thickness,
-                                 partition_centre,
+                                 partition_centre, stock,
                                  omit_partition_rim=middle_risers == 0))
     # Well partition between the up and down flights: generated stud framing (not an
     # authored Wall) centred in the gap the two lanes leave, bearing on the subfloor the
@@ -191,11 +193,12 @@ def _u_split_landing_members(stair: Stair, minx: float, miny: float, z0: float,
     # under it on a bottom plate run to the edge. A lined well has stepped that framing
     # behind the outline, so the stud and top plate run through to back the board.
     head_inset = 0.20
-    stud_half = cross_section("2x4").width_m / 2.0
+    stud = cross_section(stock.partition_stud)
+    stud_half = stud.width_m / 2.0
     lo_s = head_inset
     hi_s = min(flight_len, upper_flight_len) - stud_half
     if hi_s > lo_s:
-        plate = 0.0381  # a 2x4 plate laid flat
+        plate = stud.width_m  # laid flat
         head = head_z is not None and head_z > z0 + 2 * plate
         base_s = 0.0 if head else lo_s
         through = head and lined_head
@@ -204,22 +207,23 @@ def _u_split_landing_members(stair: Stair, minx: float, miny: float, z0: float,
         end_s = hi_s + stud_half
         pa, pb = at(top_s, partition_centre), at(end_s, partition_centre)
         out.append(FramedMember(stair.uid, "well-partition-plate-bottom", "partition",
-                                "2x4", at(base_s, partition_centre), pb, z0, z0 + plate,
-                                end_s - base_s))
+                                stock.partition_stud, at(base_s, partition_centre), pb, z0,
+                                z0 + plate, end_s - base_s))
         out.append(FramedMember(stair.uid, "well-partition-plate-top", "partition",
-                                "2x4", pa, pb, arrival - plate, arrival, end_s - top_s))
+                                stock.partition_stud, pa, pb, arrival - plate, arrival,
+                                end_s - top_s))
         orient = (float(sign), 0.0) if along_x else (0.0, float(sign))
-        for index, offset in enumerate(_grid_positions(hi_s - lo_s, _FRAMING_SPACING_M)):
+        for index, offset in enumerate(_grid_positions(hi_s - lo_s, stock.spacing.meters)):
             point = at(lo_s + offset, partition_centre)
             out.append(FramedMember(stair.uid, f"well-partition-stud-{index:03d}",
-                                    "partition", "2x4", point, point,
+                                    "partition", stock.partition_stud, point, point,
                                     z0 + plate, arrival - plate,
                                     arrival - z0 - 2 * plate, orient=orient))
         if head:
             point = at(plate / 2.0, partition_centre)
             stud_top = arrival - plate if through else head_z
             out.append(FramedMember(stair.uid, "well-partition-stud-head", "partition",
-                                    "2x4", point, point, z0 + plate, stud_top,
+                                    stock.partition_stud, point, point, z0 + plate, stud_top,
                                     stud_top - z0 - plate, orient=orient))
     return tuple(out)
 
@@ -227,12 +231,13 @@ def _u_split_landing_members(stair: Stair, minx: float, miny: float, z0: float,
 def _landing_platform(stair: Stair, name: str, at, s0: float, depth: float,
                       lane_lo: float, width: float, landing_z: float,
                       thickness: float, partition: float,
+                      stock: StairFramingStandard,
                       omit_partition_rim: bool = False) -> list[FramedMember]:
     """One half-width landing platform: full-width deck + joists + perimeter rims.
 
     The deck is a single ``deck WxT`` member (a parseable profile, so it renders at the
     platform's true width instead of a 1.5" strip). Joists run across the lane on the
-    deduplicated 16" grid — edge joists land exactly at 0 and ``depth`` — and the two
+    deduplicated on-centre grid — edge joists land exactly at 0 and ``depth`` — and the two
     rims cap the joist ends along the run direction.
 
     The deck is category ``landing``; everything under it is ``landing_framing``. That split
@@ -245,7 +250,7 @@ def _landing_platform(stair: Stair, name: str, at, s0: float, depth: float,
     next consumer; narrowing the drawer's filter by child-key prefix would have fixed the
     picture and left the same trap set.
     """
-    joist_depth = cross_section(_LANDING_JOIST_PROFILE).depth_m
+    joist_depth = cross_section(stock.landing_member).depth_m
     # ``landing_z`` is the platform's *finished* walking face; its deck is dropped below it
     # and the joists hang under that, so the risers onto and off the landing are equal.
     deck_bottom = _notch_z(landing_z, thickness)
@@ -255,14 +260,14 @@ def _landing_platform(stair: Stair, name: str, at, s0: float, depth: float,
                         f"deck {width / 0.0254:g}x{thickness / 0.0254:g}",
                         at(s0, mid), at(s0 + depth, mid),
                         deck_bottom, landing_z, depth)]
-    ply = cross_section(_LANDING_JOIST_PROFILE).width_m
-    for index, offset in enumerate(_grid_positions(depth, _FRAMING_SPACING_M)):
+    ply = cross_section(stock.landing_member).width_m
+    for index, offset in enumerate(_grid_positions(depth, stock.spacing.meters)):
         # The edge joist toward the flight stands INSIDE the deck, its face on the edge the
         # head riser board is fastened to; the far one stays centred on its bearing.
         offset = max(offset, ply / 2.0)
         out.append(FramedMember(stair.uid, f"landing-joist-{name}-{index:03d}",
                                 "landing_framing",
-                                _LANDING_JOIST_PROFILE, at(s0 + offset, lane_lo),
+                                stock.landing_member, at(s0 + offset, lane_lo),
                                 at(s0 + offset, lane_lo + width), z_bot, z_top, width))
     # The wall-side rim sits inside the lane, as a flight's outer stringer does
     # (``_stringer_offsets``); the partition-side one stays on the bearing centreline.
@@ -272,6 +277,6 @@ def _landing_platform(stair: Stair, name: str, at, s0: float, depth: float,
         if abs(cross - partition) > 1e-9:
             cross += ply / 2.0 if index == 0 else -ply / 2.0
         out.append(FramedMember(stair.uid, f"landing-rim-{name}-{index}", "landing_framing",
-                                _LANDING_JOIST_PROFILE, at(s0, cross),
+                                stock.landing_member, at(s0, cross),
                                 at(s0 + depth, cross), z_bot, z_top, depth))
     return out

@@ -6,7 +6,11 @@ every element/library constructor, plus the quantity and reference constructors.
 
 from __future__ import annotations
 
-from typehaus.model.air_handler_installation import AirHandlerInstallation, DrainFittings
+from typehaus.model.air_handler_installation import (
+    AirHandlerInstallation,
+    AirHandlerLimits,
+    DrainFittings,
+)
 from typehaus.model.assembly import (
     Assembly,
     AssemblyInterface,
@@ -46,6 +50,7 @@ from typehaus.model.door_undercut import DoorUndercut
 from typehaus.model.doorway import DoorwayProductSpec, DoorwaySectionPart, DoorwayTreatment
 from typehaus.model.dormer import Dormer
 from typehaus.model.drain_column import DrainColumn
+from typehaus.model.drain_trap import DrainTrapSetout
 from typehaus.model.drywall import DrywallStandard, ShadowGapProfile, TerminationBead
 from typehaus.model.ducts import (
     DuctElbowRow,
@@ -128,7 +133,11 @@ from typehaus.model.floors import (
     SoffitOpening,
     Strongback,
 )
-from typehaus.model.framing_standards import HeaderStandard
+from typehaus.model.framing_standards import (
+    HeaderStandard,
+    RoofFramingStandard,
+    StairFramingStandard,
+)
 from typehaus.model.furniture_cut import FurnitureCut
 from typehaus.model.grounding import (
     BondingConductor,
@@ -255,7 +264,7 @@ from typehaus.model.registry import (
     element_kinds,
     register_constructor,
 )
-from typehaus.model.roofing import RoofingStandard, ShingleSpec
+from typehaus.model.roofing import FormedRoofTrim, RoofingStandard, ShingleSpec
 from typehaus.model.screens import SlatScreen
 from typehaus.model.sheathing_nailing import SheathingNailing
 from typehaus.model.sheet_layout import SheetLayoutStandard
@@ -387,7 +396,7 @@ from typehaus.model.views import (
     Transition,
 )
 from typehaus.model.wall_mount import WallMountSpec
-from typehaus.model.window_install import WindowInstallFastening
+from typehaus.model.window_install import WindowCasing, WindowInstallFastening
 from typehaus.model.window_well import (
     CastWellSpec,
     WellConstructionRow,
@@ -424,17 +433,13 @@ from typehaus.quantities import (
 
 # Register quantity + reference constructors so the dialect allowlist includes them.
 for _name, _obj in (
-    ("ft", ft), ("inch", inch), ("mm", mm), ("m", m),
-    ("deg", deg), ("rad", rad), ("Pitch", Pitch),
-    ("sqft", sqft), ("sqm", sqm),
-    ("r_us", r_us), ("rsi", rsi), ("u_us", u_us),
-    ("degC", degC), ("degF", degF), ("pt", pt),
-    ("face", face), ("LayerMaterial", LayerMaterial),
-    ("outside_of", outside_of), ("inside_of", inside_of),
-    ("layers", layers), ("from_node", from_node), ("centered", centered),
-    ("in_slab", in_slab), ("under_subfloor", under_subfloor),
-    ("OpeningFrameEndSupports", OpeningFrameEndSupports), ("OpeningSize", OpeningSize),
-    ("ToRoof", ToRoof), ("FollowRoof", FollowRoof), ("Arch", Arch),
+    ("ft", ft), ("inch", inch), ("mm", mm), ("m", m), ("deg", deg), ("rad", rad), ("Pitch", Pitch),
+    ("sqft", sqft), ("sqm", sqm), ("r_us", r_us), ("rsi", rsi), ("u_us", u_us), ("degC", degC),
+    ("degF", degF), ("pt", pt), ("face", face), ("LayerMaterial", LayerMaterial),
+    ("outside_of", outside_of), ("inside_of", inside_of), ("layers", layers),
+    ("from_node", from_node), ("centered", centered), ("in_slab", in_slab),
+    ("under_subfloor", under_subfloor), ("OpeningFrameEndSupports", OpeningFrameEndSupports),
+    ("OpeningSize", OpeningSize), ("ToRoof", ToRoof), ("FollowRoof", FollowRoof), ("Arch", Arch),
     ("PublishedSpan", PublishedSpan), ("PublishedCapacity", PublishedCapacity),
     ("PublishedReaction", PublishedReaction), ("PublishedCladdingLoad", PublishedCladdingLoad),
     ("PublishedHole", PublishedHole), ("SheathingNailing", SheathingNailing),
@@ -443,23 +448,20 @@ for _name, _obj in (
     ("JoistFlangeAllowance", JoistFlangeAllowance), ("EquipmentHangers", EquipmentHangers),
     ("AirHandlerInstallation", AirHandlerInstallation), ("DrainFittings", DrainFittings),
     ("SegmentalWallSpec", SegmentalWallSpec), ("SrwDrainageZone", SrwDrainageZone),
-    ("SrwChartSection", SrwChartSection), ("SrwDrain", SrwDrain),
-    ("EndRestraint", EndRestraint),
+    ("SrwChartSection", SrwChartSection), ("SrwDrain", SrwDrain), ("EndRestraint", EndRestraint),
+    ("DrainTrapSetout", DrainTrapSetout), ("AirHandlerLimits", AirHandlerLimits),
     ("ShearPanelSpec", ShearPanelSpec), ("DiaphragmSpec", DiaphragmSpec),
     ("DiaphragmDelivery", DiaphragmDelivery), ("ReceivingLine", ReceivingLine),
     ("CollectorBlocking", CollectorBlocking), ("JointNailing", JointNailing),
     ("SpecifiedReaction", SpecifiedReaction), ("TrussAppliedLoad", TrussAppliedLoad),
-    ("TrussOrder", TrussOrder),
-    ("PanelEdgeBlocking", PanelEdgeBlocking),
+    ("TrussOrder", TrussOrder), ("PanelEdgeBlocking", PanelEdgeBlocking),
     ("HeadConnector", HeadConnector), ("InServiceMoisture", InServiceMoisture),
-    ("ColumnTop", ColumnTop), ("ColumnReveal", ColumnReveal),
-    ("Library", Library), ("PlanModel", PlanModel),
-    ("BookcaseDoorSpec", BookcaseDoorSpec),
-    ("Footprint2D", Footprint2D), ("CountertopHole", CountertopHole),
-    ("ClearanceZone", ClearanceZone), ("ServicePort", ServicePort),
-    ("ShowerAssemblySpec", ShowerAssemblySpec), ("ShowerComponent", ShowerComponent),
-    ("ShowerValveDimensions", ShowerValveDimensions), ("ShowerValvePocket", ShowerValvePocket),
-    ("ShowerEnclosure", ShowerEnclosure),
+    ("ColumnTop", ColumnTop), ("ColumnReveal", ColumnReveal), ("Library", Library),
+    ("PlanModel", PlanModel), ("BookcaseDoorSpec", BookcaseDoorSpec), ("Footprint2D", Footprint2D),
+    ("CountertopHole", CountertopHole), ("ClearanceZone", ClearanceZone),
+    ("ServicePort", ServicePort), ("ShowerAssemblySpec", ShowerAssemblySpec),
+    ("ShowerComponent", ShowerComponent), ("ShowerValveDimensions", ShowerValveDimensions),
+    ("ShowerValvePocket", ShowerValvePocket), ("ShowerEnclosure", ShowerEnclosure),
     ("PlanRepresentation", PlanRepresentation), ("ModelRepresentation", ModelRepresentation),
     ("Location", Location), ("WallAttachment", WallAttachment), ("Mount", Mount),
 ):
@@ -524,11 +526,12 @@ __all__ = [
     "BracedWallPanel",
     "SuspensionAnchor", "HangingSeatType",
     "Countertop", "MillworkStandard", "RoomTrim", "StairLandingMillwork", "ShelfBank", "ShelfBay",
-    "DoorTrim", "DoorUndercut", "StairSkirt", "TrimStandard", "TrimStock", "WindowStool",
+    "DoorTrim", "DoorUndercut", "StairSkirt", "TrimStandard", "TrimStock", "WindowCasing",
+    "WindowStool",
     "DrywallStandard", "ShadowGapProfile", "TerminationBead", "PaintSpec", "PaintStandard",
-    "RoofingStandard", "ShingleSpec", "Dormer",
+    "FormedRoofTrim", "RoofingStandard", "ShingleSpec", "Dormer",
     "TileSurface", "MasonrySurface",
-    "HeaderStandard", "SheetLayoutStandard",
+    "HeaderStandard", "RoofFramingStandard", "StairFramingStandard", "SheetLayoutStandard",
     "Room", "Stair", "Roof", "GridAxis", "Annotation", "Fixture", "Furniture", "Appliance",
     "Alarm",
     "WallLiningException",
@@ -542,7 +545,7 @@ __all__ = [
     "SheathingNailing", "TrimFastening", "WindowInstallFastening", "ShearPanelSpec",
     "DiaphragmSpec", "DiaphragmDelivery", "ReceivingLine", "HeadConnector", "CollectorBlocking",
     "JointNailing", "PanelEdgeBlocking", "SpecifiedReaction", "TrussAppliedLoad", "TrussOrder",
-    "InServiceMoisture", "ColumnTop", "ColumnReveal",
+    "InServiceMoisture", "ColumnTop", "ColumnReveal", "DrainTrapSetout", "AirHandlerLimits",
     "Embed", "outside_of", "inside_of", "layers", "from_node", "centered",
     "in_slab", "under_subfloor",
     "PipeRun", "PipeAccessory", "DrainCleanout", "SleevePenetration", "DuctRun", "DuctDrain",

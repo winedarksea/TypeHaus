@@ -6,8 +6,8 @@
 # `requires_custom_milling=True` and the boards move to `haus millwork`. `jamb_allowance` is
 # the shim plus the jamb of the doors you buy — ask the supplier.
 
-from typehaus import inch
-from typehaus.model import TrimStandard
+from typehaus import inch, mm
+from typehaus.model import TrimStandard, WindowCasing
 
 TRIM = [
     TrimStandard(
@@ -19,5 +19,7 @@ TRIM = [
         reveal=inch(0.1875),
         jamb_allowance=inch(1),
         min_leg_width=inch(1.5),
+        # Outside, round each window: `applied=False` where siding or stucco runs to the unit.
+        window_casing=WindowCasing(width=mm(32), depth=mm(19)),
     ),
 ]

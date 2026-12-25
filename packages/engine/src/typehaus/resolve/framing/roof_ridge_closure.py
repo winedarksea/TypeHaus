@@ -13,8 +13,6 @@ from typehaus.resolve.model import FramedMember, ResolvedRoof
 
 RIDGE_PLATE_CONNECTION = "ridge:beveled-plate"
 RIDGE_CLOSURE_CONNECTION = "ridge:closure"
-#: TJ-4000 p.30's blocking list. Bought 14" deep and cut to the joist's plumb depth.
-_CLOSURE_PROFILE = "1.5x14 LSL"
 
 
 def plate_ring(width_m: float, depth_m: float, pitch: float) -> tuple[tuple[float, float], ...]:
@@ -26,13 +24,13 @@ def plate_ring(width_m: float, depth_m: float, pitch: float) -> tuple[tuple[floa
 
 def ridge_closures(
     roof: ResolvedRoof, rafters: tuple[FramedMember, ...], plate: FramedMember,
-    plumb_m: float, pitch: float,
+    plumb_m: float, pitch: float, stock: str,
 ) -> tuple[FramedMember, ...]:
-    """One closure per bay between adjacent rafter stations along the ridge."""
+    """One closure per bay between adjacent rafter stations along the ridge, cut from ``stock``."""
     ridge_ax = 0 if roof.ridge_direction == "x" else 1
     line = plate.p0[1 - ridge_ax]
     stations = sorted({round(r.p1[ridge_ax], 6): r for r in rafters}.items())
-    block = cross_section(_CLOSURE_PROFILE)
+    block = cross_section(stock)
     half = block.width_m / 2.0
     notch = half * pitch
     # z0 is the underside at the block's faces, where the plate has fallen away.
@@ -50,7 +48,7 @@ def ridge_closures(
         q0[1 - ridge_ax] = q1[1 - ridge_ax] = line
         q0[ridge_ax], q1[ridge_ax] = start, end
         members.append(FramedMember(
-            roof.uid, f"ridge-closure-{index:03d}", "blocking", _CLOSURE_PROFILE,
+            roof.uid, f"ridge-closure-{index:03d}", "blocking", stock,
             (q0[0], q0[1]), (q1[0], q1[1]), z0, z0 + plumb_m + notch, end - start,
             connection=RIDGE_CLOSURE_CONNECTION, section_ring=ring,
         ))

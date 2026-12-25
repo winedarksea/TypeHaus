@@ -19,6 +19,11 @@ import math
 
 from typehaus.model.enums import TrimKind
 from typehaus.quantities import M_PER_IN
+from typehaus.resolve.cladding_trim.band_joint import (
+    authored_joints_m,
+    band_joint,
+    wall_band_joint,
+)
 from typehaus.resolve.cladding_trim.members import split_stock_run
 from typehaus.resolve.cladding_trim.section import folded_section_mesh
 from typehaus.resolve.model import ResolvedSolid
@@ -33,48 +38,25 @@ from typehaus.resolve.rainscreen_closures import (
 
 STRIP_PRODUCT = "PANEL_END_STRIP"
 BAND_OUTLET_PRODUCT = "BAND_OUTLET_STRIP"
-#: The lower panel stops this far under the Transition Trim's seat: the band's outlet slot.
-BAND_PANEL_GAP_IN = 1.0
-#: The upper panel hangs this far over the Transition Trim's shelf, its batten ends open
-#: (Metal Sales BBD75 Install Guide 10/2025 p. 40): no strip, so nothing holds water there.
-BAND_UPPER_GAP_IN = 0.25
-#: The band girt backs this much of the lower panel's top, for the screw BBD75 p. 40 puts
-#: through its nail strip under the trim. The course rises from there one board face, so
-#: it also takes the trim's back leg (owner, 2026-11-01).
-BAND_PANEL_BACKING_IN = 1.0
 #: A strip is cut this short of each edge of its seat, so its aluminium edge stands off the
 #: steel legs (and the band girt's KDAT) it lies between; the gap is under the 1/8" hole.
 STRIP_EDGE_CLEAR_IN = 1.0 / 32.0
 
 
-def band_panel_top(joint_m: float) -> float:
-    """The lower panel's top under a BBD75 band: the outlet slot below the joint."""
-    return joint_m - BAND_PANEL_GAP_IN * M_PER_IN
-
-
-def band_girt_bottom(joint_m: float) -> float:
-    """The bottom of the girt course a BBD75 band joint derives."""
-    return band_panel_top(joint_m) - BAND_PANEL_BACKING_IN * M_PER_IN
-
-
 def apply_band_joints(model) -> None:
-    """Stamp each wall with its BBD75 cladding's panel joints, before its girts are laid.
+    """Stamp each wall with the girt course behind each detailed panel joint, before any is laid.
 
-    Only board-and-batten joints are cut (``resolve/board_batten.py``), so only they are
-    stamped; ``furring.course_elevations`` derives the band girt from each."""
+    Only a joint the material's kit details is cut (``resolve/board_batten.py``), so only those
+    are stamped (``furring.course_elevations`` lays them)."""
     from dataclasses import replace
 
-    finishes = {m.tag: m.finish for m in model.plan.library.materials}
     walls = []
     for wall in model.walls:
-        assembly = model.plan.library.resolve_assembly(wall.assembly) if wall.assembly else None
-        authored = {layer.name: layer for layer in assembly.layers} if assembly else {}
-        joints = sorted({j.meters for layer in wall.layers
-                         if layer.function == "cladding" and layer.name in authored
-                         and finishes.get(layer.material_ref) == "board-and-batten"
-                         for j in authored[layer.name].panel_joint_elevations
-                         if layer.band(wall)[0] < j.meters < layer.band(wall)[1]})
-        walls.append(replace(wall, panel_joints_m=tuple(joints)) if joints else wall)
+        girts = sorted({detail.girt_bottom(z) for layer in wall.layers
+                        if layer.function == "cladding"
+                        and (detail := band_joint(model.plan, layer.material_ref)) is not None
+                        for z in authored_joints_m(model.plan, wall, layer)})
+        walls.append(replace(wall, panel_joint_girts_m=tuple(girts)) if girts else wall)
     model.walls = walls
 
 
@@ -191,29 +173,27 @@ def _head_strips(model) -> None:
 
 
 def band_screen_spans(model, wall) -> list[tuple[float, float, float]]:
-    """``(joint z, s0, s1)`` along a rainscreened BBD75 band (``cladding_trim.bands``)."""
+    """``(joint z, s0, s1)`` along a rainscreened panel joint (``cladding_trim.bands``)."""
     from typehaus.resolve.cladding_trim.bands import band_spans
 
     return band_spans(model, wall) if rainscreen_band(wall.layers) is not None else []
 
 
 def _band_strips(model) -> None:
-    from typehaus.library.trim.metal_sales import BBD_TRANSITION
     from typehaus.resolve.cladding_trim.runs import cladding_face
 
-    section = BBD_TRANSITION.section_in
-    width = section[2][0] * M_PER_IN
     for wall in model.walls:
         spans = band_screen_spans(model, wall)
         if not spans:
             continue
+        detail = wall_band_joint(model.plan, wall)
+        width = detail.profile.section_in[2][0] * M_PER_IN
         layer = next(ly for ly in wall.layers if ly.function == "cladding")
         face = cladding_face(wall, layer)
         for index, (joint, lo, hi) in enumerate(spans, 1):
             x, y = face.xy(lo)
-            gap = BAND_PANEL_GAP_IN * M_PER_IN
             add_strip_run(model, uid=f"{wall.uid}-bandstrip-lower-{index}",
                           tag=f"{wall.tag}-BANDSTRIP-LOWER-{index}", storey=wall.storey,
                           host=wall.tag, product=BAND_OUTLET_PRODUCT,
-                          origin=(x, y, joint - gap), outward=face.n, along=face.d,
+                          origin=(x, y, detail.panel_top(joint)), outward=face.n, along=face.d,
                           seat=(width, 0.0), length=hi - lo)

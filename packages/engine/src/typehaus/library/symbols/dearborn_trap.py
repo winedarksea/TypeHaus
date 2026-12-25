@@ -13,12 +13,6 @@ INLET_X_IN = -5.0
 INLET_TOP_IN = 3.0
 CONNECTION_SPACING_IN = 3.5
 INLET_TO_BOTTOM_IN = 4.625
-# Installed Catlin set-out: pipes use storey Z; the disposer uses finished-floor Z.
-# RM-M-LIVING's resolved floor buildup is 26.05 mm, superseding the old 15/16 inch.
-FLOOR_BUILDUP_MM = 26.05
-DISPOSER_BASE_AFF_IN = 13.319
-ARM_START_STOREY_IN = 17.104166667
-OUTLET_HEIGHT_IN = ARM_START_STOREY_IN - FLOOR_BUILDUP_MM / 25.4 - DISPOSER_BASE_AFF_IN
 TUBE_RADIUS_IN = 0.75
 RETURN_RADIUS_IN = 1.3125
 OUTLET_BEND_RADIUS_IN = CONNECTION_SPACING_IN - 2 * RETURN_RADIUS_IN
@@ -26,22 +20,24 @@ BEND_SEGMENTS = 16
 RADIAL_SEGMENTS = 24
 NUT_RADIUS_IN = 1.0
 NUT_LENGTH_IN = 0.5
+RETURN_CENTER_Z_IN = INLET_TOP_IN - INLET_TO_BOTTOM_IN + TUBE_RADIUS_IN + RETURN_RADIUS_IN
+#: The outlet made up as low as it goes, the union nut closed on the return bend: where a
+#: type states no ``DrainTrapSetout``.
+SHORTEST_OUTLET_IN = RETURN_CENTER_Z_IN + NUT_LENGTH_IN + OUTLET_BEND_RADIUS_IN
 
 
-def dearborn_trap_parts():
+def dearborn_trap_parts(outlet_height_in: float = SHORTEST_OUTLET_IN):
     """Closed exterior solids; inlet overlaps the supplied discharge tailpiece."""
-    return_center_z = (INLET_TOP_IN - INLET_TO_BOTTOM_IN
-                       + TUBE_RADIUS_IN + RETURN_RADIUS_IN)
     # Each station stores y, z and the tangent angle measured from downward.
     stations = [(0, INLET_TOP_IN, 0)]
     for step in range(BEND_SEGMENTS + 1):
         angle = math.pi * step / BEND_SEGMENTS
         stations.append((RETURN_RADIUS_IN * (1 - math.cos(angle)),
-                         return_center_z - RETURN_RADIUS_IN * math.sin(angle), angle))
+                         RETURN_CENTER_Z_IN - RETURN_RADIUS_IN * math.sin(angle), angle))
     for step in range(BEND_SEGMENTS + 1):
         angle = math.pi / 2 * step / BEND_SEGMENTS
         stations.append((CONNECTION_SPACING_IN - OUTLET_BEND_RADIUS_IN * math.cos(angle),
-                         OUTLET_HEIGHT_IN - OUTLET_BEND_RADIUS_IN
+                         outlet_height_in - OUTLET_BEND_RADIUS_IN
                          + OUTLET_BEND_RADIUS_IN * math.sin(angle), math.pi - angle))
     positions, triangles = [], []
     for y, z, tangent in stations:
@@ -66,8 +62,8 @@ def dearborn_trap_parts():
     parts = [mesh_part(positions, outward(positions, triangles), "appliance-white")]
     for center, axis in (((INLET_X_IN, 0, INLET_TOP_IN - NUT_LENGTH_IN / 2), 2),
                          ((INLET_X_IN, 2 * RETURN_RADIUS_IN,
-                           OUTLET_HEIGHT_IN - OUTLET_BEND_RADIUS_IN), 2),
-                         ((INLET_X_IN, CONNECTION_SPACING_IN, OUTLET_HEIGHT_IN), 1)):
+                           outlet_height_in - OUTLET_BEND_RADIUS_IN), 2),
+                         ((INLET_X_IN, CONNECTION_SPACING_IN, outlet_height_in), 1)):
         parts.append(round_cylinder(center, NUT_RADIUS_IN, NUT_LENGTH_IN,
                                     axis=axis, color="appliance-white"))
     return tuple({**part, "role": "trap:dearborn-p9703wbg"} for part in parts)

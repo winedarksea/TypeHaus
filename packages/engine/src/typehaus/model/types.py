@@ -21,6 +21,7 @@ from typehaus.model.combustion_facts import CombustionFacts
 from typehaus.model.curtain_track import CurtainTrackSpec
 from typehaus.model.door_hardware import DoorHardwareItem, JambFraming
 from typehaus.model.doorway import DoorwayTreatment
+from typehaus.model.drain_trap import DrainTrapSetout
 from typehaus.model.electrical_facts import (
     DeviceElectricalFacts,
     EquipmentElectricalFacts,
@@ -66,7 +67,7 @@ from typehaus.model.track_lighting import (
     TrackLightingSpec,
 )
 from typehaus.model.wall_mount import WallMountSpec
-from typehaus.model.window_install import WindowInstallFastening
+from typehaus.model.window_install import WindowCasing, WindowInstallFastening
 from typehaus.quantities import Length, UFactor, m
 
 
@@ -261,13 +262,9 @@ class WindowType(HausModel):
     # guard at the window. "none" is the honest default — most windows have nothing, and
     # most windows do not need anything.
     fall_protection: Literal["none", "limiter", "guard", "screen_rated"] = "none"
-    # Frame depth — the unit's jamb dimension, front of frame to back. A house whose windows
-    # are *outie* derives the mount plane from the wall (notes/outie_window_truss_detail.md:
-    # "no window in this house carries a depth dimension"), which fixes where the OUTSIDE of
-    # the frame lands and says nothing about where the inside does. That difference is the
-    # interior return the stool has to cover, so a derived ``WindowStool`` depth cannot be
-    # computed without it. None means not authored: the stool reports UNKNOWN and carries no
-    # depth rather than guessing one (#32).
+    # Frame depth — the unit's jamb dimension, front of frame to back. The wall fixes where the
+    # OUTSIDE of an outie frame lands; this fixes the inside, and so the interior return a
+    # derived ``WindowStool`` covers. None: the stool reports UNKNOWN and carries no depth (#32).
     frame_depth: Length | None = None
     # Visible face of the frame, and of an operable sash ringed inside it (0 = fixed in
     # frame). Unset keeps the schematic 75 mm frame and no sash. Two fields: the stool reads
@@ -281,6 +278,8 @@ class WindowType(HausModel):
     # A mulled unit: equal lites split by fixed mullions. None face = 2 x frame face.
     lites: int = 1
     mullion_face_width: Length | None = None
+    # The exterior casing round this unit; None takes the house ``TrimStandard``'s.
+    exterior_casing: WindowCasing | None = None
     # The lower rail's top above the frame bottom (sill adaptor included), and how far an
     # inward sash laps below it. The stool sits at rail - overlap; None keeps the drawn
     # frame face and no lap.
@@ -687,11 +686,8 @@ class ApplianceType(FurnitureType, EvseElectricalFacts):
     needs: frozenset[Service] = frozenset()
     # As ``FixtureType.fixture_class``: a washer, a dishwasher, a range.
     fixture_class: FixtureClass | None = None
-    # A listed condensing (ductless) appliance — the heat-pump dryer that throws its moisture
-    # down a condensate line instead of out a wall. M1502.1 exempts exactly these from the
-    # whole of M1502, and there is no other way to tell one from a vented dryer: both are
-    # 28x40 boxes named "dryer" with a 240V port. False is the safe default — an unstated
-    # dryer is a vented dryer and owes the code a duct.
+    # A listed condensing (ductless) dryer, which M1502.1 exempts from the whole of M1502.
+    # False is the safe default: an unstated dryer is vented and owes the code a duct.
     ductless: bool = False
     # A solenoid or other fast-acting supply valve — the thing UPC 609.10 requires a
     # water-hammer arrestor for. A washer and a dishwasher both have one; a refrigerator's
@@ -707,6 +703,8 @@ class ApplianceType(FurnitureType, EvseElectricalFacts):
     # Factory door hinge side, seen from the front. Its swing zone is authored for it; an
     # `Appliance.door_hinge` on the other side mirrors the type's zones.
     door_hinge: Literal["left", "right"] | None = None
+    #: Where the house's trap arm meets a drawn trap. None draws the trap made up shortest.
+    drain_trap: DrainTrapSetout | None = None
     #: A ducted exhaust appliance's maximum rated airflow, cfm (a range hood): what MN 1346
     #: Table 501.4.1 takes 80% of. None on a recirculating hood or where unstated.
     exhaust_cfm: float | None = None

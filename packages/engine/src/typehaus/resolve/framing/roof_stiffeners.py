@@ -4,16 +4,11 @@ from __future__ import annotations
 
 import math
 
+from typehaus.model.framing_standards import DEFAULT_ROOF_FRAMING, RoofFramingStandard
 from typehaus.quantities import inch
 from typehaus.resolve.framing.profiles import cross_section, panel_profile
 from typehaus.resolve.model import FramedMember
 
-# One member is the PAIR: two 7/8" plies, each ripped 6-1/2" wide. 7/8" is TJ-4000 (Jul 2025)
-# p.29's minimum for a TJI 230/360 web stiffener (7/8" x 2 5/16"); 6-1/2" is NW-D217's 1" past
-# a 5-1/2" plate, for the H8's nails. One spec at both ends. The pair stays a single block
-# centred on the web, preserving its sheet-goods takeoff and plywood detail hatch.
-_PLY_IN = 0.875
-_STIFFENER_PROFILE = panel_profile(6.5, 2 * _PLY_IN, "stiffener")
 #: TJ-4000 p.29 / D710A 10h: tight to the bearing flange, 1/8" minimum gap at the other.
 _TOP_GAP_IN = 0.125
 _STIFFENER_MATERIAL = "struct-1-plywood"
@@ -22,6 +17,7 @@ _MINIMUM_RAFTER_RUN_M = 1e-9
 
 def bearing_stiffeners(
     rafters: tuple[FramedMember, ...], stiffened_at_ridge: bool,
+    standard: RoofFramingStandard = DEFAULT_ROOF_FRAMING,
 ) -> tuple[FramedMember, ...]:
     """One beveled pair per I-joist eave, and per ridge end on a beam or plate.
 
@@ -32,7 +28,10 @@ def bearing_stiffeners(
     shared solid, IFC, glTF and viewer without interpreting a connection label.
     """
     stiffeners: list[FramedMember] = []
-    section = cross_section(_STIFFENER_PROFILE)
+    # One member is the PAIR of plies, a single block centred on the web: one row of sheet goods.
+    profile = panel_profile(standard.stiffener_width.inches, 2 * standard.stiffener_ply.inches,
+                            "stiffener")
+    section = cross_section(profile)
     for rafter in rafters:
         joist = cross_section(rafter.profile)
         if joist.shape != "i_joist":
@@ -45,16 +44,17 @@ def bearing_stiffeners(
         plumb = (rafter.z1_m - rafter.z0_m) / joist.depth_m
         insets = (joist.flange_thickness_m * plumb,
                   (joist.flange_thickness_m + inch(_TOP_GAP_IN).meters) * plumb)
-        stiffeners.append(_beveled_stiffener(rafter, "eave", 0.0, stiffener_run, run, insets))
+        stiffeners.append(_beveled_stiffener(
+                rafter, "eave", 0.0, stiffener_run, run, insets, profile))
         if stiffened_at_ridge:
             stiffeners.append(_beveled_stiffener(
-                rafter, "ridge", run - stiffener_run, run, run, insets))
+                rafter, "ridge", run - stiffener_run, run, run, insets, profile))
     return tuple(stiffeners)
 
 
 def _beveled_stiffener(
     rafter: FramedMember, end: str, start_run_m: float, end_run_m: float, rafter_run_m: float,
-    insets: tuple[float, float],
+    insets: tuple[float, float], profile: str,
 ) -> FramedMember:
     # Keep both faces inboard: centering an upright block on an end cut protruded past the
     # eave, and using ridge elevations for the entire block put its top above the roof plane.
@@ -76,7 +76,7 @@ def _beveled_stiffener(
     stiffener_run_m = end_run_m - start_run_m
     return FramedMember(
         rafter.parent_uid, f"{rafter.child_key}-{end}-stiffener", "bearing_stiffener",
-        _STIFFENER_PROFILE, p0, p1, z0, z1, z1 - z0,
+        profile, p0, p1, z0, z1, z1 - z0,
         z0_end_m=z0_end, z1_end_m=z1_end,
         connection=f"{end}:beveled-web-stiffener", material=_STIFFENER_MATERIAL,
         # Sweep the cut side silhouette across the plies. IFC's ordinary member sweep cuts
@@ -85,5 +85,5 @@ def _beveled_stiffener(
                            (stiffener_run_m, z1_end), (0.0, z1)),
         # The panel profile's WIDTH is the rip face along the web; its DEPTH is the pair's
         # thickness across it. A horizontal-member default would put the rip across the web.
-        plan_width_m=cross_section(_STIFFENER_PROFILE).depth_m,
+        plan_width_m=cross_section(profile).depth_m,
     )

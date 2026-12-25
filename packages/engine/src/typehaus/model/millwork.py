@@ -46,6 +46,7 @@ from typehaus.model.base import Element, HausModel
 from typehaus.model.door_undercut import DoorUndercut
 from typehaus.model.enums import ShelfProcurement
 from typehaus.model.registry import register_constructor, register_element
+from typehaus.model.window_install import WindowCasing
 from typehaus.quantities import Length
 
 
@@ -379,6 +380,7 @@ class TrimStandard(Element):
     # board to the longest piece, which is what a sawyer milling to order would cut.
     stock_length: Length | None = None
     stair_skirt: StairSkirt | None = None
+    window_casing: WindowCasing = WindowCasing()  # outside, round every window on a clad wall
     # Per-stock dressed thickness and board length; a stock not listed takes ``thickness``
     # and ``stock_length``.
     stocks: tuple[TrimStock, ...] = ()

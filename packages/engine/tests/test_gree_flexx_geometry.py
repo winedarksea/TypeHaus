@@ -122,10 +122,11 @@ def test_an_enclosure_that_covers_the_zone_still_needs_obstruction_coordination(
     assert {finding.result.value for finding in findings} == {"unknown"}
 
 
-def test_other_air_handlers_do_not_inherit_gree_installation_assumptions(catlin_plan,
+def test_an_air_handler_with_neither_spec_nor_drawing_is_not_a_horizontal_one(catlin_plan,
                                                                       catlin_model_ro):
     library = catlin_plan.library.model_copy(update={"equipment_types": tuple(
-        product.model_copy(update={"model_representation": None})
+        product.model_copy(update={
+            "model_representation": None, "plan_symbol": None, "air_handler_installation": None})
         if product.model_representation and product.model_representation.symbol == SYMBOL else product
         for product in catlin_plan.library.equipment_types)})
     plan = catlin_plan.model_copy(update={"library": library})

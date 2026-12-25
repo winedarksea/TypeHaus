@@ -304,15 +304,15 @@ def _installation_seats(ctx, carriers, obj, product):
     from typehaus.model.type_parts import type_parts
 
     if (product is None or product.air_handler_installation is None
-            or obj.body_z0_m is None or product.model_representation is None):
+            or obj.body_z0_m is None):
         return []
     parts = type_parts(product)
-    pan = next(p for p in parts if p.get("role") == "flexx:emergency-pan-floor")
+    pan = next(p for p in parts if p.get("role") == "installation:emergency-pan-floor")
     bottom = obj.z_m + pan["center"][2] - pan["size"][2] / 2
     under = _seats(ctx, carriers, bottom)
     if not union_all(under).buffer(_SEAT_TOL_M).covers(part_outline(pan, obj)):
         return []
-    return [part_outline(p, obj) for p in parts if p.get("role") == "flexx:pitch-shim"
+    return [part_outline(p, obj) for p in parts if p.get("role") == "installation:pitch-shim"
             and abs(obj.z_m + p["center"][2] + p["size"][2] / 2
                     - obj.body_z0_m) <= _SEAT_TOL_M]
 

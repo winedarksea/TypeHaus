@@ -45,6 +45,7 @@ from typehaus.resolve.model import BoundaryCondition, ResolvedModel, ResolvedOpe
 from typehaus.resolve.named_refs import named_ref_findings
 from typehaus.resolve.opening_fireblock import resolve_fireblocks
 from typehaus.resolve.opening_hand import opening_hand, opening_operation
+from typehaus.resolve.opening_product_dimensions import window_faces
 from typehaus.resolve.opening_refs import opening_reference_findings
 from typehaus.resolve.paneling import resolve_paneling
 from typehaus.resolve.partition_top import apply_partition_tops
@@ -448,7 +449,7 @@ def resolve(plan: PlanModel) -> tuple[ResolvedModel, list[Finding]]:
         from typehaus.resolve.wall_abutment import cut_abutted_cladding
 
         cut_abutted_cladding(model)  # before the siding's trim, which reads the cut face
-        resolve_profiled_metal_surfaces(model)
+        findings.extend(resolve_profiled_metal_surfaces(model))
         from typehaus.resolve.cladding_trim.edges import resolve_corrugated_corners
         from typehaus.resolve.cladding_trim.mixed_corners import resolve_mixed_corners
 
@@ -486,7 +487,7 @@ def resolve(plan: PlanModel) -> tuple[ResolvedModel, list[Finding]]:
         resolve_panel_end_strips(model)
         from typehaus.resolve.roof_panel_skin import resolve_profiled_roof_surfaces
 
-        resolve_profiled_roof_surfaces(model)
+        findings.extend(resolve_profiled_roof_surfaces(model))
         from typehaus.resolve.roof_eave_rib_ends import resolve_eave_rib_ends
 
         resolve_eave_rib_ends(model)
@@ -604,7 +605,7 @@ def _resolve_openings(plan: PlanModel, model: ResolvedModel, findings: list[Find
                     flip_hinge=handed.flip_hinge, flip_swing=handed.flip_swing,
                     hand=handed.hand,
                     sizing=sizing,
-                    **_window_face_widths(plan, kind, type_ref),
+                    **(window_faces(plan, type_ref) if kind == "window" else {}),
                 )
             )
             model.conditions.append(
@@ -614,23 +615,6 @@ def _resolve_openings(plan: PlanModel, model: ResolvedModel, findings: list[Find
                     key=f"opening_perimeter:{drawn_assembly(model.plan, rw.assembly)}",
                 )
             )
-
-
-def _window_face_widths(plan: PlanModel, kind: str, type_ref: str | None) -> dict:
-    """A window type's authored frame and sash face widths, for the product geometry."""
-    window_type = (next((t for t in plan.library.window_types if t.tag == type_ref), None)
-                   if kind == "window" else None)
-    if window_type is None:
-        return {}
-    frame, sash = window_type.frame_face_width, window_type.sash_face_width
-    head, sill = window_type.frame_head_face_width, window_type.frame_sill_face_width
-    return {"frame_face_width_m": frame.meters if frame is not None else None,
-            "sash_face_width_m": sash.meters if sash is not None else 0.0,
-            "frame_head_face_width_m": head.meters if head is not None else None,
-            "frame_sill_face_width_m": sill.meters if sill is not None else None,
-            "lites": window_type.lites,
-            "mullion_face_width_m": (window_type.mullion_face_width.meters
-                                     if window_type.mullion_face_width is not None else None)}
 
 
 def _blind_depth(el, rw, findings: list[Finding]) -> float | None:

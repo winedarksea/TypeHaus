@@ -6,8 +6,8 @@ import math
 from dataclasses import dataclass, replace
 from functools import lru_cache
 
-from typehaus.library.trim.catalog import PROFILES, soffit_receiver
-from typehaus.model.cladding_trim import TrimCondition
+from typehaus.library.trim.catalog import PROFILES, RIB_CLOSURES, kit_part, soffit_receiver
+from typehaus.model.cladding_trim import METAL_PANEL_FINISHES, TrimCondition
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.cladding_trim.members import split_stock_run
 from typehaus.resolve.cladding_trim.runs import cladding_face, subtract_spans
@@ -17,9 +17,7 @@ from typehaus.resolve.geometry_members import member_box
 from typehaus.resolve.geometry_slice_box import outward_box_mesh
 from typehaus.resolve.geometry_walls import body_top_at
 from typehaus.resolve.metal_skin_profiles import (
-    CORRUGATED_PROFILE,
     PANEL_PROFILES,
-    PBR_PROFILE,
     SHEET_24_GA_M,
 )
 from typehaus.resolve.model import ResolvedSolid
@@ -95,7 +93,7 @@ def _soffit_elevation(roof, face, start, end):
 
 def _receiver(material):
     """The kit's soffit receiver, which takes the soffit's wall edge at eaves and rakes."""
-    product = material.trim_kit.get(TrimCondition.EAVE_TOP)
+    product = kit_part(material, TrimCondition.EAVE_TOP)
     return product if soffit_receiver(product) else None
 
 
@@ -115,8 +113,7 @@ def exposed_wall_top_edges(model):
         member, roof = ext.member, roofs[ext.roof_tag]
         wall = walls.get(ext.wall_uid)
         material = materials.get(member.material)
-        if (wall is None or material is None
-                or material.finish not in {"ribbed-panel", "board-and-batten", "corrugated"}):
+        if wall is None or material is None or material.finish not in METAL_PANEL_FINISHES:
             continue
         layer = next((layer for layer in wall.layers if layer.function == "cladding"
                       and layer.material_ref == member.material), None)
@@ -126,7 +123,7 @@ def exposed_wall_top_edges(model):
         z0 = member.z1_m
         z1 = member.z1_m if member.z1_end_m is None else member.z1_end_m
         condition = TrimCondition.RAKE_TOP if abs(z1-z0) > 1e-6 else TrimCondition.EAVE_TOP
-        product = material.trim_kit.get(condition, "")
+        product = kit_part(material, condition) or ""
         start = sum(a*b for a, b in zip(member.p0, face.d, strict=True))
         end = sum(a*b for a, b in zip(member.p1, face.d, strict=True))
         if end < start:
@@ -138,9 +135,10 @@ def exposed_wall_top_edges(model):
                 # rake, the receiver. An eave with no soffit keeps an empty (gap) edge.
                 soffit = _soffit_elevation(roof, face, start, end)
                 closure = (product if condition is TrimCondition.RAKE_TOP
-                           else "corrugated-outside-closure")
-                candidates.append(WallTopEdge(wall, roof, face, closure, condition,
-                                              start, end, z0, z1))
+                           else kit_part(material, TrimCondition.PANEL_TOP))
+                if closure is not None:  # else reported once, for the material
+                    candidates.append(WallTopEdge(wall, roof, face, closure, condition,
+                                                  start, end, z0, z1))
                 if soffit is not None or condition is TrimCondition.EAVE_TOP:
                     candidates.append(WallTopEdge(wall, roof, face, receiver if soffit
                                                   else "", condition, start, end,
@@ -154,7 +152,7 @@ def exposed_wall_top_edges(model):
         for layer in wall.layers:
             material = materials.get(layer.material_ref)
             if (layer.function != "cladding" or not material or not layer.polygon
-                    or material.finish not in {"ribbed-panel", "board-and-batten", "corrugated"}):
+                    or material.finish not in METAL_PANEL_FINISHES):
                 continue
             face = cladding_face(wall, layer)
             if face is None:
@@ -163,7 +161,7 @@ def exposed_wall_top_edges(model):
             tops = tuple(min(layer.band(wall)[1], body_top_at(wall, *point)) for point in points)
             condition = (TrimCondition.RAKE_TOP if abs(tops[1]-tops[0]) > 1e-6
                          else TrimCondition.EAVE_TOP)
-            product = material.trim_kit.get(condition, "")
+            product = kit_part(material, condition) or ""
             # The midpoint too: a level gable bottom meets the roof at both ends under a
             # standard heel (decision #108) and stands under the ridge between them.
             middle = (face.xy((face.lo + face.hi) / 2), (tops[0] + tops[1]) / 2)
@@ -205,10 +203,11 @@ def exposed_wall_top_edges(model):
                 soffit = _soffit_elevation(roof, face, a, b) if receiver else None
                 if soffit is not None:
                     closure = (product if condition is TrimCondition.RAKE_TOP
-                               else "corrugated-outside-closure")
-                    candidates.append(WallTopEdge(wall, roof, face, closure,
-                                                  condition, a, b, z_a + _CLOSURE_HEIGHT_M,
-                                                  z_b + _CLOSURE_HEIGHT_M))
+                               else kit_part(material, TrimCondition.PANEL_TOP))
+                    if closure is not None:
+                        candidates.append(WallTopEdge(wall, roof, face, closure,
+                                                      condition, a, b, z_a + _CLOSURE_HEIGHT_M,
+                                                      z_b + _CLOSURE_HEIGHT_M))
                     candidates.append(WallTopEdge(wall, roof, face, receiver, condition, a, b,
                                                   *soffit))
                     continue
@@ -440,29 +439,9 @@ def resolve_wall_top_closures(model):
                 _append(model, edge, f"{tag}-{index+1}", edge.product, mesh, end-start,
                         round(stock/M_PER_IN, 6))
         else:
-            if edge.product in {"6460800", "corrugated-outside-closure"}:
-                profile = PBR_PROFILE if edge.product == "6460800" else CORRUGATED_PROFILE
-                mesh = _profile_closure_mesh(model, edge, profile)
-                if mesh.positions:  # else the head leaves no room under the eave
-                    _append(model, edge, tag, edge.product, mesh, edge.length_m)
-                continue
-            # Universal foam compresses against the cut BBD75 ribs, outside the sheet.
-            skin = PANEL_PROFILES.get(_finish(model, edge.face.layer.material_ref))
-            if skin is not None:
-                mesh = _profile_closure_mesh(model, edge, skin, outside=True)
-                if mesh.positions:  # else the run lies under one rib crown: no void
-                    _append(model, edge, tag, edge.product, mesh, edge.length_m)
-                continue
-            x0, y0 = edge.face.xy(edge.start)
-            x1, y1 = edge.face.xy(edge.end)
-            n = edge.face.n
-            width = edge.face.layer.thickness_m
-            height = _CLOSURE_HEIGHT_M
-            limits = _head_limits(model, edge)
-            bottom = ((x0,y0,edge.z_start-height), (x1,y1,edge.z_end-height),
-                      (x1+n[0]*width,y1+n[1]*width,edge.z_end-height),
-                      (x0+n[0]*width,y0+n[1]*width,edge.z_start-height))
-            top = tuple((x, y, _top_z(z+height, depth, limits)) for (x, y, z), depth
-                        in zip(bottom, (0.0, 0.0, width, width), strict=True))
-            _append(model, edge, tag, edge.product, outward_box_mesh(GBox(bottom, top)),
-                    edge.length_m)
+            skin = PANEL_PROFILES[_finish(model, edge.face.layer.material_ref)]
+            mesh = _profile_closure_mesh(model, edge, skin,
+                                         outside=RIB_CLOSURES[edge.product].outside)
+            # Empty: no room under the eave, or the run lies under one rib crown.
+            if mesh.positions:
+                _append(model, edge, tag, edge.product, mesh, edge.length_m)

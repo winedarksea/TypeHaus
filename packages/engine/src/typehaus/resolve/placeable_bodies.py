@@ -49,10 +49,12 @@ def installation_prisms(obj: ResolvedCanvasObject, product) -> list[tuple]:
     drain part is its own box, so a pipe crossing the trap is not hidden by the feeder.
     """
     spec = getattr(product, "air_handler_installation", None)
-    symbol = getattr(getattr(product, "model_representation", None), "symbol", None)
-    if spec is None or symbol is None or obj.z_m is None:
+    if spec is None or obj.z_m is None:
         return []
-    from typehaus.library.symbols.flexx_installation import DRAIN_ROLES, PAN_ROLES
+    from typehaus.model.placeable_symbols._air_handler_installation import (
+        DRAIN_ROLES,
+        PAN_ROLES,
+    )
     from typehaus.model.type_parts import type_parts
     parts = type_parts(product)
 
@@ -62,11 +64,11 @@ def installation_prisms(obj: ResolvedCanvasObject, product) -> list[tuple]:
 
     out = []
     pan = [p for p in parts if p.get("role") in PAN_ROLES]
-    floor = [p for p in pan if p.get("role") == "flexx:emergency-pan-floor"]
+    floor = [p for p in pan if p.get("role") == "installation:emergency-pan-floor"]
     if floor:
         out.append(("emergency pan", part_outline(floor[0], obj), *band(pan)))
     for part in parts:
         role = part.get("role")
         if role in DRAIN_ROLES:
-            out.append((role.removeprefix("flexx:"), part_outline(part, obj), *band([part])))
+            out.append((role.removeprefix("installation:"), part_outline(part, obj), *band([part])))
     return out

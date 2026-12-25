@@ -4,6 +4,7 @@ import math
 
 from typehaus import (
     AirHandlerInstallation,
+    AirHandlerLimits,
     ClearancePolicy,
     ClearanceZone,
     DrainFittings,
@@ -67,7 +68,27 @@ FITTINGS = DrainFittings(
            "envelope stands in for Gree's factory choke plug 76718209.",
 )
 
+CABINET_DEPTH_IN = GREE_FLEXX_ULTRA_24_AH.footprint[1].inches
+
+
+def _station(tag):
+    x, _front, z = next(p for p in GREE_FLEXX_ULTRA_24_AH.ports if p.tag == tag).position
+    return x, z
+
+
 INSTALLATION = AirHandlerInstallation(
+    condensate_primary=_station("condensate_primary"),
+    condensate_secondary=_station("condensate_secondary"),
+    limits=AirHandlerLimits(
+        trap_drop=inch(2), seal_depth=inch(3), vent_rise=inch(2),
+        cabinet_slope_in_per_ft=0.125, pan_extra=inch(3),
+        source="Gree indoor IOM section 4.4, printed p.25; pan extra is the house's own"),
+    connection_caveat="The supply opening size is verified; its setback and the return clear "
+                      "aperture are not dimensioned.",
+    release_caveat="drain station and SS3 body/bracket allowance remain provisional. Verify "
+                   "rail bearing, pan seams, pitched duct transitions and float travel; "
+                   "wet-test shutdown before overflow while retaining Gree's blower delay and "
+                   "R32 controls. These dimensions do not release fabrication.",
     pan_width=inch(49.5), pan_depth=inch(27.25), pan_height=inch(2), pan_sheet=inch(0.0625),
     rail_height=inch(3), rail_width=inch(1.5), rail_wall=inch(0.125),
     rail_centers=(inch(-18), inch(18)),
@@ -103,7 +124,7 @@ def _installed_ports():
                          y * math.sin(angle) + z * math.cos(angle))
         ports.append(port.model_copy(update={
             "position": tuple(inch(v) for v in INSTALLATION.pitched_point_in(
-                tuple(v.inches for v in port.position))),
+                tuple(v.inches for v in port.position), CABINET_DEPTH_IN)),
             "direction": direction,
         }))
     primary = next(port for port in ports if port.tag == "condensate_primary")

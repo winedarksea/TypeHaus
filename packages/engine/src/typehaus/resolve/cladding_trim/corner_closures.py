@@ -10,7 +10,7 @@ import math
 from collections import defaultdict
 from dataclasses import dataclass
 
-from typehaus.library.trim.catalog import PROFILES
+from typehaus.library.trim.catalog import PROFILES, kit_part
 from typehaus.model.cladding_trim import CORNER_PROFILE_BY_KIT_PAIR, TrimCondition
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.cladding_trim.edges import _corner_face
@@ -41,8 +41,7 @@ class CornerClosure:
 
 
 def closure_key(materials, layer) -> str | None:
-    material = materials.get(layer.material_ref)
-    return material.trim_kit.get(TrimCondition.CORNER_CLOSURE) if material else None
+    return kit_part(materials.get(layer.material_ref), TrimCondition.CORNER_CLOSURE)
 
 
 def closure_shape(key: str) -> tuple[float, float]:
@@ -57,7 +56,7 @@ def _kit(wall, materials):
     for layer in wall.layers:
         material = materials.get(layer.material_ref)
         if layer.function == "cladding" and material:
-            key = material.trim_kit.get(TrimCondition.OUTSIDE_CORNER)
+            key = kit_part(material, TrimCondition.OUTSIDE_CORNER)
             if key:
                 return key
     return None

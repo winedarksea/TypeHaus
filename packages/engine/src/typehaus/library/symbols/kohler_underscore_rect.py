@@ -70,7 +70,9 @@ def _support(support_width: float, support_depth: float, width: float):
 
 
 SHELL = BathShell(support=_support, section=lambda fraction, width, depth: _box(
-    *shell_section(fraction, width, depth)))
+    *shell_section(fraction, width, depth)),
+    bottom=lambda width, depth: (width * BASIN_BOTTOM_WIDTH_IN / OVERALL_WIDTH_IN,
+                                 depth * BASIN_BOTTOM_DEPTH_IN / OVERALL_DEPTH_IN))
 
 
 def drain_x(width: float):

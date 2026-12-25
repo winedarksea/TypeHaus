@@ -36,7 +36,8 @@ def _bath_shell(product_type) -> BathShell:
         return row.bath_shell
     return BathShell(support=lambda support_width, support_depth, _width: _rectangle(
                          support_width, support_depth),
-                     section=lambda _fraction, width, depth: _rectangle(width, depth))
+                     section=lambda _fraction, width, depth: _rectangle(width, depth),
+                     bottom=lambda width, depth: (width, depth))
 
 
 def _rectangle(width, depth):
@@ -167,12 +168,15 @@ def _fit_enclosure(model, fixture, spec):
     seat_z = tub.z_m
     if abs(seat_z-floor_z-spec.mortar_bed_thickness.meters) > GEOMETRY_TOLERANCE_M:
         raise ValueError("Tub support seat must meet the mortar bed on the subfloor")
-    support = _placed(bath.support(spec.support_width.meters, spec.support_depth.meters, width),
-                      tub)
+    stated = (spec.support_width, spec.support_depth)
+    support_width, support_depth = (
+        own if size is None else size.meters
+        for size, own in zip(stated, bath.bottom(width, depth), strict=True))
+    support = _placed(bath.support(support_width, support_depth, width), tub)
     # This bottom-basin envelope is an explicit visualization assumption, not bearing design.
     _emit(model, tub, "tub_mortar_bed", "mortar-bed", support, floor_z,
           floor_z+spec.mortar_bed_thickness.meters,
-          "mortar", True)
+          spec.mortar_material_ref, True)
     strips = []
     for wall in walls:
         _wall_batts(model, tub, wall, panels, spec, walls)

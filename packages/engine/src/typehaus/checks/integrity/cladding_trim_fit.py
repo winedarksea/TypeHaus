@@ -135,11 +135,8 @@ def _depth(piece, frame) -> float:
 
 def _run_limits(ctx, pieces):
     """No BBD75 panel over 20 ft, measured up the whole facade: a panel runs through storeys."""
-    from typehaus.resolve.rainscreen_strips import (
-        BAND_PANEL_GAP_IN,
-        BAND_UPPER_GAP_IN,
-        STRIP_PRODUCT,
-    )
+    from typehaus.resolve.cladding_trim.band_joint import authored_joints_m, band_joint
+    from typehaus.resolve.rainscreen_strips import STRIP_PRODUCT
 
     model = ctx.model
     line_of = {m.wall_tag: line.tag for line in model.layout_lines for m in line.members}
@@ -154,12 +151,14 @@ def _run_limits(ctx, pieces):
     for line, faces in facades.items():
         bottom = min(seats.get(face.wall.tag, face.z0) for face in faces)
         top = max(_top_at(face.wall, face, s) for face in faces for s in (face.lo, face.hi))
-        joints = sorted({j.meters for face in faces if (spec := _spec(model, face))
-                         for j in spec.panel_joint_elevations if bottom < j.meters < top})
+        # A joint with no kit detail breaks no panel (``cladding_trim_coverage`` reports it).
+        joints = {z: detail for face in faces
+                  if (detail := band_joint(model.plan, face.layer.material_ref))
+                  for z in authored_joints_m(model.plan, face.wall, face.layer)}
         runs, start = [], bottom
-        for joint in joints:
-            runs.append((start, joint - BAND_PANEL_GAP_IN * M_PER_IN))
-            start = joint + BAND_UPPER_GAP_IN * M_PER_IN
+        for joint, detail in sorted(joints.items(), key=lambda item: item[0]):
+            runs.append((start, detail.panel_top(joint)))
+            start = joint + detail.gap_above_m
         for low, high in [*runs, (start, top)]:
             checked += 1
             if high - low > _BBD_RUN_LIMIT_M + _TOL:
@@ -179,13 +178,6 @@ def _run_limits(ctx, pieces):
                                     "trim cut within its stock length",
                                code="BBD75 Install Guide 10/2025"))
     return findings
-
-
-def _spec(model, face):
-    wall = face.wall
-    assembly = model.plan.library.resolve_assembly(wall.assembly) if wall.assembly else None
-    return next((layer for layer in (assembly.layers if assembly else ())
-                 if layer.name == face.layer.name), None)
 
 
 def _top_at(wall, face, station):
@@ -243,30 +235,32 @@ def _rake_faces(ctx):
 
 
 def _band_laps(model, pieces):
-    """Each BBD75 band's face leg laps the lower panel by the stock leg less the outlet slot.
+    """Each joint trim's face leg laps the lower panel by the stock leg less the outlet slot.
 
     The guide gives the 2-1/2 in leg over a panel run up to the seat (p. 40); the lower panel
     here stops the 1 in outlet slot short, so the lap it leaves is the honest requirement.
     An authored flashing standing in for the trim (``bands.stand_ins``) owes the same lap."""
-    from typehaus.library.trim.metal_sales import BBD_TRANSITION
+    from typehaus.resolve.cladding_trim.band_joint import wall_band_joint
     from typehaus.resolve.cladding_trim.bands import band_spans, stand_ins
-    from typehaus.resolve.rainscreen_strips import BAND_PANEL_GAP_IN, band_panel_top
 
-    (x0, z0), (x1, z1) = BBD_TRANSITION.section_in[-2:]
-    required = (math.hypot(x1 - x0, z1 - z0) - BAND_PANEL_GAP_IN) * M_PER_IN
-    back_leg = BBD_TRANSITION.section_in[0][1] * M_PER_IN
-    laps = {}
+    details = {wall.tag: detail for wall in model.walls
+               if (detail := wall_band_joint(model.plan, wall)) is not None}
+    laps, needs = {}, {}
 
-    def note(name, joint, mesh):
-        lap = band_panel_top(joint) - min(p[2] for p in mesh.positions)
+    def note(name, joint, mesh, detail):
+        lap = detail.panel_top(joint) - min(p[2] for p in mesh.positions)
         key = (name, round(joint / M_PER_IN, 3))
         laps[key] = min(laps.get(key, lap), lap)
+        (x0, z0), (x1, z1) = detail.profile.section_in[-2:]
+        needs[key] = math.hypot(x1 - x0, z1 - z0) * M_PER_IN - detail.gap_below_m
 
     for piece in pieces:
-        if piece.product == "BBD_TRANSITION" and piece.body_mesh:
+        detail = details.get(piece.host_ref)
+        if detail and piece.product == detail.product and piece.body_mesh:
             # The joint is the back leg's foot: the tag rounds it to the inch.
+            back_leg = detail.profile.section_in[0][1] * M_PER_IN
             note(piece.host_ref, max(p[2] for p in piece.body_mesh.positions) - back_leg,
-                 piece.body_mesh)
+                 piece.body_mesh, detail)
     meshes = {}
     for solid in model.solids:
         if solid.category == "flashing" and solid.body_mesh:
@@ -275,17 +269,17 @@ def _band_laps(model, pieces):
         for joint in {j for j, _lo, _hi in band_spans(model, wall)}:
             for run, _a, _b in stand_ins(model, wall, joint):
                 for mesh in meshes.get(run.uid, ()):
-                    note(run.tag, joint, mesh)
-    need = f"{required / M_PER_IN:.2f} in (the stock leg less the outlet slot)"
-    short = [key for key, lap in laps.items() if lap + _TOL < required]
+                    note(run.tag, joint, mesh, details[wall.tag])
+    if not laps:
+        return []
+    need = f"{max(needs.values()) / M_PER_IN:.2f} in (the stock leg less the outlet slot)"
+    short = [key for key, lap in laps.items() if lap + _TOL < needs[key]]
     if short:
         return [failed(FIT, f"{len(short)} band joints lap the lower panel under {need}",
                        tuple(sorted({name for name, _ in short})), code=_BAND_CITE)]
-    if laps:
-        return [passed(FIT, f"{len(laps)} band joints lap the lower panel "
-                            f"{min(laps.values()) / M_PER_IN:.2f} in, {need} needed",
-                       code=_BAND_CITE)]
-    return []
+    return [passed(FIT, f"{len(laps)} band joints lap the lower panel "
+                        f"{min(laps.values()) / M_PER_IN:.2f} in, {need} needed",
+                   code=_BAND_CITE)]
 
 
 def _site_brake(ctx, pieces):
@@ -293,13 +287,14 @@ def _site_brake(ctx, pieces):
     model, sections = ctx.model, []
     for opening, wall in metal_wall_openings(model, kinds=("window", "rough_opening")):
         frame = opening_flashing_frame(model, wall)
-        products = {p.product for p in pieces if p.host_ref == opening.tag}
-        if frame is None or not products & {"WINDOW_JAMB_CUSTOM", "WINDOW_SILL_CUSTOM"}:
+        profiles = [PROFILES.get(p.product or "") for p in pieces if p.host_ref == opening.tag]
+        braked = {p.opening_part for p in profiles if p and p.custom and not p.section_in}
+        if frame is None or not braked & {"jamb", "sill"}:
             continue
         jamb, sill = window_profile_sections(frame, opening.window_seat or small_opening_seat())
-        if "WINDOW_JAMB_CUSTOM" in products:
+        if "jamb" in braked:
             sections.append((opening.tag, "jamb", jamb))
-        if "WINDOW_SILL_CUSTOM" in products:
+        if "sill" in braked:
             sections.append((opening.tag, "sill", sill))
     for opening, wall in metal_wall_openings(model, kinds=("door",)):
         frame = opening_flashing_frame(model, wall, opening)

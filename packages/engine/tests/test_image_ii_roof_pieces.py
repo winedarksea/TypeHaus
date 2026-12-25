@@ -234,6 +234,7 @@ def test_the_image_ii_gate_is_the_roofing_material_not_the_tag(catlin_model_ro,
 
 def test_rake_and_ridge_trim_follow_the_cladding_layers_setback_by_any_name(
         catlin_model_ro) -> None:
+    from typehaus.model import FormedRoofTrim
     from typehaus.resolve.metal_skin_profiles import PANEL_PROFILES
     from typehaus.resolve.roof_panel_trim import rake_panel_trim, ridge_panel_closures
 
@@ -245,8 +246,8 @@ def test_rake_and_ridge_trim_follow_the_cladding_layers_setback_by_any_name(
         roof = dataclasses.replace(house, layer_edge_setbacks=(
             {"layer": layer or name, **dict.fromkeys(edges, -0.05)},))
         cladding = SimpleNamespace(name=name)
-        return (rake_panel_trim(roof, profile, 0.1, "steel", cladding),
-                ridge_panel_closures(roof, profile, 0.1, "steel", cladding))
+        return (rake_panel_trim(roof, profile, 0.1, "steel", cladding, FormedRoofTrim()),
+                ridge_panel_closures(roof, profile, 0.1, "steel", cladding, offset_m=0.15))
 
     assert all(pieces("metal"))
     assert pieces("metal") == pieces("roofing")

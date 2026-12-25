@@ -8,7 +8,7 @@ https://www.insinkerator.com/documents/badger-5-specifications-en-81720.pdf
 
 import math
 
-from typehaus.library.symbols.dearborn_trap import dearborn_trap_parts
+from typehaus.library.symbols.dearborn_trap import SHORTEST_OUTLET_IN, dearborn_trap_parts
 from typehaus.model.placeable_symbols._frame import box, circle
 from typehaus.model.placeable_symbols._mesh import mesh_part, outward
 from typehaus.model.placeable_symbols._round_hardware import round_cylinder
@@ -70,13 +70,20 @@ def _discharge_elbow():
     return mesh_part(positions, outward(positions, triangles), "metal-black")
 
 
-@register_symbol("badger-5-with-dearborn-p9703wbg")
+def _set_out_parts(setout, width: float, depth: float, height: float):
+    return badger_disposal(width, depth, height,
+                           trap_outlet_in=setout.outlet_above_base_in)[1]
+
+
+@register_symbol("badger-5-with-dearborn-p9703wbg", trapped_parts=_set_out_parts,
+                 lowest_trap_outlet_in=SHORTEST_OUTLET_IN)
 def badger_disposal_with_dearborn_trap(width: float, depth: float, height: float):
-    return badger_disposal(width, depth, height, include_trap=True)
+    return badger_disposal(width, depth, height, trap_outlet_in=SHORTEST_OUTLET_IN)
 
 
 @register_symbol("insinkerator-badger-5")
-def badger_disposal(width: float, depth: float, height: float, *, include_trap: bool = False):
+def badger_disposal(width: float, depth: float, height: float, *,
+                    trap_outlet_in: float | None = None):
     parts = []
     for bottom, top, radius, color in HOUSING_COURSES_IN:
         parts.append(round_cylinder((0, 0, (bottom + top) / 2), radius,
@@ -98,8 +105,8 @@ def badger_disposal(width: float, depth: float, height: float, *, include_trap: 
     parts.append(round_cylinder((1.35, -0.7, 0.08), 0.18, 0.16, axis=2,
                                 color="disposal-reset"))
     parts.append(round_cylinder((0, 0, 0.025), 0.23, 0.05, axis=2, color="metal-black"))
-    if include_trap:
-        parts.extend(dearborn_trap_parts())
+    if trap_outlet_in is not None:
+        parts.extend(dearborn_trap_parts(trap_outlet_in))
     scale = (width / BODY_DIAMETER_IN, depth / BODY_DIAMETER_IN,
              height / ASSEMBLY_HEIGHT_IN)
     scaled = []

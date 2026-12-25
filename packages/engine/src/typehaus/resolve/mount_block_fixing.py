@@ -1,7 +1,7 @@
 """How a device's mount block meets its metal wall: crown-set sides, head closure, screws.
 
 A block bears on the panel's crowns, so behind its head lie the profile's voids: the panel's
-own face closure fills them (``FACE_CLOSURE``, the closure its wall tops take). On a
+own closure fills them (``TrimCondition.PANEL_TOP``). On a
 profile with no flat (corrugated) the block widens to whole pitches so each side lands on a
 crown and takes the bead; on a pan profile its sides stay open, like its bottom. Its
 ``screws`` go in one line through its margins into a girt course, or on a wall with no
@@ -33,16 +33,21 @@ def crown_span(model: Any, wall: Any, lo: float, hi: float) -> tuple[float, floa
 
 def fix_block(model: Any, block: Any, row: Any) -> Any:
     """``block`` with its head closure, side bearing, screws and backing."""
-    from typehaus.library.trim.metal_sales import FACE_CLOSURE
-    from typehaus.resolve.panel_flats import has_flats, panel_profile
+    from typehaus.library.trim.catalog import kit_part
+    from typehaus.model.cladding_trim import TrimCondition
+    from typehaus.resolve.panel_flats import cladding_layer, has_flats, panel_profile
 
     wall = model.wall(block.wall_tag)
     profile = panel_profile(model, wall)
+    layer = cladding_layer(model, wall)
+    panel = next((m for m in model.plan.library.materials
+                  if layer is not None and m.tag == layer.material_ref), None)
     screws, backing = ((), None)
     if row.screw_ref is not None:
         screws, backing = block_screws(block, row, backing_members(model, wall))
     return replace(
-        block, head_closure=None if profile is None else FACE_CLOSURE.get(profile.key),
+        block,
+        head_closure=kit_part(panel, TrimCondition.PANEL_TOP),
         sides_bear=profile is not None and not has_flats(profile), screws=screws,
         screw_product=row.screw_ref, backing=backing)
 

@@ -14,6 +14,7 @@ from typehaus.checks.structural.placeable_interference import (
 )
 from typehaus.model.canvas import canvas_object_types
 from typehaus.model.placeable_symbols import model_parts
+from typehaus.model.type_parts import type_parts
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.geometry_ir import signed_volume
 from typehaus.resolve.mep_ports import placed_ports
@@ -31,10 +32,13 @@ def _findings(model):
 
 def _with_spec(model, **changes):
     _, product = _handler(model)
-    updated = product.model_copy(update={
-        "air_handler_installation": product.air_handler_installation.model_copy(update=changes)})
+    return _with_type(model, product.model_copy(update={
+        "air_handler_installation": product.air_handler_installation.model_copy(update=changes)}))
+
+
+def _with_type(model, updated):
     library = model.plan.library.model_copy(update={"equipment_types": tuple(
-        updated if p.tag == product.tag else p for p in model.plan.library.equipment_types)})
+        updated if p.tag == updated.tag else p for p in model.plan.library.equipment_types)})
     return replace(model, plan=model.plan.model_copy(update={"library": library}))
 
 
@@ -47,16 +51,49 @@ def test_catlin_installation_has_dimensional_clearance_and_retains_product_holds
         check_context(catlin_model_ro.plan, catlin_model_ro)))
 
 
+def test_another_makers_cabinet_is_drawn_and_graded_from_its_own_spec(catlin_model_ro):
+    _, product = _handler(catlin_model_ro)
+    other = product.model_copy(update={"model_representation": None, "plan_symbol": None})
+    roles = {p.get("role") for p in type_parts(other)}
+    assert {"cabinet", "installation:emergency-pan-floor", "installation:primary-trap"} <= roles
+    findings = _findings(_with_type(catlin_model_ro, other))
+    assert [f.result.value for f in findings] == ["pass", "unknown"]
+    # Its own maker's limits govern, and a cabinet that states no spec is asked for one.
+    spec = product.air_handler_installation
+    strict = spec.limits.model_copy(update={"seal_depth": inch(4)})
+    assert "trap seal 3 is below 4" in _findings(
+        _with_spec(catlin_model_ro, limits=strict))[0].message
+    bare = _with_type(catlin_model_ro, product.model_copy(
+        update={"air_handler_installation": None}))
+    assert [f.result.value for f in _findings(bare)] == ["unknown"]
+
+
+def test_what_a_type_leaves_unstated_reads_unknown(catlin_model_ro):
+    def graded(**unstated):
+        return [(f.result.value, f.message)
+                for f in _findings(_with_spec(catlin_model_ro, **unstated))]
+
+    limits, drawn, release = graded(limits=None, release_caveat=None, connection_caveat=None)
+    assert limits[0] == "unknown" and "states no limits" in limits[1]
+    assert drawn[0] == "pass"
+    assert release[0] == "unknown" and "states no release_caveat" in release[1]
+    (undrawn,) = graded(condensate_primary=None)
+    assert undrawn[0] == "unknown" and "condensate_primary" in undrawn[1]
+    _, product = _handler(_with_spec(catlin_model_ro, condensate_primary=None))
+    roles = {p.get("role") for p in type_parts(product)}
+    assert "installation:emergency-pan-floor" in roles and "installation:primary-trap" not in roles
+
+
 def test_installed_parts_are_closed_positive_volume_and_shared_with_viewer(catlin_model_ro):
     obj, product = _handler(catlin_model_ro)
     parts = model_parts("gree-flexx-ultra-24-horizontal",
                         *(v.meters for v in (*product.footprint, product.height)),
                         air_handler_installation=product.air_handler_installation)
     roles = {p.get("role") for p in parts}
-    assert {"flexx:emergency-pan-floor", "flexx:emergency-pan-rim", "flexx:support-rail",
-            "flexx:pitch-shim", "flexx:primary-trap", "flexx:float-switch",
-            "flexx:capped-cleanout", "flexx:downstream-vent", "flexx:drain-union",
-            "flexx:secondary-plug"} <= roles
+    assert {"installation:emergency-pan-floor", "installation:emergency-pan-rim", "installation:support-rail",
+            "installation:pitch-shim", "installation:primary-trap", "installation:float-switch",
+            "installation:capped-cleanout", "installation:downstream-vent", "installation:drain-union",
+            "installation:secondary-plug"} <= roles
     for part in parts:
         mesh = part["mesh"]
         assert signed_volume(mesh["positions"], mesh["triangles"]) > 0, part.get("role")

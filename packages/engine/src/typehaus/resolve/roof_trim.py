@@ -27,9 +27,10 @@ from __future__ import annotations
 import math
 
 from typehaus.model.enums import LayerFunction
+from typehaus.model.roofing import FormedRoofTrim
 from typehaus.model.spatial import Roof
 from typehaus.model.trim import EaveGutter, EaveTrim
-from typehaus.quantities import M_PER_IN, inch
+from typehaus.quantities import M_PER_IN
 from typehaus.resolve.flashing_config import FLASHING
 from typehaus.resolve.framing.profiles import panel_profile
 from typehaus.resolve.model import FramedMember, ResolvedModel, ResolvedRoof, ResolvedWall
@@ -59,25 +60,12 @@ from typehaus.resolve.roof_panel_trim import (
 )
 from typehaus.resolve.roof_ridge_trim import ridge_vent_members as _ridge_vent_members
 from typehaus.resolve.roof_soffit import SoffitRun, soffit_members, soffit_runs
+from typehaus.resolve.roof_vent_paths import formed_roof_trim
 from typehaus.resolve.trim_bands import formed_edge_bands, open_channel_bands
 
 # A fascia board is envelope trim by category, but it is also the nailer the carpenter hangs
 # off the rafter tails — so it has to show up under a framing view toggle too.
 _FASCIA_TRADE = "framing"
-
-# The corner trim capping a wrapped (continuous standing-seam) roof edge: a formed angle
-# read as a box straddling the wall-cladding/roofing joint. Its plan thickness clears the
-# roofing's drip lap (the metal runs ~0.6" proud of the furring); its vertical leg laps down
-# over the top of the wall panels.
-_CORNER_TRIM_THICKNESS_M = inch(1.25).meters
-# 4", not 2". On a zero-overhang gable this piece is the
-# only thing standing at the rake, so its leg *is* the barge board: at 2" it showed a 2-1/2"
-# face, which against a wall of the same metal read as no edge at all. 4" gives a 4-1/2"
-# band with a 1-1/4" projection to throw a shadow — still ordinary brake-formed stock off
-# the same coil, a longer flange and nothing else, bounded only by coil width. Only roofs
-# taking the continuous-skin path have this piece at all (a roof with an overhang gets
-# fascia + soffit instead), so this is the rake trim of a wrapped edge and nothing else.
-_CORNER_TRIM_LEG_M = inch(4).meters
 
 
 def _closed_run_keys(model: ResolvedModel, roof: ResolvedRoof) -> frozenset[str]:
@@ -281,13 +269,14 @@ def _edge_cladding_members(
     # roofing underside, and the joint gets a corner trim piece instead of a drip-edge band.
     if continuous_skin_cladding(model, roof, walls):
         element = model.plan.by_tag(roof.tag)
-        members = _corner_trim_members(roof, cladding, mating, slope_factor, element, layers, walls,
-                                       closed)
+        formed = formed_roof_trim(model.plan)
+        members = _corner_trim_members(roof, cladding, mating, slope_factor, formed, element,
+                                       layers, walls, closed)
         profile = panel_profile_for_layer(model, cladding)
         if profile:
             members += rake_panel_trim(roof, profile, mating.cladding_under,
                                        _edge_trim_material(element, cladding.material_ref),
-                                       cladding, skip=closed)
+                                       cladding, formed, skip=closed)
         return members
     base = mating.foam_under * slope_factor          # where the wall cladding stops
     height = mating.cladding_under * slope_factor - base
@@ -335,7 +324,7 @@ def _edge_trim_material(element, default: str | None) -> str | None:
 
 
 def _corner_trim_members(
-    roof: ResolvedRoof, cladding, mating, slope_factor: float,
+    roof: ResolvedRoof, cladding, mating, slope_factor: float, formed: FormedRoofTrim,
     element=None, layers=(), walls: tuple[ResolvedWall, ...] = (),
     closed: frozenset[str] = frozenset(),
 ) -> tuple[FramedMember, ...]:
@@ -359,13 +348,14 @@ def _corner_trim_members(
     """
     # Eave pan/hem stays at the membrane, independent of the seam crown.
     # Image II guide pp. 20–23. Its rib ends are sealed, not vented (roof_eave_rib_ends).
+    lap, leg = formed.edge_lap.meters, formed.edge_leg.meters
     top = (mating.cladding_under + cladding.thickness.meters) * slope_factor
-    z_lo = mating.cladding_under * slope_factor - _CORNER_TRIM_LEG_M
-    bands = formed_edge_bands(_CORNER_TRIM_THICKNESS_M, top - z_lo, FLASHING.sheet_m)
+    z_lo = mating.cladding_under * slope_factor - leg
+    bands = formed_edge_bands(lap, top - z_lo, FLASHING.sheet_m)
     material = _edge_trim_material(element, cladding.material_ref)
     trim = element.eave_trim if isinstance(element, Roof) else None
     slope = roof_slope(roof)
-    shell = min(FLASHING.sheet_m, _CORNER_TRIM_THICKNESS_M / 3.0)
+    shell = min(FLASHING.sheet_m, lap / 3.0)
     members: list[FramedMember] = []
     for run in roof_edge_runs(roof):
         if run.key in closed:
@@ -379,7 +369,7 @@ def _corner_trim_members(
             members.extend(wrapped_drip_edge(
                 roof, run, spec, slope=slope, deck_top=deck_top_m(layers, slope_factor),
                 bend=deck_edge_m(roof, layers, run), nose_floor=head,
-                face_in=_CORNER_TRIM_THICKNESS_M - shell, face_bottom=z_lo, shell=shell,
+                face_in=lap - shell, face_bottom=z_lo, shell=shell,
                 material=material))
             continue
         # Inner face on the footprint edge (the wall cladding's outer face), outer face
@@ -387,7 +377,7 @@ def _corner_trim_members(
         # the outboard face reads negative there; ``_offset`` measures along the outward
         # normal, where the same face reads positive. Signing the centre the mitre's way put
         # the trim inboard of the edge — buried in the wall cladding it is meant to lap over.
-        span = mitred_span(run, -_CORNER_TRIM_THICKNESS_M, 0.0)
+        span = mitred_span(run, -lap, 0.0)
         if span is None:
             continue
         for key, offset, band_t, bottom_drop, top_drop in bands:

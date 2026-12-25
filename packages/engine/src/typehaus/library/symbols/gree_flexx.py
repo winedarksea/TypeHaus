@@ -9,6 +9,7 @@ import math
 
 from typehaus.model.placeable_symbols._frame import box, line, rect
 from typehaus.model.placeable_symbols._mesh import mesh_part, outward
+from typehaus.model.placeable_symbols.registry import register_symbol
 
 CABINET_IN = (43.5, 21.25, 18.125)
 SUPPLY_OPENING_IN = (11.625, 16.75)  # local y span, z span
@@ -45,6 +46,7 @@ def _round_connection_marker(x, y, z, radius, thickness):
     return mesh_part(vertices, outward(vertices, triangles), "brass")
 
 
+@register_symbol("gree-flexx-ultra-24-horizontal", horizontal_air_handler=True)
 def gree_flexx_horizontal(width, depth, height):
     """An open shell: no solid end cap masquerading as an air connection."""
     sx, sy, sz = (value / reference for value, reference in

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 
+from typehaus.model.framing_standards import DEFAULT_STAIR_FRAMING, StairFramingStandard
 from typehaus.model.spatial import Stair
 from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.model import FramedMember
@@ -16,15 +17,13 @@ from typehaus.resolve.stairs.common import (
     plumb_depth,
 )
 
-# A tier rim/joist is deck framing, not a stair member: DCA 6 sizes an intermediate
-# landing off its DECK tables, and 2x8 is what the landing beside these tiers uses.
-_TIER_FRAME_PROFILE = "2x8"
-
 
 def _straight_stair_members(stair: Stair, minx: float, miny: float, z0: float,
                             risers: int, riser: float,
                             going: float, tread_depth: float,
-                            nosing: float) -> tuple[FramedMember, ...]:
+                            nosing: float,
+                            stock: StairFramingStandard = DEFAULT_STAIR_FRAMING,
+                            ) -> tuple[FramedMember, ...]:
     along_x = stair.run_direction == "x"
     start_x, start_y = stair.start.xy_m if stair.start is not None else (minx, miny)
     width = stair.width.meters
@@ -51,7 +50,7 @@ def _straight_stair_members(stair: Stair, minx: float, miny: float, z0: float,
                               tread_depth, nosing, width, sign, along_x)
     if stair.carriage == "box":
         return _box_tier_members(stair, start_x, start_y, z0, risers, riser, going,
-                                 tread_depth, nosing, width, sign, along_x, offsets)
+                                 tread_depth, nosing, width, sign, along_x, offsets, stock)
     stringer_depth = plumb_depth(stair.stringer_profile, riser, going)
     # Both ends are notch lines — the first tread board and the arrival subfloor sit *on*
     # them (``_notch_z``), which is what keeps the rake straight and the first and last
@@ -115,7 +114,8 @@ def _tread_members(stair: Stair, start_x: float, start_y: float, z0: float,
 def _box_tier_members(stair: Stair, start_x: float, start_y: float, z0: float,
                       risers: int, riser: float, going: float, tread_depth: float,
                       nosing: float, width: float, sign: int, along_x: bool,
-                      offsets: list[float]) -> tuple[FramedMember, ...]:
+                      offsets: list[float],
+                      stock: StairFramingStandard) -> tuple[FramedMember, ...]:
     """One framed box per tread, stacked — the carriage a broad shallow terrace tier wants.
 
     Each box is a rim front and back with joists between them running FRONT TO BACK (up the
@@ -137,7 +137,7 @@ def _box_tier_members(stair: Stair, start_x: float, start_y: float, z0: float,
     ``landing_framing``, the category a tier already is.
     """
     thickness = _tread_thickness(stair)
-    joist_depth = cross_section(_TIER_FRAME_PROFILE).depth_m
+    joist_depth = cross_section(stock.landing_member).depth_m
     out: list[FramedMember] = []
     for index in range(risers - 1):
         top = z0 + riser * (index + 1)          # the finished walking face of this tier
@@ -158,7 +158,7 @@ def _box_tier_members(stair: Stair, start_x: float, start_y: float, z0: float,
                         (start_x + width, start_y + sign * along))
             out.append(FramedMember(
                 stair.uid, f"tier-{index:03d}-rim-{edge}", "landing_framing",
-                _TIER_FRAME_PROFILE, a, b, frame_z0, frame_z1, width))
+                stock.landing_member, a, b, frame_z0, frame_z1, width))
         # Joists between them, front to back, at the tread product's own support spacing.
         for step, offset in enumerate(offsets):
             if along_x:
@@ -169,7 +169,7 @@ def _box_tier_members(stair: Stair, start_x: float, start_y: float, z0: float,
                         (start_x + offset, start_y + sign * front))
             out.append(FramedMember(
                 stair.uid, f"tier-{index:03d}-joist-{step:03d}", "landing_framing",
-                _TIER_FRAME_PROFILE, a, b, frame_z0, frame_z1, abs(going)))
+                stock.landing_member, a, b, frame_z0, frame_z1, abs(going)))
     out.extend(_tread_members(stair, start_x, start_y, z0, risers, riser, going,
                               tread_depth, nosing, width, sign, along_x))
     return tuple(out)

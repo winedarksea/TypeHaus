@@ -4,13 +4,14 @@ import math
 from dataclasses import replace
 from functools import lru_cache
 
+from typehaus.findings import Finding
 from typehaus.resolve.geometry_ir import GMesh
 from typehaus.resolve.geometry_roofs import _face_normal, layer_inset_rect, plane_triangles
 from typehaus.resolve.metal_skin_profiles import (
     PANEL_PROFILES,
-    PROFILE_DEPTH_TOLERANCE_M,
     _inset_section,
     _section_ribbon_faces,
+    depth_mismatch,
 )
 from typehaus.resolve.roof_edge_geometry import bbox, seam_register_roofs
 from typehaus.resolve.roof_image_ii_pan_end import (
@@ -23,6 +24,16 @@ from typehaus.resolve.surface_clipping import clip_faces, cross, dot, mesh_from_
 
 
 def profiled_roof_layers(roof, model):
+    """The layers drawn as folded panels: a panel of the wrong thickness is flat, with no ribs."""
+    return (entry for entry in _panel_layers(roof, model) if _mismatch(roof, entry) is None)
+
+
+def _mismatch(roof, entry) -> Finding | None:
+    layer, _, _, profile = entry
+    return depth_mismatch(roof.tag, layer.name, layer.thickness.meters, profile)
+
+
+def _panel_layers(roof, model):
     assembly = model.plan.library.resolve_assembly(roof.assembly) if roof.assembly else None
     setbacks = {entry["layer"]: entry for entry in roof.layer_edge_setbacks}
     finishes = {material.tag: material.finish for material in model.plan.library.materials}
@@ -169,15 +180,14 @@ def _roof_plane_mesh(pair, along_x, low, high, base, ridge, section, sheet_thick
     return mesh_from_faces(pieces, world, dot(cross(along, normal), fall) < 0)
 
 
-def resolve_profiled_roof_surfaces(model):
+def resolve_profiled_roof_surfaces(model) -> list[Finding]:
+    findings = []
     for index, roof in enumerate(model.roofs):
         meshes = []
         hems = ()
+        wrong = (_mismatch(roof, entry) for entry in _panel_layers(roof, model))
+        findings.extend(finding for finding in wrong if finding is not None)
         for layer, base, rect, profile in profiled_roof_layers(roof, model):
-            if abs(layer.thickness.meters - profile.depth_m) > PROFILE_DEPTH_TOLERANCE_M:
-                raise ValueError(
-                    f"{roof.tag}: {profile.key} roofing envelope must match profile depth"
-                )
             anchor = seam_anchor(model, roof)
             meshes.append((layer.name, roof_profile_mesh(roof, rect, base, profile, anchor)))
             if profile.key == "standing-seam":
@@ -187,3 +197,4 @@ def resolve_profiled_roof_surfaces(model):
                                       skip=wrapped, anchor=anchor) + ends
         model.roofs[index] = replace(roof, layer_surface_meshes=tuple(meshes),
                                      members=roof.members + hems)
+    return findings

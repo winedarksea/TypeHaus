@@ -16,7 +16,7 @@ from typehaus.model.fixture_class import FixtureClass
 
 if TYPE_CHECKING:
     from typehaus.model.placeable_symbols._families import Builder
-    from typehaus.model.placeable_symbols._frame import Part, Stroke
+    from typehaus.model.placeable_symbols._frame import Part
 
 
 Ring = tuple[tuple[float, float], ...]
@@ -30,6 +30,8 @@ class BathShell:
     support: Callable[[float, float, float], Ring]
     #: (height fraction, bath width, bath depth) -> the outer shell's section there.
     section: Callable[[float, float, float], Ring]
+    #: (bath width, bath depth) -> the basin bottom's (width, depth), the default support size.
+    bottom: Callable[[float, float], tuple[float, float]]
 
 
 @dataclass(frozen=True)
@@ -50,10 +52,12 @@ class SymbolRow:
     bath_shell: BathShell | None = None
     #: (width, depth, height, ports) -> the parts, where the ports cut the drawn body.
     ported_parts: Callable[..., tuple[Part, ...]] | None = None
-    #: (air handler installation, width, depth) -> strokes added to the plan glyph.
-    installed_strokes: Callable[..., tuple[Stroke, ...]] | None = None
-    #: (air handler installation, width, depth, height) -> the parts as installed.
-    installed_parts: Callable[..., tuple[Part, ...]] | None = None
+    #: (drain trap set-out, width, depth, height) -> the parts with the trap at that set-out.
+    trapped_parts: Callable[..., tuple[Part, ...]] | None = None
+    #: The lowest that trap's outlet makes up, inches over the body's base.
+    lowest_trap_outlet_in: float | None = None
+    #: A cabinet laid flat over a pan: it owes an ``AirHandlerInstallation``.
+    horizontal_air_handler: bool = False
 
 
 _ROWS: dict[str, SymbolRow] = {}

@@ -131,7 +131,8 @@ class WindowWellStandard(Element):
 
 class WellNotch(HausModel):
     """A gap in a cast well's rim for a stair. ``side`` is the well wall it is cut in, in plan
-    words (project north); ``start``/``end`` are project x on a north or south wall, else y."""
+    words (project north), the nearest one on a skew house wall; ``start``/``end`` are project x
+    on a north or south wall, else y, read along that wall's inside face."""
 
     side: Literal["north", "south", "east", "west"]
     start: Length

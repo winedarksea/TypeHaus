@@ -11,14 +11,14 @@ from __future__ import annotations
 
 from typehaus.checks.integrity.cladding_trim_runs import spans_cover
 from typehaus.findings import failed, passed
+from typehaus.model.cladding_trim import METAL_PANEL_FINISHES
 from typehaus.quantities import M_PER_IN
+from typehaus.resolve.cladding_trim.band_joint import BAND_PANEL_BACKING_IN, wall_band_joint
 from typehaus.resolve.cladding_trim.bands import band_spans
 from typehaus.resolve.cladding_trim.runs import covered_below, metal_faces
 from typehaus.resolve.framing.truss_girts import truss_girt_bands
-from typehaus.resolve.rainscreen_strips import BAND_PANEL_BACKING_IN, band_panel_top
 
 _CITE = "BBD75 Install Guide 10/2025 p. 40"
-_METAL = {"board-and-batten", "ribbed-panel", "corrugated"}
 #: A course is held back half a board from a corner or a post it butts.
 _END_ALLOWANCE_M = 1.0 * M_PER_IN
 _TOL = 1e-6
@@ -36,7 +36,8 @@ def _tops(model, face, faces, band_name):
     from typehaus.resolve.framing.openings import framed_around
 
     wall = face.wall
-    tops = [(band_panel_top(joint), s0, s1, f"band at {joint / M_PER_IN:.0f} in")
+    detail = wall_band_joint(model.plan, wall)
+    tops = [(detail.panel_top(joint), s0, s1, f"band at {joint / M_PER_IN:.0f} in")
             for joint, s0, s1 in band_spans(model, wall)]
     tops += [(wall.base_ref_z_m + opening.sill_m, a, b, f"{opening.tag} sill")
              for opening, a, b in face.openings(model)
@@ -52,7 +53,7 @@ def _tops(model, face, faces, band_name):
 
 def panel_top_girts(ctx, rule: str) -> list:
     model = ctx.model
-    faces = list(metal_faces(model, _METAL))
+    faces = list(metal_faces(model, METAL_PANEL_FINISHES))
     backing = BAND_PANEL_BACKING_IN * M_PER_IN
     bare, checked = {}, 0
     for face in faces:

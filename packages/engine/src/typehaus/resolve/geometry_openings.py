@@ -63,13 +63,7 @@ _DOOR_LEAF_KEY = "door_leaf"
 # frame/mullion/stile boxes of any opening in a clad wall take the same charcoal, so the
 # whole exterior unit reads as one dark product against the siding.
 _WINDOW_TRIM_KEY = "window_trim"
-# 1 1/4" casing face around the RO — the visible width of the J-channel/flat trim a sided
-# wall actually returns into, not a wide craftsman casing. A wider casing (2 1/2") reads far
-# too heavy in 3D: the casing and the window's own frame are both charcoal on a clad wall,
-# so what a viewer sees is one band of casing + frame face, and at 2 1/2" that band came to
-# 5 1/2" a side.
-_WINDOW_TRIM_FACE_WIDTH_M = 0.032            # 1 1/4" casing face around the RO
-_WINDOW_TRIM_PROUD_DEPTH_M = 0.019           # 3/4" board proud of the cladding plane
+# Its size is the house's ``WindowCasing``, on ``ResolvedOpening.casing_width_m``.
 
 
 def _exterior_face(wall: ResolvedWall) -> tuple[float, float] | None:
@@ -181,7 +175,7 @@ def _opening_parts(wall: ResolvedWall, opening, operation: DoorOperation | None,
         sign = exterior[1] if exterior is not None else math.copysign(
             1.0, seat.outer_m - seat.inner_m)
         outer_edge = (seat.outer_m if mounted
-                      else exterior[0] + sign * _WINDOW_TRIM_PROUD_DEPTH_M)
+                      else exterior[0] + sign * opening.casing_proud_m)
         inner_edge = -sign * (depth / 2.0)
         if seat is not None and seat.frame_depth_m:
             # The product's own depth off its outer face (the stool and returns meet it).
@@ -385,14 +379,15 @@ def _opening_parts(wall: ResolvedWall, opening, operation: DoorOperation | None,
                                       (-_WINDOW_GLAZING_THICKNESS_M / 2.0,
                                        _WINDOW_GLAZING_THICKNESS_M / 2.0), z0 + sill)
     if (opening.kind == "window" and exterior is not None
+            and opening.casing_width_m > 0.0
             and not getattr(opening, "kit_trimmed", False)
             and (seat is None or seat.mount in (None, "casing"))):
         # Picture-frame casing on the cladding plane: two jambs beside the RO, a head
         # band over it, an apron under the sill, each a flat board sitting proud of the
         # exterior face. Appended last so every pre-existing part keeps its box order.
         plane, sign = exterior
-        trim_w = _WINDOW_TRIM_FACE_WIDTH_M
-        trim_offset = plane + sign * _WINDOW_TRIM_PROUD_DEPTH_M / 2.0
+        trim_w, proud = opening.casing_width_m, opening.casing_proud_m
+        trim_offset = plane + sign * proud / 2.0
         head_z = z0 + ro_sill + ro_height
         bands = (
             (trim_w, ro_height, -ro_width / 2.0 - trim_w / 2.0, z0 + ro_sill),
@@ -413,7 +408,7 @@ def _opening_parts(wall: ResolvedWall, opening, operation: DoorOperation | None,
                     for end in (-1.0, 1.0)])
             if z_top - base_z <= 1e-9:
                 continue
-            trim_solids.append(box(band_w, z_top - base_z, _WINDOW_TRIM_PROUD_DEPTH_M,
+            trim_solids.append(box(band_w, z_top - base_z, proud,
                                    along, base_z + (z_top - base_z) / 2.0, trim_offset))
         if trim_solids:
             parts.append(GPart(key="exterior_trim", material_key=_WINDOW_TRIM_KEY,

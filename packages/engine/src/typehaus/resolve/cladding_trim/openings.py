@@ -8,14 +8,14 @@ from __future__ import annotations
 from dataclasses import dataclass
 from math import hypot, isfinite
 
-#: The catalog head every metal-wall window takes (58114XX). BBD75's own Head Trim 58720XX
-#: is a trim-first head whose return runs over the frame, so the outie keeps this one.
-WINDOW_HEAD_PRODUCT = "OPENING_HEAD"
+from typehaus.library.trim.catalog import PROFILES, kit_part
+from typehaus.model.cladding_trim import METAL_PANEL_FINISHES, TrimCondition
 
 
 def is_window_head(product: str | None) -> bool:
-    """Whether a trim product is the catalog window head a panel end seats in."""
-    return product == WINDOW_HEAD_PRODUCT
+    """Whether a trim product is a metal window head a panel end seats in."""
+    profile = PROFILES.get(product or "")
+    return profile is not None and profile.opening_part == "head"
 
 
 @dataclass(frozen=True)
@@ -73,16 +73,19 @@ def window_sill_section(reveal_in: float, sill_rise_in: float, *,
 def is_profiled_metal_wall(model, wall) -> bool:
     """Identify the wall skins for which the window-first kit is specified."""
     finishes = {material.tag: material.finish for material in model.plan.library.materials}
-    return any(layer.function == "cladding" and finishes.get(layer.material_ref) in {
-        "ribbed-panel", "board-and-batten", "corrugated",
-    } for layer in wall.layers)
+    return any(layer.function == "cladding"
+               and finishes.get(layer.material_ref) in METAL_PANEL_FINISHES
+               for layer in wall.layers)
 
 
-def cladding_finish(model, wall) -> str | None:
-    """The finish of the wall's cladding layer, or None on a wall with none."""
-    finishes = {material.tag: material.finish for material in model.plan.library.materials}
-    return next((finishes.get(layer.material_ref) for layer in wall.layers
-                 if layer.function == "cladding"), None)
+def opening_trim(model, wall, condition: TrimCondition):
+    """(product, profile) the wall's metal panel names for one side of a window, or None."""
+    panels = {material.tag: material for material in model.plan.library.materials
+              if material.finish in METAL_PANEL_FINISHES}
+    panel = next(panels[layer.material_ref] for layer in wall.layers
+                 if layer.function == "cladding" and layer.material_ref in panels)
+    key = kit_part(panel, condition)
+    return (key, PROFILES[key]) if key else None
 
 
 def opening_cuts_profiled_metal_cladding(model, wall, opening) -> bool:
@@ -90,9 +93,9 @@ def opening_cuts_profiled_metal_cladding(model, wall, opening) -> bool:
     from typehaus.resolve.geometry_walls import cuts_layer
 
     finishes = {material.tag: material.finish for material in model.plan.library.materials}
-    return any(layer.function == "cladding" and finishes.get(layer.material_ref) in {
-        "ribbed-panel", "board-and-batten", "corrugated",
-    } and cuts_layer(wall, layer.name, opening) for layer in wall.layers)
+    return any(layer.function == "cladding"
+               and finishes.get(layer.material_ref) in METAL_PANEL_FINISHES
+               and cuts_layer(wall, layer.name, opening) for layer in wall.layers)
 
 
 def window_profile_sections(frame, seat):
@@ -112,18 +115,13 @@ def brake_girth_and_bends(points_in) -> tuple[float, int]:
 
 
 def window_trim_solids(model, wall, opening, frame, material, seat=None):
-    """Sweep the stock head and custom jamb/sill around a seated metal-wall window.
+    """Sweep the panel kit's head, jambs and sill around a seated metal-wall window; a side
+    the kit names no part for stays bare (``integrity.cladding_trim_coverage``).
 
     ``seat`` stands in for ``opening.window_seat`` on a rough opening with no unit.
     """
     from dataclasses import replace
 
-    from typehaus.library.trim.metal_sales import (
-        OPENING_HEAD,
-        PBR_WINDOW_JAMB,
-        WINDOW_JAMB_CUSTOM,
-        WINDOW_SILL_CUSTOM,
-    )
     from typehaus.resolve.cladding_trim.members import split_stock_run
     from typehaus.resolve.cladding_trim.section import folded_section_mesh
     from typehaus.resolve.flashing_config import FLASHING
@@ -135,22 +133,16 @@ def window_trim_solids(model, wall, opening, frame, material, seat=None):
     hi = lo + opening.width_m
     sill = wall.base_ref_z_m + opening.sill_m
     head = sill + opening.height_m - seat.head_drop_m
-    jamb_points, sill_points = window_profile_sections(frame, seat)
+    head_trim, jamb_trim, sill_trim = (opening_trim(model, wall, side) for side in (
+        TrimCondition.OPENING_HEAD, TrimCondition.OPENING_JAMB, TrimCondition.OPENING_SILL))
+    sill_points = () if sill_trim is None else (
+        sill_trim[1].section_in or window_profile_sections(frame, seat)[1])
     # A window's trim stands on the membrane lining its RO; a bare RO has none.
     lined = opening.kind == "window"
     jamb_face = frame.mount + (FLASHING.perimeter_membrane_m if lined else 0.0)
     sill_face = frame.mount + (FLASHING.sill_membrane_m if lined else 0.0)
     # The jamb's inboard flange shares the sill upstand's plane, so it stands on the upstand's top.
-    jamb_base = sill + max(z for _, z in sill_points) * INCH_M
-    # PBR ribs take the catalog jamb; BBD75 and corrugated keep the site-brake section.
-    if cladding_finish(model, wall) == "ribbed-panel":
-        jamb_key, jamb_profile = "PBR_WINDOW_JAMB", PBR_WINDOW_JAMB
-        jamb_points = PBR_WINDOW_JAMB.section_in
-    else:
-        jamb_key, jamb_profile = "WINDOW_JAMB_CUSTOM", WINDOW_JAMB_CUSTOM
-        # Its panel-side leg bears on the rib plane, so the reveal is measured off the membrane.
-        jamb_points = window_jamb_section((frame.clad - jamb_face) / INCH_M,
-                                          seat.jamb_inset_m / INCH_M).points_in
+    jamb_base = sill + max((z for _, z in sill_points), default=0.0) * INCH_M
     solids = []
     axis_up = (0.0, 0.0, 1.0)
     outward = (*frame.outward, 0.0)
@@ -175,16 +167,21 @@ def window_trim_solids(model, wall, opening, frame, material, seat=None):
 
     # Each sheet is traced on its bearing face and stands outboard of the membrane under it:
     # metal laps over the flashing, never behind it.
-    for key, station, sign in (("jamb-left", lo, 1.0), ("jamb-right", hi, -1.0)):
-        add(key, jamb_key, jamb_profile, jamb_points,
-            frame.point(station, jamb_face, jamb_base),
-            tuple(v * sign for v in along), outward, axis_up, head - jamb_base)
-    add("sill", "WINDOW_SILL_CUSTOM", WINDOW_SILL_CUSTOM, sill_points,
-        frame.point(lo, sill_face, sill), outward, axis_up, along, opening.width_m)
-    # 58114XX's one-inch inner upstand folds against its back leg, so the bearing face sweeps.
-    add("head", WINDOW_HEAD_PRODUCT, OPENING_HEAD, OPENING_HEAD.section_in,
-        frame.point(lo - INCH_M, jamb_face, head), outward, axis_up, along,
-        opening.width_m + 2 * INCH_M)
+    if jamb_trim is not None:
+        # A braked jamb's panel leg bears on the rib plane: its reveal is off the membrane.
+        jamb_points = jamb_trim[1].section_in or window_jamb_section(
+            (frame.clad - jamb_face) / INCH_M, seat.jamb_inset_m / INCH_M).points_in
+        for key, station, sign in (("jamb-left", lo, 1.0), ("jamb-right", hi, -1.0)):
+            add(key, *jamb_trim, jamb_points, frame.point(station, jamb_face, jamb_base),
+                tuple(v * sign for v in along), outward, axis_up, head - jamb_base)
+    if sill_trim is not None:
+        add("sill", *sill_trim, sill_points,
+            frame.point(lo, sill_face, sill), outward, axis_up, along, opening.width_m)
+    if head_trim is not None:
+        # 58114XX's one-inch inner upstand folds on its back leg, so the bearing face sweeps.
+        add("head", *head_trim, head_trim[1].section_in,
+            frame.point(lo - INCH_M, jamb_face, head), outward, axis_up, along,
+            opening.width_m + 2 * INCH_M)
     return solids
 
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 
+from typehaus.checks.integrity.cladding_kit_gaps import kit_gaps, unknown_parts
 from typehaus.checks.integrity.cladding_trim_runs import (
     along_extent,
     door_opening_trim,
@@ -13,19 +14,30 @@ from typehaus.checks.integrity.cladding_trim_runs import (
 )
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import failed, not_applicable, passed, unknown
-from typehaus.library.trim.catalog import soffit_receiver
+from typehaus.library.trim.catalog import kit_part, soffit_receiver
 from typehaus.model.cladding_trim import TrimCondition
 from typehaus.quantities import M_PER_IN
+from typehaus.resolve.cladding_trim.band_joint import authored_joints_m, band_joint
 from typehaus.resolve.cladding_trim.base import _CLOSURE_GAP_M, _DOOR_REACH_M
 from typehaus.resolve.cladding_trim.corner_closures import corner_end_cuts
-from typehaus.resolve.cladding_trim.openings import SMALL_PENETRATION_M, is_profiled_metal_wall
-from typehaus.resolve.cladding_trim.runs import covered_below, kit_faces, subtract_spans
+from typehaus.resolve.cladding_trim.openings import (
+    SMALL_PENETRATION_M,
+    is_profiled_metal_wall,
+    opening_trim,
+)
+from typehaus.resolve.cladding_trim.runs import (
+    covered_below,
+    kit_faces,
+    metal_faces,
+    subtract_spans,
+)
 from typehaus.resolve.metal_skin_profiles import PANEL_PROFILES
 from typehaus.resolve.opening_flashing import opening_flashing_frame
 from typehaus.takeoff.cladding_trim import cladding_trim_takeoff
 
 COVERAGE = "integrity.cladding_trim_coverage"
-_SIDES = ("HEAD", "SILL", "JAMB-LEFT", "JAMB-RIGHT")
+_SIDES = {"HEAD": TrimCondition.OPENING_HEAD, "SILL": TrimCondition.OPENING_SILL,
+          "JAMB-LEFT": TrimCondition.OPENING_JAMB, "JAMB-RIGHT": TrimCondition.OPENING_JAMB}
 _CORNER_RADIUS_M = 8 * M_PER_IN
 _CATALOG_RIDGES = {"ridge:closed-cap", "ridge:vented-peak"}
 
@@ -56,7 +68,9 @@ def _window_like(ctx, pieces):
             continue
         low = opening.center_along_m - opening.width_m / 2
         bottom = wall.base_ref_z_m + opening.sill_m
-        for side in _SIDES:
+        named = [side for side, condition in _SIDES.items()
+                 if opening_trim(model, wall, condition) is not None]
+        for side in named:  # an unnamed side is its material's own finding
             selected = [p for p in pieces if p.host_ref == opening.tag
                         and f"-TRIM-{side}-" in p.tag]
             if not selected:
@@ -75,7 +89,7 @@ def _window_like(ctx, pieces):
             if not ok:
                 findings.append(failed(COVERAGE, f"{opening.tag} {side.lower()} has a gap",
                                        (opening.tag,)))
-        checked += 1
+        checked += len(named) == len(_SIDES)
     if checked and not findings:
         findings.append(passed(COVERAGE, f"all four trim runs span {checked} metal-wall "
                                          "windows and rough openings"))
@@ -129,7 +143,7 @@ def _corner_kit(model, materials, wall_tag):
     wall = model.wall(wall_tag)
     for layer in (wall.layers if wall else ()):
         material = materials.get(layer.material_ref)
-        key = material.trim_kit.get(TrimCondition.OUTSIDE_CORNER) if material else None
+        key = kit_part(material, TrimCondition.OUTSIDE_CORNER)
         if layer.function == "cladding" and key:
             return key
     return None
@@ -242,11 +256,28 @@ def _wall_tops(ctx, pieces):
     return findings
 
 
+def _panel_joints(ctx):
+    """An authored panel joint whose material states no joint detail is drawn unbroken."""
+    model, bare = ctx.model, {}
+    for face in metal_faces(model, set(PANEL_PROFILES)):
+        ref = face.layer.material_ref
+        if (authored_joints_m(model.plan, face.wall, face.layer)
+                and band_joint(model.plan, ref) is None):
+            bare.setdefault(ref, set()).add(face.wall.tag)
+    return [unknown(COVERAGE, f"{ref} has a horizontal panel joint and its trim_kit names no "
+                              "horizontal_joint profile with panel gaps, so the joint is "
+                              "undetailed and the panels are drawn unbroken", tuple(sorted(tags)))
+            for ref, tags in sorted(bare.items())]
+
+
 @check(Tier.INTEGRITY, COVERAGE)
 def cladding_trim_coverage(ctx: CheckContext) -> list:
     model = ctx.model
     if not [wall for wall in model.walls if is_profiled_metal_wall(model, wall)]:
-        return [not_applicable(COVERAGE, "no profiled metal walls")]
+        return unknown_parts(model, COVERAGE) or [
+            not_applicable(COVERAGE, "no profiled metal walls")]
     pieces = _pieces(model)
     return [*_window_like(ctx, pieces), *_doors(ctx, pieces), *_bases(ctx, pieces),
-            *_corners_and_ends(ctx, pieces), *_roof_edges(ctx), *_wall_tops(ctx, pieces)]
+            *_corners_and_ends(ctx, pieces), *_roof_edges(ctx), *_wall_tops(ctx, pieces),
+            *_panel_joints(ctx), *kit_gaps(model, COVERAGE),
+            *unknown_parts(model, COVERAGE)]
