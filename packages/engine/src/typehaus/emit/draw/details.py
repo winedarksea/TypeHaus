@@ -47,6 +47,7 @@ from typehaus.emit.draw.detail_station import door_flatwork_note
 from typehaus.emit.draw.detail_strap import KEY as STRAP_KEY
 from typehaus.emit.draw.detail_strap import strap_notes
 from typehaus.emit.draw.joints import build_joint_plan
+from typehaus.emit.draw.palette import with_table_fills
 from typehaus.emit.draw.scene import Scene, Text
 from typehaus.emit.draw.section import build_section
 from typehaus.emit.draw.section_rim import rim_is_filled
@@ -484,7 +485,7 @@ def detail_payload(model: ResolvedModel, key: str) -> dict | None:
     notes_path = _notes_path(model, derived)
     return {
         "key": key,
-        "scene": scene.model_dump(mode="json"),
+        "scene": with_table_fills(scene.model_dump(mode="json")),
         "annotations": _annotation_specs(model, derived),
         "notes": getattr(tr, "notes", None) if tr is not None else None,
         "notes_markdown": (notes_path.read_text(encoding="utf-8")

@@ -67,7 +67,7 @@ const TEXT_HALO = {
   paintOrder: "stroke" as const,
 };
 
-// Hatch fills as inline SVG patterns (batt/rigid/concrete/lumber/osb/spray-foam/SOLID).
+// Hatch fills as inline SVG patterns, keyed by the engine's pattern names (palette.py).
 const HATCH_DEFS: Record<string, JSX.Element> = {
   batt: (
     <pattern id="h-batt" width="6" height="6" patternUnits="userSpaceOnUse">
@@ -97,8 +97,8 @@ const HATCH_DEFS: Record<string, JSX.Element> = {
       <path d="M4 5 L6 5" stroke="var(--detail-concrete)" strokeWidth="0.4" />
     </pattern>
   ),
-  "spray-foam": (
-    <pattern id="h-spray-foam" width="5" height="5" patternUnits="userSpaceOnUse">
+  foam: (
+    <pattern id="h-foam" width="5" height="5" patternUnits="userSpaceOnUse">
       <rect width="5" height="5" fill="var(--detail-foam)" />
       <circle cx="2.5" cy="2.5" r="0.9" fill="var(--detail-foam-dot)" />
     </pattern>
@@ -108,62 +108,6 @@ const HATCH_DEFS: Record<string, JSX.Element> = {
 function hatchFill(pattern: string): string {
   if (pattern === "SOLID") return "var(--material-concrete)";
   return HATCH_DEFS[pattern] ? `url(#h-${pattern})` : "none";
-}
-
-// Per-material fill for cut layers — must match the engine's palette.detail_fill so the
-// app and the rendered PNG/PDF of the same detail agree. A pattern alone cannot tell
-// concrete, XPS, EPS and polyiso apart; the fill underneath the hatch is what does.
-const DETAIL_FILL: Record<string, string> = {
-  concrete: "#bfbfbf", spf: "#c8a26a", lsl: "#bb955c",
-  osb: "#d9c8a0", "struct-1-plywood": "#d9c8a0", "plywood-subfloor": "#d9c8a0",
-  // Paler than the covered subfloor sheet: catlin's attic deck is the sanded-face
-  // underlayment grade because two unfinished lofts walk on it bare, and the detail is
-  // where that shows. Mirrors emit/draw/palette.py DETAIL_FILL.
-  "plywood-underlayment-sanded": "#e7d8b4",
-  "zip-r": "#3f6d3a", gwb: "#e6e6e6",
-  polyiso: "#f4e6b1", "polyiso-foil": "#efdf9e", "polyiso-foil-thermax": "#efdf9e",
-  eps: "#c8e0f8", "icf-eps": "#d8e8fa", xps: "#a7d7c5",
-  "mineral-wool": "#a8a8a8", fiberglass: "#ddecc8",
-  "air-barrier": "#1e3a5f",
-  // Below-grade waterproofing draws a shade off the air barrier's navy, deliberately: a
-  // curb under a framed walkout wall shows both in one section and they are opposite
-  // products (54 perm against 0.05). Mirrors emit/draw/palette.py DETAIL_FILL.
-  waterproofing: "#2f2b2a",
-  "standing-seam": "#2f2f2f",
-  "fiber-cement": "#e6e6e6",
-  "cedar-tg": "#c8a26a", "sauna-shiplap": "#e6d4ae", "resilient-channel": "#91979d",
-  aggregate: "#7f7f7f", "river-rock": "#a9a9a9", soil: "#d2b48c",
-  "spray-foam": "#ffd966", sealant: "#6e4f2a", flashing: "#7a0c0c",
-  metal: "#ffffff", "metal-dark": "#2f2f2f", rubber: "#3a3a3a",
-  glass: "#bee3f8", gutter: "#8b8b8b",
-  // Pressure-treated: the catlin truss wall's outer girts and its block-2 course are KDAT,
-  // and with no entry every one of them drew as a blank box — the wet-cycling half of a
-  // wall whose whole point is which stick is treated. Greener and greyer than `spf` so the
-  // two woods are told apart. Mirrors emit/draw/palette.py DETAIL_FILL.
-  kdat: "#b7ad7a",
-  "pt-syp": "#b3ad82",
-  // Treated structural glulam — the balcony beams. Warmer and lighter than `kdat`: a
-  // glulam is a manufactured member with visible laminations and a clear finish, not a
-  // green-cast treated stick. Mirrors emit/draw/palette.py DETAIL_FILL.
-  "glulam-treated": "#c8a877",
-  // The roof stack, which is the eave detail's whole subject and drew as four near-white
-  // boxes in the app. The two membranes are DELIBERATELY different inks: the deck vapour
-  // barrier is vapour-TIGHT and the field underlayment must stay vapour-OPEN, and a detail
-  // that showed them alike would hide the one substitution that breaks this roof.
-  "zip-sheathing": "#3f6d3a", "roof-deck-vapor-barrier": "#1e3a5f",
-  "roof-underlayment-synthetic": "#8f8578", "roof-vent-mat": "#dfe6ea",
-  "fiberglass-r19": "#ddecc8", "blown-fiberglass": "#e7f2d8",
-  polyethylene: "#3f4246", "composite-deck": "#8a7f70", "trex-enhance-basics": "#a3a6a4",
-  "aluminum-extrusion": "#b6bac0", "polycarbonate-multiwall": "#cfe3e8",
-};
-
-// A house material's own fill arrives resolved on the node (`fill`, stamped by the
-// engine's SceneBuilder from the Material); this table answers the library's tags.
-function materialFill(node: Node): string | null {
-  const resolved = node.fill as string | undefined;
-  if (resolved) return resolved;
-  const material = node.material as string | undefined;
-  return (material && DETAIL_FILL[material]) || null;
 }
 
 interface Bounds {
@@ -508,7 +452,8 @@ function SceneNode({
     }
     case "hatch": {
       const pts = (node.boundary as Pt[]).map(([x, y]) => `${x},${fy(y, bounds)}`).join(" ");
-      const base = materialFill(node);
+      // The colour under the pattern is the engine's (`fill` on the served node).
+      const base = node.fill as string | undefined;
       return (
         <>
           {base && <polygon points={pts} fill={base} stroke="none" />}
