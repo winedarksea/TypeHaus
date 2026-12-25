@@ -49,6 +49,7 @@ from typehaus.resolve.stairs.materials import (
 from typehaus.resolve.stairs.skirt import plan_skirts, skirt_members
 from typehaus.resolve.stairs.spiral import resolve_spiral_stair
 from typehaus.resolve.stairs.straight import _straight_stair_members
+from typehaus.resolve.stairs.straight_ends import carry_straight_ends
 from typehaus.resolve.stairs.stringer_cuts import cut_stringer_profiles
 from typehaus.resolve.stairs.stringer_ends import carry_stringer_ends
 from typehaus.resolve.stairs.u_split import _u_split_landing_members
@@ -297,6 +298,7 @@ def _resolve_stair(
     members = frame_well_walls(model, stair, members)
     members = cut_stringer_profiles(members, unclipped_members, support_floor_m)
     members = carry_stringer_ends(model, stair, members, riser, going_m)
+    members = carry_straight_ends(stair, members, riser, going_m)
     members += skirt_members(stair, skirts, members, riser, going_m, nosing_m,
                              finish_thickness_m, z_top, (z0, support_floor_m))
     surfaces = _finish_materials(model, stair)

@@ -73,6 +73,10 @@ class Stair(Element):
     stringer_profile: str = "2x12"
     stringer_material: str | None = None
     published_stringer_span: PublishedSpan | None = None
+    # A straight flight's ends against concrete (``resolve/stairs/straight_ends.py``): the board
+    # on the wall its stringers hang from, and the flat board behind the first riser.
+    head_ledger: str | None = None
+    foot_cleat: str | None = None
     # How the flight is carried: ``stringer`` (raked, notched stringers running the whole run)
     # or ``box`` (one framed box per tread, stacked). Straight flights only.
     #
@@ -153,6 +157,13 @@ class Stair(Element):
     # the defaults below.
     tread_depth: Length | None = None
     nosing_depth: Length | None = None
+
+    @model_validator(mode="after")
+    def validate_straight_ends(self) -> Stair:
+        if (self.head_ledger or self.foot_cleat) and (
+                self.carriage != "stringer" or self.layout != "straight"):
+            raise ValueError("head_ledger and foot_cleat require a straight stringer stair")
+        return self
 
     @model_validator(mode="after")
     def validate_stringer_top_protection(self) -> Stair:

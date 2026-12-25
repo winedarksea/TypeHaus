@@ -2,9 +2,9 @@
 
 The shingle and underlayment fields bill in ``envelope_layers``, and drip edge and ridge cap
 in ``edge_trim``; this adds what no layer carries: the eave ice barrier (R905.1.2), starter
-strip, eave vent baffles, ridge vent and roofing nails, and the valley lining, its ice band,
-step flashing and aprons at a dormer's junctions (``resolve/roof_flashing.py``). One row per
-(roof, item); ``unit`` says SF, LF or EA.
+strip, ridge vent and roofing nails, and the valley lining, its ice band, step flashing and
+aprons at a dormer's junctions (``resolve/roof_flashing.py``). The eave vent baffles bill for
+any roofing. One row per (roof, item); ``unit`` says SF, LF or EA.
 """
 
 from __future__ import annotations
@@ -66,10 +66,6 @@ def roofing_rows(model: ResolvedModel) -> list[dict[str, object]]:
         if standard.starter_strip_material:
             row("starter_strip", standard.starter_strip_material, round(eave_m / _FT, 1), "LF",
                 "every eave")
-        bays = baffled_bays(model, resolved)
-        if standard.baffle_material and bays:
-            row("vent_baffle", standard.baffle_material, bays * standard.baffles_per_bay, "EA",
-                f"{bays} truss bays at the vented eaves x {standard.baffles_per_bay} (R806.3)")
         _ridge_rows(model, standard, resolved, row)
         spec = material.shingle
         area = resolved.surface_area_m2
@@ -80,7 +76,17 @@ def roofing_rows(model: ResolvedModel) -> list[dict[str, object]]:
                 f"{shingles} shingles x {spec.nails_per_shingle} nails (R905.2.6)")
         exposure = spec.exposure.meters if spec.exposure is not None else None
         _flashing_rows(model, standard, resolved.tag, exposure, row)
-    return rows
+    return rows + _baffle_rows(model, standard)
+
+
+def _baffle_rows(model, standard) -> list[dict[str, object]]:
+    """The eave baffles of every filled truss attic, whatever its roofing."""
+    bays = {roof.tag: baffled_bays(model, roof) for roof in model.roofs
+            if standard.baffle_material}
+    return [{"roof": tag, "item": "vent_baffle", "material": standard.baffle_material,
+             "quantity": n * standard.baffles_per_bay, "unit": "EA",
+             "basis": f"{n} truss bays at the vented eaves x {standard.baffles_per_bay} (R806.3)"}
+            for tag, n in bays.items() if n]
 
 
 def _ridge_rows(model, standard, resolved, row) -> None:

@@ -3,8 +3,8 @@
 **House:** Catlin House  
 **Trade:** Framing  
 **Engine:** 0.1.2  
-**Model hash:** a7aebbdccea8fd86  
-**Lines:** 279
+**Model hash:** 4a997dc5867abbc2  
+**Lines:** 281
 
 Sticks by size with piece counts, sheet goods by the sheet, the structural hardware, the decks and their boards, and the tape on every member top. Trusses and engineered wood are called out by the profile. Set the windows and exterior doors (supplied under Windows and doors).
 
@@ -69,7 +69,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | 2x4 SPF No. 2 & Btr framing lumber, 104 5/8" PET (2x4) | 239 | pc | corner stud, king stud, stud | 2083.8 LF | building |
 | 2x4 SPF No. 2 & Btr framing lumber, 10' (2x4) | 31 | pc | partition backer, plate, raked top plate | 310 LF | building |
 | 2x4 SPF No. 2 & Btr framing lumber, 14' (2x4) | 12 | pc | plate | 168 LF | building |
-| 2x4 KDAT southern yellow pine No. 2 (treated exterior framing), 8' (2x4:kdat) | 226 | pc | girt strapping, truss ladder blocking | 1808 LF | building |
+| 2x4 KDAT southern yellow pine No. 2 (treated exterior framing), 8' (2x4:kdat) | 227 | pc | blocking, girt strapping, truss ladder blocking | 1816 LF | building |
 | 2x4 KDAT southern yellow pine No. 2 (treated exterior framing), 10' (2x4:kdat) | 41 | pc | girt strapping | 410 LF | building |
 | 2x4 KDAT southern yellow pine No. 2 (treated exterior framing), 12' (2x4:kdat) | 10 | pc | girt strapping | 120 LF | building |
 | 2x4 KDAT southern yellow pine No. 2 (treated exterior framing), 14' (2x4:kdat) | 15 | pc | girt strapping | 210 LF | building |
@@ -99,6 +99,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | 2x6 Pressure-treated southern yellow pine No. 2 (sill plate), 10' (2x6:pt-syp) | 1 | pc | plate | 10 LF | building |
 | 2x6 Pressure-treated southern yellow pine No. 2 (sill plate), 14' (2x6:pt-syp) | 1 | pc | plate | 14 LF | building |
 | 2x6 SPF No. 2 & Btr framing lumber, 8' (2x6:spf) | 10 | pc | blocking | 80 LF | building |
+| 2x8 KDAT southern yellow pine No. 2 (treated exterior framing), 8' (2x8:kdat) | 1 | pc | blocking | 8 LF | building |
 | 2x8 KDAT southern yellow pine No. 2 (treated exterior framing), 8' (2x8:kdat) | 8 | pc | joist, rim board, sister joist | 64 LF | building |
 | 2x8 Pressure-treated southern yellow pine No. 2 (sill plate), 8' (2x8:pt-syp) | 4 | pc | plate | 32 LF | building |
 | 2x8 Pressure-treated southern yellow pine No. 2 (sill plate), 16' (2x8:pt-syp) | 3 | pc | plate | 48 LF | building |
@@ -136,7 +137,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | item | quantity | unit | detail | storeys |
 |---|---|---|---|---|
 | HDG smooth-shank connector nail, 0.131in x 1.5in (0.131x1.5 connector nail:connector fasteners) | 84 | ea |  | building |
-| HDG smooth-shank connector nail, 0.148in x 1.5in (0.148x1.5 connector nail:connector fasteners) | 1,075 | ea |  | building |
+| HDG smooth-shank connector nail, 0.148in x 1.5in (0.148x1.5 connector nail:connector fasteners) | 1,177 | ea |  | building |
 | HDG 10d common nail, 0.148in x 3in, ASTM A153 (10d common 0.148x3:connector fasteners) | 40 | ea |  | building |
 | HDG 10d common nail, 0.148in x 3in, ASTM A153 (10d common 0.148x3:treated framing nails (allowance)) | 901 | ea |  | building |
 | HDG smooth-shank strap nail, 0.148in x 2.5in (10d short common 0.148x2.5:connector fasteners) | 26 | ea |  | building |
@@ -197,6 +198,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | LSCZ adjustable stair-stringer connector (ZMAX) (LSCZ:hung framing) | 2 | ea |  | building |
 | LSCZ adjustable stair-stringer connector (ZMAX) (LSCZ:hung framing) | 2 | ea |  | building |
 | LSCZ adjustable stair-stringer connector (ZMAX) (LSCZ:hung framing) | 2 | ea |  | building |
+| LSCZ adjustable stair-stringer connector (ZMAX) (LSCZ:hung framing) | 6 | ea |  | building |
 | LSTA18 strap tie, joist to joist over a beveled ridge plate (LSTA18:roof ridge) | 20 | ea |  | building |
 | LSTA24 twist-free strap tie, rafter to rafter over the ridge (LSTA24:modeled connector) | 6 | ea |  | building |
 | LTP4 lateral tie plate, gable-end truss to top plate (LTP4:gable end wall) | 2 | ea |  | building |
@@ -250,7 +252,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | 15-gauge DA finishing nail, 2-1/2in, Type 316 (T15N250SFN:trim fasteners) | 424 | ea |  | building |
 | THA422 top-flange floor truss hanger (THA422:hung framing) | 1 | ea |  | building |
 | THA422 top-flange floor truss hanger (THA422:hung framing) | 2 | ea |  | building |
-| Titen HD 1/2 in x 6 in Type 316 stainless screw anchor, deck ledger to concrete (THD50600H6SS:modeled connector) | 18 | ea |  | building |
+| Titen HD 1/2 in x 6 in Type 316 stainless screw anchor, deck ledger to concrete (THD50600H6SS:modeled connector) | 21 | ea |  | building |
 | TimberLOK heavy-duty wood screw (0.189 in shank) (TLOK08:eave gutter girt standoffs) | 76 | ea |  | building |
 | TimberLOK heavy-duty wood screw (0.189 in shank) (TLOK08:girt wall blocks) | 1,215 | ea |  | building |
 | Strong-Drive WSV SUBFLOOR screw, #9 x 2-1/2in (WSV212S:sheathing nails) | 4,690 | ea |  | building |
@@ -439,6 +441,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | 2x6 Pressure-treated southern yellow pine No. 2 (sill plate), 14' (2x6:pt-syp) | — |
 | 2x6 SPF No. 2 & Btr framing lumber, 8' (2x6:spf) | — |
 | 2x8 KDAT southern yellow pine No. 2 (treated exterior framing), 8' (2x8:kdat) | — |
+| 2x8 KDAT southern yellow pine No. 2 (treated exterior framing), 8' (2x8:kdat) | — |
 | 2x8 Pressure-treated southern yellow pine No. 2 (sill plate), 8' (2x8:pt-syp) | — |
 | 2x8 Pressure-treated southern yellow pine No. 2 (sill plate), 16' (2x8:pt-syp) | — |
 | 2x8 SPF No. 2 & Btr framing lumber, 8' (2x8:spf) | — |
@@ -522,6 +525,7 @@ Sticks by size with piece counts, sheet goods by the sheet, the structural hardw
 | 3/4 in HDG hex lag screw with washer (LAG-34X5-HDG:connector site bolts) | — |
 | LS30 skewable angle, gable-end stud to rafter (LS30:gable end wall) | — |
 | LS30Z skewable angle, diaphragm blocking end (LS30Z:diaphragm blocking end angles) | — |
+| LSCZ adjustable stair-stringer connector (ZMAX) (LSCZ:hung framing) | — |
 | LSCZ adjustable stair-stringer connector (ZMAX) (LSCZ:hung framing) | — |
 | LSCZ adjustable stair-stringer connector (ZMAX) (LSCZ:hung framing) | — |
 | LSCZ adjustable stair-stringer connector (ZMAX) (LSCZ:hung framing) | — |

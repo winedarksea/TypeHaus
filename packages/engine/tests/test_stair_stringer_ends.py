@@ -1,4 +1,5 @@
-"""The main stair's free stringer ends, against houses/catlin/notes/stair_stringer_ends.md."""
+"""Free stringer ends, against houses/catlin/notes/stair_stringer_ends.md and
+outside_stair_ends.md (the two straight flights)."""
 
 from __future__ import annotations
 
@@ -9,6 +10,7 @@ from _helpers import check_context
 
 from typehaus.checks.structural.stair_stringer_ends import flight_ends, stringer_reactions_lb
 from typehaus.checks.structural.stair_stringers import _flights
+from typehaus.emit.draw.schedules.stringer_rows import stringer_items
 from typehaus.resolve.stairs.stringer_ends import FOOT, HEAD, is_free
 
 _PSF = 52.0
@@ -30,6 +32,18 @@ def test_every_free_end_is_carried(catlin_model_ro):
         stair = next(s for s in catlin_model_ro.stairs if s.tag == tag)
         for flight in _flights(stair):
             assert [end.ok for end in _ends(catlin_model_ro, stair, flight)] == [True, True]
+
+
+def test_the_outside_flights_ends_are_carried(catlin_model_ro):
+    """outside_stair_ends.md §3, §5; A-605 has no open end left."""
+    ends = {}
+    for tag in ("ST-SG-PORCH", "ST-G-SERVICE"):
+        stair = next(s for s in catlin_model_ro.stairs if s.tag == tag)
+        ends[tag] = _ends(catlin_model_ro, stair, "stringer")
+        assert [end.ok for end in ends[tag]] == [True, True]
+    assert "LSCZ) 69 lb <= 650 lb" in ends["ST-SG-PORCH"][0].text
+    assert "truss" not in ends["ST-SG-PORCH"][0].text
+    assert stringer_items(catlin_model_ro) == []
 
 
 @pytest.mark.parametrize(("connection", "which"), [(HEAD, 0), (FOOT, 1)])

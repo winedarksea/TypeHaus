@@ -125,8 +125,8 @@ capillary break. Since 2026-10-15: 5 stringers (Trex Enhance Basics treads, <=9 
 Concrete bearing at this stress is trivial. The concentrated and uniform loads are combined
 conservatively.
 
-Positive anchorage against kick-out is not modelled. Provide a field clip angle into the core,
-or screw the head riser board through to the stringers; this is an EOR/field item.
+A flat 2x4 cleat on the slab, the stringers notched over it, stops the foot sliding out
+(`outside_stair_ends.md`, 2026-12-24).
 
 ## 4. What else moved (see DESIGN-LOG 2026-10-13)
 

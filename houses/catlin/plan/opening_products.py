@@ -106,10 +106,10 @@ DOOR_HINGE = Product(tag='PROD-THERMATRU-HINGE', brand='Therma-Tru', model='fact
     name='Exterior door hinge, factory included', url='https://www.thermatru.com', source='Three per leaf; 10/40/70 inch centres are coordination locations pending shop drawings. Included in prehung price.')
 PANOLOCK = Product(tag='PROD-ENDURA-PANOLOCK-PLUS', brand='Endura', model='PanoLock+',
     name='PanoLock+ multipoint set', url='https://www.enduraproducts.com/panolock/', source='One set per French pair. Keep locations 10/40/70 inches are coordination positions pending approved shop drawings.')
-BE365 = Product(tag='PROD-SCHLAGE-BE365', brand='Schlage', model='BE365',
-    name='BE365 keypad deadbolt, matte black', url='https://www.schlage.com/en/home/products/BE365PLYFFF.html',
+BE365 = Product(tag='PROD-SCHLAGE-BE365', brand='Schlage', model='BE365 PLY 622',
+    name='BE365 keypad deadbolt, Plymouth trim, matte black', url='https://www.schlage.com/en/home/products/BE365PLYFFF.html',
     source='Schlage page, read 2026-12-24: 622 matte black, 1-3/8 to 1-3/4 inch door, 2-3/8 or 2-3/4 inch backset. '
-           'D-G-SERVICE and each French active leaf; Endura 2026 Schlage compatibility guide lists BE365 CAM/PLY with adapter F. Selected trim/passage adapter and assembly prep remain unconfirmed.')
+           'D-G-SERVICE and each French active leaf; Endura 2026 Schlage compatibility guide lists BE365 CAM/PLY with adapter F. Plymouth trim: owner, 2026-12-24. Passage adapter and assembly prep remain unconfirmed.')
 FLA_ASTRAGAL = Product(tag='PROD-ENDURA-FLA', brand='Endura', model='Ultimate Flip Lever Astragal',
     name='Ultimate FLA astragal with passive flush bolts', url='https://www.enduraproducts.com', source='One full-height astragal per French pair; included in pair price.')
 SECURITY_STRIKE = Product(tag='PROD-THERMATRU-SECURITY-STRIKE', brand='Therma-Tru', model='Security Strike Plate',
