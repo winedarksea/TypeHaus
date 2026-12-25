@@ -32,15 +32,11 @@ un-paying one by pressing undo would be a lie about the bank account.
 from __future__ import annotations
 
 import re
+import tomllib
 from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
-
-try:  # tomllib is stdlib on 3.11+; the engine still supports 3.9
-    import tomllib
-except ModuleNotFoundError:  # pragma: no cover - exercised on <3.11 only
-    import tomli as tomllib  # type: ignore[no-redef]
 
 from typehaus.pricing.prices import (
     ESTIMATE_PLANS,
