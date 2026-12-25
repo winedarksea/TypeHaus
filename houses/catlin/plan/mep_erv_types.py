@@ -47,7 +47,7 @@ EQUIPMENT_TYPES_ERV = (
                   ventilation_cfm=210,
                   # ** THE WHOLE PUBLISHED CURVE, NOT THE ONE POINT THE BOX QUOTES. **
                   # (static in. w.g., net cfm) off the B210E75RT spec sheet. This is what
-                  # closes plans/buildability.md open question 3: the distributor's
+                  # closes the buildability study open question 3: the distributor's
                   # "210 at 0.2" and the design's "206 at 0.4" are the SAME curve read at
                   # two stations, and neither contradicts the other. `mep.erv_static_budget`
                   # interpolates it against the static this house's own duct system makes,

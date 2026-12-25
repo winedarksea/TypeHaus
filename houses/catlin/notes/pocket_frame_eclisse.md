@@ -36,7 +36,7 @@ the opening, not 37". The engine reads the table off the kit record
 `D-B-BATH` closed at y=16'-5 9/16" (retired). The remaining pockets fit their collinear runs, and `mep.pocket_occupancy`
 guards the longer bands. The 1" fastener limit is unchanged (`POCKET_MAX_FASTENER`).
 
-The RO height is modelled too (2026-10-29, `plans/door-sizing.md`): the kit record carries
+The RO height is modelled too (2026-10-29, the door-sizing study): the kit record carries
 `rough_opening_head_over_leaf_in = 3.25`, and `resolve/door_sizing` heads a derived pocket
 at 83 1/4" over the finished floor, plus that floor's build-up over the subfloor.
 `D-M-PANTRY` and `D-M-LAUN` frame to it (`D-B-BATH` did from 2026-10-29 to 2026-11-25).

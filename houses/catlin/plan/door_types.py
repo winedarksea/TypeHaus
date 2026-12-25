@@ -191,6 +191,6 @@ ESS_STEEL_DOOR = DoorType(
 DOOR_TYPES = (*DOOR_TYPES, ESS_STEEL_DOOR)
 
 # D-B-SUNKEN and D-S-BALCONY; D-M-PORCH keeps DT-EXT-FRENCH60 for its own hardware and
-# installation review (plans/door-sizing.md, decision 10). Same product, same sizes.
+# installation review (the door-sizing study, decision 10). Same product, same sizes.
 DOOR_TYPES = (*DOOR_TYPES, DOOR_TYPES[2].model_copy(update={
     "tag": "DT-EXT-FRENCH60-CATALOG"}))

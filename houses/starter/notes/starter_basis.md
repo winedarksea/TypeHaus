@@ -97,7 +97,7 @@ June 21 noon, altitude 90 - 45.0 + 23.4 = 68.5 deg: shadow drop 24 x tan 68.5 = 
   ~26'-2" facing the kitchen, ~5' clear of the open door.
 - *Shower and WC.* Three baths; Bath 2's tub and Bath 3's shower drain to the W-131/W-255 chase,
   and Bath 1 on the main floor serves the flex room.
-- *Primary suite (decision 180, plans/starter-primary-bath.pdf A2).* The bath and the WIC each
+- *Primary suite (decision 180, the starter primary bath study A2).* The bath and the WIC each
   open off the bedroom. Bath 3 (71 sf) has a 60 x 32 curtain shower in the NE corner, the WC on
   the wet wall, the towel niche under WIN-210 (no library open shelf fits 24 x 14, so it stays
   empty in the model) and a 61" vanity on W-224E, 12" short of D-207. The 18" jog in the divider

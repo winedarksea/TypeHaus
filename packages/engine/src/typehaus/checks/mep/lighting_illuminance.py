@@ -24,7 +24,7 @@ from typehaus.checks._authoring import not_applicable as _na
 from typehaus.checks._authoring import passed as _pass
 from typehaus.checks._authoring import recommendation
 from typehaus.checks._authoring import unknown as _unknown
-from typehaus.checks.code.mn_residential.ventilation import (
+from typehaus.checks.code.residential.ventilation import (
     COEFFICIENT_OF_UTILIZATION,
     LIGHT_LOSS_FACTOR,
 )

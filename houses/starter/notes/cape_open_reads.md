@@ -92,7 +92,7 @@ P3 grades both conditions per bay; until then the engine grades 1/150.
 
 - Minn. R. 1309.0310 R310.1 requires an escape opening in **every basement**. It exempts only
   storm shelters, mechanical-only basements ≤ 200 sf, and sprinklered basements.
-- `code.R310_1_storey_egress` (`checks/code/mn_residential/egress.py:41`) applies R310.1 only
+- `code.R310_1_storey_egress` (`checks/code/residential/egress.py:41`) applies R310.1 only
   to a basement holding habitable space. That is narrower than the MN text, so the plan's
   condition ("unless that text says so") is met.
 - **Changes decision 5:** the egress is required, not optional. The engine fix belongs in

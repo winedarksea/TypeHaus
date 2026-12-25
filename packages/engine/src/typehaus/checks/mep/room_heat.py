@@ -51,7 +51,7 @@ Oracled by ``houses/catlin/notes/room_heat_loss_baths.md`` and
 from __future__ import annotations
 
 from typehaus.checks._authoring import defect, not_applicable, passed, unknown
-from typehaus.checks.code.mn_residential._common import HABITABLE_OCCUPANCIES
+from typehaus.checks.code.residential._common import HABITABLE_OCCUPANCIES
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.model.enums import Occupancy

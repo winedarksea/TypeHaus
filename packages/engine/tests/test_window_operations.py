@@ -167,7 +167,7 @@ def test_every_catlin_product_window_authors_its_frame_face(catlin_plan):
 def test_r310_grades_the_authored_net_clear_opening_not_the_rough_opening():
     from types import SimpleNamespace
 
-    from typehaus.checks.code.mn_residential.egress import _meets_r310_2_1
+    from typehaus.checks.code.residential.egress import _meets_r310_2_1
     from typehaus.quantities import inch
 
     # A 27x48 rough opening clears R310 on its nominal size; its sash may not.
@@ -189,7 +189,7 @@ def test_r310_grades_the_authored_net_clear_opening_not_the_rough_opening():
 
 @pytest.mark.catlin
 def test_catlin_escape_windows_are_graded_on_the_flashed_frame(catlin_model_ro):
-    from typehaus.checks.code.mn_residential.egress import (
+    from typehaus.checks.code.residential.egress import (
         _meets_r310_2_1,
         _net_clear_dimensions_m,
     )
@@ -219,7 +219,7 @@ def test_catlin_escape_windows_are_graded_on_the_flashed_frame(catlin_model_ro):
 def test_selected_product_cannot_claim_rough_opening_as_net_clear():
     from types import SimpleNamespace
 
-    from typehaus.checks.code.mn_residential.egress import _meets_r310_2_1
+    from typehaus.checks.code.residential.egress import _meets_r310_2_1
 
     opening = SimpleNamespace(width_m=ft(3).meters, height_m=ft(5).meters, sill_m=ft(2).meters)
     product = WindowType(tag="WT", width=ft(3), height=ft(5), product_ref="P")
@@ -243,7 +243,7 @@ def test_tilt_turn_coerces_from_authored_source():
 
 
 def test_an_estimated_clear_opening_can_fail_an_escape_window_and_never_passes_one():
-    from typehaus.checks.code.mn_residential.egress_openings import (
+    from typehaus.checks.code.residential.egress_openings import (
         ESTIMATED,
         EscapeOpening,
         shortfalls,

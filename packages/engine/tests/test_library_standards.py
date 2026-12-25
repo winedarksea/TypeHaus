@@ -6,7 +6,7 @@ from _box_plan import box_library, box_plan, box_roof
 from _helpers import check_context
 
 from typehaus import library as lib
-from typehaus.checks.code.mn_residential.roofing import ice_barrier
+from typehaus.checks.code.residential.roofing import ice_barrier
 from typehaus.findings import Result
 from typehaus.model import WindowWell
 from typehaus.resolve import resolve

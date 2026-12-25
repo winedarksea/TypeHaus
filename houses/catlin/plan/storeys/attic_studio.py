@@ -9,7 +9,7 @@
 # roof underside instead — 9'-0" at the void's west edge, ~20'-4" at the ridge.
 #
 # ** THE STUDIO. ** The rest of the west loft was 598 sf that nothing used, and
-# plans/cost-options.md records why finishing it is worth doing: the attic is the cheapest square
+# the cost-options study records why finishing it is worth doing: the attic is the cheapest square
 # footage in the building. Re-measured 2026-08-29 against a modelled trussed cold attic, the
 # premium is $69,100-133,900 over 1,170.9 conditioned sf = $59-114/sf, against $159-331 per
 # conditioned sf and $132-273 per gross sf for the house as a whole (2026-08-31 baseline).

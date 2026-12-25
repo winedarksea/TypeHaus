@@ -53,7 +53,7 @@ def _without_lights(ctx, tags: set[str]):
 
 
 def _porch_finding(ctx):
-    from typehaus.checks.code.mn_residential.illumination import (
+    from typehaus.checks.code.residential.illumination import (
         exterior_stairway_illumination,
     )
 
@@ -90,7 +90,7 @@ def test_the_deck_lights_are_out_of_reach_of_the_flight_ring(ctx):
     """
     from shapely.geometry import Point, Polygon
 
-    from typehaus.checks.code.mn_residential.illumination import _STAIR_LIGHT_REACH
+    from typehaus.checks.code.residential.illumination import _STAIR_LIGHT_REACH
 
     stair = next(s for s in ctx.model.stairs if s.tag == PORCH_STAIR)
     ring = Polygon(stair.outline).buffer(_STAIR_LIGHT_REACH.meters)
@@ -125,7 +125,7 @@ def test_a_stair_with_no_modelled_landing_still_grades_on_the_ring(ctx):
     """
     from shapely.geometry import Polygon
 
-    from typehaus.checks.code.mn_residential.illumination import _landing_region
+    from typehaus.checks.code.residential.illumination import _landing_region
 
     stair = next(s for s in ctx.model.stairs if s.tag == PORCH_STAIR)
     ring = Polygon(stair.outline).buffer(0.5)

@@ -227,7 +227,7 @@ ALLOWANCE_KEY_FIELD = "item"
 #: dark formed. A single blended rate is weighted correctly only for today's mix and becomes
 #: wrong the moment one run changes length. ``takeoff/drainage.py`` already reports the
 #: product per row, so qualifying by it costs nothing and makes the box-gutter downgrade in
-#: ``plans/cost-options.md`` a checkable number instead of an argument about an average.
+#: the cost-options study a checkable number instead of an argument about an average.
 #: ``wall_structure`` needs it a third time, and for the sharpest version of the same
 #: problem: one assembly can now be more than one material. ``Layer.slot`` splits a row of
 #: the stack into regions at a height, and catlin's ``BASEMENT_BRICK_VENEER`` is a brown

@@ -1,6 +1,6 @@
 """The sloped walking line of a resolved stair, per flight.
 
-Extracted from ``checks/code/mn_residential/stairs.py`` so the resolver can rake a
+Extracted from ``checks/code/residential/stairs.py`` so the resolver can rake a
 ``Railing`` with ``serves_stair`` along the same nosing line the R311.7 checks measure
 against — one derivation, two consumers, no drift. The checks keep importing
 :func:`flight_stations` (their ``_flight_stations``) from here unchanged.

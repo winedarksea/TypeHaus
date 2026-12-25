@@ -264,7 +264,7 @@ def _glass_ctx(glazing=None, rail_count=2, path_ft=10.0, materials=None):
 def test_laminated_glass_satisfies_the_exception_with_no_top_rail_argument():
     """Two equal plies of the same type hold the broken lite in place, so the guard is still
     a guard — which is exactly why R308.4.4 lets that stand in for the rail."""
-    from typehaus.checks.code.mn_residential.glazing import structural_glass_guard
+    from typehaus.checks.code.residential.glazing import structural_glass_guard
 
     for glazing in ("laminated", "laminated-tempered"):
         findings = structural_glass_guard(_glass_ctx(glazing, rail_count=0))
@@ -272,7 +272,7 @@ def test_laminated_glass_satisfies_the_exception_with_no_top_rail_argument():
 
 
 def test_single_ply_tempered_glass_needs_a_rail_over_three_panels():
-    from typehaus.checks.code.mn_residential.glazing import structural_glass_guard
+    from typehaus.checks.code.residential.glazing import structural_glass_guard
 
     # 20' at 5'-0" o.c. is four bays, so the top rail spans four lites.
     wide = structural_glass_guard(_glass_ctx("tempered", path_ft=20.0))
@@ -287,7 +287,7 @@ def test_single_ply_tempered_glass_needs_a_rail_over_three_panels():
 
 def test_a_product_that_states_no_glazing_reports_unknown():
     """Nothing about a lite's geometry can tell you whether it arrived laminated."""
-    from typehaus.checks.code.mn_residential.glazing import structural_glass_guard
+    from typehaus.checks.code.residential.glazing import structural_glass_guard
 
     findings = structural_glass_guard(_glass_ctx(None))
     assert [f.result for f in findings] == [Result.UNKNOWN]
@@ -297,7 +297,7 @@ def test_an_opaque_sheet_guard_is_not_glazing_and_gets_no_finding():
     """Applicability is the model's own statement that the panel is glass — the infill
     resolving to ``railing_glass`` because its material authored an alpha byte. A steel
     sheet guard is not glazing and R308.4.4 has nothing to say about it."""
-    from typehaus.checks.code.mn_residential.glazing import structural_glass_guard
+    from typehaus.checks.code.residential.glazing import structural_glass_guard
 
     findings = structural_glass_guard(_glass_ctx("tempered", materials={"lite": "#8fb7c9"}))
     assert [f.result for f in findings] == [Result.NOT_APPLICABLE]
@@ -314,7 +314,7 @@ def test_the_shared_helper_projects_onto_a_skew_segment():
     diagonally could not be graded at all. Two railing sub-segments covering the middle
     third of a skew edge have to read as the middle third.
     """
-    from typehaus.checks.code.mn_residential.fall_protection import _uncovered_runs
+    from typehaus.checks.code.residential.fall_protection import _uncovered_runs
 
     rail = SimpleNamespace(
         tag="RL-X",
@@ -335,7 +335,7 @@ def test_a_guard_covering_only_the_middle_no_longer_passes_the_whole_edge():
     reported the entire edge guarded. Coverage reports the two ends, which is what a builder
     would see standing there.
     """
-    from typehaus.checks.code.mn_residential.fall_protection import _uncovered_runs
+    from typehaus.checks.code.residential.fall_protection import _uncovered_runs
 
     rail = SimpleNamespace(
         tag="RL-MID",
@@ -355,8 +355,8 @@ def test_the_porch_guards_doorway_is_the_stair_throat_and_not_an_open_side(catli
     flight's throat removed the same edge reports the doorway as unguarded, so the PASS is
     earned by the stair being there and not by the old midpoint accident.
     """
-    from typehaus.checks.code.mn_residential import edge_coverage as ec
-    from typehaus.checks.code.mn_residential import fall_protection as fp
+    from typehaus.checks.code.residential import edge_coverage as ec
+    from typehaus.checks.code.residential import fall_protection as fp
     from typehaus.model.structure import Railing
     from typehaus.quantities import inch as _inch
 
@@ -383,7 +383,7 @@ def test_the_porch_guards_doorway_is_the_stair_throat_and_not_an_open_side(catli
 def test_the_garage_has_no_raised_landing_left_to_guard(catlin_ctx):
     """SL-G-STEP-0, then FS-BW-GARAGE, stood 34" over the slab; since 2026-10-13 the service
     door swings out and ST-G-SERVICE rises straight to its threshold (R311.7.6 exception)."""
-    from typehaus.checks.code.mn_residential.fall_protection import raised_surface_guard_height
+    from typehaus.checks.code.residential.fall_protection import raised_surface_guard_height
 
     findings = {f.message.split(":")[0]: f for f in raised_surface_guard_height(catlin_ctx)}
     assert "SL-G-STEP-0" not in findings and "FS-BW-GARAGE" not in findings
@@ -396,7 +396,7 @@ def test_an_interior_seam_between_two_floor_systems_is_not_an_open_side(catlin_c
     grade. The drop is asked *outboard* of the run for exactly this reason, and the main
     floor's four systems have to come back clean.
     """
-    from typehaus.checks.code.mn_residential.fall_protection import (
+    from typehaus.checks.code.residential.fall_protection import (
         raised_surface_guard_height,
     )
 
@@ -410,7 +410,7 @@ def test_an_interior_seam_between_two_floor_systems_is_not_an_open_side(catlin_c
 
 def test_the_porch_stair_head_is_graded_against_its_wall_top(catlin_ctx):
     """``ST-SG-PORCH`` springs from ``W-SG-E1``'s top, which no element models."""
-    from typehaus.checks.code.mn_residential.stair_guards import wall_top_landing_width
+    from typehaus.checks.code.residential.stair_guards import wall_top_landing_width
 
     findings = [f for f in wall_top_landing_width(catlin_ctx)
                 if f.result is not Result.NOT_APPLICABLE]  # the spiral
@@ -428,7 +428,7 @@ def test_a_column_on_the_wall_top_splits_the_threshold():
     """
     from shapely.geometry import Polygon
 
-    from typehaus.checks.code.mn_residential.stair_guards import _clear_across
+    from typehaus.checks.code.residential.stair_guards import _clear_across
 
     foot = 0.3048
     a, b, travel = (28.5 * foot, -3.5 * foot), (28.5 * foot, -0.5 * foot), (-1.0, 0.0)
@@ -441,7 +441,7 @@ def test_a_column_on_the_wall_top_splits_the_threshold():
 
 
 def test_the_open_connector_has_real_guards_instead_of_glazing_credit(catlin_ctx):
-    from typehaus.checks.code.mn_residential import fall_protection as fp
+    from typehaus.checks.code.residential import fall_protection as fp
 
     findings = {f.message.split(":")[0]: f for f in fp.raised_surface_guard_height(catlin_ctx)}
     assert findings["FS-BW-FLOOR"].result is Result.PASS
@@ -457,7 +457,7 @@ def test_the_open_connector_has_real_guards_instead_of_glazing_credit(catlin_ctx
 
 
 def _closing_tags(ctx, surface):
-    from typehaus.checks.code.mn_residential import edge_coverage as ec
+    from typehaus.checks.code.residential import edge_coverage as ec
 
     return {solid.tag for solid in ctx.model.solids
             if solid.category in ec._ENCLOSING_SOLID_CATEGORIES
@@ -508,7 +508,7 @@ def test_a_slat_screen_can_be_the_guard_and_is_graded_on_its_own_gap():
     (((0, 0), (4, 0)), True),   # half that gable, raked to the roof
     (((-1, 2), (-0.15000000000000002, 2)), False)])  # its end only touches the reach searched
 def test_a_wall_to_the_roof_closes_a_well_only_where_it_meets_the_roof(axis, closed):
-    from typehaus.checks.code.mn_residential.roof_closures import well_closures
+    from typehaus.checks.code.residential.roof_closures import well_closures
     from typehaus.model.refs import ToRoof
     from typehaus.resolve.roof_geometry import roof_height_at
 

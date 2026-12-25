@@ -1,4 +1,4 @@
-/* Review-first chrome (plans/frontend-design-review.md §4): the header's Find field and Edit
+/* Review-first chrome (the front-end design review §4): the header's Find field and Edit
    toggle, the rail's Edit-mode tool zone, the phone's issues status, the tape's card and the
    armed-tool badge. Last in the cascade so the badge's position beats shell.css. */
 

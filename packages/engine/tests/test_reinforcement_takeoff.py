@@ -10,7 +10,7 @@ merely possible.
   estimate — the exact failure the engineering fingerprint exists to prevent, arriving through
   the money door.
 * :func:`test_pricing_reinforcement_against_an_inclusive_rate_is_a_hard_error` pins the
-  double-billing guard. `plans/cost-options.md` recorded the "cut the $/cy rates the same day"
+  double-billing guard. the cost-options study recorded the "cut the $/cy rates the same day"
   condition and observed that *"nothing enforces that"*, against a five-ton exposure.
 * :func:`test_an_empty_reinforcement_table_moves_no_money` pins the safety property of the
   quantity-only step: the tonnage ships and can be reviewed before any rate is touched.

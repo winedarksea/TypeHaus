@@ -10,7 +10,7 @@ end, where the street is. MISS: rows y 0.75..9.25 leave 0.75 m (29.5") at each e
 
 from types import SimpleNamespace
 
-from typehaus.checks.code.mn_residential.rooftop_pv_access import rooftop_pv_access
+from typehaus.checks.code.residential.rooftop_pv_access import rooftop_pv_access
 from typehaus.findings import Result
 from typehaus.resolve.model import ResolvedRoof, ResolvedSolarPanel
 

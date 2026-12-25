@@ -14,9 +14,9 @@ import pytest
 from pathlib import Path
 from types import SimpleNamespace
 
-from typehaus.checks.code.mn_residential.fall_protection import stairwell_guard
-from typehaus.checks.code.mn_residential.stair_width import stair_width
-from typehaus.checks.code.mn_residential.stairs import (
+from typehaus.checks.code.residential.fall_protection import stairwell_guard
+from typehaus.checks.code.residential.stair_width import stair_width
+from typehaus.checks.code.residential.stairs import (
     stair_handrail,
     stair_headroom,
     stair_landing_depth,
@@ -412,7 +412,7 @@ def test_catlin_guards_pass_the_four_inch_sphere_rule(catlin_ctx):
     2026-09-23: W-M-WELL carries the well partition down to the floor there instead.
 
     ST-S2A's kit guard is no ``Railing``; ``code.R311_7_10_1_spiral_stair`` reads it."""
-    from typehaus.checks.code.mn_residential.fall_protection import guard_opening_limit
+    from typehaus.checks.code.residential.fall_protection import guard_opening_limit
 
     findings = guard_opening_limit(catlin_ctx)
     tags = sorted(t for f in findings for t in (f.message.split()[0],))
@@ -440,7 +440,7 @@ def test_the_sphere_rule_is_measured_off_the_drawn_infill_not_only_the_field(cat
     them, because the infill had never been drawn. Every passing baluster finding now has to
     quote a *drawn* gap, so a resolver that stops emitting pickets fails this rule rather
     than silently going back to asserting a compliance it does not depict."""
-    from typehaus.checks.code.mn_residential.fall_protection import guard_opening_limit
+    from typehaus.checks.code.residential.fall_protection import guard_opening_limit
 
     drawn = [f for f in guard_opening_limit(catlin_ctx) if "draws" in f.message]
     # RL-BW-SCREEN left with the metal guard it named; W-BW-SCREEN, which closed that edge

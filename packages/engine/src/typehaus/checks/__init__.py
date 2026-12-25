@@ -14,7 +14,7 @@ from typehaus.checks import (  # noqa: F401 - register
 )
 from typehaus.checks.code import (  # noqa: F401 - register
     mn_energy,
-    mn_residential,
+    residential,
     site,
     site_utilities,
     unvented_roof,

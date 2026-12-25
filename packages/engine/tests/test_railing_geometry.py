@@ -148,7 +148,7 @@ def test_a_post_mounted_rail_hangs_on_its_guards_posts(catlin_model):
 
     from shapely.geometry import Polygon
 
-    from typehaus.checks.code.mn_residential.handrail_hardware import (
+    from typehaus.checks.code.residential.handrail_hardware import (
         handrail_support_spacing,
     )
 

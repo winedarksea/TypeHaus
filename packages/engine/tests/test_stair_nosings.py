@@ -5,8 +5,8 @@ from dataclasses import replace
 import pytest
 from _helpers import check_context
 
-from typehaus.checks.code.mn_residential.stair_arrival import stair_head_landing
-from typehaus.checks.code.mn_residential.stair_nosings import runs, tread_depth
+from typehaus.checks.code.residential.stair_arrival import stair_head_landing
+from typehaus.checks.code.residential.stair_nosings import runs, tread_depth
 from typehaus.findings import Result
 
 _IN = 0.0254

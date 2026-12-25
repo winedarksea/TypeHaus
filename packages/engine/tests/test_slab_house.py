@@ -7,8 +7,8 @@ from _box_plan import WOOD, box_floor, box_library, box_project, box_shell, box_
 from _helpers import check_context
 
 from typehaus.checks.building_science.energy_load import estimate_block_load
-from typehaus.checks.code.mn_residential.alarms import alarm_on_every_storey
-from typehaus.checks.code.mn_residential.radon import radon_control_system
+from typehaus.checks.code.residential.alarms import alarm_on_every_storey
+from typehaus.checks.code.residential.radon import radon_control_system
 from typehaus.checks.structural.footing_size import footing_size
 from typehaus.checks.structural.uplift_path import _stack_and_sill_links
 from typehaus.findings import Result

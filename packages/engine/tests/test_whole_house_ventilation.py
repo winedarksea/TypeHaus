@@ -10,7 +10,7 @@ from __future__ import annotations
 import pytest
 
 from typehaus.checks.code.mn_energy import _MAX_ACH50, air_leakage_summary
-from typehaus.checks.code.mn_residential.whole_house_ventilation import whole_house_summary
+from typehaus.checks.code.residential.whole_house_ventilation import whole_house_summary
 from typehaus.checks.registry import Preferences
 from typehaus.findings import Result
 
@@ -54,7 +54,7 @@ def test_catlin_grades_the_delivered_flow_against_the_cfa_rate(catlin_model_ro) 
 def test_a_commissioning_sized_shortfall_is_unknown_and_a_larger_one_fails(
         delivered: float, verdict: str) -> None:
     """The owner's policy: ~1-2 cfm under the rate only a commissioning reading settles."""
-    from typehaus.checks.code.mn_residential.whole_house_ventilation import (
+    from typehaus.checks.code.residential.whole_house_ventilation import (
         WholeHouseVentilation,
     )
 

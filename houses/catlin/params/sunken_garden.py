@@ -163,7 +163,7 @@ class SunkenGardenSpec:
     # raised garden measures from does not move.
     south_toe_extension_in: float = 16.0
     footing_thickness_in: float = 12.0
-    # The MN profile's design frost depth (``checks/code/mn_residential/profile.py``:
+    # The MN profile's design frost depth (``jurisdictions/minnesota/profile.py``:
     # ``frost_depth_in=42.0``), transcribed here because this module has to derive two
     # different things from it and a house may not import a jurisdiction profile. Both of
     # the numbers below ARE this number, for the same reason, and neither is a coincidence
@@ -1475,7 +1475,7 @@ FOOTING_BEDDING.extend([
 # ** ONE SLAB WITH A HOLE, NOT FOUR RECTANGLES, AND THAT IS THE WHOLE TRICK. **
 # `Slab.openings` resolves into `ResolvedSolid.voids`, and voids ARE subtracted by
 # `structural_solids_takeoff` and `envelope_layer_takeoff` — so the rim bills net concrete.
-# But `resolve/site_earth` and `checks/code/mn_residential/egress._landing_surfaces` both
+# But `resolve/site_earth` and `checks/code/residential/egress._landing_surfaces` both
 # read `solid.outline` and ignore voids, so the court still reads as ONE excavation floor
 # and ONE R311.3 landing across all 494 sf. Both of those are TRUE, because the field tops
 # out on exactly the same plane as the rim.
@@ -1585,7 +1585,7 @@ GARDEN_FLOOR_OPENINGS = [
     #
     # ** DELETING `SL-SG-FLOOR` INSTEAD WOULD BE A DISASTER, AND SILENTLY. ** A `Footing`
     # resolves to `category == "footing"`, and `resolve/site_earth`,
-    # `checks/code/mn_residential/egress._landing_surfaces`, `server/space_summary` and
+    # `checks/code/residential/egress._landing_surfaces`, `server/space_summary` and
     # `_frost_protection_footprints` ALL gate on `category == "slab"`. Take the rim away and
     # `open_excavation_floors()` returns nothing for this court: FT-B-S2's frost cover reads
     # ~86" instead of 8" and PASSES FOR THE WRONG REASON at 0 FAIL; `code.R311_3_exterior_

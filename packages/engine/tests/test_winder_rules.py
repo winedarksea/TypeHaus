@@ -14,12 +14,12 @@ from _helpers import check_context
 from _winder_house import EAST_FACE, HEAD, RAILINGS, SOUTH_EDGE, WINDER_STAIR, winder_plan
 from shapely.geometry import LineString
 
-from typehaus.checks.code.mn_residential.fall_protection import guard_opening_limit
-from typehaus.checks.code.mn_residential.illumination import stairway_illumination
-from typehaus.checks.code.mn_residential.open_risers import open_risers, steps
-from typehaus.checks.code.mn_residential.stair_arrival import stair_head_landing
-from typehaus.checks.code.mn_residential.stair_guards import stair_open_side_guard
-from typehaus.checks.code.mn_residential.stair_nosings import runs, tread_depth
+from typehaus.checks.code.residential.fall_protection import guard_opening_limit
+from typehaus.checks.code.residential.illumination import stairway_illumination
+from typehaus.checks.code.residential.open_risers import open_risers, steps
+from typehaus.checks.code.residential.stair_arrival import stair_head_landing
+from typehaus.checks.code.residential.stair_guards import stair_open_side_guard
+from typehaus.checks.code.residential.stair_nosings import runs, tread_depth
 from typehaus.checks.registry import run_checks
 from typehaus.checks.structural.interference import member_interference
 from typehaus.checks.structural.stair_stringers import (
@@ -249,7 +249,7 @@ def test_a_partition_standing_above_the_flight_does_not_close_its_side(ctx):
 
 
 def test_the_flight_without_its_wall_rail_fails(ctx):
-    from typehaus.checks.code.mn_residential.stairs import stair_handrail
+    from typehaus.checks.code.residential.stairs import stair_handrail
 
     found = stair_handrail(_authored(ctx, replace=(next(
         r for r in RAILINGS if r.tag == "RL-HAND").model_copy(

@@ -424,7 +424,7 @@ GARAGE_WALL_2X6 = Assembly(
         # 26 ga., same coil white, same `skin_family` so the wall and the garage roof still
         # read as one continuous skin at the flush edge — but exposed fasteners instead of
         # concealed ones, at $6.00-11.00/SF less the seam hardware.
-        # `plans/pbr-cladding-savings-report.md` excluded the garage from the house's move
+        # The PBR cladding study excluded the garage from the house's move
         # to PBR solely because PBR over Zip-R needed a girt layer whose cost cancelled the
         # saving. Removing the Zip-R removed that objection. It is corrugated rather than
         # the house's PBR because this is a secondary building and the profile is allowed

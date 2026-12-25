@@ -1,5 +1,5 @@
 // Review-first: the app opens to inspect and measure, and editing is an explicit mode
-// (plans/frontend-design-review.md §4). One flag gates every write path a gesture can reach —
+// (the front-end design review §4). One flag gates every write path a gesture can reach —
 // draw tools, drag handles, delete/duplicate/nudge keys, undo, context-menu edits — so a tap
 // on a phone in the field never moves a wall.
 import type { StateCreator } from "zustand";

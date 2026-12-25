@@ -11,8 +11,8 @@ import math
 import pytest
 from _helpers import CATLIN
 
-from typehaus.checks.code.mn_residential.handrail_clearance import rail_samples, top_rail_path
-from typehaus.checks.code.mn_residential.handrail_hardware import support_stations
+from typehaus.checks.code.residential.handrail_clearance import rail_samples, top_rail_path
+from typehaus.checks.code.residential.handrail_hardware import support_stations
 from typehaus.resolve.framing.footprint import member_footprint
 from typehaus.takeoff.railings import railing_takeoff
 

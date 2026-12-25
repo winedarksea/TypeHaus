@@ -10,8 +10,8 @@ import pytest
 from _helpers import check_context
 from shapely.geometry import Point, Polygon
 
-from typehaus.checks.code.mn_residential import attic_ventilation
-from typehaus.checks.code.mn_residential import roofing as roofing_checks
+from typehaus.checks.code.residential import attic_ventilation
+from typehaus.checks.code.residential import roofing as roofing_checks
 from typehaus.checks.mep.landscape_drainage import feeding_leaders
 from typehaus.checks.registry import run_checks
 from typehaus.findings import Result

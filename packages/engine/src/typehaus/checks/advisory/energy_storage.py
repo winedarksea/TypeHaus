@@ -13,7 +13,7 @@ feet of working space around a 14 kWh lithium pack in a basement is what the own
 for, and these checks hold the model to what was asked rather than to what is required.
 
 What the adopted code requires stays on for every house: R327's listing, location and maker's
-instructions (``checks/code/mn_residential/energy_storage.py``), and any body standing in the
+instructions (``checks/code/residential/energy_storage.py``), and any body standing in the
 REQUIRED zone authored off the maker's manual (``integrity.placeable_required_clearance_conflict``).
 """
 

@@ -58,7 +58,7 @@ Required:
 
 Strongly preferred, in this order:
 
-6. Report covering **2018 IRC**, which is this profile's base (`checks/code/mn_residential`).
+6. Report covering **2018 IRC**, which is this profile's base (`checks/code/residential`).
 7. AAMA 714 (liquid-applied flashing) in addition to AC148.
 8. A published **cure-temperature** and **recoat window** in the TDS, not only in a FAQ.
 
@@ -385,7 +385,7 @@ no sheet of its own.
 - `notes/outie_window_truss_detail.md` — the detail itself; `[K5]` is this note's scope.
 - Lstiburek, BSI-048 — exterior SPF with a pre-foam membrane wrapping the buck and a band
   of sheathing ("raccooning"); photos 10-11 also show treated furring embedded in the SPF,
-  which this house deliberately does not do (`plans/buildability.md`).
+  which this house deliberately does not do (the buildability study).
 - ICC-ES ESR-4363 §4.3 (installation over the listed substrates) and §5.2 (conditions of
   use) — why the membrane goes on plywood, never on foam.
 - PROSOCO FastFlash PDS — ~21 perms: the raccoon on the buck does not seal the plywood in.

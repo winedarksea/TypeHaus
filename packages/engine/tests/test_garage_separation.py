@@ -3,7 +3,7 @@ the house wall lined by a gypsum skin wall on the garage storey."""
 
 from __future__ import annotations
 
-from typehaus.checks.code.mn_residential.fire_separation import garage_separation
+from typehaus.checks.code.residential.fire_separation import garage_separation
 from typehaus.checks.run import build_context
 from typehaus.findings import Result
 from typehaus.source.loader import load_plan

@@ -4,7 +4,7 @@ Two very different consumers ask the same question, each deriving its own answer
 
 * ``resolve/construction_ceiling.py`` bills resilient channel across the joist soffit of
   "the deck above this room", and derived that privately;
-* ``checks/code/mn_residential/rules.py`` grades R305.1 clear height, and did not derive it
+* ``checks/code/residential/rules.py`` grades R305.1 clear height, and did not derive it
   at all — it read ``Storey.default_ceiling_height``, which is an authored number nothing
   reconciles against the structure. Catlin's basement authors 9'-0" and the decks over it
   actually leave 8'-3 1/2".

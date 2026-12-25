@@ -751,7 +751,7 @@ fronts, the hinges and the drawers, and the part numbers lived in prose.
 
 ## Studio eave services, the pocket door and a shared corner pack (2026-10-29)
 
-Owner answers to the door-sizing and MEP-batch questions (`plans/door-sizing.md`).
+Owner answers to the door-sizing and MEP-batch questions (the door-sizing study).
 
 - **Studio eave services stay exposed.** The lav lines (`PR-A-STUBATH-LAV-ARM/-CW/-HW`) run
   1"-3" proud of `W-A-STU-W` at 19"-32" AFF, and `DU-A-ERV-R-ATTIC/-BED3/-STUBATH` and
@@ -1060,17 +1060,17 @@ footprints. The dimensions are product references; the inner profile is illustra
 
 # Catlin house — design record
 
-Why the house is the way it is. Every entry here was once in `CLAUDE.md` and was moved out
-so that file could stay a constraint index an agent can read in one sitting.
+Why the house is the way it is. Every entry here was once in the agent guide and was moved out
+so the guide could stay a constraint index an agent can read in one sitting.
 
 **This file is history, not instruction.** Nothing here is a rule, nothing here is
 authoritative about the current model, and an entry may describe a design that has since
-been replaced. `CLAUDE.md`, the plan source under `plan/`, and the notes under `notes/` are
+been replaced. `CLAUDE.md`, `guide/`, the plan source under `plan/`, and the notes under `notes/` are
 the present state. Read this when you want to know *why* a number is what it is, what was
 tried before, or which engine bug a rule exists to dodge — and when a decision here
 contradicts the model, the model wins.
 
-Sections match `CLAUDE.md`'s one for one, with one exception: **In-wall backing** at the
+Sections match the `guide/` section titles, with one exception: **In-wall backing** at the
 bottom has no constraint-index section of its own — the constraints live in
 `notes/wall_backing.md` and in `plan/backing.py`'s own header.
 
@@ -1298,7 +1298,7 @@ The condensate no longer air-gaps over `FX-B-SAUNA-FD`: the owner wanted a sink,
 sump or the sauna. It falls ~1.8"/ft to `FX-B-BATH-LAV`'s trap, entering the bath inside
 `W-B-STR2`'s cavity. A west slot (x 15–40") was tried at length and abandoned: the NW
 chase's riser row (y 403–411") boxed in the exhaust, and the bath sink is east of the
-lane, so nothing west of it drains by gravity. Record: `plans/dry-fire-lane.md`.
+lane, so nothing west of it drains by gravity. Record: the dry-fire lane study.
 
 ## Red oak, not white oak: the species reassignment (2026-10-16)
 
@@ -1494,7 +1494,7 @@ pan. See notes/composite_decking.md for cuts, fastening and purchasing scope.
 
 ## Required dry-fire lane through D-B-FURN (2026-10-14)
 
-Implemented the fallback from `plans/dry-fire-lane.md`: a required finite reservation,
+Implemented the fallback from the dry-fire lane study: a required finite reservation,
 27.5" wide and 80" high, from the target face at y13" to y352". Its usable length is
 8.6106 m; the earlier 8.74 m figure included space behind the target. The machine and
 outdoor hoods stay at their existing stations. Westward relocation conflicts with panel
@@ -2104,7 +2104,7 @@ because `resolve/framing/solver.frame_wall` no longer emits them. **No catlin ge
 
 ### The girt screw went engineered, and the screw itself was replaced (2026-09-12)
 
-`plans/buildability.md` BLD-01b's first finding was that the crossing screw has thread
+The buildability study BLD-01b's first finding was that the crossing screw has thread
 engaged in both members with no clamp-up, and that nothing in the house answered it. That
 finding was right, and it had been right for eleven days.
 
@@ -2726,7 +2726,7 @@ over a garage that has none of them, while its crop cut off the real fascia and 
   and does not cite R304.3; R304.3's own operative words are scoped to R304.1's 70 sf. On
   the literal reading this room owes 8% of its whole 356 sf, is short, and is back on
   Exception 1. The finding prints BOTH areas and the section for exactly that conversation
-  — see `_r303_floor_area` in `checks/code/mn_residential/ventilation.py`, which carries
+  — see `_r303_floor_area` in `checks/code/residential/ventilation.py`, which carries
   the argument and its two known limits. `ResolvedRoom.head_limited_area_m2` measures to
   the roof UNDERSIDE (146 sf), which is why it disagrees with `code.R305_ceiling_height`'s
   190 sf off the rafter TOP.
@@ -2872,7 +2872,7 @@ eight-unit BESTA relayout (three south, five north of it) with the seating turne
 **2026-09-11, the sill went up and came back down the same day.** The morning's decision
 raised the firebox sill 24" → 32" AFF; the owner looked at it and reversed it by evening.
 The 32" case was sound and is worth keeping on the record, because it will be made again:
-`plans/pattern_language_review.md` C9 wanted fire at seated eye level, the retired SE-corner
+the pattern-language review C9 wanted fire at seated eye level, the retired SE-corner
 unit's top sat at 28" (a foot under it, and unraisable there — `WIN-M-LIV-E1`'s rough
 opening was directly over it), 32" bought a 14" rise onto that old top, it landed on course
 12 exactly, and it put the firebox sill on the east window row's own 2'-8" line so one datum
@@ -4412,7 +4412,7 @@ replace the lumber forms and the bedding tile, and serve as the sub-slab radon c
 
 ### BLD-02 answered: the cage became a part, and the bar spec became a goal (2026-09-12)
 
-`plans/buildability.md` BLD-02 graded the freestanding sunken-garden concrete HIGH · OWNER
+The buildability study BLD-02 graded the freestanding sunken-garden concrete HIGH · OWNER
 CALL on four findings from outside the model. Two were rebutted and two were acted on. The
 owner's read: the engineering already checks out — every court column, wall and pier is a
 `draft` record with a published d/c, and the only thing a seal really adds is base fixity,
@@ -4656,7 +4656,7 @@ which is already two named **deferred** items (`column_support/W-SG-W1`/`E1`).
       out into the vented cavity. It also beats XPS in long-term ground
       contact, and this run's foot is in a court that can pond.
     - **`IRC R703.15`'s 4" foam limit does not govern here, and the trap is
-      real**, because `plans/cost-options.md` §6 kills a different foam swap in
+      real**, because the cost-options study §6 kills a different foam swap in
       this house on exactly that limit — and this wall now carries 6". R703.15
       covers cladding whose dead weight hangs on a fastener in bending, and it
       explicitly excepts anchored masonry veneer to R703.8. This wythe stands
@@ -5496,7 +5496,7 @@ one of them was about length.
   23'-3" at 8'-0". Taking the width first raised the floor under the length, which leaves
   about **2'-1"** rather than the 2'-8" the width cut alone would have bought. The two cuts
   are not independent and the floor must be re-derived, never quoted.
-  The saving is $700-1,300 per foot. `plans/cost-options.md` had a row pricing 28' → 16' at
+  The saving is $700-1,300 per foot. the cost-options study had a row pricing 28' → 16' at
   $9,700-16,600; that row is not available as written — 16' fails sliding in all four soil
   corners.
 - **The footing was a fossil.** `notes/sunken_garden_court_free_body.md` §3 records that the
@@ -5565,7 +5565,7 @@ one of them was about length.
 **2026-09-22 — nameplate correction, 267.4 A -> 265.8 A.** `CKT-RANGE` 50 A / 12,000 VA ->
 40 A / 11,900 VA (LG LSIL6336FE: 11.9 kW, 40 A minimum circuit); `CKT-KETTLE` 3,840 -> 3,000 VA
 (3,840 was 20 A x 240 V, the breaker). Feeder 1 157.5 -> 155.9 A. Class 320, spa and both EV
-circuits kept; the measured route back to 200 A is in `plans/cost-options.md`.
+circuits kept; the measured route back to 200 A is in the cost-options study.
 
 ### BLD-06 answered: the service went Class 320 and load management left the house (2026-09-12)
 
@@ -6112,7 +6112,7 @@ surface that reaches the court, so the water goes there.
   clear of the cabinet, pad and both canopy piers; it remains within sight of the unit.
   The north-wall refrigerant penetration/riser follows the new cabinet; developed
   length and field charge are installation measurements, not modelled geometry.
-- The assumption is recorded in plans/hp1-canopy-siting-study.md. Regression checks
+- The assumption is recorded in the HP1 canopy siting study. Regression checks
   verify physical access and matching geometry without claiming manufacturer approval.
 
 ## 2026-10-02 — HP1 pad joins the entry walk pour
@@ -6150,7 +6150,7 @@ surface that reaches the court, so the water goes there.
   room's 606 Btu/h loss. The electric heat keepout check now recognizes fixed floor storage.
 - Configured price rows count two open units and one drawer unit, including shelves,
   hinges, legs, rail and plinth. Trim is separate; material $3,312..3,900 and installation
-  $490..1,160. The retired generic row has no instance. Plan/order: plans/bath1-sektion-closet.md.
+  $490..1,160. The retired generic row has no instance. Plan/order: the bath1 SEKTION closet plan.
 
 ## 2026-10-02 — BED3 heat-pump supply becomes a straight side collar
 
@@ -6577,7 +6577,7 @@ surface that reaches the court, so the water goes there.
 
 ### 2026-10-05 — Living-room hammock chair on a derived LVL line
 
-- `FURN-M-MEDIA` is retired (no TV in this room; `plans/pattern_language_review.md`
+- `FURN-M-MEDIA` is retired (no TV in this room; the pattern-language review
   C9/C10 had left it as an owner call). `FURN-M-HAMMOCK` hangs in its place, centred on
   the south wall at (26'-10", 4'-0"), back to the wall, seat 12" off the floor.
 - The hang point is `HA-M-HAMMOCK`, a `SuspensionAnchor` hosted on the chair. It upgrades
@@ -7575,7 +7575,7 @@ general information manual publishes no brake limits, so the gate is ours.
 ## Door holds released: the owner's answers (2026-10-29)
 
 Every held door now frames its derived or published RO. The per-door resolutions are in
-`plans/door-sizing.md`. Three of the owner's directions needed a choice:
+the door-sizing study. Three of the owner's directions needed a choice:
 
 - **D-M-BATH2's receptacle went east, not west.** The nightstand the owner named stands east
   of the door, and the measured option put RC9 at 64". The GFCI the owner asked for landed on
@@ -7918,7 +7918,7 @@ Quantities, from the manufacturers' published tables:
 Sources: BuildDeck Design, Engineering and Installation Manual (BuildBlock, 2022) and its
 McLaren shoring design; LiteDeck WRS installation manual, Sept 2020 (liteform.com);
 Insul-Deck technical summary; ICF Builder's foam-decking comparison. No ICC-ES report was
-found for any of the four EPS deck systems examined — see plans/buildability.md BLD-03.
+found for any of the four EPS deck systems examined — see the buildability study BLD-03.
 
 ## Wall-top restraint, DF-L plates, and the straight kitchen drain (2026-11-02)
 
@@ -9024,7 +9024,7 @@ bend dimensions. See `notes/porch_enclosure.md` for that remaining connection de
 
 ## Exterior door sills: an end-seated beam, a joint cover, a seated tread (2026-11-17/18, owner)
 
-Review: `plans/exterior-door-sill-and-approach.md`; design and hand oracle:
+Review: the door sill and approach study; design and hand oracle:
 `notes/exterior_door_sill_beam.md`.
 
 - **The girt sill course is retired.** Its end screws sat at 3/4" pitch 1" from the end
@@ -9192,7 +9192,7 @@ Review: `plans/exterior-door-sill-and-approach.md`; design and hand oracle:
   exterior walls", continuous to the underside of the truss top chord. DLI's garage guide shows
   a WRB over the sheathing, and the 2024-IRC TAG worksheet deletes the narrowed shed exception.
   The detached-accessory exception the wall cited since 2026-08-31 was never adopted here
-  (`plans/catlin-construction-design-review.md` §1).
+  (the construction design review §1).
 - **Taken.** 7/16" ZIP System, every seam taped, as sheathing + WRB + air barrier (ESR-1474);
   GP ForceField 7/16" (APA PR-N136, its own tapes) as the framer's alternate; 2" ccSPF kept.
   The ZIP layer claims `{AIR, WATER}`, the cavity foam `{AIR, VAPOR, THERMAL}`; the garage
@@ -9789,3 +9789,203 @@ The owner kept the review and changed seven rooms. Rules updated in
 - **Garage eave baffle:** AccuVent ACBP11739, one a bay, 24. Its channel leaves about 2 3/8" of the blown fill
   over the wall plate, since the truss heel is 3.94".
 - **BE365** takes Plymouth trim at all four doors. The French doors' passage adapter is still to confirm.
+
+## Change-log entries moved from CLAUDE.md (2026-12-25)
+
+The dated blocks that stood above the guide. What still holds is in `guide/`.
+
+> **Court naming (2026-11-04).** The freestanding structure south of the house is the **court**
+> (building `court`, tag prefix `SG` for every element of it). Its three levels are the **sunken
+> garden** (`court-low`), the **porch** (`court-main`) and the **balcony** (`court-upper`); a tag
+> naming a space uses `SUNKEN` / `PORCH` / `BALCONY`, spelled out: doors `D-B-SUNKEN`,
+> `D-M-PORCH`, `D-S-BALCONY`; floors `FS-SG-PORCH`, `FS-SG-BALCONY`; guards `RL-SG-PORCH`,
+> `RL-SG-BALCONY`. "Deck" is a floor build-up or decking product, never a space; "patio" is
+> only the retired east side patio. Old tags: `D-B-PATIO`, `D-M-BALC`, `D-S-DECK-E`,
+> `FS-SG-DECK`, `*-BALC-HYD`, `CN-[MB]-HD-BALC-*` (now `-PORCH-`), `*-LIV-BALC`, `*-STUDY-DECK`.
+
+> **Main deck is wood, 2026-11-01 (decision #112):** `SL-M-DECK` is `FS-M-NE`, 11 7/8" open-web
+> trusses at 16" o.c. (TRIFORCE OJ418S published row, 40/25 psf L/480, the 316/332 lines doubled under the peninsula, two strongbacks; amended 2026-11-02), and `W-B-CS2`/`-CN2`/`-CN`
+> are framed 2x6 bearing walls; one flat basement ceiling, no movement joint, no cast sleeves.
+> Every joist/truss (or trimmer) end on a concrete wall takes an A35Z (`JoistSpec.sill_tie`; ends closer than a tie's slot, a sistered pack or a seam, are one pack, one on each outer face; a tie on framing is UNKNOWN) and the parallel
+> walls take blocking stations with five derived A35Z each (`JoistSpec.station_ties`), graded by `code.MN_1309_0404_wall_top`; the
+> x=18' line has DF-L top plates (`notes/main_floor_truss_basis.md` §4-§5). The main floor is Cotton Oak
+> LVP (7 mm, floating) on the subfloor throughout, cabinets on the subfloor; the theater ceiling
+> is on resilient channel. No tile medallions (review in `plans/TODO.md`).
+
+> **Fit and product-data pass, 2026-11-01 (REPORT items 14-24):**
+> - **Band girt is DERIVED from the BBD75 joint** (123.5-127" at the 125.5" joint: joint - 1" slot - 1" backing);
+>   lap graded 1.59" vs 1.50"; `cladding_trim_fit` requires a girt behind every metal panel top.
+>   B&B heads keep 58114XX (58720XX does not fit the window-first outie).
+> - **Outie reveal:** gypsum returns run on the buck's lining to the frame; the stud zone is furred
+>   with 3/8" ply rips (`buck-fur-*`, billed as buck rips) and the field board laps the 0.395" step.
+> - **Trim stock:** `TrimStandard.stocks` — MDF casing 11/16", FJ pine base 23/32" (stands 1/32"
+>   proud of the casing), poplar skirt on 10' stock. Jamb depth is derived and billed as a rip or
+>   extension on 4 9/16 / 6 9/16 stock; D-B-SAUNA hangs on a full-depth 3/4 x 9 1/4 cedar flat jamb
+>   (`DoorTrim.jamb_material_ref`). Bypass/bifold ROs have their own branch; documented exterior
+>   frames anchor at the sheathing (D-G-SERVICE 6-9/16"); D-B-SUNKEN has no XMN5 extender.
+> - **TJI 230 house-wide** (floors on TJ-4000 p.7, IUS2.37/11.88). Backing bands are cut at the
+>   studs; `WallBacking.datum="finished-floor"` puts grab courses at true AFF; `furred=True` is an
+>   out-of-plane nailer; a band goes on its body's face.
+> - **Concrete:** GARAGE_ICF_6 is BuildBlock BB600. Mudsill and gasket are drawn
+>   (`resolve/sill_solids.py`), billed on the return; a wall framed on a pour bills its sill
+>   once, as its `pt-syp` sole plate in [framing] (2026-11-18). The 8 band-centred house strips sit 1/16"
+>   inboard so 2" <= P <= T holds (live in `bearing_wall_footing`); every FT-B-* is 25" (IRC Table
+>   R403.1(1), `structural.footing_size`, 2026-11-05): 25x10, 25x15 under S1..S4 (tops held). PT-BW-W/-GW/-PE/-PNE are `PIER_CONCRETE_14` (`east_posts.pier_assembly`) on a (6) #5 cage (`PIER_CAGES`, 1.21%).
+> - **W-M-STOS is a staggered 2x6 wet wall** carrying the hall-bath 3" stack at y=26'-8" (powder
+>   face held, mud closet 29 1/2"); `haus route` found no lane into HS1 or the chase.
+>   `mep.trap_arm_length` (CODE) is the 3D trap-arm walk; `mep.vent_connection` (ADVISORY) grades each tee; BATH2-WC is the one open vent.
+> - **Radon fan (MN 1303.2402 subp. 5.D/6):** `ED-A-RADON-RC` (WR GFCI outlet) on `CKT-RC-ATTIC`, on W-A-N2's 22'
+>   girt course with the PV box (its SPD hangs from the box's bottom knockout). The radon pipe is
+>   `VR-M-RADON` since 2026-12-24 (#198), apart from the plumbing vent: it leaves through `W-S-N3B` at the
+>   northwest corner, 17'-9", stands on the north gable at x=7 1/2" and ends at 24'-7", 10'-2.9" straight from
+>   WIN-A-N1. Its strap block lands on the 20' girt course; `BC-A-PV-DOWN` clears that block at 252 1/2".
+>   `VR-M-STACK`'s vent leg is 4" above its 3x4 increaser at 20'-6" (UPC 904.1, `mep.vent_aggregate_area`),
+>   exit 23'-8". Gable fixings land on girt courses or the rake nailer, below the rake trim's hem.
+> - **ERV:** EQ-B-ERV stands by the sink since 2026-11-21 (`notes/erv_static_budget.md` §10.31):
+>   `rotation=deg(90)` (box south, door east, 13" off W-B-STR3B), case y 24'-0 5/8"..26'-1 3/8",
+>   south of D-B-CLOSET's swing, bottom 40". All four Broan ports are EXACT. The outdoor pair
+>   stands north-south on the east half: DU-ERV-EA drops straight down the strip onto the north
+>   port, DU-ERV-OA comes in from the west (south on x=5'-10.8") onto the south one, so the legs
+>   never cross. MAN-SUP sits straight over the supply port (no trunk bend); MAN-EXH is south of
+>   OA's row. Both chase risers come down the west band. **DU-ERV-EA falls BACK from its riser
+>   foot (82 1/2" AFF, the high point) to a drain tee by the machine** and `PR-B-ERV-EA-DRAIN`
+>   (trapped) runs to FX-B-UTIL-SINK; the foot is capped by MAN-SUP, the sump discharge and
+>   `PR-B-KITCH-DRAIN` (dropped to one step for it). OA's drop moved 3/4" south for EA's foot leg.
+>   OA/EA wear 1" AP Armaflex (10" OD). Delivered 199.7 cfm against 188.0, extract via SUITEBATH
+>   governing (sauna 38/38, BED 20, HP-FEED 92). The case hangs on a strut trapeze
+>   (`EQ-B-ERV.hangers`, 4 rods from FS-M-MECH joists; a wall's blocking is no host). Read §10.31
+>   before moving any of it. `FO-M-ERV-OA` is lidded (ledgers), so RM-M-MECH's LVP runs across
+>   it. HP-FEED (92 cfm, damper locked) leaves the riser head on a 30 degree skew to x=12"; the
+>   head is 230 1/4".
+> - **Roof:** RF-GARAGE is the RDM vented peak under the same 7" 52131XX as the canopy (one cap
+>   ring, no step); R806.2 passes 873/553 in2: 562 ridge on Profile Vent's 23.4 in2/ft + 311 eave intake
+  (48 LF x 6.48). Rake soffits are not intake. Coplanar abutting roofs
+>   share the longest roof's seam datum. Open ridge ends take field-formed closures. House leaders
+>   are Metal Sales 4 x 3 1/2 with a rect-to-round adapter into the 4" PVC.
+> - **Electrical:** `BoxRow.use` rows — wall lights on concrete take RACO 192 + flat 753;
+>   KRF1/KFZ1 are recessed DVFR1W behind the fridge pair; FURN-B-PLAY-TV stands 3 1/2" off its wall.
+>   `electrical.canopy_covers_box` grades `LuminaireType.canopy`.
+> - **Floors and interiors:** bedroom carpet is 1.000" (3/8" rebond, no plywood), +1/4" over the
+>   oak and tile, Z-bar at each carpet door. ST-B2M is Refine, glued, 1/4"; the theater is Emphatic
+>   II 30 over the bedroom rebond, 0.735", flush with the gym mats at a Z-bar
+>   (`notes/basement_carpet.md`, stretch-in pending dealer). Every interior flooring change names its product in
+>   `plan/doorway_transitions.py`. Swanstone: 96" panel on its base, TK-105 cap, painted band.
+>   J-bead by board thickness (1/2" M401-10). `clear_height_m` includes a dropped ceiling.
+
+> **Canopy on the garage truss lines, 2026-10-31 (decision #108):** `BM-BW-RW`/`-RE` centre on
+> the garage's 2x6 plates (x 6'-3 3/16" / 29'-8 13/16" behind the 7/16" ZIP, 2026-11-18;
+> `GARAGE_PLATE_INSET_FT` reads the assemblies) with their posts, bases, piers, screen, band and
+> HP1 (12 3/16" off `PT-BW-PE`). ONE truss on both roofs: 23'-11 1/8" out to out, bottom chord across the full 5 1/2", SBCA standard heel 3.939" (plumb 3.689" +
+> 1/4" butt cut) at the OUTSIDE face of bearing; ridge 139.79", eave 86.46". Canopy
+> overhang 1'-7 3/16" keeps one fascia line. Collector blocks 2-2x8. `roof_beam` grades the
+> trusses' chord bearing (0.877, governs). `D-G-SERVICE` stops at **87°** (SB-BW-BAND;
+> owner, 2026-11-10). The sill is oiled KDAT; metal only on the west cladding top
+> (`TR-BW-SCREEN-TOP`; the pierced cap retired 2026-11-20). Notes: `canopy_west_band.md` / `canopy_garage_diaphragm.md`
+> 2026-10-31.
+
+> **Canopy headers, 2026-10-28:** `BM-BW-RW`/`-RE` end flush on the outer faces of their
+> end posts (65¼″, no tails) on ACE6Z end caps at all four heads; one A35Z per post, on its
+> inboard face. The bearing run starts ¾″ in (`TRUSS_DATUM_Y_FT`) so truss 1 bears fully;
+> the deck edges did not move (north oversails 6⅛″, south 1⅜″). Open air at both beam ends:
+> 8″ to the house, 5¼″ to the garage cladding. The 10-14/10-26 tails, paired AC6Z and the
+> beam-tail hoods are retired. West heads govern at 0.552; header bearing 0.326. Running the
+> beams into the garage was rejected (DESIGN-LOG). Calcs: `notes/canopy_west_band.md`
+> 2026-10-28 amendment.
+
+> **Battery closet, 2026-10-30 (`notes/backup_power.md`):** EG4 12kPV kept. `RM-B-ESS` is
+> UL U305 wood studs + 5/8" Type X both faces (library partitions, `gwb-x` swap; W-B-ESS-W
+> 2x6 for the kitchen drain bore) under a furred two-layer Type X lid, behind an unrated
+> 24" steel door with a tempered lite. `FX-B-UTIL-SINK` (SE of the ERV, hose behind an
+> ASSE 1011 vacuum breaker) is the receptor for the ERV pan, DU-ERV-EA's drain tee
+> (`PR-B-ERV-EA-DRAIN`), the WH and HP1/HP3 condensate. `CKT-SUMP` rides ALWAYS_ON.
+> The 2018 IRC R327 has no kWh caps or detection rule: those grade as advisories (2021 R328).
+> **Backup lighting (2026-11-24):** `CKT-LT-BACKUP` is the kitchen tape, the 2 W basement
+> stair night light and every alarm; every other basement light is `CKT-LT-BSMT`, the kitchen
+> cans `CKT-LT-MAIN`. `BackupTier.SHED` is now **`SURPLUS`** (`CKT-HP3`, `CKT-WH`): on battery only
+> on solar surplus, never counted against autonomy. The HPWH is the 120 V, element-free
+> PROPH80 T0 RH120-MSO, side taps on its HydroBoost riser, cord to `ED-B-WH-RC` (`notes/water_service.md` §1).
+> `Circuit.start_va` sets a surge start (else 3x). Oracle: `backup_power.md` §6.
+
+> **Door sizing, 2026-10-29 (the door-sizing study, decisions #96-#98):** `DoorType.width`
+> is the nominal leaf; the RO is published (`rough_opening`) or derived from `TRIM-STANDARD`.
+> No door holds its framing since the owner's answers (2026-10-29; per-door resolutions in
+> the plan): `DoorTrim.casing_width` gives one-off casing widths (D-M-BATH1, D-S-BED1) and
+> `TrimStandard.uncased_doors` drops casing (D-B-CLOSET). `D-M-ENTRY` is the designated
+> egress door (`egress=True`): R311.2 grades only it, on Therma-Tru's published 33-5/16" x
+> 79-1/4" clear (`notes/egress_door_clear_width.md`).
+
+> **Interior doors, 2026-11-03:** function, core, seal, relief path and hardware per door are
+> in `notes/interior_door_schedule.md` (types in `plan/interior_door_types.py`). Halifax Square
+> US15 house-wide; hardware bills by `DoorType.function` in `[allowances]`. Every leaf is flush
+> and smooth and every type names its product (`plan/interior_door_products.py`, owner 2026-11-20);
+> `D-M-MUDC` is a Johnson 138F482D bypass set (the library's `JOHNSON_138F_BYPASS`: RO 2W - 1",
+> leaf + 2 3/8"). `FURN-M-MUD-BENCH` covers 7" of its opening: accepted (owner, 2026-12-22), so
+> `advisory.closet_door_access` stays visible. The bench and `FURN-M-BED-NIGHTSTAND-W/-E` stand
+> 3/4" off their old spots to clear door casings; keep them there.
+
+> **Exterior door approaches rest; nothing cantilevers (owner, 2026-11-13; sill beam 2026-11-17):**
+> every exterior door's `ExteriorDoorInstallation.approach_bearing` rests its approach on house
+> structure and on the landing (`resolve/exterior_door_bridge.py`). D-M-PORCH, D-M-ENTRY and
+> D-S-BALCONY share one package (`plan/french_door_installations.py`): ZAI5625FN + full XXXXW on a
+> 1/16" self-adhered membrane pan on the subfloor, the nose on a KDAT 2x6 sill beam outboard of the
+> girt band (face at the nose, 3/4" proud of the cladding, the pan wrapped to a drip), seated at its
+> ends on 10" 4-ply 2x8 stacks, four HeadLOK HLGM10s a seat into the floor's 1 1/4" LSL edge rim
+> and a backer behind it (`params/sill_seat_backers.py`: PORCH's LVL plies, BALCONY a rim-stock
+> ply, ENTRY a rim-stock ply too since 2026-11-20; owner 2026-11-18) (`SillCourseFastening`,
+> `resolve/girt_sill_connection.py`; house NDS 12.3 draft calc, no table covers an 8" side
+> member): worst lateral 125.34 lb vs 145.5, Table 5 by each member's SG; the seat's rotation is
+> NDS 12.4.1 combined, 0.965 at the G 0.42 pull-through (0.828 at SP). **Every TJI gable-end edge line is an LSL rim board** (`JoistSpec.edge_rims`,
+> owner 2026-11-18; the truss fields' FS-M-NE north and FS-S-WEST south too). PORCH's 2 1/8" joint takes a
+> removable FRP cover on a beam-face ledge (`landing="cover"`); ENTRY's landing stands 3/8" off the
+> beam; BALCONY's planks stand 3/8" off it too (rear rim oversail 2 1/8", the north sister packed
+> flush; owner, 2026-11-18), open, no cover. ENTRY's crest is 1.20" over the
+> LVP (1.45" with 1/4"). D-B-SUNKEN's Trex tread lies on a 1/4" FRP plate over 60 psi XPS, its slot
+> draining down W-SG-BRKBM's isolation joint. D-G-SERVICE keeps its UHMW pad. Oracle:
+> `notes/exterior_door_sill_beam.md`. Over D-B-SUNKEN the floor's LSL rim runs CONTINUOUS as a 2-ply
+> rim header (no band header since 2026-11-23), its splice 20.34" from the jamb; prescriptive on
+> TJ-8000's rows, `structural.rim_header` (seat screws 0.965; `sunken_door_band_header.md`).
+
+> **Exterior door hardening, 2026-10-25:** `plan/door_types.py` owns hardware, doubled
+> jamb packs, local ccSPF and entry field finish. `notes/exterior_door_hardening.md`
+> records installation, the W-M-N3 fit and open dealer items. A-601 prints the HW sets.
+
+> **Mirrors, 2026-10-22:** `plan/mirrors.py` + `mirror_types.py` specify all nine mirrors.
+> Hall bath: plain Kohler round with socketed Karlie; suite Estero unchanged; closet plain
+> Hubba Pill. Only bath2 keeps an illuminated mirror, Fleurco **MHAP4236** (42 x 36, 116 W,
+> centred on the vanity), own touch dimmer on unswitched GFCI-protected plug power
+> (`CKT-BATH-RC`, the one 20 A circuit for every bath receptacle since 2026-11-07). See
+> `notes/mirror_selections.md` and its dimensioned elevations; earlier Robern and
+> wall-dimmed-halo descriptions are superseded.
+
+> **Main powder room, 2026-10-21:** Duravit D-Code 07054500002 basin on the shared
+> south wet wall HS1, 17¾ × 13⅜", 34" AFF rim, B.2 mixer, north-face 2×10 fixing block.
+> INT32 outswing shifted north, basin aisle 32.365", toilet front 24.49". INT32 is
+> a framed opening, not 32" clear. Existing 1½" STOS shift retained; no further move.
+> Current layout and installation: `notes/main_bath1_basin_spec.md` and its SVG.
+> Earlier north-wall basin descriptions are superseded.
+
+> **Canopy band, 2026-10-26:** SB-BW-BAND is one 6x6 per bay, exactly corner to corner,
+> chord → top plate, two standard open-knee KBS1Z each end on flush faces (8 total, type 1,
+> interpolated to 45.868°). Connector 0.751; west column 0.536; ACE6Z head 0.552 (2026-10-28). The
+> c = −6½″ 4x6 and the chevron are backups: note §8.
+
+> **Current north entry, 2026-09-30:** `RF-BW-CANOPY` spans between two **5-1/2" x 11-7/8"
+> glulam** headers on four independent 6x6 KDAT gravity posts (`EAST_POST_SYSTEM = "kdat"`;
+> `"steel"`/`"cast"` remain graded alternatives). Every post has an `ACE6Z` end cap (both
+> headers end flush on their posts since 2026-10-28), one `A35Z` across the beam, and a cast-in `CBSTQ66Z-SDS2` base in
+> a **14"** pier (3" strap cover). The canopy braces through the tied roof diaphragm into the
+> garage and through `W-BW-SCREEN`, whose 2'-4 1/8" band up to the header is braced by one corner-to-corner 6x6 knee per bay, two KBS1Z per end
+> on both faces (`params/entry_band_brace.py`). Hand oracle: `notes/canopy_west_band.md`.
+>
+> **2026-09-11: `D-G-SERVICE` is hard in the garage's SW corner** (model opening now 6'-11"..9'-7", centre
+> x=8'-3", three inches off `D-M-ENTRY`), the landing narrowed to its east jamb (3'-7" wide, piers
+> at x=6'-0"/9'-7"), `ST-G-SERVICE` stands against `W-G-W` with a
+> wall-mounted handrail, the stem gap under the door is closed, and
+> `ED-M-ENTRY-LT` lights the entry landing. Garage +30in north; bridge composite finish 0; SL-G-STEP-0,
+> pads, glazing and the six invented seat connectors retired; HP3 west in open yard.
+> **2026-10-13: `D-G-SERVICE` swings OUT, hinged west, now 32in with a frame-mounted overhead stop-only (90° then, 87° since 2026-11-10), and the
+> interior garage landing is gone** (R311.7.6 exception, AHJ to confirm:
+> `notes/garage_service_door_outswing.md`). `ST-G-SERVICE` rises straight to the threshold and
+> its stringers seat on the `W-G-S` stem; deck tie line 1 is two HL43HDG from `BM-BW-FE`. See
+> notes/north_entry_structure.md (the bearing map), notes/north_entry_piers.md (the
+> arithmetic) and notes/hp3_north_relocation.md.

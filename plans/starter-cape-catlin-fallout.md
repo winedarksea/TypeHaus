@@ -17,7 +17,7 @@ reach catlin, and what they did there:
   unchanged.
 - `resolve/sheet_layout*.py` `through_foam()` (ZIP-R backed through its foam): unchanged.
 - `resolve/rafter_seat.seat_run_m`: unchanged for catlin's ≤ 6:12 roofs.
-- `checks/code/mn_residential/attic.py` + `attic_trussed.py`: R807.1 for a trussed attic over
+- `checks/code/residential/attic.py` + `attic_trussed.py`: R807.1 for a trussed attic over
   the top storey; catlin's line unchanged (`ST-S2A`). (The garage gap closed in #173: every
   storey's truss attic is graded, and catlin's garage takes `AA-GARAGE`.)
 

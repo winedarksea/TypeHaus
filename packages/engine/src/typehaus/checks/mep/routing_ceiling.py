@@ -43,7 +43,7 @@ still finished room, and only an unmodeled box would hide it — unless the room
 ``exposed_services``, whose PASS then names it. A room whose roof cannot be resolved is
 named in an UNKNOWN too.
 
-**The terminal grace is capped at ``terminal_grace_in`` of plan length** (#130): it once
+**The terminal grace is capped at ``terminal_grace_in`` of plan length** (#94a): it once
 excused ``PR-A-STUBATH-VENT``'s 6'-4" across the bath whole. Casework a countertop sits on is
 cover for a pipe. The fixture's trim is the bounded version: legs from a pipe
 run's end inside a served fixture's footprint and under its top (an open sink's trap and

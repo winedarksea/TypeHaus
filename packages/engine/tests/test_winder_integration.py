@@ -8,7 +8,7 @@ from _winder_house import EAST_FACE, WINDER_STAIR, winder_plan
 from shapely.geometry import LineString, Polygon
 from shapely.ops import unary_union
 
-from typehaus.checks.code.mn_residential.stair_winders import winder_measurements, winder_treads
+from typehaus.checks.code.residential.stair_winders import winder_measurements, winder_treads
 from typehaus.checks.structural.stair_winders import winder_box_support, winder_support_problems
 from typehaus.emit.draw import build_floorplan
 from typehaus.emit.draw.framingplan import build_framing_plan
@@ -248,7 +248,7 @@ def test_stringer_attachment_is_hardware_and_is_not_ordered_as_lumber(model):
 def test_the_turn_sits_under_intact_deck_and_headroom_is_graded_there(stair, model,
                                                                      ctx):
     """Only the straight flight is in FO-W; R311.7.2 measures the turn under FS-UPPER."""
-    from typehaus.checks.code.mn_residential.stairs import stair_headroom
+    from typehaus.checks.code.residential.stairs import stair_headroom
 
     opening = model.plan.by_tag("FO-W")
     hole = Polygon([p.xy_m for p in opening.outline]).buffer(1e-7)
@@ -271,7 +271,7 @@ def test_a_turn_under_a_low_deck_fails_headroom(model):
     """Drop FS-UPPER 12": the turn under it loses R311.7.2, and the void keeps the flight."""
     from types import SimpleNamespace
 
-    from typehaus.checks.code.mn_residential.stairs import stair_headroom
+    from typehaus.checks.code.residential.stairs import stair_headroom
 
     drop = 0.3048
     floors = [

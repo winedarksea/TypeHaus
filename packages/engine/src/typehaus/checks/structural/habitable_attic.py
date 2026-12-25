@@ -25,8 +25,8 @@ from types import SimpleNamespace
 
 from shapely.geometry import Polygon
 
-from typehaus.checks.code.mn_residential._common import HABITABLE_OCCUPANCIES, SF_PER_M2
-from typehaus.checks.code.mn_residential.room_area import walkable_face
+from typehaus.checks.code.residential._common import HABITABLE_OCCUPANCIES, SF_PER_M2
+from typehaus.checks.code.residential.room_area import walkable_face
 from typehaus.model.refs import FollowRoof
 from typehaus.quantities import ft, inch
 from typehaus.resolve.overlay import difference, union_all

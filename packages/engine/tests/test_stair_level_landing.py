@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import pytest
 from shapely.geometry import Polygon
 
-from typehaus.checks.code.mn_residential.stairs import stair_geometry
+from typehaus.checks.code.residential.stairs import stair_geometry
 from typehaus.checks.structural.stairs import stair_riser_uniformity
 from typehaus.emit.draw.stair_symbol import member_footprint
 from typehaus.findings import Result

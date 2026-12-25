@@ -11,7 +11,7 @@ from dataclasses import replace
 import pytest
 from _helpers import check_context
 
-from typehaus.checks.code.mn_residential.open_risers import CHECK_ID, open_risers, steps
+from typehaus.checks.code.residential.open_risers import CHECK_ID, open_risers, steps
 from typehaus.findings import Result
 from typehaus.takeoff.hardwood import hardwood_takeoff
 

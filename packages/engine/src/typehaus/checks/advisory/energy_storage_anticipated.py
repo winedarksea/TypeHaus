@@ -1,7 +1,7 @@
 """ADVISORY — the ESS rules the next code adoption brings, graded ahead of it.
 
 The adopted 2018 IRC R327 has no capacity caps and no detection rule
-(``checks/code/mn_residential/energy_storage.py``). The 2021 IRC moved the article to R328
+(``checks/code/residential/energy_storage.py``). The 2021 IRC moved the article to R328
 and added both, from NFPA 855: R328.5's 20 kWh per unit and 40 kWh aggregate in a utility
 closet, basement or storage space (80 kWh in a garage), and R328.7's smoke alarm in the
 room the ESS is in (a listed heat detector only where a smoke alarm's listing bars one).

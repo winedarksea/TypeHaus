@@ -1,7 +1,7 @@
 # Winder stair geometry: worked example
 
 The hand oracle for `layout="right_angle_winder"` (`resolve/stairs/winder*.py`,
-`checks/code/mn_residential/stair_winders.py`). The flight is the test house's `ST-W`
+`checks/code/residential/stair_winders.py`). The flight is the test house's `ST-W`
 (`packages/engine/tests/_winder_house.py`), so it holds whichever stairs a real house has.
 
 ## The flight

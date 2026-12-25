@@ -50,7 +50,7 @@ from typehaus.quantities import M_PER_IN
 # The bearing lines a deck's joists land on are the resolver's own derivation — a resolved
 # wall axis, or a standalone Beam looked up through its per-storey nodes. Re-deriving them
 # here would be a second answer to the same question (and the two would drift);
-# ``code/mn_residential/fall_protection.py`` reaches into the same module for the same
+# ``code/residential/fall_protection.py`` reaches into the same module for the same
 # reason.
 from typehaus.resolve.floor_bearing_refs import _bearing_axis
 from typehaus.resolve.model import ResolvedFloor

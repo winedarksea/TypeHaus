@@ -25,8 +25,8 @@ clears the water carries every threshold above it with it.
 from __future__ import annotations
 
 from typehaus.checks._authoring import defect, not_applicable, passed, unknown
-from typehaus.checks.code.mn_residential._common import _rooms_by_storey
-from typehaus.checks.code.mn_residential.egress import _landing_surfaces, tilted_decks
+from typehaus.checks.code.residential._common import _rooms_by_storey
+from typehaus.checks.code.residential.egress import _landing_surfaces, tilted_decks
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding
 from typehaus.quantities import inch

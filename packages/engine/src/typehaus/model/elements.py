@@ -145,7 +145,7 @@ class Door(Element):
     # A positive stop limits a real leaf; default preserves the ordinary quarter sweep.
     maximum_opening_degrees: float = Field(default=90.0, gt=0, le=180, allow_inf_nan=False)
     # This one opening's framing, kept while a derived RO waits on confirmation
-    # (plans/door-sizing.md, decision 6). Not a product size: that is the type's.
+    # (the door-sizing study, decision 6). Not a product size: that is the type's.
     held_rough_opening: OpeningSize | None = None
     # The designated R311.1 egress door: placement makes a door the egress door, not its
     # type. ``code.R311_2_*`` grade only designated doors (decision #97).

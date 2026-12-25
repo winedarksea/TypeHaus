@@ -108,4 +108,4 @@ IFC export is the one offline feature still gated on an external artifact: an if
 built for pyodide/wasm, which is not bundled here. The runtime path is fully wired — drop a wheel
 at `ui/vendor/` (the build copies it to `public/`) and/or set `VITE_IFC_WASM_URL`, and it
 activates automatically; without it the export cleanly degrades. Sourcing/building the wheel is
-out of scope. See [docs/ifc-wasm.md](docs/ifc-wasm.md).
+out of scope.

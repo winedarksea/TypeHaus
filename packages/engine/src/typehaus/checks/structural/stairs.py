@@ -6,7 +6,7 @@ import math
 
 from typehaus.checks._authoring import not_applicable
 from typehaus.checks._authoring import structural_advisory as _advisory
-from typehaus.checks.code.mn_residential.stairless import one_level_reason
+from typehaus.checks.code.residential.stairless import one_level_reason
 from typehaus.checks.registry import CheckContext, Tier, check
 from typehaus.findings import Finding, Result, Severity
 from typehaus.quantities import inch

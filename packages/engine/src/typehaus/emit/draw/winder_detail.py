@@ -6,7 +6,7 @@ import math
 
 from shapely.geometry import Polygon
 
-from typehaus.checks.code.mn_residential.stair_winders import winder_measurements
+from typehaus.checks.code.residential.stair_winders import winder_measurements
 from typehaus.emit.draw.scene import ArchDimension, NamedPoint, Polyline, SceneBuilder, Text
 from typehaus.emit.draw.section_clip import clip_polygon
 from typehaus.quantities import M_PER_IN

@@ -7,9 +7,9 @@ from dataclasses import replace
 from _helpers import check_context
 from shapely.geometry import Polygon
 
-from typehaus.checks.code.mn_residential.attic import attic_access_insulation
-from typehaus.checks.code.mn_residential.attic_trussed import _grade as _grade_record
-from typehaus.checks.code.mn_residential.attic_trussed import trussed_attic_access
+from typehaus.checks.code.residential.attic import attic_access_insulation
+from typehaus.checks.code.residential.attic_trussed import _grade as _grade_record
+from typehaus.checks.code.residential.attic_trussed import trussed_attic_access
 from typehaus.findings import Result
 from typehaus.model.attic_access import AtticAccess
 from typehaus.quantities import inch, pt

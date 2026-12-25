@@ -57,7 +57,7 @@ def least_headroom(model: ResolvedModel, stair, overhead,
                    ) -> tuple[float, str, tuple[float, float, float] | None] | None:
     """The worst plumb clearance over the walking line, what sets it and the point it stands on:
     the samples, index and run clearances ``code.R311_7_2_stair_headroom`` grades, ``here``."""
-    from typehaus.checks.code.mn_residential.spiral_headroom import measure_headroom
+    from typehaus.checks.code.residential.spiral_headroom import measure_headroom
     from typehaus.resolve.stair_headroom import run_clearances, worst_headroom
     from typehaus.resolve.stairs.walkline import flight_walklines, walkline_z_at
 

@@ -54,7 +54,7 @@ re-derived:
 * **It is verified, not asserted.** The terrace is authored as a walking surface nowhere —
   no Room, no Slab, no Deck, no Stair lands on it. The one walked thing on any court wall
   top is ``ST-SG-PORCH`` arriving onto ``W-SG-E1``, which
-  ``checks/code/mn_residential/stair_guards.py`` already grades under R311.7.1 (12" of that
+  ``checks/code/residential/stair_guards.py`` already grades under R311.7.1 (12" of that
   wall top is decked flush with the porch plank; see ``_WALL_TOP_ARRIVAL_TOL_M``).
 
 If a path, a step or a seat is ever authored onto this terrace, **this paragraph stops being

@@ -50,7 +50,7 @@ def gfci_locations(ctx: CheckContext) -> list[Finding]:
     """
     from shapely.geometry import Point
 
-    from typehaus.checks.code.mn_residential._common import _storey_is_below_grade
+    from typehaus.checks.code.residential._common import _storey_is_below_grade
     from typehaus.checks.mep.electrical_gfci_appliances import (
         appliance_receptacles,
         outdoor_outlets,

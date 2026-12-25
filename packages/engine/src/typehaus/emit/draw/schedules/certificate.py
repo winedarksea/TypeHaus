@@ -298,7 +298,7 @@ def _ventilation_rows(model: ResolvedModel, vent) -> list[Line]:
 
 def _radon_row(model: ResolvedModel, gaps: list[OpenItem]) -> Line:
     """Where the radon fan is to go: the space kept on its vent pipe."""
-    from typehaus.checks.code.mn_residential.radon_fan import fan_space
+    from typehaus.checks.code.residential.radon_fan import fan_space
 
     risers = [e for e in model.plan.elements_of_kind("VentRun") if PipeSystem.RADON in e.systems]
     spaces = [(riser, space) for riser in risers
@@ -321,7 +321,7 @@ def _radon_row(model: ResolvedModel, gaps: list[OpenItem]) -> Line:
 
 def _radon_distance(model: ResolvedModel, risers) -> list[OpenItem]:
     """A vent end nearer a window than the rule's own 10 feet, however far it stands above."""
-    from typehaus.checks.code.mn_residential.radon import (
+    from typehaus.checks.code.residential.radon import (
         MIN_OPENING_SEPARATION,
         nearest_opening_to_exhaust,
     )

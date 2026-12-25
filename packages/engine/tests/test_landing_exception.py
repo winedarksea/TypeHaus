@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-from typehaus.checks.code.mn_residential.egress import exterior_door_landing
+from typehaus.checks.code.residential.egress import exterior_door_landing
 from typehaus.checks.run import build_context
 from typehaus.emit.draw.detail_derive import derive_detail_slices
 from typehaus.emit.draw.detail_station import door_flatwork_note
