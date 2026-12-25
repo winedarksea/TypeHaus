@@ -888,7 +888,6 @@ class PlateTie(Element):
     gauge: float = 0.054  # sheet thickness, inches — 16 ga is R602.6.1's floor
     width: Length = inch(1.5)
     lap: Length = inch(6)  # past the opening, each way
-    nails_each_side: int = 8  # 10d
 
 
 @register_element
@@ -981,9 +980,6 @@ class Wedge(Element):
     ``position`` — the **thick** end, ``rise`` deep — and feathers to nothing at the far end
     along ``axis``/``direction``. A pair back to back on one member therefore makes a crown,
     which is exactly how a flat roof is given its fall.
-
-    ``bears_on`` names the members the wedge is nailed to, for the same reason
-    ``Beam.bearing_refs`` does: the take-off and the details need to know what carries it.
     """
 
     position: Point2D  # the thick (crown) end, in plan
@@ -993,7 +989,6 @@ class Wedge(Element):
     axis: str = "x"  # "x" | "y": the plan direction the taper runs
     direction: int = 1  # +1 / -1 sense along ``axis``
     member: str = "2x4"  # the stock the taper is ripped from
-    bears_on: tuple[str, ...] = ()  # member tags the wedge is fastened to
     assembly: str | None = None  # optional finish assembly, same contract as Post.assembly
 
 
@@ -1111,10 +1106,6 @@ class GlazingPanel(Element):
     plane: Literal["horizontal", "vertical"] = "horizontal"
     base_elevation: Length | None = None  # vertical panels; required when plane="vertical"
     assembly: str | None = None
-    # Applied film — UV, solar-control, or bird-safety patterning. Recorded rather than
-    # modeled: it is 2 mil of surface treatment, not a layer with a thermal or dimensional
-    # consequence, but it is a line on the order and a note on the drawing.
-    film: str | None = None
     # Safety glazing. A breezeway enclosure and a canopy are both R308.4 hazardous
     # locations by construction — a free-standing sheet at walking height is the case the
     # section was written for — so this is the one place the flag is nearly always true.

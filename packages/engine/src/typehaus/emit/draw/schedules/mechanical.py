@@ -148,6 +148,21 @@ def duct_rows(model: ResolvedModel) -> tuple[tuple[str, ...], ...]:
     return tuple(sorted(rows, key=lambda r: marks.mark_key(r[0])))
 
 
+def _filter(product: object | None) -> str:
+    """The filter a part holds and the face it is changed from, off its type."""
+    size, merv, face = (getattr(product, name, None) for name in
+                        ("filter_nominal_size", "filter_merv", "service_face"))
+    return ", ".join(filter(None, (size, f"MERV {merv}" if merv is not None else None,
+                                   f"opens at the {face}" if face else None))) or _DASH
+
+
+def _filtered(table: ScheduleTable) -> ScheduleTable:
+    """The table without its last column, the filter, where no row has one."""
+    if any(row[-1] != _DASH for row in table.rows):
+        return table
+    return replace(table, columns=table.columns[:-1], rows=tuple(r[:-1] for r in table.rows))
+
+
 def terminal_rows(model: ResolvedModel) -> tuple[tuple[str, ...], ...]:
     from typehaus.takeoff.hvac import register_schedule
 
@@ -172,7 +187,7 @@ def terminal_rows(model: ResolvedModel) -> tuple[tuple[str, ...], ...]:
                      str(row["kind"]).capitalize(), f"{flow:g}" if flow is not None else _DASH,
                      ducts.get(str(row["duct_ref"] or ""), _DASH),
                      _label(library, getattr(rtype, "product_ref", None)),
-                     _ports(neck[:1].upper() + neck[1:]), boot_text))
+                     _ports(neck[:1].upper() + neck[1:]), boot_text, _filter(rtype)))
     return tuple(sorted(rows, key=lambda r: marks.mark_key(r[0])))
 
 
@@ -181,6 +196,8 @@ def equipment_rows(model: ResolvedModel) -> tuple[tuple[str, ...], ...]:
     from typehaus.takeoff.hvac import hvac_units
 
     named, circuits = marks.equipment_marks(model), marks.circuit_marks(model)
+    types = {t.tag: t for t in model.plan.library.equipment_types}
+
     def on_wall(tag: str) -> bool:
         location = getattr(model.plan.by_tag(tag), "location", None)
         return getattr(location, "attachment", None) is not None
@@ -192,7 +209,8 @@ def equipment_rows(model: ResolvedModel) -> tuple[tuple[str, ...], ...]:
         rows.append((named[unit.tag], name, marks.room_words(model, unit.room)
                      if unit.room else "Outdoors" if unit.kind == "heat_pump"
                      else "Outside wall" if on_wall(unit.tag) else _DASH,
-                     partner, circuits.get(unit.circuit or "", _DASH)))
+                     partner, circuits.get(unit.circuit or "", _DASH),
+                     _filter(types.get(getattr(model.plan.by_tag(unit.tag), "type_ref", None)))))
     return tuple(sorted(rows, key=lambda r: marks.mark_key(r[0])))
 
 
@@ -260,10 +278,12 @@ def mechanical_tables(model: ResolvedModel) -> list[ScheduleTable]:
                              *((f"A dash under CFM: its airflow comes with the duct design, "
                                 f"{item_ref(MANUAL_J)}.",)
                                if any(row[3] == _DASH for row in ducts) else ()))),
-        ScheduleTable("AIR TERMINAL SCHEDULE", ("Mark", "Room", "Kind", "CFM", "Duct", "Product",
-                                                "Neck", "Boot"), terminal_rows(model)),
-        ScheduleTable("EQUIPMENT SCHEDULE", ("Mark", "Equipment", "Location", "Outdoor unit",
-                                             "Circuit"), equipment_rows(model)),
+        _filtered(ScheduleTable("AIR TERMINAL SCHEDULE", (
+            "Mark", "Room", "Kind", "CFM", "Duct", "Product", "Neck", "Boot", "Filter"),
+            terminal_rows(model))),
+        _filtered(ScheduleTable("EQUIPMENT SCHEDULE", (
+            "Mark", "Equipment", "Location", "Outdoor unit", "Circuit", "Filter"),
+            equipment_rows(model))),
         ScheduleTable("DUCT CONSTRUCTION", ("Item", "Specification", "Code or standard"),
                       spec_rows(model)),
     ]

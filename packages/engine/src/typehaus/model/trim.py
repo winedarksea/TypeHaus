@@ -252,8 +252,6 @@ class GlazingTrim(_EdgeRun):
     # its long axis either way; this is what tells the take-off which axis that is.
     vertical: bool = False
     weep_holes: bool = False
-    sealed_tape: bool = False  # solid (not vented) tape over a high flute end
-    glazing_ref: str | None = None  # the GlazingPanel tag this edge belongs to
 
 
 @register_element

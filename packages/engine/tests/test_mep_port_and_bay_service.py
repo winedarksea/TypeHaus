@@ -253,6 +253,17 @@ def test_the_only_serviceable_face_on_system_1_states_its_filter(catlin_plan):
     assert grille.service_face == "bottom"
 
 
+def test_a_filter_prints_in_its_terminal_s_schedule_row(catlin_model_ro):
+    from typehaus.emit.draw.schedules.mechanical import mechanical_tables
+
+    tables = {table.title: table for table in mechanical_tables(catlin_model_ro)}
+    terminals = tables["AIR TERMINAL SCHEDULE"]
+    assert terminals.columns[-1] == "Filter"
+    assert "12x24x1, MERV 13, opens at the bottom" in {row[-1] for row in terminals.rows}
+    # Nothing on the equipment side holds a filter, so that table keeps no empty column.
+    assert "Filter" not in tables["EQUIPMENT SCHEDULE"].columns
+
+
 def test_the_new_installation_fields_are_additive_and_default_off(catlin_plan):
     """Additive fields: only the ERV's interlock and the System 1 heat kit's (it runs only
     with the AH blower) are authored (``mep.erv_blower_interlock``,

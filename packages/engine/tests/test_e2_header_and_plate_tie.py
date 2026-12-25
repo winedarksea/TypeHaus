@@ -396,7 +396,6 @@ def test_plate_tie_carries_r602_6_1_s_own_numbers() -> None:
     assert tie.gauge == pytest.approx(0.054)
     assert tie.width.inches == pytest.approx(1.5)
     assert tie.lap.inches == pytest.approx(6.0)
-    assert tie.nails_each_side == 8
 
 
 def test_an_empty_covers_ties_every_cut_in_that_wall() -> None:

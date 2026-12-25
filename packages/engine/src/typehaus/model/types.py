@@ -719,10 +719,10 @@ class AirHandlingProductFacts(HausModel):
     is a *register* and the part that is opened to reach it is the same register, so the
     facts have to be sayable of both families or they have nowhere to live.
 
-    The first three are documentation that no schedule reads yet. Nothing grades them,
-    deliberately: a rule that decides whether a filter can be *reached* needs a swing
-    envelope and a standing position, which this model does not have, and a MERV rule needs
-    a design pressure drop the catalog does not state.
+    The first three print in the part's schedule row (``emit/draw/schedules/mechanical``).
+    Nothing grades them, deliberately: a rule that decides whether a filter can be *reached*
+    needs a swing envelope and a standing position, which this model does not have, and a MERV
+    rule needs a design pressure drop the catalog does not state.
     """
 
     #: Nominal filter size as it is ordered, e.g. ``"28x12x1"``. A string and not three
