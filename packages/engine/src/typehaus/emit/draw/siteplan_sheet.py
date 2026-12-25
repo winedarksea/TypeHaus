@@ -10,7 +10,6 @@ import math
 from shapely.geometry import LineString, Point, Polygon
 from shapely.geometry.base import BaseGeometry
 
-from typehaus.emit.draw._shared import polygons
 from typehaus.emit.draw.floor_sheet.canvas import NAME, NOTE, TAG, Canvas
 from typehaus.emit.draw.lineweights import CUT, LIGHT, PROFILE, REFERENCE
 from typehaus.emit.draw.open_items import item_ref
@@ -60,7 +59,7 @@ from typehaus.emit.draw.trade_sheet.sheet import Drawn
 from typehaus.model.project import Site
 from typehaus.resolve.assembly_material import is_flatwork
 from typehaus.resolve.model import ResolvedModel
-from typehaus.resolve.overlay import difference, union_all
+from typehaus.resolve.overlay import difference, polygons, union_all
 
 #: A pour higher than this over the finished ground's own depth is seen from above.
 _SHALLOW_M = 0.45

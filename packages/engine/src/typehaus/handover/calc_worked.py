@@ -13,9 +13,9 @@ from collections.abc import Sequence
 
 from typehaus.emit.md_writer import bullets, table
 from typehaus.engineering.item import EngineeringRecord, LimitState, sheet_spec
-from typehaus.takeoff.calc_collapse import RefIndex
-from typehaus.takeoff.calc_labels import label, unit_text, value_text
-from typehaus.takeoff.calc_numfmt import num, ratio_text
+from typehaus.handover.calc_collapse import RefIndex
+from typehaus.handover.calc_labels import label, unit_text, value_text
+from typehaus.handover.calc_numfmt import num, ratio_text
 
 
 def _signature(record: EngineeringRecord) -> tuple[str, ...]:

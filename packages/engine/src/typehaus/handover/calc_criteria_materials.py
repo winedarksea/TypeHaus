@@ -10,10 +10,10 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from typehaus.emit.md_writer import table
-from typehaus.takeoff.calc_criteria_loads import input_name
+from typehaus.handover.calc_criteria_loads import input_name
 
 if TYPE_CHECKING:  # pragma: no cover — typing only
-    from typehaus.takeoff.calc_package import PackageInputs
+    from typehaus.handover.calc_package import PackageInputs
 
 _MIX = "the mix authored on each element's concrete spec (ACI 318-19)"
 _G60 = "Grade 60 reinforcing bar (IRC Table R404.1.2(8) footnote b)"

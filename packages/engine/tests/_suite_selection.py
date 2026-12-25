@@ -27,6 +27,7 @@ _SHARED_FIXTURES = (
     ("posts", ("catlin_cast_ctx",), 50.0),
     ("ridge", ("catlin_hung_model",), 50.0),
     ("ifc", ("catlin_ifc",), 20.0),
+    ("analytical", ("catlin_engineering_load",), 50.0),
 )
 _UNRECORDED_CPU_S = 15.0
 

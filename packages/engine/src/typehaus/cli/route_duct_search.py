@@ -48,11 +48,11 @@ def z_radius_m(ends: Any) -> float | None:
 
 
 def fitting_problem(model: Any, ends: Any):
-    """The take-off of this duct's 90-degree elbow, its fabrication premium, the 45 and 30
+    """The take-off of this duct's 90-degree elbow, whether it is shop-made, the 45 and 30
     an offset may be made with (round, and only where bought: a gored offset is no offset),
     and the lead headings."""
     from typehaus.resolve.duct_standard import duct_standard
-    from typehaus.routing.duct_fittings import FABRICATED_ELBOW_IN, OFFSET_ANGLES, elbow
+    from typehaus.routing.duct_fittings import OFFSET_ANGLES, elbow
     from typehaus.routing.duct_search import DuctFittingProblem
 
     standard, _ = duct_standard(getattr(model, "plan", None))
@@ -64,7 +64,7 @@ def fitting_problem(model: Any, ends: Any):
             offsets.append((theta, part.takeoff_m(theta)))
     return DuctFittingProblem(
         takeoff_m=made.takeoff_m(90.0), offsets=tuple(offsets),
-        fabricated_in=FABRICATED_ELBOW_IN if made.fabricated else 0.0,
+        fabricated=made.fabricated,
         start_axis=_heading(ends.origin_lead), goal_axis=_heading(ends.root_lead, True))
 
 

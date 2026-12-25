@@ -221,7 +221,7 @@ def test_a_window_and_a_door_are_told_apart(catlin_model):
 
 
 def test_the_south_gable_carries_four_openings_mirrored_about_the_ridge(catlin_model):
-    """``houses/catlin/CLAUDE.md`` §Gables: WIN-A-S2/JUL-W/JUL-E/S3 at 11'-4", 16'-0",
+    """``houses/catlin/guide/windows-facade.md``, Gables: WIN-A-S2/JUL-W/JUL-E/S3 at 11'-4", 16'-0",
     20'-0", 24'-8" — every pair summing to 36'-0". If the drawing disagrees, one of the
     two is wrong."""
     scene = build_elevation(catlin_model, "south")
@@ -389,7 +389,7 @@ def test_the_roof_is_drawn_as_a_surface(catlin_model):
 
 
 def test_the_ridge_stands_at_thirty_feet_three(catlin_model):
-    """6:12, zero overhang — ``houses/catlin/CLAUDE.md``.
+    """6:12, zero overhang — ``houses/catlin/guide/attic-roof.md``, Shape and structure.
 
     The drawing tops out at the *finished* ridge, not the structural one: ``ridge_z_m`` is
     the rafter-top plane and this roof carries 6" of polyiso, a nailbase deck, a vent mat

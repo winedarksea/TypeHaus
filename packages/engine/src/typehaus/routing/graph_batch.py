@@ -16,11 +16,13 @@ import shapely
 from shapely import STRtree
 from shapely.geometry import LineString, Point
 
+from typehaus.routing.grid import GRID_M
+
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from typehaus.routing.obstacles import SoftPrism
     from typehaus.routing.space import RoutingSpace
 
-_GRID_M = 0.0015875
+_GRID_M = GRID_M
 _FT = 0.3048
 _MIN_PIECE_M = 0.003175  # the check's 1/8": less is a vertex clipping the ring
 

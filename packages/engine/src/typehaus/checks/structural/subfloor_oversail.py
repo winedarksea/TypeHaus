@@ -7,7 +7,7 @@ nothing else pushes back on it: the sheet can be authored any size at all, and t
 stays green while the plank floats over air.
 
 **The bound is not arbitrary and is not this check's own number.** It is
-``preferences.toml [framing] bearing_plan_tolerance_in`` (8" by default), the same allowance
+``UpliftTieRules.bearing_plan_tolerance_in`` (hardware/config.py, 8"), the same allowance
 ``takeoff/uplift.py`` uses to decide whether a member's end lands on a support. That
 matters because of a failure this house has already had once:
 ``params/sunken_garden.py`` records that a sheet oversailing past that tolerance makes the

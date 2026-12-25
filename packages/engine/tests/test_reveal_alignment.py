@@ -11,14 +11,14 @@ cut through it. Everything the check has to distinguish is a variation on that o
 
 from __future__ import annotations
 
-import uuid
 
+from _box_plan import box_project, box_storey
 from _helpers import one_finding
 
 from typehaus.findings import Result
 from typehaus.model import (
-    Assembly, Building, Door, DoorType, Layer, LayerFunction, Library, Material, Node,
-    PlanModel, Project, RoughOpening, Site, Storey, Wall, degF, ft, inch, pt,
+    Assembly, Door, DoorType, Layer, LayerFunction, Library, Material, Node, PlanModel,
+    RoughOpening, Wall, ft, inch, pt,
 )
 from typehaus.model.opening_size import OpeningSize
 from typehaus.model.refs import from_node
@@ -36,11 +36,7 @@ _DOOR_AT = ft(10)
 
 def _plan(*, reveal_at=_DOOR_AT, backer_door: bool = True, veneer: bool = True,
           reveal: bool = True) -> PlanModel:
-    project = Project(
-        name="Reveal", project_uuid=uuid.UUID("00000000-0000-4000-8000-0000000000c1"),
-        site=Site(lat=44.9, lon=-93.2, elevation=ft(830), design_temp_heating=degF(-15),
-                  design_temp_cooling=degF(90)), building=Building(name="Reveal"))
-    main = Storey(uid="STMAIN0001", tag="main", elevation=ft(0), default_ceiling_height=ft(9))
+    main = box_storey()
     backer = Assembly(tag="BACKER", layers=(
         Layer(name="concrete", material_ref="concrete", thickness=inch(8),
               function=LayerFunction.STRUCTURE),))
@@ -72,7 +68,7 @@ def _plan(*, reveal_at=_DOOR_AT, backer_door: bool = True, veneer: bool = True,
             position=from_node("N-VW" if veneer else "N-W", reveal_at),
             width=ft(5), height=inch(78), sill_height=ft(0)))
 
-    plan = PlanModel(project=project, library=Library(
+    plan = PlanModel(project=box_project(), library=Library(
         materials=(Material(tag="concrete", name="Concrete", r_per_inch=0.08),
                    Material(tag="brick", name="Brick", r_per_inch=0.2),
                    Material(tag="air", name="Air", r_per_inch=0.0)),

@@ -1,4 +1,4 @@
-"""Values as TOML text, for every state file this package and ``schedule/`` rewrite."""
+"""TOML values both ways, for the state files this package and ``schedule/`` keep."""
 
 from __future__ import annotations
 
@@ -11,9 +11,10 @@ def toml_string(text: str) -> str:
     """A TOML basic string, with the non-ASCII left ALONE.
 
     ``json.dumps`` escapes an em dash to ``\\u2014``, which is unreadable in a file a person
-    edits by hand, and a character past U+FFFF to a surrogate pair, which TOML refuses.
+    edits by hand, and a character past U+FFFF to a surrogate pair, which TOML refuses,
+    as it does a bare DEL.
     """
-    return json.dumps(str(text), ensure_ascii=False)
+    return json.dumps(str(text), ensure_ascii=False).replace("\x7f", "\\u007f")
 
 
 def toml_value(value: Any) -> str:
@@ -34,3 +35,10 @@ def toml_inline(fields: tuple[str, ...], values: Mapping[str, Any]) -> str:
              if (value := values.get(name)) is not None and value is not False
              and value not in ("", (), [])]
     return "{ " + ", ".join(parts) + " }"
+
+
+def read_strings(raw: Any, where: str, name: str) -> tuple[str, ...]:
+    """A field that must be an array, as strings."""
+    if isinstance(raw, str) or not isinstance(raw, (list, tuple)):
+        raise ValueError(f"{where}: {name!r} must be an array of strings")
+    return tuple(str(item) for item in raw)

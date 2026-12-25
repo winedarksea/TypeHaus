@@ -18,8 +18,9 @@ B             4-1/2 – 6"               the **girt** — KDAT 2x4 flat, 24" o.c
                                        plane
 ============  =======================  =================================================
 
-**The inner girt tier was deleted** (decision recorded in ``houses/catlin/CLAUDE.md`` and
-``notes/catlin_truss_engineering.md``). It sat directly on the sheathing, so it gave its
+**The inner girt tier was deleted** (decision recorded in ``houses/catlin/guide/shell.md``,
+Catlin truss wall, and ``notes/catlin_truss_engineering.md``). It sat directly on the
+sheathing, so it gave its
 screw no thermal break at all, and it cost 10.9% wood in the first 1-1/2" of the foam to
 hold up a band that carried nothing but the block above it. The foam does not need it:
 ccSPF is applied to a vertical surface with nothing in it (ESR-4073 §4.4.2), and its

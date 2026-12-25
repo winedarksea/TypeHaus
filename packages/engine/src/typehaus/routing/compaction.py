@@ -15,10 +15,12 @@ from __future__ import annotations
 import math
 from collections.abc import Callable, Sequence
 
+from typehaus.routing.grid import GRID_M
+
 Point = tuple[float, float, float]
 
 #: Plan lengths under this are one point.
-_TOL_M = 0.0015875
+_TOL_M = GRID_M
 
 
 def compact_offsets(points: Sequence[Point], max_jog_m: float,

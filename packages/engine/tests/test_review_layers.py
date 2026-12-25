@@ -172,14 +172,14 @@ def test_an_unknown_format_is_refused(catlin_model, tmp_path) -> None:
 
 
 def test_the_cli_help_states_the_real_default() -> None:
-    """The help text names 4096; nothing else may."""
-    import inspect
+    import typer
 
-    from typehaus.cli import cmd_sheets
+    from typehaus.cli.app import app
     from typehaus.emit.draw.render import DEFAULT_LONG_EDGE
 
-    source = inspect.getsource(cmd_sheets.render)
-    assert f"default {DEFAULT_LONG_EDGE}" in source
+    render = typer.main.get_command(app).commands["render"]
+    help_text = next(p.help for p in render.params if p.name == "long_edge")
+    assert f"default {DEFAULT_LONG_EDGE}" in help_text
 
 
 # --- the layered PSD --------------------------------------------------------------

@@ -222,8 +222,8 @@ def _pieces(model: ResolvedModel, storey_tag: str, room: Any, face: Polygon,
     stage emitted before a room could be split, and what an IFC GlobalId minted from the
     uid depends on staying put. Only a room whose ceiling genuinely *steps* takes suffixed
     tags: a deck seam is not by itself a step, and `RM-M-LIVING` spanning both halves of
-    the second floor's 11 7/8"-deep truss/I-joist split is one flat ceiling, deliberately
-    (`houses/catlin/CLAUDE.md`). What splits `RM-B-GYM` is the 1 9/16" the EPS band hangs
+    the second floor's 11 7/8"-deep truss/I-joist split is one flat ceiling, deliberately.
+    What splits `RM-B-GYM` is the 1 9/16" the EPS band hangs
     below the joists beside it, not the fact that two decks meet in the room.
     """
     plan = model.plan

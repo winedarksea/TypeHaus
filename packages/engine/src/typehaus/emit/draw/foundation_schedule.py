@@ -47,7 +47,6 @@ from typehaus.emit.draw.open_items import item_ref, open_cell
 from typehaus.emit.draw.schedule_block import ScheduleTable
 from typehaus.emit.draw.structural_common import (
     elevation_text,
-    outline_area_m2,
     outline_bbox,
     outline_center,
     wall_length_m,
@@ -59,6 +58,7 @@ from typehaus.quantities import FT_PER_M, M_PER_IN, SF_PER_M2
 from typehaus.resolve.assembly_material import structure_is_concrete
 from typehaus.resolve.concrete import concrete_spec_of
 from typehaus.resolve.framing.profiles import cross_section
+from typehaus.resolve.geometry import polygon_area
 from typehaus.resolve.ground_slabs import slabs_on_grade
 from typehaus.resolve.model import ResolvedModel, ResolvedSolid, ResolvedWall
 from typehaus.resolve.overlay import difference, union_all
@@ -316,7 +316,7 @@ def _bed_drain(model: ResolvedModel, marks: FoundationMarks, beds: list[Any]) ->
 def _poured_area_m2(slab: ResolvedSolid) -> float:
     """The concrete's own plan area: the outline less its voids."""
     if not slab.voids:
-        return outline_area_m2(slab.outline)
+        return abs(polygon_area(slab.outline))
     return float(difference(Polygon(slab.outline),
                             union_all([Polygon(ring) for ring in slab.voids])).area)
 

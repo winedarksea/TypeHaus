@@ -285,7 +285,7 @@ export function runMaterialGeometryTests() {
 // both routes leaked: ~470 framing members (rafters, blocking, outlookers, barge rafters, the
 // whole truss vocabulary) had no CATEGORY_COLOR entry, and the derived PVC trim had no
 // material family. The key-level parity between this table and the engine's _PALETTE is
-// asserted engine-side (packages/engine/tests/test_palette_parity.py, which reads this file);
+// held engine-side (packages/engine/tests/test_vocabulary_manifest.py);
 // here we pin the behaviour those keys exist for.
 function member(category: string, material: string | null = null): Member {
   return { category, material } as Member;

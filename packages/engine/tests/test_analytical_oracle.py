@@ -12,12 +12,11 @@ from __future__ import annotations
 import math
 
 import pytest
-from _helpers import CATLIN
+from _helpers import catlin_engineering_load
 
 from typehaus.analytical.build import build_analytical_model
 from typehaus.analytical.graph import Fixity, LoadCaseKind
 from typehaus.analytical.solve import solve
-from typehaus.cli.engineering_load import load_engineering
 from typehaus.engineering.pier_basis import cast_piers
 
 N_TO_LB = 1 / 4.4482216152605
@@ -30,7 +29,7 @@ BALCONY = ("PT-SG-BF1", "PT-SG-BF3", "PT-SG-BR1", "PT-SG-BR3")
 
 @pytest.fixture(scope="module")
 def solved():
-    load = load_engineering(CATLIN)
+    load = catlin_engineering_load()
     model = build_analytical_model(load.ctx)
     result = solve(model)
     piers = {p.tag: p for p in cast_piers(load.ctx)}

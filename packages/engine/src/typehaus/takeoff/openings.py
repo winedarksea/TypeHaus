@@ -31,7 +31,7 @@ def _product_description(kind: str, type_ref: str,
     """What this row IS, in words a supplier could quote from.
 
     This field is the row's human description everywhere downstream —
-    ``cli/prices._DESCRIPTION_FIELDS`` reads ``product`` — so it lands in the estimate, the
+    ``pricing/prices._DESCRIPTION_FIELDS`` reads ``product`` — so it lands in the estimate, the
     CSV and the task export. Neither :class:`~typehaus.model.types.WindowType` nor
     :class:`~typehaus.model.types.DoorType` has a ``name`` field (only ``FurnitureType``
     does), so this cannot fall back to ``getattr(product, "name", None)``.

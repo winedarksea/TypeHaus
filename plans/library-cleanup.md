@@ -38,8 +38,6 @@ Each line is the question, then the answer I recommend.
 - Do garden walls and a sunken patio wall count toward a building's setback? The check counts them, and so does C-101's table for the patio wall; the drawn dimension runs to the building. Every house passes either way. `[emit-6-06]`
 
 #### Library, templates and Catlin's plan
-- Catlin's notes index covers only a fraction of the notes, so it no longer says which notes are oracles, design records or superseded. → cut to rules plus the drawing-content list. M `[catlin-1-03]`
-- Uncited notes and a retired note outside superseded/ make the note set hard to trust. → cite each note from the file that uses it, or delete it. S `[catlin-2-12]`
 - Full-depth wall-top blocking is authored station by station although the engine already knows where the rule applies. → derive with authored override, as a separate change. `authoring.block_station_offsets` now spaces them for a new house; on three of Catlin's four walls it gives other stations than the authored ones. L `[catlin-2-06]`
 - Clamp columns, crown elevations and the PV layout are derived by hand in params (the seam stations now come from the engine). → let a clamp name its roof seam first. L `[catlin-2-05]`
 - Door sill seat backers are positioned from rough-opening edges typed into params. → derive the station from the door ref. M `[catlin-2-07]`
@@ -54,24 +52,12 @@ Each line is the question, then the answer I recommend.
 
 #### Commands, routing and schedule
 - About 8,000 lines of routing geometry and search policy live in `cli/`. → move them to `routing/` in stages. L `[cli-11]`
-- Visit proposal assigns elements to visit families by Catlin's tag prefixes. → use the element kind, if Catlin's proposals stay the same. S `[small-1-06]`
 - The order list hard-codes IKEA family words and panel symbol names in the engine. → wait until a second retailer system appears. S `[takeoff-2-14]`
 
 #### Tests
-- Count and area pins in takeoff and check tests restate Catlin design choices and carry their change history. → replace with reconciliations. M `[tests-1-05]`
-- The migration-equivalence tests against the old builder's IFC still make Catlin declare every divergence. → retire. M `[tests-1-10]`
-- Several default-tier tests only re-assert that Catlin passes a check, which verify.sh already enforces. → delete them once CI runs `haus check`. S `[tests-2-09]`
 - Heat-load and turndown tests pin Btu/h figures that follow Catlin's windows, rooms and equipment, with the change history kept in comments. → frozen fixture with its own worked note. L `[tests-2-03]`
-- Hardware counts, the panel schedule and paneling bands are pinned as literal Catlin censuses that are re-blessed on every design edit. → drop where parity covers it. M `[tests-2-04]`
-- The reinforcement billing test pins a house-wide per-scope piece count and weight that is re-blessed on every Catlin steel change. → invariants plus the oracled hosts. S `[tests-3-07]`
-- Some tests assert which product or print wording Catlin chose, which is a design choice and not engine behaviour. → no; delete those asserts. S `[tests-3-08]`
 
 #### Documents
-- docs/design_patterns.md republishes 250 summaries from a third-party website with no licence, in a public repo. → replace with a link. S `[docsplans-20]`
-- Tracked files cite documents that are untracked or do not exist. → commit the studies decisions rest on; drop the other cites. S `[docsplans-03]`
-- plans/TODO.md is Catlin's punch list under a repo-wide name, so engine gaps are hard to find. → split it per house. S `[docsplans-17]`
-- The root plans/ folder still mixes engine design docs with Catlin design studies. → the audits are gone; move the live studies under `houses/catlin/studies/`. L `[docsplans-02]`
-- Two library reference files are still filed as plans. → the plans are gone; move `furniture_size_reference.md` and `wood-appearance.md` to `docs/`. S `[docsplans-18]`
 
 #### Editor and 3D view
 - Product tile and brick looks are hand-coded recipes in TypeScript, so a new tile size or colour needs a UI code change. → an optional Material surface spec, keeping generators and dormant glazes. L `[ui-3-05]`
@@ -87,16 +73,12 @@ Each is one planned piece of work, not a clean-up commit. Unless an item says ot
 
 #### Work that lets a house be in another place
 The starter was graded as a made-up second place: 12" frost, seismic category D1, no climate table. All 524 checks still ran, only two changed their verdict, and 188 of 1,696 findings still named Minnesota. Printed under a second profile, 14 of 39 permit pages did too. Do these in order; Minnesota's output stays identical throughout.
-3. **Tag each rule with the code book it comes from.** For example `irc-2018`, `upc-2018`, `nec-2026` or `mn`; a rule about geometry or engineering has no tag and always runs. A profile lists the books it adopts. A rule from another book does not run, and the report says so. A topic the profile adopts but no rule covers reads UNKNOWN, never PASS. Keep the check ids, because suppressions name them. Then rename `mn_residential/`: 37 of its 67 files never mention Minnesota. L `[x-jurisdiction-03, checks-1-08, checks-4-08, checks-5-07]`
-4. **Move local values and words onto the profile.** One climate table (zone, wall, roof, slab, window and air-leakage limits) replaces four copies. Frost depth, dig-safe notice times, the state energy certificate and rule citations follow. Checks and sheets ask the profile for a citation instead of spelling Minnesota's, and print nothing when it has none. L `[x-jurisdiction-05, x-jurisdiction-06, x-jurisdiction-08, checks-2-03, checks-1-07, checks-3-11, emit-5-01, emit-4-04]`
 5. **Prove it with a test place, then a real one.** Keep the made-up profile as a test: no finding or sheet may name Minnesota. The largest new content is plumbing, because Minnesota uses the UPC, which 20 check files cite, and many states use the IRC's own chapters or the IPC. A newer IRC edition needs its own tables and is separate work. L `[x-jurisdiction-03, x-jurisdiction-07]`
 
 #### Work that puts code in the right layer
 
 The stated order is quantities, model, source, resolve, checks/takeoff/emit, server/cli. Today a function-level import hides most of the breaks. Do these in this order.
 
-- **Move the calc package and handoff writers out of `takeoff/`.** About 18 modules print engineering records, and 13 of them import emit or checks. A `typehaus/handover/` package fits. L `[x-layering-11]`
-- **Move the pricing engine out of `cli/`.** `cli/prices.py` (952 lines) and `price_file.py` (904) are imported by takeoff, the server and the IFC emitter. Move them to a `typehaus/pricing/` leaf. L `[cli-05]`
 - **Take the finish keys and trade rules out of `emit/`.** `resolve/geometry_build.py` and `geometry_roofs.py` import them, so resolve depends on drawing code. L `[resolve-4-08, emit-7-07]`
 - **Break the import ring in `engineering/`.** 22 modules on lateral loads and piers import each other through 49 function-level imports. Take the shared readers (tributary, column list, wind on a deck) out into modules that import nothing back. Do it before splitting the files below. L `[x-layering-12]`
 
@@ -121,8 +103,6 @@ Split a file when other work opens it, not as a campaign. The seams are known:
 Checked, agreed and needing no decision. Each fix should leave output unchanged unless its line describes a wrong result.
 
 #### Drawings and exports
-- Checklist wording, owner and subject live in emit tables keyed by the Minnesota profile's label strings. `emit/draw/issue_status.py` M `[emit-4-04]`
-- G-004 and the section assembly keys grade the envelope against MN zone 6 whatever the jurisdiction profile says. `emit/draw/schedules/energy.py` M `[emit-5-01]`
 - Resolve and takeoff import vocabulary modules that live in emit. `emit/trade_rules.py` M `[emit-7-07]`
 
 #### Tests
@@ -230,12 +210,6 @@ Dormant features stay in the engine. These need a small test house, because neit
 
 Every session loads the root `CLAUDE.md` (46 KB). Reading any file under `houses/catlin/` also loads that house's guide (324 KB), which is most of a session's room before work starts. The starter's is 12 KB, the empty template's 1.4 KB.
 
-1. Delete the 17 KB of dated change notes that open the Catlin guide. The body and git repeat them. M `[guides-02]`
-2. Turn the Catlin guide into a short index with a table: "if you touch X, read this topic file". One file per part of the house, moved verbatim first and shortened later. L `[guides-01]`
-3. Cut the root file to about 14 KB: commands, rules, layout and an index. Move the 27 KB of subsystem paragraphs to `docs/subsystems/`, one file per subject. M `[guides-03]`
-4. Move authoring traps that any house will hit out of the Catlin guide into `docs/new-house.md` or a page beside it. M `[guides-04]`
-5. Keep the engineering workflow in one place, not both files. S `[guides-07]`
-6. Correct the Catlin project map's sizes and counts, or drop them. S `[guides-06]`
 
 Do 1 now. Do 2 and 3 together, because each points into the other.
 

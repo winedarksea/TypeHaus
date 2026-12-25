@@ -11,6 +11,7 @@ from typehaus.resolve.cladding_trim.members import split_stock_run
 from typehaus.resolve.cladding_trim.section import folded_section_mesh
 from typehaus.resolve.face_extent import axis_direction, face_span
 from typehaus.resolve.geometry_walls import cuts_layer
+from typehaus.resolve.intervals import subtract
 from typehaus.resolve.metal_skin_profiles import SHEET_24_GA_M
 from typehaus.resolve.model import ResolvedSolid
 
@@ -139,14 +140,7 @@ def covered_below(face: CladdingFace, faces) -> bool:
 
 def subtract_spans(lo: float, hi: float, cuts) -> list[tuple[float, float]]:
     """``[lo, hi]`` less the (a, b) cuts, dropping slivers under half an inch."""
-    spans, cursor = [], lo
-    for a, b in sorted(cuts):
-        if a > cursor:
-            spans.append((cursor, min(a, hi)))
-        cursor = max(cursor, b)
-    if cursor < hi:
-        spans.append((cursor, hi))
-    return [(a, b) for a, b in spans if b - a > 0.5 * M_PER_IN]
+    return subtract(lo, hi, cuts, shortest=0.5 * M_PER_IN)
 
 
 def _emit(model, face, profile, key, tag_base, host_ref, index, mesh, length, stock,

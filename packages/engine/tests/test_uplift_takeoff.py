@@ -499,7 +499,7 @@ def test_a_bare_beam_on_a_wood_post_is_strapped(catlin_plan) -> None:
 
     from typehaus import Beam, Node, Post, ft, inch, pt
     from typehaus.hardware.config import DEFAULT_HARDWARE_TAKEOFF_CONFIG as CONFIG
-    from typehaus.joints import derived_joints
+    from typehaus.joints.derive import derived_joints
     from typehaus.model.ids import new_uid
     from typehaus.resolve.pipeline import resolve
     from typehaus.takeoff.hardware import hardware_takeoff

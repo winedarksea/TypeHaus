@@ -7,7 +7,7 @@ the IFC export stayed byte-identical, and each one is now a one-field fix.
 
 from __future__ import annotations
 
-from typehaus.resolve.solid_categories import SolidCategory as C
+from typehaus.resolve.solid_category_row import SolidCategory as C
 
 _FOOTING = "IfcFooting"  # the former fallback; see the module docstring
 _COVER = "IfcCovering"
@@ -267,9 +267,10 @@ ROWS: tuple[C, ...] = (
     C("fireblock", trade="framing", ifc_class="IfcPlate", ifc_predefined="USERDEFINED",
       ifc_object_type="FIREBLOCK", material_refile="layer", billed_elsewhere=True),
     C("tub_batt", trade="insulation", ifc_class=_COVER, ifc_predefined="INSULATION",
-      finish_group="element", billed_elsewhere=True),
+      finish_group="element", billed_elsewhere=True, layer_group="insulation"),
     C("tub_insulation_return", trade="insulation", ifc_class=_COVER,
-      ifc_predefined="INSULATION", finish_group="element", billed_elsewhere=True),
+      ifc_predefined="INSULATION", finish_group="element", billed_elsewhere=True,
+      layer_group="insulation"),
     C("tub_mortar_bed", trade="plumbing", ifc_class="IfcBuildingElementPart",
       finish_group="element", billed_elsewhere=True),
     # Pours, and what is cast into them.

@@ -32,6 +32,7 @@ from typehaus.resolve.framing.footprint import member_footprint
 from typehaus.resolve.framing.openings import WallOpening
 from typehaus.resolve.framing.profiles import cross_section
 from typehaus.resolve.geometry import add, scale
+from typehaus.resolve.intervals import subtract
 from typehaus.resolve.model import FramedMember, ResolvedWall
 
 __all__ = ["BackingBand", "backing_bands", "append_backing_members"]
@@ -168,24 +169,6 @@ def _stud_breaks(members: list[FramedMember], parent_uid: str, band_bottom: floa
     return sorted(breaks)
 
 
-def _segments(start: float, end: float,
-              breaks: list[tuple[float, float]]) -> list[tuple[float, float]]:
-    """``[start, end]`` less each break, dropping runs too short to be a board."""
-    runs = [(start, end)]
-    for b0, b1 in breaks:
-        nxt: list[tuple[float, float]] = []
-        for s0, s1 in runs:
-            if b1 <= s0 or b0 >= s1:
-                nxt.append((s0, s1))
-                continue
-            if s0 < b0:
-                nxt.append((s0, min(b0, s1)))
-            if s1 > b1:
-                nxt.append((max(b1, s0), s1))
-        runs = nxt
-    return [(s0, s1) for s0, s1 in runs if s1 - s0 > _MIN_RUN_M]
-
-
 def append_backing_members(members: list[FramedMember], rw: ResolvedWall,
                            bands: list[BackingBand], direction, wall_start,
                            sill_datum: float, axis_len: float, top_at,
@@ -225,7 +208,7 @@ def append_backing_members(members: list[FramedMember], rw: ResolvedWall,
         if not band.furred:
             breaks = sorted(breaks + _stud_breaks(members, rw.uid, bottom, top, direction,
                                                   wall_start, centre - half, centre + half))
-        for ordinal, (s0, s1) in enumerate(_segments(start, end, breaks)):
+        for ordinal, (s0, s1) in enumerate(subtract(start, end, breaks, _MIN_RUN_M)):
             # The conservative end of a raking run: if the LOWER of the two stud tops cannot
             # reach the band's top, the run has bays with nothing behind it.
             if min(top_at(s0), top_at(s1)) < top - _EPSILON:

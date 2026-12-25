@@ -20,7 +20,8 @@ from typehaus.resolve.roof_image_ii_pan_end import (
 )
 from typehaus.resolve.roof_layer_setbacks import above_structure_layers
 from typehaus.resolve.roof_panel_hem import roof_pan_hems
-from typehaus.resolve.surface_clipping import clip_faces, cross, dot, mesh_from_faces
+from typehaus.resolve.surface_clipping import clip_faces, mesh_from_faces
+from typehaus.vec import cross3, dot3
 
 
 def profiled_roof_layers(roof, model):
@@ -121,7 +122,7 @@ def _roof_plane_mesh(pair, along_x, low, high, base, ridge, section, sheet_thick
     along = (1.0, 0.0, 0.0) if along_x else (0.0, 1.0, 0.0)
     triangle = pair[0]
     normal = _face_normal(triangle)
-    fall = cross(along, normal)
+    fall = cross3(along, normal)
     if fall[2] > 0:
         fall = tuple(-v for v in fall)
     origin = triangle[0]
@@ -130,7 +131,7 @@ def _roof_plane_mesh(pair, along_x, low, high, base, ridge, section, sheet_thick
         u, depth, v = point
         return tuple(
             origin[i]
-            + along[i] * (u - dot(origin, along))
+            + along[i] * (u - dot3(origin, along))
             + normal[i] * (base + depth)
             + fall[i] * v
             for i in range(3)
@@ -138,7 +139,7 @@ def _roof_plane_mesh(pair, along_x, low, high, base, ridge, section, sheet_thick
 
     # Vertical rake/ridge planes and deck-normal eave planes match the band perimeter.
     corners = {p for tri in pair for p in tri}
-    fall_values = [dot(tuple(p[i] - origin[i] for i in range(3)), fall) for p in corners]
+    fall_values = [dot3(tuple(p[i] - origin[i] for i in range(3)), fall) for p in corners]
     v_low, v_high = min(fall_values), max(fall_values)
     planes = [
         (1.0, 0.0, 0.0, high),
@@ -177,7 +178,7 @@ def _roof_plane_mesh(pair, along_x, low, high, base, ridge, section, sheet_thick
                 ribbon = clip_faces(ribbon, plane)
             if ribbon:
                 pieces.append(ribbon)
-    return mesh_from_faces(pieces, world, dot(cross(along, normal), fall) < 0)
+    return mesh_from_faces(pieces, world, dot3(cross3(along, normal), fall) < 0)
 
 
 def resolve_profiled_roof_surfaces(model) -> list[Finding]:

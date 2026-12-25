@@ -23,9 +23,7 @@ and nothing else — never ``checks``, never ``takeoff``, never ``emit``. A join
 about the building; a row and a finding are two opinions about that fact, and a locator
 that could see either would be tempted to answer differently for each.
 ``tests/test_package_leaves.py`` walks the imports and fails on a violation.
+
+Nothing is re-exported here: ``joints.model`` and ``joints.markers`` sit below ``resolve``,
+which reads them, and ``joints.derive`` sits above it.
 """
-
-from typehaus.joints.derive import derived_joints
-from typehaus.joints.model import Joint
-
-__all__ = ["Joint", "derived_joints"]

@@ -32,7 +32,7 @@ def test_foundation_plan_draws_basement_walls_and_slab(catlin_model):
     # Walls drawn are basement-storey, or the garage brick wainscot's veneer — never a
     # re-render of "main". The wainscot (W-G-BRICK-*) is filed on "garage" for an unrelated
     # reason (RM-GARAGE's conditioned=False, so it must not be mistaken for an envelope wall
-    # between conditioned rooms — see houses/catlin/CLAUDE.md), but it is a real
+    # between conditioned rooms), but it is a real
     # `FoundationWall` with an absolute elevation, so `foundation_walls()` picks it up
     # by `is_foundation` regardless of storey and it legitimately belongs on S-100 too.
     wall_tags = {n.tag for n in layers["S-FNDN"] if isinstance(n, Polyline) and n.tag}

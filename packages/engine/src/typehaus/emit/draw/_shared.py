@@ -79,14 +79,6 @@ def to_in(p: tuple[float, float]) -> tuple[float, float]:
     return (p[0] / M_PER_IN, p[1] / M_PER_IN)
 
 
-def polygons(shape, min_area: float | None = None) -> list[Polygon]:
-    """The polygons of a shape, empty ones and any no bigger than ``min_area`` left out."""
-    if shape is None:
-        return []
-    return [p for p in getattr(shape, "geoms", (shape,)) if isinstance(p, Polygon)
-            and not p.is_empty and (min_area is None or p.area > min_area)]
-
-
 def ring(shape: Polygon) -> tuple[tuple[float, float], ...]:
     """A polygon's exterior in plan inches, open."""
     return tuple(to_in(p) for p in shape.exterior.coords[:-1])

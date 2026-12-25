@@ -15,6 +15,7 @@ import math
 from dataclasses import dataclass
 
 from typehaus.quantities import M_PER_IN
+from typehaus.resolve.geometry import dot, sub, unit
 
 #: Clear of the member or block the leaf sits beside.
 GAP_M = 0.125 * M_PER_IN
@@ -39,16 +40,6 @@ class SillPack:
     ties: tuple  # SillTie, the ones this member owns
     extent_m: tuple  # (lo, hi) of the pack, plan coordinate across the support
     members: int  # tied members in the pack
-
-
-def _unit(a, b):
-    dx, dy = b[0] - a[0], b[1] - a[1]
-    run = math.hypot(dx, dy) or 1.0
-    return dx / run, dy / run
-
-
-def _dot(a, b) -> float:
-    return a[0] * b[0] + a[1] * b[1]
 
 
 def _width(member) -> float:
@@ -88,19 +79,19 @@ def sill_pack(member, point, floor, floors, dims, tied=frozenset({"joist"})) -> 
 
     end, far = ((member.p0, member.p1) if math.dist(point, member.p0)
                 <= math.dist(point, member.p1) else (member.p1, member.p0))
-    u = _unit(end, far)
+    u = unit(sub(far, end))
     a = (-u[1], u[0])
     slot = dims.width_m + 2.0 * GAP_M
     found = []  # (lo, hi, tied?, is self)
     for f in floors:
         for s in f.members:
-            if (s.category not in _PACKED or abs(_dot(_unit(s.p0, s.p1), a)) > 0.01
+            if (s.category not in _PACKED or abs(dot(unit(sub(s.p1, s.p0)), a)) > 0.01
                     or not s.z0_m - _Z_TOL_M <= member.z0_m < s.z1_m):
                 continue
-            near = min((s.p0, s.p1), key=lambda p: abs(_dot((p[0] - end[0], p[1] - end[1]),
+            near = min((s.p0, s.p1), key=lambda p: abs(dot((p[0] - end[0], p[1] - end[1]),
                                                              u)))
-            off = _dot((s.p0[0] - end[0], s.p0[1] - end[1]), a)
-            if (abs(_dot((near[0] - end[0], near[1] - end[1]), u)) > NEAR_M
+            off = dot((s.p0[0] - end[0], s.p0[1] - end[1]), a)
+            if (abs(dot((near[0] - end[0], near[1] - end[1]), u)) > NEAR_M
                     or abs(off) > 4.0 * slot + _width(member)):
                 continue
             half = _width(s) / 2.0
@@ -126,12 +117,12 @@ def sill_pack(member, point, floor, floors, dims, tied=frozenset({"joist"})) -> 
     face = None
     if cross_section(member.profile).shape == "i_joist" or "lsl" in member.profile.lower():
         rims = [r for r in floor.members if r.category == "rim"
-                and abs(_dot(_unit(r.p0, r.p1), u)) < 0.01
+                and abs(dot(unit(sub(r.p1, r.p0)), u)) < 0.01
                 and distance_point_to_segment(end, r.p0, r.p1) <= NEAR_M]
         face = 0.0
         if rims:
             rim = min(rims, key=lambda r: distance_point_to_segment(end, r.p0, r.p1))
-            face = _dot((rim.p0[0] - end[0], rim.p0[1] - end[1]), u) + _width(rim) / 2.0
+            face = dot((rim.p0[0] - end[0], rim.p0[1] - end[1]), u) + _width(rim) / 2.0
     half = dims.width_m / 2.0
 
     def tie(side):

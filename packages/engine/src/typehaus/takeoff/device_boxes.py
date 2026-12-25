@@ -15,7 +15,7 @@ def device_box_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
 
     Split by mounting because one product can serve two mountings that install differently:
     RACO 232 is a Tapcon-set surface box on concrete and a flush box a raceway reaches in a
-    framed cavity. ``[electrical_boxes]`` may key ``<product>:<mounting>`` (cli/prices.py).
+    framed cavity. ``[electrical_boxes]`` may key ``<product>:<mounting>`` (pricing/prices.py).
     """
     rows: dict[tuple[str, str], dict[str, object]] = {}
     for box in model.device_boxes:

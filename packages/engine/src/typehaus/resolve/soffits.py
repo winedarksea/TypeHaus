@@ -16,6 +16,7 @@ from typehaus.resolve.model import (
     SoffitFinishPanel,
     SoffitWallContact,
 )
+from typehaus.resolve.overlay import polygons
 from typehaus.resolve.shape_cache import rings_union
 
 SOFFIT_LINING_THICKNESS = inch(0.625)
@@ -85,18 +86,9 @@ def resolve_soffit_contacts(model: ResolvedModel) -> None:
         soffit.wall_contacts = tuple(contacts)
 
 
-def _polygons(shape):
-    if shape.geom_type == "Polygon":
-        if shape.area > CONTACT_TOLERANCE_M ** 2:
-            yield shape
-    else:
-        for part in getattr(shape, "geoms", ()):
-            yield from _polygons(part)
-
-
 def _panels(shape, key: str, bottom: float, top: float):
     thickness = SOFFIT_LINING_THICKNESS.meters
-    for index, polygon in enumerate(_polygons(shape)):
+    for index, polygon in enumerate(polygons(shape, CONTACT_TOLERANCE_M ** 2)):
         prism = GPrism(tuple(polygon.exterior.coords[:-1]), bottom, top,
                        voids=tuple(tuple(ring.coords[:-1]) for ring in polygon.interiors))
         yield SoffitFinishPanel(f"{key}-{index}", prism,

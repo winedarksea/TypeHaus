@@ -13,7 +13,7 @@ import math
 
 import pytest
 
-from typehaus.cli.prices import rate_for
+from typehaus.pricing.prices import rate_for
 from typehaus.quantities import M_PER_IN
 from typehaus.takeoff.runs import MIN_STRAIGHT_FT, conduit_schedule, run_schedule
 
@@ -27,7 +27,7 @@ def rows(catlin_model):
 
 @pytest.fixture(scope="module")
 def catlin_prices(catlin_model):
-    from typehaus.cli.prices import load_prices
+    from typehaus.pricing.prices import load_prices
 
     return load_prices(catlin_model.plan.source_root)
 

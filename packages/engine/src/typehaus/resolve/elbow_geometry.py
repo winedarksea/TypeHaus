@@ -19,6 +19,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from typehaus.quantities import M_PER_IN
+from typehaus.vec import add3, direction3, dot3, sub3
 
 Vec3 = tuple[float, float, float]
 
@@ -44,29 +45,12 @@ class ElbowArc:
     path: tuple[Vec3, ...]
 
 
-def _sub(a: Sequence[float], b: Sequence[float]) -> Vec3:
-    return (a[0] - b[0], a[1] - b[1], a[2] - b[2])
-
-
-def _add(a: Sequence[float], d: Sequence[float], k: float) -> Vec3:
-    return (a[0] + d[0] * k, a[1] + d[1] * k, a[2] + d[2] * k)
-
-
-def _dot(a: Sequence[float], b: Sequence[float]) -> float:
-    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
-
-
-def _unit(a: Sequence[float]) -> Vec3 | None:
-    n = math.sqrt(_dot(a, a))
-    return None if n < 1e-12 else (a[0] / n, a[1] / n, a[2] / n)
-
-
 def turn_angle_rad(prev: Vec3, vertex: Vec3, nxt: Vec3) -> float | None:
     """The deviation from straight at ``vertex``, or None at a degenerate leg."""
-    d1, d2 = _unit(_sub(vertex, prev)), _unit(_sub(nxt, vertex))
+    d1, d2 = direction3(sub3(vertex, prev), 1e-12), direction3(sub3(nxt, vertex), 1e-12)
     if d1 is None or d2 is None:
         return None
-    return math.acos(max(-1.0, min(1.0, _dot(d1, d2))))
+    return math.acos(max(-1.0, min(1.0, dot3(d1, d2))))
 
 
 def elbow_radius_m(record: Any, standard: Any) -> float | None:
@@ -95,26 +79,26 @@ def tangent_polygon(prev: Vec3, vertex: Vec3, nxt: Vec3, radius_m: float,
     The corners sit on the circle of R / cos(step/2), so the first and last chords run along
     the legs. None for a straight, reversed or degenerate corner.
     """
-    d1, d2 = _unit(_sub(vertex, prev)), _unit(_sub(nxt, vertex))
+    d1, d2 = direction3(sub3(vertex, prev), 1e-12), direction3(sub3(nxt, vertex), 1e-12)
     if d1 is None or d2 is None or radius_m <= 0.0:
         return None
-    theta = math.acos(max(-1.0, min(1.0, _dot(d1, d2))))
+    theta = math.acos(max(-1.0, min(1.0, dot3(d1, d2))))
     if theta < 1e-6 or math.degrees(theta) > _MAX_TURN_DEG:
         return None
     t = radius_m * math.tan(theta / 2.0)
-    start, end = _add(vertex, d1, -t), _add(vertex, d2, t)
-    n = _unit(_add(d2, d1, -_dot(d1, d2)))  # toward the centre, perpendicular to d1
+    start, end = add3(vertex, d1, -t), add3(vertex, d2, t)
+    n = direction3(add3(d2, d1, -dot3(d1, d2)), 1e-12)  # toward the centre, perpendicular to d1
     if n is None:
         return None
-    centre = _add(start, n, radius_m)
+    centre = add3(start, n, radius_m)
     k = max(1, math.ceil(math.degrees(theta) / max_chord_deg - 1e-9))
     step = theta / k
     reach = radius_m / math.cos(step / 2.0)
     corners = []
     for j in range(1, k + 1):
         phi = (j - 0.5) * step
-        radial = _add(_add((0.0, 0.0, 0.0), n, -math.cos(phi)), d1, math.sin(phi))
-        corners.append(_add(centre, radial, reach))
+        radial = add3(add3((0.0, 0.0, 0.0), n, -math.cos(phi)), d1, math.sin(phi))
+        corners.append(add3(centre, radial, reach))
     return (start, *corners, end)
 
 

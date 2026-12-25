@@ -289,6 +289,33 @@ def _resistance_at_design(unit: HvacUnit, design_f: float | None) -> float | Non
     return unit.resistance_heating_btuh if design_f <= lockout else 0.0
 
 
+def _floor_heat_rooms(model: ResolvedModel):
+    """``(FloorHeat, resolved zone or None, room tag or None)`` for each authored zone: the
+    one answer to which room a mat heats. ``room_ref`` when it names one, else the room
+    whose clear face holds the resolved zone."""
+    from shapely.geometry import Point, Polygon
+
+    from typehaus.model.floors import FloorHeat
+
+    resolved = {item.tag: item for item in model.floor_heat}
+    rooms_by_storey: dict[str, list[object]] = {}
+    for room in model.rooms:
+        rooms_by_storey.setdefault(room.storey, []).append(room)
+    for storey in model.plan.storeys:
+        for element in model.plan.storey_elements(storey.tag):
+            if not isinstance(element, FloorHeat):
+                continue
+            zone = resolved.get(element.tag)
+            zone = zone if zone is not None and zone.zone else None
+            host = element.room_ref
+            if host is None and zone is not None:
+                centre = Polygon(zone.zone).representative_point()
+                found = next((room for room in rooms_by_storey.get(storey.tag, [])
+                              if axis_polygon(room).contains(Point(centre))), None)
+                host = found.tag if found is not None else None
+            yield element, zone, host
+
+
 def supplemental_heat_by_room(model: ResolvedModel) -> dict[str, list[tuple[str, float]]]:
     """Resistance heat that supplements a zone, gathered onto the room it heats.
 
@@ -303,10 +330,6 @@ def supplemental_heat_by_room(model: ResolvedModel) -> dict[str, list[tuple[str,
       free-standing inside a large room (Catlin's dining zone is 58 ft2 of a 642 ft2 living
       room, deliberately without a ``room_ref``) without forcing an untrue whole-room claim.
     """
-    from shapely.geometry import Point, Polygon
-
-    from typehaus.model.floors import FloorHeat
-
     out: dict[str, list[tuple[str, float]]] = {}
 
     def add(room: str, tag: str, btuh: float) -> None:
@@ -327,28 +350,9 @@ def supplemental_heat_by_room(model: ResolvedModel) -> dict[str, list[tuple[str,
         if rated is not None:
             add(unit.room, unit.tag, rated)
 
-    # Resolved zones carry the geometry; the authored records carry `watts` and `room_ref`.
-    resolved = {item.tag: item for item in model.floor_heat}
-    rooms_by_storey: dict[str, list[object]] = {}
-    for room in model.rooms:
-        rooms_by_storey.setdefault(room.storey, []).append(room)
-
-    for storey in model.plan.storeys:
-        for element in model.plan.storey_elements(storey.tag):
-            if not isinstance(element, FloorHeat) or element.watts is None:
-                continue
-            btuh = element.watts * _W_TO_BTUH
-            if element.room_ref:
-                add(element.room_ref, element.tag, btuh)
-                continue
-            zone = resolved.get(element.tag)
-            if zone is None or not zone.zone:
-                continue
-            centre = Polygon(zone.zone).representative_point()
-            host = next((room for room in rooms_by_storey.get(storey.tag, [])
-                         if axis_polygon(room).contains(Point(centre))), None)
-            if host is not None:
-                add(host.tag, element.tag, btuh)
+    for element, _zone, host in _floor_heat_rooms(model):
+        if element.watts is not None and host is not None:
+            add(host, element.tag, element.watts * _W_TO_BTUH)
     return out
 
 
@@ -361,7 +365,7 @@ class RoomHeat:
     margin — an arithmetic already done by :func:`heating_zones`. A room with no supply
     register is heated by whatever is physically in it, and nothing was gathering that.
 
-    It lives here rather than in the check because :func:`supplemental_heat_by_room` already
+    It lives here rather than in the check because :func:`_floor_heat_rooms` already
     owns room attribution for radiant and resistance heat, and a second walk of
     ``FloorHeat`` and ``Equipment`` would be a second answer to "which room does this heat".
     """
@@ -409,9 +413,7 @@ def room_heat_sources(model: ResolvedModel,
     ``preferences`` is taken for symmetry with :func:`heating_zones` and because a caller
     holding one should not have to find another; nothing here reads it today.
     """
-    from shapely.geometry import Point, Polygon
-
-    from typehaus.model.floors import FloorHeat
+    from shapely.geometry import Polygon
 
     zones, _unclaimed = heating_zones(model, preferences)
     zone_of: dict[str, HvacZone] = {}
@@ -427,41 +429,21 @@ def room_heat_sources(model: ResolvedModel,
         if unit.kind in _INDOOR_KINDS and unit.room:
             reach.setdefault(unit.room, []).append(unit.tag)
 
-    # Radiant, attributed the same way ``supplemental_heat_by_room`` attributes it: by
-    # ``room_ref`` when the zone names one, else by the room whose clear face contains it.
-    # One walk, so the two can never disagree about which room a mat heats.
-    resolved = {item.tag: item for item in model.floor_heat}
-    rooms_by_storey: dict[str, list[object]] = {}
-    for room in model.rooms:
-        rooms_by_storey.setdefault(room.storey, []).append(room)
     radiant_output: dict[str, list[tuple[str, float | None]]] = {}
-    for storey in model.plan.storeys:
-        for element in model.plan.storey_elements(storey.tag):
-            if not isinstance(element, FloorHeat):
-                continue
-            zone_geom = resolved.get(element.tag)
-            if zone_geom is None or not zone_geom.zone:
-                continue
-            polygon = Polygon(zone_geom.zone)
-            host = element.room_ref
-            if host is None:
-                centre = polygon.representative_point()
-                found = next((room for room in rooms_by_storey.get(storey.tag, [])
-                              if axis_polygon(room).contains(Point(centre))), None)
-                host = found.tag if found is not None else None
-            if host is None:
-                continue
-            if element.delivered_btuh_per_ft2 is None:
-                # A gap, never a zero: a mat whose delivered output nobody stated is not a
-                # mat that delivers nothing, and the check must say so rather than sum it.
-                radiant_output.setdefault(host, []).append((element.tag, None))
-                continue
-            # The floor cannot deliver more than the cable draws, and cannot deliver the
-            # cable's whole draw over more floor than is actually heated. Both bounds bind.
-            delivered = polygon.area * _M2_TO_FT2 * element.delivered_btuh_per_ft2
-            if element.watts is not None:
-                delivered = min(delivered, element.watts * _W_TO_BTUH)
-            radiant_output.setdefault(host, []).append((element.tag, delivered))
+    for element, zone_geom, host in _floor_heat_rooms(model):
+        if zone_geom is None or host is None:
+            continue
+        if element.delivered_btuh_per_ft2 is None:
+            # A gap, never a zero: a mat whose delivered output nobody stated is not a
+            # mat that delivers nothing, and the check must say so rather than sum it.
+            radiant_output.setdefault(host, []).append((element.tag, None))
+            continue
+        # The floor cannot deliver more than the cable draws, and cannot deliver the
+        # cable's whole draw over more floor than is actually heated. Both bounds bind.
+        delivered = Polygon(zone_geom.zone).area * _M2_TO_FT2 * element.delivered_btuh_per_ft2
+        if element.watts is not None:
+            delivered = min(delivered, element.watts * _W_TO_BTUH)
+        radiant_output.setdefault(host, []).append((element.tag, delivered))
 
     supplemental = supplemental_heat_by_room(model)
     radiant_tags = {tag for entries in radiant_output.values() for tag, _ in entries}

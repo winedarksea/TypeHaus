@@ -13,8 +13,6 @@ life-safety equipment keyed to a room.
 
 from __future__ import annotations
 
-import pytest
-
 from _helpers import check_context
 
 from typehaus.findings import Result
@@ -34,18 +32,19 @@ def _context(model):
 
 # --- 1. the enum member and its one hard crash site ---------------------------------------
 
-def test_every_alarm_kind_has_a_plan_label():
-    """``_emit_alarms`` indexes a dict by ``kind.value``, so a new member without a label
-    KeyErrors the whole plan sheet rather than drawing an unlabelled symbol. This is the
-    test that makes that coupling visible instead of leaving it to be discovered."""
-    from typehaus.emit.draw.floorplan import _emit_alarms  # noqa: F401  (import guard)
-    import inspect
+def test_every_alarm_kind_has_a_plan_label(monkeypatch):
+    """A kind with no label KeyErrors the whole plan sheet, so draw one of each."""
+    from types import SimpleNamespace
 
-    from typehaus.emit.draw import floorplan
+    from typehaus.emit.draw import plan_alarms
+    from typehaus.emit.draw.scene import Text
 
-    source = inspect.getsource(floorplan._emit_alarms)
-    for kind in AlarmKind:
-        assert f'"{kind.value}"' in source, f"{kind} has no label in _emit_alarms"
+    placed = [(SimpleNamespace(kind=kind), (2.0 * i, 0.0)) for i, kind in enumerate(AlarmKind)]
+    monkeypatch.setattr(plan_alarms, "_placed_alarms", lambda *_: placed)
+    drawn: list = []
+    plan_alarms._emit_alarms(SimpleNamespace(add=drawn.append), None, "main")
+    labels = [node.content for node in drawn if isinstance(node, Text)]
+    assert len(set(labels)) == len(AlarmKind)
 
 
 def test_heat_is_its_own_kind():

@@ -1,6 +1,6 @@
 """One walk over the bill of materials, the way the estimate reads it.
 
-``cli/prices.ESTIMATE_PLANS`` says which BOM table each estimate section prices, on which
+``pricing/prices.ESTIMATE_PLANS`` says which BOM table each estimate section prices, on which
 key field and quantity field. Three consumers re-derived that walk on their own —
 ``takeoff/tasks`` (twice), ``takeoff/bid_package`` — and each could disagree about what a
 row's key or tags were. This is the one walk; the others project it.
@@ -28,10 +28,6 @@ class BomRow:
     tags: tuple[str, ...]
     material: str | None
 
-    @property
-    def bare_key(self) -> str:
-        return self.key
-
 
 def walk_bom(bom: Mapping[str, Any], *, every_section: bool = False) -> list[BomRow]:
     """Every BOM row under its estimate section, in ``ESTIMATE_PLANS`` order.
@@ -42,7 +38,7 @@ def walk_bom(bom: Mapping[str, Any], *, every_section: bool = False) -> list[Bom
     each row exactly once. ``every_section=True`` is the estimate's own view, one entry per
     section, which is what the work packages have always seen.
     """
-    from typehaus.cli.prices import ESTIMATE_PLANS, candidate_keys, qualifier_fields, row_key
+    from typehaus.pricing.prices import ESTIMATE_PLANS, candidate_keys, qualifier_fields, row_key
     from typehaus.takeoff.solid_sections import SOLID_SECTIONS, row_section, row_trade_material
 
     out: list[BomRow] = []

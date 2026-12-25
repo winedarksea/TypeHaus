@@ -8,7 +8,6 @@ from dataclasses import dataclass
 
 from shapely.geometry import LineString, Point, Polygon
 
-from typehaus.emit.draw._shared import polygons
 from typehaus.emit.draw.callouts import CALLOUT_LAYER
 from typehaus.emit.draw.elevation import keys_by_display
 from typehaus.emit.draw.floor_sheet.canvas import HARD, NOTE, TAG, Canvas
@@ -287,6 +286,7 @@ def _bubble(c: Canvas, at, ref: ViewRef, look) -> None:
 
 def _solid(shape) -> list:
     from typehaus.emit.draw.scene import Hatch
+    from typehaus.resolve.overlay import polygons
 
     return [Hatch(boundary=tuple(p.exterior.coords[:-1]), pattern="SOLID", layer=CALLOUT_LAYER,
                   fill="#111111") for p in polygons(shape)]

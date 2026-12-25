@@ -21,6 +21,7 @@ import math
 from dataclasses import dataclass
 from typing import Any
 
+from typehaus.resolve.geometry import station_of, wall_frame
 from typehaus.resolve.wall_hosting import Band, face_frame
 
 
@@ -210,10 +211,7 @@ def plan_standoff(model: Any, item: Any, product_type: Any | None,
 def wall_face_frame(wall: Any, outward_sign: int | None = None
                     ) -> tuple[tuple[float, float], tuple[float, float], tuple[float, float]]:
     """(cladding outer face at station 0, axis tangent, outward unit normal)."""
-    (x0, y0), (x1, y1) = wall.axis
-    length = math.hypot(x1 - x0, y1 - y0) or 1.0
-    tangent = ((x1 - x0) / length, (y1 - y0) / length)
-    left = (-tangent[1], tangent[0])
+    (x0, y0), tangent, left, _length = wall_frame(wall)
 
     def across(layer: Any) -> list[float]:
         return [(p[0] - x0) * left[0] + (p[1] - y0) * left[1] for p in layer.polygon]
@@ -229,12 +227,6 @@ def wall_face_frame(wall: Any, outward_sign: int | None = None
     face = max(offsets) if offsets else 0.0
     normal = (left[0] * sign, left[1] * sign)
     return (x0 + normal[0] * face, y0 + normal[1] * face), tangent, normal
-
-
-def station_of(wall: Any, xy: tuple[float, float]) -> float:
-    (x0, y0), (x1, y1) = wall.axis
-    length = math.hypot(x1 - x0, y1 - y0) or 1.0
-    return ((xy[0] - x0) * (x1 - x0) + (xy[1] - y0) * (y1 - y0)) / length
 
 
 def _exterior_candidates(model: Any):

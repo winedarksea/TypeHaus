@@ -14,12 +14,11 @@ from dataclasses import dataclass, replace
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.strtree import STRtree
 
-from typehaus.emit.draw._shared import polygons
 from typehaus.emit.draw.lineweights import LIGHT
 from typehaus.emit.draw.print_report import DimensionKind, Finding, Kind, emit
 from typehaus.emit.draw.scene import Hatch, IRNode, Polyline, Text
 from typehaus.emit.draw.sheet_style import LABEL, MARK, ROOM_NAME, TextRole, text_width
-from typehaus.resolve.overlay import union_all
+from typehaus.resolve.overlay import polygons, union_all
 
 Pt = tuple[float, float]
 Box = tuple[float, float, float, float]

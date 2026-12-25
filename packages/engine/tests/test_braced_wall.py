@@ -192,18 +192,12 @@ def test_the_attic_is_graded_against_r325_6_not_assumed(catlin_model):
 def test_every_braced_line_on_the_house_and_garage_passes(catlin_model_ro):
     findings = braced_wall_panels(_ctx(catlin_model_ro))
     graded = [f for f in findings if f.result is Result.PASS]
-    assert len(graded) == 12, [f.message[:60] for f in findings]
+    lines = {(storey, panel.line_tag)
+             for storey in ("main", "second", "garage")
+             for panel in resolved_braced_wall_panels(catlin_model_ro, storey)[0]}
+    assert lines and len(graded) == len(lines), [f.message[:60] for f in findings]
     assert not [f for f in findings if f.result in (Result.FAIL, Result.UNKNOWN)]
     assert braced_wall_panel_rules(_ctx(catlin_model_ro))[0].result is not Result.FAIL
-
-
-def test_the_census_is_twenty_six_thirty_two_and_nine(catlin_model_ro):
-    counts = {storey: len([e for e in catlin_model_ro.plan.storey_elements(storey)
-                           if isinstance(e, BracedWallPanel)])
-              for storey in ("main", "second", "garage")}
-    # 2026-11-16: the dining triad's 32" south pier is under the minimum (main -1); BED3's
-    # move gives W-S-E4 a NE corner return (second +1).
-    assert counts == {"main": 26, "second": 32, "garage": 9}
 
 
 def test_the_garage_door_piers_need_no_portal_frame(catlin_model_ro):

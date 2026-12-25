@@ -7,7 +7,6 @@ from dataclasses import dataclass, replace
 from shapely.geometry import Point, Polygon
 from shapely.geometry.base import BaseGeometry
 
-from typehaus.emit.draw._shared import polygons
 from typehaus.emit.draw.foundation_marks import (
     FoundationMarks,
     bearing_solids,
@@ -17,7 +16,7 @@ from typehaus.emit.draw.foundation_marks import (
 from typehaus.emit.draw.structural_common import outline_bbox
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel, ResolvedWall
-from typehaus.resolve.overlay import union_all
+from typehaus.resolve.overlay import polygons, union_all
 
 Pt = tuple[float, float]
 _JOIN_M = 0.05  #: two outlines this close are one pour

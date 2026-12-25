@@ -17,12 +17,14 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import TYPE_CHECKING, Any
 
+from typehaus.takeoff.placeable_catalogs import PLACEABLE_CATALOGS
+
 if TYPE_CHECKING:
     from typehaus.model.plan import PlanModel
 
 #: Estimate sections whose price key is a tag a ``product_ref`` hangs off, mapped to the
 #: ``Library`` catalogs that resolve it. Every name here must be a real section in
-#: ``cli.prices.ESTIMATE_PLANS`` (``tests/test_products.py`` proves it) and every key field
+#: ``pricing.prices.ESTIMATE_PLANS`` (``tests/test_products.py`` proves it) and every key field
 #: must be the one that plan declares — this is a second reading of the *same* join, not a
 #: parallel one.
 #:
@@ -31,11 +33,9 @@ if TYPE_CHECKING:
 #: carries its manufacturer on the BOM row itself — none of them is a catalog tag, and
 #: inventing a product for one would be guessing.
 PRODUCT_REF_SOURCES: dict[str, tuple[str, ...]] = {
-    "placeables": ("furniture_types", "fixture_types", "appliance_types", "equipment_types",
-                   "register_types", "electrical_device_types"),
+    "placeables": PLACEABLE_CATALOGS,
     # The same BOM table as ``placeables``, priced into the furnishings split.
-    "furnishings": ("furniture_types", "fixture_types", "appliance_types", "equipment_types",
-                    "register_types", "electrical_device_types"),
+    "furnishings": PLACEABLE_CATALOGS,
     "openings": ("door_types", "window_types"),
     "railings": ("railing_types",),
     "envelope_layers": ("materials",),

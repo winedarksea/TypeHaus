@@ -25,17 +25,6 @@ def _dedupe_ring(ring: list[tuple[float, float]]) -> list[tuple[float, float]]:
     return out
 
 
-def _ring_signed_area(ring: list[tuple[float, float]]) -> float:
-    """Shoelace area of a plan ring; positive is counter-clockwise (planGeometry.ts)."""
-    total = 0.0
-    n = len(ring)
-    for i in range(n):
-        x0, y0 = ring[i]
-        x1, y1 = ring[(i + 1) % n]
-        total += x0 * y1 - x1 * y0
-    return total / 2.0
-
-
 # A soffit facet may deviate from the true circle by at most this. The segment count then falls
 # out of the arch's radius, so an 8'-wide garden arch and a small niche head are equally smooth.
 _ARCH_SOFFIT_CHORD_TOLERANCE_M = 0.0005

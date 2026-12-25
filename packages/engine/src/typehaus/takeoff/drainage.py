@@ -21,15 +21,11 @@ import math
 
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
+from typehaus.takeoff.measures import path_length_m
 from typehaus.takeoff.srw_accessories import add_srw_accessories
 
 _M_TO_FT = 3.280839895
 _M3_TO_CY = 1.30795062
-
-
-def _path_length_m(points) -> float:
-    # strict=True: two slices of the same list, both one shorter than it.
-    return sum(math.dist(a, b) for a, b in zip(points[:-1], points[1:], strict=True))
 
 
 class _Rows:
@@ -67,7 +63,7 @@ class _Rows:
 
 def leader_length_m(leader) -> float:
     """A leader's drop, plus its gooseneck offset when the outlet is not over the drop."""
-    offset = (_path_length_m([leader.outlet.xy_m, leader.position.xy_m])
+    offset = (path_length_m([leader.outlet.xy_m, leader.position.xy_m])
               if leader.outlet is not None else 0.0)
     return max(leader.top_elevation.meters - leader.bottom_elevation.meters, 0.0) + offset
 
@@ -88,7 +84,7 @@ def drainage_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
                     continue
                 rows.add("gutter", element.material or "",
                          element.depth.meters / M_PER_IN, tag=element.tag,
-                         length_m=_path_length_m([p.xy_m for p in element.path]))
+                         length_m=path_length_m([p.xy_m for p in element.path]))
             elif isinstance(element, Downspout):
                 # A leader is billed by its drop, plus the gooseneck's offset when its
                 # outlet is not over the drop (the elbows are in the rate). A catalog one
@@ -100,13 +96,13 @@ def drainage_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
                 if element.extension is not None:
                     ext = element.extension
                     # The run plus the riser from the leader's foot down to its inlet.
-                    run = _path_length_m([p.xy_m for p in ext.path])
+                    run = path_length_m([p.xy_m for p in ext.path])
                     drop = max(element.bottom_elevation.meters - ext.inlet_invert.meters, 0.0)
                     rows.add("leader_extension", ext.material,
                              element.extension_size_m() / M_PER_IN, tag=element.tag,
                              length_m=run + drop)
             elif isinstance(element, FrenchDrain):
-                length = _path_length_m([p.xy_m for p in element.path])
+                length = path_length_m([p.xy_m for p in element.path])
                 rows.add("french_drain", element.tile.material if element.tile else "stone",
                          element.trench_width.meters / M_PER_IN, tag=element.tag,
                          length_m=length,

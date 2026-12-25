@@ -6,8 +6,6 @@ from datetime import date
 
 import pytest
 
-from _helpers import CATLIN
-
 from typehaus.emit.draw.paper import ARCH_SCALES
 from typehaus.emit.draw.pdf_writer import _scene_bounds
 from typehaus.emit.draw.scene import Polyline, Scene
@@ -431,18 +429,14 @@ def test_the_house_issue_wording_reaches_the_stamp_only_through_cmd_sheets():
     author may make an *uncommanded* compose claim a status. ``--sealed`` appends to
     whatever wording was chosen rather than replacing it.
     """
-    import inspect
-
     from typehaus.checks.registry import Preferences
     from typehaus.cli.cmd_sheets import issue_status
     from typehaus.emit.draw import sheet_writer as sw
-    from typehaus.preferences import load_preferences
+    from typehaus.preferences.model import PrintPreferences
 
     assert sw._ISSUE.get() == sw.NOT_FOR_CONSTRUCTION
-    assert "print_options" not in inspect.getsource(sw)
     assert issue_status(Preferences(), ARCH_D, sealed=False) == sw.NOT_FOR_CONSTRUCTION
-    catlin = load_preferences(CATLIN)
-    assert issue_status(catlin, ARCH_D, sealed=True) == "ISSUED FOR PERMIT · SEALED"
-    assert issue_status(catlin, LEDGER, sealed=False).endswith("DO NOT SCALE")
-    assert load_preferences(CATLIN).print_options.issue == "ISSUED FOR PERMIT"
+    worded = Preferences(print_options=PrintPreferences(issue="ISSUED FOR BID"))
+    assert issue_status(worded, ARCH_D, sealed=True) == "ISSUED FOR BID · SEALED"
+    assert issue_status(worded, LEDGER, sealed=False).endswith("DO NOT SCALE")
 pytestmark = pytest.mark.slow

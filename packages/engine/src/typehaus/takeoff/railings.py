@@ -29,6 +29,7 @@ from typehaus.resolve.railings.parts import (
     resolve_parts,
 )
 from typehaus.resolve.sweep import sweep_length_m
+from typehaus.takeoff.measures import path_length_m
 
 _M_TO_FT = 3.280839895013123
 _M2_TO_SQFT = 10.763910416709722
@@ -55,9 +56,7 @@ def _path_length_ft(railing: Railing) -> float:
     where the true sloped run is reported.
     """
     points = [point.xy_m for point in railing.path]
-    # strict=False: the offset-by-one segment walk is deliberately ragged — the tail is
-    # one shorter, and that short pairing is what yields one leg per segment.
-    return sum(math.dist(a, b) for a, b in zip(points, points[1:], strict=False)) * _M_TO_FT
+    return path_length_m(points) * _M_TO_FT
 
 
 def _centroid(outline) -> tuple[float, float]:

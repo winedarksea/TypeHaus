@@ -25,10 +25,10 @@ from dataclasses import dataclass, field
 from typehaus.emit.md_writer import bullets, callout, document, heading, kv_block, table
 from typehaus.engineering.item import EngineeringRecord, Status
 from typehaus.engineering.register import EngineeringRegister
-from typehaus.takeoff.calc_appendix import render_appendix
-from typehaus.takeoff.calc_collapse import collapse, collapsed_tables
-from typehaus.takeoff.calc_criteria import _criteria, design_method
-from typehaus.takeoff.calc_family import (
+from typehaus.handover.calc_appendix import render_appendix
+from typehaus.handover.calc_collapse import collapse, collapsed_tables
+from typehaus.handover.calc_criteria import _criteria, design_method
+from typehaus.handover.calc_family import (
     CONVENTIONS_FILE,
     appendix_filename,
     families,
@@ -36,9 +36,9 @@ from typehaus.takeoff.calc_family import (
     render_conventions,
     render_family,
 )
-from typehaus.takeoff.calc_register import open_items_page, register_page, scope_page
-from typehaus.takeoff.calc_sheet import render_sheet, sheet_filename
-from typehaus.takeoff.calc_summary import (
+from typehaus.handover.calc_register import open_items_page, register_page, scope_page
+from typehaus.handover.calc_sheet import render_sheet, sheet_filename
+from typehaus.handover.calc_summary import (
     STATE_NAME,
     parse_previous,
     render_summary,
@@ -92,7 +92,7 @@ class PackageInputs:
     profile: object = None
     preferences: object = None
     #: An earlier package's ``00-cover.md`` and ``02-item-register.md`` for "what changed"
-    #: (:func:`typehaus.takeoff.calc_summary.read_previous`); ``None`` reads "first issue".
+    #: (:func:`typehaus.handover.calc_summary.read_previous`); ``None`` reads "first issue".
     previous: Mapping[str, str] | None = None
 
     def __post_init__(self) -> None:
@@ -260,7 +260,7 @@ def _assumptions(inputs: PackageInputs) -> str:
 
     Collapsed rather than merely deduped: twelve columns stating one sentence with their
     own numbers is one assumption and a table of numbers (2026-09-22: this page was 22 of
-    them). :mod:`typehaus.takeoff.calc_collapse` drops nothing — every original expands
+    them). :mod:`typehaus.handover.calc_collapse` drops nothing — every original expands
     back out of its template and values.
     """
     by_kind: dict[str, list[tuple[str, str]]] = {}

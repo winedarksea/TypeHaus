@@ -31,13 +31,14 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from typehaus.routing.corridors import Corridor
+from typehaus.routing.grid import GRID_M
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from typehaus.resolve.model import ResolvedModel
 
 #: Two stations closer than this are one lane. A sixteenth of an inch, the grid a proposal
 #: is snapped to and the same tolerance ``graph`` calls two coordinates one line at.
-_LANE_TOL_M = 0.0015875
+_LANE_TOL_M = GRID_M
 
 
 def lane_corridors(model: ResolvedModel, corridors: list[Corridor],

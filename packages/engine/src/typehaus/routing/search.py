@@ -40,14 +40,16 @@ from typing import Any, NamedTuple
 import numpy as np
 
 from typehaus.routing.graph import Graph
+from typehaus.routing.grid import GRID_M
 from typehaus.routing.space import RoutingSpace
+from typehaus.vec import ZERO3, direction3
 
 #: Axis ordering for the tie-break, lowest first. Stated as data so the note and the code
 #: cannot drift about which of two equal-cost routes wins.
 _AXIS_ORDER = {"x": 0, "y": 1, "z": 2}
 
 #: A step losing less than this is level: the 1/16" grid the repo authors on.
-_RISE_TOL_M = 0.0015875
+_RISE_TOL_M = GRID_M
 
 _INDEX = {"x": 0, "y": 1, "z": 2}
 _EPS_M = 1e-9
@@ -345,8 +347,8 @@ def bend_price(graph: Graph, space: RoutingSpace, before: int | None, at: int,
                   for k in range(3))
     else:
         a = graph.nodes[before]
-        u = _unit((b.x - a.x, b.y - a.y, b.z - a.z))
-    v = _unit((c.x - b.x, c.y - b.y, c.z - b.z))
+        u = direction3((b.x - a.x, b.y - a.y, b.z - a.z)) or ZERO3
+    v = direction3((c.x - b.x, c.y - b.y, c.z - b.z)) or ZERO3
     # Centre one radius back along the way in and one out along the way out.
     centre = tuple(p - radius * ui + radius * vi
                    for p, ui, vi in zip((b.x, b.y, b.z), u, v, strict=True))
@@ -357,11 +359,6 @@ def bend_price(graph: Graph, space: RoutingSpace, before: int | None, at: int,
         if space.blocked(p[:2], p[2]) is not None:
             return space.cost.bend_in
     return space.cost.pex_bend_in
-
-
-def _unit(d: tuple[float, float, float]) -> tuple[float, float, float]:
-    n = math.sqrt(sum(x * x for x in d)) or 1.0
-    return (d[0] / n, d[1] / n, d[2] / n)
 
 
 def turn_price(space: RoutingSpace, before: str, after: str,

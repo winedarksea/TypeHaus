@@ -10,23 +10,13 @@ That table is gone. ``solidMaterials.ts`` now imports ``ui/src/generated/vocabul
 generated from the same ``_PALETTE`` by ``emit/vocabulary_manifest.py`` — directly, so a
 TypeScript-only category or a rounding disagreement between the two languages is no longer
 possible: there is nothing on the TypeScript side left to disagree. What remains possible is
-the checked-in JSON going stale relative to ``_PALETTE``, which
-``test_the_checked_in_manifest_matches_a_fresh_build`` catches by rebuilding the manifest in
-memory and diffing it against the file on disk.
+the checked-in JSON going stale (``test_vocabulary_manifest.py``).
 """
 
 from __future__ import annotations
 
-import json
-
-import pytest
-
 from typehaus.emit.gltf.palette import _PALETTE
-from typehaus.emit.vocabulary_manifest import build_vocabulary_manifest
 from typehaus.resolve.solid_categories import SOLID_CATEGORIES
-from _helpers import REPO_ROOT
-
-VOCABULARY_JSON = REPO_ROOT / "ui" / "src" / "generated" / "vocabulary.json"
 
 # Categories that ride the neutral-grey fallback in BOTH tables on purpose, so "missing an
 # entry" stays a meaningful signal. ``emit/finishes.py`` records the same three and the same
@@ -36,29 +26,10 @@ VOCABULARY_JSON = REPO_ROOT / "ui" / "src" / "generated" / "vocabulary.json"
 DELIBERATELY_UNPAINTED = {"glazing", "glazing_trim"}
 
 
-@pytest.fixture(scope="module")
-def catlin_solid_categories(catlin_model_ro) -> set[str]:
-    return {solid.category.lower() for solid in catlin_model_ro.solids}
-
-
 def test_every_emitted_solid_category_has_an_engine_color(catlin_solid_categories) -> None:
     missing = sorted(c for c in catlin_solid_categories
                      if c not in _PALETTE and c not in DELIBERATELY_UNPAINTED)
     assert not missing, f"_PALETTE (emit/gltf/palette.py) has no entry for: {missing}"
-
-
-def test_the_checked_in_manifest_matches_a_fresh_build() -> None:
-    """ui/src/generated/vocabulary.json is checked into git and is what
-    ui/src/three/solidMaterials.ts actually imports for ``SOLID_CATEGORY_COLOR`` — there is no
-    longer a second, independently authored TypeScript table to compare against. Regenerate
-    the manifest in memory and diff it against the file on disk, to catch the checked-in copy
-    going stale relative to ``_PALETTE``."""
-    fresh = build_vocabulary_manifest()["solidColors"]
-    checked_in = json.loads(VOCABULARY_JSON.read_text())["solidColors"]
-    assert fresh == checked_in, (
-        "ui/src/generated/vocabulary.json is stale — regenerate it "
-        "(typehaus.emit.vocabulary_manifest.write_vocabulary_manifest) after this change to "
-        "emit/gltf/palette.py")
 
 
 def test_glass_guard_infill_is_never_metallic() -> None:

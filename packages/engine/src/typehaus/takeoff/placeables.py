@@ -16,6 +16,7 @@ import math
 from shapely.geometry import Polygon
 
 from typehaus.resolve.model import ResolvedModel
+from typehaus.takeoff.placeable_catalogs import placeable_types
 
 _M_TO_FT = 3.280839895013123
 # Frames closer than this share one run of rail or toe kick (a sealed 1/8" joint does).
@@ -35,7 +36,7 @@ def placeables_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
     Row = dict[str, object]
     groups: dict[tuple[str, str, str], Row] = {}
     linear: dict[tuple[str, str, str], list[tuple[object, float]]] = {}
-    types = _placeable_types(model)
+    types = placeable_types(model.plan.library)
     for item in model.canvas_objects:
         if item.domain == "opening":
             continue
@@ -124,14 +125,6 @@ def _sticks(pieces: list[tuple[object, float]], stock_m: float) -> int:
     for index, (_, length) in enumerate(pieces):
         runs[root(index)] = runs.get(root(index), 0.0) + length
     return sum(math.ceil(total / stock_m - 1e-9) for total in runs.values())
-
-
-def _placeable_types(model: ResolvedModel) -> dict[str, object]:
-    library = model.plan.library
-    return {t.tag: t for name in ("furniture_types", "fixture_types", "appliance_types",
-                                  "equipment_types", "register_types",
-                                  "electrical_device_types")
-            for t in getattr(library, name, ())}
 
 
 def _services(product: object) -> list[str]:

@@ -79,7 +79,7 @@ NODES = [
 ]
 
 # North/south walls below carry the board & batten `layer_materials=` override — see the
-# note above WALLS in plan/storeys/main.py, and the Material in plan/assemblies.py.
+# note above WALLS in plan/storeys/main.py, and the Material in plan/assemblies/materials_metal.py.
 WALLS = [
     # Gable ends (south/north) — raked studs, sloped plates via ToRoof (WP3.11).
     Wall(uid="CAW101AAAA", tag="W-A-S1", start_node="N-A-SW", end_node="N-A-S1",
@@ -825,7 +825,7 @@ FLOOR = [
                 ),
                 # FO-A-HALL joins FO-A-STAIR: the stair hall is open to the
                 # roof now. Its outline, its four chosen edges and the reason x=10'-0" is
-                # NOT in `joists.bearing_refs` are all in plan/storeys/stair_hall_void.py.
+                # NOT in `joists.bearing_refs` are all in plan/storeys/attic_studio.py.
                 openings=("FO-A-STAIR", "FO-A-HALL", "FO-A-ERV-CHASE",
                           "FO-A-VENT-STACK", "FO-A-ERV-HPFEED",
                           "FO-A-ERV-BATH1", "FO-A-ERV-HPFEED-E", "FO-A-HP1-SUP", "FO-A-HP1-RET",

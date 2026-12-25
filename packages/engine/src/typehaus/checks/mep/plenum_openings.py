@@ -12,14 +12,11 @@ from typehaus.model.enums import AIR_SERVICE_DUCT_SYSTEM
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.mep_ports import placed_ports
 from typehaus.resolve.sweep import leg_frame
+from typehaus.vec import dot3
 
 CHECK_ID = "mep.plenum_openings"
 SECTION_TOLERANCE_M = M_PER_IN / 16
 AXIS_ALIGNMENT_TOLERANCE = 1e-6
-
-
-def _dot(a, b):
-    return sum(x * y for x, y in zip(a, b, strict=True))
 
 
 def _matches(duct, port, local_port, rotation):
@@ -37,14 +34,14 @@ def _matches(duct, port, local_port, rotation):
     points = [(*xy, z) for xy, z in zip(duct.path, duct.z_m, strict=True)]
     for first, last in zip(points, points[1:], strict=False):
         delta = tuple(b - a for a, b in zip(first, last, strict=True))
-        length = math.sqrt(_dot(delta, delta))
+        length = math.sqrt(dot3(delta, delta))
         if length == 0:
             continue
         direction = tuple(value / length for value in delta)
-        if abs(_dot(direction, normal)) < 1 - AXIS_ALIGNMENT_TOLERANCE:
+        if abs(dot3(direction, normal)) < 1 - AXIS_ALIGNMENT_TOLERANCE:
             continue
-        distance = _dot(tuple(c - a for c, a in zip(centre, first, strict=True)), normal)
-        fraction = distance / _dot(delta, normal)
+        distance = dot3(tuple(c - a for c, a in zip(centre, first, strict=True)), normal)
+        fraction = distance / dot3(delta, normal)
         if not 0 <= fraction <= 1:
             continue
         intersection = tuple(a + fraction * d for a, d in zip(first, delta, strict=True))
@@ -56,8 +53,8 @@ def _matches(duct, port, local_port, rotation):
                 return True
         elif duct.diameter_m is None and duct.width_m and duct.depth_m:
             right, up = leg_frame(direction)
-            spans = [abs(_dot(right, basis)) * duct.width_m
-                     + abs(_dot(up, basis)) * duct.depth_m for basis in face_axes]
+            spans = [abs(dot3(right, basis)) * duct.width_m
+                     + abs(dot3(up, basis)) * duct.depth_m for basis in face_axes]
             if all(abs(a - b) <= SECTION_TOLERANCE_M
                    for a, b in zip(spans, local_port.section_m(), strict=True)):
                 return True

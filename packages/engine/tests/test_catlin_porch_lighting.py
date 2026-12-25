@@ -8,7 +8,6 @@ from pathlib import Path
 import pytest
 from shapely.geometry import LineString, Point, Polygon
 
-from typehaus.cli.price_file import load_prices
 from typehaus.model.placeable_symbols import model_parts
 from typehaus.model.placeable_symbols._flood_light import (
     FLOOD_BEAM_DEGREES,
@@ -16,6 +15,7 @@ from typehaus.model.placeable_symbols._flood_light import (
     flood_head_direction,
     flood_lens_center,
 )
+from typehaus.pricing.price_file import load_prices
 from typehaus.takeoff.lighting import luminaire_schedule
 
 pytestmark = pytest.mark.catlin

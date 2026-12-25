@@ -1,7 +1,7 @@
 """Pure plan-frame geometry primitives for the macro layer — no PlanModel, no PatchOps.
 
-Split out of :mod:`typehaus.source.macros` so the macro modules that need a distance, a
-projection, or a containment test share one implementation instead of three. Nothing here
+Split out of :mod:`typehaus.source.macros` so the macro modules that need a distance or a
+projection share one implementation instead of three. Nothing here
 knows what a macro is; the only model import is for the two element types ``_collinear``
 reads. That is deliberate: these belong in ``resolve/geometry.py`` eventually, and keeping
 them free of macro imports is what will make that move a rename.
@@ -13,21 +13,6 @@ from typehaus.model.elements import Node, Wall
 
 # Collinearity tolerance for heal/merge (cross-product of unit axes), dimensionless.
 COLLINEAR_TOL = 1e-3
-
-
-def _point_in_polygon(point: tuple[float, float], polygon: list[tuple[float, float]]) -> bool:
-    """Even-odd ray cast; polygon is a list of (x_m, y_m) in the plan frame."""
-    x, y = point
-    inside = False
-    n = len(polygon)
-    for i in range(n):
-        x0, y0 = polygon[i]
-        x1, y1 = polygon[(i + 1) % n]
-        if (y0 > y) != (y1 > y):
-            x_cross = x0 + (y - y0) * (x1 - x0) / (y1 - y0)
-            if x < x_cross:
-                inside = not inside
-    return inside
 
 
 def _dist(p: tuple[float, float], q: tuple[float, float]) -> float:

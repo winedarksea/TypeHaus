@@ -114,8 +114,8 @@ def _stack_leg(model: ResolvedModel, run: Any
     run's end in plan that spans the end's elevation. The tie point is on that leg at the
     end's elevation — on a vertical leg, the riser's own station.
     """
+    from typehaus.resolve.geometry import nearest_on_segment
     from typehaus.resolve.mep_envelopes import vent_risers
-    from typehaus.resolve.mep_soffit import plan_distance_to_segment
 
     end, z_end = (run.path[-1][0], run.path[-1][1]), run.z_m[-1]
     best = None
@@ -126,7 +126,7 @@ def _stack_leg(model: ResolvedModel, run: Any
             low, high = sorted((z[i], z[i + 1]))
             if not low - _CHASE_TOLERANCE_M <= z_end <= high + _CHASE_TOLERANCE_M:
                 continue
-            distance, t = plan_distance_to_segment(end, path[i], path[i + 1])
+            distance, t = nearest_on_segment(end, path[i], path[i + 1])
             if distance > _STACK_REACH_M or (best is not None and distance >= best[0]):
                 continue
             x = path[i][0] + t * (path[i + 1][0] - path[i][0])
@@ -193,13 +193,13 @@ def _landing(run: Any, parent: Any, z: Any) -> tuple[float, float, float]:
 
     Invert is linear in plan length between the parent's vertices, the reading
     ``resolve/mep_slope`` gives an authored grade (condensate basis §3)."""
-    from typehaus.resolve.mep_soffit import plan_distance_to_segment
+    from typehaus.resolve.geometry import nearest_on_segment
 
     end = (run.path[-1][0], run.path[-1][1])
     best = None
     for i in range(len(parent.path) - 1):
         a, b = parent.path[i], parent.path[i + 1]
-        distance, t = plan_distance_to_segment(end, a, b)
+        distance, t = nearest_on_segment(end, a, b)
         if best is None or distance < best[0]:
             best = (distance, (a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1]),
                                z[i] + t * (z[i + 1] - z[i])))
@@ -249,14 +249,14 @@ def sleeve_hold(model: ResolvedModel, run: Any
     passes none). The legs up to and through it are held, as ``hold_upstream`` holds legs: a
     lattice via only seeds nodes and cannot force a crossing. The tail starts at the first
     vertex past the sleeve, which must stand outside the wall that hosts it."""
-    from typehaus.resolve.mep_soffit import plan_distance_to_segment
+    from typehaus.resolve.geometry import nearest_on_segment
 
     best = None
     for sleeve in model.sleeves:
         if sleeve.axis != "horizontal" or sleeve.center_z_m is None:
             continue
         for i in range(len(run.path) - 1):
-            distance, t = plan_distance_to_segment(sleeve.center, run.path[i], run.path[i + 1])
+            distance, t = nearest_on_segment(sleeve.center, run.path[i], run.path[i + 1])
             z = run.z_m[i] + t * (run.z_m[i + 1] - run.z_m[i])
             if (distance <= sleeve.sleeve_d_m / 2.0 and run.path[i] != run.path[i + 1]
                     and abs(z - sleeve.center_z_m) <= sleeve.sleeve_d_m
@@ -388,7 +388,7 @@ def search_for(model: ResolvedModel, graph: Any, ends: Any, slope: float | None)
         found = graded_route(
             lambda p: sloped_route(a_graph, a_space, start, goals, p, constraints=constraints,
                                    refusal=report, obstacles=obstacles),
-            problem, ladder)
+            problem, ladder, a_space.cost)
         if found is not None and found.takeoff is not None:
             found.vent, found.wet = vent, wet.get(found.takeoff)
         return found

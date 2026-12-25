@@ -285,5 +285,4 @@ def _add_exception(slug: str, current: Any, op: Mapping[str, Any], at: str) -> A
     return replace(current, exceptions=current.exceptions + (item,), updated=at)
 
 
-__all__ = ["apply_visit_op", "entry_rule_errors", "now_stamp", "toml_string",
-           "toml_value", "visit_lines"]
+__all__ = ["apply_visit_op", "entry_rule_errors", "now_stamp", "visit_lines"]

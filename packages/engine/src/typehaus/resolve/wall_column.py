@@ -23,7 +23,7 @@ from typehaus.findings import Finding, Severity
 from typehaus.resolve.earthwork_outline import dug_outline, host_wall, polygon_of, wall_body
 from typehaus.resolve.model import ResolvedFootingBedding, ResolvedModel, ResolvedSolid
 from typehaus.resolve.model_earthwork import ResolvedWallColumn
-from typehaus.resolve.overlay import difference, intersection, union_all
+from typehaus.resolve.overlay import difference, intersection, polygons, union_all
 from typehaus.resolve.site_earth import grade_strip, strip_grade_elevation_m
 
 CATEGORY = "drain_column"
@@ -65,12 +65,7 @@ def soil_face(model: ResolvedModel, bed: ResolvedFootingBedding, outline: Any
 
 
 def parts(geometry: Any) -> list[Polygon]:
-    if geometry is None or geometry.is_empty:
-        return []
-    if isinstance(geometry, Polygon):
-        return [geometry] if geometry.area > _MIN_AREA_M2 else []
-    return [g for g in getattr(geometry, "geoms", ()) if isinstance(g, Polygon)
-            and g.area > _MIN_AREA_M2]
+    return polygons(geometry, _MIN_AREA_M2)
 
 
 def footing_top(model: ResolvedModel, bed: ResolvedFootingBedding) -> float:

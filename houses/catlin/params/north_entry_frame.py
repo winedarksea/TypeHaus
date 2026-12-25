@@ -147,7 +147,7 @@ GARAGE_SEAT_Y_FT = GARAGE_CLADDING_Y_FT - 8 / 12
 # The joist field runs south to y=36'-8 5/8", cantilevering 9 3/8" past the seat: the rim's inner
 # face stands 3/8" off D-M-ENTRY's sill beam, past the 1/4" movement (2026-11-17). A deck sheet
 # running 12 1/4" to the cladding over air is past `structural.subfloor_oversail`'s 8" bound
-# (`preferences.toml [framing] bearing_plan_tolerance_in`, also used by takeoff/uplift.py): the
+# (`UpliftTieRules.bearing_plan_tolerance_in`, hardware/config.py, also used by takeoff/uplift.py): the
 # uplift pass then finds neither a tie nor a hanger and FAILs every member under the deck, far from
 # its cause. The southernmost joist IS the rim.
 FRAME_Y0_FT = 36 + 8.625 / 12

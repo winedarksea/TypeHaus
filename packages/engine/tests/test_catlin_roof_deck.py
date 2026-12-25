@@ -5,8 +5,8 @@ import math
 import pytest
 from _helpers import CATLIN
 
-from typehaus.cli.price_file import load_prices
 from typehaus.emit.gltf.palette import _material_finish_color
+from typehaus.pricing.price_file import load_prices
 from typehaus.resolve.geometry_roofs import roof_parts
 from typehaus.takeoff.envelope import envelope_layer_takeoff
 
@@ -66,7 +66,7 @@ def test_roof_deck_and_physical_membrane(catlin_model_ro, tag, deck_material,
 
 
 def test_roof_purchasing_and_thickness_qualified_rates(catlin_model_ro):
-    from typehaus.cli.prices import candidate_keys
+    from typehaus.pricing.prices import candidate_keys
 
     rows = [r for r in envelope_layer_takeoff(catlin_model_ro) if r["scope"] == "roof"]
     decks = [r for r in rows if r["function"] == "sheathing"]

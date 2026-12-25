@@ -21,12 +21,9 @@ from dataclasses import dataclass, field
 from typehaus.model.rebar import BARS
 from typehaus.resolve.rebar import detailing as det
 from typehaus.resolve.rebar.records import ResolvedBar, Vec3
+from typehaus.vec import add3
 
 _IN = 0.0254
-
-
-def _add(a: Vec3, b: Vec3, k: float = 1.0) -> Vec3:
-    return (a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k)
 
 
 def _unit(a: Vec3, b: Vec3) -> Vec3:
@@ -111,8 +108,8 @@ class Sink:
             start = max(0.0, d0 - hooks[0])
             end = length if last else d1 - hooks[0]
             off = db if i % 2 else 0.0
-            a = _add(_add(p0, u, start), lap_offset, off)
-            b = _add(_add(p0, u, end), lap_offset, off)
+            a = add3(add3(p0, u, start), lap_offset, off)
+            b = add3(add3(p0, u, end), lap_offset, off)
             path: list[Vec3] = [a, b]
             kinds: list[str] = []
             hook = 0.0
@@ -145,11 +142,11 @@ class Sink:
         """Drawn hook beyond ``end`` (the bend's outside face): a 90° tail along ``turn``, or
         a 180° return ``D + db`` along ``turn`` whose tail runs back ``inward`` into the bar."""
         if kind != "std180":
-            return [_add(end, turn, cls._leg_m(bar, kind, galvanized))]
+            return [add3(end, turn, cls._leg_m(bar, kind, galvanized))]
         _, bend, extension = det.hook_geometry_in(bar, kind, galvanized=galvanized)
         db = BARS[bar].diameter_in
-        top = _add(end, turn, (bend + db) * _IN)
-        return [top, _add(top, inward, (bend / 2.0 + db + extension) * _IN)]
+        top = add3(end, turn, (bend + db) * _IN)
+        return [top, add3(top, inward, (bend / 2.0 + db + extension) * _IN)]
 
     def loop(self, entry, points: list[Vec3], *, hook_kind: det.HookKind = "tie135",
              overlap_in: float = 0.0, perimeter_m: float | None = None) -> None:

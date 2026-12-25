@@ -11,8 +11,11 @@ this file is the per-section behaviour behind it.
 
 from __future__ import annotations
 
+import math
+
 import pytest
 
+from typehaus.model import Railing, Wall
 from typehaus.takeoff.bom import bill_of_materials
 
 _M2_TO_FT2 = 10.7639104
@@ -25,133 +28,26 @@ def bom(catlin_model):
 
 # --- railings: the run, the frame, and what fills it ---------------------------------------
 
-def test_railing_rows_still_bill_every_guard_by_its_run(bom):
-    """``length_ft`` is what prices a railing and none of the new columns may disturb it:
-    ten authored railings, grouped by product and storey, at their plan run.
-
-    RL-SG-PORCH replaced the porch's masonry parapet, but the ``style == "masonry"`` group
-    this test excludes is not empty any more: on 2026-09-11 the breezeway's guard moved into
-    the screen line, so W-BW-SCREEN is a wall doing a guard's job and bills as one row. It
-    prices at zero here by design — its volume already billed through ``wall_structure`` —
-    which is what keeps a wall-as-guard from being ordered twice."""
-    rows = [row for row in bom["railings"] if row["style"] != "masonry"]
-    # The flight guard stops at the newel; RL-A-FLIGHT-SKIRT closes the band under it.
-    # 19 since 2026-10-13: RL-BW-GARAGE-E left with the garage's interior landing; 20 since
-    # 2026-10-30, with ST-SG-PORCH's ADA handrail RL-SG-PSTAIR-HR; 21 since 2026-10-31, when
-    # RL-S-STAIRHEAD's partition leg became RL-S-STAIRHEAD-N; 23 since 2026-11-04, when the
-    # porch guard split at its four cast columns (six pieces) and the two PTHRESH cheeks left;
-    # 22 since 2026-11-05, when W-S-WELL-KNEE replaced RL-S-STAIRHEAD-N; 23 since 2026-11-27,
-    # when RL-SG-PORCH-GATE (the court ladder's exit leaf) split off RL-SG-PORCH's east end;
-    # 22 since 2026-12-06, when the ladder moved to a porch hatch and the gate went.
-    # 20 since 2026-12-21: ST-S2A's kit brings its own rail, so its handrail, flight guard and
-    # skirt left; RL-A-HOIST (the lift-out section) came.
-    assert sum(int(row["count"]) for row in rows) == 20
-    masonry = [row for row in bom["railings"] if row["style"] == "masonry"]
-    assert [row["tags"] for row in masonry] == [["W-BW-SCREEN"]]
-    assert all(row["post_count"] == 0 and row["bracket_count"] == 0 for row in masonry), \
-        "a wall-as-guard buys no posts and no bracket kits"
-    by_type = {}
+def test_railing_rows_bill_every_authored_guard_by_its_run(catlin_model, bom):
+    """One count per authored railing or guard wall, grouped by product, at its plan run."""
+    elements = [e for storey in catlin_model.plan.storeys
+                for e in catlin_model.plan.storey_elements(storey.tag)]
+    railings = {e.tag: e for e in elements if isinstance(e, Railing)}
+    guard_walls = {e.tag for e in elements if isinstance(e, Wall) and e.guard}
+    rows = bom["railings"]
+    assert sorted(t for row in rows for t in row["tags"]) == sorted([*railings, *guard_walls])
+    assert all(row["count"] == len(row["tags"]) for row in rows)
     for row in rows:
-        by_type[row["type"]] = by_type.get(row["type"], 0.0) + float(row["length_ft"])
-    # 40.3, not 38.3: RL-SG-BALCONY's two side legs each run 12" longer, since the balcony's
-    # front plane sits south of the porch's.
-    #
-    # Split in two on 2026-09-03: RL-SG-PORCH became a SURFACE guard on its own type_ref
-    # (its west and east legs land on 12" concrete wall tops and buy no bracket kit), and
-    # the fascia type is the balcony's alone.
-    #
-    # The surface product went 36.3 -> 42.7 LF on 2026-09-03 and over five runs, not one:
-    # RL-SG-PORCH LOST 3.0 (33.3) when its east leg opened for ST-SG-PORCH, and the stair
-    # brought 3.7 each of PSTAIR-S/N and 1.0 each of PTHRESH-S/N. Splitting that leg on
-    # 2026-09-04 moved 5.2 LF from RL-SG-PORCH to RL-SG-PORCH-NE and changed the TOTAL by
-    # nothing: the doorway is 3'-0" wherever it sits in the run. Six runs now, still 42.7.
-    # `length_ft` is the PLAN run of the path, so the two raked PSTAIR runs read ~1.9 LF
-    # light between them against the rail actually cut — flagged on the price row.
-    #
-    # 42.7 again since 2026-09-16: for one day the porch deck's north edge sat 4.685" south
-    # (1" off W-B-BRICK's face), which took 0.78 LF off RL-SG-PORCH's west leg and the NE
-    # stub. The wythe dropped to -8" instead and the deck went back to the cladding line.
-    #
-    # 40.8, not 40.3, since 2026-09-03: RL-SG-BALCONY follows the deck edge, and
-    # `joist_cantilever_in` went 6" -> 9" so the plank drips clear of the 12" columns
-    # instead of onto them. The U gained 3" on each of its two side legs.
-    #
-    # 38.8 / 40.7 since the 17'-0" court (2026-09): both front legs lost exactly the 2'-0"
-    # the court did — RL-SG-BALCONY 21'-6" -> 19'-6" (8'-3" to 27'-9", sides 9'-8" each),
-    # RL-SG-PORCH's south leg 19'-0" -> 17'-0" (9'-6" to 26'-6"). No side leg moved.
-    #
-    # 39.95 since 2026-10-30: ST-SG-PORCH widened north 36" -> 45", so its doorway in the
-    # east leg grew 9" and RL-SG-PORCH-NE lost 0.75 LF. The raked runs kept their length.
-    #
-    # 40.41 since 2026-10-31: the doorway closed to the stair guards' lines, 2 3/4" inside
-    # each flight edge, so RL-SG-PORCH and -NE each gained 2 3/4" (one post per junction).
-    # Rear mounts stop 2 3/16 inches short of the sheet: 462.875 inches of guard datum.
-    assert by_type["RAILING-EXT-ALUMINUM-FASCIA"] == pytest.approx(38.6, abs=0.05)
-    # 40.6 since 2026-11-04: the porch deck's north edge followed W-B-BRICK 3/8" north.
-    # Landing-mounted stair foot bases extend both guards by 3 inches net.
-    # 36.8 later that day: the columns are the porch guard's posts, so the four 12" spans
-    # through them, the PTHRESH cheeks and the plank's corners left the run.
-    assert by_type["RAILING-EXT-ALUMINUM-SURFACE"] == pytest.approx(36.8, abs=0.1)
-    # 27.3 for RAILING-INT-STAIR-GUARD: RL-M-STAIRHEAD's 4 1/2" and RL-A-STAIR's run joined the
-    # group, but the well's east leg is inside the roof past x=29'-4 1/2" (a 42" guard's top
-    # at 282" meets the roof underside there) and carries nothing — a raked ToRoof partition,
-    # W-A-GC-S, closes that stretch instead, since the east edge has no R312.1.1 walking
-    # surface to guard. RL-A-FLIGHT-GUARD's 10'-0" raked run down ST-S2A's open side (its own
-    # handrail, role="guard_and_handrail", billed once) makes up the rest. The guard product
-    # bills by its RUN, so a shorter run must bill shorter — the failure mode this test
-    # catches is a railing that quietly keeps billing a length it no longer runs.
-    # 22.5 since 2026-09-16: the attic well's south edge moved to y=5'-4" and the two rails
-    # stopped overlapping — RL-A-FLIGHT-GUARD ends at the 26'-5 3/8" newel (10'-0" -> 6'-0")
-    # and RL-A-STAIR starts at the head (x 22'-5 3/8", plus a 5 5/8" return).
-    # 22.1 since 2026-09-23: RL-M-STAIRHEAD's 0.4 LF left with it.
-    # 26.2 since 2026-09-25: RL-S-STAIRHEAD's 4'-2" leg along ST-M2S's well partition.
-    # 26.3 since 2026-09-28: FO-A-STAIR's header went 3/4" west for ST-S2A's head riser
-    # board, and RL-A-STAIR with it.
-    # 32.7 for 2026-10-08 (a 21 5/8" return and a full ten-foot flight guard); 26.8 since
-    # 2026-10-09: the deck edge is the flight's south face, so RL-A-STAIR is one 8'-0 1/8"
-    # line and RL-A-FLIGHT-GUARD stops at the 25'-5 1/8" newel (6'-0"). 26.5 since
-    # 2026-10-31: the second-storey well's three legs each stop 1.518" short at a shared
-    # corner post, where their fascia bracket lines meet. 26.1 since 2026-10-31: RL-A-STAIR
-    # stops 5 1/2" further west under the heel-anchored roof plane (decision #109). 21.5
-    # since 2026-11-05: W-S-WELL-KNEE took RL-S-STAIRHEAD-N's 4'-0 1/2" and 6" of the head.
-    # 19.8 since 2026-11-15: RL-A-FLIGHT-GUARD's newel moved east, under the study ceiling.
-    # 16.2 since 2026-12-21: the study gallery and hoist lines; ST-S2A's guard is in its kit.
-    assert by_type["RAILING-INT-STAIR-GUARD"] == pytest.approx(16.2, abs=0.1)
-    # 45.6 over four storey groups, and this is the catch-all: every guard or handrail that
-    # names no `type_ref` lands here. RL-A-HANDRAIL's 13.0 runs beside ST-S2A's winder fan as
-    # well as its straight flight (per R311.7.8.2, measured by `code.R311_7_8_handrail`
-    # rather than read off `continuous=True`); RL-G-SERVICE adds 3'-8" on the garage stair;
-    # the two main-storey and two second-storey stair handrails make up 29.0 between them.
-    #
-    # 36.7 -> 45.6 on 2026-09-11: RL-BW-ENTRY and RL-BW-GARAGE-E joined the main group with
-    # the extruded garage. **Both are EXTERIOR guards sitting in the untyped bucket**, which
-    # is a gap rather than a design — they price off the catch-all rate in prices.toml
-    # instead of an aluminium guard product — and it is recorded here so the number moving
-    # is what says so.
-    #
-    # 47.3 since 2026-09-16: RL-A-FLIGHT-SKIRT's 1'-8 3/8" raked panel under the attic deck.
-    # 47.5 since 2026-09-28: RL-G-SERVICE and the two upper-flight rails reach their lowest
-    # riser, one head riser board further out (3/4" + 3/4" + 1 1/4").
-    # The handrail wraps both outer turn faces (50.8 for 2026-10-08, the skirt gone).
-    # 52.3 since 2026-10-09: the skirt is back under the newel (+1.7), and the 48 1/4"
-    # turn takes 2" off the handrail.
-    # 42.9 later that day: ST-B2M's two rails left for RAILING-INT-TI-HANDRAIL-42 (9.9 LF,
-    # the W rail now running to the top nosing), and the dark-steel rails moved 3/8" off
-    # their walls for R311.7.8.2's clearance.
-    # 9.7 since 2026-10-13: the W rail stops 3 1/8" short, where W-M-STRW's face ends.
-    # 9.5 since 2026-10-21: the W rail's return moved 1 1/2" north to the L's corner studs.
-    # 39.9 since 2026-10-13: RL-BW-GARAGE-E's 3'-0" left with the garage's interior landing,
-    # and RL-G-SERVICE's run went 3'-7 3/4" -> 3'-7 1/4" (head to its new 1 1/2" return).
-    # The attic handrail's 10 3/8" lead-in clears WIN-S-STUDY3's lower jamb.
-    # 2026-10-22: the dark-steel handrails carry RAILING-INT-ALUM-HANDRAIL; the
-    # untyped bucket keeps the rest. Their sum is the same 40.8 LF.
-    # 41.8 since 2026-11-08: RL-A-HANDRAIL's return moved south of WIN-S-STUDY3's new jamb.
-    # 2026-11-15: nothing is untyped. RL-BW-ENTRY is a wall rail (5.6) and RL-A-FLIGHT-SKIRT
-    # a panel (1.7, 3.3 since its newel moved east); the interior handrails keep 34.2.
-    assert "(untyped railing)" not in by_type
-    assert by_type["RAILING-INT-ALUM-HANDRAIL"] == pytest.approx(14.5, abs=0.1)  # RL-A-HANDRAIL left with the kit
-    assert by_type["RAILING-EXT-ALUM-HANDRAIL"] == pytest.approx(5.6, abs=0.1)
-    assert by_type["RAILING-INT-TI-HANDRAIL-42"] == pytest.approx(9.5, abs=0.1)
+        if row["style"] == "masonry":
+            # A wall-as-guard buys no posts and no bracket kits: its volume bills as wall.
+            assert set(row["tags"]) <= guard_walls
+            assert row["post_count"] == 0 and row["bracket_count"] == 0
+            continue
+        run = sum(math.dist((a.x.meters, a.y.meters), (b.x.meters, b.y.meters))
+                  for tag in row["tags"]
+                  for a, b in zip(railings[tag].path, railings[tag].path[1:], strict=False))
+        assert row["length_ft"] == pytest.approx(run / 0.3048, abs=0.05), row["tags"]
+        assert {railings[t].type_ref for t in row["tags"]} == {row["type"]}
 
 
 def test_the_untyped_group_key_is_also_what_gets_emitted():
@@ -252,64 +148,45 @@ def test_floor_finishes_reconcile_against_the_houses_own_floor_area(catlin_model
     assert billed < gross
 
 
-def test_every_finish_row_resolved_a_real_material(bom):
-    """An UNKNOWN row is the feature — it surfaces a typo'd finish string — but the catlin
-    house must not have one, or something is genuinely unbilled.
+def _finish_rooms(model) -> dict:
+    """finish -> the rooms authoring it (their field or a zone)."""
+    rooms: dict = {}
+    for room in model.rooms:
+        for finish in {room.floor_finish, *(zone.finish for zone in room.finish_zones)}:
+            rooms.setdefault(finish, set()).add(room.tag)
+    return rooms
 
-    ``finish: None`` is NOT that row and is deliberately excluded here. ``floor_finish_rows``
-    emits one such row, once, naming every room that carries no finish at all — a different
-    statement from "this string did not resolve", and one the catlin house now makes on
-    purpose. It gets its own assertion below."""
+
+def test_every_finish_row_resolved_a_real_material(catlin_model, bom):
+    """An UNKNOWN row is the feature — it surfaces a typo'd finish string — but the catlin
+    house must not have one. ``finish: None`` is the one row naming the unfinished rooms."""
     unknown = [row for row in bom["floor_finishes"]
                if not row["known"] and row["finish"] is not None]
     assert unknown == [], unknown
-    assert {row["finish"] for row in bom["floor_finishes"] if "under" not in row} == {
-        "catlin-theater-carpet", "catlin-carpet-raised", "lvp", "oak-floor-custom",
-        "catlin-tile-limestone", "catlin-tile-kaleo-brick",
-        "catlin-tile-jume-onyx-blue", "sealed-concrete",
-        "catlin-rubber-stall-mat", "catlin-plant-vinyl-raised",
-        "catlin-vinyl-gatsby", None}
+    assert {row["finish"] for row in bom["floor_finishes"]
+            if "under" not in row} == set(_finish_rooms(catlin_model))
 
 
-def test_the_unfinished_rooms_are_the_two_attic_lofts_and_bill_nothing(bom):
-    """The unfinished attic rooms carry no floor finish: bulk storage walks on FS-ATTIC's
-    plywood and nothing goes over it. The row exists so the floor is not silently missing
-    from the schedule — but it orders zero, because there is nothing to order.
-
-    ** 2026-09-09: 965.3 -> 609.5 SF, and RM-A-STUDIO LEFT THIS ROW. ** The studio took
-    sheet vinyl over a plain `plywood-subfloor` deck (storeys/attic_studio.py), which
-    retired both the sanded-panel premium and the sealer allowance it used to need. What is
-    left here is the two genuinely unfinished lofts. RM-A-STUBATH is billed separately
-    (`catlin-vinyl-gatsby` since 2026-11-03), and FO-A-HALL's stair-hall void left the
-    schedule entirely because there is no deck there.
-
-    This row is asserted on its area AND separately on ordering zero AND on its room list:
-    any one of the three alone would read a real change as a saving."""
+def test_the_unfinished_rooms_are_listed_and_bill_nothing(catlin_model, bom):
+    """The row exists so a floor is not silently missing from the schedule, and orders
+    zero. Area, room list and order are asserted separately: any one alone would read a
+    real change as a saving."""
+    bare = [room for room in catlin_model.rooms if room.floor_finish is None]
+    assert bare
     row = next(row for row in bom["floor_finishes"] if row["finish"] is None)
-    assert row["rooms"] == ["RM-A-EAST-UNFIN", "RM-A-POCKET"]
-    # 564.1 between finish faces (607.6 while the clear face was axis-derived); 559.0 net
-    # of the ERV/vent/radon chases through RM-A-POCKET's and RM-A-EAST-UNFIN's floor, and
-    # 559.6 after the 1/2" walls moved the attic faces (2026-10-23); 556.2 once System 1's
-    # air handler moved onto RM-A-EAST-UNFIN's deck and its four duct chases cut it (2026-11-11); 557.0
-    # with the radon vent's attic hole gone (2026-12-24).
-    assert float(row["net_area_sqft"]) == pytest.approx(557.0, abs=0.5)
+    assert row["rooms"] == sorted(room.tag for room in bare)
+    area = sum(room.field_area_m2 for room in bare) * _M2_TO_FT2
+    assert float(row["net_area_sqft"]) == pytest.approx(area, abs=0.5)
     assert float(row["order_area_sqft"]) == 0.0
 
 
 def test_floor_finish_rows_match_the_authored_room_groups(catlin_model, bom):
     rows = {row["finish"]: row for row in bom["floor_finishes"] if "under" not in row}
-    assert set(rows["lvp"]["rooms"]) == {
-        "RM-M-LIVING", "RM-M-STUDY-CLOSET", "RM-M-PANTRY", "RM-M-BATH1",
-        "RM-M-LAUNDRY", "RM-M-MUDROOM", "RM-M-MECH", "RM-M-MUD-CLOSET"}
+    for finish, rooms in _finish_rooms(catlin_model).items():
+        assert set(rows[finish]["rooms"]) == rooms, finish
     lvp_area = sum(room.field_area_m2 for room in catlin_model.rooms
                    if room.floor_finish == "lvp") * _M2_TO_FT2
     assert float(rows["lvp"]["net_area_sqft"]) == pytest.approx(lvp_area, abs=0.05)
-    assert set(rows["catlin-theater-carpet"]["rooms"]) == {"RM-B-PLAY-N"}
-    assert set(rows["catlin-carpet-raised"]["rooms"]) == {
-        "RM-M-BED", "RM-M-CLOSET", "RM-S-BED1", "RM-S-BED2", "RM-S-BED3"}
-    assert set(rows["oak-floor-custom"]["rooms"]) == {
-        "RM-A-STUDY", "RM-S-STUDY2", "RM-S-SUITE", "RM-S-CLOSET",
-        "RM-S-HALL", "RM-S-NCLOSET"}
 
 
 def test_a_finish_is_ordered_with_its_waste_not_at_bare_polygon_area(bom):

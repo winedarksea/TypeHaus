@@ -20,7 +20,7 @@ try:  # tomllib is stdlib on 3.11+; the engine still supports 3.9
 except ModuleNotFoundError:  # pragma: no cover - exercised on <3.11 only
     import tomli as tomllib  # type: ignore[no-redef,import-not-found]
 
-from typehaus.cli.price_file import (
+from typehaus.pricing.price_file import (
     _SECTIONS,
     DRIVER_SECTION,
     INSTALLED,
@@ -127,7 +127,7 @@ def _source_fields(raw: Mapping[str, Any], where: str) -> dict[str, Any]:
 
 
 def _section_unit(section: str) -> str:
-    from typehaus.cli.prices import ESTIMATE_PLANS
+    from typehaus.pricing.prices import ESTIMATE_PLANS
 
     return next(unit for name, _bom, _key, _qty, unit in ESTIMATE_PLANS if name == section)
 
@@ -332,7 +332,7 @@ def _inline(price: UnitPrice, path: Path) -> list[_Candidate]:
 
 def _check_broader_labour(chosen: Mapping[str, Mapping[str, UnitPrice]]) -> None:
     """A narrow key's lone material would silently drop the labour its broad key carries."""
-    from typehaus.cli.prices import QUALIFIED_KEY_FIELD
+    from typehaus.pricing.prices import QUALIFIED_KEY_FIELD
 
     for section, table in chosen.items():
         if section not in QUALIFIED_KEY_FIELD:

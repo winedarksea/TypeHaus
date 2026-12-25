@@ -15,12 +15,9 @@ from __future__ import annotations
 
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel
+from typehaus.takeoff.lighting import device_types
 
 _M_TO_FT = 3.280839895013123
-
-
-def _device_types(model: ResolvedModel) -> dict:
-    return {product.tag: product for product in model.plan.library.electrical_device_types}
 
 
 def _data_devices(model: ResolvedModel) -> list:
@@ -32,7 +29,7 @@ def _data_devices(model: ResolvedModel) -> list:
 
 def data_device_schedule(model: ResolvedModel) -> list[dict[str, object]]:
     """One row per low-voltage device, sorted by tag — the E-603 device table."""
-    types = _device_types(model)
+    types = device_types(model)
     rows: list[dict[str, object]] = []
     for device in sorted(_data_devices(model), key=lambda d: d.tag):
         product = types.get(device.type_ref or "")
@@ -86,7 +83,7 @@ def data_raceway_takeoff(model: ResolvedModel) -> list[dict[str, object]]:
 
 def poe_watts_by_tag(model: ResolvedModel) -> dict[str, float | None]:
     """Each data device's scheduled PoE draw (E-603), None where its type states none."""
-    types = _device_types(model)
+    types = device_types(model)
     return {device.tag: getattr(types.get(device.type_ref or ""), "poe_watts", None)
             for device in _data_devices(model)}
 
@@ -98,7 +95,7 @@ def poe_budget(model: ResolvedModel) -> dict[str, object]:
     is counted as unrated rather than as zero, so a budget that looks comfortable cannot be
     hiding an unrated camera.
     """
-    types = _device_types(model)
+    types = device_types(model)
     devices = _data_devices(model)
     if not devices:
         return {}

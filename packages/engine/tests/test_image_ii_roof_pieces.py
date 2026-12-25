@@ -225,9 +225,9 @@ def test_the_image_ii_gate_is_the_roofing_material_not_the_tag(catlin_model_ro,
         {"west", "east", "north", "south"})
 
     # The same roof on a covering that names no Image II kit gets no catalog piece at all.
-    layers, cladding, material = gate._roofing(catlin_model_ro, house)
+    layers, cladding, material = gate.roof_stack(catlin_model_ro, house)
     plain = material.model_copy(update={"roof_edge_trim_kit": None})
-    monkeypatch.setattr(gate, "_roofing", lambda model, roof: (layers, cladding, plain))
+    monkeypatch.setattr(gate, "roof_stack", lambda model, roof: (layers, cladding, plain))
     assert not gate.image_ii_covering(catlin_model_ro, house)
     assert gate.image_ii_members(catlin_model_ro, house) == ()
 

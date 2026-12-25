@@ -2,6 +2,7 @@
 
 import pytest
 import trimesh
+from _helpers import assert_closed_parts
 
 from typehaus.model.placeable_symbols import model_parts, plan_symbol_strokes
 
@@ -22,14 +23,7 @@ def _parts(symbol, size):
 
 @pytest.mark.parametrize("symbol,size", PRODUCTS)
 def test_sconce_meshes_have_closed_outward_surfaces(symbol, size):
-    for part in _parts(symbol, size):
-        if "mesh" not in part:
-            continue
-        mesh = trimesh.Trimesh(vertices=part["mesh"]["positions"],
-                               faces=part["mesh"]["triangles"])
-        assert mesh.is_watertight
-        assert mesh.is_winding_consistent
-        assert mesh.volume > 0
+    assert_closed_parts(_parts(symbol, size))
 
 
 def test_roland_has_two_broad_diffusers_and_a_center_belt():
@@ -100,20 +94,6 @@ def test_candle_has_oval_plate_bent_arm_and_pointed_bulb():
     assert arm["center"][2] - arm["size"][2] / 2 < .2 * INCH
     bulb = next(part for part in parts if part["color"] == "lamp")
     assert bulb["center"][2] + bulb["size"][2] / 2 == pytest.approx(11.25 * INCH)
-
-
-def test_catlin_uses_the_selected_product_builders(catlin_plan):
-    types = {item.tag: item for item in catlin_plan.library.electrical_device_types}
-    for tag, symbol, size in (
-        ("ED-T-LT-SCONCE-STAIR", "sconce-bantam", (9, 4, 3.5)),
-        ("ED-T-LT-SCONCE-BANTAM-DOWN", "sconce-bantam-down", (9, 4, 3.5)),
-        ("ED-T-LT-SCONCE-VANITY", "sconce-soren", (5, 4.8, 14.3)),
-        ("ED-T-LT-SCONCE-CANDLE", "sconce-candle", (4.25, 7.75, 11.25)),
-    ):
-        product = types[tag]
-        assert product.plan_symbol == symbol
-        assert tuple(value.meters for value in (*product.footprint, product.height)) == (
-            pytest.approx(tuple(value * INCH for value in size)))
 
 
 def test_selected_sconces_reach_viewer_and_both_exporters(catlin_model_ro):

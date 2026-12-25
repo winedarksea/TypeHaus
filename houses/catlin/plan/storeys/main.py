@@ -291,7 +291,7 @@ NODES = [
     # The consequence to know about: an unclosed component has no recoverable winding, so
     # `resolve/orientation.py` falls back to `outward_sign = +1` for both of these walls.
     # TUBDECK_INT_2X3 is symmetric (1/2" ply both faces) precisely so that fallback
-    # is unobservable — see its note in plan/assemblies.py before making that stack
+    # is unobservable — see its note in plan/assemblies/interior_wet.py before making that stack
     # asymmetric.
     #
     # These axes are CENTRELINES of a 3 1/2" symmetric 2x3 wall, so each sits 1 3/4" inboard
@@ -348,7 +348,7 @@ NODES = [
     # face could be adopted as RM-M-LIVING's east wall, and `condensation._nearest_along_
     # each_face` would then drop W-M-E1 for the whole 36' elevation (bare brick, no retarder,
     # no insulation). Checked on the move: it is not picked up and no condensation finding
-    # moved. Re-check if the panel moves again. See the assembly's note in plan/assemblies.py.
+    # moved. Re-check if the panel moves again. See the assembly's note in plan/assemblies/envelope_masonry.py.
     #
     # ** SEVEN WALLS ON ONE AXIS, FOURTEEN NODES (2026-09-19; five and ten from 2026-09-06).
     # ** The panel was one Wall and so it resolved to a plain 4-point rectangle: a solid brick
@@ -535,7 +535,7 @@ WALLS = [
     # later node swap silently building the channel into the living room. `alignment` holds
     # the studs on x=216.000" against the assembly's new 7.02" asymmetry; without it the
     # axis slides 1/4" and W-S-C1's `stacks_on` is inside `_axis_match`'s tolerance of
-    # dropping. Both are explained in full at the assembly (plan/assemblies.py).
+    # dropping. Both are explained in full at the assembly (plan/assemblies/interior.py).
     Wall(uid="CMW112AAAA", tag="W-M-C1", start_node="N-M-S1", end_node="N-M-C1",
          layer_materials=(LayerMaterial(layer="stud", material="lsl"), LayerMaterial(layer="gwb-b", material="gwb-ar", extent=AR_LOWER_BAND),),
          assembly="INT_2X6_BRG_RC_HALF", interior_room="RM-M-BED", top=ft(9),
@@ -790,7 +790,7 @@ WALLS = [
     # The two framed sides of the box FX-M-BATH2-TUB drops into. 2x3 at 16" o.c. with
     # exterior-grade ply both faces and a mineral wool cavity — and that cavity is the one
     # in this house that must NEVER be swapped to fiberglass; the reasoning is on
-    # TUBDECK_INT_2X3 in plan/assemblies.py and is a moisture argument, not a
+    # TUBDECK_INT_2X3 in plan/assemblies/interior_wet.py and is a moisture argument, not a
     # thermal one.
     #
     # ELEVATION ARITHMETIC, which is the whole of the detail:

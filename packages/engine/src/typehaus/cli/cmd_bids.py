@@ -27,16 +27,15 @@ def _load(directory: Path, priced: bool) -> tuple[Any, Any, dict[str, Any], dict
                                                    Any]:
     """``(loaded, model, packages, crews, bom)`` — exits 1 on a load/resolve error, 2 when
     ``--priced`` is asked of a house with no prices."""
-    from typehaus.cli.prices import estimate_costs, load_prices
     from typehaus.emit.draw.house_layout import index_of
     from typehaus.emit.draw.sheets import build_sheet_index
     from typehaus.preferences import load_preferences
+    from typehaus.pricing.priced import priced_estimate
+    from typehaus.pricing.prices import load_prices
     from typehaus.takeoff.bid_package import build_bid_packages
     from typehaus.takeoff.bom import bill_of_materials
     from typehaus.takeoff.crews import crews_for
     from typehaus.takeoff.labels import LabelIndex
-    from typehaus.takeoff.product_labels import product_labels
-    from typehaus.takeoff.space_summary import estimate_areas
     from typehaus.takeoff.task_state import load_tasks
 
     loaded, model = load_model(directory)
@@ -47,8 +46,7 @@ def _load(directory: Path, priced: bool) -> tuple[Any, Any, dict[str, Any], dict
         raise typer.Exit(2)
     labels = LabelIndex.from_plan(model.plan)
     bom = bill_of_materials(model)
-    estimate = (estimate_costs(bom, prices, estimate_areas(model), product_labels(model.plan),
-                               labels) if prices is not None else None)
+    estimate = priced_estimate(bom, model, prices, labels=labels)
     sheets = build_sheet_index(model, load_preferences(directory), house_dir=directory)
     views = index_of(sheets, sheets)
     packages = build_bid_packages(model, bom, estimate=estimate, priced=priced, labels=labels,
@@ -129,7 +127,7 @@ def bids(
     columns = (*BID_COLUMNS, *(PRICE_COLUMNS if priced else ()))
 
     if all_trades:
-        from typehaus.takeoff.handoff import write_manifest
+        from typehaus.handover.handoff import write_manifest
 
         out.mkdir(parents=True, exist_ok=True)
         files: list[str] = []

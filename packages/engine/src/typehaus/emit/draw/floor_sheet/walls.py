@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from shapely.geometry import Polygon
 
-from typehaus.emit.draw._shared import is_masonry_host, polygons, to_in
+from typehaus.emit.draw._shared import is_masonry_host, to_in
 from typehaus.emit.draw.door_symbols import DOOR_OVERHEAD, door_symbol_geometry
 from typehaus.emit.draw.floor_sheet.canvas import HARD, Canvas
 from typehaus.emit.draw.floorplan import door_symbol, wall_angle
@@ -18,7 +18,7 @@ from typehaus.emit.draw.stair_symbol import PLAN_CUT_HEIGHT_M
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.geometry import opening_center, wall_frame
 from typehaus.resolve.model import ResolvedModel, ResolvedWall
-from typehaus.resolve.overlay import union_all
+from typehaus.resolve.overlay import polygons, union_all
 from typehaus.resolve.roof_intersection import deck_walls
 
 WALL_FILL = "#dedede"

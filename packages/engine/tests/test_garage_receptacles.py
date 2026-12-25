@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import pytest
+from _helpers import findings_of
 import copy
 
 from typehaus.checks import run_from_model
@@ -10,13 +11,9 @@ from typehaus.checks import run_from_model
 _CID = "code.NEC_210_52_G_garage_receptacles"
 
 
-def _findings(model):
-    return [f for f in run_from_model(model, [], only=[_CID]).findings if f.check_id == _CID]
-
-
 @pytest.mark.catlin
 def test_catlin_16ft_door_makes_two_bays_each_served(catlin_model_ro):
-    findings = _findings(catlin_model_ro)
+    findings = findings_of(catlin_model_ro, _CID)
     assert [f.result.value for f in findings] == ["pass", "pass"]
     assert {f.message.split(": ")[1] for f in findings} == {"ED-G-RC-E", "ED-G-RC-W"}
 
@@ -27,7 +24,7 @@ def test_a_bay_without_its_receptacle_fails(catlin_model_ro):
                                          if e.tag != "ED-G-RC-E"])
     model = copy.copy(catlin_model_ro)
     model.plan = plan
-    results = sorted(f.result.value for f in _findings(model))
+    results = sorted(f.result.value for f in findings_of(model, _CID))
     assert results == ["fail", "pass"]
 
 
@@ -43,4 +40,4 @@ def test_the_opener_outlet_rides_a_blank_face_gfci_off_the_garage_circuit(catlin
     gfci = [f for f in run_from_model(catlin_model_ro, [], only=["code.E3902_gfci_locations"])
             .findings if "ED-G-GDO-RC" in f.message]
     assert [f.result.value for f in gfci] == ["pass"]
-    assert not any("ED-G-GDO-GFCI" in f.message for f in _findings(catlin_model_ro))
+    assert not any("ED-G-GDO-GFCI" in f.message for f in findings_of(catlin_model_ro, _CID))

@@ -41,6 +41,7 @@ from typing import Any
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.duct_branches import duct_ends
 from typehaus.resolve.terminal_faces import TerminalFace, inlet_face, terminal_face
+from typehaus.vec import add3, direction3, dot3, length3, sub3
 
 Vec3 = tuple[float, float, float]
 
@@ -90,23 +91,6 @@ class TerminalJoint:
     problem: str | None = None
 
 
-def _dot(a, b) -> float:
-    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
-
-
-def _sub(a, b) -> Vec3:
-    return (a[0] - b[0], a[1] - b[1], a[2] - b[2])
-
-
-def _along(p, d, k: float) -> Vec3:
-    return (p[0] + d[0] * k, p[1] + d[1] * k, p[2] + d[2] * k)
-
-
-def _unit(v) -> Vec3 | None:
-    n = math.sqrt(_dot(v, v))
-    return (v[0] / n, v[1] / n, v[2] / n) if n > 1e-9 else None
-
-
 def _in(metres: float) -> str:
     return f'{metres / M_PER_IN:.1f}"'
 
@@ -119,12 +103,12 @@ def half_section(duct: Any, axis: Vec3, direction: Vec3) -> float:
     if duct.diameter_m is not None:
         return duct.diameter_m / 2.0
     w, d = duct.width_m / 2.0, duct.depth_m / 2.0
-    right = _unit((axis[1], -axis[0], 0.0))
+    right = direction3((axis[1], -axis[0], 0.0))
     if right is None:
         return min(w, d)
     up = (right[1] * axis[2] - right[2] * axis[1], right[2] * axis[0] - right[0] * axis[2],
           right[0] * axis[1] - right[1] * axis[0])
-    return abs(_dot(direction, right)) * w + abs(_dot(direction, up)) * d
+    return abs(dot3(direction, right)) * w + abs(dot3(direction, up)) * d
 
 
 def _points(duct: Any) -> list[Vec3]:
@@ -192,16 +176,16 @@ def entry_face(model: Any, obj: Any, neck: Any, toward: Vec3 | None = None
         return None
     back, n, across, up = placed
     w, h, d = neck.width.meters, neck.height.meters, neck.depth.meters
-    centre = _along(back, n, -d / 2.0)
+    centre = add3(back, n, -d / 2.0)
     if neck.entry in ("left", "right"):
         sign = -1.0 if neck.entry == "left" else 1.0
-        normal = _along((0.0, 0.0, 0.0), across, sign)
-        return TerminalFace(_along(centre, normal, w / 2.0), normal, n, up, d, h, w, "neck")
+        normal = add3((0.0, 0.0, 0.0), across, sign)
+        return TerminalFace(add3(centre, normal, w / 2.0), normal, n, up, d, h, w, "neck")
     if abs(n[2]) > 0.5:  # ceiling/floor: z is the depth; top/bottom is the back or the face
         return None
     sign = 1.0 if neck.entry == "top" else -1.0
     normal = (0.0, 0.0, sign)
-    return TerminalFace(_along(centre, normal, h / 2.0), normal, across, n, w, d, h, "neck")
+    return TerminalFace(add3(centre, normal, h / 2.0), normal, across, n, w, d, h, "neck")
 
 
 def boot_entry(joint: TerminalJoint) -> str | None:
@@ -215,7 +199,7 @@ def boot_entry(joint: TerminalJoint) -> str | None:
     face, a = joint.face, joint.axis
     if face is None or a is None:
         return ENTRY_END
-    along_w = abs(_dot(a, face.width_axis)) >= abs(_dot(a, face.height_axis))
+    along_w = abs(dot3(a, face.width_axis)) >= abs(dot3(a, face.height_axis))
     travel, other = ((face.width_m, face.height_m) if along_w
                      else (face.height_m, face.width_m))
     return ENTRY_END if travel >= other - 1e-6 else ENTRY_SIDE
@@ -226,7 +210,7 @@ def _inlet(model: Any, tag: str, duct: Any) -> TerminalJoint:
 
     pts = _points(duct)
     index = len(pts) - 1
-    axis = _unit(_sub(pts[index - 1], pts[index]))
+    axis = direction3(sub3(pts[index - 1], pts[index]))
     face = inlet_face(model, tag)
     off = math.dist(pts[index], face.centre) if face else None
     detail = (f"{duct.tag} ends on {tag}'s dimensioned inlet"
@@ -264,24 +248,24 @@ def classify(tag: str, duct: Any, face: TerminalFace | None,
 
 
 def _lateral(face: TerminalFace, p: Vec3) -> tuple[float, float]:
-    r = _sub(p, face.centre)
-    return _dot(r, face.width_axis), _dot(r, face.height_axis)
+    r = sub3(p, face.centre)
+    return dot3(r, face.width_axis), dot3(r, face.height_axis)
 
 
 def _through(tag, duct, face, pts, tol) -> TerminalJoint | None:
     for k in range(len(pts) - 1):
         a, b = pts[k], pts[k + 1]
-        da = _dot(_sub(a, face.centre), face.normal) + face.room_offset_m
-        db = _dot(_sub(b, face.centre), face.normal) + face.room_offset_m
+        da = dot3(sub3(a, face.centre), face.normal) + face.room_offset_m
+        db = dot3(sub3(b, face.centre), face.normal) + face.room_offset_m
         past = -min(da, db)
         if da * db >= 0.0 or past <= tol.plane_m:
             continue
-        hit = _along(a, _sub(b, a), da / (da - db))
+        hit = add3(a, sub3(b, a), da / (da - db))
         u, v = _lateral(face, hit)
         if abs(u) > face.width_m / 2.0 + tol.plane_m or abs(v) > face.height_m / 2.0 + tol.plane_m:
             continue  # crosses the face's plane beside it
         return TerminalJoint(
-            tag, duct.tag, THROUGH, hit, _unit(_sub(b, a)), face, None, k,
+            tag, duct.tag, THROUGH, hit, direction3(sub3(b, a)), face, None, k,
             offset_m=math.hypot(u, v),
             detail=(f"{duct.tag} passes through {tag}'s face and runs {_in(past)} on into the "
                     f"room (leg {k}, {_in(math.hypot(u, v))} off its centre)"))
@@ -291,11 +275,11 @@ def _through(tag, duct, face, pts, tol) -> TerminalJoint | None:
 def _end(tag, duct, face, pts, tol) -> TerminalJoint | None:
     best = None
     for index, point, axis in duct_ends(duct):
-        cos = _dot(axis, face.normal)
+        cos = dot3(axis, face.normal)
         if cos <= -tol.straight_cos:
             continue  # the run comes back at the face from the room side
         straight = cos >= tol.straight_cos
-        dn = _dot(_sub(point, face.centre), face.normal)
+        dn = dot3(sub3(point, face.centre), face.normal)
         near = 0.0 if straight else half_section(duct, axis, face.normal)
         gap = dn - near
         if gap > tol.boot_reach_m + tol.plane_m or gap < -face.room_offset_m - tol.plane_m:
@@ -321,8 +305,8 @@ def _end(tag, duct, face, pts, tol) -> TerminalJoint | None:
 def _cross_half(duct, axis, direction, normal) -> float:
     """The run's half section along a face axis; along the run's own axis (a 90 end
     overshooting the face) the half section toward the face."""
-    across = _sub(direction, _along((0.0, 0.0, 0.0), axis, _dot(direction, axis)))
-    if math.sqrt(_dot(across, across)) < 0.5:
+    across = sub3(direction, add3((0.0, 0.0, 0.0), axis, dot3(direction, axis)))
+    if length3(across) < 0.5:
         return half_section(duct, axis, normal)
     return half_section(duct, axis, direction)
 
@@ -333,22 +317,22 @@ def _side(tag, duct, face, pts, tol) -> TerminalJoint | None:
     for k in range(len(pts) - 1):
         a, b = pts[k], pts[k + 1]
         length = math.dist(a, b)
-        d = _unit(_sub(b, a))
-        if d is None or abs(_dot(d, n)) >= tol.straight_cos:
+        d = direction3(sub3(b, a))
+        if d is None or abs(dot3(d, n)) >= tol.straight_cos:
             continue  # a leg along the normal meets the face end-on, if at all
-        w = _sub(a, face.centre)
-        dn, wd, wn = _dot(d, n), _dot(w, d), _dot(w, n)
+        w = sub3(a, face.centre)
+        dn, wd, wn = dot3(d, n), dot3(w, d), dot3(w, n)
         den = 1.0 - dn * dn
         t = (dn * wn - wd) / den  # along the leg
         s = (wn - dn * wd) / den  # along the ray
-        mouth = (abs(_dot(d, face.width_axis)) * face.width_m
-                 + abs(_dot(d, face.height_axis)) * face.height_m) / 2.0
+        mouth = (abs(dot3(d, face.width_axis)) * face.width_m
+                 + abs(dot3(d, face.height_axis)) * face.height_m) / 2.0
         if t < mouth or t > length - mouth:
             continue
-        hit = _along(a, d, t)
-        miss = _sub(hit, _along(face.centre, n, s))
-        off = math.sqrt(_dot(miss, miss))
-        if off > (half_section(duct, d, _unit(miss)) if off > 1e-9 else 0.0) + tol.plane_m:
+        hit = add3(a, d, t)
+        miss = sub3(hit, add3(face.centre, n, s))
+        off = length3(miss)
+        if off > (half_section(duct, d, direction3(miss)) if off > 1e-9 else 0.0) + tol.plane_m:
             continue
         gap = s - half_section(duct, d, n)
         if gap < -tol.plane_m or gap > tol.boot_reach_m + tol.plane_m:
@@ -364,7 +348,7 @@ def _side(tag, duct, face, pts, tol) -> TerminalJoint | None:
 def _unreached(tag, duct, face, tol) -> TerminalJoint:
     rows = []
     for index, point, _ in duct_ends(duct):
-        dn = _dot(_sub(point, face.centre), face.normal)
+        dn = dot3(sub3(point, face.centre), face.normal)
         rows.append((math.dist(point, face.centre), index, dn, math.hypot(*_lateral(face, point))))
     span, index, dn, off = min(rows)
     return TerminalJoint(

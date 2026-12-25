@@ -6,7 +6,7 @@ from collections.abc import Sequence
 
 from shapely.geometry import MultiPoint, Polygon
 
-from typehaus.emit.draw._shared import polygons, room_faces, to_in
+from typehaus.emit.draw._shared import room_faces, to_in
 from typehaus.emit.draw.floor_sheet import features
 from typehaus.emit.draw.floor_sheet.canvas import NAME, NOTE, TAG, Canvas
 from typehaus.emit.draw.floor_sheet.labels import _grid, _largest, _stack, _stack_size
@@ -15,7 +15,7 @@ from typehaus.emit.draw.floor_sheet.wells import emit_well_lines
 from typehaus.emit.draw.lineweights import LIGHT, REFERENCE
 from typehaus.emit.draw.plan_labels import room_name
 from typehaus.resolve.model import ResolvedModel, ResolvedWall
-from typehaus.resolve.overlay import union_all
+from typehaus.resolve.overlay import polygons, union_all
 
 SCREEN = "S-WALL-CNTX"       #: the gray of work that only locates other work
 WALL_TINT = "#ececec"

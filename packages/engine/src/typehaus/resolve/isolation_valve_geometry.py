@@ -5,11 +5,12 @@ keeps each accessory a single selectable, scheduled and exported device.
 """
 
 from dataclasses import dataclass
-from math import cos, dist, sin, sqrt, tau
+from math import cos, dist, sin, tau
 
 from typehaus.model.placeable_symbols._round_hardware import round_cylinder
 from typehaus.resolve.geometry_ir import GMesh, Vec3
 from typehaus.resolve.model import ResolvedPipeRun, ResolvedSolid
+from typehaus.vec import cross3, dot3, unit3
 
 
 @dataclass(frozen=True)
@@ -45,20 +46,6 @@ _GEOMETRY_TOLERANCE = 1e-12
 _VERTICAL_ALIGNMENT_LIMIT = 0.95
 
 
-def _dot(a, b):
-    return sum(x * y for x, y in zip(a, b, strict=True))
-
-
-def _cross(a, b):
-    return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2],
-            a[0] * b[1] - a[1] * b[0])
-
-
-def _unit(vector):
-    magnitude = sqrt(_dot(vector, vector))
-    return tuple(value / magnitude for value in vector)
-
-
 def host_pipe_frame(host: ResolvedPipeRun, center: Vec3) -> tuple[Vec3, Vec3, Vec3]:
     """Nearest nonzero 3D leg; repeated XY vertices on risers remain real segments.
 
@@ -70,20 +57,20 @@ def host_pipe_frame(host: ResolvedPipeRun, center: Vec3) -> tuple[Vec3, Vec3, Ve
     candidates = []
     for start, end in zip(points, points[1:], strict=False):
         vector = tuple(b - a for a, b in zip(start, end, strict=True))
-        length_squared = _dot(vector, vector)
+        length_squared = dot3(vector, vector)
         if length_squared <= _GEOMETRY_TOLERANCE:
             continue
-        fraction = max(0.0, min(1.0, _dot(
+        fraction = max(0.0, min(1.0, dot3(
             tuple(c - a for c, a in zip(center, start, strict=True)), vector) / length_squared))
         closest = tuple(a + fraction * v for a, v in zip(start, vector, strict=True))
         candidates.append((dist(center, closest), vector))
     if not candidates:
         raise ValueError(f"{host.tag}: isolation valve requires a nonzero host pipe segment")
-    axis = _unit(min(candidates, key=lambda item: item[0])[1])
+    axis = unit3(min(candidates, key=lambda item: item[0])[1])
     reference = (0.0, -1.0, 0.0) if abs(axis[2]) > _VERTICAL_ALIGNMENT_LIMIT else (0., 0., 1.)
-    stem = _unit(tuple(r - _dot(reference, axis) * a
+    stem = unit3(tuple(r - dot3(reference, axis) * a
                        for r, a in zip(reference, axis, strict=True)))
-    return axis, _cross(stem, axis), stem
+    return axis, cross3(stem, axis), stem
 
 
 def _polygonal_prism(profile, start, end, axis):
@@ -114,7 +101,7 @@ def _polygonal_prism(profile, start, end, axis):
     positions, normals = [], []
     for triangle in triangles:
         a, b, c = [vertices[i] for i in triangle]
-        normal = _unit(_cross(tuple(y - x for x, y in zip(a, b, strict=True)),
+        normal = unit3(cross3(tuple(y - x for x, y in zip(a, b, strict=True)),
                               tuple(y - x for x, y in zip(a, c, strict=True))))
         positions.extend((a, b, c))
         normals.extend((normal,) * 3)

@@ -6,7 +6,6 @@ import math
 
 from shapely.geometry import LineString, Polygon
 
-from typehaus.emit.draw._shared import polygons
 from typehaus.emit.draw.floor_sheet.canvas import NOTE, Canvas
 from typehaus.emit.draw.lineweights import CUT, LIGHT, PROFILE, REFERENCE
 from typehaus.emit.draw.siteplan_beds import pocket_points
@@ -24,7 +23,7 @@ from typehaus.resolve.building_enclosures import foundation_enclosures
 from typehaus.resolve.landscape import espalier_ring
 from typehaus.resolve.lot_falls import paving_falls, spot_falls
 from typehaus.resolve.model import ResolvedModel
-from typehaus.resolve.overlay import difference, union_all
+from typehaus.resolve.overlay import difference, polygons, union_all
 
 LOT, SETBACK, BUILDING, PAVING = "C-PROP", "C-PROP-SETB", "A-SITE-ROOF", "A-SLAB"
 ROOF_EDGE = "A-ANNO-SYMB"

@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.geometry_ir import GMesh, Vec3, signed_volume
 from typehaus.resolve.sweep import leg_frame
+from typehaus.vec import add3
 
 _FACETS = 16
 
@@ -44,19 +45,6 @@ def parse_section(text: str | None) -> Section | None:
         return None
 
 
-def _add(a: Vec3, b: Vec3, k: float = 1.0) -> Vec3:
-    return (a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k)
-
-
-def _dot(a: Vec3, b: Vec3) -> float:
-    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
-
-
-def _unit(v: Vec3) -> Vec3 | None:
-    n = math.sqrt(v[0] ** 2 + v[1] ** 2 + v[2] ** 2)
-    return None if n < 1e-9 else (v[0] / n, v[1] / n, v[2] / n)
-
-
 def _ring(section: Section, centre: Vec3, right: Vec3, up: Vec3, count: int) -> list[Vec3]:
     """The section's outline at ``centre``: ``count`` 4 (rectangle) or ``_FACETS`` points."""
     hw, hd = section.width / 2.0, section.depth / 2.0
@@ -72,7 +60,7 @@ def _ring(section: Section, centre: Vec3, right: Vec3, up: Vec3, count: int) -> 
             t = min(hw / abs(c) if abs(c) > 1e-9 else math.inf,
                     hd / abs(s) if abs(s) > 1e-9 else math.inf)
             pts.append((t * c, t * s))
-    return [_add(_add(centre, right, u), up, v) for u, v in pts]
+    return [add3(add3(centre, right, u), up, v) for u, v in pts]
 
 
 def prism(a: list[Vec3], b: list[Vec3]) -> GMesh:
@@ -96,7 +84,7 @@ def loft(origin: Vec3, axis: Vec3, start: Section, end: Section, length: float,
     an eccentric fitting: each ring on its own run's centreline)."""
     right, up = leg_frame(axis)
     count = 4 if not start.is_round and not end.is_round else _FACETS
-    far = far if far is not None else _add(origin, axis, length)
+    far = far if far is not None else add3(origin, axis, length)
     return prism(_ring(start, origin, right, up, count), _ring(end, far, right, up, count))
 
 
@@ -104,7 +92,7 @@ def _box(centre: Vec3, axes: tuple[Vec3, Vec3, Vec3], dims: tuple[float, float, 
     def corner(sx: float, sy: float, sz: float) -> Vec3:
         p = centre
         for sign, axis, dim in zip((sx, sy, sz), axes, dims, strict=True):
-            p = _add(p, axis, sign * dim / 2.0)
+            p = add3(p, axis, sign * dim / 2.0)
         return p
 
     return prism([corner(-1, -1, -1), corner(1, -1, -1), corner(1, 1, -1), corner(-1, 1, -1)],

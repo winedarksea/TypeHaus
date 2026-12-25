@@ -13,12 +13,12 @@ from typehaus.routing.corridor_lanes import lane_corridors
 from typehaus.routing.corridors import (
     Corridor,
     chase_corridors,
-    crossing_window,
     floor_corridors,
     soffit_corridors,
     wall_corridors,
 )
 from typehaus.routing.cost import RouteCost
+from typehaus.routing.grid import GRID_M
 from typehaus.routing.members import Penetrations
 from typehaus.routing.rails import floor_rails
 
@@ -41,7 +41,7 @@ DEFAULT_MARGIN_FT = 8.0
 #: The grid the memos round onto: a sixteenth of an inch, which is what every coordinate in
 #: this repo is authored on. Finer would memoise float noise; coarser would answer a
 #: different question from the one asked.
-_GRID_M = 0.0015875
+_GRID_M = GRID_M
 
 
 class RoutingSpaceTooLarge(RuntimeError):
@@ -65,14 +65,13 @@ class RoutingSpace:
     corridors: list[Corridor]
     bbox: tuple[float, float, float, float]
     storeys: tuple[str, ...]
-    #: Per-floor z windows for a run CROSSING that floor's members — see
-    #: ``corridors.crossing_window``. Keyed by floor tag.
-    crossings: dict[str, tuple[float, float]] = field(default_factory=dict)
     #: ``--level``'s band: the z range of one storey, or None for the whole model.
-    #: ``candidate_lines`` drops every level outside it, which is what makes the option
+    #: ``candidate_levels`` drops every level outside it, which is what makes the option
     #: *do* something — it used to validate the storey name and then change nothing, so a
     #: route asked to stay on one floor happily rode a bay on another.
     z_band: tuple[float, float] | None = None
+    #: ``run`` tags that block a terminal bay (``terminal_block``); the CLI's ducts.
+    blocking_runs: frozenset[str] = frozenset()
     #: Plan indices over ``hard`` and ``soft``, built lazily on first query. A lattice asks
     #: "what is here" once per node and twice per edge, so a linear scan over a hundred
     #: prisms is the whole cost of building a graph. Measured on the catlin suite-bath
@@ -318,12 +317,12 @@ class RoutingSpace:
                 # Bucket by the stations a query within `tolerance` could name, so a lookup
                 # is one dict hit rather than a scan. The buckets are 1/16" wide, the same
                 # grid every coordinate in this repo is authored on.
-                low = int((corridor.station - tolerance) / 0.0015875)
-                high = int((corridor.station + tolerance) / 0.0015875)
+                low = int((corridor.station - tolerance) / GRID_M)
+                high = int((corridor.station + tolerance) / GRID_M)
                 for key in range(low, high + 1):
                     index.setdefault((corridor.axis, key), []).append(corridor)
             self._corridor_index = index
-        bucket = self._corridor_index.get((axis, int(station / 0.0015875)), ())
+        bucket = self._corridor_index.get((axis, int(station / GRID_M)), ())
 
         best: Corridor | None = None
         for corridor in bucket:
@@ -402,17 +401,11 @@ def build_space(model: ResolvedModel, *, radius_m: float,
             f"[mep.routing] max_candidate_lines={cap}. Narrow --margin, split the problem, "
             "or raise the key having looked at why")
 
-    crossings = {}
-    for floor in model.floors:
-        band = crossing_window(model, floor)
-        if band is not None:
-            crossings[floor.tag] = band
-
     storeys = tuple(sorted({s.tag for s in model.plan.storeys}))
     return RoutingSpace(radius_m=radius_m, clearance_m=clearance_m,
                         cost=cost, hard=hard, soft=soft,
                         corridors=corridors, bbox=(minx, miny, maxx, maxy),
-                        storeys=storeys, crossings=crossings, z_band=z_band,
+                        storeys=storeys, z_band=z_band,
                         rails=floor_rails(model, (minx, miny, maxx, maxy)),
                         cavity_radius_m=cavity_radius_m, z_radius_m=z_radius_m,
                         members=Penetrations(model, (minx, miny, maxx, maxy), radius_m,

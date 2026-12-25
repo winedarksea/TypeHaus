@@ -27,7 +27,6 @@ from __future__ import annotations
 import dataclasses
 
 import pytest
-from _helpers import CATLIN
 
 from typehaus.engineering.item import Status
 
@@ -42,29 +41,6 @@ from typehaus.engineering.item import Status
 _COL_CAGE = '(4) #5 vertical, #3 ties @ 10" o.c.'
 _FCOL_CAGE = ('(4) #5 vertical, #3 ties @ 10" o.c., 2" cover, '
               'galvanized (ASTM A767 after fabrication, or A1094)')
-# The corner columns' two cage lines in the PILLARS loop, at its 28-space indent. Since
-# PT-SG-COL retired (2026-09-22) the four corners are the only court columns left, so the
-# strip tests break all four at once and take a north-entry pier as the control.
-_COL_CAGE_SOURCE = ("                            vertical_reinforcement=SPEC.corner_column_cage,\n"
-                    "                            reinforcement=_MOMENT_COLUMN_CAGE,\n")
-_UNREADABLE_CAGE_SOURCE = (" " * 28) + "vertical_reinforcement='rebar per engineer',\n"
-# The SPEC field the four 12" corner columns share. Mutating it moves all four at once, which is
-# what `test_an_under_minimum_cage_is_over_not_ok` wants.
-_SPEC_CAGE_SOURCE = "corner_column_cage: str = ('(4) #5 vertical, #3 ties @ 10\" o.c., 2\" cover, '"
-_SPEC_SHORT_CAGE_SOURCE = "corner_column_cage: str = ('(3) #4 vertical, #3 ties @ 10\" o.c., 2\" cover, '"
-
-# ** SINCE 2026-09-03 A CAGE IS AUTHORED TWICE AND THE STRUCT GOVERNS. **
-# `deck_post.cage_for` reads the structured `ReinforcementSpec` where one exists and does not
-# call `parse_cage` at all — so mutating only the free-text string above is now INERT, and
-# the three "break it on purpose" tests below would have passed while testing nothing. Each
-# mutation therefore has to move both spellings. That is the same fact
-# `integrity.reinforcement_spec_agrees` polices in the house: two spellings, one steel.
-# The galvanized twin struct went on 2026-09-12: the coating lives on `EXPOSED_MIX` and
-# `_pour_coating` reads it, so ONE `ReinforcementSpec` now feeds all six court columns and
-# carries no per-bar coating. Mutating its vertical BarSpec therefore moves all six at once.
-_STRUCT_BAR_SOURCE = 'BarSpec(role="vertical", bar=5, count=4),'
-_STRUCT_SHORT_BAR_SOURCE = 'BarSpec(role="vertical", bar=4, count=3),'
-
 # §2 and §4 of `notes/breezeway_piers.md`. All four piers are identical — same height,
 # section, tributary and cage — so one row covers them.
 _BW_CAGE = '(4) #5 vertical, #3 ties @ 10" o.c.'
@@ -279,28 +255,6 @@ _CORNER_ORACLE = {
 _CLASS_B_LAP_IN = 16.55
 
 _PRESUMPTIVE_ALLOWABLE_PSF = 2000.0
-
-
-def _mutated(tmp_path, replacements):
-    """A copy of catlin with `params/sunken_garden.py` edited — the same free-pass harness
-    `test_retaining_court.py` uses, and for the same reason: a limit state nobody can break
-    on purpose is not being tested."""
-
-    from _helpers import copy_house
-
-    from typehaus.source import load_plan
-
-    catlin = CATLIN
-    house = copy_house(catlin, tmp_path / "house")
-    source = house / "params" / "sunken_garden.py"
-    text = source.read_text()
-    for old, replacement in replacements:
-        assert old in text, old
-        text = text.replace(old, replacement)
-    source.write_text(text)
-    result = load_plan(house)
-    assert result.plan is not None, [f.message for f in result.findings]
-    return result.plan
 
 
 @pytest.fixture(scope="module")
@@ -578,70 +532,57 @@ def test_slenderness_is_carried_and_the_minimum_eccentricity_is_covered(tag,
     assert expected in slender
 
 
-@pytest.mark.slow
-def test_a_column_with_no_cage_is_incomplete_and_names_the_field(tmp_path) -> None:
-    """**The free pass this whole field exists to refuse.**
+def _recaged(columns, **fields):
+    """``deck_post`` on the retired 12" column with its cage fields replaced."""
+    from typehaus.engineering.deck_post import _one
 
-    Strip the reinforcement and the record must go back to INCOMPLETE naming
-    `Post.vertical_reinforcement` — never to an OK earned by the section alone, which is at
-    d/c 0.04 and would sail through anything that graded only strength.
-    """
-    from typehaus.engineering import EngineeringContext, EngineeringResults
-    from typehaus.resolve import resolve
-
-    plan = _mutated(tmp_path, [(_COL_CAGE_SOURCE, "")])
-    model, _ = resolve(plan)
-    results = EngineeringResults(EngineeringContext(plan=plan, model=model, soil_class="GM"))
-
-    for tag in _CORNER_PIERS:
-        record = results[f"deck_post/{tag}"]
-        assert record.status is Status.INCOMPLETE, record.summary
-        assert any("vertical_reinforcement" in m for m in record.missing), record.missing
-        assert any("14.1.5" in m for m in record.missing), record.missing
-    # The north-entry piers left the kind (decision 16); none of them breaks with the field.
-    assert "deck_post/PT-BW-W" not in set(results)
+    return _one(dataclasses.replace(columns["PT-SG-COL"], **fields))
 
 
-@pytest.mark.slow
-def test_a_cage_that_does_not_parse_reads_as_no_steel(tmp_path) -> None:
-    """Same contract as `retaining_basis.parse_reinforcement`: unreadable is NOT a pass."""
-    from typehaus.engineering import EngineeringContext, EngineeringResults
-    from typehaus.resolve import resolve
+def _short_cage(bar: int = 3):
+    from typehaus.model import inch
+    from typehaus.model.rebar import BarSpec, ReinforcementSpec
 
-    plan = _mutated(tmp_path, [(_COL_CAGE_SOURCE, _UNREADABLE_CAGE_SOURCE)])
-    model, _ = resolve(plan)
-    results = EngineeringResults(EngineeringContext(plan=plan, model=model, soil_class="GM"))
-    for tag in _CORNER_PIERS:
-        assert results[f"deck_post/{tag}"].status is Status.INCOMPLETE, tag
+    return ReinforcementSpec(bars=(BarSpec(role="vertical", bar=bar, count=3),
+                                   BarSpec(role="ties", bar=3, spacing=inch(10.0))),
+                             cover=inch(2.0), lap_class="B")
 
 
-@pytest.mark.slow
-def test_an_under_minimum_cage_is_over_not_ok(tmp_path) -> None:
-    """(3) #4 in a 12" column: 0.60 in2 against a 1.131 in2 floor — under on BOTH counts.
+@pytest.mark.parametrize("string", [None, "rebar per engineer"], ids=["absent", "unreadable"])
+def test_a_column_with_no_readable_cage_is_incomplete_and_names_the_field(
+        string, retired_columns) -> None:
+    """**The free pass this whole field exists to refuse**: the section alone is at d/c 0.04
+    and would sail through anything that graded only strength. Unreadable is not a pass."""
+    record = _recaged(retired_columns, reinforcement=None, vertical_reinforcement=string)
+    assert record.status is Status.INCOMPLETE, record.summary
+    assert any("vertical_reinforcement" in m for m in record.missing), record.missing
+    assert any("14.1.5" in m for m in record.missing), record.missing
 
-    It is short of §10.6.1.1's 1% floor and short of §10.7.3.1(b)'s four bars within
-    circular ties, which is the pair of limits a "save some steel" edit trips together. The
-    §4c trap it replaces was 6-#6 in the retired 20" round: 2.64 in2 against 3.142, a cage
-    that looks perfectly sensible and is 16% short of legal.
-    """
-    from typehaus.engineering import EngineeringContext, EngineeringResults
-    from typehaus.resolve import resolve
 
-    plan = _mutated(tmp_path, [(_SPEC_CAGE_SOURCE, _SPEC_SHORT_CAGE_SOURCE),
-                               (_STRUCT_BAR_SOURCE, _STRUCT_SHORT_BAR_SOURCE)])
-    model, _ = resolve(plan)
-    results = EngineeringResults(EngineeringContext(plan=plan, model=model, soil_class="GM"))
-
-    record = results["deck_post/PT-SG-BF1"]
+def test_an_under_minimum_cage_is_over_not_ok(retired_columns) -> None:
+    """(3) #3 in a 12" column: 0.33 in2 is under even §10.3.1.2's half-area floor (0.565 in2)
+    and short of §10.7.3.1(b)'s four bars within circular ties. The structured spec governs:
+    the legal free-text string beside it does not rescue the column."""
+    assert _recaged(retired_columns).status is Status.OK
+    record = _recaged(retired_columns, reinforcement=_short_cage())
     assert record.status is Status.OVER, record.summary
     steel = next(s for s in record.limit_states if s.name == "longitudinal steel")
-    assert not steel.ok
-    assert steel.capacity == pytest.approx(0.60, abs=0.005)
-    count = next(s for s in record.limit_states if s.name == "bar count")
-    assert not count.ok
-    # And it takes all four corner columns with it — one SPEC field feeds them.
-    for tag in _CORNER_PIERS:
-        assert results[f"deck_post/{tag}"].status is Status.OVER
+    assert not steel.ok and steel.capacity == pytest.approx(0.33, abs=0.005)
+    assert not next(s for s in record.limit_states if s.name == "bar count").ok
+
+
+def test_a_moment_column_cage_under_the_full_one_percent_is_over(piers) -> None:
+    """(3) #4 = 0.60 in2 clears §10.3.1.2's half-area floor (0.565) and not the 1% floor
+    (1.131): a column whose strength rows run past a quarter may not claim the half."""
+    from typehaus.engineering.deck_post import _one
+
+    column = piers["PT-SG-BF1"]
+    assert column.lateral_system
+    record = _one(dataclasses.replace(column, reinforcement=_short_cage(4)))
+    assert record.status is Status.OVER, record.summary
+    steel = next(s for s in record.limit_states if s.name == "longitudinal steel")
+    assert not steel.ok and steel.capacity == pytest.approx(0.60, abs=0.005)
+    assert steel.demand == pytest.approx(1.131, abs=0.001)
 
 
 @pytest.mark.parametrize("spec,expected", [

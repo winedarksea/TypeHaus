@@ -290,7 +290,7 @@ export interface EngineEstimateRow {
   cost_fmt: string;
   // "material" | "labour" | "installed" — how the authored unit price is meant. An
   // `installed` price with no declared split lands wholly in `merged`, and a merged number
-  // is never divided (→ takeoff/cost_model.py).
+  // is never divided (→ pricing/cost_model.py).
   basis?: string;
   material?: EnginePriceRange;
   labour?: EnginePriceRange;
@@ -394,7 +394,7 @@ export interface EngineCostsJoin {
 export interface EngineCosts {
   prices_loaded: boolean;
   estimate: EngineEstimate | null;
-  // How each estimate section maps onto BOM rows — authored once in cli/prices.py
+  // How each estimate section maps onto BOM rows — authored once in pricing/prices.py
   // ESTIMATE_PLANS, so the client never re-guesses the (section, key) join.
   join: Record<string, EngineCostsJoin>;
   entries: Record<string, Record<string, EngineCostEntry>>;

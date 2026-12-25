@@ -202,6 +202,43 @@ def assert_wire_mesh(wire, positions, triangles) -> None:
 
 
 
+@functools.cache
+def catlin_engineering_load():
+    """``load_engineering(catlin)``, once per worker. Read-only: replace, never edit."""
+    from typehaus.cli.engineering_load import load_engineering
+
+    return load_engineering(CATLIN)
+
+
+def findings_of(model, check_id: str) -> list:
+    """One registered check's own findings on a resolved model."""
+    from typehaus.checks import run_from_model
+
+    report = run_from_model(model, [], only=check_id)
+    return [f for f in report.findings if f.check_id == check_id]
+
+
+def ifc_members(f, system) -> list:
+    """The elements grouped into one ``IfcDistributionSystem``."""
+    return [member for rel in f.by_type("IfcRelAssignsToGroup")
+            if rel.RelatingGroup == system
+            for member in rel.RelatedObjects]
+
+
+def assert_closed_parts(parts) -> None:
+    """Every meshed part is a closed solid with outward normals."""
+    import trimesh
+
+    for part in parts:
+        if "mesh" not in part:
+            continue
+        mesh = trimesh.Trimesh(vertices=part["mesh"]["positions"],
+                               faces=part["mesh"]["triangles"])
+        assert mesh.is_watertight
+        assert mesh.is_winding_consistent
+        assert mesh.volume > 0
+
+
 def fail_identities(report) -> set[tuple[str, tuple[str, ...]]]:
     """``(check_id, sorted subjects)`` of every FAIL, the key for "no new FAILs"."""
     from typehaus.findings import Result
@@ -247,7 +284,7 @@ def one_finding(plan, check_id: str):
 def work_item(trade, storey="building", rows=(("concrete", "footing"),),
               tags=("FT-B-E2",), depends_on=()):
     """A takeoff ``WorkItem`` with no estimate, for schedule tests."""
-    from typehaus.takeoff.cost_model import ZERO
+    from typehaus.pricing.cost_model import ZERO
     from typehaus.takeoff.tasks import WorkItem
 
     return WorkItem(id=f"id/{trade}/{storey}", slug=f"task/{trade}/{storey}", trade=trade,

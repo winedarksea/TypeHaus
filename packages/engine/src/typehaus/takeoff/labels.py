@@ -17,6 +17,7 @@ from fractions import Fraction
 from typing import Any
 
 from typehaus.model.layer_functions import by_value
+from typehaus.takeoff.placeable_catalogs import PLACEABLE_CATALOGS
 from typehaus.takeoff.solid_sections import SOLID_SECTIONS
 
 #: What each estimate section is, for a heading or a bid group.
@@ -49,7 +50,7 @@ SECTION_LABELS: dict[str, str] = {
     "edge_trim": "Edge trim and flashing", "roofing": "Shingle roofing accessories",
     "member_protection": "Member protection tape",
     "cladding_trim": "Cladding and roof-edge trim",
-    "wall_penetrations": "Metal-wall penetrations and mounts",
+    "wall_penetrations": "Exterior wall penetrations and mounts",
     "column_trim": "Column reveal bead and bed",
     "bug_screens": "Rainscreen insect screens",
     "fireblock_sealant": "Firestop sealant",
@@ -268,9 +269,7 @@ class LabelIndex:
     def from_plan(cls, plan: Any) -> LabelIndex:
         library = plan.library
         types: dict[str, str] = {}
-        for name in ("furniture_types", "fixture_types", "appliance_types", "equipment_types",
-                     "register_types", "electrical_device_types", "door_types", "window_types",
-                     "railing_types"):
+        for name in (*PLACEABLE_CATALOGS, "door_types", "window_types", "railing_types"):
             for item in getattr(library, name, ()) or ():
                 label = getattr(item, "name", None)
                 if label:
@@ -362,7 +361,8 @@ def _label(section: str, bare: str, row: Mapping[str, Any], labels: LabelIndex) 
     if section == "equipment_hangers":
         return f"Equipment trapeze {g('item')}"
     if section == "wall_penetrations":
-        return f"Metal-wall {g('item')}"
+        # A device's block stands on lap siding as well as on metal.
+        return "Mounting block" if g("item") == "block" else f"Metal-wall {g('item')}"
     if section == "stair_kits":
         return f"{_fraction_in(g('diameter_in'))} spiral stair kit, {g('treads')} treads"
     if section == "column_trim":

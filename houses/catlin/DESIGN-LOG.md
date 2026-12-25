@@ -4007,7 +4007,7 @@ replace the lumber forms and the bedding tile, and serve as the sub-slab radon c
     elevations) — is the fix, and it survives the rewrite as a general engine capability
     (see keep8.md).
   - **Bound it.** `structural.subfloor_oversail` grades an authored sheet against
-    `[framing] bearing_plan_tolerance_in` (8"), because past that the uplift pass finds
+    `UpliftTieRules.bearing_plan_tolerance_in` (8"), because past that the uplift pass finds
     neither a derived tie nor a hanger and FAILs every member under the deck, reported
     nowhere near the deck. The old breezeway's worst edge was 3 5/8".
   - **The take-off had to move with it.** `sheet_goods_takeoff` computed area from the
@@ -12945,7 +12945,7 @@ As it stood before the guide was cut to live rules. History, not instruction.
   of `[concrete]`.
   - **`FloorSystem.subfloor_outline`** is an authored sheet polygon that can replace a floor
     system's derived joist-field corners (for a plank that oversails its rim). Bound it
-    against `[framing] bearing_plan_tolerance_in` (8") with `structural.subfloor_oversail` —
+    against `UpliftTieRules.bearing_plan_tolerance_in` (8") with `structural.subfloor_oversail` —
     past that the uplift pass FAILs members under the deck, reported nowhere near it.
     `sheet_goods_takeoff` reads `deck_outline` for sheet area; `ceiling_below` keeps the
     framed extent. (→ DESIGN-LOG.md, "Decks and the garage")

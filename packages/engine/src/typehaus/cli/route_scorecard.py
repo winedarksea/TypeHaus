@@ -48,7 +48,7 @@ TOLERANCE: dict[str, tuple[float, float]] = {  # metric -> (factor, absolute)
 HIGHER_IS_BETTER = frozenset({"proposals", "cleanouts_placed", "rack_shared", "relaid"})
 
 
-#: ``run_scorecard``'s per-card state, set before the fork so workers inherit it copy-on-write.
+#: ``run_scorecard``'s per-card state; a spawned worker is sent it once (:func:`_adopt`).
 _CARD: dict[str, Any] = {}
 
 #: Rows start longest first (a pool's tail is its slowest row): whole-network searches, then
@@ -61,7 +61,7 @@ def run_scorecard(directory: Path, model: ResolvedModel, cost: RouteCost,
                   jobs: int | None = None) -> dict[str, Any]:
     """Search, measure and grade every target; ``{"targets": {...}, "totals": {...}}``.
 
-    Rows are independent, so each runs search and evaluation in a forked worker (``jobs``, else
+    Rows are independent, so each runs search and evaluation in a spawned worker (``jobs``, else
     ``$HAUS_SCORECARD_JOBS``, else half the cores up to 4; 1 runs in-process). Metrics are the
     same either way; ``search_s`` is a wall clock and reads a little higher under load."""
     import multiprocessing
@@ -77,10 +77,12 @@ def run_scorecard(directory: Path, model: ResolvedModel, cost: RouteCost,
                  targets={t.name: t for t in targets})
     order = sorted(targets, key=lambda t: _WEIGHT.get(t.mode, 2))
     try:
-        if jobs == 1 or len(targets) == 1 or not hasattr(os, "fork"):
+        if jobs == 1 or len(targets) == 1:
             rows = [_row(t.name) for t in order]
         else:
-            with multiprocessing.get_context("fork").Pool(min(jobs, len(targets))) as pool:
+            # spawn, not fork: a forked child of a threaded process can deadlock on macOS.
+            with multiprocessing.get_context("spawn").Pool(
+                    min(jobs, len(targets)), initializer=_adopt, initargs=(_CARD,)) as pool:
                 rows = list(pool.imap_unordered(_row, [t.name for t in order]))
     finally:
         _CARD.clear()
@@ -96,6 +98,10 @@ def run_scorecard(directory: Path, model: ResolvedModel, cost: RouteCost,
             else:
                 totals[key] = round(totals.get(key, 0) + value, 3)
     return {"targets": out, "totals": totals}
+
+
+def _adopt(card: dict[str, Any]) -> None:
+    _CARD.update(card)
 
 
 def _row(name: str) -> tuple[str, dict[str, Any]]:

@@ -366,7 +366,7 @@ and a supply end on a shower-assembly inlet leaves on a straight stub along the 
   PR-A-HW-STUBATH); the authored tub lane stands.
 - The scorecard records `eval_refused` and `eval_coverage_gaps` per row; a row with proposals
   whose evaluation refused is always a regression, never 0 FAIL.
-- A full scorecard run takes about 7 minutes: rows run in forked workers (`HAUS_SCORECARD_JOBS`,
+- A full scorecard run takes about 7 minutes: rows run in spawned workers (`HAUS_SCORECARD_JOBS`,
   default min(4, cores/2)) and the longest row (`tree:main`, minutes now its 2" group lays) sets the floor.
 
 ## Lattice caps

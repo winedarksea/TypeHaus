@@ -13,7 +13,7 @@ catlin's, and each states its basis the way ``max_run_developed_over_straight`` 
 from __future__ import annotations
 
 from collections.abc import Sequence
-from dataclasses import dataclass, field, replace
+from dataclasses import dataclass, field, fields, replace
 from typing import Any
 
 #: Occupancy-keyed penalty for a foot of run in a room's open air, in inches of equivalent
@@ -107,12 +107,23 @@ class RouteCost:
     max_candidate_lines: int = MAX_CANDIDATE_LINES
     max_lattice_nodes: int = MAX_LATTICE_NODES
     max_search_seconds: float | None = None
+    #: A shop-made duct elbow on top of a stock one's price: a fabricated fitting is a last
+    #: resort (``routing/duct_search``).
+    fabricated_elbow_in: float = 48.0
+    #: A bored joist or stud's price multiplier for a duct: it should cross a floor only
+    #: through an open web. A plate cut is a riser and stays at its price.
+    duct_bore_factor: float = 4.0
+    #: Per in/ft of condensate grade below 1/4"/ft: 768 = 48" per 1/16"/ft, two bends, so a
+    #: shallower grade must save over 4 ft of run or two fittings per step to win.
+    condensate_shallow_in: float = 768.0
     #: The house's ``interior_setpoint_f``: not a price, but what decides which side of an
     #: exterior bay is the cold one.
     indoor_f: float = 70.0
     #: ``[mep.routing]`` keys this version no longer reads, with what replaced each — read
     #: so a house that pins one is TOLD, never silently ignored.
     superseded: tuple[tuple[str, str], ...] = ()
+    #: ``[mep.routing]`` keys that are no weight this version reads: a typo, usually.
+    unknown: tuple[str, ...] = ()
     #: Room penalties by occupancy value, per foot. Defaults to :data:`_ROOM_PENALTY_PER_FT`.
     room_per_ft: dict[str, float] = field(
         default_factory=lambda: dict(_ROOM_PENALTY_PER_FT))
@@ -209,9 +220,14 @@ class RouteCost:
             f'warm, +{self.exterior_cold_edge_in:.0f}" a cold edge; cleanout '
             f'{self.cleanout_in:.0f}" (+{self.cleanout_concealed_in:.0f}" concealed, '
             f'+{self.cleanout_floor_finished_in:.0f}" in a finished floor)',
+            f'  duct: shop-made elbow +{self.fabricated_elbow_in:.0f}", bores x'
+            f"{self.duct_bore_factor:g}; condensate below grade "
+            f'{self.condensate_shallow_in:.0f}" per in/ft',
         ]
         for key, why in self.superseded:
             lines.append(f"  [mep.routing] {key} is SUPERSEDED and ignored: {why}")
+        for key in self.unknown:
+            lines.append(f"  [mep.routing] {key} is not a weight and is IGNORED")
         overrides = {k: v for k, v in sorted(self.room_per_ft.items())
                      if abs(v - _ROOM_PENALTY_PER_FT.get(k, -1.0)) > 1e-9}
         if overrides:
@@ -255,24 +271,18 @@ _SUPERSEDED = {
                              "travel only",
 }
 
-_FLOAT_KEYS = (
-    "bend_in", "riser_per_ft", "corridor_discount_per_ft", "rack_discount_per_ft",
-    "rack_spacing_in",
-    "dwv_sweep_in", "pex_bend_in", "bore_stud_in", "plate_cut_in", "bore_joist_in",
-    "bore_engineered_in", "bore_unpublished_in", "exterior_wall_per_ft",
-    "exterior_warm_per_ft", "exterior_cold_edge_in",
-    "cleanout_concealed_in", "cleanout_in", "cleanout_floor_finished_in",
-    "solvent_weld_tool_in", "propress_tool_in",
-    "pex_expansion_tool_in", "offset_jog_max_in",
-)
+_FLOAT_KEYS = tuple(f.name for f in fields(RouteCost)
+                    if isinstance(f.default, float) and f.name != "indoor_f")
+_INT_KEYS = ("max_candidate_lines", "max_lattice_nodes")
+#: Keys of the same table that another reader takes (``resolve/duct_sizing``).
+_READ_ELSEWHERE = ("duct_friction_in_wg_per_100ft",)
 
 
 def cost_from_preferences(table: dict[str, Any], indoor_f: float = 70.0) -> RouteCost:
     """Build a :class:`RouteCost` from ``preferences.toml``'s ``[mep.routing]`` table.
 
     Unknown keys are ignored rather than raising: a house that pins a weight this version
-    does not have should still route, and ``haus route --explain`` prints the weights it
-    actually used, which is where a typo shows up.
+    does not have should still route. ``haus route --explain`` names each one.
     """
     rooms = dict(_ROOM_PENALTY_PER_FT)
     rooms.update({str(k): float(v)
@@ -281,6 +291,7 @@ def cost_from_preferences(table: dict[str, Any], indoor_f: float = 70.0) -> Rout
     values = {key: float(table.get(key, getattr(defaults, key))) for key in _FLOAT_KEYS}
     superseded = tuple((key, why) for key, why in _SUPERSEDED.items() if key in table)
     caps = {key: int(table.get(key, getattr(defaults, key)))
-            for key in ("max_candidate_lines", "max_lattice_nodes")}
+            for key in _INT_KEYS}
+    known = {*_FLOAT_KEYS, *_INT_KEYS, *_READ_ELSEWHERE, *_SUPERSEDED, "room_per_ft"}
     return RouteCost(room_per_ft=rooms, superseded=superseded, indoor_f=indoor_f,
-                     **values, **caps)
+                     unknown=tuple(sorted(set(table) - known)), **values, **caps)

@@ -35,6 +35,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from typehaus.takeoff.toml_text import read_strings
+
 try:  # tomllib is stdlib on 3.11+; the engine still supports 3.9
     import tomllib
 except ModuleNotFoundError:  # pragma: no cover - exercised on <3.11 only
@@ -250,12 +252,6 @@ class InspectionsState:
                 if spec_of(key) == spec_id}
 
 
-def _strings(raw: Any, where: str, name: str) -> tuple[str, ...]:
-    if isinstance(raw, str) or not isinstance(raw, (list, tuple)):
-        raise ValueError(f"{where}: {name!r} must be an array of strings")
-    return tuple(str(item) for item in raw)
-
-
 def _attempts(raw: Any, where: str) -> tuple[Attempt, ...]:
     if not isinstance(raw, (list, tuple)):
         raise ValueError(f"{where}: 'attempts' must be an array of tables — one per visit "
@@ -280,9 +276,9 @@ def _attempts(raw: Any, where: str) -> tuple[Attempt, ...]:
         out.append(Attempt(
             date=str(item["date"]), result=result,
             inspector=str(item["inspector"]) if item.get("inspector") else None,
-            corrections=(_strings(item["corrections"], at, "corrections")
+            corrections=(read_strings(item["corrections"], at, "corrections")
                          if item.get("corrections") else ()),
-            approved=(_strings(item["approved"], at, "approved")
+            approved=(read_strings(item["approved"], at, "approved")
                       if item.get("approved") else ()),
             note=str(item["note"]) if item.get("note") else None))
     return tuple(out)
@@ -320,7 +316,7 @@ def _entry(key: str, raw: Any, path: Path) -> InspectionEntry:
     for name in ("requested", "scheduled", "inspector", "note"):
         values[name] = str(raw[name]) if raw.get(name) else None
     for name in _ENTRY_LISTS:
-        values[name] = _strings(raw[name], where, name) if raw.get(name) else ()
+        values[name] = read_strings(raw[name], where, name) if raw.get(name) else ()
     values["attempts"] = _attempts(raw["attempts"], where) if raw.get("attempts") else ()
     values["waived"] = _waiver(raw["waived"], where) if raw.get("waived") is not None else None
     return InspectionEntry(**values)
@@ -374,12 +370,12 @@ def _extra(raw: Any, path: Path, index: int) -> ExtraInspection:
     return ExtraInspection(
         id=str(raw["id"]), label=str(raw["label"]),
         authority=str(raw.get("authority", "building")),
-        after=_strings(raw["after"], where, "after") if raw.get("after") else (),
-        gates=_strings(raw["gates"], where, "gates") if raw.get("gates") else (),
-        check_ids=(_strings(raw["check_ids"], where, "check_ids")
+        after=read_strings(raw["after"], where, "after") if raw.get("after") else (),
+        gates=read_strings(raw["gates"], where, "gates") if raw.get("gates") else (),
+        check_ids=(read_strings(raw["check_ids"], where, "check_ids")
                    if raw.get("check_ids") else ()),
-        on_site=_strings(raw["on_site"], where, "on_site") if raw.get("on_site") else (),
-        code_refs=(_strings(raw["code_refs"], where, "code_refs")
+        on_site=read_strings(raw["on_site"], where, "on_site") if raw.get("on_site") else (),
+        code_refs=(read_strings(raw["code_refs"], where, "code_refs")
                    if raw.get("code_refs") else ()),
         milestone=str(raw.get("milestone") or ""),
         applies_when=str(raw["applies_when"]) if raw.get("applies_when") else None,
@@ -432,7 +428,6 @@ def _flatten_entries(raw: Any) -> dict[str, Any]:
 from typehaus.schedule.inspection_toml import (  # noqa: E402
     apply_inspection_op,
     migrate_entries,
-    toml_string,
     write_inspections,
 )
 
@@ -441,5 +436,5 @@ __all__ = [
     "METHODS", "PERMIT_FIELDS", "RESULTS", "WAIVER_FIELDS", "Attempt", "Authority",
     "ExtraInspection", "InspectionEntry", "InspectionsState", "Permit", "Waiver",
     "apply_inspection_op", "instance_of", "load_inspections", "migrate_entries",
-    "spec_of", "toml_string", "write_inspections",
+    "spec_of", "write_inspections",
 ]

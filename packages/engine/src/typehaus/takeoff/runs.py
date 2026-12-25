@@ -22,8 +22,8 @@ The row's four lengths are the whole idea:
 be a bad route or it can be the only legal route; :mod:`typehaus.checks.mep.routing` is
 where the line gets drawn, with a threshold and an UNKNOWN band. Here it only sorts.
 
-Costs come from :func:`typehaus.cli.prices.rate_for` — the same join
-:func:`~typehaus.cli.prices.estimate_costs` uses, so a run's cost and the estimate line it
+Costs come from :func:`typehaus.pricing.prices.rate_for` — the same join
+:func:`~typehaus.pricing.prices.estimate_costs` uses, so a run's cost and the estimate line it
 rolls into cannot drift. ``[ducts]`` is qualified by material and would price a semi-rigid
 radial at the sheet-metal rate under any second, hand-rolled lookup.
 """
@@ -36,6 +36,7 @@ from typing import Any
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel, SolidSweep
 from typehaus.resolve.sweep import clean_path, sweep_turns
+from typehaus.takeoff.measures import path_length_m
 from typehaus.takeoff.plumbing import _MIN_FITTING_TURN_DEG
 from typehaus.takeoff.raceways import bills_as_conduit, conduit_price_key
 
@@ -44,10 +45,6 @@ _M_TO_FT = 3.280839895013123
 #: Below this a ``straight_ft`` denominator is noise — two vertices a few inches apart make
 #: any ratio, and the run that produced them is a stub nobody is going to shorten.
 MIN_STRAIGHT_FT = 1.0
-
-
-def _plan_length_m(path: tuple[tuple[float, float], ...]) -> float:
-    return sum(math.dist(a, b) for a, b in zip(path, path[1:], strict=False))
 
 
 def _rise_m(z: tuple[float, ...]) -> float:
@@ -105,7 +102,7 @@ def conduit_vertex_z(run: Any) -> tuple[float, ...]:
 def _row(tag: str, uid: str, storey: str, system: str, kind: str, size_in: float,
          routing: str, path: tuple[tuple[float, float], ...], z: tuple[float, ...],
          developed_m: float, size_m: float, refs: str) -> dict[str, Any]:
-    plan_m = _plan_length_m(path)
+    plan_m = path_length_m(path)
     straight_m = _straight_m(path, z)
     straight_ft = straight_m * _M_TO_FT
     developed_ft = developed_m * _M_TO_FT
@@ -129,7 +126,7 @@ def _row(tag: str, uid: str, storey: str, system: str, kind: str, size_in: float
 def _price(prices: Any, section: str, key: object, qualifier: object,
            quantity_ft: float) -> dict[str, Any]:
     """The run's own $ line, or an explicit miss. Never a silent zero."""
-    from typehaus.cli.prices import rate_for
+    from typehaus.pricing.prices import rate_for
 
     resolved, rate = rate_for(prices, section, key, qualifier)
     if rate is None:
@@ -144,7 +141,7 @@ def run_schedule(model: ResolvedModel, prices: Any = None) -> list[dict[str, Any
 
     ``prices`` is optional and the house's own (decision #28); without it the rows carry
     every length and no dollars. With it, each row prices through the *same*
-    :func:`~typehaus.cli.prices.rate_for` join the estimate uses.
+    :func:`~typehaus.pricing.prices.rate_for` join the estimate uses.
 
     Sorted by ``ratio`` descending with ``developed_ft`` breaking ties, because the reader's
     question is "which run should I look at first" and the answer is the longest detour, not

@@ -11,7 +11,7 @@ import math
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 
-from shapely.geometry import LineString, MultiPolygon, Polygon, box
+from shapely.geometry import LineString, Polygon, box
 from shapely.geometry.base import BaseGeometry
 from shapely.ops import linemerge
 
@@ -28,7 +28,7 @@ from typehaus.emit.draw.section_truss import STICK
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.geometry_slice import CutPlane, ring_intervals
 from typehaus.resolve.model import ResolvedModel
-from typehaus.resolve.overlay import difference, intersection, union_all
+from typehaus.resolve.overlay import difference, intersection, polygons, union_all
 from typehaus.resolve.site_earth import site_grade_elevation_m
 from typehaus.resolve.site_surface import ground_surface, open_ground_along
 from typehaus.resolve.slab_layers import CATEGORY as SUB_SLAB
@@ -172,7 +172,7 @@ def present(scene: Scene, model: ResolvedModel, plane: CutPlane, crop=None,
     under, bedded = _under_slab(model, plane, crop or _window(span), cut.solid)
     earth, ground = _ground(model, plane, cut, crop, pours, span, bedded + beds)
     cut.ground, cut.earth, cut.stone = ground, earth, bedded + beds
-    cut.drains = _parts(intersection(union_all(drains), earth)) if drains else []
+    cut.drains = polygons(intersection(union_all(drains), earth)) if drains else []
     edges = crop if beyond else None
     lines = [*_outlines(union_all(shell) if shell else Polygon(), "A-WALL", CUT, edges),
              *_outlines(concrete, "A-WALL", CUT_HEAVY, edges)]
@@ -323,7 +323,7 @@ def _outlines(shape: BaseGeometry, layer: str, weight: float, crop=None) -> list
     if shape.is_empty:
         return []
     closed = shape.buffer(_SEAM_IN, join_style="mitre").buffer(-_SEAM_IN, join_style="mitre")
-    rings = [ring for part in _parts(closed) for ring in (part.exterior, *part.interiors)]
+    rings = [ring for part in polygons(closed) for ring in (part.exterior, *part.interiors)]
     out = []
     for ring in rings:
         left = ring if crop is None else off_the_crop(LineString(ring.coords), crop)
@@ -337,17 +337,10 @@ def _outlines(shape: BaseGeometry, layer: str, weight: float, crop=None) -> list
     return out
 
 
-def _parts(shape: BaseGeometry) -> list[Polygon]:
-    if isinstance(shape, Polygon):
-        return [] if shape.is_empty else [shape]
-    return [part for part in getattr(shape, "geoms", ())
-            if isinstance(part, (Polygon, MultiPolygon)) for part in _parts(part)]
-
-
 def _fill(shape: BaseGeometry, colour: str) -> list[IRNode]:
     """``shape`` toned; a hole is cut open by splitting at its middle."""
     out: list[IRNode] = []
-    for part in _parts(shape):
+    for part in polygons(shape):
         if part.interiors:
             u0, z0, u1, z1 = part.bounds
             mid = part.interiors[0].centroid.x
@@ -372,8 +365,8 @@ def _under_slab(model: ResolvedModel, plane: CutPlane, crop, solid_cut: BaseGeom
             shape = _scaled(_cropped(box(u0, solid.z0_m, u1, solid.z1_m), crop))
             # What insulates is foam; the rest under a slab or a walk is its stone base.
             stone = not getattr(model.plan.library.material(solid.material), "r_per_inch", 0.0)
-            bedded += _parts(shape) if stone else []
-            for part in _parts(difference(shape, solid_cut)):
+            bedded += polygons(shape) if stone else []
+            for part in polygons(difference(shape, solid_cut)):
                 ring = tuple(part.exterior.coords[:-1])
                 out += [Hatch(boundary=ring, pattern="SOLID", layer=_PATT, fill=_STONE if stone
                               else _lighter(detail_fill(solid.material, None))),
@@ -436,7 +429,7 @@ def _ground(model: ResolvedModel, plane: CutPlane, cut: Cut, crop, pours: list[P
         soil.append(box(a, min(floor, _z - _EARTH_UNDER_M), b, _z))
     if not soil:
         return Polygon(), []
-    inches = _scaled(union_all(_parts(_cropped(union_all(soil), crop))))
+    inches = _scaled(union_all(polygons(_cropped(union_all(soil), crop))))
     return difference(inches, cut.solid.buffer(0.02)), open_runs(sorted(runs), cut.solid)
 
 

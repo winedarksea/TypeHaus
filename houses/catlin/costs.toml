@@ -6,7 +6,7 @@
 #
 # Schema (→ packages/engine/src/typehaus/takeoff/costs.py):
 #
-#   [entries.<section>.<key>]        # the (section, key) join cli/prices.py's
+#   [entries.<section>.<key>]        # the (section, key) join pricing/prices.py's
 #   paid = true                      # ESTIMATE_PLANS uses — the same row the estimate
 #   paid_date = "2026-08-02"         # prices (e.g. [entries.framing."2x6"],
 #   product = "Menards SPF #2 KD"    # [entries.concrete."slab"]). All fields optional;

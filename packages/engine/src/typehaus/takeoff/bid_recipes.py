@@ -128,7 +128,7 @@ SHAPES: dict[str, Shape] = {
     "duct_parts": Shape("Duct collars, takeoffs, boots and connectors, by the piece"),
     "duct_supports": Shape("Duct hangers, by the piece"),
     "equipment_hangers": Shape("Equipment trapeze rod, strut and lags"),
-    "wall_penetrations": Shape("Metal-wall sleeves, boots, inlets, blocks and strut"),
+    "wall_penetrations": Shape("Exterior wall sleeves, boots, inlets, blocks and strut"),
     "column_trim": Shape("Column reveal bead by the stick, its sealant by the tube"),
     "duct_sealing": Shape("Duct mastic and tape, by the container"),
     "placeables": Shape("Fixtures, devices and equipment, by model"),
@@ -338,7 +338,7 @@ def shape_for(section: str, trade: str = "") -> Shape:
 #: section-name typo fails there rather than silently dropping a section from a package.
 def _validate(sections: tuple[str, ...] = ()) -> None:
     if not sections:
-        from typehaus.cli.prices import ESTIMATE_PLANS
+        from typehaus.pricing.prices import ESTIMATE_PLANS
 
         sections = tuple(plan[0] for plan in ESTIMATE_PLANS)
     unknown = sorted({s for r in RECIPES.values() for s in r.section_order} - set(sections))

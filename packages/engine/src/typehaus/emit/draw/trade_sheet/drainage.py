@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from shapely.geometry import LineString, Polygon
 
-from typehaus.emit.draw._shared import polygons, to_in
+from typehaus.emit.draw._shared import to_in
 from typehaus.emit.draw.drainageplan import (
     _CATEGORY_STYLE,
     _derived_gutter_members,
@@ -21,7 +21,7 @@ from typehaus.emit.draw.view_index import view_index
 from typehaus.emit.draw.view_titles import roof_name
 from typehaus.quantities import M_PER_IN, SF_PER_M2
 from typehaus.resolve.model import ResolvedModel
-from typehaus.resolve.overlay import union_all
+from typehaus.resolve.overlay import polygons, union_all
 
 _WORDS = {"gutter": "Gutter", "downspout": "Downspout", "drain_tile": "Perforated drain pipe",
           "french_drain": "Stone trench", "sump": "Sump", "drywell": "Drywell",

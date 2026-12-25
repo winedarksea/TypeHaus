@@ -95,7 +95,7 @@ edges from `DiaphragmSpec`); W-BW-SCREEN's ZIP 304 S8ACN at 4". Every authored s
   the sill course. Never wrap a girt. Metal stands on the membrane, never behind it
   (`resolve/opening_raccoon.py`, `notes/opening_flashing_spec.md` §3).
 - Stud bay is fibreglass except tub deck, saunas, plant rooms and `_GARDEN_FRAMED_STUD` (list in
-  `plan/assemblies.py`).
+  `plan/assemblies/walkout.py` among them).
 - R-value: the card reads R-43.5; honest is about R-39.8 wood-only, R-37.9 with screws. `wall_r=40` is
   met wood-only, 2.1 short with fasteners; do not quote one as the other (engineering note §7).
 

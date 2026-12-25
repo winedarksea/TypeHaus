@@ -55,8 +55,7 @@ def fix_block(model: Any, block: Any, row: Any) -> Any:
 def backing_members(model: Any, wall: Any) -> list[_Member]:
     """Girt courses (else framing) of every wall on the block's skin line, in its stations."""
     from typehaus.resolve.framing.furring import STRAPPING_CATEGORY
-    from typehaus.resolve.geometry import nominal_actual_m
-    from typehaus.resolve.mount_blocks import station_of
+    from typehaus.resolve.geometry import nominal_actual_m, station_of
 
     tags = next(({m.wall_tag for m in line.members} for line in model.layout_lines
                  if wall.tag in {m.wall_tag for m in line.members}), {wall.tag})

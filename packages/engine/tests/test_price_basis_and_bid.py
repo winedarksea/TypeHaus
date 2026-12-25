@@ -18,9 +18,9 @@ from __future__ import annotations
 
 import pytest
 
-from typehaus.cli.prices import (INSTALLED, LABOUR, MATERIAL, _SECTIONS, estimate_costs,
-                                 load_prices)
-from typehaus.takeoff.cost_model import per_sf
+from typehaus.pricing.cost_model import per_sf
+from typehaus.pricing.prices import (INSTALLED, LABOUR, MATERIAL, _SECTIONS, estimate_costs,
+                                     load_prices)
 
 _BOM = {
     "framing_by_size": [{"profile": "2x6", "order_length_ft": 100.0}],

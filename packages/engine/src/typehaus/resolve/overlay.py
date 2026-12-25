@@ -25,7 +25,7 @@ from __future__ import annotations
 from typing import Any
 
 import shapely
-from shapely.geometry import GeometryCollection, MultiPolygon
+from shapely.geometry import GeometryCollection, MultiPolygon, Polygon
 from shapely.geometry.base import BaseGeometry
 
 #: One micron, in meters. See the module docstring for why this is safe.
@@ -41,6 +41,17 @@ def union_all(geometries: Any) -> Any:
     if not items:
         return GeometryCollection()
     return shapely.union_all(items, grid_size=GRID_SIZE_M)
+
+
+def polygons(shape: Any, min_area: float = 0.0) -> list[Polygon]:
+    """Every polygon in ``shape``, however nested, in order: an overlay may hand back a lone
+    polygon, a mixed collection or nothing (``None`` too). Empties are dropped, and where a
+    floor is given, whatever is no larger than ``min_area``."""
+    if shape is None or shape.is_empty:
+        return []
+    if isinstance(shape, Polygon):
+        return [shape] if not min_area or shape.area > min_area else []
+    return [part for member in getattr(shape, "geoms", ()) for part in polygons(member, min_area)]
 
 
 def _areal(geometry: Any) -> Any:

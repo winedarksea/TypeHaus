@@ -42,7 +42,7 @@ from typehaus.model import (
 #     that room is a cupped stool and a black tannin stain, so those four are authored
 #     Corian instead (PLANT_STOOLS, plan/countertops.py).
 #   * SAUNA_LINER_ON_GARDEN_FRAMED (1) is lined in basswood for a burn-safety reason
-#     (low-conductivity species, plan/assemblies.py) that a hardwood stool would defeat, so
+#     (low-conductivity species, plan/assemblies/walkout.py) that a hardwood stool would defeat, so
 #     its stool is authored in clear cedar (`cedar-sauna-stool`, plan/window_stools.py).
 #   * GARAGE_WALL_2X6 (2) is a garage.
 #

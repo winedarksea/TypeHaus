@@ -140,12 +140,17 @@ def test_items_of_one_row_print_as_one_under_all_their_names():
 
 
 def test_due_says_one_of_five_things():
-    source = Path(open_items.__file__).parent
-    said = {f"Before {due}" for path in source.rglob("*.py")
-            # A task page's "Phase: ..., before siding" says when its job is, not who closes what.
+    """The constructor holds it, so a mistyped phrase fails where the sheet is built."""
+    assert len(DUE) == 5
+    assert OpenItem("x", "Engineer, before the pour").due == "Before the pour"
+    with pytest.raises(ValueError, match="open item due"):
+        OpenItem("x", "Engineer, before lunch")
+    # A hold no test house prints would raise in someone's `haus print`, so read them all.
+    # A task page's "Phase: ..., before siding" says when its job is, not who closes what.
+    said = {f"Before {due}" for path in Path(open_items.__file__).parent.rglob("*.py")
             for due in re.findall(r'"(?!Phase: )[^"\n]*[A-Za-z], before ([a-z -]+)"[,)}]',
                                   path.read_text())}
-    assert said and said <= set(DUE) and len(DUE) == 5
+    assert said and said <= set(DUE)
 
 
 def test_the_cover_counts_what_the_register_lists(house):

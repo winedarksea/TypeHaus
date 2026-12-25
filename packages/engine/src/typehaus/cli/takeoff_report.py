@@ -164,7 +164,7 @@ def _print_provenance(estimate: dict, console: Console) -> None:
     """What the total rests on: dollars by kind and age, then the rows worth a look."""
     from rich.markup import escape
 
-    from typehaus.takeoff.price_provenance import UNDATED
+    from typehaus.pricing.price_provenance import UNDATED
 
     facts = estimate.get("provenance")
     if not facts:

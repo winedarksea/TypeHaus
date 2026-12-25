@@ -8,7 +8,7 @@ from collections.abc import Mapping
 from shapely import prepare
 from shapely.geometry import LineString, Point, Polygon, box
 
-from typehaus.emit.draw._shared import polygons, room_faces, to_in
+from typehaus.emit.draw._shared import room_faces, to_in
 from typehaus.emit.draw.floor_sheet.canvas import HARD, NAME, NOTE, TAG, Canvas, pill
 from typehaus.emit.draw.floor_sheet.names import surface_name
 from typehaus.emit.draw.floor_sheet.outdoor import floor_level, leader
@@ -28,6 +28,7 @@ from typehaus.model.placeable_symbols.symbol_classes import fixture_class
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.geometry import opening_center, wall_frame
 from typehaus.resolve.model import ResolvedModel
+from typehaus.resolve.overlay import polygons
 
 SYMBOL = "A-ANNO-SYMB"
 PILL_H_IN = 0.20

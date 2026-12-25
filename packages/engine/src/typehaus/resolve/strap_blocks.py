@@ -12,10 +12,10 @@ from __future__ import annotations
 import math
 from typing import Any
 
+from typehaus.resolve.geometry import station_of
 from typehaus.resolve.mount_blocks import (
     ResolvedMountBlock,
     _xy,
-    station_of,
     wall_face_frame,
 )
 

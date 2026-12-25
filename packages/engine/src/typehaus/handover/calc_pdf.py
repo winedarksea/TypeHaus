@@ -2,7 +2,7 @@
 
 Markdown stays the source of truth. ``docs/calc-package-format.md``'s reasoning is
 unchanged and this module does not touch it: the ``{path: markdown}`` that
-:mod:`typehaus.takeoff.calc_package` produces is byte-deterministic, diffable, and the
+:mod:`typehaus.handover.calc_package` produces is byte-deterministic, diffable, and the
 thing a reviewer marks up in an editor. What Markdown cannot be is *submitted*.
 
 **No jurisdiction accepts Markdown, and a seal has to bind to a flattened document.** Under
@@ -57,7 +57,7 @@ import re
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 
-from typehaus.takeoff.calc_markdown import (
+from typehaus.handover.calc_markdown import (
     Bullets,
     Code,
     Heading,
@@ -67,7 +67,7 @@ from typehaus.takeoff.calc_markdown import (
     inline,
     parse,
 )
-from typehaus.takeoff.calc_pdf_layout import (
+from typehaus.handover.calc_pdf_layout import (
     APPENDIX_DIR,
     APPENDIX_TITLE,
     MARGIN_B,
@@ -87,7 +87,7 @@ from typehaus.takeoff.calc_pdf_layout import (
     file_anchor,
     key_value_run,
 )
-from typehaus.takeoff.calc_sheet import is_member_sheet
+from typehaus.handover.calc_sheet import is_member_sheet
 
 #: Page-number prefix per front-matter file, and the section title the index prints. The
 #: order here is the order of the package.

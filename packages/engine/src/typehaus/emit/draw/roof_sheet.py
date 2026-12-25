@@ -13,7 +13,7 @@ from typing import Any
 
 from shapely.geometry import LineString, Point, Polygon, box
 
-from typehaus.emit.draw._shared import polygons, to_in
+from typehaus.emit.draw._shared import to_in
 from typehaus.emit.draw.elevation_annotate import feet_inches_signed
 from typehaus.emit.draw.floor_sheet import dims
 from typehaus.emit.draw.floor_sheet.canvas import NAME, NOTE, TAG, Canvas
@@ -35,7 +35,7 @@ from typehaus.emit.draw.sheet_geometry import PAD_IN, content_box, keep_out, vie
 from typehaus.emit.draw.view_titles import roof_name
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.model import ResolvedModel, ResolvedRoof
-from typehaus.resolve.overlay import union_all
+from typehaus.resolve.overlay import polygons, union_all
 from typehaus.resolve.roof_finished import finished_roof_elevations
 
 _LOG = logging.getLogger(__name__)

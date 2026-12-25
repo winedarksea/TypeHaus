@@ -19,7 +19,7 @@ from types import SimpleNamespace
 from typehaus.checks.structural.stairs import landing_post_bearing
 from typehaus.findings import Result
 from typehaus.quantities import inch
-from typehaus.resolve.model import FramedMember, ResolvedStair
+from typehaus.resolve.model import FramedMember, ResolvedLayer, ResolvedStair, ResolvedWall
 
 _DECK_Z = 0.0
 _POST_TOP_Z = 1.5
@@ -103,11 +103,17 @@ def test_a_slab_at_the_wrong_elevation_does_not_clear_it():
     assert [finding.result for finding in landing_post_bearing(ctx)] == [Result.FAIL]
 
 
-def test_a_wall_topping_out_under_the_post_clears_it():
-    wall = SimpleNamespace(tag="W-1", axis=((0.0, 2.0), (4.0, 2.0)), z0_m=-2.7,
-                           z1_m=_DECK_Z, thickness_m=inch(5.5).meters)
-    assert [finding.result for finding in landing_post_bearing(_ctx(walls=[wall]))] == [
-        Result.PASS]
+@pytest.mark.parametrize("y0,result", [(-2.75, Result.PASS), (0.0, Result.PASS),
+                                       (0.5, Result.FAIL)])
+def test_a_wall_topping_out_under_the_post_clears_it(y0, result):
+    """Read off the wall's body: a face-aligned wall stands wholly to one side of its axis,
+    so half its thickness either way of the axis is not where it is."""
+    lo, hi = 2.0 + inch(y0).meters, 2.0 + inch(y0 + 5.5).meters
+    layer = ResolvedLayer("studs", "spf", "structure", hi - lo,
+                          ((0.0, lo), (4.0, lo), (4.0, hi), (0.0, hi)))
+    wall = ResolvedWall("W", "W-1", "main", "A", ((0.0, 2.0), (4.0, 2.0)), (layer,),
+                        z0_m=-2.7, z1_m=_DECK_Z)
+    assert [finding.result for finding in landing_post_bearing(_ctx(walls=[wall]))] == [result]
 
 
 def test_no_landing_posts_reports_unknown_rather_than_passing():

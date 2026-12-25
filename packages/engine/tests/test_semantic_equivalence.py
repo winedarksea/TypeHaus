@@ -1,7 +1,6 @@
 """The semantic-equivalence primitives, without ifcopenshell.
 
-``test_catlin_equivalence_m3.py`` exercises these against the real archived IFC, which is
-slow and needs ifcopenshell. The normalization rules that make two modelling conventions
+The normalization rules that make two modelling conventions
 comparable — storey-key aliasing, layer-per-wall vs layerset-per-wall run merging, corner
 walls staying apart — are pure geometry and are pinned here on synthetic entities.
 """

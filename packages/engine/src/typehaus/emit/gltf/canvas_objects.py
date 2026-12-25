@@ -30,15 +30,12 @@ from typehaus.resolve.geometry_countertops import countertop_prisms, slab_hosts
 from typehaus.resolve.geometry_ir import GMesh
 from typehaus.resolve.model import ResolvedCanvasObject, ResolvedModel
 from typehaus.resolve.suspension import suspension_draw
+from typehaus.takeoff.placeable_catalogs import PLACEABLE_CATALOGS
 
 
 def _canvas_trade(domain: str) -> str:
     """Route a resolved canvas object to its viewer trade by domain (→ emit/trade_rules)."""
     return CANVAS_DOMAIN_TRADE.get(domain, "furniture")
-
-
-_PLACEABLE_TYPE_COLLECTIONS = ("furniture_types", "fixture_types", "appliance_types",
-                               "equipment_types", "register_types", "electrical_device_types")
 
 
 def _add_canvas_objects(scene: _SceneBuilder, model: ResolvedModel) -> None:
@@ -73,7 +70,7 @@ class CanvasDrawContext:
 
     @classmethod
     def of(cls, model: ResolvedModel) -> CanvasDrawContext:
-        return cls(types={item.tag: item for name in _PLACEABLE_TYPE_COLLECTIONS
+        return cls(types={item.tag: item for name in PLACEABLE_CATALOGS
                           for item in getattr(model.plan.library, name)},
                    heights={t["tag"]: t.get("height_m")
                             for t in canvas_object_types(model.plan, parts_for=())},

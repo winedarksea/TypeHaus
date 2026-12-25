@@ -154,8 +154,8 @@ def test_the_takeoff_bills_no_finish_above_the_plate(catlin_model_ro):
     interior finish may not bill more face than the plate-to-plate rectangle it covers."""
     from shapely.geometry import LineString
 
+    from typehaus.resolve.face_extent import face_run_m
     from typehaus.takeoff.envelope import (
-        finish_run_m,
         wall_layer_net_area_m2,
         wall_net_areas_m2,
     )
@@ -172,7 +172,7 @@ def test_the_takeoff_bills_no_finish_above_the_plate(catlin_model_ro):
                 continue
             # The layer's drawn run: its cut span, else its polygon (a board stops at corners).
             span = layer.run_span_m
-            ceiling = (span[1] - span[0] if span else finish_run_m(layer, run)) * height
+            ceiling = (span[1] - span[0] if span else face_run_m(layer, run)) * height
             billed = wall_layer_net_area_m2(catlin_model_ro, wall, layer, nets[wall.tag])
             if billed > ceiling + 1e-9:
                 over.append(f"{wall.tag}/{layer.name}: {billed:.3f} > {ceiling:.3f}")

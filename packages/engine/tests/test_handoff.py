@@ -315,3 +315,15 @@ def test_the_command_is_registered(tmp_path):
 
     names = {c.name or c.callback.__name__ for c in app.registered_commands}
     assert "handoff" in names
+
+
+def test_a_long_key_plan_tag_list_continues_instead_of_leaving_the_page():
+    from matplotlib.figure import Figure
+
+    from typehaus.handover import handoff_drawings as hd
+
+    listed = [(f"BM-{i:03d}", ["beam"]) for i in range(300)]
+    fig = Figure()
+    rest = hd._draw_tags(fig, listed, {"beam": "black"}, "tags")
+    assert rest == listed[4 * hd.TABLE_ROWS:]
+    assert all(0.0 < text.get_position()[1] < 1.0 for text in fig.texts)

@@ -10,7 +10,7 @@ from dataclasses import dataclass, replace
 
 from shapely.geometry import LineString, Point, Polygon, box
 
-from typehaus.emit.draw._shared import polygons, to_in
+from typehaus.emit.draw._shared import to_in
 from typehaus.emit.draw.floor_sheet.canvas import HARD, TAG, Box, Canvas
 from typehaus.emit.draw.floor_sheet.outdoor import leader
 from typehaus.emit.draw.floor_sheet.wall_stations import framing, free_ends
@@ -20,7 +20,7 @@ from typehaus.emit.draw.plan_marks import opening_type_marks
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.geometry import opening_center, wall_frame
 from typehaus.resolve.model import ResolvedModel, ResolvedOpening, ResolvedWall
-from typehaus.resolve.overlay import union_all
+from typehaus.resolve.overlay import polygons, union_all
 from typehaus.takeoff.stone_pieces import inches_text
 
 _MEET_IN = 2.0        #: framing this near a wall's framing stands against it, or its board does

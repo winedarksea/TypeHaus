@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from collections.abc import Sequence
 
 Vec = tuple[float, float]
 
@@ -17,6 +18,14 @@ def add(a: Vec, b: Vec) -> Vec:
 
 def scale(a: Vec, k: float) -> Vec:
     return (a[0] * k, a[1] * k)
+
+
+def dot(a: Vec, b: Vec) -> float:
+    return a[0] * b[0] + a[1] * b[1]
+
+
+def cross(a: Vec, b: Vec) -> float:
+    return a[0] * b[1] - a[1] * b[0]
 
 
 def length(a: Vec) -> float:
@@ -93,6 +102,33 @@ def project_onto_axis(point: Vec, origin: Vec, direction: Vec) -> float:
     the perpendicular from ``point``."""
     d = sub(point, origin)
     return d[0] * direction[0] + d[1] * direction[1]
+
+
+def nearest_on_segment(point: Sequence[float], a: Sequence[float],
+                       b: Sequence[float]) -> tuple[float, float]:
+    """``(distance, t)`` from ``point`` to the segment ``a``->``b``, in plan or in space.
+
+    ``t`` is held to [0, 1]. A segment of no length (a riser's two ends, in plan) answers the
+    distance to that point at ``t = 0``.
+    """
+    d = [q - p for p, q in zip(a, b, strict=True)]
+    span = sum(v * v for v in d)
+    t = 0.0 if span == 0.0 else max(0.0, min(1.0, sum(
+        (p - o) * v for p, o, v in zip(point, a, d, strict=True)) / span))
+    return math.dist(point, [o + t * v for o, v in zip(a, d, strict=True)]), t
+
+
+def rotated_into_plan(local: Vec, origin: Vec, degrees: float) -> Vec:
+    """A point in a product's own frame, turned ``degrees`` CCW about ``origin``."""
+    radians = math.radians(degrees)
+    c, s = math.cos(radians), math.sin(radians)
+    return (origin[0] + local[0] * c - local[1] * s, origin[1] + local[0] * s + local[1] * c)
+
+
+def station_of(wall, xy: Vec) -> float:  # noqa: ANN001 — avoids an import cycle
+    """Distance of ``xy``'s foot along ``wall``'s axis from its start node."""
+    origin, tangent, _normal, _length = wall_frame(wall)
+    return project_onto_axis(xy, origin, tangent)
 
 
 def rect_between(p0: Vec, p1: Vec, left: float, right: float,
@@ -178,8 +214,8 @@ def circle_outline(center: Vec, radius: float, facets: int) -> list[Vec]:
             for index in range(facets)]
 
 
-def polygon_area(ring: list[Vec]) -> float:
-    """Signed area via the shoelace formula (positive = CCW)."""
+def polygon_area(ring: Sequence[Vec]) -> float:
+    """Signed shoelace area (positive = CCW); nothing encloses less than three points."""
     s = 0.0
     n = len(ring)
     for i in range(n):

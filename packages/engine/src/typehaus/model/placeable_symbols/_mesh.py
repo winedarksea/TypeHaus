@@ -2,24 +2,12 @@
 
 from __future__ import annotations
 
-import math
-
 import numpy as np
 
 from typehaus.model.placeable_symbols._frame import Part, PartMesh
+from typehaus.vec import unit3
 
 Point3D = tuple[float, float, float]
-
-
-def _unit(vector: Point3D) -> Point3D:
-    magnitude = math.sqrt(sum(value * value for value in vector))
-    return tuple(value / magnitude for value in vector)
-
-
-def _cross(first: Point3D, second: Point3D) -> Point3D:
-    return (first[1] * second[2] - first[2] * second[1],
-            first[2] * second[0] - first[0] * second[2],
-            first[0] * second[1] - first[1] * second[0])
 
 
 def outward(positions, triangles) -> list[tuple[int, int, int]]:
@@ -38,7 +26,7 @@ def mesh_part(positions: list[Point3D], triangles: list[tuple[int, int, int]],
     corners = np.asarray(positions, dtype=np.float64)[np.asarray(triangles, dtype=np.intp)]
     a, b, c = corners[:, 0], corners[:, 1], corners[:, 2]
     e1, e2 = b - a, c - a
-    # Same operation order as _cross/_unit, so the floats match the scalar path bit for bit.
+    # Same operation order as vec.cross3/unit3, so the floats match the scalar path bit for bit.
     normal = np.stack([e1[:, 1] * e2[:, 2] - e1[:, 2] * e2[:, 1],
                        e1[:, 2] * e2[:, 0] - e1[:, 0] * e2[:, 2],
                        e1[:, 0] * e2[:, 1] - e1[:, 1] * e2[:, 0]], axis=1)
@@ -70,5 +58,5 @@ def scale_part(part: Part, scale: tuple[float, float, float]) -> Part:
         mesh = part["mesh"]
         normals = (tuple(v / f for v, f in zip(n, scale, strict=True)) for n in mesh["normals"])
         scaled["mesh"] = {**mesh, "positions": tuple(map(times, mesh["positions"])),
-                          "normals": tuple(map(_unit, normals))}
+                          "normals": tuple(map(unit3, normals))}
     return scaled

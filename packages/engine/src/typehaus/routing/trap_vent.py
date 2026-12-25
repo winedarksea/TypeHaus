@@ -27,10 +27,11 @@ from dataclasses import dataclass
 from typehaus.quantities import M_PER_IN
 from typehaus.routing.graph import Graph
 from typehaus.routing.gravity_band import Constraints, Obstacles
+from typehaus.routing.grid import GRID_M
 from typehaus.routing.search import turn_price
 from typehaus.routing.space import RoutingSpace
 
-_TOL_M = 0.0015875
+_TOL_M = GRID_M
 #: An arm under a wall tees up through its plate from a floor's depth and a soffit under it.
 _PLATE_REACH_M = 30 * M_PER_IN
 

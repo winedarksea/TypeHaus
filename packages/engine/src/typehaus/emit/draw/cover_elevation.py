@@ -15,6 +15,7 @@ from typehaus.emit.draw.elevation_project import OUTWARD
 from typehaus.emit.draw.scene import Hatch, Polyline
 from typehaus.emit.draw.sheet_style import CUT_PEN, INK, SCREEN
 from typehaus.quantities import M_PER_IN
+from typehaus.resolve.geometry import polygon_area
 
 if TYPE_CHECKING:
     from typehaus.resolve.model import ResolvedModel
@@ -40,10 +41,9 @@ def street_facing(model: ResolvedModel) -> str | None:
     edges = [e for e in streets if e in fronts] or streets or fronts
     if len(ring) < 3 or not edges:
         return None
-    pairs = list(zip(ring, ring[1:] + ring[:1], strict=True))
-    ccw = sum(ax * by - bx * ay for (ax, ay), (bx, by) in pairs) > 0
-    (ax, ay), (bx, by) = pairs[edges[0] % len(ring)]
-    out = (by - ay, ax - bx) if ccw else (ay - by, bx - ax)
+    first = edges[0] % len(ring)
+    (ax, ay), (bx, by) = ring[first], ring[(first + 1) % len(ring)]
+    out = (by - ay, ax - bx) if polygon_area(ring) > 0 else (ay - by, bx - ax)
     return max(FACINGS, key=lambda key: OUTWARD[key][0] * out[0] + OUTWARD[key][1] * out[1])
 
 

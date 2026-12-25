@@ -68,19 +68,19 @@ from typehaus.resolve.suspension import resolve_suspensions
 from typehaus.resolve.topology import detect_gaps, resolve_storey_walls
 
 
-def resolve(plan: PlanModel) -> tuple[ResolvedModel, list[Finding]]:
-    """Resolve a validated plan into the IR. Returns (model, resolve-time findings)."""
-    model = ResolvedModel(plan=plan)
-    findings: list[Finding] = [*duplicate_standard_findings(plan), *named_ref_findings(plan)]
+@contextmanager
+def _timed(model: ResolvedModel, name: str):
+    t0 = time.perf_counter()
+    try:
+        yield
+    finally:
+        model.timings[name] = (time.perf_counter() - t0) * 1000.0
 
-    @contextmanager
-    def _stage(name: str):
-        t0 = time.perf_counter()
-        try:
-            yield
-        finally:
-            model.timings[name] = (time.perf_counter() - t0) * 1000.0
 
+def _resolve_walls(plan: PlanModel, model: ResolvedModel, findings: list[Finding]) -> RoomPaint:
+    """The first stages, layout lines to partition tops: every wall at its final height with
+    its openings, before any framing. The build and the drag preview both run this one list."""
+    _stage = partial(_timed, model)
     with _stage("layout_lines"):
         # Before anything is resolved, and derived from the authored plan alone: a wall's
         # line is what resolves its LINE_BASE/LINE_TOP bands and phases its stud module, so
@@ -133,6 +133,16 @@ def resolve(plan: PlanModel) -> tuple[ResolvedModel, list[Finding]]:
         # after the rake, which hands its partitions over rather than raking them, and
         # strictly before framing, which reads the plate elevation this writes.
         apply_partition_tops(model)
+    return room_paint
+
+
+def resolve(plan: PlanModel) -> tuple[ResolvedModel, list[Finding]]:
+    """Resolve a validated plan into the IR. Returns (model, resolve-time findings)."""
+    model = ResolvedModel(plan=plan)
+    findings: list[Finding] = [*duplicate_standard_findings(plan), *named_ref_findings(plan)]
+
+    _stage = partial(_timed, model)
+    room_paint = _resolve_walls(plan, model, findings)
     with _stage("construction"):
         # Pre-framing (#45): apply authored ConstructionRule returns (sill/foam/liner/masonry
         # laps) as construction geometry + take-off + overlay data, before members are framed.
@@ -505,43 +515,14 @@ def resolve(plan: PlanModel) -> tuple[ResolvedModel, list[Finding]]:
 
 
 def resolve_preview(plan: PlanModel) -> ResolvedModel:
-    """A reduced resolve for a live drag preview (→ responsiveness plan, Phase 4): junctions,
-    openings, envelope, rooms and placeables — skips framing/floors/floor_heat/stacking/conditions,
-    which a ghost preview during a drag doesn't render and which are the pipeline's costlier
-    stages. Runs no checks and produces no findings; callers must not treat this as the
-    authoritative resolved model, only as fast-turnaround geometry for the overlay."""
+    """A reduced resolve for a live drag preview (→ responsiveness plan, Phase 4): walls,
+    openings, envelope and rooms, which are all ``preview_to_dict`` and the room-aware macros
+    read. Placeables, framing, floors, stacking and conditions are not resolved. Runs no
+    checks and drops its findings; callers must not treat this as the authoritative resolved
+    model, only as fast-turnaround geometry for the overlay."""
     model = ResolvedModel(plan=plan)
-    findings: list[Finding] = []
-
-    model.layout_lines = resolve_layout_lines(plan)
-    lines_for_wall = lines_by_wall(model.layout_lines)
-    room_paint = RoomPaint.of(plan)
-    ordered = sorted(plan.storeys, key=lambda s: s.elevation.meters)
-    for storey in ordered:
-        z0 = storey.elevation.meters
-        z1 = z0 + storey.default_ceiling_height.meters
-        walls, junctions, _junction_findings = resolve_storey_walls(
-            plan, storey.tag, z0, z1, layout_lines=lines_for_wall,
-            room_paint=room_paint,
-        )
-        model.walls.extend(walls)
-        model.junctions.extend(junctions)
-    extend_walls_to_platform(model)
-    apply_plate_seats(model)
-    _resolve_openings(plan, model, findings)
-    extend_walls_to_foundation(model)  # reads the openings — see the full pipeline above
-    resolve_envelope_geometry(model)
-    apply_truss_heel_lift(model)
-    apply_roof_planes(model)
-    apply_to_roof_wall_tops(model)
-    # Both call sites, always: a preview that skipped this would draw a different building
-    # from the one the build produces, which is the drag preview's whole contract.
-    apply_partition_tops(model)
+    _resolve_walls(plan, model, [])
     resolve_rooms(plan, model)
-    from typehaus.resolve.opening_flashing import resolve_window_seats
-
-    resolve_window_seats(model)
-    resolve_placeables(plan, model)
     return model
 
 

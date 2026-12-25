@@ -18,6 +18,7 @@ silently becomes a concrete footing.
 from __future__ import annotations
 
 import pytest
+from _helpers import ifc_members
 
 
 @pytest.fixture(scope="module")
@@ -34,12 +35,6 @@ def _system(f, predefined: str):
     return systems[0]
 
 
-def _members(f, system) -> list:
-    return [member for rel in f.by_type("IfcRelAssignsToGroup")
-            if rel.RelatingGroup == system
-            for member in rel.RelatedObjects]
-
-
 def _pset(entity, name: str) -> dict:
     for definition in entity.IsDefinedBy or ():
         rel = getattr(definition, "RelatingPropertyDefinition", None)
@@ -53,7 +48,7 @@ def test_hot_and_cold_are_two_systems(catlin_ifc):
     hot = _system(catlin_ifc, "DOMESTICHOTWATER")
     assert cold.Name == "DomesticColdWater"
     assert hot.Name == "DomesticHotWater"
-    assert _members(catlin_ifc, cold) and _members(catlin_ifc, hot)
+    assert ifc_members(catlin_ifc, cold) and ifc_members(catlin_ifc, hot)
 
 
 def test_each_system_owns_exactly_its_own_temperature(catlin_model_ro, catlin_ifc):
@@ -61,7 +56,7 @@ def test_each_system_owns_exactly_its_own_temperature(catlin_model_ro, catlin_if
     for predefined, key in (("DOMESTICCOLDWATER", "water_cold"),
                             ("DOMESTICHOTWATER", "water_hot")):
         system = _system(catlin_ifc, predefined)
-        members = _members(catlin_ifc, system)
+        members = ifc_members(catlin_ifc, system)
         systems = set()
         # Three member kinds now, each with its own pset: the segment, the in-line
         # accessory, and — since the fitting catalog landed — the part at the corner. All
@@ -90,7 +85,7 @@ def test_the_waste_side_is_systems_now_sanitary_vent_and_radon(catlin_model_ro, 
     never connect to."""
     for predefined, key in (("SEWAGE", "drain"), ("VENT", "vent")):
         system = _system(catlin_ifc, predefined)
-        members = _members(catlin_ifc, system)
+        members = ifc_members(catlin_ifc, system)
         assert members, f"{predefined} groups nothing"
         assert {_pset(m, "TypeHaus_Pipe").get("system") for m in members
                 if m.is_a("IfcPipeSegment")} == {key}
@@ -121,7 +116,7 @@ def test_every_authored_pipe_run_lands_in_exactly_one_system(catlin_model_ro, ca
     systems = [s for s in catlin_ifc.by_type("IfcDistributionSystem")]
     owner_count: dict = {}
     for system in systems:
-        for member in _members(catlin_ifc, system):
+        for member in ifc_members(catlin_ifc, system):
             if member.is_a("IfcPipeSegment") and _pset(member, "TypeHaus_Pipe"):
                 owner_count[member.Name] = owner_count.get(member.Name, 0) + 1
     run_tags = {run.tag for run in catlin_model_ro.pipe_runs}

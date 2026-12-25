@@ -235,6 +235,16 @@ def test_explain_prints_the_weights_the_route_was_actually_priced_at(runner) -> 
     assert "cheapest possible inch of travel" in result.output
 
 
+def test_a_misspelled_weight_is_named_by_explain_rather_than_dropped() -> None:
+    from typehaus.routing.cost import cost_from_preferences
+
+    cost = cost_from_preferences({"bend_inn": 12.0, "duct_bore_factor": 2.0,
+                                  "duct_friction_in_wg_per_100ft": 0.1})
+    assert cost.unknown == ("bend_inn",)
+    assert cost.duct_bore_factor == 2.0
+    assert any("bend_inn is not a weight" in line for line in cost.table())
+
+
 def test_alternatives_reports_distinct_lanes_found(runner) -> None:
     result = runner.invoke(app, ["route", str(CATLIN), "--fixture",
                                  "FX-A-STUBATH-WC", "--alternatives", "3"])

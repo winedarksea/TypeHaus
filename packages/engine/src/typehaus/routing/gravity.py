@@ -29,6 +29,8 @@ from typehaus.resolve.mep_slope import (
     CONDENSATE_FLOOR_IN_PER_FT,
     CONDENSATE_PREFERRED_IN_PER_FT,
 )
+from typehaus.routing.cost import RouteCost
+from typehaus.routing.grid import GRID_M
 
 # Condensate (``sanitary=False``) has a code floor and a house target, not one grade. IMC
 # 2018 307.2.1 (Minn. R. 1346.0050) floors it at 1/8"/ft; the house lays at 1/4 and goes
@@ -37,23 +39,21 @@ CONDENSATE_SLOPE_IN_PER_FT = CONDENSATE_PREFERRED_IN_PER_FT
 CONDENSATE_SLOPE_FLOOR_IN_PER_FT = CONDENSATE_FLOOR_IN_PER_FT
 #: Grades tried, steepest first: 1/4, 3/16, 1/8.
 CONDENSATE_LADDER = (CONDENSATE_PREFERRED_IN_PER_FT, 0.1875, CONDENSATE_FLOOR_IN_PER_FT)
-#: Cost, in inches of equivalent travel (``routing/cost.py``'s unit), per in/ft of grade below
-#: 1/4: 768 = 48" per 1/16"/ft, the price of two bends (``bend_in`` 24), so a shallower grade
-#: must save over 4 ft of run or two fittings per step to win.
-CONDENSATE_SHALLOW_PENALTY = 768.0
+_DEFAULT_COST = RouteCost()
 CONDENSATE_SLOPE_BASIS = (
     f'condensate is laid at {CONDENSATE_SLOPE_IN_PER_FT:g}"/ft and goes as shallow as '
     f'{CONDENSATE_SLOPE_FLOOR_IN_PER_FT:g}"/ft (IMC 2018 307.2.1) only '
     "where that clearly shortens the route (mep_condensate_routing_basis.md §4, §5)")
 
 
-def shallow_penalty(grade_in_per_ft: float) -> float:
+def shallow_penalty(grade_in_per_ft: float, cost: RouteCost = _DEFAULT_COST) -> float:
     """What a grade below the 1/4"/ft target costs a condensate route, in inches of travel."""
-    return CONDENSATE_SHALLOW_PENALTY * max(0.0, CONDENSATE_SLOPE_IN_PER_FT - grade_in_per_ft)
+    return cost.condensate_shallow_in * max(0.0, CONDENSATE_SLOPE_IN_PER_FT - grade_in_per_ft)
 
 
 def graded_route(search: Callable[[Any], Any], problem: Any,
-                 ladder: Sequence[float] | None = None) -> Any:
+                 ladder: Sequence[float] | None = None,
+                 cost: RouteCost = _DEFAULT_COST) -> Any:
     """Lay at the first grade of ``ladder``; take a shallower one only if it costs less.
 
     ``search(problem)`` is one ``sloped_route``. Each route is scored ``cost + shallow_penalty``;
@@ -73,7 +73,7 @@ def graded_route(search: Callable[[Any], Any], problem: Any,
             continue
         if first is None and grade == ladder[0]:
             first = found.cost
-        score = found.cost + shallow_penalty(grade)
+        score = found.cost + shallow_penalty(grade, cost)
         if best is None or score < best[0] - 1e-9:
             best = (score, grade, found)
     if best is None:
@@ -88,7 +88,7 @@ def graded_route(search: Callable[[Any], Any], problem: Any,
         found.grade_note = (
             f'laid at {grade:g}"/ft: '
             f'{first - found.cost:.0f} in of route saved against a '
-            f'{shallow_penalty(grade):.0f} in penalty')
+            f'{shallow_penalty(grade, cost):.0f} in penalty')
     return found
 
 
@@ -348,7 +348,7 @@ def tie_reach(graph: Any, ties: set[int], starts: set[int], required_m: dict[int
     return floor, sorted(stopped)
 
 
-_REACH_TOL_M = 0.0015875 / 16.0
+_REACH_TOL_M = GRID_M / 16.0
 
 
 def grid_allowance(found: Any, grade_in_per_ft: float, required_m: float | None) -> float:
@@ -370,7 +370,7 @@ def drop_blocker(obstacles: Any, index: int, top_m: float, required_m: float) ->
     """A banded prism across the plumb drop an "over" route makes into its tie (§13).
 
     ``obstacles(index, index)`` already leaves out what the tie node is pardoned."""
-    tol = 0.0015875
+    tol = GRID_M
     if obstacles is None or top_m <= required_m + tol:
         return None
     return next((tag for _t0, _t1, z0, z1, tag in obstacles(index, index)

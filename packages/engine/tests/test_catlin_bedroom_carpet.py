@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 from _helpers import CATLIN
 
-from typehaus.cli.prices import PriceRange, estimate_costs, load_prices
+from typehaus.pricing.prices import PriceRange, estimate_costs, load_prices
 from typehaus.takeoff.bom import bill_of_materials
 from typehaus.takeoff.finishes import floor_finish_rows
 from typehaus.takeoff.product_labels import product_labels

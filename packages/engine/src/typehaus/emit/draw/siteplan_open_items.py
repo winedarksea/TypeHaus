@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from shapely.geometry import LineString, Polygon
 
-from typehaus.emit.draw._shared import polygons
 from typehaus.emit.draw.open_items import PROJECT_DATA, OpenItem, house_address
 from typehaus.emit.draw.schedules.component_words import join_words
 from typehaus.emit.draw.site_metrics import OPEN_ROOF, buildings, lot_area_ft2
@@ -120,7 +119,7 @@ def _house_part(footprint, garages):
 
 def _on_the_lawn(model: ResolvedModel) -> int:
     """How many downspout drains, their pieces joined, end at nothing that takes their water."""
-    from typehaus.resolve.overlay import union_all
+    from typehaus.resolve.overlay import polygons, union_all
 
     shapes = [(s.category, Polygon(s.outline)) for s in model.solids if len(s.outline) >= 3]
     takes = [shape for category, shape in shapes if category in _RECEIVERS]

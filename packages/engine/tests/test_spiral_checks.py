@@ -192,12 +192,13 @@ def test_the_platform_guard_takes_its_own_gap(stair_gap, platform_gap, result):
 
 
 def test_a_cover_lies_inside_the_platforms_thickness_once():
-    """79" is 9 risers of 9" less the 2" plate, cover included (12 risers, 108")."""
+    """79 9/16" is 9 risers of 9 1/16" less the 2" plate, cover included (12 risers climb the
+    108" storey and its 3/4" sheet)."""
     ctx = check_context(plan=_plan(_spec(cover_material="wood", cover_thickness=inch(0.125))))
     (stair,) = ctx.model.stairs
     low = next(c for c in spiral_headroom.measure_headroom(ctx.model, stair).clearances
                if c.under == "its own platform")
-    assert low.height_m / IN == pytest.approx(79.0, abs=1e-6)
+    assert low.height_m / IN == pytest.approx(79.5625, abs=1e-6)
 
 
 def _pocket(guard):

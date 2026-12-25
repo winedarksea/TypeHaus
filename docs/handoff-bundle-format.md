@@ -125,4 +125,4 @@ solves the exported graph in PyNite and reproduces `notes/analytical_model_basis
 Anything the previous manifest listed and this run did not produce is deleted. The bundle is
 a statement about the current model; a sheet for an item the house no longer has reads as a
 calculation somebody did. Same helper, and the same rule, as `haus calcs`
-(`takeoff/handoff.py`).
+(`handover/handoff.py`).

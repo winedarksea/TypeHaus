@@ -53,23 +53,20 @@ import numpy as np
 
 from typehaus.quantities import M_PER_IN
 from typehaus.routing.graph import Graph
-from typehaus.routing.search import Route, _heuristic, bend_price, price_route
+from typehaus.routing.grid import GRID_M
+from typehaus.routing.search import _AXIS_ORDER, _INDEX, Route, _heuristic, bend_price, price_route
 from typehaus.routing.space import RoutingSpace
 
-_AXIS_ORDER = {"x": 0, "y": 1, "z": 2}
-_INDEX = {"x": 0, "y": 1, "z": 2}
 #: The proposal's 1/16" grid: a snapped vertex may move a straight by this much.
-_TOL_M = 0.0015875
+_TOL_M = GRID_M
 
 Point3 = tuple[float, float, float]
 
-#: Bores the lattice prices for a pipe, which a duct pays this many times over: a 4-8"
-#: hole through a joist or I-joist is a fabricator's-chart hole at best, and a joist-bay
+#: Bores the lattice prices for a pipe, which a duct pays ``duct_bore_factor`` times over: a
+#: 4-8" hole through a joist or I-joist is a fabricator's-chart hole at best, and a joist-bay
 #: duct may cross only an open web (``mep.duct_joist_bay``, which the lattice prices at
-#: nothing). A stated weight, not a refusal — some runs have no other way out of a room. A
-#: plate cut is a riser through a floor, and stays at its price.
+#: nothing). A stated weight, not a refusal: some runs have no other way out of a room.
 _DUCT_CUTS = ("bore_stud_in", "bore_joist_in", "bore_engineered_in", "bore_unpublished_in")
-DUCT_BORE_FACTOR = 4.0
 
 
 @dataclass(frozen=True)
@@ -78,8 +75,8 @@ class DuctFittingProblem:
 
     #: The take-off of one 90-degree lattice turn, each leg (``duct_fittings.Elbow``).
     takeoff_m: float
-    #: Added to each turn's bend price: a fabricated elbow is the last resort.
-    fabricated_in: float = 0.0
+    #: A shop-made elbow: each turn pays ``fabricated_elbow_in`` on top of its bend.
+    fabricated: bool = False
     #: Signed headings ("+z") a port lead fixes: the route leaves the start tip along the
     #: lead, and arrives at a goal tip heading for its port. "" leaves an end free.
     start_axis: str = ""
@@ -165,7 +162,9 @@ def fitted_route(graph: Graph, space: RoutingSpace, start: int, goals: set[int],
         return Route(nodes=[start], points=[(node.x, node.y, node.z)], cost=0.0)
     if not goals:
         return None
-    heuristic = _turning_heuristic(graph, space, goals, problem.fabricated_in)
+    premium = _elbow_premium(space, problem)
+    bores_x = space.cost.duct_bore_factor
+    heuristic = _turning_heuristic(graph, space, goals, premium)
     take = problem.takeoff_m
     least = min((t for _a, t in problem.offsets), default=take)
     jog_max = problem.offset_jog_max_m
@@ -239,7 +238,7 @@ def fitted_route(graph: Graph, space: RoutingSpace, start: int, goals: set[int],
             step = graph.weights.get((index, other))
             if step is None:
                 continue
-            step += _bore_premium(graph.terms.get((index, other)))
+            step += _bore_premium(graph.terms.get((index, other)), bores_x)
             a, b = graph.nodes[index], graph.nodes[other]
             delta = (b.x - a.x, b.y - a.y, b.z - a.z)[_INDEX[axis]]
             heading = ("+" if delta > 0 else "-") + axis
@@ -262,7 +261,7 @@ def fitted_route(graph: Graph, space: RoutingSpace, start: int, goals: set[int],
                 continue
             legs = (*label.legs, _box(label.start, here))
             turn = (bend_price(graph, space, None, index, other, heading=incoming)
-                    + problem.fabricated_in)
+                    + premium)
             cost = label.cost + step + turn
             if label.corner >= 0 and heading == label.before:
                 made = _offset(graph, space, problem, label, index, heading, clear)
@@ -320,11 +319,15 @@ def _turning_heuristic(graph: Graph, space: RoutingSpace, goals: set[int],
     return estimate
 
 
-def _bore_premium(terms: dict | None) -> float:
+def _elbow_premium(space: RoutingSpace, problem: DuctFittingProblem) -> float:
+    return space.cost.fabricated_elbow_in if problem.fabricated else 0.0
+
+
+def _bore_premium(terms: dict | None, factor: float) -> float:
     """What a duct pays on top of the lattice's price for the bores on one edge."""
     if not terms:
         return 0.0
-    return (DUCT_BORE_FACTOR - 1.0) * sum(terms.get(key, 0.0) for key in _DUCT_CUTS)
+    return (factor - 1.0) * sum(terms.get(key, 0.0) for key in _DUCT_CUTS)
 
 
 def _closed(label: _Label, take: float) -> _Label:
@@ -422,14 +425,15 @@ def _rebuild(graph: Graph, space: RoutingSpace, came: dict[int, int],
             resume += 1  # the straight beyond holds h + t, so these are all on it
         points = [*points[:near + 1], point, *points[resume:]]
     cost, terms = found.cost, dict(found.terms)
-    bores = sum(_bore_premium(graph.terms.get(edge))
+    bores = sum(_bore_premium(graph.terms.get(edge), space.cost.duct_bore_factor)
                 for edge in zip(nodes, nodes[1:], strict=False))
     if bores:
         cost += bores
         terms["duct_bore_in"] = bores
-    if problem.fabricated_in and found.bends:
-        cost += problem.fabricated_in * found.bends
-        terms["fabricated_elbow_in"] = problem.fabricated_in * found.bends
+    premium = _elbow_premium(space, problem)
+    if premium and found.bends:
+        cost += premium * found.bends
+        terms["fabricated_elbow_in"] = premium * found.bends
     return FittedRoute(nodes=found.nodes, points=points, cost=cost, terms=terms,
                        bends=found.bends, expansions=expansions,
                        corridor_tags=found.corridor_tags, offsets=len(

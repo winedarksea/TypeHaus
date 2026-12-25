@@ -45,13 +45,12 @@ def _board(model: Any, house_dir: Path, findings: list[Any],
     the dependency rules would then call dangling.
     """
 
-    from typehaus.cli.prices import estimate_costs, load_prices
     from typehaus.preferences import load_preferences, resolve_profile
+    from typehaus.pricing.priced import priced_estimate
+    from typehaus.pricing.prices import load_prices
     from typehaus.schedule.readiness import make_ready
     from typehaus.takeoff.bom import bill_of_materials
     from typehaus.takeoff.costs import load_costs
-    from typehaus.takeoff.product_labels import product_labels
-    from typehaus.takeoff.space_summary import estimate_areas
     from typehaus.takeoff.task_state import load_tasks
     from typehaus.takeoff.tasks import build_work_items
 
@@ -66,9 +65,7 @@ def _board(model: Any, house_dir: Path, findings: list[Any],
     except ValueError as exc:
         raise ScheduleRequestError(str(exc)) from exc
     bom = bill_of_materials(model)
-    estimate = (estimate_costs(bom, prices, estimate_areas(model),
-                               product_labels(model.plan))
-                if prices is not None else None)
+    estimate = priced_estimate(bom, model, prices)
     items = build_work_items(model, bom, estimate, costs)
     board = make_ready(model, items, tasks, inspections, profile, list(findings), costs,
                        set_aside=set_aside)
@@ -101,7 +98,7 @@ def build_schedule_payload(model: Any, house_dir: Path, findings: list[Any],
     # Only for packages nobody has split yet: a proposal beside an accepted split is noise,
     # and re-proposing over authored work is how a tool starts arguing with its user.
     proposals = {slug: found
-                 for slug, found in propose_all(items, specs).items()
+                 for slug, found in propose_all(items, specs, model.plan).items()
                  if slug not in authored}
     return {"profile": board.profile_name, "checks_pending": bool(checks_pending),
             "revision": site_revision(house_dir),

@@ -200,7 +200,7 @@ def test_raked_wall_uses_the_clipped_frame_head(return_model):
 
 
 def test_beads_load_and_price_by_length_and_reach_estimate_csv(return_model, tmp_path):
-    from typehaus.cli.prices import estimate_costs, load_prices
+    from typehaus.pricing.prices import estimate_costs, load_prices
     from typehaus.takeoff.estimate_csv import estimate_rows
 
     model = return_model()
