@@ -37,7 +37,7 @@ from typehaus.planmath import centerline_endpoints
 from typehaus.quantities import M_PER_IN
 from typehaus.resolve.intervals import cut
 from typehaus.resolve.model import ResolvedModel
-from typehaus.resolve.partition import bearing_ref_tags, is_clad, is_interior_partition
+from typehaus.resolve.partition import bearing_ref_tags, faces_weather, is_interior_partition
 from typehaus.resolve.sill_bearing import band_centre_ends, bolt_offset_m, on_masonry
 
 #: A derived STHD draws as the STHD14 (``tie_mesh``'s representative).
@@ -289,7 +289,7 @@ def _exterior_corner_runs(model: ResolvedModel, sill_category: str) -> list:
     ESR-2920 publishes the cast-in strap in concrete only, so a block corner derives none."""
     return [ret for ret in anchored_sill_returns(model, sill_category)
             if _on_foundation_wall(model, ret) and not on_masonry(model, ret)
-            and (upper := _upper_wall(model, ret)) is not None and is_clad(upper)]
+            and (upper := _upper_wall(model, ret)) is not None and faces_weather(upper)]
 
 
 def _authored_embedded_holdowns(model: ResolvedModel) -> list:

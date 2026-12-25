@@ -180,15 +180,15 @@ def _printed_detail(model: ResolvedModel, derived: DerivedDetail, scene: Scene, 
 
 
 def _interior_under_roof(model: ResolvedModel, derived: DerivedDetail) -> bool:
-    """A wall-to-roof detail whose walls are all unclad: a partition, not an eave."""
+    """A wall-to-roof detail whose walls all stand indoors: a partition, not an eave."""
     from typehaus.emit.draw.detail_components.geometry import condition_walls
     from typehaus.model.enums import ConditionKind
-    from typehaus.resolve.partition import is_clad
+    from typehaus.resolve.partition import faces_weather
 
     if derived.condition.kind is not ConditionKind.WALL_ROOF:
         return False
     walls = condition_walls(model, derived.condition)
-    return bool(walls) and not any(is_clad(wall) for wall in walls)
+    return bool(walls) and not any(faces_weather(wall) for wall in walls)
 
 
 def _detail_frame(model: ResolvedModel, derived: DerivedDetail, joints, cell=None):

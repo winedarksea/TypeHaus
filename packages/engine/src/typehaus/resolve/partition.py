@@ -44,9 +44,17 @@ DEFLECTION_GAP_M = inch(0.75).meters
 _FULL_HEIGHT_TOLERANCE_M = inch(1.5).meters
 
 
-def is_clad(wall: Any) -> bool:
-    """Does this wall carry a cladding layer — is it envelope, or is it partition?"""
-    return any(layer.function == "cladding" for layer in wall.layers)
+def faces_weather(stack: Any) -> bool:
+    """Is this wall (or its ``Assembly``) an envelope wall, by its own layers?
+
+    A cladding layer says so. A wall behind a brick veneer has none, since the brick is a wall
+    of its own; the water-control layer it carries over its sheathing says it instead. Sheathing
+    alone does not: a plywood-lined partition has that.
+    """
+    functions = {getattr(layer.function, "value", layer.function) for layer in stack.layers}
+    return "cladding" in functions or ("sheathing" in functions and any(
+        getattr(control, "value", control) == "water"
+        for layer in stack.layers for control in layer.control))
 
 
 def bearing_ref_tags(plan: Any) -> frozenset[str]:
@@ -77,13 +85,13 @@ def framing_top_z_m(wall: Any) -> float:
 
 def is_interior_partition(model: ResolvedModel, wall: Any,
                           bearing_refs: frozenset[str]) -> bool:
-    """A non-bearing, unclad, non-foundation wall nothing lands on.
+    """A non-bearing, non-foundation wall inside the envelope that nothing lands on.
 
     The role test is the same reach ``platform`` already makes onto the authored element:
     ``ResolvedWall`` does not carry ``structural_role``, and an authored BEARING wall is a
     load path whatever its layer stack looks like.
     """
-    if wall.is_foundation or is_clad(wall):
+    if wall.is_foundation or faces_weather(wall):
         return False
     if wall.tag in bearing_refs:
         return False

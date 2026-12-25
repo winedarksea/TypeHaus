@@ -141,8 +141,8 @@ _WEATHER_FUNCTIONS = values_where(weather=True)
 def has_weather_skin(layers: tuple[ResolvedLayer, ...]) -> bool:
     """Is this stack an envelope — does anything weatherproof sit outboard of the studs?
 
-    Deliberately **not** ``platform._is_clad``, which asks only for a CLADDING layer.
-    catlin's ``GARDEN_FRAMED_2X6`` and ``SAUNA_LINER_ON_GARDEN_FRAMED`` stand inside the
+    Deliberately **not** ``partition.faces_weather``, which wants cladding or a water-control
+    layer. catlin's ``GARDEN_FRAMED_2X6`` and ``SAUNA_LINER_ON_GARDEN_FRAMED`` stand inside the
     sunken garden behind a brick wythe: sheathing, waterproofing and XPS, no cladding at
     all. Calling those partitions and stopping their whole body at the plate would delete
     the rim lap that is the only reason the lift exists.

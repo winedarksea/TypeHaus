@@ -37,6 +37,7 @@ from typehaus.resolve.model import (
     ResolvedModel,
     ResolvedWall,
 )
+from typehaus.resolve.partition import faces_weather
 from typehaus.resolve.sill_alignment import sill_shift_m
 from typehaus.resolve.sill_door_cuts import LEAST_PLATE_M, cut_at_doors
 from typehaus.resolve.sill_join import join_short_pieces
@@ -56,27 +57,10 @@ SILL_GASKET_PEEL_STICK = "sill-seal-peel-stick"
 SILL_PLATE_MATERIAL = "pt-syp"
 
 
-def _assembly_is_clad(asm) -> bool:
-    """Does this assembly carry a weather skin — i.e. is it an envelope wall?
-
-    Derived, never named. This is the assembly-only half of the test the engine already
-    makes twice: ``takeoff/anchors._is_exterior_framed_wall`` asks the same question of a
-    *resolved* wall's layers (and additionally that it has studs), and
-    ``checks/code/residential/_common._wall_is_exterior`` is the canonical form, deriving
-    it from whether modelled space exists on one side or two. Neither is usable here — sills
-    resolve before framing, and rooms are not what a sill-seal product depends on — but a
-    cladding layer answers it from the assembly alone, which is what this stage has.
-    """
-    if asm is None:
-        return False
-    return any(getattr(layer.function, "value", layer.function) == "cladding"
-               for layer in asm.layers)
-
-
 def _sill_gasket(asm, fallback_asm=None) -> tuple[str, float]:
     """``(product, compressed thickness in metres)`` for the seal under this plate.
 
-    ``FramingSpec.sill_gasket_product`` overrides; otherwise a clad (envelope) wall gets the
+    ``FramingSpec.sill_gasket_product`` overrides; otherwise an envelope wall gets the
     peel-and-stick form because its plate joint is where the air barrier crosses onto the
     foundation, and everything else gets plain foam. ``fallback_asm`` is what a run with no
     framed wall over it is graded on — a plate under joists on bare pour.
@@ -93,7 +77,7 @@ def _sill_gasket(asm, fallback_asm=None) -> tuple[str, float]:
         if getattr(spec, "sill_gasket", None) is not None:
             thickness = spec.sill_gasket.meters
     if product is None:
-        product = (SILL_GASKET_PEEL_STICK if _assembly_is_clad(graded)
+        product = (SILL_GASKET_PEEL_STICK if graded is not None and faces_weather(graded)
                    else SILL_GASKET_FOAM)
     return product, (thickness if thickness is not None
                      else COMPRESSED_SILL_GASKET_M)

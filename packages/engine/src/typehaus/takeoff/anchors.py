@@ -49,6 +49,7 @@ from typehaus.model.enums import ConnectorKind
 from typehaus.model.structure import Connector, KneeBrace
 from typehaus.quantities import FT_PER_M, M_PER_IN
 from typehaus.resolve.model import ResolvedModel
+from typehaus.resolve.partition import faces_weather
 from typehaus.resolve.sill_bearing import on_masonry
 from typehaus.takeoff.hardware_row import hardware_row
 
@@ -186,8 +187,7 @@ _FRAMED_VERTICALS = frozenset({"stud", "king", "corner"})
 
 def _is_exterior_framed_wall(wall) -> bool:
     """A wall with a weather skin *and* studs: the walls whose uplift path is strapped."""
-    return (any(layer.function == "cladding" for layer in wall.layers)
-            and any(member.category in _FRAMED_VERTICALS for member in wall.members))
+    return faces_weather(wall) and any(m.category in _FRAMED_VERTICALS for m in wall.members)
 
 
 def stud_plate_tie_rows(model: ResolvedModel, rules: WallTieRules) -> list:
