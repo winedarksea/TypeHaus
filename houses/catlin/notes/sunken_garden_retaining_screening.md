@@ -261,6 +261,17 @@ FS  = 829 / 720 = 1.15      (0.73 without the soil)
 
 With a floor dug to -5'-0" just beyond the toe, `d = 1.0'` and `P_p = 75 plf`.
 
+### 4A.4 A long heel in shear
+
+12" stem holding 9'-0" on a 7'-0" x 1'-0" footing, toe 1'-0", heel 5'-0", no footing steel,
+soil 120 pcf, no mix stated (3,000 psi). At the stem face, the upward pressure dropped:
+
+```
+Vu  = 1.6 x (5 x 9 x 120 + 5 x 1 x 150) = 1.6 x 6,150                    = 9,840 lb/ft
+φVn = 0.60 x (4/3)√3,000 x 12 x (12 - 2)   (ACI 318-19 §14.5.5.1(a))     = 5,258 lb/ft
+                                                                   d/c = 1.87, over
+```
+
 ---
 
 ## 5. What this note does NOT do

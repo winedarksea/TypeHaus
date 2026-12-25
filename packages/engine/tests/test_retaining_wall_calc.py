@@ -187,7 +187,8 @@ def test_catlin_grades_the_three_court_walls_through_their_base_restraint(
         # 5 -> 6 on 2026-09-21: GM active EFP 45 -> 40 (IBC Table 1610.1).
         # 6 -> 7 on 2026-11-23: the restrained wall fingerprints the court's soil basis.
         # 7 -> 8 on 2026-11-23 (review A1-09): the bearing-on-native state and its inputs.
-        assert record.basis_version == "8"
+        # 8 -> 9 on 2026-12-25: the heel's one-way shear state.
+        assert record.basis_version == "9"
 
     # Every wall the register computes is one a signoff can cover, one at a time.
     assert sorted(results[f"{KIND}/{t}"].item_id for t in ("W-SG-E2",)) == [

@@ -47,6 +47,7 @@ _ORACLE = {
     "toe flexure": (8319.0, 11865.0),         # Mu, phi*Mn  ft-lb/ft, with #5 @ 12"
     "heel flexure": (8303.0, 11865.0),
     "footing one-way shear": (4131.0, 11057.0),  # lb/ft, reinforced branch at d
+    "heel one-way shear": (5535.0, 11057.0),     # §7d.1, at the stem face
 }
 # ** THE TWO FLEXURE ROWS NOW READ THE SAME NUMBER, AND THAT IS ARITHMETIC. ** The toe and
 # the heel are both 3'-0" cantilevers since the narrowing, and at e = 0.8005' the trapezoid

@@ -95,7 +95,9 @@ declare_sheet(KIND, **retaining_sheet.WALL_SHEET)
 #: on (at-rest; the court's specified/confirmed friction), not the free branch's.
 #: 7 -> 8 (2026-11-23, review A1-09): a ``bearing on the native under the stone`` state, the
 #: footing's pressure spread through the bed at 2:1 on the class-4 native; three new inputs.
-BASIS_VERSION = "8"
+#: 8 -> 9 (2026-12-25): a ``heel one-way shear`` state; a column's shear and strength-level
+#: moment on the stem; cohesion on clay and silt; passive where the model shows toe soil.
+BASIS_VERSION = "9"
 
 
 def _grip(base) -> str:  # type: ignore[no-untyped-def]

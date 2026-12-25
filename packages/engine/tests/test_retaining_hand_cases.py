@@ -11,6 +11,7 @@ from _yard_wall import yard_context
 from typehaus.engineering import EngineeringResults
 from typehaus.engineering.item import Status
 from typehaus.engineering.retaining_basis import _Geometry, analyse
+from typehaus.engineering.retaining_states import footing_states
 from typehaus.engineering.retaining_system_body import Body, Prism
 from typehaus.engineering.soil import contact_width_ft, presumptive
 from typehaus.model import (
@@ -119,3 +120,13 @@ def test_passive_on_the_toe_adds_to_the_base_friction() -> None:
     assert sliding.capacity == pytest.approx(829.2 / 720.0, abs=0.002)
     assert {s.symbol: s.value for s in sliding.working}["P_p"] == pytest.approx(300.0)
     assert any("must stay" in note for note in record.notes)
+
+
+def test_a_long_heel_is_graded_in_shear() -> None:
+    """§4A.4: 9,840 lb/ft on 5,258 of plain concrete, which no row read before 2026-12-25."""
+    geometry = _wall(9.0, 7.0, 1.0, stem_thickness_ft=1.0, toe_ft=1.0, heel_ft=5.0)
+    case = analyse(geometry, presumptive("GM"), soil_pcf=120.0)
+    heel = next(s for s in footing_states(geometry, case) if s.name == "heel one-way shear")
+    assert heel.demand == pytest.approx(9840.0)
+    assert heel.capacity == pytest.approx(5258.0, abs=1.0)
+    assert not heel.ok

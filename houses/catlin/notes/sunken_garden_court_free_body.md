@@ -1202,6 +1202,18 @@ reader who saw only the shear row change sides might conclude the mix fixed the 
 did not. **Flexure is still three times over**, and that is the row that decides whether this
 footing needs steel.
 
+### 7d.1 One-way shear on the heel (2026-12-25)
+
+The heel hangs its soil and its own concrete from the stem, so the section is at the stem face,
+with §7c's load and its 1.6; the pressure under the heel is dropped.
+
+```
+V service = 3.0 x 9.1198 x 110 + 3.0 x 1.0 x 150 = 3,009.5 + 450 = 3,459.5 lb/ft
+Vu        = 1.6 x 3,459.5                                        = 5,535   lb/ft
+φVc       = 0.75 x 2√5,000 x 12 x 8.6875                         = 11,057  lb/ft
+                                                                    d/c = 0.50  ✓
+```
+
 ### 7e. The steel, and why it is the stem's bar
 
 `#5 @ 12" o.c.`, both faces, 3" cover. It was `#6 @ 10"` — deliberately the stem's own bar —
