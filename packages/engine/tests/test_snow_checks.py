@@ -135,6 +135,11 @@ def test_unknown_without_a_ground_snow_load() -> None:
     assert "ground_snow_load_psf" in findings[0].message
 
 
+def test_no_snow_nothing_slides() -> None:
+    findings = sliding_snow(_context(_plan(ground_snow_psf=0.0)))
+    assert [f.result for f in findings] == [Result.NOT_APPLICABLE]
+
+
 # --- rafter spans --------------------------------------------------------------------
 
 
